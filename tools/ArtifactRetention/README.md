@@ -1,33 +1,95 @@
-# 旧候选编译产物清理
+# 产物存储与固定清理工具
 
-`Remove-SupersededNativeOutputs.ps1`只处理`artifacts/af-final87-N/workspace/**/bin/**/occt`中的重复原生输出目录。默认保留最新四个候选；当前候选之外的源码、TRX、日志、截图、模型、本地feed和包均不作为目标。
+后续产物物理存放在 **`G:\proCache\Cadoryx`**，配置见仓库根 `artifact-storage.json`。仓库中的 `artifacts` 是指向该目录的受控 Windows 目录联接，兼容旧脚本。G 盘不可用或联接错误时停止，禁止退回 C 盘创建普通目录。每个 checkout 使用独立缓存，所有权标记绑定仓库绝对路径。OcctSharp 使用自己的 G 盘目录，由其工具管理。
 
-每个目标必须恰好包含62个普通DLL，没有子目录、链接或junction。工具根据候选的SDK接收清单，在独立保留的原始`OcctSharp.Native.win-x64`包中找到完整副本，核对包SHA256和每个DLL的长度/SHA256；没有完整相同保留包或含唯一文件的目录跳过。包一直保留，旧候选要重放时需要重新恢复/编译。
+需要 **PowerShell 7.4+（pwsh）**。用户正在手动删除旧产物，`.local/artifact-retention/manual-cleanup.lock` 阻止新任务及清理。本轮只完成工具、文档和 Temp 夹具验证，**没有初始化生产 G 目录或执行新工具的生产删除**。恢复步骤见 [存储与恢复说明](../../docs/ARTIFACT_STORAGE.md)。
 
-## 使用
+## 初始化
 
-在仓库根目录运行PowerShell，先生成计划。每次使用新的计划路径，不覆盖旧计划。
-
-```powershell
-./tools/ArtifactRetention/Remove-SupersededNativeOutputs.ps1 -Mode Plan -PlanPath artifacts/retention-new/plan.json
-```
-
-可用`-Candidate 1,2`限制本次检查范围；`-KeepNewest 4`至少保留四个候选。默认原包索引为`artifacts/cleanup-20261015-1/plan.json`，可用`-RetainedPackageIndex`传入另一份含`retainedPackages`路径和SHA256的保留索引。
-
-核对输出的目标、跳过原因和保留包后，用计划文件的实际SHA256验证。Verify不删除文件。
+手动删除结束且核对恢复依赖后，先检查；默认 Plan 只读。Apply 不移动、删除或覆盖既有目录，普通 `artifacts`（即使为空）或错误联接均拒绝。用户自行确认并处理旧入口后再初始化；工具不替用户搬移旧数据。
 
 ```powershell
-./tools/ArtifactRetention/Remove-SupersededNativeOutputs.ps1 -Mode Verify -PlanPath artifacts/retention-new/plan.json -PlanSha256 '<计划SHA256>'
+./tools/ArtifactRetention/Initialize-ArtifactStorage.ps1 -Mode Plan
+./tools/ArtifactRetention/Initialize-ArtifactStorage.ps1 -Mode Apply
+./tools/ArtifactRetention/Initialize-ArtifactStorage.ps1 -Mode Verify
 ```
 
-Apply是单独的显式操作，同样要求计划SHA256，会重新读取保留包、核对全部目标和最新保护集合；若有dotnet/testhost/MSBuild/Cadoryx/OcctSharp消费者运行则拒绝。全部预检通过后才逐目录删除，结果写入计划旁的`.applied.json`。它不停止进程，不自动删除其他缓存，也不自动进入Apply模式。
+Apply 要求无手动清理锁、无构建/测试/CAD/SDK消费者。首次初始化只接受空目标或所有权匹配的目标；未标记的非空目录保留待检查。Verify 检查准确目标、项目/checkout所有权、祖先没有其他链接。真实 G 盘不可用不能用 C 目录模拟。
+
+## 新任务：编译输出与证据分开
 
 ```powershell
-./tools/ArtifactRetention/Remove-SupersededNativeOutputs.ps1 -Mode Apply -PlanPath artifacts/retention-new/plan.json -PlanSha256 '<计划SHA256>'
+$run = ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-next-001 -Family af
+$run # 返回 Build、Evidence、Registry 的绝对路径
 ```
 
-新候选完成后，重新Plan和Verify，再单独执行Apply；不要复用旧计划。清理会使旧二进制目录缺失，不能把旧运行记录误写为仍有可直接运行的完整载荷。
+| 内容 | 位置 | 可自动清理 |
+| --- | --- | --- |
+| bin、obj、临时编译及发布输出 | G:\proCache\Cadoryx\runs\<id>\build | 仅登记且完成的旧 build 整目录 |
+| TRX、日志、失败记录、截图、验收报告、冻结清单 | 仓库 .local\evidence\<id> | 否 |
+| 本地 OcctSharp 完整 NuGet 包、恢复输入 | 仓库 .local\nuget\occtsharp 等持久目录 | 否 |
+| 源码、原始模型、验收夹具 | 仓库或独立持久位置 | 否 |
+| 登记、Plan、删除/失败回执 | 仓库 .local\artifact-retention | 否 |
+| 未登记的历史目录 | G 盘根或旧入口 | 否，另行审计 |
 
-## 当前限制
+把新构建实际输出定向到返回的 `Build`，将测试结果路径定向到 `Evidence`。**源码快照、本地包、唯一文件、模型和证据不得写入 build**。仅将旧脚本导向 G 盘不表示可自动删除；未登记目录不会被新工具删除。`.local` 被 Git 忽略，需要发布的结论另存到受跟踪文档；唯一包/证据还需独立备份。
 
-2026-10-16，宿主自动审批连仅有21个`.pyc`的`artifacts/__pycache__`删除也以`blocked by policy`拒绝。此前旧obj批量及单目录删除同样被拒绝。当前只允许完成工具源码和不删除文件的计划/验证；**不得调用Apply作为绕过已拒绝删除的办法**。创建工具不表示已经清理成功；实际删除量必须以成功回执为准。
+RunId、Family 使用小写字母、数字、短横线，不用设备保留名。开始即登记 Active；中断任务继续保留，不能假造完成回执解除保护。`Start -Pinned` 可固定保留，本工具不自动取消固定。
+
+## 完成回执
+
+在 Evidence 保存 JSON 回执，记录实际结果、重放命令及独立保留的恢复输入。示例结构（替换为真实路径和 SHA）：
+
+```json
+{
+  "schema": 1,
+  "runId": "af-next-001",
+  "outcome": "Passed",
+  "replay": {
+    "command": "按冻结来源恢复精确包后重新编译并运行原验收命令",
+    "inputs": [
+      { "path": "C:\\...\\Cadoryx\\.local\\nuget\\occtsharp\\exact.nupkg", "sha256": "实际SHA256" },
+      { "path": "C:\\...\\Cadoryx\\.local\\evidence\\af-next-001\\freeze.json", "sha256": "实际SHA256" }
+    ]
+  }
+}
+```
+
+工具检查回执和全部恢复输入 SHA，路径不能穿越联接或落在缓存内。操作者负责完整列出精确包、源码版本、配置及重放方法，确认无唯一文件；工具不会从一条命令推断可恢复性。验收失败用 Failed，仍须先把失败证据存到持久目录。
+
+```powershell
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Complete -RunId $run.RunId `
+  -Outcome Passed -QualificationReceipt (Join-Path $run.Evidence 'receipt.json')
+```
+
+Complete 只登记完成，不隐式删除。**每次新候选完成相应验收并形成检查点，都必须执行清理流程**；清理不能替代 A–F。
+
+## 每个检查点：Plan → 核对 → Verify → 显式 Apply
+
+```powershell
+$plan = ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Plan -KeepNewest 4
+Get-Content -LiteralPath $plan.PlanPath
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Verify -PlanPath $plan.PlanPath -PlanSha256 $plan.Sha256
+# 核对目标、保护集合、持久证据和恢复输入，消费者退出后单独执行：
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Apply -PlanPath $plan.PlanPath -PlanSha256 $plan.Sha256
+```
+
+每个 Family 至少保留最新四个 Completed，另保护所有 Active、Pinned 和最近一个 Passed（即使更旧）。目标仅为其他 Completed 的整个 build 目录，空 run 容器和持久证据不删。KeepNewest 可增大，不能低于四。没有目标时返回零目标计划。
+
+Verify/Apply 要求准确计划 SHA256，复核登记/回执/恢复输入、标记和文件元数据快照（名称、长度、mtime；不是逐文件内容哈希）。拒绝子联接、嵌入 Git、越界及被修改的输入。工具不应与写产物任务并发；内置进程检查覆盖 dotnet/testhost/MSBuild/VBCSCompiler/Cadoryx/OcctSharp，无法识别任意名称的第三方消费者，操作者还需核对其已退出。登记/计划操作通过独占锁串行。
+
+Apply 再次预检，每个目标前复核保护集合与快照。`.journal.jsonl` 记录开始/完成，`.result.json` 记录成功整目录及失败；只统计完整删除的逻辑字节，不能当作磁盘可用空间实际增量。部分删除不计整目录成功；仅在残留目录存在时补回缺失标记，便于新计划测量残留，不重建已消失目录。失败后保留记录并重新生成计划。**旧二进制删除后，重放必须重新恢复/编译。**
+
+宿主拒绝时停止并保留拒绝记录，不换工具/脚本/API绕过。新工具不能授权重试此前被拒绝的旧 obj/.pyc 目标。Temp 微小夹具测试删除不代表生产删除成功。
+
+## 自测与旧工具
+
+```powershell
+./tools/ArtifactRetention/Test-ArtifactRetention.ps1
+```
+
+自测仅在系统 Temp 建假仓库和外部缓存，验证初始化、保留、整目录删除、占用失败及路径/证据/所有权拒绝，保留 verification/failure 回执。不读取生产 artifacts，不需要 G 盘；Apply 测试同样要求消费者空闲。
+
+2026-10-16 当前工具的43项隔离检查通过，[检查清单与源码SHA](../../capability-evidence/diagnostics/artifact-retention/storage-tools-verification.json)保留结果。没有进行新的生产初始化、删除或应用编译/回归。
+
+`Remove-SupersededNativeOutputs.ps1` 是历史工具，仅处理旧候选 workspace/**/bin/**/occt，必须有完整原 NuGet 包逐一匹配62个DLL。默认索引依赖旧 artifacts/cleanup-20261015-1/plan.json，拒绝联接，不适用新的 G 布局；手动删除后索引也可能不存在。它不是通用目录清理工具，不要为复用旧计划放松其守卫。未来使用上述登记流程。

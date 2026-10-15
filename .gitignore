@@ -3,5 +3,7 @@
 **/__pycache__/
 .vs/
 artifacts/
+/artifacts
+.local/
 *.user
 *.suo

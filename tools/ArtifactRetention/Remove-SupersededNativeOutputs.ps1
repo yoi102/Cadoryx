@@ -10,6 +10,7 @@ param(
 $ErrorActionPreference='Stop'
 $taskRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $taskArtifacts=Join-Path $taskRoot 'artifacts'
+if(Test-Path -LiteralPath (Join-Path $taskRoot '.local/artifact-retention/manual-cleanup.lock')){throw 'User manual cleanup is active; do not scan or remove artifact folders'}
 function Assert-Contained([string]$Path){
  $resolved=[IO.Path]::GetFullPath($Path)
  if(!$resolved.StartsWith($taskArtifacts+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw "Outside artifacts: $resolved"}

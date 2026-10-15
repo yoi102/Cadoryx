@@ -1,0 +1,93 @@
+{
+  "fixtureRoot": "C:\\Users\\yoiri\\AppData\\Local\\Temp\\cadoryx-retention-tests-e532a956629e495c8ce411f7e58e7198",
+  "limitations": [
+    "Real G volume and repository junction not initialized while manual cleanup is active",
+    "No migration or restoration of local91 feed/toolchain performed",
+    "A-F remains incomplete"
+  ],
+  "fixtureReceiptSha256": "46BEF00855FC9692D77FBE2D44CF45CC8B72DEEBE3B0B8F7BE9B1C0B338BA6E0",
+  "manualCleanupLockPreserved": true,
+  "sourceWorkingCopy": [
+    {
+      "path": "artifact-storage.json",
+      "sha256": "F0D8929E178150D9D05403B94D30E03EE8055CB8EEB7394964DB02A6B9ECE167"
+    },
+    {
+      "path": "tools/ArtifactRetention/ArtifactStorage.ps1",
+      "sha256": "7592C273C440780C8DCFDCA485F98391AD97BCA8B9B95BC3CB8C8FB4F56B3EE5"
+    },
+    {
+      "path": "tools/ArtifactRetention/Initialize-ArtifactStorage.ps1",
+      "sha256": "E6B11BCB58C467EA3037A50D1E1D52E7A36CCBBEF0DA8D8D24128D3A2E2F21BB"
+    },
+    {
+      "path": "tools/ArtifactRetention/Manage-ArtifactRuns.ps1",
+      "sha256": "3483779A8CCBB62972359E1F3DF7EF646311B4D87661CD612840BB07A3278D74"
+    },
+    {
+      "path": "tools/ArtifactRetention/Test-ArtifactRetention.ps1",
+      "sha256": "3FE19A73704D5333667F8BBB390A4C57A0A1A28E0346F701DC67B71A9C6EBED2"
+    },
+    {
+      "path": "tools/ArtifactRetention/Remove-SupersededNativeOutputs.ps1",
+      "sha256": "D4947BFDBB5674DB57125C99DD7D50E804DA393261D385FF195FFE08133E18C1"
+    },
+    {
+      "path": "tools/CurrentCadCandidate/require-current-return.ps1",
+      "sha256": "5332EA7E606B14A3592E5D9F04F9EB2F960850AED95BF6E6182B1313A35F4863"
+    }
+  ],
+  "checks": [
+    "Default storage plan creates nothing",
+    "Initialization creates verified external junction",
+    "Initialization is idempotent",
+    "Plan keeps newest four per family, active, pinned and latest successful run",
+    "Lowercase outcome normalizes to preserve latest successful run",
+    "Plan cannot replace canonical build target even with recomputed hash",
+    "Verify does not delete",
+    "Wrong plan hash rejected",
+    "Traversal run id rejected",
+    "Reserved device id rejected",
+    "Retention below four rejected",
+    "Outside plan path rejected",
+    "Changed build rejected",
+    "Changed retained evidence rejected",
+    "Changed retained replay input rejected",
+    "Changed registry rejected",
+    "Embedded Git checkout rejected",
+    "Nested junction rejected",
+    "External junction target preserved",
+    "Manual cleanup blocks new run",
+    "Manual cleanup blocks apply",
+    "Manual guard also blocks legacy native scanner",
+    "Manual guard blocks CAD heavy-work entry",
+    "Locked fixture produces recorded partial failure",
+    "Partial deletion never claims completed bytes",
+    "Partial failure retains or restores marker in existing folder",
+    "Fresh plan deletes whole registered build and reports actual completion",
+    "Evidence, inputs, active and latest passed build survive",
+    "Applied plan cannot be replayed",
+    "Cleaned build excluded from future plan",
+    "Completion without retained replay inputs rejected",
+    "Rejected completion preserves active registry",
+    "Concurrent registry operations rejected",
+    "Existing ordinary artifacts directory preserved",
+    "Initializer never moves or deletes ordinary directory",
+    "Foreign unowned cache preserved",
+    "Wrong junction never retargeted",
+    "Wrong junction target unchanged",
+    "Manual cleanup blocks initialization",
+    "Manual guard writes no cache",
+    "Missing volume fails without fallback",
+    "Missing volume never recreates C artifacts",
+    "Cache ownership cannot be shared by different checkouts"
+  ],
+  "productionStorageInitialized": false,
+  "passed": 43,
+  "productionDeletionExecuted": false,
+  "productionArtifactsTouched": false,
+  "applicationBuildOrTestsRun": false,
+  "schema": 1,
+  "scope": "Isolated generated Temp fixtures only; includes deliberate locked-file failure and fresh-plan recovery",
+  "observedUtc": "2026-10-15T16:23:44.3944741Z"
+}

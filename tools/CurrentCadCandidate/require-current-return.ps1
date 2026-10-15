@@ -1,5 +1,8 @@
 function Assert-CurrentSdkNativeReturn {
  param([string]$TaskRoot)
+ if(Test-Path -LiteralPath (Join-Path $TaskRoot '.local/artifact-retention/manual-cleanup.lock')){throw 'User is manually removing artifacts; rebuild/package/evidence prerequisites must be reviewed before resuming'}
+ . (Join-Path $TaskRoot 'tools/ArtifactRetention/ArtifactStorage.ps1')
+ $null=Assert-CadoryxArtifactStorage -RepositoryRoot $TaskRoot
  $taskCleanupGrant=Join-Path $TaskRoot 'artifacts/sdk-cleanup-idle-slot1/grant.json'
  if(Test-Path -LiteralPath $taskCleanupGrant){
   $taskCleanupReturn=Join-Path $TaskRoot 'artifacts/sdk-cleanup-idle-slot1/return.json'
