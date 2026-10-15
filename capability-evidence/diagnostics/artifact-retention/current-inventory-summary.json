@@ -1,0 +1,39 @@
+{
+  "recordedUtc": "2026-10-15T15:48:39.953128+00:00",
+  "state": "CURRENT_ARTIFACTS_LOGICAL_BYTES_INVENTORIED_NOT_DELETION_CLAIM",
+  "inventory": {
+    "path": "artifacts/retention-20261016-2/inventory-current.json",
+    "sha256": "F43A1BF0509FBC21F99C28C4887007DFC7DF3401418D497833819F949380D0DB"
+  },
+  "longPathCorrection": {
+    "path": "artifacts/retention-20261016-2/inventory-longpath-correction.json",
+    "sha256": "F286F0CF0BF9E7F1DF33F0998933F64BE6C24C47788BBEE5D1D2D795066B217B"
+  },
+  "totalBytes": 329796739946,
+  "files": 727718,
+  "categories": {
+    "other-source-evidence-or-output": 44124451067,
+    "obj": 4113120127,
+    "bin": 263714921411,
+    "model-or-fixture": 2457357809,
+    "image-or-video": 1276239935,
+    "nuget-cache": 10617579001,
+    "retained-package-archive": 3493070315
+  },
+  "olderCandidates1to18": {
+    "totalBytes": 167632815881,
+    "binBytes": 152273782111,
+    "objBytes": 1485735893,
+    "nugetCacheBytes": 7764495786
+  },
+  "protectedNewestCandidates": [
+    22,
+    21,
+    20,
+    19
+  ],
+  "allocationBasis": "Logical file lengths, not physical disk allocation; category does not prove disposability",
+  "currentDuplicatePlanPid": 43544,
+  "currentDuplicatePlanSession": 95244,
+  "CadoryxDeletedBytes": 0
+}
