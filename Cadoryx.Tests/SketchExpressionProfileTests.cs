@@ -127,7 +127,7 @@ public sealed class SketchExpressionProfileTests
             await session.UndoAsync();Assert.Same(before,session.Snapshot);await session.RedoAsync();Assert.Same(after,session.Snapshot);
             var storage=new CadDocumentStorage();var file=files.PathFor("expression.cadoryx");await session.SaveAsync(storage,file);
             var manifest=FormatEvolutionTests.Manifest(file);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
-            Assert.Equal(43,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.exact-expression-profiles.1",manifest.RequiredCapabilities);
+            Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.exact-expression-profiles.1",manifest.RequiredCapabilities);
             using(var loaded=await storage.LoadAsync(file,assets))
             {
                 Assert.Equal(JsonSerializer.Serialize(feature.Recipe,CadJson.Options),JsonSerializer.Serialize(loaded.Snapshot.Features[feature.Id].Recipe,CadJson.Options));

@@ -11,7 +11,7 @@ public sealed partial class CadSectionMigrationRegistry
     private readonly object gate=new();
     public static ImmutableDictionary<string,SectionFormat> CurrentFormats {get;}=new[]
     {
-        new SectionFormat("document",60,"messagepack"),new("assembly-patterns",2,"messagepack"),new("datums",2,"messagepack"),new("parameters",3,"messagepack"),new("structure",3,"messagepack"),new("features",43,"messagepack"),new("engineering-review",1,"messagepack"),new("drawings",14,"messagepack"),
+        new SectionFormat("document",60,"messagepack"),new("assembly-patterns",2,"messagepack"),new("datums",2,"messagepack"),new("parameters",3,"messagepack"),new("structure",3,"messagepack"),new("features",44,"messagepack"),new("engineering-review",1,"messagepack"),new("drawings",14,"messagepack"),
         new("presentation",2,"messagepack"),new("geometry",2,"messagepack"),new("sketches",22,"messagepack"),new("sketch-expressions",4,"messagepack"),new("sketch-regions",3,"messagepack"),new("topology",1,"messagepack"),new("history",4,"messagepack"),new("history-queries",1,"messagepack"),new("feature-bindings",2,"messagepack"),new("external-parts",1,"messagepack")
     }.ToImmutableDictionary(x=>x.Kind,StringComparer.Ordinal);
 
@@ -304,8 +304,10 @@ public sealed partial class CadSectionMigrationRegistry
             [new(new("features",41,"messagepack"),MessagePackSections.UpgradeModeledThreadFeatures(input["features"].Bytes))]);
         RegisterStep("finite-surface-extrusion",[new("features",41,"messagepack")],[new("features",42,"messagepack")],input=>
             [new(new("features",42,"messagepack"),MessagePackSections.UpgradeFiniteSurfaceExtrusion(input["features"].Bytes))]);
-        RegisterStep("exact-expression-profile-features",[new("features",42,"messagepack")],[CurrentFormats["features"]],input=>
-            [new(CurrentFormats["features"],MessagePackSections.UpgradeExpressionProfileFeatures(input["features"].Bytes))]);
+        RegisterStep("exact-expression-profile-features",[new("features",42,"messagepack")],[new("features",43,"messagepack")],input=>
+            [new(new("features",43,"messagepack"),MessagePackSections.UpgradeExpressionProfileFeatures(input["features"].Bytes))]);
+        RegisterStep("finite-surface-span-references",[new("features",43,"messagepack")],[CurrentFormats["features"]],input=>
+            [new(CurrentFormats["features"],MessagePackSections.UpgradeFiniteSurfaceSpan(input["features"].Bytes))]);
         RegisterStep("exact-local-bindings",[new("feature-bindings",1,"messagepack")],[CurrentFormats["feature-bindings"]],input=>
             [new(CurrentFormats["feature-bindings"],MessagePackSections.UpgradeExactFeatureBindings(input["feature-bindings"].Bytes))]);
         RegisterStep("history-source-arguments",[new("history",1,"messagepack")],[new("history",2,"messagepack")],input=>

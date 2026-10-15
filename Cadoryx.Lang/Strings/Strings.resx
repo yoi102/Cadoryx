@@ -3262,7 +3262,7 @@
   <data name="ExtrusionSurfaceBranch" xml:space="preserve"><value>Surface intersection branch</value></data>
   <data name="ExtrusionSurfaceNear" xml:space="preserve"><value>Near intersection (entry)</value></data>
   <data name="ExtrusionSurfaceFar" xml:space="preserve"><value>Far intersection (exit)</value></data>
-  <data name="ExtrusionSurfaceHint" xml:space="preserve"><value>Select the target starting support and a finite plane, sphere or cylinder. The complete profile must fit the support. Select the entry or exit branch; the finite stop must cover the complete terminal cap. A plane uses the near branch.</value></data>
+  <data name="ExtrusionSurfaceHint" xml:space="preserve"><value>Select a finite plane, sphere, cylinder or directionally single-valued Bezier/B-spline surface. For operations on an existing solid, select its starting support. The complete material profile and terminal cap must be covered. Select entry or exit; planes and single-valued general surfaces use Near.</value></data>
   <data name="FiniteContactContinuity" xml:space="preserve">
     <value>Continuity</value>
   </data>
@@ -3386,4 +3386,15 @@
   <data name="ViewportRecoveryFailed" xml:space="preserve"><value>View recovery failed.</value></data>
   <data name="ViewportRecoveryDeadline" xml:space="preserve"><value>The replacement viewport did not become ready within 30 seconds.</value></data>
   <data name="AiTruncatedResponseRetry" xml:space="preserve"><value>The model response was cut off. Retrying once within the current limit, keeping completed actions.</value></data>
+  <data name="ExtrusionStartReference" xml:space="preserve"><value>Start reference</value></data>
+  <data name="ExtrusionStartAtProfilePlane" xml:space="preserve"><value>Profile plane</value></data>
+  <data name="ExtrusionStartAtSurface" xml:space="preserve"><value>Finite From surface</value></data>
+  <data name="ExtrusionFromSurface" xml:space="preserve"><value>From surface</value></data>
+  <data name="ExtrusionFromBranch" xml:space="preserve"><value>From intersection branch</value></data>
+  <data name="ExtrusionFromHint" xml:space="preserve"><value>Select From and Until faces in the same part. Choose Profile plane to explicitly remove the From reference.</value></data>
+  <data name="ExtrusionSelectFromSurface" xml:space="preserve"><value>Select an exact finite From face.</value></data>
+  <data name="ExtrusionFromNeedsUntil" xml:space="preserve"><value>A finite From surface requires a finite Until surface.</value></data>
+  <data name="ExtrusionSelectStartReference" xml:space="preserve"><value>Select a valid start reference.</value></data>
+  <data name="ExtrusionFromUnverifiedPreview" xml:space="preserve"><value>The From/Until result was not recomputed. The previous geometry is retained as stale.</value></data>
+  <data name="ExtrusionSurfaceInventoryChanged" xml:space="preserve"><value>The surface list contains changed or foreign references. Existing selections were kept; reload current faces.</value></data>
 </root>

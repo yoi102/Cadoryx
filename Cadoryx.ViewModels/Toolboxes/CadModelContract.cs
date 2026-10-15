@@ -55,7 +55,8 @@ internal static class CadModelContract
             case "extrude":
                 Add("section",Ref("section"),true);Add("distance",Number());Add("operation",Enum<ExtrusionOperation>());Add("side",Enum<ExtrusionSide>());
                 Add("backward",Number());Add("termination",Enum<ExtrusionTermination>());Add("input",Ref("input"));Add("limit",Ref("plane"));Add("limitFace",Ref("selection"));
-                Add("supportFace",Ref("selection"));Add("surfaceBranch",Enum<ExtrusionSurfaceBranch>());break;
+                Add("supportFace",Ref("selection"));Add("surfaceBranch",Enum<ExtrusionSurfaceBranch>());
+                Add("startReference",Enum<ExtrusionStartReference>());Add("fromFace",Ref("selection"));Add("fromSurfaceBranch",Enum<ExtrusionSurfaceBranch>());break;
             case "revolve":
                 Add("section",Ref("section"),true);Add("angle",Number(),true);
                 Add("axis",new{oneOf=new[]{Shape(new(){["point"]=Ref("vector"),["direction"]=Ref("vector")},"point","direction"),
@@ -106,7 +107,7 @@ internal static class CadModelContract
                 schemaComplete=offset==0&&selected.Count==names.Length,definitionNames=names,schema,units=new{length="mm",angle="rad"},coordinateSpace=type=="assembly_pattern"?"parent_local":"part_local",
                 contract="Merge $defs from successive pages into the same root schema. Every response stays below the normal tool-result limit. References may resolve in other pages. Source branches accept exact IDs/revisions only; production geometry and dependency constraints still apply.",
                 defaults="Extrude NewBody/Positive/Distance, backward 0. Hole through=true/Plain, depth/head dimensions 0. Repetition Compound/includeSource=true/step=0/fullCircle=false. Guided Solid/Transformed/ruled=false.",
-                constraints="Extrude: Fuse/Cut needs input; NewBody forbids input/supportFace. Plane needs limit; PlanarFace needs limitFace; FiniteSurface needs limitFace/surfaceBranch and Fuse/Cut supportFace. Other companions forbidden. Planar push/pull uses finite face incl holes and signed outward distance; discover native normal, explicit normal must agree. Defeature removes every selected face into one healed solid. Loft sections follow ordered station frames. Edits require channel/program IDs; omitted copy IDs keep survivors. Use explicit detach actions."},CadAuthoringInspection.JsonOptions);
+                constraints="Extrude: Fuse/Cut needs input; NewBody forbids input/supportFace. Plane needs limit; PlanarFace needs limitFace; FiniteSurface needs limitFace/surfaceBranch and Fuse/Cut supportFace. From needs fromFace/fromSurfaceBranch; edit omission retains From; startReference=ProfilePlane explicitly detaches. Other companions forbidden. Planar push/pull uses finite face incl holes and signed outward distance; discover native normal, explicit normal must agree. Defeature removes every selected face into one healed solid. Loft sections follow ordered station frames. Edits require channel/program IDs; omitted copy IDs keep survivors. Use explicit detach actions."},CadAuthoringInspection.JsonOptions);
         }
         var json=Serialize();while(json.Length>5500&&selected.Count>1){selected.RemoveAt(selected.Count-1);json=Serialize();}
         if(json.Length>5500)throw new NotSupportedException("This author contract definition exceeds the tool-result page budget.");return json;

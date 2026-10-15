@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Cadoryx.Kernel.Abstractions</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><BaseIntermediateOutputPath>obj/Abstractions/</BaseIntermediateOutputPath></PropertyGroup>
+  <ItemGroup><AssemblyMetadata Include="OcctSharpPackageVersion" Value="8.0.1-preview.88" /><Compile Include="../../Cadoryx.Kernel.Abstractions/*.cs" /><Reference Include="$(CandidatePayload)/Cadoryx.Db.dll" /></ItemGroup>
+</Project>

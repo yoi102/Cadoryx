@@ -2,6 +2,8 @@
 param([ValidateRange(1,100)][int]$CandidateIteration=1,[switch]$Focused)
 $ErrorActionPreference='Stop'
 $taskRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+. (Join-Path $PSScriptRoot 'resolve-stable-dotnet.ps1')
+$taskCompiler=Resolve-FinalStableDotnet -TaskRoot $taskRoot
 $taskStage=Join-Path $taskRoot ('artifacts/af-final87-'+$CandidateIteration)
 . (Join-Path $taskRoot 'tools/CurrentCadCandidate/require-current-return.ps1')
 Assert-CurrentSdkNativeReturn -TaskRoot $taskRoot
@@ -11,7 +13,18 @@ Assert-CurrentSdkNativeReturn -TaskRoot $taskRoot
 $taskFreeze=Get-Content (Join-Path $taskStage 'freeze.json') -Raw|ConvertFrom-Json -DateKind String
 $taskPreparationName=if($CandidateIteration -eq 1){'preparation2.json'}else{'preparation.json'}
 $taskPreparation=Get-Content (Join-Path $taskStage $taskPreparationName) -Raw|ConvertFrom-Json -DateKind String
-if($taskFreeze.version -cne '8.0.1-preview.87' -or $taskFreeze.expectedTotal -ne $taskPreparation.expectedTotal -or $taskFreeze.expectedExecuted -ne ($taskFreeze.expectedTotal-24) -or $taskFreeze.deferredNames.Count -ne 24){throw 'Current final87 exact freeze required'}
+$taskSdk=Get-Content (Join-Path $taskStage 'sdk-reception.json') -Raw|ConvertFrom-Json -DateKind String
+if((Get-FileHash (Join-Path $taskStage 'sdk-reception.json')).Hash -cne $taskPreparation.sdkReception.sha256){throw 'SDK reception changed after source preparation'}
+if($taskFreeze.version -cne $taskSdk.version -or $taskFreeze.nativeAbi -cne $taskSdk.nativeAbi -or $taskFreeze.bridgeVersion -cne $taskSdk.bridgeVersion -or $taskFreeze.version -cnotin @('8.0.1-preview.87','8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90','8.0.1-preview.91') -or $taskFreeze.expectedTotal -ne $taskPreparation.expectedTotal -or $taskFreeze.expectedExecuted -ne ($taskFreeze.expectedTotal-24) -or $taskFreeze.deferredNames.Count -ne 24){throw 'Current exact SDK and application freeze required'}
+if($taskFreeze.version -cin @('8.0.1-preview.89','8.0.1-preview.90','8.0.1-preview.91') -and (!$taskPreparation.sdkUpgradeFrom -or !$taskPreparation.additionalDiscovery)){throw 'Local89/90/91 requires exact preserved discovery and explicit prior freeze'}
+if($taskFreeze.version -ceq '8.0.1-preview.90' -and ($taskSdk.state -cne 'FINAL90_EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN' -or $taskSdk.nativeAbi -cne '1.122' -or $taskSdk.bridgeVersion -cne '0.137.0')){throw 'Local90 independent reception and exact ABI/bridge required'}
+if($taskFreeze.version -ceq '8.0.1-preview.91' -and ($taskSdk.state -cne 'FINAL91_EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN' -or $taskSdk.nativeAbi -cne '1.123' -or $taskSdk.bridgeVersion -cne '0.138.0')){throw 'Local91 independent reception and exact ABI/bridge required'}
+if($taskFreeze.version -ceq '8.0.1-preview.88'){
+ $taskFeedbackProof=$taskPreparation.feedbackPriorFreeze -and $taskPreparation.additionalFeedbackCaseCount -eq 6
+ $taskGeneralProof=$taskPreparation.additionalDiscovery -and $taskPreparation.priorFreeze -and $taskPreparation.additionalNames.Count -eq 24 -and
+  @($taskPreparation.additionalNames|Where-Object {$_ -cnotlike 'Cadoryx.Tests.GeneralFiniteSurfaceProductTests.*'}).Count -eq 0
+ if(!$taskFeedbackProof -and !$taskGeneralProof){throw 'Final88 requires exact preserved feedback or General24 discovery proof'}
+}
 $taskRunLabel=if($Focused){'focused'}else{'full'}
 if(Test-Path (Join-Path $taskStage ($taskRunLabel+'-both-exit.json'))){throw 'Preserve immutable runtime result'}
 $taskRows=@()
@@ -25,6 +38,8 @@ foreach($taskConfig in $taskFreeze.configurations){
   $taskClasses=@('NativeOmittedGeometryReadTests','NativeCompleteSourceContextTests','AgentNativeSelectionRetentionTests','LmStudioCompletionIntegrityTests','AgentEmptyResponseRecoveryTests')
   if($CandidateIteration -ge 4){$taskClasses+=@('AgentOpaqueIdentityBudgetTests','AgentContextTests','DrawingContractRequestGuideTests','DrawingAgentTests')}
   if($CandidateIteration -ge 6){$taskClasses+=@('DrawingInspectionTypeFeedbackTests','ExchangeOccurrenceSemanticTests','ExchangeMeasurementTests')}
+  if($taskPreparation.feedbackPriorFreeze -or $taskPreparation.sdkUpgradeFrom){$taskClasses+=@('AgentLatestToolFeedbackRetentionTests')}
+  if($CandidateIteration -ge 11){$taskClasses+=@('AgentSuccessfulActionReceiptTests')}
   $taskExpectedNames=@($taskExpectedNames | Where-Object {($_ -split '\.')[2] -in $taskClasses})
   if(!$taskExpectedNames.Count){throw 'Original focused cases missing from frozen discovery'}
   $taskFilter='('+ (($taskClasses | ForEach-Object {'FullyQualifiedName~Cadoryx.Tests.'+$_+'.'}) -join '|') +')&'+$taskFilter
@@ -32,7 +47,7 @@ foreach($taskConfig in $taskFreeze.configurations){
  $taskOutput=Join-Path $taskStage ($taskRunLabel+'-'+$taskConfig.configuration.ToLower()+'-1')
  if(Test-Path $taskOutput){throw 'Preserve immutable config run'}
  $null=New-Item -ItemType Directory -Path $taskOutput
- $taskInfo=[Diagnostics.ProcessStartInfo]::new((Get-Command dotnet).Source)
+ $taskInfo=[Diagnostics.ProcessStartInfo]::new($taskCompiler.path)
  $taskInfo.WorkingDirectory=$taskFreeze.workspace;$taskInfo.UseShellExecute=$false;$taskInfo.CreateNoWindow=$true;$taskInfo.WindowStyle='Hidden'
  $taskInfo.RedirectStandardOutput=$true;$taskInfo.RedirectStandardError=$true
  foreach($taskArg in @('vstest',(Join-Path $taskConfig.testDirectory 'Cadoryx.Tests.dll'),('/TestCaseFilter:'+$taskFilter),'/Logger:console;verbosity=normal','/Logger:trx;LogFileName=runtime.trx',('/ResultsDirectory:'+$taskOutput))){$taskInfo.ArgumentList.Add($taskArg)}

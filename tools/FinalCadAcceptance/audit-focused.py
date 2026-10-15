@@ -25,6 +25,13 @@ if iteration >= 4:
     classes.update({'AgentOpaqueIdentityBudgetTests','AgentContextTests','DrawingContractRequestGuideTests','DrawingAgentTests'})
 if iteration >= 6:
     classes.update({'DrawingInspectionTypeFeedbackTests','ExchangeOccurrenceSemanticTests','ExchangeMeasurementTests'})
+preparation=read(STAGE/'preparation.json')
+if 'feedbackPriorFreeze' in preparation or 'sdkUpgradeFrom' in preparation:
+    classes.add('AgentLatestToolFeedbackRetentionTests')
+    assert sum(n.startswith('Cadoryx.Tests.AgentLatestToolFeedbackRetentionTests.')
+        for n in freeze['configurations'][0]['discoveredNames'])==preparation['additionalFeedbackCaseCount']==6
+if iteration >= 11:
+    classes.add('AgentSuccessfulActionReceiptTests')
 old_trx = ROOT / 'artifacts/af-final87-1/full-release-1/runtime.trx'
 old = results(old_trx)
 assert len(old) == 7168 and Counter(r.attrib['outcome'] for r in old) == {'Passed': 7164, 'Failed': 4}

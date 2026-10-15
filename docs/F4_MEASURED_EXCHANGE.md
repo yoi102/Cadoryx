@@ -1,5 +1,23 @@
 # F4 交换实测与外部往返记录
 
+2026-10-15 SDK91新增核对：现有XdeDocument/XdeMetadataContext没有真实源文档单位作者写入口，Circle/Ellipse所选边界也不能建立原始局部系数owner。[22个已资格来源已独立接收](../artifacts/d8-sdk91-analytic-unit-reception1/verification.json)，[静态报告](../artifacts/d8-sdk91-analytic-unit-reception1/review.md)不等于生产18场景运行。已[独立接收6个维护输入及16对资格基线](../artifacts/d8-authored-unit-source-reception1/verification.json)，原21操作及64条supporting前缀保持，新增第65条复用；模板保留换行规范化后的完整文本前缀，原始hash分别固定。应用[显式作者单位夹具源码](../artifacts/f4-explicit-unit-draft1/source-preparation.json)另建新模式，覆盖缺失/已有属性的中止、五个world实例BRep字节及XBF重开。生成、编译、原生、运行和包门禁均NOT RUN，当前不公开发布。新显式单位夹具须另建，原source.xbf的unknown、原三阶段观测和丢失结果不改写；不能用STEP的0.001回填原源文档。
+
+2026-10-15 实际 FreeCAD LinkGroup 往返已完成并[审计](../artifacts/f4-occurrence-external90-2/roundtrip-verification2.json)。修复采样脚本对 App::Link 错用 getGlobalPlacement：按 FreeCAD Assembly 的真实 Parents/root.getPlacementOf 路径记录全部位置，多个父路径不猜选。旧 external90-1 失败原样保留。精确本地90 Source→FreeCAD→Returned 三段均退出0；外部有2个Part::Feature、2个App::LinkGroup、2个App::Link。原生写出前后层级/共享/层和PMI数量一致，位置在原容差内；经FreeCAD返回后有序层级改变，PMI维度/公差/基准从各1变为各0。节点、面及物理单位对应仍未证明，不能据此声明完整交换等价或F4/A–F完成。
+
+2026-10-15 精确90独立消费者续接：[源码准备](../artifacts/f4-occurrence-external90-1/source-preparation.json)保留根Program/项目逐字节，通过每次restore/publish必传的全局属性 `-p:OcctSharpVersion=8.0.1-preview.90` 消费已独立接收的14包；目前尚未编译，锁与13托管/62原生产物仍须实核，不能把项目内88的默认值当作实际消费版本。根生产仍local89，未混改根依赖。
+
+[串行队列](../artifacts/af-sdk90-continuation3.json)在当前完整回归、原模型、有限域诊断及第4版reader终态后才编译消费者，随后执行Source、External（显式LinkGroup）及Returned并生成实测报告。External使用安装的FreeCAD1.1 Python及QT离屏模式，不控制键鼠；报告仍区分真实丢失、不可比较和几何/身份等价，不预先宣称选项解决PMI或共享语义。以下旧88结果及之前仅语法准备的状态保留其历史范围。
+
+当前候选11、本地88的[实际三阶段报告](../artifacts/f4-occurrence-external88-2/roundtrip-verification1.json)已独立审计：Source→FreeCAD 1.1.3（OCCT7.8.1）→Returned均实际退出0。Native→写出STEP的有序层级、定义共享、显式图层和PMI数量观测相同，世界位姿在原公差内；FreeCAD回传的有序层级和PMI数量改变，因此不猜测节点映射，共享/世界位姿/图层及逐实例几何明确不可比较。源xbf缺XCAF长度单位属性保持unknown，写出及回传STEP属性均为0.001m；原文件单位声明另存。跨文件PMI语义/引用、逐面几何样式和完整等价仍未证明，不能把阶段退出0当完整互操作通过。以下“新消费者未编译/三阶段未运行”是历史。
+
+2026-10-15源码准备：实际FreeCAD观测中两个共享子装配被默认导入为独立App::Part及复制的Part::Feature，未出现App::Link。安装目录的TestImportGui.py明确调用`ImportGui.insert(name=...,docName=...,merge=False,useLinkGroup=True)`；据此新增`run.ps1 -Action External -UseLinkGroups`可选路径，两次导入均显式应用同一参数，并将选项写入观测。默认路径仍保持，未修改全局偏好。[来源与语法检查](../artifacts/f4-link-group-source1/verification.json)已完成，实际新三阶段尚未运行，不能推断LinkGroup选项已保留原节点、共享分区、面色或PMI。当前SDK独占时段内不启动FreeCAD或其他原生消费者。
+
+[当前版本入口修订](../artifacts/f4-current-sdk-source1/verification.json)保留旧88，另允许精确89/90；实际编译消费者仍须与同一应用freeze、包锁、13/62载荷及两配置完整结果逐项匹配。87仍被拒绝，不能通过仅改版本文本接入新消费者。Source/Returned改用固定10.0.401 SDK的已资格宿主，启动记录增加host身份及LinkGroup选项；版本之外原TRX/身份/载荷断言保持。当前仅源码及语法完成，消费者项目仍固定88，必须在SDK返还后以新精确版本隔离重编译、冻结和实际运行。
+
+2026-10-14当前开发：独立`ExchangeOccurrenceProbe`消费者已锁定本地Preview.88并接入生成器`XdeMetadataContext.ReadLengthUnit()`。每个文件记录owned XCAF文档单位属性，缺失保持unknown；不据此赋值给PMI或替代原STEP单位context语法观测。新源尚未编译或运行，原87消费者冻结保留。`prepare.py`要求显式新stage/应用freeze/publish/log，`run.ps1`要求同一freeze的两配置完整回归和原模型终态，并继续受最新SDK返还及实际空闲门禁约束；旧第八候选收据不能验证新88组合。
+
+新增`audit-external.py`汇总实际Source/FreeCAD/Returned三阶段：绑定原文件、原生62载荷及各终态，比较实际有序层级、定义共享、世界位姿、显式图层和PMI数量。仅在有序图相同时比较节点观测；跨文件PMI引用及逐面身份仍明确不可比较。XCAF文档单位与原STEP声明分别保留。该审计器尚未读取实际新三阶段输出，不生成通过声明。[本轮来源准备检查](../artifacts/f4-unit-observer-preparation-1/verification.json)仅证明Python语法及旧87收据确实被新入口拒绝；不代替新消费者编译或外部CAD验收。
+
 2026-10-14，status275：新报告为schema2，增加实际实例共享分区、世界平移和方向差异；schema1仍按原比较行验证。[独立证据](../capability-evidence/diagnostics/f4-occurrence-semantics/verification.json)记录两配置10项报告测试及第八候选原真实交换测量39项，全部通过；报告测试的ZIP载荷是明确的hash-only文本，不作为CAD几何证明。两配置扩大专项各291通过；完整7184和外部CAD完整语义验收仍待终态，不以旧FreeCAD结果替代新范围。
 
 2026-10-08 **status104 当前972/SDK22/solver17真实曲面交换139及相关1113，Release/Debug各1252个不重复用例通过、零失败/跳过，实际62原生及完整载荷逐项绑定。每配置保留128生产保存档案/128实测STEP或IGES包；包围盒改用六个原生外侧平面距离见证，保留原1e-5阈值，最大回读差3.0554e-6mm；源模型独立体积最大差7.6517e-8，原1e-7保持；STEP体积最大回读差2.4152e-11，IGES面表示仍NotComparable。STEP声明改为生成BRep，明确建模近似、无逐结果证明和作者语义损失；精确棱柱分支不误报。原128夹具失败、20包围盒失败及4距离守卫失败均保留。两配置构建零警告/错误，5381清单保留原5242；当前完整5381/完整Debug尚无通过终态。此前967的24窗口/111图和圆盘7次分列；当前972通用窗口/材质/性能及外部曲面CAD未验。逐结果精度/保守原生历史、间接表达式、混合接头和其余A–F继续；正式已验仍A4/B17/C5/D5/E4/F5g，G暂缓。** 见[当前139两配置](../artifacts/b18-curved-exchange-verification-2.json)、[当前相关1113两配置](../artifacts/b18-curved-exchange-related-verification-1.json)、[交换测量说明](B18_CURVED_EXCHANGE.md)及[下一批历史证明规划](B18_GUIDED_HISTORY_PROVENANCE_PLAN.md)。
@@ -54,6 +72,12 @@ WPF 冻结发布在 `artifacts/publish/f4-exchange-20261003-4`，CLI 在 `artifa
 外部检查使用本机已有 FreeCAD 1.1.3 / OCCT 7.8.1，独立于 Cadoryx 的 OCCT 8.0.1，并使用隔离配置。输入为毫米、英寸、米、旋转/颜色的 STEP/IGES 八个样本以及两个真实制造文档，共十个源。每个源实际导出三格式；STEP/IGES 经 FreeCAD 读、写、再读，再由 Cadoryx 精确重读及观察。文件、源和执行文件均绑定哈希。最终丢面样本保持 18 面、1436 mm²。
 
 ## 边界及继续工作
+
+当前新增[STEP显式单位声明观测](../tools/ExchangeOccurrenceProbe/step_units.py)，只解析实际GLOBAL_UNIT_ASSIGNED_CONTEXT引用的长度单位，支持SI前缀与有界conversion引用；源导出和FreeCAD回写的每轮文件分别保存JSON及输入/脚本哈希。既有mm/inch/meter原文件和多context、注释/字符串假语法、循环、缺引用、无声明、重复/不完整格式等8项测试通过。未支持表达式为Unknown，无context不默认mm；该语法inventory不建立几何/PMI与context对应，也不替代SDK当前XCAF单位属性。实际外部三阶段尚未运行，原native消费者冻结不变。
+
+[实际CLI重放收据](../artifacts/f4-occurrence-external-1/unit-syntax-verification1/verification.json)绑定三份原文件、脚本、8项测试日志及三个观测JSON的SHA-256；三份既有记录的重复写入均被拒绝且字节保持。仅原文件语法声明通过，不宣称新外部装配或PMI往返通过。
+
+新单位SDK资格时段已加入运行门禁，缺少覆盖最新grant的明确返还时实际拒绝旧final87收据放行；返还和本地包接收前不启动外部/native/model/window任务。
 
 2026-10-14下一批准备：[独立源消费者](../tools/ExchangeOccurrenceProbe/Program.cs)已以精确最终87包编译，13托管/62原生载荷逐项匹配，[冻结收据](../artifacts/f4-occurrence-external-1/preparation.json)明确为NOT_RUNTIME。源契约要求一个装配根、两个共享子装配出现、五个零件出现、实际复用分区2/3、六个源Box面及各一个真实dimension/tolerance/datum；PMI引用源文档中实际测得的x=0/x=2面标签。[FreeCAD观测器](../tools/ExchangeOccurrenceProbe/freecad_observe.py)记录实际object/link/group、global placement、每个对象自身Shape及ShapeAppearance，再写回并重读STEP；原始对象数不当实例数，复合体/叶体不重复累计，link的Shape坐标与global placement分列，不猜对应。
 

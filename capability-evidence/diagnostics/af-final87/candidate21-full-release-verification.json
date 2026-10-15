@@ -1,0 +1,32 @@
+{
+  "recordedAt": "2026-10-15T11:49:52.209124+00:00",
+  "state": "FINAL87_SINGLE_FULL_CONFIGURATION_VERIFIED_BOTH_GATE_SEPARATE",
+  "configuration": "Release",
+  "freeze": {
+    "path": "artifacts/af-final87-21/freeze.json",
+    "sha256": "E817F74F11D87E74356B7FE7BB4F68B872721CB3D23FA37B9EB42E463FB87D01"
+  },
+  "version": "8.0.1-preview.91",
+  "discovered": 7358,
+  "passed": 7334,
+  "failed": 0,
+  "skipped": 0,
+  "exactUserDeferredNotExecuted": 24,
+  "terminal": {
+    "path": "artifacts/af-final87-21/full-release-1/exit.json",
+    "sha256": "DAC1354F9EF621C37137347CD5F3C69A7AE431FEA84C3FC43746162615EFBA33"
+  },
+  "trx": {
+    "path": "artifacts/af-final87-21/full-release-1/runtime.trx",
+    "sha256": "0DB01FD59575F1DA5F1798A75F9FB2BCD2662CE60DB966C8DD063D52B9513359"
+  },
+  "actualNative62": {
+    "path": "artifacts/af-final87-21/full-release-1/loaded-native.json",
+    "sha256": "CE1017D8ACAFAFCBC20087271B43C817D9E96E8A237ADBFF86DA6963347D996E"
+  },
+  "namesAndMultiplicityEqualDiscoveryMinusExact24": true,
+  "bothConfigurationsProved": false,
+  "modelOrWindowAccepted": false,
+  "productionApplied": false,
+  "AFComplete": false
+}

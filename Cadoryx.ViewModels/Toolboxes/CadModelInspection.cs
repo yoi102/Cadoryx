@@ -23,6 +23,11 @@ internal static partial class CadModelAuthoring
                 if(options.LimitPlane is {} plane)Add("limit",Plane(plane,options.Datum,options.DatumRevision));
                 if(options.LimitFace is {} face)Add("limitFace",CadDatumJson.Selection(face));
                 if(options.SupportFace is {} support)Add("supportFace",CadDatumJson.Selection(support));
+                if(options.FromSurface is {} from)
+                {
+                    Add("startReference",ExtrusionStartReference.FiniteSurface.ToString());
+                    Add("fromFace",CadDatumJson.Selection(from.Selection));Add("fromSurfaceBranch",from.Branch.ToString());
+                }
                 Add("surfaceBranch",options.SurfaceBranch?.ToString());break;
             case RevolveRecipe r:
                 result["type"]="revolve";Add("section",Section(r.Profile,r.Placement,feature.SketchSource));Add("angle",r.AngleRadians);

@@ -45,6 +45,15 @@ public sealed class AddBodyCommand(GeometryRecipe recipe,string name,DefinitionI
         if(!initial.Layers.TryGetValue(layer,out var destination))throw new CadValidationException(Strings.SelectLayer);
         if(destination.IsLocked)throw new CadValidationException(Strings.LayerLocked);
         if(material is {} m&&!initial.Materials.ContainsKey(m))throw new CadValidationException(Strings.SelectMaterial);
+        if(recipe is ExtrudeRecipe {Options.FromSurface:not null} spanRecipe)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if(!context.Kernel.Supports(spanRecipe))
+                throw new CadValidationException("The current kernel does not support a finite FromUntil author.");
+            if(target is null||spanRecipe.Options!.SurfaceSpan is not {} span)
+                throw new CadValidationException("Finite FromUntil authoring requires an existing owning part and both limits.");
+            span.ValidateApplied(initial,target.Id);
+        }
         var effective=sketchSource is null?recipe:sketchSource.Resolve(initial,target?.Id??throw new CadValidationException("Select the sketch's part."),recipe);
         foreach(var id in GuidedAuthoringSources.Sketches(effective).Concat(sketchSource is {} selectedProfile?[selectedProfile.SketchId]:[]).Distinct())
             await SketchNativeProjectionCommands.ConfirmAsync(context,initial.Sketches[id],cancellationToken).ConfigureAwait(false);

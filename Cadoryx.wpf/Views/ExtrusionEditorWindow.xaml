@@ -1,5 +1,6 @@
 <mah:MetroWindow x:Class="Cadoryx.wpf.Views.ExtrusionEditorWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang" xmlns:db="clr-namespace:Cadoryx.Db;assembly=Cadoryx.Db"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.ExtrusionAdvanced}}"
  Width="760" Height="850" MinWidth="620" MinHeight="450" WindowStartupLocation="CenterOwner">
@@ -54,6 +55,19 @@
      <StackPanel Margin="0,0,10,10"><TextBlock Text="RY (°)"/><mah:NumericUpDown x:Name="LimitRyInput" Value="{Binding LimitRy}" Minimum="-3600" Maximum="3600"/></StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="RZ (°)"/><mah:NumericUpDown Value="{Binding LimitRz}" Minimum="-3600" Maximum="3600"/></StackPanel>
     </UniformGrid>
+    </StackPanel>
+    <StackPanel Margin="0,4,0,12">
+     <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ShowStartReference}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionStartReference}}"/>
+     <ComboBox x:Name="StartReferencePicker" ItemsSource="{Binding StartReferences}" SelectedValue="{Binding StartReference}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,8"/>
+     <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding StartReference}" Value="{x:Static vm:ExtrusionStartReference.FiniteSurface}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionFromHint}}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionFromSurface}}"/>
+      <ComboBox x:Name="FromSurfacePicker" ItemsSource="{Binding Surfaces}" SelectedItem="{Binding SelectedFromSurface}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionFromBranch}}"/>
+      <ComboBox x:Name="FromSurfaceBranchPicker" ItemsSource="{Binding SurfaceBranches}" SelectedValue="{Binding FromSurfaceBranch}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,0"/>
+     </StackPanel>
     </StackPanel>
     <StackPanel>
      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Termination}" Value="{x:Static db:ExtrusionTermination.PlanarFace}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>

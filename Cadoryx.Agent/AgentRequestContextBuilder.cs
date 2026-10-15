@@ -98,6 +98,19 @@ internal static partial class AgentRequestContextBuilder
         var uniqueCalls = conversation.Where(message => message.Role == AiChatRole.Assistant)
             .SelectMany(message => message.ToolCalls ?? []).GroupBy(call => call.Id, StringComparer.Ordinal)
             .Where(group => group.Count() == 1).ToDictionary(group => group.Key, group => group.Single(), StringComparer.Ordinal);
+        // Keep the latest complete feedback as well as source/commit receipts. Otherwise
+        // a protected native page can evict every rejection, yielding identical requests
+        // and hiding the exact validation guidance needed for the next tool call.
+        var feedbackCallId = AgentSuccessfulActionReceipt.FindLatestCompleteExchange(conversation,
+            (call, _) => uniqueCalls.ContainsKey(call.Id) &&
+                conversation.Count(m => m.Role == AiChatRole.Tool && m.ToolCallId == call.Id) == 1);
+        // An omission warning covers the whole paired assistant batch, including
+        // sibling results. Preserve its original marker instead of adding a
+        // second warning for another call in that same omitted exchange.
+        var feedbackSharesProtectedExchange = feedbackCallId is not null && conversation.Any(message =>
+            message.Role == AiChatRole.Assistant && message.ToolCalls is { } calls &&
+            calls.Any(call => call.Id == feedbackCallId) && calls.Any(call => protectedCallIds.Contains(call.Id)));
+        if (feedbackCallId is not null) protectedCallIds.Add(feedbackCallId);
 
         var compacted = NormalizeToolMessages(conversation
                 .Select(message => CompactMessage(message, maximumToolResultCharacters,
@@ -135,6 +148,9 @@ internal static partial class AgentRequestContextBuilder
             omitted.Add(AgentSuccessfulActionReceipt.OmittedExchangeMarker);
         if (nativeCallId is not null && !AgentSuccessfulActionReceipt.ContainsExchange(selected, nativeCallId))
             omitted.Add(AgentNativeSelectionReceipt.OmittedExchangeMarker);
+        if (feedbackCallId is not null && !feedbackSharesProtectedExchange &&
+            !AgentSuccessfulActionReceipt.ContainsExchange(selected, feedbackCallId))
+            omitted.Add("Context omitted the latest complete tool feedback for this user turn; its result is unavailable in this request.");
         if (omitted.Count > 0)
         {
             // This is context-compaction metadata, not a replacement tool receipt.
@@ -142,7 +158,7 @@ internal static partial class AgentRequestContextBuilder
             var markerCost = EstimateMessageTokens(marker);
             if (markerCost <= tokenBudget)
             {
-                TrimHistoryToBudget(selected, tokenBudget - markerCost);
+                TrimHistoryToBudget(selected, tokenBudget - markerCost, protectedCallIds, nativeRead);
                 var user = selected.FindIndex(message => message.Role == AiChatRole.User);
                 selected.Insert(user >= 0 ? user + 1 : 0, marker);
             }

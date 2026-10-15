@@ -1,5 +1,49 @@
 function Assert-CurrentSdkNativeReturn {
  param([string]$TaskRoot)
+ $taskContextGrant=Join-Path $TaskRoot 'artifacts/d8-cap-context-sdk-grant1/grant.json'
+ if(Test-Path -LiteralPath $taskContextGrant){
+  $taskContextReturn=Join-Path $TaskRoot 'artifacts/d8-cap-context-sdk-grant1/return.json'
+  if(!(Test-Path -LiteralPath $taskContextReturn)){throw 'D8 contextual SDK qualification lane reserved; explicit current return required'}
+  $taskContext=Get-Content -LiteralPath $taskContextReturn -Raw|ConvertFrom-Json
+  if(!$taskContext.explicitReturn -or !$taskContext.rootMayResume -or
+   $taskContext.PSObject.Properties.Name -cnotcontains 'relatedJobs' -or $taskContext.relatedJobs -ne 0 -or
+   !$taskContext.grant -or !$taskContext.grant.path -or
+   [IO.Path]::GetFullPath($taskContext.grant.path) -cne [IO.Path]::GetFullPath($taskContextGrant) -or
+   $taskContext.grant.sha256 -cne (Get-FileHash -LiteralPath $taskContextGrant).Hash -or
+   $taskContext.candidatePackage -cne '8.0.1-preview.91'){
+   throw 'Contextual return must cover the current exact grant and candidate91'
+  }
+  foreach($taskContextKind in @('compile','native','window','fullCpu','model','performance')){
+   if(!$taskContext.jobsByKind -or $taskContext.jobsByKind.PSObject.Properties.Name -cnotcontains $taskContextKind -or
+    $taskContext.jobsByKind.$taskContextKind -ne 0){throw 'Contextual SDK return lacks complete idle evidence'}
+  }
+ }
+ $taskLocalValuesGrant=Join-Path $TaskRoot 'artifacts/d8-local-values-native-grant1/grant.json'
+ if(Test-Path $taskLocalValuesGrant){
+  $taskLocalValuesReturn=Join-Path $TaskRoot 'artifacts/d8-local-values-native-grant1/return.json'
+  if(!(Test-Path $taskLocalValuesReturn)){throw 'D8 local-values SDK qualification lane reserved; explicit current return required'}
+  $taskLocalValues=Get-Content $taskLocalValuesReturn -Raw|ConvertFrom-Json
+  if(!$taskLocalValues.sdkExplicitNativeReturnReceived -or !$taskLocalValues.rootMayResume -or
+   $taskLocalValues.parentGrantSHA256 -cne (Get-FileHash $taskLocalValuesGrant).Hash){throw 'Local-values return must cover the current exact grant'}
+  if((Get-FileHash -LiteralPath $taskLocalValues.sdkConfirmation.path).Hash -cne $taskLocalValues.sdkConfirmation.sha256){throw 'Local-values SDK return evidence changed'}
+ }
+ $taskBoundaryGrant=Join-Path $TaskRoot 'artifacts/d8-sdk-boundary-lane-grant1/grant.json'
+ if(Test-Path $taskBoundaryGrant){
+  $taskBoundaryReturn=Join-Path $TaskRoot 'artifacts/d8-sdk-boundary-lane-grant1/return.json'
+  if(!(Test-Path $taskBoundaryReturn)){throw 'D8 SDK qualification lane is reserved; explicit return required before CAD runtime'}
+  $taskBoundary=Get-Content $taskBoundaryReturn -Raw|ConvertFrom-Json
+  if(!$taskBoundary.sdkExplicitNativeReturnReceived -or !$taskBoundary.rootMayResume -or
+    $taskBoundary.parentGrantSHA256 -cne (Get-FileHash $taskBoundaryGrant).Hash){throw 'D8 return must cover current exact grant'}
+  if((Get-FileHash -LiteralPath $taskBoundary.sdkConfirmation.path).Hash -cne $taskBoundary.sdkConfirmation.sha256){throw 'D8 SDK return evidence changed'}
+ }
+ $taskUnitGrant=Join-Path $TaskRoot 'artifacts/f4-occurrence-external-1/sdk-unit-native-grant1.json'
+ if(Test-Path $taskUnitGrant){
+  $taskUnitReturn=Join-Path $TaskRoot 'artifacts/f4-occurrence-external-1/sdk-unit-native-return1.json'
+  if(!(Test-Path $taskUnitReturn)){throw 'New document-unit SDK qualification lane remains reserved; prior final87 returns do not authorize CAD runtime'}
+  $taskUnit=Get-Content $taskUnitReturn -Raw|ConvertFrom-Json -DateKind String
+  if(!$taskUnit.sdkExplicitNativeReturnReceived -or $taskUnit.acceptedFrozenPackageVersion -cne '8.0.1-preview.88' -or $taskUnit.parentGrantSHA256 -cne (Get-FileHash $taskUnitGrant).Hash){throw 'Unit API explicit return must cover the latest reservation and qualified Preview.88'}
+  if((Get-FileHash $taskUnit.sdkConfirmation.path).Hash -cne $taskUnit.sdkConfirmation.sha256){throw 'Unit API explicit return source changed'}
+ }
  $taskFinalGrant=Join-Path $TaskRoot 'artifacts/af1082-f5-d7-root-integration-1/sdk-final-da-grant1.json'
  if(Test-Path $taskFinalGrant){
   $taskFinalReturn=Join-Path $TaskRoot 'artifacts/af1082-f5-d7-root-integration-1/sdk-final-da-return-received1.json'

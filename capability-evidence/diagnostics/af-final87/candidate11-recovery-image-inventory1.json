@@ -1,0 +1,2619 @@
+{
+  "recordedAt": "2026-10-14T13:55:04.481531+00:00",
+  "state": "CURRENT_FULL_FRAME_REVIEW_APPLICABILITY_INVENTORY",
+  "candidate": 11,
+  "kind": "recovery",
+  "freeze": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\freeze.json",
+    "sha256": "7708C8C216E7C71397F58EE75F24E38780DFA7BFAEBB88ED35D0403E71207C52"
+  },
+  "runtimeAudits": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1-verification.json",
+      "sha256": "CB22210D55FBA5D4A5629BF21D977DC332CD0C30DCB8102DF8C6D23EC9016DBA"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1-verification.json",
+      "sha256": "4EBE37A139E64837B97D7A671C463DA6FE4F6DF20C6CF781FCD72C8A00C9C36F"
+    }
+  ],
+  "priorDirectReview": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\capability-evidence\\diagnostics\\af-final87\\candidate8-recovery-whole-image-review.json",
+    "sha256": "34BA1FFE2E6D3E86C228A9C53542C701491A31837381414CC7CC8F5770A8E5C2"
+  },
+  "frames": [
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-1-recover\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-1-recover\\after.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-1-close-before-dispatch\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-1-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-recover\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-recover\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-recover\\after.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-recover\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-close-before-dispatch\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-close-before-dispatch\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-cleanup-callback-fails\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-completed-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-1-recover\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-1-recover\\after.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-1-close-before-dispatch\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-1-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-recover\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-recover\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-recover\\after.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-recover\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-close-before-dispatch\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-close-before-dispatch\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-cleanup-callback-fails\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-presentation-loss-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-1-recover\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-1-recover\\after.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-1-close-before-dispatch\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-1-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-recover\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-recover\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-recover\\after.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-recover\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-close-before-dispatch\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-close-before-dispatch\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-cleanup-callback-fails\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-completed-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-1-recover\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-1-recover\\after.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-1-close-before-dispatch\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-1-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-recover\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-recover\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-recover\\after.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-recover\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-close-before-dispatch\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-close-before-dispatch\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\before.png",
+        "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-before.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "recovery24",
+      "kind": "independent-native-frame",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\recovery24\\runtime-1\\native-owner-disposed-progressive-2-cleanup-callback-fails\\other-after.png",
+        "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-0\\before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-0\\other-before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-0\\other-after.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-0",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-0\\after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-0\\main-shell.png",
+        "sha256": "7D46DC5B8D979EF0C92150CADEACEFE9E107DB0D67313E85605771ACF1EF44A1"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-1\\other-before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-1",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-1\\after.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-1\\main-shell.png",
+        "sha256": "7EC0846CE4E77ABB068435B71000749B0C752149B9E92B72AD301DFBB1E63EE7"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-0\\before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-0\\other-before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+        "sha256": "FCF6C6604687C0C12BEB92544D5DB3A703CBCB4F747484D54161795CD54F87BA"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-1\\other-before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+        "sha256": "0493DF13DAFD294BB70347CB8A331365C0F25FB00E599A514118AA0F38CF8503"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-0\\before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-0\\other-before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-0\\other-after.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+        "sha256": "2BB27993B62FFEFD90DCF0FCED10C8DC6FE8B2CADC518EA2D59CE396D0D8113E"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-1\\other-before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+        "sha256": "62E9B7423326F8463D3F1EEAF8EDA57942060DAB506BADBCA967C3FE43AC4E6C"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-0\\before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-0\\other-before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-0\\other-after.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-0",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-0\\after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-0\\main-shell.png",
+        "sha256": "3ABABE56CC1B327E2EA4065C3BF732DE5F1ED1BEE60BBD3D8DC370C62A5096D3"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-1\\other-before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-1",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-1\\after.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-1\\main-shell.png",
+        "sha256": "3658976F355E0B25FB6584BD1A9CF63BB5DA5779778502BBDB53B2B7623FDB0D"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-0\\before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-0\\other-before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+        "sha256": "B626D0DAD416621800F0D524410FFCC3B32729DF83DEF4FD9100CF10D5BE9957"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-1\\other-before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+        "sha256": "C13BB6EEFE3FAAA527A7CDC781291831A07971B9F84D5ACDE3D1E61093AB686E"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-0\\before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-0\\other-before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-0\\other-after.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+        "sha256": "1C796A198FF4F866193C2C91A6334072EB274FDCBFC17D9D8FD4C54DD7769732"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-before.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+        "sha256": "0D80F1C56F2879DCF7C9760EDD94E41EF720C22A74C92251ECC6F9936C33B5B3"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-0\\before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-0\\other-before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-0\\other-after.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-0",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-0\\after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-0\\main-shell.png",
+        "sha256": "5F831ACBA94848CF2E0E1EE9961C5483A6BBE9FFB4DB365DB5DF5DD93D955265"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-1\\other-before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-1",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-1\\after.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-1\\main-shell.png",
+        "sha256": "0892FA1EC3BD01885F281EFADCEC377BD22A028C9CEC0630B5262E4EDC93F243"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-0\\before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-0\\other-before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+        "sha256": "DC7385B3D29A478AC0FD73BB63F9DECB92A93B323CB4B0C175417D7D04C21699"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-1\\other-before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+        "sha256": "4C69847C702B89DB9462B1D43E48878B2675053471E24E21C34F3AB066BF9BA1"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-0\\before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-0\\other-before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-0\\other-after.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+        "sha256": "8B1A81F90E04963A1277EB22B9E58D4BA5F9481D4C01592AC8B48BDBA038D5F5"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-1\\other-before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+        "sha256": "22FC8C350673C51DAE45445AB8CF9E639951E728F740563BBD47C02FC8EA0EB5"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-0\\before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-0\\other-before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-0\\other-after.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-0",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-0\\after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-0\\main-shell.png",
+        "sha256": "935D51F6B09E36082BB8AF84502B2A78008BA521DF0649671998BD096BB8039E"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-1\\other-before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-1",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-1\\after.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-1\\main-shell.png",
+        "sha256": "E1D731F9463DFFDC04325407DDDD6C292450A760171CE95E4BF298BEFF099C68"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-0\\before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-0\\other-before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+        "sha256": "C9EA5234AC6F259563A9B74867EEE0A9075650DA4A15A1B46CC130F627AD92E0"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-1\\other-before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+        "sha256": "258B0A686F17C7C1890FCE11D5226ABB5CC3B7A0C79D1239172F7B7ED59D857D"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-0\\before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-0\\other-before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-0\\other-after.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+        "sha256": "A9AF9485AE7E0EDF9490B4F1DE93FE0FC76C33A0F3B54D47427EC1D35BF23107"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-before.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+        "sha256": "6CDA0894596F779F7B818695B78DB1B12E2B2ACCD58FB0AEAF419229157118E5"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-0\\before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-0\\other-before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-0\\other-after.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-0",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-0\\after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-0\\main-shell.png",
+        "sha256": "E097C04A382A1279B4094B2CA3ABB3837A8F13F2DD14C2236E485296AE42281C"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-1\\other-before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-1",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-1\\after.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-1\\main-shell.png",
+        "sha256": "CA662824AFA2A2FF129C778E625DBA44796FC5A059B176C4524B3B46EF03F345"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-0\\before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-0\\other-before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-detach-before-dispatch-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+        "sha256": "D9DF015FD1BBBD692E41C2B982602319D94248490CFA1637B6103C969D611BBF"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-1\\other-before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-detach-before-dispatch-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+        "sha256": "5907CD2A661A79C99300736581DFCA80934CDFD638BF7191080829D3F035EC33"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-0\\before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-0\\other-before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-0\\other-after.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+        "sha256": "8CC85BB08EF24A86528267BFE61A5A4E13E43C189D57935D48D58CC9A991665B"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-1\\other-before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+        "sha256": "0D83BAC6B9F7CE2A590FCF1DC30C4BA2641D1BB1A6867A4B93057A1EBA2B9AA8"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-0\\before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-0\\other-before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-0\\other-after.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-0",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-0\\after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-0\\main-shell.png",
+        "sha256": "AF5EFC93382F16C823E6E8E39F470FF262BEA00EAFAF2C6179E9325981897C14"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-1\\other-before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-1",
+      "kind": "after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-1\\after.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-1\\main-shell.png",
+        "sha256": "8F4C60E26CA1ADCCBFC851D4AAC11F92B6C86416758C3917ADAF2571C8245455"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-0\\before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-0\\other-before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-detach-before-dispatch-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+        "sha256": "651ED8EE3A4D735E625DAD56338BF4A7C41DA2251C4C4379396E6E21D2D3A5FB"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-1\\other-before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-detach-before-dispatch-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+        "sha256": "DD33778EFEF0752D0F31D8E491170A20E6909F974E7077FDEE7ACF408E1917A5"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-0\\before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-0\\other-before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-0\\other-after.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-0",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+        "sha256": "A884A2E9A92EE29A77951B93D5C3C1EB443F7EFB57B26588C689A052391F7BF4"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\before.png",
+        "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "other-before",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-before.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "other-after",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "earlierDirectReviewImage": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-8\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\other-after.png",
+        "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+      },
+      "status": "ExactBytesOfEarlierDirectlyReviewedFrame"
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-1",
+      "kind": "complete-wpf-shell-final-status",
+      "image": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+        "sha256": "60324E35FB9953D2F6C32694934A63506B3B56A311F4B191DBC399453F4B43CC"
+      },
+      "earlierDirectReviewImage": null,
+      "status": "NeedsDirectReview"
+    }
+  ],
+  "totalFrames": 196,
+  "distinctImages": 44,
+  "exactPriorReviewedFrameCount": 160,
+  "pendingDistinctImages": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-0\\main-shell.png",
+      "sha256": "7D46DC5B8D979EF0C92150CADEACEFE9E107DB0D67313E85605771ACF1EF44A1"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-1\\main-shell.png",
+      "sha256": "7EC0846CE4E77ABB068435B71000749B0C752149B9E92B72AD301DFBB1E63EE7"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "FCF6C6604687C0C12BEB92544D5DB3A703CBCB4F747484D54161795CD54F87BA"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "0493DF13DAFD294BB70347CB8A331365C0F25FB00E599A514118AA0F38CF8503"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "2BB27993B62FFEFD90DCF0FCED10C8DC6FE8B2CADC518EA2D59CE396D0D8113E"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "62E9B7423326F8463D3F1EEAF8EDA57942060DAB506BADBCA967C3FE43AC4E6C"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-0\\main-shell.png",
+      "sha256": "3ABABE56CC1B327E2EA4065C3BF732DE5F1ED1BEE60BBD3D8DC370C62A5096D3"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-1\\main-shell.png",
+      "sha256": "3658976F355E0B25FB6584BD1A9CF63BB5DA5779778502BBDB53B2B7623FDB0D"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "B626D0DAD416621800F0D524410FFCC3B32729DF83DEF4FD9100CF10D5BE9957"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "C13BB6EEFE3FAAA527A7CDC781291831A07971B9F84D5ACDE3D1E61093AB686E"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "1C796A198FF4F866193C2C91A6334072EB274FDCBFC17D9D8FD4C54DD7769732"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "0D80F1C56F2879DCF7C9760EDD94E41EF720C22A74C92251ECC6F9936C33B5B3"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-0\\main-shell.png",
+      "sha256": "5F831ACBA94848CF2E0E1EE9961C5483A6BBE9FFB4DB365DB5DF5DD93D955265"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-1\\main-shell.png",
+      "sha256": "0892FA1EC3BD01885F281EFADCEC377BD22A028C9CEC0630B5262E4EDC93F243"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "DC7385B3D29A478AC0FD73BB63F9DECB92A93B323CB4B0C175417D7D04C21699"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "4C69847C702B89DB9462B1D43E48878B2675053471E24E21C34F3AB066BF9BA1"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "8B1A81F90E04963A1277EB22B9E58D4BA5F9481D4C01592AC8B48BDBA038D5F5"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "22FC8C350673C51DAE45445AB8CF9E639951E728F740563BBD47C02FC8EA0EB5"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-0\\main-shell.png",
+      "sha256": "935D51F6B09E36082BB8AF84502B2A78008BA521DF0649671998BD096BB8039E"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-1\\main-shell.png",
+      "sha256": "E1D731F9463DFFDC04325407DDDD6C292450A760171CE95E4BF298BEFF099C68"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "C9EA5234AC6F259563A9B74867EEE0A9075650DA4A15A1B46CC130F627AD92E0"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "258B0A686F17C7C1890FCE11D5226ABB5CC3B7A0C79D1239172F7B7ED59D857D"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "A9AF9485AE7E0EDF9490B4F1DE93FE0FC76C33A0F3B54D47427EC1D35BF23107"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "6CDA0894596F779F7B818695B78DB1B12E2B2ACCD58FB0AEAF419229157118E5"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-0\\main-shell.png",
+      "sha256": "E097C04A382A1279B4094B2CA3ABB3837A8F13F2DD14C2236E485296AE42281C"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-1\\main-shell.png",
+      "sha256": "CA662824AFA2A2FF129C778E625DBA44796FC5A059B176C4524B3B46EF03F345"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "D9DF015FD1BBBD692E41C2B982602319D94248490CFA1637B6103C969D611BBF"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "5907CD2A661A79C99300736581DFCA80934CDFD638BF7191080829D3F035EC33"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "8CC85BB08EF24A86528267BFE61A5A4E13E43C189D57935D48D58CC9A991665B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "0D83BAC6B9F7CE2A590FCF1DC30C4BA2641D1BB1A6867A4B93057A1EBA2B9AA8"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-0\\main-shell.png",
+      "sha256": "AF5EFC93382F16C823E6E8E39F470FF262BEA00EAFAF2C6179E9325981897C14"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-1\\main-shell.png",
+      "sha256": "8F4C60E26CA1ADCCBFC851D4AAC11F92B6C86416758C3917ADAF2571C8245455"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "651ED8EE3A4D735E625DAD56338BF4A7C41DA2251C4C4379396E6E21D2D3A5FB"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "DD33778EFEF0752D0F31D8E491170A20E6909F974E7077FDEE7ACF408E1917A5"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "A884A2E9A92EE29A77951B93D5C3C1EB443F7EFB57B26588C689A052391F7BF4"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "60324E35FB9953D2F6C32694934A63506B3B56A311F4B191DBC399453F4B43CC"
+    }
+  ],
+  "nativeHwndPixelsAbsentFromWpfShell": true,
+  "currentRuntimeOrDesktopSuccessInferred": false,
+  "physicalDisplayOrInputProved": false,
+  "AFComplete": false
+}

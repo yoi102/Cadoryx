@@ -17,8 +17,10 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 {
                     token.ThrowIfCancellationRequested();using var face=map.CopySubshape(item.Selection);
                     var type=face.GetFaceSurfaceSnapshot().SurfaceType;
-                    if(type is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Sphere or SurfaceGeometryType.Cylinder))continue;
-                    var kind=type switch{SurfaceGeometryType.Sphere=>ExtrusionSurfaceKind.Sphere,SurfaceGeometryType.Cylinder=>ExtrusionSurfaceKind.Cylinder,_=>ExtrusionSurfaceKind.Plane};
+                    if(type is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Sphere or SurfaceGeometryType.Cylinder or
+                        SurfaceGeometryType.BezierSurface or SurfaceGeometryType.BSplineSurface))continue;
+                    var kind=type switch{SurfaceGeometryType.Sphere=>ExtrusionSurfaceKind.Sphere,SurfaceGeometryType.Cylinder=>ExtrusionSurfaceKind.Cylinder,
+                        SurfaceGeometryType.Plane=>ExtrusionSurfaceKind.Plane,_=>ExtrusionSurfaceKind.General};
                     result.Add(new(new(snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,
                         HistoryShapeKind.Face,HistoryAdapterVersion),feature.Result,kind));
                     if(result.Count>10000)throw new CadValidationException("Finite surface inventory is too large; isolate the modeling part.");
@@ -30,6 +32,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     {
         recipe.Validate();result.Validate();
         if(recipe.Options?.Termination!=ExtrusionTermination.FiniteSurface)throw new CadValidationException("Expected a finite surface extrusion recipe.");
+        RequireSupportedFiniteSurfaceAuthor(recipe.Options);
         return Run(()=>
         {
             using var source=recipe.Options.Source is {} input?OcctGeometryBridge.ReadShape(input,assets):null;
@@ -51,20 +54,33 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     private GeometryResult EvaluateFiniteSurfaceExtrusion(ExtrudeRecipe recipe,Shape source,IAssetStore assets,CancellationToken token,bool extractNewBody=false)
     {
         var options=recipe.Options!;
+        RequireSupportedFiniteSurfaceAuthor(options);
+        if(options.FromSurface is not null)return EvaluateFiniteSpanExtrusion(recipe,source,assets,token,extractNewBody);
         using var accepted=CopyOffsetSolid(source,token);
         using var sourceMap=RepairSnapshot.Create(source);
         ConfirmFaceFeatureMap(sourceMap,[options.SupportFace!]);
         using var stopSource=OcctGeometryBridge.ReadShape(options.LimitGeometry!,assets);
-        using var stopMap=RepairSnapshot.Create(stopSource);
-        ConfirmFaceFeatureMap(stopMap,[options.LimitFace!]);
         var sourceFaces=source.GetFaces();var stopFaces=stopSource.GetFaces();
         try
         {
             var support=ExactFaceMember(source,sourceFaces,options.SupportFace!.FullTopologyIndex);
             var stop=ExactFaceMember(stopSource,stopFaces,options.LimitFace!.FullTopologyIndex);
             var surface=stop.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Sphere or SurfaceGeometryType.Cylinder))
-                throw new CadValidationException("Finite surface extrusion currently proves plane, sphere and cylinder branches only.");
+            bool general=surface.SurfaceType is SurfaceGeometryType.BezierSurface or SurfaceGeometryType.BSplineSurface;
+            if(!general&&surface.SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Sphere or SurfaceGeometryType.Cylinder))
+                throw new CadValidationException("The selected finite surface family has no complete directional domain proof.");
+            // GetFaces retains the original TShape; the type-only BRepAdaptor
+            // snapshot above does not copy geometry. Inspect that retained face
+            // before the stop map or any frame transform can copy its geometry.
+            if(general)
+            {
+                var original=FreeformAuthoring.InspectOriginalSurfaceRepresentation(stop);
+                if(original.HasAlternateEvaluator)
+                    throw new CadValidationException("The original finite stop uses an alternate surface evaluator.");
+                _=FreeformAuthoring.InspectOriginalFacePCurveRepresentations(stop);
+            }
+            using var stopMap=RepairSnapshot.Create(stopSource);
+            ConfirmFaceFeatureMap(stopMap,[options.LimitFace!]);
             var normal=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ);
             if(Math.Abs(NativePlanarNormal(support).Dot(normal))<1-1e-10)
                 throw new CadValidationException("The complete starting profile must lie in the exact planar support face.");
@@ -89,7 +105,8 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 var limitBounds=SurfaceFrameBounds(stop,frame);
                 if(limitBounds.Min.Z<=1e-6||limitBounds.Max.Z>1_000_000)
                     throw new CadValidationException("The selected finite stop must be entirely ahead of the starting plane within modeling bounds.");
-                var branch=FiniteSurfaceAnalyticBranch(stop,surface.SurfaceType,direction);
+                if(general)ConfirmGeneralFiniteSurface(stop,direction,options.SurfaceBranch);
+                var branch=general?null:FiniteSurfaceAnalyticBranch(stop,surface.SurfaceType,direction);
                 if(branch is {} startProof)
                 {
                     var startRange=SurfaceFrameBounds(profile,startProof.Frame);
@@ -97,7 +114,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                         throw new CadValidationException("The complete starting profile must precede the analytic surface entry; crossing and inside starts need a separate branch contract.");
                 }
                 else if(options.SurfaceBranch!=ExtrusionSurfaceBranch.Near)
-                    throw new CadValidationException("A plane has exactly one directional branch; choose Near.");
+                    throw new CadValidationException("This directionally single-valued surface has exactly one branch; choose Near.");
                 // Keep the original finite face as author identity and coverage
                 // evidence; use only its private exact half-domain for construction.
                 using var effectiveStop=CopyFiniteSurfaceBranchDomain(stop,branch,

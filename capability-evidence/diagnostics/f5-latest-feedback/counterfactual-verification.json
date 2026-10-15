@@ -1,0 +1,26 @@
+{
+  "recordedAt": "2026-10-14T09:04:30.268892+00:00",
+  "state": "SAME_FOUR_TESTS_OLD_BUILDER_TWO_FAILURES_CURRENT_ALL_PASS",
+  "oldTrx": {
+    "path": "capability-evidence/diagnostics/f5-latest-feedback/old-builder.trx",
+    "sha256": "B5FC3AC7DE2A98F8F4571719289073F714E1E2A0ED3E8618C2D13D0AE8120AEE"
+  },
+  "preparation": {
+    "path": "capability-evidence/diagnostics/f5-latest-feedback/counterfactual-preparation.json",
+    "sha256": "0913D8929A516DABC034B68C4E7E4791EF7C5C5A9552E065F89B6ED43CCE9523"
+  },
+  "current": {
+    "path": "capability-evidence/diagnostics/f5-latest-feedback/release.trx",
+    "sha256": "8E3B398CCCB2A6463C40DE4DE1EB09AD811ABAA539CBA7BEBF006BFBA4828F5B"
+  },
+  "oldPassed": 2,
+  "oldFailed": 2,
+  "currentPassed": 4,
+  "sourceTest": {
+    "path": "Cadoryx.Tests/AgentLatestToolFeedbackRetentionTests.cs",
+    "sha256": "86243265ECF4B6A5DB589A5135F6C0287C1300799862B3F573E2855E1C019F62"
+  },
+  "modelNotRerun": true,
+  "newFullApplicationNotRun": true,
+  "AFComplete": false
+}

@@ -1,5 +1,19 @@
 # 3D CAD 产品缺口与实施规划
 
+2026-10-15 当前：A–F继续，尚未完成。生产local91的FromUntil已接入；Release扩大353、共享/旧Until8、生产30及负向6均通过，Debug扩大379/379通过，零失败/跳过（这些结果有重叠，不相加）。新增面域不足12项最初均因错误类型失败，适配层保留原证明原因转为标准校验后，两配置各12/12、每配置12次actual62/managed13及原失败已[独立核对](../artifacts/d8-product91-rejection-audit1/verification.json)。第21候选冻结1596来源/54项目，根两配置发现7358，原7262及第20候选7346名称/次数完整保留，新增累计96；第21候选两配置54项目构建零警告/错误、精确13/62载荷及各325专项均已独立通过；[第21候选Release配置完整7334/7334](../capability-evidence/diagnostics/af-final87/candidate21-full-release-verification.json)已独立核对：零失败/跳过，实际7358发现减原精确24的名称/次数、冻结载荷和actual62一致；Debug7334已在原串行队列启动，双配置门禁尚未完成。当前模型/窗口/性能待验。圆形/环形/孔内岛18个独立生命周期场景已冻结源码，尚未编译或运行；已独立接收SDK91解析边界/单位API核对的22个来源；显式源单位writer的6维护输入/16资格对及原21操作已独立接收，应用新单位夹具源码另备；均未生成、编译、运行或打包。仅原STEP24、第7批和清理延期。以下段落按各自历史时点阅读。
+
+2026-10-15 当前验收：[第16候选/精确90 Release完整7216](../capability-evidence/diagnostics/af-final87/candidate16-full-release-verification.json)已独立通过，用例名称/次数与7240发现减去原STEP精确24一致，零失败/跳过，实际62个原生DLL路径/字节与冻结包匹配。原协调器已开始Debug7216，双配置门禁尚未完成，模型、有限域诊断、整面读取器及FreeCAD LinkGroup继续按原队列等待，不重复启动。
+
+根新增的[FromUntil双引用数据契约27项两配置](../artifacts/d8-span-contract2/verification.json)只证明成员/身份/双角色及失效守卫，未加载OCCT；该新源码不在第16候选冻结内，配方、存储、原生构造、历史和UI仍未接通。生产仍local89，34文件精确90迁移差异尚未应用；A–F未完成，第7批、清理及唯一STEP24延期保持。后文单配置尚未终态等内容保留其历史范围。
+
+2026-10-15 当前：**A–F 继续，尚未完成。** 已独立接收 [Preview.90 精确14包](../artifacts/d8-sdk90-reception1/sdk-reception.json)（ABI1.122/bridge0.137.0），Main/Cold × Release/Debug 每组 Generator462、Runtime2464、实际native62，以及API+45/-0、原生71、公共消费者185/89、独立样例和源码/包资格均已核对；[当前时段已显式归还](../artifacts/d8-local-values-native-grant1/return.json)，根侧可以恢复应用验证。未公开发布。
+
+应用系数证明 [22项两配置](../artifacts/d8-boundary-coefficient-draft1/qualification4/verification.json)及 [真实读取10项两配置](../artifacts/d8-reader90-qualification3/verification.json)通过：保留原10用例、原始Form/Scale/H/translation、完整有理权重与参数区间，逐出现绑定，真实原生62匹配精确包。读取器仍为待产品接入的草稿，不能据此宣称完整有限裁剪材料、FromUntil、自由曲面起始或历史已完成；首两次测试夹具编译错误及未运行的准备阶段均保留。
+
+第15候选两配置构建零警告/错误、实际7240发现；其Release专项323通过/2失败，均为恢复指引旧前缀缺失，已保留原失败并只修产品文案、原断言不动、长度仍84。第16候选精确90、1536输入/54项目两配置构建均零警告/错误、实际7240发现及325专项各通过，实际native62已核对；两配置各7216完整回归正在原队列运行，其后串行重放原模型。生产34文件（31锁/426 SDK条目）差异已准备但未应用，当前生产仍精确local89。原AI工程图截断修复需当前候选的完整回归及原预算模型重放。余34个D6实际窗口、真实材质UI、完整D8、外部交换及原第4–5节范围继续；第7批和清理继续暂缓。以下按历史记录阅读。
+
+当前候选11两配置完整各7190/7190、六宿主载荷资格通过，原STEP精确24未执行。原模型绘图2/8、跨文档5/8均因1024输出额度耗在reasoning而失败，仍须修复。恢复24、主壳36、材质82已实际通过及审计；材质346图全部匹配此前已直接审阅画面，恢复另36张不同画面待审。当前性能已启动，D6完整36窗口、实际材质UI、外部完整交换、D8一般曲面及第4、5节全部A–F契约继续，尚未完成。根87.cu1、隔离候选本地88保持；G与清理暂缓。以下均为历史，最新以[STATUS](STATUS.md)及实际终态为准。
+
 2026-10-14，status275：只延期原严格STEP精确24项，不延期新失败。[第八候选两配置291专项](../capability-evidence/diagnostics/af-final87/candidate8-focused-verification.json)及actual62通过，1416来源/54项目构建零警告错误、实际发现7208；完整Release7184运行、Debug串行，原模型/窗口待当前完整门禁。[F4实例共享和位姿报告](F4_MEASURED_EXCHANGE.md)升级schema2，旧schema1按原规则验证，两配置10项报告测试及39项原真实交换测量通过；外部CAD完整语义仍未验。此前第五候选两项说明失败、第六候选依赖警告和第七候选说明/预算失败全部保留。根87.cu1、正式A4/B17/C5/D5/E4/F5g保持；D6剩余35、实际材质UI、根最终87及全部第4、5节范围继续，A–F未完成，G/清理暂缓。以[STATUS](STATUS.md)及实际终态为准，以下为历史。
 
 2026-10-14，status274：[F5身份预算与提交路径](F5_OPAQUE_IDENTITY_BUDGET.md)已修正；第五候选两配置各212专项通过、actual62准确，1412来源/53项目build0、实际7198发现保持原名称/次数。当前Release7174完整运行中、Debug串行，原STEP精确24未执行；原模型复验排在完整门禁之后，尚未运行。第三候选的恢复/材质/性能/D6首例仍保留原来源，不能代替本次源码变化。根仍87.cu1，最终87接入、实际材质UI、剩余35个D6和全部第4、5节范围继续；正式A4/B17/C5/D5/E4/F5g保持，A–F未完成，G/清理暂缓。以[STATUS](STATUS.md)及实际终态为准，以下为历史。
@@ -141,7 +155,7 @@ M14–M17 已记录的待办主要关注性能、精确建模边界、工程交�
 | 命令与 AI | 终端和结构化工具覆盖参数、基准、建模作者、历史、文件、多文档及既有工程图作者入口；LM Studio/Codex接入 | [F5g](F5_COMPLETE_DRAWING_TOOLS.md)及各F5子批确定性入口已有本地证据；Codex会话通过与LM Studio仍失败的场景分开记录，提供方长期稳定性继续验收 |
 | 安装 | 自包含 Windows x64 MSI、本机安装目录启动、卸载及用户数据保留 | 已记录的 MSI 是此前版本的本地测试包，不能代表当前最新源代码；测试证书不受 Windows 默认信任。[M17](M17_RELEASE_MATRIX.md) |
 
-当前工作依赖以[Directory.Build.props](../Directory.Build.props)、项目锁文件及[runtime-baseline](../Cadoryx.wpf/runtime-baseline.json)为准：**公开8.0.1-preview.85**，ABI1.118/桥0.133.0；Cadoryx仅消费NuGet、不需要vcpkg。当前开发源码1080。1076两配置完整6652各6628通过/原24严格STEP失败；1078/1079/1080新增命令目录、类型反馈及终端成功状态的当前托管证据见页首，预计6815尚未完整运行。历史1000/SDK26及隔离性能不能代替当前载荷验收。
+当前工作依赖以[Directory.Build.props](../Directory.Build.props)、项目锁文件及[runtime-baseline](../Cadoryx.wpf/runtime-baseline.json)为准：**开发根精确本地8.0.1-preview.87.cu1**；Cadoryx仅消费NuGet、不需要vcpkg。最终87第八隔离候选两配置实际发现7208、各执行7184通过，精确原STEP24未执行；跨文档模型8/8通过，工程图2/8后第三步超16轮。最新反馈保留修正另有两配置各65项托管专项证据，整应用及原模型尚未重跑。独立F4单位消费者源码要求本地Preview.88，SDK两配置450/2427完整通过、冷生成/包/公共消费者资格仍由原任务执行；新包尚未接收或应用。当前证据见[STATUS](STATUS.md)，旧源码/载荷不能代替最新组合验收。
 
 ## 3. 具体还缺什么
 

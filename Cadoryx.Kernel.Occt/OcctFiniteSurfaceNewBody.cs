@@ -9,6 +9,7 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateFiniteSurfaceNewBody(ExtrudeRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         recipe.Validate();var options=recipe.Options!;
+        RequireSupportedFiniteSurfaceAuthor(options);
         if(options.Operation!=ExtrusionOperation.NewBody||options.Termination!=ExtrusionTermination.FiniteSurface)
             throw new CadValidationException("Expected an independent finite surface extrusion.");
         // The existing native Until builder needs a base and a member support.

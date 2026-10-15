@@ -1,0 +1,58 @@
+{
+  "recordedAt": "2026-10-15T02:10:29.887788+00:00",
+  "state": "FINAL87_D6_CASE0_ACTUAL_RETURNED_MODAL_INPUT_AND_ORIGINAL_SIX_STATES_DESKTOP_REVIEW_PASS",
+  "caseIndex": 0,
+  "completedOriginalMatrixCases": 1,
+  "originalMatrixCases": 36,
+  "remainingOriginalMatrixCases": 35,
+  "freeze": {
+    "path": "artifacts/af-final87-13/freeze.json",
+    "sha256": "D2B07B3CB905F0B15BF1BED7E4F3FB1D37F89E649E7761ACD0BA99FF4C529DE4"
+  },
+  "hostQualification": {
+    "path": "artifacts/af-final87-13/targetable-window-host1-verification.json",
+    "sha256": "3FBF55882FDBC9238C6D7F282C660DBA35BA2281CE3B8607B7484F05A97F18E9"
+  },
+  "audit": {
+    "path": "artifacts/af-final87-13/windows/window-create-en-US-plane-positive-1-verification.json",
+    "sha256": "E45C30FC2E244010C3D6974A1DAA7DF763F5C1A21FF5C7C86309871ED92E48F8"
+  },
+  "terminal": {
+    "path": "artifacts/af-final87-13/windows/window-create-en-US-plane-positive-1-exit.json",
+    "sha256": "5BF6C9AD5A5D9FF4FCA44FDC750D25024A8C6F7A5EA2324C584C185627C8A59A"
+  },
+  "result": {
+    "path": "artifacts/af-final87-13/windows/window-create-en-US-plane-positive-1/result.json",
+    "sha256": "63BE6C309A73A88CAB300EBC22A73BD833A786C93B2A128F57F4A75EAE273C28"
+  },
+  "trace": {
+    "path": "artifacts/af-final87-13/windows/window-create-en-US-plane-positive-1/state.json",
+    "sha256": "BA4F39AD6F2038C70BC46925F35568B42FE0C6D89478E3C935E5A25354AA2D5E"
+  },
+  "originalFixture": {
+    "path": "artifacts/af-final87-13/windows/window-create-en-US-plane-positive-1/fixture-opened.json",
+    "sha256": "A76B6B5407DC47657E61438D534FC9A3BCCDF990A9FE143D55C1358617D91A29"
+  },
+  "observedReturnedModal": {
+    "app": "process:C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\hosts\\d6-targetable-release-1\\WindowHost.exe",
+    "id": 6688834,
+    "title": "Advanced extrusion"
+  },
+  "inputMethod": "Computer Use node_repl @oai/sky; single action then refresh; delayed UI changes separately reobserved",
+  "nativeHandlesUsedToConstructInput": false,
+  "wholeModalVisuallyReviewed": true,
+  "observations": [
+    "Starting Z visually selected and typed 6; initial UIA set_value did not change it and was not counted.",
+    "Explicit current finite face inventory loaded; missing-limit preview rejected with Confirm disabled.",
+    "Explicit finite limit #0 selected; Near preview ready, Confirm enabled, original document unchanged.",
+    "Far selection disabled Confirm; Far preview rejected with choose Near explanation.",
+    "Near restored, real preview ready, Confirm clicked. Original observer checked 96 mm3 independent body, undo/redo, save/reopen and assets0."
+  ],
+  "assertionsChanged": false,
+  "originalReadinessSeconds": 30,
+  "originalObservationSeconds": 300,
+  "otherCasesAccepted": false,
+  "physicalMouseHardwareClaimed": false,
+  "productionApplied": false,
+  "AFComplete": false
+}

@@ -86,7 +86,7 @@ public sealed partial class FiniteSurfaceExtrusionTests
                 Assert.Equal(recipe.Options,saved.Options);Assert.Equal(recipe.Placement,saved.Placement);
             }
             var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
-            Assert.Equal(43,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.finite-surface-extrusion.1",manifest.RequiredCapabilities);
+            Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.finite-surface-extrusion.1",manifest.RequiredCapabilities);
             FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=41}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         }

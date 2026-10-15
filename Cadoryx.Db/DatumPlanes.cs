@@ -198,7 +198,8 @@ public static class DatumPlanes
             if(f.Recipe is RevolveRecipe {Axis:{Datum:{} revolveDatum}}){Reference(revolveDatum,f.PartId,'A');deps.Add(('D',revolveDatum));}
             if(f.Recipe is DraftRecipe draft)foreach(var program in draft.Programs.Where(p=>p.Datum is not null)){Reference(program.Datum!.Value,f.PartId,'P');deps.Add(('D',program.Datum.Value));}
             if(f.Recipe is ExtrudeRecipe {Options: {Datum: {} extrusionDatum}}){Reference(extrusionDatum,f.PartId,'P');deps.Add(('D',extrusionDatum));}
-            if(f.Recipe is ExtrudeRecipe {Options: {LimitFace: {} face}})deps.Add(('F',face.FeatureId.Value));}
+            if(f.Recipe is ExtrudeRecipe {Options: {LimitFace: {} face}})deps.Add(('F',face.FeatureId.Value));
+            if(f.Recipe is ExtrudeRecipe {Options: {FromSurface: {} fromSurface}})deps.Add(('F',fromSurface.Selection.FeatureId.Value));}
         foreach(var s in doc.Sketches.Values){var deps=Node('S',s.Id.Value);deps.AddRange(s.Projections.Select(p=>('S',p.SourceSketch.Value)));
             deps.AddRange(s.NativeProjections.Where(p=>doc.Features.ContainsKey(p.Selection.FeatureId)).Select(p=>('F',p.Selection.FeatureId.Value)));}
         var names=new HashSet<(DefinitionId,string)>();

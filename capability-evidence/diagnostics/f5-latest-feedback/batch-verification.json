@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-14T09:10:34.402913+00:00",
+  "state": "LATEST_FEEDBACK_AND_MULTI_CALL_PAIRING_BOTH65_PASS",
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "newFeedbackCases": 6,
+      "trx": {
+        "path": "capability-evidence/diagnostics/f5-latest-feedback/batch-release.trx",
+        "sha256": "BC96312543E7450869A0BFC791ED3A5431F4B5FE72160CBD48D5185C2AD47077"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "newFeedbackCases": 6,
+      "trx": {
+        "path": "capability-evidence/diagnostics/f5-latest-feedback/batch-debug.trx",
+        "sha256": "53B3D2573E831464F33D11443D1307F3135CB88CC083E959416AA019C4665A84"
+      }
+    }
+  ],
+  "testSource": {
+    "path": "Cadoryx.Tests/AgentLatestToolFeedbackRetentionTests.cs",
+    "sha256": "0B46560C5F4F0A8138534017DC59E433EC79B4B1464EBB0EA0097B24845BEE39"
+  },
+  "originalBudgetAndGuardUnchanged": true,
+  "newFullApplicationAndProviderRun": false,
+  "AFComplete": false
+}

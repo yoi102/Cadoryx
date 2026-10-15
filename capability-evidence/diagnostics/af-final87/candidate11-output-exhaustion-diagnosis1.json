@@ -1,0 +1,82 @@
+{
+  "recordedAt": "2026-10-14T14:01:17.711102+00:00",
+  "state": "ORIGINAL_PROVIDER_OUTPUT_EXHAUSTION_AND_OPTIONAL_BOOTSTRAP_SCHEMA_OBSERVED",
+  "candidate": 11,
+  "exhaustedResponses": [
+    {
+      "scenario": "drawing",
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\provider-drawing-1\\wire-request-028.json",
+        "sha256": "FFAE3F02F8AF106CC1FF961761FBBC80BA437E6F8B251B71A265BED0E4B1DE6C"
+      },
+      "response": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\provider-drawing-1\\wire-response-028.json",
+        "sha256": "E591B545BA35D7624DB6AF07C9FC2F81B026B8E62A5D60D662F7DB48943530C5"
+      },
+      "usage": {
+        "prompt_tokens": 5900,
+        "completion_tokens": 1024,
+        "total_tokens": 6924,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024
+        }
+      },
+      "finishReason": "length",
+      "noCompleteToolCalls": true
+    },
+    {
+      "scenario": "workspace",
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\provider-workspace-1\\wire-request-023.json",
+        "sha256": "10A15C4D1E7E0AF83056EE43F742DC0AFEEAEFC5DE7FCC7A843474A626E7DAE6"
+      },
+      "response": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\provider-workspace-1\\wire-response-023.json",
+        "sha256": "E9EBF2046F4607635FAE6D7646743B92EA2194308AABE34F083085DF109A4AFF"
+      },
+      "usage": {
+        "prompt_tokens": 3956,
+        "completion_tokens": 1024,
+        "total_tokens": 4980,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024
+        }
+      },
+      "finishReason": "length",
+      "noCompleteToolCalls": true
+    },
+    {
+      "scenario": "workspace",
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\provider-workspace-1\\wire-request-024.json",
+        "sha256": "AA976603A9ECDB2CD19A7D494003715F88436DAB566BFFBFE1700CE55C63EDA0"
+      },
+      "response": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-11\\provider-workspace-1\\wire-response-024.json",
+        "sha256": "9E43D5128F44221F805D6D7FA9C2E9618E195D8D22973144F1A7E90134BA2261"
+      },
+      "usage": {
+        "prompt_tokens": 6001,
+        "completion_tokens": 1024,
+        "total_tokens": 7025,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1024
+        }
+      },
+      "finishReason": "length",
+      "noCompleteToolCalls": true
+    }
+  ],
+  "workspaceListTopLevelExpectedRequired": false,
+  "expectedFieldsRequiredOnlyWhenExpectationProvided": true,
+  "originalToolDescription": "list.expected verbatim; keep IDs/nulls; target separate. User switch cancels.",
+  "productExplanationSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.ViewModels\\Toolboxes\\CadAgentToolset.cs",
+    "sha256": "F2B09EB37200FE7B980183A3D11EEF0BCE036182C6F795B47046314250C6209E"
+  },
+  "explanationChangeCompiled": false,
+  "actualModelFixVerified": false,
+  "outputBudgetChanged": false,
+  "identityGuardsChanged": false,
+  "AFComplete": false
+}

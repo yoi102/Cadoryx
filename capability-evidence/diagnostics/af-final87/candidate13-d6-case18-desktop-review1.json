@@ -1,0 +1,57 @@
+{
+  "recordedAt": "2026-10-15T02:16:15.949804+00:00",
+  "state": "FINAL87_D6_CASE18_ACTUAL_RETURNED_MODAL_INPUT_AND_ORIGINAL_SIX_STATES_DESKTOP_REVIEW_PASS",
+  "caseIndex": 18,
+  "completedOriginalMatrixCases": 2,
+  "originalMatrixCases": 36,
+  "remainingOriginalMatrixCases": 34,
+  "freeze": {
+    "path": "artifacts/af-final87-13/freeze.json",
+    "sha256": "D2B07B3CB905F0B15BF1BED7E4F3FB1D37F89E649E7761ACD0BA99FF4C529DE4"
+  },
+  "hostQualification": {
+    "path": "artifacts/af-final87-13/targetable-window-host1-verification.json",
+    "sha256": "3FBF55882FDBC9238C6D7F282C660DBA35BA2281CE3B8607B7484F05A97F18E9"
+  },
+  "audit": {
+    "path": "artifacts/af-final87-13/windows/window-edit-en-US-plane-positive-1-verification.json",
+    "sha256": "DD607587180530161BDA34F2ED3F95F7B9587E7A9D241325097C62999CCA5BA9"
+  },
+  "terminal": {
+    "path": "artifacts/af-final87-13/windows/window-edit-en-US-plane-positive-1-exit.json",
+    "sha256": "EBD50C7BC468B40E4735A46B87025B303CA45A30CC10254948CFC5C3192AC068"
+  },
+  "result": {
+    "path": "artifacts/af-final87-13/windows/window-edit-en-US-plane-positive-1/result.json",
+    "sha256": "366C3BB4CDB4430D29B33C87B151AB986AE5F51443B52DA11E300C1F053CDF8E"
+  },
+  "trace": {
+    "path": "artifacts/af-final87-13/windows/window-edit-en-US-plane-positive-1/state.json",
+    "sha256": "DAF7663933FD173DE4B41944D6D90DB8439BEA27CC58750F7D0C11D725B02C67"
+  },
+  "originalFixture": {
+    "path": "artifacts/af-final87-13/windows/window-edit-en-US-plane-positive-1/fixture-opened.json",
+    "sha256": "1CDCE120909BD0B11F8BD2538D3A6E209F38417837BCD088E401C09A097768CD"
+  },
+  "observedReturnedModal": {
+    "app": "process:C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\hosts\\d6-targetable-release-1\\WindowHost.exe",
+    "id": 23990322,
+    "title": "Advanced extrusion"
+  },
+  "inputMethod": "Computer Use node_repl @oai/sky; single action then refresh; delayed UI changes separately reobserved",
+  "nativeHandlesUsedToConstructInput": false,
+  "wholeModalVisuallyReviewed": true,
+  "observations": [
+    "Production edit route retained Z6 and disabled immutable owner/profile/operation controls.",
+    "Load current faces cleared old selection; missing-limit preview rejected, Confirm disabled.",
+    "Initial click of offscreen explicit face was rejected by bounds; reobserved actual open dropdown, used End then Enter, visually verified Explicit finite limit #0.",
+    "Near preview ready without document mutation; Far invalidated Confirm and rejected with choose Near message.",
+    "Near restored, Confirm clicked. Original observer verified 96 mm3, original identity, undo/redo, save/reopen and assets0."
+  ],
+  "assertionsChanged": false,
+  "originalReadinessSeconds": 30,
+  "originalObservationSeconds": 300,
+  "otherCasesAccepted": false,
+  "productionApplied": false,
+  "AFComplete": false
+}

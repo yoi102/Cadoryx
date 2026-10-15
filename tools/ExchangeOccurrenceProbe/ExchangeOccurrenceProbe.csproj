@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><PlatformTarget>x64</PlatformTarget><RuntimeIdentifier>win-x64</RuntimeIdentifier></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><PlatformTarget>x64</PlatformTarget><RuntimeIdentifier>win-x64</RuntimeIdentifier><OcctSharpVersion>8.0.1-preview.88</OcctSharpVersion></PropertyGroup>
   <ItemGroup><PackageReference Include="OcctSharp" Version="[$(OcctSharpVersion)]" /></ItemGroup>
 </Project>

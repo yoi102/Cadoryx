@@ -33,7 +33,7 @@ public sealed class MetricThreadIntegrationTests
         await f.Session.SaveAsync(new CadDocumentStorage(holeResolver:f.Kernel),path);
         var manifest=FormatEvolutionTests.Manifest(path);Assert.Contains("cadoryx.thread-hole-intent.1",manifest.RequiredCapabilities);
         Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
-        Assert.Equal(43,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
+        Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
         Assert.Equal(14,manifest.Sections.Single(s=>s.Kind=="drawings").SchemaVersion);
         using var loaded=await new CadDocumentStorage(holeResolver:f.Kernel).LoadAsync(path,f.Assets);
         Assert.Equal(feature.Recipe,loaded.Snapshot.Features[feature.Id].Recipe);

@@ -179,6 +179,9 @@ public sealed class WorkspaceAgentTests
         var result = await f.Call("cad_workspace", "{\"action\":\"list\",\"offset\":20,\"limit\":5}");
         Assert.Equal(25, result["total"]!.GetValue<int>()); Assert.Equal(5, result["sessions"]!.AsArray().Count);
         var schema = ToolSchemaPresentation.Create(f.Tools.ToolDefinitions.Single(t => t.Name == "cad_workspace").Parameters);
+        Assert.Equal(new[]{"action"},schema.GetProperty("required").EnumerateArray().Select(p=>p.GetString()));
+        Assert.Contains("NO expected",f.Tools.ToolDefinitions.Single(t=>t.Name=="cad_workspace").Description);
+        Assert.Contains("list.expected verbatim",schema.GetProperty("properties").GetProperty("expected").GetProperty("description").GetString());
         Assert.True(schema.GetProperty("properties").GetProperty("expected").GetProperty("properties").TryGetProperty("activeSessionId", out _));
         Assert.True(schema.GetProperty("properties").GetProperty("target").GetProperty("properties").TryGetProperty("sessionId", out _));
         Success(await f.Call("cad_workspace", "{\"action\":\"contract\"}"));

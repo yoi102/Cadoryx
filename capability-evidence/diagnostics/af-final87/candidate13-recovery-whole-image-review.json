@@ -1,0 +1,176 @@
+{
+  "recordedAt": "2026-10-15T01:52:05.198565+00:00",
+  "state": "CURRENT_COMPLETE_FRAME_REVIEW_WITH_EXACT_PRIOR_APPLICABILITY",
+  "candidate": 13,
+  "kind": "recovery",
+  "inventory": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\recovery-image-inventory1.json",
+    "sha256": "E526A11EC7BBBECC873042D1424A2131F25031CD129C0FC14465F71D20CAD257"
+  },
+  "totalFrames": 196,
+  "exactPriorReviewedFrameCount": 160,
+  "directlyReviewedCurrentDistinctImages": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-0\\main-shell.png",
+      "sha256": "3B89789A3C22C6FEAFF4DECAB4DE03135758F0BED52573440CABF3BEE1E28049"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-presentation-loss-recover-1\\main-shell.png",
+      "sha256": "24B6D42D2939B0B9FC4CE6FA8B99C53475210648731E88F68872EBFBDF559C8D"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "F8187F50A64287F2DADCDAF44C4EF6D39BD9F58553A9BA6A18B18428F2D46487"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "55AC5A6DEE55C79E713723DA38EACE60393B4E0ED0C01110701113DFB63BFA43"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "D113A2A0299CF53868CE25374198FD966E205B650318D6E85BE0FCB584CEC597"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "7FC8933174E5B13B84FEB0AC9AD0C559B02DD151D580DA3AAD10AA02ACD41D55"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-0\\main-shell.png",
+      "sha256": "895C65606A7169BF988C5D1FE384090E51293F6490BDB75E360ED2B8446F3A15"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-owner-disposed-recover-1\\main-shell.png",
+      "sha256": "B16007FDD248E170602EA8AAA60668F2F2FEE1EA29CC745E6AF7C14044B5DE0D"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "A49EDC7CF61803C5CA86DA314A3B3225FD92F42070C3A970895F9DBFFC3E2BF8"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "2D7D2E5A150FDF1ADE95711FB7254177A876BE63ABB8F6C302DB471567BB9D62"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "403EFF83F641C2D27032E3EE7D4E2F9D60834F1BC7C9BF40BB82BC859FBC1644"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\en-US-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "18FE53656FBF5CE577D2451B50399AC749FDCE9CC6592E10EC3F322657102B4F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-0\\main-shell.png",
+      "sha256": "5032EE9D8EC0776F639DC8F08E693846CFE48E84319FE6FBDFB3A37CDB02EA2C"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-recover-1\\main-shell.png",
+      "sha256": "A491DEDA69370EE3623F58BC3BC313B7E98A095602AA2602177582F2C5880140"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "A9C7EC12DC4783E8153745C9BB85868F7F02666C8AC4C2E185AF3D667A57B965"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "7BE45B9F19268D6674E2FC8150BD9B1CE684AB3ABB52738F683C1F4EB300A195"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "E295C20A0CE92E4C6FCA9297B1E630F0F6758B32233F88E8F14840E9294C38A2"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "C34FF7EEB7F99B20D95CB16591D9A0C61F559E21BEE51BFEB8ADECFD8E4756AE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-0\\main-shell.png",
+      "sha256": "E45E0BAE260D945E1C1A91B2EEB185610C98B5EE3A9468E191F695207EB2B0E1"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-recover-1\\main-shell.png",
+      "sha256": "6CB62960AF38551C7306523201214B42984D6FE8D5F0CCA8504B8458894AED63"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "1B19E77B0EB13D8BD7A8EB35C1947C70A380E871EFEA7CF7B80331D31B57CED3"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "CD6A6FAEE7C8BD23844AE7693885D7C8AACEA08CE350267BB62533267DE312FF"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "D2CAC6085BA03C33E8B4CF3AAD202F1536AB728FDC27CC38408D48DBBD4FECF9"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\zh-CN-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "D97D49DA98777EB65ED35956980F5CFE1709361385EA3C3145DD6A296301934F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-0\\main-shell.png",
+      "sha256": "50067B8AC2D64F477414958A47A2EC0977442959C48465C7098FCA6AD042171A"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-recover-1\\main-shell.png",
+      "sha256": "20FF613DA49EE551C406BD0C98501CD231A7192E51270EA893539BF74AD19F64"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "B2341A4F2310B107CA23A9273141D280DF3F94CE5BF6DA83000DDEE7FD76EFCC"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "5166DC0A1BDCD415882DC772FEAB7E2B0B3B27F6A72E2E5AAD1C4719F0A62CBC"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "D7BA9E500FC45A3DFE10BE8D0A50FA28E7AA5B6B65494A3D878D52628CB50E4D"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-presentation-loss-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "3B59DA31F758E6A76E7C86564EB6ECE966D59D747D34A98D69D8B372227BE028"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-0\\main-shell.png",
+      "sha256": "949839823876099158D9FBE0AD44F5815C316910E0AB2EFC423608B8DA418F22"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-recover-1\\main-shell.png",
+      "sha256": "01E1C1691D62E424FE2D7F66A3FB0C3AA00EC5BF69CCEFE882AF54D22F030D99"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-0\\main-shell.png",
+      "sha256": "FEE505F7CA299EBB7B05E884F43DABAE0B686C306269BDC2FC0C14C2632D0483"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-detach-before-dispatch-1\\main-shell.png",
+      "sha256": "0CD337B605BEF32B45B9FB7810A0F1F01CCB99B16B641A1435627096A82A4BFF"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-0\\main-shell.png",
+      "sha256": "574B7E57A117EAD577DB52036694DE71BCC3BCB84A15C393917E23D07A79AEB9"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-13\\main-status36\\runtime-1\\ja-JP-native-owner-disposed-cleanup-callback-fails-1\\main-shell.png",
+      "sha256": "EB6101647CD525995D7405F52442488FD276254782489C4396E1847DB63A5F3D"
+    }
+  ],
+  "observedStatusByCulture": {
+    "en-US": [
+      "Ready",
+      "View recovery failed."
+    ],
+    "zh-CN": [
+      "就绪",
+      "视图恢复失败。"
+    ],
+    "ja-JP": [
+      "準備完了",
+      "ビューの復旧に失敗しました。"
+    ]
+  },
+  "shellNativeHwndPixelsNotCaptured": true,
+  "entireUiLocalizationClaimed": false,
+  "physicalDisplayOrInputProved": false,
+  "AFComplete": false
+}

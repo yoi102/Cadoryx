@@ -29,6 +29,8 @@ public sealed class RecomputeCommand(FeatureId featureId,GeometryRecipe recipe,S
         }
         if(original.Recipe is ExtrudeRecipe previousExtrusion&&recipe is ExtrudeRecipe changedExtrusion)
         {
+            if(changedExtrusion.Options is {} selectedOptions&&!selectedOptions.HasCurrentFace(doc))
+                throw new CadValidationException("The selected extrusion face is stale. Reselect the current face explicitly before editing.");
             if((previousExtrusion.Options?.Operation??ExtrusionOperation.NewBody)!=(changedExtrusion.Options?.Operation??ExtrusionOperation.NewBody))
                 throw new CadValidationException("Changing extrusion operation requires a new feature identity.");
             if(previousExtrusion.Options is {Datum:not null} oldOptions&&changedExtrusion.Options is {} changedOptions&&oldOptions.Datum==changedOptions.Datum&&
@@ -169,10 +171,12 @@ internal static class FeatureRecompute
                 }
                 if(current is ExtrudeRecipe {Options:{} extrusionOptions} extrusion)
                 {
+                    if(extrusionOptions.FromSurface is not null&&!context.Kernel.Supports(extrusion)){Freeze();continue;}
                     if(!extrusionOptions.HasCurrentFace(doc)){Freeze();continue;}
                     if(f.Inputs.Length==1)extrusionOptions=extrusionOptions with{Source=doc.Features[f.Inputs[0]].Result};
                     current=extrusion with{Options=extrusionOptions.Refresh(doc,f.PartId)};
                     if(extrusionOptions.LimitFace is {} face)await AddExtrusionCommand.ConfirmLimitAsync(context with{Snapshot=doc},face,cancellationToken);
+                    if(extrusionOptions.FromSurface is {} fromSurface)await AddExtrusionCommand.ConfirmLimitAsync(context with{Snapshot=doc},fromSurface.Selection,cancellationToken);
                     if(extrusionOptions.SupportFace is {} support)await AddExtrusionCommand.ConfirmLimitAsync(context with{Snapshot=doc},support,cancellationToken);
                 }
                 if(current is LocalFeatureRecipe local&&f.Inputs.Length==1)

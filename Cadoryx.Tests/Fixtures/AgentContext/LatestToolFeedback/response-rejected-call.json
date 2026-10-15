@@ -1,0 +1,11 @@
+{
+  "Content": "",
+  "ToolCalls": [
+    {
+      "Id": "n26ptzQHjdMKTkVMJtObzujGmoezOhlF",
+      "Name": "cad_drawing",
+      "ArgumentsJson": "{\u0022action\u0022:\u0022contract\u0022,\u0022documentId\u0022:\u0022bfb1c635-05c1-4e23-9ff9-3af9ba497233\u0022,\u0022stateId\u0022:\u0022f9b468a4-efc8-466c-84a3-212cd9e47d25\u0022}"
+    }
+  ],
+  "Model": "prism-ml/bonsai-27b"
+}

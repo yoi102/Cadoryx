@@ -53,7 +53,7 @@ public sealed class GuidedModelingReportTests(ITestOutputHelper output)
                 string path=files.Path(json?"report-json.cadoryx":"report-messagepack.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);
                 if(json)SketchExpressionSectionTests.Rewrite(path,GuidedModelingReportStorage.Kind,_=>GuidedModelingReportStorage.EncodeJson(before.Features.Values),"json",1);
                 var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(19,manifest.Sections.Length);Assert.Equal("0.7.8",manifest.ApplicationVersion);
-                Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(43,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
+                Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
                 Assert.Contains(GuidedModelingReportStorage.Capability,manifest.RequiredCapabilities);
                 Assert.True(manifest.Sections.Single(s=>s.Kind==GuidedModelingReportStorage.Kind).Required);
                 using var loaded=await new CadDocumentStorage().LoadAsync(path,f.Assets);var restored=loaded.Snapshot.Features[feature.Id];

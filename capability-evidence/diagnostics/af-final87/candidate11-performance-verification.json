@@ -1,0 +1,149 @@
+{
+  "recordedAt": "2026-10-14T14:08:35.312687+00:00",
+  "state": "FINAL87_DIRECT_AND_PRODUCTION_CORRECTNESS_PASS_PERFORMANCE_AS_MEASURED",
+  "freeze": {
+    "path": "artifacts/af-final87-11/freeze.json",
+    "sha256": "7708C8C216E7C71397F58EE75F24E38780DFA7BFAEBB88ED35D0403E71207C52"
+  },
+  "followup": {
+    "path": "artifacts/af-final87-11/followup-preparation.json",
+    "sha256": "9253FF8CFB659CD51CD066FF208F621668C1BD32423EFF7A78159B223D76914E"
+  },
+  "version": "8.0.1-preview.88",
+  "sourceCount": 1448,
+  "directCorrectness": "PASS",
+  "directTarget6482Ms": "PASS",
+  "direct": [
+    {
+      "run": 1,
+      "firstCompleteSubmitMs": 4631.145,
+      "firstVisibleSubmitMs": 986.67,
+      "inputServiceP95Ms": 0.1043,
+      "targetMs": 6482,
+      "targetMet": true,
+      "cycles": 20,
+      "report": {
+        "path": "artifacts/af-final87-11/performance-direct-1/run-1/user-model-1-report.json",
+        "sha256": "0221C7510C2E092A211F0DE0954D3D96BC23C6C5113DAFEDB30E6D2DF9EA730B"
+      },
+      "actualNative62": {
+        "path": "artifacts/af-final87-11/performance-direct-1/run-1/loaded-native.json",
+        "sha256": "A7A7BADC922F79927EEF60AB8EA8FBC81DF3C8568B74D43C0A620C037193C4CB"
+      },
+      "result": {
+        "path": "artifacts/af-final87-11/performance-direct-1/run-1/result.txt",
+        "sha256": "15975BE275057126FA8D0B470865CBEB2F2B9D6CF91E618C2D06E7F4D45752C4"
+      },
+      "bindings": {
+        "path": "artifacts/af-final87-11/performance-direct-1/run-1/bindings.log",
+        "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      }
+    },
+    {
+      "run": 2,
+      "firstCompleteSubmitMs": 4565.4628,
+      "firstVisibleSubmitMs": 981.7751,
+      "inputServiceP95Ms": 0.1735,
+      "targetMs": 6482,
+      "targetMet": true,
+      "cycles": 20,
+      "report": {
+        "path": "artifacts/af-final87-11/performance-direct-1/run-2/user-model-1-report.json",
+        "sha256": "09705A28D7638E045D49D5EAA8B075CA0D01628807AD821CAA384CAE92172CF8"
+      },
+      "actualNative62": {
+        "path": "artifacts/af-final87-11/performance-direct-1/run-2/loaded-native.json",
+        "sha256": "9147FA6BD91FD2E0C6C14CB07FE565821B23F54A5DE6F8370B1133ABCC012829"
+      },
+      "result": {
+        "path": "artifacts/af-final87-11/performance-direct-1/run-2/result.txt",
+        "sha256": "15975BE275057126FA8D0B470865CBEB2F2B9D6CF91E618C2D06E7F4D45752C4"
+      },
+      "bindings": {
+        "path": "artifacts/af-final87-11/performance-direct-1/run-2/bindings.log",
+        "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      }
+    }
+  ],
+  "productionOpenCorrectness": "PASS",
+  "productionOpen": [
+    {
+      "run": 1,
+      "firstVisibleFromClickMs": 63197.5469,
+      "fullSceneFromClickMs": 67403.2412,
+      "sceneCompleteMs": 5382.1249,
+      "workerKernelImportMs": 58638.13,
+      "report": {
+        "path": "artifacts/af-final87-11/performance-open-1/run-1/report.json",
+        "sha256": "AA11067DEDF99334D456EAE8CE2095B3BEA8518AECE7B13B75B7AC74943AD6A4"
+      },
+      "actualNative62": {
+        "path": "artifacts/af-final87-11/performance-open-1/run-1/loaded-native.json",
+        "sha256": "AC936941635A133C2E9A9E8FD5226A1DB9936C0B5BD454D7FDC92DF201DE275B"
+      },
+      "completeAcceptedPng": {
+        "path": "artifacts/af-final87-11/performance-open-1/run-1/full-scene.png",
+        "sha256": "2E8022953A2D1D2118E6FBC4DDC8A964D7EEC1ACA8CA6B2AF055131595E63852"
+      },
+      "result": {
+        "path": "artifacts/af-final87-11/performance-open-1/run-1/result.txt",
+        "sha256": "6922BD775067AF3A8E5FAD902617F8C6A60510E97884C7E0F0B72D78537379D5"
+      }
+    },
+    {
+      "run": 2,
+      "firstVisibleFromClickMs": 63321.391,
+      "fullSceneFromClickMs": 67409.9918,
+      "sceneCompleteMs": 5267.5177,
+      "workerKernelImportMs": 59401.3373,
+      "report": {
+        "path": "artifacts/af-final87-11/performance-open-1/run-2/report.json",
+        "sha256": "A385D3B54B10A34B10F84156E194951C7A23BFF45B5552FB5E31F31FF9F3B9F6"
+      },
+      "actualNative62": {
+        "path": "artifacts/af-final87-11/performance-open-1/run-2/loaded-native.json",
+        "sha256": "D5073BC8CD54CEBD159EBBEF1FF87E423CFEDF47C479CD9516C48447D9F326D2"
+      },
+      "completeAcceptedPng": {
+        "path": "artifacts/af-final87-11/performance-open-1/run-2/full-scene.png",
+        "sha256": "2E8022953A2D1D2118E6FBC4DDC8A964D7EEC1ACA8CA6B2AF055131595E63852"
+      },
+      "result": {
+        "path": "artifacts/af-final87-11/performance-open-1/run-2/result.txt",
+        "sha256": "6922BD775067AF3A8E5FAD902617F8C6A60510E97884C7E0F0B72D78537379D5"
+      }
+    }
+  ],
+  "actualFourProcessIds": [
+    26180,
+    52596,
+    14852,
+    43296
+  ],
+  "directSummary": {
+    "path": "artifacts/af-final87-11/performance-direct-1/summary.json",
+    "sha256": "B09A6311CABE3FA2980D37A70864E87C7C4FDB3ABBF7B7346E4A91B70D2E9B54"
+  },
+  "openSummary": {
+    "path": "artifacts/af-final87-11/performance-open-1/summary.json",
+    "sha256": "3D54BBE9D50D5C0AD81AEFC3B1C5729B8014D38155619167E20565882E048C69"
+  },
+  "sdkCpuLaneObservations": [
+    {
+      "path": "artifacts/af-final87-11/performance-direct-lane1.json",
+      "sha256": "65ABB84A1EC745351E3B1C2979FAB37FF54B7A616E51BA0A29231C35127D0E28"
+    },
+    {
+      "path": "artifacts/af-final87-11/performance-open-lane1.json",
+      "sha256": "BCA82C7B24D474D63A6C6E28C7B00F0B0D70DDC9CF62B174DB7CDEBF4CB3D580"
+    }
+  ],
+  "wholePngReferenceUnchanged": true,
+  "cacheCondition": "Fresh application processes; OS file cache, antivirus and background load not controlled",
+  "physicalDisplayFpsOrLatency": "NOT_MEASURED",
+  "originalSTEP24": "DEFERRED_NOT_EXECUTED",
+  "materialAndD6WindowAcceptance": "SEPARATE_PENDING",
+  "providerAllPassed": false,
+  "AFComplete": false,
+  "G": "USER_DEFERRED"
+}

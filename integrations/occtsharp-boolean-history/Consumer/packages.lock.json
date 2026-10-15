@@ -4,55 +4,55 @@
     "net10.0": {
       "OcctSharp.Modeling": {
         "type": "Direct",
-        "requested": "[8.0.1-preview.87.cu1, 8.0.1-preview.87.cu1]",
-        "resolved": "8.0.1-preview.87.cu1",
-        "contentHash": "2eutHxq2bWFSri6Hv9i2mOhowZraCWFwNpUXNUDwfI1IvlW0ORxsUdp0g3dw3ekEEyAcPGEd8TTReduM26y7PQ==",
+        "requested": "[8.0.1-preview.91, 8.0.1-preview.91]",
+        "resolved": "8.0.1-preview.91",
+        "contentHash": "57CGyTA5Xal5UwsO1nYYhgGsFkZtsFNa56rHDRLxyrsJbZEaQIBBBcKsNCKU+wxUxY05jNo8CcXNc3cwxrF/Rw==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.87.cu1]",
-          "OcctSharp.Geometry": "[8.0.1-preview.87.cu1]",
-          "OcctSharp.MeshData": "[8.0.1-preview.87.cu1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.87.cu1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.91]",
+          "OcctSharp.Geometry": "[8.0.1-preview.91]",
+          "OcctSharp.MeshData": "[8.0.1-preview.91]",
+          "OcctSharp.Runtime": "[8.0.1-preview.91]"
         }
       },
       "OcctSharp.Native.win-x64": {
         "type": "Direct",
-        "requested": "[8.0.1-preview.87.cu1, 8.0.1-preview.87.cu1]",
-        "resolved": "8.0.1-preview.87.cu1",
-        "contentHash": "gkKApRPrXmUENbW62dJUOo1iRKMR78lMtSQtaDJfjGpf9P8tXfO42zU/fby1dUpFNRT/m+mBqoUsuZk7Ljaeow=="
+        "requested": "[8.0.1-preview.91, 8.0.1-preview.91]",
+        "resolved": "8.0.1-preview.91",
+        "contentHash": "+V7hidNVgv9yjrO6RvaV3gwZubK6J0go46K03kGS15RCBQe+uJGjxUEV5BkSHozj0QLgKIVmfcrUqxiJ8wXMGQ=="
       },
       "OcctSharp.Foundation": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.87.cu1",
-        "contentHash": "XUzr6oOVcTrRZOq3XVLc7jA2dT1Ed6TeDWTL2Xs2By3DOdIBNKtHbg9fmfUooKvdquai0CSkTDl7OLWiTwqvhQ==",
+        "resolved": "8.0.1-preview.91",
+        "contentHash": "/KCAHDOp03yJQB//7zdgr/owwBOvfzW8IZogYq+fDkcnRyO6VWYCZYH/3Gg/Y/hv04GtR4wGcCBjokdPQXppRQ==",
         "dependencies": {
-          "OcctSharp.Runtime": "[8.0.1-preview.87.cu1]"
+          "OcctSharp.Runtime": "[8.0.1-preview.91]"
         }
       },
       "OcctSharp.Geometry": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.87.cu1",
-        "contentHash": "lOeEnKya0vjQidJGvJkITIjJ5KHR5Jnngf7sZ8PsRP3THes3TeuW64ra3gRniFzym1zV+8AqglOfAxiNx0VyZQ==",
+        "resolved": "8.0.1-preview.91",
+        "contentHash": "wJ5YhMlR/aKd3Insdqd+69+wM5xQrcc9LgPn0/mIPPX7UyeJfS8I6CPD8rkD8QF/nq9Sxqr7sjO73Cje7ZmygA==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.87.cu1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.87.cu1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.91]",
+          "OcctSharp.Runtime": "[8.0.1-preview.91]"
         }
       },
       "OcctSharp.MeshData": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.87.cu1",
-        "contentHash": "40jLPmVNVaJ4Pgx1GBRKctx0VZE2q3nP40ic6iv9jLf/VS+70NnoIMvFZUjXfcjOPWdAaTohQamnxMTOKLUAkQ==",
+        "resolved": "8.0.1-preview.91",
+        "contentHash": "VrbHvy2sIakjm7JMhLovVaWqcUDn8oSmOtPWVkgBTgeHOKQ14PiuenNLOI81UX1tcQdJITbIV5W0ithg1oG0dQ==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.87.cu1]",
-          "OcctSharp.Geometry": "[8.0.1-preview.87.cu1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.87.cu1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.91]",
+          "OcctSharp.Geometry": "[8.0.1-preview.91]",
+          "OcctSharp.Runtime": "[8.0.1-preview.91]"
         }
       },
       "OcctSharp.Runtime": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.87.cu1",
-        "contentHash": "QQwYe2E3DhPVDZETwu0MTsgV8qKEFdvCDoDojeC+pV2wegCIY8+A9bvcs1Pjh9MAV3NwhtMxIpVnofQi4mHaGw==",
+        "resolved": "8.0.1-preview.91",
+        "contentHash": "iLfiyrhV8VYyLaGPIFUdAzQuA9LKHrdTf/+dQTyVo9HbtEmIx867F9+O8HQ+PYFuwTd+kYS3uIkXijBXVq3GEg==",
         "dependencies": {
-          "OcctSharp.Native.win-x64": "[8.0.1-preview.87.cu1]"
+          "OcctSharp.Native.win-x64": "[8.0.1-preview.91]"
         }
       }
     },

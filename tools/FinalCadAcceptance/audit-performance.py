@@ -25,8 +25,43 @@ assert freeze['originalLifecycleCyclesPerRun']==20 and freeze['targetMs']==6482
 assert freeze['directTimeoutSeconds']==1800 and freeze['productionOpenTimeoutSeconds']==900
 assert sha(Path(freeze['expectedImage']['path']))==image_hash
 assert sha(Path(freeze['originalInstrumentedVerifier']['path']))==freeze['originalInstrumentedVerifier']['sha256']
-returned=read(ROOT/'artifacts/af1082-f5-d7-root-integration-1/sdk-final-da-return-received1.json')['sdkConfirmation']
+return_path = ROOT / ('artifacts/d8-cap-context-sdk-grant1/return.json'
+    if parent['version'] == '8.0.1-preview.91'
+    else 'artifacts/d8-local-values-native-grant1/return.json'
+    if parent['version'] == '8.0.1-preview.90'
+    else 'artifacts/d8-sdk-boundary-lane-grant1/return.json'
+    if parent['version'] == '8.0.1-preview.89'
+    else 'artifacts/f4-occurrence-external-1/sdk-unit-native-return1.json'
+    if parent['version'] == '8.0.1-preview.88'
+    else 'artifacts/af1082-f5-d7-root-integration-1/sdk-final-da-return-received1.json')
+return_record=read(return_path)
+returned=return_record['sdkConfirmation']
 assert sha(Path(returned['path']))==returned['sha256']
+confirmation=read(Path(returned['path']))
+if parent['version'] == '8.0.1-preview.91':
+ grant_path=ROOT/'artifacts/d8-cap-context-sdk-grant1/grant.json'
+ for receipt in (return_record,confirmation):
+  assert receipt['explicitReturn'] and receipt['rootMayResume'] and receipt['relatedJobs']==0
+  assert receipt['candidatePackage']==parent['version']
+  assert receipt['grant']['sha256']==sha(grant_path)
+  assert Path(receipt['grant']['path']).resolve()==grant_path.resolve()
+  assert all(receipt['jobsByKind'][kind]==0 for kind in ('compile','native','window','fullCpu','model','performance'))
+ assert sha(Path(confirmation['qualification']['path']))==confirmation['qualification']['sha256']
+ assert sha(Path(return_record['packageReception']['path']))==return_record['packageReception']['sha256']
+elif parent['version'] in ('8.0.1-preview.89','8.0.1-preview.90'):
+ grant_path=ROOT/('artifacts/d8-local-values-native-grant1/grant.json' if parent['version']=='8.0.1-preview.90' else 'artifacts/d8-sdk-boundary-lane-grant1/grant.json')
+ assert return_record['sdkExplicitNativeReturnReceived'] and return_record['rootMayResume']
+ assert return_record['acceptedFrozenPackageVersion']==parent['version']
+ assert return_record['parentGrantSHA256']==sha(grant_path)==confirmation['grant']['sha256']
+ assert Path(confirmation['grant']['path']).resolve()==grant_path.resolve()
+ assert confirmation['explicitReturn'] and confirmation['rootMayResume'] and confirmation['relatedJobs']==0
+ assert all(confirmation['jobsByKind'][kind]==0 for kind in ('compile','native','window','fullCpu','model','performance'))
+ assert confirmation['candidatePackage']==parent['version']
+ assert sha(Path(confirmation['qualification']['path']))==confirmation['qualification']['sha256']
+else:
+ assert confirmation['explicitlyReturned'] and confirmation['rootMayResumeNativeWindowModelPerformance']
+ assert confirmation['relatedFullCpuJobs']==confirmation['relatedNativeWindowJobs']==0
+ assert confirmation['finalPackageVersion']==parent['version']
 lanes=[]
 for label in ('direct','open'):
  p=DRAFT/f'performance-{label}-lane1.json';r=read(p)

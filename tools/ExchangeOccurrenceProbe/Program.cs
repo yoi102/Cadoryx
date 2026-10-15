@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using OcctSharp;
+using OcctSharp.XdeMetadataWorkspaces;
 
 if(args.Length<2)throw new ArgumentException("make new-directory | inspect new-output.json input.xbf|input.step [...]");
 static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
@@ -13,12 +14,18 @@ static double[] Matrix(TopLocLocation location)
 }
 static object Observe(XdeDocument document,string path)
 {
+    XdeDocumentLengthUnitSnapshot lengthUnit;
+    using(var metadata=XdeMetadataContext.Bind(document.Projections))
+        lengthUnit=metadata.ReadLengthUnit();
+    Require(lengthUnit.HasDeclaredLengthUnit
+        ? lengthUnit.MetersPerUnit is double scale && double.IsFinite(scale) && scale>0
+        : lengthUnit.MetersPerUnit is null,"Invalid document length-unit snapshot");
     var groups=new Dictionary<string,int>();var graph=new List<object>();var leaves=new List<object>();
     int Group(string entry){if(!groups.TryGetValue(entry,out int group)){group=groups.Count;groups.Add(entry,group);}return group;}
     foreach(var root in document.GetFreeShapes())
     {
         using var rootLocation=root.Location;
-        graph.Add(new{entry=root.Entry,path=new[]{root.Entry},name=root.Name,definitionName=root.Name,depth=0,assembly=root.IsAssembly,definitionGroup=Group(root.Entry),worldMatrix3x4=Matrix(rootLocation)});
+        graph.Add(new{entry=root.Entry,path=new[]{root.Entry},name=root.Name,definitionName=root.Name,depth=0,assembly=root.IsAssembly,definitionGroup=Group(root.Entry),worldMatrix3x4=Matrix(rootLocation),layers=root.Layers.ToArray()});
         var occurrences=root.GetOccurrences(recursive:true);
         try
         {
@@ -27,7 +34,8 @@ static object Observe(XdeDocument document,string path)
             {
                 using var world=item.GetWorldLocation();
                 graph.Add(new{entry=item.OccurrenceLabel.Entry,path=item.Path.ToArray(),name=item.OccurrenceLabel.Name,
-                    definitionName=item.ReferredLabel.Name,depth=item.Depth,assembly=item.IsAssembly,definitionGroup=Group(item.ReferredLabel.Entry),worldMatrix3x4=Matrix(world)});
+                    definitionName=item.ReferredLabel.Name,depth=item.Depth,assembly=item.IsAssembly,definitionGroup=Group(item.ReferredLabel.Entry),worldMatrix3x4=Matrix(world),
+                    occurrenceLayers=item.OccurrenceLabel.Layers.ToArray(),definitionLayers=item.ReferredLabel.Layers.ToArray()});
                 if(item.IsAssembly)continue;
                 using var shape=item.GetLocatedShape();var faces=shape.GetFaces();
                 try
@@ -81,7 +89,9 @@ static object Observe(XdeDocument document,string path)
         datums.Add(new{copy.Entry,d.Name,d.Identification,d.SemanticName,d.IsDatumTarget,copy.ShapeEntries,copy.ToleranceEntries});
     }
     return new{path,sha256=Hash(path),graph,leaves,pmi=new{dimensions,tolerances,datums,
-        unitStatus="NotMeasured: public XdeDocument unit owner projection still requires explicit consumer qualification; values are not assigned an invented unit."},
+        unitStatus="Per-PMI original units not measured; document property is observed independently and does not assign a unit to these values."},
+        documentLengthUnit=new{lengthUnit.HasDeclaredLengthUnit,lengthUnit.MetersPerUnit,
+            basis="Owned XCAF document attribute snapshot; absent attribute remains unknown. This is not an original STEP context declaration or a per-PMI correspondence."},
         basis="Native same-document owned snapshots; per-leg labels/slots are not an exchange identity mapping"};
 }
 if(args[0]=="make")

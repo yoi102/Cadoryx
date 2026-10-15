@@ -201,7 +201,12 @@ public sealed record PackSketchPathReference([property:Key(0)] Guid Sketch,[prop
 public sealed record PackExtrusion([property:Key(0)] int Side,[property:Key(1)] double Backward,
     [property:Key(2)] int Operation,[property:Key(3)] int Termination,[property:Key(4)] PackTransform? Plane,
     [property:Key(5)] Guid? Datum,[property:Key(6)] Guid? DatumRevision,[property:Key(7)] PackExactTopologySelection? Face,
-    [property:Key(8)] PackExactTopologySelection? Support=null,[property:Key(9)] int? SurfaceBranch=null);
+    [property:Key(8)] PackExactTopologySelection? Support=null,[property:Key(9)] int? SurfaceBranch=null,
+    [property:Key(10)] PackFiniteSurfaceReference? From=null);
+
+[MessagePackObject]
+public sealed record PackFiniteSurfaceReference([property:Key(0)] PackExactTopologySelection Face,
+    [property:Key(1)] int Branch,[property:Key(2)] int SchemaVersion=1);
 
 [MessagePackObject]
 public sealed record PackHole([property:Key(0)] double U,[property:Key(1)] double V,[property:Key(2)] double Diameter,

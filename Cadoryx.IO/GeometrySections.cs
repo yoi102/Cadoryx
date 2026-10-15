@@ -214,7 +214,9 @@ internal static partial class MessagePackSections
                 ContourLocalRecipe contour=>contour with{Source=inputs[0]},
                 PlanarPushPullRecipe pushPull=>pushPull with{Source=inputs[0]},DefeatureRecipe defeature=>defeature with{Source=inputs[0]},
                 ExtrudeRecipe {Options:{} options} extrusion=>extrusion with{Options=options with
-                    {Source=options.Source is null?null:inputs[0],LimitGeometry=options.LimitGeometry is null?null:inputs[^1]}},
+                    {Source=options.Source is null?null:inputs[0],
+                     LimitGeometry=options.LimitGeometry is null?null:inputs[options.Source is null?0:1],
+                     FromSurface=options.FromSurface is {} fromSurface?fromSurface with{Geometry=inputs[^1]}:null}},
                 BooleanRecipe b=>b with{Inputs=inputs.ToImmutableArray()},HistoryFilletRecipe h=>h with{Source=inputs[0]},
                 HistoryChamferRecipe h=>h with{Source=inputs[0]},_=>recipe
             };

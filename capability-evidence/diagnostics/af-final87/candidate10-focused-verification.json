@@ -1,0 +1,58 @@
+{
+  "recordedAt": "2026-10-14T10:17:33.192833+00:00",
+  "state": "ORIGINAL_FOUR_NAVIGATION_REGRESSIONS_FIXED_BOTH_ACTUAL62",
+  "freeze": {
+    "path": "artifacts/af-final87-10/freeze.json",
+    "sha256": "18E2EDC894DCEABE2869CEFD3365EFDA248F8981612F423E01C466924DC28577"
+  },
+  "originalFailureTrx": {
+    "path": "artifacts/af-final87-1/full-release-1/runtime.trx",
+    "sha256": "0AC740AF80649B393FCF5C19342E1D0ACFD043DB58E5D62FABEDFE6CCFB530E4"
+  },
+  "originalFullPassed": 7164,
+  "originalFullFailed": 4,
+  "knownOriginalFailures": [
+    "Cadoryx.Tests.NativeOmittedGeometryReadTests.ActualOmittedCylinderReadAuthorsDiameterOnlyFromItsFreshNativeSelection(budget: 2400, offset: 0)",
+    "Cadoryx.Tests.NativeOmittedGeometryReadTests.ActualOmittedCylinderReadAuthorsDiameterOnlyFromItsFreshNativeSelection(budget: 2400, offset: 3)",
+    "Cadoryx.Tests.NativeOmittedGeometryReadTests.SyntheticDiscoveryUsesAbsoluteResultPositionsAndNeverNativeTopologyIndices(offset: 0)",
+    "Cadoryx.Tests.NativeOmittedGeometryReadTests.SyntheticDiscoveryUsesAbsoluteResultPositionsAndNeverNativeTopologyIndices(offset: 37)"
+  ],
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 297,
+      "failed": 0,
+      "skipped": 0,
+      "originalFourPassed": true,
+      "trx": {
+        "path": "artifacts/af-final87-10/focused-release-1/runtime.trx",
+        "sha256": "1594EA9585966B7F2AFBC8660496FCB320A559340D2B22D77520F77B74146A46"
+      },
+      "native": {
+        "path": "artifacts/af-final87-10/focused-release-1/loaded-native.json",
+        "sha256": "295951A230CC9BFF74325AACC3FDD9ADBACAABF62E035602437C5FB01D6FCE1F"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 297,
+      "failed": 0,
+      "skipped": 0,
+      "originalFourPassed": true,
+      "trx": {
+        "path": "artifacts/af-final87-10/focused-debug-1/runtime.trx",
+        "sha256": "32EA07E5EFDDB3E724645139A66E8A77CFCCBBB671BE30F11AB8C9F842A892E0"
+      },
+      "native": {
+        "path": "artifacts/af-final87-10/focused-debug-1/loaded-native.json",
+        "sha256": "24F332F9D8975BC2AA1B030842B35CA02F050E07349667AE359316942E571B11"
+      }
+    }
+  ],
+  "originalAssertionsAndBudgetsChanged": false,
+  "exactSTEP24NotRun": true,
+  "fullCurrentPassed": false,
+  "modelOrWindowAccepted": false,
+  "productionApplied": false,
+  "AFComplete": false
+}

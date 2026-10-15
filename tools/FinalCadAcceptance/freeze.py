@@ -32,7 +32,7 @@ for row in prep['rootSource']:
                     assert updated['resolved']==sdk['version']
                 elif item!=updated:
                     # Project dependency maps may change only SDK version strings.
-                    assert json.dumps(item,sort_keys=True).replace('8.0.1-preview.87.cu1',sdk['version'])==json.dumps(updated,sort_keys=True)
+                    assert json.dumps(item,sort_keys=True).replace(prep.get('sourceSdkVersion','8.0.1-preview.87.cu1'),sdk['version'])==json.dumps(updated,sort_keys=True)
         locks.append(dict(path=row['path'],sha256=sha(candidate)))
     if sha(candidate)!=row['sha256']:
         assert row['path'] in prep['candidateChanges'] or row['path'].endswith('packages.lock.json')
@@ -54,6 +54,14 @@ for config in ('Release','Debug'):
         previous=prep['priorFreeze'];assert sha(ROOT/previous['path'])==previous['sha256']
         previousConfig=next(c for c in read(ROOT/previous['path'])['configurations'] if c['configuration']==config)
         assert current==Counter(previousConfig['discoveredNames'])+Counter(prep['additionalNames'])
+    if 'feedbackPriorFreeze' in prep:
+        previous=prep['feedbackPriorFreeze'];assert sha(ROOT/previous['path'])==previous['sha256']
+        previousConfig=next(c for c in read(ROOT/previous['path'])['configurations'] if c['configuration']==config)
+        previousNames=Counter(previousConfig['discoveredNames'])
+        assert previousNames<=current
+        feedbackDelta=current-previousNames
+        assert sum(feedbackDelta.values())==prep['additionalFeedbackCaseCount']==6
+        assert all(n.startswith('Cadoryx.Tests.AgentLatestToolFeedbackRetentionTests.') for n in feedbackDelta)
     added=current-prior
     assert sum(added.values())==prep['expectedTotal']-7117
     assert sum(v for n,v in added.items() if n.startswith('Cadoryx.Tests.LmStudioCompletionIntegrityTests.'))==40

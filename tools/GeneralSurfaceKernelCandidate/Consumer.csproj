@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>Cadoryx.Tests</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><PlatformTarget>x64</PlatformTarget><RuntimeIdentifier>win-x64</RuntimeIdentifier></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <ProjectReference Include="Kernel.csproj" />
+    <Reference Include="$(CandidatePayload)/Cadoryx.Db.dll;$(CandidatePayload)/Cadoryx.Commands.dll;$(CandidatePayload)/Cadoryx.Editor.dll;$(CandidatePayload)/Cadoryx.IO.dll;$(CandidatePayload)/Cadoryx.Sketching.dll;$(CandidatePayload)/Cadoryx.Lang.dll;$(CandidatePayload)/MathNet.Numerics.dll;$(CandidatePayload)/MessagePack.dll;$(CandidatePayload)/MessagePack.Annotations.dll;$(CandidatePayload)/Microsoft.NET.StringTools.dll" />
+    <PackageReference Include="OcctSharp" Version="[8.0.1-preview.88]" />
+  </ItemGroup>
+</Project>

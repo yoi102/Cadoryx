@@ -1,0 +1,120 @@
+{
+  "recordedAt": "2026-10-14T11:24:05.672906+00:00",
+  "state": "ORIGINAL_TWO_OMISSION_FAILURES_REPAIRED_EXACT_FULL_TEST_ASSEMBLIES_BOTH8_AND32_PASS",
+  "failedCandidateFreeze": {
+    "path": "artifacts/af-final87-10/freeze.json",
+    "sha256": "18E2EDC894DCEABE2869CEFD3365EFDA248F8981612F423E01C466924DC28577"
+  },
+  "failedFullTerminal": {
+    "path": "artifacts/af-final87-10/full-release-1/exit.json",
+    "sha256": "DFEACA5E6AA5F96837F40D2CAC4D66AE1532E0B86B30979BB3E68868D9948DAD"
+  },
+  "failedFullTrx": {
+    "path": "artifacts/af-final87-10/full-release-1/runtime.trx",
+    "sha256": "6FA310EEBC11B593BBD304F17550B3340EF59C5D71E862E4253A30000180DF92"
+  },
+  "actualFailedFullNative62": {
+    "path": "artifacts/af-final87-10/full-release-1/loaded-native.json",
+    "sha256": "8F5A30F32916B2E67079FB4E5B97B6FE630743269908DCFAA96B38FF855C18D6"
+  },
+  "failedFullPassed": 7188,
+  "failedFullFailed": 2,
+  "failedNames": [
+    "Cadoryx.Tests.AgentSuccessfulActionReceiptTests.ExchangeThatCannotFitIsOmittedAsAWholeWithTruthfulContextMetadata(aggressive: False)",
+    "Cadoryx.Tests.AgentSuccessfulActionReceiptTests.ExchangeThatCannotFitIsOmittedAsAWholeWithTruthfulContextMetadata(aggressive: True)"
+  ],
+  "exactSTEP24NotExecuted": true,
+  "failedCandidateDebugNotRun": true,
+  "preparation": {
+    "path": "artifacts/f5-feedback-omission-1/preparation.json",
+    "sha256": "5EBD69130AC93539D8D8FDB26435418A57142AF9E9BE15500A15F97B05FA0262"
+  },
+  "outcomes": [
+    {
+      "configuration": "Release",
+      "suite": "runtime",
+      "passed": 8,
+      "failed": 0,
+      "trx": {
+        "path": "artifacts/f5-feedback-omission-1/runtime-release/runtime.trx",
+        "sha256": "C61E7CDF886E046784377C867F7A67D32CF6AD0A3C513057B46F1CF863DAE9F8"
+      },
+      "unchangedOriginalTestAssembly": {
+        "path": "artifacts/f5-feedback-omission-1/release/Cadoryx.Tests.dll",
+        "sha256": "4C89D15DD117A30F28E7FDBEB571F45A4C17EE6B18FAE84C93D801E9EFA7F682"
+      },
+      "rebuiltAgent": {
+        "path": "artifacts/f5-feedback-omission-1/release/Cadoryx.Agent.dll",
+        "sha256": "706AC7DFE10D5A39B4498F5500A2FB95540A13B01FFD8AE4D87B48E755783F2A"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "suite": "runtime",
+      "passed": 8,
+      "failed": 0,
+      "trx": {
+        "path": "artifacts/f5-feedback-omission-1/runtime-debug/runtime.trx",
+        "sha256": "C133B2CBACA104E3D02574EAD5BDDB9AC0B52C1C3DD6DE741FB7F7B98BD2EDB4"
+      },
+      "unchangedOriginalTestAssembly": {
+        "path": "artifacts/f5-feedback-omission-1/debug/Cadoryx.Tests.dll",
+        "sha256": "7802F91E8CE327940BBA83222DCC1611F3BC53CCAF36AAB992E1D3C65CE9C2DD"
+      },
+      "rebuiltAgent": {
+        "path": "artifacts/f5-feedback-omission-1/debug/Cadoryx.Agent.dll",
+        "sha256": "C82BEFDE4B94729B8785A6A91FFE64256440DD4A282BC255DC3C410F0DB5FC9A"
+      }
+    },
+    {
+      "configuration": "Release",
+      "suite": "expanded",
+      "passed": 32,
+      "failed": 0,
+      "trx": {
+        "path": "artifacts/f5-feedback-omission-1/expanded-release/runtime.trx",
+        "sha256": "3919679A2ABDA11E13EE34037F2982628FD67EF87B11E42D63D7066FDBDE175A"
+      },
+      "unchangedOriginalTestAssembly": {
+        "path": "artifacts/f5-feedback-omission-1/release/Cadoryx.Tests.dll",
+        "sha256": "4C89D15DD117A30F28E7FDBEB571F45A4C17EE6B18FAE84C93D801E9EFA7F682"
+      },
+      "rebuiltAgent": {
+        "path": "artifacts/f5-feedback-omission-1/release/Cadoryx.Agent.dll",
+        "sha256": "706AC7DFE10D5A39B4498F5500A2FB95540A13B01FFD8AE4D87B48E755783F2A"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "suite": "expanded",
+      "passed": 32,
+      "failed": 0,
+      "trx": {
+        "path": "artifacts/f5-feedback-omission-1/expanded-debug/runtime.trx",
+        "sha256": "5A0610F02AAB9B700382BA20D5EA1F9DAC7AC985B5FB05AD963B391F12CA7EE1"
+      },
+      "unchangedOriginalTestAssembly": {
+        "path": "artifacts/f5-feedback-omission-1/debug/Cadoryx.Tests.dll",
+        "sha256": "7802F91E8CE327940BBA83222DCC1611F3BC53CCAF36AAB992E1D3C65CE9C2DD"
+      },
+      "rebuiltAgent": {
+        "path": "artifacts/f5-feedback-omission-1/debug/Cadoryx.Agent.dll",
+        "sha256": "C82BEFDE4B94729B8785A6A91FFE64256440DD4A282BC255DC3C410F0DB5FC9A"
+      }
+    }
+  ],
+  "originalTestSources": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-10\\workspace\\Cadoryx.Tests\\AgentSuccessfulActionReceiptTests.cs",
+      "sha256": "ACD0B41047F9A4BCA5A9E9A5AB8F0FBFFA12EBB2965612964A43CEDCF974D9BA"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\af-final87-10\\workspace\\Cadoryx.Tests\\AgentLatestToolFeedbackRetentionTests.cs",
+      "sha256": "0B46560C5F4F0A8138534017DC59E433EC79B4B1464EBB0EA0097B24845BEE39"
+    }
+  ],
+  "originalAssertionsOrBudgetsChanged": false,
+  "repairedFullApplicationOrProviderAccepted": false,
+  "nativeOrDesktopAcceptance": false,
+  "AFComplete": false
+}

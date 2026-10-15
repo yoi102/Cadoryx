@@ -9,13 +9,19 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
     ExtrusionOperation Operation=ExtrusionOperation.NewBody,GeometryAssetRef? Source=null,
     ExtrusionTermination Termination=ExtrusionTermination.Distance,RigidTransform3d? LimitPlane=null,
     Guid? Datum=null,Guid? DatumRevision=null,ExactTopologySelection? LimitFace=null,GeometryAssetRef? LimitGeometry=null,
-    ExactTopologySelection? SupportFace=null,ExtrusionSurfaceBranch? SurfaceBranch=null)
+    ExactTopologySelection? SupportFace=null,ExtrusionSurfaceBranch? SurfaceBranch=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] FiniteSurfaceReference? FromSurface=null)
 {
     public IEnumerable<GeometryAssetRef> AssetInputs
-    {get{if(Source is {} source)yield return source;if(LimitGeometry is {} limit)yield return limit;}}
+    {get{if(Source is {} source)yield return source;if(LimitGeometry is {} limit)yield return limit;if(FromSurface is {} fromSurface)yield return fromSurface.Geometry;}}
+    /// <summary>Both author roles; the support face remains a separate native construction input.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public FiniteSurfaceSpanReference? SurfaceSpan=>FromSurface is {} fromSurface&&LimitFace is {} untilFace&&
+        LimitGeometry is {} untilGeometry&&SurfaceBranch is {} untilBranch?
+        new(fromSurface,new(untilFace,untilGeometry,untilBranch)):null;
     public void Validate(double distance)
     {
-        CadGuard.Finite(Backward,distance);Source?.Validate();LimitGeometry?.Validate();LimitFace?.Validate();LimitPlane?.Validate();SupportFace?.Validate();
+        CadGuard.Finite(Backward,distance);Source?.Validate();LimitGeometry?.Validate();LimitFace?.Validate();LimitPlane?.Validate();SupportFace?.Validate();FromSurface?.Validate();
         if(!Enum.IsDefined(Side)||!Enum.IsDefined(Operation)||!Enum.IsDefined(Termination)||
             (Operation==ExtrusionOperation.NewBody)!=(Source is null)||
             (Termination==ExtrusionTermination.Plane)!=(LimitPlane is not null)||
@@ -33,6 +39,12 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
             Side!=ExtrusionSide.TwoSides&&Backward!=0||
             Termination is ExtrusionTermination.Plane or ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface&&Side is not (ExtrusionSide.Positive or ExtrusionSide.Negative))
             throw new CadValidationException("Invalid extrusion direction, operation, termination or reference payload.");
+        if(FromSurface is not null)
+        {
+            if(Termination!=ExtrusionTermination.FiniteSurface||SurfaceSpan is not {} span)
+                throw new CadValidationException("An explicit From surface requires a complete finite Until surface author.");
+            span.Validate();
+        }
         if(Termination==ExtrusionTermination.Distance&&(distance<=1e-6||distance>1_000_000))
             throw new CadValidationException("Extrusion distance is outside its bounds.");
     }
@@ -48,9 +60,22 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
         doc.Features.TryGetValue(face.FeatureId,out var feature)&&!feature.IsStale&&!feature.IsSuppressed&&feature.Result==LimitGeometry&&
         feature.Result.Revision==face.Revision&&feature.Result.AssetId==face.Asset)&&
         (SupportFace is not {} support||doc.Features.TryGetValue(support.FeatureId,out var target)&&!target.IsStale&&!target.IsSuppressed&&
-            target.Result==Source&&target.Result.AssetId==support.Asset&&target.Result.Revision==support.Revision);
+            target.Result==Source&&target.Result.AssetId==support.Asset&&target.Result.Revision==support.Revision)&&
+        (FromSurface is null||SurfaceSpan is {} span&&LimitFace is {} untilSelection&&
+            doc.Features.TryGetValue(untilSelection.FeatureId,out var untilFeature)&&span.HasCurrentSources(doc,untilFeature.PartId));
     public void ValidateApplied(DocumentSnapshot doc,FeatureDefinition feature)
     {
+        if(FromSurface is not null)
+        {
+            if(SurfaceSpan is not {} span)throw new CadValidationException("Finite FromUntil author references are incomplete.");
+            // Stale authors keep their original references for explicit reselection.
+            // Validate every identity and owner even when current outputs are frozen.
+            span.Validate();
+            if(span.From.Selection.DocumentId!=doc.Id||span.Until.Selection.DocumentId!=doc.Id||
+                !doc.Features.TryGetValue(span.From.Selection.FeatureId,out var fromFeature)||fromFeature.PartId!=feature.PartId)
+                throw new CadValidationException("The From surface belongs to another exact document/part context.");
+            if(!feature.IsStale)span.ValidateApplied(doc,feature.PartId);
+        }
         if(feature.Inputs.Length!=(Source is null?0:1))throw new CadValidationException("Extrusion target dependency differs from its operation.");
         if(Source is {} source&&(!doc.Features.TryGetValue(feature.Inputs[0],out var target)||target.PartId!=feature.PartId||
             !feature.IsStale&&(target.Result!=source||target.IsStale||target.IsSuppressed)))

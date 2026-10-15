@@ -1,0 +1,26 @@
+{
+  "recordedAt": "2026-10-14T09:16:31.872315+00:00",
+  "state": "ORIGINAL_FOUR_CASE_SOURCE_FROZEN_CURRENT_SIX_CASE_SOURCE_PRESERVES_ALL_ORIGINAL_BODIES",
+  "sources": [
+    {
+      "path": "capability-evidence/diagnostics/f5-latest-feedback/four-case-test-source.cs",
+      "sha256": "86243265ECF4B6A5DB589A5135F6C0287C1300799862B3F573E2855E1C019F62"
+    },
+    {
+      "path": "capability-evidence/diagnostics/f5-latest-feedback/six-case-test-source.cs",
+      "sha256": "0B46560C5F4F0A8138534017DC59E433EC79B4B1464EBB0EA0097B24845BEE39"
+    }
+  ],
+  "counterfactual": {
+    "path": "capability-evidence/diagnostics/f5-latest-feedback/counterfactual-verification.json",
+    "sha256": "A13DBF4B2714570DAA95B7B0E0D803A93C330341117ECFF0697A3952FED3F2DB"
+  },
+  "current65": {
+    "path": "capability-evidence/diagnostics/f5-latest-feedback/batch-verification.json",
+    "sha256": "4E0B8753E22B3A3AA96C5FFDF017EF949CA0B21148854FE69FA4A507F629997A"
+  },
+  "sourceReferenceInEarlierCounterfactualIsHistorical": true,
+  "oldFourBodiesByteExactAfterRemovingOnlyNewBatchMethod": true,
+  "providerRerun": false,
+  "AFComplete": false
+}

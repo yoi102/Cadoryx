@@ -4335,6 +4335,18 @@ namespace Cadoryx.Lang.Strings {
         public static string ExtrusionSurfaceNear => ResourceManager.GetString("ExtrusionSurfaceNear", resourceCulture)!;
         public static string ExtrusionSurfaceFar => ResourceManager.GetString("ExtrusionSurfaceFar", resourceCulture)!;
         public static string ExtrusionSurfaceHint => ResourceManager.GetString("ExtrusionSurfaceHint", resourceCulture)!;
+        public static string ExtrusionStartReference => ResourceManager.GetString("ExtrusionStartReference", resourceCulture)!;
+        public static string ExtrusionSurfaceInventoryChanged => ResourceManager.GetString("ExtrusionSurfaceInventoryChanged", resourceCulture)!;
+        public static string ExtrusionFromUnverifiedPreview => ResourceManager.GetString("ExtrusionFromUnverifiedPreview", resourceCulture)!;
+        public static string ExtrusionSelectStartReference => ResourceManager.GetString("ExtrusionSelectStartReference", resourceCulture)!;
+        public static string ExtrusionStartAtProfilePlane => ResourceManager.GetString("ExtrusionStartAtProfilePlane", resourceCulture)!;
+        public static string ExtrusionStartAtSurface => ResourceManager.GetString("ExtrusionStartAtSurface", resourceCulture)!;
+        public static string ExtrusionFromSurface => ResourceManager.GetString("ExtrusionFromSurface", resourceCulture)!;
+        public static string ExtrusionFromBranch => ResourceManager.GetString("ExtrusionFromBranch", resourceCulture)!;
+        public static string ExtrusionFromHint => ResourceManager.GetString("ExtrusionFromHint", resourceCulture)!;
+        public static string ExtrusionSelectFromSurface => ResourceManager.GetString("ExtrusionSelectFromSurface", resourceCulture)!;
+        public static string ExtrusionFromNeedsUntil => ResourceManager.GetString("ExtrusionFromNeedsUntil", resourceCulture)!;
+
         public static string CurvatureOutputFailure => ResourceManager.GetString("CurvatureOutputFailure", resourceCulture);
         public static string EndpointCurvatureHint => ResourceManager.GetString("EndpointCurvatureHint", resourceCulture);
         public static string EndpointCurvatureRelation => ResourceManager.GetString("EndpointCurvatureRelation", resourceCulture);

@@ -1,0 +1,2597 @@
+{
+  "recordedAt": "2026-10-14T08:54:21.636847+00:00",
+  "state": "FINAL87_ORIGINAL_PROVIDER_ACTUAL_OUTCOMES_RAW_CAPTURE_VERIFIED",
+  "freeze": {
+    "path": "artifacts/af-final87-8/freeze.json",
+    "sha256": "C59B4952F2E48EA2919DD961C39A1BE55356B30C87E67F97516EABCC8C588854"
+  },
+  "suite": {
+    "path": "artifacts/af-final87-8/after-full-exit.json",
+    "sha256": "B567159009585E697AADD38B00FEA9EE15EA6FBAA28C961E35F13769980CB6E5"
+  },
+  "scenarios": [
+    {
+      "scenario": "drawing",
+      "passed": false,
+      "completedTurns": 2,
+      "requiredTurns": 8,
+      "failure": "The model exceeded the maximum number of agent tool rounds.",
+      "assetsAfterClose": 0,
+      "actualNative62Matched": true,
+      "calls": 27,
+      "failedReceipts": [
+        {
+          "ordinal": 6,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "ced803a2-95de-48e0-ba47-505ac7f955be",
+            "type": "view"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "view"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 13,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "path": "bfb1c635-05c1-4e23-9ff9-3af9ba497233/f2a16d85-673f-4d5b-ad94-94c8c8d08bf2",
+            "bodyId": "22a0702e-f93b-4524-9188-e9d18a978b2a",
+            "revision": "1bef3f29-d535-4622-aab6-a29739b0084a",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 15,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 16,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 17,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 18,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 19,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 20,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 21,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 22,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 23,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 24,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 25,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 26,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 27,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bfb1c635-05c1-4e23-9ff9-3af9ba497233",
+            "stateId": "f9b468a4-efc8-466c-84a3-212cd9e47d25"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "sheet"
+              },
+              {
+                "action": "contract",
+                "type": "view"
+              },
+              {
+                "action": "contract",
+                "type": "dimension"
+              },
+              {
+                "action": "contract",
+                "type": "datum"
+              },
+              {
+                "action": "contract",
+                "type": "control_frame"
+              },
+              {
+                "action": "contract",
+                "type": "balloon"
+              },
+              {
+                "action": "contract",
+                "type": "hole_table"
+              },
+              {
+                "action": "contract",
+                "type": "field"
+              },
+              {
+                "action": "contract",
+                "type": "note"
+              },
+              {
+                "action": "contract",
+                "type": "template"
+              },
+              {
+                "action": "contract",
+                "type": "parts_table"
+              },
+              {
+                "action": "contract",
+                "type": "zones"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        }
+      ],
+      "terminal": {
+        "path": "artifacts/af-final87-8/provider-drawing-1-exit.json",
+        "sha256": "01BD1CCEADFB57E75EF9EFED9062755DA460AAE93519A0E54E7A59C450A68895"
+      },
+      "start": {
+        "path": "artifacts/af-final87-8/provider-drawing-1-start.json",
+        "sha256": "950CC20D155B2C5DFA350EAAA38C77091FFBFB070202031DEBFC296311F7BF42"
+      },
+      "result": {
+        "path": "artifacts/af-final87-8/provider-drawing-1/result.json",
+        "sha256": "9233EF9658A4958A18FFF236346A9012231D1C84707A4295BB5B60EBA4F27C0F"
+      },
+      "binding": {
+        "path": "artifacts/af-final87-8/provider-drawing-1-loaded-native.json",
+        "sha256": "199FB5E584ACFF2D0B80CCC985870546864484E36D48CC59D24880810FB82CAF"
+      },
+      "toolCalls": {
+        "path": "artifacts/af-final87-8/provider-drawing-1/tool-calls.json",
+        "sha256": "B682E23F8869F1B8020C6A82F1FC65879CD7AA6C23AA61DA80E09FEC0F212AA3"
+      },
+      "captures": [
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-001.json",
+            "sha256": "0FA2165D64D86EF609A6A39036EA5B5E8FFB99A1949BB6FEDD1EEE638F24EA86"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-001.json",
+            "sha256": "BA2CD154F9C4F0C19E71209847B181D21295196D5E0E437F93979ADD6EA63CDE"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-001.json",
+            "sha256": "9579CE02A125D097A6BC98DBCB94BEBEE10EAAD5CE734942C4822DE655A5CF84"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-001-status.json",
+            "sha256": "6CFECB4747B88AA04429EED896F45FDDD9222B5FD74CD3BC28DAB9B7CBEE25B7"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-001.json",
+            "sha256": "BA5241DE88DFEF659B3A826CC04CCDC9FB14168B15443D4A53699B419024ABE7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-002.json",
+            "sha256": "FF38D32660B8D450D46B07E88CE36C298DB23C8039FE71B70B3C22CAE226B043"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-002.json",
+            "sha256": "AAA54074263C0E750EBE5C810355576973FB1D3793F65377D56A0817156056F5"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-002.json",
+            "sha256": "4DC5DADCCD2B4A711B2D50F115FB00458E961D2254C7321744A1D1A99B697461"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-002-status.json",
+            "sha256": "30874DFD713536ACDE8FE4AA8B832461201BBBAA0495FC0D74943AC18B6E212D"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-002.json",
+            "sha256": "373201EF48DD24BCD4F88888670EC3BA69CFCF2BD1914D13A2489EB354022E6D"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-003.json",
+            "sha256": "EEDA90DBF3E548396F84D2C4B06C69DD92AB288940546ABF0912548D8E72ABFD"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-003.json",
+            "sha256": "066BA4A31309268612F07F2AD2B63B116E17D3FC7EF0FBAD784F8883E09072F5"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-003.json",
+            "sha256": "6AB46EAFBB91226EA353C0D7EFABD9B0DC39467DCBCE1EF2107C7386F91F60E4"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-003-status.json",
+            "sha256": "2F663575DCA3514F38C35F9DCDD3B959DB2EC65377CE2CE3F80DD21FBC5F467E"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-003.json",
+            "sha256": "C745E78C91FAD2C2718F24889B3BA29C14B342584372FC436BE824317F21EC9A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-004.json",
+            "sha256": "07D35D59D698EE04A18CFB35BFB0ABBBBB56206FF35ADCB5EFF2B22232F8CEAC"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-004.json",
+            "sha256": "07E67370B8A917A7825A46B593430540D152865D7143E09F9224B6290ED6E950"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-004.json",
+            "sha256": "3A7BF1BDFF1F04A60845261FA318E4E662F039422AD63D59F09AFEDE3B76B55F"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-004-status.json",
+            "sha256": "4B053DCCC2EAB9CBB988263CF837A862819522CD87713C04B32D236CC533EE09"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-004.json",
+            "sha256": "8A0D097F9CC2E38950226A7A63BF0C849A22442FB45F74BE829F2305C689D82F"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-005.json",
+            "sha256": "4EEF8DBB9FBD0E70FDB9B92A6A8A22167285EE6E620B75444F87E74DD5F6B567"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-005.json",
+            "sha256": "55A847D1A555A4D0973F0F150D43C6E2E19B7780B820DF6F9929F138EC6ED431"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-005.json",
+            "sha256": "163B7E45B14D42A5CF307CE1AAD4136E0FDA7A8D14F2CABE27933515EE3D130B"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-005-status.json",
+            "sha256": "D4505C212DA60023AF83040656DAC895A95C5F2BBE08D5A17BABA1414F1BB3C1"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-005.json",
+            "sha256": "6B55AF4FF83E5303052E5B1D6423434F11B94F29895EF0C4213FAF0863E507E8"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-006.json",
+            "sha256": "52FD980557EC4F4D46D4D58E4B966B24118657F21B285BD22A4223BB06163FFB"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-006.json",
+            "sha256": "69B2531A2982B0AF5AF7B5B964871EAE79E6192DBFD585B4236FE357D1F4DA68"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-006.json",
+            "sha256": "0245D9404D463E92772A02A46D13EE4202D44DD5A62E9ECF37681F9EABEAC782"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-006-status.json",
+            "sha256": "B9D37CE504C05F3AAC30208E30901E0DB072A206742EB8ED83B6DBFD41DC84DF"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-006.json",
+            "sha256": "E34ADC8CFD74DEC3B428A5A66AF024C89BEE82AD1706E07E64D8784DB2BF2D54"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-007.json",
+            "sha256": "E2FC2EEF24C5082EFF9ADDC02EE3922D998EFE832201E6DE30B554E6D5B44F0A"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-007.json",
+            "sha256": "6AC8DA7160F6A306943B8EC781F856CB9F2874B9751695145D47D6D57903379C"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-007.json",
+            "sha256": "8F9D123B1C533600BFC09FEEFCEA0E6213E91382AD9ABB8A4024493B3BB05BCD"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-007-status.json",
+            "sha256": "17C1E082F2168E6EFA7053493F1DE3BBC5AEA2BB020BF1E03075ABF94A5827EE"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-007.json",
+            "sha256": "F75F3190805E43FA98D5E18E4EF6D5ECE970AC253A7CDC6960CF9DA60FF07F06"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-008.json",
+            "sha256": "7FFDDF779A50168B0BEDCD16DBC8C852F6456F7212E5FFAAF681631BE088556F"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-008.json",
+            "sha256": "44FD6F4286A0EAD8DF82FF25BB9A8B0A81C4D8CFEBEA24DE855456B5ED725F19"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-008.json",
+            "sha256": "90DA1C69D77468194B98C2105C0F5A698382B71C3B7D18D9F07946CA159C0CA9"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-008-status.json",
+            "sha256": "343346E649FB5017AD22594545392291C3213DE7316E614765C1C3BCFD428EB1"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-008.json",
+            "sha256": "92DACF784390BD8B2A1B09399B851C0BBA11E9FC299BA6BED2AA783496BBB47C"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-009.json",
+            "sha256": "5986569352471906E7A51F471BD1ACA1EFD54016FED975ED43EF8ABDC65C8C3C"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-009.json",
+            "sha256": "4012E96FD680430F0EF21FCE2BE78FF1CF964330B33C7CC23C91CFAA058E332F"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-009.json",
+            "sha256": "D0DE1D2981051F294B4B8D48FCBBBD8A3634401EC05CCF2552460619C8E444F5"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-009-status.json",
+            "sha256": "1899CD8B9992AF399F2899E4AC7E7400C39C0E40CB98C34E3462F4725D43367D"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-009.json",
+            "sha256": "BE27E2F4CAF760EE7404914C86A1C4EA29014CD31033E2354103E17545ABD656"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-010.json",
+            "sha256": "DDB9E06BE9B1409046D236B59BC52AB7C4B46E1C43669DA89CD99328395083B7"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-010.json",
+            "sha256": "0D261F79EEDABE471D3A154C63659FF76ECAE87CAB01722EFA39086AE50D6C9B"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-010.json",
+            "sha256": "B44D713D85B99051CCC74F168C35EFB5F31B32E35778AAEBD8C1941A47272839"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-010-status.json",
+            "sha256": "CEFA4A9EA41D6C7E5B538AF27237C419CFB39C17D1D24328C728BF37824CC836"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-010.json",
+            "sha256": "5773E3F0AC51D02FD7F2B82D9A8BB45F13981FC2262FAAA6B1FFB762AAA11E5C"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-011.json",
+            "sha256": "6F118D3C93D0734A1B7990B47FEDD193EF7A2DE01420B9F4E6B09C38AD1B20BB"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-011.json",
+            "sha256": "160E49414EA3FBF21E60E6C1EF5B77A40D23C518DE138757D656FEB00D440F28"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-011.json",
+            "sha256": "A255C9132EEFB028C6D1F7E88FC8A225D6D39AD2A317B27F7D684230B72F6374"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-011-status.json",
+            "sha256": "B21E89D7AF9A70BD17E47AEA19C77B3A705744D26237421ED04DD74A39AF8706"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-011.json",
+            "sha256": "8AFE697154260BF700AB0889E25C9A8993FAF09B2EE453957257446CF8119702"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-012.json",
+            "sha256": "8FA1536550B7CC9814571115EE158E8E2C5ABC2F7BAD2D87DF923B84A30FB1AD"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-012.json",
+            "sha256": "8FBF070B9E82FB29A29179D08FEE54BDA776BE79F43D298EA230A7A491880A1C"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-012.json",
+            "sha256": "8CBAFD57BB93E153C1F763477D9E6FF18C897542BEE05A60CB5F0EB230A516FA"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-012-status.json",
+            "sha256": "8BA2209275F9405E8102A1B9B744C36EEFD26F3B754AEB7F81BCCEDE001FF7F0"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-012.json",
+            "sha256": "8E2DC202424477FAE50921E1A587BABC42C03A35BFA46173FA94D9ED0368F948"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-013.json",
+            "sha256": "6E406F19740FE5F2C76EE16C996A1D6C579FE33F352FF1D75D62B1E8461BE838"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-013.json",
+            "sha256": "599436AD29E8669FDB31AC293232F63DD7A4BC127B6E19AB885C972DC649534D"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-013.json",
+            "sha256": "FCD06D2D04FA40EBB865E6905B2B33CD20E52CB4391D98FCBAC7AFED29C0D585"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-013-status.json",
+            "sha256": "E2826DE6A2AAFF4882AE045E9F2741A33D0F8BC9F860B90EEBFE14B266194246"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-013.json",
+            "sha256": "930AAA2D3AB9D699F4E982B9F2A0BEF6A24621F6D66569B1B4F683BA6E5726A7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-014.json",
+            "sha256": "F2504003245504776DB04A1CCF046E4E7B3213F90739F7D9351150FB52B80B5E"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-014.json",
+            "sha256": "4339ABCC1B70FF2D21E4CFA1688959187798AD00C7CC27E57348A07337751292"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-014.json",
+            "sha256": "21C33DCAC9E78EBC3794AB006C4C3E7D9F8D173C12B7F8BE0856C39FAFA39AA9"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-014-status.json",
+            "sha256": "C8244C914F09BA962555166A0969EBF67DE6027327F49C6F86A8C40B927A2EC5"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-014.json",
+            "sha256": "B4333960145DF84B57C1CC8239284100C08A5FA19DC10B988618CC6438684272"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-015.json",
+            "sha256": "780DD3B91F1E9068A385F5DC61982D2A0C57F5CC8840CC7E528B209730567C26"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-015.json",
+            "sha256": "6AB83B17868BDB45CDBD87008BB35244A19379D49D6B6C6BC26CF60323128EA3"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-015.json",
+            "sha256": "20242D78D0095E8E54C065DA8376A65B1A20F065F51F100E8DF9BB5512F7CC8B"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-015-status.json",
+            "sha256": "695DCB88AF3B08A9FB05684525D5E0042442D59E748504035349286A35DFC8D2"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-015.json",
+            "sha256": "B7D6EB0272C9B61D8AECE6C03B0819B7ACD6282530CD1F8DB6FA61F21DFEDCE0"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-016.json",
+            "sha256": "FF893EF621EB0851B09329E6CCF6541C404D21C9C4E2C9F0658649C20F675A83"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-016.json",
+            "sha256": "87C4215FA15FC11B8342E6865D86FCFD141EB3CD6E20C62209823ED17FD68A85"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-016.json",
+            "sha256": "84A56D81F98CF62A3B14F1188BF626F1E81078B79DDDFFF51E77EB83E018CD09"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-016-status.json",
+            "sha256": "A6589C71F274C93665251666D3FE3D8D077AB60AD10FFC1A9CFEF4E8682CA6BE"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-016.json",
+            "sha256": "810AE9DF6584C5C5E0F83DF7118E7ABEB1B5FDDFF75DD610579D803BE35311C0"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-017.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-017.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-017.json",
+            "sha256": "3B10BAD1FA39A06A101E1C22946B01242A1F46B2711B40389FBF1074742D7AB1"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-017-status.json",
+            "sha256": "F2B532B704F2BC788F7A1B02A611912CD382E0CE90A759A0197E13D3DA3AD3C0"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-017.json",
+            "sha256": "D6CA455C8603612C56C74E1DA0A80B04D999386076E9595CB05E051300F12B5E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-018.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-018.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-018.json",
+            "sha256": "979BDE1EB1DEF5E5EDB9A61571CE41DEB8BADB484764DF39F2D2F179199D6538"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-018-status.json",
+            "sha256": "A070DEF5ACF4FE7D466A925064F2E24E3837BF290F078A6D1B99BF6FCCA36321"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-018.json",
+            "sha256": "4CE3DB123223ED148A0EF69C885906FFE822F905587E3D81792929FEBF22BB62"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-019.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-019.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-019.json",
+            "sha256": "90E809D202EFC7E6543243122CA5D2396C75E1C3C0095FCE629587E34D836C18"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-019-status.json",
+            "sha256": "A070DEF5ACF4FE7D466A925064F2E24E3837BF290F078A6D1B99BF6FCCA36321"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-019.json",
+            "sha256": "47435DE0E54E4704AA310ED4D5F8438710A7BF3EBBDAACD2E40A5EA2A2AD4402"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-020.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-020.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-020.json",
+            "sha256": "91C7261B04245EE781293F07F3B92180BBCE4344222616F081BDAD7F839662D8"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-020-status.json",
+            "sha256": "977A78C76F3CE703848922FF2A4C24735B85AE4ED70F647EE52141B66D988ABB"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-020.json",
+            "sha256": "59152F7A66BE57BD153D5878BC76D9D367619C1D3634E10C790D3380195A334C"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-021.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-021.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-021.json",
+            "sha256": "6430E6E078007B82242F58500C210AE3BB3770766ABB7B65B65706342D617283"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-021-status.json",
+            "sha256": "F2B532B704F2BC788F7A1B02A611912CD382E0CE90A759A0197E13D3DA3AD3C0"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-021.json",
+            "sha256": "7602627484F2F43866F754327CE02F0CC37A9FAAFC2A420D0C2455680F19112A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-022.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-022.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-022.json",
+            "sha256": "F6D2FCB23B054E8BE075BD4101895F7D32CFC4C4FA80A051033B0A0002ED0097"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-022-status.json",
+            "sha256": "9EBF2EB7B34E9478BFB059DDD06556767BB32AE0988E0DC6E0FCB47BE5025140"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-022.json",
+            "sha256": "B2F15B4BD36F861C151BB49D3BDF28E800C48174A2F674C8F958367CCE09787E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-023.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-023.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-023.json",
+            "sha256": "E0A5640BACA32409812F2DB99907A1E4E5200747D042924B426E6B64303279D2"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-023-status.json",
+            "sha256": "977A78C76F3CE703848922FF2A4C24735B85AE4ED70F647EE52141B66D988ABB"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-023.json",
+            "sha256": "6C4FF3671C0EF304D50D175618240F2FBF70CA9D31ADF95C3C83430E97133FC7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-024.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-024.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-024.json",
+            "sha256": "76C1B9E2DA69BF2FEF64B75F2007A1473BBFC2904C0E69E2D401DB490F4E8195"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-024-status.json",
+            "sha256": "F2B532B704F2BC788F7A1B02A611912CD382E0CE90A759A0197E13D3DA3AD3C0"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-024.json",
+            "sha256": "4F4B504EEC2B628EC207A889FA4A7761106B5AF9A8BE3259C940FD7C70F04A0C"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-025.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-025.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-025.json",
+            "sha256": "38BFAB8D83AE7AFE13D9C15128A9F6E4E76E72DC6F4478EC75367CB57607D938"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-025-status.json",
+            "sha256": "A070DEF5ACF4FE7D466A925064F2E24E3837BF290F078A6D1B99BF6FCCA36321"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-025.json",
+            "sha256": "E2CEF442F64340A2F1C302D3CDFFF44D96679D0C38E6A467F7CEA8D0D8FD88AE"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-026.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-026.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-026.json",
+            "sha256": "04A21AF6B940784A9A3863A09F18D86B357124F86F2C7EF54839559A6525275E"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-026-status.json",
+            "sha256": "F2B532B704F2BC788F7A1B02A611912CD382E0CE90A759A0197E13D3DA3AD3C0"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-026.json",
+            "sha256": "E7DEC0A33E393B4DD7BCE3148FD624A639F024662D93FCAECB81DE6BC108ACAA"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-027.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-027.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-027.json",
+            "sha256": "7B1C454690639615D4FF640786515ECFF0F509E03983D634F5B2EDEDA9B66441"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-027-status.json",
+            "sha256": "3EE2C80C3388F9EBF8A216083FF068C7903AB00428E0BE5BABD3406436CCFD83"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-027.json",
+            "sha256": "59B11C43392779190AD5087939E3298C0C32A8A3501C8779D633931430ACD20A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-028.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-028.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-028.json",
+            "sha256": "8F37037572DDA85C979A6E00F7749AB5719BB874C4E4A442FEFD4DB773A7D4F6"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-028-status.json",
+            "sha256": "A070DEF5ACF4FE7D466A925064F2E24E3837BF290F078A6D1B99BF6FCCA36321"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-028.json",
+            "sha256": "42E9A2564E715384441F86CDB363A1A9CB131486A231DB7E9492B687B0267CE4"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/request-029.json",
+            "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-request-029.json",
+            "sha256": "4450D68AA5C8DBFD13C9B5399359DE0632A49EC098898285C34FBC286430306E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-029.json",
+            "sha256": "1E36D3246A2136BEBBA5274A4E6D8D7F97F07D7C54305462E6FEF04CC754C373"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/wire-response-029-status.json",
+            "sha256": "F2B532B704F2BC788F7A1B02A611912CD382E0CE90A759A0197E13D3DA3AD3C0"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-drawing-1/response-029.json",
+            "sha256": "67ABAEBB35BDDA635F6EB3234A066FAE270E8F372DBC7EC81003942B745ED62A"
+          },
+          "typedClientFailure": null
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "scenario": "workspace",
+      "passed": true,
+      "completedTurns": 8,
+      "requiredTurns": 8,
+      "failure": null,
+      "assetsAfterClose": 0,
+      "actualNative62Matched": true,
+      "calls": 28,
+      "failedReceipts": [],
+      "terminal": {
+        "path": "artifacts/af-final87-8/provider-workspace-1-exit.json",
+        "sha256": "721F485EFE4E3246FB1A3DA0C988749A355556734DC7C728F208F4E6C63C9932"
+      },
+      "start": {
+        "path": "artifacts/af-final87-8/provider-workspace-1-start.json",
+        "sha256": "21694BDA9D42085F4ED7AE61B0327BEB913B065ADC932E8668363F54B9E43286"
+      },
+      "result": {
+        "path": "artifacts/af-final87-8/provider-workspace-1/result.json",
+        "sha256": "429426B5F8E02A7E8DF279203464B7B20280A1C5E460096044DA459EA30E96F1"
+      },
+      "binding": {
+        "path": "artifacts/af-final87-8/provider-workspace-1-loaded-native.json",
+        "sha256": "A3BD57BEAC60E824D53CAC9AF916DF2E22FD75E30F13040BA3F0AEA902F27C3B"
+      },
+      "toolCalls": {
+        "path": "artifacts/af-final87-8/provider-workspace-1/tool-calls.json",
+        "sha256": "B2B8947E65F23FE239AFEF60B2AE19A172545B2DF9371CADAB9731B31CF59379"
+      },
+      "captures": [
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-001.json",
+            "sha256": "BE824AD5F87911AA183832B25F11B0EF178AC8FA70C1A42EAF906952498A8AFF"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-001.json",
+            "sha256": "1D00360715C30F0CD06120215CFAF83D776947C7B48587D518337E4C02637162"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-001.json",
+            "sha256": "C718F1C1A93E606646E56C6019DDA0584912C9FD2D4CA6EA5BFA6F27425D451B"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-001-status.json",
+            "sha256": "D32FD8F53F7799B7B487901979FD0A712D796F055C456AAE2C5FBF17DBD6F2F9"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-001.json",
+            "sha256": "30C0C6D620770FCA81782624840A28B63B734B47D4B66A8029C554BEC97557FE"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-002.json",
+            "sha256": "D77A821782E5C51E47119B34B1109F4325B5693617342FF32C05344F04DE3992"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-002.json",
+            "sha256": "40CB476320DEC4A83FC619AB91EA4ED82B43D2DE53FB61FAB4F35E0F001717ED"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-002.json",
+            "sha256": "C6F2509A56A4314385BFF2EEDA6C5E016EABB5E6B3D8E8EF1E03504AE34E9E22"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-002-status.json",
+            "sha256": "4D9574F10B220909D4F67A8DB8ADCDCAF2586AF57B65AC4679E68ED5A9646493"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-002.json",
+            "sha256": "EBEC67DAF15C6803247C267EB67680AB5FADA94BF51953A7D4115961E7B55FDE"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-003.json",
+            "sha256": "48497ABD927254614214D171B6425D9C724DB9F870204C8D0B71BF860BBB8DB0"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-003.json",
+            "sha256": "0A6C947185376F9EAE5BC7F06F36C624E2B4F866765F5C4D453FBC7A2990A2B8"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-003.json",
+            "sha256": "54E4FD70A7DFE1B792A05B6941295903CDC965D332391BF8B7A63C51BD93FB79"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-003-status.json",
+            "sha256": "EF9A3EC66305BB43ABD25ADACB6505F15F9F0243C516C2EEE9BF10CC07C9CA4B"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-003.json",
+            "sha256": "DD69432B5537B0B671049181015478BB7BDC2437BBC4C9FD8FBECDAA55B051E9"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-004.json",
+            "sha256": "6B63CDDC1EEA235E7165154818F8ADBD61B2B62B752CC64D82EDBC46FB093A10"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-004.json",
+            "sha256": "97E12831A4FAFFA8BB84383D929306DF28FA372400C734D6AA151A1A6F0906AC"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-004.json",
+            "sha256": "7B0EC48EAEF1CCA907A4DBB1226DFC7A6DE48195E4FC62DD358700C429C1D240"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-004-status.json",
+            "sha256": "EAE4BB0E7FA5FBCBCF2423D652981CF59FA9F92A90035534096885A08103FC59"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-004.json",
+            "sha256": "5EE68C2B30684295E630F50020320E5F440558D7E2A458388092150F0F2BF879"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-005.json",
+            "sha256": "1EB6B1CCC4F5C83D3FED888E0577072735F7795559A564C829DE765D3B01DE2D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-005.json",
+            "sha256": "0A9044A225D34AC5509E3684019B12CBE2CC44A98A742B0A074B0216E6B8EE56"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-005.json",
+            "sha256": "8D4292DC982472AF7AED0F4BE2B605EBF4F5D7A5B4AE7C8DFE35C25DE9D80726"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-005-status.json",
+            "sha256": "CB77150AB33E11927C907F9AB5FF948698C52988A3943057ADB9629FE56F98EE"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-005.json",
+            "sha256": "94E1A3CD48C22F054C9B7CA9FB47A863B3175691778ADC95D56AF799051CF89F"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-006.json",
+            "sha256": "0771B662C7DD33FA27717E391903AF4A9DBF8C0A0F55B1C2BF0D2611D2ECF2E6"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-006.json",
+            "sha256": "BE8DE1F2E2277103E3CADCB424A4B192419CAEB5E98F7B03AAE1E15F73586004"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-006.json",
+            "sha256": "6F7350D0FE7EED66AEFE1336BD979C594CA294A9D3A78F6684844DB402E93966"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-006-status.json",
+            "sha256": "6217EE1AA724229626D10A36BBF036BE59BAA9FBA0143764EBFE3F8333373FC8"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-006.json",
+            "sha256": "BA62E866B839E21C29F61CCBFCEA88647C9919E5CFA75A46EAFE31ACA3F4CD3E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-007.json",
+            "sha256": "9BE07F06ADFF6BF8C8A222DDDAABABA20F779B6C9F942ED18F5D26A169A52612"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-007.json",
+            "sha256": "8D9279539E560406A6F65CBF3EC27752ACC7ACD71898094E2476E7D42B51B7FD"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-007.json",
+            "sha256": "BE8E46EF5AB0094898B9979987CD4C140AB25931CA64653223C44C0493EC8589"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-007-status.json",
+            "sha256": "1F2F43F82C500A8532A41F4478290AF36EE522695065ED23F2BABC24BBA561BC"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-007.json",
+            "sha256": "E5F7A40F08FBF1A2026F293133B639F55446BCE4FB11E626C7E1A58E67D3D2A7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-008.json",
+            "sha256": "08BF997FC1912D575FBD6068943F26778D6AF52F8C80E33B461178D3F68226E2"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-008.json",
+            "sha256": "6C6D5773968EE5243B8B045B02B7A49840C3D22110F89D2539B7A5927D785150"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-008.json",
+            "sha256": "CEBF43484D163263D31517FD445629113E3866ED811372ED2E34C5CBD9B780A5"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-008-status.json",
+            "sha256": "1BE50766EDB741A5197DE5799338244EC0BF0001E6CB9EB6D6D9B16380DFE5E8"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-008.json",
+            "sha256": "C00FF3B4650A5412D4CAC0A2C9BB3FD2F69B7FCAAD0EA667B118B796049691F1"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-009.json",
+            "sha256": "5DC57E196C6110107B4E9A66796967BFB65F04DACEE9E42059D51FCA6C933AD9"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-009.json",
+            "sha256": "A5281B8BBDD180FF7BC46819908D40950EE3CDD76A819745B2E4A31B5367B89A"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-009.json",
+            "sha256": "E076D02D730CCC620546B7DB70FFBD48B7E35CA9B79B9841D6841A6CA3B9E138"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-009-status.json",
+            "sha256": "0DDF14BBCDD4E281324D23B72434354A7C6F5CEFA1A9C044B4A8420C6519EF91"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-009.json",
+            "sha256": "450397524B9A6638F4D8EE2F7EEBD3F8791993149C281F2569F76C92015D2D0E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-010.json",
+            "sha256": "FA88184B695FF1740ED928BB1F3BA7EBEFBECB846A6BACA4B8A348F61376FB08"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-010.json",
+            "sha256": "0E43BA0CB17A11F10B3509489BBC4DF8B7B88DBFE7CFC3AA8DC39434E050CD1F"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-010.json",
+            "sha256": "99EB5977423F57915936F7AC33502C8F66677A146F4911BFBF5DA84E05DD5E29"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-010-status.json",
+            "sha256": "3A26A595E49881F49DD3826B193597FFE178DD1AE49C405E4D346D79778DD860"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-010.json",
+            "sha256": "6BF07F35F55A31AC9B5BD49320265D43D81BE5A0ED53915B880AD0C98676F83B"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-011.json",
+            "sha256": "51C4ACAEA13CA116B7916669B15741055DE2E0C5EAA5ED9CB4AC636A97FAA3B0"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-011.json",
+            "sha256": "CAB6E3EB5CAA26783B96BA5ED987D6657669874AB17B3D027ACCE6487FBB1CDB"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-011.json",
+            "sha256": "C9DC956F81256F9B1909EE573C60734C6A684E4D31C677E3C479D641336462DE"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-011-status.json",
+            "sha256": "414E78EDAEC6F6A6A9839D6A5629D0B1805175EE3B30BF5DA23A54B2B4BAE3CE"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-011.json",
+            "sha256": "1C25CA1DDD4CC76CF42AC918C53525C037C69797ACAF310137231173BA8C5231"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-012.json",
+            "sha256": "516077425B4F6EF5991637DE6E1EB668E21AAF2C961F0C7CA33E39FD613F5039"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-012.json",
+            "sha256": "C7F3702813B13166B7D8701BEA068EB5F7F8CD57AE75A248CE056D89965A92AC"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-012.json",
+            "sha256": "BF09A1D3C1998B8EC38736F6295B7B8B2677DC5006A2C4C6B58BE848409723E6"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-012-status.json",
+            "sha256": "F639C9AA2F0FD682E443840603C4DB7A32EE7757F36B018FDAA6D908F14AF75F"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-012.json",
+            "sha256": "08E74B22B7C8749B9AB534699F925419168D85D6722E4FED27F9182DD9E2B3F4"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-013.json",
+            "sha256": "3CC3A17840C4CF70166D22D617CEBD5FBD934FAB4DCDA0BB37A6A0C9C7E26AA2"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-013.json",
+            "sha256": "8B8EBD70B96515C341610ABBF890FE3EF5036E0725CC74635ABF8494ADBADCE7"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-013.json",
+            "sha256": "00E8366DD557B0BA31118C5003C2B5999736830BB32D9E91C4A5E0D2936C5E2C"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-013-status.json",
+            "sha256": "9251DD5AA93AA2A014786CA2A3E12BDEAA2B394EF83F0AEA0702C4C4E943D92E"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-013.json",
+            "sha256": "2B1E3DBE5C1163228246236AF1AE4EC1885D849D8695A71BEF63393DF5C13120"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-014.json",
+            "sha256": "CC4214F429F49B885804F3FC429F5E9429311B14FCCCA26D5B79BCEEABBC3658"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-014.json",
+            "sha256": "A7DBFFD14801EE33DA70288717586DF5C752096C771D0D42AC1887C7A23886D1"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-014.json",
+            "sha256": "5A96DCCAA81FD771750A75B80C1876B8E3FA7D8EEC585511D22CFC378565E66C"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-014-status.json",
+            "sha256": "49870F1C4995B7ED2ADB3DFB5C2B19B47A71FC7B2C6AE10EB6F27A759A5C8E90"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-014.json",
+            "sha256": "658D46041860CD494616B2AA87BCFB8BD97255A2471F2586BF69D0E1A8C4DA3F"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-015.json",
+            "sha256": "9F84C6CED9453A49D1354DE15FA75BFDBBB8A5601CBA0166EC8AA9A90D6AF57B"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-015.json",
+            "sha256": "8E9F63050A668173E58BA77715F202353C1D652FF7C1617A9816439C290A7A17"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-015.json",
+            "sha256": "542004FE7FA17D00F0157497E20EFA53886EE05110EE789722F8DC3DC4C7E0C5"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-015-status.json",
+            "sha256": "767672CEC723873351AE17F158557EB0B184815517EE573E3EB2531AE8DF4244"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-015.json",
+            "sha256": "863DD1D16C2505ED281FA1DA45B7203E2F60FB249ECD40C4F0296A36386FFF0C"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-016.json",
+            "sha256": "B6E8005398B6E68F2E714E27265C897E6EA1C5D978B384AE6483F322CA86ED8F"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-016.json",
+            "sha256": "049F0D4AA1EE8519D801E0285FC037ADF477BBFF839303534AD2AA45CB493B97"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-016.json",
+            "sha256": "8B88027862BE0ABF8FD536BA4ADDB1E4BF3A2F0B33AA4FED445124DDAD53201C"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-016-status.json",
+            "sha256": "A8BCBA94E881E38689C69EA7E8D0FC05E2F5C27983D17D122E94C083DA2C0366"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-016.json",
+            "sha256": "0A23FD7A0C66115E29A2A672438A4E44205BBA028F4D13448942B924FAA9396C"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-017.json",
+            "sha256": "315F81FCCD7C3750E3B84C225BC67FA5A3C2A3E1971EFE811C0E684AE2582EE2"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-017.json",
+            "sha256": "CFE92B9D452A6C9FEA69540B1F65E28BF566DF2F76BF8C654C51E4C41FD6D1B2"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-017.json",
+            "sha256": "1A4A90CF38108C4FACA48B137108ABBB4702902E947F3B5C998D9112DF7CAE35"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-017-status.json",
+            "sha256": "4270C598783C482182A1F9276744FEAE538174B485F6C326241E831EA2492DCF"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-017.json",
+            "sha256": "23C123B71914EF3BE092E7857E5D13C3873D29A3B7BA242835968F5B3768F61D"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-018.json",
+            "sha256": "0B8B683F5A890A4BF5CB3B21055557502B0D73DC9B5CEC16B697C6E3FC8FA75C"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-018.json",
+            "sha256": "8ED719FA63220FF6C008AB6AB9B848173474FD40F77DF21A40CE798FDA038759"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-018.json",
+            "sha256": "F4BB1EFFBA5B883142DF60737B5CED4D105120A2A565114E54BC018C676D078D"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-018-status.json",
+            "sha256": "9AA816B35329BA887296B4B06B98AC4E8733765F9DFD56F903DC091645078685"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-018.json",
+            "sha256": "79D2EBFF3A622192D70ED6DF53FE3E37B88299E2365618335743063D76C01884"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-019.json",
+            "sha256": "BBFEF1337C828D3195C00547EF2709B5332C0CAB3ABDFC6E5FFBAD055FF6BEF7"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-019.json",
+            "sha256": "615D4223C7F9F0ABE73E5DD3542B842A546C44475AD58CA85C37290ABF1C1ED2"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-019.json",
+            "sha256": "A14451D97F269BB95DFC8D1D1E85AE66A9496122BEA2EEEF44B13406CCBC166C"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-019-status.json",
+            "sha256": "EB9634AB2FFB76B3F9663E98FF13907CF74F99865103BF35462815FCEF74CB68"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-019.json",
+            "sha256": "858CF03FF9E9AE495AD66A71355D28EA50F6CF217C443A86B6020DA545B9097D"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-020.json",
+            "sha256": "23E5D2853F07978B518539B9C1A80D42D092722DD3F40AA129819D28348A676E"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-020.json",
+            "sha256": "4E63A061075B77DACCE04643997B7602246BDF835D3B305806A346A40CDA665A"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-020.json",
+            "sha256": "F7355711A3685405D8B7C4E8808C881DE9B4343B42D6F6205A751E5955CF4AA0"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-020-status.json",
+            "sha256": "19E6DBE13ABA65547E7A413CF5AB60007CB1235227187008971D87947846C096"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-020.json",
+            "sha256": "F07E249B7D750AAA560713EA42B1EF71D852295A33D2917771AF560326ABCF6E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-021.json",
+            "sha256": "CE688E04652396C9B45D242B8DC3712746F2C47A5ACE1C8CFBB8A6FF9F6C8942"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-021.json",
+            "sha256": "6E4083F5DCC2555816CBD2A81DA39664EA412A6F47B2F5726AC368F02739F9F9"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-021.json",
+            "sha256": "AA258A5C2B03FCF2B4216D6E7745F81AFF166896DF3556B1A0185200C67D2A74"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-021-status.json",
+            "sha256": "4035A3148D2FBEAC8EC7DEA5697B8BE1F902A0A49AC83AB8FA84B0B90CC43160"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-021.json",
+            "sha256": "E1FBFA6EB53A1969327BB76C7F2BF31250E185281F22441F409069B8D29C97A6"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-022.json",
+            "sha256": "7B536A934CBB2804CD61BD56BAF64C278A378B55F6881D5660657F98AB32AEA4"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-022.json",
+            "sha256": "293BDEC5E9509DD423FE7460531B1634F2C97FF7433FB24D22BF58467B38210E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-022.json",
+            "sha256": "E9B72E0F2C79AE4A83F54C8B5D6FC3F6767C992E11645B1F3EDEA9D5242E83DF"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-022-status.json",
+            "sha256": "9E46C41DC86AC073FB82DF7B066962A3F77FCAF8083C952C891AD2F9613FBA85"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-022.json",
+            "sha256": "F77433920FA364AC10C725B8F7B5B5EE7096C1D5AF8557D85AD0B7855CBB779E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-023.json",
+            "sha256": "F462BA626ADE01043209223E3AC755D7B01E03FBD6828BEBB264BCCDC2DC714A"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-023.json",
+            "sha256": "2C51D79E6CD9D061DC4268A03AF5B904E30170B3BAA211D6188062A361F1E939"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-023.json",
+            "sha256": "BE8B2A00FD404615B88CACBA033068F3A468C98B5A0DC80D11C4510C9008D231"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-023-status.json",
+            "sha256": "CF61ECC097DD19D26290DED196F38A729ADA97C459AC779D3F60FBD9A57AAE4E"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-023.json",
+            "sha256": "67F6FCF5F17947DA1F4F27ED3797CE3315896C57FC76E646A02CE2634769900E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-024.json",
+            "sha256": "278279FFF37EAB3BE76498625013C1E6200BCDCD53B201A7F5577CD11A417E51"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-024.json",
+            "sha256": "9F44381B3B32FACF615090AD15939316125AB35292BA8AC31134381DF09D9E0C"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-024.json",
+            "sha256": "C98A8C96429FDDF6DB60CB56C1849E4F827F8785F9BAEF03B63C13156F9D5618"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-024-status.json",
+            "sha256": "7C2C838DCE87868D5CE9D83C397EB654604162B4D2E38325B2FC861DB36D7671"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-024.json",
+            "sha256": "CF5620CBDDB36232691E22F939CD5B263813AF6C35FF6B8D87840F5D26200FF7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-025.json",
+            "sha256": "D0E636791A61B3D8C7C063103810529EA1F923A1988F5BA52485BFD7D326C656"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-025.json",
+            "sha256": "B4325E4068B972287D7C18934E098DC8D36E568EC8454D93D65885A13F251533"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-025.json",
+            "sha256": "BC2E446CE71A283FA02D7249B626C144DD4FAB3565DF779C195429C3508FE540"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-025-status.json",
+            "sha256": "80D3F037154CF0852F1A7A1FAD4A38BC2727C6E1837E317D9122724E2CB94AA1"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-025.json",
+            "sha256": "A044048AE0762EDD7E727BFA736B1148C0E1179C1D608C54F0016DFD02186FF4"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-026.json",
+            "sha256": "CC7CFDBED79DA9D1D777C67669C8D40B9E6F4536ED490A831A34614FA5CB0DFF"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-026.json",
+            "sha256": "713E3936B417D14629B2FF844D933C8C54B90B589DD13CF207048F6296F1328C"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-026.json",
+            "sha256": "69113EBEF84B27C46FCE172E3BBD2D4B0BC27D9CB600BD9B339799A2047BA339"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-026-status.json",
+            "sha256": "C0B73F9C96FEBE2B7823D251F1C8667C9D02E1954480604D419BF2A818668B6A"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-026.json",
+            "sha256": "8094ED03A990E0BB7CCFF99A3712B7A0ADD7DF25AE95250EFEC072B814464F0D"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-027.json",
+            "sha256": "C90F143F7E133CCEFDCBB895CEB9525A9D96448FD00B2CC779E8E73CD0F3941D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-027.json",
+            "sha256": "8FCC3775A72E04013B3DE03133568B0242A4123FE43CA2E0C5DF5BCC02782BC9"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-027.json",
+            "sha256": "B9EECF4292A57EF459854AF58F9FD305EEE05A852D6D2DF25E69D856666C76D9"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-027-status.json",
+            "sha256": "2F376B4792E5616C98CF8E1E288E54E9F1E3592EC916CC4B28F4247A9FBEAC3A"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-027.json",
+            "sha256": "7C48D8460ADF0947C33A8B174A44965E824AABA5A658218AF0E1518C23C28214"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-028.json",
+            "sha256": "89596C2EA85F7D750D698B8B1064B9E278A18980B59C983509FC80FE2057B7AB"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-028.json",
+            "sha256": "3D9C8386FD93FF53AFB104B69C057D452DA353DECFFC4A3BC9724C730E48BBCA"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-028.json",
+            "sha256": "5ED8E5436D6E24D57464B2D8FC2DFC03C1FB9C33105709C0D278E365AD7AB95F"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-028-status.json",
+            "sha256": "8CCFCEF7EE1490B1134C9CDDDFA0A690F1620567CE62D8018A62BA2EA9D09FC6"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-028.json",
+            "sha256": "508117937A4133BBB398C1A4D10577F083A9B528E510D6B6CDF7DD70CD82B0C7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-029.json",
+            "sha256": "5B6BB54858D77CA1EEB4801BB0292B3FD5EA78E8B11279ED34D52984E9C690DE"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-029.json",
+            "sha256": "F276858C2824FBED6F558F443931C6E30F352DB7DACA0B02707F7FFEAA908294"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-029.json",
+            "sha256": "6534F6CF92D16DE230848B0B65756C8597065CD3EC976E18967D56EA1B7449CD"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-029-status.json",
+            "sha256": "30368EE39AE9CFD6AC00047C4506DBB374117BF8868CD302819E6E5CE28D095B"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-029.json",
+            "sha256": "0F45733CE7955730CAF5141D7D5FA56A9F826BF2C07A7228832457E9E7994DAA"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-030.json",
+            "sha256": "10403965775DEA93591AE1B5DF25D1F3DFB3405F11E9797FE5AC980E10C3D2CD"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-030.json",
+            "sha256": "5BAB7D473DC7BA3AAC60634DDE46BA308804FF6F215B1FF90EF03FBDC48D4658"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-030.json",
+            "sha256": "AE71FD838F9C501B4E52C786009CF2558F1F0B949BA0045D41011DA5C533616D"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-030-status.json",
+            "sha256": "8F7A5CB2171C6D78F81781D3DE3E3D8B15EF24B80481563875CC4C09EEE43278"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-030.json",
+            "sha256": "707C5253699C6478D6BC9D517F4A8D1E4785EC7D5EFF1C65CACAFB7731A3B872"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-031.json",
+            "sha256": "50F90E65870B0AD040149B4214FBFD7504A1E9B81245F14E0DAECE4AE6B701C3"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-031.json",
+            "sha256": "376481AD7A383D23C8229366402C0C9A1626FEFFBFCA3B834D6AD1DCF5D173EC"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-031.json",
+            "sha256": "806AF3A188EF8CA07FB9572A016136077D07C7626D843DEA437E51C4153271EA"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-031-status.json",
+            "sha256": "EE527CF3ED36C3CD9F244A092120BD2D7BBD93199E3F965BC7ADA3377C92D5A0"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-031.json",
+            "sha256": "4E2217B3301A9F3F1657311A3691AB2771E4C3A196481166C322972DA0F40C2A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-032.json",
+            "sha256": "C01FCEE0B897E9E9EEE45426A049243627B72FB2CC3493C245243CC406DD312C"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-032.json",
+            "sha256": "554C53600D184E2095B29C33660FC798BDD45C5B3E590F743D9CF9DFB56E1832"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-032.json",
+            "sha256": "54AD52B21C062C692527695F3383D72E1CD98E71910A36124DDF071CCA75C4EF"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-032-status.json",
+            "sha256": "ECCBAC900DFF05D0E3B4515F5BFFD9B808C6387C2F9D56994E60DF11A5946258"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-032.json",
+            "sha256": "BCD71EAE7878D6B54E875C4BB48D5EFF60F776F98EFD9288968C3DBD50EB87E1"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-033.json",
+            "sha256": "2A2EE926F10B722CA7CEE3474044C88659C3A139E209A45C09F5C765DD316AA5"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-033.json",
+            "sha256": "06A94184256C84AD768D00C391B40D7729A23B1F490C9BF80E723B8F2F7F6AF6"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-033.json",
+            "sha256": "7E289C1BB541897DB3A500BCA1C82F30D2E93F56C44695B7EE8A9C0FBF39861D"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-033-status.json",
+            "sha256": "C2BC67963F05AC3521FDDAD7384561B613F7EC6DE4929E1217762148E322908A"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-033.json",
+            "sha256": "46952073877221B4DF41205A885C1DF9EC980A584B0D5625272CD665711015F0"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-034.json",
+            "sha256": "1E9DE733CCAE840157F21CAA4B22329F5365719D466025EBBA60EB9355E19A2E"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-034.json",
+            "sha256": "40A4AEB22E6776BD59F50B5EE14AB905A72ACC6EB392C2FB77CF64B1642EDBBB"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-034.json",
+            "sha256": "97D62AEC77A61262B41AE952BB74F74CC0D8856FFB59C479638170448F7812B9"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-034-status.json",
+            "sha256": "76431A930E68BCE61A51CB3BBAFE04D9916052F757AFB80740A234AA7980BECE"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-034.json",
+            "sha256": "1D9E86C734AFDC06577B25422A74B3B074A276EE3CC58576D4C8234E2A8D0DCE"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-035.json",
+            "sha256": "C9C89296331C460D6660D7512E1C7CA643539F6D5CDA293A8A738003DC68BDE7"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-035.json",
+            "sha256": "1533B3B2CE78945FB4C0F39BC4470087CDC49953583850619896E238C6AFEEAE"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-035.json",
+            "sha256": "60818A5ECA7D4576BE7C1386EF875E0F31B2401489894DA8C6CD502D717DE06A"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-035-status.json",
+            "sha256": "55B7540BD472626923E6DC9AC98309F54F2AFFBCF5D5D709C07A9BCB631A9E0F"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-035.json",
+            "sha256": "B58872D7D16B484CF87677E40C9EFCFE1900C1A93E66C38C9E769023E9ADBEE8"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/request-036.json",
+            "sha256": "9A4475721378280236D79695F76978A12D261BE7FDE78D60CE7499FC71F6149B"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-request-036.json",
+            "sha256": "5009E9FD50ECEBBBEC6A0582C3B5F9B009866E0AF47B936A7C2FAD34BD13BB7B"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-036.json",
+            "sha256": "373C8BF344AD28A246B5247753AC219E32AB2291AD9AEF64DD3CF9CA63798B9E"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/wire-response-036-status.json",
+            "sha256": "1E53C686F0642C14D38B994A9A699208FE48EF5CABB80E41A74018B017BC52C5"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-8/provider-workspace-1/response-036.json",
+            "sha256": "9E16A2C23D791CD285DD071B07B3F71701649D09EF18ABD0CA62F8B1D2931B85"
+          },
+          "typedClientFailure": null
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "allPassed": false,
+  "originalPromptsAssertionsAndBudgetsChanged": false,
+  "productionApplied": false,
+  "desktopInputStarted": false,
+  "AFComplete": false
+}

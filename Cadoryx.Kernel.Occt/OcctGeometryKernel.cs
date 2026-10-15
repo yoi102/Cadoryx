@@ -27,7 +27,8 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
     public GuidedDocumentEvidencePolicy GuidedDocumentEvidence {get;}
     public string Version=>"OcctSharp "+System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(OcctGeometryKernel).Assembly)
         .Single(a=>a.Key=="OcctSharpPackageVersion").Value;
-    public bool Supports(GeometryRecipe recipe)=>recipe is BoxRecipe or CylinderRecipe or ImportedRecipe or BooleanRecipe or TransformRecipe or RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or HoleRecipe or ShellRecipe or DraftRecipe or SolidOffsetRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or ExtrudeRecipe or SweepRecipe or LoftRecipe or RevolveRecipe or LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe;
+    public bool Supports(GeometryRecipe recipe)=>(recipe is not ExtrudeRecipe{Options:{} options}||SupportsFiniteSurfaceAuthor(options))&&
+        recipe is BoxRecipe or CylinderRecipe or ImportedRecipe or BooleanRecipe or TransformRecipe or RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or HoleRecipe or ShellRecipe or DraftRecipe or SolidOffsetRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or ExtrudeRecipe or SweepRecipe or LoftRecipe or RevolveRecipe or LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe;
     private static async Task<T> Run<T>(Func<T> action,CancellationToken token)
     {
         await Queue.WaitAsync(token).ConfigureAwait(false);
@@ -41,6 +42,11 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
     private Task<GeometryResult> EvaluateCore(GeometryRecipe recipe,IAssetStore assets,bool retainReferences,CancellationToken cancellationToken)
     {
         recipe.Validate();
+        if(recipe is ExtrudeRecipe{Options:{} extrusionOptions})
+        {
+            if(extrusionOptions.FromSurface is not null)cancellationToken.ThrowIfCancellationRequested();
+            RequireSupportedFiniteSurfaceAuthor(extrusionOptions);
+        }
         return Run(()=>
         {
             if(recipe is SweepRecipe or LoftRecipe)

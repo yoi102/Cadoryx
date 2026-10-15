@@ -1,0 +1,37 @@
+{
+  "recordedAt": "2026-10-14T14:08:32.789293+00:00",
+  "state": "BOTH_ORIGINAL13_NATIVE_READER_RESULTS_AND_ACTUAL62_VERIFIED_NOT_PRODUCT_FEATURE",
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\d8-general-surface-1\\native-reader-1\\terminal.json",
+    "sha256": "6ECC5AA191485729E81D915C6120CD3A98FB651469264738F8B623DA811E9A49"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\d8-general-surface-1\\native-reader-1\\Release-result\\result.json",
+        "sha256": "62A8B0412859FDAE05A42974031BE5BA3E34F04ADC1368B58BD887402158C67A"
+      },
+      "actualNative62": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\d8-general-surface-1\\native-reader-1\\Release-loaded-native.json",
+        "sha256": "F5F74C1DAFDCE5C00D90938D59FFAE38CA6A346118423193566837AE084CEC86"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\d8-general-surface-1\\native-reader-1\\Debug-result\\result.json",
+        "sha256": "62A8B0412859FDAE05A42974031BE5BA3E34F04ADC1368B58BD887402158C67A"
+      },
+      "actualNative62": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\d8-general-surface-1\\native-reader-1\\Debug-loaded-native.json",
+        "sha256": "5DA513F361667F9290C3F21E399FF53E7C775AA55985AAA75E15D01869F6DE86"
+      }
+    }
+  ],
+  "finiteTrimCoverageProved": false,
+  "actualPlanDirectionBound": false,
+  "nativeUntilOrFromUntilConstructed": false,
+  "applicationFeatureAccepted": false,
+  "AFComplete": false
+}

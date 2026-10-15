@@ -1,0 +1,18 @@
+{
+  "recordedAt": "2026-10-14T13:57:47.689865+00:00",
+  "state": "CURRENT_COMPLETE_FRAME_REVIEW_WITH_EXACT_PRIOR_APPLICABILITY",
+  "candidate": 11,
+  "kind": "material",
+  "inventory": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\capability-evidence\\diagnostics\\af-final87\\candidate11-material-image-inventory1.json",
+    "sha256": "C29D1114D4BB9CCB93F07E106CCC306BE067BC3402259A1FC33B3C0BED9EE280"
+  },
+  "totalFrames": 346,
+  "exactPriorReviewedFrameCount": 346,
+  "directlyReviewedCurrentDistinctImages": [],
+  "observedStatusByCulture": null,
+  "shellNativeHwndPixelsNotCaptured": null,
+  "entireUiLocalizationClaimed": false,
+  "physicalDisplayOrInputProved": false,
+  "AFComplete": false
+}

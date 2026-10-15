@@ -11,11 +11,22 @@ public sealed class AddExtrusionCommand(ExtrudeRecipe recipe,string name,Definit
     {
         var doc=context.Snapshot;CadGuard.Name(name);recipe.Validate();
         var options=recipe.Options??throw new CadValidationException("Advanced extrusion options are required.");
+        if(options.FromSurface is not null)token.ThrowIfCancellationRequested();
+        if(options.FromSurface is not null&&!context.Kernel.Supports(recipe))
+            throw new CadValidationException("The current kernel does not support a finite FromUntil author; no limit selection or geometry was evaluated.");
         if(options.Operation==ExtrusionOperation.NewBody)
         {
             if(targetBody is not null)throw new CadValidationException("A new body cannot consume a target.");
+            if(options.SurfaceSpan is {} span)
+            {
+                var owners=doc.Definitions.Values.OfType<PartDefinition>().ToArray();
+                var owner=partId??(owners.Length==1?owners[0].Id:
+                    throw new CadValidationException("Select the existing owning part for both finite limits."));
+                span.ValidateApplied(doc,owner);
+            }
             var current=recipe with{Options=options.Refresh(doc,partId??doc.Definitions.Values.OfType<PartDefinition>().SingleOrDefault()?.Id??default)};
             if(current.Options!.LimitFace is {} face)await ConfirmLimitAsync(context,face,token);
+            if(current.Options.FromSurface is {} newBodyFromSurface)await ConfirmLimitAsync(context,newBodyFromSurface.Selection,token);
             return await new AddBodyCommand(current,name,partId,sketchSource:sketchSource).PrepareAsync(context,token);
         }
         if(targetBody is not {} bodyId||!doc.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} sourceId||
@@ -32,6 +43,7 @@ public sealed class AddExtrusionCommand(ExtrudeRecipe recipe,string name,Definit
         effective.Options!.ValidateApplied(doc,staged);
         DatumPlanes.Order(doc with{Features=doc.Features.Add(id,staged)});
         if(effective.Options.LimitFace is {} selection)await ConfirmLimitAsync(context,selection,token);
+        if(effective.Options.FromSurface is {} fromSurface)await ConfirmLimitAsync(context,fromSurface.Selection,token);
         if(effective.Options.SupportFace is {} support)await ConfirmLimitAsync(context,support,token);
         var result=await context.Kernel.EvaluateAsync(effective,context.Assets,token).ConfigureAwait(false);
         try

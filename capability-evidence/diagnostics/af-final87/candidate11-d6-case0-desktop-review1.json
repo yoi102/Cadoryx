@@ -1,0 +1,93 @@
+{
+  "recordedAt": "2026-10-14T14:30:21.0714490+00:00",
+  "state": "FINAL87_D6_CASE0_ACTUAL_RETURNED_MODAL_INPUT_AND_ORIGINAL_SIX_STATES_DESKTOP_REVIEW_PASS",
+  "caseIndex": 0,
+  "completedOriginalMatrixCases": 1,
+  "originalMatrixCases": 36,
+  "remainingOriginalMatrixCases": 35,
+  "freeze": {
+    "path": "artifacts/af-final87-11/freeze.json",
+    "sha256": "7708C8C216E7C71397F58EE75F24E38780DFA7BFAEBB88ED35D0403E71207C52"
+  },
+  "hostQualification": {
+    "path": "artifacts/af-final87-11/targetable-window-host1-verification.json",
+    "sha256": "D24C43056D45FC6BE49818F2605B8F57290B4F3CD90F9EEE917A86B97E3F0554"
+  },
+  "audit": {
+    "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-3-verification.json",
+    "sha256": "41B2E5A5D8514869D268A89F7FE558BF3C0FC2E710C3506D7380A19368A6E089"
+  },
+  "terminal": {
+    "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-3-exit.json",
+    "sha256": "9C8AF9AF08C39408D87AB967D74352D075DC86A3D05C6C5BE577360EC44766D6"
+  },
+  "result": {
+    "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-3/result.json",
+    "sha256": "5A0607709A361B62BAD93D67EDF970F649C4767923157C115ACC0F2E9258F978"
+  },
+  "trace": {
+    "path": "artifacts/af-final87-3/windows/window-create-en-US-plane-positive-3/state.json",
+    "sha256": "22271D51976CBE3D4A88712F1A077509285D59F1F356B59BB4E36E1D055BD767"
+  },
+  "originalFixture": {
+    "path": "artifacts/af-final87-3/windows/window-create-en-US-plane-positive-3/fixture-opened.json",
+    "sha256": "A76B6B5407DC47657E61438D534FC9A3BCCDF990A9FE143D55C1358617D91A29"
+  },
+  "observedReturnedModal": {
+    "app": "process:C:/Users/yoiri/source/repos/Cadoryx/artifacts/af-final87-11/hosts/d6-targetable-release-1/WindowHost.exe",
+    "id": 11342556,
+    "title": "Advanced extrusion"
+  },
+  "inputMethod": "Computer Use node_repl @oai/sky; one actual action followed by refreshed state",
+  "nativeHandlesUsedToConstructInput": false,
+  "wholeModalVisuallyReviewed": true,
+  "observations": [
+    "Current standalone modal returned by list_windows; source/starting-support controls disabled for New body.",
+    "Actual starting Z set to6 and explicit finite limit #0 selected after matching document/feature/revision/asset/fingerprint/index with fixture.",
+    "Missing selection error visible with confirmation disabled.",
+    "Near preview ready and confirmation enabled; document unchanged.",
+    "Far branch invalidates ready preview; plane Far preview rejects with choose Near message.",
+    "Near restored and Confirm used; exact96mm3, one new independent body, undo/redo, save/reopen and assets0 verified by original observer."
+  ],
+  "assertionsChanged": false,
+  "originalReadinessSeconds": 30,
+  "originalObservationSeconds": 300,
+  "taskbarVisibilityHarnessOnly": true,
+  "failuresRetained": [
+    {
+      "iteration": 1,
+      "terminal": {
+        "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-1-exit.json",
+        "sha256": "0DBBC12712DBA98A1D12008D5700E9F1E50B8FB379E5331678194FF56C65CE4E"
+      },
+      "failure": {
+        "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-1/failure.json",
+        "sha256": "FB1B38480D650EE2AE0D5BD5F92421C6483233FB4BC6D6DE0BAAA19A05E9FE86"
+      },
+      "trace": {
+        "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-1/state.json",
+        "sha256": "0C0494A21AC027C268C614F181EE53AE636561D7B519C02B30E857068C6EA36A"
+      },
+      "reason": "Original300s elapsed after3of6 states; popup last item outside modal bounds"
+    },
+    {
+      "iteration": 2,
+      "terminal": {
+        "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-2-exit.json",
+        "sha256": "CFA07AE69C4C2329C015181F9617F51C4C4A76AF3E15D478E93A2C61B0A6B2C1"
+      },
+      "failure": {
+        "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-2/failure.json",
+        "sha256": "CC805534D0812AE9F4EA4F1565128DF596A26AA682D5431207AA139B5AFFDFA7"
+      },
+      "trace": {
+        "path": "artifacts/af-final87-11/windows/window-create-en-US-plane-positive-2/state.json",
+        "sha256": "C9CA045EA1F81815031A51504A9C7E7AEE638F271F8A967621AAF9D1D2C246D1"
+      },
+      "reason": "All6 states reached; commit author assertion failed with startZ0, required fixture startZ6; failure preserved"
+    }
+  ],
+  "physicalScanoutOrFullWindowMatrix": false,
+  "productionApplied": false,
+  "AFComplete": false
+}

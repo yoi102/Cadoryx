@@ -150,8 +150,32 @@ internal static partial class CadModelAuthoring
                     throw new ArgumentException("Termination requires its explicit matching plane/face source and no hidden companion.");
                 var support=args.TryGetProperty("supportFace",out var start)?CadModelJson.Selection(doc,part,start):null;
                 ExtrusionSurfaceBranch? branch=args.TryGetProperty("surfaceBranch",out _)?EnumValue<ExtrusionSurfaceBranch>(args,"surfaceBranch"):null;
+                var oldFrom=(old?.Recipe as ExtrudeRecipe)?.Options?.FromSurface;
+                var fromFace=args.TryGetProperty("fromFace",out var fromValue)?CadModelJson.Selection(doc,part,fromValue):null;
+                ExtrusionSurfaceBranch? fromBranch=args.TryGetProperty("fromSurfaceBranch",out _)?EnumValue<ExtrusionSurfaceBranch>(args,"fromSurfaceBranch"):null;
+                var startReference=EnumValue<ExtrusionStartReference>(args,"startReference",fromFace is not null||oldFrom is not null?
+                    ExtrusionStartReference.FiniteSurface:ExtrusionStartReference.ProfilePlane);
+                FiniteSurfaceReference? from=null;
+                if(startReference==ExtrusionStartReference.ProfilePlane)
+                {
+                    if(fromFace is not null||fromBranch is not null)throw new ArgumentException("ProfilePlane cannot carry hidden From face or branch companions.");
+                }
+                else
+                {
+                    if(termination!=ExtrusionTermination.FiniteSurface)throw new ArgumentException("Explicitly choose ProfilePlane before removing an existing finite From/Until author.");
+                    if(fromFace is not null)
+                    {
+                        if(fromBranch is null)throw new ArgumentException("An explicit From face requires its fromSurfaceBranch.");
+                        from=new(fromFace,doc.Features[fromFace.FeatureId].Result,fromBranch.Value);
+                    }
+                    else
+                    {
+                        if(fromBranch is not null)throw new ArgumentException("A replacement From branch requires an explicit From face.");
+                        from=oldFrom??throw new ArgumentException("FiniteSurface start requires fromFace and fromSurfaceBranch.");
+                    }
+                }
                 var options=new ExtrusionOptions(EnumValue<ExtrusionSide>(args,"side",ExtrusionSide.Positive),Number(args,"backward",0),operation,input?.Result,
-                    termination,limit?.Frame,limit?.Id,limit?.Revision,face,face is null?null:doc.Features[face.FeatureId].Result,support,branch);
+                    termination,limit?.Frame,limit?.Id,limit?.Revision,face,face is null?null:doc.Features[face.FeatureId].Result,support,branch,from);
                 var section=Section(doc,part,args.GetProperty("section"),(old?.Recipe as ExtrudeRecipe)?.Placement);source=section.Source;
                 recipe=new ExtrudeRecipe(section.Profile,Number(args,"distance",0),section.Placement,options);break;
             }
@@ -207,7 +231,7 @@ internal static partial class CadModelAuthoring
     }
     internal static string[] AuthorFields(string type)=>type switch
     {
-        "extrude"=>["section","distance","operation","side","backward","termination","input","limit","limitFace","supportFace","surfaceBranch"],
+        "extrude"=>["section","distance","operation","side","backward","termination","input","limit","limitFace","supportFace","surfaceBranch","startReference","fromFace","fromSurfaceBranch"],
         "revolve"=>["section","angle","axis"],"boolean"=>["operation","inputs"],
         "hole"=>["input","plane","position","diameter","through","depth","head","headDiameter","headDepth","headAngle","standard","thread"],
         "repetition" or "hole_pattern" or "extrusion_pattern"=>["input","layout"],

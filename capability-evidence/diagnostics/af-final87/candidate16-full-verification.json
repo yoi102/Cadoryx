@@ -1,0 +1,56 @@
+{
+  "recordedAt": "2026-10-15T05:02:59.269673+00:00",
+  "state": "FINAL87_CURRENT_BOTH_FULL_NONDEFERRED7216_PASS_ACTUAL62",
+  "freeze": {
+    "path": "artifacts/af-final87-16/freeze.json",
+    "sha256": "790389EC3BBCC7434E0E720C5E109BA9C3E838CDF52E3DFFFB25C694D105CFBA"
+  },
+  "version": "8.0.1-preview.90",
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 7216,
+      "failed": 0,
+      "skipped": 0,
+      "exactUserDeferredNotExecuted": 24,
+      "terminal": {
+        "path": "artifacts/af-final87-16/full-release-1/exit.json",
+        "sha256": "74C2D54D68E2C4189E89DED9AA0651D3FFBE82C40E92CDE9BD6C815D0777A6F9"
+      },
+      "trx": {
+        "path": "artifacts/af-final87-16/full-release-1/runtime.trx",
+        "sha256": "6620045E8E53BEFFAEE8EA597AF934F7A5A066877CBBF736F763D61BC6804AD3"
+      },
+      "native": {
+        "path": "artifacts/af-final87-16/full-release-1/loaded-native.json",
+        "sha256": "4499E2876BCB7AB5DDB8D6D6AFDFA1BA3316755271C1D78BB36DC8BF973AFD58"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 7216,
+      "failed": 0,
+      "skipped": 0,
+      "exactUserDeferredNotExecuted": 24,
+      "terminal": {
+        "path": "artifacts/af-final87-16/full-debug-1/exit.json",
+        "sha256": "35A7A91BF6883E4CDA37DFA8A90A606FCCD54054D86344653137E4CABBBC753E"
+      },
+      "trx": {
+        "path": "artifacts/af-final87-16/full-debug-1/runtime.trx",
+        "sha256": "1BDA3BEFDD6560B3A6DD0A929BA09639C0EF1FA8363D5928B45F2076E4CF4077"
+      },
+      "native": {
+        "path": "artifacts/af-final87-16/full-debug-1/loaded-native.json",
+        "sha256": "8A670C5232B42DB99D68D2A15F8A4114E9E75257C60641FBC88789EF989741E4"
+      }
+    }
+  ],
+  "original7117NamesAndMultiplicityPreserved": true,
+  "newCaseCount": 123,
+  "exactSTEP24NotExecuted": true,
+  "countsAndDisplayNameMultiplicityVerified": true,
+  "modelOrWindowAccepted": false,
+  "productionApplied": false,
+  "AFComplete": false
+}

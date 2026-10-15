@@ -1,0 +1,60 @@
+{
+  "recordedAt": "2026-10-14T09:02:07.105189+00:00",
+  "state": "LATEST_FEEDBACK_ACTUAL_REPLAY_BOTH63_PASS_FULL_APPLICATION_AND_PROVIDER_NOT_RUN",
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "newFeedbackCases": 4,
+      "trx": {
+        "path": "capability-evidence/diagnostics/f5-latest-feedback/release.trx",
+        "sha256": "8E3B398CCCB2A6463C40DE4DE1EB09AD811ABAA539CBA7BEBF006BFBA4828F5B"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "newFeedbackCases": 4,
+      "trx": {
+        "path": "capability-evidence/diagnostics/f5-latest-feedback/debug.trx",
+        "sha256": "48477B295BCC557F785FCF729140333E12ACE8D680F51436C3A9086450660841"
+      }
+    }
+  ],
+  "originalModelFailure": {
+    "path": "artifacts/af-final87-8/provider-drawing-1/result.json",
+    "sha256": "9233EF9658A4958A18FFF236346A9012231D1C84707A4295BB5B60EBA4F27C0F"
+  },
+  "originalToolCalls": {
+    "path": "artifacts/af-final87-8/provider-drawing-1/tool-calls.json",
+    "sha256": "B682E23F8869F1B8020C6A82F1FC65879CD7AA6C23AA61DA80E09FEC0F212AA3"
+  },
+  "fixtures": [
+    {
+      "path": "Cadoryx.Tests/Fixtures/AgentContext/LatestToolFeedback/original-native-receipt.json",
+      "sha256": "A769CFF84BA6E1945D581503814884EB2CA3D1ED931D533963B1201579053987"
+    },
+    {
+      "path": "Cadoryx.Tests/Fixtures/AgentContext/LatestToolFeedback/rejected-receipt.json",
+      "sha256": "F2FDBFBAB8AC6568FA0E6297415BE67FF9DFDD528202DB07EABD5D6B505608E6"
+    },
+    {
+      "path": "Cadoryx.Tests/Fixtures/AgentContext/LatestToolFeedback/request-before-rejection.json",
+      "sha256": "FD8ED552D0A96A8630F93B225640AF5C13E788B4602389D80A49DC274397164D"
+    },
+    {
+      "path": "Cadoryx.Tests/Fixtures/AgentContext/LatestToolFeedback/response-rejected-call.json",
+      "sha256": "D6CA455C8603612C56C74E1DA0A80B04D999386076E9595CB05E051300F12B5E"
+    }
+  ],
+  "safetyOutputAndResultCharacterBudgetsChanged": false,
+  "callerArgumentsOrReceiptsRewritten": false,
+  "originalModelRerun": false,
+  "fullNewApplicationRun": false,
+  "sdkChanged": false,
+  "AFComplete": false
+}

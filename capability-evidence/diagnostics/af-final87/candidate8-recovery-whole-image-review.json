@@ -1,0 +1,427 @@
+{
+  "recordedAt": "2026-10-14T09:07:52.236510+00:00",
+  "state": "CANDIDATE8_RECOVERY24_MAIN36_ALL_WHOLE_FRAMES_DIRECT_REVIEW_COMPLETE",
+  "freeze": {
+    "path": "artifacts/af-final87-8/freeze.json",
+    "sha256": "C59B4952F2E48EA2919DD961C39A1BE55356B30C87E67F97516EABCC8C588854"
+  },
+  "recoveryAudit": {
+    "path": "artifacts/af-final87-8/recovery24/runtime-1-verification.json",
+    "sha256": "437A11D2CC615D66973F4D2D56A2BBE9C362F6C7DEF586EEA1AC3902E268CA21"
+  },
+  "mainAudit": {
+    "path": "artifacts/af-final87-8/main-status36/runtime-1-verification.json",
+    "sha256": "CEDC31013B406963EB4B7AB55D7E6B970BF5F4317EAADC763C822B4EF33CA420"
+  },
+  "all52And144ImageHashesVerified": true,
+  "all48SaveHashesVerified": true,
+  "directMainShells": [
+    {
+      "case": "en-US-native-presentation-loss-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-presentation-loss-recover-0/main-shell.png",
+        "sha256": "C9F75C992DF794045989EF705F28940DE6F0094B499D5D55757C69373AE9949D"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-presentation-loss-recover-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-presentation-loss-recover-1/main-shell.png",
+        "sha256": "9399C9AC5B5E0461E2C294A0855B629EC84D91E1A629C3AE501D082521DDA191"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-presentation-loss-detach-before-dispatch-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-presentation-loss-detach-before-dispatch-0/main-shell.png",
+        "sha256": "7F38C3EB1A3C5B164FF5C64FCDB3B6106696192181E87889F44BCF97448C4734"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-presentation-loss-detach-before-dispatch-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-presentation-loss-detach-before-dispatch-1/main-shell.png",
+        "sha256": "F7216E7B5A3185E9C1C774B90921B2DC759A18BE85CBCD741D6934B404A693EC"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-presentation-loss-cleanup-callback-fails-0/main-shell.png",
+        "sha256": "EB3F2762478DE068E5B7D90EB477139C7BF503936B46D1210990AEE73D6A6729"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-presentation-loss-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-presentation-loss-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "C22CC443B0C462C4D23A502D4CEB8F92340EA3D6742CF89529068366BA9A8D14"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-recover-0/main-shell.png",
+        "sha256": "AF2B9FF2B4A4B61DC3219C25DA83434D20C8A052A3AB3FC4510E23A7DD439C36"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-recover-1/main-shell.png",
+        "sha256": "BDF2BD427311DE3FC483E4A4050075C84A1A525B2F03E6842892FF873D0C0711"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-owner-disposed-detach-before-dispatch-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-detach-before-dispatch-0/main-shell.png",
+        "sha256": "5B8A6FC5D49C912FB29528F276609A08D05B70C8C3EB4E00F80987838D499663"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-owner-disposed-detach-before-dispatch-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-detach-before-dispatch-1/main-shell.png",
+        "sha256": "0E1AAD96D349C54A75AA9422FBA8487224A0381F02D566D3B07EB3BE0A78D7CE"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-cleanup-callback-fails-0/main-shell.png",
+        "sha256": "54E7A467F6E45BE62DF93961B05B5A3E4C8E03DBFB6EC4D86BF2A15930A4DF04"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "B813B7622D8F371037E585DF47394016C871AFFC0008929DDAB92F57DB8D7808"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-presentation-loss-recover-0/main-shell.png",
+        "sha256": "42843E043B9621797ED12322BFBFA67B124F9276E8F7D79CA030F02E7E2096E1"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-presentation-loss-recover-1/main-shell.png",
+        "sha256": "BE09B2C18916C77FB6A5E9D7A6611F8D81DB6EEE5A1C8FFF2F8D29C65C27BF85"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-detach-before-dispatch-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-presentation-loss-detach-before-dispatch-0/main-shell.png",
+        "sha256": "A498F13E763867F4CF7494000CA1273A602DDCD9C4A113F4CF537ABE19C9F017"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-detach-before-dispatch-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-presentation-loss-detach-before-dispatch-1/main-shell.png",
+        "sha256": "AE0C167E14CC71534E1ED7FD7875731BC014F7FCCD307D72D111A7BF11BA7C60"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-presentation-loss-cleanup-callback-fails-0/main-shell.png",
+        "sha256": "DBAE64542DB0363C3FDFCE9D633736A3317F5FC9B13FF7E924B3F99DBE73C10C"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-presentation-loss-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "80512DAF0E32D3A66EB53BDC20F9280BE1F1D1E1F31DA55F72C2BADFA58FA9F3"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-recover-0/main-shell.png",
+        "sha256": "CBA8901385AC54BC5276C48890C0B6ED46C2D0544BE591F429A5F262DBB81DE4"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-recover-1/main-shell.png",
+        "sha256": "B7DB4FF968AE3F6DD266543AD647D65F09ABD258939064201C42E58E0BF3228E"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-detach-before-dispatch-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-detach-before-dispatch-0/main-shell.png",
+        "sha256": "DD82B91876EE47DCCF6A7C8B25AAC653462CABA123B1E52DF1ADB88E465A7840"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-detach-before-dispatch-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-detach-before-dispatch-1/main-shell.png",
+        "sha256": "449EA72C16AFA0E76DDE7B3A1C67F2E714019415B226F1532F5B569B64C4EB97"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-cleanup-callback-fails-0/main-shell.png",
+        "sha256": "BD4518C0095715915114F4E548045DFD63F3EBC7B650E5CCD6C637BB46FFE610"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "05BDB36BDCEAD3C1F6B74CC2A36E37EA82F8424E30E93EE9BC9A1BBB853440FE"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-presentation-loss-recover-0/main-shell.png",
+        "sha256": "2D285B22B3671C47179241DABD8C1EE71B72EC5864CADEB43C21BC51A2DEF677"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-presentation-loss-recover-1/main-shell.png",
+        "sha256": "E539BF4CC48BED57569F182E5F2AB5C195B6A01C10AEAA868775E8005173C5BA"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-detach-before-dispatch-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-presentation-loss-detach-before-dispatch-0/main-shell.png",
+        "sha256": "4FF49385AE76C8EAA0E9FBCDB5029D8DD17A695207FDEFDEF3D06D71C7EC3041"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-detach-before-dispatch-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-presentation-loss-detach-before-dispatch-1/main-shell.png",
+        "sha256": "E6A43EFD4F4923CAF1A17A9D04761FCB516E386A8B8084DBFB7E127C6E47519F"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-presentation-loss-cleanup-callback-fails-0/main-shell.png",
+        "sha256": "881FFE0CFF5637492FFF5CA0BBCB89949861DFEA6C035B18FDAB7B371F03ADB5"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-presentation-loss-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "136327848F3271E2060F2BE8ECE66F99A8C04D077F0FAD75C3693B443CD32513"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-recover-0/main-shell.png",
+        "sha256": "1A0A75E20429DF57D7D146B1EA30A266E47A8BE29F90E82C89743F3DC8EC6210"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-recover-1/main-shell.png",
+        "sha256": "C054ADDB047446B6EA042CD295B46BAB454F76DFBAECA23FD8A2CA6F4A0BF257"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-detach-before-dispatch-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-detach-before-dispatch-0/main-shell.png",
+        "sha256": "1C508D45B4CD0C5C9C43B8BC036F559FC2DF32B23B26CDE0D576E73AC83975C0"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-detach-before-dispatch-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-detach-before-dispatch-1/main-shell.png",
+        "sha256": "E874D0D40D4AD49E7ABB0BC3AD7DDFD6F5FB3E5CD0BEDDC4DEE52C823AAFCDA4"
+      },
+      "observedFinalStatus": "Localized ready status",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-cleanup-callback-fails-0/main-shell.png",
+        "sha256": "167F96EC98E4D6EDEA21A4FBD7F7BBEC0E6F5CAEBCF1F02EB3899CBDDC86F28A"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "BDC3C35B557264D276BAAEB8BFFB8C13CE95DC77FAD86C8330D2E0808C0063DF"
+      },
+      "observedFinalStatus": "Localized view recovery failed",
+      "layoutVisible": true,
+      "nativeHwndPixelsNotCaptured": true
+    }
+  ],
+  "directUniqueMainNativeFrames": [
+    {
+      "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-cleanup-callback-fails-1/other-after.png",
+      "sha256": "030D4524496BA495E9F805FF8AED88A7AEF0B682470E461CF4F5AF9B3D61BE9A"
+    },
+    {
+      "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-cleanup-callback-fails-1/before.png",
+      "sha256": "7455B9E5E8E968BFDCFFC8A4E26B3A03C0EC8A6E3A4F526D7AB8A41C65BACF54"
+    },
+    {
+      "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-cleanup-callback-fails-1/other-after.png",
+      "sha256": "782825F4FF504094BCAE2AA84D937510FF97F08782245923D76BDB318504D7BF"
+    },
+    {
+      "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-cleanup-callback-fails-1/before.png",
+      "sha256": "19D2591DD5E44813073E2162474DB43D008DF248A12FFC2C0FF6F96557B6CD05"
+    },
+    {
+      "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-cleanup-callback-fails-1/other-after.png",
+      "sha256": "91F379E8F6EF7D72070D788824B58E77279D95CEA69F633951C7570994967E35"
+    },
+    {
+      "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-cleanup-callback-fails-1/before.png",
+      "sha256": "FFEE30BA258AC739DDAE7910994A1895FEEADD00E59AA429A8F7E66F6983AA1F"
+    },
+    {
+      "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-cleanup-callback-fails-0/before.png",
+      "sha256": "5D7C3AC4CA72A9DADD3A3A7831530A165A88384F602F1F47D3F4BC2D666B1EA9"
+    }
+  ],
+  "directUniqueRecovery24Frames": [
+    {
+      "path": "artifacts/af-final87-8/recovery24/runtime-1/native-owner-disposed-progressive-2-cleanup-callback-fails/before.png",
+      "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+    },
+    {
+      "path": "artifacts/af-final87-8/recovery24/runtime-1/native-owner-disposed-progressive-2-cleanup-callback-fails/other-after.png",
+      "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+    }
+  ],
+  "imageNotes": "Full source-size shell frames inspected; independent native model and top-view frames inspected. Matching hashes extend those exact frames to all corresponding before/after images.",
+  "noPhysicalGpuRemovalProved": true,
+  "physicalDisplayOrInputProved": false,
+  "entireUiLocalizationClaimed": false,
+  "onlyCandidate8Covered": true,
+  "newerFeedbackOrSdkCovered": false,
+  "AFComplete": false
+}

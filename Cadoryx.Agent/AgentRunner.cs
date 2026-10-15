@@ -7,7 +7,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
     internal const string EmptyResponseRecoveryInstruction =
         "Empty reply: use receipts; finish latest request; do not repeat completed edits.";
     internal const string TruncatedResponseRecoveryInstruction =
-        "Truncated reply: use receipts; finish latest request; do not repeat completed edits.";
+        "Truncated reply: use receipts; call next tool directly; never repeat completed edits";
 
     public async Task<AgentRunResult> RunAsync(
         AgentRunRequest request,

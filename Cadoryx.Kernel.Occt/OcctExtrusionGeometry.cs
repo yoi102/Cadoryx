@@ -29,6 +29,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
     private GeometryResult EvaluateExtrusion(ExtrudeRecipe recipe,IAssetStore assets,CancellationToken token,Shape? sourceOverride=null)
     {
         var options=recipe.Options!;
+        RequireSupportedFiniteSurfaceAuthor(options);
         using var source=sourceOverride?.Clone()??(options.Source is {} input?OcctGeometryBridge.ReadShape(input,assets):null);
         if(source is not null)
         {

@@ -3240,7 +3240,7 @@
   <data name="ExtrusionSurfaceBranch" xml:space="preserve"><value>面との交差分岐</value></data>
   <data name="ExtrusionSurfaceNear" xml:space="preserve"><value>手前の交点（入口）</value></data>
   <data name="ExtrusionSurfaceFar" xml:space="preserve"><value>奥の交点（出口）</value></data>
-  <data name="ExtrusionSurfaceHint" xml:space="preserve"><value>対象の開始支持面と有限の平面、球面、円柱面を選択します。輪郭全体が支持面に収まる必要があります。入口か出口の分岐を指定し、有限の終端面がキャップ全体を覆うことを確認します。平面では手前の分岐を使います。</value></data>
+  <data name="ExtrusionSurfaceHint" xml:space="preserve"><value>有限の平面、球面、円柱面、または押し出し方向に一価の Bezier/B スプライン面を選択します。既存のソリッドへの操作では開始支持面を指定します。材料輪郭と終端キャップ全体を覆う必要があります。入口か出口を指定し、平面と一価の一般曲面では手前を使用します。</value></data>
   <data name="FiniteContactContinuity" xml:space="preserve">
     <value>連続次数</value>
   </data>
@@ -3364,4 +3364,15 @@
   <data name="ViewportRecoveryFailed" xml:space="preserve"><value>ビューの復旧に失敗しました。</value></data>
   <data name="ViewportRecoveryDeadline" xml:space="preserve"><value>再作成したビューポートは 30 秒以内に準備完了になりませんでした。</value></data>
   <data name="AiTruncatedResponseRetry" xml:space="preserve"><value>モデルの応答が途中で切れました。完了した操作を保持し、現在の回数制限内で一度だけ再試行します。</value></data>
+  <data name="ExtrusionStartReference" xml:space="preserve"><value>開始参照</value></data>
+  <data name="ExtrusionStartAtProfilePlane" xml:space="preserve"><value>プロファイル平面</value></data>
+  <data name="ExtrusionStartAtSurface" xml:space="preserve"><value>有限の開始サーフェス</value></data>
+  <data name="ExtrusionFromSurface" xml:space="preserve"><value>開始サーフェス（From）</value></data>
+  <data name="ExtrusionFromBranch" xml:space="preserve"><value>開始交点の分岐</value></data>
+  <data name="ExtrusionFromHint" xml:space="preserve"><value>同じパーツ内の開始面と終了面を選択します。「プロファイル平面」を選択すると、開始面の参照を明示的に解除します。</value></data>
+  <data name="ExtrusionSelectFromSurface" xml:space="preserve"><value>正確な有限開始面を選択してください。</value></data>
+  <data name="ExtrusionFromNeedsUntil" xml:space="preserve"><value>有限開始面には有限終了面が必要です。</value></data>
+  <data name="ExtrusionSelectStartReference" xml:space="preserve"><value>有効な開始参照を選択してください。</value></data>
+  <data name="ExtrusionFromUnverifiedPreview" xml:space="preserve"><value>From/Until の結果は再計算されていません。以前の形状を失効状態で保持しています。</value></data>
+  <data name="ExtrusionSurfaceInventoryChanged" xml:space="preserve"><value>サーフェス一覧に変更済み、または別のドキュメントの参照があります。元の選択を保持しました。現在の面を再取得してください。</value></data>
 </root>

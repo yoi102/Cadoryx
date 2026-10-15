@@ -8,10 +8,13 @@ import hashlib, json, math, sys, traceback
 
 input_path=Path(sys.argv[1]).resolve()
 output=Path(sys.argv[2]).resolve()
+assert len(sys.argv) in (3,4) and (len(sys.argv)==3 or sys.argv[3]=='--use-link-groups')
+use_link_groups=len(sys.argv)==4
 assert input_path.is_file() and input_path.suffix.lower() in ('.step','.stp')
 output.mkdir(parents=True,exist_ok=False)
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest().upper()
 report=dict(schemaVersion=1,observationCompleted=False,input=str(input_path),inputSha256=sha(input_path),
+    importOptions=dict(merge=False,useLinkGroup=True) if use_link_groups else 'Unchanged ImportGui defaults',
     basis='Actual FreeCAD ImportGui object graph, link targets, object global placement and GUI ShapeAppearance; no guessed node/face correspondence',
     geometryCoordinates='Raw object Shape coordinates. Global object placements are recorded separately; no inferred flattened world shape for links.',
     limitations=['Raw object graph includes reader wrappers and definition objects; object totals are not occurrence totals',
@@ -64,7 +67,20 @@ try:
                 row['linkTransform']=bool(obj.LinkTransform) if 'LinkTransform' in obj.PropertiesList else None
             if 'Placement' in obj.PropertiesList:
                 row['localPlacement3x4']=matrix(obj.Placement)
-                row['globalObjectPlacement3x4']=matrix(obj.getGlobalPlacement())
+                # App::Link exposes Placement without GeoFeature's
+                # getGlobalPlacement. Use the actual root/path API used by
+                # FreeCAD Assembly; retain every path rather than picking one.
+                parents=list(obj.Parents or [])
+                row['placementPaths']=[dict(root=root.Name,path=path,
+                    placement3x4=matrix(root.getPlacementOf(path,obj))) for root,path in parents]
+                if hasattr(obj,'getGlobalPlacement'):
+                    row['globalObjectPlacement3x4']=matrix(obj.getGlobalPlacement())
+                elif len(parents)==1:
+                    row['globalObjectPlacement3x4']=row['placementPaths'][0]['placement3x4']
+                elif not parents:
+                    row['globalObjectPlacement3x4']=matrix(obj.Placement)
+                else:
+                    row['globalObjectPlacementStatus']='Multiple actual parent paths; use placementPaths'
             view=obj.ViewObject
             row['view']=dict(visible=bool(view.Visibility),properties=sorted(view.PropertiesList))
             if 'Shape' in obj.PropertiesList and not obj.Shape.isNull():
@@ -81,8 +97,16 @@ try:
         return dict(document=document.Name,roots=[o.Name for o in document.RootObjects],objects=rows,
             pmi=dict(status='NotMeasured',note='No semantic PMI reader inventory has been proved for this FreeCAD transfer; raw object and property names are not proof.'))
 
+    def insert_step(path,document):
+        # Explicit optional route supported by the installed TestImportGui.py.
+        # Keep the prior default route reproducible; neither route proves PMI.
+        if use_link_groups:
+            ImportGui.insert(name=str(path),docName=document.Name,merge=False,useLinkGroup=True)
+        else:
+            ImportGui.insert(str(path),document.Name)
+
     first=App.newDocument('CadoryxOccurrenceExternal');documents.append(first.Name)
-    ImportGui.insert(str(input_path),first.Name);first.recompute()
+    insert_step(input_path,first);first.recompute()
     report['imported']=collect(first)
     exported=output/'freecad-return.step'
     roots=list(first.RootObjects)
@@ -91,7 +115,7 @@ try:
     if not exported.is_file() or exported.stat().st_size==0:raise ValueError('External writer produced no STEP file')
     report.update(returned=str(exported),returnedBytes=exported.stat().st_size,returnedSha256=sha(exported),exportedRoots=[o.Name for o in roots])
     second=App.newDocument('CadoryxOccurrenceExternalReturn');documents.append(second.Name)
-    ImportGui.insert(str(exported),second.Name);second.recompute()
+    insert_step(exported,second);second.recompute()
     report['reopenedReturn']=collect(second)
     report['observationCompleted']=True
 except Exception as error:

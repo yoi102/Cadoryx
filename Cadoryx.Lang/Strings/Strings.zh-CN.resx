@@ -3240,7 +3240,7 @@
   <data name="ExtrusionSurfaceBranch" xml:space="preserve"><value>曲面相交分支</value></data>
   <data name="ExtrusionSurfaceNear" xml:space="preserve"><value>近侧交点（进入）</value></data>
   <data name="ExtrusionSurfaceFar" xml:space="preserve"><value>远侧交点（离开）</value></data>
-  <data name="ExtrusionSurfaceHint" xml:space="preserve"><value>选择目标的起始支撑面，以及有限平面、球面或柱面。完整轮廓必须位于支撑面内。明确选择近侧或远侧分支；有限终止面必须覆盖完整终止盖面。平面使用近侧分支。</value></data>
+  <data name="ExtrusionSurfaceHint" xml:space="preserve"><value>选择有限平面、球面、柱面，或沿拉伸方向单值的 Bezier/B 样条面。对已有实体操作时选择其起始支撑面。必须覆盖完整材料轮廓和终止盖面。明确选择近侧或远侧分支；平面及单值一般曲面使用近侧分支。</value></data>
   <data name="FiniteContactContinuity" xml:space="preserve">
     <value>连续阶数</value>
   </data>
@@ -3364,4 +3364,15 @@
   <data name="ViewportRecoveryFailed" xml:space="preserve"><value>视图恢复失败。</value></data>
   <data name="ViewportRecoveryDeadline" xml:space="preserve"><value>重建的视口未能在 30 秒内就绪。</value></data>
   <data name="AiTruncatedResponseRetry" xml:space="preserve"><value>模型回复被截断，正在原轮数限制内重试一次，保留已完成的操作。</value></data>
+  <data name="ExtrusionStartReference" xml:space="preserve"><value>起始参照</value></data>
+  <data name="ExtrusionStartAtProfilePlane" xml:space="preserve"><value>轮廓平面</value></data>
+  <data name="ExtrusionStartAtSurface" xml:space="preserve"><value>有限起始曲面</value></data>
+  <data name="ExtrusionFromSurface" xml:space="preserve"><value>起始曲面（From）</value></data>
+  <data name="ExtrusionFromBranch" xml:space="preserve"><value>起始交点分支</value></data>
+  <data name="ExtrusionFromHint" xml:space="preserve"><value>在同一零件内选择起始面和终止面。选择“轮廓平面”将明确解除起始曲面引用。</value></data>
+  <data name="ExtrusionSelectFromSurface" xml:space="preserve"><value>请选择精确的有限起始面。</value></data>
+  <data name="ExtrusionFromNeedsUntil" xml:space="preserve"><value>有限起始曲面需要有限终止曲面。</value></data>
+  <data name="ExtrusionSelectStartReference" xml:space="preserve"><value>请选择有效的起始参照。</value></data>
+  <data name="ExtrusionFromUnverifiedPreview" xml:space="preserve"><value>From/Until 结果未重算；保留的旧几何已标记为失效。</value></data>
+  <data name="ExtrusionSurfaceInventoryChanged" xml:space="preserve"><value>曲面列表包含已变化或其他文档的引用。已保留原选择，请重新读取当前面。</value></data>
 </root>

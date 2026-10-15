@@ -34,7 +34,7 @@ public sealed class ModeledMetricThreadTests
         var manifest=FormatEvolutionTests.Manifest(path);
         Assert.Contains("cadoryx.metric-thread-solid.1",manifest.RequiredCapabilities);
         Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
-        Assert.Equal(43,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
+        Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
         using var loaded=await storage.LoadAsync(path,f.Assets);
         Assert.Equal(f.Hole.Result,loaded.Snapshot.Features[f.Hole.Id].Result);
         Assert.Equal(f.Recipe,loaded.Snapshot.Features[f.Hole.Id].Recipe);

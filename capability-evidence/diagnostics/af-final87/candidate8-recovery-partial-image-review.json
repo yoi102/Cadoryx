@@ -1,0 +1,106 @@
+{
+  "recordedAt": "2026-10-14T09:05:29.521914+00:00",
+  "state": "CANDIDATE8_RECOVERY52_NATIVE_IMAGES_AND_NINE_OF36_MAIN_SHELLS_DIRECTLY_REVIEWED",
+  "recoveryAudit": {
+    "path": "artifacts/af-final87-8/recovery24/runtime-1-verification.json",
+    "sha256": "437A11D2CC615D66973F4D2D56A2BBE9C362F6C7DEF586EEA1AC3902E268CA21"
+  },
+  "mainAudit": {
+    "path": "artifacts/af-final87-8/main-status36/runtime-1-verification.json",
+    "sha256": "CEDC31013B406963EB4B7AB55D7E6B970BF5F4317EAADC763C822B4EF33CA420"
+  },
+  "originalRecoveryCases": 24,
+  "mainCases": 36,
+  "all52And144ImageHashesVerified": true,
+  "uniqueRecoveryImagesDirectlyReviewed": [
+    {
+      "path": "artifacts/af-final87-8/recovery24/runtime-1/native-owner-disposed-progressive-2-cleanup-callback-fails/before.png",
+      "sha256": "013E487AE29C1FB87DE42E36D6AC751D4CECD31F40B8659DD66C60B2D891DE15"
+    },
+    {
+      "path": "artifacts/af-final87-8/recovery24/runtime-1/native-owner-disposed-progressive-2-cleanup-callback-fails/other-after.png",
+      "sha256": "A128793B4618B795F712ED3CFEB0A7B44DA706FDD6E72BEACE6464F0859662D1"
+    }
+  ],
+  "directMainShellReviews": [
+    {
+      "case": "en-US-native-presentation-loss-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-presentation-loss-recover-0/main-shell.png",
+        "sha256": "C9F75C992DF794045989EF705F28940DE6F0094B499D5D55757C69373AE9949D"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    },
+    {
+      "case": "en-US-native-owner-disposed-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-recover-0/main-shell.png",
+        "sha256": "AF2B9FF2B4A4B61DC3219C25DA83434D20C8A052A3AB3FC4510E23A7DD439C36"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    },
+    {
+      "case": "en-US-native-owner-disposed-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/en-US-native-owner-disposed-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "B813B7622D8F371037E585DF47394016C871AFFC0008929DDAB92F57DB8D7808"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    },
+    {
+      "case": "zh-CN-native-presentation-loss-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-presentation-loss-recover-0/main-shell.png",
+        "sha256": "42843E043B9621797ED12322BFBFA67B124F9276E8F7D79CA030F02E7E2096E1"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-recover-0/main-shell.png",
+        "sha256": "CBA8901385AC54BC5276C48890C0B6ED46C2D0544BE591F429A5F262DBB81DE4"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    },
+    {
+      "case": "zh-CN-native-owner-disposed-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/zh-CN-native-owner-disposed-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "05BDB36BDCEAD3C1F6B74CC2A36E37EA82F8424E30E93EE9BC9A1BBB853440FE"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    },
+    {
+      "case": "ja-JP-native-presentation-loss-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-presentation-loss-recover-0/main-shell.png",
+        "sha256": "2D285B22B3671C47179241DABD8C1EE71B72EC5864CADEB43C21BC51A2DEF677"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-recover-0",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-recover-0/main-shell.png",
+        "sha256": "1A0A75E20429DF57D7D146B1EA30A266E47A8BE29F90E82C89743F3DC8EC6210"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    },
+    {
+      "case": "ja-JP-native-owner-disposed-cleanup-callback-fails-1",
+      "image": {
+        "path": "artifacts/af-final87-8/main-status36/runtime-1/ja-JP-native-owner-disposed-cleanup-callback-fails-1/main-shell.png",
+        "sha256": "BDC3C35B557264D276BAAEB8BFFB8C13CE95DC77FAD86C8330D2E0808C0063DF"
+      },
+      "observed": "Full shell layout and localized final status visible; injected cleanup-failure case shows failure status; native HwndHost pixels absent from WPF image."
+    }
+  ],
+  "remainingMainShells": 27,
+  "entireMainMatrixDirectlyReviewed": false,
+  "WpfImageExcludesNativeHwndHost": true,
+  "physicalDisplayOrInputProved": false,
+  "entireUiLocalizationClaimed": false,
+  "newerFeedbackCodeCovered": false,
+  "AFComplete": false
+}
