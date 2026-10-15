@@ -50,7 +50,8 @@ internal sealed record AnalyticGraphCertificate(bool IsProved, string Reason, An
     public AnalyticProofSurface? Source { get; init; }
 }
 
-internal sealed record AnalyticSpanOrderCertificate(bool IsProved, string Reason, Interval? Separation = null);
+internal sealed record AnalyticSpanOrderCertificate(bool IsProved, string Reason, Interval? Separation = null,
+    int CheckedCells = 0, int UnresolvedCells = 0);
 internal sealed record AnalyticCapBranchCertificate(bool IsProved, string Reason, Interval? DirectionalDerivative = null);
 
 internal static class AnalyticDirectionalGraphProof
@@ -113,24 +114,85 @@ internal static class AnalyticDirectionalGraphProof
     }
 
     public static AnalyticSpanOrderCertificate CertifyOrder(AnalyticGraphCertificate from, AnalyticGraphCertificate until,
-        double minimumSeparation = 1e-6, double maximumHeight = 1_000_000)
+        double minimumSeparation = 1e-6, double maximumHeight = 1_000_000,
+        int maximumCells = 4096, int maximumDepth = 24, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(from);
         ArgumentNullException.ThrowIfNull(until);
-        if (!from.IsProved || !until.IsProved || from.Heights is not { IsValid: true } first ||
-            until.Heights is not { IsValid: true } last || from.Domain != until.Domain)
+        token.ThrowIfCancellationRequested();
+        if (!from.IsProved || !until.IsProved || from.Heights is not { IsValid: true } ||
+            until.Heights is not { IsValid: true } || from.Domain is null || from.Domain != until.Domain)
             return new(false, "Both limits need certificates for the identical complete ray rectangle and actual direction.");
         if (!double.IsFinite(minimumSeparation) || minimumSeparation <= 0 ||
-            !double.IsFinite(maximumHeight) || maximumHeight <= minimumSeparation)
-            return new(false, "Finite positive ordering limits are required.");
+            !double.IsFinite(maximumHeight) || maximumHeight <= minimumSeparation ||
+            maximumCells is < 1 or > 16384 || maximumDepth is < 0 or > 32)
+            return new(false, "Finite positive ordering limits and bounded proof budgets are required.");
+        int checkedCells = 0;
         try
         {
-            var gap = last - first;
-            bool proved = first.Low > minimumSeparation && gap.Low > minimumSeparation && last.High <= maximumHeight;
-            return new(proved, proved ? "Every authored ray has positive, strictly ordered From/Until intersections."
-                : "Whole-domain positive From/Until separation is unproved.", gap);
+            var pending = new Stack<(AnalyticRayRectangle Domain, int Depth)>();
+            var gaps = new List<Interval>();
+            pending.Push((from.Domain, 0));
+            while (pending.Count != 0)
+            {
+                token.ThrowIfCancellationRequested();
+                if (checkedCells >= maximumCells)
+                    return new(false, "Ordering proof exhausted its cell budget; partial coverage is not a certificate.",
+                        CheckedCells: checkedCells, UnresolvedCells: pending.Count);
+                var cell = pending.Pop();
+                checkedCells++;
+                var a = cell.Depth == 0 ? from : Certify(from.Source!, cell.Domain, from.Branch);
+                var b = cell.Depth == 0 ? until : Certify(until.Source!, cell.Domain, until.Branch);
+                if (!a.IsProved || !b.IsProved || a.Heights is not { IsValid: true } low || b.Heights is not { IsValid: true } high)
+                    return new(false, "A complete subdomain lacks both directional graph certificates.",
+                        CheckedCells: checkedCells, UnresolvedCells: pending.Count + 1);
+                var gap = high - low;
+                if (low.Low > minimumSeparation && gap.Low > minimumSeparation && high.High <= maximumHeight)
+                {
+                    gaps.Add(gap);
+                    continue;
+                }
+                if (low.High <= minimumSeparation || gap.High <= minimumSeparation || high.Low > maximumHeight ||
+                    cell.Depth >= maximumDepth || from.Source is null || until.Source is null)
+                    return new(false, "Positive ordered material could not be certified on the entire subdomain.",
+                        CheckedCells: checkedCells, UnresolvedCells: pending.Count + 1);
+                if (!TrySplit(cell.Domain, cell.Depth, out var left, out var right))
+                    return new(false, "The remaining subdomain cannot be split at a representable interior point.",
+                        CheckedCells: checkedCells, UnresolvedCells: pending.Count + 1);
+                // Both closed halves cover the parent. No unproved cell is
+                // discarded and no sampled height stands in for its interval.
+                pending.Push((right, cell.Depth + 1));
+                pending.Push((left, cell.Depth + 1));
+            }
+            return new(true, "Every cell covering the entire authored ray rectangle has positive, strictly ordered limits.",
+                Interval.Hull(gaps), checkedCells);
         }
-        catch (ArithmeticException error) { return new(false, error.Message); }
+        catch (ArithmeticException error) { return new(false, error.Message, CheckedCells: checkedCells, UnresolvedCells: 1); }
+    }
+
+    private static bool TrySplit(AnalyticRayRectangle domain, int depth, out AnalyticRayRectangle left,
+        out AnalyticRayRectangle right)
+    {
+        // Physical spread is only a choice of split axis, never proof evidence.
+        // Alternating ties and trying the other axis avoids a stalled midpoint.
+        static double Spread(AnalyticIntervalVector axis) => new[] { axis.X, axis.Y, axis.Z }
+            .Max(value => Math.Max(Math.Abs(value.Low), Math.Abs(value.High)));
+        double u = (domain.U.High - domain.U.Low) * Spread(domain.Rays.X);
+        double v = (domain.V.High - domain.V.Low) * Spread(domain.Rays.Y);
+        bool useU = u == v ? depth % 2 == 0 : u > v;
+        for (int attempt = 0; attempt < 2; attempt++, useU = !useU)
+        {
+            var interval = useU ? domain.U : domain.V;
+            double middle = interval.Low / 2 + interval.High / 2;
+            if (middle <= interval.Low || middle >= interval.High) continue;
+            var first = new Interval(interval.Low, middle);
+            var second = new Interval(middle, interval.High);
+            left = useU ? domain with { U = first } : domain with { V = first };
+            right = useU ? domain with { U = second } : domain with { V = second };
+            return true;
+        }
+        left = right = domain;
+        return false;
     }
 
     // The native cap must FIRST be proved wholly on the original finite support

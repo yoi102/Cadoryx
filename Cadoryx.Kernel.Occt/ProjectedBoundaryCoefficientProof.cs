@@ -41,14 +41,19 @@ internal static class ProjectedBoundaryCoefficientProof
     // The same pinned Form dispatch used by the complete coefficient path.
     // A displacement excludes translation; its components are never normalized.
     internal static Interval[] TransformStoredTuple(BoundaryVector3 input,BoundaryStoredTransform transform,bool displacement)
+        =>TransformStoredBounds(Components(input),transform,displacement);
+
+    internal static Interval[] TransformStoredBounds(IReadOnlyList<Interval> input,BoundaryStoredTransform transform,bool displacement)
     {
+        ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(transform);
-        if(transform.NativeForm is <0 or >8||!double.IsFinite(transform.ScaleFactor)||
+        if(input.Count!=3||input.Any(value=>!value.IsValid)||
+            transform.NativeForm is <0 or >8||!double.IsFinite(transform.ScaleFactor)||
             transform.UnscaledHRowMajor.Count!=9||transform.UnscaledHRowMajor.Any(v=>!double.IsFinite(v)))
-            throw new ArgumentException("Complete finite original stored transform is required.");
+            throw new ArgumentException("Three finite enclosing coordinates and the complete original stored transform are required.");
         var translation=Components(transform.Translation);
         if(displacement)translation=[Interval.Point(0),Interval.Point(0),Interval.Point(0)];
-        return TransformStoredTuple(Components(input),transform,translation);
+        return TransformStoredTuple(input.ToArray(),transform,translation);
     }
 
     private static Interval[] TransformStoredTuple(Interval[] p,BoundaryStoredTransform transform,Interval[] translation)

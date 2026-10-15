@@ -23,9 +23,21 @@ tFar  = tc + sqrt(clearance/a)
 
 两个限制必须使用相同的完整射线矩形；在整个区域上证明From为正、Until-From严格大于原有最小间距、Until在建模上限内。相切、平行、奇异、非有限或无法证明的输入拒绝，不修改公差。
 
+顺序检查进一步采用覆盖全域的区间细分，避免把相交的全局高度hull误当作不相容：例如 `From=200+u`、`Until=210+u`、`u∈[-100,100]`，全局高度范围相交但每条射线的间距恒为10。每次把一个闭矩形替换为覆盖它的两个闭子矩形，必须全部通过才能发布证书；没有点采样或丢弃未证明区域。默认4096个检查单元、深度24，上限16384/32；预算耗尽、无法继续分割或任何区域未证明时返回失败且不发布部分间距证书。取消在入口和每个检查单元传播，不能转成完成或验证失败。
+
 `CertifyCapBranch` 进一步约束原生端盖：在另行证明整块端盖位于原始有限限制面且投影完整覆盖材料之后，以整块端盖的保守包络计算 `dF/dt`。Near须整体严格为负，Far须整体严格为正。不能只用全局高度范围绑定分支，因为不同射线的Near/Far高度范围可能重叠。该检查本身不证明端盖覆盖、原始trim或包络来源。
 
 `OriginalAnalyticFrameProof.cs` 使用原始中心、实际X/Y/Z轴和CombinedSurfaceLocation的Form/Scale/H9/Translation，复用既有固定OCCT版本的stored-transform区间分派。位置应用于中心，位移轴不加平移，不通过中心加轴再相减恢复。局部radius保持原值，组合位置不重复应用成员位置/Datum链。`ProjectedBoundaryCoefficientProof` 的原Form分派体提取为共享函数，原系数路径的各分支运算顺序保持；仍需恢复后的回归验证。
+
+## 圆与椭圆的完整参数系数
+
+`HarmonicBoundaryProjectionProof.cs` 单独处理数学形式 `C+A*cos(u)+B*sin(u)`。原始中心、X/Y方向和双半径先形成保守系数，再复用真实Form/Scale/H9/Translation分派；不从世界副本推回原始值。支持带区间误差的系数输入，原始参数范围必须保持，不能暗改phase、unwrap周期或以代表值拟合。
+
+将线性方向投影分别作用于C/A/B，以 `|cos(u)|≤1`、`|sin(u)|≤1` 对三个误差项同时作全参数上界，保持原有 `1e-7` 误差预算和 `1e-6` 归一化方向条件。常数/余弦/正弦误差都要检查，不能因圆闭合端点相合而遗漏中间偏离。
+
+`CertifyRegularity` 另检验投影A/B的Gram矩阵严格正定，证明整个数学参数域的导数非零。正确的系数投影也可能压成一条线，不能仅凭投影误差通过便接受材料边界；非退化证明同样不代表只绕行一次、trim/seam处理或原生有效性。
+
+上述数学证书不直接证明实际OCCT求值：Circle/Ellipse的世界副本Transform会缩放半径并处理方向，不能当作原始点的逐点变换。还需绑定原始occurrence、实际投影基底/参数、固定版本求值和舍入语义。当前没有开放Circle/Ellipse投影分派，也没有据此构造新的原生材料。
 
 ## SDK 源码与消费边界
 
@@ -33,15 +45,16 @@ tFar  = tc + sqrt(clearance/a)
 
 `tools/GeneralSurfaceKernelCandidate/drafts/OriginalAnalyticContextProofReader.cs` 已按该会话首版契约写出转换源码：从精确owner取descriptor/ledger，核对选中成员，转入原始Form区间变换，并保留完整来源描述。**该草稿不在local91生产构建中，也没有加入新SDK PackageReference或使用反射/PInvoke替代缺失API。** SDK首版源码尚未资格通过，契约还需冻结后核对。
 
-Circle/Ellipse原参数精确投影仍未实现或接收；现有 `Project` / `ProjectInContext` 的Line/Bezier/BSpline限制保持。原始owner描述不等于完整trim/material/周期/分支证明。
+SDK随后保存 `2991c14`，包含隔离来源变换工具和原始Circle/Ellipse getter组件；getter尚未作为完整原occurrence owner对应用开放。原参数原生投影仍未实现或接收；现有 `Project` / `ProjectInContext` 的Line/Bezier/BSpline限制保持。原始owner描述不等于完整trim/material/周期/分支证明。
 
 ## 尚未完成的接入及验收
 
-- 应用数学源码和24个正反例测试声明已添加；C#编译、实际发现和测试均未运行。这是新数学测试，与原严格STEP延期24项不同，不能延期跳过。覆盖完整区域、Near/Far、反向方向、原始Form/尺度、轴向圆柱、相切/平行/奇异、不确定矩阵、局部通过但整体交叉、端盖错分支、sqrt二进制极值。
+- 初版24个数学测试后新增3个域细分/预算/取消声明和9个谐波投影声明，当前共36个源码声明；C#编译、实际发现和测试均未运行。这些不是原解析27生命周期或原严格STEP延期24项，不能延期跳过。覆盖完整区域、Near/Far、反向方向、原始Form/尺度、轴向圆柱、相切/平行/奇异、不确定矩阵、局部通过但整体交叉、端盖错分支、sqrt二进制极值、闭合端点误导、投影退化及参数相位变化。
 - 5个相关C#文件已用PowerShell实际加载的Roslyn做纯语法解析，零语法错误；没有创建Compilation、语义绑定或执行代码。首次显式加载另一个SDK的Roslyn遇到程序集身份冲突，已记录并改用宿主已加载的解析器，不能把该检查写成.NET10构建或测试通过。
+- 本轮变更的5个文件另做了新一轮纯语法解析；初轮新增测试的 `from with` 被解析为查询表达式，已改名后重新解析零错误。源码哈希、未运行项目及精确有理数参考记录见[本轮源码检查点](../capability-evidence/diagnostics/af-final87/analytic-domain-boundary-source-checkpoint.json)。
 - 生产 `OcctFiniteSpanExtrusion` / `FiniteFromUntilNativeCandidate91` 尚未切换到新解析路径；原系数守卫保留，不能宣称解析From27已修复通过。
 - 还需独立接收合格的原始owner API、本地NuGet及精确运行库；接入完整有限trim投影、所有洞/岛的材料覆盖、原生FromUntil、端盖所属分支、输入不变性和文档生命周期。数学Far支持不等于当前命令的Far已开放。
 - 原27夹具、原窗口矩阵、完整回归、原预算模型和性能验收仍须恢复后执行。手动删除可能移除其原始载荷，不能仅按旧回执重造同SHA或冒称已原样恢复。
-- 本检查点清理：**NOT RUN**。用户手动删除进行中，未生成编译产物，未初始化G或运行生产清理工具。恢复后新候选继续按固定Plan/核对/Verify/显式Apply流程清理。
+- 本轮已调用固定清理工具的Plan入口，工具在手动清理锁处停止：**未生成计划、未扫描缓存、未执行删除**。本轮源码工作未生成编译产物，也未初始化G。该结果不是宿主审批拒绝；恢复后新候选继续按固定Plan/核对/Verify/显式Apply流程清理。
 
 A–F范围不变，只有原严格STEP精确24项和G延期；本页源码检查点不构成D批或A–F完成。

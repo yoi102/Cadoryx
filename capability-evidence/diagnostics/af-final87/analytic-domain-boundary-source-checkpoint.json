@@ -1,0 +1,60 @@
+{
+  "newSdkPackageAccepted": false,
+  "applicationBuildRun": false,
+  "oldArtifactsReadOrWritten": false,
+  "sources": [
+    {
+      "sha256": "C0FD809B0C92D6A753100F9455F5E0EEDD3F17AED12095EE56B04AA911261F5B",
+      "path": "Cadoryx.Kernel.Occt/AnalyticDirectionalGraphProof.cs"
+    },
+    {
+      "sha256": "14AF4939354DEDED2C56A920834744555C713030E5907F12A942B6D68A12937D",
+      "path": "Cadoryx.Kernel.Occt/ProjectedBoundaryCoefficientProof.cs"
+    },
+    {
+      "sha256": "8BA8F536C46FC6B195162B0A9CBBA0CFDBDDB9473B117AB6E6224B4D6DEFEF9E",
+      "path": "Cadoryx.Kernel.Occt/HarmonicBoundaryProjectionProof.cs"
+    },
+    {
+      "sha256": "908D2A8348DFC961C6DD9AC983096E14511DB1AB381EB1CD712B82F5979FD458",
+      "path": "Cadoryx.Tests/AnalyticDirectionalGraphProofTests.cs"
+    },
+    {
+      "sha256": "CC969D9BE87D202932ACFA6BF1A30EB580B3100EE5BF7271FA6F08CCE006234F",
+      "path": "Cadoryx.Tests/HarmonicBoundaryProjectionProofTests.cs"
+    }
+  ],
+  "productionAnalyticPathAdmitted": false,
+  "schema": 1,
+  "syntaxOnly": {
+    "semanticBinding": false,
+    "parser": "C:\\Users\\yoiri\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\Microsoft.CodeAnalysis.CSharp.dll",
+    "initialFailure": "A new test used contextual keyword from before with; parser rejected it, locals renamed, fresh parse passed",
+    "files": 5,
+    "errors": 0,
+    "version": "5.0.0.0"
+  },
+  "baseCommit": "190073fb1795c26f9de3e153a6cca6e14cc88db0",
+  "cleanup": {
+    "reason": "User manual cleanup is active; do not create or prune runs",
+    "invoked": true,
+    "mode": "Plan",
+    "planCreated": false,
+    "deletionExecuted": false,
+    "status": "NOT_RUN"
+  },
+  "state": "ANALYTIC_DOMAIN_ORDER_AND_HARMONIC_SOURCE_NOT_COMPILED",
+  "nativeModelWindowPerformanceRun": false,
+  "actualDiscoveryRun": false,
+  "unitTestsRun": false,
+  "staticStoredFormDispatchUnchanged": true,
+  "declaredTestCases": {
+    "AnalyticDirectionalGraphProofTests.cs": 27,
+    "HarmonicBoundaryProjectionProofTests.cs": 9
+  },
+  "exactRationalReferenceOnly": {
+    "globalHullsOverlapButParallelPlaneGapIs10": true,
+    "thirtyTwoClosedSubintervalsHavePositiveWholeCellGap": true,
+    "hiddenHarmonicSineCoefficientExceedsTolerance": true
+  }
+}

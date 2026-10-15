@@ -135,6 +135,56 @@ public sealed class AnalyticDirectionalGraphProofTests
     }
 
     [Fact]
+    public void ParallelInclinedLimitsNeedPointwiseDomainCoverageRatherThanDisjointGlobalHeightHulls()
+    {
+        var (from, until) = InclinedLimits();
+        Assert.True(from.IsProved && until.IsProved);
+        Assert.True(from.Heights!.Value.High > until.Heights!.Value.Low);
+        var proof = AnalyticDirectionalGraphProof.CertifyOrder(from, until);
+        Assert.True(proof.IsProved, proof.Reason);
+        Assert.True(proof.CheckedCells > 1);
+        Assert.Equal(0, proof.UnresolvedCells);
+        Assert.True(proof.Separation!.Value.Low > 1e-6);
+    }
+
+    [Fact]
+    public void ExhaustedSubdivisionNeverPublishesAPartialOrderingCertificate()
+    {
+        var (from, until) = InclinedLimits();
+        var one = AnalyticDirectionalGraphProof.CertifyOrder(from, until, maximumCells: 1);
+        Assert.False(one.IsProved);
+        Assert.Equal(1, one.CheckedCells);
+        Assert.Equal(2, one.UnresolvedCells);
+        Assert.Null(one.Separation);
+        var noDepth = AnalyticDirectionalGraphProof.CertifyOrder(from, until, maximumDepth: 0);
+        Assert.False(noDepth.IsProved);
+        Assert.Equal(1, noDepth.UnresolvedCells);
+        Assert.Null(noDepth.Separation);
+    }
+
+    [Fact]
+    public void OrderingCancellationPropagatesInsteadOfBecomingACompletedOrRejectedEdit()
+    {
+        var (first, last) = InclinedLimits();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() =>
+            AnalyticDirectionalGraphProof.CertifyOrder(first, last, token: cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() =>
+            AnalyticDirectionalGraphProof.CertifyOrder(first with { IsProved = false }, last, token: cancellation.Token));
+    }
+
+    private static (AnalyticGraphCertificate From, AnalyticGraphCertificate Until) InclinedLimits()
+    {
+        double k = Math.Sqrt(.5);
+        var domain = Domain() with { U = new(-100, 100) };
+        AnalyticGraphCertificate At(double height) => AnalyticDirectionalGraphProof.Certify(new(
+            AnalyticProofSurfaceKind.Plane, AnalyticIntervalFrame.Point(new(0, 0, height),
+                new(k, 0, k), Y, new(-k, 0, k))), domain, ExtrusionSurfaceBranch.Near);
+        return (At(200), At(210)); // tFrom=200+u, tUntil=210+u throughout the rectangle.
+    }
+
+    [Fact]
     public void InvalidOriginalCoefficientsOrRadiusFailWithoutSampling()
     {
         var bad = new AnalyticProofSurface(AnalyticProofSurfaceKind.Sphere, Frame(new(0, 0, 30)), double.NaN);
