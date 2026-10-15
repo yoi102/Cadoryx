@@ -25,7 +25,15 @@
   ],
   "staticChecks": {
     "originalStoredFormSwitchBodyUnchangedIgnoringWhitespace": true,
-    "sqrt2AdjacentBinary64ConstantsIndependentlyCheckedWithExactRationals": true
+    "sqrt2AdjacentBinary64ConstantsIndependentlyCheckedWithExactRationals": true,
+    "roslynSyntaxOnly": {
+      "parserVersion": "5.0.0.0",
+      "files": 5,
+      "initialAttempt": "Explicit installed SDK Roslyn load failed with assembly identity conflict; rerun uses the actual parser already loaded by PowerShell",
+      "parser": "C:\\Users\\yoiri\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\Microsoft.CodeAnalysis.CSharp.dll",
+      "errors": 0,
+      "noCompilationOrSemanticBinding": true
+    }
   },
   "declaredNewTestCases": 24,
   "actualDiscoveryRun": false,
