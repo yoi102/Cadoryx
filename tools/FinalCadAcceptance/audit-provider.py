@@ -5,6 +5,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 iteration = int(sys.argv[1])
@@ -65,6 +66,39 @@ for gate in suite['scenarios']:
             rejected.append(dict(ordinal=ordinal, tool=call['Name'], arguments=json.loads(call['ArgumentsJson']), receipt=receipt))
     requests = sorted(folder.glob('request-*.json'))
     assert requests and len(requests) == len(list(folder.glob('wire-request-*.json')))
+    capability_captures = []
+    capability_off = set()
+    capability_files = sorted(folder.glob('reasoning-capability-*-response.json'))
+    assert len(capability_files) == len(list(folder.glob('reasoning-capability-*-status.json')))
+    endpoint_path = urlsplit(prep['endpoint']).path.rstrip('/')
+    for index, path in enumerate(capability_files, 1):
+        assert path.name == f'reasoning-capability-{index:03}-response.json'
+        status_path = folder / f'reasoning-capability-{index:03}-status.json'
+        status = read(status_path)
+        assert status['method'] == 'GET' and endpoint_path.endswith('/v1')
+        assert status['path'] == endpoint_path[:-3] + '/api/v1/models'
+        assert status['bodyBytes'] == path.stat().st_size
+        ordinal = status['beforeCompletionOrdinal']
+        assert isinstance(ordinal, int) and 1 <= ordinal <= len(requests)
+        off = False
+        if status['statusCode'] == 200:
+            try:
+                data = read(path)
+            except (ValueError, UnicodeError):
+                data = None
+            if isinstance(data, dict) and isinstance(data.get('models'), list):
+                matches = [m for m in data['models'] if isinstance(m, dict) and
+                           isinstance(m.get('loaded_instances'), list) and any(
+                               isinstance(i, dict) and i.get('id') == prep['model'] for i in m['loaded_instances'])]
+                if len(matches) == 1:
+                    capabilities = matches[0].get('capabilities')
+                    reasoning = capabilities.get('reasoning') if isinstance(capabilities, dict) else None
+                    options = reasoning.get('allowed_options') if isinstance(reasoning, dict) else None
+                    off = isinstance(options, list) and 'off' in options
+        if off:
+            capability_off.add(ordinal)
+        capability_captures.append(dict(beforeCompletionOrdinal=ordinal, disabledReasoningProved=off,
+                                        response=ref(path), status=ref(status_path)))
     captures = []
     for ordinal, request in enumerate(requests, 1):
         assert request.name == f'request-{ordinal:03}.json'
@@ -80,6 +114,10 @@ for gate in suite['scenarios']:
         assert metadata['statusCode'] == 200 and metadata['bodyBytes'] == raw.stat().st_size
         wire_data, response = read(wire), read(raw)
         assert wire_data['model'] == prep['model'] and response['choices']
+        if 'reasoning_effort' in wire_data:
+            assert wire_data['reasoning_effort'] == 'none' and ordinal in capability_off
+            assert read(request).get('PreferDirectResponseForRecovery') is True
+        assert wire_data['max_tokens'] == 1024 and wire_data['temperature'] == 0
         if client_failure.exists():
             failure = read(client_failure)
             assert failure['type'] and failure['message']
@@ -95,6 +133,9 @@ for gate in suite['scenarios']:
                       failure=result['failure'], assetsAfterClose=0, actualNative62Matched=True, calls=len(calls),
                       failedReceipts=rejected, terminal=ref(terminal_path), start=ref(start_path), result=ref(result_path),
                       binding=ref(binding_path), toolCalls=ref(calls_path), captures=captures, outputs=outputs))
+    if capability_captures:
+        cases[-1]['reasoningCapabilities'] = capability_captures
+        cases[-1]['reasoningRecoveryRequestedByProduct'] = True
 out = ROOT / f'capability-evidence/diagnostics/af-final87/candidate{iteration}-provider-verification.json'
 record = dict(recordedAt=datetime.now(timezone.utc).isoformat(), state='FINAL87_ORIGINAL_PROVIDER_ACTUAL_OUTCOMES_RAW_CAPTURE_VERIFIED',
               freeze=ref(STAGE / 'freeze.json'), suite=ref(STAGE / 'after-full-exit.json'), scenarios=cases,
