@@ -20,6 +20,8 @@
 
 ## 已有证据与适用范围
 
+最新[有限解析投影专项](../capability-evidence/diagnostics/af-final87/finite-analytic-projection-verification.json)：固定401两配置各9/9，实际候选93边界owner、完整ellipse/直线基底、有限边范围/方向、逐环outer/hole构造通过；215冻结输入和各84实际原生模块已核对。首轮2项IsSame规则失败与后续修正保留；生成几何对应不等于历史引用映射。当前仍是隔离source-linked消费者，没有重建生产Kernel或接收93最终包，原解析From27结果不变。
+
 | 对象 | 实际结果 | 限制 |
 |---|---|---|
 | [候选21完整回归](../capability-evidence/diagnostics/af-final87/candidate21-full-verification.json) | Release、Debug 各7334/7334，零失败/跳过；原7358发现减精确24，actual62匹配 | 冻结1596来源/54项目；不代验新增恢复源码。原Debug1中断原因未知，现场保留，实际通过的是Debug2 |

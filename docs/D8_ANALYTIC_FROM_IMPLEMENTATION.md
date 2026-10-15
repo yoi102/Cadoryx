@@ -69,6 +69,16 @@ SDK随后保存 `c0aa37a` 的完整原始boundary owner生成器输入，以及 
 
 后续SDK执行了真实source-linked friend消费者。attempt1首次编译发现本草稿误写 `CurveGeometryType.BSpline`，已改为SDK实际既有的 `BSplineCurve`；未给SDK添加别名或shim，原失败保留。fresh attempt2采用指定TestSDK17.14.1/xunit2.9.3/runner3.1.5，Release/Debug各 **3/3**：两项根reader原生测试（捕获/释放，以及完整Cylinder2Line+2Conic和foreign owner拒绝）加独立载荷身份测试。根独立核对7份实际源码、2份数学基底、各13新SDK托管DLL、完整84原生DLL和实际84模块路径/哈希，以及两份原始TRX和退出码；见[消费者预检证据](../capability-evidence/diagnostics/af-final87/sdk93-reader-precheck-verification.json)。这不是完整生产Kernel重建或应用接入。209份preparation输入中208份保持不变；唯一变化是SDK在测试结束后部署清理保护策略，新增6个protectedGroups。根重新核对原策略重建字节、变更后冻结字节、唯一JSON差异及原preparation SHA，已解释该非编译配置变化，未把209份写成全部未变；精确消费manifest与原preparation保持原样。
 
+## 实际有限边和完整投影环域
+
+新增候选消费源码 `OriginalProjectedFiniteEdge93` / `OriginalAnalyticProjectedDomain93`，仍排除在local91生产构建之外。Conic reader现在也复制真实原生ellipse并逐位核对中心、三轴、双半径、周期及基底范围。有限边使用认证的NativeFirst/Last建边，然后回读实际BRep家族、有限范围及原始方向；周期规整产生的范围变化仍拒绝，尚不接受未经证明的周期移位。
+
+Wire组装没有承诺保留每条输入edge的TShape。最初以IsSame作跨构造对应的规则在真实Release8项中造成2项完整域失败，原始记录保留；**GetSubShapes自身保留explorer的TopoDS值，不能将其解释为深拷贝几何**，CreateWire原生实现也没有显式deep-copy，未对更精确的内部原因插桩。修正后独立读取每条实际BRep边的完整ellipse或degree1非有理BSpline基底，逐位比较所有轴/半径或pole/knot/权重/重数，并包含有限范围和方向。每个环要求唯一、穷尽的一对一完整表示对应；最终face还回读逐环分组、wire数、有效性和自交。该对应只证明生成的验证几何，不提供原模型历史或引用自动重绑定。
+
+独立G任务 `af-projection-001` 使用固定401、实际候选93的13个托管与84个原生DLL及两份保留91数学基底，最终Release/Debug各 **9/9**，零失败/跳过及编译警告/错误。覆盖2Line+2Conic、非零canonical phase的oblique ellipse、实际范围/方向/半径篡改拒绝、完整Cylinder域、带洞平面84面积及取消输入不变。根重新核对215冻结输入、真实TRX/退出码、各15份托管载荷、84份磁盘及实际加载模块路径/哈希，见[有限投影专项](../capability-evidence/diagnostics/af-final87/finite-analytic-projection-verification.json)。首轮6过2失败、中间Release8过均保留；最终源码后仅精确更正identity归因注释，Roslyn非trivia等价，原回执/冻结字节不改。
+
+这9项是边界构造专项，**没有重建生产Kernel、接收最终NuGet或通过原解析From27**。原生求值舍入、完整射线区域/分支、原生FromUntil材料以及生命周期仍需证明。SDK临时返还期间执行，根已确认零重进程并显式交回独占lane。完成登记与固定清理Plan已调用；手动清理锁在清单扫描前停止Plan，未执行生产删除或访问旧artifacts。
+
 ## 新候选接收工具与当前兼容证据
 
 SDK目前保留Preview.93 / ABI1.125 / bridge0.140.0身份，Main原生Release/Debug已链接。根轻量核对了精确91的13个托管DLL调用新桥的两配置单位对照：各14条观察完全等于原91 oracle，包含有效单位精确bits、缺省及原错误反馈，dispose计数各2；新目录完整84 DLL的大小/哈希与manifest匹配，实际加载53模块的路径/哈希也匹配。这53只是该consumer的加载子集。两配置真实PE均41567，保留原41550导出并新增相同17项；这些不代替完整Runtime、新owner、Cold、包或应用验收。

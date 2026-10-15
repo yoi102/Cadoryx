@@ -22,6 +22,8 @@
 
 后续固定401参数映射专项两配置各29/29通过，证明canonical ellipse相位、原始/native区间和全域浮点map误差必须共同计入公差；真实owner的source-linked消费reader两配置各3/3已通过；完整SDK资格及最终包尚未接收，生产仍91。该专项链接数学源码和保留91基底，不代表完整生产Kernel已重建或本批已完成。
 
+最新固定401[有限边界专项](../capability-evidence/diagnostics/af-final87/finite-analytic-projection-verification.json)两配置各9/9，实际消费候选93，覆盖原生ellipse getter、有限BRep范围/方向、完整Line+Conic域和带洞平面；完整表示与逐环分组逐一核对，215冻结输入及各84实际模块已复查。首轮2项跨构造IsSame规则失败保留；不能误说GetSubShapes深拷贝或据此提供历史引用映射。代码仍为隔离草稿，不代表生产解析From27、SDK完整资格或A–F通过。
+
 唯一测试延期是[原严格STEP精确24项](../capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json)，不执行、不记通过，不扩大到其他交换失败。原中断、取消、超时、模型截断和性能失败保留各自来源；新的通过不能改写旧失败。
 
 ## 历史与清理

@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "runId": "af-projection-001",
+  "outcome": "Passed",
+  "scope": "ISOLATED_FIXED401_BOTH9_FINITE_BOUNDARY_CANDIDATE_CONSUMER_NOT_PRODUCTION_OR_COMPLETE_SDK_QUALIFICATION",
+  "results": [
+    {
+      "configuration": "Release",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "names": [
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.ObliqueCanonicalEllipseUsesItsActualNonzeroPhaseAndNativeInterval",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.BRepReadbackRejectsPeriodShiftAndOppositeOrientation",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.ActualLineAndConicEdgesRetainCompleteNativeRangeAndOriginalOrientation",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.CancelledProjectionDoesNotChangeOriginalMember",
+        "Cadoryx.Tests.OriginalProjectedConicProofReaderNativeTests.ActualOriginalCylinderProjectionBindsEveryLineAndConicToItsCompleteRawInterval",
+        "Cadoryx.Tests.OriginalConicBoundaryProofReaderNativeTests.ActualCylinderIsoOccurrencesRetainOriginalRadiiRangesAndDetachedLaw",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.CompletePlanarHoleRemainsOutsideProjectedMaterial",
+        "Cadoryx.Tests.SdkReaderPayloadIdentityTests.FrozenSdkAndMathBaseAndActualNativeModulesMatchIndependentInputs",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.CompleteOriginalCylinderBoundaryBuildsOneProjectedDomain"
+      ],
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\attempt3-Release\\yoiri_YOIRI_2026-10-16_07_30_47_net10.0.trx",
+        "sha256": "BCD195FDE4CFDC05503961C78349486564D4E4F19CB81FF37A7A73E12D4CCDC8"
+      },
+      "exit": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\exit-Release-attempt3.json",
+        "sha256": "A03FC4894EDCDB33A736850A6FD5058E7662755461309C8CABFDAF9E54DA701E"
+      },
+      "actualNative": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\actual-native-Release-attempt3.json",
+        "sha256": "6A3D51363C20D157518E48D51D9F49B38AA4E6EE321F8326CB8DA0BB31DF775F"
+      },
+      "observedNative": 84,
+      "managed": 15,
+      "completeNative": 84,
+      "testLog": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\test-Release-attempt3.log",
+        "sha256": "F4A09CE5E074B72FC26ABE5E20DB99BF6456633FD4C383F91C4450B6C91B484F"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "names": [
+        "Cadoryx.Tests.OriginalConicBoundaryProofReaderNativeTests.ActualCylinderIsoOccurrencesRetainOriginalRadiiRangesAndDetachedLaw",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.BRepReadbackRejectsPeriodShiftAndOppositeOrientation",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.ActualLineAndConicEdgesRetainCompleteNativeRangeAndOriginalOrientation",
+        "Cadoryx.Tests.SdkReaderPayloadIdentityTests.FrozenSdkAndMathBaseAndActualNativeModulesMatchIndependentInputs",
+        "Cadoryx.Tests.OriginalProjectedConicProofReaderNativeTests.ActualOriginalCylinderProjectionBindsEveryLineAndConicToItsCompleteRawInterval",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.ObliqueCanonicalEllipseUsesItsActualNonzeroPhaseAndNativeInterval",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.CompletePlanarHoleRemainsOutsideProjectedMaterial",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.CompleteOriginalCylinderBoundaryBuildsOneProjectedDomain",
+        "Cadoryx.Tests.OriginalProjectedFiniteEdge93NativeTests.CancelledProjectionDoesNotChangeOriginalMember"
+      ],
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\attempt3-Debug\\yoiri_YOIRI_2026-10-16_07_31_11_net10.0.trx",
+        "sha256": "C4B36E889B5F43FB9FBCEB2FC05DF0314E9FB625E572A9C120E9077E4B7826DF"
+      },
+      "exit": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\exit-Debug-attempt3.json",
+        "sha256": "58E2443EEA9FFD81893FFBF027B7EFBB399CFF821781971A2E02B9DBD781806F"
+      },
+      "actualNative": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\actual-native-Debug-attempt3.json",
+        "sha256": "EA5FAAC715FB90E4C8D59D654A3B715F69AAFF43AB02AF80F0E5274A8B263111"
+      },
+      "observedNative": 84,
+      "managed": 15,
+      "completeNative": 84,
+      "testLog": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\test-Debug-attempt3.log",
+        "sha256": "4AA2AE64C8D9DB60EE786978973DB39DFB7C89203151DB30BC4D15CEF81A647A"
+      }
+    }
+  ],
+  "firstAttempt": {
+    "ReleasePassed": 6,
+    "ReleaseFailed": 2,
+    "trx": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\attempt1-Release\\yoiri_YOIRI_2026-10-16_07_26_50_net10.0.trx",
+      "sha256": "9FE6E010BA0175E633B7FE8948E7B85BC6E227E4F44CC3F74E08888870A3C5E4"
+    },
+    "cause": "Actual wire construction did not preserve every input edge TShape; an IsSame matching rule was not a valid construction correspondence requirement. GetSubShapes preserves its explored TopoDS values. Explicit deep-copy attribution is withdrawn; precise native cause was not instrumented."
+  },
+  "initialShellSetupFailure": "First command used current external source directory to form relative .local path; redirection failed before dotnet ran; corrected to absolute evidence paths.",
+  "resourceReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\finite-projection-heavy-return.json",
+    "sha256": "E88CA5A613F70FCA3CEC2BE5E7E7C4917CEA95C1235F6ADF4816BFD80D36050A"
+  },
+  "productionIntegration": false,
+  "applicationDependency": "8.0.1-preview.91",
+  "AFComplete": false,
+  "sourceManifest": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\source-manifest-attempt3.json",
+    "sha256": "077675E2996D4A830F45B86AE17F22277C7C17A7401DB20148CDD4E233B2BC10"
+  },
+  "inputsVerified": 215,
+  "productionKernelRebuilt": false,
+  "remaining": "Native evaluator rounding, whole original analytic branch/domain/material proof, original27 lifecycle, complete SDK qualification/final packages and full application acceptance remain.",
+  "identityAttributionCorrection": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\identity-attribution-correction.json",
+    "sha256": "A9122B4858102D9EA9B2A8F8214486419F7CFFEBCA8B99B726EDD3FB2DBC70EF"
+  },
+  "cleanup": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\cleanup-plan-guard.json",
+    "sha256": "7BEFA7B8AB27D905F107A0A639503606BAF018991055ECC55D7AA12E3E2DC19C",
+    "productionDeleted": false,
+    "state": "MANUAL_LOCK_STOPS_PLAN_BEFORE_INVENTORY"
+  },
+  "completionReceipt": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-projection-001\\receipt.json",
+    "sha256": "29E2F3F4ADF62B2C04382A0F89323363F85C1EAD3670B0543A4CB677408403EF"
+  }
+}

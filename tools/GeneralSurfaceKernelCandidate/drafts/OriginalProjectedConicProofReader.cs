@@ -35,6 +35,23 @@ internal static class OriginalProjectedConicProofReader
         static bool Same(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
         if (!Same(row.OriginalFirst, original.Source.Curve.First) || !Same(row.OriginalLast, original.Source.Curve.Last))
             throw new InvalidDataException("The projected occurrence changed its complete original raw interval.");
+        // Bind the published coefficients to the independent actual basis that
+        // the edge builder will consume. Detached getters alone cannot prove
+        // that CopyProjectedCurve returned the same canonical ellipse.
+        using var copy = projection.CopyProjectedCurve(index);
+        using var adaptor = new GeomAdaptorCurve(copy);
+        if ((int)adaptor.OcctGetType() != (int)CurveGeometryType.Ellipse ||
+            adaptor.IsPeriodic() != row.NativeIsPeriodic || adaptor.IsClosed() != row.NativeIsClosed ||
+            !Same(adaptor.Period(), row.NativePeriod) ||
+            !Same(adaptor.FirstParameter(), row.NativeBasisFirst) || !Same(adaptor.LastParameter(), row.NativeBasisLast))
+            throw new InvalidDataException("Actual projected conic copy changed its complete canonical basis.");
+        var actual = adaptor.Ellipse(); var position = actual.Position;
+        if (!Same(actual.MajorRadius, ellipse.MajorRadius) || !Same(actual.MinorRadius, ellipse.MinorRadius) ||
+            !Same(position.Origin.X, ellipse.Center.X) || !Same(position.Origin.Y, ellipse.Center.Y) || !Same(position.Origin.Z, ellipse.Center.Z) ||
+            !Same(position.XDirection.X, ellipse.XDirection.X) || !Same(position.XDirection.Y, ellipse.XDirection.Y) || !Same(position.XDirection.Z, ellipse.XDirection.Z) ||
+            !Same(position.YDirection.X, ellipse.YDirection.X) || !Same(position.YDirection.Y, ellipse.YDirection.Y) || !Same(position.YDirection.Z, ellipse.YDirection.Z) ||
+            !Same(position.Normal.X, ellipse.AxisDirection.X) || !Same(position.Normal.Y, ellipse.AxisDirection.Y) || !Same(position.Normal.Z, ellipse.AxisDirection.Z))
+            throw new InvalidDataException("Actual projected ellipse differs from its retained canonical getters.");
         var map = new HarmonicNativeParameterMap(row.Phase, new(row.OriginalFirst, row.OriginalLast),
             new(row.NativeFirst, row.NativeLast), new(row.ExactMappedFirst.Lower, row.ExactMappedFirst.Upper),
             new(row.ExactMappedLast.Lower, row.ExactMappedLast.Upper), row.MaximumEndpointParameterError,
