@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "state": "SDK93_ACTUAL_SOURCE_LINKED_READER_BOTH3_VERIFIED_NONCODE_POST_TEST_POLICY_CHANGE_ACCOUNTED_NOT_COMPLETE_ACCEPTANCE",
+  "preparation": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\cadoryx-reader-precheck2\\preparation.json",
+    "sha256": "8F96CB59DA538DB56617A6F88955F7228444EA9AC26A214BCFEB4458BE7BDF58"
+  },
+  "inputsChecked": 209,
+  "inputsMatching": 208,
+  "inputDeltas": [
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\cadoryx-reader-precheck2\\OcctSharp\\config\\artifact-retention.json",
+      "expected": "9668E14D0C19AB09229E6D6FFCDF8E0892DB362DC341C9E05E9B98D8A2C9711B",
+      "actual": "2B883EF9B9954BD37D5FE39DE8C4CACB63C8B9FD6E78EA02290C727C7F81389C",
+      "accounting": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\cadoryx-reader-precheck2\\retention-policy-amendment1\\result.json",
+        "sha256": "5D8C8A65B9A8042F097B04D6C286571FBDE3F9503C012A1EF5D8F09CE791F576",
+        "originalPolicy": {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\cadoryx-reader-precheck2\\retention-policy-amendment1\\original-policy-reconstructed.json",
+          "sha256": "9668E14D0C19AB09229E6D6FFCDF8E0892DB362DC341C9E05E9B98D8A2C9711B"
+        },
+        "currentPolicy": {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\cadoryx-reader-precheck2\\retention-policy-amendment1\\current-policy.json",
+          "sha256": "2B883EF9B9954BD37D5FE39DE8C4CACB63C8B9FD6E78EA02290C727C7F81389C"
+        },
+        "changedJsonKeys": [
+          "protectedGroups"
+        ],
+        "addedProtectedGroups": [
+          "sdk93-vcpkg-main-1",
+          "sdk93-vcpkg-cold-1",
+          "sdk93-main-full-runtime1",
+          "geometric-value-abi",
+          "owned-value-abi",
+          "reader-build1"
+        ],
+        "project": {
+          "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\cadoryx-reader-precheck2\\OcctSharp\\tools\\CadoryxReaderPrecheck\\ReaderPrecheck.csproj",
+          "sha256": "F8E0C33BEE48B9BCC1191031351254EBDD49287BD07A338FA0543D753ED8383E",
+          "referencesRetentionPolicy": false
+        },
+        "audit": "Root independently rehashed all209 original copies and both frozen policy versions; only6 added protectedGroups; original preparation remains unchanged",
+        "sourceOfTiming": "SDK execution receipt reports protection policy Copy-Item deployment after both completed tests; no root native rerun"
+      }
+    }
+  ],
+  "allPreparationInputsMatched": false,
+  "rootSourcesMatched": 7,
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "names": [
+        "Cadoryx.Tests.OriginalConicBoundaryProofReaderNativeTests.ActualCylinderIsoOccurrencesRetainOriginalRadiiRangesAndDetachedLaw",
+        "Cadoryx.Tests.OriginalProjectedConicProofReaderNativeTests.ActualOriginalCylinderProjectionBindsEveryLineAndConicToItsCompleteRawInterval",
+        "Cadoryx.Tests.SdkReaderPayloadIdentityTests.FrozenSdkAndMathBaseAndActualNativeModulesMatchIndependentInputs"
+      ],
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\cadoryx-reader-precheck2\\reader-Release.trx",
+        "sha256": "9C21A4137F128376DA378984DC2413311EC8E091F1992F0A043B1DDC7B6EB9F9"
+      },
+      "actual": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\cadoryx-reader-precheck2\\actual-native-Release.json",
+        "sha256": "39C54CD010D60F8B4EE8EF4D5E888DC88F69457DEB81A389172D1A2541FD2790"
+      },
+      "sdkManaged": 13,
+      "mathBase": 2,
+      "nativeObserved": 84
+    },
+    {
+      "configuration": "Debug",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "names": [
+        "Cadoryx.Tests.OriginalConicBoundaryProofReaderNativeTests.ActualCylinderIsoOccurrencesRetainOriginalRadiiRangesAndDetachedLaw",
+        "Cadoryx.Tests.OriginalProjectedConicProofReaderNativeTests.ActualOriginalCylinderProjectionBindsEveryLineAndConicToItsCompleteRawInterval",
+        "Cadoryx.Tests.SdkReaderPayloadIdentityTests.FrozenSdkAndMathBaseAndActualNativeModulesMatchIndependentInputs"
+      ],
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\cadoryx-reader-precheck2\\reader-Debug.trx",
+        "sha256": "8583A1E53FF664C3E75CA41AD550AE91645A519614288D4E35C7ACF3282C914F"
+      },
+      "actual": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\cadoryx-reader-precheck2\\actual-native-Debug.json",
+        "sha256": "0B987364FC04241E80A1029866483A38D5EB8CB47672AE94A9FA1F7BA2556E03"
+      },
+      "sdkManaged": 13,
+      "mathBase": 2,
+      "nativeObserved": 84
+    }
+  ],
+  "initialAttempt": "Original enum BSpline compile failure retained in precheck1; source corrected to actual BSplineCurve, no SDK alias/API change",
+  "rootMathManifest": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-phase-001\\source-manifest.json",
+    "sha256": "636EE4B5C0525FED3EE98C937852D5897923D03D5F4DC62E6829AE356AD451C3"
+  },
+  "SDKFullRuntime": "SDK reports Main Release19 DXGI Acquire timeouts; successful-frame count absent, first-frame or lock-screen cause unproved; complete qualification not accepted",
+  "applicationDependency": "8.0.1-preview.91",
+  "dllsLoadedOrExecutedByRootAudit": false,
+  "AFComplete": false
+}

@@ -67,6 +67,8 @@ SDK随后保存 `c0aa37a` 的完整原始boundary owner生成器输入，以及 
 
 最终建边还要用现有 `GetEdgeCurveSnapshot` 检查实际BRep范围/方向，不能把传给 `ModelingBuilders.Edge` 的NativeFirst/Last当成最终范围证据。周期曲线可能被建边器规整；尚未证明的周期移位不能暗中接受。以上reader不替代该门禁或完整outer/hole/material验证。
 
+后续SDK执行了真实source-linked friend消费者。attempt1首次编译发现本草稿误写 `CurveGeometryType.BSpline`，已改为SDK实际既有的 `BSplineCurve`；未给SDK添加别名或shim，原失败保留。fresh attempt2采用指定TestSDK17.14.1/xunit2.9.3/runner3.1.5，Release/Debug各 **3/3**：两项根reader原生测试（捕获/释放，以及完整Cylinder2Line+2Conic和foreign owner拒绝）加独立载荷身份测试。根独立核对7份实际源码、2份数学基底、各13新SDK托管DLL、完整84原生DLL和实际84模块路径/哈希，以及两份原始TRX和退出码；见[消费者预检证据](../capability-evidence/diagnostics/af-final87/sdk93-reader-precheck-verification.json)。这不是完整生产Kernel重建或应用接入。209份preparation输入中208份保持不变；唯一变化是SDK在测试结束后部署清理保护策略，新增6个protectedGroups。根重新核对原策略重建字节、变更后冻结字节、唯一JSON差异及原preparation SHA，已解释该非编译配置变化，未把209份写成全部未变；精确消费manifest与原preparation保持原样。
+
 ## 新候选接收工具与当前兼容证据
 
 SDK目前保留Preview.93 / ABI1.125 / bridge0.140.0身份，Main原生Release/Debug已链接。根轻量核对了精确91的13个托管DLL调用新桥的两配置单位对照：各14条观察完全等于原91 oracle，包含有效单位精确bits、缺省及原错误反馈，dispose计数各2；新目录完整84 DLL的大小/哈希与manifest匹配，实际加载53模块的路径/哈希也匹配。这53只是该consumer的加载子集。两配置真实PE均41567，保留原41550导出并新增相同17项；这些不代替完整Runtime、新owner、Cold、包或应用验收。
@@ -76,6 +78,8 @@ SDK目前保留Preview.93 / ABI1.125 / bridge0.140.0身份，Main原生Release/D
 [检查证据](../capability-evidence/diagnostics/af-final87/delivery-package-inspector-verification.json)：12个微小ZIP隔离测试通过，包括84完整集、53不能替代84、旧62门禁保持、篡改/缺失清单/浮动依赖/路径和大小写拒绝；另对实际保留91的14包/managed13/native62检查通过。**尚未检查或接收93最终NuGet包，生产仍91**。这批工作不运行SDK/native，不占用SDK独占编译时段。
 
 SDK请求的两份exact general Line夹具已在tracked测试输入及G冻结快照找到，SHA分别为 `A84C63013177A7414EFD8D7A448048B1C9CCF8C072F3099A62811236612A11CB`（Bezier，764字节）和 `80C14A9AE1A13407480853B78AD67C7FD1EF7E535A7168FBFE982D57B7DD4115`（BSpline，794字节）。旧四类material.brep和作者原freeze/observations链未在根持久输入找到；已通知SDK独立重建新输入并执行，不能冒称恢复旧SHA或继承旧PASS。检查未访问旧artifacts。
+
+SDK报告Main完整Release Runtime为2473执行、2454通过、19失败、零跳过；19项记录为 `BatchAUDesktopCapture.CaptureFrame` 的 `0x887A0027` DXGI Acquire超时；原日志未记录成功帧数，不能断言发生于首帧或一定为锁屏原因。原失败/原用例和预算保留，桌面状态确认后重验；尚未计为完整Runtime通过，也不属于用户延期的STEP24。SDK继续Cold及无桌面检查，应用保持91，等待完整SDK资格、最终14包及显式资源返还。
 
 ## 尚未完成的接入及验收
 

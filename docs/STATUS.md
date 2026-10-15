@@ -35,7 +35,9 @@
 
 候选92预留 ABI1.124/bridge0.139.0。首轮测试参数重复导致构建失败已保留；Release实际runtime仍有两项原CY初画面未在10秒内稳定失败；SDK报告后续协调器也已自然失败结束，资格仍未通过。已收到并核验grant-bound显式返还，全部reserved=false且零相关作业；根恢复qualified91验证，SDK下轮重作业需重新协调。没有接收92包，生产依赖仍91。
 
-新独立G任务由SDK持有 `cadoryx-analytic-owner-direct-g-001` lane，当前源码检查点 `fa8c7b2` 已实现实际Line/Conic投影核心。根核对两配置Generator各467/467及核心各18/18的原始证据、冻结输入和配置；该核心使用外部OCCT SDK，尚未加载生产bridge、发布完整boundary owner或形成新的NuGet/API/ABI资格。原始91完整源码冻结未能从根持久输入恢复，新候选将冻结明确的新维护来源重新资格；vcpkg可还原资格另验。应用保持91，详见[接入边界](D8_ANALYTIC_FROM_IMPLEMENTATION.md)。
+SDK持有 `cadoryx-analytic-owner-direct-g-001` 独占lane，候选Preview.93/ABI1.125/bridge0.140.0的vcpkg Main原生两配置已链接。根独立核对旧91托管调用新桥的两配置14项单位观察、各2次dispose，以及84完整载荷、53加载子集和PE41567保留旧41550。修复reader枚举名后，真实source-linked消费者两配置各3/3（含载荷身份）通过，7根源码/数学基底/各13SDK托管及84实际原生模块已核对；完整209输入中208不变，唯一测试后清理配置部署新增6个保护组；原/新字节、唯一JSON差异和原preparation已独立复核，未冒称全部未变。原91源码冻结缺失、新隔离来源、早期外部SDK核心专项及接入边界见[D8](D8_ANALYTIC_FROM_IMPLEMENTATION.md)。
+
+SDK报告Main Release完整Runtime2473中2454通过/19 DXGI Acquire超时失败（成功帧数未记录，首帧归因未证实）/0跳过，桌面状态与重验仍待完成，Cold/headless继续。**没有接收最终93包、切换应用或宣布A–F完成。**
 
 ## 下一步与未验收项
 
