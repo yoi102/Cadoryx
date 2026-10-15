@@ -1,0 +1,120 @@
+{
+  "recordedUtc": "2026-10-15T15:25:24.465461+00:00",
+  "state": "BOTH_MATERIAL_CONTROLS_AND_THREE_ACTUAL_ROUNDTRIP_LEGS_AUDITED",
+  "sourcePreparation": {
+    "path": "artifacts/f4-material91-1/source-preparation.json",
+    "sha256": "CAD45D88CEA46AD15ED76E5CC6BED0D293D1E0C07A94773A53A434DFAD4BEF7A"
+  },
+  "applicationFreeze": {
+    "path": "artifacts/af-final87-21/freeze.json",
+    "sha256": "E817F74F11D87E74356B7FE7BB4F68B872721CB3D23FA37B9EB42E463FB87D01"
+  },
+  "configurations": [
+    {
+      "configuration": "release",
+      "build": {
+        "path": "artifacts/f4-material91-1/publish-release-1.exit.json",
+        "sha256": "CDB4AEB9B4596284F2E172A646B2E909303B71E048F7697782283076375D5ACE"
+      },
+      "controls": {
+        "path": "artifacts/f4-material91-1/controls-release-1.json",
+        "sha256": "293EAAEBEC06549B921C25981137F2195058B02B9740B72CA679E09B15906F07"
+      },
+      "controlsPassed": 5,
+      "actualNative62Verified": true,
+      "exactManaged13Verified": true,
+      "reports": [
+        {
+          "leg": "native-written",
+          "result": {
+            "path": "artifacts/f4-material91-1/native-written-release-1.json",
+            "sha256": "04D10C3D10B84C4D1B3179E79C381E45142A3F0511CA3B34523107C491CD9F0C"
+          },
+          "leftOccurrences": 5,
+          "rightOccurrences": 5,
+          "matched": 5,
+          "rawCoordinateMaterialMatches": true
+        },
+        {
+          "leg": "written-returned",
+          "result": {
+            "path": "artifacts/f4-material91-1/written-returned-release-1.json",
+            "sha256": "A8C690C106FD6694E3489C9D4E0132B0CA9D4BBBFCCA970A89525AF7A77CAA2C"
+          },
+          "leftOccurrences": 5,
+          "rightOccurrences": 5,
+          "matched": 5,
+          "rawCoordinateMaterialMatches": true
+        },
+        {
+          "leg": "native-returned",
+          "result": {
+            "path": "artifacts/f4-material91-1/native-returned-release-1.json",
+            "sha256": "6C4EF8203DC24C53757D33B6B45758EC26EDBCAD7D1FADF8D64470F36BB9CB79"
+          },
+          "leftOccurrences": 5,
+          "rightOccurrences": 5,
+          "matched": 5,
+          "rawCoordinateMaterialMatches": true
+        }
+      ]
+    },
+    {
+      "configuration": "debug",
+      "build": {
+        "path": "artifacts/f4-material91-1/publish-debug-1.exit.json",
+        "sha256": "CA19B739B4D64494CC6F80968685ABEFEF18FC96A7C402829BCECFB32AFA3C3F"
+      },
+      "controls": {
+        "path": "artifacts/f4-material91-1/controls-debug-1.json",
+        "sha256": "0AE75BE8F38A8DA59E52492201C18C1D067CE1C852E466F80BC37F2C4C19293E"
+      },
+      "controlsPassed": 5,
+      "actualNative62Verified": true,
+      "exactManaged13Verified": true,
+      "reports": [
+        {
+          "leg": "native-written",
+          "result": {
+            "path": "artifacts/f4-material91-1/native-written-debug-1.json",
+            "sha256": "94BE4C299765F52E3D5D623720725489486D149C22D3F9BDF34AD47569F88C8F"
+          },
+          "leftOccurrences": 5,
+          "rightOccurrences": 5,
+          "matched": 5,
+          "rawCoordinateMaterialMatches": true
+        },
+        {
+          "leg": "written-returned",
+          "result": {
+            "path": "artifacts/f4-material91-1/written-returned-debug-1.json",
+            "sha256": "BFD65546EA175C553C8F5F2750181ED631E7CDB75BDF1462581C631DDC3FA674"
+          },
+          "leftOccurrences": 5,
+          "rightOccurrences": 5,
+          "matched": 5,
+          "rawCoordinateMaterialMatches": true
+        },
+        {
+          "leg": "native-returned",
+          "result": {
+            "path": "artifacts/f4-material91-1/native-returned-debug-1.json",
+            "sha256": "B69469D73F2B4E04C94E9245E890989C942D75AF7CEE46C6DF5F3177691922AE"
+          },
+          "leftOccurrences": 5,
+          "rightOccurrences": 5,
+          "matched": 5,
+          "rawCoordinateMaterialMatches": true
+        }
+      ]
+    }
+  ],
+  "originalExternalObservation": {
+    "path": "artifacts/f4-occurrence-external91-1/external-verification1.json",
+    "sha256": "F6B193C8D4EC1461428A6C8B6BA45249F827E36E496D33D0EA7B9D3518DDA83B"
+  },
+  "physicalUnitsProved": false,
+  "persistentIdentityProved": false,
+  "fullInteroperabilityAccepted": false,
+  "AFComplete": false
+}

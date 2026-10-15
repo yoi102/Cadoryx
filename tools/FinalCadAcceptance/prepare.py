@@ -35,6 +35,12 @@ if args.additional_discovery:
         before=Counter(next(c for c in priorFreeze['configurations'] if c['configuration']==config)['discoveredNames'])
         assert actual==before+delta
     expectedTotal=additional['expectedTotal'];assert expectedTotal==priorFreeze['expectedTotal']+sum(delta.values())
+    if priorFreeze['version']=='8.0.1-preview.91':
+        assert priorFreeze['expectedTotal']==7358 and expectedTotal==7365
+        assert sum(delta.values())==7 and all(n.startswith('Cadoryx.Tests.LmStudioCompletionIntegrityTests.') for n in delta)
+        recoveryProof=additional['recoveryEvidence']
+        assert sha(ROOT/recoveryProof['path'])==recoveryProof['sha256']
+        for row in read(ROOT/recoveryProof['path'])['sources']:assert sha(ROOT/row['path'])==row['sha256']
 if iteration!=1:
     assert not STAGE.exists();STAGE.mkdir()
     shutil.copyfile(args.sdk_reception or ROOT/'artifacts/af-final87-1/sdk-reception.json',STAGE/'sdk-reception.json')
@@ -66,6 +72,12 @@ elif additional is not None and priorFreeze['version'] == '8.0.1-preview.88':
     assert priorFreeze['native62'] == sdk['native62']
     assert priorFreeze['nativeAbi'] == sdk['nativeAbi'] and priorFreeze['bridgeVersion'] == sdk['bridgeVersion']
     expectedSdk = priorFreeze['version']
+elif additional is not None and priorFreeze['version'] == '8.0.1-preview.91':
+    assert args.sdk_reception and args.raw_projection and priorFreeze['expectedTotal']==7358
+    assert sum(delta.values())==7 and all(n.startswith('Cadoryx.Tests.LmStudioCompletionIntegrityTests.') for n in delta)
+    assert priorFreeze['native62']==sdk['native62'] and priorFreeze['managed13']==sdk['managed13']
+    assert priorFreeze['nativeAbi']==sdk['nativeAbi'] and priorFreeze['bridgeVersion']==sdk['bridgeVersion']
+    expectedSdk=priorFreeze['version']
 assert sdk['version'] == expectedSdk and not sdk['applicationAccepted']
 for row in sdk['packages']: assert sha(Path(sdk['feed']) / row['name']) == row['sha256']
 assert not WORK.exists(); WORK.mkdir()
@@ -87,8 +99,8 @@ if args.sdk_upgrade:
     oldElement=f'<OcctSharpVersion>{sourceSdkVersion}</OcctSharpVersion>'
     assert text.count(oldElement)==1
     props.write_text(text.replace(oldElement,f'<OcctSharpVersion>{sdk["version"]}</OcctSharpVersion>'),encoding='utf-8')
-elif additional is not None and expectedSdk == '8.0.1-preview.88':
-    assert text.count('<OcctSharpVersion>8.0.1-preview.88</OcctSharpVersion>') == 1
+elif additional is not None and expectedSdk == priorFreeze['version']:
+    assert text.count(f'<OcctSharpVersion>{expectedSdk}</OcctSharpVersion>') == 1
     assert '8.0.1-preview.87.cu1' not in text
 else:
     assert text.count('8.0.1-preview.87.cu1') == 1
@@ -146,12 +158,17 @@ record = dict(recordedAt=datetime.now(timezone.utc).isoformat(),state='CURRENT_A
     originalTestsModified=False, originalPromptsAssertionsAndBudgetsModified=False,
     productionApplied=False, publicNuget=False, AFComplete=False)
 if additional is not None:record['additionalDiscovery']=dict(path=str(args.additional_discovery.resolve()),sha256=sha(args.additional_discovery));record['additionalNames']=additional['additionalNames'];record['priorFreeze']=additional['priorFreeze']
+if additional is not None and priorFreeze['version']=='8.0.1-preview.91':record['additionalRecoveryCaseCount']=7
 if args.sdk_upgrade:
     record['sdkUpgradeFrom']=additional['priorFreeze']
     record['sourceSdkVersion']=sourceSdkVersion
     inheritedFeedback=sum(n.startswith('Cadoryx.Tests.AgentLatestToolFeedbackRetentionTests.') for n in priorFreeze['configurations'][0]['discoveredNames'])
     assert inheritedFeedback==6
     record['additionalFeedbackCaseCount']=inheritedFeedback
+elif additional is not None and expectedSdk=='8.0.1-preview.91':
+    record['recoveryPriorFreeze']=additional['priorFreeze']
+    record['additionalRecoveryCaseCount']=7
+    record['sourceSdkVersion']=sourceSdkVersion
 if feedbackPrior:
     record['feedbackPriorFreeze']=dict(path=feedbackPrior.relative_to(ROOT).as_posix(),sha256=sha(feedbackPrior))
     record['additionalFeedbackCaseCount']=6

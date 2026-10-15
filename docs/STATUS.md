@@ -2,6 +2,10 @@
 
 更新：2026-10-16。**A–F 尚未完成。** 仅原严格 STEP 的精确 24 项和 G（实机、安装及交付）按用户授权延期；其他失败和未验收项继续处理。
 
+本轮实际进展：[F4材料检查](../capability-evidence/diagnostics/f4-material91/verification.json)两配置各5控制通过，三段真实往返各5实例材料匹配，actual62/13准确；原PMI/单位/层级限制保持。[解析From生命周期](../capability-evidence/diagnostics/af-final87/candidate21-analytic-lifecycle-verification.json)两配置各0/27通过、27失败，均在现有只支持Bézier/BSpline的原始系数检查处拒绝，文档/资产/代次保持。原首轮缺少System.IO导入的编译失败保留，第二轮仅补显式导入、两配置零警告/错误；未改公差或把拒绝计为通过。解析支持继续实现，未纳入STEP24延期。
+
+SDK已按[原grant显式返还](../artifacts/d8-authored-unit-sdk-grant1/return.json)，根已复核零作业并恢复qualified91验证；92资格仍失败、没有接收新包。
+
 ## 当前代码与依赖
 
 开发根消费精确本地 NuGet **OcctSharp 8.0.1-preview.91**，ABI 1.123、bridge 0.138.0；以 [Directory.Build.props](../Directory.Build.props)、各项目锁文件和 [runtime-baseline](../Cadoryx.wpf/runtime-baseline.json) 为准。Cadoryx 不需要 vcpkg，也没有直接引用 SDK 项目。新增 SDK 封装走生成器维护输入，继续由既有 OcctSharp 会话完成；当前不公开发布包。
@@ -17,19 +21,19 @@
 | [曲线FromUntil生命周期](../capability-evidence/diagnostics/af-final87/candidate21-curved-lifecycle-verification.json) | 两配置各18/18；3操作×Bézier/BSpline×盘/环/岛，实际生产DLL及62原生已核对 | 证明这些受限Near场景的命令、重放、撤销重做、保存重开和清理；不能推广到任意解析/Far/加权/周期面。独立探针构建有MSB3277警告，应用54项目构建为零警告 |
 | [候选21实际模型](../capability-evidence/diagnostics/af-final87/candidate21-provider-verification.json) | 工程图2/8、工作区5/8，均失败；资产关闭后0 | 原8192上下文、1024输出、16工具轮、每轮4分钟保持；原始HTTP、截断及工具拒绝保留 |
 | [新增推理恢复专项](../capability-evidence/diagnostics/f5-reasoning-recovery/verification.json) | 两配置各47项通过，原40项名称/次数保持；只占原一次恢复额度 | 原失败请求仅增加reasoning_effort=none后实际40 token给出合法contract，但没有执行工具；不等于八轮流程通过 |
-| [local91外部交换](../artifacts/f4-occurrence-external91-1/external-verification1.json) | Source→FreeCAD→Returned实际三阶段已观察 | 返回层级变化，PMI维度/公差/基准各1→0；完整几何、身份、样式、单位互操作均未证明 |
+| [local91外部交换](../artifacts/f4-occurrence-external91-1/external-verification1.json) | Source→FreeCAD→Returned实际三阶段已观察 | 两配置三段各5实例的原生坐标材料多重集已匹配；返回层级变化、PMI维度/公差/基准各1→0，身份、样式、物理单位与完整互操作仍未证明 |
 
 ## 当前 SDK 资格与资源
 
 [单位writer grant](../artifacts/d8-authored-unit-sdk-grant1/grant.json)仅允许在qualified91基线上隔离完成已有文档的`XdeMetadataContext.SetLengthUnit(double)`生成、资格与本地14包；不混其他整体迁移。
 
-候选92预留 ABI1.124/bridge0.139.0。首轮测试参数重复导致构建失败已保留；Release实际runtime仍有两项原CY初画面未在10秒内稳定失败；SDK报告后续协调器也已自然失败结束，资格仍未通过。**尚无grant-bound显式返还**；根侧停止编译、原生、模型、窗口和性能，只做源码及轻量检查。没有接收92包，生产依赖仍91。
+候选92预留 ABI1.124/bridge0.139.0。首轮测试参数重复导致构建失败已保留；Release实际runtime仍有两项原CY初画面未在10秒内稳定失败；SDK报告后续协调器也已自然失败结束，资格仍未通过。已收到并核验grant-bound显式返还，全部reserved=false且零相关作业；根恢复qualified91验证，SDK下轮重作业需重新协调。没有接收92包，生产依赖仍91。
 
 ## 下一步与未验收项
 
 1. SDK诊断原CY失败并完成全部Main/Cold、两配置、原生/API/ABI、公共消费者、样例及本地14包资格；明确返还全部资源。返还和资格成功分开核对。
-2. 独立接收92后更新根依赖、31锁和运行清单。实际发现须保留原7358名称/次数及新增7项恢复用例，预期7365；当前尚未执行发现。用当前源码构造新候选，完成两配置完整回归后重跑原八轮模型，保留原预算。
-3. D8解析From27项、显式单位夹具、F4双向材料比较和五项控制均只有源码；新C#未编译/运行。材料匹配不证明装配或面身份、单位、PMI等价，见 [F4](F4_MEASURED_EXCHANGE.md)。
+2. 先继续用qualified91验证当前源码，不等待92资格。实际发现须保留原7358名称/次数及新增7项恢复用例，预期7365；当前尚未执行发现。构造新候选完成两配置完整回归后重跑原八轮模型，保留原预算；92通过并独立接收后再更新根依赖、31锁与运行清单。
+3. D8解析From27两配置全部失败，需要扩展解析面完整分支/材料证明；不能删除系数守卫后直接声称支持。显式单位夹具仍等待合格writer包。F4材料比较及五控制已两配置通过，但不证明装配/面身份、单位、PMI等价，见[F4](F4_MEASURED_EXCHANGE.md)。
 4. D6完整36窗口矩阵仍只有历史2/36；当前From36、恢复24、主壳36等观察器虽已编译，实际窗口、IME、材质UI、当前性能及物理输入/显示仍待按确切载荷验收。开始桌面输入前提示用户。
 5. [A–F跟踪](AF_IMPLEMENTATION_TRACKER.md)及[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)保留全部原范围。历史已验子批A4/B17/C5/D5/E4/F5g不等于六大批完成。
 

@@ -1,5 +1,7 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 实际材料检查已[独立审计](../capability-evidence/diagnostics/f4-material91/verification.json)：精确local91两配置构建无警告/错误，各5项控制通过；源XBF→写出STEP、写出STEP→FreeCAD返回、源XBF→返回三段各5个叶实例均找到一对一双向材料匹配，体积差绝对容差1e-7，actual62/managed13逐一匹配。改名重排可通过，等体积平移、等体积改形、重复实例数量不同都拒绝。**这是原生坐标的实体材料多重集证据**，源XCAF单位仍unknown、返回PMI各1→0、原层级变化保持；不证明持久身份、物理单位、面色或完整交换等价。下方“源码未编译”是先前时点记录。
+
 2026-10-16 源码准备：`ExchangeOccurrenceProbe` 新增 `compare-material` 和 `material-controls`。前者对所有叶实例的每一对形体计算两个方向的真实 Boolean 差集，按原生坐标体积绝对容差 1e-7 建立一对一材料匹配，保留重复实例数量；不依据名称、顺序、最近体积或面索引猜测身份。异常保留 NotComparable，非实体不当作空差集。五项控制覆盖原样、改名重排、等体积平移、等体积改形、重复实例数量不同。源码尚未编译或运行，不能证明当前往返几何一致；即使材料匹配，也不证明物理单位、层级、共享、样式、PMI或持久身份。SDK92当前仍在独立资格门禁，应用继续local91；原失败结果保持。
 
 2026-10-15 SDK91新增核对：现有XdeDocument/XdeMetadataContext没有真实源文档单位作者写入口，Circle/Ellipse所选边界也不能建立原始局部系数owner。[22个已资格来源已独立接收](../artifacts/d8-sdk91-analytic-unit-reception1/verification.json)，[静态报告](../artifacts/d8-sdk91-analytic-unit-reception1/review.md)不等于生产18场景运行。已[独立接收6个维护输入及16对资格基线](../artifacts/d8-authored-unit-source-reception1/verification.json)，原21操作及64条supporting前缀保持，新增第65条复用；模板保留换行规范化后的完整文本前缀，原始hash分别固定。应用[显式作者单位夹具源码](../artifacts/f4-explicit-unit-draft1/source-preparation.json)另建新模式，覆盖缺失/已有属性的中止、五个world实例BRep字节及XBF重开。生成、编译、原生、运行和包门禁均NOT RUN，当前不公开发布。新显式单位夹具须另建，原source.xbf的unknown、原三阶段观测和丢失结果不改写；不能用STEP的0.001回填原源文档。

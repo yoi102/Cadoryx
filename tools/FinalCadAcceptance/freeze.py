@@ -64,7 +64,13 @@ for config in ('Release','Debug'):
         assert all(n.startswith('Cadoryx.Tests.AgentLatestToolFeedbackRetentionTests.') for n in feedbackDelta)
     added=current-prior
     assert sum(added.values())==prep['expectedTotal']-7117
-    assert sum(v for n,v in added.items() if n.startswith('Cadoryx.Tests.LmStudioCompletionIntegrityTests.'))==40
+    recoveryCount=prep.get('additionalRecoveryCaseCount',0)
+    assert recoveryCount in (0,7)
+    if recoveryCount:
+        assert prep['expectedTotal']==7365 and prep['rawProjection']['nativeReasoningCapabilityResponseCapture']
+        assert sum(Counter(prep['additionalNames']).values())==7
+        assert all(n.startswith('Cadoryx.Tests.LmStudioCompletionIntegrityTests.') for n in prep['additionalNames'])
+    assert sum(v for n,v in added.items() if n.startswith('Cadoryx.Tests.LmStudioCompletionIntegrityTests.'))==40+recoveryCount
     assert sum(v for n,v in added.items() if n.startswith('Cadoryx.Tests.AgentEmptyResponseRecoveryTests.ToolboxDisplaysLocalizedTruncation'))==3
     assert sum(v for n,v in added.items() if n.startswith('Cadoryx.Tests.AgentNativeSelectionRetentionTests.'))==(32 if iteration==1 else 34)
     deferred=read(ROOT/'capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json')['exactTestNames']
