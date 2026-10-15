@@ -1,0 +1,56 @@
+{
+  "recordedUtc": "2026-10-15T15:19:27.986908+00:00",
+  "state": "FIXED_RETENTION_TOOL_PLAN_AND_VERIFY_PASSED_DELETION_POLICY_BLOCKED",
+  "sources": [
+    {
+      "path": "tools/ArtifactRetention/Remove-SupersededNativeOutputs.ps1",
+      "sha256": "2B45801842739E74D3E2AB4A5CB95739988D4E39ED80892C7B9D58D4B1A15123"
+    },
+    {
+      "path": "tools/ArtifactRetention/README.md",
+      "sha256": "766526B69E610B95960C9031D7C16FEDF7779CFAC2C84E68269ED0E7230A7AE9"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "85FFF6C3887075858AD081F0B81F2530B81526E11C74C3C52ED24F4A903C399B"
+    }
+  ],
+  "plan": {
+    "path": "artifacts/retention-20261016-1/candidate1-plan.json",
+    "sha256": "4247C76CCADB2F0A5E5ACEF1EFB5E220BD87CE0C83B139540479A3547DFF8CF3"
+  },
+  "protectedCandidatePlan": {
+    "path": "artifacts/retention-20261016-1/protected-candidate-plan.json",
+    "sha256": "323EE638AB647284396B2CC890B65BA1872BA4D0418586B064E907708A3F24E2"
+  },
+  "verifiedFolders": 62,
+  "verifiedFiles": 3844,
+  "plannedDuplicateBytes": 6754263136,
+  "protectedCandidates": [
+    21,
+    20,
+    19,
+    18
+  ],
+  "independentlyRetainedExactNativePackages": 1,
+  "skippedFolders": 2,
+  "checks": {
+    "powerShellParse": true,
+    "currentCandidateExcluded": true,
+    "wrongPlanHashRejected": true,
+    "outsideArtifactsPathRejected": true,
+    "actualPlanVerifyRepeatedAllTargetHashes": true,
+    "originalSevenBatchRowsPreserved": true,
+    "originalSixAcceptanceStandardsPreserved": true,
+    "editedOverviewRelativeLinksExist": true
+  },
+  "deletionRejection": {
+    "path": "artifacts/retention-20261016-1/rejection-bytecode.json",
+    "sha256": "D97198E4003057ECD0B994A343503B18763B7BDAD24D626AEA3782D11A2F54F4"
+  },
+  "applyInvoked": false,
+  "deletedDirectories": 0,
+  "deletedFiles": 0,
+  "freedBytes": 0,
+  "AFComplete": false
+}
