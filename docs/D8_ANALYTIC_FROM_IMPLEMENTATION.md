@@ -39,6 +39,14 @@ tFar  = tc + sqrt(clearance/a)
 
 上述数学证书不直接证明实际OCCT求值：Circle/Ellipse的世界副本Transform会缩放半径并处理方向，不能当作原始点的逐点变换。还需绑定原始occurrence、实际投影基底/参数、固定版本求值和舍入语义。当前没有开放Circle/Ellipse投影分派，也没有据此构造新的原生材料。
 
+## 投影椭圆的相位与参数映射
+
+`HarmonicBoundaryParameterMapProof.cs` 已实现canonical ellipse回到原始参数的独立数学证明。实际原生基底为 `C+X*cos(t)+Y*sin(t)`，明确映射 `t=u-phase`；以严格Taylor区间得到sin/cos包络，转换为原始u的系数 `A=X*cos(phase)-Y*sin(phase)`、`B=X*sin(phase)+Y*cos(phase)`。不把native范围当作原范围，不暗中wrap周期；递增参数映射不替代原始边的拓扑方向。
+
+证明逐位核对实际native端点的浮点减法、exactMapped端点包络，并用整个原区间上最大绝对参数处的浮点间距界覆盖所有 `u-phase` 舍入。原生X/Y系数给出全角度速度上界，将参数误差转换为全域图像误差。最后把独立系数误差的严格sqrt上界与map图像误差相加，再按原投影公差比较；不能只证端点、漏计map误差或依赖SDK给的通过标记。
+
+固定401专项 `af-phase-001` 已完成Release/Debug各 **29/29**，零失败/跳过、零编译警告/错误：包括外部SDK实际两配置各7条conic getter重查、相位/范围/包络/全域误差篡改、浮点误差预算及Taylor参考。测试源码链接进友元测试程序集，引用独立保留的local91 Kernel/Db作为数学基底；**没有重建生产Kernel或执行新的native owner调用**。这29项与旧36项独立，不能写成65项已两配置全量通过。完整原生求值舍入、trim/material及文档生命周期仍未证明。见[专项证据](../capability-evidence/diagnostics/af-final87/analytic-phase-map-verification.json)。
+
 ## SDK 源码与消费边界
 
 既有 OcctSharp 会话已保存生成器源码检查点 `3c9aece`，实现独立的 `OriginalAnalyticContexts.Capture(originalGraph,exactFaceMember)` 和原始typed descriptor，不与unit92混合。契约保留原始成员/几何/表示身份、方向、UV/trim/periodic、原轴中心半径及真实stored位置/Datum链；取得owner不以选中Circle/Ellipse边界先通过投影为前提。[源码检查记录](../capability-evidence/diagnostics/af-final87/analytic-graph-source-checkpoint.json)固定了所读SDK提交和6个输入blob；未接收新包或宣布该API已资格通过。
@@ -52,6 +60,8 @@ SDK随后保存 `c0aa37a` 的完整原始boundary owner生成器输入，以及 
 应用接入要求另行绑定实际投影getter、phase、原始/native区间、exactMapped端点包络和全域参数/图像误差；现有同原参数系数证明不能直接把canonical ellipse的native参数当u。归一化方向门槛仍按实际normal/direction坐标证明，不能以gp_Dir数学上绝对单位的假设放宽1e-6阈值。这些反馈已交给SDK会话，实际owner发布/复制/释放与完整材料/求值舍入证明仍待完成。
 
 未在根持久输入中找到额外完整qualified91 SDK源码冻结。根保留14包、运行库与应用源码，不是原2893输入的SDK冻结；维护Git树同样不能冒称原冻结。后续冻结明确的新隔离维护来源并重新完整资格，与现存91包比较API/ABI/PE和行为，不伪造旧SHA一致性。SDK仍持有独占重作业lane，根不并发启动编译、原生、窗口或性能任务。
+
+后续SDK已提供候选 `OriginalAnalyticBoundaryContext.Project` / `OriginalAnalyticBoundaryProjection` 的具体记录签名，保留SourceOccurrenceIndex、源身份、实际椭圆getters、Phase、原始/native区间及全域误差。`drafts/OriginalProjectedConicProofReader.cs` 按该接口读取同一owner的记录，以调用方请求的投影frame独立校验，另有实际Cylinder及foreign owner拒绝测试草稿。新reader和该原生测试仍排除在local91构建之外，仅通过语法检查；待合格SDK包做真实消费者编译和native运行。SDK曾显式短时归还lane供上述29项数学检查，根结束并核对零作业后已明确交回，没有与SDK重作业并发。
 
 ## 尚未完成的接入及验收
 

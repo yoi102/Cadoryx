@@ -20,6 +20,8 @@
 
 [解析From检查点](D8_ANALYTIC_FROM_IMPLEMENTATION.md)增加方向图、全域高度顺序/细分、端盖分支证明、原始Form转换、Circle/Ellipse谐波投影和非退化检查。独立G快照af-direct-001以稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误，数学36/36实际通过。生产通用策略接缝已编译，解析实现与SDK消费草稿仍未接入；不能将数学通过计作原27原生生命周期通过，也不能并入原STEP延期24项。
 
+后续固定401参数映射专项两配置各29/29通过，证明canonical ellipse相位、原始/native区间和全域浮点map误差必须共同计入公差；真实owner的消费reader与原生测试仍待合格SDK包编译运行。该专项链接数学源码和保留91基底，不代表完整生产Kernel已重建或本批已完成。
+
 唯一测试延期是[原严格STEP精确24项](../capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json)，不执行、不记通过，不扩大到其他交换失败。原中断、取消、超时、模型截断和性能失败保留各自来源；新的通过不能改写旧失败。
 
 ## 历史与清理

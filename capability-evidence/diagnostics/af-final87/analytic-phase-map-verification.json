@@ -1,0 +1,170 @@
+{
+  "legacyArtifactsAccessed": false,
+  "sourceManifest": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-phase-001\\source-manifest.json",
+    "sha256": "636EE4B5C0525FED3EE98C937852D5897923D03D5F4DC62E6829AE356AD451C3"
+  },
+  "toolchain": {
+    "path": "G:/proCache/Cadoryx/persistent/toolchains/dotnet10-401/runtime/dotnet.exe",
+    "sha256": "21A46F1E5235CF4E844B9DE5429F0E198B9C97A41F0503A66442F1D639CA3EE6",
+    "version": "10.0.401"
+  },
+  "applicationDependency": "8.0.1-preview.91",
+  "schema": 1,
+  "fixture": {
+    "sourceSdkCommit": "fa8c7b20649fc88ca65f3c663fdb6df9f8472195",
+    "path": "Cadoryx.Tests/Fixtures/SurfaceProof/HarmonicPhaseNativeCoefficients.json",
+    "sourceReceiptSha256": "ED376389EE79578C1ACABB2A2128C9147CA4113006BD601E5F26B07EE0AC284F",
+    "sha256": "B0973BEAA5349E2F181FD45E04E8802954C119A9F6D489DE30DEC38699408CE6",
+    "detachedActualConicRecords": 14
+  },
+  "productionKernelRebuilt": false,
+  "wholeTrimmedMaterial": "NOT_PROVED",
+  "utc": "2026-10-15T19:54:12.2187667Z",
+  "run": "af-phase-001",
+  "proofScope": "Complete original-u harmonic coefficient law and floating u-phase map; total error includes the map image error",
+  "nativeEvaluationRounding": "NOT_PROVED",
+  "AFComplete": false,
+  "state": "FIXED401_MANAGED_PHASE_PARAMETER_MAP_BOTH29_PASSED_NOT_PRODUCTION_OR_NATIVE_ACCEPTANCE",
+  "newOwnerDraft": "Syntax parsed only, excluded from local91; not semantically compiled or native run",
+  "sdkLane": "Explicit temporary idle return checked, root jobs finished, explicit return to SDK persisted",
+  "configurations": [
+    {
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-phase-001\\phase-release.trx",
+        "sha256": "99011C5BFB8086F78757D32B055B2F78027DD6509CD5691E3765354EEB5179F4"
+      },
+      "buildLog": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-phase-001\\build-release.log",
+        "sha256": "33BA9D7534ADC59A13EAD2024E18E6308599F1BD907C32B118837C7ECD3B502D"
+      },
+      "failed": 0,
+      "warnings": 0,
+      "names": [
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"equal-radius\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"located-ellipse\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"multi-period\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"negative-scale\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"oblique-circle\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"period-crossing\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"skew-ellipse\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"equal-radius\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"located-ellipse\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"multi-period\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"negative-scale\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"oblique-circle\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"period-crossing\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"skew-ellipse\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"exactFirst\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"nativeFirst\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"phase\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"wholeImage\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"wholeParameter\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.EndpointOnlyErrorDoesNotReplaceTheUniformSubtractionBound",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.FloatingParameterMapErrorConsumesTheSameProjectionTolerance",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: -0.5, sine: -0.47942553860420301, cosine: 0.87758256189037276)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: -2, sine: -0.90929742682568171, cosine: -0.41614683654714241)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: 0, sine: 0, cosine: 1)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: 0.5, sine: 0.47942553860420301, cosine: 0.87758256189037276)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: 2, sine: 0.90929742682568171, cosine: -0.41614683654714241)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.UnknownOrNonfinitePhaseNeverFallsBackToLibm(phase: ∞)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.UnknownOrNonfinitePhaseNeverFallsBackToLibm(phase: 2.0099999999999998)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.UnknownOrNonfinitePhaseNeverFallsBackToLibm(phase: NaN)"
+      ],
+      "skipped": 0,
+      "passed": 29,
+      "errors": 0,
+      "configuration": "release"
+    },
+    {
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-phase-001\\phase-debug.trx",
+        "sha256": "B0B4B7788A374C372A44632FD6E8287046D6878F535F4F9C2AC947F3869200C1"
+      },
+      "buildLog": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-phase-001\\build-debug.log",
+        "sha256": "52FC9E2F98199B7491CE763A9C30FE6AE331F026A978860EB95DA534C4E92D78"
+      },
+      "failed": 0,
+      "warnings": 0,
+      "names": [
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"equal-radius\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"located-ellipse\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"multi-period\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"negative-scale\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"oblique-circle\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"period-crossing\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"debug-full\", name: \"skew-ellipse\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"equal-radius\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"located-ellipse\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"multi-period\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"negative-scale\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"oblique-circle\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"period-crossing\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ActualCanonicalGettersAndPhaseProveTheCompleteOriginalParameterLaw(configuration: \"release-optimized\", name: \"skew-ellipse\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"exactFirst\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"nativeFirst\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"phase\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"wholeImage\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.ChangedPhaseRangesOrUnderstatedWholeDomainBoundsReject(field: \"wholeParameter\")",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.EndpointOnlyErrorDoesNotReplaceTheUniformSubtractionBound",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.FloatingParameterMapErrorConsumesTheSameProjectionTolerance",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: -0.5, sine: -0.47942553860420301, cosine: 0.87758256189037276)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: -2, sine: -0.90929742682568171, cosine: -0.41614683654714241)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: 0, sine: 0, cosine: 1)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: 0.5, sine: 0.47942553860420301, cosine: 0.87758256189037276)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.TaylorEnclosuresContainKnownBinary64ReferenceValues(phase: 2, sine: 0.90929742682568171, cosine: -0.41614683654714241)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.UnknownOrNonfinitePhaseNeverFallsBackToLibm(phase: ∞)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.UnknownOrNonfinitePhaseNeverFallsBackToLibm(phase: 2.0099999999999998)",
+        "Cadoryx.Tests.HarmonicBoundaryParameterMapProofTests.UnknownOrNonfinitePhaseNeverFallsBackToLibm(phase: NaN)"
+      ],
+      "skipped": 0,
+      "passed": 29,
+      "errors": 0,
+      "configuration": "debug"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "Cadoryx.Kernel.Occt/HarmonicBoundaryParameterMapProof.cs",
+      "sha256": "3935397D08860B0843CA9C8E2BAF247B1BD4F492C339DC2254231790C239A52B"
+    },
+    {
+      "path": "Cadoryx.Tests/HarmonicBoundaryParameterMapProofTests.cs",
+      "sha256": "675D4F89B3D8652E5AFB253FAD302D4B13BE5B7A13D81473ECD9A749B38D8C6B"
+    },
+    {
+      "path": "Cadoryx.Tests/Cadoryx.Tests.csproj",
+      "sha256": "5830479BFE681B997BA0CAC1EA4E367B2D515B1F61CC1E73C019DD3CF9DC78DE"
+    },
+    {
+      "path": "tools/GeneralSurfaceKernelCandidate/drafts/OriginalProjectedConicProofReader.cs",
+      "sha256": "E6E9112AF718C3C153AC01F800AF9432C8CFCBB57660789BC289DA51A00775C1"
+    },
+    {
+      "path": "tools/GeneralSurfaceKernelCandidate/drafts/OriginalProjectedConicProofReaderNativeTests.cs",
+      "sha256": "84AF44E74FE4204F8A027AD09903B05C1ED267C23412501456BF20C0E331F7FB"
+    }
+  ],
+  "rootMathSourcesEqualTestedCopies": true,
+  "checkpointRetention": [
+    {
+      "tool": "Manage-ArtifactRuns.ps1",
+      "hostPolicyDenial": false,
+      "cacheScanned": false,
+      "state": "NOT_RUN_MANUAL_CLEANUP_GUARD",
+      "reason": "User manual cleanup is active; do not create alias runs or prune runs",
+      "deletedFolders": 0,
+      "planGenerated": false
+    },
+    {
+      "tool": "Remove-SupersededNativeOutputs.ps1",
+      "hostPolicyDenial": false,
+      "cacheScanned": false,
+      "state": "NOT_RUN_MANUAL_CLEANUP_GUARD",
+      "reason": "User manual cleanup is active; do not scan or remove artifact folders",
+      "deletedFolders": 0,
+      "planGenerated": false
+    }
+  ]
+}

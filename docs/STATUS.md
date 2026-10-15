@@ -16,6 +16,8 @@
 
 同一快照的现有From/Until与通用曲面回归 **142/142通过**，零失败/跳过；包括48个产品生命周期/原子拒绝场景。实际testhost已独立观察62个原生模块，路径与包哈希匹配；输出13个managed SDK DLL也逐包匹配。与数学36项无重叠，合计178项补充检查；[恢复及检查证据](../capability-evidence/diagnostics/artifact-retention/direct-g-verification.json)不代表固定401两配置全量或解析27通过。
 
+新增[参数映射专项](../capability-evidence/diagnostics/af-final87/analytic-phase-map-verification.json)以固定401完成Release/Debug各29/29：实际canonical ellipse相位回原始u、完整区间减法舍入、图像误差合并公差及篡改拒绝。源码链接到友元数学测试程序集，基底为独立保留的91 Kernel/Db；没有重建完整生产Kernel、新owner reader仍是排除的草稿。SDK显式短时交回/根测试后交回的资源记录均已保存，不把专项通过写成解析27或A–F完成。
+
 ## 已有证据与适用范围
 
 | 对象 | 实际结果 | 限制 |
