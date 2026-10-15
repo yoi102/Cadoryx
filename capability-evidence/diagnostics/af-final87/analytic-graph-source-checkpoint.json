@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "state": "ANALYTIC_GRAPH_SOURCE_CHECKPOINT_NOT_COMPILED_OR_EXECUTED",
+  "sourceWorkingCopy": [
+    {
+      "path": "Cadoryx.Kernel.Occt/AnalyticDirectionalGraphProof.cs",
+      "sha256": "E6E0062E8F249667E076EF3464EEAEBAC01737C3446904E79113CF2E042058E3"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/OriginalAnalyticFrameProof.cs",
+      "sha256": "1DA36AC46D3CE79D3C2BB1D0D41C1E25E2BBABD3037104E1FA8F36CC994151E5"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/ProjectedBoundaryCoefficientProof.cs",
+      "sha256": "091531918FD48D707EA22FA43C1048019B05A754022EC3543CAE440820CE2244"
+    },
+    {
+      "path": "Cadoryx.Tests/AnalyticDirectionalGraphProofTests.cs",
+      "sha256": "846F19AB52B20C88DC9279A7C6ED02C21A0136D84F681919CF35C9AB6FDA9F50"
+    },
+    {
+      "path": "tools/GeneralSurfaceKernelCandidate/drafts/OriginalAnalyticContextProofReader.cs",
+      "sha256": "43C8AD96CD362AF7E0A22491B8D40C6803D46DCE7140360E59B416C20D27A924"
+    }
+  ],
+  "staticChecks": {
+    "originalStoredFormSwitchBodyUnchangedIgnoringWhitespace": true,
+    "sqrt2AdjacentBinary64ConstantsIndependentlyCheckedWithExactRationals": true
+  },
+  "declaredNewTestCases": 24,
+  "actualDiscoveryRun": false,
+  "applicationBuildRun": false,
+  "unitTestsRun": false,
+  "nativeModelWindowPerformanceRun": false,
+  "productionAnalyticRouteChanged": false,
+  "newSdkPackageAccepted": false,
+  "manualCleanupContinues": true,
+  "oldArtifactsAccessed": false,
+  "cleanup": {
+    "status": "NOT_RUN",
+    "reason": "Manual deletion active; source-only checkpoint produced no build outputs"
+  },
+  "limitations": [
+    "Math and draft owner reader are not a native/trim/material/lifecycle certificate",
+    "Future SDK descriptor is unqualified and the reader stays outside the local91 build",
+    "Original analytic27 failures remain unchanged"
+  ],
+  "reviewedSdkSource": {
+    "commit": "3c9aecef8fba89ae945af98c2d4608469f42ed90",
+    "qualifiedOrPackaged": false,
+    "inputs": [
+      {
+        "path": "OcctSharp/src/OcctSharp.Generator/Emission/original-analytic-context-records.txt",
+        "gitBlob": "eb0f55de3a9e4f762c7d87496c66d94661871b2e"
+      },
+      {
+        "path": "OcctSharp/src/OcctSharp.Generator/Emission/original-analytic-context-managed.txt",
+        "gitBlob": "6a02f751612adf30ad1ad02d1777bf3ccd901d40"
+      },
+      {
+        "path": "OcctSharp/src/OcctSharp.Generator/Emission/original-analytic-context-codec.txt",
+        "gitBlob": "4ed1a919f0739447dc935bcb51ea2c1ec06848df"
+      },
+      {
+        "path": "OcctSharp/src/OcctSharp.Generator/Emission/original-analytic-context-member.txt",
+        "gitBlob": "a01366306823a38ab596fd6198763af40c53d7cc"
+      },
+      {
+        "path": "OcctSharp/src/OcctSharp.Generator/Emission/original-analytic-context-native.txt",
+        "gitBlob": "1523440a76af7f4bfa64992aac685f3c5e65168d"
+      },
+      {
+        "path": "OcctSharp/src/OcctSharp.Generator/Emission/original-analytic-context-contract.json",
+        "gitBlob": "e5d26531445e2e56560675b4d727922afd67b1a2"
+      }
+    ]
+  }
+}

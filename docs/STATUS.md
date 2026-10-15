@@ -4,7 +4,7 @@
 
 本轮实际进展：[F4材料检查](../capability-evidence/diagnostics/f4-material91/verification.json)两配置各5控制通过，三段真实往返各5实例材料匹配，actual62/13准确；原PMI/单位/层级限制保持。[解析From生命周期](../capability-evidence/diagnostics/af-final87/candidate21-analytic-lifecycle-verification.json)两配置各0/27通过、27失败，均在现有只支持Bézier/BSpline的原始系数检查处拒绝，文档/资产/代次保持。原首轮缺少System.IO导入的编译失败保留，第二轮仅补显式导入、两配置零警告/错误；未改公差或把拒绝计为通过。解析支持继续实现，未纳入STEP24延期。
 
-**当前尚未收到用户手动删除结束的状态，自动清理及 A–F 重作业保持停止。** 手动清理锁在 artifacts 外保留；现在仅完成工具、文档和 Temp 夹具验证，不创建真实 G 目录/联接或恢复构建。后续配置为 `G:\proCache\Cadoryx`，本轮已能识别G盘；见[存储与恢复说明](ARTIFACT_STORAGE.md)。SDK92资格仍失败，没有接收新包。
+**用户确认仍在手动删除全部旧artifacts，同时明确允许先继续任务；A–F源码实现已恢复，构建/原生/窗口/模型/性能作业继续停止。** 手动清理锁在artifacts外保留，不读写旧产物，不初始化真实G目录/联接。新增[解析方向图证明、原始Form坐标转换和SDK消费草稿](D8_ANALYTIC_FROM_IMPLEMENTATION.md)及正反例测试源码，尚未编译或运行，生产解析路径尚未接入。后续配置为 `G:\proCache\Cadoryx`，本轮已能识别G盘；见[存储与恢复说明](ARTIFACT_STORAGE.md)。SDK92资格仍失败，没有接收新包。
 
 ## 当前代码与依赖
 

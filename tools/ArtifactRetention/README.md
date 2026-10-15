@@ -2,7 +2,7 @@
 
 后续产物物理存放在 **`G:\proCache\Cadoryx`**，配置见仓库根 `artifact-storage.json`。仓库中的 `artifacts` 是指向该目录的受控 Windows 目录联接，兼容旧脚本。G 盘不可用或联接错误时停止，禁止退回 C 盘创建普通目录。每个 checkout 使用独立缓存，所有权标记绑定仓库绝对路径。OcctSharp 使用自己的 G 盘目录，由其工具管理。
 
-需要 **PowerShell 7.4+（pwsh）**。用户正在手动删除旧产物，`.local/artifact-retention/manual-cleanup.lock` 阻止新任务及清理。本轮只完成工具、文档和 Temp 夹具验证，**没有初始化生产 G 目录或执行新工具的生产删除**。恢复步骤见 [存储与恢复说明](../../docs/ARTIFACT_STORAGE.md)。
+需要 **PowerShell 7.4+（pwsh）**。用户仍在手动删除全部旧产物，已明确允许先继续A–F及SDK生成器源码任务；`.local/artifact-retention/manual-cleanup.lock` 继续阻止新构建任务及清理。源码任务不生成或读取旧artifacts，**没有初始化生产G目录或执行新工具的生产删除**。恢复步骤见 [存储与恢复说明](../../docs/ARTIFACT_STORAGE.md)。
 
 ## 初始化
 

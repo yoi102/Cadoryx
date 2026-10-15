@@ -32,38 +32,57 @@ internal static class ProjectedBoundaryCoefficientProof
         for(int index=0;index<poles.Length;index++)
         {
             var p=PoleComponents(local.Poles[index]);
-            var world=new Interval[3];
-            for(int axis=0;axis<3;axis++)
-            {
-                Interval value;
-                switch(transform.NativeForm)
-                {
-                    case 0: // gp_Identity: no arithmetic.
-                        value=p[axis];
-                        break;
-                    case 2: // gp_Translation.
-                        value=p[axis]+translation[axis];
-                        break;
-                    case 3: // gp_PntMirror: exact sign reversal, then translation.
-                        value=new Interval(-p[axis].High,-p[axis].Low)+translation[axis];
-                        break;
-                    case 6: // gp_Scale: scale first, then translation.
-                        value=p[axis]*Interval.Point(transform.ScaleFactor)+translation[axis];
-                        break;
-                    default: // gp_Trsf::Transforms: H first, then scale, then translation.
-                        int row=axis*3;
-                        value=Interval.Point(transform.UnscaledHRowMajor[row])*p[0]+
-                            Interval.Point(transform.UnscaledHRowMajor[row+1])*p[1]+
-                            Interval.Point(transform.UnscaledHRowMajor[row+2])*p[2];
-                        if(transform.ScaleFactor!=1d)value*=Interval.Point(transform.ScaleFactor);
-                        value+=translation[axis];
-                        break;
-                }
-                world[axis]=value;
-            }
+            var world=TransformStoredTuple(p,transform,translation);
             poles[index]=BoundedPole(world,local.Poles[index].Weight);
         }
         return local with{Poles=Array.AsReadOnly(poles)};
+    }
+
+    // The same pinned Form dispatch used by the complete coefficient path.
+    // A displacement excludes translation; its components are never normalized.
+    internal static Interval[] TransformStoredTuple(BoundaryVector3 input,BoundaryStoredTransform transform,bool displacement)
+    {
+        ArgumentNullException.ThrowIfNull(transform);
+        if(transform.NativeForm is <0 or >8||!double.IsFinite(transform.ScaleFactor)||
+            transform.UnscaledHRowMajor.Count!=9||transform.UnscaledHRowMajor.Any(v=>!double.IsFinite(v)))
+            throw new ArgumentException("Complete finite original stored transform is required.");
+        var translation=Components(transform.Translation);
+        if(displacement)translation=[Interval.Point(0),Interval.Point(0),Interval.Point(0)];
+        return TransformStoredTuple(Components(input),transform,translation);
+    }
+
+    private static Interval[] TransformStoredTuple(Interval[] p,BoundaryStoredTransform transform,Interval[] translation)
+    {
+        var world=new Interval[3];
+        for(int axis=0;axis<3;axis++)
+        {
+            Interval value;
+            switch(transform.NativeForm)
+            {
+                case 0: // gp_Identity: no arithmetic.
+                    value=p[axis];
+                    break;
+                case 2: // gp_Translation.
+                    value=p[axis]+translation[axis];
+                    break;
+                case 3: // gp_PntMirror: exact sign reversal, then translation.
+                    value=new Interval(-p[axis].High,-p[axis].Low)+translation[axis];
+                    break;
+                case 6: // gp_Scale: scale first, then translation.
+                    value=p[axis]*Interval.Point(transform.ScaleFactor)+translation[axis];
+                    break;
+                default: // gp_Trsf::Transforms: H first, then scale, then translation.
+                    int row=axis*3;
+                    value=Interval.Point(transform.UnscaledHRowMajor[row])*p[0]+
+                        Interval.Point(transform.UnscaledHRowMajor[row+1])*p[1]+
+                        Interval.Point(transform.UnscaledHRowMajor[row+2])*p[2];
+                    if(transform.ScaleFactor!=1d)value*=Interval.Point(transform.ScaleFactor);
+                    value+=translation[axis];
+                    break;
+            }
+            world[axis]=value;
+        }
+        return world;
     }
 
     // Retain the original parameter u of O+uV. This is a coefficient identity,
