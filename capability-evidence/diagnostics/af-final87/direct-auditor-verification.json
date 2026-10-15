@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "state": "DIRECT_AUDITOR11_ISOLATED_CHECKS_AND_REAL_MISSING_TERMINAL_REFUSAL_NOT_APPLICATION_PASS",
+  "sources": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_candidate.py",
+      "sha256": "7E6EB39927E15B5019810C599E968ADD68CBE165F88ECBF37D0DB7597D1933C2"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_audit_direct_candidate.py",
+      "sha256": "941EF6D5250FF0EC257EAFD89820A8A6FA2C2DC43BE57BD4EB08D4E48E208941"
+    }
+  ],
+  "isolatedTests": {
+    "passed": 11,
+    "failed": 0,
+    "nativeCodeLoaded": false,
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\direct-auditor-isolated-tests2.log",
+      "sha256": "ABAAC8E91F67F31A2EDAB2844A3B47A459FBA304E1CA434D0FD190B1CA82CF86"
+    }
+  },
+  "actualIncompleteCandidateRefused": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\direct-auditor-incomplete-guard.json",
+    "sha256": "96A6EEAE152196452875BF86B745C1210C070D82F4D81B81FF8B3FD9C3AADF14"
+  },
+  "fullRuntimeAccepted": false,
+  "AFComplete": false
+}

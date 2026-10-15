@@ -36,8 +36,12 @@ SDK可只返还部分阶段。回执必须来自实际协调，不能手工伪�
 ./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId af-current-001 -Mode Build -SdkReturnPath $sdkReceipt -SdkReturnSha256 $sdkSha
 ./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId af-current-001 -Mode Discover -SdkReturnPath $sdkReceipt -SdkReturnSha256 $sdkSha
 ./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId af-current-001 -Mode FullRegression -SdkReturnPath $sdkReceipt -SdkReturnSha256 $sdkSha
+# 等两配置自然终态后独立核对，成功才写新验收回执：
+python -B ./tools/FinalCadAcceptance/audit_direct_candidate.py --run-id af-current-001 --save
 ```
 
 Build用恢复的官方固定10.0.401，仅locked restore，生产solution及54项目两配置均须零警告/错误。Discover比较真实两配置名称/次数、完整SDK载荷和共享生产DLL；FullRegression只排用户延期的原精确STEP24，逐名称/次数核对TRX，记录实际testhost原生模块路径/哈希。内部91消费者身份文件是原qualified91的恢复输入，不是新SDK资格。
 
 各阶段独立保存命令、PID、日志SHA和退出码；失败没有成功汇总。本入口不执行桌面键鼠，不启动真实模型供应商，也不代验窗口/IME/性能/交换或A–F。实际检查点补充真实重放回执、按范围Complete，再调用固定工具Plan（至少保留4个）；手动锁仍在扫描前阻止清理，不能绕过Apply。解锁后依然按Plan→核对→Verify→显式Apply，只删登记旧build，输入与证据保留；重放需重新恢复/编译。
+
+独立auditor逐一重查完整阶段、固定编译器、日志字节、TRX名称/次数/计数器、原精确24未执行、实际62模块及应用/测试SDK载荷与共享DLL。尚未终态时拒绝生成通过文件，继续观察原作业，不重启。11个微小数据夹具覆盖替换/重复/跳过用例、伪造计数、重复testId、外国DLL路径、加载子集及二进制篡改拒绝；这些只验证元数据工具，不是CAD原生功能通过。
