@@ -39,6 +39,8 @@ SDK已按[原grant显式返还](../artifacts/d8-authored-unit-sdk-grant1/return.
 
 ## 提交与清理
 
+用户随后明确执行固定工具，新受限native输出范围Apply已成功：[旧候选1、2实际删除核对](../capability-evidence/diagnostics/artifact-retention/native-batches1-2.json)共124目录/7688文件/12.58GiB逻辑长度，保留包hash不变。后续批次仍在运行；此前被拒的obj/.pyc没有重试。当前全盘约307.1GiB，bin约245.6GiB为清理前快照。以下“实际删除0”是先前拒绝阶段，不能代表本轮新范围执行结果。
+
 2026-10-16 本次SDK侧旧缓存清理已[独立核对](../capability-evidence/diagnostics/artifact-retention/sdk-cleanup-observation.json)：4554份文件实际不存在，释放1300192841bytes（约1.21GiB），完整结果与计划SHA一致，121份引用回执不变。该清理发生在OcctSharp仓库，未触碰Cadoryx此前被拒绝的目标；Cadoryx本仓库实际删除仍为0。两仓库各有固定清理工具；当前任务恢复前继续等待清理间隙明确返还。
 
 近期本地提交：`3a9af83`（local91/FromUntil）、`7b993ad`（候选21完整资格）、`3f99d0c`（恢复源码）、`6a77685`（能力查询记录）、`bf503bf`（92门禁/F4材料比较源码）、`5c0d87b`（新发现清单核验）。这些提交未推送。

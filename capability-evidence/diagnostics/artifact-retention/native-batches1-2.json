@@ -1,0 +1,52 @@
+{
+  "recordedUtc": "2026-10-15T15:56:31.682571+00:00",
+  "state": "USER_EXPLICIT_FIXED_TOOL_APPLY_SUCCEEDED_BATCHES1_2",
+  "tool": {
+    "path": "tools/ArtifactRetention/Remove-SupersededNativeOutputs.ps1",
+    "sha256": "2B45801842739E74D3E2AB4A5CB95739988D4E39ED80892C7B9D58D4B1A15123"
+  },
+  "batches": [
+    {
+      "candidate": 1,
+      "plan": {
+        "path": "artifacts/retention-20261016-2/batch-1-plan.json",
+        "sha256": "FD984CB7D0919DE6BDAFB33797809A37E559AEA1361B850E7B19257543EF6B1B"
+      },
+      "receipt": {
+        "path": "artifacts/retention-20261016-2/batch-1-plan.json.applied.json",
+        "sha256": "BAFDFC22ED90FEFAD56C028F358837424A8632DF678539FDBEC8EFD7C9D7269E"
+      },
+      "removedFolders": 62,
+      "removedFiles": 3844,
+      "removedLogicalBytes": 6754263136.0
+    },
+    {
+      "candidate": 2,
+      "plan": {
+        "path": "artifacts/retention-20261016-2/batch-2-plan.json",
+        "sha256": "F2EAF2D03391251D5F4DA48C49ABCC791AB928E81FE03726CEFDE9F54FF3CEE9"
+      },
+      "receipt": {
+        "path": "artifacts/retention-20261016-2/batch-2-plan.json.applied.json",
+        "sha256": "453535855BBBBC73DDABC400E3E132BD15D441AEF81C94796CB94A9341B5AFD3"
+      },
+      "removedFolders": 62,
+      "removedFiles": 3844,
+      "removedLogicalBytes": 6754263136.0
+    }
+  ],
+  "removedFolders": 124,
+  "removedFiles": 7688,
+  "removedLogicalBytes": 13508526272,
+  "allTargetsAbsent": true,
+  "retainedPackageHashesUnchanged": true,
+  "newestFourProtected": [
+    22,
+    21,
+    20,
+    19
+  ],
+  "previouslyRejectedObjAndPycNotRetried": true,
+  "remainingBatchesInProgress": true,
+  "AFComplete": false
+}
