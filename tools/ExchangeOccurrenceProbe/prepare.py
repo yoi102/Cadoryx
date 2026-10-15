@@ -20,7 +20,7 @@ assert freezePath.is_relative_to(ROOT/'artifacts')
 assert freeze['version'] in ('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90','8.0.1-preview.91')
 consumer=STAGE/'consumer';published=args.published.resolve()
 assert published.is_relative_to(STAGE)
-for name in ('Program.cs','ExchangeOccurrenceProbe.csproj'):
+for name in ('Program.cs','MaterialComparison.cs','ExchangeOccurrenceProbe.csproj'):
     assert sha(ROOT/'tools/ExchangeOccurrenceProbe'/name)==sha(consumer/name)
 project=(consumer/'ExchangeOccurrenceProbe.csproj').read_text(encoding='utf-8-sig')
 assert 'ProjectReference' not in project and 'OcctSharp.Native.win-x64' not in project
@@ -36,7 +36,7 @@ assert ' -> ' in text and 'warning ' not in text.lower() and 'error ' not in tex
 payload=[ref(p) for p in sorted(published.rglob('*')) if p.is_file()]
 record=dict(recordedAt=datetime.now(timezone.utc).isoformat(),state='F4_NESTED_SHARED_PMI_SOURCE_CONSUMER_COMPILED_AND_FROZEN_NOT_RUNTIME',
     applicationFreeze=ref(freezePath),sdk=freeze['version'],consumerPublished=str(published),
-    source=[ref(ROOT/'tools/ExchangeOccurrenceProbe'/n) for n in ('Program.cs','ExchangeOccurrenceProbe.csproj','freecad_observe.py')],
+    source=[ref(ROOT/'tools/ExchangeOccurrenceProbe'/n) for n in ('Program.cs','MaterialComparison.cs','ExchangeOccurrenceProbe.csproj','freecad_observe.py')],
     compileLog=ref(log),lock=ref(consumer/'packages.lock.json'),payload=payload,
     sourceInventoryRequired=dict(assemblyRoots=1,assemblyInstances=2,partInstances=5,partReuseCounts=[2,3],sourceBoxFaces=6,dimensions=1,geometricTolerances=1,datums=1),
     runtimeStarted=False,externalCADStarted=False,semanticUnitReadNotYetQualified=True,

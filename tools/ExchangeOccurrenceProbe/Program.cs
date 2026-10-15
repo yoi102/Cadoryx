@@ -4,7 +4,7 @@ using System.Text.Json;
 using OcctSharp;
 using OcctSharp.XdeMetadataWorkspaces;
 
-if(args.Length<2)throw new ArgumentException("make new-directory | inspect new-output.json input.xbf|input.step [...]");
+if(args.Length<2)throw new ArgumentException("make new-directory | inspect new-output.json input.xbf|input.step [...] | compare-material new-output.json source returned | material-controls new-output.json new-directory");
 static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 static void Require(bool condition,string message){if(!condition)throw new InvalidDataException(message);}
 static double[] Matrix(TopLocLocation location)
@@ -151,6 +151,16 @@ else if(args[0]=="inspect")
     foreach(var input in args.Skip(2))
     {string path=Path.GetFullPath(input);using var document=Path.GetExtension(path).Equals(".xbf",StringComparison.OrdinalIgnoreCase)?XdeDocument.Open(path):XdeDocument.ReadStep(path,new XdeStepReadOptions(ReadGdt:true));records.Add(Observe(document,path));}
     Write(Path.GetFullPath(args[1]),records);
+}
+else if(args[0]=="compare-material")
+{
+    Require(args.Length==4,"compare-material new-output.json source.xbf|step returned.xbf|step");
+    Write(Path.GetFullPath(args[1]),MaterialComparison.Compare(args[2],args[3]));
+}
+else if(args[0]=="material-controls")
+{
+    Require(args.Length==3,"material-controls new-output.json new-directory");
+    Write(Path.GetFullPath(args[1]),MaterialComparison.RunControls(Path.GetFullPath(args[2])));
 }
 else throw new ArgumentException("Unknown probe action");
 static void Write(string output,object records)

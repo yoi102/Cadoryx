@@ -20,7 +20,7 @@ for row in sdk['packages']:assert sha(Path(sdk['feed'])/row['name'])==row['sha25
 stage=ROOT/'artifacts/f4-occurrence-external90-1';assert not stage.exists()
 stage.mkdir();consumer=stage/'consumer';consumer.mkdir()
 sources=[]
-for name in ('Program.cs','ExchangeOccurrenceProbe.csproj'):
+for name in ('Program.cs','MaterialComparison.cs','ExchangeOccurrenceProbe.csproj'):
     source=Path(__file__).parent/name;target=consumer/name
     shutil.copyfile(source,target)
     sources.append(dict(source=ref(source),copy=ref(target)))

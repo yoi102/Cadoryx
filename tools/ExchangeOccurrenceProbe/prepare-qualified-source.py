@@ -34,7 +34,7 @@ stage.mkdir()
 consumer = stage / 'consumer'
 consumer.mkdir()
 sources = []
-for name in ('Program.cs', 'ExchangeOccurrenceProbe.csproj'):
+for name in ('Program.cs', 'MaterialComparison.cs', 'ExchangeOccurrenceProbe.csproj'):
     source, target = Path(__file__).parent / name, consumer / name
     shutil.copyfile(source, target)
     assert sha(source) == sha(target)

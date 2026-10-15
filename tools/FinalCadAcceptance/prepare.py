@@ -7,6 +7,7 @@ from collections import Counter
 ROOT = Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser();parser.add_argument('iteration',type=int,nargs='?',default=1);parser.add_argument('--additional-discovery',type=Path)
 parser.add_argument('--sdk-reception',type=Path)
+parser.add_argument('--raw-projection',type=Path,help='Use an independently recorded projection of the unchanged original provider workflows')
 parser.add_argument('--sdk-upgrade',action='store_true',help='Preserve both actual root discoveries while consuming the next qualified exact local SDK')
 parser.add_argument('--feedback-prior-freeze',type=Path)
 parser.add_argument('--feedback-sdk-version',choices=('8.0.1-preview.87','8.0.1-preview.88'),default='8.0.1-preview.88')
@@ -42,7 +43,8 @@ expectedSdk = args.feedback_sdk_version if feedbackPrior else '8.0.1-preview.87'
 if args.sdk_upgrade:
     supportedTransitions={('8.0.1-preview.88','8.0.1-preview.89'):7238,
                           ('8.0.1-preview.89','8.0.1-preview.90'):7240,
-                          ('8.0.1-preview.90','8.0.1-preview.91'):7262}
+                          ('8.0.1-preview.90','8.0.1-preview.91'):7262,
+                          ('8.0.1-preview.91','8.0.1-preview.92'):7358}
     transition=(priorFreeze['version'],sdk['version'])
     assert transition in supportedTransitions
     assert priorFreeze['expectedTotal']==supportedTransitions[transition]
@@ -52,6 +54,10 @@ if args.sdk_upgrade:
     if sdk['version']=='8.0.1-preview.91':
         assert sdk['state']=='FINAL91_EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN'
         assert (sdk['nativeAbi'],sdk['bridgeVersion'])==('1.123','0.138.0')
+    if sdk['version']=='8.0.1-preview.92':
+        assert sdk['state']=='FINAL92_EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN'
+        assert (sdk['nativeAbi'],sdk['bridgeVersion'])==('1.124','0.139.0')
+        assert args.raw_projection, 'Local92 must record actual recovery capability discovery'
     expectedSdk = sdk['version']
 elif additional is not None and priorFreeze['version'] == '8.0.1-preview.88':
     assert args.sdk_reception and priorFreeze['expectedTotal'] == 7214
@@ -114,7 +120,19 @@ for name in projects:
     for ref in ET.parse(WORK / name).findall('.//ProjectReference'):
         assert 'OcctSharp' not in ref.attrib['Include'], name
 (WORK / 'CandidateAllProjects.slnx').write_text('<Solution>\n'+''.join(f' <Project Path="{p}"/>\n' for p in projects)+'</Solution>\n',encoding='utf-8')
-projection = read(ROOT / 'artifacts/f5-lmstudio-completion-integrity-1/raw-source1/projection-verification.json')
+projectionPath = args.raw_projection.resolve() if args.raw_projection else ROOT / 'artifacts/f5-lmstudio-completion-integrity-1/raw-source1/projection-verification.json'
+assert projectionPath.is_relative_to((ROOT / 'artifacts').resolve())
+projection = read(projectionPath)
+assert projection['state']=='ORIGINAL_PROVIDER_WORKFLOWS_RAW_RESPONSE_RECORDING_PROJECTION_NOT_RUNTIME'
+assert projection['originalProgramRecoveredByteExactlyByReversingOnlyTwoRecordingReplacements'] is True
+assert projection['originalPromptsAssertionsModel8192Context16Rounds4MinutesUnchanged'] is True
+assert projection['originalTransportRequestBytesNotModified'] is True and projection['headersRecorded'] is False
+assert [row['path'] for row in projection['originals']]==[
+    'tools/CadAgentWorkflowProbe/Program.cs','tools/CadAgentWorkflowProbe/DrawingProviderProbe.cs',
+    'tools/CadAgentWorkflowProbe/WorkspaceProviderProbe.cs']
+if args.raw_projection:
+    assert projection['nativeReasoningCapabilityResponseCapture'] is True
+    assert projection['capabilityCaptureIssuesNoRequests'] is True
 for row in projection['originals']+[projection['projected']]: assert sha(ROOT / row['path']) == row['sha256']
 raw = WORK / 'tools/CadAgentWorkflowProbeRawTransport/RecordedProgram.cs'
 shutil.copyfile(ROOT / projection['projected']['path'],raw)
@@ -123,7 +141,8 @@ record = dict(recordedAt=datetime.now(timezone.utc).isoformat(),state='CURRENT_A
     baseHead=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(), workspace=str(WORK),
     sdkReception=dict(path=str(STAGE/'sdk-reception.json'),sha256=sha(STAGE/'sdk-reception.json')),
     rootSource=source, candidateChanges=mutations, projects=projects, rawProgramSource=str(raw),
-    rawProjection=projection, expectedTotal=expectedTotal, deferredCount=24, expectedExecuted=expectedTotal-24,
+    rawProjection=projection, rawProjectionManifest=dict(path=projectionPath.relative_to(ROOT).as_posix(),sha256=sha(projectionPath)),
+    expectedTotal=expectedTotal, deferredCount=24, expectedExecuted=expectedTotal-24,
     originalTestsModified=False, originalPromptsAssertionsAndBudgetsModified=False,
     productionApplied=False, publicNuget=False, AFComplete=False)
 if additional is not None:record['additionalDiscovery']=dict(path=str(args.additional_discovery.resolve()),sha256=sha(args.additional_discovery));record['additionalNames']=additional['additionalNames'];record['priorFreeze']=additional['priorFreeze']
