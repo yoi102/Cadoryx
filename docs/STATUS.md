@@ -33,6 +33,8 @@
 
 候选92预留 ABI1.124/bridge0.139.0。首轮测试参数重复导致构建失败已保留；Release实际runtime仍有两项原CY初画面未在10秒内稳定失败；SDK报告后续协调器也已自然失败结束，资格仍未通过。已收到并核验grant-bound显式返还，全部reserved=false且零相关作业；根恢复qualified91验证，SDK下轮重作业需重新协调。没有接收92包，生产依赖仍91。
 
+新独立G任务由SDK持有 `cadoryx-analytic-owner-direct-g-001` lane，当前源码检查点 `fa8c7b2` 已实现实际Line/Conic投影核心。根核对两配置Generator各467/467及核心各18/18的原始证据、冻结输入和配置；该核心使用外部OCCT SDK，尚未加载生产bridge、发布完整boundary owner或形成新的NuGet/API/ABI资格。原始91完整源码冻结未能从根持久输入恢复，新候选将冻结明确的新维护来源重新资格；vcpkg可还原资格另验。应用保持91，详见[接入边界](D8_ANALYTIC_FROM_IMPLEMENTATION.md)。
+
 ## 下一步与未验收项
 
 1. 继续通过独立G物理路径推进A–F；精确local91包与官方10.0.401已恢复，资源状态重新保存在 `.local/sdk-coordination`，旧入口保持锁定。手动删除结束后另按[恢复顺序](ARTIFACT_STORAGE.md)核对并建立联接，不静默切公共包。SDK完成新原始解析/边界owner、实际投影及完整资格，并明确返还资源；返还与资格成功分开核对。

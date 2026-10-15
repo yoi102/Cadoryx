@@ -45,7 +45,13 @@ tFar  = tc + sqrt(clearance/a)
 
 `tools/GeneralSurfaceKernelCandidate/drafts/OriginalAnalyticContextProofReader.cs` 已按该会话首版契约写出转换源码：从精确owner取descriptor/ledger，核对选中成员，转入原始Form区间变换，并保留完整来源描述。**该草稿不在local91生产构建中，也没有加入新SDK PackageReference或使用反射/PInvoke替代缺失API。** SDK首版源码尚未资格通过，契约还需冻结后核对。
 
-SDK随后保存 `2991c14`，包含隔离来源变换工具和原始Circle/Ellipse getter组件；getter尚未作为完整原occurrence owner对应用开放。原参数原生投影仍未实现或接收；现有 `Project` / `ProjectInContext` 的Line/Bezier/BSpline限制保持。原始owner描述不等于完整trim/material/周期/分支证明。
+SDK随后保存 `c0aa37a` 的完整原始boundary owner生成器输入，以及 `fa8c7b2` 的真实Line/Conic投影核心。后者以原始参数构造degree1 BSpline或真实Geom_Ellipse，显式保留 `t=u-phase`，没有拟合、ProjLib、圆化或暗改参数范围。根已独立核对冻结输入、终态TRX、原测试名称/次数、原生结果/审计哈希、编译配置及保留运行库输入：Generator两配置各467/467、原465完整保留；原生核心两配置各18/18，Decimal各9条记录、6项篡改拒绝。原始失败保留，不能将重试通过改写为首次成功。
+
+核心证据为 `G:\proCache\OcctSharp\persistent\analytic-owner-direct-g-001\harmonic-core-1\validation.json`，SHA256 `ED376389EE79578C1ACABB2A2128C9147CA4113006BD601E5F26B07EE0AC284F`。其实际内核来自外部combined OCCT SDK，Release为/O2、Debug为/Od和Debug库，生产bridge没有加载。**这不是完整SDK原生owner/ABI/API/包/消费者资格，也不是vcpkg最终可还原证明**。未接收新包，应用现有 `Project` / `ProjectInContext` 限制保持。
+
+应用接入要求另行绑定实际投影getter、phase、原始/native区间、exactMapped端点包络和全域参数/图像误差；现有同原参数系数证明不能直接把canonical ellipse的native参数当u。归一化方向门槛仍按实际normal/direction坐标证明，不能以gp_Dir数学上绝对单位的假设放宽1e-6阈值。这些反馈已交给SDK会话，实际owner发布/复制/释放与完整材料/求值舍入证明仍待完成。
+
+未在根持久输入中找到额外完整qualified91 SDK源码冻结。根保留14包、运行库与应用源码，不是原2893输入的SDK冻结；维护Git树同样不能冒称原冻结。后续冻结明确的新隔离维护来源并重新完整资格，与现存91包比较API/ABI/PE和行为，不伪造旧SHA一致性。SDK仍持有独占重作业lane，根不并发启动编译、原生、窗口或性能任务。
 
 ## 尚未完成的接入及验收
 
