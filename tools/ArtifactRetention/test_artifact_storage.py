@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from artifact_storage import require_artifact_storage
 
@@ -86,6 +87,52 @@ class StorageTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "manual cleanup"):
             require_artifact_storage(root)
         self.assertFalse(cache.exists())
+
+    def physical_fixture(self, *, allowed=True):
+        root, cache = self.fixture(initialize=False)
+        cache.mkdir()
+        (cache / ".cadoryx-artifact-storage.json").write_text(json.dumps(dict(
+            schema=1, project="Cadoryx", cacheRoot=str(cache), repositoryRoot=str(root))), encoding="utf-8")
+        lock = root / ".local/artifact-retention/manual-cleanup.lock"
+        lock.parent.mkdir(parents=True)
+        lock.write_text(json.dumps(dict(directPhysicalWorkAllowed=allowed)), encoding="utf-8")
+        return root, cache
+
+    def test_direct_mode_never_inspects_or_resolves_legacy_alias(self):
+        root, cache = self.physical_fixture()
+        alias = root / "artifacts"
+        original = Path.lstat
+        def guarded(path, *args, **kwargs):
+            if path == alias or path.is_relative_to(alias):
+                self.fail("Direct mode inspected the legacy alias")
+            return original(path, *args, **kwargs)
+        with mock.patch.object(Path, "lstat", guarded), mock.patch("os.path.isjunction", side_effect=AssertionError("Alias inspected")):
+            storage = require_artifact_storage(root, direct_physical=True)
+            self.assertEqual("artifacts/inputs/run/source.cs", storage.reference(cache / "inputs/run/source.cs"))
+            with self.assertRaisesRegex(ValueError, "legacy artifacts alias"):
+                storage.reference(alias / "do-not-read.json")
+        self.assertFalse(alias.exists())
+
+    def test_direct_mode_requires_explicit_manual_lock_authorization(self):
+        root, _ = self.physical_fixture(allowed=False)
+        with self.assertRaisesRegex(RuntimeError, "has not been enabled"):
+            require_artifact_storage(root, direct_physical=True)
+
+    def test_direct_mode_does_not_bypass_checkout_identity(self):
+        root, cache = self.physical_fixture()
+        marker = cache / ".cadoryx-artifact-storage.json"
+        data = json.loads(marker.read_text(encoding="utf-8")); data["repositoryRoot"] += "-other"
+        marker.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "identity mismatch"):
+            require_artifact_storage(root, direct_physical=True)
+
+    def test_direct_mode_does_not_allow_nested_links(self):
+        root, cache = self.physical_fixture()
+        outside = cache.parent / "outside"; outside.mkdir()
+        self.link(cache / "nested", outside)
+        storage = require_artifact_storage(root, direct_physical=True)
+        with self.assertRaisesRegex(ValueError, "Unexpected link"):
+            storage.reference(cache / "nested/evidence.json")
 
     def test_missing_alias_never_creates_c_fallback(self):
         root, cache = self.fixture(initialize=False)

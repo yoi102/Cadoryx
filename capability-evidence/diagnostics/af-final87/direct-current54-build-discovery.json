@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "state": "DIRECT_CURRENT54_FIXED401_BOTH_BUILD_AND7430_DISCOVERY_PASS_FULL_REGRESSION_RUNNING_NOT_ACCEPTED",
+  "runId": "af-current-001",
+  "sourceFiles": 1636,
+  "projects": 54,
+  "packageVersion": "8.0.1-preview.91",
+  "compiler": "10.0.401",
+  "build": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\Build\\summary.json",
+    "sha256": "0111537EF688959218B775BA0C90F5201A6B4F9F36D9AEDA69F700FD295E288E"
+  },
+  "discovery": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\Discover\\summary.json",
+    "sha256": "097AF192167EB3068DA987C3657478D3E3EB0FA2548BBE686023E4D83ACBD5DC"
+  },
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\preparation.json",
+    "sha256": "531E7C5401483472BBBFDA98A138D9ECBEE2DECB1ED9F509BB47700CE12CD325"
+  },
+  "actualEachDiscovered": 7430,
+  "expectedEachExecuted": 7406,
+  "exactUserDeferred24": true,
+  "storageGuardTests": {
+    "total": 14,
+    "passed": 14,
+    "idleResult": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\storage-tests-idle-summary.json",
+      "sha256": "841F5853CC7F9A264CB9C046B23554C1E1587102CF69C4784EA0D89A4BDF966C"
+    },
+    "initialResult": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\storage-tests-initial-active-job-summary.json",
+      "sha256": "E1727EB24ABCA66F60DF09A0D43E4D321B39C14CB176827DB6A831DD116A9C9E"
+    },
+    "initialFailureReason": "Six fixture initializers correctly refused while SDK build/application consumers were active; original14 summary retained. No idle guard relaxation."
+  },
+  "negativeBuildWithoutCurrentReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\no-return-build-guard.json",
+    "sha256": "A227BEBED24D0092C6C05E248DA480A83A1D22E197BFB9F42C2FE0048197C021"
+  },
+  "newCapInventorySource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\GeneralSurfaceKernelCandidate\\drafts\\OriginalAnalyticCapInventory93.cs",
+    "sha256": "B0C14984BDF20971AA2D600CC27A9F54A7FD10DEFD734EFCFCF6A5A2518B97FC"
+  },
+  "newCapInventoryNativeExecuted": false,
+  "fullRegressionState": "LIVE_WORK_PENDING_REAL_TERMINAL",
+  "AFComplete": false,
+  "oldArtifactsAccessed": false,
+  "productionDependencyChanged": false,
+  "rootRunStillActive": true,
+  "priorCapInventoryDraft": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\analytic-cap-inventory-draft1.cs",
+    "sha256": "2AE85E9FE65C451CD9F3723058B7FE38F41ED488E8DBB5CF5B7858D4805B906B"
+  },
+  "capInventoryReviewCorrections": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\analytic-cap-inventory-source2.json",
+    "sha256": "9A79498F6FAFC6455B8FC4DCBDF811070B44C37B9594FAD740C999194B800E7D"
+  },
+  "cleanup": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\cleanup-at-build-checkpoint.json",
+    "sha256": "2C5FDCDCB4F4EECCAA659249048FB4710A609DB8208A4C9C9303FF11D2C9CEC8"
+  }
+}

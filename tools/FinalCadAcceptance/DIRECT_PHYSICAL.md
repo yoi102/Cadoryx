@@ -1,0 +1,43 @@
+# 手动清理期间的完整候选入口
+
+不读取、扫描、创建或解析旧仓库 `artifacts`。先核验 `artifact-storage.json` 配置的 G 盘所有权，不可用即停止，不回退 C 盘。生产仍消费精确本地 Preview.91，本工具不能接收或切换未资格的新 SDK。
+
+```powershell
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-current-001 -Family af-current -DirectPhysical
+python -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py prepare --run-id af-current-001
+python -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py verify --run-id af-current-001
+./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId af-current-001 -Mode Plan
+```
+
+每次使用新 RunId，失败记录和冻结输入也不覆盖。Python需3.12+。源码在 G 盘 `inputs/<run>/source`；bin/obj/编译临时文件只放登记的 build。测试临时文件另放 G 盘 persistent，From 产品与曲线交换证据定向 `.local/evidence/<run>`，不混入可清理 build。
+
+原50项目来自受跟踪的 `capability-evidence/diagnostics/af1080-drawing-terminal-result/preparation.json`，后加3个既有反馈/传输项目与 ExchangeSemanticTests，共54项目。三份原模型源码必须逐字节匹配该历史清单。raw响应记录只用原两处可逆替换，不改提示/断言/预算或HTTP请求，不发模型请求，不记录凭据头。源码、原NuGet.Config和locks不覆盖；新增配置将锁定SHA512的14个91包指向持久本地feed，并核对先前保留的完整13/62清单。
+
+## 重作业交接与实际阶段
+
+Plan不启动编译器。其他阶段需SDK会话明确临时返还及准确SHA256，不能复用早期仅授权有限边界reader的回执。回执字段为：
+
+```json
+{
+  "state": "EXPLICIT_TEMPORARY_RETURN_TO_CADORYX_CURRENT_CANDIDATE",
+  "grantId": "cadoryx-analytic-owner-direct-g-001",
+  "originalGrantSha256": "当前真实grant的SHA256",
+  "rootRunId": "af-current-001",
+  "rootStages": ["Build", "Discover", "FullRegression"],
+  "sdkWillStartBuildNativeDesktop": false,
+  "requireExplicitReturnBeforeSdkResume": true
+}
+```
+
+SDK可只返还部分阶段。回执必须来自实际协调，不能手工伪造；启动前另检查真实消费者为空。根完成后保存 `.local/sdk-coordination/<run>-heavy-return.json` 并明确通知SDK归还；已返还租用不能复用。
+
+```powershell
+# 收到真实回执后，把变量换成实际路径及SHA，只执行授权阶段。
+./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId af-current-001 -Mode Build -SdkReturnPath $sdkReceipt -SdkReturnSha256 $sdkSha
+./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId af-current-001 -Mode Discover -SdkReturnPath $sdkReceipt -SdkReturnSha256 $sdkSha
+./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId af-current-001 -Mode FullRegression -SdkReturnPath $sdkReceipt -SdkReturnSha256 $sdkSha
+```
+
+Build用恢复的官方固定10.0.401，仅locked restore，生产solution及54项目两配置均须零警告/错误。Discover比较真实两配置名称/次数、完整SDK载荷和共享生产DLL；FullRegression只排用户延期的原精确STEP24，逐名称/次数核对TRX，记录实际testhost原生模块路径/哈希。内部91消费者身份文件是原qualified91的恢复输入，不是新SDK资格。
+
+各阶段独立保存命令、PID、日志SHA和退出码；失败没有成功汇总。本入口不执行桌面键鼠，不启动真实模型供应商，也不代验窗口/IME/性能/交换或A–F。实际检查点补充真实重放回执、按范围Complete，再调用固定工具Plan（至少保留4个）；手动锁仍在扫描前阻止清理，不能绕过Apply。解锁后依然按Plan→核对→Verify→显式Apply，只删登记旧build，输入与证据保留；重放需重新恢复/编译。

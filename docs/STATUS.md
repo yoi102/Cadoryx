@@ -20,6 +20,8 @@
 
 ## 已有证据与适用范围
 
+当前独立G候选 `af-current-001` 已以官方固定401完成生产solution及完整54项目Release/Debug构建，四次均零警告/错误；两配置实际发现各7430，原精确STEP24保持，预期执行各7406。[构建与发现记录](../capability-evidence/diagnostics/af-final87/direct-current54-build-discovery.json)保留原50+4清单、1636源码、原模型三份源码及14包/13托管/62原生的独立输入。**全量回归正在实际执行，尚不能按源码或发现计通过**；模型、当前窗口/性能/完整交换和原解析27仍未完成。入口与重放见[完整候选物理路径说明](../tools/FinalCadAcceptance/DIRECT_PHYSICAL.md)，没有访问旧artifacts。
+
 最新[有限解析投影专项](../capability-evidence/diagnostics/af-final87/finite-analytic-projection-verification.json)：固定401两配置各9/9，实际候选93边界owner、完整ellipse/直线基底、有限边范围/方向、逐环outer/hole构造通过；215冻结输入和各84实际原生模块已核对。首轮2项IsSame规则失败与后续修正保留；生成几何对应不等于历史引用映射。当前仍是隔离source-linked消费者，没有重建生产Kernel或接收93最终包，原解析From27结果不变。
 
 | 对象 | 实际结果 | 限制 |
@@ -42,6 +44,8 @@ SDK持有 `cadoryx-analytic-owner-direct-g-001` 独占lane，候选Preview.93/AB
 SDK报告Main Release完整Runtime2473中2454通过/19 DXGI Acquire超时失败（成功帧数未记录，首帧归因未证实）/0跳过，桌面状态与重验仍待完成，Cold/headless继续。**没有接收最终93包、切换应用或宣布A–F完成。**
 
 随后[两CY定向诊断](../capability-evidence/diagnostics/af-final87/sdk93-cy-first-acquire-diagnostic.json)实际5项中3通过/2失败/0跳过；根复核真实TRX、退出1和两份Acquire记录，均为首次attempt1、success0、completed0，未以缓存通过。本轮两个CY的首次无帧已证实，不能倒推原19失败的阶段。84实际模块哈希匹配；抽样窗口Default/visible/未cloaked及输出attached不能证明显示器亮屏或根因。相同条件下不重复窗口，完整资格继续等待真实桌面条件确认；无桌面工具准备可继续。
+
+SDK后续[统一检查点](../capability-evidence/diagnostics/af-final87/sdk93-checkpoint2-review.json)由根复查37个引用SHA、Main/Cold×R/D各2460项真实TRX（原2454通过名称/次数保留+6协议）及各84实际模块；原19桌面用例未运行，仍未通过。用户要求熄屏后使用应用直接截图，现40张320×320渲染目标PNG解码、20组direct/legacy逐字节一致、7种唯一画面已全部直接查看；不要求开屏/前台，不替代桌面合成门禁。真实14候选包与保留完整13/84清单已逐包检查，**仅内容检查，未接收为应用依赖或宣布完整SDK资格**，公共/干净消费者与交付元数据仍分列。候选仍在SDK自有G目录，根保持91。
 
 ## 下一步与未验收项
 

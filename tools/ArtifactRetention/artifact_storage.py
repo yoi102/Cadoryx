@@ -28,6 +28,7 @@ class ArtifactStorage:
     repository: Path
     cache: Path
     alias: Path
+    direct_physical: bool = False
 
     def reference(self, path: Path, *, artifacts_only: bool = False) -> str:
         """Return repository-relative references, including physical G paths.
@@ -36,7 +37,9 @@ class ArtifactStorage:
         This only maps paths and never creates or moves anything.
         """
         absolute = _absolute(path, self.repository)
-        _ordinary_ancestors(absolute, alias=self.alias)
+        if self.direct_physical and absolute.is_relative_to(self.alias):
+            raise ValueError("The legacy artifacts alias is unavailable in direct physical mode")
+        _ordinary_ancestors(absolute, alias=None if self.direct_physical else self.alias)
         resolved = absolute.resolve()
         if resolved.is_relative_to(self.cache):
             return (Path("artifacts") / resolved.relative_to(self.cache)).as_posix()
@@ -45,12 +48,18 @@ class ArtifactStorage:
         raise ValueError(f"Path outside configured artifact storage: {path}")
 
 
-def require_artifact_storage(repository: Path) -> ArtifactStorage:
+def require_artifact_storage(repository: Path, *, direct_physical: bool = False) -> ArtifactStorage:
     """Fail before acceptance tools can read/create cache output at the wrong location."""
     root = _absolute(repository, Path.cwd())
     _ordinary_ancestors(root)
-    if (root / ".local/artifact-retention/manual-cleanup.lock").exists():
-        raise RuntimeError("User manual cleanup is active; acceptance preparation is stopped")
+    cleanup_lock = root / ".local/artifact-retention/manual-cleanup.lock"
+    if cleanup_lock.exists():
+        if not direct_physical:
+            raise RuntimeError("User manual cleanup is active; acceptance preparation is stopped")
+        _ordinary_ancestors(cleanup_lock)
+        cleanup = json.loads(cleanup_lock.read_text(encoding="utf-8-sig"))
+        if cleanup.get("directPhysicalWorkAllowed") is not True:
+            raise RuntimeError("User manual cleanup is active; independent physical work has not been enabled")
     config = json.loads((root / "artifact-storage.json").read_text(encoding="utf-8-sig"))
     if (config.get("schema") != 1 or config.get("project") != "Cadoryx"
             or config.get("repositoryAlias") != "artifacts"
@@ -74,6 +83,10 @@ def require_artifact_storage(repository: Path) -> ArtifactStorage:
             or Path(marker.get("repositoryRoot", "")) != root):
         raise ValueError("External storage identity mismatch")
     alias = root / "artifacts"
+    if direct_physical:
+        # The user can be deleting the entire old directory concurrently.
+        # Never stat, resolve, scan, create or replace that alias in this mode.
+        return ArtifactStorage(root, cache, alias, direct_physical=True)
     if not os.path.isjunction(alias) or alias.resolve() != cache:
         raise ValueError("artifacts must be the configured directory junction")
     return ArtifactStorage(root, cache, alias)
