@@ -62,8 +62,17 @@ internal static class OriginalAnalyticCapInventory93
             try
             {
             for (int index = 0; index < originals.Length; index++) Snapshot(folder, "input-" + index, originals[index]);
-            using (var originalUntil = OriginalAnalyticBoundaryContexts.Capture(until, until))
+            try
+            {
+                using var originalUntil = OriginalAnalyticBoundaryContexts.Capture(until, until);
                 Save(Path.Combine(folder, "original-until-descriptor.json"), originalUntil.SurfaceDescriptor);
+            }
+            catch (Exception error) when (error is OcctException or ArgumentException or InvalidDataException)
+            {
+                // This optional observation must not prevent the independent
+                // native-author diagnostic; no product admission follows it.
+                Save(Path.Combine(folder, "original-until-capture-failure.json"), new { error = error.ToString() });
+            }
             using var plan = LimitedFeaturePlan.Create(source, profile, support, new()
                 { Limit = LocalFeatureLimit.FromUntil, AddMaterial = true, Direction = new(0, 0, 1) }, from: from, until: until);
             using var built = plan.Build();
