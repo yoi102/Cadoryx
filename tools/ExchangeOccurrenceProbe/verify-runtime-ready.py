@@ -18,7 +18,7 @@ if __name__=='__main__':
     assert full['freeze']==provider['freeze']==freezeRef
     freeze=read(resolve(freezeRef))
     assert preparation['sdk']==freeze['version']
-    assert freeze['version'] in ('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90')
+    assert freeze['version'] in ('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90','8.0.1-preview.91')
     assert len(freeze['deferredNames'])==24
     assert freeze['expectedExecuted']==freeze['expectedTotal']-24
     expectedNative={r['name']:r['sha256'] for r in freeze['native62']}

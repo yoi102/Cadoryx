@@ -1,0 +1,77 @@
+            host.ShowInTaskbar=true;
+            var requiredFrom=options.FromSurface??throw new InvalidOperationException("Exact From author required.");
+            if(phase=="edit")Require(editor.StartReference==ExtrusionStartReference.FiniteSurface&&
+                editor.SelectedFromSurface?.Limit.Selection==requiredFrom.Selection&&
+                editor.SelectedFromSurface?.Limit.Geometry==requiredFrom.Geometry,"Initial From identity was not restored.");
+            bool closed=false;host.Closed+=(_,_)=>closed=true;
+            var evidence=new HashSet<string>();var transitions=new List<object>();Task? lastPreview=null;string? prior=null;
+            if(phase=="edit")evidence.Add("INITIAL_FROM_RETAINED");
+            var watch=Stopwatch.StartNew();
+            while(!closed)
+            {
+                Require(watch.Elapsed.TotalSeconds<300,"From window observation exceeded original300s.");
+                Require(!editor.CanChooseSupport&&editor.SelectedSupport is null,"Independent From acquired a support requirement.");
+                bool unchanged=ReferenceEquals(baseline,session.Snapshot),scene=document.PreviewScene is not null;
+                Require(unchanged,"A preview or author-control edit committed the document.");
+                bool correctPreview=document.PreviewScene?.Items.Any(i=>Math.Abs(i.Geometry.VolumeMm3-expected)<1e-5)==true;
+                bool exactFrom=editor.SelectedFromSurface?.Limit.Selection==requiredFrom.Selection&&
+                    editor.SelectedFromSurface?.Limit.Geometry==requiredFrom.Geometry;
+                bool exactUntil=editor.SelectedSurface?.Limit.Selection==options.LimitFace&&
+                    editor.SelectedSurface?.Limit.Geometry==options.LimitGeometry;
+                bool finite=editor.StartReference==ExtrusionStartReference.FiniteSurface;
+                bool near=editor.FromSurfaceBranch==ExtrusionSurfaceBranch.Near&&editor.SurfaceBranch==ExtrusionSurfaceBranch.Near;
+                var load=editor.LoadFacesCommand.ExecutionTask;var preview=editor.PreviewCommand.ExecutionTask;
+                if(load is {IsCompleted:true}&&!editor.IsWorking&&editor.SelectedSurface is null)
+                {
+                    if(phase=="edit")Require(exactFrom,"Inventory silently lost the exact retained From selection.");
+                    evidence.Add("INVENTORY_UNTIL_CLEARED");
+                }
+                if(editor.FromSurfaceBranch==ExtrusionSurfaceBranch.Far&&!editor.CanConfirm&&!scene&&evidence.Contains("NEAR_PREVIEW_READY"))
+                    evidence.Add("FROM_FAR_INVALIDATED");
+                if(!finite&&!editor.CanConfirm&&!scene&&evidence.Contains("NEAR_PREVIEW_RESTORED"))
+                    evidence.Add("PROFILE_PLANE_INVALIDATED");
+                if(finite&&!editor.CanConfirm&&!scene&&evidence.Contains("PROFILE_PLANE_INVALIDATED"))
+                    evidence.Add("FROM_MODE_RETURNED_INVALIDATED");
+                if(preview is {IsCompleted:true}&&!ReferenceEquals(preview,lastPreview)&&!editor.IsWorking)
+                {
+                    lastPreview=preview;
+                    if(editor.SelectedSurface is null&&!editor.CanConfirm&&!scene&&evidence.Contains("INVENTORY_UNTIL_CLEARED"))
+                        evidence.Add("MISSING_UNTIL_PREVIEW_REJECTED");
+                    if(phase=="create"&&finite&&editor.SelectedFromSurface is null&&exactUntil&&!editor.CanConfirm&&!scene&&
+                        evidence.Contains("MISSING_UNTIL_PREVIEW_REJECTED"))evidence.Add("MISSING_FROM_PREVIEW_REJECTED");
+                    if(finite&&exactFrom&&exactUntil&&near&&editor.CanConfirm&&correctPreview&&
+                        evidence.Contains("MISSING_UNTIL_PREVIEW_REJECTED")&&
+                        (phase=="edit"||evidence.Contains("MISSING_FROM_PREVIEW_REJECTED")))
+                    {
+                        if(evidence.Contains("FROM_MODE_RETURNED_INVALIDATED"))evidence.Add("NEAR_PREVIEW_FINAL_READY");
+                        else if(evidence.Contains(phase=="edit"?"FROM_FAR_EDIT_FROZEN_EXPLAINED":"FROM_FAR_CREATE_PREVIEW_REJECTED"))evidence.Add("NEAR_PREVIEW_RESTORED");
+                        else evidence.Add("NEAR_PREVIEW_READY");
+                    }
+                    // Existing authors retain unsupported recipes as explicitly stale;
+                    // new authors must reject them. Neither path is a proved Far result.
+                    if(finite&&exactFrom&&exactUntil&&editor.FromSurfaceBranch==ExtrusionSurfaceBranch.Far&&
+                        evidence.Contains("FROM_FAR_INVALIDATED"))
+                    {
+                        if(phase=="edit"&&editor.CanConfirm&&scene&&correctPreview&&editor.Status==Strings.ExtrusionFromUnverifiedPreview)
+                            evidence.Add("FROM_FAR_EDIT_FROZEN_EXPLAINED");
+                        if(phase=="create"&&!editor.CanConfirm&&!scene)
+                            evidence.Add("FROM_FAR_CREATE_PREVIEW_REJECTED");
+                    }
+                }
+                var focused=Keyboard.FocusedElement as FrameworkElement;
+                string state=string.Join('|',editor.IsWorking,editor.StartReference,editor.FromSurfaceBranch,editor.SurfaceBranch,
+                    editor.CanConfirm,exactFrom,exactUntil,scene,correctPreview,editor.Status,evidence.Count,host.IsActive,focused?.Name);
+                if(state!=prior)
+                {
+                    prior=state;
+                    transitions.Add(new{recordedAt=DateTimeOffset.UtcNow,elapsedMs=watch.Elapsed.TotalMilliseconds,
+                        editor.IsWorking,editor.StartReference,editor.FromSurfaceBranch,editor.SurfaceBranch,editor.CanConfirm,
+                        explicitFrom=editor.SelectedFromSurface?.Limit.Selection,explicitUntil=editor.SelectedSurface?.Limit.Selection,
+                        exactFrom,exactUntil,originalSnapshotUnchanged=unchanged,hasPreview=scene,correctPreview,editor.Status,
+                        focusedName=focused?.Name,focusedType=focused?.GetType().Name,modalActive=host.IsActive,
+                        evidence=evidence.Order().ToArray()});
+                    Write(output,"state.json",new{language,route,phase,label,windowIdentity=WindowIdentity(),
+                        evidence=evidence.Order().ToArray(),transitions});
+                }
+                await Task.Delay(70);
+            }

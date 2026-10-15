@@ -17,6 +17,13 @@ ref = lambda p: dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p))
 freeze = read(stage / 'freeze.json')
 config = next(c for c in freeze['configurations'] if c['configuration'] == configuration)
 outcome = stage / f'full-{configuration.lower()}-1'
+if iteration == 21 and configuration == 'Debug' and (stage / 'full-both-exit.json').exists():
+    suite = read(stage / 'full-both-exit.json')
+    runs = [r for r in suite['configurations'] if r['configuration'] == configuration]
+    assert len(runs) == 1
+    selected = Path(runs[0]['output']).resolve()
+    assert selected in [outcome.resolve(), (stage / 'full-debug-2').resolve()]
+    outcome = selected
 terminal = read(outcome / 'exit.json')
 assert terminal['configuration'] == configuration and terminal['exitCode'] == 0
 assert terminal['actualNativeBinding'] and not terminal['STEP24Retried']

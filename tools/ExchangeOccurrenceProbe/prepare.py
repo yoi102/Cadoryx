@@ -17,7 +17,7 @@ ref=lambda p:dict(path=p.relative_to(ROOT).as_posix(),sha256=sha(p))
 read=lambda p:json.loads(p.read_text(encoding='utf-8-sig'))
 freezePath=args.application_freeze.resolve();freeze=read(freezePath)
 assert freezePath.is_relative_to(ROOT/'artifacts')
-assert freeze['version'] in ('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90')
+assert freeze['version'] in ('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90','8.0.1-preview.91')
 consumer=STAGE/'consumer';published=args.published.resolve()
 assert published.is_relative_to(STAGE)
 for name in ('Program.cs','ExchangeOccurrenceProbe.csproj'):

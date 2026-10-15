@@ -58,7 +58,7 @@ def main():
     stage=args.preparation.resolve().parent;preparation=read(args.preparation)
     freeze=read(checked(preparation['applicationFreeze']))
     assert preparation['sdk']==freeze['version']
-    assert freeze['version'] in ('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90')
+    assert freeze['version'] in ('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90','8.0.1-preview.91')
     for row in preparation['source']+preparation['payload']:checked(row)
     output=args.output.resolve();assert output.is_relative_to(stage) and not output.exists()
     terminals=[]

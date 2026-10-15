@@ -9,7 +9,7 @@ $taskRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $taskPreparation=[IO.Path]::GetFullPath($Preparation)
 $taskStage=Split-Path $taskPreparation -Parent
 $taskPrep=Get-Content $taskPreparation -Raw|ConvertFrom-Json -DateKind String
-if($taskPrep.sdk -cnotin @('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90')){throw 'Unit observer requires an exact qualified local88/89/90 consumer; original87 preparation is historical'}
+if($taskPrep.sdk -cnotin @('8.0.1-preview.88','8.0.1-preview.89','8.0.1-preview.90','8.0.1-preview.91')){throw 'Unit observer requires an exact qualified local88/89/90/91 consumer; original87 preparation is historical'}
 if((Get-FileHash (Join-Path $taskRoot $taskPrep.applicationFreeze.path)).Hash -cne $taskPrep.applicationFreeze.sha256){throw 'Application freeze differs from the compiled consumer source'}
 & 'C:/Users/yoiri/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' (Join-Path $PSScriptRoot 'verify-runtime-ready.py') $taskPreparation $FullVerification $ProviderVerification
 if($LASTEXITCODE -ne 0){throw 'Exact current two-configuration regression and terminal model evidence required'}

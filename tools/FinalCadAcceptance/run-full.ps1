@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([ValidateRange(1,100)][int]$CandidateIteration=1,[switch]$Focused)
+param([ValidateRange(1,100)][int]$CandidateIteration=1,[switch]$Focused,[switch]$RecoverInterruptedDebug)
 $ErrorActionPreference='Stop'
 $taskRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 . (Join-Path $PSScriptRoot 'resolve-stable-dotnet.ps1')
@@ -28,7 +28,20 @@ if($taskFreeze.version -ceq '8.0.1-preview.88'){
 $taskRunLabel=if($Focused){'focused'}else{'full'}
 if(Test-Path (Join-Path $taskStage ($taskRunLabel+'-both-exit.json'))){throw 'Preserve immutable runtime result'}
 $taskRows=@()
-foreach($taskConfig in $taskFreeze.configurations){
+$taskConfigurations=$taskFreeze.configurations
+$taskAttempt=1
+if($RecoverInterruptedDebug){
+ if($Focused -or $CandidateIteration -ne 21){throw 'Recovery is limited to the observed candidate21 Debug interruption'}
+ $taskInterruption=Join-Path $taskStage 'debug1-interruption.json'
+ $taskInterrupted=Get-Content $taskInterruption -Raw|ConvertFrom-Json
+ if($taskInterrupted.state -cne 'ORIGINAL_PROCESSES_AND_SESSION_MISSING_NO_TERMINAL' -or (Test-Path (Join-Path $taskStage 'full-debug-1/exit.json')) -or (Test-Path (Join-Path $taskStage 'full-debug-1/runtime.trx'))){throw 'Exact observed interruption required'}
+ $taskRelease=Get-Content (Join-Path $taskStage 'full-release-1/exit.json') -Raw|ConvertFrom-Json
+ if($taskRelease.exitCode -ne 0 -or !$taskRelease.actualNativeBinding){throw 'Completed original Release required'}
+ $taskRows+=@($taskRelease)
+ $taskConfigurations=@($taskFreeze.configurations|Where-Object configuration -CEQ 'Debug')
+ $taskAttempt=2
+}
+foreach($taskConfig in $taskConfigurations){
  $taskUnrelated=@(Assert-CadNativeConsumersIdle)
  foreach($taskSource in $taskFreeze.candidateSource){if((Get-FileHash (Join-Path $taskFreeze.workspace $taskSource.path)).Hash -cne $taskSource.sha256){throw 'Frozen application input changed'}}
  foreach($taskFile in $taskConfig.payload){if((Get-FileHash (Join-Path $taskConfig.testDirectory $taskFile.path)).Hash -cne $taskFile.sha256){throw 'Frozen test payload changed'}}
@@ -44,7 +57,7 @@ foreach($taskConfig in $taskFreeze.configurations){
   if(!$taskExpectedNames.Count){throw 'Original focused cases missing from frozen discovery'}
   $taskFilter='('+ (($taskClasses | ForEach-Object {'FullyQualifiedName~Cadoryx.Tests.'+$_+'.'}) -join '|') +')&'+$taskFilter
  }
- $taskOutput=Join-Path $taskStage ($taskRunLabel+'-'+$taskConfig.configuration.ToLower()+'-1')
+ $taskOutput=Join-Path $taskStage ($taskRunLabel+'-'+$taskConfig.configuration.ToLower()+'-'+$taskAttempt)
  if(Test-Path $taskOutput){throw 'Preserve immutable config run'}
  $null=New-Item -ItemType Directory -Path $taskOutput
  $taskInfo=[Diagnostics.ProcessStartInfo]::new($taskCompiler.path)

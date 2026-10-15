@@ -15,7 +15,19 @@ assert suite['totalDiscovered']==freeze['expectedTotal'] and suite['executedEach
 native={r['name']:r['sha256'] for r in freeze['native62']}; cases=[]
 assert len(suite['configurations'])==2
 for config in freeze['configurations']:
-    label=config['configuration']; out=STAGE/f'full-{label.lower()}-1'
+    label=config['configuration']
+    runs=[r for r in suite['configurations'] if r['configuration']==label]
+    assert len(runs)==1
+    out=Path(runs[0]['output']).resolve()
+    allowed=[(STAGE/f'full-{label.lower()}-1').resolve()]
+    if iteration==21 and label=='Debug':
+        allowed.append((STAGE/'full-debug-2').resolve())
+        if out==allowed[-1]:
+            interruption=read(STAGE/'debug1-interruption.json')
+            assert interruption['state']=='ORIGINAL_PROCESSES_AND_SESSION_MISSING_NO_TERMINAL'
+            assert not (STAGE/'full-debug-1/exit.json').exists() and not (STAGE/'full-debug-1/runtime.trx').exists()
+            for row in interruption['files']: assert sha(Path(row['path']))==row['sha256']
+    assert out in allowed
     terminal=read(out/'exit.json'); assert terminal['exitCode']==0 and terminal['actualNativeBinding'] and not terminal['STEP24Retried']
     for row in config['payload']: assert sha(Path(config['testDirectory'])/row['path'])==row['sha256']
     tree=ET.parse(out/'runtime.trx').getroot(); ns={'t':tree.tag.split('}')[0].strip('{')}
