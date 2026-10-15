@@ -4,9 +4,13 @@ from datetime import datetime, timezone
 import argparse
 import json
 import shutil
+import sys
 from sdk_package_evidence import inspect_packages, sha
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools/ArtifactRetention'))
+from artifact_storage import require_artifact_storage
+STORAGE = require_artifact_storage(ROOT)
 SDK = ROOT.parent / 'OcctSharp'
 read = lambda p: json.loads(p.read_text(encoding='utf-8-sig'))
 ref = lambda p: dict(path=str(p), sha256=sha(p))
@@ -146,8 +150,8 @@ for line in checksum_rows:
     assert Path(name).name == name
     target = feed_path.parent / name if name.endswith('.nupkg') else refs['checksums'].parent / name
     assert sha(target) == digest
-stage = args.stage.resolve()
-assert stage.is_relative_to(ROOT / 'artifacts') and not stage.exists()
+stage = ROOT / STORAGE.reference(args.stage, artifacts_only=True)
+assert not stage.exists()
 stage.mkdir()
 feed = stage / 'feed'
 feed.mkdir()

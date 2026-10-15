@@ -8,6 +8,10 @@ import json
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(ROOT / 'tools/ArtifactRetention'))
+from artifact_storage import require_artifact_storage
+STORAGE = require_artifact_storage(ROOT)
 read = lambda p: json.loads(p.read_text(encoding='utf-8-sig'))
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest().upper()
 ref = lambda p: dict(path=p.relative_to(ROOT).as_posix(), sha256=sha(p))
@@ -15,8 +19,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--stage', type=Path, required=True,
                     help='Existing stage with discovery-Release.log and discovery-Debug.log')
 args = parser.parse_args()
-stage = args.stage.resolve()
-assert stage.is_relative_to((ROOT / 'artifacts').resolve()) and stage.is_dir()
+stage = ROOT / STORAGE.reference(args.stage, artifacts_only=True)
+assert stage.is_dir()
 output = stage / 'additional-discovery.json'
 assert not output.exists(), 'Preserve every prior discovery receipt'
 prior_path = ROOT / 'artifacts/af-final87-21/freeze.json'

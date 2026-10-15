@@ -6,6 +6,9 @@ import json, hashlib, sys
 iteration=int(sys.argv[1]) if len(sys.argv)==2 else 1
 assert 1<=iteration<=100
 ROOT = Path(__file__).resolve().parents[2]; STAGE = ROOT/f'artifacts/af-final87-{iteration}'
+sys.path.insert(0, str(ROOT / 'tools/ArtifactRetention'))
+from artifact_storage import require_artifact_storage
+STORAGE = require_artifact_storage(ROOT)
 read = lambda p: json.loads(p.read_text(encoding='utf-8-sig'))
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest().upper()
 files = lambda p: [dict(path=f.relative_to(p).as_posix(),sha256=sha(f)) for f in sorted(p.rglob('*')) if f.is_file()]

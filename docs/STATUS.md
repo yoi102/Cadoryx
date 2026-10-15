@@ -4,7 +4,7 @@
 
 本轮实际进展：[F4材料检查](../capability-evidence/diagnostics/f4-material91/verification.json)两配置各5控制通过，三段真实往返各5实例材料匹配，actual62/13准确；原PMI/单位/层级限制保持。[解析From生命周期](../capability-evidence/diagnostics/af-final87/candidate21-analytic-lifecycle-verification.json)两配置各0/27通过、27失败，均在现有只支持Bézier/BSpline的原始系数检查处拒绝，文档/资产/代次保持。原首轮缺少System.IO导入的编译失败保留，第二轮仅补显式导入、两配置零警告/错误；未改公差或把拒绝计为通过。解析支持继续实现，未纳入STEP24延期。
 
-**当前用户正在手动删除旧 artifacts，自动清理及 A–F 重作业已停止。** 手动清理锁在 artifacts 外保留；现在仅完成工具、文档和 Temp 夹具验证，不创建真实 G 目录/联接或恢复构建。后续配置为 `G:\proCache\Cadoryx`，当前未检测到可用 G 盘；见[存储与恢复说明](ARTIFACT_STORAGE.md)。SDK92资格仍失败，没有接收新包。
+**当前尚未收到用户手动删除结束的状态，自动清理及 A–F 重作业保持停止。** 手动清理锁在 artifacts 外保留；现在仅完成工具、文档和 Temp 夹具验证，不创建真实 G 目录/联接或恢复构建。后续配置为 `G:\proCache\Cadoryx`，本轮已能识别G盘；见[存储与恢复说明](ARTIFACT_STORAGE.md)。SDK92资格仍失败，没有接收新包。
 
 ## 当前代码与依赖
 
@@ -42,6 +42,8 @@
 旧批量清理已按用户要求停止。手动删除量未知；不再依据目录消失推算工具删除量。历史独立核对的根批次1–2为124目录/7688文件/12.58GiB逻辑长度，SDK先前为4554文件/约1.21GiB；后续额外根批次未独立汇总，SDK扩大清理阶段未执行Apply。307.147GiB只是清理前快照。此前旧obj/.pyc拒绝记录不被新工具绕过，后来受限native范围成功也不覆盖旧拒绝。
 
 新配置、初始化及按登记build整目录清理工具见[README](../tools/ArtifactRetention/README.md)。未来每个检查点执行Plan/核对/Verify/显式Apply，至少保留每类最新四个、活动/固定及最近通过候选，持久包和证据排除。**新工具的生产初始化和删除尚未执行**；当前只测Temp小夹具，旧二进制清理后重放需恢复/编译。NuGet.Config仍为原local91路径，未声称已恢复包或迁移feed。
+
+后续修复了验收Python的G盘联接路径处理，并给候选准备/冻结、恢复发现、local91接收四入口加存储/手动锁守卫。[10项隔离检查](../capability-evidence/diagnostics/artifact-retention/python-junction-verification.json)通过，未执行CAD构建、接收新包或验收当前载荷。
 
 最近已提交检查点包括 `e9c4b0a`（恢复发现/SDK门禁）、`368afc1`（SDK旧清理核对）、`2c38c53`（307GiB清点）、`46c6c7e`（根native批次1–2实际核对）。清理工具/文档形成下一个独立检查点；本轮未推送。
 

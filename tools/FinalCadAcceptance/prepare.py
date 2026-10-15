@@ -5,6 +5,9 @@ import argparse, hashlib, json, shutil, subprocess, sys, xml.etree.ElementTree a
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools/ArtifactRetention'))
+from artifact_storage import require_artifact_storage
+STORAGE = require_artifact_storage(ROOT)
 parser=argparse.ArgumentParser();parser.add_argument('iteration',type=int,nargs='?',default=1);parser.add_argument('--additional-discovery',type=Path)
 parser.add_argument('--sdk-reception',type=Path)
 parser.add_argument('--raw-projection',type=Path,help='Use an independently recorded projection of the unchanged original provider workflows')
@@ -21,7 +24,7 @@ additional=None;expectedTotal=7192 if iteration==1 else 7194
 feedbackPrior=None
 if args.feedback_prior_freeze:
     assert iteration>=9 and args.sdk_reception and not args.additional_discovery
-    feedbackPrior=args.feedback_prior_freeze.resolve()
+    feedbackPrior=ROOT / STORAGE.reference(args.feedback_prior_freeze, artifacts_only=True)
     priorFeedback=read(feedbackPrior)
     assert priorFeedback['expectedTotal']==7208
     expectedTotal=priorFeedback['expectedTotal']+6
@@ -132,8 +135,8 @@ for name in projects:
     for ref in ET.parse(WORK / name).findall('.//ProjectReference'):
         assert 'OcctSharp' not in ref.attrib['Include'], name
 (WORK / 'CandidateAllProjects.slnx').write_text('<Solution>\n'+''.join(f' <Project Path="{p}"/>\n' for p in projects)+'</Solution>\n',encoding='utf-8')
-projectionPath = args.raw_projection.resolve() if args.raw_projection else ROOT / 'artifacts/f5-lmstudio-completion-integrity-1/raw-source1/projection-verification.json'
-assert projectionPath.is_relative_to((ROOT / 'artifacts').resolve())
+projectionInput = args.raw_projection if args.raw_projection else ROOT / 'artifacts/f5-lmstudio-completion-integrity-1/raw-source1/projection-verification.json'
+projectionPath = ROOT / STORAGE.reference(projectionInput, artifacts_only=True)
 projection = read(projectionPath)
 assert projection['state']=='ORIGINAL_PROVIDER_WORKFLOWS_RAW_RESPONSE_RECORDING_PROJECTION_NOT_RUNTIME'
 assert projection['originalProgramRecoveredByteExactlyByReversingOnlyTwoRecordingReplacements'] is True

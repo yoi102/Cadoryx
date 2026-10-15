@@ -1,0 +1,39 @@
+{
+  "tests": 10,
+  "failures": 0,
+  "errors": 0,
+  "fixtureRoot": "C:\\Users\\yoiri\\AppData\\Local\\Temp\\cadoryx-python-storage-tests-usu7rd5r",
+  "productionArtifactsTouched": false,
+  "actualAcceptanceEntriesExercised": 4,
+  "schema": 1,
+  "sourceWorkingCopy": [
+    {
+      "path": "tools/ArtifactRetention/artifact_storage.py",
+      "sha256": "DE675846F2C47928BFA85D87A9AF8F058F48FF7EC499CEFBDCE0CF63A9C0B200"
+    },
+    {
+      "path": "tools/ArtifactRetention/test_artifact_storage.py",
+      "sha256": "A8F09AA4618F118233A6E2CA7FC9D6C793736F8D04BCBE91499110F5619E55DF"
+    },
+    {
+      "path": "tools/FinalCadAcceptance/prepare.py",
+      "sha256": "42C8338E7FA4BC0A93F7BB71591ED4899230DF521C52FDA063F6E85F82A368CC"
+    },
+    {
+      "path": "tools/FinalCadAcceptance/freeze.py",
+      "sha256": "B9E1CB6A448A6E605D78958DD137E76C9F8BAB411AD1CAB4785D103396EF35D7"
+    },
+    {
+      "path": "tools/FinalCadAcceptance/prepare-recovery-discovery.py",
+      "sha256": "6794F0692136C921CC2CE0D402015F5B1406879F1B3059753C142DB49C5A0CEB"
+    },
+    {
+      "path": "tools/FinalCadAcceptance/receive-sdk91.py",
+      "sha256": "378CA421012083E6A64E7C70051A6FDD2960DCD64F84EB9E3091D7F4805F2300"
+    }
+  ],
+  "applicationBuildOrTestsRun": false,
+  "productionStorageInitialized": false,
+  "manualCleanupLockPreserved": true,
+  "scope": "Pure Python path integration and four real acceptance-entry manual-lock checks in generated Temp checkouts; no SDK/native/CAD execution"
+}

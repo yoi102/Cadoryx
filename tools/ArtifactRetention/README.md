@@ -92,4 +92,10 @@ Apply 再次预检，每个目标前复核保护集合与快照。`.journal.json
 
 2026-10-16 当前工具的43项隔离检查通过，[检查清单与源码SHA](../../capability-evidence/diagnostics/artifact-retention/storage-tools-verification.json)保留结果。没有进行新的生产初始化、删除或应用编译/回归。
 
+Python验收工具需要3.12+，使用 `artifact_storage.py` 先检查手动锁和准确存储，再把物理G路径转换为稳定的 `artifacts/...` 清单引用。不能将 `.resolve()` 得到的G路径直接对C仓库调用 `relative_to`，也不能为兼容联接放开任意子链接。当前候选准备/冻结、恢复发现和local91接收四入口已接入。隔离联接路径及这四个真实入口的手动锁检查共[10项通过](../../capability-evidence/diagnostics/artifact-retention/python-junction-verification.json)：
+
+```powershell
+python -B ./tools/ArtifactRetention/test_artifact_storage.py
+```
+
 `Remove-SupersededNativeOutputs.ps1` 是历史工具，仅处理旧候选 workspace/**/bin/**/occt，必须有完整原 NuGet 包逐一匹配62个DLL。默认索引依赖旧 artifacts/cleanup-20261015-1/plan.json，拒绝联接，不适用新的 G 布局；手动删除后索引也可能不存在。它不是通用目录清理工具，不要为复用旧计划放松其守卫。未来使用上述登记流程。
