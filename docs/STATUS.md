@@ -4,7 +4,7 @@
 
 本轮实际进展：[F4材料检查](../capability-evidence/diagnostics/f4-material91/verification.json)两配置各5控制通过，三段真实往返各5实例材料匹配，actual62/13准确；原PMI/单位/层级限制保持。[解析From生命周期](../capability-evidence/diagnostics/af-final87/candidate21-analytic-lifecycle-verification.json)两配置各0/27通过、27失败，均在现有只支持Bézier/BSpline的原始系数检查处拒绝，文档/资产/代次保持。原首轮缺少System.IO导入的编译失败保留，第二轮仅补显式导入、两配置零警告/错误；未改公差或把拒绝计为通过。解析支持继续实现，未纳入STEP24延期。
 
-SDK已按[原grant显式返还](../artifacts/d8-authored-unit-sdk-grant1/return.json)，根已复核零作业并恢复qualified91验证；92资格仍失败、没有接收新包。
+SDK已按[原grant显式返还](../artifacts/d8-authored-unit-sdk-grant1/return.json)，根已复核零作业并恢复qualified91验证；当前两配置根发现完成后，另给SDK约5分钟旧缓存清理审计间隙，根新编译/原生受cleanup grant的显式返还门禁保护。92资格仍失败、没有接收新包。
 
 ## 当前代码与依赖
 
@@ -32,7 +32,7 @@ SDK已按[原grant显式返还](../artifacts/d8-authored-unit-sdk-grant1/return.
 ## 下一步与未验收项
 
 1. SDK诊断原CY失败并完成全部Main/Cold、两配置、原生/API/ABI、公共消费者、样例及本地14包资格；明确返还全部资源。返还和资格成功分开核对。
-2. 先继续用qualified91验证当前源码，不等待92资格。实际发现须保留原7358名称/次数及新增7项恢复用例，预期7365；当前尚未执行发现。构造新候选完成两配置完整回归后重跑原八轮模型，保留原预算；92通过并独立接收后再更新根依赖、31锁与运行清单。
+2. 先继续用qualified91验证当前源码，不等待92资格。根两配置构建零警告/错误，实际发现7365，原7358名称/次数及新增精确7项保持；第22候选已冻结1606来源/54项目，候选构建和完整回归尚未运行。完成后重跑原八轮模型，保留原预算；92通过并独立接收后再更新根依赖、31锁与运行清单。
 3. D8解析From27两配置全部失败，需要扩展解析面完整分支/材料证明；不能删除系数守卫后直接声称支持。显式单位夹具仍等待合格writer包。F4材料比较及五控制已两配置通过，但不证明装配/面身份、单位、PMI等价，见[F4](F4_MEASURED_EXCHANGE.md)。
 4. D6完整36窗口矩阵仍只有历史2/36；当前From36、恢复24、主壳36等观察器虽已编译，实际窗口、IME、材质UI、当前性能及物理输入/显示仍待按确切载荷验收。开始桌面输入前提示用户。
 5. [A–F跟踪](AF_IMPLEMENTATION_TRACKER.md)及[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)保留全部原范围。历史已验子批A4/B17/C5/D5/E4/F5g不等于六大批完成。

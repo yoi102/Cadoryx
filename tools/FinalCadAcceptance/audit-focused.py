@@ -26,7 +26,7 @@ if iteration >= 4:
 if iteration >= 6:
     classes.update({'DrawingInspectionTypeFeedbackTests','ExchangeOccurrenceSemanticTests','ExchangeMeasurementTests'})
 preparation=read(STAGE/'preparation.json')
-if 'feedbackPriorFreeze' in preparation or 'sdkUpgradeFrom' in preparation:
+if 'feedbackPriorFreeze' in preparation or 'sdkUpgradeFrom' in preparation or 'recoveryPriorFreeze' in preparation:
     classes.add('AgentLatestToolFeedbackRetentionTests')
     assert sum(n.startswith('Cadoryx.Tests.AgentLatestToolFeedbackRetentionTests.')
         for n in freeze['configurations'][0]['discoveredNames'])==preparation['additionalFeedbackCaseCount']==6

@@ -1,5 +1,16 @@
 function Assert-CurrentSdkNativeReturn {
  param([string]$TaskRoot)
+ $taskCleanupGrant=Join-Path $TaskRoot 'artifacts/sdk-cleanup-idle-slot1/grant.json'
+ if(Test-Path -LiteralPath $taskCleanupGrant){
+  $taskCleanupReturn=Join-Path $TaskRoot 'artifacts/sdk-cleanup-idle-slot1/return.json'
+  if(!(Test-Path -LiteralPath $taskCleanupReturn)){throw 'Root idle for SDK cleanup; explicit grant-bound return required before compile/native/window/model/performance'}
+  $taskCleanup=Get-Content -LiteralPath $taskCleanupReturn -Raw|ConvertFrom-Json
+  if(!$taskCleanup.explicitReturn -or !$taskCleanup.rootMayResume -or
+   $taskCleanup.PSObject.Properties.Name -cnotcontains 'relatedJobs' -or $taskCleanup.relatedJobs -ne 0 -or
+   !$taskCleanup.grant -or !$taskCleanup.grant.path -or
+   [IO.Path]::GetFullPath($taskCleanup.grant.path) -cne [IO.Path]::GetFullPath($taskCleanupGrant) -or
+   $taskCleanup.grant.sha256 -cne (Get-FileHash -LiteralPath $taskCleanupGrant).Hash){throw 'Cleanup return must cover exact grant and zero jobs'}
+ }
  $taskUnitGrant=Join-Path $TaskRoot 'artifacts/d8-authored-unit-sdk-grant1/grant.json'
  if(Test-Path -LiteralPath $taskUnitGrant){
   $taskUnitReturn=Join-Path $TaskRoot 'artifacts/d8-authored-unit-sdk-grant1/return.json'

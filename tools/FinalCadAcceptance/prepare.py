@@ -169,6 +169,9 @@ elif additional is not None and expectedSdk=='8.0.1-preview.91':
     record['recoveryPriorFreeze']=additional['priorFreeze']
     record['additionalRecoveryCaseCount']=7
     record['sourceSdkVersion']=sourceSdkVersion
+    inheritedFeedback=sum(n.startswith('Cadoryx.Tests.AgentLatestToolFeedbackRetentionTests.') for n in priorFreeze['configurations'][0]['discoveredNames'])
+    assert inheritedFeedback==6
+    record['additionalFeedbackCaseCount']=inheritedFeedback
 if feedbackPrior:
     record['feedbackPriorFreeze']=dict(path=feedbackPrior.relative_to(ROOT).as_posix(),sha256=sha(feedbackPrior))
     record['additionalFeedbackCaseCount']=6
