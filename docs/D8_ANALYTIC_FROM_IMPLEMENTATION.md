@@ -91,6 +91,8 @@ SDK请求的两份exact general Line夹具已在tracked测试输入及G冻结快
 
 SDK报告Main完整Release Runtime为2473执行、2454通过、19失败、零跳过；19项记录为 `BatchAUDesktopCapture.CaptureFrame` 的 `0x887A0027` DXGI Acquire超时；原日志未记录成功帧数，不能断言发生于首帧或一定为锁屏原因。原失败/原用例和预算保留，桌面状态确认后重验；尚未计为完整Runtime通过，也不属于用户延期的STEP24。SDK继续Cold及无桌面检查，应用保持91，等待完整SDK资格、最终14包及显式资源返还。
 
+随后两项原CY变体按原断言/预算做了[定向取帧诊断](../capability-evidence/diagnostics/af-final87/sdk93-cy-first-acquire-diagnostic.json)：共5项，3份原生身份/buffer控制通过、2项CY失败、0跳过，退出1。根独立核对TRX/Acquire JSONL：两个CY均在session1的attempt1超时，成功取得和完成帧数均0，故仅本轮明确首次无帧；不能据此改写原19项阶段。本轮没有缓存图像可用，缓存协议没有替代像素验收。Default桌面、visible且未cloaked窗口及attached DISPLAY1只描述抽样软件状态，不证明物理亮屏或根因；84实际模块与保留完整清单及磁盘逐一匹配。相同条件下停止重复窗口，不运行完整矩阵；SDK继续独立的无桌面输入工具准备，完整资格仍未通过。
+
 ## 尚未完成的接入及验收
 
 - 独立G快照af-direct-001已使用local91、稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误；数学专项实际36/36通过，零失败/跳过。这些不是原解析27生命周期或原严格STEP延期24项。覆盖完整区域、Near/Far、反向方向、原始Form/尺度、轴向圆柱、相切/平行/奇异、不确定矩阵、局部通过但整体交叉、端盖错分支、sqrt二进制极值、闭合端点误导、投影退化及参数相位变化。

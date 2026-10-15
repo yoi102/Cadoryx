@@ -41,6 +41,8 @@ SDK持有 `cadoryx-analytic-owner-direct-g-001` 独占lane，候选Preview.93/AB
 
 SDK报告Main Release完整Runtime2473中2454通过/19 DXGI Acquire超时失败（成功帧数未记录，首帧归因未证实）/0跳过，桌面状态与重验仍待完成，Cold/headless继续。**没有接收最终93包、切换应用或宣布A–F完成。**
 
+随后[两CY定向诊断](../capability-evidence/diagnostics/af-final87/sdk93-cy-first-acquire-diagnostic.json)实际5项中3通过/2失败/0跳过；根复核真实TRX、退出1和两份Acquire记录，均为首次attempt1、success0、completed0，未以缓存通过。本轮两个CY的首次无帧已证实，不能倒推原19失败的阶段。84实际模块哈希匹配；抽样窗口Default/visible/未cloaked及输出attached不能证明显示器亮屏或根因。相同条件下不重复窗口，完整资格继续等待真实桌面条件确认；无桌面工具准备可继续。
+
 ## 下一步与未验收项
 
 1. 继续通过独立G物理路径推进A–F；精确local91包与官方10.0.401已恢复，资源状态重新保存在 `.local/sdk-coordination`，旧入口保持锁定。手动删除结束后另按[恢复顺序](ARTIFACT_STORAGE.md)核对并建立联接，不静默切公共包。SDK完成新原始解析/边界owner、实际投影及完整资格，并明确返还资源；返还与资格成功分开核对。
