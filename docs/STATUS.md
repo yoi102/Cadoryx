@@ -39,6 +39,8 @@ SDK已按[原grant显式返还](../artifacts/d8-authored-unit-sdk-grant1/return.
 
 ## 提交与清理
 
+2026-10-16 本次SDK侧旧缓存清理已[独立核对](../capability-evidence/diagnostics/artifact-retention/sdk-cleanup-observation.json)：4554份文件实际不存在，释放1300192841bytes（约1.21GiB），完整结果与计划SHA一致，121份引用回执不变。该清理发生在OcctSharp仓库，未触碰Cadoryx此前被拒绝的目标；Cadoryx本仓库实际删除仍为0。两仓库各有固定清理工具；当前任务恢复前继续等待清理间隙明确返还。
+
 近期本地提交：`3a9af83`（local91/FromUntil）、`7b993ad`（候选21完整资格）、`3f99d0c`（恢复源码）、`6a77685`（能力查询记录）、`bf503bf`（92门禁/F4材料比较源码）、`5c0d87b`（新发现清单核验）。这些提交未推送。
 
 artifacts在2026-10-15清点约293.8GiB，数字是当时快照。[旧缓存清单](../artifacts/cleanup-20261015-1/plan.json)预计净释放7.83GiB并保留105份唯一原包；批量和单一旧obj目录删除均被自动审批以`blocked by policy`拒绝，本轮连仅21个.pyc的目录也被同样拒绝，实际删除0。固定工具已完成：对旧候选1实际Plan/Verify通过62个目录/3844个DLL/6.29GiB重复输出，保留最新四候选，未调用Apply；计划量不等于释放量。用户允许按文件夹清理及固定工具，审批拒绝不得绕过。当前验收产物、本地包、源代码、模型、失败/TRX/截图证据需保留。
