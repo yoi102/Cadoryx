@@ -63,6 +63,10 @@ SDK随后保存 `c0aa37a` 的完整原始boundary owner生成器输入，以及 
 
 后续SDK已提供候选 `OriginalAnalyticBoundaryContext.Project` / `OriginalAnalyticBoundaryProjection` 的具体记录签名，保留SourceOccurrenceIndex、源身份、实际椭圆getters、Phase、原始/native区间及全域误差。`drafts/OriginalProjectedConicProofReader.cs` 按该接口读取同一owner的记录，以调用方请求的投影frame独立校验，另有实际Cylinder及foreign owner拒绝测试草稿。新reader和该原生测试仍排除在local91构建之外，仅通过语法检查；待合格SDK包做真实消费者编译和native运行。SDK曾显式短时归还lane供上述29项数学检查，根结束并核对零作业后已明确交回，没有与SDK重作业并发。
 
+`drafts/OriginalProjectedLineProofReader.cs` 补齐同一候选接口的直线消费：绑定原始line/trim/combined位置与投影owner；原始位置对world-line参数的缩放观测不被误作投影参数。实际复制原生曲线后读取完整degree1非有理BSpline的两pole、两knot、重数与权重，逐位核对owner getter及原始有限区间；独立检查全区间非零速度，再复用完整仿射系数投影证明。Cylinder测试草稿现在要求2条Line及2条Conic全部通过，未知类型不能continue丢行。**本轮只解析该reader及测试源码，零语法错误；未编译或调用新owner，也没有生产接入或新增通过计数。** SDK仍在独占vcpkg实际恢复阶段，根不并发重作业。
+
+最终建边还要用现有 `GetEdgeCurveSnapshot` 检查实际BRep范围/方向，不能把传给 `ModelingBuilders.Edge` 的NativeFirst/Last当成最终范围证据。周期曲线可能被建边器规整；尚未证明的周期移位不能暗中接受。以上reader不替代该门禁或完整outer/hole/material验证。
+
 ## 尚未完成的接入及验收
 
 - 独立G快照af-direct-001已使用local91、稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误；数学专项实际36/36通过，零失败/跳过。这些不是原解析27生命周期或原严格STEP延期24项。覆盖完整区域、Near/Far、反向方向、原始Form/尺度、轴向圆柱、相切/平行/奇异、不确定矩阵、局部通过但整体交叉、端盖错分支、sqrt二进制极值、闭合端点误导、投影退化及参数相位变化。
