@@ -1,6 +1,12 @@
 # 当前状态
 
-2026-10-15 阶段提交说明：当前生产 local91、FromUntil 和工具反馈保留改动以 Release 全量 7334/7334、两配置专项各 325/325 及两配置构建为检查点；原Debug全量在环境更新后进程/会话均消失，约6450日志记录但无TRX/退出收据，原因unknown；[中断现场](../artifacts/af-final87-21/debug1-interruption.json)保留，不计通过。Debug独立完整第二轮已7334/7334通过，零失败/跳过，原精确filter/载荷及24延期保持，Release未重跑；[两配置完整审计](../capability-evidence/diagnostics/af-final87/candidate21-full-verification.json)通过，后续曲线探针已进入实际运行。A–F 未完成，圆形/环形/孔内岛18项两配置已进入实际运行；首Release已有圆盘、圆环和孔内岛正例通过，完整结果待审计。原工程图/工作区实际八轮模型流程继续由存活协调进程串行等待曲线终态，尚未运行，不计为通过。窗口验证继续；[新增From窗口36项](../artifacts/d8-from-window-source3/source-preparation.json)已单独准备，使用当前Release真实保存的Bezier/BSpline两夹具，区分新建拒绝和编辑冻结说明，最终Near要求非过期。观察器两配置编译已串行排在外部交换终态后；未编译、未实窗、未输入，不替代原D6矩阵。F4入口已接入精确local91；[源码准备及旧90错配拒绝](../artifacts/f4-occurrence-external91-1/source-compatibility-verification1.json)已核对，14包/13托管/62原生一致。91独立消费者发布及三阶段外部往返已串行排在模型实际终态后，尚未编译或运行；不代表显式单位writer交付或互操作完成。按最新授权已检查 artifacts（293.8GiB），旧缓存清单预计净释放7.83GiB，原包已保留；批量删除和随后单一旧obj（37文件/22MiB）删除均被自动审批以 blocked by policy 拒绝，实际未删除。当前候选、本地 SDK feed、待验源码和验收/失败证据保留。仅原严格 STEP24 和 G 延期。
+2026-10-15 当前：A–F继续，尚未完成。检查点7b993ad的第21候选两配置完整各7334/7334、精确24未执行；[曲线FromUntil两配置各18/18](../capability-evidence/diagnostics/af-final87/candidate21-curved-lifecycle-verification.json)已独立核对全部36场景及actual62。原实际模型工程图2/8、工作区5/8均因1024输出截断失败，原始HTTP与资产0结果保留；91外部交换三阶段观测及From窗口观察器两配置编译已完成，完整互操作和实际窗口仍未验收。
+
+根新源码已加入有能力确认的推理截断恢复：[两配置各47项及原40保留](../capability-evidence/diagnostics/f5-reasoning-recovery/verification.json)通过；原失败请求仅增加reasoning_effort=none后实际40 token给出合法contract，未执行工具。恢复仅占原一次额度，在受影响用户轮内保持直接响应，下轮恢复默认；8192上下文/1024输出/16工具轮/4分钟保持。新源码完整回归及实际八轮尚未运行，不能用旧21通过替代。
+
+[独立单位writer时段](../artifacts/d8-authored-unit-sdk-grant1/grant.json)已授予OcctSharp会话，仅以已接收source-preparation2在qualified91上生成/验证/本地打包，不混整体迁移、不公开发布。返回前根停止编译、原生、模型、窗口及性能作业，只做源码/只读工作；当前应用包仍91。解析From27项另已准备源码，未编译/运行。
+
+阶段提交已完成；artifacts约293.8GiB，已保留必要原包并拟定净释放7.83GiB清单。批量及单一旧obj删除均被自动审批以blocked by policy拒绝，实际未删除。仅原严格STEP24与G延期，清理仍待可执行方式；下方保留各历史时点，不作为新源码通过声明。
 
 2026-10-15 当前：A–F继续，尚未完成。生产local91的FromUntil已接入；Release扩大353、共享/旧Until8、生产30及负向6均通过，Debug扩大379/379通过，零失败/跳过（这些结果有重叠，不相加）。新增面域不足12项最初均因错误类型失败，适配层保留原证明原因转为标准校验后，两配置各12/12、每配置12次actual62/managed13及原失败已[独立核对](../artifacts/d8-product91-rejection-audit1/verification.json)。第21候选冻结1596来源/54项目，根两配置发现7358，原7262及第20候选7346名称/次数完整保留，新增累计96；第21候选两配置54项目构建零警告/错误、精确13/62载荷及各325专项均已独立通过；[第21候选Release配置完整7334/7334](../capability-evidence/diagnostics/af-final87/candidate21-full-release-verification.json)已独立核对：零失败/跳过，实际7358发现减原精确24的名称/次数、冻结载荷和actual62一致；Debug第二轮完整7334/7334通过，两配置完整审计已通过，原中断现场保留，精确24未运行。当前模型/窗口/性能待验。圆形/环形/孔内岛18项两配置已进入实际运行，完整结果待独立审计；已独立接收SDK91解析边界/单位API核对的22个来源；显式源单位writer的6维护输入/16资格对及原21操作已独立接收，应用新单位夹具源码另备；均未生成、编译、运行或打包。仅原STEP24、第7批和清理延期。以下段落按各自历史时点阅读。
 

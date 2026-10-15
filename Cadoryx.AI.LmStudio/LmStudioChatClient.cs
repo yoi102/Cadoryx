@@ -44,6 +44,8 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         if (string.IsNullOrWhiteSpace(request.Model))
             throw new InvalidOperationException("Select an LM Studio model before sending a message.");
 
+        var directRecovery = request.PreferDirectResponseForRecovery && request.Tools.Count > 0 &&
+            await SupportsDisabledReasoningAsync(request.Endpoint, request.Model, cancellationToken).ConfigureAwait(false);
         var payload = new ChatCompletionRequestPayload(
             request.Model,
             request.Messages.Select(CreateMessagePayload).ToArray(),
@@ -53,7 +55,8 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             request.Tools.Count == 0 ? null : "auto",
             Math.Clamp(request.Temperature, 0, 2),
             Math.Clamp(request.MaxOutputTokens, 1, 32768),
-            Stream: false);
+            Stream: false,
+            ReasoningEffort: directRecovery ? "none" : null);
 
         using var response = await httpClient.PostAsJsonAsync(
             BuildEndpoint(request.Endpoint, "chat/completions"),
@@ -82,7 +85,8 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         {
             throw new AiResponseTruncatedException(
                 "LM Studio reached a token limit before completing the response. " +
-                "No tool calls from this incomplete response were accepted.");
+                "No tool calls from this incomplete response were accepted.",
+                ReasoningDominatedBudget(root, request.MaxOutputTokens));
         }
 
         var content = message.TryGetProperty("content", out var contentElement) &&
@@ -191,6 +195,41 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         return value.EnumerateObject().Any(property => !names.Add(property.Name));
     }
 
+    private static bool ReasoningDominatedBudget(JsonElement root, int maximumOutputTokens) =>
+        root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object &&
+        usage.TryGetProperty("completion_tokens", out var completed) && completed.ValueKind == JsonValueKind.Number && completed.TryGetInt32(out var count) &&
+        count >= Math.Clamp(maximumOutputTokens, 1, 32768) &&
+        usage.TryGetProperty("completion_tokens_details", out var details) && details.ValueKind == JsonValueKind.Object &&
+        details.TryGetProperty("reasoning_tokens", out var reasoning) && reasoning.ValueKind == JsonValueKind.Number && reasoning.TryGetInt32(out var tokens) &&
+        tokens > 0 && tokens <= count && tokens >= count / 2d;
+
+    private async Task<bool> SupportsDisabledReasoningAsync(string endpoint, string model, CancellationToken cancellationToken)
+    {
+        var normalized = endpoint.Trim().TrimEnd('/');
+        // Native metadata shares the configured endpoint prefix; do not guess
+        // another server or issue a completion with an unsupported setting.
+        if (!normalized.EndsWith("/v1", StringComparison.OrdinalIgnoreCase)) return false;
+        try
+        {
+            using var response = await httpClient.GetAsync(BuildEndpoint(normalized[..^3], "api/v1/models"), cancellationToken).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode) return false;
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+            if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.TryGetProperty("models", out var models) || models.ValueKind != JsonValueKind.Array) return false;
+            var matches = models.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.Object &&
+                item.TryGetProperty("loaded_instances", out var instances) && instances.ValueKind == JsonValueKind.Array &&
+                instances.EnumerateArray().Any(instance => instance.ValueKind == JsonValueKind.Object &&
+                    instance.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String && id.GetString() == model)).ToArray();
+            return matches.Length == 1 && matches[0].TryGetProperty("capabilities", out var capabilities) && capabilities.ValueKind == JsonValueKind.Object &&
+                capabilities.TryGetProperty("reasoning", out var reasoning) && reasoning.ValueKind == JsonValueKind.Object &&
+                reasoning.TryGetProperty("allowed_options", out var options) && options.ValueKind == JsonValueKind.Array &&
+                options.EnumerateArray().Any(option => option.ValueKind == JsonValueKind.String && option.GetString() == "off");
+        }
+        catch (HttpRequestException) { return false; }
+        catch (JsonException) { return false; }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
+    }
+
     private static Uri BuildEndpoint(string endpoint, string relativePath)
     {
         var normalized = string.IsNullOrWhiteSpace(endpoint)
@@ -251,7 +290,8 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         [property: JsonPropertyName("tool_choice")] string? ToolChoice,
         [property: JsonPropertyName("temperature")] double Temperature,
         [property: JsonPropertyName("max_tokens")] int MaxTokens,
-        [property: JsonPropertyName("stream")] bool Stream);
+        [property: JsonPropertyName("stream")] bool Stream,
+        [property: JsonPropertyName("reasoning_effort")] string? ReasoningEffort);
 
     private sealed record ChatMessagePayload(
         [property: JsonPropertyName("role")] string Role,

@@ -1,0 +1,663 @@
+{
+  "recordedUtc": "2026-10-15T14:22:57.584996+00:00",
+  "state": "CURVED_FROMUNTIL_ACTUAL_LIFECYCLE_OUTCOMES_AUDITED",
+  "freeze": {
+    "path": "artifacts/af-final87-21/freeze.json",
+    "sha256": "E817F74F11D87E74356B7FE7BB4F68B872721CB3D23FA37B9EB42E463FB87D01"
+  },
+  "sourcePreparation": {
+    "path": "artifacts/d8-product91-curved-lifecycle1/source-preparation1.json",
+    "sha256": "749EB8530A42CEF63BEACBD8D62CE06160705AECBE60BA33D93458E8E685EAD8"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "terminal": {
+        "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/exit.json",
+        "sha256": "C1A2639BB4A9393D1BB1627C10E9850297AE31813331A08F504A30F3E0C6D07D"
+      },
+      "trx": {
+        "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/curves.trx",
+        "sha256": "D4299736B78CF04ACAA237FB68253508503F6DA0CCCA00B59D90EF407430D708"
+      },
+      "cases": [
+        {
+          "case": [
+            0,
+            false,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-False-annulus-d379afd1b29347658d204f75054d5664/result.json",
+            "sha256": "44DFE1425BD7E09D4613CA7FB077158ABF1B1398320A885E82969C581C562774"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-False-annulus-d379afd1b29347658d204f75054d5664/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            false,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-False-disk-517af2b5bbb142aabc2416e29beaf56d/result.json",
+            "sha256": "C7728BDC38F33C7D09C8982243B9BD8263A1C7AA46C22859035ADF908E21CA87"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-False-disk-517af2b5bbb142aabc2416e29beaf56d/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            false,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-False-island-e6fffe0ac6de4a7e8e7d04f9fe967068/result.json",
+            "sha256": "DC826ADC31B218022A4D7DFFFE1EB5C2068BEFD3236E6ABF8BFE5DC50227E9DD"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-False-island-e6fffe0ac6de4a7e8e7d04f9fe967068/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            true,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-True-annulus-79a7704cbe714d4d9981df4d91e5b27e/result.json",
+            "sha256": "A2690E331D74695662F5ABCD065E871C64F9F251B21E3717CB8F809DCFFEB922"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-True-annulus-79a7704cbe714d4d9981df4d91e5b27e/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            true,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-True-disk-f9380e9883274b7fa29bab9d7cd9ddf1/result.json",
+            "sha256": "9A4FC0FD85D5E06B243554F99A3AE178CB8D25E21C64C21CB65CCB079D9C32A2"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-True-disk-f9380e9883274b7fa29bab9d7cd9ddf1/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            true,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-True-island-4e20cd5a011540b0ba82ec971044c4fb/result.json",
+            "sha256": "EDAFBBB27D29D854B459FE98BE52650F564A723BF19D279E09241F15A3839C7F"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/0-True-island-4e20cd5a011540b0ba82ec971044c4fb/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            false,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-False-annulus-bc45489afe1c4639bd7881a2727c4b69/result.json",
+            "sha256": "E9EE172A3B6F6C75702E0EE6082DE95AC30CF35A4BCFE49DEECE103B9EB41C28"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-False-annulus-bc45489afe1c4639bd7881a2727c4b69/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            false,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-False-disk-cda00c20b84b4f1cb78b36f4596e00df/result.json",
+            "sha256": "493FB6D48BAADECBCA0F336D50637B00FFEE3DB35D3ED19DD8167F5C1E4BA32A"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-False-disk-cda00c20b84b4f1cb78b36f4596e00df/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            false,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-False-island-3167bc5631a24f4ca1b0a01b7eeafbe5/result.json",
+            "sha256": "A5BE28AF617DBB2DA74787EBD2227B4910E2C5933CB2EC160F20F162491D8832"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-False-island-3167bc5631a24f4ca1b0a01b7eeafbe5/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            true,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-True-annulus-1681f15123df4b358714a8bc1c6dae01/result.json",
+            "sha256": "37F6724934B6A7109C6882FD4A9BCCC4B5F7EC652CC3BBFA9AFE780D1439755D"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-True-annulus-1681f15123df4b358714a8bc1c6dae01/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            true,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-True-disk-be57165658134f26a951ffa629edba43/result.json",
+            "sha256": "7936EC07CC26177A80394355B6632F2943F2F4E54B754B2ACEEED963A57489AB"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-True-disk-be57165658134f26a951ffa629edba43/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            true,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-True-island-5733a9d6e79644f2b14ba9f0d7487862/result.json",
+            "sha256": "01E9222912040619834D08B92245B7CAAC4824F534695786F59ACDA93594E21D"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/1-True-island-5733a9d6e79644f2b14ba9f0d7487862/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            false,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-False-annulus-f46bba175a694d3bbfed0aa01dfe8b35/result.json",
+            "sha256": "0FF7C70433DDFF1573CDE52612B28542E785E8819682C7564E5A6B68496E4B65"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-False-annulus-f46bba175a694d3bbfed0aa01dfe8b35/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            false,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-False-disk-4966be77a4684ea8a61220b7f07cd7ad/result.json",
+            "sha256": "F2C39505314E07A0892A7FC3A071ED08D1A8F45919F5A8895CC3541D95746AF8"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-False-disk-4966be77a4684ea8a61220b7f07cd7ad/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            false,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-False-island-5a2cfdda95874e2f93d6470cf4dbc9fe/result.json",
+            "sha256": "118E67EF89FCB44D2B8E71BD968E5865ED64F781831EF732B05025C6826F5EC7"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-False-island-5a2cfdda95874e2f93d6470cf4dbc9fe/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            true,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-True-annulus-10949667f5124d9f811b0969fe850759/result.json",
+            "sha256": "B8DC5B6DBA6EAEA029973CE401E5FFFAD18F6ED15540DCEDF7FA7D9402192BCB"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-True-annulus-10949667f5124d9f811b0969fe850759/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            true,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-True-disk-e80f5853fa124bad8c2d20981091ead8/result.json",
+            "sha256": "1A0D9ADAA22289CE397FC21B3C34375F86205E13500339F5C3B7C585564DDA30"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-True-disk-e80f5853fa124bad8c2d20981091ead8/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            true,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-True-island-6c6ced1c229740608f237f03f9e8ce9a/result.json",
+            "sha256": "710F65E5BBB6830FA93374DEC091833A07AE2AD02F659988F82B9CE32B550895"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-release-1/2-True-island-6c6ced1c229740608f237f03f9e8ce9a/actual-native.json",
+            "sha256": "7178B385C233B49FE2484B209CBD3313E54D51F5B886E054451E5A68F89958A7"
+          },
+          "error": null
+        }
+      ]
+    },
+    {
+      "configuration": "Debug",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "terminal": {
+        "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/exit.json",
+        "sha256": "7D799F0F114B437578C01212E164CAF34FC71487B1CDF18098F18F8C2573EB24"
+      },
+      "trx": {
+        "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/curves.trx",
+        "sha256": "FA756ADA5356B27538505D0F86E9E927A335F7BBB7D475C3C182655AE1FFDA7A"
+      },
+      "cases": [
+        {
+          "case": [
+            0,
+            false,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-False-annulus-c115a653541349b3946d35896249b137/result.json",
+            "sha256": "A2152AC9817B8CCC7D50E2BF3A0A08FED302AE8F2C057C9F4ED57A7E373DA559"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-False-annulus-c115a653541349b3946d35896249b137/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            false,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-False-disk-7a5c212f19d94362a004836038ced30c/result.json",
+            "sha256": "76EDA957072D455E4116A26A3CFA39678C262F001AE4DBD9EECCEC03E931240A"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-False-disk-7a5c212f19d94362a004836038ced30c/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            false,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-False-island-c8ad016d188d4dc9b726607965b57bf8/result.json",
+            "sha256": "257DAAA5116FBA05625CAD800314DFBDFD59A98CAEB0CA55F3EDF7F5DCA6E831"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-False-island-c8ad016d188d4dc9b726607965b57bf8/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            true,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-True-annulus-ab43f11febd742d2931ff230d4849647/result.json",
+            "sha256": "AF35C41A0E73966F86B5033D152FC99AD07F8739561B112A26C4E36C6E1BDC69"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-True-annulus-ab43f11febd742d2931ff230d4849647/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            true,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-True-disk-fb72fd8a70f6488f89e21d92416538fb/result.json",
+            "sha256": "DE9639CF29EDE30E42CB9F6A93C95C3EA20D2E8BA563C98B6973EBC5B7AFDED5"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-True-disk-fb72fd8a70f6488f89e21d92416538fb/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            0,
+            true,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-True-island-cc31568013f94f92b1870b59aeb94e1c/result.json",
+            "sha256": "ADA875C2A751F76B6CD291F765115750070918A89CA2FA7CF423B36EC1C26C88"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/0-True-island-cc31568013f94f92b1870b59aeb94e1c/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            false,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-False-annulus-7da2934e2cd346d9b4420352216f110f/result.json",
+            "sha256": "997505600606A5F968FD9E8A63E9CA2932F7075518CF8B7FD368B4C010E15DD1"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-False-annulus-7da2934e2cd346d9b4420352216f110f/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            false,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-False-disk-95c082d3dcb340ac994949cc8e9a84e3/result.json",
+            "sha256": "2D5B5AC88AAA482C1FDCA0A9FE1FF9D5B8B938743A9C8BD6DF09F6C8D1B6DC2A"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-False-disk-95c082d3dcb340ac994949cc8e9a84e3/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            false,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-False-island-617fea14f875486c97e7bd41415b2463/result.json",
+            "sha256": "AB1CC19AED99A9E688D93B866184AAA67854ADC9D731AD8B42D5CD716CA84BE1"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-False-island-617fea14f875486c97e7bd41415b2463/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            true,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-True-annulus-596287dba503437989e912780365b64e/result.json",
+            "sha256": "2A452E3FCB269D957C139E52D8C4F8656C832C26797A860C016DA7097A866412"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-True-annulus-596287dba503437989e912780365b64e/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            true,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-True-disk-a07e58957b09447f9017374f0d08e47f/result.json",
+            "sha256": "67F0BCDFFAD0CDE2B081A1A3409C3033A4C8E6160B49C27707BE96842901B235"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-True-disk-a07e58957b09447f9017374f0d08e47f/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            1,
+            true,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-True-island-c0b89e0f386b47f585853ee576894c19/result.json",
+            "sha256": "C4D19B2382361890A501787F39ED1E952F033E45F8C188521812FBC9CFB2EE91"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/1-True-island-c0b89e0f386b47f585853ee576894c19/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            false,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-False-annulus-5fd416726a674784b941e10c2f3ae045/result.json",
+            "sha256": "5E2267CC80F77249E4E30ABA36A184E3BC4A78345D1A7DD7C40E8C9EE2BCB1E7"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-False-annulus-5fd416726a674784b941e10c2f3ae045/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            false,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-False-disk-0eab0a8c1e154a2188a2cf2829d0679a/result.json",
+            "sha256": "1360B2ADF55CFCFD373F34D7177B6D38635C1959564F60B0129940F8E24C5BFE"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-False-disk-0eab0a8c1e154a2188a2cf2829d0679a/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            false,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-False-island-a0245437d1ec434482e7f3481b338838/result.json",
+            "sha256": "F85FFC625088EB8CF48A9084312A60DA7080C3D57ADA4CB34787BF26CC56FF52"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-False-island-a0245437d1ec434482e7f3481b338838/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            true,
+            "annulus"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-True-annulus-c717a03268a24a0f9dba6836f1630252/result.json",
+            "sha256": "6E2B64C7439C5E4A5E9C7719546BA968BD717FF60FE908485FDFC8DF10EF035B"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-True-annulus-c717a03268a24a0f9dba6836f1630252/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            true,
+            "disk"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-True-disk-335eeb97664a4a0eab726d2c2d1313be/result.json",
+            "sha256": "614231047EF845A3A1DD43B5F92ABF6F0A689CF35FB1EFC28075D114F43E9743"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-True-disk-335eeb97664a4a0eab726d2c2d1313be/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        },
+        {
+          "case": [
+            2,
+            true,
+            "island"
+          ],
+          "passed": true,
+          "result": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-True-island-f6eed2ee61ce4735b67452552b1a77cf/result.json",
+            "sha256": "EE69BC86B4F55117C9F8769941B8288707584BE55403465BD04F809B70376E5B"
+          },
+          "actualNative62": {
+            "path": "artifacts/d8-product91-curved-lifecycle1/runtime-debug-1/2-True-island-f6eed2ee61ce4735b67452552b1a77cf/actual-native.json",
+            "sha256": "D4FFC8EDDC5F858D401A9AA89A9246BB5F8C04525B7522F1E795229368C68C71"
+          },
+          "error": null
+        }
+      ]
+    }
+  ],
+  "allPassed": true,
+  "productionRebuilt": false,
+  "originalVolumeToleranceMm3": 1e-06,
+  "positiveNativeRejectionsCountAsFailures": true,
+  "AFComplete": false
+}

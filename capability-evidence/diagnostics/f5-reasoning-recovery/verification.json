@@ -1,0 +1,83 @@
+{
+  "recordedUtc": "2026-10-15T14:40:12.529765+00:00",
+  "state": "REASONING_RECOVERY_SOURCE_BOTH47_AND_BOUNDED_RAW_COUNTERFACTUAL_VERIFIED",
+  "sources": [
+    {
+      "path": "Cadoryx.AI.Contracts\\AiChatContracts.cs",
+      "sha256": "29F589D5473BB499CD07D89A735A19FD0D46EF90AE8851DFDFCF2A1DDB6B416D"
+    },
+    {
+      "path": "Cadoryx.Agent\\AgentRunner.cs",
+      "sha256": "98E90212CFE830DDF45834A8E6D17B5A7D13FE7D50950C0D295D5A0D9EB9D9E5"
+    },
+    {
+      "path": "Cadoryx.AI.LmStudio\\LmStudioChatClient.cs",
+      "sha256": "5D74A9FA4E0500CAB6B248B3432973A02A58C10A501674E381A92B0C2CA41481"
+    },
+    {
+      "path": "Cadoryx.Tests\\LmStudioCompletionIntegrityTests.cs",
+      "sha256": "B10AA4B2152D5B60D4D5782CEFFBCA88A2C6B551AE28DB7B7F1B772D4EF1A4FA"
+    }
+  ],
+  "configurations": [
+    {
+      "configuration": "release",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "original40Preserved": true,
+      "trx": {
+        "path": "artifacts\\f5-candidate21-output-diagnosis1\\product-recovery-release2\\reasoning-recovery.trx",
+        "sha256": "9D9E94A31DA3A42026567FD788A6119815D8BDE719FE5EB74F47230177CEE7F4"
+      },
+      "log": {
+        "path": "artifacts\\f5-candidate21-output-diagnosis1\\product-recovery-release2.log",
+        "sha256": "DE6B5215E0FB1F713945BCFA51B75F44CF4C6BEFC04E42221628C97CF2CC7798"
+      }
+    },
+    {
+      "configuration": "debug",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "original40Preserved": true,
+      "trx": {
+        "path": "artifacts\\f5-candidate21-output-diagnosis1\\product-recovery-debug2\\reasoning-recovery.trx",
+        "sha256": "DA674635F7F9A28F26F7517E4FE2988A4E38E2537C35F45035A1E6A88531DCF8"
+      },
+      "log": {
+        "path": "artifacts\\f5-candidate21-output-diagnosis1\\product-recovery-debug2.log",
+        "sha256": "70425BE4279DB9425A2DA57380D132DEA5303591435EC277FB43EB3E69E63594"
+      }
+    }
+  ],
+  "counterfactual": {
+    "originalRequest": {
+      "path": "artifacts\\af-final87-21\\provider-drawing-1\\wire-request-019.json",
+      "sha256": "5AB4CC5CECA01B1F76F0A64318A740D36513A6CD2805A9A7D53CB341B775A31E"
+    },
+    "request": {
+      "path": "artifacts\\f5-candidate21-output-diagnosis1\\reasoning-none-counterfactual1\\request.json",
+      "sha256": "EF0720C2953DDDA896821E70C6172B05C70980C32EF58CAE312F4B1EB9892D85"
+    },
+    "response": {
+      "path": "artifacts\\f5-candidate21-output-diagnosis1\\reasoning-none-counterfactual1\\response.json",
+      "sha256": "95BE8A5E936FC1E25BD7B1E0588D9990394B9760856A17B8657FE42BD944B410"
+    },
+    "onlyAddedField": "reasoning_effort=none",
+    "maxOutputTokens": 1024,
+    "reasoningTokens": 0,
+    "completionTokens": 40,
+    "toolCallsExecuted": false
+  },
+  "unchangedBudgets": {
+    "context": 8192,
+    "output": 1024,
+    "maximumToolRounds": 16,
+    "sharedEmptyOrTruncatedRecovery": 1,
+    "perTurnMinutes": 4
+  },
+  "newSourceFullRegressionPassed": false,
+  "newSourceEightTurnWorkflowsPassed": false,
+  "AFComplete": false
+}

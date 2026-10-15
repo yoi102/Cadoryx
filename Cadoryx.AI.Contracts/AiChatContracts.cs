@@ -71,7 +71,10 @@ public sealed record AiChatRequest(
     IReadOnlyList<AiChatMessage> Messages,
     IReadOnlyList<AiToolDefinition> Tools,
     double Temperature = 0.2,
-    int MaxOutputTokens = 1024);
+    int MaxOutputTokens = 1024)
+{
+    public bool PreferDirectResponseForRecovery { get; init; }
+}
 
 public sealed record AiChatCompletion(
     string? Content,
@@ -107,7 +110,12 @@ public sealed class AiContextWindowExceededException : HttpRequestException
 }
 
 // No text or tool calls from this response have been accepted by the client.
-public sealed class AiResponseTruncatedException(string message) : InvalidOperationException(message);
+public sealed class AiResponseTruncatedException : InvalidOperationException
+{
+    public AiResponseTruncatedException(string message) : this(message, false) { }
+    public AiResponseTruncatedException(string message, bool reasoningDominatedBudget) : base(message) => ReasoningDominatedBudget = reasoningDominatedBudget;
+    public bool ReasoningDominatedBudget { get; }
+}
 
 public interface IAiAssistantSettingsStore
 {

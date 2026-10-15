@@ -1,0 +1,1132 @@
+{
+  "recordedAt": "2026-10-15T14:28:19.158563+00:00",
+  "state": "FINAL87_ORIGINAL_PROVIDER_ACTUAL_OUTCOMES_RAW_CAPTURE_VERIFIED",
+  "freeze": {
+    "path": "artifacts/af-final87-21/freeze.json",
+    "sha256": "E817F74F11D87E74356B7FE7BB4F68B872721CB3D23FA37B9EB42E463FB87D01"
+  },
+  "suite": {
+    "path": "artifacts/af-final87-21/after-full-exit.json",
+    "sha256": "3935A02E8137CA103BE8644C80FA8776FDEEB754610EB9004E0DDAFA88116801"
+  },
+  "scenarios": [
+    {
+      "scenario": "drawing",
+      "passed": false,
+      "completedTurns": 2,
+      "requiredTurns": 8,
+      "failure": "LM Studio reached a token limit before completing the response. No tool calls from this incomplete response were accepted.",
+      "assetsAfterClose": 0,
+      "actualNative62Matched": true,
+      "calls": 15,
+      "failedReceipts": [
+        {
+          "ordinal": 13,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "e6d6c851-1285-4a19-b7e8-2c3055de9fc7",
+            "stateId": "b3c4a43b-e2c1-4f08-b4fd-7a78c9b994f8",
+            "type": "dimension"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "dimension"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        },
+        {
+          "ordinal": 15,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "contract",
+            "documentId": "e6d6c851-1285-4a19-b7e8-2c3055de9fc7",
+            "stateId": "b3c4a43b-e2c1-4f08-b4fd-7a78c9b994f8",
+            "type": "dimension",
+            "sheetId": "46f028d1-6848-40a3-ac45-9ec0dcc8680c",
+            "id": "c0562a48-254e-4fea-a7bf-904b7fe3b3af"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=contract. Unknown or duplicate: documentId, stateId, sheetId, id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [],
+            "unexpectedArguments": [
+              "documentId",
+              "stateId",
+              "sheetId",
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "type"
+            ],
+            "validRequests": [
+              {
+                "action": "contract",
+                "type": "dimension"
+              }
+            ],
+            "requestNote": "Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed."
+          }
+        }
+      ],
+      "terminal": {
+        "path": "artifacts/af-final87-21/provider-drawing-1-exit.json",
+        "sha256": "9C3FE140F3E3940F3FDE890887C7C1F94FE14F953D03A66488CC98877615E973"
+      },
+      "start": {
+        "path": "artifacts/af-final87-21/provider-drawing-1-start.json",
+        "sha256": "2918667D81A6E164B62720FD985EE2E07032E4232534460FDF73318DAC437583"
+      },
+      "result": {
+        "path": "artifacts/af-final87-21/provider-drawing-1/result.json",
+        "sha256": "33CB469C918EC086B9376CCDD4DA38D4BC8366A53114C3766B4918291B1F2C06"
+      },
+      "binding": {
+        "path": "artifacts/af-final87-21/provider-drawing-1-loaded-native.json",
+        "sha256": "B362B50F28405FB32141A2B381985D12505D0E5174D55E792CC6B1FBD0D446E5"
+      },
+      "toolCalls": {
+        "path": "artifacts/af-final87-21/provider-drawing-1/tool-calls.json",
+        "sha256": "C5558A6F8CFE6321CD8ADED1F59A78A25F07DE65798C69EADC550A033511871C"
+      },
+      "captures": [
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-001.json",
+            "sha256": "361304452ADFE2656B8164F1186BCA39761EA2926D825FE39BD5689AC2448A11"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-001.json",
+            "sha256": "FB906682B68D892B2935C71D46613D06CC73DC8FD07755BE09170AA19830D557"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-001.json",
+            "sha256": "8B8AC2AF9770F1BD886D483C9E39A291F175160C99C6E16E6EE56E1B815D414D"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-001-status.json",
+            "sha256": "C95095609F9D46722D26ADBE6E3CC48F48780501B153AF77A147EC7915A15B68"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-001.json",
+            "sha256": "72D02F7B9A4E7B62D27CCDDF0321ADF8D80CD5D0C79D1768F7AA55885115BA51"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-002.json",
+            "sha256": "F0680C7B8F8F7434CA3E1CACC3B4F6F60F66B87634929E8E592C92517E1EA017"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-002.json",
+            "sha256": "3C4706BCAC17F561F6368BA0E92252F1132769A129615A8870EA87BA40BB750C"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-002.json",
+            "sha256": "436691CA73E14C1358BB2CCE368A1099011E3612B619CCBB6558900AC7702327"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-002-status.json",
+            "sha256": "8EEBEFF26678520C0F9FCD9E7BE41043700FE97CF1468E3C5B9D32B0102B7BD4"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-002.json",
+            "sha256": "F8FB364B2A54D7C9EAFB6F808EC0551904CEC48A49173610E576B7565C674973"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-003.json",
+            "sha256": "796608F6A0793E7550E1B4C961A69BF4DECD57C6FB684E9C4D4C03BFDF15F4EE"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-003.json",
+            "sha256": "118BA10BD58E4AA109821A8B381B7268F37EFD5F03AD0433821D2DDB8E9DF531"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-003.json",
+            "sha256": "7276C829129330758ED8613A4E499837F0DDEC0B312DC31E1899B6798A437E73"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-003-status.json",
+            "sha256": "2F663575DCA3514F38C35F9DCDD3B959DB2EC65377CE2CE3F80DD21FBC5F467E"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-003.json",
+            "sha256": "7DAE2FA71C9596147D7AC3D5864851971806FD667C49F6BBFF06B2FCD873EBA7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-004.json",
+            "sha256": "10E5116D3F96407DEDEB626E420181D182B2244B2F08972AFC622A9849A367C4"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-004.json",
+            "sha256": "8337C31BB285D0E7214097C8D3BAB70B28C724A13E58EF2A2A9AC4EECB70D012"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-004.json",
+            "sha256": "3ED0447FC38262E58BA3FA31919A5B8555B858396D522F430D4DC395ECDCE8D6"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-004-status.json",
+            "sha256": "79A1DB91944FE594ACD5B48DE2471F25C24B736C17980336505338AA749EFCB1"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-004.json",
+            "sha256": "20CD31D93F13A3CCEBAABEC2633CC9244062844BF194B7D8B4A38BB2034BFEC0"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-005.json",
+            "sha256": "E24CE8755F20CA4F15259329C4430DE646099F16A38712B4756B2BD1E2B7D227"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-005.json",
+            "sha256": "3A2D4F1F075307508F4165CBA6B48C5270DA34A0623452BA74B9F249CDF7813E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-005.json",
+            "sha256": "7C5501CB5D67F9E53A7A0AC3B334E62AB14D2DFCA51B1E1DFDF9FF0ED685C5D8"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-005-status.json",
+            "sha256": "4E49F3B5C7BDE7851597B1D69546EFD89DA69093747F5758550E9E3A4A8EC793"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-005.json",
+            "sha256": "0920F79A0DB17657EDFBFFE1B45954FBF2E4FEF736C1851F7613C86F02E905D3"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-006.json",
+            "sha256": "F9DECCE597F36AB9EF316B5F5558FC477A5AAA30886293041C73640385D59A8F"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-006.json",
+            "sha256": "12DF8656D006CB6661A9E0CCDC956813A762B0EAC7CE3B510F5D86C4E51DAC45"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-006.json",
+            "sha256": "E20F9D8802FC4C59186EE4B74656429CA6E172AE6D31F093ACEE62BC70FE4D13"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-006-status.json",
+            "sha256": "6E208317A99EE3FFAD90F40C44AB172E56D6C9D6E2B6058D4261EA9DE5BEEFB2"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-006.json",
+            "sha256": "03784951762696CBCDA7B9EA512B5DA81FAE10D5A75A98211D2D6340107EFE9A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-007.json",
+            "sha256": "38EE9F8C90D0FBB1E86CC31BB30B4E0DF4A0AFFFDF7A44C33599D46967A8E3AF"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-007.json",
+            "sha256": "91C8E3C234B1D026B2266DF53361E6227571720C79973F5C64328A2A1AB540DC"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-007.json",
+            "sha256": "A34B59D9BF0AFA03B65254809869DBB6EB198723B3DEDA0D150078563DE6C150"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-007-status.json",
+            "sha256": "72A79DB5AFB5003F4AC73DB532A88656558FDD905469866A519CB597B3EFCD52"
+          },
+          "decoded": null,
+          "typedClientFailure": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-007-failure.json",
+            "sha256": "D3CA234964EF5BB3F6EAB81977411C0D36FAA7785E6CFE70159C88BD3E43F10A"
+          }
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-008.json",
+            "sha256": "492D84AE2C1BD4C8A0F1C923EA756F1116469E9F03EBDC9FE52795A1FAA43A89"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-008.json",
+            "sha256": "EA046DDBF5CCA6494C16FCBB0A8BF156A497A6C051DE43C5285726BD9CFB621B"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-008.json",
+            "sha256": "0A14B795ED63DDFB463537553CCB0A96101D37A67BDA8054EA46DEFB90AC45EC"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-008-status.json",
+            "sha256": "86D617146F4B90F7DB70800D360A90B0C59F1982CDA8B63FE60D68CE3AFAB32D"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-008.json",
+            "sha256": "54AEF5B00B1389B2967AFFE877138F9D57DD709C307108AE144D2803F5E8B224"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-009.json",
+            "sha256": "B102F96290233759282BF812772E71694F72F93A3701252109204D5204E4F026"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-009.json",
+            "sha256": "A38BAA5C672C90309786FB1C85FA590945D41FEC95C7AEF3AC7143937E7DD108"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-009.json",
+            "sha256": "295ADAFC259B2F897FD68F2D8915A3C01F9D45B59E4223240CBC85117D182C0D"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-009-status.json",
+            "sha256": "BF8BF36E566940F2F91353F02012F68236A6AE89C776568173B109895D190C92"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-009.json",
+            "sha256": "D63494D5AB5DEC4BA44BA2F9367229AF91227F3AD64C31D03DDBA62951168F08"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-010.json",
+            "sha256": "BAE5A3037311766A4C727690956A6FA7899C735D2DC4B0D7DAA0984C46FE9412"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-010.json",
+            "sha256": "27AA7570A9CC10F89A9D1922968BBF24FF115117065BAD85B7724A0B82699724"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-010.json",
+            "sha256": "43C46B4A298F1DD6DC3C6AE4C16E275BD90EFA1376332EAE9BA5CBE749AA03F0"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-010-status.json",
+            "sha256": "34A85B2E51BBE85AA3BF7FC72277D4C36067B65711739EFAA43AB75BC068C4C8"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-010.json",
+            "sha256": "53226E5BEBA0DB09FF64BFCC0A2C1CC879DA1FDFBDCF5F873CA27CFA62F86188"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-011.json",
+            "sha256": "8F29ED2BEA5F232532D6AF080CA275D6A3CFCC0273EA91CC5A71495F2F5E7B75"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-011.json",
+            "sha256": "2A9EA11A19F1E78FC928CC4251AE5E7C846EEDF111D7ED836899988D43DA6146"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-011.json",
+            "sha256": "3A7B408800E938632330C7BC99C01CAC0A8014A9816A2633781F909D67959E91"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-011-status.json",
+            "sha256": "A40AEFB31E13DD58EC6F7569A4B877B8E77984A4C3F4EB68E042FC6C66A6C5EF"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-011.json",
+            "sha256": "9AF72CD16C8AA49ADDEB21EB5405B2095EBCA1489347CE690D96AC6D58E9FFB4"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-012.json",
+            "sha256": "43F2EF0F00F07DD6305592C2F91F4337CF113E3F3BC2BBD1B94E5945CA9DFD84"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-012.json",
+            "sha256": "13803DDBC73E42491370A805AD8DDE28FF684C6A488534E16F5CA4D77B02BE84"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-012.json",
+            "sha256": "D13720654F1E88EF6F2B18E146BE2A2944D78E086EB71F6FBF0743801D9DC766"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-012-status.json",
+            "sha256": "DBADDBBA3DA7F969F6D783F2E2DB5782B4FC537F50B953B6C57A05DE73BD539C"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-012.json",
+            "sha256": "D3C5061672DA372106A7FD18FDC8876BAE3E3F810FA3461B7C83348179D675D5"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-013.json",
+            "sha256": "E1A9926314BD8558B3957988FE7CDDF32A6A273DA98E0C244DD0EC8A9864A7D4"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-013.json",
+            "sha256": "1F7CF0874ED045068D914CB578DADD803F8855D4C2CA40544E8BA1260C1ED051"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-013.json",
+            "sha256": "C0F08D519934A1E83E88D7FD5CAEC777E7D93624E21444CB6C047EA9F411D718"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-013-status.json",
+            "sha256": "49C0927B4FD49BB1C33A5C1BAD5DE06E411906DCE141DCE773186F1373BCB238"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-013.json",
+            "sha256": "56500F95101D5C9202FB3529F8663CFA29EB043164AECB7B609CABD31A283B4D"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-014.json",
+            "sha256": "4F9B5576FAE1BC72CDB36B239A48D92B492AEFAA4C1C5E90C28DAD8A951BEBBF"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-014.json",
+            "sha256": "822708EC3DA8E0CDB31657410B66FBFA039122096F93161F6628BB8E0F4E8526"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-014.json",
+            "sha256": "7F3F8131C76E2B8E6E19A9EB24D5AAC75C740FBB4F835F8FDC88F82DDBF7287F"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-014-status.json",
+            "sha256": "E98A3258C15622FC83EED753C68C040C60597E4F9B93C0FB54B4235D57305992"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-014.json",
+            "sha256": "191795B0CAFEFB11C748F5978436E1A514D3EBC5E9FF4A33EE3518EDAE5E45D8"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-015.json",
+            "sha256": "D978C495FE20CFD501A31D2FE9AB7A83E04055A53B4D2B48F2FC490F3FA63D15"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-015.json",
+            "sha256": "624EC695F51C9E94F5F3E346AE9BEA6396234A359467142F42B663D5983AAC6E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-015.json",
+            "sha256": "66413AAD1C9F4D46E9AC175F355F7369E871D82A5B9AA6A9CFBDE8D33668EE3D"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-015-status.json",
+            "sha256": "4E2BE59BED4B5EA4922A50875F080E6F220D0038F71B6870CA166556DDCE1C5E"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-015.json",
+            "sha256": "81FD6323643F84CD62B6340C9F7C0EA9068E036FDC98C1AB4C764E82576DFFC6"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-016.json",
+            "sha256": "4067DB2D059F11A2FE7233E797419774DF4043C7BE090D66645DE9B0EF5310AE"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-016.json",
+            "sha256": "13D0C5142D1BE53B5A3EBC344E463E8CD0BB6A17979587C18F136BDE3284458F"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-016.json",
+            "sha256": "191F702A262136FB75E949C694BABC87FC229BDE1EA577882729480F6C50C6D9"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-016-status.json",
+            "sha256": "1BE50766EDB741A5197DE5799338244EC0BF0001E6CB9EB6D6D9B16380DFE5E8"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-016.json",
+            "sha256": "1D429B9C6FA0E03A57F0543E66B9C321CCF741D873483B0F8BE406222B391F51"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-017.json",
+            "sha256": "200DE30272781EF136FE6987098FAFBCC168676BA45EFF6860361776AEB05C99"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-017.json",
+            "sha256": "485D999BD0AC2F85429044796442C08CFE64712E9B5D619DFF9E002945557C9B"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-017.json",
+            "sha256": "8DF6690BC9A82D5602DE0268DE3360851F824E20B4674A0F21B5A97F6A458CFC"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-017-status.json",
+            "sha256": "1BFFF66684304854DBFD0A9E5E7E158B333A458393926D51414FB1A60A1714AE"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-017.json",
+            "sha256": "B5EAB28293B3882708181FE7BAA06EEF96FDEB303E60FBC460D3603F3090437C"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-018.json",
+            "sha256": "CD2FF27DCF9C46E393DCAF89697EA5BD26ABC8BA1D63116DB1F1BC22BFC82398"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-018.json",
+            "sha256": "9C123436D47D12208D3D68D889FE713EEBC5D0FCD1A6CDD93C0475B5E8782BD0"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-018.json",
+            "sha256": "ED5444D160CB874354CCDB2B0422C96DEC1019846A9CA9BB625877EFF7FA86A4"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-018-status.json",
+            "sha256": "3A4DB30F759F5208DDBB099C37C0845556BEE0FC508C73A6DAA9A4711B9B6CD8"
+          },
+          "decoded": null,
+          "typedClientFailure": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-018-failure.json",
+            "sha256": "D3CA234964EF5BB3F6EAB81977411C0D36FAA7785E6CFE70159C88BD3E43F10A"
+          }
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/request-019.json",
+            "sha256": "B306BCBFF96BDED290E10A1B4DE72206E30EABF012C4134E0094D8CC35EB8A86"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-request-019.json",
+            "sha256": "5AB4CC5CECA01B1F76F0A64318A740D36513A6CD2805A9A7D53CB341B775A31E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-019.json",
+            "sha256": "FD9419565ABD1159410E69A8697F970363A6F7F8C4C764458AEAF5FD148C9D98"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/wire-response-019-status.json",
+            "sha256": "EC015BF1DEE6BB4F7824DA1BFC72DB6EF2D2DA875902155F4F7654D9D0316374"
+          },
+          "decoded": null,
+          "typedClientFailure": {
+            "path": "artifacts/af-final87-21/provider-drawing-1/response-019-failure.json",
+            "sha256": "D3CA234964EF5BB3F6EAB81977411C0D36FAA7785E6CFE70159C88BD3E43F10A"
+          }
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "scenario": "workspace",
+      "passed": false,
+      "completedTurns": 5,
+      "requiredTurns": 8,
+      "failure": "LM Studio reached a token limit before completing the response. No tool calls from this incomplete response were accepted.",
+      "assetsAfterClose": 0,
+      "actualNative62Matched": true,
+      "calls": 16,
+      "failedReceipts": [
+        {
+          "ordinal": 7,
+          "tool": "cad_file",
+          "arguments": {
+            "action": "contract",
+            "documentId": "bce1de1b-5232-46ae-bdfc-6c55e23cbc68",
+            "stateId": "7235ace6-411f-476a-a517-27ac15b89849"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Unknown or duplicate argument: documentId."
+          }
+        }
+      ],
+      "terminal": {
+        "path": "artifacts/af-final87-21/provider-workspace-1-exit.json",
+        "sha256": "18E5510033E3B7F6B2F7F13BCD4766744557B5A21716C1D77D65350505DD2C88"
+      },
+      "start": {
+        "path": "artifacts/af-final87-21/provider-workspace-1-start.json",
+        "sha256": "B70C68ACF0E351D5F805DA89A6368C6200D19ED0E2DE89070E8DB740C57577AF"
+      },
+      "result": {
+        "path": "artifacts/af-final87-21/provider-workspace-1/result.json",
+        "sha256": "EC8EB823AEECC671DA8A7EF4206240DF2B539142DC0508F1143655F0D57C6A58"
+      },
+      "binding": {
+        "path": "artifacts/af-final87-21/provider-workspace-1-loaded-native.json",
+        "sha256": "908DB5DBDDDA8F7C7951109C5CA53A0400C9F79793CF141046BF95A6EB304E82"
+      },
+      "toolCalls": {
+        "path": "artifacts/af-final87-21/provider-workspace-1/tool-calls.json",
+        "sha256": "8ECB33DA7622AFD5ACF66851C874810A41CDB578A2BEFD42F6C9B36C6EE8CD22"
+      },
+      "captures": [
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-001.json",
+            "sha256": "51075553DE8970B85701861BF353C46B6F0FBF24BEF336CEF55DE7B0744D2C53"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-001.json",
+            "sha256": "27AD062A0AACA8DBC65C04E493633C5011EAEE3578AA14CDBEC98550525B33A2"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-001.json",
+            "sha256": "8E6124B099A0D614C49C0CA08A8FF58DCCC35E86E5BD2225B6BC207126529CC8"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-001-status.json",
+            "sha256": "C6934A3C62DFB461E0948B3A6623724951E1A05A9E0CD3B9F845748FFDC7A9B3"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-001.json",
+            "sha256": "33D29FDAAB1C881C758BE46EEBDF578035CB4DAB61C92D99168AC889DD4056C5"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-002.json",
+            "sha256": "C817517187F3730ED1689C0F68B438D6E9BCC59A5585F36D51F39DE98AFC4F74"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-002.json",
+            "sha256": "8EBB60102CE73F551F1A0EC0E7605C849FAC7483BDF6D847D80ADD42011E00A7"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-002.json",
+            "sha256": "36D459FB226FE73A85160373DDF99021A8EEEEA51190A2C9470B3A5816434609"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-002-status.json",
+            "sha256": "AE4B3F00D15BCB860B38631F3C998D9B829D7C8170EF16874787A027F877BB37"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-002.json",
+            "sha256": "1D6B842FFBE91F778FA6F147A3F55D0C5E36C4FF071C65DB777822CF147FCFAA"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-003.json",
+            "sha256": "357664CBF651BF4121EBB0861236F8FA4B789CB31B9F5B945320E550D04EFD32"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-003.json",
+            "sha256": "31DFB58A9F62556DD8E97E71CD54701BF7FBD4A827A0399660EACF8C3F800A18"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-003.json",
+            "sha256": "CE78E032B3598B23030D069DB92DCD1E87CE503AC014B67102EC52859EFB5A28"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-003-status.json",
+            "sha256": "F0DEF197329FD1A2F9B964EF591B3B5A1E94BD0845630CB60CF43F34BCFE3B92"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-003.json",
+            "sha256": "8FA896634FA95B2AC2118AE2EAE59E2E829628B98F2975BCF79820A0565F39C8"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-004.json",
+            "sha256": "E1533CE16D7E82C608EE39721C5854CE3AC3AC30D17E5794DBEF1F036ECF877F"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-004.json",
+            "sha256": "DD22A14B45DC385690A239478A9BCF72545A75FD75730409206895A0FE08D80F"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-004.json",
+            "sha256": "09D215FBB9EC87F80288B3CC0AC3AAF26D8AB6491AAEBEE26D264C156CD2A279"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-004-status.json",
+            "sha256": "81B659A39A3B8AC8A6ED9E9C6FF9BB5EB190C4947E0299EC4D5AC4EDA0758BD3"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-004.json",
+            "sha256": "8B01DC76985FB17CA20DF1A65F7059B780276FD3E651DBB2C74088D6AD924303"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-005.json",
+            "sha256": "1AB8C23FA9BBB8DDD0350A3A22C171303DBE8925CC1BFE4B8FA01E3CEB8C2C7B"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-005.json",
+            "sha256": "DC399A0D9DCBA1499C07F6B871552A3B7BE066344A0331F39BD8836399B1958A"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-005.json",
+            "sha256": "F3EBD6B356B1EB9F4FE186620E0558849C685790E5D52D400E9C24BAE785FDB4"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-005-status.json",
+            "sha256": "DD3ECACC7333DA781DA5A1D42BDA378EF29E4A1AC4D829BD0B0E38AE97186225"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-005.json",
+            "sha256": "F313403A5227A1D5B3289067FBBE352AFFEA9065170EA47985CAF237C2817DC7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-006.json",
+            "sha256": "7501A9C7ECEAD8E2314AA7BF10F379FB79C554BFCA4A8918D3DAD38133B4BAA0"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-006.json",
+            "sha256": "773213CB674A15A15A08ED3B443888A7CF00B769FC7B9580B0A309C29C1A2ADA"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-006.json",
+            "sha256": "AF29A100C5C9997BFA789F9E332E341D87BA0EBDC81236143F14141BB496EE69"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-006-status.json",
+            "sha256": "5F3056928EB98CCD70C8FC7CC4BFB99F194637075590436AC7DAB3E4234A2972"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-006.json",
+            "sha256": "B5F12E00F50E3AA5429F9CA39B1B62641E31C469CCCA58CA991727C60B1EE044"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-007.json",
+            "sha256": "C2DDCEAE67742E1F1D87FCDF65D22B7A57EEC2101127C66DA53B24C97B782091"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-007.json",
+            "sha256": "9FC5283F38A5E83A6480FB7C0D99CBCAC2196AA12AF7E00BBFACF53ACBA00842"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-007.json",
+            "sha256": "4B6FE8BF521A2AFF45CBE8B7824951CBA30AF447E2F718188394E196BB5A4A12"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-007-status.json",
+            "sha256": "9D4FE30AAC9BCC57F1A867755F426D5523448CF4C97E5AC2D957332D3267195B"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-007.json",
+            "sha256": "5B74E9C1364289EADFAFBB896EABB2F782D5D68CBF39F22CE38D3A8BFCE8F2D4"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-008.json",
+            "sha256": "8A9033414A66648C50DEDE6590243E2360F84F9126393C0783C41824C615D206"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-008.json",
+            "sha256": "ABD3E646B48DA140F830287C5DB3E633775B99AACEA31F5A166A5BA218901525"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-008.json",
+            "sha256": "668B58E20A2D5C4B410898B08B592551DA4C58A33422695EDACCE74C3918D2FE"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-008-status.json",
+            "sha256": "1388BFD88EAAEE7567EB2E22314FC9EF42C4DF42D85D4A3173CBA50B114803CB"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-008.json",
+            "sha256": "154229CCC9B86E3B59B834B8BE3A9D03708FF7EC9BA0D12323A54801E156CE89"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-009.json",
+            "sha256": "0DD34A818A1DA7F5E71686BE907CE36BC645E893E97A598641E3631087AC8A25"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-009.json",
+            "sha256": "CD55EBA61349AE2BCDEF146AC68DE217549FCD90CF7E61150F13E7A9AD757A2C"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-009.json",
+            "sha256": "8C813A69A7300E0A85C6631B893241784424FF64A5A35B599D57DFF2598B376C"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-009-status.json",
+            "sha256": "BD4118E3312578499E3704C6ED6D550A66F57FFD77C97E23B6D8B8D0D831B83B"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-009.json",
+            "sha256": "5A6435C1AA7C74D25A0501DDC45E74C828EBC81889144F2956374C33D66BCB36"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-010.json",
+            "sha256": "B1F403CBB47796B3F25812C15191CEAA93E20AC1CC239A128C8BFE9168DBFE52"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-010.json",
+            "sha256": "08A4E93C49D9886CB7286D532F32DC1762A4774CB219EA01F9241817E2743D57"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-010.json",
+            "sha256": "1D9867E12D15C0923AA2E313B30E44CF9E5ED351C5A165BD430AE79AA6261A07"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-010-status.json",
+            "sha256": "3C0B48567C5E1FB85E90325F0C184C26675BD60C1EF80F3EC78AE811EF7B8DF8"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-010.json",
+            "sha256": "C581C314AE8D92847767161F01358A711A704535EA55C903B49C6FD629AE04BB"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-011.json",
+            "sha256": "822923FB04EDF56588AA12D760139BAA45D92985A33EA90655FB00B044511D7F"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-011.json",
+            "sha256": "2B83FB40E1CFC486C3E94C0AD868B6563E1F9229E4FAFDED6930C8DF7FB98758"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-011.json",
+            "sha256": "958FD2568439F9D18D6EF6D3F22B596D1E012CA85051E51EC4338A7D0A441D77"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-011-status.json",
+            "sha256": "A6266E34166E7175EC723D5085EC232730BD18CE343CB1B552DD59B06BB3D935"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-011.json",
+            "sha256": "994078864AC602C21AC68D9B23C88C0A165DB7F03DD02A911A2C8BC406E184C9"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-012.json",
+            "sha256": "EC6CA39E60147F62540C10DC79DF3E496F26F46A7F1B07FFEF5B746D7B6984C5"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-012.json",
+            "sha256": "894782B584D3190FBCC3170A1BAC84C5B0A76D6A5D5B3DA40B61C07FA151E866"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-012.json",
+            "sha256": "C587C1AB184E8E36F26EF0084A16BE5DE4D3CCA2D054BE9A5F8176C204A51576"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-012-status.json",
+            "sha256": "3AA4C3B731402C34E3A9E55B5929BD53B89989CD1CB34017DE709070EB436AE4"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-012.json",
+            "sha256": "3F8C91513774DDAFB63CE381E9F1F0AFC8D6734F1F41E20BD86718137BD30243"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-013.json",
+            "sha256": "0AC2A529B23A7B6749A1A06CA78AC63EF923CD159BD940A997EBFB095F5B999D"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-013.json",
+            "sha256": "329DA730D951153DE90F6FB7F148146E7DE617E66F769B602FFA09786B59D752"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-013.json",
+            "sha256": "361F9226067191D1C1F5B6305D636BDC476B788F61BD186097FBB85BAF873147"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-013-status.json",
+            "sha256": "C2DA4E83582BC8DAFAF94B5C83830D0D557AC766C933977FE8BCBFB36D11885E"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-013.json",
+            "sha256": "8CCEA0923FEB282EA166A766878B2D276D426D4456226021A12FC3D43D7746F8"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-014.json",
+            "sha256": "C030D5BB000DB7928668223235AEB87469E18EFC423D53B60AEEE4B821945D67"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-014.json",
+            "sha256": "AC6560BDDB2CFAFA059A3EC38CE1DB99B686CC2A73362A2A5C23B5B0777D13B8"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-014.json",
+            "sha256": "A68B1708CD89B84E0F42F76ADB1D398349936C20D8D7EB23180A0FE5C59C1EC7"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-014-status.json",
+            "sha256": "8EFFD6C945FE72B3D8CE4F67CE3E8CFBBDE875E115FD93D3121E185830F23151"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-014.json",
+            "sha256": "09777891C0D1ADAFAEA8A09A976302931CFF2ACF68499934D8E86EBA80E87DF3"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-015.json",
+            "sha256": "ED846BE035243BE6965864C126F3CAE12EB307D0A3555DBEC90116671385D154"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-015.json",
+            "sha256": "7B9D9A43B3D4CF4F003AC53DA80D5D54208B9994E66D81B2AF31AE8EE602A25E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-015.json",
+            "sha256": "9B489E03D07D3967D3D22A352EC98675D82FC34FC7825FA95D3D8D5858114529"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-015-status.json",
+            "sha256": "C8244C914F09BA962555166A0969EBF67DE6027327F49C6F86A8C40B927A2EC5"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-015.json",
+            "sha256": "4DB8FA24A840E0F19EA22FE946AE82AD7A905B38A6EE9D204817E40B8211A3BF"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-016.json",
+            "sha256": "A9483DDC9A862B87D7810CC7F7B7C7E9BCD4EBD16C64CC212C2340ABE4311178"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-016.json",
+            "sha256": "BA7A3048563D87D6DC94B2C54643D3753FA963D3E4E93D1A5DABA2501A176CA7"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-016.json",
+            "sha256": "B1285EF6156B15CC081E0069EB20857777732D1B52E7C4188BA65934810DAA0A"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-016-status.json",
+            "sha256": "1D8BEAF4D0A2F2D6ACECAD96DD9118166CAD1CD83205A6C4D11EAC8456EBAC8F"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-016.json",
+            "sha256": "1E01AA1FB7B521C8A71ADE0CF93A43A783256376B27FCD0090CEF759F4DE0E5A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-017.json",
+            "sha256": "CC303A354857ABDAC23E6EF8F52E789A704EE580697C146F22F3BD8F0B801D21"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-017.json",
+            "sha256": "3619E5253B5E34A90236B483DBC1C4F6B0D5BBABAC5EE2E89F2F252BDA36126E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-017.json",
+            "sha256": "B944C9F3631C75431FFB2D1DFBAD0BE42D1B7CF9F70E837499B50D3C11C2E9EC"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-017-status.json",
+            "sha256": "5AC215382AB70AD89860A456CF6B8653F529D342FB9CE2A1EB70C6D9B37FED27"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-017.json",
+            "sha256": "962083E78807B690EAF7817BA1C84B1FB1E7309519673515B9A88F0D34AE80DF"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-018.json",
+            "sha256": "E3DB1E2F9274BA992A2C5351CA423DB771C76193487528AB7152C91DECAE60C9"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-018.json",
+            "sha256": "9B8327938796DE426B49309131C488B16304B4E5C3A42ECD51664358B440092E"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-018.json",
+            "sha256": "BDAC76A7DD128B193A3D39C4506A767A5FC559F8BD2B0C36D3043C308A819B24"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-018-status.json",
+            "sha256": "BCBD820ECCBB85EB22C00F49124C507843827A76DC87FAF50A11A94FA8924A13"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-018.json",
+            "sha256": "5640DB22AAF77FDADF45C2F5A5D4D6CDB55C45E208C589D96B9FD5ABAD718875"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-019.json",
+            "sha256": "D202DCC81785EAF10C0CDF67558927E3339B436731347A65F59E649976FE91E0"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-019.json",
+            "sha256": "C08CB6D23A271186490023C90C0BACF616665A4AA8BFCAB83A12CFD81BD9CE0A"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-019.json",
+            "sha256": "BA15928DFE44ECA8A9168421C5CC1C7569F9A29FFB704C77CC1EDA54B58C9E9A"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-019-status.json",
+            "sha256": "FFCECEFE2D9CA2B9726A74C90C7F9A5B913D218B0878ACB38693639E9EBF6CBB"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-019.json",
+            "sha256": "0AA11E03B3B4C82AB3EF755DD5214B9AC555649DAE2AECADFB5F69DFA5678260"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-020.json",
+            "sha256": "97E9D5BAD1B972578ABE271FFF1EC75C79E06CE5CA495F0A892EC4CBA2BB8121"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-020.json",
+            "sha256": "C26B901040848AFC13ECC30A0704FC3A4ED04889E4B441375BE19E0914CD4BF3"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-020.json",
+            "sha256": "A661CC0E5F2086D2674CDD18F3FC285BFD30DB9FB738655DA009639E335E49F1"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-020-status.json",
+            "sha256": "46F1B15B10766E8121CA9E3C0B09F6FFE8FAECEF2BEC9A8E85452CAD0C35B3C7"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-020.json",
+            "sha256": "4937154E10BB34967D632B2CDCD7E94722565809F375593E4435630DF809BE2F"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-021.json",
+            "sha256": "9C584ECFDE64A6BD515EB7AA07BA9B67B90FA849E9DE65EA1DF7E7F83717D15A"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-021.json",
+            "sha256": "92F588D4DF4F9E34E53B35E7AC1F2AFFB846BD263D262A65CBCBACEFAE7F9F30"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-021.json",
+            "sha256": "414C60DB8BF9E6C6A36204CE175CCC9F0BE8B562FA2C5FA52C382F1C2248A81D"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-021-status.json",
+            "sha256": "4FED21672DD97FD49B6AAE703BB1F8D23919EC6012B260276E8F7ECD54D1725C"
+          },
+          "decoded": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-021.json",
+            "sha256": "4733347E49A28AC7B04A06C58A1D79A2E65819D3053FB864C436226E3EC51E76"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-022.json",
+            "sha256": "83300CEBB6FB7A01ED0B5D3A38CAF732A2AFADA0357DFF4D4ED170C3BCA3EC1F"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-022.json",
+            "sha256": "EE81F2CC9A475B63EAB946B552E888EC674AAC7CC48273E3006419B30F8E6106"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-022.json",
+            "sha256": "105E27DCF0876FF668F2B58EC6A112E5A828D047C4C39D25C6E74A907611013F"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-022-status.json",
+            "sha256": "CB42632EB26945E44081B3D7D1CCA6BA9A72110F67DB2BA7A24CBF5CCBCD7C04"
+          },
+          "decoded": null,
+          "typedClientFailure": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-022-failure.json",
+            "sha256": "D3CA234964EF5BB3F6EAB81977411C0D36FAA7785E6CFE70159C88BD3E43F10A"
+          }
+        },
+        {
+          "request": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/request-023.json",
+            "sha256": "3392F858B8F4AC91A67A88F45E55E2F86613C5FD0530E564F52B9DEE1577AB19"
+          },
+          "wire": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-request-023.json",
+            "sha256": "AC79DD7B4F785CC6BA3E34F94684102AC14C9B242E0FBDAB8D9CB0F089EE2CB7"
+          },
+          "rawResponse": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-023.json",
+            "sha256": "B1820161F703638A83BE04048F623BECA48C1CCE5AF1E0E5016B5FBEA40601A6"
+          },
+          "httpStatus": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/wire-response-023-status.json",
+            "sha256": "51E67369C655FE823A2B28F7780BF48109F04260080EC1AC2A0F8C6E261822E9"
+          },
+          "decoded": null,
+          "typedClientFailure": {
+            "path": "artifacts/af-final87-21/provider-workspace-1/response-023-failure.json",
+            "sha256": "D3CA234964EF5BB3F6EAB81977411C0D36FAA7785E6CFE70159C88BD3E43F10A"
+          }
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "allPassed": false,
+  "originalPromptsAssertionsAndBudgetsChanged": false,
+  "productionApplied": false,
+  "desktopInputStarted": false,
+  "AFComplete": false
+}

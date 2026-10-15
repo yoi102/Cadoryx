@@ -244,6 +244,86 @@ public sealed class LmStudioCompletionIntegrityTests
         Assert.Equal("done", completion.Content); Assert.Empty(completion.ToolCalls);
     }
 
+    private static string ReasoningLength() => Completion("[" + ValidCall + "]", "length")
+        .Replace("\"model\":\"fixture\",", "\"model\":\"fixture\",\"usage\":{\"completion_tokens\":1024,\"completion_tokens_details\":{\"reasoning_tokens\":830}},", StringComparison.Ordinal);
+    private const string OffMetadata = "{\"models\":[{\"loaded_instances\":[{\"id\":\"fixture\"}],\"capabilities\":{\"reasoning\":{\"allowed_options\":[\"on\",\"off\"]}}}]}";
+
+    [Fact]
+    public async Task ReasoningDominatedTruncationKeepsAffectedTurnDirectButRestoresDefaultForNextUserTurn()
+    {
+        using var handler = new ReasoningResponses(OffMetadata, ReasoningLength(), Completion("[" + ValidCall + "]"), Completion("[]", "stop", "\"done\""), Completion("[]", "stop", "\"next\""));
+        using var http = new HttpClient(handler);
+        var conversation = new AgentConversation(); conversation.AddUser("Write"); var tools = new Writes();
+        var events = new List<AgentRunEvent>();
+        var runner = new AgentRunner(new LmStudioChatClient(http));
+        var result = await runner.RunAsync(
+            new("http://localhost/proxy/v1", "fixture", "CAD assistant", "Write", conversation, 8192, .2, tools, 4),
+            e => { events.Add(e); return ValueTask.CompletedTask; });
+        Assert.False(result.ResponseWasEmpty); Assert.Equal(1, tools.Calls);
+        Assert.Single(events, e => e.Kind == AgentRunEventKind.TruncatedResponseRetry);
+        Assert.Equal(new[] { "/proxy/api/v1/models", "/proxy/api/v1/models" }, handler.MetadataPaths);
+        Assert.Equal(3, handler.Posts.Count);
+        for (int i = 0; i < handler.Posts.Count; i++)
+        {
+            using var wire = JsonDocument.Parse(handler.Posts[i]);
+            Assert.Equal(1024, wire.RootElement.GetProperty("max_tokens").GetInt32());
+            if (i > 0) Assert.Equal("none", wire.RootElement.GetProperty("reasoning_effort").GetString());
+            else Assert.False(wire.RootElement.TryGetProperty("reasoning_effort", out _));
+            if (i == 2) Assert.Equal("CAD assistant", wire.RootElement.GetProperty("messages")[0].GetProperty("content").GetString());
+        }
+        Assert.Equal("one", Assert.Single(conversation.Messages, m => m.Role == AiChatRole.Tool).ToolCallId);
+        var next = new AgentConversation(); next.AddUser("Read");
+        await runner.RunAsync(new("http://localhost/proxy/v1", "fixture", "CAD assistant", "Read", next, 8192, .2, tools, 4));
+        Assert.Equal(4, handler.Posts.Count); Assert.Equal(2, handler.MetadataPaths.Count); Assert.Equal(1, tools.Calls);
+        using var last = JsonDocument.Parse(handler.Posts[^1]);
+        Assert.False(last.RootElement.TryGetProperty("reasoning_effort", out _));
+    }
+
+    [Theory]
+    [InlineData("{}")][InlineData("[]")][InlineData("not-json")]
+    [InlineData("{\"models\":[{\"loaded_instances\":[{\"id\":\"other\"}],\"capabilities\":{\"reasoning\":{\"allowed_options\":[\"off\"]}}}]}")]
+    [InlineData("{\"models\":[{\"loaded_instances\":[{\"id\":\"fixture\"}],\"capabilities\":{\"reasoning\":{\"allowed_options\":[\"on\"]}}}]}")]
+    public async Task UnprovedReasoningCapabilityKeepsOriginalPayloadAndSingleRetry(string metadata)
+    {
+        using var handler = new ReasoningResponses(metadata, ReasoningLength(), ReasoningLength());
+        using var http = new HttpClient(handler);
+        var conversation = new AgentConversation(); conversation.AddUser("Write"); var tools = new Writes();
+        await Assert.ThrowsAsync<AiResponseTruncatedException>(() => new AgentRunner(new LmStudioChatClient(http)).RunAsync(
+            new("http://localhost/v1", "fixture", "CAD assistant", "Write", conversation, 8192, .2, tools, 16)));
+        Assert.Equal(0, tools.Calls); Assert.Equal(2, handler.Posts.Count); Assert.Single(handler.MetadataPaths);
+        Assert.All(handler.Posts, body => { using var wire = JsonDocument.Parse(body); Assert.False(wire.RootElement.TryGetProperty("reasoning_effort", out _)); });
+    }
+
+    [Fact]
+    public async Task CancellationDuringCapabilityDiscoveryCannotSendRecoveryOrDispatchTruncatedCalls()
+    {
+        using var cancel = new CancellationTokenSource();
+        using var handler = new ReasoningResponses(OffMetadata, ReasoningLength()) { BeforeMetadata = cancel.Cancel };
+        using var http = new HttpClient(handler);
+        var conversation = new AgentConversation(); conversation.AddUser("Write"); var tools = new Writes();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AgentRunner(new LmStudioChatClient(http)).RunAsync(
+            new("http://localhost/v1", "fixture", "CAD assistant", "Write", conversation, 8192, .2, tools, 16), cancellationToken: cancel.Token));
+        Assert.Equal(0, tools.Calls); Assert.Single(handler.Posts); Assert.Single(handler.MetadataPaths);
+    }
+
+    private sealed class ReasoningResponses(string metadata, params string[] responses) : HttpMessageHandler
+    {
+        private readonly Queue<string> pending = new(responses);
+        internal List<string> Posts { get; } = [];
+        internal List<string> MetadataPaths { get; } = [];
+        internal Action? BeforeMetadata { get; init; }
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            if (request.Method == HttpMethod.Get)
+            {
+                MetadataPaths.Add(request.RequestUri!.AbsolutePath); BeforeMetadata?.Invoke(); token.ThrowIfCancellationRequested();
+                return new(HttpStatusCode.OK) { Content = new StringContent(metadata, Encoding.UTF8, "application/json") };
+            }
+            Posts.Add(await request.Content!.ReadAsStringAsync(token));
+            return new(HttpStatusCode.OK) { Content = new StringContent(pending.Dequeue(), Encoding.UTF8, "application/json") };
+        }
+    }
+
     private sealed class Responses(params string[] responses) : HttpMessageHandler
     {
         private readonly Queue<string> pending = new(responses);

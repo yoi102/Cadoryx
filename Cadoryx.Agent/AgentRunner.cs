@@ -23,6 +23,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
         var responseRetryUsed = false;
         string? recoveryInstruction = null;
         var conservativeContext = false;
+        var directResponseRecovery = false;
 
         for (var round = 0; round < request.MaximumToolRounds; round++)
         {
@@ -33,6 +34,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                 ? request with { SystemPrompt = request.SystemPrompt + "\n" + recoveryInstruction }
                 : request;
             recoveryInstruction = null;
+            var preferDirectResponse = directResponseRecovery;
             CompletionAttempt completion;
             try
             {
@@ -43,14 +45,19 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                     contextWindowTokens,
                     reportEvent,
                     cancellationToken,
-                    conservativeContext);
+                    conservativeContext,
+                    preferDirectResponse);
             }
-            catch (AiResponseTruncatedException) when (!responseRetryUsed && round + 1 < request.MaximumToolRounds)
+            catch (AiResponseTruncatedException error) when (!responseRetryUsed && round + 1 < request.MaximumToolRounds)
             {
                 // Share the existing single recovery allowance with empty replies.
                 // Use existing conservative context compaction, without raising caps.
                 responseRetryUsed = true;
                 conservativeContext = true;
+                // Keep the affected user turn direct after recovery: reading a
+                // contract often needs a subsequent author call. A new RunAsync
+                // starts with the model default again; no model setting is changed.
+                directResponseRecovery = error.ReasoningDominatedBudget;
                 recoveryInstruction = TruncatedResponseRecoveryInstruction;
                 await ReportAsync(reportEvent, new AgentRunEvent(AgentRunEventKind.TruncatedResponseRetry));
                 continue;
@@ -128,7 +135,8 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
         int contextWindowTokens,
         Func<AgentRunEvent, ValueTask>? reportEvent,
         CancellationToken cancellationToken,
-        bool aggressiveContext = false)
+        bool aggressiveContext = false,
+        bool preferDirectResponse = false)
     {
         for (var attempt = 0; attempt < 2; attempt++)
         {
@@ -151,7 +159,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                         context.Messages,
                         context.Tools,
                         request.Temperature,
-                        context.MaxOutputTokens),
+                        context.MaxOutputTokens) { PreferDirectResponseForRecovery = preferDirectResponse },
                     cancellationToken);
                 return new CompletionAttempt(completion, contextWindowTokens);
             }

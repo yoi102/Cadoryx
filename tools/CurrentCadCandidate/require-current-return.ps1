@@ -1,5 +1,19 @@
 function Assert-CurrentSdkNativeReturn {
  param([string]$TaskRoot)
+ $taskUnitGrant=Join-Path $TaskRoot 'artifacts/d8-authored-unit-sdk-grant1/grant.json'
+ if(Test-Path -LiteralPath $taskUnitGrant){
+  $taskUnitReturn=Join-Path $TaskRoot 'artifacts/d8-authored-unit-sdk-grant1/return.json'
+  if(!(Test-Path -LiteralPath $taskUnitReturn)){throw 'D8 authored-unit SDK qualification lane reserved; explicit grant-bound return required'}
+  $taskUnit=Get-Content -LiteralPath $taskUnitReturn -Raw|ConvertFrom-Json
+  if(!$taskUnit.explicitReturn -or !$taskUnit.rootMayResume -or
+   $taskUnit.PSObject.Properties.Name -cnotcontains 'relatedJobs' -or $taskUnit.relatedJobs -ne 0 -or
+   !$taskUnit.grant -or !$taskUnit.grant.path -or
+   [IO.Path]::GetFullPath($taskUnit.grant.path) -cne [IO.Path]::GetFullPath($taskUnitGrant) -or
+   $taskUnit.grant.sha256 -cne (Get-FileHash -LiteralPath $taskUnitGrant).Hash){throw 'Authored-unit return must cover the exact current grant and zero remaining jobs'}
+  foreach($taskUnitKind in @('compile','native','window','fullCpu','model','performance')){
+   if($taskUnit.PSObject.Properties.Name -cnotcontains ($taskUnitKind+'Reserved') -or $taskUnit.($taskUnitKind+'Reserved') -ne $false){throw 'Authored-unit qualification still reserves a workload lane'}
+  }
+ }
  $taskContextGrant=Join-Path $TaskRoot 'artifacts/d8-cap-context-sdk-grant1/grant.json'
  if(Test-Path -LiteralPath $taskContextGrant){
   $taskContextReturn=Join-Path $TaskRoot 'artifacts/d8-cap-context-sdk-grant1/return.json'
