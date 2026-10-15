@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "state": "MANIFEST_PACKAGE_INSPECTOR_12_FIXTURES_AND_RETAINED91_INSPECTION_PASSED_NEW93_DELIVERY_NOT_ACCEPTED",
+  "sources": [
+    {
+      "path": "tools/FinalCadAcceptance/sdk_delivery_package_evidence.py",
+      "sha256": "EBE380068ABA8870EAB7D56BB50436E8658522D40FFC1A4366FE3A9757071CB5"
+    },
+    {
+      "path": "tools/FinalCadAcceptance/test_sdk_delivery_package_evidence.py",
+      "sha256": "87F04445331F9F0C4A54DCD832B9F56E3162369D5CD8126B4EEE869C56007ECF"
+    }
+  ],
+  "isolatedTests": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "names": [
+      "test_archive_traversal_is_rejected_before_any_extraction",
+      "test_changed_native_bytes_fail_even_with_a_new_correct_package_hash",
+      "test_complete_manifest_is_mandatory",
+      "test_exact_84_manifest_passes_without_relabeling_it_as_native62",
+      "test_expected_manifest_cannot_hide_a_windows_name_collision",
+      "test_floating_sdk_dependencies_are_rejected",
+      "test_loaded_subset_53_cannot_substitute_for_complete_84_manifest",
+      "test_original_62_package_inspector_retains_its_existing_gate",
+      "test_outer_package_hash_is_required_before_reading_payload",
+      "test_recovered_global_cache_lowercase_filenames_keep_exact_nuspec_ids",
+      "test_unaccounted_dll_layout_is_not_silently_ignored",
+      "test_windows_case_collision_is_not_hidden_by_identical_dll_bytes"
+    ],
+    "command": "python -B tools/FinalCadAcceptance/test_sdk_delivery_package_evidence.py",
+    "nativeLibrariesLoaded": false
+  },
+  "actualRetained91": {
+    "record": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\delivery-inspector-local91.json",
+      "sha256": "0388F82050C5E41541F68DD4711C35F6B2EB70093AC05F838CC1562DC0521352"
+    },
+    "counts": {
+      "packages": 14,
+      "managed": 13,
+      "native": 62
+    }
+  },
+  "sdk93LegacyBehavior": {
+    "record": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\sdk93-legacy91-both-reception.json",
+      "sha256": "F62A12BDC7BDE6AEE8726D2D9591E30F37FA17D5E1BE17F7D7446F2E2E898E3F"
+    },
+    "configurations": [
+      {
+        "configuration": "release",
+        "observations": 14,
+        "disposedCaseCount": 2,
+        "oldManaged": 13,
+        "fullNativeDiskPayload": 84,
+        "actualLoadedSubset": 53,
+        "peExports": 41567,
+        "oldExportsRetained": 41550,
+        "addedExports": 17
+      },
+      {
+        "configuration": "debug",
+        "observations": 14,
+        "disposedCaseCount": 2,
+        "oldManaged": 13,
+        "fullNativeDiskPayload": 84,
+        "actualLoadedSubset": 53,
+        "peExports": 41567,
+        "oldExportsRetained": 41550,
+        "addedExports": 17
+      }
+    ]
+  },
+  "new93PackagesInspected": false,
+  "newSdkQualified": false,
+  "applicationDependencyChanged": false,
+  "legacyInspectorChanged": false,
+  "SDKGrantStillActive": true,
+  "AFComplete": false
+}

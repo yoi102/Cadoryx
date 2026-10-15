@@ -67,6 +67,16 @@ SDK随后保存 `c0aa37a` 的完整原始boundary owner生成器输入，以及 
 
 最终建边还要用现有 `GetEdgeCurveSnapshot` 检查实际BRep范围/方向，不能把传给 `ModelingBuilders.Edge` 的NativeFirst/Last当成最终范围证据。周期曲线可能被建边器规整；尚未证明的周期移位不能暗中接受。以上reader不替代该门禁或完整outer/hole/material验证。
 
+## 新候选接收工具与当前兼容证据
+
+SDK目前保留Preview.93 / ABI1.125 / bridge0.140.0身份，Main原生Release/Debug已链接。根轻量核对了精确91的13个托管DLL调用新桥的两配置单位对照：各14条观察完全等于原91 oracle，包含有效单位精确bits、缺省及原错误反馈，dispose计数各2；新目录完整84 DLL的大小/哈希与manifest匹配，实际加载53模块的路径/哈希也匹配。这53只是该consumer的加载子集。两配置真实PE均41567，保留原41550导出并新增相同17项；这些不代替完整Runtime、新owner、Cold、包或应用验收。
+
+旧 `sdk_package_evidence.inspect_packages` 的native62合同保持原样。新增 `sdk_delivery_package_evidence.inspect_delivery_packages` 要求调用者提供已独立认证的完整managed/native SHA256清单，逐包核对14个ID/精确版本/依赖、13个托管DLL以及完整原生集合；不以加载模块列表推断闭包，也不用简单把62换成84。检查全部包SHA、内容SHA、Windows大小写冲突及archive布局；返回通用native键和实际数量，不把84标作native62。父接收入口仍必须验证完整SDK资格、清单来源、ABI/版本、显式资源返还及消费者资格，helper本身不批准交付或切依赖。
+
+[检查证据](../capability-evidence/diagnostics/af-final87/delivery-package-inspector-verification.json)：12个微小ZIP隔离测试通过，包括84完整集、53不能替代84、旧62门禁保持、篡改/缺失清单/浮动依赖/路径和大小写拒绝；另对实际保留91的14包/managed13/native62检查通过。**尚未检查或接收93最终NuGet包，生产仍91**。这批工作不运行SDK/native，不占用SDK独占编译时段。
+
+SDK请求的两份exact general Line夹具已在tracked测试输入及G冻结快照找到，SHA分别为 `A84C63013177A7414EFD8D7A448048B1C9CCF8C072F3099A62811236612A11CB`（Bezier，764字节）和 `80C14A9AE1A13407480853B78AD67C7FD1EF7E535A7168FBFE982D57B7DD4115`（BSpline，794字节）。旧四类material.brep和作者原freeze/observations链未在根持久输入找到；已通知SDK独立重建新输入并执行，不能冒称恢复旧SHA或继承旧PASS。检查未访问旧artifacts。
+
 ## 尚未完成的接入及验收
 
 - 独立G快照af-direct-001已使用local91、稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误；数学专项实际36/36通过，零失败/跳过。这些不是原解析27生命周期或原严格STEP延期24项。覆盖完整区域、Near/Far、反向方向、原始Form/尺度、轴向圆柱、相切/平行/奇异、不确定矩阵、局部通过但整体交叉、端盖错分支、sqrt二进制极值、闭合端点误导、投影退化及参数相位变化。
