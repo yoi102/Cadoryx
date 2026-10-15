@@ -29,14 +29,23 @@ function Assert-CadoryxStorageMarker {
  if($marker.schema -ne 1 -or $marker.project -cne 'Cadoryx' -or $marker.cacheRoot -ine $Storage.Cache -or $marker.repositoryRoot -ine $Storage.Repository){throw 'External storage identity mismatch; each checkout requires its own cache'}
 }
 function Assert-CadoryxArtifactStorage {
- param([string]$RepositoryRoot)
+ param([string]$RepositoryRoot,[switch]$DirectPhysical)
  $storage=Get-CadoryxArtifactStorage $RepositoryRoot
  if(!(Test-Path -LiteralPath ([IO.Path]::GetPathRoot($storage.Cache)))){throw "Cache volume unavailable: $($storage.Cache). No fallback to C: is allowed."}
  Assert-CadoryxOrdinaryAncestors $storage.Repository
  Assert-CadoryxOrdinaryAncestors $storage.Cache
  Assert-CadoryxStorageMarker $storage
+ if($DirectPhysical){return $storage} # Never inspect the alias while the user is deleting it.
  $alias=Get-Item -LiteralPath $storage.Alias -Force -ErrorAction Stop
  if($alias.LinkType -cne 'Junction' -or @($alias.Target).Count -ne 1 -or
     [IO.Path]::GetFullPath([string]$alias.Target).TrimEnd('\') -ine $storage.Cache){throw 'artifacts must be the configured directory junction; initialize storage first'}
  return $storage
+}
+function Assert-CadoryxDirectWorkAllowed {
+ param([string]$RepositoryRoot)
+ $lock=Join-Path $RepositoryRoot '.local/artifact-retention/manual-cleanup.lock'
+ if(Test-Path -LiteralPath $lock){
+  $state=Get-Content -LiteralPath $lock -Raw|ConvertFrom-Json
+  if($state.directPhysicalWorkAllowed -isnot [bool] -or !$state.directPhysicalWorkAllowed){throw 'User manual cleanup is active; independent physical work has not been enabled'}
+ }
 }

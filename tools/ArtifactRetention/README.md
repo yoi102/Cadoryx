@@ -2,7 +2,22 @@
 
 后续产物物理存放在 **`G:\proCache\Cadoryx`**，配置见仓库根 `artifact-storage.json`。仓库中的 `artifacts` 是指向该目录的受控 Windows 目录联接，兼容旧脚本。G 盘不可用或联接错误时停止，禁止退回 C 盘创建普通目录。每个 checkout 使用独立缓存，所有权标记绑定仓库绝对路径。OcctSharp 使用自己的 G 盘目录，由其工具管理。
 
-需要 **PowerShell 7.4+（pwsh）**。用户仍在手动删除全部旧产物，已明确允许先继续A–F及SDK生成器源码任务；`.local/artifact-retention/manual-cleanup.lock` 继续阻止新构建任务及清理。源码任务不生成或读取旧artifacts，**没有初始化生产G目录或执行新工具的生产删除**。恢复步骤见 [存储与恢复说明](../../docs/ARTIFACT_STORAGE.md)。
+需要 **PowerShell 7.4+（pwsh）**。用户仍在手动删除全部旧产物，已明确允许继续任务。手动锁继续保护旧入口并阻止自动清理；现在可以使用独立G盘物理模式构建，完全不访问旧artifacts。真实G物理根已初始化核验，尚未创建仓库联接，也未执行生产删除。恢复步骤见 [存储与恢复说明](../../docs/ARTIFACT_STORAGE.md)。
+
+## 手动删除期间：直接使用物理根
+
+```powershell
+./tools/ArtifactRetention/Initialize-ArtifactStorage.ps1 -Mode Plan -DirectPhysical
+./tools/ArtifactRetention/Initialize-ArtifactStorage.ps1 -Mode Apply -DirectPhysical
+./tools/ArtifactRetention/Initialize-ArtifactStorage.ps1 -Mode Verify -DirectPhysical
+$run = ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-next-002 -Family af -DirectPhysical
+```
+
+该模式只建立或验证所有权匹配的外部物理目录，不检查、替换或创建仓库artifacts入口。手动锁存在时须明确记录 `directPhysicalWorkAllowed=true`，依据用户已允许继续任务的指示；未知或未允许的锁仍拒绝。只准Start/Complete，Plan/Verify/Apply清理仍全部拒绝。所有权、祖先链接、G可用性及每个run路径检查保持。
+
+源码快照保存于物理根 `inputs/<run>/source`，bin/obj指定为返回的Build；证据及包按下表持久保留。使用绝对路径，不能启动仍硬编码旧artifacts的验收入口。旧Python入口仍保持锁定，不把源码快照默认编译到其自身bin/obj。完成登记同样加 `-DirectPhysical`，生产清理必须等手动锁解除并重新预检。
+
+`Restore-LocalOcctFeed.ps1` 从全局NuGet缓存核对全部14个local91包SHA512、nuspec身份和原生桥基线，再复制到持久feed；拒绝不同内容的已有包。仓库NuGet.Config已指向 `.local/nuget/occtsharp`，不再依赖被删除的旧feed。脚本不会切换公共包或接收未资格的新版本。
 
 ## 初始化
 
@@ -90,7 +105,7 @@ Apply 再次预检，每个目标前复核保护集合与快照。`.journal.json
 
 自测仅在系统 Temp 建假仓库和外部缓存，验证初始化、保留、整目录删除、占用失败及路径/证据/所有权拒绝，保留 verification/failure 回执。不读取生产 artifacts，不需要 G 盘；Apply 测试同样要求消费者空闲。
 
-2026-10-16 当前工具的43项隔离检查通过，[检查清单与源码SHA](../../capability-evidence/diagnostics/artifact-retention/storage-tools-verification.json)保留结果。没有进行新的生产初始化、删除或应用编译/回归。
+最初43项隔离检查的[检查清单与源码SHA](../../capability-evidence/diagnostics/artifact-retention/storage-tools-verification.json)保留历史结果；新增直读模式后当前[53项及实际恢复检查](../../capability-evidence/diagnostics/artifact-retention/direct-g-verification.json)通过。真实G物理根现已初始化Verify，独立应用构建已恢复，尚未建立旧入口联接或执行生产删除。
 
 Python验收工具需要3.12+，使用 `artifact_storage.py` 先检查手动锁和准确存储，再把物理G路径转换为稳定的 `artifacts/...` 清单引用。不能将 `.resolve()` 得到的G路径直接对C仓库调用 `relative_to`，也不能为兼容联接放开任意子链接。当前候选准备/冻结、恢复发现和local91接收四入口已接入。隔离联接路径及这四个真实入口的手动锁检查共[10项通过](../../capability-evidence/diagnostics/artifact-retention/python-junction-verification.json)：
 

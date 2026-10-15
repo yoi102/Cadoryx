@@ -153,6 +153,27 @@ try{
  $marker=Join-Path $g.Cache '.cadoryx-artifact-storage.json';$metadata=Get-Content -LiteralPath $marker -Raw|ConvertFrom-Json
  $metadata.repositoryRoot=$f.Repo;$metadata|ConvertTo-Json|Set-Content -LiteralPath $marker
  Reject {& $g.Init -Mode Verify} 'identity mismatch' 'Cache ownership cannot be shared by different checkouts'
+ $g=New-Fixture 'direct-physical';$manual=Join-Path $g.Repo '.local/artifact-retention'
+ New-Item -ItemType Directory -Path $manual|Out-Null
+ $lock=Join-Path $manual 'manual-cleanup.lock'
+ @{directPhysicalWorkAllowed=$false}|ConvertTo-Json|Set-Content -LiteralPath $lock
+ Reject {& $g.Init -Mode Apply -DirectPhysical} 'not been enabled' 'Direct access requires explicit independent-work scope during manual cleanup'
+ @{directPhysicalWorkAllowed=$true}|ConvertTo-Json|Set-Content -LiteralPath $lock
+ $old=Join-Path $g.Repo 'artifacts';New-Item -ItemType Directory -Path $old|Out-Null
+ Set-Content -LiteralPath (Join-Path $old 'user-file.txt') -Value 'untouched'
+ $null=& $g.Init -Mode Plan -DirectPhysical
+ Check (!(Test-Path -LiteralPath $g.Cache)) 'Direct plan creates nothing'
+ $null=& $g.Init -Mode Apply -DirectPhysical
+ Check ((& $g.Init -Mode Verify -DirectPhysical).Verified) 'Direct mode verifies owned physical cache without junction'
+ Check ((Get-Content -LiteralPath (Join-Path $old 'user-file.txt')) -ceq 'untouched' -and !(Get-Item -LiteralPath $old).LinkType) 'Direct initialization preserves ordinary alias and contents'
+ $direct=& $g.Manage -Mode Start -RunId 'independent' -DirectPhysical
+ Check ($direct.Build.StartsWith($g.Cache+'\') -and (Test-Path -LiteralPath $direct.Registry)) 'Direct run starts under physical cache during manual deletion'
+ $inputPath=Join-Path $g.Repo 'replay-input.txt';$receipt=Join-Path $direct.Evidence 'receipt.json'
+ @{schema=1;runId=$direct.RunId;outcome='Passed';replay=@{command='fixture';inputs=@(@{path=$inputPath;sha256=(Get-FileHash -LiteralPath $inputPath).Hash})}}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $receipt
+ $null=& $g.Manage -Mode Complete -RunId $direct.RunId -QualificationReceipt $receipt -DirectPhysical
+ Check ((Get-Content -LiteralPath $direct.Registry -Raw|ConvertFrom-Json).state -ceq 'Completed') 'Direct completion retains evidence without touching alias'
+ foreach($mode in @('Plan','Verify','Apply')){Reject {& $g.Manage -Mode $mode -DirectPhysical} 'manual cleanup' "Manual cleanup still blocks direct $mode"}
+ Reject {& $g.Init -Mode Apply} 'preserved|junction' 'Direct initialization does not enable alias replacement'
  $report=[pscustomobject]@{passed=$taskChecks.Count;checks=@($taskChecks);fixtures=$taskFixtureBase;productionArtifactsTouched=$false;utc=[DateTime]::UtcNow.ToString('o')}
  $report|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $taskFixtureBase 'verification.json')
  $report

@@ -5,7 +5,7 @@ namespace Cadoryx.Kernel.Occt.SurfaceProof;
 
 // Native construction and material proof. The production adapter supplies
 // document identity, exact member selection, asset leases and replay guards.
-internal static class FiniteFromUntilNativeCandidate91
+internal static partial class FiniteFromUntilNativeCandidate91
 {
     public static NativeFiniteSpanMaterial Build(Shape source,Shape profile,Shape support,
         Shape from,Shape until,Axis3 plane,Direction3d direction,bool addMaterial,CancellationToken token=default,
@@ -94,27 +94,28 @@ internal static class FiniteFromUntilNativeCandidate91
         token.ThrowIfCancellationRequested();
         Shape[] originals=[source,profile,support,from,until];
         var bytes=originals.Select(s=>BrepReferenceSnapshot.Capture(s).CopyBrepBytes()).ToArray();
-        var fromData=SurfaceDataReader.ReadNative(from,new(direction.X,direction.Y,direction.Z));
-        var untilData=SurfaceDataReader.ReadNative(until,new(direction.X,direction.Y,direction.Z));
-        RequireInjective(from,direction,token);RequireInjective(until,direction,token);
-        var first=Heights(fromData,plane,direction);var last=Heights(untilData,plane,direction);
-        if(first.Low<=1e-6||last.Low<=first.High+1e-6||last.High>1_000_000)
-            throw new InvalidDataException("Whole original surface coefficients do not certify positive ordered From/Until separation.");
+        using var limits=CreateLimitDomainProof(profile,from,until,plane,direction,token,fromGraph,untilGraph);
+        limits.ConfirmOrderedDomain(token);
+        var last=limits.UntilHeights;
+        if(!last.IsValid||last.High<=0)throw new InvalidDataException("Finite limit proof lacks a positive finite envelope bound.");
         double area=Area(profile);if(!double.IsFinite(area)||area<=1e-8)throw new InvalidDataException("Empty complete material profile.");
         double areaBudget=Math.Max(1e-7,area*1e-9);
-        using var fromProjection=CertifiedProjectedFace91.Create(from,plane,direction,token,originalGraph:fromGraph);
-        using var untilProjection=CertifiedProjectedFace91.Create(until,plane,direction,token,originalGraph:untilGraph);
+        using var fromProjection=limits.ProjectLimit(true,token);
+        using var untilProjection=limits.ProjectLimit(false,token);
         RequireCovered(profile,fromProjection,areaBudget);RequireCovered(profile,untilProjection,areaBudget);
         RequireCovered(profile,support,areaBudget);
         RequireUnchanged(originals,bytes,"surface/profile proof");
+        limits.ConfirmInputState(token);
         token.ThrowIfCancellationRequested();
         // This is the sole construction path. Boolean operations below only
         // measure the material produced by this exact native FromUntil plan.
         using var plan=LimitedFeaturePlan.Create(source,profile,support,new()
         {Limit=LocalFeatureLimit.FromUntil,AddMaterial=addMaterial,Direction=new(direction.X,direction.Y,direction.Z)},from:from,until:until);
         RequireUnchanged(originals,bytes,"plan creation");
+        limits.ConfirmInputState(token);
         using var built=plan.Build();
         RequireUnchanged(originals,bytes,"plan build");
+        limits.ConfirmInputState(token);
         if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.ShapeIsValid)
             throw new InvalidDataException("Native FromUntil failed: "+built.Diagnostics.Message);
         Shape? result=null;Shape? material=null;
@@ -140,6 +141,7 @@ internal static class FiniteFromUntilNativeCandidate91
             using var outside=Cut(material,envelope);
             if(Volume(outside)>volumeBudget)throw new InvalidDataException("Native material left the whole profile envelope.");
             RequireUnchanged(originals,bytes,"material/envelope proof");
+            limits.ConfirmInputState(token);
             using var end=profile.Transformed(ShapeTransform.CreateTranslation(direction.X*length,direction.Y*length,direction.Z*length));
             var envelopeFaces=envelope.GetFaces();var materialFaces=material.GetFaces();
             Shape? missingFrom=null;Shape? missingUntil=null;
@@ -158,7 +160,9 @@ internal static class FiniteFromUntilNativeCandidate91
                     if(onFrom<=budget&&onUntil<=budget)continue;
                     if(onFrom>budget&&onUntil>budget||Math.Abs(Math.Max(onFrom,onUntil)-faceArea)>budget)
                         throw new InvalidDataException("A native cap is not wholly covered by exactly one original finite limit.");
-                    using var projected=CertifiedProjectedFace91.Create(face,plane,direction,token,originalGraph:material);
+                    bool fromCap=onFrom>budget;
+                    limits.ConfirmCapBranch(face,fromCap,token);
+                    using var projected=limits.ProjectCap(material,face,fromCap,token);
                     using var extra=Cut(projected,profile);
                     if(Area(extra)>areaBudget)throw new InvalidDataException("Projected cap exceeds the complete authored material.");
                     if(onFrom>budget){fromArea+=Area(projected);var next=Cut(missingFrom,projected);missingFrom.Dispose();missingFrom=next;}
@@ -174,6 +178,7 @@ internal static class FiniteFromUntilNativeCandidate91
                 foreach(var face in envelopeFaces)face.Dispose();foreach(var face in materialFaces)face.Dispose();
             }
             RequireUnchanged(originals,bytes,"complete cap proof");
+            limits.ConfirmInputState(token);
             token.ThrowIfCancellationRequested();var output=new NativeFiniteSpanMaterial(result,material);result=null;material=null;return output;
         }
         finally{material?.Dispose();result?.Dispose();}

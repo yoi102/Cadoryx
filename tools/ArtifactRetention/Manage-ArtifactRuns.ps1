@@ -9,7 +9,8 @@ param(
  [ValidateRange(4,100)][int]$KeepNewest=4,
  [string]$PlanPath,
  [string]$PlanSha256,
- [switch]$Pinned
+ [switch]$Pinned,
+ [switch]$DirectPhysical
 )
 $ErrorActionPreference='Stop'
 $Outcome=if($Outcome -ieq 'Passed'){'Passed'}else{'Failed'}
@@ -22,8 +23,11 @@ $taskCacheRoot=Join-Path $taskPhysicalRoot 'runs'
 $taskStateRoot=Join-Path $taskRoot '.local/artifact-retention'
 $taskEvidenceRoot=Join-Path $taskRoot '.local/evidence'
 if($PlanPath){$PlanPath=[IO.Path]::GetFullPath($PlanPath,$taskRoot)}
-if(Test-Path -LiteralPath (Join-Path $taskStateRoot 'manual-cleanup.lock')){throw 'User manual cleanup is active; do not create or prune runs'}
-$null=Assert-CadoryxArtifactStorage $taskRoot
+if(Test-Path -LiteralPath (Join-Path $taskStateRoot 'manual-cleanup.lock')){
+ if(!$DirectPhysical -or $Mode -cnotin @('Start','Complete')){throw 'User manual cleanup is active; do not create alias runs or prune runs'}
+ Assert-CadoryxDirectWorkAllowed $taskRoot
+}
+$null=Assert-CadoryxArtifactStorage $taskRoot -DirectPhysical:$DirectPhysical
 
 function Assert-Id([string]$Value){
  if($Value -cnotmatch '^[a-z0-9][a-z0-9-]{0,79}$' -or $Value -imatch '^(con|prn|aux|nul|com[0-9]|lpt[0-9])$'){throw 'Invalid run/family id'}
@@ -149,7 +153,7 @@ function Validate-Plan {
 }
 function Assert-Idle {
  if(Test-Path -LiteralPath (Join-Path $taskStateRoot 'manual-cleanup.lock')){throw 'User manual cleanup is active; stop between folders'}
- $null=Assert-CadoryxArtifactStorage $taskRoot
+ $null=Assert-CadoryxArtifactStorage $taskRoot -DirectPhysical:$DirectPhysical
  $jobs=@(Get-CimInstance Win32_Process|Where-Object {$_.Name -match '^(dotnet|testhost|MSBuild|VBCSCompiler|Cadoryx.*|OcctSharp.*)\.exe$'})
  if($jobs.Count){throw 'Build/native/application consumers are running'}
 }

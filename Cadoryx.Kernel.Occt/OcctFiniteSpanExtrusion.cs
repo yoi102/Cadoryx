@@ -37,13 +37,12 @@ public sealed partial class OcctGeometryKernel
             // Inspect retained originals before any copied map can clear an
             // alternate evaluator. Contextual projection later retains each
             // complete root and its exact member, including dormant supports.
-            foreach(var limit in new[]{from,until})
+            foreach(var item in new[]{(Graph:fromRoot,Limit:from),(Graph:untilRoot,Limit:until)})
             {
+                var limit=item.Limit;
                 if(!limit.GetValidationReport(true,true).IsValid||!limit.GetSelfInterferenceReport().IsClear)
                     throw new CadValidationException("An original finite FromUntil limit is invalid or self-interfering.");
-                if(FreeformAuthoring.InspectOriginalSurfaceRepresentation(limit).HasAlternateEvaluator)
-                    throw new CadValidationException("An original FromUntil surface uses an alternate evaluator.");
-                _=FreeformAuthoring.InspectOriginalFacePCurveRepresentations(limit);
+                ConfirmOriginalFiniteSpanLimit(item.Graph,limit,token);
             }
             using var fromMap=RepairSnapshot.Create(fromRoot);ConfirmFaceFeatureMap(fromMap,[first.Selection]);
             using var untilMap=RepairSnapshot.Create(untilRoot);ConfirmFaceFeatureMap(untilMap,[options.LimitFace!]);
@@ -87,4 +86,20 @@ public sealed partial class OcctGeometryKernel
             foreach(var face in sourceFaces)face.Dispose();foreach(var face in fromFaces)face.Dispose();foreach(var face in untilFaces)face.Dispose();
         }
     }
+
+    private static void ConfirmOriginalFiniteSpanLimit(Shape originalGraph,Shape exactMember,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        bool handled=false;
+        TryConfirmOriginalAnalyticSpanLimit(originalGraph,exactMember,token,ref handled);
+        if(handled)return;
+        if(FreeformAuthoring.InspectOriginalSurfaceRepresentation(exactMember).HasAlternateEvaluator)
+            throw new CadValidationException("An original FromUntil surface uses an alternate evaluator.");
+        _=FreeformAuthoring.InspectOriginalFacePCurveRepresentations(exactMember);
+    }
+
+    // Source-only integration seam. With qualified91 this optional method has
+    // no implementation, so all prior original coefficient guards still run.
+    static partial void TryConfirmOriginalAnalyticSpanLimit(Shape originalGraph,Shape exactMember,
+        CancellationToken token,ref bool handled);
 }

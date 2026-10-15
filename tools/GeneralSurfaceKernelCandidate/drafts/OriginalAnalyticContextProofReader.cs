@@ -18,8 +18,18 @@ internal static class OriginalAnalyticContextProofReader
     public static OriginalAnalyticContextProofInput Read(OriginalAnalyticContext owner)
     {
         ArgumentNullException.ThrowIfNull(owner);
-        var source = owner.SurfaceDescriptor;
-        var context = owner.ContextSnapshot;
+        return ReadOwned(owner.SurfaceDescriptor, owner.ContextSnapshot);
+    }
+
+    public static OriginalAnalyticContextProofInput Read(OriginalAnalyticBoundaryContext owner)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        return ReadOwned(owner.SurfaceDescriptor, owner.ContextSnapshot);
+    }
+
+    private static OriginalAnalyticContextProofInput ReadOwned(OriginalAnalyticSurfaceDescriptor source,
+        DirectionalBoundaryContextSnapshot context)
+    {
         if (source.SelectedTopologyOccurrence != context.SelectedTopologyOccurrence || source.MemberPath.Count == 0)
             throw new InvalidDataException("The original analytic descriptor belongs to a different retained member.");
         var selected = source.MemberPath[^1];
@@ -40,15 +50,23 @@ internal static class OriginalAnalyticContextProofReader
         // Value12 stays in Source as binding evidence. Use Form/Scale/H9/T in
         // the pinned arithmetic order; never reconstruct them from Value12.
         // The combined surface location already includes member placement.
-        var equation = OriginalAnalyticFrameProof.FromOriginalLocal(kind,
-            new(source.LocalCenter.X, source.LocalCenter.Y, source.LocalCenter.Z),
-            new(source.LocalXDirection.X, source.LocalXDirection.Y, source.LocalXDirection.Z),
-            new(source.LocalYDirection.X, source.LocalYDirection.Y, source.LocalYDirection.Z),
-            new(source.LocalAxisDirection.X, source.LocalAxisDirection.Y, source.LocalAxisDirection.Z),
-            kind == AnalyticProofSurfaceKind.Plane ? 0 : source.Radius ??
-                throw new InvalidDataException("Original analytic radius is absent."),
-            new(stored.NativeForm, stored.ScaleFactor, stored.UnscaledHRowMajor,
-                new(stored.Translation.X, stored.Translation.Y, stored.Translation.Z)));
+        AnalyticProofSurface equation;
+        try
+        {
+            equation = OriginalAnalyticFrameProof.FromOriginalLocal(kind,
+                new(source.LocalCenter.X, source.LocalCenter.Y, source.LocalCenter.Z),
+                new(source.LocalXDirection.X, source.LocalXDirection.Y, source.LocalXDirection.Z),
+                new(source.LocalYDirection.X, source.LocalYDirection.Y, source.LocalYDirection.Z),
+                new(source.LocalAxisDirection.X, source.LocalAxisDirection.Y, source.LocalAxisDirection.Z),
+                kind == AnalyticProofSurfaceKind.Plane ? 0 : source.Radius ??
+                    throw new InvalidDataException("Original analytic radius is absent."),
+                new(stored.NativeForm, stored.ScaleFactor, stored.UnscaledHRowMajor,
+                    new(stored.Translation.X, stored.Translation.Y, stored.Translation.Z)));
+        }
+        catch(Exception error) when(error is ArgumentException or ArithmeticException)
+        {
+            throw new InvalidDataException("The original analytic frame could not be enclosed from its retained raw values.", error);
+        }
         // Finite UV, trim chains, seams/periodicity and source orientation are
         // retained observations. This conversion proves neither trim coverage
         // nor that a native result selected the certified Near/Far root.
