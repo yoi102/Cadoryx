@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "state": "DIRECT_CURRENT54_FIXED401_FULL_NONDEFERRED_BOTH_VERIFIED_NOT_AF_COMPLETE",
+  "runId": "af-current-003",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\preparation.json",
+    "sha256": "A39AEEC7A8CA537A021EA52B214A6A8597245C5144F54CE1E4C22DA180B10FD0"
+  },
+  "sourceFiles": 1670,
+  "projects": 54,
+  "source": "G:\\proCache\\Cadoryx\\inputs\\af-current-003\\source",
+  "build": "G:\\proCache\\Cadoryx\\runs\\af-current-003\\build",
+  "packageVersion": "8.0.1-preview.91",
+  "compiler": "10.0.401",
+  "stageTerminals": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\Build\\summary.json",
+      "sha256": "A5BBF3599303FBC9DDF288C1F37810CFA7008D56C84A78C598F3101504B83909"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\Discover\\summary.json",
+      "sha256": "524A3BDA2E1EF1C910F64D21E6475E9B4E02A88D7716A22FE965548CCD6FCBFC"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\summary.json",
+      "sha256": "7BCC8B4E9EFE663936480CCFC277F37B62E174ACE2CD05036E68BA450B99AA4C"
+    }
+  ],
+  "configurations": [
+    {
+      "configuration": "Release",
+      "discovered": 7463,
+      "passed": 7439,
+      "failed": 0,
+      "skipped": 0,
+      "originalUserDeferredNotExecuted": 24,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\Release\\runtime.trx",
+        "sha256": "AA82330FAB8415457710EC9EC6EF590AD92BBCD31BFE407691ACBA4223C76B67"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\Discover\\Release.json",
+        "sha256": "D5138E2603242B86AE57946D1E6B616FB07A04720B99359930FE7E54DDA957C7"
+      },
+      "actualNative": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Release-actual-native.json",
+        "sha256": "0F9C4E08AF457B79242F379C7CAD8D60D8DDA91E178E8AA6EF9D8BE41F24CACE"
+      },
+      "actualNativeCount": 62,
+      "sharedProductionDlls": 17,
+      "appDiskSdkClosureMatched": true,
+      "appNativeProcessObserved": false,
+      "testDirectory": "G:\\proCache\\Cadoryx\\runs\\af-current-003\\build\\bin\\Cadoryx.Tests\\release",
+      "appDirectory": "G:\\proCache\\Cadoryx\\runs\\af-current-003\\build\\bin\\Cadoryx.wpf\\release_win-x64"
+    },
+    {
+      "configuration": "Debug",
+      "discovered": 7463,
+      "passed": 7439,
+      "failed": 0,
+      "skipped": 0,
+      "originalUserDeferredNotExecuted": 24,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\Debug\\runtime.trx",
+        "sha256": "457AA66D2B7E89849419C77795E143A73DB318B0C3D75A8D962EC63D07250935"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\Discover\\Debug.json",
+        "sha256": "F6F582409C668E27B748B4B138E2234EBD428955FB6AD3E4C85F1F26E0BD1D3B"
+      },
+      "actualNative": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Debug-actual-native.json",
+        "sha256": "A61F1A2D8E16658107D62D6244E264B8B978F756205064BEDA9A9C211ADD8899"
+      },
+      "actualNativeCount": 62,
+      "sharedProductionDlls": 17,
+      "appDiskSdkClosureMatched": true,
+      "appNativeProcessObserved": false,
+      "testDirectory": "G:\\proCache\\Cadoryx\\runs\\af-current-003\\build\\bin\\Cadoryx.Tests\\debug",
+      "appDirectory": "G:\\proCache\\Cadoryx\\runs\\af-current-003\\build\\bin\\Cadoryx.wpf\\debug_win-x64"
+    }
+  ],
+  "originalPromptsAssertionsBudgetsPreserved": true,
+  "exact24DeferredNotPassed": true,
+  "oldArtifactsAccessed": false,
+  "sdk93Received": false,
+  "windowModelPerformanceExchangeNotAccepted": true,
+  "AFComplete": false
+}
