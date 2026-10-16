@@ -68,6 +68,8 @@ SDK后续[统一检查点](../capability-evidence/diagnostics/af-final87/sdk93-c
 
 ## 提交与清理
 
+`8091ea9`保存当前002双配置全量及原D6生成器/六host源码入口检查点。随后[From002窗口构建入口](../capability-evidence/diagnostics/af-final87/direct-from002-host-source-verification.json)已绑定原36有序矩阵、两份当前产品夹具、两配置实际应用与构建配置；4元数据检查/PS解析/Plan及缺失或错误run-stage回执拒绝通过。尚未编译或启动窗口。固定旧原生清理工具Plan再次在手动锁处扫描前拒绝，未Apply；源码/夹具/日志保留，不访问旧artifacts。
+
 旧批量清理已按用户要求停止。手动删除量未知；不再依据目录消失推算工具删除量。历史独立核对的根批次1–2为124目录/7688文件/12.58GiB逻辑长度，SDK先前为4554文件/约1.21GiB；后续额外根批次未独立汇总，SDK扩大清理阶段未执行Apply。307.147GiB只是清理前快照。此前旧obj/.pyc拒绝记录不被新工具绕过，后来受限native范围成功也不覆盖旧拒绝。
 
 新配置、初始化及按登记build整目录清理工具见[README](../tools/ArtifactRetention/README.md)。物理G根已初始化，直读模式53项隔离检查通过；尚未建立旧入口联接，也未执行生产清理。检查点仍调用Plan，但手动锁存在时清理全流程拒绝，保留该结果；解除后重新Plan/核对/Verify/显式Apply，至少保留每类最新四个、活动/固定及最近通过候选。持久包和证据排除，旧二进制清理后重放需恢复/编译。

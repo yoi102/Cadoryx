@@ -40,6 +40,8 @@
 
 ## 历史与清理
 
+[From002构建入口源码检查](../capability-evidence/diagnostics/af-final87/direct-from002-host-source-verification.json)保留原有序36和两份真实产品夹具，两配置19/13/62及自身程序集完整输出将在实际构建后独立审计；4纯元数据变异检查和Plan/回执守卫已通过，编译与窗口仍NOT RUN。固定旧原生清理Plan在手动锁处扫描前拒绝，未Apply，不作为产品通过。
+
 总览中的过时过程记录已去重，原文仍在本地Git提交`5c0d87b577871b46f7f22b58a28c7c4eab11a6d7`：`git show 5c0d87b577871b46f7f22b58a28c7c4eab11a6d7:docs/AF_IMPLEMENTATION_TRACKER.md`。更早已推送过程见[历史索引](history/README.md)。受跟踪历史来源保留；用户正手动删除旧artifacts，原始失败/TRX/图像/包可能缺失，不能声称原始载荷仍全部可用。
 
 用户已授权在适当检查点提交、按文件夹清理旧编译产物或建立固定工具。历史受限native范围已实际删除，旧obj/.pyc拒绝范围不绕过；当前自动清理已停止，用户手动删除量未知。后续artifacts统一G:\proCache\Cadoryx，物理根已初始化核验，旧入口尚未联接。登记build每个检查点调用固定清理工具；手动锁仍阻止清理，持久证据/包排除，清理不能替代A–F工作。

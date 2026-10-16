@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "state": "DIRECT_FROM36_HOST_BUILD_RUNNER_SOURCE_GUARDS_ONLY_NOT_COMPILED_OR_RUNTIME",
+  "runId": "af-from-window-002",
+  "parentRunId": "af-current-002",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-002\\from-host-preparation.json",
+    "sha256": "CF0A1D2D4DA1E717028BADF925839A75FF6E7779D34FAEAB067BB2EEEB4F35AC"
+  },
+  "originalSourcePreparation": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-002\\source-preparation.json",
+    "sha256": "418C44B8B4082B20C8829AE25A45DB8E65B5FC38FE2352951DC9B8D12BB3BE55"
+  },
+  "buildConfigurationCopies": [
+    {
+      "original": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-002\\source\\Directory.Build.props",
+        "sha256": "4C481B0BB1156801829876083EEBF08CD71C4ED7361D4C864B41FCC8465C0F34"
+      },
+      "copy": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-002\\Directory.Build.props",
+        "sha256": "4C481B0BB1156801829876083EEBF08CD71C4ED7361D4C864B41FCC8465C0F34"
+      }
+    },
+    {
+      "original": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-002\\source\\global.json",
+        "sha256": "9E62004B1111E73F0B14364E65DD014E4CA923CE01BF2757F603332240CF314D"
+      },
+      "copy": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-002\\global.json",
+        "sha256": "9E62004B1111E73F0B14364E65DD014E4CA923CE01BF2757F603332240CF314D"
+      }
+    }
+  ],
+  "toolSources": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_from_host.py",
+      "sha256": "94CE19521B06841A5964884DEF26D4BD9005EEABFFA7351E8419EBDC8D353F55"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\build-direct-from-host.ps1",
+      "sha256": "63C83A5AB81E30C9C1418084744F5925EA0A3381F900903FD153633CC942CD30"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_from_host.py",
+      "sha256": "B40690E9349570E861E4D80CC97A8F630B98E8402760DAF6EC0606BCA35D2A42"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_prepare_direct_from_host.py",
+      "sha256": "079C33780048CAB60F5AEB28D7DD1B34AD716E3F9A9DF11E590C42DA84CE2B7D"
+    }
+  ],
+  "sourceMatrixMetadataTests": 4,
+  "logs": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-002\\host-matrix-tests.log",
+      "sha256": "35D3A5CCF56E7C06D1118905C5992FC9EC7BC5D6C6BD686082E7CBCF20EC9CBF"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-002\\host-plan.log",
+      "sha256": "19F98A7B5A5EFFA42F7E78350AFF1A2A84F241E07C2E7988E2BD1D9698E008D2"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-002\\host-missing-return.log",
+      "sha256": "07976E268EE7BA7B13DB8C3A2B4B7CBF89082CAB5155C7F2A94F13D3E22256EE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-002\\host-wrong-return.log",
+      "sha256": "07976E268EE7BA7B13DB8C3A2B4B7CBF89082CAB5155C7F2A94F13D3E22256EE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-002\\host-cleanup-checkpoint.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    }
+  ],
+  "powerShellParsePassed": true,
+  "exactRunAndHostBuildStageReturnRequired": true,
+  "missingAndCurrent002ReturnRejectedBeforeCompiler": true,
+  "originalOrdered36Retained": true,
+  "originalD6MatrixUnchanged": true,
+  "readinessSeconds": 30,
+  "deadlineSeconds": 300,
+  "buildTimeOwnAssemblyAndCompletePayloadPinsImplemented": true,
+  "lockedRestoreAndFixed401Implemented": true,
+  "compiled": false,
+  "windowStarted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false,
+  "cleanup": {
+    "state": "MANUAL_LOCK_BEFORE_INVENTORY_NO_APPLY",
+    "tool": "tools/ArtifactRetention/Remove-SupersededNativeOutputs.ps1",
+    "keepNewest": 4,
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-002\\host-cleanup-checkpoint.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    }
+  },
+  "explicitGuardRejectionReasons": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-002\\host-guard-rejections2.json",
+    "sha256": "CA71858872CC20BCFE10DA5C06FF30F303D023DE780E37F7991EDC3A61D60752"
+  }
+}

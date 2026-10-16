@@ -118,6 +118,19 @@ python -B ./tools/FinalCadAcceptance/prepare-from-window.py G:/proCache/Cadoryx/
 
 该准备入口独立核对已终态Release的TRX、原精确24延期、日志、实际62，以及每份夹具的真实testhost PID与原产品生命周期结果；只从冻结生产来源生成观察器。实际窗口开始前仍需完整两配置父审计、新SDK资源返还及对应窗口构建资格。两曲面×三语言×确认/取消/关闭×创建/编辑共36项，原D6观察器、断言和30/300秒预算不变；不启动编译、窗口或输入。源码和生成项目在G盘inputs，证据在`.local/evidence`，不得用旧artifacts来源。原产品测试的扩展foreign/revision/edit控制只执行于不带洞的Bezier案例，BSpline字段false记为NOT RUN，不能记为失败或通过。首次准备误将该扩展要求套给BSpline的拒绝记录保留，修正范围判定后才完成准备。
 
+现有`af-from-window-002`可另绑定两配置实际应用和原构建配置，使用独立From构建入口；不修改原D6三项目或其冻结工具：
+
+```powershell
+python -B ./tools/FinalCadAcceptance/prepare_direct_from_host.py prepare --run-id af-from-window-002
+python -B ./tools/FinalCadAcceptance/prepare_direct_from_host.py verify --run-id af-from-window-002
+./tools/FinalCadAcceptance/build-direct-from-host.ps1 -RunId af-from-window-002 -Mode Plan
+# 当前run已准备，勿重复prepare。新的精确HostBuild返还且消费者空闲后才可：
+./tools/FinalCadAcceptance/build-direct-from-host.ps1 -RunId af-from-window-002 -Mode Build -SdkReturnPath $fromReceipt -SdkReturnSha256 $fromSha
+python -B ./tools/FinalCadAcceptance/audit_direct_from_host.py --run-id af-from-window-002 --save
+```
+
+此入口核对原完整有序36、两份真实产品夹具及源码摘要，拒绝重排/同数替换、把BSpline未执行扩展控制改成通过、放宽预算或窗口状态。原构建配置只作逐字节复制；恢复后保留lock并locked restore，固定401、bin/obj/临时文件仅在登记build，编译后固定自身程序集和完整输出清单。4项纯元数据检查、PS解析、Plan及缺失/错误run-stage返还拒绝已通过，**尚未实际编译或运行窗口**。独立build审计将复核父全量、生产19/SDK13/native62、语言资源、编译命令/终态/日志及载荷摘要，不能据此认定From36窗口通过。固定清理Plan已在手动锁处扫描前拒绝，未Apply。
+
 ## 固定大模型直接性能入口
 
 `inputs/performance-original/MiniPC3.step` 已从Downloads复制并核对原88,258,425字节及SHA256 `F3773A7F37BD0CB8E717E4BE6F1070A72E5C6E7B2F36F26F9501183DF8C4C68E`。这是持久重放输入，不属于可清理build。
