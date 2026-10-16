@@ -1,5 +1,9 @@
 # 当前状态
 
+[原PCB实际原生修复验证](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-runtime-verification.json)已通过：新旧公开reader各独立进程，真实62原生模块路径/哈希，四产品保留966面，其中961有限面/93049三角形，只有5个精确认定的无界平面不要求网格；helper无错误、缓存可复用、BRep/样式/位置/Free标志及原始物理bounds均保持。新copied有限显示范围已合理。[网格策略9](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-policy9-verification.json)、[公开bounds6及自身模块](../capability-evidence/diagnostics/af-final87/sdk-presentation-bounds-native6-verification.json)均由根独立接收；[实际AST与433正常生成](../capability-evidence/diagnostics/af-final87/sdk-pcb-repeated-generation-verification.json)两轮一致，对原430仅新增3bounds输出和改1mesh helper，原28842 IDs保持。这些结果不是公开AIS Compute或Cadoryx窗口通过。
+
+托管编译暴露原copy生成模板缺少nullable显式上下文，失败日志保留；[维护模板最小修复](../capability-evidence/diagnostics/af-final87/sdk-copy-nullable-template-source-verification.json)精确只前置directive及加源码检查，22项工具/source fixture通过，原516测试/所有native输入不变。SDK按持续scope004新pf3冻结重做相关托管/消费者，再形成不可变local开发候选；完整Debug/Cold/Runtime/19desktop门禁保持。根未启动键鼠或窗口验收，生产仍91，手动清理锁未解除、未删除。
+
 [PCB新候选Generator实际通过](../capability-evidence/diagnostics/af-final87/sdk-pcb-generator-both516-verification.json)：Release/Debug完整各516/516、零失败/跳过，构建零警告/错误；原516名称/次数和TRX定义/执行/入口、实际DLL、两冻结的469份Generator及测试源码由根独立核对。首轮514/2失败保留，维护模板契约摘要修复后用新pf2来源重作。SDK已恢复响应并按新scope003独占执行实际AST、两次正常生成及后续原生9/6、原PCB和原完整unit/copy门禁；根仅source/light。新API、原文件显示及完整SDK仍未验收，生产仍91。
 
 [当前视口004检查点](../capability-evidence/diagnostics/af-final87/direct-viewport004-checkpoint-verification.json)：54 项目 Release/Debug 均零警告、零错误；各发现7506项，保留原7496项；各526项专项通过、零失败/跳过。新增有限显示范围元数据、geometry3迁移与相机处理，并在退出X射线模式时通过已合格91的RefreshStyles恢复共享来源样式。原始几何包围盒保持，旧文件迁移不捏造有限范围。当前原生导入尚未接入新的范围检查器，所以PCB显示故障仍未修复；完整回归、真实窗口像素、模型和性能不由这批专项代验。

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "state": "ROOT_ACTUAL_PUBLIC_CABI_BOUNDS6_PID29436_SOURCE_OBJECT_LINK_NATIVE62_VERIFIED",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-bounds-runtime-001\\verification.json",
+    "sha256": "18BAC49308397C474471781CB2986472B40AC25F03F095885F75E16538D42BCB"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-bounds-runtime-001\\qualification.json",
+    "sha256": "3C1BAAA3E66C9297F3F0A47D5678E58B36EC9811F5F6ADEF75F11F2D0F14B07F"
+  },
+  "scope": "af-sdk-bounds-runtime-001",
+  "applicationWindow": false,
+  "fullSDK": false,
+  "productionSdk": "8.0.1-preview.91",
+  "AFComplete": false,
+  "cases": [
+    "empty-state",
+    "finite-location-brep-copy-lifetime",
+    "shifted-unbounded-no-origin-seed",
+    "mixed-finite-part",
+    "bounded-sphere-plane-point",
+    "atomic-null-stale-output-rejection"
+  ],
+  "pid": 29436
+}

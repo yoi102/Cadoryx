@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "state": "ROOT_ACTUAL_AST116263_REPEATED433_GENERATED_BYTES_AND_ORIGINAL28842_IDS_VERIFIED_ONLY",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-generation-001\\verification.json",
+    "sha256": "054AACA8AAE75B788B42F67223E7A6CCFE5E9B54247CFBD8D73043F9486861BE"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-generation-001\\qualification.json",
+    "sha256": "512B568961D7914AB8563889EFF1C6F2F9E896DA5CE2D2F73E0C6ABAF7DD9CA5"
+  },
+  "scope": "af-sdk-pcb-generation-001",
+  "applicationWindow": false,
+  "fullSDK": false,
+  "productionSdk": "8.0.1-preview.91",
+  "AFComplete": false,
+  "generatedFiles": 433,
+  "unchangedSourceStableIds": 28842
+}

@@ -28,6 +28,14 @@
 
 ## 本轮验证边界与后续验收
 
+### 原生修复的实际结果
+
+[原PCB公开读取与当前helper](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-runtime-verification.json)已在旧91、新生成bridge两独立进程中通过。4个产品966面保持，961个有限面生成93049个三角形；5个缺网格面逐一证明是exact Geom_Plane、无wire/edge/vertex、原始及face UV两向±2e100。helper无异常，所需有限部分cache fresh、第二次不重网格；原BRep、Free标志、样式、位置和物理bounds保持。新公开API返回有限显示范围，原三薄层±1e100物理bounds不改写。
+
+[9项策略](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-policy9-verification.json)和[公开C ABI 6类用例](../capability-evidence/diagnostics/af-final87/sdk-presentation-bounds-native6-verification.json)均实际通过，后者独立PID29436有自身before/after真实62模块采样。原生Release库实际链接成功，41570 exports，保留两条上游弃用警告；不是零warning的原生构建。完整managed/Debug/Cold、包和公开viewer/window仍未完成。
+
+托管编译首次发现原copy模板缺`#nullable enable`并保留失败；维护模板修复的22项工具/source检查通过，新来源重新生成/编译，不能把这些源码检查记成托管已通过。SDK持续scope004允许在原unit/copy+PCB范围内连续处理必要生成器修复，每次新来源先固定manifest、保留旧失败；原完整门禁和测试断言保持。应用仍91，原PCB实际窗口未重验。
+
 [修正后的完整Generator双配置](../capability-evidence/diagnostics/af-final87/sdk-pcb-generator-both516-verification.json)已实际通过：各516/516、零失败/跳过、零编译警告/错误。根独立核对原516名称/次数、全部TRX定义/执行/入口和实际测试DLL，以及两份冻结的469项Generator与测试源码。该阶段已完成，不代表正常生成、原生9/6、PCB画面或完整SDK资格通过；SDK继续执行这些门禁。
 
 [首轮实际Generator失败](../capability-evidence/diagnostics/af-final87/sdk-pcb-generator-first-failure-verification.json)已独立验证：Release编译零警告/错误，516项中514通过、2失败，原先模板哈希未同步被严格保护拒绝；Debug/AST/native尚未运行。失败来源和TRX保留。[维护契约最小修复](../capability-evidence/diagnostics/af-final87/sdk-pcb-template-admission-source-verification.json)只更新owned mesh那一行的模板摘要，历史来源摘要与原516项测试源码保持；13项freezer加6项源码/facade检查通过。新scope003使用新pf2来源，重新执行完整516两配置后再推进，不修改原失败来源。

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "state": "ROOT_GENERATED_HELPER_NATIVE9_POLICY_SOURCE_OBJECT_LINK_MODULES_VERIFIED_ONLY",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-policy-001\\verification.json",
+    "sha256": "99676D896282E7D484606D3C47CCE9E90635AC5E7F3488496C2AA5A7577F4644"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-policy-001\\qualification.json",
+    "sha256": "18D324918F3FB80D2ED9D4A71EF61C658B54EA1F066B46597D110EA676CEC6DA"
+  },
+  "scope": "af-sdk-pcb-policy-001",
+  "applicationWindow": false,
+  "fullSDK": false,
+  "productionSdk": "8.0.1-preview.91",
+  "AFComplete": false,
+  "cases": [
+    "unbounded-plane-exact-domain-without-boundaries",
+    "ordinary-finite-face-stays-required",
+    "finite-natural-sphere-without-edges-is-not-plane",
+    "finite-trimmed-plane-without-edges-remains-strict",
+    "empty-wire-is-still-a-boundary",
+    "mixed-shape-retains-topology-caches-and-original-owner",
+    "empty-and-point-sources-do-not-acquire-face-mesh",
+    "checking-view-preserves-shared-free-flags-and-located-occurrences",
+    "required-view-retains-free-edge-cache-and-finite-completeness"
+  ],
+  "pid": 10296
+}

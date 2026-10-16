@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "state": "ROOT_MANAGED_NULLABLE_TEMPLATE_ONLY_DELTA_AND22_SOURCE_FIXTURES_VERIFIED",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-nullable-source-001\\verification.json",
+    "sha256": "CA23C13A3135EEFAA37C16FE8F1A7B45DB91A033B58E66A89B06F8BE3A75B492"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-nullable-source-001\\qualification.json",
+    "sha256": "BE030CBE50B8DAB09DB12044A5CF498D4E1902B9C09A242C9A00EF68AD9B1A9F"
+  },
+  "scope": "af-sdk-pcb-nullable-source-001",
+  "applicationWindow": false,
+  "fullSDK": false,
+  "productionSdk": "8.0.1-preview.91",
+  "AFComplete": false,
+  "templateChange": "Exact #nullable enable LF prefix; remaining template bytes unchanged",
+  "fixtures": [
+    {
+      "passed": 16,
+      "log": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-nullable-source-001\\test_pcb_repair_sources.py.stderr.log",
+        "sha256": "5AFF5B15B91BC65ABC841852E98A94103CC80A8DD42FB9D0F625819E2ED263BE"
+      }
+    },
+    {
+      "passed": 6,
+      "log": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-nullable-source-001\\test_shape_value_transform_sources.py.stderr.log",
+        "sha256": "C384F56E9B12D648705F99246B6D9A0ECF3399A53E03471F117B426EF8BF2A4E"
+      }
+    }
+  ]
+}
