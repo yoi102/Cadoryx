@@ -10,7 +10,7 @@
   <Reference Include="Cadoryx.IO"><HintPath>$(FrozenCadoryx)/Cadoryx.IO.dll</HintPath></Reference>
   <Reference Include="Cadoryx.Sketching"><HintPath>$(FrozenCadoryx)/Cadoryx.Sketching.dll</HintPath></Reference>
   <Reference Include="Cadoryx.Lang"><HintPath>$(FrozenCadoryx)/Cadoryx.Lang.dll</HintPath></Reference>
-  <PackageReference Include="MessagePack" Version="3.1.8" />
+  <PackageReference Include="MessagePack" Version="3.1.9" />
   <PackageReference Include="PDFsharp" Version="6.2.4" />
   <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
   <PackageReference Include="OcctSharp" Version="[$(OcctSharpVersion)]" />

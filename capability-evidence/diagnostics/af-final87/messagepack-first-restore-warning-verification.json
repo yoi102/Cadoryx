@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "state": "FIRST_ACTUAL_DEPENDENCY_RESTORE_EXIT0_BUT_EIGHT_STANDALONE_PROBES_STILL_PIN318_GATE_FAILED",
+  "runId": "af-messagepack-001",
+  "actualRestore": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-messagepack-001\\DependencyRestore\\exit.json",
+    "sha256": "1F91CB6955E86D0B3ADDC4AF538C484E70E8D00996892B275D9CBE361767E762"
+  },
+  "stdout": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-messagepack-001\\DependencyRestore\\restore.stdout.log",
+    "sha256": "2CE3B0E644D0CD7145C407B64B0D0B68076D96F827B0886DF362497EDA0DC2EB"
+  },
+  "warnings": [
+    "G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\tools\\ModeledThreadDrawingProbe\\ModeledThreadDrawingProbe.csproj : warning NU1902: Package 'MessagePack' 3.1.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qhrr-8q5h-9q3h [G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\DirectAllProjects.slnx]",
+    "G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\tools\\OffsetWorkflowProbe\\OffsetWorkflowProbe.csproj : warning NU1902: Package 'MessagePack' 3.1.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qhrr-8q5h-9q3h [G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\DirectAllProjects.slnx]",
+    "G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\tools\\ThreadDrawingProbe\\ThreadDrawingProbe.csproj : warning NU1902: Package 'MessagePack' 3.1.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qhrr-8q5h-9q3h [G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\DirectAllProjects.slnx]",
+    "G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\tools\\FiniteContactProbe\\FiniteContactProbe.csproj : warning NU1902: Package 'MessagePack' 3.1.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qhrr-8q5h-9q3h [G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\DirectAllProjects.slnx]",
+    "G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\tools\\FiniteSurfaceProbe\\FiniteSurfaceProbe.csproj : warning NU1902: Package 'MessagePack' 3.1.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qhrr-8q5h-9q3h [G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\DirectAllProjects.slnx]",
+    "G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\tools\\MixedContactProbe\\MixedContactProbe.csproj : warning NU1902: Package 'MessagePack' 3.1.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qhrr-8q5h-9q3h [G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\DirectAllProjects.slnx]",
+    "G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\tools\\BoundedThreadDrawingProbe\\BoundedThreadDrawingProbe.csproj : warning NU1902: Package 'MessagePack' 3.1.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qhrr-8q5h-9q3h [G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\DirectAllProjects.slnx]",
+    "G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\tools\\SlidingContactProbe\\SlidingContactProbe.csproj : warning NU1902: Package 'MessagePack' 3.1.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qhrr-8q5h-9q3h [G:\\proCache\\Cadoryx\\inputs\\af-messagepack-001\\lock-update-source\\DirectAllProjects.slnx]"
+  ],
+  "warningCount": 8,
+  "proposed34LockDiffNotApplied": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-messagepack-001\\validated-lock-diff.json",
+    "sha256": "C284638D2F4A3629E2E2F12C8250D501B1F461E39B4C335BBAFED2C84B7FC586"
+  },
+  "repositoryLocksChanged": false,
+  "cause": "IO was upgraded but eight standalone source-linked projects independently pin MessagePack3.1.8; the no-warning audit correctly rejected the restore before applying any locks.",
+  "next": "Upgrade all nine actual direct PackageReferences in source, use fresh ownedG source/restore scope; keep original logs/freeze and no-audit-suppression gate.",
+  "AFComplete": false
+}
