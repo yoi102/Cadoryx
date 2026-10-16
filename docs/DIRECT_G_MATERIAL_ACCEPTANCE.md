@@ -28,4 +28,6 @@ python -B tools/FinalCadAcceptance/audit_direct_material.py `
 
 生产材质面板仍需通过实际UI操作选择纹理、修改材质、应用、保存重开及观察结果；只读StartupHook不替用户操作。开始键鼠验收前提示用户。应用WPF截图、原生帧缓冲、实际桌面合成和物理显示验收分别记录，不要求用户一直亮屏或置顶。
 
+[选择器输入恢复](../capability-evidence/diagnostics/af-final87/direct-material-picker-recovery.json)另从本会话历史配方和两份原回执重建了64×32棋盘PNG及故意损坏PNG。两个文件及全部RGBA像素SHA均与原值相同，Pillow完整解码正常图、拒绝损坏图。输入在`G:\proCache\Cadoryx\inputs\af-material-picker-001\picker`，独立于可清理build。可用`prepare_direct_material_picker.py verify --run-id af-material-picker-001`只读复核。没有执行历史脚本或访问旧artifacts；这是两份选择器输入恢复，原346张渲染图字节仍未恢复，也不表示实际选择器/UI通过。原取消、坏图报错、真实选图解码、草稿不提交、明确添加/应用、分配实体、撤销重做、保存关闭实际重开和三语言明暗主题流程均保留。
+
 轻量检查为原投影5项和结果审计7项，覆盖原有序82/346、失败/资产泄漏、缺失/重复、缩略图、越界路径及错误加载来源。它们是工具边界检查，不能计入产品82或A–F通过。形成检查点后仍调用固定保留工具Plan，KeepNewest至少4；手动锁期间扫描前拒绝，未执行Apply。以后旧build清理后，重放需要重新恢复/编译；源码、包、模型与证据不得随build删除。

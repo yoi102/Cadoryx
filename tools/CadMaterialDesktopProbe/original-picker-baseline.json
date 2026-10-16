@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "state": "ORIGINAL_PICKER_RECIPE_AND_DIGESTS_RECOVERED_NOT_UI_ACCEPTANCE",
+  "width": 64,
+  "height": 32,
+  "imageSha256": "3F58ED46CB6B0C164F5344CB5D727F9B5F99A65D50E294C96D13F41ADAAAB261",
+  "invalidImageSha256": "6A592276327DD6CC6E56A2B1930A10B88C7CCE37C96380692364E79D2D9D45F6",
+  "rgbaPixelSha256": "3D7E53600C016AEF7E9982522056F82526252C0A3705E0478474590E7963A975",
+  "historicalSession": "01a0ee04-7832-7062-9385-7cf6cd118a1a",
+  "recipeLogLine": 108711,
+  "receiptLogLines": [109271, 110076],
+  "actualDesktopActionsRequired": [
+    "Pickercancel", "Invalidactualfilefailure", "RealPNGpickerdecode", "Draftnotcommitted",
+    "ExplicitAddApply", "Assignbody", "UndoRedo", "SaveCloseActualReopen", "ThreeLanguagesLightDark"
+  ],
+  "desktopInputStarted": false,
+  "AFComplete": false
+}

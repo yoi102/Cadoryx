@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "state": "ORIGINAL_PICKER_FILE_AND_RGBA_BYTES_RECOVERED_FROM_OWN_HISTORY_NOT_UI_ACCEPTANCE",
+  "runId": "af-material-picker-001",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-picker-001\\picker-preparation.json",
+    "sha256": "B9E6A70B9FC1518505CBB99C41162C063DF23B8F09B229E4B5733A39FFCCF5E6"
+  },
+  "historicalRecords": [
+    {
+      "line": 108711,
+      "timestamp": "2026-10-10T20:03:15.305Z",
+      "record": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-picker-001\\historical-record-108711.json",
+        "sha256": "E063FD1B6A6D0AC56CF17E20C0FA826C65A8EAFEA8FF8DE00F8B529E2C077A9C"
+      }
+    },
+    {
+      "line": 109271,
+      "timestamp": "2026-10-10T20:35:24.001Z",
+      "record": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-picker-001\\historical-record-109271.json",
+        "sha256": "A564F90463946D5F6EB18B60994341A291E10881E2999ADDDDFBCB41A26E25E6"
+      }
+    },
+    {
+      "line": 110076,
+      "timestamp": "2026-10-10T21:06:22.549Z",
+      "record": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-picker-001\\historical-record-110076.json",
+        "sha256": "D1682D5A55DF704B6241221D5410037FCF3B51857C4D8A15D91ACB928D08F6E3"
+      }
+    }
+  ],
+  "generator": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_material_picker.py",
+    "sha256": "C053DA9791C5FE3FAA15D61950739E0D479239741EA80184075DC796A0AF88A2"
+  },
+  "baseline": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CadMaterialDesktopProbe\\original-picker-baseline.json",
+    "sha256": "0CD21BD2C40FF6644627FF60C58118B80422AC4E6106EF534D6A45C7743BBEE3"
+  },
+  "exactOriginalImageAndInvalidFileShaMatched": true,
+  "exactAllRgbaPixelsShaMatched": true,
+  "fullPngDecoded": true,
+  "invalidPngDecodeRejected": true,
+  "oldArtifactsRead": false,
+  "oldHistoricalScriptsExecuted": false,
+  "sourceScriptOriginalFileShaKnown": false,
+  "rendered346OriginalPngBytesRecovered": false,
+  "initialProvenanceAttempt": "Default cp1252 read raised UnicodeDecodeError after three immutable raw history records were saved; repeated with explicit UTF-8; no fixture or runtime change.",
+  "originalDesktopWorkflowRequired": [
+    "Pickercancel",
+    "Invalidactualfilefailure",
+    "RealPNGpickerdecode",
+    "Draftnotcommitted",
+    "ExplicitAddApply",
+    "Assignbody",
+    "UndoRedo",
+    "SaveCloseActualReopen",
+    "ThreeLanguagesLightDark"
+  ],
+  "compilerStarted": false,
+  "nativeStarted": false,
+  "desktopInputStarted": false,
+  "AFComplete": false
+}
