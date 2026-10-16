@@ -33,6 +33,8 @@ Release实际终态后，[From005来源](../capability-evidence/diagnostics/af-f
 
 ## 六批原范围与剩余工作
 
+[F4消费者第二版](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source2-verification.json)已修正SDK源码审查发现的Cut可变输入隔离、自由根位置边界、积分收敛估计及持有列表失败释放。15几何/4匹配/3数值控制已写未跑，真实带位置根/嵌套文档也未验；只有G盘冻结源码语法通过。下面第一版13控制记录作为历史源码状态保留，不是当前实际几何验收。
+
 [新整实体变换桥源码已接收](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-reception.json)：19维护源/8stager/4追加测试及3024继承代码LF摘要已核对，只允许新Main/Cold源码组合，实际联合执行仍等005终态和正式资源返还。[F4条件材料消费者](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source-verification.json)已写成独立非编译模板，语法通过；13合成控制和新API运行仍未做，所有结果明确不证明坐标单位对应。当前91和原生坐标材料门禁保持。G盘单位检查入口及文档已提交`ad1c475`；清理Plan继续在手动锁处拒绝，没有扫描旧artifacts或删除。
 
 | 批次 | 已有实现及本次能确认的自动覆盖 | 仍须完成或证明 |

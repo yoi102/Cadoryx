@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "state": "DECLARED_UNIT_CONSUMER_REVIEW_CORRECTIONS_SOURCE_SYNTAX_ONLY",
+  "runId": "af-f4-declared-material-source-002",
+  "source": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ExchangeOccurrenceProbe\\DeclaredUnitMaterialComparison.cs.txt",
+    "sha256": "9C94E4BE31DCB118C6E1F0E88D87B3E286C7B37C55668AD17930EE9654340C29"
+  },
+  "frozen": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-f4-declared-material-source-002\\DeclaredUnitMaterialComparison.cs.txt",
+    "sha256": "9C94E4BE31DCB118C6E1F0E88D87B3E286C7B37C55668AD17930EE9654340C29"
+  },
+  "syntax": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-002\\syntax.stdout.json",
+    "sha256": "8533050071D851F9D8514D0BF6D8F9939C6DCDB21E4BF6111B1F6DBD0ED7428F"
+  },
+  "syntaxTerminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-002\\syntax-terminal.json",
+    "sha256": "CB625556D3F1CEE6B0E12B1E34A0024131EA50015EC87DC111CED904B4852152"
+  },
+  "sdkSourceReview": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-002\\replay-inputs\\review1.json",
+    "sha256": "7F3553F42BA5227A9D2E5B547E069E5E15AB64F27636F54294D396A9FB905CBC"
+  },
+  "priorFrozenSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-001\\replay-inputs\\DeclaredUnitMaterialComparison.cs.txt",
+    "sha256": "388FB256DE95A49F1DD719C54B00EF21196B195BE52A125348D0321CDC37F256"
+  },
+  "corrections": [
+    "Each directed Cut receives two fresh independently owned identity copies; no normalized baseline enters Boolean",
+    "Source AND normalized BRep before/after checked even on failure; owned shapes disposed in nested finally",
+    "Nonidentity free roots refused as NotComparable; absolute placed-root composition not inferred",
+    "Actual integration relative/absolute convergence estimates retained and checked; threshold overlap stays NotComparable; estimate is not a rigorous geometric bound",
+    "New copy disposed if destination.Add fails"
+  ],
+  "syntheticGeometryControlsWrittenNotRun": 15,
+  "matchingClassifierChecksWrittenNotRun": 4,
+  "numericalScreenChecksWrittenNotRun": 3,
+  "nonidentityFreeRootRuntimeControl": "NOT RUN",
+  "nestedPlacementRuntimeControl": "NOT RUN",
+  "originalRawMaterialGateUnchanged": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ExchangeOccurrenceProbe\\MaterialComparison.cs",
+    "sha256": "3E9C0DDC1549542CEE11E7E41F6CCD3793AE8389DBF781B716BF78F8200E18F3"
+  },
+  "compiled": false,
+  "runtimeExecuted": false,
+  "shapeCopyBridgeQualified": false,
+  "coordinateUnitAssociationProved": false,
+  "current005FrozenSourceContainsThisTool": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false,
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-002\\verification.json",
+    "sha256": "AC92C298956F348E6EDC8C34E2B1AA68DC0B97B9FAAB249D8E6A7FA1917ED3F5"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-002\\qualification.json",
+    "sha256": "084E298F1DF7680CFBDE9FB4E2D78A144E39668AEAA10A22D3B33F5E6799E078"
+  },
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-f4-declared-material-source-002.json",
+    "sha256": "A0A783A8B8807010ED3D690D82BC13E0A9B37636EC6BA431ADDD72EFE0CECE4F"
+  },
+  "cleanup": {
+    "command": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ArtifactRetention\\Manage-ArtifactRuns.ps1",
+      "-Mode",
+      "Plan",
+      "-KeepNewest",
+      "4"
+    ],
+    "actualExitCode": 1,
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-002\\checkpoint-cleanup.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "result": "MANUAL_LOCK_REFUSED_BEFORE_SCAN",
+    "verify": false,
+    "apply": false,
+    "deleted": false
+  }
+}

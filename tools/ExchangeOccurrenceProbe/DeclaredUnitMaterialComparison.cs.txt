@@ -11,8 +11,9 @@ internal static class DeclaredUnitMaterialComparison
 {
     private const int MaxLeaves = 64;
     private const double VolumeToleranceMm3 = 1e-7;
+    internal sealed record VolumeMeasurement(double Volume, double EstimatedRelativeError, double EstimatedAbsoluteError);
     internal sealed record Pair(int Left, int Right, string Status,
-        double? MissingMm3, double? AddedMm3, string? Error);
+        VolumeMeasurement? MissingDeclaredMm3, VolumeMeasurement? AddedDeclaredMm3, string? Error);
     internal sealed record Report(string Status, string Basis, double? LeftMetersPerUnit,
         double? RightMetersPerUnit, int LeftLeaves, int RightLeaves, int MeasuredMatching,
         int PossibleMatching, IReadOnlyList<Pair> Pairs,
@@ -49,6 +50,8 @@ internal static class DeclaredUnitMaterialComparison
         Check("equal-volume-wrong-shape", [mm], .001, [wrongShape], .001, "Different");
         Check("duplicate-count", [mm, mm], .001, [mm], .001, "Different");
         Check("duplicate-placement", [mm, shiftedMm], .001, [mm, mm], .001, "Different");
+        Check("pair-order", [mm, shiftedMm], .001, [shiftedInch, inch], .0254, "WithinTolerance");
+        Check("pair-order-reversed", [shiftedMm, mm], .001, [inch, shiftedInch], .0254, "WithinTolerance");
         Check("unknown-unit", [mm], null, [mm], .001, "NotComparable");
         Check("nonfinite-unit", [mm], double.NaN, [mm], .001, "NotComparable");
         Check("overflow-unit", [mm], double.MaxValue, [mm], .001, "NotComparable");
@@ -58,6 +61,11 @@ internal static class DeclaredUnitMaterialComparison
         if (Classify(1, 1, 0, 1) != "NotComparable" || Classify(1, 1, 0, 0) != "Different"
             || Classify(1, 1, 1, 1) != "WithinTolerance" || Classify(2, 1, 1, 1) != "Different")
             throw new InvalidDataException("Unknown-pair classification control failed");
+        var empty = new VolumeMeasurement(0, 0, 0);
+        if (PairStatus(new(VolumeToleranceMm3, 0, 0), empty) != "WithinTolerance"
+            || PairStatus(new(VolumeToleranceMm3, 1e-10, VolumeToleranceMm3 * 1e-10), empty) != "NotComparable"
+            || PairStatus(new(2 * VolumeToleranceMm3, 1e-10, 2 * VolumeToleranceMm3 * 1e-10), empty) != "Different")
+            throw new InvalidDataException("Convergence threshold screening control failed");
         return results;
     }
 
@@ -66,6 +74,15 @@ internal static class DeclaredUnitMaterialComparison
         string leftHash = Hash(leftPath), rightHash = Hash(rightPath);
         using var leftDocument = Open(leftPath);
         using var rightDocument = Open(rightPath);
+        // SDK traversal starts from identity at the queried assembly root.
+        // Refuse unproved absolute-world composition rather than guessing it.
+        if (!IdentityFreeRoots(leftDocument) || !IdentityFreeRoots(rightDocument))
+        {
+            if (Hash(leftPath) != leftHash || Hash(rightPath) != rightHash)
+                throw new InvalidDataException("Source document bytes changed during root observation");
+            return Result("NotComparable", "Only identity-location free roots are supported; placed free-root composition unproved",
+                ReadUnit(leftDocument), ReadUnit(rightDocument), 0, 0, 0, 0, []);
+        }
         var left = Collect(leftDocument);
         try
         {
@@ -97,6 +114,7 @@ internal static class DeclaredUnitMaterialComparison
         RequireFreshPhysicalGDirectory(directory);
         Directory.CreateDirectory(directory);
         var originalBytes = new List<(Shape Shape, byte[] Bytes, string Prefix)>();
+        var baselineBytes = new List<(Shape Shape, byte[] Bytes, string Prefix)>();
         var normalizedLeft = new List<Shape>();
         var normalizedRight = new List<Shape>();
         try
@@ -113,13 +131,15 @@ internal static class DeclaredUnitMaterialComparison
                     // Each result independently owns copied geometry; no source/document edit.
                     var matrix = new Transform3d(scale, 0, 0, 0, 0, scale, 0, 0, 0, 0, scale, 0);
                     var copy = ShapeValueTransforms.ApplyCopy(source[i], matrix);
-                    destination.Add(copy);
+                    try { destination.Add(copy); }
+                    catch { copy.Dispose(); throw; }
                     _ = Volume(copy, false);
                     var bounds = copy.GetBoundingBox();
                     if (!new[] { bounds.Minimum.X, bounds.Minimum.Y, bounds.Minimum.Z,
                         bounds.Maximum.X, bounds.Maximum.Y, bounds.Maximum.Z }.All(double.IsFinite))
                         throw new InvalidDataException("Normalized bounds are nonfinite");
-                    SaveNewBrep(copy, prefix + "-declared-mm.brep");
+                    byte[] normalized = SaveNewBrep(copy, prefix + "-declared-mm.brep");
+                    baselineBytes.Add((copy, normalized, prefix + "-declared-mm"));
                 }
             }
             try
@@ -140,12 +160,16 @@ internal static class DeclaredUnitMaterialComparison
             {
                 try
                 {
-                    using var missing = normalizedLeft[i].Cut(normalizedRight[j]);
-                    using var added = normalizedRight[j].Cut(normalizedLeft[i]);
-                    double missingVolume = Volume(missing, true), addedVolume = Volume(added, true);
-                    bool same = missingVolume <= VolumeToleranceMm3 && addedVolume <= VolumeToleranceMm3;
-                    measured[i, j] = possible[i, j] = same;
-                    pairs.Add(new(i, j, same ? "WithinTolerance" : "Different", missingVolume, addedVolume, null));
+                    // Cut has no non-destructive contract. Each direction gets
+                    // two fresh geometry copies, isolated from the reverse cut
+                    // and every subsequent pair. Baselines never enter Cut.
+                    VolumeMeasurement missing = Difference(normalizedLeft[i], normalizedRight[j]);
+                    VolumeMeasurement added = Difference(normalizedRight[j], normalizedLeft[i]);
+                    string pairStatus = PairStatus(missing, added);
+                    measured[i, j] = pairStatus == "WithinTolerance";
+                    possible[i, j] = pairStatus != "Different";
+                    pairs.Add(new(i, j, pairStatus, missing, added,
+                        pairStatus == "NotComparable" ? "Numerical convergence estimates overlap the comparison threshold" : null));
                 }
                 catch (Exception error)
                 {
@@ -159,18 +183,26 @@ internal static class DeclaredUnitMaterialComparison
             string status = Classify(left.Count, right.Count, measuredCount, possibleCount);
             return Result(status, "Conditional on declared units describing native world coordinates; " +
                 "both directed Boolean differences at absolute 1e-7 declared-mm^3 tolerance, " +
-                "one-to-one leaf material matching with multiplicity; no identity correspondence",
+                "fresh copies for each direction; one-to-one leaf material matching with multiplicity. " +
+                "Integration convergence estimates screen numerical uncertainty; they are not rigorous bounds on geometric tolerances. " +
+                "No identity correspondence; document comparison requires identity-location free roots",
                 leftUnit, rightUnit, left.Count, right.Count, measuredCount, possibleCount, pairs);
         }
         finally
         {
-            foreach (var shape in normalizedLeft) shape.Dispose();
-            foreach (var shape in normalizedRight) shape.Dispose();
-            // Run on successful AND failed normalization. Preservation failure
-            // invalidates the run instead of returning a favorable report.
-            foreach (var row in originalBytes)
-                if (!SaveNewBrep(row.Shape, row.Prefix + "-after.brep").SequenceEqual(row.Bytes))
-                    throw new InvalidDataException("Source world BRep changed during observation");
+            try
+            {
+                // Run on successful AND failed normalization. Preservation failure
+                // invalidates the run instead of returning a favorable report.
+                foreach (var row in originalBytes.Concat(baselineBytes))
+                    if (!SaveNewBrep(row.Shape, row.Prefix + "-after.brep").SequenceEqual(row.Bytes))
+                        throw new InvalidDataException("Source or normalized baseline BRep changed during observation");
+            }
+            finally
+            {
+                foreach (var shape in normalizedLeft) shape.Dispose();
+                foreach (var shape in normalizedRight) shape.Dispose();
+            }
         }
     }
 
@@ -181,6 +213,23 @@ internal static class DeclaredUnitMaterialComparison
     private static string Classify(int left, int right, int measured, int possible) =>
         left != right || possible < left ? "Different"
         : measured == left ? "WithinTolerance" : "NotComparable";
+
+    private static Transform3d Identity => new(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0);
+    private static VolumeMeasurement Difference(Shape left, Shape right)
+    {
+        using var privateLeft = ShapeValueTransforms.ApplyCopy(left, Identity);
+        using var privateRight = ShapeValueTransforms.ApplyCopy(right, Identity);
+        using var difference = privateLeft.Cut(privateRight);
+        return ObserveVolume(difference, true);
+    }
+    private static string PairStatus(VolumeMeasurement missing, VolumeMeasurement added)
+    {
+        if (missing.Volume - missing.EstimatedAbsoluteError > VolumeToleranceMm3
+            || added.Volume - added.EstimatedAbsoluteError > VolumeToleranceMm3) return "Different";
+        if (missing.Volume + missing.EstimatedAbsoluteError <= VolumeToleranceMm3
+            && added.Volume + added.EstimatedAbsoluteError <= VolumeToleranceMm3) return "WithinTolerance";
+        return "NotComparable";
+    }
 
     private static bool TryScale(double? meters, out double scale)
     {
@@ -194,6 +243,15 @@ internal static class DeclaredUnitMaterialComparison
         using var context = XdeMetadataContext.Bind(document.Projections);
         var unit = context.ReadLengthUnit();
         return unit.HasDeclaredLengthUnit ? unit.MetersPerUnit : null;
+    }
+    private static bool IdentityFreeRoots(XdeDocument document)
+    {
+        foreach (var root in document.GetFreeShapes())
+        {
+            using var location = root.Location;
+            if (!location.IsIdentity) return false;
+        }
+        return true;
     }
     private static XdeDocument Open(string path) => Path.GetExtension(path).Equals(".xbf", StringComparison.OrdinalIgnoreCase)
         ? XdeDocument.Open(path) : XdeDocument.ReadStep(path, new XdeStepReadOptions(ReadGdt: true));
@@ -245,17 +303,22 @@ internal static class DeclaredUnitMaterialComparison
         }
         catch { foreach (var shape in shapes) shape.Dispose(); throw; }
     }
-    private static double Volume(Shape shape, bool allowEmpty)
+    private static double Volume(Shape shape, bool allowEmpty) => ObserveVolume(shape, allowEmpty).Volume;
+    private static VolumeMeasurement ObserveVolume(Shape shape, bool allowEmpty)
     {
         if (!shape.IsValid) throw new InvalidDataException("Invalid shape");
         if (shape.CountSubShapes(ShapeKind.Solid) == 0)
         {
-            if (allowEmpty && shape.FaceCount == 0) return 0;
+            if (allowEmpty && shape.FaceCount == 0) return new(0, 0, 0);
             throw new InvalidDataException("Non-solid shape is not an empty solid difference");
         }
-        double value = shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume, 1e-10).Properties.Mass;
+        var inspection = shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume, 1e-10);
+        double value = inspection.Properties.Mass;
         if (!double.IsFinite(value) || value <= 0) throw new InvalidDataException("Unmeasured solid volume");
-        return value;
+        double error = inspection.EstimatedRelativeError, absolute = value * error;
+        if (!double.IsFinite(error) || error < 0 || error > 1e-10 || !double.IsFinite(absolute))
+            throw new InvalidDataException("Unconverged volume estimate");
+        return new(value, error, absolute);
     }
     private static int Matching(bool[,] edges)
     {

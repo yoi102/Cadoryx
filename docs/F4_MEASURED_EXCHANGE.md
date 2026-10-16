@@ -1,5 +1,7 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 [消费者第二版源码复核](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source2-verification.json)根据SDK只读审查修正四处：每次、每个方向的Cut都使用两份新的独立几何副本，归一化基线不进入Boolean，源与基线BRep均前后核对；自由根非identity直接NotComparable，不猜绝对world位置；实际相对/绝对收敛估计保留，未收敛或跨阈值为NotComparable，估计不当作几何误差严谨上界；新copy加入持有列表失败即释放。增加反序配对控制至15个几何控制，另有4个匹配分类/3个数值筛查检查，**均NOT RUN**；placed-free-root和nested真实文档控制也未跑。新源码仅G盘冻结后语法零诊断，原001冻结初稿及审查发现保留，原`MaterialComparison.cs`字节保持。当前源码资格不是新API、数值或F4通过。
+
 2026-10-16 [整实体变换桥源码接收](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-reception.json)独立核对19份维护源码、8份stager输入和4份追加测试文件；45d87e3c归档3707文件、Generator464文件、原3024份继承代码LF摘要保持，四份overlay（含CMake）与提交原字节相同。静态检查覆盖受检值投影、copyGeom/copyMesh、IsDone/非空、最后发布及SafeHandle释放路径。原unit21/64及既有范围不缩减；六个Generator方法、七个managed用例、十个native用例均未实际运行。只允许新的Main/Cold源码组合冻结，联合AST/生成/构建/运行/打包尚未授权；生产仍91。
 
 [声明单位条件材料消费者](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source-verification.json)已新增为独立非编译输入`DeclaredUnitMaterialComparison.cs.txt`，未替换原生坐标材料门禁。按声明比例复制全部world叶体到毫米坐标，包含平移；归一化失败保留NotComparable，成功/失败路径均检查原BRep字节保持。双向差集和一对一匹配保留重复实例；测量失败的边另入possible matching，无法排除完整匹配时不误报Different。十三个合成控制与四个分类检查已写**未跑**；仅冻结G盘源码的Roslyn5.9语法零诊断，不是语义编译或SDK运行资格。所有结果均保留`GeometryToPhysicalUnitCorrespondenceProved=false`，声明属性不作为BRep坐标单位证据；仍须新SDK实际资格及真实作者→导出→外部→导入的坐标单位见证。
