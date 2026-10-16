@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "state": "CURRENT002_ACTUAL_RELEASE_FIXTURE2_FROM36_PREPARED_NOT_BUILT_OR_WINDOW_ACCEPTED",
+  "runId": "af-from-window-002",
+  "preparation": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-002\\source-preparation.json",
+    "sha256": "418C44B8B4082B20C8829AE25A45DB8E65B5FC38FE2352951DC9B8D12BB3BE55"
+  },
+  "parentRelease": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\capability-evidence\\diagnostics\\af-final87\\direct-current002-release-verification.json",
+    "sha256": "50A7B3449DD5CD4519BF99FFBFF4F1DAB9B84C4881C0E8FCA734229AF380F65F"
+  },
+  "matrixCount": 36,
+  "fixtures": [
+    {
+      "surface": "Bezier",
+      "fixture": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\FullRegression\\full-Release-from-product\\0-False-False-9c96a97c451e4616b5ec080fa0f5b704\\span.cadoryx",
+        "sha256": "E547F22189A85396109EDC57B9C0C13131A61ECF6E8089EFCAF088719C4D2B62"
+      },
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\FullRegression\\full-Release-from-product\\0-False-False-9c96a97c451e4616b5ec080fa0f5b704\\result.json",
+        "sha256": "0D8EAD7C5CD15C83B21188CDF99149138CE39BD5FA7A82A78BA9F6A323E5920F"
+      },
+      "extendedControls": "PASS"
+    },
+    {
+      "surface": "BSpline",
+      "fixture": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\FullRegression\\full-Release-from-product\\0-True-False-5d9db53ee2e64fe6b179a09df1ad64cd\\span.cadoryx",
+        "sha256": "984ECF5939932435C8F5AEC34C0000D95673858B02568B43A127B4317BD26CC9"
+      },
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\FullRegression\\full-Release-from-product\\0-True-False-5d9db53ee2e64fe6b179a09df1ad64cd\\result.json",
+        "sha256": "5D2494D9BFB5E2977D9B10AD81F8CF9BAE78837DDC1FA3AD363EDC15BD2EB5A4"
+      },
+      "extendedControls": "NOT RUN"
+    }
+  ],
+  "generatedSources": [
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-002\\WindowHost.cs",
+      "sha256": "9531D63CAE33FF929F259ADD6622B42067368BD4F3EF0ECA277F90AC728E682C"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-002\\WindowHost.csproj",
+      "sha256": "A6F66DA70EFC5E756896479FF2F8A86669E822253F531634D6266A24576E345A"
+    }
+  ],
+  "byteSameAsEarlierPreparedObserver": true,
+  "readinessSeconds": 30,
+  "deadlineSeconds": 300,
+  "compiled": false,
+  "windowRun": false,
+  "wholeBothParentStillRequired": true,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

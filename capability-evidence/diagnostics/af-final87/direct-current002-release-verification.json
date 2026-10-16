@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "state": "CURRENT002_RELEASE7431_ACTUAL_FULL_VERIFIED_DEBUG_RUNNING_NOT_BOTH_ACCEPTED",
+  "runId": "af-current-002",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\preparation.json",
+    "sha256": "5E08819AD3D58E7E74A299413E564C2BDBE9D13732D5875E1522317A059FF8E1"
+  },
+  "discovery": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\Discover\\Release.json",
+    "sha256": "C02190C19E7A50A36A7F419C130064E767100888543339A7B4BC21346EB37376"
+  },
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\FullRegression\\full-Release-exit.json",
+    "sha256": "39486AA24F63DE078B3FD267972FD134BAEAA8F90447B9CA424502A275DD8976"
+  },
+  "trx": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\FullRegression\\Release\\runtime.trx",
+    "sha256": "16C78ABE0E278958B36AB6ABA652AAC4C92E098E54F63BF788056B0F25C34D58"
+  },
+  "actualNative": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\FullRegression\\full-Release-actual-native.json",
+    "sha256": "488AEB60A8B245FA30596050DEFF15C248D674E12F636413CC959CF9CA719F1B"
+  },
+  "actualNativeCount": 62,
+  "sharedProductionDlls": 17,
+  "SDKManagedCount": 13,
+  "passed": 7431,
+  "failed": 0,
+  "skipped": 0,
+  "originalUserDeferredNotPassed": 24,
+  "expectedBothEach": 7431,
+  "debugComplete": false,
+  "originalModelsReplayed": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

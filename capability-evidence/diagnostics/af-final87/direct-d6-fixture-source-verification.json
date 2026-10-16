@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "state": "ORIGINAL_D6_WRITER_AND_ORDERED36_SOURCE_RECOVERED_NO_NATIVE_GENERATION",
+  "runId": "af-d6-fixtures-001",
+  "parentRunId": "af-current-002",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-001\\fixture-source-preparation.json",
+    "sha256": "403179CB1B4DDB28E5E6D27961D09EFA3085953ACC1A6B011CF119A95E2C263C"
+  },
+  "sourceInputs": 4,
+  "originalProducerPins": {
+    "FixtureWriter.cs": "3EE2615099505230274EB2F73D1DB89D2C7CE0DC3C608E626D7BE4872151EF7C",
+    "FixtureWriter.csproj": "E8AB6E9EB11C99B379B6D1286DCA4FA14B5977AA7191637C27468CACE3CBE2C3"
+  },
+  "originalOrderedMatrixSignature": "F84BC54AE2F9C8F4BE5B8C8AC236E6D42F43B0EA445CBA004D7E41A991FDA1CA",
+  "originalWindowCases": 36,
+  "plannedFixtures": 6,
+  "sourceAndMatrixFixturesPassed": 8,
+  "tests": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-001\\source-matrix-tests.log",
+    "sha256": "C8D3FF14BE6400F4F795A913A6B0D0E0497D94ADF0521BA4B5774A22398E0727"
+  },
+  "tooling": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_d6_fixtures.py",
+      "sha256": "63D3AC9EEE398E922264C1566113C155AA0749E8B51CEE1D4B9BC1FBAB9D4717"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_prepare_direct_d6_fixtures.py",
+      "sha256": "B692572CF09582D11F46E6E209BACF87BC8F1094282755E37FDD2F6F6214EAC6"
+    }
+  ],
+  "sourceBytesRecovered": true,
+  "originalArchiveBytesRecovered": false,
+  "compiled": false,
+  "modelsGenerated": false,
+  "windowStarted": false,
+  "cleanup": {
+    "state": "MANUAL_LOCK_BEFORE_INVENTORY_NO_APPLY",
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-001\\cleanup-source-checkpoint.log",
+      "sha256": "368C6623BC5560D87EE3BE7885B371121515DFEFDE83F180A4FECDA842083A36"
+    }
+  },
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
