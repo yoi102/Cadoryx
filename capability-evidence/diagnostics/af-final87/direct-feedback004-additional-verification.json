@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "state": "FEEDBACK004_ORIGINAL402_AND_ACTUAL_NEW10_PLUS_PATCHED_DEPENDENCY_DISK_PAYLOAD_RECHECKED",
+  "runId": "af-feedback-004",
+  "focused": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\focused-verification.json",
+    "sha256": "3D36D0B1E44D076B0667738A23D71F748A48F91B0618C32B10174EAFE2E9B4CC"
+  },
+  "original402Retention": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\original402-retention.json",
+    "sha256": "9C7FFB057DDF3170F0750CC31DC6215BD01D41D1F924AF57A1449CF0FD65283C"
+  },
+  "patchedDiskRuntime": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\messagepack-runtime-payload.json",
+    "sha256": "EE900E2BEE3B749C3FC238BDEACC4C08ACE1266691E03953FAF7CC1D733679C3"
+  },
+  "originalClasses": 20,
+  "releasePassed": 412,
+  "debugPassed": 412,
+  "newTheoryCases": 10,
+  "fullRegressionReplayed": false,
+  "originalProviderReplayed": false,
+  "AFComplete": false
+}

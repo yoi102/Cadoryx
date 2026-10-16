@@ -2,13 +2,15 @@
 
 更新：2026-10-16。**A–F 尚未完成。** 仅原严格 STEP 的精确 24 项和 G（实机、安装及交付）按用户授权延期；其他失败和未验收项继续处理。
 
-[MessagePack3.1.9修复](MESSAGEPACK_319_UPGRADE.md)：新`af-feedback-003`真实Release核心编译exit0/零代码错误，但因3.1.8新增5个NU1902被原零警告门禁拒绝，未继续专项。首次锁恢复仍有8独立探针旧引用而被审计拒绝，未应用；第二次补齐全部9直接引用后固定401恢复零警告/错误，17语义锁及3准确公开包已独立核对，另17份格式化锁未应用。仅DependencyRestore范围登记Passed，下一`af-feedback-004`构建/专项及完整存储回归仍待运行。
+[反馈004双配置实测](../capability-evidence/diagnostics/af-final87/direct-feedback004-type-selection-verification.json)已完成固定401生产solution/full54两配置构建，全部零警告/错误；原20类专项各412/412、零失败/跳过，原402名称/次数保持并新增准确10例。实际native62、SDK13、共享17生产DLL及MessagePack3.1.9两配置app/test磁盘资产已核对，103重放引用另存。只在Build/Focused范围登记Passed，当前修复的完整回归、原八轮模型和窗口/性能仍未验收。SDK已获新正式返还，可先做修复后的whole-owner native26/managed57，根仅source/light准备当前004。
 
-[原模型003终态](../capability-evidence/diagnostics/af-final87/direct-provider003-verification.json)已自然结束并独立审计：工程图2/8、工作区5/8均失败，两场景关闭资产均0，原context8192/output1024/16轮/每轮4分钟和提示/断言保持。工程图三次create缺外层type，工作区八次猜显示名称路径后执行未请求BOX；见[实际失败分析](../capability-evidence/diagnostics/af-final87/direct-provider003-failure-analysis.json)。本轮sheet4561及dimension2261字符契约原文均在真实typed/wire请求完整提交，没有view契约调用，不能声称重验旧view截断。新增type拒绝标记/requiredArguments与选择路径只读恢复反馈已进入feedback003核心Release编译，但被依赖安全警告门禁拒绝，专项未跑。SDK原whole-owner四次尝试自然失败且已独立核对，native26/managed57均NOT RUN；新反馈004需独立Build/Focused scope。原Provider回执的预算标签笔误另有确认，不修改原字节。
+[MessagePack3.1.9修复](MESSAGEPACK_319_UPGRADE.md)：新`af-feedback-003`真实Release核心编译exit0/零代码错误，但因3.1.8新增5个NU1902被原零警告门禁拒绝，未继续专项。首次锁恢复仍有8独立探针旧引用而被审计拒绝，未应用；第二次补齐全部9直接引用后固定401恢复零警告/错误，17语义锁及3准确公开包已独立核对，另17份格式化锁未应用。DependencyRestore范围已通过；后续反馈004双配置构建/专项通过，完整存储回归仍待运行。
+
+[原模型003终态](../capability-evidence/diagnostics/af-final87/direct-provider003-verification.json)已自然结束并独立审计：工程图2/8、工作区5/8均失败，两场景关闭资产均0，原context8192/output1024/16轮/每轮4分钟和提示/断言保持。工程图三次create缺外层type，工作区八次猜显示名称路径后执行未请求BOX；见[实际失败分析](../capability-evidence/diagnostics/af-final87/direct-provider003-failure-analysis.json)。本轮sheet4561及dimension2261字符契约原文均在真实typed/wire请求完整提交，没有view契约调用，不能声称重验旧view截断。新增type拒绝标记/requiredArguments与选择路径只读恢复反馈已进入feedback003核心Release编译，但被依赖安全警告门禁拒绝，专项未跑。SDK原whole-owner四次尝试自然失败且已独立核对，native26/managed57均NOT RUN；其后新反馈004已取得独立scope并完成双配置构建及各412专项；完整/模型仍待复验。原Provider回执的预算标签笔误另有确认，不修改原字节。
 
 [材质直接G源码准备](../capability-evidence/diagnostics/af-final87/direct-material-source-verification.json)已固定`af-material-hosts-001`的10输入及renderer82/只读observer两项目，绑定current003两配置实际应用、每配置30/62预期身份和完整输出摘要。仅三处SDK身份/说明字面值变化，逆投影还原原始SHA；5项防篡改/原矩阵检查通过。尚未编译或运行，原82及346整图和实际面板操作继续。
 
-[材质直接G执行入口](DIRECT_G_MATERIAL_ACCEPTANCE.md)已补齐两配置builder、独立MaterialRenderer运行与审计，保留原82/346、当前完整PNG解码及实际30/62加载身份。7项合成元数据防篡改、PS语法与缺scope拒绝只证明工具边界；实际host与renderer均未编译/运行。运行源002替代仅source的001，原工具字节保留。新`af-feedback-003`另已冻结1688输入/54项目（原模型源码保持），Plan通过；其后核心Release编译被新增依赖警告拒绝，专项未跑，原失败及17锁修复见上文，新反馈004待独立scope，不计A–F完成。
+[材质直接G执行入口](DIRECT_G_MATERIAL_ACCEPTANCE.md)已补齐两配置builder、独立MaterialRenderer运行与审计，保留原82/346、当前完整PNG解码及实际30/62加载身份。7项合成元数据防篡改、PS语法与缺scope拒绝只证明工具边界；实际host与renderer均未编译/运行。运行源002替代仅source的001，原工具字节保留。新`af-feedback-003`另已冻结1688输入/54项目（原模型源码保持），Plan通过；其后核心Release编译被新增依赖警告拒绝，专项未跑，原失败及17锁修复见上文，其后反馈004双配置构建/专项通过，仍不计A–F完成。
 
 [材质82源码恢复](../capability-evidence/diagnostics/af-final87/material82-source-recovery.json)从本会话历史记录重建553行原观察器及独立props，两个原始SHA与历史记录相同，已迁入`tools/CadMaterialRendererProbe`并禁止Git换行转换。原82有序名称及346张480×320完整图的历史摘要另保留；没有恢复旧PNG字节，未编译/运行或复查当前图像，不能继承历史通过。旧材质入口仍依赖旧artifacts，不能运行；后续迁移直接G入口，原生帧缓冲、WPF应用截图和实际桌面门禁分列。
 

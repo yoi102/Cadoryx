@@ -1,5 +1,11 @@
 # F5：动作字段反馈与原供应商接续
 
+2026-10-16 `af-feedback-004`：Provider003真实工程图2/8、工作区5/8失败后，新修复已通过固定401生产/full54双配置零警告/错误构建及原20类各412/412专项，[独立审计](../capability-evidence/diagnostics/af-final87/direct-feedback004-type-selection-verification.json)核对真实TRX/完整62原生、13SDK及共享17生产DLL；[原402保留及依赖载荷](../capability-evidence/diagnostics/af-final87/direct-feedback004-additional-verification.json)另核对。新增10例为4动作缺type真实拒绝到下一次HTTP schema、4种非法选择路径及2种文档/状态守卫；没有扩大原模型预算。第一次构建被MessagePack安全警告拒绝、两次锁恢复及3.1.9修复见[依赖记录](MESSAGEPACK_319_UPGRADE.md)。当前004完整回归/原模型仍未运行。
+
+修改对象类型拒绝现在补齐既有重试约束器所需的`argumentValidation: rejected`和`requiredArguments`，要求调用者显式给type，不选择类型、不填身份、不执行被拒绝的作者请求。cad_select在准确documentId/stateId守卫后拒绝显示名称/错误路径，给出cad_inspect occurrences和bodies两份只读请求，保留原选择、历史和作者状态；不自动选择目标或用建模命令恢复。Provider003的sheet4561、dimension2261字符成功契约均已完整实际提交；该轮没有view契约调用，不能把它算作旧view截断的真实模型重验。
+
+以下001/002及更早段落保留历史结果，当前状态以上述004为准。
+
 2026-10-16 `af-feedback-001`：修复已进入生产协议源码，[固定401两配置专项各394/394](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，生产solution及完整54项目两配置构建均零警告/错误。此次20个类包含新增25个参数重试/收尾场景；共享17个生产DLL、完整SDK13/62及实际加载62模块已独立核对。首次审计误要求显示名唯一，遇到xUnit对19个长参数采用同一截断显示名而拒绝；修正为保持实际名称次数并核对394个不同testId，保留拒绝记录，未重跑或修改实际测试结果。7项元数据篡改夹具通过。当前修复已纳入`af-current-002`[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)并独立核对，两配置实际发现各7455，只有原精确24延期；其后原八轮模型工作区8/8通过、工程图1/8失败，不能写成F或A–F完成。
 
 原`af-provider-001`工程图第3轮的14次`inspect_sources`缺stateId、多id，工作区第7轮成功open后仍查询直到超16轮。现在drawing参数拒绝附带结构化action/required声明；传输层仅接受当前用户轮中、唯一配对的真实cad_drawing拒绝，且独立确认确有缺字段/多字段后，才把该action的已有allowed/required字段呈现为重试schema。保留所有12工具和原始参数/消息，不注入身份，不替调用者提交命令；成功或其他错误恢复原schema，附件、旧用户轮、歧义ID、未知字段和没有结构性证据的内容不能约束重试。嵌套字段原有验证保持。

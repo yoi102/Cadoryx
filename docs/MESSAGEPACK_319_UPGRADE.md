@@ -10,6 +10,6 @@
 
 [依赖审计](../capability-evidence/diagnostics/af-final87/messagepack319-lock-restore-verification.json)保留原冻结来源、实际命令/日志/退出、全部锁差异、准确资源交接及3个公开包归档。固定401的NuGet元数据API独立重算签名包内容哈希并匹配锁文件；归档原始SHA256/SHA512另行保留，二者没有混用。初版审计器误把字节变更数量当作依赖图变更数量、并把归档哈希等同签名内容哈希，均在写回仓库前停止；纠正及原脚本保留在审计记录中。
 
-这只完成依赖恢复和包/锁核对，**不表示应用构建、存储格式兼容、专项、完整回归或A–F通过**。后续使用新的`af-feedback-004`完成生产/full54双配置构建及原20类专项，再另行完整回归及原模型复验。没有修改序列化实现、历史文件格式或测试断言；兼容性仍由实际存储及完整回归证明。
+后续[af-feedback-004](../capability-evidence/diagnostics/af-final87/direct-feedback004-type-selection-verification.json)已完成生产/full54双配置构建，零警告/错误，原20类专项两配置各412通过。两配置app/test的MessagePack与Annotations运行DLL均逐一匹配保留公包的实际asset及deps声明。**存储格式完整兼容、完整回归、原模型和A–F仍未通过**；专项不代替完整存储回归。没有修改序列化实现、历史文件格式或测试断言；兼容性仍由实际存储及完整回归证明。
 
 冻结源码及恢复工作副本在`G:\proCache\Cadoryx\inputs`，可重建输出在对应`runs\<run>\build`，原失败、锁和包持久保留。没有访问旧artifacts；固定保留Plan在手动锁处扫描前拒绝，未Apply。清理build后重放需要重新恢复/编译。

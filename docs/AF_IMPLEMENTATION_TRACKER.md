@@ -1,6 +1,8 @@
 # A–F 全量实施跟踪
 
-[本轮依赖修复](MESSAGEPACK_319_UPGRADE.md)：feedback003的Release核心编译无代码错误，但因5个MessagePack3.1.8安全警告被原门禁拒绝，专项未跑；补齐9个直接引用及17份语义锁至3.1.9后，独立DependencyRestore零警告/错误。仅此恢复范围通过，下一反馈004的双配置构建/专项、存储兼容和完整回归仍未运行，A–F未完成。
+[反馈004双配置实测](../capability-evidence/diagnostics/af-final87/direct-feedback004-type-selection-verification.json)已完成固定401生产solution/full54两配置构建，全部零警告/错误；原20类专项各412/412、零失败/跳过，原402名称/次数保持并新增准确10例。实际native62、SDK13、共享17生产DLL及MessagePack3.1.9两配置app/test磁盘资产已核对，103重放引用另存。只在Build/Focused范围登记Passed，当前修复的完整回归、原八轮模型和窗口/性能仍未验收。SDK已获新正式返还，可先做修复后的whole-owner native26/managed57，根仅source/light准备当前004。
+
+[本轮依赖修复](MESSAGEPACK_319_UPGRADE.md)：feedback003的Release核心编译无代码错误，但因5个MessagePack3.1.8安全警告被原门禁拒绝，专项未跑；补齐9个直接引用及17份语义锁至3.1.9后，独立DependencyRestore零警告/错误。后续反馈004双配置构建及各412专项通过，存储兼容和完整回归仍未运行，A–F未完成。
 
 更新：2026-10-16。**A–F尚未完成**，当前版本和实际门禁见[状态页](STATUS.md)。本页保留范围和剩余工作，不以子批、SDK封装、源码准备或窄专项替代大批完成。
 
@@ -11,14 +13,14 @@
 | C 参数与重复设计 | C1–C5：表达式、基准、镜像阵列、标准孔/螺纹有本地契约 | 新特征字段关联和当前组合的原子重算、循环/过期/非法值拒绝、旧文件迁移；装配副本/历史/样式边界及依赖故障明确，不能推断逐面继承 |
 | D 常用实体扩展 | D1–D5历史已验；D6/D7及local91 FromUntil已合入 | 当前完整D6 36窗口（历史2/36）；新From36窗口、解析From27和更广终止/起始曲面；扫掠/放样、抽壳/拔模的BRep正反例、参数编辑、后继引用及持久化。实际曲线Near18不能代验全部解析/Far/加权/周期面 |
 | E 复杂建模与装配 | E1–E4历史契约，E5受控删除面历史已合入 | 按G05/G15/G16/G17/G18核对复杂来源、历史回滚及装配失效/奇异/多路径；精确证明缺失时冻结并明确重选，不用近似值写入精确模型，不把局部求解报告为全局唯一 |
-| F 制造与互操作 | F1–F3h工程图、F5a–F5g确定性命令已有本地契约；F4有外部往返实测 | 当前003两配置各7439全量通过后，原模型003实测工程图2/8、工作区5/8均失败；type缺失未接入重试schema、显示名称误作路径及未请求BOX已定位，新反馈核心Release编译被依赖安全警告门禁拒绝，专项未跑；依赖恢复见页首，不扩大16轮。当前交换PMI损失、层级变化及完整几何/样式/单位/身份对应需如实报告和处理。模型变更后图纸/尺寸一致，过期内容不可伪装为当前有效 |
+| F 制造与互操作 | F1–F3h工程图、F5a–F5g确定性命令已有本地契约；F4有外部往返实测 | 当前003两配置各7439全量通过后，原模型003实测工程图2/8、工作区5/8均失败；type缺失未接入重试schema、显示名称误作路径及未请求BOX已定位，新反馈004在依赖修复后双配置构建及各412专项通过，完整/模型未重验，不扩大16轮。当前交换PMI损失、层级变化及完整几何/样式/单位/身份对应需如实报告和处理。模型变更后图纸/尺寸一致，过期内容不可伪装为当前有效 |
 | G 实机、安装及交付 | 用户明确暂缓 | 不计入本轮完成；不把本地构建当作安装、受信任签名、公开发布或新机器验收 |
 
 ## 完成条件与证据
 
-[直接G材质输入](../capability-evidence/diagnostics/af-final87/direct-material-source-verification.json)已准备10文件、两项目及两配置30/62完整身份，保持原82/346和可逆身份投影，5项轻量检查通过；尚未编译/运行。[当前原Provider003](../capability-evidence/diagnostics/af-final87/direct-provider003-verification.json)已有实际终态：工程图2/8、工作区5/8均失败，资产关闭后0；[原始请求失败分析](../capability-evidence/diagnostics/af-final87/direct-provider003-failure-analysis.json)已保存。新type/schema与选择只读恢复反馈的核心Release编译因依赖警告被拒绝，专项未跑；修复包/锁后待反馈004独立Build/Focused scope，不计A/F完成。
+[直接G材质输入](../capability-evidence/diagnostics/af-final87/direct-material-source-verification.json)已准备10文件、两项目及两配置30/62完整身份，保持原82/346和可逆身份投影，5项轻量检查通过；尚未编译/运行。[当前原Provider003](../capability-evidence/diagnostics/af-final87/direct-provider003-verification.json)已有实际终态：工程图2/8、工作区5/8均失败，资产关闭后0；[原始请求失败分析](../capability-evidence/diagnostics/af-final87/direct-provider003-failure-analysis.json)已保存。新type/schema与选择只读恢复反馈在修复包/锁后完成反馈004双配置构建及各412专项，完整/原模型尚未重验，不计A/F完成。
 
-[材质直接G执行入口](DIRECT_G_MATERIAL_ACCEPTANCE.md)已补齐两配置builder、独立MaterialRenderer运行与审计，保留原82/346、当前完整PNG解码及实际30/62加载身份。7项合成元数据防篡改、PS语法与缺scope拒绝只证明工具边界；实际host与renderer均未编译/运行。运行源002替代仅source的001，原工具字节保留。新`af-feedback-003`另已冻结1688输入/54项目（原模型源码保持），Plan通过；其后核心Release编译被新增依赖警告拒绝，专项未跑，新反馈004待独立scope，不计A–F完成。
+[材质直接G执行入口](DIRECT_G_MATERIAL_ACCEPTANCE.md)已补齐两配置builder、独立MaterialRenderer运行与审计，保留原82/346、当前完整PNG解码及实际30/62加载身份。7项合成元数据防篡改、PS语法与缺scope拒绝只证明工具边界；实际host与renderer均未编译/运行。运行源002替代仅source的001，原工具字节保留。新`af-feedback-003`另已冻结1688输入/54项目（原模型源码保持），Plan通过；其后核心Release编译被新增依赖警告拒绝，专项未跑，后续反馈004双配置构建/专项通过，仍不计A–F完成。
 
 [材质82源码恢复](../capability-evidence/diagnostics/af-final87/material82-source-recovery.json)已恢复553行原Program和独立props并匹配历史SHA，保存原82有序名称和346张完整图摘要，未读旧artifacts。当前只是受版本控制的可重放源码载体，旧PNG没有恢复，当前材质构建/渲染/真实面板输入尚未通过。独立[F4单位模板源码](../capability-evidence/diagnostics/af-final87/f4-explicit-unit-consumer-source-verification.json)也只通过固定401语法检查及SDK只读契约复核；需新的合格setter包后才能编译执行，不能计A/F完成。
 
