@@ -2,6 +2,10 @@
 
 更新：2026-10-16。**A–F 尚未完成。** 仅原严格 STEP 的精确 24 项和 G（实机、安装及交付）按用户授权延期；其他失败和未验收项继续处理。
 
+[材质82源码恢复](../capability-evidence/diagnostics/af-final87/material82-source-recovery.json)从本会话历史记录重建553行原观察器及独立props，两个原始SHA与历史记录相同，已迁入`tools/CadMaterialRendererProbe`并禁止Git换行转换。原82有序名称及346张480×320完整图的历史摘要另保留；没有恢复旧PNG字节，未编译/运行或复查当前图像，不能继承历史通过。旧材质入口仍依赖旧artifacts，不能运行；后续迁移直接G入口，原生帧缓冲、WPF应用截图和实际桌面门禁分列。
+
+[F4显式单位模板](../capability-evidence/diagnostics/af-final87/f4-explicit-unit-consumer-source-verification.json)已实现四scale的未来夹具入口和事务/五world BRep/XBF原unknown保护，固定401 Roslyn隔离语法零诊断；SDK源码复核仅确认契约，无编译/native或新包资格。`.cs.txt`排除当前91构建，原失败及两次解析器设置问题保留，详见[F4记录](F4_MEASURED_EXCHANGE.md)。
+
 [Preview.93单位API缺口](../capability-evidence/diagnostics/af-final87/sdk93-unit-api-gap-review.json)已由根独立核对14包、13托管包入口/反射字节及真实公开方法：只有ReadLengthUnit，没有所需SetLengthUnit；没有调用native。SDK会话继续通过生成器准备已有文档/作者事务写入口，仍仅source/light；93不继承92部分Release资格。应用仍91，F4显式单位消费者未运行，详见[F4记录](F4_MEASURED_EXCHANGE.md)。
 
 [当前单位setter生成器源码](../capability-evidence/diagnostics/af-final87/sdk-current-unit-source-review.json)另已接收6维护/测试输入，根核对原21操作/63依赖和完整模板前缀、真实93四reader字节保持；仅增第64个setter依赖。未生成/编译/执行、新包版本未分配，不能说93已经有setter或F4已通过。

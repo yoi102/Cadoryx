@@ -1,5 +1,7 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 [显式单位消费者模板](../capability-evidence/diagnostics/af-final87/f4-explicit-unit-consumer-source-verification.json)已补为受跟踪的`tools/ExchangeOccurrenceProbe/AuthoredUnitFixture.cs.txt`，仅语法检查通过，当前91/冻结93不能编译它，尚未创建新SDK消费者。计划对新夹具独立运行四个明确scale，覆盖unknown原文件SHA保持、缺失/已有单位的中止、父事务要求、精确double位模式、undo/redo、六类非法值保留父有效工作以及XBF重开；每次11个快照各检查五个世界实例BRep字节、七出现及2/3共享分区，原单项PMI数量保持。SDK会话只读复核未发现公共API/owner/事务契约不匹配，仍不代替编译/native资格。Windows默认Roslyn加载冲突及反射PSObject参数两次解析器设置失败另保留；最终固定401 Roslyn5.9隔离ALC语法零诊断，没有编译或加载OCCT。外部单位对应、逐面身份、PMI语义与完整交换等价仍未证明。
+
 2026-10-16 [当前生成器单位写入源码接收](../capability-evidence/diagnostics/af-final87/sdk-current-unit-source-review.json)已保留SDK六个维护/测试输入并独立核对：原21 operations、63 supports逐项保持，只新增第64个精确setter依赖；native/managed模板保留完整原文本前缀，四个reader输入与真实93快照字节相同。新增接口复用已有owner/domain及父作者命令的Atomic，仅写文档根单位属性，不缩放几何或设置全局单位。四份OCCT原始源码已固定；根未独立比较安装header，生成器执行、构建、Runtime/native、完整Main/Cold和新14包/消费者均NOT RUN，候选版本尚未分配。原92失败、93缺setter及BSpline owner门禁分别保留，源码接收不替代F4显式单位实测。
 
 2026-10-16 新[Preview.93实包单位缺口复核](../capability-evidence/diagnostics/af-final87/sdk93-unit-api-gap-review.json)：根独立核对冻结14包摘要、13个托管包入口与反射程序集字节，以及native包84个DLL目录项和bridge摘要。实际`XdeMetadataContext`公开9个实例方法，含`ReadLengthUnit()`，没有`SetLengthUnit(double)`；反射进程未加载OCCT/bridge。84不是应用当前91的62，不混作加载证明；根未重算84个native入口全部摘要或重跑PE导出审计。93没有已有文档单位setter资格，92的部分Release/失败不能转给93。SDK会话已接手准备生成器输入及独立资格，当前仅source/light，不能与根当前003全量并行重作业。生产仍91，显式单位消费者未运行，原unknown/PMI损失保持，不计F4完成。旧artifacts草稿不读取、不假定仍存在；后续须在G盘重新冻结受控源码和模型。

@@ -14,6 +14,8 @@
 
 ## 完成条件与证据
 
+[材质82源码恢复](../capability-evidence/diagnostics/af-final87/material82-source-recovery.json)已恢复553行原Program和独立props并匹配历史SHA，保存原82有序名称和346张完整图摘要，未读旧artifacts。当前只是受版本控制的可重放源码载体，旧PNG没有恢复，当前材质构建/渲染/真实面板输入尚未通过。独立[F4单位模板源码](../capability-evidence/diagnostics/af-final87/f4-explicit-unit-consumer-source-verification.json)也只通过固定401语法检查及SDK只读契约复核；需新的合格setter包后才能编译执行，不能计A/F完成。
+
 [Preview.93单位API缺口](../capability-evidence/diagnostics/af-final87/sdk93-unit-api-gap-review.json)经根实包/托管元数据复核，所需SetLengthUnit仍不在公开9方法中；SDK会话source-only准备生成器封装，未得到新的完整包资格。F4显式单位消费者仍NOT RUN；材料多重集、读单位和独立92部分Release不能代替已有文档作者事务写入，生产继续91。
 
 [当前003构建与发现](../capability-evidence/diagnostics/af-final87/direct-current003-build-discovery.json)已独立核对：固定401生产solution/full54两配置均零警告/错误，实际发现各7463，保留原7455名称/次数并新增8；仅原精确24延期，各应执行7439。[Release完整7439/7439](../capability-evidence/diagnostics/af-final87/direct-current003-release-verification.json)已自然退出0并独立核对实际TRX与native62，Debug已由同协调器接续运行；不能计两配置全量通过。[当前003后续源准备](../capability-evidence/diagnostics/af-final87/direct-current003-followup-source-verification.json)另冻结host003的13输入、恢复001的两原审计器38/29条断言及D6夹具002的4输入/原有序36；Plan与恢复的缺失/错误run-stage回执拒绝通过，未编译host/夹具、未生成模型或启动窗口。旧D6夹具001 source-only因工具与父候选变更被替代，原4输入另保留在repo evidence，非产品失败；[From003实际两夹具与36窗口源准备](../capability-evidence/diagnostics/af-final87/direct-current003-from36-source-verification.json)已从本次Release结果恢复，fixture producer PID48736与native/TRX一致；宿主和原观察器字节保持、独立运行001 Plan通过，未编译或启动窗口，BSpline扩展控制仍NOT RUN。

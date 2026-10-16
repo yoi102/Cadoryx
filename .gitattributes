@@ -3,6 +3,11 @@
 ###############################################################################
 * text=auto
 
+# Immutable renderer acceptance inputs recovered against historical SHA-256.
+tools/CadMaterialRendererProbe/Original82.cs.txt -text whitespace=cr-at-eol
+tools/CadMaterialRendererProbe/Original.Directory.Build.props.txt -text whitespace=cr-at-eol
+tools/CadMaterialRendererProbe/original82-baseline.json -text whitespace=cr-at-eol
+
 # Keep the measured report regression receipts byte-identical to their SHA-256.
 capability-evidence/diagnostics/f4-occurrence-semantics/** -text whitespace=cr-at-eol
 capability-evidence/diagnostics/f5-latest-feedback/** -text whitespace=cr-at-eol

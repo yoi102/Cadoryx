@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "state": "ORIGINAL_MATERIAL82_CSHARP_AND_PROPS_BYTES_RECOVERED_MATCH_HISTORICAL_SHA_NOT_RUNTIME",
+  "program": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CadMaterialRendererProbe\\Original82.cs.txt",
+    "sha256": "2B6456BB44CD799261DB6678565620F416BBDE3075039C9C9BD2CB294DECD9CE"
+  },
+  "props": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CadMaterialRendererProbe\\Original.Directory.Build.props.txt",
+    "sha256": "0D6AF3F824B71AE75FE0786768CF7FCB5205344B80C858CC2BD132940105194F"
+  },
+  "baseline": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CadMaterialRendererProbe\\original82-baseline.json",
+    "sha256": "2A13CD6FC0276167A177A1B9B53268D7B47278D22732A65B473B889787550431"
+  },
+  "historicalRecord": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-source-recovery-001\\historical-source-record.log",
+    "sha256": "3A139ACB30BC2C497393EBBDDFF5A756B872EFB0F758B1E5EDCCFBDA9D9854FD"
+  },
+  "historicalSourceRecords": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\a5-material-authoring-native-consumer-1\\Program.cs",
+      "sha256": "2B6456BB44CD799261DB6678565620F416BBDE3075039C9C9BD2CB294DECD9CE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\artifacts\\a5-material-authoring-native-consumer-1\\Directory.Build.props",
+      "sha256": "0D6AF3F824B71AE75FE0786768CF7FCB5205344B80C858CC2BD132940105194F"
+    }
+  ],
+  "historySource": {
+    "path": "C:/Users/yoiri/.codex/sessions/2026/09/30/rollout-2026-09-30T01-34-25-01a0ee04-7832-7062-9385-7cf6cd118a1a.jsonl",
+    "line": 107911,
+    "timestamp": "2026-10-10T19:04:55.090Z",
+    "timestampVerified": true
+  },
+  "reconstruction": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-source-recovery-001\\reconstruction-candidate.json",
+    "sha256": "8C5644F5D3116240D11F0126FF9A1F91A75C10CD62E64431B82740DA711F9D5F"
+  },
+  "patchIndex": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-source-recovery-001\\patch-history-index.json",
+    "sha256": "841DE0B92D9C9B369BFBC815EADD2AAF8680993C4D23158F9F2B3500A89774DD"
+  },
+  "recoveredAdditionsIndex": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-source-recovery-001\\recovered-additions-index.json",
+    "sha256": "E9A38AC6A82BF50E6EE153CB7BE73C569B81E7CFA769C122E37B0AA665A58CD7"
+  },
+  "originalCases": 82,
+  "originalFrames": 346,
+  "compiled": false,
+  "nativeStarted": false,
+  "currentImagesReviewed": false,
+  "desktopInputStarted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
