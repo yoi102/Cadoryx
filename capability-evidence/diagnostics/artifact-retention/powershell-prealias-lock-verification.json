@@ -1,0 +1,36 @@
+{
+  "state": "POWERSHELL_PREALIAS_MANUAL_LOCK_ORDER_REPAIRED_DIRECT_G_RETAINED",
+  "sources": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ArtifactRetention\\ArtifactStorage.ps1",
+      "sha256": "E8E7EBEB615A7C6DBE0910C22ECC3FE10E58B418F4F5038C8C42D5F1C0FB298B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ArtifactRetention\\Test-PreAliasLock.ps1",
+      "sha256": "C69A15D14D34A926A7F4F47BDB3F63573FAB918E073AB3F7F4AFC04EACF505D4"
+    }
+  ],
+  "originalOrderingFailure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\legacy-preflight-lock-order-failure.json",
+    "sha256": "D0932F9363E881DF6E0EACEB6DE28BED1F12F33017232F85F8EB7245E1DBFF5D"
+  },
+  "actualResult": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\powershell-storage-guard-result.json",
+    "sha256": "B2E6BF056FBF0DF0F768008056EA5DC43FAB32B034853D2E86C8566422104E78"
+  },
+  "fixtureResult": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\powershell-prealias-fixtures.json",
+    "sha256": "D4C19A9B0FE558BCC152D74F1F918EFBA3110AA512A1F9D167E596A43FB66435"
+  },
+  "fixturePassed": 3,
+  "legacyEntryGuard": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\legacy-production-open-lock-guard.log",
+    "sha256": "77295070366D67816ECD7E0D8806E6B9A0EE470F88BF53EA13839EE6BB618744"
+  },
+  "originalFailureDidReadDirectoryAttributes": true,
+  "originalFailureScannedDirectoryContents": false,
+  "writtenOrDeleted": false,
+  "nativeStarted": false,
+  "full14IntegrationRerun": false,
+  "reason": "Actual full Debug regression remains live; no initialization/cleanup work during native consumers"
+}

@@ -17,6 +17,8 @@ $run = ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-n
 
 源码快照保存于物理根 `inputs/<run>/source`，bin/obj指定为返回的Build；证据及包按下表持久保留。使用绝对路径，不能启动仍硬编码旧artifacts的验收入口。旧Python入口仍保持锁定，不把源码快照默认编译到其自身bin/obj。完成登记同样加 `-DirectPhysical`，生产清理必须等手动锁解除并重新预检。
 
+PowerShell共享守卫现也在任何配置/旧入口属性读取前检查默认模式的手动锁。一次旧性能入口预检暴露了此前锁检查顺序不足：只发生目录属性读取，没有内容扫描、写入或删除；已保留失败并修正。[3项定向夹具](../../capability-evidence/diagnostics/artifact-retention/powershell-prealias-lock-verification.json)证明锁内默认入口不触及配置/alias reader，独立DirectPhysical及无锁模式仍继续原存储核验。可执行`./tools/ArtifactRetention/Test-PreAliasLock.ps1`复查；夹具只在G盘persistent建立小型假根，不创建或检查生产旧入口，不启动原生作业。本轮没有在全量原生作业期间重跑要求消费者空闲的整套14项集成夹具。
+
 `Restore-LocalOcctFeed.ps1` 从全局NuGet缓存核对全部14个local91包SHA512、nuspec身份和原生桥基线，再复制到持久feed；拒绝不同内容的已有包。仓库NuGet.Config已指向 `.local/nuget/occtsharp`，不再依赖被删除的旧feed。脚本不会切换公共包或接收未资格的新版本。
 
 ## 初始化

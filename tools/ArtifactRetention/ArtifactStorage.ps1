@@ -30,6 +30,10 @@ function Assert-CadoryxStorageMarker {
 }
 function Assert-CadoryxArtifactStorage {
  param([string]$RepositoryRoot,[switch]$DirectPhysical)
+ # Check the lock before even reading the old alias's directory attributes.
+ if(!$DirectPhysical -and (Test-Path -LiteralPath (Join-Path $RepositoryRoot '.local/artifact-retention/manual-cleanup.lock'))){
+  throw 'User manual cleanup is active; legacy storage access is disabled before artifacts inspection'
+ }
  $storage=Get-CadoryxArtifactStorage $RepositoryRoot
  if(!(Test-Path -LiteralPath ([IO.Path]::GetPathRoot($storage.Cache)))){throw "Cache volume unavailable: $($storage.Cache). No fallback to C: is allowed."}
  Assert-CadoryxOrdinaryAncestors $storage.Repository
