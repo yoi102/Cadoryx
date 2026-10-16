@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "state": "CURRENT004_FIXED401_BUILD_DISCOVERY_BOTH_VERIFIED_FULL_REGRESSION_RUNNING_NOT_PASSED",
+  "runId": "af-current-004",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\preparation.json",
+    "sha256": "0B53C4C7C40E4BC0D7E0E0FE8153697A9F7FDA4E6F63BF48A667A1215881FDA8"
+  },
+  "sourceFiles": 1694,
+  "projects": 54,
+  "stages": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\Build\\summary.json",
+      "sha256": "4CE4A4AD644C86315D9271399BC13C0D7F8E1ED434979CF5C6A94BF0E1729396"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\Discover\\summary.json",
+      "sha256": "A14EA787AC1990A8118D19FC954A0FE598AD2CED15EEC7E7D524CF74727E0D5D"
+    }
+  ],
+  "configurations": [
+    {
+      "configuration": "Release",
+      "actualDiscovered": 7473,
+      "original7463NamesAndMultiplicitiesRetained": true,
+      "newCases": 10,
+      "expectedNonDeferred": 7449,
+      "exactOriginal24FilterUnchanged": true,
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\Discover\\Release.json",
+        "sha256": "499F7D00271EDBC1B5107666E9B4BBA7A60C5CB45A02535393750C487E36FF56"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-004\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "9E5A4AE6C85CB7BF817409B1E768BA460C7DC85088DFE084A92E022850F8C622"
+      },
+      "sdkManaged13Native62DiskMatched": true,
+      "sharedProductionDlls": 17
+    },
+    {
+      "configuration": "Debug",
+      "actualDiscovered": 7473,
+      "original7463NamesAndMultiplicitiesRetained": true,
+      "newCases": 10,
+      "expectedNonDeferred": 7449,
+      "exactOriginal24FilterUnchanged": true,
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\Discover\\Debug.json",
+        "sha256": "AEFF8905DFE4C7CD40EF09880BD7C9886639A01877DF300C3380BD50694A68D7"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-004\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "7394E4A9D6ECC734F6B58F3D4072236DD2A98F6B365A9387BD8D2BFE7C0BBF34"
+      },
+      "sdkManaged13Native62DiskMatched": true,
+      "sharedProductionDlls": 17
+    }
+  ],
+  "actualReleaseFullStart": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\full-Release-start.json",
+    "sha256": "DEC16FE58C701D6A413B6D38623BB74F20D4AA8EC861C70F024998C6B76EE4BC"
+  },
+  "releaseFullPid": 24024,
+  "bothFullRegressionsPassed": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

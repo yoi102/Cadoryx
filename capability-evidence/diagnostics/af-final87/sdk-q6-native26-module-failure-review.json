@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "state": "SDK_Q6_ACTUAL_RELEASE26_AND_FAILED_MODULE_AUDIT_REVIEWED_NOT_COMPONENT_QUALIFIED",
+  "sdkCheckpoint": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-owner-qualification6\\result1.json",
+    "sha256": "740634E56A3040356E817B933687257B6A68CC38D6DE2A819A53A894E8223F10"
+  },
+  "rootScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\sdk-return.json",
+    "sha256": "F148741867E363707767C84CEA1B4964B9DAD8BC2F89F1FA75A685C3604277BB"
+  },
+  "actualReleaseNativeCases": 26,
+  "terminal": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-owner-qualification6\\owner-release1\\exit.json",
+    "sha256": "7C2212213E4002BC99F1D38245804FFC46248BA2D045301A233B0BE9036320AE"
+  },
+  "phases": [
+    {
+      "exitCode": 0,
+      "phase": "compile",
+      "terminalKind": "NATURAL_COMPILER_RETURN"
+    },
+    {
+      "exitCode": 0,
+      "phase": "include-capture",
+      "terminalKind": "NATURAL_AUDITOR_RETURN"
+    },
+    {
+      "exitCode": 0,
+      "phase": "link",
+      "terminalKind": "NATURAL_LINKER_RETURN"
+    },
+    {
+      "exitCode": 0,
+      "phase": "runtime",
+      "terminalKind": "NATURAL_NATIVE_PROCESS_RETURN"
+    },
+    {
+      "exitCode": 1,
+      "phase": "module-audit",
+      "terminalKind": "NATURAL_AUDITOR_RETURN"
+    }
+  ],
+  "runtime": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-owner-qualification6\\owner-release1\\runtime.log",
+    "sha256": "98DFD73B7CA73CA51780972DF5B7CACF7A53B00A45BE85E8B6BB6A43CCF613B1"
+  },
+  "moduleSnapshot": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-owner-qualification6\\owner-release1\\modules.json",
+    "sha256": "1425B630B90F56F2583E2AE2AC6C77987A9DB02FEA5ACF0B59CF35DBE30DEBE2"
+  },
+  "unexpectedModules": [
+    {
+      "path": "C:\\Program Files\\Windhawk\\Engine\\1.7.3\\64\\windhawk.dll",
+      "sha256": "0AAD074CAF156200BE7A77E4615F9171CEA884CDE96BAF90397366C28C4F10A1"
+    },
+    {
+      "path": "C:\\ProgramData\\Windhawk\\Engine\\Mods\\64\\explorer-details-better-file-sizes_1.6_899239.dll",
+      "sha256": "8BAF36A23D4807C10F9028E00A6009767ABC3247229A6B702473CE2B11B22347"
+    },
+    {
+      "path": "C:\\ProgramData\\Windhawk\\Engine\\Mods\\64\\libc++.whl",
+      "sha256": "74C541F76732D738642072E90F26343E44D66D97BB258DB76F2F3BEE7E30060C"
+    },
+    {
+      "path": "C:\\ProgramData\\Windhawk\\Engine\\Mods\\64\\libunwind.whl",
+      "sha256": "6E6D1E74D17EE361B3F3661FAA3D07FA7597257DF1CD3DD360719222E54AA36C"
+    }
+  ],
+  "diagnostics": {
+    "getterRecords": 7,
+    "transportRows": 7,
+    "math": {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-owner-qualification6\\owner-release1\\diagnostic-exact-math1.json",
+      "sha256": "FE3C86E8485582891EB2F60244FF7210D4EA9E014C52EBF963D72C5C13881566"
+    },
+    "transport": {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-owner-qualification6\\owner-release1\\diagnostic-transport1.json",
+      "sha256": "59E159D4B9AFC9C79F7975B5AA3FF3608CAB5DB9421A85529E3597738B2486C1"
+    },
+    "rootReexecutedMathematics": false,
+    "nativeSourceAndProcessProven": false,
+    "emittedManagedExecuted": false
+  },
+  "hostSettingAttempt": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-owner-qualification6\\windhawk-local-exclusion1.json",
+    "sha256": "611299C5FF2F5F7BCA88C405E502BF61EE7C3A9FE59D36D90F57E50EB9BDA1E8"
+  },
+  "hostSettingState": "Registry write denied; original value retained according to preserved readback receipt; root made no registry/UI change",
+  "debugNative": "NOT RUN",
+  "managed57": "NOT RUN",
+  "componentQualification": "FAILED",
+  "productionSdk": "8.0.1-preview.91",
+  "AFComplete": false
+}
