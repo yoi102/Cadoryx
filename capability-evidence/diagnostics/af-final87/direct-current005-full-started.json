@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "state": "CURRENT005_FULL_RELEASE_STARTED_NONTERMINAL_NOT_ACCEPTED",
+  "recordedUtc": "2026-10-16T10:47:25.134113+00:00",
+  "runId": "af-current-005",
+  "sourceAndBuildDiscoveryAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\build-discovery-verification.json",
+    "sha256": "30D5CDA80E3E914EFCA82FF3CF2233F7ED07AE8117192A7885E226760925A183"
+  },
+  "actualFullReleaseStart": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\FullRegression\\full-Release-start.json",
+    "sha256": "3F8D9D9A5307D2A4E0F8FF4971839ED639569C5BC097A2061E1F442DC1B21F2B"
+  },
+  "execSession": 65888,
+  "eachDiscovered": 7496,
+  "eachExpectedExecuted": 7472,
+  "originalExact24DeferredNotPassed": true,
+  "original7473DiscoveryRetained": true,
+  "newRows": 23,
+  "Release": "RUNNING_NOT_TERMINAL",
+  "Debug": "NOT STARTED; coordinator will run sequentially after successful Release",
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-current-005.json",
+    "sha256": "68A40044F19C69B1EB83BB30B6A15CDDD03783777C3CADBFF9B4CB050821BD77"
+  },
+  "sdkReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\sdk-return.json",
+    "sha256": "17A87A8E9B5195D4EEE817AD6BDDD9772BD3875ECBE7E0F4417CEDD6D5DFC910"
+  },
+  "sdkHeavyLane": "Returned to root for exact Build/Discover/FullRegression; SDK source/light until root formal return and explicit notice",
+  "mustNotRestartLiveJob": true,
+  "fullRegressionPassed": false,
+  "model": "NOT RUN",
+  "windowPerformance": "NOT RUN",
+  "cleanup": "No Verify/Apply while manual cleanup lock remains; next completion checkpoint must invoke Plan KeepNewest4 and retain refusal",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

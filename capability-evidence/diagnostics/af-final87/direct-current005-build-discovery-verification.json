@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "state": "CURRENT005_BOTH54_BUILDS_AND_DISCOVERY_VERIFIED_FULL_NOT_STARTED",
+  "runId": "af-current-005",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\preparation.json",
+    "sha256": "A105C28522443C7EE3D3D89E924458CF87CC38FB4156FFC16711A4D44CA64617"
+  },
+  "sdkReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\sdk-return.json",
+    "sha256": "17A87A8E9B5195D4EEE817AD6BDDD9772BD3875ECBE7E0F4417CEDD6D5DFC910"
+  },
+  "stages": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\Build\\summary.json",
+      "sha256": "C8C9F0679418EB9CD8DC6CF8F24B2125820B41F7F75EAE09625DB2D4FF21A15B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\Discover\\summary.json",
+      "sha256": "5150AC022B529671AF1DD3F378960801F7D42017C07FCDFCD1158F12D904D906"
+    }
+  ],
+  "configurations": [
+    {
+      "configuration": "Release",
+      "discovered": 7496,
+      "expectedExecuted": 7472,
+      "original7473Retained": true,
+      "newRows": 23,
+      "deferredExact24NotPassed": true,
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\Discover\\Release.json",
+        "sha256": "0865916CCCC5F54122FB17FAB1A0EF2B92221D55E7E7ED076C8E21D05E547480"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "AC02EC535B410016B01167465505C8364F35DBE44F63535B088F50FD3F00898E"
+      },
+      "sharedAppTestAssemblies": 17
+    },
+    {
+      "configuration": "Debug",
+      "discovered": 7496,
+      "expectedExecuted": 7472,
+      "original7473Retained": true,
+      "newRows": 23,
+      "deferredExact24NotPassed": true,
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\Discover\\Debug.json",
+        "sha256": "5F10FBC2B6D9FEEB6F145E588D996310E55A089F2FCDB41AB7ABA6FD741E0665"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "22DC0630C4CF6DF99986C46B23B00E65D70BB277F49560867B9AD13E0E4D6D2C"
+      },
+      "sharedAppTestAssemblies": 17
+    }
+  ],
+  "fullRegression": "NOT RUN",
+  "model": "NOT RUN",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
