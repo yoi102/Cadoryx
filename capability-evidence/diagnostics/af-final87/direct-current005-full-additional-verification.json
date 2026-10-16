@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "state": "CURRENT005_BOTH_FULL_ORIGINAL7449_PLUS23_TRIPLES_AND_MESSAGEPACK_ASSETS_VERIFIED",
+  "runId": "af-current-005",
+  "fullAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\full-verification.json",
+    "sha256": "1746980BD7D970926556DF48849091E56717521293A291BE19CEDA28DEE0C0B0"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 7472,
+      "failed": 0,
+      "skipped": 0,
+      "original7449Retained": true,
+      "newRows": 23,
+      "definitionExecutionEntryTriplesMatched": 7472,
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "AC02EC535B410016B01167465505C8364F35DBE44F63535B088F50FD3F00898E"
+      },
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\FullRegression\\Release\\runtime.trx",
+        "sha256": "4FB58E5A541AFFA536D136F02329BCA61DED21040867EFCBD28691C330F780ED"
+      },
+      "baselineTrx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\Release\\runtime.trx",
+        "sha256": "DDF72417A810404C567634191C4D5931CF3A822964FDB4F5C134D7FBB5446778"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 7472,
+      "failed": 0,
+      "skipped": 0,
+      "original7449Retained": true,
+      "newRows": 23,
+      "definitionExecutionEntryTriplesMatched": 7472,
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "22DC0630C4CF6DF99986C46B23B00E65D70BB277F49560867B9AD13E0E4D6D2C"
+      },
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\FullRegression\\Debug\\runtime.trx",
+        "sha256": "06E172A2B63686A1B22211449B38BC1721F2FA5571E68AE0F6181571C2C9DF8B"
+      },
+      "baselineTrx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\Debug\\runtime.trx",
+        "sha256": "931FC606558407468D006BE399C1B773AD01CE3542AAF14B8A3C2FCA2C475D42"
+      }
+    }
+  ],
+  "MessagePack319DiskRuntimeAssets": [
+    {
+      "configuration": "Release",
+      "consumer": "app",
+      "package": "MessagePack/3.1.9",
+      "asset": "lib/net9.0/MessagePack.dll",
+      "dll": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.wpf\\release_win-x64\\MessagePack.dll",
+        "sha256": "6DEDC861263288EE726AD9C919431CEDE00D35764F47CE9A3FA2F93D7F08A7F7"
+      },
+      "deps": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.wpf\\release_win-x64\\Cadoryx.wpf.deps.json",
+        "sha256": "1E402117341D24FF8F4ADE27AEB4F59F9C0BD0B86EB306C2C250554282F3E60E"
+      },
+      "archive": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\dependency-patches\\messagepack.3.1.9.nupkg",
+        "sha256": "52438B796A20C947D25D8D306CD0D8A7FDD7357F404D3007BC9640E61E1C128A"
+      }
+    },
+    {
+      "configuration": "Release",
+      "consumer": "app",
+      "package": "MessagePack.Annotations/3.1.9",
+      "asset": "lib/netstandard2.0/MessagePack.Annotations.dll",
+      "dll": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.wpf\\release_win-x64\\MessagePack.Annotations.dll",
+        "sha256": "D6D77E65EDEF6B60CE8FB9E5CBA402D70FD97D1401C240C8B2C5389E08009315"
+      },
+      "deps": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.wpf\\release_win-x64\\Cadoryx.wpf.deps.json",
+        "sha256": "1E402117341D24FF8F4ADE27AEB4F59F9C0BD0B86EB306C2C250554282F3E60E"
+      },
+      "archive": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\dependency-patches\\messagepack.annotations.3.1.9.nupkg",
+        "sha256": "2B41BB26405E5589CB589874F3E71254751CBED0E6B1877093928C1DF739B77E"
+      }
+    },
+    {
+      "configuration": "Release",
+      "consumer": "tests",
+      "package": "MessagePack/3.1.9",
+      "asset": "lib/net9.0/MessagePack.dll",
+      "dll": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\release\\MessagePack.dll",
+        "sha256": "6DEDC861263288EE726AD9C919431CEDE00D35764F47CE9A3FA2F93D7F08A7F7"
+      },
+      "deps": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.deps.json",
+        "sha256": "2603D6DE5D8411DE9532C0261EC06FBEDF7F1452C36E0BB1BFEB1D44DA7DF970"
+      },
+      "archive": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\dependency-patches\\messagepack.3.1.9.nupkg",
+        "sha256": "52438B796A20C947D25D8D306CD0D8A7FDD7357F404D3007BC9640E61E1C128A"
+      }
+    },
+    {
+      "configuration": "Release",
+      "consumer": "tests",
+      "package": "MessagePack.Annotations/3.1.9",
+      "asset": "lib/netstandard2.0/MessagePack.Annotations.dll",
+      "dll": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\release\\MessagePack.Annotations.dll",
+        "sha256": "D6D77E65EDEF6B60CE8FB9E5CBA402D70FD97D1401C240C8B2C5389E08009315"
+      },
+      "deps": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.deps.json",
+        "sha256": "2603D6DE5D8411DE9532C0261EC06FBEDF7F1452C36E0BB1BFEB1D44DA7DF970"
+      },
+      "archive": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\dependency-patches\\messagepack.annotations.3.1.9.nupkg",
+        "sha256": "2B41BB26405E5589CB589874F3E71254751CBED0E6B1877093928C1DF739B77E"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "consumer": "app",
+      "package": "MessagePack/3.1.9",
+      "asset": "lib/net9.0/MessagePack.dll",
+      "dll": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.wpf\\debug_win-x64\\MessagePack.dll",
+        "sha256": "6DEDC861263288EE726AD9C919431CEDE00D35764F47CE9A3FA2F93D7F08A7F7"
+      },
+      "deps": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.wpf\\debug_win-x64\\Cadoryx.wpf.deps.json",
+        "sha256": "1E402117341D24FF8F4ADE27AEB4F59F9C0BD0B86EB306C2C250554282F3E60E"
+      },
+      "archive": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\dependency-patches\\messagepack.3.1.9.nupkg",
+        "sha256": "52438B796A20C947D25D8D306CD0D8A7FDD7357F404D3007BC9640E61E1C128A"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "consumer": "app",
+      "package": "MessagePack.Annotations/3.1.9",
+      "asset": "lib/netstandard2.0/MessagePack.Annotations.dll",
+      "dll": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.wpf\\debug_win-x64\\MessagePack.Annotations.dll",
+        "sha256": "D6D77E65EDEF6B60CE8FB9E5CBA402D70FD97D1401C240C8B2C5389E08009315"
+      },
+      "deps": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.wpf\\debug_win-x64\\Cadoryx.wpf.deps.json",
+        "sha256": "1E402117341D24FF8F4ADE27AEB4F59F9C0BD0B86EB306C2C250554282F3E60E"
+      },
+      "archive": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\dependency-patches\\messagepack.annotations.3.1.9.nupkg",
+        "sha256": "2B41BB26405E5589CB589874F3E71254751CBED0E6B1877093928C1DF739B77E"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "consumer": "tests",
+      "package": "MessagePack/3.1.9",
+      "asset": "lib/net9.0/MessagePack.dll",
+      "dll": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\debug\\MessagePack.dll",
+        "sha256": "6DEDC861263288EE726AD9C919431CEDE00D35764F47CE9A3FA2F93D7F08A7F7"
+      },
+      "deps": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.deps.json",
+        "sha256": "2603D6DE5D8411DE9532C0261EC06FBEDF7F1452C36E0BB1BFEB1D44DA7DF970"
+      },
+      "archive": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\dependency-patches\\messagepack.3.1.9.nupkg",
+        "sha256": "52438B796A20C947D25D8D306CD0D8A7FDD7357F404D3007BC9640E61E1C128A"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "consumer": "tests",
+      "package": "MessagePack.Annotations/3.1.9",
+      "asset": "lib/netstandard2.0/MessagePack.Annotations.dll",
+      "dll": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\debug\\MessagePack.Annotations.dll",
+        "sha256": "D6D77E65EDEF6B60CE8FB9E5CBA402D70FD97D1401C240C8B2C5389E08009315"
+      },
+      "deps": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.deps.json",
+        "sha256": "2603D6DE5D8411DE9532C0261EC06FBEDF7F1452C36E0BB1BFEB1D44DA7DF970"
+      },
+      "archive": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\dependency-patches\\messagepack.annotations.3.1.9.nupkg",
+        "sha256": "2B41BB26405E5589CB589874F3E71254751CBED0E6B1877093928C1DF739B77E"
+      }
+    }
+  ],
+  "actualManagedMessagePackLoadPathObserved": false,
+  "originalExact24DeferredNotPassed": true,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

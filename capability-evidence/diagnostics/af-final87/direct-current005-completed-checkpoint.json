@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "state": "CURRENT005_FULL54_BOTH7472_REGRESSIONS_AUDITED_COMPLETED_AND_RETURNED_NOT_AF_COMPLETE",
+  "runId": "af-current-005",
+  "full": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\full-verification.json",
+    "sha256": "1746980BD7D970926556DF48849091E56717521293A291BE19CEDA28DEE0C0B0"
+  },
+  "additional": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\full-additional-verification.json",
+    "sha256": "65EE99EDA2FCACA7F6AB6069CB40D1554B531CB10E7659676685649F24653B15"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\qualification.json",
+    "sha256": "1219905DC0DEDA566B1F6E14B166907422DF8F23FCE61A5735AFF2DD5B65CD04"
+  },
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-current-005.json",
+    "sha256": "86EC7896A043ED8ECE073E12C88CB48055C84DC54444F287566476C29E545ADF"
+  },
+  "formalReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-current-005-heavy-return.json",
+    "sha256": "B78E4C23038F0554B4F03CEA72FF0A3D78B81DC7A787F36DF391F59217FEAFC0"
+  },
+  "retainedReplayRefs": 1416,
+  "sourceFiles": 1701,
+  "projects": 54,
+  "buildWarningsErrorsEach": 0,
+  "releasePassed": 7472,
+  "debugPassed": 7472,
+  "original7449And23AdditionalPreserved": true,
+  "originalExact24DeferredNotPassed": true,
+  "actualNativeEach": 62,
+  "managedEach": 13,
+  "sharedProductionDllsEach": 17,
+  "actualAppProcessObserved": false,
+  "originalModelReplayed": false,
+  "windowPerformanceExchangeAccepted": false,
+  "cleanup": {
+    "outcome": "MANUAL_LOCK_REFUSED_BEFORE_SCAN_NOT_HOST_POLICY_REJECTION",
+    "applyRun": false,
+    "deleted": false,
+    "verifyRun": false,
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\completed-checkpoint-cleanup.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    }
+  },
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
