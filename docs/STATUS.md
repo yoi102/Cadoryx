@@ -10,7 +10,7 @@
 
 开发根消费精确本地 NuGet **OcctSharp 8.0.1-preview.91**，ABI 1.123、bridge 0.138.0；以 [Directory.Build.props](../Directory.Build.props)、各项目锁文件和 [runtime-baseline](../Cadoryx.wpf/runtime-baseline.json) 为准。Cadoryx 不需要 vcpkg，也没有直接引用 SDK 项目。新增 SDK 封装走生成器维护输入，继续由既有 OcctSharp 会话完成；当前不公开发布包。
 
-新源码包含有能力确认的 LM Studio 推理截断恢复，以及后续验收工具准备。当前完整回归已重跑Release并独立核对7406/7406，Debug仍在原作业执行；原实际模型流程尚未重跑，下列候选21结果只证明其冻结来源。
+新源码包含有能力确认的 LM Studio 推理截断恢复，以及后续验收工具准备。当前固定401完整回归已完成Release/Debug各7406/7406并独立核对；原实际模型流程尚未重跑，下列候选21结果只证明其冻结来源。
 
 解析From源码补了全域区间细分、取消/预算保护，以及圆/椭圆谐波投影和非退化检查。独立快照 `af-direct-001` 已完成Release测试项目及依赖构建，零警告/错误，36个数学测试实际全部通过；这是稳定SDK10.0.402的补充检查。原固定10.0.401现已按官方SHA512恢复至G盘，后续使用它重跑。生产通用限制面策略接缝已编译，local91仍执行原系数守卫；新解析材料路径、SDK草稿和Circle/Ellipse原生投影仍未接入，旧27项失败保持。
 
@@ -20,7 +20,9 @@
 
 ## 已有证据与适用范围
 
-当前独立G候选 `af-current-001` 已以官方固定401完成生产solution及完整54项目Release/Debug构建，四次均零警告/错误；两配置实际发现各7430，原精确STEP24保持，预期执行各7406。[构建与发现记录](../capability-evidence/diagnostics/af-final87/direct-current54-build-discovery.json)保留原50+4清单、1636源码、原模型三份源码及14包/13托管/62原生的独立输入。[Release实际完整回归](../capability-evidence/diagnostics/af-final87/direct-current54-release-verification.json)已自然退出0，7406/7406、零失败/跳过，真实TRX名称/次数/计数、日志SHA及actual62已独立核对。**Debug仍在同一协调作业执行，尚无两配置通过回执**；模型、当前窗口/性能/完整交换和原解析27仍未完成。入口与重放见[完整候选物理路径说明](../tools/FinalCadAcceptance/DIRECT_PHYSICAL.md)，没有访问旧artifacts。
+当前独立G候选 `af-current-001` 已以官方固定401完成生产solution及完整54项目Release/Debug构建，四次均零警告/错误；两配置实际发现各7430。[两配置实际完整回归](../capability-evidence/diagnostics/af-final87/direct-current54-full-verification.json)均自然退出0，各7406/7406、零失败/跳过；仅原精确STEP24延期未执行。真实TRX名称/次数/计数、日志SHA、完整SDK13/62及actual62模块、共享17生产DLL均已独立核对。1636冻结源码和原三份模型源码保持。[构建与发现记录](../capability-evidence/diagnostics/af-final87/direct-current54-build-discovery.json)保留原50+4范围。当前模型、窗口/性能/完整交换和原解析27仍未完成，不能写成A–F通过。
+
+该run已按实际完整回归范围登记Completed Passed；69份锁/配置重放输入（含65份冻结源锁文件，不代表65项目均已构建）已另行保留，精确源码重放1636/54/4也已验证但未重建。固定清理Plan在手动锁处停止，未扫描或Apply。全量自然终态、独立审计和实际消费者0均确认后，已保存grant-bound显式返还并通知SDK先执行冻结source3端盖诊断两配置；此后根不并发重作业，等待新的Provider/Performance run返还。入口与重放见[物理路径说明](../tools/FinalCadAcceptance/DIRECT_PHYSICAL.md)。旧性能入口曾只读一次目录属性的锁顺序问题已保留并修复，见[定向检查](../capability-evidence/diagnostics/artifact-retention/powershell-prealias-lock-verification.json)，不将其改写为完全未访问旧入口。
 
 最新[有限解析投影专项](../capability-evidence/diagnostics/af-final87/finite-analytic-projection-verification.json)：固定401两配置各9/9，实际候选93边界owner、完整ellipse/直线基底、有限边范围/方向、逐环outer/hole构造通过；215冻结输入和各84实际原生模块已核对。首轮2项IsSame规则失败与后续修正保留；生成几何对应不等于历史引用映射。当前仍是隔离source-linked消费者，没有重建生产Kernel或接收93最终包，原解析From27结果不变。
 
