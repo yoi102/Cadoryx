@@ -27,6 +27,21 @@ class UnitDeclarationTests(unittest.TestCase):
     def test_cyclic_conversion_stays_unknown(self):
         unit=observe(fixture("#1=(LENGTH_UNIT() CONVERSION_BASED_UNIT('cycle',#2));#2=LENGTH_MEASURE_WITH_UNIT(LENGTH_MEASURE(1),#1);#3=(GLOBAL_UNIT_ASSIGNED_CONTEXT((#1)));"))['contexts'][0]['units'][0]
         self.assertEqual('Unknown',unit['status']);self.assertIn('Cyclic',unit['note'])
+    def test_conflicting_unit_constructors_remain_unknown(self):
+        for constructors in [
+            "SI_UNIT(.MILLI.,.METRE.) CONVERSION_BASED_UNIT('inch',#3)",
+            "SI_UNIT(.MILLI.,.METRE.) SI_UNIT(.CENTI.,.METRE.) CONVERSION_BASED_UNIT('inch',#3)",
+            "SI_UNIT(.MILLI.,.METRE.) CONVERSION_BASED_UNIT('inch',#3) CONVERSION_BASED_UNIT('other',#3)",
+        ]:
+            with self.subTest(constructors=constructors):
+                text=fixture("#1=(LENGTH_UNIT() NAMED_UNIT(*) "+constructors+");#2=(LENGTH_UNIT() SI_UNIT($,.METRE.));#3=LENGTH_MEASURE_WITH_UNIT(LENGTH_MEASURE(.0254),#2);#4=(GLOBAL_UNIT_ASSIGNED_CONTEXT((#1)));")
+                unit=observe(text)['contexts'][0]['units'][0]
+                self.assertEqual('Unknown',unit['status']);self.assertNotIn('metersPerUnit',unit)
+    def test_length_component_must_be_single_and_empty(self):
+        for component in ['LENGTH_UNIT() LENGTH_UNIT()', 'LENGTH_UNIT(1)']:
+            with self.subTest(component=component):
+                unit=observe(fixture('#1=('+component+' SI_UNIT(.MILLI.,.METRE.));#2=(GLOBAL_UNIT_ASSIGNED_CONTEXT((#1)));'))['contexts'][0]['units'][0]
+                self.assertEqual('Unknown',unit['status']);self.assertNotIn('metersPerUnit',unit)
     def test_duplicate_and_incomplete_syntax_are_rejected(self):
         for text in [fixture('#1=X();#1=Y();'),fixture("#1=X('unterminated);"),'ISO-10303-21;DATA;#1=X()']:
             with self.subTest(text=text),self.assertRaises(ValueError):observe(text)

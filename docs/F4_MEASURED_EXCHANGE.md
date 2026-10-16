@@ -1,5 +1,9 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 [STEP单位观察器冲突修复](../capability-evidence/diagnostics/af-final87/f4-step-unit-observer-conflict-verification.json)先实际复现五个错误分类：同一长度实体混用SI/换算构造器、重复构造器，或重复/带参数的`LENGTH_UNIT`，原实现均可能输出确定比例。现将这些输入保留为unknown且不输出`metersPerUnit`；Python十方法全部通过，原八方法/断言和三份合法mm/inch/meter输入逐字节保持，新增两方法覆盖五个负例。红灯日志保留。此修订只涉及声明观察工具，不证明物理单位、PMI或几何对应；当前005冻结的旧工具源码及正在运行的完整回归不包含此修订，不能用其.NET结果代替这次Python验证。
+
+[独立G盘重放](../capability-evidence/diagnostics/af-final87/f4-step-unit-observer-g-replay-verification.json)另在实际登记后冻结before/after各五份源码及STEP输入，从两个G盘源码根分别运行：旧解析器仍exit1/五负例，修复版本exit0/十方法通过。该Python工具范围登记Completed Passed，九个重放引用及G输入独立保留；其build没有编译输出。固定清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除；当前005原生回归继续运行，未借此记录宣布F4完成。
+
 2026-10-16 [显式单位消费者模板](../capability-evidence/diagnostics/af-final87/f4-explicit-unit-consumer-source-verification.json)已补为受跟踪的`tools/ExchangeOccurrenceProbe/AuthoredUnitFixture.cs.txt`，仅语法检查通过，当前91/冻结93不能编译它，尚未创建新SDK消费者。计划对新夹具独立运行四个明确scale，覆盖unknown原文件SHA保持、缺失/已有单位的中止、父事务要求、精确double位模式、undo/redo、六类非法值保留父有效工作以及XBF重开；每次11个快照各检查五个世界实例BRep字节、七出现及2/3共享分区，原单项PMI数量保持。SDK会话只读复核未发现公共API/owner/事务契约不匹配，仍不代替编译/native资格。Windows默认Roslyn加载冲突及反射PSObject参数两次解析器设置失败另保留；最终固定401 Roslyn5.9隔离ALC语法零诊断，没有编译或加载OCCT。外部单位对应、逐面身份、PMI语义与完整交换等价仍未证明。
 
 2026-10-16 [当前生成器单位写入源码接收](../capability-evidence/diagnostics/af-final87/sdk-current-unit-source-review.json)已保留SDK六个维护/测试输入并独立核对：原21 operations、63 supports逐项保持，只新增第64个精确setter依赖；native/managed模板保留完整原文本前缀，四个reader输入与真实93快照字节相同。新增接口复用已有owner/domain及父作者命令的Atomic，仅写文档根单位属性，不缩放几何或设置全局单位。四份OCCT原始源码已固定；根未独立比较安装header，生成器执行、构建、Runtime/native、完整Main/Cold和新14包/消费者均NOT RUN，候选版本尚未分配。原92失败、93缺setter及BSpline owner门禁分别保留，源码接收不替代F4显式单位实测。

@@ -27,6 +27,8 @@
 
 [模型005只读就绪检查](../capability-evidence/diagnostics/af-final87/direct-provider005-model-readiness.json)发现服务仍在15630端口，但已加载模型为0；本地目录仍有唯一原Bonsai27B Q1_0变体，与模型004的identifier/selectedVariant一致。先等005双配置完整终态、独立审计及新的Provider范围，再加载同一变体和8192上下文，由原运行器重新检查实际加载状态；本次未加载、未推理，也不以目录存在作为模型验收。
 
+[F4声明观察工具修复](../capability-evidence/diagnostics/af-final87/f4-step-unit-observer-conflict-verification.json)实际复现五个冲突/重复单位假阳性后改为unknown；Python十方法通过，原八方法和三份合法单位文件保持。[独立G盘重放](../capability-evidence/diagnostics/af-final87/f4-step-unit-observer-g-replay-verification.json)在事先登记后再次核对旧exit1/五负例、修复exit0/十方法，登记Completed Passed仅限此Python工具；Plan在手动锁扫描前拒绝，无删除。005完整回归源已冻结，未包含这次工具修订；没有新原生、模型或窗口作业，物理单位与几何对应仍待实际证明。
+
 ## 六批原范围与剩余工作
 
 | 批次 | 已有实现及本次能确认的自动覆盖 | 仍须完成或证明 |

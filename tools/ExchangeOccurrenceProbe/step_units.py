@@ -56,13 +56,18 @@ def observe(text):
         if entry in ancestors or len(ancestors)>32:raise ValueError('Cyclic/excessive unit reference')
         expression=entities.get(entry)
         if expression is None:raise ValueError('Missing referenced unit entity')
-        if not list(calls(expression,'LENGTH_UNIT')):return None
+        lengths=list(calls(expression,'LENGTH_UNIT'))
+        if not lengths:return None
+        if lengths!=['']:raise ValueError('Unsupported LENGTH_UNIT component')
         si=list(calls(expression,'SI_UNIT'))
+        conversions=list(calls(expression,'CONVERSION_BASED_UNIT'))
+        # These are alternative unit constructors. A malformed complex entity
+        # must not gain a scale just because one branch happens to parse first.
+        if len(si)+len(conversions)!=1:raise ValueError('Ambiguous or unsupported length-unit expression')
         if len(si)==1:
             match=re.fullmatch(r'(\$|\.\w+\.)\s*,\s*\.METRE\.',si[0],re.I)
             if not match or match[1].upper() not in PREFIX:raise ValueError('Unsupported SI length unit')
             return PREFIX[match[1].upper()]
-        conversions=list(calls(expression,'CONVERSION_BASED_UNIT'))
         if len(conversions)!=1:raise ValueError('Unsupported length-unit expression')
         match=re.fullmatch(r"'(?:''|[^'])*'\s*,\s*#(\d+)",conversions[0],re.S)
         if not match:raise ValueError('Unsupported conversion unit reference')

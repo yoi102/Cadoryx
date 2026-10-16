@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "state": "STEP_UNIT_OBSERVER_FIVE_FALSE_POSITIVES_REPRODUCED_AND_FIXED_PYTHON10PASS",
+  "source": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ExchangeOccurrenceProbe\\step_units.py",
+    "sha256": "F470EB4A6FC691D00350F95CD68C3AA3FDECFF3C855DC1E670EBE7AE941CD380"
+  },
+  "tests": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ExchangeOccurrenceProbe\\test_step_units.py",
+    "sha256": "2AFAFF61F5952B0278FF5F7EABAF21A297D37B28799647BCCE188CE7E00AE38C"
+  },
+  "priorFrozenParser": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-005\\source\\tools\\ExchangeOccurrenceProbe\\step_units.py",
+    "sha256": "6C83EFCE8A1FDF282053AE15BB38CE19673AB471171B95D8F11F36C4E0E6A15D"
+  },
+  "priorFrozenTests": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-005\\source\\tools\\ExchangeOccurrenceProbe\\test_step_units.py",
+    "sha256": "4772AD777A675F6685FFA74F03B9D060BC87D22F516147DEDB9E5579857A14D4"
+  },
+  "beforeFix": {
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit-parser-001\\before-fix.log",
+      "sha256": "D85F452276DA8C486D0A1A880EA9263D8DCE3AEE264BD17A7F3BADBBB7F75E7F"
+    },
+    "actualTestExitCode": 1,
+    "methods": 10,
+    "failedSubcases": 5
+  },
+  "afterFix": {
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit-parser-001\\after-fix.log",
+      "sha256": "282C04D2CF24AA65152197DCB14DA5DD75D2A847633CA25C2E2258D281825FCD"
+    },
+    "actualTestExitCode": 0,
+    "methods": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "originalEightMethodsAndAssertionsUnchanged": true,
+  "newMethods": 2,
+  "newInvalidSubcases": 5,
+  "validRawUnitFixtureFilesUnchanged": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\Fixtures\\Exchange\\unit-mm.step",
+      "sha256": "005738C5B9EC571BB38C8FD7FD1BDB1C46FCD62C7013CC84DC8DE61263150944"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\Fixtures\\Exchange\\unit-inch.step",
+      "sha256": "9412C329D12DC047A3DDF61B2812376DED810205D108563F3881513BF8D55C98"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\Fixtures\\Exchange\\unit-meter.step",
+      "sha256": "30B785AFAECD5987979368F43F70F4AE688B33C185DF66C5ED3A2042B9BD26FF"
+    }
+  ],
+  "behavior": "Conflicting SI/conversion constructors, duplicate constructors and repeated/nonempty LENGTH_UNIT components remain Unknown without metersPerUnit; valid declared mm/inch/meter behavior remains covered.",
+  "scope": "Bounded declaration observation only; no geometry-to-context or physical-unit equivalence proof.",
+  "current005FrozenSourceContainsThisFix": false,
+  "current005FullRegression": "Existing independent session65888 remains running on its unchanged original source snapshot; this Python-only tool fix is outside that candidate.",
+  "newNativeOrModelOrWindowsWork": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
