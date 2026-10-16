@@ -33,7 +33,8 @@ internal static class ToolSchemaRetryConstraints
             {
                 using var result = JsonDocument.Parse(message.Content ?? "");
                 using var arguments = JsonDocument.Parse(calls[0].ArgumentsJson);
-                return Narrow(presented, arguments.RootElement, result.RootElement);
+                var narrowed=Narrow(presented, arguments.RootElement, result.RootElement);
+                return ToolSchemaAuthorRetryConstraints.Create(narrowed,arguments.RootElement,result.RootElement,messages,start,index);
             }
             catch (JsonException) { return presented; }
         }

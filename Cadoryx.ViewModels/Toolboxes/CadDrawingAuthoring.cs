@@ -25,11 +25,37 @@ internal static partial class CadDrawingAuthoring
         if(doc.IsReadOnly)throw new InvalidOperationException("Drawing authoring requires an editable document at the history end.");
         if(action is "create" or "edit" or "reselect" or "delete" && ObjectTypeGuide(args,action,identity) is {} guide)return guide;
         var before=doc.Session.Snapshot;var command=new DrawingCommand(args.Clone(),action,doc.FileService);
-        await doc.Session.ExecuteAsync(command,token,expected);
+        try { await doc.Session.ExecuteAsync(command,token,expected); }
+        catch(ArgumentException error) when(CadModelJson.MissingFields(error) is {} missing&&
+            AuthorTypeForRequest(args,action)==missing.RootType)
+        { return MissingAuthorFieldsGuide(action,missing); }
         var after=doc.Session.Snapshot;
         return JsonSerializer.Serialize(new{success=true,action,changed=after.StateId!=before.StateId,
             id=command.ResultId,documentId=after.Id.ToString(),stateId=after.StateId.ToString(),
             createdIds=Identities(after).Except(Identities(before)).Order().ToArray()},CadAuthoringInspection.JsonOptions);
+    }
+    private static Type? AuthorTypeForRequest(JsonElement args,string action)
+    {
+        string? type=action switch
+        {
+            "set_parts_table"=>"parts_table","set_zones"=>"zones",
+            "create" or "edit" or "reselect"=>args.TryGetProperty("type",out var value)&&value.ValueKind==JsonValueKind.String?value.GetString():null,
+            _=>null
+        };
+        return type is null?null:AuthorTypes.GetValueOrDefault(type);
+    }
+    private static string MissingAuthorFieldsGuide(string action,CadModelJson.MissingAuthorFields missing)
+    {
+        var type=AuthorTypes.Single(pair=>pair.Value==missing.RootType).Key;
+        var definitions=new Dictionary<string,object>();CadModelJson.TypeSchema(missing.ObjectType,definitions);
+        var objectSchema=JsonSerializer.SerializeToElement(definitions[missing.ObjectType.Name]);
+        var fields=objectSchema.GetProperty("properties");
+        return JsonSerializer.Serialize(new{success=false,action,type,rejection="missing_drawing_author_fields",authorValidation="rejected",
+            authorArgument="authorJson",authorObjectPath=missing.ObjectPointer,missingAuthorFields=missing.Names,
+            missingAuthorFieldContracts=missing.Names.ToDictionary(name=>name,name=>fields.GetProperty(name).Clone()),
+            message="Required fields are missing INSIDE the authorJson JSON string at JSON Pointer '"+missing.ObjectPointer+"': "+string.Join(", ",missing.Names)+
+                ". These are not outer request fields. Supply the complete author object using its contract; contract supplies any referenced $defs. No author values, identities or selections were filled in, and the rejected command did not commit.",
+            contractRequest=new{action="contract",type}},CadAuthoringInspection.JsonOptions);
     }
     // Fixed type guidance follows document/state and read-only guards; it never chooses an object.
     private static string? ObjectTypeGuide(JsonElement args,string action,bool identity)

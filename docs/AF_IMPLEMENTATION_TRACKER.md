@@ -16,6 +16,8 @@
 
 [模型004实际结果](../capability-evidence/diagnostics/af-final87/direct-provider004-verification.json)与[工程图失败分析](../capability-evidence/diagnostics/af-final87/direct-provider004-failure-analysis.json)保留95次真实请求/响应及实际工具回执。view3054、dimension2261字符contract已完整进入typed/wire请求；当前七次创建拒绝不能归因于契约截断，其他尺寸字段与原生创建尚未验证。
 
+[嵌套author字段反馈源码](../capability-evidence/diagnostics/af-final87/drawing-author-field-source-verification.json)已补codec-owned JSON Pointer和缺失字段合同，保留原ArgumentException类型/消息与身份/所有者守卫顺序。下一次HTTP参数提示只在当前轮成功契约、明确调用类型、原始JSON实际缺字段三者一致时启用，不读取附带schema来补值。6份源码纯语法零错误；新增9方法/语法计数23行并入原F协议partial类，原20类清单和旧断言不变。**语义编译、实际发现/专项、完整回归及原模型复验均未运行**，当前已测结论仍是模型004工程图2/8失败、工作区8/8通过。
+
 ## 六批原范围与剩余工作
 
 | 批次 | 已有实现及本次能确认的自动覆盖 | 仍须完成或证明 |

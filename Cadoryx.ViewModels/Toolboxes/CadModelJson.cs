@@ -13,6 +13,9 @@ namespace Cadoryx.ViewModels.Toolboxes;
 /// <summary>Only pure authored profile/reference types use the shared codec. Recipes and native caches never do.</summary>
 internal static class CadModelJson
 {
+    private static readonly object MissingFieldsKey=new();
+    internal sealed record MissingAuthorFields(Type RootType,Type ObjectType,string ObjectPointer,ImmutableArray<string> Names);
+    internal static MissingAuthorFields? MissingFields(Exception error)=>error.Data[MissingFieldsKey] as MissingAuthorFields;
     internal static readonly JsonSerializerOptions Options=CreateOptions();
     private static JsonSerializerOptions CreateOptions()
     {
@@ -29,7 +32,7 @@ internal static class CadModelJson
     internal static T Read<T>(JsonElement value)
     {
         if(value.ValueKind==JsonValueKind.Null)throw new ArgumentException("Missing author input.");
-        Validate(value,typeof(T),0);
+        Validate(value,typeof(T),0,"",typeof(T));
         return JsonSerializer.Deserialize<T>(value,Options)??throw new ArgumentException("Missing author input.");
     }
     internal static JsonElement Write<T>(T value)=>JsonSerializer.SerializeToElement(value,Options);
@@ -41,7 +44,7 @@ internal static class CadModelJson
         return type.GetProperties().Where(p=>p.SetMethod is not null&&p.GetCustomAttribute<JsonIgnoreAttribute>() is null)
             .Select(p=>(p,required.Contains(p.Name))).ToArray();
     }
-    private static void Validate(JsonElement value,Type type,int depth)
+    private static void Validate(JsonElement value,Type type,int depth,string pointer,Type rootType)
     {
         if(depth>24)throw new ArgumentException("Author region nesting exceeds its budget.");
         var underlying=Nullable.GetUnderlyingType(type);
@@ -71,7 +74,8 @@ internal static class CadModelJson
         if(Element(type) is {} item)
         {
             if(value.ValueKind!=JsonValueKind.Array||value.GetArrayLength()>1050)throw new ArgumentException("Author array exceeds its budget.");
-            foreach(var element in value.EnumerateArray())Validate(element,item,depth+1);return;
+            int index=0;foreach(var element in value.EnumerateArray())
+                Validate(element,item,depth+1,pointer+"/"+(index++).ToString(System.Globalization.CultureInfo.InvariantCulture),rootType);return;
         }
         var properties=Properties(type);var names=properties.Select(p=>JsonNamingPolicy.CamelCase.ConvertName(p.Property.Name)).ToArray();
         RequireFields(value,names);
@@ -82,9 +86,17 @@ internal static class CadModelJson
             {
                 if(field.ValueKind==JsonValueKind.Null&&new NullabilityInfoContext().Create(property).ReadState==NullabilityState.NotNull)
                     throw new ArgumentException("Null author field: "+name+".");
-                Validate(field,property.PropertyType,depth+1);
+                Validate(field,property.PropertyType,depth+1,pointer+"/"+name.Replace("~","~0").Replace("/","~1"),rootType);
             }
-            else if(required)throw new ArgumentException("Missing author field: "+name+".");
+            else if(required)
+            {
+                // Keep the public exception type/message while carrying codec-owned
+                // location data. Native/owner errors and arbitrary prose cannot mint it.
+                var error=new ArgumentException("Missing author field: "+name+".");
+                var missing=properties.Where(p=>p.Required&&!value.TryGetProperty(JsonNamingPolicy.CamelCase.ConvertName(p.Property.Name),out _))
+                    .Select(p=>JsonNamingPolicy.CamelCase.ConvertName(p.Property.Name)).ToImmutableArray();
+                error.Data[MissingFieldsKey]=new MissingAuthorFields(rootType,type,pointer,missing);throw error;
+            }
         }
     }
     internal static object TypeSchema(Type type,Dictionary<string,object> definitions)

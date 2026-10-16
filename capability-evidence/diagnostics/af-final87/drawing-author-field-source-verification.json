@@ -1,0 +1,99 @@
+{
+  "compilation": "NOT RUN",
+  "modelReplay": "NOT RUN",
+  "AFComplete": false,
+  "oldArtifactsAccessed": false,
+  "original20FocusedClassCatalogChanged": false,
+  "files": [
+    {
+      "source": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.AI.LmStudio\\ToolSchemaRetryConstraints.cs",
+      "syntaxErrors": [],
+      "sha256": "85CF77C33AC20F85E861BBFB6667CB0E7BE117865E9C493FBF326F79FE7D7210",
+      "copy": "G:\\proCache\\Cadoryx\\inputs\\af-author-field-source-001\\attempt-003\\Cadoryx.AI.LmStudio\\ToolSchemaRetryConstraints.cs",
+      "path": "Cadoryx.AI.LmStudio/ToolSchemaRetryConstraints.cs"
+    },
+    {
+      "source": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.AI.LmStudio\\ToolSchemaAuthorRetryConstraints.cs",
+      "syntaxErrors": [],
+      "sha256": "DC10091E59DF57B9C40020F1649B90FC97EB9EEDC3EFE49231E773435CD87B2B",
+      "copy": "G:\\proCache\\Cadoryx\\inputs\\af-author-field-source-001\\attempt-003\\Cadoryx.AI.LmStudio\\ToolSchemaAuthorRetryConstraints.cs",
+      "path": "Cadoryx.AI.LmStudio/ToolSchemaAuthorRetryConstraints.cs"
+    },
+    {
+      "source": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.ViewModels\\Toolboxes\\CadModelJson.cs",
+      "syntaxErrors": [],
+      "sha256": "0B30F678B7C11AE13C0154315A110C81C0573E051C0DFC6C664552D44FE3719E",
+      "copy": "G:\\proCache\\Cadoryx\\inputs\\af-author-field-source-001\\attempt-003\\Cadoryx.ViewModels\\Toolboxes\\CadModelJson.cs",
+      "path": "Cadoryx.ViewModels/Toolboxes/CadModelJson.cs"
+    },
+    {
+      "source": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.ViewModels\\Toolboxes\\CadDrawingAuthoring.cs",
+      "syntaxErrors": [],
+      "sha256": "8795B3F01261AE19187288F753903B81FBAAA48606F583C6C3C3AE4658870984",
+      "copy": "G:\\proCache\\Cadoryx\\inputs\\af-author-field-source-001\\attempt-003\\Cadoryx.ViewModels\\Toolboxes\\CadDrawingAuthoring.cs",
+      "path": "Cadoryx.ViewModels/Toolboxes/CadDrawingAuthoring.cs"
+    },
+    {
+      "source": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\AgentToolRetryProtocolTests.cs",
+      "syntaxErrors": [],
+      "sha256": "DAA1370DEE15507422FB329A263804C431FD5DD187F75FBCE76858277A5C822D",
+      "copy": "G:\\proCache\\Cadoryx\\inputs\\af-author-field-source-001\\attempt-003\\Cadoryx.Tests\\AgentToolRetryProtocolTests.cs",
+      "path": "Cadoryx.Tests/AgentToolRetryProtocolTests.cs"
+    },
+    {
+      "source": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\AgentToolRetryAuthorFieldsTests.cs",
+      "syntaxErrors": [],
+      "sha256": "EDD7246FB0A556F4A1BA15660A59819364A3CD59E024BF5170CA02C637FF0A31",
+      "copy": "G:\\proCache\\Cadoryx\\inputs\\af-author-field-source-001\\attempt-003\\Cadoryx.Tests\\AgentToolRetryAuthorFieldsTests.cs",
+      "path": "Cadoryx.Tests/AgentToolRetryAuthorFieldsTests.cs"
+    }
+  ],
+  "existingProtocolTestBodiesChanged": false,
+  "runId": "af-author-field-source-001",
+  "state": "SIX_FILES_HOST_ROSLYN_SYNTAX_ONLY_NOT_COMPILATION_OR_TEST_EXECUTION",
+  "sdkResourceClaimed": false,
+  "syntaxTestRows": 23.0,
+  "plannedTestsFromSyntax": [
+    {
+      "syntaxRows": 2,
+      "method": "MissingRootOrNestedAuthorFieldReportsItsLocationWithoutEditing"
+    },
+    {
+      "syntaxRows": 3,
+      "method": "IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics"
+    },
+    {
+      "syntaxRows": 4,
+      "method": "OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields"
+    },
+    {
+      "syntaxRows": 1,
+      "method": "PreCancelledRequestsDoNotProduceAuthorAdvice"
+    },
+    {
+      "syntaxRows": 1,
+      "method": "CodecKeepsTheExactArgumentExceptionAndArrayElementPointer"
+    },
+    {
+      "syntaxRows": 1,
+      "method": "OnlyAnExplicitCallerRepairCanCreateTheSheetAndUndoStillRestoresTheInput"
+    },
+    {
+      "syntaxRows": 2,
+      "method": "ActualPairedContractAndMissingFieldReachTheNextHttpToolDescription"
+    },
+    {
+      "syntaxRows": 8,
+      "method": "MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract"
+    },
+    {
+      "syntaxRows": 1,
+      "method": "AttachedFieldSchemasCannotReplaceTheActualReadOnlyContract"
+    }
+  ],
+  "actualDiscovery": "NOT RUN",
+  "roslyn": "Microsoft.CodeAnalysis.CSharp, Version=5.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "schema": 1,
+  "testExecution": "NOT RUN",
+  "language": "Preview"
+}

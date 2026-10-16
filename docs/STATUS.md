@@ -1,5 +1,7 @@
 # 当前状态
 
+[工程图缺字段新源码](../capability-evidence/diagnostics/af-final87/drawing-author-field-source-verification.json)已增加codec-owned authorJson位置/字段回执与当前配对契约核对后的HTTP重试提示；不自动补kind或任何身份。6源纯语法零错误，新增9方法/23语法行并入原协议partial类；原20类清单及原断言不变。尚未编译/发现/执行专项或模型复验，不改写模型004失败，下一步须单独Build/Focused资源窗口。
+
 [模型004真实终态](../capability-evidence/diagnostics/af-final87/direct-provider004-verification.json)：工程图2/8失败、工作区8/8通过，两场景关闭资产均0；原session79201自然退出，actual62/SDK13/共享生产DLL及95次原typed/wire请求审计通过。整体Completed Failed，121重放引用保留，消费者0后已正式返还。[失败分析](../capability-evidence/diagnostics/af-final87/direct-provider004-failure-analysis.json)证明view3054/dimension2261完整contract已送达，七次同一创建载荷缺根`authorJson.kind`；后续字段和原生尺寸未验证，不扩大预算或记F通过。
 
 [完整单位新scope](../capability-evidence/diagnostics/af-final87/sdk-unit-current-source-full-scope.json)已交给SDK，根只source/light。[实际来源](../capability-evidence/diagnostics/af-final87/sdk-unit-current-source-delta-review.json)3672归档/2179旧来源、[Main/Cold各3682实际文件](../capability-evidence/diagnostics/af-final87/sdk-unit-main-cold-source-review.json)均已根独立核对；不是AST/编译/provider/包通过。六原BRep夹具须独立固定，原none.xbf及producer来源仍缺，不冒充恢复；其他获授权阶段可推进。新身份未分配，生产仍91，无发布/切包。

@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Cadoryx.Tests;
 
-public sealed class AgentToolRetryProtocolTests
+public sealed partial class AgentToolRetryProtocolTests
 {
     private static CadAgentToolset Tools() => new(new CadCommandLineService(), null);
     private static AiToolDefinition Drawing() => Tools().ToolDefinitions.Single(tool => tool.Name == "cad_drawing");
