@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "state": "CURRENT004_RELEASE_FULL7449_NATURAL_PASS_INDEPENDENTLY_AUDITED_DEBUG_RUNNING_NOT_BOTH_PASSED",
+  "runId": "af-current-004",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\preparation.json",
+    "sha256": "0B53C4C7C40E4BC0D7E0E0FE8153697A9F7FDA4E6F63BF48A667A1215881FDA8"
+  },
+  "sourceFiles": 1694,
+  "projects": 54,
+  "discovery": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\Discover\\Release.json",
+    "sha256": "499F7D00271EDBC1B5107666E9B4BBA7A60C5CB45A02535393750C487E36FF56"
+  },
+  "discovered": 7473,
+  "passed": 7449,
+  "failed": 0,
+  "skipped": 0,
+  "exactOriginal24DeferredNotPassed": true,
+  "original7439NamesAndMultiplicitiesRetained": true,
+  "newCases": 10,
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\full-Release-exit.json",
+    "sha256": "F0703706A1E622CA67C8E8F37665F19F4F60873B575021F204C76AE0AE61D992"
+  },
+  "trx": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\Release\\runtime.trx",
+    "sha256": "DDF72417A810404C567634191C4D5931CF3A822964FDB4F5C134D7FBB5446778"
+  },
+  "actualNative": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\full-Release-actual-native.json",
+    "sha256": "30C64CB2944CF3576D3050E8849713105FC29F838F9564F24BDF646D7B07223F"
+  },
+  "actualNativeCount": 62,
+  "SDKManagedCount": 13,
+  "sharedProductionDlls": 17,
+  "testMethodAndStorageAssemblyPathsMatched": true,
+  "testAssembly": {
+    "path": "G:\\proCache\\Cadoryx\\runs\\af-current-004\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+    "sha256": "9E5A4AE6C85CB7BF817409B1E768BA460C7DC85088DFE084A92E022850F8C622"
+  },
+  "actualTesthostPid": 55120,
+  "debug": "RUNNING_NOT_PASSED",
+  "bothFullPassed": false,
+  "originalModelsReplayed": false,
+  "windowPerformanceExchangeAccepted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

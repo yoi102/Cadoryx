@@ -1,5 +1,7 @@
 # G 盘 D6 / From 窗口验收入口
 
+当前004来源见[独立记录](../capability-evidence/diagnostics/af-final87/direct-current004-from-d6-source-verification.json)：D6使用window002/fixture003/host004/恢复002，From使用host004（`af-from-window-004`）/cases002/恢复002，二者均依赖原Provider004的将来真实终态。Release当前7449已独立通过，Debug全量仍在运行。From两夹具来自本次实际Release的testhost55120，仍各名`span.cadoryx`，曲面种类独立存储。新36+36仅source/Plan通过，未编译宿主、未生成D6六模型、未输入或启动窗口，原解析27与BSpline扩展控制继续未验。以下current003准备为保留的前轮来源，不作为本候选运行资格。
+
 2026-10-16：入口源码和元数据守卫已验证，**实际窗口尚未运行**。A–F仍未完成。用户正在手动删除旧 `artifacts`；这些入口不访问旧目录，不建立联接，不解除手动清理锁。构建使用 `G:\proCache\Cadoryx\runs`，持久输入使用 G 盘 `inputs`，证据使用仓库 `.local/evidence`。
 
 `prepare_direct_window.py`、`run-direct-window.ps1` 和 `audit_direct_window.py` 分别负责固定意图、运行单项和独立检查结果。D6绑定原平面/球面/柱面正负六夹具、创建/编辑和三语言的原有序36项，confirm/cancel/close历史分配保持。From独立使用本候选真实测试产生的Bézier/BSpline两份 `span.cadoryx`，按三语言、三关闭路由和创建/编辑组成36项。二者不能互相代验；From结果中的label为文件stem `span`，曲面类型另由意图和精确夹具摘要区分。

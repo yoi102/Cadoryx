@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "state": "CURRENT004_ACTUAL_RELEASE_FROM_FIXTURE2_AND_DISTINCT_ORIGINAL_D6_FROM36_SOURCE_PREPARED_NOT_WINDOWS",
+  "parentRunId": "af-current-004",
+  "releaseFullProof": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\release-full-verification.json",
+    "sha256": "3049017CA97DD7A250CAA897D1ADE565E23B1BA9E86CD63D91102F9599CFAFE2"
+  },
+  "d6FixtureSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-003\\fixture-source-preparation.json",
+    "sha256": "85771BEE26D711BE664CD65E8F32FD4E9D3AC92B13526C1E8C7796D23B5753AA"
+  },
+  "d6WindowSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-window-002\\window-preparation.json",
+    "sha256": "FD916AF284F8AEE44963AF391344F846B18CA249D54DF866333EA56DE30A4715"
+  },
+  "d6OriginalOrderedCases": 36,
+  "d6NewModelsGenerated": false,
+  "fromSource": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-004\\source-preparation.json",
+    "sha256": "D349F25D205DFCEDDFF87A95DE55C4EE06CA53AE5BE6FD9299E86CEE5069352E"
+  },
+  "fromHostSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-004\\from-host-preparation.json",
+    "sha256": "7CA63C494ACCE9CE8410394B01E325392BC577939A16E39BACA26CD119FDD9F3"
+  },
+  "fromWindowSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-cases-002\\window-preparation.json",
+    "sha256": "1DAC9601DBF35D662B85FF666D61981C0F1F4E93D5E93A139308B30CB49B37A8"
+  },
+  "fromOrderedCases": 36,
+  "actualFromFixtures": [
+    {
+      "surface": "Bezier",
+      "fixture": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\full-Release-from-product\\0-False-False-1bc25196e24442a4bb2a3df27d09cff5\\span.cadoryx",
+        "sha256": "DE2708BDF167AC85146D2AA82A3BD7454866E517F57C45C2FBA01ECB866002EC"
+      },
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\full-Release-from-product\\0-False-False-1bc25196e24442a4bb2a3df27d09cff5\\result.json",
+        "sha256": "D9B3CD65F0742410814EFD47831C2B7AA318B9B50EE98A687C787210F51A6523"
+      },
+      "producerPid": 55120,
+      "extendedControls": "PASS"
+    },
+    {
+      "surface": "BSpline",
+      "fixture": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\full-Release-from-product\\0-True-False-7610c1b98c014ca497fa31b9e2e123dc\\span.cadoryx",
+        "sha256": "8827D2B7D4827DF7164586A77E1CBF9597AF2BF35DD7D7750BE54BC6B6EA8710"
+      },
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\full-Release-from-product\\0-True-False-7610c1b98c014ca497fa31b9e2e123dc\\result.json",
+        "sha256": "BC32FC8AC0E59B62A8064F699D51112D328207D986550108EC39C11D5899B6B6"
+      },
+      "producerPid": 55120,
+      "extendedControls": "NOT RUN"
+    }
+  ],
+  "fromResultLabel": "span",
+  "curveSurfaceIdentityStoredSeparately": true,
+  "original30SecondReadiness300SecondDeadlineRetained": true,
+  "plans": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-003\\plan.json",
+      "sha256": "8127E56A5154C21C683A600DC02809B47800BA57C73B64CE26A1674677E887FE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-window-002\\plan.json",
+      "sha256": "A61C62BAA2526B000FE603D1377DC916CFE0A89C550CDB74F9062798204C1687"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-004\\plan.json",
+      "sha256": "9AD4990329D11D2B95C46EFFCE8691D008714FB0A8B32EA8E83B1E4DA87377DD"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-cases-002\\plan.json",
+      "sha256": "E9EF2920A8BB9372DA7E959CD3B0AB3CA44C88F16E374E21248C5AA34352B4B9"
+    }
+  ],
+  "currentDebugFull": "RUNNING_NOT_PASSED",
+  "hostCompilationStarted": false,
+  "windowStarted": false,
+  "desktopInputStarted": false,
+  "originalAnalyticFrom27Revalidated": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
