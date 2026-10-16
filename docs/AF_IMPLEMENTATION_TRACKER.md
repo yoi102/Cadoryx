@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+[完整候选004源码](../capability-evidence/diagnostics/af-final87/direct-current004-source-verification.json)已精确重放通过专项的反馈004来源，1694输入/54项目及全部摘要一致，Plan通过；前驱实际全局ListTests两配置各7473，保留原7463+10，排原精确24后预期各7449。本run Build/Discover/Full尚未运行，SDK持有当前whole-owner组件lane；组件真实终态并新scope返还后继续。前驱数字不当作本run发现或完整通过。
+
 [反馈004双配置实测](../capability-evidence/diagnostics/af-final87/direct-feedback004-type-selection-verification.json)已完成固定401生产solution/full54两配置构建，全部零警告/错误；原20类专项各412/412、零失败/跳过，原402名称/次数保持并新增准确10例。实际native62、SDK13、共享17生产DLL及MessagePack3.1.9两配置app/test磁盘资产已核对，103重放引用另存。只在Build/Focused范围登记Passed，当前修复的完整回归、原八轮模型和窗口/性能仍未验收。SDK已获新正式返还，可先做修复后的whole-owner native26/managed57，根仅source/light准备当前004。
 
 [本轮依赖修复](MESSAGEPACK_319_UPGRADE.md)：feedback003的Release核心编译无代码错误，但因5个MessagePack3.1.8安全警告被原门禁拒绝，专项未跑；补齐9个直接引用及17份语义锁至3.1.9后，独立DependencyRestore零警告/错误。后续反馈004双配置构建及各412专项通过，存储兼容和完整回归仍未运行，A–F未完成。

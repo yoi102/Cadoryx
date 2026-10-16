@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "state": "CURRENT004_EXACT_FEEDBACK004_FROZEN_SOURCE_REPLAY_PREPARED_NOT_BUILT",
+  "runId": "af-current-004",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\preparation.json",
+    "sha256": "0B53C4C7C40E4BC0D7E0E0FE8153697A9F7FDA4E6F63BF48A667A1215881FDA8"
+  },
+  "plan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\plan.json",
+    "sha256": "929149AEA668D7C6A1DC064DC1AC292BF3F40FCE8A68533CD86E7EC0AA19B89E"
+  },
+  "exactReplayOf": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\preparation.json",
+    "sha256": "51C12CD4B6AFEE23C12E70337C3FE56416FBE014A671D609CD0EBDC90E034B29"
+  },
+  "sourceFiles": 1694,
+  "projects": 54,
+  "baseProductionCommit": "12fd37f24604f620cefa03439f8e931e108deb72",
+  "replaySourceBytesIdenticalToPassedFeedback004": true,
+  "actualPredecessorDiscoveries": [
+    {
+      "configuration": "Release",
+      "source": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\Focused\\focused-discovery-Release.stdout.log",
+        "sha256": "7E9F6E342DCBA579A612DB9FCD0963851B1112DBE8055CA071CAFAC2E39FD6CF"
+      },
+      "prior": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\Discover\\Release.json",
+        "sha256": "D5138E2603242B86AE57946D1E6B616FB07A04720B99359930FE7E54DDA957C7"
+      },
+      "actualPredecessorDiscovery": 7473,
+      "original7463NamesAndMultiplicitiesRetained": true,
+      "new10": true,
+      "expectedAfterOriginalExact24": 7449
+    },
+    {
+      "configuration": "Debug",
+      "source": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\Focused\\focused-discovery-Debug.stdout.log",
+        "sha256": "7E9F6E342DCBA579A612DB9FCD0963851B1112DBE8055CA071CAFAC2E39FD6CF"
+      },
+      "prior": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\Discover\\Debug.json",
+        "sha256": "F6F582409C668E27B748B4B138E2234EBD428955FB6AD3E4C85F1F26E0BD1D3B"
+      },
+      "actualPredecessorDiscovery": 7473,
+      "original7463NamesAndMultiplicitiesRetained": true,
+      "new10": true,
+      "expectedAfterOriginalExact24": 7449
+    }
+  ],
+  "newRunBuild": "NOT RUN",
+  "newRunDiscover": "NOT RUN",
+  "newRunFullRegression": "NOT RUN",
+  "expectedNonDeferredEach": 7449,
+  "originalModelPromptsAssertionsBudgetsChanged": false,
+  "productionSdk": "8.0.1-preview.91",
+  "MessagePack": "3.1.9",
+  "sdkOwnsHeavyLane": true,
+  "rootHeavyWorkStarted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

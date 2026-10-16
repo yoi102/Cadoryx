@@ -1,5 +1,7 @@
 # 当前状态
 
+[完整候选004源码](../capability-evidence/diagnostics/af-final87/direct-current004-source-verification.json)已精确重放通过专项的反馈004来源，1694输入/54项目及全部摘要一致，Plan通过；前驱实际全局ListTests两配置各7473，保留原7463+10，排原精确24后预期各7449。本run Build/Discover/Full尚未运行，SDK持有当前whole-owner组件lane；组件真实终态并新scope返还后继续。前驱数字不当作本run发现或完整通过。
+
 更新：2026-10-16。**A–F 尚未完成。** 仅原严格 STEP 的精确 24 项和 G（实机、安装及交付）按用户授权延期；其他失败和未验收项继续处理。
 
 [反馈004双配置实测](../capability-evidence/diagnostics/af-final87/direct-feedback004-type-selection-verification.json)已完成固定401生产solution/full54两配置构建，全部零警告/错误；原20类专项各412/412、零失败/跳过，原402名称/次数保持并新增准确10例。实际native62、SDK13、共享17生产DLL及MessagePack3.1.9两配置app/test磁盘资产已核对，103重放引用另存。只在Build/Focused范围登记Passed，当前修复的完整回归、原八轮模型和窗口/性能仍未验收。SDK已获新正式返还，可先做修复后的whole-owner native26/managed57，根仅source/light准备当前004。
