@@ -14,6 +14,8 @@
 
 ## 完成条件与证据
 
+[当前003构建与发现](../capability-evidence/diagnostics/af-final87/direct-current003-build-discovery.json)已独立核对：固定401生产solution/full54两配置均零警告/错误，实际发现各7463，保留原7455名称/次数并新增8；仅原精确24延期，各应执行7439。Release完整回归已经启动，尚未完整终态，不能计新修复全量通过。[当前003后续源准备](../capability-evidence/diagnostics/af-final87/direct-current003-followup-source-verification.json)另冻结host003的13输入、恢复001的两原审计器38/29条断言及D6夹具002的4输入/原有序36；Plan与恢复的缺失/错误run-stage回执拒绝通过，未编译host/夹具、未生成模型或启动窗口。旧D6夹具001 source-only因工具与父候选变更被替代，原4输入另保留在repo evidence，非产品失败；From003还需本次实际Release终态产生的两份夹具。
+
 当前G物理候选 `af-current-001` 已完成固定401两配置生产solution及54项目构建，零警告/错误，实际发现各7430；[两配置非延期全量各7406/7406](../capability-evidence/diagnostics/af-final87/direct-current54-full-verification.json)均已自然结束，独立核对真实TRX名称/次数/计数、退出码/日志、完整13/62/actual62及共享17生产DLL。仅原精确24延期。该范围已登记Completed Passed，清理Plan仍被手动锁挡在扫描前；实际消费者0后已显式归还SDK，先做source3端盖诊断，再协调原模型/性能，不把本项写成A–F完成。14项存储守卫此前在实际空闲窗口全部通过；新修复默认PS锁检查先于alias属性读取另有3项定向检查，未在全量期间重跑整套14项。源码与运行输入不覆盖旧artifacts，旧入口一次属性预检的例外/修复见状态页。
 
 每项按[原规划第5节](CAD_PRODUCT_GAPS.md#5-每个新-cad-功能怎样算做完)分别证明数据/几何、可操作、原子文档一致、持久化、输出和对应实测。第4节范围没有缩小；P2研究方向也不能混充已完成工具。
@@ -43,6 +45,8 @@
 契约完整保留修复`af-feedback-002`已冻结1670来源/54项目，固定401生产/full54两配置构建均零警告/错误，[契约保留专项两配置402/402](../capability-evidence/diagnostics/af-final87/direct-feedback002-contract-retention-verification.json)独立通过，原394+新增8、actual62/SDK13/共享17已核对。仅此范围登记Completed Passed；未重跑新修复的完整回归或原模型，不计F完成。65锁/4配置及14精确包引用保留，重放需恢复/编译，清理Plan仍在手动锁扫描前拒绝。
 
 [恢复入口与生命周期源码检查](../capability-evidence/diagnostics/af-final87/direct-host-lifecycle-source-verification.json)修复Completed证据不能只读复核的问题；prepare/编译/原生生成仍必须Active，且完成回执需受控路径和准确摘要。共享39+恢复投影6共45项纯元数据检查及4份PS解析通过；两原审计器38/29条断言AST保持，新的Recovery运行入口尚未实际Plan或运行。原host002/From002只有未编译source准备，因工具摘要改变被替代，32输入/工具归档及旧20项元数据重放保留；不是产品运行失败。后续使用新host003/From003并绑定当前003真实载荷，旧原生清理Plan仍手动锁扫描前拒绝，未Apply。
+
+[SDK新组件复核](../capability-evidence/diagnostics/af-final87/sdk-bspline-native-codec-components-review.json)实际两配置32托管测试及8 getter/34叶片数学审计已根复查；不证明actual loaded module、whole owner/lifetime、CABI托管传输、原命名空间产品或原解析From27。生产仍91，SDK重作业资源已正式返还给当前003全量。
 
 ## 历史与清理
 

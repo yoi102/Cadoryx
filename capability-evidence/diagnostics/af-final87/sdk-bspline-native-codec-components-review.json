@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "state": "ROOT_RECHECKED_NATIVE_CORE_GETTER_MATH_AND_ISOLATED_WRAPPER_CODEC32_NOT_API_DELIVERY",
+  "entry": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\validation1.json",
+    "sha256": "1D065CF395D782D3C7B3E1110A84884EFDF49B9C7276454332208E05E54F99B7"
+  },
+  "preparation": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\preparation.json",
+    "sha256": "65AA14B2256DAC8557534B0AB8236812C289D734E2273D9CD213F80E40EFBD14"
+  },
+  "archive": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\source.zip",
+    "sha256": "8109C8C5CB76613642CE3DE1D4EB9C2B942FDEC7D69B90B094803D9B6559583D"
+  },
+  "maintenance": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\maintenance1.json",
+    "sha256": "B0C1326228CFCB326215562914F3D4B2104EEBDF2DB6BAC703C05D4C0698DD6D"
+  },
+  "frozenTools": [
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\qualification-tools\\prepare_bspline_codec_component.py",
+      "sha256": "724FEAD88CC6DCCF6B4A136C0DA6AC34096730823D1F9CC28ECF37D852149F23"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\qualification-tools\\invoke_bspline_codec_qualification.ps1",
+      "sha256": "C98353FDEE54B0F58EBDEF4EAAC6219F5726470646A03725046D9DDF73070C87"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\qualification-tools\\d8_bspline_codec_getter_tests.cs",
+      "sha256": "1AEF8384A66B1A3CBDE7C62048ECA7AB226D42F2158B8CE3C6751D665557EB34"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\qualification-tools\\audit_bspline_codec_execution.py",
+      "sha256": "7E09DA1EAD42F752FAEAA059A4AEF315C1B638400365315EECC799DBB1CB8357"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\qualification-tools\\emit_bspline_qualification_components.ps1",
+      "sha256": "7EAD1DBB914DD29DB0F8AC5524E51917333F41CB75BDD55FA99BBC5201591411"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\qualification-tools\\invoke_bspline_core_qualification.ps1",
+      "sha256": "D4D0F12CA782FD076E8BC2E3F3D19F003A85F5AC249FE9A462A35F2A0D929312"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\qualification-tools\\audit_bspline_native_proof.py",
+      "sha256": "8C8C21CC205C1066E84C6646DD661DA7A1A1330B6C0F11F61E3223A3CB47314F"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\qualification-tools\\bspline_speed_reference.py",
+      "sha256": "6B9DF924121CD041153BA3FA4F627CD057F3A7CC1E8E509FE119B6D88D07BDBA"
+    }
+  ],
+  "codecPreparation": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\codec-preparation4\\preparation.json",
+    "sha256": "3B63349EB51F72D0EB0C1A7D07A149CD8ED1C10A4E5EB523A3E7E502456D6235"
+  },
+  "completeGeneratedBodyReconstructionMatched": true,
+  "namespaceIsolation": {
+    "original": "OcctSharp.DirectionalBoundaryWorkspaces",
+    "fixture": "OcctSharp.BSplineQualification.DirectionalBoundaryWorkspaces",
+    "allWrapperBodiesRetained": true,
+    "allAssertionBodiesRetained": true
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "nativeTerminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\core-release1\\exit.json",
+        "sha256": "0CA2FDDCFDAC89CA71127FDD68C32A9329ED962DFB13C468E63B700FE2F7972F"
+      },
+      "nativeCompileInputs": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\core-release1\\inputs.json",
+        "sha256": "9DEDCA5941C9E36FE4B68F0ED0A4820B32A53CFAF97513CCC94CDDE1E81FA780"
+      },
+      "actualGetterDump": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\core-release1\\actual-getters.json",
+        "sha256": "0010C12E9F1685F74CBD3BABBF25F4B613541E460FB0B043F29AB50A4AED6A47"
+      },
+      "recomputedExactMathRecords": 8,
+      "recomputedClosedLeavesTotal": 34,
+      "actualFalseSpanRejected": true,
+      "managedPassed": 32,
+      "originalCases": 28,
+      "newCases": 4,
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\codec-attempt4\\Release\\results\\bspline-codec.trx",
+        "sha256": "459B65186411E841276215A4E306CA47C488A0BEA5403A4CF58E300724BF19DB"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\bspline-component6\\OcctSharp\\tests\\OcctSharp.BSpline.Codec4.Tests\\bin\\Release\\net10.0\\win-x64\\OcctSharp.Runtime.Tests.dll",
+        "sha256": "33BFF0532D683A237DBE661E4408A1C52C079E547DB2CC7A4D8830928DC51EE9"
+      },
+      "managedBuildLog": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\codec-attempt4\\build-Release.log",
+        "sha256": "EFC43C17640391A8E30DA8C1DD79135FC4D6D79F376F3596D0218C9418D70CC3"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "nativeTerminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\core-debug1\\exit.json",
+        "sha256": "35CD9B70E45FC24BBC73B4366D4FF78878CA91D3BC5AD5811562E2A1C745A445"
+      },
+      "nativeCompileInputs": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\core-debug1\\inputs.json",
+        "sha256": "DEA6F8B0AF9A628AD99D834740E22A778A803672CBDEA7BF9C72E0E79707DBB9"
+      },
+      "actualGetterDump": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\core-debug1\\actual-getters.json",
+        "sha256": "0010C12E9F1685F74CBD3BABBF25F4B613541E460FB0B043F29AB50A4AED6A47"
+      },
+      "recomputedExactMathRecords": 8,
+      "recomputedClosedLeavesTotal": 34,
+      "actualFalseSpanRejected": true,
+      "managedPassed": 32,
+      "originalCases": 28,
+      "newCases": 4,
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\codec-attempt4\\Debug\\results\\bspline-codec.trx",
+        "sha256": "ED19FD31F53327AABBA32331253842601573784485BB0E2F09A503729B26AF45"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\bspline-component6\\OcctSharp\\tests\\OcctSharp.BSpline.Codec4.Tests\\bin\\Debug\\net10.0\\win-x64\\OcctSharp.Runtime.Tests.dll",
+        "sha256": "D3D72792D864630A0DF21AC7F0C50D64E7BD8021BE96990791E4F5F7A19EE933"
+      },
+      "managedBuildLog": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-component-continuation2\\codec-attempt4\\build-Debug.log",
+        "sha256": "7C9DF0F61B0AA82C00850165E58EE69CB001AABB3BBF6CB5B1D0A7FD3B87F402"
+      }
+    }
+  ],
+  "loadedModuleProvenanceVerified": false,
+  "actualCAbiManagedOwnerTransport": false,
+  "wholeOwnerAndLifetimeVerified": false,
+  "originalNamespaceProductCompiled": false,
+  "productionStillExactPreview91": true,
+  "newApiAdmitted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

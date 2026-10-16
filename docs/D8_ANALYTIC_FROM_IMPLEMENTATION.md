@@ -93,6 +93,8 @@ SDK报告Main完整Release Runtime为2473执行、2454通过、19失败、零跳
 
 随后两项原CY变体按原断言/预算做了[定向取帧诊断](../capability-evidence/diagnostics/af-final87/sdk93-cy-first-acquire-diagnostic.json)：共5项，3份原生身份/buffer控制通过、2项CY失败、0跳过，退出1。根独立核对TRX/Acquire JSONL：两个CY均在session1的attempt1超时，成功取得和完成帧数均0，故仅本轮明确首次无帧；不能据此改写原19项阶段。本轮没有缓存图像可用，缓存协议没有替代像素验收。Default桌面、visible且未cloaked窗口及attached DISPLAY1只描述抽样软件状态，不证明物理亮屏或根因；84实际模块与保留完整清单及磁盘逐一匹配。相同条件下停止重复窗口，不运行完整矩阵；SDK继续独立的无桌面输入工具准备，完整资格仍未通过。
 
+[SDK新组件复核](../capability-evidence/diagnostics/af-final87/sdk-bspline-native-codec-components-review.json)已由根核对：完整父体加实际生成增量、namespace-only隔离及所有包装/断言方法体保留，固定401两配置各32/32（原28+新4），真实参数化12组Theory的displayName与原方法、定义/执行/entry/codeBase/storage/程序集摘要耦合。首轮不完整父类/包重名及extern alias生成引用失败均保留。R/D实际affine/speed C++编译/链接/运行均零警告/错误；根重跑冻结exact Fraction/Cox/Bernstein数学审计，每配置8组getter、**合计34** closed leaves，真实C0错误span亦拒绝。97项selected-provider只是输入清单，未证明实际装载；真实C ABI→托管owner、whole-BSpline owner/lifetime、原命名空间产品构建及完整SDK93仍未通过。原From27与cap关联没有重验，应用仍91；根当前003全量运行期间SDK仅源码/轻元数据。
+
 ## 尚未完成的接入及验收
 
 [实际端盖清点](../capability-evidence/diagnostics/af-final87/actual-cap-inventory-verification.json)已执行冻结source3，根独立核对218输入（212源/副本、6明确新写配置）、每配置453份记录、原3用例TRX/退出码及完整15managed/actual84。Release/Debug各3/3仅是诊断通过：Cylinder、Sphere各10结果面、四原输入均未变，捕获拒绝0、投影拒绝各7；原解析From27未重放，端盖关联仍UNPROVED。

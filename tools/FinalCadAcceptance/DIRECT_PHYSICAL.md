@@ -80,7 +80,7 @@ python -B ./tools/FinalCadAcceptance/audit_direct_provider.py --run-id af-provid
 
 ## 从本次产品回归准备From窗口36
 
-原恢复24、主壳36和D6观察器已有直接G盘的**构建入口**。以下003/002命令是下一父候选实际构建/发现后使用的新run示例，尚未执行，不运行窗口或注入输入：
+原恢复24、主壳36和D6观察器已有直接G盘的**构建入口**。当前host003和D6夹具002的源码准备/Plan已经执行，不要重复Start/prepare；实际Build/原生生成/窗口尚未执行，仍需父完整回归和相应新scope。From003命令仍为尚未执行的示例：
 
 ```powershell
 ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-window-hosts-003 -Family af-window-hosts -DirectPhysical
@@ -93,7 +93,7 @@ python -B ./tools/FinalCadAcceptance/audit_direct_hosts.py --run-id af-window-ho
 
 源码从父冻结快照复制到新的G盘inputs；六个输出仅放登记build，使用固定401和逐项目保留锁后再locked restore。三份原项目及断言不改，D6仅保留此前目标可发现性改动`host.ShowInTaskbar=true`。准备/验证拒绝未知输入和链接，生成锁只允许出现在三个明确项目目录。每次publish后立即固定观察器自身DLL及全部输出名称/摘要，独立审计拒绝篡改、额外/重复/越界条目，并拒绝链接后才逐层访问。审计实际编译命令/退出码、完整父资格和19生产DLL/13SDK/62原生磁盘载荷与语言资源；主壳hook仍运行于原应用，不能用另一应用复制品代验。
 
-历史`af-window-hosts-002`只有13份输入和两配置应用载荷冻结，16项源/载荷元数据及Plan/回执拒绝通过，未编译六个host。后续生命周期修复改变了冻结工具摘要，002已登记source-only被替代，**不是产品运行失败**；与From002的5份输入和12份工具共32文件已归档，旧20项纯元数据检查实际重放通过。后续使用新的host003及From003，当前尚未准备或编译。较早host001的独立历史归档同样保留。
+历史`af-window-hosts-002`只有13份输入和两配置应用载荷冻结，16项源/载荷元数据及Plan/回执拒绝通过，未编译六个host。后续生命周期修复改变了冻结工具摘要，002已登记source-only被替代，**不是产品运行失败**；与From002的5份输入和12份工具共32文件已归档，旧20项纯元数据检查实际重放通过。后续使用新的host003及From003，当前host003已冻结13输入并通过Plan，尚未编译；恢复001也已准备两份原审计器并通过Plan/回执拒绝，From003仍未准备。较早host001的独立历史归档同样保留。
 
 现有验证器允许带有准确、受控qualification摘要的Completed记录只读复核；prepare及编译/原生生成仍需Active，不能用Completed重新开始作业。39项共享守卫和新增6项恢复投影/路径检查，共45项通过。HostBuild不包含Recovery/Window许可。真实恢复24（48保存/52图像）、主壳36（144帧）、原30秒就绪/900秒恢复/300秒D6条件及后续图像/实际输入门禁均保留。
 
@@ -151,7 +151,7 @@ python -B ./tools/FinalCadAcceptance/audit_direct_recovery.py --run-id af-recove
 
 原24矩阵的两种native loss、completed/progressive、1/2 pane、三种route不变；主壳仍为三语言×两种loss×三route×失败活动pane0/1。固定401执行真实原观察器或实际应用/原startup hook，临时文件在G persistent，结果/日志/PNG在`.local/evidence/<run>`，只观察自己的进程并采集真实native62。原每项30秒就绪及900秒观察保持；不注入键鼠，不关闭其他用户作业。失败/缺少采样不得计通过。
 
-独立审计先拒绝越界图片/原生路径和父目录逃逸，再执行原断言。重复复核另写一个新的审计回执，不删除旧文件来满足原`not output.exists()`断言。24/48保存/52图像和36/144图像通过后仍需整图直接复查；应用渲染PNG不证明物理输入、显示延迟、实机拔GPU或原本无效context路径。当前仅6项投影/路径元数据及PS解析通过，**尚未实际Plan、编译或运行恢复矩阵**。
+独立审计先拒绝越界图片/原生路径和父目录逃逸，再执行原断言。重复复核另写一个新的审计回执，不删除旧文件来满足原`not output.exists()`断言。24/48保存/52图像和36/144图像通过后仍需整图直接复查；应用渲染PNG不证明物理输入、显示延迟、实机拔GPU或原本无效context路径。6项投影/路径元数据及PS解析通过后，当前恢复001已实际冻结原67断言并通过Plan，缺失Recovery回执和使用current003不同run/stage回执均在任何observer前拒绝；**尚未编译或运行恢复矩阵**。
 
 ## 固定大模型直接性能入口
 

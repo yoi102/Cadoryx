@@ -8,6 +8,8 @@
 
 ## 当前代码与依赖
 
+[当前003构建与发现](../capability-evidence/diagnostics/af-final87/direct-current003-build-discovery.json)已独立核对：固定401生产solution/full54两配置均零警告/错误，实际发现各7463，保留原7455名称/次数并新增8；仅原精确24延期，各应执行7439。Release完整回归已经启动，尚未完整终态，不能计新修复全量通过。[当前003后续源准备](../capability-evidence/diagnostics/af-final87/direct-current003-followup-source-verification.json)另冻结host003的13输入、恢复001的两原审计器38/29条断言及D6夹具002的4输入/原有序36；Plan与恢复的缺失/错误run-stage回执拒绝通过，未编译host/夹具、未生成模型或启动窗口。旧D6夹具001 source-only因工具与父候选变更被替代，原4输入另保留在repo evidence，非产品失败；From003还需本次实际Release终态产生的两份夹具。
+
 [当前002原模型实测](../capability-evidence/diagnostics/af-final87/direct-provider002-verification.json)已自然终态并独立核对：工程图1/8失败、工作区8/8通过，原8192/1024/16/4分钟和提示/断言保持，实际62/SDK13/共享生产DLL匹配、两场景关闭资产均0。整体登记Completed Failed，不计F或A–F完成。[工程图契约截断分析](../capability-evidence/diagnostics/af-final87/direct-provider002-contract-truncation-analysis.json)确认成功view契约3054字符被aggressive上下文截为2400字符非法JSON，submission在requiredArguments内部截断，随后12次成功重复contract。schema在成功后已恢复，不能归因于仍锁定contract。最后choice=none的响应为纯文本tool markup，结构化tool_calls为空，未执行创建。
 
 新修复源码保留实际配对成功author contract的完整原文，预算不足时由既有规则整组遗漏并提示；上下文和轮数不增加，不补身份或执行动作。新`af-feedback-002`冻结1670来源/54项目，以固定401完成生产solution/full54两配置构建，均零警告/错误；[契约保留专项两配置402/402](../capability-evidence/diagnostics/af-final87/direct-feedback002-contract-retention-verification.json)通过并独立核对，保留原394+新增8、实际62/SDK13/共享17生产DLL。该范围登记Completed Passed，65锁及4配置/精确14包重放引用已保留，清理后二进制需重新恢复/编译；原模型、完整回归尚未在该修复载荷重跑，不能继承002旧全量或工作区8/8。
@@ -62,9 +64,11 @@ SDK后续[统一检查点](../capability-evidence/diagnostics/af-final87/sdk93-c
 
 [SDK93元数据检查点3](../capability-evidence/diagnostics/af-final87/sdk93-checkpoint3-metadata-review.json)另由根核对9份引用、2885冻结输入、84完整原生清单与14候选包字节、135个SBOM组件及依赖引用闭合、37份内嵌原始许可证文本。SDK离线schema验证结果和schema字节已核对；根自带Python缺少jsonschema，未独立重跑schema，不能把本项写成根schema通过。当前包notice仍覆盖22份、最终刷新/公共消费者/完整SDK及应用资格未完成。首次根审计误按name读取实际path格式的identity行已保留并修正，只是审计器假设错误，没有接收包或改应用依赖。
 
+[SDK新组件复核](../capability-evidence/diagnostics/af-final87/sdk-bspline-native-codec-components-review.json)由根核对冻结8工具、完整生成父体/namespace-only重建、真实TRX32（原28+新4）的displayName→方法/12组Theory/definition/entry/execution/codeBase/storage/程序集摘要；固定401两配置构建零警告/错误。原生affine/speed两配置实际编译链接运行通过；根重跑冻结Fraction/Cox/Bernstein审计，各8组getter、合计34个closed leaves，并用真实C0数据重验错误span拒绝。selected-provider97只作输入清单，实际模块来源、CABI→托管owner、whole-owner/lifetime及原命名空间产品构建均NOT RUN，生产仍91。SDK已明确交回当前003完整回归资源，仅做源码/轻元数据。
+
 ## 下一步与未验收项
 
-SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnostics/af-final87/sdk-bspline-managed20-verification.json)已由根独立核对通过，固定401、零编译警告/错误，3621归档来源/3644引用及实际TRX与程序集耦合均核对；首轮资源长路径复制失败保留，缩短缓存后的新run才通过。[affine/speed/whole-owner源码栈](../capability-evidence/diagnostics/af-final87/sdk-bspline-source-stack-review.json)106副本及16证据摘要也已核对。这些仍是Generator/源码证据，生成codec、新C++及真实proof回执数值审计未接收，生产仍91；根已完成Provider002实测，af-feedback-002 Build/Focused已完成并正式交回SDK继续剩余codec/native有限组件；下一完整候选须另取新scope。
+SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnostics/af-final87/sdk-bspline-managed20-verification.json)已由根独立核对通过，固定401、零编译警告/错误，3621归档来源/3644引用及实际TRX与程序集耦合均核对；首轮资源长路径复制失败保留，缩短缓存后的新run才通过。[affine/speed/whole-owner源码栈](../capability-evidence/diagnostics/af-final87/sdk-bspline-source-stack-review.json)106副本及16证据摘要也已核对。这些仍是Generator/源码证据，生成codec、新C++及真实proof回执数值审计未接收，生产仍91；根已完成Provider002实测，af-feedback-002 Build/Focused已完成并正式交回SDK继续剩余codec/native有限组件；随后已取得当前003的新D5752F scope，Release完整回归运行中，SDK仅source/light。
 
 1. 继续通过独立G物理路径推进A–F；精确local91包与官方10.0.401已恢复，资源状态重新保存在 `.local/sdk-coordination`，旧入口保持锁定。手动删除结束后另按[恢复顺序](ARTIFACT_STORAGE.md)核对并建立联接，不静默切公共包。SDK完成新原始解析/边界owner、实际投影及完整资格，并明确返还资源；返还与资格成功分开核对。
 2. 当前qualified91两配置各7406旧源码全量已通过，原模型随后2/8和6/8均失败。参数重试/收尾修复已完成新源码54项目双配置构建及各394专项；新完整候选002[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)已独立核对且登记Completed Passed，随后原预算模型工作区8/8通过、工程图1/8失败；契约截断修复已通过新54项目双配置构建及各402专项，完整回归及原模型复验继续待跑。固定MiniPC直接2×20及真实生产打开2次仍独立待跑，保留6482ms/1800s/900s/完整PNG条件。SDK source3诊断已实际完成，Cylinder face8两条BSpline6原边被旧Project整体拒绝；显式原系数owner组合器各12项管理组件测试已核对，但生成包装层/原生getter/新投影尚未可用或接入生产。新SDK资格和应用验收继续分列。
@@ -76,7 +80,7 @@ SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnos
 
 ## 提交与清理
 
-`82c3ecf`保存当前实际模型结论、契约截断修复及两配置各402专项。新[完整候选003源码准备](../capability-evidence/diagnostics/af-final87/direct-current003-source-verification.json)冻结该提交的1670来源/54项目，全部源码摘要与已测feedback002一致，Plan通过；尚未编译、发现、完整回归或请求模型，不继承旧资格。SDK已收到feedback002正式返还，先继续限定codec/native组件；003须另取新的精确Build/Discover/FullRegression返还，再安排原模型复验。
+`82c3ecf`保存当前实际模型结论、契约截断修复及两配置各402专项。新[完整候选003源码准备](../capability-evidence/diagnostics/af-final87/direct-current003-source-verification.json)冻结该提交的1670来源/54项目，全部源码摘要与已测feedback002一致，Plan通过；其后新D5752F回执已用于Build/Discover，双配置各7463发现已独立核对，Release完整回归运行中，尚未完整终态或请求模型。SDK当前仅source/light；不继承旧资格，后续另需精确Provider返还再复验原模型。
 
 `8091ea9`保存当前002双配置全量及原D6生成器/六host源码入口检查点。随后[From002窗口构建入口](../capability-evidence/diagnostics/af-final87/direct-from002-host-source-verification.json)已绑定原36有序矩阵、两份当前产品夹具、两配置实际应用与构建配置；4元数据检查/PS解析/Plan及缺失或错误run-stage回执拒绝通过。尚未编译或启动窗口。固定旧原生清理工具Plan再次在手动锁处扫描前拒绝，未Apply；源码/夹具/日志保留，不访问旧artifacts。
 

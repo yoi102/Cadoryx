@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "state": "CURRENT003_ORIGINAL_HOST_RECOVERY_AND_D6_SOURCE_PLANS_PREPARED_NOT_RUNTIME",
+  "parentRunId": "af-current-003",
+  "parentPreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\preparation.json",
+    "sha256": "A39AEEC7A8CA537A021EA52B214A6A8597245C5144F54CE1E4C22DA180B10FD0"
+  },
+  "host": {
+    "runId": "af-window-hosts-003",
+    "preparation": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-003\\host-preparation.json",
+      "sha256": "8A03861A836BF220A0EA0A1065AD229BB205FB9CB52F999B822E0460995B821E"
+    },
+    "inputs": 13,
+    "plan": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-003\\plan.log",
+      "sha256": "CCD4014B31703446EAF040F4EF07905DC93F6A12991F2E51958B12D818BEB505"
+    },
+    "compiled": false
+  },
+  "recovery": {
+    "runId": "af-recovery-001",
+    "preparation": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-recovery-001\\recovery-preparation.json",
+      "sha256": "F4A726C5FFEE9D684903997A49D18F7ACD97347641C1CD7D148C8237CDE8DA71"
+    },
+    "originalAssertionCounts": [
+      38,
+      29
+    ],
+    "plan": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-recovery-001\\plan.log",
+      "sha256": "A4B0D2EAC5F6616BE6A8960A44E9E2DEEAB7D0A3BD0B657CAE134F7574AFBE54"
+    },
+    "missingAndWrongRunStageRejections": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-recovery-001\\guard-rejections.json",
+      "sha256": "6A03C93394F3C57D08BAF2CF2CF4BAA2A9F98C4FE34A3D31FEFEDCFD545D7B6C"
+    },
+    "windowStarted": false
+  },
+  "d6": {
+    "runId": "af-d6-fixtures-002",
+    "preparation": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-002\\fixture-source-preparation.json",
+      "sha256": "EC7567705505F113E7F10CCC077DD37B787A2113E27FDEFB32B778A43BC54BF9"
+    },
+    "inputs": 4,
+    "originalFixtureSourceBytesRetained": true,
+    "plannedFixtures": 6,
+    "originalOrderedWindowCases": 36,
+    "plan": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-002\\plan.log",
+      "sha256": "32E85F84A60C66B105C62CCC14D7DE3B3A4CA0F96177DA4D739F830C9A2DD889"
+    },
+    "compiled": false,
+    "modelsGenerated": false,
+    "oldArchiveBytesRecovered": false
+  },
+  "parentReleaseActualNativeSnapshot": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Release-actual-native.json",
+    "sha256": "0F9C4E08AF457B79242F379C7CAD8D60D8DDA91E178E8AA6EF9D8BE41F24CACE"
+  },
+  "parentTesthostPid": 48736,
+  "parentActualNative62Matched": true,
+  "fullRegressionComplete": false,
+  "modelAccepted": false,
+  "windowAccepted": false,
+  "physicalInputOrScanoutClaimed": false,
+  "requires": "Both actual full parent regressions and fresh exact HostBuild/FixtureBuild/FixtureRun/Recovery run-stage returns before corresponding jobs.",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
