@@ -47,6 +47,8 @@ SDK报告Main Release完整Runtime2473中2454通过/19 DXGI Acquire超时失败�
 
 SDK后续[统一检查点](../capability-evidence/diagnostics/af-final87/sdk93-checkpoint2-review.json)由根复查37个引用SHA、Main/Cold×R/D各2460项真实TRX（原2454通过名称/次数保留+6协议）及各84实际模块；原19桌面用例未运行，仍未通过。用户要求熄屏后使用应用直接截图，现40张320×320渲染目标PNG解码、20组direct/legacy逐字节一致、7种唯一画面已全部直接查看；不要求开屏/前台，不替代桌面合成门禁。真实14候选包与保留完整13/84清单已逐包检查，**仅内容检查，未接收为应用依赖或宣布完整SDK资格**，公共/干净消费者与交付元数据仍分列。候选仍在SDK自有G目录，根保持91。
 
+[SDK93元数据检查点3](../capability-evidence/diagnostics/af-final87/sdk93-checkpoint3-metadata-review.json)另由根核对9份引用、2885冻结输入、84完整原生清单与14候选包字节、135个SBOM组件及依赖引用闭合、37份内嵌原始许可证文本。SDK离线schema验证结果和schema字节已核对；根自带Python缺少jsonschema，未独立重跑schema，不能把本项写成根schema通过。当前包notice仍覆盖22份、最终刷新/公共消费者/完整SDK及应用资格未完成。首次根审计误按name读取实际path格式的identity行已保留并修正，只是审计器假设错误，没有接收包或改应用依赖。
+
 ## 下一步与未验收项
 
 1. 继续通过独立G物理路径推进A–F；精确local91包与官方10.0.401已恢复，资源状态重新保存在 `.local/sdk-coordination`，旧入口保持锁定。手动删除结束后另按[恢复顺序](ARTIFACT_STORAGE.md)核对并建立联接，不静默切公共包。SDK完成新原始解析/边界owner、实际投影及完整资格，并明确返还资源；返还与资格成功分开核对。
