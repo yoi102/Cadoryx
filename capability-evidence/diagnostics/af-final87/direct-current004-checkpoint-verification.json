@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "state": "CURRENT004_COMPLETED_PASSED_BUILD_DISCOVER_FULL_ONLY_EXPLICIT_RETURN_NOT_AF_COMPLETE",
+  "runId": "af-current-004",
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-current-004.json",
+    "sha256": "8589AA38FD39FF00489A40C69340F52208D1E41CF8B7B2A26CC1CA4066EFE37B"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\qualification.json",
+    "sha256": "8D7D32BAD1F05F00BA7D4E85CB82857E9469110DC28FEA8778FD07503BA3329C"
+  },
+  "fullAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\full-verification.json",
+    "sha256": "7CB05DD36549DE0C25E3BB57945A74ECD04CFB45A2CA44ABF296D9036E3F30F7"
+  },
+  "additionalAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\full-additional-verification.json",
+    "sha256": "153EA6A2CF1DA0FF002EB45F106674CB7C7E0ABD2171862ED444D25AE4430FDC"
+  },
+  "fullPassed": {
+    "Release": 7449,
+    "Debug": 7449
+  },
+  "minutes": {
+    "Release": 41.7521,
+    "Debug": 40.8093
+  },
+  "sourceFiles": 1694,
+  "projects": 54,
+  "retainedReplayReferences": 105,
+  "formalReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-current-004-heavy-return.json",
+    "sha256": "8347BE78BA7CDB56B1341FFBD3E5C74C0573253891DCCE540FCB60556780C325"
+  },
+  "freshRelatedConsumers": 0,
+  "cleanup": {
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\completed-checkpoint-cleanup.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "outcome": "MANUAL_CLEANUP_LOCK_REFUSED_BEFORE_SCAN_NOT_HOST_POLICY_REJECTION",
+    "verifyRun": false,
+    "applyRun": false,
+    "deleted": false
+  },
+  "next": "Fresh exact af-provider-004/[Provider] SDK return requested; only registered/Plan, no model requested",
+  "oldArtifactsAccessed": false,
+  "publicationOrPush": false,
+  "AFComplete": false
+}

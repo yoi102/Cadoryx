@@ -1,0 +1,412 @@
+{
+  "schema": 1,
+  "state": "CURRENT004_BOTH_REPRESENTATIVE_BCE_SOURCE_RESULT_TRACEABILITY_NOT_BATCH_ACCEPTANCE",
+  "parentRunId": "af-current-004",
+  "releaseAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\release-full-verification.json",
+    "sha256": "3049017CA97DD7A250CAA897D1ADE565E23B1BA9E86CD63D91102F9599CFAFE2"
+  },
+  "trx": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\Release\\runtime.trx",
+    "sha256": "DDF72417A810404C567634191C4D5931CF3A822964FDB4F5C134D7FBB5446778"
+  },
+  "sourcePreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\preparation.json",
+    "sha256": "0B53C4C7C40E4BC0D7E0E0FE8153697A9F7FDA4E6F63BF48A667A1215881FDA8"
+  },
+  "groups": [
+    {
+      "batch": "B",
+      "classes": [
+        {
+          "class": "SketchLineEditingTests",
+          "sourceFile": "Cadoryx.Tests/SketchLineEditingTests.cs",
+          "reviewedScope": "Trim/extend and ambiguous boundary atomicity",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\SketchLineEditingTests.cs",
+            "sha256": "D743FE92EFD19DBB1FF0C2E3C53A78D3D879D66010E035F44116BA153D53E8DC"
+          },
+          "passed": 7,
+          "methods": {
+            "AmbiguousOrMissingBoundariesLeaveValueAndHistoryUnchanged": 1,
+            "EditorLineEditPreviewConfirmUndoAndFileReopenPreserveAuthoredIdentities": 1,
+            "EndTrimPreservesLineIdentityAndSharedPointWithoutMovingItsOtherGeometry": 1,
+            "ExtendChoosesNearestFiniteIntersectionAndReusesUniqueBoundaryEndpoint": 2,
+            "InteriorTrimSplitsIdentityAndRemovesOnlyConstraintsOnEditedGeometry": 1,
+            "SplittingAssociatedBoundaryFreezesItsFeatureWithoutGuessingAPiece": 1
+          },
+          "nameMultiplicitySha256": "9417DBCB160E5C203AC13521560D4807325B5D487F20E0B1B74CDFCCC3E16894",
+          "ReleasePassed": 7,
+          "DebugPassed": 7
+        },
+        {
+          "class": "SketchLoopOffsetTests",
+          "sourceFile": "Cadoryx.Tests/SketchLoopOffsetTests.cs",
+          "reviewedScope": "Exact closed offset and collapse/self-intersection refusal",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\SketchLoopOffsetTests.cs",
+            "sha256": "D5B4F33BB23FF24C78313E839862B7F8BC5BAA542224283BF979E170D6389127"
+          },
+          "passed": 14,
+          "methods": {
+            "ConcaveAndCollinearLoopsOffsetButCollapseAndBranchRejectAtomically": 1,
+            "EditorOffsetPreviewCancelCommitLinkedBodyUndoAndReopenRemainConsistent": 1,
+            "ExtremeMitersAndCircleCollapseRejectWhileOnlyTheSelectedDisconnectedLoopIsCopied": 1,
+            "MixedLoopPreservesExactTangentArcAndClosedNativeBrep": 4,
+            "NarrowNeckSplitAndUnsupportedCurveFailWithoutChangingTheDraft": 1,
+            "RectangleOffsetsHaveDirectionIndependentSignSharedEndpointsAndNativeVolume": 4,
+            "SharpLineArcAndArcArcJoinsUseExactSupportIntersections": 2
+          },
+          "nameMultiplicitySha256": "13CB23565FF72A1A190F51CD8182C02B7463B0B4BB7B80D9FCFA523AE432A936",
+          "ReleasePassed": 14,
+          "DebugPassed": 14
+        },
+        {
+          "class": "SketchNativeProjectionTests",
+          "sourceFile": "Cadoryx.Tests/SketchNativeProjectionTests.cs",
+          "reviewedScope": "Current native projection identity and stale-source reselection",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\SketchNativeProjectionTests.cs",
+            "sha256": "B96C7E02C24FA1C28DC6174C8B92919A5CB153666586298DF3C20918D38A093B"
+          },
+          "passed": 8,
+          "methods": {
+            "NativeLineAndConicLinksProtectDraftConfirmSourceAndRetainAssets": 2,
+            "NativeProjectionCannotCreateFeatureSketchDependencyCycle": 1,
+            "NativeProjectionStorageRechecksOriginalBrepAndRejectsForgedCachesWithoutLeaks": 4,
+            "SourceRevisionChangeFreezesConsumerAndExplicitReselectionPreservesAuthorIdentity": 1
+          },
+          "nameMultiplicitySha256": "0A0F6E70188B1A71EE440FDF94FF054A774F0C9E7F4A311E778CEA3E36EE7E3F",
+          "ReleasePassed": 8,
+          "DebugPassed": 8
+        },
+        {
+          "class": "CurveRegionRevolveTests",
+          "sourceFile": "Cadoryx.Tests/CurveRegionRevolveTests.cs",
+          "reviewedScope": "Curve/hole/island revolution, downstream Boolean/drawing recompute",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\CurveRegionRevolveTests.cs",
+            "sha256": "E61C69F4140960B8799551091EECBB0F1A1BF0F0A8B910A514E6364C84F6E0A8"
+          },
+          "passed": 28,
+          "methods": {
+            "CurrentRevolutionRejectsAnotherOperationsPayloadBeforeChangingAssets": 2,
+            "CurveAxisAndAngleExpressionsRebuildBooleanAndDrawingAtomically": 2,
+            "CurveRevolutionRoundTripsCustomAxisAndRejectsUndeclaredOldSchema": 4,
+            "DerivativeExtremaAcceptControlCrossingAndRejectActualCrossingOrInternalTangency": 2,
+            "EachExactHoleKindPreservesIndependentAnalyticalVolume": 4,
+            "ExactCurveMayTerminateOnAxisWithoutAnInternalAxisContact": 2,
+            "ExactCurveRegionsMatchAnalyticalFirstAreaMoments": 4,
+            "FrozenPolygonHolesAndIslandsSurviveAngleEditingPersistenceAndStep": 2,
+            "InvalidRegionAndPreCancelledEvaluationLeaveAssetsUntouched": 1,
+            "ProductionCurveSelectionRecomputeCancelUndoAndCompleteCachedProfileValidation": 2,
+            "RecursiveIslandsProduceThreeExplicitSolidsWithNoOverlap": 1,
+            "TiltedPlacedCustomAxisKeepsCurveAndHoleRadialSideAndDirectedSweep": 2
+          },
+          "nameMultiplicitySha256": "0252CA0FB610CCC41970FA284E17D90891E528D8A1CEEA6E37FA7A2EAE6F2318",
+          "ReleasePassed": 28,
+          "DebugPassed": 28
+        },
+        {
+          "class": "SketchMixedFiniteContactIntegrationTests",
+          "sourceFile": "Cadoryx.Tests/SketchMixedFiniteContactIntegrationTests.cs",
+          "reviewedScope": "Mixed finite G2 parameter/body/drawing/storage and invalid-parameter atomicity",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\SketchMixedFiniteContactIntegrationTests.cs",
+            "sha256": "ADD069DE99871075804473A77E9BB245A3268D8D9E4940B5EAFD0179B3BFC5EC"
+          },
+          "passed": 18,
+          "methods": {
+            "BezierTrimSplitOrExtendClearsMixedG2InsteadOfMovingContact": 3,
+            "EditorExplicitOrderInvalidatesPreviewAndPersistsThroughUndoRedo": 3,
+            "G2ParameterRebuildsExactBodyAndDrawingAtomicallyAndSurvivesReopen": 3,
+            "IndependentPartRetainsMixedG2AuthorsAndDrivesOnlyItsOwnGraph": 3,
+            "LegacyNineteenCannotSmuggleMixedOrG2WhileActualLegacyG1Migrates": 5,
+            "StrictTerminalCanSetG2AndCannotSilentlyDowngradeAnExistingRelation": 1
+          },
+          "nameMultiplicitySha256": "D4FA0716E93703F67D488F279BD30D23DEFA3ACB8BA4A237A1E2459EDD1D3A25",
+          "ReleasePassed": 18,
+          "DebugPassed": 18
+        }
+      ],
+      "coverage": "Representative automated contract slices only; not an exhaustive requirement or desktop acceptance map",
+      "passed": 75,
+      "ReleasePassed": 75,
+      "DebugPassed": 75
+    },
+    {
+      "batch": "C",
+      "classes": [
+        {
+          "class": "ParameterExpressionTests",
+          "sourceFile": "Cadoryx.Tests/ParameterExpressionTests.cs",
+          "reviewedScope": "Named expressions, dimensions and graph errors",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\ParameterExpressionTests.cs",
+            "sha256": "301092474A3177F1F1EA112080980BB7E7B33D7F8AA319D09F6F0B04D26A78EC"
+          },
+          "passed": 26,
+          "methods": {
+            "ArithmeticUnitsAndFunctionsHaveExplicitDimensions": 8,
+            "BudgetsAndNamesAreBounded": 1,
+            "DeepDependencyGraphAndNestedExpressionsDoNotMultiplyParserRecursion": 1,
+            "DependenciesAreCaseInsensitiveAndCyclesShowTheActualChain": 1,
+            "InvalidOrUnsafeExpressionsFail": 15
+          },
+          "nameMultiplicitySha256": "CBB8B9589F6F17165B32B12F09EACB0C1D37A76F91D721950D552E5C836BB353",
+          "ReleasePassed": 26,
+          "DebugPassed": 26
+        },
+        {
+          "class": "ParameterCommandTests",
+          "sourceFile": "Cadoryx.Tests/ParameterCommandTests.cs",
+          "reviewedScope": "Atomic sketch/feature/drawing rebuild and legacy migration",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\ParameterCommandTests.cs",
+            "sha256": "76C4FDA05658EEC9959A724814B04B56F75BA6B72D5A522201F09A34F9600168"
+          },
+          "passed": 8,
+          "methods": {
+            "AngularRecipeBindingConvertsDegreesToRadiansAndRebuildsExactRevolution": 1,
+            "ConstraintConflictAndDownstreamKernelFailureReleaseAllStagedResults": 1,
+            "EditorPreviewInputGuardCancelConfirmAndStaleStateUseOneAtomicCandidate": 1,
+            "InvalidDimensionsNegativeDriverConflictAndCancellationKeepOriginalSnapshotAndAssets": 1,
+            "OneParameterUpdatesSketchExtrusionDrawingUndoRedoAndRoundtripAtomically": 1,
+            "RadiusBindingRebuildsExactCircularExtrusionAndForgedSolverIdentityIsRejected": 1,
+            "ReferenceDimensionChangesPropagateAndBoundManualEditsAreRejected": 1,
+            "VersionTwentyMigratesEmptyTableAndMasqueradedParameterSectionIsRefused": 1
+          },
+          "nameMultiplicitySha256": "273E6F7E8373F9B7437EFCDE88605DAF0E72B3567F7ACDBA4AB091C5E5DBD40C",
+          "ReleasePassed": 8,
+          "DebugPassed": 8
+        },
+        {
+          "class": "DatumPlaneTests",
+          "sourceFile": "Cadoryx.Tests/DatumPlaneTests.cs",
+          "reviewedScope": "Associated workplane, sketch and downstream feature/drawing updates",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\DatumPlaneTests.cs",
+            "sha256": "79072F03425DD4CF96BCC864A25A1A67D3625BB638F53C456D5E698B1FE887E1"
+          },
+          "passed": 18,
+          "methods": {
+            "AngleDriverUpdatesNativeExtrusionOrientationAndReferenceValue": 1,
+            "AuthoredAngleDriverFullTurnChangesRevisionEvenWhenFrameMatches": 1,
+            "AuthoredBoxFacesFollowPlacementAndReferenceChangesWithoutNativeFaceIndexGuessing": 1,
+            "BareReservedFunctionProducesValidationDiagnostic": 1,
+            "BoundSketchCoordinateEditRequiresDetach": 1,
+            "CircleProjectionRejectsTiltAtomicallyAndKernelFailureReleasesDatumCandidate": 1,
+            "DatumDepthBudgetDoesNotDependOnDictionaryEnumeration": 2,
+            "DatumEditorInputGuardPreviewCancelConfirmAndStaleState": 1,
+            "InvalidSourcesCrossOwnerCyclesNonparallelAndForgedCachesAreRejectedAtomically": 1,
+            "MixedFeatureDatumSketchCycleIsDetectedBeforeNativeEvaluation": 1,
+            "OffsetAngleAndAntiparallelMidplaneHaveDeterministicLocalFrames": 4,
+            "SemanticBoxDimensionAndParameterUpdatePlaneSketchNativeFeatureDrawingAndHistoryTogether": 1,
+            "SharedPartWorkplaneUsesExplicitOccurrenceAndDetachRetainsLastWorldFrame": 1,
+            "VersionTwentyOneMigrationAddsEmptyDatumsAndMasqueradeIsRefused": 1
+          },
+          "nameMultiplicitySha256": "02CE73BEDD19585330BFD688AC54241D7FEA5B7C8D2A8EDA4CC098B66478D26C",
+          "ReleasePassed": 18,
+          "DebugPassed": 18
+        },
+        {
+          "class": "AssemblyMirrorTests",
+          "sourceFile": "Cadoryx.Tests/AssemblyMirrorTests.cs",
+          "reviewedScope": "Explicit assembly reflection scope",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\AssemblyMirrorTests.cs",
+            "sha256": "E77250435404B7FDD8C8931B05A4661356A1863BF31A5838B503F9B13583B125"
+          },
+          "passed": 15,
+          "methods": {
+            "ExactMirrorUnderArbitraryParentAndSeedPosesRetainsHierarchyAndSharedDefinitions": 2,
+            "IsolatedParentRetainsSharedMirrorLeavesAndExplicitNestedReferencePaths": 1,
+            "LateNativeMirrorCancellationOrFailureReleasesStagedResultsAndRestoresExactSnapshot": 2,
+            "NestedAssociatedMirrorsUpdateInnerBeforeOuterAndPreserveExactDoubleReflection": 1,
+            "SharedParentIsolationCopiesMirrorIdentitiesAndRemapsOnlyChosenReferences": 2,
+            "SourceChangesRebuildOnlyExactBodiesAndDetachUnlocksFrozenDefinition": 1,
+            "SourcePropertiesFollowWithoutRebuildingGeometryAndDerivedCycleIsRejectedAtomically": 1,
+            "SplittingOneSharedSourceKeepsEachReflectedPathAndItsOwnExactDefinition": 2,
+            "StoredMirrorRejectsUndeclaredLayoutAndForgedSourceEvidence": 3
+          },
+          "nameMultiplicitySha256": "9C1D2B93AD3FCF17557983A530C1F8D6536B8F517C580E966564660536FAB6C8",
+          "ReleasePassed": 15,
+          "DebugPassed": 15
+        },
+        {
+          "class": "RepetitionHistoryTests",
+          "sourceFile": "Cadoryx.Tests/RepetitionHistoryTests.cs",
+          "reviewedScope": "Copy ownership, secondary history and native replay rejection",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\RepetitionHistoryTests.cs",
+            "sha256": "EFEF9BF20A3884E174B9AA968EA7C2936C7261DFEA6C1AC97047A770FCF59C99"
+          },
+          "passed": 14,
+          "methods": {
+            "CompleteFaceEdgeVertexPathsRemainDistinctForEveryCopyAndReopen": 4,
+            "CopyIdentityIsAnExplicitPathConstraintAndTamperedSameKindMapFailsNativeReplay": 1,
+            "FusionPreservesAllCopyOwnersAndStopsAtNativeSharedOrSplitTargets": 3,
+            "LegacyNoHistoryMigratesWithoutInventingWitnessesAndNewRecipeRecomputeRetainsCopyIds": 1,
+            "OlderHistoryEnvelopeCannotSmuggleCopyWitnesses": 3,
+            "SingleObliqueReflectionCanContinueThroughAnotherReflectionAndExactFillet": 2
+          },
+          "nameMultiplicitySha256": "EC0FD810183AA5D92163250481279A0F0B5733B81D81F95F8CBF44DE2FF26AB6",
+          "ReleasePassed": 14,
+          "DebugPassed": 14
+        },
+        {
+          "class": "HolePatternEditorTests",
+          "sourceFile": "Cadoryx.Tests/HolePatternEditorTests.cs",
+          "reviewedScope": "Hole layout preview/cancel/commit, exact editing and late-work disposal",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\HolePatternEditorTests.cs",
+            "sha256": "431BA062DD04541FDF2E0E6548D180D0AE197BAB0FB0115C1361B998F22DA7F0"
+          },
+          "passed": 9,
+          "methods": {
+            "ActualLayoutPreviewCancelCommitAndUndoModifyOneBase": 4,
+            "CancelOrDisposeDuringLateNativeWorkReleasesCandidate": 2,
+            "CompleteEditingPreservesExactQuaternionRadiansAndSurvivingIdentities": 2,
+            "NonHoleSourceAndChangedGenerationRejectConfirmationAtomically": 1
+          },
+          "nameMultiplicitySha256": "F20472DC30FBA131E373D7CCAB7595508965140F9B182F2B546BC98335214B13",
+          "ReleasePassed": 9,
+          "DebugPassed": 9
+        }
+      ],
+      "coverage": "Representative automated contract slices only; not an exhaustive requirement or desktop acceptance map",
+      "passed": 90,
+      "ReleasePassed": 90,
+      "DebugPassed": 90
+    },
+    {
+      "batch": "E",
+      "classes": [
+        {
+          "class": "FeatureTimelineTests",
+          "sourceFile": "Cadoryx.Tests/FeatureTimelineTests.cs",
+          "reviewedScope": "Rollback/insertion/reorder and document ownership guards",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\FeatureTimelineTests.cs",
+            "sha256": "AB9E2D5A715683D544261ECAC79781E13A4AF47D75BEB909BBFFA7C2F1C79C7B"
+          },
+          "passed": 14,
+          "methods": {
+            "CursorDisplaysCachedIntermediateBodiesWithoutMutationAndProtectsTemporaryOutput": 1,
+            "CursorInsertionInAnotherPartOrChangingRetainedFeatureStyleRejectsAtomically": 1,
+            "CursorMotionInvalidatesPreparedCommitAndCannotBypassInsertionValidation": 1,
+            "CursorMotionOrCloseDiscardsLateNativeInsertionAndReleasesItsAssets": 2,
+            "ForgedCursorInsertionCannotChangeDocumentLayerBodyOrDrawingAuthorData": 1,
+            "IllegalReorderAndCursorEditingRejectAtomicallyWhileIndependentOrderPreservesOperands": 1,
+            "IndirectDatumAndSketchPrerequisitesMakeChronologyReorderIllegal": 1,
+            "InsertionPreservesAssociatedDrawingSourcesAndAuthorFieldsAcrossReopen": 1,
+            "InvalidStoredChronologyRequiresExplicitOrderRepairBeforeRollback": 1,
+            "ModelingPanelPreviewCancelConfirmAndUndoInsertAtTheDisplayedCursor": 1,
+            "NewHoleUsesIntermediateSolidAndPreservesTheExactExistingDownstreamBranch": 1,
+            "SharedPartOccurrencesKeepTheirPathsAndOtherPartsStayAtTheEnd": 1,
+            "SuppressedOrStalePrefixesStayHiddenAndLockedInsertionIsAtomic": 1
+          },
+          "nameMultiplicitySha256": "75843284083F839D1F08FA6A0976064E8D9B8011FE302FD2989E69E2F8302EED",
+          "ReleasePassed": 14,
+          "DebugPassed": 14
+        },
+        {
+          "class": "TopologyHistoryCompositionTests",
+          "sourceFile": "Cadoryx.Tests/TopologyHistoryCompositionTests.cs",
+          "reviewedScope": "Split/merge/deleted/generated/missing paths stay stopped",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\TopologyHistoryCompositionTests.cs",
+            "sha256": "E9723860CCC8D4655FEB9FE7B2E5B19CCF67DCD80F087784673AA1B1546855E4"
+          },
+          "passed": 13,
+          "methods": {
+            "EveryIntermediateIdentityFieldMustMatch": 4,
+            "ExactAdjacentWitnessesPreserveUnchangedAndModifiedRelations": 1,
+            "LegacySchemasRejectNewTerminalMarkersAndCancellationStopsBeforeWork": 1,
+            "SecondaryToolOwnershipCannotBeDroppedBeforeComposition": 1,
+            "StoppedSourcesCannotReappearAfterLaterRecombination": 6
+          },
+          "nameMultiplicitySha256": "25E3DA6A137AB28A90B685B1C8C94A5353FD54C113F9A02024E051B424842FFA",
+          "ReleasePassed": 13,
+          "DebugPassed": 13
+        },
+        {
+          "class": "PlanarFaceEditingTests",
+          "sourceFile": "Cadoryx.Tests/PlanarFaceEditingDefeatureHistoryTests.cs",
+          "reviewedScope": "Finite defeature source ownership and explicit deleted faces",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\PlanarFaceEditingDefeatureHistoryTests.cs",
+            "sha256": "C29C310E319D808D990B9437505E899E0D2238B8D143B17B7D0BE682A718821C"
+          },
+          "passed": 5,
+          "methods": {
+            "DefeatureHasCompleteVerifiedSourceHistoryAndExplicitDeletedFaces": 4,
+            "DefeatureHistoryAdapterCannotAuthorizeAnotherOperationOrComposedSchema": 1
+          },
+          "nameMultiplicitySha256": "4745431E1D8C931854E9C2BC39804101154E7159128CB2DA265F4B9157BDD6A6",
+          "ReleasePassed": 5,
+          "DebugPassed": 5
+        },
+        {
+          "class": "AssemblyConvergenceTests",
+          "sourceFile": "Cadoryx.Tests/AssemblyConvergenceTests.cs",
+          "reviewedScope": "Local branches/singularities, 32 instances/128 relations and atomic failure",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\AssemblyConvergenceTests.cs",
+            "sha256": "BBC04C91CAAB9390C03631D3CAE35F22F3A0D294B82D8D106CA2E3B21ED46714"
+          },
+          "passed": 12,
+          "methods": {
+            "ConvergedPoseRoundtripsWithOneUndoWhileImpossibleFixedDriversRemainAtomic": 1,
+            "InstanceAndRelationLimitsRejectWithoutPartialChanges": 1,
+            "IterationAndTimeBudgetsAreDistinctAndReturnTheExactInput": 1,
+            "MaximumSupportedRelationCountConvergesAndReportsDuplicateRedundancy": 1,
+            "PreparedSolveCommitsTheDisplayedPoseAndRejectsUndoBackToTheSameSnapshot": 1,
+            "ScaledCoincidentAndRedundantRelationsPreserveRotationalNullspace": 3,
+            "SingularDistanceAtCoincidentOriginsDoesNotInventAnAxisOrPublishAPose": 1,
+            "SupportedSharedDefinitionScaleConvergesWithCompleteLocalEvidence": 1,
+            "TwoInitialDistanceBranchesRemainDistinctAndOnlyClaimLocalSatisfaction": 1,
+            "ZeroDistanceReportsUncertainInfinitesimalRankInsteadOfFiniteFreedomProof": 1
+          },
+          "nameMultiplicitySha256": "4DBF3CC8AE9677BC7CA2CEE752D342E47D5913697A4C6BBF864B5A7191D86E8D",
+          "ReleasePassed": 12,
+          "DebugPassed": 12
+        },
+        {
+          "class": "AssemblyRankDiagnosticsTests",
+          "sourceFile": "Cadoryx.Tests/AssemblyRankDiagnosticsTests.cs",
+          "reviewedScope": "Whole-matrix rank, uncertainty and full nullspace",
+          "source": {
+            "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-004\\source\\Cadoryx.Tests\\AssemblyRankDiagnosticsTests.cs",
+            "sha256": "40160CEB894E72A81AAC8A7D2ADE6246E6CB1937E66D900070A334E13FF1EFB0"
+          },
+          "passed": 12,
+          "methods": {
+            "IndependentBlocksUseWholeMatrixRankAndUncertaintyCutoffs": 8,
+            "ZeroAndCoupledColumnsRetainDenseDiagnosticsAndFullNullspace": 4
+          },
+          "nameMultiplicitySha256": "DF65AB404C3A557F76BB5CCF3FF148BC8CE46199FCCE4334F57600A6E058B5B8",
+          "ReleasePassed": 12,
+          "DebugPassed": 12
+        }
+      ],
+      "coverage": "Representative automated contract slices only; not an exhaustive requirement or desktop acceptance map",
+      "passed": 56,
+      "ReleasePassed": 56,
+      "DebugPassed": 56
+    }
+  ],
+  "debug": "COMPLETE_PASSED_7449_FULL",
+  "allBCERequirementsCovered": false,
+  "desktopInputOrPhysicalDisplayProven": false,
+  "AFComplete": false,
+  "sourceMapping": "Actual declared class and methods; partial-class files do not inherit the whole class count",
+  "fullAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\full-verification.json",
+    "sha256": "7CB05DD36549DE0C25E3BB57945A74ECD04CFB45A2CA44ABF296D9036E3F30F7"
+  },
+  "debugTrx": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\FullRegression\\Debug\\runtime.trx",
+    "sha256": "931FC606558407468D006BE399C1B773AD01CE3542AAF14B8A3C2FCA2C475D42"
+  }
+}
