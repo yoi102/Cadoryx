@@ -1,5 +1,9 @@
 # 当前状态
 
+[当前视口004检查点](../capability-evidence/diagnostics/af-final87/direct-viewport004-checkpoint-verification.json)：54 项目 Release/Debug 均零警告、零错误；各发现7506项，保留原7496项；各526项专项通过、零失败/跳过。新增有限显示范围元数据、geometry3迁移与相机处理，并在退出X射线模式时通过已合格91的RefreshStyles恢复共享来源样式。原始几何包围盒保持，旧文件迁移不捏造有限范围。当前原生导入尚未接入新的范围检查器，所以PCB显示故障仍未修复；完整回归、真实窗口像素、模型和性能不由这批专项代验。
+
+[PCB修复源码接收](../capability-evidence/diagnostics/af-final87/sdk-pcb-repair-source-reception-verification.json)已独立核对3734份归档文件，其中469份Generator源码。下一步须将精确修复叠加到完整unit/copy基线，经过生成器、原生和消费者验证后再接入应用；生产依赖仍为Preview.91。SDK会话上一轮因额度停止，根会话接手已维护的生成流程，资源独占重新登记。当前清理Plan被手动锁在扫描前拒绝，未删除。A–F仍未完成。
+
 [反馈005构建失败](../capability-evidence/diagnostics/af-final87/direct-feedback005-build-failure.json)已保留：锁定还原0，Release核心构建0警告/1错误，新增测试把`missing.Names`误引用为`missing.AuthorNames`；全部54/Debug/专项未运行，整体Completed Failed。根已只修正这一个测试属性引用，旧冻结源不改；新006候选与授权另立，未把语法零错误当编译通过。
 
 [工程图缺字段新源码](../capability-evidence/diagnostics/af-final87/drawing-author-field-source-verification.json)已增加codec-owned authorJson位置/字段回执与当前配对契约核对后的HTTP重试提示；不自动补kind或任何身份。6源纯语法零错误，新增9方法/23语法行并入原协议partial类；原20类清单及原断言不变。尚未编译/发现/执行专项或模型复验，不改写模型004失败，下一步须单独Build/Focused资源窗口。

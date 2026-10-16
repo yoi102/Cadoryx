@@ -1,0 +1,20 @@
+// Inactive consumer until a newly qualified local SDK exposes the generated
+// ShapePresentationBounds API. This file is not compiled by the application.
+// Activate as a partial OcctGeometryBridge source, then call this from
+// StoreShape when building the GeometryAssetRef metadata. Include the call's
+// time in BoundsMs. Keep the existing GetBoundingBox result in Bounds.
+using Cadoryx.Db;
+using OcctSharp;
+
+namespace Cadoryx.Kernel.Occt;
+
+public static partial class OcctGeometryBridge
+{
+    private static CadPresentationBounds? InspectNativePresentationBounds(Shape shape)
+    {
+        var snapshot=ShapePresentationBounds.Inspect(shape);
+        if(!snapshot.HasUnboundedExtents)return null;
+        var value=new CadPresentationBounds(snapshot.FinitePart is {} box ? Bounds(box) : null,true);
+        value.Validate();return value;
+    }
+}

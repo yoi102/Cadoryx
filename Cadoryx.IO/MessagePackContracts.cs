@@ -102,7 +102,12 @@ public sealed record PackGeometry(
     [property: Key(5)] double Volume,
     [property: Key(6)] string? ContextHash,
     [property: Key(7)] string? Entry,
-    [property: Key(8)] PackSerializedGeometryReferences? SerializedReferences=null);
+    [property: Key(8)] PackSerializedGeometryReferences? SerializedReferences=null,
+    [property: Key(9)] PackPresentationBounds? PresentationBounds=null);
+
+[MessagePackObject]
+public sealed record PackPresentationBounds([property:Key(0)] double[]? Min,
+    [property:Key(1)] double[]? Max,[property:Key(2)] bool HasUnboundedExtents);
 
 [MessagePackObject]
 public sealed record PackSerializedGeometryReferences([property:Key(0)] string TableHash,[property:Key(1)] int SchemaVersion);

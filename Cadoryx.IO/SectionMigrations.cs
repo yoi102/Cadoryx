@@ -12,14 +12,16 @@ public sealed partial class CadSectionMigrationRegistry
     public static ImmutableDictionary<string,SectionFormat> CurrentFormats {get;}=new[]
     {
         new SectionFormat("document",60,"messagepack"),new("assembly-patterns",2,"messagepack"),new("datums",2,"messagepack"),new("parameters",3,"messagepack"),new("structure",3,"messagepack"),new("features",44,"messagepack"),new("engineering-review",1,"messagepack"),new("drawings",14,"messagepack"),
-        new("presentation",2,"messagepack"),new("geometry",2,"messagepack"),new("sketches",22,"messagepack"),new("sketch-expressions",4,"messagepack"),new("sketch-regions",3,"messagepack"),new("topology",1,"messagepack"),new("history",4,"messagepack"),new("history-queries",1,"messagepack"),new("feature-bindings",2,"messagepack"),new("external-parts",1,"messagepack")
+        new("presentation",2,"messagepack"),new("geometry",3,"messagepack"),new("sketches",22,"messagepack"),new("sketch-expressions",4,"messagepack"),new("sketch-regions",3,"messagepack"),new("topology",1,"messagepack"),new("history",4,"messagepack"),new("history-queries",1,"messagepack"),new("feature-bindings",2,"messagepack"),new("external-parts",1,"messagepack")
     }.ToImmutableDictionary(x=>x.Kind,StringComparer.Ordinal);
 
     public CadSectionMigrationRegistry(bool includeBuiltIns=true)
     {
         if(!includeBuiltIns)return;
-        RegisterStep("introduce-native-reference-tables",[new("geometry",1,"messagepack")],[CurrentFormats["geometry"]],input=>
-            [new(CurrentFormats["geometry"],MessagePackSections.UpgradeGeometryReferences(input["geometry"].Bytes))]);
+        RegisterStep("introduce-native-reference-tables",[new("geometry",1,"messagepack")],[new("geometry",2,"messagepack")],input=>
+            [new(new("geometry",2,"messagepack"),MessagePackSections.UpgradeGeometryReferences(input["geometry"].Bytes))]);
+        RegisterStep("introduce-finite-presentation-bounds",[new("geometry",2,"messagepack")],[CurrentFormats["geometry"]],input=>
+            [new(CurrentFormats["geometry"],MessagePackSections.UpgradeGeometryPresentationBounds(input["geometry"].Bytes))]);
         foreach(string kind in new[]{"document","structure","features","presentation"})
         {
             string k=kind;

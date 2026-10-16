@@ -67,6 +67,13 @@ internal static partial class MessagePackSections
         if(table.Items.Any(g=>g.SerializedReferences is not null))throw new InvalidDataException("Native references cannot appear under legacy geometry schema.");
         return bytes;
     }
+    internal static ReadOnlyMemory<byte> UpgradeGeometryPresentationBounds(ReadOnlyMemory<byte> bytes)
+    {
+        var table=Read<PackGeometryTable>(bytes);
+        // Old bounds do not prove a finite display domain. Preserve them and
+        // leave the new metadata unknown until native geometry is inspected.
+        return Serialize(table with{Items=table.Items.Select(g=>g with{PresentationBounds=null}).ToArray()});
+    }
     internal static ReadOnlyMemory<byte> UpgradeLocalFeatures(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.Recipe.Kind=="local-box-edge"))throw new InvalidDataException("Local feature in legacy schema.");

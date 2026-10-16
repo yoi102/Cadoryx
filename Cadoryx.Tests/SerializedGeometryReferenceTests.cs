@@ -34,7 +34,7 @@ public sealed class SerializedGeometryReferenceTests
             using(var graph=OcctGeometryBridge.ReadReferencedShape(geometry,scene.Assets))VerifyGraph(graph);
             await scene.Session.SaveAsync(new CadDocumentStorage(),path);
             var manifest=FormatEvolutionTests.Manifest(path);
-            Assert.Equal(2,manifest.Sections.Single(s=>s.Kind=="geometry").SchemaVersion);
+            Assert.Equal(3,manifest.Sections.Single(s=>s.Kind=="geometry").SchemaVersion);
             Assert.Contains("cadoryx.native-reference-tables.1",manifest.RequiredCapabilities);
             Assert.Contains(manifest.Assets,a=>a.Id==geometry.SerializedReferences.TableAssetId&&a.Format==AssetFormatPolicy.CurrentReferenceTable);
         }

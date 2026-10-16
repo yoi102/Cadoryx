@@ -43,8 +43,10 @@ public sealed partial class OcctViewport
         if(path is null||constructing||assemblyDatumSelection is not null||selectionKind is not null)return;
         var selected=entries.Values.Where(e=>OccurrenceDrag.Contains(path,e.Item.Path)).Select(e=>e.Item).ToArray();
         if(selected.Length==0)return;
-        var focus=selected.FirstOrDefault(i=>i.BodyId==focusBody)??
-            selected.OrderByDescending(i=>(i.Geometry.Bounds.Max-i.Geometry.Bounds.Min).Length).First();
+        var finite=selected.Where(i=>SceneEnvelope.PresentationBounds(i) is not null).ToArray();
+        if(finite.Length==0)return;
+        var focus=finite.FirstOrDefault(i=>i.BodyId==focusBody)??
+            finite.OrderByDescending(i=>{var b=SceneEnvelope.PresentationBounds(i)!.Value;return (b.Max-b.Min).Length;}).First();
         var bounds=SceneEnvelope.Measure([focus])!.Value;
         var center=(bounds.Min+bounds.Max)/2;
         try

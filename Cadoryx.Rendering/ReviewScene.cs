@@ -48,12 +48,14 @@ public sealed record SectionView(bool Enabled=false,SectionAxis Axis=SectionAxis
 
 public static class SceneEnvelope
 {
+    public static Bounds3d? PresentationBounds(SceneItem item)
+        =>item.Geometry.PresentationBounds is {} display?display.FinitePart:item.Geometry.Bounds;
     public static Bounds3d? Measure(IEnumerable<SceneItem> items)
     {
         var points=new List<Vector3d>();
         foreach(var item in items)
         {
-            var b=item.Geometry.Bounds;
+            if(PresentationBounds(item) is not {} b)continue;
             foreach(var x in new[]{b.Min.X,b.Max.X})foreach(var y in new[]{b.Min.Y,b.Max.Y})foreach(var z in new[]{b.Min.Z,b.Max.Z})
                 points.Add(item.WorldTransform.Apply(new(x,y,z)));
         }
@@ -76,7 +78,8 @@ public static class SceneEnvelope
     public static CadCamera FitVisible(CadCamera camera,IReadOnlyCollection<SceneItem> items)
     {
         if(Measure(items) is not {} bounds)throw new ArgumentException("The scene has no visible bodies.",nameof(items));
-        return FitVisible(camera,bounds,items.SelectMany(item=>Corners(item.Geometry.Bounds).Select(item.WorldTransform.Apply)));
+        return FitVisible(camera,bounds,items.SelectMany(item=>PresentationBounds(item) is {} b
+            ?Corners(b).Select(item.WorldTransform.Apply):Enumerable.Empty<Vector3d>()));
     }
     private static IEnumerable<Vector3d> Corners(Bounds3d bounds)
     {

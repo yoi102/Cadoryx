@@ -190,13 +190,33 @@ internal static partial class MessagePackSections
     private static CadAppearance A(PackAppearance a)=>new(a.Argb,a.ByLayer,a.PreserveSourceStyles);
     private static PackGeometry G(GeometryAssetRef g)=>new(g.AssetId.Sha256,g.Revision.Value,(int)g.Kind,
         [g.Bounds.Min.X,g.Bounds.Min.Y,g.Bounds.Min.Z],[g.Bounds.Max.X,g.Bounds.Max.Y,g.Bounds.Max.Z],g.VolumeMm3,g.Source?.ContextAssetId.Sha256,g.Source?.DefinitionEntry,
-        g.SerializedReferences is {} references?new(references.TableAssetId.Sha256,references.SchemaVersion):null);
+        g.SerializedReferences is {} references?new(references.TableAssetId.Sha256,references.SchemaVersion):null,
+        PackViewBounds(g.PresentationBounds));
+    private static PackPresentationBounds? PackViewBounds(CadPresentationBounds? value)=>value is null?null:new(
+        value.FinitePart is {} min ? [min.Min.X,min.Min.Y,min.Min.Z] : null,
+        value.FinitePart is {} max ? [max.Max.X,max.Max.Y,max.Max.Z] : null,value.HasUnboundedExtents);
+    private static CadPresentationBounds? UnpackViewBounds(PackPresentationBounds? value)
+    {
+        if(value is null)return null;
+        if((value.Min is null)!=(value.Max is null)||
+            (value.Min is not null&&(value.Min.Length!=3||value.Max!.Length!=3)))
+            throw new InvalidDataException("Malformed finite presentation bounds.");
+        Bounds3d? finite=null;
+        if(value.Min is {} min)
+        {
+            var max=value.Max!;
+            finite=new(new(min[0],min[1],min[2]),new(max[0],max[1],max[2]));
+        }
+        var result=new CadPresentationBounds(finite,value.HasUnboundedExtents);
+        result.Validate();return result;
+    }
     private static GeometryAssetRef G(PackGeometry g)
     {
         if(g.Min.Length!=3||g.Max.Length!=3||(g.ContextHash is null)!=(g.Entry is null))throw new InvalidDataException("Malformed geometry record.");
         return new(new(g.Hash),new(g.Revision),(BodyKind)g.Kind,new(new(g.Min[0],g.Min[1],g.Min[2]),new(g.Max[0],g.Max[1],g.Max[2])),g.Volume,
             g.ContextHash is {} hash?new XdeSourceRef(new(hash),g.Entry!):null,
-            SerializedReferences:g.SerializedReferences is {} references?new(new(references.TableHash),references.SchemaVersion):null);
+            SerializedReferences:g.SerializedReferences is {} references?new(new(references.TableHash),references.SchemaVersion):null,
+            PresentationBounds:UnpackViewBounds(g.PresentationBounds));
     }
     private static PackBody B(CadBody b)=>new(b.Id.Value,b.PartId.Value,b.Name,G(b.Geometry),b.Producer?.Value,b.LayerId.Value,A(b.Appearance),b.IsVisible,b.MaterialId?.Value);
     private static CadBody B(PackBody b)=>new(new(b.Id),new(b.Part),b.Name,G(b.Geometry),b.Producer is {} producer?new FeatureId(producer):null,new(b.Layer),

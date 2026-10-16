@@ -608,7 +608,16 @@ public sealed partial class OcctViewport : ICadViewport
         workGrid?.Dispose();workGrid=null;
         foreach(var presentation in originPresentations)presentation.Dispose();originPresentations.Clear();
         constructionGhost?.Dispose();constructionGhost=null;
-        viewer.FitAll();ShowWorkGrid();ShowOriginAxes();RefreshWorkGridScale();
+        var visible=entries.Values.Select(e=>e.Item).ToArray();
+        bool hasUnbounded=visible.Any(i=>i.Geometry.PresentationBounds?.HasUnboundedExtents==true);
+        if(hasUnbounded)
+        {
+            if(SceneEnvelope.Measure(visible) is not null)
+                RestoreCamera(SceneEnvelope.FitVisible(CaptureCamera(),visible));
+        }
+        else viewer.FitAll();
+        ShowWorkGrid();ShowOriginAxes();RefreshWorkGridScale();
+        if(hasUnbounded)viewer.Redraw();
         RefreshHandlesForCamera();CacheGraphicsState();
     }
     public void SetProjection(CadProjection projection)
@@ -674,6 +683,12 @@ public sealed partial class OcctViewport : ICadViewport
                 if(displayMode==CadDisplayMode.XRay||previous==CadDisplayMode.XRay)
                     ApplyDisplayAppearance(e.Presentation,e.Item,highlighted.Contains(key),displayMode);
             }
+            // Appearance overrides detach native source instances. Restore the
+            // shared presentations as well as their colors when leaving X-Ray.
+            // RefreshStyles retains exact selection owners and review overrides.
+            if(previous==CadDisplayMode.XRay&&displayMode!=CadDisplayMode.XRay)
+                foreach(var resource in entries.Values.Select(e=>e.Geometry).Distinct())
+                    resource.RestoreSharedSourceStyles();
             viewer.Redraw();mode=displayMode;
         }
         catch(Exception failure)
@@ -1005,6 +1020,10 @@ public sealed partial class OcctViewport : ICadViewport
         // BRep/XDE assets; resource ownership retains every boundary asset until pruning.
         public ViewerSource GetSharedSource(OcctViewer owner)
             =>sharedSource??=Label is {} label?owner.CreateSource(label):owner.CreateSource(Shape);
+        public void RestoreSharedSourceStyles()
+        {
+            if(sharedSource is {} source&&Label is {} label)source.RefreshStyles(label);
+        }
         public void Dispose()
         {
             Exception? failure=null;

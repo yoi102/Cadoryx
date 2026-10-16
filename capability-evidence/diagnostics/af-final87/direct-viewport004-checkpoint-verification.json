@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "state": "COMPLETED_PASSED_BUILD_DISCOVERY_TARGETED_ONLY",
+  "runId": "af-viewport-feedback-004",
+  "sourceFiles": 1708,
+  "projects": 54,
+  "configurations": [
+    {
+      "configuration": "Release",
+      "warnings": 0,
+      "errors": 0,
+      "discovered": 7506,
+      "targetedPassed": 526,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "configuration": "Debug",
+      "warnings": 0,
+      "errors": 0,
+      "discovered": 7506,
+      "targetedPassed": 526,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "original7496DiscoveryRetained": true,
+  "original437TargetedRetained": true,
+  "geometrySchema": 3,
+  "qualifiedSdk": "8.0.1-preview.91",
+  "independentAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-viewport-feedback-004\\additional-verification.json",
+    "sha256": "BDE8E16A677AF3D5DAB36ACD3535FFFF4AF66FF28AC4F7F905E06334591BE61A"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-viewport-feedback-004\\qualification.json",
+    "sha256": "2503B49EDC2A63940228DD97C1D9E1B23DA3BFC3D4576F3F5B3AE648EDEB20B9"
+  },
+  "resourceReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-viewport-feedback-004-heavy-return.json",
+    "sha256": "2485BF8120F2B118AFE77A16E3D47E28F36CD824FDEA9402A257B5A81F893618"
+  },
+  "notRun": [
+    "FullRegression",
+    "Provider",
+    "Renderer pixels",
+    "PCB repair display",
+    "Window/performance/exchange acceptance"
+  ],
+  "cleanup": "Plan refused by manual cleanup lock before scan; no Verify/Apply/deletion",
+  "AFComplete": false
+}

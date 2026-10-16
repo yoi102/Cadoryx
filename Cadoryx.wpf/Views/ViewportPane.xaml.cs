@@ -225,7 +225,8 @@ public partial class ViewportPane
         if(scene.Items.Length<300||viewport.VisibleBodyCount!=0)
         {viewport.SetScene(scene);if(fit)viewport.FitAll();return;}
         viewport.BeginProgressiveScene(scene);
-        if(fit)viewport.RestoreCamera(SceneEnvelope.FitVisible(viewport.CaptureCamera(),scene.Items));
+        if(fit&&SceneEnvelope.Measure(scene.Items) is not null)
+            viewport.RestoreCamera(SceneEnvelope.FitVisible(viewport.CaptureCamera(),scene.Items));
         int version=sceneLoadVersion;
         _=ContinueSceneLoadAsync(viewport,scene,version);
     }
