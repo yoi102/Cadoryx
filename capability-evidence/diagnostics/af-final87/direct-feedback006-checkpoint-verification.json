@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "state": "FEEDBACK006_BUILD_FOCUSED_CHECKPOINT_COMPLETED_PASSED_AND_RETURNED",
+  "runId": "af-feedback-006",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\qualification.json",
+    "sha256": "D70719619CE4E981F7FEF1BE8915C9A88B81E968836DCCAC2368EAAF7B3F61FC"
+  },
+  "registration": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-feedback-006.json",
+    "sha256": "7FC3889FA1B5249FB9CD5C373B338D5042B8EF9887A7BFEFB049BA9DC7916320"
+  },
+  "formalReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-feedback-006-heavy-return.json",
+    "sha256": "B2A2AA63F804A30AA4C62D211B569EE743857646E448C4BDBBCE43141FE661A0"
+  },
+  "recordedBeforeReturnIdleObservation": {
+    "sha256": "761F28773F9A8342B3E114CAC5FC32A4FB7C601DB6BD68AA25B2EC9A409975EC",
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-feedback-006-idle-consumers.json"
+  },
+  "retainedReplayRefs": 135,
+  "releasePassed": 435,
+  "debugPassed": 435,
+  "original412Retained": true,
+  "newRows": 23,
+  "projectsEachConfiguration": 54,
+  "compilerWarnings": 0,
+  "compilerErrors": 0,
+  "cleanup": {
+    "plan": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\checkpoint-cleanup.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "result": "MANUAL_LOCK_REFUSED_BEFORE_SCAN",
+    "verify": false,
+    "apply": false,
+    "deleted": false
+  },
+  "fullRegressionOfThisSource": "NOT RUN",
+  "modelOfThisSource": "NOT RUN",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

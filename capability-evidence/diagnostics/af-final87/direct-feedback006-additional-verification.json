@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "state": "ROOT_FEEDBACK006_ORIGINAL412_PLUS23_AND_TRX_IDENTITIES_VERIFIED",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\preparation.json",
+    "sha256": "11153856EFE5B5FC1361FF237CC2CED7DEF2F6DEA2990C6F1F5B96002995B8C2"
+  },
+  "focusedAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\focused-verification.json",
+    "sha256": "60C3DDBB4D37C856C67D7E0F9469BD18C5EE6E43DA9832786E1F993C57F83AAB"
+  },
+  "originalTestSourceFilesUnchangedExceptPartialDeclaration": 298,
+  "newTestSource": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-feedback-006\\source\\Cadoryx.Tests\\AgentToolRetryAuthorFieldsTests.cs",
+    "sha256": "2CCC1BC8F340DC9544A8BAF514692E236068B86C51AC5EF5D3EF0B0581F88D0C"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "old412NamesAndMultiplicityRetained": true,
+      "original20ClassesRetained": true,
+      "passed": 435,
+      "failed": 0,
+      "skipped": 0,
+      "newRows": 23,
+      "newMethods": [
+        "MissingRootOrNestedAuthorFieldReportsItsLocationWithoutEditing",
+        "IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics",
+        "OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields",
+        "PreCancelledRequestsDoNotProduceAuthorAdvice",
+        "CodecKeepsTheExactArgumentExceptionAndArrayElementPointer",
+        "OnlyAnExplicitCallerRepairCanCreateTheSheetAndUndoStillRestoresTheInput",
+        "ActualPairedContractAndMissingFieldReachTheNextHttpToolDescription",
+        "MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract",
+        "AttachedFieldSchemasCannotReplaceTheActualReadOnlyContract"
+      ],
+      "newNamesAndMultiplicity": {
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.ActualPairedContractAndMissingFieldReachTheNextHttpToolDescription(nested: False)": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.ActualPairedContractAndMissingFieldReachTheNextHttpToolDescription(nested: True)": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.AttachedFieldSchemasCannotReplaceTheActualReadOnlyContract": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.CodecKeepsTheExactArgumentExceptionAndArrayElementPointer": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics(fault: \"document\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics(fault: \"owner\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics(fault: \"state\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"invented-field\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"no-contract\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"present-field\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"previous-turn\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"prose-only\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"unpaired-contract\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"wrong-contract-type\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"wrong-pointer\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingRootOrNestedAuthorFieldReportsItsLocationWithoutEditing(nested: False)": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingRootOrNestedAuthorFieldReportsItsLocationWithoutEditing(nested: True)": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OnlyAnExplicitCallerRepairCanCreateTheSheetAndUndoStillRestoresTheInput": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields(fault: \"duplicate\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields(fault: \"invalid-enum\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields(fault: \"null\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields(fault: \"unknown\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.PreCancelledRequestsDoNotProduceAuthorAdvice": 1
+      },
+      "definitionExecutionEntryTriplesVerified": 435,
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-006\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "A317E04041E1FCDA26E564EAFF3965908A8F3B1F89453E07D14C5967B00D6FCA"
+      },
+      "baselineDiscovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\Focused\\Release.json",
+        "sha256": "1093ABA8FD8D02E660CA897DA14AF8178CE3D03520818F155D90A1A4F93F4BE6"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\Focused\\Release.json",
+        "sha256": "1998238248F28ADF1B374DEAA324943A8B19781C5EB0A5A5B6F6CFFD7E356CE6"
+      },
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\Focused\\Release\\runtime.trx",
+        "sha256": "A21AD4EA119CBAC0F7A4B1B0D3E4A013825560AD4E374B06794FD356656C7EEE"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "old412NamesAndMultiplicityRetained": true,
+      "original20ClassesRetained": true,
+      "passed": 435,
+      "failed": 0,
+      "skipped": 0,
+      "newRows": 23,
+      "newMethods": [
+        "MissingRootOrNestedAuthorFieldReportsItsLocationWithoutEditing",
+        "IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics",
+        "OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields",
+        "PreCancelledRequestsDoNotProduceAuthorAdvice",
+        "CodecKeepsTheExactArgumentExceptionAndArrayElementPointer",
+        "OnlyAnExplicitCallerRepairCanCreateTheSheetAndUndoStillRestoresTheInput",
+        "ActualPairedContractAndMissingFieldReachTheNextHttpToolDescription",
+        "MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract",
+        "AttachedFieldSchemasCannotReplaceTheActualReadOnlyContract"
+      ],
+      "newNamesAndMultiplicity": {
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.ActualPairedContractAndMissingFieldReachTheNextHttpToolDescription(nested: False)": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.ActualPairedContractAndMissingFieldReachTheNextHttpToolDescription(nested: True)": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.AttachedFieldSchemasCannotReplaceTheActualReadOnlyContract": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.CodecKeepsTheExactArgumentExceptionAndArrayElementPointer": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics(fault: \"document\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics(fault: \"owner\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.IdentityAndOwnerGuardsStillPrecedeAuthorDiagnostics(fault: \"state\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"invented-field\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"no-contract\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"present-field\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"previous-turn\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"prose-only\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"unpaired-contract\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"wrong-contract-type\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingFieldAdviceNeedsBothOriginalJsonAndTheCurrentPairedContract(fault: \"wrong-pointer\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingRootOrNestedAuthorFieldReportsItsLocationWithoutEditing(nested: False)": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.MissingRootOrNestedAuthorFieldReportsItsLocationWithoutEditing(nested: True)": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OnlyAnExplicitCallerRepairCanCreateTheSheetAndUndoStillRestoresTheInput": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields(fault: \"duplicate\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields(fault: \"invalid-enum\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields(fault: \"null\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.OtherAuthorRejectionsAreNotMisclassifiedAsMissingFields(fault: \"unknown\")": 1,
+        "Cadoryx.Tests.AgentToolRetryProtocolTests.PreCancelledRequestsDoNotProduceAuthorAdvice": 1
+      },
+      "definitionExecutionEntryTriplesVerified": 435,
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-006\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "B9C123969B8B7E0269DD3A3A78624F8681A855D0B0D0819A548D15C4DFDB052C"
+      },
+      "baselineDiscovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\Focused\\Debug.json",
+        "sha256": "6B4808FE7EBEDB1B60AB374EEEFC2DED6CF5C513AEF4E409BE815427A555C762"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\Focused\\Debug.json",
+        "sha256": "C37B7D951BB435732E77285C983B5BAFF0CE4F501288058CD9A2E6B9C410C9E8"
+      },
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\Focused\\Debug\\runtime.trx",
+        "sha256": "579CD0A8C70E608D9297ABCA4C368C8581EEA8C0FD2A442035BAAFC4B2FBC539"
+      }
+    }
+  ],
+  "fullRegressionReplayed": false,
+  "modelReplayed": false,
+  "AFComplete": false,
+  "oldArtifactsAccessed": false
+}

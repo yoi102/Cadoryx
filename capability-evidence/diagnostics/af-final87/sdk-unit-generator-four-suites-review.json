@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "state": "ROOT_INDEPENDENT_GENERATOR_FOUR_TRX_AND_TERMINAL_REVIEW_ONLY",
+  "report": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\generator-four-suites-validation1.json",
+    "sha256": "EE321BD391462FA3EE8CAB49FF4848A6445460B3109B2BD4CDE4C82869879096"
+  },
+  "originalFailedTrx": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification1\\generator-release1\\generator.trx",
+    "sha256": "3E74BDA687172B40008174D928A6542C5F49A57D7387BF908759F35C3B3E8F20"
+  },
+  "originalFailedOutcomePreserved": "504 passed / 1 failed",
+  "configurations": [
+    {
+      "workspace": "Main",
+      "configuration": "release",
+      "passed": 505,
+      "failed": 0,
+      "skipped": 0,
+      "original505NamesAndMultiplicityRetained": true,
+      "definitionExecutionEntryTriplesVerified": 505,
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\generator-release1\\generator.trx",
+        "sha256": "0AAEEE99EC8FC7BFE21E7F667D49C0BED9E5DE20ABC2FA2DD2ADD2ECCB1FAB03"
+      },
+      "commands": [
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\main-generator-build-release1-exit.json",
+          "sha256": "7AED3911AA0844D87600C9D347FF07EC47BAEF3787BF8B5AA5763D349AEFC39B"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\main-generator-build-release1.log",
+          "sha256": "497FF966CEA744D19142CB8EB38545E2B33E53F389A386F1C9A938E8C66A9D3E"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\main-generator-test-release1-exit.json",
+          "sha256": "3D4947C04335C2BC589DAF72D74308E14B542CE63615DA33C077E19D0AFDDD37"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\main-generator-test-release1.log",
+          "sha256": "94DEE06595027B0CEA6F9CD959019066DAFBAD4D404CABFE5D01D9D90BD1A9B7"
+        }
+      ]
+    },
+    {
+      "workspace": "Main",
+      "configuration": "debug",
+      "passed": 505,
+      "failed": 0,
+      "skipped": 0,
+      "original505NamesAndMultiplicityRetained": true,
+      "definitionExecutionEntryTriplesVerified": 505,
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\generator-debug1\\generator.trx",
+        "sha256": "53D877D8D624C0A9982E4166850CF5C6076A05D7FAEDDEAD345927A4F9171571"
+      },
+      "commands": [
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\main-generator-build-debug1-exit.json",
+          "sha256": "B227DF98E00F7D09C7CCC051BF49F135147DA8449C6C399391C27BE12D94C0BE"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\main-generator-build-debug1.log",
+          "sha256": "8A8918143D37728A62BA4C30555EF2178DF57F488F53F9247E65674AA6E81794"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\main-generator-test-debug1-exit.json",
+          "sha256": "277FE454CEEFDE0EC3B2EE5D4811558882CD30152FAED5CCEB4CA809FC87EC47"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\main-generator-test-debug1.log",
+          "sha256": "BBAE91F409F700BD4CF704FEE64F1CB0A1EBCE3E910BF843C9A3C19A754D1CBA"
+        }
+      ]
+    },
+    {
+      "workspace": "Cold",
+      "configuration": "release",
+      "passed": 505,
+      "failed": 0,
+      "skipped": 0,
+      "original505NamesAndMultiplicityRetained": true,
+      "definitionExecutionEntryTriplesVerified": 505,
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-release1\\generator.trx",
+        "sha256": "F5FCC1307DF00E09E2509AF3B7DD72E477A0B21A9CCEEA080C336B96D0E0D290"
+      },
+      "commands": [
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-build-release1-exit.json",
+          "sha256": "8406514465F65AB47ABDF6010F8E86D7CEC3AD96CFEAFD3DFCED0C39050EA02A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-build-release1.log",
+          "sha256": "A820D20741E0DD2BC4ED1227C65DA556CE5FC234555432671E117A8657CE62CB"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-test-release1-exit.json",
+          "sha256": "B706E52A80716DFAF835E0A763BF0F95C8AAEE492F14A15B873D29872B7F0B6A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-test-release1.log",
+          "sha256": "DE27A1263CB2336D69263979A042CAD6128446D7E71F10D90037E63FE2FE9D13"
+        }
+      ]
+    },
+    {
+      "workspace": "Cold",
+      "configuration": "debug",
+      "passed": 505,
+      "failed": 0,
+      "skipped": 0,
+      "original505NamesAndMultiplicityRetained": true,
+      "definitionExecutionEntryTriplesVerified": 505,
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-debug1\\generator.trx",
+        "sha256": "EA129F37F7724BAAE713C438970A69CD763656DAE76360438B77A1A05F1D44EB"
+      },
+      "commands": [
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-build-debug1-exit.json",
+          "sha256": "26DB6636431647E9D4B9705D097DE812496FD792D0BA29FE329347157A5BFECD"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-build-debug1.log",
+          "sha256": "B0951EA679E834F0F4B21494BA9C70BE253E378BB9BA9E593DBA884CEEDE2A92"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-test-debug1-exit.json",
+          "sha256": "6FFAB838E0E496662087E9E5C6A977FDE738FB82E1D74E79E4D65AA5F4ACE9B5"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-full-qualification2\\cold-generator-test-debug1.log",
+          "sha256": "E5165EEAF13568C1765E17A75C927FAECF0301B8287F06FEBB6F57400341937A"
+        }
+      ]
+    }
+  ],
+  "fullSdkQualified": false,
+  "actualHeaderAst": "NOT RUN",
+  "nativeRuntimePackages": "NOT RUN",
+  "newerSourceFreezeNotTestedByTheseTrx": true,
+  "AFComplete": false,
+  "oldCadoryxArtifactsAccessed": false
+}
