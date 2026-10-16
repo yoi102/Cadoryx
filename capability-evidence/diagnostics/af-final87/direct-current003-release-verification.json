@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "state": "CURRENT003_RELEASE7439_ACTUAL_TRX_NATIVE62_VERIFIED_DEBUG_STILL_RUNNING",
+  "runId": "af-current-003",
+  "configuration": "Release",
+  "executed": 7439,
+  "passed": 7439,
+  "deferredOriginalExact24NotPassed": true,
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\preparation.json",
+    "sha256": "A39AEEC7A8CA537A021EA52B214A6A8597245C5144F54CE1E4C22DA180B10FD0"
+  },
+  "trx": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\Release\\runtime.trx",
+    "sha256": "AA82330FAB8415457710EC9EC6EF590AD92BBCD31BFE407691ACBA4223C76B67"
+  },
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Release-exit.json",
+    "sha256": "27E44A4BAE43737F6825A5282313E151A698B4F717C0A10995B4A05946A42633"
+  },
+  "actualNative": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Release-actual-native.json",
+    "sha256": "0F9C4E08AF457B79242F379C7CAD8D60D8DDA91E178E8AA6EF9D8BE41F24CACE"
+  },
+  "releaseActualTesthostPid": 48736,
+  "bothConfigurationsComplete": false,
+  "AFComplete": false
+}

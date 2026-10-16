@@ -1,5 +1,9 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 [当前生成器单位写入源码接收](../capability-evidence/diagnostics/af-final87/sdk-current-unit-source-review.json)已保留SDK六个维护/测试输入并独立核对：原21 operations、63 supports逐项保持，只新增第64个精确setter依赖；native/managed模板保留完整原文本前缀，四个reader输入与真实93快照字节相同。新增接口复用已有owner/domain及父作者命令的Atomic，仅写文档根单位属性，不缩放几何或设置全局单位。四份OCCT原始源码已固定；根未独立比较安装header，生成器执行、构建、Runtime/native、完整Main/Cold和新14包/消费者均NOT RUN，候选版本尚未分配。原92失败、93缺setter及BSpline owner门禁分别保留，源码接收不替代F4显式单位实测。
+
+2026-10-16 新[Preview.93实包单位缺口复核](../capability-evidence/diagnostics/af-final87/sdk93-unit-api-gap-review.json)：根独立核对冻结14包摘要、13个托管包入口与反射程序集字节，以及native包84个DLL目录项和bridge摘要。实际`XdeMetadataContext`公开9个实例方法，含`ReadLengthUnit()`，没有`SetLengthUnit(double)`；反射进程未加载OCCT/bridge。84不是应用当前91的62，不混作加载证明；根未重算84个native入口全部摘要或重跑PE导出审计。93没有已有文档单位setter资格，92的部分Release/失败不能转给93。SDK会话已接手准备生成器输入及独立资格，当前仅source/light，不能与根当前003全量并行重作业。生产仍91，显式单位消费者未运行，原unknown/PMI损失保持，不计F4完成。旧artifacts草稿不读取、不假定仍存在；后续须在G盘重新冻结受控源码和模型。
+
 2026-10-16 实际材料检查已[独立审计](../capability-evidence/diagnostics/f4-material91/verification.json)：精确local91两配置构建无警告/错误，各5项控制通过；源XBF→写出STEP、写出STEP→FreeCAD返回、源XBF→返回三段各5个叶实例均找到一对一双向材料匹配，体积差绝对容差1e-7，actual62/managed13逐一匹配。改名重排可通过，等体积平移、等体积改形、重复实例数量不同都拒绝。**这是原生坐标的实体材料多重集证据**，源XCAF单位仍unknown、返回PMI各1→0、原层级变化保持；不证明持久身份、物理单位、面色或完整交换等价。下方“源码未编译”是先前时点记录。
 
 2026-10-16 源码准备：`ExchangeOccurrenceProbe` 新增 `compare-material` 和 `material-controls`。前者对所有叶实例的每一对形体计算两个方向的真实 Boolean 差集，按原生坐标体积绝对容差 1e-7 建立一对一材料匹配，保留重复实例数量；不依据名称、顺序、最近体积或面索引猜测身份。异常保留 NotComparable，非实体不当作空差集。五项控制覆盖原样、改名重排、等体积平移、等体积改形、重复实例数量不同。源码尚未编译或运行，不能证明当前往返几何一致；即使材料匹配，也不证明物理单位、层级、共享、样式、PMI或持久身份。SDK92当前仍在独立资格门禁，应用继续local91；原失败结果保持。

@@ -4,7 +4,7 @@
 
 `prepare_direct_window.py`、`run-direct-window.ps1` 和 `audit_direct_window.py` 分别负责固定意图、运行单项和独立检查结果。D6绑定原平面/球面/柱面正负六夹具、创建/编辑和三语言的原有序36项，confirm/cancel/close历史分配保持。From独立使用本候选真实测试产生的Bézier/BSpline两份 `span.cadoryx`，按三语言、三关闭路由和创建/编辑组成36项。二者不能互相代验；From结果中的label为文件stem `span`，曲面类型另由意图和精确夹具摘要区分。
 
-当前只准备了 `af-d6-window-001`：父候选 `af-current-003`、宿主 `af-window-hosts-003`、新夹具 `af-d6-fixtures-002`、恢复 `af-recovery-001`，模型复验计划绑定 `af-provider-003`。模型作业尚未运行，六个新模型尚未生成，宿主尚未编译，36项窗口均未开始。From003需等待当前Release真实终态及两份产品文档，不能从旧候选继承。
+当前D6运行源准备为 `af-d6-window-001`：父候选 `af-current-003`、宿主 `af-window-hosts-003`、新夹具 `af-d6-fixtures-002`、恢复 `af-recovery-001`，模型复验计划绑定 `af-provider-003`。模型作业尚未运行，六个新模型尚未生成，宿主尚未编译，36项窗口均未开始。From宿主 `af-from-window-003` 和独立运行 `af-from-window-cases-001` 已绑定本次实际Release7439终态、PID48736产生的两份产品文档，原观察器/项目字节与前轮保持，两个Plan通过；尚未编译或运行，不能从旧候选继承通过。当前Debug完整回归仍在运行。
 
 运行前必须取得父候选两配置完整回归、同父候选原工程图和工作区场景的真实终态、恢复24及主壳36原断言通过、对应实际宿主及夹具资格。诚实的模型失败允许继续诊断窗口，但保留失败，不能据窗口通过宣称F通过。每次新Window作业还要取得SDK明确交回的准确run/stage记录，并确认消费者空闲；不能复用Build、FullRegression、Provider或Recovery回执。
 

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "state": "CURRENT003_ACTUAL_RELEASE_FIXTURE2_AND_FROM36_HOST_RUNTIME_SOURCE_PREPARED_NOT_COMPILED",
+  "parentRunId": "af-current-003",
+  "parentRelease": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\release-verification.json",
+    "sha256": "9A101038357BCE6A97A55C43BE213A0F4AFE55645CFF735E1A9B0B1141D0E8B1"
+  },
+  "hostRunId": "af-from-window-003",
+  "hostPreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-003\\from-host-preparation.json",
+    "sha256": "7F347C201CF783A480F7EC2A890C497E7617BE5BA563EEA8DCE05C2ED9AE91EC"
+  },
+  "originalSourcePreparation": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-003\\source-preparation.json",
+    "sha256": "69A2366FF4B629941D0E3FC77406BBAEA42C9B2D8E03C1CB1DF5C4F6434FD2B7"
+  },
+  "hostPlan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-003\\plan.log",
+    "sha256": "46D5A993FD8AC39F5240531A1D9570F5F7A3CFBADA5BA046ABE99AD7DCB42649"
+  },
+  "runtimeRunId": "af-from-window-cases-001",
+  "runtimePreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-cases-001\\window-preparation.json",
+    "sha256": "80171525ACCD411CDBB27A5287620DD1E48ADF97AF6C02E967FE57B51D1BB5FD"
+  },
+  "runtimePlan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-cases-001\\plan.log",
+    "sha256": "2F10F3364FFDEDB803121BD3F2FAC24D7EEC6987DBAABFC8EAB1204CB1F74CA2"
+  },
+  "fixtures": [
+    {
+      "surface": "Bezier",
+      "fixture": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Release-from-product\\0-False-False-607b94bc16d94f0ca856b6231a434c09\\span.cadoryx",
+        "sha256": "4EF1103A92BBDD0206BA7183ECFDD360CD097F806EAEA04940E61CDCA7321DBA"
+      },
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Release-from-product\\0-False-False-607b94bc16d94f0ca856b6231a434c09\\result.json",
+        "sha256": "3529883EDDC3AB4FE19C0E5F4795127BC63E613A30E53D041CEFEBD09E7ADA0F"
+      },
+      "extendedControls": "PASS"
+    },
+    {
+      "surface": "BSpline",
+      "fixture": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Release-from-product\\0-True-False-dbb4ee35598c40e2a284111b72bbfa98\\span.cadoryx",
+        "sha256": "24CD57EEA454CCF6DCA19506913E0BFB4E5ADAA5BCD9A5603B402696173F64A8"
+      },
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\FullRegression\\full-Release-from-product\\0-True-False-dbb4ee35598c40e2a284111b72bbfa98\\result.json",
+        "sha256": "6B23621660079F28AF3AB90CBA54C525B207CABA9965CF6DC5E963208348EA23"
+      },
+      "extendedControls": "NOT RUN"
+    }
+  ],
+  "matrixCount": 36,
+  "actualFixtureProducerPid": 48736,
+  "generatedSources": [
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-003\\WindowHost.cs",
+      "sha256": "9531D63CAE33FF929F259ADD6622B42067368BD4F3EF0ECA277F90AC728E682C"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-003\\WindowHost.csproj",
+      "sha256": "A6F66DA70EFC5E756896479FF2F8A86669E822253F531634D6266A24576E345A"
+    }
+  ],
+  "sameObserverAndProjectBytesAsEarlierPrepared": true,
+  "readinessSeconds": 30,
+  "deadlineSeconds": 300,
+  "bothParentFullStillRequired": true,
+  "compiled": false,
+  "nativeStarted": false,
+  "windowStarted": false,
+  "wholeImagesReviewed": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

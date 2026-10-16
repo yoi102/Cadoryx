@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "state": "ROOT_CURRENT_UNIT_GENERATOR_SOURCE_INPUTS_RECEIVED_NOT_GENERATED_OR_QUALIFIED",
+  "preparation": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\preparation1.json",
+    "sha256": "C9E5ADFE4057F9FB5C87B5CB7554028C300F36B861D1F6FE96B6CDD084AD9C53"
+  },
+  "inputs": [
+    {
+      "logicalPath": "OcctSharp/src/OcctSharp.Generator/Emission/xde-metadata-workspaces-native.txt",
+      "source": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\inputs\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\xde-metadata-workspaces-native.txt",
+        "sha256": "1D8749EA1666BC53EBCD1240E34AE9C9BB412B427ABB58DC9F0D74E6EA718B88"
+      },
+      "copy": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\sdk-current-unit-source-001\\inputs\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\xde-metadata-workspaces-native.txt",
+        "sha256": "1D8749EA1666BC53EBCD1240E34AE9C9BB412B427ABB58DC9F0D74E6EA718B88"
+      }
+    },
+    {
+      "logicalPath": "OcctSharp/src/OcctSharp.Generator/Emission/xde-metadata-workspaces-managed.txt",
+      "source": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\inputs\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\xde-metadata-workspaces-managed.txt",
+        "sha256": "14798F017FCED7E957F7D64FC00C7FD65286DC699A280122977EFD68B57792E3"
+      },
+      "copy": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\sdk-current-unit-source-001\\inputs\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\xde-metadata-workspaces-managed.txt",
+        "sha256": "14798F017FCED7E957F7D64FC00C7FD65286DC699A280122977EFD68B57792E3"
+      }
+    },
+    {
+      "logicalPath": "OcctSharp/src/OcctSharp.Generator/Transformation/xde-metadata-workspaces-operation-contracts.json",
+      "source": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\inputs\\OcctSharp\\src\\OcctSharp.Generator\\Transformation\\xde-metadata-workspaces-operation-contracts.json",
+        "sha256": "FA54EAE65EA776EA5962ED71126A49DF025989FBD7004CB6C16A762465E0E90F"
+      },
+      "copy": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\sdk-current-unit-source-001\\inputs\\OcctSharp\\src\\OcctSharp.Generator\\Transformation\\xde-metadata-workspaces-operation-contracts.json",
+        "sha256": "FA54EAE65EA776EA5962ED71126A49DF025989FBD7004CB6C16A762465E0E90F"
+      }
+    },
+    {
+      "logicalPath": "OcctSharp/tests/OcctSharp.Generator.Tests/XdeLengthUnitAuthoringContractTests.cs",
+      "source": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\inputs\\OcctSharp\\tests\\OcctSharp.Generator.Tests\\XdeLengthUnitAuthoringContractTests.cs",
+        "sha256": "EB7F20AE3F58464DFC8ECD31072407E2F3FB36B2535A5972BE9AD740869D8E89"
+      },
+      "copy": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\sdk-current-unit-source-001\\inputs\\OcctSharp\\tests\\OcctSharp.Generator.Tests\\XdeLengthUnitAuthoringContractTests.cs",
+        "sha256": "EB7F20AE3F58464DFC8ECD31072407E2F3FB36B2535A5972BE9AD740869D8E89"
+      }
+    },
+    {
+      "logicalPath": "OcctSharp/tests/OcctSharp.Runtime.Tests/GeneratedXdeLengthUnitAuthoringTests.cs",
+      "source": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\inputs\\OcctSharp\\tests\\OcctSharp.Runtime.Tests\\GeneratedXdeLengthUnitAuthoringTests.cs",
+        "sha256": "830001DBC7253B0887E610D1721D79F482907FE22EF08A6C26C6DAE41FC85EEB"
+      },
+      "copy": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\sdk-current-unit-source-001\\inputs\\OcctSharp\\tests\\OcctSharp.Runtime.Tests\\GeneratedXdeLengthUnitAuthoringTests.cs",
+        "sha256": "830001DBC7253B0887E610D1721D79F482907FE22EF08A6C26C6DAE41FC85EEB"
+      }
+    },
+    {
+      "logicalPath": "OcctSharp/tools/GeneratedMigrationRound/d8_authored_unit_native_qualification.cpp",
+      "source": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\inputs\\OcctSharp\\tools\\GeneratedMigrationRound\\d8_authored_unit_native_qualification.cpp",
+        "sha256": "075A3B57B1DC46BB73F5C49DC6B526077342253BB85B135BF95C4331073848B4"
+      },
+      "copy": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\sdk-current-unit-source-001\\inputs\\OcctSharp\\tools\\GeneratedMigrationRound\\d8_authored_unit_native_qualification.cpp",
+        "sha256": "075A3B57B1DC46BB73F5C49DC6B526077342253BB85B135BF95C4331073848B4"
+      }
+    }
+  ],
+  "originalOperationsUnchanged": 21,
+  "originalSupportsUnchanged": 63,
+  "newSupportsTotal": 64,
+  "newSupportingOperation": {
+    "stableId": "c:@S@XCAFDoc_DocumentTool@F@SetLengthUnit#&1$@N@opencascade@S@handle>#$@S@TDocStd_Document#d#S",
+    "nativeName": "XCAFDoc_DocumentTool::SetLengthUnit",
+    "signature": "XCAFDoc_DocumentTool::SetLengthUnit: void (const occ::handle<TDocStd_Document> &, const double)",
+    "guard": "AXDocumentMetadata",
+    "reason": "Reuse the already Emitted exact setter on the existing identity-checked owner inside its author command; scalar document root attribute only, no geometry scaling or raw owner escape."
+  },
+  "templatePrefixes": [
+    {
+      "original": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\xde-metadata-workspaces-native.txt",
+        "sha256": "3C7FD7A676791285C90F2E9F9D3B278EE7031DD6895DFF0A6D80D5FEE332BC2C"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\sdk-current-unit-source-001\\inputs\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\xde-metadata-workspaces-native.txt",
+        "sha256": "1D8749EA1666BC53EBCD1240E34AE9C9BB412B427ABB58DC9F0D74E6EA718B88"
+      },
+      "completeOriginalTextPrefixRetained": true,
+      "comparison": "Universal newline text; both raw byte hashes pinned separately"
+    },
+    {
+      "original": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\xde-metadata-workspaces-managed.txt",
+        "sha256": "72966C4A18E43D9308E4A17EC6D344A5426F37F4094E51B8B44623381C339232"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\sdk-current-unit-source-001\\inputs\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\xde-metadata-workspaces-managed.txt",
+        "sha256": "14798F017FCED7E957F7D64FC00C7FD65286DC699A280122977EFD68B57792E3"
+      },
+      "completeOriginalTextPrefixRetained": true,
+      "comparison": "Universal newline text; both raw byte hashes pinned separately"
+    }
+  ],
+  "readerFourExact93InputsUnchanged": [
+    {
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\restored-document-length-unit-contract.json",
+        "sha256": "96423231815A44AD443560A8EC5BADC244A4E46AAA97D5F2BAB12B07791B5B73"
+      },
+      "original93": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\restored-document-length-unit-contract.json",
+        "sha256": "96423231815A44AD443560A8EC5BADC244A4E46AAA97D5F2BAB12B07791B5B73"
+      }
+    },
+    {
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\restored-document-length-unit-managed.txt",
+        "sha256": "75C9FACD538A153C531D98EBD0ED01B55D5F4DB274B1339FF4CF299CB81F37B7"
+      },
+      "original93": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\restored-document-length-unit-managed.txt",
+        "sha256": "75C9FACD538A153C531D98EBD0ED01B55D5F4DB274B1339FF4CF299CB81F37B7"
+      }
+    },
+    {
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\restored-document-length-unit-native.txt",
+        "sha256": "9BE1DCD97874F9EC692CF910D0ED167674375724FE3D496ECCF8502A49404CAE"
+      },
+      "original93": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\restored-document-length-unit-native.txt",
+        "sha256": "9BE1DCD97874F9EC692CF910D0ED167674375724FE3D496ECCF8502A49404CAE"
+      }
+    },
+    {
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\restored-document-length-unit-prerequisites.json",
+        "sha256": "AB4733151147D058EF05CA98379D49288695B84ECEE5D3718A55640DC3E16066"
+      },
+      "original93": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\restored-document-length-unit-prerequisites.json",
+        "sha256": "AB4733151147D058EF05CA98379D49288695B84ECEE5D3718A55640DC3E16066"
+      }
+    }
+  ],
+  "pinnedOcctSdkSourceFiles": [
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\sdk\\XCAFDoc_DocumentTool.hxx",
+      "sha256": "DDEBA4B93F78B6563A71DF2573ED909ADC17F7CAF5CDCA7687E09CBCD1418A6F"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\sdk\\XCAFDoc_DocumentTool.cxx",
+      "sha256": "F2AAF46C237B4BA31E9BC93A7D32BDF538AFE35BFAD0F5DE86E144E026DD0AFE"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\sdk\\XCAFDoc_LengthUnit.hxx",
+      "sha256": "A564ADC5908A6BF8C8CE4AF1840338B39A579E5C9EEFDE885BA2C24AFA731755"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\sdk\\XCAFDoc_LengthUnit.cxx",
+      "sha256": "3949EA649C622EF97738C866A7FF7FECC7998F860F0254C73F3E2359EF4CA3C3"
+    }
+  ],
+  "installedHeadersIndependentlyCompared": false,
+  "qualificationPlan": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\authored-unit-current-source1\\qualification-plan1.json",
+    "sha256": "C5E2F60DAD3817762D2C5AC16EA53FDE09CB4CEB85105B9FCC29188EE8FD6109"
+  },
+  "publicApiStillAbsentInFrozen93": true,
+  "productionDependency": "8.0.1-preview.91",
+  "newManual": 0,
+  "newAdmission": 0,
+  "generation": "NOT RUN",
+  "compile": "NOT RUN",
+  "runtime": "NOT RUN",
+  "wholeOwnerBSpline": "SEPARATE_NOT_RUN",
+  "packageQualification": "NOT RUN_VERSION_UNASSIGNED",
+  "original92Failures": "RETAINED_NOT_TRANSFERRED",
+  "nativeStarted": false,
+  "oldCadoryxArtifactsAccessed": false,
+  "AFComplete": false
+}

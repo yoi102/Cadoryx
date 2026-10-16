@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "state": "ROOT_ACTUAL_PREVIEW93_UNIT_API_GAP_CONFIRMED_NO_NATIVE_EXECUTION",
+  "sdkReportedSummary": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\result1.json",
+    "sha256": "AD9EF1F000A372556F8B8A0134947DF2825506AB6DF4ED1617B3699EFF2486C8"
+  },
+  "snapshot": {
+    "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\package-inputs.8.0.1-preview.93.json",
+    "sha256": "C3F59FA502D42AE675A8CD25D812B8CE2608BF1CD59D9A05736E0F0A7E3A2E00"
+  },
+  "packages": [
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Native.win-x64.8.0.1-preview.93.nupkg",
+      "sha256": "DBF267913540779540CEAE29FD4CF6BA3042D437B8BC99BE56B5C945A2EAD5B4"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Runtime.8.0.1-preview.93.nupkg",
+      "sha256": "7F703180007D509503CADE3B7F39BFB133982B220DDAD4D770757B129BCB8265"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Foundation.8.0.1-preview.93.nupkg",
+      "sha256": "1D92F3AF68D16F4BFD4A6BE3FB8419D61654D977F8181E11CD5BFC40DF731914"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Geometry.8.0.1-preview.93.nupkg",
+      "sha256": "F715362772158B40D348AD5F4C5AF42DD5C8DBB2CCF3F8F775CAA5F215527240"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.MeshData.8.0.1-preview.93.nupkg",
+      "sha256": "6DCC8DFF496CBE7312CCE04860E03FB5B691CEDEB31EACAD40EEF1CF25E7657F"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Modeling.8.0.1-preview.93.nupkg",
+      "sha256": "1C6D6ED9FA600ABFECAF6D7FEE10E8543DC238DC3EA999B2403BED1BEBE5BDD8"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Mesh.8.0.1-preview.93.nupkg",
+      "sha256": "6BD1541BC0253637A8088B8AD8AD49168510EE2C41237A32466B9EC0B2434A79"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Documents.8.0.1-preview.93.nupkg",
+      "sha256": "A7C3151FE3637E606868CC42FC8C806BDE08D38E8D20211D00878736936C0E08"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Visualization.8.0.1-preview.93.nupkg",
+      "sha256": "5C19A9C626DE959B3336F05EB62C2C23CD13BB814F87FA9ED9EEB117420120A7"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.DataExchange.8.0.1-preview.93.nupkg",
+      "sha256": "5E83A7F44E7A8FA91DC1B717F69F531CFF67295CE11D2CF2495F6DFBD16D0E8E"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Xde.8.0.1-preview.93.nupkg",
+      "sha256": "709E7B0BFF926C6C0B595632FE4761AAEFF2EF999F9FFD66587D5A71C46E9446"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.IVtk.8.0.1-preview.93.nupkg",
+      "sha256": "B2BAC239EE88A8721283B380F93709A2DFADE6993BB704024ADEF4F16BF0203A"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Draw.8.0.1-preview.93.nupkg",
+      "sha256": "6E27847D25E3A2255C39C9998CE283FEC55BD61AA20DCC05CB942F7FAA0FB3BE"
+    },
+    {
+      "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.8.0.1-preview.93.nupkg",
+      "sha256": "FD85BB0B475FF8E182B75C77ECA93DA465413D46136E2AC76E35F3E352D9326A"
+    }
+  ],
+  "managedPackageEntriesAndExtractedAssemblies": [
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Runtime.8.0.1-preview.93.nupkg",
+        "sha256": "7F703180007D509503CADE3B7F39BFB133982B220DDAD4D770757B129BCB8265"
+      },
+      "entry": "lib/net10.0/OcctSharp.Runtime.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Runtime.dll",
+        "sha256": "FB5CF3CDF3942114CF713FC92FDC9FFF404A3A88F25FA0B378FE8BCD2A6EA6CE"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Foundation.8.0.1-preview.93.nupkg",
+        "sha256": "1D92F3AF68D16F4BFD4A6BE3FB8419D61654D977F8181E11CD5BFC40DF731914"
+      },
+      "entry": "lib/net10.0/OcctSharp.Foundation.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Foundation.dll",
+        "sha256": "B4B118B6692C0A0784E617D97A822FF205E61DDBD26C6B346DE962CEF984D9E5"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Geometry.8.0.1-preview.93.nupkg",
+        "sha256": "F715362772158B40D348AD5F4C5AF42DD5C8DBB2CCF3F8F775CAA5F215527240"
+      },
+      "entry": "lib/net10.0/OcctSharp.Geometry.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Geometry.dll",
+        "sha256": "D0EC8439456C1CE0BE1660BEE5F388CDF81F124467E8D6233BBE50F00672E88E"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.MeshData.8.0.1-preview.93.nupkg",
+        "sha256": "6DCC8DFF496CBE7312CCE04860E03FB5B691CEDEB31EACAD40EEF1CF25E7657F"
+      },
+      "entry": "lib/net10.0/OcctSharp.MeshData.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.MeshData.dll",
+        "sha256": "072A49D5B9C8537094B2B36EE8C8CE3AE97B555372F2F101A0B4FA7703299724"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Modeling.8.0.1-preview.93.nupkg",
+        "sha256": "1C6D6ED9FA600ABFECAF6D7FEE10E8543DC238DC3EA999B2403BED1BEBE5BDD8"
+      },
+      "entry": "lib/net10.0/OcctSharp.Modeling.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Modeling.dll",
+        "sha256": "9CAE07AB05D44410296241C3A8094292B571568B0627195BE056B28EAF1735D5"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Mesh.8.0.1-preview.93.nupkg",
+        "sha256": "6BD1541BC0253637A8088B8AD8AD49168510EE2C41237A32466B9EC0B2434A79"
+      },
+      "entry": "lib/net10.0/OcctSharp.Mesh.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Mesh.dll",
+        "sha256": "5E70F7CF9AA010CA1BF60EAEE3A373503FC9438893707D078A31326F39689E5B"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Documents.8.0.1-preview.93.nupkg",
+        "sha256": "A7C3151FE3637E606868CC42FC8C806BDE08D38E8D20211D00878736936C0E08"
+      },
+      "entry": "lib/net10.0/OcctSharp.Documents.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Documents.dll",
+        "sha256": "28DEEF9B049EEA739A9A036C672F0107D89570885B68333CAF1719D268489C68"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Visualization.8.0.1-preview.93.nupkg",
+        "sha256": "5C19A9C626DE959B3336F05EB62C2C23CD13BB814F87FA9ED9EEB117420120A7"
+      },
+      "entry": "lib/net10.0/OcctSharp.Visualization.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Visualization.dll",
+        "sha256": "4AC3EF583FFA11CC2D48EC9B89B5152B7B263F965674C21DAF607F08FBE2534B"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.DataExchange.8.0.1-preview.93.nupkg",
+        "sha256": "5E83A7F44E7A8FA91DC1B717F69F531CFF67295CE11D2CF2495F6DFBD16D0E8E"
+      },
+      "entry": "lib/net10.0/OcctSharp.DataExchange.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.DataExchange.dll",
+        "sha256": "FFF3DE8E0E228C6774A0E438EF9D93B03A52F8D77F89C333426D1906864E1453"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Xde.8.0.1-preview.93.nupkg",
+        "sha256": "709E7B0BFF926C6C0B595632FE4761AAEFF2EF999F9FFD66587D5A71C46E9446"
+      },
+      "entry": "lib/net10.0/OcctSharp.Xde.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Xde.dll",
+        "sha256": "465AE022DAF9CBD780779E17DCE482602613F66547D1A31F2011213F7ABAB587"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.IVtk.8.0.1-preview.93.nupkg",
+        "sha256": "B2BAC239EE88A8721283B380F93709A2DFADE6993BB704024ADEF4F16BF0203A"
+      },
+      "entry": "lib/net10.0/OcctSharp.IVtk.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.IVtk.dll",
+        "sha256": "6E0703B13885B9A640DFC82A1B47F2AE48435DC8D45C85AE7C2E1000DEB87BF2"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.Draw.8.0.1-preview.93.nupkg",
+        "sha256": "6E27847D25E3A2255C39C9998CE283FEC55BD61AA20DCC05CB942F7FAA0FB3BE"
+      },
+      "entry": "lib/net10.0/OcctSharp.Draw.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.Draw.dll",
+        "sha256": "138D28684FB22EF3F9F3D8C62C510170E002E3D845B67CB2E794F07DFA7A127A"
+      }
+    },
+    {
+      "package": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\full-candidate-2\\OcctSharp\\artifacts\\sdk93-candidate-feed1\\OcctSharp.8.0.1-preview.93.nupkg",
+        "sha256": "FD85BB0B475FF8E182B75C77ECA93DA465413D46136E2AC76E35F3E352D9326A"
+      },
+      "entry": "lib/net10.0/OcctSharp.dll",
+      "assembly": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\sdk93-unit-package-review1\\inputs\\OcctSharp.dll",
+        "sha256": "BE507B05A427BD34F383496A9B8E5917A89B5FF6392E4C617B957CEEE861F58C"
+      }
+    }
+  ],
+  "nativePackageDllInventory": 84,
+  "nativeBridgeSha256": "CB48EF0CAAD38648CC5125DC8AE75DFB4AF3C17CFFE11C47446635B41FB6A9BE",
+  "publicMetadata": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit-api-001\\public-metadata.json",
+    "sha256": "E680EB83091128C2AC3053DCF7B2820C7C8AEADF7905B710FE48AD0FBFDA5586"
+  },
+  "probe": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit-api-001\\probe-public-metadata.ps1",
+    "sha256": "CD7B3F0A7CEE98E9EAAD2B4EC9183C282F86CD5EBDCC663AD1ADA625CC82B403"
+  },
+  "publicReadLengthUnit": true,
+  "publicSetLengthUnit": false,
+  "setterQualification": "NONE_IN_THIS_EXACT14_CANDIDATE",
+  "allNative84EntryHashesIndependentlyRecomputed": false,
+  "sdkExportAudit": "HASH_PINNED_REPORT_ONLY_NOT_REEXECUTED_BY_ROOT",
+  "productionDependency": "8.0.1-preview.91",
+  "sourceXbfUnknownUnitPreserved": true,
+  "explicitUnitConsumer": "NOT RUN_API_ABSENT",
+  "nativeInvocations": "NOT RUN",
+  "build": "NOT RUN",
+  "publication": "NOT RUN",
+  "oldCadoryxArtifactsAccessed": false,
+  "AFComplete": false
+}
