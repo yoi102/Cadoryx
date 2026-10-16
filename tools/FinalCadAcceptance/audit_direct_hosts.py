@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from prepare_direct_candidate import ROOT, read, reference, require, save_new, sha
-from prepare_direct_hosts import PROJECTS, ordinary_files, valid_id, verify
+from prepare_direct_hosts import PROJECTS, ordinary_files, valid_id, verify, verify_frozen_payload
 from audit_direct_candidate import audit as audit_parent, audit_disk_payload
 
 
@@ -82,8 +82,9 @@ def audit(root, run_id):
                 and invocation[invocation.index("-o") + 1] == str(output)
                 and invocation[invocation.index("--artifacts-path") + 1] == prep["build"], "Actual publish invocation differs")
         verify_host_payload(row["label"], output, Path(config["app"]), sdk["managed"], sdk["native"])
+        verify_frozen_payload(output, row["payload"])
         payload = [dict(name=file.relative_to(output).as_posix(), sha256=sha(file)) for file in ordinary_files(output)]
-        hosts.append(dict(**row, payload=payload))
+        hosts.append(dict(row, payload=payload))
     return dict(schema=1, state="DIRECT_SIX_ORIGINAL_HOST_BUILDS_FIXED401_EXACT_PRODUCTION_PAYLOAD_ONLY_NOT_RUNTIME", runId=run_id,
         parentRunId=prep["parentRunId"], preparation=reference(e / "host-preparation.json"), terminal=reference(summary_path), hosts=hosts,
         readinessSeconds=30, recoveryDeadlineSeconds=900, D6DeadlineSeconds=300, recoveryCases=24, recoverySaves=48,

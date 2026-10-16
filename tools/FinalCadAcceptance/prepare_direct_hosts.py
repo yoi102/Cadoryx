@@ -48,6 +48,14 @@ def ordinary_files(folder):
     return sorted(files)
 
 
+def verify_frozen_payload(folder, payload):
+    files = ordinary_files(folder)
+    require(len(files) == len(payload) and {p.relative_to(folder).as_posix() for p in files} == {row["name"] for row in payload},
+            "Complete build-time payload inventory differs")
+    for row in payload:
+        require(sha(folder / row["name"]) == row["sha256"], "Build-time payload bytes changed")
+
+
 def expected_source(name, original):
     if name != D6_SOURCE:
         return original

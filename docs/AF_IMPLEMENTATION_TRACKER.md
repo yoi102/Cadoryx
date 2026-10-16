@@ -20,9 +20,9 @@
 
 候选21两配置各7334/7334与曲线生命周期各18/18已独立核对。新增恢复源码原有两配置各47专项，已纳入新的完整回归；随后[当前001原模型](../capability-evidence/diagnostics/af-final87/direct-current54-provider-verification.json)工程图2/8、工作区6/8均失败，未计完成。SDK92单位writer尚未资格成功，应用仍精确本地91。候选22只是历史构建/发现记录。用户仍在手动删除旧产物，独立G物理根、local91精确14包及固定401已恢复；按资源交接推进，不访问旧入口，原有一次属性检查例外已修复并保留记录。
 
-后续`af-feedback-001`修复严格参数拒绝后的action/schema重试与原预算内最后一轮收尾：[固定401双配置生产/54项目构建及各394专项](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，新增25场景，actual62/SDK13/共享17生产DLL已核对。仍保留12工具，不注入身份、自动执行或扩大16轮；新源码的完整回归和原八轮模型尚未运行，原失败保持，不能计F完成。
+后续`af-feedback-001`修复严格参数拒绝后的action/schema重试与原预算内最后一轮收尾：[固定401双配置生产/54项目构建及各394专项](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，新增25场景，actual62/SDK13/共享17生产DLL已核对。仍保留12工具，不注入身份、自动执行或扩大16轮；新源码已通过下述002两配置完整回归，原八轮模型尚未复测，原失败保持，不能计F完成。
 
-上述修复现已进入新完整候选`af-current-002`：[固定401双配置生产/54项目构建与各7455发现](../capability-evidence/diagnostics/af-final87/direct-current002-build-discovery.json)通过，原7430名称/次数保持并新增25；仅排原精确24。[Release7431全量](../capability-evidence/diagnostics/af-final87/direct-current002-release-verification.json)已自然结束并独立核对，零失败/跳过、actual62/SDK13/共享17生产DLL准确；Debug顺序运行中，尚未形成双配置终态，原模型未复测。1655冻结来源的1128生产/测试输入与专项字节相同，不能把旧001全量结果当作002通过。手动锁仍在清理Plan扫描前拒绝，未Apply。
+上述修复现已进入新完整候选`af-current-002`：[固定401双配置生产/54项目构建与各7455发现](../capability-evidence/diagnostics/af-final87/direct-current002-build-discovery.json)通过，原7430名称/次数保持并新增25；仅排原精确24。[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)均自然退出0并独立核对，零失败/跳过、actual62/SDK13/共享17生产DLL准确；Release40.6765分钟、Debug41.1657分钟，该范围登记Completed Passed，原模型未复测。1655冻结来源的1128生产/测试输入与专项字节相同，不能把旧001全量结果当作002通过。手动锁仍在清理Plan扫描前拒绝，未Apply。
 
 [解析From检查点](D8_ANALYTIC_FROM_IMPLEMENTATION.md)增加方向图、全域高度顺序/细分、端盖分支证明、原始Form转换、Circle/Ellipse谐波投影和非退化检查。独立G快照af-direct-001以稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误，数学36/36实际通过。生产通用策略接缝已编译，解析实现与SDK消费草稿仍未接入；不能将数学通过计作原27原生生命周期通过，也不能并入原STEP延期24项。
 
@@ -32,9 +32,9 @@
 
 [当前From窗口36源码](../capability-evidence/diagnostics/af-final87/direct-from36-source-preparation.json)已从本次真实Release的两份span文档和冻结观察器恢复，G盘独立登记`af-from-window-001`，实际fixture PID、TRX及62载荷已核对；生成源码语法零错误。原D6不变，尚未编译或运行窗口，原30/300秒预算保留。首次准备对BSpline误要求原测试只在Bezier执行的扩展控制，已保留拒绝并精确修正范围；不把BSpline的NOT RUN改记通过。
 
-[直接G盘原观察器准备](../capability-evidence/diagnostics/af-final87/direct-host-source-guards-verification.json)另冻结`af-window-hosts-001`的13份来源及002两配置实际应用载荷：恢复24、主壳36、D6三项目，保留原断言和30/900/300秒条件，D6只有此前taskbar可发现性改动。14项纯元数据夹具、Plan和两种回执拒绝已通过，尚未编译六个host或启动窗口。不能用本项替代恢复/主壳图像或D6/From36实际验收；D6旧夹具仍缺，From36不在此组三项目中。
+[原观察器及D6生成入口](../capability-evidence/diagnostics/af-final87/direct-fixture-host-runner-source-verification.json)另冻结`af-window-hosts-002`的13份来源及002两配置实际应用载荷：恢复24、主壳36、D6三项目，保留原断言和30/900/300秒条件，D6只有此前taskbar可发现性改动。16项host源/完整载荷及6项D6结果元数据夹具、Plan和缺失/错误回执拒绝已通过，自身DLL和完整输出在编译时固定；尚未编译六个host、生成新模型或启动窗口。旧host001仅source准备被替代，已保存18输入与可重放14项原检查，不是产品运行失败。不能用本项替代恢复/主壳图像或D6/From36实际验收；D6旧夹具仍缺，From36不在此组三项目中。
 
-[D6夹具恢复准备](../capability-evidence/diagnostics/af-final87/direct-d6-fixture-source-verification.json)找到受版本控制保留的原FixtureWriter源码/项目，两份字节SHA与历史完全相同；平面/球面/柱面正负六夹具的三语言×创建/编辑原36有序矩阵、路由和旧ZIP摘要也已固定。`af-d6-fixtures-001`冻结4输入，8源身份/矩阵变异检查通过；尚未编译或生成新文件，旧ZIP字节未恢复。后续须在当前合格载荷上运行原生成器，记录新文件摘要而不继承旧PASS。新[From002准备](../capability-evidence/diagnostics/af-final87/direct-current002-from36-source-verification.json)来自本次Release7431实际2夹具，保持原From36源码字节和30/300秒；未编译或运行窗口。
+[D6夹具恢复准备](../capability-evidence/diagnostics/af-final87/direct-d6-fixture-source-verification.json)找到受版本控制保留的原FixtureWriter源码/项目，两份字节SHA与历史完全相同；平面/球面/柱面正负六夹具的三语言×创建/编辑原36有序矩阵、路由和旧ZIP摘要也已固定。`af-d6-fixtures-001`冻结4输入，8源身份/矩阵变异检查通过；尚未编译或生成新文件，旧ZIP字节未恢复。新FixtureBuild/FixtureRun入口及build/runtime独立审计器已实现，须按新run/stage明确返还后运行原生成器，记录新文件摘要而不继承旧PASS。新[From002准备](../capability-evidence/diagnostics/af-final87/direct-current002-from36-source-verification.json)来自本次Release7431实际2夹具，保持原From36源码字节和30/300秒；未编译或运行窗口。
 
 唯一测试延期是[原严格STEP精确24项](../capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json)，不执行、不记通过，不扩大到其他交换失败。原中断、取消、超时、模型截断和性能失败保留各自来源；新的通过不能改写旧失败。
 

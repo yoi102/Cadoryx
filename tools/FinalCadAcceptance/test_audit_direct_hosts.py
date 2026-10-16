@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 from audit_direct_hosts import verify_host_payload
+from prepare_direct_hosts import ordinary_files, verify_frozen_payload
 
 
 class DirectHostPayloadTests(unittest.TestCase):
@@ -75,6 +76,28 @@ class DirectHostPayloadTests(unittest.TestCase):
         app, output, managed, native = self.payload()
         with self.assertRaisesRegex(ValueError, "Unknown"):
             verify_host_payload("other", output, app, managed, native)
+
+    def test_build_time_manifest_also_binds_the_observer_assembly_itself(self):
+        app, output, managed, native = self.payload()
+        own=output/"WpfAutoRecoveryConsumer.dll";own.write_bytes(b"built-observer")
+        frozen=[dict(name=file.relative_to(output).as_posix(),sha256=hashlib.sha256(file.read_bytes()).hexdigest().upper()) for file in ordinary_files(output)]
+        verify_frozen_payload(output,frozen)
+        own.write_bytes(b"changed-observer")
+        # The production dependencies remain correct; the additional manifest
+        # is what binds the executed observer to its actual compilation.
+        verify_host_payload("recovery24",output,app,managed,native)
+        with self.assertRaisesRegex(ValueError,"Build-time payload bytes"):
+            verify_frozen_payload(output,frozen)
+
+    def test_extra_duplicate_or_escaping_manifest_entry_rejects(self):
+        app, output, managed, native = self.payload()
+        frozen=[dict(name=file.relative_to(output).as_posix(),sha256=hashlib.sha256(file.read_bytes()).hexdigest().upper()) for file in ordinary_files(output)]
+        for invalid in (frozen+[frozen[0]],frozen[:-1]+[dict(name="../never-read/legacy.dll",sha256="0"*64)]):
+            with self.assertRaisesRegex(ValueError,"inventory differs"):
+                verify_frozen_payload(output,invalid)
+        (output/"unexpected.json").write_bytes(b"extra")
+        with self.assertRaisesRegex(ValueError,"inventory differs"):
+            verify_frozen_payload(output,frozen)
 
 
 if __name__ == "__main__":

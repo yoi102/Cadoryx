@@ -83,17 +83,17 @@ python -B ./tools/FinalCadAcceptance/audit_direct_provider.py --run-id af-provid
 原恢复24、主壳36和D6观察器现在另有直接G盘的**构建入口**，不运行窗口或注入输入：
 
 ```powershell
-./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-window-hosts-001 -Family af-window-hosts -DirectPhysical
-python -B ./tools/FinalCadAcceptance/prepare_direct_hosts.py prepare --run-id af-window-hosts-001 --parent-run-id af-current-002
-./tools/FinalCadAcceptance/build-direct-hosts.ps1 -RunId af-window-hosts-001 -Mode Plan
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-window-hosts-002 -Family af-window-hosts -DirectPhysical
+python -B ./tools/FinalCadAcceptance/prepare_direct_hosts.py prepare --run-id af-window-hosts-002 --parent-run-id af-current-002
+./tools/FinalCadAcceptance/build-direct-hosts.ps1 -RunId af-window-hosts-002 -Mode Plan
 # 两配置父完整回归独立审计通过、消费者空闲、SDK明确返还本run的HostBuild阶段后才可：
-./tools/FinalCadAcceptance/build-direct-hosts.ps1 -RunId af-window-hosts-001 -Mode Build -SdkReturnPath $hostReceipt -SdkReturnSha256 $hostSha
-python -B ./tools/FinalCadAcceptance/audit_direct_hosts.py --run-id af-window-hosts-001 --save
+./tools/FinalCadAcceptance/build-direct-hosts.ps1 -RunId af-window-hosts-002 -Mode Build -SdkReturnPath $hostReceipt -SdkReturnSha256 $hostSha
+python -B ./tools/FinalCadAcceptance/audit_direct_hosts.py --run-id af-window-hosts-002 --save
 ```
 
-源码从父冻结快照复制到新的G盘inputs；六个输出仅放登记build，使用固定401和逐项目保留锁后再locked restore。三份原项目及断言不改，D6仅保留此前目标可发现性改动`host.ShowInTaskbar=true`。准备/验证拒绝未知输入和链接，生成锁只允许出现在三个明确项目目录。审计实际编译命令/退出码、完整父资格和19生产DLL/13SDK/62原生磁盘载荷与语言资源；主壳hook仍运行于原应用，不能用另一应用复制品代验。
+源码从父冻结快照复制到新的G盘inputs；六个输出仅放登记build，使用固定401和逐项目保留锁后再locked restore。三份原项目及断言不改，D6仅保留此前目标可发现性改动`host.ShowInTaskbar=true`。准备/验证拒绝未知输入和链接，生成锁只允许出现在三个明确项目目录。每次publish后立即固定观察器自身DLL及全部输出名称/摘要，独立审计拒绝篡改、额外/重复/越界条目，并拒绝链接后才逐层访问。审计实际编译命令/退出码、完整父资格和19生产DLL/13SDK/62原生磁盘载荷与语言资源；主壳hook仍运行于原应用，不能用另一应用复制品代验。
 
-当前`af-window-hosts-001`只有13份输入和两配置真实应用载荷冻结、14项元数据夹具及Plan/缺失或错误回执拒绝通过，**尚未编译六个host**。`HostBuild`不同于FullRegression/Provider/Window许可，入口不启动窗口。真实恢复24（48保存/52图像）、主壳36（144帧）、原30秒就绪/900秒恢复/300秒D6预算及后续模型、图像、实际输入门禁均保留。原D6夹具尚未恢复，From36不在这三个项目中；不要用这个准备记录替代D6或From窗口验收。旧依赖artifacts的运行脚本仍不适用于手动清理期间。
+当前`af-window-hosts-002`只有13份输入和两配置真实应用载荷冻结、16项源/载荷元数据夹具及Plan/缺失或错误回执拒绝通过，**尚未编译六个host**。`HostBuild`不同于FullRegression/Provider/Window许可，入口不启动窗口。真实恢复24（48保存/52图像）、主壳36（144帧）、原30秒就绪/900秒恢复/300秒D6预算及后续模型、图像、实际输入门禁均保留。旧`af-window-hosts-001`仅source准备因工具摘要变化被替代，已保留18输入及重放通过的14项原检查，不是产品运行失败。原D6旧ZIP字节尚未恢复，From36不在这三个项目中；不要用这个准备记录替代D6或From窗口验收。旧依赖artifacts的运行脚本仍不适用于手动清理期间。
 
 原D6夹具的**生成器源码**已在受版本控制的`capability-evidence/diagnostics/d6-finite-newbody/FixtureWriter.cs/.csproj`找到。两份字节分别与历史3EE261…/E8AB6E…相同，不必推断几何参数或访问旧目录：
 
@@ -101,13 +101,19 @@ python -B ./tools/FinalCadAcceptance/audit_direct_hosts.py --run-id af-window-ho
 ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-d6-fixtures-001 -Family af-d6-fixtures -DirectPhysical
 python -B ./tools/FinalCadAcceptance/prepare_direct_d6_fixtures.py prepare --run-id af-d6-fixtures-001 --parent-run-id af-current-002
 python -B ./tools/FinalCadAcceptance/prepare_direct_d6_fixtures.py verify --run-id af-d6-fixtures-001
+./tools/FinalCadAcceptance/run-direct-d6-fixtures.ps1 -RunId af-d6-fixtures-001 -Mode Plan
+# 两配置父审计、新的精确FixtureBuild/FixtureRun返还、消费者空闲后才可依次执行：
+./tools/FinalCadAcceptance/run-direct-d6-fixtures.ps1 -RunId af-d6-fixtures-001 -Mode FixtureBuild -SdkReturnPath $fixtureReceipt -SdkReturnSha256 $fixtureSha
+python -B ./tools/FinalCadAcceptance/audit_direct_d6_fixtures.py build --run-id af-d6-fixtures-001 --save
+./tools/FinalCadAcceptance/run-direct-d6-fixtures.ps1 -RunId af-d6-fixtures-001 -Mode FixtureRun -SdkReturnPath $fixtureReceipt -SdkReturnSha256 $fixtureSha
+python -B ./tools/FinalCadAcceptance/audit_direct_d6_fixtures.py runtime --run-id af-d6-fixtures-001 --save
 ```
 
-此入口仅冻结原源码/项目、父配置4输入及原36有序矩阵。矩阵为三种面×正负方向×三语言×创建/编辑，各确认/取消/关闭12次；不是From的两曲面36矩阵。原矩阵的顺序、路由和旧6文件SHA统一固定，8身份检查覆盖缺失/重复/重排、同计数路由调换、源/摘要篡改和旧路径只作数据。**没有恢复旧ZIP字节，没有编译或生成新6文件**。后续须在两配置父回归通过、SDK明确返还本run FixtureBuild/FixtureRun且消费者空闲后，用固定401消费当前合格载荷重跑原生成器；新生成文件另保留摘要，不能冒称匹配旧GUID/ZIP摘要或继承旧验收。输出应在G盘inputs的独立持久目录，日志在evidence，编译在build；原观察器和30/300秒条件不变。
+此入口仅冻结原源码/项目、父配置4输入及原36有序矩阵。矩阵为三种面×正负方向×三语言×创建/编辑，各确认/取消/关闭12次；不是From的两曲面36矩阵。原矩阵的顺序、路由和旧6文件SHA统一固定，8身份检查覆盖缺失/重复/重排、同计数路由调换、源/摘要篡改和旧路径只作数据。**没有恢复旧ZIP字节，没有编译或生成新6文件**。后续须在两配置父回归通过、SDK明确返还本run FixtureBuild/FixtureRun且消费者空闲后，用固定401消费当前合格载荷重跑原生成器；新生成文件另保留摘要，不能冒称匹配旧GUID/ZIP摘要或继承旧验收。新入口已实现以上目录约束、编译时自身DLL/全输出摘要及运行时执行程序集摘要；6个轻量结果/ZIP元数据夹具通过，只验证审计器。原生62采样缺失即保留为未证明，不伪造通过。尚未实际编译或原生生成。输出在G盘inputs的generated-fixtures独立持久目录，日志在evidence，编译在build；原观察器和30/300秒条件不变。
 
 ```powershell
-./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-from-window-001 -Family af-from-window -DirectPhysical
-python -B ./tools/FinalCadAcceptance/prepare-from-window.py G:/proCache/Cadoryx/inputs/af-from-window-001 --direct-physical --parent-run-id af-current-001
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-from-window-002 -Family af-from-window -DirectPhysical
+python -B ./tools/FinalCadAcceptance/prepare-from-window.py G:/proCache/Cadoryx/inputs/af-from-window-002 --direct-physical --parent-run-id af-current-002
 ```
 
 该准备入口独立核对已终态Release的TRX、原精确24延期、日志、实际62，以及每份夹具的真实testhost PID与原产品生命周期结果；只从冻结生产来源生成观察器。实际窗口开始前仍需完整两配置父审计、新SDK资源返还及对应窗口构建资格。两曲面×三语言×确认/取消/关闭×创建/编辑共36项，原D6观察器、断言和30/300秒预算不变；不启动编译、窗口或输入。源码和生成项目在G盘inputs，证据在`.local/evidence`，不得用旧artifacts来源。原产品测试的扩展foreign/revision/edit控制只执行于不带洞的Bezier案例，BSpline字段false记为NOT RUN，不能记为失败或通过。首次准备误将该扩展要求套给BSpline的拒绝记录保留，修正范围判定后才完成准备。

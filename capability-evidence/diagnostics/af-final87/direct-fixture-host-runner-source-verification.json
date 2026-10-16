@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "state": "DIRECT_HOST_AND_D6_RUNNERS_SOURCE_METADATA_ONLY_IMMUTABLE_OUTPUT_PINS_NOT_COMPILED",
+  "hostRunId": "af-window-hosts-002",
+  "fixtureRunId": "af-d6-fixtures-001",
+  "hostPreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-002\\host-preparation.json",
+    "sha256": "ACFC9601C8A5336D1604C0541B6EBDF9D5972FD67E6460818EDF0EBC792CAFA4"
+  },
+  "fixturePreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-001\\fixture-source-preparation.json",
+    "sha256": "403179CB1B4DDB28E5E6D27961D09EFA3085953ACC1A6B011CF119A95E2C263C"
+  },
+  "hostSourceInputs": 13,
+  "originalFixtureSourceInputs": 4,
+  "hostMetadataTests": 16,
+  "fixtureResultMetadataTests": 6,
+  "logs": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-002\\source-tests.log",
+      "sha256": "3AEBFBBADD79198296C12704A99C7198FE39D2D0733E3722320A00B618A68175"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-002\\payload-tests.log",
+      "sha256": "7AF786D56B8BB14CA7582248134D68ED38194B64073F9D7269EEDD1245D7F60B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-001\\result-audit-tests2.log",
+      "sha256": "119B93455DB5ED51B8631D75BF8C60D94C08AD8EE521FD45C914BC5D165224EE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-002\\plan.log",
+      "sha256": "DF2C0DCE47224F22EB1BFFC0F0107DB3FC939896C0FD3076385F446564F8A51E"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-001\\runner-plan2.log",
+      "sha256": "8739322B5648D8F4907DA29E6EB2D77C2F1AD7B062FF4251643D4A606F2E8C0B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-002\\wrong-return-guard.log",
+      "sha256": "D7B52DB12D1FEE925623AE8E1F669BE209D6F81B3DE3FCC8CD2BAABC3BE19128"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-001\\build-no-return-guard2.log",
+      "sha256": "613209DC65ED5808CB58905C3CE29669997BAABBD60D376449E7D0EB12422B52"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-001\\run-wrong-return-guard2.log",
+      "sha256": "BD117F8983EB6377E0EF06F80EE6138A15944FD40E2A4C7FCB168F4DEAA0DD9C"
+    }
+  ],
+  "sourceTools": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_hosts.py",
+      "sha256": "93FEE2E80B9ECD98B1F0FC7ECEAA410E5CF199A560C321F9DC7164E5AA6B4F9B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\build-direct-hosts.ps1",
+      "sha256": "EF1778FAF9ABD9E64388FFC876900C3D6C10906368979B37D7A9B8B77E6C7DC1"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_hosts.py",
+      "sha256": "DA6092D1E869B968F22439D4AF4AF93060356F6959A5851EA9F3E6EB8827F865"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_audit_direct_hosts.py",
+      "sha256": "6458EEFE514AA387486A6E30D21CC42C272B670BC05C3BF169B633CF6608FE2C"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\run-direct-d6-fixtures.ps1",
+      "sha256": "6876D7DFDD596DBC9F303CD38857247F05912156E5CBF47377CE1B1336FC8C9E"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_d6_fixtures.py",
+      "sha256": "C42CF27ABFF74BA4C66F7247ED40F32C7C69D783E46E2F05DA29C6BADCF38FBA"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_audit_direct_d6_fixtures.py",
+      "sha256": "6CEAAAFE7CD917E5F36A05923051E18E7B9EABB24FA125819F21BD6C990188E6"
+    }
+  ],
+  "oldUncompiledPreparationSuperseded": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\qualification-source-superseded.json",
+    "sha256": "B246A8C840F28C67536A4DBF624E54599B3D557E8EDE2A3E5706E34FA1924CCA"
+  },
+  "oldSourceReplay14": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\superseded-replay-tests.log",
+    "sha256": "DA36CEE19720D2A0A21FD5794025F60E5837440EA8B32122A8EA678000538463"
+  },
+  "buildTimeFullPayloadAndOwnAssemblyPinsImplemented": true,
+  "actualCompileOrRuntimeNotVerified": true,
+  "cleanup": {
+    "state": "MANUAL_LOCK_BEFORE_INVENTORY_NO_APPLY",
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-002\\cleanup-checkpoint.log",
+      "sha256": "368C6623BC5560D87EE3BE7885B371121515DFEFDE83F180A4FECDA842083A36"
+    }
+  },
+  "compiled": false,
+  "modelsGenerated": false,
+  "windowStarted": false,
+  "originalArchiveBytesRecovered": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

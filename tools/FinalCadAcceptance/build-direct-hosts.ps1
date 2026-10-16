@@ -51,6 +51,20 @@ function Save-NewJson([string]$Path,$Value){
  $stream=[IO.File]::Open($Path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
  try{$bytes=[Text.Encoding]::UTF8.GetBytes(($Value|ConvertTo-Json -Depth 16));$stream.Write($bytes)}finally{$stream.Dispose()}
 }
+function Get-BuiltPayload([string]$Directory){
+ $pending=[Collections.Generic.Stack[string]]::new();$pending.Push($Directory)
+ $rows=[Collections.Generic.List[object]]::new()
+ while($pending.Count){
+  $current=$pending.Pop();Assert-CadoryxOrdinaryAncestors $current
+  foreach($file in Get-ChildItem -LiteralPath $current -Force){
+   Assert-CadoryxOrdinaryAncestors $file.FullName
+   if($file.PSIsContainer){$pending.Push($file.FullName)}else{
+    $rows.Add(@{name=[IO.Path]::GetRelativePath($Directory,$file.FullName).Replace('\','/');sha256=(Get-FileHash -LiteralPath $file.FullName).Hash})
+   }
+  }
+ }
+ return @($rows.ToArray()|Sort-Object name)
+}
 Save-NewJson (Join-Path $stage 'parent-audit.json') $parentAudit
 [IO.File]::Copy($SdkReturnPath,(Join-Path $stage 'sdk-return.json'),$false)
 $commands=[Collections.Generic.List[object]]::new();$hosts=[Collections.Generic.List[object]]::new()
@@ -100,7 +114,8 @@ try{
    if($candidate.Count -ne 1){throw 'Exact parent configuration required'}
    $output=[IO.Path]::GetFullPath((Join-Path $prep.build ('hosts/'+$label+'/'+$config)))
    Invoke-HostCommand ($label+'-publish-'+$config) @('publish',$project,'-c',$config,'-o',$output,'--no-restore','--artifacts-path',$prep.build,'--disable-build-servers','-p:RestorePackagesWithLockFile=true','-p:UseSharedCompilation=false','-m:1',('-p:CandidatePayload='+$candidate[0].app))
-   $hosts.Add(@{label=$label;configuration=$config;project=$project;output=$output;candidate=$candidate[0].app;lock=@{path=$lock;sha256=$lockHash}})
+   $payload=@(Get-BuiltPayload $output)
+   $hosts.Add(@{label=$label;configuration=$config;project=$project;output=$output;candidate=$candidate[0].app;lock=@{path=$lock;sha256=$lockHash};payload=$payload})
   }
  }
  & $Python -B (Join-Path $PSScriptRoot 'prepare_direct_hosts.py') verify --run-id $RunId
