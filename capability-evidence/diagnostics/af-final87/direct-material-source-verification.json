@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "state": "DIRECT_G_ORIGINAL_MATERIAL82_AND_OBSERVER_SOURCE_PREPARED_NOT_COMPILED",
+  "runId": "af-material-hosts-001",
+  "parentRunId": "af-current-003",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-hosts-001\\material-source-preparation.json",
+    "sha256": "662FE04C4B61795B8D0E454346C67B5B87DEC01B857F0031F0361E6499F3D25B"
+  },
+  "sourceFiles": 10,
+  "projects": {
+    "renderer82": "renderer82/MaterialAuthoringConsumer.csproj",
+    "material-observer": "observer/MaterialDesktopObserver.csproj"
+  },
+  "source": "G:\\proCache\\Cadoryx\\inputs\\af-material-hosts-001\\source",
+  "original82": 82,
+  "originalFrames": 346,
+  "frameSize": [
+    480,
+    320
+  ],
+  "configs": [
+    {
+      "configuration": "Release",
+      "expectedManifest": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-material-hosts-001\\source\\expected-Release.json",
+        "sha256": "BBFA40B1F1B0D7886FDA64EA33764EFFE3D2B517CEE7DB0C9B721A9FA1FC9E88"
+      },
+      "managed30": 30,
+      "native62": 62
+    },
+    {
+      "configuration": "Debug",
+      "expectedManifest": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-material-hosts-001\\source\\expected-Debug.json",
+        "sha256": "B086736F756FC438C731D60428EA174B8EF5C105BE7ED84CF514FCDBF0E519B0"
+      },
+      "managed30": 30,
+      "native62": 62
+    }
+  ],
+  "runtimeIdentityOnlyProjection": true,
+  "originalByteReverseProjectionVerified": true,
+  "sourceTamperTests": 5,
+  "tools": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_material.py",
+      "sha256": "391CB0CEFA4DB834B957E07B805FE798AA214972E3A81E52D6A437FE5A4096E2"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_direct_material_source.py",
+      "sha256": "6A391BA95212E5B8AB768AE5315B8244564E54B5D00F5F8D966A91DFBA5E5672"
+    }
+  ],
+  "compiled": false,
+  "runtimeStarted": false,
+  "desktopInputStarted": false,
+  "originalPngBytesRecovered": false,
+  "modelProviderRun": "af-provider-003",
+  "modelTerminal": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false,
+  "retentionPlan": {
+    "state": "MANUAL_LOCK_REJECTED_BEFORE_SCAN",
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-hosts-001\\source-checkpoint-cleanup.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "keepNewest": 4,
+    "applyInvoked": false,
+    "actualDeletedBytes": 0
+  }
+}

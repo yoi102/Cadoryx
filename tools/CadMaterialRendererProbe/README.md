@@ -8,4 +8,6 @@
 
 本轮只恢复源码，没有编译或运行。历史82通过及346图记录不能转成当前候选通过，旧PNG字节也没有因此恢复。新运行需新的受控G输出、准确SDK作业交还、当前父候选完整两配置及原模型终态、空闲消费者，并逐项审计全部实际结果与整图。
 
+直接G源码入口已实现：先用`Manage-ArtifactRuns.ps1 -Mode Start -RunId <新ID> -Family af-material-hosts -DirectPhysical`登记，再运行`python -B tools/FinalCadAcceptance/prepare_direct_material.py prepare --run-id <新ID> --parent-run-id <准确父ID>`。它只准备输入，不编译。当前`af-material-hosts-001`绑定已通过两配置完整7439的`af-current-003`，固定10个源/配置输入、renderer82与只读observer两项目、两配置各30托管/62原生完整预期身份，以及实际应用完整输出摘要。5项变异检查通过；编译入口和运行资格仍需接续，不能执行旧材质脚本。
+
 此消费者创建自己的隐藏HWND并读取应用原生帧缓冲，不注入键鼠；它不能证明桌面合成、物理显示或生产材质面板的真实操作。真实文件选择器、生产命令、三语言/深浅主题与窗口图像继续由`tools/CadMaterialDesktopProbe`及独立实际输入验收完成。应用截图和帧缓冲证据与实际桌面门禁分列，不要求用户打开显示器。

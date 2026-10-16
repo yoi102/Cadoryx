@@ -14,6 +14,8 @@
 
 ## 完成条件与证据
 
+[直接G材质输入](../capability-evidence/diagnostics/af-final87/direct-material-source-verification.json)已准备10文件、两项目及两配置30/62完整身份，保持原82/346和可逆身份投影，5项轻量检查通过；尚未编译/运行。当前原Provider003已在新scope下实际复验，工程图先行，工作区随后，原预算及断言不变；未有终态，不能以准备计A/F完成。
+
 [材质82源码恢复](../capability-evidence/diagnostics/af-final87/material82-source-recovery.json)已恢复553行原Program和独立props并匹配历史SHA，保存原82有序名称和346张完整图摘要，未读旧artifacts。当前只是受版本控制的可重放源码载体，旧PNG没有恢复，当前材质构建/渲染/真实面板输入尚未通过。独立[F4单位模板源码](../capability-evidence/diagnostics/af-final87/f4-explicit-unit-consumer-source-verification.json)也只通过固定401语法检查及SDK只读契约复核；需新的合格setter包后才能编译执行，不能计A/F完成。
 
 [Preview.93单位API缺口](../capability-evidence/diagnostics/af-final87/sdk93-unit-api-gap-review.json)经根实包/托管元数据复核，所需SetLengthUnit仍不在公开9方法中；SDK会话source-only准备生成器封装，未得到新的完整包资格。F4显式单位消费者仍NOT RUN；材料多重集、读单位和独立92部分Release不能代替已有文档作者事务写入，生产继续91。

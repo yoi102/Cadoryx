@@ -2,6 +2,10 @@
 
 更新：2026-10-16。**A–F 尚未完成。** 仅原严格 STEP 的精确 24 项和 G（实机、安装及交付）按用户授权延期；其他失败和未验收项继续处理。
 
+[原模型003](../.local/evidence/af-provider-003/plan.json)已取得新的准确Provider scope并启动原drawing/workspace顺序复验，当前工程图PID24628，原预算保持；未有终态，不能继承002工作区8/8。SDK继续source/light。原回执说明把预算标签写反，已由SDK确认实际仍context8192/output1024/16轮/每轮4分钟，不修改绑定回执原字节，也不新发授权。
+
+[材质直接G源码准备](../capability-evidence/diagnostics/af-final87/direct-material-source-verification.json)已固定`af-material-hosts-001`的10输入及renderer82/只读observer两项目，绑定current003两配置实际应用、每配置30/62预期身份和完整输出摘要。仅三处SDK身份/说明字面值变化，逆投影还原原始SHA；5项防篡改/原矩阵检查通过。尚未编译或运行，原82及346整图和实际面板操作继续。
+
 [材质82源码恢复](../capability-evidence/diagnostics/af-final87/material82-source-recovery.json)从本会话历史记录重建553行原观察器及独立props，两个原始SHA与历史记录相同，已迁入`tools/CadMaterialRendererProbe`并禁止Git换行转换。原82有序名称及346张480×320完整图的历史摘要另保留；没有恢复旧PNG字节，未编译/运行或复查当前图像，不能继承历史通过。旧材质入口仍依赖旧artifacts，不能运行；后续迁移直接G入口，原生帧缓冲、WPF应用截图和实际桌面门禁分列。
 
 [F4显式单位模板](../capability-evidence/diagnostics/af-final87/f4-explicit-unit-consumer-source-verification.json)已实现四scale的未来夹具入口和事务/五world BRep/XBF原unknown保护，固定401 Roslyn隔离语法零诊断；SDK源码复核仅确认契约，无编译/native或新包资格。`.cs.txt`排除当前91构建，原失败及两次解析器设置问题保留，详见[F4记录](F4_MEASURED_EXCHANGE.md)。
