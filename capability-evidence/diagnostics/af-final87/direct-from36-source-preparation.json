@@ -1,0 +1,50 @@
+{
+  "state": "CURRENT_RELEASE_FROM36_SOURCE_PREPARED_SYNTAX_ONLY_NOT_COMPILED_OR_RUN",
+  "runId": "af-from-window-001",
+  "parentRunId": "af-current-001",
+  "sourcePreparation": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-from-window-001\\source-preparation.json",
+    "sha256": "455C545BBCE0FF0816D766F44485767614CBEFAF85089A1F9D6E7B1145F4F310"
+  },
+  "syntax": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-001\\syntax.json",
+    "sha256": "3182215447C7BBFE0DAB64D87FB78F439BA9B8776A762951683569FC0675CEC3"
+  },
+  "originalD6Unchanged": true,
+  "readinessSeconds": 30,
+  "deadlineSeconds": 300,
+  "fixtures": [
+    {
+      "surface": "Bezier",
+      "fixture": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\FullRegression\\full-Release-from-product\\0-False-False-f1aab988b76140dbae65287bb6205cc6\\span.cadoryx",
+        "sha256": "36A1CD75B0A2C2D106C4F2E3416AA02B18160CE8521DEC94491425F081D5B8E1"
+      },
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\FullRegression\\full-Release-from-product\\0-False-False-f1aab988b76140dbae65287bb6205cc6\\result.json",
+        "sha256": "4006ECC10B3F556BFF1FC018ED9FD575D0B318294FCB09BF663999D7922F642F"
+      },
+      "extendedControls": "PASS"
+    },
+    {
+      "surface": "BSpline",
+      "fixture": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\FullRegression\\full-Release-from-product\\0-True-False-7cbcafdc87c74941a6328f16d5addf19\\span.cadoryx",
+        "sha256": "18442F30AD80B65FA9DC40679E9E04A967EF7E0D8D2A348426ECD0DB21CFE506"
+      },
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\FullRegression\\full-Release-from-product\\0-True-False-7cbcafdc87c74941a6328f16d5addf19\\result.json",
+        "sha256": "77E339D0BE84F2F7A2D50DED49A1ABBB81280902B2EA0321EC38FDDAE4BEBDB7"
+      },
+      "extendedControls": "NOT RUN"
+    }
+  ],
+  "matrixCount": 36,
+  "firstPreparationError": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-from-window-001\\preparation-attempt1-failure.json",
+    "sha256": "1808E9999C966EFD6F97FA2F525863133012457A621EEB5DE1575E9F12DDF4FC"
+  },
+  "compiled": false,
+  "windowRun": false,
+  "AFComplete": false
+}

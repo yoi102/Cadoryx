@@ -26,6 +26,8 @@
 
 最新固定401[有限边界专项](../capability-evidence/diagnostics/af-final87/finite-analytic-projection-verification.json)两配置各9/9，实际消费候选93，覆盖原生ellipse getter、有限BRep范围/方向、完整Line+Conic域和带洞平面；完整表示与逐环分组逐一核对，215冻结输入及各84实际模块已复查。首轮2项跨构造IsSame规则失败保留；不能误说GetSubShapes深拷贝或据此提供历史引用映射。代码仍为隔离草稿，不代表生产解析From27、SDK完整资格或A–F通过。
 
+[当前From窗口36源码](../capability-evidence/diagnostics/af-final87/direct-from36-source-preparation.json)已从本次真实Release的两份span文档和冻结观察器恢复，G盘独立登记`af-from-window-001`，实际fixture PID、TRX及62载荷已核对；生成源码语法零错误。原D6不变，尚未编译或运行窗口，原30/300秒预算保留。首次准备对BSpline误要求原测试只在Bezier执行的扩展控制，已保留拒绝并精确修正范围；不把BSpline的NOT RUN改记通过。
+
 唯一测试延期是[原严格STEP精确24项](../capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json)，不执行、不记通过，不扩大到其他交换失败。原中断、取消、超时、模型截断和性能失败保留各自来源；新的通过不能改写旧失败。
 
 ## 历史与清理

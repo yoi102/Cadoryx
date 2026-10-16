@@ -61,3 +61,12 @@ python -B ./tools/FinalCadAcceptance/audit_direct_provider.py --run-id af-provid
 保持原LMStudio `prism-ml/bonsai-27b@q1_0`、127.0.0.1:15630、8192上下文、1024输出、16工具轮及每轮4分钟，drawing/workspace各8轮顺序执行。实际失败保留，独立的第二场景继续；不能把缺失原生观测或原始响应计为通过。旧Program默认历史场景的3分钟与本次drawing/workspace各自的4分钟不同，入口只选择后两者。
 
 每次记录实际加载62路径/哈希、进程/日志终态、原始HTTP与类型化客户端失败、资产释放和输出文件SHA。独立auditor另核对父回归、共享生产DLL、完整13/62、精确Provider返还、实际请求及推理恢复能力观察。8个轻量元数据测试覆盖部分轮数冒充通过、退出码/资产/模型/预算变化、HTTP截断、双重结果与无能力证据的恢复拒绝；这些不代表真实模型已运行或F批通过。所有结果保存`.local/evidence/<run>`，临时文件用G盘persistent；清理锁继续保留。
+
+## 从本次产品回归准备From窗口36
+
+```powershell
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-from-window-001 -Family af-from-window -DirectPhysical
+python -B ./tools/FinalCadAcceptance/prepare-from-window.py G:/proCache/Cadoryx/inputs/af-from-window-001 --direct-physical --parent-run-id af-current-001
+```
+
+该准备入口独立核对已终态Release的TRX、原精确24延期、日志、实际62，以及每份夹具的真实testhost PID与原产品生命周期结果；只从冻结生产来源生成观察器。实际窗口开始前仍需完整两配置父审计、新SDK资源返还及对应窗口构建资格。两曲面×三语言×确认/取消/关闭×创建/编辑共36项，原D6观察器、断言和30/300秒预算不变；不启动编译、窗口或输入。源码和生成项目在G盘inputs，证据在`.local/evidence`，不得用旧artifacts来源。原产品测试的扩展foreign/revision/edit控制只执行于不带洞的Bezier案例，BSpline字段false记为NOT RUN，不能记为失败或通过。首次准备误将该扩展要求套给BSpline的拒绝记录保留，修正范围判定后才完成准备。
