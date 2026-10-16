@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "state": "ROOT_FREEZER_TOOL_PINS_AND10_ADVERSARIAL_SOURCE_FIXTURES_VERIFIED_ONLY",
+  "packet": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-source-freezer1\\tool-packet1.json",
+    "sha256": "BC1CA90B9B0DF619A8E93CCD9905F60C1E0DEB9D6CA13990B94631E3845A7857"
+  },
+  "sourceCommit": "6e1cb770120967189e555a9e76820fd9ca0e8efc",
+  "tests": 10,
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-freezer-tool-001\\verification.json",
+    "sha256": "3526F6AEBA6196B96B3B7C9818455B3BCA041AE96E0B25B9DEC69FDD9F334A4E"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-freezer-tool-001\\qualification.json",
+    "sha256": "4556F3E1E91872FFF76A0DE998DEE03D03093DEE30966831C002567CBB224A49"
+  },
+  "cleanup": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-freezer-tool-001\\checkpoint-cleanup.log",
+    "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+  },
+  "deletion": false,
+  "supersession": "New Free-flag preservation repair and matching freezer pins required before new product freeze",
+  "AFComplete": false
+}

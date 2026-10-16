@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "state": "ROOT_AMENDED_PCB_FREE_FLAG_SOURCE_ALL3736_AND_RECONSTRUCTED3746_VERIFIED_ONLY",
+  "packet": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-free-flag-source1\\packet1.json",
+    "sha256": "1CC9FFFF2E3C3D57173D3CAE66183981D4A61556F189EFC102CA6C4FEA133A53"
+  },
+  "toolPacket": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-free-flag-source1\\tool-packet1.json",
+    "sha256": "719607A0A9A0CD5A3BC1C21BF714177169C54AB689CB17315152F5B40713C736"
+  },
+  "archive": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-pcb-free-flag-source-001\\source-7597712.zip",
+    "sha256": "03965D6CA32C4F0BC30E5EE49541CD16CF5516E60C6B08EDD2C48AA85FF637A8"
+  },
+  "files": 3736,
+  "selectedFiles": 3746,
+  "generatorFiles": 469,
+  "inheritedGeneratedUnchanged": 419,
+  "changedCode": [
+    "OcctSharp/src/OcctSharp.Generator/Emission/consumer-ownedsourcemesh-hxx.txt",
+    "OcctSharp/tools/PcbOwnedSourceMeshDiagnostic/PolicyCases.cpp"
+  ],
+  "sourceFixtures": [
+    {
+      "name": "test_pcb_repair_sources",
+      "passed": 10,
+      "exitCode": 0,
+      "log": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-free-flag-source-001\\test_pcb_repair_sources.stderr.log",
+        "sha256": "D291681FDC962EAE32C93432EF8EE8BAE3652A17B8CBD3A2F22E54CA84B50DCA"
+      }
+    },
+    {
+      "name": "test_source_tools2",
+      "passed": 5,
+      "exitCode": 0,
+      "log": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-free-flag-source-001\\test_source_tools2.stderr.log",
+        "sha256": "7A3A57811FBC4EF7D61C421CF2EC0ACD5D3B619E1864F4BF50C969A3CA95F257"
+      }
+    }
+  ],
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-free-flag-source-001\\verification.json",
+    "sha256": "4497424EA64DB66053BE77C1308A5CE5B305BE770A0194AB344BC3DB25C7E0D5"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-free-flag-source-001\\qualification.json",
+    "sha256": "BF51B7E46FCAF3649397B8DEF967D567D05A100E8EF3EDD3F74E9FB8B970AC21"
+  },
+  "executionScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\pcb-generated-repair-execution-grant-002.json",
+    "sha256": "1881DFAFCD97162472247E436F790E66C8125CAD05B7A450B253A64F3012DC47"
+  },
+  "actualFreezeGenerationCompilationOrRuntime": false,
+  "productionSdk": "8.0.1-preview.91",
+  "cleanup": "Plan refused before scan; no Apply/deletion",
+  "AFComplete": false
+}
