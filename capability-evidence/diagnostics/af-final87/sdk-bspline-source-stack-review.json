@@ -1,0 +1,484 @@
+{
+  "schema": 1,
+  "state": "FROZEN_BSPLINE_SOURCE_STACK_PINS_REVIEWED_NOT_NATIVE_OR_NUMERICAL_RECEIPT_VERIFICATION",
+  "reviews": [
+    {
+      "entry": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\result1.json",
+        "sha256": "FEECD1E32A4962F53DDC15A2BF308785C677B69E08F7E2A29DC4FAFCE69D571E"
+      },
+      "state": "PASS_SOURCE_CHECKPOINT_NOT_COMPILED_NATIVE_OR_EMITTED_API",
+      "sourceCopiesChecked": 17,
+      "evidenceChecked": 6,
+      "sourcePins": [
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineAffineSupportEmitter.cs",
+          "sha256": "A3BE80AD4C4376BE0EF66E0C49674A006E865E443518A872B91A7581AC0AA9F6"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-affine-native.txt",
+          "sha256": "0F5DC9C861799F0C6F42BC88EC4B5D9B61E962E06A6268D1303B75366847DD0B"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-affine-contract.json",
+          "sha256": "E72665BAC9FF05DA00B3FF92E74184A5E590A40D68E91C3DFEBED62DF8C5EC75"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-harmonic-projection-contract.json",
+          "sha256": "0AD75FF679BD2B84EA5EE903443F7ED9D74121064D51F60C2810910288C34C0C"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-harmonic-projection-native.txt",
+          "sha256": "8C14B754FDAD4D38506FCBCA1A9BFEE01A2F5AF7CF5F5ED48DBB257125D2CB15"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-contract.json",
+          "sha256": "50706C7F4D0A2DF60A123817C512C5EC2DDB7F91D109C5CA2F26D3F1B9ADE98D"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-integration-contract.json",
+          "sha256": "75D8FFB3C54325CA1C07297B6EDD253854D92A054B3C0C89CBA8264DEB993BAB"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineBoundaryComposition.cs",
+          "sha256": "8C9C14C9203A74BF581D2E1C6E09B2A858789A5A6005E511DF306297231DA8E3"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\OcctSharp.Generator.csproj",
+          "sha256": "C5259FC892DEA49363964BF765C1ED1A9E777E85804D32CD019713507B41B831"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\tests\\OcctSharp.Generator.Tests\\OriginalBSplineAffineSupportEmitterTests.cs",
+          "sha256": "7FAB7B9E3C7D7B98D7DC753761F0FEE01683798413CAEB2DAF327667B2C3D9EF"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\tests\\native\\OriginalBSplineAffineTests.cpp",
+          "sha256": "DBE8F956462DEBF2EE8C6BB755E565B5566F0DA9CE537AAFD6B135B67CC2AD1A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_bspline_affine_source.py",
+          "sha256": "9A7C24D77219A3B96A7C02A4ADED63215864534C1603D3EA58A94DCD7BC46B00"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\test_d8_bspline_affine_source.py",
+          "sha256": "8D83A2C410B7D4D6038AB9281BC6E3649150B37049BA73D0C14D249496BA0635"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_bspline_boundary_source.py",
+          "sha256": "EB1C93B225E26C7F7A487B5A3E77233BE695D1488D2B9E4FA0FC78B7A8E47040"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\test_d8_bspline_boundary_source.py",
+          "sha256": "6554B6CE245E8A05CC9A8D615A532BB0811E23E4B9FB90C30B491A4E05E47E9A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_bspline_capture_source.py",
+          "sha256": "6E474C2C6819CC1167C7B5E27FFC8DAA814E1D3D430D7611811004FCFCED379A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-affine-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\test_d8_bspline_capture_source.py",
+          "sha256": "589B662D7E3FF35A82686AA337D9C2623986E5B19E190EAE0B29E59FA3B5DFCA"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\result1.json",
+        "sha256": "8B3B6EDDD6B8306920AF8BAF28B2D49984F9C6EB9E4EAC8947CF9893BF55EB7D"
+      },
+      "state": "PASS_SPEED_SOURCE_AND_INDEPENDENT_EXACT_REFERENCE_NOT_EMITTED_NATIVE",
+      "sourceCopiesChecked": 25,
+      "evidenceChecked": 5,
+      "sourcePins": [
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineSpeedSupportEmitter.cs",
+          "sha256": "275B51042B092E16FD8FF156041789C9E4181F7F587A98618FF24E5CB26002FD"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-speed-native.txt",
+          "sha256": "927069709FA1DC763999D5DF3F81FB34B386D629BACF7689C6B984806471A481"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-speed-contract.json",
+          "sha256": "4D85D25C00092D57744B36795F5A4FE7490F27D069DB26F2C90DEE8AE91D854A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\tests\\OcctSharp.Generator.Tests\\OriginalBSplineSpeedSupportEmitterTests.cs",
+          "sha256": "F40448DFC0C1C82E32CD8B6EF484BC680C2459A84479C4AC2791D5527FD123EF"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\tests\\native\\OriginalBSplineSpeedTests.cpp",
+          "sha256": "B5150B415C97B6BED1152577D40E8320AAC24C5AE2A964734D473B4EF8565236"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\bspline_speed_reference.py",
+          "sha256": "E99571E333F3BBA4E233E6037B5956C11DFE0020770906719A44857630F26538"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\test_d8_bspline_speed_reference.py",
+          "sha256": "B9C5F93A44D5E280D21E9BD0302F4AEB5FF2653EEE0B89A6F3C04D10DA2BB1F4"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_bspline_speed_source.py",
+          "sha256": "CFB16757C7BE9DB126E06F234FB21EB92019BCFD08C004760B241CE97ACDB377"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\test_d8_bspline_speed_source.py",
+          "sha256": "2ECBB6C98EE6A597E650B17376D707FB07B52C3854BD28124421DF8165BA8539"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineAffineSupportEmitter.cs",
+          "sha256": "A3BE80AD4C4376BE0EF66E0C49674A006E865E443518A872B91A7581AC0AA9F6"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-affine-contract.json",
+          "sha256": "E72665BAC9FF05DA00B3FF92E74184A5E590A40D68E91C3DFEBED62DF8C5EC75"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-affine-native.txt",
+          "sha256": "0F5DC9C861799F0C6F42BC88EC4B5D9B61E962E06A6268D1303B75366847DD0B"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\tests\\OcctSharp.Generator.Tests\\OriginalBSplineAffineSupportEmitterTests.cs",
+          "sha256": "7FAB7B9E3C7D7B98D7DC753761F0FEE01683798413CAEB2DAF327667B2C3D9EF"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\tests\\native\\OriginalBSplineAffineTests.cpp",
+          "sha256": "DBE8F956462DEBF2EE8C6BB755E565B5566F0DA9CE537AAFD6B135B67CC2AD1A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-harmonic-projection-contract.json",
+          "sha256": "0AD75FF679BD2B84EA5EE903443F7ED9D74121064D51F60C2810910288C34C0C"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-harmonic-projection-native.txt",
+          "sha256": "8C14B754FDAD4D38506FCBCA1A9BFEE01A2F5AF7CF5F5ED48DBB257125D2CB15"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalHarmonicProjectionSupportEmitter.cs",
+          "sha256": "7A8EA9D0DAFCD627D1C15115A9F4171DF4363277B67BED0C7BD68727438BC46D"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-contract.json",
+          "sha256": "50706C7F4D0A2DF60A123817C512C5EC2DDB7F91D109C5CA2F26D3F1B9ADE98D"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-integration-contract.json",
+          "sha256": "75D8FFB3C54325CA1C07297B6EDD253854D92A054B3C0C89CBA8264DEB993BAB"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineBoundaryComposition.cs",
+          "sha256": "8C9C14C9203A74BF581D2E1C6E09B2A858789A5A6005E511DF306297231DA8E3"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\OcctSharp.Generator.csproj",
+          "sha256": "C5259FC892DEA49363964BF765C1ED1A9E777E85804D32CD019713507B41B831"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\sdk\\Geom_BSplineCurve.hxx",
+          "sha256": "6070421A76816696D9C116DC0B184E6A4AFE9C63C77240B709EC0D2A690409B8"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\sdk\\Geom_BSplineCurve.cxx",
+          "sha256": "1C0DE7612992D171766A5D5378A2ED807855340776DD7B689C69DE347A80641A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\sdk\\Geom_BSplineCurve_1.cxx",
+          "sha256": "936C86E154C1BFE8B948B82C338748EDBBA74CCD7D45F93A231476A0BAFFC41A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-speed-source1\\sdk\\BSplCLib.cxx",
+          "sha256": "C1223C2EBF93202DEB3AB124C293B43E30C5029747C4DA7C36C2BDF5067D9A21"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\result1.json",
+        "sha256": "4B0476EB5A4428C1AAB2734073D134C26B7F1E483B6611C3AAD0DC00A10BB549"
+      },
+      "state": "PASS_COMPLETE_OWNER_SOURCE_AND_REFERENCE_WIRE_NOT_COMPILED_API_OR_NATIVE",
+      "sourceCopiesChecked": 64,
+      "evidenceChecked": 5,
+      "sourcePins": [
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalAnalyticContextComposition.cs",
+          "sha256": "792782E29E872C57CEAEB355965DB72E5FD3004ABFA72702EECD48B4650F83BF"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineAffineSupportEmitter.cs",
+          "sha256": "A3BE80AD4C4376BE0EF66E0C49674A006E865E443518A872B91A7581AC0AA9F6"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineBoundaryComposition.cs",
+          "sha256": "8C9C14C9203A74BF581D2E1C6E09B2A858789A5A6005E511DF306297231DA8E3"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineProjectionComposition.cs",
+          "sha256": "CA9F05FC9956E064A60EB34460DF915251F068070B20C5A277C3DD8CDF03F8BE"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBSplineSpeedSupportEmitter.cs",
+          "sha256": "275B51042B092E16FD8FF156041789C9E4181F7F587A98618FF24E5CB26002FD"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBoundaryCandidateSupportEmitter.cs",
+          "sha256": "B75DC3B3D62E6E2C2020F7230A223F7E674D39A7B8477B4E435909108B7A663C"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBoundaryContextComposition.cs",
+          "sha256": "570D0D9B8BB38C7B1A5D10E3B6B606CD990F7D17AF4D6EEA8E35B24F6847F1AE"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalBoundaryProjectionComposition.cs",
+          "sha256": "972E8D7D16BF3FB52D4348401FC28DAFA57E843A5AD6A9931DA48CB227A01223"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OriginalHarmonicProjectionSupportEmitter.cs",
+          "sha256": "7A8EA9D0DAFCD627D1C15115A9F4171DF4363277B67BED0C7BD68727438BC46D"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-analytic-context-codec.txt",
+          "sha256": "2D94F1E49F1EAD4657DAB450590AB29CE6941BBE9A1A0D01CE309D12E938BBF9"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-analytic-context-contract.json",
+          "sha256": "F349DB5971F75C36FDC8BF31DB2F634255D9F1E29B701017BD5049158C4D2238"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-analytic-context-managed.txt",
+          "sha256": "3A141BB732E4208BE5FC61A7F8B90BA8B56664CD0E386ADB05C788D6447966A5"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-analytic-context-member.txt",
+          "sha256": "08CBF18F967B8075184F0FBE7EB4D7262F8F3691E097E81E7D17A2D1A649104C"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-analytic-context-native.txt",
+          "sha256": "FF40D9064C5D1527E2EAEBA4BECD12DAA5119CCB5DE3BCA7A81F1E8CF7F071DC"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-analytic-context-records.txt",
+          "sha256": "267B592D24696797051747C915EC6A8E956DFD74356CB9384053293CD4FD7BBF"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-context-codec.txt",
+          "sha256": "715DA10A0DB43466119A336908DE363AB93AEC0F961C0F0CC398D099078A59DC"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-context-contract.json",
+          "sha256": "3FC7188126D9FF9158CF6CFFE0B9929726A006BB8DFD21C089C03EA7ABCDC0C7"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-context-ledger.txt",
+          "sha256": "7A344CCB0E80AD9268FB6EA3DD77A3E4F2796B48A7BEB2D5E5514A275F00D5BB"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-context-managed.txt",
+          "sha256": "797387C6C4821C2E46C0C29E74629EAEFEF2183913AD04E23F5D65F8F7557A95"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-context-member.txt",
+          "sha256": "97B2688B053530EB3962985D105B5EB96C8833D44F4FC9E3764F2E4D79186450"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-context-native.txt",
+          "sha256": "6DA72BF3354F133D55681C6AD3D5DB9D0723329FF5AF6FE2915D4BAA273FD6B3"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-context-preparation.json",
+          "sha256": "B9EFA402D32D1A2173BFCB1BAF07A7C72DFA73923070FA26B83D8B60880FBD37"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-context-records.txt",
+          "sha256": "459C247E4417D3D99A6BFC4A650F08DB388370B0236CD98DB34F6CEE73CF2D74"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-projection-codec.txt",
+          "sha256": "5D8B50F9283C018470D9E3C82A85C3EC91175A60D1155F381FC4AE6CA99BFBA6"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-projection-contract.json",
+          "sha256": "132B2F17D349E86E2F855553EFC8EA817655146630C8A255B8D964D4DB91F844"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-projection-managed.txt",
+          "sha256": "AD99C41AA9165DCC8CC1382DC17C05D516B156B0AC3811E7C5F130847E0F3DBB"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-projection-native.txt",
+          "sha256": "ED9B85CA71D7DF1B393D1C8A71EA77FC8C7F60D02A0D56164EF8288C7C67101B"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-boundary-projection-records.txt",
+          "sha256": "5B0C14B543DBB2CF1EA107F0DD17154185409B135D0CED96A42CFC1C3BE95F67"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-affine-contract.json",
+          "sha256": "E72665BAC9FF05DA00B3FF92E74184A5E590A40D68E91C3DFEBED62DF8C5EC75"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-affine-native.txt",
+          "sha256": "0F5DC9C861799F0C6F42BC88EC4B5D9B61E962E06A6268D1303B75366847DD0B"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-capture-managed.txt",
+          "sha256": "35C001C1810A42BC790C12029EB517E880AB356B4DD1232E556518DB3433F22F"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-capture-native.txt",
+          "sha256": "0A6034F46BAE5D945D9EBD57C09F38AA94B0B169D79874860F1903DFE3F84C0C"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-codec.txt",
+          "sha256": "60BB28789B066F95504C038E6DDC92A1681A8B253E5C6EB6DCABFE0CBC9399F2"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-contract.json",
+          "sha256": "50706C7F4D0A2DF60A123817C512C5EC2DDB7F91D109C5CA2F26D3F1B9ADE98D"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-integration-contract.json",
+          "sha256": "75D8FFB3C54325CA1C07297B6EDD253854D92A054B3C0C89CBA8264DEB993BAB"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-member.txt",
+          "sha256": "CFA54FEFC267FDD2D853936EED2FFD87D260EDFFABFEB3D50505CB331A551006"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-projection-codec.txt",
+          "sha256": "D79EB7CA3C23949F13204001444B93710D5E3B14DD873EA234109C8914F75A82"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-projection-contract.json",
+          "sha256": "ACBC3A0EDF5D5AE0422A9060060B99FFD6F7BE05AB60C158BF59D3A223E8E0AE"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-projection-managed.txt",
+          "sha256": "4232B25927484D655D9F196815FF18D21ECE4C032F96C5F32EAA8355AAEAA4B9"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-projection-native.txt",
+          "sha256": "051806BA146AC1C0CD7136D4F2FDFF9EAB570923CDF67AB6A532377AA2DC40F7"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-projection-records.txt",
+          "sha256": "D52345E7ABB90191AD9842C5ECE66B01CC45D536206106E5C309F3F21E1F9F53"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-records.txt",
+          "sha256": "AE591B9A4DFCAD5149455D4FEEF54A0ECCA53A889873EDA92AC0730B3B69B5B3"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-speed-contract.json",
+          "sha256": "4D85D25C00092D57744B36795F5A4FE7490F27D069DB26F2C90DEE8AE91D854A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-bspline-boundary-speed-native.txt",
+          "sha256": "927069709FA1DC763999D5DF3F81FB34B386D629BACF7689C6B984806471A481"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-conic-local-managed.txt",
+          "sha256": "7D23904A25B2609173A4E1CAD246D886E35B4C3C16F6849169138F47A5B064CD"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-conic-local-native.txt",
+          "sha256": "E472F28594CED371FCBCD1ADF3C05BD9E5DD6E19B875EE85190C20DFC4F118FD"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-harmonic-projection-contract.json",
+          "sha256": "0AD75FF679BD2B84EA5EE903443F7ED9D74121064D51F60C2810910288C34C0C"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\original-harmonic-projection-native.txt",
+          "sha256": "8C14B754FDAD4D38506FCBCA1A9BFEE01A2F5AF7CF5F5ED48DBB257125D2CB15"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\src\\OcctSharp.Generator\\OcctSharp.Generator.csproj",
+          "sha256": "C5259FC892DEA49363964BF765C1ED1A9E777E85804D32CD019713507B41B831"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tests\\OcctSharp.Generator.Tests\\OriginalBSplineProjectionCompositionTests.cs",
+          "sha256": "7EA5701960D712CF5FE3B28336712BCD9DA957B82BAC5D5F6A14C47EA3FF615F"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\bspline_projection_wire_reference.py",
+          "sha256": "DD89EEDEF2577D28F844F190B5E9CA233366A4F758EBC6334DB3E2F92FA3C73A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\d8_complete_boundary_native.txt",
+          "sha256": "4219DE225D6470624DA380F6A1AB334B6F2A16492037E0808A70EF889F5D4D17"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\d8_context_managed.txt",
+          "sha256": "BAE5EAAFCAE40AEA6E4CB94373F8134A6E41B1B40125DE9F06BC10C460BA1A07"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\d8_context_native.txt",
+          "sha256": "AFE8EFAC71CB185DAF589F6C698EDC8D27364E20E1D3E508C2557AF8AB71D103"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\d8_original_local_values_managed.txt",
+          "sha256": "25C1401ADC3C732C9431BCD7D1E8B9DDF1252E5BA8A19CC20CB0A2D0CABD10CE"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\d8_original_local_values_native.txt",
+          "sha256": "7A68B407087407E626B85C3F290B7424D2AE388ACD9D5EDE62D3353D65B94FD7"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\d8_original_local_values_records.txt",
+          "sha256": "6091E98B79BA326DD45E9F67A5D987F146583CE8A4C6E294D5B1DC2D37C245A3"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\test_d8_bspline_projection_source.py",
+          "sha256": "05E350DA24EFF2292AE00F9F36FB03EA005826BE60F0900502B8E13259871C39"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\test_d8_bspline_projection_wire.py",
+          "sha256": "5362289EB658C1D081870E7996EF439508A74BE9F29BF19A66BD38C18A65C9C7"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_bspline_affine_source.py",
+          "sha256": "9A7C24D77219A3B96A7C02A4ADED63215864534C1603D3EA58A94DCD7BC46B00"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_bspline_capture_source.py",
+          "sha256": "6E474C2C6819CC1167C7B5E27FFC8DAA814E1D3D430D7611811004FCFCED379A"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_bspline_projection_source.py",
+          "sha256": "09AE541F6231556B546D2334647B445ADC10A850CE37F00040C1A0C732931EF4"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_bspline_speed_source.py",
+          "sha256": "CFB16757C7BE9DB126E06F234FB21EB92019BCFD08C004760B241CE97ACDB377"
+        },
+        {
+          "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\bspline-projection-source1\\frozen-source1\\OcctSharp\\tools\\GeneratedMigrationRound\\verify_d8_original_boundary_source.py",
+          "sha256": "21261C877A82F3B5EEE6C7D2281D00D20C9B12F6132EB140E747FD7E1825F3D4"
+        }
+      ]
+    }
+  ],
+  "managed20": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\sdk-managed4-verification.json",
+    "sha256": "598CEB0AB731BEE85422642D94DCFAF863585062EBD06D0B186690A8818AE45B"
+  },
+  "sourceReview": [
+    "Original BSpline getters precede Copy; actual dense weights retained independently of rational classification.",
+    "Affine candidate preserves complete degree/weights/knots/native parameter identity and rechecks source/independent clone getters.",
+    "Strict speed source splits every closed knot span, retains both one-sided C0 bounds, and uses bounded periodic windows.",
+    "Whole owner has separate 8 proposed exports and retains legacy Line/Conic dispatch; unsupported/collapsed slots reject atomically."
+  ],
+  "remaining": [
+    "Generated codec/wrapper and new C++ have not yet been independently accepted by root.",
+    "Codec schema/count/partition validation does not recompute numerical leaf bounds or bind a leaf interval to the stated knot span.",
+    "Actual native receipts require independent getter-based knot-span/period coverage and numerical-bound audit.",
+    "Mathematical getter-coefficient image/speed excludes native evaluator rounding, C1 continuity, injectivity and material coverage.",
+    "Original analytic From27 and cap association remain unproved; production stays exact local Preview.91."
+  ],
+  "nativeExecutedByRoot": false,
+  "apiAdmitted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

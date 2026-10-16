@@ -60,6 +60,8 @@ SDK后续[统一检查点](../capability-evidence/diagnostics/af-final87/sdk93-c
 
 ## 下一步与未验收项
 
+SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnostics/af-final87/sdk-bspline-managed20-verification.json)已由根独立核对通过，固定401、零编译警告/错误，3621归档来源/3644引用及实际TRX与程序集耦合均核对；首轮资源长路径复制失败保留，缩短缓存后的新run才通过。[affine/speed/whole-owner源码栈](../capability-evidence/diagnostics/af-final87/sdk-bspline-source-stack-review.json)106副本及16证据摘要也已核对。这些仍是Generator/源码证据，生成codec、新C++及真实proof回执数值审计未接收，生产仍91；根继续等待新的af-provider-002/Provider返还。
+
 1. 继续通过独立G物理路径推进A–F；精确local91包与官方10.0.401已恢复，资源状态重新保存在 `.local/sdk-coordination`，旧入口保持锁定。手动删除结束后另按[恢复顺序](ARTIFACT_STORAGE.md)核对并建立联接，不静默切公共包。SDK完成新原始解析/边界owner、实际投影及完整资格，并明确返还资源；返还与资格成功分开核对。
 2. 当前qualified91两配置各7406旧源码全量已通过，原模型随后2/8和6/8均失败。参数重试/收尾修复已完成新源码54项目双配置构建及各394专项；新完整候选002[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)已独立核对且登记Completed Passed，待SDK新Provider返还后按原预算实测模型。固定MiniPC直接2×20及真实生产打开2次仍独立待跑，保留6482ms/1800s/900s/完整PNG条件。SDK source3诊断已实际完成，Cylinder face8两条BSpline6原边被旧Project整体拒绝；显式原系数owner组合器各12项管理组件测试已核对，但生成包装层/原生getter/新投影尚未可用或接入生产。新SDK资格和应用验收继续分列。
 3. D8解析From27两配置全部失败，需要扩展解析面完整分支/材料证明；不能删除系数守卫后直接声称支持。显式单位夹具仍等待合格writer包。F4材料比较及五控制已两配置通过，但不证明装配/面身份、单位、PMI等价，见[F4](F4_MEASURED_EXCHANGE.md)。
