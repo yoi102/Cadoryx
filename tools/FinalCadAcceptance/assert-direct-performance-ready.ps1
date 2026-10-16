@@ -19,11 +19,20 @@ $taskHash='F3773A7F37BD0CB8E717E4BE6F1070A72E5C6E7B2F36F26F9501183DF8C4C68E'
 if($taskModel.input.path -ine $taskInput -or $taskModel.input.sha256 -cne $taskHash -or
    (Get-FileHash -LiteralPath $taskInput).Hash -cne $taskHash -or (Get-Item -LiteralPath $taskInput).Length -ne 88258425){throw 'Original exact persistent MiniPC3 required'}
 if($Runs -ne 2 -or $Cycles -ne 20){throw 'Original two processes and twenty lifecycle cycles required'}
+$taskDeadlineSeconds=if($taskPerformanceLabel -ceq 'direct'){1800}elseif($taskPerformanceLabel -ceq 'open'){900}else{throw 'Unknown performance route'}
+$taskBaselinePath=Join-Path $taskRoot 'capability-evidence/diagnostics/af1080-final-ready/performance-freeze.json'
+$taskBaseline=Get-Content -LiteralPath $taskBaselinePath -Raw|ConvertFrom-Json
+if($taskBaseline.originalDirectRuns -ne 2 -or $taskBaseline.originalLifecycleCyclesPerRun -ne 20 -or
+   $taskBaseline.targetMs -ne 6482 -or $taskBaseline.directTimeoutSeconds -ne 1800 -or
+   $taskBaseline.productionOpenRuns -ne 2 -or $taskBaseline.productionOpenTimeoutSeconds -ne 900 -or
+   $taskBaseline.expectedInstances -ne 4964 -or $taskBaseline.expectedGeometries -ne 1185 -or $taskBaseline.expectedSources -ne 1185 -or
+   $taskBaseline.expectedImage.sha256 -cne '2E8022953A2D1D2118E6FBC4DDC8A964D7EEC1ACA8CA6B2AF055131595E63852' -or
+   ($taskBaseline.expectedImage.size -join ',') -cne '788,411'){throw 'Original acceptance conditions changed'}
 if($Mode -ceq 'Plan'){
- @{state='DIRECT_PERFORMANCE_PLAN_NOT_RUN';ParentRunId=$ParentRunId;ProviderRunId=$ProviderRunId;RunId=$RunId;
-  input=$taskModel.input;runs=2;cycles=20;targetMs=6482;timeoutSeconds=1800;
+ @{state='PHYSICAL_G_PERFORMANCE_PLAN_NOT_RUN';route=$taskPerformanceLabel;ParentRunId=$ParentRunId;ProviderRunId=$ProviderRunId;RunId=$RunId;
+  input=$taskModel.input;runs=2;cycles=20;targetMs=6482;timeoutSeconds=$taskDeadlineSeconds;
   requires='Full parent audit, both original model terminal audits, fresh Performance SDK return and idle consumers';
-  productionOpen='Separate pending; old verifier source and expected PNG bytes not recovered';
+  productionOpen='New maintained driver retains original counts/deadline/full PNG hash; old verifier and original PNG bytes not recovered';
   physicalDisplayLatency='NOT MEASURED';oldArtifactsAccessed=$false;AFComplete=$false}|ConvertTo-Json -Depth 6
  return
 }
@@ -78,7 +87,9 @@ $taskAuditText|Set-Content -LiteralPath (Join-Path $taskDraft 'parent-audit.json
 $taskProviderText|Set-Content -LiteralPath (Join-Path $taskDraft 'provider-audit.json') -NoNewline
 @{runId=$RunId;parentRunId=$ParentRunId;providerRunId=$ProviderRunId;candidate=$taskCandidate;payload=$taskPayload;
  input=$taskModel.input;modelReceiptSha256=(Get-FileHash -LiteralPath $taskModelReceipt).Hash;sdkReturnSha256=$SdkReturnSha256;
- compiler=$taskCompiler;runs=2;cycles=20;targetMs=6482;timeoutSeconds=1800;native=$taskNative;
+ compiler=$taskCompiler;route=$taskPerformanceLabel;runs=2;cycles=20;targetMs=6482;timeoutSeconds=$taskDeadlineSeconds;native=$taskNative;
+ acceptanceBaseline=@{path=$taskBaselinePath;sha256=(Get-FileHash -LiteralPath $taskBaselinePath).Hash};
  actualConsumersAtStart=$taskJobs.Count;providerAllPassed=$taskProvider.allPassed;desktopInputStarted=$false;
- runner=@{path=(Join-Path $PSScriptRoot 'run-direct.ps1');sha256=(Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'run-direct.ps1')).Hash};
+ runner=@{path=$taskRunnerPath;sha256=(Get-FileHash -LiteralPath $taskRunnerPath).Hash};
+ preflight=@{path=$PSCommandPath;sha256=(Get-FileHash -LiteralPath $PSCommandPath).Hash};
  physicalDisplayLatency='NOT MEASURED';AFComplete=$false}|ConvertTo-Json -Depth 15|Set-Content -LiteralPath (Join-Path $taskDraft 'performance-start.json')

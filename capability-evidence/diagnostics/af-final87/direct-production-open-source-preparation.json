@@ -1,0 +1,42 @@
+{
+  "state": "NEW_MAINTAINED_PRODUCTION_OPEN_DRIVER_SOURCE_ONLY_NOT_RUN",
+  "originalVerifierBytesRecovered": false,
+  "originalReferencePngBytesRecovered": false,
+  "acceptanceBaseline": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\capability-evidence\\diagnostics\\af1080-final-ready\\performance-freeze.json",
+    "sha256": "24288CABB84B1590C0B9C38A569FF61A3A599C11FD8BB878959759AC4B782A48"
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\run-direct-production-open.ps1",
+      "sha256": "22F510C73CFF6C3ABDDB73ACD02C71A3F3248969FEFDC75604051348A45198DA"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\assert-direct-performance-ready.ps1",
+      "sha256": "2169C85899FFF7EABFDFB23AC5362F65FE4B9AD650A44DDBF37FCA6BD44D4CAA"
+    }
+  ],
+  "plan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\direct-production-open-plan.json",
+    "sha256": "FDDA6624E339B1420DEAEA517963A6A424A3FF19E24EA15B2E570B82B970DE15"
+  },
+  "missingLeaseRejected": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\direct-production-open-no-return-guard.log",
+    "sha256": "AF3844B269BEA0CF8843298A70F0DCD8DA81F44DB49D37DF50744558A68C13E7"
+  },
+  "runs": 2,
+  "deadlineSeconds": 900,
+  "visibleInstances": 4964,
+  "geometries": 1185,
+  "sourcesPerViewport": 1185,
+  "xdeContexts": 1,
+  "expectedPngSize": [
+    788,
+    411
+  ],
+  "expectedPngSha256": "2E8022953A2D1D2118E6FBC4DDC8A964D7EEC1ACA8CA6B2AF055131595E63852",
+  "requiresActualNewPngComparison": true,
+  "runtimeStarted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

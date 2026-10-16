@@ -9,6 +9,7 @@ $taskInput='C:/Users/yoiri/Downloads/MiniPC3.step'
 $taskHash='F3773A7F37BD0CB8E717E4BE6F1070A72E5C6E7B2F36F26F9501183DF8C4C68E'
 $taskPerformanceLabel='direct'
 if($DirectPhysical){
+ $taskRunnerPath=$PSCommandPath
  . (Join-Path $PSScriptRoot 'assert-direct-performance-ready.ps1')
  if($Mode -ceq 'Plan'){return}
 }else{

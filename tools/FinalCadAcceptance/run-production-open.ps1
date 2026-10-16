@@ -3,6 +3,8 @@ param([ValidateRange(1,100)][int]$CandidateIteration=3)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $taskRoot='C:/Users/yoiri/source/repos/Cadoryx'
+. (Join-Path $taskRoot 'tools/ArtifactRetention/ArtifactStorage.ps1')
+$null=Assert-CadoryxArtifactStorage $taskRoot
 $taskPerformanceLabel='open'
 . (Join-Path $PSScriptRoot 'assert-performance-ready.ps1')
 . (Join-Path $taskRoot 'artifacts/assert-cad-native-consumers-idle-2.ps1')

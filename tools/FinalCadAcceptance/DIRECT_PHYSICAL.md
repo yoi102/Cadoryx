@@ -80,8 +80,23 @@ python -B ./tools/FinalCadAcceptance/prepare-from-window.py G:/proCache/Cadoryx/
 # 两配置父审计、两模型真实终态审计、新Performance返还及实际空闲后：
 ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-performance-001 -Family af-performance -DirectPhysical
 ./tools/FinalCadAcceptance/run-direct.ps1 -DirectPhysical -Mode Run -ParentRunId af-current-001 -ProviderRunId af-provider-001 -RunId af-performance-001 -SdkReturnPath $performanceReceipt -SdkReturnSha256 $performanceSha
+python -B ./tools/FinalCadAcceptance/audit_direct_performance.py --run-id af-performance-001 --save
 ```
 
 原直接benchmark全部14行拒绝/结果断言保留。两次独立进程、各20生命周期、4964可见实例、1185几何/source和双viewport各1个XDE context、6482ms目标及1800s期限不变。正确性PASS与性能目标分列；模型诚实失败不被改记通过，性能仍为独立门禁。新入口钉住实际应用载荷、原62清单、固定401 runtime、进程/终态，临时文件用G盘persistent，结果用`.local/evidence/<run>`。缺失返还或使用FullRegression返还均在应用启动前拒绝。Plan不会启动性能作业。
 
-此入口只恢复直接benchmark。原production-open验证脚本及788×411参考PNG原始字节尚未恢复，已知历史SHA不等于原文件仍在；不伪造恢复记录、不以直接benchmark代替两次真实生产打开、全图比较或物理显示延迟。
+此入口只运行直接benchmark，不代替两次真实生产打开、全图比较或物理显示延迟。原production-open验证脚本及788×411参考PNG原始字节尚未恢复，已知历史SHA不等于原文件仍在；不伪造恢复记录。
+
+另有新维护入口执行生产应用已有`--m14-open-benchmark`，不重建应用。条件锚定受跟踪的`capability-evidence/diagnostics/af1080-final-ready/performance-freeze.json`；保留两次独立进程、900秒期限、原88MB模型/4964实例/1185实体及几何/source/1个XDE context，以及原完整788×411 PNG SHA256。实际重新渲染文件与原已知摘要比较，必须完全相等；不将新渲染冒称旧文件恢复。脚本另保存实际62模块、进程/退出码/日志及分段时间，独立于直接6482ms目标。
+
+```powershell
+./tools/FinalCadAcceptance/run-direct-production-open.ps1 -Mode Plan -ParentRunId af-current-001 -ProviderRunId af-provider-001 -RunId af-open-001
+# 同样先完整审计、新Performance返还、实际空闲和登记，使用独立RunId：
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-open-001 -Family af-production-open -DirectPhysical
+./tools/FinalCadAcceptance/run-direct-production-open.ps1 -Mode Run -ParentRunId af-current-001 -ProviderRunId af-provider-001 -RunId af-open-001 -SdkReturnPath $openReceipt -SdkReturnSha256 $openSha
+python -B ./tools/FinalCadAcceptance/audit_direct_performance.py --run-id af-open-001 --save
+```
+
+当前仅Plan、语法和缺失返还拒绝已检查，尚未实际运行。本维护入口是新实现，不声称与已删除旧验证脚本字节一致或继承旧通过；真实当前PNG、原生/资源及分段性能仍须运行后独立审计。应用渲染目标PNG不证明桌面合成或物理显示延迟。
+
+`audit_direct_performance.py`在真实终态后重新核对父完整回归、两模型实际终态、精确Performance返还、编译器/应用/模型载荷及两个独立进程的命令、退出码与实际62原生模块。直接路径逐一核对20个有序周期的双viewport几何/source/context和原6482ms目标；生产打开路径检查完整PNG尺寸/原摘要、日志字节及worker/首显示/全显示计时。8个微小元数据夹具通过，验证完整周期不能被重复行替代、secondary不能缺失、小模型/非法计时拒绝，以及正确性与目标未达分列；这不证明实际性能已运行。
