@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "state": "SDK_SHAPE_COPY_SOURCE_REVIEW_ALL31_PINS_AND3024_INHERITED_LF_VERIFIED_NOT_EXECUTED",
+  "initialReception": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-shape-copy-reception-001\\reception.json",
+    "sha256": "A050FB3008D377A36D352B9A5466B52910517D8AD819D56CA97619A4030F62E1"
+  },
+  "sourceCommit": "45d87e3c211ab2da6f12019ea4307653748baaac",
+  "archiveSha256": "E9B15FA7D599A01CB47C6B4653079AC2C7A2CD18EB27C01A43F5AD8A96632B6B",
+  "archiveFiles": 3707,
+  "generatorSourceFiles": 464,
+  "inheritedCodeLfVerified": 3024,
+  "overlayAllFourExactCommittedBytes": true,
+  "initialCmakeSpecialCase": "Unnecessary: follow-up checked exact byte equality of ALL FOUR including CMake; initial exception was not used to admit a mismatch",
+  "contractRequirements": 2,
+  "publicComposition": "ShapeValueTransforms.ApplyCopy(Shape, Values.Transform3d)",
+  "sourceReview": "Native checked projection, explicit true/false copy flags, IsDone/non-null and last publication; SafeHandle call retention and managed ownership cleanup. Existing generator supporting adapters and facade hooks retained. Static review only.",
+  "writtenGeneratorMethodsNotRun": 6,
+  "writtenManagedCasesNotRun": 7,
+  "writtenNativeCasesNotRun": 10,
+  "frozenU5U6IndependentlyRehashedHere": false,
+  "ASTGenerationCompilationNativeRuntimePackagesConsumers": "NOT RUN",
+  "identity": "UNASSIGNED",
+  "combinedExecutionGranted": false,
+  "productionVersionUnchanged": "8.0.1-preview.91",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

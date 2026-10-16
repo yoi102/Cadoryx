@@ -33,6 +33,8 @@ Release实际终态后，[From005来源](../capability-evidence/diagnostics/af-f
 
 ## 六批原范围与剩余工作
 
+[新整实体变换桥源码已接收](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-reception.json)：19维护源/8stager/4追加测试及3024继承代码LF摘要已核对，只允许新Main/Cold源码组合，实际联合执行仍等005终态和正式资源返还。[F4条件材料消费者](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source-verification.json)已写成独立非编译模板，语法通过；13合成控制和新API运行仍未做，所有结果明确不证明坐标单位对应。当前91和原生坐标材料门禁保持。G盘单位检查入口及文档已提交`ad1c475`；清理Plan继续在手动锁处拒绝，没有扫描旧artifacts或删除。
+
 | 批次 | 已有实现及本次能确认的自动覆盖 | 仍须完成或证明 |
 |---|---|---|
 | A 已有操作与等待 | A4；已有圆盘、窗口、恢复和大模型历史证据 | 当前载荷的实际键鼠/IME、取消/失败原子性、恢复/主壳/材质窗口；固定大模型重复性能、首画面与完整显示分段计时。应用截图、桌面合成和物理显示延迟分列 |

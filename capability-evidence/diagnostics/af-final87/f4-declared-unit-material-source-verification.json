@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "state": "DECLARED_UNIT_CONDITIONAL_MATERIAL_CONSUMER_SOURCE_SYNTAX_ONLY",
+  "runId": "af-f4-declared-material-source-001",
+  "source": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ExchangeOccurrenceProbe\\DeclaredUnitMaterialComparison.cs.txt",
+    "sha256": "388FB256DE95A49F1DD719C54B00EF21196B195BE52A125348D0321CDC37F256"
+  },
+  "frozen": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-f4-declared-material-source-001\\DeclaredUnitMaterialComparison.cs.txt",
+    "sha256": "388FB256DE95A49F1DD719C54B00EF21196B195BE52A125348D0321CDC37F256"
+  },
+  "parser": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-f4-declared-material-source-001\\parse-source.ps1",
+    "sha256": "B6093ACF317435D088BC052A3EDCE5BF04FE712D9253330FEDBFA9528E3383D3"
+  },
+  "syntaxTerminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-001\\syntax-terminal.json",
+    "sha256": "896E86F9FCE13A6E941B8FA4AD18880A452A8CB640F9BCF96AE0098203C540F9"
+  },
+  "syntax": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-001\\syntax.stdout.json",
+    "sha256": "72CBB965A90FD488B3BD576E4885B15A36DACCD400AC242EB92F3CBA9115285E"
+  },
+  "retainedFirstAuditFailure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-001\\first-receipt-audit-failure.json",
+    "sha256": "F448DCD65B201FD4A613435E24BB76F3D542BB49AEBB22BFDF28E08193AC5220"
+  },
+  "syntheticControlsWrittenNotRun": 13,
+  "classificationChecksWrittenNotRun": 4,
+  "volumeToleranceDeclaredMm3": 1e-07,
+  "unknownPairClassification": "Matching measured edges proves conditional within tolerance; impossible matching even with unknown edges proves conditional different; otherwise NotComparable",
+  "coordinateUnitAssociationProved": false,
+  "shapeCopyBridgeQualified": false,
+  "compiled": false,
+  "runtimeExecuted": false,
+  "current005FrozenSourceContainsThisTool": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false,
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-001\\verification.json",
+    "sha256": "28E90CFEEEE4CC20C642F6B7234CA8EA195B6C1DCD91687ABE6BB5A5C70B59E9"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-001\\qualification2.json",
+    "sha256": "A3D4007A8F8014928D7C14854192762A5C82E43FDD91AE47A7401BF8404A41A3"
+  },
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-f4-declared-material-source-001.json",
+    "sha256": "FCBF8441970D25453122A876820009CB807E2BB834745162D16ADE9C12C819AF"
+  },
+  "completionFirstRefusal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-001\\completion1-refusal.json",
+    "sha256": "E59F9A9E439123F199EAC5B38289791ACF42BE1855C7520F610B7E5E991432C2"
+  },
+  "completionScope": "Inactive SOURCE SYNTAX ONLY, not semantic compilation or actual controls",
+  "cleanup": {
+    "command": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\ArtifactRetention\\Manage-ArtifactRuns.ps1",
+      "-Mode",
+      "Plan",
+      "-KeepNewest",
+      "4"
+    ],
+    "actualExitCode": 1,
+    "planLog": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-declared-material-source-001\\checkpoint-cleanup3.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "result": "MANUAL_LOCK_REFUSED_BEFORE_SCAN",
+    "previousInProcessRedirectLogsWereEmpty": true,
+    "verify": false,
+    "apply": false,
+    "deleted": false
+  }
+}

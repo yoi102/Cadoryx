@@ -1,5 +1,9 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 [整实体变换桥源码接收](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-reception.json)独立核对19份维护源码、8份stager输入和4份追加测试文件；45d87e3c归档3707文件、Generator464文件、原3024份继承代码LF摘要保持，四份overlay（含CMake）与提交原字节相同。静态检查覆盖受检值投影、copyGeom/copyMesh、IsDone/非空、最后发布及SafeHandle释放路径。原unit21/64及既有范围不缩减；六个Generator方法、七个managed用例、十个native用例均未实际运行。只允许新的Main/Cold源码组合冻结，联合AST/生成/构建/运行/打包尚未授权；生产仍91。
+
+[声明单位条件材料消费者](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source-verification.json)已新增为独立非编译输入`DeclaredUnitMaterialComparison.cs.txt`，未替换原生坐标材料门禁。按声明比例复制全部world叶体到毫米坐标，包含平移；归一化失败保留NotComparable，成功/失败路径均检查原BRep字节保持。双向差集和一对一匹配保留重复实例；测量失败的边另入possible matching，无法排除完整匹配时不误报Different。十三个合成控制与四个分类检查已写**未跑**；仅冻结G盘源码的Roslyn5.9语法零诊断，不是语义编译或SDK运行资格。所有结果均保留`GeometryToPhysicalUnitCorrespondenceProved=false`，声明属性不作为BRep坐标单位证据；仍须新SDK实际资格及真实作者→导出→外部→导入的坐标单位见证。
+
 2026-10-16 [G盘单位检查入口验收](../capability-evidence/diagnostics/af-final87/f4-unit-syntax-direct-entry-verification.json)已完成独立登记的Python工具范围：十项测试、三份原始单位声明、三次拒绝覆盖及五个入口保护全部通过。`verify_unit_syntax.py`现只转发到`direct_unit_syntax.py`，必须显式指定新登记的run ID，默认只Plan；五份输入冻结到G盘，输出和临时目录也在G盘，日志/收据单独保留。没有访问旧artifacts，也没有编译、原生或外部CAD执行。这是当前005冻结之后的工具修订，不属于005的.NET回归资格。固定清理Plan仍被手动锁在扫描前拒绝，没有删除。重放用法见[工具说明](../tools/ExchangeOccurrenceProbe/README.md)。
 
 2026-10-16 [整实体缩放API只读核对](../capability-evidence/diagnostics/af-final87/sdk-uniform-scale-api-source-review.json)独立核对exact91十三包的DLL字节及离线PE结果：53034个公开方法、零签名解码错误，未加载SDK/原生程序集。已有`Transform3dOperations.SetScale`数值操作和`BRepToolsTrsfModification`构造器，但没有找到已资格、可控制的值/factor到whole-solid变换闭合路径；旧history/XDE拒绝scale的契约保持，Viewer返回的变换不当作单位工厂。九份冻结/接收源pin均保持；当前工作区五份原字节相同、四份仅CRLF/LF不同，首个raw断言失败和双套摘要另存，不把换行等价说成字节相同。

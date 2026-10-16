@@ -25,3 +25,9 @@ Run要求十项测试通过、三份声明与预期精确比例一致，并验�
 运行成功后独立核对输入、终态、输出摘要，保存包含重放命令和输入SHA的qualification，再按[保留工具说明](../ArtifactRetention/README.md)完成登记和生成保留计划。当前手动删除锁继续生效，不执行Verify/Apply。Python范围通过不能记作F4或A–F完成。
 
 其他历史交换入口尚未统一迁移，不应在手动清理旧artifacts期间直接运行；受控原生/外部CAD消费者须独立冻结输入、验证精确NuGet包并取得相应资源时段。
+
+## 尚未接入的消费者源码
+
+`AuthoredUnitFixture.cs.txt` 和 `DeclaredUnitMaterialComparison.cs.txt` 是未来消费者输入，当前项目不会编译它们。后者需要生成器新增的 `ShapeValueTransforms.ApplyCopy` 经实际资格后才能在独立G盘消费者使用；当前Preview.91不可用。语法检查通过不能当作编译或十三个合成控制通过。
+
+原 `MaterialComparison.cs` 仍只比较原生坐标的材料多重集。新模板按显式声明比例进行条件比较，检查原BRep保持并区分测量失败、材料差异与容差内匹配；即使匹配也不证明声明对应实际坐标单位。实际文档与STEP上下文、外部CAD和导入器的单位对应仍需独立证据；不推断层级、共享、PMI或持久身份。

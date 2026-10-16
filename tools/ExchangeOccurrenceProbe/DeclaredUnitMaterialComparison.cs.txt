@@ -1,0 +1,278 @@
+// Future consumer input only. Not compiled by the Preview.91 project.
+// Receive and qualify the generated ShapeValueTransforms bridge first, then
+// stage in a NEW registered physical-G consumer under an exact resource lease.
+// A document unit declaration alone does not prove its BRep coordinate units.
+using System.Security.Cryptography;
+using OcctSharp;
+using OcctSharp.Values;
+using OcctSharp.XdeMetadataWorkspaces;
+
+internal static class DeclaredUnitMaterialComparison
+{
+    private const int MaxLeaves = 64;
+    private const double VolumeToleranceMm3 = 1e-7;
+    internal sealed record Pair(int Left, int Right, string Status,
+        double? MissingMm3, double? AddedMm3, string? Error);
+    internal sealed record Report(string Status, string Basis, double? LeftMetersPerUnit,
+        double? RightMetersPerUnit, int LeftLeaves, int RightLeaves, int MeasuredMatching,
+        int PossibleMatching, IReadOnlyList<Pair> Pairs,
+        bool GeometryToPhysicalUnitCorrespondenceProved = false,
+        bool AssemblyOrFaceIdentityMappingProved = false,
+        bool FullInteroperabilityAccepted = false);
+
+    // Synthetic controls establish the arithmetic/geometry procedure only.
+    // Actual authored/exported/imported document coordinate witnesses are separate.
+    internal static IReadOnlyList<object> RunSyntheticControls(string freshDirectory)
+    {
+        RequireFreshPhysicalGDirectory(freshDirectory);
+        Directory.CreateDirectory(freshDirectory);
+        using var mm = ShapeFactory.CreateBox(2, 3, 4);
+        using var inch = ShapeFactory.CreateBox(2 / 25.4, 3 / 25.4, 4 / 25.4);
+        using var meter = ShapeFactory.CreateBox(.002, .003, .004);
+        using var wrongShape = ShapeFactory.CreateBox(1, 3, 8);
+        using var shiftedMm = mm.Transformed(ShapeTransform.CreateTranslation(50.8, 0, 0));
+        using var shiftedInch = inch.Transformed(ShapeTransform.CreateTranslation(2, 0, 0));
+        var results = new List<object>();
+        void Check(string name, Shape[] left, double? lu, Shape[] right, double? ru, string expected)
+        {
+            var report = CompareLeaves(left, lu, right, ru, Path.Combine(freshDirectory, name));
+            if (report.Status != expected || report.GeometryToPhysicalUnitCorrespondenceProved
+                || report.AssemblyOrFaceIdentityMappingProved || report.FullInteroperabilityAccepted)
+                throw new InvalidDataException("Declared-unit synthetic control failed: " + name);
+            results.Add(new { name, expected, report, syntheticDeclaredCoordinatesOnly = true });
+        }
+        Check("identical-mm", [mm], .001, [mm], .001, "WithinTolerance");
+        Check("equivalent-inch-mm", [mm], .001, [inch], .0254, "WithinTolerance");
+        Check("equivalent-meter-mm", [mm], .001, [meter], 1, "WithinTolerance");
+        Check("scale-world-translation", [shiftedMm], .001, [shiftedInch], .0254, "WithinTolerance");
+        Check("same-raw-different-unit", [mm], .001, [mm], .0254, "Different");
+        Check("equal-volume-wrong-shape", [mm], .001, [wrongShape], .001, "Different");
+        Check("duplicate-count", [mm, mm], .001, [mm], .001, "Different");
+        Check("duplicate-placement", [mm, shiftedMm], .001, [mm, mm], .001, "Different");
+        Check("unknown-unit", [mm], null, [mm], .001, "NotComparable");
+        Check("nonfinite-unit", [mm], double.NaN, [mm], .001, "NotComparable");
+        Check("overflow-unit", [mm], double.MaxValue, [mm], .001, "NotComparable");
+        Check("underflow-volume-unit", [mm], double.Epsilon, [mm], .001, "NotComparable");
+        Check("nonpositive-unit", [mm], 0, [mm], .001, "NotComparable");
+        // A failed measurement must not turn missing proof into Different.
+        if (Classify(1, 1, 0, 1) != "NotComparable" || Classify(1, 1, 0, 0) != "Different"
+            || Classify(1, 1, 1, 1) != "WithinTolerance" || Classify(2, 1, 1, 1) != "Different")
+            throw new InvalidDataException("Unknown-pair classification control failed");
+        return results;
+    }
+
+    internal static Report Compare(string leftPath, string rightPath, string freshEvidenceDirectory)
+    {
+        string leftHash = Hash(leftPath), rightHash = Hash(rightPath);
+        using var leftDocument = Open(leftPath);
+        using var rightDocument = Open(rightPath);
+        var left = Collect(leftDocument);
+        try
+        {
+            var right = Collect(rightDocument);
+            try
+            {
+                var result = CompareLeaves(left, ReadUnit(leftDocument), right, ReadUnit(rightDocument),
+                    freshEvidenceDirectory);
+                if (Hash(leftPath) != leftHash || Hash(rightPath) != rightHash)
+                    throw new InvalidDataException("Source document bytes changed during observation");
+                return result;
+            }
+            finally { foreach (var shape in right) shape.Dispose(); }
+        }
+        finally { foreach (var shape in left) shape.Dispose(); }
+    }
+
+    // This is a conditional geometric observation, including when all pairs
+    // match. Never convert declared metadata into a coordinate-unit witness.
+    private static Report CompareLeaves(IReadOnlyList<Shape> left, double? leftUnit,
+        IReadOnlyList<Shape> right, double? rightUnit, string directory)
+    {
+        if (!TryScale(leftUnit, out double leftScale) || !TryScale(rightUnit, out double rightScale))
+            return Result("NotComparable", "Missing, invalid or unrepresentable declared unit ratio",
+                leftUnit, rightUnit, left.Count, right.Count, 0, 0, []);
+        if (left.Count == 0 || right.Count == 0 || left.Count > MaxLeaves || right.Count > MaxLeaves)
+            return Result("NotComparable", "Empty or over-budget leaf inventory", leftUnit, rightUnit,
+                left.Count, right.Count, 0, 0, []);
+        RequireFreshPhysicalGDirectory(directory);
+        Directory.CreateDirectory(directory);
+        var originalBytes = new List<(Shape Shape, byte[] Bytes, string Prefix)>();
+        var normalizedLeft = new List<Shape>();
+        var normalizedRight = new List<Shape>();
+        try
+        {
+            void Normalize(IReadOnlyList<Shape> source, double scale, List<Shape> destination, string side)
+            {
+                for (int i = 0; i < source.Count; i++)
+                {
+                    _ = Volume(source[i], false);
+                    string prefix = Path.Combine(directory, side + "-" + i);
+                    byte[] before = SaveNewBrep(source[i], prefix + "-before.brep");
+                    originalBytes.Add((source[i], before, prefix));
+                    // Scale WORLD coordinates, including translations, about the origin.
+                    // Each result independently owns copied geometry; no source/document edit.
+                    var matrix = new Transform3d(scale, 0, 0, 0, 0, scale, 0, 0, 0, 0, scale, 0);
+                    var copy = ShapeValueTransforms.ApplyCopy(source[i], matrix);
+                    destination.Add(copy);
+                    _ = Volume(copy, false);
+                    var bounds = copy.GetBoundingBox();
+                    if (!new[] { bounds.Minimum.X, bounds.Minimum.Y, bounds.Minimum.Z,
+                        bounds.Maximum.X, bounds.Maximum.Y, bounds.Maximum.Z }.All(double.IsFinite))
+                        throw new InvalidDataException("Normalized bounds are nonfinite");
+                    SaveNewBrep(copy, prefix + "-declared-mm.brep");
+                }
+            }
+            try
+            {
+                Normalize(left, leftScale, normalizedLeft, "left");
+                Normalize(right, rightScale, normalizedRight, "right");
+            }
+            catch (Exception error)
+            {
+                return Result("NotComparable", "Normalization failed: " + error.GetType().FullName + ": " + error.Message,
+                    leftUnit, rightUnit, left.Count, right.Count, 0, 0, []);
+            }
+            var pairs = new List<Pair>();
+            var measured = new bool[left.Count, right.Count];
+            var possible = new bool[left.Count, right.Count];
+            for (int i = 0; i < left.Count; i++)
+            for (int j = 0; j < right.Count; j++)
+            {
+                try
+                {
+                    using var missing = normalizedLeft[i].Cut(normalizedRight[j]);
+                    using var added = normalizedRight[j].Cut(normalizedLeft[i]);
+                    double missingVolume = Volume(missing, true), addedVolume = Volume(added, true);
+                    bool same = missingVolume <= VolumeToleranceMm3 && addedVolume <= VolumeToleranceMm3;
+                    measured[i, j] = possible[i, j] = same;
+                    pairs.Add(new(i, j, same ? "WithinTolerance" : "Different", missingVolume, addedVolume, null));
+                }
+                catch (Exception error)
+                {
+                    // Unknown pairs may permit a matching. They are never zero
+                    // difference and cannot establish either equality or inequality.
+                    possible[i, j] = true;
+                    pairs.Add(new(i, j, "NotComparable", null, null, error.GetType().FullName + ": " + error.Message));
+                }
+            }
+            int measuredCount = Matching(measured), possibleCount = Matching(possible);
+            string status = Classify(left.Count, right.Count, measuredCount, possibleCount);
+            return Result(status, "Conditional on declared units describing native world coordinates; " +
+                "both directed Boolean differences at absolute 1e-7 declared-mm^3 tolerance, " +
+                "one-to-one leaf material matching with multiplicity; no identity correspondence",
+                leftUnit, rightUnit, left.Count, right.Count, measuredCount, possibleCount, pairs);
+        }
+        finally
+        {
+            foreach (var shape in normalizedLeft) shape.Dispose();
+            foreach (var shape in normalizedRight) shape.Dispose();
+            // Run on successful AND failed normalization. Preservation failure
+            // invalidates the run instead of returning a favorable report.
+            foreach (var row in originalBytes)
+                if (!SaveNewBrep(row.Shape, row.Prefix + "-after.brep").SequenceEqual(row.Bytes))
+                    throw new InvalidDataException("Source world BRep changed during observation");
+        }
+    }
+
+    private static Report Result(string status, string basis, double? lu, double? ru,
+        int lc, int rc, int measured, int possible, IReadOnlyList<Pair> pairs) =>
+        new(status, basis, lu, ru, lc, rc, measured, possible, pairs);
+
+    private static string Classify(int left, int right, int measured, int possible) =>
+        left != right || possible < left ? "Different"
+        : measured == left ? "WithinTolerance" : "NotComparable";
+
+    private static bool TryScale(double? meters, out double scale)
+    {
+        scale = meters.GetValueOrDefault() * 1000;
+        double cube = scale * scale * scale;
+        return meters.HasValue && double.IsFinite(scale) && scale > 0 && double.IsFinite(cube) && cube > 0;
+    }
+
+    private static double? ReadUnit(XdeDocument document)
+    {
+        using var context = XdeMetadataContext.Bind(document.Projections);
+        var unit = context.ReadLengthUnit();
+        return unit.HasDeclaredLengthUnit ? unit.MetersPerUnit : null;
+    }
+    private static XdeDocument Open(string path) => Path.GetExtension(path).Equals(".xbf", StringComparison.OrdinalIgnoreCase)
+        ? XdeDocument.Open(path) : XdeDocument.ReadStep(path, new XdeStepReadOptions(ReadGdt: true));
+    private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+    private static byte[] SaveNewBrep(Shape shape, string path)
+    {
+        if (File.Exists(path)) throw new IOException("Preserve earlier BRep evidence");
+        ShapeExchange.WriteBrep(shape, path);
+        byte[] bytes = File.ReadAllBytes(path);
+        if (bytes.Length == 0) throw new InvalidDataException("Empty BRep evidence");
+        return bytes;
+    }
+    private static void RequireFreshPhysicalGDirectory(string directory)
+    {
+        string full = Path.GetFullPath(directory);
+        if (!full.StartsWith(@"G:\proCache\Cadoryx\persistent\", StringComparison.OrdinalIgnoreCase)
+            || Directory.Exists(full) || File.Exists(full))
+            throw new IOException("Fresh physical G persistent evidence directory required");
+        for (var node = new DirectoryInfo(full); node is not null; node = node.Parent)
+            if (node.Exists && (node.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Evidence path must not traverse a reparse point");
+    }
+    private static List<Shape> Collect(XdeDocument document)
+    {
+        var shapes = new List<Shape>();
+        void Add(Shape shape)
+        {
+            try
+            {
+                if (shapes.Count >= MaxLeaves) throw new InvalidDataException("Leaf budget exceeded");
+                _ = Volume(shape, false); shapes.Add(shape);
+            }
+            catch { shape.Dispose(); throw; }
+        }
+        try
+        {
+            foreach (var root in document.GetFreeShapes())
+            {
+                if (!root.IsAssembly) { Add(root.Shape); continue; }
+                var occurrences = root.GetOccurrences(recursive: true);
+                try
+                {
+                    if (occurrences.Count > 4096) throw new InvalidDataException("Occurrence budget exceeded");
+                    foreach (var item in occurrences) if (!item.IsAssembly) Add(item.GetLocatedShape());
+                }
+                finally { foreach (var item in occurrences) item.Dispose(); }
+            }
+            return shapes;
+        }
+        catch { foreach (var shape in shapes) shape.Dispose(); throw; }
+    }
+    private static double Volume(Shape shape, bool allowEmpty)
+    {
+        if (!shape.IsValid) throw new InvalidDataException("Invalid shape");
+        if (shape.CountSubShapes(ShapeKind.Solid) == 0)
+        {
+            if (allowEmpty && shape.FaceCount == 0) return 0;
+            throw new InvalidDataException("Non-solid shape is not an empty solid difference");
+        }
+        double value = shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume, 1e-10).Properties.Mass;
+        if (!double.IsFinite(value) || value <= 0) throw new InvalidDataException("Unmeasured solid volume");
+        return value;
+    }
+    private static int Matching(bool[,] edges)
+    {
+        int[] owners = Enumerable.Repeat(-1, edges.GetLength(1)).ToArray();
+        bool Augment(int left, bool[] visited)
+        {
+            for (int right = 0; right < owners.Length; right++)
+            {
+                if (!edges[left, right] || visited[right]) continue;
+                visited[right] = true;
+                if (owners[right] < 0 || Augment(owners[right], visited))
+                { owners[right] = left; return true; }
+            }
+            return false;
+        }
+        int count = 0;
+        for (int i = 0; i < edges.GetLength(0); i++) if (Augment(i, new bool[owners.Length])) count++;
+        return count;
+    }
+}
