@@ -55,6 +55,16 @@ def save_new(path, value):
         stream.write("\n")
 
 
+def safe_snapshot_name(name):
+    path = PurePosixPath(name)
+    require(path.parts and not path.is_absolute() and ".." not in path.parts and "\\" not in name and ":" not in name,
+            "Unsafe frozen source path")
+    require(path.parts[0].casefold() not in {"artifacts", ".local", ".git"} and
+            not any(part.casefold() in {"bin", "obj", "__pycache__"} for part in path.parts),
+            "Frozen source cannot traverse output/cache or legacy artifacts")
+    return path
+
+
 def source_paths(root):
     raw = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root)
     names = sorted(set(os.fsdecode(item) for item in raw.split(b"\0") if item))
@@ -211,6 +221,7 @@ def verify(root, run_id):
     require(record["schema"] == 1 and record["runId"] == run_id and
             Path(record["source"]) == storage.cache / "inputs" / run_id / "source", "Candidate identity changed")
     for row in record["rootSource"]:
+        safe_snapshot_name(row["path"])
         file = Path(record["source"]) / row["path"]
         storage.reference(file, artifacts_only=True)
         require(sha(file) == row["sha256"], "Frozen candidate source changed: " + row["path"])
@@ -222,12 +233,69 @@ def verify(root, run_id):
                 sourceFiles=len(record["rootSource"]), projects=54, packages=14, AFComplete=False)
 
 
+def replay(root, run_id, from_run_id):
+    """Restore a fresh source candidate from retained inputs, never old bin/obj."""
+    require(from_run_id != run_id and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", from_run_id) is not None and
+            re.fullmatch(r"(?:con|prn|aux|nul|com[0-9]|lpt[0-9])", run_id, re.I) is None,
+            "A distinct exact frozen source run required")
+    storage = require_artifact_storage(root, direct_physical=True)
+    old_path = root / ".local/evidence" / from_run_id / "preparation.json"
+    old = read(old_path)
+    verify(root, from_run_id)
+    inputs, build = storage.cache / "inputs" / run_id, storage.cache / "runs" / run_id / "build"
+    evidence = root / ".local/evidence" / run_id
+    run = read(root / ".local/artifact-retention/runs" / (run_id + ".json"))
+    require(run["schema"] == 1 and run["id"] == run_id and run["state"] == "Active" and Path(run["root"]) == root
+            and Path(run["build"]) == build and Path(run["evidence"]) == evidence,
+            "Register a fresh owned active replay run first")
+    storage.reference(inputs, artifacts_only=True)
+    storage.reference(build, artifacts_only=True)
+    marker = read(build / ".cadoryx-build-cache.json")
+    require(marker["id"] == run_id and marker["kind"] == "rebuildable-output-only", "Replay build ownership differs")
+    require(not inputs.exists() and not (evidence / "preparation.json").exists(), "Preserve prior replay attempts")
+    source, raw = inputs / "source", inputs / "raw-provider"
+    previous_source, previous_raw = Path(old["source"]), Path(old["rawProgramSource"]).parent
+    generated = {
+        Path(old["nugetConfig"]): inputs / "DirectNuGet.Config",
+        previous_source / "DirectAllProjects.slnx": source / "DirectAllProjects.slnx",
+        Path(old["rawProgramSource"]): raw / "Program.cs",
+        previous_raw / "projection-verification.json": raw / "projection-verification.json",
+    }
+    require(len(old["generatedInputs"]) == 4 and set(generated) == {Path(r["path"]) for r in old["generatedInputs"]},
+            "Unexpected original generated input inventory")
+    names = [row["path"] for row in old["rootSource"]]
+    require(len({name.casefold() for name in names}) == len(names), "Duplicate frozen source paths")
+    copies = [(previous_source / row["path"], source / row["path"], row["sha256"]) for row in old["rootSource"]]
+    copies += [(Path(row["path"]), generated[Path(row["path"])], row["sha256"]) for row in old["generatedInputs"]]
+    # Every source was checked above. New destinations are solely owned G inputs;
+    # failed partial copies remain, and a fresh ID is required for another try.
+    for original, target, expected in copies:
+        storage.reference(target, artifacts_only=True)
+        data = original.read_bytes()
+        require(hashlib.sha256(data).hexdigest().upper() == expected, "Retained replay input changed during copy")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as stream:
+            stream.write(data)
+    record = dict(old, state="DIRECT_CURRENT54_EXACT_FROZEN_REPLAY_PREPARED_NOT_BUILT_OR_ACCEPTED", runId=run_id,
+                  source=str(source), inputs=str(inputs), build=str(build), evidence=str(evidence),
+                  nugetConfig=str(inputs / "DirectNuGet.Config"), rawProgramSource=str(raw / "Program.cs"),
+                  generatedInputs=[reference(p) for p in generated.values()], replayOf=reference(old_path),
+                  originalProjectionReceiptRetained=reference(previous_raw / "projection-verification.json"),
+                  compilationStarted=False, oldArtifactsAccessed=False, AFComplete=False)
+    save_new(evidence / "preparation.json", record)
+    verify(root, run_id)
+    return record
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "verify"))
+    parser.add_argument("mode", choices=("prepare", "verify", "replay"))
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--from-run-id", help="Retained frozen inputs for a fresh replay; never the mutable checkout")
     args = parser.parse_args()
     # Validate ID in both modes before constructing a path.
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", args.run_id) is not None, "Invalid run ID")
-    result = prepare(ROOT, args.run_id) if args.mode == "prepare" else verify(ROOT, args.run_id)
+    require((args.mode == "replay") == (args.from_run_id is not None), "Only replay requires --from-run-id")
+    result = (replay(ROOT, args.run_id, args.from_run_id) if args.mode == "replay" else
+              prepare(ROOT, args.run_id) if args.mode == "prepare" else verify(ROOT, args.run_id))
     print(json.dumps({key: result[key] for key in ("state", "runId")}))

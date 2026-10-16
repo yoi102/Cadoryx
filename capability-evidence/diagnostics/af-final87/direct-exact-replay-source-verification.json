@@ -1,0 +1,27 @@
+{
+  "state": "EXACT_FROZEN_SOURCE_REPLAY_BYTE_VERIFIED_NOT_BUILT",
+  "runId": "af-replay-001",
+  "replayOf": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\preparation.json",
+    "sha256": "531E7C5401483472BBBFDA98A138D9ECBEE2DECB1ED9F509BB47700CE12CD325"
+  },
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-replay-001\\preparation.json",
+    "sha256": "4A3710B59AF42F5EE03F0C8E5D21E2EEC64D77D8BD13107ED20B284530CA0E38"
+  },
+  "sourceFilesMatched": 1636,
+  "projectsMatched": 54,
+  "generatedInputBytesMatched": 4,
+  "qualified91PackageInputsRetained": 14,
+  "sourceBaseHead": "41a74c3e695d85fd51c99456529698afdcf46c41",
+  "sourceFromMutableCheckout": false,
+  "sourcePathFixtures": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-replay-001\\frozen-path-fixtures.log",
+    "sha256": "E09A6745474C094E67101BA38DE4DE7E9448AF15C0A74DDB324A53DF340CEB24"
+  },
+  "fixturesPassed": 4,
+  "compilerStarted": false,
+  "nativeStarted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

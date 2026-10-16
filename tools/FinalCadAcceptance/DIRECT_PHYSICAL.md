@@ -46,6 +46,20 @@ Build用恢复的官方固定10.0.401，仅locked restore，生产solution及54�
 
 独立auditor逐一重查完整阶段、固定编译器、日志字节、TRX名称/次数/计数器、原精确24未执行、实际62模块及应用/测试SDK载荷与共享DLL。尚未终态时拒绝生成通过文件，继续观察原作业，不重启。11个微小数据夹具覆盖替换/重复/跳过用例、伪造计数、重复testId、外国DLL路径、加载子集及二进制篡改拒绝；这些只验证元数据工具，不是CAD原生功能通过。
 
+## 删除旧build后的精确源码重放
+
+不能在工作目录发生后续修改后用普通`prepare`冒充原候选。`replay`从保留的G盘冻结源码复制到新登记run，逐文件保持原baseHead、源码、54项目、四份生成输入和原精确14包引用；不读取或复制旧build。失败的部分复制保留，另用新RunId重试。
+
+```powershell
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-replay-001 -Family af-exact-replay -DirectPhysical
+python -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py replay --run-id af-replay-001 --from-run-id af-current-001
+python -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py verify --run-id af-replay-001
+./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId af-replay-001 -Mode Plan
+# 要实际重建/复测，还须这个新run的Build/Discover/FullRegression真实SDK返还；按上文执行全部阶段。
+```
+
+`af-replay-001`已实际复制并独立核对1636源码/54项目/4生成输入及原14包引用的字节一致，未构建或执行测试；原输入、原回执和原投影记录保持。投影记录仍如实指向原始生成位置，新`rawProgramSource`只消费与其SHA完全一致的副本。4个路径夹具拒绝旧artifacts、缓存、绝对路径/父目录逃逸；路径拒绝先于stat。重放准备不继承原候选测试通过，必须重新恢复/编译/发现/全量审计。完成原候选登记时，回执应说明使用该新run重放流程，并明确清理二进制后需要重新编译。
+
 ## 原八轮实际模型复测
 
 `run-direct-provider.ps1` 复用上述已完成完整回归的冻结Release raw-provider；不重新编译，也不改原三份模型任务源码。Plan可在父回归期间运行，不发模型请求。Run需新的独立登记RunId和SDK明确包含`Provider`阶段的实际返还；Build/Discover/FullRegression返还不能用于模型请求。父完整回归缺少真实终态或独立审计失败时，Run在任何模型请求前停止。
