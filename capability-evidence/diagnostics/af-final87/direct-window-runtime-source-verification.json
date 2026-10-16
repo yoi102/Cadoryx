@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "state": "DIRECT_D6_FROM_WINDOW_RUNTIME_TOOLING_SOURCE_AND_GUARDS_VERIFIED_NOT_WINDOW",
+  "runId": "af-d6-window-001",
+  "parentRunId": "af-current-003",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-window-001\\window-preparation.json",
+    "sha256": "7C128EB7E7BE78ACD99022FA54C9FF6E92EA857A3704C6FC76994B260DE28920"
+  },
+  "guardChecks": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-window-001\\guard-verification.json",
+    "sha256": "F7103AC822455CA0F1E78F76D89F635C987C37A1F04E8EF50E1D313B83D47CB2"
+  },
+  "sourceTools": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_window.py",
+      "sha256": "4DF05AD16C1EB7B949B6C652760CAF260A75B0604767474C3ADF791632E8445F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\run-direct-window.ps1",
+      "sha256": "587A28E97AF95106DEC59D14322CE378A5CF7CE79C0EC55C294ECD1722B9532D"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_window.py",
+      "sha256": "8EB37E07CC7D0D805A0ED2DDF09A6E0736EF40C74AEEB1FA5C5D5DDEBD5076D8"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_direct_window_source.py",
+      "sha256": "1CF1EFF77B1FE8821C0D1DA82E15B25FD35C98496FA1ACBE5629B241F2B32CA4"
+    }
+  ],
+  "metadataTests": 9,
+  "powerShellParserErrors": 0,
+  "orderedD6Cases": 36,
+  "orderedFromCases": 36,
+  "fromSourcePrepared": false,
+  "readinessSeconds": 30,
+  "observationSeconds": 300,
+  "fixtureGeneration": false,
+  "hostCompilation": false,
+  "nativeStarted": false,
+  "windowStarted": false,
+  "desktopReview": "NOT RUN",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false,
+  "checkpointRetentionPlan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-window-001\\cleanup-checkpoint.json",
+    "sha256": "8A318CE8EE962A873287851CC9914FE75C01C370BE05150018C42AF90F5490B4"
+  }
+}

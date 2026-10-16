@@ -10,6 +10,8 @@
 
 [当前003构建与发现](../capability-evidence/diagnostics/af-final87/direct-current003-build-discovery.json)已独立核对：固定401生产solution/full54两配置均零警告/错误，实际发现各7463，保留原7455名称/次数并新增8；仅原精确24延期，各应执行7439。Release完整回归已经启动，尚未完整终态，不能计新修复全量通过。[当前003后续源准备](../capability-evidence/diagnostics/af-final87/direct-current003-followup-source-verification.json)另冻结host003的13输入、恢复001的两原审计器38/29条断言及D6夹具002的4输入/原有序36；Plan与恢复的缺失/错误run-stage回执拒绝通过，未编译host/夹具、未生成模型或启动窗口。旧D6夹具001 source-only因工具与父候选变更被替代，原4输入另保留在repo evidence，非产品失败；From003还需本次实际Release终态产生的两份夹具。
 
+[直接G窗口入口源码检查](../capability-evidence/diagnostics/af-final87/direct-window-runtime-source-verification.json)已准备D6窗口001，保留原有序36、六状态及30/300秒；From独立36和阶段十状态另校验，两个span文件不能用曲面名充当label。9项轻量变异检查、PS解析、Plan及缺失/错误run-stage回执拒绝通过；未编译宿主/生成夹具/启动窗口。实际输入、整图与性能门禁分列，不能计D或A–F完成；[运行说明](DIRECT_G_WINDOW_ACCEPTANCE.md)。当前003全量仍沿原进程运行。
+
 [当前002原模型实测](../capability-evidence/diagnostics/af-final87/direct-provider002-verification.json)已自然终态并独立核对：工程图1/8失败、工作区8/8通过，原8192/1024/16/4分钟和提示/断言保持，实际62/SDK13/共享生产DLL匹配、两场景关闭资产均0。整体登记Completed Failed，不计F或A–F完成。[工程图契约截断分析](../capability-evidence/diagnostics/af-final87/direct-provider002-contract-truncation-analysis.json)确认成功view契约3054字符被aggressive上下文截为2400字符非法JSON，submission在requiredArguments内部截断，随后12次成功重复contract。schema在成功后已恢复，不能归因于仍锁定contract。最后choice=none的响应为纯文本tool markup，结构化tool_calls为空，未执行创建。
 
 新修复源码保留实际配对成功author contract的完整原文，预算不足时由既有规则整组遗漏并提示；上下文和轮数不增加，不补身份或执行动作。新`af-feedback-002`冻结1670来源/54项目，以固定401完成生产solution/full54两配置构建，均零警告/错误；[契约保留专项两配置402/402](../capability-evidence/diagnostics/af-final87/direct-feedback002-contract-retention-verification.json)通过并独立核对，保留原394+新增8、实际62/SDK13/共享17生产DLL。该范围登记Completed Passed，65锁及4配置/精确14包重放引用已保留，清理后二进制需重新恢复/编译；原模型、完整回归尚未在该修复载荷重跑，不能继承002旧全量或工作区8/8。
