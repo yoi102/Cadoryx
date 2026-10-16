@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "state": "CURRENT005_EXACT_1701_SOURCE_REPLAY_OF_FOCUSED006_NOT_BUILT",
+  "runId": "af-current-005",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\preparation.json",
+    "sha256": "A105C28522443C7EE3D3D89E924458CF87CC38FB4156FFC16711A4D44CA64617"
+  },
+  "replayOf": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\preparation.json",
+    "sha256": "11153856EFE5B5FC1361FF237CC2CED7DEF2F6DEA2990C6F1F5B96002995B8C2"
+  },
+  "sourceFilesHashed": 1701,
+  "generatedInputs": 4,
+  "projects": 54,
+  "sourceCommit": "e3ecaedc2153a9aa06b2e9a48c8463c6b36ce694",
+  "sameSourceAsBoth435Focused": true,
+  "exact91PackagesUnchanged": true,
+  "build": "NOT RUN",
+  "fullRegression": "NOT RUN",
+  "model": "NOT RUN",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

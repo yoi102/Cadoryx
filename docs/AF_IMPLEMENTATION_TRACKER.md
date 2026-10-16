@@ -39,7 +39,7 @@
 ## 接下来按什么顺序做
 
 1. 已完成当前004两配置完整审计、105重放引用、准确范围登记及正式返还；本项作为后续入口前置，不代替以下实际任务。
-2. `af-provider-004`已实际完成并独立审计，整体登记Failed后正式返还资源；工作区8/8，工程图2/8。嵌套author字段反馈修复已通过006双配置专项；接下来冻结新候选，完成其完整回归后再按原预算复验模型，不增加轮数、代填身份或自动执行未请求动作。
+2. `af-provider-004`已实际完成并独立审计，整体登记Failed后正式返还资源；工作区8/8，工程图2/8。嵌套author字段反馈修复已通过006双配置专项；[新完整候选005来源](../capability-evidence/diagnostics/af-final87/direct-current005-source-verification.json)已逐字节核对1701源/4生成输入/54项目，与006一致。先完成其完整回归后再按原预算复验模型，不增加轮数、代填身份或自动执行未请求动作；准备来源不计编译通过。
 3. 当前SDK已获下述独立完整单位scope，根先source/light；另取准确返还后构建当前host，运行恢复24/主壳36、D6夹具与窗口36、独立From36、材质82/346及完整材质UI。实际桌面输入开始前提示用户；整图复查与物理输入结论另列。
 4. 运行原MiniPC直接性能2×20与生产打开2次，报告实测分段时间、完整图像、资源/生命周期正确性及是否达到目标。
 5. 通过现有SDK会话完成所需生成器封装、真实原生/管理资格和准确本地包，再独立接入原解析From27、F4作者单位与交换验证。生产仍91，未通过的新包不接入，不手改生成输出或增加应用PInvoke。
@@ -48,7 +48,7 @@
 ## SDK、验收和清理边界
 
 - BSpline q6实际Release编译/运行及26原断言通过，但因4份Windhawk模块未满足原module门禁，整体资格失败；DebugNative/managed57未跑。[独立复核](../capability-evidence/diagnostics/af-final87/sdk-q6-native26-module-failure-review.json)不等于新API交付。原19桌面门禁、framebuffer和物理显示分别报告，不要求用户必须常亮显示器。
-- [新的完整单位scope](../capability-evidence/diagnostics/af-final87/sdk-unit-current-source-full-scope.json)已授权SDK按完整范围执行，不继承旧组件scope。[根来源复核](../capability-evidence/diagnostics/af-final87/sdk-unit-current-source-delta-review.json)实际核对3672归档/2179旧来源；[Main/Cold冻结复核](../capability-evidence/diagnostics/af-final87/sdk-unit-main-cold-source-review.json)保留当时各3682实际文件来源。[独立生成器复核](../capability-evidence/diagnostics/af-final87/sdk-unit-generator-four-suites-review.json)核对8c2567d源Main/Cold×Release/Debug各505/505及TRX三方身份、原505名称/次数和命令终态，原504通过/1失败记录保留。后续af86428来源冻结不继承此测试身份。原stock fixture producer和历史回执已从精确会话记录恢复，CRLF源码哈希与当时编译回执一致；四份原始XBF字节仍未恢复，legacy absent与none哈希不同，不作替换。实际fixture重放、安装头AST、原生/Runtime/14本地包及F4仍待取得，没有发布或生产切包授权。
+- [新的完整单位scope](../capability-evidence/diagnostics/af-final87/sdk-unit-current-source-full-scope.json)已授权SDK按完整范围执行，不继承旧组件scope。[根来源复核](../capability-evidence/diagnostics/af-final87/sdk-unit-current-source-delta-review.json)实际核对3672归档/2179旧来源；[Main/Cold冻结复核](../capability-evidence/diagnostics/af-final87/sdk-unit-main-cold-source-review.json)保留当时各3682实际文件来源。[独立生成器复核](../capability-evidence/diagnostics/af-final87/sdk-unit-generator-four-suites-review.json)核对8c2567d源Main/Cold×Release/Debug各505/505及TRX三方身份、原505名称/次数和命令终态，原504通过/1失败记录保留。后续af86428来源冻结不继承此测试身份。原stock fixture producer和历史回执已恢复，CRLF源码哈希与当时编译回执一致；[四份XBF字节重建复核](../capability-evidence/diagnostics/af-final87/sdk-unit-fixture-reconstruction-review.json)确认实际configure/build/runtime均0，原始重放输出保留，日期头恢复10/14后只改变偏移77的一字节，四份完整哈希逐一等于历史回执。此为源码重放及精确字节重建，未访问旧目录，不是把legacy absent改名当作none；重建文件实际重新打开、生产native8/managed16、安装头AST、完整Runtime/14本地包及F4仍待取得，没有发布或生产切包授权。
 - 当前窗口/材料执行说明见[窗口入口](DIRECT_G_WINDOW_ACCEPTANCE.md)、[材质入口](DIRECT_G_MATERIAL_ACCEPTANCE.md)，解析缺口见[D8](D8_ANALYTIC_FROM_IMPLEMENTATION.md)，交换见[F4](F4_MEASURED_EXCHANGE.md)。受跟踪失败和未运行结论保留。
 - 用户仍在手动删除旧`artifacts`：不读写、扫描、重建或建立联接。新build直接放`G:\proCache\Cadoryx\runs`，来源/包/模型/证据独立保留。
 - 此前检查点`acfc9a1`/`6c6b7c4`已提交；本次完整通过记录形成新检查点，本阶段未推送。固定清理Plan至少保留四个候选；本轮Plan在手动锁处扫描前拒绝，未Verify/Apply，没有实际删除。清理不能替代A–F。
