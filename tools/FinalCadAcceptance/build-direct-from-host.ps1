@@ -25,6 +25,8 @@ if($Mode -ceq 'Plan'){
  return
 }
 # This return is intentionally distinct from FullRegression, Provider or Window.
+$registry=Get-Content -LiteralPath (Join-Path $taskRoot ('.local/artifact-retention/runs/'+$RunId+'.json')) -Raw|ConvertFrom-Json
+if($registry.state -cne 'Active'){throw 'A completed From host run is read-only; register a fresh active run before compiling'}
 if(!$SdkReturnPath -or $SdkReturnSha256 -cnotmatch '^[0-9A-F]{64}$' -or
    (Get-FileHash -LiteralPath $SdkReturnPath).Hash -cne $SdkReturnSha256){throw 'A fresh exact SDK HostBuild return is required before any compiler work'}
 $returned=Get-Content -LiteralPath $SdkReturnPath -Raw|ConvertFrom-Json

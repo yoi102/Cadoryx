@@ -42,6 +42,8 @@
 
 契约完整保留修复`af-feedback-002`已冻结1670来源/54项目，固定401生产/full54两配置构建均零警告/错误，[契约保留专项两配置402/402](../capability-evidence/diagnostics/af-final87/direct-feedback002-contract-retention-verification.json)独立通过，原394+新增8、actual62/SDK13/共享17已核对。仅此范围登记Completed Passed；未重跑新修复的完整回归或原模型，不计F完成。65锁/4配置及14精确包引用保留，重放需恢复/编译，清理Plan仍在手动锁扫描前拒绝。
 
+[恢复入口与生命周期源码检查](../capability-evidence/diagnostics/af-final87/direct-host-lifecycle-source-verification.json)修复Completed证据不能只读复核的问题；prepare/编译/原生生成仍必须Active，且完成回执需受控路径和准确摘要。共享39+恢复投影6共45项纯元数据检查及4份PS解析通过；两原审计器38/29条断言AST保持，新的Recovery运行入口尚未实际Plan或运行。原host002/From002只有未编译source准备，因工具摘要改变被替代，32输入/工具归档及旧20项元数据重放保留；不是产品运行失败。后续使用新host003/From003并绑定当前003真实载荷，旧原生清理Plan仍手动锁扫描前拒绝，未Apply。
+
 ## 历史与清理
 
 [From002构建入口源码检查](../capability-evidence/diagnostics/af-final87/direct-from002-host-source-verification.json)保留原有序36和两份真实产品夹具，两配置19/13/62及自身程序集完整输出将在实际构建后独立审计；4纯元数据变异检查和Plan/回执守卫已通过，编译与窗口仍NOT RUN。固定旧原生清理Plan在手动锁处扫描前拒绝，未Apply，不作为产品通过。

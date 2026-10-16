@@ -72,6 +72,8 @@ SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnos
 4. D6完整36窗口矩阵仍只有历史2/36；原观察器有历史编译。新[直接G盘原观察器构建入口](../tools/FinalCadAcceptance/DIRECT_PHYSICAL.md#从本次产品回归准备from窗口36)已在`af-window-hosts-002`冻结13输入，[原观察器及D6生成入口](../capability-evidence/diagnostics/af-final87/direct-fixture-host-runner-source-verification.json)16项host源/载荷元数据及6项夹具结果元数据检查通过；自身DLL和完整输出清单在编译时固定，尚未编译六个host或启动窗口。旧001仅source准备已被替代，原输入及14项检查可重放，不是产品运行失败。[D6原生成器及36矩阵](../capability-evidence/diagnostics/af-final87/direct-d6-fixture-source-verification.json)另已恢复精确源码和项目字节，8身份检查通过，尚未原生生成新6夹具，不声称旧ZIP恢复。[当前002 From36准备](../capability-evidence/diagnostics/af-final87/direct-current002-from36-source-verification.json)采用本次Release真实2夹具，观察器字节与此前准备相同，未编译或运行；不混入原D6。真实恢复/主壳矩阵、图像复查、IME、材质UI、当前性能及物理输入/显示仍待验收。开始桌面输入前提示用户。
 5. [A–F跟踪](AF_IMPLEMENTATION_TRACKER.md)及[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)保留全部原范围。历史已验子批A4/B17/C5/D5/E4/F5g不等于六大批完成。
 
+[恢复入口与生命周期源码检查](../capability-evidence/diagnostics/af-final87/direct-host-lifecycle-source-verification.json)修复Completed证据不能只读复核的问题；prepare/编译/原生生成仍必须Active，且完成回执需受控路径和准确摘要。共享39+恢复投影6共45项纯元数据检查及4份PS解析通过；两原审计器38/29条断言AST保持，新的Recovery运行入口尚未实际Plan或运行。原host002/From002只有未编译source准备，因工具摘要改变被替代，32输入/工具归档及旧20项元数据重放保留；不是产品运行失败。后续使用新host003/From003并绑定当前003真实载荷，旧原生清理Plan仍手动锁扫描前拒绝，未Apply。
+
 ## 提交与清理
 
 `82c3ecf`保存当前实际模型结论、契约截断修复及两配置各402专项。新[完整候选003源码准备](../capability-evidence/diagnostics/af-final87/direct-current003-source-verification.json)冻结该提交的1670来源/54项目，全部源码摘要与已测feedback002一致，Plan通过；尚未编译、发现、完整回归或请求模型，不继承旧资格。SDK已收到feedback002正式返还，先继续限定codec/native组件；003须另取新的精确Build/Discover/FullRegression返还，再安排原模型复验。

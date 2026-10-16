@@ -24,6 +24,8 @@ if($Mode -ceq 'Plan'){
    compilerStarted=$false;nativeStarted=$false;windowStarted=$false;AFComplete=$false}|ConvertTo-Json
  return
 }
+$registry=Get-Content -LiteralPath (Join-Path $taskRoot ('.local/artifact-retention/runs/'+$RunId+'.json')) -Raw|ConvertFrom-Json
+if($registry.state -cne 'Active'){throw 'A completed fixture run is read-only; register a fresh active run before build/native generation'}
 if(!$SdkReturnPath -or $SdkReturnSha256 -cnotmatch '^[0-9A-F]{64}$' -or
    (Get-FileHash -LiteralPath $SdkReturnPath).Hash -cne $SdkReturnSha256){throw 'Fresh exact SDK FixtureBuild/FixtureRun return required'}
 $lease=Get-Content -LiteralPath $SdkReturnPath -Raw|ConvertFrom-Json

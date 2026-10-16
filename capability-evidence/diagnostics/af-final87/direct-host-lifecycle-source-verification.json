@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "state": "DIRECT_HOST_LIFECYCLE_SOURCE_GUARDS_COMPLETED_READONLY_NOT_RUNTIME",
+  "previousSourceArchive": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-host-lifecycle-001\\pre-change-source.zip",
+    "sha256": "DA63BC227D6A17AA55D5288340E23D416F1F7B2FF8FD2E3233EF389317AE6795"
+  },
+  "archiveIndex": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-host-lifecycle-001\\preserved-source.json",
+    "sha256": "6E1E4A510E455AFC4990A0CE474E292942E128D4A4860A9FFAEF3A0DD1700ECB"
+  },
+  "oldSourceMetadataReplay20": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-host-lifecycle-001\\old-source-replay.log",
+    "sha256": "10F2DF8D6F5AB71719BF9200F2F79136C5152B3DD579467C466136898DEF3622"
+  },
+  "metadataTests": 45,
+  "lifecycleTests": 5,
+  "testLog": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-host-lifecycle-001\\all-guards2.log",
+    "sha256": "7623175F10AB2F0290282307DA866E54ED8C5A12D69897065EC466330C85B5B9"
+  },
+  "sourceTools": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_hosts.py",
+      "sha256": "5B92CC66DCC8CD005E1C231B182CE259F1D6F2F35A2909989E0B9454776B98E7"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_from_host.py",
+      "sha256": "051D666BDC9E476867B34A3BBC9207348D76534A23543BEA65857C9C44A19744"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_d6_fixtures.py",
+      "sha256": "2245937D5722E404F318F3BFD80DEBEF580041E17E6F5EBE0F072833FB224BAE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\build-direct-hosts.ps1",
+      "sha256": "AB0180B0F4BD62AB3615D66202758279EE18E828D1A5B47A8B1A95A46B483453"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\build-direct-from-host.ps1",
+      "sha256": "D5DD27A2E425F493463DA6DC6F1B49092C2E0FD80EE743364832244E81B523D6"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\run-direct-d6-fixtures.ps1",
+      "sha256": "D34BFD758A47A52CD8873C0BDA3A19C9564ED0BD39AA93358EF271EDA67CB248"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_direct_host_lifecycle.py",
+      "sha256": "D2DE0602C70F5164AE86DE544AF0D367A9DFFFC1642B5A60C87B4E174FAD6C49"
+    }
+  ],
+  "completedEvidenceRequiresOwnedHashPinnedQualification": true,
+  "completedDoesNotInheritProductPass": true,
+  "preparationAndBuildNativeRequireActive": true,
+  "powerShellParse3Passed": true,
+  "originalInputsAndPayloadPinsAndAssertionsRetained": true,
+  "compiled": false,
+  "nativeStarted": false,
+  "windowStarted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false,
+  "recoveryProjectionAndPathTests": 6,
+  "previous39TestLog": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-host-lifecycle-001\\all-guards.log",
+    "sha256": "01F36D2E214A2E846F8BBB5D976015A3B67A5C2816F99B79A957CEC46E5509EF"
+  },
+  "powerShellParse4Passed": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-host-lifecycle-001\\ps-parse.log",
+    "sha256": "2EA6DB11B9C83F1592293BA3835C6DEF523DB3B5710880FDE7A80117EB588631"
+  },
+  "recoveryTools": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_recovery.py",
+      "sha256": "B3B953CC1C2BAD7B0E910B073D44864CD69CDA5F92F4B8D5A0C3278DD03FBA79"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\direct_recovery_context.py",
+      "sha256": "82546412FABFBD6F22CBD90B49D425512301DF379144947E947C841D208013AA"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\run-direct-recovery.ps1",
+      "sha256": "329F473B90A2D8EA3FC2040D3FFEBF9E9EC5C0232F99EE126086AC45326697D0"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_recovery.py",
+      "sha256": "05E55A882B089FFA4BB1EC49DB057E637C78AFC1E640892428C6FD10BA12C033"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_direct_recovery_source.py",
+      "sha256": "1A95878743AC02AC31004DAA7CA91A0E88823BF937785B24C7CDBF9C82B4BF87"
+    }
+  ],
+  "originalAuditors": [
+    {
+      "source": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CurrentCadCandidate\\audit-recovery24.py",
+        "sha256": "E9288F9332D74B717E7BD3CE2F2EBD302C7922629C1429A8CB18DFF7286BA902"
+      },
+      "assertions": 38,
+      "assertionsAstUnchanged": true
+    },
+    {
+      "source": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CurrentCadCandidate\\audit-main-status36.py",
+        "sha256": "449157FB86235FD9FC54EEA1169463E3B43C47B4D914A9D42A23FC04364C6BEF"
+      },
+      "assertions": 29,
+      "assertionsAstUnchanged": true
+    }
+  ],
+  "runtimeSourceImplemented": true,
+  "actualRecoveryPlanOrRuntimeNotVerified": true,
+  "repeatAuditUsesFreshReceiptWithoutDeletingPriorEvidence": true,
+  "originalReadinessSecondsEach": 30,
+  "originalObservationDeadlineSeconds": 900,
+  "recoveryExpected": {
+    "cases": 24,
+    "saves": 48,
+    "images": 52
+  },
+  "mainExpected": {
+    "cases": 36,
+    "images": 144
+  }
+}

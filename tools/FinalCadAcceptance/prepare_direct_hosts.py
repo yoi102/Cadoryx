@@ -78,11 +78,24 @@ def validate_source_inventory(names, expected):
     require(expected <= names and names <= expected | generated_locks, "Unexpected source/build output appeared inside frozen host inputs")
 
 
-def registry(root, storage, run_id):
+def registry(root, storage, run_id, *, require_active=True):
     row = read(root / ".local/artifact-retention/runs" / (run_id + ".json"))
     build, evidence = storage.cache / "runs" / run_id / "build", root / ".local/evidence" / run_id
-    require(row["id"] == run_id and row["state"] == "Active" and Path(row["root"]) == root
+    require(row["id"] == run_id and row["schema"] == 1 and Path(row["root"]) == root
             and Path(row["build"]) == build and Path(row["evidence"]) == evidence, "Fresh owned active host run required")
+    require(row["state"] == "Active" or not require_active and row["state"] == "Completed",
+            "Fresh active run required for preparation/build; only active or completed runs can be verified")
+    if row["state"] == "Completed":
+        qualification = row.get("qualification", {})
+        receipt = Path(qualification.get("path", ""))
+        require(receipt.is_absolute() and receipt.is_relative_to(evidence)
+                and ".." not in receipt.relative_to(evidence).parts and row.get("outcome") in ("Passed", "Failed"),
+                "Completed host qualification escaped owned evidence")
+        _ordinary_ancestors(receipt)
+        require(receipt.is_file() and sha(receipt) == qualification.get("sha256"), "Completed host qualification bytes changed")
+        completed = read(receipt)
+        require(completed.get("runId") == run_id and completed.get("outcome") == row["outcome"],
+                "Completed host qualification identity differs")
     marker = read(build / ".cadoryx-build-cache.json")
     require(marker["id"] == run_id and marker["kind"] == "rebuildable-output-only", "Host build ownership marker differs")
     return build, evidence
@@ -147,7 +160,7 @@ def prepare(root, run_id, parent_id):
 def verify(root, run_id):
     valid_id(run_id)
     storage = require_artifact_storage(root, direct_physical=True)
-    build, evidence = registry(root, storage, run_id)
+    build, evidence = registry(root, storage, run_id, require_active=False)
     record = read(evidence / "host-preparation.json")
     parent_id = valid_id(record["parentRunId"])
     verify_parent(root, parent_id)

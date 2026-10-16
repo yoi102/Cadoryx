@@ -105,7 +105,7 @@ def prepare(root, run_id, parent_id):
 def verify(root, run_id):
     valid_id(run_id)
     storage = require_artifact_storage(root, direct_physical=True)
-    build, e = registry(root, storage, run_id)
+    build, e = registry(root, storage, run_id, require_active=False)
     record = read(e / "fixture-source-preparation.json")
     parent_id = valid_id(record["parentRunId"]); verify_parent(root, parent_id)
     parent_path = root / ".local/evidence" / parent_id / "preparation.json"; parent = read(parent_path)

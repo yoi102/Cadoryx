@@ -115,7 +115,7 @@ def prepare(root, run_id):
 def verify(root, run_id):
     valid_id(run_id)
     storage = require_artifact_storage(root, direct_physical=True)
-    build, evidence = registry(root, storage, run_id)
+    build, evidence = registry(root, storage, run_id, require_active=False)
     source, original, record, parent_path, parent = source_inputs(root, storage, run_id)
     prep = read(evidence / "from-host-preparation.json")
     require(prep["schema"] == 1 and prep["runId"] == run_id and prep["parentRunId"] == parent["runId"]
