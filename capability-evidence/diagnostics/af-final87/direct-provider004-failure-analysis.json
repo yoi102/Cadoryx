@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "state": "ACTUAL_PROVIDER004_DRAWING_MISSING_ROOT_AUTHOR_KIND_FAILURE_NOT_REACCEPTANCE",
+  "runId": "af-provider-004",
+  "actualOutcome": {
+    "drawing": {
+      "passed": false,
+      "completedTurns": 2,
+      "requiredTurns": 8
+    },
+    "workspace": {
+      "passed": true,
+      "completedTurns": 8,
+      "requiredTurns": 8
+    }
+  },
+  "audit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-verification.json",
+    "sha256": "DCE836EF2E359E124B453683457F3270B22DED7EE9BC4BE982A3092CBF1F652A"
+  },
+  "toolCalls": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\tool-calls.json",
+    "sha256": "7083E4247001D83B0FAC0BA0DFE3FEC908E0137E89776C81732D20C55A17368C"
+  },
+  "successfulContractsActuallySubmittedComplete": [
+    {
+      "call": 7,
+      "type": "view",
+      "characters": 3054,
+      "receiptSha256": "BBB818E4D2EE0742A6809A702399BD595D2EBF9F4CE9AA4A5246C12D04070F0E",
+      "required": [],
+      "submissions": {
+        "request-*.json": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\request-010.json",
+            "sha256": "CE207263302B1E330991FAEDA945F88526CF343970401346A5CCF75CF2A54A67"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\request-011.json",
+            "sha256": "58020D8547F7BBEC23F19284880B6E890D898832E57942006B9CE15EBE92DC0C"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\request-012.json",
+            "sha256": "8B591D97A93219B2B3F9D932676213B2FBA5C52674A37D8C9C4EEB8F84AF5ECC"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\request-013.json",
+            "sha256": "12992D868435F37263B649D08F4B63E04C596AD0931826F054ED8199DCEE68D9"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\request-014.json",
+            "sha256": "CF09459312F6A9010B6B6340702E79C43751B1811ECB2FCF60CF3A4F1DF634F7"
+          }
+        ],
+        "wire-request-*.json": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\wire-request-010.json",
+            "sha256": "16DA94D0425C72341FEEECCBEA331320854924DA2AB47E207F59222AB1F3CB4D"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\wire-request-011.json",
+            "sha256": "248DA5D4760F6FA87015793D41148D5E83945C012D3543C0E79F62A22EF80FD6"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\wire-request-012.json",
+            "sha256": "A3BD354B2F8D393457E82490D37172C4859F6931833EB349E52F5E60583031F4"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\wire-request-013.json",
+            "sha256": "6254128C752399F66E442DC8B8FE4C1B770136189802413EA3EDB081E011D48D"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\wire-request-014.json",
+            "sha256": "26555E3B0CC56584E695B6074E7233E4A6ACEFDB5C8D83FB6D7FD881E8D5BC04"
+          }
+        ]
+      }
+    },
+    {
+      "call": 17,
+      "type": "dimension",
+      "characters": 2261,
+      "receiptSha256": "40B6A282AC7E985CD29DE1987A1468ED3071BDF62D4E6C2C9E82D910F28B6B5A",
+      "required": [],
+      "submissions": {
+        "request-*.json": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\request-022.json",
+            "sha256": "99AB9C69C9F6DC35908F8BD6C27BAA09B8C553E1A726C5752936DCD678C20F50"
+          }
+        ],
+        "wire-request-*.json": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-drawing\\wire-request-022.json",
+            "sha256": "C0977904B412D4D5D331BF40836C4F304F3B5806FC7DAD70DBA49155F9C886D5"
+          }
+        ]
+      }
+    }
+  ],
+  "identicalMissingKindSubmissions": [
+    {
+      "call": 19,
+      "argumentsSha256": "47E871E03769F3144B08E60E2D64E55712193B5368A924AA6E0F2D1BE3F1932E",
+      "missingRootAuthorFields": [
+        "kind"
+      ],
+      "suppliedAuthorFields": [
+        "viewId",
+        "first",
+        "textPositionMm",
+        "upperTolerance",
+        "lowerTolerance"
+      ],
+      "result": {
+        "success": false,
+        "message": "Missing author field: kind."
+      }
+    },
+    {
+      "call": 20,
+      "argumentsSha256": "47E871E03769F3144B08E60E2D64E55712193B5368A924AA6E0F2D1BE3F1932E",
+      "missingRootAuthorFields": [
+        "kind"
+      ],
+      "suppliedAuthorFields": [
+        "viewId",
+        "first",
+        "textPositionMm",
+        "upperTolerance",
+        "lowerTolerance"
+      ],
+      "result": {
+        "success": false,
+        "message": "Missing author field: kind."
+      }
+    },
+    {
+      "call": 21,
+      "argumentsSha256": "47E871E03769F3144B08E60E2D64E55712193B5368A924AA6E0F2D1BE3F1932E",
+      "missingRootAuthorFields": [
+        "kind"
+      ],
+      "suppliedAuthorFields": [
+        "viewId",
+        "first",
+        "textPositionMm",
+        "upperTolerance",
+        "lowerTolerance"
+      ],
+      "result": {
+        "success": false,
+        "message": "Missing author field: kind."
+      }
+    },
+    {
+      "call": 22,
+      "argumentsSha256": "47E871E03769F3144B08E60E2D64E55712193B5368A924AA6E0F2D1BE3F1932E",
+      "missingRootAuthorFields": [
+        "kind"
+      ],
+      "suppliedAuthorFields": [
+        "viewId",
+        "first",
+        "textPositionMm",
+        "upperTolerance",
+        "lowerTolerance"
+      ],
+      "result": {
+        "success": false,
+        "message": "Missing author field: kind."
+      }
+    },
+    {
+      "call": 23,
+      "argumentsSha256": "47E871E03769F3144B08E60E2D64E55712193B5368A924AA6E0F2D1BE3F1932E",
+      "missingRootAuthorFields": [
+        "kind"
+      ],
+      "suppliedAuthorFields": [
+        "viewId",
+        "first",
+        "textPositionMm",
+        "upperTolerance",
+        "lowerTolerance"
+      ],
+      "result": {
+        "success": false,
+        "message": "Missing author field: kind."
+      }
+    },
+    {
+      "call": 24,
+      "argumentsSha256": "47E871E03769F3144B08E60E2D64E55712193B5368A924AA6E0F2D1BE3F1932E",
+      "missingRootAuthorFields": [
+        "kind"
+      ],
+      "suppliedAuthorFields": [
+        "viewId",
+        "first",
+        "textPositionMm",
+        "upperTolerance",
+        "lowerTolerance"
+      ],
+      "result": {
+        "success": false,
+        "message": "Missing author field: kind."
+      }
+    },
+    {
+      "call": 25,
+      "argumentsSha256": "47E871E03769F3144B08E60E2D64E55712193B5368A924AA6E0F2D1BE3F1932E",
+      "missingRootAuthorFields": [
+        "kind"
+      ],
+      "suppliedAuthorFields": [
+        "viewId",
+        "first",
+        "textPositionMm",
+        "upperTolerance",
+        "lowerTolerance"
+      ],
+      "result": {
+        "success": false,
+        "message": "Missing author field: kind."
+      }
+    }
+  ],
+  "laterAuthorFieldsAndNativeDimensionNotValidated": true,
+  "originalPromptsAndBudgetsChanged": false,
+  "automaticArgumentRepairOrReplay": false,
+  "AFComplete": false
+}
