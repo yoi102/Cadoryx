@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Cadoryx.Tests;
 
-public sealed class AgentNativeSelectionRetentionTests
+public sealed partial class AgentNativeSelectionRetentionTests
 {
     [Theory, InlineData(false), InlineData(true)]
     public void ActualDrawingReadSurvivesTheRecordedLaterQueryPressure(bool aggressive)

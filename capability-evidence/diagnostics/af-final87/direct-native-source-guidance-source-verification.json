@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "state": "NATIVE_SOURCE_GUIDANCE_THREE_FILES_SYNTAX_ONLY_NOT_COMPILED_OR_MODEL_ACCEPTED",
+  "runId": "af-native-source-guidance-001",
+  "cause": "Provider005 drawing4/8 failure: complete actual CylinderFace row present, model repeatedly reads early pages",
+  "failureAnalysis": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\failure-analysis.json",
+    "sha256": "ED961D92C860122E0CE6C42D61F4F7BF1BF8594EF60C61916AA0D443ABFB69D5"
+  },
+  "sourceChanges": "Only three explanatory assignments within existing completeSourceItems branch; no selection/query/owner/budget logic modified",
+  "originalCoreOtherBytesLfUnchanged": true,
+  "existingTestOnlyPartialDeclarationChanged": true,
+  "originalThreeProviderFilesRawUnchanged": true,
+  "originalCapturedFixtureRawUnchanged": true,
+  "copies": [
+    {
+      "kind": "after",
+      "name": "Cadoryx.Agent/AgentToolResultCompactor.cs",
+      "original": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Agent\\AgentToolResultCompactor.cs",
+        "sha256": "33B6104A40F048AC41A22FC21855B6EF477A32A1F6CADF9E2C329CECE7D0A1AA"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\Cadoryx.Agent\\AgentToolResultCompactor.cs",
+        "sha256": "33B6104A40F048AC41A22FC21855B6EF477A32A1F6CADF9E2C329CECE7D0A1AA"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\after\\Cadoryx.Agent\\AgentToolResultCompactor.cs",
+        "sha256": "33B6104A40F048AC41A22FC21855B6EF477A32A1F6CADF9E2C329CECE7D0A1AA"
+      }
+    },
+    {
+      "kind": "after",
+      "name": "Cadoryx.Tests/AgentNativeSelectionRetentionTests.cs",
+      "original": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.cs",
+        "sha256": "E34FC56DFBF7717E656F528D6CC4AEC0531CAD998A95BE348CE2BF94419FCA35"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.cs",
+        "sha256": "E34FC56DFBF7717E656F528D6CC4AEC0531CAD998A95BE348CE2BF94419FCA35"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\after\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.cs",
+        "sha256": "E34FC56DFBF7717E656F528D6CC4AEC0531CAD998A95BE348CE2BF94419FCA35"
+      }
+    },
+    {
+      "kind": "after",
+      "name": "Cadoryx.Tests/AgentNativeSelectionRetentionTests.SourceGuidance.cs",
+      "original": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.SourceGuidance.cs",
+        "sha256": "57C52C63EA92C2A012865A068E093AF8547DE40BD706B4CF0E1A0BF783D19C97"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.SourceGuidance.cs",
+        "sha256": "57C52C63EA92C2A012865A068E093AF8547DE40BD706B4CF0E1A0BF783D19C97"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\after\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.SourceGuidance.cs",
+        "sha256": "57C52C63EA92C2A012865A068E093AF8547DE40BD706B4CF0E1A0BF783D19C97"
+      }
+    },
+    {
+      "kind": "after",
+      "name": "Cadoryx.Tests/Fixtures/AgentContext/NativeSelectionRetention/before-request30.json",
+      "original": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\Fixtures\\AgentContext\\NativeSelectionRetention\\before-request30.json",
+        "sha256": "D7359AF5B050310CD7304F5797DF453E261E6F800165E2FE96C865D70C8D5EB1"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\Cadoryx.Tests\\Fixtures\\AgentContext\\NativeSelectionRetention\\before-request30.json",
+        "sha256": "D7359AF5B050310CD7304F5797DF453E261E6F800165E2FE96C865D70C8D5EB1"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\after\\Cadoryx.Tests\\Fixtures\\AgentContext\\NativeSelectionRetention\\before-request30.json",
+        "sha256": "D7359AF5B050310CD7304F5797DF453E261E6F800165E2FE96C865D70C8D5EB1"
+      }
+    },
+    {
+      "kind": "after",
+      "name": "tools/CadAgentWorkflowProbe/Program.cs",
+      "original": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CadAgentWorkflowProbe\\Program.cs",
+        "sha256": "ECDE64BA427AB24667EC274D06B59404E37675BCD08447DFAE0EB62D62602346"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\tools\\CadAgentWorkflowProbe\\Program.cs",
+        "sha256": "ECDE64BA427AB24667EC274D06B59404E37675BCD08447DFAE0EB62D62602346"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\after\\tools\\CadAgentWorkflowProbe\\Program.cs",
+        "sha256": "ECDE64BA427AB24667EC274D06B59404E37675BCD08447DFAE0EB62D62602346"
+      }
+    },
+    {
+      "kind": "after",
+      "name": "tools/CadAgentWorkflowProbe/DrawingProviderProbe.cs",
+      "original": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CadAgentWorkflowProbe\\DrawingProviderProbe.cs",
+        "sha256": "8BCF923185714028CDC865D774460FA56F73F86BE858F67186A9B4DC19D3BE72"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\tools\\CadAgentWorkflowProbe\\DrawingProviderProbe.cs",
+        "sha256": "8BCF923185714028CDC865D774460FA56F73F86BE858F67186A9B4DC19D3BE72"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\after\\tools\\CadAgentWorkflowProbe\\DrawingProviderProbe.cs",
+        "sha256": "8BCF923185714028CDC865D774460FA56F73F86BE858F67186A9B4DC19D3BE72"
+      }
+    },
+    {
+      "kind": "after",
+      "name": "tools/CadAgentWorkflowProbe/WorkspaceProviderProbe.cs",
+      "original": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\CadAgentWorkflowProbe\\WorkspaceProviderProbe.cs",
+        "sha256": "C46829DFDEA0342806F184BB1B894E0FB7002FF3C0928A00C6F484F1EC42C0CB"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\tools\\CadAgentWorkflowProbe\\WorkspaceProviderProbe.cs",
+        "sha256": "C46829DFDEA0342806F184BB1B894E0FB7002FF3C0928A00C6F484F1EC42C0CB"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\after\\tools\\CadAgentWorkflowProbe\\WorkspaceProviderProbe.cs",
+        "sha256": "C46829DFDEA0342806F184BB1B894E0FB7002FF3C0928A00C6F484F1EC42C0CB"
+      }
+    },
+    {
+      "kind": "before",
+      "name": "Cadoryx.Agent/AgentToolResultCompactor.cs",
+      "original": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-005\\source\\Cadoryx.Agent\\AgentToolResultCompactor.cs",
+        "sha256": "152AD5D47E7852CCA3B11EEC747BC19373C5D89D66891E88B835490DE51C2CB2"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\before\\Cadoryx.Agent\\AgentToolResultCompactor.cs",
+        "sha256": "152AD5D47E7852CCA3B11EEC747BC19373C5D89D66891E88B835490DE51C2CB2"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\before\\Cadoryx.Agent\\AgentToolResultCompactor.cs",
+        "sha256": "152AD5D47E7852CCA3B11EEC747BC19373C5D89D66891E88B835490DE51C2CB2"
+      }
+    },
+    {
+      "kind": "before",
+      "name": "Cadoryx.Tests/AgentNativeSelectionRetentionTests.cs",
+      "original": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-current-005\\source\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.cs",
+        "sha256": "76980C4DB950FE709B9D14DF750502149B4C7967AB51D254B2F9D6DE3DF60692"
+      },
+      "frozen": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\before\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.cs",
+        "sha256": "76980C4DB950FE709B9D14DF750502149B4C7967AB51D254B2F9D6DE3DF60692"
+      },
+      "retained": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\before\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.cs",
+        "sha256": "76980C4DB950FE709B9D14DF750502149B4C7967AB51D254B2F9D6DE3DF60692"
+      }
+    }
+  ],
+  "syntax": [
+    {
+      "source": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\Cadoryx.Agent\\AgentToolResultCompactor.cs",
+        "sha256": "33B6104A40F048AC41A22FC21855B6EF477A32A1F6CADF9E2C329CECE7D0A1AA"
+      },
+      "parser": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\parse-1.ps1",
+        "sha256": "12A1129BB81BB187FD902AD3F81EF231F4572EADD6DC117D8DC9A420D0A0A020"
+      },
+      "syntax": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\syntax-1.json",
+        "sha256": "2BFAEC8F9DB89DC273CB8D6E4EFDAEFB2DE3ECAFF871E26EC9FA773A7A428B20"
+      },
+      "actualExitCode": 0
+    },
+    {
+      "source": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.cs",
+        "sha256": "E34FC56DFBF7717E656F528D6CC4AEC0531CAD998A95BE348CE2BF94419FCA35"
+      },
+      "parser": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\parse-2.ps1",
+        "sha256": "4F60ABDF1E0A2CC92AA8B1A210C9EF94D831D1A2CABA67A6C55EB60869E5AF6B"
+      },
+      "syntax": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\syntax-2.json",
+        "sha256": "4860E27DCCBBBD8E58C4CD7836FB8ED45BCEC91C5339F96185BD09A2CE0E2A03"
+      },
+      "actualExitCode": 0
+    },
+    {
+      "source": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-native-source-guidance-001\\after\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.SourceGuidance.cs",
+        "sha256": "57C52C63EA92C2A012865A068E093AF8547DE40BD706B4CF0E1A0BF783D19C97"
+      },
+      "parser": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\replay-inputs\\parse-3.ps1",
+        "sha256": "BF88615DDFD016753CC93D25FAD4501F8E8B16814A1736D58317CB99DD303A46"
+      },
+      "syntax": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\syntax-3.json",
+        "sha256": "3742DE6F9193E4BE7C75F17297F4573078F030E118C5A74B1C180255394BD7EA"
+      },
+      "actualExitCode": 0
+    }
+  ],
+  "newTheoryMethodsWrittenNotRun": 1,
+  "newTheoryRowsWrittenNotRun": 2,
+  "original20FocusedClassSetUnchanged": true,
+  "compiled": false,
+  "testsExecuted": false,
+  "modelReplayed": false,
+  "current005FrozenSourceContainsThisFix": false,
+  "sdkHeavyScope": "Combined unit+shape-copy C15608F8, root source/light only",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false,
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\verification.json",
+    "sha256": "395AD4778920B7DE99A4E3B1C19ED5DAD2C97C068F96DF6C985243C24AE484C0"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\qualification.json",
+    "sha256": "CC39FF18C7B617D7554CE9786D21F12260BA11C9B1AAEFF604F1C567674335CA"
+  },
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-native-source-guidance-001.json",
+    "sha256": "45BC05A8808E9EA454C0E5047FA7D036CA3D3B3FC70255329736C987B9DD16F0"
+  },
+  "cleanup": {
+    "actualExitCode": 1,
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\checkpoint-cleanup.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "result": "MANUAL_LOCK_REFUSED_BEFORE_SCAN",
+    "verify": false,
+    "apply": false,
+    "deleted": false
+  }
+}

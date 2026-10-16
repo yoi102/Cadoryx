@@ -101,7 +101,9 @@ internal static class AgentToolResultCompactor
                                 context["completeSourceItems"] = additional;
                                 context["includedItemCount"] = retained + additional.Length;
                                 context["remainingOmittedItemCount"] = items.Length - retained - additional.Length;
-                                context["completeSourceItemsNote"] = "Original complete rows from this successful read. No selection or edit was executed. Offsets are query positions; includedItemCount includes prefix and extra rows. nextRequest starts after the prefix.";
+                                context["message"] = "Context omitted other rows. Complete source rows are also at completeSourceItems[].item.selection. Reuse a suitable supplied selection; fetch more only if the required geometry is absent.";
+                                context["requestNote"] = "Read-only continuation. Not executed; stale identities still reject. Complete source rows are read evidence. omittedGeometryReads are only positions for missing rows, not selections.";
+                                context["completeSourceItemsNote"] = "Original complete rows from this successful read; copy item.selection verbatim for the requested geometry. No selection or edit was executed. Offsets are query positions, not topology indices; nextRequest starts after the prefix.";
                             }
                         }
                     }
