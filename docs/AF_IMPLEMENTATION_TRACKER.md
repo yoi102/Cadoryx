@@ -25,6 +25,8 @@
 
 [005后续来源核对](../capability-evidence/diagnostics/af-final87/direct-current005-followup-source-verification.json)保留13个host输入、恢复38/主壳29条原AST断言、D6原有序36矩阵/四个夹具输入、材质原82/346及完整UI71条断言/六主题，全部绑定005。七份准备记录与十个Plan均未编译或启动新的模型/窗口/原生作业；恢复30/900秒、D6 30/300秒、材质UI60秒/30分钟预算保持。辅助Plan收集器曾误把两条JSON记录当单条解析，失败及前两份实际exit0输出保留；修正后的收集器只继续余下八个Plan，独立审计完整解码全部记录，没有重跑或覆盖既有输出。From005不借用004产物，须等实际Release产品夹具。
 
+[模型005只读就绪检查](../capability-evidence/diagnostics/af-final87/direct-provider005-model-readiness.json)发现服务仍在15630端口，但已加载模型为0；本地目录仍有唯一原Bonsai27B Q1_0变体，与模型004的identifier/selectedVariant一致。先等005双配置完整终态、独立审计及新的Provider范围，再加载同一变体和8192上下文，由原运行器重新检查实际加载状态；本次未加载、未推理，也不以目录存在作为模型验收。
+
 ## 六批原范围与剩余工作
 
 | 批次 | 已有实现及本次能确认的自动覆盖 | 仍须完成或证明 |

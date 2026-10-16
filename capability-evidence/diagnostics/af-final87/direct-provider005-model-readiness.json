@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "state": "ORIGINAL_MODEL_AVAILABLE_BUT_UNLOADED_RESTORATION_REQUIRED_BEFORE_NEW_SCOPE_RUN",
+  "providerRunId": "af-provider-005",
+  "parentRunId": "af-current-005",
+  "recordedUtc": "2026-10-16T10:59:34.464470+00:00",
+  "actualInventory": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\read-only-model-preflight.json",
+    "sha256": "D8FD54BC3121A6AC338E2AC8D7C01D282F515C4B5B235E990BB964DE1CFDF404"
+  },
+  "actualMatchingCatalog": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\model-catalog-preflight.json",
+    "sha256": "BE1900ABEB2C0B7C87D53CD4870F09DA5110EB28811AED8B47875B3EB475311B"
+  },
+  "priorActualModelSnapshot": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-004\\provider-start.json",
+    "sha256": "02B8CA8BCAFB29F5489B84FCEC37BA3C6454281BC1311E8D9E4F46AD89A91DDE"
+  },
+  "availableOriginalVariant": "prism-ml/bonsai-27b@q1_0",
+  "modelBytes": 4734614604,
+  "endpointRunningAtRead": true,
+  "port": 15630,
+  "currentlyLoadedAtRead": 0,
+  "requiredContext": 8192,
+  "plannedLoadArguments": [
+    "C:\\Users\\yoiri\\.lmstudio\\bin\\lms.exe",
+    "load",
+    "prism-ml/bonsai-27b@q1_0",
+    "--context-length",
+    "8192",
+    "--identifier",
+    "prism-ml/bonsai-27b",
+    "--yes"
+  ],
+  "argumentAuthority": "Installed lms load --help read in this turn; no load executed",
+  "requiresBeforeLoad": [
+    "Both current005 full regressions terminal and independently verified",
+    "Fresh exact Provider SDK temporary return and relevant native/build consumers idle"
+  ],
+  "requiresAfterLoad": [
+    "Fresh lms ps selectedVariant/identifier/contextLength check by existing run-direct-provider.ps1"
+  ],
+  "originalInferenceLimits": {
+    "context": 8192,
+    "outputTokens": 1024,
+    "toolRounds": 16,
+    "perTurnMinutes": 4,
+    "turnsEach": 8
+  },
+  "modelLoadExecuted": false,
+  "providerExecuted": false,
+  "alternativeVariantAllowed": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
