@@ -1,0 +1,2890 @@
+{
+  "schema": 1,
+  "state": "DIRECT_ORIGINAL_PROVIDER_ACTUAL_OUTCOMES_RAW_CAPTURE_VERIFIED",
+  "runId": "af-provider-001",
+  "parentRunId": "af-current-001",
+  "parentAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\parent-audit.json",
+    "sha256": "959174A92D68878C6EAA32B64E3A69D3F8968C60CF89E8E2AABED30971A93880"
+  },
+  "scenarios": [
+    {
+      "scenario": "drawing",
+      "passed": false,
+      "completedTurns": 2,
+      "requiredTurns": 8,
+      "failure": "The model exceeded the maximum number of agent tool rounds.",
+      "assetsAfterClose": 0,
+      "actualNative62Matched": true,
+      "calls": 27,
+      "failedReceipts": [
+        {
+          "ordinal": 3,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "create",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "stateId": "89d93e88-30f1-4795-a0b4-bc6398bf1186",
+            "type": "sheet",
+            "authorJson": "{\"name\":\"Provider Drawing\",\"widthMm\":297,\"heightMm\":210,\"unit\":\"Millimeter\",\"title\":\"Provider Drawing\",\"standard\":\"ISO\",\"template\":{\"paper\":\"A4\",\"landscape\":false,\"projection\":\"FirstAngle\",\"language\":\"English\",\"margins\":{\"left\":0,\"top\":0,\"right\":0,\"bottom\":0},\"titleBlock\":{\"drawingNumber\":\"\",\"revision\":\"\",\"organization\":\"\",\"material\":\"\",\"surfaceFinish\":\"\",\"generalTolerance\":\"\",\"drawnBy\":\"\",\"checkedBy\":\"\",\"approvedBy\":\"\",\"issueDate\":\"\"}}}}"
+          },
+          "receipt": {
+            "success": false,
+            "message": "'}' is invalid after a single JSON value. Expected end of data. LineNumber: 0 | BytePositionInLine: 441."
+          }
+        },
+        {
+          "ordinal": 4,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "create",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "stateId": "89d93e88-30f1-4795-a0b4-bc6398bf1186",
+            "type": "sheet",
+            "authorJson": "{\"name\":\"Provider Drawing\",\"widthMm\":297,\"heightMm\":210,\"unit\":\"Millimeter\",\"title\":\"Provider Drawing\",\"standard\":\"ISO\",\"template\":{\"paper\":\"A4\",\"landscape\":false,\"projection\":\"FirstAngle\",\"language\":\"English\",\"margins\":{\"left\":0,\"top\":0,\"right\":0,\"bottom\":0},\"titleBlock\":{\"drawingNumber\":\"\",\"revision\":\"\",\"organization\":\"\",\"material\":\"\",\"surfaceFinish\":\"\",\"generalTolerance\":\"\",\"drawnBy\":\"\",\"checkedBy\":\"\",\"approvedBy\":\"\",\"issueDate\":\"\"}}}"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Drawing frame margins must be 5 to 100 mm."
+          }
+        },
+        {
+          "ordinal": 5,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "create",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "stateId": "89d93e88-30f1-4795-a0b4-bc6398bf1186",
+            "type": "sheet",
+            "authorJson": "{\"name\":\"Provider Drawing\",\"widthMm\":297,\"heightMm\":210,\"unit\":\"Millimeter\",\"title\":\"Provider Drawing\",\"standard\":\"ISO\",\"template\":{\"paper\":\"A4\",\"landscape\":false,\"projection\":\"FirstAngle\",\"language\":\"English\",\"margins\":{\"left\":10,\"top\":10,\"right\":10,\"bottom\":10},\"titleBlock\":{\"drawingNumber\":\"\",\"revision\":\"\",\"organization\":\"\",\"material\":\"\",\"surfaceFinish\":\"\",\"generalTolerance\":\"\",\"drawnBy\":\"\",\"checkedBy\":\"\",\"approvedBy\":\"\",\"issueDate\":\"\"}}}"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Sheet dimensions differ from the selected paper format. Select Custom for a custom size."
+          }
+        },
+        {
+          "ordinal": 14,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 15,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 16,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 17,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 18,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 19,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 20,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 21,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 22,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 23,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 24,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 25,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 26,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        },
+        {
+          "ordinal": 27,
+          "tool": "cad_drawing",
+          "arguments": {
+            "action": "inspect_sources",
+            "documentId": "3f7f4372-d929-46fe-ad8a-f841121854f0",
+            "id": "d320fd5a-5298-4298-a93d-d07f611c2362",
+            "bodyId": "c28f62ab-c335-4b68-a3e3-8715fd380e99",
+            "revision": "f6383ebf-f7cf-4c91-b1d9-8eb71fb0d52e",
+            "path": "3f7f4372-d929-46fe-ad8a-f841121854f0/d320fd5a-5298-4298-a93d-d07f611c2362",
+            "limit": 50
+          },
+          "receipt": {
+            "success": false,
+            "message": "Invalid drawing arguments for action=inspect_sources. Missing or invalid: stateId. Unknown or duplicate: id. contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            "missingOrInvalid": [
+              "stateId"
+            ],
+            "unexpectedArguments": [
+              "id"
+            ],
+            "allowedArguments": [
+              "action",
+              "documentId",
+              "stateId",
+              "path",
+              "bodyId",
+              "revision",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_status",
+              "arguments": {}
+            },
+            "identityRole": "Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically."
+          }
+        }
+      ],
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\result.json",
+        "sha256": "8A64E76E3492630D8A2D9C284CA5CA08E8807661EC937C7B4EBDA4CA7A1FE601"
+      },
+      "terminal": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\drawing-exit.json",
+        "sha256": "003753CB5FB4BAAA556710947DBF59F4E04E8BED44BF7AB66D5C50D4B2FDE33F"
+      },
+      "start": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\drawing-start.json",
+        "sha256": "4E4D43D99D4B637189BD612E075E5A690525139685894947E4C931C9564446FA"
+      },
+      "binding": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\drawing-actual-native.json",
+        "sha256": "1B3C944F7EDA2A40C99347CA3BF5A471D7D7EAABE2DB1D4671122AE997D8DD48"
+      },
+      "toolCalls": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\tool-calls.json",
+        "sha256": "B34439A07CE10BBAE3546709EAC84C8AB9684D0C448CE1BDADB187F7D0CE590D"
+      },
+      "captures": [
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-001.json",
+            "sha256": "1A56505CF5E19EE1623428F9BABAD70B2F122C69B99CE643226804E90346E08F"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-001.json",
+            "sha256": "FB906682B68D892B2935C71D46613D06CC73DC8FD07755BE09170AA19830D557"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-001.json",
+            "sha256": "93FA8FECE9C4F50DDE59A6990E2DA85194C1AF60E14DFD93768E36A112023BF4"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-001-status.json",
+            "sha256": "DD5BD2BF76BC55307AEFC6ADF3CDE6E23C962C9D2399F4997993B7814AD76BCA"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-001.json",
+            "sha256": "788D77DD5B0B035A55E5F51ED06C12D0A1A33EA4BA820EE24E0AF1A455FDF60B"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-002.json",
+            "sha256": "8EECB07EA55098F91944ABAF6A62B89EEAC3486559C2916DDDA2D7472F997237"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-002.json",
+            "sha256": "2EAFECD1407F3A5258E60D4A11EA25DD93D7F8F3709DAA6A27375E8199E45D1A"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-002.json",
+            "sha256": "4D3F551B1E07793348CFCCB854DA4179446B210EE32688E960801D32C19D53DA"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-002-status.json",
+            "sha256": "59F0BC3944CB310F3272043342919DFDEEA59A762891D57DE119E809A62DA03F"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-002.json",
+            "sha256": "E2FDA27C772F3AD4341001E43A6994E6CF739934C5A1E33AFC06886371806AF4"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-003.json",
+            "sha256": "80C7C6797C3480F48749F5BBB0F9ABF97F92A0AC92E0CB3D4F8B5CE49620A69A"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-003.json",
+            "sha256": "DC97B1FFA2492DC307B4F2D9FC9D09B82EC83144C92C9309045C68314447E51F"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-003.json",
+            "sha256": "0802EE5594A1534D66E156C810A03B5773D866B41A57EF8E6892FE58F56DAD59"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-003-status.json",
+            "sha256": "4F32E2534B84E3A31931682CE33E96002A6C1ACEC8D009362FD6A708C52071BA"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-003.json",
+            "sha256": "C260CDA3AB62DB79E24DAFC2214F83C31E25196DCAF5F50B78D07F9242EB48AA"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-004.json",
+            "sha256": "4423E75E47705295846EF4AD386F66179BE5B2B85C2FC06E6959C24AA65F34D6"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-004.json",
+            "sha256": "8EEDD6065833A907EC7341400102F68879AEDC2C1290948DDE168AC64484B287"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-004.json",
+            "sha256": "D94B40BC37DCDF18487E9E4D5CB9AA05EB83DF1ACDEC17D4C8E6EECE1774938B"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-004-status.json",
+            "sha256": "13750C1C066AB789EF29E074BC1EC76CAA97D509803A002BCB3EBE378B751AE6"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-004.json",
+            "sha256": "7CCAABACB6B6D145C10F12FC353CAD15FB5B5F55529864682F7CE1CDEA1A0D1B"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-005.json",
+            "sha256": "C33B17AA7DB9C34A2E0D4F3B0EEA10E577CA3C3113A7901A1F0A459D572E6BC1"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-005.json",
+            "sha256": "45BED091DB407B7CDE693A51F7EC30758C94680CBB9772EB4D3B1D0CBF1FF386"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-005.json",
+            "sha256": "15B9DCF4C121759CF3F5D1F13BD3E200B97DA0632F781D6DA496C87639650735"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-005-status.json",
+            "sha256": "748E21E04AF0CF88E9C8E76663030AF8CC9F46078F0BEC52C5AF12C7881FC302"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-005.json",
+            "sha256": "C0E6C1155121CDC788FA889E099B24CE7563198F10D045E3A49CB86345F55DBD"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-006.json",
+            "sha256": "427622D271A33127FFE487E02C606B98E59AA0E85A1393CFBC40890DEEE9D488"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-006.json",
+            "sha256": "77DAC9F715E29EF9264076F37B4F80DA62B588CC180EDF479B6FAA97018393E7"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-006.json",
+            "sha256": "34F11E04E559E33C11A591CEBECF9C7F932085CA8C452B967005B4813258F179"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-006-status.json",
+            "sha256": "00136EB93558594430F846722CBD6B39E8EF62B709618E3F075199BC7334B331"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-006.json",
+            "sha256": "B3CEC39181F15921C56F119A912463533D216C4D6B1911DAED629DCE577C055A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-007.json",
+            "sha256": "B91D79478DAE1B41F57F68775FC710F1FA0307BE0840F813495521C398713948"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-007.json",
+            "sha256": "EC5A5BEA2E9ADB948B914366F5D7C38A2DF2C2CA97BA7A603C891E94A1DF8E18"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-007.json",
+            "sha256": "72A5618AB699E464EBA19018C2F3AC55C91A0773C0907898B4B3B8AE996ED5FB"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-007-status.json",
+            "sha256": "D9D9A1C93F9AB40057E4B61CF338294160F1F1604A6CFE8D548C0EC6B77447A0"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-007.json",
+            "sha256": "7209CB93A91C1F065150942E0D5DC777CAB24954B10A261AFD8CCFBC27DAE023"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-008.json",
+            "sha256": "27BFA31A6CCE56BD2CA7AEA77C5B66A19936CA2B9B35CCB158FA87B38CCA8940"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-008.json",
+            "sha256": "B7CA9702395B2FFBE906F8076F485D9B9BD9B9E07C1B5226340C902B3272E1F4"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-008.json",
+            "sha256": "64DF3B7B7432EA19A6046D1F913B547671D3184BA0DA52976B40267F6761454E"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-008-status.json",
+            "sha256": "58882B5CCF294D338AF235A66B28C31E26DB44FB322C50FC847D874E4F03010D"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-008.json",
+            "sha256": "BEE49869093F7A1A6D23C53E9F6597A1433E2D52BB070888D0509369B3B06CB5"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-009.json",
+            "sha256": "1751D81C095AC29AF510B2502DC7C66475131709FA396FD77FB8A5CD9A750C76"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-009.json",
+            "sha256": "8BB680E9E245BD1FD37536F3F5D40081B9BD5C95C8D9FF1895C6DDE42065EA06"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-009.json",
+            "sha256": "0E04ECAAA678A63C3E0EFBAD59990FB112B087389AE686A0E604E96715D12431"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-009-status.json",
+            "sha256": "CFF85BFDEFA92EF2148FFE040CED409B67AB5F701F8A67A0505DABEDB5F8D1BD"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-009.json",
+            "sha256": "89C3A8613EEA43CAD6FA466E29CFEB1262D75B70885876085296F1E34EE7DC73"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-010.json",
+            "sha256": "357EA2D4D21F008B654F0D21A30AE4C8AF09D2291441BFAFC4F6AD8128BE8F32"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-010.json",
+            "sha256": "E1030D946815FC6AE74EF8E7AF315B0EE4D4A7820F3EC068FABF0026648693D8"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-010.json",
+            "sha256": "01E4DD6E910BD6FA3452D44A0DFD4312EF05FDA2843B6674CC82E3EDA1388FD6"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-010-status.json",
+            "sha256": "F613FC509A1AAC1F3F87B49DD87D3704CF8022410B8C50C3252DCA08CD8146F7"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-010.json",
+            "sha256": "0B541305BEF4CAD0C1CA25D25AD184A2C2194EF6D2746AD2DBE8B00513E7ABF6"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-011.json",
+            "sha256": "6656C6C498EC85840EB462495DCECBEEC237715CCDD92331E08ADF0F85D505C8"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-011.json",
+            "sha256": "DE4DAAF7DCD1FF79EFB6AD0C2FE1FCE2699FE02C61963BFA7E834E7BDA7FFEDD"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-011.json",
+            "sha256": "D25760F4E9C5F199715C92AEEFE12B374061E265111998F226C051CF716BCED8"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-011-status.json",
+            "sha256": "0C107555A213814033C42233A5C8E973AA0C384D1E2026FD5B8EEB03D2108203"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-011.json",
+            "sha256": "B8AFA2B8C6CF1FBA15D3040EF5624602E354B9156287A75ACB3D4A221831E1A6"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-012.json",
+            "sha256": "D5FA9BCC76605FED073DCBC86BD4BCD5301ACB9FB0E21B9F1B85D7700E6FE19D"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-012.json",
+            "sha256": "9CACECC242320FB7399706281DFE345DB69CF32FED0B24E4D462A364A4B081B4"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-012.json",
+            "sha256": "A992F706276874F03FA24D3053835EEC5348A7E427604B81CB3521DEB81A03DC"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-012-status.json",
+            "sha256": "E0B077D99D64CFA037B534E67B843221461A6957C41F1AEE5DFBD24C69B139D1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-012.json",
+            "sha256": "55183B1BD64829D23856CFED27B395CDB1F67B210B7C4A0C53C4EE4C33212DBE"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-013.json",
+            "sha256": "BEF137B7461DFD5B63693F39AEE157ACBA1B662749F5EE82322708787D4B5161"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-013.json",
+            "sha256": "C2F7775302C6E428D16A225EA2E3EDF36AF56E9857557F4D19695F2ABB4A98D6"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-013.json",
+            "sha256": "45C8D969F6037C5E8CC523FAEFE84ACA28C0DE62E70092A2ABA4D1A5B6152C2C"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-013-status.json",
+            "sha256": "2A71059A09D6D711944BB2880D95F63AB8067CBDE9BB50CFFC8604A70879360F"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-013.json",
+            "sha256": "F93FB232510F64CD6DAB01A44BF4BD5DB6849A4D14A86B787664BFC6AC4C6C08"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-014.json",
+            "sha256": "408175FF4898AD70519DBE41CF6E094B795DB398764F01EFAC3C640C71AC0D2F"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-014.json",
+            "sha256": "87EC166D8D996AA70E4EA41BBE3BFE413F414CAB038556316E9C483DA716231D"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-014.json",
+            "sha256": "CF1F9196BC7D40428DE8485D94F98049B7988948EBE8603A59603C3B0038CF6B"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-014-status.json",
+            "sha256": "D931ED22C83BA0C8DF7C0DB8854B83FB38B18C71AFCBD810B37E51B685447098"
+          },
+          "decoded": null,
+          "typedClientFailure": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-014-failure.json",
+            "sha256": "D3CA234964EF5BB3F6EAB81977411C0D36FAA7785E6CFE70159C88BD3E43F10A"
+          }
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-015.json",
+            "sha256": "C3D41A2F2B4A90BC3C8B552EB570AC63D99F93A739090E8E8961AF30E252A15F"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-015.json",
+            "sha256": "601FE0FF8B55F94BCB58151F9D4F8A31404CFA96ABCEC267F46E5B93DA4AD8E6"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-015.json",
+            "sha256": "778F7DD87EA758F4E769E8EB8F0DDDB47A098305ABCBD5FDD4D537D7535DC1D6"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-015-status.json",
+            "sha256": "EAEC2B519038131AF5E8CF1C1B0367B54A3084C1DCE596DD608B7F41579C44C5"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-015.json",
+            "sha256": "5AE0769A4906B266C0B500B701C0372DAFAF5ED6F9C06F34417774E87DFE0116"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-016.json",
+            "sha256": "5375AB4E18C473BB92546A6ACE930DA7E203A245EB56D9A3F8A2977ABAFFF5A8"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-016.json",
+            "sha256": "22A0BBA991F5C3C50DC9A9ED1D13971DEFAD4EECD634BEB5C094F014236C3B99"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-016.json",
+            "sha256": "B881345838DBE41A9E46F6085A68854AE684ED12CBA66B3D424CE11F13871438"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-016-status.json",
+            "sha256": "86CD41224C8D54E0D439B978308AFE598E0FE3F465F888147A3CD03AA60CD3E5"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-016.json",
+            "sha256": "AEBA9F16269273351849046CC1DC6B6D56132C2A61D884A47EA9657C6C5B6049"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-017.json",
+            "sha256": "CB83FE0A41CA0B52736FC30DF3AD190EC81F9A047F6F61F7D5B5AC7128AB696C"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-017.json",
+            "sha256": "8002C176EB95098E13A1EA83580E8AA4E1407D8258155A4341AADE656FB448ED"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-017.json",
+            "sha256": "9FCBC1BF7058928106799D6E46EB063F59CB9B1D4F59BE9BDB10691EEE089496"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-017-status.json",
+            "sha256": "FF0A6B1B2782A00A7275F4FD9297AB03CA4BFA81422C64AABC8D395692109CD1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-017.json",
+            "sha256": "193E62778C604696493C77FD573ED5F4B93778619F0F143753A78CA9B4783504"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-018.json",
+            "sha256": "8F73CD8F4E53D834E4EDC8C498DB1C816F6855CC424CF84DE4A98C51D88FD751"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-018.json",
+            "sha256": "E2871D66042656C7DB46CE32AA87CA0F9469B7BA2342C5513719032BA85D2C9F"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-018.json",
+            "sha256": "EB44046317CCEACEE3A12F8242020CDF109A691478C28EE199248A3614FA5906"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-018-status.json",
+            "sha256": "3607D4C375AE52F1DBDA1651E89705F35CF524E18C66C480222C91F7F3AE8903"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-018.json",
+            "sha256": "0B17CB68FAEFC2464F47BB2C1D8114F09C4B1A7615575159BA57634D529D6605"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-019.json",
+            "sha256": "B20746BD03BF431225FF49915BF4A658EDD19CA59B95D1D63E32E25282BF2E12"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-019.json",
+            "sha256": "ACD2798B3FE52F07D3E85E7A6512F0817CD5AE8F0E7A0CF0C01CD5AC9E934951"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-019.json",
+            "sha256": "23AC590B077211AB9B1EAB8D6DC3D5EB005E3BD90F87212BC5974181BFF68A3B"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-019-status.json",
+            "sha256": "FF0A6B1B2782A00A7275F4FD9297AB03CA4BFA81422C64AABC8D395692109CD1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-019.json",
+            "sha256": "0DB949F9276D530D2DF6A77D46E1E4413B2295DD3C090C8E7239753745AF59DF"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-020.json",
+            "sha256": "940D6255F13BBE05792739957F7AFB17109E88A4DB6E44DB07D4A53E5C3DED52"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-020.json",
+            "sha256": "44FF2BDBF3CB0442EC791E825052FD53F8C9646C54C19A412A79F00950048DB7"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-020.json",
+            "sha256": "7102AC56FB1819FFDEE8A369F7C1C127BAFF200C65C2AEC42C93224DD96F24A8"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-020-status.json",
+            "sha256": "A1F120433F85C937FFE3C277EB4CA3876931AA05F2482167B5F49E4034FA5E22"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-020.json",
+            "sha256": "A6067D6DB6F12A4D4488B815331ED2A2D22064736EF4CD64D53AF23211061F8F"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-021.json",
+            "sha256": "CA99B0D7F1C0B69E884191729371FD7547CB3163E4F486F4A78B81571E57DC95"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-021.json",
+            "sha256": "903F8630E464A2573D12B4FC890D87FD21B7B9D9D281E82E48D24C55967C8CAB"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-021.json",
+            "sha256": "A7FC62D8193E947B490A7D95B2B8D65A75A5649EE250D4FC0B20144AFE24DBF7"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-021-status.json",
+            "sha256": "3607D4C375AE52F1DBDA1651E89705F35CF524E18C66C480222C91F7F3AE8903"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-021.json",
+            "sha256": "1BB87F22407DBE1A6DD4B40B4CE6EB98EC77DF57966E50F7561AD08C2E2A86B0"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-022.json",
+            "sha256": "1106500BA2B172A28DBA10ED377F6A412366714BDD5F5EEC40807122DC362273"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-022.json",
+            "sha256": "F7C569FC91ECB3713B04673B8835F7D25ADB247F9F24F8C0217FD31446142056"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-022.json",
+            "sha256": "0150DB524F8837D6B9C71F30EC0F1AA64B128E81D697D548AB742CEDECE6832D"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-022-status.json",
+            "sha256": "FF0A6B1B2782A00A7275F4FD9297AB03CA4BFA81422C64AABC8D395692109CD1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-022.json",
+            "sha256": "29BAE7D5A45D1D217F8EDB5D12682F0E34BD26F58E6A045BB85271A9CECA0148"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-023.json",
+            "sha256": "27A0BCD486A70D9F01FA0C7C1BC47980A6A1BC91178735117FC4D1D6352A3266"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-023.json",
+            "sha256": "C7DE4DA2F3DC8522B5976A928703FA882EDFDAFFC40120F9CC3ABABBCC55E52A"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-023.json",
+            "sha256": "A50A6147F234955E5767D98770CF48D018B4ADB0B3A49891E9C95DA499E7607A"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-023-status.json",
+            "sha256": "FF0A6B1B2782A00A7275F4FD9297AB03CA4BFA81422C64AABC8D395692109CD1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-023.json",
+            "sha256": "D81FBB955E8BF9721CCC2D16007C38703DB3259A1AED130F1F2C515E3BE5A264"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-024.json",
+            "sha256": "E17B96A89A2AEF4BD3446A9ECDB3EAB3AAD6532A396759832AAC4D7F69F9DB60"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-024.json",
+            "sha256": "8D0AF70D08C578935F590894217D51FB93F10AA3A186DA6AF17EA7556085049C"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-024.json",
+            "sha256": "6B44007D56151660B4B52884BC652BC1328ED162E513D92367CDBBB6C6E1FB0C"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-024-status.json",
+            "sha256": "E0B077D99D64CFA037B534E67B843221461A6957C41F1AEE5DFBD24C69B139D1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-024.json",
+            "sha256": "033D3F2CDF455C167BE31FFF31DC7EA9FCFD72DCFC5AC5F55FAC61C559DB8213"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-025.json",
+            "sha256": "26C85E085FC4927CE485EDCE3251C363A95628A2CE5D9EFDA903E53D9A995960"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-025.json",
+            "sha256": "54FD96247C46C3D87E5AFE283CC1505DF2FE4CAE0BF192367B29495067345EDF"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-025.json",
+            "sha256": "A3EF0D3E62FB4ACBCC55360AB3AB31333BEF869F29F0C09BC85FF4534826879F"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-025-status.json",
+            "sha256": "3607D4C375AE52F1DBDA1651E89705F35CF524E18C66C480222C91F7F3AE8903"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-025.json",
+            "sha256": "9422370082A64EA890C9A177BABF7F2B45BAF120AF53C1E24B1265951133475E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-026.json",
+            "sha256": "05F2BDDD41A7E4137A4661A6CBF9A8E4688876C050B7518704750B82DD7654E7"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-026.json",
+            "sha256": "E5EA6DFA13D668C942E62684B0F317A0DB0E8654DE1E3F32CA2E3ADC170895E7"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-026.json",
+            "sha256": "7E04A234C8C50AEE224FE24EBFABD5EB942D4EA67F171151F2ED881F3B1D692A"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-026-status.json",
+            "sha256": "3607D4C375AE52F1DBDA1651E89705F35CF524E18C66C480222C91F7F3AE8903"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-026.json",
+            "sha256": "FCA9E958867505ED60690DE7330B53E2EF5B2A0AA44CE72CE6A219E0FEFFE37A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-027.json",
+            "sha256": "C81CCDD3BED6ED1B018E65605DD1EF228FCF52748CCFCB2432147B0A52BD4EDB"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-027.json",
+            "sha256": "16EBF08D2E27A661D1778911FA92EF5ADB893F2B688D3A5263EBFECC220B2E93"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-027.json",
+            "sha256": "9D90D2D34615EE92A3DBCD56C795FCCF0569989CBEC3826142EA5F09A5BD0B5C"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-027-status.json",
+            "sha256": "FF0A6B1B2782A00A7275F4FD9297AB03CA4BFA81422C64AABC8D395692109CD1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-027.json",
+            "sha256": "202EC9135D87F7FF981580900DA084FDD1A0C8B3A4610A52D17D96D5BA3A70E6"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-028.json",
+            "sha256": "C72EC545F62E4F7E0E33DD6A2D23092D6DE234803C1AE86D666589EB8A8643FA"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-028.json",
+            "sha256": "4491E91D58A41CFA720787BB01AB87D160D6FE370D2FEDDC60503324204BE5C1"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-028.json",
+            "sha256": "2A02CA45E8AD2F6F7671B38EA6BEE00CE0EEDC2F930AD7EFC199A0AC76CD33BB"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-028-status.json",
+            "sha256": "A1F120433F85C937FFE3C277EB4CA3876931AA05F2482167B5F49E4034FA5E22"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-028.json",
+            "sha256": "091D560488B9A42AC3CDC30E02643BCF4CB1525B815A3A79659C72F5EC48F2F6"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\request-029.json",
+            "sha256": "885FC94417C78715A4083972FA6D30BA574507A72F6D76E187D089EEC0798701"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-029.json",
+            "sha256": "1E1DD559C1AC7A9FEA093B842EF1F65084209521B7ADF1B5EEF1A02AA19F0F28"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-029.json",
+            "sha256": "8C41AE0A851F9FE318AC19DC0E49FA5C6683231D71AAF55AB75063B69A4DF536"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-response-029-status.json",
+            "sha256": "FF0A6B1B2782A00A7275F4FD9297AB03CA4BFA81422C64AABC8D395692109CD1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\response-029.json",
+            "sha256": "45C1C1FAE44E34981C4003D94C355951DD1B122F91BE20CBF3B010399BED4D35"
+          },
+          "typedClientFailure": null
+        }
+      ],
+      "reasoningCapabilities": [
+        {
+          "beforeCompletionOrdinal": 15,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-001-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-001-status.json",
+            "sha256": "A4CCAB55E87C8E1DCC8244FB105B5175E1EC462B08AEA2B5B1705403C61F66BF"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 16,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-002-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-002-status.json",
+            "sha256": "2F2BD7829E5CB771C02A9CC133B0DC19DC456A5F56D383C2C610AE8D2126E3BD"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 17,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-003-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-003-status.json",
+            "sha256": "FC3F260A3310ABA42DF347DD8BA87CDE9F0EF410FA93AE2A7D5058874C12F4A7"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 18,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-004-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-004-status.json",
+            "sha256": "169F48C47E61E32C76631070D8CD438A66489CFE12FD22D683E448BB04E0B83B"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 19,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-005-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-005-status.json",
+            "sha256": "8951F86AB5FE0C06133EB9697BF7B9615A9E364C9DE34CF4D9BD177653AC3EFE"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 20,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-006-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-006-status.json",
+            "sha256": "DCE409A6E4EA3EB55102DED0C92EED9EA1870CFD9F562F2A1958C29AE7CA437D"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 21,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-007-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-007-status.json",
+            "sha256": "52F28F3FAE5D2386D35CB5A20A8BD82F90D817BC53EEF3E1D74F51C5061212DA"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 22,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-008-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-008-status.json",
+            "sha256": "43D5C2145AD2AE2ECE81D1C2117B357344AE44DFE4C099257DFA68904D3CB93C"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 23,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-009-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-009-status.json",
+            "sha256": "1987EAC65295C34D6F1511D02E48B25B7EB3E77C23E78CB5F83608EFE5C43902"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 24,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-010-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-010-status.json",
+            "sha256": "EC921F367B3921E9973951703E8CEC12102A0C2144992F91737359FFF274DC65"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 25,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-011-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-011-status.json",
+            "sha256": "690A67521072AB79975FEB2C6BCACE62113BC9DF1E3CB73A0A8351A31BAF5442"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 26,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-012-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-012-status.json",
+            "sha256": "FBCE299EED02CDF66E44E6785851F1C0184B6CA836EAA9AECC9B1AA6D6010E13"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 27,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-013-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-013-status.json",
+            "sha256": "CD438B1C2E4182AD01C6ABC79031BA5BBA09BDF827380DA98887916BCC65C5DF"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 28,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-014-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-014-status.json",
+            "sha256": "7807B96F83FC0ECB42DEB4B5742CAB349C89EB93DA6D74C80759EA5DE3DF0EBC"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 29,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-015-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\reasoning-capability-015-status.json",
+            "sha256": "BD0383D48EB29A84D5223A032AFB83F6AE258A0B45EDAB98DBC21F3AE0143A76"
+          }
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "scenario": "workspace",
+      "passed": false,
+      "completedTurns": 6,
+      "requiredTurns": 8,
+      "failure": "The model exceeded the maximum number of agent tool rounds.",
+      "assetsAfterClose": 0,
+      "actualNative62Matched": true,
+      "calls": 41,
+      "failedReceipts": [
+        {
+          "ordinal": 16,
+          "tool": "cad_workspace",
+          "arguments": {
+            "action": "list",
+            "path": "C:/Users/yoiri/source/repos/Cadoryx/.local/evidence/af-provider-001/provider-workspace/workspace-provider-saved.cadoryx"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Missing, invalid, unknown or duplicate workspace fields: path.",
+            "invalidFields": [
+              "path"
+            ],
+            "action": "list",
+            "allowedFields": [
+              "action",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_workspace",
+              "arguments": {
+                "action": "list"
+              }
+            },
+            "roles": {
+              "expected": "Copy the complete list.expected object. It describes the current workspace and active session; explicit null is valid only for all three active identity fields in an empty workspace.",
+              "target": "For activate, copy one actual sessions[].identity sessionId/documentId/stateId triple. Names and row indexes are not target identities."
+            },
+            "nextStep": "No workspace transition or file read was attempted. Read list, then explicitly retry your original action with only its allowed fields and the returned exact identities. No identity was filled in automatically."
+          }
+        },
+        {
+          "ordinal": 20,
+          "tool": "cad_history",
+          "arguments": {
+            "action": "return_end",
+            "cursor": {
+              "stateId": "3daa2bb5-844d-475d-9474-17dcf2d8d57c",
+              "partId": "79eda450-555c-4ee3-a5f5-c1fcd29cfb97",
+              "position": 0
+            },
+            "documentId": "79eda450-555c-4ee3-a5f5-c1fcd29cfb97",
+            "stateId": "3daa2bb5-844d-475d-9474-17dcf2d8d57c"
+          },
+          "receipt": {
+            "success": false,
+            "message": "The document changed while this operation was being prepared.",
+            "code": "stale_history_expectation",
+            "recovery": {
+              "tool": "cad_inspect",
+              "arguments": {
+                "area": "recipes",
+                "offset": 0,
+                "limit": 1
+              },
+              "instruction": "Read the root documentId, stateId and cursor from this fresh inspection. Copy cursor exactly, including explicit null at the history end; do not construct it from items[].position. Review the intended action before retrying; reselect any edited feature and its current revision separately."
+            }
+          }
+        },
+        {
+          "ordinal": 27,
+          "tool": "cad_workspace",
+          "arguments": {
+            "action": "list",
+            "path": "C:/Users/yoiri/source/repos/Cadoryx/.local/evidence/af-provider-001/provider-workspace/workspace-provider-source.cadoryx"
+          },
+          "receipt": {
+            "success": false,
+            "message": "Missing, invalid, unknown or duplicate workspace fields: path.",
+            "invalidFields": [
+              "path"
+            ],
+            "action": "list",
+            "allowedFields": [
+              "action",
+              "offset",
+              "limit"
+            ],
+            "identitySource": {
+              "toolName": "cad_workspace",
+              "arguments": {
+                "action": "list"
+              }
+            },
+            "roles": {
+              "expected": "Copy the complete list.expected object. It describes the current workspace and active session; explicit null is valid only for all three active identity fields in an empty workspace.",
+              "target": "For activate, copy one actual sessions[].identity sessionId/documentId/stateId triple. Names and row indexes are not target identities."
+            },
+            "nextStep": "No workspace transition or file read was attempted. Read list, then explicitly retry your original action with only its allowed fields and the returned exact identities. No identity was filled in automatically."
+          }
+        }
+      ],
+      "result": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\result.json",
+        "sha256": "C207DFB03FF3DCAFC4E4E2E814D77F1D4F5F658B96D878C0D70D181CBE0B83B4"
+      },
+      "terminal": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\workspace-exit.json",
+        "sha256": "92DA79F003A83A0CB158244BA9778305870ACA9AB3509603800148AD2F3C5443"
+      },
+      "start": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\workspace-start.json",
+        "sha256": "18B65B672FEB2649AED952B0B1E9B358193797C7D6917A02D2FCB686E90306BE"
+      },
+      "binding": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\workspace-actual-native.json",
+        "sha256": "1A5E4B389A8C6629847BDB025E6AF598A75677C43535D84389295AB4760B9B23"
+      },
+      "toolCalls": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\tool-calls.json",
+        "sha256": "AA67C180BF032AE82CCC1DDFEA5D44F8D4A92361EF8FD6B69A006EC60CE69243"
+      },
+      "captures": [
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-001.json",
+            "sha256": "4BA2C7BD9E39972A2EE5761DA5E18A4EAFF148BDF603DEDDE087F417E64095D0"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-001.json",
+            "sha256": "27AD062A0AACA8DBC65C04E493633C5011EAEE3578AA14CDBEC98550525B33A2"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-001.json",
+            "sha256": "B018265E9551BF9689FA81D004D236919A2F0E2175AA3581BDFE9AE0555C9510"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-001-status.json",
+            "sha256": "3DA3E2AB7F2052564D2EE01D6881C1D890AB570E4CB6495F346A948D5CE1BDAC"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-001.json",
+            "sha256": "38E84A51A9FA7060A6BD7ECE51F31CFB288C3722C2C01B2F3B2DAF8CCE5193DD"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-002.json",
+            "sha256": "0CB0C056475784C28B317B1304A61F8621D776CD72FF37A6E79DC654B7F1D4FE"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-002.json",
+            "sha256": "1DCC3B63F5E804B5E4D6E4C4EBEACC85636EC178537B259C6D4C79EA228ABB14"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-002.json",
+            "sha256": "B98EE1C16FE58E01D00A57559C142E8D08BEEF6211BB50C392B3C498DB544EA1"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-002-status.json",
+            "sha256": "AE4B3F00D15BCB860B38631F3C998D9B829D7C8170EF16874787A027F877BB37"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-002.json",
+            "sha256": "7E8941CD6E99AE47390E57EC9C2C79A3AADB74FD87BE128D03DA5C6D16A83EE7"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-003.json",
+            "sha256": "3351EBC6F80B65DD4D6B4ADE07FCF8D49969E4E3369EF4565A9A9101FAAE9EE8"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-003.json",
+            "sha256": "AD9898E02A47F6E0ACE9B634B3E511ED77827EFD9C7224D542217C76A784ACDD"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-003.json",
+            "sha256": "8A6D4E864802B069433A45811D5BF69546A6A42A17A8269259C3E9CE7C40C6E9"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-003-status.json",
+            "sha256": "68914CA83E859577C33715003C77ED47663FF45D547ACED6D21388F31807B9EA"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-003.json",
+            "sha256": "F96FBBDAE029F1E8E3A2397FBF85BE81CFB16A70121B3FD54DC96EB2BA2989BD"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-004.json",
+            "sha256": "517AE4C490B7C947402A2705A9E933D3115627454A2D7991CF77CA94E29883A9"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-004.json",
+            "sha256": "4BACCC4A1B84A3D92EDBF2B4C404A0F034954413E3173F42AB2DFB96A8F660D3"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-004.json",
+            "sha256": "8583DA1AD740FDB5341C78844085F07F14A0099FA2CD45F7A3B48D63B303E183"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-004-status.json",
+            "sha256": "FF2E102C345F75B099B35D79733056D4CDD4F933383D1B0DC00F222CA0FE16B1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-004.json",
+            "sha256": "6B79121DF8340F0885D028141C4D0C3196ABA6728F887C225932DF821BBAE298"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-005.json",
+            "sha256": "F0C33E58EB58871F9509E58DB165909CB686B3B92B00588073E11672304DDAF1"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-005.json",
+            "sha256": "71157F5D77330E6C799DAFFEE6F753AAB9716E40205F4EEC60B0B6972B7AD142"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-005.json",
+            "sha256": "333838EB895895C15F1C23B468E5C78BA2007634B1602139DB632D5847C48CF2"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-005-status.json",
+            "sha256": "DD3ECACC7333DA781DA5A1D42BDA378EF29E4A1AC4D829BD0B0E38AE97186225"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-005.json",
+            "sha256": "617FEEBC4A099A865D61ADA5C5B1B92974FA7BCAD9C714F73EE36F2344DF50A4"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-006.json",
+            "sha256": "9A8B8766AEA2E4719DC1C0E6266769F23BFE8E23CD7B0929CB843DF8B2EB84EC"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-006.json",
+            "sha256": "C7B1BDCFB247B538075117C6DEA2744B4AB72AF12A60FC579D440BF0B42C155A"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-006.json",
+            "sha256": "875C5AAC4EBED37262476615231625BF61F90B5E7C40F1612C1BA43E2B85B005"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-006-status.json",
+            "sha256": "5F3056928EB98CCD70C8FC7CC4BFB99F194637075590436AC7DAB3E4234A2972"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-006.json",
+            "sha256": "BB3883BDC3482FAABD55085161B0D0203D1288ACC8C97C18A64C4A01A5E8A54E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-007.json",
+            "sha256": "C6321CD148979136687CDFF1F559420E6E8C09F36F305F468B9C5C387C79EDF2"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-007.json",
+            "sha256": "C6B4718A2FB5DB08AB212480D6CF517EEAC0538E257AB681C7D0BA84F06534B6"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-007.json",
+            "sha256": "56546D9233B5E8241D244DB152CFC809A113B5EFC8C03EC3B4D50C16B95DB4E1"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-007-status.json",
+            "sha256": "49DAFF84B2F0A06A8C1DE325EAF6FDB73500ED92B583CA96BCFC6B33FAE5806E"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-007.json",
+            "sha256": "C80EAC0BA0AEC73E582916A7A1B7FEE6448019DD6DDD1D183170C09CFF55B50B"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-008.json",
+            "sha256": "E05339F26B38D691009FA5EFC148F02777BB093DD38D2C93BB610A915C0D985F"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-008.json",
+            "sha256": "F4EC15714787E701AA6299E95B1D283705F470B190709D274833D711BB6A331B"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-008.json",
+            "sha256": "46B0573BFAC6390A3954C389CBD126D2C91994E0C830D7C3990A47237E231019"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-008-status.json",
+            "sha256": "AD4F66B33E6398E0EA7A84CA5EE065ABA4837B93D1A772765B095C99581785FF"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-008.json",
+            "sha256": "8B24833623FC2977652FCC9FAABE7E4D21ED202B0CB93DD71B6A22DA18E80B18"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-009.json",
+            "sha256": "5358D59C4CAA0CFD277F4530C278A8660EB762825E8BA75EA873EBFC7ACEF822"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-009.json",
+            "sha256": "5E5637F7CF4B342DC0CF42FFB780FF062E58A05492636B2FDC7212BF978A1E9D"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-009.json",
+            "sha256": "1072F47E157D180080925715D34264682E66D3D27D47EE6DA123095617326112"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-009-status.json",
+            "sha256": "BC5A3980227ED951BF2AC8A47CCA59B90F61CC92BFB4E2A49CBABDEEA0038704"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-009.json",
+            "sha256": "ACD6040FF1E4F8D2AEBD6F104F170C3FC848ABBB3A32A4B7FD8CA0A0C87921CB"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-010.json",
+            "sha256": "DA4A908CCF6C9CFABFCE7EA05588317AFD0D7A3CFF1D9A92A284B3A2F3CCC37F"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-010.json",
+            "sha256": "6B53AD622CFF5EA6E49CF9082C3C8F1B0B871FAA1656BAD5135E94DE11B1F32B"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-010.json",
+            "sha256": "6847ED30CF2F1CA8CD6644EF4EDF2A32D4F310C8F14A08220E99EFFB63290FF6"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-010-status.json",
+            "sha256": "5020E0AB7E3E5FF18C472CEB6C9BFD81A20AD954D6D6BA3E1661104AA8DA3589"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-010.json",
+            "sha256": "64AF53BBF7D11870FE83272BE377CBAB4983F5F6BC5641D6E398D5F8CBC7BB77"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-011.json",
+            "sha256": "AC0B567A4FB447DBC60BAC4FEDB255CB68D1902AA9B5F6AD50A50A0C19A0D05D"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-011.json",
+            "sha256": "0B5E7F3065BC058F8185D071AB87F16841DD8B3CE047169D030611665CF820E7"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-011.json",
+            "sha256": "2FB4D2A1FE55E60B9B461A6265B2A7B0555FAB51D89EE92FA0D72C0E7ED1E18C"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-011-status.json",
+            "sha256": "AEA3E471D7AC43282EBF414FA3E70907D0F77CEFBB8186DC028DA6C564ACC3AA"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-011.json",
+            "sha256": "564A53475DF2EB7015689A62E2ACA3286DF49FB17DFDB45046E7E4665629DD3E"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-012.json",
+            "sha256": "97AF39005BD3DF86B3C0CE40E41F52FB02125FA70B4104EEF419DC073FD4AD5F"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-012.json",
+            "sha256": "1F875CA598BAAC30436D25C54E4D7C1E1583F2C1DA3F52B6F8C1817DFC75F34A"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-012.json",
+            "sha256": "893A3D5D92129624CBB5D06B4A9B4474D74292C2590685971101873433ABA030"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-012-status.json",
+            "sha256": "BE9B4D7CC0972E7F0756D79DCB5CFCAFF3A66363E3546EDEB8DE14F75D718BDC"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-012.json",
+            "sha256": "EA890B6D6938A3D9043BC250F5D823A4B4C22C78817B4E6421CFDC51FA5F5FA3"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-013.json",
+            "sha256": "E5502F21ADFE133FD4E16A3C09228C64AA60630B032630CF70FF1C462439CFDD"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-013.json",
+            "sha256": "8079F1F468C270343A5DCAAB264B681CF23DE665647909A3EF835DC6A6F869FD"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-013.json",
+            "sha256": "C39922CC1496D1A8683AC77C90274A02C98C1AE9491E59AC38B96C9A5ACEA08A"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-013-status.json",
+            "sha256": "5AEFC878094EB5ADBF429501ADAD34915C1149788CBF593A509FB4A05E716B97"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-013.json",
+            "sha256": "6C224232865866007A34C00BB4BDAF1C96B8F1636DC3D9BABCFA7FC9499A03E2"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-014.json",
+            "sha256": "FC94DEF035D106FF293732013107C13E50C2E34A108356EF6D6F7A4359656596"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-014.json",
+            "sha256": "A7B06F0D7A86C249F59FBF50905781B2F5041E297232CACC0926D74FA984D72D"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-014.json",
+            "sha256": "0A25C2B8C2A57A1A1F475B93D8E122F7DE26920B53B3418EF50B1E6A233ADA54"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-014-status.json",
+            "sha256": "C418DC9B62F128D416387633107130A0503C6E8EEB79031A16EDEEB605BA7083"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-014.json",
+            "sha256": "8D4ECD594AC153EE77A5584BF251078897B5A42DC77BB04E8189A1A03367243C"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-015.json",
+            "sha256": "5DDF0A8EF79366274C5723F4213A78DCB3CCF38D8D637C372E883BFAB9185A02"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-015.json",
+            "sha256": "3AE161957059AEB5EA9B7CF61B2719CB64A2358453FDE3051E0ADE3078C66CDB"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-015.json",
+            "sha256": "44AE1B22DD1702DD09791E20CCE41C9B2A64429B9D6AA7710FCA931523846FB1"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-015-status.json",
+            "sha256": "010E0FE86F0C6F54CEFE649E2D32985134F95C2E52797CCBF1D30C5BEDF155A0"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-015.json",
+            "sha256": "D9D8583B24F768A043D763823FFBAA96866420749B702F0E69E22E9CFE6251B8"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-016.json",
+            "sha256": "893C10F515EA84ED22A49B58CC897BC620CE5345558EB4B02BAC0121D2696D6E"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-016.json",
+            "sha256": "CAD35E2A067B2C8D2FA0ABC69EE8D9D7CE7BA7458CEC2A4678D37837F9A1ED77"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-016.json",
+            "sha256": "847CC5EDCA2A364BA91B3CAFBC379D4066A1C97BFD823E1BB86F2E76D09A3C53"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-016-status.json",
+            "sha256": "252C4BEF31247170A661A5B4C49FDC1A055A429DD6CEAC0A4C7BD03789B5B3A1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-016.json",
+            "sha256": "1854487B02D5522346DB731C1526E8EB207476B1881D316B6B1FEFCCE2B64EC0"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-017.json",
+            "sha256": "54F401BC4AE5851317BB25B2C8337FA4996DDDE51DC96B6874BEED1E1722FD6C"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-017.json",
+            "sha256": "700ABB2D6F661F8F957DA4B445FE3B4E74CC74081F93EF2BBC70504ADE58EAB6"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-017.json",
+            "sha256": "8DA2BC58E8CF3193D92572EF91DB15CC2E91C36A1AACE03218DB519DE221EA58"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-017-status.json",
+            "sha256": "92348F59A0E871EE182CEBE2D385F4205B2524BDF84FED005FDD657F1F7303F7"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-017.json",
+            "sha256": "873B4F9A3C6DB5ED8F7CFA584C9BFEBC6318393D9B9C96620B22BB5DD5CB7962"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-018.json",
+            "sha256": "8A2FAC7EE5D560840EF7108614711693CD5FD1BA6B99036DDF05E65A37C53F2A"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-018.json",
+            "sha256": "2BE152DD71A245A7812E168F18B52ED912057BB6B6CE0CEEF3E3E34851F4BAB2"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-018.json",
+            "sha256": "BBA85AF5F3E5DCC84B8AA1201D62357CD85C9CA3AB2D2CB49BB3569EB93FDA67"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-018-status.json",
+            "sha256": "FFCECEFE2D9CA2B9726A74C90C7F9A5B913D218B0878ACB38693639E9EBF6CBB"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-018.json",
+            "sha256": "81A34250A7403D52ACCE1B350C2B19EDB7E1411C60F18B416F0BB0C01F7B9E26"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-019.json",
+            "sha256": "445EC7647841DC26A06C5DB52B2B0801317D6A5CE353CAEDF3F2C32406FAC98A"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-019.json",
+            "sha256": "BC61D9D053CA7F38FEF181B15B7425CDB13031444D06AF1B9B759D366FB70043"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-019.json",
+            "sha256": "73CE978104A7F60A7E0B8661613C9C7EB747189248A6824EFAFF31BD321C9A8D"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-019-status.json",
+            "sha256": "B3378075E18919F8D7CC3E3D3E81A4E331F80D7D0AF832E2E4D07796AE7A75C6"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-019.json",
+            "sha256": "3AE42D070D6307AE738FC3C68F591512522DCFF79507F867600BA29508F02531"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-020.json",
+            "sha256": "189C48200EDC39E8DC44D21B49CEFFECAC90CCDBE9CCC585BCF65F79339C4224"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-020.json",
+            "sha256": "DE52BCB87836449D083583C6E4EA90F44AF9892533FF8F6BF5CCF9441A657E47"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-020.json",
+            "sha256": "2DA1FD8317CFA7406F24E49A02370552760AF3A5C3F6A0F09E8787A3F9E0E3B2"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-020-status.json",
+            "sha256": "0DA5A9666FC790EFF90FD1E910CA3A079F6294E4AB2E827761948B3E5019ACF7"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-020.json",
+            "sha256": "8AFCEECC050D6CA985EE5AFEA9126802DC07C703DD97238D35F449AFFBD5076F"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-021.json",
+            "sha256": "1CDD22617F129E213D44A5E00D5ABE6BF2FED0EAED992D90AB7FCEE22325AA09"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-021.json",
+            "sha256": "2866AAB0B59D4747E0EC67EE018899561753F6DED5FD93944302D4BB77899788"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-021.json",
+            "sha256": "5DD92FD3A3488EC0C2A9AFB945B3B20958B46E3EBE1A7FADD92AE7E3C1843BA1"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-021-status.json",
+            "sha256": "EF965ED70BC8440764999A647C05E3C037032AEEBD023084FB6BDC1E863BFF75"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-021.json",
+            "sha256": "94B9C8D3605BBE691ED0D4EF6CA8AC17E6C8C2A8CE3B60E1CDF7446374CF0CB1"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-022.json",
+            "sha256": "F584D12892C102D98E557DFAE9A5E3138464A4C009261A0C0509B11B320B7AD9"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-022.json",
+            "sha256": "B0566834ED4EDE3A24667D8BCACECAEB6DC43423B047B99EB73BE39BDDCA3EBC"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-022.json",
+            "sha256": "0E244A00CEF190834497B9B349720F5FAC837B67BE33B485EFC81EE1C695D848"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-022-status.json",
+            "sha256": "C6FDF72D8561D9FAD69670317F369570682B3F8AF4B41CBA4103CBE6339907B9"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-022.json",
+            "sha256": "A5ADA4A5F3317316B8106ADEFECBA459A4DF84304F65B2FB9F5CB76ECC7911AB"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-023.json",
+            "sha256": "60C416E0C643228CC8ED9794F76AD1F35F971F2EF4FB6F7201FF004E40D20C9E"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-023.json",
+            "sha256": "64DD0AEC6664BF95594E3E4689722CA771C78466A78EC1B072ED83F698EC0B5C"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-023.json",
+            "sha256": "9D36F2903F9755505CD89BEAD484ECF296A39C57C081D9830A9EBF8399775C17"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-023-status.json",
+            "sha256": "6E208317A99EE3FFAD90F40C44AB172E56D6C9D6E2B6058D4261EA9DE5BEEFB2"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-023.json",
+            "sha256": "8F08D57D0182F65B61DFBCB478180CB40831705EEBA53162E6B7FA0FBD09FD6F"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-024.json",
+            "sha256": "A93FDE10670BA769B24F0711105E7F132453D4E9837EFA465ECF5072EA8D014A"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-024.json",
+            "sha256": "64B5BD6F0F1C08D9C733E302F7614D38D4649D3811EE118B533AB5D2460DEF26"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-024.json",
+            "sha256": "091882A2FFD11200E6E77773866A2FE6D1D57E9751578998390A59AA52A09FF2"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-024-status.json",
+            "sha256": "AF470409C368A439B26521E097806D244237C657FEAE36CC1E4EBBBAEB228D3D"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-024.json",
+            "sha256": "A1DB757E63DCE125D50C04F579F06F206C18995AB2F1F3E37BD93B596AAE4571"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-025.json",
+            "sha256": "B8C1B65E42636A8EA220B3652700BD60AAFFFB95A9C268FE9679D259C413C78D"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-025.json",
+            "sha256": "1335104B49174C5BE714679A42A4B1A3F95B8657A1C799A5CCF11C0769258574"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-025.json",
+            "sha256": "17A1759CFF8F3333EC89AE2F094CA949123CADD9EC263B7339B031769C8B85C8"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-025-status.json",
+            "sha256": "C28B76919F4825EE0FFD00D7B738E916845A5EDC94C83C10A65899B0210D6588"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-025.json",
+            "sha256": "8A682E84D32A2C721AC2024E8F085EE80641993608EB9660419DE4DD1A374A38"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-026.json",
+            "sha256": "C8D1D8A10E1CA99016406760DFF9F3C0FB5961F33654C8163118F20AF6DADB55"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-026.json",
+            "sha256": "B20AAB7F530FB0F9010E132862F6323C5CC35A134C10F015C9243FA0D45F0A66"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-026.json",
+            "sha256": "D7B1F94B8C2400C2100A8CA700DB0F961805297210EED44615038AC6E83015A2"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-026-status.json",
+            "sha256": "D7FAC3BCE894551DCDB264204F387108A9F1728E7AAD1890216E9542F88B0E96"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-026.json",
+            "sha256": "206203FCB3C2C3CBF9F6171C1C6F327E0B24B59AA6E67E93EBB9B2779D719012"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-027.json",
+            "sha256": "C72777E0B2C4AA861C9F8F4B42A3ACBB387414D57ABBC414EA54B7BEEED6042F"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-027.json",
+            "sha256": "B1AA2FBC8B0DDA9E2D8061BC253E60B951B5ADB1EBBC528494C900789AF21541"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-027.json",
+            "sha256": "178CA1E3F0D340907CA087E69EC3544F77818713647F2135548073EF8171BB00"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-027-status.json",
+            "sha256": "91233DBEA35133B9935E7B937239581B04C7839814CFF434787BEDF8B3AFACF4"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-027.json",
+            "sha256": "5FC67A2318C6F95406536E481CF98151B3215E1CBC32357334C4BDFEFEBFC0CC"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-028.json",
+            "sha256": "5BE2C7626E63D6B757270DA567F6A4AFE87EA482CC6422847544BB346DD2E41C"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-028.json",
+            "sha256": "08DC9DB0042D81802CFFB74948A8F3FDF41D329380CB3A8DDAEE0EE356C48764"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-028.json",
+            "sha256": "413139D99853F1716E624CEE35C7424B31B33A1DA47576F25416BEBA03CB8AB1"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-028-status.json",
+            "sha256": "93AD759BA6D669717F8B1D380CE7AC391D15AAC2446EBAA94679548040282049"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-028.json",
+            "sha256": "45958062518E3765F1D1A1D67B081BBB58070460F4C58363290CBF24835B6324"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-029.json",
+            "sha256": "D57F43A20B9E3C138A64720976F3002ED7869BE4940D4A253BB7C93D4A70E07D"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-029.json",
+            "sha256": "3B73A3912E4AEA4F6B76C51FC28FDBC94345E59DD25D07A3F7E8AEF5C3640FA0"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-029.json",
+            "sha256": "60BBC17773961075BFAD9112591F2313FE273535C5B95391E7541A3C886D7BD2"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-029-status.json",
+            "sha256": "0F5C934EACA8C069C83565F5902E2572D5F56FD9FC6DE0B61EAE4F0D713E51B5"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-029.json",
+            "sha256": "E6F6C10CA68549898DCE717F17DB87E3D754EF8C070B62A05C473DEAD4F32069"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-030.json",
+            "sha256": "70C9F6F4C06D04AF182E975575FE6294A8B7C96F38399BF31E3A544844AD294B"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-030.json",
+            "sha256": "9FE8ECB87E233A48CBD86CC6F20CCBB1223BBD3A1AE500650182757C0CFBBE30"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-030.json",
+            "sha256": "21845EDB3CAD82C471322EF9C96A73E518DA8670EFC37CD602FACD2C28A82DDE"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-030-status.json",
+            "sha256": "B3B02E9D62BD5815F10ACEAEED93E561F91408F55EFFEA4DF35C8E4030BF8009"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-030.json",
+            "sha256": "06221321A29465D1C1FD781195FFCFB2ACF18255BD80FC806064FEF78DCAA53A"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-031.json",
+            "sha256": "2F9A98147664777C1FAD1539C0FCFEC9C7BACFE25B28992CE45EB3D9B4665F3C"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-031.json",
+            "sha256": "9FABE863E6A53717F2635E6B0F803A1B668B10152FBB5C0DEDF51F703F1ABAD3"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-031.json",
+            "sha256": "0569C2973B558A05B6A210F03187A4F1E588D1541726E8C04A9D699C11AAEE5B"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-031-status.json",
+            "sha256": "3B06ACD8FEC275AEA37724E540FDD7ED2072C397CC0EFD0C4ADFAD513B7D67D7"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-031.json",
+            "sha256": "F4078D2FD9F08A322893D303ABCD12D8CE4B65B15B97F6E38AA77D9CB35BA390"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-032.json",
+            "sha256": "7FBFD7C24C4F69AE00A6587209673A6F815C0759FEED52B1C1D428C32E88F4D9"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-032.json",
+            "sha256": "792284ECAD853B372D9F85F3A5D96F5F2A323D84D48FF612AC3E6D4588BD1021"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-032.json",
+            "sha256": "A364B99CB74D5180B1DE8F5BABBB4ADFDA5136994DD66285707FE462D682BBCD"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-032-status.json",
+            "sha256": "A69EA285565FF29B2C9C8C01F2E86104194A4A191E1CBA09F79046CEF5D85FE4"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-032.json",
+            "sha256": "FD4E344B5E0AE52ECCEE5DDB8F52F248B9C4C81ACC5B453FC40B9B176EE365CF"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-033.json",
+            "sha256": "14846A9F57B954A6684AF59DD347067F6036299CC5616541D2876D7038AD31C1"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-033.json",
+            "sha256": "34475687F164C5B9542B2BFCEFF246FB8BCC285E31FF81DAF753CDCC7BBFB0A1"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-033.json",
+            "sha256": "C459541B17B49D91EF0E60F76373D4154799C18D1EFD676899BA79FA746E451B"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-033-status.json",
+            "sha256": "8EEEB8448D1875A075BC2FE31FFAE415C93EC7ECC5536764CC9C3DF58DB6FAFA"
+          },
+          "decoded": null,
+          "typedClientFailure": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-033-failure.json",
+            "sha256": "D3CA234964EF5BB3F6EAB81977411C0D36FAA7785E6CFE70159C88BD3E43F10A"
+          }
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-034.json",
+            "sha256": "0E243EFD6D28004A6A0BAFD3F80C5A3A64814320F02DEE5CF244EBB78A8536B0"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-034.json",
+            "sha256": "C70E32D6AE6343BC807D1612C074061C8A849A543A7716331B91161BD751748D"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-034.json",
+            "sha256": "758BAA8BDD618B8CEE51B2D213AFD5C37B3D9AC1854B1E3974B0024BF1DD1582"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-034-status.json",
+            "sha256": "A24702D0F6795F86CB4F203BE318F49374B1A6110CFBB8F435CF96A76DC8C647"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-034.json",
+            "sha256": "062FB4760F174F2448FFB1B45E7E02C936BFD7B2CF5E06271B6F6D8D65A10877"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-035.json",
+            "sha256": "06E4C37C145FB52E2223B8872E30E4E811A4A2F47DAF7AA06ACB6B991E1043CC"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-035.json",
+            "sha256": "6D5D196D090D41FABFC6DF733284A1F361C941871C58B562F1A4C0E6DDB77706"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-035.json",
+            "sha256": "83CA03D9CA5CA7521E096DF9588507425E1402E3A6EA3491F468DE6F83F31362"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-035-status.json",
+            "sha256": "EBB1916BD2A02CDF3B1497573798034F712021EC1F6645EE4678B50B9A21A318"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-035.json",
+            "sha256": "A51B3763E4E2601553D30B07D222D49A7CA053C6F46B10F693BCC46F6E7E08BF"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-036.json",
+            "sha256": "A7526901A27186AEB86C2A2C53BB4394349FEAF71F4C79E3C9FE68905B6CDAE2"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-036.json",
+            "sha256": "0BB0D7F99CDCFADCFB155729D93D1BBA36AD520B5865417DF50A9B454717BB7F"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-036.json",
+            "sha256": "7DC2F8FF14C2092C2F7B8377AC8D9D3A0167D66154E11581511B94548AF05BAC"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-036-status.json",
+            "sha256": "D654D8668020DD57E2F9C92439137329D564F9FEE9ED538D0E6E1BA3474AD9AF"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-036.json",
+            "sha256": "ADA75DB1312EA98459DB1A5BADAD22F776BA08990F1F711721E884EE4DAA2545"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-037.json",
+            "sha256": "405B2F4868F3A6907CBBFF733FD37519ECE16A2AF1AC34694289F0417381DBED"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-037.json",
+            "sha256": "860C41AE49DFAB443BB2325FA561B397BAF9352AD70B344C5BD255AC68FCE8E1"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-037.json",
+            "sha256": "20DFB5D8017D23CB9E49034C2DF8B12213C7EFC56CC52DB1DEE4962629D29571"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-037-status.json",
+            "sha256": "7B47CBDDEC46BBB50D4FC49B301FA67092C0867D6E631434716C946F53386193"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-037.json",
+            "sha256": "D480DA29B5D8A8C64727645A669869CBC35E108B71C1E3E0C4E52352D04D6EAA"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-038.json",
+            "sha256": "63E6B5F57BFB1D0527AC11C8FA6337D1D6D5354CEB1F60A2CA2743C23296AA7A"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-038.json",
+            "sha256": "D1A5F961373466245EC7551E303057A3D27CC3829F0B1A6D3DA61DFA24B3DF96"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-038.json",
+            "sha256": "C5DBA68D92E44F9208C3AEB8DFCD82B653775840ECCEE12D992D69B0428B1239"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-038-status.json",
+            "sha256": "EBB1916BD2A02CDF3B1497573798034F712021EC1F6645EE4678B50B9A21A318"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-038.json",
+            "sha256": "550D5B180A6BF925EBB30C1BF9C8A870262C66F04C39F77B451AA9AD6F226BF2"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-039.json",
+            "sha256": "326DD72B494651EAD61B9FDBCD45CC344D65FBF6EB048D9EB31F9AD5E169EA44"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-039.json",
+            "sha256": "C3B5D2400B5FFCDD0ED041894EB702733E10E28231A57B949F05E35FD7E65694"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-039.json",
+            "sha256": "4839B0F14E80FDBAAADC0687373EFBF84F6E2AE43B6FB6AA42FA9613056ACA6B"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-039-status.json",
+            "sha256": "F2ABA130C8E960A383D51F26E31B7A815C9420C118A754B638F1C69528CB12F0"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-039.json",
+            "sha256": "D59903942B1DDA6697E0F12F7FC6DCD941E1C4D66DA3538B95D6710F23B846A1"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-040.json",
+            "sha256": "4AA4936FD841741935BD2EB41EB6A637DAC48252BAFB784665F4004D2D62562C"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-040.json",
+            "sha256": "A4C20773A0CAECCD8E3A16D87444BD95B9E214E5FC78C358CCF205CB15105921"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-040.json",
+            "sha256": "719C2A077CF218B05855C6BA9E6DC58B86843A9DBC563105C299170DD98AE6D8"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-040-status.json",
+            "sha256": "318A81A7EB9B99068614991F63533307496FEEFC7D5AF2E4F8A18AE1B4B9CBD1"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-040.json",
+            "sha256": "2BDC38E0212C5EEE38986C6628EEC3E054BB3754F652779728CD5423A72C5610"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-041.json",
+            "sha256": "600C9FAE39AB1E9EAD2E2CA23F876ADA41D67F9712C30C645F97060F0080F969"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-041.json",
+            "sha256": "7178E65C717A9A6E1EAB03BA97B49DA08A196675DC4FE42572C19F5FA28705A3"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-041.json",
+            "sha256": "E74E3EFD09386ECAD5CF51E787275A14940705997F42DCCDD0BC205BAEB59BBC"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-041-status.json",
+            "sha256": "86BFD6573D708105CA8C01149B5A8519B6FCD0B4D48F04020D13E410FDFC20DE"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-041.json",
+            "sha256": "A1B7FEE34CABD195D5AD1E89CB2FE7F4D0F36EC53143A77A92C1CADF96CD3518"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-042.json",
+            "sha256": "F7453122BE7FC1747177B29C17F60DE80D4E20ABD4F950CEFB7B18119A433610"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-042.json",
+            "sha256": "AAFDCCE0F42840BB981164DACDD017FDF9EC747BB168CBA006AD6BC3E68808A5"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-042.json",
+            "sha256": "56B1BC754F2F29AF38EE173F23563F1958771EFCF34334982C1EC690BE3B1E37"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-042-status.json",
+            "sha256": "EBB1916BD2A02CDF3B1497573798034F712021EC1F6645EE4678B50B9A21A318"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-042.json",
+            "sha256": "813B0DD60E978A5ACACA44795009298C30DD86F849A12B610F224B8D553597CF"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-043.json",
+            "sha256": "8BE07607559EB1D01FD21FE8F71FDEB58745ADA6C2418965182BD6B9E00F44D8"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-043.json",
+            "sha256": "F6A100AAE9F83BD6AFC907A05D9E0A176F900ED427BACBE0CC2F85EEAA165D83"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-043.json",
+            "sha256": "CF8194199125EEF37176185078ABC580F1EE756637C727C1051957EA8F11ACA5"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-043-status.json",
+            "sha256": "9D069ED60583BF17B768BD3C7FF81CED89730200E58F3E719C21D65DE3B54582"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-043.json",
+            "sha256": "2234BECB5FFAFA118CB5201E19B940D099012DFAFFAFAC54E2EA315EB1E39A65"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-044.json",
+            "sha256": "80EAB5D2A146FC1F9254F7D5CB72993B937979C6C8B8C6DB8A5263984C93B614"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-044.json",
+            "sha256": "B74EEB566114C8155DD631DC67B3A8173A667C3FE5953E9AAA77AB02D29FCD4B"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-044.json",
+            "sha256": "CF417E5D19C979ADEFFF10E63715B306774233696E94BECB9F882B634B5BB91C"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-044-status.json",
+            "sha256": "86BFD6573D708105CA8C01149B5A8519B6FCD0B4D48F04020D13E410FDFC20DE"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-044.json",
+            "sha256": "A53799E52139F625A436018B65D614E71888C8A4864BAF32A1D4BABE81019453"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-045.json",
+            "sha256": "4E3AF79AF09BFC2EC27686C9688D1118A2F29FD762080E0920F741416D4018A9"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-045.json",
+            "sha256": "DBA6C4990CF3AD54CEEDE2D4B2EE1326EB5F47600692C9B970BE3058EBEEFFB9"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-045.json",
+            "sha256": "829B928EB8EB3617C118174663E8E28CBADE579E03C6EA153C07186E661416A4"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-045-status.json",
+            "sha256": "EBB1916BD2A02CDF3B1497573798034F712021EC1F6645EE4678B50B9A21A318"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-045.json",
+            "sha256": "B5C3BD36B896A4CC218829DC3EF2BDAE44B6E2072246B8912736A9BCB4D11FAA"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-046.json",
+            "sha256": "7751F62F989B9E06EBBDE601D94C17649EE225A0EC1D90DA11C61E96C57ED63F"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-046.json",
+            "sha256": "61EE549C5DC7CFBD2B0C87D3ECA81EB9F192138E9CC74993F5BF2EBEE62343E4"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-046.json",
+            "sha256": "1B4AC53FF7637DA378E12AE27264467488275C695B8949A4E428A760F97E1410"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-046-status.json",
+            "sha256": "92491F9E373DC8F8A03E352F5409E60D9A58E3F1B4EEE78F133EDD0D4620ADCF"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-046.json",
+            "sha256": "04F804405F2A1FB4EBEF4E880D9D6DE7E525E04C4ED0B00730793756C034150F"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-047.json",
+            "sha256": "9851DE353C148374EFEA75EA787CC5AE9FEC89E2C0FCDA3DA427BC9199211275"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-047.json",
+            "sha256": "104132A4A252303CB58A0A7C32ECD4E51BCF3F84B18D094E758AA940CEA9C716"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-047.json",
+            "sha256": "C32D709A16AC1B8876A57CBDE279D5F515E8B963BB131265EEBBD218DB24773D"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-047-status.json",
+            "sha256": "EBB1916BD2A02CDF3B1497573798034F712021EC1F6645EE4678B50B9A21A318"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-047.json",
+            "sha256": "D681D1628A7A67F8B12A8C8C7DB060718396A3697C1F3B8E84D7DA2C95DED041"
+          },
+          "typedClientFailure": null
+        },
+        {
+          "request": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\request-048.json",
+            "sha256": "D9FA69EA5E5F5E228A0FA1FA40183658510C9AA9A4AB77E96DF594A71C643BDD"
+          },
+          "wire": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-048.json",
+            "sha256": "9691CF7CB8BCD10C75DF402FE4EBDAF8AB217050A7D791BF09333B079CFA9C63"
+          },
+          "rawResponse": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-048.json",
+            "sha256": "8956A453933FAAAE02CB414E580FB8885401CE82B6DEF0EAAEB1551B35A017B9"
+          },
+          "httpStatus": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-response-048-status.json",
+            "sha256": "86BFD6573D708105CA8C01149B5A8519B6FCD0B4D48F04020D13E410FDFC20DE"
+          },
+          "decoded": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\response-048.json",
+            "sha256": "C3614BE16162D60C9C93879E651693F5A1745469371B28A690862319245F3CA6"
+          },
+          "typedClientFailure": null
+        }
+      ],
+      "reasoningCapabilities": [
+        {
+          "beforeCompletionOrdinal": 34,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-001-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-001-status.json",
+            "sha256": "A2199672B9DDBDF6F2E35A4D3D761D5614CB999CAE95F24530069BE223085EA9"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 35,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-002-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-002-status.json",
+            "sha256": "B7F493A5F2A97C27090698D456217A1D65B357FBB5CE3FC273B7BB71A21ECE53"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 36,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-003-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-003-status.json",
+            "sha256": "A3CB657340845541BD7974A17E643B2393B5EEEE37DF0C1B44ABE3AAC9D8F6A1"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 37,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-004-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-004-status.json",
+            "sha256": "49CA7587FD62694671FB59AF8B14E5B2615523668DB879893AE22C04A6D49E3D"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 38,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-005-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-005-status.json",
+            "sha256": "FE9A119745BEA8DBD1BE8FB8584DB00E269E06FF3230C48F0663E7C5114626E0"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 39,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-006-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-006-status.json",
+            "sha256": "9EA665C65B95678A2170CDB460F1B350920169C87CEE81DA79DA329682777640"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 40,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-007-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-007-status.json",
+            "sha256": "83ABED5C987598415DF0617D703549990A4563B43E4007DFD5762BDFE1106C79"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 41,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-008-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-008-status.json",
+            "sha256": "7EDCE7077B57453C21D66C6065A58B189CC71DA674EEC02AE22560E639DB395A"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 42,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-009-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-009-status.json",
+            "sha256": "C1F0E8BE49F9D038910A9AF1CAC6D833291A4FA503C3F532253B7BF7C07F919A"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 43,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-010-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-010-status.json",
+            "sha256": "CE8C6116486555FC23C9A9A3DE8D13B3990993FCA380C1C449B9643A80567B3E"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 44,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-011-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-011-status.json",
+            "sha256": "E9E4BB28BB05284AFC4A8089D1B91A458185108EE22F1324D1476291433C12EE"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 45,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-012-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-012-status.json",
+            "sha256": "E799004A6AAF3474F96C24AA32DC1608EFF0115C7A4A2598FCBD5B3723A1886C"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 46,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-013-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-013-status.json",
+            "sha256": "EA6D9F266DA3C9A4DF4F7755A1B6F7CF5A035465CF2D82C18BC1430F047C90D8"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 47,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-014-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-014-status.json",
+            "sha256": "1FC89EC5CA5899134FCAE1507150C6A5C7E8B0B4EAED4425DB22BB39EE20E561"
+          }
+        },
+        {
+          "beforeCompletionOrdinal": 48,
+          "disabledReasoningProved": true,
+          "response": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-015-response.json",
+            "sha256": "5651749495439B714F114765E94B49AD6F230A4E37DD0F094733ACDAA07916E2"
+          },
+          "status": {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\reasoning-capability-015-status.json",
+            "sha256": "703BC308E0A75793CF1A5089E7830073E7D4F5E913343143782CAD785494CC6A"
+          }
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "allPassed": false,
+  "originalPromptsAssertionsAndBudgetsChanged": false,
+  "oldArtifactsAccessed": false,
+  "desktopInputStarted": false,
+  "AFComplete": false
+}

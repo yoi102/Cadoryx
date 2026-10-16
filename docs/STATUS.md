@@ -10,7 +10,7 @@
 
 开发根消费精确本地 NuGet **OcctSharp 8.0.1-preview.91**，ABI 1.123、bridge 0.138.0；以 [Directory.Build.props](../Directory.Build.props)、各项目锁文件和 [runtime-baseline](../Cadoryx.wpf/runtime-baseline.json) 为准。Cadoryx 不需要 vcpkg，也没有直接引用 SDK 项目。新增 SDK 封装走生成器维护输入，继续由既有 OcctSharp 会话完成；当前不公开发布包。
 
-新源码包含有能力确认的 LM Studio 推理截断恢复，以及后续验收工具准备。当前固定401完整回归已完成Release/Debug各7406/7406并独立核对；原实际模型流程尚未重跑，下列候选21结果只证明其冻结来源。
+新源码包含有能力确认的 LM Studio 推理截断恢复。固定401完整回归已完成Release/Debug各7406/7406并独立核对；随后原预算实际模型已重跑，工程图2/8、工作区6/8均失败。候选21结果仍只证明其冻结来源。
 
 解析From源码补了全域区间细分、取消/预算保护，以及圆/椭圆谐波投影和非退化检查。独立快照 `af-direct-001` 已完成Release测试项目及依赖构建，零警告/错误，36个数学测试实际全部通过；这是稳定SDK10.0.402的补充检查。原固定10.0.401现已按官方SHA512恢复至G盘，后续使用它重跑。生产通用限制面策略接缝已编译，local91仍执行原系数守卫；新解析材料路径、SDK草稿和Circle/Ellipse原生投影仍未接入，旧27项失败保持。
 
@@ -28,6 +28,7 @@
 
 | 对象 | 实际结果 | 限制 |
 |---|---|---|
+| [当前001实际模型](../capability-evidence/diagnostics/af-final87/direct-current54-provider-verification.json) | 工程图2/8、工作区6/8，均在16轮上限失败；关闭资产均0 | 原8192/1024/16/4分钟、原提示/断言保持，HTTP/typed失败/实际62均已独立核对。新恢复没有收敛整套流程 |
 | [候选21完整回归](../capability-evidence/diagnostics/af-final87/candidate21-full-verification.json) | Release、Debug 各7334/7334，零失败/跳过；原7358发现减精确24，actual62匹配 | 冻结1596来源/54项目；不代验新增恢复源码。原Debug1中断原因未知，现场保留，实际通过的是Debug2 |
 | [候选21相关专项](../capability-evidence/diagnostics/af-final87/candidate21-focused-verification.json) | 两配置各325/325 | 与完整回归有重叠，不相加 |
 | [曲线FromUntil生命周期](../capability-evidence/diagnostics/af-final87/candidate21-curved-lifecycle-verification.json) | 两配置各18/18；3操作×Bézier/BSpline×盘/环/岛，实际生产DLL及62原生已核对 | 证明这些受限Near场景的命令、重放、撤销重做、保存重开和清理；不能推广到任意解析/Far/加权/周期面。独立探针构建有MSB3277警告，应用54项目构建为零警告 |
@@ -36,6 +37,8 @@
 | [local91外部交换](../artifacts/f4-occurrence-external91-1/external-verification1.json) | Source→FreeCAD→Returned实际三阶段已观察 | 两配置三段各5实例的原生坐标材料多重集已匹配；返回层级变化、PMI维度/公差/基准各1→0，身份、样式、物理单位与完整互操作仍未证明 |
 
 ## 当前 SDK 资格与资源
+
+[001真实模型失败分析](../capability-evidence/diagnostics/af-final87/direct-provider-001-failure-analysis.json)：工程图第3轮14次`inspect_sources`均缺stateId、多id，被原解析器拒绝，未成功检索或创建尺寸。工作区第7轮调用29已打开原要求的source文件，最终请求仍保留成功回执，随后读取11个document区域耗尽轮数，不能归因于open回执丢失。调用18/26是第6轮打开已保存文件的no-op，不能误说第7轮重复打开source。下一修复聚焦参数/schema约束及显式工作区工具路由，不延长预算，不替模型自动填身份或执行动作，也不再只加恢复提示。
 
 [单位writer grant](../artifacts/d8-authored-unit-sdk-grant1/grant.json)仅允许在qualified91基线上隔离完成已有文档的`XdeMetadataContext.SetLengthUnit(double)`生成、资格与本地14包；不混其他整体迁移。
 
@@ -54,7 +57,7 @@ SDK后续[统一检查点](../capability-evidence/diagnostics/af-final87/sdk93-c
 ## 下一步与未验收项
 
 1. 继续通过独立G物理路径推进A–F；精确local91包与官方10.0.401已恢复，资源状态重新保存在 `.local/sdk-coordination`，旧入口保持锁定。手动删除结束后另按[恢复顺序](ARTIFACT_STORAGE.md)核对并建立联接，不静默切公共包。SDK完成新原始解析/边界owner、实际投影及完整资格，并明确返还资源；返还与资格成功分开核对。
-2. 当前qualified91已完成新的固定401两配置54项目构建及各7406非延期全量，实际发现各7430。SDK完成source3诊断并再次返还后，用新的Provider run执行原八轮工程图/工作区模型，再用独立Performance run执行固定MiniPC直接2×20和真实生产打开2次；原8192/1024/16轮/4分钟及6482ms/1800s/900s/完整PNG条件保持。候选22只是历史构建/发现记录，不代替本次。新SDK是否接入须依据实际资格与应用结果，不因元数据或渲染目标图片通过直接更新依赖。
+2. 当前qualified91两配置各7406全量已通过，原模型随后2/8和6/8均失败。修复真实schema/工具路由问题并定向验证，再形成新候选按原预算复测。固定MiniPC直接2×20及真实生产打开2次仍独立待跑，保留6482ms/1800s/900s/完整PNG条件。SDK source3诊断已实际完成，Cylinder face8两条BSpline6原边被旧Project整体拒绝；显式原系数owner/新投影API在生成器维护源码阶段，尚未可用或接入生产。新SDK资格和应用验收继续分列。
 3. D8解析From27两配置全部失败，需要扩展解析面完整分支/材料证明；不能删除系数守卫后直接声称支持。显式单位夹具仍等待合格writer包。F4材料比较及五控制已两配置通过，但不证明装配/面身份、单位、PMI等价，见[F4](F4_MEASURED_EXCHANGE.md)。
 4. D6完整36窗口矩阵仍只有历史2/36；当前From36、恢复24、主壳36等观察器虽已编译，实际窗口、IME、材质UI、当前性能及物理输入/显示仍待按确切载荷验收。开始桌面输入前提示用户。
 5. [A–F跟踪](AF_IMPLEMENTATION_TRACKER.md)及[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)保留全部原范围。历史已验子批A4/B17/C5/D5/E4/F5g不等于六大批完成。

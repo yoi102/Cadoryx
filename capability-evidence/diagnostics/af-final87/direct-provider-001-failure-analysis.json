@@ -1,0 +1,105 @@
+{
+  "state": "ACTUAL_CURRENT_PROVIDER_FAILURE_CAUSES_RAW_REQUESTS_VERIFIED_NOT_FIXED",
+  "providerRun": "af-provider-001",
+  "parentFullRun": "af-current-001",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-verification.json",
+    "sha256": "21EF947833B3B248EA4C03A690B50414C29EE3B3093ACCF0E20A0F844F9C1CD8"
+  },
+  "drawing": {
+    "completedTurns": 2,
+    "failedAtTurn": 3,
+    "invalidInspectionCalls": [
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "missing": [
+      "stateId"
+    ],
+    "unexpected": [
+      "id"
+    ],
+    "nativeInspectionSucceeded": false,
+    "dimensionCreateAttempted": false,
+    "lastRequest": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\wire-request-029.json",
+      "sha256": "1E1DD559C1AC7A9FEA093B842EF1F65084209521B7ADF1B5EEF1A02AA19F0F28"
+    },
+    "calls": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-drawing\\tool-calls.json",
+      "sha256": "B34439A07CE10BBAE3546709EAC84C8AB9684D0C448CE1BDADB187F7D0CE590D"
+    }
+  },
+  "workspace": {
+    "completedTurns": 6,
+    "failedAtTurn": 7,
+    "openReceipts": [
+      {
+        "call": 18,
+        "turn": 6,
+        "opened": false,
+        "workspaceChanged": false,
+        "path": "C:/Users/yoiri/source/repos/Cadoryx/.local/evidence/af-provider-001/provider-workspace/workspace-provider-saved.cadoryx"
+      },
+      {
+        "call": 26,
+        "turn": 6,
+        "opened": false,
+        "workspaceChanged": false,
+        "path": "C:/Users/yoiri/source/repos/Cadoryx/.local/evidence/af-provider-001/provider-workspace/workspace-provider-saved.cadoryx"
+      },
+      {
+        "call": 29,
+        "turn": 7,
+        "opened": true,
+        "workspaceChanged": true,
+        "path": "C:/Users/yoiri/source/repos/Cadoryx/.local/evidence/af-provider-001/provider-workspace/workspace-provider-source.cadoryx"
+      }
+    ],
+    "latestActualOpenReceiptPresentInFinalRequest": true,
+    "forgettingOpenReceiptDisproved": true,
+    "priorNoOpOpensBelongToTurn6NotFailedTurn7": true,
+    "postOpenReadAreas": [
+      "document",
+      "parts",
+      "bodies",
+      "features",
+      "layers",
+      "materials",
+      "selection",
+      "sketches",
+      "occurrences",
+      "assembly",
+      "drawings"
+    ],
+    "lastRequest": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\wire-request-048.json",
+      "sha256": "9691CF7CB8BCD10C75DF402FE4EBDAF8AB217050A7D791BF09333B079CFA9C63"
+    },
+    "events": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\provider-workspace\\events.json",
+      "sha256": "692A78A3D555DAEEBEA56DB06017B178788921FDDCE0C7FD4CAE95A2089EECB1"
+    }
+  },
+  "budgetsUnchanged": {
+    "context": 8192,
+    "output": 1024,
+    "toolRounds": 16,
+    "perTurnMinutes": 4
+  },
+  "assetsAfterCloseBoth": 0,
+  "rootProductionFixApplied": false,
+  "AFComplete": false
+}
