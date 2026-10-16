@@ -1,5 +1,7 @@
 # 当前状态
 
+[反馈005构建失败](../capability-evidence/diagnostics/af-final87/direct-feedback005-build-failure.json)已保留：锁定还原0，Release核心构建0警告/1错误，新增测试把`missing.Names`误引用为`missing.AuthorNames`；全部54/Debug/专项未运行，整体Completed Failed。根已只修正这一个测试属性引用，旧冻结源不改；新006候选与授权另立，未把语法零错误当编译通过。
+
 [工程图缺字段新源码](../capability-evidence/diagnostics/af-final87/drawing-author-field-source-verification.json)已增加codec-owned authorJson位置/字段回执与当前配对契约核对后的HTTP重试提示；不自动补kind或任何身份。6源纯语法零错误，新增9方法/23语法行并入原协议partial类；原20类清单及原断言不变。尚未编译/发现/执行专项或模型复验，不改写模型004失败，下一步须单独Build/Focused资源窗口。
 
 [模型004真实终态](../capability-evidence/diagnostics/af-final87/direct-provider004-verification.json)：工程图2/8失败、工作区8/8通过，两场景关闭资产均0；原session79201自然退出，actual62/SDK13/共享生产DLL及95次原typed/wire请求审计通过。整体Completed Failed，121重放引用保留，消费者0后已正式返还。[失败分析](../capability-evidence/diagnostics/af-final87/direct-provider004-failure-analysis.json)证明view3054/dimension2261完整contract已送达，七次同一创建载荷缺根`authorJson.kind`；后续字段和原生尺寸未验证，不扩大预算或记F通过。

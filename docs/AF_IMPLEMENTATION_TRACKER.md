@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+[反馈005构建失败](../capability-evidence/diagnostics/af-final87/direct-feedback005-build-failure.json)已保留：锁定还原0，Release核心构建0警告/1错误，新增测试把`missing.Names`误引用为`missing.AuthorNames`；全部54/Debug/专项未运行，整体Completed Failed。根已只修正这一个测试属性引用，旧冻结源不改；新006候选与授权另立，未把语法零错误当编译通过。
+
 更新：2026-10-16。目标仍是完成 A–F；**尚未完成**。仅 G（实机、安装及交付）和[原严格 STEP 精确 24 项](../capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json)按用户要求暂缓。其他失败、窗口验收或 SDK 缺口没有延期。
 
 ## 现在做到哪里

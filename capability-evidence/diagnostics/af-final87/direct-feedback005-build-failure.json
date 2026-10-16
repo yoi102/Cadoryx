@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "runId": "af-feedback-005",
+  "outcome": "Failed",
+  "state": "RELEASE_CORE_BUILD_FAILED_NEW_TEST_MEMBER_TYPO_NO_FOCUSED_EXECUTION",
+  "failure": "New test referred to missing.AuthorNames instead of the existing missing.Names; production API was not changed by the correction. Preserve this compiler failure.",
+  "actualCommands": [
+    {
+      "label": "restore-locked",
+      "exitCode": 0
+    },
+    {
+      "label": "core-build-Release",
+      "exitCode": 1
+    }
+  ],
+  "warnings": 0,
+  "errors": 1,
+  "debugBuild": "NOT RUN",
+  "all54Build": "NOT RUN",
+  "focusedDiscoveryAndTests": "NOT RUN",
+  "modelReplay": "NOT RUN",
+  "leaseArchiveTiming": "Original external lease path/SHA was used for actual execution; exact same bytes archived locally after terminal, not before start.",
+  "replay": {
+    "command": "Register a new run and exact source snapshot, obtain its new Build/Focused SDK return, run both stages in sequence and audit. Original005 snapshot/failure remains immutable; rebuild requires locked restore/compile.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\preparation.json",
+        "sha256": "5966D28F2418647927B8789D1F10D3EA1AEF21C9BC99425586DDB96C1C45062A"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\sdk-return.json",
+        "sha256": "EC7A42EAE6817BFDAD7D0D3BD1F26AFBEDBB0735F18E46CC11718BEFF8A01630"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\failure.json",
+        "sha256": "5D7C258030E73E7726EEC83FE6EC6CA98F47189468CBB05E83593AD394F73C51"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\restore-locked.stdout.log",
+        "sha256": "E4C027CC9098B9D44C2021ED7E2DBD849DB7015FCBFE5C28BFFF0CA57969B088"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\restore-locked.stderr.log",
+        "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\restore-locked-start.json",
+        "sha256": "1784B1553B7CBC70DC070CBF13403AB8564E08204E195B85559C1311AD7F8C92"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\restore-locked-exit.json",
+        "sha256": "F2B04C017073A739921B94042FC33D35F703A726F95820A71EADB49E661D26DC"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\core-build-Release.stdout.log",
+        "sha256": "AC0C08FBDA40967F11D82A0503474062B16469FDB4D1861ED4042154013ACDE5"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\core-build-Release.stderr.log",
+        "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\core-build-Release-start.json",
+        "sha256": "7AFCB70ABCAE99A9ECE0C1FF7657624F30BFB6C852B77EDE6A6013901B839FB7"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-005\\Build\\core-build-Release-exit.json",
+        "sha256": "6DAF1144714F72E504836164DBE1616FE73D302196FF679F9B24359B291FD29C"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.8.0.1-preview.91.nupkg",
+        "sha256": "1329D155A428FEE04F2F229217D6938B6C9EB253E6FF09AECCC89AE987C67E17"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.dataexchange.8.0.1-preview.91.nupkg",
+        "sha256": "CCE3FD416C2438E922A6CB28350B5E007E2A6C47A4689F662F21F68E1967AF52"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.documents.8.0.1-preview.91.nupkg",
+        "sha256": "25426C0B1F005B3A654503ED50665A4194E1D843A90EE2250A47FEDFB016A404"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.draw.8.0.1-preview.91.nupkg",
+        "sha256": "9F4BF674705D894D3D91C9A088013A4A23B8F61052647C347E9672A53CB0C5EA"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.foundation.8.0.1-preview.91.nupkg",
+        "sha256": "E4013845C4A7A5CBA846714867CC085E8FA4CB4B3B0A63E303906C94870BE9E4"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.geometry.8.0.1-preview.91.nupkg",
+        "sha256": "6CECDF945F2FA9FC2A1294A087FA338E2730432A7792542748166E8ED8F244FD"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.ivtk.8.0.1-preview.91.nupkg",
+        "sha256": "F5D15EF089F1945C81B7161A091F693B21797CB0F56F4FD50028AEBA716D09C2"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.mesh.8.0.1-preview.91.nupkg",
+        "sha256": "C786A77AF90B61E665F19822D7D590C84ACF69F3255CEAD2F6726E3267BD311F"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.meshdata.8.0.1-preview.91.nupkg",
+        "sha256": "2E393C38523FEAB8977E5EC2427416947A989561E13F406A87AF22AD8DBCA8E1"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.modeling.8.0.1-preview.91.nupkg",
+        "sha256": "EAAAFB8580638618BEBBD723D1B7A80AF7FA67054D61B22FA7D66909E7D7E995"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.native.win-x64.8.0.1-preview.91.nupkg",
+        "sha256": "4FEEC6543D175DBCE351A36D064C4B23C7D71E4C1B38546720D4696117165253"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.runtime.8.0.1-preview.91.nupkg",
+        "sha256": "EE1C8F9E471802F9ABFC94C681B73B7E45E046A2007FF81B2073E307A9704038"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.visualization.8.0.1-preview.91.nupkg",
+        "sha256": "3FC637EC50038EC419312473AB8EFA1D3C0244DD641F3E440F8DB910AA04E4EB"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\nuget\\occtsharp\\occtsharp.xde.8.0.1-preview.91.nupkg",
+        "sha256": "69C4F436984EF673F93C68F1CC76FFA4C1274173E3A70445E0D24EC56239C59B"
+      }
+    ]
+  },
+  "AFComplete": false
+}

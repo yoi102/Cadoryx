@@ -69,7 +69,7 @@ public sealed partial class AgentToolRetryProtocolTests
         var error=Assert.Throws<ArgumentException>(()=>CadModelJson.Read<Batch>(json.RootElement));
         Assert.Equal("Missing author field: name.",error.Message);
         var missing=Assert.IsType<CadModelJson.MissingAuthorFields>(CadModelJson.MissingFields(error));
-        Assert.Equal(typeof(Batch),missing.RootType);Assert.Equal("/children/0",missing.ObjectPointer);Assert.Equal(new[]{"name"},missing.AuthorNames);
+        Assert.Equal(typeof(Batch),missing.RootType);Assert.Equal("/children/0",missing.ObjectPointer);Assert.Equal(new[]{"name"},missing.Names);
         Assert.Null(CadModelJson.MissingFields(new ArgumentException(error.Message)));
     }
     public sealed record Batch(ImmutableArray<Child> Children);
