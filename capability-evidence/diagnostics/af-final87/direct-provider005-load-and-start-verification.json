@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "state": "ORIGINAL_MODEL_LOAD_KEY_CORRECTED_AND_DRAWING_STARTED_NOT_ACCEPTANCE",
+  "runId": "af-provider-005",
+  "parentRunId": "af-current-005",
+  "firstLoad": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\model-load-terminal.json",
+    "sha256": "FF750EB5882B9734074E207C24D88388A626965A436155160F196111D2239841"
+  },
+  "firstFailureAnalysis": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\model-load-001-failure-analysis.json",
+    "sha256": "68A31C8C5870C3DBD9C864005363C7779E06A60D1AFE9E79C389A4D4EE63BD24"
+  },
+  "secondLoad": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\model-load-002-terminal.json",
+    "sha256": "C1ECBE0A146B60611A41E2451A77DBB7DE465A1D332F02CDCBF96179CFE85007"
+  },
+  "catalog": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\model-load-002-catalog.json",
+    "sha256": "30BE4BBC130E0F08DA05CB14F5184B5C26E6F4E4582EA01837F341F91AE79BA3"
+  },
+  "actualLoaded": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\model-loaded-002.json",
+    "sha256": "930014A5E0CC13959B15E69EB220CDB9F961346CFED7BDCE6CCF094DF0D01474"
+  },
+  "providerStart": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\provider-start.json",
+    "sha256": "0A682AD2C803FB8F3DA76303E9C3A5D87B0A19204CC5708AC17284F9BDC213A7"
+  },
+  "drawingStart": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\drawing-start.json",
+    "sha256": "A2830B133BA9A8593F9E4632E64C578F1D8007A78542C372589D8B83BA810B8F"
+  },
+  "actualNative": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\drawing-actual-native.json",
+    "sha256": "4A46C0D6D98E600397B3CBA3DFF78ADDD7BAD50CA0169BB021C8C7AABCBFC97B"
+  },
+  "modelKey": "prism-ml/bonsai-27b",
+  "selectedVariant": "prism-ml/bonsai-27b@q1_0",
+  "modelBytes": 4734614604,
+  "context": 8192,
+  "outputTokens": 1024,
+  "toolRounds": 16,
+  "perTurnMinutes": 4,
+  "requiredEachScenario": 8,
+  "actualNativeCount": 62,
+  "scenariosComplete": false,
+  "providerAccepted": false,
+  "desktopInput": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

@@ -76,6 +76,15 @@ python -B ./tools/FinalCadAcceptance/audit_direct_provider.py --run-id af-provid
 
 保持原LMStudio `prism-ml/bonsai-27b@q1_0`、127.0.0.1:15630、8192上下文、1024输出、16工具轮及每轮4分钟，drawing/workspace各8轮顺序执行。实际失败保留，独立的第二场景继续；不能把缺失原生观测或原始响应计为通过。旧Program默认历史场景的3分钟与本次drawing/workspace各自的4分钟不同，入口只选择后两者。
 
+如原模型已卸载，只在新的精确Provider时段及实际消费者空闲后加载。先用 `lms ls --json` 核对目录：本机实际CLI加载键是 `prism-ml/bonsai-27b`，唯一变体才是 `prism-ml/bonsai-27b@q1_0`。将变体字符串直接传给此版CLI会报Model not found；这不代表原文件缺失。只有确认该键仍唯一对应原Q1_0、4734614604字节时才运行：
+
+```powershell
+lms load prism-ml/bonsai-27b --context-length 8192 --identifier prism-ml/bonsai-27b --yes
+lms ps --json
+```
+
+加载后实际identifier、selectedVariant和contextLength必须再次精确匹配，维护运行器也会重新检查；目录歧义、不同量化或不匹配时停止。保留失败加载日志，使用新的命名attempt记录修正，不覆盖先前失败。加载成功不是模型场景通过，不增加原推理预算。
+
 每次记录实际加载62路径/哈希、进程/日志终态、原始HTTP与类型化客户端失败、资产释放和输出文件SHA。独立auditor另核对父回归、共享生产DLL、完整13/62、精确Provider返还、实际请求及推理恢复能力观察。8个轻量元数据测试覆盖部分轮数冒充通过、退出码/资产/模型/预算变化、HTTP截断、双重结果与无能力证据的恢复拒绝；这些不代表真实模型已运行或F批通过。所有结果保存`.local/evidence/<run>`，临时文件用G盘persistent；清理锁继续保留。
 
 ## 从本次产品回归准备From窗口36

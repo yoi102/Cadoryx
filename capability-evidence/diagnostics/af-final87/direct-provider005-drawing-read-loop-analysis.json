@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "state": "ACTUAL_PROVIDER005_DRAWING4_OF8_FAILED_SOURCE_READ_NAVIGATION_DIAGNOSIS",
+  "runId": "af-provider-005",
+  "providerVerification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\provider-verification.json",
+    "sha256": "C91426664D81830AB3527D3149CBDE90A89C793C22C0AFD08833B52D43C56798"
+  },
+  "drawingResult": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\provider-drawing\\result.json",
+    "sha256": "15232FE0320D708D04893BC2F83B66D565F7F245B978CC87B4314F8269073122"
+  },
+  "toolCalls": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\provider-drawing\\tool-calls.json",
+    "sha256": "33E1E9B7A531D482AA7BE5EDA5C6EB5F93EEAB7668D9AF4AF75D03CAC67DEA2A"
+  },
+  "failedTurn": 5,
+  "requestedAction": "create exactly one hole_table using actual CylinderFace selection",
+  "completedTurns": 4,
+  "requiredTurns": 8,
+  "failure": "Requested cad_drawing.create lacks an answer and successful production receipt.",
+  "actualToolCalls": 54,
+  "actualCompletionRequests": 62,
+  "successfulFinalSourceReads": [
+    {
+      "ordinal": 42,
+      "offset": 0,
+      "limit": 50,
+      "returnedItems": 45,
+      "total": 45,
+      "hasMore": false,
+      "kinds": [
+        "Compound",
+        "Solid",
+        "Shell",
+        "PlaneFace",
+        "Wire",
+        "LineEdge",
+        "Vertex",
+        "Vertex",
+        "LineEdge",
+        "Vertex",
+        "LineEdge",
+        "Vertex",
+        "LineEdge",
+        "PlaneFace",
+        "Wire",
+        "LineEdge",
+        "Vertex",
+        "LineEdge",
+        "Vertex",
+        "LineEdge",
+        "PlaneFace",
+        "Wire",
+        "LineEdge",
+        "Vertex",
+        "LineEdge",
+        "Wire",
+        "CircleEdge",
+        "Vertex",
+        "PlaneFace",
+        "Wire",
+        "LineEdge",
+        "Vertex",
+        "LineEdge",
+        "PlaneFace",
+        "Wire",
+        "LineEdge",
+        "PlaneFace",
+        "Wire",
+        "CylinderFace",
+        "Wire",
+        "LineEdge",
+        "Vertex",
+        "CircleEdge",
+        "PlaneFace",
+        "Wire"
+      ]
+    },
+    {
+      "ordinal": 43,
+      "offset": 3,
+      "limit": 3,
+      "returnedItems": 3,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "PlaneFace",
+        "Wire",
+        "LineEdge"
+      ]
+    },
+    {
+      "ordinal": 44,
+      "offset": 1,
+      "limit": 3,
+      "returnedItems": 3,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "Solid",
+        "Shell",
+        "PlaneFace"
+      ]
+    },
+    {
+      "ordinal": 45,
+      "offset": 0,
+      "limit": 3,
+      "returnedItems": 3,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "Compound",
+        "Solid",
+        "Shell"
+      ]
+    },
+    {
+      "ordinal": 46,
+      "offset": 3,
+      "limit": 1,
+      "returnedItems": 1,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "PlaneFace"
+      ]
+    },
+    {
+      "ordinal": 47,
+      "offset": 1,
+      "limit": 3,
+      "returnedItems": 3,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "Solid",
+        "Shell",
+        "PlaneFace"
+      ]
+    },
+    {
+      "ordinal": 48,
+      "offset": 0,
+      "limit": 1,
+      "returnedItems": 1,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "Compound"
+      ]
+    },
+    {
+      "ordinal": 49,
+      "offset": 1,
+      "limit": 3,
+      "returnedItems": 3,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "Solid",
+        "Shell",
+        "PlaneFace"
+      ]
+    },
+    {
+      "ordinal": 50,
+      "offset": 2,
+      "limit": 3,
+      "returnedItems": 3,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "Shell",
+        "PlaneFace",
+        "Wire"
+      ]
+    },
+    {
+      "ordinal": 51,
+      "offset": 3,
+      "limit": 3,
+      "returnedItems": 3,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "PlaneFace",
+        "Wire",
+        "LineEdge"
+      ]
+    },
+    {
+      "ordinal": 52,
+      "offset": 4,
+      "limit": 3,
+      "returnedItems": 3,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "Wire",
+        "LineEdge",
+        "Vertex"
+      ]
+    },
+    {
+      "ordinal": 53,
+      "offset": 3,
+      "limit": 1,
+      "returnedItems": 1,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "PlaneFace"
+      ]
+    },
+    {
+      "ordinal": 54,
+      "offset": 2,
+      "limit": 1,
+      "returnedItems": 1,
+      "total": 45,
+      "hasMore": true,
+      "kinds": [
+        "Shell"
+      ]
+    }
+  ],
+  "capturedModelContext": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\provider-drawing\\wire-request-049.json",
+    "sha256": "951C6685416A770C090E8EC4909B01E11B539739B88E8F848EA403A95AFCE820"
+  },
+  "actualCylinderRowWasPresentComplete": true,
+  "completeSourceRowOffset": 38,
+  "completeSourceRowMatchesOriginalNativeReceipt": true,
+  "currentContextInstruction": "Context omitted later items; listed items are complete. Fetch omitted items with inspect_sources offset=nextOffset and a smaller limit.",
+  "currentReadNote": "Read-only continuation copied from this successful query. Not executed; stale identities still reject. Omitted geometry hints are result positions, not selections: copy the nextRequest identity and use a hinted offset/limit to inspect a desired row before authoring.",
+  "currentCompleteRowsNote": "Original complete rows from this successful read. No selection or edit was executed. Offsets are query positions; includedItemCount includes prefix and extra rows. nextRequest starts after the prefix.",
+  "lastNonexecutedToolMarkupResponse": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\provider-drawing\\response-062.json",
+    "sha256": "6892C4A4F436F52131652B71ECA5374FAD99D8AC137D13F7C617EC1C4600DC7A"
+  },
+  "finding": "Model repeatedly fetched early topology pages after complete CylinderFace evidence was already present. Requests mostly ranged over nonselectable Compound/Solid/Shell or nearby PlaneFace/LineEdge, no requested hole_table create occurred. Existing compaction supplies valid full rows but its main continuation note directs another read; clarify completeSourceItems[].item.selection versus position-only hints and verify bounded recovery. This is a diagnosis/hypothesis for the next source fix, not proof of future model success.",
+  "geometryOrIdentityRebindingAllowed": false,
+  "sourceOrNativeGeometryFailureObserved": false,
+  "originalPromptsAssertionsBudgetsChanged": false,
+  "scenarios": {
+    "drawing": "4/8 FAIL",
+    "workspace": "8/8 PASS"
+  },
+  "assetsAfterCloseEach": 0,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

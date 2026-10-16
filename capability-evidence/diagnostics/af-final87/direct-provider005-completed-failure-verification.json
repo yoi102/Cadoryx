@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "state": "PROVIDER005_BOTH_ACTUAL_OUTCOMES_AUDITED_COMPLETED_FAILED_AND_RETURNED",
+  "runId": "af-provider-005",
+  "parentRunId": "af-current-005",
+  "scenarios": [
+    {
+      "scenario": "drawing",
+      "passed": false,
+      "completedTurns": 4,
+      "requiredTurns": 8,
+      "assetsAfterClose": 0,
+      "actualNative62Matched": true,
+      "actualToolCalls": 54,
+      "httpCaptures": 62
+    },
+    {
+      "scenario": "workspace",
+      "passed": true,
+      "completedTurns": 8,
+      "requiredTurns": 8,
+      "assetsAfterClose": 0,
+      "actualNative62Matched": true,
+      "actualToolCalls": 52,
+      "httpCaptures": 62
+    }
+  ],
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\provider-verification.json",
+    "sha256": "C91426664D81830AB3527D3149CBDE90A89C793C22C0AFD08833B52D43C56798"
+  },
+  "failureAnalysis": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\failure-analysis.json",
+    "sha256": "ED961D92C860122E0CE6C42D61F4F7BF1BF8594EF60C61916AA0D443ABFB69D5"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\qualification.json",
+    "sha256": "F322A1450A870DDE20BAE62D5DD8EC468EAC217CB7B89BF945A20160CD388DE0"
+  },
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-provider-005.json",
+    "sha256": "BAB1D8822C7F2DD8510065AD19E5FC59C5628F98C35CDFC6F029A6EB1E6A77DB"
+  },
+  "formalReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-provider-005-heavy-return.json",
+    "sha256": "258D6CB77F74EC9E741ACAF1ADA3B5CC9638F25B6E2ADEBDA04DAAFE652C3B19"
+  },
+  "retainedReplayRefs": 2241,
+  "originalModelAndBudgetsPreserved": true,
+  "ownedModelUnloaded": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\model-unload-terminal.json",
+    "sha256": "4B8CCCD79824841363790543134EF0C3B6287967BA60D5F06032C429C75A62E9"
+  },
+  "cleanup": {
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\completed-checkpoint-cleanup.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "outcome": "MANUAL_LOCK_REFUSED_BEFORE_SCAN",
+    "verify": false,
+    "apply": false,
+    "deleted": false
+  },
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
