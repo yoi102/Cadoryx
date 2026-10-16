@@ -33,6 +33,8 @@ public sealed class DrawingMutationTypeFeedbackTests
         Assert.False(r.GetProperty("success").GetBoolean());
         Assert.Equal("invalid_drawing_object_type", r.GetProperty("rejection").GetString());
         Assert.Equal(action, r.GetProperty("action").GetString());
+        Assert.Equal("rejected", r.GetProperty("argumentValidation").GetString());
+        Assert.Equal(new[] { "action", "documentId", "stateId", "type" }, Strings(r, "requiredArguments"));
         Assert.Equal(new[] { "type" }, Strings(r, "missingOrInvalid"));
         Assert.Equal(action switch { "delete" => Types, "reselect" => Types.Where(t => t is "view" or "dimension" or "datum" or "control_frame" or "balloon" or "hole_table").ToArray(), _ => Types.Where(t => t != "template").ToArray() }, Strings(r, "allowedTypes"));
         Assert.Contains("Modeling feature/body/part IDs are not drawing object IDs", r.GetProperty("message").GetString());
@@ -153,7 +155,7 @@ public sealed class DrawingMutationTypeFeedbackTests
     }
 
     private static string[] Strings(JsonElement r, string key) => r.GetProperty(key).EnumerateArray().Select(v => v.GetString()!).ToArray();
-    private sealed class Fixture : IAsyncDisposable
+    internal sealed class Fixture : IAsyncDisposable
     {
         internal NoGeometryKernel Kernel { get; } = new(); internal MemoryAssetStore Assets { get; } = new();
         internal CadDocumentSession Session { get; } internal CadDocumentViewModel Document { get; }
@@ -173,7 +175,7 @@ public sealed class DrawingMutationTypeFeedbackTests
         }
         public async ValueTask DisposeAsync() { Document.Detach(); await Session.DisposeAsync(); Assert.Equal(0, Assets.Count); Assert.Equal(0, Kernel.Calls); }
     }
-    private sealed class NoGeometryKernel : IGeometryKernel, ITechnicalDrawingKernel
+    internal sealed class NoGeometryKernel : IGeometryKernel, ITechnicalDrawingKernel
     {
         internal int Calls { get; private set; } public string Version => "No geometry in drawing type feedback";
         public Task<DrawingProjectionResult> ProjectAsync(IReadOnlyList<GeometryInstance> instances,

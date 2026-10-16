@@ -2,9 +2,11 @@
 
 更新：2026-10-16。**A–F 尚未完成。** 仅原严格 STEP 的精确 24 项和 G（实机、安装及交付）按用户授权延期；其他失败和未验收项继续处理。
 
-[原模型003](../.local/evidence/af-provider-003/plan.json)已取得新的准确Provider scope并启动原drawing/workspace顺序复验，当前工程图PID24628，原预算保持；未有终态，不能继承002工作区8/8。SDK继续source/light。原回执说明把预算标签写反，已由SDK确认实际仍context8192/output1024/16轮/每轮4分钟，不修改绑定回执原字节，也不新发授权。
+[原模型003终态](../capability-evidence/diagnostics/af-final87/direct-provider003-verification.json)已自然结束并独立审计：工程图2/8、工作区5/8均失败，两场景关闭资产均0，原context8192/output1024/16轮/每轮4分钟和提示/断言保持。工程图三次create缺外层type，工作区八次猜显示名称路径后执行未请求BOX；见[实际失败分析](../capability-evidence/diagnostics/af-final87/direct-provider003-failure-analysis.json)。本轮sheet4561及dimension2261字符契约原文均在真实typed/wire请求完整提交，没有view契约调用，不能声称重验旧view截断。新增type拒绝标记/requiredArguments与选择路径只读恢复反馈仍仅源码，未编译或测试。SDK持有whole-owner native26/managed57组件资源，根仅source/light；完成后需新`af-feedback-003` Build/Focused scope。原Provider回执的预算标签笔误另有确认，不修改原字节。
 
 [材质直接G源码准备](../capability-evidence/diagnostics/af-final87/direct-material-source-verification.json)已固定`af-material-hosts-001`的10输入及renderer82/只读observer两项目，绑定current003两配置实际应用、每配置30/62预期身份和完整输出摘要。仅三处SDK身份/说明字面值变化，逆投影还原原始SHA；5项防篡改/原矩阵检查通过。尚未编译或运行，原82及346整图和实际面板操作继续。
+
+[材质直接G执行入口](DIRECT_G_MATERIAL_ACCEPTANCE.md)已补齐两配置builder、独立MaterialRenderer运行与审计，保留原82/346、当前完整PNG解码及实际30/62加载身份。7项合成元数据防篡改、PS语法与缺scope拒绝只证明工具边界；实际host与renderer均未编译/运行。运行源002替代仅source的001，原工具字节保留。新`af-feedback-003`另已冻结1688输入/54项目（原模型源码保持），Plan通过，待SDK whole-owner组件真实终态后新Build/Focused scope；尚未编译/测试，不计A–F完成。
 
 [材质82源码恢复](../capability-evidence/diagnostics/af-final87/material82-source-recovery.json)从本会话历史记录重建553行原观察器及独立props，两个原始SHA与历史记录相同，已迁入`tools/CadMaterialRendererProbe`并禁止Git换行转换。原82有序名称及346张480×320完整图的历史摘要另保留；没有恢复旧PNG字节，未编译/运行或复查当前图像，不能继承历史通过。旧材质入口仍依赖旧artifacts，不能运行；后续迁移直接G入口，原生帧缓冲、WPF应用截图和实际桌面门禁分列。
 
@@ -20,7 +22,7 @@
 
 ## 当前代码与依赖
 
-[当前003构建与发现](../capability-evidence/diagnostics/af-final87/direct-current003-build-discovery.json)已独立核对：固定401生产solution/full54两配置均零警告/错误，实际发现各7463，保留原7455名称/次数并新增8；仅原精确24延期，各应执行7439。[两配置完整各7439/7439](../capability-evidence/diagnostics/af-final87/direct-current003-full-verification.json)均自然退出0且独立审计通过，实际TRX名称/次数与各7463发现减原精确24相同，零失败/跳过；两配置actual62/SDK13/共享17匹配。Release40.7067分钟、Debug40.7410分钟，95重放输入已保留，仅此范围登记Completed Passed；消费者0后已正式归还SDK，下一步原Provider003另需新scope。[当前003后续源准备](../capability-evidence/diagnostics/af-final87/direct-current003-followup-source-verification.json)另冻结host003的13输入、恢复001的两原审计器38/29条断言及D6夹具002的4输入/原有序36；Plan与恢复的缺失/错误run-stage回执拒绝通过，未编译host/夹具、未生成模型或启动窗口。旧D6夹具001 source-only因工具与父候选变更被替代，原4输入另保留在repo evidence，非产品失败；[From003实际两夹具与36窗口源准备](../capability-evidence/diagnostics/af-final87/direct-current003-from36-source-verification.json)已从本次Release结果恢复，fixture producer PID48736与native/TRX一致；宿主和原观察器字节保持、独立运行001 Plan通过，未编译或启动窗口，BSpline扩展控制仍NOT RUN。
+[当前003构建与发现](../capability-evidence/diagnostics/af-final87/direct-current003-build-discovery.json)已独立核对：固定401生产solution/full54两配置均零警告/错误，实际发现各7463，保留原7455名称/次数并新增8；仅原精确24延期，各应执行7439。[两配置完整各7439/7439](../capability-evidence/diagnostics/af-final87/direct-current003-full-verification.json)均自然退出0且独立审计通过，实际TRX名称/次数与各7463发现减原精确24相同，零失败/跳过；两配置actual62/SDK13/共享17匹配。Release40.7067分钟、Debug40.7410分钟，95重放输入已保留，仅此范围登记Completed Passed；消费者0后已正式归还SDK；后续Provider003另取得准确scope并完成，实际失败见本文首段。[当前003后续源准备](../capability-evidence/diagnostics/af-final87/direct-current003-followup-source-verification.json)另冻结host003的13输入、恢复001的两原审计器38/29条断言及D6夹具002的4输入/原有序36；Plan与恢复的缺失/错误run-stage回执拒绝通过，未编译host/夹具、未生成模型或启动窗口。旧D6夹具001 source-only因工具与父候选变更被替代，原4输入另保留在repo evidence，非产品失败；[From003实际两夹具与36窗口源准备](../capability-evidence/diagnostics/af-final87/direct-current003-from36-source-verification.json)已从本次Release结果恢复，fixture producer PID48736与native/TRX一致；宿主和原观察器字节保持、独立运行001 Plan通过，未编译或启动窗口，BSpline扩展控制仍NOT RUN。
 
 [直接G窗口入口源码检查](../capability-evidence/diagnostics/af-final87/direct-window-runtime-source-verification.json)已准备D6窗口001，保留原有序36、六状态及30/300秒；From独立36和阶段十状态另校验，两个span文件不能用曲面名充当label。9项轻量变异检查、PS解析、Plan及缺失/错误run-stage回执拒绝通过；未编译宿主/生成夹具/启动窗口。实际输入、整图与性能门禁分列，不能计D或A–F完成；[运行说明](DIRECT_G_WINDOW_ACCEPTANCE.md)。当前003两配置完整回归已终态，原模型、窗口及性能仍未验收。
 
@@ -82,10 +84,10 @@ SDK后续[统一检查点](../capability-evidence/diagnostics/af-final87/sdk93-c
 
 ## 下一步与未验收项
 
-SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnostics/af-final87/sdk-bspline-managed20-verification.json)已由根独立核对通过，固定401、零编译警告/错误，3621归档来源/3644引用及实际TRX与程序集耦合均核对；首轮资源长路径复制失败保留，缩短缓存后的新run才通过。[affine/speed/whole-owner源码栈](../capability-evidence/diagnostics/af-final87/sdk-bspline-source-stack-review.json)106副本及16证据摘要也已核对。这些仍是Generator/源码证据，生成codec、新C++及真实proof回执数值审计未接收，生产仍91；根已完成Provider002实测，af-feedback-002 Build/Focused已完成并正式交回SDK继续剩余codec/native有限组件；随后已取得当前003的新D5752F scope，Release完整回归运行中，SDK仅source/light。
+SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnostics/af-final87/sdk-bspline-managed20-verification.json)已由根独立核对通过，固定401、零编译警告/错误，3621归档来源/3644引用及实际TRX与程序集耦合均核对；首轮资源长路径复制失败保留，缩短缓存后的新run才通过。[affine/speed/whole-owner源码栈](../capability-evidence/diagnostics/af-final87/sdk-bspline-source-stack-review.json)106副本及16证据摘要也已核对。这些仍是Generator/源码证据，生成codec、新C++及真实proof回执数值审计未接收，生产仍91；根已完成Provider002实测，af-feedback-002 Build/Focused已完成并正式交回SDK继续剩余codec/native有限组件；随后当前003全量两配置各7439通过；Provider003另取得scope并实际失败，现已正式返还SDK继续whole-owner真实组件，根仅source/light。
 
 1. 继续通过独立G物理路径推进A–F；精确local91包与官方10.0.401已恢复，资源状态重新保存在 `.local/sdk-coordination`，旧入口保持锁定。手动删除结束后另按[恢复顺序](ARTIFACT_STORAGE.md)核对并建立联接，不静默切公共包。SDK完成新原始解析/边界owner、实际投影及完整资格，并明确返还资源；返还与资格成功分开核对。
-2. 当前qualified91两配置各7406旧源码全量已通过，原模型随后2/8和6/8均失败。参数重试/收尾修复已完成新源码54项目双配置构建及各394专项；新完整候选002[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)已独立核对且登记Completed Passed，随后原预算模型工作区8/8通过、工程图1/8失败；契约截断修复已通过新54项目双配置构建及各402专项，完整回归及原模型复验继续待跑。固定MiniPC直接2×20及真实生产打开2次仍独立待跑，保留6482ms/1800s/900s/完整PNG条件。SDK source3诊断已实际完成，Cylinder face8两条BSpline6原边被旧Project整体拒绝；显式原系数owner组合器各12项管理组件测试已核对，但生成包装层/原生getter/新投影尚未可用或接入生产。新SDK资格和应用验收继续分列。
+2. 当前qualified91两配置各7406旧源码全量已通过，原模型随后2/8和6/8均失败。参数重试/收尾修复已完成新源码54项目双配置构建及各394专项；新完整候选002[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)已独立核对且登记Completed Passed，随后原预算模型工作区8/8通过、工程图1/8失败；契约截断修复已通过新54项目双配置构建及各402专项，当前003完整回归两配置各7439通过，原模型003工程图2/8、工作区5/8均失败；下一轮type/schema及选择路径反馈尚未编译或复验。固定MiniPC直接2×20及真实生产打开2次仍独立待跑，保留6482ms/1800s/900s/完整PNG条件。SDK source3诊断已实际完成，Cylinder face8两条BSpline6原边被旧Project整体拒绝；显式原系数owner组合器各12项管理组件测试已核对，但生成包装层/原生getter/新投影尚未可用或接入生产。新SDK资格和应用验收继续分列。
 3. D8解析From27两配置全部失败，需要扩展解析面完整分支/材料证明；不能删除系数守卫后直接声称支持。显式单位夹具仍等待合格writer包。F4材料比较及五控制已两配置通过，但不证明装配/面身份、单位、PMI等价，见[F4](F4_MEASURED_EXCHANGE.md)。
 4. D6完整36窗口矩阵仍只有历史2/36；原观察器有历史编译。新[直接G盘原观察器构建入口](../tools/FinalCadAcceptance/DIRECT_PHYSICAL.md#从本次产品回归准备from窗口36)已在`af-window-hosts-002`冻结13输入，[原观察器及D6生成入口](../capability-evidence/diagnostics/af-final87/direct-fixture-host-runner-source-verification.json)16项host源/载荷元数据及6项夹具结果元数据检查通过；自身DLL和完整输出清单在编译时固定，尚未编译六个host或启动窗口。旧001仅source准备已被替代，原输入及14项检查可重放，不是产品运行失败。[D6原生成器及36矩阵](../capability-evidence/diagnostics/af-final87/direct-d6-fixture-source-verification.json)另已恢复精确源码和项目字节，8身份检查通过，尚未原生生成新6夹具，不声称旧ZIP恢复。[当前002 From36准备](../capability-evidence/diagnostics/af-final87/direct-current002-from36-source-verification.json)采用本次Release真实2夹具，观察器字节与此前准备相同，未编译或运行；不混入原D6。真实恢复/主壳矩阵、图像复查、IME、材质UI、当前性能及物理输入/显示仍待验收。开始桌面输入前提示用户。
 5. [A–F跟踪](AF_IMPLEMENTATION_TRACKER.md)及[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)保留全部原范围。历史已验子批A4/B17/C5/D5/E4/F5g不等于六大批完成。
@@ -94,7 +96,7 @@ SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnos
 
 ## 提交与清理
 
-`82c3ecf`保存当前实际模型结论、契约截断修复及两配置各402专项。新[完整候选003源码准备](../capability-evidence/diagnostics/af-final87/direct-current003-source-verification.json)冻结该提交的1670来源/54项目，全部源码摘要与已测feedback002一致，Plan通过；其后新D5752F回执已用于Build/Discover，双配置各7463发现已独立核对，两配置完整各7439/7439已自然通过并独立审计，尚未请求新模型。SDK当前仅source/light；不继承旧资格，后续另需精确Provider返还再复验原模型。
+`82c3ecf`保存当前实际模型结论、契约截断修复及两配置各402专项。新[完整候选003源码准备](../capability-evidence/diagnostics/af-final87/direct-current003-source-verification.json)冻结该提交的1670来源/54项目，全部源码摘要与已测feedback002一致，Plan通过；其后新D5752F回执已用于Build/Discover，双配置各7463发现已独立核对，两配置完整各7439/7439已自然通过并独立审计；后续原模型003已独立运行并失败。SDK现持有whole-owner组件lane，根源码修复待新Build/Focused返还；不继承旧资格。
 
 `8091ea9`保存当前002双配置全量及原D6生成器/六host源码入口检查点。随后[From002窗口构建入口](../capability-evidence/diagnostics/af-final87/direct-from002-host-source-verification.json)已绑定原36有序矩阵、两份当前产品夹具、两配置实际应用与构建配置；4元数据检查/PS解析/Plan及缺失或错误run-stage回执拒绝通过。尚未编译或启动窗口。固定旧原生清理工具Plan再次在手动锁处扫描前拒绝，未Apply；源码/夹具/日志保留，不访问旧artifacts。
 

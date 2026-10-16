@@ -1,0 +1,415 @@
+{
+  "schema": 1,
+  "state": "ACTUAL_PROVIDER003_FAILURE_ANALYSIS_NOT_REACCEPTANCE",
+  "runId": "af-provider-003",
+  "sources": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-verification.json",
+      "sha256": "035B41D0A1FB3158A63768D7AAB99C6E318B6C187AC3E63CFA46D320AB96FFAD"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\tool-calls.json",
+      "sha256": "6B1E767A0E2089CE8C08BBB22ED88F141C8489A8896FCA444AB74CCCBBB67DEB"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-workspace\\tool-calls.json",
+      "sha256": "4CFAFC2CAE059AD6843F10245194CA8E6F4F40C444B1B0BF92946E2DF369E0EF"
+    }
+  ],
+  "drawing": {
+    "completedTurns": 2,
+    "requiredTurns": 8,
+    "actualSuccessfulContracts": [
+      {
+        "ordinal": 1,
+        "type": "sheet",
+        "characters": 4561,
+        "receiptSha256": "F7381A7F4CD3C13B1DBEDC37E4298CE91351AD6095B082FF48237700760BD706",
+        "exactTypedSubmissions": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-002.json",
+            "sha256": "6367AA39FC2D0DE0B4E8B6F045C0462FB09801313EE9F1F62E69A48F6F111C54"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-003.json",
+            "sha256": "5645C96BBD46033E92B9013BC47785BD2625F5B82B5A39D3FEC650D711A812D7"
+          }
+        ],
+        "exactWireSubmissions": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-002.json",
+            "sha256": "39BF697679FAFFE91FB329F187AAFF6179E0577E072FEF546B0684374A682BD8"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-003.json",
+            "sha256": "E3E7B20202919B12E2F0C972D5801AA7D07B68EFE90C9AE8DAB500BBD9FBEE3D"
+          }
+        ]
+      },
+      {
+        "ordinal": 21,
+        "type": "dimension",
+        "characters": 2261,
+        "receiptSha256": "40B6A282AC7E985CD29DE1987A1468ED3071BDF62D4E6C2C9E82D910F28B6B5A",
+        "exactTypedSubmissions": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-024.json",
+            "sha256": "916BE8C9AFE80D7E3AF0CAFBE6AF11B50B3A94790E9C0987902515BFE76FCD4F"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-027.json",
+            "sha256": "23F3F0612351959637DD0990500C07F7B868D527D88B2924C70EAF8C61028AAF"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-030.json",
+            "sha256": "D8CCB35B471F000B4CF4835483E2FB3CE2B2D55F079E6181A26AF4D44BF7E02F"
+          }
+        ],
+        "exactWireSubmissions": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-024.json",
+            "sha256": "C6B06E90E5D7FC577CBD3929A9AD2CE5F1EBA0E8CBBEC842309D02B81746C478"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-027.json",
+            "sha256": "DA3F06E0384594DAD4075CF005621653CFFDC75B0B7E87C71BFFE21F86BE1692"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-030.json",
+            "sha256": "6C90A903DA6D49530166C0C6A6B720773F9670DCA88691446346C0AE2F2A8F2A"
+          }
+        ]
+      },
+      {
+        "ordinal": 24,
+        "type": "dimension",
+        "characters": 2261,
+        "receiptSha256": "40B6A282AC7E985CD29DE1987A1468ED3071BDF62D4E6C2C9E82D910F28B6B5A",
+        "exactTypedSubmissions": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-024.json",
+            "sha256": "916BE8C9AFE80D7E3AF0CAFBE6AF11B50B3A94790E9C0987902515BFE76FCD4F"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-027.json",
+            "sha256": "23F3F0612351959637DD0990500C07F7B868D527D88B2924C70EAF8C61028AAF"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-030.json",
+            "sha256": "D8CCB35B471F000B4CF4835483E2FB3CE2B2D55F079E6181A26AF4D44BF7E02F"
+          }
+        ],
+        "exactWireSubmissions": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-024.json",
+            "sha256": "C6B06E90E5D7FC577CBD3929A9AD2CE5F1EBA0E8CBBEC842309D02B81746C478"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-027.json",
+            "sha256": "DA3F06E0384594DAD4075CF005621653CFFDC75B0B7E87C71BFFE21F86BE1692"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-030.json",
+            "sha256": "6C90A903DA6D49530166C0C6A6B720773F9670DCA88691446346C0AE2F2A8F2A"
+          }
+        ]
+      },
+      {
+        "ordinal": 27,
+        "type": "dimension",
+        "characters": 2261,
+        "receiptSha256": "40B6A282AC7E985CD29DE1987A1468ED3071BDF62D4E6C2C9E82D910F28B6B5A",
+        "exactTypedSubmissions": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-024.json",
+            "sha256": "916BE8C9AFE80D7E3AF0CAFBE6AF11B50B3A94790E9C0987902515BFE76FCD4F"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-027.json",
+            "sha256": "23F3F0612351959637DD0990500C07F7B868D527D88B2924C70EAF8C61028AAF"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\request-030.json",
+            "sha256": "D8CCB35B471F000B4CF4835483E2FB3CE2B2D55F079E6181A26AF4D44BF7E02F"
+          }
+        ],
+        "exactWireSubmissions": [
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-024.json",
+            "sha256": "C6B06E90E5D7FC577CBD3929A9AD2CE5F1EBA0E8CBBEC842309D02B81746C478"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-027.json",
+            "sha256": "DA3F06E0384594DAD4075CF005621653CFFDC75B0B7E87C71BFFE21F86BE1692"
+          },
+          {
+            "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\provider-drawing\\wire-request-030.json",
+            "sha256": "6C90A903DA6D49530166C0C6A6B720773F9670DCA88691446346C0AE2F2A8F2A"
+          }
+        ]
+      }
+    ],
+    "viewContractExercised": false,
+    "viewContractLimit": "No view contract was requested in this run. The earlier long view-contract regression is not re-exercised by Provider003.",
+    "missingTypeRejections": [
+      {
+        "ordinal": 22,
+        "arguments": {
+          "action": "create",
+          "documentId": "f2bf3a08-37f8-4f16-83d0-02a9007974be",
+          "stateId": "789cb706-30a1-469a-8b09-6ec8c1b0b68b",
+          "sheetId": "ec227a0d-583b-469c-92d3-11e02c649c82",
+          "authorJson": "{\"viewId\":\"551045ec-faa1-4774-9628-3463529608a4\",\"kind\":\"Diameter\",\"first\":{\"path\":\"f2bf3a08-37f8-4f16-83d0-02a9007974be/b19f8d73-07a9-422e-bf99-80c8b86e6dfb\",\"bodyId\":\"2884e2de-62c9-478f-8f9a-2e17beb76ee9\",\"revision\":\"94756d2c-c2b8-43f1-9ee5-aaf00d806232\",\"asset\":\"20bad286545c0db06d38143f3d5a79fca15f18eca98f7adb88c492013233b45f\",\"fingerprint\":\"7F270420AD41CD525D3DC661E225D82B195F5C421B8D904BF45FF3495B60CCD9\",\"index\":38},\"textPositionMm\":{\"x\":80,\"y\":35},\"upperTolerance\":0.1,\"lowerTolerance\":0.1}"
+        },
+        "receipt": {
+          "success": false,
+          "action": "create",
+          "rejection": "invalid_drawing_object_type",
+          "message": "Missing or invalid drawing object type. Choose an exact drawing kind from allowedTypes before supplying its owner/object ID. Modeling feature/body/part IDs are not drawing object IDs. Templates use save_template/import_template; parts_table/zones use their dedicated actions. No type, owner or identity was supplied automatically.",
+          "missingOrInvalid": [
+            "type"
+          ],
+          "allowedTypes": [
+            "sheet",
+            "view",
+            "dimension",
+            "datum",
+            "control_frame",
+            "balloon",
+            "hole_table",
+            "field",
+            "note"
+          ],
+          "allowedArguments": [
+            "action",
+            "documentId",
+            "stateId",
+            "type",
+            "sheetId",
+            "id",
+            "authorJson"
+          ],
+          "contractRequest": {
+            "action": "contract"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "arguments": {
+          "action": "create",
+          "documentId": "f2bf3a08-37f8-4f16-83d0-02a9007974be",
+          "stateId": "789cb706-30a1-469a-8b09-6ec8c1b0b68b",
+          "sheetId": "ec227a0d-583b-469c-92d3-11e02c649c82",
+          "authorJson": "{\"viewId\":\"551045ec-faa1-4774-9628-3463529608a4\",\"kind\":\"Diameter\",\"first\":{\"path\":\"f2bf3a08-37f8-4f16-83d0-02a9007974be/b19f8d73-07a9-422e-bf99-80c8b86e6dfb\",\"bodyId\":\"2884e2de-62c9-478f-8f9a-2e17beb76ee9\",\"revision\":\"94756d2c-c2b8-43f1-9ee5-aaf00d806232\",\"asset\":\"20bad286545c0db06d38143f3d5a79fca15f18eca98f7adb88c492013233b45f\",\"fingerprint\":\"7F270420AD41CD525D3DC661E225D82B195F5C421B8D904BF45FF3495B60CCD9\",\"index\":38},\"textPositionMm\":{\"x\":80,\"y\":35},\"upperTolerance\":0.1,\"lowerTolerance\":0.1}"
+        },
+        "receipt": {
+          "success": false,
+          "action": "create",
+          "rejection": "invalid_drawing_object_type",
+          "message": "Missing or invalid drawing object type. Choose an exact drawing kind from allowedTypes before supplying its owner/object ID. Modeling feature/body/part IDs are not drawing object IDs. Templates use save_template/import_template; parts_table/zones use their dedicated actions. No type, owner or identity was supplied automatically.",
+          "missingOrInvalid": [
+            "type"
+          ],
+          "allowedTypes": [
+            "sheet",
+            "view",
+            "dimension",
+            "datum",
+            "control_frame",
+            "balloon",
+            "hole_table",
+            "field",
+            "note"
+          ],
+          "allowedArguments": [
+            "action",
+            "documentId",
+            "stateId",
+            "type",
+            "sheetId",
+            "id",
+            "authorJson"
+          ],
+          "contractRequest": {
+            "action": "contract"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "arguments": {
+          "action": "create",
+          "documentId": "f2bf3a08-37f8-4f16-83d0-02a9007974be",
+          "stateId": "789cb706-30a1-469a-8b09-6ec8c1b0b68b",
+          "sheetId": "ec227a0d-583b-469c-92d3-11e02c649c82",
+          "authorJson": "{\"viewId\":\"551045ec-faa1-4774-9628-3463529608a4\",\"kind\":\"Diameter\",\"first\":{\"path\":\"f2bf3a08-37f8-4f16-83d0-02a9007974be/b19f8d73-07a9-422e-bf99-80c8b86e6dfb\",\"bodyId\":\"2884e2de-62c9-478f-8f9a-2e17beb76ee9\",\"revision\":\"94756d2c-c2b8-43f1-9ee5-aaf00d806232\",\"asset\":\"20bad286545c0db06d38143f3d5a79fca15f18eca98f7adb88c492013233b45f\",\"fingerprint\":\"7F270420AD41CD525D3DC661E225D82B195F5C421B8D904BF45FF3495B60CCD9\",\"index\":38},\"textPositionMm\":{\"x\":80,\"y\":35},\"upperTolerance\":0.1,\"lowerTolerance\":0.1}"
+        },
+        "receipt": {
+          "success": false,
+          "action": "create",
+          "rejection": "invalid_drawing_object_type",
+          "message": "Missing or invalid drawing object type. Choose an exact drawing kind from allowedTypes before supplying its owner/object ID. Modeling feature/body/part IDs are not drawing object IDs. Templates use save_template/import_template; parts_table/zones use their dedicated actions. No type, owner or identity was supplied automatically.",
+          "missingOrInvalid": [
+            "type"
+          ],
+          "allowedTypes": [
+            "sheet",
+            "view",
+            "dimension",
+            "datum",
+            "control_frame",
+            "balloon",
+            "hole_table",
+            "field",
+            "note"
+          ],
+          "allowedArguments": [
+            "action",
+            "documentId",
+            "stateId",
+            "type",
+            "sheetId",
+            "id",
+            "authorJson"
+          ],
+          "contractRequest": {
+            "action": "contract"
+          }
+        }
+      }
+    ],
+    "finding": "The type guide omitted the argumentValidation marker and requiredArguments consumed by retry schema constraints. Repeated contract reads did not make outer type mandatory on the following request.",
+    "repair": "Mark this existing rejection as argument validation and require caller-supplied type; never choose a type or fill identity/author data."
+  },
+  "workspace": {
+    "completedTurns": 5,
+    "requiredTurns": 8,
+    "rejectedFriendlyPaths": [
+      {
+        "ordinal": 17,
+        "arguments": {
+          "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+          "stateId": "331815e1-701e-4189-8f93-66e9513906d8",
+          "path": "Part 1/ProviderBox"
+        },
+        "receipt": {
+          "success": false,
+          "message": "Instance path belongs to another document or is malformed."
+        }
+      },
+      {
+        "ordinal": 18,
+        "arguments": {
+          "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+          "stateId": "331815e1-701e-4189-8f93-66e9513906d8",
+          "path": "ProviderBox"
+        },
+        "receipt": {
+          "success": false,
+          "message": "Instance path belongs to another document or is malformed."
+        }
+      },
+      {
+        "ordinal": 19,
+        "arguments": {
+          "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+          "stateId": "331815e1-701e-4189-8f93-66e9513906d8",
+          "path": "Part 1/ProviderBox"
+        },
+        "receipt": {
+          "success": false,
+          "message": "Instance path belongs to another document or is malformed."
+        }
+      },
+      {
+        "ordinal": 20,
+        "arguments": {
+          "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+          "stateId": "331815e1-701e-4189-8f93-66e9513906d8",
+          "path": "Part 1/ProviderBox"
+        },
+        "receipt": {
+          "success": false,
+          "message": "Instance path belongs to another document or is malformed."
+        }
+      },
+      {
+        "ordinal": 21,
+        "arguments": {
+          "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+          "stateId": "331815e1-701e-4189-8f93-66e9513906d8",
+          "path": "Part 1/ProviderBox"
+        },
+        "receipt": {
+          "success": false,
+          "message": "Instance path belongs to another document or is malformed."
+        }
+      },
+      {
+        "ordinal": 22,
+        "arguments": {
+          "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+          "stateId": "331815e1-701e-4189-8f93-66e9513906d8",
+          "path": "Part 1/ProviderBox"
+        },
+        "receipt": {
+          "success": false,
+          "message": "Instance path belongs to another document or is malformed."
+        }
+      },
+      {
+        "ordinal": 23,
+        "arguments": {
+          "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+          "stateId": "331815e1-701e-4189-8f93-66e9513906d8",
+          "path": "Part 1/ProviderBox"
+        },
+        "receipt": {
+          "success": false,
+          "message": "Instance path belongs to another document or is malformed."
+        }
+      },
+      {
+        "ordinal": 24,
+        "arguments": {
+          "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+          "stateId": "331815e1-701e-4189-8f93-66e9513906d8",
+          "path": "Part 1/ProviderBox",
+          "bodyId": "8f093aec-fde6-4463-8005-aa9bd55252b3"
+        },
+        "receipt": {
+          "success": false,
+          "message": "Instance path belongs to another document or is malformed."
+        }
+      }
+    ],
+    "unrequestedMutation": {
+      "ordinal": 26,
+      "arguments": {
+        "command": "BOX box 10 10 10",
+        "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+        "stateId": "331815e1-701e-4189-8f93-66e9513906d8"
+      },
+      "receipt": {
+        "success": true,
+        "message": "Box created: box",
+        "documentId": "705eb47c-5090-4475-bc82-bf25bcaeba5c",
+        "stateId": "43956738-772e-4b03-bb25-f015ed4ee5c7"
+      }
+    },
+    "finding": "The model guessed display-name paths eight times, then executed an unrequested BOX after activation. The original author-state assertion correctly failed.",
+    "repair": "Return read-only occurrences/bodies inspection requests after a rejected path, retaining identity guards and all selection/history/state. Do not auto-select or execute recovery edits."
+  },
+  "unchanged": {
+    "originalPrompts": true,
+    "contextTokens": 8192,
+    "outputTokens": 1024,
+    "maximumToolRounds": 16,
+    "turnTimeoutMinutes": 4
+  },
+  "analysisCorrection": "A prior analysis attempt asserted a nonexistent view-contract call and aborted before saving. This record checks actual sheet and dimension calls instead.",
+  "fixesCompiledOrTested": false,
+  "modelReacceptancePassed": false,
+  "AFComplete": false
+}

@@ -22,6 +22,50 @@ namespace Cadoryx.Tests;
 
 public sealed class WorkspaceAgentTests
 {
+    [Theory]
+    [InlineData("friendly")][InlineData("foreign-root")][InlineData("invalid-slot")][InlineData("missing")]
+    public async Task RejectedSelectionOffersReadOnlyInspectionWithoutChoosingATargetOrChangingAuthorState(string fault)
+    {
+        await using var f = new Fixture(); var document = f.Add("Selection");
+        await document.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(2, 3, 4, RigidTransform3d.Identity), "Bracket"));
+        var snapshot = document.Session.Snapshot; var history = document.Session.HistoryUsage;
+        var body = Assert.Single(snapshot.Bodies.Values); var path = Assert.Single(snapshot.EnumerateOccurrences()).Path.ToString();
+        var exact = new JsonObject { ["documentId"] = snapshot.Id.ToString(), ["stateId"] = snapshot.StateId.ToString(),
+            ["path"] = path, ["bodyId"] = body.Id.ToString(), ["revision"] = body.Geometry.Revision.ToString() };
+        Success(await f.Call("cad_select", exact.ToJsonString())); var selection = document.Selection.Items.ToArray();
+        var invalid = exact.DeepClone().AsObject();
+        if (fault == "missing") invalid.Remove("path");
+        else invalid["path"] = fault switch { "friendly" => "Part/Bracket", "foreign-root" => Guid.NewGuid() + path[path.IndexOf('/')..],
+            _ => snapshot.Id + "/not-an-instance-slot" };
+        var result = await f.Call("cad_select", invalid.ToJsonString());
+        Assert.False(result["success"]!.GetValue<bool>());
+        Assert.Equal("invalid_selection_path", result["rejection"]!.GetValue<string>());
+        Assert.False(result.ContainsKey("path")); Assert.False(result.ContainsKey("bodyId")); Assert.False(result.ContainsKey("revision"));
+        Assert.Equal(new[] { "occurrences", "bodies" }, result["readRequests"]!.AsArray()
+            .Select(row => row!["arguments"]!["area"]!.GetValue<string>()));
+        foreach (var read in result["readRequests"]!.AsArray())
+        {
+            Assert.Equal("cad_inspect", read!["tool"]!.GetValue<string>());
+            Success(await f.Call("cad_inspect", read["arguments"]!.ToJsonString()));
+        }
+        Assert.Same(snapshot, document.Session.Snapshot); Assert.Equal(history, document.Session.HistoryUsage);
+        Assert.Equal(selection, document.Selection.Items.ToArray());
+        Success(await f.Call("cad_select", exact.ToJsonString()));
+    }
+
+    [Theory][InlineData(true)][InlineData(false)]
+    public async Task SelectionIdentityGuardPrecedesRecoveryHints(bool foreignDocument)
+    {
+        await using var f = new Fixture(); var document = f.Add("Selection owner");
+        var snapshot = document.Session.Snapshot;
+        var request = new JsonObject { ["documentId"] = snapshot.Id.ToString(), ["stateId"] = snapshot.StateId.ToString(), ["path"] = "display/name" };
+        request[foreignDocument ? "documentId" : "stateId"] = Guid.NewGuid().ToString();
+        var result = await f.Call("cad_select", request.ToJsonString());
+        Assert.False(result["success"]!.GetValue<bool>()); Assert.False(result.ContainsKey("readRequests"));
+        Assert.False(result.ContainsKey("rejection")); Assert.Same(snapshot, document.Session.Snapshot);
+        Assert.Empty(document.Selection.Items); Assert.False(document.Session.CanUndo);
+    }
+
     [Fact] public async Task EmptyWorkspaceCreatesAndSameToolsetModelsTheNewActiveDocument()
     {
         await using var f = new Fixture();

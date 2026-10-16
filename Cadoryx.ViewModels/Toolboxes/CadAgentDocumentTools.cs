@@ -43,7 +43,18 @@ internal static class CadAgentDocumentTools
         if (RequiredGuid(args, "documentId") != snapshot.Id.Value ||
             RequiredGuid(args, "stateId") != snapshot.StateId.Value)
             throw new InvalidOperationException("Document or state changed. Inspect again before selecting.");
-        var path = ExactPath(args, "path", snapshot);
+        OccurrencePath path;
+        try { path = ExactPath(args, "path", snapshot); }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException)
+        {
+            return JsonSerializer.Serialize(new { success = false, rejection = "invalid_selection_path", message = error.Message,
+                requestNote = "Display names and tree labels are not occurrence paths. Read occurrences for the exact document-rooted path and bodies for bodyId/revision, then choose the requested target. Do not create or edit geometry to recover a selection. No path, target or identity was supplied automatically; selection and author state are unchanged.",
+                readRequests = new[] {
+                    new { tool = "cad_inspect", arguments = new { area = "occurrences", offset = 0, limit = 50 } },
+                    new { tool = "cad_inspect", arguments = new { area = "bodies", offset = 0, limit = 50 } } },
+                occurrenceRequiredArguments = new[] { "documentId", "stateId", "path" },
+                bodyRequiredArguments = new[] { "documentId", "stateId", "path", "bodyId", "revision" } });
+        }
         var occurrence = snapshot.EnumerateOccurrences().Single(x => x.Path.Equals(path));
         var bodyId = OptionalGuid(args, "bodyId");
         if (bodyId is null)

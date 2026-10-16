@@ -117,6 +117,33 @@ public sealed class AgentToolRetryProtocolTests
                 wire.RootElement.GetProperty("tools").EnumerateArray().Single(row => row.GetProperty("function").GetProperty("name").GetString() == tool.Name).GetProperty("function").GetProperty("parameters").GetRawText());
     }
 
+    [Theory]
+    [InlineData("create")][InlineData("edit")][InlineData("reselect")][InlineData("delete")]
+    public async Task ActualMissingTypeReceiptRequiresCallerTypeOnTheNextWireRequestWithoutChoosingIt(string action)
+    {
+        await using var f = new DrawingMutationTypeFeedbackTests.Fixture();
+        var arguments = f.Request(action).ToJsonString();
+        var before = f.Session.Snapshot;
+        using var rejected = await f.Query(arguments);
+        var receipt = rejected.RootElement.GetRawText();
+        var call = new AiToolCall("missing-type", "cad_drawing", arguments);
+        var definition = new CadAgentToolset(new CadCommandLineService(), f.Document).ToolDefinitions.Single(t => t.Name == "cad_drawing");
+        using var wire = await AgentToolRetryProtocolTests.Send(
+            [AiChatMessage.User("Apply the requested drawing action"), AiChatMessage.Assistant(null, [call]), AiChatMessage.Tool(call.Id, receipt)], definition);
+        var schema = wire.RootElement.GetProperty("tools").EnumerateArray()
+            .Single(t => t.GetProperty("function").GetProperty("name").GetString() == "cad_drawing")
+            .GetProperty("function").GetProperty("parameters");
+        Assert.Equal(new[] { "action", "documentId", "stateId", "type" }, Names(schema, "required"));
+        Assert.Equal(new[] { action }, Names(schema.GetProperty("properties").GetProperty("action"), "enum"));
+        Assert.True(schema.GetProperty("properties").TryGetProperty("type", out _));
+        Assert.False(rejected.RootElement.TryGetProperty("type", out _));
+        Assert.Equal(arguments, wire.RootElement.GetProperty("messages")[1].GetProperty("tool_calls")[0]
+            .GetProperty("function").GetProperty("arguments").GetString());
+        Assert.Same(before, f.Session.Snapshot);
+        Assert.False(f.Session.CanUndo);
+        Assert.Equal(0, f.Kernel.Calls);
+    }
+
     private static string?[] Names(JsonElement value, string property) => value.GetProperty(property).EnumerateArray().Select(item => item.GetString()).ToArray();
     private static JsonElement Schema(JsonDocument wire) => wire.RootElement.GetProperty("tools").EnumerateArray()
         .Single(row => row.GetProperty("function").GetProperty("name").GetString() == "cad_drawing").GetProperty("function").GetProperty("parameters");

@@ -42,9 +42,10 @@ internal static partial class CadDrawingAuthoring
         };
         if(args.TryGetProperty("type",out var type)&&type.ValueKind==JsonValueKind.String&&
             allowedTypes.Contains(type.GetString(),StringComparer.Ordinal))return null;
-        return JsonSerializer.Serialize(new{success=false,action,rejection="invalid_drawing_object_type",
+        return JsonSerializer.Serialize(new{success=false,action,rejection="invalid_drawing_object_type",argumentValidation="rejected",
             message="Missing or invalid drawing object type. Choose an exact drawing kind from allowedTypes before supplying its owner/object ID. Modeling feature/body/part IDs are not drawing object IDs. Templates use save_template/import_template; parts_table/zones use their dedicated actions. No type, owner or identity was supplied automatically.",
             missingOrInvalid=new[]{"type"},allowedTypes,allowedArguments=AllowedRequestFields(action,identity),
+            requiredArguments=identity?new[]{"action","documentId","stateId","type"}:new[]{"action","type"},
             contractRequest=new{action="contract"}},CadAuthoringInspection.JsonOptions);
     }
     // The same action field catalog governs production parsing and error guidance.

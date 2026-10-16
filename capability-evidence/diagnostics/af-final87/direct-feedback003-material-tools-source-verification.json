@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "state": "DIRECT_FEEDBACK_AND_MATERIAL_RUNTIME_TOOLS_SOURCE_CHECKED_NOT_BUILT",
+  "feedback": {
+    "runId": "af-feedback-003",
+    "preparation": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-003\\preparation.json",
+      "sha256": "DFE2C931B6DC95F240E6946F6EE8D2E88990B4821C65C88AE4B527C3AB050476"
+    },
+    "sourceFiles": 1688,
+    "projects": 54,
+    "productionAndTests": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.ViewModels\\Toolboxes\\CadDrawingAuthoring.cs",
+        "sha256": "F08B5380AE14A51C0FD369C6F7AD7C6982D6D38852E311EFCF2352AA0052BC1C"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.ViewModels\\Toolboxes\\CadAgentDocumentTools.cs",
+        "sha256": "C1E91416B519566ABDA1A2A46C49DC8A573CEBB9B4BF24B084D5302AFA85CF03"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.ViewModels\\Toolboxes\\CadAgentToolset.cs",
+        "sha256": "DA8FEB2D177A5A78129EF2D4FB911C323E518D8E42B888636E082C89F5533516"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\AgentToolRetryProtocolTests.cs",
+        "sha256": "841455CCE1F43628368EC59A95A1743ACDED329A8E02DEBA568B7501C8EA655A"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\WorkspaceAgentTests.cs",
+        "sha256": "01EE2334875593BDE144A3E60BDBB0B55616F9ABEF6CCBADB436F7CE42EADBAD"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\DrawingMutationTypeFeedbackTests.cs",
+        "sha256": "B20EDAA7BE06D3060BE4F981B9D9A735523F167ED34C0395F107DCCE46980333"
+      }
+    ],
+    "expectedNewTheoryCases": 10,
+    "actualDiscovery": "NOT RUN",
+    "build": "NOT RUN",
+    "focused": "NOT RUN",
+    "model": "NOT RUN"
+  },
+  "material": {
+    "hostRunId": "af-material-hosts-001",
+    "runtimeRunId": "af-material-renderer-002",
+    "hostPreparation": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-hosts-001\\material-source-preparation.json",
+      "sha256": "662FE04C4B61795B8D0E454346C67B5B87DEC01B857F0031F0361E6499F3D25B"
+    },
+    "runtimePreparation": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-002\\material-run-preparation.json",
+      "sha256": "9A02368B98B3530DBD9AA42736CCFEC036BDDE00A6A996609C65422CADD09EBD"
+    },
+    "tools": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\build-direct-material-hosts.ps1",
+        "sha256": "CE9C152905236BBE8DE422B5F3B99A5B8354FB14FB9E354A42253A3EF0BF4F01"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_material_hosts.py",
+        "sha256": "69E10866136F77AC7F160A4F92382CB053050099E900CB07C217D497188CB673"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_material_run.py",
+        "sha256": "1BE4A1B72AFD19A917CFC60CD263C075D1A24CBD8D8017B977E4C8AEC5A606C3"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\run-direct-material.ps1",
+        "sha256": "D5AD63CBDDA7C8A13759DEB090BC82CDEB78ADAF14AD44870CB64DB82DDBBD42"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_material.py",
+        "sha256": "0479880D2E3BDFD9DDE8CA795A563DDC5C95452591A3D2754E29300C83F0A574"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_direct_material_result.py",
+        "sha256": "633C08B9B3583F431332F8CD61E42DBCE5757DC6CF6852F1695F97C926989BC9"
+      }
+    ],
+    "originalCases": 82,
+    "originalFrames": 346,
+    "originalPngBytesRecovered": false,
+    "metadataTests": 12,
+    "metadataLog": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-002\\source-checks\\metadata-checks.log",
+      "sha256": "5B8156ABF8D25D8EEE8B7AC4BA010C3BA3E7650BE2BF34E86AB2802A24E49598"
+    },
+    "powerShellSyntax": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-002\\source-checks\\syntax-summary.log",
+      "sha256": "9F6363B6F5BD72EF64410B70911758F7D55DC24E3FFB6088A3E45CCC1CE5D517"
+    },
+    "plans": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-hosts-001\\host-build-plan.json",
+        "sha256": "841329BFA721C026801853C4942780E1C712082B66952CDFED3FA3C28BEF0BA4"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-002\\plan-Release.json",
+        "sha256": "54840452F68431539E9277C40E16EF548862D7FC7468861BA1196CC5ABBC5EF0"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-002\\plan-Debug.json",
+        "sha256": "E686F8FE18E56E0F549A57E822D122D57F8F0719ED188913BE2E1BCDCD943ACD"
+      }
+    ],
+    "missingLeaseRejections": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-hosts-001\\missing-hostbuild-return-rejection.log",
+        "sha256": "9B0EDAEDC9346C3DF98B014F30CD1CBE4429642D8BD6FA9C7D7160284413CCF8"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-002\\missing-renderer-return-rejection.log",
+        "sha256": "CD4F934D66283A20B4B4400B43AA40AE14370FEB0A1DD7271312C297C578072E"
+      }
+    ],
+    "source001Superseded": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-001\\source-superseded.json",
+      "sha256": "3A14EBA76592245ADD888740354565D947B85FE4AA2D612C28BBBCCEC7EF951D"
+    },
+    "compilationStarted": false,
+    "nativeStarted": false,
+    "desktopInputStarted": false
+  },
+  "actualProviderFailure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\capability-evidence\\diagnostics\\af-final87\\direct-provider003-failure-analysis.json",
+    "sha256": "49E5EA810454359061AF070A903448E54EDE35AFDFE13A29896421831E3FC066"
+  },
+  "analysisProgram": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-003\\analyze-failure.py",
+    "sha256": "D624101595D1ACBA912E0282AD918AB495977ECB34289FB69F6256D6B43A779C"
+  },
+  "sdkOwnsHeavyLane": true,
+  "rootWillStartHeavyWorkBeforeFreshReturn": false,
+  "cleanup": {
+    "keepNewest": 4,
+    "manualLockRefusedBeforeScan": true,
+    "applyExecuted": false,
+    "receipt": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-003\\source-checkpoint-cleanup.log",
+      "sha256": "368C6623BC5560D87EE3BE7885B371121515DFEFDE83F180A4FECDA842083A36"
+    }
+  },
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
