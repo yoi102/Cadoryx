@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "state": "ACTUAL91_READER_PRIVATE_PCB_MESH_DIAGNOSTIC_INDEPENDENTLY_RECEIVED",
+  "scope": "Result reception only; reproducible mesh failure diagnosed, no SDK/application fix qualified",
+  "sdkRegistration": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-mesh-diagnostic3\\registration.json",
+    "sha256": "69EC65F95E0BA770F61A1F34B500E189060C7457C956A436B9BB64C87F2CDFA3"
+  },
+  "terminal": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-mesh-diagnostic3\\build1\\terminal.json",
+    "sha256": "87A0358E77E46DA0A2F1BCD8574050BDC1916D966A4A93CAD3A2EA708096665A"
+  },
+  "input": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-mesh-diagnostic3\\input\\2ArduinoUnoRev3PCB.step",
+    "sha256": "6FE5EB2FEF630DB6CF88327DE46525088D301D179682E2E4FD391EA1CEC42F76"
+  },
+  "actualReaderPublic91": true,
+  "privateHelper91SourceProven": false,
+  "originalFrozenSourcesVerified": 17,
+  "actualNativeModules": 62,
+  "windhawkModuleObserved": false,
+  "actualFaces": 966,
+  "meshedFaces": 961,
+  "nullMeshFaces": 5,
+  "triangles": 93049,
+  "serialParallelSameMesh": true,
+  "missingMeshesAllPlaneNoEdgesAndUnboundedUvSentinel": true,
+  "labels": [
+    {
+      "name": "Board",
+      "actualFaces": 360,
+      "meshedFaces": 360,
+      "nullMeshFaces": 0,
+      "triangles": 26352,
+      "serialParallelStatus": 0,
+      "missingFaceDetails": [],
+      "labelResult": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-mesh-diagnostic3\\run1\\label1.json",
+        "sha256": "19BC0E3B77ECC3367BA651E99124A1382E4FB6D8FB8AA89C0BDF75BF090EA087"
+      }
+    },
+    {
+      "name": "TopElectric",
+      "actualFaces": 195,
+      "meshedFaces": 194,
+      "nullMeshFaces": 1,
+      "triangles": 25144,
+      "serialParallelStatus": 4,
+      "missingFaceDetails": [
+        {
+          "localFaceIndexNotReusableSelector": 32,
+          "planeType": 0,
+          "edgeCount": 0,
+          "uvBounds": [
+            -2e+100,
+            2e+100,
+            -2e+100,
+            2e+100
+          ],
+          "reportedAreaNotDegeneracyProof": 8e+100
+        }
+      ],
+      "labelResult": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-mesh-diagnostic3\\run1\\label2.json",
+        "sha256": "8C5E6397417529F78287B9DDB797C845C261BEF10DF0660CAB7AFB29091CC1D2"
+      }
+    },
+    {
+      "name": "BottomElectric",
+      "actualFaces": 121,
+      "meshedFaces": 120,
+      "nullMeshFaces": 1,
+      "triangles": 18325,
+      "serialParallelStatus": 4,
+      "missingFaceDetails": [
+        {
+          "localFaceIndexNotReusableSelector": 12,
+          "planeType": 0,
+          "edgeCount": 0,
+          "uvBounds": [
+            -2e+100,
+            2e+100,
+            -2e+100,
+            2e+100
+          ],
+          "reportedAreaNotDegeneracyProof": 8e+100
+        }
+      ],
+      "labelResult": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-mesh-diagnostic3\\run1\\label3.json",
+        "sha256": "4DB1B7280D29FE75396E3BE776BE6FB1E4DC9D79C3CD80D13CDF9A56D9EE05F2"
+      }
+    },
+    {
+      "name": "TopSilk",
+      "actualFaces": 290,
+      "meshedFaces": 287,
+      "nullMeshFaces": 3,
+      "triangles": 23228,
+      "serialParallelStatus": 4,
+      "missingFaceDetails": [
+        {
+          "localFaceIndexNotReusableSelector": 17,
+          "planeType": 0,
+          "edgeCount": 0,
+          "uvBounds": [
+            -2e+100,
+            2e+100,
+            -2e+100,
+            2e+100
+          ],
+          "reportedAreaNotDegeneracyProof": 8e+100
+        },
+        {
+          "localFaceIndexNotReusableSelector": 19,
+          "planeType": 0,
+          "edgeCount": 0,
+          "uvBounds": [
+            -2e+100,
+            2e+100,
+            -2e+100,
+            2e+100
+          ],
+          "reportedAreaNotDegeneracyProof": 8e+100
+        },
+        {
+          "localFaceIndexNotReusableSelector": 94,
+          "planeType": 0,
+          "edgeCount": 0,
+          "uvBounds": [
+            -2e+100,
+            2e+100,
+            -2e+100,
+            2e+100
+          ],
+          "reportedAreaNotDegeneracyProof": 8e+100
+        }
+      ],
+      "labelResult": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-mesh-diagnostic3\\run1\\label4.json",
+        "sha256": "9F7632DE060CBF44A4FBA351B20657C6DE02E6CA1BE22072FD2E461288C23395"
+      }
+    }
+  ],
+  "boundsAndFitAll": "NOT VERIFIED",
+  "publicViewerComputeAndPixels": "NOT RUN",
+  "generatedFixQualified": false,
+  "AFComplete": false,
+  "oldArtifactsAccessed": false
+}

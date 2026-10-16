@@ -18,6 +18,14 @@
 - SDK 会话静态解析：4 个产品、963 个 `ADVANCED_FACE`。Board 为 360 面闭壳实体；TopElectric、BottomElectric、TopSilk 分别为 194、119、290 个单面开壳。此为 STEP 文本结构证据，不是 OCCT 实际读取/三角化通过；不能将本文件诊断成“整体没有面”。
 - 原生诊断的独立授权：`.local/sdk-coordination/pcb-mesh-diagnostic-grant-001.json`，SHA256 `8F0FBCF439AC3F757B8E2C1895F81F1F548F429E0310631ACACEA2F4A3757C31`。要求原输入、同读取参数/抽样参数、serial 与 owned parallel 独立副本对比、真实模块/退出记录及失败面边界。SDK 生成器变更须另存冻结来源，不能覆盖现有候选。
 
+## 原文件的实际原生诊断
+
+[独立接收结果](../capability-evidence/diagnostics/af-final87/direct-pcb-mesh-diagnostic-reception-verification.json)：诊断程序自然退出0，实际通过原生62模块的路径/哈希核对，未观察到Windhawk模块。真实Preview.91公开读取入口完成ReadStep及BinXCAF保存/关闭/重开；private mesh helper为当前维护源码，未证明它与历史91源码逐字节一致，也没有执行公共viewer Compute/窗口画面验收。
+
+实际OCCT读取产生966个面（与静态STEP计数963区分）：Board360、TopElectric195、BottomElectric121、TopSilk290。四个独立网格路径均得到961个有网格面/93,049个三角形；TopElectric缺1、BottomElectric缺1、TopSilk缺3。串行/并行结果相同，普通factory均IsDone=true，后三者status=4（IMeshData_Failure）。5个缺失面均为无边的平面，UV范围为两向±2e100，报告面积8e100；其BRepCheck有效不代表存在有限显示区域。没有证据把故障归因于并行竞争。维护helper在三个薄面产品上抛出截图同文错误，原厂Tessellate阶段不抛此错误，但仍没有这5个网格。
+
+所有原始public BRep及每个网格副本的源BRep均保持原字节。此接收仅确认诊断事实：尚未修改生成器、接入合格新包或证明原文件能在实际窗口显示。下一步明确区分无边界无限平面与必须生成网格的有限面，并检查bounds/FitAll；不能笼统按无边或面积大跳过有限面。
+
 ## 本轮验证边界与后续验收
 
 `af-viewport-feedback-002` 的源码和精确 14 个 local91 包已冻结到 G 盘独立输入；尚未编译。001仅完成资源静态核对和ResGen生成后由002替代，未启动应用编译；002修正了功能区62px高度内的布局，并在显示切换回滚前保留图形故障观察。此前 `af-feedback-007` 的全部 54 项目 Release/Debug 编译零警告/错误、原 435 加新 2 项专项各 437/437 通过，只覆盖旧冻结来源的 Build/Focused。该结果不覆盖本轮 X-Ray、筛选修订或 PCB 修复，也不是全量/模型/窗口验收。
