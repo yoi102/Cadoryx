@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "state": "DIRECT_HOST_SOURCE13_AND14_METADATA_GUARDS_ONLY_NOT_COMPILED_NOT_WINDOW_ACCEPTANCE",
+  "runId": "af-window-hosts-001",
+  "parentRunId": "af-current-002",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\host-preparation.json",
+    "sha256": "83AC7B2B0CD13AFC0EFE3A9568169D21245077935B59FCCBA8A387E7FA083270"
+  },
+  "sourceCopies": 13,
+  "projects": 3,
+  "plannedHostBuilds": 6,
+  "metadataFixtures": 14,
+  "fixtureLogs": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\payload-audit-fixtures.log",
+      "sha256": "9BBD4CE23E9C87C146815FAB1D94A3C8823CB513E0703B692D365C50ECACD9A2"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\source-guard-fixtures.log",
+      "sha256": "3AEBFBBADD79198296C12704A99C7198FE39D2D0733E3722320A00B618A68175"
+    }
+  ],
+  "powershellParse": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\powershell-parse.log",
+    "sha256": "47BBB1E9218EBB13516643E2182EF3455B887D6386CC95B4B3943629F683FC8D"
+  },
+  "plan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\host-build-plan.log",
+    "sha256": "C4C4DF5E44AC45456895C123E7B05327BF4EA6A00E969B03BD183CB2ABFF80F3"
+  },
+  "negativeGuards": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\no-return-guard.log",
+      "sha256": "3CEE3E3370854EE06CFE45D4C9841225AD5D8FF82969C77597CCF711F1CA5CD3"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\wrong-scope-guard.log",
+      "sha256": "578A5751A186D275C39CBDBB89F7CFA2C494CD6FF241A0FFE831B90F3605FB08"
+    }
+  ],
+  "tooling": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\prepare_direct_hosts.py",
+      "sha256": "6BC01AAAB804274B23F11C0B02BE132E0A3696FB1C751690C323E22612D741CE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\build-direct-hosts.ps1",
+      "sha256": "C42741043FCE72352D44B80309507C5908191465626FB44C481A6887586E8BC5"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit_direct_hosts.py",
+      "sha256": "7BD287FD00B76E79D9AE2BAC676E96E304BDFFE5536C8FA9B71180E07807A073"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_prepare_direct_hosts.py",
+      "sha256": "81E17B97C4BDE052A5BC9AB80459BE2C5E3DD19EB24754B685917B848C20CB71"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\test_audit_direct_hosts.py",
+      "sha256": "3924E131F2AD5057E5637D0546E4B27EA7D3A7AD626BC312CB33323031FA8E83"
+    }
+  ],
+  "cleanup": {
+    "result": "MANUAL_LOCK_STOP_BEFORE_INVENTORY_NO_APPLY",
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-001\\cleanup-source-checkpoint.log",
+      "sha256": "368C6623BC5560D87EE3BE7885B371121515DFEFDE83F180A4FECDA842083A36"
+    }
+  },
+  "readinessSeconds": 30,
+  "recoveryDeadlineSeconds": 900,
+  "D6DeadlineSeconds": 300,
+  "recoveryCases": 24,
+  "recoverySaves": 48,
+  "recoveryImages": 52,
+  "mainCases": 36,
+  "mainImages": 144,
+  "D6Cases": 36,
+  "D6FixturesRestored": false,
+  "from36HostIncluded": false,
+  "compilationStarted": false,
+  "windowStarted": false,
+  "fullParentQualificationAsserted": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

@@ -32,6 +32,8 @@
 
 [当前From窗口36源码](../capability-evidence/diagnostics/af-final87/direct-from36-source-preparation.json)已从本次真实Release的两份span文档和冻结观察器恢复，G盘独立登记`af-from-window-001`，实际fixture PID、TRX及62载荷已核对；生成源码语法零错误。原D6不变，尚未编译或运行窗口，原30/300秒预算保留。首次准备对BSpline误要求原测试只在Bezier执行的扩展控制，已保留拒绝并精确修正范围；不把BSpline的NOT RUN改记通过。
 
+[直接G盘原观察器准备](../capability-evidence/diagnostics/af-final87/direct-host-source-guards-verification.json)另冻结`af-window-hosts-001`的13份来源及002两配置实际应用载荷：恢复24、主壳36、D6三项目，保留原断言和30/900/300秒条件，D6只有此前taskbar可发现性改动。14项纯元数据夹具、Plan和两种回执拒绝已通过，尚未编译六个host或启动窗口。不能用本项替代恢复/主壳图像或D6/From36实际验收；D6旧夹具仍缺，From36不在此组三项目中。
+
 唯一测试延期是[原严格STEP精确24项](../capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json)，不执行、不记通过，不扩大到其他交换失败。原中断、取消、超时、模型截断和性能失败保留各自来源；新的通过不能改写旧失败。
 
 ## 历史与清理

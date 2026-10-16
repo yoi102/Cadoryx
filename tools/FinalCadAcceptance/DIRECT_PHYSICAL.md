@@ -80,6 +80,21 @@ python -B ./tools/FinalCadAcceptance/audit_direct_provider.py --run-id af-provid
 
 ## 从本次产品回归准备From窗口36
 
+原恢复24、主壳36和D6观察器现在另有直接G盘的**构建入口**，不运行窗口或注入输入：
+
+```powershell
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-window-hosts-001 -Family af-window-hosts -DirectPhysical
+python -B ./tools/FinalCadAcceptance/prepare_direct_hosts.py prepare --run-id af-window-hosts-001 --parent-run-id af-current-002
+./tools/FinalCadAcceptance/build-direct-hosts.ps1 -RunId af-window-hosts-001 -Mode Plan
+# 两配置父完整回归独立审计通过、消费者空闲、SDK明确返还本run的HostBuild阶段后才可：
+./tools/FinalCadAcceptance/build-direct-hosts.ps1 -RunId af-window-hosts-001 -Mode Build -SdkReturnPath $hostReceipt -SdkReturnSha256 $hostSha
+python -B ./tools/FinalCadAcceptance/audit_direct_hosts.py --run-id af-window-hosts-001 --save
+```
+
+源码从父冻结快照复制到新的G盘inputs；六个输出仅放登记build，使用固定401和逐项目保留锁后再locked restore。三份原项目及断言不改，D6仅保留此前目标可发现性改动`host.ShowInTaskbar=true`。准备/验证拒绝未知输入和链接，生成锁只允许出现在三个明确项目目录。审计实际编译命令/退出码、完整父资格和19生产DLL/13SDK/62原生磁盘载荷与语言资源；主壳hook仍运行于原应用，不能用另一应用复制品代验。
+
+当前`af-window-hosts-001`只有13份输入和两配置真实应用载荷冻结、14项元数据夹具及Plan/缺失或错误回执拒绝通过，**尚未编译六个host**。`HostBuild`不同于FullRegression/Provider/Window许可，入口不启动窗口。真实恢复24（48保存/52图像）、主壳36（144帧）、原30秒就绪/900秒恢复/300秒D6预算及后续模型、图像、实际输入门禁均保留。原D6夹具尚未恢复，From36不在这三个项目中；不要用这个准备记录替代D6或From窗口验收。旧依赖artifacts的运行脚本仍不适用于手动清理期间。
+
 ```powershell
 ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-from-window-001 -Family af-from-window -DirectPhysical
 python -B ./tools/FinalCadAcceptance/prepare-from-window.py G:/proCache/Cadoryx/inputs/af-from-window-001 --direct-physical --parent-run-id af-current-001
