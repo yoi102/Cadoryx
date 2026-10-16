@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "state": "CURRENT004_ORIGINAL_RECOVERY_AND_FULL71_MATERIAL_UI_SOURCE_PREPARED_NOT_COMPILED_OR_RUN",
+  "parentRunId": "af-current-004",
+  "windowHostSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-004\\host-preparation.json",
+    "sha256": "FF719FB22B03F1EFAACFEC076F8B2D1AEC23B7979C43CD90524354DC93E09614"
+  },
+  "recoverySource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-recovery-002\\recovery-preparation.json",
+    "sha256": "01C46852D11655F827103AD15C50A89F9C6DF9F51ADDF0B91C2D31A3ABF4A0AC"
+  },
+  "originalRecoveryAssertions": [
+    38,
+    29
+  ],
+  "originalRecoveryCases": 24,
+  "originalMainCases": 36,
+  "materialHostSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-hosts-002\\material-source-preparation.json",
+    "sha256": "3F53A757FFBD081BE475C39A3A57BEE9F9D0C959B75B6E7408D00F2A00245A77"
+  },
+  "rendererSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-003\\material-run-preparation.json",
+    "sha256": "94AA8A3BA7943681B07D8C952A8D37BCEFD6E463EB09896A4E1B4920086A443B"
+  },
+  "materialUiSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-001\\material-ui-preparation.json",
+    "sha256": "83B42834F77C10A9D09D739F4E2441C346C01BF9E193D45531C74B906602FF77"
+  },
+  "originalUiAssertions": 71,
+  "originalAuditor": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\audit-material-desktop.py",
+    "sha256": "4164D395F9F44A23C1FEDA0DA225328ED445FB86C6E789A1FF0045A894D21565"
+  },
+  "projectedAuditor": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-material-ui-001\\auditors\\audit-material-ui.py",
+    "sha256": "D3A1E017187C8953E832594C3BA206214A60D2EB350A56064E1FBA72FA30D34C"
+  },
+  "assertionsAstUnchanged": true,
+  "originalSixThemes": [
+    {
+      "culture": 2052,
+      "dark": true
+    },
+    {
+      "culture": 2052,
+      "dark": false
+    },
+    {
+      "culture": 1033,
+      "dark": false
+    },
+    {
+      "culture": 1033,
+      "dark": true
+    },
+    {
+      "culture": 1041,
+      "dark": true
+    },
+    {
+      "culture": 1041,
+      "dark": false
+    }
+  ],
+  "readinessSeconds": 60,
+  "deadlineMinutes": 30,
+  "sourceMetadataTests": 7,
+  "tests": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-001\\source-checks\\metadata-tests.log",
+    "sha256": "33FFD73610C024F0E80C6028B7ED3DE457FDF4C5AEEE0B74FEFCFC9009C8B0CF"
+  },
+  "psSyntax": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-001\\source-checks\\syntax-summary.log",
+    "sha256": "E592861178D5A11553F22E675C2B56DA1A42A1E176C70C18689EC944A7502719"
+  },
+  "plan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-001\\plan.json",
+    "sha256": "E369B615BAABC55B1C0CF154DE7E919272870EDC197F412E4780C0464CAD1E71"
+  },
+  "missingScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-001\\missing-scope-rejection.log",
+    "sha256": "6BDC6AB3BB676135CDAD4E1837764E4EF5010888D96A81B2CAD22F2427C2A443"
+  },
+  "wrongScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-001\\wrong-scope-rejection.log",
+    "sha256": "13888F6AD26167471E7C46DDB625872E0593A0D77AA73F6C522D43924554D6B0"
+  },
+  "fixedCleanupPlan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-001\\checkpoint-cleanup.log",
+    "sha256": "368C6623BC5560D87EE3BE7885B371121515DFEFDE83F180A4FECDA842083A36"
+  },
+  "manualLockRefusedBeforeScan": true,
+  "applyExecuted": false,
+  "currentFullRun": "RELEASE_RUNNING_NOT_PASSED; Debug full not started",
+  "compilationStarted": false,
+  "nativeFixtureGenerated": false,
+  "material82Executed": false,
+  "desktopInputStarted": false,
+  "materialUiAcceptance": false,
+  "actualInputAndFullImageReview": "SEPARATE_REQUIRED",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

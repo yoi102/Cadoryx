@@ -1,5 +1,7 @@
 # 当前状态
 
+[当前004后续UI源码](../capability-evidence/diagnostics/af-final87/direct-current004-material-ui-source-verification.json)已准备host004/恢复002/材质host002/renderer003/UI001，恢复原38/29断言、材质完整71断言AST、37阶段及六主题保持；7个轻量检查/Plan/PS语法及缺失/错误scope拒绝通过。所有后续host仍未编译、窗口/材质82未运行；实际UI输入/整图、原模型004及完整回归终态仍待验证，不计A–F完成。
+
 [SDK q6真实组件](../capability-evidence/diagnostics/af-final87/sdk-q6-native26-module-failure-review.json)已由根核对：Release编译/链接/runtime及26原断言通过，但实际模块多出4份Windhawk引擎/扩展，原module门禁自然退出1，整体资格失败；7 getter/transport仅失败运行的诊断，DebugNative/managed57未跑，未接入生产。SDK尝试两exe精确排除时被系统注册表权限拒绝，回执记录原值保持，根没有修改宿主设置。资源已明确返还当前004，不把部分控制通过计为API交付。
 
 [单位API完整交付范围](../capability-evidence/diagnostics/af-final87/sdk-unit-complete-delivery-scope-review.json)已只读接收两份冻结文档；要求当前6维护输入/21操作/64依赖、标准AST/生成、Main/Cold双配置、native8/managed16、原完整回归、14准确本地包、原命名空间公共consumer/sample及独立F4。新身份未分配，未发生成/运行/发布授权，当前SetLengthUnit仍不可用于生产。旧92及不可用91源码复制指示只作历史；原19桌面门禁与framebuffer/物理显示继续分列。
