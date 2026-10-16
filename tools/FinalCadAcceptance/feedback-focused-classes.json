@@ -1,0 +1,22 @@
+[
+  "AgentToolRetryProtocolTests",
+  "AgentFinalResponseBudgetTests",
+  "LmStudioCompletionIntegrityTests",
+  "AgentEmptyResponseRecoveryTests",
+  "AgentControlOnlyResponseTests",
+  "AgentContextTests",
+  "AgentLatestToolFeedbackRetentionTests",
+  "AgentOpaqueIdentityBudgetTests",
+  "AgentIdentityFieldPresentationTests",
+  "DrawingActionFeedbackTests",
+  "DrawingQueryIdentityTests",
+  "DrawingSourcePathFeedbackTests",
+  "DrawingContractRequestGuideTests",
+  "WorkspaceAgentTests",
+  "AgentSuccessfulActionReceiptTests",
+  "DrawingTerminalReceiptTests",
+  "AgentNativeSelectionRetentionTests",
+  "AgentCommandCatalogTests",
+  "DrawingSourcePathDispatchTests",
+  "DrawingInspectionTypeFeedbackTests"
+]

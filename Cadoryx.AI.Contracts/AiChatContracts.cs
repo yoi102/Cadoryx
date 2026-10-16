@@ -74,6 +74,9 @@ public sealed record AiChatRequest(
     int MaxOutputTokens = 1024)
 {
     public bool PreferDirectResponseForRecovery { get; init; }
+    // Keeps the original completion budget and catalog; the provider must not
+    // accept another tool batch when only the closing response fits.
+    public bool FinalResponseOnly { get; init; }
 }
 
 public sealed record AiChatCompletion(

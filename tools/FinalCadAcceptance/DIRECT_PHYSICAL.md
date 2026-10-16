@@ -48,6 +48,8 @@ Build用恢复的官方固定10.0.401，仅locked restore，生产solution及54�
 
 ## 删除旧build后的精确源码重放
 
+F协议修改可以在独立SDK明确返还`Build/Focused`后执行窄专项：`run-direct-candidate.ps1 -RunId <新id> -Mode Focused`。前置仍是同run完整54项目两配置Build；固定范围为冻结`feedback-focused-classes.json`的20个类，逐配置实际发现再运行，记录原生模块与生产共享DLL。不需要把全量或模型阶段伪装成已获返还。将原SDK回执字节保留为`.local/evidence/<id>/sdk-return.json`，结束后运行`audit_feedback_focused.py --run-id <id> --save`独立核对。xUnit对长参数产生同名显示时必须逐一保留其出现次数、检查唯一testId，不能去重计为通过。此专项不会生成完整回归资格，不能作为Provider父门禁。
+
 不能在工作目录发生后续修改后用普通`prepare`冒充原候选。`replay`从保留的G盘冻结源码复制到新登记run，逐文件保持原baseHead、源码、54项目、四份生成输入和原精确14包引用；不读取或复制旧build。失败的部分复制保留，另用新RunId重试。
 
 ```powershell

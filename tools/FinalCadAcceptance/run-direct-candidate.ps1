@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
  [Parameter(Mandatory)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,79}$')][string]$RunId,
- [ValidateSet('Plan','Build','Discover','FullRegression')][string]$Mode='Plan',
+ [ValidateSet('Plan','Build','Discover','Focused','FullRegression')][string]$Mode='Plan',
  [string]$SdkReturnPath,[string]$SdkReturnSha256,
  [string]$Python='C:/Users/yoiri/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
 )
@@ -24,7 +24,7 @@ Assert-CadoryxOrdinaryAncestors $source
 Assert-CadoryxOrdinaryAncestors $build
 if($Mode -ceq 'Plan'){
  [pscustomobject]@{RunId=$RunId;Source=$source;Build=$build;Evidence=$evidence;Projects=54;
-  Stages=@('Build: locked restore, application and all54 Release/Debug','Discover: exact two discoveries and SDK payload checks','FullRegression: current discovery minus exact user-deferred24, actual native modules');
+  Stages=@('Build: locked restore, application and all54 Release/Debug','Discover: exact two discoveries and SDK payload checks','Focused: frozen F protocol/agent scope Release/Debug, not full regression','FullRegression: current discovery minus exact user-deferred24, actual native modules');
   RequiredReturnState='EXPLICIT_TEMPORARY_RETURN_TO_CADORYX_CURRENT_CANDIDATE';
   RequiredReturnFields=@('grantId','originalGrantSha256','rootRunId','rootStages','sdkWillStartBuildNativeDesktop=false','requireExplicitReturnBeforeSdkResume=true');
   CompilerStarted=$false;OldArtifactsAccessed=$false;AFComplete=$false}|ConvertTo-Json -Depth 5
@@ -168,6 +168,24 @@ try{
     if($null -ne $namesBefore -and @(Compare-Object ($namesBefore|Sort-Object) ($names|Sort-Object)).Count){throw 'Two configuration discoveries differ'}
     $namesBefore=$names
     Save-NewJson (Join-Path $stage ($config+'.json')) @{configuration=$config;testDirectory=$tests;appDirectory=$app;discoveredNames=$names;filter=$filter;assemblySha256=(Get-FileHash -LiteralPath (Join-Path $tests 'Cadoryx.Tests.dll')).Hash;expectedExecuted=$names.Count-24;deferredNotExecuted=24}
+   }
+  }
+  'Focused'{
+   Require-PriorStage 'Build' @('restore-locked','core-build-Release','all54-build-Release','core-build-Debug','all54-build-Debug')
+   $classes=@(Get-Content -LiteralPath (Join-Path $source 'tools/FinalCadAcceptance/feedback-focused-classes.json') -Raw|ConvertFrom-Json)
+   if($classes.Count -ne 20 -or @($classes|Sort-Object -Unique).Count -ne 20 -or @($classes|Where-Object {$_ -cnotmatch '^[A-Za-z]+Tests$'}).Count){throw 'Exact frozen F focused class scope required'}
+   $filter=($classes|ForEach-Object {'FullyQualifiedName~Cadoryx.Tests.'+$_+'.'}) -join '|'
+   foreach($config in @('Release','Debug')){
+    $tests=Find-Output 'Cadoryx.Tests' $config 'Cadoryx.Tests.dll';$app=Find-Output 'Cadoryx.wpf' $config 'Cadoryx.wpf.exe'
+    Confirm-Payload $tests;Confirm-Payload $app
+    $shared=@(Get-ChildItem -LiteralPath $app -File -Filter 'Cadoryx*.dll'|Where-Object {Test-Path -LiteralPath (Join-Path $tests $_.Name)})
+    if($shared.Count -lt 16){throw 'Focused app/test shared production payload is incomplete'}
+    foreach($file in $shared){if((Get-FileHash -LiteralPath $file.FullName).Hash -cne (Get-FileHash -LiteralPath (Join-Path $tests $file.Name)).Hash){throw 'Focused app/test shared managed assemblies differ'}}
+    Invoke-CommandStage ('focused-discovery-'+$config) @('vstest',(Join-Path $tests 'Cadoryx.Tests.dll'),'/ListTests')
+    $names=@(Get-Content -LiteralPath (Join-Path $stage ('focused-discovery-'+$config+'.stdout.log'))|ForEach-Object {$_.Trim()}|Where-Object {$name=$_;@($classes|Where-Object {$name.StartsWith('Cadoryx.Tests.'+$_+'.',[StringComparison]::Ordinal)}).Count -eq 1})
+    foreach($class in $classes){if(!@($names|Where-Object {$_.StartsWith('Cadoryx.Tests.'+$class+'.',[StringComparison]::Ordinal)}).Count){throw 'A frozen focused class has no actual discovered cases'}}
+    Save-NewJson (Join-Path $stage ($config+'.json')) @{configuration=$config;classes=$classes;discoveredNames=$names;filter=$filter;testDirectory=$tests;appDirectory=$app;sharedProductionDlls=$shared.Name;assemblySha256=(Get-FileHash -LiteralPath (Join-Path $tests 'Cadoryx.Tests.dll')).Hash;scope='F protocol/agent focused only; not full regression, original model acceptance or AF completion'}
+    Invoke-CommandStage ('focused-'+$config) @('vstest',(Join-Path $tests 'Cadoryx.Tests.dll'),('/TestCaseFilter:'+$filter),'/Logger:console;verbosity=normal','/Logger:trx;LogFileName=runtime.trx',('/ResultsDirectory:'+(Join-Path $stage $config))) $tests
    }
   }
   'FullRegression'{

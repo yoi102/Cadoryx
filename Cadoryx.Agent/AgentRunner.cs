@@ -24,6 +24,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
         string? recoveryInstruction = null;
         var conservativeContext = false;
         var directResponseRecovery = false;
+        var executedToolBatch = false;
 
         for (var round = 0; round < request.MaximumToolRounds; round++)
         {
@@ -35,6 +36,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                 : request;
             recoveryInstruction = null;
             var preferDirectResponse = directResponseRecovery;
+            var finalResponseOnly = executedToolBatch && round == request.MaximumToolRounds - 1;
             CompletionAttempt completion;
             try
             {
@@ -46,7 +48,8 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                     reportEvent,
                     cancellationToken,
                     conservativeContext,
-                    preferDirectResponse);
+                    preferDirectResponse,
+                    finalResponseOnly);
             }
             catch (AiResponseTruncatedException error) when (!responseRetryUsed && round + 1 < request.MaximumToolRounds)
             {
@@ -63,6 +66,9 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                 continue;
             }
             contextWindowTokens = completion.ContextWindowTokens;
+
+            if (finalResponseOnly && completion.Completion.ToolCalls.Count > 0)
+                throw new InvalidOperationException("The model exceeded the maximum number of agent tool rounds. No calls from the final response-only round were executed.");
 
             request.Conversation.AddAssistant(completion.Completion);
             if (!IsEmptyOrControlOnly(completion.Completion.Content))
@@ -105,6 +111,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                         result,
                         toolCall.Name));
             }
+            executedToolBatch = true;
         }
 
         throw new InvalidOperationException("The model exceeded the maximum number of agent tool rounds.");
@@ -136,7 +143,8 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
         Func<AgentRunEvent, ValueTask>? reportEvent,
         CancellationToken cancellationToken,
         bool aggressiveContext = false,
-        bool preferDirectResponse = false)
+        bool preferDirectResponse = false,
+        bool finalResponseOnly = false)
     {
         for (var attempt = 0; attempt < 2; attempt++)
         {
@@ -159,7 +167,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                         context.Messages,
                         context.Tools,
                         request.Temperature,
-                        context.MaxOutputTokens) { PreferDirectResponseForRecovery = preferDirectResponse },
+                        context.MaxOutputTokens) { PreferDirectResponseForRecovery = preferDirectResponse, FinalResponseOnly = finalResponseOnly },
                     cancellationToken);
                 return new CompletionAttempt(completion, contextWindowTokens);
             }

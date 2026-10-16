@@ -51,8 +51,8 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             request.Messages.Select(CreateMessagePayload).ToArray(),
             request.Tools.Count == 0
                 ? null
-                : request.Tools.Select(CreateToolPayload).ToArray(),
-            request.Tools.Count == 0 ? null : "auto",
+                : request.Tools.Select(tool => CreateToolPayload(tool, request.Messages)).ToArray(),
+            request.Tools.Count == 0 ? null : request.FinalResponseOnly ? "none" : "auto",
             Math.Clamp(request.Temperature, 0, 2),
             Math.Clamp(request.MaxOutputTokens, 1, 32768),
             Stream: false,
@@ -94,6 +94,8 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             ? contentElement.GetString()
             : null;
         var toolCalls = ParseToolCalls(message);
+        if (request.FinalResponseOnly && toolCalls.Count > 0)
+            throw new InvalidOperationException("LM Studio requested tools in a final response-only round. No tool calls were accepted.");
         if (finish.ValueKind == JsonValueKind.String && finish.GetString() == "tool_calls" && toolCalls.Count == 0)
             throw InvalidToolCalls();
         var model = root.TryGetProperty("model", out var modelElement)
@@ -137,11 +139,11 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             _ => throw new ArgumentOutOfRangeException(nameof(part))
         };
 
-    private static ToolDefinitionPayload CreateToolPayload(AiToolDefinition definition) =>
+    private static ToolDefinitionPayload CreateToolPayload(AiToolDefinition definition, IReadOnlyList<AiChatMessage> messages) =>
         new("function", new ToolFunctionPayload(
             definition.Name,
             definition.Description,
-            ToolSchemaPresentation.Create(definition.Parameters)));
+            ToolSchemaRetryConstraints.Create(definition, messages)));
 
     private static IReadOnlyList<AiToolCall> ParseToolCalls(JsonElement message)
     {

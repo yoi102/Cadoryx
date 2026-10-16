@@ -37,6 +37,8 @@ internal static class CadAgentDrawingTools
                 (missing.Length==0?"":"Missing or invalid: "+string.Join(", ",missing)+". ")+
                 (unexpected.Count==0?"":"Unknown or duplicate: "+string.Join(", ",unexpected)+". ")+
                 "contract accepts only action/type; other actions require exact documentId/stateId from cad_status. inspect requires type, documentId and stateId together. Outer name is only save_template; create/edit names belong in authorJson.",
+            ["argumentValidation"]="rejected",["action"]=action,
+            ["requiredArguments"]=action=="contract"?new[]{"action","type"}:new[]{"action","documentId","stateId"},
             ["missingOrInvalid"]=missing,["unexpectedArguments"]=unexpected,["allowedArguments"]=allowed};
         if(missing.Length>0)
         {

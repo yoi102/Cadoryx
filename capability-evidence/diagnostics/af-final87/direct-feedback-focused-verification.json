@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "state": "DIRECT_FIXED401_FEEDBACK_FOCUSED_BOTH_VERIFIED_NOT_FULL_OR_MODEL_ACCEPTANCE",
+  "runId": "af-feedback-001",
+  "sourceFiles": 1653,
+  "projects": 54,
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\preparation.json",
+    "sha256": "B8A9D903EE98130D8D5D69078A8E935C79A716E92DE399CA0A763E25D171CDF3"
+  },
+  "stageTerminals": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\Build\\summary.json",
+      "sha256": "9511C04118C48F8B3A6CA10F3368EEDC3922E6B3BA0D562BDADDF3B642774B8C"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\Focused\\summary.json",
+      "sha256": "F99FC079774ECE68898F565D4DE0C91D6009C92A27325AEA70FB19999491D44A"
+    }
+  ],
+  "classes": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-feedback-001\\source\\tools\\FinalCadAcceptance\\feedback-focused-classes.json",
+    "sha256": "BF45C53AA1C366694B2449EF513A5EC1C1CCFE9B64BBFAB358225956210C9556"
+  },
+  "sdkReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\sdk-return.json",
+    "sha256": "47205421E2B6373C4F1711F32BAAA05E78F06D66B84713CCDBDECD33D20E4760"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 394,
+      "failed": 0,
+      "skipped": 0,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\Focused\\Release\\runtime.trx",
+        "sha256": "887DC77EE8CE65A215DD0760A0DBBB0AACA53E1F1D2DFE4B15003D9A9ACF6C03"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\Focused\\Release.json",
+        "sha256": "BB307B81F7A75DCD9FBEDE4B1506157B7ADE50D1FF6A2712DE8D55C255C2FA0B"
+      },
+      "actualNative": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\Focused\\focused-Release-actual-native.json",
+        "sha256": "B4542110098A3E06606A2793E611119B18D643538F860954F894C0F19B94EBB3"
+      },
+      "sharedProductionDlls": 17
+    },
+    {
+      "configuration": "Debug",
+      "passed": 394,
+      "failed": 0,
+      "skipped": 0,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\Focused\\Debug\\runtime.trx",
+        "sha256": "0C5770CDCD9FD78B724E8C131E9CFD5C0917ECCA42B63E9C0BF529CA1C3EBAA6"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\Focused\\Debug.json",
+        "sha256": "DBB9AA9AFD422482C7BF600A9E277868921007CE90887AF4BA8B4303CB4984F5"
+      },
+      "actualNative": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\Focused\\focused-Debug-actual-native.json",
+        "sha256": "584DA5C5EF702C446FC319F80345F19EE245EF44CB3E63A4A4E02D74F0AA0C69"
+      },
+      "sharedProductionDlls": 17
+    }
+  ],
+  "originalProviderReplayed": false,
+  "fullRegressionReplayed": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
