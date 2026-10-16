@@ -1,5 +1,7 @@
 # 当前状态
 
+[PCB新候选Generator实际通过](../capability-evidence/diagnostics/af-final87/sdk-pcb-generator-both516-verification.json)：Release/Debug完整各516/516、零失败/跳过，构建零警告/错误；原516名称/次数和TRX定义/执行/入口、实际DLL、两冻结的469份Generator及测试源码由根独立核对。首轮514/2失败保留，维护模板契约摘要修复后用新pf2来源重作。SDK已恢复响应并按新scope003独占执行实际AST、两次正常生成及后续原生9/6、原PCB和原完整unit/copy门禁；根仅source/light。新API、原文件显示及完整SDK仍未验收，生产仍91。
+
 [当前视口004检查点](../capability-evidence/diagnostics/af-final87/direct-viewport004-checkpoint-verification.json)：54 项目 Release/Debug 均零警告、零错误；各发现7506项，保留原7496项；各526项专项通过、零失败/跳过。新增有限显示范围元数据、geometry3迁移与相机处理，并在退出X射线模式时通过已合格91的RefreshStyles恢复共享来源样式。原始几何包围盒保持，旧文件迁移不捏造有限范围。当前原生导入尚未接入新的范围检查器，所以PCB显示故障仍未修复；完整回归、真实窗口像素、模型和性能不由这批专项代验。
 
 [PCB修复源码接收](../capability-evidence/diagnostics/af-final87/sdk-pcb-repair-source-reception-verification.json)已独立核对3734份归档文件，其中469份Generator源码。下一步须将精确修复叠加到完整unit/copy基线，经过生成器、原生和消费者验证后再接入应用；生产依赖仍为Preview.91。SDK会话上一轮因额度停止，根会话接手已维护的生成流程，资源独占重新登记。当前清理Plan被手动锁在扫描前拒绝，未删除。A–F仍未完成。

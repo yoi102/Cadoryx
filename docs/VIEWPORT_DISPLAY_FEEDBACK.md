@@ -28,6 +28,10 @@
 
 ## 本轮验证边界与后续验收
 
+[修正后的完整Generator双配置](../capability-evidence/diagnostics/af-final87/sdk-pcb-generator-both516-verification.json)已实际通过：各516/516、零失败/跳过、零编译警告/错误。根独立核对原516名称/次数、全部TRX定义/执行/入口和实际测试DLL，以及两份冻结的469项Generator与测试源码。该阶段已完成，不代表正常生成、原生9/6、PCB画面或完整SDK资格通过；SDK继续执行这些门禁。
+
+[首轮实际Generator失败](../capability-evidence/diagnostics/af-final87/sdk-pcb-generator-first-failure-verification.json)已独立验证：Release编译零警告/错误，516项中514通过、2失败，原先模板哈希未同步被严格保护拒绝；Debug/AST/native尚未运行。失败来源和TRX保留。[维护契约最小修复](../capability-evidence/diagnostics/af-final87/sdk-pcb-template-admission-source-verification.json)只更新owned mesh那一行的模板摘要，历史来源摘要与原516项测试源码保持；13项freezer加6项源码/facade检查通过。新scope003使用新pf2来源，重新执行完整516两配置后再推进，不修改原失败来源。
+
 [新版修复源码独立接收](../capability-evidence/diagnostics/af-final87/sdk-pcb-free-flag-source-reception-verification.json)核对3736份归档，按原完整unit/copy基线重建3746份候选来源，原419份清单内生成文件、profile和reader保持。15项源码工具测试通过。网格检查已改用located/oriented形状值列表，避免`TopoDS_Builder::Add`修改共享`Free`标志；原7项原生策略保留，新增共享状态/位置和自由边缓存2项反例。这里记录的是源码接收，9项原生策略、6类bounds C ABI、3项managed bounds及原完整unit/copy交付仍须实际执行。新scope002已明确交给SDK独占重作业；不启动可见窗口/输入，准备好后先提示用户。生产未切包。
 
 当前[004检查点](../capability-evidence/diagnostics/af-final87/direct-viewport004-checkpoint-verification.json)的1708源码和14个精确local91包已独立核对；全部54项目Release/Debug编译零警告/错误，各7506项发现保留原7496，各526项专项通过、零失败/跳过，保留原437。004新增的X-Ray命令测试及7项有限范围/相机/存储测试已执行；不是全量、模型、窗口或PCB显示验收。001/002/003均以源码检查范围完成后被后续来源替代，没有借用004结果声称它们执行了构建。

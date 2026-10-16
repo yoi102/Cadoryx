@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "state": "ROOT_EXACT_TEMPLATE_DIGEST_AMENDMENT_AND19_SOURCE_FIXTURES_VERIFIED_ONLY",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-admission-source-001\\verification.json",
+    "sha256": "3928F1F3E7253E32DC7CF0A83EC34397ABA7977BD5372A475A7512B293BD419E"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-admission-source-001\\qualification.json",
+    "sha256": "408406FDA77C16BE7498FF4C3B7CE20D2088B50FEDF16349379F00F94913B2BC"
+  },
+  "sourceTests": 19,
+  "originalGenerator516Unchanged": true,
+  "executionScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\pcb-generated-repair-execution-grant-003.json",
+    "sha256": "946BEBB76772C3AE6C0A1CBB407B0CB2086FE5075DEC1351398AC8B7BFF82AA6"
+  },
+  "newProductRetry": "NOT RUN at source review checkpoint; separate SDK scope003 now authorized",
+  "cleanup": "Plan refused before scan/manual lock; no deletion",
+  "AFComplete": false
+}

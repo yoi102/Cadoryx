@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "state": "ROOT_NEW7492_SOURCE_BYTES_AND_ACTUAL_GENERATOR516_FAIL2_VERIFIED",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-generator-first-001\\verification.json",
+    "sha256": "7CA46E837C9C1FCBFCB8FD4E96A56CFF3EE288132BEE657808AB115FCCF8A103"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-generator-first-001\\qualification.json",
+    "sha256": "F6398751B0E0700C1AABBF2B4810EDA8402784D34F2005423188B27A18503DCD"
+  },
+  "releaseBuild": 0,
+  "generator": {
+    "total": 516,
+    "passed": 514,
+    "failed": 2,
+    "skipped": 0
+  },
+  "debugASTNativeRuntime": false,
+  "AFComplete": false
+}
