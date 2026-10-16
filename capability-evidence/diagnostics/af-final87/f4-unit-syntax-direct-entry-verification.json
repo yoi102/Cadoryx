@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "state": "DIRECT_G_UNIT_DECLARATION_ENTRY_CHECKPOINT_INDEPENDENTLY_VERIFIED",
+  "runId": "af-f4-unit-syntax-001",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit-syntax-001\\unit-syntax-verification.json",
+    "sha256": "DF180EEBAEDE169AE10ECF436268B88F1F7BEAF1A98749D304B14BF3DF78B0C5"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit-syntax-001\\qualification.json",
+    "sha256": "9D7E04A1ABE894602308ADD740E51A95DD5D4C6DEB9C20CD6FBF19EEBC568DFD"
+  },
+  "guards": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit-syntax-001\\guard-verification.json",
+    "sha256": "267ACE3CA279BC660FEF8802B19D40741C6BA299A041CEF8B2D7B64E4A078F50"
+  },
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-f4-unit-syntax-001.json",
+    "sha256": "8323BE5B7BCB34EDBD913B24DCCDC993D7E7F8C28C646864C1C94A6343F13099"
+  },
+  "testsPassed": 10,
+  "originalFiles": 3,
+  "overwriteRefusals": 3,
+  "entryGuards": 5,
+  "retainedReplayRefs": 34,
+  "controlSourceArchiveTiming": "Copied after actual run and matched the exact pre-execution helper hash; not claimed to precede execution",
+  "cleanup": {
+    "planLog": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit-syntax-001\\checkpoint-cleanup.log",
+      "sha256": "7000561039F5E111A39BBC8C93D92AB1E5C0B05B2F152D8CEC69AD2BD586005F"
+    },
+    "result": "MANUAL_LOCK_REFUSED_BEFORE_SCAN",
+    "verify": false,
+    "apply": false,
+    "deleted": false
+  },
+  "scope": "Python declaration observer only; no geometry/context correspondence, native or external CAD acceptance",
+  "current005FrozenSourceContainsThisTool": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

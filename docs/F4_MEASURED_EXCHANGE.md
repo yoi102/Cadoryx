@@ -1,5 +1,7 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 [G盘单位检查入口验收](../capability-evidence/diagnostics/af-final87/f4-unit-syntax-direct-entry-verification.json)已完成独立登记的Python工具范围：十项测试、三份原始单位声明、三次拒绝覆盖及五个入口保护全部通过。`verify_unit_syntax.py`现只转发到`direct_unit_syntax.py`，必须显式指定新登记的run ID，默认只Plan；五份输入冻结到G盘，输出和临时目录也在G盘，日志/收据单独保留。没有访问旧artifacts，也没有编译、原生或外部CAD执行。这是当前005冻结之后的工具修订，不属于005的.NET回归资格。固定清理Plan仍被手动锁在扫描前拒绝，没有删除。重放用法见[工具说明](../tools/ExchangeOccurrenceProbe/README.md)。
+
 2026-10-16 [整实体缩放API只读核对](../capability-evidence/diagnostics/af-final87/sdk-uniform-scale-api-source-review.json)独立核对exact91十三包的DLL字节及离线PE结果：53034个公开方法、零签名解码错误，未加载SDK/原生程序集。已有`Transform3dOperations.SetScale`数值操作和`BRepToolsTrsfModification`构造器，但没有找到已资格、可控制的值/factor到whole-solid变换闭合路径；旧history/XDE拒绝scale的契约保持，Viewer返回的变换不当作单位工厂。九份冻结/接收源pin均保持；当前工作区五份原字节相同、四份仅CRLF/LF不同，首个raw断言失败和双套摘要另存，不把换行等价说成字节相同。
 
 [新的维护源码范围](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-scope.json)已交给SDK会话：在生成器contract/emitter/templates/facade/tests新增Modeling支持桥`ShapeValueTransforms.ApplyCopy(Shape, Values.Transform3d)`，复用受检96字节值投影和已有CO构造，显式copyGeom=true/copyMesh=false，独立所有权及失败原子发布。**当前只授权维护源码，不授权AST/生成/编译/运行/打包或应用切换**；原完整unit范围不变。后续实际单位/整实体、原BRep与mesh保持、生命周期、错误、API/ABI、Main/Cold双配置及14本地包/公开消费者仍须通过，新F4还须实际证明坐标单位后再在canonical mm做双向差集。原unknown夹具和1e-7原生坐标材料门禁保持，源码计划不算新API交付或F4完成。
