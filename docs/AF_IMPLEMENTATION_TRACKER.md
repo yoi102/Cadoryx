@@ -14,7 +14,7 @@
 
 ## 完成条件与证据
 
-当前G物理候选 `af-current-001` 已完成固定401两配置生产solution及54项目构建，零警告/错误，实际发现各7430；非延期全量各7406正在运行，不能预写通过。14项存储守卫在实际空闲窗口全部通过；此前SDK作业活跃时6个初始化夹具因进程守卫拒绝的记录保留，守卫未放松。源码与运行输入不覆盖旧artifacts，见[当前构建发现](../capability-evidence/diagnostics/af-final87/direct-current54-build-discovery.json)。
+当前G物理候选 `af-current-001` 已完成固定401两配置生产solution及54项目构建，零警告/错误，实际发现各7430；[Release非延期全量7406/7406](../capability-evidence/diagnostics/af-final87/direct-current54-release-verification.json)已自然结束并独立核对真实TRX/退出码/日志及actual62，Debug仍在原协调作业运行，不能预写两配置通过。14项存储守卫在实际空闲窗口全部通过；此前SDK作业活跃时6个初始化夹具因进程守卫拒绝的记录保留，守卫未放松。源码与运行输入不覆盖旧artifacts，见[当前构建发现](../capability-evidence/diagnostics/af-final87/direct-current54-build-discovery.json)。
 
 每项按[原规划第5节](CAD_PRODUCT_GAPS.md#5-每个新-cad-功能怎样算做完)分别证明数据/几何、可操作、原子文档一致、持久化、输出和对应实测。第4节范围没有缩小；P2研究方向也不能混充已完成工具。
 

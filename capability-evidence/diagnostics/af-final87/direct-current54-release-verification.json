@@ -1,0 +1,23 @@
+{
+  "state": "RELEASE7406_ACTUAL_TRX_NATIVE62_VERIFIED_DEBUG_PENDING",
+  "runId": "af-current-001",
+  "configuration": "Release",
+  "passed": 7406,
+  "failed": 0,
+  "skipped": 0,
+  "originalExact24DeferredNotPassed": true,
+  "trx": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\FullRegression\\Release\\runtime.trx",
+    "sha256": "F2C2B8790EEE2B5FCB011C1D5347ACD9B31C63285B7EB0BF063F868FBFF02D9D"
+  },
+  "native": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\FullRegression\\full-Release-actual-native.json",
+    "sha256": "19562E1335CACF810AAF27B43A7E42A27A76760EF14F4FBD3A266A73EACA4B1D"
+  },
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\FullRegression\\full-Release-exit.json",
+    "sha256": "360189E7716C7E2FF87421C3321FCD65D4A7ED1CD78D35983A54E672274B4D09"
+  },
+  "bothConfigurationsComplete": false,
+  "AFComplete": false
+}

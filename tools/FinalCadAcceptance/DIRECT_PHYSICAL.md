@@ -45,3 +45,19 @@ Build用恢复的官方固定10.0.401，仅locked restore，生产solution及54�
 各阶段独立保存命令、PID、日志SHA和退出码；失败没有成功汇总。本入口不执行桌面键鼠，不启动真实模型供应商，也不代验窗口/IME/性能/交换或A–F。实际检查点补充真实重放回执、按范围Complete，再调用固定工具Plan（至少保留4个）；手动锁仍在扫描前阻止清理，不能绕过Apply。解锁后依然按Plan→核对→Verify→显式Apply，只删登记旧build，输入与证据保留；重放需重新恢复/编译。
 
 独立auditor逐一重查完整阶段、固定编译器、日志字节、TRX名称/次数/计数器、原精确24未执行、实际62模块及应用/测试SDK载荷与共享DLL。尚未终态时拒绝生成通过文件，继续观察原作业，不重启。11个微小数据夹具覆盖替换/重复/跳过用例、伪造计数、重复testId、外国DLL路径、加载子集及二进制篡改拒绝；这些只验证元数据工具，不是CAD原生功能通过。
+
+## 原八轮实际模型复测
+
+`run-direct-provider.ps1` 复用上述已完成完整回归的冻结Release raw-provider；不重新编译，也不改原三份模型任务源码。Plan可在父回归期间运行，不发模型请求。Run需新的独立登记RunId和SDK明确包含`Provider`阶段的实际返还；Build/Discover/FullRegression返还不能用于模型请求。父完整回归缺少真实终态或独立审计失败时，Run在任何模型请求前停止。
+
+```powershell
+./tools/FinalCadAcceptance/run-direct-provider.ps1 -ParentRunId af-current-001 -RunId af-provider-001 -Mode Plan
+# 父候选已独立审计、SDK已明确返还Provider阶段且实际消费者空闲后：
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-provider-001 -Family af-provider -DirectPhysical
+./tools/FinalCadAcceptance/run-direct-provider.ps1 -ParentRunId af-current-001 -RunId af-provider-001 -Mode Run -SdkReturnPath $providerReceipt -SdkReturnSha256 $providerSha
+python -B ./tools/FinalCadAcceptance/audit_direct_provider.py --run-id af-provider-001 --save
+```
+
+保持原LMStudio `prism-ml/bonsai-27b@q1_0`、127.0.0.1:15630、8192上下文、1024输出、16工具轮及每轮4分钟，drawing/workspace各8轮顺序执行。实际失败保留，独立的第二场景继续；不能把缺失原生观测或原始响应计为通过。旧Program默认历史场景的3分钟与本次drawing/workspace各自的4分钟不同，入口只选择后两者。
+
+每次记录实际加载62路径/哈希、进程/日志终态、原始HTTP与类型化客户端失败、资产释放和输出文件SHA。独立auditor另核对父回归、共享生产DLL、完整13/62、精确Provider返还、实际请求及推理恢复能力观察。8个轻量元数据测试覆盖部分轮数冒充通过、退出码/资产/模型/预算变化、HTTP截断、双重结果与无能力证据的恢复拒绝；这些不代表真实模型已运行或F批通过。所有结果保存`.local/evidence/<run>`，临时文件用G盘persistent；清理锁继续保留。
