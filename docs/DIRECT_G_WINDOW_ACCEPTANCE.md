@@ -1,5 +1,7 @@
 # G 盘 D6 / From 窗口验收入口
 
+2026-10-16最新来源：[005后续准备核对](../capability-evidence/diagnostics/af-final87/direct-current005-followup-source-verification.json)已将`af-window-hosts-005`、`af-recovery-003`、`af-d6-fixtures-004`及`af-d6-window-003`绑定到`af-current-005`，原13个输入、恢复24/主壳36、38/29条审计断言、D6有序36及原预算保持。四份准备和对应Plan均只核对来源，没有编译、生成六个D6模型或运行窗口。005完整回归仍在运行；独立From005必须等本轮真实Release终态和两个实际`span.cadoryx`，不能借用004文件。下面003/004记录保留其原父候选范围。
+
 当前004来源见[独立记录](../capability-evidence/diagnostics/af-final87/direct-current004-from-d6-source-verification.json)：D6使用window002/fixture003/host004/恢复002，From使用host004（`af-from-window-004`）/cases002/恢复002，二者均依赖原Provider004的将来真实终态。Release当前7449已独立通过，Debug全量仍在运行。From两夹具来自本次实际Release的testhost55120，仍各名`span.cadoryx`，曲面种类独立存储。新36+36仅source/Plan通过，未编译宿主、未生成D6六模型、未输入或启动窗口，原解析27与BSpline扩展控制继续未验。以下current003准备为保留的前轮来源，不作为本候选运行资格。
 
 2026-10-16：入口源码和元数据守卫已验证，**实际窗口尚未运行**。A–F仍未完成。用户正在手动删除旧 `artifacts`；这些入口不访问旧目录，不建立联接，不解除手动清理锁。构建使用 `G:\proCache\Cadoryx\runs`，持久输入使用 G 盘 `inputs`，证据使用仓库 `.local/evidence`。

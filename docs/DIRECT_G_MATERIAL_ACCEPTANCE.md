@@ -1,5 +1,7 @@
 # G 盘材质验收入口
 
+2026-10-16最新来源：[005后续准备核对](../capability-evidence/diagnostics/af-final87/direct-current005-followup-source-verification.json)已将`af-material-hosts-003`、`af-material-renderer-004`、`af-material-ui-002`绑定到当前005及`af-provider-005`/`af-recovery-003`；选择器继续使用精确`af-material-picker-001`输入。原82项/346张480×320、完整71条UI断言和六主题保持，两配置renderer Plan及UI Plan只验证来源。005尚无完整回归终态，host未编译，原模型、渲染和真实UI均未运行。下面003/004的记录只证明其当时准备范围，不能当作005执行结果。
+
 2026-10-16：已准备入口源码、Plan及审计边界检查，**尚未编译或运行材质验收**。A–F未完成。旧`artifacts`正在由用户手动删除，保持清理锁，不访问该目录，不创建联接。源码在G盘`inputs`，编译输出在`G:\proCache\Cadoryx\runs\<run>\build`，失败、截图和重放证据持久保留在仓库`.local/evidence`。
 
 `af-material-hosts-001`固定原82项观察器及只读生产面板观察器的10份输入。原553行源码和props按原SHA恢复，当前91投影仅替换三处SDK身份/说明字面值，逆投影逐字节还原。父候选为`af-current-003`，其两配置完整回归各7439通过；后续原模型003工程图2/8、工作区5/8均失败，保留失败，不以材质验收替代F的模型门禁。

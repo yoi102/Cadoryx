@@ -13,7 +13,7 @@
 | author修复完整回归 | `af-current-005`精确重放006源码；[双配置构建和发现](../capability-evidence/diagnostics/af-final87/direct-current005-build-discovery-verification.json)独立确认全部54均零警告/错误、各7496发现，原7473完整+23，仅排原精确24，各预期执行7472。[Release实际已启动](../capability-evidence/diagnostics/af-final87/direct-current005-full-started.json)，Debug由同一协调进程顺序执行 | 尚无完整测试终态；保持Active，不重启现有session65888，不提前登记Passed。SDK持轻量状态，实际审计和正式返还后才能恢复重作业 |
 | 最新修复与完整回归 | `af-current-004` 生产/全部54项目双配置均零警告/错误；各发现7473，仅排原精确24，Release、Debug **各7449/7449**，零失败/跳过，均自然退出0且独立审计 | 仅Build/Discover/FullRegression登记Completed Passed，105重放引用保留；消费者0后已正式返还。模型004已按独立结果记录，窗口、性能和完整交换仍须实际验收 |
 | 工程图与工作区 AI | 最新模型004已实际终态并独立审计：工程图 **2/8失败**、工作区 **8/8通过**，关闭资产均0；整体Completed Failed。嵌套参数反馈修复已通过006双配置编译与专项各435/435 | 原七次重复缺少根`authorJson.kind`的错误须在实际模型复验；005完整回归进行中，原8192/1024/16/4分钟、各8轮模型复验仍未运行，专项通过不证明模型会正确修复参数 |
-| 当前窗口/材质 | 恢复24、主壳36、D6 36、独立From36、材质82及完整材质UI的来源和执行入口已准备 | 后续host尚未编译，矩阵尚未运行；材质346整图与picker/六主题/保存重开仍待实际验收。源码或元数据检查不计窗口通过 |
+| 当前窗口/材质 | 005的恢复24、主壳36、D6原36、材质82/346及完整UI71条断言已重新冻结并核对；七份准备/十个Plan均只做来源验证。004独立From36来源保留 | 005独立From36需等待实际Release终态及其两个产品生成文件。后续host尚未编译，矩阵尚未运行；材质整图与picker/六主题/保存重开仍待实际验收。源码或元数据检查不计窗口通过 |
 | 大模型性能 | 原 MiniPC3 输入已在 G 盘持久保存；直接2×20周期及生产打开2次的入口已准备 | 当前载荷尚未运行；保留6482ms目标、1800/900秒期限、原完整PNG条件，正确性和性能目标分列 |
 | 解析 From 与交换 | 生产仍锁定 OcctSharp Preview.91 / ABI1.123 / bridge0.138.0。原解析From27未重验；F4实际外部往返存在PMI损失、层级变化 | 合格的原始BSpline owner/投影API、作者单位setter包、应用接入与原生命周期验证；完整单位/身份/样式/PMI互操作仍未证明 |
 
@@ -22,6 +22,8 @@
 [模型004实际结果](../capability-evidence/diagnostics/af-final87/direct-provider004-verification.json)与[工程图失败分析](../capability-evidence/diagnostics/af-final87/direct-provider004-failure-analysis.json)保留95次真实请求/响应及实际工具回执。view3054、dimension2261字符contract已完整进入typed/wire请求；当前七次创建拒绝不能归因于契约截断，其他尺寸字段与原生创建尚未验证。
 
 [嵌套author字段反馈源码](../capability-evidence/diagnostics/af-final87/drawing-author-field-source-verification.json)已补codec-owned JSON Pointer和缺失字段合同，保留原ArgumentException类型/消息与身份/所有者守卫顺序。下一次HTTP参数提示只在当前轮成功契约、明确调用类型、原始JSON实际缺字段三者一致时启用，不读取附带schema来补值。006实际发现及执行确认新增9方法/23行并入原F协议partial类，原20类清单和旧断言不变，两配置各435/435；1701冻结源码、固定401编译器、精确91包均核对。[登记与返还](../capability-evidence/diagnostics/af-final87/direct-feedback006-checkpoint-verification.json)保留135重放引用，登记Completed Passed仅限Build/Focused；**完整回归正由同源005执行，原模型仍未复验**，当前实际模型结论仍是004工程图2/8失败、工作区8/8通过。
+
+[005后续来源核对](../capability-evidence/diagnostics/af-final87/direct-current005-followup-source-verification.json)保留13个host输入、恢复38/主壳29条原AST断言、D6原有序36矩阵/四个夹具输入、材质原82/346及完整UI71条断言/六主题，全部绑定005。七份准备记录与十个Plan均未编译或启动新的模型/窗口/原生作业；恢复30/900秒、D6 30/300秒、材质UI60秒/30分钟预算保持。辅助Plan收集器曾误把两条JSON记录当单条解析，失败及前两份实际exit0输出保留；修正后的收集器只继续余下八个Plan，独立审计完整解码全部记录，没有重跑或覆盖既有输出。From005不借用004产物，须等实际Release产品夹具。
 
 ## 六批原范围与剩余工作
 
@@ -41,7 +43,7 @@
 
 1. 已完成当前004两配置完整审计、105重放引用、准确范围登记及正式返还；本项作为后续入口前置，不代替以下实际任务。
 2. `af-provider-004`已实际完成并独立审计，整体登记Failed后正式返还资源；工作区8/8，工程图2/8。嵌套author字段反馈修复已通过006双配置专项；[新完整候选005来源](../capability-evidence/diagnostics/af-final87/direct-current005-source-verification.json)已逐字节核对1701源/4生成输入/54项目，与006一致。先完成其完整回归后再按原预算复验模型，不增加轮数、代填身份或自动执行未请求动作；准备来源不计编译通过。
-3. 当前SDK已获下述独立完整单位scope，根先source/light；另取准确返还后构建当前host，运行恢复24/主壳36、D6夹具与窗口36、独立From36、材质82/346及完整材质UI。实际桌面输入开始前提示用户；整图复查与物理输入结论另列。
+3. 当前005完整回归持有准确资源范围，SDK保持source/light，完整单位scope保留。005真实终态及独立审计后协调正式返还，再另取准确范围构建上述当前host，运行恢复24/主壳36、D6夹具与窗口36、独立From36、材质82/346及完整材质UI。实际桌面输入开始前提示用户；整图复查与物理输入结论另列。
 4. 运行原MiniPC直接性能2×20与生产打开2次，报告实测分段时间、完整图像、资源/生命周期正确性及是否达到目标。
 5. 通过现有SDK会话完成所需生成器封装、真实原生/管理资格和准确本地包，再独立接入原解析From27、F4作者单位与交换验证。生产仍91，未通过的新包不接入，不手改生成输出或增加应用PInvoke。
 6. 对照[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)逐项补齐B/C/E及F剩余行为；不以以上代表性测试、历史子批或SDK组件通过代替A–F完成。

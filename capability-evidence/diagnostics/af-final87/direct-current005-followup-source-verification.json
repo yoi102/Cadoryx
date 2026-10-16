@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "state": "CURRENT005_FOLLOWUP_ORIGINAL_SOURCES_AND_TEN_PLANS_VERIFIED_NOT_RUNTIME",
+  "parentRunId": "af-current-005",
+  "preparations": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-005\\host-preparation.json",
+      "sha256": "CD3E9A99F4A336F4C565600339088367C5E21E227C699756921AA893D6614255"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-recovery-003\\recovery-preparation.json",
+      "sha256": "5342B333108E92EC882C39D46B3DF09B665853494161B4C738D5A9720039652A"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-004\\fixture-source-preparation.json",
+      "sha256": "76865926A0E5812378EB575BA0CFF9B171B7D54227AD281BD165ACB4514088ED"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-window-003\\window-preparation.json",
+      "sha256": "613F8A992AD978F39BD8F68BF10F8AA0AA2A708FA1FAF8B6ECC735D48A2353D2"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-hosts-003\\material-source-preparation.json",
+      "sha256": "703E9AB7C206FE380E71D719AE73F34C6D6031D68F4520B52A96C932261C89DC"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-004\\material-run-preparation.json",
+      "sha256": "87A5DAA67F733FEB0236489632E6CB69A93C45F1E35C566C91E3CDF5BE6D86DF"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-002\\material-ui-preparation.json",
+      "sha256": "1DA25871F71451FC33BC48A6D285E5839BA3426148D0BB207A88CADAC4AED5C8"
+    }
+  ],
+  "plans": [
+    {
+      "runId": "af-provider-005",
+      "plan": "both",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-005\\source-plan-both.json",
+        "sha256": "0E2F052E231EB24F7943FED01DFB8A490FD947864353F1485C0DDC29EF91ED04"
+      },
+      "jsonRecordsDecoded": 1,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-window-hosts-005",
+      "plan": "hosts",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-window-hosts-005\\source-plan-hosts.json",
+        "sha256": "9A8EED4108FD5A04741EE66CD292A377B411BF5CCAF775A9DDF92FB8378C695A"
+      },
+      "jsonRecordsDecoded": 2,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-recovery-003",
+      "plan": "recovery24",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-recovery-003\\source-plan-recovery24.json",
+        "sha256": "80FDBBAF6A761B1B02ACA36A2E957B85BBCA5906707F8FD02F9F0A422FAB7A44"
+      },
+      "jsonRecordsDecoded": 1,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-recovery-003",
+      "plan": "main36",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-recovery-003\\source-plan-main36.json",
+        "sha256": "A5CB18D20CEE004218821D288CBF3A8AFE853D5019697626CC6EAE0EA8810D30"
+      },
+      "jsonRecordsDecoded": 1,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-d6-fixtures-004",
+      "plan": "fixtures",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-fixtures-004\\source-plan-fixtures.json",
+        "sha256": "CCAC96651F658DC4DAC90D937EA090BE4B1A2F7B3F1256A4B42AE3D330895931"
+      },
+      "jsonRecordsDecoded": 2,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-d6-window-003",
+      "plan": "index0",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d6-window-003\\source-plan-index0.json",
+        "sha256": "FB36F09EF1C7B63BB18F078D19A924DB95D7DD20925AD873E84EBD21013A634B"
+      },
+      "jsonRecordsDecoded": 1,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-material-hosts-003",
+      "plan": "hosts",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-hosts-003\\source-plan-hosts.json",
+        "sha256": "5E03A9E0C8DAB4952EE53EE57C43A6626A89AF50CD9E1A7CC0AD645F15A4451E"
+      },
+      "jsonRecordsDecoded": 1,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-material-renderer-004",
+      "plan": "Release",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-004\\source-plan-Release.json",
+        "sha256": "1EB546F0C24D3D2BEB834928362EBC2FB1C98C6BE04BB7B6B20CA4407B699DD6"
+      },
+      "jsonRecordsDecoded": 1,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-material-renderer-004",
+      "plan": "Debug",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-renderer-004\\source-plan-Debug.json",
+        "sha256": "270B178297DCAC45922B1672FECE58BEF67F76A945E0BFF74C3732FC654256FA"
+      },
+      "jsonRecordsDecoded": 1,
+      "compilerOrRuntimeStarted": false
+    },
+    {
+      "runId": "af-material-ui-002",
+      "plan": "ui",
+      "output": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-material-ui-002\\source-plan-ui.json",
+        "sha256": "501ADAE66B890D473315F7C729D191E7C181F5B8442C71E5FACACEB81D1347CC"
+      },
+      "jsonRecordsDecoded": 1,
+      "compilerOrRuntimeStarted": false
+    }
+  ],
+  "hostInputs": 13,
+  "recoveryCases": 24,
+  "mainCases": 36,
+  "recoveryAssertions": [
+    38,
+    29
+  ],
+  "d6OriginalOrderedCases": 36,
+  "d6FixturesGenerated": false,
+  "materialCases": 82,
+  "materialFrames": 346,
+  "materialFrameSize": [
+    480,
+    320
+  ],
+  "materialUiAssertions": 71,
+  "materialUiThemes": 6,
+  "from36Preparation": "NOT STARTED: needs actual current005 Release terminal and its two product-generated span.cadoryx files; original004 preparation preserved",
+  "providerExecuted": false,
+  "hostBuildsExecuted": false,
+  "windowMaterialPerformanceExecuted": false,
+  "driverFailure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\followup-source-001\\driver-failure.json",
+    "sha256": "395B3852F6772A14A58988408801BD181785523B6E078D0C71AA6C5DBC433D13"
+  },
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
