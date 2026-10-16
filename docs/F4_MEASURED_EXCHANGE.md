@@ -1,5 +1,7 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 [联合Main/Cold源码独立接收](../capability-evidence/diagnostics/af-final87/sdk-unit-shape-copy-main-cold-source-reception.json)已核对3713份canonical archive来源与u7/u8全部7448实际文件，3724/3724清单相同，两既有overlay及7原Runtime/4新增测试来源逐字节保持，无额外文件或联接。本次只接收源码，没有生成/编译/原生/Runtime/新包或生产切换资格；身份仍UNASSIGNED。旧u5/u6及冻结93重叠核对仍保留其原收据范围。先完成Provider005原模型复验，再另立联合SDK完整范围，F4消费者实际运行仍在后面。
+
 2026-10-16 [消费者第二版源码复核](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source2-verification.json)根据SDK只读审查修正四处：每次、每个方向的Cut都使用两份新的独立几何副本，归一化基线不进入Boolean，源与基线BRep均前后核对；自由根非identity直接NotComparable，不猜绝对world位置；实际相对/绝对收敛估计保留，未收敛或跨阈值为NotComparable，估计不当作几何误差严谨上界；新copy加入持有列表失败即释放。增加反序配对控制至15个几何控制，另有4个匹配分类/3个数值筛查检查，**均NOT RUN**；placed-free-root和nested真实文档控制也未跑。新源码仅G盘冻结后语法零诊断，原001冻结初稿及审查发现保留，原`MaterialComparison.cs`字节保持。当前源码资格不是新API、数值或F4通过。
 
 2026-10-16 [整实体变换桥源码接收](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-reception.json)独立核对19份维护源码、8份stager输入和4份追加测试文件；45d87e3c归档3707文件、Generator464文件、原3024份继承代码LF摘要保持，四份overlay（含CMake）与提交原字节相同。静态检查覆盖受检值投影、copyGeom/copyMesh、IsDone/非空、最后发布及SafeHandle释放路径。原unit21/64及既有范围不缩减；六个Generator方法、七个managed用例、十个native用例均未实际运行。只允许新的Main/Cold源码组合冻结，联合AST/生成/构建/运行/打包尚未授权；生产仍91。
