@@ -1,6 +1,6 @@
 # 产物存储与固定清理工具
 
-后续产物物理存放在 **`G:\proCache\Cadoryx`**，配置见仓库根 `artifact-storage.json`。仓库中的 `artifacts` 是指向该目录的受控 Windows 目录联接，兼容旧脚本。G 盘不可用或联接错误时停止，禁止退回 C 盘创建普通目录。每个 checkout 使用独立缓存，所有权标记绑定仓库绝对路径。OcctSharp 使用自己的 G 盘目录，由其工具管理。
+后续产物物理存放在 **`G:\proCache\Cadoryx`**，配置见仓库根 `artifact-storage.json`。当前手动清理期间直接使用该物理目录，仓库 `artifacts` 尚未建立联接；手动删除结束并核对恢复条件后，才建立兼容旧脚本的受控 Windows 目录联接。G 盘不可用或联接错误时停止，禁止退回 C 盘创建普通目录。每个 checkout 使用独立缓存，所有权标记绑定仓库绝对路径。OcctSharp 使用自己的 G 盘目录，由其工具管理。
 
 需要 **PowerShell 7.4+（pwsh）**。用户仍在手动删除全部旧产物，已明确允许继续任务。手动锁继续保护旧入口并阻止自动清理；现在可以使用独立G盘物理模式构建，完全不访问旧artifacts。真实G物理根已初始化核验，尚未创建仓库联接，也未执行生产删除。恢复步骤见 [存储与恢复说明](../../docs/ARTIFACT_STORAGE.md)。
 

@@ -17,6 +17,54 @@ namespace Cadoryx.Tests;
 [Collection("ModelAgentNativeGates")]
 public sealed class DrawingContractRequestGuideTests
 {
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task ViewAuthorSchemaAndSeparateSubmissionStayCompleteDuringContextCompaction(bool aggressive)
+    {
+        using var contract = await Query("{\"action\":\"contract\",\"type\":\"view\"}");
+        var receipt = contract.RootElement.GetRawText();
+        Assert.True(receipt.Length > 2400);
+        var call = new AiToolCall("view-contract", "cad_drawing", "{\"action\":\"contract\",\"type\":\"view\"}");
+        var messages = new[] { AiChatMessage.User("Read the view contract, then create one Top view."),
+            AiChatMessage.Assistant(null, [call]), AiChatMessage.Tool(call.Id, receipt) };
+        var context = AgentRequestContextBuilder.Build("Use exact production tools.", messages, [], 8192, aggressive);
+        Assert.Equal(1024, context.MaxOutputTokens);
+        Assert.True(context.EstimatedPromptTokens <= 8192 - 1024 - (aggressive ? 1280 : 640));
+        var retained = Assert.Single(context.Messages, m => m.ToolCallId == call.Id);
+        Assert.Equal(receipt, retained.Content);
+        using var actual = JsonDocument.Parse(retained.Content!);
+        Assert.Equal("create", actual.RootElement.GetProperty("submission").GetProperty("action").GetString());
+        Assert.Equal(contract.RootElement.GetProperty("$defs").GetRawText(), actual.RootElement.GetProperty("$defs").GetRawText());
+    }
+
+    [Fact]
+    public void AnOversizedCompleteContractIsOmittedAsAWholeRatherThanPublishedAsInvalidJson()
+    {
+        var call = new AiToolCall("large-contract", "cad_drawing", "{\"action\":\"contract\",\"type\":\"view\"}");
+        var receipt = JsonSerializer.Serialize(new { success = true, type = "view", authorSchema = new { type = "object" },
+            @submission = new { action = "create" }, note = new string('x', 60000) });
+        using var document = JsonDocument.Parse(receipt);
+        var value = document.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone());
+        value["$defs"] = JsonSerializer.SerializeToElement(new { });
+        receipt = JsonSerializer.Serialize(value);
+        var messages = new[] { AiChatMessage.User("Read the view contract."), AiChatMessage.Assistant(null, [call]), AiChatMessage.Tool(call.Id, receipt) };
+        var context = AgentRequestContextBuilder.Build("Use exact production tools.", messages, [], 8192, aggressive: true);
+        Assert.DoesNotContain(context.Messages, m => m.ToolCallId == call.Id || m.ToolCalls?.Any(c => c.Id == call.Id) == true);
+        Assert.Contains(context.Messages, m => m.Role == AiChatRole.System && m.Content!.Contains("latest complete tool feedback", StringComparison.Ordinal));
+        Assert.True(context.EstimatedPromptTokens <= 8192 - 1024 - 1280);
+    }
+
+    [Theory]
+    [InlineData("cad_document", "{\"action\":\"contract\",\"type\":\"view\"}")]
+    [InlineData("cad_drawing", "{\"action\":\"create\",\"type\":\"view\"}")]
+    [InlineData("cad_drawing", "{\"action\":\"contract\",\"type\":\"sheet\"}")]
+    [InlineData("cad_drawing", "{\"action\":\"contract\",\"type\":\"view\",\"stateId\":\"extra\"}")]
+    [InlineData("cad_drawing", "{\"action\":\"contract\",\"type\":\"view\",\"type\":\"view\"}")]
+    public async Task ContractRetentionCannotBeInferredFromAnotherToolActionTypeOrAmbiguousArguments(string name, string arguments)
+    {
+        using var contract = await Query("{\"action\":\"contract\",\"type\":\"view\"}");
+        Assert.False(AgentDrawingContractReceipt.IsCompleteAuthorContract(contract.RootElement.GetRawText(), new("other", name, arguments)));
+    }
+
     [Fact]
     public async Task EveryAuthorContractExplainsItsSeparateSubmissionWithoutSupplyingAnyIdentity()
     {

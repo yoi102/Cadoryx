@@ -1,0 +1,389 @@
+{
+  "schema": 1,
+  "state": "ACTUAL_PROVIDER002_DRAWING_CONTRACT_TRUNCATION_AND_WORKSPACE_SUCCESS_REVIEWED",
+  "verification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-verification.json",
+    "sha256": "1B10D604DFAD635B99F20D3A20C958D2718FBA7E5CFDB0BBABED951117F7394F"
+  },
+  "successfulOriginalViewContractCharacters": 3054,
+  "successfulOriginalViewContractIncludesSubmission": true,
+  "repeatedSuccessfulViewContractCalls": 12,
+  "truncatedActualRequestReceipts": [
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-009.json",
+        "sha256": "2AAE85D613CE21C1457A3657BDC9A802557FBC5771F83EED3ACB2D5B3958B561"
+      },
+      "toolCallId": "zl79GAjTvS45yaVNwKpfqmMoGyzKmTaM",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-010.json",
+        "sha256": "FA834B3F0F09AFEF6A623FAC441962FBFCCC361D1EA8D16C8D9FC28919F577DE"
+      },
+      "toolCallId": "zl79GAjTvS45yaVNwKpfqmMoGyzKmTaM",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-010.json",
+        "sha256": "FA834B3F0F09AFEF6A623FAC441962FBFCCC361D1EA8D16C8D9FC28919F577DE"
+      },
+      "toolCallId": "8NbN80Gh4rsWOZxhaKdPh4pYt6dDh4Np",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-011.json",
+        "sha256": "61336644FEF7F9B085C2F2DED3157208C9D5EAA44E45D476901C11FC778BE945"
+      },
+      "toolCallId": "zl79GAjTvS45yaVNwKpfqmMoGyzKmTaM",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-011.json",
+        "sha256": "61336644FEF7F9B085C2F2DED3157208C9D5EAA44E45D476901C11FC778BE945"
+      },
+      "toolCallId": "8NbN80Gh4rsWOZxhaKdPh4pYt6dDh4Np",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-011.json",
+        "sha256": "61336644FEF7F9B085C2F2DED3157208C9D5EAA44E45D476901C11FC778BE945"
+      },
+      "toolCallId": "z7C3ywW51Xs0SnXv2kOQj4s00hNTH6DB",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-012.json",
+        "sha256": "584FB35A5DACF45D142312C0AE50B59031E708735505350A9CD9EF5F92EC0A76"
+      },
+      "toolCallId": "8NbN80Gh4rsWOZxhaKdPh4pYt6dDh4Np",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-012.json",
+        "sha256": "584FB35A5DACF45D142312C0AE50B59031E708735505350A9CD9EF5F92EC0A76"
+      },
+      "toolCallId": "z7C3ywW51Xs0SnXv2kOQj4s00hNTH6DB",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-012.json",
+        "sha256": "584FB35A5DACF45D142312C0AE50B59031E708735505350A9CD9EF5F92EC0A76"
+      },
+      "toolCallId": "uiXcC8BWJxeAx8RTrpQrdnYb7pu4GnCj",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-013.json",
+        "sha256": "EDAEAB5322359D2CF4EDBB43B345C6C28EA079A700804730BA139CD46A2E2806"
+      },
+      "toolCallId": "z7C3ywW51Xs0SnXv2kOQj4s00hNTH6DB",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-013.json",
+        "sha256": "EDAEAB5322359D2CF4EDBB43B345C6C28EA079A700804730BA139CD46A2E2806"
+      },
+      "toolCallId": "uiXcC8BWJxeAx8RTrpQrdnYb7pu4GnCj",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-013.json",
+        "sha256": "EDAEAB5322359D2CF4EDBB43B345C6C28EA079A700804730BA139CD46A2E2806"
+      },
+      "toolCallId": "QAnSPk80MuQQKxy2S2tchjKCi0cjJLps",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-014.json",
+        "sha256": "B06823726F4E594986A2682EF335D679DE5AA0E10C1F3E742FAC7BF0D118BC87"
+      },
+      "toolCallId": "uiXcC8BWJxeAx8RTrpQrdnYb7pu4GnCj",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-014.json",
+        "sha256": "B06823726F4E594986A2682EF335D679DE5AA0E10C1F3E742FAC7BF0D118BC87"
+      },
+      "toolCallId": "QAnSPk80MuQQKxy2S2tchjKCi0cjJLps",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-014.json",
+        "sha256": "B06823726F4E594986A2682EF335D679DE5AA0E10C1F3E742FAC7BF0D118BC87"
+      },
+      "toolCallId": "sIKXIlA21BFNIQ9UGfEeMyGa7C9uPNTN",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-015.json",
+        "sha256": "C03DE1E0C030AFC44BCD60B42BECCB2F60828021BFAD7B180CCAB1F7678B8FEF"
+      },
+      "toolCallId": "QAnSPk80MuQQKxy2S2tchjKCi0cjJLps",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-015.json",
+        "sha256": "C03DE1E0C030AFC44BCD60B42BECCB2F60828021BFAD7B180CCAB1F7678B8FEF"
+      },
+      "toolCallId": "sIKXIlA21BFNIQ9UGfEeMyGa7C9uPNTN",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-015.json",
+        "sha256": "C03DE1E0C030AFC44BCD60B42BECCB2F60828021BFAD7B180CCAB1F7678B8FEF"
+      },
+      "toolCallId": "r5psILIhRyJIiTp9LrYvkIuucUIVSxR8",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-016.json",
+        "sha256": "9707EA16BE86A340ED14B850188E8BF41036D88C4032E5A8EB3D1C3036D80AE8"
+      },
+      "toolCallId": "sIKXIlA21BFNIQ9UGfEeMyGa7C9uPNTN",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-016.json",
+        "sha256": "9707EA16BE86A340ED14B850188E8BF41036D88C4032E5A8EB3D1C3036D80AE8"
+      },
+      "toolCallId": "r5psILIhRyJIiTp9LrYvkIuucUIVSxR8",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-016.json",
+        "sha256": "9707EA16BE86A340ED14B850188E8BF41036D88C4032E5A8EB3D1C3036D80AE8"
+      },
+      "toolCallId": "roE8TRr6dmBd5JrSGz8ybOV8yGc9YAEA",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-017.json",
+        "sha256": "AF453B59D195D71831253D45816AB02B5B48E8CC029B6104B1B1124701504E93"
+      },
+      "toolCallId": "r5psILIhRyJIiTp9LrYvkIuucUIVSxR8",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-017.json",
+        "sha256": "AF453B59D195D71831253D45816AB02B5B48E8CC029B6104B1B1124701504E93"
+      },
+      "toolCallId": "roE8TRr6dmBd5JrSGz8ybOV8yGc9YAEA",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-017.json",
+        "sha256": "AF453B59D195D71831253D45816AB02B5B48E8CC029B6104B1B1124701504E93"
+      },
+      "toolCallId": "U5TWOUqqDum1nB11kOrgBzE30UQlrdQV",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-018.json",
+        "sha256": "86BE3A25EF137B1385BEB8E00130A8883B563CF1D2303A36E040DFA0B3E0885C"
+      },
+      "toolCallId": "roE8TRr6dmBd5JrSGz8ybOV8yGc9YAEA",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-018.json",
+        "sha256": "86BE3A25EF137B1385BEB8E00130A8883B563CF1D2303A36E040DFA0B3E0885C"
+      },
+      "toolCallId": "U5TWOUqqDum1nB11kOrgBzE30UQlrdQV",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-018.json",
+        "sha256": "86BE3A25EF137B1385BEB8E00130A8883B563CF1D2303A36E040DFA0B3E0885C"
+      },
+      "toolCallId": "6KmuFWXoahwHXjB8zoYIx6ROzVp6G4tr",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-019.json",
+        "sha256": "E582B8CA4E511EEF2BEE76A17F2EAD22DA535701ADC1DB7E18C3F9B5258D2CEC"
+      },
+      "toolCallId": "U5TWOUqqDum1nB11kOrgBzE30UQlrdQV",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-019.json",
+        "sha256": "E582B8CA4E511EEF2BEE76A17F2EAD22DA535701ADC1DB7E18C3F9B5258D2CEC"
+      },
+      "toolCallId": "6KmuFWXoahwHXjB8zoYIx6ROzVp6G4tr",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-019.json",
+        "sha256": "E582B8CA4E511EEF2BEE76A17F2EAD22DA535701ADC1DB7E18C3F9B5258D2CEC"
+      },
+      "toolCallId": "LtFj6rYjv4s5DPikT9XcYaAogJ3ff92W",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-020.json",
+        "sha256": "F8AE659BB65330C65703BDD60B22FD8C21931BF15237931E9AC2E9443A37B010"
+      },
+      "toolCallId": "6KmuFWXoahwHXjB8zoYIx6ROzVp6G4tr",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-020.json",
+        "sha256": "F8AE659BB65330C65703BDD60B22FD8C21931BF15237931E9AC2E9443A37B010"
+      },
+      "toolCallId": "LtFj6rYjv4s5DPikT9XcYaAogJ3ff92W",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    },
+    {
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-request-020.json",
+        "sha256": "F8AE659BB65330C65703BDD60B22FD8C21931BF15237931E9AC2E9443A37B010"
+      },
+      "toolCallId": "hT5kcr7GLro8kEECN5srXRfVUvWLseRV",
+      "characters": 2400,
+      "submissionIncomplete": true,
+      "submissionKeyPresent": true,
+      "jsonParseFailed": true
+    }
+  ],
+  "finalResponse": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-002\\provider-drawing\\wire-response-020.json",
+    "sha256": "035E7608DFCCB5E03F0552D430851DC987871490783045C4BB74BDCCB92F311B"
+  },
+  "finalToolChoice": "none",
+  "finalStructuredToolCalls": 0,
+  "finalContentContainsToolMarkup": true,
+  "actualFinalRequestTools": 9,
+  "conclusion": "Schema retry restored the full drawing tool schema after success; subsequent actual tool-result prefixes were invalid JSON and cut off the submission envelope (its key may precede the cutoff). This is a reproduced compaction defect, not proof that fixing it will make the model workflow pass.",
+  "sourceFix": "Keep exact paired successful drawing author contracts; existing budget may omit the complete exchange with its warning, never enlarge context or execute arguments.",
+  "sourceFixCompiled": false,
+  "originalPromptsAssertionsAndBudgetsChanged": false,
+  "AFComplete": false
+}

@@ -300,6 +300,9 @@ internal static partial class AgentRequestContextBuilder
             return message;
         }
 
+        if (AgentDrawingContractReceipt.IsCompleteAuthorContract(message.Content, actualCall))
+            return message;
+
         var suffix = "\n[tool result truncated to fit the model context window]";
         return message with
         {

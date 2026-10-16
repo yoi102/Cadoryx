@@ -9,7 +9,7 @@
 | C 参数与重复设计 | C1–C5：表达式、基准、镜像阵列、标准孔/螺纹有本地契约 | 新特征字段关联和当前组合的原子重算、循环/过期/非法值拒绝、旧文件迁移；装配副本/历史/样式边界及依赖故障明确，不能推断逐面继承 |
 | D 常用实体扩展 | D1–D5历史已验；D6/D7及local91 FromUntil已合入 | 当前完整D6 36窗口（历史2/36）；新From36窗口、解析From27和更广终止/起始曲面；扫掠/放样、抽壳/拔模的BRep正反例、参数编辑、后继引用及持久化。实际曲线Near18不能代验全部解析/Far/加权/周期面 |
 | E 复杂建模与装配 | E1–E4历史契约，E5受控删除面历史已合入 | 按G05/G15/G16/G17/G18核对复杂来源、历史回滚及装配失效/奇异/多路径；精确证明缺失时冻结并明确重选，不用近似值写入精确模型，不把局部求解报告为全局唯一 |
-| F 制造与互操作 | F1–F3h工程图、F5a–F5g确定性命令已有本地契约；F4有外部往返实测 | 新恢复源码完整回归后实测仍工程图2/8、工作区6/8失败，参数/schema与工具路由需修复并复测，不扩大16轮。当前交换PMI损失、层级变化及完整几何/样式/单位/身份对应需如实报告和处理。模型变更后图纸/尺寸一致，过期内容不可伪装为当前有效 |
+| F 制造与互操作 | F1–F3h工程图、F5a–F5g确定性命令已有本地契约；F4有外部往返实测 | 当前002模型实测工作区8/8通过、工程图1/8失败；成功契约截断修复及8新测试已纳入两配置402专项，完整回归/模型复验待跑，不扩大16轮。当前交换PMI损失、层级变化及完整几何/样式/单位/身份对应需如实报告和处理。模型变更后图纸/尺寸一致，过期内容不可伪装为当前有效 |
 | G 实机、安装及交付 | 用户明确暂缓 | 不计入本轮完成；不把本地构建当作安装、受信任签名、公开发布或新机器验收 |
 
 ## 完成条件与证据
@@ -20,9 +20,9 @@
 
 候选21两配置各7334/7334与曲线生命周期各18/18已独立核对。新增恢复源码原有两配置各47专项，已纳入新的完整回归；随后[当前001原模型](../capability-evidence/diagnostics/af-final87/direct-current54-provider-verification.json)工程图2/8、工作区6/8均失败，未计完成。SDK92单位writer尚未资格成功，应用仍精确本地91。候选22只是历史构建/发现记录。用户仍在手动删除旧产物，独立G物理根、local91精确14包及固定401已恢复；按资源交接推进，不访问旧入口，原有一次属性检查例外已修复并保留记录。
 
-后续`af-feedback-001`修复严格参数拒绝后的action/schema重试与原预算内最后一轮收尾：[固定401双配置生产/54项目构建及各394专项](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，新增25场景，actual62/SDK13/共享17生产DLL已核对。仍保留12工具，不注入身份、自动执行或扩大16轮；新源码已通过下述002两配置完整回归，原八轮模型尚未复测，原失败保持，不能计F完成。
+后续`af-feedback-001`修复严格参数拒绝后的action/schema重试与原预算内最后一轮收尾：[固定401双配置生产/54项目构建及各394专项](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，新增25场景，actual62/SDK13/共享17生产DLL已核对。仍保留12工具，不注入身份、自动执行或扩大16轮；新源码已通过下述002两配置完整回归，其后原模型工作区8/8通过、工程图1/8失败，原失败保持，不能计F完成。
 
-上述修复现已进入新完整候选`af-current-002`：[固定401双配置生产/54项目构建与各7455发现](../capability-evidence/diagnostics/af-final87/direct-current002-build-discovery.json)通过，原7430名称/次数保持并新增25；仅排原精确24。[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)均自然退出0并独立核对，零失败/跳过、actual62/SDK13/共享17生产DLL准确；Release40.6765分钟、Debug41.1657分钟，该范围登记Completed Passed，原模型未复测。1655冻结来源的1128生产/测试输入与专项字节相同，不能把旧001全量结果当作002通过。手动锁仍在清理Plan扫描前拒绝，未Apply。
+上述修复现已进入新完整候选`af-current-002`：[固定401双配置生产/54项目构建与各7455发现](../capability-evidence/diagnostics/af-final87/direct-current002-build-discovery.json)通过，原7430名称/次数保持并新增25；仅排原精确24。[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)均自然退出0并独立核对，零失败/跳过、actual62/SDK13/共享17生产DLL准确；Release40.6765分钟、Debug41.1657分钟，该范围登记Completed Passed；其后模型工作区8/8通过、工程图1/8失败，见下方最新实测。1655冻结来源的1128生产/测试输入与专项字节相同，不能把旧001全量结果当作002通过。手动锁仍在清理Plan扫描前拒绝，未Apply。
 
 [解析From检查点](D8_ANALYTIC_FROM_IMPLEMENTATION.md)增加方向图、全域高度顺序/细分、端盖分支证明、原始Form转换、Circle/Ellipse谐波投影和非退化检查。独立G快照af-direct-001以稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误，数学36/36实际通过。生产通用策略接缝已编译，解析实现与SDK消费草稿仍未接入；不能将数学通过计作原27原生生命周期通过，也不能并入原STEP延期24项。
 
@@ -37,6 +37,10 @@
 [D6夹具恢复准备](../capability-evidence/diagnostics/af-final87/direct-d6-fixture-source-verification.json)找到受版本控制保留的原FixtureWriter源码/项目，两份字节SHA与历史完全相同；平面/球面/柱面正负六夹具的三语言×创建/编辑原36有序矩阵、路由和旧ZIP摘要也已固定。`af-d6-fixtures-001`冻结4输入，8源身份/矩阵变异检查通过；尚未编译或生成新文件，旧ZIP字节未恢复。新FixtureBuild/FixtureRun入口及build/runtime独立审计器已实现，须按新run/stage明确返还后运行原生成器，记录新文件摘要而不继承旧PASS。新[From002准备](../capability-evidence/diagnostics/af-final87/direct-current002-from36-source-verification.json)来自本次Release7431实际2夹具，保持原From36源码字节和30/300秒；未编译或运行窗口。
 
 唯一测试延期是[原严格STEP精确24项](../capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json)，不执行、不记通过，不扩大到其他交换失败。原中断、取消、超时、模型截断和性能失败保留各自来源；新的通过不能改写旧失败。
+
+[当前002原模型实测](../capability-evidence/diagnostics/af-final87/direct-provider002-verification.json)已自然终态并独立核对：工程图1/8失败、工作区8/8通过，原8192/1024/16/4分钟和提示/断言保持，实际62/SDK13/共享生产DLL匹配、两场景关闭资产均0。整体登记Completed Failed，不计F或A–F完成。[工程图契约截断分析](../capability-evidence/diagnostics/af-final87/direct-provider002-contract-truncation-analysis.json)确认成功view契约3054字符被aggressive上下文截为2400字符非法JSON，submission在requiredArguments内部截断，随后12次成功重复contract。schema在成功后已恢复，不能归因于仍锁定contract。最后choice=none的响应为纯文本tool markup，结构化tool_calls为空，未执行创建。
+
+契约完整保留修复`af-feedback-002`已冻结1670来源/54项目，固定401生产/full54两配置构建均零警告/错误，[契约保留专项两配置402/402](../capability-evidence/diagnostics/af-final87/direct-feedback002-contract-retention-verification.json)独立通过，原394+新增8、actual62/SDK13/共享17已核对。仅此范围登记Completed Passed；未重跑新修复的完整回归或原模型，不计F完成。65锁/4配置及14精确包引用保留，重放需恢复/编译，清理Plan仍在手动锁扫描前拒绝。
 
 ## 历史与清理
 

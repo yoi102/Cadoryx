@@ -1,10 +1,14 @@
 # F5：动作字段反馈与原供应商接续
 
-2026-10-16 `af-feedback-001`：修复已进入生产协议源码，[固定401两配置专项各394/394](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，生产solution及完整54项目两配置构建均零警告/错误。此次20个类包含新增25个参数重试/收尾场景；共享17个生产DLL、完整SDK13/62及实际加载62模块已独立核对。首次审计误要求显示名唯一，遇到xUnit对19个长参数采用同一截断显示名而拒绝；修正为保持实际名称次数并核对394个不同testId，保留拒绝记录，未重跑或修改实际测试结果。7项元数据篡改夹具通过。当前修复已纳入`af-current-002`[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)并独立核对，两配置实际发现各7455，只有原精确24延期；原八轮模型尚未复测，不能写成F或A–F完成。
+2026-10-16 `af-feedback-001`：修复已进入生产协议源码，[固定401两配置专项各394/394](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，生产solution及完整54项目两配置构建均零警告/错误。此次20个类包含新增25个参数重试/收尾场景；共享17个生产DLL、完整SDK13/62及实际加载62模块已独立核对。首次审计误要求显示名唯一，遇到xUnit对19个长参数采用同一截断显示名而拒绝；修正为保持实际名称次数并核对394个不同testId，保留拒绝记录，未重跑或修改实际测试结果。7项元数据篡改夹具通过。当前修复已纳入`af-current-002`[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)并独立核对，两配置实际发现各7455，只有原精确24延期；其后原八轮模型工作区8/8通过、工程图1/8失败，不能写成F或A–F完成。
 
 原`af-provider-001`工程图第3轮的14次`inspect_sources`缺stateId、多id，工作区第7轮成功open后仍查询直到超16轮。现在drawing参数拒绝附带结构化action/required声明；传输层仅接受当前用户轮中、唯一配对的真实cad_drawing拒绝，且独立确认确有缺字段/多字段后，才把该action的已有allowed/required字段呈现为重试schema。保留所有12工具和原始参数/消息，不注入身份，不替调用者提交命令；成功或其他错误恢复原schema，附件、旧用户轮、歧义ID、未知字段和没有结构性证据的内容不能约束重试。嵌套字段原有验证保持。
 
-在原16次完成预算中，执行过工具批次后将最后一次请求设为`tool_choice=none`，仍带完整工具目录和原输出/上下文限制；不增加请求或轮数。真实最终回答、空回答和违规工具调用分别处理：空回答不伪造成功，后端违规调用在加入会话或执行前拒绝。模型业务断言、原提示和三份原探针源码不变，未完成的业务仍会失败。本次只证明确定性协议/Agent专项；原工程图2/8、工作区6/8失败保留，下一步在SDK明确返还af-provider-002/Provider且实际空闲后，使用已完整回归的002载荷执行原模型实测。
+在原16次完成预算中，执行过工具批次后将最后一次请求设为`tool_choice=none`，仍带完整工具目录和原输出/上下文限制；不增加请求或轮数。真实最终回答、空回答和违规工具调用分别处理：空回答不伪造成功，后端违规调用在加入会话或执行前拒绝。模型业务断言、原提示和三份原探针源码不变，未完成的业务仍会失败。本次只证明确定性协议/Agent专项；原工程图2/8、工作区6/8失败保留，随后002载荷已执行原模型实测，见下方；新契约截断修复已完成新Build/Focused，完整回归及模型复验待跑。
+
+[当前002原模型实测](../capability-evidence/diagnostics/af-final87/direct-provider002-verification.json)已自然终态并独立核对：工程图1/8失败、工作区8/8通过，原8192/1024/16/4分钟和提示/断言保持，实际62/SDK13/共享生产DLL匹配、两场景关闭资产均0。整体登记Completed Failed，不计F或A–F完成。[工程图契约截断分析](../capability-evidence/diagnostics/af-final87/direct-provider002-contract-truncation-analysis.json)确认成功view契约3054字符被aggressive上下文截为2400字符非法JSON，submission在requiredArguments内部截断，随后12次成功重复contract。schema在成功后已恢复，不能归因于仍锁定contract。最后choice=none的响应为纯文本tool markup，结构化tool_calls为空，未执行创建。
+
+新修复仅在实际cad_drawing contract(type)的唯一配对成功author契约上保留完整原文；输入action/type、结果type/success/authorSchema/$defs/submission均需匹配。超预算仍由既有压缩整组省略并发出反馈遗漏标记，不扩大8192/1024/16预算，不修改原提示或伪造业务成功。8项新增测试覆盖实际view契约两种压缩、过大契约整组遗漏及foreign工具/action/type/多字段/重复字段拒绝；现已纳入`af-feedback-002`[契约保留专项两配置402/402](../capability-evidence/diagnostics/af-final87/direct-feedback002-contract-retention-verification.json)，原394保留+新增8，固定401生产/full54两配置构建均零警告/错误，实际62/SDK13/共享17生产DLL已独立核对。新修复的完整回归和原模型实测尚未重跑；原Provider002诚实结论保持。
 
 以下1080及更早段落为历史记录，当前状态见[STATUS](STATUS.md)。
 
