@@ -70,3 +70,18 @@ python -B ./tools/FinalCadAcceptance/prepare-from-window.py G:/proCache/Cadoryx/
 ```
 
 该准备入口独立核对已终态Release的TRX、原精确24延期、日志、实际62，以及每份夹具的真实testhost PID与原产品生命周期结果；只从冻结生产来源生成观察器。实际窗口开始前仍需完整两配置父审计、新SDK资源返还及对应窗口构建资格。两曲面×三语言×确认/取消/关闭×创建/编辑共36项，原D6观察器、断言和30/300秒预算不变；不启动编译、窗口或输入。源码和生成项目在G盘inputs，证据在`.local/evidence`，不得用旧artifacts来源。原产品测试的扩展foreign/revision/edit控制只执行于不带洞的Bezier案例，BSpline字段false记为NOT RUN，不能记为失败或通过。首次准备误将该扩展要求套给BSpline的拒绝记录保留，修正范围判定后才完成准备。
+
+## 固定大模型直接性能入口
+
+`inputs/performance-original/MiniPC3.step` 已从Downloads复制并核对原88,258,425字节及SHA256 `F3773A7F37BD0CB8E717E4BE6F1070A72E5C6E7B2F36F26F9501183DF8C4C68E`。这是持久重放输入，不属于可清理build。
+
+```powershell
+./tools/FinalCadAcceptance/run-direct.ps1 -DirectPhysical -Mode Plan -ParentRunId af-current-001 -ProviderRunId af-provider-001 -RunId af-performance-001
+# 两配置父审计、两模型真实终态审计、新Performance返还及实际空闲后：
+./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-performance-001 -Family af-performance -DirectPhysical
+./tools/FinalCadAcceptance/run-direct.ps1 -DirectPhysical -Mode Run -ParentRunId af-current-001 -ProviderRunId af-provider-001 -RunId af-performance-001 -SdkReturnPath $performanceReceipt -SdkReturnSha256 $performanceSha
+```
+
+原直接benchmark全部14行拒绝/结果断言保留。两次独立进程、各20生命周期、4964可见实例、1185几何/source和双viewport各1个XDE context、6482ms目标及1800s期限不变。正确性PASS与性能目标分列；模型诚实失败不被改记通过，性能仍为独立门禁。新入口钉住实际应用载荷、原62清单、固定401 runtime、进程/终态，临时文件用G盘persistent，结果用`.local/evidence/<run>`。缺失返还或使用FullRegression返还均在应用启动前拒绝。Plan不会启动性能作业。
+
+此入口只恢复直接benchmark。原production-open验证脚本及788×411参考PNG原始字节尚未恢复，已知历史SHA不等于原文件仍在；不伪造恢复记录、不以直接benchmark代替两次真实生产打开、全图比较或物理显示延迟。

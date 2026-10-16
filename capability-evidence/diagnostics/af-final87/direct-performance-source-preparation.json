@@ -1,0 +1,42 @@
+{
+  "state": "DIRECT_FIXED_MODEL_PERSISTENT_G_ENTRY_SOURCE_ONLY_NOT_RUN",
+  "model": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\performance-original\\MiniPC3.step",
+    "sha256": "F3773A7F37BD0CB8E717E4BE6F1070A72E5C6E7B2F36F26F9501183DF8C4C68E"
+  },
+  "inputReceipt": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\performance-original\\input.json",
+    "sha256": "43ABD886510D3C0ABFB7E84EBB552FF4E8CBC2DEB2D6445D2F8997763C7A5D68"
+  },
+  "maintainedSources": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\run-direct.ps1",
+      "sha256": "4D410F1821CA83A9CC2550A9BBF5D4A840500AA453EBDEB43254FD1E33303B1E"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\assert-direct-performance-ready.ps1",
+      "sha256": "CFB1C933B42CD72782F13CD9BCB35EE08D69A1B9B8CDA8748655F7EECF6988E8"
+    }
+  ],
+  "originalRejectionAssertionLinesRetained": 14,
+  "plan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\direct-performance-plan.json",
+    "sha256": "CE7AFFC8B89CE2FEF2D7CC284CB9A202997535374402054961AC0ED24D800688"
+  },
+  "missingReturnGuard": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\direct-performance-no-return-guard.log",
+    "sha256": "AF3844B269BEA0CF8843298A70F0DCD8DA81F44DB49D37DF50744558A68C13E7"
+  },
+  "wrongStageReturnGuard": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-001\\direct-performance-wrong-return-guard.log",
+    "sha256": "FA17E50B1DD4ACB0F4E63C9924505DF875C292FE0DFFD5EA05DAFFBB6A24BE32"
+  },
+  "runs": 2,
+  "cycles": 20,
+  "targetMs": 6482,
+  "deadlineSeconds": 1800,
+  "originalProductionOpenVerifierRecovered": false,
+  "originalExpectedPngBytesRecovered": false,
+  "benchmarkRun": false,
+  "AFComplete": false
+}

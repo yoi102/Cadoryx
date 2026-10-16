@@ -1,14 +1,24 @@
 [CmdletBinding()]
-param([int]$Runs=2,[int]$Cycles=20,[ValidateRange(1,100)][int]$CandidateIteration=3)
+param([int]$Runs=2,[int]$Cycles=20,[ValidateRange(1,100)][int]$CandidateIteration=3,
+ [switch]$DirectPhysical,[ValidateSet('Plan','Run')][string]$Mode='Run',
+ [string]$ParentRunId,[string]$ProviderRunId,[string]$RunId,[string]$SdkReturnPath,[string]$SdkReturnSha256)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $taskRoot='C:/Users/yoiri/source/repos/Cadoryx'
 $taskInput='C:/Users/yoiri/Downloads/MiniPC3.step'
 $taskHash='F3773A7F37BD0CB8E717E4BE6F1070A72E5C6E7B2F36F26F9501183DF8C4C68E'
 $taskPerformanceLabel='direct'
-. (Join-Path $PSScriptRoot 'assert-performance-ready.ps1')
-. (Join-Path $taskRoot 'artifacts/assert-cad-native-consumers-idle-2.ps1')
-$null=Assert-CadNativeConsumersIdle
+if($DirectPhysical){
+ . (Join-Path $PSScriptRoot 'assert-direct-performance-ready.ps1')
+ if($Mode -ceq 'Plan'){return}
+}else{
+ . (Join-Path $taskRoot 'tools/ArtifactRetention/ArtifactStorage.ps1')
+ $null=Assert-CadoryxArtifactStorage $taskRoot
+ if($Mode -ceq 'Plan'){throw 'Plan is available for DirectPhysical mode'}
+ . (Join-Path $PSScriptRoot 'assert-performance-ready.ps1')
+ . (Join-Path $taskRoot 'artifacts/assert-cad-native-consumers-idle-2.ps1')
+ $null=Assert-CadNativeConsumersIdle
+}
 $taskOutput=Join-Path $taskDraft 'performance-direct-1'
 if(Test-Path -LiteralPath $taskOutput){throw 'Choose a new direct benchmark iteration.'}
 if($Runs -ne 2 -or $Cycles -ne 20){throw 'This fixed evidence plan uses two fresh processes and the original twenty cycles.'}
@@ -28,6 +38,11 @@ for($taskRun=1;$taskRun -le $Runs;$taskRun++){
  $taskStart.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
  foreach($taskArg in @('--m6-benchmark',$taskInput,$taskRunOutput,$Cycles.ToString())){$taskStart.ArgumentList.Add($taskArg)}
  $taskProcess=[Diagnostics.Process]::Start($taskStart)
+ if($DirectPhysical){
+  @{pid=$taskProcess.Id;coordinatorPid=$PID;startedUtc=[DateTime]::UtcNow.ToString('o');arguments=@($taskStart.ArgumentList);
+   performanceStartSha256=(Get-FileHash -LiteralPath (Join-Path $taskDraft 'performance-start.json')).Hash}|ConvertTo-Json -Depth 5|
+   Set-Content -LiteralPath (Join-Path $taskRunOutput 'process-start.json')
+ }
  Write-Output ('Direct run '+$taskRun+' PID='+$taskProcess.Id+'; original1800-second deadline; two viewports and20 cycles.')
  $taskDeadline=[DateTime]::UtcNow.AddSeconds(1800)
  $taskNativeRecorded=$false
@@ -66,6 +81,10 @@ for($taskRun=1;$taskRun -le $Runs;$taskRun++){
  }
  finally{
   if(!$taskProcess.HasExited){$taskProcess.Kill($true);$taskProcess.WaitForExit()}
+  if($DirectPhysical){
+   @{pid=$taskProcess.Id;exitCode=$taskProcess.ExitCode;finishedUtc=[DateTime]::UtcNow.ToString('o')}|ConvertTo-Json|
+    Set-Content -LiteralPath (Join-Path $taskRunOutput 'process-exit.json')
+  }
   $taskProcess.Dispose()
  }
 }
