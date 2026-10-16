@@ -1,6 +1,6 @@
 # A–F 全量实施跟踪
 
-[反馈006专项验证](../capability-evidence/diagnostics/af-final87/direct-feedback006-focused-verification.json)已实际通过：全部54项目Release/Debug均零警告、零错误，原20类专项两配置各 **435/435**、零失败/跳过。[独立身份复核](../capability-evidence/diagnostics/af-final87/direct-feedback006-additional-verification.json)确认原412名称/次数完整保留，加新增9方法/23行，原测试源仅增加partial声明。实际62原生模块、13 SDK程序集及17份应用/测试共享程序集一致。同源005完整回归已启动，未得终态；实际模型及窗口/性能尚未运行。
+[反馈006专项验证](../capability-evidence/diagnostics/af-final87/direct-feedback006-focused-verification.json)已实际通过：全部54项目Release/Debug均零警告、零错误，原20类专项两配置各 **435/435**、零失败/跳过。[独立身份复核](../capability-evidence/diagnostics/af-final87/direct-feedback006-additional-verification.json)确认原412名称/次数完整保留，加新增9方法/23行，原测试源仅增加partial声明。实际62原生模块、13 SDK程序集及17份应用/测试共享程序集一致。同源005的[Release完整回归](../capability-evidence/diagnostics/af-final87/direct-current005-release-full-verification.json)已自然exit0并独立核对 **7472/7472**；Debug已顺序启动，尚无双配置完整终态。实际模型及窗口/性能尚未运行。
 
 [反馈005构建失败](../capability-evidence/diagnostics/af-final87/direct-feedback005-build-failure.json)继续保留：锁定还原0，Release核心构建0警告/1错误，新增测试把`missing.Names`误引用为`missing.AuthorNames`；全部54/Debug/专项未运行，整体Completed Failed。006只修正这一测试属性引用，未修改005冻结源或重写其失败。
 
@@ -10,12 +10,12 @@
 
 | 工作 | 当前实际结果 | 还差什么 |
 |---|---|---|
-| author修复完整回归 | `af-current-005`精确重放006源码；[双配置构建和发现](../capability-evidence/diagnostics/af-final87/direct-current005-build-discovery-verification.json)独立确认全部54均零警告/错误、各7496发现，原7473完整+23，仅排原精确24，各预期执行7472。[Release实际已启动](../capability-evidence/diagnostics/af-final87/direct-current005-full-started.json)，Debug由同一协调进程顺序执行 | 尚无完整测试终态；保持Active，不重启现有session65888，不提前登记Passed。SDK持轻量状态，实际审计和正式返还后才能恢复重作业 |
-| 最新修复与完整回归 | `af-current-004` 生产/全部54项目双配置均零警告/错误；各发现7473，仅排原精确24，Release、Debug **各7449/7449**，零失败/跳过，均自然退出0且独立审计 | 仅Build/Discover/FullRegression登记Completed Passed，105重放引用保留；消费者0后已正式返还。模型004已按独立结果记录，窗口、性能和完整交换仍须实际验收 |
+| author修复完整回归 | `af-current-005`精确重放006源码；[双配置构建和发现](../capability-evidence/diagnostics/af-final87/direct-current005-build-discovery-verification.json)独立确认全部54均零警告/错误、各7496发现，仅排原精确24。[Release完整7472](../capability-evidence/diagnostics/af-final87/direct-current005-release-full-verification.json)自然exit0/零失败跳过，原7449名称/次数+23、TRX三方身份、actual62/SDK13/共享17独立核对，约61.2分钟 | Debug已顺序启动PID9632，尚无双配置完整终态；保持Active，不重启现有session65888，不提前登记Passed。SDK持轻量状态，完整审计和正式返还后才能恢复重作业 |
+| 最近双配置完整通过基线 | `af-current-004` 生产/全部54项目双配置均零警告/错误；各发现7473，仅排原精确24，Release、Debug **各7449/7449**，零失败/跳过，均自然退出0且独立审计 | 仅Build/Discover/FullRegression登记Completed Passed，105重放引用保留；消费者0后已正式返还。模型004已按独立结果记录，窗口、性能和完整交换仍须实际验收 |
 | 工程图与工作区 AI | 最新模型004已实际终态并独立审计：工程图 **2/8失败**、工作区 **8/8通过**，关闭资产均0；整体Completed Failed。嵌套参数反馈修复已通过006双配置编译与专项各435/435 | 原七次重复缺少根`authorJson.kind`的错误须在实际模型复验；005完整回归进行中，原8192/1024/16/4分钟、各8轮模型复验仍未运行，专项通过不证明模型会正确修复参数 |
-| 当前窗口/材质 | 005的恢复24、主壳36、D6原36、材质82/346及完整UI71条断言已重新冻结并核对；七份准备/十个Plan均只做来源验证。004独立From36来源保留 | 005独立From36需等待实际Release终态及其两个产品生成文件。后续host尚未编译，矩阵尚未运行；材质整图与picker/六主题/保存重开仍待实际验收。源码或元数据检查不计窗口通过 |
+| 当前窗口/材质 | 005的恢复24、主壳36、D6原36、材质82/346及完整UI71条断言已重新冻结并核对；七份准备/十个Plan均只做来源验证。新增[本轮实际产品夹具对应的From36](../capability-evidence/diagnostics/af-final87/direct-current005-from36-source-verification.json)，两份来源/两个Plan通过 | From005使用本轮Release testhost34156实际生成的两个span文件，BSpline扩展控制仍NOT RUN。后续host尚未编译，矩阵尚未运行；材质整图与picker/六主题/保存重开仍待实际验收。源码或元数据检查不计窗口通过 |
 | 大模型性能 | 原 MiniPC3 输入已在 G 盘持久保存；直接2×20周期及生产打开2次的入口已准备 | 当前载荷尚未运行；保留6482ms目标、1800/900秒期限、原完整PNG条件，正确性和性能目标分列 |
-| 解析 From 与交换 | 生产仍锁定 OcctSharp Preview.91 / ABI1.123 / bridge0.138.0。原解析From27未重验；F4实际外部往返存在PMI损失、层级变化 | 合格的原始BSpline owner/投影API、作者单位setter包、应用接入与原生命周期验证；完整单位/身份/样式/PMI互操作仍未证明 |
+| 解析 From 与交换 | 生产仍锁定 OcctSharp Preview.91 / ABI1.123 / bridge0.138.0。原解析From27未重验；F4实际外部往返存在PMI损失、层级变化；已核对整实体缩放公共路径缺口并授权最小生成器桥的维护源码 | 合格的原始BSpline owner/投影API、作者单位setter及整实体变换桥的实际包、应用接入与原生命周期验证；完整单位/身份/样式/PMI互操作仍未证明 |
 
 [两配置完整审计](../capability-evidence/diagnostics/af-final87/direct-current004-full-verification.json)记录各7449/7449、actual62/SDK13/共享17；[额外身份与包资产复核](../capability-evidence/diagnostics/af-final87/direct-current004-full-additional-verification.json)核对两配置TestDefinition/Execution/TestEntry、codeBase/storage及原7439+10和8份MessagePack3.1.9磁盘资产。Release41.7521分钟、Debug40.8093分钟；[登记与正式返还](../capability-evidence/diagnostics/af-final87/direct-current004-checkpoint-verification.json)只证明本范围，不证明模型或A–F完成。
 
@@ -23,7 +23,9 @@
 
 [嵌套author字段反馈源码](../capability-evidence/diagnostics/af-final87/drawing-author-field-source-verification.json)已补codec-owned JSON Pointer和缺失字段合同，保留原ArgumentException类型/消息与身份/所有者守卫顺序。下一次HTTP参数提示只在当前轮成功契约、明确调用类型、原始JSON实际缺字段三者一致时启用，不读取附带schema来补值。006实际发现及执行确认新增9方法/23行并入原F协议partial类，原20类清单和旧断言不变，两配置各435/435；1701冻结源码、固定401编译器、精确91包均核对。[登记与返还](../capability-evidence/diagnostics/af-final87/direct-feedback006-checkpoint-verification.json)保留135重放引用，登记Completed Passed仅限Build/Focused；**完整回归正由同源005执行，原模型仍未复验**，当前实际模型结论仍是004工程图2/8失败、工作区8/8通过。
 
-[005后续来源核对](../capability-evidence/diagnostics/af-final87/direct-current005-followup-source-verification.json)保留13个host输入、恢复38/主壳29条原AST断言、D6原有序36矩阵/四个夹具输入、材质原82/346及完整UI71条断言/六主题，全部绑定005。七份准备记录与十个Plan均未编译或启动新的模型/窗口/原生作业；恢复30/900秒、D6 30/300秒、材质UI60秒/30分钟预算保持。辅助Plan收集器曾误把两条JSON记录当单条解析，失败及前两份实际exit0输出保留；修正后的收集器只继续余下八个Plan，独立审计完整解码全部记录，没有重跑或覆盖既有输出。From005不借用004产物，须等实际Release产品夹具。
+[005后续来源核对](../capability-evidence/diagnostics/af-final87/direct-current005-followup-source-verification.json)保留13个host输入、恢复38/主壳29条原AST断言、D6原有序36矩阵/四个夹具输入、材质原82/346及完整UI71条断言/六主题，全部绑定005。七份准备记录与十个Plan均未编译或启动新的模型/窗口/原生作业；恢复30/900秒、D6 30/300秒、材质UI60秒/30分钟预算保持。辅助Plan收集器曾误把两条JSON记录当单条解析，失败及前两份实际exit0输出保留；修正后的收集器只继续余下八个Plan，独立审计完整解码全部记录，没有重跑或覆盖既有输出。该记录形成时From005尚未准备；现已按下述本轮真实Release产物另立来源，未借用004文件。
+
+Release实际终态后，[From005来源](../capability-evidence/diagnostics/af-final87/direct-current005-from36-source-verification.json)已绑定`af-from-window-005`/`af-from-window-cases-003`，两个span均由testhost34156原生重放、撤销和保存重开生成，曲面种类独立于同名文件标签。观察器C#与原004逐字节相同，有序36、10个原阶段及30/300秒保持；Bezier三个扩展控制真值保留，BSpline三个false仍是NOT RUN。只准备与Plan，实际构建、输入和窗口仍需双配置完整资格与新的准确scope。
 
 [模型005只读就绪检查](../capability-evidence/diagnostics/af-final87/direct-provider005-model-readiness.json)发现服务仍在15630端口，但已加载模型为0；本地目录仍有唯一原Bonsai27B Q1_0变体，与模型004的identifier/selectedVariant一致。先等005双配置完整终态、独立审计及新的Provider范围，再加载同一变体和8192上下文，由原运行器重新检查实际加载状态；本次未加载、未推理，也不以目录存在作为模型验收。
 
@@ -56,6 +58,7 @@
 
 - BSpline q6实际Release编译/运行及26原断言通过，但因4份Windhawk模块未满足原module门禁，整体资格失败；DebugNative/managed57未跑。[独立复核](../capability-evidence/diagnostics/af-final87/sdk-q6-native26-module-failure-review.json)不等于新API交付。原19桌面门禁、framebuffer和物理显示分别报告，不要求用户必须常亮显示器。
 - [新的完整单位scope](../capability-evidence/diagnostics/af-final87/sdk-unit-current-source-full-scope.json)已授权SDK按完整范围执行，不继承旧组件scope。[根来源复核](../capability-evidence/diagnostics/af-final87/sdk-unit-current-source-delta-review.json)实际核对3672归档/2179旧来源；[Main/Cold冻结复核](../capability-evidence/diagnostics/af-final87/sdk-unit-main-cold-source-review.json)保留当时各3682实际文件来源。[独立生成器复核](../capability-evidence/diagnostics/af-final87/sdk-unit-generator-four-suites-review.json)核对8c2567d源Main/Cold×Release/Debug各505/505及TRX三方身份、原505名称/次数和命令终态，原504通过/1失败记录保留。后续af86428来源冻结不继承此测试身份。原stock fixture producer和历史回执已恢复，CRLF源码哈希与当时编译回执一致；[四份XBF字节重建复核](../capability-evidence/diagnostics/af-final87/sdk-unit-fixture-reconstruction-review.json)确认实际configure/build/runtime均0，原始重放输出保留，日期头恢复10/14后只改变偏移77的一字节，四份完整哈希逐一等于历史回执。此为源码重放及精确字节重建，未访问旧目录，不是把legacy absent改名当作none；重建文件实际重新打开、生产native8/managed16、安装头AST、完整Runtime/14本地包及F4仍待取得，没有发布或生产切包授权。
+- [整实体缩放API来源复核](../capability-evidence/diagnostics/af-final87/sdk-uniform-scale-api-source-review.json)接收十三个精确91 DLL/包、53034离线签名及九份来源pin，未找到已资格的可控制整实体scale路径；四份工作区LF差异明确保留。[最小桥source-only范围](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-scope.json)只允许SDK维护生成器支持桥及测试源，不扩展unit执行范围，不构建/生成/打包、不切应用或发布。实际执行另取新范围，原unit21/63+64/native8/managed16/完整Generator/Runtime/19桌面门禁/MainCold及14包要求保持，并增加整实体/mesh/生命周期/失败原子性等实际门禁。
 - 当前窗口/材料执行说明见[窗口入口](DIRECT_G_WINDOW_ACCEPTANCE.md)、[材质入口](DIRECT_G_MATERIAL_ACCEPTANCE.md)，解析缺口见[D8](D8_ANALYTIC_FROM_IMPLEMENTATION.md)，交换见[F4](F4_MEASURED_EXCHANGE.md)。受跟踪失败和未运行结论保留。
 - 用户仍在手动删除旧`artifacts`：不读写、扫描、重建或建立联接。新build直接放`G:\proCache\Cadoryx\runs`，来源/包/模型/证据独立保留。
 - 此前检查点`acfc9a1`/`6c6b7c4`已提交；本次完整通过记录形成新检查点，本阶段未推送。固定清理Plan至少保留四个候选；本轮Plan在手动锁处扫描前拒绝，未Verify/Apply，没有实际删除。清理不能替代A–F。

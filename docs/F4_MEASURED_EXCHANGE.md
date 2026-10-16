@@ -1,5 +1,9 @@
 # F4 交换实测与外部往返记录
 
+2026-10-16 [整实体缩放API只读核对](../capability-evidence/diagnostics/af-final87/sdk-uniform-scale-api-source-review.json)独立核对exact91十三包的DLL字节及离线PE结果：53034个公开方法、零签名解码错误，未加载SDK/原生程序集。已有`Transform3dOperations.SetScale`数值操作和`BRepToolsTrsfModification`构造器，但没有找到已资格、可控制的值/factor到whole-solid变换闭合路径；旧history/XDE拒绝scale的契约保持，Viewer返回的变换不当作单位工厂。九份冻结/接收源pin均保持；当前工作区五份原字节相同、四份仅CRLF/LF不同，首个raw断言失败和双套摘要另存，不把换行等价说成字节相同。
+
+[新的维护源码范围](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-scope.json)已交给SDK会话：在生成器contract/emitter/templates/facade/tests新增Modeling支持桥`ShapeValueTransforms.ApplyCopy(Shape, Values.Transform3d)`，复用受检96字节值投影和已有CO构造，显式copyGeom=true/copyMesh=false，独立所有权及失败原子发布。**当前只授权维护源码，不授权AST/生成/编译/运行/打包或应用切换**；原完整unit范围不变。后续实际单位/整实体、原BRep与mesh保持、生命周期、错误、API/ABI、Main/Cold双配置及14本地包/公开消费者仍须通过，新F4还须实际证明坐标单位后再在canonical mm做双向差集。原unknown夹具和1e-7原生坐标材料门禁保持，源码计划不算新API交付或F4完成。
+
 2026-10-16 [STEP单位观察器冲突修复](../capability-evidence/diagnostics/af-final87/f4-step-unit-observer-conflict-verification.json)先实际复现五个错误分类：同一长度实体混用SI/换算构造器、重复构造器，或重复/带参数的`LENGTH_UNIT`，原实现均可能输出确定比例。现将这些输入保留为unknown且不输出`metersPerUnit`；Python十方法全部通过，原八方法/断言和三份合法mm/inch/meter输入逐字节保持，新增两方法覆盖五个负例。红灯日志保留。此修订只涉及声明观察工具，不证明物理单位、PMI或几何对应；当前005冻结的旧工具源码及正在运行的完整回归不包含此修订，不能用其.NET结果代替这次Python验证。
 
 [独立G盘重放](../capability-evidence/diagnostics/af-final87/f4-step-unit-observer-g-replay-verification.json)另在实际登记后冻结before/after各五份源码及STEP输入，从两个G盘源码根分别运行：旧解析器仍exit1/五负例，修复版本exit0/十方法通过。该Python工具范围登记Completed Passed，九个重放引用及G输入独立保留；其build没有编译输出。固定清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除；当前005原生回归继续运行，未借此记录宣布F4完成。

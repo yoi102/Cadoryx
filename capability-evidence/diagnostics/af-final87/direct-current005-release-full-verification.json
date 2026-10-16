@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "state": "CURRENT005_RELEASE_FULL7472_NATURAL_PASS_INDEPENDENTLY_AUDITED_DEBUG_STARTED_NOT_BOTH_PASSED",
+  "runId": "af-current-005",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\preparation.json",
+    "sha256": "A105C28522443C7EE3D3D89E924458CF87CC38FB4156FFC16711A4D44CA64617"
+  },
+  "sourceFiles": 1701,
+  "projects": 54,
+  "discovery": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\Discover\\Release.json",
+    "sha256": "0865916CCCC5F54122FB17FAB1A0EF2B92221D55E7E7ED076C8E21D05E547480"
+  },
+  "discovered": 7496,
+  "passed": 7472,
+  "failed": 0,
+  "skipped": 0,
+  "exactOriginal24DeferredNotPassed": true,
+  "original7449NamesAndMultiplicitiesRetained": true,
+  "newCases": 23,
+  "definitionExecutionEntryTriplesMatched": 7472,
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\FullRegression\\full-Release-exit.json",
+    "sha256": "99FDCA0FA24110F10FB16617EFBC76D95FE7772E1BEBEB0E5499E0444559DBA3"
+  },
+  "trx": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\FullRegression\\Release\\runtime.trx",
+    "sha256": "4FB58E5A541AFFA536D136F02329BCA61DED21040867EFCBD28691C330F780ED"
+  },
+  "actualNative": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\FullRegression\\full-Release-actual-native.json",
+    "sha256": "F492E2B3451BB0417796274486B5A3E55AD44717A6A4D175D00C38BD614F94BD"
+  },
+  "actualNativeCount": 62,
+  "SDKManagedCount": 13,
+  "sharedProductionDlls": 17,
+  "testAssembly": {
+    "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+    "sha256": "AC02EC535B410016B01167465505C8364F35DBE44F63535B088F50FD3F00898E"
+  },
+  "actualTesthostPid": 34156,
+  "debugStart": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-005\\FullRegression\\full-Debug-start.json",
+    "sha256": "EB99B4D8AF9ECE634B7615A1DC3AD3360D9A6E73D376F742680A1BB0C8B8CEE1"
+  },
+  "debug": "STARTED_NOT_TERMINAL",
+  "bothFullPassed": false,
+  "originalModelsReplayed": false,
+  "windowPerformanceExchangeAccepted": false,
+  "pythonStepUnitFixIncluded": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

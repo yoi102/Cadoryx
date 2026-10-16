@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "state": "ROOT_EXACT91_THIRTEEN_API_PAYLOADS_AND_NINE_SOURCE_PINS_RECEIVED_WITH_EXPLICIT_LF_RECONCILIATION",
+  "review": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\review1.json",
+    "sha256": "735E88E90430A197DCE7997F5CB8D2BE71C4722D010AED17BB97CC83D9D677B0"
+  },
+  "publicSignatures": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\public-signatures2.json",
+    "sha256": "3F13B61E58CF5A237C51B44C801E88F0952B863D35A85109DFF7C7BEB336C775"
+  },
+  "metadata": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\metadata2.json",
+    "sha256": "7CBD4825E01D135310DBF66866F74074F77AC17B893F2BFDCE0E2C6B86308F8A"
+  },
+  "dllInputs": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\dll-inputs2.json",
+    "sha256": "07943EED2F78A4C71082D5AF8CC4B22C629451779B2A64B810D10882EF666CC7"
+  },
+  "managedModules": 13,
+  "decodedPublicMethods": 53034,
+  "decodeErrors": 0,
+  "independentRootPeDecode": false,
+  "rootVerifiedPackageToDllBytes": true,
+  "sources": [
+    {
+      "name": "OcctSharp/src/OcctSharp/GpTrsf.cs",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\src\\OcctSharp\\GpTrsf.cs",
+        "sha256": "F23C5ED6E76503E047CEA7D3A045A4E80F73832FB1614B5B19ED01DEC585CC26"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\src\\OcctSharp\\GpTrsf.cs",
+        "sha256": "F23C5ED6E76503E047CEA7D3A045A4E80F73832FB1614B5B19ED01DEC585CC26"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp\\GpTrsf.cs",
+        "sha256": "C082D04080B8176D20277A96F73C1E025B432BBF6573B80896ECB84E51F5ECD5"
+      },
+      "rawEqual": false,
+      "lfCanonicalEqual": true
+    },
+    {
+      "name": "OcctSharp/src/OcctSharp/Shape.cs",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\src\\OcctSharp\\Shape.cs",
+        "sha256": "0B28ADFB4A0C3B9BEEF60DFC55EB918FF26BCFBA8583EA9D6D1553E4AC068F14"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\src\\OcctSharp\\Shape.cs",
+        "sha256": "0B28ADFB4A0C3B9BEEF60DFC55EB918FF26BCFBA8583EA9D6D1553E4AC068F14"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp\\Shape.cs",
+        "sha256": "38F9A3020588630F9807A77B57608F64443102F768A194BEA7B27DC88F18530C"
+      },
+      "rawEqual": false,
+      "lfCanonicalEqual": true
+    },
+    {
+      "name": "OcctSharp/src/OcctSharp.Native/src/Geometry/Transforms.cpp",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\src\\OcctSharp.Native\\src\\Geometry\\Transforms.cpp",
+        "sha256": "BC4ACE012556C07D12FC684ACDCA9D2E0001C58CCF97DFFAFB098F33E66F15A5"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\src\\OcctSharp.Native\\src\\Geometry\\Transforms.cpp",
+        "sha256": "BC4ACE012556C07D12FC684ACDCA9D2E0001C58CCF97DFFAFB098F33E66F15A5"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Native\\src\\Geometry\\Transforms.cpp",
+        "sha256": "BC4ACE012556C07D12FC684ACDCA9D2E0001C58CCF97DFFAFB098F33E66F15A5"
+      },
+      "rawEqual": true,
+      "lfCanonicalEqual": true
+    },
+    {
+      "name": "OcctSharp/src/OcctSharp.Native/src/Modeling/ShapeTopologyHistory.cpp",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\src\\OcctSharp.Native\\src\\Modeling\\ShapeTopologyHistory.cpp",
+        "sha256": "3A65B88ECC1CC803C01EA49F683C96B070293F805E839A099B24F337C4E7D5A7"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\src\\OcctSharp.Native\\src\\Modeling\\ShapeTopologyHistory.cpp",
+        "sha256": "3A65B88ECC1CC803C01EA49F683C96B070293F805E839A099B24F337C4E7D5A7"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Native\\src\\Modeling\\ShapeTopologyHistory.cpp",
+        "sha256": "3A65B88ECC1CC803C01EA49F683C96B070293F805E839A099B24F337C4E7D5A7"
+      },
+      "rawEqual": true,
+      "lfCanonicalEqual": true
+    },
+    {
+      "name": "OcctSharp/src/OcctSharp.Native/src/Modeling/ParametricTransform.cpp",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\src\\OcctSharp.Native\\src\\Modeling\\ParametricTransform.cpp",
+        "sha256": "E0685E38D46BEC558F3841F32D3BD4145C9F47A7BCEA0A4614D9E4F18C829441"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\src\\OcctSharp.Native\\src\\Modeling\\ParametricTransform.cpp",
+        "sha256": "E0685E38D46BEC558F3841F32D3BD4145C9F47A7BCEA0A4614D9E4F18C829441"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Native\\src\\Modeling\\ParametricTransform.cpp",
+        "sha256": "E0685E38D46BEC558F3841F32D3BD4145C9F47A7BCEA0A4614D9E4F18C829441"
+      },
+      "rawEqual": true,
+      "lfCanonicalEqual": true
+    },
+    {
+      "name": "OcctSharp/src/OcctSharp.Native/src/Xde/TransformedCopy.cpp",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\src\\OcctSharp.Native\\src\\Xde\\TransformedCopy.cpp",
+        "sha256": "4587330584EAADD6C746FE7718E8BEA64D55B715309E906F22C5ED29CE07CAF7"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\src\\OcctSharp.Native\\src\\Xde\\TransformedCopy.cpp",
+        "sha256": "4587330584EAADD6C746FE7718E8BEA64D55B715309E906F22C5ED29CE07CAF7"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Native\\src\\Xde\\TransformedCopy.cpp",
+        "sha256": "4587330584EAADD6C746FE7718E8BEA64D55B715309E906F22C5ED29CE07CAF7"
+      },
+      "rawEqual": true,
+      "lfCanonicalEqual": true
+    },
+    {
+      "name": "OcctSharp/src/OcctSharp.Native/src/Exchange/IgesExportCopy.cpp",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\src\\OcctSharp.Native\\src\\Exchange\\IgesExportCopy.cpp",
+        "sha256": "59A44F0B6EC53D7E00CE431DD3F33E83A79B4F08530A544DB7944097B7F50E45"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\src\\OcctSharp.Native\\src\\Exchange\\IgesExportCopy.cpp",
+        "sha256": "59A44F0B6EC53D7E00CE431DD3F33E83A79B4F08530A544DB7944097B7F50E45"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Native\\src\\Exchange\\IgesExportCopy.cpp",
+        "sha256": "59A44F0B6EC53D7E00CE431DD3F33E83A79B4F08530A544DB7944097B7F50E45"
+      },
+      "rawEqual": true,
+      "lfCanonicalEqual": true
+    },
+    {
+      "name": "OcctSharp/src/OcctSharp.Generator/Transformation/co-modeling-adapters-operation-contracts.json",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\src\\OcctSharp.Generator\\Transformation\\co-modeling-adapters-operation-contracts.json",
+        "sha256": "2A9B9C9008F6BF61E74522B02204F1402DC9F56A7940AB9F49878A3CC6543CCF"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\src\\OcctSharp.Generator\\Transformation\\co-modeling-adapters-operation-contracts.json",
+        "sha256": "2A9B9C9008F6BF61E74522B02204F1402DC9F56A7940AB9F49878A3CC6543CCF"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\src\\OcctSharp.Generator\\Transformation\\co-modeling-adapters-operation-contracts.json",
+        "sha256": "3E09F25A9BCB01A739CABB650C7CBA6BC40243DFB21685EA8BBBED115E1C120A"
+      },
+      "rawEqual": false,
+      "lfCanonicalEqual": true
+    },
+    {
+      "name": "OcctSharp/tests/OcctSharp.Runtime.Tests/BatchZValueTests.cs",
+      "frozen": {
+        "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\u5\\OcctSharp\\tests\\OcctSharp.Runtime.Tests\\BatchZValueTests.cs",
+        "sha256": "021B59E16074D8F43F9BB8C95E72731E5CA33F3BACAA8DB834ABD71B87923640"
+      },
+      "reviewCopy": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-uniform-scale-api-review1\\current-source\\OcctSharp\\tests\\OcctSharp.Runtime.Tests\\BatchZValueTests.cs",
+        "sha256": "021B59E16074D8F43F9BB8C95E72731E5CA33F3BACAA8DB834ABD71B87923640"
+      },
+      "current": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\OcctSharp\\OcctSharp\\tests\\OcctSharp.Runtime.Tests\\BatchZValueTests.cs",
+        "sha256": "0B900BC9A1878970A649DF520350146F91D944507734FCC507CDC0E1B1BD9633"
+      },
+      "rawEqual": false,
+      "lfCanonicalEqual": true
+    }
+  ],
+  "rawSourceEqualityCount": 5,
+  "lfOnlySourceDifferences": 4,
+  "firstFailure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-physical-source-001\\first-source-check-failure.json",
+    "sha256": "38BF3149E5D27528ED571EF3C31BA595EF7384B31FC672C2D641DE3072516A0E"
+  },
+  "conclusion": "No qualified controllable value/factor-to-whole-solid scale path found in this API/source review. Viewer transform returners are not treated as normalization factories.",
+  "sourcePlan": {
+    "status": "PLAN_ONLY_NOT_IMPLEMENTED_OR_ALLOWED_BY_PARENT_UNIT_SCOPE",
+    "publicSurface": "Generated ShapeValueTransforms.ApplyCopy(Shape source, Values.Transform3d transform) -> Shape, in the existing Modeling module",
+    "nativePath": "Validate/retain source SafeHandle, convert checked 96-byte transform value with existing GeometryValues projection, invoke COModelingAdapters ConstructBRepBuilderAPITransform(source, trsf, copyGeom=true, copyMesh=false), check completion/non-null result and publish an independently owned runtime Shape token transactionally.",
+    "generatorInputs": "Maintained supporting contract/emitter/native-managed templates and exact dependencies; do not hand-edit generated output or add application PInvoke. Reuse alreadyEmitted private CO constructor; no new Manual/declaration credit inferred.",
+    "physicalCaller": "Only verified explicit source units: scale=metersPerUnit/0.001 around world origin after world leaf identity/provenance is proved. Reject unknown and unrepresentable/nonpositive/nonfinite scale; no scaled placement/doc mutation/name or face-order identity guessing.",
+    "qualification": "Separate scope after current priority gates: actual AST/standard generation, R/D native and managed copied-shape/lifetime/error and source-byte preservation, API/ABI, immutable14packages/public consumers; then independent new F4 canonical-mm bidirectional Boolean-difference gate. Preserve original unknown fixture and existing material1e-7 raw gate."
+  },
+  "newNativeOrBuildJobs": 0,
+  "newApiDelivered": false,
+  "AFComplete": false
+}

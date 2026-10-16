@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "cadoryx-shape-value-transform-source-001",
+  "state": "MAINTAINED_GENERATOR_SOURCE_IMPLEMENTATION_ONLY_NOT_EXECUTION_OR_DELIVERY",
+  "recordedUtc": "2026-10-16T11:51:16.994163+00:00",
+  "review": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-physical-source-001\\verification.json",
+    "sha256": "28EA0D2B4A8BE6AA228C7F3F57E8F5C2334D646AD095718F034FDB934C0C5F8E"
+  },
+  "parentUnitScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\unit-current-source-full-grant-001.json",
+    "sha256": "860EA10A120A9B6589A0D228EEB0ED2D9C98550D47F783A0F80A10203B58F222"
+  },
+  "activeRootRunId": "af-current-005",
+  "activeRootTemporaryReturnSha256": "17A87A8E9B5195D4EEE817AD6BDDD9772BD3875ECBE7E0F4417CEDD6D5DFC910",
+  "publicSurface": "Generated OcctSharp.ShapeValueTransforms.ApplyCopy(Shape source, OcctSharp.Values.Transform3d transform) -> Shape in Modeling, with generated facade forwarding",
+  "nativeContract": [
+    "Retain source SafeHandle through call; reuse checked96-byte value projection",
+    "Reuse alreadyEmitted CO BRepBuilderAPI_Transform constructor; explicit copyGeom=true/copyMesh=false",
+    "Require successful completion/non-null output; transactionally publish an independently owned Shape only on success",
+    "Keep source BRep/document/placement unchanged; no aliasing fallback or approximate matrix normalization"
+  ],
+  "allowedNow": [
+    "Maintained supporting contract, emitter, native/managed templates, facade hook and test sources for this exact bridge",
+    "Source-only syntax/static checks and lightweight fixture tests; preserve failures",
+    "Do not edit frozen u5/u6; prepare a new maintained source revision for later review"
+  ],
+  "notGrantedNow": [
+    "Installed-header AST, standard generation, dotnet/native compilation or runtime/public consumer execution",
+    "Package identity assignment, build/pack/public publication, application dependency switch or push",
+    "New Manual/declaration admission credit or unrelated BSpline/Array/DG selector activation"
+  ],
+  "requiredLaterQualification": [
+    "Preserve original unit21 operations, original63 plus exact64th support and four reader inputs",
+    "Original native8/managed16, complete Generator/Runtime, original19 desktop and Main/Cold Release/Debug unit scope remain required",
+    "New bridge whole-solid scale at0.001/1/25.4/1000 around world origin, rigid/mirror parity where supported, original BRep bytes preserved, independent output lifetime, disposed/wrong inputs, invalid/nonfinite/singular values rejected with no partial publication",
+    "Verify actual triangulated input copyMesh=false semantics and source preservation",
+    "Actual API/PE/ABI/export/layout/dependency audits; assign fresh immutable identity after actual delta;14 local packages and facade/direct-module public consumers",
+    "Independent new F4 canonical-mm both-directed Boolean-difference controls with coordinate-to-unit proof; unknown original stays unknown and original raw1e-7 gate is retained"
+  ],
+  "resourceState": "SDK stays source/light until current005 natural terminal, root audit, fresh0, formal return and explicit notice. Existing unit execution scope is not expanded by this source grant; a later combined/full execution scope requires source review and explicit handoff.",
+  "newApiDelivered": false,
+  "AFComplete": false
+}

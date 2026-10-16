@@ -1,6 +1,8 @@
 # G 盘 D6 / From 窗口验收入口
 
-2026-10-16最新来源：[005后续准备核对](../capability-evidence/diagnostics/af-final87/direct-current005-followup-source-verification.json)已将`af-window-hosts-005`、`af-recovery-003`、`af-d6-fixtures-004`及`af-d6-window-003`绑定到`af-current-005`，原13个输入、恢复24/主壳36、38/29条审计断言、D6有序36及原预算保持。四份准备和对应Plan均只核对来源，没有编译、生成六个D6模型或运行窗口。005完整回归仍在运行；独立From005必须等本轮真实Release终态和两个实际`span.cadoryx`，不能借用004文件。下面003/004记录保留其原父候选范围。
+005的[Release7472已独立通过](../capability-evidence/diagnostics/af-final87/direct-current005-release-full-verification.json)，Debug顺序运行。由本轮testhost34156实际生成的两个span已用于[From005准备](../capability-evidence/diagnostics/af-final87/direct-current005-from36-source-verification.json)：host为`af-from-window-005`，cases为`af-from-window-cases-003`，provider/recovery仍为005/003。原有序36、阶段集合及30/300秒保持，观察器与原004字节相同，BSpline扩展控制仍NOT RUN。HostBuild及case0 Plan通过；没有编译、窗口或键鼠输入，执行仍要求双配置完整资格及单独准确scope。
+
+2026-10-16最新来源：[005后续准备核对](../capability-evidence/diagnostics/af-final87/direct-current005-followup-source-verification.json)已将`af-window-hosts-005`、`af-recovery-003`、`af-d6-fixtures-004`及`af-d6-window-003`绑定到`af-current-005`，原13个输入、恢复24/主壳36、38/29条审计断言、D6有序36及原预算保持。四份准备和对应Plan均只核对来源，没有编译、生成六个D6模型或运行窗口。该记录形成时Release尚未到终态，因此未准备From005；上方已补充本轮真实Release夹具形成的From005来源，未借用004文件。下面003/004记录保留其原父候选范围。
 
 当前004来源见[独立记录](../capability-evidence/diagnostics/af-final87/direct-current004-from-d6-source-verification.json)：D6使用window002/fixture003/host004/恢复002，From使用host004（`af-from-window-004`）/cases002/恢复002，二者均依赖原Provider004的将来真实终态。Release当前7449已独立通过，Debug全量仍在运行。From两夹具来自本次实际Release的testhost55120，仍各名`span.cadoryx`，曲面种类独立存储。新36+36仅source/Plan通过，未编译宿主、未生成D6六模型、未输入或启动窗口，原解析27与BSpline扩展控制继续未验。以下current003准备为保留的前轮来源，不作为本候选运行资格。
 
