@@ -2,6 +2,8 @@
 
 [工程图来源说明修订源码](../capability-evidence/diagnostics/af-final87/direct-native-source-guidance-source-verification.json)已准备：明确完整实际选择在`completeSourceItems[].item.selection`，已有适用来源时无需继续翻页，分页位置提示不作选择或拓扑索引。只改三处说明赋值；查询、来源/owner身份及预算逻辑保持，原三份模型任务和捕获夹具逐字节不变，原测试仅增加partial声明。三份C#语法零诊断，新增一个Theory/两行未运行；**尚未编译、执行专项或复验模型**。下面005/006通过结果仅对应各自冻结源码，不覆盖这次修订。SDK已接收新联合scope并开始其G盘初始化/锁定还原，根保持source/light。
 
+[下一候选007来源](../capability-evidence/diagnostics/af-final87/direct-feedback007-source-verification.json)已实际登记并冻结1704源/54项目/4生成输入，14个exact91包重新核对，Plan exit0。相对005只有明确列出的新增3/修改5文件，无删除；含本次Agent说明与两新Theory行、已独立验证的Python单位工具及非编译F4模板。候选仍Active且未编译/运行；等SDK当前操作自然结束和新的精确Build/Focused返还，才能执行原20类专项，并分别核对原435名称/次数与新发现结果。当前没有007资源返还，不复用已关闭005或Provider租约。
+
 [反馈006专项验证](../capability-evidence/diagnostics/af-final87/direct-feedback006-focused-verification.json)已实际通过：全部54项目Release/Debug均零警告、零错误，原20类专项两配置各 **435/435**、零失败/跳过。[独立身份复核](../capability-evidence/diagnostics/af-final87/direct-feedback006-additional-verification.json)确认原412名称/次数完整保留，加新增9方法/23行，原测试源仅增加partial声明。实际62原生模块、13 SDK程序集及17份应用/测试共享程序集一致。同源005的[双配置完整回归](../capability-evidence/diagnostics/af-final87/direct-current005-full-verification.json)已各自然exit0并独立核对 **7472/7472**、零失败/跳过；[附加审计](../capability-evidence/diagnostics/af-final87/direct-current005-full-additional-verification.json)核对原7449+23、TRX三方身份及MessagePack实包资产。[完成检查点](../capability-evidence/diagnostics/af-final87/direct-current005-completed-checkpoint.json)保留1416重放引用，已Completed Passed并正式返还。实际模型及窗口/性能尚未运行。
 
 [反馈005构建失败](../capability-evidence/diagnostics/af-final87/direct-feedback005-build-failure.json)继续保留：锁定还原0，Release核心构建0警告/1错误，新增测试把`missing.Names`误引用为`missing.AuthorNames`；全部54/Debug/专项未运行，整体Completed Failed。006只修正这一测试属性引用，未修改005冻结源或重写其失败。

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "state": "FEEDBACK007_CURRENT54_SOURCE_FROZEN_AND_PLAN_ONLY_NOT_BUILT",
+  "runId": "af-feedback-007",
+  "sourceCommit": "973a6e29b47d96a0314e344b683566645af056ae",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\preparation.json",
+    "sha256": "0B549699A9C72FB5D7A4D7A76BF25174C7C63C65C4CC0EFEA20192900EE1666E"
+  },
+  "source": "G:\\proCache\\Cadoryx\\inputs\\af-feedback-007\\source",
+  "build": "G:\\proCache\\Cadoryx\\runs\\af-feedback-007\\build",
+  "sourceFiles": 1704,
+  "projects": 54,
+  "generatedInputs": 4,
+  "exact91Packages": 14,
+  "allSourceAndPackagePinsRehashed": true,
+  "comparedParent": "af-current-005",
+  "added": [
+    "Cadoryx.Tests/AgentNativeSelectionRetentionTests.SourceGuidance.cs",
+    "tools/ExchangeOccurrenceProbe/DeclaredUnitMaterialComparison.cs.txt",
+    "tools/ExchangeOccurrenceProbe/direct_unit_syntax.py"
+  ],
+  "changed": [
+    "Cadoryx.Agent/AgentToolResultCompactor.cs",
+    "Cadoryx.Tests/AgentNativeSelectionRetentionTests.cs",
+    "tools/ExchangeOccurrenceProbe/step_units.py",
+    "tools/ExchangeOccurrenceProbe/test_step_units.py",
+    "tools/ExchangeOccurrenceProbe/verify_unit_syntax.py"
+  ],
+  "removed": [],
+  "originalThreeModelFilesRawUnchanged": true,
+  "scopeOfChanges": "Agent native source-note clarification plus separately verified Python unit observer/physical-G entry and inactive declared-unit consumer template",
+  "plan": {
+    "command": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\FinalCadAcceptance\\run-direct-candidate.ps1",
+      "-RunId",
+      "af-feedback-007",
+      "-Mode",
+      "Plan"
+    ],
+    "actualExitCode": 0,
+    "stdout": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\candidate-plan.stdout.json",
+      "sha256": "5BABACB40E836EC8C03EDE41C8520C2043B8C00828FE7DD6584FC1A0EDCFA2A2"
+    },
+    "stderr": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\candidate-plan.stderr.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    }
+  },
+  "nativeGuidanceSourceReceipt": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-source-guidance-001\\verification.json",
+    "sha256": "395AD4778920B7DE99A4E3B1C19ED5DAD2C97C068F96DF6C985243C24AE484C0"
+  },
+  "builds": "NOT RUN",
+  "newGuidanceTheoryRows": "2 written NOT RUN",
+  "fullRegression": "NOT RUN",
+  "actualModels": "NOT RUN",
+  "sdkReturnForThisCandidate": "NOT GRANTED; SDK holds C15608F8 combined full qualification",
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}
