@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "state": "CURRENT002_FIXED401_FULL54_BUILDS_DISCOVERY_PASSED_FULL_RUNTIME_IN_PROGRESS_NOT_ACCEPTED",
+  "runId": "af-current-002",
+  "baseHead": "30bfb506bc1fc32ded31271f3aad1878198ec006",
+  "sourceFiles": 1655,
+  "projects": 54,
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\preparation.json",
+    "sha256": "5E08819AD3D58E7E74A299413E564C2BDBE9D13732D5875E1522317A059FF8E1"
+  },
+  "build": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\Build\\summary.json",
+    "sha256": "939215E7C2A423AF514F8AAF403633B70FB73E0CCC97F6B6FE3257FD5A10A00F"
+  },
+  "discovery": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\Discover\\summary.json",
+    "sha256": "DA02191D565C5548A6964EF0E2FECA2AF1C6A1FA48FF2395F4EBA626098DF522"
+  },
+  "sdkReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\sdk-return.json",
+    "sha256": "A22E1D293B71EF91B12474B38A9F9B0A471C5CDFE79FADCF149D6D68C636C9F7"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "discovered": 7455,
+      "expectedExecuted": 7431,
+      "originalDeferredNotPassed": 24,
+      "newTests": 25,
+      "sharedProductionDlls": 17,
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\Discover\\Release.json",
+        "sha256": "C02190C19E7A50A36A7F419C130064E767100888543339A7B4BC21346EB37376"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "discovered": 7455,
+      "expectedExecuted": 7431,
+      "originalDeferredNotPassed": 24,
+      "newTests": 25,
+      "sharedProductionDlls": 17,
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\Discover\\Debug.json",
+        "sha256": "FD4BAA545918267ADD16A992DCA6D1EC3923A0A74093E7129CB0C6434D7995E4"
+      }
+    }
+  ],
+  "releaseActualNativeObservation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-002\\FullRegression\\full-Release-actual-native.json",
+    "sha256": "488AEB60A8B245FA30596050DEFF15C248D674E12F636413CC959CF9CA719F1B"
+  },
+  "scope": "Build/discovery and actual loaded payload only; neither full regression nor original models/window/performance/AF accepted",
+  "AFComplete": false,
+  "oldArtifactsAccessed": false
+}

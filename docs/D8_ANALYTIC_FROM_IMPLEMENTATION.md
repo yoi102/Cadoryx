@@ -101,6 +101,8 @@ Cylinder结果face8的两边真实适配为BSplineCurve/native6，owner行是一
 
 既有SDK会话正按生成器维护输入准备显式`CaptureWithBSplineCoefficients`、原始`GetOriginalBSplineCoefficients(index)`及独立`ProjectWithBSplines`协议。名称属于源码方案，尚不可供生产使用。旧Capture/Project、Line/Conic API/wire和8192-word边界保持，新大载荷独立有界。在Copy/Transform前读取原degree、dense poles/Weight(i)、knots/mults、IsRational/periodic/closed、basis/trim/有限range及原Form位置链，再用独立clone原生getter逐位复核；不以IsRational推断丢掉weights。投影绑定同一owner全部occurrence、参数映射/误差及实际native getter，不拟合、采样、圆化或丢行，塌缩仍整体拒绝。BRep重载后不复用旧ID猜成员，不加应用PInvoke或手改生成输出。
 
+SDK后续固定401[管理组合器专项](../capability-evidence/diagnostics/af-final87/bspline-managed-component-verification.json)已由根独立核对：Release/Debug编译零警告/错误、各12/12（新增4/父组件8），真实TRX名称、testId/executionId/definition/entry与实际测试程序集路径/SHA耦合。源码归档3594输入中3592逐字节匹配，2份恢复后的packages.lock仅序列化换行/BOM不同，规范化文本和依赖JSON相同、实际字节另行保留；13份既有维护输入与3个raw资源pin也已核对。四项新测试执行的是组合器和文本锚点/资源拒绝逻辑，**不是生成出的codec、托管包装层或C++ getter的编译/执行**，没有提供新原生API或Sdk93完整资格。独立投影、实际clone/错误/速度/生命周期及原From27仍待实现和实测；应用继续精确91。
+
 - 独立G快照af-direct-001已使用local91、稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误；数学专项实际36/36通过，零失败/跳过。这些不是原解析27生命周期或原严格STEP延期24项。覆盖完整区域、Near/Far、反向方向、原始Form/尺度、轴向圆柱、相切/平行/奇异、不确定矩阵、局部通过但整体交叉、端盖错分支、sqrt二进制极值、闭合端点误导、投影退化及参数相位变化。
 - 5个相关C#文件已用PowerShell实际加载的Roslyn做纯语法解析，零语法错误；没有创建Compilation、语义绑定或执行代码。首次显式加载另一个SDK的Roslyn遇到程序集身份冲突，已记录并改用宿主已加载的解析器，不能把该检查写成.NET10构建或测试通过。
 - 本轮变更的5个文件另做了新一轮纯语法解析；初轮新增测试的 `from with` 被解析为查询表达式，已改名后重新解析零错误。源码哈希、未运行项目及精确有理数参考记录见[本轮源码检查点](../capability-evidence/diagnostics/af-final87/analytic-domain-boundary-source-checkpoint.json)。

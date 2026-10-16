@@ -22,6 +22,8 @@
 
 后续`af-feedback-001`修复严格参数拒绝后的action/schema重试与原预算内最后一轮收尾：[固定401双配置生产/54项目构建及各394专项](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，新增25场景，actual62/SDK13/共享17生产DLL已核对。仍保留12工具，不注入身份、自动执行或扩大16轮；新源码的完整回归和原八轮模型尚未运行，原失败保持，不能计F完成。
 
+上述修复现已进入新完整候选`af-current-002`：[固定401双配置生产/54项目构建与各7455发现](../capability-evidence/diagnostics/af-final87/direct-current002-build-discovery.json)通过，原7430名称/次数保持并新增25；仅排原精确24，各7431完整回归已顺序启动，尚未形成双配置终态，原模型未复测。1655冻结来源的1128生产/测试输入与专项字节相同，不能把旧001全量结果当作002通过。手动锁仍在清理Plan扫描前拒绝，未Apply。
+
 [解析From检查点](D8_ANALYTIC_FROM_IMPLEMENTATION.md)增加方向图、全域高度顺序/细分、端盖分支证明、原始Form转换、Circle/Ellipse谐波投影和非退化检查。独立G快照af-direct-001以稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误，数学36/36实际通过。生产通用策略接缝已编译，解析实现与SDK消费草稿仍未接入；不能将数学通过计作原27原生生命周期通过，也不能并入原STEP延期24项。
 
 后续固定401参数映射专项两配置各29/29通过，证明canonical ellipse相位、原始/native区间和全域浮点map误差必须共同计入公差；真实owner的source-linked消费reader两配置各3/3已通过；完整SDK资格及最终包尚未接收，生产仍91。该专项链接数学源码和保留91基底，不代表完整生产Kernel已重建或本批已完成。

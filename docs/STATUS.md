@@ -14,6 +14,8 @@
 
 针对上述真实失败的参数重试/最后一轮收尾修复，`af-feedback-001`现已完成固定401生产solution及完整54项目Release/Debug构建，均零警告/错误；[20类专项两配置各394/394](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)，包含新增25个场景，实际62模块/SDK13/共享17生产DLL已核对。所有12工具与原16次完成预算保持，不自动补身份或执行拒绝请求；最后一轮违规调用不执行。此前7406全量只证明旧冻结源码，本次修复尚未重跑完整回归或原模型八轮。具体契约见[F5](F5_ACTION_FIELDS_AND_FEEDBACK_PLAN.md)。
 
+新完整候选`af-current-002`冻结提交30bfb50的1655份来源，生产/测试1128输入与上述专项逐字节相同。[固定401完整54项目双配置构建和各7455发现](../capability-evidence/diagnostics/af-final87/direct-current002-build-discovery.json)已独立核对通过，零警告/错误；原7430清单保持，新增25，原精确24延期，各应执行7431。Release完整回归已启动并实际观察准确62模块，Debug按顺序接续；尚无两配置完整终态，不计为通过。SDK新返还仅含Build/Discover/FullRegression，不包括原模型、窗口或性能。
+
 解析From源码补了全域区间细分、取消/预算保护，以及圆/椭圆谐波投影和非退化检查。独立快照 `af-direct-001` 已完成Release测试项目及依赖构建，零警告/错误，36个数学测试实际全部通过；这是稳定SDK10.0.402的补充检查。原固定10.0.401现已按官方SHA512恢复至G盘，后续使用它重跑。生产通用限制面策略接缝已编译，local91仍执行原系数守卫；新解析材料路径、SDK草稿和Circle/Ellipse原生投影仍未接入，旧27项失败保持。
 
 同一快照的现有From/Until与通用曲面回归 **142/142通过**，零失败/跳过；包括48个产品生命周期/原子拒绝场景。实际testhost已独立观察62个原生模块，路径与包哈希匹配；输出13个managed SDK DLL也逐包匹配。与数学36项无重叠，合计178项补充检查；[恢复及检查证据](../capability-evidence/diagnostics/artifact-retention/direct-g-verification.json)不代表固定401两配置全量或解析27通过。
@@ -59,7 +61,7 @@ SDK后续[统一检查点](../capability-evidence/diagnostics/af-final87/sdk93-c
 ## 下一步与未验收项
 
 1. 继续通过独立G物理路径推进A–F；精确local91包与官方10.0.401已恢复，资源状态重新保存在 `.local/sdk-coordination`，旧入口保持锁定。手动删除结束后另按[恢复顺序](ARTIFACT_STORAGE.md)核对并建立联接，不静默切公共包。SDK完成新原始解析/边界owner、实际投影及完整资格，并明确返还资源；返还与资格成功分开核对。
-2. 当前qualified91两配置各7406旧源码全量已通过，原模型随后2/8和6/8均失败。参数重试/收尾修复已完成新源码54项目双配置构建及各394专项；下一步形成新完整候选、再按原预算实测模型。固定MiniPC直接2×20及真实生产打开2次仍独立待跑，保留6482ms/1800s/900s/完整PNG条件。SDK source3诊断已实际完成，Cylinder face8两条BSpline6原边被旧Project整体拒绝；显式原系数owner/新投影API在生成器维护源码阶段，尚未可用或接入生产。新SDK资格和应用验收继续分列。
+2. 当前qualified91两配置各7406旧源码全量已通过，原模型随后2/8和6/8均失败。参数重试/收尾修复已完成新源码54项目双配置构建及各394专项；新完整候选002各7455已发现，各7431非延期回归正在顺序运行，终态审计后再按原预算实测模型。固定MiniPC直接2×20及真实生产打开2次仍独立待跑，保留6482ms/1800s/900s/完整PNG条件。SDK source3诊断已实际完成，Cylinder face8两条BSpline6原边被旧Project整体拒绝；显式原系数owner组合器各12项管理组件测试已核对，但生成包装层/原生getter/新投影尚未可用或接入生产。新SDK资格和应用验收继续分列。
 3. D8解析From27两配置全部失败，需要扩展解析面完整分支/材料证明；不能删除系数守卫后直接声称支持。显式单位夹具仍等待合格writer包。F4材料比较及五控制已两配置通过，但不证明装配/面身份、单位、PMI等价，见[F4](F4_MEASURED_EXCHANGE.md)。
 4. D6完整36窗口矩阵仍只有历史2/36；当前From36、恢复24、主壳36等观察器虽已编译，实际窗口、IME、材质UI、当前性能及物理输入/显示仍待按确切载荷验收。开始桌面输入前提示用户。
 5. [A–F跟踪](AF_IMPLEMENTATION_TRACKER.md)及[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)保留全部原范围。历史已验子批A4/B17/C5/D5/E4/F5g不等于六大批完成。

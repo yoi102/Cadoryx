@@ -1,6 +1,6 @@
 # 3D CAD 产品缺口与实施规划
 
-更新：2026-10-16。**A–F尚未完成**。当前依赖为精确本地OcctSharp91；候选21两配置完整各7334/7334为历史证据，新的G物理候选固定401两配置54项目构建和7430发现已通过，非延期各7406全量正在运行。原模型工程图2/8、工作区5/8仍失败；候选SDK93尚未完整资格，当前窗口/性能/完整交换继续。仅原严格STEP精确24项与G延期；用户仍手动删除旧产物，自动清理锁保留。
+更新：2026-10-16。**A–F尚未完成**。当前依赖为精确本地OcctSharp91。独立G候选001固定401两配置完整各7406/7406已通过，其原模型工程图2/8、工作区6/8仍失败。参数重试/收尾修复专项各394/394后，新候选002双配置54项目构建及各7455发现已通过，各7431非延期完整回归正在顺序运行，原模型尚未复测。候选SDK93未完成资格，当前窗口/性能/完整交换继续。仅原严格STEP精确24项与G延期；用户仍手动删除旧产物，自动清理锁保留。
 
 当前证据、准确版本和下一步以[状态页](STATUS.md)及[A–F逐项跟踪](AF_IMPLEMENTATION_TRACKER.md)为准。本页保留产品能力、原始批次和完成标准；过时的逐轮状态已移除，原文可从本地Git提交`5c0d87b577871b46f7f22b58a28c7c4eab11a6d7`读取。
 
@@ -118,7 +118,7 @@ M14–M17 已记录的待办主要关注性能、精确建模边界、工程交�
 
 | 证据方向 | 当前可以引用什么 | 仍要取得什么 |
 |---|---|---|
-| 最新代码回归 | [候选21两配置完整各7334/7334](../capability-evidence/diagnostics/af-final87/candidate21-full-verification.json)，原7358发现减精确24，actual62匹配；[新增恢复专项各47](../capability-evidence/diagnostics/f5-reasoning-recovery/verification.json)另列 | 新源码完整回归、实际模型、当前窗口/材质/性能及完整交换未完成；旧冻结不代验新增源码，精确24不计通过 |
+| 最新代码回归 | [候选001两配置完整各7406/7406](../capability-evidence/diagnostics/af-final87/direct-current54-full-verification.json)已独立核对；新修复[专项各394](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，[候选002各7455发现](../capability-evidence/diagnostics/af-final87/direct-current002-build-discovery.json)保持原7430并新增25，各7431完整回归运行中 | 新源码完整回归仍待终态；原模型2/8及6/8失败后未复测，当前窗口/材质/性能及完整交换未完成。旧冻结不代验新增源码，精确24不计通过 |
 | 自动覆盖率 | [TEST_COVERAGE](TEST_COVERAGE.md) 记录 618 测试时生产程序集行 67.0%、分支 66.2% | 以新快照重测并补关键行为；WPF 界面和 OCCT 原生代码不在这些 xUnit 百分比内 |
 | 性能 | [最终87第三候选四独立进程](../capability-evidence/diagnostics/af-final87/candidate3-performance-verification.json)两fresh各20周期，直接完整提交4.659/4.595秒满足6482ms；生产完整打开67.13/67.28秒及788×411整图另列，原6800.2534ms失败保留 | 当前源码继续包含F5/F4变化，原性能结果不自动适用于新组合；相关性能验收须核对源码/载荷与原证据的适用范围。CPU提交、完整导入与物理显示/输入延迟分别报告 |
 | 厂商兼容 | [M15](M15_PRECISION_AND_ASSEMBLY.md) 的 CATIA V5、Open CASCADE、CoCreate、SolidWorks 读取/精确检查；ODA 样本被拒绝 | 不同来源的单位/层级/样式/PMI对照，以及外部 CAD 实际往返；为拒绝样本提供诊断或受控兼容方案 |
