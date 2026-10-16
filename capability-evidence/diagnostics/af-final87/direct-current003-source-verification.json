@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "state": "CURRENT003_COMMITTED_SOURCE1670_MATCHES_FOCUSED402_NOT_BUILT_OR_REGRESSED",
+  "runId": "af-current-003",
+  "baseHead": "82c3ecffd591a78d5c32519fc0bee7c53dc98483",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\preparation.json",
+    "sha256": "A39AEEC7A8CA537A021EA52B214A6A8597245C5144F54CE1E4C22DA180B10FD0"
+  },
+  "focusedSourcePreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-002\\preparation.json",
+    "sha256": "4A11C41102C1DA6B5B010CE71A6B69D3F83CE9026AD2295D939BB40A55EEAF77"
+  },
+  "focusedVerification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-002\\focused-verification.json",
+    "sha256": "AE1C6D2C91EB9573918C55351E829720162307908F42CB21DBB7D0E4D32920C7"
+  },
+  "sourceFiles": 1670,
+  "sourceBytesAllMatchFocused": true,
+  "projects": 54,
+  "planLog": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-003\\plan.log",
+    "sha256": "C2EC83D74EEAD0F92CD00C1B32F46740417470E68C820A8BDE9E8B0F3137FAE3"
+  },
+  "source": "G:\\proCache\\Cadoryx\\inputs\\af-current-003\\source",
+  "build": "G:\\proCache\\Cadoryx\\runs\\af-current-003\\build",
+  "originalStrictStep24OnlyDeferred": true,
+  "originalPromptsAssertionsAndBudgetsChanged": false,
+  "requires": "Fresh actual af-current-003 Build/Discover/FullRegression SDK return after limited codec/native components, idle consumers, actual stages and independent audit; later separate Provider return.",
+  "qualificationNotInherited": true,
+  "compiled": false,
+  "discovered": false,
+  "fullRegressionRun": false,
+  "modelRun": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

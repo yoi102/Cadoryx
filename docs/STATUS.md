@@ -74,6 +74,8 @@ SDK限定窗口最新[Generator20两配置专项](../capability-evidence/diagnos
 
 ## 提交与清理
 
+`82c3ecf`保存当前实际模型结论、契约截断修复及两配置各402专项。新[完整候选003源码准备](../capability-evidence/diagnostics/af-final87/direct-current003-source-verification.json)冻结该提交的1670来源/54项目，全部源码摘要与已测feedback002一致，Plan通过；尚未编译、发现、完整回归或请求模型，不继承旧资格。SDK已收到feedback002正式返还，先继续限定codec/native组件；003须另取新的精确Build/Discover/FullRegression返还，再安排原模型复验。
+
 `8091ea9`保存当前002双配置全量及原D6生成器/六host源码入口检查点。随后[From002窗口构建入口](../capability-evidence/diagnostics/af-final87/direct-from002-host-source-verification.json)已绑定原36有序矩阵、两份当前产品夹具、两配置实际应用与构建配置；4元数据检查/PS解析/Plan及缺失或错误run-stage回执拒绝通过。尚未编译或启动窗口。固定旧原生清理工具Plan再次在手动锁处扫描前拒绝，未Apply；源码/夹具/日志保留，不访问旧artifacts。
 
 旧批量清理已按用户要求停止。手动删除量未知；不再依据目录消失推算工具删除量。历史独立核对的根批次1–2为124目录/7688文件/12.58GiB逻辑长度，SDK先前为4554文件/约1.21GiB；后续额外根批次未独立汇总，SDK扩大清理阶段未执行Apply。307.147GiB只是清理前快照。此前旧obj/.pyc拒绝记录不被新工具绕过，后来受限native范围成功也不覆盖旧拒绝。
