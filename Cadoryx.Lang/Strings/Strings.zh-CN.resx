@@ -271,7 +271,7 @@
     <value>Cadoryx 文档 (*.cadoryx)|*.cadoryx</value>
   </data>
   <data name="CadoryxDocumentsFilter" xml:space="preserve">
-    <value>Cadoryx 文档 (*.cadoryx)|*.cadoryx|所有文件 (*.*)|*.*</value>
+    <value>Cadoryx 文档 (*.cadoryx)|*.cadoryx|STEP 文件 (*.step;*.stp)|*.step;*.stp|IGES 文件 (*.igs;*.iges)|*.igs;*.iges|所有文件 (*.*)|*.*</value>
   </data>
   <data name="CadoryxFilter" xml:space="preserve">
     <value>Cadoryx 文档 (*.cadoryx)|*.cadoryx|所有文件 (*.*)|*.*</value>
@@ -3375,4 +3375,7 @@
   <data name="ExtrusionSelectStartReference" xml:space="preserve"><value>请选择有效的起始参照。</value></data>
   <data name="ExtrusionFromUnverifiedPreview" xml:space="preserve"><value>From/Until 结果未重算；保留的旧几何已标记为失效。</value></data>
   <data name="ExtrusionSurfaceInventoryChanged" xml:space="preserve"><value>曲面列表包含已变化或其他文档的引用。已保留原选择，请重新读取当前面。</value></data>
+  <data name="XRay" xml:space="preserve">
+    <value>X 射线</value>
+  </data>
 </root>

@@ -10,6 +10,26 @@ public sealed partial class OcctViewport
     private readonly Dictionary<CadTextureRef, MaterialTextureResource> materialTextures = [];
     private ViewerRenderProfile? progressiveOriginalMaterialProfile;
     public int NativeMaterialTextureCount => materialTextures.Count;
+    private void ApplyDisplayAppearance(ViewerPresentation presentation,SceneItem item,bool selected,CadDisplayMode displayMode)
+    {
+        if(displayMode==CadDisplayMode.XRay)
+        {
+            // A viewport-only override. SetAppearance also handles XDE subshape
+            // drawers; it keeps source visibility and never edits document assets.
+            var material=new ViewerReviewMaterial(selected ? new(1,.3,.03) : new(.45,.65,.8))
+                {Alpha=selected ? .45 : .22,Roughness=.75};
+            viewer.Rendering.SetAppearance(presentation,new ViewerAppearanceProfile
+            {
+                Front=material,Back=material,Shading=ViewerShading.Phong,
+                Culling=ViewerFaceCulling.DoubleSided,AlphaMode=ViewerAlphaMode.Blend
+            });
+            return;
+        }
+        // Reset restores the captured source face styles and original alpha;
+        // then reapply an authored material, including its texture and back face.
+        if(viewer.Rendering.GetAppearance(presentation) is not null)viewer.Rendering.ResetAppearance(presentation);
+        if(!selected&&item.MaterialAppearance is {} appearance)ApplyMaterialAppearance(presentation,appearance);
+    }
     private static ViewerReviewMaterial Material(CadRenderMaterial value)
     {
         static double Linear(uint channel)

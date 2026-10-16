@@ -34,7 +34,7 @@ public sealed record CadScene(DocumentId DocumentId,DocumentStateId StateId,Immu
     }
 }
 public enum CadProjection { Axonometric, Front, Top, Right, Left, Back, Bottom }
-public enum CadDisplayMode { Shaded, Wireframe }
+public enum CadDisplayMode { Shaded, Wireframe, XRay }
 public sealed record ViewportCapabilities(bool WpfOverlay,bool SubshapeSelection,bool SnapshotCapture);
 public interface ICadViewport : IDisposable
 {

@@ -11,7 +11,7 @@ public sealed class CadFileDialogs:ICadFileDialogs
     private static Window Owner=>System.Windows.Application.Current.MainWindow;
     public string? OpenDocument()
     {
-        var dialog=new OpenFileDialog{Title=Strings.OpenCadDocumentTitle,Filter=Strings.CadoryxDocumentsFilter+"|"+Strings.CadoryxFilter+"|"+Strings.StepFilter+"|"+Strings.IgesFilter,CheckFileExists=true};
+        var dialog=new OpenFileDialog{Title=Strings.OpenCadDocumentTitle,Filter=Strings.CadoryxDocumentsFilter,CheckFileExists=true};
         return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
     }
     public string? SaveDocument(string name)

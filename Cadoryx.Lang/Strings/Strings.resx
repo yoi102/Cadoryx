@@ -293,7 +293,7 @@
     <value>Cadoryx document (*.cadoryx)|*.cadoryx</value>
   </data>
   <data name="CadoryxDocumentsFilter" xml:space="preserve">
-    <value>Cadoryx documents (*.cadoryx)|*.cadoryx|All files (*.*)|*.*</value>
+    <value>Cadoryx documents (*.cadoryx)|*.cadoryx|STEP files (*.step;*.stp)|*.step;*.stp|IGES files (*.igs;*.iges)|*.igs;*.iges|All files (*.*)|*.*</value>
   </data>
   <data name="CadoryxFilter" xml:space="preserve">
     <value>Cadoryx document (*.cadoryx)|*.cadoryx|All files (*.*)|*.*</value>
@@ -3397,4 +3397,7 @@
   <data name="ExtrusionSelectStartReference" xml:space="preserve"><value>Select a valid start reference.</value></data>
   <data name="ExtrusionFromUnverifiedPreview" xml:space="preserve"><value>The From/Until result was not recomputed. The previous geometry is retained as stale.</value></data>
   <data name="ExtrusionSurfaceInventoryChanged" xml:space="preserve"><value>The surface list contains changed or foreign references. Existing selections were kept; reload current faces.</value></data>
+  <data name="XRay" xml:space="preserve">
+    <value>X-Ray</value>
+  </data>
 </root>

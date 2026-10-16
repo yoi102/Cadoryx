@@ -1,8 +1,10 @@
 # A–F 全量实施跟踪
 
-[工程图来源说明修订源码](../capability-evidence/diagnostics/af-final87/direct-native-source-guidance-source-verification.json)已准备：明确完整实际选择在`completeSourceItems[].item.selection`，已有适用来源时无需继续翻页，分页位置提示不作选择或拓扑索引。只改三处说明赋值；查询、来源/owner身份及预算逻辑保持，原三份模型任务和捕获夹具逐字节不变，原测试仅增加partial声明。三份C#语法零诊断，新增一个Theory/两行未运行；**尚未编译、执行专项或复验模型**。下面005/006通过结果仅对应各自冻结源码，不覆盖这次修订。SDK已接收新联合scope并开始其G盘初始化/锁定还原，根保持source/light。
+[反馈007专项验证](../capability-evidence/diagnostics/af-final87/direct-feedback007-focused-verification.json)已完成：全部54项目Release/Debug均零警告/错误，原20类专项各 **437/437**、零失败/跳过。[独立身份复核](../capability-evidence/diagnostics/af-final87/direct-feedback007-additional-verification.json)确认原435名称/次数保留，加新来源说明Theory两行，双配置TRX定义/执行/入口与真实测试程序集对应。该冻结来源包含三处完整来源行说明；查询/owner/预算逻辑不变。实际62原生/13 SDK/17共享程序集核对通过。[检查点](../capability-evidence/diagnostics/af-final87/direct-feedback007-completed-checkpoint.json)已Complete Passed，仅限Build/Focused；Plan手动锁前拒绝，0删除，fresh消费者0后明确返还SDK。007来源的全量回归/原模型/窗口/性能尚未运行，不能沿用005完整回归当007已通过。
 
-[下一候选007来源](../capability-evidence/diagnostics/af-final87/direct-feedback007-source-verification.json)已实际登记并冻结1704源/54项目/4生成输入，14个exact91包重新核对，Plan exit0。相对005只有明确列出的新增3/修改5文件，无删除；含本次Agent说明与两新Theory行、已独立验证的Python单位工具及非编译F4模板。候选仍Active且未编译/运行；等SDK当前操作自然结束和新的精确Build/Focused返还，才能执行原20类专项，并分别核对原435名称/次数与新发现结果。当前没有007资源返还，不复用已关闭005或Provider租约。
+[SDK联合生成接收](../capability-evidence/diagnostics/af-final87/direct-sdk-combined-generation-reception-verification.json)只读核对真实AST116263声明、430份生成文件、稳定28842 IDs及两次生成一致；511项Generator TRX身份/程序集与原505+新6已独立核对。接收范围已Complete，专用测试进程退出JSON未在接收集，native/runtime/Debug/Cold/包仍未验收；不能当作新SDK已交付。
+
+[当前用户视口反馈](VIEWPORT_DISPLAY_FEEDBACK.md)：打开筛选重复和X-Ray已修改源码、未完成编译/窗口验收。实际PCB STEP出现树已生成但视口空白和重复三角化错误，正在以原输入独立诊断；不是延期的原24严格STEP项。根保持source/light，SDK优先该诊断；没有复用007关闭租约。
 
 [反馈006专项验证](../capability-evidence/diagnostics/af-final87/direct-feedback006-focused-verification.json)已实际通过：全部54项目Release/Debug均零警告、零错误，原20类专项两配置各 **435/435**、零失败/跳过。[独立身份复核](../capability-evidence/diagnostics/af-final87/direct-feedback006-additional-verification.json)确认原412名称/次数完整保留，加新增9方法/23行，原测试源仅增加partial声明。实际62原生模块、13 SDK程序集及17份应用/测试共享程序集一致。同源005的[双配置完整回归](../capability-evidence/diagnostics/af-final87/direct-current005-full-verification.json)已各自然exit0并独立核对 **7472/7472**、零失败/跳过；[附加审计](../capability-evidence/diagnostics/af-final87/direct-current005-full-additional-verification.json)核对原7449+23、TRX三方身份及MessagePack实包资产。[完成检查点](../capability-evidence/diagnostics/af-final87/direct-current005-completed-checkpoint.json)保留1416重放引用，已Completed Passed并正式返还。实际模型及窗口/性能尚未运行。
 

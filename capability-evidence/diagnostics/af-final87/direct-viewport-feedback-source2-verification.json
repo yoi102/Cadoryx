@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "state": "VIEWPORT_SOURCE002_FROZEN_PACKAGE_PINS_AND_EXISTING_TEST_SOURCES_VERIFIED_ONLY",
+  "runId": "af-viewport-feedback-002",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-viewport-feedback-002\\preparation.json",
+    "sha256": "3EBC885B6162B26ACC332DA23CCDBE40A3F8E7FD51135919549FAD2605EDEBCB"
+  },
+  "sourceFiles": 1705,
+  "projects": 54,
+  "added": [
+    "Cadoryx.Tests/XRayDisplayModeTests.cs"
+  ],
+  "changed": [
+    "Cadoryx.CommandLine/CadCommandLineService.cs",
+    "Cadoryx.Lang/Strings/Strings.Designer.cs",
+    "Cadoryx.Lang/Strings/Strings.ja-JP.resx",
+    "Cadoryx.Lang/Strings/Strings.resx",
+    "Cadoryx.Lang/Strings/Strings.zh-CN.resx",
+    "Cadoryx.Rendering.Occt/MaterialAppearance.cs",
+    "Cadoryx.Rendering.Occt/OcctViewport.cs",
+    "Cadoryx.Rendering/Scene.cs",
+    "Cadoryx.ViewModels/CadDocumentViewModel.cs",
+    "Cadoryx.ViewModels/MainWindowViewModel.cs",
+    "Cadoryx.ViewModels/Toolboxes/CadCommandContext.cs",
+    "Cadoryx.wpf/Services/Dialogs/CadFileDialogs.cs",
+    "Cadoryx.wpf/Views/MainRibbonView.xaml"
+  ],
+  "removed": [],
+  "existingTestSourceFilesRawUnchangedFrom007": 300,
+  "packagesVerified": 14,
+  "managed13AndNative62Match007": true,
+  "sourceOnly": true,
+  "compiled": false,
+  "testsExecuted": false,
+  "rendererVerified": false,
+  "PCBVerified": false,
+  "AFComplete": false,
+  "oldArtifactsAccessed": false,
+  "targetedRunnerPreparedOnly": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-viewport-feedback-002\\run-targeted.py",
+    "sha256": "4C71E625DB99F1D3D269D1E27B445327523A89CDC028093766EA911E6924DE33"
+  },
+  "requiredNewSdkStages": [
+    "Build",
+    "Discover",
+    "ViewportFeedback"
+  ],
+  "fullRegressionNotSubstituted": true
+}

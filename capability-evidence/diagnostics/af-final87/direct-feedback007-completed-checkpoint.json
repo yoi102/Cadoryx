@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "state": "ROOT_FEEDBACK007_BUILD_FOCUSED_PASSED_AUDITED_EXPLICIT_RETURN_TO_SDK",
+  "recordedUtc": "2026-10-16T14:22:10.255825+00:00",
+  "rootRunId": "af-feedback-007",
+  "grantId": "cadoryx-analytic-owner-direct-g-001",
+  "explicitReturn": true,
+  "sdkMayResume": true,
+  "rootAllStagesTerminal": true,
+  "rootRelatedConsumers": 0,
+  "rootWillStartBuildNativeWindowModelPerformance": false,
+  "temporarySdkReturnSha256": "4BE2CC2A5E9F9B30A3CA0C930BA02808928A3F22AC62AFA768AFDA54D42FEDEA",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\qualification.json",
+    "sha256": "CAF77C4E2044C183635CBA352FF829DFD37D3C033E175D61C3C4F8DBCD0638D1"
+  },
+  "additionalAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\additional-verification.json",
+    "sha256": "49EA29814F4DA898D08CA3B49E7A4AD6518E81D5A898A5E41978ED07070C6EC8"
+  },
+  "focusedAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\focused-verification.json",
+    "sha256": "827207583576C802B8FB6AE4F6C97892002FDEFF50C9308547580AB5BA0F430B"
+  },
+  "consumerObservation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-feedback-007-idle-consumers.json",
+    "sha256": "B00BD109AD0B94DD35536E8A9B609E8544C94371399930D6374F433572EBFC49"
+  },
+  "cleanup": {
+    "result": "MANUAL_LOCK_REFUSED_BEFORE_SCAN",
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\checkpoint-cleanup.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "deleted": false,
+    "apply": false
+  },
+  "actualOutcome": {
+    "all54ReleaseDebug": "0 warnings / 0 errors",
+    "releaseFocusedPassed": 437,
+    "debugFocusedPassed": 437,
+    "original435Retained": true,
+    "newRows": 2,
+    "fullRegression": "NOT RUN",
+    "model": "NOT RUN"
+  },
+  "firstSdkJob": "Source diagnosis of new user PCB STEP failure, then coordinate exact generated mesh-fix overlay and original combined unit/copy gates. New Cadoryx XRay/filter sources are outside frozen007; root source/light only until NEW exact lease. SDK must fresh preflight before starting.",
+  "AFComplete": false
+}

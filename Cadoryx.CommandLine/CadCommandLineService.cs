@@ -162,11 +162,11 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
             args.Length == 0 ? Task.FromResult(context!.HideSelection()) : Done(false, "Usage: HIDE"));
         Register("SHOWALL", "UNHIDE", "SHOWALL", "Restore temporarily hidden geometry.", (args, context) =>
             args.Length == 0 ? Task.FromResult(context!.ShowAll()) : Done(false, "Usage: SHOWALL"));
-        Register("DISPLAY", "", "DISPLAY [SHADED|WIREFRAME]", "Show or change viewport display mode.", (args, context) =>
+        Register("DISPLAY", "", "DISPLAY [SHADED|WIREFRAME|XRAY]", "Show or change viewport display mode.", (args, context) =>
         {
             if (args.Length == 0) return Done(true, $"Display: {context!.DisplayMode}");
-            if (args.Length != 1 || !new[] { "SHADED", "WIREFRAME" }.Contains(args[0], StringComparer.OrdinalIgnoreCase))
-                return Done(false, "Usage: DISPLAY [SHADED|WIREFRAME]");
+            if (args.Length != 1 || !new[] { "SHADED", "WIREFRAME", "XRAY" }.Contains(args[0], StringComparer.OrdinalIgnoreCase))
+                return Done(false, "Usage: DISPLAY [SHADED|WIREFRAME|XRAY]");
             context!.SetDisplayMode(args[0]);
             return Done(true, $"Display: {context.DisplayMode}");
         });

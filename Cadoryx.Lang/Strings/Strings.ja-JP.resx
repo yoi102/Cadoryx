@@ -271,7 +271,7 @@
     <value>Cadoryx ドキュメント (*.cadoryx)|*.cadoryx</value>
   </data>
   <data name="CadoryxDocumentsFilter" xml:space="preserve">
-    <value>Cadoryx ドキュメント (*.cadoryx)|*.cadoryx|すべてのファイル (*.*)|*.*</value>
+    <value>Cadoryx ドキュメント (*.cadoryx)|*.cadoryx|STEP ファイル (*.step;*.stp)|*.step;*.stp|IGES ファイル (*.igs;*.iges)|*.igs;*.iges|すべてのファイル (*.*)|*.*</value>
   </data>
   <data name="CadoryxFilter" xml:space="preserve">
     <value>Cadoryx ドキュメント (*.cadoryx)|*.cadoryx|すべてのファイル (*.*)|*.*</value>
@@ -3375,4 +3375,7 @@
   <data name="ExtrusionSelectStartReference" xml:space="preserve"><value>有効な開始参照を選択してください。</value></data>
   <data name="ExtrusionFromUnverifiedPreview" xml:space="preserve"><value>From/Until の結果は再計算されていません。以前の形状を失効状態で保持しています。</value></data>
   <data name="ExtrusionSurfaceInventoryChanged" xml:space="preserve"><value>サーフェス一覧に変更済み、または別のドキュメントの参照があります。元の選択を保持しました。現在の面を再取得してください。</value></data>
+  <data name="XRay" xml:space="preserve">
+    <value>X 線</value>
+  </data>
 </root>

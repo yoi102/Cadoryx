@@ -4410,5 +4410,13 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         public static string AiTruncatedResponseRetry => ResourceManager.GetString("AiTruncatedResponseRetry", resourceCulture);
+        /// <summary>
+        ///   Looks up a localized string similar to X-Ray.
+        /// </summary>
+        public static string XRay {
+            get {
+                return ResourceManager.GetString("XRay", resourceCulture);
+            }
+        }
     }
 }

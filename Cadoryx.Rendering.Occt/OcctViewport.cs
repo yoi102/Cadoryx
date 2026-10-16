@@ -551,7 +551,7 @@ public sealed partial class OcctViewport : ICadViewport
             if(progressiveScene is not null)progressiveSourceTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-sourceStart;
         }
         long modeStart=System.Diagnostics.Stopwatch.GetTimestamp();
-        var initialMode=mode==CadDisplayMode.Shaded?ViewerDisplayMode.Shaded:ViewerDisplayMode.Wireframe;
+        var initialMode=mode==CadDisplayMode.Wireframe?ViewerDisplayMode.Wireframe:ViewerDisplayMode.Shaded;
         if(progressiveScene is not null)progressiveModeTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-modeStart;
         long displayStart=System.Diagnostics.Stopwatch.GetTimestamp();
         var presentation=sharedSource is not null?viewer.DisplayInMode(sharedSource,transform,initialMode):viewer.DisplayInMode(
@@ -568,7 +568,7 @@ public sealed partial class OcctViewport : ICadViewport
                 var color=OcctGeometryBridge.ToXdeColor(selected?0xFFFF6B0Au:item.Argb);
                 presentation.SetColor(new(color.Red,color.Green,color.Blue));presentation.SetTransparency(1-color.Alpha);
             }
-            if(!selected&&item.MaterialAppearance is {} material)ApplyMaterialAppearance(presentation,material);
+            ApplyDisplayAppearance(presentation,item,selected,mode);
 
             if(selectionKind is {} kind)presentation.SetSelectionKind(kind==TopologyKind.Face?ShapeKind.Face:ShapeKind.Edge);
             return presentation;
@@ -663,7 +663,32 @@ public sealed partial class OcctViewport : ICadViewport
     };
     public void SetDisplayMode(CadDisplayMode displayMode)
     {
-        mode=displayMode;foreach(var e in entries.Values)e.Presentation.SetDisplayMode(mode==CadDisplayMode.Shaded?ViewerDisplayMode.Shaded:ViewerDisplayMode.Wireframe);viewer.Redraw();
+        ObjectDisposedException.ThrowIf(disposed,this);
+        if(!Enum.IsDefined(displayMode))throw new ArgumentOutOfRangeException(nameof(displayMode));
+        var previous=mode;
+        try
+        {
+            foreach(var (key,e) in entries)
+            {
+                e.Presentation.SetDisplayMode(displayMode==CadDisplayMode.Wireframe?ViewerDisplayMode.Wireframe:ViewerDisplayMode.Shaded);
+                if(displayMode==CadDisplayMode.XRay||previous==CadDisplayMode.XRay)
+                    ApplyDisplayAppearance(e.Presentation,e.Item,highlighted.Contains(key),displayMode);
+            }
+            viewer.Redraw();mode=displayMode;
+        }
+        catch(Exception failure)
+        {
+            PreserveGraphicsFailure(failure);
+            Exception? retained=failure;
+            foreach(var (key,e) in entries)
+                RunCleanup(()=>
+                {
+                    e.Presentation.SetDisplayMode(previous==CadDisplayMode.Wireframe?ViewerDisplayMode.Wireframe:ViewerDisplayMode.Shaded);
+                    if(displayMode==CadDisplayMode.XRay||previous==CadDisplayMode.XRay)
+                        ApplyDisplayAppearance(e.Presentation,e.Item,highlighted.Contains(key),previous);
+                },ref retained);
+            RunCleanup(viewer.Redraw,ref retained);throw;
+        }
     }
     public void Resize(){CancelSelectionRectangleGesture();viewer.Resize();RefreshWorkGridScale();RefreshHandlesForCamera();CacheGraphicsState();}
     private const string GraphicsObservationKey="Cadoryx.Viewport.GraphicsObservation";

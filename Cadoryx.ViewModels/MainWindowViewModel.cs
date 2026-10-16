@@ -318,7 +318,10 @@ public partial class MainWindowViewModel : ObservableObject
         ActiveDocument?.StartTool(kind);
         if(ActiveDocument?.IsViewportConstructing==true)CommandLine.RecordAction($"Tool active: {kind}");
     }
-    [RelayCommand] private void SetDisplay(string mode)=>ActiveDocument?.SetDisplay(mode=="Wireframe"?CadDisplayMode.Wireframe:CadDisplayMode.Shaded);
+    [RelayCommand] private void SetDisplay(string mode)
+    {
+        if(Enum.TryParse<CadDisplayMode>(mode,true,out var display)&&Enum.IsDefined(display))ActiveDocument?.SetDisplay(display);
+    }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task OpenDocumentSettingsAsync()
     {
         if(ActiveDocument is {} doc)await RunAsync(()=>documentSettingsHost.ShowAsync(doc));

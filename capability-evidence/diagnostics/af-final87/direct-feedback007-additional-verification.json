@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "state": "ROOT_FEEDBACK007_ORIGINAL435_PLUS2_AND_TRX_IDENTITIES_VERIFIED",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\preparation.json",
+    "sha256": "0B549699A9C72FB5D7A4D7A76BF25174C7C63C65C4CC0EFEA20192900EE1666E"
+  },
+  "focusedAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\focused-verification.json",
+    "sha256": "827207583576C802B8FB6AE4F6C97892002FDEFF50C9308547580AB5BA0F430B"
+  },
+  "originalTestSourceFilesUnchangedExceptPartialDeclaration": 299,
+  "newTestSource": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-feedback-007\\source\\Cadoryx.Tests\\AgentNativeSelectionRetentionTests.SourceGuidance.cs",
+    "sha256": "57C52C63EA92C2A012865A068E093AF8547DE40BD706B4CF0E1A0BF783D19C97"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "old435NamesAndMultiplicityRetained": true,
+      "original20ClassesRetained": true,
+      "passed": 437,
+      "failed": 0,
+      "skipped": 0,
+      "newRows": 2,
+      "newMethods": [
+        "CapturedCompleteSourceGuidanceDistinguishesActualSelectorsFromPositionOnlyHints"
+      ],
+      "newNamesAndMultiplicity": {
+        "Cadoryx.Tests.AgentNativeSelectionRetentionTests.CapturedCompleteSourceGuidanceDistinguishesActualSelectorsFromPositionOnlyHints(budget: 2400)": 1,
+        "Cadoryx.Tests.AgentNativeSelectionRetentionTests.CapturedCompleteSourceGuidanceDistinguishesActualSelectorsFromPositionOnlyHints(budget: 6000)": 1
+      },
+      "definitionExecutionEntryTriplesVerified": 437,
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-007\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "C9DC11776CC4F116578ABFC88ED5C3456D71AB0C697B7D314B40030FE630977C"
+      },
+      "baselineDiscovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\Focused\\Release.json",
+        "sha256": "1998238248F28ADF1B374DEAA324943A8B19781C5EB0A5A5B6F6CFFD7E356CE6"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\Focused\\Release.json",
+        "sha256": "9B86A87975909EEFB58E3574C9BF471EE14DD950DBE6CA89352CC1DCC0C38385"
+      },
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\Focused\\Release\\runtime.trx",
+        "sha256": "2A78BF8DC02B20B37CA670585798149E788A77CA5BECC64BC21F479775D514D0"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "old435NamesAndMultiplicityRetained": true,
+      "original20ClassesRetained": true,
+      "passed": 437,
+      "failed": 0,
+      "skipped": 0,
+      "newRows": 2,
+      "newMethods": [
+        "CapturedCompleteSourceGuidanceDistinguishesActualSelectorsFromPositionOnlyHints"
+      ],
+      "newNamesAndMultiplicity": {
+        "Cadoryx.Tests.AgentNativeSelectionRetentionTests.CapturedCompleteSourceGuidanceDistinguishesActualSelectorsFromPositionOnlyHints(budget: 2400)": 1,
+        "Cadoryx.Tests.AgentNativeSelectionRetentionTests.CapturedCompleteSourceGuidanceDistinguishesActualSelectorsFromPositionOnlyHints(budget: 6000)": 1
+      },
+      "definitionExecutionEntryTriplesVerified": 437,
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-007\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "01BFE79CE017B24719C0EFAC7367AA39CC8DB42F914564726329721B2C0A6007"
+      },
+      "baselineDiscovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-006\\Focused\\Debug.json",
+        "sha256": "C37B7D951BB435732E77285C983B5BAFF0CE4F501288058CD9A2E6B9C410C9E8"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\Focused\\Debug.json",
+        "sha256": "AA2E13FE606D886BCAEB457FAA6BF20DB3023F83305B56C02C1FD4CDFBB8E999"
+      },
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-007\\Focused\\Debug\\runtime.trx",
+        "sha256": "9F114449E1D8995A8DA5528814517069409C16ED6CB85E231A853B76A905A2FA"
+      }
+    }
+  ],
+  "fullRegressionReplayed": false,
+  "modelReplayed": false,
+  "AFComplete": false,
+  "oldArtifactsAccessed": false
+}

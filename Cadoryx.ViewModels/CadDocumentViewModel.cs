@@ -272,7 +272,11 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void PermitClose()=>allowClose=true;
     public void FitView()=>FitRequested?.Invoke(this,EventArgs.Empty);
     public void SetView(CadProjection projection)=>ProjectionRequested?.Invoke(this,projection);
-    public void SetDisplay(CadDisplayMode mode){CurrentDisplayMode=mode;DisplayModeRequested?.Invoke(this,mode);}
+    public void SetDisplay(CadDisplayMode mode)
+    {
+        if(!Enum.IsDefined(mode))throw new ArgumentOutOfRangeException(nameof(mode));
+        CurrentDisplayMode=mode;OnPropertyChanged(nameof(CurrentDisplayMode));DisplayModeRequested?.Invoke(this,mode);
+    }
     public void StartTool(string kind)
     {
         preservedCurveProfile=null;originalRevolveAngle=null;independentRevolveAxis=null;SelectedRevolveAxis=null;RefreshRevolveAxes();OnPropertyChanged(nameof(CanEditProfilePoints));

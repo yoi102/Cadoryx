@@ -509,7 +509,8 @@
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonDisplay}}">
-                            <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
                                 <Button  Command="{Binding SetDisplayCommand}"
                                          CommandParameter="Shaded"
                                          ToolTip="{I18N {x:Static r:LangKeys.Shaded}}">
@@ -523,6 +524,18 @@
                                     <md:PackIcon Kind="CubeOutline"
                                                  Width="20"
                                                  Height="20" />
+                                </Button>
+                                </StackPanel>
+                                <Button Command="{Binding SetDisplayCommand}"
+                                        CommandParameter="XRay"
+                                        Width="70" Height="58"
+                                        ToolTip="{I18N {x:Static r:LangKeys.XRay}}"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.XRay}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="CubeOutline" Width="20" Height="20" Opacity="0.55" />
+                                        <TextBlock Margin="0,3,0,0" HorizontalAlignment="Center" FontSize="11"
+                                                   Text="{I18N {x:Static r:LangKeys.XRay}}" />
+                                    </StackPanel>
                                 </Button>
                             </StackPanel>
                         </HeaderedContentControl>

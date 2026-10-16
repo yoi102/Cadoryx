@@ -73,8 +73,12 @@ internal sealed partial class CadCommandContext(CadDocumentViewModel document, D
         return document.SetGridAsync(visible, spacingMm, snap, cancellationToken, expectation);
     }
     public string DisplayMode => document.CurrentDisplayMode.ToString().ToUpperInvariant();
-    public void SetDisplayMode(string mode) => document.SetDisplay(
-        mode.Equals("WIREFRAME", StringComparison.OrdinalIgnoreCase) ? CadDisplayMode.Wireframe : CadDisplayMode.Shaded);
+    public void SetDisplayMode(string mode)
+    {
+        if(!Enum.TryParse<CadDisplayMode>(mode,true,out var display)||!Enum.IsDefined(display))
+            throw new ArgumentException("Unknown viewport display mode.",nameof(mode));
+        document.SetDisplay(display);
+    }
     public CadCommandResult IsolateSelection()
     {
         if (!document.Review.IsolateCommand.CanExecute(null)) return new(false, "Select a body or instance first.");
