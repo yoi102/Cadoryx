@@ -1,5 +1,9 @@
 # 当前状态
 
+2026-10-17 最新检查点：用户自行退出 Windhawk 后，服务已停止；开发 SDK `8.0.1-preview.94.cadoryx.pcb.1` 的相关干净环境消费者已通过并接入当前源码。新应用003的54项目 Release/Debug 构建均零警告/错误，各发现7511项，显示/存储/命令等专项各531/531通过（保留原526并新增5个原生范围用例），实际62原生模块路径/哈希匹配、无Windhawk。原始 `2ArduinoUnoRev3PCB.step` 已通过真实打开对话框显示，四产品/四实例保留，捕获消息无错误；X射线、选择反馈及切回着色后原色恢复均实际观察；保存G盘副本、关闭至零资产、重新打开显示正常。文件筛选菜单实际只有四个唯一选项。见[接入与窗口检查点](../capability-evidence/diagnostics/af-final87/direct-pcb94-app-checkpoint-verification.json)及[显示反馈](VIEWPORT_DISPLAY_FEEDBACK.md)。该证据不等于完整回归、完整SDK资格、ODA视觉等价或A–F全部完成；当前003完整回归尚未运行。新候选窗口保留供用户查看；旧artifacts/自动清理锁保持，未删除。
+
+以下按时间保留此前失败和接续记录，其中“生产仍91/待退出Windhawk”描述各自历史时点，以本段最新状态为准。
+
 2026-10-17 接续：开发包 `8.0.1-preview.94.cadoryx.pcb.1` 已生成，14包/托管13/原生62字节及闭合依赖检查通过；对合格91公开API +398/-0、原生导出 +20/-0。新身份Release构建及相关功能用例已运行，但实际模块发现 Windhawk 注入，两个包消费者均被原严格环境条件拒绝，尚未完成干净环境资格。已询问用户能否临时停止并在验收后恢复该服务，未改动服务；生产仍91、应用未切包/未窗口验收，A–F未完成。详见 [显示反馈进展](VIEWPORT_DISPLAY_FEEDBACK.md#原生修复的实际结果)。
 
 [原PCB实际原生修复验证](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-runtime-verification.json)已通过：新旧公开reader各独立进程，真实62原生模块路径/哈希，四产品保留966面，其中961有限面/93049三角形，只有5个精确认定的无界平面不要求网格；helper无错误、缓存可复用、BRep/样式/位置/Free标志及原始物理bounds均保持。新copied有限显示范围已合理。[网格策略9](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-policy9-verification.json)、[公开bounds6及自身模块](../capability-evidence/diagnostics/af-final87/sdk-presentation-bounds-native6-verification.json)均由根独立接收；[实际AST与433正常生成](../capability-evidence/diagnostics/af-final87/sdk-pcb-repeated-generation-verification.json)两轮一致，对原430仅新增3bounds输出和改1mesh helper，原28842 IDs保持。这些结果不是公开AIS Compute或Cadoryx窗口通过。

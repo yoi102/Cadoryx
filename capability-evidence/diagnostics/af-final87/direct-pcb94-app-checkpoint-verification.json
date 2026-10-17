@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "state": "PCB94_APP_BUILD_DISCOVERY_FOCUSED_AND_MANUAL_WINDOW_VERIFIED",
+  "configurations": [
+    {
+      "configuration": "Release",
+      "discovered": 7511,
+      "passed": 531,
+      "failed": 0,
+      "skipped": 0,
+      "original526Retained": true,
+      "native62": true,
+      "noWindhawk": true
+    },
+    {
+      "configuration": "Debug",
+      "discovered": 7511,
+      "passed": 531,
+      "failed": 0,
+      "skipped": 0,
+      "original526Retained": true,
+      "native62": true,
+      "noWindhawk": true
+    }
+  ],
+  "sourceFiles": 1714,
+  "projects": 54,
+  "packages": 14,
+  "applicationWindow": {
+    "runId": "af-pcb-window-001",
+    "originalPCBVisible": true,
+    "fourProducts": true,
+    "openFilterFourUnique": true,
+    "xrayVisible": true,
+    "selectionVisible": true,
+    "sourceColorsRestored": true,
+    "savedAndReopened": true,
+    "noErrorsInCapturedMessages": true,
+    "assetsZeroAfterClose": "Observed status bar; not instrumented process lifetime proof",
+    "screenshots": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\open-filter-four-unique-0.png",
+        "sha256": "E5E472B2951D1F388F053D770D4944209FD1DC8C52E95CA77C442D462514A7FF",
+        "codec": "JPEG",
+        "width": 1436,
+        "height": 893
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\open-filter-four-unique-1.png",
+        "sha256": "C659C16C307D4A21B60EB4A801922D3D662C6F7023A29ABA71802A12AFBAFA67",
+        "codec": "JPEG",
+        "width": 1186,
+        "height": 713
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\open-filter-four-unique-2.png",
+        "sha256": "9D0DFF489A2BA874150EE6D931399E74598BA46E3719D718872B8702E97BA139",
+        "codec": "JPEG",
+        "width": 193,
+        "height": 67
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\open-filter-four-unique-3.png",
+        "sha256": "9DC4E1ED07348778B8AF0C01DA9D3ED25B728F4FD079220E675E68BA5D8EFAC0",
+        "codec": "JPEG",
+        "width": 188,
+        "height": 62
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-opened-0.png",
+        "sha256": "48C80FD6DE74B8C5945EB63BDE6EC1F7AC30DBDCCDD6AD88D7C865F461CA1A40",
+        "codec": "JPEG",
+        "width": 1436,
+        "height": 893
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-xray-0.png",
+        "sha256": "55ECB966A3F63CB1D1C31F9ABB21CE83079DAD15EBB7C78BAD04F2CD6157A15B",
+        "codec": "JPEG",
+        "width": 1436,
+        "height": 893
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-xray-selected-0.png",
+        "sha256": "5690641B48FF13CADB63498913F6648307BEBF26B4491C5786D696680A4E845F",
+        "codec": "JPEG",
+        "width": 1436,
+        "height": 893
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-xray-selected-0.png",
+        "sha256": "5690641B48FF13CADB63498913F6648307BEBF26B4491C5786D696680A4E845F",
+        "codec": "JPEG",
+        "width": 1436,
+        "height": 893
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-shaded-after-escape-0.png",
+        "sha256": "B8AFA554CDFE2EE3369BAC3CC3E0600326663B3C9702202B6FF7B03F2D818535",
+        "codec": "JPEG",
+        "width": 1436,
+        "height": 893
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-reopened-0.png",
+        "sha256": "BED1E44973BD403DCE26E9C7878224E3207B16EAE0142264175894A58733970B",
+        "codec": "JPEG",
+        "width": 1436,
+        "height": 893
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-reopened-1.png",
+        "sha256": "A2758319E798732ACD38752F38604A08ED97A2999B40EEFEF784D92BA037C020",
+        "codec": "JPEG",
+        "width": 75,
+        "height": 32
+      }
+    ],
+    "visualReview": "Manual whole-window review; JPEG transport, no lossless pixel equivalence claim"
+  },
+  "replayInputs": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\preparation.json",
+      "sha256": "A6A68BD56EFF249DF90DE2DE2C43DD628C09EE6AEBB42EFB70A501E21BBFD10C"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\run-targeted.py",
+      "sha256": "A31CE3518481709D8B6FC171C7400C78E8F1D6C3816F783EDF48B374D4E67FD9"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\sample-native.ps1",
+      "sha256": "6C7F503816004AC8E9CCD79A301A22DDDE2E292A238DDB3CCA198CA813A62C72"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\audit-checkpoint-v2.py",
+      "sha256": "C9B397E712C01FCEF4D3823BDD1F7565E1784C94F06D7C3E1C5F087C1F6FB004"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\restore-locked.stdout.log",
+      "sha256": "FAE50C3CA055900BF82A3504DE62584A5BD65392D184ED9BB555C837EBA598ED"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\restore-locked.stderr.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\core-build-Release.stdout.log",
+      "sha256": "0F03AC1A14632C1AE05E8F4B60DB9607575CBA191BF7AD57BB65D268A201C0EC"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\core-build-Release.stderr.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\all54-build-Release.stdout.log",
+      "sha256": "46C6D48FFD3749A4E243D97EA3C507CD4699AD31B1DFFD06BFD3A09972DB446E"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\all54-build-Release.stderr.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\core-build-Debug.stdout.log",
+      "sha256": "2367A47689F300C8E4B4664E51E42456AF38B6E4AABB43EFA7D0B9797DC0B98F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\core-build-Debug.stderr.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\all54-build-Debug.stdout.log",
+      "sha256": "42FBB22EF2A9D7FFFBE526409FA4DBE36D3E6CA34BBFA97FE5945728408D411A"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\all54-build-Debug.stderr.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Build\\summary.json",
+      "sha256": "7B72797EF05C689F5E0F3A11D3DADE3C93E0C0B188617BCB80BFF75E7858CFED"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Discover\\discovery-Release.stdout.log",
+      "sha256": "86BD44E714E6AF9A4D13B2C236A0E7359EF6832B9C96755EE71F2FE6FD0F18DF"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Discover\\discovery-Release.stderr.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Discover\\discovery-Debug.stdout.log",
+      "sha256": "86BD44E714E6AF9A4D13B2C236A0E7359EF6832B9C96755EE71F2FE6FD0F18DF"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Discover\\discovery-Debug.stderr.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Discover\\summary.json",
+      "sha256": "403B30E1F82B4C3974A78F34CEBD0D2766376551FF1CC7422119908F654F7E3A"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Discover\\Release.json",
+      "sha256": "B18136D3BD98011DAC3EE8A6CFE659C53CDCE0754B16A59FD60E762A87274400"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\ViewportFeedback\\Release\\runtime.trx",
+      "sha256": "77F53B1D2CD2CD6E2C663F6BFD34290092910D71017AD0644D59CA0F437191E1"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\ViewportFeedback\\Release-actual-native.json",
+      "sha256": "B5D4090A21C832E206B3D78FA2C6D4311B4982283EDE18E435C3D3DE683EF4A9"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\ViewportFeedback\\Release-exit.json",
+      "sha256": "729CD1EA8ED59CA181EB50CDDCDFEED1E09EDE4E929B021F59A18C98C51B2CB5"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\Discover\\Debug.json",
+      "sha256": "FC6C31A2A7CC70D9B27134AEABE909996E2E3FE75EF20305EB3EE529D41F730B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\ViewportFeedback\\Debug\\runtime.trx",
+      "sha256": "B8913A9CBF2FEDC00314555B5B4E68FCF94E68A48DC424A75DF2D0793512FEA9"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\ViewportFeedback\\Debug-actual-native.json",
+      "sha256": "85B321A1BFA0BFE64DF41D22B556C67BBC889477FD1B5DA73836E9B14458196F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-integration-003\\ViewportFeedback\\Debug-exit.json",
+      "sha256": "4C7C835089BAF55DB41052ADA7E0C63ED216E9CB3BF60C504FA24549B762FC63"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Native.win-x64.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "88BE279CDA1CAAB8A4FB33D5FA0E8FAE311F294225923229B50A5CB21D903EE8"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Runtime.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "97A31F4D2E7E4D7A63BDA03BB5BDFAC76617D48862665100EEC75796B80F78CA"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Foundation.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "1C65E287EF63D76AE8E1D3812263C69F71E3051CB391191745CF17DD16D24084"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Geometry.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "8182100D44389AC0D381ED39624FDB96E23A31FBB053C2F69E5D79924E58DE17"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.MeshData.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "D303AFECB79064F66A338B6E9A13F78BF67240C52740776641E6B0E4FAADBFBB"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Modeling.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "AC8C60CE7A599E0669B93400A53E1A1EC2E5DEE20DB6D8701BB7B7770D55CDA5"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Mesh.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "A3FE8877A5F794495E298877702DE65E4DCE855371938297113C241DB818099C"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Documents.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "2CE80FC7E45150D9800BE96C239A2B5DEC0F86E1BB9B0ADDBDDC2545F6A66B29"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Visualization.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "1E907CDABC4EFA6A674B6CC18AFD247005895D67BBFAE2DDA7ECF54A31788D0B"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.DataExchange.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "A52B94CE7475EF823FE7AD42391B9BA55720BE5A06533A637DA478D09A380779"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Xde.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "CDCB512C162FF8C567F991B8386B9CA128673D53D399416A333C9F4EF404805D"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.IVtk.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "D78B7C76A44A9AACFD05DC8020079A699DDA62960B45142AB564834230980737"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.Draw.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "800FAE829FDC138CC14A66AD8102E62CAE28292D54CE4006F404277D4D18C3BE"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\feed\\OcctSharp.8.0.1-preview.94.cadoryx.pcb.1.nupkg",
+      "sha256": "1038271DFB820600BED356A1F9247B4C175312A419851F18E1FCD0E571C32CEB"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\actual-native.json",
+      "sha256": "B2E8A27C8907D3F7F92E0DB9C4AAECA372B4C1065F2429B6830E528CE2369C8F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\Downloads\\2ArduinoUnoRev3PCB.step",
+      "sha256": "6FE5EB2FEF630DB6CF88327DE46525088D301D179682E2E4FD391EA1CEC42F76"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\persistent\\af-pcb-window-001\\pcb.cadoryx",
+      "sha256": "311E7380CEB8066A63EABB46EAF5AA78817F6E5DAAA84E08D26586187D3FA1AE"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\open-filter-four-unique.txt",
+      "sha256": "B4B13CA5AF30856EF8EF52B2E279F146EFF060F498903DA1887D16DB3B7FF2B7"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-opened.txt",
+      "sha256": "38CDA83823F8E4AD2E17E2A90D12D7E3EBE74FB74D9F513C139FC1B696678531"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-xray.txt",
+      "sha256": "C091A1A4484C9B870E5257E0612713D4FA18F52C2DFFF130D71CD15D86B72C3B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-xray-selected.txt",
+      "sha256": "C091A1A4484C9B870E5257E0612713D4FA18F52C2DFFF130D71CD15D86B72C3B"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-shaded-after-escape.txt",
+      "sha256": "F5D3D38B6EE2E255E8A78020CFD8215AE6E54044E2E866527E4C51FF016EA71F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb-window-001\\pcb-reopened.txt",
+      "sha256": "501916894DB59BF212FB55090679AB7F328879CBA4208F01CE944F9EF69B54A3"
+    }
+  ],
+  "fullRegression": "NOT RUN",
+  "fullSDKDelivery": "NOT COMPLETE",
+  "AFComplete": false,
+  "oldArtifactsAccessed": false
+}

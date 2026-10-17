@@ -6,7 +6,7 @@ using System.Diagnostics;
 namespace Cadoryx.Kernel.Occt;
 
 /// <summary>Only native adapters use this bridge. Each read constructs an independent native graph.</summary>
-public static class OcctGeometryBridge
+public static partial class OcctGeometryBridge
 {
     public readonly record struct ShapeStoreTiming(double TopologyMs,double ValidityMs,double BoundsMs,
         double VolumeMs,double WriteMs,double StageMs);
@@ -163,6 +163,7 @@ public static class OcctGeometryBridge
         double validityMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
         var kind=empty?BodyKind.Empty:counts.SolidCount==1?BodyKind.Solid:counts.SolidCount>1?BodyKind.Compound:counts.FaceCount>0?BodyKind.Sheet:BodyKind.Wire;
         var box=empty?new Bounds3d(Vector3d.Zero,Vector3d.Zero):Bounds(shape.GetBoundingBox());
+        var presentationBounds=empty?null:InspectNativePresentationBounds(shape);
         double boundsMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
         // Authored exact freeform profiles need adaptive quadrature; fixed integration
         // can misreport a valid elliptical offset prism's persisted volume.
@@ -176,7 +177,7 @@ public static class OcctGeometryBridge
         double stageMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         try
         {
-            var reference=new GeometryAssetRef(lease.Id,GeometryRevisionId.New(),kind,box,volume,Format:AssetFormatPolicy.CurrentBRep);reference.Validate();
+            var reference=new GeometryAssetRef(lease.Id,GeometryRevisionId.New(),kind,box,volume,Format:AssetFormatPolicy.CurrentBRep,PresentationBounds:presentationBounds);reference.Validate();
             timing?.Invoke(new(topologyMs,validityMs,boundsMs,volumeMs,writeMs,stageMs));
             return new(reference,lease);
         }
