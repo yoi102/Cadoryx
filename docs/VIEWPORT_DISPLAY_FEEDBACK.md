@@ -2,7 +2,13 @@
 
 ## 当前状态
 
+X射线后续004实际验证已完成：[新证据](../capability-evidence/diagnostics/af-final87/direct-xray94-readability-verification.json)包含两配置54项目零警告/错误、各531专项及原526保留，1714源中只有外观文件改变。窗口002对保存的四产品PCB实际观察更清楚的板体/孔边和选择高亮，聚焦视口后Escape清除选择、切回着色恢复原色。4张完整JPEG已解码查看；未进行与ODA视觉比对，也不代替用户最终质量认可。55根装配输入的54空产品仍未修复；SDK已取得单独七进程stock-only诊断资源，根不并行构建或运行原生作业。
+
 用户后续反馈：当前X射线透明度过高、难以辨认，此视觉质量未验收；另一个输入 `C:\Users\yoiri\Downloads\ArduinoUnoRev3PCB (2).step`（6,336,037字节，SHA256 `F6D751B50DF58CE316AE4C7624678F17AA89621D42CFB495373ADBEB5A6330C5`）截图显示55实例但仅板体可见，正在独立诊断。它与下文四产品原文件不同，原文件通过不覆盖该装配输入；不得据此宣布STEP零部件问题全部修复。
+
+已独立复现的[SDK94读取结果](../capability-evidence/diagnostics/af-final87/pcb-components94-reproduction.json)：默认`ReadExchange`和`ReadStep(ReadColors:false)`各自返回55个自由根，Board为177面，其余54个产品均零顶点/边/面、空compound且`IsAssembly=false`；各自实际62原生路径/哈希匹配、无Windhawk。首轮诊断器直接读取空形状bounds而退出1，失败保留；后两轮只在诊断器中记录每个bounds异常后继续遍历，没有改生产读取行为。原STEP文本含143产品/143产品定义/142 NAUO装配关系/204实体/3546面，没有OFFSET_CURVE_3D；这不是“源文件只有名称”的证据，也不能把原生读空解释成视口隐藏。现有SDK会话在查stock转移/读取参数/表示关系，尚未完成原生对照及修复。
+
+X射线源码已将默认不透明度由`.22`提高到`.6`，选中由`.45`到`.82`，底色由`(.45,.65,.8)`加深为`(.32,.5,.66)`；双面透明和源样式恢复路径保持。新004两配置构建中，实际画面须重新检查，旧531通过不能代替这个新源码的验收。
 
 2026-10-17：开发SDK94已接入，原始PCB在当前003实际窗口显示正常，并完成保存/关闭/重开。Release/Debug各531专项通过；完整回归及完整SDK交付未完成。下述窗口结论只覆盖本次原文件、当前视角与操作，不能代替完整材质/透明排序矩阵或宣称与ODA一致。[证据](../capability-evidence/diagnostics/af-final87/direct-pcb94-app-checkpoint-verification.json)。
 

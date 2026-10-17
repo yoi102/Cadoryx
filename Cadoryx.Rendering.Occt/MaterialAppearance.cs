@@ -16,8 +16,10 @@ public sealed partial class OcctViewport
         {
             // A viewport-only override. SetAppearance also handles XDE subshape
             // drawers; it keeps source visibility and never edits document assets.
-            var material=new ViewerReviewMaterial(selected ? new(1,.3,.03) : new(.45,.65,.8))
-                {Alpha=selected ? .45 : .22,Roughness=.75};
+            // Keep the translucent body readable against the viewport gradient.
+            // Alpha is opacity: the previous .22 made most surfaces disappear.
+            var material=new ViewerReviewMaterial(selected ? new(1,.3,.03) : new(.32,.5,.66))
+                {Alpha=selected ? .82 : .6,Roughness=.75};
             viewer.Rendering.SetAppearance(presentation,new ViewerAppearanceProfile
             {
                 Front=material,Back=material,Shading=ViewerShading.Phong,
