@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+2026-10-17 接续：execution5 原 27 项托管、原生复制14/单位8/策略9/范围6及原PCB诊断已独立通过；新开发身份94的来源已固定并开始生成编译，尚未接包/切换应用/窗口验收。完整 A–F 未完成，详见 [显示反馈进展](VIEWPORT_DISPLAY_FEEDBACK.md#原生修复的实际结果)。
+
 [视口004检查点](../capability-evidence/diagnostics/af-final87/direct-viewport004-checkpoint-verification.json)：当前54项目双配置零警告/错误，各7506发现及526专项通过。X-Ray命令测试和有限显示范围/相机/geometry3迁移的7项新测试已执行；退出X-Ray恢复共享来源样式。PCB正常打开仍未修复，生成器和新原生范围API尚待实际资格与接入；实际窗口、性能、模型和完整交换继续保留。生产仍Preview.91，手动清理锁在Plan扫描前拒绝，未删除。以下007及更早记录均保留为相应来源的历史证据。
 
 [反馈007专项验证](../capability-evidence/diagnostics/af-final87/direct-feedback007-focused-verification.json)已完成：全部54项目Release/Debug均零警告/错误，原20类专项各 **437/437**、零失败/跳过。[独立身份复核](../capability-evidence/diagnostics/af-final87/direct-feedback007-additional-verification.json)确认原435名称/次数保留，加新来源说明Theory两行，双配置TRX定义/执行/入口与真实测试程序集对应。该冻结来源包含三处完整来源行说明；查询/owner/预算逻辑不变。实际62原生/13 SDK/17共享程序集核对通过。[检查点](../capability-evidence/diagnostics/af-final87/direct-feedback007-completed-checkpoint.json)已Complete Passed，仅限Build/Focused；Plan手动锁前拒绝，0删除，fresh消费者0后明确返还SDK。007来源的全量回归/原模型/窗口/性能尚未运行，不能沿用005完整回归当007已通过。

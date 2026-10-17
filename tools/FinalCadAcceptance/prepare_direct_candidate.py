@@ -142,7 +142,68 @@ def inspect_current91(root):
                 reception=reference(received_path), manifests=received["manifestSources"])
 
 
-def prepare(root, run_id):
+def inspect_received_development(root, receipt_path, receipt_sha256):
+    """Accept an explicitly received development SDK without claiming full delivery."""
+    receipt_path = Path(os.path.abspath(receipt_path))
+    require(receipt_path.is_relative_to(root / ".local/evidence"),
+            "Development reception must be retained in this checkout's evidence")
+    _ordinary_ancestors(receipt_path)
+    require(re.fullmatch(r"[0-9A-F]{64}", receipt_sha256 or "") and
+            sha(receipt_path) == receipt_sha256, "Development reception SHA256 mismatch")
+    received = read(receipt_path)
+    require(received.get("schema") == 1 and
+            received.get("state") == "RECEIVED_LOCAL_DEVELOPMENT14_MANAGED13_NATIVE62" and
+            received.get("relevantHeadlessGatesPassed") is True and
+            received.get("applicationAcceptance") == "NOT RUN" and
+            received.get("publicPublication") == "NOT RUN",
+            "An independently received development package family is required")
+    version = received["version"]
+    require(ET.parse(root / "Directory.Build.props").findtext(".//OcctSharpVersion") == version,
+            "Application dependency differs from the received development SDK")
+    baseline = read(root / "Cadoryx.wpf/runtime-baseline.json")
+    require((baseline["occtSharpPackage"], baseline["nativeAbi"], baseline["bridgeVersion"]) ==
+            (version, received["nativeAbi"], received["bridgeVersion"]),
+            "Application runtime baseline differs from the received development SDK")
+    manifests = {}
+    for kind in ("managed", "native"):
+        row = received[kind + "Manifest"]
+        path = Path(row["path"])
+        require(path.is_absolute() and ".." not in path.parts and
+                path.is_relative_to(root / ".local/evidence"), "Manifest must be retained locally")
+        _ordinary_ancestors(path)
+        require(sha(path) == row["sha256"], "Received payload manifest changed")
+        rows = read(path)["files"]
+        values = {Path(item["path"]).name: item["sha256"] for item in rows}
+        require(len(rows) == len(values) == (13 if kind == "managed" else 62),
+                "Complete distinct managed13/native62 manifests are required")
+        manifests[kind] = values
+    require(manifests["native"]["OcctSharp.Native.dll"].lower() == baseline["nativeSha256"],
+            "Application bridge hash differs from received payload")
+    feed = Path(received["feed"])
+    storage = require_artifact_storage(root, direct_physical=True)
+    require(feed.is_absolute() and ".." not in feed.parts and feed.is_relative_to(storage.cache / "persistent"),
+            "Development feed must be retained in the owned G persistent root")
+    _ordinary_ancestors(feed)
+    inspected = inspect_delivery_packages(feed, received["packages"], version,
+        expected_managed=manifests["managed"], expected_native=manifests["native"])
+    lock = read(root / "Cadoryx.Kernel.Occt/packages.lock.json")
+    locked = {identity: item for identity, item in lock["dependencies"]["net10.0"].items()
+              if identity.startswith("OcctSharp")}
+    require(set(locked) == {row["id"] for row in inspected["packages"]},
+            "Lock must cover the complete received SDK family")
+    for row in inspected["packages"]:
+        file = feed / row["name"]
+        require(locked[row["id"]]["resolved"] == version and
+                base64.b64encode(hashlib.sha512(file.read_bytes()).digest()).decode() ==
+                locked[row["id"]]["contentHash"], "Development package differs from lock")
+    return dict(feed=str(feed), **inspected,
+        replayInputs=[reference(feed / row["name"]) for row in inspected["packages"]],
+        reception=reference(receipt_path), developmentCandidate=True,
+        fullSDKDelivery=received.get("fullSDKDelivery", "NOT RUN"),
+        outstandingGates=received["outstandingGates"])
+
+
+def prepare(root, run_id, *, sdk_reception=None, sdk_reception_sha256=None):
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", run_id) is not None and
             re.fullmatch(r"(?:con|prn|aux|nul|com[0-9]|lpt[0-9])", run_id, re.I) is None, "Invalid run ID")
     storage = require_artifact_storage(root, direct_physical=True)
@@ -161,7 +222,10 @@ def prepare(root, run_id):
     storage.reference(inputs, artifacts_only=True)
     require(not inputs.exists() and not (evidence / "preparation.json").exists(), "Preserve previous candidate inputs/evidence")
     projects, baseline = projects_and_original_provider(root)
-    sdk = inspect_current91(root)
+    require((sdk_reception is None) == (sdk_reception_sha256 is None),
+            "Provide both development reception path and SHA256")
+    sdk = (inspect_received_development(root, sdk_reception, sdk_reception_sha256)
+           if sdk_reception is not None else inspect_current91(root))
     names = source_paths(root)
     for name in projects + ["Directory.Build.props", "Cadoryx.slnx", "global.json", "NuGet.Config"]:
         require(name in names, "Candidate source inventory omitted a required input: " + name)
@@ -185,10 +249,10 @@ def prepare(root, run_id):
     # Add a new config; do not rewrite the snapshotted root NuGet.Config or any lock.
     config = ET.Element("configuration")
     sources = ET.SubElement(config, "packageSources"); ET.SubElement(sources, "clear")
-    ET.SubElement(sources, "add", key="qualified91", value=sdk["feed"])
+    ET.SubElement(sources, "add", key="received-sdk", value=sdk["feed"])
     ET.SubElement(sources, "add", key="nuget.org", value="https://api.nuget.org/v3/index.json")
     mapping = ET.SubElement(config, "packageSourceMapping")
-    ET.SubElement(ET.SubElement(mapping, "packageSource", key="qualified91"), "package", pattern="OcctSharp*")
+    ET.SubElement(ET.SubElement(mapping, "packageSource", key="received-sdk"), "package", pattern="OcctSharp*")
     ET.SubElement(ET.SubElement(mapping, "packageSource", key="nuget.org"), "package", pattern="*")
     config_path = inputs / "DirectNuGet.Config"
     ET.ElementTree(config).write(config_path, encoding="utf-8", xml_declaration=True)
@@ -292,10 +356,15 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=("prepare", "verify", "replay"))
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--from-run-id", help="Retained frozen inputs for a fresh replay; never the mutable checkout")
+    parser.add_argument("--sdk-reception", type=Path, help="Exact retained development SDK reception")
+    parser.add_argument("--sdk-reception-sha256", help="Authenticated reception SHA256")
     args = parser.parse_args()
     # Validate ID in both modes before constructing a path.
     require(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", args.run_id) is not None, "Invalid run ID")
     require((args.mode == "replay") == (args.from_run_id is not None), "Only replay requires --from-run-id")
+    require(args.mode == "prepare" or (args.sdk_reception is None and args.sdk_reception_sha256 is None),
+            "Development SDK selection applies only to fresh preparation")
     result = (replay(ROOT, args.run_id, args.from_run_id) if args.mode == "replay" else
-              prepare(ROOT, args.run_id) if args.mode == "prepare" else verify(ROOT, args.run_id))
+              prepare(ROOT, args.run_id, sdk_reception=args.sdk_reception,
+                      sdk_reception_sha256=args.sdk_reception_sha256) if args.mode == "prepare" else verify(ROOT, args.run_id))
     print(json.dumps({key: result[key] for key in ("state", "runId")}))

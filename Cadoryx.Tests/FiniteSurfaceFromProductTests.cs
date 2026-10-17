@@ -194,7 +194,9 @@ public sealed class FiniteSurfaceFromProductTests
         string? receipt=Environment.GetEnvironmentVariable("CADORYX_FROM_PRODUCT_EXPECTED_PAYLOAD");
         if(receipt is null)return; // Ordinary runs remain portable; acceptance requires this independent observation.
         using var sdk=JsonDocument.Parse(File.ReadAllText(receipt));
-        Assert.Equal("FINAL91_EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN",sdk.RootElement.GetProperty("state").GetString());
+        Assert.Contains(sdk.RootElement.GetProperty("state").GetString(),new[]{
+            "FINAL91_EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN",
+            "EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN"});
         Assert.Equal(sdk.RootElement.GetProperty("nativeAbi").GetString(),OcctRuntime.Info.AbiVersion.ToString());
         Assert.Equal(sdk.RootElement.GetProperty("bridgeVersion").GetString(),OcctRuntime.Info.BridgeVersion);
         var hashes=sdk.RootElement.GetProperty("native62").EnumerateArray().ToDictionary(x=>x.GetProperty("name").GetString()!,x=>x.GetProperty("sha256").GetString()!,StringComparer.OrdinalIgnoreCase);

@@ -1,5 +1,7 @@
 # 当前状态
 
+2026-10-17 接续：execution5 原 27 项托管、原生复制14/单位8/策略9/范围6及原PCB诊断已独立通过；新开发身份94的来源已固定并开始生成编译，尚未接包/切换应用/窗口验收。完整 A–F 未完成，详见 [显示反馈进展](VIEWPORT_DISPLAY_FEEDBACK.md#原生修复的实际结果)。
+
 [原PCB实际原生修复验证](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-runtime-verification.json)已通过：新旧公开reader各独立进程，真实62原生模块路径/哈希，四产品保留966面，其中961有限面/93049三角形，只有5个精确认定的无界平面不要求网格；helper无错误、缓存可复用、BRep/样式/位置/Free标志及原始物理bounds均保持。新copied有限显示范围已合理。[网格策略9](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-policy9-verification.json)、[公开bounds6及自身模块](../capability-evidence/diagnostics/af-final87/sdk-presentation-bounds-native6-verification.json)均由根独立接收；[实际AST与433正常生成](../capability-evidence/diagnostics/af-final87/sdk-pcb-repeated-generation-verification.json)两轮一致，对原430仅新增3bounds输出和改1mesh helper，原28842 IDs保持。这些结果不是公开AIS Compute或Cadoryx窗口通过。
 
 托管编译暴露原copy生成模板缺少nullable显式上下文，失败日志保留；[维护模板最小修复](../capability-evidence/diagnostics/af-final87/sdk-copy-nullable-template-source-verification.json)精确只前置directive及加源码检查，22项工具/source fixture通过，原516测试/所有native输入不变。SDK按持续scope004新pf3冻结重做相关托管/消费者，再形成不可变local开发候选；完整Debug/Cold/Runtime/19desktop门禁保持。根未启动键鼠或窗口验收，生产仍91，手动清理锁未解除、未删除。

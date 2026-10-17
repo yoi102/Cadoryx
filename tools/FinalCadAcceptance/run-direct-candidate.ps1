@@ -191,8 +191,10 @@ try{
   'FullRegression'{
    Require-PriorStage 'Discover' @('discovery-Release','discovery-Debug')
    . (Join-Path $taskRoot 'tools/CurrentCadCandidate/deferred-step-filter.ps1')
-   # Recovered original91 identity inputs, not a new SDK qualification receipt.
-   Save-NewJson (Join-Path $stage 'qualified91-consumer-input.json') @{state='FINAL91_EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN';nativeAbi='1.123';bridgeVersion='0.138.0';native62=@($prep.sdk.native.PSObject.Properties|ForEach-Object {@{name=$_.Name;sha256=$_.Value}});managed13=@($prep.sdk.managed.PSObject.Properties|ForEach-Object {@{name=$_.Name;sha256=$_.Value}});scope='Recovered qualified91 expected consumer identities; provenance in preparation.sdk; not qualification of a new SDK';AFComplete=$false}
+   # Use the frozen application's received identity, including local development SDKs.
+   $baseline=Get-Content -LiteralPath (Join-Path $source 'Cadoryx.wpf/runtime-baseline.json') -Raw|ConvertFrom-Json
+   if($baseline.nativeSha256 -ine $prep.sdk.native.'OcctSharp.Native.dll'){throw 'Frozen baseline and received bridge differ'}
+   Save-NewJson (Join-Path $stage 'qualified91-consumer-input.json') @{state='EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN';nativeAbi=$baseline.nativeAbi;bridgeVersion=$baseline.bridgeVersion;native62=@($prep.sdk.native.PSObject.Properties|ForEach-Object {@{name=$_.Name;sha256=$_.Value}});managed13=@($prep.sdk.managed.PSObject.Properties|ForEach-Object {@{name=$_.Name;sha256=$_.Value}});scope='Exact received SDK identities from frozen preparation; this is not full SDK or application qualification';AFComplete=$false}
    foreach($config in @('Release','Debug')){
     $discovery=Get-Content -LiteralPath (Join-Path $evidence ('Discover/'+$config+'.json')) -Raw|ConvertFrom-Json
     $tests=$discovery.testDirectory;Confirm-Payload $tests
