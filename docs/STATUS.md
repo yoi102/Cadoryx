@@ -1,6 +1,6 @@
 # 当前状态
 
-2026-10-17 接续：execution5 原 27 项托管、原生复制14/单位8/策略9/范围6及原PCB诊断已独立通过；新开发身份94的来源已固定并开始生成编译，尚未接包/切换应用/窗口验收。完整 A–F 未完成，详见 [显示反馈进展](VIEWPORT_DISPLAY_FEEDBACK.md#原生修复的实际结果)。
+2026-10-17 接续：开发包 `8.0.1-preview.94.cadoryx.pcb.1` 已生成，14包/托管13/原生62字节及闭合依赖检查通过；对合格91公开API +398/-0、原生导出 +20/-0。新身份Release构建及相关功能用例已运行，但实际模块发现 Windhawk 注入，两个包消费者均被原严格环境条件拒绝，尚未完成干净环境资格。已询问用户能否临时停止并在验收后恢复该服务，未改动服务；生产仍91、应用未切包/未窗口验收，A–F未完成。详见 [显示反馈进展](VIEWPORT_DISPLAY_FEEDBACK.md#原生修复的实际结果)。
 
 [原PCB实际原生修复验证](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-runtime-verification.json)已通过：新旧公开reader各独立进程，真实62原生模块路径/哈希，四产品保留966面，其中961有限面/93049三角形，只有5个精确认定的无界平面不要求网格；helper无错误、缓存可复用、BRep/样式/位置/Free标志及原始物理bounds均保持。新copied有限显示范围已合理。[网格策略9](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-policy9-verification.json)、[公开bounds6及自身模块](../capability-evidence/diagnostics/af-final87/sdk-presentation-bounds-native6-verification.json)均由根独立接收；[实际AST与433正常生成](../capability-evidence/diagnostics/af-final87/sdk-pcb-repeated-generation-verification.json)两轮一致，对原430仅新增3bounds输出和改1mesh helper，原28842 IDs保持。这些结果不是公开AIS Compute或Cadoryx窗口通过。
 

@@ -32,7 +32,7 @@
 
 2026-10-17 接续：[execution5 独立接收](../capability-evidence/diagnostics/af-final87/sdk-pcb-execution5-verification.json)已核对新原生 bridge `21952F7C`。原 27 项托管专项全部通过（保留上一轮失败及原名称/次数）；原生复制 14、单位 8、网格策略 9、公开范围 6 和原 PCB 四产品均通过各自执行与实际模块检查。Generator Release/Debug 各 516/516；所有物理托管模块、facade 和 solution 的 Release 编译退出 0。新精度分支保留 checked96 校验，仅精确均匀对角矩阵使用 OCCT SetScale/SetTranslationPart，四项 stock 对照通过。
 
-此结果是相关 Main 无窗口资格，完整 Runtime/Debug/Cold、独立包消费者与原 PCB 应用窗口仍未完成。已从原始归档与受审生成器修复重建新的两份 3747 文件来源，预留开发身份 `8.0.1-preview.94.cadoryx.pcb.1` / ABI 1.126 / bridge 0.141.0，重新生成编译中；尚未生成或接收新包，应用仍 Preview.91。接收工具新增显式开发包入口，必须核对受固定摘要保护的接收回执、14 包/托管13/原生62、运行时及锁文件；7 项新边界测试、原 12 项包检查工具测试通过。C# 消费者状态标签的兼容调整尚待新应用构建。旧 artifacts 未访问，Plan 在手动锁处拒绝，未删除。
+此结果是相关 Main 无窗口资格，完整 Runtime/Debug/Cold、独立包消费者与原 PCB 应用窗口仍未完成。已从原始归档与受审生成器修复重建新的两份 3747 文件来源，预留开发身份 `8.0.1-preview.94.cadoryx.pcb.1` / ABI 1.126 / bridge 0.141.0，Release 原生/全部托管模块/facade/solution 构建已通过，Generator 双配置各516/516，原27托管及原生复制14/范围6/原PCB功能执行正常；14个新包已生成且字节和闭合依赖已核对，公开API对91为+398/-0、原生导出+20/-0。但新进程均观察到 Windhawk DLL：dotnet 和独立 apphost 两个消费者被严格环境条件拒绝。此前功能退出0不等于当前干净环境资格通过；失败与注入路径均保留。已询问用户能否临时停止并在验收后恢复Windhawk；未执行服务改动，未接收新包为可切换依赖，应用仍 Preview.91。接收工具新增显式开发包入口，必须核对受固定摘要保护的接收回执、14 包/托管13/原生62、运行时及锁文件；7 项新边界测试、原 12 项包检查工具测试通过。C# 消费者状态标签的兼容调整尚待新应用构建。旧 artifacts 未访问，Plan 在手动锁处拒绝，未删除。
 
 [原PCB公开读取与当前helper](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-runtime-verification.json)已在旧91、新生成bridge两独立进程中通过。4个产品966面保持，961个有限面生成93049个三角形；5个缺网格面逐一证明是exact Geom_Plane、无wire/edge/vertex、原始及face UV两向±2e100。helper无异常，所需有限部分cache fresh、第二次不重网格；原BRep、Free标志、样式、位置和物理bounds保持。新公开API返回有限显示范围，原三薄层±1e100物理bounds不改写。
 

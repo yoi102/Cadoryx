@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "state": "DEVELOPMENT14_PACKAGE_INSPECTION_PASS_CLEAN_RUNTIME_PENDING",
+  "packageInspection": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb94-001\\package-inspection.json",
+    "sha256": "9E614179462F2D332D10F166A20D83BFAEAA57BF7B36B2894EACA58083636B65"
+  },
+  "environmentGate": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb94-001\\environment-gate.json",
+    "sha256": "EFF6D061BCB6BE446175567EAACA9201384600E05864956196D42A766CD0E512"
+  },
+  "reception": false,
+  "productionSwitched": false,
+  "applicationWindow": false,
+  "AFComplete": false
+}
