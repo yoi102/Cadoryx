@@ -1,5 +1,8 @@
 # A–F 全量实施跟踪
 
+2026-10-18 当前97.4应用检查点：[独立记录](../capability-evidence/diagnostics/af-final87/liveclip-ray97-integration-checkpoint.json)确认14包/13托管/62原生、ABI1.129/bridge0.145.0；根重哈希449个实际生成文件，原441文件及28842稳定ID完整保持，两次449清单/28846 IDs相同。54项目Release/Debug均零警告错误，各发现7568，原7560完整保留；专项各 **234/234**、原226+新增8个原生射线用例实际通过，TRX身份/actual62/disk13/共享17 DLL核对。39个源码、依赖/runtime及31锁文件已同步回仓库：剖切使用实时GetEquation/IsOn和直接setter；测量使用原生intersector，由应用控制范围/命中数、每次独立Load及复制首命中，不在SDK增加组合recipe。首轮001仅应用命名空间拼写导致Release编译2错误，失败保留；002修正后通过上述范围。**完整适用回归每配置7544项正在运行，不能写为通过；只延期原24项。** 原始四号PCB97复验已准备并排在完整终态后，尚未执行。成功live managedViewer、整个流程无中途重画/回滚、窗口和完整A–F仍待验，G暂缓；用户状态栏改动保留、未操作桌面或旧artifacts，SDKsource/light，根持新008。
+
+
 2026-10-18 活动剖切接续：[两源应用适配副本](../capability-evidence/diagnostics/af-final87/liveclip-application-source-preparation.json)已在G盘准备，使用实时GetEquation/IsOn及直接SetEquation(Vector4d)/SetOn进行更新与恢复，避免混用旧last-success缓存。源码摘要、精确替换可逆性及补丁适用性通过；未应用到产品、未做C#语法/编译/native/UI验证，原22个fake用例保持且本轮未重跑。SDK报告新97.1测试夹具枚举名导致CS0117，失败现场保留，修订97.2独立候选进行中；根尚未接收新包或新运行结果。应用仍96.3，SDK持heavy，根source/light；手动清理锁下Plan扫描前拒绝，无删除，A–F未完成。
 
 

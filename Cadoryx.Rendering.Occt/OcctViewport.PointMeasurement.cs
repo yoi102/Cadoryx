@@ -2,7 +2,6 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
 using OcctSharp;
-using OcctSharp.IntersectionResults;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -71,10 +70,9 @@ public sealed partial class OcctViewport
         var envelope=SceneEnvelope.Measure([entry.Item])??throw new CadValidationException("MeasurePickOneFace");
         double far=((envelope.Min+envelope.Max)/2-origin).Length+(envelope.Max-envelope.Min).Length+1;
         if(!double.IsFinite(far)||far>1e6)throw new CadValidationException("MeasureRayRangeLimit");
-        using var intersections=RayIntersections.Line(face.WorldFace,ray.Origin,new(ray.Direction.X,ray.Direction.Y,ray.Direction.Z),0,Math.Max(1,far),tolerance:1e-7,maximumHits:4096);
-        if(!intersections.IsDone||intersections.Hits.Count==0)throw new CadValidationException("MeasurePickOneFace");
-        var hit=intersections.Hits[0].Point;
-        return new(new(hit.X,hit.Y,hit.Z),face.Normal);
+        var hit=NativeMeasurementRay.FirstHit(face.WorldFace,origin,new(ray.Direction.X,ray.Direction.Y,ray.Direction.Z),Math.Max(1,far));
+        if(hit is null)throw new CadValidationException("MeasurePickOneFace");
+        return new(hit.Value,face.Normal);
     }
     private void PickMeasurementPoint(IReadOnlyList<ViewerPresentation> selected,int x,int y)
     {

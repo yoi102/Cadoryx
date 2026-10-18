@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "state": "97_4_APPLICATION_PROMOTED_BUILD_AND_FOCUSED_ONLY_FULL_RUNNING",
+  "package": "8.0.1-preview.97.native-ray-clip.4",
+  "nativeAbi": "1.129",
+  "bridgeVersion": "0.145.0",
+  "sdkReception": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-rayclip97-001\\sdk-reception.json",
+    "sha256": "AE224523D91A428B80BC91120BFA282D76F26EEC3F907C9AFC5CEB688470121F"
+  },
+  "sdkGenerationIndependent": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-rayclip97-001\\generation-independent-verification2.json",
+    "sha256": "9608386B85A81128013AD91C7FEFB7EDDA553D45F5C35E32B01A60A2C1B0703C"
+  },
+  "sourcePreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\preparation.json",
+    "sha256": "63F58C8F6063CF37A18B20F50FD3AFD184A82EDC5C0673589E8F0FBEA67B418B"
+  },
+  "sourceDelta": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\source-delta.json",
+    "sha256": "7256B72D4BB9F31CA4D52291685E892C44761380E58CE571A9E4BCFBE103B7C2"
+  },
+  "focused": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\focused-qualification.json",
+    "sha256": "E5D141F71FCC197C1FA0B5C0CA2048506B1D1A7D94B6DCEB5290998AFCFF41AC"
+  },
+  "promotion": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\root-promotion1.json",
+    "sha256": "ECB4EA54F12D45B0B666A194648B53D2479423D6253624E09C8D7C79C233D4EB"
+  },
+  "failedFirstAttempt": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-001\\qualification.json",
+    "sha256": "CC073BCDA6593E8463E75F08C8FF214EE60DA0CB8C336108E957BEB17E8F7AAA"
+  },
+  "builds": {
+    "projects": 54,
+    "configurations": [
+      "Release",
+      "Debug"
+    ],
+    "warnings": 0,
+    "errors": 0
+  },
+  "discoveredEach": 7568,
+  "original7560Preserved": true,
+  "newNativeRayCases": 8,
+  "focusedEach": 234,
+  "original226FocusedPreserved": true,
+  "actualNative62": true,
+  "managed13": true,
+  "sharedAppTest17": true,
+  "fullApplicableEach": 7544,
+  "fullState": "RUNNING_NOT_ACCEPTED",
+  "original24DeferredNotPassed": true,
+  "originalPCB4Current97": "QUEUED_AFTER_FULL_NOT_RUN",
+  "sourcePromoted": {
+    "files": 39,
+    "semanticLocks": 31,
+    "liveClipNativeStateUsed": true,
+    "measurementNativeIntersectorUsed": true
+  },
+  "successfulManagedViewer": "NOT RUN",
+  "wholeFlowNoIntermediateRedraw": "NOT RUN",
+  "desktop": "NOT RUN",
+  "currentMaterialAndExternal97": "NOT RUN;96 outcomes remain historical",
+  "AFComplete": false
+}

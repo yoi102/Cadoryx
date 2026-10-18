@@ -30,8 +30,17 @@ public sealed partial class OcctViewport
 
     private sealed class SectionClipTarget(ViewerClipPlane plane) : ISectionClipTarget
     {
-        public ViewerPlaneEquation Equation => plane.Equation;
-        public void UpdateEquation(ViewerPlaneEquation equation) => plane.Update(equation);
+        public ViewerPlaneEquation Equation
+        {
+            get
+            {
+                var native = plane.GetEquation();
+                return new ViewerPlaneEquation(native.X, native.Y, native.Z, native.W);
+            }
+        }
+        // Use raw coefficients and live state; legacy Equation/IsEnabled caches are not updated by these APIs.
+        public void UpdateEquation(ViewerPlaneEquation equation) =>
+            plane.SetEquation(new OcctSharp.Values.Vector4d(equation.A, equation.B, equation.C, equation.D));
         public ISectionClipSnapshot CaptureCapping() => new NativeCappingSnapshot(plane);
         public void ApplyAppearance(SectionCapAppearance appearance) => ApplyNativeSectionCapping(plane, appearance);
     }

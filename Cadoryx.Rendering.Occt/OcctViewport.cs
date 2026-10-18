@@ -98,12 +98,12 @@ public sealed partial class OcctViewport : ICadViewport
         {
             // Prepare all managed containers before disabling or allocating native planes.
             var previous=clipPlanes.ToArray();
-            var enabled=previous.Select(plane=>plane.IsEnabled).ToArray();
+            var enabled=previous.Select(plane=>plane.IsOn()).ToArray();
             clipPlanes.EnsureCapacity(desired.Length);
             var staged=new List<ViewerClipPlane>(desired.Length);
             try
             {
-                foreach(var plane in clipPlanes)if(plane.IsEnabled)plane.SetEnabled(false);
+                foreach(var plane in clipPlanes)if(plane.IsOn())plane.SetOn(false);
                 foreach(var value in desired)
                 {
                     var plane=viewer.CreateClipPlane(value.Equation);staged.Add(plane);
@@ -115,7 +115,7 @@ public sealed partial class OcctViewport : ICadViewport
                 PreserveGraphicsFailure(failure);Exception? retained=failure;
                 foreach(var plane in staged)DisposeOwnedResource(plane,ref retained);
                 for(int i=0;i<clipPlanes.Count;i++)
-                {int index=i;RunCleanup(()=>clipPlanes[index].SetEnabled(enabled[index]),ref retained);}
+                {int index=i;RunCleanup(()=>clipPlanes[index].SetOn(enabled[index]),ref retained);}
                 if(failure.Data.Contains(CleanupFailureDataKey))sectionClipRecoveryRequired=true;
                 PreserveGraphicsFailure(failure);RunCleanup(viewer.Redraw,ref retained);
                 if(failure.Data.Contains(CleanupFailureDataKey))sectionClipRecoveryRequired=true;

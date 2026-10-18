@@ -1,5 +1,14 @@
 # Preview.96 原生封盖适配候选
 
+当前已在独立97.4候选编译并接入这份两源适配及应用射线编排：54项目双配置零警告错误、专项各234通过，完整7544双配置仍在运行，真实Viewer/原生逐setter恢复/UI未验。见[当前检查点](../../capability-evidence/diagnostics/af-final87/liveclip-ray97-integration-checkpoint.json)。以下“尚未接入/未编译”保留接入前源码回执的历史范围；原校验器在已接入根目录会按设计拒绝，不能再次应用。
+
+历史只读检查：
+
+```powershell
+python -B tools/NativeCappingAdapter/Verify-LiveClipPatchAgainstBase.py --base-root G:/proCache/Cadoryx/inputs/af-clip-state-adapter-source-001/base
+```
+
+
 ## 后续活动剖切接口的源码候选
 
 `preview97-liveclip.patch`是另一个尚未接入的两源适配：实时`GetEquation()`复制四系数，`SetEquation(Vector4d)`用于更新/恢复；改用`IsOn()/SetOn(bool)`备份和切换状态。应用事务、完整aspect恢复及原22个fake用例保持。`liveclip-source-pins.json`绑定当前96.3应用基线、G盘副本和已独立接收的五接口维护源码合同。

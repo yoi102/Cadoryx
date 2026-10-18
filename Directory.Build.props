@@ -9,6 +9,6 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
-    <OcctSharpVersion>8.0.1-preview.96.native-api.3</OcctSharpVersion>
+    <OcctSharpVersion>8.0.1-preview.97.native-ray-clip.4</OcctSharpVersion>
   </PropertyGroup>
 </Project>
