@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "state": "SDK96_3_GENERATOR_AND_GENERATION_METADATA_INDEPENDENTLY_RECEIVED",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-generator-reception-001\\qualification.json",
+    "sha256": "561DF2BCCBFC6D733CACDAF9BE3BA4FE7461BCD05E581CBDAE8E20A53E3899CB"
+  },
+  "reception": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-generator-reception-001\\reception2.json",
+    "sha256": "82F87BB2D6C1ADFE4E15CE1BF72E9E8369A335D1A96F05339E1D13E55E095333"
+  },
+  "candidate": "8.0.1-preview.96.native-api.3",
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 535,
+      "previous532Preserved": true,
+      "actualTrxDefinitionExecutionEntryAndStorageChecked": true
+    },
+    {
+      "configuration": "Debug",
+      "passed": 535,
+      "previous532Preserved": true,
+      "actualTrxDefinitionExecutionEntryAndStorageChecked": true
+    }
+  ],
+  "repeated441ManifestsAnd28842IdsEqual": true,
+  "changedManifestHashes": 5,
+  "unchangedManifestHashes": 436,
+  "rootPayloadRehash": false,
+  "actualNativeOrManagedQualification": "NOT RECEIVED",
+  "newPackageReceived": false,
+  "rootHeavyStarted": false,
+  "sdkOwnsHeavy": true,
+  "desktopInput": false,
+  "cleanupPlan": "Refused before scan by manual cleanup lock; no Verify/Apply or deletion",
+  "AFComplete": false
+}

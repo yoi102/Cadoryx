@@ -1,5 +1,7 @@
 # 当前状态
 
+2026-10-18 SDK96.3生成阶段：[根独立接收记录](../capability-evidence/diagnostics/af-final87/sdk-native96-3-generator-reception.json)核对Release/Debug各535通过、原532名称/次数及TRX定义/执行/入口/storage；两轮441文件清单和完整28,842稳定ID数组相同，对95清单5项摘要变化、436项不变。本次只重核元数据和命令日志摘要，没有重哈希编译DLL、生成文件或完整源码载荷，也没有运行原生。native/managed/Runtime及14包资格尚未接收；应用仍95，适配补丁未应用/编译，SDK继续持有重资源，A–F未完成。
+
 2026-10-18 封盖恢复源码检查点：SDK `.96.native-api.1` 在SOLID后读空hatch真实崩溃，明确不接收；`.2` 生成器夹具失败也保留，新冻结 `.3` 仍待资格及不可变包。应用保持95，新6源副本补齐备份owner清理失败、恢复Redraw失败和提交后辅助面/重画失败的恢复标记，测试源码增至14方法/22预期用例，均未编译/发现/执行。[可审查补丁](../tools/NativeCappingAdapter/README.md)通过适用性检查，不能计为运行通过。根继续source/light，不抢SDK重资源或用户键鼠；A–F仍未完成，旧artifacts未访问或删除。
 
 2026-10-18 Preview.96接续：SDK持有新资源，根仅source/light。[原生封盖适配副本](OCCT_NATIVE_CAPPING_ADAPTATION.md)已准备6份源和17预期用例源码，未应用/编译/发现/执行，当前依赖仍95；SDK新包尚未接收。此前204与原4 headless结论仅覆盖95，不能代验96接口。A–F仍未完成，桌面输入继续等待用户空出键鼠。
