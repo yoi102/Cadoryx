@@ -1,0 +1,287 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-primitive-maker-review-001",
+  "outcome": "Passed",
+  "scope": "Independent source/API gap reception37 inputs only; repeated static PE reader matches13 exact97 assemblies/4939 public-visibility definitions,facade60623/104 declaration metadata and original lazy Shape source. Two public makers unavailable; no new operations generated or compiled/native tested.",
+  "report": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker-source-review1\\report.json",
+    "sha256": "4C265B29AFE7DF10838B0988B24D25DB7ED2968353381D2520A6527A609BAAFD"
+  },
+  "retained": [
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\00-ShapeFactory.cs",
+      "sha256": "AFC2812B89D13BE3DDA74D06C597640516A9D641A2C0D0DCF7796AC9F008E939"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\01-NativeMethods.cs",
+      "sha256": "02D7BCCFC90845925FFE41F9D5579AD14CF6DCDF32F6BEDF5EBD344761266FDA"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\02-ShapeHandle.cs",
+      "sha256": "2E97F785DFBB679779B82AF979DBDF0C428A71AEEC94C757ED792152B8F08C0F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\03-Construction.cpp",
+      "sha256": "7AED274ACFF012AFFD09AE5C75B9514EA1C5D9BCE58C415F5BE7F658C11F6BB0"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\04-Shape.cpp",
+      "sha256": "15FE19DDDC02114B051808D29B6F32E2F2BC936134E754D3DCBB76A5CFD7B7FC"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\05-Shape.hxx",
+      "sha256": "EC1B6A5ECD7FCF11CD014B0D4101604D4529241951D37618FB3A2688FA7C0AE5"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\06-OwnedValueOperationContract.cs",
+      "sha256": "E0469584F97CDDFE9794E69C953B03898903D8C04C75285A380C05E40B8B4459"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\07-owned-value-operation-contracts.json",
+      "sha256": "B870E0B38B9427E2C5007DF58C01CCB21129DE316D5BEDBE15B1CE8353531B7C"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\08-OwnedValueOperationEmitter.cs",
+      "sha256": "B9083E393F319B9701AF82A4D84DD3A127737DE8BE521E04169328AA39D40E67"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\09-InitialTypeMap.cs",
+      "sha256": "50D6A0CEBAA8D095D8E69BBBF52C0BB75F75C9442C874A54951524A338B29C15"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\10-private-workflow-adapters.json",
+      "sha256": "E84624613C4CEB74751983E63D214D2CE9C002F647EBCC17C5614C7E5D749B3F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\11-cl-modeling-adapters-operation-contracts.json",
+      "sha256": "32207E1F32775FEDE9F73F7C9BEC6AE6FDE92C1A41E8130C7195799C7735BC89"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\12-cm-modeling-adapters-operation-contracts.json",
+      "sha256": "8786569F072486BB9A3C1232796E11842D1E54F4E948E95A4B1E44E7D8357131"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\13-local-feature-adapters-operation-contracts.json",
+      "sha256": "0FC9AB9E4F010C032A05A26F0DC338E1343D1179D3602AD3BAA4E1BB70423704"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\14-topology-face-adapters-operation-contracts.json",
+      "sha256": "860C5FD4096BF58AFC262C0B5E23D671BA34F6B12A16B1FC526435C60D4E86D0"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\15-generation.json",
+      "sha256": "50FE14A97490A2B4606FE593507801B90AC3A25B5E2F243F8FD189D1D7FD8D3B"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\16-Program.cs",
+      "sha256": "F0BAB6E75A19A556C1360DC9A0436510FDA0D32278246A5033D57F55F51F84E1"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\17-BRepPrimAPI_MakeBox.hxx",
+      "sha256": "7D6B6900358C26DBBA84A24ACCF6094568A2375EE76BAF22971BCF266F2FF477"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\18-BRepPrimAPI_MakeBox.cxx",
+      "sha256": "52A5949B62F87585BAEE7EF48F16F5288A330ED9FF5622C948856E3BB16301F9"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\19-BRepPrimAPI_MakeCylinder.hxx",
+      "sha256": "2F935E19EACB8060F76EB69F1C4FCC8F0732C630F9FE57A6770B933C52B14139"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\20-BRepPrimAPI_MakeCylinder.cxx",
+      "sha256": "24424EE2873A98BFBF7715295CAE3FB07A0FE03F4B8F8808A144567BC4806B19"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\21-BRepPrimAPI_MakeOneAxis.hxx",
+      "sha256": "D9EDA8B6308C827A16F48E31C00C391C2F6997ED61B33E23BF01C211FD00A9F1"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\22-BRepPrimAPI_MakeOneAxis.cxx",
+      "sha256": "8B5BAB2FD116E0E8D63F3B4B29B097DBF088909241946380710C8D41E4CDE740"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\23-BRepBuilderAPI_MakeShape.hxx",
+      "sha256": "2D916BB4657A1BB1EFF02EDDA354C90B7F81268B776B10008431CDD1C646DA48"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\24-BRepBuilderAPI_MakeShape.cxx",
+      "sha256": "70694BEF437BB7DDA0AFBC3316F1E05735C6B6B8286E98970220E6383F103007"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\25-BRepBuilderAPI_Command.hxx",
+      "sha256": "9AA8DA3919E9941527E9712A2B9ED065D042DD20F7626A539E84168B17242F63"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\26-BRepBuilderAPI_Command.cxx",
+      "sha256": "479A80ADE2B38D6B9D52840CC307DA8520B530F848BAF927DB92CF09AFAE6E70"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\27-OcctGeometryKernel.cs",
+      "sha256": "837919F1F529C2136320012BF573FCD375B221A4EFDD7AAA53E7D5B754AE60B0"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\28-OcctHoleGeometry.cs",
+      "sha256": "77DF05F676F20FF82944F104060E72AEA4A173CDAD4D208CD8C5036F899E0A28"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\29-NativeMetricThreadTool.cs",
+      "sha256": "64411E296969B3EC52D8BE7CDF7F9264AF1DAD25AD87BF94093AAF7CC2465717"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\30-OcctViewport.cs",
+      "sha256": "168083226AEB282F10064EB442115C70AAB8175A3DB6EF0BAC74C910B00E90F3"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\31-OcctSharp.Modeling.CLModelingAdapters.Generated.hxx",
+      "sha256": "EB1E2BC1FA5786F00E28B5D25EB440AF47FD3D9F24DE38A332BE693B7DBEBBED"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\32-OcctSharp.Modeling.CMModelingAdapters.Generated.hxx",
+      "sha256": "DFE400333E7A5E0026B87405DA85569A4C8BBB8B46D0964DAB00A263E7BBFCFA"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\33-OcctSharp.Modeling.LocalFeatureAdapters.Generated.hxx",
+      "sha256": "874BE444C06DC3FFBB0840BF5D6A8EA403CF108F496B1F614C9BBF97C92203B8"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\34-OcctSharp.Modeling.TopologyFaceAdapters.Generated.hxx",
+      "sha256": "02FA4B7914DFE2871C62D736B31257BAD6E3C6D130D8D450E6B90C7BB8364AC3"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\35-primitive-maker-source-review-001.json",
+      "sha256": "2B0CDFF607DE98FFE201FA3A1BE5AF5B638759F51E78464E9B13C901DD3B9B27"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\36-ui-feedback-root-takeover-008.json",
+      "sha256": "31FE23D7B1A1BCBEDC6B4D554865497D56764AC5FFB69D2CCA133DEEA229D383"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\report.json",
+      "sha256": "4C265B29AFE7DF10838B0988B24D25DB7ED2968353381D2520A6527A609BAAFD"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\report.md",
+      "sha256": "BAD0314D8625EC16E48FFC324E12827306D16EBDCE0A315369B9BC1DD5907A65"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\input-manifest.json",
+      "sha256": "A0CBE3AD2DE0E1A63A10DC0C82D5F33C7E05FCE9A9C48178E4766AB76B95878A"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\direct-managed-metadata.json",
+      "sha256": "0575F9355DD48A06D27D884D8377D14CAC2BC0F0D0CEA25DA098C0D19E9A26A8"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\discovery-selected.json",
+      "sha256": "AF8DE5D6DFF1F94F30627C4A66375AE11D3BC195EEDC07B902F46EDA55D29383"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\diagnostics-selected.json",
+      "sha256": "ECEC20CE2FEC48E900F4AA04131F87CB268AFA789C932C991B0E0D4FD0E64A48"
+    }
+  ],
+  "directMetadataRepeated": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-maker-review-001\\attempt2\\independent\\direct-managed-metadata.json",
+    "sha256": "93079057DD63C2F747827A620F5E67181E855F1D0A29A97B7A96EC78E6E7AA7A"
+  },
+  "coreSourceIds": [
+    {
+      "stableId": "c:@S@BRepPrimAPI_MakeBox@F@BRepPrimAPI_MakeBox#d#d#d#",
+      "nativeName": "BRepPrimAPI_MakeBox::BRepPrimAPI_MakeBox",
+      "nativeSignature": "BRepPrimAPI_MakeBox::BRepPrimAPI_MakeBox: void (const double, const double, const double)",
+      "kind": "Constructor",
+      "header": "BRepPrimAPI_MakeBox.hxx",
+      "line": 59,
+      "column": 19,
+      "sourcePackage": "BRepPrimAPI",
+      "sourceToolkit": "TKPrim",
+      "productModule": "Modeling",
+      "supportState": "Pending",
+      "isEmitted": false,
+      "code": "EL003",
+      "category": "ReturnProjection",
+      "detail": "The constructed value does not have a verified value-copy return projection."
+    },
+    {
+      "stableId": "c:@S@BRepPrimAPI_MakeCylinder@F@BRepPrimAPI_MakeCylinder#d#d#",
+      "nativeName": "BRepPrimAPI_MakeCylinder::BRepPrimAPI_MakeCylinder",
+      "nativeSignature": "BRepPrimAPI_MakeCylinder::BRepPrimAPI_MakeCylinder: void (const double, const double)",
+      "kind": "Constructor",
+      "header": "BRepPrimAPI_MakeCylinder.hxx",
+      "line": 41,
+      "column": 19,
+      "sourcePackage": "BRepPrimAPI",
+      "sourceToolkit": "TKPrim",
+      "productModule": "Modeling",
+      "supportState": "Pending",
+      "isEmitted": false,
+      "code": "EL003",
+      "category": "ReturnProjection",
+      "detail": "The constructed value does not have a verified value-copy return projection."
+    },
+    {
+      "stableId": "c:@S@BRepBuilderAPI_MakeShape@F@Shape#",
+      "nativeName": "BRepBuilderAPI_MakeShape::Shape",
+      "nativeSignature": "BRepBuilderAPI_MakeShape::Shape: const TopoDS_Shape &()",
+      "kind": "Method",
+      "header": "BRepBuilderAPI_MakeShape.hxx",
+      "line": 46,
+      "column": 47,
+      "sourcePackage": "BRepBuilderAPI",
+      "sourceToolkit": "TKTopAlgo",
+      "productModule": "Modeling",
+      "supportState": "Pending",
+      "isEmitted": true,
+      "code": "EM001",
+      "category": "Emitted",
+      "detail": "The declaration is present in the generated binding set."
+    },
+    {
+      "stableId": "c:@S@BRepBuilderAPI_Command@F@IsDone#1",
+      "nativeName": "BRepBuilderAPI_Command::IsDone",
+      "nativeSignature": "BRepBuilderAPI_Command::IsDone: bool () const",
+      "kind": "Method",
+      "header": "BRepBuilderAPI_Command.hxx",
+      "line": 42,
+      "column": 32,
+      "sourcePackage": "BRepBuilderAPI",
+      "sourceToolkit": "TKTopAlgo",
+      "productModule": "Modeling",
+      "supportState": "Pending",
+      "isEmitted": true,
+      "code": "EM001",
+      "category": "Emitted",
+      "detail": "The declaration is present in the generated binding set."
+    }
+  ],
+  "publicOwnersFound": 0,
+  "existingGceCylinderNotTopology": true,
+  "originalLazyShapeBuildPreservedByPlan": true,
+  "currentCheckoutWholeSourceNotEquivalent": true,
+  "newAPI": false,
+  "generation": "NOT RUN",
+  "native": "NOT RUN",
+  "AFComplete": false,
+  "replay": {
+    "command": "Fresh DirectPhysical source-only reception; recheck frozen37 inputs/exact97 archive and13 package bytes,rerun static PE reader without product assembly load. This is not an implementation/execution grant and does not change application factories.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-maker-review-001\\receive2.py",
+        "sha256": "8F684EA3EA9562FFA438FF57AFB4C1BAA8F0A507CAE766B3E5699E5A4662337A"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-maker-review-001\\first-check-failure.json",
+        "sha256": "7AD20F634E6EBD1F93B50D52BC30A667EB691D5B96509F138EF5F959FA22E37C"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-maker-review-001\\metadata-reader-command.json",
+        "sha256": "5A89EE829AE79556DE9E287E7E7822AF3994F7B85C9C19E8C7CA94C13181E684"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\primitive-maker-source-review-001.json",
+        "sha256": "2B0CDFF607DE98FFE201FA3A1BE5AF5B638759F51E78464E9B13C901DD3B9B27"
+      }
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "runId": "af-primitive-consumer-inventory-001",
+  "outcome": "Passed",
+  "scope": "Static production call inventory only;14 exact97-frozen source calls. No new API, application source edit, build or native qualification.",
+  "counts": {
+    "Cylinder": 5,
+    "Cone": 1,
+    "Box": 4,
+    "Sphere": 4
+  },
+  "sourceFiles": 12,
+  "calls": [
+    {
+      "path": "Cadoryx.Kernel.Occt/NativeMetricThreadTool.cs",
+      "line": 51,
+      "primitive": "Cylinder",
+      "sourceLine": "using var envelope=ShapeFactory.CreateCylinder(major+.1*pitch,length);"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/OcctComposedHoleHistory.cs",
+      "line": 26,
+      "primitive": "Cone",
+      "sourceLine": "using var cone=ShapeFactory.CreateCone(recipe.HeadDiameter/2,recipe.Diameter/2,recipe.RecessDepth);"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/OcctExtrusionGeometry.cs",
+      "line": 136,
+      "primitive": "Box",
+      "sourceLine": "using var box=ShapeFactory.CreateBox(points.Max(p=>p.X)-minX+1,points.Max(p=>p.Y)-minY+1,Math.Max(1,points.Max(p=>p.Z)+1));"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/OcctFiniteSurfaceBranchDomain.cs",
+      "line": 30,
+      "primitive": "Box",
+      "sourceLine": "using var localBox=ShapeFactory.CreateBox(width,depth,height);"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/OcctGeometryKernel.cs",
+      "line": 122,
+      "primitive": "Box",
+      "sourceLine": "case BoxRecipe b:return Place(ShapeFactory.CreateBox(b.X,b.Y,b.Z),b.Placement);"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/OcctGeometryKernel.cs",
+      "line": 123,
+      "primitive": "Cylinder",
+      "sourceLine": "case CylinderRecipe c:return Place(ShapeFactory.CreateCylinder(c.Radius,c.Height),c.Placement);"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/OcctHoleGeometry.cs",
+      "line": 45,
+      "primitive": "Cylinder",
+      "sourceLine": "using var cylinder=ShapeFactory.CreateCylinder(radius,height);"
+    },
+    {
+      "path": "Cadoryx.Kernel.Occt/OcctModeledThreadHoles.cs",
+      "line": 27,
+      "primitive": "Cylinder",
+      "sourceLine": "using var cylinder=ShapeFactory.CreateCylinder(recipe.Diameter/2,height);"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.cs",
+      "line": 322,
+      "primitive": "Box",
+      "sourceLine": "BoxRecipe b=>ShapeFactory.CreateBox(b.X,b.Y,b.Z),"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.cs",
+      "line": 323,
+      "primitive": "Cylinder",
+      "sourceLine": "CylinderRecipe c=>ShapeFactory.CreateCylinder(c.Radius,c.Height),"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.MeasurementHover.cs",
+      "line": 40,
+      "primitive": "Sphere",
+      "sourceLine": "measurementHoverShape=ShapeFactory.CreateSphere(radius);"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.MeasurementOverlays.cs",
+      "line": 31,
+      "primitive": "Sphere",
+      "sourceLine": "var sphere=ShapeFactory.CreateSphere(Math.Clamp(6/PixelsPerMillimeter(point),.02,100));"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.SectionOverlays.cs",
+      "line": 42,
+      "primitive": "Sphere",
+      "sourceLine": "var sphere=ShapeFactory.CreateSphere(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewportSolidHandles.cs",
+      "line": 32,
+      "primitive": "Sphere",
+      "sourceLine": "var shape=ShapeFactory.CreateSphere(Math.Clamp(8/PixelsPerMillimeter(handle.WorldPoint),0.5,8));"
+    }
+  ],
+  "inputs": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-primitive-consumer-inventory-001\\inputs.json",
+    "sha256": "C75CA70AAA60D9ECD369BDCECFD1922E7C65E3CC08F4C6915DCADA722C10DDDA"
+  },
+  "migrationRules": [
+    "Wait for qualified exact public producer package/signatures; no guessed name or application PInvoke.",
+    "Application validates finite/domain policy previously enforced by legacy factories; SDK preserves native signed/degenerate semantics.",
+    "Create owner, obtain Shape using native lazy Build/Check, then retain owned topology after maker disposal. Never reject initial IsDone false or add eager Build.",
+    "Keep placement, asset lease, transaction and preview cleanup in application. Use actual stock controls and both disposal orders before replacing calls.",
+    "Box/Cylinder modeling and construction previews, Sphere hover/section/solid grips, Cone countersink must each retain existing cancellation, edit, undo/redo and native save/reopen behavior."
+  ],
+  "compiled": false,
+  "native": false,
+  "applicationEdits": 0,
+  "AFComplete": false,
+  "replay": {
+    "command": "Fresh DirectPhysical source-only inventory; rehash exact97 parent and retained source manifest, then repeat regex call inventory with fresh destination. This is a syntax call inventory, not semantic whole-program coverage or API execution.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-primitive-consumer-inventory-001\\inventory.py",
+        "sha256": "B6A1956EDA91C33B310A435E96C5DA0C9DD2CE6D37C2C0093EB59EA905FB1106"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-primitive-consumer-inventory-001\\inputs.json",
+        "sha256": "C75CA70AAA60D9ECD369BDCECFD1922E7C65E3CC08F4C6915DCADA722C10DDDA"
+      }
+    ]
+  }
+}

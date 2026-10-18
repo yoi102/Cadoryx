@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "state": "PRIMITIVE_SOURCE_RECEPTION_AND14_APP_CALLS_ONLY_CURRENT97_DEBUG_FULL_RETRY_RUNNING",
+  "sdkSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-source-reception-001\\reception.json",
+    "sha256": "B4546BFFE115C54467F604C1276CDFFD77574F2CC928CDF2F932FB1EB22148E6"
+  },
+  "sdkCommit20": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-source-reception-001\\commit-source-independent.json",
+    "sha256": "E251C2547BB298965FC9AC3EF2A99AF362EEB75169A487B70A547E1ACD5C199D"
+  },
+  "sdkSourceQualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-source-reception-001\\qualification.json",
+    "sha256": "A44BF40A4C6B2D6C05B7B1469C8B772803B2B3E54C778FF2EBF474EC1AC1C3B6"
+  },
+  "appCalls": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-primitive-consumer-inventory-001\\qualification.json",
+    "sha256": "15E67F89D44A1C68BD4CC4EBDA56CD9EFF19EB5973C20BEFCC61D2887721E957"
+  },
+  "current97ProductCommit": "7e51e9c",
+  "releaseFullPassed": 7544,
+  "debugFull": "NEW_FULL_RETRY_RUNNING_NOT_ACCEPTED",
+  "originalIncomplete": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-debug-retry-001\\interruption.json",
+    "sha256": "7A598BF0A0B3099B9BE1106FE53F862FC38FA870B975F3B9DE21F4A48426092D"
+  },
+  "newQualifiedAPIs": 0,
+  "applicationSourceEdits": 0,
+  "AFComplete": false,
+  "desktopInput": false,
+  "oldArtifactsAccessed": false,
+  "deleted": 0,
+  "cleanupPlan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-primitive-consumer-inventory-001\\cleanup-plan-refused.log",
+    "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+  },
+  "cleanup": "Plan refused at manual lock before scan; no Verify/Apply",
+  "sdkHeavyAllowed": false,
+  "rootHeavyOwner": "008"
+}

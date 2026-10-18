@@ -1,5 +1,11 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+当前基础maker的[应用调用清单](../capability-evidence/diagnostics/af-final87/primitive-maker97-consumer-inventory.json)按97.4冻结源码逐字节核对：12份生产源码共14处，Box4、Cylinder5、Sphere4、Cone1。范围包括实体创建、构造预览、孔/螺纹工具、有限域包围体及测量/剖切/实体抓手。这里只完成静态调用清点，未替换源码，也不是全程序语义覆盖。
+
+后续必须先取得真实合格包及准确签名，再逐处迁移。旧factory的有限值/正值等业务限制留在应用，原生构造保留原始参数语义；不能把初始IsDone=false当作失败而跳过Shape自身的lazy Build/Check。maker释放后输出必须仍持有独立TopoDS值，位置、资产、事务、预览取消及保存重开的契约保持。没有新包资格前不猜生成类型名或增加应用P/Invoke。
+
+2026-10-19 接续：97.4 Release完整7544已通过；旧Debug及后续队列随上次会话中断，没有终态。现在用独立登记的新尝试完整补跑Debug，保留旧失败/中断和原24延期范围，随后串行复验原四号PCB、观察器编译及原模型8+8。基础maker20份维护源码已独立接收并与SDK提交dc7923b逐字节比对，尚无新生成/包资格。当前状态及执行顺序见[A–F跟踪](AF_IMPLEMENTATION_TRACKER.md#当前接续状态2026-10-19)；A–F未完成，不操作用户桌面或旧artifacts，根仍持008。以下保留各历史时点。
+
 2026-10-18 当前97.4应用检查点：[独立记录](../capability-evidence/diagnostics/af-final87/liveclip-ray97-integration-checkpoint.json)确认14包/13托管/62原生、ABI1.129/bridge0.145.0；根重哈希449个实际生成文件，原441文件及28842稳定ID完整保持，两次449清单/28846 IDs相同。54项目Release/Debug均零警告错误，各发现7568，原7560完整保留；专项各 **234/234**、原226+新增8个原生射线用例实际通过，TRX身份/actual62/disk13/共享17 DLL核对。39个源码、依赖/runtime及31锁文件已同步回仓库：剖切使用实时GetEquation/IsOn和直接setter；测量使用原生intersector，由应用控制范围/命中数、每次独立Load及复制首命中，不在SDK增加组合recipe。首轮001仅应用命名空间拼写导致Release编译2错误，失败保留；002修正后通过上述范围。**完整适用回归每配置7544项正在运行，不能写为通过；只延期原24项。** 原始四号PCB97复验已准备并排在完整终态后，尚未执行。成功live managedViewer、整个流程无中途重画/回滚、窗口和完整A–F仍待验，G暂缓；用户状态栏改动保留、未操作桌面或旧artifacts，SDKsource/light，根持新008。
 
 
