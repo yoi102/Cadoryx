@@ -1,5 +1,8 @@
 # A–F 全量实施跟踪
 
+2026-10-18 活动剖切接续：[两源应用适配副本](../capability-evidence/diagnostics/af-final87/liveclip-application-source-preparation.json)已在G盘准备，使用实时GetEquation/IsOn及直接SetEquation(Vector4d)/SetOn进行更新与恢复，避免混用旧last-success缓存。源码摘要、精确替换可逆性及补丁适用性通过；未应用到产品、未做C#语法/编译/native/UI验证，原22个fake用例保持且本轮未重跑。SDK报告新97.1测试夹具枚举名导致CS0117，失败现场保留，修订97.2独立候选进行中；根尚未接收新包或新运行结果。应用仍96.3，SDK持heavy，根source/light；手动清理锁下Plan扫描前拒绝，无删除，A–F未完成。
+
+
 2026-10-18 新工具与外部往返检查点：`ExchangeOccurrenceProbe`已接入`compare-declared-material`、`declared-material-controls`和`export-step`，继承仓库精确SDK96.3；保留原材料比较和原模板字节。新独立G盘任务双配置均零警告/错误，实际5原材料+15声明单位控制、3个真实XBF对照及四尺度XBF→STEP五world实例条件材料匹配通过，见[工具验证](../capability-evidence/diagnostics/af-final87/f4-declared-document96-verification.json)。随后四个明确新作者样本实际经离屏FreeCAD1.1.3/OCCT7.8.1 LinkGroup往返，36命令退出0；两配置各对作者XBF/写出STEP→返回STEP共16段条件材料比较均5/5匹配，见[外部实测](../capability-evidence/diagnostics/af-final87/f4-four-unit-external96-verification.json)。返回PMI尺寸/公差/基准各1→0，真实丢失保留；不证明任意源物理单位、逐面身份或完整互操作。首轮001脚本计数异常在native前中止，已登记Failed，修正后另建002，不覆盖失败。两个新通过run已按窄范围Complete，清理Plan仍在手动锁处扫描前拒绝，0删除。
 
 SDK后续[Ray17维护输入](../capability-evidence/diagnostics/af-final87/sdk-ray-maintained-source-reception.json)和[活动剖切22维护输入](../capability-evidence/diagnostics/af-final87/sdk-clip-state-source-reception.json)已独立接收，均只有源码资格，未生成/编译/运行或新包。全部根重作业终态及fresh消费者0后，007已正式返还，SDK持新Ray+liveClip执行范围；根仅source/light，应用依赖仍96.3。用户状态栏改动保持，桌面未操作，A–F未完成。

@@ -1,5 +1,17 @@
 # Preview.96 原生封盖适配候选
 
+## 后续活动剖切接口的源码候选
+
+`preview97-liveclip.patch`是另一个尚未接入的两源适配：实时`GetEquation()`复制四系数，`SetEquation(Vector4d)`用于更新/恢复；改用`IsOn()/SetOn(bool)`备份和切换状态。应用事务、完整aspect恢复及原22个fake用例保持。`liveclip-source-pins.json`绑定当前96.3应用基线、G盘副本和已独立接收的五接口维护源码合同。
+
+```powershell
+python -B tools/NativeCappingAdapter/Verify-LiveClipPatch.py
+```
+
+检查器只读摘要、源码调用边界及`git apply --check`，不应用补丁或加载SDK。已通过源码检查，**没有C#语法、编译、native或UI通过结论**。新97候选的测试夹具编译失败与修订保持独立记录；当前应用仍96.3，新包通过并正式交回资源后才接入。raw接口不更新旧`Equation/IsEnabled`缓存，后续不能混用这些旧缓存作为实际状态。逐setter恢复、同数量/改数量XYZ转换、整个流程是否无中途重画与实际像素仍待验。见[源码回执](../../capability-evidence/diagnostics/af-final87/liveclip-application-source-preparation.json)。
+
+## 已接入的96.3封盖适配历史
+
 `preview96.patch` 保存接入前六份应用源相对Preview.95的修改：独立原生API编排、完整aspect恢复、失败时重建视口，以及14方法/22用例源码。原始源与冻结清单保存在G盘 `inputs/af-cap96-adapter-source-002`。补丁和`source-pins.json`保持当时的源码冻结字节，里面的“未编译/执行0”是历史状态。
 
 当前已独立接收96.3，在新的 `af-cap96-integration-001` G盘候选完成54项目Release/Debug零警告错误构建；两配置专项各226通过，原204项及新增22项实际执行并核对身份。源码和准确依赖已同步回仓库。[当前记录](../../capability-evidence/diagnostics/af-final87/native-capping96-integration-checkpoint.json)仍将完整适用回归列为进行中，实际Viewer、原生每setter/完整回滚和画面尚未验收。不能把fake测试当作原生状态或UI原子性证明。

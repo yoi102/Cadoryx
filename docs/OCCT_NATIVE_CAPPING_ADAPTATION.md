@@ -1,5 +1,8 @@
 # 剖面填充的原生接口适配方案
 
+2026-10-18 活动剖切接续：[两源应用适配副本](../capability-evidence/diagnostics/af-final87/liveclip-application-source-preparation.json)已在G盘准备，使用实时GetEquation/IsOn及直接SetEquation(Vector4d)/SetOn进行更新与恢复，避免混用旧last-success缓存。源码摘要、精确替换可逆性及补丁适用性通过；未应用到产品、未做C#语法/编译/native/UI验证，原22个fake用例保持且本轮未重跑。SDK报告新97.1测试夹具枚举名导致CS0117，失败现场保留，修订97.2独立候选进行中；根尚未接收新包或新运行结果。应用仍96.3，SDK持heavy，根source/light；手动清理锁下Plan扫描前拒绝，无删除，A–F未完成。
+
+
 2026-10-18 当前96.3终态：[独立完整检查点](../capability-evidence/diagnostics/af-final87/native96-full-pcb-f4-checkpoint.json)已核对54项目双配置零警告/错误，Release/Debug完整适用回归各 **7536/7536**、零失败/跳过，原7538发现完整保留并新增22项；仅原精确24项延期。TRX定义/执行/入口/storage、实际62模块、13托管及应用/测试共享载荷均核对。原始PCB四号文件在96.3下无窗口导入、保存重开通过：143源定义/30零件/95展开实例，应用144定义，逐实例名称/源entry/world矩阵及全部重开场景值保持，资产0。F4三消费者双配置构建及每配置5原材料、15声明单位几何、4匹配分类、3数值控制通过；四个明确新作者尺度各11场景快照、每快照5个世界BRep逐字节保持，撤销/重做/XBF通过。这些不证明真实画面、声明与几何的物理单位对应、旧unknown文件恢复或外部完整互操作。三个run已按各自窄范围Complete Passed；**A–F仍未完成**。旧方程/启停API隐式Redraw缺口仍在，SDK继续source/light，根持007；未操作桌面或旧artifacts。清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除。用户状态栏改动保持。
 
 以下按时间保留此前快照；“正在运行”“尚未编译”等描述仅对应各自记录时点。

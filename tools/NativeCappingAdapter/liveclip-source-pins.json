@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "runId": "af-clip-state-adapter-source-001",
+  "state": "SOURCE_PATCH_ONLY_NOT_APPLIED_COMPILED_OR_EXECUTED",
+  "files": [
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.cs",
+      "base": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-clip-state-adapter-source-001\\base\\Cadoryx.Rendering.Occt\\OcctViewport.cs",
+        "sha256": "1EC782FDE0601CA9F78EE64131033D8388BD7DCCA317DF4BF338296FD7A1E49D"
+      },
+      "baseSha256": "1EC782FDE0601CA9F78EE64131033D8388BD7DCCA317DF4BF338296FD7A1E49D",
+      "prepared": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-clip-state-adapter-source-001\\overlay\\Cadoryx.Rendering.Occt\\OcctViewport.cs",
+        "sha256": "7E0C6A3D90AD95FA7AC80C18CCEF93E686FD69A25D82E42701579234B64DFD45"
+      },
+      "utf8LfSha256": "7E0C6A3D90AD95FA7AC80C18CCEF93E686FD69A25D82E42701579234B64DFD45",
+      "replacementCount": 3
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.SectionCapping.cs",
+      "base": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-clip-state-adapter-source-001\\base\\Cadoryx.Rendering.Occt\\OcctViewport.SectionCapping.cs",
+        "sha256": "A34F9D3D906B60AB50EA873516D7C944981D6CFBFDB785C8206B13C6C3017B70"
+      },
+      "baseSha256": "A34F9D3D906B60AB50EA873516D7C944981D6CFBFDB785C8206B13C6C3017B70",
+      "prepared": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-clip-state-adapter-source-001\\overlay\\Cadoryx.Rendering.Occt\\OcctViewport.SectionCapping.cs",
+        "sha256": "8791139A09E7E111A4BACD7288504A27F9A02EAA163F9FF3FE834C808B15E577"
+      },
+      "utf8LfSha256": "8791139A09E7E111A4BACD7288504A27F9A02EAA163F9FF3FE834C808B15E577",
+      "replacementCount": 2
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\NativeCappingAdapter\\preview97-liveclip.patch",
+    "sha256": "3CB040E65968152D5C3887E76DDA7722192EB8D674CF6D137F97F0219B8DC719"
+  },
+  "sdkContractReception": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-clip-state-source-001\\reception.json",
+    "sha256": "6341E957A9E9C04A520BD6FAA06828721713D9F4B64BC3405DEE365BF0D9BB1B"
+  },
+  "legacyViewer": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-clip-state-adapter-source-001\\legacy96-OcctViewer.cs",
+    "sha256": "0141D45651502BE99DD7483F6569F1BC14DB21392C7387AC006D8F52F688E0B5"
+  },
+  "originalTransactionTests": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.Tests\\NativeSectionClipTransactionTests.cs",
+    "sha256": "496B119B5480EA6202B67C1B4A9A261D96BCD352C92D9BDB2E261D081D6917F1"
+  },
+  "dependency": "Keep96.3 until independent receipt of new exact SDK with five live operations; planned97 is not package qualification",
+  "unchangedScope": "Capping transaction/aspect restore, original22 fake cases, geometry/overlays, explicit final Redraw and recovery classification unchanged.",
+  "requiredNativeValidation": [
+    "live coefficients and on-state snapshots, raw setter and rollback roundtrip",
+    "same-count and changed-count XYZ slab transitions without intermediate redraw",
+    "capping/material/hatch, source colors, independent Box move, three measurement modes, close-list regression",
+    "native failures and recovery, managed lifecycle, actual UI fields/cache/rendered pixels"
+  ],
+  "compiled": false,
+  "actualDiscovery": "NOT RUN",
+  "execution": "NOT RUN",
+  "productionApplied": false,
+  "AFComplete": false
+}

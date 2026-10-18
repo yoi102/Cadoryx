@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "runId": "af-clip-state-adapter-source-001",
+  "outcome": "Passed",
+  "scope": "Two-source application live-clip adaptation prepared on G and reversible exact source replacements checked; git apply --check only. Production untouched, no C# syntax/compile/discovery/native/UI acceptance. Existing22 fake transaction cases unchanged and not rerun.",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-clip-state-adapter-source-001\\preparation.json",
+    "sha256": "1A0CCE18F76FFD8E40071B170164A48845A7112CE9B0D04681205A72D570DFDA"
+  },
+  "verifier": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\NativeCappingAdapter\\Verify-LiveClipPatch.py",
+    "sha256": "92F7F5F0883EB9AFB47E6B20D18B877C9AF4B347897C0020E88331BDDD0ECA21"
+  },
+  "stdout": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-clip-state-adapter-source-001\\verify.stdout.log",
+    "sha256": "6257A12FB5865E33874AFE8E6FD26EF05C4295A906D188629CA03FCA3DB0FE56"
+  },
+  "stderr": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-clip-state-adapter-source-001\\verify.stderr.log",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  "productionApplied": false,
+  "compiled": false,
+  "native": "NOT RUN",
+  "desktop": "NOT RUN",
+  "AFComplete": false,
+  "replay": {
+    "command": "Register fresh DirectPhysical source-only run. Verify exact96.3 application base and independently received five-operation SDK contract; recreate two-source patch and run Verify-LiveClipPatch.py. Apply/compile only after a qualified new exact SDK package and fresh root resource return; deleted build requires new restore/build.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-clip-state-adapter-source-001\\preparation.json",
+        "sha256": "1A0CCE18F76FFD8E40071B170164A48845A7112CE9B0D04681205A72D570DFDA"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-clip-state-adapter-source-001\\prepare.py",
+        "sha256": "6A91965BA6CB8122A9E47F5422FA0604CF75A3CF4BB54E95107A416644F97576"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\NativeCappingAdapter\\Verify-LiveClipPatch.py",
+        "sha256": "92F7F5F0883EB9AFB47E6B20D18B877C9AF4B347897C0020E88331BDDD0ECA21"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\tools\\NativeCappingAdapter\\liveclip-source-pins.json",
+        "sha256": "1A0CCE18F76FFD8E40071B170164A48845A7112CE9B0D04681205A72D570DFDA"
+      }
+    ]
+  }
+}
