@@ -16,7 +16,6 @@
   "sourceFreeRoots": 55,
   "expandedGeometryInstances": 95,
   "appDefinitionsIncludingWrapper": 144,
-  "allNativeLeafTopologyMatched": true,
   "allNativeWorldMatricesMatched": true,
   "worldMatrixTolerance": 1e-07,
   "allSceneValuesSurvivedArchiveReopen": true,
@@ -27,5 +26,6 @@
   "applicationWindowAccepted": false,
   "fullFormatFidelity": false,
   "AFComplete": false,
-  "previousFixtureCorrection": "89 parts/143 leaf instances was an invalid inference from root-only assembly and deduplicated visits; failed attempts retained, now compared to independent full native tree."
+  "previousFixtureCorrection": "89 parts/143 leaf instances was an invalid inference from root-only assembly and deduplicated visits; failed attempts retained, now compared to independent full native tree.",
+  "allNativeLeafTopologyCountsMatched": true
 }
