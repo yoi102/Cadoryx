@@ -6,7 +6,11 @@
 
 2026-10-18 源码接续：已在G盘 `inputs/af-cap96-adapter-source-001/overlay1` 准备6份C#适配源（不是应用工作区修改），并冻结原文件摘要和SDK合同。包含应用事务与提交缓存、完整aspect备份/恢复、六花纹映射及独立的“应用状态不确定”恢复标记，避免伪造原生context-loss。10个测试方法预期17个用例的源码已写，尚未编译、实际发现或执行；没有可用C#语法parser，源码阅读/摘要检查也不构成语法通过。见[源码准备记录](../capability-evidence/diagnostics/af-final87/native-capping96-adapter-source.json)。
 
-SDK报告Preview.96候选ABI1.128/bridge0.144.0的生成器、正常生成及相关编译/无窗口验证正在推进；根尚未接收不可变14包，不把SDK进度计作应用通过。完全隐藏HWND的managed-owner检查因无法证明驱动初始化全程不Map/激活而保留未验；无HWND原生、真实managed Viewer、画面及桌面输入分别记录。当前根只source/light，不复用已返还006。
+最新源码修订为 `af-cap96-adapter-source-002/overlay2`：保留旧6源及其回执，另补备份失败时owner释放失败的恢复标记、失败恢复后Redraw失败的重新观察，以及原生已提交后辅助面/Redraw失败必须重建视口的边界。新增方程部分变更失败、方程恢复失败、多平面恢复继续执行和备份错误传播的测试源码，现共14方法、22预期用例；**均未编译、发现或执行**。完整补丁已保存在仓库 [preview96.patch](../tools/NativeCappingAdapter/preview96.patch)，`git apply --check`只证明当前源码可以应用该补丁，不证明C#语法、SDK兼容、原子性或运行通过。独立G盘源码重放已应用补丁并比较6源的UTF8/换行规范化内容，同时记录实际原始文件摘要；[Completed Passed仅为源码范围](../capability-evidence/diagnostics/af-final87/native-capping96-recovery-source.json)。编辑字段、提交缓存及原生状态之间的完整一致性仍待接入后实际证明。清理Plan在手动锁处扫描前拒绝，没有Verify/Apply或删除。
+
+SDK的 `8.0.1-preview.96.native-api.1` 已在无HWND夹具headless3/4中真实崩溃：设置 `Aspect_HS_SOLID=0` 后stock清空hatch对象，再调用 `CappingHatch()` 导致访问异常 `0xC0000005`。此候选不接收、不打包；旧失败保留。SDK已通过维护生成器给新Viewer及旧raw getter补状态前提：无hatch时清零输出并返回明确错误，setter保留原生0..12行为，不合成默认花纹。随后 `.2` 仍发生生成器测试夹具失败，源码和结果保留，不接收。SDK最新报告以新Main/Cold冻结 `.3`，仍待完整受影响资格和14包接收，不能继承旧身份的生成/编译结果。见[接收复核](../capability-evidence/diagnostics/af-final87/native-capping96-hatch-precondition-review.json)。两版应用副本均不调用危险getter或SOLID枚举，实心使用HatchOff，备份/恢复使用完整aspect。
+
+SDK继续持有ABI1.128/bridge0.144.0候选的重型资源；根尚未接收不可变14包，不把SDK进度计作应用通过。完全隐藏HWND的managed-owner检查因无法证明驱动初始化全程不Map/激活而保留未验；无HWND原生、真实managed Viewer、画面及桌面输入分别记录。当前根只source/light，不复用已返还006。
 
 ## 应用负责的状态和操作
 
@@ -47,7 +51,7 @@ SDK已据此补入原生 `ViewerClipPlane.Clone(): Graphic3dClipPlane` 和 `SetC
 
 ## 待实现和执行的测试范围
 
-以下为完整待验范围。已准备的17个用例只覆盖应用事务fake、枚举映射和恢复分类，尚未编译/执行；原生每setter、真实owner和窗口部分仍待另行实现/运行，现有95的各204专项不能代验新接口。
+以下为完整待验范围。已准备的22个用例只覆盖应用事务fake、枚举映射和恢复分类，尚未编译/执行；原生每setter、真实owner和窗口部分仍待另行实现/运行，现有95的各204专项不能代验新接口。fake中的备份清理失败仅验证错误跨事务层传播，不能证明真实owner已释放；原生提交后的辅助面/Redraw故障仍须实际注入验证。
 
 | 范围 | 必须验证的结果 |
 | --- | --- |

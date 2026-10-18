@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "scope": "SOURCE ONLY; package not received, production unchanged, no compilation or test execution",
+  "patch": {
+    "path": "tools/NativeCappingAdapter/preview96.patch",
+    "sha256": "E3247A9BF59E43920B4F574C6829EEA03EF87163D113CF0E63092238CD189383"
+  },
+  "files": [
+    {
+      "path": "Cadoryx.Rendering.Occt/CadViewportGraphicsFault.cs",
+      "baseSha256": "D88CDB551061AFE8DA831CB098F1AAB5CC7BCBDAEBA52B34C4F746CA45D27F48",
+      "prepared": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-cap96-adapter-source-002\\overlay2\\Cadoryx.Rendering.Occt\\CadViewportGraphicsFault.cs",
+        "sha256": "2C3374B7C95B99B9C3CD637DBC8CD7EE4AB1BDE6A418EBA0AD5760FF12C3D14E"
+      },
+      "utf8LfSha256": "8BCA96505945DC6610FCCBCE94DC7DEBC4C9875E11F9BCC002ECA7071602784B"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.cs",
+      "baseSha256": "89FF7EBAE4C91193B3DA2D114331F1EFD1C9BE367B0EB44F40E120350692C296",
+      "prepared": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-cap96-adapter-source-002\\overlay2\\Cadoryx.Rendering.Occt\\OcctViewport.cs",
+        "sha256": "1EC782FDE0601CA9F78EE64131033D8388BD7DCCA317DF4BF338296FD7A1E49D"
+      },
+      "utf8LfSha256": "686A1DE6FC6C20FB15F0C2CF01B89082054222A2AC12D716CC1952C9ACE2770A"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/OcctViewport.SectionCapping.cs",
+      "baseSha256": null,
+      "prepared": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-cap96-adapter-source-002\\overlay2\\Cadoryx.Rendering.Occt\\OcctViewport.SectionCapping.cs",
+        "sha256": "A34F9D3D906B60AB50EA873516D7C944981D6CFBFDB785C8206B13C6C3017B70"
+      },
+      "utf8LfSha256": "E44FDCD3F18C0DBB00258C6983B1D4BD61AC8D56317FBC57A89285528E9B9E3C"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/SectionClipTestVisibility.cs",
+      "baseSha256": null,
+      "prepared": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-cap96-adapter-source-002\\overlay2\\Cadoryx.Rendering.Occt\\SectionClipTestVisibility.cs",
+        "sha256": "1D280377C0B36D248E65DF05F0D2472320F427B9824198AF5F1565F8F57D6F89"
+      },
+      "utf8LfSha256": "E12B9A66B83D96212F80F8893C30E2AACF17354F25F700A8A0A9C49E08EA830D"
+    },
+    {
+      "path": "Cadoryx.Rendering.Occt/SectionClipTransaction.cs",
+      "baseSha256": null,
+      "prepared": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-cap96-adapter-source-002\\overlay2\\Cadoryx.Rendering.Occt\\SectionClipTransaction.cs",
+        "sha256": "16C5FD7DFA82F7CB640F2C0B2DB283958BEBAD047D5836381F13F66DEA0D2E32"
+      },
+      "utf8LfSha256": "E70F043E6BD5F2616AF348FB15933617771348051F3030139394963000B44850"
+    },
+    {
+      "path": "Cadoryx.Tests/NativeSectionClipTransactionTests.cs",
+      "baseSha256": null,
+      "prepared": {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-cap96-adapter-source-002\\overlay2\\Cadoryx.Tests\\NativeSectionClipTransactionTests.cs",
+        "sha256": "496B119B5480EA6202B67C1B4A9A261D96BCD352C92D9BDB2E261D081D6917F1"
+      },
+      "utf8LfSha256": "9A5C7CC2590AB895741D09144BFA5C52AD08723384BD57EEAC3E2CB79BC6C657"
+    }
+  ],
+  "expectedTestMethods": 14,
+  "anticipatedCases": 22,
+  "actuallyDiscovered": 0,
+  "actuallyExecuted": 0
+}

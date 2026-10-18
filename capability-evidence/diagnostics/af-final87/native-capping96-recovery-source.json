@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "state": "CAPPING96_RECOVERY_SOURCE_CHECKPOINT_NOT_APPLIED",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-adapter-source-002\\qualification.json",
+    "sha256": "0F445F4314AB69F4F8B0115864015B8CBE0DA5FAFC6035694A566591D46E0624"
+  },
+  "manifest": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-adapter-source-002\\overlay.json",
+    "sha256": "50F47A261260F95212E90F1E90B55086F9DB8D1CB987E8D34ECD21A5DFDC59BA"
+  },
+  "sourceFiles": 6,
+  "sourceTestMethods": 14,
+  "anticipatedCases": 22,
+  "actuallyDiscovered": 0,
+  "actuallyExecuted": 0,
+  "syntaxParser": "NOT RUN",
+  "compiled": false,
+  "productionApplied": false,
+  "rootHeavyStarted": false,
+  "desktopInput": false,
+  "AFComplete": false
+}

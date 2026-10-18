@@ -123,3 +123,8 @@ capability-evidence/diagnostics/public-nuget-migration/** -text whitespace=cr-at
 Cadoryx.Tests/Fixtures/**/*.brep binary
 Cadoryx.Tests/Fixtures/**/*.cadoryx binary
 Cadoryx.Tests/Fixtures/**/*.msgpack binary
+
+# Frozen source patch and its hashes must survive Windows checkout unchanged.
+tools/NativeCappingAdapter/** -text whitespace=cr-at-eol
+# Unified patches use a single space on empty context lines.
+tools/NativeCappingAdapter/*.patch whitespace=cr-at-eol,-blank-at-eol

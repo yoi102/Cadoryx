@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "state": "SDK96_1_REJECTED_96_2_REPORTED_FAILED_96_3_PENDING",
+  "sourceReview": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-adapter-source-001\\hatch-precondition-review.json",
+    "sha256": "684ED162AE93478D04437EFA562B13B705F280B7DDCF0AE9A026151FBD50376F"
+  },
+  "newSdkReport": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-adapter-source-002\\sdk-update3.json",
+    "sha256": "15C37FAC33DA044FFC83EBC67E3752A33BE7DDEC78878727A00F4F0853EECEB1"
+  },
+  "originalFailedNativeMetadataRehashed": true,
+  "scope": "Native terminal/log bytes received, no binary rehash/native replay; .2/.3 status reported by SDK only",
+  "currentApplicationDependency": "8.0.1-preview.95.cadoryx.step-assembly.1",
+  "newPackageReceived": false,
+  "AFComplete": false
+}
