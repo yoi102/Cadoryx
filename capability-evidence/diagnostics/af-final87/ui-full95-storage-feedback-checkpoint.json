@@ -56,7 +56,7 @@
   "sourceCorrection": "Only obsolete geometry schema literal2->3 plus comment; all other original test statements and production source unchanged from001.",
   "headlessOriginal4": {
     "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\capability-evidence\\diagnostics\\af-final87\\pcb4-headless95-verification.json",
-    "sha256": "C09B13AF958789578FF32D379D00CC8F8754D92E78467A1F859570AD92D1FC77"
+    "sha256": "F6AD6F3C99F91D182CD174BA079C0799D5D8FA9325905666BD24583EA1F5EDFA"
   },
   "window": "NOT ACCEPTED; user operation interrupted original fixture, now process naturally absent. No agent input/close/kill.",
   "newNativeCapping13": "SOURCE CONTRACT/ADAPTATION PLAN ONLY, not accepted API/package",
