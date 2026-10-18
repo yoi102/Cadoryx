@@ -1,0 +1,252 @@
+# OcctSharp 原生 API 迁移的 Cadoryx 调用清单
+
+2026-10-18：根据用户在 OcctSharp 会话的新要求，后续 SDK 保持 C++ 原生 API 粒度及语义；业务规则、组合建模与显示策略放在 Cadoryx。必要的跨语言类型转换、异常、所有权及生命周期安全仍须保留。维护生成器，不手改生成产物，不在应用增加 OCCT P/Invoke。
+
+当前依赖仍是已接收的 Preview.95；本表用于与 SDK 对接，准确替换签名、所有权及参数语义须由 SDK 对照 C++ 声明确认后才能实施。新包另行冻结和接收，不能静默改写当前95包。
+
+以下从当前提交 `8a8d63b` 的内核与渲染器源码提取，匹配精确95包XML的类型名与调用位置，共 363 处、47 个类型族。它是语法清单，并非穷尽的语义引用分析，也不能据此断言每项都是组合接口。已排除Cadoryx.Db的同名DocumentSnapshot别名。实例方法目前仅补入已核对的clip封盖位置；其他实例调用及测试/诊断工具须按SDK准确清单继续反查。
+
+| 类型族 | 调用处数 | 成员 | 首个源码位置 |
+| --- | ---: | --- | --- |
+| `BooleanHistoryModeling` | 3 | `Build` | [Cadoryx.Kernel.Occt/OcctBooleanHistory.cs:23](../Cadoryx.Kernel.Occt/OcctBooleanHistory.cs#L23) |
+| `BrepOccurrenceSnapshot` | 3 | `Capture`, `Open` | [Cadoryx.Kernel.Occt/OcctGeometryBridge.cs:66](../Cadoryx.Kernel.Occt/OcctGeometryBridge.cs#L66) |
+| `BrepReferenceSnapshot` | 13 | `Capture`, `Open` | [Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs:16](../Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs#L16) |
+| `ContourFilletRecipe` | 5 | `Create` | [Cadoryx.Kernel.Occt/OcctContourLocalGeometry.cs:21](../Cadoryx.Kernel.Occt/OcctContourLocalGeometry.cs#L21) |
+| `DefeatureHistoryModeling` | 1 | `Build` | [Cadoryx.Kernel.Occt/OcctFaceEditing.cs:84](../Cadoryx.Kernel.Occt/OcctFaceEditing.cs#L84) |
+| `FeatureModeling` | 4 | `Boolean` | [Cadoryx.Kernel.Occt/NativeMetricThreadTool.cs:52](../Cadoryx.Kernel.Occt/NativeMetricThreadTool.cs#L52) |
+| `FilletContourProgram` | 10 | `Constant`, `FromLaw`, `Sampled` | [Cadoryx.Kernel.Occt/OcctContourLocalGeometry.cs:46](../Cadoryx.Kernel.Occt/OcctContourLocalGeometry.cs#L46) |
+| `FreeformAuthoring` | 14 | `CreateCurve`, `GetCurveDefinition`, `GetSurfaceCoefficientSnapshot`, `InspectOriginalFacePCurveRepresentations`, `InspectOriginalSurfaceRepresentation`, `SegmentCurve` | [Cadoryx.Kernel.Occt/NativeSurfaceEvaluatorProof91.cs:16](../Cadoryx.Kernel.Occt/NativeSurfaceEvaluatorProof91.cs#L16) |
+| `FreeformCurveDefinition` | 1 | `BSpline` | [Cadoryx.Kernel.Occt/OcctFreeformSketchGeometry.cs:19](../Cadoryx.Kernel.Occt/OcctFreeformSketchGeometry.cs#L19) |
+| `GeomBSplineCurveCollections` | 1 | `Poles` | [Cadoryx.Kernel.Occt/DirectionalBoundaryCoefficientCertificate91.cs:71](../Cadoryx.Kernel.Occt/DirectionalBoundaryCoefficientCertificate91.cs#L71) |
+| `GeomBezierCurveCollections` | 1 | `Poles` | [Cadoryx.Kernel.Occt/DirectionalBoundaryCoefficientCertificate91.cs:99](../Cadoryx.Kernel.Occt/DirectionalBoundaryCoefficientCertificate91.cs#L99) |
+| `GpAx1` | 2 | `Create` | [Cadoryx.Kernel.Occt/OcctRevolveGeometry.cs:45](../Cadoryx.Kernel.Occt/OcctRevolveGeometry.cs#L45) |
+| `GpAx2Value` | 1 | `Create` | [Cadoryx.Rendering.Occt/OcctViewportOccurrenceHandles.cs:68](../Cadoryx.Rendering.Occt/OcctViewportOccurrenceHandles.cs#L68) |
+| `GpDir` | 3 | `Create` | [Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs:15](../Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs#L15) |
+| `GpPlane` | 1 | `Create` | [Cadoryx.Kernel.Occt/OcctSectionDrawing.cs:32](../Cadoryx.Kernel.Occt/OcctSectionDrawing.cs#L32) |
+| `GpTrsf` | 3 | `Create`, `CreatePlaneMirror` | [Cadoryx.Kernel.Occt/OcctExtrusionPatternGeometry.cs:35](../Cadoryx.Kernel.Occt/OcctExtrusionPatternGeometry.cs#L35) |
+| `GpVec` | 13 | `Create` | [Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs:28](../Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs#L28) |
+| `GuidedSweepPlan` | 3 | `Create`, `PrepareOffsetCurves` | [Cadoryx.Kernel.Occt/NativeMetricThreadTool.cs:40](../Cadoryx.Kernel.Occt/NativeMetricThreadTool.cs#L40) |
+| `LimitedFeaturePlan` | 3 | `Create` | [Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs:41](../Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs#L41) |
+| `ModelingBuilders` | 1 | `Edge` | [Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs:40](../Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs#L40) |
+| `OcctViewer` | 1 | `Create` | [Cadoryx.Rendering.Occt/OcctViewport.cs:456](../Cadoryx.Rendering.Occt/OcctViewport.cs#L456) |
+| `PlanarWireFaces` | 3 | `Create` | [Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs:62](../Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs#L62) |
+| `RayIntersections` | 1 | `Line` | [Cadoryx.Rendering.Occt/OcctViewport.PointMeasurement.cs:74](../Cadoryx.Rendering.Occt/OcctViewport.PointMeasurement.cs#L74) |
+| `RepairDiagnostics` | 1 | `WithOrientation` | [Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs:45](../Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs#L45) |
+| `RepairSnapshot` | 105 | `Create`, `FindTopologyIndex`, `FindTopologyPartnerIndex` | [Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs:49](../Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs#L49) |
+| `ScalarLawDefinition` | 5 | `BSpline`, `Linear`, `Smooth` | [Cadoryx.Kernel.Occt/OcctContourLocalGeometry.cs:81](../Cadoryx.Kernel.Occt/OcctContourLocalGeometry.cs#L81) |
+| `Shape` | 4 | `GetBoundingBox`, `IsSame` | [Cadoryx.Rendering.Occt/OcctViewport.PointMeasurement.cs:24](../Cadoryx.Rendering.Occt/OcctViewport.PointMeasurement.cs#L24) |
+| `ShapeExchange` | 8 | `ReadBrep`, `ReadStl`, `WriteBrep`, `WriteStl` | [Cadoryx.Kernel.Occt/OcctGeometryBridge.cs:33](../Cadoryx.Kernel.Occt/OcctGeometryBridge.cs#L33) |
+| `ShapeFactory` | 58 | `CreateBox`, `CreateCircleEdge`, `CreateCompound`, `CreateCone`, `CreateCylinder`, `CreateEdge`, `CreatePlanarFace`, `CreatePolygonWire`, `CreateSphere`, `CreateWire` | [Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs:48](../Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs#L48) |
+| `ShapeHistoryModeling` | 2 | `Compound`, `Transform` | [Cadoryx.Kernel.Occt/OcctRepetitionHistory.cs:34](../Cadoryx.Kernel.Occt/OcctRepetitionHistory.cs#L34) |
+| `ShapePresentationBounds` | 1 | `Inspect` | [Cadoryx.Kernel.Occt/OcctGeometryBridge.PresentationBounds.cs:10](../Cadoryx.Kernel.Occt/OcctGeometryBridge.PresentationBounds.cs#L10) |
+| `ShapeTransform` | 1 | `CreateTranslation` | [Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs:145](../Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs#L145) |
+| `SketchCurve2d` | 31 | `BSpline`, `Bezier`, `CircularArc`, `EllipticArc`, `Segment` | [Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs:86](../Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs#L86) |
+| `SketchCurveChain2d` | 8 | `Create` | [Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs:86](../Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs#L86) |
+| `SketchCurveExpression2d` | 5 | `FromCurve` | [Cadoryx.Kernel.Occt/OcctGuidedExpressionCurves.cs:12](../Cadoryx.Kernel.Occt/OcctGuidedExpressionCurves.cs#L12) |
+| `SketchCurveRegularity2d` | 3 | `Inspect` | [Cadoryx.Kernel.Occt/OcctExpressionRegionOffsetNative.cs:31](../Cadoryx.Kernel.Occt/OcctExpressionRegionOffsetNative.cs#L31) |
+| `SketchExpressionChain2d` | 6 | `CreateOrdered` | [Cadoryx.Kernel.Occt/OcctExpressionProfiles.cs:26](../Cadoryx.Kernel.Occt/OcctExpressionProfiles.cs#L26) |
+| `SketchExpressionOffset2d` | 1 | `CreateClosed` | [Cadoryx.Kernel.Occt/OcctExpressionRegionOffsetNative.cs:42](../Cadoryx.Kernel.Occt/OcctExpressionRegionOffsetNative.cs#L42) |
+| `SketchExpressionProfile2d` | 3 | `Create` | [Cadoryx.Kernel.Occt/OcctExpressionProfiles.cs:32](../Cadoryx.Kernel.Occt/OcctExpressionProfiles.cs#L32) |
+| `SketchExpressionRegion2d` | 2 | `Classify` | [Cadoryx.Kernel.Occt/OcctExpressionRegionOffsetNative.cs:54](../Cadoryx.Kernel.Occt/OcctExpressionRegionOffsetNative.cs#L54) |
+| `SketchNativeExpressionSnapshot2d` | 1 | `Read` | [Cadoryx.Kernel.Occt/OcctExpressionRegionOffsetNative.cs:93](../Cadoryx.Kernel.Occt/OcctExpressionRegionOffsetNative.cs#L93) |
+| `SketchProfile2d` | 7 | `Create` | [Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs:87](../Cadoryx.Kernel.Occt/FiniteFromUntilNativeCandidate91.cs#L87) |
+| `SurfaceModeling` | 8 | `CreateAnalyticFace`, `CreateIsoEdge`, `CreateWire`, `GetBoundaryLoops`, `LiftCurve`, `ProjectPoint` | [Cadoryx.Kernel.Occt/NativeHoleInspector.cs:146](../Cadoryx.Kernel.Occt/NativeHoleInspector.cs#L146) |
+| `TopLocLocation` | 1 | `FromTransform` | [Cadoryx.Kernel.Occt/OcctGeometryKernel.cs:369](../Cadoryx.Kernel.Occt/OcctGeometryKernel.cs#L369) |
+| `ViewerClipPlane` | 3 | `SetCapping` | [Cadoryx.Rendering.Occt/OcctViewport.cs:80](../Cadoryx.Rendering.Occt/OcctViewport.cs#L80) |
+| `Wire` | 1 | `Dispose` | [Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs:80](../Cadoryx.Kernel.Occt/CertifiedProjectedFace91.cs#L80) |
+| `XdeDocument` | 7 | `Create`, `Open`, `ReadExchange` | [Cadoryx.Kernel.Occt/OcctGeometryBridge.cs:152](../Cadoryx.Kernel.Occt/OcctGeometryBridge.cs#L152) |
+
+## 先适配的边界
+
+- `ViewerClipPlane.SetCapping` 当前组合填充开关、颜色及花纹；拆分后由Cadoryx按明确顺序调用原生setter，并保留更新回滚与clip复用。不要仅改名后继续隐藏多步操作。
+- 点测量的Ray查询、真实顶点、面信息和变换需要明确返回值所有权、截面裁剪域、命中排序及坐标空间。安全复制返回值不等于业务组合。
+- XDE读取、复制样式及装配上下文直接影响原始PCB的143叶实例和保存重开；原始文件诊断及缺损必须保留，迁移不能丢掉组件或替换源文件。
+- 草图、扫掠/放样、起止曲面、修复/历史、工程图等组合族由SDK先提供准确的原生替换及可用性，再逐族迁移；原A–F验收条件保持。
+
+机器可读完整调用位置与源码摘要保存在 `.local/evidence/af-ui-full95-001/sdk-api-source-inventory2.json`。当前完整回归持有root重型资源，SDK继续source/light；新API生成、编译、原生和包工作须等明确返还。源码清单与迁移计划都不等于新接口或A–F验收完成。
+
+## 编译产物的真实外部成员引用
+
+另以PE元数据只读扫描本轮冻结Release产物，不加载SDK程序集，也未启动编译器、原生作业或窗口。内核584条、渲染器223条OcctSharp MemberReference记录，覆盖179个外部类型。此计数是各表记录数，不是运行调用次数，也不是去重API总数；泛型TypeSpecification父项尚未解码。类型、成员、签名blob、来源DLL摘要保存在 `.local/evidence/af-ui-full95-001/sdk-compiled-memberrefs.json`，可供SDK直接反查实例setter、构造器、快照和所有权接口。
+
+| 外部类型 | 当前成员名（不展开重载） |
+| --- | --- |
+| `OcctSharp.AdaptiveShapeInspection` | `get_Properties` |
+| `OcctSharp.AuthoringDiagnostics` | `get_AlgorithmDone`, `get_AlgorithmStatus`, `get_ApproximationError`, `get_ContinuityLimit`, `get_Message`, `get_Ready`, `get_ShapeIsValid` |
+| `OcctSharp.AuthoringResult` | `RequireShape`, `get_Diagnostics` |
+| `OcctSharp.BooleanHistoryModeling` | `Build` |
+| `OcctSharp.BoundingBox3d` | `get_Maximum`, `get_Minimum` |
+| `OcctSharp.BrepOccurrenceRestoreResult` | `Resolve` |
+| `OcctSharp.BrepOccurrenceSnapshot` | `Capture`, `CopyBrepBytes`, `CopyOccurrenceTable`, `Open`, `Restore`, `get_Report` |
+| `OcctSharp.BrepReferenceReport` | `get_Rows` |
+| `OcctSharp.BrepReferenceRestoreResult` | `get_Members`, `get_Report`, `get_Root` |
+| `OcctSharp.BrepReferenceRow` | `get_DecodedTopologyIndex` |
+| `OcctSharp.BrepReferenceSnapshot` | `Capture`, `CopyBrepBytes`, `CopyReferenceTable`, `Open`, `Restore`, `get_Report` |
+| `OcctSharp.ChamferContourProgram` | `.ctor` |
+| `OcctSharp.ContourChamferRecipe` | `Build`, `Create`, `Discover` |
+| `OcctSharp.ContourFilletRecipe` | `Build`, `Create`, `Discover` |
+| `OcctSharp.CopiedCollections.GeomBSplineCurveCollections` | `Poles` |
+| `OcctSharp.CopiedCollections.GeomBezierCurveCollections` | `Poles` |
+| `OcctSharp.CurveDerivativeEvaluation` | `get_FirstDerivative`, `get_Point`, `get_SecondDerivative` |
+| `OcctSharp.CurveEvaluation` | `get_Point` |
+| `OcctSharp.DefeatureHistoryModeling` | `Build` |
+| `OcctSharp.DirectionalBoundaryWorkspaces.DirectionalBoundaryContextSnapshot` | `get_NativeValues` |
+| `OcctSharp.DirectionalBoundaryWorkspaces.DirectionalBoundaryOccurrence` | `get_IsDegenerate`, `get_IsOuter`, `get_IsSeam`, `get_LoopIndex`, `get_OriginalCurveType`, `get_OriginalFaceOrientation`, `get_OriginalFirst`, `get_OriginalLast`, `get_OriginalLocation`, `get_OriginalOrdinal`, `get_OriginalOrientation`, `get_OriginalWireOrientation`, `get_ProjectedCurveType` |
+| `OcctSharp.DirectionalBoundaryWorkspaces.DirectionalBoundaryProjection` | `CopyCurve`, `GetContextSnapshot`, `GetOriginalLocalCoefficients`, `get_Occurrences` |
+| `OcctSharp.DirectionalBoundaryWorkspaces.DirectionalBoundaryProjections` | `Project`, `ProjectInContext` |
+| `OcctSharp.DirectionalBoundaryWorkspaces.OriginalLocalCurveCoefficients` | `get_ActualDenseWeights`, `get_Degree`, `get_IsPeriodic`, `get_Knots`, `get_LineDirection`, `get_LineOrigin`, `get_LocalBasisType`, `get_Multiplicities`, `get_NativeClassifiedRational`, `get_Occurrence`, `get_OriginalCombinedTransform`, `get_Poles`, `get_TrimChain` |
+| `OcctSharp.DirectionalBoundaryWorkspaces.OriginalLocalCurveTrimInterval` | `get_FirstParameter`, `get_LastParameter` |
+| `OcctSharp.DirectionalBoundaryWorkspaces.OriginalLocalTransformState` | `get_NativeForm`, `get_ScaleFactor`, `get_Translation`, `get_UnscaledHRowMajor` |
+| `OcctSharp.DrawingLayer` | `get_Category`, `get_Shape`, `get_Visibility` |
+| `OcctSharp.DrawingOptions` | `.ctor`, `set_Algorithm`, `set_IsoparameterCount`, `set_SamplesPerCurve` |
+| `OcctSharp.DrawingPolyline` | `get_Closed`, `get_Points` |
+| `OcctSharp.DrawingProjection` | `.ctor`, `get_Front`, `get_Isometric`, `get_Right`, `get_Top` |
+| `OcctSharp.DrawingView` | `get_Layers` |
+| `OcctSharp.EdgeCurveSnapshot` | `get_CurveType`, `get_EndPoint`, `get_FirstParameter`, `get_LastParameter`, `get_StartPoint` |
+| `OcctSharp.FaceDraftProgram` | `.ctor` |
+| `OcctSharp.FaceDraftRecipe` | `Build`, `Create`, `Preflight` |
+| `OcctSharp.FaceSurfaceSnapshot` | `get_FirstUParameter`, `get_FirstVParameter`, `get_LastUParameter`, `get_LastVParameter`, `get_SurfaceType` |
+| `OcctSharp.FeatureModeling` | `Boolean` |
+| `OcctSharp.FeatureModelingOptions` | `.ctor`, `get_UnifyResult`, `set_FuzzyTolerance`, `set_NonDestructive`, `set_RepairInputs`, `set_RunParallel`, `set_UnifyResult` |
+| `OcctSharp.FeatureOperationResult` | `RequireShape` |
+| `OcctSharp.FilletContourProgram` | `Constant`, `FromLaw`, `Sampled` |
+| `OcctSharp.FilletRadiusSample` | `.ctor` |
+| `OcctSharp.FreeformAuthoring` | `CreateCurve`, `GetCurveDefinition`, `GetSurfaceCoefficientSnapshot`, `InspectOriginalFacePCurveRepresentations`, `InspectOriginalSurfaceRepresentation`, `SegmentCurve` |
+| `OcctSharp.FreeformCurveDefinition` | `BSpline`, `get_Degree`, `get_Kind`, `get_Knots`, `get_Multiplicities`, `get_ParameterRange`, `get_Periodic`, `get_Poles`, `get_Weights` |
+| `OcctSharp.FreeformSurfaceCoefficientSnapshot` | `get_Definition`, `get_NativeClassifiedRational`, `get_NativeWeights` |
+| `OcctSharp.FreeformSurfaceDefinition` | `get_Kind`, `get_Poles`, `get_UDegree`, `get_UKnots`, `get_UMultiplicities`, `get_UPeriodic`, `get_UPoleCount`, `get_VDegree`, `get_VKnots`, `get_VMultiplicities`, `get_VPeriodic`, `get_VPoleCount`, `get_Weights` |
+| `OcctSharp.GeomAdaptorCurve` | `.ctor`, `BSpline`, `Bezier`, `OcctGetType` |
+| `OcctSharp.GeomBSplineCurve` | `Degree`, `IsPeriodic`, `IsRational`, `Knot`, `Multiplicity`, `NbKnots`, `NbPoles`, `Weight` |
+| `OcctSharp.GeomBezierCurve` | `Degree`, `IsRational`, `NbPoles`, `Weight` |
+| `OcctSharp.GpAx1` | `Create` |
+| `OcctSharp.GpAx2Value` | `Create` |
+| `OcctSharp.GpDir` | `Create`, `get_Components` |
+| `OcctSharp.GpPlane` | `Create` |
+| `OcctSharp.GpPoint` | `.ctor`, `get_X`, `get_Y`, `get_Z` |
+| `OcctSharp.GpTrsf` | `Create`, `CreatePlaneMirror`, `Dispose`, `Inverted`, `Multiplied`, `Value`, `get_Identity` |
+| `OcctSharp.GpVec` | `Create` |
+| `OcctSharp.GpXyz` | `.ctor`, `get_X`, `get_Y`, `get_Z` |
+| `OcctSharp.GuidedLoft` | `Build` |
+| `OcctSharp.GuidedLoftOptions` | `.ctor`, `get_MaximumDegree`, `get_Tolerance`, `set_CorrectCompatibility`, `set_Ruled`, `set_Solid`, `set_Tolerance` |
+| `OcctSharp.GuidedSweepOptions` | `.ctor`, `get_MaximumDegree`, `get_MaximumSegments`, `get_Tolerance3d`, `get_ToleranceAngular`, `get_ToleranceBoundary`, `set_Frame`, `set_MaximumDegree`, `set_MaximumSegments`, `set_SolidPolicy`, `set_Tolerance3d`, `set_ToleranceAngular`, `set_ToleranceBoundary`, `set_Transition` |
+| `OcctSharp.GuidedSweepPlan` | `Build`, `Create`, `PrepareOffsetCurves`, `get_Options` |
+| `OcctSharp.GuidedSweepSection` | `.ctor` |
+| `OcctSharp.InspectionUnits` | `.ctor` |
+| `OcctSharp.IntersectionResults.CopiedRayHit` | `get_Point` |
+| `OcctSharp.IntersectionResults.RayIntersectionResult` | `get_Hits`, `get_IsDone` |
+| `OcctSharp.IntersectionResults.RayIntersections` | `Line` |
+| `OcctSharp.LawDomain` | `.ctor` |
+| `OcctSharp.LimitedFeatureOptions` | `.ctor`, `set_AddMaterial`, `set_Direction`, `set_Limit` |
+| `OcctSharp.LimitedFeaturePlan` | `Build`, `Create` |
+| `OcctSharp.LocalFeatureContour` | `get_FirstVertex`, `get_Index`, `get_IsClosed`, `get_IsClosedAndTangent`, `get_LastVertex`, `get_Length`, `get_ProgramIndex`, `get_Seed` |
+| `OcctSharp.LocalFeatureContourEdge` | `get_ContourIndex`, `get_Edge`, `get_FirstParameter`, `get_FirstVertex`, `get_LastParameter`, `get_LastVertex`, `get_Ordinal` |
+| `OcctSharp.LocalFeatureDiagnostics` | `get_AlgorithmDone`, `get_GroupSupport`, `get_HasComposedHistory`, `get_Message`, `get_Operation`, `get_Ready`, `get_ShapeIsValid` |
+| `OcctSharp.LocalFeatureHistoryItem` | `get_Kind`, `get_ResultTopologyIndex`, `get_Shape`, `get_Source` |
+| `OcctSharp.LocalFeatureReference` | `get_ArgumentIndex`, `get_Kind`, `get_PlanId`, `get_TopologyIndex` |
+| `OcctSharp.LocalFeatureResult` | `Dispose`, `RequireShape`, `get_ContourEdges`, `get_Contours`, `get_Diagnostics`, `get_History`, `get_PlanId`, `get_Source`, `get_SourceFingerprint` |
+| `OcctSharp.LocalFeatures` | `Hole` |
+| `OcctSharp.LocalHoleOptions` | `.ctor` |
+| `OcctSharp.ModelingWorkspaces.ModelingBuilderResult` | `get_Error`, `get_IsDone`, `get_Shape` |
+| `OcctSharp.ModelingWorkspaces.ModelingBuilders` | `Edge` |
+| `OcctSharp.OcctRuntime` | `get_Info` |
+| `OcctSharp.OcctRuntimeInfo` | `get_AbiVersion`, `get_BridgeVersion`, `get_ManagedVersion`, `get_OcctVersion` |
+| `OcctSharp.OcctViewer` | `ClearSelection`, `Create`, `CreateClipPlane`, `CreateSource`, `Display`, `DisplayAngleDimension`, `DisplayInMode`, `DisplayLengthDimension`, `Dispose`, `FitAll`, `GetCubeTargetCamera`, `GetDetectedItem`, `GetPickRay`, `GetProjectionTargetCamera`, `GetRenderingHealth`, `GetRolledCamera`, `GetSelectedItems`, `HitViewCube`, `HitViewCubeControl`, `MoveTo`, `Redraw`, `Resize`, `SaveScreenshot`, `SelectRectangle`, `SetBackgroundGradient`, `SetPixelTolerance`, `SetProjection`, `SetViewCubeAppearance`, `SetViewCubeHovered`, `SetViewCubeVisible`, `ShowTrihedron`, `WorldToScreen`, `get_Input`, `get_Rendering` |
+| `OcctSharp.OriginalSurfaceRepresentationSnapshot` | `get_HasAlternateEvaluator`, `get_OriginalKind` |
+| `OcctSharp.ParameterRange` | `.ctor`, `get_First`, `get_Last` |
+| `OcctSharp.PlanarWireFaces` | `Create` |
+| `OcctSharp.PresentationBoundsSnapshot` | `get_FinitePart`, `get_HasUnboundedExtents` |
+| `OcctSharp.RepairDocumentSession` | `.ctor`, `GetOrCreateSubshapeLabel`, `get_Source` |
+| `OcctSharp.RepairSelection` | `get_Index` |
+| `OcctSharp.RepairSnapshot` | `CopyShape`, `CopySubshape`, `Create`, `Dispose`, `FindTopologyIndex`, `FindTopologyPartnerIndex`, `Select`, `get_Fingerprint`, `get_Identity`, `get_Topology` |
+| `OcctSharp.RepairTopologyItem` | `get_Kind`, `get_Orientation`, `get_ParentIndex`, `get_Selection` |
+| `OcctSharp.RepairWorkspaces.RepairDiagnostics` | `WithOrientation` |
+| `OcctSharp.ScalarLawDefinition` | `BSpline`, `Linear`, `Smooth` |
+| `OcctSharp.Shape` | `Clone`, `Common`, `Cut`, `Dispose`, `DistanceTo`, `EvaluateEdge`, `EvaluateEdgeDerivatives`, `EvaluateFace`, `EvaluateFaceDerivatives`, `Extrude`, `Fuse`, `GetBoundingBox`, `GetEdgeCurveSnapshot`, `GetFaceSurfaceSnapshot`, `GetFaces`, `GetSelfInterferenceReport`, `GetSubShapes`, `GetTopologyAdjacency`, `GetTopologySummary`, `GetValidationReport`, `GetVertexPoint`, `InspectAdaptiveProperties`, `InspectPair`, `InspectProperties`, `IsSame`, `Located`, `MakeThickSolid`, `Offset`, `Reversed`, `Revolve`, `Section`, `Transformed`, `get_IsValid`, `get_Kind` |
+| `OcctSharp.ShapeDistanceResult` | `get_Distance`, `get_PointOnFirst`, `get_PointOnSecond`, `get_SolutionCount` |
+| `OcctSharp.ShapeExchange` | `ReadBrep`, `ReadStl`, `WriteBrep`, `WriteStl` |
+| `OcctSharp.ShapeFactory` | `CreateBox`, `CreateCircleEdge`, `CreateCompound`, `CreateCone`, `CreateCylinder`, `CreateEdge`, `CreatePlanarFace`, `CreatePolygonWire`, `CreateSphere`, `CreateWire` |
+| `OcctSharp.ShapeHistoryModeling` | `Compound`, `Transform` |
+| `OcctSharp.ShapeInspectionProperties` | `get_CenterOfMass`, `get_Mass` |
+| `OcctSharp.ShapePairInspection` | `get_Classification`, `get_Distance`, `get_OverlapVolume` |
+| `OcctSharp.ShapePresentationBounds` | `Inspect` |
+| `OcctSharp.ShapeSelfInterferenceReport` | `get_IsClear` |
+| `OcctSharp.ShapeTopologySummary` | `get_EdgeTolerance`, `get_FaceTolerance`, `get_IsValid`, `get_OccurrenceCounts`, `get_UniqueCounts`, `get_VertexTolerance` |
+| `OcctSharp.ShapeTransform` | `CreateTranslation` |
+| `OcctSharp.ShapeValidationReport` | `get_IsValid` |
+| `OcctSharp.SketchCurve2d` | `BSpline`, `Bezier`, `CircularArc`, `EllipticArc`, `Evaluate`, `Project`, `Reverse`, `Segment`, `Trim`, `get_AxisAngle`, `get_Degree`, `get_FirstParameter`, `get_Kind`, `get_Knots`, `get_LastParameter`, `get_MajorRadius`, `get_MinorRadius`, `get_Multiplicities`, `get_Periodic`, `get_Poles`, `get_Reversed`, `get_Weights` |
+| `OcctSharp.SketchCurveChain2d` | `BuildWire`, `Create`, `get_Curves`, `get_IsClosed` |
+| `OcctSharp.SketchCurveExpression2d` | `ContinueNativeRange`, `Derivative`, `Evaluate`, `FromCurve`, `InspectIntersections`, `Offset`, `Project`, `Reverse`, `ToEdge`, `Trim`, `get_Basis`, `get_FirstParameter`, `get_Kind`, `get_LastParameter`, `get_Primitive`, `get_Reversed`, `get_SignedOffset` |
+| `OcctSharp.SketchCurveRegularity2d` | `Inspect` |
+| `OcctSharp.SketchCurveRegularityResult2d` | `get_Diagnostic`, `get_ExpressionNodeIndex`, `get_FirstParameter`, `get_IntervalsChecked`, `get_IsCertified`, `get_LastParameter`, `get_MinimumTangentialScale`, `get_State` |
+| `OcctSharp.SketchEvaluation` | `get_FirstDerivative`, `get_Point` |
+| `OcctSharp.SketchExpressionChain2d` | `BuildWire`, `CreateOrdered`, `Measure`, `get_Curves`, `get_IsClosed` |
+| `OcctSharp.SketchExpressionOffset2d` | `CreateClosed` |
+| `OcctSharp.SketchExpressionOffsetJoint2d` | `get_Kind`, `get_NextParameter`, `get_NextSourceIndex`, `get_PreviousParameter`, `get_PreviousSourceIndex` |
+| `OcctSharp.SketchExpressionOffsetResult2d` | `get_Chain`, `get_Joints`, `get_Segments` |
+| `OcctSharp.SketchExpressionOffsetSegment2d` | `get_Curve`, `get_Kind`, `get_SourceIndices` |
+| `OcctSharp.SketchExpressionProfile2d` | `Create`, `CreateFace` |
+| `OcctSharp.SketchExpressionRegion2d` | `Classify`, `get_Depths`, `get_Loops`, `get_ParentIndices`, `get_Profiles` |
+| `OcctSharp.SketchIntersection` | `get_FirstNormalizedParameter`, `get_Point`, `get_SecondNormalizedParameter` |
+| `OcctSharp.SketchIntersectionInspection` | `get_Endpoints`, `get_HasOverlappingIntervals` |
+| `OcctSharp.SketchLoopMeasurement` | `get_SignedArea` |
+| `OcctSharp.SketchModeling` | `InspectIntersections` |
+| `OcctSharp.SketchNativeCurveNode2d` | `get_Kind`, `get_MajorRadius`, `get_SignedOffset`, `get_XDirection`, `get_YDirection` |
+| `OcctSharp.SketchNativeExpressionSnapshot2d` | `Read`, `get_Nodes` |
+| `OcctSharp.SketchPlane` | `.ctor`, `get_XY` |
+| `OcctSharp.SketchPoint2d` | `.ctor`, `DistanceTo`, `get_X`, `get_Y` |
+| `OcctSharp.SketchProfile2d` | `Create`, `CreateFace` |
+| `OcctSharp.SketchProjection` | `get_Distance`, `get_NormalizedParameter`, `get_Point` |
+| `OcctSharp.SketchVector2d` | `get_Magnitude`, `get_X`, `get_Y` |
+| `OcctSharp.StlWriteOptions` | `.ctor` |
+| `OcctSharp.SurfaceBoundaryLoop` | `get_IsOuter`, `get_Segments`, `get_SignedUvArea` |
+| `OcctSharp.SurfaceBoundarySegment` | `get_Definition`, `get_IsDegenerate`, `get_IsSeam` |
+| `OcctSharp.SurfaceCurveDefinition` | `get_IsExactGeometry`, `get_PreservesSourceParameterization` |
+| `OcctSharp.SurfaceDerivativeEvaluation` | `get_Point`, `get_UDerivative`, `get_VDerivative` |
+| `OcctSharp.SurfaceEvaluation` | `get_Normal`, `get_Point` |
+| `OcctSharp.SurfaceModeling` | `CreateAnalyticFace`, `CreateIsoEdge`, `CreateWire`, `GetBoundaryLoops`, `LiftCurve`, `ProjectPoint` |
+| `OcctSharp.SurfaceParameterBounds` | `.ctor` |
+| `OcctSharp.SurfacePointSolution` | `get_Distance`, `get_DomainState` |
+| `OcctSharp.TechnicalDrawing` | `CopyPolylines`, `CreateSection`, `CreateView` |
+| `OcctSharp.ToleranceRange` | `get_Maximum` |
+| `OcctSharp.TopLocLocation` | `FromTransform`, `ToTransform`, `get_Identity`, `get_IsIdentity` |
+| `OcctSharp.TopologyAdjacencyMap` | `GetAncestorIndices`, `GetItemIndices`, `get_Ancestors`, `get_Items` |
+| `OcctSharp.TopologyCounts` | `get_CompSolidCount`, `get_EdgeCount`, `get_FaceCount`, `get_SolidCount`, `get_VertexCount`, `get_WireCount`, `op_Inequality`, `set_CompoundCount`, `set_SolidCount` |
+| `OcctSharp.Values.Axis3` | `.ctor`, `get_Normal`, `get_Origin`, `get_XDirection`, `get_YDirection` |
+| `OcctSharp.Values.Coordinates3d` | `.ctor`, `get_X`, `get_Y`, `get_Z` |
+| `OcctSharp.Values.Direction3d` | `.ctor`, `get_X`, `get_Y`, `get_Z` |
+| `OcctSharp.ViewerAppearanceProfile` | `.ctor`, `set_AlphaCutoff`, `set_AlphaMode`, `set_Back`, `set_Culling`, `set_DistinguishSides`, `set_Front`, `set_Mapping`, `set_Shading` |
+| `OcctSharp.ViewerCameraState` | `get_Eye`, `get_Target`, `get_Up` |
+| `OcctSharp.ViewerClipCappingOptions` | `.ctor`, `op_Inequality` |
+| `OcctSharp.ViewerClipPlane` | `SetCapping`, `SetEnabled`, `Update`, `get_Capping`, `get_Equation`, `get_IsEnabled` |
+| `OcctSharp.ViewerColor` | `.ctor` |
+| `OcctSharp.ViewerCubeHit` | `get_Orientation`, `get_Turn` |
+| `OcctSharp.ViewerDetectionItem` | `Dispose`, `get_Presentation`, `get_Shape` |
+| `OcctSharp.ViewerDimension` | `Dispose`, `Hide` |
+| `OcctSharp.ViewerDimensionStyle` | `.ctor`, `set_Color`, `set_Flyout`, `set_Units` |
+| `OcctSharp.ViewerInputController` | `MouseWheel`, `PointerMoved`, `PointerPressed`, `PointerReleased` |
+| `OcctSharp.ViewerLightDefinition` | `.ctor`, `set_Direction`, `set_Headlight`, `set_Intensity` |
+| `OcctSharp.ViewerManipulator` | `Preview`, `SetPart`, `Start`, `Stop`, `Transform`, `get_State` |
+| `OcctSharp.ViewerManipulatorOptions` | `.ctor`, `set_ActivationOnDetection`, `set_AdjustPosition`, `set_AdjustSize`, `set_EnabledModes`, `set_Gap`, `set_Position`, `set_Size`, `set_Skin`, `set_ZoomPersistence` |
+| `OcctSharp.ViewerManipulatorState` | `get_ActiveMode` |
+| `OcctSharp.ViewerPickRay` | `get_Direction`, `get_Origin` |
+| `OcctSharp.ViewerPixelImage` | `.ctor` |
+| `OcctSharp.ViewerPixelPoint` | `get_X`, `get_Y` |
+| `OcctSharp.ViewerPlaneEquation` | `.ctor`, `op_Inequality` |
+| `OcctSharp.ViewerPresentation` | `ClearAllSubshapeOverrides`, `CreateManipulator`, `Dispose`, `GetTransform`, `SetColor`, `SetDisplayMode`, `SetOverlay`, `SetSelectionKind`, `SetSubshapeColor`, `SetSubshapeWidth`, `SetTransform`, `SetTransparency` |
+| `OcctSharp.ViewerRenderProfile` | `.ctor`, `<Clone>$`, `get_Shading`, `set_Shading` |
+| `OcctSharp.ViewerRenderResource` | `Dispose` |
+| `OcctSharp.ViewerRendering` | `CreateTexture`, `GetAppearance`, `GetCamera`, `GetProfile`, `ReplaceLightRig`, `ResetAppearance`, `SetAppearance`, `SetCamera`, `SetProfile` |
+| `OcctSharp.ViewerReviewCamera` | `.ctor`, `get_Aspect`, `get_AutoFitDepth`, `get_Eye`, `get_FarPlane`, `get_FieldOfViewY`, `get_NearPlane`, `get_Perspective`, `get_Scale`, `get_Target`, `get_Up` |
+| `OcctSharp.ViewerReviewMaterial` | `.ctor`, `set_Alpha`, `set_Emission`, `set_IndexOfRefraction`, `set_Metallic`, `set_Roughness` |
+| `OcctSharp.ViewerSelectionItem` | `Dispose`, `get_Shape` |
+| `OcctSharp.ViewerSource` | `RefreshStyles` |
+| `OcctSharp.ViewerTextureMapping` | `.ctor`, `set_Anisotropy`, `set_Filter`, `set_Planar`, `set_PlaneS`, `set_PlaneT`, `set_Repeat`, `set_RotationDegrees`, `set_ScaleS`, `set_ScaleT`, `set_TranslationS`, `set_TranslationT` |
+| `OcctSharp.XdeColor` | `.ctor`, `get_Alpha`, `get_Blue`, `get_Green`, `get_Red` |
+| `OcctSharp.XdeDocument` | `AddAssembly`, `AddComponent`, `AddShape`, `BeginTransaction`, `CopyPresentationMetadata`, `CopyTransformedDefinition`, `Create`, `Dispose`, `GetFreeShapes`, `GetLabel`, `Open`, `ReadExchange`, `Save`, `WriteIges`, `WriteStep` |
+| `OcctSharp.XdeLabel` | `GetComponents`, `GetPresentationColors`, `GetPresentationStyles`, `get_Color`, `get_Entry`, `get_IsAssembly`, `get_Layers`, `get_Location`, `get_Material`, `get_Name`, `get_ReferredShape`, `get_Shape`, `get_ValidationProperties`, `get_VisualMaterial`, `set_Color`, `set_Name` |
+| `OcctSharp.XdeMaterial` | `op_Equality` |
+| `OcctSharp.XdePresentationColors` | `.ctor`, `get_Curve`, `get_General`, `get_IsVisible`, `get_Surface`, `op_Equality` |
+| `OcctSharp.XdePresentationStyle` | `Dispose`, `get_EffectiveColor` |
+| `OcctSharp.XdeTransaction` | `Commit` |
+| `OcctSharp.XdeValidationProperties` | `get_HasAny` |
+| `OcctSharp.XdeVisualMaterial` | `get_BaseColor`, `op_Equality` |
