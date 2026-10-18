@@ -16,6 +16,7 @@ public sealed partial class OcctViewport
     private double[]? occurrenceWorldMatrix;
     private BodyId? occurrenceFocusBody;
     private bool occurrenceAllowScale;
+    private bool occurrenceBodyOnly;
     public event EventHandler<(OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit)>? OccurrenceGizmoFinished;
     public ViewerManipulatorState? OccurrenceGizmoState=>occurrenceManipulator?.State;
     public bool CanScaleOccurrence=>handleOccurrence is not null&&occurrenceAllowScale;
@@ -26,7 +27,7 @@ public sealed partial class OcctViewport
         if(mode==OccurrenceGizmoMode.Scale&&handleOccurrence is not null&&!occurrenceAllowScale)
             throw new InvalidOperationException("This occurrence does not support scaling.");
         GizmoMode=mode;
-        if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale);
+        if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly);
     }
     public ViewerManipulatorMode HitOccurrenceGizmo(int x,int y)
     {
@@ -34,14 +35,15 @@ public sealed partial class OcctViewport
         viewer.MoveTo(x,y);return manipulator.State.ActiveMode;
     }
 
-    public void SetOccurrenceHandles(OccurrencePath? path,BodyId? focusBody=null,bool allowScale=false)
+    public void SetOccurrenceHandles(OccurrencePath? path,BodyId? focusBody=null,bool allowScale=false,bool bodyOnly=false)
     {
         if(dragOccurrence is not null)FinishOccurrenceHandle(false);
         ClearOccurrenceHandles();
-        occurrenceFocusBody=focusBody;occurrenceAllowScale=allowScale;
+        occurrenceFocusBody=focusBody;occurrenceAllowScale=allowScale;occurrenceBodyOnly=bodyOnly;
         if(!allowScale&&GizmoMode==OccurrenceGizmoMode.Scale)GizmoMode=OccurrenceGizmoMode.Move;
         if(path is null||constructing||assemblyDatumSelection is not null||selectionKind is not null)return;
-        var selected=entries.Values.Where(e=>OccurrenceDrag.Contains(path,e.Item.Path)).Select(e=>e.Item).ToArray();
+        var selected=entries.Values.Where(e=>bodyOnly?e.Item.Path.Equals(path)&&e.Item.BodyId==focusBody:
+            OccurrenceDrag.Contains(path,e.Item.Path)).Select(e=>e.Item).ToArray();
         if(selected.Length==0)return;
         var finite=selected.Where(i=>SceneEnvelope.PresentationBounds(i) is not null).ToArray();
         if(finite.Length==0)return;
@@ -106,6 +108,7 @@ public sealed partial class OcctViewport
                 try
                 {
                     foreach(var entry in entries.Values.Where(e=>OccurrenceDrag.Contains(path,e.Item.Path)&&
+                        (!occurrenceBodyOnly||e.Item.Path.Equals(path)&&e.Item.BodyId==occurrenceFocusBody)&&
                         (GizmoMode!=OccurrenceGizmoMode.Scale||ReferenceEquals(e.Presentation,occurrenceGizmoPresentation))))
                         occurrenceStartTransforms.Add(entry.Presentation,entry.Presentation.GetTransform());
                     gizmo.Start(x,y);

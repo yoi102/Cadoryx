@@ -1573,7 +1573,7 @@
     <value>启用剖切</value>
   </data>
   <data name="SectionHint" xml:space="preserve">
-    <value>本次文档会话的显示剖切，两个视口共享。几何和导出保持完整；不生成截面轮廓或封口。</value>
+    <value>本次文档会话的显示剖切由两个视口共享。闭合实体支持截面填充；几何和导出保持完整。</value>
   </data>
   <data name="SectionOffset" xml:space="preserve">
     <value>世界坐标平面偏移（mm）</value>
@@ -3378,4 +3378,47 @@
   <data name="XRay" xml:space="preserve">
     <value>X 射线</value>
   </data>
+  <data name="UnsavedDocumentsTitle" xml:space="preserve"><value>退出前保存更改？</value></data>
+  <data name="UnsavedDocumentsHint" xml:space="preserve"><value>请选择要保存的文档。未勾选的文档将不保存并关闭；取消将保留所有文档。</value></data>
+  <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>保存所选并退出</value></data>
+  <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>全部不保存并退出</value></data>
+  <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>尚未保存到文件</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>在属性面板中添加、删除 X/Y/Z 剖面。选中剖面，拖动橙色中心抓手沿法向移动；Esc 结束操作，重置清除全部剖切。</value></data>
+  <data name="ViewportMeasurementHint" xml:space="preserve"><value>点选一个实体测量精确面积、体积，再点另一个实体测量表面最短距离。第三次点选开始新测量；Esc 结束。</value></data>
+  <data name="MoveBody" xml:space="preserve"><value>移动实体</value></data>
+  <data name="SelectionLevel" xml:space="preserve"><value>选择层级</value></data>
+  <data name="SelectionEntity" xml:space="preserve"><value>实体</value></data>
+  <data name="SelectionGeometry" xml:space="preserve"><value>几何</value></data>
+  <data name="SelectionFace" xml:space="preserve"><value>面</value></data>
+  <data name="SelectionEdge" xml:space="preserve"><value>边</value></data>
+  <data name="HighlightWhileHover" xml:space="preserve"><value>悬停高亮</value></data>
+  <data name="GeometrySelectionCount" xml:space="preserve"><value>已选择 {0} 个几何元素：{1}</value></data>
+  <data name="SectionMode" xml:space="preserve"><value>剖切模式</value></data>
+  <data name="RemoveSectionPlane" xml:space="preserve"><value>删除所选剖面</value></data>
+  <data name="MeasureDistance" xml:space="preserve"><value>两点距离</value></data>
+  <data name="MeasureVertexAngle" xml:space="preserve"><value>三点角度</value></data>
+  <data name="MeasurePlaneAngle" xml:space="preserve"><value>两面夹角</value></data>
+  <data name="MeasureBodyProperties" xml:space="preserve"><value>实体属性／最短距离</value></data>
+  <data name="MeasureDistanceHint" xml:space="preserve"><value>依次在模型上抓取两个点。12 像素内优先吸附真实顶点，否则使用裁剪面上的精确射线交点；Esc 结束。</value></data>
+  <data name="MeasureVertexAngleHint" xml:space="preserve"><value>依次抓取端点、角顶点、端点：第二个点是角的顶点；Esc 结束。</value></data>
+  <data name="MeasurePlaneAngleHint" xml:space="preserve"><value>依次拾取两个平面，显示无向平面的较小夹角及补角；Esc 结束。</value></data>
+  <data name="MeasurePlanarFacesOnly" xml:space="preserve"><value>两面夹角需要平面；曲面没有唯一的平面夹角。</value></data>
+  <data name="MeasurePickOneFace" xml:space="preserve"><value>请拾取一个可见模型面或它的角点。</value></data>
+  <data name="MeasureRayRangeLimit" xml:space="preserve"><value>本次拾取超出当前精确射线查询范围，请将相机移近模型。</value></data>
+  <data name="MeasuredAngle" xml:space="preserve"><value>角度</value></data>
+  <data name="SupplementaryAngle" xml:space="preserve"><value>补角</value></data>
+  <data name="MeasurementPickAgain" xml:space="preserve"><value>测量完成。再次点选可开始新测量；Esc 结束。</value></data>
+  <data name="SectionFill" xml:space="preserve"><value>截面填充</value></data>
+  <data name="SectionFillColor" xml:space="preserve"><value>截面颜色</value></data>
+  <data name="SectionHatchPattern" xml:space="preserve"><value>花纹样式</value></data>
+  <data name="SectionCapHint" xml:space="preserve"><value>闭合实体的原生显示封口；模型和导出保持完整。内置花纹大小固定。</value></data>
+  <data name="SectionFillNone" xml:space="preserve"><value>不填充</value></data>
+  <data name="SectionFillSolid" xml:space="preserve"><value>实心</value></data>
+  <data name="SectionFillHatch" xml:space="preserve"><value>花纹</value></data>
+  <data name="SectionHatchDiagonal45" xml:space="preserve"><value>45° 斜线</value></data>
+  <data name="SectionHatchDiagonal135" xml:space="preserve"><value>135° 斜线</value></data>
+  <data name="SectionHatchCrossDiagonal" xml:space="preserve"><value>交叉斜线</value></data>
+  <data name="SectionHatchGrid" xml:space="preserve"><value>网格</value></data>
+  <data name="SectionHatchHorizontal" xml:space="preserve"><value>水平线</value></data>
+  <data name="SectionHatchVertical" xml:space="preserve"><value>竖直线</value></data>
 </root>

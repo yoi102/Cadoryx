@@ -22,8 +22,14 @@ public partial class DocumentReviewViewModel
     [ObservableProperty] private string sectionName=R("SectionCurves");
     [ObservableProperty] private InterferenceRow? selectedInterference;
     public ObservableCollection<InterferenceRow> InterferenceRows {get;}=[];
-    partial void OnSectionAxisChanged(SectionAxis value)=>InvalidateOperations();
-    partial void OnSectionOffsetMmChanged(double value)=>InvalidateOperations();
+    partial void OnSectionAxisChanged(SectionAxis value)
+    {
+        InvalidateOperations();
+        if(IsViewportSection&&!synchronizingSectionPlanes)AddViewportSection(value.ToString());
+        UpdateInteractiveSection();
+    }
+    partial void OnSectionOffsetMmChanged(double value){InvalidateOperations();if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();}
+    partial void OnSectionReverseChanged(bool value){if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();}
     private void InvalidateOperations()
     {
         if(navigatingFinding)return;

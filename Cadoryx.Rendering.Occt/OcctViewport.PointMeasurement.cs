@@ -1,0 +1,93 @@
+using Cadoryx.Db;
+using Cadoryx.Kernel.Occt;
+using Cadoryx.Rendering;
+using OcctSharp;
+using OcctSharp.IntersectionResults;
+
+namespace Cadoryx.Rendering.Occt;
+
+public sealed partial class OcctViewport
+{
+    private MeasurementFace? measurementFace;
+    private ViewerDetectionItem? measurementDetection;
+    private sealed record MeasurementFace(Entry Entry,Shape LocalFace,Shape WorldFace,Vector3d[] Vertices,Vector3d? Normal):IDisposable
+    {
+        public void Dispose(){try{WorldFace.Dispose();}finally{LocalFace.Dispose();}}
+    }
+    private void ClearMeasurementFace()
+    {
+        try{measurementFace?.Dispose();}
+        finally{measurementFace=null;measurementDetection?.Dispose();measurementDetection=null;}
+    }
+    private MeasurementFace PrepareMeasurementFace(Entry entry,Shape picked)
+    {
+        if(measurementFace is {} cached&&ReferenceEquals(cached.Entry,entry)&&measurementDetection is {} detection&&detection.Shape.IsSame(picked))return cached;
+        ClearMeasurementFace();
+        var binding=entry.Geometry.GetBindingShape();
+        using var map=RepairSnapshot.Create(binding);
+        int index=RepairSnapshot.FindTopologyIndex(binding,picked);
+        if(index<0)index=RepairSnapshot.FindTopologyPartnerIndex(binding,picked);
+        if(index<0||index>=map.Topology.Count||map.Topology[index].Kind!=ShapeKind.Face)
+            throw new CadValidationException("MeasurePickOneFace");
+        var local=map.CopySubshape(map.Select(index));Shape? world=null;
+        try
+        {
+            using var transform=OcctGeometryBridge.ToNative(entry.Item.WorldTransform);
+            world=local.Transformed(transform);
+            var surface=world.GetFaceSurfaceSnapshot();Vector3d? normal=null;
+            if(surface.SurfaceType==SurfaceGeometryType.Plane)
+            {
+                static double Middle(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a)<1e10&&Math.Abs(b)<1e10?a+(b-a)/2:0;
+                var evaluation=world.EvaluateFace(Middle(surface.FirstUParameter,surface.LastUParameter),Middle(surface.FirstVParameter,surface.LastVParameter));
+                normal=new Vector3d(evaluation.Normal.X,evaluation.Normal.Y,evaluation.Normal.Z).Normalized();
+            }
+            var vertices=world.GetSubShapes(ShapeKind.Vertex);
+            try
+            {
+                var points=vertices.Select(vertex=>
+                {
+                    // Exact located vertex coordinates from the maintained readonly SDK API.
+                    var at=vertex.GetVertexPoint();return new Vector3d(at.X,at.Y,at.Z);
+                }).Distinct().ToArray();
+                return measurementFace=new(entry,local,world,points,normal);
+            }
+            finally{foreach(var vertex in vertices)vertex.Dispose();}
+        }
+        catch{world?.Dispose();local.Dispose();throw;}
+    }
+    private ViewportMeasurementPick ResolveMeasurementPoint(Entry entry,Shape picked,int x,int y)
+    {
+        var face=PrepareMeasurementFace(entry,picked);
+        if(pointMeasurementMode==ViewportMeasurementMode.PlaneAngle&&face.Normal is null)
+            throw new CadValidationException("MeasurePlanarFacesOnly");
+        Vector3d? snapped=null;double best=12*12;
+        foreach(var point in face.Vertices)
+        {
+            var pixel=WorldToScreen(point);double distance=Math.Pow(pixel.X-x,2)+Math.Pow(pixel.Y-y,2);
+            if(distance<best){best=distance;snapped=point;}
+        }
+        if(snapped is {} vertexPoint)return new(vertexPoint,face.Normal);
+        var ray=viewer.GetPickRay(x,y);var origin=new Vector3d(ray.Origin.X,ray.Origin.Y,ray.Origin.Z);
+        var envelope=SceneEnvelope.Measure([entry.Item])??throw new CadValidationException("MeasurePickOneFace");
+        double far=((envelope.Min+envelope.Max)/2-origin).Length+(envelope.Max-envelope.Min).Length+1;
+        if(!double.IsFinite(far)||far>1e6)throw new CadValidationException("MeasureRayRangeLimit");
+        using var intersections=RayIntersections.Line(face.WorldFace,ray.Origin,new(ray.Direction.X,ray.Direction.Y,ray.Direction.Z),0,Math.Max(1,far),tolerance:1e-7,maximumHits:4096);
+        if(!intersections.IsDone||intersections.Hits.Count==0)throw new CadValidationException("MeasurePickOneFace");
+        var hit=intersections.Hits[0].Point;
+        return new(new(hit.X,hit.Y,hit.Z),face.Normal);
+    }
+    private void PickMeasurementPoint(IReadOnlyList<ViewerPresentation> selected,int x,int y)
+    {
+        var picked=viewer.GetSelectedItems();
+        try
+        {
+            var matches=entries.Values.Where(entry=>selected.Contains(entry.Presentation)).ToArray();
+            if(picked.Count!=1||matches.Length!=1)throw new CadValidationException("MeasurePickOneFace");
+            MeasurementPointPicked?.Invoke(this,ResolveMeasurementPoint(matches[0],picked[0].Shape,x,y));
+        }
+        catch(CadValidationException error){MeasurementPointRejected?.Invoke(this,error.Message);}
+        catch(Exception error) when(error is ArgumentException or NotSupportedException or OcctException)
+        {MeasurementPointRejected?.Invoke(this,error.Message);}
+        finally{foreach(var item in picked)item.Dispose();}
+    }
+}

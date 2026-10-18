@@ -3,8 +3,8 @@
   "documentWriterVersion": "0.7.8",
   "framework": "net10.0-windows",
   "runtime": "win-x64",
-  "occtSharpPackage": "8.0.1-preview.94.cadoryx.pcb.1",
-  "nativeSha256": "9c11465696118bfb305367a9989b66ca9f3cee8764e2ce4ade3381332ea0af96",
+  "occtSharpPackage": "8.0.1-preview.95.cadoryx.step-assembly.1",
+  "nativeSha256": "c06ef3495a20f7aab11753876efd716aa6c2606f5afc2e88e0d10871fc1f9cc4",
   "occtVersion": "8.0.1",
   "messagePackPackage": "3.1.8",
   "containerVersion": 1,
@@ -29,7 +29,7 @@
     "sketch-regions": 3
   },
   "coreSectionEncoding": "messagepack",
-  "nativeAbi": "1.126",
-  "bridgeVersion": "0.141.0",
+  "nativeAbi": "1.127",
+  "bridgeVersion": "0.143.0",
   "occurrenceDocumentWriterVersion": "0.7.9"
 }

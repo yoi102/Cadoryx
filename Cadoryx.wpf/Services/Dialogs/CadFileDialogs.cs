@@ -38,5 +38,12 @@ public sealed class CadFileDialogs:ICadFileDialogs
             _=>SaveDecision.Cancel
         };
     }
+    public async Task<IReadOnlyList<SaveDecision>?> ConfirmSaveDocumentsAsync(IReadOnlyList<UnsavedDocument> documents)
+    {
+        ArgumentNullException.ThrowIfNull(documents);
+        var dialog=new UnsavedDocumentsDialog(documents);
+        var result=await dialogs.ShowDialogAsync(dialog);
+        return result is IReadOnlyList<SaveDecision> decisions?decisions:null;
+    }
     private static string SafeName(string name)=>string.Concat(name.Select(c=>System.IO.Path.GetInvalidFileNameChars().Contains(c)?'_':c));
 }

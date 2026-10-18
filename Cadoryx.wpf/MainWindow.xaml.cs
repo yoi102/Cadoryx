@@ -136,10 +136,7 @@ public partial class MainWindow
     {
         try
         {
-            var dialog = Ioc.Default.GetRequiredService<IDialogService>();
-            if (!await dialog.ShowExitConfirmation())
-                return;
-            if(!await _viewModel.CloseAllAsync())return;
+            if(!await _viewModel.CloseAllAsync(confirmExit:true))return;
             await ((App)System.Windows.Application.Current).StopRecoveryAsync();
 
             _allowWindowClose = true;

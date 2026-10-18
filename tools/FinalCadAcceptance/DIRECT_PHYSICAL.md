@@ -1,6 +1,6 @@
 # 手动清理期间的完整候选入口
 
-不读取、扫描、创建或解析旧仓库 `artifacts`。先核验 `artifact-storage.json` 配置的 G 盘所有权，不可用即停止，不回退 C 盘。生产仍消费精确本地 Preview.91，本工具不能接收或切换未资格的新 SDK。
+不读取、扫描、创建或解析旧仓库 `artifacts`。先核验 `artifact-storage.json` 配置的 G 盘所有权，不可用即停止，不回退 C 盘。默认恢复入口保留精确本地 Preview.91；其他开发包必须先独立接收，再向prepare显式传入接收回执与SHA。本工具不负责发布SDK。
 
 ```powershell
 ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-current-001 -Family af-current -DirectPhysical
@@ -14,6 +14,19 @@ python -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py verify --run-id
 原50项目来自受跟踪的 `capability-evidence/diagnostics/af1080-drawing-terminal-result/preparation.json`，后加3个既有反馈/传输项目与 ExchangeSemanticTests，共54项目。三份原模型源码必须逐字节匹配该历史清单。raw响应记录只用原两处可逆替换，不改提示/断言/预算或HTTP请求，不发模型请求，不记录凭据头。源码、原NuGet.Config和locks不覆盖；新增配置将锁定SHA512的14个91包指向持久本地feed，并核对先前保留的完整13/62清单。
 
 ## 重作业交接与实际阶段
+
+2026-10-18 增加根已接回资源的入口：`-RootTakeoverPath <真实接管记录> -RootTakeoverSha256 <准确SHA256>`。它与旧`SdkReturnPath`互斥，要求`heavyOwner=root`、布尔` sdkBuildAllowed=false`及SDK最终返还文件摘要完全匹配。每条命令前重新核对资源记录与消费者；未返还SDK前持续有效，返还后不得复用。
+
+用户正在操作独立旧候选时，可通过`-PreserveUserDesktopPaths <准确exe路径>`明确保留它；当前构建目录内的活跃应用始终拒绝。仅允许来自devenv的空闲MSBuild复用节点，采样出现CPU工作即停止。入口不关闭、激活或输入这些窗口，记录独立消费者路径/哈希；此模式仅运行功能构建与回归，不能宣称性能独占或桌面验收。其他编译、原生、testhost和OcctSharp重作业继续互斥。
+
+开发SDK示例（以真实接收回执替换变量，不自行编造）：
+
+```powershell
+python -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py prepare --run-id $newRun --sdk-reception $reception --sdk-reception-sha256 $receptionSha
+./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId $newRun -Mode Build -RootTakeoverPath $takeover -RootTakeoverSha256 $takeoverSha -PreserveUserDesktopPaths $independentUserExe
+```
+
+Discover/FullRegression沿用同一准确接管参数。最终审计的packageVersion从冻结应用的runtime-baseline读取，不再把新开发SDK误记为91。SDK完整门禁仍由其交付资格单列。
 
 Plan不启动编译器。其他阶段需SDK会话明确临时返还及准确SHA256，不能复用早期仅授权有限边界reader的回执。回执字段为：
 

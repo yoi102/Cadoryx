@@ -8,6 +8,16 @@
  d:DataContext="{d:DesignInstance Type=vm:CadDocumentViewModel}">
  <UserControl.Resources>
   <ContextMenu x:Key="ReviewContextMenu">
+   <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionLevel}}" AutomationProperties.AutomationId="ViewportSelectionLevel">
+    <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionEntity}}" Tag="SelectionEntity" IsCheckable="True" Click="OnSelectionLevelClicked"/>
+    <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionGeometry}}" Tag="SelectionGeometry">
+     <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionFace}}" Tag="SelectionFace" IsCheckable="True" Click="OnSelectionLevelClicked"/>
+     <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionEdge}}" Tag="SelectionEdge" IsCheckable="True" Click="OnSelectionLevelClicked"/>
+    </MenuItem>
+   </MenuItem>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.HighlightWhileHover}}" IsCheckable="True" IsChecked="{Binding HighlightWhileHover,Mode=TwoWay}"
+             AutomationProperties.AutomationId="ViewportHighlightWhileHover"/>
+   <Separator/>
    <MenuItem Header="Move" Tag="GizmoMove" IsCheckable="True" Click="OnGizmoModeClicked"/>
    <MenuItem Header="Rotate" Tag="GizmoRotate" IsCheckable="True" Click="OnGizmoModeClicked"/>
    <MenuItem Header="Scale" Tag="GizmoScale" IsCheckable="True" Click="OnGizmoModeClicked"/>

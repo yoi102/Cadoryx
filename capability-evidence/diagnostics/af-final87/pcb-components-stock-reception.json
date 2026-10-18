@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "state": "INDEPENDENT_STOCK_SEVEN_RECEPTION_LOSS_AND_54_TYPE_ERRORS_CONFIRMED",
+  "summaries": [
+    {
+      "mode": "caf-default",
+      "pid": 43628,
+      "exitCode": 0,
+      "illegalCdsr": 54,
+      "observations": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\caf-default\\observations.jsonl",
+        "sha256": "566C5D8CB574A5A18FE5373A1592C89B5BA9D80BE4EE812157E579BE1E2CB4A2"
+      },
+      "terminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\caf-default\\terminal.json",
+        "sha256": "9DF00226A39DCAFE980FB6BF53A9B3E607A5750765328F2FB14B43859BB7B9FA"
+      }
+    },
+    {
+      "mode": "caf-static",
+      "pid": 48044,
+      "exitCode": 0,
+      "illegalCdsr": 54,
+      "observations": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\caf-static\\observations.jsonl",
+        "sha256": "2BC767F5AE64E7D5C3FB5E6D7DBF0785110F8056EFB6F1C8706F92631871F378"
+      },
+      "terminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\caf-static\\terminal.json",
+        "sha256": "923336A224D14192B86E8244D1D5DDEF15B622C6D3CC26167FD62DD06817D5BD"
+      }
+    },
+    {
+      "mode": "caf-all",
+      "pid": 41160,
+      "exitCode": 0,
+      "illegalCdsr": 54,
+      "observations": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\caf-all\\observations.jsonl",
+        "sha256": "E370C8854FE62355458B2A7BD9018E4E2E4C77D463E564D36CF74D178598BE7F"
+      },
+      "terminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\caf-all\\terminal.json",
+        "sha256": "8F174067CAA40F569E1073EC248462904D3A33A541C0B6E096BB0523BFC70094"
+      }
+    },
+    {
+      "mode": "raw-static",
+      "pid": 14212,
+      "exitCode": 0,
+      "illegalCdsr": 54,
+      "observations": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\raw-static\\observations.jsonl",
+        "sha256": "F9FFAE007575F278FBFF260A79E15A1DD193E36470BBB4882C452C923DDE7BCD"
+      },
+      "terminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\raw-static\\terminal.json",
+        "sha256": "E03E8E8E283FFDC55A7DA5ECE1E09D59FFF213EAC55013E0E7996C62DA8E2428"
+      }
+    },
+    {
+      "mode": "entity-leaf",
+      "pid": 40508,
+      "exitCode": 0,
+      "illegalCdsr": 54,
+      "observations": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\entity-leaf\\observations.jsonl",
+        "sha256": "65747E3A39E31E505DDE63FE46613A29CCEFA6F97133ED16521E2B1E244CC2C6"
+      },
+      "terminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\entity-leaf\\terminal.json",
+        "sha256": "A2B40332789A2F0E330C863392EEC59E3BDD8D693A4505D71E3E1C8677A54E01"
+      }
+    },
+    {
+      "mode": "entity-wrapper",
+      "pid": 43876,
+      "exitCode": 0,
+      "illegalCdsr": 54,
+      "observations": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\entity-wrapper\\observations.jsonl",
+        "sha256": "EAEFE5D734A61731D1DC48CE1BF304A172426E722B7B82A459BE5DDBF580B78F"
+      },
+      "terminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\entity-wrapper\\terminal.json",
+        "sha256": "7A3C83027919C0128BA7CE536B504B361B20E56FF922C064DDF7B3B06FC55B72"
+      }
+    },
+    {
+      "mode": "entity-root",
+      "pid": 44188,
+      "exitCode": 0,
+      "illegalCdsr": 54,
+      "observations": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\entity-root\\observations.jsonl",
+        "sha256": "99943DA2C0E762071D047BC19CE2E8A79E2E6BA683D6D83B3581DCB4EDF6F0A5"
+      },
+      "terminal": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\runs1\\entity-root\\terminal.json",
+        "sha256": "DEE9F253C5FB79B51B42B1A249ED239FB2295679D111AE03F1E22977358EFC66"
+      }
+    }
+  ],
+  "hashesChecked": 108,
+  "originalInput": {
+    "path": "G:\\proCache\\OcctSharp\\workspaces\\analytic-owner-direct-g-001\\stock-components1\\input\\components.step",
+    "sha256": "F6D751B50DF58CE316AE4C7624678F17AA89621D42CFB495373ADBEB5A6330C5"
+  },
+  "sourceObjectLink": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\source-object-link1.json",
+    "sha256": "A4A6E01B423121231486C0049EAD6D5BAB83BEA63E70F112B935CDEA764DBE45"
+  },
+  "sdkVerification": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\verification1.json",
+    "sha256": "C1FF45768DA98A9D9F8569D84D1F5294812F27B776D3226E32F8310EF00CCB6D"
+  },
+  "resourceReturn": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-components-execution1\\terminal-resource-return1.json",
+    "sha256": "5067123DD4B733F4904B0AF27E587DD41301CDC69F4A13E08DEABD46123718A7"
+  },
+  "auditor": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-components-stock-reception-001\\audit.py",
+    "sha256": "23883FA59C5BF958296316F54F93A9CF649C8AF416F12BC03867A6FE2D3CBECC"
+  },
+  "rootCause": "54 inherited no-transform RR+SRR complex records rejected as CDSR relationship type; normalizer still NOT implemented or qualified",
+  "geometryAcceptance": false,
+  "AFComplete": false
+}

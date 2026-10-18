@@ -81,6 +81,55 @@ namespace Cadoryx.Lang.Strings {
         /// <summary>
         ///   查找类似 Add material 的本地化字符串。
         /// </summary>
+        public static string UnsavedDocumentsTitle => ResourceManager.GetString("UnsavedDocumentsTitle", resourceCulture)!;
+        public static string UnsavedDocumentsHint => ResourceManager.GetString("UnsavedDocumentsHint", resourceCulture)!;
+        public static string UnsavedDocumentsSaveSelected => ResourceManager.GetString("UnsavedDocumentsSaveSelected", resourceCulture)!;
+        public static string UnsavedDocumentsDiscardAll => ResourceManager.GetString("UnsavedDocumentsDiscardAll", resourceCulture)!;
+        public static string UnsavedDocumentNoPath => ResourceManager.GetString("UnsavedDocumentNoPath", resourceCulture)!;
+
+        public static string ViewportSectionHint => ResourceManager.GetString("ViewportSectionHint", resourceCulture)!;
+        public static string ViewportMeasurementHint => ResourceManager.GetString("ViewportMeasurementHint", resourceCulture)!;
+        public static string MoveBody => ResourceManager.GetString("MoveBody", resourceCulture)!;
+
+        public static string SelectionLevel => ResourceManager.GetString("SelectionLevel", resourceCulture)!;
+        public static string SelectionEntity => ResourceManager.GetString("SelectionEntity", resourceCulture)!;
+        public static string SelectionGeometry => ResourceManager.GetString("SelectionGeometry", resourceCulture)!;
+        public static string SelectionFace => ResourceManager.GetString("SelectionFace", resourceCulture)!;
+        public static string SelectionEdge => ResourceManager.GetString("SelectionEdge", resourceCulture)!;
+        public static string HighlightWhileHover => ResourceManager.GetString("HighlightWhileHover", resourceCulture)!;
+        public static string GeometrySelectionCount => ResourceManager.GetString("GeometrySelectionCount", resourceCulture)!;
+
+        public static string SectionMode => ResourceManager.GetString("SectionMode", resourceCulture)!;
+        public static string RemoveSectionPlane => ResourceManager.GetString("RemoveSectionPlane", resourceCulture)!;
+
+        public static string MeasureDistance => ResourceManager.GetString("MeasureDistance", resourceCulture)!;
+        public static string MeasureVertexAngle => ResourceManager.GetString("MeasureVertexAngle", resourceCulture)!;
+        public static string MeasurePlaneAngle => ResourceManager.GetString("MeasurePlaneAngle", resourceCulture)!;
+        public static string MeasureBodyProperties => ResourceManager.GetString("MeasureBodyProperties", resourceCulture)!;
+        public static string MeasureDistanceHint => ResourceManager.GetString("MeasureDistanceHint", resourceCulture)!;
+        public static string MeasureVertexAngleHint => ResourceManager.GetString("MeasureVertexAngleHint", resourceCulture)!;
+        public static string MeasurePlaneAngleHint => ResourceManager.GetString("MeasurePlaneAngleHint", resourceCulture)!;
+        public static string MeasurePlanarFacesOnly => ResourceManager.GetString("MeasurePlanarFacesOnly", resourceCulture)!;
+        public static string MeasurePickOneFace => ResourceManager.GetString("MeasurePickOneFace", resourceCulture)!;
+        public static string MeasureRayRangeLimit => ResourceManager.GetString("MeasureRayRangeLimit", resourceCulture)!;
+        public static string MeasuredAngle => ResourceManager.GetString("MeasuredAngle", resourceCulture)!;
+        public static string SupplementaryAngle => ResourceManager.GetString("SupplementaryAngle", resourceCulture)!;
+        public static string MeasurementPickAgain => ResourceManager.GetString("MeasurementPickAgain", resourceCulture)!;
+
+        public static string SectionFill => ResourceManager.GetString("SectionFill", resourceCulture)!;
+        public static string SectionFillColor => ResourceManager.GetString("SectionFillColor", resourceCulture)!;
+        public static string SectionHatchPattern => ResourceManager.GetString("SectionHatchPattern", resourceCulture)!;
+        public static string SectionCapHint => ResourceManager.GetString("SectionCapHint", resourceCulture)!;
+        public static string SectionFillNone => ResourceManager.GetString("SectionFillNone", resourceCulture)!;
+        public static string SectionFillSolid => ResourceManager.GetString("SectionFillSolid", resourceCulture)!;
+        public static string SectionFillHatch => ResourceManager.GetString("SectionFillHatch", resourceCulture)!;
+        public static string SectionHatchDiagonal45 => ResourceManager.GetString("SectionHatchDiagonal45", resourceCulture)!;
+        public static string SectionHatchDiagonal135 => ResourceManager.GetString("SectionHatchDiagonal135", resourceCulture)!;
+        public static string SectionHatchCrossDiagonal => ResourceManager.GetString("SectionHatchCrossDiagonal", resourceCulture)!;
+        public static string SectionHatchGrid => ResourceManager.GetString("SectionHatchGrid", resourceCulture)!;
+        public static string SectionHatchHorizontal => ResourceManager.GetString("SectionHatchHorizontal", resourceCulture)!;
+        public static string SectionHatchVertical => ResourceManager.GetString("SectionHatchVertical", resourceCulture)!;
+
         public static string MaterialEnableAppearance => ResourceManager.GetString("MaterialEnableAppearance", resourceCulture)!;
         public static string MaterialOverrideSource => ResourceManager.GetString("MaterialOverrideSource", resourceCulture)!;
         public static string MaterialSourceStylesHint => ResourceManager.GetString("MaterialSourceStylesHint", resourceCulture)!;

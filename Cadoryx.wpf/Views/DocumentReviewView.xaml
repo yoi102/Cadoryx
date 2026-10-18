@@ -1,6 +1,6 @@
 <UserControl x:Class="Cadoryx.wpf.Views.DocumentReviewView"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang">
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters" xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang">
  <StackPanel>
   <Expander Header="{I18N {x:Static r:LangKeys.ExactInspection}}" IsExpanded="True" Margin="0,0,0,12">
    <StackPanel Margin="8,8,8,10">
@@ -26,14 +26,41 @@
     <Button Content="{I18N {x:Static r:LangKeys.LocateInterference}}" Command="{Binding LocateInterferenceCommand}" Margin="0,6"/>
    </StackPanel>
   </Expander>
-  <Expander Header="{I18N {x:Static r:LangKeys.SectionView}}" Margin="0,0,0,12">
+  <Expander x:Name="SectionExpander" Header="{I18N {x:Static r:LangKeys.SectionView}}" Margin="0,0,0,12">
    <StackPanel Margin="8,8,8,10">
+    <Button Content="{I18N {x:Static r:LangKeys.SectionMode}}" Command="{Binding ToggleViewportSectionCommand}" Margin="0,0,0,8"/>
+    <StackPanel IsEnabled="{Binding IsViewportSection}">
+     <WrapPanel>
+      <Button Content="+ X" Command="{Binding AddViewportSectionCommand}" CommandParameter="X" Margin="0,0,6,6"/>
+      <Button Content="+ Y" Command="{Binding AddViewportSectionCommand}" CommandParameter="Y" Margin="0,0,6,6"/>
+      <Button Content="+ Z" Command="{Binding AddViewportSectionCommand}" CommandParameter="Z" Margin="0,0,0,6"/>
+     </WrapPanel>
+     <ListBox ItemsSource="{Binding SectionPlanes}" SelectedItem="{Binding ActiveSectionPlane}" MaxHeight="150" AutomationProperties.AutomationId="ViewportSectionPlanes">
+      <ListBox.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal">
+       <CheckBox IsChecked="{Binding Enabled,Mode=TwoWay}" Content="{Binding Axis}" Margin="0,0,12,0"/>
+       <TextBlock Text="{Binding OffsetMm,StringFormat={}{0:F3} mm}" VerticalAlignment="Center"/>
+      </StackPanel></DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <Button Content="{I18N {x:Static r:LangKeys.RemoveSectionPlane}}" Command="{Binding RemoveViewportSectionCommand}" Margin="0,6,0,8"/>
+    </StackPanel>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionHint}}" TextWrapping="Wrap" Opacity="0.65"/>
     <CheckBox Content="{I18N {x:Static r:LangKeys.SectionEnabled}}" IsChecked="{Binding SectionEnabled}" Margin="0,8"/>
-    <ComboBox ItemsSource="{Binding Axes}" SelectedItem="{Binding SectionAxis}"/>
+    <TextBlock Text="{Binding SectionAxis}" FontWeight="Bold"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionOffset}}" Margin="0,8,0,3"/>
     <mah:NumericUpDown Value="{Binding SectionOffsetMm}" Minimum="-1000000000" Maximum="1000000000"/>
     <CheckBox Content="{I18N {x:Static r:LangKeys.SectionReverse}}" IsChecked="{Binding SectionReverse}" Margin="0,8"/>
+    <StackPanel Margin="0,8">
+     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
+      <DataTrigger Binding="{Binding ActiveSectionPlane}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
+     </Style.Triggers></Style></StackPanel.Style>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionFill}}"/>
+     <ComboBox ItemsSource="{Binding SectionFillChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ActiveSectionPlane.Fill,Mode=TwoWay}" Margin="0,4,0,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionFillColor}}"/>
+     <mah:ColorPicker SelectedColor="{Binding ActiveSectionPlane.CapArgb,Mode=TwoWay,Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}" IsAlphaChannelVisible="False" Margin="0,4,0,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionHatchPattern}}"/>
+     <ComboBox ItemsSource="{Binding SectionHatchChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ActiveSectionPlane.Hatch,Mode=TwoWay}" IsEnabled="{Binding ActiveSectionPlane.UsesHatch}" Margin="0,4,0,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionCapHint}}" TextWrapping="Wrap"/>
+    </StackPanel>
     <CheckBox Content="{I18N {x:Static r:LangKeys.SectionSlab}}" IsChecked="{Binding SlabEnabled}" Margin="0,0,0,8"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionThickness}}"/>
     <mah:NumericUpDown Value="{Binding SlabThicknessMm}" Minimum="0.001" Maximum="1000000000" IsEnabled="{Binding SlabEnabled}" Margin="0,3,0,8"/>

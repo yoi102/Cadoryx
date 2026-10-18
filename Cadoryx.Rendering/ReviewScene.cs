@@ -29,13 +29,14 @@ public sealed class ReviewVisibility
 
 public enum SectionAxis { X,Y,Z }
 /// <summary>A visual half-space or slab in world coordinates; does not alter BRep/export.</summary>
-public sealed record SectionView(bool Enabled=false,SectionAxis Axis=SectionAxis.Z,double OffsetMm=0,bool Reverse=false,double? SlabThicknessMm=null)
+public sealed record SectionView(bool Enabled=false,SectionAxis Axis=SectionAxis.Z,double OffsetMm=0,bool Reverse=false,double? SlabThicknessMm=null,SectionCapAppearance? Cap=null)
 {
     public void Validate()
     {
         if(!Enum.IsDefined(Axis)||!double.IsFinite(OffsetMm)||Math.Abs(OffsetMm)>1e9||
             SlabThicknessMm is {} t&&(!double.IsFinite(t)||t<=0||t>1e9))
             throw new CadValidationException("Invalid section plane or slab thickness.");
+        Cap?.Validate();
     }
     public IReadOnlyList<(Vector3d Normal,double D)> Planes()
     {

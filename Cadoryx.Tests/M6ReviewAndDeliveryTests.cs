@@ -15,6 +15,102 @@ namespace Cadoryx.Tests;
 
 public sealed class M6ReviewAndDeliveryTests
 {
+    [Fact] public async Task SectionModeOwnsIndependentXyzPlanesAndCanRemoveOrDisableThem()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Three cuts"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Box"));
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            vm.Review.ToggleViewportSectionCommand.Execute(null);
+            Assert.Equal(SectionAxis.Z,Assert.Single(vm.Review.SectionPlanes).Axis);
+            vm.Review.AddViewportSectionCommand.Execute("X");vm.Review.MoveViewportSection(2);
+            vm.Review.AddViewportSectionCommand.Execute("Y");vm.Review.MoveViewportSection(7);
+            vm.Review.AddViewportSectionCommand.Execute("X");
+            Assert.Equal(3,vm.Review.SectionPlanes.Count);Assert.Equal(2,vm.Review.SectionOffsetMm);
+            Assert.Equal(3,vm.Review.SectionSnapshots.SelectMany(section=>section.Planes()).Count());
+            vm.Review.ActiveSectionPlane!.Enabled=false;
+            Assert.Equal(2,vm.Review.SectionSnapshots.SelectMany(section=>section.Planes()).Count());
+            Assert.Equal(7,vm.Review.SectionPlanes.Single(plane=>plane.Axis==SectionAxis.Y).OffsetMm);
+            vm.Review.RemoveViewportSectionCommand.Execute(null);Assert.Equal(2,vm.Review.SectionPlanes.Count);
+            vm.Review.RemoveViewportSectionCommand.Execute(null);vm.Review.RemoveViewportSectionCommand.Execute(null);
+            Assert.Empty(vm.Review.SectionPlanes);Assert.Null(vm.Review.ActiveSectionPlane);
+            Assert.Empty(vm.Review.SectionSnapshots.SelectMany(section=>section.Planes()));
+            vm.Review.AddViewportSectionCommand.Execute("Z");Assert.Single(vm.Review.SectionPlanes);
+            vm.Review.EndViewportReview();Assert.False(vm.Review.IsViewportSection);Assert.Single(vm.Review.SectionSnapshots.SelectMany(section=>section.Planes()));
+            vm.Review.ResetSectionCommand.Execute(null);Assert.Empty(vm.Review.SectionPlanes);Assert.Empty(vm.Review.Section.Planes());
+        }
+        finally{vm.Detach();}
+    }
+
+    [Fact] public async Task SelectionPreferencesArePerDocumentAndChangingLevelClearsBodySelection()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Selection modes"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Box"));
+        await using var other=new CadDocumentSession(DocumentSnapshot.Create("Other"),assets,kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());var second=new CadDocumentViewModel(other,kernel,new CadMessageLog());
+        try
+        {
+            var item=Assert.Single(vm.Scene.Items);vm.Selection.Replace([new(item.Path,item.BodyId,item.Geometry.Revision)]);
+            Assert.True(vm.Review.HighlightWhileHover);Assert.Equal(CadSelectionLevel.Entity,vm.Review.SelectionLevel);
+            vm.Review.HighlightWhileHover=false;vm.Review.SelectionLevel=CadSelectionLevel.Face;
+            Assert.Empty(vm.Selection.Items);Assert.True(second.Review.HighlightWhileHover);Assert.Equal(CadSelectionLevel.Entity,second.Review.SelectionLevel);
+            Assert.Throws<ArgumentOutOfRangeException>(()=>vm.Review.SelectionLevel=(CadSelectionLevel)999);
+            Assert.Equal(CadSelectionLevel.Face,vm.Review.SelectionLevel);
+            vm.Review.ToggleViewportMeasurementCommand.Execute(null);Assert.True(vm.Review.IsViewportMeasurement);
+            await vm.Review.StopViewportReviewAsync();Assert.False(vm.Review.HasViewportReview);
+            Assert.Equal(CadSelectionLevel.Face,vm.Review.SelectionLevel);Assert.False(vm.Review.HighlightWhileHover);
+        }
+        finally{vm.Detach();second.Detach();}
+    }
+
+    [Fact] public async Task ViewportMeasurementPairsOrdinaryClicksAndStartsAgainOnThirdBody()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Click measurement"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"A"));
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Translate(25,0,0)),"B"));
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            var targets=vm.Scene.Items.Select(item=>new SelectionTarget(item.Path,item.BodyId,item.Geometry.Revision)).ToArray();
+            vm.Review.ToggleViewportMeasurementCommand.Execute(null);Assert.True(vm.Review.IsViewportMeasurement);
+            await vm.Review.AcceptViewportMeasurementAsync([targets[0]]);
+            Assert.Single(vm.Selection.Items);Assert.Single(vm.Review.Result!.Bodies);Assert.Null(vm.Review.Result.Distance);
+            await vm.Review.AcceptViewportMeasurementAsync([targets[1]]);
+            Assert.Equal(2,vm.Selection.Items.Length);Assert.Equal(15,vm.Review.Result!.Distance!.DistanceMm,7);
+            await vm.Review.AcceptViewportMeasurementAsync([targets[0]]);
+            Assert.Single(vm.Selection.Items);Assert.Null(vm.Review.Result!.Distance);
+            await vm.Review.AcceptViewportMeasurementAsync([]);Assert.Empty(vm.Selection.Items);Assert.Null(vm.Review.Result);
+            vm.Review.EndViewportReview();Assert.False(vm.Review.HasViewportReview);
+            await vm.Review.AcceptViewportMeasurementAsync([targets[0]]);Assert.Empty(vm.Selection.Items);
+        }
+        finally{vm.Detach();}
+    }
+
+    [Fact] public async Task InteractiveSectionCentersOnGeometryClampsDragAndUsesSeparateClipEvent()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Interactive cut"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Translate(100,200,300)),"Box"));
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            int clipEvents=0,sceneEvents=0;vm.Review.SectionChanged+=(_,_)=>clipEvents++;vm.Review.ViewChanged+=(_,_)=>sceneEvents++;
+            var original=session.Snapshot;
+            vm.Review.ToggleViewportSectionCommand.Execute(null);
+            Assert.True(vm.Review.IsViewportSection);Assert.True(vm.Review.Section.Enabled);Assert.Equal(315,vm.Review.SectionOffsetMm,5);
+            vm.Review.MoveViewportSection(1e20);Assert.Equal(vm.Review.SectionMaximum,vm.Review.Section.OffsetMm);
+            vm.Review.SectionAxis=SectionAxis.X;Assert.Equal(SectionAxis.X,vm.Review.Section.Axis);
+            vm.Review.SectionReverse=true;Assert.True(vm.Review.Section.Reverse);
+            Assert.True(clipEvents>0);Assert.Equal(0,sceneEvents);Assert.Same(original,session.Snapshot);
+            vm.Review.ResetSectionCommand.Execute(null);Assert.False(vm.Review.HasViewportReview);Assert.Empty(vm.Review.Section.Planes());
+        }
+        finally{vm.Detach();}
+    }
+
     [Fact] public async Task ExactMeasurementsUseWorldPlacementsAndMinimumSurfaceDistance()
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();

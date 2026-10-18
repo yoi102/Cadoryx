@@ -17,6 +17,8 @@ using Cadoryx.Editor;
 using Cadoryx.Lang.Strings;
 using Cadoryx.wpf.Controls;
 using Cadoryx.ViewModels.Services.Platform.Settings;
+using AvalonDock.Mvvm;
+using AvalonDock.Core;
 namespace Cadoryx.wpf.Views;
 public partial class ViewportPane
 {
@@ -54,6 +56,7 @@ public partial class ViewportPane
     private string? sceneLoadStatus;
     internal static event Action<ProgressiveSceneTiming>? SceneLoadTimed;
     private DocumentStateId? occurrenceHandleState;
+    private BodyId? occurrenceHandleBody;
     public ViewportPane()
     {
         radialMenu.Wheel+=OnRadialWheel;
@@ -79,6 +82,9 @@ public partial class ViewportPane
         vm.ProjectionRequested+=OnProjection;vm.DisplayModeRequested+=OnDisplay;vm.Selection.Changed+=OnSelection;
         vm.ViewportSettingsChanged+=OnViewportSettings;vm.PropertyChanged+=OnDocumentProperty;
         vm.Detaching+=OnDocumentDetaching;vm.Review.ViewChanged+=OnReview;vm.Review.FocusRequested+=OnFocus;
+        vm.Review.SectionChanged+=OnReviewSection;
+        vm.Review.PropertyChanged+=OnReviewSettingsChanged;
+        vm.Review.MeasurementOverlayChanged+=OnMeasurementOverlays;
         vm.AssemblyConstraints.DatumPickRequested+=OnDatumPickRequested;
         vm.DrawingDatumPickRequested+=OnDatumPickRequested;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
@@ -91,6 +97,12 @@ public partial class ViewportPane
         if(!Guard(()=>{viewport.SetDisplayMode(vm.CurrentDisplayMode);if(IsSecondary&&SavedCamera is null)viewport.SetProjection(CadProjection.Top);if(SavedCamera is {} c)viewport.RestoreCamera(c);viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);viewport.SetConstructionMode(vm.IsViewportConstructing);viewport.SetSection(vm.Review.Section);viewport.SetViewCubeAppearance(ViewCubeAppearance());viewport.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene),SavedCamera is null);}))return;
         OnSelection(this,EventArgs.Empty);
         viewport.SelectionChanged+=OnNativeSelection;
+        viewport.SectionOffsetRequested+=OnSectionOffset;
+        viewport.GeometrySelectionChanged+=OnGeometrySelection;
+        viewport.MeasurementPointPicked+=OnMeasurementPoint;
+        viewport.MeasurementPointRejected+=OnMeasurementRejected;
+        OnReviewSettingsChanged(this,new PropertyChangedEventArgs(null));
+        OnReviewSection(this,EventArgs.Empty);
         viewport.AssemblyDatumSelected+=OnAssemblyDatumSelected;
         viewport.AssemblyDatumPickRejected+=OnAssemblyDatumPickRejected;
         viewport.ConstructionPointer+=OnConstructionPointer;
@@ -136,6 +148,9 @@ public partial class ViewportPane
         {
             Retire(()=>vm.Detaching-=OnDocumentDetaching);
             Retire(()=>vm.Review.ViewChanged-=OnReview);
+            Retire(()=>vm.Review.SectionChanged-=OnReviewSection);
+            Retire(()=>vm.Review.PropertyChanged-=OnReviewSettingsChanged);
+            Retire(()=>vm.Review.MeasurementOverlayChanged-=OnMeasurementOverlays);
             Retire(()=>vm.Review.FocusRequested-=OnFocus);
             Retire(()=>vm.AssemblyConstraints.DatumPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.DrawingDatumPickRequested-=OnDatumPickRequested);
@@ -158,6 +173,10 @@ public partial class ViewportPane
                 if(camera is not null)SavedCamera=camera;
             });
             Retire(()=>viewport.SelectionChanged-=OnNativeSelection);
+            Retire(()=>viewport.SectionOffsetRequested-=OnSectionOffset);
+            Retire(()=>viewport.GeometrySelectionChanged-=OnGeometrySelection);
+            Retire(()=>viewport.MeasurementPointPicked-=OnMeasurementPoint);
+            Retire(()=>viewport.MeasurementPointRejected-=OnMeasurementRejected);
             Retire(()=>viewport.AssemblyDatumSelected-=OnAssemblyDatumSelected);
             Retire(()=>viewport.AssemblyDatumPickRejected-=OnAssemblyDatumPickRejected);
             Retire(()=>viewport.ConstructionPointer-=OnConstructionPointer);
@@ -214,10 +233,42 @@ public partial class ViewportPane
     private void OnCaptureCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v)SavedCamera=v.CaptureCamera();});
     private void OnRestoreCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v&&SavedCamera is {} c){StopCameraAnimation();v.RestoreCamera(c);v.Redraw();}});
     private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();ReviewMenu.IsOpen=false;radialMenu.Close();StopCameraAnimation();Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
-    private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.Scene));RefreshSolidHandles();RefreshOccurrenceHandles();}});
+    private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.Scene));OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnPreview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnFit(object? sender,EventArgs e){if(IsActive)Guard(()=>{if(host?.Viewport is {} viewport)StartCameraAnimation(viewport.CaptureFitTarget());});}
-    private void OnReview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));viewport.SetSection(vm.Review.Section);RefreshOccurrenceHandles();}});
+    private void OnReview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));OnReviewSection(sender,e);RefreshOccurrenceHandles();}});
+    private void OnReviewSection(object? sender,EventArgs e)=>Guard(()=>
+    {
+        if(document is not {} vm||host?.Viewport is not {} viewport)return;
+        viewport.SetSections(vm.Review.SectionSnapshots,vm.Review.Section,vm.Review.IsViewportSection);
+        viewport.SetPointMeasurementMode(vm.Review.ViewportMeasurementMode);
+        viewport.SetReviewInteraction(vm.Review.IsViewportSection,vm.Review.IsViewportMeasurement);
+        RefreshSolidHandles();RefreshOccurrenceHandles();
+    });
+    private void OnSectionOffset(object? sender,double offset)=>document?.Review.MoveViewportSection(offset);
+    private void OnMeasurementPoint(object? sender,ViewportMeasurementPick pick)=>document?.Review.AcceptViewportPoint(pick);
+    private void OnMeasurementRejected(object? sender,string message)=>document?.Review.RejectViewportMeasurementPick(message);
+    private void OnMeasurementOverlays(object? sender,EventArgs e)=>Guard(()=>
+        host?.Viewport?.SetMeasurementOverlay(document?.Review.MeasurementPicks.Select(pick=>pick.Point)??[]));
+    private void OnReviewSettingsChanged(object? sender,PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName==nameof(DocumentReviewViewModel.IsViewportSection))
+        {if(document?.Review.IsViewportSection==true&&main is not null)main.LayoutService.ShowAnchorable(main.Properties);return;}
+        if(e.PropertyName is not (null or nameof(DocumentReviewViewModel.HighlightWhileHover) or nameof(DocumentReviewViewModel.SelectionLevel)))return;
+        Guard(()=>
+        {
+            if(document is not {} vm||host?.Viewport is not {} viewport)return;
+            viewport.SetHighlightWhileHover(vm.Review.HighlightWhileHover);
+            viewport.SetReviewSelectionLevel(vm.Review.SelectionLevel);
+            RefreshSolidHandles();RefreshOccurrenceHandles();
+        });
+    }
+    private void OnGeometrySelection(object? sender,(CadSelectionLevel Level,int Count) selected)
+    {
+        if(main is null)return;
+        string key=selected.Level==CadSelectionLevel.Edge?"SelectionEdge":"SelectionFace";
+        main.StatusText=string.Format(Strings.GeometrySelectionCount,selected.Count,Strings.ResourceManager.GetString(key,Strings.Culture));
+    }
     private void ShowScene(CadScene scene,bool fit=false)
     {
         CancelSceneLoad();
@@ -292,6 +343,24 @@ public partial class ViewportPane
         ActivatePane();
         var point=HostPanel.PointFromScreen(screenPoint);
         ReviewMenu.DataContext=document.Review;
+        void UpdateSelectionChecks(ItemsControl owner)
+        {
+            foreach(var item in owner.Items.OfType<MenuItem>())
+            {
+                if(item.Tag is string tag&&tag.StartsWith("Selection",StringComparison.Ordinal))
+                {
+                    item.IsChecked=tag switch
+                    {"SelectionEntity"=>document.Review.SelectionLevel==CadSelectionLevel.Entity,
+                     "SelectionFace"=>document.Review.SelectionLevel==CadSelectionLevel.Face,
+                     "SelectionEdge"=>document.Review.SelectionLevel==CadSelectionLevel.Edge,
+                     _=>document.Review.SelectionLevel!=CadSelectionLevel.Entity};
+                    item.IsEnabled=!document.Review.HasViewportReview&&!document.IsViewportConstructing&&
+                        !document.IsDrawingDatumPickPending&&document.EditingFeature is null;
+                }
+                UpdateSelectionChecks(item);
+            }
+        }
+        UpdateSelectionChecks(ReviewMenu);
         foreach(var menu in ReviewMenu.Items.OfType<MenuItem>())
         {
             if(menu.Tag is not string key||!key.StartsWith("Gizmo",StringComparison.Ordinal))continue;
@@ -316,6 +385,12 @@ public partial class ViewportPane
             "GizmoScale"=>OccurrenceGizmoMode.Scale,
             _=>OccurrenceGizmoMode.Move
         });
+    }
+    private void OnSelectionLevelClicked(object sender,RoutedEventArgs e)
+    {
+        if(sender is not MenuItem {Tag:string tag}||document is not {} vm)return;
+        vm.Review.SelectionLevel=tag switch
+        {"SelectionFace"=>CadSelectionLevel.Face,"SelectionEdge"=>CadSelectionLevel.Edge,_=>CadSelectionLevel.Entity};
     }
     private static CadoryxRadialPage PageFor(int modifiers) =>
         (modifiers&1)!=0 ? CadoryxRadialPage.Shift : (modifiers&2)!=0 ? CadoryxRadialPage.Control :
@@ -569,15 +644,21 @@ public partial class ViewportPane
         }
         catch(Exception ex){vm.Report(ex);vm.CancelViewportConstruction();}
     }
-    private void OnNativeSelection(object? sender,IReadOnlyList<SceneItem> items)
+    private async void OnNativeSelection(object? sender,IReadOnlyList<SceneItem> items)
     {
         ActivatePane();
         if(document is not {} vm||vm.PreviewScene is not null)return;
         var snapshot=vm.Session.Snapshot;
-        vm.Selection.Replace(items.Where(item=>item.Path.DocumentId==snapshot.Id&&
+        var targets=items.Where(item=>item.Path.DocumentId==snapshot.Id&&
             snapshot.Bodies.TryGetValue(item.BodyId,out var body)&&
             body.Geometry.Revision==item.Geometry.Revision)
-            .Select(item=>new SelectionTarget(item.Path,item.BodyId,item.Geometry.Revision)));
+            .Select(item=>new SelectionTarget(item.Path,item.BodyId,item.Geometry.Revision)).ToArray();
+        try
+        {
+            if(vm.Review.IsViewportMeasurement)await vm.Review.AcceptViewportMeasurementAsync(targets);
+            else vm.Selection.Replace(targets);
+        }
+        catch(Exception ex){vm.Report(ex);}
     }
     private void OnSelection(object? sender,EventArgs e)=>Guard(()=>
     {
@@ -602,17 +683,17 @@ public partial class ViewportPane
     private void RefreshSolidHandles()
     {
         if(host?.Viewport is not {} viewport||document is not {} vm)return;
-        var item=SolidHandleItem();
+        var item=vm.Review.HasViewportReview||vm.Review.SelectionLevel!=CadSelectionLevel.Entity?null:SolidHandleItem();
         viewport.SetSolidHandles(item is null?null:vm.SolidHandleRecipe(),item?.WorldTransform??RigidTransform3d.Identity);
     }
     private void RefreshOccurrenceHandles()
     {
         if(host?.Viewport is not {} viewport||document is not {} vm)return;
-        occurrenceHandleState=null;
+        occurrenceHandleState=null;occurrenceHandleBody=null;
         OccurrencePath? path=null;
         var selected=vm.Selection.Occurrence;
         if(selected is not null&&!vm.IsReadOnly&&!vm.IsClosingRequested&&!vm.Session.IsClosing&&
-            !vm.IsWorking&&!vm.IsViewportConstructing&&vm.EditingFeature is null&&vm.PreviewScene is null&&
+            !vm.IsWorking&&!vm.IsViewportConstructing&&!vm.Review.HasViewportReview&&vm.Review.SelectionLevel==CadSelectionLevel.Entity&&vm.EditingFeature is null&&vm.PreviewScene is null&&
             vm.Selection.Items.All(i=>i.Path.Equals(selected)))
         {
             var snapshot=vm.Session.Snapshot;
@@ -625,11 +706,22 @@ public partial class ViewportPane
             catch(CadValidationException){}
         }
         BodyId? focusBody=vm.Selection.Items.FirstOrDefault(i=>i.Path.Equals(path))?.BodyId;
+        bool bodyOnly=false;
+        if(!vm.Selection.Items.IsEmpty)
+        {
+            var snapshot=vm.Session.Snapshot;
+            if(path is null||vm.Selection.Items.Length!=1||focusBody is not {} selectedBody)
+                path=null;
+            else if(MovePrimitiveBodyCommand.CanMove(snapshot,path,selectedBody))
+            {bodyOnly=true;occurrenceHandleBody=selectedBody;}
+            else if(snapshot.Definitions[snapshot.Bodies[selectedBody].PartId] is PartDefinition part&&part.Bodies.Length!=1)
+                path=null; // Never reinterpret an unsupported body pick as a whole-part move.
+        }
         bool canScale=focusBody is {} bodyId&&vm.Scene.Items.Count(i=>i.BodyId==bodyId)==1&&
             vm.Session.Snapshot.Bodies.TryGetValue(bodyId,out var body)&&
             body.Producer is {} producer&&vm.Session.Snapshot.Features.TryGetValue(producer,out var feature)&&
             feature.Recipe is BoxRecipe or CylinderRecipe;
-        viewport.SetOccurrenceHandles(path,focusBody,canScale);
+        viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly);
     }
     private async void OnOccurrenceGizmoFinished(object? sender,
         (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result)
@@ -657,6 +749,14 @@ public partial class ViewportPane
             else if(result.Mode is ViewerManipulatorMode.Translation or ViewerManipulatorMode.TranslationPlane or ViewerManipulatorMode.Rotation)
             {
                 if(Math.Abs(scale-1)>1e-3)throw new CadValidationException("Unexpected scaling in placement transform.");
+                if(occurrenceHandleBody is {} selectedBody)
+                {
+                    var selected=vm.Selection.Items.SingleOrDefault(item=>item.Path.Equals(result.Path)&&item.BodyId==selectedBody);
+                    if(selected is null||result.FocusBody!=selectedBody)throw new CadValidationException("Body selection changed during manipulation.");
+                    await vm.Session.ExecuteAsync(new MovePrimitiveBodyCommand(result.Path,selectedBody,selected.GeometryRevision,delta,
+                        vm.SnapToGrid&&result.Mode!=ViewerManipulatorMode.Rotation?vm.GridSpacingMm:null));
+                    return;
+                }
                 var resolved=OccurrencePlacement.Resolve(snapshot,result.Path);
                 var occurrence=snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(result.Path));
                 var parentWorld=occurrence.WorldTransform*resolved.Slot.LocalTransform.Inverse();
@@ -702,7 +802,7 @@ public partial class ViewportPane
     private void OnError(object? sender,Exception ex)=>ReportViewportFailure(ex,sender as OcctViewportHost,(sender as OcctViewportHost)?.Viewport);
     private void OnShortcut(object? sender,int key)
     {
-        if(key==27){document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
+        if(key==27){Guard(()=>host?.Viewport?.CancelInput());document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(System.Windows.Application.Current.MainWindow.DataContext is not MainWindowViewModel main)return;
         if(key==83)main.SaveCommand.Execute(null);else if(key==90)main.UndoCommand.Execute(null);else if(key==89)main.RedoCommand.Execute(null);
     }

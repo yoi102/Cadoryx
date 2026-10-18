@@ -539,6 +539,29 @@
                                 </Button>
                             </StackPanel>
                         </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{I18N {x:Static r:LangKeys.ExactInspection}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Command="{Binding ActiveDocument.Review.ToggleViewportSectionCommand}" Width="80" Height="58"
+                                        AutomationProperties.AutomationId="ViewSectionButton" ToolTip="{I18N {x:Static r:LangKeys.ViewportSectionHint}}">
+                                    <StackPanel><md:PackIcon Kind="CubeScan" Width="20" Height="20" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.SectionView}}" FontSize="11" Margin="0,3,0,0" /></StackPanel>
+                                </Button>
+                                <Button Click="OnMeasureMenuClicked" Width="80" Height="58"
+                                        AutomationProperties.AutomationId="ViewMeasureButton" ToolTip="{I18N {x:Static r:LangKeys.ViewportMeasurementHint}}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}">
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.MeasureDistance}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="Distance"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.MeasureVertexAngle}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="ThreePointAngle"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.MeasurePlaneAngle}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="PlaneAngle"/>
+                                            <Separator/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.MeasureBodyProperties}}" Command="{Binding ActiveDocument.Review.ToggleViewportMeasurementCommand}"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                    <StackPanel><md:PackIcon Kind="Ruler" Width="20" Height="20" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ExactMeasure}}" FontSize="11" Margin="0,3,0,0" /></StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonLayout}}">
                                 <CheckBox x:Name="SplitCheck"

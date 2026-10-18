@@ -1595,7 +1595,7 @@
     <value>Enable clipping</value>
   </data>
   <data name="SectionHint" xml:space="preserve">
-    <value>Temporary visual clipping, shared by both views. Geometry and exports remain complete. No section contours or caps are generated.</value>
+    <value>Visual section shared by both viewports in this document session. Closed solids support cap fill; geometry and exports remain complete.</value>
   </data>
   <data name="SectionOffset" xml:space="preserve">
     <value>World plane offset (mm)</value>
@@ -3400,4 +3400,47 @@
   <data name="XRay" xml:space="preserve">
     <value>X-Ray</value>
   </data>
+  <data name="UnsavedDocumentsTitle" xml:space="preserve"><value>Save changes before exiting?</value></data>
+  <data name="UnsavedDocumentsHint" xml:space="preserve"><value>Select documents to save. Unchecked documents will be closed without saving. Cancel keeps all documents open.</value></data>
+  <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>Save selected and exit</value></data>
+  <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>Discard all and exit</value></data>
+  <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>Not saved yet</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>Add or remove X/Y/Z planes in Properties. Select a plane and drag its orange center grip along the normal. Esc finishes editing; Reset removes all cuts.</value></data>
+  <data name="ViewportMeasurementHint" xml:space="preserve"><value>Click one body for exact area and volume, then a second body for minimum surface distance. A third click starts a new measurement. Esc finishes.</value></data>
+  <data name="MoveBody" xml:space="preserve"><value>Move body</value></data>
+  <data name="SelectionLevel" xml:space="preserve"><value>Selection level</value></data>
+  <data name="SelectionEntity" xml:space="preserve"><value>Entity</value></data>
+  <data name="SelectionGeometry" xml:space="preserve"><value>Geometry</value></data>
+  <data name="SelectionFace" xml:space="preserve"><value>Face</value></data>
+  <data name="SelectionEdge" xml:space="preserve"><value>Edge</value></data>
+  <data name="HighlightWhileHover" xml:space="preserve"><value>Highlight while hover</value></data>
+  <data name="GeometrySelectionCount" xml:space="preserve"><value>Selected {0} geometric element(s): {1}</value></data>
+  <data name="SectionMode" xml:space="preserve"><value>Section mode</value></data>
+  <data name="RemoveSectionPlane" xml:space="preserve"><value>Remove selected plane</value></data>
+  <data name="MeasureDistance" xml:space="preserve"><value>Length (two points)</value></data>
+  <data name="MeasureVertexAngle" xml:space="preserve"><value>Angle (three points)</value></data>
+  <data name="MeasurePlaneAngle" xml:space="preserve"><value>Angle (two planes)</value></data>
+  <data name="MeasureBodyProperties" xml:space="preserve"><value>Body properties / minimum distance</value></data>
+  <data name="MeasureDistanceHint" xml:space="preserve"><value>Pick two points on the model. Nearby real vertices snap within 12 pixels; otherwise an exact trimmed-face ray hit is used. Esc finishes.</value></data>
+  <data name="MeasureVertexAngleHint" xml:space="preserve"><value>Pick endpoint, angle vertex, endpoint. The SECOND point is the angle vertex. Esc finishes.</value></data>
+  <data name="MeasurePlaneAngleHint" xml:space="preserve"><value>Pick two planar faces. Results show the smaller unoriented plane angle and its supplement. Esc finishes.</value></data>
+  <data name="MeasurePlanarFacesOnly" xml:space="preserve"><value>Plane angle requires two planar faces; a curved surface has no unique plane angle.</value></data>
+  <data name="MeasurePickOneFace" xml:space="preserve"><value>Pick one visible model face or one of its corner points.</value></data>
+  <data name="MeasureRayRangeLimit" xml:space="preserve"><value>This pick exceeds the current exact ray-query range. Move the camera closer.</value></data>
+  <data name="MeasuredAngle" xml:space="preserve"><value>Angle</value></data>
+  <data name="SupplementaryAngle" xml:space="preserve"><value>Supplementary angle</value></data>
+  <data name="MeasurementPickAgain" xml:space="preserve"><value>Measurement complete. Click to begin a new measurement; Esc finishes.</value></data>
+  <data name="SectionFill" xml:space="preserve"><value>Section cap fill</value></data>
+  <data name="SectionFillColor" xml:space="preserve"><value>Cap color</value></data>
+  <data name="SectionHatchPattern" xml:space="preserve"><value>Hatch pattern</value></data>
+  <data name="SectionCapHint" xml:space="preserve"><value>Native visual capping of closed solids; the model and exports remain complete. Built-in hatch scale is fixed.</value></data>
+  <data name="SectionFillNone" xml:space="preserve"><value>None</value></data>
+  <data name="SectionFillSolid" xml:space="preserve"><value>Solid</value></data>
+  <data name="SectionFillHatch" xml:space="preserve"><value>Hatch</value></data>
+  <data name="SectionHatchDiagonal45" xml:space="preserve"><value>Diagonal 45°</value></data>
+  <data name="SectionHatchDiagonal135" xml:space="preserve"><value>Diagonal 135°</value></data>
+  <data name="SectionHatchCrossDiagonal" xml:space="preserve"><value>Cross diagonal</value></data>
+  <data name="SectionHatchGrid" xml:space="preserve"><value>Grid</value></data>
+  <data name="SectionHatchHorizontal" xml:space="preserve"><value>Horizontal</value></data>
+  <data name="SectionHatchVertical" xml:space="preserve"><value>Vertical</value></data>
 </root>

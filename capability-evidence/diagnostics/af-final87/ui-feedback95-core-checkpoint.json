@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "state": "SDK95_RECEIVED_CORE_BOTH68_PASSED_WINDOW_NOT_ACCEPTED",
+  "sdk": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-step95-001\\sdk-reception.json",
+    "sha256": "13D25EA00CB7FC5068788E262FB4FBCAF77C4D075CD34A1F86437340651C301B"
+  },
+  "focused": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-feedback-008\\qualification.json",
+    "sha256": "657E3A7129A71ED53BEB2085AA232A4CD050C439C6F6DAFC29036E0BF1B2EC00"
+  },
+  "sdkVersion": "8.0.1-preview.95.cadoryx.step-assembly.1",
+  "nativeAbi": "1.127",
+  "bridgeVersion": "0.143.0",
+  "coreBuilds": {
+    "Release": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "Debug": {
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "focusedPassedPerConfiguration": 68,
+  "previous59Preserved": true,
+  "new9Executed": true,
+  "trxDefinitionExecutionEntryAndStorageAudited": true,
+  "full54": "af-ui-full95-001 core and all54 builds Release/Debug each zero warnings/errors; discovery/full regression pending. No full qualification.",
+  "window": {
+    "state": "NOT ACCEPTED",
+    "record": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-viewport-feedback-window-001\\window1-user-control.json",
+      "sha256": "0530BC29B46E2F60CFFD798045B323794D2F647F7D543B603A415978A27C5785"
+    },
+    "userInstruction": "Continue non-desktop work; preserve user window and do not send input"
+  },
+  "source": [
+    "Single unsaved-document list with save/cancel atomicity",
+    "Unique Box/Cylinder body movement",
+    "View tab and hover/selection preferences",
+    "XYZ clipping helpers and drag point",
+    "SDK95 native solid/hatch capping and clip reuse",
+    "Distance/three-point/plane-angle measurement with real face/vertex picking"
+  ],
+  "step": {
+    "original2And4ReaderAndXbf": "SDK95 evidence received; application window still pending",
+    "residualDiagnostics": "Each original2/4 has 26 malformed B-spline complex and 902 unit messages; relationship errors zero",
+    "board4": "257 faces/257 shells/0 solids; not full topology fidelity"
+  },
+  "fullSDKDelivery": false,
+  "publicPublication": false,
+  "AFComplete": false,
+  "cleanup": {
+    "manualLock": true,
+    "oldArtifactsAccessed": false,
+    "deleted": false
+  },
+  "full54Build": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-full95-001\\Build\\summary.json",
+    "sha256": "FD3DF285E44A7974156FE7493BE9382BD0B9793C671A851CCCA96C98009099C6"
+  }
+}

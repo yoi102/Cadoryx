@@ -1573,7 +1573,7 @@
     <value>クリップを有効化</value>
   </data>
   <data name="SectionHint" xml:space="preserve">
-    <value>セッション内の表示クリップを両ビューで共有。形状とエクスポートは完全なままです。断面曲線や蓋は生成しません。</value>
+    <value>この文書の両ビューポートで共有する表示用断面です。閉じた実体の断面を塗りつぶせます。形状とエクスポートは変わりません。</value>
   </data>
   <data name="SectionOffset" xml:space="preserve">
     <value>平面オフセット（mm）</value>
@@ -3378,4 +3378,47 @@
   <data name="XRay" xml:space="preserve">
     <value>X 線</value>
   </data>
+  <data name="UnsavedDocumentsTitle" xml:space="preserve"><value>終了前に変更を保存しますか？</value></data>
+  <data name="UnsavedDocumentsHint" xml:space="preserve"><value>保存するドキュメントを選択してください。未選択の変更は破棄されます。キャンセルするとすべて開いたままになります。</value></data>
+  <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>選択を保存して終了</value></data>
+  <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>すべて破棄して終了</value></data>
+  <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>未保存</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>プロパティで X/Y/Z 平面を追加・削除できます。平面を選び、オレンジ色の中央グリップを法線方向にドラッグします。Esc で操作終了、リセットですべて解除します。</value></data>
+  <data name="ViewportMeasurementHint" xml:space="preserve"><value>実体をクリックして正確な面積と体積を測定し、次の実体で表面間の最短距離を測定します。3 回目は新しい測定です。Esc で終了します。</value></data>
+  <data name="MoveBody" xml:space="preserve"><value>実体を移動</value></data>
+  <data name="SelectionLevel" xml:space="preserve"><value>選択レベル</value></data>
+  <data name="SelectionEntity" xml:space="preserve"><value>実体</value></data>
+  <data name="SelectionGeometry" xml:space="preserve"><value>ジオメトリ</value></data>
+  <data name="SelectionFace" xml:space="preserve"><value>面</value></data>
+  <data name="SelectionEdge" xml:space="preserve"><value>エッジ</value></data>
+  <data name="HighlightWhileHover" xml:space="preserve"><value>ホバー時にハイライト</value></data>
+  <data name="GeometrySelectionCount" xml:space="preserve"><value>選択したジオメトリ：{0} 個（{1}）</value></data>
+  <data name="SectionMode" xml:space="preserve"><value>断面モード</value></data>
+  <data name="RemoveSectionPlane" xml:space="preserve"><value>選択した平面を削除</value></data>
+  <data name="MeasureDistance" xml:space="preserve"><value>長さ（2 点）</value></data>
+  <data name="MeasureVertexAngle" xml:space="preserve"><value>角度（3 点）</value></data>
+  <data name="MeasurePlaneAngle" xml:space="preserve"><value>角度（2 平面）</value></data>
+  <data name="MeasureBodyProperties" xml:space="preserve"><value>実体の属性／最短距離</value></data>
+  <data name="MeasureDistanceHint" xml:space="preserve"><value>モデル上の 2 点を選びます。12 ピクセル以内の実頂点にスナップし、それ以外はトリム面との正確な交点を使用します。Esc で終了。</value></data>
+  <data name="MeasureVertexAngleHint" xml:space="preserve"><value>端点、角の頂点、端点の順に選びます。2 番目の点が角の頂点です。Esc で終了。</value></data>
+  <data name="MeasurePlaneAngleHint" xml:space="preserve"><value>2 つの平面を選びます。向きを持たない平面間の小さい角と補角を表示します。Esc で終了。</value></data>
+  <data name="MeasurePlanarFacesOnly" xml:space="preserve"><value>平面の角度には平面を選んでください。曲面には一意の平面角がありません。</value></data>
+  <data name="MeasurePickOneFace" xml:space="preserve"><value>表示されたモデル面またはその頂点を選んでください。</value></data>
+  <data name="MeasureRayRangeLimit" xml:space="preserve"><value>正確なレイの照会範囲を超えています。カメラをモデルに近づけてください。</value></data>
+  <data name="MeasuredAngle" xml:space="preserve"><value>角度</value></data>
+  <data name="SupplementaryAngle" xml:space="preserve"><value>補角</value></data>
+  <data name="MeasurementPickAgain" xml:space="preserve"><value>測定完了。次のクリックで新しい測定を開始し、Esc で終了します。</value></data>
+  <data name="SectionFill" xml:space="preserve"><value>断面の塗りつぶし</value></data>
+  <data name="SectionFillColor" xml:space="preserve"><value>断面の色</value></data>
+  <data name="SectionHatchPattern" xml:space="preserve"><value>ハッチング</value></data>
+  <data name="SectionCapHint" xml:space="preserve"><value>閉じた実体の表示用キャッピングです。モデルとエクスポートは変わりません。内蔵パターンの尺度は固定です。</value></data>
+  <data name="SectionFillNone" xml:space="preserve"><value>なし</value></data>
+  <data name="SectionFillSolid" xml:space="preserve"><value>単色</value></data>
+  <data name="SectionFillHatch" xml:space="preserve"><value>ハッチ</value></data>
+  <data name="SectionHatchDiagonal45" xml:space="preserve"><value>45° 斜線</value></data>
+  <data name="SectionHatchDiagonal135" xml:space="preserve"><value>135° 斜線</value></data>
+  <data name="SectionHatchCrossDiagonal" xml:space="preserve"><value>交差斜線</value></data>
+  <data name="SectionHatchGrid" xml:space="preserve"><value>格子</value></data>
+  <data name="SectionHatchHorizontal" xml:space="preserve"><value>水平線</value></data>
+  <data name="SectionHatchVertical" xml:space="preserve"><value>垂直線</value></data>
 </root>

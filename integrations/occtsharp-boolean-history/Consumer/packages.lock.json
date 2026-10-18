@@ -4,55 +4,55 @@
     "net10.0": {
       "OcctSharp.Modeling": {
         "type": "Direct",
-        "requested": "[8.0.1-preview.94.cadoryx.pcb.1, 8.0.1-preview.94.cadoryx.pcb.1]",
-        "resolved": "8.0.1-preview.94.cadoryx.pcb.1",
-        "contentHash": "pJRvo6HTFUCfTBDx0vW5AHJJdVKpkxQqFaAgbKONuwLi16fzwyjLrZ/M9Z21TNklzbAKOXwZKGv3uhgu7jnYEw==",
+        "requested": "[8.0.1-preview.95.cadoryx.step-assembly.1, 8.0.1-preview.95.cadoryx.step-assembly.1]",
+        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
+        "contentHash": "suDlStSGTaNkxpm5/ZSLU0QAa4O7CkUspCjFLv/XMoCBShnUAN29w3zkk5df8T8Gp50vBP/b45bp1xWK9yEOKw==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.94.cadoryx.pcb.1]",
-          "OcctSharp.Geometry": "[8.0.1-preview.94.cadoryx.pcb.1]",
-          "OcctSharp.MeshData": "[8.0.1-preview.94.cadoryx.pcb.1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.94.cadoryx.pcb.1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
+          "OcctSharp.Geometry": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
+          "OcctSharp.MeshData": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
+          "OcctSharp.Runtime": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
         }
       },
       "OcctSharp.Native.win-x64": {
         "type": "Direct",
-        "requested": "[8.0.1-preview.94.cadoryx.pcb.1, 8.0.1-preview.94.cadoryx.pcb.1]",
-        "resolved": "8.0.1-preview.94.cadoryx.pcb.1",
-        "contentHash": "gKZ5QxeWUSz0tHby9XkxFwUGgIS2fCbhvV5s0egqO10mCko55t3CMH2vqkPA7SbMRGey27PYdKFwS5zJHYjEMg=="
+        "requested": "[8.0.1-preview.95.cadoryx.step-assembly.1, 8.0.1-preview.95.cadoryx.step-assembly.1]",
+        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
+        "contentHash": "DRrZLQapyDF0iTiPh1tH5Uha/YGlrbrVpgQg0eMi6qmEGJ3YpqxfG2U4h4Y3ymx/zgNVF6R+Ubxk3LDz/LzUmg=="
       },
       "OcctSharp.Foundation": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.94.cadoryx.pcb.1",
-        "contentHash": "KmyQQtibgeqIH16WczjRChffByTB/EejdirVPYPal4lWtEtEIxUnuABCerAR2GuIvawhDy1f40FqFPyXulvufw==",
+        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
+        "contentHash": "ntgBs92WBfvstlAwbE77cv8cqRixHXvdiuvhmidAYblfGUpVlfyc66EXxzrsY9W86cL6vMOnKxIQS9CgaC84Ow==",
         "dependencies": {
-          "OcctSharp.Runtime": "[8.0.1-preview.94.cadoryx.pcb.1]"
+          "OcctSharp.Runtime": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
         }
       },
       "OcctSharp.Geometry": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.94.cadoryx.pcb.1",
-        "contentHash": "MGvJlL3GpL0vQLj2jx96mdsYumO4f3tByWynEOn5+5hkXqXBybLjP9LX5x1BHYkLoYw0dm3OlqS9TTeIY5+E+g==",
+        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
+        "contentHash": "nO6AmH7BFjO/lDd62V3EkaAFA6ONlxPlTT6lIIyBfvw4BfCzgRoeM3rxfdDUmCtY0Ye0RGAd1I9MCqk+vH0DOw==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.94.cadoryx.pcb.1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.94.cadoryx.pcb.1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
+          "OcctSharp.Runtime": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
         }
       },
       "OcctSharp.MeshData": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.94.cadoryx.pcb.1",
-        "contentHash": "ykVDsM4yhuuNin7TOLzKlrYazlTsq7ryBjLEq20l9TbPw80iak/dpa3ijBscMIFPdHhyjXL5SXbq3lsGxRhpJg==",
+        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
+        "contentHash": "1jNoTDrGfDOb3IOMImNI1EyI+wX4RGOqg1hvMCB97fS77WC5rU7+hZiF1+mieLxzO8drGjy5quJ5DR7qfLVX2Q==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.94.cadoryx.pcb.1]",
-          "OcctSharp.Geometry": "[8.0.1-preview.94.cadoryx.pcb.1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.94.cadoryx.pcb.1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
+          "OcctSharp.Geometry": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
+          "OcctSharp.Runtime": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
         }
       },
       "OcctSharp.Runtime": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.94.cadoryx.pcb.1",
-        "contentHash": "PE7yNSlaJPw2wLitAUahTrYa64JpB6GTGgj2bLvuuLbquUUZT/jfKrpiaFaL4B9aKoGJ1CC0T1CbOvGa9Fcnvg==",
+        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
+        "contentHash": "BWDUrO5w590mu1sL7P1oKzQWS4ioL7BKIUq64l8clLXyGPvwc4s8XGcBcbP/mS3UA/nE6/wDPF3/ebvD/pJXUw==",
         "dependencies": {
-          "OcctSharp.Native.win-x64": "[8.0.1-preview.94.cadoryx.pcb.1]"
+          "OcctSharp.Native.win-x64": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
         }
       }
     },

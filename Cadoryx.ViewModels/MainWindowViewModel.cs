@@ -540,9 +540,9 @@ public partial class MainWindowViewModel : ObservableObject
         if(ReferenceEquals(ActiveDocument,doc))ActiveDocument=Documents.LastOrDefault();
         if(ActiveDocument is {} next)next.IsActive=true;
     }
-    public async Task<bool> CloseAllAsync()
+    public async Task<bool> CloseAllAsync(bool confirmExit=false)
     {
-        if(IsBusy||closingDocuments.Count>0)return false;
+        if(IsBusy||IsShuttingDown||closingDocuments.Count>0)return false;
         IsShuttingDown=true;
         foreach(var doc in Documents)doc.IsClosingRequested=true;
         RefreshCommandState();
@@ -550,8 +550,24 @@ public partial class MainWindowViewModel : ObservableObject
         {
             openingCancellation?.Cancel();
             if(openingTask is {} pendingOpen)await pendingOpen;
-            foreach(var doc in Documents.ToArray())if(!await CanCloseAsync(doc))return false;
-            foreach(var doc in Documents.ToArray())await CloseDocumentAsync(doc);
+            var documents=Documents.ToArray();
+            foreach(var doc in documents)await doc.StopToolsAsync();
+            var modified=documents.Where(doc=>doc.Session.IsDirty).ToArray();
+            if(modified.Length>0)
+            {
+                var decisions=await files.ConfirmSaveDocumentsAsync(modified.Select(doc=>
+                    new UnsavedDocument(doc.Session.Snapshot.Name,doc.Session.FilePath)).ToArray());
+                if(decisions is null||decisions.Count!=modified.Length||
+                    decisions.Any(value=>value is not (SaveDecision.Save or SaveDecision.Discard)))return false;
+                // Finish every requested save before closing anything. A cancelled Save As or
+                // failed save leaves all documents open, including those marked for discard.
+                for(int i=0;i<modified.Length;i++)
+                    if(decisions[i]==SaveDecision.Save&&!await SaveDocumentAsync(modified[i],false))return false;
+                for(int i=0;i<modified.Length;i++)
+                    if(decisions[i]==SaveDecision.Save&&modified[i].Session.IsDirty)return false;
+            }
+            else if(confirmExit&&!await _dialogService.ShowExitConfirmation())return false;
+            foreach(var doc in documents)await CloseDocumentAsync(doc);
             return true;
         }
         catch(Exception ex){Report(ex);return false;}

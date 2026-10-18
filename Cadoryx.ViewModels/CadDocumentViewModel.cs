@@ -822,6 +822,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void SetAssemblyPreview(DocumentSnapshot? candidate)=>SetSketchPreview(candidate);
     public async Task StopToolsAsync()
     {
+        await Review.StopViewportReviewAsync();
         InvalidatePreview();
         var tasks=new[]{PreviewCommand.ExecutionTask,BooleanPreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.Where(t=>t is not null).Cast<Task>().ToArray();
         try{await Task.WhenAll(tasks);}catch(OperationCanceledException){}

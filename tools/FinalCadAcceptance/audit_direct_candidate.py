@@ -157,9 +157,9 @@ def audit(root, run_id):
             testDirectory=str(tests), appDirectory=str(app)))
     return dict(schema=1, state="DIRECT_CURRENT54_FIXED401_FULL_NONDEFERRED_BOTH_VERIFIED_NOT_AF_COMPLETE", runId=run_id,
         preparation=reference(prep_path), sourceFiles=len(prep["rootSource"]), projects=54, source=str(source), build=str(build),
-        packageVersion="8.0.1-preview.91", compiler="10.0.401", stageTerminals=terminals, configurations=configurations,
+        packageVersion=read(source / "Cadoryx.wpf/runtime-baseline.json")["occtSharpPackage"], compiler="10.0.401", stageTerminals=terminals, configurations=configurations,
         originalPromptsAssertionsBudgetsPreserved=True, exact24DeferredNotPassed=True,
-        oldArtifactsAccessed=False, sdk93Received=False, windowModelPerformanceExchangeNotAccepted=True, AFComplete=False)
+        oldArtifactsAccessed=False, windowModelPerformanceExchangeNotAccepted=True, AFComplete=False)
 
 
 if __name__ == "__main__":

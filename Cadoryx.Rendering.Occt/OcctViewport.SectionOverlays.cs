@@ -1,0 +1,61 @@
+using Cadoryx.Db;
+using Cadoryx.Kernel.Occt;
+using Cadoryx.Rendering;
+using OcctSharp;
+
+namespace Cadoryx.Rendering.Occt;
+
+public sealed partial class OcctViewport
+{
+    private IReadOnlyList<SectionView> visibleSections=[];
+    private bool showSectionPlanes;
+    private Vector3d? sectionGripPoint;
+    private readonly List<(Shape Shape,ViewerPresentation Presentation)> sectionOverlays=[];
+    public int SectionPlaneVisualCount=>showSectionPlanes?visibleSections.Count(section=>section.Enabled):0;
+    public Vector3d? SectionGripWorldPoint=>sectionGripPoint;
+    private void ClearSectionOverlays()
+    {
+        Exception? failure=null;
+        foreach(var (shape,presentation) in sectionOverlays)
+        {DisposeOwnedResource(presentation,ref failure);DisposeOwnedResource(shape,ref failure);}
+        sectionOverlays.Clear();sectionGripPoint=null;ThrowCleanupFailure(failure);
+    }
+    private void RebuildSectionOverlays()
+    {
+        ClearSectionOverlays();
+        if(!showSectionPlanes||SceneEnvelope.Measure(entries.Values.Select(entry=>entry.Item)) is not {} bounds)return;
+        var center=(bounds.Min+bounds.Max)/2;var size=bounds.Max-bounds.Min;
+        try
+        {
+            foreach(var section in visibleSections.Where(section=>section.Enabled))
+            {
+                var origin=section.Axis switch
+                {SectionAxis.X=>center with{X=section.OffsetMm},SectionAxis.Y=>center with{Y=section.OffsetMm},_=>center with{Z=section.OffsetMm}};
+                var u=section.Axis==SectionAxis.X?new Vector3d(0,Math.Max(size.Y*.6,1),0):new Vector3d(Math.Max(size.X*.6,1),0,0);
+                var v=section.Axis==SectionAxis.Z?new Vector3d(0,Math.Max(size.Y*.6,1),0):new Vector3d(0,0,Math.Max(size.Z*.6,1));
+                GpPoint P(Vector3d point)=>new(point.X,point.Y,point.Z);
+                using var wire=ShapeFactory.CreatePolygonWire([P(origin-u-v),P(origin+u-v),P(origin+u+v),P(origin-u+v)],true);
+                var face=ShapeFactory.CreatePlanarFace(wire);
+                AddSectionOverlay(face,section.Axis switch{SectionAxis.X=>new(1,.15,.12),SectionAxis.Y=>new(.1,.85,.3),_=>new(.15,.5,1)},.75,ShapeKind.Solid);
+                if(section.Axis!=currentSection.Axis)continue;
+                sectionGripPoint=origin;
+                var sphere=ShapeFactory.CreateSphere(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));
+                using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(origin.X,origin.Y,origin.Z));
+                AddSectionOverlay(sphere,new(1,.6,.05),0,ShapeKind.CompSolid,transform);
+            }
+        }
+        catch{ClearSectionOverlays();throw;}
+    }
+    private void AddSectionOverlay(Shape shape,ViewerColor color,double transparency,ShapeKind unselectableKind,GpTrsf? transform=null)
+    {
+        ViewerPresentation? presentation=null;
+        try
+        {
+            presentation=viewer.Display(shape);presentation.SetColor(color);presentation.SetTransparency(transparency);
+            presentation.SetOverlay(true);presentation.SetSelectionKind(unselectableKind);
+            if(transform is not null)presentation.SetTransform(transform);
+            sectionOverlays.Add((shape,presentation));
+        }
+        catch{presentation?.Dispose();shape.Dispose();throw;}
+    }
+}

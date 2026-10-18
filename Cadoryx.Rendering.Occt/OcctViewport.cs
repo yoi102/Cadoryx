@@ -61,16 +61,75 @@ public sealed partial class OcctViewport : ICadViewport
     public int NativeGeometryCount=>geometry.Count;
     public int NativeXdeContextCount=>xdeContexts.Count;
     public int NativeSourceCount=>geometry.Values.Count(resource=>resource.HasSharedSource);
-    public void SetSection(SectionView section)
+    public void SetSection(SectionView section)=>SetSections([section],section,false);
+    public void SetSections(IReadOnlyList<SectionView> sections,SectionView active,bool showPlanes)
     {
-        var equations=section.Planes();var staged=new List<ViewerClipPlane>();
-        try
+        if(sections.Count>3||sections.Select(section=>section.Axis).Distinct().Count()!=sections.Count)
+            throw new CadValidationException("Use at most one section plane per X/Y/Z axis.");
+        active.Validate();
+        var desired=sections.SelectMany(section=>section.Planes().Select(plane=>
+            (Equation:new ViewerPlaneEquation(plane.Normal.X,plane.Normal.Y,plane.Normal.Z,plane.D),Cap:SectionCapping(section)))).ToArray();
+        if(clipPlanes.Count==desired.Length)
         {
-            foreach(var (n,d) in equations)staged.Add(viewer.CreateClipPlane(new(n.X,n.Y,n.Z,d)));
+            var original=clipPlanes.Select(plane=>(plane.Equation,plane.Capping)).ToArray();
+            try
+            {
+                for(int i=0;i<desired.Length;i++)
+                {
+                    if(clipPlanes[i].Equation!=desired[i].Equation)clipPlanes[i].Update(desired[i].Equation);
+                    if(clipPlanes[i].Capping!=desired[i].Cap)clipPlanes[i].SetCapping(desired[i].Cap);
+                }
+            }
+            catch(Exception failure)
+            {
+                PreserveGraphicsFailure(failure);Exception? retained=failure;
+                for(int i=0;i<original.Length;i++)
+                {
+                    int index=i;
+                    RunCleanup(()=>clipPlanes[index].Update(original[index].Equation),ref retained);
+                    RunCleanup(()=>clipPlanes[index].SetCapping(original[index].Capping??new(ViewerClipCappingMode.Disabled,new(0,0,0))),ref retained);
+                }
+                throw;
+            }
         }
-        catch {foreach(var plane in staged)plane.Dispose();throw;}
-        foreach(var plane in clipPlanes)plane.Dispose();clipPlanes.Clear();clipPlanes.AddRange(staged);viewer.Redraw();
+        else
+        {
+            var staged=new List<ViewerClipPlane>();var enabled=clipPlanes.Select(plane=>plane.IsEnabled).ToArray();
+            try
+            {
+                // Keep active clipping within the supported six planes while replacing the set.
+                foreach(var plane in clipPlanes)if(plane.IsEnabled)plane.SetEnabled(false);
+                foreach(var value in desired)
+                {
+                    var plane=viewer.CreateClipPlane(value.Equation);staged.Add(plane);plane.SetCapping(value.Cap);
+                }
+            }
+            catch(Exception failure)
+            {
+                PreserveGraphicsFailure(failure);Exception? retained=failure;
+                foreach(var plane in staged)DisposeOwnedResource(plane,ref retained);
+                for(int i=0;i<clipPlanes.Count;i++)
+                {int index=i;RunCleanup(()=>clipPlanes[index].SetEnabled(enabled[index]),ref retained);}
+                throw;
+            }
+            var previous=clipPlanes.ToArray();clipPlanes.Clear();clipPlanes.AddRange(staged);
+            Exception? cleanup=null;foreach(var plane in previous)DisposeOwnedResource(plane,ref cleanup);ThrowCleanupFailure(cleanup);
+        }
+        currentSection=active;visibleSections=sections.ToArray();showSectionPlanes=showPlanes;
+        RebuildSectionOverlays();viewer.Redraw();
     }
+    private static ViewerClipCappingOptions SectionCapping(SectionView section)
+    {
+        if(section.Cap is not {} cap)return new(ViewerClipCappingMode.Disabled,new(0,0,0));
+        cap.Validate();
+        var fill=cap.Fill switch{SectionFill.None=>ViewerClipCappingMode.Disabled,SectionFill.Solid=>ViewerClipCappingMode.Solid,_=>ViewerClipCappingMode.Hatch};
+        var hatch=cap.Hatch switch
+        {SectionHatch.Diagonal45=>ViewerClipHatchStyle.Diagonal45,SectionHatch.Diagonal135=>ViewerClipHatchStyle.Diagonal135,
+         SectionHatch.CrossDiagonal=>ViewerClipHatchStyle.CrossDiagonal,SectionHatch.Grid=>ViewerClipHatchStyle.Grid,
+         SectionHatch.Horizontal=>ViewerClipHatchStyle.Horizontal,_=>ViewerClipHatchStyle.Vertical};
+        return new(fill,ToViewerColor(cap.Argb),hatch);
+    }
+
     public CadCamera CaptureFocusTarget(Bounds3d bounds)=>SceneEnvelope.Fit(CaptureCamera(),bounds);
     // Compute the destination without presenting a fitted frame first (which would flash).
     public CadCamera CaptureFitTarget()=>SceneEnvelope.Measure(progressiveScene?.Items.AsEnumerable()??entries.Values.Select(e=>e.Item)) is {} bounds
@@ -307,8 +366,7 @@ public sealed partial class OcctViewport : ICadViewport
             foreach(var entry in entries.Values)entry.Presentation.Dispose();
             entries.Clear();foreach(var pair in replacements)entries.Add(pair.Key,pair.Value);
         }
-        foreach(var entry in entries.Values)
-            entry.Presentation.SetSelectionKind(kind is null?null:kind==TopologyKind.Face?ShapeKind.Face:ShapeKind.Edge);
+        ApplySelectionKinds();
         viewer.ClearSelection();
         viewer.Redraw();
     }
@@ -341,7 +399,7 @@ public sealed partial class OcctViewport : ICadViewport
         selectionBox=box;selectionKind=kind;viewer.ClearSelection();
         // Thin curved edges need a usable screen-space target; exact BRep identity is still verified after picking.
         viewer.SetPixelTolerance(kind==TopologyKind.Edge?8:2);
-        foreach(var entry in entries.Values)entry.Presentation.SetSelectionKind(kind is null?null:kind==TopologyKind.Face?ShapeKind.Face:ShapeKind.Edge);
+        ApplySelectionKinds();
     }
     public void HighlightBoxSelection(TopologyReference? reference)=>HighlightBoxSelections(reference is null?[]:[reference]);
     public void HighlightBoxSelections(IEnumerable<TopologyReference> references)
@@ -537,7 +595,7 @@ public sealed partial class OcctViewport : ICadViewport
     }
     private ViewerPresentation CreatePresentation(SceneItem item,GeometryResource resource,bool selected)
     {
-        bool binding=assemblyDatumSelection is not null||exactSelectionSource is not null;
+        bool binding=assemblyDatumSelection is not null||exactSelectionSource is not null||UsesMeasurementBinding;
         bool sourceStyles=item.PreserveSourceStyles&&!selected&&resource.Label is not null&&!binding;
         long transformStart=System.Diagnostics.Stopwatch.GetTimestamp();
         using var transform=OcctGeometryBridge.ToNative(!binding&&resource.Label is not null?
@@ -570,7 +628,7 @@ public sealed partial class OcctViewport : ICadViewport
             }
             ApplyDisplayAppearance(presentation,item,selected,mode);
 
-            if(selectionKind is {} kind)presentation.SetSelectionKind(kind==TopologyKind.Face?ShapeKind.Face:ShapeKind.Edge);
+            if(EffectiveSelectionKind is {} kind)presentation.SetSelectionKind(kind);
             return presentation;
         }
         catch{presentation.Dispose();throw;}
@@ -644,8 +702,8 @@ public sealed partial class OcctViewport : ICadViewport
     public void SetViewCubeAppearance(ViewerCubeAppearance appearance)=>viewer.SetViewCubeAppearance(appearance);
     public void PointerExited()
     {
-        if(!cubeHovered)return;
-        cubeHovered=false;viewer.SetViewCubeHovered(false);
+        ResetMeasurementCapture();
+        if(cubeHovered){cubeHovered=false;viewer.SetViewCubeHovered(false);}
         viewer.MoveTo(-1,-1); // Clear OCCT's detected-face highlight when leaving the HWND directly.
     }
     private void UpdateCubeHover(int x,int y)
@@ -765,16 +823,20 @@ public sealed partial class OcctViewport : ICadViewport
     public void PointerMoved(int x,int y,int buttons,int modifiers)
     {
         lastX=x;lastY=y;
+        if(sectionDrag is not null){MoveReviewSection(x,y);return;}
         if(dragOccurrence is not null){MoveOccurrenceHandle(x,y);return;}
         if(draggingSolidHandle is not null){MoveSolidHandle(x,y);return;}
         if(cubeClick){viewer.MoveTo(x,y);UpdateCubeHover(x,y);return;}
         if(constructing&&(buttons&6)==0){ConstructionPointer?.Invoke(this,(x,y,false));UpdateCubeHover(x,y);return;}
         if(Math.Abs(x-pressX)>2||Math.Abs(y-pressY)>2)selectionClick=false;
         var navigationButtons=buttons&pressedButtons;
-        viewer.Input.PointerMoved(x,y,(ViewerPointerButtons)navigationButtons,(ViewerModifierKeys)modifiers);
+        if(highlightWhileHover||navigationButtons!=0)
+            viewer.Input.PointerMoved(x,y,(ViewerPointerButtons)navigationButtons,(ViewerModifierKeys)modifiers);
         if(navigationButtons!=0){RefreshHandlesForCamera();CacheGraphicsState();}
         UpdateSelectionRectangle(x,y,buttons);
         UpdateCubeHover(x,y);
+        if(UsesMeasurementBinding&&buttons==0&&!cubeHovered)UpdateMeasurementHover(x,y);
+        else if(MeasurementHoverPoint is not null){ClearMeasurementHover();viewer.Redraw();}
     }
     public void PointerPressed(int button,int x,int y,int modifiers)
     {
@@ -784,13 +846,15 @@ public sealed partial class OcctViewport : ICadViewport
         selectionDragAllowed=button==0&&pressedButtons==1;
         if(button==0&&viewer.HitViewCubeControl(x,y) is not null)
         {cubeClick=true;pressX=x;pressY=y;selectionClick=true;return;}
-        if(button==0&&!constructing&&modifiers==0&&TryStartSolidHandle(x,y))
+        if(button==0&&reviewSectionInteraction&&modifiers==0&&TryStartReviewSection(x,y))
         {selectionClick=false;return;}
-        if(button==0&&!constructing&&modifiers==0&&TryStartOccurrenceHandle(x,y))
+        if(button==0&&!constructing&&!reviewMeasurementInteraction&&modifiers==0&&TryStartSolidHandle(x,y))
+        {selectionClick=false;return;}
+        if(button==0&&!constructing&&!reviewMeasurementInteraction&&modifiers==0&&TryStartOccurrenceHandle(x,y))
         {selectionClick=false;return;}
         if(constructing&&button==0)return;
         pressX=x;pressY=y;selectionClick=button==0;
-        viewer.Input.PointerPressed(Button(button),x,y,(ViewerModifierKeys)modifiers);CacheGraphicsState();
+        viewer.Input.PointerPressed(Button(button),x,y,(ViewerModifierKeys)modifiers);SuppressHover();CacheGraphicsState();
     }
     public void PointerReleased(int button,int x,int y,int modifiers)
     {
@@ -800,6 +864,7 @@ public sealed partial class OcctViewport : ICadViewport
         if(button==0)selectionDragAllowed=false;
         if(ClearSelectionRectangle())viewer.Redraw();
         pressedButtons&=~(1<<button);lastX=x;lastY=y;
+        if(button==0&&sectionDrag is not null){MoveReviewSection(x,y);sectionDrag=null;return;}
         if(button==0&&dragOccurrence is not null)
         {MoveOccurrenceHandle(x,y);FinishOccurrenceHandle(true);return;}
         if(button==0&&draggingSolidHandle is not null)
@@ -817,10 +882,17 @@ public sealed partial class OcctViewport : ICadViewport
         if(constructing&&button==0){ConstructionPointer?.Invoke(this,(x,y,true));return;}
         var selected=viewer.Input.PointerReleased(Button(button),x,y);
         if(rectangleSelection)selected=viewer.SelectRectangle(pressX,pressY,x,y);
+        SuppressHover();
         RefreshWorkGridScale();
         RefreshHandlesForCamera();CacheGraphicsState();
         bool selectionGesture=button==0&&(selectionClick||rectangleSelection);selectionClick=false;
         if(!selectionGesture)return;
+        if(reviewMeasurementInteraction)
+        {
+            if(pointMeasurementMode!=ViewportMeasurementMode.Body){PickMeasurementPoint(selected,x,y);return;}
+            SelectionChanged?.Invoke(this,entries.Values.Where(entry=>selected.Contains(entry.Presentation)).Select(entry=>entry.Item).ToArray());
+            return;
+        }
         if(assemblyDatumSelection is {} datumKind)
         {
             var picked=viewer.GetSelectedItems();
@@ -890,6 +962,13 @@ public sealed partial class OcctViewport : ICadViewport
             finally{foreach(var item in pickedItems)item.Dispose();}
             return;
         }
+        if(reviewSelectionLevel!=CadSelectionLevel.Entity)
+        {
+            var picked=viewer.GetSelectedItems();
+            try{GeometrySelectionChanged?.Invoke(this,(reviewSelectionLevel,picked.Count));}
+            finally{foreach(var item in picked)item.Dispose();}
+            return;
+        }
         var hit=entries.Where(e=>selected.Contains(e.Value.Presentation)).Select(e=>e.Key).ToHashSet();
         var keys=new HashSet<(OccurrencePath,BodyId)>(highlighted);
         if((modifiers&2)!=0)keys.SymmetricExceptWith(hit);
@@ -901,6 +980,8 @@ public sealed partial class OcctViewport : ICadViewport
     }
     public void CancelInput()
     {
+        ResetMeasurementCapture();
+        if(sectionDrag is {} drag){sectionDrag=null;SectionOffsetRequested?.Invoke(this,drag.InitialOffset);}
         bool rectangleShown=ClearSelectionRectangle();
         FinishOccurrenceHandle(false);
         FinishSolidHandle(false);
@@ -916,6 +997,7 @@ public sealed partial class OcctViewport : ICadViewport
         NavigationStarted?.Invoke(this,EventArgs.Empty);
         CancelSelectionRectangleGesture();
         viewer.Input.MouseWheel(delta,x,y,(ViewerModifierKeys)modifiers);
+        SuppressHover();
         RefreshWorkGridScale();
         RefreshHandlesForCamera();CacheGraphicsState();
     }
@@ -939,6 +1021,8 @@ public sealed partial class OcctViewport : ICadViewport
         // attached while the camera moves instead of recreating it per frame.
         if(draggingSolidHandle is null&&solidHandleRecipe is {} recipe)
             SetSolidHandles(recipe,solidHandleOccurrence);
+        if(showSectionPlanes&&sectionDrag is null)RebuildSectionOverlays();
+        if(measurementOverlayPoints.Length>0)RebuildMeasurementOverlays();
     }
     public void SaveScreenshot(string path)=>viewer.SaveScreenshot(path,overwrite:true);
     public (int X,int Y) WorldToScreen(Vector3d point)
@@ -957,6 +1041,9 @@ public sealed partial class OcctViewport : ICadViewport
         RunCleanup(AbortProgressiveScene,ref failure);RunCleanup(ClearDimensions,ref failure);
         progressiveOriginalMaterialProfile=null;
         foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();
+        RunCleanup(ClearSectionOverlays,ref failure);
+        RunCleanup(ClearMeasurementOverlays,ref failure);
+        RunCleanup(ResetMeasurementCapture,ref failure);
         DisposeOwnedResource(preview,ref failure);preview=null;DisposeOwnedResource(previewShape,ref failure);previewShape=null;
         DisposeOwnedResource(constructionGhost,ref failure);constructionGhost=null;DisposeOwnedResource(constructionShape,ref failure);constructionShape=null;
         DisposeOwnedResource(workGrid,ref failure);workGrid=null;DisposeOwnedResource(workGridShape,ref failure);workGridShape=null;

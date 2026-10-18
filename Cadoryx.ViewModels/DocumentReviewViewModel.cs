@@ -19,6 +19,7 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
     private long sequence;
     private bool disposed;
     public event EventHandler? ViewChanged;
+    public event EventHandler? SectionChanged;
     public event EventHandler<Bounds3d>? FocusRequested;
     public CadCamera? SecondaryCamera {get;set;}
     public int ActivePane {get;set;}
@@ -65,25 +66,31 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
     {
         try
         {
-            var next=new SectionView(SectionEnabled,SectionAxis,SectionOffsetMm,SectionReverse,SlabEnabled?SlabThicknessMm:null);
-            next.Validate();Section=next;Changed();
+            var next=new SectionView(SectionEnabled,SectionAxis,SectionOffsetMm,SectionReverse,SlabEnabled?SlabThicknessMm:null,ActiveSectionPlane?.View.Cap);
+            next.Validate();Section=next;StoreActiveSectionPlane(next);SectionChanged?.Invoke(this,EventArgs.Empty);
         }
         catch(Exception ex){document.Report(ex);}
     }
     [RelayCommand] private void ResetSection()
     {
+        EndViewportReview();
+        ClearSectionPlanes();
         SectionEnabled=false;SlabEnabled=false;SectionOffsetMm=0;SectionReverse=false;SectionAxis=SectionAxis.Z;ApplySection();
     }
     partial void OnSplitViewChanged(bool value){if(!value)ActivePane=0;}
     private void Invalidate(object? sender,EventArgs e)
     {
+        if(ReferenceEquals(sender,document)){EndViewportReview();UpdateInteractiveSection();}
         FocusCommand.NotifyCanExecuteChanged();IsolateCommand.NotifyCanExecuteChanged();HideCommand.NotifyCanExecuteChanged();
         sequence++;pending?.Cancel();Result=null;Rows.Clear();MeasurementStatus="";
         InvalidateOperations();
         RefreshEngineeringReview();
     }
     [RelayCommand] private void CancelMeasurement()=>pending?.Cancel();
-    [RelayCommand] public async Task MeasureAsync()
+    private Task? measurementTask;
+    [RelayCommand] public Task MeasureAsync()
+        =>measurementTask is {IsCompleted:false} running?running:measurementTask=MeasureCoreAsync();
+    private async Task MeasureCoreAsync()
     {
         if(disposed||inspector is null||IsMeasuring)return;
         using var cancel=new CancellationTokenSource();pending=cancel;long request=++sequence;IsMeasuring=true;
@@ -104,6 +111,8 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
     public void RefreshLanguage()
     {
         RefreshAnalysisLanguage();
+        RefreshPointMeasurementResult();
+        OnPropertyChanged(nameof(SectionFillChoices));OnPropertyChanged(nameof(SectionHatchChoices));
         if(Result is not {} result)return;
         Rows.Clear();var settings=document.Session.Snapshot.Settings;
         double factor=DocumentSettings.MillimetersPerUnit(settings.DisplayUnit);
@@ -128,5 +137,5 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
         MeasurementStatus=R("ExactMeasurementHint");
     }
     private static string R(string key)=>Strings.ResourceManager.GetString(key,Strings.Culture)??key;
-    public void Dispose(){disposed=true;Invalidate(this,EventArgs.Empty);document.Selection.Changed-=Invalidate;document.SceneChanged-=Invalidate;}
+    public void Dispose(){disposed=true;Invalidate(this,EventArgs.Empty);ClearSectionPlanes();document.Selection.Changed-=Invalidate;document.SceneChanged-=Invalidate;}
 }

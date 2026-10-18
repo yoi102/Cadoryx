@@ -4,6 +4,8 @@ param(
  [Parameter(Mandatory)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,79}$')][string]$RunId,
  [ValidateSet('Plan','Build','Discover','Focused','FullRegression')][string]$Mode='Plan',
  [string]$SdkReturnPath,[string]$SdkReturnSha256,
+ [string]$RootTakeoverPath,[string]$RootTakeoverSha256,
+ [string[]]$PreserveUserDesktopPaths=@(),
  [string]$Python='C:/Users/yoiri/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'
 )
 $ErrorActionPreference='Stop'
@@ -31,6 +33,15 @@ if($Mode -ceq 'Plan'){
  return
 }
 
+if($RootTakeoverPath){
+ if($SdkReturnPath -or $SdkReturnSha256){throw 'Choose one resource handoff type'}
+ if($RootTakeoverSha256 -cnotmatch '^[0-9A-F]{64}$' -or
+    (Get-FileHash -LiteralPath $RootTakeoverPath).Hash -cne $RootTakeoverSha256){throw 'Exact current root takeover required'}
+ $takeover=Get-Content -LiteralPath $RootTakeoverPath -Raw|ConvertFrom-Json
+ if($takeover.heavyOwner -cne 'root' -or $takeover.sdkBuildAllowed -isnot [bool] -or $takeover.sdkBuildAllowed -or
+    (Get-FileHash -LiteralPath $takeover.sdkTerminal.path).Hash -cne $takeover.sdkTerminal.sha256){throw 'SDK resource terminal/root ownership differs'}
+ $SdkReturnSha256=$RootTakeoverSha256
+}else{
 # A past narrow reader return must never authorize a full build/runtime run.
 if(!$SdkReturnPath -or $SdkReturnSha256 -cnotmatch '^[0-9A-F]{64}$'){throw 'An explicit current-run SDK return and exact SHA256 are required before any compiler/native work'}
 if((Get-FileHash -LiteralPath $SdkReturnPath).Hash -cne $SdkReturnSha256){throw 'SDK return bytes changed'}
@@ -45,6 +56,39 @@ if($returned.state -cne 'EXPLICIT_TEMPORARY_RETURN_TO_CADORYX_CURRENT_CANDIDATE'
 if(Test-Path -LiteralPath (Join-Path $taskRoot ('.local/sdk-coordination/'+$RunId+'-heavy-return.json'))){throw 'This run lease was already returned to SDK; request a fresh run instead of reusing a stale return'}
 $jobs=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -in @('dotnet.exe','testhost.exe','MSBuild.exe','cl.exe','link.exe','ninja.exe','vcpkg.exe','Cadoryx.wpf.exe')})
 if($jobs.Count){throw 'Build/native/application consumers are active; do not overlap the SDK lane'}
+}
+function Assert-FunctionalLane {
+ if($RootTakeoverPath){
+  if((Get-FileHash -LiteralPath $RootTakeoverPath).Hash -cne $RootTakeoverSha256 -or
+     (Get-FileHash -LiteralPath $takeover.sdkTerminal.path).Hash -cne $takeover.sdkTerminal.sha256){throw 'Resource handoff changed'}
+ }
+ $all=@(Get-CimInstance Win32_Process)
+ $heavy=@($all|Where-Object {$_.Name -in @('dotnet.exe','testhost.exe','cl.exe','link.exe','ninja.exe','vcpkg.exe') -or $_.Name -imatch '^occtsharp.*\.exe$'})
+ if($heavy.Count){throw 'Another build/native consumer is active'}
+ $observed=[Collections.Generic.List[object]]::new()
+ foreach($app in @($all|Where-Object Name -EQ 'Cadoryx.wpf.exe')){
+  if(!$RootTakeoverPath -or !$app.ExecutablePath -or $app.ExecutablePath -inotin $PreserveUserDesktopPaths){throw 'Uncoordinated desktop consumer'}
+  if($app.ExecutablePath.StartsWith($build+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Cannot rebuild a live desktop candidate'}
+  $observed.Add(@{pid=$app.ProcessId;path=$app.ExecutablePath;sha256=(Get-FileHash -LiteralPath $app.ExecutablePath).Hash;noInput=$true})
+ }
+ $nodes=@($all|Where-Object Name -EQ 'MSBuild.exe');$before=@{}
+ foreach($node in $nodes){
+  $owner=@($all|Where-Object ProcessId -EQ $node.ParentProcessId)
+  if(!$RootTakeoverPath -or $node.CommandLine -notmatch '/nodemode:1 /nodeReuse:true' -or $owner.Count -ne 1 -or $owner[0].Name -cne 'devenv.exe'){throw 'Active or uncoordinated MSBuild consumer'}
+  $before[$node.ProcessId]=(Get-Process -Id $node.ProcessId).TotalProcessorTime.Ticks
+ }
+ if($nodes.Count){Start-Sleep -Milliseconds 1000}
+ foreach($node in $nodes){
+  $process=Get-Process -Id $node.ProcessId -ErrorAction SilentlyContinue
+  if($process){
+   $delta=$process.TotalProcessorTime.Ticks-$before[$node.ProcessId]
+   if($delta -ne 0){throw 'IDE build node is doing work'}
+   $observed.Add(@{pid=$node.ProcessId;idleIdeNode=$true;cpuTickDelta=$delta})
+  }
+ }
+ return $observed.ToArray()
+}
+$null=Assert-FunctionalLane
 & $Python -B (Join-Path $PSScriptRoot 'prepare_direct_candidate.py') verify --run-id $RunId
 if($LASTEXITCODE -ne 0){throw 'Frozen direct candidate inputs failed verification'}
 . (Join-Path $PSScriptRoot 'resolve-stable-dotnet.ps1')
@@ -81,6 +125,7 @@ function Save-NativeObservation([string]$TestDirectory,[string]$Output){
  }
 }
 function Invoke-CommandStage([string]$Label,[string[]]$Arguments,[string]$TestDirectory=''){
+ $lane=@(Assert-FunctionalLane)
  $stdout=Join-Path $stage ($Label+'.stdout.log');$stderr=Join-Path $stage ($Label+'.stderr.log')
  $info=[Diagnostics.ProcessStartInfo]::new($compiler.path)
  $info.WorkingDirectory=$source;$info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.WindowStyle='Hidden'
@@ -99,7 +144,7 @@ function Invoke-CommandStage([string]$Label,[string[]]$Arguments,[string]$TestDi
  $process=$null;$outTask=$null;$errTask=$null
  try{
   $process=[Diagnostics.Process]::Start($info)
-  Save-NewJson (Join-Path $stage ($Label+'-start.json')) @{pid=$process.Id;coordinatorPid=$PID;arguments=$Arguments;compiler=$compiler;startedUtc=[DateTime]::UtcNow.ToString('o')}
+  Save-NewJson (Join-Path $stage ($Label+'-start.json')) @{pid=$process.Id;coordinatorPid=$PID;arguments=$Arguments;compiler=$compiler;startedUtc=[DateTime]::UtcNow.ToString('o');independentConsumers=$lane;functionalOnly=$true;exclusivePerformance=$false;desktopAcceptance=$false}
   Write-Output ("Starting $Label PID="+$process.Id)
   $outTask=$process.StandardOutput.BaseStream.CopyToAsync($out);$errTask=$process.StandardError.BaseStream.CopyToAsync($err)
   while(!$process.WaitForExit(250)){

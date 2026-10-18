@@ -2,9 +2,49 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:views="clr-namespace:Cadoryx.wpf.Views" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang">
   <Grid>
+   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="SplitColumn" Width="0"/><ColumnDefinition x:Name="SecondColumn" Width="0"/></Grid.ColumnDefinitions>
    <views:ViewportPane/>
    <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"/>
    <ContentControl x:Name="SecondPane" Grid.Column="2" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+   <Border Grid.Row="1" Grid.ColumnSpan="3" Padding="12,8" Background="{DynamicResource MaterialDesign.Brush.Background}"
+           BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}">
+    <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/>
+     <Style.Triggers><DataTrigger Binding="{Binding Review.HasViewportReview}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+    </Style></Border.Style>
+    <Grid DataContext="{Binding Review}" AutomationProperties.AutomationId="ViewportReviewControls">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <TextBlock Text="{Binding ViewportReviewHint}" TextWrapping="Wrap" Margin="0,0,12,6"/>
+      <StackPanel>
+       <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers><DataTrigger Binding="{Binding IsViewportSection}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+       </Style></StackPanel.Style>
+       <DockPanel>
+        <ComboBox ItemsSource="{Binding SectionPlanes}" SelectedItem="{Binding ActiveSectionPlane}" DisplayMemberPath="Axis" Width="70" Margin="0,0,12,0"
+                  AutomationProperties.AutomationId="ViewportSectionAxis"/>
+        <CheckBox Content="{I18N {x:Static r:LangKeys.SectionReverse}}" IsChecked="{Binding SectionReverse}" Margin="0,0,12,0"/>
+        <TextBlock Text="{Binding SectionOffsetMm,StringFormat={}{0:F3} mm}" Width="110" VerticalAlignment="Center" DockPanel.Dock="Right"/>
+        <Slider Minimum="{Binding SectionMinimum}" Maximum="{Binding SectionMaximum}" Value="{Binding SectionOffsetMm,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                AutomationProperties.AutomationId="ViewportSectionOffset" VerticalAlignment="Center" MinWidth="120" Margin="0,0,12,0"/>
+       </DockPanel>
+       <Button Content="{I18N {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+      </StackPanel>
+      <StackPanel>
+       <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers><DataTrigger Binding="{Binding IsViewportMeasurement}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+       </Style></StackPanel.Style>
+       <TextBlock Text="{Binding MeasurementStatus}" TextWrapping="Wrap"/>
+       <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Rows}"><ItemsControl.ItemTemplate><DataTemplate>
+         <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Name}" Margin="0,0,12,3"/><TextBlock Text="{Binding Value}"/></StackPanel>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+       </ScrollViewer>
+      </StackPanel>
+     </StackPanel>
+     <Button Grid.Column="1" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding EndViewportReviewCommand}" VerticalAlignment="Top"
+             AutomationProperties.AutomationId="ViewportReviewDone"/>
+    </Grid>
+   </Border>
   </Grid>
 </UserControl>
