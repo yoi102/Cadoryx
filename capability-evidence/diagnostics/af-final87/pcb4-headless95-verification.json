@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "state": "ORIGINAL4_APP_HEADLESS_IMPORT_SAVE_REOPEN_VERIFIED_NOT_WINDOW",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-headless95-001\\qualification2.json",
+    "sha256": "22AD1B1330A0BCC02A447604EE9DF9AD1D35A5BA0EEC590C7362AA5B7BF60F04"
+  },
+  "input": {
+    "path": "G:\\proCache\\Cadoryx\\inputs\\af-pcb4-input-001\\ArduinoUnoRev3PCB (4).step",
+    "sha256": "965ACC5EF9A62F02E392FB6C053E1351725EA0E06384A627B50FCB5608CFB381"
+  },
+  "sourceDefinitions": 143,
+  "sourceAssemblyDefinitions": 113,
+  "sourcePartDefinitions": 30,
+  "sourceUniqueComponentReferences": 142,
+  "sourceFreeRoots": 55,
+  "expandedGeometryInstances": 95,
+  "appDefinitionsIncludingWrapper": 144,
+  "allNativeLeafTopologyMatched": true,
+  "allNativeWorldMatricesMatched": true,
+  "worldMatrixTolerance": 1e-07,
+  "allSceneValuesSurvivedArchiveReopen": true,
+  "assetLeasesAfterClose": 0,
+  "diskManagedSdkCount": 13,
+  "actualNativeCount": 62,
+  "nativeBridgeSha256": "C06EF3495A20F7AAB11753876EFD716AA6C2606F5AFC2E88E0D10871FC1F9CC4",
+  "applicationWindowAccepted": false,
+  "fullFormatFidelity": false,
+  "AFComplete": false,
+  "previousFixtureCorrection": "89 parts/143 leaf instances was an invalid inference from root-only assembly and deduplicated visits; failed attempts retained, now compared to independent full native tree."
+}

@@ -33,7 +33,8 @@ public sealed class SerializedGeometryOccurrenceTests
             await new CadDocumentStorage().SaveAsync(snapshot,scene.Assets,path);
             var manifest=FormatEvolutionTests.Manifest(path);
             Assert.Equal("0.7.9",manifest.ApplicationVersion);
-            Assert.Equal(2,manifest.Sections.Single(s=>s.Kind=="geometry").SchemaVersion);
+            // Geometry v3 persists finite presentation bounds independently of the v1 occurrence table.
+            Assert.Equal(3,manifest.Sections.Single(s=>s.Kind=="geometry").SchemaVersion);
             var section=Assert.Single(manifest.Sections,s=>s.Kind==OccurrenceReferenceSectionStorage.Kind);
             Assert.Equal(1,section.SchemaVersion);Assert.True(section.Required);Assert.Equal("messagepack",section.Encoding);
             Assert.Contains(OccurrenceReferenceSectionStorage.Capability,manifest.RequiredCapabilities);

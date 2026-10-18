@@ -35,6 +35,7 @@ if($Mode -ceq 'Plan'){
 
 if($RootTakeoverPath){
  if($SdkReturnPath -or $SdkReturnSha256){throw 'Choose one resource handoff type'}
+ if(Test-Path -LiteralPath ([IO.Path]::ChangeExtension($RootTakeoverPath,'.returned.json'))){throw 'Root takeover was already returned; obtain a fresh handoff'}
  if($RootTakeoverSha256 -cnotmatch '^[0-9A-F]{64}$' -or
     (Get-FileHash -LiteralPath $RootTakeoverPath).Hash -cne $RootTakeoverSha256){throw 'Exact current root takeover required'}
  $takeover=Get-Content -LiteralPath $RootTakeoverPath -Raw|ConvertFrom-Json
@@ -59,6 +60,7 @@ if($jobs.Count){throw 'Build/native/application consumers are active; do not ove
 }
 function Assert-FunctionalLane {
  if($RootTakeoverPath){
+  if(Test-Path -LiteralPath ([IO.Path]::ChangeExtension($RootTakeoverPath,'.returned.json'))){throw 'Root takeover was already returned; obtain a fresh handoff'}
   if((Get-FileHash -LiteralPath $RootTakeoverPath).Hash -cne $RootTakeoverSha256 -or
      (Get-FileHash -LiteralPath $takeover.sdkTerminal.path).Hash -cne $takeover.sdkTerminal.sha256){throw 'Resource handoff changed'}
  }

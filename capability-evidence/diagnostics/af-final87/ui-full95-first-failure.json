@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "state": "RELEASE_FULL7514_TERMINAL_FAILED_NOT_AF_COMPLETE",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-full95-001\\qualification.json",
+    "sha256": "16E20A051DB940277E9A73C796B78DD3F53AB36C8751305605CE41BC07DFD4D7"
+  },
+  "discoveredPerConfiguration": 7538,
+  "executedRelease": 7514,
+  "passedRelease": 7482,
+  "failedRelease": 32,
+  "skippedRelease": 0,
+  "originalExact24Deferred": true,
+  "debugFull": "NOT RUN after Release failure",
+  "cause": "All32 stopped at obsolete geometry schema2 assertion; current codec is3. The subsequent added nonnull display override assertion was also incorrect and was removed in003; original conditions remain except literal2->3.",
+  "AFComplete": false
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "state": "BOTH54_BUILDS_AND204_FOCUSED_PASSED_NOT_FULL_AF",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-full95-003\\qualification.json",
+    "sha256": "F989986F48F8A6B56F846EE1210316F09552364B3AB2C8E00494C5115CF991BE"
+  },
+  "sourceDelta": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-full95-003\\source-delta.json",
+    "sha256": "58947A3B1EEF22E5194E5AFBAEE7A8CC956DD6F2DFF6D54D653FA0CAB9C2A7F4"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "discovered": 7538,
+      "passed": 204,
+      "failed": 0,
+      "skipped": 0,
+      "original32FailuresAllPassed": true,
+      "previousFeedback68Preserved": true,
+      "definitionExecutionEntryStorageMatched": true,
+      "actualNative62": true,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-full95-003\\StorageFeedback1\\Release\\targeted.trx",
+        "sha256": "1327E4068DF0A6310BC28CFD9969B71FE4E9741BDD815120EA3637CAD78762AA"
+      },
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-full95-003\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "DAF1AC1D11758002674984C3D577F16672FFB6B0DD657A0E0EC585D082244C24"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "discovered": 7538,
+      "passed": 204,
+      "failed": 0,
+      "skipped": 0,
+      "original32FailuresAllPassed": true,
+      "previousFeedback68Preserved": true,
+      "definitionExecutionEntryStorageMatched": true,
+      "actualNative62": true,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-full95-003\\StorageFeedback1\\Debug\\targeted.trx",
+        "sha256": "8FF87BB1849D1F203F703D34A70C8EE3FF41FCC48C5A356FB92E718A8308C79E"
+      },
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-full95-003\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "59BDDA6A50BFBCB1F68FDB78DFDA6731223DD25E29F3C0D6002B0B863D5EC35B"
+      }
+    }
+  ],
+  "allOriginal32FailureCasesNowPassed": true,
+  "previousFeedback68Preserved": true,
+  "full7514Both": "NOT RUN on corrected003;001 Release Failed7482/32,Debug not run",
+  "originalExact24Deferred": true,
+  "sourceCorrection": "Only obsolete geometry schema literal2->3 plus comment; all other original test statements and production source unchanged from001.",
+  "headlessOriginal4": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\capability-evidence\\diagnostics\\af-final87\\pcb4-headless95-verification.json",
+    "sha256": "C09B13AF958789578FF32D379D00CC8F8754D92E78467A1F859570AD92D1FC77"
+  },
+  "window": "NOT ACCEPTED; user operation interrupted original fixture, now process naturally absent. No agent input/close/kill.",
+  "newNativeCapping13": "SOURCE CONTRACT/ADAPTATION PLAN ONLY, not accepted API/package",
+  "resourceReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\ui-feedback-root-takeover-006.returned.json",
+    "sha256": "3D69FBC0452273B0A12AB622478843CF071A3636B061EEBB4BAD28A3565D8873"
+  },
+  "AFComplete": false
+}

@@ -15,7 +15,7 @@ python -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py verify --run-id
 
 ## 重作业交接与实际阶段
 
-2026-10-18 增加根已接回资源的入口：`-RootTakeoverPath <真实接管记录> -RootTakeoverSha256 <准确SHA256>`。它与旧`SdkReturnPath`互斥，要求`heavyOwner=root`、布尔` sdkBuildAllowed=false`及SDK最终返还文件摘要完全匹配。每条命令前重新核对资源记录与消费者；未返还SDK前持续有效，返还后不得复用。
+2026-10-18 增加根已接回资源的入口：`-RootTakeoverPath <真实接管记录> -RootTakeoverSha256 <准确SHA256>`。它与旧`SdkReturnPath`互斥，要求`heavyOwner=root`、布尔` sdkBuildAllowed=false`及SDK最终返还文件摘要完全匹配。每条命令前重新核对资源记录与消费者；未返还SDK前持续有效。交还时另外保留同名 `.returned.json` 回执（例如 `takeover-006.json` 对应 `takeover-006.returned.json`），原租约字节不改；主入口在初始预检及每条命令前拒绝已返还租约，之后必须接收新交接记录。
 
 用户正在操作独立旧候选时，可通过`-PreserveUserDesktopPaths <准确exe路径>`明确保留它；当前构建目录内的活跃应用始终拒绝。仅允许来自devenv的空闲MSBuild复用节点，采样出现CPU工作即停止。入口不关闭、激活或输入这些窗口，记录独立消费者路径/哈希；此模式仅运行功能构建与回归，不能宣称性能独占或桌面验收。其他编译、原生、testhost和OcctSharp重作业继续互斥。
 
