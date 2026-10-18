@@ -1,5 +1,9 @@
 # 当前状态
 
+2026-10-18 当前96.3终态：[独立完整检查点](../capability-evidence/diagnostics/af-final87/native96-full-pcb-f4-checkpoint.json)已核对54项目双配置零警告/错误，Release/Debug完整适用回归各 **7536/7536**、零失败/跳过，原7538发现完整保留并新增22项；仅原精确24项延期。TRX定义/执行/入口/storage、实际62模块、13托管及应用/测试共享载荷均核对。原始PCB四号文件在96.3下无窗口导入、保存重开通过：143源定义/30零件/95展开实例，应用144定义，逐实例名称/源entry/world矩阵及全部重开场景值保持，资产0。F4三消费者双配置构建及每配置5原材料、15声明单位几何、4匹配分类、3数值控制通过；四个明确新作者尺度各11场景快照、每快照5个世界BRep逐字节保持，撤销/重做/XBF通过。这些不证明真实画面、声明与几何的物理单位对应、旧unknown文件恢复或外部完整互操作。三个run已按各自窄范围Complete Passed；**A–F仍未完成**。旧方程/启停API隐式Redraw缺口仍在，SDK继续source/light，根持007；未操作桌面或旧artifacts。清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除。用户状态栏改动保持。
+
+以下按时间保留此前快照；“正在运行”“尚未编译”等描述仅对应各自记录时点。
+
 2026-10-18 96.3应用接入：[独立检查点](../capability-evidence/diagnostics/af-final87/native-capping96-integration-checkpoint.json)确认14包/13托管/62原生准确身份，54项目双配置均零警告错误；各发现7560项，原7538保留并新增22个剖切应用用例，两配置专项各226通过（原204完整保留）。六源适配、准确依赖和31锁已同步回仓库；业务组合、diffuse同步、重画及完整aspect恢复放在Cadoryx。每配置7536项的完整适用回归已启动，不能写为通过；实际Viewer/每setter恢复、UI字段与缓存一致性、窗口/性能/交换及完整A–F仍待验。007资源由根持有，SDK只source/light；未操作桌面、未访问或删除旧artifacts，用户状态栏改动保留。
 
 2026-10-18 SDK96.3生成阶段：[根独立接收记录](../capability-evidence/diagnostics/af-final87/sdk-native96-3-generator-reception.json)核对Release/Debug各535通过、原532名称/次数及TRX定义/执行/入口/storage；两轮441文件清单和完整28,842稳定ID数组相同，对95清单5项摘要变化、436项不变。本次只重核元数据和命令日志摘要，没有重哈希编译DLL、生成文件或完整源码载荷，也没有运行原生。native/managed/Runtime及14包资格尚未接收；应用仍95，适配补丁未应用/编译，SDK继续持有重资源，A–F未完成。

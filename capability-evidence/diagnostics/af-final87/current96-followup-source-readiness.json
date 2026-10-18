@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "state": "CURRENT96_FOLLOWUP_SOURCES_READY_APPLICATION_FULL_RUNNING",
+  "parentApplicationPreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\preparation.json",
+    "sha256": "DCFBE60FADEF0E920906BE3E979732C9DBA439CFB0CE5584192064DFCD2C5213"
+  },
+  "pcb4Source": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-headless96-001\\source-preparation.json",
+    "sha256": "CF884FEF12F99F906520D73931B1AFB8CE65DC39675876B8397999A4212475EB"
+  },
+  "pcb4Compiled": false,
+  "pcb4NativeRun": false,
+  "f4Source": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit96-001\\preparation2.json",
+    "sha256": "705B0EA1A3347F1503B7476E95A8D5514D4AEB09938A80126811777221EE57DF"
+  },
+  "f4Readiness": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit96-001\\readiness.json",
+    "sha256": "C4CFD68D024B7EE4ADBCC36FA9626E985657206A76631AEDF8A7F29A447FC3D0"
+  },
+  "f4Compiled": false,
+  "f4NativeRun": false,
+  "f4ExternalRun": false,
+  "physicalUnitCorrespondenceProved": false,
+  "windowObserverSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-viewport96-source-001\\preparation.json",
+    "sha256": "A14B14E2E8A9F7C7C7F2FF9C7491355D1F8E4E8EE2B9B5E04133708B320E2C6A"
+  },
+  "windowObserverSourceOnlyQualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-viewport96-source-001\\qualification.json",
+    "sha256": "1D718DA27D1E0FD3BB6863CB9219327834A2BEDBEDC72140E57788D15D327A93"
+  },
+  "windowObserverCompiled": false,
+  "windowObserved": false,
+  "raySourceReview": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-ray-source-001\\reception.json",
+    "sha256": "6FEC0FB5260315594B19B0C6A3D22DD31A1D3E543A1F518746558802734302E4"
+  },
+  "raySourceOnlyQualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-ray-source-001\\qualification.json",
+    "sha256": "3237ADC5556E9C4BC75A85821AF0D4978007932F497DAC7C80DB9D51B1A9897E"
+  },
+  "rayGeneratorSourceScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\native-ray-generator-source-001.json",
+    "sha256": "BF50D1591DEA745F5D66BEA436704B41E70754A0E94E234DBCF8D46F588EBECB"
+  },
+  "newPublicRayOwner": false,
+  "newSdkPackage": false,
+  "resourceOwner": "root007",
+  "sdkHeavyAllowed": false,
+  "desktopInput": false,
+  "oldArtifactsAccessed": false,
+  "cleanupApply": false,
+  "AFComplete": false
+}

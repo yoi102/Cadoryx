@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "state": "CURRENT96_3_FULL_PCB4_F4_NARROW_SCOPES_COMPLETED",
+  "package": "8.0.1-preview.96.native-api.3",
+  "abi": "1.128",
+  "bridge": "0.144.0",
+  "fullRegression": {
+    "Release": 7536,
+    "Debug": 7536,
+    "failed": 0,
+    "skipped": 0,
+    "original24DeferredNotPassed": true,
+    "discoveryEach": 7560,
+    "original7538Preserved": true,
+    "newTransactionCases": 22
+  },
+  "pcb": {
+    "sourceDefinitions": 143,
+    "sourceAssemblies": 113,
+    "partDefinitions": 30,
+    "expandedInstances": 95,
+    "appDefinitions": 144,
+    "assetsAfterClose": 0,
+    "worldMatrixTolerance": 1e-07,
+    "desktop": "NOT RUN",
+    "fullFidelity": false
+  },
+  "f4": {
+    "configurations": [
+      "Release",
+      "Debug"
+    ],
+    "rawControlsEach": 5,
+    "declaredControlsEach": 15,
+    "matchingChecksEach": 4,
+    "numericalChecksEach": 3,
+    "scales": [
+      1e-06,
+      0.001,
+      0.0254,
+      1
+    ],
+    "snapshotsEachScale": 11,
+    "worldBrepsEachSnapshot": 5,
+    "physicalUnitCorrespondence": false,
+    "historicalUnknownRestored": false,
+    "externalRoundtrip": "NOT RUN"
+  },
+  "audit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\postfull-independent-verification1.json",
+    "sha256": "D885B2B943D87ECF897416ED45F5F7B86A1696E18C93A32B22050984E85E7F26"
+  },
+  "qualifications": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\qualification-final1.json",
+      "sha256": "78F27596CE128AD843380566BA98A59ABDDC42024A7657203BF75C0A5DD9E3C6"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-headless96-001\\qualification-final1.json",
+      "sha256": "F5AF83F9C6FE11CE0BF85D1B3EDAA9C370AFEF11A3CF1711F05E0DF819C8954C"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-unit96-001\\qualification-final1.json",
+      "sha256": "E2B3E9811A4769CDF27F7502289CB89309AD4B2C345AE0C525BC97AA3645346D"
+    }
+  ],
+  "registries": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-cap96-integration-001.json",
+      "sha256": "22F7440A8782FB92554E2E512FBC1C36CD94F6B66B4D857F43581C242AAE587F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-pcb4-headless96-001.json",
+      "sha256": "D1F6746B130B9DD374B4DAE1614642F00464F72C7EE380DA148838819AECE891"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-f4-unit96-001.json",
+      "sha256": "2EBF6E274A9C233FC919DEDD483B8E84BD64D85246078BAEEACA159C0E54FEC8"
+    }
+  ],
+  "cleanup": {
+    "state": "REFUSED_AT_MANUAL_LOCK_BEFORE_SCAN",
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\retention-plan-final1.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "deleted": 0
+  },
+  "preservedUserStatusBar": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\Cadoryx.wpf\\Views\\MainStatusBarView.xaml",
+    "sha256": "41F81F57990541085FAFE72D1F7D81EC3AC47D0CB76F4D42C8929AC9909BE154"
+  },
+  "legacyClipImplicitRedrawUnresolved": true,
+  "desktopInput": false,
+  "oldArtifactsAccessed": false,
+  "AFComplete": false
+}

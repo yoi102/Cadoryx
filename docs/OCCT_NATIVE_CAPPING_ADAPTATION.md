@@ -1,6 +1,12 @@
 # 剖面填充的原生接口适配方案
 
+2026-10-18 当前96.3终态：[独立完整检查点](../capability-evidence/diagnostics/af-final87/native96-full-pcb-f4-checkpoint.json)已核对54项目双配置零警告/错误，Release/Debug完整适用回归各 **7536/7536**、零失败/跳过，原7538发现完整保留并新增22项；仅原精确24项延期。TRX定义/执行/入口/storage、实际62模块、13托管及应用/测试共享载荷均核对。原始PCB四号文件在96.3下无窗口导入、保存重开通过：143源定义/30零件/95展开实例，应用144定义，逐实例名称/源entry/world矩阵及全部重开场景值保持，资产0。F4三消费者双配置构建及每配置5原材料、15声明单位几何、4匹配分类、3数值控制通过；四个明确新作者尺度各11场景快照、每快照5个世界BRep逐字节保持，撤销/重做/XBF通过。这些不证明真实画面、声明与几何的物理单位对应、旧unknown文件恢复或外部完整互操作。三个run已按各自窄范围Complete Passed；**A–F仍未完成**。旧方程/启停API隐式Redraw缺口仍在，SDK继续source/light，根持007；未操作桌面或旧artifacts。清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除。用户状态栏改动保持。
+
+以下按时间保留此前快照；“正在运行”“尚未编译”等描述仅对应各自记录时点。
+
 2026-10-18。已独立接收 `8.0.1-preview.96.native-api.3`（ABI1.128/bridge0.144.0）的14个本地开发包及13托管/62原生完整清单，并以新的007交接记录接管资源。G盘候选1740源、54项目Release/Debug均零警告错误；两配置专项各226通过，原204项及新14方法/22用例实际发现/执行，TRX身份及实际62模块已核对。六源适配、准确依赖及31锁已同步回仓库；[接入检查点](../capability-evidence/diagnostics/af-final87/native-capping96-integration-checkpoint.json)。**每配置7536项的完整适用回归仍在进行；实际Viewer、原生每setter完整恢复、UI字段/缓存一致性及画面均未验收，A–F未完成。**
+
+当前整体重画边界已[通过冻结源码确认](../capability-evidence/diagnostics/af-final87/native-capping96-legacy-redraw-review.json)：旧`ViewerClipPlane.Update`和`SetEnabled`各自在native内部调用View.Redraw，且Equation/IsEnabled是last-success托管缓存。新13个封盖操作没有隐式重画，但完整SetSections仍可能在方程/启停更新之间重画；此前“更新中途不重画”只描述了应用显式调用，不能当成整条流水线保证。假事务用例不覆盖这一原生边界，也没有观察中间像素。SDK正优先准备原始方程/启停getter/setter及所需值投影的维护源码合同，未生成、编译、打包或切换依赖；后续新候选再接入、验证。当前96.3窄范围通过不改写为失败，也不能扩大为完整UI/原生原子性。
 
 以下接入前源码记录和旧SDK失败保留原时点含义，不覆盖上面的当前编译/专项结果。原006已返还，不能复用；SDK目前source/light，根持有007，当前不操作桌面。
 
@@ -27,7 +33,7 @@ SDK继续持有ABI1.128/bridge0.144.0候选的重型资源；根尚未接收不�
 1. 先校验用户设置、映射枚举，并为所有将修改的旧clip显式 `Clone()`；从独立clone取得 `CappingAspect()` 和 `IsCapping()`，另保存equation/enabled及应用提交状态。现有原生owner的CappingAspect返回类型可空，应用须显式检查并在缺少aspect时中止准备。全部备份成功才修改活跃clip，getter中途失败时释放已取得的owner，不开始变更。
 2. 按应用策略调用 `SetCapping(false)`、`SetCappingColor`、`CappingMaterial`、材质的 `SetDiffuseColor`、`SetCappingMaterial`、`SetCappingHatch`、`SetCappingHatchOn/Off` 及最终 `SetCapping(bool)`。关闭填充可只关闭capping，继续保留用户颜色和花纹选择。
 3. UI希望颜色与diffuse一致，所以该同步明确留在Cadoryx。SDK不能自动同步，也不能隐含重画或成组提交。
-4. 全部clip更新成功后才提交应用设置，最后显式 `viewer.Redraw()`。更新中途不重画；这不等于原生操作天然原子。
+4. 全部clip更新成功后才提交应用设置，最后显式 `viewer.Redraw()`。这仅是Cadoryx及新13封盖动作的显式重画安排；旧Update/SetEnabled在内部重画，整体多平面流水线尚不能保证只在最后重画。其直接原生替换仍待后续准确合同与新候选。
 5. 任一步失败时显式 `SetCappingAspect(backupAspect)`、`SetCapping(savedMode)`，再恢复equation/enabled及应用状态并显式Redraw。恢复aspect后不再调用颜色/材质setter，避免破坏其他已恢复字段。回滚再次失败必须保留原失败及恢复失败，标记视口需恢复；不能报告“状态未变”或继续提交成功。
 
 六种UI花纹须显式映射，不能把UI枚举0..5强转为原生枚举：

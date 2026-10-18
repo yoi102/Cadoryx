@@ -1,5 +1,9 @@
 # A–F 全量实施跟踪
 
+2026-10-18 当前96.3终态：[独立完整检查点](../capability-evidence/diagnostics/af-final87/native96-full-pcb-f4-checkpoint.json)已核对54项目双配置零警告/错误，Release/Debug完整适用回归各 **7536/7536**、零失败/跳过，原7538发现完整保留并新增22项；仅原精确24项延期。TRX定义/执行/入口/storage、实际62模块、13托管及应用/测试共享载荷均核对。原始PCB四号文件在96.3下无窗口导入、保存重开通过：143源定义/30零件/95展开实例，应用144定义，逐实例名称/源entry/world矩阵及全部重开场景值保持，资产0。F4三消费者双配置构建及每配置5原材料、15声明单位几何、4匹配分类、3数值控制通过；四个明确新作者尺度各11场景快照、每快照5个世界BRep逐字节保持，撤销/重做/XBF通过。这些不证明真实画面、声明与几何的物理单位对应、旧unknown文件恢复或外部完整互操作。三个run已按各自窄范围Complete Passed；**A–F仍未完成**。旧方程/启停API隐式Redraw缺口仍在，SDK继续source/light，根持007；未操作桌面或旧artifacts。清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除。用户状态栏改动保持。
+
+以下按时间保留此前快照；“正在运行”“尚未编译”等描述仅对应各自记录时点。
+
 2026-10-18 96.3应用接入：[独立检查点](../capability-evidence/diagnostics/af-final87/native-capping96-integration-checkpoint.json)确认14包/13托管/62原生准确身份，54项目双配置均零警告错误；各发现7560项，原7538保留并新增22个剖切应用用例，两配置专项各226通过（原204完整保留）。六源适配、准确依赖和31锁已同步回仓库；业务组合、diffuse同步、重画及完整aspect恢复放在Cadoryx。每配置7536项的完整适用回归已启动，不能写为通过；实际Viewer/每setter恢复、UI字段与缓存一致性、窗口/性能/交换及完整A–F仍待验。007资源由根持有，SDK只source/light；未操作桌面、未访问或删除旧artifacts，用户状态栏改动保留。
 
 2026-10-18 SDK96.3生成阶段：[根独立接收记录](../capability-evidence/diagnostics/af-final87/sdk-native96-3-generator-reception.json)核对Release/Debug各535通过、原532名称/次数及TRX定义/执行/入口/storage；两轮441文件清单和完整28,842稳定ID数组相同，对95清单5项摘要变化、436项不变。本次只重核元数据和命令日志摘要，没有重哈希编译DLL、生成文件或完整源码载荷，也没有运行原生。native/managed/Runtime及14包资格尚未接收；应用仍95，适配补丁未应用/编译，SDK继续持有重资源，A–F未完成。
@@ -36,7 +40,22 @@
 
 原模型005已[自然终态并独立审计](../capability-evidence/diagnostics/af-final87/direct-provider005-completed-failure-verification.json)：工程图 **4/8 FAIL**、工作区 **8/8 PASS**，各关闭资产0，实际62模块/HTTP及预算证据完整，2241重放引用保留，整体登记Completed Failed。比004工程图2/8推进两轮，仍未通过；[第5轮诊断](../capability-evidence/diagnostics/af-final87/direct-provider005-drawing-read-loop-analysis.json)发现完整CylinderFace原始选择已在模型上下文中，模型仍反复读取早期页面，没有创建要求的孔表。准备澄清completeSourceItems里的真实完整选择与分页位置提示，尚无新修订编译或模型通过。原模型已卸载恢复初始loaded0，fresh consumer0后正式返还。加载键修正和首次CLI失败[分别保留](../capability-evidence/diagnostics/af-final87/direct-provider005-load-and-start-verification.json)；下方只读就绪段为加载前历史记录。
 
-## 现在做到哪里
+## 当前接续状态（2026-10-18）
+
+以下以96.3新候选为准；源码准备、SDK窄资格、应用专项、完整回归及实际窗口分别记录。
+
+| 范围 | 已取得的证据 | 剩余工作 |
+|---|---|---|
+| SDK与剖切适配 | 已独立接收96.3的14包/13托管/62原生，ABI1.128/bridge0.144.0；54项目双配置零警告错误，各发现7560，原7538保留；专项各226通过，原204及新22实际执行 | 当前完整适用回归两配置各7536通过，只延期原精确24；真实Viewer/每setter恢复、UI字段与提交缓存、分屏一致性及画面未验 |
+| 原始PCB四号文件 | 95候选已独立证明143定义=113装配+30零件、95展开几何实例，逐零件拓扑计数/实例名称和world矩阵、原生保存重开通过 | 96的原探针已重新编译并通过无窗口144/30/95保存重开；实际模型presentation的画面仍未验，不能以计数代替显示 |
+| 退出与视口交互 | 退出统一列表、Box独立移动、XYZ剖切/抓手/填充、三类测量等已接入；当前新窗口观察器改为读真实native capping/material/diffuse/hatch，避免读取已移除的缓存DTO | 观察器仅源码/摘要检查，未编译或运行；用户仍在操作键鼠，不开窗口或发送输入 |
+| F4单位与交换 | 96准确签名已包含单位setter和整实体复制变换；3个NuGet-only消费者源码已冻结，原材料门禁保持 | 当前双配置各5原材料、15几何、4匹配、3数值及四尺度单位事务/11快照已通过；旧unknown/PMI损失不改写，尚无物理单位对应或完整互操作证明 |
+| 后续原生API迁移 | 已独立接收16输入的Ray只读审查，确认96没有独立ShapeIntersector公开owner；单face22签名也缺可用构造 | SDK只做可复用维护生成器源码/合同准备，不做生成、编译或包；当前应用保留原Ray调用，不能凭缺失API改写 |
+| 性能、模型与其余A–F | 原预算、提示、断言和延期策略保持；模型005工程图4/8失败/工作区8/8通过是历史实际结果 | MiniPC3的6482ms目标/两次打开/2×20生命周期、当前模型重验、D6/From及B/C/E完整行为、工程图/交换和全部窗口仍须验收。G暂缓 |
+
+[后续输入与未运行边界](../capability-evidence/diagnostics/af-final87/current96-followup-source-readiness.json)。当前root持有007，SDK只能source/light；旧artifacts手动锁保持，不扫描、重建或清理。下面保留前期基线的真实结果，包含仍未解决的失败，不把它们当成96当前完整资格。
+
+## 前期完整基线与模型结果（保留原时点）
 
 | 工作 | 当前实际结果 | 还差什么 |
 |---|---|---|

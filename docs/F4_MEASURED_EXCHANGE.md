@@ -1,5 +1,11 @@
 # F4 交换实测与外部往返记录
 
+2026-10-18 当前96.3终态：[独立完整检查点](../capability-evidence/diagnostics/af-final87/native96-full-pcb-f4-checkpoint.json)已核对54项目双配置零警告/错误，Release/Debug完整适用回归各 **7536/7536**、零失败/跳过，原7538发现完整保留并新增22项；仅原精确24项延期。TRX定义/执行/入口/storage、实际62模块、13托管及应用/测试共享载荷均核对。原始PCB四号文件在96.3下无窗口导入、保存重开通过：143源定义/30零件/95展开实例，应用144定义，逐实例名称/源entry/world矩阵及全部重开场景值保持，资产0。F4三消费者双配置构建及每配置5原材料、15声明单位几何、4匹配分类、3数值控制通过；四个明确新作者尺度各11场景快照、每快照5个世界BRep逐字节保持，撤销/重做/XBF通过。这些不证明真实画面、声明与几何的物理单位对应、旧unknown文件恢复或外部完整互操作。三个run已按各自窄范围Complete Passed；**A–F仍未完成**。旧方程/启停API隐式Redraw缺口仍在，SDK继续source/light，根持007；未操作桌面或旧artifacts。清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除。用户状态栏改动保持。
+
+以下按时间保留此前快照；“正在运行”“尚未编译”等描述仅对应各自记录时点。
+
+2026-10-18 当前接续：[96后续源码记录](../capability-evidence/diagnostics/af-final87/current96-followup-source-readiness.json)已冻结3个NuGet-only消费者源码，精确绑定已接收96.3，所需SetLengthUnit/ShapeValueTransforms签名在认证元数据中确认。两份既有模板及原Program/MaterialComparison/项目源逐字节保持；15几何/4匹配/3数值控制、显式单位事务均未编译/运行，执行器要求当前应用双配置完整终态及新的实际空闲。历史原unknown源尚未找到于保留G输入；若重新make，必须明确标为新夹具，不能伪装成旧字节恢复或改写旧unknown/PMI损失。声明与物理单位对应、外部往返及完整F4仍未证明；以下为此前各时点记录。
+
 2026-10-16 [联合Main/Cold源码独立接收](../capability-evidence/diagnostics/af-final87/sdk-unit-shape-copy-main-cold-source-reception.json)已核对3713份canonical archive来源与u7/u8全部7448实际文件，3724/3724清单相同，两既有overlay及7原Runtime/4新增测试来源逐字节保持，无额外文件或联接。本次只接收源码，没有生成/编译/原生/Runtime/新包或生产切换资格；身份仍UNASSIGNED。旧u5/u6及冻结93重叠核对仍保留其原收据范围。先完成Provider005原模型复验，再另立联合SDK完整范围，F4消费者实际运行仍在后面。
 
 2026-10-16 [消费者第二版源码复核](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source2-verification.json)根据SDK只读审查修正四处：每次、每个方向的Cut都使用两份新的独立几何副本，归一化基线不进入Boolean，源与基线BRep均前后核对；自由根非identity直接NotComparable，不猜绝对world位置；实际相对/绝对收敛估计保留，未收敛或跨阈值为NotComparable，估计不当作几何误差严谨上界；新copy加入持有列表失败即释放。增加反序配对控制至15个几何控制，另有4个匹配分类/3个数值筛查检查，**均NOT RUN**；placed-free-root和nested真实文档控制也未跑。新源码仅G盘冻结后语法零诊断，原001冻结初稿及审查发现保留，原`MaterialComparison.cs`字节保持。当前源码资格不是新API、数值或F4通过。

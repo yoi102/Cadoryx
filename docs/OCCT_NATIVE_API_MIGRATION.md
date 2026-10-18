@@ -1,8 +1,14 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+2026-10-18 当前96.3终态：[独立完整检查点](../capability-evidence/diagnostics/af-final87/native96-full-pcb-f4-checkpoint.json)已核对54项目双配置零警告/错误，Release/Debug完整适用回归各 **7536/7536**、零失败/跳过，原7538发现完整保留并新增22项；仅原精确24项延期。TRX定义/执行/入口/storage、实际62模块、13托管及应用/测试共享载荷均核对。原始PCB四号文件在96.3下无窗口导入、保存重开通过：143源定义/30零件/95展开实例，应用144定义，逐实例名称/源entry/world矩阵及全部重开场景值保持，资产0。F4三消费者双配置构建及每配置5原材料、15声明单位几何、4匹配分类、3数值控制通过；四个明确新作者尺度各11场景快照、每快照5个世界BRep逐字节保持，撤销/重做/XBF通过。这些不证明真实画面、声明与几何的物理单位对应、旧unknown文件恢复或外部完整互操作。三个run已按各自窄范围Complete Passed；**A–F仍未完成**。旧方程/启停API隐式Redraw缺口仍在，SDK继续source/light，根持007；未操作桌面或旧artifacts。清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除。用户状态栏改动保持。
+
+以下按时间保留此前快照；“正在运行”“尚未编译”等描述仅对应各自记录时点。
+
 2026-10-18：根据用户在 OcctSharp 会话的新要求，后续 SDK 保持 C++ 原生 API 粒度及语义；业务规则、组合建模与显示策略放在 Cadoryx。必要的跨语言类型转换、异常、所有权及生命周期安全仍须保留。维护生成器，不手改生成产物，不在应用增加 OCCT P/Invoke。
 
 当前已独立接收并接入 `8.0.1-preview.96.native-api.3`，95旧包保持不可变。首组封盖已使用13个独立原生操作，组合顺序、diffuse同步、重画与完整aspect恢复放在Cadoryx；没有增加应用OCCT P/Invoke。54项目双配置编译零警告错误，专项各226通过；[接入检查点](../capability-evidence/diagnostics/af-final87/native-capping96-integration-checkpoint.json)仍将完整适用回归列为进行中，真实Viewer/原生回滚和画面未验。其他族的准确替换签名、所有权及参数语义继续由SDK对照C++声明逐族确认，不能据此声明全库迁移完成。
+
+[整体流水线的旧重画边界](../capability-evidence/diagnostics/af-final87/native-capping96-legacy-redraw-review.json)已确认：原Update/SetEnabled仍隐式Redraw并缓存最后成功状态；首13封盖动作无重画不代表它们也已迁移。下一优先项为活跃parent-bound clip的原始SetEquation/GetEquation/SetOn/IsOn及所需四double值投影，SDK仅做维护源码/准确合同，不生成或切包。
 
 首组[剖面填充适配和剩余测试范围](OCCT_NATIVE_CAPPING_ADAPTATION.md)包括Clone/SetCappingAspect及独立颜色、材质、花纹和开关；22个应用用例的fake事务通过不能代替真实原生状态、所有权和UI原子性验证。
 
@@ -59,6 +65,8 @@
 | `XdeDocument` | 7 | `Create`, `Open`, `ReadExchange` | [Cadoryx.Kernel.Occt/OcctGeometryBridge.cs:152](../Cadoryx.Kernel.Occt/OcctGeometryBridge.cs#L152) |
 
 ## 先适配的边界
+
+96.3后续Ray只读审查的[独立16输入接收](../capability-evidence/diagnostics/af-final87/current96-followup-source-readiness.json)确认：ShapeIntersector的13个isEmitted声明目前只由recipe消费，没有公开的独立可变owner。单face `IntCurvesFaceIntersector`有22公开签名，但构造仍EL003，不能调用不存在的Create/Load/Face；唯一producer是共享同一Value的Clone，不能当独立算法副本。原生形体求交逐命中是Pnt/U/V/W/State/Transition/Face七个查询；Perform内的原生排序及Load追加语义须保留，不能暗中清空或以FaceOrdinal替代真实face身份。SDK下一步只准备可复用维护生成器源码与准确合同，尚无新生成/编译/包或应用替换资格；root007持有完整回归等重资源。
 
 - 旧95的`ViewerClipPlane.SetCapping`组合开关、颜色及花纹；当前已在Cadoryx按明确顺序调用独立原生setter，保留应用提交缓存、完整aspect恢复及clip复用。不要仅改名后继续隐藏多步操作。
 - 点测量的Ray查询、真实顶点、面信息和变换需要明确返回值所有权、截面裁剪域、命中排序及坐标空间。安全复制返回值不等于业务组合。

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "state": "LEGACY_CLIP_PIPELINE_IMPLICIT_REDRAW_CONFIRMED_SOURCE_REVIEW",
+  "sourceReview": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\legacy-clip-redraw-review1.json",
+    "sha256": "BDBAC62D87D6C49A680872370E1BEF29F5927FF8E96260A820142F68275CD0E0"
+  },
+  "futureSourceScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\clip-equation-state-generator-source-001.json",
+    "sha256": "EE820A5F3B5A668A332D3BA8ED239F3C5970D2EF5E668EB596573C83AAF242E0"
+  },
+  "legacyUpdateRedraw": true,
+  "legacySetEnabledRedraw": true,
+  "legacyEquationEnabledCaches": true,
+  "new13CappingQualificationInvalidated": false,
+  "wholeSetSectionsSingleRedrawProved": false,
+  "wholeUiNativeAtomicityProved": false,
+  "observedIntermediatePixels": false,
+  "newGenerationBuildNativeRun": false,
+  "currentPackageUnchanged": true,
+  "AFComplete": false
+}
