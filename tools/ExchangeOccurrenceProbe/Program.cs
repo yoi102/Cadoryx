@@ -1,10 +1,11 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using OcctSharp;
 using OcctSharp.XdeMetadataWorkspaces;
 
-if(args.Length<2)throw new ArgumentException("make new-directory | inspect new-output.json input.xbf|input.step [...] | compare-material new-output.json source returned | material-controls new-output.json new-directory");
+if(args.Length<2)throw new ArgumentException("make new-directory | inspect new-output.json input.xbf|input.step [...] | compare-material new-output.json source returned | material-controls new-output.json new-directory | compare-declared-material new-output.json source returned new-evidence-directory | declared-material-controls new-output.json new-directory | export-step new-output.json source.xbf new-output.step");
 static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 static void Require(bool condition,string message){if(!condition)throw new InvalidDataException(message);}
 static double[] Matrix(TopLocLocation location)
@@ -162,10 +163,37 @@ else if(args[0]=="material-controls")
     Require(args.Length==3,"material-controls new-output.json new-directory");
     Write(Path.GetFullPath(args[1]),MaterialComparison.RunControls(Path.GetFullPath(args[2])));
 }
+else if(args[0]=="compare-declared-material")
+{
+    Require(args.Length==5,"compare-declared-material new-output.json source.xbf|step returned.xbf|step new-evidence-directory");
+    string left=Path.GetFullPath(args[2]),right=Path.GetFullPath(args[3]);
+    Write(Path.GetFullPath(args[1]),new{left=new{path=left,sha256=Hash(left)},right=new{path=right,sha256=Hash(right)},
+        report=DeclaredUnitMaterialComparison.Compare(left,right,Path.GetFullPath(args[4]))});
+}
+else if(args[0]=="declared-material-controls")
+{
+    Require(args.Length==3,"declared-material-controls new-output.json new-directory");
+    Write(Path.GetFullPath(args[1]),DeclaredUnitMaterialComparison.RunSyntheticControls(Path.GetFullPath(args[2])));
+}
+else if(args[0]=="export-step")
+{
+    Require(args.Length==4,"export-step new-output.json source.xbf new-output.step");
+    string source=Path.GetFullPath(args[2]),target=Path.GetFullPath(args[3]),output=Path.GetFullPath(args[1]);
+    Require(Path.GetExtension(source).Equals(".xbf",StringComparison.OrdinalIgnoreCase),"An existing XBF document is required");
+    Require(Path.GetExtension(target).Equals(".step",StringComparison.OrdinalIgnoreCase),"A new STEP output is required");
+    Require(!File.Exists(target)&&!Directory.Exists(target)&&!File.Exists(output)&&!Directory.Exists(output),"Preserve existing outputs");
+    string sourceHash=Hash(source);
+    using var document=XdeDocument.Open(source);
+    document.WriteStep(target,new XdeStepWriteOptions(WriteGdt:true,Schema:XdeStepSchema.Ap242));
+    Require(Hash(source)==sourceHash,"Source XBF bytes changed during export");
+    using var exported=XdeDocument.ReadStep(target,new XdeStepReadOptions(ReadGdt:true));
+    Write(output,new{source=Observe(document,source),exported=Observe(exported,target),
+        physicalUnitCorrespondenceProved=false,fullInteroperabilityAccepted=false});
+}
 else throw new ArgumentException("Unknown probe action");
 static void Write(string output,object records)
 {
     var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
         .Select(m=>new{path=m.FileName,sha256=Hash(m.FileName)}).OrderBy(m=>m.path).ToArray();
-    using var file=new FileStream(output,FileMode.CreateNew,FileAccess.Write);JsonSerializer.Serialize(file,new{runtime=OcctRuntime.Info,nativeModules=native,records},new JsonSerializerOptions{WriteIndented=true});
+    using var file=new FileStream(output,FileMode.CreateNew,FileAccess.Write);JsonSerializer.Serialize(file,new{runtime=OcctRuntime.Info,nativeModules=native,records},new JsonSerializerOptions{WriteIndented=true,NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals});
 }

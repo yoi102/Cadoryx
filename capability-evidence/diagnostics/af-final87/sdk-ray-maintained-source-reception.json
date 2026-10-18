@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-ray-maintained-source-001",
+  "outcome": "Passed",
+  "scope": "Source-only17 maintained inputs/archive and six baseline production bytes verified. Original363 owners/3239 operations/1097 supports preserved as exact arrays; add1 owner/15 native operations. No generation, compilation, native testing, public API or package qualification.",
+  "sourceCommit": "804db8d5bfdae0d7afcc21a8544b295b1ebd045a",
+  "preparation": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\native-ray-generator-source1\\preparation.json",
+    "sha256": "2CE95A789AA8417F191C3D9D3BCFBA8450BEA99DC0EAA16E7DE048BA5A59CFA9"
+  },
+  "retained": [
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\preparation.json",
+      "sha256": "2CE95A789AA8417F191C3D9D3BCFBA8450BEA99DC0EAA16E7DE048BA5A59CFA9"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\selected-source.zip",
+      "sha256": "CD810C2C43703C813E7F8C6A354330B26E7D1BAECEE68AF20FCF70679B0E52F4"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\source-manifest.json",
+      "sha256": "65F6B1D3570E4BDF9459BD63206EF419FE271EE8E70935DD0F15E281984FF858"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\config\\native-ray-source-contract.json",
+      "sha256": "C80D7258414A2B5EB697B7E384F4CD71507225ACA0BF1DD3909B543B42CD9E8E"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\OwnedValueOperationEmitter.cs",
+      "sha256": "5109E1040EFD57E0B81C1A7E6EECE43FDACF6B8CBF5EB7BD3F24F3C74862B35F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Reporting\\GeneratedDependencyClosure.cs",
+      "sha256": "6786C0D11E5481E4F37781AA7E65B3AB2370E4A43A5FEBFE975B739FBEC82961"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Transformation\\OwnedValueOperationContract.cs",
+      "sha256": "E0469584F97CDDFE9794E69C953B03898903D8C04C75285A380C05E40B8B4459"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Transformation\\owned-value-operation-contracts.json",
+      "sha256": "B870E0B38B9427E2C5007DF58C01CCB21129DE316D5BEDBE15B1CE8353531B7C"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\src\\OcctSharp.Native\\include\\OcctSharp.Native.Internal.hxx",
+      "sha256": "1CAD4E40C222E807870F8C055144B2C60A4949FBE4AE3796BF0F120FA3A5F668"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\src\\OcctSharp.Native\\src\\Runtime\\Shape.cpp",
+      "sha256": "15FE19DDDC02114B051808D29B6F32E2F2BC936134E754D3DCBB76A5CFD7B7FC"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\tests\\OcctSharp.Generator.Tests\\NativeRayOwnedOperationTests.cs",
+      "sha256": "C9A6BDC5066DC5A40C96E4FE6962D9DCB0513C04333F538F6CA2F195EBF4B777"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\OcctSharp\\tests\\OcctSharp.Runtime.Tests\\NativeRayOperationsRuntimeTests.cs",
+      "sha256": "5C580B1888E9FD73C1D9A7A13BC23233C591B64878499AEA3B1783EC694C824A"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\docs\\DECISIONS.md",
+      "sha256": "1B7A737F6A6972928477FF9CC324735BCDA05237E1E8C3757FE6068F4B15BC97"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\docs\\NATIVE_API_MIGRATION.md",
+      "sha256": "AB4C4F8A948CC53744F14F1E50A8F14C8FD4A4CCE499B6D3C4A9D6CA0372D06A"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\docs\\NATIVE_API_SOURCE_INVENTORY.json",
+      "sha256": "A4DA86EB3163D3813AEB985054BB71099B98F1DB188F7B2492DF91BC8D09680C"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\docs\\NATIVE_RAY_GENERATOR_SOURCE.md",
+      "sha256": "7E45797E03AB982B77DECAC4334628453A887AA57196CA23705FCBDFA1B5175F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\docs\\OWNERSHIP.md",
+      "sha256": "07471C746A8AE7A1CCB132716A9FCBE566C7EF7F964136DE22BBB9E96440AE32"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\docs\\STATUS.md",
+      "sha256": "2F716B6747D3CD0C87A2CB5C11F6BE45AE431FC0CB449BECBD365C0EE9241A59"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\docs\\TYPE_MAPPING.md",
+      "sha256": "5E8B1CB09258C416CC68C2AC0E3695C477C682775DF12D0F5F53AB9E8D132D9A"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\sources\\docs\\adr\\0157-generated-native-algorithm-topology-values.md",
+      "sha256": "C582371AA453186F6B950D64719940DC5BBEF2D53E6F6FC8C1B7715F11B42D81"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\vendor\\20",
+      "sha256": "12C7069E88F7B9FE5CBA3B50F6F1E373E006E0D76683C38EA7C58033B9FDC451"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\vendor\\21",
+      "sha256": "12C7069E88F7B9FE5CBA3B50F6F1E373E006E0D76683C38EA7C58033B9FDC451"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-ray-maintained-source-001\\vendor\\22",
+      "sha256": "E859FE6285A5771F545308CB7312FDC4E06F9C4DC033231DBDE56718E48ED403"
+    }
+  ],
+  "baselineProduction6Matched": true,
+  "originalOwners": 363,
+  "originalOperations": 3239,
+  "originalSupports": 1097,
+  "addedOwners": 1,
+  "addedOperations": 15,
+  "qualifiedCredit": 0,
+  "generation": "NOT RUN",
+  "native": "NOT RUN",
+  "packages": "UNCHANGED96.3",
+  "AFComplete": false,
+  "replay": {
+    "command": "Register fresh DirectPhysical source-only run. Recheck retained source archive/manifest, exact registry prefix and baseline96.3 source archive. This is not an execution grant; compiling requires fresh SDK resource scope.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-ray-maintained-source-001\\receive.py",
+        "sha256": "D078875071315ACC3A73DEC1FC193D9405110C0EF9928AD751072F5F6AD0772E"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\native-ray-generator-source-001.json",
+        "sha256": "BF50D1591DEA745F5D66BEA436704B41E70754A0E94E234DBCF8D46F588EBECB"
+      }
+    ]
+  }
+}

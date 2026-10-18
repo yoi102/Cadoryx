@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-clip-state-source-001",
+  "outcome": "Passed",
+  "scope": "Source-only22 maintained inputs; five templates/catalogue, four baseline production edits and XML-only legacy change verified. Live parent/thread/id native lookup5 and no explicit redraw/cache mutation in new templates. No generated C#/C++ compilation, native execution, working public API or new package/ABI qualification.",
+  "sourceCommit": "96d7f48c641ace21f4897b1dfd80e1205010c390",
+  "preparation": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\clip-state-generator-source1\\preparation.json",
+    "sha256": "87A58C99DB82F46933AB1424B0D815886BFCBCB220B39F394895963B1878C8AD"
+  },
+  "retained": [
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\preparation.json",
+      "sha256": "87A58C99DB82F46933AB1424B0D815886BFCBCB220B39F394895963B1878C8AD"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\selected-source.zip",
+      "sha256": "530BDED7D9ACD10A5B59A7973D2BB69CDCD626502C30CAAA9E2A3B2618D29439"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\source-manifest.json",
+      "sha256": "21001ADC2AB73191158054598A9DE4F9B25F07C9B2109D1B7E4D367BFDC017B9"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\InitialBindingEmitter.cs",
+      "sha256": "08607391A1AFF7A1D7417359AA5A04F001DAF0F7D8C246D3D909DD86D48BA203"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\ViewerClipStateSupportEmitter.cs",
+      "sha256": "1E8B761F30ED96997570DCB6DDBCFE574D8A9A2A20167A8E205BAA0FF5A3DE7D"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\clip-state-contract.json",
+      "sha256": "8FA619D57F9800F3D6C849EF4A35ED102040FE563E17683D60A18985E0D01175"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\clip-state-header.txt",
+      "sha256": "6F22F259C0A4F79CCFAB1C462889C657DCF5F83DA06F791825B250120ECEE538"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\clip-state-managed.txt",
+      "sha256": "0BA5038C2B3C63A5EB1BA74022FD10723166366F1D0723751E8473B02F1DC918"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\clip-state-native.txt",
+      "sha256": "D046174A3DC3CC404D3826B68A26C3402C51CD5A101565D995B6296664D3F644"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\clip-state-value-header.txt",
+      "sha256": "1A5252F07E892174ADDEEBE4C4FEAC2974739F1A0556480C7836B819646065EC"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Emission\\clip-state-value-managed.txt",
+      "sha256": "359AA00719679C1741A97BB69FCDAF01B857D6DB49E1BD5326AE97B3C2828393"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\OcctSharp.Generator.csproj",
+      "sha256": "394E263874C1D5A9FB94F2E8CDD503C3462F02059A0DD467A49676835112A1CF"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp.Generator\\Reporting\\GeneratedDependencyClosure.cs",
+      "sha256": "E8D691BE91B5D7D40C50D137CF90AE385156591668534B415C7DBFFE5A4ACECC"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\src\\OcctSharp\\ViewerClipPlane.cs",
+      "sha256": "81F72F0D027881C1953D3D002B128F337E72F666222F3540280C02A1C98FC36B"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\tests\\OcctSharp.Generator.Tests\\ViewerClipStateSupportTests.cs",
+      "sha256": "B900E37F8500107E7553046675CFF549DDA9F5026E5FFE5D762500D4F8589B2F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\tests\\OcctSharp.Runtime.Tests\\ViewerClipStatePublicContractTests.cs",
+      "sha256": "DAD0EDDF667E6B59B66EC1139AA7803857798552FD18E6D7A6DD86A84F4C5DBD"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\OcctSharp\\tools\\NativeClipStateChecks\\Checks.cpp",
+      "sha256": "05E77F4B7C13C882D31727558CBE1644201FF3D091E9FE2B8978C9D35CBF50C0"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\docs\\CLIP_EQUATION_STATE_GENERATOR_SOURCE.md",
+      "sha256": "8760EA253BC36632F0C7E727CD6895062590E981A4FB844536081B45970FCEF7"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\docs\\DECISIONS.md",
+      "sha256": "07E36F13EB9CE26D2EBCB6503A4E2778D23823E4214C9D2F9F852670202DF8DC"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\docs\\NATIVE_API_MIGRATION.md",
+      "sha256": "1810FB7487206FA705EAFCA9071E0322BA2CFC98A749FAFF97E39F705022462F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\docs\\NATIVE_API_SOURCE_INVENTORY.json",
+      "sha256": "F8F6459CBD5B64DB77632195F079A3FC7DE96459A471EF77CD352778ABF21DFF"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\docs\\OWNERSHIP.md",
+      "sha256": "3B04E3CA194BB333E1A9D0B689DCD139BBBCFD3E866B47B801E1777DA93C5991"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\docs\\STATUS.md",
+      "sha256": "554C5E0439BF71291B480AA3A3F5E73AC93B61FE989EE8AAF8F82491A135E6D2"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\docs\\TYPE_MAPPING.md",
+      "sha256": "B9694F83237311A135D7FE239908D85EB9FD2D5735F028E37F0ED25515630A3F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\sources\\docs\\adr\\0158-generated-live-clip-equation-state.md",
+      "sha256": "5CB22402A47260643C4430A60F73EDDCA22ECF5FB4692C312EE06ED0C3AE2232"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\vendor\\0-Graphic3d_ClipPlane.hxx",
+      "sha256": "B62304139F39D0B4F59ADBBF89819573D2E91CBFB75C9275628B6B3F2A73CF41"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\vendor\\1-Graphic3d_ClipPlane.hxx",
+      "sha256": "B62304139F39D0B4F59ADBBF89819573D2E91CBFB75C9275628B6B3F2A73CF41"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\vendor\\2-Graphic3d_ClipPlane.cxx",
+      "sha256": "F72919DBC4E81B014876CDE8F613EB00BB70549E56AADABA6F4A1CCF989B63FA"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-clip-state-source-001\\vendor\\3-Clipping.cpp",
+      "sha256": "5699C664AAF26E25E196E87A379201D12FBC4A7E33C95D0FAD161D77040D6BE4"
+    }
+  ],
+  "plannedPublicApi": [
+    "ViewerClipPlane.SetEquation(OcctSharp.Values.Plane)",
+    "ViewerClipPlane.SetEquation(OcctSharp.Values.Vector4d)",
+    "ViewerClipPlane.GetEquation()->OcctSharp.Values.Vector4d",
+    "ViewerClipPlane.SetOn(bool)",
+    "ViewerClipPlane.IsOn()->bool"
+  ],
+  "oldLegacyNativeBytesPreserved": true,
+  "legacyManagedCodeUnchangedXmlOnly": true,
+  "activeLookupTemplates": 5,
+  "generation": "NOT RUN",
+  "native": "NOT RUN",
+  "packages": "UNCHANGED96.3",
+  "qualifiedCredit": 0,
+  "AFComplete": false,
+  "replay": {
+    "command": "Register fresh DirectPhysical source-only run and compare frozen22 manifest/archive and96.3+Ray baseline. Execute no generated/native jobs without a new explicit SDK resource scope.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-clip-state-source-001\\receive.py",
+        "sha256": "2D085938D7B333524AB2ABD4F07AFA51CB09BCCD41809B5D986F68989B2653C8"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\clip-equation-state-generator-source-001.json",
+        "sha256": "EE820A5F3B5A668A332D3BA8ED239F3C5970D2EF5E668EB596573C83AAF242E0"
+      }
+    ]
+  }
+}

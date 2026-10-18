@@ -1,5 +1,10 @@
 # F4 交换实测与外部往返记录
 
+2026-10-18 新工具与外部往返检查点：`ExchangeOccurrenceProbe`已接入`compare-declared-material`、`declared-material-controls`和`export-step`，继承仓库精确SDK96.3；保留原材料比较和原模板字节。新独立G盘任务双配置均零警告/错误，实际5原材料+15声明单位控制、3个真实XBF对照及四尺度XBF→STEP五world实例条件材料匹配通过，见[工具验证](../capability-evidence/diagnostics/af-final87/f4-declared-document96-verification.json)。随后四个明确新作者样本实际经离屏FreeCAD1.1.3/OCCT7.8.1 LinkGroup往返，36命令退出0；两配置各对作者XBF/写出STEP→返回STEP共16段条件材料比较均5/5匹配，见[外部实测](../capability-evidence/diagnostics/af-final87/f4-four-unit-external96-verification.json)。返回PMI尺寸/公差/基准各1→0，真实丢失保留；不证明任意源物理单位、逐面身份或完整互操作。首轮001脚本计数异常在native前中止，已登记Failed，修正后另建002，不覆盖失败。两个新通过run已按窄范围Complete，清理Plan仍在手动锁处扫描前拒绝，0删除。
+
+SDK后续[Ray17维护输入](../capability-evidence/diagnostics/af-final87/sdk-ray-maintained-source-reception.json)和[活动剖切22维护输入](../capability-evidence/diagnostics/af-final87/sdk-clip-state-source-reception.json)已独立接收，均只有源码资格，未生成/编译/运行或新包。全部根重作业终态及fresh消费者0后，007已正式返还，SDK持新Ray+liveClip执行范围；根仅source/light，应用依赖仍96.3。用户状态栏改动保持，桌面未操作，A–F未完成。
+
+
 2026-10-18 当前96.3终态：[独立完整检查点](../capability-evidence/diagnostics/af-final87/native96-full-pcb-f4-checkpoint.json)已核对54项目双配置零警告/错误，Release/Debug完整适用回归各 **7536/7536**、零失败/跳过，原7538发现完整保留并新增22项；仅原精确24项延期。TRX定义/执行/入口/storage、实际62模块、13托管及应用/测试共享载荷均核对。原始PCB四号文件在96.3下无窗口导入、保存重开通过：143源定义/30零件/95展开实例，应用144定义，逐实例名称/源entry/world矩阵及全部重开场景值保持，资产0。F4三消费者双配置构建及每配置5原材料、15声明单位几何、4匹配分类、3数值控制通过；四个明确新作者尺度各11场景快照、每快照5个世界BRep逐字节保持，撤销/重做/XBF通过。这些不证明真实画面、声明与几何的物理单位对应、旧unknown文件恢复或外部完整互操作。三个run已按各自窄范围Complete Passed；**A–F仍未完成**。旧方程/启停API隐式Redraw缺口仍在，SDK继续source/light，根持007；未操作桌面或旧artifacts。清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除。用户状态栏改动保持。
 
 以下按时间保留此前快照；“正在运行”“尚未编译”等描述仅对应各自记录时点。

@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "runId": "af-f4-document96-002",
+  "outcome": "Passed",
+  "scope": "New ExchangeOccurrenceProbe declared-unit controls and real XBF/exportedSTEP conditional comparisons only. R/D zero-warning builds,each original5+15 controls,3 real-document cases,four scales each five world leaves match by two-directed Boolean material matching. No external CAD,arbitrary physical-unit or persistent face/PMI equivalence.",
+  "rows": [
+    {
+      "configuration": "Release",
+      "metersPerUnit": 1e-06,
+      "readbackMetersPerUnit": 0.001,
+      "instances": 5,
+      "status": "WithinTolerance",
+      "report": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Release\\0.000001-comparison.json",
+        "sha256": "94BBB3014D4EB9D234FE7349DF7744B675804D8801C74ECA20BBD957C747C7F3"
+      },
+      "observation": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Release\\0.000001-observation.json",
+        "sha256": "1552210B45A5431B71E5B34915C0F145E6CAE77D859FB3C3194937596C8BFBAA"
+      }
+    },
+    {
+      "configuration": "Release",
+      "metersPerUnit": 0.001,
+      "readbackMetersPerUnit": 0.001,
+      "instances": 5,
+      "status": "WithinTolerance",
+      "report": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Release\\0.001-comparison.json",
+        "sha256": "21B2383171A612A347ECC7819140807FC1510B421EC1608B5D65D22454D3F811"
+      },
+      "observation": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Release\\0.001-observation.json",
+        "sha256": "BF58051B65063EF56D740DB73C1C4AC7B6957AED5EA109864AF80BEFBBE289B2"
+      }
+    },
+    {
+      "configuration": "Release",
+      "metersPerUnit": 0.0254,
+      "readbackMetersPerUnit": 0.001,
+      "instances": 5,
+      "status": "WithinTolerance",
+      "report": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Release\\0.0254-comparison.json",
+        "sha256": "8B8DEA679AB70082B5458E3C4FA340C09A801FEFE8176CF2D09C2AF5F79D122F"
+      },
+      "observation": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Release\\0.0254-observation.json",
+        "sha256": "44D68D1014C7B899F71446AFD0D855880BB1A3E8F00D4E5C032B8AEB28D36BB9"
+      }
+    },
+    {
+      "configuration": "Release",
+      "metersPerUnit": 1.0,
+      "readbackMetersPerUnit": 0.001,
+      "instances": 5,
+      "status": "WithinTolerance",
+      "report": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Release\\1-comparison.json",
+        "sha256": "DDC262063DD3D886AB77423BD528CD179D7F08981A6431CE4B91C3D64814E67C"
+      },
+      "observation": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Release\\1-observation.json",
+        "sha256": "B5C2E1154AF36A142AC3C1E1AA3C7556258370EE758889CBDA53A84A746E0BA3"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "metersPerUnit": 1e-06,
+      "readbackMetersPerUnit": 0.001,
+      "instances": 5,
+      "status": "WithinTolerance",
+      "report": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Debug\\0.000001-comparison.json",
+        "sha256": "9FABE10832581EF5D00D4EB2B430CE01D7C84C0A83372DDA818D790C3A0803E5"
+      },
+      "observation": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Debug\\0.000001-observation.json",
+        "sha256": "5FB46A013CB35928761CAEBBA72D9FA48CB24690E430882D5A64950BF5B2BC05"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "metersPerUnit": 0.001,
+      "readbackMetersPerUnit": 0.001,
+      "instances": 5,
+      "status": "WithinTolerance",
+      "report": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Debug\\0.001-comparison.json",
+        "sha256": "473CB86E0A4156EB412281C5A0B244CD75BF1EFAFC3B5C6F223E7FB682DA980E"
+      },
+      "observation": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Debug\\0.001-observation.json",
+        "sha256": "17A6CAB0F3F5CC7C646FCF954A6CC665D1CAECAF0D60F5CB912AE7BA7311FBA1"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "metersPerUnit": 0.0254,
+      "readbackMetersPerUnit": 0.001,
+      "instances": 5,
+      "status": "WithinTolerance",
+      "report": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Debug\\0.0254-comparison.json",
+        "sha256": "B5ABA7D6DD73771D566B6511CFC6CF400E3D7142484A117719D1FC88DBB7148F"
+      },
+      "observation": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Debug\\0.0254-observation.json",
+        "sha256": "35BBD61FE50240A257D4C0A5C15011BE255F0934EF082B73D5CF72015E9C482C"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "metersPerUnit": 1.0,
+      "readbackMetersPerUnit": 0.001,
+      "instances": 5,
+      "status": "WithinTolerance",
+      "report": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Debug\\1-comparison.json",
+        "sha256": "E35DF71BFE2012EE26CAE073270F5981F00F2B22F5C938F57E5B239D6C14DCEA"
+      },
+      "observation": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-document96-002\\Debug\\1-observation.json",
+        "sha256": "8A4F3C81AF46D8EB7FEEE42F4825DA6A078BC4989C5D62555AF628127B1178C5"
+      }
+    }
+  ],
+  "physicalUnitCorrespondence": false,
+  "AFComplete": false,
+  "replay": {
+    "command": "Register new DirectPhysical run; freeze exact current tool sources/feed and retained NEW authored documents. Restore/locked restore/build with fixed401, then replay run.ps1 under fresh root lane, new paths. Rebuild disposable outputs before replay.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-document96-002\\preparation.json",
+        "sha256": "7356C6B16F785964D004406EF634B2D5FE9510FFCCECDD9BD2C9D1725F47B04A"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-document96-002\\run.ps1",
+        "sha256": "4FE9C8DFE52B2EBB1ECDE971A5C71C3D628A3A75422BB1FE7ED90AEAAAEBB2E5"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-document96-002\\summary.json",
+        "sha256": "5EA44C90032B768599CF8F89366D9F6C313C61FFEB32915694CC6F45D323032A"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-document96-002\\retained-results.json",
+        "sha256": "FA92C29ED2AEB96DE5958855EA78CDBDAE51DE48E327D0F36CDADD9A01003FF9"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-document96-002\\audit.py",
+        "sha256": "A8934D1BCB96073E0F73A99E5DEE712F5C9CF97513271CE42C6532AF406F8702"
+      }
+    ]
+  }
+}

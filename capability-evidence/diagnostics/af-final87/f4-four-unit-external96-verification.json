@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "runId": "af-f4-external96-001",
+  "outcome": "Passed",
+  "scope": "Four NEW authored-unit samples through actual offscreen FreeCAD LinkGroup return; each authoredXBF/STEP to returnedSTEP conditional two-directed material comparisons verified in both96.3 consumers,5 world leaves each. PMI loss each1to0 observed and retained. Passed observation/conditional geometry scope only, not full interoperability or arbitrary physical-unit proof.",
+  "rows": [
+    {
+      "metersPerUnit": 1e-06,
+      "external": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.000001\\observation.json",
+        "sha256": "075E5940D27C368549F893AD95826F4EAD04DBAA761DDD19048DF38A0662936C"
+      },
+      "freecadVersion": [
+        "1",
+        "1",
+        "3",
+        "20260725 (Git shallow)",
+        "Unknown",
+        "2026/07/25 04:52:02",
+        "grafted,grafted",
+        "145529fe741292ff0b3977a01195bf0247425794"
+      ],
+      "freecadOcct": "7.8.1",
+      "results": [
+        {
+          "configuration": "Release",
+          "source": "authored",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.000001-Release-authored-comparison.json",
+            "sha256": "62A435E9229C5712BA635D2AC8BC7ACA4D63CB046525818419B61412CB59A60F"
+          }
+        },
+        {
+          "configuration": "Release",
+          "source": "written",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.000001-Release-written-comparison.json",
+            "sha256": "CF764422AE70870075CE847247CC3F43B48F8A15662EAB48B5C695E47E575B53"
+          }
+        },
+        {
+          "configuration": "Debug",
+          "source": "authored",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.000001-Debug-authored-comparison.json",
+            "sha256": "E8D404FF14280DCD7E8C9367998544C5400403ECE6EDC86B517FD6F1F8302B2B"
+          }
+        },
+        {
+          "configuration": "Debug",
+          "source": "written",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.000001-Debug-written-comparison.json",
+            "sha256": "DD939B2248ECADBB246238103B9E0DF02BA8D7299C4849A22EC469EF0FDFFD59"
+          }
+        }
+      ],
+      "returnedPmi": {
+        "dimensions": 0,
+        "tolerances": 0,
+        "datums": 0
+      },
+      "sourcePmiEach": 1,
+      "sourceReturnedIdentity": "NOT PROVEN",
+      "physicalUnitCorrespondence": false
+    },
+    {
+      "metersPerUnit": 0.001,
+      "external": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.001\\observation.json",
+        "sha256": "470FB75052C2446C80F80FA033CDBC60BFF830F5B289FD0393CCB579D48D3072"
+      },
+      "freecadVersion": [
+        "1",
+        "1",
+        "3",
+        "20260725 (Git shallow)",
+        "Unknown",
+        "2026/07/25 04:52:02",
+        "grafted,grafted",
+        "145529fe741292ff0b3977a01195bf0247425794"
+      ],
+      "freecadOcct": "7.8.1",
+      "results": [
+        {
+          "configuration": "Release",
+          "source": "authored",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.001-Release-authored-comparison.json",
+            "sha256": "021FDCA4AAAD3450B243C5047A32540E8B617EC3E36B5CC19B67E4699ADAD656"
+          }
+        },
+        {
+          "configuration": "Release",
+          "source": "written",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.001-Release-written-comparison.json",
+            "sha256": "DD20870223FA88A19EFCEAB2787EEF24CA60998978626DFE10F710EE74B79949"
+          }
+        },
+        {
+          "configuration": "Debug",
+          "source": "authored",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.001-Debug-authored-comparison.json",
+            "sha256": "0EB9A4D6920A05D192B0D10858EA85264B9B047C7E0A53D8B2A3589A084F8C61"
+          }
+        },
+        {
+          "configuration": "Debug",
+          "source": "written",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.001-Debug-written-comparison.json",
+            "sha256": "D1D813ED9448F3E801463E6D5974E730FEAC08FF002C3B7312BD3F689FE4F243"
+          }
+        }
+      ],
+      "returnedPmi": {
+        "dimensions": 0,
+        "tolerances": 0,
+        "datums": 0
+      },
+      "sourcePmiEach": 1,
+      "sourceReturnedIdentity": "NOT PROVEN",
+      "physicalUnitCorrespondence": false
+    },
+    {
+      "metersPerUnit": 0.0254,
+      "external": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.0254\\observation.json",
+        "sha256": "31155DD64116270F789C595EC4A066F0635636CD70C17239884ADDEA25B7686D"
+      },
+      "freecadVersion": [
+        "1",
+        "1",
+        "3",
+        "20260725 (Git shallow)",
+        "Unknown",
+        "2026/07/25 04:52:02",
+        "grafted,grafted",
+        "145529fe741292ff0b3977a01195bf0247425794"
+      ],
+      "freecadOcct": "7.8.1",
+      "results": [
+        {
+          "configuration": "Release",
+          "source": "authored",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.0254-Release-authored-comparison.json",
+            "sha256": "C35E645C5C8316FB0F8DAA0F15AFD50BA99CA5CFC309B2F7B9E6338D02BCAA35"
+          }
+        },
+        {
+          "configuration": "Release",
+          "source": "written",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.0254-Release-written-comparison.json",
+            "sha256": "615BC1DAFE765133406AADC90DC795DB0748DE7E4C9CF2E6F7DEE92D1AFF15F8"
+          }
+        },
+        {
+          "configuration": "Debug",
+          "source": "authored",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.0254-Debug-authored-comparison.json",
+            "sha256": "8D596AB30A97482BCFD00008DC8BD6ABD24A2C4C3665B54E807EC8AC113B170E"
+          }
+        },
+        {
+          "configuration": "Debug",
+          "source": "written",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\0.0254-Debug-written-comparison.json",
+            "sha256": "BF5FC01A5D83B91B872BC29F4E670329817D7D6AA25A0B38CA8491B6205C138E"
+          }
+        }
+      ],
+      "returnedPmi": {
+        "dimensions": 0,
+        "tolerances": 0,
+        "datums": 0
+      },
+      "sourcePmiEach": 1,
+      "sourceReturnedIdentity": "NOT PROVEN",
+      "physicalUnitCorrespondence": false
+    },
+    {
+      "metersPerUnit": 1.0,
+      "external": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\1\\observation.json",
+        "sha256": "E348C67B4B3BB9DCF287CD93920AE2BE3169322C6760009A61A04957F5CF2202"
+      },
+      "freecadVersion": [
+        "1",
+        "1",
+        "3",
+        "20260725 (Git shallow)",
+        "Unknown",
+        "2026/07/25 04:52:02",
+        "grafted,grafted",
+        "145529fe741292ff0b3977a01195bf0247425794"
+      ],
+      "freecadOcct": "7.8.1",
+      "results": [
+        {
+          "configuration": "Release",
+          "source": "authored",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\1-Release-authored-comparison.json",
+            "sha256": "34FB50F3DC6ADC885EF6CEA405F4FD07969304D88C5441609391C301E06AAEFA"
+          }
+        },
+        {
+          "configuration": "Release",
+          "source": "written",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\1-Release-written-comparison.json",
+            "sha256": "196CC48860FF2D8B9DF1079FC36462D103D92C75A733A8B1ADF0D44DB36216E9"
+          }
+        },
+        {
+          "configuration": "Debug",
+          "source": "authored",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\1-Debug-authored-comparison.json",
+            "sha256": "CEC7AF9DD9A4BC91CA00A3F5638B0021E25B09B79BD5FE557C5CEACD35BC33ED"
+          }
+        },
+        {
+          "configuration": "Debug",
+          "source": "written",
+          "status": "WithinTolerance",
+          "report": {
+            "path": "G:\\proCache\\Cadoryx\\persistent\\af-f4-external96-001\\1-Debug-written-comparison.json",
+            "sha256": "15678888B9CA7EDC4386DD76FA417D513880F5D4374AE111C8D4B31B5DD69163"
+          }
+        }
+      ],
+      "returnedPmi": {
+        "dimensions": 0,
+        "tolerances": 0,
+        "datums": 0
+      },
+      "sourcePmiEach": 1,
+      "sourceReturnedIdentity": "NOT PROVEN",
+      "physicalUnitCorrespondence": false
+    }
+  ],
+  "desktopInput": false,
+  "fullInteroperabilityAccepted": false,
+  "physicalUnitCorrespondence": false,
+  "AFComplete": false,
+  "replay": {
+    "command": "Register fresh DirectPhysical run and fresh SDK resource lease. Restore/rebuild exact certified96.3 consumer sources from parent document002 and14 feed. Freeze four authoredXBF/STEP pairs and offscreen collector, run36 commands under QT offscreen, new destinations; preserve PMI losses. Deleted build needs restore/compilation.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-external96-001\\preparation.json",
+        "sha256": "810058D40DAF6CDD51C64669D690F33AE90D2AE55FA0808092F37311FAD06D8A"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-external96-001\\prepare.py",
+        "sha256": "2B7B0CED86A2C5AA996BBA51636913265F833DC21B2C4DC934A971434B4DAB10"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-external96-001\\run.py",
+        "sha256": "4515F47C4C2A50755AE02140621A6B57D8D705353113BCD3FDA01A85FD86B9EE"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-external96-001\\summary.json",
+        "sha256": "421350BA0F81188865DE1F23DCEA797B537CA68F017719DAFB24FA6BF272C874"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-external96-001\\retained-results.json",
+        "sha256": "DDC19C69D72C3C8AC6E66120E56BE1C63C0E2FC038F99DFA7DD8A51A3108C9F6"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-f4-external96-001\\audit.py",
+        "sha256": "79C8FD68C0D61EA0E6ED3817EC3673EC5EEEBAB60EBF33F451E9BA36F205D370"
+      }
+    ]
+  }
+}
