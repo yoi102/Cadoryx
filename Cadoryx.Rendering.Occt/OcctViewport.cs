@@ -64,44 +64,50 @@ public sealed partial class OcctViewport : ICadViewport
     public void SetSection(SectionView section)=>SetSections([section],section,false);
     public void SetSections(IReadOnlyList<SectionView> sections,SectionView active,bool showPlanes)
     {
+        if(sectionClipRecoveryRequired)
+            throw new CadValidationException("Section clipping state requires viewport recovery.");
         if(sections.Count>3||sections.Select(section=>section.Axis).Distinct().Count()!=sections.Count)
             throw new CadValidationException("Use at most one section plane per X/Y/Z axis.");
         active.Validate();
         var desired=sections.SelectMany(section=>section.Planes().Select(plane=>
             (Equation:new ViewerPlaneEquation(plane.Normal.X,plane.Normal.Y,plane.Normal.Z,plane.D),Cap:SectionCapping(section)))).ToArray();
+        // Allocate application state before any native mutation; publishing it is one reference assignment.
+        var nextCaps=desired.Select(value=>value.Cap).ToList();
+        var nextVisibleSections=sections.ToArray();
+        if(clipPlanes.Count!=appliedSectionCaps.Count)
+            throw new InvalidOperationException("Section plane and application appearance state are inconsistent.");
         if(clipPlanes.Count==desired.Length)
         {
-            var original=clipPlanes.Select(plane=>(plane.Equation,plane.Capping)).ToArray();
+            var changes=clipPlanes.Select((plane,index)=>new SectionClipChange(new SectionClipTarget(plane),
+                desired[index].Equation,appliedSectionCaps[index],desired[index].Cap)).ToArray();
             try
             {
-                for(int i=0;i<desired.Length;i++)
-                {
-                    if(clipPlanes[i].Equation!=desired[i].Equation)clipPlanes[i].Update(desired[i].Equation);
-                    if(clipPlanes[i].Capping!=desired[i].Cap)clipPlanes[i].SetCapping(desired[i].Cap);
-                }
+                SectionClipTransaction.Apply(changes);
+                appliedSectionCaps=nextCaps;
             }
             catch(Exception failure)
             {
+                if(failure.Data["Cadoryx.SectionClipStateRequiresRecovery"] is true)sectionClipRecoveryRequired=true;
                 PreserveGraphicsFailure(failure);Exception? retained=failure;
-                for(int i=0;i<original.Length;i++)
-                {
-                    int index=i;
-                    RunCleanup(()=>clipPlanes[index].Update(original[index].Equation),ref retained);
-                    RunCleanup(()=>clipPlanes[index].SetCapping(original[index].Capping??new(ViewerClipCappingMode.Disabled,new(0,0,0))),ref retained);
-                }
-                throw;
+                RunCleanup(viewer.Redraw,ref retained);
+                if(failure.Data.Contains(CleanupFailureDataKey))sectionClipRecoveryRequired=true;
+                PreserveGraphicsFailure(failure);throw;
             }
         }
         else
         {
-            var staged=new List<ViewerClipPlane>();var enabled=clipPlanes.Select(plane=>plane.IsEnabled).ToArray();
+            // Prepare all managed containers before disabling or allocating native planes.
+            var previous=clipPlanes.ToArray();
+            var enabled=previous.Select(plane=>plane.IsEnabled).ToArray();
+            clipPlanes.EnsureCapacity(desired.Length);
+            var staged=new List<ViewerClipPlane>(desired.Length);
             try
             {
-                // Keep active clipping within the supported six planes while replacing the set.
                 foreach(var plane in clipPlanes)if(plane.IsEnabled)plane.SetEnabled(false);
                 foreach(var value in desired)
                 {
-                    var plane=viewer.CreateClipPlane(value.Equation);staged.Add(plane);plane.SetCapping(value.Cap);
+                    var plane=viewer.CreateClipPlane(value.Equation);staged.Add(plane);
+                    ApplyNativeSectionCapping(plane,value.Cap);
                 }
             }
             catch(Exception failure)
@@ -110,24 +116,27 @@ public sealed partial class OcctViewport : ICadViewport
                 foreach(var plane in staged)DisposeOwnedResource(plane,ref retained);
                 for(int i=0;i<clipPlanes.Count;i++)
                 {int index=i;RunCleanup(()=>clipPlanes[index].SetEnabled(enabled[index]),ref retained);}
-                throw;
+                if(failure.Data.Contains(CleanupFailureDataKey))sectionClipRecoveryRequired=true;
+                PreserveGraphicsFailure(failure);RunCleanup(viewer.Redraw,ref retained);
+                if(failure.Data.Contains(CleanupFailureDataKey))sectionClipRecoveryRequired=true;
+                PreserveGraphicsFailure(failure);throw;
             }
-            var previous=clipPlanes.ToArray();clipPlanes.Clear();clipPlanes.AddRange(staged);
-            Exception? cleanup=null;foreach(var plane in previous)DisposeOwnedResource(plane,ref cleanup);ThrowCleanupFailure(cleanup);
+            clipPlanes.Clear();clipPlanes.AddRange(staged);
+            appliedSectionCaps=nextCaps;
+            Exception? cleanup=null;foreach(var plane in previous)DisposeOwnedResource(plane,ref cleanup);
+            if(cleanup is not null){sectionClipRecoveryRequired=true;PreserveGraphicsFailure(cleanup);ThrowCleanupFailure(cleanup);}
         }
-        currentSection=active;visibleSections=sections.ToArray();showSectionPlanes=showPlanes;
-        RebuildSectionOverlays();viewer.Redraw();
-    }
-    private static ViewerClipCappingOptions SectionCapping(SectionView section)
-    {
-        if(section.Cap is not {} cap)return new(ViewerClipCappingMode.Disabled,new(0,0,0));
-        cap.Validate();
-        var fill=cap.Fill switch{SectionFill.None=>ViewerClipCappingMode.Disabled,SectionFill.Solid=>ViewerClipCappingMode.Solid,_=>ViewerClipCappingMode.Hatch};
-        var hatch=cap.Hatch switch
-        {SectionHatch.Diagonal45=>ViewerClipHatchStyle.Diagonal45,SectionHatch.Diagonal135=>ViewerClipHatchStyle.Diagonal135,
-         SectionHatch.CrossDiagonal=>ViewerClipHatchStyle.CrossDiagonal,SectionHatch.Grid=>ViewerClipHatchStyle.Grid,
-         SectionHatch.Horizontal=>ViewerClipHatchStyle.Horizontal,_=>ViewerClipHatchStyle.Vertical};
-        return new(fill,ToViewerColor(cap.Argb),hatch);
+        try
+        {
+            currentSection=active;visibleSections=nextVisibleSections;showSectionPlanes=showPlanes;
+            RebuildSectionOverlays();viewer.Redraw();
+        }
+        catch(Exception failure)
+        {
+            // Native clipping has committed. An overlay/redraw failure needs a fresh viewport;
+            // it cannot be reported as a successful rollback of native or application state.
+            sectionClipRecoveryRequired=true;PreserveGraphicsFailure(failure);throw;
+        }
     }
 
     public CadCamera CaptureFocusTarget(Bounds3d bounds)=>SceneEnvelope.Fit(CaptureCamera(),bounds);
@@ -776,6 +785,8 @@ public sealed partial class OcctViewport : ICadViewport
     {
         observation=default;
         if(disposed)return false;
+        if(sectionClipRecoveryRequired)
+        {observation=new(ViewerRenderingHealth.Healthy,false,HasObservedValidGraphicsContext,ApplicationStateUncertain:true);return true;}
         try
         {
             var health=ObserveNativeGraphicsHealth();
@@ -1040,7 +1051,7 @@ public sealed partial class OcctViewport : ICadViewport
         RunCleanup(()=>FinishSolidHandle(false),ref failure);RunCleanup(ClearSolidHandles,ref failure);
         RunCleanup(AbortProgressiveScene,ref failure);RunCleanup(ClearDimensions,ref failure);
         progressiveOriginalMaterialProfile=null;
-        foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();
+        foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();appliedSectionCaps.Clear();
         RunCleanup(ClearSectionOverlays,ref failure);
         RunCleanup(ClearMeasurementOverlays,ref failure);
         RunCleanup(ResetMeasurementCapture,ref failure);

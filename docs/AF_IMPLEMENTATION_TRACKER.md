@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+2026-10-18 96.3应用接入：[独立检查点](../capability-evidence/diagnostics/af-final87/native-capping96-integration-checkpoint.json)确认14包/13托管/62原生准确身份，54项目双配置均零警告错误；各发现7560项，原7538保留并新增22个剖切应用用例，两配置专项各226通过（原204完整保留）。六源适配、准确依赖和31锁已同步回仓库；业务组合、diffuse同步、重画及完整aspect恢复放在Cadoryx。每配置7536项的完整适用回归已启动，不能写为通过；实际Viewer/每setter恢复、UI字段与缓存一致性、窗口/性能/交换及完整A–F仍待验。007资源由根持有，SDK只source/light；未操作桌面、未访问或删除旧artifacts，用户状态栏改动保留。
+
 2026-10-18 SDK96.3生成阶段：[根独立接收记录](../capability-evidence/diagnostics/af-final87/sdk-native96-3-generator-reception.json)核对Release/Debug各535通过、原532名称/次数及TRX定义/执行/入口/storage；两轮441文件清单和完整28,842稳定ID数组相同，对95清单5项摘要变化、436项不变。本次只重核元数据和命令日志摘要，没有重哈希编译DLL、生成文件或完整源码载荷，也没有运行原生。native/managed/Runtime及14包资格尚未接收；应用仍95，适配补丁未应用/编译，SDK继续持有重资源，A–F未完成。
 
 2026-10-18 封盖恢复源码检查点：SDK `.96.native-api.1` 在SOLID后读空hatch真实崩溃，明确不接收；`.2` 生成器夹具失败也保留，新冻结 `.3` 仍待资格及不可变包。应用保持95，新6源副本补齐备份owner清理失败、恢复Redraw失败和提交后辅助面/重画失败的恢复标记，测试源码增至14方法/22预期用例，均未编译/发现/执行。[可审查补丁](../tools/NativeCappingAdapter/README.md)通过适用性检查，不能计为运行通过。根继续source/light，不抢SDK重资源或用户键鼠；A–F仍未完成，旧artifacts未访问或删除。

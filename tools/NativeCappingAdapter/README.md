@@ -1,16 +1,18 @@
 # Preview.96 原生封盖适配候选
 
-`preview96.patch` 保存尚未接入的六份应用源相对Preview.95工作区的修改：独立原生API编排、完整aspect恢复、失败时重建视口，以及14方法/22预期用例源码。原始源与冻结清单保存在G盘 `inputs/af-cap96-adapter-source-002`。此目录只是可审查的源码候选，**不是已经编译或测试通过的产品实现**。
+`preview96.patch` 保存接入前六份应用源相对Preview.95的修改：独立原生API编排、完整aspect恢复、失败时重建视口，以及14方法/22用例源码。原始源与冻结清单保存在G盘 `inputs/af-cap96-adapter-source-002`。补丁和`source-pins.json`保持当时的源码冻结字节，里面的“未编译/执行0”是历史状态。
 
-当前可执行的只读检查：
+当前已独立接收96.3，在新的 `af-cap96-integration-001` G盘候选完成54项目Release/Debug零警告错误构建；两配置专项各226通过，原204项及新增22项实际执行并核对身份。源码和准确依赖已同步回仓库。[当前记录](../../capability-evidence/diagnostics/af-final87/native-capping96-integration-checkpoint.json)仍将完整适用回归列为进行中，实际Viewer、原生每setter/完整回滚和画面尚未验收。不能把fake测试当作原生状态或UI原子性证明。
+
+当前源码已经接入，不能再次应用补丁。对保留的95基线做只读历史检查：
 
 ```powershell
-python tools/NativeCappingAdapter/Verify-SourcePatch.py
+python tools/NativeCappingAdapter/Verify-SourcePatchAgainstBase.py --base-root G:/proCache/Cadoryx/inputs/af-ui-full95-003/source
 ```
 
-该命令核对原文件、冻结副本、补丁摘要及源码用例清单，再执行`git apply --check`。仅检查源码身份和补丁适用性，不修改产品文件，不证明C#语法或SDK兼容。`source-pins.json`记录原文件SHA256、新文件须不存在、冻结副本及补丁摘要。缺失输入或摘要变化会失败，不能通过忽略冲突强行应用。
+该命令复用原始冻结校验器，核对指定基线、冻结副本、补丁摘要及源码用例清单，再执行`git apply --check`。仅检查历史源码身份和补丁适用性，不修改产品文件，不执行编译或测试。`source-pins.json`记录原文件SHA256、新文件须不存在、冻结副本及补丁摘要。缺失输入或摘要变化会失败，不能通过忽略冲突强行应用。原`Verify-SourcePatch.py`未改字节，直接在已接入的当前仓库运行会按设计拒绝不同基线。
 
-实际接入要先独立接收修复后的准确SDK包、取得新的资源返还记录，并按ArtifactRetention登记新的G盘候选。旧006租约已返还，不能复用。`.96.native-api.1`有真实崩溃，`.2`有生成器夹具失败，均不接收；SDK最新报告的新`.3`仍须实际资格，版本名本身不是接收许可。此后才能把补丁应用到新的G盘源码候选，完成双配置编译、实际用例发现/执行、适用完整回归及真实原生/窗口门禁。不得直接将当前工作区依赖切到未接收的新包。
+本次接入使用独立接收的14个本地开发包、13托管/62原生准确清单及新的007资源记录；旧006租约已返还，不能复用。`.96.native-api.1`有真实崩溃，`.2`有生成器夹具失败，均不接收。96.3只通过已列出的窄开发资格，不等于全SDK或应用/窗口验收；没有公开发布或推送。后续重放须重新登记G盘候选并取得准确资源范围，编译产物被清理后需要重新还原/构建。
 
 备份失败时的owner清理、恢复失败后的重画和原生已提交后的辅助面/重画异常均要求标记应用状态不确定，不能伪造原生context-loss。六花纹映射为5/6/1/3/7/8；实心使用HatchOff，不调用危险花纹getter或SOLID枚举。fake测试不替代真实owner、原生每setter、UI字段/缓存一致性及画面验证。
 

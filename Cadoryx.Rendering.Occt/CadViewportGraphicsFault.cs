@@ -2,10 +2,10 @@ using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
-/// <summary>Copied rendering evidence; initial context absence does not trigger recovery.</summary>
-public readonly record struct CadViewportGraphicsFault(ViewerRenderingHealth NativeHealth,bool OwnerDisposed,bool ContextPreviouslyValid)
+/// <summary>Copied native/application rendering evidence; initial context absence does not trigger recovery.</summary>
+public readonly record struct CadViewportGraphicsFault(ViewerRenderingHealth NativeHealth,bool OwnerDisposed,bool ContextPreviouslyValid,bool ApplicationStateUncertain=false)
 {
-    public bool RequiresNewViewer=>OwnerDisposed||
+    public bool RequiresNewViewer=>ApplicationStateUncertain||OwnerDisposed||
         (NativeHealth&(ViewerRenderingHealth.PresentationDataLost|ViewerRenderingHealth.ContextInvalid))!=0||
         ContextPreviouslyValid&&(NativeHealth&ViewerRenderingHealth.ContextUnavailable)!=0;
 }

@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "state": "SDK96_3_APP_BOTH54_BUILD_AND226_FOCUSED_CHECKPOINT_FULL_RUNNING",
+  "sdkReception": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-native96-001\\sdk-reception.json",
+    "sha256": "7040B40357646499313AC1A3A19BD7FE3A5613048D408F1D5A829556666BA5EC"
+  },
+  "sdkReceptionQualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-native96-001\\qualification.json",
+    "sha256": "85D766BEC19044106365D353EDA592BBC5D3DCDF84FC41B7E78DB22F6FC100B8"
+  },
+  "focusedQualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\focused-qualification.json",
+    "sha256": "99A430CCF047F2F9D0EF713FF6378BF43E2B72B6C3A536F9C4A7128FDF5AEC94"
+  },
+  "sourcePreparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\preparation.json",
+    "sha256": "DCFBE60FADEF0E920906BE3E979732C9DBA439CFB0CE5584192064DFCD2C5213"
+  },
+  "rootPromotion": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\root-promotion1.json",
+    "sha256": "9F8A4C4D1DDA69FA7EC426096D6EE9E654E45626CB8DC2CC73AA65708F718608"
+  },
+  "sourceFiles": 1740,
+  "projects": 54,
+  "configurations": [
+    {
+      "configuration": "Release",
+      "discovered": 7560,
+      "passed": 226,
+      "failed": 0,
+      "skipped": 0,
+      "original32FailuresAllPassed": true,
+      "previousFeedback68Preserved": true,
+      "definitionExecutionEntryStorageMatched": true,
+      "actualNative62": true,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\CappingFeedback1\\Release\\targeted.trx",
+        "sha256": "B7E879E04A1F24BCBEFA90A3B3DC62675801D59772D4A5967542C82394600CF9"
+      },
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-cap96-integration-001\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "A4CAB9EA9F945AB265F35C024EF877033CC9B01B7D94AD896C7C485282F1E6F2"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "discovered": 7560,
+      "passed": 226,
+      "failed": 0,
+      "skipped": 0,
+      "original32FailuresAllPassed": true,
+      "previousFeedback68Preserved": true,
+      "definitionExecutionEntryStorageMatched": true,
+      "actualNative62": true,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\CappingFeedback1\\Debug\\targeted.trx",
+        "sha256": "552E67C8954A5BBF98F3FE5AAA01CA4B8E932960E88747FDB00F14CAE5202C87"
+      },
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-cap96-integration-001\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "6DC7C8786F649C445969BCC0B5FC6A76693F1F27C45349C7ECF059DA0576B557"
+      }
+    }
+  ],
+  "newCasesAreApplicationFakeTransactionAndMapping": true,
+  "sourcePromoted": true,
+  "applicationOcctPInvokeAdded": false,
+  "nativeAbi": "1.128",
+  "bridgeVersion": "0.144.0",
+  "package": "8.0.1-preview.96.native-api.3",
+  "fullRegression": {
+    "state": "RUNNING_NOT_ACCEPTED",
+    "expectedPerConfiguration": 7536,
+    "deferredExactOriginal24": true,
+    "start": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\FullRegression\\full-Release-start.json",
+      "sha256": "FCFC4BBBD5ACC51331969D780D91A912FB98C81AAF1BD8D51D04755145394C2C"
+    }
+  },
+  "actualParentBoundManagedViewer": "NOT RUN",
+  "nativeEverySetterRecovery": "NOT RUN",
+  "uiNativeStateConsistency": "NOT RUN",
+  "window": "NOT RUN",
+  "resourceTakeover": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\ui-feedback-root-takeover-007.json",
+    "sha256": "9CE99970299C8C7656710B0C1CCEA579A01E7125116AAFA799A9FB13D2CCF62F"
+  },
+  "sdkHeavyAllowed": false,
+  "desktopInput": false,
+  "cleanup": {
+    "state": "MANUAL_LOCK_REFUSED_BEFORE_SCAN_NO_VERIFY_APPLY_OR_DELETION",
+    "log": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-integration-001\\checkpoint-cleanup-plan1.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    }
+  },
+  "AFComplete": false
+}

@@ -1,6 +1,8 @@
 # 剖面填充的原生接口适配方案
 
-2026-10-18。基于SDK已提供的首组准确维护源码合同；**尚未获得包含新接口的合格包，应用仍使用Preview.95。本页为方案及待实现测试范围，不是编译、原生或窗口通过记录。**
+2026-10-18。已独立接收 `8.0.1-preview.96.native-api.3`（ABI1.128/bridge0.144.0）的14个本地开发包及13托管/62原生完整清单，并以新的007交接记录接管资源。G盘候选1740源、54项目Release/Debug均零警告错误；两配置专项各226通过，原204项及新14方法/22用例实际发现/执行，TRX身份及实际62模块已核对。六源适配、准确依赖及31锁已同步回仓库；[接入检查点](../capability-evidence/diagnostics/af-final87/native-capping96-integration-checkpoint.json)。**每配置7536项的完整适用回归仍在进行；实际Viewer、原生每setter完整恢复、UI字段/缓存一致性及画面均未验收，A–F未完成。**
+
+以下接入前源码记录和旧SDK失败保留原时点含义，不覆盖上面的当前编译/专项结果。原006已返还，不能复用；SDK目前source/light，根持有007，当前不操作桌面。
 
 合同源为OcctSharp的 `docs/NATIVE_API_MIGRATION.md`、维护模板及签名合同。读取时的字节副本保留在G盘 `inputs/af-ui-full95-001/capping-native-contract2`；摘要见 `.local/evidence/af-ui-full95-001/capping-native-contract-source2.json`。SDK后续更新须重新接收，不能凭当前方案猜测新包身份。
 
@@ -51,7 +53,7 @@ SDK已据此补入原生 `ViewerClipPlane.Clone(): Graphic3dClipPlane` 和 `SetC
 
 ## 待实现和执行的测试范围
 
-以下为完整待验范围。已准备的22个用例只覆盖应用事务fake、枚举映射和恢复分类，尚未编译/执行；原生每setter、真实owner和窗口部分仍待另行实现/运行，现有95的各204专项不能代验新接口。fake中的备份清理失败仅验证错误跨事务层传播，不能证明真实owner已释放；原生提交后的辅助面/Redraw故障仍须实际注入验证。
+以下为完整待验范围。22个应用用例已在96.3两配置实际通过，覆盖应用事务fake、枚举映射和恢复分类；原生每setter、真实Viewer owner和窗口部分仍待另行实现/运行。旧95各204专项不能代验新接口；本次226只是在新配置重跑原204并加入22个应用用例。fake中的备份清理失败仅验证错误跨事务层传播，不能证明真实owner已释放；原生提交后的辅助面/Redraw故障仍须实际注入验证。
 
 | 范围 | 必须验证的结果 |
 | --- | --- |

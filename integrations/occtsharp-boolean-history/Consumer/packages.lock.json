@@ -4,55 +4,55 @@
     "net10.0": {
       "OcctSharp.Modeling": {
         "type": "Direct",
-        "requested": "[8.0.1-preview.95.cadoryx.step-assembly.1, 8.0.1-preview.95.cadoryx.step-assembly.1]",
-        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
-        "contentHash": "suDlStSGTaNkxpm5/ZSLU0QAa4O7CkUspCjFLv/XMoCBShnUAN29w3zkk5df8T8Gp50vBP/b45bp1xWK9yEOKw==",
+        "requested": "[8.0.1-preview.96.native-api.3, 8.0.1-preview.96.native-api.3]",
+        "resolved": "8.0.1-preview.96.native-api.3",
+        "contentHash": "cwo+C6zbsbsA+59W1B4oxIlaLxnvAuS0GaRjZcdWGWCapLS74Y7QQJ+/0fKMBPWLdCIyTTxzr86MGI6U1wwFlw==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
-          "OcctSharp.Geometry": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
-          "OcctSharp.MeshData": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.96.native-api.3]",
+          "OcctSharp.Geometry": "[8.0.1-preview.96.native-api.3]",
+          "OcctSharp.MeshData": "[8.0.1-preview.96.native-api.3]",
+          "OcctSharp.Runtime": "[8.0.1-preview.96.native-api.3]"
         }
       },
       "OcctSharp.Native.win-x64": {
         "type": "Direct",
-        "requested": "[8.0.1-preview.95.cadoryx.step-assembly.1, 8.0.1-preview.95.cadoryx.step-assembly.1]",
-        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
-        "contentHash": "DRrZLQapyDF0iTiPh1tH5Uha/YGlrbrVpgQg0eMi6qmEGJ3YpqxfG2U4h4Y3ymx/zgNVF6R+Ubxk3LDz/LzUmg=="
+        "requested": "[8.0.1-preview.96.native-api.3, 8.0.1-preview.96.native-api.3]",
+        "resolved": "8.0.1-preview.96.native-api.3",
+        "contentHash": "Zd2PU4zP2H5XWNirBqphT6PIg1kJ22xGjGzM+xHtXFhhFr3isYSwJLeHjMUrgvCYD7GFzFPTX+mItNAxyEnd7w=="
       },
       "OcctSharp.Foundation": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
-        "contentHash": "ntgBs92WBfvstlAwbE77cv8cqRixHXvdiuvhmidAYblfGUpVlfyc66EXxzrsY9W86cL6vMOnKxIQS9CgaC84Ow==",
+        "resolved": "8.0.1-preview.96.native-api.3",
+        "contentHash": "0dsKl2o1oGAh0i1tqkOzo1j74Ls/J4NzcJCMRswZkSIdsCPXY+m0gm8xI2npSTIv4XxR8ktvdTA73JCK7oa0jg==",
         "dependencies": {
-          "OcctSharp.Runtime": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
+          "OcctSharp.Runtime": "[8.0.1-preview.96.native-api.3]"
         }
       },
       "OcctSharp.Geometry": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
-        "contentHash": "nO6AmH7BFjO/lDd62V3EkaAFA6ONlxPlTT6lIIyBfvw4BfCzgRoeM3rxfdDUmCtY0Ye0RGAd1I9MCqk+vH0DOw==",
+        "resolved": "8.0.1-preview.96.native-api.3",
+        "contentHash": "4fvlTrFvUP5aH3QntVTkRyLOGmfn9dBjTq2Ualz1ujg8YiMx+FB5MoMKoGYFVkj4jMEPTTGSH0VJa5bGp2c64w==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.96.native-api.3]",
+          "OcctSharp.Runtime": "[8.0.1-preview.96.native-api.3]"
         }
       },
       "OcctSharp.MeshData": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
-        "contentHash": "1jNoTDrGfDOb3IOMImNI1EyI+wX4RGOqg1hvMCB97fS77WC5rU7+hZiF1+mieLxzO8drGjy5quJ5DR7qfLVX2Q==",
+        "resolved": "8.0.1-preview.96.native-api.3",
+        "contentHash": "e8x2d/Pb6auIgVU+qV7ls8DfVSMNNmcis6zgZU14PhrWJJ/8+6yT5TbKg8bY6b+E9e0mczo9YDwgAcPy6KCQUA==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
-          "OcctSharp.Geometry": "[8.0.1-preview.95.cadoryx.step-assembly.1]",
-          "OcctSharp.Runtime": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
+          "OcctSharp.Foundation": "[8.0.1-preview.96.native-api.3]",
+          "OcctSharp.Geometry": "[8.0.1-preview.96.native-api.3]",
+          "OcctSharp.Runtime": "[8.0.1-preview.96.native-api.3]"
         }
       },
       "OcctSharp.Runtime": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.95.cadoryx.step-assembly.1",
-        "contentHash": "BWDUrO5w590mu1sL7P1oKzQWS4ioL7BKIUq64l8clLXyGPvwc4s8XGcBcbP/mS3UA/nE6/wDPF3/ebvD/pJXUw==",
+        "resolved": "8.0.1-preview.96.native-api.3",
+        "contentHash": "pJrPbWNAzjhJzF+RR9lXE3G40diZTcHtqg6XQsb5jSWaVIVY37jnpK+qpozp/68PEUN5WfdWJgz19zioVQtQ3w==",
         "dependencies": {
-          "OcctSharp.Native.win-x64": "[8.0.1-preview.95.cadoryx.step-assembly.1]"
+          "OcctSharp.Native.win-x64": "[8.0.1-preview.96.native-api.3]"
         }
       }
     },
