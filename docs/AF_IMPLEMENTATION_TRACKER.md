@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+2026-10-18 Preview.96接续：SDK持有新资源，根仅source/light。[原生封盖适配副本](OCCT_NATIVE_CAPPING_ADAPTATION.md)已准备6份源和17预期用例源码，未应用/编译/发现/执行，当前依赖仍95；SDK新包尚未接收。此前204与原4 headless结论仅覆盖95，不能代验96接口。A–F仍未完成，桌面输入继续等待用户空出键鼠。
+
 2026-10-18 无桌面检查点：原始 `(4).step` 已通过应用导入和原生文件保存重开，独立完整XDE树证明143源定义=113装配+30零件、95展开几何实例；应用144定义（加根包装）/30体/95实例逐零件拓扑计数、逐实例名称/源entry/世界矩阵匹配，全部场景值重开保持，资产引用归零，实际62模块匹配。[无窗口证据](../capability-evidence/diagnostics/af-final87/pcb4-headless95-verification.json)。旧89/143夹具统计错误及失败已保留，不能把197次去重访问当展开叶数。完整回归001实际7514=7482通过/32旧schema断言失败，Debug未跑；[失败记录](../capability-evidence/diagnostics/af-final87/ui-full95-first-failure.json)不改写为通过。003只修正geometry期望2→3，其余原断言/产品源码保持；54项目双配置构建均零警告/错误，两配置专项各 **204/204**、零失败/跳过，原32项及原交互68项均完整通过；[独立检查点](../capability-evidence/diagnostics/af-final87/ui-full95-storage-feedback-checkpoint.json)核对TRX定义/执行/入口、程序集路径及真实62模块。修正后的完整7514双配置尚未运行，不能用专项代验。新13项原生封盖接口的[应用适配方案](OCCT_NATIVE_CAPPING_ADAPTATION.md)已准备，SDK仍只有源码检查点，当前依赖95不切换；根已结束重作业并显式交还资源供其继续原生接口迁移资格，已返还006租约禁止复用。窗口与完整A–F未完成，G暂缓；用户使用键鼠期间没有桌面输入。旧artifacts手动锁保持，无删除。
 
 2026-10-18 SDK边界补充：用户已要求 OcctSharp 保持 C++ 原生 API 粒度，业务组合放在 Cadoryx；不再要求SDK新增组合便捷封装。已整理[当前调用清单与迁移约束](OCCT_NATIVE_API_MIGRATION.md)，交现有SDK会话确认准确替换签名；当前95依赖不猜改，完整回归继续独立执行。

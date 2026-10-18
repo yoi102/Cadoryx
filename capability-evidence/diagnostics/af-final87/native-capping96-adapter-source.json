@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "state": "CAPPING96_ADAPTER_SOURCE_FROZEN_NOT_APPLIED_NOT_BUILT_NOT_TESTED",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-adapter-source-001\\qualification.json",
+    "sha256": "D0FB111B4752B717B25CD8EACFD65CF5F0D8CFA44E513B26610C2A4B4D112AFE"
+  },
+  "overlayManifest": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-cap96-adapter-source-001\\overlay.json",
+    "sha256": "8FD62BDAE78FD567F7D11B8398C3FEB752BECEB52E2629282FB9A3C0B4A248EB"
+  },
+  "preparedFiles": 6,
+  "sourceTestMethods": 10,
+  "anticipatedCases": 17,
+  "compiled": false,
+  "actuallyDiscoveredTests": 0,
+  "executedTests": 0,
+  "applied": false,
+  "dependencyChanged": false,
+  "newSdkPackageReceived": false,
+  "rootOnlySourceLight": true,
+  "AFComplete": false
+}

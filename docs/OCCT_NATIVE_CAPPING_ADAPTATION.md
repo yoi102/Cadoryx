@@ -4,6 +4,10 @@
 
 合同源为OcctSharp的 `docs/NATIVE_API_MIGRATION.md`、维护模板及签名合同。读取时的字节副本保留在G盘 `inputs/af-ui-full95-001/capping-native-contract2`；摘要见 `.local/evidence/af-ui-full95-001/capping-native-contract-source2.json`。SDK后续更新须重新接收，不能凭当前方案猜测新包身份。
 
+2026-10-18 源码接续：已在G盘 `inputs/af-cap96-adapter-source-001/overlay1` 准备6份C#适配源（不是应用工作区修改），并冻结原文件摘要和SDK合同。包含应用事务与提交缓存、完整aspect备份/恢复、六花纹映射及独立的“应用状态不确定”恢复标记，避免伪造原生context-loss。10个测试方法预期17个用例的源码已写，尚未编译、实际发现或执行；没有可用C#语法parser，源码阅读/摘要检查也不构成语法通过。见[源码准备记录](../capability-evidence/diagnostics/af-final87/native-capping96-adapter-source.json)。
+
+SDK报告Preview.96候选ABI1.128/bridge0.144.0的生成器、正常生成及相关编译/无窗口验证正在推进；根尚未接收不可变14包，不把SDK进度计作应用通过。完全隐藏HWND的managed-owner检查因无法证明驱动初始化全程不Map/激活而保留未验；无HWND原生、真实managed Viewer、画面及桌面输入分别记录。当前根只source/light，不复用已返还006。
+
 ## 应用负责的状态和操作
 
 现有 `SectionCapAppearance`、`SectionFill`、`SectionHatch` 已属于Cadoryx，继续表示用户设置。移除渲染器对SDK聚合类型 `ViewerClipCappingOptions`、`ViewerClipCappingMode`、`ViewerClipHatchStyle` 和 `ViewerClipPlane.Capping` 的依赖。为每个受控clip保存应用最后提交的设置；它是跳过重复更新和恢复UI的依据，不能冒充原生实时状态。
@@ -39,11 +43,11 @@
 
 SDK已据此补入原生 `ViewerClipPlane.Clone(): Graphic3dClipPlane` 和 `SetCappingAspect(Graphic3dAspectFillArea3d)` 的维护生成合同，原始动作分别一对一调用Clone/SetCappingAspect；没有Capture/Restore组合方法。clone返回独立shared owner且不注册到viewer；原生copy构造分配独立aspect并复制字段，嵌套资源仍依原生语义共享。
 
-应用自己持有clone及aspect包装，恢复后live plane继续保留aspect，临时包装正常Dispose；共享资源的剩余别名必须同步，不假设递归深复制。SDK只有源码检查，新13项真实Generator、编译、原生状态/所有权及新包均未验证；完整回滚仍是待执行门禁，不能以接口已设计代替恢复成功。
+应用自己持有clone及aspect包装，恢复后live plane继续保留aspect，临时包装正常Dispose；共享资源的剩余别名必须同步，不假设递归深复制。SDK后续已报告Generator、正常生成及相关编译/无HWND边界验证进展，但根尚未接收新包，真实managed Viewer、应用完整恢复和画面仍未验。源码副本不构成完整回滚成功；接入后还须分别验证编辑字段、渲染器提交缓存及原生实际状态。
 
 ## 待实现和执行的测试范围
 
-以下是测试设计，尚未编写/执行新的适配器测试；现有95的各68专项和完整回归不能代验新接口。
+以下为完整待验范围。已准备的17个用例只覆盖应用事务fake、枚举映射和恢复分类，尚未编译/执行；原生每setter、真实owner和窗口部分仍待另行实现/运行，现有95的各204专项不能代验新接口。
 
 | 范围 | 必须验证的结果 |
 | --- | --- |
