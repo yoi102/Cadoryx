@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "runId": "af-overlay-managed97-001",
+  "outcome": "Passed",
+  "naturalTerminal": true,
+  "scope": "Actual exact97.4 managed Cadoryx.Tests and dependency compilation Release/Debug zero warnings/errors; Two measurement/section overlay cleanup files compiled; existing11 managed preview ownership fault-injection cases per configuration executed, all Passed. Native overlay failure behavior not executed. Frozen source, TRX result/definition/entry/storage, test assembly and copied managed13/native62 byte sets independently checked. Disk bytes are not native execution/module/pixel acceptance.",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\preparation.json",
+    "sha256": "8DBB4F9FC40631935FF407926F5DC06F88F2FA9C6DE6F7C669E0FB2C838DA3E2"
+  },
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\terminal.json",
+    "sha256": "B271C444BA717D7B037677D096CECA8119F82ADAC1C56796A0F2316D30E04EA9"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\Preview\\Release\\preview.trx",
+        "sha256": "CB2E62C7E60E2AFEAC19DE93E685393718B25B882E9750BD171D3A185B06C0EE"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-overlay-managed97-001\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "3BE27F00B9FF376AE8771FA618F2FE1793B934959A04046545C3A94C5CAAF322"
+      },
+      "diskManaged13": true,
+      "diskNative62": true
+    },
+    {
+      "configuration": "Debug",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\Preview\\Debug\\preview.trx",
+        "sha256": "5651EAD61103C8E352725801E6DF0DAB746BC444ECF86EC9E3BFEF1FB3EBCA9B"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-overlay-managed97-001\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "B799C0C42486E8F6CFDD541AC415F9306DAC6F014EB92258D95DDA46E81F20C4"
+      },
+      "diskManaged13": true,
+      "diskNative62": true
+    }
+  ],
+  "sourceFiles": 1753,
+  "full54Build": "NOT RUN",
+  "fullRegression": "NOT RUN",
+  "contextRuntimeRerun": "NOT RUN",
+  "nativeExecution": "NOT RUN",
+  "model": "NOT RUN",
+  "window": "NOT RUN",
+  "AFComplete": false,
+  "replay": {
+    "command": "Register a fresh DirectPhysical task, restore retained current54 source using exact received97.4 package hashes; obtain explicit resource scope, run retained run.ps1 with fixed10.0.401 compiler. Build only Cadoryx.Tests/dependencies and run only11 ViewportPreviewResourceTests in each configuration. Reaudit all hashes/TRX identities; full/native/model/window gates remain separate.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\preparation.json",
+        "sha256": "8DBB4F9FC40631935FF407926F5DC06F88F2FA9C6DE6F7C669E0FB2C838DA3E2"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\run.ps1",
+        "sha256": "225EB82A3A0875BA041E534B167FB83E38D8474A510ECBDFC5E409E36A105213"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\terminal.json",
+        "sha256": "B271C444BA717D7B037677D096CECA8119F82ADAC1C56796A0F2316D30E04EA9"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\audit.py",
+        "sha256": "9D7231C8B49F8176D67AEE6283C306C5290ADFFC105E0B51C249F37A3E2F66AB"
+      }
+    ]
+  }
+}

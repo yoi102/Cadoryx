@@ -1,5 +1,9 @@
 # A–F 全量实施跟踪
 
+A批[辅助资源清理代码已实际编译](../capability-evidence/diagnostics/af-final87/overlay-failure-resource-managed-verification.json)：两份测量/剖面改动已纳入精确97.4新G快照，Cadoryx.Tests及依赖双配置均零警告/错误，现有11个预览资源故障注入每配置11通过；1753源码和TRX/程序集/磁盘13+62载荷已独立核对。11项验证的是共享托管资源边界，不是原生测量/剖面失败操作或画面，完整54/完整回归未跑。root010已终态/fresh0显式返还；SDK新.7仍在准备源码/入口，不能自动开始重作业。
+
+[配对诊断实际结果](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-runtime-review.json)已独立核验：host构建/运行0，15同helper控制与原5组/10case通过，负高度圆柱两端同类异常及空原消息、六对成功体积相同，8490固定输入/61模块符合。原.6仍失败；下一候选须正式纳入诊断修复并重跑完整Main/Cold/Runtime/包矩阵，不能adopt局部probe。SDK此刻source/light准备.7，重资源已临时返还root010进行97.4两份清理源码的双配置托管编译/11专项；实际结果待取得。
+
 A批[测量/剖面辅助资源修复](../capability-evidence/diagnostics/af-final87/overlay-failure-resource-source-review.json)已写源码：先创建变换后创建球体；清理失败不能跳过shape释放或替换原错误，继续清理其他辅助图形。仅三份冻结源码Roslyn语法通过，编译/托管故障注入回归/native/窗口仍待下一候选，不继承旧97.4资格。
 
 [配对probe独立源码检查通过](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-source-review.json)：10准确Git输入、6 Python语法及5+7纯源码/授权检查实际通过，原四处修改可逆恢复原字节。15个C++控制与真实两端几何调用同一比较helper，尚未实际运行；[一次局部执行范围](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-execution-handoff.json)已交接SDK，不重建完整.7或接包，原失败保持。
