@@ -1,5 +1,7 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+2026-10-19 [trace2实际定位](../capability-evidence/diagnostics/af-final87/primitive98-trace2-runtime-localization.json)：负高度Cylinder(2,-3)构造、Shape、IsDone、身份和重复Shape均走过，在原始C++ `BRepGProp::VolumeProperties`先抛出空消息Standard_ConstructionError；绑定体积尚未执行。正高度两端体积及owner/lease释放已走过。根独立核验8487个固定输入、前后各61个实际provider与退出状态，原98.6失败保持，不接收或adopt为合格SDK。首次trace使用实际header不存在的DynamicType导致编译失败也保留。下一步是独立一次配对体积诊断，先准备/审查源码和入口，再明确执行范围；不跳负高度、不删除体积断言、不重建完整.7。尚无98包，14处应用maker调用继续保留97.4。
+
 98.6的诊断host已真实编译并运行，但[stock退出1](../capability-evidence/diagnostics/af-final87/primitive98-original-stock-runtime-failure.json)：仅Box组通过，在Cylinder组通过前收到空消息Standard_Failure，绑定缺陷与诊断控制假设尚未区分。后续改为[一次局部跟踪](../capability-evidence/diagnostics/af-final87/primitive98-trace-execution-handoff.json)，不直接重跑完整.7。原源码只加可逆case/stage日志和失败catch后的异常类型查询，原断言/调用不变；只复用原生产对象与依赖在新G路径构建一个host，原.6失败不adopt为通过。此为定位范围，仍无新SDK包或应用maker资格。
 
 当前[98.6有效交接](../capability-evidence/diagnostics/af-final87/primitive98-printer-execution-handoff.json)只修正诊断程序异常打印：20输入中仅`PrimitiveMakerChecks/Checks.cpp`的一处`GetMessageString()`换成`what()`，19其他输入及全部6产品生成器输入/断言不变。实际执行、观察、native路径、打包和消费者内核保持；根独立重放语法/67合成与原CMake元数据夹具通过。98.5的配置已通过，但诊断host build在原`/W4 /WX`下失败；未运行新原生行为、Runtime、Cold或包。不能以库构建通过或该局部迁移宣称全仓generated/native一对一迁移完成；14处应用基础maker调用仍等待合格SDK包。

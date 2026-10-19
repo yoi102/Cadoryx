@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\primitive-maker98-localization-002.json",
+    "sha256": "4057C2AB352B859CD7B3A41C6A03A40793447EB2FC6C81078E151D038A878E1C"
+  },
+  "preparation": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-failure-trace-execution-source3\\preparation.json",
+    "sha256": "CB0F24F9988D77250A0F72A066BD713B82DB403E129189A35EC0CD2A271EEADF"
+  },
+  "sourceEntryReview": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace2-review-001\\qualification.json",
+    "sha256": "0883C7CC84071BE953566BFFC461E3B46BB09C7FEBB8EF3E1455D82B39157013"
+  },
+  "priorTraceCompileFailure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace-compile-failure-001\\qualification.json",
+    "sha256": "72437A1E39C7183661A9EA7869A8F0D3C51E86E430BAE38560AF8149AEDEC851"
+  },
+  "originalFailure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-runtime-failure-001\\qualification.json",
+    "sha256": "A085BF0C3F25D77ABC76B7891B526B291A85FAF543FC291692F6C56D739E4572"
+  },
+  "status": "Only correctedRTTI trace2 one-shot localization approved, actual host build/run pending. Source draft execution2 is not approved; frozen execution3 is the only entry. Original98.6 failed qualification preserved.",
+  "sdkHeavyAllowed": true,
+  "rootHeavyAllowed": false,
+  "sdkRebuildAllowed": false,
+  "qualificationAdoptionAllowed": false,
+  "AFComplete": false
+}

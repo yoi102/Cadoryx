@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-primitive98-trace-compile-failure-001",
+  "outcome": "Failed",
+  "naturalTerminal": true,
+  "scope": "Independent trace1 failure audit: init/status/configure0,trace host build1 C2039 due extra unavailable Standard_Failure.DynamicType diagnostic query. No trace stock execution/module receipt; original98.6 stock failure unchanged. Actual provider header confirms std::exception inheritance, virtual what, no DynamicType. Independently rehashed original plan/trace/object/source/import/provider/product input closure after failure; all matched.",
+  "terminal": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization1\\terminal.json",
+    "sha256": "9E9A4BD45F5750DEFC566F8681ABDF0D8CD9079BACDEBB434F912D7DB872DFD8"
+  },
+  "sdkPostFailureAudit": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization1\\post-failure-input-audit1.json",
+    "sha256": "1655FE49A2CA810B9843B92B091D09A3F4ADF1EE39CCDAB0A26093BB92039C42"
+  },
+  "independentAfterAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace-compile-failure-001\\independent-after-input-audit.json",
+    "sha256": "3647F4703D02FC1D27354E9FB53B5411FCB5C6AB99DF7EB8E116F2C04544CC94"
+  },
+  "exceptionHeader": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\unit-shape-copy-execution1\\main-provider-inputs1\\opencascade-8.0.1-vc14-64\\inc\\Standard_Failure.hxx",
+    "sha256": "4ECF579B7F80CFC908C41C84F1862D4361B7AB01F74CD858689D319EB7B639D5"
+  },
+  "stock": "NOT RUN",
+  "sdkQualification": "FAILED_PRIOR_STOCK_UNCHANGED",
+  "AFComplete": false,
+  "replay": {
+    "command": "Read immutable trace1 terminal/build log and post-failure report; reconstruct exact original input closure from trace plan,476 object refs and provider catalogue; rehash it and inspect actual Standard_Failure declaration. No compiler/native invocation. Preserve diagnostic failure independently from original SDK stock failure.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace-compile-failure-001\\audit.py",
+        "sha256": "05EE9A9B07632B02AADB77FA6120321991B00DEC835AD5224719E99166746400"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace-compile-failure-001\\independent-after-input-audit.json",
+        "sha256": "3647F4703D02FC1D27354E9FB53B5411FCB5C6AB99DF7EB8E116F2C04544CC94"
+      }
+    ]
+  }
+}

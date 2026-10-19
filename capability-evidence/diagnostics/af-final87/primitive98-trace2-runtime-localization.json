@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-primitive98-trace2-runtime-001",
+  "outcome": "Passed",
+  "scope": "Independent acceptance of one completed localization only; not SDK qualification. Configure/build0; stock1. Positive Cylinder completed both volumes and releases. Negative Cylinder(2,-3) reached stock VolumeProperties then Standard_ConstructionError with empty what; binding volume NOT RUN. All original input hashes independently matched; actual61 provider snapshots matched. Original SDK failure unchanged.",
+  "terminal": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization2\\terminal.json",
+    "sha256": "A866F7703F6C82237F246444E6076792EFCAFBFE8610DA618B9AACF60E5EF17D"
+  },
+  "stockLog": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization2\\stock.log",
+    "sha256": "C180E4E19FDBC88021B81E5CCC92DCB507B9CC19CFBCFAB377278DC757C3D94B"
+  },
+  "actualModules": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization2\\actual-modules.json",
+    "sha256": "4616505E380083C7ABC89C5C2A92290A3490122BEDF7E465F0354F7BA47BDB33"
+  },
+  "postExecutionAudit": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization2\\post-execution-input-audit.json",
+    "sha256": "93088B13EA1B5E2221B967BB2AA0494A3AAA2791FCA3D6F36243227BC1333DE4"
+  },
+  "independentInputAudit": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace2-runtime-001\\independent-input-audit.json",
+    "sha256": "A9210F6AFA135F38663A03F6720781BA053AEB0B635766490DA577F5D21D9BC2"
+  },
+  "stockExitCode": 1,
+  "bindingNegativeVolume": "NOT RUN",
+  "sdkQualification": "FAILED_PRIOR_STOCK_UNCHANGED",
+  "AFComplete": false,
+  "replay": {
+    "command": "Run this retained audit.py with pinned Python -B; reads only exact G diagnostic/input paths and independently verifies hashes, command exits, observed module receipts and last case/stage. Does not execute native or compile.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace2-runtime-001\\audit.py",
+        "sha256": "6005D62095420A39F5DF143035389EA875DAEDD8F89CBDFF0581B6A1160A342F"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace2-runtime-001\\independent-input-audit.json",
+        "sha256": "A9210F6AFA135F38663A03F6720781BA053AEB0B635766490DA577F5D21D9BC2"
+      },
+      {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization2\\terminal.json",
+        "sha256": "A866F7703F6C82237F246444E6076792EFCAFBFE8610DA618B9AACF60E5EF17D"
+      },
+      {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization2\\stock.log",
+        "sha256": "C180E4E19FDBC88021B81E5CCC92DCB507B9CC19CFBCFAB377278DC757C3D94B"
+      },
+      {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-localization2\\actual-modules.json",
+        "sha256": "4616505E380083C7ABC89C5C2A92290A3490122BEDF7E465F0354F7BA47BDB33"
+      }
+    ]
+  }
+}

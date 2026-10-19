@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+2026-10-19 [基础maker阻挡已定位到原始体积对照](../capability-evidence/diagnostics/af-final87/primitive98-trace2-runtime-localization.json)：局部host编译成功、stock退出1；负高度Cylinder(2,-3)在原始OCCT体积计算抛出空消息Standard_ConstructionError，绑定体积尚未执行。正高度已走完两端体积与资源释放。根独立核对61个provider前后实际模块及8487固定输入字节。此项只完成限定诊断，不是SDK或A–F通过；trace1额外DynamicType诊断查询的编译失败完整保留。下一步先审最小配对体积probe：分别捕获stock/binding结果，成功时保留原容差与NaN拒绝，异常时比较类型/原消息，单边失败必须拒绝，同一C++比较helper执行篡改控制。尚未授权probe实际运行或完整.7重建，应用14处maker仍待合格SDK包；根source/light，桌面及旧artifacts保持。
+
 98.6已出现[真实stock运行失败](../capability-evidence/diagnostics/af-final87/primitive98-original-stock-runtime-failure.json)：主构建及host编译均通过，实际stock退出1，只有Box组PASS，Cylinder组PASS前发生空消息Standard_Failure；根核对实际provider61前后快照及所有退出/源/载荷身份，没有据此猜测具体失败调用。[限定局部trace](../capability-evidence/diagnostics/af-final87/primitive98-trace-execution-handoff.json)已独立审查并交接：17插入正/逆向恢复原字节，原条件/参数/断言/调用顺序不变；完整7Git输入、5 Python语法和4纯授权夹具通过。仅允许新G host链接原210对象/52imports跑一次并核对前后输入/模块，不盲目进入新.7、不重建SDK、不把trace当原阶段资格。SDK保留重资源，根source/light，实际定位待验。
 
 98.5实际[新失败](../capability-evidence/diagnostics/af-final87/primitive98-deprecated-diagnostic-failure.json)：主原生62/托管13构建和诊断configure通过，说明路径修复生效；首个host build因`Standard_Failure::GetMessageString()`弃用警告在`/W4 /WX`下成为C4996/C2220而失败，未运行stock/Runtime/Cold/包。新source4只有1/20诊断输入的异常打印改为`what()`，其余19/全部6生成器输入/原断言保持；25执行器与20源共45个Git对象、全部原矩阵/工具/12身份预览已核对，冻结重放语法/67合成及原CMake夹具通过。[98.6精确交接](../capability-evidence/diagnostics/af-final87/primitive98-printer-execution-handoff.json)保持警告门禁和全部原验收，不手改旧生成catch，不宣称新诊断已编译或运行。SDK重资源，根source/light。
