@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+98.5实际[新失败](../capability-evidence/diagnostics/af-final87/primitive98-deprecated-diagnostic-failure.json)：主原生62/托管13构建和诊断configure通过，说明路径修复生效；首个host build因`Standard_Failure::GetMessageString()`弃用警告在`/W4 /WX`下成为C4996/C2220而失败，未运行stock/Runtime/Cold/包。新source4只有1/20诊断输入的异常打印改为`what()`，其余19/全部6生成器输入/原断言保持；25执行器与20源共45个Git对象、全部原矩阵/工具/12身份预览已核对，冻结重放语法/67合成及原CMake夹具通过。[98.6精确交接](../capability-evidence/diagnostics/af-final87/primitive98-printer-execution-handoff.json)保持警告门禁和全部原验收，不手改旧生成catch，不宣称新诊断已编译或运行。SDK重资源，根source/light。
+
 98.5后续：[路径传输修复源码审查](../capability-evidence/diagnostics/af-final87/primitive98-path-source-review.json)确认产品source3/20输入、Python及全部原矩阵不变；24执行器来源匹配Git，native适配器只有递归file-ref路径和manifest参数的正斜杠序列化变化。实际冻结重放17 Python/4 PowerShell/2 C#语法及66合成用例通过；原CMake元数据片段旧格式退出1、新格式退出0，无编译器，476实际嵌套引用的物理目标/SHA字段保持。该检查不重哈希所有object字节，不加载产品native。[新98.5精确范围](../capability-evidence/diagnostics/af-final87/primitive98-path-execution-handoff.json)已交接SDK独立接收/fresh0及完整原矩阵，实际资格待取得；98.4实际失败和此前通过的构建各保留原终态。
 
 当前SDK：[98.4 Main原生/托管编译实际通过](../capability-evidence/diagnostics/af-final87/primitive98-headless-path-failure.json)，自然终态、所有journal/audit及磁盘62原生/13托管均经根独立核对。首个HeadlessPrimitive在CMake configure时因诊断清单反斜杠路径不符合`G:/proCache/`门禁而退出1，host未编译/执行，没有stock模块、Runtime、Cold或包通过结论。210对象/52imports仅核对元数据数量，未独立重哈希全部对象。SDK只准备路径序列化修复与98.5全新矩阵，产品source3保持、原断言不缩减；根继续source/light，不操作桌面或旧artifacts。

@@ -1,5 +1,7 @@
 # 当前状态
 
+最新SDK范围为[98.6诊断异常输出修复](../capability-evidence/diagnostics/af-final87/primitive98-printer-execution-handoff.json)。98.5实际Generator/生成/原生62/托管13构建通过，HeadlessPrimitive的配置也退出0；host编译却因诊断代码`GetMessageString()`触发C4996/C2220而退出1，未执行stock/Runtime/Cold/包，见[独立失败记录](../capability-evidence/diagnostics/af-final87/primitive98-deprecated-diagnostic-failure.json)。新20输入只把这一处诊断打印改为`what()`，其他19、6份产品生成器输入及断言保持；25执行器/20源共45个Git对象核对，实际执行内核及路径修复不变。冻结副本18 Python/4 PowerShell/2 C#语法、原66+新1共67合成检查及原CMake路径夹具通过；没有编译新诊断或抑制`/W4 /WX`。98.6完整原矩阵已交接SDK，实际资格待验；应用仍97.4，A–F未完成。
+
 最新SDK范围：[98.5路径传输修复已独立接收并交接](../capability-evidence/diagnostics/af-final87/primitive98-path-execution-handoff.json)。产品source3/20输入、精确工具链及全部原矩阵保持；24份执行器来源与Git字节核对，原生对象清单只有嵌套文件路径及manifest参数统一正斜杠的变化。冻结副本17 Python/4 PowerShell/2 C#语法、原64+新2共66合成检查通过；原CMake校验片段以`-P`对旧格式退出1、新格式退出0，没有项目配置、编译或链接；实际476个嵌套引用保持同一物理文件及SHA字段，未重哈希全部对象字节或加载native。98.4失败保留；98.5实际Main/Cold、原生行为、Runtime、14包与应用接入仍待验。SDK持重资源，根source/light，A–F未完成。
 
 2026-10-19 [98.4实际编译与首个无窗口门禁](../capability-evidence/diagnostics/af-final87/primitive98-headless-path-failure.json)：Main NativeRelease和ManagedRelease均实际AUDITED_PASS、自然退出0；根独立核对全部命令/审计来源及磁盘62原生/13托管字节。首个HeadlessPrimitive的CMake configure退出1，原因是诊断对象清单使用反斜杠路径，而原模板要求`G:/proCache/`；210对象/52imports只核对元数据数量，host尚未编译/执行。SDK整体仍未资格，Runtime/Cold/包未运行。正准备保持产品source3不变的诊断序列化修复及98.5全新候选，全部原门禁保持；根source/light，A–F未完成。
