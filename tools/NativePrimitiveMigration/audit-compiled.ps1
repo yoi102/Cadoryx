@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Output)
+param([Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Output,[switch]$IncludeTorusWedge)
 $ErrorActionPreference='Stop'
 if(Test-Path -LiteralPath $Output){throw 'Preserve compiled audit output'}
 if(![IO.Path]::GetFullPath($Output).StartsWith('G:\proCache\Cadoryx\persistent\',[StringComparison]::OrdinalIgnoreCase)){throw 'Owned persistent G output required'}
@@ -17,7 +17,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 public static class PrimitiveConsumerAudit
 {
-    public static string Inspect(string[] files)
+    public static string Inspect(string[] files,bool includeTorusWedge)
     {
         var rows=new List<object>();
         var old=new List<object>();
@@ -33,7 +33,8 @@ public static class PrimitiveConsumerAudit
             {
                 var member=reader.GetMemberReference(handle);
                 var name=reader.GetString(member.Name);
-                if(name!="CreateBox"&&name!="CreateSphere"&&name!="CreateCylinder"&&name!="CreateCone")continue;
+                if(name!="CreateBox"&&name!="CreateSphere"&&name!="CreateCylinder"&&name!="CreateCone"
+                    &&(!includeTorusWedge||(name!="CreateTorus"&&name!="CreateWedge")))continue;
                 if(member.Parent.Kind!=HandleKind.TypeReference)continue;
                 var type=reader.GetTypeReference((TypeReferenceHandle)member.Parent);
                 if(reader.GetString(type.Namespace)!="OcctSharp"||reader.GetString(type.Name)!="ShapeFactory")continue;
@@ -63,8 +64,9 @@ public static class PrimitiveConsumerAudit
 '@
 $files=[string[]]@(Get-Content -LiteralPath $Manifest -Raw|ConvertFrom-Json)
 if($files.Count -ne 55){throw 'Exact55 primary assembly paths required'}
-$text=[PrimitiveConsumerAudit]::Inspect($files)
+$text=[PrimitiveConsumerAudit]::Inspect($files,[bool]$IncludeTorusWedge)
 [IO.File]::WriteAllText($Output,$text)
 $result=$text|ConvertFrom-Json
 if($result.retiredFactoryReferences.Count -or $result.directOcctImports.Count -or $result.productFixtureLeaks.Count){throw 'Compiled consumer still references retired factories/imports or leaks test fixture'}
-'PASS55 primary assemblies: zero retired4 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'
+if($IncludeTorusWedge){'PASS55 primary assemblies: zero retired6 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
+else{'PASS55 primary assemblies: zero retired4 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
