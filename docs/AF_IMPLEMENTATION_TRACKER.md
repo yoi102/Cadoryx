@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+98.5后续：[路径传输修复源码审查](../capability-evidence/diagnostics/af-final87/primitive98-path-source-review.json)确认产品source3/20输入、Python及全部原矩阵不变；24执行器来源匹配Git，native适配器只有递归file-ref路径和manifest参数的正斜杠序列化变化。实际冻结重放17 Python/4 PowerShell/2 C#语法及66合成用例通过；原CMake元数据片段旧格式退出1、新格式退出0，无编译器，476实际嵌套引用的物理目标/SHA字段保持。该检查不重哈希所有object字节，不加载产品native。[新98.5精确范围](../capability-evidence/diagnostics/af-final87/primitive98-path-execution-handoff.json)已交接SDK独立接收/fresh0及完整原矩阵，实际资格待取得；98.4实际失败和此前通过的构建各保留原终态。
+
 当前SDK：[98.4 Main原生/托管编译实际通过](../capability-evidence/diagnostics/af-final87/primitive98-headless-path-failure.json)，自然终态、所有journal/audit及磁盘62原生/13托管均经根独立核对。首个HeadlessPrimitive在CMake configure时因诊断清单反斜杠路径不符合`G:/proCache/`门禁而退出1，host未编译/执行，没有stock模块、Runtime、Cold或包通过结论。210对象/52imports仅核对元数据数量，未独立重哈希全部对象。SDK只准备路径序列化修复与98.5全新矩阵，产品source3保持、原断言不缩减；根继续source/light，不操作桌面或旧artifacts。
 
 SDK当前执行范围更新为[98.4精确工具身份修订](../capability-evidence/diagnostics/af-final87/primitive98-toolchain-execution-handoff.json)。旧计划锁定Python与本机更新后字节不同，首次Receive在资源观察/候选创建/产品作业前拒绝；原输出摘录保留。根确认计划只有Python SHA变化，23份执行器来源/全部heavy执行内核及12资源/10元数据保持；实际精确3.12.14冻结重放16 Python/4 PowerShell/2 C#语法和64合成检查通过，仍只具源码资格。同一98.4身份/全新路径和全部原矩阵不变，root009已返还且根source/light，不借机追加构建或桌面操作。

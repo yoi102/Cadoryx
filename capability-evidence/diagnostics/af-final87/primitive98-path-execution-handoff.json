@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "scope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\primitive-maker98-execution-007.json",
+    "sha256": "A05B0B45AF18645D0BFC5795AF9EA1806B305D8ABF319BB6BA558E616F344BA4"
+  },
+  "returned": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\ui-feedback-root-takeover-008.returned-amendment-006.json",
+    "sha256": "83485C6BB47495D3CC1E7A05ADEC9E48FDD5A97B8F349257250E0C8CB24E849D"
+  },
+  "sourceOnlyReception": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-path-review-001\\qualification.json",
+    "sha256": "74ED668B2558255DC3283FCF6361BC6AD72AFA5F9DF7819A82A3588F05209747"
+  },
+  "authorityCheck": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-path-review-001\\amendment-authority-check.json",
+    "sha256": "61FA9AFE57C43D174000ED604EEAEEB16FF2CE8AD3288E135508C2C705426F91"
+  },
+  "root009Return": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\ui-feedback-root-takeover-009.returned.json",
+    "sha256": "D8ECFF76408BAD85F768E70B3D505AF62C4F0DD6D518E44EE236CD16BCFD980F"
+  },
+  "version": "8.0.1-preview.98.native-primitives.5",
+  "status": "Source-only diagnostic path fix/66 synthetic/original CMake path fixtures independently received. Exact98.5 scope issued; SDK independent receipt/fresh0 and full original MainCold qualification pending, no new package/application qualification.",
+  "priorFailedTerminal": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-development4\\Main\\headlessprimitive1\\terminal.json",
+    "sha256": "D75E6D7800E9B127358B1339B29576D64301B451719DA39174049BF934FE19D1"
+  },
+  "rootHeavyAllowed": false,
+  "sdkHeavyAllowed": true,
+  "desktopAllowed": false,
+  "cleanupApplyAllowed": false,
+  "productionDeletedFiles": 0,
+  "AFComplete": false
+}

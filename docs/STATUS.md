@@ -1,5 +1,7 @@
 # 当前状态
 
+最新SDK范围：[98.5路径传输修复已独立接收并交接](../capability-evidence/diagnostics/af-final87/primitive98-path-execution-handoff.json)。产品source3/20输入、精确工具链及全部原矩阵保持；24份执行器来源与Git字节核对，原生对象清单只有嵌套文件路径及manifest参数统一正斜杠的变化。冻结副本17 Python/4 PowerShell/2 C#语法、原64+新2共66合成检查通过；原CMake校验片段以`-P`对旧格式退出1、新格式退出0，没有项目配置、编译或链接；实际476个嵌套引用保持同一物理文件及SHA字段，未重哈希全部对象字节或加载native。98.4失败保留；98.5实际Main/Cold、原生行为、Runtime、14包与应用接入仍待验。SDK持重资源，根source/light，A–F未完成。
+
 2026-10-19 [98.4实际编译与首个无窗口门禁](../capability-evidence/diagnostics/af-final87/primitive98-headless-path-failure.json)：Main NativeRelease和ManagedRelease均实际AUDITED_PASS、自然退出0；根独立核对全部命令/审计来源及磁盘62原生/13托管字节。首个HeadlessPrimitive的CMake configure退出1，原因是诊断对象清单使用反斜杠路径，而原模板要求`G:/proCache/`；210对象/52imports只核对元数据数量，host尚未编译/执行。SDK整体仍未资格，Runtime/Cold/包未运行。正准备保持产品source3不变的诊断序列化修复及98.5全新候选，全部原门禁保持；根source/light，A–F未完成。
 
 当前SDK后续准确范围为[98.4工具身份修订](../capability-evidence/diagnostics/af-final87/primitive98-toolchain-execution-handoff.json)：首次启动因本机Python更新被精确工具哈希守卫拒绝，发生在资源接收/候选目录创建及产品作业之前。独立核对计划仅改Python SHA256，产品source3、98.4身份/路径及全部原矩阵保持；23执行器Git源码及18份原执行输入、12资源/10元数据保持，实际固定3.12.14重放16 Python/4 PowerShell/2 C#语法及64合成检查通过。新精确范围已交接；原生/Runtime/包及应用maker迁移仍待实际通过，不能把前置拒绝写成已运行或通过。

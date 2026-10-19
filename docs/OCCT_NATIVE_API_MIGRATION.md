@@ -1,5 +1,7 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+当前[98.5有效交接](../capability-evidence/diagnostics/af-final87/primitive98-path-execution-handoff.json)仅修复诊断对象清单的路径传输：全部嵌套file-ref使用正斜杠，SHA及物理目标保持，CMake原门禁不放宽。产品source3/20输入、精确工具与原576/48/449/28849/MainCold/14包/真实producer矩阵不变。根独立重放语法/66合成及原CMake只读片段旧1新0通过，实际476引用核对；没有新native行为、Runtime、包或应用接入资格，14处基础maker调用保持97.4原样，等待SDK实际通过。
+
 98.4 Main NativeRelease/ManagedRelease已实际通过，根独立核对62原生/13托管磁盘字节；但[首个HeadlessPrimitive配置失败](../capability-evidence/diagnostics/af-final87/primitive98-headless-path-failure.json)，诊断清单反斜杠路径不符合原CMake G盘正斜杠输入门禁。Host未编译或执行，Runtime/Cold/14包仍未验。SDK正在维护最小诊断路径序列化及嵌套清单回归，准备98.5新候选；不能把编译通过当成基础maker原生行为、包或应用接入资格，产品source3和原门禁保持。
 
 当前[98.4有效交接](../capability-evidence/diagnostics/af-final87/primitive98-toolchain-execution-handoff.json)采用新plan6/runner6，仅修正本机更新后的Python身份及记录/验证该身份的源码检查。source3、98.4身份/路径、全部原生成/原生/Runtime/MainCold/14包门禁保持；23源码Git对象/18原输入和资源已核对，精确3.12.14下64合成检查通过。此前Receive在执行目录创建和产品作业前被工具哈希保护拒绝；没有SDK98新包或应用基础maker资格。
