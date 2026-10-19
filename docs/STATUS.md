@@ -1,5 +1,7 @@
 # 当前状态
 
+当前阻挡已进入[98.6真实原生运行](../capability-evidence/diagnostics/af-final87/primitive98-original-stock-runtime-failure.json)：Generator双配置576、生成及62原生/13托管/诊断host构建通过；stock实际退出1，只输出Box组通过，尚未输出Cylinder组通过，`Standard_Failure.what()`为空。根独立核对配置0/编译0/运行1及两次61个provider模块的实际路径/字节，无shipping bridge或Windhawk；原因仍未确定，不能推断绑定错误或诊断假设错误。已独立接收可逆17处日志插入及完整7源入口，5 Python语法/4纯授权夹具通过；[一次局部跟踪范围](../capability-evidence/diagnostics/af-final87/primitive98-trace-execution-handoff.json)只允许新独立G host复用原210对象/52imports，执行前后重哈希、保持原参数/断言与`/W4 /WX`、运行一次。该范围不重建SDK、不adopt旧失败、不运行应用或桌面；实际跟踪结果待取得，Runtime/Cold/包和A–F仍未完成。
+
 最新SDK范围为[98.6诊断异常输出修复](../capability-evidence/diagnostics/af-final87/primitive98-printer-execution-handoff.json)。98.5实际Generator/生成/原生62/托管13构建通过，HeadlessPrimitive的配置也退出0；host编译却因诊断代码`GetMessageString()`触发C4996/C2220而退出1，未执行stock/Runtime/Cold/包，见[独立失败记录](../capability-evidence/diagnostics/af-final87/primitive98-deprecated-diagnostic-failure.json)。新20输入只把这一处诊断打印改为`what()`，其他19、6份产品生成器输入及断言保持；25执行器/20源共45个Git对象核对，实际执行内核及路径修复不变。冻结副本18 Python/4 PowerShell/2 C#语法、原66+新1共67合成检查及原CMake路径夹具通过；没有编译新诊断或抑制`/W4 /WX`。98.6完整原矩阵已交接SDK，实际资格待验；应用仍97.4，A–F未完成。
 
 最新SDK范围：[98.5路径传输修复已独立接收并交接](../capability-evidence/diagnostics/af-final87/primitive98-path-execution-handoff.json)。产品source3/20输入、精确工具链及全部原矩阵保持；24份执行器来源与Git字节核对，原生对象清单只有嵌套文件路径及manifest参数统一正斜杠的变化。冻结副本17 Python/4 PowerShell/2 C#语法、原64+新2共66合成检查通过；原CMake校验片段以`-P`对旧格式退出1、新格式退出0，没有项目配置、编译或链接；实际476个嵌套引用保持同一物理文件及SHA字段，未重哈希全部对象字节或加载native。98.4失败保留；98.5实际Main/Cold、原生行为、Runtime、14包与应用接入仍待验。SDK持重资源，根source/light，A–F未完成。
