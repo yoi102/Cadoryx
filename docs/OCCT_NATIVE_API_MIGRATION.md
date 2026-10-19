@@ -1,5 +1,7 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+2026-10-19 [基础maker重试范围](../capability-evidence/diagnostics/af-final87/primitive98-retry-execution-handoff.json)已交接：98.1在测试项目Release编译时因CA1869失败，没有Generator测试/正常生成/native/Runtime/包资格。新20输入只有测试JsonSerializerOptions复用变化，19其余及6产品生成器输入/断言保持；22执行器源码已与Git对象匹配，冻结副本15 Python/4 PowerShell/2 C#语法与59合成检查实际通过。新98.2使用独立Main/Cold/evidence/feed，576/48、449/28849、stock/shipping、14包及真实producer门禁不变；SDK独立接收/fresh0后执行。另一次源码提案换行哈希失败保留。当前应用仍97.4，14处基础maker调用尚未替换，新包和应用验收均待实际取得。
+
 2026-10-19 [下一批执行交接](../capability-evidence/diagnostics/af-final87/primitive98-execution-handoff.json)：当前作业已按真实范围完成登记，模型恢复原loaded0，根fresh消费者0后正式返还008；新scope明确分配本地98.native-primitives.1/ABI1.130/bridge0.146.0并接受已审Main/Cold矩阵。SDK仍须独立接收scope/return/runner与fresh0才能开始，交接记录本身不是已开始或通过；根此后仅source/light。新上下文修复提交072600a仅67专项，完整/模型/窗口待验；旧失败、原24和G延期保持。
 
 当前基础maker的[应用调用清单](../capability-evidence/diagnostics/af-final87/primitive-maker97-consumer-inventory.json)按97.4冻结源码逐字节核对：12份生产源码共14处，Box4、Cylinder5、Sphere4、Cone1。范围包括实体创建、构造预览、孔/螺纹工具、有限域包围体及测量/剖切/实体抓手。这里只完成静态调用清点，未替换源码，也不是全程序语义覆盖。

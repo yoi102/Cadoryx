@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-primitive98-first-failure-001",
+  "outcome": "Failed",
+  "scope": "Independent read-only reception of actual SDK98.1 Main Generator test-project Release build failure CA1869, after restore0 and generator assembly build. No Generator test TRX, generation/native/Runtime/package pass supplied. Failure is preserved, not SDK/application acceptance.",
+  "naturalTerminal": true,
+  "sourceTerminal": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-development1\\Main\\generator1\\terminal.json",
+    "sha256": "3FD776AAB315E0CA5EE4D889E248FC96885E21543110E03A37B1E59592440CA5"
+  },
+  "retained": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-first-failure-001\\retained.json",
+    "sha256": "870C2E9AEC8C8B93C3089EF6224DBA7B8B9B5196BFC1DA9C43CBABB8BF889756"
+  },
+  "executionScope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\primitive-maker98-execution-001.json",
+    "sha256": "5C800DFFE4C8C0495F860340F954C71208F01D6A4A2FFC257A78270D7DED3E05"
+  },
+  "runner": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker-runner-source2\\preparation.json",
+    "sha256": "8F31091D4EA3B216B8B030B9626D3EC693BEF82F184AD5B5A1207BA748D775B8"
+  },
+  "rootReturn": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\ui-feedback-root-takeover-008.returned.json",
+    "sha256": "7918EF211D12945CB11647361194B21C001BD0A5E48006019B97A775AA4CAB89"
+  },
+  "sdkResourceOwner": true,
+  "AFComplete": false,
+  "replay": {
+    "command": "Do not patch or retry old98.1 workspace. Read retained actual generator1 terminal/log hashes and CA1869. A new source packet, candidate identity/paths and exact execution amendment are required to repeat real gates; root remains source/light until SDK return.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-first-failure-001\\retained.json",
+        "sha256": "870C2E9AEC8C8B93C3089EF6224DBA7B8B9B5196BFC1DA9C43CBABB8BF889756"
+      }
+    ]
+  }
+}

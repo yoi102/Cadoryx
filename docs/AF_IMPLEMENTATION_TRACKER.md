@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+2026-10-19 [基础 maker 重试检查点](../capability-evidence/diagnostics/af-final87/primitive98-retry-execution-handoff.json)：98.1实际在Generator测试项目Release编译时因CA1869失败；restore和生成器程序集编译通过，但没有测试TRX，正常生成/native/Runtime/包均未执行，见[原失败](../capability-evidence/diagnostics/af-final87/primitive98-first-generator-build-failure.json)。[新源码独立审查](../capability-evidence/diagnostics/af-final87/primitive98-retry-source-review.json)确认20输入中只复用测试的JsonSerializerOptions，其余19输入、6份产品生成器输入和全部断言保持；22份执行器源码与Git对象匹配，冻结副本实际重跑15 Python/4 PowerShell/2 C#语法和59合成检查通过。另一次源码提案的Windows换行哈希失败保留，未执行产品。新精确范围分配98.2/ABI1.130/bridge0.146.0及全新Main/Cold路径，保持原576/48和全部stock、shipping、14包、真实producer条件；SDK独立接收/fresh0后才运行。SDK持续持重资源，根仅source/light；应用仍97.4，不能把源码检查当作新包或A–F通过。
+
 2026-10-19 [下一批执行交接](../capability-evidence/diagnostics/af-final87/primitive98-execution-handoff.json)：当前作业已按真实范围完成登记，模型恢复原loaded0，根fresh消费者0后正式返还008；新scope明确分配本地98.native-primitives.1/ABI1.130/bridge0.146.0并接受已审Main/Cold矩阵。SDK仍须独立接收scope/return/runner与fresh0才能开始，交接记录本身不是已开始或通过；根此后仅source/light。新上下文修复提交072600a仅67专项，完整/模型/窗口待验；旧失败、原24和G延期保持。
 
 2026-10-18 当前97.4应用检查点：[独立记录](../capability-evidence/diagnostics/af-final87/liveclip-ray97-integration-checkpoint.json)确认14包/13托管/62原生、ABI1.129/bridge0.145.0；根重哈希449个实际生成文件，原441文件及28842稳定ID完整保持，两次449清单/28846 IDs相同。54项目Release/Debug均零警告错误，各发现7568，原7560完整保留；专项各 **234/234**、原226+新增8个原生射线用例实际通过，TRX身份/actual62/disk13/共享17 DLL核对。39个源码、依赖/runtime及31锁文件已同步回仓库：剖切使用实时GetEquation/IsOn和直接setter；测量使用原生intersector，由应用控制范围/命中数、每次独立Load及复制首命中，不在SDK增加组合recipe。首轮001仅应用命名空间拼写导致Release编译2错误，失败保留；002修正后通过上述范围。**完整适用回归每配置7544项正在运行，不能写为通过；只延期原24项。** 原始四号PCB97复验已准备并排在完整终态后，尚未执行。成功live managedViewer、整个流程无中途重画/回滚、窗口和完整A–F仍待验，G暂缓；用户状态栏改动保留、未操作桌面或旧artifacts，SDKsource/light，根持新008。
@@ -63,10 +65,10 @@ SDK后续[Ray17维护输入](../capability-evidence/diagnostics/af-final87/sdk-r
 | 原始PCB四号文件 | 96.3无窗口144定义/30体/95实例，逐实例名称、来源和world矩阵及原生保存重开通过 | [97.4原探针](../capability-evidence/diagnostics/af-final87/pcb4-headless97-verification.json)也已通过无窗口144/30/95及全部场景值保存重开、资产0；实际presentation画面仍未验，计数不代替显示 |
 | 退出与视口交互 | 统一未保存列表、独立Box移动、XYZ剖切/抓手/填充、三类测量已接入；新观察器源码增加四阶段实时GetEquation/IsOn对比 | [观察器实际编译](../capability-evidence/diagnostics/af-final87/viewport97-observer-compile-verification.json)零警告错误、源/引用/DLL摘要核对；未启动应用。真实窗口、鼠标操作、材质和恢复矩阵仍待验 |
 | F4单位与交换 | 96.3双配置材料/单位事务及四尺度外部FreeCAD往返已实际完成，见F4实测文档 | 原PMI尺寸/公差/基准各1→0的损失保留；物理单位对应、逐面身份与完整互操作仍未证明，本轮97不冒用96结果 |
-| 后续原生API迁移 | 应用已迁移97原生射线和活动剖切；[四种基础maker维护源码](../capability-evidence/diagnostics/af-final87/primitive-maker97-maintained-source-reception.json)20文件/6生成器输入已接收，与dc7923b提交逐字节匹配 | Box/Cylinder/Sphere/Cone的构造及继承Shape/IsDone仍只有源码资格，新生成/编译/原生/Runtime/包均未验；不手改生成输出或猜改应用 |
+| 后续原生API迁移 | 应用已迁移97原生射线和活动剖切；基础maker新20源/22执行器已独立接收，测试CA1869最小修复保留原产品输入/断言，源码语法和59合成检查通过 | 98.1生成器测试编译失败保留；新98.2已交接精确重试范围，实际Generator576/生成/native/Runtime48/MainCold/14包仍待验。Box/Cylinder/Sphere/Cone的构造及继承Shape/IsDone尚未接入应用；不手改生成输出或猜改应用 |
 | 性能、模型与其余A–F | 原预算/模型/提示/断言保持；来源分页澄清已在973a6e2实现，并纳入当前编译及专项 | 模型006在推理前被执行器Windows路径比较拒绝，已恢复原loaded0并保留Failed；修正规范化后新007已终态：工作区8/8通过、工程图完成2轮后失败，模型恢复原loaded0。新contract保留修复仅两配置各67专项通过，完整/原模型/窗口待验；MiniPC3的6482ms目标/两次打开/2×20生命周期、D6/From、B/C/E完整行为及工程图/交换仍须完成，G暂缓 |
 
-本批[最终检查点](../capability-evidence/diagnostics/af-final87/native97-full-pcb-model-context-checkpoint.json)的登记和真实范围已完成。新的基础maker重作业只有在新精确scope/008返还及SDK独立fresh0后才开始。旧artifacts手动锁保持，不扫描、重建或清理；用户状态栏改动保留。以下为前期原时点记录。
+本批[97最终检查点](../capability-evidence/diagnostics/af-final87/native97-full-pcb-model-context-checkpoint.json)的登记和真实范围已完成。98.1实际编译失败后，根独立接收最小修复并签发98.2精确scope及绑定原008返还的amendment；SDK持续持重资源，根没有重新接管或运行产品。旧artifacts手动锁保持，不扫描、重建或清理；用户状态栏改动保留。以下为前期原时点记录。
 
 ## 前期完整基线与模型结果（保留原时点）
 
@@ -115,7 +117,7 @@ Release实际终态后，[From005来源](../capability-evidence/diagnostics/af-f
 
 1. 已完成并独立审计Release原终态/Debug整轮重试各7544，旧Debug部分结果未拼接、原终态未补造；原24仍是延期而非通过。
 2. 97.4原始四号PCB无窗口导入/保存重开及观察器编译已通过各自独立审计。模型006执行器失败保留，新007使用原8192/1024/16轮/每轮4分钟及原8+8提示/断言实际复验，工作区8/8、工程图完成2轮后失败，HTTP/native62/资产0及恢复原loaded0已终审。新上下文contract保留修复双配置67专项通过，新增实际HTTP字段提示覆盖；新源码完整/模型仍待验。
-3. 按真实范围登记、文档和提交检查点；所有重作业终态、模型恢复原状态及fresh消费者0后，才正式返还008，并为基础maker生成器提供新精确执行范围。完整SDK未运行门禁继续分列。
+3. SDK继续98.2精确重试范围，独立接收合格包后再迁移14处基础maker调用；与072600a上下文修复一起冻结新的54项目/完整适用回归及原模型验证。98.1编译失败、源码提案换行失败保持；完整SDK未运行门禁继续分列。
 4. 用户空出键鼠后，开始前提示，再做退出列表/独立移动/剖切四阶段/三类测量、恢复/主壳/材质、D6和From各36实际窗口。继续无桌面工作期间不启动这些窗口。
 5. 完成原MiniPC性能2×20与生产打开2次，以及解析From27/更广曲面；报告实测时间、正确性、资源生命周期和性能是否达到目标。
 6. 对照[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)逐项补齐B/C/E及F剩余行为。代表性测试、SDK组件或部分成功均不作为完整A–F通过；只有原24及G延期。
