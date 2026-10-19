@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "runId": "af-contract-retention-004",
+  "outcome": "Passed",
+  "scope": "Managed context-only red/green67 per configuration, original61+existing adapter4 and new2 actual captured native/contract/rejection + LmStudio HTTP serialization. No real model completion or native/UI/full54 acceptance for changed source.",
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "original61NamesPassedInParent7544": true,
+      "additionalExistingAdapterProbe4": true,
+      "actualHttpAuthorRetryGuidance2": true,
+      "redOriginal1Pass1Fail": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-contract-retention-002\\Release\\runtime.trx",
+        "sha256": "AF0FC656843C8525C2EB995A6E87A1C6E6EAF81684C220D2B8BBCD04FC184C20"
+      },
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-contract-retention-004\\Release\\runtime.trx",
+        "sha256": "E9304E25368AE2B91400CC75261A722E1B171F71A1B35DE83C48FC7A497EF51C"
+      },
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-contract-retention-004\\build\\bin\\AgentSelectionContextTests\\release\\Cadoryx.Agent.Tests.dll",
+        "sha256": "6035C49BF48B13EA4A4C754AF2AF8F651A418A51A064F820FA6DCC791476A626"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "original61NamesPassedInParent7544": true,
+      "additionalExistingAdapterProbe4": true,
+      "actualHttpAuthorRetryGuidance2": true,
+      "redOriginal1Pass1Fail": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-contract-retention-002\\Debug\\runtime.trx",
+        "sha256": "E212EB166CAF7F50D72F366C04D8B4AB0B3EEACBA88611638BD6CFEE2FF99738"
+      },
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-contract-retention-004\\Debug\\runtime.trx",
+        "sha256": "697062211037603D1524A647C57E79795BC73A3AB66BAC0BCD014D148BDF3F76"
+      },
+      "assembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-contract-retention-004\\build\\bin\\AgentSelectionContextTests\\debug\\Cadoryx.Agent.Tests.dll",
+        "sha256": "D5FD910E2CE6985B88D414D9255C4FB923524DA42AB593249D22AE6CA6554054"
+      }
+    }
+  ],
+  "lockedRestorePassed": true,
+  "lockChange": "Exactly one project dependency for existing LmStudio source; all package versions/hashes/dependency data unchanged",
+  "model": "NOT RERUN",
+  "AFComplete": false,
+  "replay": {
+    "command": "Fresh DirectPhysical managed-context run:restore original97 parent source and listed source delta/actual fixture inputs, fixed401 locked restore and build AgentSelectionContextTests Release/Debug then all67 tests. Capture actual LmStudio HTTP serialization with fake HTTP transport; no model, native or desktop. Preserve original red failures and do not overwrite destinations.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-contract-retention-004\\preparation.json",
+        "sha256": "C8F3078B2E1D9ECAA52A2E4DDAE63A184F9467489AD88F54B063425D33AB36FC"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-contract-retention-004\\summary.json",
+        "sha256": "A2BF8A1D004CAA9128749355D6E80BB526F8AF6360DCA8EA281FA73E85D0C540"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-contract-retention-004\\audit-final2.py",
+        "sha256": "36F8C3565BF55062F954C823CF7AB53D90ED91566FC824B5B4B64FEF6A183032"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\drawing-failure-analysis.json",
+        "sha256": "713E8DC5BE18D3395D07B24107298562DE9B5AACECD72A04B94848DB5B52BD1C"
+      }
+    ]
+  }
+}

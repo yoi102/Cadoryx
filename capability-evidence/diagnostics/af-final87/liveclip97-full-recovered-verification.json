@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "state": "DIRECT_CURRENT54_RELEASE_ORIGINAL_DEBUG_FULL_RETRY_BOTH_VERIFIED_NOT_AF_COMPLETE",
+  "runId": "af-liveclip97-integration-002",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\preparation.json",
+    "sha256": "63F58C8F6063CF37A18B20F50FD3AFD184A82EDC5C0673589E8F0FBEA67B418B"
+  },
+  "sourceFiles": 1746,
+  "projects": 54,
+  "source": "G:\\proCache\\Cadoryx\\inputs\\af-liveclip97-integration-002\\source",
+  "build": "G:\\proCache\\Cadoryx\\runs\\af-liveclip97-integration-002\\build",
+  "packageVersion": "8.0.1-preview.97.native-ray-clip.4",
+  "compiler": "10.0.401",
+  "stageTerminals": [
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\Build\\summary.json",
+      "sha256": "F9EC944FB6DD18AF108972866FFD2D0564519D2902F03250A9E763AD1B800D0A"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\Discover\\summary.json",
+      "sha256": "0B1E5F55EBBCB9FB452F65409533AADF2B3BAA7989DEC3EEF6DC9768CFAA8F8F"
+    },
+    {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-debug-retry-001\\FullRegression\\summary.json",
+      "sha256": "3741612CB445D9483E67B40F373DB33E723AEBA17365F19CC2D445BEEDB91013"
+    }
+  ],
+  "configurations": [
+    {
+      "configuration": "Release",
+      "discovered": 7568,
+      "passed": 7544,
+      "failed": 0,
+      "skipped": 0,
+      "originalUserDeferredNotExecuted": 24,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\FullRegression\\Release\\runtime.trx",
+        "sha256": "BCB5CE48247758AA3404D4FAB943A27F5D480F8956C291331D7AD726B3614D25"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\Discover\\Release.json",
+        "sha256": "A035447A610D94F8E30767E3BB09ACCD677B9A0EB1D3ABC24B685AAD3D13FDCC"
+      },
+      "actualNative": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\FullRegression\\full-Release-actual-native.json",
+        "sha256": "5D0D2DA2D90C5479FB559DC31F09BC48FFD22B1798AC73DD257E7D9E74802732"
+      },
+      "actualNativeCount": 62,
+      "sharedProductionDlls": 17,
+      "appDiskSdkClosureMatched": true,
+      "appNativeProcessObserved": false,
+      "testDirectory": "G:\\proCache\\Cadoryx\\runs\\af-liveclip97-integration-002\\build\\bin\\Cadoryx.Tests\\release",
+      "appDirectory": "G:\\proCache\\Cadoryx\\runs\\af-liveclip97-integration-002\\build\\bin\\Cadoryx.wpf\\release_win-x64"
+    },
+    {
+      "configuration": "Debug",
+      "discovered": 7568,
+      "passed": 7544,
+      "failed": 0,
+      "skipped": 0,
+      "originalUserDeferredNotExecuted": 24,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-debug-retry-001\\FullRegression\\Debug\\runtime.trx",
+        "sha256": "4E9C062AB1107D50958EB0C62A951EB6FAEDE0A5156F214D0420C2C17302E518"
+      },
+      "discovery": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\Discover\\Debug.json",
+        "sha256": "389FCE942A26B6118C405E313E4944714793229AD1C8BE90FF9D18EB1C3353FF"
+      },
+      "actualNative": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-debug-retry-001\\FullRegression\\full-Debug-actual-native.json",
+        "sha256": "BF7BE41B89A99BC31383351B8E71916A07ED33562928F5C56F84E3D04EE32DEF"
+      },
+      "actualNativeCount": 62,
+      "sharedProductionDlls": 17,
+      "appDiskSdkClosureMatched": true,
+      "appNativeProcessObserved": false,
+      "testDirectory": "G:\\proCache\\Cadoryx\\runs\\af-liveclip97-integration-002\\build\\bin\\Cadoryx.Tests\\debug",
+      "appDirectory": "G:\\proCache\\Cadoryx\\runs\\af-liveclip97-integration-002\\build\\bin\\Cadoryx.wpf\\debug_win-x64"
+    }
+  ],
+  "recovery": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-debug-retry-001\\preparation.json",
+    "sha256": "1EFBCB0E1CEA824B6407D4F78125BA3251352D5E5FC49230BB7DD3980CFCBA3C"
+  },
+  "originalIncompleteAttemptRetained": true,
+  "originalPromptsAssertionsBudgetsPreserved": true,
+  "exact24DeferredNotPassed": true,
+  "oldArtifactsAccessed": false,
+  "windowModelPerformanceExchangeNotAccepted": true,
+  "AFComplete": false
+}

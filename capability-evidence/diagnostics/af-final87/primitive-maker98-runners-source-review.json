@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-primitive-runners-review-002",
+  "outcome": "Passed",
+  "scope": "Twenty-one committed runner/doc/binder sources independently hashed and git-object matched. Fresh frozen-source Python14/synthetic58/in-memory3819-source/12identity preview repeated only. All18 entry source implementations, source-only validation; not actual execution or product qualification.",
+  "sourceCommit": "27a013441bc4b1062b73f34e8311d41706fbe9c5",
+  "preparation": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker-runner-source2\\preparation.json",
+    "sha256": "8F31091D4EA3B216B8B030B9626D3EC693BEF82F184AD5B5A1207BA748D775B8"
+  },
+  "retained": [
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\GeneratedMigrationRound\\prepare_ray97_host_bindings.py",
+      "sha256": "30DC8B325062C49E5BE78300994B8BD0FC7E6752FD2790034EADAC00134E5C99"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\audit.py",
+      "sha256": "67A9161D90598828258DA37D27937EFEB2198FE6604FDE2D940926626CA90AB6"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\check_source.py",
+      "sha256": "87A12024A56F00868BDD5D4EB726D4061998AA1027E9299D783C077B0E1AD8F1"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\common.ps1",
+      "sha256": "090AA470A263A816380D084CDCFCA23309F4C4155419789D3905C0D2D03A0644"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\consumer-primitives.cs.txt",
+      "sha256": "44FD6EB2E9FBA115346A1B17A942D3E1CED10FAD8D8DCEC6033149E4C9AB2816"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\contract.py",
+      "sha256": "1B2CCEA9FDDD8EF09A605AC2EFC5787515E114032CD16A311E8ACD701949174F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\evidence.py",
+      "sha256": "5BA21D76CD503E194D67510A60A5380FA015460F17D90499CA5D967E173CD13C"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\freeze_source.py",
+      "sha256": "AE495E1422C4BB8BC8C694065266DA1CFF350EE264057321D4DF1548F813DD90"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\guard.py",
+      "sha256": "30DDF2867CE7EC9FA30110294E9E588BFDD0D0B5D4A293C5A8BAC81F7C862C9F"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\invoke.ps1",
+      "sha256": "0F89545DF5E87857B11B88BFC689F58C0007AD740B56C164022289ADB305E96A"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\native.py",
+      "sha256": "70AB11FEEC07AD9D01FD423BD1901B9310BC040EF4317F715541BCB0A87C7867"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\operations.py",
+      "sha256": "5CF79CF4AD94FF623FBE8110DBED8659C5E6A980CF4626A5700580CE98A39E3B"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\pack.ps1",
+      "sha256": "7CDD4C0F4DB660DB23C2948FA583FFB1488A6C5F7AB1205A44FC94FEBA17F767"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\processes.py",
+      "sha256": "A99C627A94E6C4D27A5FC55E9BE02B079232D00ECC04A5E00B26F150D2220BE5"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\resources.py",
+      "sha256": "D7AFAF06B39712F5825C37E7787FC0E4F4EB2389908EC42C6788D80E602B7F4C"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\source_preview.py",
+      "sha256": "69A1E7A506A09A927B39B74A6779D9955ECAC98F59EDA81F3C265D5B8D4BF4DE"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\syntax.ps1",
+      "sha256": "E51FD5FCB6A79EBF27D869CC1E70A42B40977121A8D5B17C63A0E347720FAF02"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\test_contract.py",
+      "sha256": "F4AD744A8A44CF504DD203E4585B7466E8A18BC57F2E3E15A1B3A3BC89C5A743"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\test_runner.py",
+      "sha256": "B00CF9F8B62E069C5E33346EF6EE82481476DD8D2998AC42FC089050102675AF"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\OcctSharp\\tools\\PrimitiveMakerExecution\\worker.py",
+      "sha256": "F8505FA62AE661E3CDF387675B40AF0FDB5D2E4D4FB09AB106564B732E9F2E59"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\docs\\PRIMITIVE_MAKER_RUNNER_SOURCE.md",
+      "sha256": "532C57513F6B4794AC428DA5651ECFF8D5DA1BA472164EB119759398D747C5ED"
+    }
+  ],
+  "independentResult": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker-runner-source-validation-root2\\result.json",
+    "sha256": "859058686926051FA18BDC69BEDCA5A9D1C2F84BF0059F4D7B735A58067080FE"
+  },
+  "independentCommand": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-runners-review-002\\independent-command.json",
+    "sha256": "E0B7492155E7A8081F7CC377DF792105D6F1E4C19CCEC8C88CEDCDC47FB0946D"
+  },
+  "incomplete": [],
+  "executionAuthorized": false,
+  "newQualifiedAPIs": 0,
+  "sdkHeavyAllowed": false,
+  "AFComplete": false,
+  "replay": {
+    "command": "Fresh DirectPhysical source-only reception:recover exact21 runner/doc/binder files from source archive, verify 27a0134 Git bytes, invoke frozen check_source.py into new controlled SDK G persistent primitive-maker-runner-source-validation directory. Only syntax/synthetic/in-memory checks, no product/native/build or real Main/Cold directories.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-runners-review-002\\receive.py",
+        "sha256": "EA963B6104179AB185573067F13BD37092C9F631CC9AAEDF74E62A5C9AAAAE13"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-runners-review-002\\independent-command.json",
+        "sha256": "E0B7492155E7A8081F7CC377DF792105D6F1E4C19CCEC8C88CEDCDC47FB0946D"
+      },
+      {
+        "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive-runners-review-002\\preparation.json",
+        "sha256": "8F31091D4EA3B216B8B030B9626D3EC693BEF82F184AD5B5A1207BA748D775B8"
+      }
+    ]
+  }
+}

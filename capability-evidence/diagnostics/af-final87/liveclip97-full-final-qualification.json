@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "runId": "af-liveclip97-integration-002",
+  "outcome": "Passed",
+  "scope": "Exact97.4 full applicable7544 each Release/Debug, original7536 and8 native ray additions preserved; all54 builds/234 each focused retained. Only original24 deferred, not passed. Not actual live managedViewer/wholeflow UI/no-intermediate redraw/model/performance/full exchange/AF completion.",
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 7544,
+      "failed": 0,
+      "skipped": 0,
+      "original7536Preserved": true,
+      "definitionExecutionEntryStorageMatched": true
+    },
+    {
+      "configuration": "Debug",
+      "passed": 7544,
+      "failed": 0,
+      "skipped": 0,
+      "original7536Preserved": true,
+      "definitionExecutionEntryStorageMatched": true
+    }
+  ],
+  "full": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\full-verification.json",
+    "sha256": "D6944FD4F1032D0C6A915F528367241F86737A7948DF75A50CCD4A22166A874A"
+  },
+  "focused": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\focused-qualification.json",
+    "sha256": "E5D141F71FCC197C1FA0B5C0CA2048506B1D1A7D94B6DCEB5290998AFCFF41AC"
+  },
+  "AFComplete": false,
+  "replay": {
+    "command": "Fresh DirectPhysical run, restore exact retained1746 source files/31 locks and received97.4 feed; fixed401 build all54,discover,focused and complete applicable full both under a fresh root resource takeover. Rebuild deleted build outputs; retain exact original24 exclusion only.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\preparation.json",
+        "sha256": "63F58C8F6063CF37A18B20F50FD3AFD184A82EDC5C0673589E8F0FBEA67B418B"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\source-delta.json",
+        "sha256": "7256B72D4BB9F31CA4D52291685E892C44761380E58CE571A9E4BCFBE103B7C2"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\focused-qualification.json",
+        "sha256": "E5D141F71FCC197C1FA0B5C0CA2048506B1D1A7D94B6DCEB5290998AFCFF41AC"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\full-verification.json",
+        "sha256": "D6944FD4F1032D0C6A915F528367241F86737A7948DF75A50CCD4A22166A874A"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\audit-final.py",
+        "sha256": "90C50C4EB7EED3DD5A971104617903C26723632D9DEF15CD30F4A5527BB686B3"
+      }
+    ]
+  }
+}

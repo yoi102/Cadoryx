@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "state": "SDK97_FULL_PCB_COMPLETE_MODEL_FAILED_CONTEXT_FIX_FOCUSED_PASSED_NOT_AF_COMPLETE",
+  "full": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-integration-002\\qualification-final2.json",
+    "sha256": "DAAA2C5BB1175873662842803A84CB78295825B40EDD17E4D0B1094B4B28C0DF"
+  },
+  "debug": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-debug-retry-001\\qualification.json",
+    "sha256": "1841F63623A6BDE495916ECA96A32BE775FD33A0F05987302E682967DA029E4F"
+  },
+  "pcb": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-headless97-001\\qualification-final1.json",
+    "sha256": "9AB6DE8B4E13BCEC6F2C6CEE9656CE7CAC011556666301AFDCF203E36A6FC9A8"
+  },
+  "observerCompile": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-viewport97-compile-001\\qualification.json",
+    "sha256": "93B29B3B515A93BED77D4B72C7616B468B7253B3A343DAEFFFD00242523A15C4"
+  },
+  "provider": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\qualification-final1.json",
+    "sha256": "55CEBB58C7D03DB60F2F56A54D9C6B2444E53379FB235A8721181BE7330561A5"
+  },
+  "modelRestoration": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\model-restoration-independent.json",
+    "sha256": "6A7FCED9EDF9754B13B9E6379870BE4EBDD62AC796717C83B27339C9EA315109"
+  },
+  "contextFix": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-contract-retention-004\\qualification.json",
+    "sha256": "D0354B49E75138257C84B0B5EFC9682E230AE23BF88991B57F0D7B1A6DEFFFC1"
+  },
+  "sdkRunnerSource": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-runners-review-002\\reception.json",
+    "sha256": "535AFAA3704A55D515188EF72B37E9042E36DFE6ACEE522D39FE3254F203A6B3"
+  },
+  "fullPassedEach": 7544,
+  "providerOutcomes": {
+    "drawing": "2 turns complete, then original third-turn create receipt failed",
+    "workspace": "8/8 passed"
+  },
+  "changedContextSourceFullRegression": "NOT RUN; next qualified candidate must include source fix",
+  "AFComplete": false,
+  "desktopInput": false,
+  "oldArtifactsAccessed": false,
+  "deleted": 0
+}

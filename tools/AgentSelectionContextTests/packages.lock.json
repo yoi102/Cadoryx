@@ -101,6 +101,12 @@
       },
       "cadoryx.ai.contracts": {
         "type": "Project"
+      },
+      "cadoryx.ai.lmstudio": {
+        "type": "Project",
+        "dependencies": {
+          "Cadoryx.AI.Contracts": "[1.0.0, )"
+        }
       }
     }
   }

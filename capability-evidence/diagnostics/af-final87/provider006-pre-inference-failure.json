@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "runId": "af-provider-006",
+  "outcome": "Failed",
+  "scope": "Runner pre-inference ownership path comparison failed because retained constant used forward separators; no provider-start, native workflow or HTTP completion executed. Exact original model loaded, then owned unload restored original0.",
+  "failure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-006\\queue-failure.json",
+    "sha256": "C059369C00458BCF39DA8BC035C0E42EE3B15AE96A3D42AFF2424DCB74B24F33"
+  },
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-006\\provider-execution-terminal.json",
+    "sha256": "7EF33DF4618B533FBA4ADC9126794DF5792BA14DA8E62661479A0989EF0A2BE4"
+  },
+  "restoration": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-006\\after-model-state.json",
+    "sha256": "6EC916DAF18F1B693501E6A50A5195008283128754F1EA61FE560626C5006624"
+  },
+  "AFComplete": false,
+  "replay": {
+    "command": "Preserve failed006; use new registered007 with only normalized taskRoot and new IDs, exact same parent97/full audit/SDK008/model and original budgets. New run must independently repeat all gates, not count006 as a model workflow.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-006\\queue-failure.json",
+        "sha256": "C059369C00458BCF39DA8BC035C0E42EE3B15AE96A3D42AFF2424DCB74B24F33"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-006\\provider-execution-terminal.json",
+        "sha256": "7EF33DF4618B533FBA4ADC9126794DF5792BA14DA8E62661479A0989EF0A2BE4"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-006\\provider-execution.stderr.log",
+        "sha256": "CBC2F78D65759A1B7135F08B2183025B1A21F7A3BD446C5BC1CC9D6167BBC5B2"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-006\\after-model-state.json",
+        "sha256": "6EC916DAF18F1B693501E6A50A5195008283128754F1EA61FE560626C5006624"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\prepare.py",
+        "sha256": "0B1233E7D76E0A40A97F13516040E9548BF30A39634DAC48BFB5A8AB31258C09"
+      }
+    ]
+  }
+}

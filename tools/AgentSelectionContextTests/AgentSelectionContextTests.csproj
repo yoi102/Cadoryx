@@ -2,6 +2,7 @@
   <PropertyGroup><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable><AssemblyName>Cadoryx.Agent.Tests</AssemblyName></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Cadoryx.Agent/Cadoryx.Agent.csproj" />
+    <ProjectReference Include="../../Cadoryx.AI.LmStudio/Cadoryx.AI.LmStudio.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
@@ -10,6 +11,8 @@
     <Compile Include="../../Cadoryx.Tests/AgentOpaqueIdentityBudgetTests.cs" Link="AgentOpaqueIdentityBudgetTests.cs" />
     <Compile Include="../../Cadoryx.Tests/AgentLatestToolFeedbackRetentionTests.cs" Link="AgentLatestToolFeedbackRetentionTests.cs" />
     <Compile Include="../../Cadoryx.Tests/AgentContextTests.cs" Link="AgentContextTests.cs" />
+    <Compile Include="../../Cadoryx.Tests/AgentAuthorContractRetentionTests.cs" Link="AgentAuthorContractRetentionTests.cs" />
+    <None Include="../../Cadoryx.Tests/Fixtures/AgentContext/AuthorContractRetry/**" Link="Fixtures/AgentContext/AuthorContractRetry/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../Cadoryx.Tests/Fixtures/AgentContext/NativeSelectionRetention/**" Link="Fixtures/AgentContext/NativeSelectionRetention/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../Cadoryx.Tests/Fixtures/AgentContext/NativeSelectionPage.json" Link="Fixtures/AgentContext/NativeSelectionPage.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../Cadoryx.Tests/Fixtures/AgentContext/OpaqueIdentityBudget/**" Link="Fixtures/AgentContext/OpaqueIdentityBudget/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

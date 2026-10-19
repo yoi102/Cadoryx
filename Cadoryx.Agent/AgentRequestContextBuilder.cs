@@ -94,7 +94,12 @@ internal static partial class AgentRequestContextBuilder
 
         var protectedCallId = AgentSuccessfulActionReceipt.FindLatestCompleteExchange(conversation);
         var nativeCallId = AgentNativeSelectionReceipt.FindLatestCompleteExchange(conversation);
-        var protectedCallIds = new[] { protectedCallId, nativeCallId }.OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var contractCallId = AgentSuccessfulActionReceipt.FindLatestCompleteExchange(conversation,
+            (call, content) => content is not null && AgentDrawingContractReceipt.IsCompleteAuthorContract(content, call));
+        // Missing-author feedback is verified against its paired read-only contract.
+        // Keep that dependency alongside native evidence and the newest feedback;
+        // retaining only the rejection silently disables the next retry guidance.
+        var protectedCallIds = new[] { protectedCallId, nativeCallId, contractCallId }.OfType<string>().ToHashSet(StringComparer.Ordinal);
         var uniqueCalls = conversation.Where(message => message.Role == AiChatRole.Assistant)
             .SelectMany(message => message.ToolCalls ?? []).GroupBy(call => call.Id, StringComparer.Ordinal)
             .Where(group => group.Count() == 1).ToDictionary(group => group.Key, group => group.Single(), StringComparer.Ordinal);
@@ -148,6 +153,8 @@ internal static partial class AgentRequestContextBuilder
             omitted.Add(AgentSuccessfulActionReceipt.OmittedExchangeMarker);
         if (nativeCallId is not null && !AgentSuccessfulActionReceipt.ContainsExchange(selected, nativeCallId))
             omitted.Add(AgentNativeSelectionReceipt.OmittedExchangeMarker);
+        if (contractCallId is not null && !AgentSuccessfulActionReceipt.ContainsExchange(selected, contractCallId))
+            omitted.Add("Context omitted the latest complete drawing author contract for this user turn; read its contract again before authoring. No author values or identities were repaired.");
         if (feedbackCallId is not null && !feedbackSharesProtectedExchange &&
             !AgentSuccessfulActionReceipt.ContainsExchange(selected, feedbackCallId))
             omitted.Add("Context omitted the latest complete tool feedback for this user turn; its result is unavailable in this request.");

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "runId": "af-pcb4-headless97-001",
+  "outcome": "Passed",
+  "scope": "Exact original4 under97.4 application headless import/native archive reopen only:source143/113assemblies/30parts/95expanded,app144/30/95,each source/name/world matrix verified,all scene values retained,assets0,actual62/disk13. Not desktop/full fidelity.",
+  "report": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\af-pcb4-headless97-001\\attempt1\\result.json",
+    "sha256": "6DF02845459073C54E649F89357F45CBBB1DF34A1142EA35ED736441A4573D1E"
+  },
+  "AFComplete": false,
+  "replay": {
+    "command": "Fresh DirectPhysical run:restore/rebuild exact parent97.4 source/feed,then replay original three byte-identical probe sources with current parent CLI payload40,original4 inputSHA965ACC5E,new output and fresh root takeover. Rebuild after build cleanup; never overwrite prior attempt.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-headless97-001\\preparation.json",
+        "sha256": "FDF638D9D31FFBBC5AE441837B34091E3E68AE1C2887B47D3AEEB5639B5AC1D2"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-headless97-001\\run.ps1",
+        "sha256": "42C31A8E0BAC8D581192C87351DD8993A381FF0BEFA99DFC48658A5DD993A8E9"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-headless97-001\\attempt1\\summary.json",
+        "sha256": "2CA94DAB2F14891EA35500EE3E31C22C20F14D69A60D200393A4924E4526C830"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-headless97-001\\retained-results1.json",
+        "sha256": "2851A6E874181190DECEB9797CEA260FB60B1485A28D7CA8A04246963AB3A40A"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-debug-retry-001\\audit-final-recovered.py",
+        "sha256": "E8D2311A3C9E19077241936A8FCCA424DA4CAD24CA93BD31A790C64C927C7FF5"
+      }
+    ]
+  }
+}

@@ -1,0 +1,914 @@
+{
+  "schema": 1,
+  "state": "MODEL007_DRAWING_CONTRACT_EVICTED_BEFORE_AUTHOR_RETRY",
+  "scenarioResult": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\result.json",
+    "sha256": "2EEB9442A36FDDF8DEB374F4DC1C3085A40DC4348B72450853873C5D0C23495C"
+  },
+  "toolCalls": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\tool-calls.json",
+    "sha256": "D71B31627B8405D0ADA60D9A2C91552826BA87563F32059C96BAF1C83B12D797"
+  },
+  "rejections": [
+    {
+      "ordinal": 12,
+      "name": "cad_drawing",
+      "action": "inspect_sources",
+      "type": null,
+      "authorKind": null,
+      "rejection": "drawing_source_path_invalid",
+      "missing": null,
+      "unexpected": null
+    },
+    {
+      "ordinal": 16,
+      "name": "cad_drawing",
+      "action": "contract",
+      "type": null,
+      "authorKind": null,
+      "rejection": null,
+      "missing": [],
+      "unexpected": [
+        "documentId",
+        "stateId",
+        "path",
+        "bodyId",
+        "revision",
+        "limit"
+      ]
+    },
+    {
+      "ordinal": 18,
+      "name": "cad_drawing",
+      "action": "create",
+      "type": null,
+      "authorKind": "Diameter",
+      "rejection": "invalid_drawing_object_type",
+      "missing": [
+        "type"
+      ],
+      "unexpected": null
+    },
+    {
+      "ordinal": 19,
+      "name": "cad_drawing",
+      "action": "create",
+      "type": "dimension",
+      "authorKind": null,
+      "rejection": "missing_drawing_author_fields",
+      "missing": [
+        "kind"
+      ],
+      "unexpected": null
+    },
+    {
+      "ordinal": 20,
+      "name": "cad_drawing",
+      "action": "contract",
+      "type": "dimension",
+      "authorKind": null,
+      "rejection": null,
+      "missing": [],
+      "unexpected": [
+        "documentId",
+        "stateId"
+      ]
+    },
+    {
+      "ordinal": 22,
+      "name": "cad_drawing",
+      "action": "create",
+      "type": null,
+      "authorKind": "Diameter",
+      "rejection": "invalid_drawing_object_type",
+      "missing": [
+        "type"
+      ],
+      "unexpected": null
+    },
+    {
+      "ordinal": 23,
+      "name": "cad_drawing",
+      "action": "create",
+      "type": "dimension",
+      "authorKind": null,
+      "rejection": "missing_drawing_author_fields",
+      "missing": [
+        "kind"
+      ],
+      "unexpected": null
+    },
+    {
+      "ordinal": 24,
+      "name": "cad_drawing",
+      "action": "contract",
+      "type": "dimension",
+      "authorKind": null,
+      "rejection": null,
+      "missing": [],
+      "unexpected": [
+        "documentId",
+        "stateId"
+      ]
+    }
+  ],
+  "wire": [
+    {
+      "ordinal": 1,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-001.json",
+        "sha256": "58A6EE12EDF3EEC4D025FD7D75DA848D85A82F7CBF521EF0134476BB00DC1FF0"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": null
+    },
+    {
+      "ordinal": 2,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-002.json",
+        "sha256": "B532EF332760584ED9D0D07EEE9B4D59D613171CAAA7267E84928BBCEFD52D12"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "ya1oHquG1WjdDu71vqxezWbSYlAitBsN"
+    },
+    {
+      "ordinal": 3,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-003.json",
+        "sha256": "B78551B794762DF1955358A0EE89D11E94AC70E5837129E23D56F8B350456190"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "F6W2HKQZxwHcH6zaoqG2tK1D9hbwLZLo"
+    },
+    {
+      "ordinal": 4,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-004.json",
+        "sha256": "D864DA28FACB34B7AF9E530029E60D822E1EFF3D8FA86D3383D50CC5FF45B35A"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "yvjaJKAkw0U6hAA8P2UdaYOgY1mclfdm"
+    },
+    {
+      "ordinal": 5,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-005.json",
+        "sha256": "073045C6708E31C7BD34C38075F3E6361C4C56A352169A34B68159663F4F7190"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "o5CcDGOZFoD9OIykYJYOifYbAZi6sOu0"
+    },
+    {
+      "ordinal": 6,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-006.json",
+        "sha256": "1F83D9BCAAE7600172CC5D7F91C2178FE845A39D427A92ACA53FB84F9B4CFCCE"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "o5CcDGOZFoD9OIykYJYOifYbAZi6sOu0"
+    },
+    {
+      "ordinal": 7,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-007.json",
+        "sha256": "9546AFECABC67C90FB25B8682B07D9D97F3A1578165B2AF742EDDA2C32FB1EB8"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "XvvLBQNoiliN8df0QdwqUgDgzFImezhw"
+    },
+    {
+      "ordinal": 8,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-008.json",
+        "sha256": "BA7AFB55A87D83A6C146A4AE6B5CF789C48CA9CA6D9AA3D6E9FFA909D9F9F8DA"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "vvb1oN2KnmId15yOaViGJ4qExmoOJYzN"
+    },
+    {
+      "ordinal": 9,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-009.json",
+        "sha256": "3AAEE4C233577DF56D7CAD6108286FD1C5B1B8F29557546857761241DA02508C"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "LQxY2cWKuWV387d2LCyiMOMV93IxiNML"
+    },
+    {
+      "ordinal": 10,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-010.json",
+        "sha256": "F39C8A428D9306371603B4547C4A68BF36556018645F95304401794444FDAF3F"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "3GTNl01HBXFzSkXHhT9sngRQJBEsaB1y"
+    },
+    {
+      "ordinal": 11,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-011.json",
+        "sha256": "DB74098AB47D816E974B3EC47B2A132B532B3AB435205D8AC06CEC8F5C1E025A"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "rVQX0TLfyFNnNGoSDHzzrzS9HV1ElIeP"
+    },
+    {
+      "ordinal": 12,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-012.json",
+        "sha256": "125AC46D919CEF15522B3EB1FDE8F6A453636149A221CE0236B8FCE785C6506E"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "1vSjGWjm5nVp3kSYnU2cF8XTNMVtNRuU"
+    },
+    {
+      "ordinal": 13,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-013.json",
+        "sha256": "B58C75AD243962990D83D4C33A84A538BB1481ED3B33186C5A6ABE53BFDE6AFE"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": null
+    },
+    {
+      "ordinal": 14,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-014.json",
+        "sha256": "7C14B0C8F11EE7D33D5FB741EA1B1B715C3C6FE6B2C8F5A307DFF334683B1BB5"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "77n5eDarwe4qWB0EcsaApOvxBVNC1oS4"
+    },
+    {
+      "ordinal": 15,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-015.json",
+        "sha256": "2ED95E06D7D528B1CF9BA5224A2D326574B25FC73EADB4D2942D6EEE7113525A"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "7KQHBacdq0jYoR9meTbQZGkfnxVtAePC"
+    },
+    {
+      "ordinal": 16,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-016.json",
+        "sha256": "C01246A4C095F0CBFD30F43F993D84B74190B2A2D5CBE20C6E922B160127A394"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "3xPPrkTfpVMbFiYGumT8N890M0NTlV99"
+    },
+    {
+      "ordinal": 17,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-017.json",
+        "sha256": "3223E604A3EAB05781D5A88B465FF2156A46C2B36147D96040984B0471437928"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": false,
+      "lastToolCall": "xcXLe0F0uUwVqGgcCRm8FQIQm5AlR5MY"
+    },
+    {
+      "ordinal": 18,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-018.json",
+        "sha256": "0B8543CC3F539E583D0D436BCEEB7F5E9C11D9185A699CD50D91949DC70CB3DE"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "Z9Onv8ZCMaNIH3h4m4zDRYtLPCnHFGwf"
+    },
+    {
+      "ordinal": 19,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-019.json",
+        "sha256": "E6890E9472D4A2F314527A119CBA27F9F416C730457EBF135801803E0F4FED02"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "Z9Onv8ZCMaNIH3h4m4zDRYtLPCnHFGwf"
+    },
+    {
+      "ordinal": 20,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-020.json",
+        "sha256": "F21B365C263E1E98C6044FD78251DF871A783C2A346473BA3E7C70EC74B87469"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action",
+        "type"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "MMasZ7GrdbRwjcZUEzA7RBqVQJhX79ti"
+    },
+    {
+      "ordinal": 21,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-021.json",
+        "sha256": "E21B7149636A1DDEA88121D7A2197DE8B4E50C300FE7F9AD1A46752505F5CFAD"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "qiWnO3herRWtvlioivJjTJ4TJRzqwDsv"
+    },
+    {
+      "ordinal": 22,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-022.json",
+        "sha256": "375CE84B4B6ECB5D943E2638AEFD40D951B64E3490ECDB83C04A0637B347E5EF"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action",
+        "documentId",
+        "stateId",
+        "type"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "jSd0QKWxxdT3m0q08g9izs9NbBYkxjKO"
+    },
+    {
+      "ordinal": 23,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-023.json",
+        "sha256": "88328077AF21409F00198A05F6C7BE876D4B6042BBAC3843783B8CC7D7EB8EEB"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "ry3PwpcSpKoprwPagmNziAUOsIwpGskK"
+    },
+    {
+      "ordinal": 24,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-024.json",
+        "sha256": "B6506037BD21F9504E48BEAA030518C91BDDB961085A843BA191FAB57B8A9F55"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action",
+        "type"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "JxQ9dbkr5QE2nl4tbkW9P2Sbfj76ys0d"
+    },
+    {
+      "ordinal": 25,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-025.json",
+        "sha256": "D81178AF5A8D157CED0F26D27C26B0BAB9B3FE75E81FF8592653E89CEC7473E1"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "QULF5e8jsQg90aUJHRyweZz2rt4IolJY"
+    },
+    {
+      "ordinal": 26,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-026.json",
+        "sha256": "8EB2ED2212A4E2F59D3C1B03BBFDC3408946700F08A78204D07A5D8E1B0625C8"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action",
+        "documentId",
+        "stateId",
+        "type"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "Svq7kwQhJWV8piaNpY1TLAOrKJRUFBzr"
+    },
+    {
+      "ordinal": 27,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-027.json",
+        "sha256": "E247FB3DA54BDE0FA5E4415F2155F7FFAF59061533996B9D35DC48E2066FEBFF"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "zTDSNjFdskvhYQ3eldtpnFjTpdsxPXIp"
+    },
+    {
+      "ordinal": 28,
+      "request": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\provider-drawing\\wire-request-028.json",
+        "sha256": "B521B739281253402293A0C527740CC8AB6CFFBFC17D1C125BA4DDC8FB0BCEEC"
+      },
+      "typeEnum": [
+        "sheet",
+        "view",
+        "dimension",
+        "datum",
+        "control_frame",
+        "balloon",
+        "hole_table",
+        "field",
+        "note",
+        "template",
+        "parts_table",
+        "zones"
+      ],
+      "required": [
+        "action",
+        "type"
+      ],
+      "authorMissingKindAdvice": false,
+      "diameterAllowed": false,
+      "completeCylinderSourcePresent": true,
+      "lastToolCall": "tzBFnbeYvvfrmOhFkUSxwzb8NdLZSci1"
+    }
+  ],
+  "finding": "Actual third turn alternates missing outer type and inner kind. Full paired dimension contract exists in real HTTP21/25, then is evicted before requests23/27; latest missing-kind receipt remains, but retry guidance cannot validate without its same-turn paired contract. MissingAuthorFields is delivered, while HTTP schema missing-kind advice is absent. Context retention is the reproduced application gap; do not fill either type/kind or increase budget automatically.",
+  "promptsAssertionsBudgetsChanged": false,
+  "automaticRepair": false,
+  "AFComplete": false
+}
