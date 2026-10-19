@@ -1,5 +1,7 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+2026-10-19 [98.3修订范围](../capability-evidence/diagnostics/af-final87/primitive98-third-execution-handoff-corrected.json)：98.2实际Generator575/576，原继承漂移拒绝断言失败；编译通过，后续未运行。新维护源码在原complete-profile守卫同时检查DeclarationOrigins与Declarations，保留旧断言并在原Fact增加canonical构造器static/const负例；原576总数和全部门禁不变。根独立核对42源码Git对象及冻结副本语法/59合成检查通过，实际新生成/native/Runtime/包仍待取得。SDK继续独占重资源；应用仍97.4，14处基础maker调用没有提前替换。
+
 2026-10-19 [基础maker重试范围](../capability-evidence/diagnostics/af-final87/primitive98-retry-execution-handoff.json)已交接：98.1在测试项目Release编译时因CA1869失败，没有Generator测试/正常生成/native/Runtime/包资格。新20输入只有测试JsonSerializerOptions复用变化，19其余及6产品生成器输入/断言保持；22执行器源码已与Git对象匹配，冻结副本15 Python/4 PowerShell/2 C#语法与59合成检查实际通过。新98.2使用独立Main/Cold/evidence/feed，576/48、449/28849、stock/shipping、14包及真实producer门禁不变；SDK独立接收/fresh0后执行。另一次源码提案换行哈希失败保留。当前应用仍97.4，14处基础maker调用尚未替换，新包和应用验收均待实际取得。
 
 2026-10-19 [下一批执行交接](../capability-evidence/diagnostics/af-final87/primitive98-execution-handoff.json)：当前作业已按真实范围完成登记，模型恢复原loaded0，根fresh消费者0后正式返还008；新scope明确分配本地98.native-primitives.1/ABI1.130/bridge0.146.0并接受已审Main/Cold矩阵。SDK仍须独立接收scope/return/runner与fresh0才能开始，交接记录本身不是已开始或通过；根此后仅source/light。新上下文修复提交072600a仅67专项，完整/模型/窗口待验；旧失败、原24和G延期保持。

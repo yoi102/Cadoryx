@@ -314,20 +314,14 @@ public sealed partial class OcctViewport : ICadViewport
     }
     public void SetConstructionGhost(GeometryRecipe? recipe,RigidTransform3d? occurrence=null)
     {
-        constructionGhost?.Dispose();constructionGhost=null;constructionShape?.Dispose();constructionShape=null;
-        if(recipe is null){viewer.Redraw();return;}
-        recipe.Validate();
-        constructionShape=recipe switch
-        {
-            BoxRecipe b=>ShapeFactory.CreateBox(b.X,b.Y,b.Z),
-            CylinderRecipe c=>ShapeFactory.CreateCylinder(c.Radius,c.Height),
-            ExtrudeRecipe e=>CreateProfileGhost(e.Profile,e.Distance,null),
-            RevolveRecipe r=>CreateProfileGhost(r.Profile,null,r.AngleRadians),
-            _=>throw new NotSupportedException("Only viewport construction recipes are supported.")
-        };
+        recipe?.Validate();
         try
         {
-            constructionGhost=viewer.Display(constructionShape);
+            if(recipe is null)
+            {
+                CommitPreviewResources(ref constructionShape,ref constructionGhost,null,null,viewer.Redraw);
+                return;
+            }
             var placement=recipe switch
             {
                 BoxRecipe b=>b.Placement,CylinderRecipe c=>c.Placement,
@@ -335,12 +329,22 @@ public sealed partial class OcctViewport : ICadViewport
                 _=>throw new NotSupportedException()
             };
             using var transform=OcctGeometryBridge.ToNative((occurrence??RigidTransform3d.Identity)*placement);
-            constructionGhost.SetTransform(transform);constructionGhost.SetDisplayMode(ViewerDisplayMode.Shaded);
-            constructionGhost.SetColor(new(0.1,0.8,0.55));constructionGhost.SetTransparency(0.65);
-            constructionGhost.SetSelectionKind(ShapeKind.Edge);
-            viewer.Redraw();
+            var next=PreparePreviewResources<Shape,ViewerPresentation>(()=>recipe switch
+            {
+                BoxRecipe b=>ShapeFactory.CreateBox(b.X,b.Y,b.Z),
+                CylinderRecipe c=>ShapeFactory.CreateCylinder(c.Radius,c.Height),
+                ExtrudeRecipe e=>CreateProfileGhost(e.Profile,e.Distance,null),
+                RevolveRecipe r=>CreateProfileGhost(r.Profile,null,r.AngleRadians),
+                _=>throw new NotSupportedException("Only viewport construction recipes are supported.")
+            },shape=>viewer.Display(shape),presentation=>
+            {
+                presentation.SetTransform(transform);presentation.SetDisplayMode(ViewerDisplayMode.Shaded);
+                presentation.SetColor(new(0.1,0.8,0.55));presentation.SetTransparency(0.65);
+                presentation.SetSelectionKind(ShapeKind.Edge);
+            },PreserveGraphicsFailure);
+            CommitPreviewResources(ref constructionShape,ref constructionGhost,next.Shape,next.Presentation,viewer.Redraw);
         }
-        catch{constructionGhost?.Dispose();constructionGhost=null;constructionShape.Dispose();constructionShape=null;throw;}
+        catch(Exception failure){PreserveGraphicsFailure(failure);throw;}
     }
     private static Shape CreateProfileGhost(SketchProfile profile,double? distance,double? angle)
     {
@@ -660,14 +664,19 @@ public sealed partial class OcctViewport : ICadViewport
     }
     public void SetPreview(GeometryAssetRef? reference)
     {
-        preview?.Dispose();preview=null;previewShape?.Dispose();previewShape=null;
-        if(reference is not null&&reference.Kind!=BodyKind.Empty)
+        try
         {
-            previewShape=OcctGeometryBridge.ReadShape(reference,assets);
-            try{preview=viewer.Display(previewShape);preview.SetColor(new(0.1,0.8,0.55));preview.SetTransparency(0.55);}
-            catch{previewShape.Dispose();previewShape=null;throw;}
+            if(reference is null||reference.Kind==BodyKind.Empty)
+            {
+                CommitPreviewResources(ref previewShape,ref preview,null,null,viewer.Redraw);
+                return;
+            }
+            var next=PreparePreviewResources<Shape,ViewerPresentation>(
+                ()=>OcctGeometryBridge.ReadShape(reference,assets),shape=>viewer.Display(shape),presentation=>
+                {presentation.SetColor(new(0.1,0.8,0.55));presentation.SetTransparency(0.55);},PreserveGraphicsFailure);
+            CommitPreviewResources(ref previewShape,ref preview,next.Shape,next.Presentation,viewer.Redraw);
         }
-        viewer.Redraw();
+        catch(Exception failure){PreserveGraphicsFailure(failure);throw;}
     }
     public void FitAll()
     {

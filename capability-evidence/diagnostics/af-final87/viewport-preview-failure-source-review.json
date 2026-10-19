@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "runId": "af-preview-failure-source-002",
+  "outcome": "Passed",
+  "scope": "Source implementation and frozen3-file Roslyn syntax only, zero syntax diagnostics.11 expected fault-injection cases written, none discovered or executed. No semantic binding, compilation/native/viewer/model/window acceptance.",
+  "source": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-failure-source-002\\syntax-final1.json",
+    "sha256": "0B31C8F5227872B8BFE1477279635A18D7AFD1F6350CACCBA4ACF0B111547C8C"
+  },
+  "firstHostFailure": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-failure-source-001\\qualification.json",
+    "sha256": "594175D1B4C2C135517640CDE9FADDFD52453124E76809168B14E668262BFFD1"
+  },
+  "behavior": [
+    "Keep existing preview owners while new shape/display/style are prepared.",
+    "On preparation failure preserve original exception, observe graphics loss before teardown, attempt presentation and shape release even when either throws.",
+    "Transfer both fields before old-owner cleanup; release and redraw errors remain observable and explicitly mark replacement committed rather than claiming rollback.",
+    "Null/empty preview cancellation detaches both fields and attempts all cleanup."
+  ],
+  "pending": [
+    "Compile application and tests in next frozen full54 candidate.",
+    "Discover and run all11 new fault-injection cases in Release/Debug and preserve original test suite.",
+    "Actual native display/error recovery and window/preview cancellation acceptance remain unrun."
+  ],
+  "testCasesExpected": 11,
+  "testCasesExecuted": 0,
+  "compilation": "NOT RUN",
+  "native": "NOT RUN",
+  "window": "NOT RUN",
+  "AFComplete": false,
+  "replay": {
+    "command": "Rehash exact3 frozen source inputs against syntax-final1.json; use isolated Roslyn parser only. Next new application candidate must actually build and execute the11 new cases plus complete applicable regression; do not infer runtime/pixel acceptance from syntax.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-failure-source-002\\syntax-final1.ps1",
+        "sha256": "A772F798ECC0C32C6EF4A5F2389D0D371457AB7EE8CFF37F18FB162CF3D4D82D"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-failure-source-002\\syntax-final1.json",
+        "sha256": "0B31C8F5227872B8BFE1477279635A18D7AFD1F6350CACCBA4ACF0B111547C8C"
+      }
+    ]
+  }
+}
