@@ -1,5 +1,7 @@
 # 当前状态
 
+2026-10-19 [下一批执行交接](../capability-evidence/diagnostics/af-final87/primitive98-execution-handoff.json)：当前作业已按真实范围完成登记，模型恢复原loaded0，根fresh消费者0后正式返还008；新scope明确分配本地98.native-primitives.1/ABI1.130/bridge0.146.0并接受已审Main/Cold矩阵。SDK仍须独立接收scope/return/runner与fresh0才能开始，交接记录本身不是已开始或通过；根此后仅source/light。新上下文修复提交072600a仅67专项，完整/模型/窗口待验；旧失败、原24和G延期保持。
+
 2026-10-19 [当前检查点](../capability-evidence/diagnostics/af-final87/native97-full-pcb-model-context-checkpoint.json)：97.4完整回归双配置各7544通过；原四号STEP无窗口144定义/30体/95实例及保存重开、资产0通过；观察器只编译通过。原模型007工作区8/8、工程图完成2轮后失败，实际wire证明contract在缺字段重试前被裁剪。新上下文保留修复两配置各67专项通过，含实际捕获请求的下一次HTTP字段提示；新源码尚未跑完整54项目/原模型/窗口，不能继承97旧完整结论。SDK下一批源码/执行器已接收，等待新精确资源范围。A–F未完成，旧artifacts和用户桌面保持不动；以下为历史时点。
 
 2026-10-18 当前97.4应用检查点：[独立记录](../capability-evidence/diagnostics/af-final87/liveclip-ray97-integration-checkpoint.json)确认14包/13托管/62原生、ABI1.129/bridge0.145.0；根重哈希449个实际生成文件，原441文件及28842稳定ID完整保持，两次449清单/28846 IDs相同。54项目Release/Debug均零警告错误，各发现7568，原7560完整保留；专项各 **234/234**、原226+新增8个原生射线用例实际通过，TRX身份/actual62/disk13/共享17 DLL核对。39个源码、依赖/runtime及31锁文件已同步回仓库：剖切使用实时GetEquation/IsOn和直接setter；测量使用原生intersector，由应用控制范围/命中数、每次独立Load及复制首命中，不在SDK增加组合recipe。首轮001仅应用命名空间拼写导致Release编译2错误，失败保留；002修正后通过上述范围。**完整适用回归每配置7544项正在运行，不能写为通过；只延期原24项。** 原始四号PCB97复验已准备并排在完整终态后，尚未执行。成功live managedViewer、整个流程无中途重画/回滚、窗口和完整A–F仍待验，G暂缓；用户状态栏改动保留、未操作桌面或旧artifacts，SDKsource/light，根持新008。
