@@ -1,0 +1,28 @@
+{
+  "AFComplete": false,
+  "window": "NOT RUN",
+  "runId": "af-overlay-resource-source-001",
+  "schema": 1,
+  "native": "NOT RUN",
+  "compilation": "NOT RUN",
+  "source": {
+    "sha256": "0344965FC288923CD4768ACD23D670A36E451DC9C5656EE512C2E393B275C8E6",
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-resource-source-001\\syntax-final1.json"
+  },
+  "tests": "NOT RUN",
+  "replay": {
+    "inputs": [
+      {
+        "sha256": "627C3B1ABD6E24647A8452BD1BF8C40CC1B38D7356B192A51AB69425D4690645",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-resource-source-001\\syntax-final1.ps1"
+      },
+      {
+        "sha256": "0344965FC288923CD4768ACD23D670A36E451DC9C5656EE512C2E393B275C8E6",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-resource-source-001\\syntax-final1.json"
+      }
+    ],
+    "command": "Inspect retained three exact G source copies and syntax report; run parser only in a new registered source snapshot. Include these changes in next full application build and applicable managed/native measurement/section acceptance after SDK resource return."
+  },
+  "scope": "Source repair and frozen3-file Roslyn syntax only, zero syntax errors. Measurement/section sphere transforms acquired before sphere allocation. Failure paths preserve original exception and attempt presentation,shape and remaining overlay cleanup even when disposal fails; graphics fault captured before cleanup. No semantic compile or native/runtime test.",
+  "outcome": "Passed"
+}

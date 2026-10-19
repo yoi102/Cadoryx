@@ -28,8 +28,8 @@ public sealed partial class OcctViewport
         {
             foreach(var point in measurementOverlayPoints)
             {
-                var sphere=ShapeFactory.CreateSphere(Math.Clamp(6/PixelsPerMillimeter(point),.02,100));
                 using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(point.X,point.Y,point.Z));
+                var sphere=ShapeFactory.CreateSphere(Math.Clamp(6/PixelsPerMillimeter(point),.02,100));
                 Add(sphere,ShapeKind.CompSolid,transform);
             }
             for(int i=1;i<measurementOverlayPoints.Length;i++)
@@ -39,7 +39,13 @@ public sealed partial class OcctViewport
                 Add(ShapeFactory.CreatePolygonWire([new(a.X,a.Y,a.Z),new(b.X,b.Y,b.Z)],false),ShapeKind.CompSolid);
             }
         }
-        catch{ClearMeasurementOverlays();throw;}
+        catch(Exception error)
+        {
+            Exception? failure=error;
+            RunCleanup(()=>PreserveGraphicsFailure(error),ref failure);
+            RunCleanup(ClearMeasurementOverlays,ref failure);
+            throw;
+        }
         void Add(Shape shape,ShapeKind unselectableKind,GpTrsf? transform=null)
         {
             ViewerPresentation? presentation=null;
@@ -49,7 +55,14 @@ public sealed partial class OcctViewport
                 presentation.SetSelectionKind(unselectableKind);if(transform is not null)presentation.SetTransform(transform);
                 measurementOverlays.Add((shape,presentation));
             }
-            catch{presentation?.Dispose();shape.Dispose();throw;}
+            catch(Exception error)
+            {
+                Exception? failure=error;
+                RunCleanup(()=>PreserveGraphicsFailure(error),ref failure);
+                DisposeOwnedResource(presentation,ref failure);
+                DisposeOwnedResource(shape,ref failure);
+                throw;
+            }
         }
     }
 }

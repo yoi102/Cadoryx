@@ -1,5 +1,9 @@
 # 当前状态
 
+A批补充[测量/剖面辅助图形失败清理修复源码](../capability-evidence/diagnostics/af-final87/overlay-failure-resource-source-review.json)：先取得坐标变换再创建球体，避免变换创建失败时遗失球体owner；显示/样式/变换/登记失败后分别尝试释放presentation、shape及已登记辅助图形，清理异常附加到原异常，图形故障在清理前保存。三份冻结源码Roslyn语法零错误；尚未编译、运行或验收画面，须纳入下一应用候选。
+
+[配对体积probe源码已独立接收](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-source-review.json)：10份Git/归档/冻结输入、6 Python语法、5源码契约及7共享授权用例通过；四处修改可逆恢复原.6字节，原五组/参数/生命周期/警告门禁保持。两端体积分别执行并比较实际异常类型/原消息，成功质量仍用原容差；同一C++helper中的8异常结果和7质量控制尚未编译或执行。[新精确范围](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-execution-handoff.json)仅允许新G路径一次局部host配置/编译/运行与完整前后输入核对，结果待取得，不是新SDK资格。
+
 2026-10-19 [局部跟踪已完成并独立核验](../capability-evidence/diagnostics/af-final87/primitive98-trace2-runtime-localization.json)：新host配置/编译退出0，stock仍退出1。正高度Cylinder(2,3)已完成两端体积计算及owner/lease释放；负高度Cylinder(2,-3)在原始C++ `stock.VolumeProperties`抛出空消息`Standard_ConstructionError`，绑定端体积尚未执行，不能据此判断封装缺陷。前后各61个provider实际模块一致，根独立重哈希8487个固定输入全部匹配。首次trace因额外查询不存在的`DynamicType()`编译失败，见[保留记录](../capability-evidence/diagnostics/af-final87/primitive98-trace-compile-failure.json)；修正为标准typeid后取得上述定位结果。当前只准备分别捕获并比较两端体积/异常的最小配对probe，不盲目重建完整.7；原参数、成功体积容差、身份及寿命断言保持。原SDK资格仍失败，应用仍97.4，A–F未完成。无桌面操作；清理Plan被手动锁在扫描前拒绝，生产删除0。
 
 当前阻挡已进入[98.6真实原生运行](../capability-evidence/diagnostics/af-final87/primitive98-original-stock-runtime-failure.json)：Generator双配置576、生成及62原生/13托管/诊断host构建通过；stock实际退出1，只输出Box组通过，尚未输出Cylinder组通过，`Standard_Failure.what()`为空。根独立核对配置0/编译0/运行1及两次61个provider模块的实际路径/字节，无shipping bridge或Windhawk；原因仍未确定，不能推断绑定错误或诊断假设错误。已独立接收可逆17处日志插入及完整7源入口，5 Python语法/4纯授权夹具通过；[一次局部跟踪范围](../capability-evidence/diagnostics/af-final87/primitive98-trace-execution-handoff.json)只允许新独立G host复用原210对象/52imports，执行前后重哈希、保持原参数/断言与`/W4 /WX`、运行一次。该范围不重建SDK、不adopt旧失败、不运行应用或桌面；实际跟踪结果待取得，Runtime/Cold/包和A–F仍未完成。

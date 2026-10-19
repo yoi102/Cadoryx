@@ -39,12 +39,18 @@ public sealed partial class OcctViewport
                 AddSectionOverlay(face,section.Axis switch{SectionAxis.X=>new(1,.15,.12),SectionAxis.Y=>new(.1,.85,.3),_=>new(.15,.5,1)},.75,ShapeKind.Solid);
                 if(section.Axis!=currentSection.Axis)continue;
                 sectionGripPoint=origin;
-                var sphere=ShapeFactory.CreateSphere(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));
                 using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(origin.X,origin.Y,origin.Z));
+                var sphere=ShapeFactory.CreateSphere(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));
                 AddSectionOverlay(sphere,new(1,.6,.05),0,ShapeKind.CompSolid,transform);
             }
         }
-        catch{ClearSectionOverlays();throw;}
+        catch(Exception error)
+        {
+            Exception? failure=error;
+            RunCleanup(()=>PreserveGraphicsFailure(error),ref failure);
+            RunCleanup(ClearSectionOverlays,ref failure);
+            throw;
+        }
     }
     private void AddSectionOverlay(Shape shape,ViewerColor color,double transparency,ShapeKind unselectableKind,GpTrsf? transform=null)
     {
@@ -56,6 +62,13 @@ public sealed partial class OcctViewport
             if(transform is not null)presentation.SetTransform(transform);
             sectionOverlays.Add((shape,presentation));
         }
-        catch{presentation?.Dispose();shape.Dispose();throw;}
+        catch(Exception error)
+        {
+            Exception? failure=error;
+            RunCleanup(()=>PreserveGraphicsFailure(error),ref failure);
+            DisposeOwnedResource(presentation,ref failure);
+            DisposeOwnedResource(shape,ref failure);
+            throw;
+        }
     }
 }

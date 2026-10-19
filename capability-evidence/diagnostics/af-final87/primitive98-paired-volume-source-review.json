@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-primitive98-volume-source-001",
+  "outcome": "Passed",
+  "scope": "Independent source-only paired-volume probe review.10 exact Git/archive/frozen inputs,6 Python syntax and5 source-contract +7 shared authority tests passed. Four reversible edits restore original .6 bytes; original CMake/observer/bindings,parameters,status,identity,lifetime and5 PASS groups unchanged. Stock/binding VolumeProperties each run once in order; compare actual Standard_Failure type and raw what when both fail; reject single failures. SameMass preserves original formula and NaN rejection. Same C++ helpers are used by15 controls and geometry; C++ controls not compiled/executed. Original SDK failed remains unchanged.",
+  "packet": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-volume-probe-execution-source1\\preparation.json",
+    "sha256": "743A76F9B09C9CBBB3A0E4224A3FE54693BA2D8D036B882C0DA05069868BE343"
+  },
+  "plan": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-volume-probe-execution-source1\\sources\\OcctSharp\\config\\primitive-maker-paired-volume-plan.json",
+    "sha256": "04AC8AA102F8831DA0F0C6DBD816D8ECC86E4511B7AEE17EB222582D83CDE9B4"
+  },
+  "traceSource": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-volume-probe-source1\\preparation.json",
+    "sha256": "45B798CB5922BDE7F65083BB5DC0ECBA59A0E5312E9601050BD5E0E9341DC12B"
+  },
+  "retained": [
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\tools\\PrimitiveMakerChecks\\prepare_volume_probe.py",
+      "sha256": "EEABDABC4D400B95F8F00008D74143D592AA4C6CACB0A03F6FD0EC9BE10BDCBC"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\tools\\PrimitiveMakerChecks\\test_volume_probe.py",
+      "sha256": "B4C7CA9C7D052B27D1BA33A0D4BE039CF2635BEFB83ED522D9C235E1EA733A84"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\tools\\PrimitiveMakerChecks\\run_failure_trace.py",
+      "sha256": "D86D581E1A934AA2ADF68BF7E1CA799274FC24765B011A6D83741842546455E3"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\tools\\PrimitiveMakerChecks\\test_failure_trace.py",
+      "sha256": "543E7389283E607A877A76DBEF97B0645B0201F2954AA012B357A747EAEDDA49"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\tools\\PrimitiveMakerExecution\\contract.py",
+      "sha256": "21CBCCA96FFE25F090755BAD54FCAF49EF56BE47698374CB0CF2FCA650B8FC98"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\tools\\PrimitiveMakerExecution\\processes.py",
+      "sha256": "A99C627A94E6C4D27A5FC55E9BE02B079232D00ECC04A5E00B26F150D2220BE5"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\tools\\PrimitiveMakerChecks\\PairedVolume.hxx",
+      "sha256": "0A39EC454A5AD5968AE5F2ECEF8AC511F833621C46DAF63A1DC3F3EE50F22C09"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\tools\\PrimitiveMakerChecks\\paired-volume-fixtures.json",
+      "sha256": "E10D01FA8D3A6EDA4BA6C0FAA974492C0E36906C6D91F25F88647BB5635213DD"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\OcctSharp\\config\\primitive-maker-paired-volume-plan.json",
+      "sha256": "04AC8AA102F8831DA0F0C6DBD816D8ECC86E4511B7AEE17EB222582D83CDE9B4"
+    },
+    {
+      "path": "G:\\proCache\\Cadoryx\\inputs\\af-sdk-primitive98-volume-source-001\\docs\\PRIMITIVE_MAKER_PAIRED_VOLUME_PROBE.md",
+      "sha256": "544966B4B624FDA2F8B6C9061439B1A06CAF1D893BC16FD8A89999933B4F4B45"
+    }
+  ],
+  "pythonSyntax": 6,
+  "sourceContractTests": 5,
+  "sharedAuthorityTests": 7,
+  "cxxControls": "15 WRITTEN / NOT RUN",
+  "compiler": "NOT RUN",
+  "native": "NOT RUN",
+  "sdkQualification": "FAILED_PRIOR_STOCK_UNCHANGED",
+  "executionAuthorized": false,
+  "AFComplete": false,
+  "replay": {
+    "command": "Rehash retained10 exact inputs and Git/archive bytes, invert4-edit ledger, regenerate exact C++ fixture header, syntax parse6 Python files, run5 source-contract and7 shared authority fixtures only. A new explicit one-shot probe scope is required for native.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-volume-source-001\\receive.py",
+        "sha256": "E296849A21E9A586686EEB72B2BA8F63F3FA3E0EBC3408161C2BE174BF9301E6"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-volume-source-001\\commands.json",
+        "sha256": "5722B7ABAD2A28D0D4E8BD05EFEFD7311D925720C787BC7A425C083908E7C078"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-volume-source-001\\linked-inputs.json",
+        "sha256": "884B2789E6233815A5CAE95A1ABABB2F8AC8DB561D87EBF8097B890E6D8FEA4E"
+      }
+    ]
+  }
+}
