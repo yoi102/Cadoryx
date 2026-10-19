@@ -1,5 +1,7 @@
 # A–F 全量实施跟踪
 
+SDK当前执行范围更新为[98.4精确工具身份修订](../capability-evidence/diagnostics/af-final87/primitive98-toolchain-execution-handoff.json)。旧计划锁定Python与本机更新后字节不同，首次Receive在资源观察/候选创建/产品作业前拒绝；原输出摘录保留。根确认计划只有Python SHA变化，23份执行器来源/全部heavy执行内核及12资源/10元数据保持；实际精确3.12.14冻结重放16 Python/4 PowerShell/2 C#语法和64合成检查通过，仍只具源码资格。同一98.4身份/全新路径和全部原矩阵不变，root009已返还且根source/light，不借机追加构建或桌面操作。
+
 2026-10-19 [预览修复实际托管验证](../capability-evidence/diagnostics/af-final87/viewport-preview-failure-managed-verification.json)：在SDK明确临时返还后，root009使用独立G快照及精确97.4包，`Cadoryx.Tests`与依赖Release/Debug实际编译均零警告/错误；新11个预览资源故障注入用例每配置 **11/11**、零失败/跳过。源码、TRX定义/执行/入口/storage、程序集及磁盘13托管/62原生字节已独立核对，磁盘载荷不代表调用原生。完整54项目/完整回归、上下文运行复验、真实模型/native/窗口均未运行。首次审计对TRX类名格式的错误假设保留，按实际完整命名空间核对后通过，没有重跑或放宽测试。
 
 [98.3生成阶段失败](../capability-evidence/diagnostics/af-final87/primitive98-generate-runner-failure.json)也已独立核对：Main生成器双配置各576通过，发现及两次正常生成退出0；449实际文件/28849 IDs、四对报告、446保持/3扩展、原Ray及8 receiver闭包符合窄比较，但整Generate因报告reader的大小写路径错误仍为Failed，未进入native/Runtime/包。已独立接收[报告读取修复及61合成检查](../capability-evidence/diagnostics/af-final87/primitive98-fourth-source-review.json)，产品source3保持；root009真实终态/fresh0并返还后，[98.4全新Main/Cold范围](../capability-evidence/diagnostics/af-final87/primitive98-fourth-execution-handoff.json)已交接。SDK持重资源，根source/light；新候选全部原门禁保持，A–F未完成。

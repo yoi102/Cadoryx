@@ -1,5 +1,7 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+当前[98.4有效交接](../capability-evidence/diagnostics/af-final87/primitive98-toolchain-execution-handoff.json)采用新plan6/runner6，仅修正本机更新后的Python身份及记录/验证该身份的源码检查。source3、98.4身份/路径、全部原生成/原生/Runtime/MainCold/14包门禁保持；23源码Git对象/18原输入和资源已核对，精确3.12.14下64合成检查通过。此前Receive在执行目录创建和产品作业前被工具哈希保护拒绝；没有SDK98新包或应用基础maker资格。
+
 2026-10-19 [98.4执行范围](../capability-evidence/diagnostics/af-final87/primitive98-fourth-execution-handoff.json)已交接：98.3 Main实际Generator双配置各576通过，发现及两次生成命令退出0，但整Generate报告审计因错误的AST字段路径失败，未进入native/Runtime/包。产品source3不变；新执行器只修正PascalCase DiscoveryReport读取，并增加schema及真实97后续报告字段回归，根冻结重放15 Python/4 PowerShell/2 C#语法与61合成检查通过。root009已完成应用预览修复的双配置编译/各11托管用例，真实终态和fresh0返还后SDK继续独占重资源。当前应用仍97.4，14处基础maker调用尚未替换，不将生成命令成功当作SDK整体资格。
 
 2026-10-19 [98.3修订范围](../capability-evidence/diagnostics/af-final87/primitive98-third-execution-handoff-corrected.json)：98.2实际Generator575/576，原继承漂移拒绝断言失败；编译通过，后续未运行。新维护源码在原complete-profile守卫同时检查DeclarationOrigins与Declarations，保留旧断言并在原Fact增加canonical构造器static/const负例；原576总数和全部门禁不变。根独立核对42源码Git对象及冻结副本语法/59合成检查通过，实际新生成/native/Runtime/包仍待取得。SDK继续独占重资源；应用仍97.4，14处基础maker调用没有提前替换。

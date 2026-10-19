@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "scope": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\primitive-maker98-execution-006.json",
+    "sha256": "65BE95AE94AEA669608ABD74E7A07FC8227CA9BD4550B2546C59755E58807A36"
+  },
+  "returned": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\ui-feedback-root-takeover-008.returned-amendment-005.json",
+    "sha256": "8C7EDA577FDA0D2B7853C02B1CD13C7BC02E88A9991A9E7882961C86075F031D"
+  },
+  "sourceOnlyReception": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-toolchain-review-001\\qualification.json",
+    "sha256": "246FDD142ED40BB36738A4FD900DA97516A3A16F136D7DEC5C7766B5B969840D"
+  },
+  "authorityCheck": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-toolchain-review-001\\amendment-authority-check.json",
+    "sha256": "F85C6AFF57B84E0B3742113FF7CDC7FA55C2FE24CAC93B90F4D6DA43667EBF06"
+  },
+  "root009Return": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\ui-feedback-root-takeover-009.returned.json",
+    "sha256": "D8ECFF76408BAD85F768E70B3D505AF62C4F0DD6D518E44EE236CD16BCFD980F"
+  },
+  "version": "8.0.1-preview.98.native-primitives.4",
+  "status": "Exact interpreter identity amendment approved; SDK still must independently receive/fresh0 and execute entire original98.4 matrix. No SDK98 package received.",
+  "rootHeavyAllowed": false,
+  "sdkHeavyAllowed": true,
+  "desktopAllowed": false,
+  "cleanupApplyAllowed": false,
+  "productionDeletedFiles": 0,
+  "AFComplete": false
+}
