@@ -1,5 +1,7 @@
 # 当前状态
 
+2026-10-19 [98.4实际编译与首个无窗口门禁](../capability-evidence/diagnostics/af-final87/primitive98-headless-path-failure.json)：Main NativeRelease和ManagedRelease均实际AUDITED_PASS、自然退出0；根独立核对全部命令/审计来源及磁盘62原生/13托管字节。首个HeadlessPrimitive的CMake configure退出1，原因是诊断对象清单使用反斜杠路径，而原模板要求`G:/proCache/`；210对象/52imports只核对元数据数量，host尚未编译/执行。SDK整体仍未资格，Runtime/Cold/包未运行。正准备保持产品source3不变的诊断序列化修复及98.5全新候选，全部原门禁保持；根source/light，A–F未完成。
+
 当前SDK后续准确范围为[98.4工具身份修订](../capability-evidence/diagnostics/af-final87/primitive98-toolchain-execution-handoff.json)：首次启动因本机Python更新被精确工具哈希守卫拒绝，发生在资源接收/候选目录创建及产品作业之前。独立核对计划仅改Python SHA256，产品source3、98.4身份/路径及全部原矩阵保持；23执行器Git源码及18份原执行输入、12资源/10元数据保持，实际固定3.12.14重放16 Python/4 PowerShell/2 C#语法及64合成检查通过。新精确范围已交接；原生/Runtime/包及应用maker迁移仍待实际通过，不能把前置拒绝写成已运行或通过。
 
 2026-10-19 最新检查点：预览失败时保留旧预览、释放新资源并保留原始/清理错误的修复，已完成精确97.4下`Cadoryx.Tests`与依赖的Release/Debug编译（均零警告/错误），新11个故障注入用例各 **11/11** 通过，见[独立验证](../capability-evidence/diagnostics/af-final87/viewport-preview-failure-managed-verification.json)。完整54/完整回归/上下文运行复验/native/模型/窗口未运行，旧7544不代验新增源码。SDK98.3双配置Generator576及两次生成命令成功，但整Generate因AST报告reader错误失败；新[98.4修订范围](../capability-evidence/diagnostics/af-final87/primitive98-fourth-execution-handoff.json)已在root009真实终态及fresh0返还后交接，产品源不变、原全部门禁保持，尚未接收新包。A–F未完成；桌面、用户状态栏修改和旧artifacts保持。
