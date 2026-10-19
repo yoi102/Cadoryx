@@ -1,5 +1,7 @@
 # 当前状态
 
+[98.7完整新候选源码及范围已交接](../capability-evidence/diagnostics/af-final87/primitive98-volume-full-execution-handoff.json)：根独立核对29执行器+22产品输入共51份Git/归档/冻结源码，原19及全部6生成器输入保持，唯一诊断改动及两新增helper/控制输入等于已实际通过的probe字节。冻结副本22 Python语法、78工具检查、PS/C#语法、原CMake路径元数据夹具及3821文件内存组装通过。完整Main/Cold/Runtime/包/消费者矩阵保持，另要求每lane15个同C++helper控制；新范围绑定root010真实终态返还、plan9/runner9及新p98m7/p98c7路径，实际Receive/fresh0及产品执行待验。首次根reader误将相对delta路径当绝对文件的失败保留，修正后完成接收。根source/light，应用仍97.4，不自动接新包；A–F未完成。
+
 [测量/剖面辅助清理代码实际编译通过](../capability-evidence/diagnostics/af-final87/overlay-failure-resource-managed-verification.json)：精确97.4新G快照相对root009的1753源码只改变两份辅助图形文件；Cadoryx.Tests及依赖Release/Debug均零警告/错误，现有11个预览资源托管故障注入用例每配置11/11通过。两份新源码已编译，未执行原生辅助图形失败路径或画面验收；完整54/完整回归仍未验。TRX/源码/包与磁盘13托管62原生均经独立核对；root010已自然终态、fresh0并显式返还，根恢复source/light。清理Plan仍被手动锁扫描前拒绝，0删除；A–F未完成。
 
 [配对体积诊断实际通过](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-runtime-review.json)：新host配置/编译/运行均退出0，同一C++helper的15控制、原五组/十case全部完成。六对成功体积完全相同；负高度Cylinder(2,-3)两端均抛出同类Standard_ConstructionError、原消息均0字节。根独立核验8490固定输入与前后各61个实际provider。证据支持修复对照诊断的成功假设，原.6失败保持；SDK正在准备将该最小诊断修复纳入完整新.7候选，未启动重建或取得包。根已独立接收临时资源返还，用97.4新G快照验证两份测量/剖面清理源码；无桌面/模型/native执行。

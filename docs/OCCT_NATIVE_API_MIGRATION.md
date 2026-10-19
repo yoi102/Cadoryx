@@ -1,5 +1,7 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+[98.7源码已独立接收并交接完整验证](../capability-evidence/diagnostics/af-final87/primitive98-volume-full-execution-handoff.json)：51份Git/归档/冻结输入匹配，22 Python语法及78工具检查通过；全部6产品生成器输入/原19其他输入不变，正式诊断源码和两新增helper/控制输入等于已通过probe。完整Main/Cold矩阵保持，并各跑15同helper控制。新scope分配98.7本地候选，但实际生成/编译/native/Runtime/14包/新消费者结果仍待取得；应用继续97.4，14处迁移未开始。
+
 [配对probe已实际通过并独立核验](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-runtime-review.json)：15个C++控制、原5组/10case全部通过，负高度Cylinder两端均Standard_ConstructionError且原消息0字节；六对成功体积相同。原诊断未捕获stock体积异常的假设得到纠正依据，未发现该case的封装差异。原.6失败不能改成通过，须将修复正式纳入新.7并完整重验；此刻仅准备源码，尚无新包或应用14调用迁移资格。
 
 [配对体积probe源码/入口](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-source-review.json)已完成根独立检查：10份准确Git/归档/冻结输入、6 Python语法及5源码契约+7授权用例通过；原参数/生命周期/五组PASS、CMake/observer/Bindings保持。15个同C++helper控制尚未编译执行；[新一次局部范围](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-execution-handoff.json)已交接，仅做新host和前后完整输入/模块检查，保留原SDK失败，不重建.7或adopt为合格。
