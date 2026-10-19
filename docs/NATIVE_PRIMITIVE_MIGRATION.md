@@ -1,5 +1,28 @@
 # Native primitive migration
 
+## Retired surface99.5 application checkpoint
+
+Cadoryx now consumes `8.0.1-preview.99.native-retirement.5` from its own exact
+G feed after independent14-package/13-managed/62-native verification. Both original
+55-project builds pass with zero warnings/errors;708 original headless tests per
+configuration pass with zero failures/skips and exact previous names/multiplicities.
+Own-testhost62 native modules and all13 managed/62 native disk bytes match. Final
+55-primary-assembly audits per configuration find zero retired-four references,
+application OCCT imports or production fixture leaks. Existing raw callers remain
+unchanged; only dependency/feed/locks changed.
+
+Qualification0C1B933B, resource return47E06C28/fresh heavy0, retained source7F9FF374
+and registry completion82295D5E are linked by
+[the99.5 checkpoint](../capability-evidence/diagnostics/af-final87/native-retirement99-app-checkpoint.json).
+The first registry Complete rejected external replay-input paths; original qualification
+remains immutable, with local replay-manifest copies in a separate retention receipt.
+All source/feed/failure evidence is retained. Cleanup Plan was rejected by the manual
+purge lock before scan; Verify/Apply and SDK prune NOT RUN, deletion0. Full application
+regression/A-F/WPF smoke runtime/desktop/models/publication remain NOT RUN.
+
+
+Current new-package requalification is IN PROGRESS for8.0.1-preview.99.native-retirement.5 (ABI1.130, bridge0.147.0), whose SDK surface actually omits the four recipes. Independent14/13/62 reception and a new own-G DirectPhysical scope are complete. Exact dependency version/feed only changed; caller source remains the qualified raw-maker implementation below. Release55 compilation passes0warnings/errors, original708-case union is running; Debug, final55 metadata and new application acceptance remain NOT RUN. Earlier98.7 receipts below remain immutable prerequisites.
+
 2026-10-19. This conversation owns the corresponding Cadoryx adaptation by explicit
 user assignment. Original chat unavailability no longer blocks this work.
 

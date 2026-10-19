@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "version": "8.0.1-preview.99.native-retirement.5",
+  "outcome": "Passed affected scope only",
+  "qualifiedReceipt": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-retirement99-001\\qualification.json",
+    "sha256": "0C1B933B3B5C1D3B18745B561865E38E9FE42FFCF9B2C65AFE515B4470D8BA95"
+  },
+  "retentionReceipt": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-retirement99-001\\qualification-retention.json",
+    "sha256": "82295D5EB852E8248A109D8C919FA6A1888A8E55DC6E41A20EF616427FCDB1F6"
+  },
+  "resourceReturn": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\native-retirement99-001\\resource-return.json",
+    "sha256": "47E06C287474BFFA1D401E473860015E251D51CC0397AC0FEFA7D612E15F8A07"
+  },
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\native-retirement99-001\\qualified-source.zip",
+    "sha256": "7F9FF3744388538C955B6B3EBB4EB2C937D1FA0A421CD2DCD727769C4C966F9C"
+  },
+  "registry": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\artifact-retention\\runs\\af-native-retirement99-001.json",
+    "sha256": "6E177DBA728D44DA5D77E55321203B40B14B557FF7274591B0E23264ED986241"
+  },
+  "cleanupPlan": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-retirement99-001\\cleanup-plan.log",
+    "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+  },
+  "checks": {
+    "projectsEachConfiguration": 55,
+    "testsEachConfiguration": 708,
+    "compiledMetadataEachConfiguration": 55,
+    "managedPayload": 13,
+    "nativePayloadAndActualOwnModules": 62,
+    "warnings": 0,
+    "errors": 0,
+    "failures": 0,
+    "skips": 0
+  },
+  "notRun": [
+    "full application regression",
+    "A-F",
+    "WPF smoke runtime",
+    "desktop",
+    "models",
+    "public release"
+  ],
+  "cleanup": "Plan rejected before scan by manual lock; Verify/Apply and SDK prune NOT RUN; production deletion0",
+  "userStatusBarSha256": "41F81F57990541085FAFE72D1F7D81EC3AC47D0CB76F4D42C8929AC9909BE154"
+}

@@ -9,6 +9,6 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
-    <OcctSharpVersion>8.0.1-preview.98.native-primitives.7</OcctSharpVersion>
+    <OcctSharpVersion>8.0.1-preview.99.native-retirement.5</OcctSharpVersion>
   </PropertyGroup>
 </Project>

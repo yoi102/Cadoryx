@@ -10,12 +10,22 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+from collections import Counter
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 DEST = Path('G:/proCache/Cadoryx/persistent/native-primitives98-001')
+REQUAL = None
+if os.environ.get('CADORYX_PRIMITIVE_REQUAL_CONFIG'):
+    config_path=Path(os.environ['CADORYX_PRIMITIVE_REQUAL_CONFIG'])
+    assert config_path.is_relative_to(Path('G:/proCache/Cadoryx/persistent')) and '..' not in config_path.parts
+    assert hashlib.sha256(config_path.read_bytes()).hexdigest().upper()==os.environ['CADORYX_PRIMITIVE_REQUAL_CONFIG_SHA']
+    REQUAL=json.loads(config_path.read_text())
+    assert REQUAL['state']=='NATIVE_RETIREMENT99_APP_REQUALIFICATION'
+    DEST=Path(REQUAL['destination'])
+    assert DEST.is_relative_to(Path('G:/proCache/Cadoryx/persistent')) and '..' not in DEST.parts
 SOURCE = DEST / sys.argv[1] / 'source'
-BUILD = Path('G:/proCache/Cadoryx/runs/af-native-primitives98-001/build') / sys.argv[1]
+BUILD = Path('G:/proCache/Cadoryx/runs') / (REQUAL['runId'] if REQUAL else 'af-native-primitives98-001') / 'build' / sys.argv[1]
 DOTNET = Path('G:/proCache/Cadoryx/persistent/toolchains/dotnet10-401/runtime/dotnet.exe')
 SDK_TOOLS = Path('C:/Users/yoiri/source/repos/OcctSharp/OcctSharp/tools/PrimitiveMakerExecution')
 sys.path.insert(0, str(SDK_TOOLS))
@@ -40,6 +50,10 @@ def main():
     try:
         assert sha(DOTNET) == '21A46F1E5235CF4E844B9DE5429F0E198B9C97A41F0503A66442F1D639CA3EE6'
         scope = json.loads((DEST/'resource-scope.json').read_text())
+        if REQUAL:
+            assert sha(Path(REQUAL['scope']['path']))==REQUAL['scope']['sha256']
+            assert sha(Path(REQUAL['reception']['path']))==REQUAL['reception']['sha256']
+            assert scope['version']==REQUAL['version']
         assert scope['rootHeavyAllowed'] and not scope['sdkHeavyAllowed'] and not scope['desktopAllowed']
         assert not (DEST/'resource-return.json').exists()
         rows = processes()
@@ -75,6 +89,9 @@ def main():
         env.update(TEMP=str(temp), TMP=str(temp), DOTNET_ROOT=str(DOTNET.parent),
                    DOTNET_CLI_UI_LANGUAGE='en-US', DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER='1',
                    MSBUILDDISABLENODEREUSE='1', NUGET_PACKAGES=str(DEST/'nuget'))
+        if REQUAL:
+            for key,folder in [('DOTNET_CLI_HOME','cli'),('NUGET_HTTP_CACHE_PATH','http'),('NUGET_PLUGINS_CACHE_PATH','plugins'),('NUGET_SCRATCH','scratch')]:
+                env[key]=str(DEST/'cache'/folder)
         common = ['--artifacts-path', str(BUILD), '--disable-build-servers',
                   '-p:RawProgramSource='+str(attempt/'RawProgram.cs')]
 
@@ -151,6 +168,8 @@ def main():
             classes.add(actual_test_class((SOURCE/row['path']).read_text(encoding='utf-8-sig')))
         classes |= {'ViewportPreviewResourceTests', 'HoleTests', 'ModeledMetricThreadTests',
                     'MetricThreadIntegrationTests', 'M8SolidHandleTests', 'ExtrusionTests'}
+        if REQUAL:
+            classes |= set(REQUAL['additionalTestClasses'])
         test_filter = '|'.join('FullyQualifiedName~Cadoryx.Tests.'+name+'.' for name in sorted(classes))
         save(attempt/'test-scope.json', {'classes': sorted(classes), 'filter': test_filter,
             'scope': 'Affected original headless test classes, unchanged assertions; full regression/model/window NOT RUN'})
@@ -174,6 +193,14 @@ def main():
             counter = trx.find('.//t:Counters', ns).attrib
             assert int(counter['failed']) == 0 and int(counter['notExecuted']) == 0
             assert int(counter['total']) == int(counter['passed']) > 0
+            if REQUAL:
+                expected=Counter()
+                for reference in REQUAL['originalRuntime'][cfg]:
+                    assert sha(Path(reference['path']))==reference['sha256']
+                    original=ET.parse(reference['path'])
+                    expected.update(r.attrib['testName'] for r in original.findall('.//t:UnitTestResult',ns))
+                current=Counter(r.attrib['testName'] for r in trx.findall('.//t:UnitTestResult',ns))
+                assert current==expected and sum(current.values())==REQUAL['expectedTestsPerConfiguration']
             results.append({'configuration': cfg, 'counters': counter, 'trxSha256': sha(attempt/cfg/'affected.trx')})
         # Lock-only sync, after both actual build/runtime configurations passed.
         for row in locks:
