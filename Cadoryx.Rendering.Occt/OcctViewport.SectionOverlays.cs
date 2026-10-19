@@ -40,7 +40,8 @@ public sealed partial class OcctViewport
                 if(section.Axis!=currentSection.Axis)continue;
                 sectionGripPoint=origin;
                 using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(origin.X,origin.Y,origin.Z));
-                var sphere=ShapeFactory.CreateSphere(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));
+                using var sphereMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeSphere.Create(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));
+                var sphere=sphereMaker.Shape();
                 AddSectionOverlay(sphere,new(1,.6,.05),0,ShapeKind.CompSolid,transform);
             }
         }

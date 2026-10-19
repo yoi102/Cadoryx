@@ -145,12 +145,12 @@ public sealed class ExtrusionPatternTests
 
     private static void AssertCircularCuts(GeometryAssetRef geometry,double radius,MemoryAssetStore assets)
     {
-        using var actual=OcctGeometryBridge.ReadShape(geometry,assets);Shape expected=ShapeFactory.CreateBox(30,30,5);
+        using var actual=OcctGeometryBridge.ReadShape(geometry,assets);Shape expected=NativePrimitiveFixtures.CreateBox(30,30,5);
         try
         {
             for(int i=0;i<3;i++)
             {
-                using var cylinder=ShapeFactory.CreateCylinder(radius,5);using var position=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5+i*8,5,0));
+                using var cylinder=NativePrimitiveFixtures.CreateCylinder(radius,5);using var position=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5+i*8,5,0));
                 using var tool=cylinder.Transformed(position);var next=expected.Cut(tool);expected.Dispose();expected=next;
             }
             // Native default volume integration of trimmed prism surfaces is non-adaptive.

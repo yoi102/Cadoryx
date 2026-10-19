@@ -79,7 +79,7 @@ public sealed class DatumAgentTests
         using var files=new TestFiles();await using var f=await Fixture.Create();
         if(kind=="Cone")
         {
-            using var shape=OcctSharp.ShapeFactory.CreateCone(3,1,5);using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);
+            using var shape=OcctSharp.NativePrimitiveFixtures.CreateCone(3,1,5);using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);
             await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Analytic",f.Part));
         }
         else if(kind is "Cylinder" or "Circle")await f.Session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(2,5,RigidTransform3d.Identity),"Analytic",f.Part));

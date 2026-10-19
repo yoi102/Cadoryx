@@ -115,7 +115,7 @@ public sealed class GuidedOccurrencePolicyTests
     [Fact]
     public void OptionalCaptureRejectionKeepsOriginalLargeGeometryAndStrictCaptureStillRejects()
     {
-        var assets=new MemoryAssetStore();var boxes=Enumerable.Range(0,8).Select(_=>ShapeFactory.CreateBox(1,2,3)).ToArray();
+        var assets=new MemoryAssetStore();var boxes=Enumerable.Range(0,8).Select(_=>NativePrimitiveFixtures.CreateBox(1,2,3)).ToArray();
         try
         {
             using var compound=ShapeFactory.CreateCompound(boxes);
@@ -138,7 +138,7 @@ public sealed class GuidedOccurrencePolicyTests
     [Theory][InlineData("table-argument")][InlineData("callback-argument")][InlineData("table-cancel")][InlineData("callback-cancel")]
     public void AssetAndCallbackFailuresNeverBecomeOptionalCaptureFallbacks(string fault)
     {
-        using var box=ShapeFactory.CreateBox(10,20,30);using var cancellation=new CancellationTokenSource();
+        using var box=NativePrimitiveFixtures.CreateBox(10,20,30);using var cancellation=new CancellationTokenSource();
         var assets=new FaultStore(fault,cancellation);
         Action<BrepOccurrenceReport>? callback=fault switch
         {

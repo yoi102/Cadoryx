@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 string output=Path.GetFullPath(args[0]);Directory.CreateDirectory(output);
 using(var document=XdeDocument.Create())
 {
-    using var box=ShapeFactory.CreateBox(1,2,3);
+    using var box=NativePrimitiveFixtures.CreateBox(1,2,3);
     using(var transaction=document.BeginTransaction("Analytic unit box"))
     {
         var label=document.AddShape(box,"UnitBox");label.Color=new(1,0,0);transaction.Commit();
@@ -31,7 +31,7 @@ foreach(var (name,flag,unit) in new[]{("inch",1,"IN"),("meter",6,"M")})
 }
 using(var document=XdeDocument.Create())
 {
-    using var box=ShapeFactory.CreateBox(10,20,30);
+    using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
     using(var transaction=document.BeginTransaction("Rotated repeated assembly"))
     {
         var root=document.AddAssembly("Root");var nested=document.AddAssembly("Nested");

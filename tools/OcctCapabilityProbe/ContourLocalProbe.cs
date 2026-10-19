@@ -16,7 +16,7 @@ internal static class ContourLocalProbe
         }
         Probe("independent-constant-contours",()=>
         {
-            using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);string before=source.Fingerprint;
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);string before=source.Fingerprint;
             var recipe=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(Vertical(source,0,0),.5),FilletContourProgram.Constant(Vertical(source,10,12),1)]);
             using var result=recipe.Build(source);Validate(result.RequireShape());Require(result.Contours.Count==2,"Both contours must execute.");
             Near(Volume(result.RequireShape()),1800-15*(1-Math.PI/4)*1.25,1e-5);VerifyRoundtrip(result,directory,"two-contours");
@@ -24,7 +24,7 @@ internal static class ContourLocalProbe
         });
         foreach(string mode in new[]{"linear","smooth","sampled","bspline"})Probe("radius-"+mode,()=>
         {
-            using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var seed=Vertical(source,0,0);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var seed=Vertical(source,0,0);
             var program=mode switch
             {
                 "linear"=>FilletContourProgram.FromLaw(seed,ScalarLawDefinition.Linear(new(0,1),.5,1.5)),
@@ -47,7 +47,7 @@ internal static class ContourLocalProbe
         });
         Probe("ordered-tangent-chain-whole-domain",()=>
         {
-            using var lower=ShapeFactory.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=RepairSnapshot.Create(joined);
+            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=RepairSnapshot.Create(joined);
             var recipe=ContourFilletRecipe.Create(source,[FilletContourProgram.FromLaw(Vertical(source,0,0),ScalarLawDefinition.Linear(new(0,1),.5,1.5))]);
             using var discovery=recipe.Discover(source);var contour=discovery.Contours.Single();Near(contour.Length,15,1e-6);Require(discovery.ContourEdges.Count>=2,"Expected multiple native tangent edges.");
             using var start=source.CopySubshape(contour.FirstVertex!.Value);using var end=source.CopySubshape(contour.LastVertex!.Value);double first=start.GetBoundingBox().Minimum.Z,last=end.GetBoundingBox().Minimum.Z;
@@ -57,26 +57,26 @@ internal static class ContourLocalProbe
         });
         Probe("duplicate-chain-program-rejected",()=>
         {
-            using var lower=ShapeFactory.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=RepairSnapshot.Create(joined);
+            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=RepairSnapshot.Create(joined);
             var seed=Vertical(source,0,0);using var discovery=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1)]).Discover(source);
             Reject(()=>ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1),FilletContourProgram.Constant(discovery.ContourEdges[1].Edge,1)]).Build(source));return new{rejected=true};
         });
         Probe("closed-constant-and-law-seam",()=>
         {
-            using var cylinder=ShapeFactory.CreateCylinder(10,15);using var source=RepairSnapshot.Create(cylinder);var seed=Select(source,ShapeKind.Edge,b=>Math.Abs(b.Maximum.Z)<1e-5);
+            using var cylinder=NativePrimitiveFixtures.CreateCylinder(10,15);using var source=RepairSnapshot.Create(cylinder);var seed=Select(source,ShapeKind.Edge,b=>Math.Abs(b.Maximum.Z)<1e-5);
             using var result=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1)]).Build(source);Validate(result.RequireShape());Require(result.Contours.Single().IsClosed,"Circular contour not closed.");
             Reject(()=>ContourFilletRecipe.Create(source,[FilletContourProgram.FromLaw(seed,ScalarLawDefinition.Linear(new(0,1),1,2))]).Build(source));return new{closed=true,seamRejected=true,volume=Volume(result.RequireShape())};
         });
         Probe("multi-two-distance-chamfer",()=>
         {
-            using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
             var left=Select(source,ShapeKind.Face,b=>Math.Abs(b.Maximum.X)<1e-5);var right=Select(source,ShapeKind.Face,b=>Math.Abs(b.Minimum.X-10)<1e-5);
             using var result=ContourChamferRecipe.Create(source,[new(Vertical(source,0,0),left,ChamferDimensions.TwoDistances,1,2),new(Vertical(source,10,12),right,ChamferDimensions.TwoDistances,1,2)]).Build(source);
             Validate(result.RequireShape());Near(Volume(result.RequireShape()),1770,1e-5);VerifyRoundtrip(result,directory,"chamfer");return new{volume=Volume(result.RequireShape()),contours=result.Contours.Count};
         });
         Probe("invalid-law-and-partial-fillet-rejected",()=>
         {
-            using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var seed=Vertical(source,0,0);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var seed=Vertical(source,0,0);
             bool rejected=false;try{FilletContourProgram.FromLaw(seed,ScalarLawDefinition.Linear(new(0,1),-1,1));}catch(ArgumentException){rejected=true;}Require(rejected,"Nonpositive law accepted.");
             using var failed=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,100)]).Build(source);Require(!failed.Diagnostics.AlgorithmDone||!failed.Diagnostics.ShapeIsValid,"Oversized fillet accepted.");
             bool partialRejected=false;try{failed.RequireShape();}catch(InvalidOperationException){partialRejected=true;}Require(partialRejected,"Partial shape leaked as success.");return new{nonpositiveRejected=true,partialRejected=true};

@@ -177,10 +177,10 @@ public sealed partial class PlanarFaceEditingTests
             if(!rotated&&bores==0)await f.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Box"));
             else
             {
-                using var box=ShapeFactory.CreateBox(10,12,15);Shape shape=box.Clone();
+                using var box=NativePrimitiveFixtures.CreateBox(10,12,15);Shape shape=box.Clone();
                 try
                 {
-                    for(int i=0;i<bores;i++){using var cylinder=ShapeFactory.CreateCylinder(2,blind?11:17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(bores==1?5:i==0?2.5:7.5,6,blind?5:-1));var next=shape.Cut(tool);shape.Dispose();shape=next;}
+                    for(int i=0;i<bores;i++){using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,blind?11:17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(bores==1?5:i==0?2.5:7.5,6,blind?5:-1));var next=shape.Cut(tool);shape.Dispose();shape=next;}
                     if(rotated){var next=shape.Transformed(new ShapeTransform(0,0,0,1,0,0,.37));shape.Dispose();shape=next;}
                     using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Source"));
                 }

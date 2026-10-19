@@ -20,7 +20,7 @@ public sealed class SectionHatchingTests
     public async Task OriginalAnnularMaterialClipsStraightHatchesAndLeavesCavityEmpty(double nx,double ny,double nz,double offset)
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
-        using var outer=ShapeFactory.CreateCylinder(10,12);using var hole=ShapeFactory.CreateCylinder(3,12);
+        using var outer=NativePrimitiveFixtures.CreateCylinder(10,12);using var hole=NativePrimitiveFixtures.CreateCylinder(3,12);
         using var ring=outer.Cut(hole);using var geometry=OcctGeometryBridge.StoreShape(ring,assets);
         var input=new GeometryInstance(new(DocumentId.New(),[ComponentSlotId.New()]),BodyId.New(),geometry.Geometry,RigidTransform3d.Identity);
         var normal=new Vector3d(nx,ny,nz).Normalized();
@@ -160,7 +160,7 @@ public sealed class SectionHatchingTests
     public async Task MixedCompoundHatchesOnlyClosedSolidsAndPreservesOpenSheetSection()
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
-        using var box=ShapeFactory.CreateBox(10,10,10);
+        using var box=NativePrimitiveFixtures.CreateBox(10,10,10);
         using var sheetWire=ShapeFactory.CreatePolygonWire([new(20,0,0),new(20,10,0),new(20,10,10),new(20,0,10)],true);
         using var sheet=ShapeFactory.CreatePlanarFace(sheetWire);
         using var mixed=ShapeFactory.CreateCompound([box,sheet]);using var stored=OcctGeometryBridge.StoreShape(mixed,assets);
@@ -178,7 +178,7 @@ public sealed class SectionHatchingTests
     public async Task InvalidAndExcessiveHatchingRejectBeforePublishingAView()
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
-        using var box=ShapeFactory.CreateBox(10,10,10);using var geometry=OcctGeometryBridge.StoreShape(box,assets);
+        using var box=NativePrimitiveFixtures.CreateBox(10,10,10);using var geometry=OcctGeometryBridge.StoreShape(box,assets);
         var input=new GeometryInstance(new(DocumentId.New(),[ComponentSlotId.New()]),BodyId.New(),geometry.Geometry,RigidTransform3d.Identity);
         foreach(var spacing in new[]{0d,-1,double.NaN,double.PositiveInfinity,1e-300,1e-9})
             await Assert.ThrowsAsync<CadValidationException>(()=>kernel.ProjectAsync([input],DrawingViewKind.Section,

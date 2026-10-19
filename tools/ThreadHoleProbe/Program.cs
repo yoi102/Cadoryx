@@ -13,9 +13,9 @@ void Near(double a,double b,string label)
 foreach(var size in new[]{(3,.5,2.5),(4,.7,3.3),(5,.8,4.2),(6,1d,5d),(8,1.25,6.8),(10,1.5,8.5),(12,1.75,10.2),(16,2d,14d)})
 foreach(bool through in new[]{false,true})
 {
-    var(nominal,pitch,pilot)=size;using var block=ShapeFactory.CreateBox(40,40,20);
+    var(nominal,pitch,pilot)=size;using var block=NativePrimitiveFixtures.CreateBox(40,40,20);
     double bottom=through?-1:12,depth=through?22:9;
-    using var cylinder=ShapeFactory.CreateCylinder(pilot/2,depth);using var placement=GpTrsf.Create(10,10,bottom);
+    using var cylinder=NativePrimitiveFixtures.CreateCylinder(pilot/2,depth);using var placement=GpTrsf.Create(10,10,bottom);
     using var cutter=cylinder.Transformed(placement);using var cut=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[cutter],new(){NonDestructive=true,RunParallel=false});
     var shape=cut.RequireShape();if(!shape.IsValid)throw new InvalidOperationException("Invalid pilot-hole solid.");
     double volume=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;

@@ -88,7 +88,7 @@ public sealed class ExtendedDatumTests
         var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
-            using var primitive=cone?ShapeFactory.CreateCone(5,2,12):ShapeFactory.CreateCylinder(5,12);using var pose=GpTrsf.Create(7,11,13,0,1,0,Math.PI/3);using var moved=primitive.Transformed(pose);using var stored=OcctGeometryBridge.StoreShape(moved,assets);
+            using var primitive=cone?NativePrimitiveFixtures.CreateCone(5,2,12):NativePrimitiveFixtures.CreateCylinder(5,12);using var pose=GpTrsf.Create(7,11,13,0,1,0,Math.PI/3);using var moved=primitive.Transformed(pose);using var stored=OcctGeometryBridge.StoreShape(moved,assets);
             await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Analytic",part));var f=session.Snapshot.Features.Values.Single();
             var selected=Pick(session.Snapshot,f,assets,s=>s.GetFaceSurfaceSnapshot().SurfaceType==(cone?SurfaceGeometryType.Cone:SurfaceGeometryType.Cylinder));
             var e=await kernel.ResolveDatumGeometryAsync(session.Snapshot,selected,assets);Assert.Equal(cone?ExactDatumKind.Cone:ExactDatumKind.Cylinder,e.Kind);

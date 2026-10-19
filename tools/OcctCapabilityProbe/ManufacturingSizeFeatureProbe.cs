@@ -5,14 +5,14 @@ internal static class ManufacturingSizeFeatureProbe
 {
     internal static IReadOnlyList<object> Verify(string output)
     {
-        var results=new List<object>();using var box=ShapeFactory.CreateBox(12,10,15);using var map=RepairSnapshot.Create(box);
+        var results=new List<object>();using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var map=RepairSnapshot.Create(box);
         var origin=new GpXyz(5,6,15);var axis=new GpXyz(0,0,-1);
-        using var shaft=ShapeFactory.CreateCylinder(1,15);
+        using var shaft=NativePrimitiveFixtures.CreateCylinder(1,15);
         using var through=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var blind=LocalFeatures.Hole(map,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         using var recess=LocalFeatures.Hole(map,new(LocalHoleMode.Blind,origin,axis,2,Last:2));using var head=RepairSnapshot.Create(recess.RequireShape());
         using var counterbore=LocalFeatures.Hole(head,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
-        using var cone=ShapeFactory.CreateCone(2,1,1);using var transform=GpTrsf.Create(5,6,15,1,0,0,Math.PI);
+        using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);using var transform=GpTrsf.Create(5,6,15,1,0,0,Math.PI);
         using var tool=cone.Transformed(transform);using var sink=box.Cut(tool);using var sinkMap=RepairSnapshot.Create(sink);
         using var countersink=LocalFeatures.Hole(sinkMap,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         List<NativeHoleInspector.CylinderEvidence> Inspect(Shape shape)
@@ -49,9 +49,9 @@ internal static class ManufacturingSizeFeatureProbe
         using var importedShaft=ShapeExchange.ReadStep(shaftStep);Verify("step-outer-shaft",importedShaft,false,(2,15));
         string holeStep=Path.ChangeExtension(output,"size-hole.step");ShapeExchange.WriteStep(countersink.RequireShape(),holeStep);
         using var importedHole=ShapeExchange.ReadStep(holeStep);Verify("step-countersink-size",importedHole,true,(2,5));
-        using var inner=ShapeFactory.CreateCylinder(1,5);using var cavityTool=inner.Transformed(ShapeTransform.CreateTranslation(5,6,5));
+        using var inner=NativePrimitiveFixtures.CreateCylinder(1,5);using var cavityTool=inner.Transformed(ShapeTransform.CreateTranslation(5,6,5));
         using var cavity=box.Cut(cavityTool);Verify("sealed-cavity-size-is-not-hole-proof",cavity,true,(2,5));
-        using var side=ShapeFactory.CreateBox(7,10,15);using var sideTool=side.Transformed(ShapeTransform.CreateTranslation(5,0,0));
+        using var side=NativePrimitiveFixtures.CreateBox(7,10,15);using var sideTool=side.Transformed(ShapeTransform.CreateTranslation(5,0,0));
         using var partial=through.RequireShape().Cut(sideTool);Verify("partial-cut-wall-rejected",partial,true);
         using var fill=shaft.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=through.RequireShape().Fuse(fill);Verify("filled-bore-has-no-size-wall",filled,true);
         using var shaftMap=RepairSnapshot.Create(shaft);int index=shaftMap.Topology.Single(t=>

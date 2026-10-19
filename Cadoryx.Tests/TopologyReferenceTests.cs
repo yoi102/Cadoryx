@@ -15,7 +15,7 @@ public sealed class TopologyReferenceTests
 {
     [Fact] public void PackageHistoryReportsInputGroupsRatherThanStableSourceSubshapeIds()
     {
-        using var a=ShapeFactory.CreateBox(10,20,30);using var b=ShapeFactory.CreateBox(5,5,5);
+        using var a=NativePrimitiveFixtures.CreateBox(10,20,30);using var b=NativePrimitiveFixtures.CreateBox(5,5,5);
         using var result=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[a],[b],new FeatureModelingOptions{NonDestructive=true,RunParallel=false});
         Assert.True(result.RequireShape().IsValid);Assert.NotEmpty(result.History);
         Assert.All(result.History,h=>{Assert.InRange(h.SourceIndex,0,1);Assert.True(Enum.IsDefined(h.Kind));Assert.True(h.Shape.IsValid);});
@@ -125,11 +125,11 @@ public sealed class TopologyReferenceTests
         await using var session=new CadDocumentSession(Cadoryx.Db.DocumentSnapshot.Create("Topology"),assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Box"));var f=session.Snapshot.Features.Values.Single();
         var r=TopologyReference.Box(session.Snapshot,f.Id,BoxBoundary.XMin);
-        using var a=ShapeFactory.CreateBox(10,20,30);using var b=ShapeFactory.CreateBox(10,20,30);using var duplicate=ShapeFactory.CreateCompound([a,b]);
+        using var a=NativePrimitiveFixtures.CreateBox(10,20,30);using var b=NativePrimitiveFixtures.CreateBox(10,20,30);using var duplicate=ShapeFactory.CreateCompound([a,b]);
         using var duplicated=OcctGeometryBridge.StoreShape(duplicate,assets);
         var snapshot=session.Snapshot with{Features=session.Snapshot.Features.SetItem(f.Id,f with{Result=duplicated.Geometry})};
         var result=await kernel.ResolveAsync(snapshot,r,assets);Assert.Equal(TopologyResolutionStatus.Ambiguous,result.Status);Assert.Equal(2,result.CandidateCount);Assert.Null(result.Target);
-        using var smaller=ShapeFactory.CreateBox(5,5,5);using var missing=OcctGeometryBridge.StoreShape(smaller,assets);
+        using var smaller=NativePrimitiveFixtures.CreateBox(5,5,5);using var missing=OcctGeometryBridge.StoreShape(smaller,assets);
         snapshot=session.Snapshot with{Features=session.Snapshot.Features.SetItem(f.Id,f with{Result=missing.Geometry})};
         result=await kernel.ResolveAsync(snapshot,r,assets);Assert.Equal(TopologyResolutionStatus.Missing,result.Status);Assert.Null(result.Target);
     }

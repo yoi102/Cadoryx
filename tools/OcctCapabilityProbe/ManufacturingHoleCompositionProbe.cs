@@ -6,7 +6,7 @@ internal static class ManufacturingHoleCompositionProbe
     internal static IReadOnlyList<object> Verify(string output)
     {
         var results=new List<object>();
-        using var box=ShapeFactory.CreateBox(12,10,15);using var snapshot=RepairSnapshot.Create(box);
+        using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var snapshot=RepairSnapshot.Create(box);
         var origin=new GpXyz(5,6,15);var axis=new GpXyz(0,0,-1);
         using var through=LocalFeatures.Hole(snapshot,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var blind=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
@@ -14,7 +14,7 @@ internal static class ManufacturingHoleCompositionProbe
         using var head=RepairSnapshot.Create(counter.RequireShape());
         using var counterThrough=LocalFeatures.Hole(head,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var counterBlind=LocalFeatures.Hole(head,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
-        using var cone=ShapeFactory.CreateCone(2,1,1);
+        using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);
         using var rotation=GpTrsf.Create(5,6,15,1,0,0,Math.PI);
         using var tool=cone.Transformed(rotation);using var sink=box.Cut(tool);using var sinkMap=RepairSnapshot.Create(sink);
         using var sinkThrough=LocalFeatures.Hole(sinkMap,new(LocalHoleMode.ThroughAll,origin,axis,1));
@@ -41,8 +41,8 @@ internal static class ManufacturingHoleCompositionProbe
         using var imported=ShapeExchange.ReadStep(step);Verify("step-countersink",imported,false,2,6);
         void Reject(string name,Shape shape)
         {if(InspectAll(shape,out _).Count!=0)throw new InvalidOperationException(name+": unsupported/removed hole was accepted.");results.Add(new{name,accepted=false});}
-        using var cylinder=ShapeFactory.CreateCylinder(1,15);Reject("outside-cylinder",cylinder);
-        using var tube=ShapeFactory.CreateCylinder(5,15);using var tubeMap=RepairSnapshot.Create(tube);
+        using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,15);Reject("outside-cylinder",cylinder);
+        using var tube=NativePrimitiveFixtures.CreateCylinder(5,15);using var tubeMap=RepairSnapshot.Create(tube);
         using var tubeThrough=LocalFeatures.Hole(tubeMap,new(LocalHoleMode.ThroughAll,new(0,0,15),axis,1));
         using var tubeBlind=LocalFeatures.Hole(tubeMap,new(LocalHoleMode.Blind,new(0,0,15),axis,1,Last:6));
         Verify("cylindrical-part-through-annulus",tubeThrough.RequireShape(),true,0,15);
@@ -54,9 +54,9 @@ internal static class ManufacturingHoleCompositionProbe
            twoHoles.Select(p=>p.Diameter).Order().Zip(new double[]{1,2}).Any(p=>Math.Abs(p.First-p.Second)>1e-6))
             throw new InvalidOperationException("Multiple cylindrical-part apertures were mistaken for a recess: "+string.Join(" | ",twoErrors));
         results.Add(new{name="cylindrical-part-multiple-apertures",accepted=true,holes=twoHoles});
-        using var closed=ShapeFactory.CreateCylinder(1,5);using var cavityTool=closed.Transformed(ShapeTransform.CreateTranslation(5,6,5));
+        using var closed=NativePrimitiveFixtures.CreateCylinder(1,5);using var cavityTool=closed.Transformed(ShapeTransform.CreateTranslation(5,6,5));
         using var cavity=box.Cut(cavityTool);Reject("sealed-cavity",cavity);
-        using var side=ShapeFactory.CreateBox(7,10,15);using var sideTool=side.Transformed(ShapeTransform.CreateTranslation(5,0,0));
+        using var side=NativePrimitiveFixtures.CreateBox(7,10,15);using var sideTool=side.Transformed(ShapeTransform.CreateTranslation(5,0,0));
         using var partial=through.RequireShape().Cut(sideTool);Reject("cut-away-half-wall",partial);
         using var fill=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=through.RequireShape().Fuse(fill);Reject("filled-hole",filled);
         return results;

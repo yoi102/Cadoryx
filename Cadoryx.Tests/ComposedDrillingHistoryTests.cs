@@ -23,7 +23,7 @@ public sealed class ComposedDrillingHistoryTests
         {
             if(imported)
             {
-                using var files=new TestFiles();using var shape=ShapeFactory.CreateBox(40,30,15);
+                using var files=new TestFiles();using var shape=NativePrimitiveFixtures.CreateBox(40,30,15);
                 string path=files.PathFor("source.step");ShapeExchange.WriteStep(shape,path);using var reread=ShapeExchange.ReadStep(path);
                 using var stored=OcctGeometryBridge.StoreShape(reread,Assets);
                 await Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"STEP source"));

@@ -13,9 +13,9 @@ internal static class NativeThreadBoundaryProbe
             var(nominal,pitch,pilot)=size;double height=8*pitch;
             try
             {
-                using var block=ShapeFactory.CreateBox(40,40,height);
+                using var block=NativePrimitiveFixtures.CreateBox(40,40,height);
                 using var frame=GpTrsf.Create(12,20,down?height:0,1,0,0,down?Math.PI:0);
-                using var bore=ShapeFactory.CreateCylinder(pilot/2,height);
+                using var bore=NativePrimitiveFixtures.CreateCylinder(pilot/2,height);
                 using var locatedBore=bore.Transformed(frame);
                 using var drilled=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[locatedBore],new(){NonDestructive=true,RunParallel=false});
                 // Reopen both operands exactly as the production geometry bridge does.

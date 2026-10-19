@@ -23,7 +23,7 @@ public sealed class RepetitionHistoryTests
         {
             if(compound)
             {
-                using var a=ShapeFactory.CreateBox(2,3,4);using var b=ShapeFactory.CreateBox(1,2,3);
+                using var a=NativePrimitiveFixtures.CreateBox(2,3,4);using var b=NativePrimitiveFixtures.CreateBox(1,2,3);
                 using var shift=GpTrsf.Create(0,8,0);using var placed=b.Transformed(shift);using var shape=ShapeFactory.CreateCompound([a,placed]);
                 using var stored=OcctGeometryBridge.StoreShape(shape,Assets);
                 await Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Two solids"));

@@ -9,4 +9,5 @@
     <PackageReference Include="OcctSharp.Native.win-x64" Version="[$(OcctSharpVersion)]" />
     <Compile Include="../../Cadoryx.Kernel.Occt/BrepDirectionRoundtrip.cs" Link="BrepDirectionRoundtrip.cs" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
 </Project>

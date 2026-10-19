@@ -23,7 +23,8 @@ public sealed partial class OcctGeometryKernel
                 using var pilot=EvaluateHole(Shaft(recipe,recipe.Source) with{Through=false,Depth=recipe.RecessDepth},assets,token);
                 var point=recipe.Frame.Apply(new(recipe.Position.X,recipe.Position.Y,0));
                 var rotation=recipe.Frame.Rotation*Quaterniond.FromAxisAngle(new(1,0,0),Math.PI);
-                using var cone=ShapeFactory.CreateCone(recipe.HeadDiameter/2,recipe.Diameter/2,recipe.RecessDepth);
+                using var coneMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeCone.Create(recipe.HeadDiameter/2,recipe.Diameter/2,recipe.RecessDepth);
+                using var cone=coneMaker.Shape();
                 using var transform=OcctGeometryBridge.ToNative(new(point,rotation));using var shape=cone.Transformed(transform);
                 using var tool=OcctGeometryBridge.StoreShape(shape,assets);
                 head=EvaluateBoolean(new(BooleanOperation.Cut,[recipe.Source,tool.Geometry]),assets,token);

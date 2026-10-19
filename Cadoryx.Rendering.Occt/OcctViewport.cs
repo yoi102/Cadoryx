@@ -329,13 +329,20 @@ public sealed partial class OcctViewport : ICadViewport
                 _=>throw new NotSupportedException()
             };
             using var transform=OcctGeometryBridge.ToNative((occurrence??RigidTransform3d.Identity)*placement);
-            var next=PreparePreviewResources<Shape,ViewerPresentation>(()=>recipe switch
+            var next=PreparePreviewResources<Shape,ViewerPresentation>(()=>
             {
-                BoxRecipe b=>ShapeFactory.CreateBox(b.X,b.Y,b.Z),
-                CylinderRecipe c=>ShapeFactory.CreateCylinder(c.Radius,c.Height),
-                ExtrudeRecipe e=>CreateProfileGhost(e.Profile,e.Distance,null),
-                RevolveRecipe r=>CreateProfileGhost(r.Profile,null,r.AngleRadians),
-                _=>throw new NotSupportedException("Only viewport construction recipes are supported.")
+                switch(recipe)
+                {
+                    case BoxRecipe b:
+                        using(var maker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(b.X,b.Y,b.Z))
+                            return maker.Shape();
+                    case CylinderRecipe c:
+                        using(var maker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(c.Radius,c.Height))
+                            return maker.Shape();
+                    case ExtrudeRecipe e:return CreateProfileGhost(e.Profile,e.Distance,null);
+                    case RevolveRecipe r:return CreateProfileGhost(r.Profile,null,r.AngleRadians);
+                    default:throw new NotSupportedException("Only viewport construction recipes are supported.");
+                }
             },shape=>viewer.Display(shape),presentation=>
             {
                 presentation.SetTransform(transform);presentation.SetDisplayMode(ViewerDisplayMode.Shaded);

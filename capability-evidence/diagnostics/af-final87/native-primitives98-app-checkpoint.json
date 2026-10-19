@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "runId": "af-native-primitives98-001",
+  "outcome": "Passed",
+  "scope": "Exact98.7 thin primitive app migration:55 projects Release/Debug zero warnings/errors; affected original headless tests; own62 native modules; not full regression/A-F/desktop/model/SDK retirement qualification",
+  "productionCalls": 18,
+  "productionFiles": 15,
+  "testSetupCalls": 60,
+  "diagnosticSetupCalls": 115,
+  "WpfRequalification": "Three WPF diagnostic sources only; native kernel/test sources unchanged. Separate WPF R/D compilation, complete final55 metadata checks; original real runtime evidence retained for unchanged kernel/test scope.",
+  "results": [
+    {
+      "configuration": "Release",
+      "passed": 708,
+      "originalPassed": 672,
+      "partialClassSupplementPassed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "trx": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\validation2\\Release\\affected.trx",
+        "sha256": "0BB28B135F92A572F9D30D14F18DC8B216DB557A1A86E352EBFCCD0B5403034E"
+      },
+      "actualNative62": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\validation2\\test-Release-modules.json",
+        "sha256": "5A6D6B95175EE3B7BB73F21057CD1A884C2DEAEB349F7F7805B7702A30D375BA"
+      },
+      "supplementTrx": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\partial-class-supplement1\\Release\\supplement.trx",
+        "sha256": "FEE0CDB018C2FA85C809766D30DBBFCD0E9E396B7F8F00E475B64F68CF7E4ED4"
+      },
+      "supplementActualNative62": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\partial-class-supplement1\\Release-modules.json",
+        "sha256": "2DDFB6914C699D58B37C95F744E6E10A11340CD843F1947017935AD561CAF0A7"
+      },
+      "all55CompiledReferences": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\wpf-completion1\\all55-Release.json",
+        "sha256": "09A5BCC14F27D872D84F511F938F18F9958FCE9BA4835210DE5F72711C98173E"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 708,
+      "originalPassed": 672,
+      "partialClassSupplementPassed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "trx": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\validation2\\Debug\\affected.trx",
+        "sha256": "B1E41CB9D5A50F5C7BCE10D16AA8743877437AEB1DCBD28C6F5DB8568E3BDD99"
+      },
+      "actualNative62": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\validation2\\test-Debug-modules.json",
+        "sha256": "FA7CCCA7991CC7873AF6FD91AC69528BC03D11D4D695B0F644B302075969E388"
+      },
+      "supplementTrx": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\partial-class-supplement1\\Debug\\supplement.trx",
+        "sha256": "14508D742D19D13A5E9EC9D3798C3E91F688DC857E7E8D6E5D6624659587538B"
+      },
+      "supplementActualNative62": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\partial-class-supplement1\\Debug-modules.json",
+        "sha256": "9FF8E33A4E4E48BB17111EFC63CF303A77F483E899C90211F8D8C6CDA5B4D36C"
+      },
+      "all55CompiledReferences": {
+        "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\wpf-completion1\\all55-Debug.json",
+        "sha256": "8585B9466B2B4DC4C80FCC5764AA08044D6D90AC6C2A7DD0F9AC9A70A33348EF"
+      }
+    }
+  ],
+  "fullRegression": "NOT RUN",
+  "desktop": "NOT RUN",
+  "WPFSmokeRuntime": "NOT RUN",
+  "model": "NOT RUN",
+  "AFComplete": false,
+  "cleanup": "NOT RUN manual-purge lock; deletion0; old artifacts untouched",
+  "replay": {
+    "command": "Restore qualified-source.zip into a NEW owned G DirectPhysical source scope, independently rehash exact14 retained98.7 packages and raw provider projection, restore exact locks with dotnet10.0.401, build root then all55 using own FrozenCadoryx output. Run the retained672-case filter plus disjoint actual FiniteSurfaceExtrusionTests supplement in Release/Debug and audit actual62 modules. WPF correction is only3 files with unchanged kernel/test sources; qualify its R/D build and final55 primary-assembly metadata. No desktop or old artifacts. See sealed replay.json for every source/package/tool/test identity.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-native-primitives98-001\\replay.json",
+        "sha256": "9398E5AC7AB11277BA50450980DA726D0D50281F4A766C5103BA083EF49EB1E9"
+      }
+    ]
+  },
+  "qualificationReceiptSha256": "4A0C0AA9914AEB01BBE2D3DFA5B153F7D86D14AB09F88ED1EAA09B414CF55010",
+  "resourceReturn": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\resource-return.json",
+    "sha256": "20FEFAEAF25F1D8E19975D2B1CF8918DE54FED7448FFFB860DF272881F5F91E2"
+  },
+  "cleanupReceipt": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\native-primitives98-001\\cleanup-checkpoint1\\result.json",
+    "sha256": "6A8C40F2C17B97882EFCB7A591BED0B9501B51571AEC7BC6C127570F002D791D"
+  }
+}

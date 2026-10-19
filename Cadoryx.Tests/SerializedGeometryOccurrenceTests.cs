@@ -65,7 +65,7 @@ public sealed class SerializedGeometryOccurrenceTests
     public void ActualCaptureCallbackProvesOnlyLiveSourceAndOwnedGraphSurvivesAllOtherOwners()
     {
         var assets=new MemoryAssetStore();BrepOccurrenceRestoreResult graph;Shape ordinary;
-        using(var root=ShapeFactory.CreateBox(10,20,30))
+        using(var root=NativePrimitiveFixtures.CreateBox(10,20,30))
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(root,assets,captureEvidence:report=>
             {Assert.True(report.NativeSourceCaptureProven);Assert.NotNull(report.SourceDomainId);Assert.True(report.ProvesCompleteDecodedOccurrencePaths);Assert.False(report.ProvesComposedReferenceIdentity);}))
         {
@@ -84,7 +84,7 @@ public sealed class SerializedGeometryOccurrenceTests
     [Fact]
     public void SharedNativeSolidThroughTwoParentsRejectsShapeOnlyResolutionButKeepsExplicitPaths()
     {
-        var assets=new MemoryAssetStore();using var box=ShapeFactory.CreateBox(1,2,3);
+        var assets=new MemoryAssetStore();using var box=NativePrimitiveFixtures.CreateBox(1,2,3);
         using var first=ShapeFactory.CreateCompound([box]);using var second=ShapeFactory.CreateCompound([box]);
         using var compound=ShapeFactory.CreateCompound([first,second]);
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(compound,assets))
@@ -95,7 +95,7 @@ public sealed class SerializedGeometryOccurrenceTests
             using var a=graph.Resolve(solids[0].Path);using var b=graph.Resolve(solids[1].Path);
             Assert.Equal(2,graph.FindSameIdentityOccurrences(a).Count);Assert.Throws<InvalidOperationException>(()=>graph.ResolveUnique(a));
             Assert.Equal(0,RepairSnapshot.FindTopologyIndex(a,b));
-            using var foreign=ShapeFactory.CreateBox(1,2,3);Assert.Empty(graph.FindSameIdentityOccurrences(foreign));
+            using var foreign=NativePrimitiveFixtures.CreateBox(1,2,3);Assert.Empty(graph.FindSameIdentityOccurrences(foreign));
             Assert.Throws<InvalidOperationException>(()=>graph.ResolveUnique(foreign));
         }
         Assert.Equal(0,assets.Count);
@@ -103,7 +103,7 @@ public sealed class SerializedGeometryOccurrenceTests
     [Theory][InlineData("throw")][InlineData("cancel")][InlineData("callback")][InlineData("callback-cancel")]
     public void TableStageAndCallbackFailuresOrCancellationReleaseEveryStagedAsset(string fault)
     {
-        using var root=ShapeFactory.CreateBox(10,20,30);using var cancellation=new CancellationTokenSource();
+        using var root=NativePrimitiveFixtures.CreateBox(10,20,30);using var cancellation=new CancellationTokenSource();
         var assets=new TableStore(fault,cancellation);
         Action<BrepOccurrenceReport>? callback=fault=="callback"?_=>throw new IOException("Callback failure"):fault=="callback-cancel"?_=>cancellation.Cancel():null;
         if(fault.Contains("cancel",StringComparison.Ordinal))Assert.Throws<OperationCanceledException>(()=>OcctGeometryBridge.StoreShapeWithOccurrences(root,assets,cancellation.Token,callback));
@@ -116,7 +116,7 @@ public sealed class SerializedGeometryOccurrenceTests
     public async Task ArchiveFaultsRejectWithoutPublishingOrLeakingPartialDocument(string fault)
     {
         using var files=new TestFiles();string path=files.PathFor("bad.cadoryx");var held=new MemoryAssetStore();
-        using(var root=ShapeFactory.CreateBox(10,20,30))using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(root,held))
+        using(var root=NativePrimitiveFixtures.CreateBox(10,20,30))using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(root,held))
             await new CadDocumentStorage().SaveAsync(Document(stored.Geometry),held,path);
         Assert.Equal(0,held.Count);
         if(fault is "missing" or "schema" or "payload" or "foreign-revision" or "duplicate" or "wrong-boundary")
@@ -148,7 +148,7 @@ public sealed class SerializedGeometryOccurrenceTests
     [Theory][InlineData(DrawingViewKind.Front)][InlineData(DrawingViewKind.Section)]
     public async Task ActualDrawingWorkerTransfersOccurrenceTableAndMatchesDirectProjection(DrawingViewKind kind)
     {
-        var assets=new MemoryAssetStore();using var root=ShapeFactory.CreateBox(10,20,30);
+        var assets=new MemoryAssetStore();using var root=NativePrimitiveFixtures.CreateBox(10,20,30);
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(root,assets))
         {
             GeometryInstance[] instances=[new(new(DocumentId.New(),[]),BodyId.New(),stored.Geometry,RigidTransform3d.Translate(11,-7,3))];
@@ -164,7 +164,7 @@ public sealed class SerializedGeometryOccurrenceTests
     public async Task SeparatePartitionReattachesSharedBodyResultAndRetainedImportedRecipeSource()
     {
         var assets=new MemoryAssetStore();using var files=new TestFiles();string path=files.PathFor("source.cadoryx");
-        using var root=ShapeFactory.CreateBox(10,20,30);
+        using var root=NativePrimitiveFixtures.CreateBox(10,20,30);
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(root,assets))
         {
             var snapshot=Document(stored.Geometry);await new CadDocumentStorage().SaveAsync(snapshot,assets,path);
@@ -178,7 +178,7 @@ public sealed class SerializedGeometryOccurrenceTests
     [Fact]
     public void CurrentSelectionRejectsForeignStaleAndInvalidPathWithoutUsingCoordinatesOrIndicesAsIdentity()
     {
-        var assets=new MemoryAssetStore();using var root=ShapeFactory.CreateBox(10,20,30);
+        var assets=new MemoryAssetStore();using var root=NativePrimitiveFixtures.CreateBox(10,20,30);
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(root,assets))
         {
             var snapshot=Document(stored.Geometry);var body=Assert.Single(snapshot.Bodies.Keys);
@@ -195,7 +195,7 @@ public sealed class SerializedGeometryOccurrenceTests
     [Fact]
     public void RehashedDeclaredSourceIndexCannotManufactureOriginalCaptureProof()
     {
-        using var root=ShapeFactory.CreateBox(10,20,30);var snapshot=BrepOccurrenceSnapshot.Capture(root);
+        using var root=NativePrimitiveFixtures.CreateBox(10,20,30);var snapshot=BrepOccurrenceSnapshot.Capture(root);
         byte[] brep=snapshot.CopyBrepBytes(),table=snapshot.CopyOccurrenceTable();
         int row=48+BinaryPrimitives.ReadInt32LittleEndian(table.AsSpan(44,4));
         int count=BinaryPrimitives.ReadInt32LittleEndian(table.AsSpan(12,4));int source=BinaryPrimitives.ReadInt32LittleEndian(table.AsSpan(row,4));
@@ -208,7 +208,7 @@ public sealed class SerializedGeometryOccurrenceTests
     [Fact]
     public void RehashedTokenDirectionPassesIntegrityButActualNativeGraphRejectsFalseIdentity()
     {
-        var assets=new MemoryAssetStore();using var root=ShapeFactory.CreateBox(10,20,30);
+        var assets=new MemoryAssetStore();using var root=NativePrimitiveFixtures.CreateBox(10,20,30);
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(root,assets))
         using(var brep=assets.Acquire(stored.Geometry.AssetId))
         using(var original=assets.Acquire(stored.Geometry.SerializedOccurrences!.TableAssetId))
@@ -226,8 +226,8 @@ public sealed class SerializedGeometryOccurrenceTests
     {
         Assert.Equal(512,SerializedOccurrenceAssetPolicy.MaximumOccurrences);Assert.Equal(64,SerializedOccurrenceAssetPolicy.MaximumDepth);
         Assert.Equal(64*1024*1024,SerializedOccurrenceAssetPolicy.MaximumBytes);
-        var assets=new MemoryAssetStore();using var box=ShapeFactory.CreateBox(1,2,3);
-        var boxes=Enumerable.Range(0,8).Select(_=>ShapeFactory.CreateBox(1,2,3)).ToArray();
+        var assets=new MemoryAssetStore();using var box=NativePrimitiveFixtures.CreateBox(1,2,3);
+        var boxes=Enumerable.Range(0,8).Select(_=>NativePrimitiveFixtures.CreateBox(1,2,3)).ToArray();
         try
         {
             using var compound=ShapeFactory.CreateCompound(boxes);

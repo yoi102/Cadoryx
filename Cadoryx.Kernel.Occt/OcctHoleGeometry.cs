@@ -42,7 +42,8 @@ public sealed partial class OcctGeometryKernel
                     foreach(double x in new[]{box.Minimum.X,box.Maximum.X})foreach(double y in new[]{box.Minimum.Y,box.Maximum.Y})foreach(double z in new[]{box.Minimum.Z,box.Maximum.Z})
                         height=Math.Max(height,(new Vector3d(x,y,z)-point).Length+1);
                 }
-                using var cylinder=ShapeFactory.CreateCylinder(radius,height);
+                using var cylinderMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(radius,height);
+                using var cylinder=cylinderMaker.Shape();
                 using var transform=OcctGeometryBridge.ToNative(new(point,drillingRotation));using var cutter=cylinder.Transformed(transform);
                 using var common=targetShape.Common(cutter);double expected=Math.Abs(common.InspectProperties(InspectionPropertyKind.Volume).Mass);
                 if(expected<=1e-9||Math.Abs(before-after-expected)>Math.Max(1e-6,expected*1e-7))

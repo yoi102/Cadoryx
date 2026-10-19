@@ -25,7 +25,7 @@ var resources=new List<IDisposable>();
 try
 {
     var document=DocumentSnapshot.Create(name);GeometryAssetRef geometry;
-    using(var shape=ShapeFactory.CreateBox(10,20,30))
+    using(var shape=NativePrimitiveFixtures.CreateBox(10,20,30))
     {
         if(name=="brep-8000")
         {
@@ -34,7 +34,7 @@ try
             {
                 for(int i=0;i<8000;i++)
                 {
-                    using var box=ShapeFactory.CreateBox(10+(i%7)*0.1,20,30);
+                    using var box=NativePrimitiveFixtures.CreateBox(10+(i%7)*0.1,20,30);
                     using var transform=GpTrsf.Create((i%100)*15,(i/100)*25,0,0,0,1,0);
                     boxes.Add(box.Transformed(transform));
                 }

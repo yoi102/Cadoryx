@@ -29,7 +29,8 @@ public sealed partial class OcctViewport
         {
             foreach(var handle in handles)
             {
-                var shape=ShapeFactory.CreateSphere(Math.Clamp(8/PixelsPerMillimeter(handle.WorldPoint),0.5,8));
+                using var shapeMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeSphere.Create(Math.Clamp(8/PixelsPerMillimeter(handle.WorldPoint),0.5,8));
+                var shape=shapeMaker.Shape();
                 ViewerPresentation? presentation=null;
                 try
                 {

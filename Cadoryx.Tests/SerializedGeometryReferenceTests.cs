@@ -62,7 +62,7 @@ public sealed class SerializedGeometryReferenceTests
     public void ActualBorrowedCaptureAndLiveGraphSurviveSourceAndAssetsWithoutSharingIndependentReads()
     {
         var assets=new MemoryAssetStore();BrepReferenceRestoreResult graph;
-        using(var root=ShapeFactory.CreateBox(10,20,30))
+        using(var root=NativePrimitiveFixtures.CreateBox(10,20,30))
         using(var members=root.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face))
         using(var stored=OcctGeometryBridge.StoreShapeWithReferences(root,members.Items.Concat(members.Ancestors),assets,
             captureEvidence:report=>{Assert.True(report.NativeSourceCaptureProven);Assert.NotNull(report.SourceDomainId);}))
@@ -81,7 +81,7 @@ public sealed class SerializedGeometryReferenceTests
     [Fact]
     public void RehashedDeclaredSourceAddressNeverPromotesImportedSourceProof()
     {
-        using var root=ShapeFactory.CreateBox(10,20,30);using var members=root.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+        using var root=NativePrimitiveFixtures.CreateBox(10,20,30);using var members=root.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
         var captured=BrepReferenceSnapshot.Capture(root,[members.Items[0]]);byte[] brep=captured.CopyBrepBytes(),table=captured.CopyReferenceTable();
         int row=44+BinaryPrimitives.ReadInt32LittleEndian(table.AsSpan(40,4));
         int declared=BinaryPrimitives.ReadInt32LittleEndian(table.AsSpan(row,4));
@@ -99,7 +99,7 @@ public sealed class SerializedGeometryReferenceTests
     [Theory][InlineData(false)][InlineData(true)]
     public void TableStageFailureOrCancellationReleasesBothAssets(bool cancel)
     {
-        using var root=ShapeFactory.CreateBox(10,20,30);using var token=new CancellationTokenSource();
+        using var root=NativePrimitiveFixtures.CreateBox(10,20,30);using var token=new CancellationTokenSource();
         var assets=new FailingTableStore(cancel?token:null);
         if(cancel)Assert.Throws<OperationCanceledException>(()=>OcctGeometryBridge.StoreShapeWithReferences(root,[root],assets,token.Token));
         else Assert.Throws<IOException>(()=>OcctGeometryBridge.StoreShapeWithReferences(root,[root],assets));

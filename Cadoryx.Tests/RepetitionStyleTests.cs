@@ -20,7 +20,7 @@ public sealed class RepetitionStyleTests
         internal CadDocumentSession Session {get;}internal FeatureDefinition Source {get;}
         internal Fixture(bool uniform=false,bool hidden=false,ShapeKind? markedContainers=null)
         {
-            using var files=new TestFiles();using var native=XdeDocument.Create();using var shape=markedContainers is null?ShapeFactory.CreateBox(4,3,2):ContainerSource();
+            using var files=new TestFiles();using var native=XdeDocument.Create();using var shape=markedContainers is null?NativePrimitiveFixtures.CreateBox(4,3,2):ContainerSource();
             XdeLabel root;
             using(var edit=native.BeginTransaction("Distinct direct presentation"))
             {
@@ -58,7 +58,7 @@ public sealed class RepetitionStyleTests
         }
         private static Shape ContainerSource()
         {
-            using var first=ShapeFactory.CreateBox(4,3,2);using var second=ShapeFactory.CreateBox(2,2,3);
+            using var first=NativePrimitiveFixtures.CreateBox(4,3,2);using var second=NativePrimitiveFixtures.CreateBox(2,2,3);
             using var placement=GpTrsf.Create(12,0,0);using var moved=second.Transformed(placement);
             return ShapeFactory.CreateCompound([first,moved]);
         }

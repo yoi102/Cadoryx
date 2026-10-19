@@ -231,7 +231,7 @@ public sealed class SolidOffsetTests
     public async Task CompoundWithOtherTopologyRejectsWithoutDiscardingMembersOrLeakingAssets(string kind)
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
-        using(var box=ShapeFactory.CreateBox(10,12,15))using(var extraBox=ShapeFactory.CreateBox(2,3,4))
+        using(var box=NativePrimitiveFixtures.CreateBox(10,12,15))using(var extraBox=NativePrimitiveFixtures.CreateBox(2,3,4))
         using(var edge=ShapeFactory.CreateEdge(new GpPoint(30,30,30),new GpPoint(31,31,31)))
         {
             var faces=extraBox.GetFaces();var vertices=edge.GetSubShapes(ShapeKind.Vertex);

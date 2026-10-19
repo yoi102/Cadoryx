@@ -15,4 +15,5 @@
     <None Include="../../Cadoryx.Tests/Fixtures/Exchange/minipc3-many-faces-solid.brep" Link="Fixtures/minipc3-many-faces-solid.brep" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../Cadoryx.Tests/Fixtures/Exchange/minipc3-difficult-trim-solid.brep" Link="Fixtures/minipc3-difficult-trim-solid.brep" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
 </Project>

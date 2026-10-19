@@ -1,0 +1,70 @@
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Output)
+$ErrorActionPreference='Stop'
+if(Test-Path -LiteralPath $Output){throw 'Preserve compiled audit output'}
+if(![IO.Path]::GetFullPath($Output).StartsWith('G:\proCache\Cadoryx\persistent\',[StringComparison]::OrdinalIgnoreCase)){throw 'Owned persistent G output required'}
+$taskToolTemp=Join-Path ([IO.Path]::GetDirectoryName($Output)) 'metadata-temp'
+$null=New-Item -ItemType Directory -Path $taskToolTemp -Force
+$env:TEMP=$taskToolTemp;$env:TMP=$taskToolTemp
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Security.Cryptography;
+using System.Text.Json;
+public static class PrimitiveConsumerAudit
+{
+    public static string Inspect(string[] files)
+    {
+        var rows=new List<object>();
+        var old=new List<object>();
+        var imports=new List<object>();
+        var leakedFixtures=new List<string>();
+        foreach(var file in files)
+        {
+            using var stream=File.OpenRead(file);
+            using var pe=new PEReader(stream);
+            var reader=pe.GetMetadataReader();
+            var assembly=reader.GetString(reader.GetAssemblyDefinition().Name);
+            foreach(var handle in reader.MemberReferences)
+            {
+                var member=reader.GetMemberReference(handle);
+                var name=reader.GetString(member.Name);
+                if(name!="CreateBox"&&name!="CreateSphere"&&name!="CreateCylinder"&&name!="CreateCone")continue;
+                if(member.Parent.Kind!=HandleKind.TypeReference)continue;
+                var type=reader.GetTypeReference((TypeReferenceHandle)member.Parent);
+                if(reader.GetString(type.Namespace)!="OcctSharp"||reader.GetString(type.Name)!="ShapeFactory")continue;
+                old.Add(new {assembly,member=name,file});
+            }
+            foreach(var handle in reader.MethodDefinitions)
+            {
+                var method=reader.GetMethodDefinition(handle);
+                if((method.Attributes&MethodAttributes.PinvokeImpl)==0)continue;
+                var import=method.GetImport();
+                var module=reader.GetString(reader.GetModuleReference(import.Module).Name);
+                if(module.Contains("occt",StringComparison.OrdinalIgnoreCase))imports.Add(new {assembly,module,file});
+            }
+            if(assembly.StartsWith("Cadoryx.",StringComparison.Ordinal)&&assembly!="Cadoryx.Tests")
+                foreach(var handle in reader.TypeDefinitions)
+                {
+                    var type=reader.GetTypeDefinition(handle);
+                    if(reader.GetString(type.Name)=="NativePrimitiveFixtures")leakedFixtures.Add(file);
+                }
+            rows.Add(new {assembly,file,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))});
+        }
+        return JsonSerializer.Serialize(new {state="METADATA_ONLY_NOT_RUNTIME",assemblies=rows,
+            retiredFactoryReferences=old,directOcctImports=imports,productFixtureLeaks=leakedFixtures,
+            sdkOrNativeLoaded=false},new JsonSerializerOptions{WriteIndented=true});
+    }
+}
+'@
+$files=[string[]]@(Get-Content -LiteralPath $Manifest -Raw|ConvertFrom-Json)
+if($files.Count -ne 55){throw 'Exact55 primary assembly paths required'}
+$text=[PrimitiveConsumerAudit]::Inspect($files)
+[IO.File]::WriteAllText($Output,$text)
+$result=$text|ConvertFrom-Json
+if($result.retiredFactoryReferences.Count -or $result.directOcctImports.Count -or $result.productFixtureLeaks.Count){throw 'Compiled consumer still references retired factories/imports or leaks test fixture'}
+'PASS55 primary assemblies: zero retired4 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'

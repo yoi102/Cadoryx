@@ -4,4 +4,5 @@
   <PackageReference Include="OcctSharp" Version="[$(OcctSharpVersion)]" />
   <PackageReference Include="OcctSharp.Native.win-x64" Version="[$(OcctSharpVersion)]" />
  </ItemGroup>
+  <ItemGroup><Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
 </Project>

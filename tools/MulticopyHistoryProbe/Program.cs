@@ -9,7 +9,7 @@ void Probe(string name,Func<object> run)
 {try{results.Add(new{name,passed=true,detail=run()});}catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString()});}}
 foreach(int mode in new[]{0,1,2,3})Probe("complete-transform-"+mode,()=>
 {
-    using var box=ShapeFactory.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);
     using var transform=mode switch{0=>GpTrsf.Identity,1=>GpTrsf.Create(7,-2,3),2=>GpTrsf.Create(4,2,-1,2,1,3,.413),_=>GpTrsf.CreatePlaneMirror(3,2,-1,2,1,3)};
     using var result=ShapeHistoryModeling.Transform(source,transform);Check(result,[source]);
     using var after=RepairSnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Source mutated.");
@@ -17,7 +17,7 @@ foreach(int mode in new[]{0,1,2,3})Probe("complete-transform-"+mode,()=>
 });
 foreach(bool fused in new[]{false,true})Probe("compose-transform-"+(fused?"overlapping-fuse":"separated-compound"),()=>
 {
-    using var box=ShapeFactory.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);using var transform=GpTrsf.Create(fused?2:7,0,0);
+    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);using var transform=GpTrsf.Create(fused?2:7,0,0);
     using var copied=ShapeHistoryModeling.Transform(source,transform);Check(copied,[source]);using var second=RepairSnapshot.Create(copied.RequireShape());
     using var result=fused?BooleanHistoryModeling.Build(TopologyBooleanOperation.Fuse,[source,second]):ShapeHistoryModeling.Compound([source,second]);Check(result,[source,second]);
     int composedRows=0;foreach(var first in copied.History)
@@ -31,14 +31,14 @@ foreach(bool fused in new[]{false,true})Probe("compose-transform-"+(fused?"overl
 });
 Probe("shared-target-retains-both-input-paths",()=>
 {
-    using var box=ShapeFactory.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);using var result=ShapeHistoryModeling.Compound([source,source]);Check(result,[source,source]);
+    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);using var result=ShapeHistoryModeling.Compound([source,source]);Check(result,[source,source]);
     foreach(var slot in Tracked(source))
     {var rows=result.History.Where(h=>h.Source?.TopologyIndex==slot.Selection.Index).ToArray();Require(rows.Select(h=>h.Source!.Value.ArgumentIndex).Order().SequenceEqual(new[]{0,1}),"Lost ordered source path.");Require(rows.Select(h=>h.ResultTopologyIndex).Distinct().Count()==1,"Shared native target changed.");}
     return new{rows=result.History.Count,multipleSourcePaths=true};
 });
 Probe("owners-outlive-input-and-reflection",()=>
 {
-    LocalFeatureResult result;using(var box=ShapeFactory.CreateBox(4,3,2))using(var source=RepairSnapshot.Create(box))using(var mirror=GpTrsf.CreatePlaneMirror(0,0,0,0,0,1))result=ShapeHistoryModeling.Transform(source,mirror);
+    LocalFeatureResult result;using(var box=NativePrimitiveFixtures.CreateBox(4,3,2))using(var source=RepairSnapshot.Create(box))using(var mirror=GpTrsf.CreatePlaneMirror(0,0,0,0,0,1))result=ShapeHistoryModeling.Transform(source,mirror);
     using(result){Require(result.RequireShape().IsValid,"Disposed input invalidated result.");foreach(var row in result.History)Require(row.Shape!.IsValid,"Disposed input invalidated history owner.");return new{historyOwners=result.History.Count,independentLifetime=true};}
 });
 Probe("invalid-inputs-reject-before-publication",()=>

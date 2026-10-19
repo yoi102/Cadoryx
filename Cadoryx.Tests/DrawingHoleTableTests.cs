@@ -114,10 +114,10 @@ public sealed partial class DrawingHoleTableTests
     [Theory][InlineData("outer")][InlineData("cavity")][InlineData("partial")][InlineData("filled")]
     public async Task OuterMaterialClosedCavityAndRemovedWallsCannotCreateManufacturingRows(string kind)
     {
-        await using var f=new Fixture();using var box=ShapeFactory.CreateBox(12,10,15);using var cylinder=ShapeFactory.CreateCylinder(1,15);
+        await using var f=new Fixture();using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,15);
         using var map=RepairSnapshot.Create(box);using var hole=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,new(5,6,15),new(0,0,-1),1));
-        using var closed=ShapeFactory.CreateCylinder(1,5);using var closedTool=closed.Transformed(ShapeTransform.CreateTranslation(5,6,5));
-        using var cavity=box.Cut(closedTool);using var trim=ShapeFactory.CreateBox(7,10,15);using var trimTool=trim.Transformed(ShapeTransform.CreateTranslation(5,0,0));
+        using var closed=NativePrimitiveFixtures.CreateCylinder(1,5);using var closedTool=closed.Transformed(ShapeTransform.CreateTranslation(5,6,5));
+        using var cavity=box.Cut(closedTool);using var trim=NativePrimitiveFixtures.CreateBox(7,10,15);using var trimTool=trim.Transformed(ShapeTransform.CreateTranslation(5,0,0));
         using var partial=hole.RequireShape().Cut(trimTool);using var fill=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=hole.RequireShape().Fuse(fill);
         var shape=kind switch{"outer"=>cylinder,"cavity"=>cavity,"partial"=>partial,_=>filled};using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);
         await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Current geometry"));await f.AddSheet();

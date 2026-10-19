@@ -3,8 +3,8 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using OcctSharp;
 
-using var box=ShapeFactory.CreateBox(10,20,30);
-using var tool=ShapeFactory.CreateBox(2,22,32);
+using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
+using var tool=NativePrimitiveFixtures.CreateBox(2,22,32);
 using var transform=GpTrsf.Create(4,-1,-1);
 using var placed=tool.Transformed(transform);
 using var source=RepairSnapshot.Create(box);

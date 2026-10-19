@@ -51,7 +51,7 @@ internal static class SolidOffsetProbe
         Console.WriteLine("SOLID_OFFSET_PROBE_COMPLETE passed="+passed);return passed?0:1;
     }
     private static Shape Create(string kind)=>kind switch
-    {"box"=>ShapeFactory.CreateBox(10,12,15),"cylinder"=>ShapeFactory.CreateCylinder(3,10),_=>ShapeFactory.CreateSphere(3)};
+    {"box"=>NativePrimitiveFixtures.CreateBox(10,12,15),"cylinder"=>NativePrimitiveFixtures.CreateCylinder(3,10),_=>NativePrimitiveFixtures.CreateSphere(3)};
     private static double Expected(string kind,double distance)=>kind switch
     {
         "box" when distance<0=>8*10*13,

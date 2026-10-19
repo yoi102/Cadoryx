@@ -23,7 +23,7 @@ internal static class MulticopyHistoryCapabilityProbe
             limitation="Shape-only transforms and compounds do not publish complete source/result correspondence. CopyTransformedDefinition publishes a label, not full topology history."});
         foreach(bool reflected in new[]{false,true})Probe("actual-compound-membership-"+(reflected?"reflection":"rigid"),()=>
         {
-            using var source=ShapeFactory.CreateBox(4,3,2);using var before=RepairSnapshot.Create(source);
+            using var source=NativePrimitiveFixtures.CreateBox(4,3,2);using var before=RepairSnapshot.Create(source);
             using var native=reflected?GpTrsf.CreatePlaneMirror(0,0,0,0,0,1):GpTrsf.Create(7,0,0);
             using var copy=source.Transformed(native);using var compound=ShapeFactory.CreateCompound([source,copy]);
             using var map=RepairSnapshot.Create(compound);var members=new HashSet<int>();int independentCopiesRejected=0;
@@ -41,7 +41,7 @@ internal static class MulticopyHistoryCapabilityProbe
         });
         foreach(double spacing in new[]{2d,7d})Probe("owned-boolean-complete-source-graph-"+spacing,()=>
         {
-            using var box=ShapeFactory.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);
+            using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);
             using var moved=box.Transformed(ShapeTransform.CreateTranslation(spacing,0,0));using var tool=RepairSnapshot.Create(moved);
             using var operation=BooleanHistoryModeling.Build(TopologyBooleanOperation.Fuse,[source,tool]);
             var shape=operation.RequireShape();Require(operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution),"Native history unavailable.");

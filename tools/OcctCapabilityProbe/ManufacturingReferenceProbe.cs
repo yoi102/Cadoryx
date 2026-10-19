@@ -9,8 +9,8 @@ internal static class ManufacturingReferenceProbe
         var results=new List<object>();
         try
         {
-            using var box=ShapeFactory.CreateBox(10,20,30);
-            using var cylinder=ShapeFactory.CreateCylinder(5,20);
+            using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
+            using var cylinder=NativePrimitiveFixtures.CreateCylinder(5,20);
             using var imported=ShapeExchange.ReadBrep(Path.Combine(AppContext.BaseDirectory,"Fixtures","minipc3-difficult-trim-solid.brep"));
             foreach(var (name,shape) in new[]{("box",box),("cylinder",cylinder),("imported-freeform",imported)})
             {

@@ -83,7 +83,7 @@ public sealed partial class ContourLocalTests
             var f=new Fixture();
             if(chain)
             {
-                using var lower=ShapeFactory.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);
+                using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);
                 using var stored=OcctGeometryBridge.StoreShape(joined,f.Assets);await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Joined source"));
             }
             else await f.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Box"));

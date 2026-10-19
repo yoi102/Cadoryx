@@ -16,7 +16,9 @@ internal static class MirrorStyleSmokeRunner
     internal static async Task RunAsync(MainWindow window,MainWindowViewModel vm,IDocumentStorage storage,string output)
     {
         var input=Path.Combine(output,"two-face-source.step");
-        using(var native=XdeDocument.Create())using(var box=ShapeFactory.CreateBox(12,9,6))
+        using(var native=XdeDocument.Create())
+        using(var boxMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(12,9,6))
+        using(var box=boxMaker.Shape())
         {
             using(var edit=native.BeginTransaction("Face color fixture"))
             {

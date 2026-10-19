@@ -48,7 +48,8 @@ internal static class NativeMetricThreadTool
         if(!swept.IsValid||swept.GetTopologySummary().UniqueCounts.SolidCount!=1)
             throw new InvalidOperationException("Native thread sweep must be one valid solid.");
         token.ThrowIfCancellationRequested();
-        using var envelope=ShapeFactory.CreateCylinder(major+.1*pitch,length);
+        using var envelopeMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(major+.1*pitch,length);
+        using var envelope=envelopeMaker.Shape();
         using var clipped=FeatureModeling.Boolean(FeatureBooleanOperation.Common,[swept],[envelope],new(){NonDestructive=true,RunParallel=false});
         var tool=clipped.RequireShape();var topology=tool.GetTopologySummary();
         double maximum=Math.Max(topology.VertexTolerance.Maximum,Math.Max(topology.EdgeTolerance.Maximum,topology.FaceTolerance.Maximum));

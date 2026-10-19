@@ -5,4 +5,5 @@
     <PackageReference Include="OcctSharp.Native.win-x64" Version="[$(OcctSharpVersion)]" />
     <Compile Include="../../Cadoryx.Kernel.Occt/NativeMetricThreadTool.cs" Link="NativeMetricThreadTool.cs" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
 </Project>

@@ -178,7 +178,7 @@ Probe("c0-rational-finite-spline-prism-both-directions",()=>
 });
 Probe("thick-solid-selected-closing-face",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);var faces=box.GetFaces();
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);var faces=box.GetFaces();
     try
     {
         var closing=faces.Single(f=>{var b=f.GetBoundingBox();return Math.Abs(b.Minimum.Z-15)<1e-5&&Math.Abs(b.Maximum.Z-15)<1e-5;});
@@ -191,7 +191,7 @@ Probe("thick-solid-selected-closing-face",()=>
 });
 Probe("face-draft-explicit-neutral-plane-and-programs",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
     var left=Select(source,ShapeKind.Face,b=>Math.Abs(b.Maximum.X)<1e-5);var right=Select(source,ShapeKind.Face,b=>b.Minimum.X>9.99);
     var p=new FaceDraftProgram(left,.05,new(0,0,1),new(0,0,0),new(0,0,1),DraftPropagation.SelectedFaceOnly);
     var recipe=FaceDraftRecipe.Create(source,[p,p with{Face=right,Angle=.1}]);
@@ -204,7 +204,7 @@ Probe("face-draft-explicit-neutral-plane-and-programs",()=>
 });
 Probe("exact-plane-mirror",()=>
 {
-    using var source=ShapeFactory.CreateBox(2,3,4);
+    using var source=NativePrimitiveFixtures.CreateBox(2,3,4);
     using var mirror=GpTrsf.CreatePlaneMirror(5,0,0,1,0,0);
     using var reflected=source.Transformed(mirror);Near(Volume(reflected),24);
     Near(reflected.InspectProperties(InspectionPropertyKind.Volume).CenterOfMass.X,9);
@@ -215,7 +215,7 @@ Probe("exact-plane-mirror",()=>
 Probe("exact-transformed-definition-face-styles",()=>
 {
     using var destination=XdeDocument.Create();XdeLabel copied;
-    using(var source=XdeDocument.Create())using(var box=ShapeFactory.CreateBox(4,3,2))
+    using(var source=XdeDocument.Create())using(var box=NativePrimitiveFixtures.CreateBox(4,3,2))
     {
         XdeLabel part;
         using(var edit=source.BeginTransaction("Source face metadata"))
@@ -250,7 +250,7 @@ Probe("exact-transformed-definition-face-styles",()=>
 Probe("styled-mirror-step-roundtrip",()=>
 {
     string path=Path.Combine(output,"styled-mirror.step");
-    using var source=ShapeFactory.CreateBox(2,3,4);using var mirror=GpTrsf.CreatePlaneMirror(5,0,0,1,0,0);
+    using var source=NativePrimitiveFixtures.CreateBox(2,3,4);using var mirror=GpTrsf.CreatePlaneMirror(5,0,0,1,0,0);
     using var reflected=source.Transformed(mirror);using var compound=ShapeFactory.CreateCompound([source,reflected]);
     using(var document=XdeDocument.Create())
     {
@@ -279,7 +279,7 @@ Probe("styled-mirror-step-roundtrip",()=>
 
 Probe("section-face-common",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,20,30);
+    using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
     using var wire=ShapeFactory.CreatePolygonWire([new(-1,-1,15),new(11,-1,15),new(11,21,15),new(-1,21,15)],true);
     using var plane=ShapeFactory.CreatePlanarFace(wire);using var cap=box.Common(plane);
     Require(cap.IsValid,"Section cap is invalid.");var faces=cap.GetSubShapes(ShapeKind.Face);
@@ -313,7 +313,7 @@ Probe("viewer-view-cube-contract",()=>
 
 Probe("exact-picked-topology-index",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);
     using var map=RepairSnapshot.Create(box);
     var edges=box.GetSubShapes(ShapeKind.Edge);
     try
@@ -321,7 +321,7 @@ Probe("exact-picked-topology-index",()=>
         var indices=edges.Select(e=>RepairSnapshot.FindTopologyIndex(box,e)).Distinct().ToArray();
         Require(indices.Length==12&&indices.All(i=>i>=0&&map.Topology[i].Kind==ShapeKind.Edge),
             "Picked edges do not map to the exact full topology slots.");
-        using var foreign=ShapeFactory.CreateBox(10,12,15);
+        using var foreign=NativePrimitiveFixtures.CreateBox(10,12,15);
         var other=foreign.GetSubShapes(ShapeKind.Edge);
         try{Require(RepairSnapshot.FindTopologyIndex(box,other[0])==-1,"Foreign edge mapped into source.");}
         finally{foreach(var edge in other)edge.Dispose();}
@@ -331,7 +331,7 @@ Probe("exact-picked-topology-index",()=>
 });
 Probe("analytic-assembly-datum-contract",()=>
 {
-    using var cylinder=ShapeFactory.CreateCylinder(7,12);
+    using var cylinder=NativePrimitiveFixtures.CreateCylinder(7,12);
     using var map=RepairSnapshot.Create(cylinder);
     var kinds=new HashSet<string>();
     foreach(var item in map.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge))
@@ -367,7 +367,7 @@ Probe("associated-datum-plane-cylinder-cone-owned-values",()=>
     var proofs=new List<object>();var expectedAxis=new ProbeVector(Math.Sin(Math.PI/3),0,Math.Cos(Math.PI/3));
     foreach(bool conical in new[]{false,true})
     {
-        using var source=conical?ShapeFactory.CreateCone(5,2,12):ShapeFactory.CreateCylinder(5,12);
+        using var source=conical?NativePrimitiveFixtures.CreateCone(5,2,12):NativePrimitiveFixtures.CreateCylinder(5,12);
         using var placement=GpTrsf.Create(7,11,13,0,1,0,Math.PI/3);using var moved=source.Transformed(placement);using var map=RepairSnapshot.Create(moved);
         var wanted=conical?SurfaceGeometryType.Cone:SurfaceGeometryType.Cylinder;
         var analytic=map.Topology.Single(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==wanted;});
@@ -398,8 +398,8 @@ Probe("associated-datum-plane-cylinder-cone-owned-values",()=>
 
 Probe("primitives-transform",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);using var moved=box.Transformed(ShapeTransform.CreateTranslationAndRotationZ(30,40,50,90));
-    using var cylinder=ShapeFactory.CreateCylinder(2,5);using var sphere=ShapeFactory.CreateSphere(3);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var moved=box.Transformed(ShapeTransform.CreateTranslationAndRotationZ(30,40,50,90));
+    using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,5);using var sphere=NativePrimitiveFixtures.CreateSphere(3);
     Near(Volume(moved),1800);Near(Volume(cylinder),20*Math.PI);Near(Volume(sphere),36*Math.PI);
     Near(moved.GetBoundingBox().Minimum.X,18,1e-5);return new{boxVolume=Volume(moved),cylinderVolume=Volume(cylinder)};
 });
@@ -461,7 +461,7 @@ Probe("exact-circular-through-hole-cut",()=>
 });
 foreach(var operation in Enum.GetValues<TopologyBooleanOperation>())Probe("boolean-history-"+operation,()=>
 {
-    using var box=ShapeFactory.CreateBox(10,20,30);using var tool=ShapeFactory.CreateBox(2,22,32);
+    using var box=NativePrimitiveFixtures.CreateBox(10,20,30);using var tool=NativePrimitiveFixtures.CreateBox(2,22,32);
     using var placed=tool.Transformed(ShapeTransform.CreateTranslation(4,-1,-1));
     using var source=RepairSnapshot.Create(box);using var cutter=RepairSnapshot.Create(placed);
     using var result=BooleanHistoryModeling.Build(operation,[source,cutter]);
@@ -474,14 +474,14 @@ foreach(var operation in Enum.GetValues<TopologyBooleanOperation>())Probe("boole
 });
 Probe("multi-edge-fillet",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
     using var result=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(Vertical(source,0,0),.5),FilletContourProgram.Constant(Vertical(source,10,12),.5)]).Build(source);
     double volume=Volume(result.RequireShape());Near(volume,1800-2*15*(1-Math.PI/4)*.25);
     Require(result.Contours.Count==2,"Both contours must execute.");return new{volume,contours=result.Contours.Count};
 });
 foreach(bool sampled in new[]{false,true})Probe(sampled?"sampled-radius-fillet":"law-radius-fillet",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var edge=Vertical(source,0,0);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var edge=Vertical(source,0,0);
     var program=sampled?FilletContourProgram.Sampled(edge,[new(0,.5),new(.5,1.2),new(1,2)]):
         FilletContourProgram.FromLaw(edge,ScalarLawDefinition.Linear(new(0,1),.5,2));
     var recipe=ContourFilletRecipe.Create(source,[program]);using var simulated=recipe.Simulate(source);using var result=recipe.Build(source);
@@ -490,14 +490,14 @@ foreach(bool sampled in new[]{false,true})Probe(sampled?"sampled-radius-fillet":
 });
 Probe("two-distance-chamfer",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
     var support=Select(source,ShapeKind.Face,b=>Math.Abs(b.Maximum.X)<1e-5);
     using var result=ContourChamferRecipe.Create(source,[new(Vertical(source,0,0),support,ChamferDimensions.TwoDistances,1,2)]).Build(source);
     double volume=Volume(result.RequireShape());Near(volume,1785);return new{volume};
 });
 Probe("consecutive-local-features",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
     using var first=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(Vertical(source,0,0),1)]).Build(source);
     using var next=RepairSnapshot.Create(first.RequireShape());
     using var second=ContourFilletRecipe.Create(next,[FilletContourProgram.Constant(Vertical(next,10,12),1)]).Build(next);
@@ -506,24 +506,24 @@ Probe("consecutive-local-features",()=>
 });
 Probe("hole",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
     using var hole=LocalFeatures.Hole(source,new(LocalHoleMode.UntilEnd,new(5,6,-1),new(0,0,1),1,0,17));
     double volume=Volume(hole.RequireShape());Near(volume,1800-15*Math.PI);return new{volume};
 });
 Probe("standard-hole-controlled-modes",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
     var origin=new GpXyz(5,6,15);var direction=new GpXyz(0,0,-1);
     using var through=LocalFeatures.Hole(source,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(through.RequireShape()),1800-15*Math.PI);
     using var directional=LocalFeatures.Hole(source,new(LocalHoleMode.BetweenBounds,origin,direction,1,First:0,Last:100));Near(Volume(directional.RequireShape()),1800-15*Math.PI);
     using var reversed=LocalFeatures.Hole(source,new(LocalHoleMode.BetweenBounds,origin,new(0,0,1),1,First:0,Last:100));Near(Volume(reversed.RequireShape()),1800-15*Math.PI);
-    using var ray=ShapeFactory.CreateCylinder(1,100);using var rayLocation=GpTrsf.Create(5,6,15);using var positiveRay=ray.Transformed(rayLocation);using var rayRemoval=box.Common(positiveRay);
+    using var ray=NativePrimitiveFixtures.CreateCylinder(1,100);using var rayLocation=GpTrsf.Create(5,6,15);using var positiveRay=ray.Transformed(rayLocation);using var rayRemoval=box.Common(positiveRay);
     Near(Volume(rayRemoval),0);Require(Math.Abs(1800-Volume(reversed.RequireShape())-Volume(rayRemoval))>1,"Directional guard failed to distinguish full-axis native cutting.");
     using var blind=LocalFeatures.Hole(source,new(LocalHoleMode.Blind,origin,direction,1,Last:6));Near(Volume(blind.RequireShape()),1800-6*Math.PI);
     using var invalid=LocalFeatures.Hole(source,new(LocalHoleMode.Blind,origin,direction,1,Last:100));Require(!invalid.Diagnostics.AlgorithmDone,"Overdeep blind hole was accepted as through.");
     using var counterbore=LocalFeatures.Hole(source,new(LocalHoleMode.Blind,origin,direction,2,Last:2));
     using var recessed=RepairSnapshot.Create(counterbore.RequireShape());using var bore=LocalFeatures.Hole(recessed,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(bore.RequireShape()),1800-21*Math.PI);
-    using var cone=ShapeFactory.CreateCone(1,3,2);using var placement=GpTrsf.Create(5,6,13);using var positioned=cone.Transformed(placement);using var head=box.Cut(positioned);
+    using var cone=NativePrimitiveFixtures.CreateCone(1,3,2);using var placement=GpTrsf.Create(5,6,13);using var positioned=cone.Transformed(placement);using var head=box.Cut(positioned);
     using var sunk=RepairSnapshot.Create(head);using var shaft=LocalFeatures.Hole(sunk,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(shaft.RequireShape()),1800-65*Math.PI/3);
     return new{throughVolume=1800-15*Math.PI,blindVolume=1800-6*Math.PI,counterboreVolume=1800-21*Math.PI,countersinkVolume=1800-65*Math.PI/3,overdeepBlindRejected=true};
 });
@@ -784,7 +784,7 @@ Probe("loft-sweep-sew",()=>
 });
 Probe("brep-validity-is-not-global-interference",()=>
 {
-    using var a=ShapeFactory.CreateBox(2,2,2);using var t=GpTrsf.Create(1,0,0);using var b=a.Transformed(t);
+    using var a=NativePrimitiveFixtures.CreateBox(2,2,2);using var t=GpTrsf.Create(1,0,0);using var b=a.Transformed(t);
     using var overlapping=ShapeFactory.CreateCompound([a,b]);
     Require(overlapping.IsValid&&overlapping.GetValidationReport(geometryChecks:true,exact:true).IsValid,
         "Counterexample changed: preserve actual local BRep validation semantics.");
@@ -793,7 +793,7 @@ Probe("brep-validity-is-not-global-interference",()=>
 });
 Probe("copied-native-self-interference",()=>
 {
-    using var a=ShapeFactory.CreateBox(2,2,2);using var before=RepairSnapshot.Create(a);
+    using var a=NativePrimitiveFixtures.CreateBox(2,2,2);using var before=RepairSnapshot.Create(a);
     Require(a.GetSelfInterferenceReport().IsClear,"Valid solid rejected by interference check.");
     using var t=GpTrsf.Create(1,0,0);using var b=a.Transformed(t);using var overlapping=ShapeFactory.CreateCompound([a,b]);
     var report=overlapping.GetSelfInterferenceReport();
@@ -801,7 +801,7 @@ Probe("copied-native-self-interference",()=>
     using var crossing=ShapeFactory.CreatePolygonWire([new(-2,0,0),new(2,0,0),new(0,-2,0),new(0,2,0)]);
     Require(!crossing.GetSelfInterferenceReport().IsClear,"Crossing wire was missed.");
     using var after=RepairSnapshot.Create(a);Require(before.Fingerprint==after.Fingerprint,"Source modified by check.");
-    ShapeSelfInterferenceReport independent;var disposable=ShapeFactory.CreateBox(1,1,1);
+    ShapeSelfInterferenceReport independent;var disposable=NativePrimitiveFixtures.CreateBox(1,1,1);
     try{independent=disposable.GetSelfInterferenceReport();}finally{disposable.Dispose();}
     Require(independent.IsClear,"Copied report lost its lifetime.");
     return new{report.SelfInterferenceFaultCount,report.OtherFaultCount,copiedValues=true,inputUnchanged=true};
@@ -827,7 +827,7 @@ Probe("prism-directions-and-explicit-planar-limit",()=>
     using var positive=GpVec.Create(0,0,10);using var unplaced=face.Extrude(positive);using var move=GpTrsf.Create(0,0,-3);using var bidirectional=unplaced.Transformed(move);
     Near(Volume(bidirectional),40);Near(bidirectional.GetBoundingBox().Minimum.Z,-3,1e-5);Near(bidirectional.GetBoundingBox().Maximum.Z,7,1e-5);
     using var negative=GpVec.Create(0,0,-6);using var reversed=face.Extrude(negative);Near(Volume(reversed),24);Near(reversed.GetBoundingBox().Minimum.Z,-6,1e-5);
-    using var basis=ShapeFactory.CreateBox(10,12,15);
+    using var basis=NativePrimitiveFixtures.CreateBox(10,12,15);
     var faces=basis.GetFaces();
     try
     {
@@ -842,7 +842,7 @@ Probe("prism-directions-and-explicit-planar-limit",()=>
 });
 Probe("parametric-transform-selection",()=>
 {
-    using var document=ParametricDocument.Create();using var box=ShapeFactory.CreateBox(2,3,4);
+    using var document=ParametricDocument.Create();using var box=NativePrimitiveFixtures.CreateBox(2,3,4);
     var definition=new ParametricFeatureDefinition(Guid.NewGuid(),"Source",ParametricFeatureKind.SourceShape,new Dictionary<string,ParametricParameter>(),[]);
     document.Add(definition,box);document.Recompute();using var before=document.GetResult(definition.Id);
     var selection=document.Select(before,ShapeKind.Face,0);document.TransformSource(definition.Id,ShapeTransform.CreateTranslation(10,0,0));document.Recompute();
@@ -852,7 +852,7 @@ Probe("parametric-transform-selection",()=>
 });
 Probe("exchange-brep-step-iges-stl",()=>
 {
-    using var box=ShapeFactory.CreateBox(2,3,4);var files=new List<object>();
+    using var box=NativePrimitiveFixtures.CreateBox(2,3,4);var files=new List<object>();
     foreach(string format in new[]{"brep","step","iges","stl"})
     {
         string path=Path.Combine(output,"exchange."+format);
@@ -867,7 +867,7 @@ Probe("exchange-brep-step-iges-stl",()=>
 });
 Probe("xde-assembly-color-step",()=>
 {
-    using var document=XdeDocument.Create();using var box=ShapeFactory.CreateBox(2,3,4);XdeLabel assembly;
+    using var document=XdeDocument.Create();using var box=NativePrimitiveFixtures.CreateBox(2,3,4);XdeLabel assembly;
     using(var transaction=document.BeginTransaction("Fixture"))
     {
         var definition=document.AddShape(box,"Part");definition.Color=new(.1,.4,.9);assembly=document.AddAssembly("Assembly");
@@ -899,7 +899,7 @@ Probe("xde-assembly-color-step",()=>
 });
 Probe("exact-review-properties-and-distance",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,20,30);
+    using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
     using var transform=GpTrsf.Create(25,0,0,0,0,1,0);using var placed=box.Transformed(transform);
     double area=0;var faces=box.GetFaces();
     try{area=faces.Sum(face=>face.InspectProperties(InspectionPropertyKind.Area).Mass);}finally{foreach(var face in faces)face.Dispose();}
@@ -910,7 +910,7 @@ Probe("exact-review-properties-and-distance",()=>
 });
 Probe("world-plane-section-curves",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,20,30);
+    using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
     using var wire=ShapeFactory.CreatePolygonWire([new(-1,-1,15),new(11,-1,15),new(11,21,15),new(-1,21,15)],true);
     using var plane=ShapeFactory.CreatePlanarFace(wire);using var section=box.Section(plane);
     var edges=section.GetSubShapes(ShapeKind.Edge);
@@ -919,7 +919,7 @@ Probe("world-plane-section-curves",()=>
 });
 Probe("solid-contact-containment-interference",()=>
 {
-    using var box=ShapeFactory.CreateBox(10,10,10);using var small=ShapeFactory.CreateBox(2,2,2);
+    using var box=NativePrimitiveFixtures.CreateBox(10,10,10);using var small=NativePrimitiveFixtures.CreateBox(2,2,2);
     using var shift=GpTrsf.Create(5,0,0,0,0,1,0);using var moved=box.Transformed(shift);
     using var pair=box.InspectPair(moved);Require(pair.Classification==ShapePairClassification.Interfering,"Expected volume interference.");Near(pair.OverlapVolume,500);
     using var inset=GpTrsf.Create(1,1,1,0,0,1,0);using var inner=small.Transformed(inset);

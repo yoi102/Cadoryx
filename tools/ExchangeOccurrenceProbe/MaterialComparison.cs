@@ -12,8 +12,8 @@ internal static class MaterialComparison
     {
         if (Directory.Exists(directory)) throw new IOException("Preserve earlier material controls");
         Directory.CreateDirectory(directory);
-        using var box = ShapeFactory.CreateBox(2, 3, 4);
-        using var equalVolumeDifferentShape = ShapeFactory.CreateBox(1, 3, 8);
+        using var box = NativePrimitiveFixtures.CreateBox(2, 3, 4);
+        using var equalVolumeDifferentShape = NativePrimitiveFixtures.CreateBox(1, 3, 8);
         string Save(string name, params (Shape Shape, double X)[] items)
         {
             using var document = XdeDocument.Create();

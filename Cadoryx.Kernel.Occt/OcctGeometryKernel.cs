@@ -119,8 +119,12 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         }
         switch(recipe)
         {
-            case BoxRecipe b:return Place(ShapeFactory.CreateBox(b.X,b.Y,b.Z),b.Placement);
-            case CylinderRecipe c:return Place(ShapeFactory.CreateCylinder(c.Radius,c.Height),c.Placement);
+            case BoxRecipe b:
+                using(var maker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(b.X,b.Y,b.Z))
+                    return Place(maker.Shape(),b.Placement);
+            case CylinderRecipe c:
+                using(var maker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(c.Radius,c.Height))
+                    return Place(maker.Shape(),c.Placement);
             case ImportedRecipe i:return OcctGeometryBridge.ReadShape(i.Source,assets);
             case TransformRecipe t:return Place(OcctGeometryBridge.ReadShape(t.Source,assets),t.Transform);
             case SweepRecipe sweep:return BuildSweep(sweep,token);

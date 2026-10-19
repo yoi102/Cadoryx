@@ -13,7 +13,7 @@ internal static class PlanarFaceEditingProbe
         {var clock=Stopwatch.StartNew();try{results.Add(new{name,passed=true,detail=run(),elapsedMs=clock.ElapsedMilliseconds});}catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString(),elapsedMs=clock.ElapsedMilliseconds});}}
         foreach(bool rotated in new[]{false,true})foreach(double distance in new[]{2d,-2d})Probe($"box-{(rotated?"rotated":"axis")}-{distance}",()=>
         {
-            using var box=ShapeFactory.CreateBox(10,12,15);using var original=RepairSnapshot.Create(box);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var original=RepairSnapshot.Create(box);
             using var top=original.CopySubshape(Select(original,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
             double a=rotated?.37:0;var transform=new ShapeTransform(0,0,0,1,0,0,a);
             using var source=box.Transformed(transform);using var profile=top.Transformed(transform);using var before=RepairSnapshot.Create(source);
@@ -25,7 +25,7 @@ internal static class PlanarFaceEditingProbe
         });
         foreach(double distance in new[]{2d,-2d})Probe($"perforated-finite-face-{distance}",()=>
         {
-            using var box=ShapeFactory.CreateBox(10,12,15);using var cylinder=ShapeFactory.CreateCylinder(2,17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1));using var source=box.Cut(tool);using var before=RepairSnapshot.Create(source);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1));using var source=box.Cut(tool);using var before=RepairSnapshot.Create(source);
             using var top=before.CopySubshape(Select(before,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
             var wires=top.GetSubShapes(ShapeKind.Wire);try{Require(wires.Length==2,"Fixture must retain the outer and inner native wire.");}finally{foreach(var wire in wires)wire.Dispose();}
             using var result=distance>0?FeatureModeling.AddBoss(source,top,new(0,0,distance),Options):FeatureModeling.CutPocket(source,top,new(0,0,distance),Options);
@@ -35,7 +35,7 @@ internal static class PlanarFaceEditingProbe
         });
         foreach(bool copied in new[]{false,true})Probe($"defeature-through-bore-{(copied?"independent-copy-rejected":"exact-native-member")}",()=>
         {
-            using var box=ShapeFactory.CreateBox(10,12,15);using var cylinder=ShapeFactory.CreateCylinder(2,17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1));using var source=box.Cut(tool);using var before=RepairSnapshot.Create(source);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1));using var source=box.Cut(tool);using var before=RepairSnapshot.Create(source);
             Shape[] faces=source.GetSubShapes(ShapeKind.Face);
             try
             {
@@ -52,14 +52,14 @@ internal static class PlanarFaceEditingProbe
         });
         Probe("negative-full-removal-is-not-an-accepted-solid",()=>
         {
-            using var source=ShapeFactory.CreateBox(10,12,15);using var before=RepairSnapshot.Create(source);using var top=before.CopySubshape(Select(before,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
+            using var source=NativePrimitiveFixtures.CreateBox(10,12,15);using var before=RepairSnapshot.Create(source);using var top=before.CopySubshape(Select(before,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
             using var result=FeatureModeling.CutPocket(source,top,new(0,0,-20),Options);
             bool rejected=false;try{Check(result);}catch(InvalidOperationException){rejected=true;}Require(rejected,"Empty solid was accepted.");
             using var after=RepairSnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Rejected source mutated.");return new{rejected=true,diagnostics=result.Diagnostics};
         });
         Probe("owned-derived-face-tool-has-complete-full-map-source-history",()=>
         {
-            using var box=ShapeFactory.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
             using var top=source.CopySubshape(Select(source,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
             using var vector=GpVec.Create(0,0,-2);using var prism=top.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
             using var result=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[source,tool]);var shape=result.RequireShape();

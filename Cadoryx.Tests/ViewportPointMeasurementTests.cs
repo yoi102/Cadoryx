@@ -79,7 +79,7 @@ public sealed class ViewportPointMeasurementTests
     }
     [Fact] public void ReviewMarkersHaveNoSelectableCompSolidTopology()
     {
-        using var sphere=ShapeFactory.CreateSphere(1);
+        using var sphere=NativePrimitiveFixtures.CreateSphere(1);
         using var wire=ShapeFactory.CreatePolygonWire([new(0,0,0),new(1,1,1)],false);
         foreach(var shape in new[]{sphere,wire})
         {

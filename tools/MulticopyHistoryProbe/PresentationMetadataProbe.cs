@@ -6,7 +6,7 @@ internal static class PresentationMetadataProbe
     {
         foreach(int channel in new[]{0,1,2})probe("independent-presentation-channel-"+channel,()=>
         {
-            using var source=XdeDocument.Create();using var destination=XdeDocument.Create();using var shape=ShapeFactory.CreateBox(2,3,4);XdeLabel from,to;
+            using var source=XdeDocument.Create();using var destination=XdeDocument.Create();using var shape=NativePrimitiveFixtures.CreateBox(2,3,4);XdeLabel from,to;
             using(var edit=source.BeginTransaction("Independent channels"))
             {from=source.AddShape(shape,"Source");from.SetPresentationColor((XdeColorChannel)channel,new(.25,.5,.75,.5));from.AddLayer("Inspection");from.Material=new("Alloy","Density",2.7,"g/cm3","density");edit.Commit();}
             using(var edit=destination.BeginTransaction("Copy presentation"))
@@ -17,7 +17,7 @@ internal static class PresentationMetadataProbe
         });
         foreach(bool reflected in new[]{false,true})probe("native-compound-face-presentation-"+reflected,()=>
         {
-            using var source=XdeDocument.Create();using var destination=XdeDocument.Create();using var shape=ShapeFactory.CreateBox(2,3,4);XdeLabel root;
+            using var source=XdeDocument.Create();using var destination=XdeDocument.Create();using var shape=NativePrimitiveFixtures.CreateBox(2,3,4);XdeLabel root;
             using(var edit=source.BeginTransaction("Source")){root=source.AddShape(shape,"Source");root.SetPresentationColor(XdeColorChannel.General,new(.2,.3,.4));edit.Commit();}
             using var sourceMap=new RepairDocumentSession(source,root);var marked=sourceMap.Source.Topology.First(t=>t.Kind==ShapeKind.Face);XdeLabel face;
             using(var edit=source.BeginTransaction("Marked face"))
@@ -51,7 +51,7 @@ internal static class PresentationMetadataProbe
         });
         probe("hidden-normalized-definition-and-native-reopen",()=>
         {
-            using var source=XdeDocument.Create();using var destination=XdeDocument.Create();using var shape=ShapeFactory.CreateBox(2,3,4);XdeLabel root,copied;
+            using var source=XdeDocument.Create();using var destination=XdeDocument.Create();using var shape=NativePrimitiveFixtures.CreateBox(2,3,4);XdeLabel root,copied;
             using(var edit=source.BeginTransaction("Hidden root")){root=source.AddShape(shape,"Hidden");root.IsVisible=false;root.SetPresentationColor(XdeColorChannel.General,new(1,0,0));root.SetPresentationColor(XdeColorChannel.Surface,new(0,1,0));root.SetPresentationColor(XdeColorChannel.Curve,new(0,0,1));root.UpdateValidationPropertiesFromShape();root.Comment="Exclude";edit.Commit();}
             using var transform=GpTrsf.CreatePlaneMirror(0,0,0,0,0,1);
             using(var edit=destination.BeginTransaction("Transform presentation")){copied=destination.CopyTransformedDefinition(root,transform);edit.Commit();}
@@ -63,7 +63,7 @@ internal static class PresentationMetadataProbe
         });
         probe("assigned-target-and-closed-transaction-rejection",()=>
         {
-            using var document=XdeDocument.Create();using var first=ShapeFactory.CreateBox(2,3,4);using var second=ShapeFactory.CreateBox(3,4,5);XdeLabel source,target;
+            using var document=XdeDocument.Create();using var first=NativePrimitiveFixtures.CreateBox(2,3,4);using var second=NativePrimitiveFixtures.CreateBox(3,4,5);XdeLabel source,target;
             using(var edit=document.BeginTransaction("Prepare")){source=document.AddShape(first,"Source");target=document.AddShape(second,"Target");target.IsVisible=false;edit.Commit();}
             int rejected=0;try{document.CopyPresentationMetadata(source,target);}catch(ArgumentException){rejected++;}
             using(var edit=document.BeginTransaction("Reject hidden target")){try{document.CopyPresentationMetadata(source,target);}catch(ArgumentException){rejected++;}}

@@ -42,7 +42,7 @@ internal static class PlanarSizeFeatureProbe
     {
         if(closed)
         {
-            using var blank=ShapeFactory.CreateBox(20,12,4);using var cutter=ShapeFactory.CreateBox(6,8,6);
+            using var blank=NativePrimitiveFixtures.CreateBox(20,12,4);using var cutter=NativePrimitiveFixtures.CreateBox(6,8,6);
             using var move=GpTrsf.Create(7,2,-1);using var tool=cutter.Transformed(move);return blank.Cut(tool);
         }
         using var wire=ShapeFactory.CreatePolygonWire([new(0,0,0),new(20,0,0),new(20,12,0),new(13,12,0),
@@ -114,7 +114,7 @@ internal static class PlanarSizeFeatureProbe
                 try{NativePlanarSizeInspector.InspectInternalWidth(uneven,walls[0],walls[1]);}catch(InvalidOperationException){rejected=true;}
                 Require(rejected,"Mismatched complete finite wall domains were accepted.");results.Add(new{name="internal-mismatched-domains",passed=true,rejected=true});
             }
-            using(var box=ShapeFactory.CreateBox(20,12,4))
+            using(var box=NativePrimitiveFixtures.CreateBox(20,12,4))
             using(var map=RepairSnapshot.Create(box))
             {
                 var caps=Caps(box,new(0,0,1));var side=map.Topology.First(t=>t.Kind==ShapeKind.Face&&!caps.Contains(t.Selection.Index)).Selection.Index;
@@ -124,11 +124,11 @@ internal static class PlanarSizeFeatureProbe
                     bool rejected=false;try{NativePlanarSizeInspector.InspectPrism(box,sample.First,sample.Second);}catch(InvalidOperationException){rejected=true;}
                     Require(rejected,"Invalid explicit face pair was accepted.");results.Add(new{name=sample.Name,passed=true,rejected=true});
                 }
-                using var other=ShapeFactory.CreateBox(2,2,2);using var compound=ShapeFactory.CreateCompound([box,other]);
+                using var other=NativePrimitiveFixtures.CreateBox(2,2,2);using var compound=ShapeFactory.CreateCompound([box,other]);
                 bool compoundRejected=false;try{NativePlanarSizeInspector.InspectPrism(compound,caps[0],caps[1]);}catch(InvalidOperationException){compoundRejected=true;}
                 Require(compoundRejected,"Two solids were accepted as one size feature.");results.Add(new{name="multiple-solids",passed=true,rejected=true});
             }
-            using(var cylinder=ShapeFactory.CreateCylinder(5,4))
+            using(var cylinder=NativePrimitiveFixtures.CreateCylinder(5,4))
             {
                 var caps=Caps(cylinder,new(0,0,1));Require(caps.Length==2,"Cylinder fixture caps missing.");bool rejected=false;
                 try{NativePlanarSizeInspector.InspectPrism(cylinder,caps[0],caps[1]);}catch(InvalidOperationException){rejected=true;}

@@ -19,4 +19,5 @@
     <ProjectReference Include="../Cadoryx.Kernel.Occt/Cadoryx.Kernel.Occt.csproj" />
     <ProjectReference Include="../Cadoryx.Rendering.Occt/Cadoryx.Rendering.Occt.csproj" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../tools/NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
 </Project>

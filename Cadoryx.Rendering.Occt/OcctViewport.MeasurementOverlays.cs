@@ -29,7 +29,8 @@ public sealed partial class OcctViewport
             foreach(var point in measurementOverlayPoints)
             {
                 using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(point.X,point.Y,point.Z));
-                var sphere=ShapeFactory.CreateSphere(Math.Clamp(6/PixelsPerMillimeter(point),.02,100));
+                using var sphereMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeSphere.Create(Math.Clamp(6/PixelsPerMillimeter(point),.02,100));
+                var sphere=sphereMaker.Shape();
                 Add(sphere,ShapeKind.CompSolid,transform);
             }
             for(int i=1;i<measurementOverlayPoints.Length;i++)

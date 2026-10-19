@@ -8,8 +8,8 @@ public sealed class LocalHistoryInteropTests
 {
     [Fact] public void BooleanSummaryProvesSplittingButDoesNotProvidePerFaceLocators()
     {
-        using var box=ShapeFactory.CreateBox(10,20,30);
-        using var tool=ShapeFactory.CreateBox(2,22,32);
+        using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
+        using var tool=NativePrimitiveFixtures.CreateBox(2,22,32);
         using var transform=GpTrsf.Create(4,-1,-1,0,0,1,0);
         using var placed=tool.Transformed(transform);
         using var cut=box.CutWithHistory(placed,ShapeKind.Face);
@@ -24,7 +24,7 @@ public sealed class LocalHistoryInteropTests
     }
     [Theory][InlineData(false)][InlineData(true)] public void PackageProvidesSourceAndResultTopologyIndices(bool chamfer)
     {
-        using var shape=ShapeFactory.CreateBox(10,20,30);using var source=RepairSnapshot.Create(shape);
+        using var shape=NativePrimitiveFixtures.CreateBox(10,20,30);using var source=RepairSnapshot.Create(shape);
         var box=new BoxRecipe(10,20,30,RigidTransform3d.Identity);
         var edge=source.Topology.Single(t=>
         {if(t.Kind!=ShapeKind.Edge)return false;using var s=source.CopySubshape(t.Selection);return BoxTopology.Matches(s,box,TopologyKind.Edge,BoxBoundary.YMin,BoxBoundary.ZMax);});

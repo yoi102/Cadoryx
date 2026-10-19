@@ -91,7 +91,7 @@ public sealed class MirrorStyleTests
 
     internal static void CreateSource(string path)
     {
-        using var document=XdeDocument.Create();using var box=ShapeFactory.CreateBox(4,3,2);
+        using var document=XdeDocument.Create();using var box=NativePrimitiveFixtures.CreateBox(4,3,2);
         using(var edit=document.BeginTransaction("Two independently colored faces"))
         {
             var part=document.AddShape(box,"Colored source");part.Color=new(.2,.4,.8);part.SetLayer("Manufacturing");

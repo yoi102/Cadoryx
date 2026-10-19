@@ -98,7 +98,7 @@ static object Observe(XdeDocument document,string path)
 if(args[0]=="make")
 {
     string directory=Path.GetFullPath(args[1]);Require(!Directory.Exists(directory),"Preserve earlier fixture directory");Directory.CreateDirectory(directory);
-    using var document=XdeDocument.Create();using var box=ShapeFactory.CreateBox(2,3,4);using var cylinder=ShapeFactory.CreateCylinder(1,6);
+    using var document=XdeDocument.Create();using var box=NativePrimitiveFixtures.CreateBox(2,3,4);using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,6);
     using(var edit=document.BeginTransaction("Nested shared external interchange source"))
     {
         var part=document.AddShape(box,"Bracket");var pin=document.AddShape(cylinder,"Pin");

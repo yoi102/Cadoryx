@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "OcctSharp": {
+        "type": "Direct",
+        "requested": "[8.0.1-preview.98.native-primitives.7, 8.0.1-preview.98.native-primitives.7]",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "CxGZviuiLDfgC9Ft8G/C8z3YtCbGpk7KwGGvhk3GYPf9SYf7O8KyKwC/jOkNeCfS2odDTrk7dcgW4YK6vLkeUw==",
+        "dependencies": {
+          "OcctSharp.DataExchange": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Documents": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Draw": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Geometry": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.IVtk": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Mesh": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.MeshData": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Modeling": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Visualization": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Xde": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.DataExchange": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "CzODtKcdKAHtSnQSaQ/jDau/V8mN3yvubCTOaoXZpvjLXaeRKdocBuMx6RP9yrRMmlWp8JpyzihmegSNlO0lYQ==",
+        "dependencies": {
+          "OcctSharp.Documents": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Geometry": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Mesh": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.MeshData": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Modeling": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Visualization": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Documents": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "Tm8qh/LQ3CwgTuwaFwixsO5Jfivyzuble6WV8Gr6iLdc6LEPqn/GBVOLRmAWADdI4TYiN+bb4OH2c31tiLSrXQ==",
+        "dependencies": {
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Geometry": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.MeshData": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Modeling": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Draw": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "5rc6gjFXSH9Z1zb4FFVUpn9NxcWuo0eXjO2AWmGKNQfhdmesoudIubsIHMIehdLUdWDBUa6SuvAek7uZqqVA2w==",
+        "dependencies": {
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Visualization": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Xde": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Foundation": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "rRzTRZ13sCVU8L75YO+2x1kA8LkKigwmfOTrORneIFy0YKmZtdVc69c65QURsC7i/ZNuLEzWSPIMIz5/hUzkhA==",
+        "dependencies": {
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Geometry": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "dmA9ycOOvInnNuwQy55W9/hbz6ARb5s3hDiM6kBHmAUwiuw87SQT4bN8KppxIU7l60sX6MArsuWoXtpkNTEKMg==",
+        "dependencies": {
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.IVtk": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "c47VbEy7kMauQ4JaFywT9J6CS7PuX3m/P8w78DM9KYMVHyiJ+8JpSC3XMhUh9q6BeBDELQiBYuKM26NhS308bA==",
+        "dependencies": {
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Visualization": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Mesh": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "Ua5PRBoYEblR0iijWXBh7C6XLHuU6iIOKG5HAb/Z5PahEOmpb61Be8TNsGK6NTuGOA/dxr6qCgT/l1wgyJnMqw==",
+        "dependencies": {
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Geometry": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.MeshData": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Modeling": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.MeshData": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "qtz6/F6bFXKT9GytZCoH2VxvT7mIA6JYJUqtEYhdrJ5D96U46rNC+atrxN8KfjRTMl5I9FsaLW1Y5SBguZITnQ==",
+        "dependencies": {
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Geometry": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Modeling": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "m8sLKThF2XPP17DIrqNfOT+7tw6OC96Zb3qPdtckIt14kG13bsxdUG4vmqORxz4HA5VldooY2hmldfdWaoRQ2g==",
+        "dependencies": {
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Geometry": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.MeshData": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Native.win-x64": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "tzhzY0JwTjPvPlMjFOgbm9wSKl0YLhHtN9mYN+sBt6tsIXsZt3uv1YCZ78wMYEqXoASexl2ldRPYghHKzVH/Rw=="
+      },
+      "OcctSharp.Runtime": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "PMNucnSoolrq8RG9hPopUSm/GPyRqqgFkc5BBFFmw84IJ2SL4NSuMTL5b79LYkd/05c95iVFyyFOU76DhkRAdQ==",
+        "dependencies": {
+          "OcctSharp.Native.win-x64": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Visualization": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "ou44fGJX+TpHuo6gupxt6Kayw5iwqI461ituHcm7AjdbRdDt1+O98oBcFuv6gl+Hhdv+UXTd8YshkbMytfpxxQ==",
+        "dependencies": {
+          "OcctSharp.Documents": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Geometry": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Mesh": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.MeshData": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Modeling": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      },
+      "OcctSharp.Xde": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.98.native-primitives.7",
+        "contentHash": "N71F50Nkg5qsDu/YmXY5DY1qi3+12/Na2ZYWfzCOcEXvUXQWaa/V5yPSvq19kYqgX8nnKWlCk4dab0VTcGzHhw==",
+        "dependencies": {
+          "OcctSharp.DataExchange": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Documents": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Foundation": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Geometry": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Mesh": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.MeshData": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Modeling": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Runtime": "[8.0.1-preview.98.native-primitives.7]",
+          "OcctSharp.Visualization": "[8.0.1-preview.98.native-primitives.7]"
+        }
+      }
+    },
+    "net10.0/win-x64": {}
+  }
+}

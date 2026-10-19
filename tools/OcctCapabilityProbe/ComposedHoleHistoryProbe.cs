@@ -19,7 +19,7 @@ internal static class ComposedHoleHistoryProbe
             foreach(bool imported in new[]{false,true})foreach(bool through in new[]{false,true})foreach(bool sink in new[]{false,true})
             {
                 string name=$"{(imported?"imported":"authored")}-{(sink?"sink":"bore")}-{(through?"through":"blind")}";
-                using var box=ShapeFactory.CreateBox(40,30,15);
+                using var box=NativePrimitiveFixtures.CreateBox(40,30,15);
                 Shape original;
                 if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(box,step);original=ShapeExchange.ReadStep(step);}
                 else original=box.Clone();
@@ -30,7 +30,7 @@ internal static class ComposedHoleHistoryProbe
                     Shape head;Stage first;
                     if(sink)
                     {
-                        using var cone=ShapeFactory.CreateCone(2,1,1);using var placement=GpTrsf.Create(10,10,15,1,0,0,Math.PI);
+                        using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);using var placement=GpTrsf.Create(10,10,15,1,0,0,Math.PI);
                         using var tool=cone.Transformed(placement);using var cutter=RepairSnapshot.Create(tool);
                         using var operation=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[source,cutter]);
                         (head,first)=Inspect([source,cutter],operation,Path.Combine(folder,name+"-head.brep"));
@@ -62,7 +62,7 @@ internal static class ComposedHoleHistoryProbe
                     }
                 }
             }
-            using(var box=ShapeFactory.CreateBox(40,30,15))
+            using(var box=NativePrimitiveFixtures.CreateBox(40,30,15))
             using(var baseMap=RepairSnapshot.Create(box))
             using(var seed=LocalFeatures.Hole(baseMap,new(LocalHoleMode.ThroughAll,new(5,5,15),new(0,0,-1),1)))
             {
@@ -91,11 +91,11 @@ internal static class ComposedHoleHistoryProbe
             // Circular replay rotates the cone's analytic frame as well as its entry.
             // Keep a separate witness so a normalization failure cannot be hidden by
             // the simpler axis-aligned prerequisites above.
-            using(var plate=ShapeFactory.CreateBox(30,30,5))
+            using(var plate=NativePrimitiveFixtures.CreateBox(30,30,5))
             using(var source=RepairSnapshot.Create(plate))
             {
                 double angle=Math.Tau/3,x=10-5*Math.Cos(angle)+5*Math.Sin(angle),y=10-5*Math.Sin(angle)-5*Math.Cos(angle);
-                using var cone=ShapeFactory.CreateCone(2,1,1);
+                using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);
                 using var placement=GpTrsf.Create(x,y,5,Math.Cos(angle/2),Math.Sin(angle/2),0,Math.PI);
                 using var tool=cone.Transformed(placement);using var cutter=RepairSnapshot.Create(tool);
                 using var head=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[source,cutter]);

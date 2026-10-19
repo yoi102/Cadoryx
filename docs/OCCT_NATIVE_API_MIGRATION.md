@@ -1,5 +1,11 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+2026-10-19 affected primitive adaptation completed: [checkpoint](../capability-evidence/diagnostics/af-final87/native-primitives98-app-checkpoint.json) receipt4A0C0AA9. Exact98.7 independently received14/13/62;18 product-assembly calls in15 files use generated makers/Shape/disposal,60 test+115 diagnostic setup calls migrated.55 R/D builds and separate3-file WPF R/D builds0warnings/errors;708 tests each configuration0fail0skip/own62 actual modules; final55 metadata has zero retired4 refs/OCCT imports/product fixture leaks. Explicit resource return20FEFAEA/fresh0. Full app/A-F/WPF smoke runtime/model/window and SDK retirement qualification remain NOT RUN. Historical pending entries below retain only their original time-specific status.
+
+
+Current 2026-10-19: user assigned the corresponding adaptation to the SDK conversation. Qualified98.7 packages independently received (14/13/62); fourteen production calls now use explicit generated makers and Shape/disposal. Existing60 test and115 diagnostic setup calls adapted with an internal executable-only fixture. Exact55-project restore PASS; new Release/Debug compile/runtime checks running, not yet accepted. Historical entries below retain their original time-specific pending state. See [native primitive migration](NATIVE_PRIMITIVE_MIGRATION.md).
+
+
 [98.7源码已独立接收并交接完整验证](../capability-evidence/diagnostics/af-final87/primitive98-volume-full-execution-handoff.json)：51份Git/归档/冻结输入匹配，22 Python语法及78工具检查通过；全部6产品生成器输入/原19其他输入不变，正式诊断源码和两新增helper/控制输入等于已通过probe。完整Main/Cold矩阵保持，并各跑15同helper控制。新scope分配98.7本地候选，但实际生成/编译/native/Runtime/14包/新消费者结果仍待取得；应用继续97.4，14处迁移未开始。
 
 [配对probe已实际通过并独立核验](../capability-evidence/diagnostics/af-final87/primitive98-paired-volume-runtime-review.json)：15个C++控制、原5组/10case全部通过，负高度Cylinder两端均Standard_ConstructionError且原消息0字节；六对成功体积相同。原诊断未捕获stock体积异常的假设得到纠正依据，未发现该case的封装差异。原.6失败不能改成通过，须将修复正式纳入新.7并完整重验；此刻仅准备源码，尚无新包或应用14调用迁移资格。

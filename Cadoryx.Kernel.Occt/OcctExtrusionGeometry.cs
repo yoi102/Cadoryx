@@ -133,7 +133,8 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
     {
         var points=Corners(tool).Select(plane.Inverse().Apply).ToArray();
         double minX=points.Min(p=>p.X)-1,minY=points.Min(p=>p.Y)-1;
-        using var box=ShapeFactory.CreateBox(points.Max(p=>p.X)-minX+1,points.Max(p=>p.Y)-minY+1,Math.Max(1,points.Max(p=>p.Z)+1));
+        using var boxMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(points.Max(p=>p.X)-minX+1,points.Max(p=>p.Y)-minY+1,Math.Max(1,points.Max(p=>p.Z)+1));
+        using var box=boxMaker.Shape();
         using var transform=OcctGeometryBridge.ToNative(plane*RigidTransform3d.Translate(minX,minY,0));
         return box.Transformed(transform);
     }

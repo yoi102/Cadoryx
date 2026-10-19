@@ -81,13 +81,13 @@ internal static class ManufacturingHoleProbe
         var result=new List<Inspection>();
         try
         {
-            using var box=ShapeFactory.CreateBox(12,10,15);using var snapshot=RepairSnapshot.Create(box);
+            using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var snapshot=RepairSnapshot.Create(box);
             var origin=new GpXyz(5,6,15);var direction=new GpXyz(0,0,-1);
             using var through=LocalFeatures.Hole(snapshot,new(LocalHoleMode.ThroughAll,origin,direction,1));
             using var blind=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,direction,1,Last:6));
             using var head=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,direction,2,Last:2));
             using var headSnapshot=RepairSnapshot.Create(head.RequireShape());using var counterbore=LocalFeatures.Hole(headSnapshot,new(LocalHoleMode.ThroughAll,origin,direction,1));
-            using var cylinder=ShapeFactory.CreateCylinder(1,15);
+            using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,15);
             foreach(var (name,shape) in new[]{("through",through.RequireShape()),("blind",blind.RequireShape()),("counterbore",counterbore.RequireShape()),("outer-cylinder",cylinder)})
                 result.Add(Inspect(name,shape));
             var t=result.Single(r=>r.Name=="through").Cylinders.Single();
@@ -99,10 +99,10 @@ internal static class ManufacturingHoleProbe
             string step=Path.ChangeExtension(args[0],".step");ShapeExchange.WriteStep(through.RequireShape(),step);
             using var imported=ShapeExchange.ReadStep(step);var importedEvidence=Inspect("imported-step-through",imported);result.Add(importedEvidence);
             Require(importedEvidence.Cylinders.Single() is {Inward:true,FullDomain:true},"Original STEP bore not proved.");
-            using var cutter=ShapeFactory.CreateCylinder(1,5);using var internalTool=cutter.Transformed(ShapeTransform.CreateTranslation(5,6,5));
+            using var cutter=NativePrimitiveFixtures.CreateCylinder(1,5);using var internalTool=cutter.Transformed(ShapeTransform.CreateTranslation(5,6,5));
             using var cavity=box.Cut(internalTool);var sealedEvidence=Inspect("sealed-cavity",cavity);result.Add(sealedEvidence);
             Require(sealedEvidence.Cylinders.Single().Ends.All(e=>e.Role=="cap"),"Sealed internal cavity was misidentified as an open hole.");
-            using var trim=ShapeFactory.CreateBox(7,10,15);using var trimTool=trim.Transformed(ShapeTransform.CreateTranslation(5,0,0));
+            using var trim=NativePrimitiveFixtures.CreateBox(7,10,15);using var trimTool=trim.Transformed(ShapeTransform.CreateTranslation(5,0,0));
             using var trimmed=through.RequireShape().Cut(trimTool);var trimmedEvidence=Inspect("later-cut-open-side",trimmed);result.Add(trimmedEvidence);
             Require(trimmedEvidence.Cylinders.All(c=>!c.FullDomain),"Partially removed wall was accepted as an intact bore.");
             using var fill=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=through.RequireShape().Fuse(fill);

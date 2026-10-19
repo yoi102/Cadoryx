@@ -10,10 +10,10 @@ internal static class NativeThreadHistoryProbe
         foreach(var size in new[]{(8,1.25,6.8,-1),(12,1.75,10.2,1)})
         {
             var(nominal,pitch,pilot,hand)=size;double height=8*pitch;
-            using var block=ShapeFactory.CreateBox(40,40,height);
+            using var block=NativePrimitiveFixtures.CreateBox(40,40,height);
             using var frame=GpTrsf.Create(12,20,height,1,0,0,Math.PI);
             using var baseMap=RepairSnapshot.Create(block);
-            using var bore=ShapeFactory.CreateCylinder(pilot/2,height+pitch);
+            using var bore=NativePrimitiveFixtures.CreateCylinder(pilot/2,height+pitch);
             using var locatedBore=bore.Transformed(frame);using var boreMap=RepairSnapshot.Create(locatedBore);
             using var drilled=finite?BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[baseMap,boreMap]):
                 LocalFeatures.Hole(baseMap,new(LocalHoleMode.ThroughAll,new(12,20,height),new(0,0,-1),pilot/2));

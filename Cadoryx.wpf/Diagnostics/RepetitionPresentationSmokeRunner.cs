@@ -19,7 +19,8 @@ internal static partial class RepetitionEditorSmokeRunner
         IDocumentStorage storage,IGeometryKernel kernel,string output,Action<string> progress)
     {
         using(var native=XdeDocument.Create())
-        using(var shape=ShapeFactory.CreateBox(4,3,2))
+        using(var shapeMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(4,3,2))
+        using(var shape=shapeMaker.Shape())
         {
             XdeLabel root;
             using(var edit=native.BeginTransaction("Production multicopy fixture"))

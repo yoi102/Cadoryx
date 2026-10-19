@@ -61,7 +61,7 @@ public sealed partial class FiniteSurfaceExtrusionTests
             var recipe=await Seed(session,assets,"sphere");var target=session.Snapshot.Bodies.Values.Single(b=>b.Geometry==recipe.Options!.Source);
             if(kind=="unsupported")
             {
-                using var cone=ShapeFactory.CreateCone(4,2,8);using var native=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5,5,12));
+                using var cone=NativePrimitiveFixtures.CreateCone(4,2,8);using var native=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5,5,12));
                 using var moved=cone.Transformed(native);using var stored=OcctGeometryBridge.StoreShape(moved,assets);
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Cone stop",target.PartId));
                 var limit=session.Snapshot.Features.Values.Single(f=>f.Name=="Cone stop");

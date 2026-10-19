@@ -37,7 +37,8 @@ public sealed partial class OcctViewport
             if(measurementHoverPresentation is null||Math.Abs(radius-measurementHoverRadius)>measurementHoverRadius*.05)
             {
                 ClearMeasurementHover();measurementHoverRadius=radius;
-                measurementHoverShape=ShapeFactory.CreateSphere(radius);
+                using var hoverMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeSphere.Create(radius);
+                measurementHoverShape=hoverMaker.Shape();
                 measurementHoverPresentation=viewer.Display(measurementHoverShape);
                 measurementHoverPresentation.SetColor(new(.1,1,.45));
                 measurementHoverPresentation.SetOverlay(true);

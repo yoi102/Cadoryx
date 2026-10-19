@@ -18,10 +18,10 @@ internal static class NativeThreadProfileProbe
             {
                 double height=8*pitch,length=through?height:4.25*pitch,pilotDepth=through?height:6*pitch;
                 using var tool=NativeMetricThreadTool.Build(nominal,pilot,pitch,hand,length,out var proof);
-                using var block=ShapeFactory.CreateBox(nominal*3,nominal*3,height);
+                using var block=NativePrimitiveFixtures.CreateBox(nominal*3,nominal*3,height);
                 using var center=GpTrsf.Create(nominal*1.5,nominal*1.5,0);
                 using var located=tool.Transformed(center);
-                using var pilotShape=ShapeFactory.CreateCylinder(pilot/2,pilotDepth);
+                using var pilotShape=NativePrimitiveFixtures.CreateCylinder(pilot/2,pilotDepth);
                 using var pilotTool=pilotShape.Transformed(center);
                 using var drilling=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[pilotTool],new(){NonDestructive=true,RunParallel=false});
                 using var cutting=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[drilling.RequireShape()],[located],new(){NonDestructive=true,RunParallel=false});

@@ -15,7 +15,7 @@ public sealed class NativePresentationBoundsTests
     public void BoundedBodyKeepsOriginalPhysicalMetadataAndLegacyDisplayPath()
     {
         var assets=new MemoryAssetStore();
-        using(var shape=ShapeFactory.CreateBox(2,3,4))
+        using(var shape=NativePrimitiveFixtures.CreateBox(2,3,4))
         using(var result=OcctGeometryBridge.StoreShape(shape,assets))
         {
             Assert.Null(result.Geometry.PresentationBounds);
@@ -70,7 +70,7 @@ public sealed class NativePresentationBoundsTests
     public void EmptySourceDoesNotInventUnboundedDisplayEvidence()
     {
         var assets=new MemoryAssetStore();
-        using(var first=ShapeFactory.CreateBox(2,3,4))
+        using(var first=NativePrimitiveFixtures.CreateBox(2,3,4))
         using(var second=first.Transformed(ShapeTransform.CreateTranslation(10,0,0)))
         using(var shape=first.Common(second))
         using(var result=OcctGeometryBridge.StoreShape(shape,assets))

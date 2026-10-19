@@ -32,7 +32,7 @@ public sealed class HolePatternTests
             Assert.True(shape.GetSelfInterferenceReport().IsClear);
             if(!include)
             {
-                using var cutter=ShapeFactory.CreateCylinder(1,5);using var move=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5,5,0));
+                using var cutter=NativePrimitiveFixtures.CreateCylinder(1,5);using var move=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5,5,0));
                 using var seedTool=cutter.Transformed(move);using var common=shape.Common(seedTool);
                 Assert.Equal(5*Math.PI,common.InspectProperties(InspectionPropertyKind.Volume).Mass,5);
             }

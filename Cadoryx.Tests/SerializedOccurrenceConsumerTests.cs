@@ -24,7 +24,7 @@ public sealed class SerializedOccurrenceConsumerTests
         using var files=new TestFiles();string path=files.PathFor("nested-sources.cadoryx");
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         GeometryAssetRef captured;Guid planeId,axisId,pointId;SketchId sketchId;FeatureId sourceId;
-        using(var cylinder=ShapeFactory.CreateCylinder(5,12))
+        using(var cylinder=NativePrimitiveFixtures.CreateCylinder(5,12))
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(cylinder,assets))
         {
             captured=stored.Geometry;var (initial,part)=Source(captured);
@@ -117,7 +117,7 @@ public sealed class SerializedOccurrenceConsumerTests
     public async Task ActualModeledThreadWorkerAcceptsCapturedSourceAndMatchesDirectGeometryWithoutClaimingIdentity()
     {
         var assets=new MemoryAssetStore();
-        using(var root=ShapeFactory.CreateBox(40,40,12))
+        using(var root=NativePrimitiveFixtures.CreateBox(40,40,12))
         using(var source=OcctGeometryBridge.StoreShapeWithOccurrences(root,assets))
         {
             var recipe=Thread(source.Geometry);
@@ -143,7 +143,7 @@ public sealed class SerializedOccurrenceConsumerTests
     public async Task ActualThreadWorkerRejectsIncorrectSupplementaryTableBeforeNativeModeling(string fault)
     {
         var assets=new MemoryAssetStore();
-        using(var box=ShapeFactory.CreateBox(40,40,12))
+        using(var box=NativePrimitiveFixtures.CreateBox(40,40,12))
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(box,assets))
         {
             string root=Path.GetFullPath(Path.Combine(Path.GetTempPath(),"Cadoryx","ThreadJobs"));
