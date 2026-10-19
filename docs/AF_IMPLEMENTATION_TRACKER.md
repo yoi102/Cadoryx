@@ -1,5 +1,9 @@
 # A–F 全量实施跟踪
 
+2026-10-19 [预览修复实际托管验证](../capability-evidence/diagnostics/af-final87/viewport-preview-failure-managed-verification.json)：在SDK明确临时返还后，root009使用独立G快照及精确97.4包，`Cadoryx.Tests`与依赖Release/Debug实际编译均零警告/错误；新11个预览资源故障注入用例每配置 **11/11**、零失败/跳过。源码、TRX定义/执行/入口/storage、程序集及磁盘13托管/62原生字节已独立核对，磁盘载荷不代表调用原生。完整54项目/完整回归、上下文运行复验、真实模型/native/窗口均未运行。首次审计对TRX类名格式的错误假设保留，按实际完整命名空间核对后通过，没有重跑或放宽测试。
+
+[98.3生成阶段失败](../capability-evidence/diagnostics/af-final87/primitive98-generate-runner-failure.json)也已独立核对：Main生成器双配置各576通过，发现及两次正常生成退出0；449实际文件/28849 IDs、四对报告、446保持/3扩展、原Ray及8 receiver闭包符合窄比较，但整Generate因报告reader的大小写路径错误仍为Failed，未进入native/Runtime/包。已独立接收[报告读取修复及61合成检查](../capability-evidence/diagnostics/af-final87/primitive98-fourth-source-review.json)，产品source3保持；root009真实终态/fresh0并返还后，[98.4全新Main/Cold范围](../capability-evidence/diagnostics/af-final87/primitive98-fourth-execution-handoff.json)已交接。SDK持重资源，根source/light；新候选全部原门禁保持，A–F未完成。
+
 2026-10-19 [第三个基础maker候选](../capability-evidence/diagnostics/af-final87/primitive98-third-execution-handoff-corrected.json)已交接精确执行范围。98.2实际Release编译零警告/错误，Generator为 **575通过/1失败/共576**；原558名称保留，TRX定义/执行/入口对应，失败断言为变换后的继承声明漂移未被拒绝，见[独立失败审计](../capability-evidence/diagnostics/af-final87/primitive98-second-generator-test-failure.json)。Debug/生成/native/Runtime/包均未执行。[维护修复审查](../capability-evidence/diagnostics/af-final87/primitive98-third-source-review.json)确认只在原完整继承profile范围同时校验raw/canonical证据；原断言保持、同一Fact新增构造器static/const负例，原576门禁不变。42源码Git对象、全部原执行矩阵及12身份预览独立核对，冻结副本15 Python/4 PowerShell/2 C#语法与59合成检查通过；仍只具源码资格。SDK持续持重资源，98.3实际资格待取得。
 
 A批[预览失败路径修复](../capability-evidence/diagnostics/af-final87/viewport-preview-failure-source-review.json)已写入源码：构造预览和特征预览先准备shape/presentation/外观，再交接两个owner；准备失败释放全部已返回的新资源，保留旧预览，并在清理前记录图形故障。提交后的清理/Redraw错误保留，明确标记已提交，不宣称回滚。新增11个预期故障注入用例；3份冻结源码Roslyn语法零诊断，**尚未编译、发现或执行测试/native/窗口**。首次语法宿主参数类型错误及新尝试均保留。此源码与072600a一起进入下个应用候选，旧7544完整结果不代验新增源码。
@@ -67,9 +71,9 @@ SDK后续[Ray17维护输入](../capability-evidence/diagnostics/af-final87/sdk-r
 |---|---|---|
 | SDK与剖切适配 | 97.4的14包/13托管/62原生、ABI1.129/bridge0.145.0已接收；54项目双配置零警告错误；各发现7568、专项234通过；Release完整7544通过 | 完整适用回归两配置各7544通过；真实Viewer/每setter恢复、UI字段和提交缓存、完整画面仍未验 |
 | 原始PCB四号文件 | 96.3无窗口144定义/30体/95实例，逐实例名称、来源和world矩阵及原生保存重开通过 | [97.4原探针](../capability-evidence/diagnostics/af-final87/pcb4-headless97-verification.json)也已通过无窗口144/30/95及全部场景值保存重开、资产0；实际presentation画面仍未验，计数不代替显示 |
-| 退出与视口交互 | 统一未保存列表、独立Box移动、XYZ剖切/抓手/填充、三类测量已接入；新观察器源码增加四阶段实时GetEquation/IsOn对比 | [观察器实际编译](../capability-evidence/diagnostics/af-final87/viewport97-observer-compile-verification.json)零警告错误、源/引用/DLL摘要核对；未启动应用。真实窗口、鼠标操作、材质和恢复矩阵仍待验 |
+| 退出与视口交互 | 统一未保存列表、独立Box移动、XYZ剖切/抓手/填充、三类测量已接入；四阶段clip观察器已编译；新预览失败资源路径实际托管编译双配置零警告错误，新11例各通过 | 预览故障注入证明托管资源与错误处理，不证明真实画面或native回滚；完整回归、实际窗口/鼠标、材质和恢复矩阵仍待验 |
 | F4单位与交换 | 96.3双配置材料/单位事务及四尺度外部FreeCAD往返已实际完成，见F4实测文档 | 原PMI尺寸/公差/基准各1→0的损失保留；物理单位对应、逐面身份与完整互操作仍未证明，本轮97不冒用96结果 |
-| 后续原生API迁移 | 应用已迁移97原生射线和活动剖切；基础maker新20源/22执行器已独立接收，测试CA1869最小修复保留原产品输入/断言，源码语法和59合成检查通过 | 98.1生成器测试编译失败保留；新98.2已交接精确重试范围，实际Generator576/生成/native/Runtime48/MainCold/14包仍待验。Box/Cylinder/Sphere/Cone的构造及继承Shape/IsDone尚未接入应用；不手改生成输出或猜改应用 |
+| 后续原生API迁移 | 应用已迁移97原生射线和活动剖切；98.3 Main实际生成器双配置各576通过，两轮生成命令退出0；报告reader修复及61合成检查已独立接收，产品source3保持 | 98.1编译、98.2生成器断言、98.3生成审计失败保留；新98.4已交接，完整生成门禁/native/Runtime48/MainCold/14包仍待验。14处Box/Cylinder/Sphere/Cone调用尚未替换；不手改生成输出或猜改应用 |
 | 性能、模型与其余A–F | 原预算/模型/提示/断言保持；来源分页澄清已在973a6e2实现，并纳入当前编译及专项 | 模型006在推理前被执行器Windows路径比较拒绝，已恢复原loaded0并保留Failed；修正规范化后新007已终态：工作区8/8通过、工程图完成2轮后失败，模型恢复原loaded0。新contract保留修复仅两配置各67专项通过，完整/原模型/窗口待验；MiniPC3的6482ms目标/两次打开/2×20生命周期、D6/From、B/C/E完整行为及工程图/交换仍须完成，G暂缓 |
 
 本批[97最终检查点](../capability-evidence/diagnostics/af-final87/native97-full-pcb-model-context-checkpoint.json)的登记和真实范围已完成。98.1实际编译失败后，根独立接收最小修复并签发98.2精确scope及绑定原008返还的amendment；SDK持续持重资源，根没有重新接管或运行产品。旧artifacts手动锁保持，不扫描、重建或清理；用户状态栏改动保留。以下为前期原时点记录。

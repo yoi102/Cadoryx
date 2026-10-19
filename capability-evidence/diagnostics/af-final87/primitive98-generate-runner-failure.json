@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "runId": "af-sdk-primitive98-generate-failure-001",
+  "outcome": "Failed",
+  "naturalTerminal": true,
+  "scope": "Independent source/artifact-only reception: Main Generator576 Release/Debug pass and actual discovery116263/two normal generations449/28849 exit0; whole Generate stage failed because runner read lowercase declarations instead of SchemaVersion1.3 Model.Declarations. Original terminal remains Failed. Independent narrow artifact comparison is not SDK full gate, native or package qualification.",
+  "terminal": {
+    "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-development3\\Main\\generate1\\terminal.json",
+    "sha256": "77203D0D52BC7EB5352C0AE30379BF54E82A21FC6C87C6B3D8424922228E1E6E"
+  },
+  "generator": [
+    {
+      "configuration": "Release",
+      "passed": 576,
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-development3\\Main\\generator1\\Release\\generator.trx",
+        "sha256": "59E1E67D4C6F9F4E3EBFD22BEEE9165DA14332C21805AF5981DB8DBA3B90BAFD"
+      }
+    },
+    {
+      "configuration": "Debug",
+      "passed": 576,
+      "trx": {
+        "path": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\primitive-maker98-development3\\Main\\generator1\\Debug\\generator.trx",
+        "sha256": "B2E9F22D1048B6387FE9EAFFFC6E67A5652F4E0820A9E74474809A85DBDF78E6"
+      }
+    }
+  ],
+  "generatedArtifactComparison": {
+    "generatedFiles": 449,
+    "unchangedFiles": 446,
+    "changedFiles": [
+      "src/OcctSharp.Native/generated/Modeling/OcctSharp.Modeling.NativeAlgorithms.Generated.cpp",
+      "src/OcctSharp.Native/generated/Modeling/OcctSharp.Modeling.NativeAlgorithms.Generated.h",
+      "src/OcctSharp/Generated/Modeling/Modeling.NativeAlgorithms.Generated.cs"
+    ],
+    "stableIds": 28849
+  },
+  "identicalReportPairs": 4,
+  "receiverUses": 8,
+  "newManual": 0,
+  "linked": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-generate-failure-001\\linked-inputs.json",
+    "sha256": "4443F1FD3A1343A3884438364B8CB8C0B1A9E69716DBD3C17C68C19C443F0412"
+  },
+  "actualNative": "NOT RUN",
+  "runtime": "NOT RUN",
+  "packages": "NOT RUN",
+  "AFComplete": false,
+  "replay": {
+    "command": "Read retained natural failure terminal/audit log and linked actual input hashes. Recheck exact actual discovery PascalCase schema, all449 generated file bytes, four report pairs, IDs/receiver closure/manual classification and Ray preservation. No compiler/generator/native is invoked by this reception; retry needs reviewed runner amendment.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-generate-failure-001\\receive.py",
+        "sha256": "F81D668B22A6C9874138AB0FC0A01F32CD52E5EB71FC2242AE0F6CD160CDDE8D"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-generate-failure-001\\linked-inputs.json",
+        "sha256": "4443F1FD3A1343A3884438364B8CB8C0B1A9E69716DBD3C17C68C19C443F0412"
+      }
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 # 当前状态
 
+2026-10-19 最新检查点：预览失败时保留旧预览、释放新资源并保留原始/清理错误的修复，已完成精确97.4下`Cadoryx.Tests`与依赖的Release/Debug编译（均零警告/错误），新11个故障注入用例各 **11/11** 通过，见[独立验证](../capability-evidence/diagnostics/af-final87/viewport-preview-failure-managed-verification.json)。完整54/完整回归/上下文运行复验/native/模型/窗口未运行，旧7544不代验新增源码。SDK98.3双配置Generator576及两次生成命令成功，但整Generate因AST报告reader错误失败；新[98.4修订范围](../capability-evidence/diagnostics/af-final87/primitive98-fourth-execution-handoff.json)已在root009真实终态及fresh0返还后交接，产品源不变、原全部门禁保持，尚未接收新包。A–F未完成；桌面、用户状态栏修改和旧artifacts保持。
+
 2026-10-19 当前接续：98.2实际Generator **575/576**，继承漂移拒绝断言失败；编译通过但后续生成/native/Runtime/包未执行。已独立接收[最小生成器守卫修复与98.3新范围](../capability-evidence/diagnostics/af-final87/primitive98-third-execution-handoff-corrected.json)，原576/48及全部Main/Cold、stock/shipping、14包门禁保持，实际验证待取得。应用仍97.4；新增[预览失败资源修复](../capability-evidence/diagnostics/af-final87/viewport-preview-failure-source-review.json)与11个故障注入用例只有源码/语法资格，未编译或运行，不能继承旧完整回归结果。SDK持续持重资源；根不操作桌面或旧artifacts，A–F未完成。
 
 2026-10-19 [基础maker新候选](../capability-evidence/diagnostics/af-final87/primitive98-retry-execution-handoff.json)：98.1的Generator测试项目Release编译触发CA1869，失败保留；没有测试TRX或后续生成/native/Runtime/包资格。最小修复只复用测试JsonSerializerOptions，19其余输入、6产品生成器输入和全部断言保持。根独立核对42个Git源码对象，实际重跑15 Python/4 PowerShell/2 C#语法与59合成检查通过；只具源码资格。98.2新路径及原完整开发验证矩阵已交接SDK，须独立接收/fresh0后执行；SDK持续持重资源，应用仍97.4。A–F未完成，无桌面操作、清理删除或推送。以下记录保留各自时点。

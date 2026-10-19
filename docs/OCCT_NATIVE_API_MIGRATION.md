@@ -1,5 +1,7 @@
 # OcctSharp 原生 API 迁移的 Cadoryx 调用清单
 
+2026-10-19 [98.4执行范围](../capability-evidence/diagnostics/af-final87/primitive98-fourth-execution-handoff.json)已交接：98.3 Main实际Generator双配置各576通过，发现及两次生成命令退出0，但整Generate报告审计因错误的AST字段路径失败，未进入native/Runtime/包。产品source3不变；新执行器只修正PascalCase DiscoveryReport读取，并增加schema及真实97后续报告字段回归，根冻结重放15 Python/4 PowerShell/2 C#语法与61合成检查通过。root009已完成应用预览修复的双配置编译/各11托管用例，真实终态和fresh0返还后SDK继续独占重资源。当前应用仍97.4，14处基础maker调用尚未替换，不将生成命令成功当作SDK整体资格。
+
 2026-10-19 [98.3修订范围](../capability-evidence/diagnostics/af-final87/primitive98-third-execution-handoff-corrected.json)：98.2实际Generator575/576，原继承漂移拒绝断言失败；编译通过，后续未运行。新维护源码在原complete-profile守卫同时检查DeclarationOrigins与Declarations，保留旧断言并在原Fact增加canonical构造器static/const负例；原576总数和全部门禁不变。根独立核对42源码Git对象及冻结副本语法/59合成检查通过，实际新生成/native/Runtime/包仍待取得。SDK继续独占重资源；应用仍97.4，14处基础maker调用没有提前替换。
 
 2026-10-19 [基础maker重试范围](../capability-evidence/diagnostics/af-final87/primitive98-retry-execution-handoff.json)已交接：98.1在测试项目Release编译时因CA1869失败，没有Generator测试/正常生成/native/Runtime/包资格。新20输入只有测试JsonSerializerOptions复用变化，19其余及6产品生成器输入/断言保持；22执行器源码已与Git对象匹配，冻结副本15 Python/4 PowerShell/2 C#语法与59合成检查实际通过。新98.2使用独立Main/Cold/evidence/feed，576/48、449/28849、stock/shipping、14包及真实producer门禁不变；SDK独立接收/fresh0后执行。另一次源码提案换行哈希失败保留。当前应用仍97.4，14处基础maker调用尚未替换，新包和应用验收均待实际取得。

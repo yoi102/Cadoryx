@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "runId": "af-preview-context97-001",
+  "outcome": "Passed",
+  "naturalTerminal": true,
+  "scope": "Actual exact97.4 managed Cadoryx.Tests and dependency compilation Release/Debug zero warnings/errors; only11 new production-used preview ownership fault-injection cases per configuration executed, all Passed. Frozen source, TRX result/definition/entry/storage, test assembly and copied managed13/native62 byte sets independently checked. Disk bytes are not native execution/module/pixel acceptance.",
+  "preparation": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\preparation.json",
+    "sha256": "ACC0BF5608B2E14ED971B4D73DF29955682CD429773CF7978C15763167C06405"
+  },
+  "terminal": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\terminal.json",
+    "sha256": "672BCA1732CC83FC80B4A0A3295F744625C30905F3398203636B4EF6838E2674"
+  },
+  "configurations": [
+    {
+      "configuration": "Release",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\Preview\\Release\\preview.trx",
+        "sha256": "1BB824ACED223B4485C647D294FA944C4D6B53A6D6ED8CA49DB6A7DBBF31728D"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-preview-context97-001\\build\\bin\\Cadoryx.Tests\\release\\Cadoryx.Tests.dll",
+        "sha256": "1BDABDF82D519A136C7B82665D97A23BF77CDBD1750695377BFE5F9CB810E1F4"
+      },
+      "diskManaged13": true,
+      "diskNative62": true
+    },
+    {
+      "configuration": "Debug",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "trx": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\Preview\\Debug\\preview.trx",
+        "sha256": "463F0F0C11AE9CBD1E20F6FEF74A9C9E36FDE1F20CDD2864E26B5AA2F1A4342B"
+      },
+      "testAssembly": {
+        "path": "G:\\proCache\\Cadoryx\\runs\\af-preview-context97-001\\build\\bin\\Cadoryx.Tests\\debug\\Cadoryx.Tests.dll",
+        "sha256": "4E9BA94312B8C986C90FE2A56AC93AC879DEEEC2B4ABA81D3A1CB5343F764499"
+      },
+      "diskManaged13": true,
+      "diskNative62": true
+    }
+  ],
+  "sourceFiles": 1753,
+  "full54Build": "NOT RUN",
+  "fullRegression": "NOT RUN",
+  "contextRuntimeRerun": "NOT RUN",
+  "nativeExecution": "NOT RUN",
+  "model": "NOT RUN",
+  "window": "NOT RUN",
+  "AFComplete": false,
+  "replay": {
+    "command": "Register a fresh DirectPhysical task, restore retained current54 source using exact received97.4 package hashes; obtain explicit resource scope, run retained run-preview.ps1 with fixed10.0.401 compiler. Build only Cadoryx.Tests/dependencies and run only11 ViewportPreviewResourceTests in each configuration. Reaudit all hashes/TRX identities; full/native/model/window gates remain separate.",
+    "inputs": [
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\preparation.json",
+        "sha256": "ACC0BF5608B2E14ED971B4D73DF29955682CD429773CF7978C15763167C06405"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\run-preview.ps1",
+        "sha256": "91FADDEBB2FBF53F7F0AF214797145CE7D91822B98619CD2B1A4A09BB1FA0944"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\terminal.json",
+        "sha256": "672BCA1732CC83FC80B4A0A3295F744625C30905F3398203636B4EF6838E2674"
+      },
+      {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\audit2.py",
+        "sha256": "5A601AA7CE08847DF51B1559C096AB4713377DC2F8CB82DF483D1B172FA08558"
+      }
+    ]
+  }
+}
