@@ -52,8 +52,8 @@ public sealed class CurvedExchangeBoundsProbeTests(ITestOutputHelper output)
             int u=(axis+1)%3,v=(axis+2)%3;double level=side==0?min[axis]-margin:max[axis]+margin;
             GpPoint Corner(bool highU,bool highV)
             {double[] p=new double[3];p[axis]=level;p[u]=highU?max[u]+margin:min[u]-margin;p[v]=highV?max[v]+margin:min[v]-margin;return new(p[0],p[1],p[2]);}
-            using var wire=ShapeFactory.CreatePolygonWire([Corner(false,false),Corner(true,false),Corner(true,true),Corner(false,true)],true);
-            using var plane=ShapeFactory.CreatePlanarFace(wire);var distance=shape.DistanceTo(plane);
+            using var wire=NativeTopologyFixtures.CreatePolygonWire([Corner(false,false),Corner(true,false),Corner(true,true),Corner(false,true)],true);
+            using var plane=NativeTopologyFixtures.CreatePlanarFace(wire);var distance=shape.DistanceTo(plane);
             Assert.True(distance.SolutionCount>0);double[] witness=[distance.PointOnFirst.X,distance.PointOnFirst.Y,distance.PointOnFirst.Z];
             Assert.InRange(Math.Abs(Math.Abs(level-witness[axis])-distance.Distance),0,1e-7);
             values[axis+side*3]=witness[axis];

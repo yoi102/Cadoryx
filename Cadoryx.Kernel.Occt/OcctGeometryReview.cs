@@ -33,8 +33,12 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     double minU=projected.Min(p=>p.U),maxU=projected.Max(p=>p.U),minV=projected.Min(p=>p.V),maxV=projected.Max(p=>p.V);
                     double margin=Math.Max(1,Math.Max(maxU-minU,maxV-minV)*.01);
                     GpPoint P(double a,double c){var p=origin+u*a+v*c;return new(p.X,p.Y,p.Z);}
-                    using var wire=ShapeFactory.CreatePolygonWire([P(minU-margin,minV-margin),P(maxU+margin,minV-margin),P(maxU+margin,maxV+margin),P(minU-margin,maxV+margin)],true);
-                    using var face=ShapeFactory.CreatePlanarFace(wire);
+                    using var sectionWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                    foreach(var point in new[]{P(minU-margin,minV-margin),P(maxU+margin,minV-margin),P(maxU+margin,maxV+margin),P(minU-margin,maxV+margin)})
+                        sectionWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
+                    sectionWireMaker.Close();using var wire=sectionWireMaker.Wire();
+                    using var sectionFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                    using var face=sectionFaceMaker.Face();
                     if(cap&&input.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Section faces require a single closed solid body.");
                     curves.Add(cap?shape.Common(face):shape.Section(face));
                 }

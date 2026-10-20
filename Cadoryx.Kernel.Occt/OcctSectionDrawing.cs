@@ -43,9 +43,13 @@ public sealed partial class OcctGeometryKernel
                     {var p=new Vector3d(x,y,z)-origin;points.Add(new(p.Dot(u),p.Dot(v)));}
                     double minX=points.Min(p=>p.X),maxX=points.Max(p=>p.X),minY=points.Min(p=>p.Y),maxY=points.Max(p=>p.Y);
                     double margin=Math.Max(1,Math.Max(maxX-minX,maxY-minY)*.01);
-                    using var wire=ShapeFactory.CreatePolygonWire([World(minX-margin,minY-margin),World(maxX+margin,minY-margin),
-                        World(maxX+margin,maxY+margin),World(minX-margin,maxY+margin)],true);
-                    using var plane=ShapeFactory.CreatePlanarFace(wire);
+                    using var boundaryMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                    foreach(var point in new[]{World(minX-margin,minY-margin),World(maxX+margin,minY-margin),
+                        World(maxX+margin,maxY+margin),World(minX-margin,maxY+margin)})
+                        boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
+                    boundaryMaker.Close();using var wire=boundaryMaker.Wire();
+                    using var planeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                    using var plane=planeMaker.Face();
                     using var material=ShapeFactory.CreateCompound(solids);
                     using var region=material.Common(plane);
                     if(region.GetTopologySummary().UniqueCounts.FaceCount==0)continue;
@@ -63,8 +67,12 @@ public sealed partial class OcctGeometryKernel
                         for(double line=first;line<=last;line++)
                         {
                             token.ThrowIfCancellationRequested();double q=line*spacing;
-                            hatchLines.Add(ShapeFactory.CreateEdge(World(nx*q+dx*minT,ny*q+dy*minT),
-                                World(nx*q+dx*maxT,ny*q+dy*maxT)));
+                            var hatchStart=World(nx*q+dx*minT,ny*q+dy*minT);
+                            var hatchEnd=World(nx*q+dx*maxT,ny*q+dy*maxT);
+                            using var hatchEdgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                                new OcctSharp.Point3d(hatchStart.X,hatchStart.Y,hatchStart.Z),
+                                new OcctSharp.Point3d(hatchEnd.X,hatchEnd.Y,hatchEnd.Z));
+                            hatchLines.Add(hatchEdgeMaker.Edge());
                         }
                         if(hatchLines.Count==0)continue;
                         using var candidates=ShapeFactory.CreateCompound(hatchLines);

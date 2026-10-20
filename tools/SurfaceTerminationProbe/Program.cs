@@ -70,9 +70,9 @@ static Shape Profile(bool round)
 {
     if(round)
     {
-        using var edge=ShapeFactory.CreateCircleEdge(new(5,5,5),new(0,0,1),2);
-        using var wire=ShapeFactory.CreateWire([edge]);return ShapeFactory.CreatePlanarFace(wire);
+        using var edge=NativeTopologyFixtures.CreateCircleEdge(new(5,5,5),new(0,0,1),2);
+        using var wire=NativeTopologyFixtures.CreateWire([edge]);return NativeTopologyFixtures.CreatePlanarFace(wire);
     }
-    using var polygon=ShapeFactory.CreatePolygonWire([new(3,3,5),new(7,3,5),new(7,7,5),new(3,7,5)],true);
-    return ShapeFactory.CreatePlanarFace(polygon);
+    using var polygon=NativeTopologyFixtures.CreatePolygonWire([new(3,3,5),new(7,3,5),new(7,7,5),new(3,7,5)],true);
+    return NativeTopologyFixtures.CreatePlanarFace(polygon);
 }

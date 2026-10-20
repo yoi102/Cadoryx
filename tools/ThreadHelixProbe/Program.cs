@@ -36,7 +36,7 @@ foreach(int hand in new[]{1,-1})foreach(double length in new[]{3.25,5d})
         if(maxPointError>1e-6||maxUvError>1e-9||maxTangentError>2e-5)throw new InvalidOperationException($"Helix deviations: point {maxPointError:R}, UV {maxUvError:R}, tangent {maxTangentError:R}.");
         using var spine=SurfaceModeling.CreateWire(support,[edge],tolerance);
         const double inner=2.45,outer=3,halfWidth=.30;
-        using var section=ShapeFactory.CreatePolygonWire([new(inner,0,-halfWidth),new(outer,0,0),new(inner,0,halfWidth)],close:true);
+        using var section=NativeTopologyFixtures.CreatePolygonWire([new(inner,0,-halfWidth),new(outer,0,0),new(inner,0,halfWidth)],close:true);
         using var plan=GuidedSweepPlan.Create(spine,[new(section)],new(){Frame=GuidedSweepFrame.Frenet,
             SolidPolicy=SweepSolidPolicy.RequireSolid,Tolerance3d=1e-6,ToleranceBoundary=1e-6,ToleranceAngular=1e-6,MaximumSegments=256});
         using var swept=plan.Build();var cutter=swept.RequireShape();

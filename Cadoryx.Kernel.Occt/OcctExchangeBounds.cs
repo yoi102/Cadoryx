@@ -26,8 +26,12 @@ public sealed partial class OcctGeometryKernel
                 double[] p=new double[3];p[axis]=level;p[u]=highU?max[u]+margin:min[u]-margin;p[v]=highV?max[v]+margin:min[v]-margin;
                 CadGuard.Finite(p);return new(p[0],p[1],p[2]);
             }
-            using var wire=ShapeFactory.CreatePolygonWire([Corner(false,false),Corner(true,false),Corner(true,true),Corner(false,true)],true);
-            using var plane=ShapeFactory.CreatePlanarFace(wire);var distance=shape.DistanceTo(plane);
+            using var boundaryMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+            foreach(var point in new[]{Corner(false,false),Corner(true,false),Corner(true,true),Corner(false,true)})
+                boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
+            boundaryMaker.Close();using var wire=boundaryMaker.Wire();
+            using var planeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+            using var plane=planeMaker.Face();var distance=shape.DistanceTo(plane);
             double[] witness=[distance.PointOnFirst.X,distance.PointOnFirst.Y,distance.PointOnFirst.Z];CadGuard.Finite(witness);CadGuard.Finite(distance.Distance);
             double tolerance=Math.Max(1e-7,distance.Distance*1e-12);
             if(distance.SolutionCount<1||distance.Distance<=0||

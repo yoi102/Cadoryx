@@ -34,9 +34,12 @@ internal static class NativeMetricThreadTool
         var uv=SketchCurve2d.Segment(new(0,-pitch),new(hand*Math.Tau*span/pitch,length+pitch));
         using var edge=SurfaceModeling.LiftCurve(support,uv,build3d:true,tolerance:1e-7);
         using var spine=SurfaceModeling.CreateWire(support,[edge],1e-7);
-        using var section=ShapeFactory.CreatePolygonWire([
-            new(inner,0,-pitch-halfInner),new(major,0,-pitch-halfRoot),
-            new(major,0,-pitch+halfRoot),new(inner,0,-pitch+halfInner)],close:true);
+        using var sectionMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+        sectionMaker.Add(new OcctSharp.Point3d(inner,0,-pitch-halfInner));
+        sectionMaker.Add(new OcctSharp.Point3d(major,0,-pitch-halfRoot));
+        sectionMaker.Add(new OcctSharp.Point3d(major,0,-pitch+halfRoot));
+        sectionMaker.Add(new OcctSharp.Point3d(inner,0,-pitch+halfInner));
+        sectionMaker.Close();using var section=sectionMaker.Wire();
         using var plan=GuidedSweepPlan.Create(spine,[new(section)],new(){Frame=GuidedSweepFrame.Frenet,
             SolidPolicy=SweepSolidPolicy.RequireSolid,Tolerance3d=Tolerance,ToleranceBoundary=Tolerance,ToleranceAngular=Tolerance,
             MaximumSegments=512,MaximumDegree=14});

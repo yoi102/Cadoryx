@@ -45,7 +45,9 @@ internal static class CertifiedProjectedFace91
                         edges.Add(RepairDiagnostics.WithOrientation(edge,o.OriginalOrientation));
                     }
                     token.ThrowIfCancellationRequested();
-                    var wire=ShapeFactory.CreateWire(edges);
+                    using var projectedWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeWire.Create();
+                    foreach(var edge in edges)projectedWireMaker.Add(edge);
+                    var wire=projectedWireMaker.Wire();
                     try
                     {
                         if(!wire.GetValidationReport(true,true).IsValid||

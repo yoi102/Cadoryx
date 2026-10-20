@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Output,[switch]$IncludeTorusWedge)
+param([Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Output,[switch]$IncludeTorusWedge,[switch]$IncludeTopologyFactories)
 $ErrorActionPreference='Stop'
 if(Test-Path -LiteralPath $Output){throw 'Preserve compiled audit output'}
 if(![IO.Path]::GetFullPath($Output).StartsWith('G:\proCache\Cadoryx\persistent\',[StringComparison]::OrdinalIgnoreCase)){throw 'Owned persistent G output required'}
@@ -17,12 +17,15 @@ using System.Security.Cryptography;
 using System.Text.Json;
 public static class PrimitiveConsumerAudit
 {
-    public static string Inspect(string[] files,bool includeTorusWedge)
+    public static string Inspect(string[] files,bool includeTorusWedge,bool includeTopology)
     {
         var rows=new List<object>();
         var old=new List<object>();
         var imports=new List<object>();
         var leakedFixtures=new List<string>();
+        var retired=new HashSet<string>(StringComparer.Ordinal){"CreateBox","CreateSphere","CreateCylinder","CreateCone"};
+        if(includeTorusWedge||includeTopology)retired.UnionWith(new[]{"CreateTorus","CreateWedge"});
+        if(includeTopology)retired.UnionWith(new[]{"CreateEdge","CreateWire","CreatePolygonWire","CreatePlanarFace","CreateCircleEdge","CreateEllipseEdge"});
         foreach(var file in files)
         {
             using var stream=File.OpenRead(file);
@@ -33,8 +36,7 @@ public static class PrimitiveConsumerAudit
             {
                 var member=reader.GetMemberReference(handle);
                 var name=reader.GetString(member.Name);
-                if(name!="CreateBox"&&name!="CreateSphere"&&name!="CreateCylinder"&&name!="CreateCone"
-                    &&(!includeTorusWedge||(name!="CreateTorus"&&name!="CreateWedge")))continue;
+                if(!retired.Contains(name))continue;
                 if(member.Parent.Kind!=HandleKind.TypeReference)continue;
                 var type=reader.GetTypeReference((TypeReferenceHandle)member.Parent);
                 if(reader.GetString(type.Namespace)!="OcctSharp"||reader.GetString(type.Name)!="ShapeFactory")continue;
@@ -52,7 +54,8 @@ public static class PrimitiveConsumerAudit
                 foreach(var handle in reader.TypeDefinitions)
                 {
                     var type=reader.GetTypeDefinition(handle);
-                    if(reader.GetString(type.Name)=="NativePrimitiveFixtures")leakedFixtures.Add(file);
+                    var name=reader.GetString(type.Name);
+                    if(name=="NativePrimitiveFixtures"||name=="NativeTopologyFixtures")leakedFixtures.Add(file);
                 }
             rows.Add(new {assembly,file,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))});
         }
@@ -64,9 +67,10 @@ public static class PrimitiveConsumerAudit
 '@
 $files=[string[]]@(Get-Content -LiteralPath $Manifest -Raw|ConvertFrom-Json)
 if($files.Count -ne 55){throw 'Exact55 primary assembly paths required'}
-$text=[PrimitiveConsumerAudit]::Inspect($files,[bool]$IncludeTorusWedge)
+$text=[PrimitiveConsumerAudit]::Inspect($files,[bool]$IncludeTorusWedge,[bool]$IncludeTopologyFactories)
 [IO.File]::WriteAllText($Output,$text)
 $result=$text|ConvertFrom-Json
 if($result.retiredFactoryReferences.Count -or $result.directOcctImports.Count -or $result.productFixtureLeaks.Count){throw 'Compiled consumer still references retired factories/imports or leaks test fixture'}
-if($IncludeTorusWedge){'PASS55 primary assemblies: zero retired6 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
+if($IncludeTopologyFactories){'PASS55 primary assemblies: zero retired12 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
+elseif($IncludeTorusWedge){'PASS55 primary assemblies: zero retired6 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
 else{'PASS55 primary assemblies: zero retired4 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}

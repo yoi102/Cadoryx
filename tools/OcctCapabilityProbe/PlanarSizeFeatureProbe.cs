@@ -45,9 +45,9 @@ internal static class PlanarSizeFeatureProbe
             using var blank=NativePrimitiveFixtures.CreateBox(20,12,4);using var cutter=NativePrimitiveFixtures.CreateBox(6,8,6);
             using var move=GpTrsf.Create(7,2,-1);using var tool=cutter.Transformed(move);return blank.Cut(tool);
         }
-        using var wire=ShapeFactory.CreatePolygonWire([new(0,0,0),new(20,0,0),new(20,12,0),new(13,12,0),
+        using var wire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(20,0,0),new(20,12,0),new(13,12,0),
             new(13,mismatch?6:5,0),new(7,5,0),new(7,12,0),new(0,12,0)],true);
-        using var face=ShapeFactory.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);return face.Extrude(vector);
+        using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);return face.Extrude(vector);
     }
     internal static int Run(string[] args)
     {
@@ -63,7 +63,7 @@ internal static class PlanarSizeFeatureProbe
                     "triangle"=>[new(0,0,0),new(20,0,0),new(0,12,0)],
                     _=>[new(0,0,0),new(20,0,0),new(20,5,0),new(8,5,0),new(8,12,0),new(0,12,0)]
                 };
-                using var wire=ShapeFactory.CreatePolygonWire(points,true);using var face=ShapeFactory.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);
+                using var wire=NativeTopologyFixtures.CreatePolygonWire(points,true);using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);
                 using var prism=face.Extrude(vector);using var transform=GpTrsf.Create(30,-20,10,1,2,3,rotated?.6:0);
                 using var moved=prism.Transformed(transform);Shape shape;string name=$"{profile}-{(rotated?"rotated":"aligned")}-{(imported?"step":"authored")}";
                 if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(moved,step);shape=ShapeExchange.ReadStep(step);}else shape=moved.Clone();

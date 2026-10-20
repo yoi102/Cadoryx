@@ -34,8 +34,8 @@ public sealed class ViewportPointMeasurementTests
     }
     [Fact] public void PackageRayQueryUsesTrimmedWorldFaceAndReturnsCopiedHitsAfterDisposal()
     {
-        using var wire=ShapeFactory.CreatePolygonWire([new(0,0,0),new(10,0,0),new(10,10,0),new(0,10,0)],true);
-        using var local=ShapeFactory.CreatePlanarFace(wire);
+        using var wire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(10,0,0),new(10,10,0),new(0,10,0)],true);
+        using var local=NativeTopologyFixtures.CreatePlanarFace(wire);
         var placement=new RigidTransform3d(new(100,200,300),Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/6));
         using var transform=OcctGeometryBridge.ToNative(placement);using var face=local.Transformed(transform);
         var origin=placement.Apply(new(5,5,20));var direction=placement.Rotation.Rotate(new(0,0,-1));var expected=placement.Apply(new(5,5,0));
@@ -80,7 +80,7 @@ public sealed class ViewportPointMeasurementTests
     [Fact] public void ReviewMarkersHaveNoSelectableCompSolidTopology()
     {
         using var sphere=NativePrimitiveFixtures.CreateSphere(1);
-        using var wire=ShapeFactory.CreatePolygonWire([new(0,0,0),new(1,1,1)],false);
+        using var wire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(1,1,1)],false);
         foreach(var shape in new[]{sphere,wire})
         {
             var parts=shape.GetSubShapes(ShapeKind.CompSolid);

@@ -137,8 +137,8 @@ public sealed class M6ReviewAndDeliveryTests
     [Fact] public async Task SurfaceOnlyInspectionDoesNotInventVolume()
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
-        using var edge=OcctSharp.ShapeFactory.CreatePolygonWire([new(0,0,0),new(10,0,0),new(10,20,0),new(0,20,0)],true);
-        using var face=OcctSharp.ShapeFactory.CreatePlanarFace(edge);using var geometry=OcctGeometryBridge.StoreShape(face,assets);
+        using var edge=OcctSharp.NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(10,0,0),new(10,20,0),new(0,20,0)],true);
+        using var face=OcctSharp.NativeTopologyFixtures.CreatePlanarFace(edge);using var geometry=OcctGeometryBridge.StoreShape(face,assets);
         var result=await kernel.InspectAsync([Instance(geometry.Geometry,RigidTransform3d.Identity)],assets);
         Assert.Equal(200,result.Bodies[0].AreaMm2,7);Assert.Null(result.Bodies[0].VolumeMm3);Assert.Null(result.Distance);
     }

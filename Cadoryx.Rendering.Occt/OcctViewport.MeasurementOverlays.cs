@@ -37,7 +37,10 @@ public sealed partial class OcctViewport
             {
                 var a=measurementOverlayPoints[i-1];var b=measurementOverlayPoints[i];
                 if((b-a).Length<1e-9)continue;
-                Add(ShapeFactory.CreatePolygonWire([new(a.X,a.Y,a.Z),new(b.X,b.Y,b.Z)],false),ShapeKind.CompSolid);
+                using var overlayMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                overlayMaker.Add(new OcctSharp.Point3d(a.X,a.Y,a.Z));
+                overlayMaker.Add(new OcctSharp.Point3d(b.X,b.Y,b.Z));
+                Add(overlayMaker.Wire(),ShapeKind.CompSolid);
             }
         }
         catch(Exception error)

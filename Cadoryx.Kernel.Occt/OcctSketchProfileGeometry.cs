@@ -74,11 +74,18 @@ public static class OcctSketchProfileGeometry
         }
         if(profile.Circle is {} circle)
         {
-            using var edge=ShapeFactory.CreateCircleEdge(new GpPoint(circle.Center.X,circle.Center.Y,0),new GpPoint(0,0,1),circle.Radius);
-            using var circleWire=ShapeFactory.CreateWire([edge]);
-            return ShapeFactory.CreatePlanarFace(circleWire);
+            var axis=OcctSharp.ValueOperations.Axis2Operations.Create(new OcctSharp.Point3d(circle.Center.X,circle.Center.Y,0),new OcctSharp.Values.Direction3d(0,0,1));
+            using var edgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(new OcctSharp.Values.Circle3d(axis,circle.Radius));
+            using var edge=edgeMaker.Edge();
+            using var circleWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeWire.Create(edge);
+            using var circleWire=circleWireMaker.Wire();
+            using var circleFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(circleWire,true);
+            return circleFaceMaker.Face();
         }
-        using var wire=ShapeFactory.CreatePolygonWire(profile.Points.Select(p=>new GpPoint(p.X,p.Y,0)).ToArray(),true);
-        return ShapeFactory.CreatePlanarFace(wire);
+        using var profileWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+        foreach(var point in profile.Points)profileWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,0));
+        profileWireMaker.Close();using var wire=profileWireMaker.Wire();
+        using var profileFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+        return profileFaceMaker.Face();
     }
 }

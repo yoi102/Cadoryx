@@ -61,7 +61,9 @@ public sealed partial class OcctViewport
             for(int index=0;index<4;index++)
             {
                 var a=points[index];var b=points[(index+1)%4];
-                edges.Add(ShapeFactory.CreateEdge(new(a.X,a.Y,a.Z),new(b.X,b.Y,b.Z)));
+                using var edgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                    new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
+                edges.Add(edgeMaker.Edge());
             }
             shape=ShapeFactory.CreateCompound(edges);presentation=viewer.Display(shape);
             presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);presentation.SetColor(new(.05,.65,.95));

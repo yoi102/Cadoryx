@@ -223,8 +223,12 @@ public sealed partial class OcctViewport : ICadViewport
                 double p=i*spacing,extent=20*spacing;
                 var a=gridPlane.ToWorld(-extent,p);var b=gridPlane.ToWorld(extent,p);
                 var c=gridPlane.ToWorld(p,-extent);var d=gridPlane.ToWorld(p,extent);
-                lines.Add(ShapeFactory.CreateEdge(new(a.X,a.Y,a.Z),new(b.X,b.Y,b.Z)));
-                lines.Add(ShapeFactory.CreateEdge(new(c.X,c.Y,c.Z),new(d.X,d.Y,d.Z)));
+                using var firstMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                    new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
+                lines.Add(firstMaker.Edge());
+                using var secondMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                    new OcctSharp.Point3d(c.X,c.Y,c.Z),new OcctSharp.Point3d(d.X,d.Y,d.Z));
+                lines.Add(secondMaker.Edge());
             }
             workGridShape=ShapeFactory.CreateCompound(lines);
             gridDisplaySpacingMm=spacing;
@@ -255,8 +259,12 @@ public sealed partial class OcctViewport : ICadViewport
                 var edges=new List<Shape>();
                 try
                 {
-                    Shape Edge(Vector3d a,Vector3d b)=>ShapeFactory.CreateEdge(
-                        new(a.X,a.Y,a.Z),new(b.X,b.Y,b.Z));
+                    Shape Edge(Vector3d a,Vector3d b)
+                    {
+                        using var maker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                            new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
+                        return maker.Edge();
+                    }
                     Vector3d Along(double value)=>axis switch
                     {
                         0=>new(value,0,0),1=>new(0,value,0),_=>new(0,0,value)

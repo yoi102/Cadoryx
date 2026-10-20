@@ -142,9 +142,14 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                         foreach(var hole in e.Profile.Holes.IsDefault?ImmutableArray<CircularSketchRegion>.Empty:e.Profile.Holes)
                         {
                             double margin=Math.Max(1e-5,Math.Min(1,e.Distance*.1));
-                            using var edge=ShapeFactory.CreateCircleEdge(new(hole.Center.X,hole.Center.Y,-margin),new(0,0,1),hole.Radius);
-                            using var wire=ShapeFactory.CreateWire([edge]);
-                            using var holeFace=ShapeFactory.CreatePlanarFace(wire);
+                            var holeAxis=OcctSharp.ValueOperations.Axis2Operations.Create(
+                                new OcctSharp.Point3d(hole.Center.X,hole.Center.Y,-margin),new OcctSharp.Values.Direction3d(0,0,1));
+                            using var holeEdgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(new OcctSharp.Values.Circle3d(holeAxis,hole.Radius));
+                            using var edge=holeEdgeMaker.Edge();
+                            using var holeWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeWire.Create(edge);
+                            using var wire=holeWireMaker.Wire();
+                            using var holeFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                            using var holeFace=holeFaceMaker.Face();
                             using var holeDirection=GpVec.Create(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
                             var next=current.Cut(cutter);current.Dispose();current=next;
@@ -152,8 +157,11 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                         foreach(var hole in e.Profile.PolygonHoles)
                         {
                             double margin=Math.Max(1e-5,Math.Min(1,e.Distance*.1));
-                            using var wire=ShapeFactory.CreatePolygonWire(hole.Select(p=>new GpPoint(p.X,p.Y,-margin)).ToArray(),true);
-                            using var holeFace=ShapeFactory.CreatePlanarFace(wire);
+                            using var holeWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                            foreach(var point in hole)holeWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,-margin));
+                            holeWireMaker.Close();using var wire=holeWireMaker.Wire();
+                            using var holeFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                            using var holeFace=holeFaceMaker.Face();
                             using var holeDirection=GpVec.Create(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
                             var next=current.Cut(cutter);current.Dispose();current=next;

@@ -30,7 +30,7 @@ internal static class IgesExtrusionProbe
                     "triangle"=>[new(0,0,0),new(20,0,0),new(0,12,0)],
                     _=>[new(0,0,0),new(20,0,0),new(20,12,0),new(13,12,0),new(13,5,0),new(7,5,0),new(7,12,0),new(0,12,0)]
                 };
-                using var wire=ShapeFactory.CreatePolygonWire(points,true);using var face=ShapeFactory.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);
+                using var wire=NativeTopologyFixtures.CreatePolygonWire(points,true);using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);
                 using var prism=face.Extrude(vector);using var move=GpTrsf.Create(30,-20,10,1,2,3,rotated?.6:0);using var shape=prism.Transformed(move);
                 using var before=RepairSnapshot.Create(shape);using var document=XdeDocument.Create();
                 using(var transaction=document.BeginTransaction("IGES exact extrusion prerequisite")){var part=document.AddShape(shape,name);part.Color=new(1,0,0);transaction.Commit();}

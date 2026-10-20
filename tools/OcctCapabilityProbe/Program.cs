@@ -280,8 +280,8 @@ Probe("styled-mirror-step-roundtrip",()=>
 Probe("section-face-common",()=>
 {
     using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
-    using var wire=ShapeFactory.CreatePolygonWire([new(-1,-1,15),new(11,-1,15),new(11,21,15),new(-1,21,15)],true);
-    using var plane=ShapeFactory.CreatePlanarFace(wire);using var cap=box.Common(plane);
+    using var wire=NativeTopologyFixtures.CreatePolygonWire([new(-1,-1,15),new(11,-1,15),new(11,21,15),new(-1,21,15)],true);
+    using var plane=NativeTopologyFixtures.CreatePlanarFace(wire);using var cap=box.Common(plane);
     Require(cap.IsValid,"Section cap is invalid.");var faces=cap.GetSubShapes(ShapeKind.Face);
     try{Near(faces.Sum(f=>f.InspectProperties(InspectionPropertyKind.Area).Mass),200);}finally{foreach(var face in faces)face.Dispose();}
     return new{areaMm2=200,preservesTrimmedFaces=true};
@@ -405,14 +405,14 @@ Probe("primitives-transform",()=>
 });
 Probe("profile-extrude-revolve-ghost",()=>
 {
-    using var extrusionWire=ShapeFactory.CreatePolygonWire(
+    using var extrusionWire=NativeTopologyFixtures.CreatePolygonWire(
         [new(0,0,0),new(4,0,0),new(4,3,0),new(0,3,0)],true);
-    using var extrusionFace=ShapeFactory.CreatePlanarFace(extrusionWire);
+    using var extrusionFace=NativeTopologyFixtures.CreatePlanarFace(extrusionWire);
     using var direction=GpVec.Create(0,0,5);
     using var extrusion=extrusionFace.Extrude(direction);
-    using var rotationWire=ShapeFactory.CreatePolygonWire(
+    using var rotationWire=NativeTopologyFixtures.CreatePolygonWire(
         [new(1,0,0),new(3,0,0),new(3,0,2),new(1,0,2)],true);
-    using var rotationFace=ShapeFactory.CreatePlanarFace(rotationWire);
+    using var rotationFace=NativeTopologyFixtures.CreatePlanarFace(rotationWire);
     using var axis=GpAx1.Create(0,0,0,0,0,1);
     using var revolution=rotationFace.Revolve(axis,Math.PI/2);
     Near(Volume(extrusion),60);Near(Volume(revolution),4*Math.PI);
@@ -420,12 +420,12 @@ Probe("profile-extrude-revolve-ghost",()=>
 });
 Probe("polygon-through-hole",()=>
 {
-    using var outerWire=ShapeFactory.CreatePolygonWire([new(0,0,0),new(20,0,0),new(20,20,0),new(0,20,0)],true);
-    using var outerFace=ShapeFactory.CreatePlanarFace(outerWire);
+    using var outerWire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(20,0,0),new(20,20,0),new(0,20,0)],true);
+    using var outerFace=NativeTopologyFixtures.CreatePlanarFace(outerWire);
     using var direction=GpVec.Create(0,0,10);
     using var outer=outerFace.Extrude(direction);
-    using var holeWire=ShapeFactory.CreatePolygonWire([new(6,6,-.1),new(10,6,-.1),new(10,10,-.1),new(6,10,-.1)],true);
-    using var holeFace=ShapeFactory.CreatePlanarFace(holeWire);
+    using var holeWire=NativeTopologyFixtures.CreatePolygonWire([new(6,6,-.1),new(10,6,-.1),new(10,10,-.1),new(6,10,-.1)],true);
+    using var holeFace=NativeTopologyFixtures.CreatePlanarFace(holeWire);
     using var holeDirection=GpVec.Create(0,0,10.2);
     using var cutter=holeFace.Extrude(holeDirection);
     using var result=outer.Cut(cutter);
@@ -434,9 +434,9 @@ Probe("polygon-through-hole",()=>
 });
 Probe("exact-circle-profile-extrude",()=>
 {
-    using var edge=ShapeFactory.CreateCircleEdge(new(2,3,0),new(0,0,1),5);
-    using var wire=ShapeFactory.CreateWire([edge]);
-    using var face=ShapeFactory.CreatePlanarFace(wire);
+    using var edge=NativeTopologyFixtures.CreateCircleEdge(new(2,3,0),new(0,0,1),5);
+    using var wire=NativeTopologyFixtures.CreateWire([edge]);
+    using var face=NativeTopologyFixtures.CreatePlanarFace(wire);
     using var direction=GpVec.Create(0,0,8);
     using var solid=face.Extrude(direction);
     Near(Volume(solid),Math.PI*200);
@@ -445,14 +445,14 @@ Probe("exact-circle-profile-extrude",()=>
 });
 Probe("exact-circular-through-hole-cut",()=>
 {
-    using var outerEdge=ShapeFactory.CreateCircleEdge(new(0,0,0),new(0,0,1),10);
-    using var outerWire=ShapeFactory.CreateWire([outerEdge]);
-    using var outerFace=ShapeFactory.CreatePlanarFace(outerWire);
+    using var outerEdge=NativeTopologyFixtures.CreateCircleEdge(new(0,0,0),new(0,0,1),10);
+    using var outerWire=NativeTopologyFixtures.CreateWire([outerEdge]);
+    using var outerFace=NativeTopologyFixtures.CreatePlanarFace(outerWire);
     using var direction=GpVec.Create(0,0,6);
     using var blank=outerFace.Extrude(direction);
-    using var holeEdge=ShapeFactory.CreateCircleEdge(new(0,0,-0.1),new(0,0,1),2);
-    using var holeWire=ShapeFactory.CreateWire([holeEdge]);
-    using var holeFace=ShapeFactory.CreatePlanarFace(holeWire);
+    using var holeEdge=NativeTopologyFixtures.CreateCircleEdge(new(0,0,-0.1),new(0,0,1),2);
+    using var holeWire=NativeTopologyFixtures.CreateWire([holeEdge]);
+    using var holeFace=NativeTopologyFixtures.CreatePlanarFace(holeWire);
     using var holeDirection=GpVec.Create(0,0,6.2);
     using var cutter=holeFace.Extrude(holeDirection);
     using var result=blank.Cut(cutter);
@@ -774,10 +774,10 @@ Probe("copied-intersection-point-and-overlap-classification",()=>
 });
 Probe("loft-sweep-sew",()=>
 {
-    using var lower=ShapeFactory.CreatePolygonWire([new(-1,-1,0),new(1,-1,0),new(1,1,0),new(-1,1,0)],true);
-    using var upper=ShapeFactory.CreatePolygonWire([new(-2,-2,5),new(2,-2,5),new(2,2,5),new(-2,2,5)],true);
+    using var lower=NativeTopologyFixtures.CreatePolygonWire([new(-1,-1,0),new(1,-1,0),new(1,1,0),new(-1,1,0)],true);
+    using var upper=NativeTopologyFixtures.CreatePolygonWire([new(-2,-2,5),new(2,-2,5),new(2,2,5),new(-2,2,5)],true);
     using var loft=ShapeFactory.CreateLoft([lower,upper],makeSolid:true,ruled:true);Near(Volume(loft),140.0/3);
-    using var spine=ShapeFactory.CreatePolygonWire([new(0,0,0),new(0,0,5)]);using var face=ShapeFactory.CreatePlanarFace(lower);
+    using var spine=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(0,0,5)]);using var face=NativeTopologyFixtures.CreatePlanarFace(lower);
     using var pipe=ShapeFactory.CreatePipe(spine,face);Near(Volume(pipe),20);
     var faces=pipe.GetFaces();try{using var sewn=ShapeFactory.Sew(faces);Require(sewn.IsValid&&sewn.CountSubShapes(ShapeKind.Face)>=6,"Sewing lost faces.");}
     finally{foreach(var f in faces)f.Dispose();}return new{loftVolume=Volume(loft),sweepVolume=Volume(pipe)};
@@ -798,7 +798,7 @@ Probe("copied-native-self-interference",()=>
     using var t=GpTrsf.Create(1,0,0);using var b=a.Transformed(t);using var overlapping=ShapeFactory.CreateCompound([a,b]);
     var report=overlapping.GetSelfInterferenceReport();
     Require(!report.IsClear&&report.SelfInterferenceFaultCount>0,"Compound overlap was missed.");
-    using var crossing=ShapeFactory.CreatePolygonWire([new(-2,0,0),new(2,0,0),new(0,-2,0),new(0,2,0)]);
+    using var crossing=NativeTopologyFixtures.CreatePolygonWire([new(-2,0,0),new(2,0,0),new(0,-2,0),new(0,2,0)]);
     Require(!crossing.GetSelfInterferenceReport().IsClear,"Crossing wire was missed.");
     using var after=RepairSnapshot.Create(a);Require(before.Fingerprint==after.Fingerprint,"Source modified by check.");
     ShapeSelfInterferenceReport independent;var disposable=NativePrimitiveFixtures.CreateBox(1,1,1);
@@ -808,22 +808,22 @@ Probe("copied-native-self-interference",()=>
 });
 Probe("guided-sweep-and-loft-contract",()=>
 {
-    using var profileEdge=ShapeFactory.CreateCircleEdge(new(0,0,0),new(0,0,1),1);using var profile=ShapeFactory.CreateWire([profileEdge]);
-    using var arc=ShapeFactory.CreateArcEdge(new(0,0,0),new(10-10/Math.Sqrt(2),0,10/Math.Sqrt(2)),new(10,0,10));using var spine=ShapeFactory.CreateWire([arc]);
+    using var profileEdge=NativeTopologyFixtures.CreateCircleEdge(new(0,0,0),new(0,0,1),1);using var profile=NativeTopologyFixtures.CreateWire([profileEdge]);
+    using var arc=ShapeFactory.CreateArcEdge(new(0,0,0),new(10-10/Math.Sqrt(2),0,10/Math.Sqrt(2)),new(10,0,10));using var spine=NativeTopologyFixtures.CreateWire([arc]);
     using var plan=GuidedSweepPlan.Create(spine,[new(profile)],new(){Frame=GuidedSweepFrame.CorrectedFrenet,SolidPolicy=SweepSolidPolicy.RequireSolid,
         Tolerance3d=1e-6,ToleranceBoundary=1e-6});using var sweep=plan.Build();var tube=sweep.RequireShape();Near(Volume(tube),5*Math.PI*Math.PI,1e-3);
-    using var cornerSpine=ShapeFactory.CreatePolygonWire([new(0,0,0),new(0,0,10),new(10,0,10)]);
+    using var cornerSpine=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(0,0,10),new(10,0,10)]);
     using var cornerPlan=GuidedSweepPlan.Create(cornerSpine,[new(profile)],new(){Transition=GuidedSweepTransition.RightCorner,SolidPolicy=SweepSolidPolicy.RequireSolid,
         Tolerance3d=1e-6,ToleranceBoundary=1e-6});using var corner=cornerPlan.Build();Require(corner.RequireShape().IsValid,"Invalid corner sweep.");Near(Volume(corner.RequireShape()),20*Math.PI,1e-3);
-    using var lower=ShapeFactory.CreatePolygonWire([new(-1,-1,0),new(1,-1,0),new(1,1,0),new(-1,1,0)],true);
-    using var upper=ShapeFactory.CreatePolygonWire([new(-2,-2,5),new(2,-2,5),new(2,2,5),new(-2,2,5)],true);
+    using var lower=NativeTopologyFixtures.CreatePolygonWire([new(-1,-1,0),new(1,-1,0),new(1,1,0),new(-1,1,0)],true);
+    using var upper=NativeTopologyFixtures.CreatePolygonWire([new(-2,-2,5),new(2,-2,5),new(2,2,5),new(-2,2,5)],true);
     using var loft=GuidedLoft.Build([lower,upper],new(){Solid=true,Ruled=true});Near(Volume(loft.RequireShape()),140d/3);
     using var shell=GuidedLoft.Build([lower,upper],new(){Solid=false,Ruled=true});Require(shell.RequireShape().IsValid&&!shell.Diagnostics.IsSolid,"Loft shell must stay a shell.");
     return new{curvedSweepVolume=Volume(tube),cornerSweepVolume=Volume(corner.RequireShape()),ruledLoftVolume=Volume(loft.RequireShape()),shell=true};
 });
 Probe("prism-directions-and-explicit-planar-limit",()=>
 {
-    using var wire=ShapeFactory.CreatePolygonWire([new(0,0,0),new(2,0,0),new(2,2,0),new(0,2,0)],true);using var face=ShapeFactory.CreatePlanarFace(wire);
+    using var wire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(2,0,0),new(2,2,0),new(0,2,0)],true);using var face=NativeTopologyFixtures.CreatePlanarFace(wire);
     using var positive=GpVec.Create(0,0,10);using var unplaced=face.Extrude(positive);using var move=GpTrsf.Create(0,0,-3);using var bidirectional=unplaced.Transformed(move);
     Near(Volume(bidirectional),40);Near(bidirectional.GetBoundingBox().Minimum.Z,-3,1e-5);Near(bidirectional.GetBoundingBox().Maximum.Z,7,1e-5);
     using var negative=GpVec.Create(0,0,-6);using var reversed=face.Extrude(negative);Near(Volume(reversed),24);Near(reversed.GetBoundingBox().Minimum.Z,-6,1e-5);
@@ -832,8 +832,8 @@ Probe("prism-directions-and-explicit-planar-limit",()=>
     try
     {
         var top=faces.Single(f=>Math.Abs(f.GetBoundingBox().Minimum.Z-15)<1e-5&&Math.Abs(f.GetBoundingBox().Maximum.Z-15)<1e-5);
-        using var edge=ShapeFactory.CreateCircleEdge(new(5,6,15),new(0,0,1),1);using var profileWire=ShapeFactory.CreateWire([edge]);using var profile=ShapeFactory.CreatePlanarFace(profileWire);
-        using var stopWire=ShapeFactory.CreatePolygonWire([new(0,0,20),new(10,0,20),new(10,12,20),new(0,12,20)],true);using var stop=ShapeFactory.CreatePlanarFace(stopWire);
+        using var edge=NativeTopologyFixtures.CreateCircleEdge(new(5,6,15),new(0,0,1),1);using var profileWire=NativeTopologyFixtures.CreateWire([edge]);using var profile=NativeTopologyFixtures.CreatePlanarFace(profileWire);
+        using var stopWire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,20),new(10,0,20),new(10,12,20),new(0,12,20)],true);using var stop=NativeTopologyFixtures.CreatePlanarFace(stopWire);
         using var plan=LimitedFeaturePlan.Create(basis,profile,top,new(){Kind=LimitedFeatureKind.Prism,Limit=LocalFeatureLimit.Until,Direction=new(0,0,1)},until:stop);
         using var result=plan.Build();Near(Volume(result.RequireShape()),1800+5*Math.PI);
         return new{bidirectionalVolume=40,reversedVolume=24,untilPlaneVolume=1800+5*Math.PI,usesPlanarSupportSurface=true,finiteFaceDomainClipping=false};
@@ -911,8 +911,8 @@ Probe("exact-review-properties-and-distance",()=>
 Probe("world-plane-section-curves",()=>
 {
     using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
-    using var wire=ShapeFactory.CreatePolygonWire([new(-1,-1,15),new(11,-1,15),new(11,21,15),new(-1,21,15)],true);
-    using var plane=ShapeFactory.CreatePlanarFace(wire);using var section=box.Section(plane);
+    using var wire=NativeTopologyFixtures.CreatePolygonWire([new(-1,-1,15),new(11,-1,15),new(11,21,15),new(-1,21,15)],true);
+    using var plane=NativeTopologyFixtures.CreatePlanarFace(wire);using var section=box.Section(plane);
     var edges=section.GetSubShapes(ShapeKind.Edge);
     try{Require(edges.Length==4,"Missing section edges.");double length=edges.Sum(e=>e.InspectProperties(InspectionPropertyKind.Length).Mass);Near(length,60);return new{edges=edges.Length,length};}
     finally{foreach(var edge in edges)edge.Dispose();}

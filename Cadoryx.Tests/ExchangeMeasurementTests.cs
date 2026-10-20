@@ -35,7 +35,7 @@ public sealed class ExchangeMeasurementTests(Xunit.Abstractions.ITestOutputHelpe
                 "triangle"=>[new(0,0,0),new(20,0,0),new(0,12,0)],
                 _=>[new(0,0,0),new(20,0,0),new(20,12,0),new(13,12,0),new(13,5,0),new(7,5,0),new(7,12,0),new(0,12,0)]
             };
-            using var wire=ShapeFactory.CreatePolygonWire(points,true);using var face=ShapeFactory.CreatePlanarFace(wire);using var direction=GpVec.Create(0,0,4);
+            using var wire=NativeTopologyFixtures.CreatePolygonWire(points,true);using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var direction=GpVec.Create(0,0,4);
             using var shape=face.Extrude(direction);using var move=GpTrsf.Create(30,-20,10,1,2,3,rotated?.6:0);using var placed=shape.Transformed(move);
             using var stored=OcctGeometryBridge.StoreShape(placed,assets);await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),profile));
             var before=session.Snapshot;bool dirty=session.IsDirty;

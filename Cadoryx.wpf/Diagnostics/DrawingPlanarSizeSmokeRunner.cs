@@ -34,13 +34,19 @@ internal static class DrawingPlanarSizeSmokeRunner
             await Idle();var main=(MainWindowViewModel)window.DataContext;var document=main.ActiveDocument!;var session=document.Session;
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20,12,4,RigidTransform3d.Identity),"Plate"));
             var plate=session.Snapshot.Bodies.Values.Single();var part=plate.PartId;
-            using(var wire=ShapeFactory.CreatePolygonWire([new(40,0,0),new(60,0,0),new(60,12,0),new(53,12,0),
-                new(53,5,0),new(47,5,0),new(47,12,0),new(40,12,0)],true))
-            using(var face=ShapeFactory.CreatePlanarFace(wire))
-            using(var vector=GpVec.Create(0,0,4))
-            using(var slot=face.Extrude(vector))
-            using(var stored=OcctGeometryBridge.StoreShape(slot,session.Assets))
-                await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Slot",part));
+            using(var wireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create())
+            {
+                foreach(var point in new OcctSharp.Point3d[]{new(40,0,0),new(60,0,0),new(60,12,0),new(53,12,0),
+                    new(53,5,0),new(47,5,0),new(47,12,0),new(40,12,0)})wireMaker.Add(point);
+                wireMaker.Close();
+                using(var wire=wireMaker.Wire())
+                using(var faceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true))
+                using(var face=faceMaker.Face())
+                using(var vector=GpVec.Create(0,0,4))
+                using(var slot=face.Extrude(vector))
+                using(var stored=OcctGeometryBridge.StoreShape(slot,session.Assets))
+                    await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Slot",part));
+            }
             var slotBody=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Slot");
             main.OpenTechnicalDrawingCommand.Execute(null);await Idle();var drawing=Application.Current.Windows.OfType<TechnicalDrawingWindow>().Single();
             drawing.AddSheetButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>session.Snapshot.DrawingSheets.Count==1&&!drawing.IsCalculating);

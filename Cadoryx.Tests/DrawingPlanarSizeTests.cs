@@ -42,9 +42,9 @@ public sealed partial class DrawingAnnotationTests
         if(internalWidth)
         {
             var part=f.Session.Snapshot.Definitions.Values.OfType<PartDefinition>().Single();
-            using var wire=ShapeFactory.CreatePolygonWire([new(0,0,0),new(20,0,0),new(20,12,0),new(13,12,0),
+            using var wire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(20,0,0),new(20,12,0),new(13,12,0),
                 new(13,5,0),new(7,5,0),new(7,12,0),new(0,12,0)],true);
-            using var face=ShapeFactory.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);using var shape=face.Extrude(vector);
+            using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);using var shape=face.Extrude(vector);
             using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);
             await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Slot",part.Id));
             await f.Session.ExecuteAsync(TechnicalDrawingCommands.ReselectView(f.Sheet,f.View,null));

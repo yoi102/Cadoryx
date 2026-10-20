@@ -10,8 +10,8 @@ public sealed class NativeMeasurementRayTests
 {
     private static Shape Face()
     {
-        using var wire = ShapeFactory.CreatePolygonWire([new(0,0,0),new(10,0,0),new(10,10,0),new(0,10,0)],true);
-        return ShapeFactory.CreatePlanarFace(wire);
+        using var wire = NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(10,0,0),new(10,10,0),new(0,10,0)],true);
+        return NativeTopologyFixtures.CreatePlanarFace(wire);
     }
 
     [Fact] public void TransformedTrimmedFaceHitIsCopiedAndSourceRemainsUsable()
