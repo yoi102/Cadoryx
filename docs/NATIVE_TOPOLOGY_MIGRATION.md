@@ -1,7 +1,9 @@
 # 原生拓扑构造器适配
 
-当前为源码适配完成、应用交付验证待运行。SDK102.3 正在完成独立 SDK 验证；
-本应用仍锁定99.5。源码变更不能代表已编译、运行通过。
+当前 SDK102.3 的本地受影响验证已经通过，本应用独立接收14包、13托管和62原生
+载荷并精确采用102.3。55项目恢复、Release 主解决方案与受影响项目编译通过，
+零警告、零错误。Release 回归正在运行；Debug 和最终元数据验收仍待执行。
+该中间检查点尚不代表应用运行验收完成。
 
 产品的28处调用（12个文件）改为显式生成的
 `BRepBuilderAPIMakeEdge`、`BRepBuilderAPIMakeWire`、
@@ -15,7 +17,7 @@
 
 源码证据位于独立物理 G 目录：
 `G:/proCache/Cadoryx/persistent/topology-builders-source1`。
-`source-review1.json` 的产品 before 哈希来自 Git HEAD blob；
+`source-review1.json` 的产品 before 哈希来自原 d4bfc50 的 Git HEAD blob；
 不是旧工作树原始字节快照。after 哈希对应改写后的工作树字节。
 
 编译元数据读取器已扩展 `-IncludeTopologyFactories`，检查全部12个退休目标、
