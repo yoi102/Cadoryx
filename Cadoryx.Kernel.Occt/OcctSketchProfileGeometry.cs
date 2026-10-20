@@ -79,13 +79,13 @@ public static class OcctSketchProfileGeometry
             using var edge=edgeMaker.Edge();
             using var circleWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeWire.Create(edge);
             using var circleWire=circleWireMaker.Wire();
-            using var circleFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(circleWire,true);
+            using var circleFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(circleWire,false);
             return circleFaceMaker.Face();
         }
         using var profileWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
         foreach(var point in profile.Points)profileWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,0));
         profileWireMaker.Close();using var wire=profileWireMaker.Wire();
-        using var profileFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+        using var profileFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
         return profileFaceMaker.Face();
     }
 }

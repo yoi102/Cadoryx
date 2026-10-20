@@ -37,7 +37,7 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     foreach(var point in new[]{P(minU-margin,minV-margin),P(maxU+margin,minV-margin),P(maxU+margin,maxV+margin),P(minU-margin,maxV+margin)})
                         sectionWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
                     sectionWireMaker.Close();using var wire=sectionWireMaker.Wire();
-                    using var sectionFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                    using var sectionFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
                     using var face=sectionFaceMaker.Face();
                     if(cap&&input.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Section faces require a single closed solid body.");
                     curves.Add(cap?shape.Common(face):shape.Section(face));

@@ -38,7 +38,7 @@ public sealed partial class OcctViewport
                 foreach(var point in new[]{P(origin-u-v),P(origin+u-v),P(origin+u+v),P(origin-u+v)})
                     boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
                 boundaryMaker.Close();using var wire=boundaryMaker.Wire();
-                using var faceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                using var faceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
                 var face=faceMaker.Face();
                 AddSectionOverlay(face,section.Axis switch{SectionAxis.X=>new(1,.15,.12),SectionAxis.Y=>new(.1,.85,.3),_=>new(.15,.5,1)},.75,ShapeKind.Solid);
                 if(section.Axis!=currentSection.Axis)continue;

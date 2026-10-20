@@ -22,6 +22,7 @@ OLD = Path('G:/proCache/Cadoryx/persistent/native-retirement99-001')
 SDK = Path('G:/proCache/OcctSharp/persistent/analytic-owner-direct-g-001/analytic-sdk93-1/topology-builders102-development3')
 VERSION = '8.0.1-preview.102.native-builders.3'
 RUN = 'af-native-topology102-001'
+ATTEMPT = 1
 USER_XAML = ROOT/'Cadoryx.wpf/Views/MainStatusBarView.xaml'
 USER_HASH = '41F81F57990541085FAFE72D1F7D81EC3AC47D0CB76F4D42C8929AC9909BE154'
 PACKAGE_IDS = {'OcctSharp','OcctSharp.Native.win-x64',*('OcctSharp.'+name for name in
@@ -88,27 +89,38 @@ def prepare():
     extra_files=[row['path'] for row in fixtures['changes'] if row['path'].startswith('Cadoryx.Tests/')]
     old_classes=set(read(OLD/'validation1/test-scope.json')['classes'])
     new_classes={actual_test_class((ROOT/name).read_text('utf-8-sig')) for name in extra_files}
+    if ATTEMPT>1:new_classes.add('NativeTopologyMigrationSemanticsTests')
     tools=[Path(__file__),Path(__file__).with_name('runtime_contract.py'),ROOT/'tools/NativePrimitiveMigration/run.py',
            ROOT/'tools/NativePrimitiveMigration/audit-compiled.ps1',ROOT/'tools/NativePrimitiveMigration/NativePrimitiveFixtures.cs']
     frozen=[];(DEST/'runner-inputs').mkdir()
     for file in tools:
         target=DEST/'runner-inputs'/file.name;shutil.copyfile(file,target);frozen.append(ref(target))
+    prior_return=None
+    if ATTEMPT>1:
+        prior_path=DEST.parent/('native-topology102-'+str(ATTEMPT-1).zfill(3))/'resource-return.json'
+        prior=read(prior_path);assert not prior['rootHeavyAllowed'] and prior['nextScopeRequired'];prior_return=ref(prior_path)
     write(DEST/'resource-scope.json',{'state':'APP_NATIVE_TOPOLOGY102_SCOPE','version':VERSION,
         'rootHeavyAllowed':True,'sdkHeavyAllowed':False,'desktopAllowed':False,'fresh0':shared.idle(),
         'sdkReturn':ref(SDK/'resource-return.json'),'reception':ref(DEST/'reception.json'),
-        'tools':[ref(file) for file in tools],'frozenTools':frozen,
+        'tools':[ref(file) for file in tools],'frozenTools':frozen,'previousReturnedScope':prior_return,
         'authorization':'User assigned corresponding Cadoryx adaptation and requested complete native API dismantling'})
     write(DEST/'source-migration.json',{'testDiagnosticChanges':original['testDiagnosticChanges']+fixtures['changes'],
         'userXamlSha256':USER_HASH,'priorMigration':ref(OLD/'source-migration.json'),'topologySourceReview':ref(SOURCE_REVIEW/'source-review1.json'),
         'beforeHashKind':'topology product before hashes are Git HEAD blob bytes, not working-tree preimages',
         'topologyFixtures':ref(SOURCE_REVIEW/'fixtures.json')})
-    write(DEST/'config.json',{'state':'NATIVE_TOPOLOGY102_APP_QUALIFICATION','destination':str(DEST),'runId':RUN,'version':VERSION,
+    config={'state':'NATIVE_TOPOLOGY102_APP_QUALIFICATION','destination':str(DEST),'runId':RUN,'version':VERSION,
         'scope':ref(DEST/'resource-scope.json'),'reception':ref(DEST/'reception.json'),
         'additionalTestClasses':sorted(old_classes|new_classes),'extraRuntimeClasses':sorted(new_classes-old_classes),
-        'originalRuntime':{cfg:[ref(OLD/'validation1'/cfg/'affected.trx')] for cfg in ('Release','Debug')}})
-    props=ROOT/'Directory.Build.props';before=props.read_bytes();token=b'8.0.1-preview.99.native-retirement.5';assert before.count(token)==1
-    props.write_bytes(before.replace(token,VERSION.encode()))
-    nuget=ROOT/'NuGet.Config';before=nuget.read_bytes();token=str(OLD/'feed').encode();assert before.count(token)==1
+        'originalRuntime':{cfg:[ref(OLD/'validation1'/cfg/'affected.trx')] for cfg in ('Release','Debug')}}
+    if ATTEMPT>1:
+        file=ROOT/'Cadoryx.Tests/NativeTopologyMigrationSemanticsTests.cs'
+        config['additionalSourceInputs']=[{'path':file.relative_to(ROOT).as_posix(),'sha256':sha(file)}]
+        config['smokeTest']='Cadoryx.Tests.NativeTopologyMigrationSemanticsTests.FaceFixturePreservesLegacyFalsePlaneFlagForCylindricalBoundary'
+    write(DEST/'config.json',config)
+    props=ROOT/'Directory.Build.props';before=props.read_bytes();token=b'8.0.1-preview.99.native-retirement.5' if ATTEMPT==1 else VERSION.encode();assert before.count(token)==1
+    if ATTEMPT==1:props.write_bytes(before.replace(token,VERSION.encode()))
+    prior_feed=OLD/'feed' if ATTEMPT==1 else DEST.parent/('native-topology102-'+str(ATTEMPT-1).zfill(3))/'feed'
+    nuget=ROOT/'NuGet.Config';before=nuget.read_bytes();token=str(prior_feed).encode();assert before.count(token)==1
     nuget.write_bytes(before.replace(token,str(DEST/'feed').encode()))
     write(DEST/'protection.json',{'paths':[str(DEST),str(SOURCE_REVIEW)],'cleanup':'NOT RUN: manual lock','deleted':0})
     print('Prepared fresh headless scope; preserve original708 plus additional classes:',sorted(new_classes-old_classes),flush=True)
@@ -135,7 +147,8 @@ def finalize():
         assert len(data['assemblies'])==55 and not data['retiredFactoryReferences'] and not data['directOcctImports'] and not data['productFixtureLeaks']
         audits.append(ref(output));counts[cfg]=read(attempt/cfg/'case-preservation.json')
     assert sha(USER_XAML)==USER_HASH
-    local=ROOT/'.local/evidence'/RUN;local.mkdir(parents=True,exist_ok=False)
+    local=ROOT/'.local/evidence'/RUN;local.mkdir(parents=True,exist_ok=True)
+    assert not (local/'qualification.json').exists() and not (local/'replay-inputs.json').exists()
     external=[ref(DEST/name) for name in ('config.json','reception.json','resource-scope.json')]+[ref(attempt/'compiled-inputs.json')]
     write(local/'replay-inputs.json',{'externalPersistentInputs':external,'sourceArchive':read(DEST/'reception.json')['references'],
         'rebuildRequiredAfterCleanup':True})
@@ -151,7 +164,12 @@ def finalize():
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['receive','prepare','finalize'])
-    parser.add_argument('--identity-sha');parser.add_argument('--return-sha');args=parser.parse_args()
+    parser.add_argument('--identity-sha');parser.add_argument('--return-sha');parser.add_argument('--attempt',type=int,default=1);args=parser.parse_args()
+    assert args.attempt>0
+    ATTEMPT=args.attempt
+    if ATTEMPT>1:
+        DEST=DEST.parent/('native-topology102-'+str(ATTEMPT).zfill(3));RUN='af-native-topology102-'+str(ATTEMPT).zfill(3)
+        SOURCE_REVIEW=SOURCE_REVIEW.parent/('topology-builders-source'+str(ATTEMPT))
     if args.action=='receive':
         assert args.identity_sha and args.return_sha,'Explicit independently checked identity/return hashes required'
         receive(args.identity_sha,args.return_sha)

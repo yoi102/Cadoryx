@@ -40,7 +40,7 @@ internal static class DrawingPlanarSizeSmokeRunner
                     new(53,5,0),new(47,5,0),new(47,12,0),new(40,12,0)})wireMaker.Add(point);
                 wireMaker.Close();
                 using(var wire=wireMaker.Wire())
-                using(var faceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true))
+                using(var faceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false))
                 using(var face=faceMaker.Face())
                 using(var vector=GpVec.Create(0,0,4))
                 using(var slot=face.Extrude(vector))

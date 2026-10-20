@@ -70,6 +70,11 @@ def main():
             if path.is_file():
                 (SOURCE/'tools/NativePrimitiveMigration').mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, SOURCE/'tools/NativePrimitiveMigration'/path.name)
+        for row in (REQUAL or {}).get('additionalSourceInputs', []):
+            name=Path(row['path'])
+            assert name.is_relative_to(Path('Cadoryx.Tests')) and '..' not in name.parts and name.suffix=='.cs'
+            assert sha(ROOT/name)==row['sha256'], 'Additional source changed'
+            target=SOURCE/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
         if REQUAL and REQUAL['state']=='NATIVE_TOPOLOGY102_APP_QUALIFICATION':
             sys.path.insert(0, str(ROOT/'tools/NativeTopologyMigration'))
             from runtime_contract import check_cases
@@ -191,6 +196,15 @@ def main():
                 assert sha(output/name) == expected
             for name, expected in reception['native62'].items():
                 assert sha(output/'occt'/name) == expected
+            if REQUAL and REQUAL.get('smokeTest'):
+                smoke_directory=attempt/(cfg+'-smoke')
+                run('topology-smoke-'+cfg, ['vstest',str(output/'Cadoryx.Tests.dll'),
+                    '/TestCaseFilter:FullyQualifiedName='+REQUAL['smokeTest'], '/Logger:trx;LogFileName=smoke.trx',
+                    '/ResultsDirectory:'+str(smoke_directory)])
+                smoke=ET.parse(smoke_directory/'smoke.trx')
+                smoke_ns={'t':'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
+                counts=smoke.find('.//t:Counters',smoke_ns).attrib
+                assert int(counts['total'])==int(counts['passed'])==1 and int(counts['failed'])==int(counts['notExecuted'])==0
             run('test-'+cfg, ['vstest', str(output/'Cadoryx.Tests.dll'), '/TestCaseFilter:'+test_filter,
                               '/Logger:trx;LogFileName=affected.trx', '/ResultsDirectory:'+str(attempt/cfg)], native=True)
             trx = ET.parse(attempt/cfg/'affected.trx')

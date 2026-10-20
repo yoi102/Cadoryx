@@ -48,7 +48,7 @@ public sealed partial class OcctGeometryKernel
                         World(maxX+margin,maxY+margin),World(minX-margin,maxY+margin)})
                         boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
                     boundaryMaker.Close();using var wire=boundaryMaker.Wire();
-                    using var planeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                    using var planeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
                     using var plane=planeMaker.Face();
                     using var material=ShapeFactory.CreateCompound(solids);
                     using var region=material.Common(plane);

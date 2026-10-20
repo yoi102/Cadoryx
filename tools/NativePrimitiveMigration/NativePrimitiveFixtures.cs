@@ -52,7 +52,7 @@ internal static class NativeTopologyFixtures
     }
     internal static Shape CreatePlanarFace(Shape wire)
     {
-        using var maker=BRepBuilderAPIMakeFace.Create(wire,true);
+        using var maker=BRepBuilderAPIMakeFace.Create(wire,false);
         return maker.Face();
     }
     internal static Shape CreateCircleEdge(GpPoint center,GpPoint normal,double radius)

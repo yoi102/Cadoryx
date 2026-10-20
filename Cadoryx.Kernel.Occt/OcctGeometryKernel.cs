@@ -148,7 +148,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             using var edge=holeEdgeMaker.Edge();
                             using var holeWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeWire.Create(edge);
                             using var wire=holeWireMaker.Wire();
-                            using var holeFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                            using var holeFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
                             using var holeFace=holeFaceMaker.Face();
                             using var holeDirection=GpVec.Create(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
@@ -160,7 +160,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             using var holeWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
                             foreach(var point in hole)holeWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,-margin));
                             holeWireMaker.Close();using var wire=holeWireMaker.Wire();
-                            using var holeFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,true);
+                            using var holeFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
                             using var holeFace=holeFaceMaker.Face();
                             using var holeDirection=GpVec.Create(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
