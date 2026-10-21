@@ -21,7 +21,7 @@ if os.environ.get('CADORYX_PRIMITIVE_REQUAL_CONFIG'):
     assert config_path.is_relative_to(Path('G:/proCache/Cadoryx/persistent')) and '..' not in config_path.parts
     assert hashlib.sha256(config_path.read_bytes()).hexdigest().upper()==os.environ['CADORYX_PRIMITIVE_REQUAL_CONFIG_SHA']
     REQUAL=json.loads(config_path.read_text())
-    assert REQUAL['state'] in ('NATIVE_RETIREMENT99_APP_REQUALIFICATION', 'NATIVE_TOPOLOGY102_APP_QUALIFICATION')
+    assert REQUAL['state'] in ('NATIVE_RETIREMENT99_APP_REQUALIFICATION', 'NATIVE_TOPOLOGY102_APP_QUALIFICATION', 'NATIVE_CURVE104_APP_QUALIFICATION')
     DEST=Path(REQUAL['destination'])
     assert DEST.is_relative_to(Path('G:/proCache/Cadoryx/persistent')) and '..' not in DEST.parts
 SOURCE = DEST / sys.argv[1] / 'source'
@@ -75,8 +75,9 @@ def main():
             assert name.is_relative_to(Path('Cadoryx.Tests')) and '..' not in name.parts and name.suffix=='.cs'
             assert sha(ROOT/name)==row['sha256'], 'Additional source changed'
             target=SOURCE/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
-        if REQUAL and REQUAL['state']=='NATIVE_TOPOLOGY102_APP_QUALIFICATION':
-            sys.path.insert(0, str(ROOT/'tools/NativeTopologyMigration'))
+        if REQUAL and REQUAL['state'] in ('NATIVE_TOPOLOGY102_APP_QUALIFICATION','NATIVE_CURVE104_APP_QUALIFICATION'):
+            folder='NativeCurveMigration' if REQUAL['state']=='NATIVE_CURVE104_APP_QUALIFICATION' else 'NativeTopologyMigration'
+            sys.path.insert(0, str(ROOT/'tools'/folder))
             from runtime_contract import check_cases
             for row in scope['tools'] + scope['frozenTools']:
                 assert sha(Path(row['path'])) == row['sha256'], 'Frozen qualification tool changed'
@@ -219,7 +220,7 @@ def main():
                     original=ET.parse(reference['path'])
                     expected.update(r.attrib['testName'] for r in original.findall('.//t:UnitTestResult',ns))
                 current=Counter(r.attrib['testName'] for r in trx.findall('.//t:UnitTestResult',ns))
-                if REQUAL['state']=='NATIVE_TOPOLOGY102_APP_QUALIFICATION':
+                if REQUAL['state'] in ('NATIVE_TOPOLOGY102_APP_QUALIFICATION','NATIVE_CURVE104_APP_QUALIFICATION'):
                     save(attempt/cfg/'case-preservation.json', check_cases(current, expected, REQUAL['extraRuntimeClasses']))
                 else:
                     assert current==expected and sum(current.values())==REQUAL['expectedTestsPerConfiguration']

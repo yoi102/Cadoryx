@@ -809,7 +809,13 @@ Probe("copied-native-self-interference",()=>
 Probe("guided-sweep-and-loft-contract",()=>
 {
     using var profileEdge=NativeTopologyFixtures.CreateCircleEdge(new(0,0,0),new(0,0,1),1);using var profile=NativeTopologyFixtures.CreateWire([profileEdge]);
-    using var arc=ShapeFactory.CreateArcEdge(new(0,0,0),new(10-10/Math.Sqrt(2),0,10/Math.Sqrt(2)),new(10,0,10));using var spine=NativeTopologyFixtures.CreateWire([arc]);
+    using var arcMaker=OcctSharp.OwnedValues.GCMakeArcOfCircle.Create(new Point3d(0,0,0),new Point3d(10-10/Math.Sqrt(2),0,10/Math.Sqrt(2)),new Point3d(10,0,10));
+    Require(arcMaker.IsDone(),"Original three-point arc construction failed.");
+    using var trimmedArc=arcMaker.Value() ?? throw new InvalidOperationException("Original arc returned no curve.");
+    using var arcCurve=trimmedArc.AsGeomCurve();
+    using var arcEdgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(arcCurve);
+    Require(arcEdgeMaker.IsDone(),"Original arc edge construction failed.");
+    using var arc=arcEdgeMaker.Edge();using var spine=NativeTopologyFixtures.CreateWire([arc]);
     using var plan=GuidedSweepPlan.Create(spine,[new(profile)],new(){Frame=GuidedSweepFrame.CorrectedFrenet,SolidPolicy=SweepSolidPolicy.RequireSolid,
         Tolerance3d=1e-6,ToleranceBoundary=1e-6});using var sweep=plan.Build();var tube=sweep.RequireShape();Near(Volume(tube),5*Math.PI*Math.PI,1e-3);
     using var cornerSpine=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(0,0,10),new(10,0,10)]);

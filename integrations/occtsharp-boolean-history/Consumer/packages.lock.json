@@ -4,55 +4,55 @@
     "net10.0": {
       "OcctSharp.Modeling": {
         "type": "Direct",
-        "requested": "[8.0.1-preview.102.native-builders.3, 8.0.1-preview.102.native-builders.3]",
-        "resolved": "8.0.1-preview.102.native-builders.3",
-        "contentHash": "HesGoNofZFMBdkFQXyHc5W0IvnVhkhjqjGX26EPCpVMtvRlDHW+ktSm1e7z18Niwua1oVJ8lOJPj3PGH0WgTGQ==",
+        "requested": "[8.0.1-preview.104.native-curves.5, 8.0.1-preview.104.native-curves.5]",
+        "resolved": "8.0.1-preview.104.native-curves.5",
+        "contentHash": "ULi/Dzpn6JJQv/7LJdrMuaOfeXFdsogw2rnpwkWoH0jmt1+bvol7D82E8WIWjFKXEfFkr9EtNHWG09yk4Pjl3w==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.102.native-builders.3]",
-          "OcctSharp.Geometry": "[8.0.1-preview.102.native-builders.3]",
-          "OcctSharp.MeshData": "[8.0.1-preview.102.native-builders.3]",
-          "OcctSharp.Runtime": "[8.0.1-preview.102.native-builders.3]"
+          "OcctSharp.Foundation": "[8.0.1-preview.104.native-curves.5]",
+          "OcctSharp.Geometry": "[8.0.1-preview.104.native-curves.5]",
+          "OcctSharp.MeshData": "[8.0.1-preview.104.native-curves.5]",
+          "OcctSharp.Runtime": "[8.0.1-preview.104.native-curves.5]"
         }
       },
       "OcctSharp.Native.win-x64": {
         "type": "Direct",
-        "requested": "[8.0.1-preview.102.native-builders.3, 8.0.1-preview.102.native-builders.3]",
-        "resolved": "8.0.1-preview.102.native-builders.3",
-        "contentHash": "U1UCvqOssj+CBcwVXL143wXSVQqR8ajd9V8/hUEgog4R3F/SXpEPoJWwJFlNu28Lhhs2mhaTTXhBtSgd1LzRdw=="
+        "requested": "[8.0.1-preview.104.native-curves.5, 8.0.1-preview.104.native-curves.5]",
+        "resolved": "8.0.1-preview.104.native-curves.5",
+        "contentHash": "MIMUT2mg3V0s+VK6lIwaQQ/n4g0W2qohSogN38mPokoXMgCKoDjDatDpPhTU2aKBE2YJcgkQYx44mdhXmqoN0A=="
       },
       "OcctSharp.Foundation": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.102.native-builders.3",
-        "contentHash": "f1e/VNEG0BhNdYYPw2WEMwOO/O+y/2BUhOqJG+inecgZU/sVDNOLXgozIaHypMvffy0e/J+H7G6miE80k3ilNQ==",
+        "resolved": "8.0.1-preview.104.native-curves.5",
+        "contentHash": "agQoEs3NiLplGm7nOxMXDmDj/13RKKwVgL6NRXuh9zKFTC9fZMrHn93W6ZMHsQRIpBfGTXvVQX6MAH9l3TFSGg==",
         "dependencies": {
-          "OcctSharp.Runtime": "[8.0.1-preview.102.native-builders.3]"
+          "OcctSharp.Runtime": "[8.0.1-preview.104.native-curves.5]"
         }
       },
       "OcctSharp.Geometry": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.102.native-builders.3",
-        "contentHash": "Fpop0jZjMf5lvfGg4ea1k1gJXi6aXWrpaJOohsdtaLV7N6NIBpl/1xaEmTxzbfPuZ2QR8zeLNRGg/8Z//gSrIg==",
+        "resolved": "8.0.1-preview.104.native-curves.5",
+        "contentHash": "gmUWwj8UjhlLG0AWcTnvhKal3FYVG6ptlh6OJfs1ZyDeuscBi4LYY07MofmdTwWkR5BpssCCGOH2dmAA7HBPQg==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.102.native-builders.3]",
-          "OcctSharp.Runtime": "[8.0.1-preview.102.native-builders.3]"
+          "OcctSharp.Foundation": "[8.0.1-preview.104.native-curves.5]",
+          "OcctSharp.Runtime": "[8.0.1-preview.104.native-curves.5]"
         }
       },
       "OcctSharp.MeshData": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.102.native-builders.3",
-        "contentHash": "ZHQvUcU5HbMfaavaGIx1OqdQCGOxbDbuGGhFVV884OTpsgRNO0YQQxyBfO/TBW0SdXpMH+lEIaNh4Q3Ny9qTVA==",
+        "resolved": "8.0.1-preview.104.native-curves.5",
+        "contentHash": "o3xkfefy/iu4C2Ufr0SFfS0txosyWMUyMGt7ZkFnH9jyyUUrQXTy9cNat+TXdp0xiUDKybN5dUwWo/xdu+Vc6A==",
         "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.102.native-builders.3]",
-          "OcctSharp.Geometry": "[8.0.1-preview.102.native-builders.3]",
-          "OcctSharp.Runtime": "[8.0.1-preview.102.native-builders.3]"
+          "OcctSharp.Foundation": "[8.0.1-preview.104.native-curves.5]",
+          "OcctSharp.Geometry": "[8.0.1-preview.104.native-curves.5]",
+          "OcctSharp.Runtime": "[8.0.1-preview.104.native-curves.5]"
         }
       },
       "OcctSharp.Runtime": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.102.native-builders.3",
-        "contentHash": "xm6rXoJPvy2CCf/YnHe5AFx8CWPI+f8YcvygyEytR0DNVfE9OM53z4oGXyx0q3IjG4RQxSQUfP/yjaaN5Cmy2Q==",
+        "resolved": "8.0.1-preview.104.native-curves.5",
+        "contentHash": "MmVyPvog7ypLFoxKU8N4Aof1DNahDo+08Fp6g9q6Cl2jAVmbxgdvxj0O51jamprjhc5qSyXDaxN5h9itOx7Zsg==",
         "dependencies": {
-          "OcctSharp.Native.win-x64": "[8.0.1-preview.102.native-builders.3]"
+          "OcctSharp.Native.win-x64": "[8.0.1-preview.104.native-curves.5]"
         }
       }
     },
