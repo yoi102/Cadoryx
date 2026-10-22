@@ -9,6 +9,6 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
-    <OcctSharpVersion>8.0.1-preview.104.native-curves.5</OcctSharpVersion>
+    <OcctSharpVersion>8.0.1-preview.106.native-interpolate.4</OcctSharpVersion>
   </PropertyGroup>
 </Project>

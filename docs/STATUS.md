@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-10-23 [Interpolate106受影响应用验收完成](NATIVE_INTERPOLATE_MIGRATION.md)：精确106.4的14包/13managed/62native独立接收；两配置主程序与55项目构建0警告/错误，各890通过（原886完整保留+4原生结果语义案例），0失败/跳过，各1曲面标志smoke通过。最终两配置各55metadata零15退役工厂引用/直接导入/fixture泄漏；55锁文件与实际构建一致。qualification5443F5D6，独立接收617F3DD5，资源freshheavy0归还；Complete/Passed实际运行。清理Plan在扫描前被手动锁阻止，Verify/Apply NOT RUN/删除0/旧入口未访问。用户XAML未改/不提交。全应用/A–F/桌面/模型/推送/发布NOT RUN；SDK后续Compound等生成依赖另开范围。
+
 - 2026-10-22 [Curve104受影响应用检查点完成](NATIVE_CURVE_MIGRATION.md)：精确104.5的14包/13managed/62native独立接收；原圆弧probe拆为显式步骤，新增3消费者案例。两配置主程序与55项目构建0警告/错误、各1曲面标志回归通过；Release/Debug均883+3=886通过、0失败/跳过、own62。Debug原重启中断记录保持未知，debug-recovery1重核源码/110程序集/已完成结果后以同一完整筛选条件自然通过。最终两配置各55metadata零15工厂引用/直接导入/fixture泄漏；55锁文件同步，qualification0089C92D，资源freshheavy0显式归还，保留Complete/Passed。清理Plan实际被手动锁阻止在扫描前，Verify/Apply NOT RUN/删除0/旧入口未访问。用户XAML不改/不提交；全应用/A–F、probe完整运行、桌面/模型、推送/发布NOT RUN。SDK105退役验证已在独立范围启动。
 - Qualification closeout: all55 restored lock files in the checkout match the frozen102-003 build hashes exactly;32 changed SDK lock files are synchronized for the qualified102.3 feed. New103 SDK application adoption remains NOT RUN. The SDK independently sealed local103.2 topology retirement24165197/A0D4A8B5 and returned heavy resources with fresh0; this does not replace the app's own102.3 acceptance or full app/A–F gates.
 
