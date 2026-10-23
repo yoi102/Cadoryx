@@ -1,14 +1,15 @@
 # Compound、Loft、Pipe、Sewing 原生调用迁移
 
-2026-10-23：本轮已独立接收 SDK108.1，完成源码迁移并启动独立 G 盘应用验收。
-目前编译/测试仍在执行，不能据此宣布应用通过或退役 SDK 的四个旧工厂。
+2026-10-24：本轮已完成 SDK108.1 对应的受影响应用验收和独立接收。
 两配置主程序和55项目构建均0警告/错误，原曲面标志smoke各1项通过。
 Release/Debug各946/946全部通过、0失败/跳过，两配置case-preservation均核实原890+48原产品案例+8新增。
 两个原测试均自然exit0、TRX和模块记录保留；55锁文件已在两配置通过后同步并重新核对哈希，
-1771个现存非文档根源码输入与实际编译快照一致。最终55程序集检查、独立接收和资源归还
-仍待完成：原delivery串行入口正等待其他Direct2dCad UI测试释放全局资源，未停止其他作业。
-当前运行及源码、feed、证据仍需保留，清理尚未执行。
-公开 SDK 仍为 Preview.85，最近已接受的应用检查点仍为106.4。
+1771个现存非文档根源码输入与实际编译快照一致。最终两配置各55程序集均无19个旧工厂
+引用、直接原生导入或产品fixture泄漏。原delivery自然完成，独立接收FABA885B重新核对
+源码、锁、原案例、包字节、实际载入模块和全部终态；qualification E9DA64A4、归还302A600A，
+freshheavy0正式归还。Complete/Passed已执行；清理Plan实际在扫描前被手动锁阻挡，
+Verify/Apply NOT RUN、删除0，旧入口未访问。源码、feed、证据和受引用编译输出仍需保留。
+公开 SDK 仍为 Preview.85，最近已接受的受影响应用检查点现为108.1；这不代表全应用/A–F通过。
 
 产品代码18处 Compound 调用、12个文件现在直接执行生成器提供的
 `TopoDSCompound.Create`、`TopoDSBuilder.MakeCompound/Add`、显式别名和 `ToShape`。
@@ -43,6 +44,10 @@ Release/Debug各946/946全部通过、0失败/跳过，两配置case-preservatio
 | Debug946实际TRX | `validation1/Debug/affected.trx` / 90A79D76 |
 | 两配置构建/运行终态，非最终接收 | `validation1/terminal.json` / F17F2BDF |
 | 实际恢复并同步的55锁文件清单 | `validation1/restored-locks.json` / D548706F |
+| 最终Release/Debug各55程序集元数据 | `validation1/metadata-Release.json` / 8A6763E8；`metadata-Debug.json` / 6D76DAE2 |
+| 正式qualification/资源归还 | `.local/evidence/af-native-construction108-001/qualification.json` / E9DA64A4；`resource-return.json` / 302A600A |
+| 独立接收 | `independent-reception1.json` / FABA885B |
+| 完整串行交付终态 | `delivery1/terminal.json` / E403874B |
 
 最初 prepare 因其他项目的实际 CMake/Ninja/CL作业拒绝准入，尚未创建范围、切换依赖。
 拒绝记录保留；随后 admission1 等待空闲，实际 prepare通过并创建新范围。
