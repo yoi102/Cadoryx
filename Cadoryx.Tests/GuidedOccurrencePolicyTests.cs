@@ -118,7 +118,7 @@ public sealed class GuidedOccurrencePolicyTests
         var assets=new MemoryAssetStore();var boxes=Enumerable.Range(0,8).Select(_=>NativePrimitiveFixtures.CreateBox(1,2,3)).ToArray();
         try
         {
-            using var compound=ShapeFactory.CreateCompound(boxes);
+            using var compound=NativeConstructionFixtures.CreateCompound(boxes);
             Assert.Throws<ArgumentException>(()=>OcctGeometryBridge.StoreShapeWithOccurrences(compound,assets));Assert.Equal(0,assets.Count);
             int callbacks=0;
             using(var retained=OcctGeometryBridge.StoreShapeWithPreferredOccurrences(compound,assets,captureEvidence:_=>callbacks++))

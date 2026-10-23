@@ -49,7 +49,7 @@ public sealed class NativePresentationBoundsTests
         var assets=new MemoryAssetStore();using var files=new TestFiles();
         using(var finite=Fixture("bounded-plane"))
         using(var infinite=Fixture("shifted-plane"))
-        using(var shape=ShapeFactory.CreateCompound([finite,infinite]))
+        using(var shape=NativeConstructionFixtures.CreateCompound([finite,infinite]))
         {
             var finiteBounds=ShapePresentationBounds.Inspect(finite).FinitePart!.Value;
             byte[] before=File.ReadAllBytes(ShapeExchange.WriteBrep(shape,files.PathFor("before.brep")));

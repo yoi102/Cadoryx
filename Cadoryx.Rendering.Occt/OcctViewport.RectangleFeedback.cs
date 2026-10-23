@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using OcctSharp;
 
@@ -65,7 +66,21 @@ public sealed partial class OcctViewport
                     new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
                 edges.Add(edgeMaker.Edge());
             }
-            shape=ShapeFactory.CreateCompound(edges);presentation=viewer.Display(shape);
+            IReadOnlyList<Shape> construction108_1Inputs=edges;
+            ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+            if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+            using var construction108_1Value=TopoDSCompound.Create();
+            using var construction108_1Builder=TopoDSBuilder.Create();
+            construction108_1Builder.MakeCompound(construction108_1Value);
+            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+            foreach(var construction108_1Child in construction108_1Inputs)
+            {
+                if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+            }
+            shape=construction108_1Value.ToShape();
+            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+            presentation=viewer.Display(shape);
             presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);presentation.SetColor(new(.05,.65,.95));
             presentation.SetOverlay(true);
             // The compound contains edges only. Face selection creates no

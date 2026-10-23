@@ -21,7 +21,7 @@ if os.environ.get('CADORYX_PRIMITIVE_REQUAL_CONFIG'):
     assert config_path.is_relative_to(Path('G:/proCache/Cadoryx/persistent')) and '..' not in config_path.parts
     assert hashlib.sha256(config_path.read_bytes()).hexdigest().upper()==os.environ['CADORYX_PRIMITIVE_REQUAL_CONFIG_SHA']
     REQUAL=json.loads(config_path.read_text())
-    assert REQUAL['state'] in ('NATIVE_RETIREMENT99_APP_REQUALIFICATION', 'NATIVE_TOPOLOGY102_APP_QUALIFICATION', 'NATIVE_CURVE104_APP_QUALIFICATION','NATIVE_INTERPOLATE106_APP_QUALIFICATION')
+    assert REQUAL['state'] in ('NATIVE_RETIREMENT99_APP_REQUALIFICATION', 'NATIVE_TOPOLOGY102_APP_QUALIFICATION', 'NATIVE_CURVE104_APP_QUALIFICATION','NATIVE_INTERPOLATE106_APP_QUALIFICATION','NATIVE_CONSTRUCTION108_APP_QUALIFICATION')
     DEST=Path(REQUAL['destination'])
     assert DEST.is_relative_to(Path('G:/proCache/Cadoryx/persistent')) and '..' not in DEST.parts
 SOURCE = DEST / sys.argv[1] / 'source'
@@ -75,8 +75,8 @@ def main():
             assert name.is_relative_to(Path('Cadoryx.Tests')) and '..' not in name.parts and name.suffix=='.cs'
             assert sha(ROOT/name)==row['sha256'], 'Additional source changed'
             target=SOURCE/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
-        if REQUAL and REQUAL['state'] in ('NATIVE_TOPOLOGY102_APP_QUALIFICATION','NATIVE_CURVE104_APP_QUALIFICATION','NATIVE_INTERPOLATE106_APP_QUALIFICATION'):
-            folder={'NATIVE_CURVE104_APP_QUALIFICATION':'NativeCurveMigration','NATIVE_TOPOLOGY102_APP_QUALIFICATION':'NativeTopologyMigration','NATIVE_INTERPOLATE106_APP_QUALIFICATION':'NativeInterpolateMigration'}[REQUAL['state']]
+        if REQUAL and REQUAL['state'] in ('NATIVE_TOPOLOGY102_APP_QUALIFICATION','NATIVE_CURVE104_APP_QUALIFICATION','NATIVE_INTERPOLATE106_APP_QUALIFICATION','NATIVE_CONSTRUCTION108_APP_QUALIFICATION'):
+            folder={'NATIVE_CURVE104_APP_QUALIFICATION':'NativeCurveMigration','NATIVE_TOPOLOGY102_APP_QUALIFICATION':'NativeTopologyMigration','NATIVE_INTERPOLATE106_APP_QUALIFICATION':'NativeInterpolateMigration','NATIVE_CONSTRUCTION108_APP_QUALIFICATION':'NativeConstructionMigration'}[REQUAL['state']]
             sys.path.insert(0, str(ROOT/'tools'/folder))
             from runtime_contract import check_cases
             for row in scope['tools'] + scope['frozenTools']:
@@ -103,6 +103,11 @@ def main():
         if REQUAL:
             for key,folder in [('DOTNET_CLI_HOME','cli'),('NUGET_HTTP_CACHE_PATH','http'),('NUGET_PLUGINS_CACHE_PATH','plugins'),('NUGET_SCRATCH','scratch')]:
                 env[key]=str(DEST/'cache'/folder)
+        if REQUAL and REQUAL['state']=='NATIVE_CONSTRUCTION108_APP_QUALIFICATION':
+            expected_payload=Path(REQUAL['fromProductExpected']['path'])
+            assert expected_payload==DEST/'from-product-expected-payload.json' and sha(expected_payload)==REQUAL['fromProductExpected']['sha256']
+            env.update(CADORYX_FROM_PRODUCT_ARTIFACTS=str(attempt/'from-product'),
+                       CADORYX_FROM_PRODUCT_EXPECTED_PAYLOAD=str(expected_payload))
         common = ['--artifacts-path', str(BUILD), '--disable-build-servers',
                   '-p:RawProgramSource='+str(attempt/'RawProgram.cs')]
 
@@ -220,7 +225,7 @@ def main():
                     original=ET.parse(reference['path'])
                     expected.update(r.attrib['testName'] for r in original.findall('.//t:UnitTestResult',ns))
                 current=Counter(r.attrib['testName'] for r in trx.findall('.//t:UnitTestResult',ns))
-                if REQUAL['state'] in ('NATIVE_TOPOLOGY102_APP_QUALIFICATION','NATIVE_CURVE104_APP_QUALIFICATION','NATIVE_INTERPOLATE106_APP_QUALIFICATION'):
+                if REQUAL['state'] in ('NATIVE_TOPOLOGY102_APP_QUALIFICATION','NATIVE_CURVE104_APP_QUALIFICATION','NATIVE_INTERPOLATE106_APP_QUALIFICATION','NATIVE_CONSTRUCTION108_APP_QUALIFICATION'):
                     save(attempt/cfg/'case-preservation.json', check_cases(current, expected, REQUAL['extraRuntimeClasses']))
                 else:
                     assert current==expected and sum(current.values())==REQUAL['expectedTestsPerConfiguration']

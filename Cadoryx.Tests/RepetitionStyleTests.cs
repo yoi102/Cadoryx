@@ -60,7 +60,7 @@ public sealed class RepetitionStyleTests
         {
             using var first=NativePrimitiveFixtures.CreateBox(4,3,2);using var second=NativePrimitiveFixtures.CreateBox(2,2,3);
             using var placement=GpTrsf.Create(12,0,0);using var moved=second.Transformed(placement);
-            return ShapeFactory.CreateCompound([first,moved]);
+            return NativeConstructionFixtures.CreateCompound([first,moved]);
         }
         internal RepetitionRecipe Layout(RepetitionKind kind=RepetitionKind.Linear,bool include=true,RepetitionOutput output=RepetitionOutput.Compound,
             RepetitionStylePolicy policy=RepetitionStylePolicy.VerifiedInheritance)

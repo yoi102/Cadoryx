@@ -19,13 +19,13 @@ internal static class MulticopyHistoryCapabilityProbe
         Probe("locked-public-contract-inventory",()=>new{
             assembly=modeling.FullName,transformAvailable,compoundAvailable,
             shapeTransformReturn=typeof(Shape).GetMethod("Transformed",[typeof(GpTrsf)])!.ReturnType.FullName,
-            compoundReturn=typeof(ShapeFactory).GetMethod("CreateCompound")!.ReturnType.FullName,
+            compoundReturn=typeof(OcctSharp.OwnedValues.TopoDSCompound).GetMethod("ToShape")!.ReturnType.FullName,
             limitation="Shape-only transforms and compounds do not publish complete source/result correspondence. CopyTransformedDefinition publishes a label, not full topology history."});
         foreach(bool reflected in new[]{false,true})Probe("actual-compound-membership-"+(reflected?"reflection":"rigid"),()=>
         {
             using var source=NativePrimitiveFixtures.CreateBox(4,3,2);using var before=RepairSnapshot.Create(source);
             using var native=reflected?GpTrsf.CreatePlaneMirror(0,0,0,0,0,1):GpTrsf.Create(7,0,0);
-            using var copy=source.Transformed(native);using var compound=ShapeFactory.CreateCompound([source,copy]);
+            using var copy=source.Transformed(native);using var compound=NativeConstructionFixtures.CreateCompound([source,copy]);
             using var map=RepairSnapshot.Create(compound);var members=new HashSet<int>();int independentCopiesRejected=0;
             foreach(var kind in new[]{ShapeKind.Face,ShapeKind.Edge,ShapeKind.Vertex})
             {

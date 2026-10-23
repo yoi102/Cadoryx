@@ -62,3 +62,50 @@ internal static class NativeTopologyFixtures
         return maker.Edge();
     }
 }
+
+// Positive test/diagnostic construction setup only. Never linked into products.
+internal static class NativeConstructionFixtures
+{
+    internal static Shape CreateCompound(IReadOnlyList<Shape> shapes)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        if(shapes.Count==0)throw new ArgumentException("A compound requires at least one shape.",nameof(shapes));
+        using var value=TopoDSCompound.Create();using var builder=TopoDSBuilder.Create();
+        builder.MakeCompound(value);using var alias=value.AsTopoDSShape();
+        foreach(var shape in shapes)builder.Add(alias,shape);
+        return value.ToShape();
+    }
+    internal static Shape CreateLoft(IReadOnlyList<Shape> sections,bool makeSolid=false,bool ruled=false,double tolerance=1e-6)
+    {
+        ArgumentNullException.ThrowIfNull(sections);
+        if(sections.Count<2)throw new ArgumentException("A loft requires at least two sections.",nameof(sections));
+        using var loft=BRepOffsetAPIThruSections.Create(makeSolid,ruled,tolerance);
+        loft.CheckCompatibility(true);
+        for(int i=0;i<sections.Count;i++)
+        {
+            if(sections[i].Kind==ShapeKind.Vertex&&(i==0||i==sections.Count-1))loft.AddVertex(sections[i]);
+            else loft.AddWire(sections[i]);
+        }
+        using var progress=MessageProgressRange.Create();loft.Build(progress);
+        if(!loft.IsDone())throw new InvalidOperationException("Diagnostic loft did not complete.");
+        return loft.Shape();
+    }
+    internal static Shape CreatePipe(Shape spine,Shape profile)
+    {
+        using var pipe=BRepOffsetAPIMakePipe.Create(spine,profile);
+        using var progress=MessageProgressRange.Create();pipe.Build(progress);
+        if(!pipe.IsDone())throw new InvalidOperationException("Diagnostic pipe did not complete.");
+        return pipe.Shape();
+    }
+    internal static Shape Sew(IReadOnlyList<Shape> shapes,double tolerance=1e-6)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        if(shapes.Count==0)throw new ArgumentException("Sewing requires at least one shape.",nameof(shapes));
+        using var sewing=BRepBuilderAPISewing.Create(tolerance,true,true,true,false);
+        foreach(var shape in shapes)sewing.Add(shape);
+        using var progress=MessageProgressRange.Create();sewing.Perform(progress);
+        var result=sewing.SewedShape();
+        if(result.IsNull){result.Dispose();throw new InvalidOperationException("Diagnostic sewing produced a null result.");}
+        return result;
+    }
+}

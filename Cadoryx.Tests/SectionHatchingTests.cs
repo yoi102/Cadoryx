@@ -163,7 +163,7 @@ public sealed class SectionHatchingTests
         using var box=NativePrimitiveFixtures.CreateBox(10,10,10);
         using var sheetWire=NativeTopologyFixtures.CreatePolygonWire([new(20,0,0),new(20,10,0),new(20,10,10),new(20,0,10)],true);
         using var sheet=NativeTopologyFixtures.CreatePlanarFace(sheetWire);
-        using var mixed=ShapeFactory.CreateCompound([box,sheet]);using var stored=OcctGeometryBridge.StoreShape(mixed,assets);
+        using var mixed=NativeConstructionFixtures.CreateCompound([box,sheet]);using var stored=OcctGeometryBridge.StoreShape(mixed,assets);
         var input=new GeometryInstance(new(DocumentId.New(),[ComponentSlotId.New()]),BodyId.New(),stored.Geometry,RigidTransform3d.Identity);
         var result=await kernel.ProjectAsync([input],DrawingViewKind.Section,Vector3d.UnitZ,5,assets);
         var hatches=result.Strokes.Where(s=>s.Kind==DrawingLineKind.SectionHatch).ToArray();Assert.NotEmpty(hatches);

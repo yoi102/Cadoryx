@@ -85,8 +85,8 @@ public sealed class SerializedGeometryOccurrenceTests
     public void SharedNativeSolidThroughTwoParentsRejectsShapeOnlyResolutionButKeepsExplicitPaths()
     {
         var assets=new MemoryAssetStore();using var box=NativePrimitiveFixtures.CreateBox(1,2,3);
-        using var first=ShapeFactory.CreateCompound([box]);using var second=ShapeFactory.CreateCompound([box]);
-        using var compound=ShapeFactory.CreateCompound([first,second]);
+        using var first=NativeConstructionFixtures.CreateCompound([box]);using var second=NativeConstructionFixtures.CreateCompound([box]);
+        using var compound=NativeConstructionFixtures.CreateCompound([first,second]);
         using(var stored=OcctGeometryBridge.StoreShapeWithOccurrences(compound,assets))
         using(var graph=OcctGeometryBridge.ReadOccurrenceShape(stored.Geometry,assets))
         {
@@ -230,7 +230,7 @@ public sealed class SerializedGeometryOccurrenceTests
         var boxes=Enumerable.Range(0,8).Select(_=>NativePrimitiveFixtures.CreateBox(1,2,3)).ToArray();
         try
         {
-            using var compound=ShapeFactory.CreateCompound(boxes);
+            using var compound=NativeConstructionFixtures.CreateCompound(boxes);
             Assert.Throws<ArgumentException>(()=>OcctGeometryBridge.StoreShapeWithOccurrences(compound,assets));Assert.Equal(0,assets.Count);
             using(var ordinary=OcctGeometryBridge.StoreShape(compound,assets))
             {Assert.Null(ordinary.Geometry.SerializedOccurrences);Assert.InRange(Math.Abs(ordinary.Geometry.VolumeMm3-48),0,1e-7);}

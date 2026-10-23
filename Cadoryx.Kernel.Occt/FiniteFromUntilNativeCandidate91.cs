@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using OcctSharp;
 using OcctSharp.Values;
 
@@ -233,7 +234,21 @@ internal static partial class FiniteFromUntilNativeCandidate91
         var solids=shape.GetSubShapes(ShapeKind.Solid);
         try
         {
-            using var covered=ShapeFactory.CreateCompound(solids);var coverage=covered.GetTopologySummary();
+            IReadOnlyList<Shape> construction108_1Inputs=solids;
+            ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+            if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+            using var construction108_1Value=TopoDSCompound.Create();
+            using var construction108_1Builder=TopoDSBuilder.Create();
+            construction108_1Builder.MakeCompound(construction108_1Value);
+            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+            foreach(var construction108_1Child in construction108_1Inputs)
+            {
+                if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+            }
+            using var covered=construction108_1Value.ToShape();
+            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+            var coverage=covered.GetTopologySummary();
             if(summary.UniqueCounts with{CompoundCount=0}!=coverage.UniqueCounts with{CompoundCount=0}||
                 summary.OccurrenceCounts with{CompoundCount=0}!=coverage.OccurrenceCounts with{CompoundCount=0})
                 throw new InvalidDataException("Native material has loose or repeated topology outside its complete solids.");

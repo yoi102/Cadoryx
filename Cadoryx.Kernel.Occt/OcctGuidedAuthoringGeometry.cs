@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using OcctSharp;
@@ -183,7 +184,20 @@ public sealed partial class OcctGeometryKernel
                 try
                 {
                     foreach(var island in profile.Islands)pieces.Add(Region(island.Profile));
-                    var composed=ShapeFactory.CreateCompound(pieces);
+                    IReadOnlyList<Shape> construction108_1Inputs=pieces;
+                    ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+                    if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                    using var construction108_1Value=TopoDSCompound.Create();
+                    using var construction108_1Builder=TopoDSBuilder.Create();
+                    construction108_1Builder.MakeCompound(construction108_1Value);
+                    using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                    foreach(var construction108_1Child in construction108_1Inputs)
+                    {
+                        if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                        construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+                    }
+                    var composed=construction108_1Value.ToShape();
+                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                     try{RequireOutput(composed,recipe.Output,token);recorder?.Record(GuidedModelingOperation.Compound,"sweep-islands",null,null,pieces,composed);return composed;}catch{composed.Dispose();throw;}
                 }
                 finally{foreach(var piece in pieces.Skip(1))piece.Dispose();current.Dispose();}
@@ -271,8 +285,36 @@ public sealed partial class OcctGeometryKernel
                         wires.Add(SectionWire(channel.Profiles[i],recipe.Stations[i],token));
                         faces.Add(AuthoringPlaced(OcctSketchProfileGeometry.CreateFace(channel.Profiles[i],false),recipe.Stations[i]));
                     }
-                    using var filledSections=ShapeFactory.CreateCompound(faces);RequireClear(filledSections,token);
-                    using var input=ShapeFactory.CreateCompound(wires);RequireClear(input,token);
+                    IReadOnlyList<Shape> construction108_2Inputs=faces;
+                    ArgumentNullException.ThrowIfNull(construction108_2Inputs);
+                    if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                    using var construction108_2Value=TopoDSCompound.Create();
+                    using var construction108_2Builder=TopoDSBuilder.Create();
+                    construction108_2Builder.MakeCompound(construction108_2Value);
+                    using var construction108_2Alias=construction108_2Value.AsTopoDSShape();
+                    foreach(var construction108_2Child in construction108_2Inputs)
+                    {
+                        if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                        construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
+                    }
+                    using var filledSections=construction108_2Value.ToShape();
+                    construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
+                    RequireClear(filledSections,token);
+                    IReadOnlyList<Shape> construction108_3Inputs=wires;
+                    ArgumentNullException.ThrowIfNull(construction108_3Inputs);
+                    if(construction108_3Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                    using var construction108_3Value=TopoDSCompound.Create();
+                    using var construction108_3Builder=TopoDSBuilder.Create();
+                    construction108_3Builder.MakeCompound(construction108_3Value);
+                    using var construction108_3Alias=construction108_3Value.AsTopoDSShape();
+                    foreach(var construction108_3Child in construction108_3Inputs)
+                    {
+                        if(construction108_3Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                        construction108_3Builder.Add(construction108_3Alias,construction108_3Child);
+                    }
+                    using var input=construction108_3Value.ToShape();
+                    construction108_3Alias.Dispose();construction108_3Value.Dispose();construction108_3Builder.Dispose();
+                    RequireClear(input,token);
                     if(IsPrismLoftChannel(recipe,channel))
                     {
                         // Equal directed profiles in equally oriented planes have exact
@@ -311,7 +353,21 @@ public sealed partial class OcctGeometryKernel
                 var siblings=group.ToArray();
                 for(int i=0;i<siblings.Length;i++)for(int j=0;j<i;j++)
                 {
-                    using var pair=ShapeFactory.CreateCompound([built[siblings[i].Id],built[siblings[j].Id]]);RequireClear(pair,token);
+                    IReadOnlyList<Shape> construction108_4Inputs=[built[siblings[i].Id],built[siblings[j].Id]];
+                    ArgumentNullException.ThrowIfNull(construction108_4Inputs);
+                    if(construction108_4Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                    using var construction108_4Value=TopoDSCompound.Create();
+                    using var construction108_4Builder=TopoDSBuilder.Create();
+                    construction108_4Builder.MakeCompound(construction108_4Value);
+                    using var construction108_4Alias=construction108_4Value.AsTopoDSShape();
+                    foreach(var construction108_4Child in construction108_4Inputs)
+                    {
+                        if(construction108_4Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                        construction108_4Builder.Add(construction108_4Alias,construction108_4Child);
+                    }
+                    using var pair=construction108_4Value.ToShape();
+                    construction108_4Alias.Dispose();construction108_4Value.Dispose();construction108_4Builder.Dispose();
+                    RequireClear(pair,token);
                 }
             }
             Shape Compose(Guid id)

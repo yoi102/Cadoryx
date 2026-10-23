@@ -125,7 +125,7 @@ public sealed class TopologyReferenceTests
         await using var session=new CadDocumentSession(Cadoryx.Db.DocumentSnapshot.Create("Topology"),assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Box"));var f=session.Snapshot.Features.Values.Single();
         var r=TopologyReference.Box(session.Snapshot,f.Id,BoxBoundary.XMin);
-        using var a=NativePrimitiveFixtures.CreateBox(10,20,30);using var b=NativePrimitiveFixtures.CreateBox(10,20,30);using var duplicate=ShapeFactory.CreateCompound([a,b]);
+        using var a=NativePrimitiveFixtures.CreateBox(10,20,30);using var b=NativePrimitiveFixtures.CreateBox(10,20,30);using var duplicate=NativeConstructionFixtures.CreateCompound([a,b]);
         using var duplicated=OcctGeometryBridge.StoreShape(duplicate,assets);
         var snapshot=session.Snapshot with{Features=session.Snapshot.Features.SetItem(f.Id,f with{Result=duplicated.Geometry})};
         var result=await kernel.ResolveAsync(snapshot,r,assets);Assert.Equal(TopologyResolutionStatus.Ambiguous,result.Status);Assert.Equal(2,result.CandidateCount);Assert.Null(result.Target);

@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using OcctSharp;
 
@@ -37,7 +38,26 @@ public sealed partial class OcctGeometryKernel
                 pieces.Add(face.Extrude(direction));
                 foreach(var island in material.Islands)pieces.Add(Build(island.Profile));
                 token.ThrowIfCancellationRequested();
-                var result=pieces.Count==1?pieces[0].Clone():ShapeFactory.CreateCompound(pieces);
+                Shape construction108_1Result;
+                if(pieces.Count==1)construction108_1Result=pieces[0].Clone();
+                else
+                {
+                    IReadOnlyList<Shape> construction108_1Inputs=pieces;
+                    ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+                    if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                    using var construction108_1Value=TopoDSCompound.Create();
+                    using var construction108_1Builder=TopoDSBuilder.Create();
+                    construction108_1Builder.MakeCompound(construction108_1Value);
+                    using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                    foreach(var construction108_1Child in construction108_1Inputs)
+                    {
+                        if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                        construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+                    }
+                    construction108_1Result=construction108_1Value.ToShape();
+                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                }
+                var result=construction108_1Result;
                 try{RequireClear(result,token);return result;}
                 catch{result.Dispose();throw;}
             }

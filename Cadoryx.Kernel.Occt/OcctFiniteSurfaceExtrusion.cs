@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -95,7 +96,26 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             {
                 var starts=shortFaces.Where(f=>FiniteSurfaceIsProfilePlane(f,recipe.Placement,0)).ToArray();
                 if(starts.Length==0)throw new CadValidationException("No complete exact starting profile was found.");
-                using var profile=starts.Length==1?starts[0].Clone():ShapeFactory.CreateCompound(starts);
+                Shape construction108_1Result;
+                if(starts.Length==1)construction108_1Result=starts[0].Clone();
+                else
+                {
+                    IReadOnlyList<Shape> construction108_1Inputs=starts;
+                    ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+                    if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                    using var construction108_1Value=TopoDSCompound.Create();
+                    using var construction108_1Builder=TopoDSBuilder.Create();
+                    construction108_1Builder.MakeCompound(construction108_1Value);
+                    using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                    foreach(var construction108_1Child in construction108_1Inputs)
+                    {
+                        if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                        construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+                    }
+                    construction108_1Result=construction108_1Value.ToShape();
+                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                }
+                using var profile=construction108_1Result;
                 double area=FiniteSurfaceArea(profile);
                 if(Math.Abs(area-FiniteSurfaceMeasure(shortPrism,InspectionPropertyKind.Volume))>Math.Max(1e-7,area*1e-9))
                     throw new CadValidationException($"Starting material faces do not account for the complete exact unit prism, including every hole and island: area={area:R}, volume={FiniteSurfaceMeasure(shortPrism,InspectionPropertyKind.Volume):R}, starts={starts.Length}.");

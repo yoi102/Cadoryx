@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
@@ -230,7 +231,20 @@ public sealed partial class OcctViewport : ICadViewport
                     new OcctSharp.Point3d(c.X,c.Y,c.Z),new OcctSharp.Point3d(d.X,d.Y,d.Z));
                 lines.Add(secondMaker.Edge());
             }
-            workGridShape=ShapeFactory.CreateCompound(lines);
+            IReadOnlyList<Shape> construction108_1Inputs=lines;
+            ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+            if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+            using var construction108_1Value=TopoDSCompound.Create();
+            using var construction108_1Builder=TopoDSBuilder.Create();
+            construction108_1Builder.MakeCompound(construction108_1Value);
+            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+            foreach(var construction108_1Child in construction108_1Inputs)
+            {
+                if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+            }
+            workGridShape=construction108_1Value.ToShape();
+            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
             gridDisplaySpacingMm=spacing;
             ShowWorkGrid();
         }
@@ -281,7 +295,20 @@ public sealed partial class OcctViewport : ICadViewport
                         edges.Add(Edge(Along(size),Along(size-wing)+Wing(wing*0.55)));
                         edges.Add(Edge(Along(size),Along(size-wing)-Wing(wing*0.55)));
                     }
-                    var shape=ShapeFactory.CreateCompound(edges);
+                    IReadOnlyList<Shape> construction108_2Inputs=edges;
+                    ArgumentNullException.ThrowIfNull(construction108_2Inputs);
+                    if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                    using var construction108_2Value=TopoDSCompound.Create();
+                    using var construction108_2Builder=TopoDSBuilder.Create();
+                    construction108_2Builder.MakeCompound(construction108_2Value);
+                    using var construction108_2Alias=construction108_2Value.AsTopoDSShape();
+                    foreach(var construction108_2Child in construction108_2Inputs)
+                    {
+                        if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                        construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
+                    }
+                    var shape=construction108_2Value.ToShape();
+                    construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
                     var color=settings.Style switch
                     {
                         DocumentOriginStyle.ColorAxes=>axis switch

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Output,[switch]$IncludeTorusWedge,[switch]$IncludeTopologyFactories,[switch]$IncludeCurveFactories)
+param([Parameter(Mandatory)][string]$Manifest,[Parameter(Mandatory)][string]$Output,[switch]$IncludeTorusWedge,[switch]$IncludeTopologyFactories,[switch]$IncludeCurveFactories,[switch]$IncludeConstructionFactories)
 $ErrorActionPreference='Stop'
 if(Test-Path -LiteralPath $Output){throw 'Preserve compiled audit output'}
 if(![IO.Path]::GetFullPath($Output).StartsWith('G:\proCache\Cadoryx\persistent\',[StringComparison]::OrdinalIgnoreCase)){throw 'Owned persistent G output required'}
@@ -17,16 +17,17 @@ using System.Security.Cryptography;
 using System.Text.Json;
 public static class PrimitiveConsumerAudit
 {
-    public static string Inspect(string[] files,bool includeTorusWedge,bool includeTopology,bool includeCurves)
+    public static string Inspect(string[] files,bool includeTorusWedge,bool includeTopology,bool includeCurves,bool includeConstruction)
     {
         var rows=new List<object>();
         var old=new List<object>();
         var imports=new List<object>();
         var leakedFixtures=new List<string>();
         var retired=new HashSet<string>(StringComparer.Ordinal){"CreateBox","CreateSphere","CreateCylinder","CreateCone"};
-        if(includeTorusWedge||includeTopology||includeCurves)retired.UnionWith(new[]{"CreateTorus","CreateWedge"});
-        if(includeTopology||includeCurves)retired.UnionWith(new[]{"CreateEdge","CreateWire","CreatePolygonWire","CreatePlanarFace","CreateCircleEdge","CreateEllipseEdge"});
-        if(includeCurves)retired.UnionWith(new[]{"CreateArcEdge","CreateBezierEdge","CreateInterpolatedEdge"});
+        if(includeTorusWedge||includeTopology||includeCurves||includeConstruction)retired.UnionWith(new[]{"CreateTorus","CreateWedge"});
+        if(includeTopology||includeCurves||includeConstruction)retired.UnionWith(new[]{"CreateEdge","CreateWire","CreatePolygonWire","CreatePlanarFace","CreateCircleEdge","CreateEllipseEdge"});
+        if(includeCurves||includeConstruction)retired.UnionWith(new[]{"CreateArcEdge","CreateBezierEdge","CreateInterpolatedEdge"});
+        if(includeConstruction)retired.UnionWith(new[]{"CreateCompound","CreateLoft","CreatePipe","Sew"});
         foreach(var file in files)
         {
             using var stream=File.OpenRead(file);
@@ -56,7 +57,7 @@ public static class PrimitiveConsumerAudit
                 {
                     var type=reader.GetTypeDefinition(handle);
                     var name=reader.GetString(type.Name);
-                    if(name=="NativePrimitiveFixtures"||name=="NativeTopologyFixtures")leakedFixtures.Add(file);
+                    if(name=="NativePrimitiveFixtures"||name=="NativeTopologyFixtures"||name=="NativeConstructionFixtures")leakedFixtures.Add(file);
                 }
             rows.Add(new {assembly,file,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))});
         }
@@ -68,11 +69,12 @@ public static class PrimitiveConsumerAudit
 '@
 $files=[string[]]@(Get-Content -LiteralPath $Manifest -Raw|ConvertFrom-Json)
 if($files.Count -ne 55){throw 'Exact55 primary assembly paths required'}
-$text=[PrimitiveConsumerAudit]::Inspect($files,[bool]$IncludeTorusWedge,[bool]$IncludeTopologyFactories,[bool]$IncludeCurveFactories)
+$text=[PrimitiveConsumerAudit]::Inspect($files,[bool]$IncludeTorusWedge,[bool]$IncludeTopologyFactories,[bool]$IncludeCurveFactories,[bool]$IncludeConstructionFactories)
 [IO.File]::WriteAllText($Output,$text)
 $result=$text|ConvertFrom-Json
 if($result.retiredFactoryReferences.Count -or $result.directOcctImports.Count -or $result.productFixtureLeaks.Count){throw 'Compiled consumer still references retired factories/imports or leaks test fixture'}
-if($IncludeCurveFactories){'PASS55 primary assemblies: zero retired15 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
+if($IncludeConstructionFactories){'PASS55 primary assemblies: zero targeted19 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
+elseif($IncludeCurveFactories){'PASS55 primary assemblies: zero retired15 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
 elseif($IncludeTopologyFactories){'PASS55 primary assemblies: zero retired12 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
 elseif($IncludeTorusWedge){'PASS55 primary assemblies: zero retired6 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}
 else{'PASS55 primary assemblies: zero retired4 references, zero OCCT imports, zero product fixture leaks; no SDK/native load'}

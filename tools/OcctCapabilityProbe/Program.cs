@@ -251,7 +251,7 @@ Probe("styled-mirror-step-roundtrip",()=>
 {
     string path=Path.Combine(output,"styled-mirror.step");
     using var source=NativePrimitiveFixtures.CreateBox(2,3,4);using var mirror=GpTrsf.CreatePlaneMirror(5,0,0,1,0,0);
-    using var reflected=source.Transformed(mirror);using var compound=ShapeFactory.CreateCompound([source,reflected]);
+    using var reflected=source.Transformed(mirror);using var compound=NativeConstructionFixtures.CreateCompound([source,reflected]);
     using(var document=XdeDocument.Create())
     {
         using(var edit=document.BeginTransaction("Mirror"))
@@ -588,7 +588,7 @@ Probe("quadratic-bezier-and-island-compound",()=>
         SketchCurve2d.Segment(new(x1,y1),new(x0,y1)),SketchCurve2d.Segment(new(x0,y1),new(x0,y0))],true);
     using var ring=SketchProfile2d.Create(Rect(0,0,20,20),[Rect(6,6,10,10)]).Extrude(SketchPlane.XY,5);
     using var island=SketchProfile2d.Create(Rect(7,7,9,9)).Extrude(SketchPlane.XY,5);
-    using var compound=ShapeFactory.CreateCompound([ring,island]);
+    using var compound=NativeConstructionFixtures.CreateCompound([ring,island]);
     double volume=Volume(compound);Near(volume,1940,0.02);
     return new{bezierVolume=Volume(bezierSolid),compoundVolume=volume};
 });
@@ -776,16 +776,16 @@ Probe("loft-sweep-sew",()=>
 {
     using var lower=NativeTopologyFixtures.CreatePolygonWire([new(-1,-1,0),new(1,-1,0),new(1,1,0),new(-1,1,0)],true);
     using var upper=NativeTopologyFixtures.CreatePolygonWire([new(-2,-2,5),new(2,-2,5),new(2,2,5),new(-2,2,5)],true);
-    using var loft=ShapeFactory.CreateLoft([lower,upper],makeSolid:true,ruled:true);Near(Volume(loft),140.0/3);
+    using var loft=NativeConstructionFixtures.CreateLoft([lower,upper],makeSolid:true,ruled:true);Near(Volume(loft),140.0/3);
     using var spine=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(0,0,5)]);using var face=NativeTopologyFixtures.CreatePlanarFace(lower);
-    using var pipe=ShapeFactory.CreatePipe(spine,face);Near(Volume(pipe),20);
-    var faces=pipe.GetFaces();try{using var sewn=ShapeFactory.Sew(faces);Require(sewn.IsValid&&sewn.CountSubShapes(ShapeKind.Face)>=6,"Sewing lost faces.");}
+    using var pipe=NativeConstructionFixtures.CreatePipe(spine,face);Near(Volume(pipe),20);
+    var faces=pipe.GetFaces();try{using var sewn=NativeConstructionFixtures.Sew(faces);Require(sewn.IsValid&&sewn.CountSubShapes(ShapeKind.Face)>=6,"Sewing lost faces.");}
     finally{foreach(var f in faces)f.Dispose();}return new{loftVolume=Volume(loft),sweepVolume=Volume(pipe)};
 });
 Probe("brep-validity-is-not-global-interference",()=>
 {
     using var a=NativePrimitiveFixtures.CreateBox(2,2,2);using var t=GpTrsf.Create(1,0,0);using var b=a.Transformed(t);
-    using var overlapping=ShapeFactory.CreateCompound([a,b]);
+    using var overlapping=NativeConstructionFixtures.CreateCompound([a,b]);
     Require(overlapping.IsValid&&overlapping.GetValidationReport(geometryChecks:true,exact:true).IsValid,
         "Counterexample changed: preserve actual local BRep validation semantics.");
     using var overlap=a.Common(b);Near(Volume(overlap),4);
@@ -795,7 +795,7 @@ Probe("copied-native-self-interference",()=>
 {
     using var a=NativePrimitiveFixtures.CreateBox(2,2,2);using var before=RepairSnapshot.Create(a);
     Require(a.GetSelfInterferenceReport().IsClear,"Valid solid rejected by interference check.");
-    using var t=GpTrsf.Create(1,0,0);using var b=a.Transformed(t);using var overlapping=ShapeFactory.CreateCompound([a,b]);
+    using var t=GpTrsf.Create(1,0,0);using var b=a.Transformed(t);using var overlapping=NativeConstructionFixtures.CreateCompound([a,b]);
     var report=overlapping.GetSelfInterferenceReport();
     Require(!report.IsClear&&report.SelfInterferenceFaultCount>0,"Compound overlap was missed.");
     using var crossing=NativeTopologyFixtures.CreatePolygonWire([new(-2,0,0),new(2,0,0),new(0,-2,0),new(0,2,0)]);

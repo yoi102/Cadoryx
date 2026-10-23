@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -50,7 +51,20 @@ public sealed partial class OcctGeometryKernel
                     boundaryMaker.Close();using var wire=boundaryMaker.Wire();
                     using var planeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
                     using var plane=planeMaker.Face();
-                    using var material=ShapeFactory.CreateCompound(solids);
+                    IReadOnlyList<Shape> construction108_1Inputs=solids;
+                    ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+                    if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                    using var construction108_1Value=TopoDSCompound.Create();
+                    using var construction108_1Builder=TopoDSBuilder.Create();
+                    construction108_1Builder.MakeCompound(construction108_1Value);
+                    using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                    foreach(var construction108_1Child in construction108_1Inputs)
+                    {
+                        if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                        construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+                    }
+                    using var material=construction108_1Value.ToShape();
+                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                     using var region=material.Common(plane);
                     if(region.GetTopologySummary().UniqueCounts.FaceCount==0)continue;
                     if(!region.IsValid)throw new CadValidationException("Section material region has invalid topology.");
@@ -75,7 +89,20 @@ public sealed partial class OcctGeometryKernel
                             hatchLines.Add(hatchEdgeMaker.Edge());
                         }
                         if(hatchLines.Count==0)continue;
-                        using var candidates=ShapeFactory.CreateCompound(hatchLines);
+                        IReadOnlyList<Shape> construction108_2Inputs=hatchLines;
+                        ArgumentNullException.ThrowIfNull(construction108_2Inputs);
+                        if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                        using var construction108_2Value=TopoDSCompound.Create();
+                        using var construction108_2Builder=TopoDSBuilder.Create();
+                        construction108_2Builder.MakeCompound(construction108_2Value);
+                        using var construction108_2Alias=construction108_2Value.AsTopoDSShape();
+                        foreach(var construction108_2Child in construction108_2Inputs)
+                        {
+                            if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                            construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
+                        }
+                        using var candidates=construction108_2Value.ToShape();
+                        construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
                         using var clipped=region.Common(candidates);
                         foreach(var line in TechnicalDrawing.CopyPolylines(clipped,2))
                         {

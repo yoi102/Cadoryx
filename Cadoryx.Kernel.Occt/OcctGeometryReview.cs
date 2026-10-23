@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -42,7 +43,21 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     if(cap&&input.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Section faces require a single closed solid body.");
                     curves.Add(cap?shape.Common(face):shape.Section(face));
                 }
-                token.ThrowIfCancellationRequested();using var result=ShapeFactory.CreateCompound(curves);
+                token.ThrowIfCancellationRequested();
+                IReadOnlyList<Shape> construction108_1Inputs=curves;
+                ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+                if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                using var construction108_1Value=TopoDSCompound.Create();
+                using var construction108_1Builder=TopoDSBuilder.Create();
+                construction108_1Builder.MakeCompound(construction108_1Value);
+                using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                foreach(var construction108_1Child in construction108_1Inputs)
+                {
+                    if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                    construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+                }
+                using var result=construction108_1Value.ToShape();
+                construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                 return OcctGeometryBridge.StoreShape(result,assets);
             }
             finally{foreach(var curve in curves)curve.Dispose();}

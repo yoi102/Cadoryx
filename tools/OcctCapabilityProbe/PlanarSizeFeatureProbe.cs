@@ -124,7 +124,7 @@ internal static class PlanarSizeFeatureProbe
                     bool rejected=false;try{NativePlanarSizeInspector.InspectPrism(box,sample.First,sample.Second);}catch(InvalidOperationException){rejected=true;}
                     Require(rejected,"Invalid explicit face pair was accepted.");results.Add(new{name=sample.Name,passed=true,rejected=true});
                 }
-                using var other=NativePrimitiveFixtures.CreateBox(2,2,2);using var compound=ShapeFactory.CreateCompound([box,other]);
+                using var other=NativePrimitiveFixtures.CreateBox(2,2,2);using var compound=NativeConstructionFixtures.CreateCompound([box,other]);
                 bool compoundRejected=false;try{NativePlanarSizeInspector.InspectPrism(compound,caps[0],caps[1]);}catch(InvalidOperationException){compoundRejected=true;}
                 Require(compoundRejected,"Two solids were accepted as one size feature.");results.Add(new{name="multiple-solids",passed=true,rejected=true});
             }

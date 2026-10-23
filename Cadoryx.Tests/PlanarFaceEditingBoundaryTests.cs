@@ -18,7 +18,7 @@ public sealed partial class PlanarFaceEditingTests
             var faces=extra.GetFaces();var vertices=edge.GetSubShapes(ShapeKind.Vertex);
             try
             {
-                using var compound=ShapeFactory.CreateCompound([box,kind switch{"edge"=>edge,"vertex"=>vertices[0],"face"=>faces[0],"duplicate"=>box,_=>extra}]);
+                using var compound=NativeConstructionFixtures.CreateCompound([box,kind switch{"edge"=>edge,"vertex"=>vertices[0],"face"=>faces[0],"duplicate"=>box,_=>extra}]);
                 using var stored=OcctGeometryBridge.StoreShape(compound,assets);using var source=OcctGeometryBridge.ReadShape(stored.Geometry,assets);using var map=RepairSnapshot.Create(source);
                 var slot=map.Topology.First(t=>t.Kind==ShapeKind.Face);var geometry=stored.Geometry with{Kind=BodyKind.Solid};
                 var face=new ExactTopologySelection(DocumentId.New(),FeatureId.New(),geometry.Revision,geometry.AssetId,map.Fingerprint,slot.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);int count=assets.Count;

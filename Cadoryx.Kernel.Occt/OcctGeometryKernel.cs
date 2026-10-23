@@ -1,3 +1,4 @@
+using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text.Json;
@@ -193,7 +194,20 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             {
                                 pieces.Add(Create(new ExtrudeRecipe(island.Profile,e.Distance,RigidTransform3d.Identity),assets,token,canonicalExpressions));
                             }
-                            using var compound=ShapeFactory.CreateCompound(pieces);
+                            IReadOnlyList<Shape> construction108_1Inputs=pieces;
+                            ArgumentNullException.ThrowIfNull(construction108_1Inputs);
+                            if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+                            using var construction108_1Value=TopoDSCompound.Create();
+                            using var construction108_1Builder=TopoDSBuilder.Create();
+                            construction108_1Builder.MakeCompound(construction108_1Value);
+                            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                            foreach(var construction108_1Child in construction108_1Inputs)
+                            {
+                                if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                                construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
+                            }
+                            using var compound=construction108_1Value.ToShape();
+                            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                             return Place(compound,e.Placement);
                         }
                         finally{foreach(var piece in pieces)piece.Dispose();}
@@ -434,7 +448,20 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 }
             }
             if(shapes.Count==0)throw new CadValidationException("There is no geometry to export.");
-            using var compound=ShapeFactory.CreateCompound(shapes);
+            IReadOnlyList<Shape> construction108_2Inputs=shapes;
+            ArgumentNullException.ThrowIfNull(construction108_2Inputs);
+            if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
+            using var construction108_2Value=TopoDSCompound.Create();
+            using var construction108_2Builder=TopoDSBuilder.Create();
+            construction108_2Builder.MakeCompound(construction108_2Value);
+            using var construction108_2Alias=construction108_2Value.AsTopoDSShape();
+            foreach(var construction108_2Child in construction108_2Inputs)
+            {
+                if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
+                construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
+            }
+            using var compound=construction108_2Value.ToShape();
+            construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
             ShapeExchange.WriteStl(compound,temp,new StlWriteOptions(options.LinearDeflectionMm,options.AngularDeflectionRad,options.BinaryStl));
             token.ThrowIfCancellationRequested();File.Move(temp,full,true);
             var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();

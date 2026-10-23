@@ -237,7 +237,7 @@ public sealed class SolidOffsetTests
             var faces=extraBox.GetFaces();var vertices=edge.GetSubShapes(ShapeKind.Vertex);
             try
             {
-                using var compound=ShapeFactory.CreateCompound([box,kind switch{"edge"=>edge,"vertex"=>vertices[0],"face"=>faces[0],"duplicate"=>box,_=>extraBox}]);
+                using var compound=NativeConstructionFixtures.CreateCompound([box,kind switch{"edge"=>edge,"vertex"=>vertices[0],"face"=>faces[0],"duplicate"=>box,_=>extraBox}]);
                 using var stored=OcctGeometryBridge.StoreShape(compound,assets);int count=assets.Count;
                 await Assert.ThrowsAsync<CadValidationException>(()=>kernel.EvaluateAsync(new SolidOffsetRecipe(stored.Geometry with{Kind=BodyKind.Solid},-.2),assets));
                 Assert.Equal(count,assets.Count);

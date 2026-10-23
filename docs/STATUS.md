@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-10-23 [Construction108受影响构建/运行通过，最终接收等待资源](NATIVE_CONSTRUCTION_MIGRATION.md)：精确SDK108.1的14包/13managed/62native独立接收FDA7802B；12产品文件18个Compound调用展开为显式生成原生步骤，14测试/诊断文件23调用保持原参数/断言，fixture仅编入诊断，反射返回类型改为原生快照。14工具测试及Python/PS语法通过。初始外部资源准入拒绝保留，admission1随后fresh0/prepare通过，DirectPhysical/Pinned af-native-construction108-001进入验收。55项目恢复及两配置主程序/55项目构建均0警告/错误，两配置原曲面标志smoke各1项通过。Release和Debug各946/946 PASS、0失败/跳过，各保留原890+48原产品生命周期+8新增；两原测试自然exit0/TRX和case-preservation保留。55锁文件已在两配置通过后同步且逐项哈希一致，1771个现存非文档根源码输入与实际编译快照一致。最终两配置19目标成员metadata、独立接收、资源归还及清理仍等待其他Direct2dCad UI测试释放全局资源；保持其他作业运行，不改测试条件。用户XAML41F81F57保留/不提交。SDK退役、全应用/A–F/桌面/模型/推送/发布 NOT RUN。
+
 - 2026-10-23 [Interpolate106受影响应用验收完成](NATIVE_INTERPOLATE_MIGRATION.md)：精确106.4的14包/13managed/62native独立接收；两配置主程序与55项目构建0警告/错误，各890通过（原886完整保留+4原生结果语义案例），0失败/跳过，各1曲面标志smoke通过。最终两配置各55metadata零15退役工厂引用/直接导入/fixture泄漏；55锁文件与实际构建一致。qualification5443F5D6，独立接收617F3DD5，资源freshheavy0归还；Complete/Passed实际运行。清理Plan在扫描前被手动锁阻止，Verify/Apply NOT RUN/删除0/旧入口未访问。用户XAML未改/不提交。全应用/A–F/桌面/模型/推送/发布NOT RUN；SDK后续Compound等生成依赖另开范围。
 
 - 2026-10-22 [Curve104受影响应用检查点完成](NATIVE_CURVE_MIGRATION.md)：精确104.5的14包/13managed/62native独立接收；原圆弧probe拆为显式步骤，新增3消费者案例。两配置主程序与55项目构建0警告/错误、各1曲面标志回归通过；Release/Debug均883+3=886通过、0失败/跳过、own62。Debug原重启中断记录保持未知，debug-recovery1重核源码/110程序集/已完成结果后以同一完整筛选条件自然通过。最终两配置各55metadata零15工厂引用/直接导入/fixture泄漏；55锁文件同步，qualification0089C92D，资源freshheavy0显式归还，保留Complete/Passed。清理Plan实际被手动锁阻止在扫描前，Verify/Apply NOT RUN/删除0/旧入口未访问。用户XAML不改/不提交；全应用/A–F、probe完整运行、桌面/模型、推送/发布NOT RUN。SDK105退役验证已在独立范围启动。

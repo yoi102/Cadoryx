@@ -38,7 +38,7 @@ try
                     using var transform=GpTrsf.Create((i%100)*15,(i/100)*25,0,0,0,1,0);
                     boxes.Add(box.Transformed(transform));
                 }
-                using var compound=ShapeFactory.CreateCompound(boxes);
+                using var compound=NativeConstructionFixtures.CreateCompound(boxes);
                 var result=OcctGeometryBridge.StoreShape(compound,assets);resources.Add(result);geometry=result.Geometry;
             }
             finally{foreach(var box in boxes)box.Dispose();}

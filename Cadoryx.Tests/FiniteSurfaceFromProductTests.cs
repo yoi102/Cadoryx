@@ -92,7 +92,7 @@ public sealed class FiniteSurfaceFromProductTests
             {
                 using var firstShape=OcctGeometryBridge.ReadShape(first.Result,assets);
                 using var lastShape=OcctGeometryBridge.ReadShape(last.Result,assets);
-                using var graph=ShapeFactory.CreateCompound([firstShape,lastShape]);
+                using var graph=NativeConstructionFixtures.CreateCompound([firstShape,lastShape]);
                 using var stored=OcctGeometryBridge.StoreShape(graph,assets);
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Shared limit graph",target.PartId));
                 first=last=session.Snapshot.Features.Values.Single(f=>f.Name=="Shared limit graph");
