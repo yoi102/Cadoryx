@@ -1,7 +1,7 @@
 # SDK109 构造便利入口退役后的应用验收
 
 2026-10-24：精确的 `8.0.1-preview.109.native-construction-retirement.2`
-已独立接收14包/13托管/62原生（D8A361C8），新应用范围8E597729正在执行。
+已独立接收14包/13托管/62原生（D8A361C8）；应用范围8E597729现已完成受影响验收。
 SDK已独立完成受影响Main/Cold495各项、API减5增0、14包和Facade42/Direct38；
 本应用验收不把SDK通过当成应用通过。
 
@@ -25,8 +25,11 @@ SDK已独立完成受影响Main/Cold495各项、API减5增0、14包和Facade42/D
 admission1已完成prepare/register，原串行delivery会等待实际自然终态，再做独立接收及归还。
 没有资源等待超时重启，不停止其他作业。验收尚未结束，锁文件须等两配置通过后才同步。
 
-现状：55项目恢复、两配置主程序及55项目构建0警告/错误、原曲面标志smoke各1项均通过；
-Release946/946通过、0失败/跳过、自然退出0，已实际观察本轮own62模块。
-Debug946套件在原会话56958继续运行（testhost24508）；最终metadata及正式归还均尚未完成。用户状态栏XAML哈希41F81F57保留且不提交。当前源码/feed/证据和活动build均
-KEEP_REQUIRED，清理NOT RUN/活动验收与手动锁，删除0。待候选完成后记录实际Plan结果；
-确认以后不再使用的目录要整目录删除，不能把未知内容视为可清理。
+最终独立接收DDB98AEE：55项目恢复、两配置主程序及55项目构建0警告/错误、原曲面标志smoke各1项通过；
+Release/Debug各946/946通过、0失败/跳过、自然退出0，各自实际own62。两配置各55程序集metadata
+零19工厂及生成region入口引用、零直接OCCT导入/产品fixture泄漏；55锁与实际恢复字节匹配，
+1771根输入与编译快照保持一致。用户状态栏XAML哈希41F81F57保持原样、不提交。
+qualification E706AF99、资源归还5D9E9241、delivery7785A3AD自然完成，admission自然完成，
+freshheavy0已核实，Complete/Passed实际运行。2026-10-28恢复后再次独立核对源码、锁、程序集、
+TRX、模块及终态；未重跑已通过测试。清理Plan实际BLOCKED_BEFORE_SCAN_MANUAL_LOCK，Apply/Verify
+NOT RUN、删除0、旧入口未访问。当前源码/feed/证据及依赖仍保留；全应用/A–F/桌面/模型/推送/发布NOT RUN。
