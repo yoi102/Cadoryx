@@ -1,0 +1,21 @@
+{
+  "state": "CURRENT109_PERFORMANCE_ENTRY_SOURCE_ONLY_NOT_MEASURED",
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-performance109-source-001\\qualification.json",
+    "sha256": "BA822A74B8A058CFF4FB48BACE14B9BA7F3B1F7E8CCABF8FB9BE2C416073E3AD"
+  },
+  "source": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-performance109-source-001\\source-manifest1.json",
+    "sha256": "BC7F5564E43F975AB8A1248FC8C0358078DA4BE46856A56A5EB213EA5FE89E6E"
+  },
+  "cleanup": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-performance109-source-001\\cleanup-plan-result.json",
+    "sha256": "85DCD39B4EFB255EB4E76EE7FE984A719579DA91F5BC86AC1F6D50E586C3C32A"
+  },
+  "pythonAST": 2,
+  "toolTests": 14,
+  "productBuild": "NOT RUN",
+  "benchmark": "NOT RUN",
+  "desktopWindowCreated": false,
+  "AFComplete": false
+}

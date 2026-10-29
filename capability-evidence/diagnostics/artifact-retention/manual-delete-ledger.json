@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "recordedUtc": "2026-10-29T14:00:21.375898+00:00",
+  "recordedUtc": "2026-10-29T14:13:28.028543+00:00",
   "scope": "METADATA_ONLY_MANUAL_REVIEW_QUEUE_NOT_DELETE_AUTHORIZATION",
-  "registryCount": 187,
+  "registryCount": 188,
   "queued": [
     {
       "id": "af-current-004",
@@ -1525,8 +1525,7 @@
       "state": "Completed",
       "pinned": false,
       "reasons": [
-        "该类最新四个完成候选",
-        "该类最近通过候选"
+        "该类最新四个完成候选"
       ]
     },
     {
@@ -1565,6 +1564,17 @@
       "id": "af-pcb4-input-001",
       "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb4-input-001\\build",
       "family": "af-user-step-input",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-performance109-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-performance109-source-001\\build",
+      "family": "af-source",
       "state": "Completed",
       "pinned": false,
       "reasons": [
