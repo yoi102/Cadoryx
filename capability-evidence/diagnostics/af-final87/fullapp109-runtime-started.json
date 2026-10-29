@@ -9,7 +9,7 @@
     "path": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\Release\\actual-native.json"
   },
   "AFComplete": false,
-  "discovered": 0,
+  "discovered": 7597,
   "lease": {
     "sha256": "752997735C83345F24CD46F7DA580E28044BC122A88F78A0F259E6B64A7DE661",
     "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-fullapp109-001-resource.json"
@@ -22,5 +22,6 @@
   "deferredNotPassed": 24,
   "execSessionId": 62620,
   "restartPolicy": "Poll original62620/PID48160 or actual terminal; do not restart solely due observation timeout",
-  "terminalPath": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\terminal.json"
+  "terminalPath": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\terminal.json",
+  "recordingCorrection": "Case-sensitive Python JSON preserves all original test names; first observer record retained as failed metadata."
 }
