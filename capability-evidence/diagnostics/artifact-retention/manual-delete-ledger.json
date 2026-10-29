@@ -1,0 +1,2110 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-29T13:33:08.761095+00:00",
+  "scope": "METADATA_ONLY_MANUAL_REVIEW_QUEUE_NOT_DELETE_AUTHORIZATION",
+  "registryCount": 184,
+  "queued": [
+    {
+      "id": "af-current-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-current-004\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "8D7D32BAD1F05F00BA7D4E85CB82857E9469110DC28FEA8778FD07503BA3329C",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-current-004\\qualification.json"
+      },
+      "replayInputsChecked": 105,
+      "replayCommand": "$newRun = 'af-exact-replay-' + [Guid]::NewGuid().ToString('N')\n./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId $newRun -Family af-exact-replay -DirectPhysical\n& C:/Users/yoiri/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py replay --run-id $newRun --from-run-id af-current-004\n# Obtain a NEW exact SDK return for $newRun [Build,Discover,FullRegression] and actual idle consumers.\n# Retained signed MessagePack3.1.9 archives can restore package inputs; do not replace NuGet signed content hashes with raw archive digests.\n./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId $newRun -Mode Build -SdkReturnPath $sdkReturn -SdkReturnSha256 $sdkSha\n./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId $newRun -Mode Discover -SdkReturnPath $sdkReturn -SdkReturnSha256 $sdkSha\n./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId $newRun -Mode FullRegression -SdkReturnPath $sdkReturn -SdkReturnSha256 $sdkSha\n& C:/Users/yoiri/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe -B ./tools/FinalCadAcceptance/audit_direct_candidate.py --run-id $newRun --save\n# Removal of build outputs requires locked restore and rebuild; persistent G source inputs are retained separately.\n",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-feedback-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-001\\qualification.json",
+        "sha256": "30FA47EB4328CDA089BC57D71D50E36CCABA59D1FE4A3048E49C64B1E48E6604"
+      },
+      "replayInputsChecked": 90,
+      "replayCommand": "# Exact frozen source replay, not mutable checkout. PowerShell7.4+; fresh SDK grant required.\n$newRun = 'af-feedback-replay-' + [Guid]::NewGuid().ToString('N')\n./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId $newRun -Family af-exact-replay -DirectPhysical\npython -B ./tools/FinalCadAcceptance/prepare_direct_candidate.py replay --run-id $newRun --from-run-id af-feedback-001\n# Obtain a NEW SDK Build/Focused return for $newRun; copy exact bytes to its evidence/sdk-return.json.\n./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId $newRun -Mode Build -SdkReturnPath $sdkReturn -SdkReturnSha256 $sdkSha\n./tools/FinalCadAcceptance/run-direct-candidate.ps1 -RunId $newRun -Mode Focused -SdkReturnPath $sdkReturn -SdkReturnSha256 $sdkSha\npython -B ./tools/FinalCadAcceptance/audit_feedback_focused.py --run-id $newRun --save",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-feedback-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-003\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "F3F9187355A997205711FE2ED92382AB16D99BE3931F0905BAB30AEDC33CD042",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-003\\qualification.json"
+      },
+      "replayInputsChecked": 99,
+      "replayCommand": "Exact-replay af-feedback-003 sources/locks into a fresh registered direct-G run, obtain a new exact SDK scope. Original MessagePack3.1.8 triggers the live NU1902 gate; evidence and failure are retained. Do not suppress NuGet audit. The fixed successor must use patched3.1.9 with freshly restored locks.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-feedback-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-004\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "54FD5B3F365CE4053772FDBD934E4EE490DDF4C0015167AA8BEEA5E365A216D8",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-feedback-004\\qualification.json"
+      },
+      "replayInputsChecked": 103,
+      "replayCommand": "Register fresh direct physical run and exact-replay af-feedback-004 frozen sources through prepare_direct_candidate.py replay; recover exact91 packages plus retained signed MessagePack3.1.9 archives through a controlled restore; obtain NEW exact Build/Focused SDK return, run both stages and audit_feedback_focused.py. Do not reuse old scopes; deletion of build requires restore/rebuild. Full/model/window/performance remain separate.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-liveclip97-debug-retry-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-liveclip97-debug-retry-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-liveclip97-debug-retry-001\\qualification.json",
+        "sha256": "1841F63623A6BDE495916ECA96A32BE775FD33A0F05987302E682967DA029E4F"
+      },
+      "replayInputsChecked": 5,
+      "replayCommand": "Fresh registered managed/native full Debug retry under same exact97 source/locks/feed and original24-only filter; rebuild missing cache before replay, never combine partial old results. Audit complete TRX/real process exit/native62 and independently preserved Release.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-messagepack-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-messagepack-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "63498346EE453B62B73B6FB20BE77FFF64947E4AC69B3BAC220DCFE69FDB53FD",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-messagepack-001\\qualification.json"
+      },
+      "replayInputsChecked": 20,
+      "replayCommand": "Replay frozen source into a fresh registered physicalG run and obtain DependencyRestore scope. Its IO3.1.9 but eight standalone3.1.8 refs reproduce the retained audit failure. Use patched successor for product verification.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-messagepack-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-messagepack-002\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-messagepack-002\\qualification.json",
+        "sha256": "44B0B8E2A9B0B60887CF43F0B12EEF0BBD5C117805A96224BACFBED4B64055CC"
+      },
+      "replayInputsChecked": 40,
+      "replayCommand": "Use frozen source and separate lock-update-source in a fresh ownedG run, obtain NEW exact DependencyRestore scope, fixed401 restore --force-evaluate, re-audit original affected graph and NuGet signed-content/archive hashes, then apply only semantic lock changes. Subsequent application Build/Focused/FullRegression requires a new candidate and scope.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-overlay-resource-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-overlay-resource-source-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-resource-source-001\\qualification.json",
+        "sha256": "F0C176CC5A71E72C90A2CF15245FC691F573F7BBD24B46768EB0ABDD3FBE87E3"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Inspect retained three exact G source copies and syntax report; run parser only in a new registered source snapshot. Include these changes in next full application build and applicable managed/native measurement/section acceptance after SDK resource return.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-pcb4-preliminary-reception-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb4-preliminary-reception-001\\build",
+      "family": "af-sdk-reception",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "525DE87DA5A994EA3937B41320885B966F363B7D7E740623F69B0F56FC9013E5",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-pcb4-preliminary-reception-001\\qualification.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Replay retained pure audit in fresh evidence output after checking all exact input hashes. Native execution itself is SDK preliminary run, not repeated by this audit.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-preview-context97-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-preview-context97-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-context97-001\\qualification.json",
+        "sha256": "024F2E4307194A4EC85323B6F2EADBE9606963E06330A0DE7DF26CB40AD03E81"
+      },
+      "replayInputsChecked": 4,
+      "replayCommand": "Register a fresh DirectPhysical task, restore retained current54 source using exact received97.4 package hashes; obtain explicit resource scope, run retained run-preview.ps1 with fixed10.0.401 compiler. Build only Cadoryx.Tests/dependencies and run only11 ViewportPreviewResourceTests in each configuration. Reaudit all hashes/TRX identities; full/native/model/window gates remain separate.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-preview-failure-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-preview-failure-source-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "594175D1B4C2C135517640CDE9FADDFD52453124E76809168B14E668262BFFD1",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-failure-source-001\\qualification.json"
+      },
+      "replayInputsChecked": 1,
+      "replayCommand": "Inspect original preserved syntax.ps1 and G source attempt. Retry in a new registered run with explicit string arguments; no product acceptance from this failure.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-preview-failure-source-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-preview-failure-source-002\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "6C007DFE311A35598D22EF746F0BD5EC90D2AE4119D06DAEC7D9FCD5B713B96C",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-preview-failure-source-002\\qualification.json"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Rehash exact3 frozen source inputs against syntax-final1.json; use isolated Roslyn parser only. Next new application candidate must actually build and execute the11 new cases plus complete applicable regression; do not infer runtime/pixel acceptance from syntax.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-primitive-consumer-inventory-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-primitive-consumer-inventory-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "15E67F89D44A1C68BD4CC4EBDA56CD9EFF19EB5973C20BEFCC61D2887721E957",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-primitive-consumer-inventory-001\\qualification.json"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Fresh DirectPhysical source-only inventory; rehash exact97 parent and retained source manifest, then repeat regex call inventory with fresh destination. This is a syntax call inventory, not semantic whole-program coverage or API execution.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-provider-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-provider-001\\build",
+      "family": "af-provider",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "B0A1B206C99DF6F6A40AE53C58C98526BDB2A4D63918B3F65437CC0A8E66AF43",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-001\\qualification.json"
+      },
+      "replayInputsChecked": 4,
+      "replayCommand": "# Original parent build must exist; otherwise exact-replay and qualify it using its retained receipt first.\n$parent = 'af-current-001'\n$run = 'af-provider-' + [Guid]::NewGuid().ToString('N')\n./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId $run -Family af-provider -DirectPhysical\n# Obtain a NEW Provider-only SDK return bound to $run, then use its actual path and SHA.\n./tools/FinalCadAcceptance/run-direct-provider.ps1 -ParentRunId $parent -RunId $run -Mode Run -SdkReturnPath $sdkReturn -SdkReturnSha256 $sdkSha\n& 'C:/Users/yoiri/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -B tools/FinalCadAcceptance/audit_direct_provider.py --run-id $run --save",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-provider-007",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-provider-007\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-provider-007\\qualification-final1.json",
+        "sha256": "55CEBB58C7D03DB60F2F56A54D9C6B2444E53379FB235A8721181BE7330561A5"
+      },
+      "replayInputsChecked": 4,
+      "replayCommand": "Fresh DirectPhysical provider run after exact current97 full qualification and fresh resource handoff; restore exact source/feed/raw transport inputs, same original model q1_0/context8192/output1024/toolRounds16/perturn4min/8turns each and untouched prompts/assertions. Retain actual failures. Recheck own model restoration and independent native/HTTP/payload audit; do not open desktop or change other loaded models.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-components-normalized-reception-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-components-normalized-reception-001\\build",
+      "family": "af-sdk-reception",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-components-normalized-reception-001\\qualification.json",
+        "sha256": "4AE760F1A538C3FBA126EFF6A931AB374018AF691E0A2F990F35CE6162B2D281"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Replay the retained read-only audit against all pinned G evidence references in a fresh evidence destination; the auditor currently uses CreateNew for its output. Native execution is not part of this reception.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-components-stock-reception-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-components-stock-reception-001\\build",
+      "family": "af-sdk-reception",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "E48B9974736F413444C614A2C9746620B53FA643BF0D76FEE54385547F3BD62F",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-components-stock-reception-001\\qualification.json"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Re-run retained audit.py against preserved seven stock outputs, source-object-link and module hashes. If diagnostic executable is cleaned, rebuild its frozen source with original provider link pins before reproducing seven controls. All input/return references are retained in the verified SDK packet.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-execution5-reception-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-execution5-reception-001\\build",
+      "family": "af-sdk-reception",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-execution5-reception-001\\qualification.json",
+        "sha256": "4560656FD7A8931643B598A9FE5BA3A73C649D0136D4067FABFBF548719FA90C"
+      },
+      "replayInputsChecked": 61,
+      "replayCommand": "Reconstruct canonical source with reviewed PCB/nullable/precision amendments, normal generator, native compile, maintained unit8/copy14/policy9/bounds6/realPCB and exact original managed27; retain all failures and compare source/loaded module identities. Execution5 scripts and sources pinned in retained-G-inputs.json; rebuild disposable outputs if cleaned. This is relevant Main headless qualification only, not full SDK/app delivery.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-pcb-freezer-tool-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-freezer-tool-001\\build",
+      "family": "sdk-pcb-source-review",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "4556F3E1E91872FFF76A0DE998DEE03D03093DEE30966831C002567CBB224A49",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-freezer-tool-001\\qualification.json"
+      },
+      "replayInputsChecked": 9,
+      "replayCommand": "Rehash retained packet and maintained freezer sources from commit6e1cb77; run Python -B -X utf8 test_pcb_repair_sources.py -v from maintained tools directory; only temporary-G fixtures. Actual product source freeze/generation NOT RUN.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-pcb-generation-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-generation-001\\build",
+      "family": "sdk-pcb-execution-review",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-generation-001\\qualification.json",
+        "sha256": "512B568961D7914AB8563889EFF1C6F2F9E896DA5CE2D2F73E0C6ABAF7DD9CA5"
+      },
+      "replayInputsChecked": 12,
+      "replayCommand": "Rehash retained two manifest/report sets, all433 actual generated outputs against normal manifest, original430 manifest and exact28842 stable IDs, and five bounds prerequisites against real116263 AST discovery. This audit starts no compiler; generation is not native/managed runtime qualification.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-pcb-generator-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-generator-002\\build",
+      "family": "sdk-pcb-execution-review",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-generator-002\\qualification.json",
+        "sha256": "269AC7A56D9158F826C68AE5A2DE18A54C35B6AB34A5655242ACF279061FDD85"
+      },
+      "replayInputsChecked": 15,
+      "replayCommand": "Rehash retained source manifests and current469 Generator/test sources for pf2. Inspect retained complete R/D Generator516 TRX, natural exits and zero-warning builds; compare original failed516 names/multiplicity and all definition/execution/entry/storage/codeBase triples. This does not qualify generation/native/desktop/packages; rerun only in new registered source scope.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-pcb-generator-first-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-generator-first-001\\build",
+      "family": "sdk-pcb-execution-review",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-generator-first-001\\qualification.json",
+        "sha256": "F6398751B0E0700C1AABBF2B4810EDA8402784D34F2005423188B27A18503DCD"
+      },
+      "replayInputsChecked": 9,
+      "replayCommand": "Read retained immutable first Generator516 TRX/logs and exit1; recheck two exact template admission failures and original source7492 pins. Do not mutate/reexecute failed freeze. New maintained contract amendment requires a new source pair and complete Generator run.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-pcb-repair-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-repair-source-001\\build",
+      "family": "sdk-pcb-source-review",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "F583F0B11B7BBA4327BC3A3DF901B320A58F1BCC3C1C9FB635C8AA3051426749",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-pcb-repair-source-001\\qualification.json"
+      },
+      "replayInputsChecked": 11,
+      "replayCommand": "Retain exact archive ZIP in physical-G inputs and received3734-row manifest. Rehash all archive members before use; reconstruct the complete3724 baseline from original canonical archive+two verified overlays+eleven original added sources, then apply only declared new21 files and12 canonical deltas. Do not replace generation.json/FreeformAuthoring protected unit/copy overlays from new canonical archive, or use mutable already-generated u7/u8 as a pristine source. Build/declaration/ABI/runtime/MainCold/package/public-viewer qualification requires a new explicit scope and independent evidence.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive-plan-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive-plan-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-plan-review-001\\qualification.json",
+        "sha256": "F73A851491B8B2402340D28682154BAA1DEF7C9237AE959ED48E20671A7EFB91"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Fresh DirectPhysical plan-only review: rehash retained proposal and exact97/20source references; recompute12 identity previews and actual558/40/27 TRX name/identity baselines, then check planned delta. Do not create SDK execution directories, assign identity or start generation/native/build.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive-runner-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive-runner-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "6916F189FB64D7C4984C1E0A1EE5804BEA308DD8465B3A92D1FDE6F98CE3406D",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-runner-review-001\\qualification.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Fresh DirectPhysical source-only reception:recover exact seven runner/doc files from source archive, verify a3d843b Git bytes, invoke frozen check_source.py into new controlled SDK G persistent primitive-maker-runner-source-validation directory. Only syntax/synthetic/in-memory checks, no product/native/build or real Main/Cold directories.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive-runners-review-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive-runners-review-002\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "A2ED3FEB735DC515957CAC27E4FEC11A2B465A7A93CF454326989C19A0FCE141",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-runners-review-002\\qualification.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Fresh DirectPhysical source-only reception:recover exact21 runner/doc/binder files from source archive, verify 27a0134 Git bytes, invoke frozen check_source.py into new controlled SDK G persistent primitive-maker-runner-source-validation directory. Only syntax/synthetic/in-memory checks, no product/native/build or real Main/Cold directories.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive-source-reception-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive-source-reception-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive-source-reception-001\\qualification.json",
+        "sha256": "A44BF40A4C6B2D6C05B7B1469C8B772803B2B3E54C778FF2EBF474EC1AC1C3B6"
+      },
+      "replayInputsChecked": 4,
+      "replayCommand": "Fresh DirectPhysical source reception; restore exact G source-only.zip and retained20 sources from immutable sourceReception/linked manifests, then rerun receive.py using fresh destinations. No native or generation passed. Nested manifests preserve exact external recovery SHA; this root-only qualification lists durable repository evidence inputs.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-deprecated-failure-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-deprecated-failure-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-deprecated-failure-001\\qualification.json",
+        "sha256": "D64B78764C4CC0B20A95FF806B663F4113422F934D8C68ECE55202CE7FD5C783"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Read retained actual terminal/configure/log/object-manifest hashes. Verify exact scope, all completed command logs and native62/managed13 disk bytes; correlate successful normalized-path configure and actual C4996/C2220 build failure before host execution. Preserve failed98.5; only reviewed diagnostic serializer amendment and a fresh precise candidate scope may retry full gates.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-fourth-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-fourth-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-fourth-review-001\\qualification.json",
+        "sha256": "934D85781C5AFFE03E2C9F2305462295B62B6214568337AD65B6469058A09FF2"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash retained42 source files against frozen archives and exact git objects; verify exact receiver guard and retained prior negative assertions and unchanged matrices, recompute12 identity byte previews, then run frozen runner check_source.py into a fresh controlled G persistent source-validation directory. Source-only syntax and synthetic checks do not authorize product execution.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-generate-failure-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-generate-failure-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "AE42A10A2FDE0F2F7131A9AF20A16DBFE4F86DB1DE96C2DEE3FD20973B33CF07",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-generate-failure-001\\qualification.json"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Read retained natural failure terminal/audit log and linked actual input hashes. Recheck exact actual discovery PascalCase schema, all449 generated file bytes, four report pairs, IDs/receiver closure/manual classification and Ray preservation. No compiler/generator/native is invoked by this reception; retry needs reviewed runner amendment.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-headless-failure-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-headless-failure-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "3F95A3F3B2F9F162FF51B7696726F7F83E2B56D5BB9516A26C2A87279270F9AC",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-headless-failure-001\\qualification.json"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Read retained actual terminal/configure/log/object-manifest hashes. Verify exact scope, all completed command logs and native62/managed13 disk bytes; correlate backslash generatedBody with CMake rejection before host build. Preserve failed98.4; only reviewed diagnostic serializer amendment and a fresh precise candidate scope may retry full gates.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-path-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-path-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-path-review-001\\qualification.json",
+        "sha256": "74ED668B2558255DC3283FCF6361BC6AD72AFA5F9DF7819A82A3588F05209747"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash retained24 runner source bytes and exact Git objects, compare full plan6/7 including all original matrices and exact12 identity previews; run frozen source-only check_source.py under pinned interpreter into a fresh controlled G source-validation directory. Only syntax/synthetic/original CMake -P metadata fixtures, never configure/build/link/native/model/window.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-printer-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-printer-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "4BBC1D1DF9DAA1791E180C5BC21825C8A437DB57B015D0758F3CC2A5ED83B9B8",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-printer-review-001\\qualification.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash retained25 runner and20 product source bytes and exact Git objects, compare full plan7/8 including all original matrices and exact12 identity previews; run frozen source-only check_source.py under pinned interpreter into a fresh controlled G source-validation directory. Only syntax/synthetic/original CMake -P metadata fixtures, never configure/build/link/native/model/window.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-retry-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-retry-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "042EA48E4AE76B3E7FFCC9BAB3DC71DD8FAD063F0800BFED07CF3EC87B25FD50",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-retry-review-001\\qualification.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash retained42 source files against frozen archives and exact git objects; verify exact serializer-only delta and unchanged matrices, recompute12 identity byte previews, then run frozen runner check_source.py into a fresh controlled G persistent source-validation directory. Source-only syntax and synthetic checks do not authorize product execution.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-runtime-failure-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-runtime-failure-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "A085BF0C3F25D77ABC76B7891B526B291A85FAF543FC291692F6C56D739E4572",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-runtime-failure-001\\qualification.json"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Read retained actual terminal/configure/log/object-manifest hashes. Verify exact scope, all completed command logs and native62/managed13 disk bytes; correlate actual configure0/build0/stock1, one Box PASS, empty exception output and both provider61 module snapshots; trace is required to locate the failing stock/generated operation. Preserve failed98.6; only reviewed diagnostic serializer amendment and a fresh precise candidate scope may retry full gates.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-second-failure-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-second-failure-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-second-failure-001\\qualification-final1.json",
+        "sha256": "AF1E0A9737DA6BE5930FC36B16788A8FE71CC6770F6807F35EFE267CECDED771"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Read retained immutable terminal/restore/build/test logs/TRX and recheck natural exit, all576 result/definition/entry identities and unchanged558 baseline names. Preserve actual failure; new source/identity/paths/execution amendment required before any retry.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-third-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-third-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-third-review-001\\qualification.json",
+        "sha256": "9A564A736A79F10B94E33F3D6229BF674041855DFA6156537B41D55203E79BD7"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash retained42 source files against frozen archives and exact git objects; verify exact receiver guard and retained prior negative assertions and unchanged matrices, recompute12 identity byte previews, then run frozen runner check_source.py into a fresh controlled G persistent source-validation directory. Source-only syntax and synthetic checks do not authorize product execution.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-toolchain-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-toolchain-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "246FDD142ED40BB36738A4FD900DA97516A3A16F136D7DEC5C7766B5B969840D",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-toolchain-review-001\\qualification.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash exact proposal/23 runner archives and Git bytes, compare plan6 to plan5 with only exact Python SHA change; verify pinned interpreter before/after frozen-source syntax64 checks in new controlled G persistent directory. No SDK candidate directory/product/native execution.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-trace-compile-failure-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-trace-compile-failure-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace-compile-failure-001\\qualification.json",
+        "sha256": "72437A1E39C7183661A9EA7869A8F0D3C51E86E430BAE38560AF8149AEDEC851"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Read immutable trace1 terminal/build log and post-failure report; reconstruct exact original input closure from trace plan,476 object refs and provider catalogue; rehash it and inspect actual Standard_Failure declaration. No compiler/native invocation. Preserve diagnostic failure independently from original SDK stock failure.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-trace-entry-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-trace-entry-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace-entry-review-001\\qualification.json",
+        "sha256": "E4888F5CD5B06A66AAB93B6ADA857B3F8620A07CB206D6ACBD5311FD26347407"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash retained7 frozen inputs and exact cdcea6a Git/archive bytes; compare2 shared dependencies to runner8; syntax-parse5 Python inputs and run only4 pure authority fixtures. Review driver source and exact original input/output pins. Explicit separate trace scope required before one host build/run; never qualify/adopt original failed stage.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-trace-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-trace-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "AB8693C26C34DA337AD507768C0D4EEB7A1E07F6C9433A70E0E0EF8B289D2D15",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace-review-001\\qualification.json"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Rehash retained6 trace inputs, reapply/invert exact17 insertion ledger against source4 and original failed98.6 source bytes; check unchanged original observer/CMake/W4WX/bindings and metadata object/import counts. Separate explicit diagnostic scope required before any host compilation/run; trace never qualifies/adopts failed SDK stage.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-trace2-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-trace2-review-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace2-review-001\\qualification.json",
+        "sha256": "0883C7CC84071BE953566BFFC461E3B46BB09C7FEBB8EF3E1455D82B39157013"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash retained7 frozen inputs and exact d8f2ac3 Git/archive bytes; compare2 shared dependencies to runner8; syntax-parse5 Python inputs and run only7 pure authority/terminal-audit fixtures. Review driver source and exact original input/output pins. Explicit separate trace scope required before one host build/run; never qualify/adopt original failed stage.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-trace2-runtime-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-trace2-runtime-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "6370A49D0852417496817220DE7ABD766670C350F1D317EE956B230AEF88E118",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-trace2-runtime-001\\completion-receipt.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Run this retained audit.py with pinned Python -B; reads only exact G diagnostic/input paths and independently verifies hashes, command exits, observed module receipts and last case/stage. Does not execute native or compile.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-volume-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-volume-source-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "4AFF267D26F71C4325230816B5D5E7BD8E2E26DBF1B4E3D9812FB6080B1C18FD",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-volume-source-001\\qualification.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Rehash retained10 exact inputs and Git/archive bytes, invert4-edit ledger, regenerate exact C++ fixture header, syntax parse6 Python files, run5 source-contract and7 shared authority fixtures only. A new explicit one-shot probe scope is required for native.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-ui-feedback-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-feedback-001\\build",
+      "family": "af-ui-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-feedback-001\\qualification.json",
+        "sha256": "B1486A1C3FF119726A83E10A3BD981DD2A2D3EDD9CDB64C1214A4FE01341B8B8"
+      },
+      "replayInputsChecked": 2,
+      "replayCommand": "Register a new DirectPhysical run and invoke prepare_direct_candidate.py prepare with the exact retained SDK94 reception; do not reuse this incomplete input directory.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-ui-feedback-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-feedback-002\\build",
+      "family": "af-ui-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "6F10B56D7DD903FAB0D33469A260088879847596594CBAB08BC485187856CF6C",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-feedback-002\\qualification.json"
+      },
+      "replayInputsChecked": 14,
+      "replayCommand": "Prepare a fresh owned run from the exact retained G source snapshot and pinned SDK94 reception. Locked restore, build Cadoryx.slnx Release/Debug with fixed .NET10.0.401 and explicit G artifacts path; replay the exact four-class filter from retained command records. Never use old artifacts. Rebuild is required if disposable output was removed.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-ui-feedback-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-feedback-003\\build",
+      "family": "af-ui-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "504150D6E1061E312C6D18133F87C2442C77EB5766088DD86716AFCB5E2EED7A",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-feedback-003\\qualification.json"
+      },
+      "replayInputsChecked": 14,
+      "replayCommand": "Prepare a fresh owned run from the exact retained G source snapshot and pinned SDK94 reception. Locked restore, build Cadoryx.slnx Release/Debug with fixed .NET10.0.401 and explicit G artifacts path; replay the exact four-class filter from retained command records. Never use old artifacts. Rebuild is required if disposable output was removed.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-ui-feedback-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-feedback-004\\build",
+      "family": "af-ui-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "39CC105EC4B788064448AFE31EDB1BE2E08B3901E383DBB6A69912D44213500F",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-ui-feedback-004\\qualification.json"
+      },
+      "replayInputsChecked": 4,
+      "replayCommand": "Restore the exact failed G source in a fresh owned run and replay retained Release build command; this intentionally reproduces the missing-namespace failure. Qualifying repaired source requires a new run.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    }
+  ],
+  "hold": [
+    {
+      "id": "af-direct-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-direct-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "reason": "保留回放输入缺失或哈希改变"
+    }
+  ],
+  "protected": [
+    {
+      "id": "af-author-field-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-author-field-source-001\\build",
+      "family": "af-source",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-cap96-adapter-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-cap96-adapter-source-001\\build",
+      "family": "af-ui-adapter-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-cap96-adapter-source-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-cap96-adapter-source-002\\build",
+      "family": "af-ui-adapter-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-cap96-generator-reception-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-cap96-generator-reception-001\\build",
+      "family": "af-sdk-reception",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-cap96-integration-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-cap96-integration-001\\build",
+      "family": "af-ui-integration",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-clip-state-adapter-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-clip-state-adapter-source-001\\build",
+      "family": "af-sdk-adapter-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-contract-retention-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-contract-retention-001\\build",
+      "family": "af-context",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-contract-retention-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-contract-retention-002\\build",
+      "family": "af-context",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-contract-retention-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-contract-retention-003\\build",
+      "family": "af-context",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-contract-retention-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-contract-retention-004\\build",
+      "family": "af-context",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-current-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-current-001\\build",
+      "family": "af-current",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-current-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-current-002\\build",
+      "family": "af-current",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-current-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-current-003\\build",
+      "family": "af-current",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-current-005",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-current-005\\build",
+      "family": "af-current",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-d6-fixtures-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-d6-fixtures-001\\build",
+      "family": "af-d6-fixtures",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-d6-fixtures-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-d6-fixtures-002\\build",
+      "family": "af-d6-fixtures",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-d6-fixtures-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-d6-fixtures-003\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-d6-fixtures-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-d6-fixtures-004\\build",
+      "family": "af-d6-fixtures",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-d6-window-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-d6-window-001\\build",
+      "family": "af-d6-window",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-d6-window-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-d6-window-002\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-d6-window-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-d6-window-003\\build",
+      "family": "af-d6-window",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-f4-declared-material-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-declared-material-source-001\\build",
+      "family": "af-f4-declared-material-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-f4-declared-material-source-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-declared-material-source-002\\build",
+      "family": "af-f4-declared-material-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-f4-document96-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-document96-001\\build",
+      "family": "af-exchange-unit",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-f4-document96-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-document96-002\\build",
+      "family": "af-exchange-unit",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-f4-external96-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-external96-001\\build",
+      "family": "af-exchange-external",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-f4-unit-parser-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-unit-parser-002\\build",
+      "family": "af-f4-unit-parser",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-f4-unit-syntax-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-unit-syntax-001\\build",
+      "family": "af-f4-unit-syntax",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-f4-unit96-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-unit96-001\\build",
+      "family": "af-exchange-unit",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-feedback-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-002\\build",
+      "family": "af-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-feedback-005",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-005\\build",
+      "family": "af-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-feedback-006",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-006\\build",
+      "family": "af-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-feedback-007",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-007\\build",
+      "family": "af-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-feedback-replay-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-feedback-replay-001\\build",
+      "family": "af-exact-replay",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-from-window-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-from-window-001\\build",
+      "family": "af-from-window",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-from-window-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-from-window-002\\build",
+      "family": "af-from-window",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-from-window-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-from-window-003\\build",
+      "family": "af-from-window",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-from-window-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-from-window-004\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-from-window-005",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-from-window-005\\build",
+      "family": "af-from-window-hosts",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-from-window-cases-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-from-window-cases-001\\build",
+      "family": "af-from-window-cases",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-from-window-cases-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-from-window-cases-002\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-from-window-cases-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-from-window-cases-003\\build",
+      "family": "af-from-window",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-fullapp109-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-fullapp109-001\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": true,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核",
+        "Pinned固定保留"
+      ]
+    },
+    {
+      "id": "af-liveclip97-integration-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-liveclip97-integration-001\\build",
+      "family": "af-ui-integration",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-liveclip97-integration-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-liveclip97-integration-002\\build",
+      "family": "af-ui-integration",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-manual-delete-ledger-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-manual-delete-ledger-001\\build",
+      "family": "artifact-ledger",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-material-hosts-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-hosts-001\\build",
+      "family": "af-material-hosts",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-hosts-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-hosts-002\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-hosts-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-hosts-003\\build",
+      "family": "af-material-hosts",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-picker-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-picker-001\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-renderer-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-renderer-001\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-renderer-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-renderer-002\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-renderer-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-renderer-003\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-renderer-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-renderer-004\\build",
+      "family": "af-material-renderer",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-ui-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-ui-001\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-material-ui-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-material-ui-002\\build",
+      "family": "af-material-ui",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-native-construction108-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-construction108-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-native-construction109-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-construction109-001\\build",
+      "family": "native-construction",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-native-curves104-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-curves104-001\\build",
+      "family": "native-api-migration",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-native-interpolate106-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-interpolate106-001\\build",
+      "family": "native-api-migration",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-native-primitives98-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-primitives98-001\\build",
+      "family": "native-api",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-native-retirement99-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-retirement99-001\\build",
+      "family": "native-api",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-native-source-guidance-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-source-guidance-001\\build",
+      "family": "af-agent-source-guidance",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-native-topology102-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-topology102-001\\build",
+      "family": "native-topology",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-native-topology102-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-topology102-002\\build",
+      "family": "native-topology",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-native-topology102-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-native-topology102-003\\build",
+      "family": "native-topology",
+      "state": "Completed",
+      "pinned": true,
+      "reasons": [
+        "Pinned固定保留",
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-overlay-managed97-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-overlay-managed97-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-pcb-components-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-components-001\\build",
+      "family": "af-import",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-pcb-components-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-components-002\\build",
+      "family": "af-import",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-pcb-components-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-components-003\\build",
+      "family": "af-import",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-pcb-integration-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-integration-001\\build",
+      "family": "af-viewport-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-pcb-integration-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-integration-002\\build",
+      "family": "af-viewport-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-pcb-integration-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-integration-003\\build",
+      "family": "af-viewport-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-pcb-integration-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-integration-004\\build",
+      "family": "af-viewport-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-pcb-mesh-diagnostic-reception-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-mesh-diagnostic-reception-001\\build",
+      "family": "pcb-diagnostic-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-pcb-window-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-window-001\\build",
+      "family": "af-viewport",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-pcb-window-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-window-002\\build",
+      "family": "af-viewport",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-pcb4-headless95-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb4-headless95-001\\build",
+      "family": "af-exchange-headless",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-pcb4-headless96-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb4-headless96-001\\build",
+      "family": "af-import-headless",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-pcb4-headless97-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb4-headless97-001\\build",
+      "family": "af-import-headless",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-pcb4-input-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb4-input-001\\build",
+      "family": "af-user-step-input",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-phase-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-phase-001\\build",
+      "family": "af-math",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-projection-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-projection-001\\build",
+      "family": "af-analytic",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-provider-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-provider-002\\build",
+      "family": "af-provider",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-provider-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-provider-003\\build",
+      "family": "af-provider",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-provider-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-provider-004\\build",
+      "family": "af-provider",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-provider-005",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-provider-005\\build",
+      "family": "af-provider",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-provider-006",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-provider-006\\build",
+      "family": "af-model-provider",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-recovery-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-recovery-001\\build",
+      "family": "af-recovery",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-recovery-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-recovery-002\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-recovery-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-recovery-003\\build",
+      "family": "af-recovery",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-replay-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-replay-001\\build",
+      "family": "af-exact-replay",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-sdk-bounds-runtime-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-bounds-runtime-001\\build",
+      "family": "sdk-pcb-execution-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-clip-state-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-clip-state-source-001\\build",
+      "family": "af-sdk-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-combined-generation-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-combined-generation-001\\build",
+      "family": "af-sdk-generation-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-sdk-copy-precision-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-copy-precision-source-001\\build",
+      "family": "sdk-pcb-source-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-sdk-native96-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-native96-001\\build",
+      "family": "af-sdk-reception",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-pcb-admission-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-admission-source-001\\build",
+      "family": "sdk-pcb-source-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-pcb-free-flag-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-free-flag-source-001\\build",
+      "family": "sdk-pcb-source-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-pcb-nullable-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-nullable-source-001\\build",
+      "family": "sdk-pcb-source-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-pcb-policy-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-policy-001\\build",
+      "family": "sdk-pcb-execution-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-pcb-runtime-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb-runtime-001\\build",
+      "family": "sdk-pcb-execution-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-pcb94-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-pcb94-001\\build",
+      "family": "af-sdk-candidate",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-sdk-primitive-maker-review-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive-maker-review-001\\build",
+      "family": "af-sdk-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-sdk-primitive98-first-failure-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-first-failure-001\\build",
+      "family": "af-sdk-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-primitive98-volume-full-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-volume-full-source-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-primitive98-volume-runtime-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-volume-runtime-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-ray-maintained-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-ray-maintained-source-001\\build",
+      "family": "af-sdk-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-ray-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-ray-source-001\\build",
+      "family": "af-sdk-source-reception",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-sdk-rayclip97-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-rayclip97-001\\build",
+      "family": "af-sdk-reception",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-sdk-step95-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-step95-001\\build",
+      "family": "af-sdk-reception",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-sdk-unit-copy-native-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-unit-copy-native-001\\build",
+      "family": "sdk-pcb-execution-review",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-section-capping-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-section-capping-source-001\\build",
+      "family": "af-ui-adapter-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-section-capping-source-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-section-capping-source-002\\build",
+      "family": "af-ui-adapter-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-ui-feedback-005",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-feedback-005\\build",
+      "family": "af-ui-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-ui-feedback-006",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-feedback-006\\build",
+      "family": "af-ui-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-ui-feedback-007",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-feedback-007\\build",
+      "family": "af-ui-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-ui-feedback-008",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-feedback-008\\build",
+      "family": "af-ui-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-ui-full95-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-full95-001\\build",
+      "family": "af-full",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-ui-full95-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-full95-002\\build",
+      "family": "af-full",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-ui-full95-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-ui-full95-003\\build",
+      "family": "af-full",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-unit-shape-copy-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-unit-shape-copy-source-001\\build",
+      "family": "af-sdk-source-reception",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-viewport-feedback-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-viewport-feedback-001\\build",
+      "family": "viewport-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-viewport-feedback-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-viewport-feedback-002\\build",
+      "family": "viewport-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-viewport-feedback-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-viewport-feedback-003\\build",
+      "family": "viewport-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-viewport-feedback-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-viewport-feedback-004\\build",
+      "family": "viewport-feedback",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-viewport-feedback-window-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-viewport-feedback-window-001\\build",
+      "family": "af-viewwindow",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-viewport96-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-viewport96-source-001\\build",
+      "family": "af-ui-observer-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-viewport97-compile-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-viewport97-compile-001\\build",
+      "family": "af-ui-observer-build",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-viewport97-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-viewport97-source-001\\build",
+      "family": "af-ui-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-window-hosts-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-window-hosts-001\\build",
+      "family": "af-window-hosts",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-window-hosts-002",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-window-hosts-002\\build",
+      "family": "af-window-hosts",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选"
+      ]
+    },
+    {
+      "id": "af-window-hosts-003",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-window-hosts-003\\build",
+      "family": "af-window-hosts",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-window-hosts-004",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-window-hosts-004\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    },
+    {
+      "id": "af-window-hosts-005",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-window-hosts-005\\build",
+      "family": "af-window-hosts",
+      "state": "Active",
+      "pinned": false,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核"
+      ]
+    }
+  ],
+  "cacheContentsScanned": false,
+  "legacyArtifactAccessed": false,
+  "sizesMeasured": false,
+  "deleteExecuted": false,
+  "manualLockUnchanged": true,
+  "userInstruction": "要删除的都记录下来、我可以自己删除",
+  "requiredBeforeManualDelete": [
+    "当前测试/构建/SDK作业结束且不再消费该目录",
+    "确认目录只是可重建编译输出，没有唯一源码、模型、包或证据",
+    "保留源码/包/回放记录；删除后需要重新恢复编译"
+  ],
+  "explicitKeep": [
+    "G:\\proCache\\Cadoryx\\runs\\af-fullapp109-001",
+    "G:\\proCache\\Cadoryx\\runs\\af-native-construction109-001",
+    "G:\\proCache\\Cadoryx\\persistent",
+    "G:\\proCache\\Cadoryx\\inputs",
+    "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local"
+  ]
+}
