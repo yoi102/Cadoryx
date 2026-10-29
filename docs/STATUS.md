@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-10-29 [当前109完整回归已启动](FULL_APP109_REGRESSION.md)：当前SDK生成器已真实终态并显式归还资源`68ACC203`，根复核fresh0并固定新范围。Release实际7597发现，原7568名称/次数全保留，仅原精确24延期，正在执行7573项；其所属testhost已实际加载本轮62个原生模块、路径/哈希一致。原协调器PID48160/会话62620保持，Debug及最终接收尚未完成。接收入口检查实际完整过滤参数、TRX/定义/入口/storage及原55构建/1771源码/锁/载荷；不能把946受影响验收代为全量通过。无桌面/模型操作，A–F未完成。
+
 - 2026-10-29 [SDK109.2完整应用测试回归准备](FULL_APP109_REGRESSION.md)：复核已接收两配置55程序集、1771源码输入、55锁和14包后，将测试运行目录复制到新DirectPhysical/Pinned的`af-fullapp109-001` G盘build。入口新增6项scope/延期/遗漏/重复/部分TRX工具检查通过；只允许原精确STEP24延期，并要求保留先前7568完整发现名称/次数。实际vstest/native尚未启动，等待SDK当前明确资源返还；不重复编译未变产品源码。源码/运行准备不是完整回归通过，A–F未完成；无桌面/模型/发布/推送，用户XAML保持。
 
 - 2026-10-28 [Construction109受影响验收已独立接收](NATIVE_CONSTRUCTION_RETIREMENT.md)：DDB98AEE核实Release/Debug原946/946各项、各55metadata/own62、55锁和1771根输入；两配置主程序/55项目构建0warnings/errors、原smoke各1 PASS。19退役工厂+生成region引用/直接导入/fixture泄漏均0；用户XAML41F81F57原样保留、不提交。qualificationE706AF99、资源归还5D9E9241、原delivery7785A3AD自然完成/fresh0，Complete/Passed实际运行。清理Plan实际BLOCKED_BEFORE_SCAN_MANUAL_LOCK，Apply/Verify NOT RUN/删除0；必要源码/feed/证据/依赖继续保留。全应用/A–F、桌面/模型、推送/发布NOT RUN。

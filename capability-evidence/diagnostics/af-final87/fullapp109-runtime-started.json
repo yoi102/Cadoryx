@@ -1,0 +1,26 @@
+{
+  "preparation": {
+    "sha256": "C416399FAF13A7D8102138F0A4CD81DCDB3D3EFE90F11177654EA87F837A79C5",
+    "path": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\preparation2.json"
+  },
+  "state": "FULLAPP109_RELEASE_RUNNING_DEBUG_PENDING",
+  "actualNative": {
+    "sha256": "8AB58FA67317E16C58456F75D869088B3BFA4E67EE10CB0F25958CE9729A6394",
+    "path": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\Release\\actual-native.json"
+  },
+  "AFComplete": false,
+  "discovered": 0,
+  "lease": {
+    "sha256": "752997735C83345F24CD46F7DA580E28044BC122A88F78A0F259E6B64A7DE661",
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\sdk-coordination\\af-fullapp109-001-resource.json"
+  },
+  "original7568Preserved": true,
+  "runId": "af-fullapp109-001",
+  "coordinatorPid": 48160,
+  "required": 7573,
+  "coordinatorCreationUtc": "2026-10-29T13:07:10.8080900Z",
+  "deferredNotPassed": 24,
+  "execSessionId": 62620,
+  "restartPolicy": "Poll original62620/PID48160 or actual terminal; do not restart solely due observation timeout",
+  "terminalPath": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\terminal.json"
+}
