@@ -29,6 +29,13 @@ DOTNET=STORE/'persistent/toolchains/dotnet10-401/runtime/dotnet.exe'
 DOTNET_SHA='21A46F1E5235CF4E844B9DE5429F0E198B9C97A41F0503A66442F1D639CA3EE6'
 POLICY=ROOT/'capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json'
 
+
+def configure(run_id):
+    """Select a separately registered candidate without reusing failed outputs."""
+    assert re.fullmatch(r'af-(?:fullapp|context-full)109-[0-9]{3}',run_id)
+    global RUN,DEST,BUILD,EVIDENCE
+    RUN=run_id;DEST=STORE/'persistent'/run_id;BUILD=STORE/'runs'/run_id/'build';EVIDENCE=ROOT/'.local/evidence'/run_id
+
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest().upper()
 def ref(path): return dict(path=str(path),sha256=sha(path))
 def read(path): return json.loads(Path(path).read_text(encoding='utf-8-sig'))
@@ -193,6 +200,8 @@ def run(lease_path,lease_sha,preparation=None):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['prepare','run']);parser.add_argument('--lease',type=Path);parser.add_argument('--lease-sha');parser.add_argument('--preparation',type=Path)
+    parser.add_argument('--run-id',default='af-fullapp109-001')
     args=parser.parse_args()
+    configure(args.run_id)
     if args.mode=='prepare':prepare()
     else:run(args.lease,args.lease_sha,args.preparation)

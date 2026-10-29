@@ -154,7 +154,7 @@ internal static partial class AgentRequestContextBuilder
         if (nativeCallId is not null && !AgentSuccessfulActionReceipt.ContainsExchange(selected, nativeCallId))
             omitted.Add(AgentNativeSelectionReceipt.OmittedExchangeMarker);
         if (contractCallId is not null && !AgentSuccessfulActionReceipt.ContainsExchange(selected, contractCallId))
-            omitted.Add("Context omitted the latest complete drawing author contract for this user turn; read its contract again before authoring. No author values or identities were repaired.");
+            omitted.Add("Context omitted the latest complete tool feedback (the latest complete drawing author contract) for this user turn; read its contract again before authoring. No author values or identities were repaired.");
         if (feedbackCallId is not null && !feedbackSharesProtectedExchange &&
             !AgentSuccessfulActionReceipt.ContainsExchange(selected, feedbackCallId))
             omitted.Add("Context omitted the latest complete tool feedback for this user turn; its result is unavailable in this request.");

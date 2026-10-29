@@ -1,0 +1,33 @@
+{
+  "state": "FAILED_FULL109_INDEPENDENTLY_RECORDED_NOT_PASSED",
+  "coordinatorSession": 62620,
+  "coordinatorNaturalExit": 1,
+  "releaseDiscovered": 7597,
+  "releaseExecuted": 7573,
+  "passed": 7572,
+  "failed": 1,
+  "skipped": 0,
+  "failedTest": "Cadoryx.Tests.DrawingContractRequestGuideTests.AnOversizedCompleteContractIsOmittedAsAWholeRatherThanPublishedAsInvalidJson",
+  "debug": "NOT RUN",
+  "terminal": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\terminal.json",
+    "sha256": "A92F1891F9C75AF6BFB9D4A9558BBAF80F2AAA56E2A6ED447EB0AD85595B0411"
+  },
+  "preparation": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\preparation2.json",
+    "sha256": "C416399FAF13A7D8102138F0A4CD81DCDB3D3EFE90F11177654EA87F837A79C5"
+  },
+  "trx": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\Release\\results\\runtime.trx",
+    "sha256": "714D97DE01FDC145E123DCA37EB026FFC38FD36D5B1BB472DB1F909BAA7865E9"
+  },
+  "actual62": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\af-fullapp109-001\\Release\\actual-native.json",
+    "sha256": "8AB58FA67317E16C58456F75D869088B3BFA4E67EE10CB0F25958CE9729A6394"
+  },
+  "exactDeferred24": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\capability-evidence\\diagnostics\\af1081-local86\\step24-user-deferral.json",
+    "sha256": "E5CE102EC0A337F4C428B4B5F99E443A11736BCC012DD38CF8696CF0605585FE"
+  },
+  "AFComplete": false
+}

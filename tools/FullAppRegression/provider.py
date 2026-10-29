@@ -180,7 +180,9 @@ def audit(run_id):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['prepare','run','audit']);parser.add_argument('--run-id',required=True)
-    parser.add_argument('--lease',type=Path);parser.add_argument('--lease-sha');args=parser.parse_args()
+    parser.add_argument('--lease',type=Path);parser.add_argument('--lease-sha')
+    parser.add_argument('--parent-run-id',default='af-fullapp109-001');args=parser.parse_args()
+    app.configure(args.parent_run_id)
     if args.mode=='prepare':prepare(args.run_id)
     elif args.mode=='run':run(args.run_id,args.lease,args.lease_sha)
     else:audit(args.run_id)

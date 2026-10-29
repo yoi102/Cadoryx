@@ -23,6 +23,19 @@ def audit():
         assert app.sha(app.DEST/'source'/row['path'])==row['sha256']
         current=app.ROOT/row['path']
         if current.is_file() and not row['path'].startswith('docs/'):assert app.sha(current)==row['sha256']
+    if 'rebuilt109' in p:
+        rebuilt=app.read(app.pin(p['rebuilt109']))
+        assert rebuilt['state']=='BOTH55_REBUILT_WITH_ORIGINAL_CONTRACT_SMOKE_NOT_FULL_AF'
+        assert rebuilt['changedProductInputs']==['Cadoryx.Agent/AgentRequestContextBuilder.cs']
+        assert rebuilt['originalTestSourcesUnchanged'] is True
+        for command in rebuilt['commands']:
+            assert command['exitCode']==0
+            app.pin(command['stdout']);app.pin(command['stderr'])
+            if command['name'].startswith('build'):
+                log=app.pin(command['stdout']).read_text('utf-8-sig')
+                assert '0 Warning(s)' in log and '0 Error(s)' in log
+        for smoke in rebuilt['smoke']:
+            assert app.audit_results(app.pin(smoke['trx']),Counter(smoke['originalNames']))==len(smoke['originalNames'])
     locks=app.read(app.pin(p['locks']));assert len(locks)==55
     for row in locks:assert app.sha(app.ROOT/row['path'])==row['sha256']
     reception=app.read(app.pin(p['reception']))
@@ -67,4 +80,7 @@ def audit():
         desktop='NOT RUN',model='NOT RUN',performance='NOT RUN',AFComplete=False))
     print('PASS full main runtime both configurations',[(r['configuration'],r['passed']) for r in counts],flush=True)
 
-if __name__=='__main__':audit()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('--run-id',default='af-fullapp109-001');args=parser.parse_args()
+    app.configure(args.run_id);audit()
