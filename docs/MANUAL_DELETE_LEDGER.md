@@ -1,10 +1,10 @@
 # 手动删除记录
 
-更新：2026-10-29T13:33:08.761095+00:00。本次未删除文件。
+更新：2026-10-29T13:43:51.975520+00:00。本次未删除文件。
 
 ## 先看范围
 
-已读取 184 条任务登记：48 个旧 build 进入待删复核队列，1 个因回放依据不足暂缓，135 个按保留规则保护。
+已读取 185 条任务登记：49 个旧 build 进入待删复核队列，1 个因回放依据不足暂缓，135 个按保留规则保护。
 这里只核对登记、完成回执和直接回放输入哈希，没有扫描缓存目录、测量大小或确认目录是否还存在。**队列不是“现在直接删”的确认**；请等当前回归结束，并逐目录确认没有消费者和唯一数据。
 删除范围只到每行末尾的 `build` 整目录，不扩大到父目录。删除后重放需要重新恢复/编译；缺失目录不计为本次释放空间。
 
@@ -65,6 +65,7 @@
 | `G:\proCache\Cadoryx\runs\af-sdk-primitive98-trace-review-001\build` | af | 2 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-sdk-primitive98-trace2-review-001\build` | af | 3 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-sdk-primitive98-trace2-runtime-001\build` | af | 3 个输入；Completed |
+| `G:\proCache\Cadoryx\runs\af-sdk-primitive98-volume-runtime-001\build` | af | 3 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-sdk-primitive98-volume-source-001\build` | af | 3 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-ui-feedback-001\build` | af-ui-feedback | 2 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-ui-feedback-002\build` | af-ui-feedback | 14 个输入；Completed |

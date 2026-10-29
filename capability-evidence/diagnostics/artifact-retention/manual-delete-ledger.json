@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "recordedUtc": "2026-10-29T13:33:08.761095+00:00",
+  "recordedUtc": "2026-10-29T13:43:51.975520+00:00",
   "scope": "METADATA_ONLY_MANUAL_REVIEW_QUEUE_NOT_DELETE_AUTHORIZATION",
-  "registryCount": 184,
+  "registryCount": 185,
   "queued": [
     {
       "id": "af-current-004",
@@ -604,6 +604,20 @@
       },
       "replayInputsChecked": 3,
       "replayCommand": "Run this retained audit.py with pinned Python -B; reads only exact G diagnostic/input paths and independently verifies hashes, command exits, observed module receipts and last case/stage. Does not execute native or compile.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-sdk-primitive98-volume-runtime-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-volume-runtime-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "28627AAF3C9022310CE2AE8B60A4BAD3329E13ECB5D6077D56FFB574CC4C1F28",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-sdk-primitive98-volume-runtime-001\\qualification.json"
+      },
+      "replayInputsChecked": 3,
+      "replayCommand": "Run retained audit.py with Python -B; rehash immutable one-shot receipts and full original inputs,check module61 snapshots,exact5 original group names,10 cases,15 same-helper controls and paired negative-height outcomes. Does not compile or execute native. Complete SDK candidate still required.",
       "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
     },
     {
@@ -1269,8 +1283,7 @@
       "pinned": true,
       "reasons": [
         "Pinned固定保留",
-        "该类最新四个完成候选",
-        "该类最近通过候选"
+        "该类最新四个完成候选"
       ]
     },
     {
@@ -1606,6 +1619,17 @@
       ]
     },
     {
+      "id": "af-provider109-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-provider109-source-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
       "id": "af-recovery-001",
       "path": "G:\\proCache\\Cadoryx\\runs\\af-recovery-001\\build",
       "family": "af-recovery",
@@ -1782,16 +1806,6 @@
     {
       "id": "af-sdk-primitive98-volume-full-source-001",
       "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-volume-full-source-001\\build",
-      "family": "af",
-      "state": "Completed",
-      "pinned": false,
-      "reasons": [
-        "该类最新四个完成候选"
-      ]
-    },
-    {
-      "id": "af-sdk-primitive98-volume-runtime-001",
-      "path": "G:\\proCache\\Cadoryx\\runs\\af-sdk-primitive98-volume-runtime-001\\build",
       "family": "af",
       "state": "Completed",
       "pinned": false,
