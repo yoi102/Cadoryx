@@ -1,19 +1,20 @@
 # 手动删除记录
 
-更新：2026-10-29T13:43:51.975520+00:00。本次未删除文件。
+更新：2026-10-29T14:00:21.375898+00:00。本次未删除文件。
 
 ## 先看范围
 
-已读取 185 条任务登记：49 个旧 build 进入待删复核队列，1 个因回放依据不足暂缓，135 个按保留规则保护。
+已读取 187 条任务登记：50 个旧 build 进入待删复核队列，1 个因回放依据不足暂缓，136 个按保留规则保护。
 这里只核对登记、完成回执和直接回放输入哈希，没有扫描缓存目录、测量大小或确认目录是否还存在。**队列不是“现在直接删”的确认**；请等当前回归结束，并逐目录确认没有消费者和唯一数据。
 删除范围只到每行末尾的 `build` 整目录，不扩大到父目录。删除后重放需要重新恢复/编译；缺失目录不计为本次释放空间。
 
 ## 当前明确保留
 
-- `G:\proCache\Cadoryx\runs\af-fullapp109-001`：当前Release/Debug完整回归运行目录。
+- `G:\proCache\Cadoryx\runs\af-context-full109-001`：当前契约提示修复的双配置构建及完整回归目录。
+- `G:\proCache\Cadoryx\runs\af-fullapp109-001`：原7572通过/1失败候选；失败来源和回放依赖尚在保留。
 - `G:\proCache\Cadoryx\runs\af-native-construction109-001`：当前109.2已验收编译基线，仍用于程序集核对和后续消费者。
 - `G:\proCache\Cadoryx\persistent`、`G:\proCache\Cadoryx\inputs`、仓库 `.local`：源码、包、模型、工具链、回放输入和失败/测试证据，不能按缓存一并删除。
-- OcctSharp 的当前110源码/生成器/provider/feed由其会话另列，未获具体清单前不批量删它的工作区。
+- OcctSharp 已另列[手动删除清单](../../OcctSharp/docs/CACHE_DELETION_HANDOFF.md)：当前确认可整目录删除的现存目录为0，13工作区保留，36个历史目标已不存在；以其后续更新为准，不批量删工作区。
 - 原仓库 `artifacts` 的手动清理锁保持，本记录没有访问或检查该入口。
 
 ## 旧 build 待删复核队列
@@ -29,6 +30,7 @@
 | `G:\proCache\Cadoryx\runs\af-liveclip97-debug-retry-001\build` | af | 5 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-messagepack-001\build` | af | 20 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-messagepack-002\build` | af | 40 个输入；Completed |
+| `G:\proCache\Cadoryx\runs\af-overlay-managed97-001\build` | af | 4 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-overlay-resource-source-001\build` | af | 2 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-pcb4-preliminary-reception-001\build` | af-sdk-reception | 3 个输入；Completed |
 | `G:\proCache\Cadoryx\runs\af-preview-context97-001\build` | af | 4 个输入；Completed |

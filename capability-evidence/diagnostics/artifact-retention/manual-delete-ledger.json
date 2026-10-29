@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "recordedUtc": "2026-10-29T13:43:51.975520+00:00",
+  "recordedUtc": "2026-10-29T14:00:21.375898+00:00",
   "scope": "METADATA_ONLY_MANUAL_REVIEW_QUEUE_NOT_DELETE_AUTHORIZATION",
-  "registryCount": 185,
+  "registryCount": 187,
   "queued": [
     {
       "id": "af-current-004",
@@ -100,6 +100,20 @@
       },
       "replayInputsChecked": 40,
       "replayCommand": "Use frozen source and separate lock-update-source in a fresh ownedG run, obtain NEW exact DependencyRestore scope, fixed401 restore --force-evaluate, re-audit original affected graph and NuGet signed-content/archive hashes, then apply only semantic lock changes. Subsequent application Build/Focused/FullRegression requires a new candidate and scope.",
+      "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
+    },
+    {
+      "id": "af-overlay-managed97-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-overlay-managed97-001\\build",
+      "family": "af",
+      "state": "Completed",
+      "pinned": false,
+      "qualification": {
+        "sha256": "04C6DA0D58C8795438966A165FA245CDFA50CFFF9E9DBF1EB1E052A196AA6618",
+        "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-overlay-managed97-001\\qualification.json"
+      },
+      "replayInputsChecked": 4,
+      "replayCommand": "Register a fresh DirectPhysical task, restore retained current54 source using exact received97.4 package hashes; obtain explicit resource scope, run retained run.ps1 with fixed10.0.401 compiler. Build only Cadoryx.Tests/dependencies and run only11 ViewportPreviewResourceTests in each configuration. Reaudit all hashes/TRX identities; full/native/model/window gates remain separate.",
       "status": "已过登记保留窗口；目录内容/当前消费者/间接依赖仍待删除前复核"
     },
     {
@@ -765,6 +779,17 @@
       ]
     },
     {
+      "id": "af-context-full109-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-context-full109-001\\build",
+      "family": "af",
+      "state": "Active",
+      "pinned": true,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核",
+        "Pinned固定保留"
+      ]
+    },
+    {
       "id": "af-contract-retention-001",
       "path": "G:\\proCache\\Cadoryx\\runs\\af-contract-retention-001\\build",
       "family": "af-context",
@@ -1136,11 +1161,11 @@
       "id": "af-fullapp109-001",
       "path": "G:\\proCache\\Cadoryx\\runs\\af-fullapp109-001\\build",
       "family": "af",
-      "state": "Active",
+      "state": "Completed",
       "pinned": true,
       "reasons": [
-        "登记仍Active，不能据此推断是否有实际进程；保留待核",
-        "Pinned固定保留"
+        "Pinned固定保留",
+        "该类最新四个完成候选"
       ]
     },
     {
@@ -1390,16 +1415,6 @@
       ]
     },
     {
-      "id": "af-overlay-managed97-001",
-      "path": "G:\\proCache\\Cadoryx\\runs\\af-overlay-managed97-001\\build",
-      "family": "af",
-      "state": "Completed",
-      "pinned": false,
-      "reasons": [
-        "该类最新四个完成候选"
-      ]
-    },
-    {
       "id": "af-pcb-components-001",
       "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-components-001\\build",
       "family": "af-import",
@@ -1496,6 +1511,17 @@
       "id": "af-pcb-window-002",
       "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb-window-002\\build",
       "family": "af-viewport",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
+      "id": "af-pcb109-source-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-pcb109-source-001\\build",
+      "family": "af-source",
       "state": "Completed",
       "pinned": false,
       "reasons": [
@@ -2115,6 +2141,7 @@
     "保留源码/包/回放记录；删除后需要重新恢复编译"
   ],
   "explicitKeep": [
+    "G:\\proCache\\Cadoryx\\runs\\af-context-full109-001",
     "G:\\proCache\\Cadoryx\\runs\\af-fullapp109-001",
     "G:\\proCache\\Cadoryx\\runs\\af-native-construction109-001",
     "G:\\proCache\\Cadoryx\\persistent",

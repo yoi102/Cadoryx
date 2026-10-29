@@ -67,7 +67,7 @@ def main():
         sizesMeasured=False,deleteExecuted=False,manualLockUnchanged=True,
         userInstruction='要删除的都记录下来、我可以自己删除',
         requiredBeforeManualDelete=['当前测试/构建/SDK作业结束且不再消费该目录','确认目录只是可重建编译输出，没有唯一源码、模型、包或证据','保留源码/包/回放记录；删除后需要重新恢复编译'],
-        explicitKeep=[r'G:\proCache\Cadoryx\runs\af-fullapp109-001',r'G:\proCache\Cadoryx\runs\af-native-construction109-001',
+        explicitKeep=[r'G:\proCache\Cadoryx\runs\af-context-full109-001',r'G:\proCache\Cadoryx\runs\af-fullapp109-001',r'G:\proCache\Cadoryx\runs\af-native-construction109-001',
             r'G:\proCache\Cadoryx\persistent',r'G:\proCache\Cadoryx\inputs',str(ROOT/'.local')])
     REPORT.parent.mkdir(parents=True,exist_ok=True)
     REPORT.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
@@ -77,10 +77,11 @@ def main():
         '这里只核对登记、完成回执和直接回放输入哈希，没有扫描缓存目录、测量大小或确认目录是否还存在。**队列不是“现在直接删”的确认**；请等当前回归结束，并逐目录确认没有消费者和唯一数据。',
         '删除范围只到每行末尾的 `build` 整目录，不扩大到父目录。删除后重放需要重新恢复/编译；缺失目录不计为本次释放空间。','',
         '## 当前明确保留','',
-        r'- `G:\proCache\Cadoryx\runs\af-fullapp109-001`：当前Release/Debug完整回归运行目录。',
+        r'- `G:\proCache\Cadoryx\runs\af-context-full109-001`：当前契约提示修复的双配置构建及完整回归目录。',
+        r'- `G:\proCache\Cadoryx\runs\af-fullapp109-001`：原7572通过/1失败候选；失败来源和回放依赖尚在保留。',
         r'- `G:\proCache\Cadoryx\runs\af-native-construction109-001`：当前109.2已验收编译基线，仍用于程序集核对和后续消费者。',
         r'- `G:\proCache\Cadoryx\persistent`、`G:\proCache\Cadoryx\inputs`、仓库 `.local`：源码、包、模型、工具链、回放输入和失败/测试证据，不能按缓存一并删除。',
-        '- OcctSharp 的当前110源码/生成器/provider/feed由其会话另列，未获具体清单前不批量删它的工作区。',
+        '- OcctSharp 已另列[手动删除清单](../../OcctSharp/docs/CACHE_DELETION_HANDOFF.md)：当前确认可整目录删除的现存目录为0，13工作区保留，36个历史目标已不存在；以其后续更新为准，不批量删工作区。',
         '- 原仓库 `artifacts` 的手动清理锁保持，本记录没有访问或检查该入口。','',
         '## 旧 build 待删复核队列','',
         '下列目录已超过登记保留窗口，且完成回执及直接回放输入哈希通过；仍须完成上面的目录内容和消费者复核。','',
