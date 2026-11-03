@@ -51,5 +51,4 @@ public sealed partial class OcctGeometryKernel : IGeometryInspector
         },token);
     }
     private static Vector3d Point(ModelPoint p)=>new(p.X,p.Y,p.Z);
-    private static Vector3d Point(GpPoint p)=>new(p.X,p.Y,p.Z);
 }

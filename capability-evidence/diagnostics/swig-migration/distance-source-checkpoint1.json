@@ -1,0 +1,18 @@
+{
+  "state": "PERIODIC_DISTANCE_SOURCE_WITH_PENDING_NATIVE_EXCEPTION_ORIGIN",
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\distance-source-checkpoint1.json",
+    "sha256": "B550EA84F7D3D19685E2637AC61DCEE58AF6AB9A7BFDF0B7A5E33EEE1F54A2AF"
+  },
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\distance-source-checkpoint1.zip",
+    "sha256": "18F644F05D9249D5BFAEADDB268C9116821806DBEAE1517F4155200810F72E62"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK",
+  "deleted": 0,
+  "legacyCadoryxArtifactsAccessed": false
+}

@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-11-03 SWIG周期距离源码检查点：完整原生候选发现、跨seam顶点/边投影及周期edge/face内部极值细化转为应用C#编排，保留原参数/支持身份、Cholesky及16×16迭代上限和先拓扑成员证明再采用修正；详细支持有独立TopoDS值所有权。实体对四类检查/默认容差/体积条件及原probe断言保持，生产分类已接入。Wrapper已确认精确Standard_Failure来源Data标记合同，通用传输实现仍待完成，不能吞掉所有InvalidOperationException或忽略绑定/释放错误。面积回调仍由Wrapper推进；整体源码迁移未完成，未执行restore/build/tests/native/UI，旧artifacts未访问，用户XAML保持且不提交。
+
 - 2026-11-03 SWIG稳定物理属性源码检查点：完整十矩/跨距积分转写至应用C#，保持精确support/pcurve、周期结点/域交点、局部坐标、补偿、原求积和资源/误差预算；56文件86个显式volume调用、9个混合入口的volume分支及3个length调用已切换，独立GProp对照保留。新应用快照不依赖旧SDK DTO。pcurve四参数原生重载采用Wrapper D146源码合同，当前s113尚无此入口；面积ShapeUpgrade回调D145仍未实施，已要求继续生成器源码工作，周期精确距离仍待迁移。未运行restore/SWIG/build/tests/native/UI；不是可编译或运行资格。整体迁移继续，旧artifacts未访问，用户XAML不提交。
 
 - 2026-11-03 SWIG拓扑源码检查点：新增应用层拓扑汇总/详细验证/自干涉编排，容差及逐项原生错误状态完整保留；包围盒和拉伸按旧原生参数修正，剖交/偏移/抽壳切为SWIG建模器。共用诊断夹具迁出OcctSharp命名空间，调用方同步改写。自干涉10项setter依赖Wrapper新增通用标量引用赋值生成规则，s113尚无这些入口；集中生成/接包/编译仍待全部源码迁移后执行。周期精确距离及稳定矩积分不得降级成普通原生调用。源码仍未迁完、未恢复可编译性；没有restore/build/test/native/UI，用户XAML原样保留，旧artifacts未访问。

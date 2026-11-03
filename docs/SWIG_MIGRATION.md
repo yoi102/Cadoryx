@@ -68,8 +68,32 @@ override的安全调用期回调/protected状态接口；已要求继续实施�
 业务CN跨距选择仍留在应用。不能用预置一次split序列、默认Compute或连续性修复器替代。
 动态属性入口仍明确保留尚待迁移的area路径，不以失败占位或普通面积调用冒充完成。
 
-`DistanceTo`旧实现使用`OcctSharp_PeriodicExactDistance`，不是普通
-`BRepExtrema_DistShapeShape`的直接调用；此完整算法仍待迁移。
+### 周期精确距离与实体对检查的源码迁移
+
+`DistanceTo`转入应用层`NativeDistance/PeriodicDistanceQuery`，不再依赖旧SDK的
+`OcctSharp_PeriodicExactDistance`。完整算法以原`BRepExtrema_DistShapeShape`发现候选，
+使用真实`BRep_Tool.Curve/Surface`、`GeomAPI_ProjectPointOnCurve`、D2及face classifier。
+只规范化投影区间，不重建edge、改变range/pcurve或重新匹配支持实体。
+跨接缝投影保留原参数、人工seam端点、64层trim上限和参数分辨率检查，
+接受与去重继续使用原64倍机器epsilon及`IsSame`支持身份。
+
+内部周期极值保留原梯度/Hessian、正定Cholesky检查、16轮Newton和16次backtrack，
+检查原有限参数域及face内部；只在实际需要修正时建立原拓扑map，成员证明在采用结果之前。
+原候选次序、数量、未修正候选和InnerSolution语义不变，不按距离重新绑定或发明新结果。
+应用结果复制点值，详细结果的支持实体拥有独立TopoDS值包装，可在查询释放后保留。
+
+生产实体对检查及probe分类改用`ModelPairClassification`，分离/接触/包含/干涉保持原值。
+原tolerance默认值、体积阈值、smaller-volume containment规则和原500/8等断言继续保留。
+该路径按原合同使用普通原生Common及GProp对照，不借机改变其算法/默认参数。
+
+旧实现只在`RefineInterior`的窄作用域捕获`Standard_Failure`并保留该原生候选。
+SWIG当前把某些原生、std和绑定错误映射为相同.NET异常类型，不能catch全部
+`InvalidOperationException`或按错误文本猜测。已与Wrapper冻结来源合同：
+真正的原生`Standard_Failure`及派生异常保留原.NET类型，并带
+`Exception.Data["OCCT.Native.StandardFailure"] = true`；原生类型名使用`OCCT.Native.Type`。
+应用只在上述窄作用域检查该标志，应用数值domain失败另用私有异常；其余错误正常抛出。
+**来源标记的Wrapper实现尚待完成，新包尚未接收，此源码不能作为运行通过的证明。**
+
 不能为消除旧名称而降低周期面/跨距/有孔曲边界的原有精确性。
 
 **当前是尚未完成、尚未恢复可编译性的迁移工作树。** 包引用切换和类型别名不构成全部迁移；

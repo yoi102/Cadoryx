@@ -93,10 +93,10 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     token.ThrowIfCancellationRequested();using var pair=shapes[i].InspectPair(shapes[j],toleranceMm);
                     var relation=pair.Classification switch
                     {
-                        ShapePairClassification.Separated=>BodyPairRelation.Separated,
-                        ShapePairClassification.Touching=>BodyPairRelation.Touching,
-                        ShapePairClassification.Contained=>BodyPairRelation.Contained,
-                        ShapePairClassification.Interfering=>BodyPairRelation.Interfering,
+                        ModelPairClassification.Separated=>BodyPairRelation.Separated,
+                        ModelPairClassification.Touching=>BodyPairRelation.Touching,
+                        ModelPairClassification.Contained=>BodyPairRelation.Contained,
+                        ModelPairClassification.Interfering=>BodyPairRelation.Interfering,
                         _=>throw new CadValidationException("Unknown native pair classification.")
                     };
                     results.Add(new(inputs[i],inputs[j],relation,pair.Distance,pair.OverlapVolume));

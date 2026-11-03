@@ -933,9 +933,9 @@ Probe("solid-contact-containment-interference",()=>
 {
     using var box=NativePrimitiveFixtures.CreateBox(10,10,10);using var small=NativePrimitiveFixtures.CreateBox(2,2,2);
     using var shift=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,0,0,0,0,1,0);using var moved=box.Transformed(shift);
-    using var pair=box.InspectPair(moved);Require(pair.Classification==ShapePairClassification.Interfering,"Expected volume interference.");Near(pair.OverlapVolume,500);
+    using var pair=box.InspectPair(moved);Require(pair.Classification==ModelPairClassification.Interfering,"Expected volume interference.");Near(pair.OverlapVolume,500);
     using var inset=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(1,1,1,0,0,1,0);using var inner=small.Transformed(inset);
-    using var contained=box.InspectPair(inner);Require(contained.Classification==ShapePairClassification.Contained,"Expected containment.");Near(contained.OverlapVolume,8);
+    using var contained=box.InspectPair(inner);Require(contained.Classification==ModelPairClassification.Contained,"Expected containment.");Near(contained.OverlapVolume,8);
     return new{overlap=pair.OverlapVolume,contained=contained.OverlapVolume};
 });
 string nativeDirectory=Path.Combine(AppContext.BaseDirectory,"occt");
