@@ -10,7 +10,7 @@ if(args.Length!=1)throw new ArgumentException("Usage: SurfaceTerminationProbe ou
 string output=Path.GetFullPath(args[0]);Directory.CreateDirectory(output);var rows=new List<object>();
 void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 void Progress(string value)=>File.AppendAllText(Path.Combine(output,"progress.log"),$"{DateTimeOffset.Now:O} {value}{Environment.NewLine}");
-double Mass(Shape shape,InspectionPropertyKind kind)=>shape.InspectProperties(kind).Mass;
+double Mass(Shape shape,InspectionPropertyKind kind)=>(kind==InspectionPropertyKind.Volume?shape.InspectVolumeProperties().Mass:shape.InspectProperties(kind).Mass);
 using var basis=NativePrimitiveFixtures.CreateBox(10,10,5);var faces=basis.GetFaces();
 try
 {

@@ -222,7 +222,7 @@ public class GuidedAuthoringTests
         {
             using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);var step=files.PathFor("guided.step");ShapeExchange.WriteStep(shape,step);
             using var reopened=ShapeExchange.ReadStep(step);Assert.True(reopened.IsValid);Assert.True(reopened.GetSelfInterferenceReport().IsClear);
-            Assert.Equal(result.Geometry.VolumeMm3,Math.Abs(reopened.InspectProperties(InspectionPropertyKind.Volume).Mass),4);
+            Assert.Equal(result.Geometry.VolumeMm3,Math.Abs(reopened.InspectVolumeProperties().Mass),4);
             Assert.Equal(shape.GetTopologySummary().UniqueCounts.FaceCount,reopened.GetTopologySummary().UniqueCounts.FaceCount);
         }
         Assert.Equal(0,assets.Count);

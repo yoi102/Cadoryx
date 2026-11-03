@@ -50,7 +50,7 @@ public sealed class FiniteFromUntilOverlap91NativeTests
     }
     private static double Volume(Shape shape)
     {
-        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-11).Properties.Mass);
+        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
         var solids=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);try{return solids.Sum(Volume);}finally{foreach(var solid in solids)solid.Dispose();}
     }
 }

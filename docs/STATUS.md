@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-11-03 SWIG稳定物理属性源码检查点：完整十矩/跨距积分转写至应用C#，保持精确support/pcurve、周期结点/域交点、局部坐标、补偿、原求积和资源/误差预算；56文件86个显式volume调用、9个混合入口的volume分支及3个length调用已切换，独立GProp对照保留。新应用快照不依赖旧SDK DTO。pcurve四参数原生重载采用Wrapper D146源码合同，当前s113尚无此入口；面积ShapeUpgrade回调D145仍未实施，已要求继续生成器源码工作，周期精确距离仍待迁移。未运行restore/SWIG/build/tests/native/UI；不是可编译或运行资格。整体迁移继续，旧artifacts未访问，用户XAML不提交。
+
 - 2026-11-03 SWIG拓扑源码检查点：新增应用层拓扑汇总/详细验证/自干涉编排，容差及逐项原生错误状态完整保留；包围盒和拉伸按旧原生参数修正，剖交/偏移/抽壳切为SWIG建模器。共用诊断夹具迁出OcctSharp命名空间，调用方同步改写。自干涉10项setter依赖Wrapper新增通用标量引用赋值生成规则，s113尚无这些入口；集中生成/接包/编译仍待全部源码迁移后执行。周期精确距离及稳定矩积分不得降级成普通原生调用。源码仍未迁完、未恢复可编译性；没有restore/build/test/native/UI，用户XAML原样保留，旧artifacts未访问。
 
 - 2026-11-03 当前目标改为[完整SWIG迁移](SWIG_MIGRATION.md)：用户要求现有OcctSharp依赖全部转向OCCT.CSharp.Wrapper，全部源码迁移后再集中检验。已登记swig-migration-001，Git作者范围508文件/302C#/40直接包工程；原作者ZIP及哈希保留在G盘。40工程已移除旧PackageReference并接新模块依赖入口，数学/变换61源码批次及raw TopoDS/建模器134源码批次已改写；普通BRep读写、唯一计数、检查及新writer来源开始改用SWIG原生类，原分跨距稳定矩积分仍待完整迁移。当前仍有旧XDE/Viewer/历史/proof/copied值/工具入口待迁，工作树尚未恢复可编译性，不能写成迁移完成。没有restore/编译/测试/native/UI执行；旧锁及原失败证据保持，新的本地feed尚无已接收包。不再续跑旧A–F109回归。仅源码必要核对，保留用户状态栏XAML；手动清理锁保持。

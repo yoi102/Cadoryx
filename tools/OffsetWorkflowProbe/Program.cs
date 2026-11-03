@@ -131,7 +131,7 @@ Console.WriteLine($"{(failures==0?"PASS":"FAIL")}: {18-failures}/18 actual windo
 void Verify(GeometryAssetRef geometry,IAssetStore assets,double expected,int solids)
 {
     using var shape=OcctGeometryBridge.ReadShape(geometry,assets);Require(shape.IsValid&&shape.GetTopologySummary().UniqueCounts.SolidCount==solids,"Invalid native material topology.");
-    Near(expected,Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass),"Independent adaptive volume");Near(expected,geometry.VolumeMm3,"Stored native volume");
+    Near(expected,Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass),"Independent adaptive volume");Near(expected,geometry.VolumeMm3,"Stored native volume");
 }
 ParameterBook Drive(DocumentSnapshot document,SketchId sketch,SketchConstraintId constraint,double value)
 {

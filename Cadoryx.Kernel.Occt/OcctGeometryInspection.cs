@@ -34,7 +34,7 @@ public sealed partial class OcctGeometryKernel : IGeometryInspector
                     double? volume=null;Vector3d? center=null;
                     if(counts.SolidCount==1&&item.Geometry.Kind==BodyKind.Solid)
                     {
-                        var p=shape.InspectProperties(InspectionPropertyKind.Volume);
+                        var p=shape.InspectVolumeProperties();
                         volume=Math.Abs(p.Mass);if(volume>1e-15)center=Point(p.CenterOfMass);
                     }
                     results.Add(new(item.Path,item.BodyId,area,volume,center,counts.FaceCount,counts.EdgeCount,counts.SolidCount));
@@ -50,5 +50,6 @@ public sealed partial class OcctGeometryKernel : IGeometryInspector
             finally{foreach(var shape in shapes)shape.Dispose();}
         },token);
     }
+    private static Vector3d Point(ModelPoint p)=>new(p.X,p.Y,p.Z);
     private static Vector3d Point(GpPoint p)=>new(p.X,p.Y,p.Z);
 }

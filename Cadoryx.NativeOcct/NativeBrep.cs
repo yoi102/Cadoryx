@@ -64,7 +64,7 @@ public static partial class NativeBrep
         if(shape.IsNull())throw new ArgumentException("A non-null OCCT shape is required.",nameof(shape));
     }
 
-    private static void RequireExactFaces(TopoDS_Shape shape)
+    internal static void RequireExactFaces(TopoDS_Shape shape)
     {
         RequireUsable(shape);
         using var explorer=new TopExp_Explorer(shape,TopAbs_ShapeEnum.TopAbs_FACE);

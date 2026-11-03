@@ -37,7 +37,7 @@ public sealed class ExtrusionPatternTests
             {
                 using var seed=OcctGeometryBridge.ReadShape(f.Seed.Result,f.Assets);using var mirror=global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(15,0,0,1,0,0);
                 using var expected=seed.Transformed(mirror);using var extra=shape.Cut(expected);using var missing=expected.Cut(shape);
-                Assert.InRange(extra.InspectProperties(InspectionPropertyKind.Volume).Mass,0,1e-5);Assert.InRange(missing.InspectProperties(InspectionPropertyKind.Volume).Mass,0,1e-5);
+                Assert.InRange(extra.InspectVolumeProperties().Mass,0,1e-5);Assert.InRange(missing.InspectVolumeProperties().Mass,0,1e-5);
             }
         }
         await f.Session.UndoAsync();Assert.Same(before,f.Session.Snapshot);await f.Session.RedoAsync();Assert.Same(after,f.Session.Snapshot);

@@ -118,7 +118,7 @@ foreach(var f in fixtures)
         {
             Require(shape.IsValid&&shape.GetSelfInterferenceReport().IsClear,"Invalid/self-intersecting native solid");
             Require(shape.GetTopologySummary().UniqueCounts.SolidCount==f.Solids,"Wrong number of material solids");
-            worldVolume=Math.Abs(shape.InspectProperties(InspectionPropertyKind.Volume).Mass);
+            worldVolume=Math.Abs(shape.InspectVolumeProperties().Mass);
             // Inspect the original world-coordinate production BRep directly.
             // Old .10 failures and the unsuccessful translation/reflection experiments
             // are retained separately. No transformed shape replaces this acceptance input.
@@ -126,7 +126,7 @@ foreach(var f in fixtures)
             var beforeTopology=shape.GetTopologySummary();
             if(f.Name.StartsWith("translated-rotated-Round-")&&!f.Name.Contains("-1000-"))
                 ShapeExchange.WriteBrep(shape,Path.Combine(output,f.Name+"-original.brep"));
-            var inspection=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10);
+            var inspection=shape.InspectAdaptiveVolumeProperties(1e-10);
             Require(double.IsFinite(inspection.EstimatedRelativeError)&&inspection.EstimatedRelativeError>=0&&
                 inspection.EstimatedRelativeError<=1e-10,"Original-world high-precision integration did not converge");
             volume=Math.Abs(inspection.Properties.Mass);

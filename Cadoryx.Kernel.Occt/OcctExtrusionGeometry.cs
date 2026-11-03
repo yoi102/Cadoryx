@@ -109,11 +109,11 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             using var result=options.Operation switch{ExtrusionOperation.Fuse=>source!.Fuse(effective),ExtrusionOperation.Cut=>source!.Cut(effective),_=>effective.Clone()};
             using var check=RepairSnapshot.Create(result);
             if(check.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))throw new CadValidationException("Extrusion must leave valid solid material.");
-            double after=result.InspectProperties(InspectionPropertyKind.Volume).Mass;
+            double after=result.InspectVolumeProperties().Mass;
             if(source is not null)
             {
                 if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Extrusion must leave exactly one target solid.");
-                double before=source.InspectProperties(InspectionPropertyKind.Volume).Mass;
+                double before=source.InspectVolumeProperties().Mass;
                 double change=options.Operation==ExtrusionOperation.Cut?before-after:after-before;
                 if(change<=Math.Max(1e-9,before*1e-12))throw new CadValidationException("Extrusion did not change the target material.");
             }

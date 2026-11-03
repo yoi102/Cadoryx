@@ -32,7 +32,7 @@ internal static class ManufacturingHoleProbe
     private sealed record Inspection(string Name,string Fingerprint,IReadOnlyList<Bore> Cylinders);
     private static Inspection Inspect(string name,Shape shape)
     {
-        if(!shape.IsValid||shape.GetTopologySummary().UniqueCounts.SolidCount!=1||shape.InspectProperties(InspectionPropertyKind.Volume).Mass<=0)
+        if(!shape.IsValid||shape.GetTopologySummary().UniqueCounts.SolidCount!=1||shape.InspectVolumeProperties().Mass<=0)
             throw new InvalidOperationException("Hole recognition requires one positively oriented valid solid.");
         using var before=RepairSnapshot.Create(shape);using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         var faces=adjacency.Ancestors.Select(f=>RepairSnapshot.FindTopologyIndex(shape,f)).ToArray();

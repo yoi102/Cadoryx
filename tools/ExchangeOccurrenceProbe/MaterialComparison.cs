@@ -177,7 +177,7 @@ internal static class MaterialComparison
             if (allowEmpty && shape.FaceCount == 0) return 0;
             throw new InvalidDataException("Non-solid geometry is not a measured empty solid");
         }
-        double volume = shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume, 1e-10).Properties.Mass;
+        double volume = shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
         if (!double.IsFinite(volume) || volume <= 0)
             throw new InvalidDataException("Non-positive or non-finite solid volume");
         return volume;

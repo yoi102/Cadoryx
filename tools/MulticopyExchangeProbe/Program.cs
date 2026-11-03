@@ -59,7 +59,7 @@ foreach(string input in args.Skip(1))
             finally{foreach(var container in containers.Values)container.Shape.Dispose();}
         }
         bodies.Add(new{entry=definition.Entry,name=definition.Name,valid=shape.IsValid,solids=shape.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID),faces=shape.FaceCount,
-            volume=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass,slots});
+            volume=shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass,slots});
     }
     foreach(var root in roots)Visit(root,"");
     records.Add(new{path,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),hierarchy,bodies});

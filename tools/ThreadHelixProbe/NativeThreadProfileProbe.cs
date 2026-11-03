@@ -30,8 +30,8 @@ internal static class NativeThreadProfileProbe
                 var result=cutting.RequireShape();var topology=result.GetTopologySummary();
                 if(!topology.IsValid||topology.UniqueCounts.SolidCount!=1||!result.GetSelfInterferenceReport().IsClear)
                     throw new InvalidOperationException("Threaded target validity or self-interference failed.");
-                double drilled=drilling.RequireShape().InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
-                double final=result.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+                double drilled=drilling.RequireShape().InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
+                double final=result.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
                 double expected=NativeMetricThreadTool.RemovedVolume(nominal,pilot,pitch,length);
                 double independentBlock=nominal*3*nominal*3*height-Math.PI*pilot*pilot/4*pilotDepth;
                 if(Math.Abs(drilled-independentBlock)>1e-4)
@@ -43,7 +43,7 @@ internal static class NativeThreadProfileProbe
                     throw new InvalidOperationException("Thread tool exceeded the authored axial interval.");
                 string file=ShapeExchange.WriteBrep(result,Path.Combine(output,label+".brep"));
                 using var reopened=ShapeExchange.ReadBrep(file);
-                double recovered=reopened.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+                double recovered=reopened.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
                 if(!reopened.IsValid||Math.Abs(recovered-final)>1e-6)throw new InvalidOperationException("Thread solid roundtrip failed.");
                 rows.Add(new{label,nominal,pitch,pilot,hand,through,length,height,pilotDepth,proof,removed=drilled-final,expected,
                     faces=topology.UniqueCounts.FaceCount,edges=topology.UniqueCounts.EdgeCount,axialBounds=bounds,

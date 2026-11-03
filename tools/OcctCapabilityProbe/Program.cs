@@ -73,7 +73,7 @@ void Probe(string name,Func<object> run)
     catch(Exception e){failures++;results.Add(new{name,passed=false,error=e.ToString()});Console.WriteLine("FAIL "+name+": "+e.Message);}
 }
 static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
-static double Volume(Shape shape){Require(shape.IsValid,"Invalid shape.");return Math.Abs(shape.InspectProperties(InspectionPropertyKind.Volume).Mass);}
+static double Volume(Shape shape){Require(shape.IsValid,"Invalid shape.");return Math.Abs(shape.InspectVolumeProperties().Mass);}
 static void Near(double actual,double expected,double tolerance=1e-5)=>Require(Math.Abs(actual-expected)<=tolerance,$"Expected {expected}, got {actual}.");
 static RepairSelection Select(RepairSnapshot snapshot,global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
 {
@@ -92,20 +92,23 @@ Probe("imported-spline-pcurve-exact-inspection-spans",()=>
         "475c57dc10c8603522c3523abb2bcf373f80aa6214d8b1d4c6cc116b03cb604c","Imported fixture changed.");
     using var shape=ShapeExchange.ReadBrep(fixture);Require(shape.IsValid,"Original imported fixture is invalid.");
     using var before=RepairSnapshot.Create(shape);var topology=shape.GetTopologySummary();
-    using var independent=GPropProperties.FromShape(shape,GPropMode.Volume,onlyClosed:true);
-    var measured=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10);
-    Near(measured.Properties.Mass,independent.Mass,1e-6*independent.Mass);
-    Near(measured.Properties.CenterOfMass.X,independent.CenterOfMass.X,1e-6);
-    Near(measured.Properties.CenterOfMass.Y,independent.CenterOfMass.Y,1e-6);
-    Near(measured.Properties.CenterOfMass.Z,independent.CenterOfMass.Z,1e-6);
-    Near(measured.Properties.Inertia.I11,independent.InertiaValue(1,1),1e-6*Math.Max(1,Math.Abs(independent.InertiaValue(1,1))));
-    Near(measured.Properties.Inertia.I22,independent.InertiaValue(2,2),1e-6*Math.Max(1,Math.Abs(independent.InertiaValue(2,2))));
-    Near(measured.Properties.Inertia.I33,independent.InertiaValue(3,3),1e-6*Math.Max(1,Math.Abs(independent.InertiaValue(3,3))));
+    using var independent=new global::OCCT.GProp_GProps();
+    global::OCCT.BRepGProp.VolumeProperties(shape,independent,true);
+    using var independentCenter=independent.CentreOfMass();
+    using var independentInertia=independent.MatrixOfInertia();
+    var measured=shape.InspectAdaptiveVolumeProperties(1e-10);
+    Near(measured.Properties.Mass,independent.Mass(),1e-6*independent.Mass());
+    Near(measured.Properties.CenterOfMass.X,independentCenter.X(),1e-6);
+    Near(measured.Properties.CenterOfMass.Y,independentCenter.Y(),1e-6);
+    Near(measured.Properties.CenterOfMass.Z,independentCenter.Z(),1e-6);
+    Near(measured.Properties.Inertia.I11,independentInertia.Value(1,1),1e-6*Math.Max(1,Math.Abs(independentInertia.Value(1,1))));
+    Near(measured.Properties.Inertia.I22,independentInertia.Value(2,2),1e-6*Math.Max(1,Math.Abs(independentInertia.Value(2,2))));
+    Near(measured.Properties.Inertia.I33,independentInertia.Value(3,3),1e-6*Math.Max(1,Math.Abs(independentInertia.Value(3,3))));
     Require(measured.EstimatedRelativeError<=1e-10,"Imported volume did not meet its convergence estimate.");
     var faces=shape.GetFaces();
-    try{foreach(var face in faces){using var reference=GPropProperties.FromShape(face,GPropMode.Surface);
+    try{foreach(var face in faces){using var reference=new global::OCCT.GProp_GProps();global::OCCT.BRepGProp.SurfaceProperties(face,reference);
         Near(face.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass,
-            reference.Mass,1e-6*Math.Max(1,reference.Mass));}}
+            reference.Mass(),1e-6*Math.Max(1,reference.Mass()));}}
     finally{foreach(var face in faces)face.Dispose();}
     using var after=RepairSnapshot.Create(shape);
     Require(before.Fingerprint==after.Fingerprint&&topology==shape.GetTopologySummary(),"Inspection changed original topology.");
@@ -118,7 +121,7 @@ Probe("imported-moment-cancellation-solid",()=>
     Require(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(fixture)))==
         "0ce6c5ed2ceec126a4cb73b69377179130fb51c8761ec75ebd17d7c0dfd74558","Moment fixture changed.");
     using var shape=ShapeExchange.ReadBrep(fixture);using var before=RepairSnapshot.Create(shape);
-    var timer=Stopwatch.StartNew();var measured=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10);
+    var timer=Stopwatch.StartNew();var measured=shape.InspectAdaptiveVolumeProperties(1e-10);
     timer.Stop();Require(timer.Elapsed<TimeSpan.FromSeconds(10),"Original small-solid properties took over ten seconds.");
     // Independent SDK adaptive Gauss (original fixture, 1e-12) and GK mass-only
     // reference; fixed-order default GProp is inaccurate on this fixture.
@@ -148,7 +151,7 @@ Probe("imported-original-"+sample.Name+"-solid",()=>
     Require(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(fixture)))==sample.Hash,"Original fixture drift.");
     using var shape=ShapeExchange.ReadBrep(fixture);using var before=RepairSnapshot.Create(shape);
     Require(shape.IsValid,"Original detailed fixture invalid.");
-    var measured=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-9);
+    var measured=shape.InspectAdaptiveVolumeProperties(1e-9);
     Near(measured.Properties.Mass,sample.Mass,sample.Mass*1e-9);
     var c=measured.Properties.CenterOfMass;double[] center=[c.X,c.Y,c.Z];
     for(int i=0;i<3;i++)Near(center[i],sample.Center[i],1e-7);
@@ -173,7 +176,7 @@ Probe("c0-rational-finite-spline-prism-both-directions",()=>
         var chain=SketchCurveChain2d.Create([curve,SketchCurve2d.Segment(curve.Evaluate(1).Point,curve.Evaluate(0).Point)],true);
         double area=Math.Abs(chain.Measure().SignedArea);Require(area>0,"C0 finite region has no area.");
         using var solid=SketchProfile2d.Create(chain).Extrude(SketchPlane.XY,3);
-        var measured=solid.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10);
+        var measured=solid.InspectAdaptiveVolumeProperties(1e-10);
         Near(measured.Properties.Mass,area*3,1e-7*area*3);
         observations.Add(new{area,volume=measured.Properties.Mass,estimatedError=measured.EstimatedRelativeError});
     }
@@ -210,7 +213,7 @@ Probe("exact-plane-mirror",()=>
     using var source=NativePrimitiveFixtures.CreateBox(2,3,4);
     using var mirror=global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(5,0,0,1,0,0);
     using var reflected=source.Transformed(mirror);Near(Volume(reflected),24);
-    Near(reflected.InspectProperties(InspectionPropertyKind.Volume).CenterOfMass.X,9);
+    Near(reflected.InspectVolumeProperties().CenterOfMass.X,9);
     using var twice=reflected.Transformed(mirror);Near(twice.GetBoundingBox().Minimum.X,0);
     using var clone=reflected.Clone();mirror.Dispose();source.Dispose();Near(Volume(clone),24);
     return new{volume=24,exactReflection=true,independentOwner=true};
@@ -913,7 +916,7 @@ Probe("exact-review-properties-and-distance",()=>
     double area=0;var faces=box.GetFaces();
     try{area=faces.Sum(face=>face.InspectProperties(InspectionPropertyKind.Area).Mass);}finally{foreach(var face in faces)face.Dispose();}
     Near(area,2200);
-    var volume=placed.InspectProperties(InspectionPropertyKind.Volume);Near(volume.Mass,6000);Near(volume.CenterOfMass.X,30);
+    var volume=placed.InspectVolumeProperties();Near(volume.Mass,6000);Near(volume.CenterOfMass.X,30);
     var distance=box.DistanceTo(placed);Near(distance.Distance,15);
     return new{area,volume=volume.Mass,distance=distance.Distance,solutions=distance.SolutionCount};
 });
@@ -923,7 +926,7 @@ Probe("world-plane-section-curves",()=>
     using var wire=NativeTopologyFixtures.CreatePolygonWire([new(-1,-1,15),new(11,-1,15),new(11,21,15),new(-1,21,15)],true);
     using var plane=NativeTopologyFixtures.CreatePlanarFace(wire);using var section=box.Section(plane);
     var edges=section.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
-    try{Require(edges.Length==4,"Missing section edges.");double length=edges.Sum(e=>e.InspectProperties(InspectionPropertyKind.Length).Mass);Near(length,60);return new{edges=edges.Length,length};}
+    try{Require(edges.Length==4,"Missing section edges.");double length=edges.Sum(e=>e.InspectLengthProperties().Mass);Near(length,60);return new{edges=edges.Length,length};}
     finally{foreach(var edge in edges)edge.Dispose();}
 });
 Probe("solid-contact-containment-interference",()=>

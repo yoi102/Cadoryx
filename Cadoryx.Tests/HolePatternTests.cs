@@ -36,7 +36,7 @@ public sealed class HolePatternTests
             {
                 using var cutter=NativePrimitiveFixtures.CreateCylinder(1,5);using var move=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5,5,0));
                 using var seedTool=cutter.Transformed(move);using var common=shape.Common(seedTool);
-                Assert.Equal(5*Math.PI,common.InspectProperties(InspectionPropertyKind.Volume).Mass,5);
+                Assert.Equal(5*Math.PI,common.InspectVolumeProperties().Mass,5);
             }
         }
         // The rotated countersink's pcurve origin changes on BRep normalization.

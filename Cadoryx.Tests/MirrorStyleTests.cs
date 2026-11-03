@@ -64,7 +64,7 @@ public sealed class MirrorStyleTests
                     try
                     {
                         Assert.Single(styles,s=>IsRed(s.EffectiveColor));Assert.Single(styles,s=>IsGreen(s.EffectiveColor));
-                        using var shape=occurrence.GetLocatedShape();Assert.Equal(24,shape.InspectProperties(InspectionPropertyKind.Volume).Mass,7);Assert.True(shape.IsValid);
+                        using var shape=occurrence.GetLocatedShape();Assert.Equal(24,shape.InspectVolumeProperties().Mass,7);Assert.True(shape.IsValid);
                     }
                     finally{foreach(var style in styles)style.Dispose();}
                 }

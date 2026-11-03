@@ -36,7 +36,7 @@ internal static class ExchangeReadProbe
                     var topology=shape.GetTopologySummary();Phase("shape-topology",new{label.Entry,topology.IsValid});
                     _=shape.GetBoundingBox();Phase("shape-bounds",new{label.Entry});
                     ShapeExchange.WriteBrep(shape,Path.Combine(output,"current-part.brep"));Phase("current-part-saved",new{label.Entry});
-                    if(topology.UniqueCounts.SolidCount>0)_=shape.InspectProperties(InspectionPropertyKind.Volume);
+                    if(topology.UniqueCounts.SolidCount>0)_=shape.InspectVolumeProperties();
                     Phase("shape-properties",new{label.Entry});parts++;
                 }
             }

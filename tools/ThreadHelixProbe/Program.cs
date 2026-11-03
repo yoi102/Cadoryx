@@ -48,7 +48,7 @@ foreach(int hand in new[]{1,-1})foreach(double length in new[]{3.25,5d})
         if(!self.IsClear)throw new InvalidOperationException("Helical cutter self-interference not clear.");
         double area=(outer-inner)*halfWidth,meanR=(2*inner+outer)/3;
         double expected=Math.Tau*length/pitch*area*meanR;
-        double volume=cutter.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+        double volume=cutter.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
         if(Math.Abs(volume-expected)>1e-3)throw new InvalidOperationException($"Screw sweep volume {volume:R} != analytic {expected:R}.");
         // Pilot cylinder surrounds the entire swept depth including both terminal caps.
         using var block=NativePrimitiveFixtures.CreateBox(10,10,length+2);
@@ -58,8 +58,8 @@ foreach(int hand in new[]{1,-1})foreach(double length in new[]{3.25,5d})
         using var drilled=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[pilotTool],new(){NonDestructive=true,RunParallel=false});
         using var threaded=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[drilled.RequireShape()],[located],new(){NonDestructive=true,RunParallel=false});
         var result=threaded.RequireShape();if(!result.IsValid||result.GetTopologySummary().UniqueCounts.SolidCount!=1)throw new InvalidOperationException("Threaded block not one valid solid.");
-        double before=drilled.RequireShape().InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
-        double after=result.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+        double before=drilled.RequireShape().InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
+        double after=result.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
         // Integrate the part of a straight triangular profile outside the pilot circle.
         double outsideWidth=halfWidth*(outer-2.5)/(outer-inner);
         double outsideArea=(outer-2.5)*outsideWidth,outsideMeanR=(2*2.5+outer)/3;

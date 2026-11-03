@@ -64,7 +64,7 @@ static object Observe(XdeDocument document,string path)
                         leaves.Add(new{path=item.Path.ToArray(),definitionGroup=Group(item.ReferredLabel.Entry),valid=shape.IsValid,
                             solids=shape.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID),faces=faces.Length,bounds=shape.GetBoundingBox(),
                             area=faces.Sum(f=>f.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass),
-                            volume=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass,
+                            volume=shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass,
                             definitionPresentation=styleMeasurements,
                             measuredFaces=faces.Select((face,index)=>new{observedSlot=index+1,bounds=face.GetBoundingBox(),properties=face.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties}).ToArray()});
                     }

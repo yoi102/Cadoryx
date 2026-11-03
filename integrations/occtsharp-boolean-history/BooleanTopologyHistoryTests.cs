@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using OcctSharp.Interop;
 
 namespace OcctSharp.Runtime.Tests;
@@ -22,7 +23,7 @@ public sealed class BooleanTopologyHistoryTests
         using var placed = Translate(tool, 4, -1, -1);
         using var first = RepairSnapshot.Create(box); using var second = RepairSnapshot.Create(placed);
         using var result = BooleanHistoryModeling.Build(operation, new[] { first, second });
-        Assert.InRange(Math.Abs(result.RequireShape().InspectProperties(InspectionPropertyKind.Volume).Mass), volume - 1e-6, volume + 1e-6);
+        Assert.InRange(Math.Abs(result.RequireShape().InspectVolumeProperties().Mass), volume - 1e-6, volume + 1e-6);
         Assert.False(result.Diagnostics.HasComposedHistory);
         Assert.True(result.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution));
         Assert.Equal(LocalFeatureOperation.Boolean, result.Diagnostics.Operation);
@@ -65,7 +66,7 @@ public sealed class BooleanTopologyHistoryTests
         using var first = RepairSnapshot.Create(box); using var second = RepairSnapshot.Create(box);
         using var result = BooleanHistoryModeling.Build(TopologyBooleanOperation.Common, new[] { first, second });
         first.Dispose(); second.Dispose(); box.Dispose();
-        Assert.InRange(Math.Abs(result.RequireShape().InspectProperties(InspectionPropertyKind.Volume).Mass), 5999.99999, 6000.00001);
+        Assert.InRange(Math.Abs(result.RequireShape().InspectVolumeProperties().Mass), 5999.99999, 6000.00001);
         // Coincident independent sources genuinely share final topology, without fabricated relations.
         Assert.Contains(result.History.Where(h => h.ResultTopologyIndex.HasValue).GroupBy(h => h.ResultTopologyIndex),
             g => g.Select(h => h.Source!.Value.ArgumentIndex).Distinct().Count() == 2);

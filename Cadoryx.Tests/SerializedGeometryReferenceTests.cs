@@ -76,7 +76,7 @@ public sealed class SerializedGeometryReferenceTests
         Assert.Equal(0,assets.Count);
         using(graph)
         {
-            VerifyGraph(graph);Assert.Equal(6000,graph.Root.InspectProperties(InspectionPropertyKind.Volume).Mass,7);
+            VerifyGraph(graph);Assert.Equal(6000,graph.Root.InspectVolumeProperties().Mass,7);
         }
     }
 

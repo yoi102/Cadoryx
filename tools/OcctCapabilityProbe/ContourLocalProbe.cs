@@ -98,7 +98,7 @@ internal static class ContourLocalProbe
     {string path=Path.Combine(directory,name+".step");ShapeExchange.WriteStep(result.RequireShape(),path);using var loaded=ShapeExchange.ReadStep(path);Validate(loaded);Near(Volume(loaded),Volume(result.RequireShape()),1e-4);}
     private static void Validate(Shape shape)
     {Require(shape.GetTopologySummary().UniqueCounts.SolidCount==1&&shape.GetValidationReport(true,true).IsValid&&shape.GetSelfInterferenceReport().IsClear,"Result is not one exact clear solid.");}
-    private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass);
+    private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
     private static void Near(double actual,double expected,double tolerance)=>Require(Math.Abs(actual-expected)<=tolerance,$"Expected {expected:R}, got {actual:R}.");
     private static void Reject(Func<LocalFeatureResult> action)
     {bool rejected=false;try{using var result=action();}catch(ArgumentException){rejected=true;}Require(rejected,"Expected explicit rejection.");}

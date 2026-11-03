@@ -1,0 +1,18 @@
+{
+  "state": "MASS_PROPERTY_SOURCE_MIGRATION_NOT_BUILDABLE_NOT_EXECUTED",
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\volume-source-checkpoint1.json",
+    "sha256": "0146DF5DA07FF9A47905DA59FD3D638DF5C953B4E22FB3069B59179A38FD92AA"
+  },
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\volume-source-checkpoint1.zip",
+    "sha256": "F6BBEFF0F4244184B8A4DC3F571CB4ACB495E619086D0CC10201F0685A4C385E"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK",
+  "deleted": 0,
+  "legacyCadoryxArtifactsAccessed": false
+}

@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.NativeFixtures;
 using System.Text.Json;
 using Cadoryx.Kernel.Occt;
@@ -26,8 +27,8 @@ internal static class NativeThreadBoundaryProbe
                 using var reopenedTool=ShapeExchange.ReadBrep(ShapeExchange.WriteBrep(locatedTool,Path.Combine(directory,"tool.brep")));
                 using var result=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[reopenedPilot],[reopenedTool],new(){NonDestructive=true,RunParallel=false});
                 var shape=result.RequireShape();
-                double before=reopenedPilot.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
-                double after=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+                double before=reopenedPilot.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
+                double after=shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
                 double expected=NativeMetricThreadTool.RemovedVolume(nominal,pilot,pitch,height);
                 bool ok=shape.IsValid&&Math.Abs(before-after-expected)<.002;passed&=ok;
                 rows.Add(new{nominal,extra,down,before,after,expected,ok});

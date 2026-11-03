@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Text.Json;
 using OcctSharp;
@@ -13,7 +14,7 @@ internal static class ImportedInspectionProbe
         {
             using var shape=ShapeExchange.ReadBrep(Path.GetFullPath(args[0]));
             using var before=RepairSnapshot.Create(shape);
-            var measured=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-9);
+            var measured=shape.InspectAdaptiveVolumeProperties(1e-9);
             using var after=RepairSnapshot.Create(shape);
             if(before.Fingerprint!=after.Fingerprint)throw new InvalidOperationException("Inspection changed geometry.");
             File.WriteAllText(args[1],JsonSerializer.Serialize(new {passed=true,measured,elapsedMs=timer.Elapsed.TotalMilliseconds}));

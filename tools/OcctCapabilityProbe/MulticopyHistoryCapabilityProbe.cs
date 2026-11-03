@@ -57,7 +57,7 @@ internal static class MulticopyHistoryCapabilityProbe
                 foreach(var row in rows.Where(h=>h.ResultTopologyIndex.HasValue))Require(result.Topology[row.ResultTopologyIndex!.Value].Kind==row.Shape!.Kind,"Wrong result topology kind.");
             }
             double expected=spacing<4?(4+spacing)*3*2:48;
-            Require(Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass-expected)<1e-6,"Wrong fused volume.");
+            Require(Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass-expected)<1e-6,"Wrong fused volume.");
             using var after=RepairSnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Boolean mutated source.");
             return new{historyRows=operation.History.Count,volume=expected,completeInputs=true,transformOriginStillUnproven=!transformAvailable};
         });

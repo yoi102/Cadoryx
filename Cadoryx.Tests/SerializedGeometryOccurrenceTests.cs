@@ -58,7 +58,7 @@ public sealed class SerializedGeometryOccurrenceTests
                 using var second=OcctGeometryBridge.ReadOccurrenceShape(geometry,assets);
                 Assert.All(graph.Members,member=>Assert.Empty(second.FindSameIdentityOccurrences(member)));
                 using var selected=OcctGeometryBridge.ResolveCurrentOccurrence(loaded.Snapshot,loaded.Snapshot.Id,body,geometry,[],assets);
-                Assert.True(selected.IsValid);Assert.InRange(Math.Abs(Math.Abs(selected.InspectProperties(InspectionPropertyKind.Volume).Mass)-geometry.VolumeMm3),0,1e-7);
+                Assert.True(selected.IsValid);Assert.InRange(Math.Abs(Math.Abs(selected.InspectVolumeProperties().Mass)-geometry.VolumeMm3),0,1e-7);
                 Assert.Null(loaded.Snapshot.Features[feature].TopologyHistory);
             }
             Assert.Equal(0,assets.Count);
@@ -76,12 +76,12 @@ public sealed class SerializedGeometryOccurrenceTests
             ordinary=OcctGeometryBridge.ReadShape(stored.Geometry,assets);
         }
         Assert.Equal(0,assets.Count);
-        using(graph){VerifyGraph(graph);Assert.Equal(6000,graph.Root.InspectProperties(InspectionPropertyKind.Volume).Mass,7);}
+        using(graph){VerifyGraph(graph);Assert.Equal(6000,graph.Root.InspectVolumeProperties().Mass,7);}
         using(ordinary)
         {
-            Assert.True(ordinary.IsValid);Assert.Equal(6000,ordinary.InspectProperties(InspectionPropertyKind.Volume).Mass,7);
+            Assert.True(ordinary.IsValid);Assert.Equal(6000,ordinary.InspectVolumeProperties().Mass,7);
             using var files=new TestFiles();string path=files.PathFor("transferred.brep");ShapeExchange.WriteBrep(ordinary,path);
-            using var fresh=ShapeExchange.ReadBrep(path);Assert.Equal(6000,fresh.InspectProperties(InspectionPropertyKind.Volume).Mass,7);
+            using var fresh=ShapeExchange.ReadBrep(path);Assert.Equal(6000,fresh.InspectVolumeProperties().Mass,7);
         }
     }
     [Fact]

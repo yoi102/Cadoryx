@@ -112,7 +112,7 @@ static void VerifyVolume(CadSketch s,SketchEntityId id,GeometryAssetRef geometry
 {
     var b=s.Beziers.Single(e=>e.Id==id);var points=s.Points.ToDictionary(p=>p.Id,p=>p.Position);var a=points[b.Start];var e=points[b.End];var c=points[b.Control];
     double expected=2*Math.Abs((e.X-a.X)*(c.Y-a.Y)-(e.Y-a.Y)*(c.X-a.X))/3;
-    using var shape=OcctGeometryBridge.ReadShape(geometry,assets);double native=Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass);
+    using var shape=OcctGeometryBridge.ReadShape(geometry,assets);double native=Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
     if(!shape.IsValid||shape.GetTopologySummary().UniqueCounts.SolidCount!=1||Math.Abs(native-expected)>1e-6||Math.Abs(geometry.VolumeMm3-expected)>1e-6)
         throw new InvalidOperationException("Native profile volume integral differs from independent quadratic area.");
 }

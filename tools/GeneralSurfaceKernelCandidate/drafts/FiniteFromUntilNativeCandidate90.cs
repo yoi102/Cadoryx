@@ -140,8 +140,8 @@ internal static class FiniteFromUntilNativeCandidate90
     {
         static double Finite(double value)
         {if(!double.IsFinite(value)||value<0)throw new InvalidDataException("Native material measure is not finite.");return value;}
-        if(shape.Kind==kind)return Finite(Math.Abs(shape.InspectAdaptiveProperties(property,1e-11).Properties.Mass));
-        var parts=shape.GetSubShapes(kind);try{return Finite(parts.Sum(p=>Finite(Math.Abs(p.InspectAdaptiveProperties(property,1e-11).Properties.Mass))));}
+        if(shape.ShapeType()==kind)return Finite(Math.Abs((property==InspectionPropertyKind.Volume?shape.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass:shape.InspectAdaptiveProperties(property,1e-11).Properties.Mass)));
+        var parts=shape.GetSubShapes(kind);try{return Finite(parts.Sum(p=>Finite(Math.Abs((property==InspectionPropertyKind.Volume?p.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass:p.InspectAdaptiveProperties(property,1e-11).Properties.Mass)))));}
         finally{foreach(var part in parts)part.Dispose();}
     }
 }

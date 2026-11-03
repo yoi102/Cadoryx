@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.NativeFixtures;
 using System.Diagnostics;
 using System.Security.Cryptography;
@@ -12,7 +13,7 @@ using var source=RepairSnapshot.Create(box);
 using var cutter=RepairSnapshot.Create(placed);
 using var result=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,new[]{source,cutter});
 source.Dispose();cutter.Dispose();box.Dispose();placed.Dispose();tool.Dispose();
-double volume=Math.Abs(result.RequireShape().InspectProperties(InspectionPropertyKind.Volume).Mass);
+double volume=Math.Abs(result.RequireShape().InspectVolumeProperties().Mass);
 if(Math.Abs(volume-4800)>1e-6||!result.RequireShape().IsValid)throw new InvalidOperationException("Incorrect Boolean output.");
 bool split=result.History.Where(h=>h.Kind==LocalFeatureHistoryKind.Modified&&h.Source?.ArgumentIndex==0&&h.Source?.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
     .GroupBy(h=>h.Source).Any(g=>g.Select(h=>h.ResultTopologyIndex).Distinct().Count()>1);

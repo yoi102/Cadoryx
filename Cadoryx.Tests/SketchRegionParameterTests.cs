@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using System.IO.Compression;
 using System.Globalization;
@@ -65,8 +66,8 @@ public sealed class SketchRegionParameterTests
         double perimeter=sum*step/3,area=12*Math.PI+.3*perimeter+.09*Math.PI;
         using(var native=OcctGeometryBridge.ReadShape(Assert.Single(after.Features.Values).Result,assets))
         {
-            double standard=Math.Abs(native.InspectProperties(OcctSharp.InspectionPropertyKind.Volume).Mass);
-            var adaptive=native.InspectAdaptiveProperties(OcctSharp.InspectionPropertyKind.Volume,1e-11);
+            double standard=Math.Abs(native.InspectVolumeProperties().Mass);
+            var adaptive=native.InspectAdaptiveVolumeProperties(1e-11);
             output.WriteLine($"Steiner volume={2*area:R}; stored={Assert.Single(after.Features.Values).Result.VolumeMm3:R}; default={standard:R}; adaptive={Math.Abs(adaptive.Properties.Mass):R}");
             Assert.InRange(Math.Abs(Math.Abs(adaptive.Properties.Mass)-2*area),0,1e-6);
         }

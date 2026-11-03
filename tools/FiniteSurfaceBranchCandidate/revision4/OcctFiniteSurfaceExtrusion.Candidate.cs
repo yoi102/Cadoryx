@@ -217,7 +217,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     private static double FiniteSurfaceMeasure(Shape shape,InspectionPropertyKind property)
     {
         var parts=shape.GetSubShapes(property==InspectionPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
-        try{return parts.Sum(p=>Math.Abs(p.InspectAdaptiveProperties(property,1e-11).Properties.Mass));}
+        try{return parts.Sum(p=>Math.Abs((property==InspectionPropertyKind.Volume?p.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass:p.InspectAdaptiveProperties(property,1e-11).Properties.Mass)));}
         finally{foreach(var part in parts)part.Dispose();}
     }
     private static double FiniteSurfaceArea(Shape shape)

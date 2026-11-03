@@ -31,7 +31,7 @@ public sealed partial class OcctGeometryKernel
                 using var check=RepairSnapshot.Create(result);
                 if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("A hole must leave exactly one solid.");
                 using var targetShape=target.CopyShape();
-                double before=targetShape.InspectProperties(InspectionPropertyKind.Volume).Mass,after=result.InspectProperties(InspectionPropertyKind.Volume).Mass;
+                double before=targetShape.InspectVolumeProperties().Mass,after=result.InspectVolumeProperties().Mass;
                 if(!double.IsFinite(after)||after<=1e-9||before-after<=Math.Max(1e-9,before*1e-12))
                     throw new CadValidationException("Hole did not remove material or destroyed its target.");
                 // Native through modes can cut the full axis even behind the origin. Independently prove
@@ -47,7 +47,7 @@ public sealed partial class OcctGeometryKernel
                 using var cylinderMaker=new global::OCCT.BRepPrimAPI_MakeCylinder(radius,height);
                 using var cylinder=cylinderMaker.Shape();
                 using var transform=OcctGeometryBridge.ToNative(new(point,drillingRotation));using var cutter=cylinder.Transformed(transform);
-                using var common=targetShape.Common(cutter);double expected=Math.Abs(common.InspectProperties(InspectionPropertyKind.Volume).Mass);
+                using var common=targetShape.Common(cutter);double expected=Math.Abs(common.InspectVolumeProperties().Mass);
                 if(expected<=1e-9||Math.Abs(before-after-expected)>Math.Max(1e-6,expected*1e-7))
                     throw new CadValidationException("Native hole removal differs from the authored entry, direction or depth.");
                 return operation;

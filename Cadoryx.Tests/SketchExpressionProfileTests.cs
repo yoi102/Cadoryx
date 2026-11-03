@@ -190,7 +190,7 @@ public sealed class SketchExpressionProfileTests
             using var imported=ShapeExchange.ReadStep(file);var solids=imported.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);var edges=imported.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
-                Assert.Single(solids);Assert.InRange(Math.Abs(Math.Abs(solids[0].InspectProperties(InspectionPropertyKind.Volume).Mass)-feature.Result.VolumeMm3),0,1e-7);
+                Assert.Single(solids);Assert.InRange(Math.Abs(Math.Abs(solids[0].InspectVolumeProperties().Mass)-feature.Result.VolumeMm3),0,1e-7);
                 Assert.True(imported.GetValidationReport(true,true).IsValid);Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Circle);
                 // The exchange copy uses an algebraically identical circle. The author tree and native asset retain the offset.
                 Assert.DoesNotContain(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);

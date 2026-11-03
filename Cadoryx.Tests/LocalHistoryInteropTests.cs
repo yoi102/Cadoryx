@@ -17,7 +17,7 @@ public sealed class LocalHistoryInteropTests
         using var placed=tool.Transformed(transform);
         using var cut=box.CutWithHistory(placed,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         Assert.True(cut.Shape.IsValid);
-        Assert.Equal(4800,Math.Abs(cut.Shape.InspectProperties(InspectionPropertyKind.Volume).Mass),5);
+        Assert.Equal(4800,Math.Abs(cut.Shape.InspectVolumeProperties().Mass),5);
         Assert.True(cut.History.Left.ModifiedResultCount>cut.History.Left.ModifiedSourceCount);
         using var grouped=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[box],[placed],new FeatureModelingOptions{NonDestructive=true});
         Assert.True(grouped.RequireShape().IsValid);

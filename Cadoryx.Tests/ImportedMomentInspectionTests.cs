@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
@@ -63,7 +64,7 @@ public sealed class ImportedMomentInspectionTests
             Assert.InRange(Math.Abs(result.VolumeMm3-.18952421132937064),0,1e-8);
             using var shape=OcctGeometryBridge.ReadShape(result,assets);
             Assert.True(shape.IsValid);
-            Assert.InRange(Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass-.18952421132937064),0,1e-9);
+            Assert.InRange(Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass-.18952421132937064),0,1e-9);
             await session.UndoAsync();await session.RedoAsync();session.Snapshot.Validate();
         }
         Assert.Equal(0,assets.Count);

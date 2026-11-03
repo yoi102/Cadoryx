@@ -83,7 +83,7 @@ internal static class PlanarFaceEditingProbe
     {foreach(var t in source.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)){using var face=source.CopySubshape(t.Selection);if(predicate(face))return t.Selection;}throw new InvalidOperationException("Explicit fixture face missing.");}
     private static void Check(FeatureOperationResult result)
     {Require(result.Diagnostics.Succeeded,result.Diagnostics.StageMessage);var shape=result.RequireShape();Require(shape.GetTopologySummary().UniqueCounts.SolidCount==1&&shape.GetValidationReport(true,true).IsValid&&shape.GetSelfInterferenceReport().IsClear,"Result is not one valid, interference-free solid.");}
-    private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass);
+    private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
     private static void Near(double value,double expected)=>Require(Math.Abs(value-expected)<1e-4,$"Expected {expected:R}, actual {value:R}.");
     private static void Roundtrip(Shape shape,string folder,string name)
     {string path=Path.Combine(folder,name+".step"),brep=Path.Combine(folder,name+".brep");ShapeExchange.WriteBrep(shape,brep);using var independent=ShapeExchange.ReadBrep(brep);ShapeExchange.WriteStep(independent,path);using var reopened=ShapeExchange.ReadStep(path);Require(reopened.GetValidationReport(true,true).IsValid,"STEP reimport invalid.");Near(Volume(reopened),Volume(shape));}

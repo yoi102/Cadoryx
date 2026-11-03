@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -49,7 +50,7 @@ using(var solid=SketchProfile2d.Create(SketchCurveChain2d.Create([
     SketchCurve2d.BSpline([new(0,0),new(-2,0),new(-4,1.5),new(-6,4)],[0,1],[4,4],3).Reverse()],true)).Extrude(SketchPlane.XY,2))
 {
     if(!solid.IsValid)throw new InvalidOperationException("Invalid exact mixed-loop solid.");
-    double volume=solid.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+    double volume=solid.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
     Near(volume,31.5+8*Math.PI,1e-7,"Exact mixed-loop volume");results.Add(new{kind="mixed-loop",volume});
 }
 using(var edge=SketchModeling.CreateEdge(SketchCurve2d.Bezier([new(0,0),new(2,1),new(4,0)]),SketchPlane.XY))

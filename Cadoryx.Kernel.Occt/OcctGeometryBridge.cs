@@ -176,12 +176,12 @@ public static partial class OcctGeometryBridge
         double boundsMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
         // Authored exact freeform profiles need adaptive quadrature; fixed integration
         // can misreport a valid elliptical offset prism's persisted volume.
-        // Pending application-layer port of span-partitioned moment integration.
-        // Keep this requirement visible: plain BRepGProp is not equivalent for
-        // rational/conic trims or knot breaks in the retained regression inputs.
+        // NativeVolumeProperties keeps the original exact pcurve/support spans
+        // and simultaneous moment error budgets. Plain BRepGProp alone is not
+        // equivalent for rational/conic trims or the retained knot-break cases.
         double volume=solids>0?Math.Abs(adaptiveVolume?
-            shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-11).Properties.Mass:
-            shape.InspectProperties(InspectionPropertyKind.Volume).Mass):0;
+            shape.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass:
+            shape.InspectVolumeProperties().Mass):0;
         double volumeMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
         using var files=new KernelFiles();var path=files.PathFor("result.brep");NativeBrep.Write(shape,path);
         double writeMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();

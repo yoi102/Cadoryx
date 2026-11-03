@@ -152,7 +152,7 @@ File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(ne
 Console.WriteLine($"Far prerequisite90: {rows.Count-failures} passed/{failures} failed; no product completion claim.");
 return failures==0?0:1;
 
-static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass);
+static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
 static double Area(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass);
 static double FaceArea(Shape shape){var faces=shape.GetFaces();try{return faces.Sum(Area);}finally{foreach(var f in faces)f.Dispose();}}
 static Shape Profile(bool circle,string material)

@@ -162,7 +162,7 @@ internal static class LimitedChecks
             .Select(i => SketchCurve2d.Segment(p[i], p[(i + 1) % 4])).ToArray(), true, 1e-7);
     }
     private static double Volume(Shape shape) => Math.Abs(
-        shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume, 1e-10).Properties.Mass);
+        shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
     private static string Fingerprint(Shape shape)
     {
         using var snapshot = RepairSnapshot.Create(shape);

@@ -182,7 +182,7 @@ public sealed class CurveRegionRevolveTests
                 try
                 {
                     Assert.Equal(island?2:1,solids.Length);
-                    Assert.InRange(Math.Abs(solids.Sum(s=>Math.Abs(s.InspectProperties(InspectionPropertyKind.Volume).Mass))-after.Features[feature.Id].Result.VolumeMm3),0,.002);
+                    Assert.InRange(Math.Abs(solids.Sum(s=>Math.Abs(s.InspectVolumeProperties().Mass))-after.Features[feature.Id].Result.VolumeMm3),0,.002);
                 }
                 finally{foreach(var solid in solids)solid.Dispose();}
                 FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=30}:s).ToImmutableArray()});

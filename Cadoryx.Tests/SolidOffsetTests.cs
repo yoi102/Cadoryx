@@ -222,7 +222,7 @@ public sealed class SolidOffsetTests
         {
             Assert.True(final.GetValidationReport(geometryChecks:true,exact:true).IsValid);Assert.True(final.GetSelfInterferenceReport().IsClear);
             Assert.Equal(1,final.GetTopologySummary().UniqueCounts.SolidCount);
-            using var common=original.Common(final);Assert.Equal(Math.Min(source.Geometry.VolumeMm3,result.Geometry.VolumeMm3),common.InspectProperties(InspectionPropertyKind.Volume).Mass,4);
+            using var common=original.Common(final);Assert.Equal(Math.Min(source.Geometry.VolumeMm3,result.Geometry.VolumeMm3),common.InspectVolumeProperties().Mass,4);
             Assert.True(distance<0?result.Geometry.VolumeMm3<source.Geometry.VolumeMm3:result.Geometry.VolumeMm3>source.Geometry.VolumeMm3);
             var expectedInward=(10+2*distance)*(12+2*distance)*(15+2*distance)-Math.PI*Math.Pow(2-distance,2)*(15+2*distance);
             if(distance<0)Assert.Equal(expectedInward,result.Geometry.VolumeMm3,4);

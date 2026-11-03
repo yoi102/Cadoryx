@@ -32,7 +32,7 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
         using var tool=OcctGeometryBridge.StoreShape(located,assets);
         using var overlap=FeatureModeling.Boolean(FeatureBooleanOperation.Common,[source],[located],new(){NonDestructive=true,RunParallel=false});
         using var cut=EvaluateBoolean(new(BooleanOperation.Cut,[recipe.Source,tool.Geometry]),assets,token);
-        double expected=Math.Abs(overlap.RequireShape().InspectProperties(InspectionPropertyKind.Volume).Mass);
+        double expected=Math.Abs(overlap.RequireShape().InspectVolumeProperties().Mass);
         if(cut.Geometry.Kind!=BodyKind.Solid||expected<=1e-9||
             Math.Abs(recipe.Source.VolumeMm3-cut.Geometry.VolumeMm3-expected)>Math.Max(1e-6,expected*1e-7))
             throw new CadValidationException("Modeled thread pilot removal differs from its finite forward cutter.");
@@ -86,9 +86,9 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
             using var measurementFrame=OcctGeometryBridge.ToNative(frame.Inverse());
             using var localOverlap=overlap.RequireShape().Transformed(measurementFrame);
             using var localPilot=pilot.Transformed(measurementFrame);using var localResult=result.Transformed(measurementFrame);
-            double expected=Math.Abs(localOverlap.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-11).Properties.Mass);
-            double before=Math.Abs(localPilot.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-11).Properties.Mass);
-            double after=Math.Abs(localResult.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-11).Properties.Mass);
+            double expected=Math.Abs(localOverlap.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
+            double before=Math.Abs(localPilot.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
+            double after=Math.Abs(localResult.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
             double removed=before-after;
             // Cut and Common independently trim approximated 3D sweep surfaces.
             // Stricter quadrature does not remove that representation difference.

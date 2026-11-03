@@ -63,7 +63,7 @@ internal static class SolidOffsetProbe
         "cylinder"=>Math.PI*16*10+2*Math.PI*(9+3*Math.PI/2+2d/3),
         _=>4*Math.PI*Math.Pow(3+distance,3)/3
     };
-    private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass);
+    private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
     private static void Validate(Shape shape)
     {
         Require(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID&&shape.GetTopologySummary().UniqueCounts.SolidCount==1,"Offset did not return one solid.");

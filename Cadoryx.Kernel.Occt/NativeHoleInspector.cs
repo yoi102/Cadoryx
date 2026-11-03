@@ -54,7 +54,7 @@ internal static class NativeHoleInspector
     {
         token.ThrowIfCancellationRequested();
         Require(shape.IsValid&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&
-            shape.InspectProperties(InspectionPropertyKind.Volume).Mass>0,
+            shape.InspectVolumeProperties().Mass>0,
             "Manufacturing inspection requires exactly one valid positively oriented solid.");
         using var original=RepairSnapshot.Create(shape);
         Require(original.Topology.Count<=100000,"Hole inspection topology budget exceeded.");

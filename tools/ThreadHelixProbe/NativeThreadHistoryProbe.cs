@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.NativeFixtures;
 using System.Text.Json;
 using Cadoryx.Kernel.Occt;
@@ -25,11 +26,11 @@ internal static class NativeThreadHistoryProbe
             using var pilotMap=RepairSnapshot.Create(reopenedPilot);using var toolMap=RepairSnapshot.Create(reopenedTool);
             using var result=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[pilotMap,toolMap]);
             var shape=result.RequireShape();
-            double before=reopenedPilot.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
-            double after=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+            double before=reopenedPilot.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
+            double after=shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
             double expected=NativeMetricThreadTool.RemovedVolume(nominal,pilot,pitch,height);
             using var direct=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[reopenedPilot],[reopenedTool],new(){NonDestructive=true,RunParallel=false});
-            double directVolume=direct.RequireShape().InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+            double directVolume=direct.RequireShape().InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
             bool ok=shape.IsValid&&Math.Abs(before-after-expected)<.002;passed&=ok;
             rows.Add(new{nominal,hand,before,after,directVolume,expected,ok,diagnostics=result.Diagnostics,faces=shape.FaceCount});
             File.AppendAllText(Path.Combine(directory,"progress.log"),$"{nominal} history: {before-after:R} direct={before-directVolume:R} expected={expected:R} ok={ok}\n");

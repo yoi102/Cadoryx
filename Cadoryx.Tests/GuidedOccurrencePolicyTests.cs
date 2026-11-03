@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.NativeFixtures;
 using System.Globalization;
 using Cadoryx.Commands;
@@ -129,7 +130,7 @@ public sealed class GuidedOccurrencePolicyTests
                 var diagnostic=Assert.Single(retained.Diagnostics);Assert.Equal("MODELING.OCCURRENCE_CAPTURE_UNAVAILABLE",diagnostic.Code);
                 Assert.False(diagnostic.IsError);Assert.Contains("Complete occurrence traversal",diagnostic.Message);
                 using var shape=OcctGeometryBridge.ReadShape(retained.Geometry,assets);Assert.True(shape.IsValid);
-                Assert.InRange(Math.Abs(shape.InspectProperties(InspectionPropertyKind.Volume).Mass-48),0,1e-7);
+                Assert.InRange(Math.Abs(shape.InspectVolumeProperties().Mass-48),0,1e-7);
             }
         }
         finally{foreach(var shape in boxes)shape.Dispose();}

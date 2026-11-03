@@ -54,7 +54,7 @@ internal static class NativePlanarSizeInspector
     {
         token.ThrowIfCancellationRequested();
         Require(shape.IsValid&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&
-            shape.InspectProperties(InspectionPropertyKind.Volume).Mass>0,"One valid positive solid is required.");
+            shape.InspectVolumeProperties().Mass>0,"One valid positive solid is required.");
         using var original=RepairSnapshot.Create(shape);
         Require(original.Topology.Count<=4096&&firstFace>=0&&secondFace>=0&&firstFace!=secondFace&&
             firstFace<original.Topology.Count&&secondFace<original.Topology.Count&&
@@ -109,7 +109,7 @@ internal static class NativePlanarSizeInspector
         Require(used.Count==edgeIds.Length&&connectors.Count==firstEdges.Count,"The entire finite prism boundary is not covered.");
         double area=adjacency.Ancestors[a].InspectProperties(InspectionPropertyKind.Area).Mass;
         double oppositeArea=adjacency.Ancestors[b].InspectProperties(InspectionPropertyKind.Area).Mass;
-        double volume=shape.InspectProperties(InspectionPropertyKind.Volume).Mass;
+        double volume=shape.InspectVolumeProperties().Mass;
         Require(double.IsFinite(area)&&area>1e-12&&Math.Abs(area-oppositeArea)<Math.Max(1e-9,area*1e-9)&&
             Math.Abs(volume-area*width)<Math.Max(1e-9,volume*1e-9),"Full cap areas or solid volume contradict the original prism boundary.");
         using var unchanged=RepairSnapshot.Create(shape);Require(unchanged.Fingerprint==original.Fingerprint,"Size inspection changed the original BRep.");

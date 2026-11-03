@@ -23,7 +23,7 @@
   这仍是源码中的批量切换，原copied DTO、拓扑cast及部分参数还待逐组适配，不能据此称调用已全部可用。
 - 普通BRep读取/写出、唯一拓扑计数、几何有效性和边界已改写为
   `BRepTools/TopExp/BRepCheck_Analyzer/BRepBndLib`的应用编排。
-  体积仍必须迁移原始分跨距、带孔曲边界的稳定矩积分；普通`BRepGProp`不能替代这条契约。
+  体积的原始分跨距、带孔曲边界稳定矩积分已在后续源码批次转写；普通`BRepGProp`不能替代这条契约。
   不增加一层由旧OcctSharp承接调用的兼容实现，不把旧native指针交给SWIG。
 - 新写入资产的writer来源改为新Wrapper；旧资产声明继续按实际格式解析，不伪造旧文件来源。
 - 拓扑汇总和详细验证转入`NativeTopology`：保留唯一/出现计数的区别、原显式root计数、
@@ -42,8 +42,34 @@
 这些setter不在当前s113已生成API中；必须等统一新生成/包接收后才能集中编译验收。
 不能把本段源码写成当前二进制已可用。未设置的默认mode不能替代原自干涉契约。
 
-本轮还确认`DistanceTo`旧实现使用`OcctSharp_PeriodicExactDistance`，不是普通
-`BRepExtrema_DistShapeShape`的直接调用。距离及稳定矩积分都必须迁移完整算法，
+### 稳定物理属性的源码迁移
+
+新增`MomentQuadrature`、`ExactVolumeIntegrator`及其Spans实现，使用真实SWIG
+`BRepGProp_Face/Domain`、BRep/Geom adaptors、原始pcurve及精确曲线交点。
+长度属性转为`BRepGProp.LinearProperties`；体积保持原默认/自适应分流、有效shape类型、
+closed-shell与orientation过滤、原顶点出现次数加权参考原点和独立局部surface变换。
+应用属性快照使用`ModelMassProperties/ModelInertia/MeasurementUnits`，无旧SDK值对象依赖。
+
+十矩积分保留原8/16点求积、补偿余项传播、每跨距200万采样/20层递归限制、
+几何尺度预算、roundoff底限、每个矩的最终全局误差检查以及惯量的重心平移。
+保留offset/trim递归、周期结点资源上限、extrusion/revolution隐藏结点、
+反向pcurve参数、有限UV域边界和V结点交点划分。积分仍使用原始面边界，不先重建pcurve。
+56文件86个显式volume调用已切换，9个混合area/volume入口中的volume分支同步切换，
+另有3个原length调用和2个独立GProp对照改写为SWIG。以上是源码改写计数，不是API完成率。
+原模型、测试名、质量/重心/惯量阈值、误差和耗时条件没有放宽，尚未执行。
+
+原始pcurve必须使用真正的`BRep_Tool.CurveOnSurface(edge,face,ref first,ref last)`。
+Wrapper的D146已给出准确源码合同，采用原C++默认`bool*`参数省略形式；当前s113没有此重载，
+新SWIG/程序集/包尚未接收，不能声称可编译。`BRepAdaptor_Curve2d.Curve()`可能展开trimmed
+曲线并改变空值/范围行为，已拒绝作为替代。
+
+面积的原精确跨距分割仍待完成。Wrapper D145确认当前没有能覆盖三个ShapeUpgrade
+override的安全调用期回调/protected状态接口；已要求继续实施通用生成器及支持源码，
+业务CN跨距选择仍留在应用。不能用预置一次split序列、默认Compute或连续性修复器替代。
+动态属性入口仍明确保留尚待迁移的area路径，不以失败占位或普通面积调用冒充完成。
+
+`DistanceTo`旧实现使用`OcctSharp_PeriodicExactDistance`，不是普通
+`BRepExtrema_DistShapeShape`的直接调用；此完整算法仍待迁移。
 不能为消除旧名称而降低周期面/跨距/有孔曲边界的原有精确性。
 
 **当前是尚未完成、尚未恢复可编译性的迁移工作树。** 包引用切换和类型别名不构成全部迁移；

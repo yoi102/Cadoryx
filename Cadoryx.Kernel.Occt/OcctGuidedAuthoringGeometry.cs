@@ -53,7 +53,7 @@ public sealed partial class OcctGeometryKernel
     private static double AuthoringMeasure(Shape shape,InspectionPropertyKind property)
     {
         var parts=shape.GetSubShapes(property==InspectionPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
-        try{return parts.Sum(p=>Math.Abs(p.InspectProperties(property).Mass));}
+        try{return parts.Sum(p=>Math.Abs((property==InspectionPropertyKind.Volume?p.InspectVolumeProperties().Mass:p.InspectProperties(property).Mass)));}
         finally{foreach(var part in parts)part.Dispose();}
     }
     private static void RequireClear(Shape shape,CancellationToken token)

@@ -111,7 +111,7 @@ public sealed class SerializedOccurrenceConsumerTests
             Assert.False(graph.Report.NativeSourceCaptureProven);Assert.Null(graph.Report.SourceDomainId);
             Assert.False(graph.Report.ProvesComposedReferenceIdentity);
             using var shape=OcctGeometryBridge.ReadShape(sources[0],fresh);
-            Assert.InRange(Math.Abs(shape.InspectProperties(InspectionPropertyKind.Volume).Mass-captured.VolumeMm3),0,1e-7);
+            Assert.InRange(Math.Abs(shape.InspectVolumeProperties().Mass-captured.VolumeMm3),0,1e-7);
         }
         Assert.Equal(0,fresh.Count);
     }
@@ -133,7 +133,7 @@ public sealed class SerializedOccurrenceConsumerTests
                 double groove=Math.Tau*4.25*((1d/16+3/Math.Sqrt(3))*(9-6.25)-2/(3*Math.Sqrt(3))*(27-15.625));
                 Assert.InRange(Math.Abs(isolated.Geometry.VolumeMm3-(1600*12-62.5*Math.PI-groove)),0,.002);
                 using var result=OcctGeometryBridge.ReadShape(isolated.Geometry,assets);Assert.True(result.IsValid);
-                Assert.InRange(Math.Abs(Math.Abs(result.InspectProperties(InspectionPropertyKind.Volume).Mass)-isolated.Geometry.VolumeMm3),0,1e-7);
+                Assert.InRange(Math.Abs(Math.Abs(result.InspectVolumeProperties().Mass)-isolated.Geometry.VolumeMm3),0,1e-7);
             }
             using var current=OcctGeometryBridge.ReadOccurrenceShape(source.Geometry,assets);
             Assert.True(current.Report.ProvesCompleteDecodedOccurrencePaths);Assert.False(current.Report.NativeSourceCaptureProven);

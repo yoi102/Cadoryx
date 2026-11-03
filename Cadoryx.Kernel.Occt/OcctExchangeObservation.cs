@@ -68,7 +68,7 @@ public sealed partial class OcctGeometryKernel:IExchangeObservationService
                 try{foreach(var face in faces){token.ThrowIfCancellationRequested();area+=Math.Abs(face.InspectProperties(InspectionPropertyKind.Area).Mass);}}
                 finally{foreach(var face in faces)face.Dispose();}
                 if(body.Geometry.Kind==BodyKind.Solid&&topology.UniqueCounts.SolidCount==1)
-                {volume+=Math.Abs(shape.InspectProperties(InspectionPropertyKind.Volume).Mass);solidBodies++;}
+                {volume+=Math.Abs(shape.InspectVolumeProperties().Mass);solidBodies++;}
                 else otherBodies++;
                 var appearance=occurrence.AppearanceOverride??body.Appearance;
                 uint fallback=appearance.ByLayer?snapshot.Layers[body.LayerId].Argb:appearance.Argb;colors.Add(fallback);bool hasStyle=false;

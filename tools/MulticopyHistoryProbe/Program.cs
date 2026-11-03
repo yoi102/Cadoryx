@@ -28,7 +28,7 @@ foreach(bool fused in new[]{false,true})Probe("compose-transform-"+(fused?"overl
         var next=result.History.Where(h=>h.Source?.ArgumentIndex==1&&h.Source?.TopologyIndex==first.ResultTopologyIndex).ToArray();
         Require(next.Length>0,"Native transform target missing from actual Boolean/Compound input map.");composedRows+=next.Length;
     }
-    double volume=result.RequireShape().InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
+    double volume=result.RequireShape().InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
     Require(Math.Abs(volume-(fused?36:48))<1e-6,"Wrong physical result volume.");
     return new{volume,composedRows,actualSourceArguments=2,noGeometricMatching=true};
 });
