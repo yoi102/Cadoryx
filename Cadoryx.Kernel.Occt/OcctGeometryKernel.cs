@@ -145,9 +145,11 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                         foreach(var hole in e.Profile.Holes.IsDefault?ImmutableArray<CircularSketchRegion>.Empty:e.Profile.Holes)
                         {
                             double margin=Math.Max(1e-5,Math.Min(1,e.Distance*.1));
-                            var holeAxis=OcctSharp.ValueOperations.Axis2Operations.Create(
-                                new OcctSharp.Point3d(hole.Center.X,hole.Center.Y,-margin),new OcctSharp.Values.Direction3d(0,0,1));
-                            using var holeEdgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(new OcctSharp.Values.Circle3d(holeAxis,hole.Radius));
+                            using var holeCenter=new global::OCCT.gp_Pnt(hole.Center.X,hole.Center.Y,-margin);
+                            using var holeNormal=new global::OCCT.gp_Dir(0,0,1);
+                            using var holeAxis=new global::OCCT.gp_Ax2(holeCenter,holeNormal);
+                            using var holeCurve=new global::OCCT.gp_Circ(holeAxis,hole.Radius);
+                            using var holeEdgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(holeCurve);
                             using var edge=holeEdgeMaker.Edge();
                             using var holeWireMaker=new global::OCCT.BRepBuilderAPI_MakeWire(edge);
                             using var wire=holeWireMaker.Wire();
@@ -161,7 +163,11 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                         {
                             double margin=Math.Max(1e-5,Math.Min(1,e.Distance*.1));
                             using var holeWireMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
-                            foreach(var point in hole)holeWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,-margin));
+                            foreach(var point in hole)
+                            {
+                                using var nativePoint=new global::OCCT.gp_Pnt(point.X,point.Y,-margin);
+                                holeWireMaker.Add(nativePoint);
+                            }
                             holeWireMaker.Close();using var wire=holeWireMaker.Wire();
                             using var holeFaceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                             using var holeFace=holeFaceMaker.Face();

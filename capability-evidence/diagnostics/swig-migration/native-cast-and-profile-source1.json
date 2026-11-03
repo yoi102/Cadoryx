@@ -1,0 +1,25 @@
+{
+  "state": "SOURCE_API_LOCATION_CONFIRMED_NOT_EXECUTED",
+  "sourceRecord": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\native-cast-and-profile-source1.json",
+    "sha256": "32E30516717FA01DC7F365179056E6BD74A80A3E6D2B972C47CFEAA9D3715466"
+  },
+  "cleanup": {
+    "exitCode": 1,
+    "stdout": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\swig-migration-001\\checkpoint2-plan.stdout.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "stderr": {
+      "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\swig-migration-001\\checkpoint2-plan.stderr.log",
+      "sha256": "4A5F835D1BA5E5104B7A171200554E6914D92CBB3988EF2CBC116632FC2EBB6C"
+    },
+    "state": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK",
+    "verify": "NOT RUN",
+    "apply": "NOT RUN",
+    "deleted": 0
+  },
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false
+}

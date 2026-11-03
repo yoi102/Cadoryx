@@ -44,7 +44,9 @@
 | 所有消费者 | WPF/CLI、worker、原测试、诊断/模板、集成项目及执行器 | 一并列入；不能只切主工程后留下旧DLL脚本 |
 
 SWIG生成器输出是只读参考，不在Cadoryx里复制/改写generated。
-原生缺口交给Wrapper会话维护生成器；已请求确认TopoDS命名空间的Face/Edge/Wire/Vertex等cast入口。
+原生缺口交给Wrapper会话维护生成器；本轮已由其会话确认并在实际生成源码中找到
+`OCCT.TopoDSFunctions`，具有8类cast及Mutable重载共16入口，不是缺失API，后续直接使用该原生转换。
+其source-only确认不是当前应用的编译/运行证据。
 不得为了消除编译错误使用无类型IntPtr、空实现、恒定成功或回落旧OcctSharp。
 
 ## 完整迁移后的集中检验
