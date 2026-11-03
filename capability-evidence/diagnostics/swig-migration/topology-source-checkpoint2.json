@@ -1,0 +1,18 @@
+{
+  "state": "SOURCE_CHECKPOINT_NOT_BUILDABLE_NOT_EXECUTED",
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\topology-source-checkpoint2.json",
+    "sha256": "9EE8D3BB173539874355F0DE18B467B26889DDB824F72E5E7EB9BE4137FD5DDE"
+  },
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\topology-source-checkpoint2.zip",
+    "sha256": "6EB18EE24AB3EE96FD72B8B16592420B8089FAEAC43F71C565F02BD155C70CE1"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK",
+  "deleted": 0,
+  "legacyArtifactsAccessed": false
+}

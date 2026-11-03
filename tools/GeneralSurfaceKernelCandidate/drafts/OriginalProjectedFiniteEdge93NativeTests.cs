@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 // Future SDK consumer tests. Not included in qualified local91 application tests.
 using Cadoryx.Kernel.Occt.SurfaceProof;
 using OcctSharp;

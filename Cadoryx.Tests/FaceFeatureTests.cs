@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -215,7 +216,7 @@ public sealed class FaceFeatureTests
         public Task Pick()
         {
             using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=RepairSnapshot.Create(shape);
-            ExactTopologySelection Choose(Func<BoundingBox3d,bool> predicate)
+            ExactTopologySelection Choose(Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
             {
                 var item=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return predicate(face.GetBoundingBox());});
                 return new(Session.Snapshot.Id,Source.Id,Source.Result.Revision,Source.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);

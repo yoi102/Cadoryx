@@ -3,7 +3,7 @@ using OCCT;
 namespace Cadoryx.NativeOcct;
 
 /// <summary>CAD storage/measurement orchestration over real SWIG TopoDS values.</summary>
-public static class NativeBrep
+public static partial class NativeBrep
 {
     public static TopoDS_Shape Read(string path)
     {
@@ -35,17 +35,48 @@ public static class NativeBrep
 
     public static bool IsValid(TopoDS_Shape shape,bool geometryChecks=true,bool exact=false)
     {
+        RequireUsable(shape);
         using var analyzer=new BRepCheck_Analyzer(shape,geometryChecks,false,exact);
         return analyzer.IsValid();
     }
 
     public static (double MinX,double MinY,double MinZ,double MaxX,double MaxY,double MaxZ) Bounds(TopoDS_Shape shape)
     {
+        RequireUsable(shape);
         using var bounds=new Bnd_Box();
-        BRepBndLib.Add(shape,bounds,false);
+        BRepBndLib.AddOptimal(shape,bounds,false,true);
+        if(bounds.IsVoid()||bounds.IsOpen())
+            throw new InvalidOperationException("OCCT did not produce finite shape bounds.");
         double minX=0,minY=0,minZ=0,maxX=0,maxY=0,maxZ=0;
         bounds.Get(ref minX,ref minY,ref minZ,ref maxX,ref maxY,ref maxZ);
         return(minX,minY,minZ,maxX,maxY,maxZ);
+    }
+
+    public static ModelBounds GetBoundingBox(this TopoDS_Shape shape)
+    {
+        var b=Bounds(shape);
+        return new(new(b.MinX,b.MinY,b.MinZ),new(b.MaxX,b.MaxY,b.MaxZ));
+    }
+
+    private static void RequireUsable(TopoDS_Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        if(shape.IsNull())throw new ArgumentException("A non-null OCCT shape is required.",nameof(shape));
+    }
+
+    private static void RequireExactFaces(TopoDS_Shape shape)
+    {
+        RequireUsable(shape);
+        using var explorer=new TopExp_Explorer(shape,TopAbs_ShapeEnum.TopAbs_FACE);
+        while(explorer.More())
+        {
+            using var member=explorer.Current();
+            using var face=TopoDSFunctions.Face(member);
+            using var surface=BRep_Tool.Surface(face);
+            if(surface.IsNull())throw new ArgumentException(
+                "Exact modeling requires surface-backed faces; triangulation-only input is not an exact BRep.",nameof(shape));
+            explorer.Next();
+        }
     }
 
     public static TopoDS_Shape Transformed(this TopoDS_Shape shape,gp_Trsf transform)
@@ -58,9 +89,27 @@ public static class NativeBrep
 
     public static TopoDS_Shape Extrude(this TopoDS_Shape shape,gp_Vec direction)
     {
-        using var maker=new BRepPrimAPI_MakePrism(shape,direction,true,true);
+        RequireExactFaces(shape);ArgumentNullException.ThrowIfNull(direction);
+        if(direction.SquareMagnitude()<=0)throw new ArgumentException("The extrusion direction must be non-zero.",nameof(direction));
+        using var maker=new BRepPrimAPI_MakePrism(shape,direction,false,false);
         if(!maker.IsDone())throw new InvalidOperationException("OCCT prism did not complete.");
-        return maker.Shape();
+        return RequireResult(maker.Shape(),"prism");
+    }
+
+    public static TopoDS_Shape Revolve(this TopoDS_Shape shape,gp_Ax1 axis,double angleRadians)
+    {
+        RequireExactFaces(shape);ArgumentNullException.ThrowIfNull(axis);
+        if(!double.IsFinite(angleRadians)||angleRadians==0||Math.Abs(angleRadians)>2*Math.PI)
+            throw new ArgumentOutOfRangeException(nameof(angleRadians),"The revolution angle must be finite, non-zero, and at most one full turn.");
+        using var maker=new BRepPrimAPI_MakeRevol(shape,axis,angleRadians,false);
+        if(!maker.IsDone())throw new InvalidOperationException("OCCT revolution did not complete.");
+        return RequireResult(maker.Shape(),"revolution");
+    }
+
+    private static TopoDS_Shape RequireResult(TopoDS_Shape result,string operation)
+    {
+        if(!result.IsNull())return result;
+        result.Dispose();throw new InvalidOperationException($"OCCT {operation} returned a null shape.");
     }
 
     public static TopoDS_Shape Clone(this TopoDS_Shape shape)=>new(shape);
@@ -85,7 +134,7 @@ public static class NativeBrep
 
     private static TopoDS_Shape Boolean(TopoDS_Shape source,TopoDS_Shape tool,BRepAlgoAPI_BooleanOperation operation)
     {
-        ArgumentNullException.ThrowIfNull(source);ArgumentNullException.ThrowIfNull(tool);
+        RequireExactFaces(source);RequireExactFaces(tool);
         using var arguments=new NCollection_List_TopoDS_Shape();
         using var tools=new NCollection_List_TopoDS_Shape();
         using var argumentValue=arguments.Append(source);

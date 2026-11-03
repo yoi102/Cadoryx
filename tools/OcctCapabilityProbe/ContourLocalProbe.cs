@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
@@ -91,7 +92,7 @@ internal static class ContourLocalProbe
         Console.WriteLine("CONTOUR_LOCAL_PROBE_COMPLETE passed="+passed);return passed?0:1;
     }
     private static RepairSelection Vertical(RepairSnapshot source,double x,double y)=>Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Minimum.X-x)<1e-5&&Math.Abs(b.Maximum.X-x)<1e-5&&Math.Abs(b.Minimum.Y-y)<1e-5&&Math.Abs(b.Maximum.Y-y)<1e-5&&b.SizeZ>7.49);
-    private static RepairSelection Select(RepairSnapshot source,global::OCCT.TopAbs_ShapeEnum kind,Func<BoundingBox3d,bool> predicate)
+    private static RepairSelection Select(RepairSnapshot source,global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
     {foreach(var t in source.Topology.Where(t=>t.Kind==kind)){using var shape=source.CopySubshape(t.Selection);if(predicate(shape.GetBoundingBox()))return t.Selection;}throw new InvalidOperationException("Fixture selection missing.");}
     private static void VerifyRoundtrip(LocalFeatureResult result,string directory,string name)
     {string path=Path.Combine(directory,name+".step");ShapeExchange.WriteStep(result.RequireShape(),path);using var loaded=ShapeExchange.ReadStep(path);Validate(loaded);Near(Volume(loaded),Volume(result.RequireShape()),1e-4);}

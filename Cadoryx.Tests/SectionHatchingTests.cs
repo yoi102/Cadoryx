@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;

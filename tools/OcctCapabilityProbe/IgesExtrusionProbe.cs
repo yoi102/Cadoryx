@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Security.Cryptography;
@@ -26,7 +27,7 @@ internal static class IgesExtrusionProbe
             string name=profile+(rotated?"-rotated":"-aligned");
             try
             {
-                GpPoint[] points=profile switch
+                global::Cadoryx.NativeOcct.ModelPoint[] points=profile switch
                 {
                     "rectangle"=>[new(0,0,0),new(20,0,0),new(20,12,0),new(0,12,0)],
                     "triangle"=>[new(0,0,0),new(20,0,0),new(0,12,0)],

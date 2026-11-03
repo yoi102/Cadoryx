@@ -26,6 +26,25 @@
   体积仍必须迁移原始分跨距、带孔曲边界的稳定矩积分；普通`BRepGProp`不能替代这条契约。
   不增加一层由旧OcctSharp承接调用的兼容实现，不把旧native指针交给SWIG。
 - 新写入资产的writer来源改为新Wrapper；旧资产声明继续按实际格式解析，不伪造旧文件来源。
+- 拓扑汇总和详细验证转入`NativeTopology`：保留唯一/出现计数的区别、原显式root计数、
+  shell闭合检查、vertex/edge/face容差，以及每个唯一成员的全部非NoError状态。
+  应用快照使用真实`TopAbs_ShapeEnum/BRepCheck_Status`，无借用native对象或旧SDK DTO。
+- 包围盒按原`AddOptimal(shape,box,false,true)`迁移，拒绝void/open边界；
+  拉伸按原`Copy=false/Canonize=false`修正，旋转保留角度范围及surface-backed输入要求。
+  剖交、普通偏移和抽壳采用原生SWIG建模器；详细历史仍在后续完整迁移范围。
+- 测试/诊断共用夹具移到`Cadoryx.NativeFixtures`，使用真实`gp_Pnt/gp_Circ`及
+  `TopoDSFunctions`的Edge/Wire/Vertex转换；生产程序集不引入这些夹具。
+  原测试名称、64轮并发次数和断言继续保留；改写测试源码不是运行测试。
+
+自干涉迁移需Wrapper新增可写标量引用返回setter。已向Wrapper会话提出精确缺口，
+该会话确认将生成`SetStopOnFirstFaulty(bool)`、`SetSelfInterMode(bool)`等入口。
+`NativeTopology`按这个源码契约组合深拷贝、串行分析、10项显式开关和完整fault计数。
+这些setter不在当前s113已生成API中；必须等统一新生成/包接收后才能集中编译验收。
+不能把本段源码写成当前二进制已可用。未设置的默认mode不能替代原自干涉契约。
+
+本轮还确认`DistanceTo`旧实现使用`OcctSharp_PeriodicExactDistance`，不是普通
+`BRepExtrema_DistShapeShape`的直接调用。距离及稳定矩积分都必须迁移完整算法，
+不能为消除旧名称而降低周期面/跨距/有孔曲边界的原有精确性。
 
 **当前是尚未完成、尚未恢复可编译性的迁移工作树。** 包引用切换和类型别名不构成全部迁移；
 旧API命名空间、XDE/Viewer、历史和证明协议仍存在。没有运行restore、编译、测试或native/窗口验收。

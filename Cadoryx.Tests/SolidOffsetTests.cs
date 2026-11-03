@@ -1,3 +1,5 @@
+using Cadoryx.NativeFixtures;
+using Cadoryx.NativeOcct;
 using System.Text.Json;
 using System.Collections.Immutable;
 using Cadoryx.AI.Contracts;
@@ -232,7 +234,7 @@ public sealed class SolidOffsetTests
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         using(var box=NativePrimitiveFixtures.CreateBox(10,12,15))using(var extraBox=NativePrimitiveFixtures.CreateBox(2,3,4))
-        using(var edge=NativeTopologyFixtures.CreateEdge(new GpPoint(30,30,30),new GpPoint(31,31,31)))
+        using(var edge=NativeTopologyFixtures.CreateEdge(new global::Cadoryx.NativeOcct.ModelPoint(30,30,30),new global::Cadoryx.NativeOcct.ModelPoint(31,31,31)))
         {
             var faces=extraBox.GetFaces();var vertices=edge.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
             try

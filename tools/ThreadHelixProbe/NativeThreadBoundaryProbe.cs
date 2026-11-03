@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using System.Text.Json;
 using Cadoryx.Kernel.Occt;
 using OcctSharp;

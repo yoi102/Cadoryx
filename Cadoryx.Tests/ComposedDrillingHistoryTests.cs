@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;

@@ -228,7 +228,7 @@ public static partial class OcctGeometryBridge
         static double Linear(uint v){double n=v/255.0;return n<=0.04045?n/12.92:Math.Pow((n+0.055)/1.055,2.4);}
         return new(Linear((argb>>16)&255),Linear((argb>>8)&255),Linear(argb&255),(argb>>24)/255.0);
     }
-    private static Bounds3d Bounds(BoundingBox3d b)=>new(new(b.Minimum.X,b.Minimum.Y,b.Minimum.Z),new(b.Maximum.X,b.Maximum.Y,b.Maximum.Z));
+    private static Bounds3d Bounds(global::Cadoryx.NativeOcct.ModelBounds b)=>new(new(b.Minimum.X,b.Minimum.Y,b.Minimum.Z),new(b.Maximum.X,b.Maximum.Y,b.Maximum.Z));
 }
 internal sealed class KernelFiles : IDisposable
 {

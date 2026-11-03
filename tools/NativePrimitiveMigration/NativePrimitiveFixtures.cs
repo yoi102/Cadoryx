@@ -1,10 +1,8 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
-using OcctSharp.OwnedValues;
 using System.Collections.Generic;
 
-namespace OcctSharp;
+namespace Cadoryx.NativeFixtures;
 
 // Internal test/diagnostic geometry only. Never compiled into product assemblies.
 internal static class NativePrimitiveFixtures
@@ -34,33 +32,47 @@ internal static class NativePrimitiveFixtures
 // Positive test/diagnostic topology setup only; never a product SDK adapter.
 internal static class NativeTopologyFixtures
 {
-    internal static Shape CreateEdge(GpPoint start,GpPoint end)
+    internal static Shape CreateEdge(ModelPoint start,ModelPoint end)
     {
-        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(new Point3d(start.X,start.Y,start.Z),new Point3d(end.X,end.Y,end.Z));
+        using var first=new global::OCCT.gp_Pnt(start.X,start.Y,start.Z);
+        using var last=new global::OCCT.gp_Pnt(end.X,end.Y,end.Z);
+        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(first,last);
         return maker.Edge();
     }
     internal static Shape CreateWire(IReadOnlyList<Shape> edges)
     {
         using var maker=new global::OCCT.BRepBuilderAPI_MakeWire();
-        foreach(var edge in edges)maker.Add(edge);
+        foreach(var edge in edges)
+        {
+            using var typedEdge=global::OCCT.TopoDSFunctions.Edge(edge);
+            maker.Add(typedEdge);
+        }
         return maker.Wire();
     }
-    internal static Shape CreatePolygonWire(IReadOnlyList<GpPoint> points,bool close=false)
+    internal static Shape CreatePolygonWire(IReadOnlyList<ModelPoint> points,bool close=false)
     {
         using var maker=new global::OCCT.BRepBuilderAPI_MakePolygon();
-        foreach(var point in points)maker.Add(new Point3d(point.X,point.Y,point.Z));
+        foreach(var point in points)
+        {
+            using var native=new global::OCCT.gp_Pnt(point.X,point.Y,point.Z);
+            maker.Add(native);
+        }
         if(close)maker.Close();
         return maker.Wire();
     }
     internal static Shape CreatePlanarFace(Shape wire)
     {
-        using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
+        using var typedWire=global::OCCT.TopoDSFunctions.Wire(wire);
+        using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(typedWire,false);
         return maker.Face();
     }
-    internal static Shape CreateCircleEdge(GpPoint center,GpPoint normal,double radius)
+    internal static Shape CreateCircleEdge(ModelPoint center,ModelPoint normal,double radius)
     {
-        var axis=ValueOperations.Axis2Operations.Create(new Point3d(center.X,center.Y,center.Z),new Values.Direction3d(normal.X,normal.Y,normal.Z));
-        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(new Values.Circle3d(axis,radius));
+        using var point=new global::OCCT.gp_Pnt(center.X,center.Y,center.Z);
+        using var direction=new global::OCCT.gp_Dir(normal.X,normal.Y,normal.Z);
+        using var axis=new global::OCCT.gp_Ax2(point,direction);
+        using var circle=new global::OCCT.gp_Circ(axis,radius);
+        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(circle);
         return maker.Edge();
     }
 }
@@ -85,8 +97,16 @@ internal static class NativeConstructionFixtures
         loft.CheckCompatibility(true);
         for(int i=0;i<sections.Count;i++)
         {
-            if(sections[i].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX&&(i==0||i==sections.Count-1))loft.AddVertex(sections[i]);
-            else loft.AddWire(sections[i]);
+            if(sections[i].ShapeType()==global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX&&(i==0||i==sections.Count-1))
+            {
+                using var vertex=global::OCCT.TopoDSFunctions.Vertex(sections[i]);
+                loft.AddVertex(vertex);
+            }
+            else
+            {
+                using var wire=global::OCCT.TopoDSFunctions.Wire(sections[i]);
+                loft.AddWire(wire);
+            }
         }
         using var progress=new global::OCCT.Message_ProgressRange();loft.Build(progress);
         if(!loft.IsDone())throw new InvalidOperationException("Diagnostic loft did not complete.");
@@ -94,7 +114,8 @@ internal static class NativeConstructionFixtures
     }
     internal static Shape CreatePipe(Shape spine,Shape profile)
     {
-        using var pipe=new global::OCCT.BRepOffsetAPI_MakePipe(spine,profile);
+        using var wire=global::OCCT.TopoDSFunctions.Wire(spine);
+        using var pipe=new global::OCCT.BRepOffsetAPI_MakePipe(wire,profile);
         using var progress=new global::OCCT.Message_ProgressRange();pipe.Build(progress);
         if(!pipe.IsDone())throw new InvalidOperationException("Diagnostic pipe did not complete.");
         return pipe.Shape();
@@ -107,7 +128,7 @@ internal static class NativeConstructionFixtures
         foreach(var shape in shapes)sewing.Add(shape);
         using var progress=new global::OCCT.Message_ProgressRange();sewing.Perform(progress);
         var result=sewing.SewedShape();
-        if(result.IsNull){result.Dispose();throw new InvalidOperationException("Diagnostic sewing produced a null result.");}
+        if(result.IsNull()){result.Dispose();throw new InvalidOperationException("Diagnostic sewing produced a null result.");}
         return result;
     }
 }

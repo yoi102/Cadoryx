@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
@@ -74,7 +75,7 @@ void Probe(string name,Func<object> run)
 static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 static double Volume(Shape shape){Require(shape.IsValid,"Invalid shape.");return Math.Abs(shape.InspectProperties(InspectionPropertyKind.Volume).Mass);}
 static void Near(double actual,double expected,double tolerance=1e-5)=>Require(Math.Abs(actual-expected)<=tolerance,$"Expected {expected}, got {actual}.");
-static RepairSelection Select(RepairSnapshot snapshot,global::OCCT.TopAbs_ShapeEnum kind,Func<BoundingBox3d,bool> predicate)
+static RepairSelection Select(RepairSnapshot snapshot,global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
 {
     var matches=new List<RepairSelection>();
     foreach(var item in snapshot.Topology.Where(t=>t.Kind==kind))
@@ -803,7 +804,7 @@ Probe("copied-native-self-interference",()=>
     using var crossing=NativeTopologyFixtures.CreatePolygonWire([new(-2,0,0),new(2,0,0),new(0,-2,0),new(0,2,0)]);
     Require(!crossing.GetSelfInterferenceReport().IsClear,"Crossing wire was missed.");
     using var after=RepairSnapshot.Create(a);Require(before.Fingerprint==after.Fingerprint,"Source modified by check.");
-    ShapeSelfInterferenceReport independent;var disposable=NativePrimitiveFixtures.CreateBox(1,1,1);
+    SelfInterferenceSummary independent;var disposable=NativePrimitiveFixtures.CreateBox(1,1,1);
     try{independent=disposable.GetSelfInterferenceReport();}finally{disposable.Dispose();}
     Require(independent.IsClear,"Copied report lost its lifetime.");
     return new{report.SelfInterferenceFaultCount,report.OtherFaultCount,copiedValues=true,inputUnchanged=true};

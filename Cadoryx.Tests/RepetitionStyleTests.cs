@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
@@ -207,7 +208,7 @@ public sealed class RepetitionStyleTests
     {
         await using var f=new Fixture();using var files=new TestFiles();
         using var sourceShape=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets);using var sourceMap=RepairSnapshot.Create(sourceShape);
-        ExactTopologySelection Pick(HistoryShapeKind kind,Func<BoundingBox3d,bool> predicate)
+        ExactTopologySelection Pick(HistoryShapeKind kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
         {
             var slots=sourceMap.Topology.Where(t=>t.Kind==(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE));
             int index=slots.First(t=>{using var member=sourceMap.CopySubshape(t.Selection);return predicate(member.GetBoundingBox());}).Selection.Index;

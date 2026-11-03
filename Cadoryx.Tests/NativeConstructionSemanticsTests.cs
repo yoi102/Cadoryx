@@ -1,18 +1,19 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
-using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
-using OcctSharp.OwnedValues;
-using OcctSharp.Values;
 using Xunit;
 
 namespace Cadoryx.Tests;
 
 public sealed class NativeConstructionSemanticsTests
 {
-    private static Shape CircleWire(double z)
+    private static global::OCCT.TopoDS_Wire CircleWire(double z)
     {
-        var axis=new Axis2(new Coordinates3d(0,0,z),new Direction3d(0,0,1),new Direction3d(1,0,0),new Direction3d(0,1,0));
-        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(new Circle3d(axis,2));using var edge=maker.Edge();
+        using var center=new global::OCCT.gp_Pnt(0,0,z);
+        using var normal=new global::OCCT.gp_Dir(0,0,1);
+        using var x=new global::OCCT.gp_Dir(1,0,0);
+        using var axis=new global::OCCT.gp_Ax2(center,normal,x);
+        using var circle=new global::OCCT.gp_Circ(axis,2);
+        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(circle);using var edge=maker.Edge();
         using var wire=new global::OCCT.BRepBuilderAPI_MakeWire(edge);return wire.Wire();
     }
 
@@ -45,7 +46,7 @@ public sealed class NativeConstructionSemanticsTests
         using var lower=CircleWire(0);using var upper=CircleWire(5);
         using var solid=NativeConstructionFixtures.CreateLoft([lower,upper],true,true);
         using var shell=NativeConstructionFixtures.CreateLoft([lower,upper],false,true);
-        lower.Dispose();upper.Dispose();Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,solid.Kind);Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL,shell.Kind);
+        lower.Dispose();upper.Dispose();Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,solid.ShapeType());Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL,shell.ShapeType());
         Assert.InRange(solid.GetBoundingBox().SizeZ,4.99999,5.00001);
         Assert.InRange(shell.GetBoundingBox().SizeZ,4.99999,5.00001);
     }
@@ -63,13 +64,14 @@ public sealed class NativeConstructionSemanticsTests
     [Fact]
     public void PipeFixtureRetainsSolidAndOriginalFirstLastQueriesRemainIndependent()
     {
-        using var edgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(new Point3d(0,0,0),new Point3d(0,0,5));
+        using var start=new global::OCCT.gp_Pnt(0,0,0);using var end=new global::OCCT.gp_Pnt(0,0,5);
+        using var edgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(start,end);
         using var edge=edgeMaker.Edge();using var wireMaker=new global::OCCT.BRepBuilderAPI_MakeWire(edge);using var spine=wireMaker.Wire();
         using var circle=CircleWire(0);using var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(circle,true);using var profile=faceMaker.Face();
         using var fixture=NativeConstructionFixtures.CreatePipe(spine,profile);
-        using var maker=new global::OCCT.BRepOffsetAPI_MakePipe(spine,profile,GeomFillTrihedron.GeomFill_IsCorrectedFrenet,false);
+        using var maker=new global::OCCT.BRepOffsetAPI_MakePipe(spine,profile,global::OCCT.GeomFill_Trihedron.GeomFill_IsCorrectedFrenet,false);
         Assert.True(maker.IsDone());using var first=maker.FirstShape();using var last=maker.LastShape();
-        maker.Dispose();spine.Dispose();profile.Dispose();Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,fixture.Kind);
+        maker.Dispose();spine.Dispose();profile.Dispose();Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,fixture.ShapeType());
         Assert.InRange(first.GetBoundingBox().Minimum.Z,-1e-5,1e-5);Assert.InRange(last.GetBoundingBox().Minimum.Z,4.99999,5.00001);
     }
 
@@ -91,8 +93,8 @@ public sealed class NativeConstructionSemanticsTests
     public void SewingEmptyOriginalResultsAreNullBeforeAndAfterExplicitPerform()
     {
         using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(1e-6,true,true,true,false);using var before=sewing.SewedShape();
-        Assert.True(before.IsNull);using var progress=new global::OCCT.Message_ProgressRange();sewing.Perform(progress);
-        using var after=sewing.SewedShape();sewing.Dispose();Assert.True(before.IsNull);Assert.True(after.IsNull);
+        Assert.True(before.IsNull());using var progress=new global::OCCT.Message_ProgressRange();sewing.Perform(progress);
+        using var after=sewing.SewedShape();sewing.Dispose();Assert.True(before.IsNull());Assert.True(after.IsNull());
     }
 
     [Fact]
@@ -101,7 +103,7 @@ public sealed class NativeConstructionSemanticsTests
         for(int round=0;round<64;round++)
         {
             using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(1e-6,true,true,true,false);using var gate=new Barrier(2);
-            var task=Task.Run(()=>{gate.SignalAndWait();try{using var result=sewing.SewedShape();Assert.True(result.IsNull);}catch(ObjectDisposedException){}});
+            var task=Task.Run(()=>{gate.SignalAndWait();try{using var result=sewing.SewedShape();Assert.True(result.IsNull());}catch(ObjectDisposedException){}});
             gate.SignalAndWait();sewing.Dispose();await task;
         }
     }

@@ -1,7 +1,6 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
-using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
-using OcctSharp.OwnedValues;
+using OcctSharp; // Stable mass-property integration remains a separate source migration group.
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -19,16 +18,18 @@ public sealed class NativeTopologyMigrationSemanticsTests
         {
             foreach (var wire in wires)
             {
-                using var native = new global::OCCT.BRepBuilderAPI_MakeFace(wire, false);
-                using var planeOnly = new global::OCCT.BRepBuilderAPI_MakeFace(wire, true);
+                using var typedWire = global::OCCT.TopoDSFunctions.Wire(wire);
+                using var native = new global::OCCT.BRepBuilderAPI_MakeFace(typedWire, false);
+                using var planeOnly = new global::OCCT.BRepBuilderAPI_MakeFace(typedWire, true);
                 if (!native.IsDone() || planeOnly.IsDone()) continue;
 
                 witnessedNonPlanarBoundary = true;
                 using var expected = native.Face();
                 using var actual = NativeTopologyFixtures.CreatePlanarFace(wire);
-                Assert.True(expected.IsValid);
-                Assert.True(actual.IsValid);
-                Assert.Equal(expected.FaceCount, actual.FaceCount);
+                Assert.True(NativeBrep.IsValid(expected));
+                Assert.True(NativeBrep.IsValid(actual));
+                Assert.Equal(expected.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE),
+                    actual.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE));
                 Assert.Equal(expected.InspectProperties(InspectionPropertyKind.Area).Mass,
                     actual.InspectProperties(InspectionPropertyKind.Area).Mass, 8);
             }

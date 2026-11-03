@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
@@ -59,7 +60,7 @@ internal static class PlanarSizeFeatureProbe
         {
             foreach(string profile in new[]{"rectangle","triangle","concave"})foreach(bool rotated in new[]{false,true})foreach(bool imported in new[]{false,true})
             {
-                GpPoint[] points=profile switch
+                global::Cadoryx.NativeOcct.ModelPoint[] points=profile switch
                 {
                     "rectangle"=>[new(0,0,0),new(20,0,0),new(20,12,0),new(0,12,0)],
                     "triangle"=>[new(0,0,0),new(20,0,0),new(0,12,0)],

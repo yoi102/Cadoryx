@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
@@ -52,7 +53,7 @@ public sealed class CurvedExchangeBoundsProbeTests(ITestOutputHelper output)
         for(int axis=0;axis<3;axis++)for(int side=0;side<2;side++)
         {
             int u=(axis+1)%3,v=(axis+2)%3;double level=side==0?min[axis]-margin:max[axis]+margin;
-            GpPoint Corner(bool highU,bool highV)
+            global::Cadoryx.NativeOcct.ModelPoint Corner(bool highU,bool highV)
             {double[] p=new double[3];p[axis]=level;p[u]=highU?max[u]+margin:min[u]-margin;p[v]=highV?max[v]+margin:min[v]-margin;return new(p[0],p[1],p[2]);}
             using var wire=NativeTopologyFixtures.CreatePolygonWire([Corner(false,false),Corner(true,false),Corner(true,true),Corner(false,true)],true);
             using var plane=NativeTopologyFixtures.CreatePlanarFace(wire);var distance=shape.DistanceTo(plane);

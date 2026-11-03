@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using OcctSharp;
 
 internal static class TrimChecks

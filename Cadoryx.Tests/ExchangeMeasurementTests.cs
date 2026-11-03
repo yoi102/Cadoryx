@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Cadoryx.NativeFixtures;
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -29,7 +31,7 @@ public sealed class ExchangeMeasurementTests(Xunit.Abstractions.ITestOutputHelpe
         using var files=new Files();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(DocumentSnapshot.Create("Finite extrusion"),assets,kernel,new InlineSessionDispatcher()))
         {
-            GpPoint[] points=profile switch
+            global::Cadoryx.NativeOcct.ModelPoint[] points=profile switch
             {
                 "rectangle"=>[new(0,0,0),new(20,0,0),new(20,12,0),new(0,12,0)],
                 "triangle"=>[new(0,0,0),new(20,0,0),new(0,12,0)],
