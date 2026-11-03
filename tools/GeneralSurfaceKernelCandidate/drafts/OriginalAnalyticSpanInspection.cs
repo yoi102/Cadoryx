@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 // Qualified-owner overlay source only. Excluded from the current local91
 // production build; this implements the early original-member inspection seam,
 // not the native limit-domain/material proof seam.

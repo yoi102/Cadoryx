@@ -39,8 +39,8 @@ public sealed partial class ContourLocalTests
         await using var f=await Fixture.Create();var before=f.Session.Snapshot;
         await using var editor=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Chamfer);Assert.Null(editor.SelectedSource);
         editor.SelectedSource=Assert.Single(editor.Sources);
-        var seed=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);
-        var face=f.Select(ShapeKind.Face,b=>Math.Abs(b.Maximum.X)<1e-5);
+        var seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);
+        var face=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Maximum.X)<1e-5);
         await editor.PickExactAsync(seed);Assert.True(editor.WantsSupportFace);Assert.Empty(editor.Programs);
         await editor.PreviewCommand.ExecuteAsync(null);Assert.False(editor.HasCandidate);
         await editor.PickExactAsync(face);Assert.False(editor.WantsSupportFace);var p=Assert.Single(editor.Programs);Assert.Equal(face,p.SupportFace);
@@ -56,8 +56,8 @@ public sealed partial class ContourLocalTests
     {
         await using var f=await Fixture.Create();await using(var create=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Fillet))
         {
-            create.SelectedSource=Assert.Single(create.Sources);await create.PickExactAsync(f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99));
-            await create.PickExactAsync(f.Select(ShapeKind.Edge,b=>b.Minimum.X>9.99&&b.Minimum.Y>11.99&&b.SizeZ>14.99));
+            create.SelectedSource=Assert.Single(create.Sources);await create.PickExactAsync(f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99));
+            await create.PickExactAsync(f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>b.Minimum.X>9.99&&b.Minimum.Y>11.99&&b.SizeZ>14.99));
             create.Programs[0].Radius=.5;create.Programs[1].Radius=.8;await create.PreviewCommand.ExecuteAsync(null);Assert.True(create.CanConfirm,create.Status);await create.ConfirmCommand.ExecuteAsync(null);
         }
         var feature=f.Session.Snapshot.Features.Values.Single(v=>v.Recipe is ContourLocalRecipe);var recipe=(ContourLocalRecipe)feature.Recipe;
@@ -72,9 +72,9 @@ public sealed partial class ContourLocalTests
         await using(var edit=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Fillet,feature.Id))
         {
             await edit.PreviewCommand.ExecuteAsync(null);Assert.False(edit.HasCandidate);
-            edit.SelectedProgram=edit.Programs[0];edit.ReselectProgramCommand.Execute(null);await edit.PickExactAsync(f.Select(ShapeKind.Edge,b=>b.Minimum.X>10.99&&b.Minimum.Y>11.99&&b.SizeZ>14.99));
+            edit.SelectedProgram=edit.Programs[0];edit.ReselectProgramCommand.Execute(null);await edit.PickExactAsync(f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>b.Minimum.X>10.99&&b.Minimum.Y>11.99&&b.SizeZ>14.99));
             await edit.PreviewCommand.ExecuteAsync(null);Assert.False(edit.HasCandidate);Assert.Same(frozen,f.Session.Snapshot);
-            edit.SelectedProgram=edit.Programs[1];edit.ReselectProgramCommand.Execute(null);await edit.PickExactAsync(f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99));
+            edit.SelectedProgram=edit.Programs[1];edit.ReselectProgramCommand.Execute(null);await edit.PickExactAsync(f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99));
             await edit.PreviewCommand.ExecuteAsync(null);Assert.True(edit.CanConfirm,edit.Status);await edit.ConfirmCommand.ExecuteAsync(null);Assert.False(f.Session.Snapshot.Features[feature.Id].IsStale);
             Assert.Equal(.5,ParameterTargets.Read(f.Session.Snapshot,target).Value);
         }
@@ -83,7 +83,7 @@ public sealed partial class ContourLocalTests
     public async Task LateNativePreviewOrDiscoveryCannotOutliveEditorOrCapturedState(string phase,string action)
     {
         await using var f=await Fixture.Create();var gate=new ContourGatedKernel{Discovery=phase=="discovery"};await using var editor=new ContourLocalEditorViewModel(f.Document,gate,Operation.Fillet);
-        editor.SelectedSource=Assert.Single(editor.Sources);var pick=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);Task work;
+        editor.SelectedSource=Assert.Single(editor.Sources);var pick=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);Task work;
         if(phase=="discovery"){gate.Gate=true;work=editor.PickExactAsync(pick);}
         else{await editor.PickExactAsync(pick);gate.Gate=true;work=editor.PreviewCommand.ExecuteAsync(null);}
         await gate.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));var before=f.Session.Snapshot;int count=f.Assets.Count;Task? close=null;
@@ -97,7 +97,7 @@ public sealed partial class ContourLocalTests
     public async Task StructuredContourAuthorDiscoversReadOnlyAndReturnsReusableNoOpEdit(string mode)
     {
         await using var f=await Fixture.Create(true);var tools=new CadAgentToolset(new CadCommandLineService(),f.Document);var before=f.Session.Snapshot;
-        var seed=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>7.49);var program=Guid.NewGuid();
+        var seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>7.49);var program=Guid.NewGuid();
         string author=JsonSerializer.Serialize(new{type="contour_local",input=CadModelJson.Input(f.Source),operation="Fillet",programs=new[]{new{id=program,seed=CadDatumJson.Selection(seed),radius=CadModelJson.Write<ContourRadiusLaw>(TestLaw(mode))}}});
         var args=new{action="inspect_contours",documentId=before.Id.ToString(),stateId=before.StateId.ToString(),partId=f.Source.PartId.ToString(),authorJson=author,limit=1};
         string result=await tools.ExecuteAsync(new("discover","cad_model",JsonSerializer.Serialize(args)),default);using(var parsed=JsonDocument.Parse(result))
@@ -128,7 +128,7 @@ public sealed partial class ContourLocalTests
     {
         await using var f=await Fixture.Create();var feature=await AddTestContour(f,"linear");var tools=new CadAgentToolset(new CadCommandLineService(),f.Document);
         await f.Session.ExecuteAsync(new RecomputeCommand(f.Source.Id,new BoxRecipe(11,12,15,RigidTransform3d.Identity)));var before=f.Session.Snapshot;int count=f.Assets.Count;
-        var seed=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);var old=((ContourLocalRecipe)feature.Recipe).Programs[0];
+        var seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);var old=((ContourLocalRecipe)feature.Recipe).Programs[0];
         var program=new Dictionary<string,object>{["id"]=old.Id,["seed"]=CadDatumJson.Selection(seed),["radius"]=CadModelJson.Write<ContourRadiusLaw>(old.Radius!),["chain"]=old.Chain};
         var author=new{type="contour_local",input=CadModelJson.Input(before.Features[f.Source.Id]),operation="Fillet",programs=new[]{program}};
         async Task<string> Run(DocumentSnapshot state,string action)=>await tools.ExecuteAsync(new("reselect","cad_model",JsonSerializer.Serialize(new{action,documentId=state.Id.ToString(),stateId=state.StateId.ToString(),id=feature.Id.ToString(),revision=state.Features[feature.Id].Result.Revision.ToString(),authorJson=JsonSerializer.Serialize(author)})),default);

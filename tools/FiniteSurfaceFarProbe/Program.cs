@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
@@ -97,7 +99,7 @@ foreach(string scenario in new[]{"raw-full-near","clip-full-near","clip-full-far
             using var start=delta.Common(profile);
             double startArea=FaceArea(start),startAreaTolerance=Math.Max(1e-7,expectedStart*1e-9);
             Require(Math.Abs(startArea-expectedStart)<=startAreaTolerance,"Complete starting material changed.");
-            using var vector=GpVec.Create(direction.X*25,direction.Y*25,direction.Z*25);
+            using var vector=new global::OCCT.gp_Vec(direction.X*25,direction.Y*25,direction.Z*25);
             using var envelope=profile.Extrude(vector);using var outside=delta.Cut(envelope);
             Require(Volume(outside)<=1e-6,"Native output left the complete directional profile.");
             using var retained=basis.Common(shape);Require(Math.Abs(Volume(retained)-500)<=1e-6,"Base material changed.");

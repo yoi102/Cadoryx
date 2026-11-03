@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -22,7 +24,7 @@ public sealed partial class OcctGeometryKernel
             evidence.DeletedFaces.IsDefaultOrEmpty||evidence.DeletedFaces.Length>256||
             evidence.DeletedFaces.Distinct().Count()!=evidence.DeletedFaces.Length)
             throw new CadValidationException("Unverified defeature history provenance.");
-        var tracked=source.Topology.Where(slot=>slot.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex)
+        var tracked=source.Topology.Where(slot=>slot.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX)
             .ToDictionary(slot=>slot.Selection.Index);
         var covered=new HashSet<int>();
         foreach(var row in operation.History)
@@ -35,7 +37,7 @@ public sealed partial class OcctGeometryKernel
         if(!covered.SetEquals(tracked.Keys))throw new CadValidationException("Defeature history does not account for every source face, edge and vertex.");
         foreach(var index in evidence.DeletedFaces)
         {
-            if(!tracked.TryGetValue(index,out var slot)||slot.Kind!=ShapeKind.Face)
+            if(!tracked.TryGetValue(index,out var slot)||slot.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
                 throw new CadValidationException("Defeature deletion evidence is not an exact source face.");
             var rows=operation.History.Where(row=>row.Source!.Value.TopologyIndex==index).ToArray();
             if(rows.Length==0||rows.Any(row=>row.Kind!=LocalFeatureHistoryKind.Deleted||row.Shape is not null||row.ResultTopologyIndex is not null))
@@ -76,7 +78,7 @@ public sealed partial class OcctGeometryKernel
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         using var source=RepairSnapshot.Create(shape);
-        if(recipe.FullTopologyIndex>=source.Topology.Count||source.Topology[recipe.FullTopologyIndex].Kind!=ShapeKind.Edge)
+        if(recipe.FullTopologyIndex>=source.Topology.Count||source.Topology[recipe.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)
             throw new CadValidationException("Bound edge is not present in the exact target BRep.");
         var edge=source.Select(recipe.FullTopologyIndex);
         var program=recipe.EndRadius is {} end
@@ -90,8 +92,8 @@ public sealed partial class OcctGeometryKernel
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         using var source=RepairSnapshot.Create(shape);
-        if(recipe.FullTopologyIndex>=source.Topology.Count||source.Topology[recipe.FullTopologyIndex].Kind!=ShapeKind.Edge||
-            recipe.SupportFaceIndex>=source.Topology.Count||source.Topology[recipe.SupportFaceIndex].Kind!=ShapeKind.Face)
+        if(recipe.FullTopologyIndex>=source.Topology.Count||source.Topology[recipe.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE||
+            recipe.SupportFaceIndex>=source.Topology.Count||source.Topology[recipe.SupportFaceIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
             throw new CadValidationException("Bound chamfer edge or support face is missing.");
         var edge=source.Select(recipe.FullTopologyIndex);
         var face=source.Select(recipe.SupportFaceIndex);
@@ -157,7 +159,7 @@ public sealed partial class OcctGeometryKernel
             var relation=target is null&&evolution is TopologyEvolution.Generated or TopologyEvolution.Modified or TopologyEvolution.Unchanged?TopologyEvolution.Unmapped:evolution.Value;
             entries.Add(new(s.TopologyIndex,HistoryKind(s.Kind),relation,target,target is {} i?HistoryKind(result.Topology[i].Kind):null));
         }
-        foreach(var t in source.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex))
+        foreach(var t in source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
             if(!entries.Any(e=>e.SourceIndex==t.Selection.Index))entries.Add(new(t.Selection.Index,HistoryKind(t.Kind),TopologyEvolution.Unmapped,null,null));
         var history=new TopologyHistory(sourceGeometry.Revision,sourceGeometry.AssetId,stored.Geometry.Revision,stored.Geometry.AssetId,
             defeatureEvidence is null?HistoryAdapterVersion:DefeatureHistoryAdapterVersion,source.Fingerprint,result.Fingerprint,source.Topology.Count,result.Topology.Count,entries.Distinct().ToImmutableArray());
@@ -171,12 +173,12 @@ public sealed partial class OcctGeometryKernel
         using var files=new KernelFiles();var path=files.PathFor("normalized.brep");ShapeExchange.WriteBrep(shape,path);
         using var normalized=ShapeExchange.ReadBrep(path);ShapeExchange.WriteBrep(normalized,path);return File.ReadAllText(path);
     }
-    private static HistoryShapeKind HistoryKind(ShapeKind kind)=>kind switch
-    {ShapeKind.Face=>HistoryShapeKind.Face,ShapeKind.Edge=>HistoryShapeKind.Edge,ShapeKind.Vertex=>HistoryShapeKind.Vertex,_=>throw new CadValidationException("Unsupported history subshape kind.")};
+    private static HistoryShapeKind HistoryKind(global::OCCT.TopAbs_ShapeEnum kind)=>kind switch
+    {global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE=>HistoryShapeKind.Face,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE=>HistoryShapeKind.Edge,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX=>HistoryShapeKind.Vertex,_=>throw new CadValidationException("Unsupported history subshape kind.")};
     private static int[] FindSemantic(RepairSnapshot snapshot,BoxRecipe box,TopologyKind kind,BoxBoundary first,BoxBoundary? second)
         =>snapshot.Topology.Where(t=>
         {
-            if(t.Kind!=(kind==TopologyKind.Face?ShapeKind.Face:ShapeKind.Edge))return false;
+            if(t.Kind!=(kind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))return false;
             using var subshape=snapshot.CopySubshape(t.Selection);return BoxTopology.Matches(subshape,box,kind,first,second);
         }).Select(t=>t.Selection.Index).ToArray();
 }

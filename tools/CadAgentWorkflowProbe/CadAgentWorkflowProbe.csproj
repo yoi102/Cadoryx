@@ -6,6 +6,6 @@
     <ProjectReference Include="../../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
     <ProjectReference Include="../../Cadoryx.IO/Cadoryx.IO.csproj" />
     <ProjectReference Include="../../Cadoryx.Kernel.Occt/Cadoryx.Kernel.Occt.csproj" />
-    <PackageReference Include="OcctSharp.Native.win-x64" Version="[$(OcctSharpVersion)]" />
   </ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

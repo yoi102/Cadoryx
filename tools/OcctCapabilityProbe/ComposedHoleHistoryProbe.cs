@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -8,7 +10,7 @@ using OcctSharp;
 /// This probe does not claim that Cadoryx has integrated the composition contract yet.</summary>
 internal static class ComposedHoleHistoryProbe
 {
-    private sealed record Entry(int Argument,int Source,ShapeKind SourceKind,LocalFeatureHistoryKind Evolution,int? Target,ShapeKind? TargetKind);
+    private sealed record Entry(int Argument,int Source,global::OCCT.TopAbs_ShapeEnum SourceKind,LocalFeatureHistoryKind Evolution,int? Target,global::OCCT.TopAbs_ShapeEnum? TargetKind);
     private sealed record Stage(string SourceFingerprint,string ResultFingerprint,int Arguments,int SourceCount,int ResultCount,Entry[] Entries);
     internal static int Run(string[] args)
     {
@@ -30,7 +32,7 @@ internal static class ComposedHoleHistoryProbe
                     Shape head;Stage first;
                     if(sink)
                     {
-                        using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);using var placement=GpTrsf.Create(10,10,15,1,0,0,Math.PI);
+                        using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(10,10,15,1,0,0,Math.PI);
                         using var tool=cone.Transformed(placement);using var cutter=RepairSnapshot.Create(tool);
                         using var operation=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[source,cutter]);
                         (head,first)=Inspect([source,cutter],operation,Path.Combine(folder,name+"-head.brep"));
@@ -48,12 +50,12 @@ internal static class ComposedHoleHistoryProbe
                         using(final)
                         {
                             Require(first.ResultFingerprint==second.SourceFingerprint,"Intermediate identity was changed.");
-                            var stable=source.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge)
+                            var stable=source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)
                                 .Select(t=>(t.Kind,Target:Unique(first,t.Selection.Index,t.Kind)))
                                 .Where(t=>t.Target is not null)
                                 .Select(t=>(t.Kind,Target:Unique(second,t.Target!.Value,t.Kind)))
                                 .Where(t=>t.Target is not null).ToArray();
-                            Require(stable.Any(t=>t.Kind==ShapeKind.Face)&&stable.Any(t=>t.Kind==ShapeKind.Edge),"No unchanged original faces/edges survive both native stages.");
+                            Require(stable.Any(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)&&stable.Any(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE),"No unchanged original faces/edges survive both native stages.");
                             using var finalMap=RepairSnapshot.Create(final);var hole=InspectHole(final,finalMap,1);
                             Require(hole.Head==(sink?2:1)&&hole.Through==through&&Math.Abs(hole.Depth-(through?15:6))<1e-6,"Final hole dimensions differ.");
                             using var unchanged=RepairSnapshot.Create(original);Require(unchanged.Fingerprint==sourceFingerprint,"Source changed during drilling.");
@@ -79,7 +81,7 @@ internal static class ComposedHoleHistoryProbe
                             using var map=RepairSnapshot.Create(current);using var operation=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,new(x,5,15),new(0,0,-1),1));
                             var (next,stage)=Inspect([map],operation,Path.Combine(folder,$"pattern-{x}.brep"));
                             current.Dispose();current=next;stages.Add(stage);
-                            wall=Unique(stage,wall,ShapeKind.Face)??throw new InvalidOperationException("Generated seed shaft has no unique proven successor.");
+                            wall=Unique(stage,wall,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)??throw new InvalidOperationException("Generated seed shaft has no unique proven successor.");
                         }
                         using var finalMap=RepairSnapshot.Create(current);var proof=NativeHoleInspector.Inspect(current,wall);
                         Require(Math.Abs(proof.Diameter-2)<1e-6&&proof.Through&&Math.Abs(proof.Depth-15)<1e-6,"Pattern changed the seed hole.");
@@ -96,7 +98,7 @@ internal static class ComposedHoleHistoryProbe
             {
                 double angle=Math.Tau/3,x=10-5*Math.Cos(angle)+5*Math.Sin(angle),y=10-5*Math.Sin(angle)-5*Math.Cos(angle);
                 using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);
-                using var placement=GpTrsf.Create(x,y,5,Math.Cos(angle/2),Math.Sin(angle/2),0,Math.PI);
+                using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(x,y,5,Math.Cos(angle/2),Math.Sin(angle/2),0,Math.PI);
                 using var tool=cone.Transformed(placement);using var cutter=RepairSnapshot.Create(tool);
                 using var head=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[source,cutter]);
                 bool rejected=false;string witness=Path.Combine(folder,"circular-sink-head.brep");
@@ -150,7 +152,7 @@ internal static class ComposedHoleHistoryProbe
         }
         catch{normalized.Dispose();throw;}
     }
-    private static int? Unique(Stage stage,int index,ShapeKind kind)
+    private static int? Unique(Stage stage,int index,global::OCCT.TopAbs_ShapeEnum kind)
     {
         var entries=stage.Entries.Where(e=>e.Argument==0&&e.Source==index&&e.SourceKind==kind).ToArray();
         if(entries.Length==0||entries.Any(e=>e.Evolution is LocalFeatureHistoryKind.Unmapped or LocalFeatureHistoryKind.Deleted))return null;
@@ -160,7 +162,7 @@ internal static class ComposedHoleHistoryProbe
     }
     private static NativeHoleInspector.Evidence InspectHole(Shape shape,RepairSnapshot map,double radius)
     {
-        foreach(var slot in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+        foreach(var slot in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             using var face=map.CopySubshape(slot.Selection);var snapshot=face.GetFaceSurfaceSnapshot();
             if(snapshot.SurfaceType!=SurfaceGeometryType.Cylinder)continue;

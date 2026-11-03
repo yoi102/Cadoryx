@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using Cadoryx.Db;
@@ -33,7 +35,7 @@ public sealed partial class OcctGeometryKernel
                     GpPlane.Create(new(origin.X,origin.Y,origin.Z),new(normal.X,normal.Y,normal.Z)),false));
                 var pattern=patterns[index];if(!pattern.Enabled)continue;
                 double spacing=pattern.SpacingMm;
-                var solids=shape.GetSubShapes(ShapeKind.Solid);
+                var solids=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
                 if(solids.Length==0)continue;
                 try
                 {
@@ -44,26 +46,26 @@ public sealed partial class OcctGeometryKernel
                     {var p=new Vector3d(x,y,z)-origin;points.Add(new(p.Dot(u),p.Dot(v)));}
                     double minX=points.Min(p=>p.X),maxX=points.Max(p=>p.X),minY=points.Min(p=>p.Y),maxY=points.Max(p=>p.Y);
                     double margin=Math.Max(1,Math.Max(maxX-minX,maxY-minY)*.01);
-                    using var boundaryMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                    using var boundaryMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                     foreach(var point in new[]{World(minX-margin,minY-margin),World(maxX+margin,minY-margin),
                         World(maxX+margin,maxY+margin),World(minX-margin,maxY+margin)})
                         boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
                     boundaryMaker.Close();using var wire=boundaryMaker.Wire();
-                    using var planeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
+                    using var planeMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                     using var plane=planeMaker.Face();
                     IReadOnlyList<Shape> construction108_1Inputs=solids;
                     ArgumentNullException.ThrowIfNull(construction108_1Inputs);
                     if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_1Value=TopoDSCompound.Create();
-                    using var construction108_1Builder=TopoDSBuilder.Create();
+                    using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+                    using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
                     construction108_1Builder.MakeCompound(construction108_1Value);
-                    using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                    using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
                     foreach(var construction108_1Child in construction108_1Inputs)
                     {
                         if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
-                    using var material=construction108_1Value.ToShape();
+                    using var material=new global::OCCT.TopoDS_Shape(construction108_1Value);
                     construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                     using var region=material.Common(plane);
                     if(region.GetTopologySummary().UniqueCounts.FaceCount==0)continue;
@@ -83,7 +85,7 @@ public sealed partial class OcctGeometryKernel
                             token.ThrowIfCancellationRequested();double q=line*spacing;
                             var hatchStart=World(nx*q+dx*minT,ny*q+dy*minT);
                             var hatchEnd=World(nx*q+dx*maxT,ny*q+dy*maxT);
-                            using var hatchEdgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                            using var hatchEdgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
                                 new OcctSharp.Point3d(hatchStart.X,hatchStart.Y,hatchStart.Z),
                                 new OcctSharp.Point3d(hatchEnd.X,hatchEnd.Y,hatchEnd.Z));
                             hatchLines.Add(hatchEdgeMaker.Edge());
@@ -92,16 +94,16 @@ public sealed partial class OcctGeometryKernel
                         IReadOnlyList<Shape> construction108_2Inputs=hatchLines;
                         ArgumentNullException.ThrowIfNull(construction108_2Inputs);
                         if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                        using var construction108_2Value=TopoDSCompound.Create();
-                        using var construction108_2Builder=TopoDSBuilder.Create();
+                        using var construction108_2Value=new global::OCCT.TopoDS_Compound();
+                        using var construction108_2Builder=new global::OCCT.TopoDS_Builder();
                         construction108_2Builder.MakeCompound(construction108_2Value);
-                        using var construction108_2Alias=construction108_2Value.AsTopoDSShape();
+                        using var construction108_2Alias=new global::OCCT.TopoDS_Shape(construction108_2Value);
                         foreach(var construction108_2Child in construction108_2Inputs)
                         {
                             if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                             construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
                         }
-                        using var candidates=construction108_2Value.ToShape();
+                        using var candidates=new global::OCCT.TopoDS_Shape(construction108_2Value);
                         construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
                         using var clipped=region.Common(candidates);
                         foreach(var line in TechnicalDrawing.CopyPolylines(clipped,2))

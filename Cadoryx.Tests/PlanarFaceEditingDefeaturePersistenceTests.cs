@@ -19,7 +19,7 @@ public sealed partial class PlanarFaceEditingTests
         {
             var box=shape.GetBoundingBox();return Math.Abs(box.Minimum.X)<1e-5&&Math.Abs(box.Maximum.X)<1e-5&&
                 Math.Abs(box.Minimum.Z)<1e-5&&box.SizeY>11;
-        },kind:ShapeKind.Edge).Single();
+        },kind:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Single();
         var farFace=f.SelectMany(shape=>
         {
             var box=shape.GetBoundingBox();return Math.Abs(box.Minimum.X-10)<1e-5&&Math.Abs(box.Maximum.X-10)<1e-5;

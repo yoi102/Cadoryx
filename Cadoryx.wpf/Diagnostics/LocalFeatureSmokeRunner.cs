@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
@@ -145,7 +147,7 @@ internal static class LocalFeatureSmokeRunner
             var viewport=dialog.Host.Viewport!;
             using var shape=OcctGeometryBridge.ReadShape(edited.Features[feature.Id].Result,session.Assets);
             using var map=RepairSnapshot.Create(shape);
-            var edges=shape.GetSubShapes(ShapeKind.Edge);
+            var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
                 var generated=edges.Select(edge=>(Shape:edge,Index:RepairSnapshot.FindTopologyIndex(shape,edge)))

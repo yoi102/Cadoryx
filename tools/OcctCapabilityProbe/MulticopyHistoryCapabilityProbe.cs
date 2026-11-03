@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -18,24 +20,24 @@ internal static class MulticopyHistoryCapabilityProbe
         bool compoundAvailable=historyApi?.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Compound"&&m.ReturnType==typeof(LocalFeatureResult))==true;
         Probe("locked-public-contract-inventory",()=>new{
             assembly=modeling.FullName,transformAvailable,compoundAvailable,
-            shapeTransformReturn=typeof(Shape).GetMethod("Transformed",[typeof(GpTrsf)])!.ReturnType.FullName,
-            compoundReturn=typeof(OcctSharp.OwnedValues.TopoDSCompound).GetMethod("ToShape")!.ReturnType.FullName,
+            shapeTransformReturn=typeof(Shape).GetMethod("Transformed",[typeof(global::OCCT.gp_Trsf)])!.ReturnType.FullName,
+            compoundReturn=typeof(global::OCCT.TopoDS_Compound).GetMethod("ToShape")!.ReturnType.FullName,
             limitation="Shape-only transforms and compounds do not publish complete source/result correspondence. CopyTransformedDefinition publishes a label, not full topology history."});
         foreach(bool reflected in new[]{false,true})Probe("actual-compound-membership-"+(reflected?"reflection":"rigid"),()=>
         {
             using var source=NativePrimitiveFixtures.CreateBox(4,3,2);using var before=RepairSnapshot.Create(source);
-            using var native=reflected?GpTrsf.CreatePlaneMirror(0,0,0,0,0,1):GpTrsf.Create(7,0,0);
+            using var native=reflected?global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(0,0,0,0,0,1):global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,0,0);
             using var copy=source.Transformed(native);using var compound=NativeConstructionFixtures.CreateCompound([source,copy]);
             using var map=RepairSnapshot.Create(compound);var members=new HashSet<int>();int independentCopiesRejected=0;
-            foreach(var kind in new[]{ShapeKind.Face,ShapeKind.Edge,ShapeKind.Vertex})
+            foreach(var kind in new[]{global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX})
             {
                 var items=compound.GetSubShapes(kind);
                 try{foreach(var item in items){int index=RepairSnapshot.FindTopologyIndex(compound,item);Require(index>=0&&map.Topology[index].Kind==kind,"Actual native member missing.");members.Add(index);}}
                 finally{foreach(var item in items)item.Dispose();}
             }
-            foreach(var slot in map.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex))
+            foreach(var slot in map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
             {using var detached=map.CopySubshape(slot.Selection);Require(RepairSnapshot.FindTopologyIndex(compound,detached)<0,"Independent repaired shape mistaken for compound membership.");independentCopiesRejected++;}
-            Require(members.Count==map.Topology.Count(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex),"Incomplete member graph.");
+            Require(members.Count==map.Topology.Count(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX),"Incomplete member graph.");
             using var after=RepairSnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Compound mutated source.");
             return new{members=members.Count,independentCopiesRejected,sourceUnchanged=true,transformHistoryAvailable=transformAvailable};
         });
@@ -47,7 +49,7 @@ internal static class MulticopyHistoryCapabilityProbe
             var shape=operation.RequireShape();Require(operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution),"Native history unavailable.");
             using var result=RepairSnapshot.Create(shape);
             for(int argument=0;argument<2;argument++)
-            foreach(var slot in (argument==0?source:tool).Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex))
+            foreach(var slot in (argument==0?source:tool).Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
             {
                 var rows=operation.History.Where(h=>h.Source is {} s&&s.PlanId==operation.PlanId&&s.ArgumentIndex==argument&&s.TopologyIndex==slot.Selection.Index&&s.Kind==slot.Kind).ToArray();
                 Require(rows.Length>0,"Missing complete input history slot.");

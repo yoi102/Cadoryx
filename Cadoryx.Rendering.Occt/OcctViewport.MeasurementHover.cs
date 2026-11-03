@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using OcctSharp;
@@ -37,13 +39,13 @@ public sealed partial class OcctViewport
             if(measurementHoverPresentation is null||Math.Abs(radius-measurementHoverRadius)>measurementHoverRadius*.05)
             {
                 ClearMeasurementHover();measurementHoverRadius=radius;
-                using var hoverMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeSphere.Create(radius);
+                using var hoverMaker=new global::OCCT.BRepPrimAPI_MakeSphere(radius);
                 measurementHoverShape=hoverMaker.Shape();
                 measurementHoverPresentation=viewer.Display(measurementHoverShape);
                 measurementHoverPresentation.SetColor(new(.1,1,.45));
                 measurementHoverPresentation.SetOverlay(true);
                 // A simple sphere contains no CompSolid; overlay Z order alone does not disable picking.
-                measurementHoverPresentation.SetSelectionKind(ShapeKind.CompSolid);
+                measurementHoverPresentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);
             }
             using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(pick.Point.X,pick.Point.Y,pick.Point.Z));
             measurementHoverPresentation.SetTransform(transform);MeasurementHoverPoint=pick.Point;

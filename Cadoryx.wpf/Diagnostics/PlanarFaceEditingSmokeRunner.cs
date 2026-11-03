@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -29,9 +31,9 @@ internal static class PlanarFaceEditingSmokeRunner
         try
         {
             await Idle();var document=vm.ActiveDocument!;var assets=document.Session.Assets;var storage=services.GetRequiredService<IDocumentStorage>();
-            using(var boxMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(10,12,15))
+            using(var boxMaker=new global::OCCT.BRepPrimAPI_MakeBox(10,12,15))
             using(var box=boxMaker.Shape())
-            using(var cylinderMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(2,17))
+            using(var cylinderMaker=new global::OCCT.BRepPrimAPI_MakeCylinder(2,17))
             using(var cylinder=cylinderMaker.Shape())using(var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1)))
             using(var shape=box.Cut(tool))using(var stored=OcctGeometryBridge.StoreShape(shape,assets))await document.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Perforated source"));
             var baseline=document.Session.Snapshot;var source=baseline.Features.Values.Single();ExactTopologySelection top,wall;
@@ -39,7 +41,7 @@ internal static class PlanarFaceEditingSmokeRunner
             {
                 ExactTopologySelection Select(Func<Shape,bool> predicate)
                 {
-                    var item=map.Topology.Single(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);return predicate(face);});
+                    var item=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return predicate(face);});
                     return new(baseline.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
                 }
                 top=Select(s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-5&&Math.Abs(s.GetBoundingBox().Maximum.Z-15)<1e-5);

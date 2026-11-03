@@ -88,7 +88,7 @@ public sealed partial class OcctGeometryKernel:IContourLocalResolver
     private static void ConfirmContourSelection(RepairSnapshot map,ExactTopologySelection selected)
     {
         if(selected.AdapterVersion!=HistoryAdapterVersion||selected.Fingerprint!=map.Fingerprint||selected.FullTopologyIndex>=map.Topology.Count||
-            map.Topology[selected.FullTopologyIndex].Kind!=(selected.Kind==HistoryShapeKind.Edge?ShapeKind.Edge:ShapeKind.Face))
+            map.Topology[selected.FullTopologyIndex].Kind!=(selected.Kind==HistoryShapeKind.Edge?global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             throw new CadValidationException("Contour selection differs from the exact native source. Reselect explicitly.");
     }
     private static ContourChainEvidence CopyContourChain(LocalFeatureResult discovered,LocalFeatureContour contour)

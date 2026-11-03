@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
@@ -10,9 +12,9 @@ public sealed class LocalHistoryInteropTests
     {
         using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
         using var tool=NativePrimitiveFixtures.CreateBox(2,22,32);
-        using var transform=GpTrsf.Create(4,-1,-1,0,0,1,0);
+        using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(4,-1,-1,0,0,1,0);
         using var placed=tool.Transformed(transform);
-        using var cut=box.CutWithHistory(placed,ShapeKind.Face);
+        using var cut=box.CutWithHistory(placed,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         Assert.True(cut.Shape.IsValid);
         Assert.Equal(4800,Math.Abs(cut.Shape.InspectProperties(InspectionPropertyKind.Volume).Mass),5);
         Assert.True(cut.History.Left.ModifiedResultCount>cut.History.Left.ModifiedSourceCount);
@@ -27,8 +29,8 @@ public sealed class LocalHistoryInteropTests
         using var shape=NativePrimitiveFixtures.CreateBox(10,20,30);using var source=RepairSnapshot.Create(shape);
         var box=new BoxRecipe(10,20,30,RigidTransform3d.Identity);
         var edge=source.Topology.Single(t=>
-        {if(t.Kind!=ShapeKind.Edge)return false;using var s=source.CopySubshape(t.Selection);return BoxTopology.Matches(s,box,TopologyKind.Edge,BoxBoundary.YMin,BoxBoundary.ZMax);});
-        var face=source.Topology.Single(t=>{if(t.Kind!=ShapeKind.Face)return false;using var s=source.CopySubshape(t.Selection);return BoxTopology.Matches(s,box,TopologyKind.Face,BoxBoundary.YMin);});
+        {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;using var s=source.CopySubshape(t.Selection);return BoxTopology.Matches(s,box,TopologyKind.Edge,BoxBoundary.YMin,BoxBoundary.ZMax);});
+        var face=source.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var s=source.CopySubshape(t.Selection);return BoxTopology.Matches(s,box,TopologyKind.Face,BoxBoundary.YMin);});
         using var result=chamfer?ContourChamferRecipe.Create(source,[new(edge.Selection,face.Selection,ChamferDimensions.Symmetric,2)]).Build(source):ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(edge.Selection,2)]).Build(source);
         Assert.True(result.RequireShape().IsValid);
         Assert.Contains(result.History,h=>h.Kind==LocalFeatureHistoryKind.Unchanged&&h.Source is not null&&h.ResultTopologyIndex is not null);

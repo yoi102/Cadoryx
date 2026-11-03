@@ -6,12 +6,9 @@
     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <OcctSharpVersion>8.0.1-preview.87.cu1</OcctSharpVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="KernelBranchCandidate.csproj" />
-    <PackageReference Include="OcctSharp" Version="[$(OcctSharpVersion)]" />
-    <PackageReference Include="OcctSharp.Native.win-x64" Version="[$(OcctSharpVersion)]" />
     <Reference Include="$(CandidateTests)/*.dll"
                Exclude="$(CandidateTests)/Cadoryx.Tests.dll;$(CandidateTests)/Cadoryx.Kernel.Occt.dll;$(CandidateTests)/OcctSharp*.dll"><Private>true</Private></Reference>
     <Compile Include="$(CandidateSource)/Cadoryx.Tests/**/*.cs"
@@ -20,4 +17,5 @@
     <Content Include="$(CandidateTests)/testhost.*"><Link>%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
     <Content Include="$(CandidateTests)/Fixtures/**/*"><Link>Fixtures/%(RecursiveDir)%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
   </ItemGroup>
+  <ItemGroup><ProjectReference Include="../../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

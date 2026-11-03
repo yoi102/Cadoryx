@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -29,10 +31,10 @@ public sealed partial class OcctGeometryKernel
         }
         finally{current.Dispose();}
     }
-    private static GpTrsf ExtrusionCopyTransform(RepetitionRecipe layout,int index,bool inverse)
+    private static global::OCCT.gp_Trsf ExtrusionCopyTransform(RepetitionRecipe layout,int index,bool inverse)
     {
         if(layout.Kind==RepetitionKind.Mirror)
-        {var p=layout.Frame.Translation;var n=layout.Frame.Rotation.Rotate(Vector3d.UnitZ);return GpTrsf.CreatePlaneMirror(p.X,p.Y,p.Z,n.X,n.Y,n.Z);}
+        {var p=layout.Frame.Translation;var n=layout.Frame.Rotation.Rotate(Vector3d.UnitZ);return global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(p.X,p.Y,p.Z,n.X,n.Y,n.Z);}
         RigidTransform3d transform;
         if(layout.Kind==RepetitionKind.Linear)transform=new(layout.Frame.Rotation.Rotate(new(1,0,0))*(index*layout.Step),Quaterniond.Identity);
         else

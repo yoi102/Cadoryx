@@ -15,12 +15,12 @@ public sealed partial class PlanarFaceEditingTests
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         using(var box=NativePrimitiveFixtures.CreateBox(10,12,15))using(var extra=NativePrimitiveFixtures.CreateBox(2,3,4))using(var edge=NativeTopologyFixtures.CreateEdge(new GpPoint(30,30,30),new GpPoint(31,31,31)))
         {
-            var faces=extra.GetFaces();var vertices=edge.GetSubShapes(ShapeKind.Vertex);
+            var faces=extra.GetFaces();var vertices=edge.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
             try
             {
                 using var compound=NativeConstructionFixtures.CreateCompound([box,kind switch{"edge"=>edge,"vertex"=>vertices[0],"face"=>faces[0],"duplicate"=>box,_=>extra}]);
                 using var stored=OcctGeometryBridge.StoreShape(compound,assets);using var source=OcctGeometryBridge.ReadShape(stored.Geometry,assets);using var map=RepairSnapshot.Create(source);
-                var slot=map.Topology.First(t=>t.Kind==ShapeKind.Face);var geometry=stored.Geometry with{Kind=BodyKind.Solid};
+                var slot=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);var geometry=stored.Geometry with{Kind=BodyKind.Solid};
                 var face=new ExactTopologySelection(DocumentId.New(),FeatureId.New(),geometry.Revision,geometry.AssetId,map.Fingerprint,slot.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);int count=assets.Count;
                 foreach(GeometryRecipe recipe in new GeometryRecipe[]{new PlanarPushPullRecipe(geometry,face,2,Vector3d.UnitZ),new DefeatureRecipe(geometry,[face])})
                 {await Assert.ThrowsAsync<CadValidationException>(()=>kernel.EvaluateAsync(recipe,assets));Assert.Equal(count,assets.Count);}

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Text.Json;
 using System.Diagnostics;
 using System.Security.Cryptography;

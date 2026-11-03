@@ -1,6 +1,8 @@
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
+using Cadoryx.NativeOcct;
+using Shape = OCCT.TopoDS_Shape;
 using System.Diagnostics;
 
 namespace Cadoryx.Kernel.Occt;
@@ -30,7 +32,7 @@ public static partial class OcctGeometryBridge
         var format=geometry.Format??AssetFormatPolicy.Inspect(lease.Content.Span);
         AssetFormatPolicy.RequireBRep(format);AssetFormatPolicy.VerifyPayload(format,lease.Content.Span);
         var path=files.PathFor("input.brep");File.WriteAllBytes(path,lease.Content.ToArray());
-        return ShapeExchange.ReadBrep(path);
+        return NativeBrep.Read(path);
     }
     /// <summary>Root and members belong to this one decoded graph. File import never proves original capture.</summary>
     public static BrepReferenceRestoreResult ReadReferencedShape(GeometryAssetRef geometry,IAssetStore assets)
@@ -154,24 +156,34 @@ public static partial class OcctGeometryBridge
     public static GeometryResult StoreShape(Shape shape,IAssetStore assets,Action<ShapeStoreTiming>? timing=null,bool adaptiveVolume=false)
     {
         long start=Stopwatch.GetTimestamp();
-        var summary=shape.GetTopologySummary();var counts=summary.UniqueCounts;
-        bool empty=counts.VertexCount==0&&counts.EdgeCount==0&&counts.FaceCount==0;
+        int vertices=NativeBrep.CountUnique(shape,OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
+        int edges=NativeBrep.CountUnique(shape,OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
+        int faces=NativeBrep.CountUnique(shape,OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        int solids=NativeBrep.CountUnique(shape,OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
+        bool empty=vertices==0&&edges==0&&faces==0;
         double topologyMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
-        // GetTopologySummary already runs the same BRepCheck_Analyzer::IsValid query.
-        // Repeating Shape.IsValid traverses every imported BRep a second time.
-        if(!empty&&!summary.IsValid)throw new CadValidationException("OCCT produced invalid topology.");
+        if(!empty&&!NativeBrep.IsValid(shape))throw new CadValidationException("OCCT produced invalid topology.");
         double validityMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
-        var kind=empty?BodyKind.Empty:counts.SolidCount==1?BodyKind.Solid:counts.SolidCount>1?BodyKind.Compound:counts.FaceCount>0?BodyKind.Sheet:BodyKind.Wire;
-        var box=empty?new Bounds3d(Vector3d.Zero,Vector3d.Zero):Bounds(shape.GetBoundingBox());
+        var kind=empty?BodyKind.Empty:solids==1?BodyKind.Solid:solids>1?BodyKind.Compound:faces>0?BodyKind.Sheet:BodyKind.Wire;
+        Bounds3d box;
+        if(empty)box=new(Vector3d.Zero,Vector3d.Zero);
+        else
+        {
+            var nativeBounds=NativeBrep.Bounds(shape);
+            box=new(new(nativeBounds.MinX,nativeBounds.MinY,nativeBounds.MinZ),new(nativeBounds.MaxX,nativeBounds.MaxY,nativeBounds.MaxZ));
+        }
         var presentationBounds=empty?null:InspectNativePresentationBounds(shape);
         double boundsMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
         // Authored exact freeform profiles need adaptive quadrature; fixed integration
         // can misreport a valid elliptical offset prism's persisted volume.
-        double volume=counts.SolidCount>0?Math.Abs(adaptiveVolume?
+        // Pending application-layer port of span-partitioned moment integration.
+        // Keep this requirement visible: plain BRepGProp is not equivalent for
+        // rational/conic trims or knot breaks in the retained regression inputs.
+        double volume=solids>0?Math.Abs(adaptiveVolume?
             shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-11).Properties.Mass:
             shape.InspectProperties(InspectionPropertyKind.Volume).Mass):0;
         double volumeMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
-        using var files=new KernelFiles();var path=files.PathFor("result.brep");ShapeExchange.WriteBrep(shape,path);
+        using var files=new KernelFiles();var path=files.PathFor("result.brep");NativeBrep.Write(shape,path);
         double writeMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
         var lease=assets.Stage(File.ReadAllBytes(path));
         double stageMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -183,13 +195,13 @@ public static partial class OcctGeometryBridge
         }
         catch{lease.Dispose();throw;}
     }
-    public static GpTrsf ToNative(RigidTransform3d transform)
+    public static global::OCCT.gp_Trsf ToNative(RigidTransform3d transform)
     {
         transform.Validate();var q=transform.Rotation;double angle=2*Math.Acos(Math.Clamp(q.W,-1,1));
         var axis=new Vector3d(q.X,q.Y,q.Z);axis=axis.Length<1e-12?Vector3d.UnitZ:axis.Normalized();
-        return GpTrsf.Create(transform.Translation.X,transform.Translation.Y,transform.Translation.Z,axis.X,axis.Y,axis.Z,angle);
+        return global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(transform.Translation.X,transform.Translation.Y,transform.Translation.Z,axis.X,axis.Y,axis.Z,angle);
     }
-    public static RigidTransform3d FromNative(GpTrsf t)
+    public static RigidTransform3d FromNative(global::OCCT.gp_Trsf t)
     {
         var x=new Vector3d(t.Value(1,1),t.Value(2,1),t.Value(3,1));
         var y=new Vector3d(t.Value(1,2),t.Value(2,2),t.Value(3,2));

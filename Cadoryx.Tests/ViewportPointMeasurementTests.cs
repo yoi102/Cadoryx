@@ -45,7 +45,7 @@ public sealed class ViewportPointMeasurementTests
         var outside=placement.Apply(new(20,20,20));
         using var miss=RayIntersections.Line(face,new(outside.X,outside.Y,outside.Z),new(direction.X,direction.Y,direction.Z),0,100);
         Assert.True(miss.IsDone);Assert.Empty(miss.Hits);
-        var vertices=face.GetSubShapes(ShapeKind.Vertex);
+        var vertices=face.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
         try
         {
             Assert.NotEmpty(vertices);
@@ -83,7 +83,7 @@ public sealed class ViewportPointMeasurementTests
         using var wire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(1,1,1)],false);
         foreach(var shape in new[]{sphere,wire})
         {
-            var parts=shape.GetSubShapes(ShapeKind.CompSolid);
+            var parts=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);
             try{Assert.Empty(parts);}
             finally{foreach(var part in parts)part.Dispose();}
         }

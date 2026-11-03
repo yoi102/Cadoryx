@@ -102,7 +102,7 @@ public sealed class M10AssemblyTests
         var pathB=new OccurrencePath(session.Snapshot.Id,[b]);
         using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
         using var map=RepairSnapshot.Create(shape);
-        var face=map.Topology.First(t=>t.Kind==ShapeKind.Face).Selection.Index;
+        var face=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index;
         var datumA=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,pathA,body.Id,face,map.Fingerprint,assets);
         var datumB=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,pathB,body.Id,face,map.Fingerprint,assets);
         Assert.Equal(AssemblyDatumGeometry.PlaneFace,datumA.Geometry);
@@ -127,7 +127,7 @@ public sealed class M10AssemblyTests
         var revised=Assert.Single(session.Snapshot.Bodies.Values);
         using var newShape=OcctGeometryBridge.ReadShape(revised.Geometry,assets);
         using var newMap=RepairSnapshot.Create(newShape);
-        var newFace=newMap.Topology.First(t=>t.Kind==ShapeKind.Face).Selection.Index;
+        var newFace=newMap.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index;
         var freshA=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,pathA,revised.Id,newFace,
             newMap.Fingerprint,assets);
         var freshB=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,pathB,revised.Id,newFace,
@@ -183,8 +183,8 @@ public sealed class M10AssemblyTests
         var path=new OccurrencePath(session.Snapshot.Id,[slot]);
         using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
         using var map=RepairSnapshot.Create(shape);
-        var cylinder=map.Topology.First(t=>t.Kind==ShapeKind.Face&&IsCylinder(map,t.Selection)).Selection.Index;
-        var circle=map.Topology.First(t=>t.Kind==ShapeKind.Edge&&IsCircle(map,t.Selection)).Selection.Index;
+        var cylinder=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&IsCylinder(map,t.Selection)).Selection.Index;
+        var circle=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE&&IsCircle(map,t.Selection)).Selection.Index;
         var cylindrical=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,path,body.Id,cylinder,
             map.Fingerprint,assets);
         var circular=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,path,body.Id,circle,

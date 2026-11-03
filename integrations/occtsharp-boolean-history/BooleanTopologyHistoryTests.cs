@@ -7,7 +7,7 @@ public sealed class BooleanTopologyHistoryTests
 {
     private static Shape Translate(Shape source, double x, double y, double z)
     {
-        using var transform = GpTrsf.Create(x, y, z);
+        using var transform = global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(x, y, z);
         return source.Transformed(transform);
     }
 
@@ -31,7 +31,7 @@ public sealed class BooleanTopologyHistoryTests
         using var final = RepairSnapshot.Create(result.RequireShape());
         var inputs = new[] { first, second };
         for (int argument = 0; argument < inputs.Length; argument++)
-            foreach (var item in inputs[argument].Topology.Where(t => t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex))
+            foreach (var item in inputs[argument].Topology.Where(t => t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
                 Assert.Contains(result.History, h => h.Source is { } s && s.ArgumentIndex == argument
                     && s.TopologyIndex == item.Selection.Index && s.Kind == item.Kind && s.PlanId == result.PlanId);
         Assert.All(result.History, h =>
@@ -52,7 +52,7 @@ public sealed class BooleanTopologyHistoryTests
         {
             Assert.Contains(result.History, h => h.Kind == LocalFeatureHistoryKind.Deleted);
             Assert.Contains(result.History, h => h.Kind == LocalFeatureHistoryKind.Unchanged);
-            Assert.Contains(result.History.Where(h => h.Source!.Value.ArgumentIndex == 0 && h.Source.Value.Kind == ShapeKind.Face
+            Assert.Contains(result.History.Where(h => h.Source!.Value.ArgumentIndex == 0 && h.Source.Value.Kind == global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE
                 && h.Kind == LocalFeatureHistoryKind.Modified).GroupBy(h => h.Source),
                 g => g.Select(h => h.ResultTopologyIndex).Distinct().Count() > 1);
         }

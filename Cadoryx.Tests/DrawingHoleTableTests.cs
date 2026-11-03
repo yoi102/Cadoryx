@@ -42,7 +42,7 @@ public sealed partial class DrawingHoleTableTests
         {
             var doc=Session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);
             using var map=RepairSnapshot.Create(shape);var values=new List<DrawingHoleEvidence>();
-            foreach(var item in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+            foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
                 using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
                 var source=await Kernel.ResolveDrawingTopologyAsync(doc,path??doc.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,map.Fingerprint,Assets);
@@ -123,7 +123,7 @@ public sealed partial class DrawingHoleTableTests
         await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Current geometry"));await f.AddSheet();
         var body=f.Session.Snapshot.Bodies.Values.Single();using var original=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var snapshot=RepairSnapshot.Create(original);
         var before=f.Session.Snapshot;
-        foreach(var item in snapshot.Topology.Where(t=>t.Kind==ShapeKind.Face))
+        foreach(var item in snapshot.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             using var face=snapshot.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
             var source=await f.Kernel.ResolveDrawingTopologyAsync(before,before.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,snapshot.Fingerprint,f.Assets);

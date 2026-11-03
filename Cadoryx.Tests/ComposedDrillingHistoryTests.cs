@@ -40,15 +40,15 @@ public sealed class ComposedDrillingHistoryTests
         internal ExactTopologySelection[] Pick(FeatureDefinition feature)
         {
             using var shape=OcctGeometryBridge.ReadShape(feature.Result,Assets);using var map=RepairSnapshot.Create(shape);
-            return map.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge).Select(t=>new ExactTopologySelection(Session.Snapshot.Id,
+            return map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Select(t=>new ExactTopologySelection(Session.Snapshot.Id,
                 feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,t.Selection.Index,
-                t.Kind==ShapeKind.Face?HistoryShapeKind.Face:HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion)).ToArray();
+                t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?HistoryShapeKind.Face:HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion)).ToArray();
         }
         internal async Task<DrawingHoleEvidence[]> Holes()
         {
             var document=Session.Snapshot;var body=document.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);
             using var map=RepairSnapshot.Create(shape);var values=new List<DrawingHoleEvidence>();
-            foreach(var item in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+            foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
                 using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
                 var reference=await Kernel.ResolveDrawingTopologyAsync(document,document.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,map.Fingerprint,Assets);

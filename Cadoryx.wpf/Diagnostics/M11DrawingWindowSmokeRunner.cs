@@ -102,7 +102,7 @@ internal static class M11DrawingWindowSmokeRunner
             using(var annotationShape=Cadoryx.Kernel.Occt.OcctGeometryBridge.ReadShape(annotationDoc.Bodies[annotationDatum.BodyId].Geometry,document.Session.Assets))
             using(var annotationMap=OcctSharp.RepairSnapshot.Create(annotationShape))
             {
-                var different=annotationMap.Topology.First(t=>t.Kind==OcctSharp.ShapeKind.Face&&t.Selection.Index!=annotationDatum.FullTopologyIndex);
+                var different=annotationMap.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&t.Selection.Index!=annotationDatum.FullTopologyIndex);
                 drawing.PickAnnotationButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 await document.ReceiveDrawingDatumPickAsync(annotationDatum.Path,annotationDatum.BodyId,different.Selection.Index,annotationMap.Fingerprint);
                 await Wait(()=>drawing.AnnotationEvidence.Text!="—");

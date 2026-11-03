@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Globalization;
 using System.Collections.Immutable;
 using System.IO;
@@ -19,7 +21,7 @@ internal static partial class RepetitionEditorSmokeRunner
         IDocumentStorage storage,IGeometryKernel kernel,string output,Action<string> progress)
     {
         using(var native=XdeDocument.Create())
-        using(var shapeMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(4,3,2))
+        using(var shapeMaker=new global::OCCT.BRepPrimAPI_MakeBox(4,3,2))
         using(var shape=shapeMaker.Shape())
         {
             XdeLabel root;
@@ -32,7 +34,7 @@ internal static partial class RepetitionEditorSmokeRunner
                 root.AddLayer("Manufacturing");root.Material=new("Alloy","Density",2.7,"g/cm3","density");
                 root.UpdateValidationPropertiesFromShape();
                 using var members=new RepairDocumentSession(native,root);int face=0;
-                foreach(var slot in members.Source.Topology.Where(t=>t.Kind==ShapeKind.Face))
+                foreach(var slot in members.Source.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     var label=members.GetOrCreateSubshapeLabel(slot.Selection);
                     label.SetPresentationColor(XdeColorChannel.Surface,new(face/6.0,1-face/6.0,.2));

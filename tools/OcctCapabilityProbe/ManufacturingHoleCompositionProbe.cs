@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt;
 using OcctSharp;
 
@@ -15,7 +17,7 @@ internal static class ManufacturingHoleCompositionProbe
         using var counterThrough=LocalFeatures.Hole(head,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var counterBlind=LocalFeatures.Hole(head,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);
-        using var rotation=GpTrsf.Create(5,6,15,1,0,0,Math.PI);
+        using var rotation=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,6,15,1,0,0,Math.PI);
         using var tool=cone.Transformed(rotation);using var sink=box.Cut(tool);using var sinkMap=RepairSnapshot.Create(sink);
         using var sinkThrough=LocalFeatures.Hole(sinkMap,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var sinkBlind=LocalFeatures.Hole(sinkMap,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
@@ -64,7 +66,7 @@ internal static class ManufacturingHoleCompositionProbe
     private static List<NativeHoleInspector.Evidence> InspectAll(Shape shape,out List<string> errors)
     {
         using var map=RepairSnapshot.Create(shape);var values=new List<NativeHoleInspector.Evidence>();errors=[];
-        foreach(var item in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+        foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             using var face=map.CopySubshape(item.Selection);
             if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;

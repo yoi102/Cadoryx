@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using OcctSharp;
@@ -62,30 +64,30 @@ public sealed partial class OcctViewport
             for(int index=0;index<4;index++)
             {
                 var a=points[index];var b=points[(index+1)%4];
-                using var edgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                using var edgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
                     new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
                 edges.Add(edgeMaker.Edge());
             }
             IReadOnlyList<Shape> construction108_1Inputs=edges;
             ArgumentNullException.ThrowIfNull(construction108_1Inputs);
             if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_1Value=TopoDSCompound.Create();
-            using var construction108_1Builder=TopoDSBuilder.Create();
+            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
             construction108_1Builder.MakeCompound(construction108_1Value);
-            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
             foreach(var construction108_1Child in construction108_1Inputs)
             {
                 if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
             }
-            shape=construction108_1Value.ToShape();
+            shape=new global::OCCT.TopoDS_Shape(construction108_1Value);
             construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
             presentation=viewer.Display(shape);
             presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);presentation.SetColor(new(.05,.65,.95));
             presentation.SetOverlay(true);
             // The compound contains edges only. Face selection creates no
             // sensitive entities, so the outline cannot become a model pick.
-            presentation.SetSelectionKind(ShapeKind.Face);
+            presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             ClearSelectionRectangle();selectionRectangleShape=shape;selectionRectangle=presentation;
             selectionRectangleEnd=(x,y);shape=null;presentation=null;viewer.Redraw();
         }

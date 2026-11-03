@@ -1,0 +1,19 @@
+{
+  "state": "FULL_SOURCE_MIGRATION_ACTIVE",
+  "progress": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\source-progress1.json",
+    "sha256": "B256D7BF682878F9DCAA736D35CF7CD3E26358719A46CBD1A223099C2C0FEF50"
+  },
+  "topologyEnumBatch": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\topology-enum-batch.json",
+    "sha256": "395C69D0F69D9FA8FF2E413FD6C1FF533B4EFA4AE9E6F6E46A81EF516E42BC05"
+  },
+  "originalAuthoring": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\before-authoring.zip",
+    "sha256": "EB59E193622772C43BFBD3A5F25EA7A324ABFD23E736B5E9AD90EB143D115656"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false
+}

@@ -25,14 +25,14 @@ public sealed partial class OcctViewport
         if(reviewSelectionLevel==level)return;
         CancelInput();reviewSelectionLevel=level;viewer.ClearSelection();ApplySelectionKinds();viewer.Redraw();
     }
-    private OcctSharp.ShapeKind? EffectiveSelectionKind=>assemblyDatumSelection is {} datum?
-        datum==TopologyKind.Face?OcctSharp.ShapeKind.Face:OcctSharp.ShapeKind.Edge:
-        selectionKind is {} kind?kind==TopologyKind.Face?OcctSharp.ShapeKind.Face:OcctSharp.ShapeKind.Edge:
-        reviewMeasurementInteraction?pointMeasurementMode==ViewportMeasurementMode.Body?null:OcctSharp.ShapeKind.Face:reviewSelectionLevel switch
-        {CadSelectionLevel.Face=>OcctSharp.ShapeKind.Face,CadSelectionLevel.Edge=>OcctSharp.ShapeKind.Edge,_=>null};
+    private global::OCCT.TopAbs_ShapeEnum? EffectiveSelectionKind=>assemblyDatumSelection is {} datum?
+        datum==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:
+        selectionKind is {} kind?kind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:
+        reviewMeasurementInteraction?pointMeasurementMode==ViewportMeasurementMode.Body?null:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:reviewSelectionLevel switch
+        {CadSelectionLevel.Face=>global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,CadSelectionLevel.Edge=>global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,_=>null};
     private void ApplySelectionKinds()
     {
-        viewer.SetPixelTolerance(EffectiveSelectionKind==OcctSharp.ShapeKind.Edge?8:2);
+        viewer.SetPixelTolerance(EffectiveSelectionKind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?8:2);
         foreach(var entry in entries.Values)entry.Presentation.SetSelectionKind(EffectiveSelectionKind);
     }
     public void SetReviewInteraction(bool section,bool measurement)

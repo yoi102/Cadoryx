@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using OcctSharp;
 
@@ -33,7 +35,7 @@ public sealed partial class OcctGeometryKernel
                 token.ThrowIfCancellationRequested();
                 using var face=makeFace(outer,inner);
                 RequireClear(face,token);
-                using var direction=GpVec.Create(0,0,1);
+                using var direction=new global::OCCT.gp_Vec(0,0,1);
                 pieces.Add(face.Extrude(direction));
                 foreach(var island in material.Islands)pieces.Add(Build(island.Profile));
                 token.ThrowIfCancellationRequested();

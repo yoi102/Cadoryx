@@ -29,7 +29,7 @@ public sealed partial class OcctGeometryKernel
         var direction=recipe.Frame.Rotation.Rotate(new(0,0,-1));
         static Vector3d P(NativeHoleInspector.Point p)=>new(p.X,p.Y,p.Z);
         var candidates=new List<NativeHoleInspector.Evidence>();
-        foreach(var slot in pilotMap.Topology.Where(t=>t.Kind==ShapeKind.Face))
+        foreach(var slot in pilotMap.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             token.ThrowIfCancellationRequested();
             using var face=pilotMap.CopySubshape(slot.Selection);

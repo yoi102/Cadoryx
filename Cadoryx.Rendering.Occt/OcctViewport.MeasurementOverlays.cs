@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using OcctSharp;
@@ -29,18 +31,18 @@ public sealed partial class OcctViewport
             foreach(var point in measurementOverlayPoints)
             {
                 using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(point.X,point.Y,point.Z));
-                using var sphereMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeSphere.Create(Math.Clamp(6/PixelsPerMillimeter(point),.02,100));
+                using var sphereMaker=new global::OCCT.BRepPrimAPI_MakeSphere(Math.Clamp(6/PixelsPerMillimeter(point),.02,100));
                 var sphere=sphereMaker.Shape();
-                Add(sphere,ShapeKind.CompSolid,transform);
+                Add(sphere,global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID,transform);
             }
             for(int i=1;i<measurementOverlayPoints.Length;i++)
             {
                 var a=measurementOverlayPoints[i-1];var b=measurementOverlayPoints[i];
                 if((b-a).Length<1e-9)continue;
-                using var overlayMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                using var overlayMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                 overlayMaker.Add(new OcctSharp.Point3d(a.X,a.Y,a.Z));
                 overlayMaker.Add(new OcctSharp.Point3d(b.X,b.Y,b.Z));
-                Add(overlayMaker.Wire(),ShapeKind.CompSolid);
+                Add(overlayMaker.Wire(),global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);
             }
         }
         catch(Exception error)
@@ -50,7 +52,7 @@ public sealed partial class OcctViewport
             RunCleanup(ClearMeasurementOverlays,ref failure);
             throw;
         }
-        void Add(Shape shape,ShapeKind unselectableKind,GpTrsf? transform=null)
+        void Add(Shape shape,global::OCCT.TopAbs_ShapeEnum unselectableKind,global::OCCT.gp_Trsf? transform=null)
         {
             ViewerPresentation? presentation=null;
             try

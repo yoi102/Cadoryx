@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 // Isolated SDK93 consumer source only. This finite boundary construction is
 // not the analytic directional-graph/material proof or a production admission.
 using OcctSharp;
@@ -65,8 +67,8 @@ internal static class OriginalAnalyticProjectedDomain93
                 wires.Where(wire => !wire.Outer).Select(wire => wire.Wire).ToArray());
             try
             {
-                if (result.Kind != ShapeKind.Face || !result.GetValidationReport(true, true).IsValid ||
-                    !result.GetSelfInterferenceReport().IsClear || result.CountSubShapes(ShapeKind.Wire) != wires.Count)
+                if (result.Kind != global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE || !result.GetValidationReport(true, true).IsValid ||
+                    !result.GetSelfInterferenceReport().IsClear || result.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE) != wires.Count)
                     throw new InvalidDataException("Complete projected outer/hole face is invalid or lost a loop.");
                 ConfirmMembers(result, edges, token);
                 ConfirmLoops(result, edges, token);
@@ -88,7 +90,7 @@ internal static class OriginalAnalyticProjectedDomain93
     private static void ConfirmMembers(Shape built, IReadOnlyList<(Shape Edge, OriginalProjectedBoundaryOccurrence Row)> expected,
         CancellationToken token)
     {
-        var actual = built.GetSubShapes(ShapeKind.Edge);
+        var actual = built.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         try
         {
             if (actual.Length != expected.Count)
@@ -114,14 +116,14 @@ internal static class OriginalAnalyticProjectedDomain93
         var required = expected.GroupBy(item => item.Row.Source.Identity.LoopIndex)
             .Select(loop => LoopKey(loop.Select(item => OriginalProjectedFiniteEdge93.CertifiedRepresentation(item.Row))))
             .ToHashSet(StringComparer.Ordinal);
-        var actual = face.GetSubShapes(ShapeKind.Wire);
+        var actual = face.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);
         try
         {
             if (actual.Length != required.Count) throw new InvalidDataException("Projected face changed complete loop inventory.");
             foreach (var wire in actual)
             {
                 token.ThrowIfCancellationRequested();
-                var members = wire.GetSubShapes(ShapeKind.Edge);
+                var members = wire.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
                 try
                 {
                     var key = LoopKey(members.Select(OriginalProjectedFiniteEdge93.ActualRepresentation));

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 
 internal static class LimitedChecks
@@ -35,7 +37,7 @@ internal static class LimitedChecks
                         throw new InvalidOperationException(built.Diagnostics.Message);
                     var result = built.RequireShape();
                     using var delta = result.Cut(basis);
-                    using var vector = GpVec.Create(0, 0, 20);
+                    using var vector = new global::OCCT.gp_Vec(0, 0, 20);
                     using var envelope = start.Extrude(vector);
                     using var outside = delta.Cut(envelope);
                     double outsideVolume = Volume(outside);
@@ -168,7 +170,7 @@ internal static class LimitedChecks
     }
     private static double Area(Shape shape)
     {
-        if (shape.Kind == ShapeKind.Face)
+        if (shape.Kind == global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
             return Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Area, 1e-10).Properties.Mass);
         var faces = shape.GetFaces();
         try { return faces.Sum(Area); }

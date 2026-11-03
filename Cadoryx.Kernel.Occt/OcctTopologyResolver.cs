@@ -26,7 +26,7 @@ public sealed partial class OcctGeometryKernel
         return Run(()=>
         {
             using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);
-            using var topology=shape.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+            using var topology=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             var parts=reference.Kind==TopologyKind.Face?topology.Ancestors:topology.Items;
             var matches=new List<int>();
             for(int i=0;i<parts.Count;i++)

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -63,14 +65,14 @@ internal static class ContourLocalProbe
         });
         Probe("closed-constant-and-law-seam",()=>
         {
-            using var cylinder=NativePrimitiveFixtures.CreateCylinder(10,15);using var source=RepairSnapshot.Create(cylinder);var seed=Select(source,ShapeKind.Edge,b=>Math.Abs(b.Maximum.Z)<1e-5);
+            using var cylinder=NativePrimitiveFixtures.CreateCylinder(10,15);using var source=RepairSnapshot.Create(cylinder);var seed=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.Z)<1e-5);
             using var result=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1)]).Build(source);Validate(result.RequireShape());Require(result.Contours.Single().IsClosed,"Circular contour not closed.");
             Reject(()=>ContourFilletRecipe.Create(source,[FilletContourProgram.FromLaw(seed,ScalarLawDefinition.Linear(new(0,1),1,2))]).Build(source));return new{closed=true,seamRejected=true,volume=Volume(result.RequireShape())};
         });
         Probe("multi-two-distance-chamfer",()=>
         {
             using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
-            var left=Select(source,ShapeKind.Face,b=>Math.Abs(b.Maximum.X)<1e-5);var right=Select(source,ShapeKind.Face,b=>Math.Abs(b.Minimum.X-10)<1e-5);
+            var left=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Maximum.X)<1e-5);var right=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Minimum.X-10)<1e-5);
             using var result=ContourChamferRecipe.Create(source,[new(Vertical(source,0,0),left,ChamferDimensions.TwoDistances,1,2),new(Vertical(source,10,12),right,ChamferDimensions.TwoDistances,1,2)]).Build(source);
             Validate(result.RequireShape());Near(Volume(result.RequireShape()),1770,1e-5);VerifyRoundtrip(result,directory,"chamfer");return new{volume=Volume(result.RequireShape()),contours=result.Contours.Count};
         });
@@ -88,8 +90,8 @@ internal static class ContourLocalProbe
             scope="Locked SDK contour/local finishing prerequisite; native chain discovery, whole-contour laws, analytic constants, exact/self-interference, STEP, seam/conflict/partial rejection. No application/UI completion claim."},new JsonSerializerOptions{WriteIndented=true}));
         Console.WriteLine("CONTOUR_LOCAL_PROBE_COMPLETE passed="+passed);return passed?0:1;
     }
-    private static RepairSelection Vertical(RepairSnapshot source,double x,double y)=>Select(source,ShapeKind.Edge,b=>Math.Abs(b.Minimum.X-x)<1e-5&&Math.Abs(b.Maximum.X-x)<1e-5&&Math.Abs(b.Minimum.Y-y)<1e-5&&Math.Abs(b.Maximum.Y-y)<1e-5&&b.SizeZ>7.49);
-    private static RepairSelection Select(RepairSnapshot source,ShapeKind kind,Func<BoundingBox3d,bool> predicate)
+    private static RepairSelection Vertical(RepairSnapshot source,double x,double y)=>Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Minimum.X-x)<1e-5&&Math.Abs(b.Maximum.X-x)<1e-5&&Math.Abs(b.Minimum.Y-y)<1e-5&&Math.Abs(b.Maximum.Y-y)<1e-5&&b.SizeZ>7.49);
+    private static RepairSelection Select(RepairSnapshot source,global::OCCT.TopAbs_ShapeEnum kind,Func<BoundingBox3d,bool> predicate)
     {foreach(var t in source.Topology.Where(t=>t.Kind==kind)){using var shape=source.CopySubshape(t.Selection);if(predicate(shape.GetBoundingBox()))return t.Selection;}throw new InvalidOperationException("Fixture selection missing.");}
     private static void VerifyRoundtrip(LocalFeatureResult result,string directory,string name)
     {string path=Path.Combine(directory,name+".step");ShapeExchange.WriteStep(result.RequireShape(),path);using var loaded=ShapeExchange.ReadStep(path);Validate(loaded);Near(Volume(loaded),Volume(result.RequireShape()),1e-4);}

@@ -24,11 +24,11 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
         if(map.Fingerprint!=fingerprint||fullTopologyIndex<0||fullTopologyIndex>=map.Topology.Count)
             throw new CadValidationException("The picked BRep map changed; reselect the face or edge.");
         var kind=map.Topology[fullTopologyIndex].Kind;
-        if(kind is not (ShapeKind.Face or ShapeKind.Edge))
+        if(kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
             throw new CadValidationException("Select a plane, cylindrical face or circular edge.");
         using var subshape=map.CopySubshape(map.Select(fullTopologyIndex));
         AssemblyDatumGeometry datumKind;Vector3d point,axis;double radius=0;
-        if(kind==ShapeKind.Face)
+        if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
         {
             var surface=subshape.GetFaceSurfaceSnapshot();
             if(surface.SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Cylinder))

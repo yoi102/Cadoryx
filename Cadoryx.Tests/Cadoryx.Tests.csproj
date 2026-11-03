@@ -6,7 +6,6 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
-    <PackageReference Include="OcctSharp.Native.win-x64" Version="[$(OcctSharpVersion)]" />
   </ItemGroup>
   <ItemGroup>
     <None Update="Fixtures/Exchange/**/*" CopyToOutputDirectory="PreserveNewest" />
@@ -20,4 +19,5 @@
     <ProjectReference Include="../Cadoryx.Rendering.Occt/Cadoryx.Rendering.Occt.csproj" />
   </ItemGroup>
   <ItemGroup><Compile Include="../tools/NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

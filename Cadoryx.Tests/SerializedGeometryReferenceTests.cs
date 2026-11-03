@@ -63,7 +63,7 @@ public sealed class SerializedGeometryReferenceTests
     {
         var assets=new MemoryAssetStore();BrepReferenceRestoreResult graph;
         using(var root=NativePrimitiveFixtures.CreateBox(10,20,30))
-        using(var members=root.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face))
+        using(var members=root.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         using(var stored=OcctGeometryBridge.StoreShapeWithReferences(root,members.Items.Concat(members.Ancestors),assets,
             captureEvidence:report=>{Assert.True(report.NativeSourceCaptureProven);Assert.NotNull(report.SourceDomainId);}))
         {
@@ -81,7 +81,7 @@ public sealed class SerializedGeometryReferenceTests
     [Fact]
     public void RehashedDeclaredSourceAddressNeverPromotesImportedSourceProof()
     {
-        using var root=NativePrimitiveFixtures.CreateBox(10,20,30);using var members=root.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+        using var root=NativePrimitiveFixtures.CreateBox(10,20,30);using var members=root.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         var captured=BrepReferenceSnapshot.Capture(root,[members.Items[0]]);byte[] brep=captured.CopyBrepBytes(),table=captured.CopyReferenceTable();
         int row=44+BinaryPrimitives.ReadInt32LittleEndian(table.AsSpan(40,4));
         int declared=BinaryPrimitives.ReadInt32LittleEndian(table.AsSpan(row,4));

@@ -26,7 +26,7 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
             foreach(var entry in map.Topology.Skip(offset).Take(limit))
             {
                 token.ThrowIfCancellationRequested();var index=entry.Selection.Index;
-                if(entry.Kind is not (ShapeKind.Face or ShapeKind.Edge))
+                if(entry.Kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
                 {items.Add(new(index,entry.Kind.ToString(),null,"Select an original face or edge."));continue;}
                 try{items.Add(new(index,entry.Kind.ToString(),BuildDrawingAttachment(document.Id,path,part.Id,body.Id,body.Producer,body.Geometry,map,index,token),null));}
                 catch(Exception e) when(e is CadValidationException or OcctException){items.Add(new(index,entry.Kind.ToString(),null,e.Message));}
@@ -50,7 +50,7 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
         if(map.Fingerprint!=fingerprint||fullTopologyIndex<0||fullTopologyIndex>=map.Topology.Count)
             throw new CadValidationException("The original BRep changed; explicitly reselect the attachment.");
         var kind=map.Topology[fullTopologyIndex].Kind;
-        if(kind is not (ShapeKind.Face or ShapeKind.Edge))throw new CadValidationException("Select an exact face or edge.");
+        if(kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))throw new CadValidationException("Select an exact face or edge.");
         return BuildDrawingAttachment(document.Id,path,occurrence.DefinitionId,body.Id,body.Producer,body.Geometry,map,fullTopologyIndex,token);
         },token).ConfigureAwait(false);
     }
@@ -123,9 +123,9 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
         BodyId body,FeatureId? feature,GeometryAssetRef geometryAsset,RepairSnapshot map,int fullTopologyIndex,CancellationToken token)
     {
         var kind=map.Topology[fullTopologyIndex].Kind;
-        if(kind is not (ShapeKind.Face or ShapeKind.Edge))throw new CadValidationException("Select an exact face or edge.");
+        if(kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))throw new CadValidationException("Select an exact face or edge.");
         using var selected=map.CopySubshape(map.Select(fullTopologyIndex));
-        var geometry=kind==ShapeKind.Face?selected.GetFaceSurfaceSnapshot().SurfaceType switch
+        var geometry=kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?selected.GetFaceSurfaceSnapshot().SurfaceType switch
         {
             SurfaceGeometryType.Plane=>DrawingAttachmentGeometry.PlaneFace,
             SurfaceGeometryType.Cylinder=>DrawingAttachmentGeometry.CylinderFace,
@@ -136,7 +136,7 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
             CurveGeometryType.Circle=>DrawingAttachmentGeometry.CircleEdge,
             _=>DrawingAttachmentGeometry.GeneralEdge
         };
-        var edges=kind==ShapeKind.Face?selected.GetSubShapes(ShapeKind.Edge):new[]{selected};
+        var edges=kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?selected.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE):new[]{selected};
         try
         {
             for(int index=0;index<edges.Length;index++)
@@ -153,11 +153,11 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
                 catch(OcctException){continue;}
                 var result=new DrawingTopologyReference(path,definition,body,feature,
                     geometryAsset.Revision,geometryAsset.AssetId,map.Fingerprint,fullTopologyIndex,
-                    kind==ShapeKind.Face?TopologyKind.Face:TopologyKind.Edge,geometry,kind==ShapeKind.Face?index:-1,parameter,anchor);
+                    kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?TopologyKind.Face:TopologyKind.Edge,geometry,kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?index:-1,parameter,anchor);
                 result.Validate(document);return result;
             }
             throw new CadValidationException("Selected topology has no finite nondegenerate boundary attachment.");
         }
-        finally{if(kind==ShapeKind.Face)foreach(var edge in edges)edge.Dispose();}
+        finally{if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)foreach(var edge in edges)edge.Dispose();}
     }
 }

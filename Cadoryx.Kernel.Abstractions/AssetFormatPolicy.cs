@@ -9,11 +9,11 @@ namespace Cadoryx.Kernel.Abstractions;
 public static class AssetFormatPolicy
 {
     private static string CurrentWriterVersion=>System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(AssetFormatPolicy).Assembly)
-        .Single(a=>a.Key=="OcctSharpPackageVersion").Value??throw new InvalidOperationException("Missing native writer package metadata.");
-    public static AssetFormat CurrentBRep {get;}=new(AssetFormat.BRepMediaType,"brep-ascii",3,"OCCT","8.0.1","OcctSharp",CurrentWriterVersion);
-    public static AssetFormat CurrentXde {get;}=new(AssetFormat.XdeMediaType,"binxcaf",12,"OCCT","8.0.1","OcctSharp",CurrentWriterVersion);
-    public static AssetFormat CurrentReferenceTable {get;}=new(AssetFormat.ReferenceTableMediaType,"occt-reference-table",1,"OCCT","8.0.1","OcctSharp",CurrentWriterVersion);
-    public static AssetFormat CurrentOccurrenceTable {get;}=new(AssetFormat.OccurrenceTableMediaType,"occt-occurrence-table",1,"OCCT","8.0.1","OcctSharp",CurrentWriterVersion);
+        .Single(a=>a.Key=="OcctWrapperPackageVersion").Value??throw new InvalidOperationException("Missing native writer package metadata.");
+    public static AssetFormat CurrentBRep {get;}=new(AssetFormat.BRepMediaType,"brep-ascii",3,"OCCT","8.0.1","OCCT.CSharp.Wrapper",CurrentWriterVersion);
+    public static AssetFormat CurrentXde {get;}=new(AssetFormat.XdeMediaType,"binxcaf",12,"OCCT","8.0.1","OCCT.CSharp.Wrapper",CurrentWriterVersion);
+    public static AssetFormat CurrentReferenceTable {get;}=new(AssetFormat.ReferenceTableMediaType,"occt-reference-table",1,"OCCT","8.0.1","OCCT.CSharp.Wrapper",CurrentWriterVersion);
+    public static AssetFormat CurrentOccurrenceTable {get;}=new(AssetFormat.OccurrenceTableMediaType,"occt-occurrence-table",1,"OCCT","8.0.1","OCCT.CSharp.Wrapper",CurrentWriterVersion);
     public static void RequireOccurrenceTable(AssetFormat format)
     {
         format.Validate();RequireKernel(format);

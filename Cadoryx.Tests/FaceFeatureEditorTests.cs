@@ -104,7 +104,7 @@ public sealed class FaceFeatureEditorTests
             Source=Session.Snapshot.Features.Values.Single(f=>f.Recipe is BoxRecipe);using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=RepairSnapshot.Create(shape);
             ExactTopologySelection Pick(Func<BoundingBox3d,bool> predicate)
             {
-                var row=map.Topology.Single(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);return predicate(face.GetBoundingBox());});
+                var row=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return predicate(face.GetBoundingBox());});
                 return new(Session.Snapshot.Id,Source.Id,Source.Result.Revision,Source.Result.AssetId,map.Fingerprint,row.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
             }
             Top=Pick(b=>Math.Abs(b.Minimum.Z-15)<1e-5&&Math.Abs(b.Maximum.Z-15)<1e-5);Bottom=Pick(b=>Math.Abs(b.Minimum.Z)<1e-5&&Math.Abs(b.Maximum.Z)<1e-5);

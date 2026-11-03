@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
@@ -34,19 +36,19 @@ public sealed partial class OcctViewport
                 var u=section.Axis==SectionAxis.X?new Vector3d(0,Math.Max(size.Y*.6,1),0):new Vector3d(Math.Max(size.X*.6,1),0,0);
                 var v=section.Axis==SectionAxis.Z?new Vector3d(0,Math.Max(size.Y*.6,1),0):new Vector3d(0,0,Math.Max(size.Z*.6,1));
                 GpPoint P(Vector3d point)=>new(point.X,point.Y,point.Z);
-                using var boundaryMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                using var boundaryMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                 foreach(var point in new[]{P(origin-u-v),P(origin+u-v),P(origin+u+v),P(origin-u+v)})
                     boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
                 boundaryMaker.Close();using var wire=boundaryMaker.Wire();
-                using var faceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
+                using var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                 var face=faceMaker.Face();
-                AddSectionOverlay(face,section.Axis switch{SectionAxis.X=>new(1,.15,.12),SectionAxis.Y=>new(.1,.85,.3),_=>new(.15,.5,1)},.75,ShapeKind.Solid);
+                AddSectionOverlay(face,section.Axis switch{SectionAxis.X=>new(1,.15,.12),SectionAxis.Y=>new(.1,.85,.3),_=>new(.15,.5,1)},.75,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
                 if(section.Axis!=currentSection.Axis)continue;
                 sectionGripPoint=origin;
                 using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(origin.X,origin.Y,origin.Z));
-                using var sphereMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeSphere.Create(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));
+                using var sphereMaker=new global::OCCT.BRepPrimAPI_MakeSphere(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));
                 var sphere=sphereMaker.Shape();
-                AddSectionOverlay(sphere,new(1,.6,.05),0,ShapeKind.CompSolid,transform);
+                AddSectionOverlay(sphere,new(1,.6,.05),0,global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID,transform);
             }
         }
         catch(Exception error)
@@ -57,7 +59,7 @@ public sealed partial class OcctViewport
             throw;
         }
     }
-    private void AddSectionOverlay(Shape shape,ViewerColor color,double transparency,ShapeKind unselectableKind,GpTrsf? transform=null)
+    private void AddSectionOverlay(Shape shape,ViewerColor color,double transparency,global::OCCT.TopAbs_ShapeEnum unselectableKind,global::OCCT.gp_Trsf? transform=null)
     {
         ViewerPresentation? presentation=null;
         try

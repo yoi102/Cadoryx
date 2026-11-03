@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -23,7 +25,7 @@ foreach(string input in args.Skip(1))
             var containers=new Dictionary<int,(Shape Shape,XdeColor Color)>();
             try
             {
-                foreach(var item in members.Source.Topology.Where(t=>t.Kind is ShapeKind.Compound or ShapeKind.CompSolid or ShapeKind.Solid or ShapeKind.Shell))
+                foreach(var item in members.Source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPOUND or global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID or global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID or global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL))
                 {
                     var colors=labels[item.Selection.Index].GetPresentationColors();
                     if((colors.Surface??colors.General) is {} color)containers.Add(item.Selection.Index,(labels[item.Selection.Index].Shape,color));
@@ -32,7 +34,7 @@ foreach(string input in args.Skip(1))
             {
                 var metadata=labels[item.Selection.Index];var colors=metadata.GetPresentationColors();
                 object? surface=null;XdeColor? effectiveSurface=null;
-                if(item.Kind==ShapeKind.Face)
+                if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
                 {
                     using var face=members.Source.CopySubshape(item.Selection);
                     var properties=face.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties;
@@ -56,7 +58,7 @@ foreach(string input in args.Skip(1))
             }
             finally{foreach(var container in containers.Values)container.Shape.Dispose();}
         }
-        bodies.Add(new{entry=definition.Entry,name=definition.Name,valid=shape.IsValid,solids=shape.CountSubShapes(ShapeKind.Solid),faces=shape.FaceCount,
+        bodies.Add(new{entry=definition.Entry,name=definition.Name,valid=shape.IsValid,solids=shape.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID),faces=shape.FaceCount,
             volume=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass,slots});
     }
     foreach(var root in roots)Visit(root,"");

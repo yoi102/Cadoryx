@@ -40,7 +40,7 @@ public sealed class M11TechnicalDrawingTests
         Assert.Equal(2,view.Sources.Length);Assert.All(view.Sources,s=>Assert.Equal(feature.Id,s.Feature));
         using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
         using var map=RepairSnapshot.Create(shape);
-        var face=map.Topology.First(t=>t.Kind==ShapeKind.Face).Selection.Index;
+        var face=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index;
         var datumA=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,firstPath,body.Id,face,map.Fingerprint,assets);
         var datumB=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,secondPath,body.Id,face,map.Fingerprint,assets);
         var dimension=new TechnicalDrawingDimension(Guid.NewGuid(),viewId,DrawingMeasureKind.Length,

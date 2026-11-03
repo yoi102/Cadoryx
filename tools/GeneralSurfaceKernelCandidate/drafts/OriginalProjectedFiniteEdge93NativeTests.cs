@@ -80,9 +80,9 @@ public sealed class OriginalProjectedFiniteEdge93NativeTests
         using var face = SurfaceModeling.CreateAnalyticFace(AnalyticSurfaceKind.Cylinder,
             new(new(0, 0, 0), new(1, 0, 0), new(0, 1, 0)), new(.2, 1.2, 1, 3), 5);
         using var domain = OriginalAnalyticProjectedDomain93.Create(face, face, Plane, Direction);
-        Assert.Equal(ShapeKind.Face, domain.Kind);
-        Assert.Equal(1, domain.CountSubShapes(ShapeKind.Wire));
-        Assert.Equal(4, domain.CountSubShapes(ShapeKind.Edge));
+        Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE, domain.Kind);
+        Assert.Equal(1, domain.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE));
+        Assert.Equal(4, domain.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE));
         Assert.True(domain.GetValidationReport(true, true).IsValid);
     }
 
@@ -97,8 +97,8 @@ public sealed class OriginalProjectedFiniteEdge93NativeTests
         using var face = SketchProfile2d.Create(Rectangle(0, 10), [Rectangle(3, 7)]).CreateFace(
             new(new(0, 0, 4), new(1, 0, 0), new(0, 1, 0)));
         using var domain = OriginalAnalyticProjectedDomain93.Create(face, face, Plane, Direction);
-        Assert.Equal(2, domain.CountSubShapes(ShapeKind.Wire));
-        Assert.Equal(8, domain.CountSubShapes(ShapeKind.Edge));
+        Assert.Equal(2, domain.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE));
+        Assert.Equal(8, domain.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE));
         Assert.InRange(domain.InspectProperties(InspectionPropertyKind.Area).Mass, 84 - 1e-7, 84 + 1e-7);
     }
 

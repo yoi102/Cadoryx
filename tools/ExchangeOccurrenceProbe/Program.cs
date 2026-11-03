@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -8,9 +10,9 @@ using OcctSharp.XdeMetadataWorkspaces;
 if(args.Length<2)throw new ArgumentException("make new-directory | inspect new-output.json input.xbf|input.step [...] | compare-material new-output.json source returned | material-controls new-output.json new-directory | compare-declared-material new-output.json source returned new-evidence-directory | declared-material-controls new-output.json new-directory | export-step new-output.json source.xbf new-output.step");
 static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 static void Require(bool condition,string message){if(!condition)throw new InvalidDataException(message);}
-static double[] Matrix(TopLocLocation location)
+static double[] Matrix(global::OCCT.TopLoc_Location location)
 {
-    using var transform=location.ToTransform();
+    using var transform=location.Transformation();
     return Enumerable.Range(1,3).SelectMany(row=>Enumerable.Range(1,4).Select(column=>transform.Value(row,column))).ToArray();
 }
 static object Observe(XdeDocument document,string path)
@@ -59,7 +61,7 @@ static object Observe(XdeDocument document,string path)
                             finally{foreach(var styledFace in styledFaces)styledFace.Dispose();}
                         }
                         leaves.Add(new{path=item.Path.ToArray(),definitionGroup=Group(item.ReferredLabel.Entry),valid=shape.IsValid,
-                            solids=shape.CountSubShapes(ShapeKind.Solid),faces=faces.Length,bounds=shape.GetBoundingBox(),
+                            solids=shape.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID),faces=faces.Length,bounds=shape.GetBoundingBox(),
                             area=faces.Sum(f=>f.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass),
                             volume=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass,
                             definitionPresentation=styleMeasurements,
@@ -105,7 +107,7 @@ if(args[0]=="make")
         part.Color=new(.1,.3,.7);pin.Color=new(.7,.3,.1);part.AddLayer("Manufacturing");pin.AddLayer("Hardware");
         using var repair=new RepairDocumentSession(document,part);
         var faceLabels=new List<XdeLabel>();var endFaces=new Dictionary<int,XdeLabel>();int face=0;
-        foreach(var slot in repair.Source.Topology.Where(t=>t.Kind==ShapeKind.Face))
+        foreach(var slot in repair.Source.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             var label=repair.GetOrCreateSubshapeLabel(slot.Selection);
             label.SetPresentationColor(XdeColorChannel.Surface,new((face+1)/7.0,.2,1-(face+1)/7.0));label.AddLayer("Bracket face "+face++);faceLabels.Add(label);
@@ -119,7 +121,7 @@ if(args[0]=="make")
         Require(faceLabels.Count==6&&endFaces.Count==2,"Source bracket face/end-plane inventory changed");
         var module=document.AddAssembly("Shared module");var root=document.AddAssembly("Root assembly");
         void Add(XdeLabel parent,XdeLabel definition,string name,double x,double y,double angle)
-        {using var transform=GpTrsf.Create(x,y,0,0,0,1,angle);using var location=TopLocLocation.FromTransform(transform);document.AddComponent(parent,definition,location).Name=name;}
+        {using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(x,y,0,0,0,1,angle);using var location=new global::OCCT.TopLoc_Location(transform);document.AddComponent(parent,definition,location).Name=name;}
         Add(module,part,"Bracket slot",0,0,0);Add(module,pin,"Pin slot",12,0,.2);
         Add(root,module,"Left module",-40,0,.35);Add(root,module,"Right module",50,30,-.6);Add(root,part,"Spare bracket",0,70,1.1);
         var datum=document.CreateDatum(new XdeDatumDefinition{Name="A",Identification="A",SemanticName="Bracket support",Position=1},[endFaces[0]]);
@@ -139,7 +141,7 @@ if(args[0]=="make")
         var reuse=instances.Where(i=>!i.IsAssembly).GroupBy(i=>i.ReferredLabel.Entry).Select(g=>g.Count()).Order().ToArray();
         Require(reuse.SequenceEqual(new[]{2,3}),"Source actual shared part partition changed");
         foreach(var instance in instances.Where(i=>!i.IsAssembly))
-        {using var placed=instance.GetLocatedShape();Require(placed.IsValid&&placed.CountSubShapes(ShapeKind.Solid)==1,"Source instance is not a valid single solid");}
+        {using var placed=instance.GetLocatedShape();Require(placed.IsValid&&placed.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)==1,"Source instance is not a valid single solid");}
     }
     finally{foreach(var instance in instances)instance.Dispose();}
     Require(native.GetDimensions().Length==1&&native.GetGeometricTolerances().Length==1&&native.GetDatums().Length==1,"Source persisted PMI inventory changed");

@@ -165,7 +165,7 @@ public sealed class SolidOffsetTests
         {
             var edge=map.Topology.Single(t=>
             {
-                if(t.Kind!=ShapeKind.Edge)return false;using var native=map.CopySubshape(t.Selection);var b=native.GetBoundingBox();
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;using var native=map.CopySubshape(t.Selection);var b=native.GetBoundingBox();
                 return Math.Abs(b.Minimum.Z-1)<1e-5&&Math.Abs(b.Maximum.Z-1)<1e-5&&Math.Abs(b.Minimum.X-1)<1e-5&&Math.Abs(b.Maximum.X-1)<1e-5&&b.SizeY>9.99;
             });
             selected=new(f.Session.Snapshot.Id,offset.Id,offset.Result.Revision,offset.Result.AssetId,map.Fingerprint,edge.Selection.Index,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
@@ -234,7 +234,7 @@ public sealed class SolidOffsetTests
         using(var box=NativePrimitiveFixtures.CreateBox(10,12,15))using(var extraBox=NativePrimitiveFixtures.CreateBox(2,3,4))
         using(var edge=NativeTopologyFixtures.CreateEdge(new GpPoint(30,30,30),new GpPoint(31,31,31)))
         {
-            var faces=extraBox.GetFaces();var vertices=edge.GetSubShapes(ShapeKind.Vertex);
+            var faces=extraBox.GetFaces();var vertices=edge.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
             try
             {
                 using var compound=NativeConstructionFixtures.CreateCompound([box,kind switch{"edge"=>edge,"vertex"=>vertices[0],"face"=>faces[0],"duplicate"=>box,_=>extraBox}]);

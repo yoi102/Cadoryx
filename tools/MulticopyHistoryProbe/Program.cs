@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -10,14 +12,14 @@ void Probe(string name,Func<object> run)
 foreach(int mode in new[]{0,1,2,3})Probe("complete-transform-"+mode,()=>
 {
     using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);
-    using var transform=mode switch{0=>GpTrsf.Identity,1=>GpTrsf.Create(7,-2,3),2=>GpTrsf.Create(4,2,-1,2,1,3,.413),_=>GpTrsf.CreatePlaneMirror(3,2,-1,2,1,3)};
+    using var transform=mode switch{0=>new global::OCCT.gp_Trsf(),1=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,-2,3),2=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(4,2,-1,2,1,3,.413),_=>global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(3,2,-1,2,1,3)};
     using var result=ShapeHistoryModeling.Transform(source,transform);Check(result,[source]);
     using var after=RepairSnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Source mutated.");
     return new{tracked=Tracked(source).Count(),rows=result.History.Count,sourceUnchanged=true};
 });
 foreach(bool fused in new[]{false,true})Probe("compose-transform-"+(fused?"overlapping-fuse":"separated-compound"),()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);using var transform=GpTrsf.Create(fused?2:7,0,0);
+    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(fused?2:7,0,0);
     using var copied=ShapeHistoryModeling.Transform(source,transform);Check(copied,[source]);using var second=RepairSnapshot.Create(copied.RequireShape());
     using var result=fused?BooleanHistoryModeling.Build(TopologyBooleanOperation.Fuse,[source,second]):ShapeHistoryModeling.Compound([source,second]);Check(result,[source,second]);
     int composedRows=0;foreach(var first in copied.History)
@@ -38,7 +40,7 @@ Probe("shared-target-retains-both-input-paths",()=>
 });
 Probe("owners-outlive-input-and-reflection",()=>
 {
-    LocalFeatureResult result;using(var box=NativePrimitiveFixtures.CreateBox(4,3,2))using(var source=RepairSnapshot.Create(box))using(var mirror=GpTrsf.CreatePlaneMirror(0,0,0,0,0,1))result=ShapeHistoryModeling.Transform(source,mirror);
+    LocalFeatureResult result;using(var box=NativePrimitiveFixtures.CreateBox(4,3,2))using(var source=RepairSnapshot.Create(box))using(var mirror=global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(0,0,0,0,0,1))result=ShapeHistoryModeling.Transform(source,mirror);
     using(result){Require(result.RequireShape().IsValid,"Disposed input invalidated result.");foreach(var row in result.History)Require(row.Shape!.IsValid,"Disposed input invalidated history owner.");return new{historyOwners=result.History.Count,independentLifetime=true};}
 });
 Probe("invalid-inputs-reject-before-publication",()=>
@@ -54,7 +56,7 @@ File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(ne
     scope="Independent public immutable SDK prerequisite for full transform/compound/Boolean provenance. Cadoryx application, style inheritance, storage and external CAD remain unverified."},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("MULTICOPY_HISTORY_COMPLETE passed="+passed);Environment.ExitCode=passed?0:1;
 
-static IEnumerable<RepairTopologyItem> Tracked(RepairSnapshot source)=>source.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex);
+static IEnumerable<RepairTopologyItem> Tracked(RepairSnapshot source)=>source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
 static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 static void Check(LocalFeatureResult result,IReadOnlyList<RepairSnapshot> inputs)
 {

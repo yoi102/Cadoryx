@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using OcctSharp;
 using OcctSharp.Values;
@@ -13,7 +15,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
         Shape? fromGraph=null,Shape? untilGraph=null)
     {
         token.ThrowIfCancellationRequested();
-        using var unit=GpDir.Create(direction.X,direction.Y,direction.Z);var components=unit.Components;
+        using var unit=new global::OCCT.gp_Dir(direction.X,direction.Y,direction.Z);var components=(X: unit.X(), Y: unit.Y(), Z: unit.Z());
         direction=new(components.X,components.Y,components.Z);
         Shape[] originals=new[]{source,profile,support,from,until}.Concat(new[]{fromGraph,untilGraph}.OfType<Shape>()).ToArray();
         var bytes=originals.Select(s=>BrepReferenceSnapshot.Capture(s).CopyBrepBytes()).ToArray();
@@ -26,7 +28,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
         // Its span is still constructed by native FromUntil, with all original
         // finite cap/domain proofs below. Booleans only verify the author plan.
         using var footprint=CreateScaffoldFootprint(profile,plane);
-        using var backwards=GpVec.Create(-direction.X,-direction.Y,-direction.Z);
+        using var backwards=new global::OCCT.gp_Vec(-direction.X,-direction.Y,-direction.Z);
         using var scaffold=footprint.Extrude(backwards);RequireValid(scaffold);
         var scaffoldFaces=scaffold.GetFaces();
         try
@@ -132,7 +134,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
                 Math.Abs((addMaterial?after-before:before-after)-changed)>volumeBudget)
                 throw new InvalidDataException("Native FromUntil material is not the authored nested change.");
             double length=last.High+Math.Max(1,last.High*.01);
-            using var vector=GpVec.Create(direction.X*length,direction.Y*length,direction.Z*length);
+            using var vector=new global::OCCT.gp_Vec(direction.X*length,direction.Y*length,direction.Z*length);
             // OCCT prism construction may attach side pcurves to its profile
             // edges. This is verification geometry, so it must own independent
             // topology and geometry rather than mutate the original author.
@@ -226,27 +228,27 @@ internal static partial class FiniteFromUntilNativeCandidate91
     {
         if(!shape.GetValidationReport(true,true).IsValid||!shape.GetSelfInterferenceReport().IsClear)
             throw new InvalidDataException("Native material is invalid or self-interfering.");
-        if(shape.Kind==ShapeKind.Solid)return;
+        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return;
         var summary=shape.GetTopologySummary();
-        if(shape.Kind!=ShapeKind.Compound||summary.UniqueCounts.SolidCount<1||summary.UniqueCounts.CompSolidCount!=0||
+        if(shape.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPOUND||summary.UniqueCounts.SolidCount<1||summary.UniqueCounts.CompSolidCount!=0||
             summary.UniqueCounts.SolidCount!=summary.OccurrenceCounts.SolidCount)
             throw new InvalidDataException("Native material must contain complete independent solids.");
-        var solids=shape.GetSubShapes(ShapeKind.Solid);
+        var solids=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         try
         {
             IReadOnlyList<Shape> construction108_1Inputs=solids;
             ArgumentNullException.ThrowIfNull(construction108_1Inputs);
             if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_1Value=TopoDSCompound.Create();
-            using var construction108_1Builder=TopoDSBuilder.Create();
+            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
             construction108_1Builder.MakeCompound(construction108_1Value);
-            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
             foreach(var construction108_1Child in construction108_1Inputs)
             {
                 if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
             }
-            using var covered=construction108_1Value.ToShape();
+            using var covered=new global::OCCT.TopoDS_Shape(construction108_1Value);
             construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
             var coverage=covered.GetTopologySummary();
             if(summary.UniqueCounts with{CompoundCount=0}!=coverage.UniqueCounts with{CompoundCount=0}||
@@ -255,9 +257,9 @@ internal static partial class FiniteFromUntilNativeCandidate91
         }
         finally{foreach(var solid in solids)solid.Dispose();}
     }
-    private static double Area(Shape shape)=>Measure(shape,ShapeKind.Face,InspectionPropertyKind.Area);
-    private static double Volume(Shape shape)=>Measure(shape,ShapeKind.Solid,InspectionPropertyKind.Volume);
-    private static double Measure(Shape shape,ShapeKind kind,InspectionPropertyKind property)
+    private static double Area(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,InspectionPropertyKind.Area);
+    private static double Volume(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,InspectionPropertyKind.Volume);
+    private static double Measure(Shape shape,global::OCCT.TopAbs_ShapeEnum kind,InspectionPropertyKind property)
     {
         static double Finite(double value)
         {if(!double.IsFinite(value)||value<0)throw new InvalidDataException("Native material measure is not finite.");return value;}

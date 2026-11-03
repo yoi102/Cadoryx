@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -9,9 +11,9 @@ void Progress(string value)=>File.AppendAllText(Path.Combine(output,"progress.lo
 using var original=ShapeExchange.ReadBrep(Path.GetFullPath(args[0]));var projection=DrawingProjection.Top;
 using var transform=args[2] switch
 {
-    "rotate"=>GpTrsf.Create(0,0,0,1,2,3,.317),
-    "center"=>GpTrsf.Create(-10,-10,-12),
-    _=>GpTrsf.Create(0,0,0)
+    "rotate"=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(0,0,0,1,2,3,.317),
+    "center"=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(-10,-10,-12),
+    _=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(0,0,0)
 };
 GpXyz Map(GpXyz p,bool point)=>new(
     transform.Value(1,1)*p.X+transform.Value(1,2)*p.Y+transform.Value(1,3)*p.Z+(point?transform.Value(1,4):0),

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -14,7 +16,7 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
         var source=recipe.Source.Source!;using var context=OcctGeometryBridge.ReadContext(source.ContextAssetId,assets,source.Format);
         var definition=context.GetLabel(source.DefinitionEntry);
         if(definition.IsAssembly)throw new CadValidationException("STYLES.SOURCE: Imported source context must be a simple definition.");
-        using var original=definition.Shape;using var identity=TopLocLocation.Identity;using var local=original.Located(identity);using var contextMap=RepairSnapshot.Create(local);
+        using var original=definition.Shape;using var identity=new global::OCCT.TopLoc_Location();using var local=original.Located(identity);using var contextMap=RepairSnapshot.Create(local);
         if(!VerifyHistoryRoundtrip(input,contextMap,token)||!VerifyHistoryRoundtrip(input,output,token))
             throw new CadValidationException("STYLES.SOURCE: Imported source context and exact BRep have incompatible native maps.");
         IAssetLease? boundary=null,presentation=null;
@@ -45,7 +47,7 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
         using var original=OcctGeometryBridge.ReadContext(reference.ContextAssetId,assets,reference.Format);
         var definition=original.GetLabel(reference.DefinitionEntry);
         if(definition.IsAssembly)throw new CadValidationException("STYLES.SOURCE: Repetition requires a simple XDE definition.");
-        using var normalized=XdeDocument.Create();using var placement=definition.Location;using var placed=placement.ToTransform();using var inverse=placed.Inverted();
+        using var normalized=XdeDocument.Create();using var placement=definition.Location;using var placed=placement.Transformation();using var inverse=placed.Inverted();
         XdeLabel local=definition;var sourceDocument=original;
         if(!placement.IsIdentity)
         {
@@ -58,7 +60,7 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
         using var sourceEdit=sourceDocument.BeginTransaction("Read native source membership labels");
         var root=DirectPresentation.Read(local);
         var labels=new Dictionary<int,XdeLabel>();var presentations=new Dictionary<int,DirectPresentation>();
-        if(source.Source.Topology[0].Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex)
+        if(source.Source.Topology[0].Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX)
         {labels.Add(0,local);presentations.Add(0,new(new(null,null,null,true),[],null,null));}
         foreach(var slot in source.Source.Topology.Skip(1))
         {
@@ -72,7 +74,7 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
             e.Evolution is TopologyEvolution.Unchanged or TopologyEvolution.Modified or TopologyEvolution.Generated)
             .GroupBy(e=>e.ResultIndex!.Value).ToDictionary(g=>g.Key,g=>g.Select(e=>e.SourceIndex).Distinct().ToArray());
         var chosen=new Dictionary<int,int>();var conflicts=new List<int>();int shared=0;
-        foreach(var slot in resultMap.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex))
+        foreach(var slot in resultMap.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
         {
             token.ThrowIfCancellationRequested();
             if(!incoming.TryGetValue(slot.Selection.Index,out var contributors))continue;

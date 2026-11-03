@@ -34,15 +34,15 @@ internal static class DrawingPlanarSizeSmokeRunner
             await Idle();var main=(MainWindowViewModel)window.DataContext;var document=main.ActiveDocument!;var session=document.Session;
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20,12,4,RigidTransform3d.Identity),"Plate"));
             var plate=session.Snapshot.Bodies.Values.Single();var part=plate.PartId;
-            using(var wireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create())
+            using(var wireMaker=new global::OCCT.BRepBuilderAPI_MakePolygon())
             {
                 foreach(var point in new OcctSharp.Point3d[]{new(40,0,0),new(60,0,0),new(60,12,0),new(53,12,0),
                     new(53,5,0),new(47,5,0),new(47,12,0),new(40,12,0)})wireMaker.Add(point);
                 wireMaker.Close();
                 using(var wire=wireMaker.Wire())
-                using(var faceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false))
+                using(var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false))
                 using(var face=faceMaker.Face())
-                using(var vector=GpVec.Create(0,0,4))
+                using(var vector=new global::OCCT.gp_Vec(0,0,4))
                 using(var slot=face.Extrude(vector))
                 using(var stored=OcctGeometryBridge.StoreShape(slot,session.Assets))
                     await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Slot",part));
@@ -57,7 +57,7 @@ internal static class DrawingPlanarSizeSmokeRunner
             {
                 var doc=session.Snapshot;using var shape=OcctGeometryBridge.ReadShape(doc.Bodies[bodyId].Geometry,session.Assets);using var map=RepairSnapshot.Create(shape);
                 var positions=new List<(int Index,double Position)>();
-                foreach(var item in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+                foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     using var face=map.CopySubshape(item.Selection);var s=face.GetFaceSurfaceSnapshot();
                     var at=face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2);
@@ -87,7 +87,7 @@ internal static class DrawingPlanarSizeSmokeRunner
             await AddMedian("A",plate.Id,false,25);await AddMedian("B",slotBody.Id,true,55);
             var doc0=session.Snapshot;using(var shape=OcctGeometryBridge.ReadShape(plate.Geometry,session.Assets))using(var map=RepairSnapshot.Create(shape))
             {
-                var p=map.Topology.First(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
+                var p=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
                     return Math.Abs(face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2).Normal.X)>1-1e-8;});
                 drawing.AnnotationType.SelectedIndex=0;drawing.ManufacturingDatumType.SelectedIndex=0;drawing.PickAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
                 await document.ReceiveDrawingDatumPickAsync(doc0.EnumerateOccurrences().Single().Path,plate.Id,p.Selection.Index,map.Fingerprint);

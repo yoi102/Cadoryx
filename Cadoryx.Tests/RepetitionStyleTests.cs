@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -18,7 +20,7 @@ public sealed class RepetitionStyleTests
     {
         internal MemoryAssetStore Assets {get;}=new();internal OcctGeometryKernel Kernel {get;}=new();
         internal CadDocumentSession Session {get;}internal FeatureDefinition Source {get;}
-        internal Fixture(bool uniform=false,bool hidden=false,ShapeKind? markedContainers=null)
+        internal Fixture(bool uniform=false,bool hidden=false,global::OCCT.TopAbs_ShapeEnum? markedContainers=null)
         {
             using var files=new TestFiles();using var native=XdeDocument.Create();using var shape=markedContainers is null?NativePrimitiveFixtures.CreateBox(4,3,2):ContainerSource();
             XdeLabel root;
@@ -29,7 +31,7 @@ public sealed class RepetitionStyleTests
                 root.AddLayer("Manufacturing");root.Material=new("Alloy","Density",2.7,"g/cm3","density");
                 root.IsVisible=!hidden;root.UpdateValidationPropertiesFromShape();root.Comment="Not valid for transformed geometry";
                 using var map=new RepairDocumentSession(native,root);int face=0;
-                foreach(var slot in map.Source.Topology.Where(t=>t.Kind==ShapeKind.Face))
+                foreach(var slot in map.Source.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     var label=map.GetOrCreateSubshapeLabel(slot.Selection);
                     label.SetPresentationColor(XdeColorChannel.Surface,uniform?new(.4,.7,.2,.5):new((face%6)/6.0,1-(face%6)/6.0,.2,.5));
@@ -59,7 +61,7 @@ public sealed class RepetitionStyleTests
         private static Shape ContainerSource()
         {
             using var first=NativePrimitiveFixtures.CreateBox(4,3,2);using var second=NativePrimitiveFixtures.CreateBox(2,2,3);
-            using var placement=GpTrsf.Create(12,0,0);using var moved=second.Transformed(placement);
+            using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(12,0,0);using var moved=second.Transformed(placement);
             return NativeConstructionFixtures.CreateCompound([first,moved]);
         }
         internal RepetitionRecipe Layout(RepetitionKind kind=RepetitionKind.Linear,bool include=true,RepetitionOutput output=RepetitionOutput.Compound,
@@ -111,8 +113,8 @@ public sealed class RepetitionStyleTests
         Assert.Equal(proof.ConflictingResultIndices.ToArray(),loaded.Snapshot.Features[feature.Id].RepetitionPresentation!.ConflictingResultIndices.ToArray());
     }
 
-    [Theory][InlineData(ShapeKind.Solid)][InlineData(ShapeKind.Shell)][InlineData(ShapeKind.Wire)]
-    public async Task ContainerPresentationUsesCompleteNativeMembershipRatherThanAnAssumedContainerIndex(ShapeKind kind)
+    [Theory][InlineData(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)][InlineData(global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL)][InlineData(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE)]
+    public async Task ContainerPresentationUsesCompleteNativeMembershipRatherThanAnAssumedContainerIndex(global::OCCT.TopAbs_ShapeEnum kind)
     {
         await using var f=new Fixture(markedContainers:kind);using var files=new TestFiles();var feature=await f.Repeat(f.Layout());
         using var original=OcctGeometryBridge.ReadContext(f.Source.Result.Source!.ContextAssetId,f.Assets);
@@ -124,7 +126,7 @@ public sealed class RepetitionStyleTests
         var sourceLabels=sourceMap.Source.Topology.ToDictionary(t=>t.Selection.Index,t=>t.Selection.Index==0?sourceRoot:sourceMap.GetOrCreateSubshapeLabel(t.Selection));
         var resultLabels=resultMap.Source.Topology.ToDictionary(t=>t.Selection.Index,t=>t.Selection.Index==0?resultRoot:resultMap.GetOrCreateSubshapeLabel(t.Selection));
         var containers=sourceMap.Source.Topology.Skip(1).Where(t=>t.Kind==kind).ToArray();
-        var leaves=sourceMap.Source.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex).ToArray();
+        var leaves=sourceMap.Source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX).ToArray();
         foreach(var container in containers)
         {
             var expected=sourceLabels[container.Selection.Index];using var sourceShape=expected.Shape;
@@ -137,7 +139,7 @@ public sealed class RepetitionStyleTests
                 foreach(var candidate in resultMap.Source.Topology.Skip(1).Where(t=>t.Kind==kind))
                 {
                     var label=resultLabels[candidate.Selection.Index];using var target=label.Shape;var actualMembers=new HashSet<int>();
-                    foreach(var leaf in resultMap.Source.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex))
+                    foreach(var leaf in resultMap.Source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
                     {using var member=resultLabels[leaf.Selection.Index].Shape;if(RepairSnapshot.FindTopologyIndex(target,member)>=0)actualMembers.Add(leaf.Selection.Index);}
                     if(mapped.SetEquals(actualMembers))matches.Add(label);
                 }
@@ -154,7 +156,7 @@ public sealed class RepetitionStyleTests
 
     [Fact] public async Task MergedContainerBoundaryRejectsInheritanceAndKeepsTheDocumentAtomic()
     {
-        await using var f=new Fixture(uniform:true,markedContainers:ShapeKind.Solid);var before=f.Session.Snapshot;int count=f.Assets.Count;
+        await using var f=new Fixture(uniform:true,markedContainers:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);var before=f.Session.Snapshot;int count=f.Assets.Count;
         var recipe=f.Layout(RepetitionKind.Mirror,output:RepetitionOutput.Fused);
         var failure=await Assert.ThrowsAsync<CadValidationException>(()=>f.Repeat(recipe));Assert.Contains("STYLES.CONTAINER",failure.Message);
         Assert.Same(before,f.Session.Snapshot);Assert.Equal(count,f.Assets.Count);
@@ -207,7 +209,7 @@ public sealed class RepetitionStyleTests
         using var sourceShape=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets);using var sourceMap=RepairSnapshot.Create(sourceShape);
         ExactTopologySelection Pick(HistoryShapeKind kind,Func<BoundingBox3d,bool> predicate)
         {
-            var slots=sourceMap.Topology.Where(t=>t.Kind==(kind==HistoryShapeKind.Face?ShapeKind.Face:ShapeKind.Edge));
+            var slots=sourceMap.Topology.Where(t=>t.Kind==(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE));
             int index=slots.First(t=>{using var member=sourceMap.CopySubshape(t.Selection);return predicate(member.GetBoundingBox());}).Selection.Index;
             return new(f.Session.Snapshot.Id,f.Source.Id,f.Source.Result.Revision,f.Source.Result.AssetId,sourceMap.Fingerprint,index,kind,OcctGeometryKernel.HistoryAdapterVersion);
         }

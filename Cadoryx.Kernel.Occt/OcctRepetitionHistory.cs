@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -25,7 +27,7 @@ public sealed partial class OcctGeometryKernel
         var copies=new List<RepetitionWitness>();RepetitionWitness? joined=null;
         try
         {
-            var originals=source.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex).ToArray();
+            var originals=source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX).ToArray();
             bool supported=originals.Length>0&&originals.Length*(long)recipe.Count<=100000;
             long evidence=0;
             for(int i=0;i<recipe.Count;i++)
@@ -84,14 +86,14 @@ public sealed partial class OcctGeometryKernel
         finally{joined?.Dispose();foreach(var copy in copies)copy.Dispose();}
     }
 
-    private static GpTrsf RepetitionTransform(RepetitionRecipe recipe,int index)
+    private static global::OCCT.gp_Trsf RepetitionTransform(RepetitionRecipe recipe,int index)
     {
-        if(recipe.IncludeSource&&index==0)return GpTrsf.Identity;
+        if(recipe.IncludeSource&&index==0)return new global::OCCT.gp_Trsf();
         var frame=recipe.Frame;var origin=frame.Translation;
         if(recipe.Kind==RepetitionKind.Mirror)
         {
             var normal=frame.Rotation.Rotate(Vector3d.UnitZ);
-            return GpTrsf.CreatePlaneMirror(origin.X,origin.Y,origin.Z,normal.X,normal.Y,normal.Z);
+            return global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(origin.X,origin.Y,origin.Z,normal.X,normal.Y,normal.Z);
         }
         if(recipe.Kind==RepetitionKind.Linear)
             return OcctGeometryBridge.ToNative(new(frame.Rotation.Rotate(new(1,0,0))*(index*recipe.Step),Quaterniond.Identity));
@@ -128,7 +130,7 @@ public sealed partial class OcctGeometryKernel
         }
         var covered=entries.Select(e=>(e.SourceArgument,e.SourceIndex)).ToHashSet();
         for(int a=0;a<sources.Count;a++)
-            if(sources[a].Topology.Any(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex&&!covered.Contains((a,t.Selection.Index))))
+            if(sources[a].Topology.Any(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX&&!covered.Contains((a,t.Selection.Index))))
                 throw new CadValidationException("Native repetition history omitted a source slot.");
         return entries.Distinct().ToImmutableArray();
     }

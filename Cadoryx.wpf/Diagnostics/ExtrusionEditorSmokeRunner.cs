@@ -45,7 +45,7 @@ internal static class ExtrusionEditorSmokeRunner
                     editor.TerminationPicker.SelectedValue=ExtrusionTermination.PlanarFace;await ClickButton(editor.LoadFacesButton);if(editor.Editor.LoadFacesCommand.ExecutionTask is {} load)await load;
                     Check(editor.Editor.SelectedFace is null&&editor.Editor.Faces.Count==6,"Face enumeration never auto-selects");
                     using var shape=OcctGeometryBridge.ReadShape(source.Result,document.Session.Assets);using var map=RepairSnapshot.Create(shape);
-                    int top=map.Topology.Single(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);return BoxTopology.Matches(face,box,TopologyKind.Face,BoxBoundary.ZMax);}).Selection.Index;
+                    int top=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return BoxTopology.Matches(face,box,TopologyKind.Face,BoxBoundary.ZMax);}).Selection.Index;
                     editor.FacePicker.SelectedItem=editor.Editor.Faces.Single(f=>f.Limit.Selection.FullTopologyIndex==top);
                     await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);Volume(document,60);
                     Check(ReferenceEquals(baseline,document.Session.Snapshot),"Preview keeps baseline");await ClickButton(editor.CancelButton);

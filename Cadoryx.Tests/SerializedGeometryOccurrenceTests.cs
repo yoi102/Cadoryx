@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Buffers.Binary;
 using System.Collections.Immutable;
 using System.Security.Cryptography;
@@ -91,7 +93,7 @@ public sealed class SerializedGeometryOccurrenceTests
         using(var graph=OcctGeometryBridge.ReadOccurrenceShape(stored.Geometry,assets))
         {
             VerifyGraph(graph);Assert.Equal(175,graph.Report.Rows.Count);
-            var solids=graph.Report.Rows.Where(r=>r.Kind==ShapeKind.Solid).ToArray();Assert.Equal(2,solids.Length);
+            var solids=graph.Report.Rows.Where(r=>r.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID).ToArray();Assert.Equal(2,solids.Length);
             using var a=graph.Resolve(solids[0].Path);using var b=graph.Resolve(solids[1].Path);
             Assert.Equal(2,graph.FindSameIdentityOccurrences(a).Count);Assert.Throws<InvalidOperationException>(()=>graph.ResolveUnique(a));
             Assert.Equal(0,RepairSnapshot.FindTopologyIndex(a,b));

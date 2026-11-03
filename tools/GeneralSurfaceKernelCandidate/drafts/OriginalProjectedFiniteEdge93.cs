@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 // Candidate consumer only. Not compiled into the qualified local91 application.
 using OcctSharp;
 using OcctSharp.DirectionalBoundaryWorkspaces;
@@ -91,7 +93,7 @@ internal static class OriginalProjectedFiniteEdge93
 
     internal static string ActualRepresentation(Shape edge)
     {
-        if (edge.Kind != ShapeKind.Edge) throw new InvalidDataException("Projected member is not an edge.");
+        if (edge.Kind != global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE) throw new InvalidDataException("Projected member is not an edge.");
         var range = edge.GetEdgeCurveSnapshot();
         using var curve = FiniteExtremaGeometry.CopyCurve(edge);
         using var adaptor = new GeomAdaptorCurve(curve);
@@ -131,7 +133,7 @@ internal static class OriginalProjectedFiniteEdge93
 
     private static void ConfirmRange(Shape edge, OriginalProjectedBoundaryOccurrence row)
     {
-        if (edge.Kind != ShapeKind.Edge) throw new InvalidDataException("A projected finite basis did not produce an edge.");
+        if (edge.Kind != global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE) throw new InvalidDataException("A projected finite basis did not produce an edge.");
         var actual = edge.GetEdgeCurveSnapshot();
         static bool Same(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);
         if (!double.IsFinite(row.NativeFirst) || !double.IsFinite(row.NativeLast) || row.NativeFirst >= row.NativeLast ||

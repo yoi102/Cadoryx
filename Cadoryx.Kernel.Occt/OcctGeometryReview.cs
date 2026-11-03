@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using Cadoryx.Db;
@@ -34,11 +36,11 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     double minU=projected.Min(p=>p.U),maxU=projected.Max(p=>p.U),minV=projected.Min(p=>p.V),maxV=projected.Max(p=>p.V);
                     double margin=Math.Max(1,Math.Max(maxU-minU,maxV-minV)*.01);
                     GpPoint P(double a,double c){var p=origin+u*a+v*c;return new(p.X,p.Y,p.Z);}
-                    using var sectionWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                    using var sectionWireMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                     foreach(var point in new[]{P(minU-margin,minV-margin),P(maxU+margin,minV-margin),P(maxU+margin,maxV+margin),P(minU-margin,maxV+margin)})
                         sectionWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
                     sectionWireMaker.Close();using var wire=sectionWireMaker.Wire();
-                    using var sectionFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
+                    using var sectionFaceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                     using var face=sectionFaceMaker.Face();
                     if(cap&&input.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Section faces require a single closed solid body.");
                     curves.Add(cap?shape.Common(face):shape.Section(face));
@@ -47,16 +49,16 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                 IReadOnlyList<Shape> construction108_1Inputs=curves;
                 ArgumentNullException.ThrowIfNull(construction108_1Inputs);
                 if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                using var construction108_1Value=TopoDSCompound.Create();
-                using var construction108_1Builder=TopoDSBuilder.Create();
+                using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+                using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
                 construction108_1Builder.MakeCompound(construction108_1Value);
-                using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
                 foreach(var construction108_1Child in construction108_1Inputs)
                 {
                     if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                     construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                 }
-                using var result=construction108_1Value.ToShape();
+                using var result=new global::OCCT.TopoDS_Shape(construction108_1Value);
                 construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                 return OcctGeometryBridge.StoreShape(result,assets);
             }

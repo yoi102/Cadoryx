@@ -45,8 +45,8 @@ using(var document=XdeDocument.Create())
     document.WriteIges(Path.Combine(output,"rotated-colors.iges"));
     void Add(XdeLabel parent,XdeLabel child,string name,double x,double y,double z,double ax,double ay,double az,double angle)
     {
-        using var transform=GpTrsf.Create(x,y,z,ax,ay,az,angle);
-        using var location=TopLocLocation.FromTransform(transform);
+        using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(x,y,z,ax,ay,az,angle);
+        using var location=new global::OCCT.TopLoc_Location(transform);
         document.AddComponent(parent,child,location).Name=name;
     }
 }

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using Cadoryx.Commands;

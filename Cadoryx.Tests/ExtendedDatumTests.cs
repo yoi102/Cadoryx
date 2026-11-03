@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -22,7 +24,7 @@ public sealed class ExtendedDatumTests
     {
         using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
         var selected=map.Topology.Single(t=>
-        {if(t.Kind!=(kind==HistoryShapeKind.Face?ShapeKind.Face:ShapeKind.Edge))return false;using var sub=map.CopySubshape(t.Selection);return wanted(sub);});
+        {if(t.Kind!=(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))return false;using var sub=map.CopySubshape(t.Selection);return wanted(sub);});
         return new(doc.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,selected.Selection.Index,kind,OcctGeometryKernel.HistoryAdapterVersion);
     }
     private static bool Top(Shape shape)
@@ -88,7 +90,7 @@ public sealed class ExtendedDatumTests
         var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
-            using var primitive=cone?NativePrimitiveFixtures.CreateCone(5,2,12):NativePrimitiveFixtures.CreateCylinder(5,12);using var pose=GpTrsf.Create(7,11,13,0,1,0,Math.PI/3);using var moved=primitive.Transformed(pose);using var stored=OcctGeometryBridge.StoreShape(moved,assets);
+            using var primitive=cone?NativePrimitiveFixtures.CreateCone(5,2,12):NativePrimitiveFixtures.CreateCylinder(5,12);using var pose=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,11,13,0,1,0,Math.PI/3);using var moved=primitive.Transformed(pose);using var stored=OcctGeometryBridge.StoreShape(moved,assets);
             await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Analytic",part));var f=session.Snapshot.Features.Values.Single();
             var selected=Pick(session.Snapshot,f,assets,s=>s.GetFaceSurfaceSnapshot().SurfaceType==(cone?SurfaceGeometryType.Cone:SurfaceGeometryType.Cylinder));
             var e=await kernel.ResolveDatumGeometryAsync(session.Snapshot,selected,assets);Assert.Equal(cone?ExactDatumKind.Cone:ExactDatumKind.Cylinder,e.Kind);

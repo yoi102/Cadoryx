@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -40,29 +42,29 @@ public sealed partial class OcctGeometryKernel
     private static Shape CopyFiniteSurfaceMaterial(Shape shape,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if(shape.Kind==ShapeKind.Solid){RequireFaceFeatureSolid(shape,token);return shape.Clone();}
+        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID){RequireFaceFeatureSolid(shape,token);return shape.Clone();}
         var summary=shape.GetTopologySummary();
-        if(shape.Kind!=ShapeKind.Compound||summary.UniqueCounts.SolidCount<1||
+        if(shape.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPOUND||summary.UniqueCounts.SolidCount<1||
             summary.UniqueCounts.SolidCount!=summary.OccurrenceCounts.SolidCount||summary.UniqueCounts.CompSolidCount!=0||
             !shape.GetValidationReport(true,true).IsValid||!shape.GetSelfInterferenceReport().IsClear)
             throw new CadValidationException("Independent finite surface material must contain complete noninterfering exact solids.");
-        var solids=shape.GetSubShapes(ShapeKind.Solid);
+        var solids=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         try
         {
             foreach(var solid in solids){token.ThrowIfCancellationRequested();RequireFaceFeatureSolid(solid,token);}
             IReadOnlyList<Shape> construction108_1Inputs=solids;
             ArgumentNullException.ThrowIfNull(construction108_1Inputs);
             if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_1Value=TopoDSCompound.Create();
-            using var construction108_1Builder=TopoDSBuilder.Create();
+            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
             construction108_1Builder.MakeCompound(construction108_1Value);
-            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
             foreach(var construction108_1Child in construction108_1Inputs)
             {
                 if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
             }
-            using var covered=construction108_1Value.ToShape();
+            using var covered=new global::OCCT.TopoDS_Shape(construction108_1Value);
             construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
             var cover=covered.GetTopologySummary();
             if(summary.UniqueCounts with{CompoundCount=0}!=cover.UniqueCounts with{CompoundCount=0}||

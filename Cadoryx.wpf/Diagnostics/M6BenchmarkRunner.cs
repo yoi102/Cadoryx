@@ -120,7 +120,7 @@ internal static class M6BenchmarkRunner
                     if(cycle%10==0)await File.WriteAllTextAsync(Path.Combine(output,"progress.txt"),$"{tier}: {cycle+1}/{cycles}");
                 }
                 long faces=0;foreach(var geometry in scene.Items.Select(i=>i.Geometry).DistinctBy(g=>g.AssetId))
-                {using var shape=OcctGeometryBridge.ReadShape(geometry,assets);var sub=shape.GetSubShapes(OcctSharp.ShapeKind.Face);faces+=sub.Length;foreach(var face in sub)face.Dispose();}
+                {using var shape=OcctGeometryBridge.ReadShape(geometry,assets);var sub=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);faces+=sub.Length;foreach(var face in sub)face.Dispose();}
                 process.Refresh();frames.Sort();inputServiceMs.Sort();var dpi=VisualTreeHelper.GetDpi(window);
                 using var hashStream=File.OpenRead(path);string hash=Convert.ToHexStringLower(await SHA256.HashDataAsync(hashStream));
                 if(inputHash!=hash)throw new IOException("Benchmark input changed while running: "+path);

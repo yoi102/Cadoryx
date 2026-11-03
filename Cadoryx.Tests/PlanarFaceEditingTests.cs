@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using Cadoryx.Commands;
@@ -153,7 +155,7 @@ public sealed partial class PlanarFaceEditingTests
         try
         {
             var face=faces.Single(s=>RepairSnapshot.FindTopologyIndex(shape,s)==recipe.Face.FullTopologyIndex);var d=recipe.OutwardNormal*recipe.Distance;
-            using var vector=GpVec.Create(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
+            using var vector=new global::OCCT.gp_Vec(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
             using var operation=BooleanHistoryModeling.Build(recipe.Distance>0?TopologyBooleanOperation.Fuse:TopologyBooleanOperation.Cut,[source,tool]);
             using var stored=OcctGeometryBridge.StoreShape(operation.RequireShape(),f.Assets);using var reopened=OcctGeometryBridge.ReadShape(stored.Geometry,f.Assets);
             using var live=RepairSnapshot.Create(operation.RequireShape());using var restored=RepairSnapshot.Create(reopened);
@@ -189,10 +191,10 @@ public sealed partial class PlanarFaceEditingTests
             f.Source=f.Session.Snapshot.Features.Values.Single();return f;
         }
         internal string Fingerprint(){using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=RepairSnapshot.Create(shape);return map.Fingerprint;}
-        internal ImmutableArray<ExactTopologySelection> SelectMany(Func<Shape,bool> predicate,FeatureDefinition? feature=null,ShapeKind kind=ShapeKind.Face)
+        internal ImmutableArray<ExactTopologySelection> SelectMany(Func<Shape,bool> predicate,FeatureDefinition? feature=null,global::OCCT.TopAbs_ShapeEnum kind=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
         {
             var source=feature??CurrentSource;using var shape=OcctGeometryBridge.ReadShape(source.Result,Assets);using var map=RepairSnapshot.Create(shape);var selected=ImmutableArray.CreateBuilder<ExactTopologySelection>();
-            foreach(var item in map.Topology.Where(t=>t.Kind==kind)){using var sub=map.CopySubshape(item.Selection);if(predicate(sub))selected.Add(new(Session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,kind==ShapeKind.Edge?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion));}
+            foreach(var item in map.Topology.Where(t=>t.Kind==kind)){using var sub=map.CopySubshape(item.Selection);if(predicate(sub))selected.Add(new(Session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion));}
             return selected.ToImmutable();
         }
         internal ExactTopologySelection Top()=>SelectMany(s=>

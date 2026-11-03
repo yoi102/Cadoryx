@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 using OcctSharp.XdeMetadataWorkspaces;
 
@@ -24,8 +26,8 @@ internal static class MaterialComparison
                 foreach (var item in items)
                 {
                     var definition = document.AddShape(item.Shape, name + " definition " + ordinal);
-                    using var transform = GpTrsf.Create(item.X, 0, 0, 0, 0, 1, 0);
-                    using var location = TopLocLocation.FromTransform(transform);
+                    using var transform = global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(item.X, 0, 0, 0, 0, 1, 0);
+                    using var location = new global::OCCT.TopLoc_Location(transform);
                     document.AddComponent(root, definition, location).Name = name + " instance " + ordinal++;
                 }
                 if (!transaction.Commit()) throw new InvalidDataException("Control transaction failed");
@@ -168,7 +170,7 @@ internal static class MaterialComparison
     private static double Volume(Shape shape, bool allowEmpty)
     {
         if (!shape.IsValid) throw new InvalidDataException("Invalid Boolean/input shape");
-        int solids = shape.CountSubShapes(ShapeKind.Solid);
+        int solids = shape.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         if (solids == 0)
         {
             if (allowEmpty && shape.FaceCount == 0) return 0;

@@ -284,7 +284,7 @@ public sealed class AssemblyMirrorTests
             var outputLeaves=after.EnumerateOccurrences().Where(o=>o.Path.Slots.Take(mirrorPath.Slots.Length).SequenceEqual(mirrorPath.Slots)&&after.Definitions[o.DefinitionId] is PartDefinition).ToArray();
             Assert.Equal(nested?2:1,outputLeaves.Length);Assert.Single(outputLeaves.Select(o=>o.DefinitionId).Distinct());
             var worldPlane=parentPose*plane;var normal=worldPlane.Rotation.Rotate(Vector3d.UnitZ);
-            using var reflect=GpTrsf.CreatePlaneMirror(worldPlane.Translation.X,worldPlane.Translation.Y,worldPlane.Translation.Z,normal.X,normal.Y,normal.Z);
+            using var reflect=global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(worldPlane.Translation.X,worldPlane.Translation.Y,worldPlane.Translation.Z,normal.X,normal.Y,normal.Z);
             foreach(var occurrence in originalLeaves)
             {
                 using var shape=OcctGeometryBridge.ReadShape(sourceBody.Geometry,assets);using var native=OcctGeometryBridge.ToNative(occurrence.WorldTransform);

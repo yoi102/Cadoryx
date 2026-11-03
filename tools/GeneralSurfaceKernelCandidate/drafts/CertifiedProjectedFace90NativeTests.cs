@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt.SurfaceProof;
 using OcctSharp;
 using OcctSharp.Values;
@@ -24,7 +26,7 @@ public sealed class CertifiedProjectedFace90NativeTests
         using var wire=ShapeFactory.CreatePolygonWire([new(100,-50,0),new(106,-50,0),new(106,-46,0),new(100,-46,0)],true);
         using var expected=ShapeFactory.CreatePlanarFace(wire);
         using var missing=expected.Cut(result);using var extra=result.Cut(expected);
-        Assert.Equal(ShapeKind.Face,result.Kind);
+        Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,result.Kind);
         Assert.True(result.GetValidationReport(true,true).IsValid);
         Assert.InRange(Math.Abs(Area(result)-24),0,1e-7);
         Assert.InRange(Area(missing),0,1e-7);Assert.InRange(Area(extra),0,1e-7);
@@ -35,7 +37,7 @@ public sealed class CertifiedProjectedFace90NativeTests
     }
     private static double Area(Shape shape)
     {
-        if(shape.Kind==ShapeKind.Face)return Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass);
+        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass);
         var faces=shape.GetFaces();try{return faces.Sum(Area);}finally{foreach(var face in faces)face.Dispose();}
     }
 }

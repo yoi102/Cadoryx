@@ -273,7 +273,7 @@ public sealed class SketchExpressionConsumerTests
             using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
             if(output==GuidedOutput.Solid)Assert.InRange(Math.Abs(result.Geometry.VolumeMm3-5*area),0,1e-7);
             else{Assert.Equal(BodyKind.Sheet,result.Geometry.Kind);Assert.InRange(Math.Abs(shape.InspectProperties(InspectionPropertyKind.Area).Mass-side),0,1e-7);}
-            var edges=shape.GetSubShapes(ShapeKind.Edge);try{Assert.Contains(edges,c=>c.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);}finally{foreach(var edge in edges)edge.Dispose();}
+            var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);try{Assert.Contains(edges,c=>c.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);}finally{foreach(var edge in edges)edge.Dispose();}
         }
         Assert.Equal(0,assets.Count);
     }

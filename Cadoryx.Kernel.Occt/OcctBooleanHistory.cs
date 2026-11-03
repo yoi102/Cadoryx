@@ -33,7 +33,7 @@ public sealed partial class OcctGeometryKernel
             }
             if(!VerifyHistoryRoundtrip(live,result,token))
                 return WithoutHistory("Boolean BRep roundtrip could not preserve verified topology locators.");
-            if(sources.Any(s=>!s.Topology.Any(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex)))
+            if(sources.Any(s=>!s.Topology.Any(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX)))
                 return WithoutHistory("An empty Boolean input has no trackable source topology.");
             if(operation.Diagnostics.HasComposedHistory||!operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution))
                 return WithoutHistory("Boolean source/result copy correspondence could not be verified.");
@@ -62,7 +62,7 @@ public sealed partial class OcctGeometryKernel
                     target is {} i?HistoryKind(result.Topology[i].Kind):null,s.ArgumentIndex));
             }
             for(int argument=0;argument<sources.Count;argument++)
-                foreach(var t in sources[argument].Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex))
+                foreach(var t in sources[argument].Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
                     if(!entries.Any(e=>e.SourceArgument==argument&&e.SourceIndex==t.Selection.Index))
                         throw new CadValidationException("Native Boolean history omitted a source topology slot.");
             if(entries.Count>100000)return WithoutHistory("Boolean history exceeds the document evidence budget.");

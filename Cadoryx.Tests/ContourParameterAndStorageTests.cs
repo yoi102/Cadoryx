@@ -20,7 +20,7 @@ public sealed partial class ContourLocalTests
     };
     private static async Task<FeatureDefinition> AddTestContour(Fixture f,string mode)
     {
-        var seed=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>7.49);
+        var seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>7.49);
         var chain=await f.Kernel.DiscoverContourAsync(f.Session.Snapshot,seed,Operation.Fillet,null,f.Assets);
         await f.Session.ExecuteAsync(new AddContourLocalCommand(f.Source.OutputBodyId,new(f.Source.Result,Operation.Fillet,[new(Guid.NewGuid(),seed,chain,TestLaw(mode))]),"Contour"));
         return f.Session.Snapshot.Features.Values.Single(f=>f.Recipe is ContourLocalRecipe);

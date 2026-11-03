@@ -12,7 +12,7 @@ public sealed partial class OcctViewport
     private ViewerManipulator? occurrenceManipulator;
     private ViewerPresentation? occurrenceGizmoPresentation;
     private ViewerManipulatorMode dragManipulatorMode;
-    private readonly Dictionary<ViewerPresentation,GpTrsf> occurrenceStartTransforms=[];
+    private readonly Dictionary<ViewerPresentation,global::OCCT.gp_Trsf> occurrenceStartTransforms=[];
     private double[]? occurrenceWorldMatrix;
     private BodyId? occurrenceFocusBody;
     private bool occurrenceAllowScale;

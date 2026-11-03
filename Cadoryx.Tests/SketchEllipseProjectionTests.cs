@@ -41,7 +41,7 @@ public sealed class SketchEllipseProjectionTests
     internal static ExactTopologySelection Pick(DocumentSnapshot document,IAssetStore assets,CurveGeometryType type)
     {
         var feature=document.Features.Values.Single();using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
-        var items=map.Topology.Where(t=>t.Kind==ShapeKind.Edge).Where(t=>
+        var items=map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Where(t=>
         {
             using var edge=map.CopySubshape(t.Selection);var curve=edge.GetEdgeCurveSnapshot();
             return curve.CurveType==type&&(type!=CurveGeometryType.Circle||Math.Abs(curve.StartPoint.Z)<1e-8);

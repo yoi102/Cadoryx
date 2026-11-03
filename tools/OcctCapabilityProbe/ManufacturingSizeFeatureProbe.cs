@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt;
 using OcctSharp;
 
@@ -12,13 +14,13 @@ internal static class ManufacturingSizeFeatureProbe
         using var blind=LocalFeatures.Hole(map,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         using var recess=LocalFeatures.Hole(map,new(LocalHoleMode.Blind,origin,axis,2,Last:2));using var head=RepairSnapshot.Create(recess.RequireShape());
         using var counterbore=LocalFeatures.Hole(head,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
-        using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);using var transform=GpTrsf.Create(5,6,15,1,0,0,Math.PI);
+        using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,6,15,1,0,0,Math.PI);
         using var tool=cone.Transformed(transform);using var sink=box.Cut(tool);using var sinkMap=RepairSnapshot.Create(sink);
         using var countersink=LocalFeatures.Hole(sinkMap,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         List<NativeHoleInspector.CylinderEvidence> Inspect(Shape shape)
         {
             using var snapshot=RepairSnapshot.Create(shape);var values=new List<NativeHoleInspector.CylinderEvidence>();
-            foreach(var face in snapshot.Topology.Where(t=>t.Kind==ShapeKind.Face))
+            foreach(var face in snapshot.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
                 using var sub=snapshot.CopySubshape(face.Selection);
                 if(sub.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
@@ -55,7 +57,7 @@ internal static class ManufacturingSizeFeatureProbe
         using var partial=through.RequireShape().Cut(sideTool);Verify("partial-cut-wall-rejected",partial,true);
         using var fill=shaft.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=through.RequireShape().Fuse(fill);Verify("filled-bore-has-no-size-wall",filled,true);
         using var shaftMap=RepairSnapshot.Create(shaft);int index=shaftMap.Topology.Single(t=>
-        {if(t.Kind!=ShapeKind.Face)return false;using var sub=shaftMap.CopySubshape(t.Selection);return sub.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;}).Selection.Index;
+        {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var sub=shaftMap.CopySubshape(t.Selection);return sub.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;}).Selection.Index;
         using var cancel=new CancellationTokenSource();cancel.Cancel();
         try{NativeHoleInspector.InspectCylinder(shaft,index,cancel.Token);throw new InvalidOperationException("Canceled size inspection was accepted.");}
         catch(OperationCanceledException){results.Add(new{name="canceled-size-inspection",accepted=false});}

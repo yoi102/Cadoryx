@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
@@ -96,7 +98,7 @@ public sealed class MirrorStyleTests
         {
             var part=document.AddShape(box,"Colored source");part.Color=new(.2,.4,.8);part.SetLayer("Manufacturing");
             using var repair=new RepairDocumentSession(document,part);
-            foreach(var face in repair.Source.Topology.Where(t=>t.Kind==ShapeKind.Face))
+            foreach(var face in repair.Source.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
                 using var shape=repair.Source.CopySubshape(face.Selection);var bounds=shape.GetBoundingBox();
                 if(Math.Abs(bounds.Maximum.Z-bounds.Minimum.Z)<1e-6&&Math.Abs(bounds.Maximum.Z-2)<1e-6)

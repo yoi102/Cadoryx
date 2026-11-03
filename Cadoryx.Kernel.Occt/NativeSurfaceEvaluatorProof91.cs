@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 using System.Security.Cryptography;
 
@@ -11,7 +13,7 @@ internal static class NativeSurfaceEvaluatorProof91
     public static NativeSurfaceEvaluatorCertificate91 Certify(Shape original,GpXyz direction,CancellationToken token=default)
     {
         ArgumentNullException.ThrowIfNull(original);token.ThrowIfCancellationRequested();
-        if(original.Kind!=ShapeKind.Face)throw new ArgumentException("One original finite face required.");
+        if(original.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)throw new ArgumentException("One original finite face required.");
         byte[] before=BrepReferenceSnapshot.Capture(original).CopyBrepBytes();
         var representation=FreeformAuthoring.InspectOriginalSurfaceRepresentation(original);
         if(representation.HasAlternateEvaluator)throw new InvalidDataException("Original alternate surface evaluator has no coefficient proof.");
@@ -28,7 +30,7 @@ internal static class NativeSurfaceEvaluatorProof91
             weights.Any(w=>!double.IsFinite(w)||w<=0)||
             (definition.Weights.Count==0?weights.Any(w=>w!=1):!definition.Weights.SequenceEqual(weights)))
             throw new InvalidDataException("Original dense native weights do not match the retained coefficient definition.");
-        using var unit=GpDir.Create(direction.X,direction.Y,direction.Z);var xyz=unit.Components;
+        using var unit=new global::OCCT.gp_Dir(direction.X,direction.Y,direction.Z);var xyz=(X: unit.X(), Y: unit.Y(), Z: unit.Z());
         var raw=SurfaceDataReader.FromDefinition(definition,new(xyz.X,xyz.Y,xyz.Z));
         var domain=original.GetFaceSurfaceSnapshot();
         if(!double.IsFinite(domain.FirstUParameter)||!double.IsFinite(domain.LastUParameter)||

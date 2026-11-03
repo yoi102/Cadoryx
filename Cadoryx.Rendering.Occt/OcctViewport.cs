@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -224,26 +226,26 @@ public sealed partial class OcctViewport : ICadViewport
                 double p=i*spacing,extent=20*spacing;
                 var a=gridPlane.ToWorld(-extent,p);var b=gridPlane.ToWorld(extent,p);
                 var c=gridPlane.ToWorld(p,-extent);var d=gridPlane.ToWorld(p,extent);
-                using var firstMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                using var firstMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
                     new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
                 lines.Add(firstMaker.Edge());
-                using var secondMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                using var secondMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
                     new OcctSharp.Point3d(c.X,c.Y,c.Z),new OcctSharp.Point3d(d.X,d.Y,d.Z));
                 lines.Add(secondMaker.Edge());
             }
             IReadOnlyList<Shape> construction108_1Inputs=lines;
             ArgumentNullException.ThrowIfNull(construction108_1Inputs);
             if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_1Value=TopoDSCompound.Create();
-            using var construction108_1Builder=TopoDSBuilder.Create();
+            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
             construction108_1Builder.MakeCompound(construction108_1Value);
-            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
             foreach(var construction108_1Child in construction108_1Inputs)
             {
                 if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
             }
-            workGridShape=construction108_1Value.ToShape();
+            workGridShape=new global::OCCT.TopoDS_Shape(construction108_1Value);
             construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
             gridDisplaySpacingMm=spacing;
             ShowWorkGrid();
@@ -257,7 +259,7 @@ public sealed partial class OcctViewport : ICadViewport
         workGrid=viewer.Display(workGridShape);
         workGrid.SetColor(new(0.22,0.31,0.40));workGrid.SetDisplayMode(ViewerDisplayMode.Wireframe);
         // Grid topology contains edges only, so face-only selection keeps it out of model picking.
-        workGrid.SetSelectionKind(ShapeKind.Face);
+        workGrid.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         viewer.Redraw();
     }
     public void SetOriginAxes(DocumentOriginSettings settings)
@@ -275,7 +277,7 @@ public sealed partial class OcctViewport : ICadViewport
                 {
                     Shape Edge(Vector3d a,Vector3d b)
                     {
-                        using var maker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(
+                        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(
                             new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
                         return maker.Edge();
                     }
@@ -298,16 +300,16 @@ public sealed partial class OcctViewport : ICadViewport
                     IReadOnlyList<Shape> construction108_2Inputs=edges;
                     ArgumentNullException.ThrowIfNull(construction108_2Inputs);
                     if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_2Value=TopoDSCompound.Create();
-                    using var construction108_2Builder=TopoDSBuilder.Create();
+                    using var construction108_2Value=new global::OCCT.TopoDS_Compound();
+                    using var construction108_2Builder=new global::OCCT.TopoDS_Builder();
                     construction108_2Builder.MakeCompound(construction108_2Value);
-                    using var construction108_2Alias=construction108_2Value.AsTopoDSShape();
+                    using var construction108_2Alias=new global::OCCT.TopoDS_Shape(construction108_2Value);
                     foreach(var construction108_2Child in construction108_2Inputs)
                     {
                         if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                         construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
                     }
-                    var shape=construction108_2Value.ToShape();
+                    var shape=new global::OCCT.TopoDS_Shape(construction108_2Value);
                     construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
                     var color=settings.Style switch
                     {
@@ -336,7 +338,7 @@ public sealed partial class OcctViewport : ICadViewport
             originPresentations.Add(presentation);
             presentation.SetColor(color);presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);
             // Axis shapes contain edges only; face selection excludes them from model picking.
-            presentation.SetSelectionKind(ShapeKind.Face);
+            presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         }
         viewer.Redraw();
     }
@@ -369,10 +371,10 @@ public sealed partial class OcctViewport : ICadViewport
                 switch(recipe)
                 {
                     case BoxRecipe b:
-                        using(var maker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(b.X,b.Y,b.Z))
+                        using(var maker=new global::OCCT.BRepPrimAPI_MakeBox(b.X,b.Y,b.Z))
                             return maker.Shape();
                     case CylinderRecipe c:
-                        using(var maker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(c.Radius,c.Height))
+                        using(var maker=new global::OCCT.BRepPrimAPI_MakeCylinder(c.Radius,c.Height))
                             return maker.Shape();
                     case ExtrudeRecipe e:return CreateProfileGhost(e.Profile,e.Distance,null);
                     case RevolveRecipe r:return CreateProfileGhost(r.Profile,null,r.AngleRadians);
@@ -382,7 +384,7 @@ public sealed partial class OcctViewport : ICadViewport
             {
                 presentation.SetTransform(transform);presentation.SetDisplayMode(ViewerDisplayMode.Shaded);
                 presentation.SetColor(new(0.1,0.8,0.55));presentation.SetTransparency(0.65);
-                presentation.SetSelectionKind(ShapeKind.Edge);
+                presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             },PreserveGraphicsFailure);
             CommitPreviewResources(ref constructionShape,ref constructionGhost,next.Shape,next.Presentation,viewer.Redraw);
         }
@@ -393,10 +395,10 @@ public sealed partial class OcctViewport : ICadViewport
         using var face=OcctSketchProfileGeometry.CreateFace(profile,angle is not null);
         if(distance is {} length)
         {
-            using var direction=GpVec.Create(0,0,length);
+            using var direction=new global::OCCT.gp_Vec(0,0,length);
             return face.Extrude(direction);
         }
-        using var axis=GpAx1.Create(0,0,0,0,0,1);
+        using var axis=global::Cadoryx.NativeOcct.NativePlacement.Axis(0,0,0,0,0,1);
         return face.Revolve(axis,angle!.Value);
     }
     private BoxRecipe? selectionBox;
@@ -465,7 +467,7 @@ public sealed partial class OcctViewport : ICadViewport
             entry.Presentation.ClearAllSubshapeOverrides();
             if(selected.Length==0||selectionBox is not {} box)continue;
             var displayShape=exactSelectionSource is not null||assemblyDatumSelection is not null?entry.Geometry.GetBindingShape():entry.Geometry.Shape;
-            using var topology=displayShape.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+            using var topology=displayShape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             foreach(var reference in selected)
             {
                 var parts=reference.Kind==TopologyKind.Face?topology.Ancestors:topology.Items;
@@ -492,7 +494,7 @@ public sealed partial class OcctViewport : ICadViewport
             {
                 if(entry.Geometry.BindingFingerprint!=exact.Fingerprint||exact.FullTopologyIndex>=map.Topology.Count||
                     exact.FullTopologyIndex>=entry.Geometry.BindingKinds.Length||entry.Geometry.BindingKinds[exact.FullTopologyIndex]!=map.Topology[exact.FullTopologyIndex].Kind)continue;
-                var parts=binding.GetSubShapes(exact.Kind==HistoryShapeKind.Edge?ShapeKind.Edge:ShapeKind.Face);
+                var parts=binding.GetSubShapes(exact.Kind==HistoryShapeKind.Edge?global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
                 try
                 {
                     foreach(var part in parts.Where(part=>RepairSnapshot.FindTopologyIndex(binding,part)==exact.FullTopologyIndex))
@@ -974,7 +976,7 @@ public sealed partial class OcctViewport : ICadViewport
                     using var map=RepairSnapshot.Create(binding);
                     int index=RepairSnapshot.FindTopologyIndex(binding,picked[0].Shape);
                     if(index<0)index=RepairSnapshot.FindTopologyPartnerIndex(binding,picked[0].Shape);
-                    var expected=datumKind==TopologyKind.Face?ShapeKind.Face:ShapeKind.Edge;
+                    var expected=datumKind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;
                     if(index>=0&&index<map.Topology.Count&&index<entry.Value.Geometry.BindingKinds.Length&&
                        map.Topology[index].Kind==expected&&entry.Value.Geometry.BindingKinds[index]==expected)
                         AssemblyDatumSelected?.Invoke(this,new(entry.Key.Item1,entry.Key.Item2,index,
@@ -1129,7 +1131,7 @@ public sealed partial class OcctViewport : ICadViewport
         public XdeContextResource? SourceContext {get;}
         public Shape Shape {get;}
         public string BindingFingerprint {get;private set;}="";
-        public ShapeKind[] BindingKinds {get;private set;}=[];
+        public global::OCCT.TopAbs_ShapeEnum[] BindingKinds {get;private set;}=[];
         public XdeLabel? Label {get;}
         public RigidTransform3d SourceLocationInverse {get;}=RigidTransform3d.Identity;
         public GeometryResource(GeometryAssetRef reference,IAssetStore assets,Func<XdeSourceRef,XdeContextResource> context)
@@ -1145,7 +1147,7 @@ public sealed partial class OcctViewport : ICadViewport
                     if(reference.SerializedReferences is not null||reference.SerializedOccurrences is not null)
                     {using var checkedBoundary=OcctGeometryBridge.ReadShape(reference,assets);}
                     SourceContext=context(source);Label=SourceContext.Document.GetLabel(source.DefinitionEntry);
-                    Shape=Label.Shape;using var location=Label.Location;using var t=location.ToTransform();
+                    Shape=Label.Shape;using var location=Label.Location;using var t=location.Transformation();
                     SourceLocationInverse=OcctGeometryBridge.FromNative(t).Inverse();
                 }
                 else Shape=OcctGeometryBridge.ReadShape(reference,assets);

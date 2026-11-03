@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 
 internal static class PresentationMetadataProbe
@@ -19,10 +21,10 @@ internal static class PresentationMetadataProbe
         {
             using var source=XdeDocument.Create();using var destination=XdeDocument.Create();using var shape=NativePrimitiveFixtures.CreateBox(2,3,4);XdeLabel root;
             using(var edit=source.BeginTransaction("Source")){root=source.AddShape(shape,"Source");root.SetPresentationColor(XdeColorChannel.General,new(.2,.3,.4));edit.Commit();}
-            using var sourceMap=new RepairDocumentSession(source,root);var marked=sourceMap.Source.Topology.First(t=>t.Kind==ShapeKind.Face);XdeLabel face;
+            using var sourceMap=new RepairDocumentSession(source,root);var marked=sourceMap.Source.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);XdeLabel face;
             using(var edit=source.BeginTransaction("Marked face"))
             {face=sourceMap.GetOrCreateSubshapeLabel(marked.Selection);face.SetPresentationColor(XdeColorChannel.Surface,new(1,0,0,.5));face.SetPresentationColor(XdeColorChannel.Curve,new(0,0,1));face.AddLayer("Cutting");face.VisualMaterial=new("Coating",new(1,0,0),.4,.6,new(0,0,0));edit.Commit();}
-            using var transform=reflected?GpTrsf.CreatePlaneMirror(0,0,0,0,0,1):GpTrsf.Create(9,-2,3,2,1,3,.4);
+            using var transform=reflected?global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(0,0,0,0,0,1):global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(9,-2,3,2,1,3,.4);
             using var moved=ShapeHistoryModeling.Transform(sourceMap.Source,transform);using var second=RepairSnapshot.Create(moved.RequireShape());
             using var joined=ShapeHistoryModeling.Compound([sourceMap.Source,second]);using var joinedMap=RepairSnapshot.Create(joined.RequireShape());
             var copySlot=moved.History.Single(h=>h.Source?.TopologyIndex==marked.Selection.Index&&h.Kind is LocalFeatureHistoryKind.Modified or LocalFeatureHistoryKind.Unchanged).ResultTopologyIndex;
@@ -53,7 +55,7 @@ internal static class PresentationMetadataProbe
         {
             using var source=XdeDocument.Create();using var destination=XdeDocument.Create();using var shape=NativePrimitiveFixtures.CreateBox(2,3,4);XdeLabel root,copied;
             using(var edit=source.BeginTransaction("Hidden root")){root=source.AddShape(shape,"Hidden");root.IsVisible=false;root.SetPresentationColor(XdeColorChannel.General,new(1,0,0));root.SetPresentationColor(XdeColorChannel.Surface,new(0,1,0));root.SetPresentationColor(XdeColorChannel.Curve,new(0,0,1));root.UpdateValidationPropertiesFromShape();root.Comment="Exclude";edit.Commit();}
-            using var transform=GpTrsf.CreatePlaneMirror(0,0,0,0,0,1);
+            using var transform=global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(0,0,0,0,0,1);
             using(var edit=destination.BeginTransaction("Transform presentation")){copied=destination.CopyTransformedDefinition(root,transform);edit.Commit();}
             Require(copied.GetPresentationColors()==root.GetPresentationColors(),"Normalization lost visibility or collapsed channels.");
             Require(!copied.ValidationProperties.HasAny&&copied.Comment is null,"Unproved validation/text copied.");

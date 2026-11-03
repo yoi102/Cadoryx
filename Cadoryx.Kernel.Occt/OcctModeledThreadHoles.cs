@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -24,7 +26,7 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
         var point=recipe.Frame.Apply(new(recipe.Position.X,recipe.Position.Y,0));
         var frame=new RigidTransform3d(point,recipe.Frame.Rotation*Quaterniond.FromAxisAngle(new(1,0,0),Math.PI));
         double height=ForwardThreadEnvelope(source,frame)+recipe.Thread!.PitchMm;
-        using var cylinderMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(recipe.Diameter/2,height);
+        using var cylinderMaker=new global::OCCT.BRepPrimAPI_MakeCylinder(recipe.Diameter/2,height);
         using var cylinder=cylinderMaker.Shape();
         using var transform=OcctGeometryBridge.ToNative(frame);using var located=cylinder.Transformed(transform);
         using var tool=OcctGeometryBridge.StoreShape(located,assets);

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -11,7 +13,7 @@ public sealed partial class OcctGeometryKernel
         token.ThrowIfCancellationRequested();
         var topology=shape.GetTopologySummary();var validation=shape.GetValidationReport(geometryChecks:true,exact:true);
         var interference=shape.GetSelfInterferenceReport();double volume=AuthoringMeasure(shape,InspectionPropertyKind.Volume);
-        if(shape.Kind!=ShapeKind.Solid||!validation.IsValid||!interference.IsClear||topology.UniqueCounts.SolidCount!=1||volume<=1e-9)
+        if(shape.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID||!validation.IsValid||!interference.IsClear||topology.UniqueCounts.SolidCount!=1||volume<=1e-9)
             throw new CadValidationException($"Face or solid offset authoring requires one exact valid solid without native self-interference. Kind={shape.Kind}; solids={topology.UniqueCounts.SolidCount}; exactValid={validation.IsValid}; selfClear={interference.IsClear}; volume={volume:R}.");
         token.ThrowIfCancellationRequested();
     }
@@ -19,7 +21,7 @@ public sealed partial class OcctGeometryKernel
     {
         foreach(var face in faces)
             if(face.AdapterVersion!=HistoryAdapterVersion||face.Fingerprint!=map.Fingerprint||
-                face.FullTopologyIndex>=map.Topology.Count||map.Topology[face.FullTopologyIndex].Kind!=ShapeKind.Face)
+                face.FullTopologyIndex>=map.Topology.Count||map.Topology[face.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
                 throw new CadValidationException("Selected face differs from its exact native source map. Reselect explicitly.");
     }
     private GeometryResult EvaluateShell(ShellRecipe recipe,IAssetStore assets,CancellationToken token)

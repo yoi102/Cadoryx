@@ -24,7 +24,7 @@ public sealed class RepetitionHistoryTests
             if(compound)
             {
                 using var a=NativePrimitiveFixtures.CreateBox(2,3,4);using var b=NativePrimitiveFixtures.CreateBox(1,2,3);
-                using var shift=GpTrsf.Create(0,8,0);using var placed=b.Transformed(shift);using var shape=NativeConstructionFixtures.CreateCompound([a,placed]);
+                using var shift=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(0,8,0);using var placed=b.Transformed(shift);using var shape=NativeConstructionFixtures.CreateCompound([a,placed]);
                 using var stored=OcctGeometryBridge.StoreShape(shape,Assets);
                 await Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Two solids"));
             }
@@ -42,7 +42,7 @@ public sealed class RepetitionHistoryTests
         internal ExactTopologySelection Pick(FeatureDefinition feature,HistoryShapeKind kind,int? index=null)
         {
             using var shape=OcctGeometryBridge.ReadShape(feature.Result,Assets);using var map=RepairSnapshot.Create(shape);
-            int slot=index??map.Topology.First(t=>t.Kind==(kind==HistoryShapeKind.Face?ShapeKind.Face:ShapeKind.Edge)).Selection.Index;
+            int slot=index??map.Topology.First(t=>t.Kind==(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)).Selection.Index;
             return new(Session.Snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,slot,kind,OcctGeometryKernel.HistoryAdapterVersion);
         }
         public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
@@ -65,10 +65,10 @@ public sealed class RepetitionHistoryTests
         Assert.Equal((compound?30:24)*recipe.Count,result.Result.VolumeMm3,6);
         using(var shape=OcctGeometryBridge.ReadShape(source.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
         {
-            var slots=map.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex).ToArray();
+            var slots=map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX).ToArray();
             foreach(var copyId in recipe.CopyIds)foreach(var slot in slots)
             {
-                var type=slot.Kind==ShapeKind.Face?HistoryShapeKind.Face:slot.Kind==ShapeKind.Edge?HistoryShapeKind.Edge:HistoryShapeKind.Vertex;
+                var type=slot.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?HistoryShapeKind.Face:slot.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?HistoryShapeKind.Edge:HistoryShapeKind.Vertex;
                 var row=Assert.Single(history.Entries,e=>e.CopyId==copyId&&e.SourceIndex==slot.Selection.Index);
                 Assert.False(row.PathAmbiguous);Assert.Equal(type,row.SourceKind);Assert.Equal(type,row.ResultKind);
                 Assert.Equal(HistoryResolutionStatus.Ambiguous,TopologyHistoryReduction.Resolve(history,slot.Selection.Index,type).Status);

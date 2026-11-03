@@ -7,7 +7,7 @@
     <InformationalVersion>1.0.0-d7-candidate.3</InformationalVersion>
   </PropertyGroup>
   <ItemGroup>
-    <AssemblyMetadata Include="OcctSharpPackageVersion" Value="8.0.1-preview.86" />
+    <AssemblyMetadata Include="OcctWrapperPackageVersion" Value="$(OcctWrapperVersion)" />
     <InternalsVisibleTo Include="Cadoryx.Tests" />
     <Reference Include="$(CandidatePayload)/Cadoryx.Db.dll;$(CandidatePayload)/Cadoryx.Kernel.Abstractions.dll;$(CandidatePayload)/OcctSharp*.dll"><Private>true</Private></Reference>
     <Compile Include="$(CandidateSource)/Cadoryx.Kernel.Occt/**/*.cs"

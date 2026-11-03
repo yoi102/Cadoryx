@@ -24,7 +24,7 @@ public sealed class M6SectionInterferenceTests
         var n=axis switch{0=>new Vector3d(1,0,0),1=>new(0,1,0),_=>Vector3d.UnitZ};
         using var result=await kernel.SectionAsync([Instance(box.Geometry,RigidTransform3d.Translate(100,200,300))],new(n,axis switch{0=>105,1=>210,_=>315}),assets);
         Assert.Equal(BodyKind.Wire,result.Geometry.Kind);using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);
-        var edges=shape.GetSubShapes(OcctSharp.ShapeKind.Edge);
+        var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         try{Assert.Equal(4,edges.Length);Assert.Equal(length,edges.Sum(e=>e.InspectProperties(OcctSharp.InspectionPropertyKind.Length).Mass),6);}
         finally{foreach(var edge in edges)edge.Dispose();}
     }
@@ -34,7 +34,7 @@ public sealed class M6SectionInterferenceTests
         using var box=await kernel.EvaluateAsync(new BoxRecipe(10,10,10,RigidTransform3d.Identity),assets);
         var rotation=Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/4);var normal=rotation.Rotate(Vector3d.UnitZ);
         using var result=await kernel.SectionAsync([Instance(box.Geometry,new(Vector3d.Zero,rotation))],new(normal,5),assets);
-        using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);var edges=shape.GetSubShapes(OcctSharp.ShapeKind.Edge);
+        using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         try{Assert.Equal(40,edges.Sum(e=>e.InspectProperties(OcctSharp.InspectionPropertyKind.Length).Mass),6);}
         finally{foreach(var edge in edges)edge.Dispose();}
     }

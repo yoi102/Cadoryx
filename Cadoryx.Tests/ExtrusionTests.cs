@@ -76,7 +76,7 @@ public class ExtrusionTests
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(DocumentSnapshot.Create("Exact face"),assets,kernel,new InlineSessionDispatcher());
         var box=new BoxRecipe(10,12,15,RigidTransform3d.Identity);await session.ExecuteAsync(new AddBodyCommand(box,"Limit"));var body=session.Snapshot.Bodies.Values.Single();var f=session.Snapshot.Features[body.Producer!.Value];
         using var shape=OcctGeometryBridge.ReadShape(f.Result,assets);using var map=RepairSnapshot.Create(shape);
-        var index=map.Topology.Single(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);return BoxTopology.Matches(face,box,TopologyKind.Face,BoxBoundary.ZMax);}).Selection.Index;
+        var index=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return BoxTopology.Matches(face,box,TopologyKind.Face,BoxBoundary.ZMax);}).Selection.Index;
         var selection=new ExactTopologySelection(session.Snapshot.Id,f.Id,f.Result.Revision,f.Result.AssetId,map.Fingerprint,index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
         var r=new ExtrudeRecipe(Square,0,RigidTransform3d.Translate(3,4,0),new(Termination:ExtrusionTermination.PlanarFace,LimitFace:selection,LimitGeometry:f.Result));
         var before=session.Snapshot;await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new AddExtrusionCommand(r with{Options=r.Options! with{LimitFace=selection with{Fingerprint=new string('0',64)}}},"Wrong",body.PartId)));Assert.Same(before,session.Snapshot);

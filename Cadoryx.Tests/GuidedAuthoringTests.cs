@@ -310,7 +310,7 @@ public class GuidedAuthoringTests
                 // This fixture selects its authored top rim; production never reuses this geometric lookup after an edit.
                 var picked=map.Topology.Single(t=>
                 {
-                    if(t.Kind!=ShapeKind.Edge)return false;using var edge=map.CopySubshape(t.Selection);var b=edge.GetBoundingBox();
+                    if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;using var edge=map.CopySubshape(t.Selection);var b=edge.GetBoundingBox();
                     return Math.Abs(b.Minimum.Z-(loft?5:10))<1e-5&&Math.Abs(b.Maximum.Z-(loft?5:10))<1e-5&&
                         (!loft||Math.Abs(b.Minimum.Y+2)<1e-5&&Math.Abs(b.Maximum.Y+2)<1e-5&&b.SizeX>3.99);
                 }).Selection;
@@ -373,11 +373,11 @@ public class GuidedAuthoringTests
             GeometryRecipe recipe=loft?Loft(Square(1),Square(2)):Straight();await session.ExecuteAsync(new AddBodyCommand(recipe,"Guided"));
             var f=session.Snapshot.Features.Values.Single();using var shape=OcctGeometryBridge.ReadShape(f.Result,assets);using var map=RepairSnapshot.Create(shape);
             var selections=new List<ExactTopologySelection>();
-            foreach(var kind in new[]{ShapeKind.Edge,ShapeKind.Face})
+            foreach(var kind in new[]{global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE})
             {
                 var picked=map.Topology.First(t=>t.Kind==kind).Selection;
                 var selection=new ExactTopologySelection(session.Snapshot.Id,f.Id,f.Result.Revision,f.Result.AssetId,map.Fingerprint,picked.Index,
-                    kind==ShapeKind.Edge?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
+                    kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
                 await kernel.ConfirmAsync(session.Snapshot,selection,assets);selections.Add(selection);
                 await Assert.ThrowsAsync<CadValidationException>(()=>kernel.ConfirmAsync(session.Snapshot,selection with{Fingerprint=new string('0',64)},assets));
             }

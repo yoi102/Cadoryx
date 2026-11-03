@@ -177,7 +177,7 @@ public sealed class CurveRegionRevolveTests
                 using(var loaded=await storage.LoadAsync(path,assets))Assert.True(SketchProfileReference.SameProfile(profile,((RevolveRecipe)loaded.Snapshot.Features[feature.Id].Recipe).Profile));
                 var step=files.PathFor("regions.step");await kernel.ExportAsync(after,assets,step);
                 using var exchanged=ShapeExchange.ReadStep(step);
-                var solids=exchanged.GetSubShapes(ShapeKind.Solid);
+                var solids=exchanged.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
                 try
                 {
                     Assert.Equal(island?2:1,solids.Length);

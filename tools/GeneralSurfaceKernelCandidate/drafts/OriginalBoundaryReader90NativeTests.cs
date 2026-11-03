@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt.SurfaceProof;
 using OcctSharp;
 using OcctSharp.CopiedCollections;

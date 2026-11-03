@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -12,7 +14,7 @@ public sealed partial class OcctGeometryKernel
             return threadExecutor is {} executor?executor.EvaluateAsync(recipe,assets,token).GetAwaiter().GetResult():EvaluateModeledThreadHole(recipe,assets,token);
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         using var source=RepairSnapshot.Create(shape);
-        if(source.Topology.Count(t=>t.Kind==ShapeKind.Solid)!=1)
+        if(source.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)
             throw new CadValidationException("A hole requires exactly one solid target.");
         var point=recipe.Frame.Apply(new(recipe.Position.X,recipe.Position.Y,0));
         var direction=recipe.Frame.Rotation.Rotate(new(0,0,-1));
@@ -27,7 +29,7 @@ public sealed partial class OcctGeometryKernel
                 if(!operation.Diagnostics.AlgorithmDone)throw new CadValidationException("Hole did not complete. Check entry, direction and blind depth.");
                 var result=operation.RequireShape();
                 using var check=RepairSnapshot.Create(result);
-                if(check.Topology.Count(t=>t.Kind==ShapeKind.Solid)!=1)throw new CadValidationException("A hole must leave exactly one solid.");
+                if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("A hole must leave exactly one solid.");
                 using var targetShape=target.CopyShape();
                 double before=targetShape.InspectProperties(InspectionPropertyKind.Volume).Mass,after=result.InspectProperties(InspectionPropertyKind.Volume).Mass;
                 if(!double.IsFinite(after)||after<=1e-9||before-after<=Math.Max(1e-9,before*1e-12))
@@ -42,7 +44,7 @@ public sealed partial class OcctGeometryKernel
                     foreach(double x in new[]{box.Minimum.X,box.Maximum.X})foreach(double y in new[]{box.Minimum.Y,box.Maximum.Y})foreach(double z in new[]{box.Minimum.Z,box.Maximum.Z})
                         height=Math.Max(height,(new Vector3d(x,y,z)-point).Length+1);
                 }
-                using var cylinderMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(radius,height);
+                using var cylinderMaker=new global::OCCT.BRepPrimAPI_MakeCylinder(radius,height);
                 using var cylinder=cylinderMaker.Shape();
                 using var transform=OcctGeometryBridge.ToNative(new(point,drillingRotation));using var cutter=cylinder.Transformed(transform);
                 using var common=targetShape.Common(cutter);double expected=Math.Abs(common.InspectProperties(InspectionPropertyKind.Volume).Mass);

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text.Json;
@@ -205,7 +207,7 @@ public sealed class SerializedOccurrenceConsumerTests
         using var map=RepairSnapshot.Create(shape);
         var item=Assert.Single(map.Topology,t=>
         {
-            if(t.Kind!=(kind==HistoryShapeKind.Face?ShapeKind.Face:ShapeKind.Edge))return false;
+            if(t.Kind!=(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))return false;
             using var member=map.CopySubshape(t.Selection);return predicate(member);
         });
         return new(snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,kind,OcctGeometryKernel.HistoryAdapterVersion);

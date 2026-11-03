@@ -39,7 +39,7 @@ public sealed class IsolatedMetricThreadTests(Xunit.Abstractions.ITestOutputHelp
         using var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var map=RepairSnapshot.Create(shape);
         var tooth=map.Topology.First(t=>
         {
-            if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);
+            if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);
             return face.GetFaceSurfaceSnapshot().SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Cylinder);
         });
         var selected=await f.Kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,

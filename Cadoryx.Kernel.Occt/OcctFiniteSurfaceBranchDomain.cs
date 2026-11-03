@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using OcctSharp;
 
@@ -27,7 +29,7 @@ public sealed partial class OcctGeometryKernel
         CadGuard.Finite(width,depth,height,minimumZ);
         if(width<=0||depth<=0||height<=0)
             throw new CadValidationException("The exact branch domain has degenerate bounds.");
-        using var localBoxMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(width,depth,height);
+        using var localBoxMaker=new global::OCCT.BRepPrimAPI_MakeBox(width,depth,height);
         using var localBox=localBoxMaker.Shape();
         using var placement=OcctGeometryBridge.ToNative(proof.Frame*
             RigidTransform3d.Translate(bounds.Min.X-margin,bounds.Min.Y-margin,minimumZ));

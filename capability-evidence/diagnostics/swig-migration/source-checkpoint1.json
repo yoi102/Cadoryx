@@ -1,0 +1,42 @@
+{
+  "state": "BULK_SWIG_SOURCE_MIGRATION_IN_PROGRESS_NOT_BUILDABLE",
+  "runId": "swig-migration-001",
+  "sourceInventory": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\before.json",
+    "sha256": "97D21AF54D8917F0A2070F3E3985C91541EB8EB8CB3B439C2CFD499689B52621"
+  },
+  "sourcePreimages": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\before-authoring.zip",
+    "sha256": "EB59E193622772C43BFBD3A5F25EA7A324ABFD23E736B5E9AD90EB143D115656"
+  },
+  "foundationBatch": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\foundation-batch.json",
+    "sha256": "553C4EFE4F8C2AF4F01F932D65CCC04CAF5A06461EA8F118904EF0B3E7CEAC03"
+  },
+  "topologyValueBatch": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\topology-values-batch.json",
+    "sha256": "5E1563D045FB46D68F1A7F2D291339AECA96D3F6BEAA80BE6DAF133213833E0B"
+  },
+  "localRecord": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\swig-migration-001\\source-checkpoint1.json",
+    "sha256": "718D8DF159DC257BB5736DF6C10AE340E990FE020A7A160963256598DD46A8BA"
+  },
+  "cleanup": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\swig-migration-001\\checkpoint1-cleanup.json",
+    "sha256": "C062143A74347036E5FB4BD362AF29E3C40C037E4CBEA725E0211DFE7B2465F8"
+  },
+  "importantPending": [
+    "Remaining copied types and typed casts",
+    "Complete original span/moment integration",
+    "History/occurrence/reference storage proofs",
+    "XDE exchange and style/units/PMI",
+    "AIS/viewer and mesh",
+    "All tools,workers and runtime ABI manifests",
+    "Receiving actual local SWIG packages"
+  ],
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "native": "NOT RUN",
+  "migrationComplete": false
+}

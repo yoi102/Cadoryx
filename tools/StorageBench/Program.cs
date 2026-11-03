@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -35,7 +37,7 @@ try
                 for(int i=0;i<8000;i++)
                 {
                     using var box=NativePrimitiveFixtures.CreateBox(10+(i%7)*0.1,20,30);
-                    using var transform=GpTrsf.Create((i%100)*15,(i/100)*25,0,0,0,1,0);
+                    using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation((i%100)*15,(i/100)*25,0,0,0,1,0);
                     boxes.Add(box.Transformed(transform));
                 }
                 using var compound=NativeConstructionFixtures.CreateCompound(boxes);

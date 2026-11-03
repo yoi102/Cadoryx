@@ -10,9 +10,9 @@
     <Reference Include="$(CandidatePayload)/Cadoryx.ViewModels.dll;$(CandidatePayload)/Cadoryx.ViewModels.Services.dll;$(CandidatePayload)/Cadoryx.CommandLine.dll;$(CandidatePayload)/Cadoryx.Agent.dll;$(CandidatePayload)/Cadoryx.AI.Contracts.dll;$(CandidatePayload)/CommunityToolkit.Mvvm.dll" />
     <ProjectReference Include="Kernel.csproj" />
     <Reference Include="$(CandidatePayload)/Cadoryx.Db.dll;$(CandidatePayload)/Cadoryx.Commands.dll;$(CandidatePayload)/Cadoryx.Editor.dll;$(CandidatePayload)/Cadoryx.IO.dll;$(CandidatePayload)/Cadoryx.Sketching.dll;$(CandidatePayload)/Cadoryx.Lang.dll;$(CandidatePayload)/MathNet.Numerics.dll;$(CandidatePayload)/MessagePack.dll;$(CandidatePayload)/MessagePack.Annotations.dll;$(CandidatePayload)/Microsoft.NET.StringTools.dll" />
-    <PackageReference Include="OcctSharp" Version="[8.0.1-preview.88]" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
   </ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

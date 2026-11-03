@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -13,7 +15,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             foreach(var feature in snapshot.Features.Values.Where(f=>!f.IsStale&&!f.IsSuppressed&&f.Result.Kind!=BodyKind.Empty))
             {
                 using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
-                foreach(var item in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+                foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     token.ThrowIfCancellationRequested();using var face=map.CopySubshape(item.Selection);
                     var type=face.GetFaceSurfaceSnapshot().SurfaceType;
@@ -121,7 +123,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                     throw new CadValidationException("Finite surface extrusion did not change nested material in the authored operation.");
                 using var delta=options.Operation==ExtrusionOperation.Fuse?result.Cut(source):source.Cut(result);
                 double length=limitBounds.Max.Z+Math.Max(1,limitBounds.Max.Z*.01);
-                using var vector=GpVec.Create(direction.X*length,direction.Y*length,direction.Z*length);
+                using var vector=new global::OCCT.gp_Vec(direction.X*length,direction.Y*length,direction.Z*length);
                 using var envelope=profile.Extrude(vector);
                 using var outside=delta.Cut(envelope);
                 if(FiniteSurfaceMeasure(outside,InspectionPropertyKind.Volume)>volumeTolerance)
@@ -213,7 +215,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     }
     private static double FiniteSurfaceMeasure(Shape shape,InspectionPropertyKind property)
     {
-        var parts=shape.GetSubShapes(property==InspectionPropertyKind.Area?ShapeKind.Face:ShapeKind.Solid);
+        var parts=shape.GetSubShapes(property==InspectionPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         try{return parts.Sum(p=>Math.Abs(p.InspectAdaptiveProperties(property,1e-11).Properties.Mass));}
         finally{foreach(var part in parts)part.Dispose();}
     }

@@ -14,7 +14,7 @@ internal static class NativeThreadBoundaryProbe
             try
             {
                 using var block=NativePrimitiveFixtures.CreateBox(40,40,height);
-                using var frame=GpTrsf.Create(12,20,down?height:0,1,0,0,down?Math.PI:0);
+                using var frame=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(12,20,down?height:0,1,0,0,down?Math.PI:0);
                 using var bore=NativePrimitiveFixtures.CreateCylinder(pilot/2,height);
                 using var locatedBore=bore.Transformed(frame);
                 using var drilled=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[locatedBore],new(){NonDestructive=true,RunParallel=false});

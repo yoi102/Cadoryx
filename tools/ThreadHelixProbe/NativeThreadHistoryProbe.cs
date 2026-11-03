@@ -11,7 +11,7 @@ internal static class NativeThreadHistoryProbe
         {
             var(nominal,pitch,pilot,hand)=size;double height=8*pitch;
             using var block=NativePrimitiveFixtures.CreateBox(40,40,height);
-            using var frame=GpTrsf.Create(12,20,height,1,0,0,Math.PI);
+            using var frame=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(12,20,height,1,0,0,Math.PI);
             using var baseMap=RepairSnapshot.Create(block);
             using var bore=NativePrimitiveFixtures.CreateCylinder(pilot/2,height+pitch);
             using var locatedBore=bore.Transformed(frame);using var boreMap=RepairSnapshot.Create(locatedBore);

@@ -25,7 +25,7 @@ public sealed partial class IndependentAuthoringGraphTests
         using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
         var item=map.Topology.Single(t=>
         {
-            if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);var b=face.GetBoundingBox();
+            if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var b=face.GetBoundingBox();
             return top?Math.Abs(b.Minimum.Z-15)<1e-5&&Math.Abs(b.Maximum.Z-15)<1e-5:
                 Math.Abs(b.Minimum.X)<1e-5&&Math.Abs(b.Maximum.X)<1e-5;
         });

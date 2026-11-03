@@ -1,0 +1,17 @@
+<Project>
+  <!-- Local SWIG package identities. Sources are migrated as one batch before restore/build. -->
+  <ItemGroup>
+    <PackageReference Include="OCCT.Wrapper.Foundation" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.Geometry" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.Topology" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.Modeling" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.Mesh" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.OCAF" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.XDE" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.STEP" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.IGES" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.STL" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.Visualization" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.Rendering" Version="[$(OcctWrapperVersion)]" />
+  </ItemGroup>
+</Project>

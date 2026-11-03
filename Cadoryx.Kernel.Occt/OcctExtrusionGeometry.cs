@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -15,7 +17,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             {
                 if(body.Producer is not {} id||!document.Features.TryGetValue(id,out var feature)||feature.IsStale||feature.IsSuppressed)continue;
                 using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
-                foreach(var item in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+                foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     token.ThrowIfCancellationRequested();using var face=map.CopySubshape(item.Selection);
                     if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Plane)continue;
@@ -34,7 +36,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
         if(source is not null)
         {
             using var map=RepairSnapshot.Create(source);
-            if(map.Topology.Count(t=>t.Kind==ShapeKind.Solid)!=1)
+            if(map.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)
                 throw new CadValidationException("Select exactly one solid target for extrusion.");
         }
         if(options.Termination==ExtrusionTermination.FiniteSurface)return options.Operation==ExtrusionOperation.NewBody?
@@ -45,7 +47,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             using var shape=OcctGeometryBridge.ReadShape(options.LimitGeometry!,assets);
             using var map=RepairSnapshot.Create(shape);
             if(selection.AdapterVersion!=HistoryAdapterVersion||selection.Fingerprint!=map.Fingerprint||
-                selection.FullTopologyIndex>=map.Topology.Count||map.Topology[selection.FullTopologyIndex].Kind!=ShapeKind.Face)
+                selection.FullTopologyIndex>=map.Topology.Count||map.Topology[selection.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
                 throw new CadValidationException("The selected limit face changed. Reselect it explicitly.");
             using var face=map.CopySubshape(map.Select(selection.FullTopologyIndex));
             var surface=face.GetFaceSurfaceSnapshot();
@@ -106,11 +108,11 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             token.ThrowIfCancellationRequested();var effective=clipped??tool;
             using var result=options.Operation switch{ExtrusionOperation.Fuse=>source!.Fuse(effective),ExtrusionOperation.Cut=>source!.Cut(effective),_=>effective.Clone()};
             using var check=RepairSnapshot.Create(result);
-            if(check.Topology.All(t=>t.Kind!=ShapeKind.Solid))throw new CadValidationException("Extrusion must leave valid solid material.");
+            if(check.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))throw new CadValidationException("Extrusion must leave valid solid material.");
             double after=result.InspectProperties(InspectionPropertyKind.Volume).Mass;
             if(source is not null)
             {
-                if(check.Topology.Count(t=>t.Kind==ShapeKind.Solid)!=1)throw new CadValidationException("Extrusion must leave exactly one target solid.");
+                if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Extrusion must leave exactly one target solid.");
                 double before=source.InspectProperties(InspectionPropertyKind.Volume).Mass;
                 double change=options.Operation==ExtrusionOperation.Cut?before-after:after-before;
                 if(change<=Math.Max(1e-9,before*1e-12))throw new CadValidationException("Extrusion did not change the target material.");
@@ -133,7 +135,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
     {
         var points=Corners(tool).Select(plane.Inverse().Apply).ToArray();
         double minX=points.Min(p=>p.X)-1,minY=points.Min(p=>p.Y)-1;
-        using var boxMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(points.Max(p=>p.X)-minX+1,points.Max(p=>p.Y)-minY+1,Math.Max(1,points.Max(p=>p.Z)+1));
+        using var boxMaker=new global::OCCT.BRepPrimAPI_MakeBox(points.Max(p=>p.X)-minX+1,points.Max(p=>p.Y)-minY+1,Math.Max(1,points.Max(p=>p.Z)+1));
         using var box=boxMaker.Shape();
         using var transform=OcctGeometryBridge.ToNative(plane*RigidTransform3d.Translate(minX,minY,0));
         return box.Transformed(transform);
@@ -145,7 +147,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
     }
     private static double FaceArea(Shape shape)
     {
-        var faces=shape.GetSubShapes(ShapeKind.Face);
+        var faces=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         try{return faces.Sum(f=>f.InspectProperties(InspectionPropertyKind.Area).Mass);}
         finally{foreach(var face in faces)face.Dispose();}
     }

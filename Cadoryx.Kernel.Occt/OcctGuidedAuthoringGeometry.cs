@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using Cadoryx.Db;
@@ -50,7 +52,7 @@ public sealed partial class OcctGeometryKernel
     }
     private static double AuthoringMeasure(Shape shape,InspectionPropertyKind property)
     {
-        var parts=shape.GetSubShapes(property==InspectionPropertyKind.Area?ShapeKind.Face:ShapeKind.Solid);
+        var parts=shape.GetSubShapes(property==InspectionPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         try{return parts.Sum(p=>Math.Abs(p.InspectProperties(property).Mass));}
         finally{foreach(var part in parts)part.Dispose();}
     }
@@ -76,7 +78,7 @@ public sealed partial class OcctGeometryKernel
         using var face=OcctSketchProfileGeometry.CreateFace(profile,false);RequireClear(face,token);
         if(profile.BoundaryCurves.Any(c=>c.Expression is not null))
             return AuthoringPlaced(GuidedExpressionChain(profile.BoundaryCurves,true).BuildWire(SketchPlane.XY),frame);
-        var wires=face.GetSubShapes(ShapeKind.Wire);
+        var wires=face.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);
         try
         {
             if(wires.Length!=1)throw new CadValidationException("A channel requires exactly one section boundary.");
@@ -145,7 +147,7 @@ public sealed partial class OcctGeometryKernel
             {
                 // A fixed section swept along one proven line is exactly a prism.
                 // Use the authored world displacement, including any permitted obliqueness.
-                using var direction=GpVec.Create(delta.X,delta.Y,delta.Z);
+                using var direction=new global::OCCT.gp_Vec(delta.X,delta.Y,delta.Z);
                 if(recipe.Output==GuidedOutput.Sheet)
                 {using var sheet=wire.Extrude(direction);recorder?.Record(GuidedModelingOperation.Prism,scope,null,null,[wire],sheet);return CheckedBoundary(sheet);}
                 using var face=AuthoringPlaced(OcctSketchProfileGeometry.CreateFace(p,false,canonicalExpressions:true),recipe.Section.Placement);
@@ -187,16 +189,16 @@ public sealed partial class OcctGeometryKernel
                     IReadOnlyList<Shape> construction108_1Inputs=pieces;
                     ArgumentNullException.ThrowIfNull(construction108_1Inputs);
                     if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_1Value=TopoDSCompound.Create();
-                    using var construction108_1Builder=TopoDSBuilder.Create();
+                    using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+                    using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
                     construction108_1Builder.MakeCompound(construction108_1Value);
-                    using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                    using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
                     foreach(var construction108_1Child in construction108_1Inputs)
                     {
                         if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
-                    var composed=construction108_1Value.ToShape();
+                    var composed=new global::OCCT.TopoDS_Shape(construction108_1Value);
                     construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                     try{RequireOutput(composed,recipe.Output,token);recorder?.Record(GuidedModelingOperation.Compound,"sweep-islands",null,null,pieces,composed);return composed;}catch{composed.Dispose();throw;}
                 }
@@ -288,31 +290,31 @@ public sealed partial class OcctGeometryKernel
                     IReadOnlyList<Shape> construction108_2Inputs=faces;
                     ArgumentNullException.ThrowIfNull(construction108_2Inputs);
                     if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_2Value=TopoDSCompound.Create();
-                    using var construction108_2Builder=TopoDSBuilder.Create();
+                    using var construction108_2Value=new global::OCCT.TopoDS_Compound();
+                    using var construction108_2Builder=new global::OCCT.TopoDS_Builder();
                     construction108_2Builder.MakeCompound(construction108_2Value);
-                    using var construction108_2Alias=construction108_2Value.AsTopoDSShape();
+                    using var construction108_2Alias=new global::OCCT.TopoDS_Shape(construction108_2Value);
                     foreach(var construction108_2Child in construction108_2Inputs)
                     {
                         if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                         construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
                     }
-                    using var filledSections=construction108_2Value.ToShape();
+                    using var filledSections=new global::OCCT.TopoDS_Shape(construction108_2Value);
                     construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
                     RequireClear(filledSections,token);
                     IReadOnlyList<Shape> construction108_3Inputs=wires;
                     ArgumentNullException.ThrowIfNull(construction108_3Inputs);
                     if(construction108_3Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_3Value=TopoDSCompound.Create();
-                    using var construction108_3Builder=TopoDSBuilder.Create();
+                    using var construction108_3Value=new global::OCCT.TopoDS_Compound();
+                    using var construction108_3Builder=new global::OCCT.TopoDS_Builder();
                     construction108_3Builder.MakeCompound(construction108_3Value);
-                    using var construction108_3Alias=construction108_3Value.AsTopoDSShape();
+                    using var construction108_3Alias=new global::OCCT.TopoDS_Shape(construction108_3Value);
                     foreach(var construction108_3Child in construction108_3Inputs)
                     {
                         if(construction108_3Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                         construction108_3Builder.Add(construction108_3Alias,construction108_3Child);
                     }
-                    using var input=construction108_3Value.ToShape();
+                    using var input=new global::OCCT.TopoDS_Shape(construction108_3Value);
                     construction108_3Alias.Dispose();construction108_3Value.Dispose();construction108_3Builder.Dispose();
                     RequireClear(input,token);
                     if(IsPrismLoftChannel(recipe,channel))
@@ -320,7 +322,7 @@ public sealed partial class OcctGeometryKernel
                         // Equal directed profiles in equally oriented planes have exact
                         // straight rulings. Avoid rebuilding their offset curves as splines.
                         var delta=recipe.Stations[1].Translation-recipe.Stations[0].Translation;
-                        using var direction=GpVec.Create(delta.X,delta.Y,delta.Z);
+                        using var direction=new global::OCCT.gp_Vec(delta.X,delta.Y,delta.Z);
                         using var face=recipe.Output==GuidedOutput.Solid?
                             AuthoringPlaced(OcctSketchProfileGeometry.CreateFace(channel.Profiles[0],false,canonicalExpressions:true),recipe.Stations[0]):null;
                         using var prism=(face??wires[0]).Extrude(direction);RequireOutput(prism,recipe.Output,token);
@@ -356,16 +358,16 @@ public sealed partial class OcctGeometryKernel
                     IReadOnlyList<Shape> construction108_4Inputs=[built[siblings[i].Id],built[siblings[j].Id]];
                     ArgumentNullException.ThrowIfNull(construction108_4Inputs);
                     if(construction108_4Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_4Value=TopoDSCompound.Create();
-                    using var construction108_4Builder=TopoDSBuilder.Create();
+                    using var construction108_4Value=new global::OCCT.TopoDS_Compound();
+                    using var construction108_4Builder=new global::OCCT.TopoDS_Builder();
                     construction108_4Builder.MakeCompound(construction108_4Value);
-                    using var construction108_4Alias=construction108_4Value.AsTopoDSShape();
+                    using var construction108_4Alias=new global::OCCT.TopoDS_Shape(construction108_4Value);
                     foreach(var construction108_4Child in construction108_4Inputs)
                     {
                         if(construction108_4Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                         construction108_4Builder.Add(construction108_4Alias,construction108_4Child);
                     }
-                    using var pair=construction108_4Value.ToShape();
+                    using var pair=new global::OCCT.TopoDS_Shape(construction108_4Value);
                     construction108_4Alias.Dispose();construction108_4Value.Dispose();construction108_4Builder.Dispose();
                     RequireClear(pair,token);
                 }

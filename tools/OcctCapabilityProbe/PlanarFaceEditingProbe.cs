@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -27,7 +29,7 @@ internal static class PlanarFaceEditingProbe
         {
             using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1));using var source=box.Cut(tool);using var before=RepairSnapshot.Create(source);
             using var top=before.CopySubshape(Select(before,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
-            var wires=top.GetSubShapes(ShapeKind.Wire);try{Require(wires.Length==2,"Fixture must retain the outer and inner native wire.");}finally{foreach(var wire in wires)wire.Dispose();}
+            var wires=top.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);try{Require(wires.Length==2,"Fixture must retain the outer and inner native wire.");}finally{foreach(var wire in wires)wire.Dispose();}
             using var result=distance>0?FeatureModeling.AddBoss(source,top,new(0,0,distance),Options):FeatureModeling.CutPocket(source,top,new(0,0,distance),Options);
             Check(result);Near(Volume(result.RequireShape()),(120-4*Math.PI)*(15+distance));Roundtrip(result.RequireShape(),folder,$"perforated-{distance}");
             using var after=RepairSnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Perforated source mutated.");
@@ -36,7 +38,7 @@ internal static class PlanarFaceEditingProbe
         foreach(bool copied in new[]{false,true})Probe($"defeature-through-bore-{(copied?"independent-copy-rejected":"exact-native-member")}",()=>
         {
             using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1));using var source=box.Cut(tool);using var before=RepairSnapshot.Create(source);
-            Shape[] faces=source.GetSubShapes(ShapeKind.Face);
+            Shape[] faces=source.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             try
             {
                 using var copy=before.CopySubshape(Select(before,s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder));
@@ -61,11 +63,11 @@ internal static class PlanarFaceEditingProbe
         {
             using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
             using var top=source.CopySubshape(Select(source,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
-            using var vector=GpVec.Create(0,0,-2);using var prism=top.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
+            using var vector=new global::OCCT.gp_Vec(0,0,-2);using var prism=top.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
             using var result=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[source,tool]);var shape=result.RequireShape();
             Require(shape.GetTopologySummary().UniqueCounts.SolidCount==1&&shape.GetValidationReport(true,true).IsValid&&shape.GetSelfInterferenceReport().IsClear,"Owned face Boolean invalid.");Near(Volume(shape),1560);
             var rows=result.History.Where(h=>h.Source?.ArgumentIndex==0).ToArray();
-            foreach(var item in source.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex))
+            foreach(var item in source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
                 Require(rows.Any(h=>h.Source is {} s&&s.PlanId==result.PlanId&&s.TopologyIndex==item.Selection.Index&&s.Kind==item.Kind),"Full-map native source slot missing.");
             Roundtrip(shape,folder,"owned-full-map");using var again=RepairSnapshot.Create(box);Require(source.Fingerprint==again.Fingerprint,"Owned source mutated.");
             return new{volume=Volume(shape),sourceHistoryRows=rows.Length,fullMapVerified=true,derivedToolArguments=1};
@@ -77,7 +79,7 @@ internal static class PlanarFaceEditingProbe
         Console.WriteLine("PLANAR_FACE_EDITING_PROBE_COMPLETE passed="+passed);return passed?0:1;
     }
     private static RepairSelection Select(RepairSnapshot source,Func<Shape,bool> predicate)
-    {foreach(var t in source.Topology.Where(t=>t.Kind==ShapeKind.Face)){using var face=source.CopySubshape(t.Selection);if(predicate(face))return t.Selection;}throw new InvalidOperationException("Explicit fixture face missing.");}
+    {foreach(var t in source.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)){using var face=source.CopySubshape(t.Selection);if(predicate(face))return t.Selection;}throw new InvalidOperationException("Explicit fixture face missing.");}
     private static void Check(FeatureOperationResult result)
     {Require(result.Diagnostics.Succeeded,result.Diagnostics.StageMessage);var shape=result.RequireShape();Require(shape.GetTopologySummary().UniqueCounts.SolidCount==1&&shape.GetValidationReport(true,true).IsValid&&shape.GetSelfInterferenceReport().IsClear,"Result is not one valid, interference-free solid.");}
     private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass);

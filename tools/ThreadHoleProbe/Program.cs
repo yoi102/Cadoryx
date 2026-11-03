@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -15,13 +17,13 @@ foreach(bool through in new[]{false,true})
 {
     var(nominal,pitch,pilot)=size;using var block=NativePrimitiveFixtures.CreateBox(40,40,20);
     double bottom=through?-1:12,depth=through?22:9;
-    using var cylinder=NativePrimitiveFixtures.CreateCylinder(pilot/2,depth);using var placement=GpTrsf.Create(10,10,bottom);
+    using var cylinder=NativePrimitiveFixtures.CreateCylinder(pilot/2,depth);using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(10,10,bottom);
     using var cutter=cylinder.Transformed(placement);using var cut=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[cutter],new(){NonDestructive=true,RunParallel=false});
     var shape=cut.RequireShape();if(!shape.IsValid)throw new InvalidOperationException("Invalid pilot-hole solid.");
     double volume=shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass;
     Near(volume,32000-Math.PI*pilot*pilot/4*(through?20:8),"Independent analytic removed cylinder volume");
     using var map=RepairSnapshot.Create(shape);var wall=map.Topology.Single(t=>
-    {if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
+    {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
     var proof=NativeHoleInspector.Inspect(shape,wall.Selection.Index,default);
     Near(proof.Diameter,pilot,"Native pilot diameter");Near(proof.Depth,through?20:8,"Native drilled depth");
     Near(proof.Entry.X,10,"Entry X");Near(proof.Entry.Y,10,"Entry Y");Near(proof.Entry.Z,20,"Entry Z");

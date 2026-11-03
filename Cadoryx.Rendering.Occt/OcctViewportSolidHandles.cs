@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using OcctSharp;
@@ -29,7 +31,7 @@ public sealed partial class OcctViewport
         {
             foreach(var handle in handles)
             {
-                using var shapeMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeSphere.Create(Math.Clamp(8/PixelsPerMillimeter(handle.WorldPoint),0.5,8));
+                using var shapeMaker=new global::OCCT.BRepPrimAPI_MakeSphere(Math.Clamp(8/PixelsPerMillimeter(handle.WorldPoint),0.5,8));
                 var shape=shapeMaker.Shape();
                 ViewerPresentation? presentation=null;
                 try
@@ -40,7 +42,7 @@ public sealed partial class OcctViewport
                     presentation.SetTransform(transform);
                     presentation.SetColor(new(1,0.58,0.08));
                     presentation.SetOverlay(true);
-                    presentation.SetSelectionKind(ShapeKind.Edge); // Sphere has no edges; model picking stays intact.
+                    presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE); // Sphere has no edges; model picking stays intact.
                 }
                 catch{presentation?.Dispose();shape.Dispose();throw;}
                 solidHandles.Add((handle,shape,presentation));

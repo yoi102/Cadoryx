@@ -28,7 +28,7 @@ public sealed class HolePatternTests
         using(var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets))
         using(var map=RepairSnapshot.Create(shape))
         {
-            Assert.Single(map.Topology,t=>t.Kind==ShapeKind.Solid);Assert.True(shape.GetValidationReport(true,true).IsValid);
+            Assert.Single(map.Topology,t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);Assert.True(shape.GetValidationReport(true,true).IsValid);
             Assert.True(shape.GetSelfInterferenceReport().IsClear);
             if(!include)
             {

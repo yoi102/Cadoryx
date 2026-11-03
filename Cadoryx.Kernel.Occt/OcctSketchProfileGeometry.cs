@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using OcctSharp;
 
@@ -75,17 +77,17 @@ public static class OcctSketchProfileGeometry
         if(profile.Circle is {} circle)
         {
             var axis=OcctSharp.ValueOperations.Axis2Operations.Create(new OcctSharp.Point3d(circle.Center.X,circle.Center.Y,0),new OcctSharp.Values.Direction3d(0,0,1));
-            using var edgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(new OcctSharp.Values.Circle3d(axis,circle.Radius));
+            using var edgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(new OcctSharp.Values.Circle3d(axis,circle.Radius));
             using var edge=edgeMaker.Edge();
-            using var circleWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeWire.Create(edge);
+            using var circleWireMaker=new global::OCCT.BRepBuilderAPI_MakeWire(edge);
             using var circleWire=circleWireMaker.Wire();
-            using var circleFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(circleWire,false);
+            using var circleFaceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(circleWire,false);
             return circleFaceMaker.Face();
         }
-        using var profileWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+        using var profileWireMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
         foreach(var point in profile.Points)profileWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,0));
         profileWireMaker.Close();using var wire=profileWireMaker.Wire();
-        using var profileFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
+        using var profileFaceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
         return profileFaceMaker.Face();
     }
 }

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 using OcctSharp.OwnedValues;
 using Xunit;
@@ -9,16 +11,16 @@ public sealed class NativeTopologyMigrationSemanticsTests
     [Fact]
     public void FaceFixturePreservesLegacyFalsePlaneFlagForCylindricalBoundary()
     {
-        using var cylinder = BRepPrimAPIMakeCylinder.Create(2, 4);
+        using var cylinder = new global::OCCT.BRepPrimAPI_MakeCylinder(2, 4);
         using var solid = cylinder.Shape();
-        var wires = solid.GetSubShapes(ShapeKind.Wire);
+        var wires = solid.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);
         bool witnessedNonPlanarBoundary = false;
         try
         {
             foreach (var wire in wires)
             {
-                using var native = BRepBuilderAPIMakeFace.Create(wire, false);
-                using var planeOnly = BRepBuilderAPIMakeFace.Create(wire, true);
+                using var native = new global::OCCT.BRepBuilderAPI_MakeFace(wire, false);
+                using var planeOnly = new global::OCCT.BRepBuilderAPI_MakeFace(wire, true);
                 if (!native.IsDone() || planeOnly.IsDone()) continue;
 
                 witnessedNonPlanarBoundary = true;

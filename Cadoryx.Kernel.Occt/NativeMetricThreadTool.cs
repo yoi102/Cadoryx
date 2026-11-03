@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
@@ -34,7 +36,7 @@ internal static class NativeMetricThreadTool
         var uv=SketchCurve2d.Segment(new(0,-pitch),new(hand*Math.Tau*span/pitch,length+pitch));
         using var edge=SurfaceModeling.LiftCurve(support,uv,build3d:true,tolerance:1e-7);
         using var spine=SurfaceModeling.CreateWire(support,[edge],1e-7);
-        using var sectionMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+        using var sectionMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
         sectionMaker.Add(new OcctSharp.Point3d(inner,0,-pitch-halfInner));
         sectionMaker.Add(new OcctSharp.Point3d(major,0,-pitch-halfRoot));
         sectionMaker.Add(new OcctSharp.Point3d(major,0,-pitch+halfRoot));
@@ -51,7 +53,7 @@ internal static class NativeMetricThreadTool
         if(!swept.IsValid||swept.GetTopologySummary().UniqueCounts.SolidCount!=1)
             throw new InvalidOperationException("Native thread sweep must be one valid solid.");
         token.ThrowIfCancellationRequested();
-        using var envelopeMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(major+.1*pitch,length);
+        using var envelopeMaker=new global::OCCT.BRepPrimAPI_MakeCylinder(major+.1*pitch,length);
         using var envelope=envelopeMaker.Shape();
         using var clipped=FeatureModeling.Boolean(FeatureBooleanOperation.Common,[swept],[envelope],new(){NonDestructive=true,RunParallel=false});
         var tool=clipped.RequireShape();var topology=tool.GetTopologySummary();

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Text.Json;
 using OcctSharp;
 
@@ -31,7 +33,7 @@ internal static class ManufacturingHoleProbe
     {
         if(!shape.IsValid||shape.GetTopologySummary().UniqueCounts.SolidCount!=1||shape.InspectProperties(InspectionPropertyKind.Volume).Mass<=0)
             throw new InvalidOperationException("Hole recognition requires one positively oriented valid solid.");
-        using var before=RepairSnapshot.Create(shape);using var adjacency=shape.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+        using var before=RepairSnapshot.Create(shape);using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         var faces=adjacency.Ancestors.Select(f=>RepairSnapshot.FindTopologyIndex(shape,f)).ToArray();
         var edges=adjacency.Items.Select(e=>RepairSnapshot.FindTopologyIndex(shape,e)).ToArray();
         if(faces.Any(i=>i<0)||edges.Any(i=>i<0)||faces.Distinct().Count()!=faces.Length||edges.Distinct().Count()!=edges.Length)

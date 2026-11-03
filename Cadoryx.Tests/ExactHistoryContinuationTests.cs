@@ -42,7 +42,7 @@ public sealed class ExactHistoryContinuationTests
                     Assert.Equal(2,result.PathLength);Assert.Equal(2,result.CompletedSteps);Assert.Null(result.StoppedAt);
                     Assert.Equal(last.Result.Revision,result.Target!.Revision);Assert.Equal(last.Result.AssetId,result.Target.Asset);
                     using var finalShape=OcctGeometryBridge.ReadShape(last.Result,assets);using var finalMap=RepairSnapshot.Create(finalShape);
-                    Assert.Equal(selected.Kind==HistoryShapeKind.Face?ShapeKind.Face:ShapeKind.Edge,finalMap.Topology[result.Target.FullTopologyIndex].Kind);
+                    Assert.Equal(selected.Kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,finalMap.Topology[result.Target.FullTopologyIndex].Kind);
                 }
                 else Assert.Null(result.Target);
             }
@@ -165,8 +165,8 @@ public sealed class ExactHistoryContinuationTests
     private static ExactTopologySelection[] Pick(DocumentSnapshot document,FeatureDefinition feature,IAssetStore assets)
     {
         using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
-        return map.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge).Select(t=>new ExactTopologySelection(document.Id,feature.Id,
-            feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,t.Selection.Index,t.Kind==ShapeKind.Face?HistoryShapeKind.Face:HistoryShapeKind.Edge,
+        return map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Select(t=>new ExactTopologySelection(document.Id,feature.Id,
+            feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,t.Selection.Index,t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?HistoryShapeKind.Face:HistoryShapeKind.Edge,
             OcctGeometryKernel.HistoryAdapterVersion)).ToArray();
     }
 }

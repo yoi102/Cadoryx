@@ -22,7 +22,7 @@ public sealed partial class OcctGeometryKernel:IExactSketchRegionRelations
         // Straight polygons are accepted by the exact builder; no display samples identify containment.
         using var a=OcctSketchProfileGeometry.CreateFace(Profile(first),false);using var b=OcctSketchProfileGeometry.CreateFace(Profile(second),false);
         RequireClear(a,CancellationToken.None);RequireClear(b,CancellationToken.None);
-        var aw=a.GetSubShapes(ShapeKind.Wire);var bw=b.GetSubShapes(ShapeKind.Wire);
+        var aw=a.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);var bw=b.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);
         try
         {
             if(aw.Length!=1||bw.Length!=1)throw new CadValidationException("A region comparison requires one outer wire per region.");

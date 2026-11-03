@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
@@ -56,8 +58,8 @@ internal static class NativePlanarSizeInspector
         using var original=RepairSnapshot.Create(shape);
         Require(original.Topology.Count<=4096&&firstFace>=0&&secondFace>=0&&firstFace!=secondFace&&
             firstFace<original.Topology.Count&&secondFace<original.Topology.Count&&
-            original.Topology[firstFace].Kind==ShapeKind.Face&&original.Topology[secondFace].Kind==ShapeKind.Face,"Select two distinct original faces.");
-        using var adjacency=shape.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+            original.Topology[firstFace].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&original.Topology[secondFace].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,"Select two distinct original faces.");
+        using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         Require(adjacency.Ancestors.Count is >=5 and <=66&&adjacency.Items.Count<=256,"Polygonal prism evidence budget exceeded.");
         var faceIds=adjacency.Ancestors.Select(f=>RepairSnapshot.FindTopologyIndex(shape,f)).ToArray();
         var edgeIds=adjacency.Items.Select(e=>RepairSnapshot.FindTopologyIndex(shape,e)).ToArray();
@@ -126,7 +128,7 @@ internal static class NativePlanarSizeInspector
         using var original=RepairSnapshot.Create(shape);
         Require(shape.IsValid&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&original.Topology.Count<=4096,
             "One valid bounded solid is required for an internal width.");
-        using var adjacency=shape.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+        using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         Require(adjacency.Ancestors.Count is >=5 and <=66&&adjacency.Items.Count<=256,"Internal width evidence budget exceeded.");
         var faceIds=adjacency.Ancestors.Select(f=>RepairSnapshot.FindTopologyIndex(shape,f)).ToArray();
         var edgeIds=adjacency.Items.Select(e=>RepairSnapshot.FindTopologyIndex(shape,e)).ToArray();

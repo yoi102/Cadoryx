@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -77,7 +79,7 @@ public sealed partial class OcctGeometryKernel
             return new(ordinary.Geometry,GeometryAssetLease.Acquire(ordinary.Geometry,assets),
                 [new("MODELING.REFERENCE_LIMIT","Current result has no complete saved edge/face reference table; explicitly select its decoded graph.")]);
         }
-        using var topology=shape.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+        using var topology=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         var members=topology.Items.Concat(topology.Ancestors).ToArray();
         // Existing model contracts also allow large surface payloads with few faces.
         using var ordinarySize=OcctGeometryBridge.StoreShape(shape,assets);

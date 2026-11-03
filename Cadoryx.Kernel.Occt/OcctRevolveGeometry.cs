@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using OcctSharp;
@@ -43,7 +45,7 @@ public sealed partial class OcctGeometryKernel
                     throw new CadValidationException("The copied freeform revolution boundary lies outside its declared radial half-plane.");
             }
         }
-        using var axis=GpAx1.Create(point.X,point.Y,point.Z,direction.X,direction.Y,direction.Z);
+        using var axis=global::Cadoryx.NativeOcct.NativePlacement.Axis(point.X,point.Y,point.Z,direction.X,direction.Y,direction.Z);
         Shape Boundary(SketchProfile profile)
         {
             token.ThrowIfCancellationRequested();
@@ -81,16 +83,16 @@ public sealed partial class OcctGeometryKernel
                     IReadOnlyList<Shape> construction108_1Inputs=new[]{current}.Concat(children).ToArray();
                     ArgumentNullException.ThrowIfNull(construction108_1Inputs);
                     if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_1Value=TopoDSCompound.Create();
-                    using var construction108_1Builder=TopoDSBuilder.Create();
+                    using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+                    using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
                     construction108_1Builder.MakeCompound(construction108_1Value);
-                    using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                    using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
                     foreach(var construction108_1Child in construction108_1Inputs)
                     {
                         if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
-                    var compound=construction108_1Value.ToShape();
+                    var compound=new global::OCCT.TopoDS_Shape(construction108_1Value);
                     construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                     try{RequireOutput(compound,GuidedOutput.Solid,token);return compound;}
                     catch{compound.Dispose();throw;}

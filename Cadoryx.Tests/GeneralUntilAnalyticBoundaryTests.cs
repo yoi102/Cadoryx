@@ -24,7 +24,7 @@ public sealed class GeneralUntilAnalyticBoundaryTests
         string fixture = ExchangeFixtureTests.Fixture(spline
             ? "d8-bspline-plane-line-boundary.brep" : "d8-bezier-plane-line-boundary.brep");
         using var source = ShapeExchange.ReadBrep(fixture);
-        Assert.Equal(ShapeKind.Face, source.Kind);
+        Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE, source.Kind);
         var expectedKind = spline ? SurfaceGeometryType.BSplineSurface : SurfaceGeometryType.BezierSurface;
         var original = FreeformAuthoring.InspectOriginalSurfaceRepresentation(source);
         Assert.Equal(expectedKind, original.OriginalKind);
@@ -33,7 +33,7 @@ public sealed class GeneralUntilAnalyticBoundaryTests
         Assert.Equal(1, pcurves.WireCount);
         Assert.Equal(4, pcurves.EdgeOccurrenceCount);
         Assert.Equal(4, pcurves.PCurveBranchCount);
-        var edges = source.GetSubShapes(ShapeKind.Edge);
+        var edges = source.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         try
         {
             Assert.Equal(4, edges.Count());

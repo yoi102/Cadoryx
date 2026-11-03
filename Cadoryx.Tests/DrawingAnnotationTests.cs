@@ -49,7 +49,7 @@ public sealed partial class DrawingAnnotationTests
             using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);using var map=RepairSnapshot.Create(shape);
             var item=map.Topology.Where(t=>
             {
-                if(t.Kind!=ShapeKind.Face||t.Selection.Index==excluding)return false;using var face=map.CopySubshape(t.Selection);var type=face.GetFaceSurfaceSnapshot().SurfaceType;
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE||t.Selection.Index==excluding)return false;using var face=map.CopySubshape(t.Selection);var type=face.GetFaceSurfaceSnapshot().SurfaceType;
                 return freeform?type==SurfaceGeometryType.BSplineSurface:cylinder?type==SurfaceGeometryType.Cylinder:plane?type==SurfaceGeometryType.Plane:true;
             }).Skip(skip).First();
             return await Kernel.ResolveDrawingTopologyAsync(document,path??document.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,map.Fingerprint,Assets);
@@ -226,7 +226,7 @@ public sealed partial class DrawingAnnotationTests
         try
         {
             vm.RequestDrawingTopologyPick(TopologyKind.Face);
-            var pending=vm.ReceiveDrawingDatumPickAsync(doc.EnumerateOccurrences().Single().Path,body.Id,map.Topology.First(t=>t.Kind==ShapeKind.Face).Selection.Index,map.Fingerprint);
+            var pending=vm.ReceiveDrawingDatumPickAsync(doc.EnumerateOccurrences().Single().Path,body.Id,map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index,map.Fingerprint);
             await kernel.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
             if(mode=="detach"){vm.Detach();await session.DisposeAsync();Assert.True(assets.Count>0);}
             else if(mode=="cancel")vm.CancelDrawingDatumPick();

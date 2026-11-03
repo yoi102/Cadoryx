@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -29,10 +31,10 @@ public sealed class ExtrusionPatternTests
         Assert.Null(pattern.TopologyHistory);
         using(var shape=OcctGeometryBridge.ReadShape(pattern.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
         {
-            Assert.Single(map.Topology,p=>p.Kind==ShapeKind.Solid);Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
+            Assert.Single(map.Topology,p=>p.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
             if(kind==RepetitionKind.Mirror&&!include)
             {
-                using var seed=OcctGeometryBridge.ReadShape(f.Seed.Result,f.Assets);using var mirror=GpTrsf.CreatePlaneMirror(15,0,0,1,0,0);
+                using var seed=OcctGeometryBridge.ReadShape(f.Seed.Result,f.Assets);using var mirror=global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(15,0,0,1,0,0);
                 using var expected=seed.Transformed(mirror);using var extra=shape.Cut(expected);using var missing=expected.Cut(shape);
                 Assert.InRange(extra.InspectProperties(InspectionPropertyKind.Volume).Mass,0,1e-5);Assert.InRange(missing.InspectProperties(InspectionPropertyKind.Volume).Mass,0,1e-5);
             }

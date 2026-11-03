@@ -19,10 +19,10 @@ public sealed class NativeCurveMigrationSemanticsTests
         using var curve = arc.AsGeomCurve();
         arc.Dispose(); maker.Dispose();
         Near(new(0, 0, 0), curve.Value(first)); Near(new(10, 0, 10), curve.Value(last));
-        using var edgeMaker = BRepBuilderAPIMakeEdge.Create(curve);
+        using var edgeMaker = new global::OCCT.BRepBuilderAPI_MakeEdge(curve);
         Assert.True(edgeMaker.IsDone()); using var edge = edgeMaker.Edge();
         curve.Dispose(); edgeMaker.Dispose();
-        Assert.True(edge.IsValid); Assert.Equal(1, edge.CountSubShapes(ShapeKind.Edge));
+        Assert.True(edge.IsValid); Assert.Equal(1, edge.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE));
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public sealed class NativeCurveMigrationSemanticsTests
         double first = spline.FirstParameter(), last = spline.LastParameter();
         maker.Dispose(); spline.Dispose();
         Near(new(0, 0, 1), curve.Value(first)); Near(new(2, 0, 3), curve.Value(last));
-        using var edgeMaker = BRepBuilderAPIMakeEdge.Create(curve);
+        using var edgeMaker = new global::OCCT.BRepBuilderAPI_MakeEdge(curve);
         Assert.True(edgeMaker.IsDone()); using var edge = edgeMaker.Edge(); Assert.True(edge.IsValid);
     }
 

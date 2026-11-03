@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using OcctSharp;
 
@@ -26,11 +28,11 @@ public sealed partial class OcctGeometryKernel
                 double[] p=new double[3];p[axis]=level;p[u]=highU?max[u]+margin:min[u]-margin;p[v]=highV?max[v]+margin:min[v]-margin;
                 CadGuard.Finite(p);return new(p[0],p[1],p[2]);
             }
-            using var boundaryMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+            using var boundaryMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
             foreach(var point in new[]{Corner(false,false),Corner(true,false),Corner(true,true),Corner(false,true)})
                 boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
             boundaryMaker.Close();using var wire=boundaryMaker.Wire();
-            using var planeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
+            using var planeMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
             using var plane=planeMaker.Face();var distance=shape.DistanceTo(plane);
             double[] witness=[distance.PointOnFirst.X,distance.PointOnFirst.Y,distance.PointOnFirst.Z];CadGuard.Finite(witness);CadGuard.Finite(distance.Distance);
             double tolerance=Math.Max(1e-7,distance.Distance*1e-12);

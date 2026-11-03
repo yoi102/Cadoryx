@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 using OcctSharp.DirectionalBoundaryWorkspaces;
 using OcctSharp.ModelingWorkspaces;
@@ -41,11 +43,11 @@ internal static class CertifiedProjectedFace91
                         if(!builder.IsDone||builder.Error!=0)
                             throw new InvalidDataException($"Projected finite edge failed: {builder.Error}.");
                         using var edge=builder.Shape;
-                        if(edge.Kind!=ShapeKind.Edge)throw new InvalidDataException("Projected curve did not construct an edge.");
+                        if(edge.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)throw new InvalidDataException("Projected curve did not construct an edge.");
                         edges.Add(RepairDiagnostics.WithOrientation(edge,o.OriginalOrientation));
                     }
                     token.ThrowIfCancellationRequested();
-                    using var projectedWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeWire.Create();
+                    using var projectedWireMaker=new global::OCCT.BRepBuilderAPI_MakeWire();
                     foreach(var edge in edges)projectedWireMaker.Add(edge);
                     var wire=projectedWireMaker.Wire();
                     try

@@ -23,10 +23,10 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
             foreach(var entry in map.Topology.Skip(offset).Take(limit))
             {
                 token.ThrowIfCancellationRequested();var index=entry.Selection.Index;
-                if(entry.Kind is not (ShapeKind.Face or ShapeKind.Edge))
+                if(entry.Kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
                 {items.Add(new(index,entry.Kind.ToString(),null,null,"Only original faces and edges support analytic datums."));continue;}
                 var selected=new ExactTopologySelection(document.Id,id,revision,feature.Result.AssetId,map.Fingerprint,index,
-                    entry.Kind==ShapeKind.Face?HistoryShapeKind.Face:HistoryShapeKind.Edge,HistoryAdapterVersion);
+                    entry.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?HistoryShapeKind.Face:HistoryShapeKind.Edge,HistoryAdapterVersion);
                 try{items.Add(new(index,entry.Kind.ToString(),selected,ExtractDatumGeometry(selected,feature.Result,map,token),null));}
                 catch(CadValidationException error){items.Add(new(index,entry.Kind.ToString(),selected,null,error.Message));}
             }
@@ -68,7 +68,7 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
         if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||selection.AdapterVersion!=HistoryAdapterVersion)
             throw new CadValidationException("Datum selection and asset identity differ or the adapter is unsupported.");
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
-            map.Topology[selection.FullTopologyIndex].Kind!=(selection.Kind==HistoryShapeKind.Face?ShapeKind.Face:ShapeKind.Edge))
+            map.Topology[selection.FullTopologyIndex].Kind!=(selection.Kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
             throw new CadValidationException("Exact datum selection no longer matches its original BRep.");
         using var subshape=map.CopySubshape(map.Select(selection.FullTopologyIndex));
         ExactDatumKind kind;Vector3d point,direction;double radius=0;

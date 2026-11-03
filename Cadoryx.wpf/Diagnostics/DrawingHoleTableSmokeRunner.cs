@@ -73,7 +73,7 @@ internal static class DrawingHoleTableSmokeRunner
             var sheet=session.Snapshot.DrawingSheets.Values.Single();var table=sheet.HoleTables[0];drawing.HoleTableList.SelectedIndex=0;
             using var shape=OcctGeometryBridge.ReadShape(body.Geometry,session.Assets);using var map=RepairSnapshot.Create(shape);var proofs=new List<DrawingTopologyReference>();
             var firstPath=session.Snapshot.EnumerateOccurrences().First(o=>o.Path.Slots[0]!=second).Path;
-            foreach(var item in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+            foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
                 using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
                 var reference=await ((IDrawingTopologyResolver)kernel).ResolveDrawingTopologyAsync(session.Snapshot,firstPath,body.Id,item.Selection.Index,map.Fingerprint,session.Assets);

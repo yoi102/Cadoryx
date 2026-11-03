@@ -4,6 +4,6 @@
     <Compile Include="Program.cs" />
     <ProjectReference Include="Kernel.csproj" />
     <Reference Include="$(CandidatePayload)/Cadoryx.Db.dll;$(CandidatePayload)/Cadoryx.Commands.dll;$(CandidatePayload)/Cadoryx.Editor.dll;$(CandidatePayload)/Cadoryx.IO.dll;$(CandidatePayload)/Cadoryx.Sketching.dll;$(CandidatePayload)/Cadoryx.Lang.dll;$(CandidatePayload)/MathNet.Numerics.dll;$(CandidatePayload)/MessagePack.dll;$(CandidatePayload)/MessagePack.Annotations.dll;$(CandidatePayload)/Microsoft.NET.StringTools.dll" />
-    <PackageReference Include="OcctSharp" Version="[8.0.1-preview.88]" />
   </ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

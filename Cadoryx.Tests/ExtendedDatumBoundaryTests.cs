@@ -68,7 +68,7 @@ public sealed class ExtendedDatumBoundaryTests
         ExactTopologySelection selection;
         using(var shape=OcctGeometryBridge.ReadShape(feature.Result,assets))using(var map=RepairSnapshot.Create(shape))
         {
-            var item=map.Topology.Single(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
+            var item=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
             selection=new(session.Snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
         }
         var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());var editor=new DatumEditorViewModel(vm,kernel);Task? disposal=null;

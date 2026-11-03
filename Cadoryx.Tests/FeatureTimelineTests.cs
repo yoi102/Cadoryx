@@ -57,12 +57,12 @@ public sealed class FeatureTimelineTests
         using(var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets))using(var map=OcctSharp.RepairSnapshot.Create(shape))
         {
             var source=await f.Kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single(o=>o.DefinitionId==f.Part).Path,
-                body.Id,map.Topology.First(t=>t.Kind==OcctSharp.ShapeKind.Face).Selection.Index,map.Fingerprint,f.Assets);
+                body.Id,map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index,map.Fingerprint,f.Assets);
             var datum=new DrawingDatumSymbol(Guid.NewGuid(),view,"A",source,new(30,30));
             await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutDatum(sheet.Id,datum));
             await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutControlFrame(sheet.Id,
                 new DrawingFeatureControlFrame(Guid.NewGuid(),view,
-                    await f.Kernel.ResolveDrawingTopologyAsync(doc,source.Path,body.Id,map.Topology.First(t=>t.Kind==OcctSharp.ShapeKind.Face&&t.Selection.Index!=source.FullTopologyIndex).Selection.Index,map.Fingerprint,f.Assets),
+                    await f.Kernel.ResolveDrawingTopologyAsync(doc,source.Path,body.Id,map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&t.Selection.Index!=source.FullTopologyIndex).Selection.Index,map.Fingerprint,f.Assets),
                     new(60,30),DrawingGeometricCharacteristic.Position,.1){Datums=[datum.Id]}));
         }
         using var files=new TestFiles();var path=files.PathFor("drawing.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);

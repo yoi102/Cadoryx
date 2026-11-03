@@ -41,7 +41,7 @@ public sealed partial class PlanarFaceEditingTests
         await f.Session.ExecuteAsync(new SetFeatureSuppressionCommand(feature.Id,true));Assert.Equal(f.Source.Result,f.Session.Snapshot.Bodies.Values.Single().Geometry);
         await f.Session.ExecuteAsync(new SetFeatureSuppressionCommand(feature.Id,false));var restored=f.Session.Snapshot.Features[feature.Id];
         Assert.Equal(feature.Result.AssetId,restored.Result.AssetId);Assert.Equal(restored.Result,f.Session.Snapshot.Bodies.Values.Single().Geometry);feature=restored;
-        var edge=f.SelectMany(s=>{var b=s.GetBoundingBox();return Math.Abs(b.Maximum.Z)<1e-5&&Math.Abs(b.Maximum.X)<1e-5&&b.SizeY>11.99;},feature,ShapeKind.Edge).Single();
+        var edge=f.SelectMany(s=>{var b=s.GetBoundingBox();return Math.Abs(b.Maximum.Z)<1e-5&&Math.Abs(b.Maximum.X)<1e-5&&b.SizeY>11.99;},feature,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Single();
         await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(edge,Cadoryx.Db.LocalFeatureOperation.Fillet,.1));var following=f.Session.Snapshot.Features.Values.Single(p=>p.Recipe is HistoryFilletRecipe);
         Assert.False(following.IsStale);Assert.Equal(feature.Id,following.Inputs.Single());f.Session.Snapshot.Validate();
         if(!removal)
@@ -50,7 +50,7 @@ public sealed partial class PlanarFaceEditingTests
             // A pick on the old final result is not an original-source history
             // reference. Result-to-result identity is unproved, so retain it frozen.
             Assert.True(frozen.Features[following.Id].IsStale);Assert.Equal(following.Result,frozen.Features[following.Id].Result);
-            var current=frozen.Features[feature.Id];var fresh=f.SelectMany(s=>{var b=s.GetBoundingBox();return Math.Abs(b.Maximum.Z)<1e-5&&Math.Abs(b.Maximum.X)<1e-5&&b.SizeY>11.99;},current,ShapeKind.Edge).Single();
+            var current=frozen.Features[feature.Id];var fresh=f.SelectMany(s=>{var b=s.GetBoundingBox();return Math.Abs(b.Maximum.Z)<1e-5&&Math.Abs(b.Maximum.X)<1e-5&&b.SizeY>11.99;},current,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Single();
             await f.Session.ExecuteAsync(new RebindExactLocalFeatureCommand(following.Id,fresh,null,.1));Assert.False(f.Session.Snapshot.Features[following.Id].IsStale);f.Session.Snapshot.Validate();
         }
     }

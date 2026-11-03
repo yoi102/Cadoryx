@@ -153,7 +153,7 @@ public sealed partial class DrawingHoleTableTests
             var doc=f.Session.Snapshot;var current=doc.Features[feature.Id];using var shape=OcctGeometryBridge.ReadShape(current.Result,f.Assets);using var map=RepairSnapshot.Create(shape);
             var top=map.Topology.Single(t=>
             {
-                if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
                 return s.SurfaceType==SurfaceGeometryType.Plane&&face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2).Normal.Z>.99;
             });
             return await f.Kernel.ResolveDatumGeometryAsync(doc,new(doc.Id,current.Id,current.Result.Revision,current.Result.AssetId,map.Fingerprint,top.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion),f.Assets);

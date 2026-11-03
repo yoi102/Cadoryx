@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using System.Collections.Immutable;
 using Cadoryx.Kernel.Abstractions;
@@ -58,7 +60,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
         try
         {
             var face=ExactFaceMember(shape,members,recipe.Face.FullTopologyIndex);ConfirmPlanarNormal(NativePlanarNormal(face),recipe.OutwardNormal);
-            var d=recipe.OutwardNormal*recipe.Distance;using var vector=GpVec.Create(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
+            var d=recipe.OutwardNormal*recipe.Distance;using var vector=new global::OCCT.gp_Vec(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
             var built=BooleanHistoryModeling.Build(recipe.Distance>0?TopologyBooleanOperation.Fuse:TopologyBooleanOperation.Cut,[source,tool]);
             try
             {

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -17,14 +19,14 @@ internal static class MirrorStyleSmokeRunner
     {
         var input=Path.Combine(output,"two-face-source.step");
         using(var native=XdeDocument.Create())
-        using(var boxMaker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(12,9,6))
+        using(var boxMaker=new global::OCCT.BRepPrimAPI_MakeBox(12,9,6))
         using(var box=boxMaker.Shape())
         {
             using(var edit=native.BeginTransaction("Face color fixture"))
             {
                 var part=native.AddShape(box,"RGB source");part.Color=new(0,0,1);
                 using var repair=new RepairDocumentSession(native,part);
-                foreach(var item in repair.Source.Topology.Where(t=>t.Kind==ShapeKind.Face))
+                foreach(var item in repair.Source.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     using var face=repair.Source.CopySubshape(item.Selection);var bounds=face.GetBoundingBox();
                     if(Math.Abs(bounds.Maximum.Z-bounds.Minimum.Z)<1e-6&&Math.Abs(bounds.Maximum.Z-6)<1e-6)

@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
@@ -56,8 +58,8 @@ internal static class NativeHoleInspector
             "Manufacturing inspection requires exactly one valid positively oriented solid.");
         using var original=RepairSnapshot.Create(shape);
         Require(original.Topology.Count<=100000,"Hole inspection topology budget exceeded.");
-        using var map=shape.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
-        using var vertices=shape.GetTopologyAdjacency(ShapeKind.Vertex,ShapeKind.Edge);
+        using var map=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        using var vertices=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         Require(map.Ancestors.Count<=4096&&vertices.Ancestors.Count<=8192,"Manufacturing hole adjacency budget exceeded.");
         Dictionary<int,int>? vertexEdgeIndices=null;
         var indexCache=new Dictionary<int,int>();

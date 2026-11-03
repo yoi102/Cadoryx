@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Text.Json;
 using OcctSharp;
 
@@ -15,10 +17,10 @@ internal static class ManufacturingReferenceProbe
             foreach(var (name,shape) in new[]{("box",box),("cylinder",cylinder),("imported-freeform",imported)})
             {
                 using var before=RepairSnapshot.Create(shape);int faces=0,edges=0,freeform=0;
-                foreach(var item in before.Topology.Where(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge))
+                foreach(var item in before.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
                 {
                     using var selected=before.CopySubshape(item.Selection);
-                    var boundary=item.Kind==ShapeKind.Face?selected.GetSubShapes(ShapeKind.Edge):new[]{selected};
+                    var boundary=item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?selected.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE):new[]{selected};
                     try
                     {
                         bool found=false;
@@ -38,8 +40,8 @@ internal static class ManufacturingReferenceProbe
                         }
                         if(!found)throw new InvalidOperationException("Fixture topology has no finite boundary attachment.");
                     }
-                    finally{if(item.Kind==ShapeKind.Face)foreach(var edge in boundary)edge.Dispose();}
-                    if(item.Kind==ShapeKind.Face){faces++;if(selected.GetFaceSurfaceSnapshot().SurfaceType is SurfaceGeometryType.BSplineSurface or SurfaceGeometryType.BezierSurface)freeform++;}
+                    finally{if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)foreach(var edge in boundary)edge.Dispose();}
+                    if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE){faces++;if(selected.GetFaceSurfaceSnapshot().SurfaceType is SurfaceGeometryType.BSplineSurface or SurfaceGeometryType.BezierSurface)freeform++;}
                     else edges++;
                 }
                 using var after=RepairSnapshot.Create(shape);

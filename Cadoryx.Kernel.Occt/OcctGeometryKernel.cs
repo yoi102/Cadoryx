@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using System.Diagnostics;
@@ -26,14 +28,14 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         this.threadExecutor=threadExecutor;this.drawingExecutor=drawingExecutor;GuidedDocumentEvidence=guidedDocumentEvidence;
     }
     public GuidedDocumentEvidencePolicy GuidedDocumentEvidence {get;}
-    public string Version=>"OcctSharp "+System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(OcctGeometryKernel).Assembly)
-        .Single(a=>a.Key=="OcctSharpPackageVersion").Value;
+    public string Version=>"OCCT.CSharp.Wrapper "+System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(OcctGeometryKernel).Assembly)
+        .Single(a=>a.Key=="OcctWrapperPackageVersion").Value;
     public bool Supports(GeometryRecipe recipe)=>(recipe is not ExtrudeRecipe{Options:{} options}||SupportsFiniteSurfaceAuthor(options))&&
         recipe is BoxRecipe or CylinderRecipe or ImportedRecipe or BooleanRecipe or TransformRecipe or RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or HoleRecipe or ShellRecipe or DraftRecipe or SolidOffsetRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or ExtrudeRecipe or SweepRecipe or LoftRecipe or RevolveRecipe or LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe;
     private static async Task<T> Run<T>(Func<T> action,CancellationToken token)
     {
         await Queue.WaitAsync(token).ConfigureAwait(false);
-        try{return await Task.Run(()=>{token.ThrowIfCancellationRequested();_ = OcctRuntime.Info;return action();},token).ConfigureAwait(false);}
+        try{return await Task.Run(()=>{token.ThrowIfCancellationRequested();OCCT.OcctRuntime.Initialize();return action();},token).ConfigureAwait(false);}
         finally{Queue.Release();}
     }
     public Task<GeometryResult> EvaluateAsync(GeometryRecipe recipe,IAssetStore assets,CancellationToken cancellationToken=default)
@@ -121,10 +123,10 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         switch(recipe)
         {
             case BoxRecipe b:
-                using(var maker=OcctSharp.OwnedValues.BRepPrimAPIMakeBox.Create(b.X,b.Y,b.Z))
+                using(var maker=new global::OCCT.BRepPrimAPI_MakeBox(b.X,b.Y,b.Z))
                     return Place(maker.Shape(),b.Placement);
             case CylinderRecipe c:
-                using(var maker=OcctSharp.OwnedValues.BRepPrimAPIMakeCylinder.Create(c.Radius,c.Height))
+                using(var maker=new global::OCCT.BRepPrimAPI_MakeCylinder(c.Radius,c.Height))
                     return Place(maker.Shape(),c.Placement);
             case ImportedRecipe i:return OcctGeometryBridge.ReadShape(i.Source,assets);
             case TransformRecipe t:return Place(OcctGeometryBridge.ReadShape(t.Source,assets),t.Transform);
@@ -134,7 +136,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 if(e.Profile.RequiresExactRegionInspection)
                     ValidatePlanarRegion(OuterBoundary(e.Profile),HoleBoundaries(e.Profile).ToArray(),
                         e.Profile.Islands.Select(i=>OuterBoundary(i.Profile)).ToArray(),token);
-                using(var face=OcctSketchProfileGeometry.CreateFace(e.Profile,false,canonicalExpressions))using(var direction=GpVec.Create(0,0,e.Distance))
+                using(var face=OcctSketchProfileGeometry.CreateFace(e.Profile,false,canonicalExpressions))using(var direction=new global::OCCT.gp_Vec(0,0,e.Distance))
                 {
                     Shape current=face.Extrude(direction);
                     bool currentOwnedByPieces=false;
@@ -145,25 +147,25 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             double margin=Math.Max(1e-5,Math.Min(1,e.Distance*.1));
                             var holeAxis=OcctSharp.ValueOperations.Axis2Operations.Create(
                                 new OcctSharp.Point3d(hole.Center.X,hole.Center.Y,-margin),new OcctSharp.Values.Direction3d(0,0,1));
-                            using var holeEdgeMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeEdge.Create(new OcctSharp.Values.Circle3d(holeAxis,hole.Radius));
+                            using var holeEdgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(new OcctSharp.Values.Circle3d(holeAxis,hole.Radius));
                             using var edge=holeEdgeMaker.Edge();
-                            using var holeWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeWire.Create(edge);
+                            using var holeWireMaker=new global::OCCT.BRepBuilderAPI_MakeWire(edge);
                             using var wire=holeWireMaker.Wire();
-                            using var holeFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
+                            using var holeFaceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                             using var holeFace=holeFaceMaker.Face();
-                            using var holeDirection=GpVec.Create(0,0,e.Distance+2*margin);
+                            using var holeDirection=new global::OCCT.gp_Vec(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
                             var next=current.Cut(cutter);current.Dispose();current=next;
                         }
                         foreach(var hole in e.Profile.PolygonHoles)
                         {
                             double margin=Math.Max(1e-5,Math.Min(1,e.Distance*.1));
-                            using var holeWireMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakePolygon.Create();
+                            using var holeWireMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                             foreach(var point in hole)holeWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,-margin));
                             holeWireMaker.Close();using var wire=holeWireMaker.Wire();
-                            using var holeFaceMaker=OcctSharp.OwnedValues.BRepBuilderAPIMakeFace.Create(wire,false);
+                            using var holeFaceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                             using var holeFace=holeFaceMaker.Face();
-                            using var holeDirection=GpVec.Create(0,0,e.Distance+2*margin);
+                            using var holeDirection=new global::OCCT.gp_Vec(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
                             var next=current.Cut(cutter);current.Dispose();current=next;
                         }
@@ -172,7 +174,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             double margin=Math.Max(1e-5,Math.Min(1,e.Distance*.1));
                             using var holeFace=Place(OcctSketchProfileGeometry.CreateFace(new SketchProfile([]){BoundaryCurves=hole},false,canonicalExpressions),
                                 RigidTransform3d.Translate(0,0,-margin));
-                            using var holeDirection=GpVec.Create(0,0,e.Distance+2*margin);
+                            using var holeDirection=new global::OCCT.gp_Vec(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
                             var next=current.Cut(cutter);current.Dispose();current=next;
                         }
@@ -181,7 +183,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             double margin=Math.Max(1e-5,Math.Min(1,e.Distance*.1));
                             using var holeFace=Place(OcctSketchProfileGeometry.CreateFace(new SketchProfile([]){Spline=hole},false),
                                 RigidTransform3d.Translate(0,0,-margin));
-                            using var holeDirection=GpVec.Create(0,0,e.Distance+2*margin);
+                            using var holeDirection=new global::OCCT.gp_Vec(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
                             var next=current.Cut(cutter);current.Dispose();current=next;
                         }
@@ -197,16 +199,16 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             IReadOnlyList<Shape> construction108_1Inputs=pieces;
                             ArgumentNullException.ThrowIfNull(construction108_1Inputs);
                             if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                            using var construction108_1Value=TopoDSCompound.Create();
-                            using var construction108_1Builder=TopoDSBuilder.Create();
+                            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
+                            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
                             construction108_1Builder.MakeCompound(construction108_1Value);
-                            using var construction108_1Alias=construction108_1Value.AsTopoDSShape();
+                            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
                             foreach(var construction108_1Child in construction108_1Inputs)
                             {
                                 if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                             }
-                            using var compound=construction108_1Value.ToShape();
+                            using var compound=new global::OCCT.TopoDS_Shape(construction108_1Value);
                             construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                             return Place(compound,e.Placement);
                         }
@@ -251,7 +253,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     var children=ImmutableArray.CreateBuilder<ComponentSlot>();
                     foreach(var component in label.GetComponents())
                     {
-                        using var location=component.Location;using var transform=location.ToTransform();
+                        using var location=component.Location;using var transform=location.Transformation();
                         var child=ReadDefinition(component.ReferredShape,depth+1);
                         children.Add(new(ComponentSlotId.New(),child,string.IsNullOrWhiteSpace(component.Name)?definitions[child].Name:component.Name,
                             OcctGeometryBridge.FromNative(transform),true,component.Color is {} color?new CadAppearance(OcctGeometryBridge.ToArgb(color)):null));
@@ -260,7 +262,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 }
                 else
                 {
-                    using var original=label.Shape;using var identity=TopLocLocation.Identity;using var local=original.Located(identity);
+                    using var original=label.Shape;using var identity=new global::OCCT.TopLoc_Location();using var local=original.Located(identity);
                     long shapeStart=Stopwatch.GetTimestamp();
                     GeometryResult stored;
                     try
@@ -289,7 +291,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             var roots=ImmutableArray.CreateBuilder<ComponentSlot>();
             foreach(var label in native.GetFreeShapes())
             {
-                var id=ReadDefinition(label,0);using var location=label.Location;using var transform=location.ToTransform();
+                var id=ReadDefinition(label,0);using var location=label.Location;using var transform=location.Transformation();
                 roots.Add(new(ComponentSlotId.New(),id,definitions[id].Name,OcctGeometryBridge.FromNative(transform)));
             }
             if(roots.Count==0)throw new CadValidationException("The exchange file contains no transferable model.");
@@ -340,7 +342,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             if(body.Appearance.PreserveSourceStyles&&!body.Appearance.ByLayer&&body.Geometry.Source is {} source)
             {
                 var original=sourceContexts.Get(source).GetLabel(source.DefinitionEntry);
-                using var location=original.Location;using var transform=location.ToTransform();using var inverse=transform.Inverted();
+                using var location=original.Location;using var transform=location.Transformation();using var inverse=transform.Inverted();
                 return native.CopyTransformedDefinition(original,inverse,name);
             }
             using var shape=ExchangeExpressionShape(snapshot,body,assets,expressionConversions,cancellationToken);
@@ -352,7 +354,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             var temporary=unstyled.AddShape(shape,name);using var rootLocation=temporary.Location;XdeLabel label;
             if(!rootLocation.IsIdentity)
             {
-                using var placement=rootLocation.ToTransform();
+                using var placement=rootLocation.Transformation();
                 label=native.CopyTransformedDefinition(temporary.ReferredShape,placement,name);
             }
             else label=native.AddShape(shape,name);
@@ -392,7 +394,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     foreach(var slot in a.Children)
                     {
                         if(options.VisibleOnly&&!slot.IsVisible||!IncludeDefinition(slot.DefinitionId))continue;
-                        using var t=OcctGeometryBridge.ToNative(slot.LocalTransform);using var location=TopLocLocation.FromTransform(t);
+                        using var t=OcctGeometryBridge.ToNative(slot.LocalTransform);using var location=new global::OCCT.TopLoc_Location(t);
                         var occurrence=native.AddComponent(label,Define(slot.DefinitionId),location);occurrence.Name=slot.Name;
                         if(slot.AppearanceOverride is {} c)occurrence.Color=OcctGeometryBridge.ToXdeColor(c.Argb);
                     }
@@ -400,7 +402,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     foreach(var bodyId in bodyIds)
                     {
                         var body=snapshot.Bodies[bodyId];var child=BodyLabel(body,body.Name);
-                        using var identity=TopLocLocation.Identity;native.AddComponent(label,child,identity);
+                        using var identity=new global::OCCT.TopLoc_Location();native.AddComponent(label,child,identity);
                     }
                 return label;
             }
@@ -451,16 +453,16 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             IReadOnlyList<Shape> construction108_2Inputs=shapes;
             ArgumentNullException.ThrowIfNull(construction108_2Inputs);
             if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_2Value=TopoDSCompound.Create();
-            using var construction108_2Builder=TopoDSBuilder.Create();
+            using var construction108_2Value=new global::OCCT.TopoDS_Compound();
+            using var construction108_2Builder=new global::OCCT.TopoDS_Builder();
             construction108_2Builder.MakeCompound(construction108_2Value);
-            using var construction108_2Alias=construction108_2Value.AsTopoDSShape();
+            using var construction108_2Alias=new global::OCCT.TopoDS_Shape(construction108_2Value);
             foreach(var construction108_2Child in construction108_2Inputs)
             {
                 if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
                 construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
             }
-            using var compound=construction108_2Value.ToShape();
+            using var compound=new global::OCCT.TopoDS_Shape(construction108_2Value);
             construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
             ShapeExchange.WriteStl(compound,temp,new StlWriteOptions(options.LinearDeflectionMm,options.AngularDeflectionRad,options.BinaryStl));
             token.ThrowIfCancellationRequested();File.Move(temp,full,true);

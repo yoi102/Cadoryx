@@ -35,7 +35,7 @@ foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),
         var doc=session.Snapshot;var current=doc.Features[feature.Id];var body=doc.Bodies[current.OutputBodyId];
         if(current.Result.AssetId==feature.Result.AssetId||current.Result.VolumeMm3>=feature.Result.VolumeMm3)throw new InvalidOperationException("Modeled edit did not rebuild physical teeth.");
         using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
-        var tooth=map.Topology.First(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);
+        var tooth=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);
             return face.GetFaceSurfaceSnapshot().SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Cylinder);});
         Progress(language+" resolve exact tooth attachment");var source=await kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,body.Id,tooth.Selection.Index,map.Fingerprint,assets);
         Progress(language+" prove tooth and complete pilot");var evidence=await kernel.ResolveDrawingHoleAsync(doc,source,assets);

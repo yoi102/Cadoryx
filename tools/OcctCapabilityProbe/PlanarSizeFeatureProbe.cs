@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -12,7 +14,7 @@ internal static class PlanarSizeFeatureProbe
         using var map=RepairSnapshot.Create(shape);
         return map.Topology.Where(t=>
         {
-            if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
+            if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
             if(s.SurfaceType!=SurfaceGeometryType.Plane)return false;
             var at=face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2);
             return Math.Abs(NativePlanarSizeInspector.Point.From(at.Normal).Dot(axis))>1-1e-8;
@@ -27,7 +29,7 @@ internal static class PlanarSizeFeatureProbe
     {
         using var map=RepairSnapshot.Create(shape);
         var faces=new List<(int Id,double Position)>();
-        foreach(var item in map.Topology.Where(t=>t.Kind==ShapeKind.Face))
+        foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             using var face=map.CopySubshape(item.Selection);var surface=face.GetFaceSurfaceSnapshot();
             if(surface.SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.SurfaceOfExtrusion))continue;
@@ -43,11 +45,11 @@ internal static class PlanarSizeFeatureProbe
         if(closed)
         {
             using var blank=NativePrimitiveFixtures.CreateBox(20,12,4);using var cutter=NativePrimitiveFixtures.CreateBox(6,8,6);
-            using var move=GpTrsf.Create(7,2,-1);using var tool=cutter.Transformed(move);return blank.Cut(tool);
+            using var move=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,2,-1);using var tool=cutter.Transformed(move);return blank.Cut(tool);
         }
         using var wire=NativeTopologyFixtures.CreatePolygonWire([new(0,0,0),new(20,0,0),new(20,12,0),new(13,12,0),
             new(13,mismatch?6:5,0),new(7,5,0),new(7,12,0),new(0,12,0)],true);
-        using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);return face.Extrude(vector);
+        using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=new global::OCCT.gp_Vec(0,0,4);return face.Extrude(vector);
     }
     internal static int Run(string[] args)
     {
@@ -63,8 +65,8 @@ internal static class PlanarSizeFeatureProbe
                     "triangle"=>[new(0,0,0),new(20,0,0),new(0,12,0)],
                     _=>[new(0,0,0),new(20,0,0),new(20,5,0),new(8,5,0),new(8,12,0),new(0,12,0)]
                 };
-                using var wire=NativeTopologyFixtures.CreatePolygonWire(points,true);using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=GpVec.Create(0,0,4);
-                using var prism=face.Extrude(vector);using var transform=GpTrsf.Create(30,-20,10,1,2,3,rotated?.6:0);
+                using var wire=NativeTopologyFixtures.CreatePolygonWire(points,true);using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=new global::OCCT.gp_Vec(0,0,4);
+                using var prism=face.Extrude(vector);using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(30,-20,10,1,2,3,rotated?.6:0);
                 using var moved=prism.Transformed(transform);Shape shape;string name=$"{profile}-{(rotated?"rotated":"aligned")}-{(imported?"step":"authored")}";
                 if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(moved,step);shape=ShapeExchange.ReadStep(step);}else shape=moved.Clone();
                 using(shape)
@@ -84,7 +86,7 @@ internal static class PlanarSizeFeatureProbe
             }
             foreach(bool closed in new[]{false,true})foreach(bool rotated in new[]{false,true})foreach(bool imported in new[]{false,true})
             {
-                using var slot=Slot(closed);using var transform=GpTrsf.Create(30,-20,10,1,2,3,rotated?.6:0);using var moved=slot.Transformed(transform);
+                using var slot=Slot(closed);using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(30,-20,10,1,2,3,rotated?.6:0);using var moved=slot.Transformed(transform);
                 string name=$"{(closed?"closed-slot":"open-slot")}-{(rotated?"rotated":"aligned")}-{(imported?"step":"authored")}";
                 Shape shape;if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(moved,step);shape=ShapeExchange.ReadStep(step);}else shape=moved.Clone();
                 using(shape)
@@ -117,7 +119,7 @@ internal static class PlanarSizeFeatureProbe
             using(var box=NativePrimitiveFixtures.CreateBox(20,12,4))
             using(var map=RepairSnapshot.Create(box))
             {
-                var caps=Caps(box,new(0,0,1));var side=map.Topology.First(t=>t.Kind==ShapeKind.Face&&!caps.Contains(t.Selection.Index)).Selection.Index;
+                var caps=Caps(box,new(0,0,1));var side=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&!caps.Contains(t.Selection.Index)).Selection.Index;
                 foreach(var sample in new[]{(Name:"same-face",First:caps[0],Second:caps[0]),(Name:"nonparallel",First:caps[0],Second:side),
                     (Name:"out-of-range",First:caps[0],Second:99999)})
                 {

@@ -26,7 +26,7 @@ public sealed class ExactLocalTopologyTests
                 LocalFeatureOperation.Fillet,1));
             var local=session.Snapshot.Features.Values.Single(f=>f.Recipe is LocalFeatureRecipe);
             using var shape=OcctGeometryBridge.ReadShape(local.Result,assets);using var map=RepairSnapshot.Create(shape);
-            var generated=map.Topology.Where(t=>t.Kind==ShapeKind.Edge).Where(t=>
+            var generated=map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Where(t=>
             {
                 using var candidate=map.CopySubshape(t.Selection);
                 return BoxTopology.Classify(candidate,boxRecipe,TopologyKind.Edge).Count==0;
@@ -69,7 +69,7 @@ public sealed class ExactLocalTopologyTests
             using(var currentShape=OcctGeometryBridge.ReadShape(refreshed.Result,assets))
             using(var currentMap=RepairSnapshot.Create(currentShape))
             {
-                var reselected=currentMap.Topology.Where(t=>t.Kind==ShapeKind.Edge).Single(t=>
+                var reselected=currentMap.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Single(t=>
                 {
                     using var subshape=currentMap.CopySubshape(t.Selection);
                     return BoxTopology.Matches(subshape,boxRecipe with{X=11},TopologyKind.Edge,BoxBoundary.XMax,BoxBoundary.YMax);
@@ -110,7 +110,7 @@ public sealed class ExactLocalTopologyTests
             var traced=await kernel.TraceAsync(session.Snapshot,origin,local.Id,assets);
             Assert.Equal(Cadoryx.Kernel.Abstractions.HistoryResolutionStatus.Resolved,traced.Status);
             using var shape=OcctGeometryBridge.ReadShape(local.Result,assets);using var map=RepairSnapshot.Create(shape);
-            using var adjacent=shape.GetTopologyAdjacency(ShapeKind.Edge,ShapeKind.Face);
+            using var adjacent=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             var edgeInMap=Enumerable.Range(0,adjacent.Items.Count).Single(i=>
                 RepairSnapshot.FindTopologyIndex(shape,adjacent.Items[i])==traced.Target!.FullTopologyIndex);
             var candidateFaces=adjacent.GetAncestorIndices(edgeInMap).Span.ToArray().Select(i=>adjacent.Ancestors[i]).ToArray();
@@ -120,7 +120,7 @@ public sealed class ExactLocalTopologyTests
             foreach(var face in candidateFaces)
             {
                 int index=RepairSnapshot.FindTopologyIndex(shape,face);
-                if(index<0||map.Topology[index].Kind!=ShapeKind.Face)continue;
+                if(index<0||map.Topology[index].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)continue;
                 var support=new ExactTopologySelection(before.Id,local.Id,local.Result.Revision,local.Result.AssetId,map.Fingerprint,
                     index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
                 try

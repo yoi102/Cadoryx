@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt.SurfaceProof;
 using OcctSharp;
 using OcctSharp.Values;
@@ -40,7 +42,7 @@ public sealed class FiniteFromUntilCut91NativeTests
     }
     private static double Volume(Shape shape)
     {
-        if(shape.Kind==ShapeKind.Solid)return Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-11).Properties.Mass);
-        var solids=shape.GetSubShapes(ShapeKind.Solid);try{return solids.Sum(Volume);}finally{foreach(var solid in solids)solid.Dispose();}
+        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-11).Properties.Mass);
+        var solids=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);try{return solids.Sum(Volume);}finally{foreach(var solid in solids)solid.Dispose();}
     }
 }

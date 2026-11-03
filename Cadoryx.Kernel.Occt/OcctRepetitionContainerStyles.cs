@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using OcctSharp;
 
@@ -11,7 +13,7 @@ public sealed partial class OcctGeometryKernel
         IReadOnlyDictionary<int,XdeLabel> labels,IReadOnlyDictionary<int,DirectPresentation> presentations,
         RepairDocumentSession result,TopologyHistory history,Dictionary<int,int> chosen,CancellationToken token)
     {
-        static bool Leaf(ShapeKind kind)=>kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex;
+        static bool Leaf(global::OCCT.TopAbs_ShapeEnum kind)=>kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX;
         var marked=source.Source.Topology.Skip(1).Where(t=>!Leaf(t.Kind)&&presentations[t.Selection.Index].Assigned).ToArray();
         if(marked.Length==0)return;
         var kinds=marked.Select(t=>t.Kind).ToHashSet();

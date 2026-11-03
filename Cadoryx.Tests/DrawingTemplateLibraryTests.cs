@@ -44,7 +44,7 @@ public sealed class DrawingTemplateLibraryTests
         var body=session.Snapshot.Bodies.Values.Single();var occurrence=session.Snapshot.EnumerateOccurrences().Single();
         using(var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets))using(var map=RepairSnapshot.Create(shape))
         {
-            int index=Enumerable.Range(0,map.Topology.Count).First(i=>map.Topology[i].Kind==ShapeKind.Face);
+            int index=Enumerable.Range(0,map.Topology.Count).First(i=>map.Topology[i].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             var reference=await new OcctGeometryKernel().ResolveDrawingTopologyAsync(session.Snapshot,occurrence.Path,body.Id,index,map.Fingerprint,assets);
             await session.ExecuteAsync(DrawingAnnotationCommands.PutDatum(target.Id,new(Guid.NewGuid(),view,"A",reference,new(50,40))));
         }

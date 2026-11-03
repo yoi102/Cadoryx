@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
@@ -26,7 +28,7 @@ public sealed partial class OcctViewport
         using var map=RepairSnapshot.Create(binding);
         int index=RepairSnapshot.FindTopologyIndex(binding,picked);
         if(index<0)index=RepairSnapshot.FindTopologyPartnerIndex(binding,picked);
-        if(index<0||index>=map.Topology.Count||map.Topology[index].Kind!=ShapeKind.Face)
+        if(index<0||index>=map.Topology.Count||map.Topology[index].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
             throw new CadValidationException("MeasurePickOneFace");
         var local=map.CopySubshape(map.Select(index));Shape? world=null;
         try
@@ -40,7 +42,7 @@ public sealed partial class OcctViewport
                 var evaluation=world.EvaluateFace(Middle(surface.FirstUParameter,surface.LastUParameter),Middle(surface.FirstVParameter,surface.LastVParameter));
                 normal=new Vector3d(evaluation.Normal.X,evaluation.Normal.Y,evaluation.Normal.Z).Normalized();
             }
-            var vertices=world.GetSubShapes(ShapeKind.Vertex);
+            var vertices=world.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
             try
             {
                 var points=vertices.Select(vertex=>

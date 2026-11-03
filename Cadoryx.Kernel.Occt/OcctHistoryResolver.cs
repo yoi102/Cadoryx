@@ -18,7 +18,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
         using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);
         using var map=RepairSnapshot.Create(shape);
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
-            map.Topology[selection.FullTopologyIndex].Kind!=(selection.Kind==HistoryShapeKind.Edge?ShapeKind.Edge:ShapeKind.Face))
+            map.Topology[selection.FullTopologyIndex].Kind!=(selection.Kind==HistoryShapeKind.Edge?global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             throw new CadValidationException("Exact topology selection no longer matches this BRep.");
         return true;
     },cancellationToken);
@@ -77,8 +77,8 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
 
     private static HistoryResolution HistoryFailure(HistoryResolutionStatus status,string? code=null)=>
         new(status,null,0,"HISTORY."+(code??status.ToString().ToUpperInvariant()));
-    private static ShapeKind NativeHistoryKind(HistoryShapeKind kind)=>kind switch
-        {HistoryShapeKind.Face=>ShapeKind.Face,HistoryShapeKind.Edge=>ShapeKind.Edge,_=>ShapeKind.Vertex};
+    private static global::OCCT.TopAbs_ShapeEnum NativeHistoryKind(HistoryShapeKind kind)=>kind switch
+        {HistoryShapeKind.Face=>global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,HistoryShapeKind.Edge=>global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,_=>global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX};
 
     private async Task<HistoryResolution> TraceCoreAsync(DocumentSnapshot snapshot,FeatureId sourceId,FeatureId target,
         HistoryShapeKind kind,Func<RepairSnapshot,(int Index,HistoryResolution? Failure)> locate,
@@ -156,7 +156,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
                                         entry.ResultIndex is {} i&&resultMap.Topology[i].Kind!=NativeHistoryKind(entry.ResultKind!.Value))
                                         return Stop(HistoryResolutionStatus.Unsupported,"KIND_MISMATCH");
                                 }
-                                if(map.Topology.Any(t=>t.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex&&!covered.Contains(t.Selection.Index)))
+                                if(map.Topology.Any(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX&&!covered.Contains(t.Selection.Index)))
                                     return Stop(HistoryResolutionStatus.Unsupported,"INCOMPLETE_COVERAGE");
                                 if(a==step.SourceArgument&&previous is null)
                                 {

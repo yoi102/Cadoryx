@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -63,7 +65,7 @@ internal static class SolidOffsetProbe
     private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume,1e-10).Properties.Mass);
     private static void Validate(Shape shape)
     {
-        Require(shape.Kind==ShapeKind.Solid&&shape.GetTopologySummary().UniqueCounts.SolidCount==1,"Offset did not return one solid.");
+        Require(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID&&shape.GetTopologySummary().UniqueCounts.SolidCount==1,"Offset did not return one solid.");
         Require(shape.GetValidationReport(geometryChecks:true,exact:true).IsValid,"Offset BRep invalid.");
         Require(shape.GetSelfInterferenceReport().IsClear,"Offset has native self-interference.");
         Require(double.IsFinite(Volume(shape))&&Volume(shape)>1e-9,"Offset volume is not positive finite.");

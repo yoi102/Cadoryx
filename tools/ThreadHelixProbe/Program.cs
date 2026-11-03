@@ -50,9 +50,9 @@ foreach(int hand in new[]{1,-1})foreach(double length in new[]{3.25,5d})
         if(Math.Abs(volume-expected)>1e-3)throw new InvalidOperationException($"Screw sweep volume {volume:R} != analytic {expected:R}.");
         // Pilot cylinder surrounds the entire swept depth including both terminal caps.
         using var block=NativePrimitiveFixtures.CreateBox(10,10,length+2);
-        using var center=GpTrsf.Create(5,5,1);using var located=cutter.Transformed(center);
+        using var center=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,5,1);using var located=cutter.Transformed(center);
         using var pilot=NativePrimitiveFixtures.CreateCylinder(2.5,length+2);
-        using var pilotPlace=GpTrsf.Create(5,5,0);using var pilotTool=pilot.Transformed(pilotPlace);
+        using var pilotPlace=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,5,0);using var pilotTool=pilot.Transformed(pilotPlace);
         using var drilled=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[pilotTool],new(){NonDestructive=true,RunParallel=false});
         using var threaded=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[drilled.RequireShape()],[located],new(){NonDestructive=true,RunParallel=false});
         var result=threaded.RequireShape();if(!result.IsValid||result.GetTopologySummary().UniqueCounts.SolidCount!=1)throw new InvalidOperationException("Threaded block not one valid solid.");

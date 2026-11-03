@@ -39,7 +39,7 @@ public sealed class SketchExpressionProfileTests
         {
             Assert.Equal(BodyKind.Solid,result.Geometry.Kind);Assert.InRange(Math.Abs(result.Geometry.VolumeMm3-3*area),0,1e-7);
             Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
-            var edges=shape.GetSubShapes(ShapeKind.Edge);
+            var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);}
             finally{foreach(var edge in edges)edge.Dispose();}
         }
@@ -186,7 +186,7 @@ public sealed class SketchExpressionProfileTests
             var report=await kernel.ExportAsync(session.Snapshot,assets,file,new CadExportOptions());
             Assert.Contains(report.Diagnostics,d=>d.Code=="EXPORT.EXPRESSION_EXACT_CANONICALIZATION");
             Assert.Contains(report.Diagnostics,d=>d.Code=="EXPORT.EXPRESSION_AUTHOR_VALUES");Assert.Equal(count,assets.Count);
-            using var imported=ShapeExchange.ReadStep(file);var solids=imported.GetSubShapes(ShapeKind.Solid);var edges=imported.GetSubShapes(ShapeKind.Edge);
+            using var imported=ShapeExchange.ReadStep(file);var solids=imported.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);var edges=imported.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
                 Assert.Single(solids);Assert.InRange(Math.Abs(Math.Abs(solids[0].InspectProperties(InspectionPropertyKind.Volume).Mass)-feature.Result.VolumeMm3),0,1e-7);
@@ -215,7 +215,7 @@ public sealed class SketchExpressionProfileTests
         using(var result=await kernel.EvaluateAsync(recipe,assets))using(var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets))
         {
             Assert.InRange(Math.Abs(result.Geometry.VolumeMm3-2*Math.PI*radius*radius),0,1e-7);
-            var edges=shape.GetSubShapes(ShapeKind.Edge);
+            var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
                 Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Circle);
@@ -238,7 +238,7 @@ public sealed class SketchExpressionProfileTests
             var error=await Assert.ThrowsAsync<CadValidationException>(()=>kernel.ExportAsync(before,assets,file,new CadExportOptions()));
             Assert.Equal("EXPORT.EXPRESSION_UNREPRESENTABLE",error.Data["CadDiagnostic.Code"]);
             Assert.Equal("existing destination",await File.ReadAllTextAsync(file));Assert.Same(before,session.Snapshot);Assert.Equal(count,assets.Count);
-            using var original=OcctGeometryBridge.ReadShape(before.Bodies.Values.Single().Geometry,assets);var edges=original.GetSubShapes(ShapeKind.Edge);
+            using var original=OcctGeometryBridge.ReadShape(before.Bodies.Values.Single().Geometry,assets);var edges=original.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);}
             finally{foreach(var nativeEdge in edges)nativeEdge.Dispose();}
         }
@@ -268,7 +268,7 @@ public sealed class SketchExpressionProfileTests
             var centers=new List<Vector3d>();double area=0;
             foreach(var occurrence in parts)foreach(var id in ((PartDefinition)loaded.Snapshot.Definitions[occurrence.DefinitionId]).Bodies)
             {
-                using var shape=OcctGeometryBridge.ReadShape(loaded.Snapshot.Bodies[id].Geometry,assets);var faces=shape.GetSubShapes(ShapeKind.Face);
+                using var shape=OcctGeometryBridge.ReadShape(loaded.Snapshot.Bodies[id].Geometry,assets);var faces=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
                 try{foreach(var face in faces){var properties=face.InspectProperties(InspectionPropertyKind.Area);area+=Math.Abs(properties.Mass);
                     centers.Add(occurrence.WorldTransform.Apply(new(properties.CenterOfMass.X,properties.CenterOfMass.Y,properties.CenterOfMass.Z)));}}
                 finally{foreach(var face in faces)face.Dispose();}

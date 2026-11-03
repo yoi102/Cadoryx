@@ -26,8 +26,8 @@ foreach (bool locationOnly in new[] { false, true })
         : FreeformSurfaceDefinition.Bezier(3, 3, poles);
     using var original = FreeformAuthoring.CreateSurfaceFace(definition, 1e-7);
     using var before = RepairSnapshot.Create(original);
-    using var transform = GpTrsf.Create(11, -7, 23, 0, 1, 0, Math.PI / 2);
-    using var location = TopLocLocation.FromTransform(transform);
+    using var transform = global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(11, -7, 23, 0, 1, 0, Math.PI / 2);
+    using var location = new global::OCCT.TopLoc_Location(transform);
     using var located = locationOnly ? original.Located(location) : original.Transformed(transform);
     var copied = FreeformAuthoring.GetSurfaceDefinition(located);
     var expected = poles.Select(p => new GpPoint(p.Z + 11, p.Y - 7, -p.X + 23)).ToArray();

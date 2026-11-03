@@ -14,7 +14,6 @@
   <PackageReference Include="MessagePack" Version="3.1.9" />
   <PackageReference Include="PDFsharp" Version="6.2.4" />
   <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
-  <PackageReference Include="OcctSharp" Version="[$(OcctSharpVersion)]" />
-  <PackageReference Include="OcctSharp.Native.win-x64" Version="[$(OcctSharpVersion)]" />
  </ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

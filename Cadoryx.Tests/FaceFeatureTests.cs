@@ -140,7 +140,7 @@ public sealed class FaceFeatureTests
         {
             var item=map.Topology.Single(t=>
             {
-                if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);var b=face.GetBoundingBox();
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var b=face.GetBoundingBox();
                 return draft?b.SizeZ>19.99:Math.Abs(b.Minimum.Z-20)<1e-5&&Math.Abs(b.Maximum.Z-20)<1e-5;
             });
             selected=new(f.Session.Snapshot.Id,f.Source.Id,f.Source.Result.Revision,f.Source.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
@@ -175,7 +175,7 @@ public sealed class FaceFeatureTests
         {
             var item=map.Topology.Single(t=>
             {
-                if(t.Kind!=ShapeKind.Edge)return false;using var edge=map.CopySubshape(t.Selection);var b=edge.GetBoundingBox();
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;using var edge=map.CopySubshape(t.Selection);var b=edge.GetBoundingBox();
                 return Math.Abs(b.Minimum.Z)<1e-5&&Math.Abs(b.Maximum.Z)<1e-5&&Math.Abs(b.Minimum.X)<1e-5&&Math.Abs(b.Maximum.X)<1e-5&&b.SizeY>11.99;
             });
             selected=new(f.Session.Snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
@@ -217,7 +217,7 @@ public sealed class FaceFeatureTests
             using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=RepairSnapshot.Create(shape);
             ExactTopologySelection Choose(Func<BoundingBox3d,bool> predicate)
             {
-                var item=map.Topology.Single(t=>{if(t.Kind!=ShapeKind.Face)return false;using var face=map.CopySubshape(t.Selection);return predicate(face.GetBoundingBox());});
+                var item=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return predicate(face.GetBoundingBox());});
                 return new(Session.Snapshot.Id,Source.Id,Source.Result.Revision,Source.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
             }
             Top=Choose(b=>Math.Abs(b.Minimum.Z-15)<1e-5&&Math.Abs(b.Maximum.Z-15)<1e-5);Bottom=Choose(b=>Math.Abs(b.Minimum.Z)<1e-5&&Math.Abs(b.Maximum.Z)<1e-5);

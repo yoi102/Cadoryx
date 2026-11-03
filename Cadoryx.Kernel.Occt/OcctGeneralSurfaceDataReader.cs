@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt.SurfaceProof;
 using OcctSharp;
 
@@ -22,7 +24,7 @@ internal static class SurfaceDataReader
     public static SurfaceData ReadNative(Shape face, GpXyz rawDirection)
     {
         ArgumentNullException.ThrowIfNull(face);
-        if (face.Kind != ShapeKind.Face) throw new ArgumentException("Expected one original finite face.");
+        if (face.Kind != global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE) throw new ArgumentException("Expected one original finite face.");
         // Both inspections apply to the retained original geometry. A copied
         // surface may clear its evaluator, so no copy or world reader precedes them.
         var originalRepresentation = FreeformAuthoring.InspectOriginalSurfaceRepresentation(face);
@@ -46,8 +48,8 @@ internal static class SurfaceDataReader
             throw new InvalidDataException("The native dense coefficients and exact surface definition disagree.");
         using var snapshot = RepairSnapshot.Create(face);
         using var ownedFace = snapshot.CopyShape();
-        using var direction = GpDir.Create(rawDirection.X, rawDirection.Y, rawDirection.Z);
-        var xyz = direction.Components;
+        using var direction = new global::OCCT.gp_Dir(rawDirection.X, rawDirection.Y, rawDirection.Z);
+        var xyz = (X: direction.X(), Y: direction.Y(), Z: direction.Z());
         var normalized = new GpXyz(xyz.X, xyz.Y, xyz.Z);
         var boundaries = SurfaceModeling.GetBoundaryLoops(ownedFace, 1e-7);
         TensorProjection projection = FromDefinition(definition, normalized);

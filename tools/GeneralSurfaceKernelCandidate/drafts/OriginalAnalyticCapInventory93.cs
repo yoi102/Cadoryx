@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 // Isolated diagnostic source for a qualified candidate consumer, not a product
 // admission or replacement for the original27 application lifecycle assertions.
 using System.Text.Json;
@@ -155,7 +157,7 @@ internal static class OriginalAnalyticCapInventory93
         var adapted = new List<object>();
         try
         {
-            var edges = face.GetSubShapes(ShapeKind.Edge);
+            var edges = face.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
                 for (int edgeIndex = 0; edgeIndex < edges.Length; edgeIndex++)

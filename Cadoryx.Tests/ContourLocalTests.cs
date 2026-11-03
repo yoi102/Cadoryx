@@ -18,7 +18,7 @@ public sealed partial class ContourLocalTests
     [Theory][InlineData("constant")][InlineData("linear")][InlineData("smooth")][InlineData("sampled")][InlineData("spline")]
     public async Task WholeTangentContourUsesCompleteRadiusLawAndOneAtomicHistory(string mode)
     {
-        await using var f=await Fixture.Create(true);var seed=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>7.49);
+        await using var f=await Fixture.Create(true);var seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>7.49);
         var chain=await f.Kernel.DiscoverContourAsync(f.Session.Snapshot,seed,Operation.Fillet,null,f.Assets);Assert.Equal(2,chain.Members.Length);Assert.Equal(15,chain.Length,5);
         ContourRadiusLaw law=mode switch
         {
@@ -39,8 +39,8 @@ public sealed partial class ContourLocalTests
         await using var f=await Fixture.Create();var programs=ImmutableArray.CreateBuilder<ContourLocalProgram>();var operation=chamfer?Operation.Chamfer:Operation.Fillet;
         foreach(bool opposite in new[]{false,true})
         {
-            var edge=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Minimum.X-(opposite?10:0))<1e-5&&Math.Abs(b.Maximum.X-(opposite?10:0))<1e-5&&Math.Abs(b.Minimum.Y-(opposite?12:0))<1e-5&&Math.Abs(b.Maximum.Y-(opposite?12:0))<1e-5&&b.SizeZ>14.99);
-            var face=chamfer?f.Select(ShapeKind.Face,b=>opposite?b.Minimum.X>9.99:Math.Abs(b.Maximum.X)<1e-5):null;
+            var edge=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Minimum.X-(opposite?10:0))<1e-5&&Math.Abs(b.Maximum.X-(opposite?10:0))<1e-5&&Math.Abs(b.Minimum.Y-(opposite?12:0))<1e-5&&Math.Abs(b.Maximum.Y-(opposite?12:0))<1e-5&&b.SizeZ>14.99);
+            var face=chamfer?f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>opposite?b.Minimum.X>9.99:Math.Abs(b.Maximum.X)<1e-5):null;
             var chain=await f.Kernel.DiscoverContourAsync(f.Session.Snapshot,edge,operation,face,f.Assets);
             programs.Add(new(Guid.NewGuid(),edge,chain,chamfer?null:new ConstantContourRadius(.5),face,chamfer?1:null,chamfer?2:null));
         }
@@ -50,7 +50,7 @@ public sealed partial class ContourLocalTests
     [Theory][InlineData("order")][InlineData("length")][InlineData("endpoint")][InlineData("membership")]
     public async Task ForgedChainEvidenceRejectsAtomicallyBeforePublishing(string mutation)
     {
-        await using var f=await Fixture.Create(true);var seed=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>7.49);
+        await using var f=await Fixture.Create(true);var seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>7.49);
         var chain=await f.Kernel.DiscoverContourAsync(f.Session.Snapshot,seed,Operation.Fillet,null,f.Assets);
         chain=mutation switch{"order"=>chain with{Members=chain.Members.Reverse().ToImmutableArray()},"length"=>chain with{Length=chain.Length+1},
             "endpoint"=>chain with{FirstVertex=chain.LastVertex},_=>chain with{Members=chain.Members.Take(1).ToImmutableArray()}};
@@ -60,14 +60,14 @@ public sealed partial class ContourLocalTests
     }
     [Fact]public async Task UpstreamChangeFreezesOldContourUntilExplicitFreshDiscoveryAndReselection()
     {
-        await using var f=await Fixture.Create();var seed=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);
+        await using var f=await Fixture.Create();var seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);
         var chain=await f.Kernel.DiscoverContourAsync(f.Session.Snapshot,seed,Operation.Fillet,null,f.Assets);
         var program=new ContourLocalProgram(Guid.NewGuid(),seed,chain,new ConstantContourRadius(.5));
         await f.Session.ExecuteAsync(new AddContourLocalCommand(f.Source.OutputBodyId,new(f.Source.Result,Operation.Fillet,[program]),"Contour"));
         var old=f.Session.Snapshot.Features.Values.Single(p=>p.Recipe is ContourLocalRecipe);
         await f.Session.ExecuteAsync(new RecomputeCommand(f.Source.Id,new BoxRecipe(11,12,15,RigidTransform3d.Identity)));
         Assert.True(f.Session.Snapshot.Features[old.Id].IsStale);Assert.Equal(old.Result,f.Session.Snapshot.Features[old.Id].Result);
-        seed=f.Select(ShapeKind.Edge,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);
+        seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);
         chain=await f.Kernel.DiscoverContourAsync(f.Session.Snapshot,seed,Operation.Fillet,null,f.Assets);
         await f.Session.ExecuteAsync(new ReselectContourLocalCommand(old.Id,new(f.Session.Snapshot.Features[f.Source.Id].Result,Operation.Fillet,[program with{Seed=seed,Chain=chain}])));
         Assert.False(f.Session.Snapshot.Features[old.Id].IsStale);Assert.Equal(program.Id,((ContourLocalRecipe)f.Session.Snapshot.Features[old.Id].Recipe).Programs[0].Id);
@@ -89,10 +89,10 @@ public sealed partial class ContourLocalTests
             else await f.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Box"));
             f.Source=f.Session.Snapshot.Features.Values.Single();return f;
         }
-        internal ExactTopologySelection Select(ShapeKind kind,Func<BoundingBox3d,bool> predicate)
+        internal ExactTopologySelection Select(global::OCCT.TopAbs_ShapeEnum kind,Func<BoundingBox3d,bool> predicate)
         {
             var source=Session.Snapshot.Features[Source.Id];using var shape=OcctGeometryBridge.ReadShape(source.Result,Assets);using var map=RepairSnapshot.Create(shape);
-            foreach(var item in map.Topology.Where(t=>t.Kind==kind)){using var sub=map.CopySubshape(item.Selection);if(predicate(sub.GetBoundingBox()))return new(Session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,kind==ShapeKind.Edge?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);}
+            foreach(var item in map.Topology.Where(t=>t.Kind==kind)){using var sub=map.CopySubshape(item.Selection);if(predicate(sub.GetBoundingBox()))return new(Session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);}
             throw new InvalidOperationException("Fixture exact selection missing.");
         }
         public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}

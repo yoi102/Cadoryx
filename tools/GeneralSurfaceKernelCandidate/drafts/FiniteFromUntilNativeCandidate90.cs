@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
 using OcctSharp;
 using OcctSharp.Values;
 
@@ -51,7 +53,7 @@ internal static class FiniteFromUntilNativeCandidate90
                 Math.Abs((addMaterial?after-before:before-after)-changed)>volumeBudget)
                 throw new InvalidDataException("Native FromUntil material is not the authored nested change.");
             double length=last.High+Math.Max(1,last.High*.01);
-            using var vector=GpVec.Create(direction.X*length,direction.Y*length,direction.Z*length);
+            using var vector=new global::OCCT.gp_Vec(direction.X*length,direction.Y*length,direction.Z*length);
             using var envelope=profile.Extrude(vector);
             using var outside=Cut(material,envelope);
             if(Volume(outside)>volumeBudget)throw new InvalidDataException("Native material left the whole profile envelope.");
@@ -132,9 +134,9 @@ internal static class FiniteFromUntilNativeCandidate90
     }
     private static void RequireValid(Shape shape)
     {if(!shape.GetValidationReport(true,true).IsValid||!shape.GetSelfInterferenceReport().IsClear)throw new InvalidDataException("Native material is invalid or self-interfering.");}
-    private static double Area(Shape shape)=>Measure(shape,ShapeKind.Face,InspectionPropertyKind.Area);
-    private static double Volume(Shape shape)=>Measure(shape,ShapeKind.Solid,InspectionPropertyKind.Volume);
-    private static double Measure(Shape shape,ShapeKind kind,InspectionPropertyKind property)
+    private static double Area(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,InspectionPropertyKind.Area);
+    private static double Volume(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,InspectionPropertyKind.Volume);
+    private static double Measure(Shape shape,global::OCCT.TopAbs_ShapeEnum kind,InspectionPropertyKind property)
     {
         static double Finite(double value)
         {if(!double.IsFinite(value)||value<0)throw new InvalidDataException("Native material measure is not finite.");return value;}

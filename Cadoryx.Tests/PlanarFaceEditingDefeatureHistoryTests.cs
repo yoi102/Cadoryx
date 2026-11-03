@@ -29,7 +29,7 @@ public sealed partial class PlanarFaceEditingTests
         Assert.Same(before,f.Session.Snapshot);Assert.Equal(initialAssets,f.Assets.Count);
         await f.Apply(recipe);var feature=f.Edited;var history=feature.TopologyHistory!;
         history.ValidateFor(feature);
-        Assert.Equal(source.Topology.Where(slot=>slot.Kind is ShapeKind.Face or ShapeKind.Edge or ShapeKind.Vertex)
+        Assert.Equal(source.Topology.Where(slot=>slot.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX)
             .Select(slot=>slot.Selection.Index).Order(),history.Entries.Select(row=>row.SourceIndex).Distinct().Order());
         foreach(var face in faces)
         {
