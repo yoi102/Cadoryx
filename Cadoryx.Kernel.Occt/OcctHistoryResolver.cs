@@ -14,7 +14,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
         selection.Validate();cancellationToken.ThrowIfCancellationRequested();
         if(selection.DocumentId!=snapshot.Id||!snapshot.Features.TryGetValue(selection.FeatureId,out var feature)||
             feature.IsStale||feature.Result.Revision!=selection.Revision||feature.Result.AssetId!=selection.Asset||
-            selection.AdapterVersion!=HistoryAdapterVersion)
+            !IsTopologySelectionAdapter(selection.AdapterVersion))
             throw new CadValidationException("Exact topology selection is stale; pick it again.");
         using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);
         using var map=TopologySnapshot.Create(shape);
@@ -65,7 +65,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
         if(selection.DocumentId!=snapshot.Id)return Fail(HistoryResolutionStatus.WrongContext);
         if(!snapshot.Features.TryGetValue(selection.FeatureId,out var source)||!snapshot.Features.ContainsKey(target))return Fail(HistoryResolutionStatus.Missing);
         if(source.IsStale||source.Result.Revision!=selection.Revision||source.Result.AssetId!=selection.Asset)return Fail(HistoryResolutionStatus.Stale);
-        if(selection.AdapterVersion!=HistoryAdapterVersion)return Fail(HistoryResolutionStatus.Unsupported,"UNVERIFIED_SOURCE_ADAPTER");
+        if(!IsTopologySelectionAdapter(selection.AdapterVersion))return Fail(HistoryResolutionStatus.Unsupported,"UNVERIFIED_SOURCE_ADAPTER");
         return TraceCoreAsync(snapshot,source.Id,target,selection.Kind,map=>
         {
             if(map.Fingerprint!=selection.Fingerprint)return (-1,HistoryFailure(HistoryResolutionStatus.Stale));
@@ -115,10 +115,10 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
                     bool composed=history.SchemaVersion==3;
                     bool multicopy=history.SchemaVersion==4;
                     bool adapterVerified=multicopy?IsRepetitionHistoryAdapter(history.AdapterVersion):
-                        composed?history.AdapterVersion==ComposedHoleHistoryAdapterVersion:
-                        feature.Recipe is DefeatureRecipe?history.AdapterVersion==DefeatureHistoryAdapterVersion:
-                        feature.Recipe is BooleanRecipe?history.AdapterVersion==BooleanHistoryAdapterVersion:
-                        history.AdapterVersion==HistoryAdapterVersion||history.AdapterVersion==PreviousAxisHistoryAdapterVersion||history.AdapterVersion==LegacyHistoryAdapterVersion;
+                        composed?IsComposedHoleHistoryAdapter(history.AdapterVersion):
+                        feature.Recipe is DefeatureRecipe?IsDefeatureHistoryAdapter(history.AdapterVersion):
+                        feature.Recipe is BooleanRecipe?IsBooleanHistoryAdapter(history.AdapterVersion):
+                        IsTopologySelectionAdapter(history.AdapterVersion)||history.AdapterVersion==PreviousAxisHistoryAdapterVersion||history.AdapterVersion==LegacyHistoryAdapterVersion;
                     if(!adapterVerified)return Stop(HistoryResolutionStatus.Unsupported,"UNVERIFIED_ADAPTER");
                     entries+=history.Entries.Length;
                     mapCount+=1+history.ArgumentCount-(previous is null?0:1);
@@ -222,14 +222,22 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
         };
         return SameNativeHistoryReplay(replay.TopologyHistory,expected);
     }
-    private static bool SameNativeHistoryReplay(TopologyHistory? actual,TopologyHistory expected)=>
+    internal static bool SameNativeHistoryReplay(TopologyHistory? actual,TopologyHistory expected)=>
         actual is not null&&actual.SchemaVersion==expected.SchemaVersion&&
-            (actual.AdapterVersion==expected.AdapterVersion||expected.SchemaVersion==4&&IsRepetitionHistoryAdapter(actual.AdapterVersion)&&IsRepetitionHistoryAdapter(expected.AdapterVersion))&&
+            SameHistoryAdapter(actual.AdapterVersion,expected.AdapterVersion,expected.SchemaVersion)&&
             actual.SourceRevision==expected.SourceRevision&&actual.SourceAsset==expected.SourceAsset&&
             actual.SourceFingerprint==expected.SourceFingerprint&&actual.ResultFingerprint==expected.ResultFingerprint&&
             actual.SourceCount==expected.SourceCount&&actual.ResultCount==expected.ResultCount&&
             actual.AdditionalSources.SequenceEqual(expected.AdditionalSources)&&
             actual.Entries.Length==expected.Entries.Length&&actual.Entries.ToHashSet().SetEquals(expected.Entries);
+    private static bool SameHistoryAdapter(string actual,string expected,int schema)=>
+        actual==expected||
+        IsTopologySelectionAdapter(actual)&&IsTopologySelectionAdapter(expected)||
+        IsBooleanHistoryAdapter(actual)&&IsBooleanHistoryAdapter(expected)||
+        IsDefeatureHistoryAdapter(actual)&&IsDefeatureHistoryAdapter(expected)||
+        schema==3&&IsComposedHoleHistoryAdapter(actual)&&IsComposedHoleHistoryAdapter(expected)||
+        schema==4&&IsRepetitionHistoryAdapter(actual)&&IsRepetitionHistoryAdapter(expected);
+
     private static int DrillingStageCount(GeometryRecipe recipe)=>recipe switch
     {
         HoleRecipe hole=>hole.Head==HoleHead.Plain?1:2,

@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-11-12 SWIG建模历史与常用局部特征源码接入。应用整图拷贝保留原输入slot、共享身份和Free标志，真实copier对应证明诊断map次序。布尔、变换、组合和移除面按原Generated/Modified/Deleted读取；圆角/倒角保留完整contour、变量半径原采样误差预算、模拟圆、故障及partial状态；标量law使用原生Law家族，逐面拔模证明实际传播集合，孔保留Status/HasErrors/Build控制。D151受限诊断和D152列表赋值准确源码合同已接收。来源标记更新且保留原已支持标签，新增7项兼容/同kind交换拒绝用例仅有源码。32份history、6份contour/law、8份hole作者范围可重叠。原用例/断言保持，完整迁移未完成，restore/SWIG/build/tests/native/UI未运行。手动锁保持，新增立即可删目录0。
+
 - 2026-11-12 SWIG同图引用与完整occurrence源码接入。原ConsumerSerializedReferences算法转入应用BrepReferenceSnapshot/BrepOccurrenceSnapshot与共享协议，保留原schema1字节、SHA绑定、64MiB/512/64/100万边界、原图与decoded地址分离、同一ShapeSet解码、canonical token、全部原生路径及same/exact身份多重性。27份作者消费者具备应用namespace入口，本批补齐4份。累计位置登记按已核对的原Add实现复用现有TShape槽。Wrapper D149/D150的直接游标与共享流Read源码合同已核对，仍待统一生成、包接收及集中检验。完整迁移未完成，restore/build/tests/native/UI未运行。当前源/依据/证据保留，新增立即可删目录0，手动锁保持。
 
 - 2026-11-12 SWIG独立拓扑快照及普通BRep调用源码接入。TopologySnapshot保留独立几何图、身份/revision选择、无网格BRep指纹、原直接父图顺序、完整wire/shell/小面诊断和自由边界测量。123份作者快照调用与29份BRep文件调用已改写，数量可重叠，原用例断言保持。另修正先前批量替换留下的一处非法using别名。TopoDS_Iterator在s113因缺少owner策略被排除，Wrapper已确认按原直接子序列/cumOri/cumLoc/独立Value继续源码和输入实现。D147/D148回调/异常输入s129已接收源码合同，仍无新生成程序集或包资格。完整迁移未完成，restore/build/tests/native/UI均未运行。当前Active/Pinned迁移输入与证据保留，新增立即可删目录0。

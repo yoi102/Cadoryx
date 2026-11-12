@@ -58,7 +58,7 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
     private static ExactDatumGeometry ExtractDatumGeometry(ExactTopologySelection selection,GeometryAssetRef source,IAssetStore assets,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();selection.Validate();source.Validate();
-        if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||selection.AdapterVersion!=HistoryAdapterVersion)
+        if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||!IsTopologySelectionAdapter(selection.AdapterVersion))
             throw new CadValidationException("Datum selection and asset identity differ or the adapter is unsupported.");
         using var shape=OcctGeometryBridge.ReadShape(source,assets);using var map=TopologySnapshot.Create(shape);
         return ExtractDatumGeometry(selection,source,map,token);
@@ -66,7 +66,7 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
     private static ExactDatumGeometry ExtractDatumGeometry(ExactTopologySelection selection,GeometryAssetRef source,TopologySnapshot map,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();selection.Validate();source.Validate();
-        if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||selection.AdapterVersion!=HistoryAdapterVersion)
+        if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||!IsTopologySelectionAdapter(selection.AdapterVersion))
             throw new CadValidationException("Datum selection and asset identity differ or the adapter is unsupported.");
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
             map.Topology[selection.FullTopologyIndex].Kind!=(selection.Kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))

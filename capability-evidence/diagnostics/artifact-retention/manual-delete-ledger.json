@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "recordedUtc": "2026-10-29T14:13:28.028543+00:00",
+  "recordedUtc": "2026-11-12T05:59:54.225701+00:00",
   "scope": "METADATA_ONLY_MANUAL_REVIEW_QUEUE_NOT_DELETE_AUTHORIZATION",
-  "registryCount": 188,
+  "registryCount": 190,
   "queued": [
     {
       "id": "af-current-004",
@@ -942,6 +942,17 @@
       ]
     },
     {
+      "id": "af-d8-api109-inventory-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\af-d8-api109-inventory-001\\build",
+      "family": "af-source",
+      "state": "Completed",
+      "pinned": false,
+      "reasons": [
+        "该类最新四个完成候选",
+        "该类最近通过候选"
+      ]
+    },
+    {
       "id": "af-f4-declared-material-source-001",
       "path": "G:\\proCache\\Cadoryx\\runs\\af-f4-declared-material-source-001\\build",
       "family": "af-f4-declared-material-source",
@@ -1578,8 +1589,7 @@
       "state": "Completed",
       "pinned": false,
       "reasons": [
-        "该类最新四个完成候选",
-        "该类最近通过候选"
+        "该类最新四个完成候选"
       ]
     },
     {
@@ -2137,6 +2147,17 @@
       "reasons": [
         "登记仍Active，不能据此推断是否有实际进程；保留待核"
       ]
+    },
+    {
+      "id": "swig-migration-001",
+      "path": "G:\\proCache\\Cadoryx\\runs\\swig-migration-001\\build",
+      "family": "swig-migration",
+      "state": "Active",
+      "pinned": true,
+      "reasons": [
+        "登记仍Active，不能据此推断是否有实际进程；保留待核",
+        "Pinned固定保留"
+      ]
     }
   ],
   "cacheContentsScanned": false,
@@ -2151,6 +2172,7 @@
     "保留源码/包/回放记录；删除后需要重新恢复编译"
   ],
   "explicitKeep": [
+    "G:\\proCache\\Cadoryx\\runs\\swig-migration-001",
     "G:\\proCache\\Cadoryx\\runs\\af-context-full109-001",
     "G:\\proCache\\Cadoryx\\runs\\af-fullapp109-001",
     "G:\\proCache\\Cadoryx\\runs\\af-native-construction109-001",

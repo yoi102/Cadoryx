@@ -147,6 +147,54 @@ ShapeSet的Read保持void、原virtual派发及同一NativeMemoryStream游标。
 当前流合同支持已审查的ShapeSet类型与默认GeomTools handler，应用未安装自定义handler。
 完整生成输出、双侧编译、行为及包消费仍待全部源码切换后的集中检验。
 
+### 建模历史、圆角/倒角、拔模与孔的源码迁移
+
+2026-11-12将`BooleanHistoryModeling`、`ShapeHistoryModeling`、
+`DefeatureHistoryModeling`及完整`LocalFeatureResult`数据协议移入应用层。
+`NativeFeatureInputGraph`先构造一个完整compound，再执行一次原生几何拷贝，
+保留共享实例身份，并通过ModifiedShape按每个原输入的全拓扑map顺序建立对应。
+将输入临时加入compound时恢复原Free标志，输入每项10万拓扑和结果历史100万行上限保持。
+诊断快照顺序通过真实copier对应、IsSame和方向逐项证明。
+
+布尔保持原argument/tool分组、NonDestructive、串行和FillHistory参数。
+Generated、Modified、Unchanged、Deleted和Unmapped由原builder或最终BRepTools_History读取，
+保留原生关系次序、分裂/共享目标及未进入final map的关系。变换使用真实ModifiedShape，
+组合体按原生成员身份记录每个输入来源。移除面逐项确认删除，并可组合原生同域合并历史。
+Boolean诊断使用D151的`DumpErrorsBounded(65536UL)`和`DumpWarningsBounded(65536UL)`。
+
+标量law定义、复合/裁剪/域映射、全局控制凸包下界、接点和双侧导数可用性已转写。
+实际求值使用Law_Constant/Linear/Interpol/BSpline/BSpFunc/S/Composite。
+原256 elementary spans、65536数值缓冲及区间上限保持，原始参数及导数缩放继续执行。
+Trim后的独立Handle按原顺序加入列表，通过D152的SetChangeLaws赋给实际原生composite。
+
+圆角与倒角保留Discover/Simulate/Build、完整contour顺序/源边/顶点/相对弧长、
+常量/变量/采样半径和顶点约束。变量半径沿用原Chebyshev采样适配，
+每边17至4097采样、每contour总65536采样、正控制凸包及实测误差门槛保持，
+闭合接缝、全局插值和共享顶点一致性按原算法判断。
+模拟返回独立圆及其trim角度，故障与partial结果继续独立保存。
+倒角保留三种尺寸及throat/penetration模式和实际support成员检查。
+
+逐面拔模先以独立原生probe执行Add和Build，证明实际传播集合，
+再由共享builder核对所有program的无重叠及ModifiedFaces覆盖。
+孔按原Status、HasErrors、显式Build和非空结果共同判断完成，
+保留五种bounds/control模式及BOP派生builder的完整源拓扑历史。
+
+历史writer标记改为Wrapper，原h2b2选择及已支持的布尔/移除面/复合孔/阵列历史标签继续识别。
+重放仍检查相同schema、源revision/asset/fingerprint、结果fingerprint、数量、额外输入及全部关系。
+未知标签与同kind目标交换继续拒绝。新增7项来源兼容回归用例仅有源码，尚未执行。
+作者消费者清点为32份history、6份contour/law、8份hole，文件范围可重叠。
+本批实际调用改写与preimage记录已保存，清点数量描述源码范围。
+
+上述代码尚未编译或运行。原生protected分组、LimitedFeaturePlan、草图/曲线/自由曲面、
+XDE与Viewer及工具运行库加载仍在全部迁移范围。
+
+本批源码检查点的原实现、Wrapper合同、迁移前像及哈希保存在
+`G:\proCache\Cadoryx\persistent\swig-migration-001`，run继续保持Active/Pinned。
+当前[手动删除清单](MANUAL_DELETE_LEDGER.md)已按最新登记刷新，50个旧build进入复核队列，
+1个回放依据不足，139个按保留规则保护。目录存在性、大小和消费者仍待核对。
+checkpoint9的Plan在扫描前被手动锁阻止，Verify/Apply未执行，删除0。
+原artifacts入口保持未访问，当前迁移输入和唯一证据继续保留。
+
 ### 周期精确距离与实体对检查的源码迁移
 
 `DistanceTo`转入应用层`NativeDistance/PeriodicDistanceQuery`，不再依赖旧SDK的
@@ -171,7 +219,7 @@ SWIG当前把某些原生、std和绑定错误映射为相同.NET异常类型，
 真正的原生`Standard_Failure`及派生异常保留原.NET类型，并带
 `Exception.Data["OCCT.Native.StandardFailure"] = true`；原生类型名使用`OCCT.Native.Type`。
 应用只在上述窄作用域检查该标志，应用数值domain失败另用私有异常；其余错误正常抛出。
-**来源标记的Wrapper实现尚待完成，新包尚未接收，此源码不能作为运行通过的证明。**
+D148异常来源的支持源码和累计输入已接收，统一生成及新包仍待完成。
 
 不能为消除旧名称而降低周期面/跨距/有孔曲边界的原有精确性。
 
@@ -184,9 +232,9 @@ SWIG当前把某些原生、std和绑定错误映射为相同.NET异常类型，
 | 范围 | 必须替换的内容 | 当前状态 |
 | --- | --- | --- |
 | 依赖与加载 | 所有活动工程、模块包、native归属、ABI/运行库清单、worker启动与许可证 | 包引用入口已切；本地新包接收、加载/manifest/许可证待完成 |
-| 基础值和拓扑 | 数学、变换、拓扑枚举/cast、拷贝、BRep读写、检查/属性 | 拓扑检查/邻接、几何和独立拓扑快照、三类物理属性及BRep文件入口已源码接入，直接子形状游标绑定、其余copied值和包资格待完成 |
-| 精确建模 | 草图曲线/区域、布尔、拉伸/旋转、孔/螺纹、扫掠/放样、偏移/抽壳/拔模、局部编辑 | 建模器名称/构造器批量切换；所有参数和完整行为继续适配 |
-| 历史与持久化 | 原生成/修改/删除历史、共享实例、引用/出现表、proof和迁移 | 同图引用/完整occurrence与查询源码已接入，原建模历史、局部编辑及其余proof协议待迁移；包与运行资格待完成 |
+| 基础值和拓扑 | 数学、变换、拓扑枚举/cast、拷贝、BRep读写、检查/属性 | 拓扑检查/邻接、几何和独立拓扑快照、三类物理属性及BRep文件入口已源码接入，游标与新引用赋值源码合同已接收，其余copied值和包资格待完成 |
+| 精确建模 | 草图曲线/区域、布尔、拉伸/旋转、孔/螺纹、扫掠/放样、偏移/抽壳/拔模、局部编辑 | 布尔/变换/组合/移除面、标量law、圆角/倒角、逐面拔模和孔已源码接入，其余建模器及完整参数继续迁移 |
+| 历史与持久化 | 原生成/修改/删除历史、共享实例、引用/出现表、proof和迁移 | 同图引用/完整occurrence、整图拷贝与上述建模历史源码已接入，原标签兼容检查保持；protected分组及其余proof协议、包与运行资格待完成 |
 | XDE与交换 | STEP/IGES/STL、OCAF文件、定义/实例、单位、样式/材质、PMI | 待迁移，原模型和完整往返断言保留 |
 | Viewer | 原生窗口/视口、AIS/XCAF、选择/捕捉、相机、材质、剖切封口、测量、网格 | 待迁移，不能用自建简化viewer缩小范围 |
 | 所有消费者 | WPF/CLI、worker、原测试、诊断/模板、集成项目及执行器 | 一并列入；不能只切主工程后留下旧DLL脚本 |

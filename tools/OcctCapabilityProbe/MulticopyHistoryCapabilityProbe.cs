@@ -16,7 +16,7 @@ internal static class MulticopyHistoryCapabilityProbe
         void Probe(string name,Func<object> run)
         {try{results.Add(new{name,passed=true,detail=run()});}catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString()});}}
         var modeling=typeof(BooleanHistoryModeling).Assembly;
-        var historyApi=modeling.GetType("OcctSharp.ShapeHistoryModeling");
+        var historyApi=modeling.GetType("global::Cadoryx.NativeOcct.ShapeHistoryModeling");
         bool transformAvailable=historyApi?.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Transform"&&m.ReturnType==typeof(LocalFeatureResult))==true;
         bool compoundAvailable=historyApi?.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Compound"&&m.ReturnType==typeof(LocalFeatureResult))==true;
         Probe("locked-public-contract-inventory",()=>new{

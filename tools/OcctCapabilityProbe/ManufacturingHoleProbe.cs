@@ -85,7 +85,7 @@ internal static class ManufacturingHoleProbe
         try
         {
             using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var snapshot=TopologySnapshot.Create(box);
-            var origin=new GpXyz(5,6,15);var direction=new GpXyz(0,0,-1);
+            var origin=new ModelPoint(5,6,15);var direction=new ModelPoint(0,0,-1);
             using var through=LocalFeatures.Hole(snapshot,new(LocalHoleMode.ThroughAll,origin,direction,1));
             using var blind=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,direction,1,Last:6));
             using var head=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,direction,2,Last:2));

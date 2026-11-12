@@ -46,7 +46,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
         {
             using var shape=OcctGeometryBridge.ReadShape(options.LimitGeometry!,assets);
             using var map=TopologySnapshot.Create(shape);
-            if(selection.AdapterVersion!=HistoryAdapterVersion||selection.Fingerprint!=map.Fingerprint||
+            if(!IsTopologySelectionAdapter(selection.AdapterVersion)||selection.Fingerprint!=map.Fingerprint||
                 selection.FullTopologyIndex>=map.Topology.Count||map.Topology[selection.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
                 throw new CadValidationException("The selected limit face changed. Reselect it explicitly.");
             using var face=map.CopySubshape(map.Select(selection.FullTopologyIndex));

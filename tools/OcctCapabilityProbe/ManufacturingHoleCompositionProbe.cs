@@ -10,7 +10,7 @@ internal static class ManufacturingHoleCompositionProbe
     {
         var results=new List<object>();
         using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var snapshot=TopologySnapshot.Create(box);
-        var origin=new GpXyz(5,6,15);var axis=new GpXyz(0,0,-1);
+        var origin=new ModelPoint(5,6,15);var axis=new ModelPoint(0,0,-1);
         using var through=LocalFeatures.Hole(snapshot,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var blind=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         using var counter=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,axis,2,Last:2));

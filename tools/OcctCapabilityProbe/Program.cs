@@ -519,7 +519,7 @@ Probe("hole",()=>
 Probe("standard-hole-controlled-modes",()=>
 {
     using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);
-    var origin=new GpXyz(5,6,15);var direction=new GpXyz(0,0,-1);
+    var origin=new ModelPoint(5,6,15);var direction=new ModelPoint(0,0,-1);
     using var through=LocalFeatures.Hole(source,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(through.RequireShape()),1800-15*Math.PI);
     using var directional=LocalFeatures.Hole(source,new(LocalHoleMode.BetweenBounds,origin,direction,1,First:0,Last:100));Near(Volume(directional.RequireShape()),1800-15*Math.PI);
     using var reversed=LocalFeatures.Hole(source,new(LocalHoleMode.BetweenBounds,origin,new(0,0,1),1,First:0,Last:100));Near(Volume(reversed.RequireShape()),1800-15*Math.PI);

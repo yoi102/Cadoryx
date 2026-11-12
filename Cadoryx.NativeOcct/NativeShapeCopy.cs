@@ -5,7 +5,9 @@ namespace Cadoryx.NativeOcct;
 public static class NativeShapeCopy
 {
     /// <summary>Copies geometry and retains pcurve representations outside the copied closure.</summary>
-    public static TopoDS_Shape DeepCopy(TopoDS_Shape source)
+    public static TopoDS_Shape DeepCopy(TopoDS_Shape source) => DeepCopy(source, null);
+
+    internal static TopoDS_Shape DeepCopy(TopoDS_Shape source, List<TopoDS_Shape>? correspondence)
     {
         NativeTopology.RequireShape(source);
         using var copier = new BRepBuilderAPI_Copy(source, true, false);
@@ -17,24 +19,34 @@ public static class NativeShapeCopy
         {
             using var member = members.FindKey(index);
             using var copied = copier.ModifiedShape(member);
-            if (copied.IsNull()) continue;
-            copied.Orientation(member.Orientation());
-            if (member.ShapeType() != TopAbs_ShapeEnum.TopAbs_EDGE) continue;
-            bool hasSupport = false;
-            using var faces = new TopExp_Explorer(source, TopAbs_ShapeEnum.TopAbs_FACE);
-            while (faces.More() && !hasSupport)
+            if (!copied.IsNull())
             {
-                using var face = faces.Current();
-                using var faceMembers = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
-                TopExp.MapShapes(face, faceMembers);
-                hasSupport = faceMembers.Contains(member);
-                if (!hasSupport) faces.Next();
+                copied.Orientation(member.Orientation());
+                if (member.ShapeType() == TopAbs_ShapeEnum.TopAbs_EDGE)
+                {
+                    bool hasSupport = false;
+                    using var faces = new TopExp_Explorer(source, TopAbs_ShapeEnum.TopAbs_FACE);
+                    while (faces.More() && !hasSupport)
+                    {
+                        using var face = faces.Current();
+                        using var faceMembers = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+                        TopExp.MapShapes(face, faceMembers);
+                        hasSupport = faceMembers.Contains(member);
+                        if (!hasSupport) faces.Next();
+                    }
+                    if (!hasSupport)
+                    {
+                        using var originalEdge = TopoDSFunctions.Edge(member);
+                        using var copiedEdge = TopoDSFunctions.Edge(copied);
+                        edgeBuilder.CopyPCurves(copiedEdge, originalEdge);
+                    }
+                }
             }
-            if (!hasSupport)
+            if (correspondence is not null)
             {
-                using var originalEdge = TopoDSFunctions.Edge(member);
-                using var copiedEdge = TopoDSFunctions.Edge(copied);
-                edgeBuilder.CopyPCurves(copiedEdge, originalEdge);
+                var value = new TopoDS_Shape(copied);
+                try { correspondence.Add(value); }
+                catch { value.Dispose(); throw; }
             }
         }
         return copier.Shape();

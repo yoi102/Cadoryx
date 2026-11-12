@@ -29,7 +29,7 @@ internal static class ComposedHoleHistoryProbe
                 using(original)
                 using(var source=TopologySnapshot.Create(original))
                 {
-                    var sourceFingerprint=source.Fingerprint;var point=new GpXyz(10,10,15);var axis=new GpXyz(0,0,-1);
+                    var sourceFingerprint=source.Fingerprint;var point=new ModelPoint(10,10,15);var axis=new ModelPoint(0,0,-1);
                     Shape head;Stage first;
                     if(sink)
                     {

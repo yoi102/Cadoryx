@@ -8,7 +8,9 @@ namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel
 {
-    public const string ComposedHoleHistoryAdapterVersion="OcctSharp 8.0.1-preview.31.cadoryx.curve-inspection.6 / composed-drilling-history-v1";
+    public const string ComposedHoleHistoryAdapterVersion="OCCT.CSharp.Wrapper 8.0.1-preview.2 / composed-drilling-history-v1";
+    private const string OcctSharpComposedHoleHistoryAdapterVersion="OcctSharp 8.0.1-preview.31.cadoryx.curve-inspection.6 / composed-drilling-history-v1";
+    private static bool IsComposedHoleHistoryAdapter(string value)=>value is ComposedHoleHistoryAdapterVersion or OcctSharpComposedHoleHistoryAdapterVersion;
     private static HoleRecipe Shaft(HoleRecipe recipe,GeometryAssetRef source)=>recipe with
         {Source=source,Head=HoleHead.Plain,HeadDiameter=0,HeadDepth=0,HeadAngle=0};
     private GeometryResult EvaluateComposedHole(HoleRecipe recipe,IAssetStore assets,CancellationToken token)

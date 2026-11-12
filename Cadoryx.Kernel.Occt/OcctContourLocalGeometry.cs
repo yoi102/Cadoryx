@@ -85,10 +85,10 @@ public sealed partial class OcctGeometryKernel:IContourLocalResolver
         SplineContourRadius r=>FilletContourProgram.FromLaw(seed,ScalarLawDefinition.BSpline(r.Poles.Select(p=>p.Radius),r.Knots,r.Multiplicities,r.Degree)),
         _=>throw new CadValidationException("Unknown contour radius law.")
     };
-    private static bool SameContourSource(ExactTopologySelection a,ExactTopologySelection b)=>a.DocumentId==b.DocumentId&&a.FeatureId==b.FeatureId&&a.Revision==b.Revision&&a.Asset==b.Asset&&a.Fingerprint==b.Fingerprint&&a.AdapterVersion==b.AdapterVersion;
+    private static bool SameContourSource(ExactTopologySelection a,ExactTopologySelection b)=>a.DocumentId==b.DocumentId&&a.FeatureId==b.FeatureId&&a.Revision==b.Revision&&a.Asset==b.Asset&&a.Fingerprint==b.Fingerprint&&(a.AdapterVersion==b.AdapterVersion||IsTopologySelectionAdapter(a.AdapterVersion)&&IsTopologySelectionAdapter(b.AdapterVersion));
     private static void ConfirmContourSelection(TopologySnapshot map,ExactTopologySelection selected)
     {
-        if(selected.AdapterVersion!=HistoryAdapterVersion||selected.Fingerprint!=map.Fingerprint||selected.FullTopologyIndex>=map.Topology.Count||
+        if(!IsTopologySelectionAdapter(selected.AdapterVersion)||selected.Fingerprint!=map.Fingerprint||selected.FullTopologyIndex>=map.Topology.Count||
             map.Topology[selected.FullTopologyIndex].Kind!=(selected.Kind==HistoryShapeKind.Edge?global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             throw new CadValidationException("Contour selection differs from the exact native source. Reselect explicitly.");
     }

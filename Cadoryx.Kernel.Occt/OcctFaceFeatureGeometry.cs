@@ -13,14 +13,14 @@ public sealed partial class OcctGeometryKernel
         token.ThrowIfCancellationRequested();
         var topology=shape.GetTopologySummary();var validation=shape.GetValidationReport(geometryChecks:true,exact:true);
         var interference=shape.GetSelfInterferenceReport();double volume=AuthoringMeasure(shape,MassPropertyKind.Volume);
-        if(shape.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID||!validation.IsValid||!interference.IsClear||topology.UniqueCounts.SolidCount!=1||volume<=1e-9)
-            throw new CadValidationException($"Face or solid offset authoring requires one exact valid solid without native self-interference. Kind={shape.Kind}; solids={topology.UniqueCounts.SolidCount}; exactValid={validation.IsValid}; selfClear={interference.IsClear}; volume={volume:R}.");
+        if(shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID||!validation.IsValid||!interference.IsClear||topology.UniqueCounts.SolidCount!=1||volume<=1e-9)
+            throw new CadValidationException($"Face or solid offset authoring requires one exact valid solid without native self-interference. Kind={shape.ShapeType()}; solids={topology.UniqueCounts.SolidCount}; exactValid={validation.IsValid}; selfClear={interference.IsClear}; volume={volume:R}.");
         token.ThrowIfCancellationRequested();
     }
     private static void ConfirmFaceFeatureMap(TopologySnapshot map,IEnumerable<ExactTopologySelection> faces)
     {
         foreach(var face in faces)
-            if(face.AdapterVersion!=HistoryAdapterVersion||face.Fingerprint!=map.Fingerprint||
+            if(!IsTopologySelectionAdapter(face.AdapterVersion)||face.Fingerprint!=map.Fingerprint||
                 face.FullTopologyIndex>=map.Topology.Count||map.Topology[face.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
                 throw new CadValidationException("Selected face differs from its exact native source map. Reselect explicitly.");
     }

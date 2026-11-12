@@ -45,7 +45,7 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
         GeometryAssetRef source,RigidTransform3d plane,IAssetStore assets,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if(selection.AdapterVersion!=HistoryAdapterVersion)throw new CadValidationException("Unsupported edge projection adapter.");
+        if(!IsTopologySelectionAdapter(selection.AdapterVersion))throw new CadValidationException("Unsupported edge projection adapter.");
         using var shape=OcctGeometryBridge.ReadShape(source,assets);using var map=TopologySnapshot.Create(shape);
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
            map.Topology[selection.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)

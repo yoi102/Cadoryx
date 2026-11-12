@@ -1,0 +1,19 @@
+{
+  "state": "FEATURE_HISTORY_CONTOUR_LAW_DRAFT_HOLE_SOURCE_CHECKPOINT_PENDING_GENERATION",
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\feature-source-checkpoint1.zip",
+    "sha256": "67FF9FD4F06057D70091FAC4E570B98CD686587BC3F48A7168246E33EF77CACC"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "legacyCadoryxArtifactsAccessed": false,
+  "deleted": 0,
+  "newImmediatelyDeletableDirectories": [],
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\feature-source-checkpoint1.json",
+    "sha256": "FBB0A1A315879E9C04D8118D6662146CF7C2B7A0C29FFA348E5CF9249D85FE63"
+  },
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK"
+}

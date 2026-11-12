@@ -11,13 +11,17 @@ public sealed partial class OcctGeometryKernel
 {
     public const string LegacyHistoryAdapterVersion="OcctSharp 8.0.1-preview.26 / full-topology-brep-v1";
     public const string PreviousAxisHistoryAdapterVersion="OcctSharp 8.0.1-preview.26 / full-topology-brep-axis-v2";
-    public const string HistoryAdapterVersion="OcctSharp 8.0.1-preview.28.cadoryx.h2b2.2 / full-topology-brep-axis-v2";
-    public const string DefeatureHistoryAdapterVersion="OcctSharp SDK30 / full-topology-brep-defeature-v1";
+    public const string HistoryAdapterVersion="OCCT.CSharp.Wrapper 8.0.1-preview.2 / full-topology-brep-axis-v2";
+    private const string OcctSharpHistoryAdapterVersion="OcctSharp 8.0.1-preview.28.cadoryx.h2b2.2 / full-topology-brep-axis-v2";
+    internal static bool IsTopologySelectionAdapter(string value)=>value is HistoryAdapterVersion or OcctSharpHistoryAdapterVersion;
+    public const string DefeatureHistoryAdapterVersion="OCCT.CSharp.Wrapper 8.0.1-preview.2 / full-topology-brep-defeature-v1";
+    private const string OcctSharpDefeatureHistoryAdapterVersion="OcctSharp SDK30 / full-topology-brep-defeature-v1";
+    private static bool IsDefeatureHistoryAdapter(string value)=>value is DefeatureHistoryAdapterVersion or OcctSharpDefeatureHistoryAdapterVersion;
     private sealed record DefeatureHistoryEvidence(ImmutableArray<int> DeletedFaces);
 
     private static void ConfirmDefeatureHistoryEvidence(TopologySnapshot source,LocalFeatureResult operation,DefeatureHistoryEvidence evidence)
     {
-        if(operation.Diagnostics.Operation!=OcctSharp.LocalFeatureOperation.Defeature||
+        if(operation.Diagnostics.Operation!=global::Cadoryx.NativeOcct.LocalFeatureOperation.Defeature||
             !operation.Diagnostics.AlgorithmDone||!operation.Diagnostics.ShapeIsValid||
             !operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution)||
             !Equals(operation.Source,source.Identity)||operation.SourceFingerprint!=source.Fingerprint||

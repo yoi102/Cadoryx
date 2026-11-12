@@ -8,7 +8,9 @@ namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel
 {
-    public const string BooleanHistoryAdapterVersion="OcctSharp 8.0.1-preview.28.cadoryx.h2b2.2 / boolean-full-topology-brep-axis-v1";
+    public const string BooleanHistoryAdapterVersion="OCCT.CSharp.Wrapper 8.0.1-preview.2 / boolean-full-topology-brep-axis-v1";
+    private const string OcctSharpBooleanHistoryAdapterVersion="OcctSharp 8.0.1-preview.28.cadoryx.h2b2.2 / boolean-full-topology-brep-axis-v1";
+    private static bool IsBooleanHistoryAdapter(string value)=>value is BooleanHistoryAdapterVersion or OcctSharpBooleanHistoryAdapterVersion;
 
     private GeometryResult EvaluateBoolean(BooleanRecipe recipe,IAssetStore assets,CancellationToken token)
     {
