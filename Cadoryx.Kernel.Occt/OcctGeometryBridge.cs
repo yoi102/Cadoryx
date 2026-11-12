@@ -91,7 +91,7 @@ public static partial class OcctGeometryBridge
         Action<BrepOccurrenceReport>? captureEvidence=null)
     {
         ArgumentNullException.ThrowIfNull(shape);ArgumentNullException.ThrowIfNull(assets);token.ThrowIfCancellationRequested();
-        if(!shape.IsValid)throw new CadValidationException("Cannot retain invalid geometry as an occurrence capture fallback.");
+        if(!NativeBrep.IsValid(shape))throw new CadValidationException("Cannot retain invalid geometry as an occurrence capture fallback.");
         BrepOccurrenceSnapshot snapshot;
         try{snapshot=BrepOccurrenceSnapshot.Capture(shape,token);}
         catch(ArgumentException error)

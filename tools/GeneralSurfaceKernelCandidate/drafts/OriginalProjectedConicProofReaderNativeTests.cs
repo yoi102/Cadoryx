@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 // Future SDK overlay only; not compiled/run against local91.
 using Cadoryx.Kernel.Occt.SurfaceProof;
 using OcctSharp;

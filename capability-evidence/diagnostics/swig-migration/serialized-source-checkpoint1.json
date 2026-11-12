@@ -1,0 +1,19 @@
+{
+  "state": "SERIALIZED_GRAPH_SOURCE_INTEGRATED_PENDING_GENERATED_BINDINGS",
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\serialized-source-checkpoint1.zip",
+    "sha256": "9B77E49B4C1654DD36047606D2EDB36CC181080E5F829E1A7DD3AEBD4A0A545A"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "legacyCadoryxArtifactsAccessed": false,
+  "deleted": 0,
+  "newImmediatelyDeletableDirectories": [],
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\serialized-source-checkpoint1.json",
+    "sha256": "C37969A41ABCBAC3A22DA74305F68A8132FD786FCC2FC048C4F12B1181CB2AD6"
+  },
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK"
+}

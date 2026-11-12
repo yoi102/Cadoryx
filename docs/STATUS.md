@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-11-12 SWIG同图引用与完整occurrence源码接入。原ConsumerSerializedReferences算法转入应用BrepReferenceSnapshot/BrepOccurrenceSnapshot与共享协议，保留原schema1字节、SHA绑定、64MiB/512/64/100万边界、原图与decoded地址分离、同一ShapeSet解码、canonical token、全部原生路径及same/exact身份多重性。27份作者消费者具备应用namespace入口，本批补齐4份。累计位置登记按已核对的原Add实现复用现有TShape槽。Wrapper D149/D150的直接游标与共享流Read源码合同已核对，仍待统一生成、包接收及集中检验。完整迁移未完成，restore/build/tests/native/UI未运行。当前源/依据/证据保留，新增立即可删目录0，手动锁保持。
+
 - 2026-11-12 SWIG独立拓扑快照及普通BRep调用源码接入。TopologySnapshot保留独立几何图、身份/revision选择、无网格BRep指纹、原直接父图顺序、完整wire/shell/小面诊断和自由边界测量。123份作者快照调用与29份BRep文件调用已改写，数量可重叠，原用例断言保持。另修正先前批量替换留下的一处非法using别名。TopoDS_Iterator在s113因缺少owner策略被排除，Wrapper已确认按原直接子序列/cumOri/cumLoc/独立Value继续源码和输入实现。D147/D148回调/异常输入s129已接收源码合同，仍无新生成程序集或包资格。完整迁移未完成，restore/build/tests/native/UI均未运行。当前Active/Pinned迁移输入与证据保留，新增立即可删目录0。
 
 - 2026-11-12 保存SWIG几何检查与面积源码检查点。邻接、原图身份查找、子形状编辑、几何快照、面积跨距回调、三类属性分派及带孔face构造已接入应用源码。Wrapper会话最新轮次因额度结束，其回调/异常来源源码尚无新生成程序集或已接收包资格。已发送用户授权的资源协调消息。整体源码迁移继续，restore/build/tests/native/UI均未运行。checkpoint6清理Plan在手动锁检查处拒绝，扫描前停止，删除0。用户状态栏XAML保持原哈希且不提交。

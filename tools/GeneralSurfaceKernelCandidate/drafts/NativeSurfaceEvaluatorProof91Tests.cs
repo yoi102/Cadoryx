@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Kernel.Occt.SurfaceProof;
 using OcctSharp;
 using Xunit;

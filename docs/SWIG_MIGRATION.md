@@ -119,6 +119,34 @@ s113明确以缺少retained-owner policy排除此类，已向Wrapper会话提出
 完整输出路径返回和原生读写失败。该批与快照调用改写的文件可能重叠。
 共享引用/完整occurrence表、建模历史及局部编辑协议继续在完整迁移范围内。
 
+### 同图引用与完整occurrence的源码迁移
+
+`BrepReferenceSnapshot`、`BrepOccurrenceSnapshot`及共享`BrepGraphProtocol`已在应用层
+转写原ConsumerSerializedReferences算法。保留OCRREF25/OCROCC26的schema1字段顺序、
+little-endian整数、BRep与table联合SHA256，以及64MiB、512行、64层和100万拓扑的边界。
+输入保留原文本图header/count、token参数和尾随数据检查。
+
+捕获使用原`BRepTools_ShapeSet(true,false)`和CURRENT格式，向同一个encoder登记累计位置。
+已核对TopTools_ShapeSet.cxx的原Add实现，先Add(S.Location())再查询无location的TShape。
+根已完整Add后，应用按原顺序对其真实成员调用Add，并核对TShape数量及有效返回索引。
+现有ChangeLocations返回副本的getter继续用于快照语义。
+
+解码通过同一个ShapeSet执行graph流读取、当前游标的root读取和独立token流的member读取。
+引用逐项验证actual root membership、类型/方向和canonical Write。
+完整occurrence另执行原直接子序列遍历，验证全部独立路径、循环/深度边界、
+path与token的IsEqual身份、same/exact多重性及完整覆盖。
+同图查询独立持有native形状值，公开member proxy释放后仍可由query owner解析新值。
+导入字节仅建立本次decoded图的证明，原capture来源由内存中的实际捕获过程标记。
+
+27份现有作者消费者已具有应用namespace入口，其中4份本批补齐，原测试名称和断言保持。
+`OcctGeometryBridge`的普通/引用/occurrence分支与已有文档资产策略继续使用原schema。
+本轮未运行这些测试，完整建模历史和局部编辑仍待迁移。
+
+Wrapper的D149/D150源码消费合同已核对，TopoDS_Iterator保持原构造和More/Next/Value，
+ShapeSet的Read保持void、原virtual派发及同一NativeMemoryStream游标。
+当前流合同支持已审查的ShapeSet类型与默认GeomTools handler，应用未安装自定义handler。
+完整生成输出、双侧编译、行为及包消费仍待全部源码切换后的集中检验。
+
 ### 周期精确距离与实体对检查的源码迁移
 
 `DistanceTo`转入应用层`NativeDistance/PeriodicDistanceQuery`，不再依赖旧SDK的
@@ -158,7 +186,7 @@ SWIG当前把某些原生、std和绑定错误映射为相同.NET异常类型，
 | 依赖与加载 | 所有活动工程、模块包、native归属、ABI/运行库清单、worker启动与许可证 | 包引用入口已切；本地新包接收、加载/manifest/许可证待完成 |
 | 基础值和拓扑 | 数学、变换、拓扑枚举/cast、拷贝、BRep读写、检查/属性 | 拓扑检查/邻接、几何和独立拓扑快照、三类物理属性及BRep文件入口已源码接入，直接子形状游标绑定、其余copied值和包资格待完成 |
 | 精确建模 | 草图曲线/区域、布尔、拉伸/旋转、孔/螺纹、扫掠/放样、偏移/抽壳/拔模、局部编辑 | 建模器名称/构造器批量切换；所有参数和完整行为继续适配 |
-| 历史与持久化 | 原生成/修改/删除历史、共享实例、引用/出现表、proof和迁移 | 待在应用层用原生图/历史重建；不得猜测重绑定或去掉证明要求 |
+| 历史与持久化 | 原生成/修改/删除历史、共享实例、引用/出现表、proof和迁移 | 同图引用/完整occurrence与查询源码已接入，原建模历史、局部编辑及其余proof协议待迁移；包与运行资格待完成 |
 | XDE与交换 | STEP/IGES/STL、OCAF文件、定义/实例、单位、样式/材质、PMI | 待迁移，原模型和完整往返断言保留 |
 | Viewer | 原生窗口/视口、AIS/XCAF、选择/捕捉、相机、材质、剖切封口、测量、网格 | 待迁移，不能用自建简化viewer缩小范围 |
 | 所有消费者 | WPF/CLI、worker、原测试、诊断/模板、集成项目及执行器 | 一并列入；不能只切主工程后留下旧DLL脚本 |

@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 // Real-owner contract source for the future qualified overlay; NOT included in
 // local91 tests. Do not replace this with fabricated detached 'exact' records.
 using Cadoryx.Kernel.Occt.SurfaceProof;
