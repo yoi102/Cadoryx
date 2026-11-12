@@ -1,0 +1,21 @@
+{
+  "state": "LIMITED_FEATURE_AND_AUTHORING_INPUT_DOMAINS_SOURCE_CHECKPOINT_PENDING_GENERATION",
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\limited-source-checkpoint1.zip",
+    "sha256": "9C363BB1B63A2436B51FF2BBD69EE74F3CD6B5252E95978BF6EB3E17746E331C"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "legacyCadoryxArtifactsAccessed": false,
+  "deleted": 0,
+  "newImmediatelyDeletableDirectories": [],
+  "existingConsumerFiles": 13,
+  "consumerTextChanges": 0,
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\limited-source-checkpoint1.json",
+    "sha256": "4F6495A329E85B7767C2B60B57B3107B05553947859E8AFE0B655DB2E66FE00F"
+  },
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK"
+}

@@ -64,6 +64,26 @@ internal sealed class NativeFeatureResultBuilder(LocalFeatureOperation operation
         }
     }
 
+    internal void AddProfileLaterals(NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher final)
+    {
+        using var laterals = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        foreach (var entry in history)
+        {
+            if (entry.Argument != 1 || entry.SourceKind != TopAbs_ShapeEnum.TopAbs_EDGE ||
+                entry.Kind != LocalFeatureHistoryKind.Generated || entry.Shape is null ||
+                entry.Shape.ShapeType() != TopAbs_ShapeEnum.TopAbs_FACE) continue;
+            int target = final.FindIndex(entry.Shape);
+            if (target == 0) continue;
+            using var canonical = final.FindKey(target);
+            laterals.Add(canonical);
+        }
+        for (int index = 1; index <= laterals.Extent(); ++index)
+        {
+            using var face = laterals.FindKey(index);
+            Add(face, LocalFeatureHistoryKind.Lateral);
+        }
+    }
+
     internal LocalFeatureResult Publish(Guid id, TopologySnapshotIdentity? source = null, string? fingerprint = null)
     {
         foreach (int count in new[] { history.Count, Contours.Count, ContourEdges.Count, Sections.Count, Faults.Count })

@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-11-12 SWIG有限特征源码接入。LimitedFeaturePlan使用原BRepFeat四种builder和各自Perform模式，保留支撑成员、滑动约束、独立输入图、原生状态及完整历史。端盖从D153的源形状及myMap.Seek快照读取，缺键返回空组，接触边与切向接触边按最终图过滤，侧面来自profile-edge真实Generated关系。原限位引用的未指定kind值继续保留。AuthoringInputCopy转写原整图拷贝及源/目标域报告，记录真实ModifiedShape、共享参数数量及六类问题。13份已有作者消费者具备应用namespace入口，本批调用文本改写0。D153当前源码合同已核对，生成输出和包尚待接收，restore/SWIG/build/tests/native/UI均未运行。当前50个旧build已记录到手动复核清单，目录存在性和大小未测，删除0。完整迁移继续。
+
 - 2026-11-12 SWIG建模历史与常用局部特征源码接入。应用整图拷贝保留原输入slot、共享身份和Free标志，真实copier对应证明诊断map次序。布尔、变换、组合和移除面按原Generated/Modified/Deleted读取；圆角/倒角保留完整contour、变量半径原采样误差预算、模拟圆、故障及partial状态；标量law使用原生Law家族，逐面拔模证明实际传播集合，孔保留Status/HasErrors/Build控制。D151受限诊断和D152列表赋值准确源码合同已接收。来源标记更新且保留原已支持标签，新增7项兼容/同kind交换拒绝用例仅有源码。32份history、6份contour/law、8份hole作者范围可重叠。原用例/断言保持，完整迁移未完成，restore/SWIG/build/tests/native/UI未运行。手动锁保持，新增立即可删目录0。
 
 - 2026-11-12 SWIG同图引用与完整occurrence源码接入。原ConsumerSerializedReferences算法转入应用BrepReferenceSnapshot/BrepOccurrenceSnapshot与共享协议，保留原schema1字节、SHA绑定、64MiB/512/64/100万边界、原图与decoded地址分离、同一ShapeSet解码、canonical token、全部原生路径及same/exact身份多重性。27份作者消费者具备应用namespace入口，本批补齐4份。累计位置登记按已核对的原Add实现复用现有TShape槽。Wrapper D149/D150的直接游标与共享流Read源码合同已核对，仍待统一生成、包接收及集中检验。完整迁移未完成，restore/build/tests/native/UI未运行。当前源/依据/证据保留，新增立即可删目录0，手动锁保持。

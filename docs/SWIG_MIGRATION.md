@@ -185,8 +185,8 @@ Trim后的独立Handle按原顺序加入列表，通过D152的SetChangeLaws赋�
 作者消费者清点为32份history、6份contour/law、8份hole，文件范围可重叠。
 本批实际调用改写与preimage记录已保存，清点数量描述源码范围。
 
-上述代码尚未编译或运行。原生protected分组、LimitedFeaturePlan、草图/曲线/自由曲面、
-XDE与Viewer及工具运行库加载仍在全部迁移范围。
+上述代码尚未编译或运行。草图/曲线/自由曲面、XDE与Viewer及工具运行库加载
+仍在全部迁移范围。
 
 本批源码检查点的原实现、Wrapper合同、迁移前像及哈希保存在
 `G:\proCache\Cadoryx\persistent\swig-migration-001`，run继续保持Active/Pinned。
@@ -194,6 +194,31 @@ XDE与Viewer及工具运行库加载仍在全部迁移范围。
 1个回放依据不足，139个按保留规则保护。目录存在性、大小和消费者仍待核对。
 checkpoint9的Plan在扫描前被手动锁阻止，Verify/Apply未执行，删除0。
 原artifacts入口保持未访问，当前迁移输入和唯一证据继续保留。
+
+### 有限特征与作者输入域的源码迁移
+
+`LimitedFeaturePlan`使用原`BRepFeat_MakePrism/MakeDPrism/MakeRevol/MakePipe`。
+Create保留原From/Until/spine组合、长度/角度和模式限制，复制整个共享输入图。
+每次Build另作私有几何拷贝，验证support属于base或profile、滑动edge/face成员及重复约束。
+各类builder使用原构造参数与Perform/Until/FromUntil/end/through/组合限位入口，
+保留IsDone、CurrentStatusError及完整Generated/Modified/Deleted历史和失败诊断。
+
+端盖使用Wrapper D153的`BRepFeatFormState.FirstSourceShape/LastSourceShape`与
+`MappedShapes`，按原myMap.Seek处理缺键。两类接触边由真实protected列表独立快照读取，
+所有组按最终map成员过滤并采用canonical方向。侧面只从profile-edge的Generated最终face
+关系按原顺序去重。原限位行保留输入slot、group和未指定kind的-1值。
+准确合同见Wrapper的`docs/feature-form-state.md`，应用继续使用现有四种builder构造函数。
+
+`AuthoringInputCopy`转写原ConsumerGuidedAuthoring的完整compound拷贝及六类问题报告。
+源/目标各参数map、联合成员计数和copier真实ModifiedShape逐项建立独立域地址。
+缺失对应只捕获实际Standard_NoSuchObject来源，不推断目标。原100万行、512输入及
+每target域100万拓扑的边界保持，Free标志在原成功/异常路径恢复。
+参数共享、缺失对应、越界、类型变化和旧身份复用均由原生身份判断。
+完整occurrence、history源地址和最终结果身份三项证明能力沿用原报告声明。
+
+13份既有作者消费者已具有应用namespace入口，本批调用文本改写0，清点和preimage记录
+保存到G盘persistent。D153尚无本轮生成程序集和包资格，整体源码切换后再集中生成、
+恢复、双配置构建和原测试。当前迁移保持Active/Pinned。
 
 ### 周期精确距离与实体对检查的源码迁移
 
