@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -62,7 +63,7 @@ internal static class DrawingTypedDatumSmokeRunner
             {
                 var doc=session.Snapshot;var body=doc.Bodies[bodyId];using var shape=OcctGeometryBridge.ReadShape(body.Geometry,session.Assets);using var map=RepairSnapshot.Create(shape);
                 var selected=map.Topology.First(t=>
-                {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==(cylinder?SurfaceGeometryType.Cylinder:SurfaceGeometryType.Plane);});
+                {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==(cylinder?global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder:global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane);});
                 drawing.PickAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
                 if(!document.IsDrawingDatumPickPending)throw new InvalidOperationException("Original manufacturing selection did not start.");
                 await document.ReceiveDrawingDatumPickAsync(doc.EnumerateOccurrences().Single().Path,bodyId,selected.Selection.Index,map.Fingerprint);

@@ -20,7 +20,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
                 foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     token.ThrowIfCancellationRequested();using var face=map.CopySubshape(item.Selection);
-                    if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Plane)continue;
+                    if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)continue;
                     result.Add(new(new(document.Id,id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,
                         HistoryShapeKind.Face,HistoryAdapterVersion),feature.Result));
                     if(result.Count>10000)throw new CadValidationException("Limit face inventory is too large; isolate the modeling part.");
@@ -51,7 +51,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
                 throw new CadValidationException("The selected limit face changed. Reselect it explicitly.");
             using var face=map.CopySubshape(map.Select(selection.FullTopologyIndex));
             var surface=face.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType!=SurfaceGeometryType.Plane)throw new CadValidationException("The limit must be a planar face.");
+            if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)throw new CadValidationException("The limit must be a planar face.");
             double Mid(double first,double last)=>double.IsFinite(first)&&double.IsFinite(last)?(first+last)/2:
                 throw new CadValidationException("The selected face has no finite parameter domain.");
             var evaluated=face.EvaluateFace(Mid(surface.FirstUParameter,surface.LastUParameter),Mid(surface.FirstVParameter,surface.LastVParameter));
@@ -100,7 +100,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
                 using var profile=OcctSketchProfileGeometry.CreateFace(recipe.Profile,false);
                 using var placement=OcctGeometryBridge.ToNative(recipe.Placement);using var face=profile.Transformed(placement);
                 using var excluded=face.Common(beyond);
-                double area=face.InspectProperties(InspectionPropertyKind.Area).Mass;
+                double area=face.InspectProperties(MassPropertyKind.Area).Mass;
                 if(FaceArea(excluded)>Math.Max(1e-8,area*1e-9))
                     throw new CadValidationException("The limit plane intersects or precedes the starting profile.");
                 clipped=tool.Cut(beyond);
@@ -148,7 +148,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
     private static double FaceArea(Shape shape)
     {
         var faces=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
-        try{return faces.Sum(f=>f.InspectProperties(InspectionPropertyKind.Area).Mass);}
+        try{return faces.Sum(f=>f.InspectProperties(MassPropertyKind.Area).Mass);}
         finally{foreach(var face in faces)face.Dispose();}
     }
 }

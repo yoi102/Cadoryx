@@ -21,8 +21,8 @@ internal static class NativeSurfaceEvaluatorProof91
         var snapshot=FreeformAuthoring.GetSurfaceCoefficientSnapshot(original);var definition=snapshot.Definition;
         var kind=representation.OriginalKind switch
         {
-            SurfaceGeometryType.BezierSurface=>FreeformGeometryKind.Bezier,
-            SurfaceGeometryType.BSplineSurface=>FreeformGeometryKind.BSpline,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_BezierSurface=>FreeformGeometryKind.Bezier,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_BSplineSurface=>FreeformGeometryKind.BSpline,
             _=>throw new InvalidDataException("Original surface family has no evaluator branch certificate.")
         };
         double[] weights=snapshot.NativeWeights.ToArray();

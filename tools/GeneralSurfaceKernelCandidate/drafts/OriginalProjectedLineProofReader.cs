@@ -34,7 +34,7 @@ internal static class OriginalProjectedLineProofReader
             id.IsSeam || id.IsDegenerate || !curve.HasCurve3d || curve.NativeBasisKind != 0 ||
             curve.PayloadKind != OriginalBoundaryLocalPayloadKind.Line || original.LineParameters is not { } local ||
             original.ConicParameters is not null || original.CombinedCurveLocation is not { } location ||
-            row.ProjectedKind != CurveGeometryType.BSplineCurve || row.Line is not { } line || row.Ellipse is not null ||
+            row.ProjectedKind != global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve || row.Line is not { } line || row.Ellipse is not null ||
             row.NativeIsPeriodic || row.NativeIsClosed || row.NativePeriod != 0)
             throw new InvalidDataException("This row has no admitted complete original line/projected affine basis.");
         static bool Same(double a, double b) => BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b);

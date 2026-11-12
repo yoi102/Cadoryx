@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
@@ -12,7 +13,7 @@ public sealed partial class PlanarFaceEditingTests
     public async Task DefeatureHasCompleteVerifiedSourceHistoryAndExplicitDeletedFaces(int bores,bool rotated)
     {
         await using var f=await Fixture.Create(rotated:rotated,bores:bores);
-        var faces=f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder);
+        var faces=f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);
         using var sourceShape=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets);
         using var source=RepairSnapshot.Create(sourceShape);
         var before=f.Session.Snapshot;int initialAssets=f.Assets.Count;
@@ -45,7 +46,7 @@ public sealed partial class PlanarFaceEditingTests
     [Fact]public async Task DefeatureHistoryAdapterCannotAuthorizeAnotherOperationOrComposedSchema()
     {
         await using var f=await Fixture.Create(bores:1);
-        await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)));
+        await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)));
         var feature=f.Edited;Assert.NotNull(feature.TopologyHistory);
         Assert.Throws<CadValidationException>(()=>(feature.TopologyHistory with{SchemaVersion=3}).ValidateFor(feature));
         var removed=((DefeatureRecipe)feature.Recipe).Faces[0];

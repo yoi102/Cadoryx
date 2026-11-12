@@ -70,7 +70,7 @@ Console.WriteLine("Frozen finite surface consumer PASS: twelve actual window aut
 static void NativeOracle(ExtrudeRecipe recipe,GeometryAssetRef result,IAssetStore assets,string kind,double radius)
 {
     static double Volume(Shape s)=>Math.Abs(s.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
-    static double Area(Shape s){var faces=s.GetFaces();try{return faces.Sum(f=>Math.Abs(f.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass));}finally{foreach(var face in faces)face.Dispose();}}
+    static double Area(Shape s){var faces=s.GetFaces();try{return faces.Sum(f=>Math.Abs(f.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties.Mass));}finally{foreach(var face in faces)face.Dispose();}}
     using var shape=OcctGeometryBridge.ReadShape(result,assets);using var source=OcctGeometryBridge.ReadShape(recipe.Options!.Source!,assets);
     using var stopSource=OcctGeometryBridge.ReadShape(recipe.Options.LimitGeometry!,assets);using var stopMap=RepairSnapshot.Create(stopSource);
     using var supportMap=RepairSnapshot.Create(source);

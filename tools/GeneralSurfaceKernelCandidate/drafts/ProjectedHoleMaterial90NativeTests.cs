@@ -26,7 +26,7 @@ public sealed class ProjectedHoleMaterial90NativeTests
         using var result=CertifiedProjectedFace90.Create(original,plane,new(0,0,1));
         using var outer=ShapeFactory.CreatePolygonWire([new(101,-49,0),new(109,-49,0),new(109,-41,0),new(101,-41,0)],true);
         using var hole=ShapeFactory.CreatePolygonWire([new(104,-46,0),new(106,-46,0),new(106,-44,0),new(104,-44,0)],true);
-        using var reverseHole=hole.Reversed();using var expected=PlanarWireFaces.Create(outer,[reverseHole]);
+        using var reverseHole=hole.Reversed();using var expected=NativePlanarFaces.Create(outer,[reverseHole]);
         using var missing=expected.Cut(result);using var extra=result.Cut(expected);
         Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,result.Kind);
         Assert.InRange(Math.Abs(Area(result)-60),0,1e-7);
@@ -42,7 +42,7 @@ public sealed class ProjectedHoleMaterial90NativeTests
     }
     private static double Area(Shape shape)
     {
-        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass);
+        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return Math.Abs(shape.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties.Mass);
         var faces=shape.GetFaces();try{return faces.Sum(Area);}finally{foreach(var face in faces)face.Dispose();}
     }
 }

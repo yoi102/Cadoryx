@@ -71,7 +71,7 @@ public sealed partial class OcctGeometryKernel
     {
         var members=new HashSet<int>();
         foreach(var (index,leaf) in leaves)
-        {token.ThrowIfCancellationRequested();if(RepairSnapshot.FindTopologyIndex(container,leaf)>=0)members.Add(index);}
+        {token.ThrowIfCancellationRequested();if(NativeTopologyEditing.FindTopologyIndex(container,leaf)>=0)members.Add(index);}
         return members;
     }
 }

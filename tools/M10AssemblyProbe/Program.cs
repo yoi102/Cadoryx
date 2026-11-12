@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Text.Json;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -22,8 +23,8 @@ foreach(var occurrence in doc.EnumerateOccurrences().Where(o=>doc.Definitions[o.
         {
             using var subshape=map.CopySubshape(item.Selection);
             bool analytic=item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?
-                subshape.GetFaceSurfaceSnapshot().SurfaceType is SurfaceGeometryType.Plane or SurfaceGeometryType.Cylinder:
-                subshape.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Circle;
+                subshape.GetFaceSurfaceSnapshot().SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder:
+                subshape.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle;
             if(!analytic)continue;
             attempted++;
             try

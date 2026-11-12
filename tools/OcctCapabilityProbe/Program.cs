@@ -107,7 +107,7 @@ Probe("imported-spline-pcurve-exact-inspection-spans",()=>
     Require(measured.EstimatedRelativeError<=1e-10,"Imported volume did not meet its convergence estimate.");
     var faces=shape.GetFaces();
     try{foreach(var face in faces){using var reference=new global::OCCT.GProp_GProps();global::OCCT.BRepGProp.SurfaceProperties(face,reference);
-        Near(face.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass,
+        Near(face.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties.Mass,
             reference.Mass(),1e-6*Math.Max(1,reference.Mass()));}}
     finally{foreach(var face in faces)face.Dispose();}
     using var after=RepairSnapshot.Create(shape);
@@ -188,7 +188,7 @@ Probe("thick-solid-selected-closing-face",()=>
     try
     {
         var closing=faces.Single(f=>{var b=f.GetBoundingBox();return Math.Abs(b.Minimum.Z-15)<1e-5&&Math.Abs(b.Maximum.Z-15)<1e-5;});
-        Require(RepairSnapshot.FindTopologyIndex(box,closing)>=0,"Closing face is not a member of the exact original shape.");
+        Require(NativeTopologyEditing.FindTopologyIndex(box,closing)>=0,"Closing face is not a member of the exact original shape.");
         using var hollow=box.MakeThickSolid([closing],-1);Near(Volume(hollow),1800-8*10*14);Require(hollow.GetSelfInterferenceReport().IsClear,"Hollow box self-interferes.");
         Near(Volume(box),1800);using var clone=hollow.Clone();box.Dispose();closing.Dispose();Near(Volume(clone),680);
         return new{wallMm=1,volume=680,explicitClosingFace=true,independentOwner=true};
@@ -245,7 +245,7 @@ Probe("exact-transformed-definition-face-styles",()=>
         {
             var red=styles.Single(s=>s.EffectiveColor is {} c&&c.Red>.99&&c.Green<.01);
             Require(red.Shape.FaceCount==1,"Face metadata became an overall override.");
-            Near(red.Shape.InspectProperties(InspectionPropertyKind.Area).CenterOfMass.Z,-2);
+            Near(red.Shape.InspectProperties(MassPropertyKind.Area).CenterOfMass.Z,-2);
         }
         finally{foreach(var style in styles)style.Dispose();}
     }
@@ -289,7 +289,7 @@ Probe("section-face-common",()=>
     using var wire=NativeTopologyFixtures.CreatePolygonWire([new(-1,-1,15),new(11,-1,15),new(11,21,15),new(-1,21,15)],true);
     using var plane=NativeTopologyFixtures.CreatePlanarFace(wire);using var cap=box.Common(plane);
     Require(cap.IsValid,"Section cap is invalid.");var faces=cap.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
-    try{Near(faces.Sum(f=>f.InspectProperties(InspectionPropertyKind.Area).Mass),200);}finally{foreach(var face in faces)face.Dispose();}
+    try{Near(faces.Sum(f=>f.InspectProperties(MassPropertyKind.Area).Mass),200);}finally{foreach(var face in faces)face.Dispose();}
     return new{areaMm2=200,preservesTrimmedFaces=true};
 });
 Probe("native-dimension-contract",()=>
@@ -324,12 +324,12 @@ Probe("exact-picked-topology-index",()=>
     var edges=box.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
     try
     {
-        var indices=edges.Select(e=>RepairSnapshot.FindTopologyIndex(box,e)).Distinct().ToArray();
+        var indices=edges.Select(e=>NativeTopologyEditing.FindTopologyIndex(box,e)).Distinct().ToArray();
         Require(indices.Length==12&&indices.All(i=>i>=0&&map.Topology[i].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE),
             "Picked edges do not map to the exact full topology slots.");
         using var foreign=NativePrimitiveFixtures.CreateBox(10,12,15);
         var other=foreign.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
-        try{Require(RepairSnapshot.FindTopologyIndex(box,other[0])==-1,"Foreign edge mapped into source.");}
+        try{Require(NativeTopologyEditing.FindTopologyIndex(box,other[0])==-1,"Foreign edge mapped into source.");}
         finally{foreach(var edge in other)edge.Dispose();}
         return new{edges=indices.Length,foreignRejected=true};
     }
@@ -346,7 +346,7 @@ Probe("analytic-assembly-datum-contract",()=>
         if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
         {
             var surface=subshape.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+            if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
             var u=(surface.FirstUParameter+surface.LastUParameter)/2;
             var v=(surface.FirstVParameter+surface.LastVParameter)/2;
             var point=subshape.EvaluateFace(u,v);
@@ -358,7 +358,7 @@ Probe("analytic-assembly-datum-contract",()=>
         else
         {
             var curve=subshape.GetEdgeCurveSnapshot();
-            if(curve.CurveType!=CurveGeometryType.Circle)continue;
+            if(curve.CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Circle)continue;
             var point=subshape.EvaluateEdge((curve.FirstParameter+curve.LastParameter)/2);
             Require(double.IsFinite(point.Point.X),"Circular edge evaluation is non-finite.");
             kinds.Add("circle");
@@ -375,7 +375,7 @@ Probe("associated-datum-plane-cylinder-cone-owned-values",()=>
     {
         using var source=conical?NativePrimitiveFixtures.CreateCone(5,2,12):NativePrimitiveFixtures.CreateCylinder(5,12);
         using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,11,13,0,1,0,Math.PI/3);using var moved=source.Transformed(placement);using var map=RepairSnapshot.Create(moved);
-        var wanted=conical?SurfaceGeometryType.Cone:SurfaceGeometryType.Cylinder;
+        var wanted=conical?global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone:global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;
         var analytic=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==wanted;});
         using var selected=map.CopySubshape(analytic.Selection);var surface=selected.GetFaceSurfaceSnapshot();
         ProbeVector Center(double v)
@@ -392,7 +392,7 @@ Probe("associated-datum-plane-cylinder-cone-owned-values",()=>
         int planeCount=0;
         foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
-            using var plane=map.CopySubshape(item.Selection);var geometry=plane.GetFaceSurfaceSnapshot();if(geometry.SurfaceType!=SurfaceGeometryType.Plane)continue;
+            using var plane=map.CopySubshape(item.Selection);var geometry=plane.GetFaceSurfaceSnapshot();if(geometry.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)continue;
             var at=plane.EvaluateFace((geometry.FirstUParameter+geometry.LastUParameter)/2,(geometry.FirstVParameter+geometry.LastVParameter)/2);
             Near(Math.Abs(ProbeVector.From(at.Normal).Normalized().Dot(expectedAxis)),1,1e-9);planeCount++;
         }
@@ -650,7 +650,7 @@ Probe("nonuniform-arbitrary-cubic-exact-region-and-trim",()=>
     double area=Math.Abs((integral+poles[^1].X*poles[0].Y-poles[^1].Y*poles[0].X)/2);
     using var face=SketchProfile2d.Create(SketchCurveChain2d.Create([curve,chord],true)).CreateFace(SketchPlane.XY);
     Require(face.GetValidationReport(true,true).IsValid&&face.GetSelfInterferenceReport().IsClear,"Nonuniform region invalid.");
-    Near(Math.Abs(face.InspectProperties(InspectionPropertyKind.Area).Mass),area,1e-6);
+    Near(Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass),area,1e-6);
     using var direction=new global::OCCT.gp_Vec(0,0,3);using var solid=face.Extrude(direction);Near(Volume(solid),area*3,1e-5);
     var trimmed=curve.Trim(.2,.8);var reversed=trimmed.Reverse();
     foreach(double t in new[]{0d,.25,.5,.75,1})
@@ -914,7 +914,7 @@ Probe("exact-review-properties-and-distance",()=>
     using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
     using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(25,0,0,0,0,1,0);using var placed=box.Transformed(transform);
     double area=0;var faces=box.GetFaces();
-    try{area=faces.Sum(face=>face.InspectProperties(InspectionPropertyKind.Area).Mass);}finally{foreach(var face in faces)face.Dispose();}
+    try{area=faces.Sum(face=>face.InspectProperties(MassPropertyKind.Area).Mass);}finally{foreach(var face in faces)face.Dispose();}
     Near(area,2200);
     var volume=placed.InspectVolumeProperties();Near(volume.Mass,6000);Near(volume.CenterOfMass.X,30);
     var distance=box.DistanceTo(placed);Near(distance.Distance,15);
@@ -952,7 +952,7 @@ Environment.ExitCode=failures==0?0:1;
 
 internal readonly record struct ProbeVector(double X,double Y,double Z)
 {
-    public static ProbeVector From(GpPoint p)=>new(p.X,p.Y,p.Z);
+    public static ProbeVector From(ModelPoint p)=>new(p.X,p.Y,p.Z);
     public double Dot(ProbeVector b)=>X*b.X+Y*b.Y+Z*b.Z;
     public double Length=>Math.Sqrt(Dot(this));
     public ProbeVector Cross(ProbeVector b)=>new(Y*b.Z-Z*b.Y,Z*b.X-X*b.Z,X*b.Y-Y*b.X);

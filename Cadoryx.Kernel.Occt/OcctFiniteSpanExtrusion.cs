@@ -54,7 +54,7 @@ public sealed partial class OcctGeometryKernel
                 throw new CadValidationException("The complete FromUntil profile must lie in its exact planar support.");
             var direction=normal*(options.Side==ExtrusionSide.Negative?-1:1);
             using var shortPrism=BuildCompleteFiniteSurfaceStartPrism(recipe.Profile,recipe.Placement,
-                (outer,holes)=>PlanarWireFaces.Create(outer,holes),token);
+                (outer,holes)=>NativePlanarFaces.Create(outer,holes),token);
             var startFaces=shortPrism.GetFaces();
             try
             {
@@ -81,7 +81,7 @@ public sealed partial class OcctGeometryKernel
                 }
                 using var profile=construction108_1Result;
                 double area=FiniteSurfaceArea(profile),budget=Math.Max(1e-7,area*1e-9);
-                if(area<=1e-8||Math.Abs(area-FiniteSurfaceMeasure(shortPrism,InspectionPropertyKind.Volume))>budget)
+                if(area<=1e-8||Math.Abs(area-FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume))>budget)
                     throw new CadValidationException("FromUntil starting material omits an authored hole or island.");
                 var x=recipe.Placement.Rotation.Rotate(new Vector3d(1,0,0));var y=recipe.Placement.Rotation.Rotate(new Vector3d(0,1,0));
                 var origin=recipe.Placement.Translation;

@@ -19,15 +19,15 @@ public sealed partial class OcctGeometryKernel
         // The adapted family observation selects a guard only. Capture must
         // still admit the exact original concrete type and retained closure.
         var kind = exactMember.GetFaceSurfaceSnapshot().SurfaceType;
-        if (kind is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Cylinder or SurfaceGeometryType.Sphere)) return;
+        if (kind is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere)) return;
         var before = BrepReferenceSnapshot.Capture(originalGraph).CopyBrepBytes();
         using var owner = OriginalAnalyticBoundaryContexts.Capture(originalGraph, exactMember);
         var source = OriginalAnalyticContextProofReader.Read(owner);
         var expected = kind switch
         {
-            SurfaceGeometryType.Plane => AnalyticProofSurfaceKind.Plane,
-            SurfaceGeometryType.Cylinder => AnalyticProofSurfaceKind.Cylinder,
-            SurfaceGeometryType.Sphere => AnalyticProofSurfaceKind.Sphere,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane => AnalyticProofSurfaceKind.Plane,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder => AnalyticProofSurfaceKind.Cylinder,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere => AnalyticProofSurfaceKind.Sphere,
             _ => throw new InvalidDataException("Original analytic family has no inspection dispatcher.")
         };
         if (source.Equation.Kind != expected || !before.SequenceEqual(BrepReferenceSnapshot.Capture(originalGraph).CopyBrepBytes()))

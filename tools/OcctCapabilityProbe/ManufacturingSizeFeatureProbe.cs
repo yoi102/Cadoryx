@@ -24,7 +24,7 @@ internal static class ManufacturingSizeFeatureProbe
             foreach(var face in snapshot.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
                 using var sub=snapshot.CopySubshape(face.Selection);
-                if(sub.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+                if(sub.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
                 try{values.Add(NativeHoleInspector.InspectCylinder(shape,face.Selection.Index));}catch(InvalidOperationException){}
             }
             using var after=RepairSnapshot.Create(shape);if(snapshot.Fingerprint!=after.Fingerprint)throw new InvalidOperationException("Size probe mutated the original solid.");
@@ -58,7 +58,7 @@ internal static class ManufacturingSizeFeatureProbe
         using var partial=through.RequireShape().Cut(sideTool);Verify("partial-cut-wall-rejected",partial,true);
         using var fill=shaft.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=through.RequireShape().Fuse(fill);Verify("filled-bore-has-no-size-wall",filled,true);
         using var shaftMap=RepairSnapshot.Create(shaft);int index=shaftMap.Topology.Single(t=>
-        {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var sub=shaftMap.CopySubshape(t.Selection);return sub.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;}).Selection.Index;
+        {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var sub=shaftMap.CopySubshape(t.Selection);return sub.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;}).Selection.Index;
         using var cancel=new CancellationTokenSource();cancel.Cancel();
         try{NativeHoleInspector.InspectCylinder(shaft,index,cancel.Token);throw new InvalidOperationException("Canceled size inspection was accepted.");}
         catch(OperationCanceledException){results.Add(new{name="canceled-size-inspection",accepted=false});}

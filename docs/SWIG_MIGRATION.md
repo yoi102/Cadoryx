@@ -63,10 +63,39 @@ Wrapper的D146已给出准确源码合同，采用原C++默认`bool*`参数省�
 新SWIG/程序集/包尚未接收，不能声称可编译。`BRepAdaptor_Curve2d.Curve()`可能展开trimmed
 曲线并改变空值/范围行为，已拒绝作为替代。
 
-面积的原精确跨距分割仍待完成。Wrapper D145确认当前没有能覆盖三个ShapeUpgrade
-override的安全调用期回调/protected状态接口；已要求继续实施通用生成器及支持源码，
-业务CN跨距选择仍留在应用。不能用预置一次split序列、默认Compute或连续性修复器替代。
-动态属性入口仍明确保留尚待迁移的area路径，不以失败占位或普通面积调用冒充完成。
+2026-11-11已按Wrapper当前生成器及支持源码合同接入面积的精确跨距分割。
+`NativeAreaProperties`通过`ShapeUpgradeCallbacks.CreateCurve2d/CreateCurve3d/CreateSurface`
+提供三个应用Compute实现，每次读取当前几何及split范围，计算原`GeomAbs_CN` intervals，
+调用原SetSplitValues，再根据合并后Length设置NbCurves或NbResultingRow/Col和EncodeStatus。
+工具安装到原WireDivide、FaceDivide及ShapeDivide，并在`ScopedCallbackScope.Invoke`
+中同步执行。scope返回后读取FAIL和结果，回调错误通过Wrapper外层通道传递。
+全部面积、长度、体积的属性种类和动态分派已使用应用`MassPropertyKind`。
+原默认面积计算与存在结点断点时的1e-9自适应路径、原容差范围和全惯量输出继续使用。
+Wrapper回调生成输入及异常来源传输已有源码变更，新生成程序集与包接收待完成。
+2026-11-12核对时，其最新会话因使用额度结束。源码存在不能证明生成、编译或包资格，
+Cadoryx继续迁移其余应用源码，待完整切换后集中检验。
+
+### 拓扑邻接与几何检查源码迁移
+
+2026-11-11新增`TopologyAdjacency`，由原`TopExp.MapShapes`和
+`MapShapesAndUniqueAncestors(...,false)`构造唯一子形状、祖先及零基关系索引。
+所有形状值独立拥有包装，临时原生map在返回前释放。关系顺序沿用原生list顺序，
+外来祖先索引检查及部分失败时的owner释放由应用承担。
+
+`NativeTopologyEditing`提供原拓扑map的零基索引、唯一partner查找、方向调整和
+子形状替换/删除。替换与删除先检查源图成员身份，删除root继续按原合同拒绝。
+孔识别、制造尺寸、基准、绘图附着、选择、渲染及既有测试/诊断调用同步使用新入口。
+
+`NativeGeometryInspection`使用真实BRep adaptors提供curve/surface类型、有限参数域、
+端点、D1/D2、单位切向和面法向快照，以及选定edge/face的原pcurve求值和edge trim。
+曲线与曲面种类改为原`GeomAbs_CurveType/GeomAbs_SurfaceType`。
+面法向的reverse处理、退化切向/法向检查、UV范围与trim方向按原实现迁移。
+类型及调用迁移第一批改写113个作者文件，后续属性及wire-face调用批次另改写49份文件，
+两批文件可重叠。清点数量仅描述源码修改范围。
+
+带孔wire-face构造转入`NativePlanarFaces`，应用先通过`NativeShapeCopy`执行完整几何拷贝，
+补齐复制闭包外的原pcurve表示，再用MakeFace及Add安装显式外环/内环。
+原256孔上限、输入顺序/方向和最终BRepCheck要求继续执行。
 
 ### 周期精确距离与实体对检查的源码迁移
 
@@ -105,7 +134,7 @@ SWIG当前把某些原生、std和绑定错误映射为相同.NET异常类型，
 | 范围 | 必须替换的内容 | 当前状态 |
 | --- | --- | --- |
 | 依赖与加载 | 所有活动工程、模块包、native归属、ABI/运行库清单、worker启动与许可证 | 包引用入口已切；本地新包接收、加载/manifest/许可证待完成 |
-| 基础值和拓扑 | 数学、变换、拓扑枚举/cast、拷贝、BRep读写、检查/属性 | 已批量改写部分真实调用；剩余copied值和检查协议待完成 |
+| 基础值和拓扑 | 数学、变换、拓扑枚举/cast、拷贝、BRep读写、检查/属性 | 拓扑检查/邻接、几何快照及三类物理属性已源码接入，剩余copied值、修复快照/证明及包资格待完成 |
 | 精确建模 | 草图曲线/区域、布尔、拉伸/旋转、孔/螺纹、扫掠/放样、偏移/抽壳/拔模、局部编辑 | 建模器名称/构造器批量切换；所有参数和完整行为继续适配 |
 | 历史与持久化 | 原生成/修改/删除历史、共享实例、引用/出现表、proof和迁移 | 待在应用层用原生图/历史重建；不得猜测重绑定或去掉证明要求 |
 | XDE与交换 | STEP/IGES/STL、OCAF文件、定义/实例、单位、样式/材质、PMI | 待迁移，原模型和完整往返断言保留 |

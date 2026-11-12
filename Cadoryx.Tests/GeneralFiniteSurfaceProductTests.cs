@@ -46,7 +46,7 @@ public sealed class GeneralFiniteSurfaceProductTests
         {
             var face=sourceFaces.Single(f=>f.GetBoundingBox().Minimum.Z>4.999);
             support=new(session.Snapshot.Id,sourceFeature.Id,target.Geometry.Revision,target.Geometry.AssetId,
-                sourceMap.Fingerprint,RepairSnapshot.FindTopologyIndex(source,face),HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
+                sourceMap.Fingerprint,NativeTopologyEditing.FindTopologyIndex(source,face),HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
         }
         finally{foreach(var f in sourceFaces)f.Dispose();}
         int uCount=scenario=="folded"?4:3;

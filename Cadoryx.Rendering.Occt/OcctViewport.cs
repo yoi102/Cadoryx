@@ -497,7 +497,7 @@ public sealed partial class OcctViewport : ICadViewport
                 var parts=binding.GetSubShapes(exact.Kind==HistoryShapeKind.Edge?global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
                 try
                 {
-                    foreach(var part in parts.Where(part=>RepairSnapshot.FindTopologyIndex(binding,part)==exact.FullTopologyIndex))
+                    foreach(var part in parts.Where(part=>NativeTopologyEditing.FindTopologyIndex(binding,part)==exact.FullTopologyIndex))
                     {
                         entry.Presentation.SetSubshapeColor(part,new(1,0.65,0));
                         if(exact.Kind==HistoryShapeKind.Edge)entry.Presentation.SetSubshapeWidth(part,4);
@@ -974,8 +974,8 @@ public sealed partial class OcctViewport : ICadViewport
                     var entry=matches[0];
                     var binding=entry.Value.Geometry.GetBindingShape();
                     using var map=RepairSnapshot.Create(binding);
-                    int index=RepairSnapshot.FindTopologyIndex(binding,picked[0].Shape);
-                    if(index<0)index=RepairSnapshot.FindTopologyPartnerIndex(binding,picked[0].Shape);
+                    int index=NativeTopologyEditing.FindTopologyIndex(binding,picked[0].Shape);
+                    if(index<0)index=NativeTopologyEditing.FindTopologyPartnerIndex(binding,picked[0].Shape);
                     var expected=datumKind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;
                     if(index>=0&&index<map.Topology.Count&&index<entry.Value.Geometry.BindingKinds.Length&&
                        map.Topology[index].Kind==expected&&entry.Value.Geometry.BindingKinds[index]==expected)
@@ -1008,7 +1008,7 @@ public sealed partial class OcctViewport : ICadViewport
                     var entry=entries.Values.Single();
                     var binding=entry.Geometry.GetBindingShape();
                     using var map=RepairSnapshot.Create(binding);
-                    int index=RepairSnapshot.FindTopologyIndex(binding,pickedItems[0].Shape);
+                    int index=NativeTopologyEditing.FindTopologyIndex(binding,pickedItems[0].Shape);
                     if(index<0)System.Diagnostics.Trace.WriteLine($"Exact topology pick rejected: binding={binding.Kind}, selected={pickedItems[0].Shape.Kind}, index={index}.");
                     if(index>=0&&index<map.Topology.Count&&index<entry.Geometry.BindingKinds.Length&&
                         map.Topology[index].Kind==pickedItems[0].Shape.Kind&&entry.Geometry.BindingKinds[index]==pickedItems[0].Shape.Kind)

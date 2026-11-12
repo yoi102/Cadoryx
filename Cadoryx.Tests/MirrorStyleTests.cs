@@ -120,9 +120,9 @@ public sealed class MirrorStyleTests
         try
         {
             var red=Assert.Single(styles,s=>IsRed(s.EffectiveColor));Assert.Equal(1,red.Shape.FaceCount);
-            Assert.Equal(redZ,red.Shape.InspectProperties(InspectionPropertyKind.Area).CenterOfMass.Z,7);
+            Assert.Equal(redZ,red.Shape.InspectProperties(MassPropertyKind.Area).CenterOfMass.Z,7);
             var green=Assert.Single(styles,s=>IsGreen(s.EffectiveColor));Assert.Equal(1,green.Shape.FaceCount);
-            Assert.Equal(4,green.Shape.InspectProperties(InspectionPropertyKind.Area).CenterOfMass.X,7);
+            Assert.Equal(4,green.Shape.InspectProperties(MassPropertyKind.Area).CenterOfMass.X,7);
             using var exact=OcctGeometryBridge.ReadShape(geometry,assets);using var styled=label.Shape;
             Assert.True(exact.IsValid);Assert.True(exact.GetSelfInterferenceReport().IsClear);
             using var extra=styled.Cut(exact);using var missing=exact.Cut(styled);

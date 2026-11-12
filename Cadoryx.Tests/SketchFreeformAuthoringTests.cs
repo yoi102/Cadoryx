@@ -65,7 +65,7 @@ public sealed class SketchFreeformAuthoringTests
             try
             {
                 await using var editor=new SketchEditorViewModel(doc,kernel,solver,CadSketch.Create(part,"Projected",RigidTransform3d.Translate(0,0,20)),true);
-                var selection=SketchEllipseProjectionTests.Pick(before,assets,kind==0?CurveGeometryType.BezierCurve:CurveGeometryType.BSplineCurve);
+                var selection=SketchEllipseProjectionTests.Pick(before,assets,kind==0?global::OCCT.GeomAbs_CurveType.GeomAbs_BezierCurve:global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve);
                 await using(var picker=editor.CreateNativeProjectionPicker())
                 {
                     await picker.PickExactAsync(selection);Assert.True(picker.CanUse,picker.Status);Assert.Empty(editor.Sketch.Freeforms);

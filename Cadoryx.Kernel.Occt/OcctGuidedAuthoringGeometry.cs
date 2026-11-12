@@ -50,10 +50,10 @@ public sealed partial class OcctGeometryKernel
             nativeOptions:new{Tolerance=GuidedCurveTolerance,MaximumSegments=64,MaximumDegree=11});
         return CopyAuthoringShape(wire);
     }
-    private static double AuthoringMeasure(Shape shape,InspectionPropertyKind property)
+    private static double AuthoringMeasure(Shape shape,MassPropertyKind property)
     {
-        var parts=shape.GetSubShapes(property==InspectionPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
-        try{return parts.Sum(p=>Math.Abs((property==InspectionPropertyKind.Volume?p.InspectVolumeProperties().Mass:p.InspectProperties(property).Mass)));}
+        var parts=shape.GetSubShapes(property==MassPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
+        try{return parts.Sum(p=>Math.Abs(p.InspectProperties(property).Mass));}
         finally{foreach(var part in parts)part.Dispose();}
     }
     private static void RequireClear(Shape shape,CancellationToken token)
@@ -68,8 +68,8 @@ public sealed partial class OcctGeometryKernel
     private static void RequireOutput(Shape shape,GuidedOutput output,CancellationToken token)
     {
         RequireClear(shape,token);var counts=shape.GetTopologySummary().UniqueCounts;
-        if(output==GuidedOutput.Solid?(counts.SolidCount<1||AuthoringMeasure(shape,InspectionPropertyKind.Volume)<=1e-9):
-            (counts.SolidCount!=0||counts.FaceCount==0||AuthoringMeasure(shape,InspectionPropertyKind.Area)<=1e-9))
+        if(output==GuidedOutput.Solid?(counts.SolidCount<1||AuthoringMeasure(shape,MassPropertyKind.Volume)<=1e-9):
+            (counts.SolidCount!=0||counts.FaceCount==0||AuthoringMeasure(shape,MassPropertyKind.Area)<=1e-9))
             throw new CadValidationException("Guided authoring output differs from the explicitly requested solid or sheet.");
     }
     private static Shape SectionWire(SketchProfile profile,RigidTransform3d frame,CancellationToken token)
@@ -211,8 +211,8 @@ public sealed partial class OcctGeometryKernel
     private static void RequireContained(Shape parent,Shape child,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();using var common=parent.Common(child);
-        double childVolume=AuthoringMeasure(child,InspectionPropertyKind.Volume);
-        double commonVolume=AuthoringMeasure(common,InspectionPropertyKind.Volume);
+        double childVolume=AuthoringMeasure(child,MassPropertyKind.Volume);
+        double commonVolume=AuthoringMeasure(common,MassPropertyKind.Volume);
         if(childVolume<=1e-9||Math.Abs(childVolume-commonVolume)>Math.Max(1e-6,childVolume*1e-7))
             throw new CadValidationException("A guided hole/island is not contained along the entire authored volume.");
     }
@@ -229,9 +229,9 @@ public sealed partial class OcctGeometryKernel
             void Inside(int parent,int child)
             {
                 using var common=faces[parent].Common(faces[child]);
-                double area=AuthoringMeasure(faces[child],InspectionPropertyKind.Area);
+                double area=AuthoringMeasure(faces[child],MassPropertyKind.Area);
                 if(wires[parent].DistanceTo(wires[child]).Distance<=1e-7||
-                    Math.Abs(AuthoringMeasure(common,InspectionPropertyKind.Area)-area)>Math.Max(1e-7,area*1e-8))
+                    Math.Abs(AuthoringMeasure(common,MassPropertyKind.Area)-area)>Math.Max(1e-7,area*1e-8))
                     throw new CadValidationException("A section child must be strictly inside its author-selected parent boundary.");
             }
             for(int i=1;i<=holes.Count;i++)
@@ -240,7 +240,7 @@ public sealed partial class OcctGeometryKernel
                 for(int j=1;j<i;j++)
                 {
                     using var common=faces[i].Common(faces[j]);
-                    if(wires[i].DistanceTo(wires[j]).Distance<=1e-7||AuthoringMeasure(common,InspectionPropertyKind.Area)>1e-8)
+                    if(wires[i].DistanceTo(wires[j]).Distance<=1e-7||AuthoringMeasure(common,MassPropertyKind.Area)>1e-8)
                         throw new CadValidationException("Section holes touch or overlap.");
                 }
             }
@@ -249,14 +249,14 @@ public sealed partial class OcctGeometryKernel
                 for(int j=holes.Count+1;j<i;j++)
                 {
                     using var common=faces[i].Common(faces[j]);
-                    if(wires[i].DistanceTo(wires[j]).Distance<=1e-7||AuthoringMeasure(common,InspectionPropertyKind.Area)>1e-8)
+                    if(wires[i].DistanceTo(wires[j]).Distance<=1e-7||AuthoringMeasure(common,MassPropertyKind.Area)>1e-8)
                         throw new CadValidationException("Section islands touch or overlap.");
                 }
                 int parents=0;
                 for(int j=1;j<=holes.Count;j++)
                 {
-                    using var common=faces[j].Common(faces[i]);double area=AuthoringMeasure(faces[i],InspectionPropertyKind.Area);
-                    if(wires[j].DistanceTo(wires[i]).Distance>1e-7&&Math.Abs(AuthoringMeasure(common,InspectionPropertyKind.Area)-area)<Math.Max(1e-7,area*1e-8))parents++;
+                    using var common=faces[j].Common(faces[i]);double area=AuthoringMeasure(faces[i],MassPropertyKind.Area);
+                    if(wires[j].DistanceTo(wires[i]).Distance>1e-7&&Math.Abs(AuthoringMeasure(common,MassPropertyKind.Area)-area)<Math.Max(1e-7,area*1e-8))parents++;
                 }
                 if(parents!=1)throw new CadValidationException("A fixed-profile island must belong strictly to exactly one hole.");
             }

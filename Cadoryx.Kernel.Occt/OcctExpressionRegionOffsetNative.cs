@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel
                 using var face=result.Profiles[i].CreateFace(SketchPlane.XY);
                 if(!face.GetValidationReport(true,true).IsValid||!face.GetSelfInterferenceReport().IsClear)
                     throw new ArgumentException("The actual filled native component has invalid geometry or self-interference.");
-                faceArea+=Math.Abs(face.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-12).Properties.Mass);
+                faceArea+=Math.Abs(face.InspectAdaptiveProperties(MassPropertyKind.Area,1e-12).Properties.Mass);
             }
             catch(Exception error) when(error is ArgumentException or OcctException or InvalidOperationException)
             {throw RegionOffsetRejected("NativeFace",i,-1,error.Message);}

@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -75,7 +76,7 @@ internal static class DrawingHoleTableSmokeRunner
             var firstPath=session.Snapshot.EnumerateOccurrences().First(o=>o.Path.Slots[0]!=second).Path;
             foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
-                using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+                using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
                 var reference=await ((IDrawingTopologyResolver)kernel).ResolveDrawingTopologyAsync(session.Snapshot,firstPath,body.Id,item.Selection.Index,map.Fingerprint,session.Assets);
                 try{await ((IDrawingHoleResolver)kernel).ResolveDrawingHoleAsync(session.Snapshot,reference,session.Assets);proofs.Add(reference);}catch(CadValidationException){}
             }

@@ -132,7 +132,7 @@ public sealed class RepetitionStyleTests
         {
             var expected=sourceLabels[container.Selection.Index];using var sourceShape=expected.Shape;
             var members=new List<int>();
-            foreach(var leaf in leaves){using var shape=sourceLabels[leaf.Selection.Index].Shape;if(RepairSnapshot.FindTopologyIndex(sourceShape,shape)>=0)members.Add(leaf.Selection.Index);}
+            foreach(var leaf in leaves){using var shape=sourceLabels[leaf.Selection.Index].Shape;if(NativeTopologyEditing.FindTopologyIndex(sourceShape,shape)>=0)members.Add(leaf.Selection.Index);}
             foreach(var copy in ((RepetitionRecipe)feature.Recipe).CopyIds)
             {
                 var mapped=members.Select(i=>Assert.Single(feature.TopologyHistory!.Entries,e=>e.CopyId==copy&&e.SourceIndex==i).ResultIndex!.Value).ToHashSet();
@@ -141,7 +141,7 @@ public sealed class RepetitionStyleTests
                 {
                     var label=resultLabels[candidate.Selection.Index];using var target=label.Shape;var actualMembers=new HashSet<int>();
                     foreach(var leaf in resultMap.Source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
-                    {using var member=resultLabels[leaf.Selection.Index].Shape;if(RepairSnapshot.FindTopologyIndex(target,member)>=0)actualMembers.Add(leaf.Selection.Index);}
+                    {using var member=resultLabels[leaf.Selection.Index].Shape;if(NativeTopologyEditing.FindTopologyIndex(target,member)>=0)actualMembers.Add(leaf.Selection.Index);}
                     if(mapped.SetEquals(actualMembers))matches.Add(label);
                 }
                 var actual=Assert.Single(matches);Assert.Equal(expected.GetPresentationColors(),actual.GetPresentationColors());

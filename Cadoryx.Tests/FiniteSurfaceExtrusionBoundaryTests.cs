@@ -67,7 +67,7 @@ public sealed partial class FiniteSurfaceExtrusionTests
                 using var moved=cone.Transformed(native);using var stored=OcctGeometryBridge.StoreShape(moved,assets);
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Cone stop",target.PartId));
                 var limit=session.Snapshot.Features.Values.Single(f=>f.Name=="Cone stop");
-                var selection=Pick(session.Snapshot,limit.Id,assets,f=>f.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cone);
+                var selection=Pick(session.Snapshot,limit.Id,assets,f=>f.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone);
                 recipe=recipe with{Options=recipe.Options! with{LimitFace=selection,LimitGeometry=limit.Result}};
             }
             else

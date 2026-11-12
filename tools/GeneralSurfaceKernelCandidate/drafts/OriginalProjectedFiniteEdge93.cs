@@ -51,7 +51,7 @@ internal static class OriginalProjectedFiniteEdge93
         // OCCT may normalize a periodic range during construction. The current
         // proof has no period-shift transport; reject that change explicitly.
         ConfirmRange(built, row);
-        var edge = RepairDiagnostics.WithOrientation(built, original.Identity.NativeEdgeOrientation);
+        var edge = NativeTopologyEditing.WithOrientation(built, original.Identity.NativeEdgeOrientation);
         try
         {
             Confirm(edge, row);
@@ -80,11 +80,11 @@ internal static class OriginalProjectedFiniteEdge93
         var values = new List<double> { (int)row.ProjectedKind, row.NativeFirst, row.NativeLast,
             row.Source.Identity.NativeEdgeOrientation, row.NativeBasisFirst, row.NativeBasisLast,
             row.NativeIsPeriodic ? 1 : 0, row.NativeIsClosed ? 1 : 0, row.NativePeriod };
-        if (row.Ellipse is { } e && row.Line is null && row.ProjectedKind == CurveGeometryType.Ellipse)
+        if (row.Ellipse is { } e && row.Line is null && row.ProjectedKind == global::OCCT.GeomAbs_CurveType.GeomAbs_Ellipse)
             values.AddRange([e.Center.X, e.Center.Y, e.Center.Z,
                 e.XDirection.X, e.XDirection.Y, e.XDirection.Z, e.YDirection.X, e.YDirection.Y, e.YDirection.Z,
                 e.AxisDirection.X, e.AxisDirection.Y, e.AxisDirection.Z, e.MajorRadius, e.MinorRadius]);
-        else if (row.Line is { } line && row.Ellipse is null && row.ProjectedKind == CurveGeometryType.BSplineCurve)
+        else if (row.Line is { } line && row.Ellipse is null && row.ProjectedKind == global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve)
             values.AddRange([1, 2, 2, 0, line.KnotFirst, 2, line.KnotLast, 2,
                 line.Pole1.X, line.Pole1.Y, line.Pole1.Z, 1, line.Pole2.X, line.Pole2.Y, line.Pole2.Z, 1]);
         else throw new InvalidDataException("No admitted complete representation for the projected edge.");
@@ -97,20 +97,20 @@ internal static class OriginalProjectedFiniteEdge93
         var range = edge.GetEdgeCurveSnapshot();
         using var curve = FiniteExtremaGeometry.CopyCurve(edge);
         using var adaptor = new GeomAdaptorCurve(curve);
-        var kind = (CurveGeometryType)(int)adaptor.OcctGetType();
+        var kind = (global::OCCT.GeomAbs_CurveType)(int)adaptor.OcctGetType();
         if (range.CurveType != kind) throw new InvalidDataException("Actual copied basis changed the edge family.");
         bool periodic = adaptor.IsPeriodic();
         var values = new List<double> { (int)kind, range.FirstParameter, range.LastParameter,
             (int)edge.Orientation, adaptor.FirstParameter(), adaptor.LastParameter(),
             periodic ? 1 : 0, adaptor.IsClosed() ? 1 : 0, periodic ? adaptor.Period() : 0 };
-        if (kind == CurveGeometryType.Ellipse)
+        if (kind == global::OCCT.GeomAbs_CurveType.GeomAbs_Ellipse)
         {
             var e = adaptor.Ellipse(); var p = e.Position;
             values.AddRange([p.Origin.X, p.Origin.Y, p.Origin.Z,
                 p.XDirection.X, p.XDirection.Y, p.XDirection.Z, p.YDirection.X, p.YDirection.Y, p.YDirection.Z,
                 p.Normal.X, p.Normal.Y, p.Normal.Z, e.MajorRadius, e.MinorRadius]);
         }
-        else if (kind == CurveGeometryType.BSplineCurve)
+        else if (kind == global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve)
         {
             using var spline = adaptor.BSpline() ?? throw new InvalidDataException("Actual finite edge spline is absent.");
             if (spline.Degree() != 1 || spline.NbPoles() != 2 || spline.NbKnots() != 2 || spline.IsRational() || spline.IsPeriodic())

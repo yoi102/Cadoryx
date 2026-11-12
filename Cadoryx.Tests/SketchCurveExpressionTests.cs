@@ -56,7 +56,7 @@ public sealed class SketchCurveExpressionTests
             using(var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets))
             {
                 Assert.True(shape.IsValid);Assert.Equal(1,shape.GetTopologySummary().UniqueCounts.EdgeCount);
-                Assert.Equal(CurveGeometryType.OffsetCurve,shape.GetEdgeCurveSnapshot().CurveType);
+                Assert.Equal(global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve,shape.GetEdgeCurveSnapshot().CurveType);
                 var x=placement.Rotation.Rotate(new(1,0,0));var y=placement.Rotation.Rotate(new(0,1,0));var o=placement.Translation;
                 var plane=new SketchPlane(new(o.X,o.Y,o.Z),new(x.X,x.Y,x.Z),new(y.X,y.Y,y.Z));
                 var copied=SketchNativeExpressionSnapshot2d.Read(shape,plane);

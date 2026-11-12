@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -127,13 +128,13 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
         using var selected=map.CopySubshape(map.Select(fullTopologyIndex));
         var geometry=kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?selected.GetFaceSurfaceSnapshot().SurfaceType switch
         {
-            SurfaceGeometryType.Plane=>DrawingAttachmentGeometry.PlaneFace,
-            SurfaceGeometryType.Cylinder=>DrawingAttachmentGeometry.CylinderFace,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane=>DrawingAttachmentGeometry.PlaneFace,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder=>DrawingAttachmentGeometry.CylinderFace,
             _=>DrawingAttachmentGeometry.GeneralFace
         }:selected.GetEdgeCurveSnapshot().CurveType switch
         {
-            CurveGeometryType.Line=>DrawingAttachmentGeometry.LineEdge,
-            CurveGeometryType.Circle=>DrawingAttachmentGeometry.CircleEdge,
+            global::OCCT.GeomAbs_CurveType.GeomAbs_Line=>DrawingAttachmentGeometry.LineEdge,
+            global::OCCT.GeomAbs_CurveType.GeomAbs_Circle=>DrawingAttachmentGeometry.CircleEdge,
             _=>DrawingAttachmentGeometry.GeneralEdge
         };
         var edges=kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?selected.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE):new[]{selected};

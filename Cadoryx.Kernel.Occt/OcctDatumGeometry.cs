@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -75,9 +76,9 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
         if(selection.Kind==HistoryShapeKind.Face)
         {
             var surface=subshape.GetFaceSurfaceSnapshot();double u=Mid(surface.FirstUParameter,surface.LastUParameter),v=Mid(surface.FirstVParameter,surface.LastVParameter);
-            if(surface.SurfaceType==SurfaceGeometryType.Plane)
+            if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
             {var at=subshape.EvaluateFace(u,v);point=P(at.Point);direction=P(at.Normal).Normalized();kind=ExactDatumKind.Plane;}
-            else if(surface.SurfaceType is SurfaceGeometryType.Cylinder or SurfaceGeometryType.Cone)
+            else if(surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
             {
                 double uspan=surface.LastUParameter-surface.FirstUParameter,vspan=surface.LastVParameter-surface.FirstVParameter;
                 if(uspan<0.1||vspan<1e-7)throw new CadValidationException("Analytic surface has a degenerate angular or axial domain.");
@@ -90,14 +91,14 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
                 direction=(second.Center-first.Center).Normalized();point=first.Center;radius=first.Radius;
                 if(Math.Abs(Math.Abs(direction.Dot(first.Axis))-1)>1e-8||Math.Abs(Math.Abs(direction.Dot(second.Axis))-1)>1e-8)
                     throw new CadValidationException("Analytic cross-sections are inconsistent with their native surface type.");
-                kind=surface.SurfaceType==SurfaceGeometryType.Cylinder?ExactDatumKind.Cylinder:ExactDatumKind.Cone;
+                kind=surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder?ExactDatumKind.Cylinder:ExactDatumKind.Cone;
             }
             else throw new CadValidationException("Select an exact analytic plane, cylinder, cone or circular edge.");
         }
         else
         {
             var curve=subshape.GetEdgeCurveSnapshot();_=Mid(curve.FirstParameter,curve.LastParameter);double span=curve.LastParameter-curve.FirstParameter;
-            if(curve.CurveType!=CurveGeometryType.Circle||span<.1)throw new CadValidationException("The selected edge is not a nondegenerate analytic circle.");
+            if(curve.CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Circle||span<.1)throw new CadValidationException("The selected edge is not a nondegenerate analytic circle.");
             (point,direction,radius)=Circle(P(subshape.EvaluateEdge(curve.FirstParameter+span*.2).Point),P(subshape.EvaluateEdge(curve.FirstParameter+span*.5).Point),P(subshape.EvaluateEdge(curve.FirstParameter+span*.8).Point));kind=ExactDatumKind.Circle;
         }
         token.ThrowIfCancellationRequested();var result=new ExactDatumGeometry(selection,source,kind,point,direction,radius);result.Validate();return result;

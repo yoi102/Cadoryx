@@ -100,7 +100,7 @@ public sealed class OriginalProjectedFiniteEdge93NativeTests
         using var domain = OriginalAnalyticProjectedDomain93.Create(face, face, Plane, Direction);
         Assert.Equal(2, domain.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE));
         Assert.Equal(8, domain.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE));
-        Assert.InRange(domain.InspectProperties(InspectionPropertyKind.Area).Mass, 84 - 1e-7, 84 + 1e-7);
+        Assert.InRange(domain.InspectProperties(MassPropertyKind.Area).Mass, 84 - 1e-7, 84 + 1e-7);
     }
 
     [Fact]

@@ -20,7 +20,7 @@ public sealed partial class IndependentAuthoringGraphTests
             using(var shape=SketchFreeformProjectionTests.NativeSource(2))using(var stored=OcctGeometryBridge.StoreShape(shape,assets))
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Source",part));
             var original=session.Snapshot.Features.Values.Single();var plane=RigidTransform3d.Translate(0,0,20);
-            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,CurveGeometryType.BSplineCurve),plane,assets);
+            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve),plane,assets);
             var d=new SketchDraft(CadSketch.Create(part,"Projected",plane));var id=d.ProjectNative(evidence);d.SetConstruction([id],false);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
             var sketch=session.Snapshot.Sketches[d.Value.Id];var reference=SketchProfileReference.CreateMixed(sketch,[id]);
             await session.ExecuteAsync(new AddBodyCommand(reference.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,plane)),"Consumer",part,sketchSource:reference));

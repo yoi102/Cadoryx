@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -33,7 +34,7 @@ public sealed partial class OcctGeometryKernel
         {
             token.ThrowIfCancellationRequested();
             using var face=pilotMap.CopySubshape(slot.Selection);
-            if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+            if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
             try
             {
                 var proof=NativeHoleInspector.Inspect(pilotShape,slot.Selection.Index,token);

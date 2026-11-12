@@ -53,7 +53,7 @@ public sealed class SerializedGeometryReferenceTests
                 using var first=OcctGeometryBridge.ReadReferencedShape(geometry,assets);
                 using var second=OcctGeometryBridge.ReadReferencedShape(geometry,assets);
                 VerifyGraph(first);VerifyGraph(second);
-                Assert.All(first.Members,member=>Assert.Equal(-1,RepairSnapshot.FindTopologyIndex(second.Root,member)));
+                Assert.All(first.Members,member=>Assert.Equal(-1,NativeTopologyEditing.FindTopologyIndex(second.Root,member)));
                 Assert.Null(loaded.Snapshot.Features[featureId].TopologyHistory);
             }
             Assert.Equal(0,assets.Count);
@@ -71,7 +71,7 @@ public sealed class SerializedGeometryReferenceTests
         {
             Assert.Equal(2,assets.Count);graph=OcctGeometryBridge.ReadReferencedShape(stored.Geometry,assets);
             using var ordinary=OcctGeometryBridge.ReadShape(stored.Geometry with{SerializedReferences=null},assets);
-            Assert.All(graph.Members,member=>Assert.Equal(-1,RepairSnapshot.FindTopologyIndex(ordinary,member)));
+            Assert.All(graph.Members,member=>Assert.Equal(-1,NativeTopologyEditing.FindTopologyIndex(ordinary,member)));
         }
         Assert.Equal(0,assets.Count);
         using(graph)
@@ -198,7 +198,7 @@ public sealed class SerializedGeometryReferenceTests
         Assert.True(graph.Report.NativeDecodedMembershipProven);Assert.False(graph.Report.ProvesCompleteOccurrencePaths);
         Assert.False(graph.Report.ProvesComposedReferenceIdentity);Assert.NotEmpty(graph.Members);
         for(int i=0;i<graph.Members.Count;i++)
-            Assert.Equal(RepairSnapshot.FindTopologyIndex(graph.Root,graph.Members[i]),OcctGeometryBridge.FindDecodedReferenceIndex(graph,i));
+            Assert.Equal(NativeTopologyEditing.FindTopologyIndex(graph.Root,graph.Members[i]),OcctGeometryBridge.FindDecodedReferenceIndex(graph,i));
     }
     private static void Rehash(byte[] brep,byte[] table)
     {

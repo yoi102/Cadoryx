@@ -166,7 +166,7 @@ internal static class ComposedHoleHistoryProbe
         foreach(var slot in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             using var face=map.CopySubshape(slot.Selection);var snapshot=face.GetFaceSurfaceSnapshot();
-            if(snapshot.SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+            if(snapshot.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
             try
             {
                 var proof=NativeHoleInspector.Inspect(shape,slot.Selection.Index);

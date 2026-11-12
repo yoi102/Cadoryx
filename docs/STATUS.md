@@ -1,5 +1,9 @@
 # 当前状态
 
+- 2026-11-12 保存SWIG几何检查与面积源码检查点。邻接、原图身份查找、子形状编辑、几何快照、面积跨距回调、三类属性分派及带孔face构造已接入应用源码。Wrapper会话最新轮次因额度结束，其回调/异常来源源码尚无新生成程序集或已接收包资格。已发送用户授权的资源协调消息。整体源码迁移继续，restore/build/tests/native/UI均未运行。checkpoint6清理Plan在手动锁检查处拒绝，扫描前停止，删除0。用户状态栏XAML保持原哈希且不提交。
+
+- 2026-11-11 SWIG邻接、几何检查和面积源码接入。应用以原TopExp构造拥有型邻接和零基索引，子形状编辑与原图查找使用SWIG。curve/surface/pcurve的快照、D1/D2、面法向与edge trim改为原生adaptor，种类使用GeomAbs原枚举。面积三个Compute已接入Wrapper调用期回调合同，CN跨距由应用求值，原SetSplitValues合并后设置数量与status。长度/面积/体积统一使用应用属性种类，带孔face以深拷贝和原MakeFace/Add构造。113份几何检查与49份属性调用批次源码已改写，文件有重叠。Wrapper当前回调及异常传输源码继续完善，统一新生成/包接收及全部集中构建/测试待完成，整体迁移保持进行中。手动清理锁保持。
+
 - 2026-11-03 SWIG周期距离源码检查点：完整原生候选发现、跨seam顶点/边投影及周期edge/face内部极值细化转为应用C#编排，保留原参数/支持身份、Cholesky及16×16迭代上限和先拓扑成员证明再采用修正；详细支持有独立TopoDS值所有权。实体对四类检查/默认容差/体积条件及原probe断言保持，生产分类已接入。Wrapper已确认精确Standard_Failure来源Data标记合同，通用传输实现仍待完成，不能吞掉所有InvalidOperationException或忽略绑定/释放错误。面积回调仍由Wrapper推进；整体源码迁移未完成，未执行restore/build/tests/native/UI，旧artifacts未访问，用户XAML保持且不提交。
 
 - 2026-11-03 SWIG稳定物理属性源码检查点：完整十矩/跨距积分转写至应用C#，保持精确support/pcurve、周期结点/域交点、局部坐标、补偿、原求积和资源/误差预算；56文件86个显式volume调用、9个混合入口的volume分支及3个length调用已切换，独立GProp对照保留。新应用快照不依赖旧SDK DTO。pcurve四参数原生重载采用Wrapper D146源码合同，当前s113尚无此入口；面积ShapeUpgrade回调D145仍未实施，已要求继续生成器源码工作，周期精确距离仍待迁移。未运行restore/SWIG/build/tests/native/UI；不是可编译或运行资格。整体迁移继续，旧artifacts未访问，用户XAML不提交。

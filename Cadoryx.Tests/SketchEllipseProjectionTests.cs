@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
@@ -38,13 +39,13 @@ public sealed class SketchEllipseProjectionTests
         var ellipse=new SketchEllipseGeometry(new(0,0),new(first,0),new(0,second),0,Math.Tau);
         Assert.Throws<CadValidationException>(ellipse.Validate);Assert.Throws<CadValidationException>(()=>Curve(ellipse).Validate());
     }
-    internal static ExactTopologySelection Pick(DocumentSnapshot document,IAssetStore assets,CurveGeometryType type)
+    internal static ExactTopologySelection Pick(DocumentSnapshot document,IAssetStore assets,global::OCCT.GeomAbs_CurveType type)
     {
         var feature=document.Features.Values.Single();using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
         var items=map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Where(t=>
         {
             using var edge=map.CopySubshape(t.Selection);var curve=edge.GetEdgeCurveSnapshot();
-            return curve.CurveType==type&&(type!=CurveGeometryType.Circle||Math.Abs(curve.StartPoint.Z)<1e-8);
+            return curve.CurveType==type&&(type!=global::OCCT.GeomAbs_CurveType.GeomAbs_Circle||Math.Abs(curve.StartPoint.Z)<1e-8);
         }).ToArray();Assert.NotEmpty(items);
         // The fixture explicitly chooses this copied native selection. Later operations must retain its fingerprint.
         var chosen=items[0];return new(document.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,
@@ -56,7 +57,7 @@ public sealed class SketchEllipseProjectionTests
         var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Circle source",part));
-        var selection=Pick(session.Snapshot,assets,CurveGeometryType.Circle);
+        var selection=Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
         var plane=new RigidTransform3d(new(1,2,3),Quaterniond.FromAxisAngle(new(0,1,0),angle));
         var projected=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,plane,assets);Assert.NotNull(projected.Curve.Ellipse);
         await kernel.ConfirmEdgeProjectionAsync(projected,assets);
@@ -76,7 +77,7 @@ public sealed class SketchEllipseProjectionTests
         var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
-        var selection=Pick(session.Snapshot,assets,CurveGeometryType.Circle);
+        var selection=Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
         foreach(var invalid in new[]{selection with{DocumentId=DocumentId.New()},selection with{Revision=GeometryRevisionId.New()},selection with{Kind=HistoryShapeKind.Face},
             selection with{Fingerprint=new string('0',64)},selection with{AdapterVersion="unsupported"}})
             await Assert.ThrowsAsync<CadValidationException>(()=>kernel.ProjectEdgeAsync(session.Snapshot,part,invalid,RigidTransform3d.Identity,assets));
@@ -96,7 +97,7 @@ public sealed class SketchEllipseProjectionTests
         var chain=SketchCurveChain2d.Create(finite?[conic,SketchCurve2d.Segment(end,start)]:[conic],true);
         using var shape=SketchProfile2d.Create(chain).Extrude(SketchPlane.XY,10);using var stored=OcctGeometryBridge.StoreShape(shape,assets);
         await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Ellipse source",part));
-        var selection=Pick(session.Snapshot,assets,CurveGeometryType.Ellipse);
+        var selection=Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Ellipse);
         var plane=new RigidTransform3d(new(1,-3,5),Quaterniond.FromAxisAngle(new Vector3d(1,2,3).Normalized(),.5));
         var projected=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,plane,assets);await kernel.ConfirmEdgeProjectionAsync(projected,assets);
         using var original=OcctGeometryBridge.ReadShape(projected.Source,assets);using var map=RepairSnapshot.Create(original);using var edge=map.CopySubshape(map.Select(selection.FullTopologyIndex));
@@ -116,7 +117,7 @@ public sealed class SketchEllipseProjectionTests
         var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Line source",part));
-        var selection=Pick(session.Snapshot,assets,CurveGeometryType.Line);
+        var selection=Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Line);
         // Select a plane on which none of the box's three edge directions collapse.
         var rotation=Quaterniond.FromAxisAngle(new Vector3d(1,1,1).Normalized(),.5);var plane=new RigidTransform3d(new(1,2,3),rotation);
         var projected=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,plane,assets);Assert.Null(projected.Curve.Ellipse);

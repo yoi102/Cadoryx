@@ -45,7 +45,7 @@ internal static class PlanarFaceEditingSmokeRunner
                     return new(baseline.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
                 }
                 top=Select(s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-5&&Math.Abs(s.GetBoundingBox().Maximum.Z-15)<1e-5);
-                wall=Select(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder);
+                wall=Select(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);
             }
             async Task Configure(FaceFeatureEditorWindow editor,bool removal,bool nativePick=false)
             {

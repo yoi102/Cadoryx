@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
@@ -196,8 +197,8 @@ public sealed class M10AssemblyTests
         Assert.True(Math.Abs(cylindrical.LocalAxis.Dot(Vector3d.UnitZ))>.999);
         Assert.True(Math.Abs(circular.LocalAxis.Dot(Vector3d.UnitZ))>.999);
         static bool IsCylinder(RepairSnapshot map,RepairSelection selection)
-        {using var s=map.CopySubshape(selection);return s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;}
+        {using var s=map.CopySubshape(selection);return s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;}
         static bool IsCircle(RepairSnapshot map,RepairSelection selection)
-        {using var s=map.CopySubshape(selection);return s.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Circle;}
+        {using var s=map.CopySubshape(selection);return s.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle;}
     }
 }

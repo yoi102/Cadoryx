@@ -68,7 +68,7 @@ public sealed partial class OcctGeometryKernel:IExactSketchExpressionRegions
             using var copiedFace=SketchExpressionProfile2d.Create(copiedChain).CreateFace(SketchPlane.XY);
             if(!copiedFace.GetValidationReport(true,true).IsValid||!copiedFace.GetSelfInterferenceReport().IsClear)
                 throw new CadValidationException("Copied region face has invalid geometry or self-interference.");
-            double copiedArea=Math.Abs(copiedFace.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-12).Properties.Mass);
+            double copiedArea=Math.Abs(copiedFace.InspectAdaptiveProperties(MassPropertyKind.Area,1e-12).Properties.Mass);
             double nativeArea=Math.Abs(loop.Offset.Chain.Measure().SignedArea);
             if(Math.Abs(copiedArea-nativeArea)>1e-8)throw new CadValidationException($"Copied region boundary differs from its native area: face={copiedArea:R}, contour={nativeArea:R}.");
             filled+=(loop.SourceDepth%2==0?1:-1)*copiedArea;

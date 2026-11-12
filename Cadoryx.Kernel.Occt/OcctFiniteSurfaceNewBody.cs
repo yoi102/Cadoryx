@@ -29,7 +29,7 @@ public sealed partial class OcctGeometryKernel
         try
         {
             var support=faces.Single(f=>FiniteSurfaceIsProfilePlane(f,recipe.Placement,0));
-            int index=RepairSnapshot.FindTopologyIndex(seed,support);
+            int index=NativeTopologyEditing.FindTopologyIndex(seed,support);
             var selection=new ExactTopologySelection(options.LimitFace!.DocumentId,FeatureId.New(),staged.Geometry.Revision,
                 staged.Geometry.AssetId,map.Fingerprint,index,HistoryShapeKind.Face,HistoryAdapterVersion);
             var internalRecipe=recipe with{Options=options with{Operation=ExtrusionOperation.Fuse,Source=staged.Geometry,SupportFace=selection}};

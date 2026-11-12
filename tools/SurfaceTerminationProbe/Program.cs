@@ -10,7 +10,7 @@ if(args.Length!=1)throw new ArgumentException("Usage: SurfaceTerminationProbe ou
 string output=Path.GetFullPath(args[0]);Directory.CreateDirectory(output);var rows=new List<object>();
 void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 void Progress(string value)=>File.AppendAllText(Path.Combine(output,"progress.log"),$"{DateTimeOffset.Now:O} {value}{Environment.NewLine}");
-double Mass(Shape shape,InspectionPropertyKind kind)=>(kind==InspectionPropertyKind.Volume?shape.InspectVolumeProperties().Mass:shape.InspectProperties(kind).Mass);
+double Mass(Shape shape,MassPropertyKind kind)=>shape.InspectProperties(kind).Mass;
 using var basis=NativePrimitiveFixtures.CreateBox(10,10,5);var faces=basis.GetFaces();
 try
 {
@@ -33,7 +33,7 @@ try
         };
         using var plan=LimitedFeaturePlan.Create(basis,profile,support,new(){Limit=LocalFeatureLimit.Until,Direction=new(0,0,1)},until:stop);
         using var result=plan.Build();Require(result.Diagnostics.AlgorithmDone&&result.Diagnostics.ShapeIsValid,result.Diagnostics.Message);
-        var shape=result.RequireShape();double volume=Mass(shape,InspectionPropertyKind.Volume);
+        var shape=result.RequireShape();double volume=Mass(shape,MassPropertyKind.Volume);
         double expected=kind switch
         {
             "sphere-lower"=>500+Math.PI*4*13-2*Math.PI/3*(216-Math.Pow(32,1.5)),
@@ -47,12 +47,12 @@ try
         double capArea=0,coveredArea=0;var topology=shape.GetFaces();
         try
         {
-            var type=kind.StartsWith("sphere")?SurfaceGeometryType.Sphere:kind.StartsWith("cylinder")?SurfaceGeometryType.Cylinder:SurfaceGeometryType.Plane;
+            var type=kind.StartsWith("sphere")?global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere:kind.StartsWith("cylinder")?global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder:global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane;
             foreach(var face in topology)
             {
                 if(face.GetFaceSurfaceSnapshot().SurfaceType!=type||face.GetBoundingBox().Minimum.Z<=5+1e-6)continue;
-                capArea+=Mass(face,InspectionPropertyKind.Area);using var common=face.Common(stop);
-                var included=common.GetFaces();try{coveredArea+=included.Sum(f=>Mass(f,InspectionPropertyKind.Area));}finally{foreach(var f in included)f.Dispose();}
+                capArea+=Mass(face,MassPropertyKind.Area);using var common=face.Common(stop);
+                var included=common.GetFaces();try{coveredArea+=included.Sum(f=>Mass(f,MassPropertyKind.Area));}finally{foreach(var f in included)f.Dispose();}
             }
         }
         finally{foreach(var face in topology)face.Dispose();}

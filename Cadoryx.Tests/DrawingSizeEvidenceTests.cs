@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
@@ -22,7 +23,7 @@ public sealed class DrawingSizeEvidenceTests
             {var original=session.Snapshot.Bodies.Values.Single();await session.ExecuteAsync(new AddHoleCommand(original.Id,new(original.Geometry,RigidTransform3d.Translate(0,0,15),new(5,6),2,true,0),"Hole"));}
             var doc=session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
             var item=map.Topology.Single(t=>
-            {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var sub=map.CopySubshape(t.Selection);return sub.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
+            {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var sub=map.CopySubshape(t.Selection);return sub.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
             var source=await kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,map.Fingerprint,assets);
             var proof=await kernel.ResolveDrawingCylinderSizeAsync(doc,source,assets);Assert.Equal(2,proof.DiameterMm,6);Assert.Equal(15,proof.LengthMm,6);
             Assert.Equal(internalWall,proof.Internal);Assert.Equal(3,proof.ProvenFaceIndices.Length);Assert.True(proof.RingEdgeIndices.Length>=2);

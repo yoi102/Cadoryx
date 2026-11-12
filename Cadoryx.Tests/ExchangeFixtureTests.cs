@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
@@ -29,7 +30,7 @@ public sealed class ExchangeFixtureTests
             using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
             Assert.True(shape.IsValid);
             var faces=shape.GetFaces();
-            try{Assert.Equal(22*scale*scale,faces.Sum(f=>f.InspectProperties(InspectionPropertyKind.Area).Mass),3);}
+            try{Assert.Equal(22*scale*scale,faces.Sum(f=>f.InspectProperties(MassPropertyKind.Area).Mass),3);}
             finally{foreach(var face in faces)face.Dispose();}
             if(extension=="step")Assert.Equal(6*scale*scale*scale,body.Geometry.VolumeMm3,2);
             else

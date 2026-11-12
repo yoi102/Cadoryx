@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -31,11 +32,11 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
         if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
         {
             var surface=subshape.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Cylinder))
+            if(surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder))
                 throw new CadValidationException("Only analytic planar or cylindrical faces can be assembly datums.");
             var u=Mid(surface.FirstUParameter,surface.LastUParameter);
             var v=Mid(surface.FirstVParameter,surface.LastVParameter);
-            if(surface.SurfaceType==SurfaceGeometryType.Plane)
+            if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
             {
                 var evaluation=subshape.EvaluateFace(u,v);
                 point=P(evaluation.Point);axis=P(evaluation.Normal).Normalized();
@@ -60,7 +61,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
         else
         {
             var curve=subshape.GetEdgeCurveSnapshot();
-            if(curve.CurveType!=CurveGeometryType.Circle||!double.IsFinite(curve.FirstParameter)||
+            if(curve.CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Circle||!double.IsFinite(curve.FirstParameter)||
                !double.IsFinite(curve.LastParameter)||curve.LastParameter-curve.FirstParameter<0.1)
                 throw new CadValidationException("Only a nondegenerate analytic circular edge is a datum.");
             var span=curve.LastParameter-curve.FirstParameter;
@@ -82,7 +83,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
             throw new CadValidationException("The selected analytic surface has no finite parameter bounds.");
         return a+(b-a)*0.5;
     }
-    private static Vector3d P(GpPoint p)=>new(p.X,p.Y,p.Z);
+    private static Vector3d P(ModelPoint p)=>new(p.X,p.Y,p.Z);
     private static (Vector3d Center,Vector3d Axis,double Radius) Circle(Vector3d p,Vector3d q,Vector3d r)
     {
         var a=q-p;var b=r-p;var cross=a.Cross(b);double squared=cross.Dot(cross);

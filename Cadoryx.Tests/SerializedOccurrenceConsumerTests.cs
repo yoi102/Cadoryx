@@ -36,13 +36,13 @@ public sealed class SerializedOccurrenceConsumerTests
                 sourceId=Assert.Single(initial.Features.Keys);
                 var face=Pick(initial,assets,HistoryShapeKind.Face,s=>
                 {
-                    var g=s.GetFaceSurfaceSnapshot();if(g.SurfaceType!=SurfaceGeometryType.Plane)return false;
+                    var g=s.GetFaceSurfaceSnapshot();if(g.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return false;
                     return s.EvaluateFace((g.FirstUParameter+g.LastUParameter)/2,(g.FirstVParameter+g.LastVParameter)/2).Normal.Z>.99;
                 });
-                var lateral=Pick(initial,assets,HistoryShapeKind.Face,s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder);
+                var lateral=Pick(initial,assets,HistoryShapeKind.Face,s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);
                 var circle=Pick(initial,assets,HistoryShapeKind.Edge,s=>
                 {
-                    var g=s.GetEdgeCurveSnapshot();return g.CurveType==CurveGeometryType.Circle&&s.EvaluateEdge((g.FirstParameter+g.LastParameter)/2).Point.Z>11.99;
+                    var g=s.GetEdgeCurveSnapshot();return g.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle&&s.EvaluateEdge((g.FirstParameter+g.LastParameter)/2).Point.Z>11.99;
                 });
                 var faceEvidence=await kernel.ResolveDatumGeometryAsync(initial,face,assets);
                 var axisEvidence=await kernel.ResolveDatumGeometryAsync(initial,lateral,assets);

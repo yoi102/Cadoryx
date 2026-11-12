@@ -24,7 +24,7 @@ foreach(bool through in new[]{false,true})
     double volume=shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
     Near(volume,32000-Math.PI*pilot*pilot/4*(through?20:8),"Independent analytic removed cylinder volume");
     using var map=RepairSnapshot.Create(shape);var wall=map.Topology.Single(t=>
-    {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
+    {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
     var proof=NativeHoleInspector.Inspect(shape,wall.Selection.Index,default);
     Near(proof.Diameter,pilot,"Native pilot diameter");Near(proof.Depth,through?20:8,"Native drilled depth");
     Near(proof.Entry.X,10,"Entry X");Near(proof.Entry.Y,10,"Entry Y");Near(proof.Entry.Z,20,"Entry Z");

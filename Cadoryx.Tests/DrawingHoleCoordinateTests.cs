@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json.Nodes;
@@ -154,7 +155,7 @@ public sealed partial class DrawingHoleTableTests
             var top=map.Topology.Single(t=>
             {
                 if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
-                return s.SurfaceType==SurfaceGeometryType.Plane&&face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2).Normal.Z>.99;
+                return s.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane&&face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2).Normal.Z>.99;
             });
             return await f.Kernel.ResolveDatumGeometryAsync(doc,new(doc.Id,current.Id,current.Result.Revision,current.Result.AssetId,map.Fingerprint,top.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion),f.Assets);
         }

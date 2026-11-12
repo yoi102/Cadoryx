@@ -29,7 +29,7 @@ public sealed class ExtendedDatumTests
         return new(doc.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,selected.Selection.Index,kind,OcctGeometryKernel.HistoryAdapterVersion);
     }
     private static bool Top(Shape shape)
-    {var s=shape.GetFaceSurfaceSnapshot();if(s.SurfaceType!=SurfaceGeometryType.Plane)return false;var p=shape.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2);return p.Normal.Z>.99;}
+    {var s=shape.GetFaceSurfaceSnapshot();if(s.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return false;var p=shape.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2);return p.Normal.Z>.99;}
 
     [Fact] public async Task CrossTypeIntersectionsOffsetMidpointAndReverseAxesHaveExactLocalValues()
     {
@@ -93,7 +93,7 @@ public sealed class ExtendedDatumTests
         {
             using var primitive=cone?NativePrimitiveFixtures.CreateCone(5,2,12):NativePrimitiveFixtures.CreateCylinder(5,12);using var pose=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,11,13,0,1,0,Math.PI/3);using var moved=primitive.Transformed(pose);using var stored=OcctGeometryBridge.StoreShape(moved,assets);
             await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Analytic",part));var f=session.Snapshot.Features.Values.Single();
-            var selected=Pick(session.Snapshot,f,assets,s=>s.GetFaceSurfaceSnapshot().SurfaceType==(cone?SurfaceGeometryType.Cone:SurfaceGeometryType.Cylinder));
+            var selected=Pick(session.Snapshot,f,assets,s=>s.GetFaceSurfaceSnapshot().SurfaceType==(cone?global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone:global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder));
             var e=await kernel.ResolveDatumGeometryAsync(session.Snapshot,selected,assets);Assert.Equal(cone?ExactDatumKind.Cone:ExactDatumKind.Cylinder,e.Kind);
             var expected=new Vector3d(Math.Sin(Math.PI/3),0,Math.Cos(Math.PI/3));Assert.True((e.Direction-expected).Length<1e-9);Assert.True((e.Point-new Vector3d(7,11,13)).Cross(expected).Length<1e-8);
             var axis=new CadDatumAxis(Guid.NewGuid(),part,"Native axis",DatumAxisKind.Analytic,Exact:e,Origin:new(7,11,13));await session.ExecuteAsync(new SetDatumsCommand(Book(axes:[axis])));
@@ -180,7 +180,7 @@ public sealed class ExtendedDatumTests
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,12,RigidTransform3d.Translate(7,11,13)),"Cylinder",part));var f=session.Snapshot.Features.Values.Single();
-            bool TopCircle(Shape s){var c=s.GetEdgeCurveSnapshot();return c.CurveType==CurveGeometryType.Circle&&s.EvaluateEdge((c.FirstParameter+c.LastParameter)/2).Point.Z>24;}
+            bool TopCircle(Shape s){var c=s.GetEdgeCurveSnapshot();return c.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle&&s.EvaluateEdge((c.FirstParameter+c.LastParameter)/2).Point.Z>24;}
             var selection=Pick(session.Snapshot,f,assets,TopCircle,HistoryShapeKind.Edge);var evidence=await kernel.ResolveDatumGeometryAsync(session.Snapshot,selection,assets);
             var center=new CadDatumPoint(Guid.NewGuid(),part,"Center",DatumPointKind.CircleCenter,Exact:evidence);var axis=new CadDatumAxis(Guid.NewGuid(),part,"Circle axis",DatumAxisKind.Analytic,Exact:evidence,Reverse:true);
             await session.ExecuteAsync(new SetDatumsCommand(Book(axes:[axis],points:[center])));Assert.True((session.Snapshot.Datums.Points[center.Id].Position-new Vector3d(7,11,25)).Length<1e-8);Assert.Equal(5,evidence.Radius,8);
@@ -199,10 +199,10 @@ public sealed class ExtendedDatumTests
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Block",part));var source=session.Snapshot.Features.Values.Single();
-            var face=Pick(session.Snapshot,source,assets,draft?s=>{var g=s.GetFaceSurfaceSnapshot();if(g.SurfaceType!=SurfaceGeometryType.Plane)return false;return s.EvaluateFace((g.FirstUParameter+g.LastUParameter)/2,(g.FirstVParameter+g.LastVParameter)/2).Normal.X<-.99;}:Top);
+            var face=Pick(session.Snapshot,source,assets,draft?s=>{var g=s.GetFaceSurfaceSnapshot();if(g.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return false;return s.EvaluateFace((g.FirstUParameter+g.LastUParameter)/2,(g.FirstVParameter+g.LastVParameter)/2).Normal.X<-.99;}:Top);
             GeometryRecipe recipe=draft?new DraftRecipe(source.Result,[new(Guid.NewGuid(),face,.05,RigidTransform3d.Identity,Vector3d.UnitZ)]):new ShellRecipe(source.Result,[face],1);
             await session.ExecuteAsync(new AddFaceFeatureCommand(source.OutputBodyId,recipe,"Final"));var final=session.Snapshot.Features.Values.Single(f=>f.Id!=source.Id);
-            bool Bottom(Shape s){var g=s.GetFaceSurfaceSnapshot();return g.SurfaceType==SurfaceGeometryType.Plane&&s.EvaluateFace((g.FirstUParameter+g.LastUParameter)/2,(g.FirstVParameter+g.LastVParameter)/2).Normal.Z<-.99;}
+            bool Bottom(Shape s){var g=s.GetFaceSurfaceSnapshot();return g.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane&&s.EvaluateFace((g.FirstUParameter+g.LastUParameter)/2,(g.FirstVParameter+g.LastVParameter)/2).Normal.Z<-.99;}
             var picked=Pick(session.Snapshot,final,assets,Bottom);var evidence=await kernel.ResolveDatumGeometryAsync(session.Snapshot,picked,assets);
             var plane=new CadDatumPlane(Guid.NewGuid(),part,"Final face",DatumPlaneKind.Offset,DatumPlaneSource.Face(evidence,new(new(2,3,8),Quaterniond.FromAxisAngle(new(1,0,0),Math.PI))));
             await session.ExecuteAsync(new SetDatumsCommand(Book([plane])));Assert.True((session.Snapshot.Datums.Planes[plane.Id].Frame.Translation-new Vector3d(2,3,0)).Length<1e-8);session.Snapshot.Validate();

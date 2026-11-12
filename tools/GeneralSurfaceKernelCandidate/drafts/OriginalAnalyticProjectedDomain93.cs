@@ -63,7 +63,7 @@ internal static class OriginalAnalyticProjectedDomain93
                 catch { wire.Dispose(); throw; }
             }
             token.ThrowIfCancellationRequested();
-            var result = PlanarWireFaces.Create(wires.Single(wire => wire.Outer).Wire,
+            var result = NativePlanarFaces.Create(wires.Single(wire => wire.Outer).Wire,
                 wires.Where(wire => !wire.Outer).Select(wire => wire.Wire).ToArray());
             try
             {

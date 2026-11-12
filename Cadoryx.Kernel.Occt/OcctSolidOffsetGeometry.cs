@@ -12,8 +12,8 @@ public sealed partial class OcctGeometryKernel
     {
         using var input=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var source=CopyOffsetSolid(input,token);
         using var candidate=source.Offset(recipe.Distance);using var result=CopyOffsetSolid(candidate,token);
-        double before=AuthoringMeasure(source,InspectionPropertyKind.Volume),after=AuthoringMeasure(result,InspectionPropertyKind.Volume);
-        using var common=source.Common(result);double overlap=AuthoringMeasure(common,InspectionPropertyKind.Volume);
+        double before=AuthoringMeasure(source,MassPropertyKind.Volume),after=AuthoringMeasure(result,MassPropertyKind.Volume);
+        using var common=source.Common(result);double overlap=AuthoringMeasure(common,MassPropertyKind.Volume);
         double tolerance=Math.Max(1e-6,Math.Max(before,after)*1e-7);
         if(Math.Abs(after-before)<=tolerance||Math.Abs(overlap-Math.Min(before,after))>tolerance||
             recipe.Distance>0&&after<=before||recipe.Distance<0&&after>=before)

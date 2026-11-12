@@ -21,7 +21,7 @@ public sealed class SketchNativeProjectionTests
         var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(conic?new CylinderRecipe(5,10,RigidTransform3d.Identity):new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Source",part));
-        var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,conic?CurveGeometryType.Circle:CurveGeometryType.Line);
+        var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,conic?global::OCCT.GeomAbs_CurveType.GeomAbs_Circle:global::OCCT.GeomAbs_CurveType.GeomAbs_Line);
         var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,Plane,assets);
         var d=new SketchDraft(CadSketch.Create(part,"Linked",Plane));var id=d.ProjectNative(evidence);Assert.Single(d.Value.NativeProjections);
         if(conic)Assert.Throws<CadValidationException>(()=>d.EditEllipse(id,d.Value.Ellipses[0].Geometry with{Center=new(100,100)}));
@@ -44,7 +44,7 @@ public sealed class SketchNativeProjectionTests
         using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));var source=session.Snapshot.Features.Values.Single();
-        var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,CurveGeometryType.Circle);var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,Plane,assets);
+        var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,Plane,assets);
         var d=new SketchDraft(CadSketch.Create(part,"Linked",Plane));var id=d.ProjectNative(evidence);d.SetConstruction([id],false);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
         var s=session.Snapshot.Sketches[d.Value.Id];var p=SketchProfileReference.CreateMixed(s,[id]);var recipe=p.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,Plane));
         await session.ExecuteAsync(new AddBodyCommand(recipe,"Consumer",part,sketchSource:p));var consumer=session.Snapshot.Features.Values.Single(f=>f.Id!=source.Id);var before=session.Snapshot;
@@ -55,7 +55,7 @@ public sealed class SketchNativeProjectionTests
         string file=files.PathFor("frozen.cadoryx");var storage=new CadDocumentStorage(edgeProjector:kernel);await session.SaveAsync(storage,file);
         using(var loaded=await storage.LoadAsync(file,assets)){Assert.True(loaded.Snapshot.Features[consumer.Id].IsStale);Assert.True(SketchNativeProjectionGeometry.HasStaleInputs(loaded.Snapshot,s.Id));}
         await session.UndoAsync();Assert.Same(before,session.Snapshot);await session.RedoAsync();Assert.Same(frozen,session.Snapshot);
-        var sourceOnly=frozen with{Features=frozen.Features.Remove(consumer.Id)};var current=SketchEllipseProjectionTests.Pick(sourceOnly,assets,CurveGeometryType.Circle);
+        var sourceOnly=frozen with{Features=frozen.Features.Remove(consumer.Id)};var current=SketchEllipseProjectionTests.Pick(sourceOnly,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
         var replacement=await kernel.ProjectEdgeAsync(frozen,part,current,Plane,assets);var reselected=new SketchDraft(frozen.Sketches[s.Id]);Assert.Equal(id,reselected.ProjectNative(replacement,replace:id));
         await session.ExecuteAsync(new UpsertSketchCommand(reselected.Value,solver));var after=session.Snapshot;Assert.False(after.Features[consumer.Id].IsStale);
         Assert.InRange(Math.Abs(after.Features[consumer.Id].Result.VolumeMm3/consumer.Result.VolumeMm3-49d/25),0,1e-8);
@@ -68,7 +68,7 @@ public sealed class SketchNativeProjectionTests
         using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
-        var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,CurveGeometryType.Circle),Plane,assets);
+        var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle),Plane,assets);
         var d=new SketchDraft(CadSketch.Create(part,"Linked",Plane));d.ProjectNative(evidence);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
         var storage=new CadDocumentStorage(edgeProjector:kernel);string file=files.PathFor("corrupt.cadoryx");await session.SaveAsync(storage,file);int count=assets.Count;
         if(mutation=="legacy")FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=12}:s).ToImmutableArray()});
@@ -88,7 +88,7 @@ public sealed class SketchNativeProjectionTests
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));d.AddCircle(new(10,0),3);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
         var s=session.Snapshot.Sketches[d.Value.Id];var p=SketchProfileReference.CreateCircle(s,s.Circles[0].Id);await session.ExecuteAsync(new AddBodyCommand(p.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,s.Plane)),"Consumer",part,sketchSource:p));
-        var before=session.Snapshot;var evidence=await kernel.ProjectEdgeAsync(before,part,SketchEllipseProjectionTests.Pick(before,assets,CurveGeometryType.Circle),s.Plane,assets);
+        var before=session.Snapshot;var evidence=await kernel.ProjectEdgeAsync(before,part,SketchEllipseProjectionTests.Pick(before,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle),s.Plane,assets);
         var cycle=new SketchDraft(s);cycle.ProjectNative(evidence);int count=assets.Count;
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(cycle.Value,solver)));Assert.Same(before,session.Snapshot);Assert.Equal(count,assets.Count);
     }

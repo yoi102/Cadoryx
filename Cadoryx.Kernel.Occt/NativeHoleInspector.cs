@@ -10,7 +10,7 @@ internal static class NativeHoleInspector
 {
     internal readonly record struct Point(double X,double Y,double Z)
     {
-        internal static Point From(GpPoint p)=>new(p.X,p.Y,p.Z);
+        internal static Point From(ModelPoint p)=>new(p.X,p.Y,p.Z);
         internal double Dot(Point b)=>X*b.X+Y*b.Y+Z*b.Z;
         internal Point Cross(Point b)=>new(Y*b.Z-Z*b.Y,Z*b.X-X*b.Z,X*b.Y-Y*b.X);
         public static Point operator +(Point a,Point b)=>new(a.X+b.X,a.Y+b.Y,a.Z+b.Z);
@@ -32,7 +32,7 @@ internal static class NativeHoleInspector
     private static Circle ExactCircle(Shape edge)
     {
         var range=edge.GetEdgeCurveSnapshot();
-        Require(range.CurveType==CurveGeometryType.Circle&&double.IsFinite(range.FirstParameter)&&
+        Require(range.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle&&double.IsFinite(range.FirstParameter)&&
             double.IsFinite(range.LastParameter)&&range.LastParameter-range.FirstParameter is >1e-5&&
             range.LastParameter-range.FirstParameter<=Math.Tau+1e-7,"Invalid analytic circular boundary.");
         double span=range.LastParameter-range.FirstParameter;
@@ -53,7 +53,7 @@ internal static class NativeHoleInspector
     private static InspectionResult InspectCore(Shape shape,int selectedIndex,CancellationToken token,bool cylinderOnly)
     {
         token.ThrowIfCancellationRequested();
-        Require(shape.IsValid&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&
+        Require(NativeBrep.IsValid(shape)&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&
             shape.InspectVolumeProperties().Mass>0,
             "Manufacturing inspection requires exactly one valid positively oriented solid.");
         using var original=RepairSnapshot.Create(shape);
@@ -66,7 +66,7 @@ internal static class NativeHoleInspector
         int Index(int f)
         {
             if(indexCache.TryGetValue(f,out int cached))return cached;
-            token.ThrowIfCancellationRequested();int value=RepairSnapshot.FindTopologyIndex(shape,map.Ancestors[f]);
+            token.ThrowIfCancellationRequested();int value=NativeTopologyEditing.FindTopologyIndex(shape,map.Ancestors[f]);
             Require(value>=0,"Adjacency lost original face identity.");indexCache.Add(f,value);return value;
         }
         int selected=-1;
@@ -80,14 +80,14 @@ internal static class NativeHoleInspector
             var intervals=new List<(double Start,double End)>();var degree=new Dictionary<int,int>();
             foreach(int e in edges)
             {
-                token.ThrowIfCancellationRequested();int originalEdge=RepairSnapshot.FindTopologyIndex(shape,map.Items[e]);
+                token.ThrowIfCancellationRequested();int originalEdge=NativeTopologyEditing.FindTopologyIndex(shape,map.Items[e]);
                 Require(originalEdge>=0,"Ring edge lost original topology identity.");
                 if(vertexEdgeIndices is null)
                 {
                     vertexEdgeIndices=[];
                     for(int i=0;i<vertices.Ancestors.Count;i++)
                     {
-                        token.ThrowIfCancellationRequested();int identity=RepairSnapshot.FindTopologyIndex(shape,vertices.Ancestors[i]);
+                        token.ThrowIfCancellationRequested();int identity=NativeTopologyEditing.FindTopologyIndex(shape,vertices.Ancestors[i]);
                         Require(identity>=0&&vertexEdgeIndices.TryAdd(identity,i),"Ambiguous original edge/vertex identity.");
                     }
                 }
@@ -122,8 +122,8 @@ internal static class NativeHoleInspector
             {Require(allowCone||!cached.Cone,"Select the cylindrical shaft, not the conical recess.");
                 if(!cylinderOnly&&!allowOuter)Require(cached.Internal,"The selected surface is outer material, not an inward bore wall.");return cached;}
             var face=map.Ancestors[f];var surface=face.GetFaceSurfaceSnapshot();
-            bool cone=surface.SurfaceType==SurfaceGeometryType.Cone;
-            Require(surface.SurfaceType==SurfaceGeometryType.Cylinder||allowCone&&cone,"Select a complete cylindrical bore wall.");
+            bool cone=surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone;
+            Require(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder||allowCone&&cone,"Select a complete cylindrical bore wall.");
             Require(double.IsFinite(surface.FirstUParameter)&&double.IsFinite(surface.LastUParameter)&&
                 Math.Abs(surface.LastUParameter-surface.FirstUParameter-Math.Tau)<1e-7,
                 "A partially cut wall cannot supply a complete manufacturing hole.");
@@ -134,7 +134,7 @@ internal static class NativeHoleInspector
                 var edge=map.Items[e];var type=edge.GetEdgeCurveSnapshot().CurveType;
                 var neighbors=map.GetAncestorIndices(e).ToArray().Distinct().ToArray();
                 Require(neighbors.Contains(f),"Broken original edge/face adjacency.");
-                if(type==CurveGeometryType.Line)
+                if(type==global::OCCT.GeomAbs_CurveType.GeomAbs_Line)
                 {Require(neighbors.Length==1,"An open-side line cannot be treated as a periodic seam.");continue;}
                 Require(neighbors.Length==2,"Circular boundary needs exactly one distinct adjacent face.");
                 int n=neighbors.Single(x=>x!=f);if(!circular.TryGetValue(n,out var group))circular.Add(n,group=[]);group.Add(e);
@@ -143,7 +143,7 @@ internal static class NativeHoleInspector
             {
                 int n=pair.Key;var edgeIds=pair.Value.Order().ToArray();var circle=Ring(edgeIds);
                 var neighbor=map.Ancestors[n];string role="transition";
-                if(neighbor.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Plane)
+                if(neighbor.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
                 {
                     var projections=SurfaceModeling.ProjectPoint(neighbor,new(circle.Center.X,circle.Center.Y,circle.Center.Z),limitToFace:false);
                     Require(projections.Count==1&&projections[0].Distance<Tol,"No unique planar boundary center projection.");
@@ -181,7 +181,7 @@ internal static class NativeHoleInspector
             var a=shaft.Ends[0].Circle.Center;var delta=shaft.Ends[1].Circle.Center-a;double length=delta.Length;
             var faces=new[]{Index(selected),Index(shaft.Ends[0].Neighbor),Index(shaft.Ends[1].Neighbor)}.Distinct().Order().ToArray();
             Require(faces.Length==3,"A finite size wall requires two distinct original end neighbors.");
-            var ringEdges=shaft.Ends.SelectMany(e=>e.Edges).Select(e=>RepairSnapshot.FindTopologyIndex(shape,map.Items[e])).Order().ToArray();
+            var ringEdges=shaft.Ends.SelectMany(e=>e.Edges).Select(e=>NativeTopologyEditing.FindTopologyIndex(shape,map.Items[e])).Order().ToArray();
             Require(ringEdges.All(e=>e>=0)&&ringEdges.Distinct().Count()==ringEdges.Length,"Size ring identities are invalid.");
             using var checkedShape=RepairSnapshot.Create(shape);Require(checkedShape.Fingerprint==original.Fingerprint,"Size inspection changed the BRep.");
             token.ThrowIfCancellationRequested();
@@ -193,20 +193,20 @@ internal static class NativeHoleInspector
         {
             var neighbor=map.Ancestors[end.Neighbor];var type=neighbor.GetFaceSurfaceSnapshot().SurfaceType;
             Wall? recess=null;End? shoulderEnd=null;
-            if(type==SurfaceGeometryType.Cone)
+            if(type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
             {
                 recess=ReadWall(end.Neighbor,true);
                 shoulderEnd=recess.Ends.SingleOrDefault(e=>e.Edges.SequenceEqual(end.Edges)&&e.Neighbor==selected);
                 Require(shoulderEnd is not null,"Conical recess lacks the exact shared shaft edge.");
                 head=2;
             }
-            else if(type==SurfaceGeometryType.Plane)
+            else if(type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
             {
                 // A planar annulus with exactly these two original circular edges is a shoulder.
                 // Similar centers/radii on unrelated faces never establish this relationship.
                 var planeEdges=map.GetItemIndices(end.Neighbor).ToArray();
                 if(neighbor.GetTopologySummary().UniqueCounts.WireCount==2&&planeEdges.Length is >=2 and <=16&&
-                    planeEdges.All(e=>map.Items[e].GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Circle))
+                    planeEdges.All(e=>map.Items[e].GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle))
                 {
                     var otherEdges=planeEdges.Except(end.Edges).ToArray();Require(otherEdges.Length>0,"Unsupported planar circular boundary.");
                     var adjacent=otherEdges.SelectMany(e=>map.GetAncestorIndices(e).ToArray()).Where(f=>f!=end.Neighbor).Distinct().ToArray();
@@ -227,7 +227,7 @@ internal static class NativeHoleInspector
             {
                 Require(entry is null&&recess.Face!=selected,"Multiple recesses require a separately supported hole definition.");
                 used.Add(recess.Face);var opening=recess.Ends.Single(e=>e!=shoulderEnd);
-                Require(opening.Role=="aperture"&&map.Ancestors[opening.Neighbor].GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Plane,
+                Require(opening.Role=="aperture"&&map.Ancestors[opening.Neighbor].GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane,
                     "Recess must open on a proved bounded planar aperture.");
                 Require(opening.Circle.Radius>shaft.Ends[0].Circle.Radius+Tol,
                     "Select the smaller cylindrical shaft, not the counterbore wall.");

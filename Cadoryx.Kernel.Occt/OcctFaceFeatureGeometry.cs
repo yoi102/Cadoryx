@@ -12,7 +12,7 @@ public sealed partial class OcctGeometryKernel
     {
         token.ThrowIfCancellationRequested();
         var topology=shape.GetTopologySummary();var validation=shape.GetValidationReport(geometryChecks:true,exact:true);
-        var interference=shape.GetSelfInterferenceReport();double volume=AuthoringMeasure(shape,InspectionPropertyKind.Volume);
+        var interference=shape.GetSelfInterferenceReport();double volume=AuthoringMeasure(shape,MassPropertyKind.Volume);
         if(shape.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID||!validation.IsValid||!interference.IsClear||topology.UniqueCounts.SolidCount!=1||volume<=1e-9)
             throw new CadValidationException($"Face or solid offset authoring requires one exact valid solid without native self-interference. Kind={shape.Kind}; solids={topology.UniqueCounts.SolidCount}; exactValid={validation.IsValid}; selfClear={interference.IsClear}; volume={volume:R}.");
         token.ThrowIfCancellationRequested();
@@ -31,10 +31,10 @@ public sealed partial class OcctGeometryKernel
         var faces=shape.GetFaces();
         try
         {
-            var members=faces.ToDictionary(f=>RepairSnapshot.FindTopologyIndex(shape,f));
+            var members=faces.ToDictionary(f=>NativeTopologyEditing.FindTopologyIndex(shape,f));
             var closing=recipe.ClosingFaces.Select(f=>members.GetValueOrDefault(f.FullTopologyIndex)??throw new CadValidationException("Closing face is not a native member of its selected source.")).ToArray();
             using var result=shape.MakeThickSolid(closing,recipe.Outward?recipe.Thickness:-recipe.Thickness);RequireFaceFeatureSolid(result,token);
-            using var common=shape.Common(result);double overlap=AuthoringMeasure(common,InspectionPropertyKind.Volume),before=AuthoringMeasure(shape,InspectionPropertyKind.Volume),after=AuthoringMeasure(result,InspectionPropertyKind.Volume);
+            using var common=shape.Common(result);double overlap=AuthoringMeasure(common,MassPropertyKind.Volume),before=AuthoringMeasure(shape,MassPropertyKind.Volume),after=AuthoringMeasure(result,MassPropertyKind.Volume);
             double tolerance=Math.Max(1e-6,before*1e-7);
             if(before-overlap<=tolerance||(!recipe.Outward&&Math.Abs(after-overlap)>tolerance)||(recipe.Outward&&after-overlap<=tolerance))
                 throw new CadValidationException("Shell did not remove source material or differs from its authored offset direction.");

@@ -41,12 +41,12 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
     }
     private static Shape ExactFaceMember(Shape source,IReadOnlyList<Shape> members,int index)
     {
-        var exact=members.Where(face=>RepairSnapshot.FindTopologyIndex(source,face)==index).ToArray();
+        var exact=members.Where(face=>NativeTopologyEditing.FindTopologyIndex(source,face)==index).ToArray();
         if(exact.Length!=1)throw new CadValidationException("Face is not a unique native member of the exact source.");return exact[0];
     }
     private static Vector3d NativePlanarNormal(Shape face)
     {
-        var surface=face.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=SurfaceGeometryType.Plane)throw new CadValidationException("Finite planar push/pull requires a plane face; curved surfaces need their own operation.");
+        var surface=face.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)throw new CadValidationException("Finite planar push/pull requires a plane face; curved surfaces need their own operation.");
         // EvaluateFace applies the face orientation, so this is the solid's outward normal.
         var point=face.EvaluateFace((surface.FirstUParameter+surface.LastUParameter)/2,(surface.FirstVParameter+surface.LastVParameter)/2);
         var normal=new Vector3d(point.Normal.X,point.Normal.Y,point.Normal.Z);normal.Validate();return normal.Normalized();
@@ -64,8 +64,8 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
             var built=BooleanHistoryModeling.Build(recipe.Distance>0?TopologyBooleanOperation.Fuse:TopologyBooleanOperation.Cut,[source,tool]);
             try
             {
-                using var valid=CopyOffsetSolid(built.RequireShape(),token);double before=AuthoringMeasure(shape,InspectionPropertyKind.Volume),after=AuthoringMeasure(valid,InspectionPropertyKind.Volume);
-                using var overlapShape=shape.Common(valid);double overlap=AuthoringMeasure(overlapShape,InspectionPropertyKind.Volume),epsilon=Math.Max(1e-6,before*1e-7);
+                using var valid=CopyOffsetSolid(built.RequireShape(),token);double before=AuthoringMeasure(shape,MassPropertyKind.Volume),after=AuthoringMeasure(valid,MassPropertyKind.Volume);
+                using var overlapShape=shape.Common(valid);double overlap=AuthoringMeasure(overlapShape,MassPropertyKind.Volume),epsilon=Math.Max(1e-6,before*1e-7);
                 if(recipe.Distance>0?(after-before<=epsilon||Math.Abs(overlap-before)>epsilon):(before-after<=epsilon||Math.Abs(overlap-after)>epsilon))
                     throw new CadValidationException("Face push/pull did not change material in its authored direction or returned disconnected material.");
                 using(var unchanged=RepairSnapshot.Create(shape))if(unchanged.Fingerprint!=source.Fingerprint)throw new CadValidationException("Native face push/pull mutated its source representation.");

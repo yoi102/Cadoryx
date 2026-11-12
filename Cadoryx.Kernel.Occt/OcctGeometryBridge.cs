@@ -50,7 +50,7 @@ public static partial class OcctGeometryBridge
     {
         ArgumentNullException.ThrowIfNull(graph);
         if((uint)referenceIndex>=(uint)graph.Members.Count)throw new ArgumentOutOfRangeException(nameof(referenceIndex));
-        int actual=RepairSnapshot.FindTopologyIndex(graph.Root,graph.Members[referenceIndex]);
+        int actual=NativeTopologyEditing.FindTopologyIndex(graph.Root,graph.Members[referenceIndex]);
         if(actual<0||actual!=graph.Report.Rows[referenceIndex].DecodedTopologyIndex)
             throw new CadValidationException("Stored reference is not an actual member of this decoded root.");
         return actual;

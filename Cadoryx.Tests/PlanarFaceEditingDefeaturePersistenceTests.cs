@@ -25,7 +25,7 @@ public sealed partial class PlanarFaceEditingTests
         {
             var box=shape.GetBoundingBox();return Math.Abs(box.Minimum.X-10)<1e-5&&Math.Abs(box.Maximum.X-10)<1e-5;
         }).Single();
-        var removed=f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder);
+        var removed=f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);
         await f.Apply(new DefeatureRecipe(f.Source.Result,removed));var healed=f.Edited;
         var edgeTrace=await f.Kernel.TraceExactAsync(f.Session.Snapshot,originEdge,healed.Id,f.Assets);
         Assert.Equal(HistoryResolutionStatus.Resolved,edgeTrace.Status);Assert.NotNull(edgeTrace.Target);
@@ -68,7 +68,7 @@ public sealed partial class PlanarFaceEditingTests
         var occurrence=f.Session.Snapshot.EnumerateOccurrences().Single();
         var attachment=await f.Kernel.ResolveDrawingTopologyAsync(f.Session.Snapshot,occurrence.Path,f.Source.OutputBodyId,
             face.FullTopologyIndex,face.Fingerprint,f.Assets);
-        await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)));
+        await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)));
         var healed=f.Edited;var current=f.Session.Snapshot.EnumerateOccurrences().Single();
         var target=new DrawingSource(current.Path,healed.OutputBodyId,healed.Id,healed.Result.Revision,healed.Result.AssetId,current.WorldTransform);
         var continued=await f.Kernel.ResolveDrawingHistoryAsync(f.Session.Snapshot,attachment,target,f.Assets);
@@ -101,7 +101,7 @@ public sealed partial class PlanarFaceEditingTests
         await using var f=await Fixture.Create(bores:1);
         var face=f.SelectMany(shape=>
         {var box=shape.GetBoundingBox();return Math.Abs(box.Minimum.X-10)<1e-5&&Math.Abs(box.Maximum.X-10)<1e-5;}).Single();
-        await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)));
+        await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)));
         var feature=f.Edited;var history=feature.TopologyHistory!;
         var faces=history.Entries.Where(row=>row.ResultKind==HistoryShapeKind.Face&&row.ResultIndex is not null).ToArray();
         var chosen=faces.First(row=>row.SourceIndex==face.FullTopologyIndex);

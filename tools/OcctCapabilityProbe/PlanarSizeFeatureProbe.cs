@@ -16,7 +16,7 @@ internal static class PlanarSizeFeatureProbe
         return map.Topology.Where(t=>
         {
             if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
-            if(s.SurfaceType!=SurfaceGeometryType.Plane)return false;
+            if(s.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return false;
             var at=face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2);
             return Math.Abs(NativePlanarSizeInspector.Point.From(at.Normal).Dot(axis))>1-1e-8;
         }).Select(t=>t.Selection.Index).ToArray();
@@ -33,7 +33,7 @@ internal static class PlanarSizeFeatureProbe
         foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             using var face=map.CopySubshape(item.Selection);var surface=face.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.SurfaceOfExtrusion))continue;
+            if(surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion))continue;
             var at=face.EvaluateFace((surface.FirstUParameter+surface.LastUParameter)/2,(surface.FirstVParameter+surface.LastVParameter)/2);
             if(Math.Abs(NativePlanarSizeInspector.Point.From(at.Normal).Dot(direction))>1-1e-8)
                 faces.Add((item.Selection.Index,NativePlanarSizeInspector.Point.From(at.Point).Dot(direction)));

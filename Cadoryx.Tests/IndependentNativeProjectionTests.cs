@@ -19,7 +19,7 @@ public sealed partial class IndependentAuthoringGraphTests
         {
             await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));var original=session.Snapshot.Features.Values.Single();
             var plane=new RigidTransform3d(new(0,0,20),Quaterniond.FromAxisAngle(new(1,0,0),.4));
-            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,CurveGeometryType.Circle),plane,assets);
+            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle),plane,assets);
             var draft=new SketchDraft(CadSketch.Create(part,"Native source sketch",plane));var id=draft.ProjectNative(evidence);draft.SetConstruction([id],false);
             await session.ExecuteAsync(new UpsertSketchCommand(draft.Value,solver));var sketch=session.Snapshot.Sketches[draft.Value.Id];
             var profile=SketchProfileReference.CreateMixed(sketch,[id]);await session.ExecuteAsync(new AddBodyCommand(profile.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,plane)),"Consumer",part,sketchSource:profile));

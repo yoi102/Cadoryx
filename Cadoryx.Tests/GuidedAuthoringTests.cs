@@ -32,7 +32,7 @@ public class GuidedAuthoringTests
             Assert.Equal(output==GuidedOutput.Solid?BodyKind.Solid:BodyKind.Sheet,result.Geometry.Kind);
             using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(shape.GetSelfInterferenceReport().IsClear);
             if(output==GuidedOutput.Solid)Assert.Equal(10*Math.PI,result.Geometry.VolumeMm3,5);
-            else{Assert.Equal(0,result.Geometry.VolumeMm3);Assert.Equal(20*Math.PI,shape.InspectProperties(InspectionPropertyKind.Area).Mass,5);}
+            else{Assert.Equal(0,result.Geometry.VolumeMm3);Assert.Equal(20*Math.PI,shape.InspectProperties(MassPropertyKind.Area).Mass,5);}
             Assert.Equal(0,result.Geometry.Bounds.Min.Z,5);Assert.Equal(10,result.Geometry.Bounds.Max.Z,5);
         }
         Assert.Equal(0,assets.Count);
@@ -63,7 +63,7 @@ public class GuidedAuthoringTests
         {
             Assert.Equal(output==GuidedOutput.Solid?BodyKind.Solid:BodyKind.Sheet,result.Geometry.Kind);
             if(output==GuidedOutput.Solid)Assert.Equal(140d/3,result.Geometry.VolumeMm3,5);
-            else{using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.Equal(12*Math.Sqrt(26),shape.InspectProperties(InspectionPropertyKind.Area).Mass,5);}
+            else{using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.Equal(12*Math.Sqrt(26),shape.InspectProperties(MassPropertyKind.Area).Mass,5);}
         }
         Assert.Equal(0,assets.Count);
     }

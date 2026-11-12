@@ -211,7 +211,7 @@ public sealed class SketchCurveParameterTests
         {
             using(var shape=SketchFreeformProjectionTests.NativeSource(0))using(var stored=OcctGeometryBridge.StoreShape(shape,assets))
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Native source",part));
-            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,OcctSharp.CurveGeometryType.BezierCurve),RigidTransform3d.Identity,assets);
+            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_BezierCurve),RigidTransform3d.Identity,assets);
             var d=new SketchDraft(CadSketch.Create(part,"Native driven",RigidTransform3d.Identity));var id=d.ProjectNative(evidence);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));
             var target=ParameterTarget.SketchCurve(d.Value.Id,id,"Weight",1);Assert.DoesNotContain(target,ParameterTargets.All(session.Snapshot));
             Assert.Throws<CadValidationException>(()=>ParameterTargets.Read(session.Snapshot,target));var p=Number("weight",2,ParameterDimension.Scalar);var before=session.Snapshot;

@@ -1,0 +1,18 @@
+{
+  "state": "GEOMETRY_AREA_AND_TOPOLOGY_SOURCE_CHECKPOINT_PENDING_FULL_MIGRATION",
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\geometry-source-checkpoint1.zip",
+    "sha256": "B59ED004A1D0E45FA444CB42E79D95CCF9381748F0CE46BAE01D1C03BD3C8E42"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "legacyCadoryxArtifactsAccessed": false,
+  "deleted": 0,
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\geometry-source-checkpoint1.json",
+    "sha256": "4F85F0BBC8C08BDF0D22BE6A033BF3B945BE29C5E18B69364E749A1714A676A7"
+  },
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK"
+}

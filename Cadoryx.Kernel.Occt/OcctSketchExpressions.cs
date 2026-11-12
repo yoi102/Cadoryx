@@ -154,7 +154,7 @@ public sealed partial class OcctGeometryKernel : IExactSketchExpressionGeometry
         using var face=SketchExpressionProfile2d.Create(chain).CreateFace(SketchPlane.XY);
         if(!face.GetValidationReport(true,true).IsValid||!face.GetSelfInterferenceReport().IsClear)
             throw new CadValidationException("The exact expression region has invalid geometry or self-interference.");
-        double area=Math.Abs(face.InspectProperties(InspectionPropertyKind.Area).Mass);
+        double area=Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass);
         if(!double.IsFinite(area)||area<=1e-12)throw new CadValidationException("The exact expression region has no positive area.");
         return new ExactRegionInspection(area,face.GetTopologySummary().UniqueCounts.EdgeCount);
     });

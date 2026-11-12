@@ -28,7 +28,7 @@ public sealed partial class OcctGeometryKernel : IGeometryInspector
                     var shape=local.Transformed(transform);shapes.Add(shape);
                     var counts=shape.GetTopologySummary().UniqueCounts;
                     double area=0;var faces=shape.GetFaces();
-                    try{foreach(var face in faces){token.ThrowIfCancellationRequested();area+=Math.Abs(face.InspectProperties(InspectionPropertyKind.Area).Mass);}}
+                    try{foreach(var face in faces){token.ThrowIfCancellationRequested();area+=Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass);}}
                     finally{foreach(var face in faces)face.Dispose();}
                     // A mixed compound's volume is not a meaningful closed-solid mass property.
                     double? volume=null;Vector3d? center=null;

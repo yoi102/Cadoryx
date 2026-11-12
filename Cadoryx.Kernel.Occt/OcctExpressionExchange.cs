@@ -97,8 +97,8 @@ public sealed partial class OcctGeometryKernel
             if(original.GetTopologySummary().UniqueCounts.SolidCount!=converted.GetTopologySummary().UniqueCounts.SolidCount)
                 throw new CadValidationException("Exact expression exchange changed the number of material regions.");
             var before=original.GetBoundingBox();var after=converted.GetBoundingBox();
-            double volumeError=Math.Abs(AuthoringMeasure(original,InspectionPropertyKind.Volume)-AuthoringMeasure(converted,InspectionPropertyKind.Volume));
-            double areaError=Math.Abs(AuthoringMeasure(original,InspectionPropertyKind.Area)-AuthoringMeasure(converted,InspectionPropertyKind.Area));
+            double volumeError=Math.Abs(AuthoringMeasure(original,MassPropertyKind.Volume)-AuthoringMeasure(converted,MassPropertyKind.Volume));
+            double areaError=Math.Abs(AuthoringMeasure(original,MassPropertyKind.Area)-AuthoringMeasure(converted,MassPropertyKind.Area));
             double boundsError=new[]{Math.Abs(before.Minimum.X-after.Minimum.X),Math.Abs(before.Minimum.Y-after.Minimum.Y),Math.Abs(before.Minimum.Z-after.Minimum.Z),
                 Math.Abs(before.Maximum.X-after.Maximum.X),Math.Abs(before.Maximum.Y-after.Maximum.Y),Math.Abs(before.Maximum.Z-after.Maximum.Z)}.Max();
             if(!double.IsFinite(volumeError)||!double.IsFinite(areaError)||!double.IsFinite(boundsError)||volumeError>1e-7||areaError>1e-7||boundsError>1e-7)

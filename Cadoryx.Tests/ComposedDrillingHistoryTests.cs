@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.NativeFixtures;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
@@ -51,7 +52,7 @@ public sealed class ComposedDrillingHistoryTests
             using var map=RepairSnapshot.Create(shape);var values=new List<DrawingHoleEvidence>();
             foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
-                using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+                using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
                 var reference=await Kernel.ResolveDrawingTopologyAsync(document,document.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,map.Fingerprint,Assets);
                 try{values.Add(await Kernel.ResolveDrawingHoleAsync(document,reference,Assets));}catch(CadValidationException){ }
             }

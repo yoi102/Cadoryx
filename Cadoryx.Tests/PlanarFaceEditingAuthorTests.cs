@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using System.Text.Json;
 using Cadoryx.CommandLine;
@@ -19,7 +20,7 @@ public sealed partial class PlanarFaceEditingTests
     public async Task StructuredFaceAuthorCreatesAndInspectsReusableNoOpEdit(bool removal)
     {
         await using var f=await Fixture.Create(bores:removal?2:0);var tools=new CadAgentToolset(new CadCommandLineService(),f.Document);var before=f.Session.Snapshot;
-        object author=removal?new{type="defeature",input=CadModelJson.Input(f.Source),faces=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder).Select(CadDatumJson.Selection).ToArray()}:
+        object author=removal?new{type="defeature",input=CadModelJson.Input(f.Source),faces=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder).Select(CadDatumJson.Selection).ToArray()}:
             new{type="planar_push_pull",input=CadModelJson.Input(f.Source),face=CadDatumJson.Selection(f.Top()),distance=-2};
         string result=await tools.ExecuteAsync(new("create","cad_model",JsonSerializer.Serialize(new{action="create",documentId=before.Id.ToString(),stateId=before.StateId.ToString(),partId=f.Source.PartId.ToString(),name="Tool face",authorJson=JsonSerializer.Serialize(author)})),default);
         using(var parsed=JsonDocument.Parse(result))Assert.True(parsed.RootElement.GetProperty("success").GetBoolean(),result);var after=f.Session.Snapshot;var feature=f.Edited;
@@ -34,7 +35,7 @@ public sealed partial class PlanarFaceEditingTests
     public async Task StructuredFaceAuthorRejectsUnreviewedDirectionSourceAndHiddenCompanions(string mode)
     {
         await using var f=await Fixture.Create(bores:1);var tools=new CadAgentToolset(new CadCommandLineService(),f.Document);var before=f.Session.Snapshot;int count=f.Assets.Count;
-        var face=mode=="curved"?f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder).Single():f.Top();
+        var face=mode=="curved"?f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder).Single():f.Top();
         if(mode=="foreign")face=face with{Fingerprint=new string('0',64)};
         var author=new Dictionary<string,object>{["type"]="planar_push_pull",["input"]=CadModelJson.Input(f.Source),["face"]=CadDatumJson.Selection(face),["distance"]=2};
         if(mode=="normal")author["normal"]=new[]{1d,0,0};if(mode=="companion")author["faces"]=new[]{CadDatumJson.Selection(face)};
@@ -74,7 +75,7 @@ public sealed partial class PlanarFaceEditingTests
     [Theory][InlineData("normal")][InlineData("distance")][InlineData("companion")]
     public async Task RemovalStorageForbidsPushPullAndModelingCompanions(string mode)
     {
-        using var files=new TestFiles();await using var f=await Fixture.Create(bores:1);await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)));
+        using var files=new TestFiles();await using var f=await Fixture.Create(bores:1);await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)));
         var storage=new CadDocumentStorage(faceEditResolver:f.Kernel);var path=files.PathFor("remove.cadoryx");await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
         FormatEvolutionTests.RewriteSection(path,"features",bytes=>
         {

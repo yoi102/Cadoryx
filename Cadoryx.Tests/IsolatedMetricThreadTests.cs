@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Text.Json;
 using Cadoryx.Commands;
@@ -40,7 +41,7 @@ public sealed class IsolatedMetricThreadTests(Xunit.Abstractions.ITestOutputHelp
         var tooth=map.Topology.First(t=>
         {
             if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);
-            return face.GetFaceSurfaceSnapshot().SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Cylinder);
+            return face.GetFaceSurfaceSnapshot().SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);
         });
         var selected=await f.Kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,
             body.Id,tooth.Selection.Index,map.Fingerprint,f.Assets);

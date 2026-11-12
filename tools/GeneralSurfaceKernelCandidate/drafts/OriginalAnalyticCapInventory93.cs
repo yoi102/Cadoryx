@@ -87,7 +87,7 @@ internal static class OriginalAnalyticCapInventory93
             var observations = new List<object>();
             try
             {
-                var expected = kind == AnalyticSurfaceKind.Sphere ? SurfaceGeometryType.Sphere : SurfaceGeometryType.Cylinder;
+                var expected = kind == AnalyticSurfaceKind.Sphere ? global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere : global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;
                 // Family matching alone cannot distinguish an Until cap from
                 // cylindrical profile sidewalls. Inventory ALL result faces;
                 // keep association explicitly unproved until actual native
@@ -127,7 +127,7 @@ internal static class OriginalAnalyticCapInventory93
         }
     }
 
-    private static object InspectResultFace(Shape graph, Shape face, int index, SurfaceGeometryType expected, CancellationToken token)
+    private static object InspectResultFace(Shape graph, Shape face, int index, global::OCCT.GeomAbs_SurfaceType expected, CancellationToken token)
     {
         object? descriptor = null, retained = null;
         string? captureError = null, projectionError = null, surfaceError = null, edgeInventoryError = null;
@@ -151,7 +151,7 @@ internal static class OriginalAnalyticCapInventory93
         }
         catch (Exception error) when (error is OcctException or ArgumentException or InvalidDataException)
         { captureError = error.ToString(); }
-        FaceSurfaceSnapshot? surface = null;
+        global::Cadoryx.NativeOcct.FaceGeometry? surface = null;
         try { surface = face.GetFaceSurfaceSnapshot(); }
         catch (Exception error) when (error is OcctException or ArgumentException or InvalidDataException) { surfaceError = error.ToString(); }
         var adapted = new List<object>();

@@ -41,7 +41,7 @@ internal static class CertifiedProjectedFace90
                             throw new InvalidDataException($"Projected finite edge failed: {builder.Error}.");
                         using var edge=builder.Shape;
                         if(edge.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)throw new InvalidDataException("Projected curve did not construct an edge.");
-                        edges.Add(RepairDiagnostics.WithOrientation(edge,o.OriginalOrientation));
+                        edges.Add(NativeTopologyEditing.WithOrientation(edge,o.OriginalOrientation));
                     }
                     token.ThrowIfCancellationRequested();
                     var wire=ShapeFactory.CreateWire(edges);
@@ -58,7 +58,7 @@ internal static class CertifiedProjectedFace90
             }
             if(wires.Count(w=>w.Outer)!=1)throw new InvalidDataException("Material needs exactly one explicit original outer loop.");
             token.ThrowIfCancellationRequested();
-            var result=PlanarWireFaces.Create(wires.Single(w=>w.Outer).Wire,wires.Where(w=>!w.Outer).Select(w=>w.Wire).ToArray());
+            var result=NativePlanarFaces.Create(wires.Single(w=>w.Outer).Wire,wires.Where(w=>!w.Outer).Select(w=>w.Wire).ToArray());
             try
             {
                 if(!result.GetValidationReport(true,true).IsValid||!result.GetSelfInterferenceReport().IsClear)

@@ -26,7 +26,7 @@ public sealed class SketchFreeformConsumerTests
         {
             using(var shape=SketchFreeformProjectionTests.NativeSource(2))using(var stored=OcctGeometryBridge.StoreShape(shape,assets))
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Source",part));
-            var source=session.Snapshot.Features.Values.Single();var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,CurveGeometryType.BSplineCurve),RigidTransform3d.Identity,assets);
+            var source=session.Snapshot.Features.Values.Single();var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve),RigidTransform3d.Identity,assets);
             var d=new SketchDraft(CadSketch.Create(part,"Linked",RigidTransform3d.Identity));var id=d.ProjectNative(evidence);d.SetConstruction([id],false);
             await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var s=session.Snapshot.Sketches[d.Value.Id];var reference=SketchProfileReference.CreateMixed(s,[id]);
             await session.ExecuteAsync(new AddBodyCommand(reference.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,s.Plane)),"Consumer",part,sketchSource:reference));
@@ -38,7 +38,7 @@ public sealed class SketchFreeformConsumerTests
             var storage=new CadDocumentStorage(edgeProjector:kernel);string path=files.PathFor("frozen-freeform.cadoryx");await session.SaveAsync(storage,path);
             using(var loaded=await storage.LoadAsync(path,assets))Assert.True(SketchNativeProjectionGeometry.HasStaleInputs(loaded.Snapshot,s.Id));
             await session.UndoAsync();Assert.Same(before,session.Snapshot);await session.RedoAsync();Assert.Same(frozen,session.Snapshot);
-            var sourceOnly=frozen with{Features=frozen.Features.Remove(consumer.Id)};var selection=SketchEllipseProjectionTests.Pick(sourceOnly,assets,CurveGeometryType.BSplineCurve);
+            var sourceOnly=frozen with{Features=frozen.Features.Remove(consumer.Id)};var selection=SketchEllipseProjectionTests.Pick(sourceOnly,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve);
             var replacement=await kernel.ProjectEdgeAsync(frozen,part,selection,s.Plane,assets);var edit=new SketchDraft(frozen.Sketches[s.Id]);edit.ProjectNative(replacement,replace:id);
             await session.ExecuteAsync(new UpsertSketchCommand(edit.Value,solver));Assert.False(session.Snapshot.Features[consumer.Id].IsStale);
             Assert.Equal(id,session.Snapshot.Sketches[s.Id].Freeforms.Single().Id);Assert.True(replacement.Curve.Freeform!.SameValues(session.Snapshot.Sketches[s.Id].Freeforms.Single().Geometry));

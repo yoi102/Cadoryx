@@ -109,7 +109,7 @@ foreach(string scenario in new[]{"raw-full-near","clip-full-near","clip-full-far
                 foreach(var face in deltaFaces)
                 {
                     var type=face.GetFaceSurfaceSnapshot().SurfaceType;
-                    if(type!=(kind=="sphere"?SurfaceGeometryType.Sphere:SurfaceGeometryType.Cylinder))continue;
+                    if(type!=(kind=="sphere"?global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere:global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder))continue;
                     double area=Area(face);using var covered=face.Common(coverageStop);
                     Require(Math.Abs(FaceArea(covered)-area)<=Math.Max(1e-7,area*1e-9),"Original finite face only partly covers a cap.");
                     using var local=face.Transformed(inverse);var bounds=local.GetBoundingBox();
@@ -153,7 +153,7 @@ Console.WriteLine($"Far prerequisite90: {rows.Count-failures} passed/{failures} 
 return failures==0?0:1;
 
 static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
-static double Area(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass);
+static double Area(Shape shape)=>Math.Abs(shape.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties.Mass);
 static double FaceArea(Shape shape){var faces=shape.GetFaces();try{return faces.Sum(Area);}finally{foreach(var f in faces)f.Dispose();}}
 static Shape Profile(bool circle,string material)
 {

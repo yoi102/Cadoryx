@@ -42,7 +42,7 @@ internal static class ManufacturingReferenceProbe
                         if(!found)throw new InvalidOperationException("Fixture topology has no finite boundary attachment.");
                     }
                     finally{if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)foreach(var edge in boundary)edge.Dispose();}
-                    if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE){faces++;if(selected.GetFaceSurfaceSnapshot().SurfaceType is SurfaceGeometryType.BSplineSurface or SurfaceGeometryType.BezierSurface)freeform++;}
+                    if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE){faces++;if(selected.GetFaceSurfaceSnapshot().SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_BSplineSurface or global::OCCT.GeomAbs_SurfaceType.GeomAbs_BezierSurface)freeform++;}
                     else edges++;
                 }
                 using var after=RepairSnapshot.Create(shape);

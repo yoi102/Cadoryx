@@ -134,14 +134,14 @@ internal static class FiniteFromUntilNativeCandidate90
     }
     private static void RequireValid(Shape shape)
     {if(!shape.GetValidationReport(true,true).IsValid||!shape.GetSelfInterferenceReport().IsClear)throw new InvalidDataException("Native material is invalid or self-interfering.");}
-    private static double Area(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,InspectionPropertyKind.Area);
-    private static double Volume(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,InspectionPropertyKind.Volume);
-    private static double Measure(Shape shape,global::OCCT.TopAbs_ShapeEnum kind,InspectionPropertyKind property)
+    private static double Area(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,MassPropertyKind.Area);
+    private static double Volume(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,MassPropertyKind.Volume);
+    private static double Measure(Shape shape,global::OCCT.TopAbs_ShapeEnum kind,MassPropertyKind property)
     {
         static double Finite(double value)
         {if(!double.IsFinite(value)||value<0)throw new InvalidDataException("Native material measure is not finite.");return value;}
-        if(shape.ShapeType()==kind)return Finite(Math.Abs((property==InspectionPropertyKind.Volume?shape.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass:shape.InspectAdaptiveProperties(property,1e-11).Properties.Mass)));
-        var parts=shape.GetSubShapes(kind);try{return Finite(parts.Sum(p=>Finite(Math.Abs((property==InspectionPropertyKind.Volume?p.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass:p.InspectAdaptiveProperties(property,1e-11).Properties.Mass)))));}
+        if(shape.ShapeType()==kind)return Finite(Math.Abs(shape.InspectAdaptiveProperties(property,1e-11).Properties.Mass));
+        var parts=shape.GetSubShapes(kind);try{return Finite(parts.Sum(p=>Finite(Math.Abs(p.InspectAdaptiveProperties(property,1e-11).Properties.Mass))));}
         finally{foreach(var part in parts)part.Dispose();}
     }
 }

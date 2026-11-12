@@ -30,8 +30,8 @@ public sealed class NativeTopologyMigrationSemanticsTests
                 Assert.True(NativeBrep.IsValid(actual));
                 Assert.Equal(expected.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE),
                     actual.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE));
-                Assert.Equal(expected.InspectProperties(InspectionPropertyKind.Area).Mass,
-                    actual.InspectProperties(InspectionPropertyKind.Area).Mass, 8);
+                Assert.Equal(expected.InspectProperties(MassPropertyKind.Area).Mass,
+                    actual.InspectProperties(MassPropertyKind.Area).Mass, 8);
             }
             Assert.True(witnessedNonPlanarBoundary);
         }

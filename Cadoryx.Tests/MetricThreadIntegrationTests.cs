@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -142,7 +143,7 @@ public sealed class MetricThreadIntegrationTests
         using var loaded=await f.Kernel.ImportAsync(files.PathFor("thread.step"),f.Assets);
         Assert.All(loaded.Snapshot.Features.Values,p=>Assert.IsNotType<HoleRecipe>(p.Recipe));
         var body=loaded.Snapshot.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var map=RepairSnapshot.Create(shape);
-        var wall=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
+        var wall=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
         var source=await f.Kernel.ResolveDrawingTopologyAsync(loaded.Snapshot,loaded.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==body.PartId).Path,body.Id,wall.Selection.Index,map.Fingerprint,f.Assets);
         var evidence=await f.Kernel.ResolveDrawingHoleAsync(loaded.Snapshot,source,f.Assets);
         Assert.Null(evidence.Thread);Assert.Equal(DrawingHoleSpecificationSource.CurrentGeometry,evidence.SpecificationSource);
@@ -223,7 +224,7 @@ public sealed class MetricThreadIntegrationTests
         internal async Task<DrawingHoleEvidence> Evidence()
         {
             var doc=Session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);using var map=RepairSnapshot.Create(shape);
-            var wall=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
+            var wall=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
             var source=await Kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,body.Id,wall.Selection.Index,map.Fingerprint,Assets);
             return await Kernel.ResolveDrawingHoleAsync(doc,source,Assets);
         }

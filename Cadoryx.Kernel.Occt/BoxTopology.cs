@@ -13,7 +13,7 @@ public static class BoxTopology
         const double tolerance=1e-6;
         if(Math.Min(box.X,Math.Min(box.Y,box.Z))<=tolerance*100)return false;
         using var inverse=OcctGeometryBridge.ToNative(box.Placement.Inverse());using var local=shape.Transformed(inverse);
-        if(kind==TopologyKind.Face?local.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Plane:local.GetEdgeCurveSnapshot().CurveType!=CurveGeometryType.Line)return false;
+        if(kind==TopologyKind.Face?local.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane:local.GetEdgeCurveSnapshot().CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Line)return false;
         var bounds=local.GetBoundingBox();var min=new[]{bounds.Minimum.X,bounds.Minimum.Y,bounds.Minimum.Z};var max=new[]{bounds.Maximum.X,bounds.Maximum.Y,bounds.Maximum.Z};
         var expectedMin=new double[3];var expectedMax=new[]{box.X,box.Y,box.Z};
         foreach(var boundary in second is {} s?new[]{first,s}:new[]{first})

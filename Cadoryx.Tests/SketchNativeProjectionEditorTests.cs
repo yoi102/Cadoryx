@@ -27,7 +27,7 @@ public sealed class SketchNativeProjectionEditorTests
             await using var parent=new SketchEditorViewModel(doc,kernel,solver,CadSketch.Create(part,"Projected",Plane),true);
             await using(var picker=parent.CreateNativeProjectionPicker())
             {
-                picker.Linked=linked;var selection=SketchEllipseProjectionTests.Pick(before,assets,CurveGeometryType.Circle);
+                picker.Linked=linked;var selection=SketchEllipseProjectionTests.Pick(before,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
                 await picker.PickExactAsync(selection);Assert.True(picker.CanUse,picker.Status);Assert.Equal(Plane,parent.Sketch.Plane);
                 Assert.Empty(parent.Sketch.Ellipses);await picker.UseCommand.ExecuteAsync(null);Assert.Single(parent.Sketch.Ellipses);Assert.Equal(linked?1:0,parent.Sketch.NativeProjections.Length);
                 Assert.Same(before,session.Snapshot);Assert.Null(doc.PreviewScene);
@@ -59,7 +59,7 @@ public sealed class SketchNativeProjectionEditorTests
     {
         var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
-        var before=session.Snapshot;var selection=SketchEllipseProjectionTests.Pick(before,assets,CurveGeometryType.Circle);var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        var before=session.Snapshot;var selection=SketchEllipseProjectionTests.Pick(before,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
         {
             await using var parent=new SketchEditorViewModel(doc,kernel,new ManagedSketchConstraintSolver(),CadSketch.Create(part,"Draft",Plane),true);
@@ -84,7 +84,7 @@ public sealed class SketchNativeProjectionEditorTests
     {
         var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var native=new OcctGeometryKernel();var kernel=new GatedKernel(native);
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
-        var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,CurveGeometryType.Circle);var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         var parent=new SketchEditorViewModel(doc,kernel,new ManagedSketchConstraintSolver(),CadSketch.Create(part,"Draft",Plane),true);var picker=parent.CreateNativeProjectionPicker();Task? disposal=null;
         try
         {

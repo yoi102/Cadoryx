@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -78,7 +79,7 @@ public sealed class ExactHistoryContinuationTests
             {
                 if(s.Kind!=HistoryShapeKind.Face)return false;
                 using var shape=OcctGeometryBridge.ReadShape(hole.Result,assets);using var map=RepairSnapshot.Create(shape);using var face=map.CopySubshape(map.Select(s.FullTopologyIndex));
-                var surface=face.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=SurfaceGeometryType.Cylinder)return false;
+                var surface=face.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)return false;
                 var point=face.EvaluateFace((surface.FirstUParameter+surface.LastUParameter)/2,(surface.FirstVParameter+surface.LastVParameter)/2).Point;
                 return Math.Abs(Math.Sqrt(point.X*point.X+point.Y*point.Y)-1)<1e-8;
             });

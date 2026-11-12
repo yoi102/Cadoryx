@@ -65,7 +65,7 @@ public sealed partial class OcctGeometryKernel:IExchangeObservationService
                 minimum=minimum is {} oldMin?new(Math.Min(oldMin.X,min.X),Math.Min(oldMin.Y,min.Y),Math.Min(oldMin.Z,min.Z)):min;
                 maximum=maximum is {} oldMax?new(Math.Max(oldMax.X,max.X),Math.Max(oldMax.Y,max.Y),Math.Max(oldMax.Z,max.Z)):max;
                 var faces=shape.GetFaces();
-                try{foreach(var face in faces){token.ThrowIfCancellationRequested();area+=Math.Abs(face.InspectProperties(InspectionPropertyKind.Area).Mass);}}
+                try{foreach(var face in faces){token.ThrowIfCancellationRequested();area+=Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass);}}
                 finally{foreach(var face in faces)face.Dispose();}
                 if(body.Geometry.Kind==BodyKind.Solid&&topology.UniqueCounts.SolidCount==1)
                 {volume+=Math.Abs(shape.InspectVolumeProperties().Mass);solidBodies++;}

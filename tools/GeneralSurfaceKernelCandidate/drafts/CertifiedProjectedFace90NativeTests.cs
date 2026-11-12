@@ -37,7 +37,7 @@ public sealed class CertifiedProjectedFace90NativeTests
     }
     private static double Area(Shape shape)
     {
-        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return Math.Abs(shape.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass);
+        if(shape.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return Math.Abs(shape.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties.Mass);
         var faces=shape.GetFaces();try{return faces.Sum(Area);}finally{foreach(var face in faces)face.Dispose();}
     }
 }

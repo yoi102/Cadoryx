@@ -26,8 +26,8 @@ public sealed partial class OcctViewport
         ClearMeasurementFace();
         var binding=entry.Geometry.GetBindingShape();
         using var map=RepairSnapshot.Create(binding);
-        int index=RepairSnapshot.FindTopologyIndex(binding,picked);
-        if(index<0)index=RepairSnapshot.FindTopologyPartnerIndex(binding,picked);
+        int index=NativeTopologyEditing.FindTopologyIndex(binding,picked);
+        if(index<0)index=NativeTopologyEditing.FindTopologyPartnerIndex(binding,picked);
         if(index<0||index>=map.Topology.Count||map.Topology[index].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
             throw new CadValidationException("MeasurePickOneFace");
         var local=map.CopySubshape(map.Select(index));Shape? world=null;
@@ -36,7 +36,7 @@ public sealed partial class OcctViewport
             using var transform=OcctGeometryBridge.ToNative(entry.Item.WorldTransform);
             world=local.Transformed(transform);
             var surface=world.GetFaceSurfaceSnapshot();Vector3d? normal=null;
-            if(surface.SurfaceType==SurfaceGeometryType.Plane)
+            if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
             {
                 static double Middle(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a)<1e10&&Math.Abs(b)<1e10?a+(b-a)/2:0;
                 var evaluation=world.EvaluateFace(Middle(surface.FirstUParameter,surface.LastUParameter),Middle(surface.FirstVParameter,surface.LastVParameter));

@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -24,7 +25,7 @@ foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),
         await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));var view=Guid.NewGuid();
         await session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,view,"Top",DrawingViewKind.Top,new(95,60),3));
         var doc=session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
-        var wall=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder;});
+        var wall=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
         var source=await kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,body.Id,wall.Selection.Index,map.Fingerprint,assets);
         var evidence=await kernel.ResolveDrawingHoleAsync(doc,source,assets);
         if(evidence.Thread!=MetricThreadHoles.Create(6,ThreadHand.Left,false,5)||Math.Abs(evidence.DiameterMm-5)>1e-6||Math.Abs(evidence.DepthMm-8)>1e-6)

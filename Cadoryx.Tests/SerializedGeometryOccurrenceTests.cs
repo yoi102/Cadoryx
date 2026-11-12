@@ -97,7 +97,7 @@ public sealed class SerializedGeometryOccurrenceTests
             var solids=graph.Report.Rows.Where(r=>r.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID).ToArray();Assert.Equal(2,solids.Length);
             using var a=graph.Resolve(solids[0].Path);using var b=graph.Resolve(solids[1].Path);
             Assert.Equal(2,graph.FindSameIdentityOccurrences(a).Count);Assert.Throws<InvalidOperationException>(()=>graph.ResolveUnique(a));
-            Assert.Equal(0,RepairSnapshot.FindTopologyIndex(a,b));
+            Assert.Equal(0,NativeTopologyEditing.FindTopologyIndex(a,b));
             using var foreign=NativePrimitiveFixtures.CreateBox(1,2,3);Assert.Empty(graph.FindSameIdentityOccurrences(foreign));
             Assert.Throws<InvalidOperationException>(()=>graph.ResolveUnique(foreign));
         }

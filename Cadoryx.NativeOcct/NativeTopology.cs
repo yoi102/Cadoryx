@@ -43,7 +43,7 @@ public static class NativeTopology
         return count;
     }
 
-    private static void RequireShape(TopoDS_Shape shape)
+    internal static void RequireShape(TopoDS_Shape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
         if (shape.IsNull()) throw new ArgumentException("Topology inspection requires a non-null shape.", nameof(shape));

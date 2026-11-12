@@ -8,7 +8,7 @@ internal static class ManufacturingHoleProbe
 {
     private readonly record struct V(double X,double Y,double Z)
     {
-        internal static V Point(GpPoint p)=>new(p.X,p.Y,p.Z);
+        internal static V Point(ModelPoint p)=>new(p.X,p.Y,p.Z);
         internal double Dot(V b)=>X*b.X+Y*b.Y+Z*b.Z;
         internal V Cross(V b)=>new(Y*b.Z-Z*b.Y,Z*b.X-X*b.Z,X*b.Y-Y*b.X);
         public static V operator +(V a,V b)=>new(a.X+b.X,a.Y+b.Y,a.Z+b.Z);
@@ -35,15 +35,15 @@ internal static class ManufacturingHoleProbe
         if(!shape.IsValid||shape.GetTopologySummary().UniqueCounts.SolidCount!=1||shape.InspectVolumeProperties().Mass<=0)
             throw new InvalidOperationException("Hole recognition requires one positively oriented valid solid.");
         using var before=RepairSnapshot.Create(shape);using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
-        var faces=adjacency.Ancestors.Select(f=>RepairSnapshot.FindTopologyIndex(shape,f)).ToArray();
-        var edges=adjacency.Items.Select(e=>RepairSnapshot.FindTopologyIndex(shape,e)).ToArray();
+        var faces=adjacency.Ancestors.Select(f=>NativeTopologyEditing.FindTopologyIndex(shape,f)).ToArray();
+        var edges=adjacency.Items.Select(e=>NativeTopologyEditing.FindTopologyIndex(shape,e)).ToArray();
         if(faces.Any(i=>i<0)||edges.Any(i=>i<0)||faces.Distinct().Count()!=faces.Length||edges.Distinct().Count()!=edges.Length)
             throw new InvalidOperationException("Owning adjacency values did not preserve original topology identity.");
         var bores=new List<Bore>();
         for(int f=0;f<faces.Length;f++)
         {
-            var face=adjacency.Ancestors[f];var surface=face.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=SurfaceGeometryType.Cylinder)continue;
-            var indices=adjacency.GetItemIndices(f);var circles=indices.Where(i=>adjacency.Items[i].GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Circle).ToArray();
+            var face=adjacency.Ancestors[f];var surface=face.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
+            var indices=adjacency.GetItemIndices(f);var circles=indices.Where(i=>adjacency.Items[i].GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle).ToArray();
             double u=surface.FirstUParameter+(surface.LastUParameter-surface.FirstUParameter)/2,v=surface.FirstVParameter+(surface.LastVParameter-surface.FirstVParameter)/2;
             // For a true cylinder, three native points on the same iso circle determine its exact center.
             using var iso=SurfaceModeling.CreateIsoEdge(face,SurfaceIsoDirection.ConstantV,v,new(surface.FirstUParameter,surface.LastUParameter));
@@ -58,18 +58,18 @@ internal static class ManufacturingHoleProbe
                 var circle=Circle(edge);var neighbors=adjacency.GetAncestorIndices(e).ToArray().Where(n=>n!=f).ToArray();
                 if(neighbors.Length!=1){full=false;continue;}
                 int other=neighbors[0];var neighbor=adjacency.Ancestors[other];string role;
-                if(neighbor.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Plane)
+                if(neighbor.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
                 {
                     var solutions=SurfaceModeling.ProjectPoint(neighbor,new(circle.Center.X,circle.Center.Y,circle.Center.Z),limitToFace:false);
                     if(solutions.Count!=1||solutions[0].Distance>1e-6)throw new InvalidOperationException("Planar boundary center has no unique exact projection.");
                     role=solutions[0].DomainState switch
                     {SurfaceDomainState.Outside=>"aperture",SurfaceDomainState.Inside=>"cap",_=>"unproved"};
                 }
-                else role=neighbor.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cone?"cone-transition":"unproved";
+                else role=neighbor.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone?"cone-transition":"unproved";
                 ends.Add(new(edges[e],faces[other],role,circle.Radius,circle.Center));
             }
             foreach(int e in indices.Except(circles))
-                if(adjacency.Items[e].GetEdgeCurveSnapshot().CurveType!=CurveGeometryType.Line||
+                if(adjacency.Items[e].GetEdgeCurveSnapshot().CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Line||
                     adjacency.GetAncestorIndices(e).ToArray().Any(n=>n!=f))full=false;
             double length=ends.Count==2?(ends[1].Center-ends[0].Center).Length:0;
             bores.Add(new(faces[f],inward,full,radius,length,ends));

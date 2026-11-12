@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.NativeFixtures;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
@@ -45,7 +46,7 @@ public sealed partial class DrawingHoleTableTests
             using var map=RepairSnapshot.Create(shape);var values=new List<DrawingHoleEvidence>();
             foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
-                using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+                using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
                 var source=await Kernel.ResolveDrawingTopologyAsync(doc,path??doc.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,map.Fingerprint,Assets);
                 try{values.Add(await Kernel.ResolveDrawingHoleAsync(doc,source,Assets));}catch(CadValidationException){ }
             }
@@ -126,7 +127,7 @@ public sealed partial class DrawingHoleTableTests
         var before=f.Session.Snapshot;
         foreach(var item in snapshot.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
-            using var face=snapshot.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+            using var face=snapshot.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
             var source=await f.Kernel.ResolveDrawingTopologyAsync(before,before.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,snapshot.Fingerprint,f.Assets);
             await Assert.ThrowsAsync<CadValidationException>(()=>f.Kernel.ResolveDrawingHoleAsync(before,source,f.Assets));
         }

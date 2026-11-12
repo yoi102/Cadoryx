@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 // Integration draft: move into Cadoryx.Tests only after the two actual SDK-authored
 // BRep fixtures and qualified local SDK89 are independently received.
 using System.Text.Json;
@@ -25,7 +26,7 @@ public sealed class GeneralUntilAnalyticBoundaryTests
             ? "d8-bspline-plane-line-boundary.brep" : "d8-bezier-plane-line-boundary.brep");
         using var source = ShapeExchange.ReadBrep(fixture);
         Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE, source.Kind);
-        var expectedKind = spline ? SurfaceGeometryType.BSplineSurface : SurfaceGeometryType.BezierSurface;
+        var expectedKind = spline ? global::OCCT.GeomAbs_SurfaceType.GeomAbs_BSplineSurface : global::OCCT.GeomAbs_SurfaceType.GeomAbs_BezierSurface;
         var original = FreeformAuthoring.InspectOriginalSurfaceRepresentation(source);
         Assert.Equal(expectedKind, original.OriginalKind);
         Assert.False(original.HasAlternateEvaluator);
@@ -37,10 +38,10 @@ public sealed class GeneralUntilAnalyticBoundaryTests
         try
         {
             Assert.Equal(4, edges.Count());
-            Assert.All(edges, edge => Assert.Equal(CurveGeometryType.Line, edge.GetEdgeCurveSnapshot().CurveType));
+            Assert.All(edges, edge => Assert.Equal(global::OCCT.GeomAbs_CurveType.GeomAbs_Line, edge.GetEdgeCurveSnapshot().CurveType));
         }
         finally { foreach (var edge in edges) edge.Dispose(); }
-        Assert.InRange(Math.Abs(source.InspectAdaptiveProperties(InspectionPropertyKind.Area, 1e-11).Properties.Mass - 1), 0, 1e-7);
+        Assert.InRange(Math.Abs(source.InspectAdaptiveProperties(MassPropertyKind.Area, 1e-11).Properties.Mass - 1), 0, 1e-7);
 
         var assets = new MemoryAssetStore();
         var kernel = new OcctGeometryKernel();

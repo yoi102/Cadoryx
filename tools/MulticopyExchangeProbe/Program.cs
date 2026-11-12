@@ -37,16 +37,16 @@ foreach(string input in args.Skip(1))
                 if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
                 {
                     using var face=members.Source.CopySubshape(item.Selection);
-                    var properties=face.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties;
+                    var properties=face.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties;
                     surface=new{area=properties.Mass,center=properties.CenterOfMass,bounds=face.GetBoundingBox()};
                     effectiveSurface=colors.Surface??colors.General;
                     if(effectiveSurface is null)
                     {
                         using var actualMember=metadata.Shape;
-                        var owners=containers.Where(c=>RepairSnapshot.FindTopologyIndex(c.Value.Shape,actualMember)>=0).ToArray();
+                        var owners=containers.Where(c=>NativeTopologyEditing.FindTopologyIndex(c.Value.Shape,actualMember)>=0).ToArray();
                         // All actual native owners are considered, including shared ancestry.
                         // Only an unambiguous effective color is reported; no topology rebinding.
-                        var closest=owners.Where(c=>!owners.Any(other=>other.Key!=c.Key&&RepairSnapshot.FindTopologyIndex(c.Value.Shape,other.Value.Shape)>=0)).ToArray();
+                        var closest=owners.Where(c=>!owners.Any(other=>other.Key!=c.Key&&NativeTopologyEditing.FindTopologyIndex(c.Value.Shape,other.Value.Shape)>=0)).ToArray();
                         var inherited=closest.Select(c=>c.Value.Color).Distinct().ToArray();
                         if(inherited.Length>1)throw new InvalidOperationException("Conflicting native inherited surface color owners.");
                         effectiveSurface=inherited.Length==0?null:inherited[0];

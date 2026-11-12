@@ -56,17 +56,17 @@ static object Observe(XdeDocument document,string path)
                             {
                                 var measured=new List<object>();
                                 foreach(var styledFace in styledFaces)
-                                {using var located=world.Locate(styledFace);measured.Add(new{bounds=located.GetBoundingBox(),properties=located.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties});}
+                                {using var located=world.Locate(styledFace);measured.Add(new{bounds=located.GetBoundingBox(),properties=located.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties});}
                                 styleMeasurements.Add(new{style.SurfaceColor,style.CurveColor,style.MaterialColor,style.EffectiveColor,measuredFaces=measured});
                             }
                             finally{foreach(var styledFace in styledFaces)styledFace.Dispose();}
                         }
                         leaves.Add(new{path=item.Path.ToArray(),definitionGroup=Group(item.ReferredLabel.Entry),valid=shape.IsValid,
                             solids=shape.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID),faces=faces.Length,bounds=shape.GetBoundingBox(),
-                            area=faces.Sum(f=>f.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties.Mass),
+                            area=faces.Sum(f=>f.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties.Mass),
                             volume=shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass,
                             definitionPresentation=styleMeasurements,
-                            measuredFaces=faces.Select((face,index)=>new{observedSlot=index+1,bounds=face.GetBoundingBox(),properties=face.InspectAdaptiveProperties(InspectionPropertyKind.Area,1e-10).Properties}).ToArray()});
+                            measuredFaces=faces.Select((face,index)=>new{observedSlot=index+1,bounds=face.GetBoundingBox(),properties=face.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties}).ToArray()});
                     }
                     finally{foreach(var style in styles)style.Dispose();}
                 }

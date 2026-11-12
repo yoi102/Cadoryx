@@ -10,13 +10,13 @@ internal static class IgesExtrusionProbe
     private static object Measure(Shape shape)
     {
         var faces=shape.GetFaces();
-        try{return new{area=faces.Sum(f=>Math.Abs(f.InspectProperties(InspectionPropertyKind.Area).Mass)),
-            faces=faces.Length,valid=shape.IsValid,extruded=faces.Count(f=>f.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.SurfaceOfExtrusion)};}
+        try{return new{area=faces.Sum(f=>Math.Abs(f.InspectProperties(MassPropertyKind.Area).Mass)),
+            faces=faces.Length,valid=shape.IsValid,extruded=faces.Count(f=>f.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion)};}
         finally{foreach(var face in faces)face.Dispose();}
     }
     private static double Area(Shape shape)
     {
-        var faces=shape.GetFaces();try{return faces.Sum(f=>Math.Abs(f.InspectProperties(InspectionPropertyKind.Area).Mass));}
+        var faces=shape.GetFaces();try{return faces.Sum(f=>Math.Abs(f.InspectProperties(MassPropertyKind.Area).Mass));}
         finally{foreach(var face in faces)face.Dispose();}
     }
     internal static int Run(string[] args)

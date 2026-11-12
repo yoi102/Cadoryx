@@ -35,8 +35,8 @@ internal static class SurfaceDataReader
         var definition = nativeCoefficients.Definition;
         var expectedKind = originalRepresentation.OriginalKind switch
         {
-            SurfaceGeometryType.BezierSurface => FreeformGeometryKind.Bezier,
-            SurfaceGeometryType.BSplineSurface => FreeformGeometryKind.BSpline,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_BezierSurface => FreeformGeometryKind.Bezier,
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_BSplineSurface => FreeformGeometryKind.BSpline,
             _ => throw new ArgumentException("Unsupported original coefficient surface family.")
         };
         if (definition.Kind != expectedKind ||

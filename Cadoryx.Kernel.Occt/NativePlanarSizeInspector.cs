@@ -10,7 +10,7 @@ internal static class NativePlanarSizeInspector
 {
     internal readonly record struct Point(double X,double Y,double Z)
     {
-        internal static Point From(GpPoint p)=>new(p.X,p.Y,p.Z);
+        internal static Point From(ModelPoint p)=>new(p.X,p.Y,p.Z);
         internal double Dot(Point b)=>X*b.X+Y*b.Y+Z*b.Z;
         internal Point Cross(Point b)=>new(Y*b.Z-Z*b.Y,Z*b.X-X*b.Z,X*b.Y-Y*b.X);
         internal double Length=>Math.Sqrt(Dot(this));
@@ -30,11 +30,11 @@ internal static class NativePlanarSizeInspector
     private static (Point Point,Point Normal) Plane(Shape face)
     {
         var surface=face.GetFaceSurfaceSnapshot();
-        Require(surface.SurfaceType is SurfaceGeometryType.Plane or SurfaceGeometryType.SurfaceOfExtrusion&&double.IsFinite(surface.FirstUParameter)&&
+        Require(surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion&&double.IsFinite(surface.FirstUParameter)&&
             double.IsFinite(surface.LastUParameter)&&double.IsFinite(surface.FirstVParameter)&&double.IsFinite(surface.LastVParameter)&&
             surface.LastUParameter>surface.FirstUParameter&&surface.LastVParameter>surface.FirstVParameter,
             $"A finite nondegenerate original plane is required: {surface.SurfaceType}, U={surface.FirstUParameter:R}..{surface.LastUParameter:R}, V={surface.FirstVParameter:R}..{surface.LastVParameter:R}.");
-        if(surface.SurfaceType==SurfaceGeometryType.SurfaceOfExtrusion)
+        if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion)
         {
             // The native type proves that all constant-V curves share one translated
             // basis. Its exact line type proves the whole surface is planar; sampled
@@ -43,7 +43,7 @@ internal static class NativePlanarSizeInspector
                 (surface.FirstVParameter+surface.LastVParameter)/2,new(surface.FirstUParameter,surface.LastUParameter));
             using var generator=SurfaceModeling.CreateIsoEdge(face,SurfaceIsoDirection.ConstantU,
                 (surface.FirstUParameter+surface.LastUParameter)/2,new(surface.FirstVParameter,surface.LastVParameter));
-            Require(basis.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Line&&generator.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Line,
+            Require(basis.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line&&generator.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line,
                 "An extrusion surface requires one exact linear basis and linear generator.");
         }
         var value=face.EvaluateFace((surface.FirstUParameter+surface.LastUParameter)/2,(surface.FirstVParameter+surface.LastVParameter)/2);
@@ -53,7 +53,7 @@ internal static class NativePlanarSizeInspector
     internal static Evidence InspectPrism(Shape shape,int firstFace,int secondFace,CancellationToken token=default)
     {
         token.ThrowIfCancellationRequested();
-        Require(shape.IsValid&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&
+        Require(NativeBrep.IsValid(shape)&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&
             shape.InspectVolumeProperties().Mass>0,"One valid positive solid is required.");
         using var original=RepairSnapshot.Create(shape);
         Require(original.Topology.Count<=4096&&firstFace>=0&&secondFace>=0&&firstFace!=secondFace&&
@@ -61,8 +61,8 @@ internal static class NativePlanarSizeInspector
             original.Topology[firstFace].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&original.Topology[secondFace].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,"Select two distinct original faces.");
         using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         Require(adjacency.Ancestors.Count is >=5 and <=66&&adjacency.Items.Count<=256,"Polygonal prism evidence budget exceeded.");
-        var faceIds=adjacency.Ancestors.Select(f=>RepairSnapshot.FindTopologyIndex(shape,f)).ToArray();
-        var edgeIds=adjacency.Items.Select(e=>RepairSnapshot.FindTopologyIndex(shape,e)).ToArray();
+        var faceIds=adjacency.Ancestors.Select(f=>NativeTopologyEditing.FindTopologyIndex(shape,f)).ToArray();
+        var edgeIds=adjacency.Items.Select(e=>NativeTopologyEditing.FindTopologyIndex(shape,e)).ToArray();
         Require(faceIds.All(i=>i>=0)&&faceIds.Distinct().Count()==faceIds.Length&&edgeIds.All(i=>i>=0)&&
             edgeIds.Distinct().Count()==edgeIds.Length,"Original face/edge identity is not unique.");
         int a=Array.IndexOf(faceIds,firstFace),b=Array.IndexOf(faceIds,secondFace);Require(a>=0&&b>=0,"Selected caps are outside the original adjacency.");
@@ -84,7 +84,7 @@ internal static class NativePlanarSizeInspector
                 used.Add(e);var owners=adjacency.GetAncestorIndices(e).ToArray().Distinct().ToArray();
                 Require(owners.Length==2&&owners.Contains(f),"Prism boundary is open or branched.");
                 var edge=adjacency.Items[e];var range=edge.GetEdgeCurveSnapshot();
-                Require(range.CurveType==CurveGeometryType.Line&&double.IsFinite(range.FirstParameter)&&double.IsFinite(range.LastParameter)&&
+                Require(range.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line&&double.IsFinite(range.FirstParameter)&&double.IsFinite(range.LastParameter)&&
                     range.LastParameter>range.FirstParameter,"This contract accepts only finite straight polygonal boundaries.");
                 var p=Point.From(edge.EvaluateEdge(range.FirstParameter).Point);var q=Point.From(edge.EvaluateEdge(range.LastParameter).Point);
                 Require((q-p).Length>1e-6,"Degenerate prism edge.");
@@ -107,8 +107,8 @@ internal static class NativePlanarSizeInspector
             }
         }
         Require(used.Count==edgeIds.Length&&connectors.Count==firstEdges.Count,"The entire finite prism boundary is not covered.");
-        double area=adjacency.Ancestors[a].InspectProperties(InspectionPropertyKind.Area).Mass;
-        double oppositeArea=adjacency.Ancestors[b].InspectProperties(InspectionPropertyKind.Area).Mass;
+        double area=adjacency.Ancestors[a].InspectProperties(MassPropertyKind.Area).Mass;
+        double oppositeArea=adjacency.Ancestors[b].InspectProperties(MassPropertyKind.Area).Mass;
         double volume=shape.InspectVolumeProperties().Mass;
         Require(double.IsFinite(area)&&area>1e-12&&Math.Abs(area-oppositeArea)<Math.Max(1e-9,area*1e-9)&&
             Math.Abs(volume-area*width)<Math.Max(1e-9,volume*1e-9),"Full cap areas or solid volume contradict the original prism boundary.");
@@ -126,12 +126,12 @@ internal static class NativePlanarSizeInspector
     {
         token.ThrowIfCancellationRequested();
         using var original=RepairSnapshot.Create(shape);
-        Require(shape.IsValid&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&original.Topology.Count<=4096,
+        Require(NativeBrep.IsValid(shape)&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&original.Topology.Count<=4096,
             "One valid bounded solid is required for an internal width.");
         using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         Require(adjacency.Ancestors.Count is >=5 and <=66&&adjacency.Items.Count<=256,"Internal width evidence budget exceeded.");
-        var faceIds=adjacency.Ancestors.Select(f=>RepairSnapshot.FindTopologyIndex(shape,f)).ToArray();
-        var edgeIds=adjacency.Items.Select(e=>RepairSnapshot.FindTopologyIndex(shape,e)).ToArray();
+        var faceIds=adjacency.Ancestors.Select(f=>NativeTopologyEditing.FindTopologyIndex(shape,f)).ToArray();
+        var edgeIds=adjacency.Items.Select(e=>NativeTopologyEditing.FindTopologyIndex(shape,e)).ToArray();
         int a=Array.IndexOf(faceIds,firstFace),b=Array.IndexOf(faceIds,secondFace);
         Require(a>=0&&b>=0&&a!=b,"Select two distinct original slot walls.");
         var first=Plane(adjacency.Ancestors[a]);var second=Plane(adjacency.Ancestors[b]);
@@ -159,7 +159,7 @@ internal static class NativePlanarSizeInspector
         (Point P,Point Q) Ends(int e)
         {
             var edge=adjacency.Items[e];var range=edge.GetEdgeCurveSnapshot();
-            Require(range.CurveType==CurveGeometryType.Line,"A slot domain requires exact straight boundary edges.");
+            Require(range.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line,"A slot domain requires exact straight boundary edges.");
             return(Point.From(edge.EvaluateEdge(range.FirstParameter).Point),Point.From(edge.EvaluateEdge(range.LastParameter).Point));
         }
         var p=Ends(ae[0]);var q=Ends(be[0]);double length=(p.Q-p.P).Length;

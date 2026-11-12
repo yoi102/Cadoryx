@@ -211,7 +211,7 @@ public sealed class SketchExpressionConsumerTests
             Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
             Assert.Equal(output==GuidedOutput.Solid?BodyKind.Solid:BodyKind.Sheet,result.Geometry.Kind);
             if(output==GuidedOutput.Solid)Assert.InRange(Math.Abs(result.Geometry.VolumeMm3-8*area),0,1e-7);
-            else{Assert.Equal(0,result.Geometry.VolumeMm3);Assert.InRange(Math.Abs(shape.InspectProperties(InspectionPropertyKind.Area).Mass-8*perimeter),0,1e-7);}
+            else{Assert.Equal(0,result.Geometry.VolumeMm3);Assert.InRange(Math.Abs(shape.InspectProperties(MassPropertyKind.Area).Mass-8*perimeter),0,1e-7);}
             Assert.True(e.SameValues(recipe.Section.Profile.BoundaryCurves[0].Expression!));Assert.True(line.SameValues(recipe.Path.Curves[0].Expression!));
         }
         Assert.Equal(0,assets.Count);
@@ -230,7 +230,7 @@ public sealed class SketchExpressionConsumerTests
             {
                 using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);
                 double expected=16*2*Math.PI*Integral(u=>Math.Sqrt(Math.Cos(angle)*Math.Cos(angle)*Math.Sin(2*Math.PI*u)*Math.Sin(2*Math.PI*u)+Math.Cos(2*Math.PI*u)*Math.Cos(2*Math.PI*u)));
-                Assert.InRange(Math.Abs(shape.InspectProperties(InspectionPropertyKind.Area).Mass-expected),0,1e-6);
+                Assert.InRange(Math.Abs(shape.InspectProperties(MassPropertyKind.Area).Mass-expected),0,1e-6);
             }
         }
         Assert.Equal(0,assets.Count);
@@ -273,8 +273,8 @@ public sealed class SketchExpressionConsumerTests
         {
             using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
             if(output==GuidedOutput.Solid)Assert.InRange(Math.Abs(result.Geometry.VolumeMm3-5*area),0,1e-7);
-            else{Assert.Equal(BodyKind.Sheet,result.Geometry.Kind);Assert.InRange(Math.Abs(shape.InspectProperties(InspectionPropertyKind.Area).Mass-side),0,1e-7);}
-            var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);try{Assert.Contains(edges,c=>c.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);}finally{foreach(var edge in edges)edge.Dispose();}
+            else{Assert.Equal(BodyKind.Sheet,result.Geometry.Kind);Assert.InRange(Math.Abs(shape.InspectProperties(MassPropertyKind.Area).Mass-side),0,1e-7);}
+            var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);try{Assert.Contains(edges,c=>c.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);}finally{foreach(var edge in edges)edge.Dispose();}
         }
         Assert.Equal(0,assets.Count);
     }

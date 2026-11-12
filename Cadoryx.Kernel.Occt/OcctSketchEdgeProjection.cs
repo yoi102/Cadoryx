@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using System.Collections.Immutable;
 using Cadoryx.Kernel.Abstractions;
@@ -54,10 +55,10 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
         if(!double.IsFinite(start)||!double.IsFinite(sweep)||sweep<=1e-12)
             throw new CadValidationException("Native edge has an invalid or unbounded interval.");
         var inverse=plane.Inverse();
-        Point2d Point(GpPoint p){var value=inverse.Apply(new(p.X,p.Y,p.Z));return new(value.X,value.Y);}
+        Point2d Point(ModelPoint p){var value=inverse.Apply(new(p.X,p.Y,p.Z));return new(value.X,value.Y);}
         ExactSketchCurve curve;
-        if(info.CurveType==CurveGeometryType.Line)curve=new(Point(info.StartPoint),Point(info.EndPoint));
-        else if(info.CurveType is CurveGeometryType.Circle or CurveGeometryType.Ellipse)
+        if(info.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line)curve=new(Point(info.StartPoint),Point(info.EndPoint));
+        else if(info.CurveType is global::OCCT.GeomAbs_CurveType.GeomAbs_Circle or global::OCCT.GeomAbs_CurveType.GeomAbs_Ellipse)
         {
             if(sweep>Math.Tau+1e-10)throw new CadValidationException("Native conic edge exceeds one revolution.");
             // These are exact coefficients of a proven analytical conic, not a fit to sampled points.
@@ -70,7 +71,7 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
             var ellipse=new SketchEllipseGeometry(new(projected.X,projected.Y),new(cosine.X,cosine.Y),new(sine.X,sine.Y),start,sweep);
             curve=new(ellipse.At(0),ellipse.At(1),Ellipse:ellipse);
         }
-        else if(info.CurveType is CurveGeometryType.BezierCurve or CurveGeometryType.BSplineCurve)
+        else if(info.CurveType is global::OCCT.GeomAbs_CurveType.GeomAbs_BezierCurve or global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve)
         {
             var definition=FreeformAuthoring.GetCurveDefinition(edge);
             var interval=definition.ParameterRange??throw new CadValidationException("Missing copied native curve interval.");

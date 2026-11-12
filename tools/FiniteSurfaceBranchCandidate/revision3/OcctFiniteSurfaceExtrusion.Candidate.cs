@@ -19,8 +19,8 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 {
                     token.ThrowIfCancellationRequested();using var face=map.CopySubshape(item.Selection);
                     var type=face.GetFaceSurfaceSnapshot().SurfaceType;
-                    if(type is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Sphere or SurfaceGeometryType.Cylinder))continue;
-                    var kind=type switch{SurfaceGeometryType.Sphere=>ExtrusionSurfaceKind.Sphere,SurfaceGeometryType.Cylinder=>ExtrusionSurfaceKind.Cylinder,_=>ExtrusionSurfaceKind.Plane};
+                    if(type is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder))continue;
+                    var kind=type switch{global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere=>ExtrusionSurfaceKind.Sphere,global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder=>ExtrusionSurfaceKind.Cylinder,_=>ExtrusionSurfaceKind.Plane};
                     result.Add(new(new(snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,
                         HistoryShapeKind.Face,HistoryAdapterVersion),feature.Result,kind));
                     if(result.Count>10000)throw new CadValidationException("Finite surface inventory is too large; isolate the modeling part.");
@@ -42,9 +42,9 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             using var actual=OcctGeometryBridge.ReadShape(result,assets);using var valid=recipe.Options.Operation==ExtrusionOperation.NewBody?
                 CopyFiniteSurfaceMaterial(actual,token):CopyOffsetSolid(actual,token);
             using var intersection=expected.Common(actual);
-            double expectedVolume=FiniteSurfaceMeasure(expected,InspectionPropertyKind.Volume),actualVolume=FiniteSurfaceMeasure(actual,InspectionPropertyKind.Volume);
+            double expectedVolume=FiniteSurfaceMeasure(expected,MassPropertyKind.Volume),actualVolume=FiniteSurfaceMeasure(actual,MassPropertyKind.Volume);
             double tolerance=Math.Max(1e-6,expectedVolume*1e-9);
-            if(Math.Abs(actualVolume-expectedVolume)>tolerance||Math.Abs(FiniteSurfaceMeasure(intersection,InspectionPropertyKind.Volume)-expectedVolume)>tolerance||
+            if(Math.Abs(actualVolume-expectedVolume)>tolerance||Math.Abs(FiniteSurfaceMeasure(intersection,MassPropertyKind.Volume)-expectedVolume)>tolerance||
                 expected.GetTopologySummary().UniqueCounts!=actual.GetTopologySummary().UniqueCounts)
                 throw new CadValidationException("Stored finite surface result differs from its exact author replay.");
             return true;
@@ -65,7 +65,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             var support=ExactFaceMember(source,sourceFaces,options.SupportFace!.FullTopologyIndex);
             var stop=ExactFaceMember(stopSource,stopFaces,options.LimitFace!.FullTopologyIndex);
             var surface=stop.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType is not (SurfaceGeometryType.Plane or SurfaceGeometryType.Sphere or SurfaceGeometryType.Cylinder))
+            if(surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder))
                 throw new CadValidationException("Finite surface extrusion currently proves plane, sphere and cylinder branches only.");
             var normal=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ);
             if(Math.Abs(NativePlanarNormal(support).Dot(normal))<1-1e-10)
@@ -82,8 +82,8 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 if(starts.Length==0)throw new CadValidationException("No complete exact starting profile was found.");
                 using var profile=starts.Length==1?starts[0].Clone():ShapeFactory.CreateCompound(starts);
                 double area=FiniteSurfaceArea(profile);
-                if(Math.Abs(area-FiniteSurfaceMeasure(shortPrism,InspectionPropertyKind.Volume))>Math.Max(1e-7,area*1e-9))
-                    throw new CadValidationException($"Starting material faces do not account for the complete exact unit prism, including every hole and island: area={area:R}, volume={FiniteSurfaceMeasure(shortPrism,InspectionPropertyKind.Volume):R}, starts={starts.Length}.");
+                if(Math.Abs(area-FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume))>Math.Max(1e-7,area*1e-9))
+                    throw new CadValidationException($"Starting material faces do not account for the complete exact unit prism, including every hole and island: area={area:R}, volume={FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume):R}, starts={starts.Length}.");
                 using var onSupport=profile.Common(support);
                 if(area<=1e-8||Math.Abs(FiniteSurfaceArea(onSupport)-area)>Math.Max(1e-7,area*1e-9))
                     throw new CadValidationException("The exact finite support does not cover the entire starting material profile.");
@@ -115,10 +115,10 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.ShapeIsValid)
                     throw new CadValidationException("Native finite surface extrusion failed: "+built.Diagnostics.Message);
                 using var result=CopyOffsetSolid(built.RequireShape(),token);
-                double before=FiniteSurfaceMeasure(source,InspectionPropertyKind.Volume),after=FiniteSurfaceMeasure(result,InspectionPropertyKind.Volume);
+                double before=FiniteSurfaceMeasure(source,MassPropertyKind.Volume),after=FiniteSurfaceMeasure(result,MassPropertyKind.Volume);
                 double volumeTolerance=Math.Max(1e-6,before*1e-9);
                 using var nested=source.Common(result);
-                if(Math.Abs(FiniteSurfaceMeasure(nested,InspectionPropertyKind.Volume)-Math.Min(before,after))>volumeTolerance||
+                if(Math.Abs(FiniteSurfaceMeasure(nested,MassPropertyKind.Volume)-Math.Min(before,after))>volumeTolerance||
                     (options.Operation==ExtrusionOperation.Fuse?after-before:before-after)<=volumeTolerance)
                     throw new CadValidationException("Finite surface extrusion did not change nested material in the authored operation.");
                 using var delta=options.Operation==ExtrusionOperation.Fuse?result.Cut(source):source.Cut(result);
@@ -126,7 +126,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 using var vector=new global::OCCT.gp_Vec(direction.X*length,direction.Y*length,direction.Z*length);
                 using var envelope=profile.Extrude(vector);
                 using var outside=delta.Cut(envelope);
-                if(FiniteSurfaceMeasure(outside,InspectionPropertyKind.Volume)>volumeTolerance)
+                if(FiniteSurfaceMeasure(outside,MassPropertyKind.Volume)>volumeTolerance)
                     throw new CadValidationException("Native changed material outside the complete authored directional profile.");
                 using var completeStart=profile.Common(delta);
                 if(Math.Abs(FiniteSurfaceArea(completeStart)-area)>Math.Max(1e-7,area*1e-9))
@@ -174,9 +174,9 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
         finally{foreach(var face in sourceFaces)face.Dispose();foreach(var face in stopFaces)face.Dispose();}
     }
     private sealed record FiniteSurfaceBranchProof(RigidTransform3d Frame,double Radius);
-    private static FiniteSurfaceBranchProof? FiniteSurfaceAnalyticBranch(Shape face,SurfaceGeometryType kind,Vector3d direction)
+    private static FiniteSurfaceBranchProof? FiniteSurfaceAnalyticBranch(Shape face,global::OCCT.GeomAbs_SurfaceType kind,Vector3d direction)
     {
-        if(kind==SurfaceGeometryType.Plane)return null;
+        if(kind==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return null;
         // Recover the recognized analytic coefficients at an interior UV point.
         // A finite half-face need not include u=0 or u=pi. Raw parametric
         // derivatives avoid applying the selected face's reversed orientation.
@@ -192,13 +192,13 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
         var point=new Vector3d(at.Point.X,at.Point.Y,at.Point.Z);
         var du=new Vector3d(at.UDerivative.X,at.UDerivative.Y,at.UDerivative.Z);
         var dv=new Vector3d(at.VDerivative.X,at.VDerivative.Y,at.VDerivative.Z);
-        double radius=kind==SurfaceGeometryType.Sphere?dv.Length:du.Length;
+        double radius=kind==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere?dv.Length:du.Length;
         if(!double.IsFinite(radius)||radius<=1e-6)throw new CadValidationException("The analytic stop has a degenerate radius.");
         var radial=du.Cross(dv);
         if(radial.Length<=1e-8)throw new CadValidationException("The analytic stop has degenerate derivatives.");
         var center=point-radial.Normalized()*radius;
         var projection=direction;
-        if(kind==SurfaceGeometryType.Cylinder)
+        if(kind==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)
         {
             var axis=dv.Normalized();
             projection=direction-axis*axis.Dot(direction);
@@ -213,22 +213,22 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
         var bounds=local.GetBoundingBox();
         return new(new(bounds.Minimum.X,bounds.Minimum.Y,bounds.Minimum.Z),new(bounds.Maximum.X,bounds.Maximum.Y,bounds.Maximum.Z));
     }
-    private static double FiniteSurfaceMeasure(Shape shape,InspectionPropertyKind property)
+    private static double FiniteSurfaceMeasure(Shape shape,MassPropertyKind property)
     {
-        var parts=shape.GetSubShapes(property==InspectionPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
-        try{return parts.Sum(p=>Math.Abs((property==InspectionPropertyKind.Volume?p.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass:p.InspectAdaptiveProperties(property,1e-11).Properties.Mass)));}
+        var parts=shape.GetSubShapes(property==MassPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
+        try{return parts.Sum(p=>Math.Abs(p.InspectAdaptiveProperties(property,1e-11).Properties.Mass));}
         finally{foreach(var part in parts)part.Dispose();}
     }
     private static double FiniteSurfaceArea(Shape shape)
     {
         var faces=shape.GetFaces();
-        try{return faces.Sum(f=>FiniteSurfaceMeasure(f,InspectionPropertyKind.Area));}
+        try{return faces.Sum(f=>FiniteSurfaceMeasure(f,MassPropertyKind.Area));}
         finally{foreach(var face in faces)face.Dispose();}
     }
     private static bool FiniteSurfaceIsProfilePlane(Shape face,RigidTransform3d frame,double z)
     {
         var surface=face.GetFaceSurfaceSnapshot();
-        if(surface.SurfaceType!=SurfaceGeometryType.Plane)return false;
+        if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return false;
         var value=face.EvaluateFace(0,0);
         var normal=new Vector3d(value.Normal.X,value.Normal.Y,value.Normal.Z);
         var point=frame.Inverse().Apply(new(value.Point.X,value.Point.Y,value.Point.Z));

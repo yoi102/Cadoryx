@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -50,7 +51,7 @@ public sealed partial class DrawingAnnotationTests
             var item=map.Topology.Where(t=>
             {
                 if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE||t.Selection.Index==excluding)return false;using var face=map.CopySubshape(t.Selection);var type=face.GetFaceSurfaceSnapshot().SurfaceType;
-                return freeform?type==SurfaceGeometryType.BSplineSurface:cylinder?type==SurfaceGeometryType.Cylinder:plane?type==SurfaceGeometryType.Plane:true;
+                return freeform?type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_BSplineSurface:cylinder?type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder:plane?type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane:true;
             }).Skip(skip).First();
             return await Kernel.ResolveDrawingTopologyAsync(document,path??document.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,map.Fingerprint,Assets);
         }

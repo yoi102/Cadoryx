@@ -37,7 +37,7 @@ public sealed partial class PlanarFaceEditingTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task SuppressionRestoresSourceAndExplicitFinalEdgeCreatesValidSuccessor(bool removal)
     {
-        await using var f=await Fixture.Create(bores:removal?1:0);GeometryRecipe recipe=removal?new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)):await f.Push(2);
+        await using var f=await Fixture.Create(bores:removal?1:0);GeometryRecipe recipe=removal?new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)):await f.Push(2);
         await f.Apply(recipe);var feature=f.Edited;
         await f.Session.ExecuteAsync(new SetFeatureSuppressionCommand(feature.Id,true));Assert.Equal(f.Source.Result,f.Session.Snapshot.Bodies.Values.Single().Geometry);
         await f.Session.ExecuteAsync(new SetFeatureSuppressionCommand(feature.Id,false));var restored=f.Session.Snapshot.Features[feature.Id];
@@ -61,7 +61,7 @@ public sealed partial class PlanarFaceEditingTests
         await using var f=await Fixture.Create(bores:removal?1:0);var before=f.Session.Snapshot;
         await using var editor=new FaceFeatureEditorViewModel(f.Document,f.Kernel,removal?FaceFeatureKind.Defeature:FaceFeatureKind.PlanarPushPull);
         editor.SelectedSource=Assert.Single(editor.Sources);
-        if(removal){foreach(var face in f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder))await editor.PickExactAsync(face);}
+        if(removal){foreach(var face in f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder))await editor.PickExactAsync(face);}
         else{await editor.PickExactAsync(f.Top());editor.PushPullDistance=-2;Assert.Contains("1",editor.PlanarNormalLabel);Assert.Equal(Vector3d.UnitZ,((PlanarPushPullRecipe)editor.BuildRecipe()).OutwardNormal);}
         Assert.Single(editor.ClosingFaces);await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);Assert.Same(before,f.Session.Snapshot);
         Assert.Equal(removal?1800:1560,f.Document.PreviewScene!.Items.Single().Geometry.VolumeMm3,4);
@@ -71,7 +71,7 @@ public sealed partial class PlanarFaceEditingTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task TreeEditingPreservesFullRecipeAndRejectsWrongEditorKind(bool removal)
     {
-        await using var f=await Fixture.Create(bores:removal?2:0);GeometryRecipe recipe=removal?new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)):await f.Push(-2);
+        await using var f=await Fixture.Create(bores:removal?2:0);GeometryRecipe recipe=removal?new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)):await f.Push(-2);
         await f.Apply(recipe);var feature=f.Edited;FeatureId? requested=null;f.Document.FaceFeatureEditRequested+=(_,id)=>requested=id;f.Document.EditFeature(feature.Id);Assert.Equal(feature.Id,requested);
         await using var editor=new FaceFeatureEditorViewModel(f.Document,f.Kernel,removal?FaceFeatureKind.Defeature:FaceFeatureKind.PlanarPushPull,feature.Id);
         Assert.False(editor.CanChooseSource);Assert.Equal(FaceFeatureRecipes.Faces(recipe).ToArray(),editor.Faces.ToArray());
@@ -82,7 +82,7 @@ public sealed partial class PlanarFaceEditingTests
     {
         await using var f=await Fixture.Create(bores:1);await using var editor=new FaceFeatureEditorViewModel(f.Document,f.Kernel,FaceFeatureKind.PlanarPushPull);editor.SelectedSource=Assert.Single(editor.Sources);
         await editor.PickExactAsync(f.Top());await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);editor.PushPullDistance=0;Assert.False(editor.CanConfirm);Assert.Null(f.Document.PreviewScene);
-        var wall=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder).Single();await editor.PickExactAsync(wall);Assert.Single(editor.ClosingFaces);Assert.Equal(f.Top(),editor.ClosingFaces[0]);
+        var wall=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder).Single();await editor.PickExactAsync(wall);Assert.Single(editor.ClosingFaces);Assert.Equal(f.Top(),editor.ClosingFaces[0]);
         editor.ClearFacesCommand.Execute(null);editor.ClosingFaces.Add(wall);Assert.Throws<CadValidationException>(()=>editor.BuildRecipe());await editor.PreviewCommand.ExecuteAsync(null);Assert.False(editor.CanConfirm);
     }
     [Theory][InlineData("cancel")][InlineData("close")][InlineData("document")][InlineData("source")]
@@ -100,7 +100,7 @@ public sealed partial class PlanarFaceEditingTests
     {
         await using var f=await Fixture.Create(bores:removal?1:0);var gated=new GatedFaceKernel(f.Kernel){Evaluation=true};var before=f.Session.Snapshot;int count=f.Assets.Count;
         await using var editor=new FaceFeatureEditorViewModel(f.Document,gated,removal?FaceFeatureKind.Defeature:FaceFeatureKind.PlanarPushPull);editor.SelectedSource=Assert.Single(editor.Sources);
-        await editor.PickExactAsync(removal?f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder).Single():f.Top());
+        await editor.PickExactAsync(removal?f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder).Single():f.Top());
         var pending=editor.PreviewCommand.ExecuteAsync(null);await gated.Started.Task;Task? closing=null;if(close)closing=editor.DisposeAsync().AsTask();else editor.CancelCommand.Execute(null);
         gated.Release.SetResult();await pending;if(closing is not null)await closing;
         Assert.Same(before,f.Session.Snapshot);Assert.Equal(count,f.Assets.Count);Assert.False(editor.CanConfirm);Assert.Null(f.Document.PreviewScene);

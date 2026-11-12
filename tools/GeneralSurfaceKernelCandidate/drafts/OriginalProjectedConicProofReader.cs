@@ -28,7 +28,7 @@ internal static class OriginalProjectedConicProofReader
             throw new InvalidDataException("The projection belongs to another original boundary context.");
         var row = projection.Occurrences[index];
         if (row.SourceOccurrenceIndex != index || !ReferenceEquals(row.Source, source.Occurrences[index]) ||
-            row.ProjectedKind != CurveGeometryType.Ellipse || row.Ellipse is not { } ellipse || row.Line is not null ||
+            row.ProjectedKind != global::OCCT.GeomAbs_CurveType.GeomAbs_Ellipse || row.Ellipse is not { } ellipse || row.Line is not null ||
             !row.NativeIsPeriodic || !row.NativeIsClosed || !double.IsFinite(row.NativePeriod) || row.NativePeriod <= 0)
             throw new InvalidDataException("The published projection has no bound canonical ellipse occurrence.");
         var original = OriginalConicBoundaryProofReader.Read(source, index);
@@ -40,7 +40,7 @@ internal static class OriginalProjectedConicProofReader
         // that CopyProjectedCurve returned the same canonical ellipse.
         using var copy = projection.CopyProjectedCurve(index);
         using var adaptor = new GeomAdaptorCurve(copy);
-        if ((int)adaptor.OcctGetType() != (int)CurveGeometryType.Ellipse ||
+        if ((int)adaptor.OcctGetType() != (int)global::OCCT.GeomAbs_CurveType.GeomAbs_Ellipse ||
             adaptor.IsPeriodic() != row.NativeIsPeriodic || adaptor.IsClosed() != row.NativeIsClosed ||
             !Same(adaptor.Period(), row.NativePeriod) ||
             !Same(adaptor.FirstParameter(), row.NativeBasisFirst) || !Same(adaptor.LastParameter(), row.NativeBasisLast))

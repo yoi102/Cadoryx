@@ -32,7 +32,7 @@ public sealed partial class PlanarFaceEditingTests
             Assert.True(preview.TopologyHistory is not null,string.Join("; ",preview.Diagnostics.Select(d=>d.Message))+(preview.TopologyHistory is null?RoundtripDiagnostic(f,recipe):""));Assert.Equal(1,preview.TopologyHistory!.ArgumentCount);
             Assert.Equal(fingerprint,preview.TopologyHistory.SourceFingerprint);
             using var shape=OcctGeometryBridge.ReadShape(preview.Geometry,f.Assets);Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
-            if(bore){var faces=shape.GetFaces();try{Assert.Single(faces,face=>face.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder);}finally{foreach(var face in faces)face.Dispose();}}
+            if(bore){var faces=shape.GetFaces();try{Assert.Single(faces,face=>face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);}finally{foreach(var face in faces)face.Dispose();}}
         }
         Assert.Same(before,f.Session.Snapshot);Assert.Equal(count,f.Assets.Count);Assert.Equal(fingerprint,f.Fingerprint());
         await f.Apply(recipe);var after=f.Session.Snapshot;after.Validate();Assert.Single(after.Bodies);Assert.Equal(f.Source.Result,after.Features[f.Source.Id].Result);
@@ -41,7 +41,7 @@ public sealed partial class PlanarFaceEditingTests
     [Theory][InlineData(1)][InlineData(2)]
     public async Task SelectedNativeBoreFacesAreAllRemovedAndHealedToOneValidSolid(int bores)
     {
-        await using var f=await Fixture.Create(bores:bores);var faces=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder);
+        await using var f=await Fixture.Create(bores:bores);var faces=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);
         Assert.Equal(bores,faces.Length);var before=f.Session.Snapshot;string fingerprint=f.Fingerprint();
         await f.Apply(new DefeatureRecipe(f.Source.Result,faces));var result=f.Edited;Assert.Equal(1800,result.Result.VolumeMm3,4);Assert.NotNull(result.TopologyHistory);
         using(var shape=OcctGeometryBridge.ReadShape(result.Result,f.Assets)){Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);Assert.Equal(1,shape.GetTopologySummary().UniqueCounts.SolidCount);}
@@ -51,7 +51,7 @@ public sealed partial class PlanarFaceEditingTests
     [Fact]public async Task BlindBoreRequiresWallAndFloorAsOneExplicitRemovalSet()
     {
         await using var f=await Fixture.Create(bores:1,blind:true);
-        var faces=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder||Math.Abs(s.GetBoundingBox().Minimum.Z-5)<1e-5&&Math.Abs(s.GetBoundingBox().Maximum.Z-5)<1e-5);
+        var faces=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder||Math.Abs(s.GetBoundingBox().Minimum.Z-5)<1e-5&&Math.Abs(s.GetBoundingBox().Maximum.Z-5)<1e-5);
         Assert.Equal(2,faces.Length);await f.Apply(new DefeatureRecipe(f.Source.Result,faces));Assert.Equal(1800,f.Edited.Result.VolumeMm3,4);
     }
     [Theory][InlineData(0)][InlineData(1e-7)][InlineData(double.NaN)][InlineData(double.PositiveInfinity)][InlineData(100001)][InlineData(-20)]
@@ -74,14 +74,14 @@ public sealed partial class PlanarFaceEditingTests
     }
     [Fact]public async Task CurvedFaceIsRejectedByBothDiscoveryAndRecipeConfirmation()
     {
-        await using var f=await Fixture.Create(bores:1);var wall=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder).Single();
+        await using var f=await Fixture.Create(bores:1);var wall=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder).Single();
         await Assert.ThrowsAsync<CadValidationException>(()=>f.Kernel.InspectPlanarFaceAsync(f.Session.Snapshot,wall,f.Assets));
         await f.Reject(new PlanarPushPullRecipe(f.Source.Result,wall,2,Vector3d.UnitZ));
     }
     [Theory][InlineData("empty")][InlineData("duplicate")][InlineData("outer-face")][InlineData("partial-set")]
     public async Task InvalidUnhealableOrPartlyIgnoredRemovalLeavesExactSourceAndHistoryIntact(string mode)
     {
-        await using var f=await Fixture.Create(bores:1);var wall=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder).Single();var top=f.Top();
+        await using var f=await Fixture.Create(bores:1);var wall=f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder).Single();var top=f.Top();
         var faces=mode switch{"empty"=>ImmutableArray<ExactTopologySelection>.Empty,"duplicate"=>[wall,wall],"outer-face"=>[top],_=>ImmutableArray.Create(wall,top)};
         await f.Reject(new DefeatureRecipe(f.Source.Result,faces));
     }
@@ -98,7 +98,7 @@ public sealed partial class PlanarFaceEditingTests
     public async Task UpstreamChangeFreezesAuthoredFacesUntilExplicitCurrentReselection(bool removal)
     {
         using var files=new TestFiles();await using var f=await Fixture.Create(bores:removal?1:0);
-        GeometryRecipe recipe=removal?new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)):await f.Push(2);
+        GeometryRecipe recipe=removal?new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)):await f.Push(2);
         await f.Apply(recipe);var feature=f.Edited;var reference=f.SelectMany(s=>Math.Abs(s.GetBoundingBox().Maximum.Z)<1e-5).First();
         await f.Session.ExecuteAsync(new RecomputeCommand(f.Source.Id,removal?f.Source.Recipe:new BoxRecipe(11,12,15,RigidTransform3d.Identity)));
         // An imported source's identical recipe does not change identity, so removal uses an independently stored replacement.
@@ -111,14 +111,14 @@ public sealed partial class PlanarFaceEditingTests
         await Assert.ThrowsAsync<CadValidationException>(()=>f.Session.ExecuteAsync(new ReselectFaceFeatureCommand(feature.Id,recipe)));Assert.Same(frozen,f.Session.Snapshot);
         var path=files.PathFor("frozen.cadoryx");var storage=new CadDocumentStorage(faceEditResolver:f.Kernel);await f.Session.SaveAsync(storage,path);
         using(var loaded=await storage.LoadAsync(path,f.Assets)){Assert.True(loaded.Snapshot.Features[feature.Id].IsStale);Assert.Equal(FaceFeatureRecipes.Source(recipe),FaceFeatureRecipes.Source(loaded.Snapshot.Features[feature.Id].Recipe));}
-        var current=f.CurrentSource;recipe=removal?new DefeatureRecipe(current.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)):await f.Push(2);
+        var current=f.CurrentSource;recipe=removal?new DefeatureRecipe(current.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)):await f.Push(2);
         await f.Session.ExecuteAsync(new ReselectFaceFeatureCommand(feature.Id,recipe));Assert.False(f.Session.Snapshot.Features[feature.Id].IsStale);
         Assert.Equal(removal?1800:2244,f.Session.Snapshot.Features[feature.Id].Result.VolumeMm3,4);await f.Session.UndoAsync();Assert.Same(frozen,f.Session.Snapshot);
     }
     [Theory][InlineData(false)][InlineData(true)]
     public async Task RoundtripRetainsExactFaceProgramsAndRequiresNativeResolver(bool removal)
     {
-        using var files=new TestFiles();await using var f=await Fixture.Create(bores:removal?1:0);GeometryRecipe recipe=removal?new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder)):await f.Push(-2);
+        using var files=new TestFiles();await using var f=await Fixture.Create(bores:removal?1:0);GeometryRecipe recipe=removal?new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)):await f.Push(-2);
         await f.Apply(recipe);var path=files.PathFor("face.cadoryx");var storage=new CadDocumentStorage(faceEditResolver:f.Kernel);await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
         using(var loaded=await storage.LoadAsync(path,f.Assets)){loaded.Snapshot.Validate();Assert.Equal(FaceFeatureRecipes.Faces(recipe).ToArray(),FaceFeatureRecipes.Faces(loaded.Snapshot.Features[f.Edited.Id].Recipe).ToArray());}
         Assert.Equal(count,f.Assets.Count);await Assert.ThrowsAsync<NotSupportedException>(()=>new CadDocumentStorage().LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
@@ -155,7 +155,7 @@ public sealed partial class PlanarFaceEditingTests
         using var files=new TestFiles();using var shape=OcctGeometryBridge.ReadShape(recipe.Source,f.Assets);using var source=RepairSnapshot.Create(shape);var faces=shape.GetFaces();
         try
         {
-            var face=faces.Single(s=>RepairSnapshot.FindTopologyIndex(shape,s)==recipe.Face.FullTopologyIndex);var d=recipe.OutwardNormal*recipe.Distance;
+            var face=faces.Single(s=>NativeTopologyEditing.FindTopologyIndex(shape,s)==recipe.Face.FullTopologyIndex);var d=recipe.OutwardNormal*recipe.Distance;
             using var vector=new global::OCCT.gp_Vec(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
             using var operation=BooleanHistoryModeling.Build(recipe.Distance>0?TopologyBooleanOperation.Fuse:TopologyBooleanOperation.Cut,[source,tool]);
             using var stored=OcctGeometryBridge.StoreShape(operation.RequireShape(),f.Assets);using var reopened=OcctGeometryBridge.ReadShape(stored.Geometry,f.Assets);
@@ -200,7 +200,7 @@ public sealed partial class PlanarFaceEditingTests
         }
         internal ExactTopologySelection Top()=>SelectMany(s=>
         {
-            var surface=s.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=SurfaceGeometryType.Plane)return false;
+            var surface=s.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return false;
             var p=s.EvaluateFace((surface.FirstUParameter+surface.LastUParameter)/2,(surface.FirstVParameter+surface.LastVParameter)/2);
             return Math.Abs(p.Normal.Z-(rotated?Math.Cos(.37):1))<1e-6&&Math.Abs(p.Normal.Y-(rotated?-Math.Sin(.37):0))<1e-6;
         }).Single();

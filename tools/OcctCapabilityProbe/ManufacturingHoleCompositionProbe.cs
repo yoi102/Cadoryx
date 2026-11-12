@@ -70,7 +70,7 @@ internal static class ManufacturingHoleCompositionProbe
         foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             using var face=map.CopySubshape(item.Selection);
-            if(face.GetFaceSurfaceSnapshot().SurfaceType!=SurfaceGeometryType.Cylinder)continue;
+            if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
             try{values.Add(NativeHoleInspector.Inspect(shape,item.Selection.Index));}
             catch(InvalidOperationException error){errors.Add($"Face {item.Selection.Index}: {error.Message}");}
         }

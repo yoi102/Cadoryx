@@ -42,9 +42,9 @@ internal static class PlanarFaceEditingProbe
             Shape[] faces=source.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             try
             {
-                using var copy=before.CopySubshape(Select(before,s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder));
-                int selected=Select(before,s=>s.GetFaceSurfaceSnapshot().SurfaceType==SurfaceGeometryType.Cylinder).Index;
-                var member=faces.Single(s=>RepairSnapshot.FindTopologyIndex(source,s)==selected);
+                using var copy=before.CopySubshape(Select(before,s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder));
+                int selected=Select(before,s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder).Index;
+                var member=faces.Single(s=>NativeTopologyEditing.FindTopologyIndex(source,s)==selected);
                 using var result=FeatureModeling.Defeature(source,[copied?copy:member],Options);
                 if(copied){Require(!result.Diagnostics.Succeeded,"An independent repaired copy was mistaken for source membership.");using var unchanged=RepairSnapshot.Create(source);Require(before.Fingerprint==unchanged.Fingerprint,"Rejected defeature mutated source.");return new{rejected=true,diagnostics=result.Diagnostics};}
                 Check(result);Near(Volume(result.RequireShape()),1800);Roundtrip(result.RequireShape(),folder,"defeature-"+copied);

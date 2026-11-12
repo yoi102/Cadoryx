@@ -33,7 +33,7 @@ public sealed class SketchFreeformProjectionTests
         {
             using(var source=NativeSource(kind))using(var stored=OcctGeometryBridge.StoreShape(source,assets))
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Native source",part));
-            var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,kind<2?CurveGeometryType.BezierCurve:CurveGeometryType.BSplineCurve);
+            var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,kind<2?global::OCCT.GeomAbs_CurveType.GeomAbs_BezierCurve:global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve);
             var plane=new RigidTransform3d(new(1,-3,5),Quaterniond.FromAxisAngle(new Vector3d(1,2,3).Normalized(),.45));
             var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,plane,assets);
             await kernel.ConfirmEdgeProjectionAsync(evidence,assets);var geometry=Assert.IsType<SketchFreeformGeometry>(evidence.Curve.Freeform);
@@ -107,7 +107,7 @@ public sealed class SketchFreeformProjectionTests
         {
             using(var source=NativeSource(2))using(var stored=OcctGeometryBridge.StoreShape(source,assets))
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Source",part));
-            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,CurveGeometryType.BSplineCurve),RigidTransform3d.Identity,assets);
+            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve),RigidTransform3d.Identity,assets);
             var draft=new SketchDraft(CadSketch.Create(part,"Linked",RigidTransform3d.Identity));var id=draft.ProjectNative(evidence);draft.SetConstruction([id],false);
             await session.ExecuteAsync(new UpsertSketchCommand(draft.Value,solver));var sketch=session.Snapshot.Sketches[draft.Value.Id];
             var reference=SketchProfileReference.CreateMixed(sketch,[id]);

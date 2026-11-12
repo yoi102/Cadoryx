@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
@@ -112,14 +113,14 @@ public sealed class ExactLocalTopologyTests
             using var shape=OcctGeometryBridge.ReadShape(local.Result,assets);using var map=RepairSnapshot.Create(shape);
             using var adjacent=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             var edgeInMap=Enumerable.Range(0,adjacent.Items.Count).Single(i=>
-                RepairSnapshot.FindTopologyIndex(shape,adjacent.Items[i])==traced.Target!.FullTopologyIndex);
+                NativeTopologyEditing.FindTopologyIndex(shape,adjacent.Items[i])==traced.Target!.FullTopologyIndex);
             var candidateFaces=adjacent.GetAncestorIndices(edgeInMap).Span.ToArray().Select(i=>adjacent.Ancestors[i]).ToArray();
             Assert.NotEmpty(candidateFaces);
             var before=session.Snapshot;
             FeatureDefinition? created=null;
             foreach(var face in candidateFaces)
             {
-                int index=RepairSnapshot.FindTopologyIndex(shape,face);
+                int index=NativeTopologyEditing.FindTopologyIndex(shape,face);
                 if(index<0||map.Topology[index].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)continue;
                 var support=new ExactTopologySelection(before.Id,local.Id,local.Result.Revision,local.Result.AssetId,map.Fingerprint,
                     index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);

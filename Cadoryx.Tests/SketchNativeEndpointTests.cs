@@ -21,7 +21,7 @@ public sealed class SketchNativeEndpointTests
             using(var source=SketchFreeformProjectionTests.NativeSource(0))using(var stored=OcctGeometryBridge.StoreShape(source,assets))
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Source",part));
             var original=session.Snapshot.Features.Values.Single();var plane=RigidTransform3d.Translate(0,0,20);
-            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,CurveGeometryType.BezierCurve),plane,assets);
+            var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_BezierCurve),plane,assets);
             var d=new SketchDraft(CadSketch.Create(part,"Native endpoints",plane));var id=d.ProjectNative(evidence);d.SetConstruction([id],false);d.ExposeCurveEndpoints(id);SketchExactEndpointTests.Close(d,id,false);
             var ends=SketchFixedCurveEndpoints.All(d.Value).Single().Ends;await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var s=session.Snapshot.Sketches[d.Value.Id];
             var reference=SketchProfileReference.CreateMixed(s,[id,s.Lines[0].Id]);await session.ExecuteAsync(new AddBodyCommand(reference.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,plane)),"Consumer",part,sketchSource:reference));
@@ -30,7 +30,7 @@ public sealed class SketchNativeEndpointTests
                 await session.ExecuteAsync(new RecomputeCommand(original.Id,new ImportedRecipe(stored.Geometry)));
             Assert.True(session.Snapshot.Features[consumer.Id].IsStale);var frozen=session.Snapshot;
             var sourceOnly=frozen with{Features=frozen.Features.Clear().Add(original.Id,frozen.Features[original.Id])};
-            var current=await kernel.ProjectEdgeAsync(frozen,part,SketchEllipseProjectionTests.Pick(sourceOnly,assets,CurveGeometryType.BezierCurve),plane,assets);
+            var current=await kernel.ProjectEdgeAsync(frozen,part,SketchEllipseProjectionTests.Pick(sourceOnly,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_BezierCurve),plane,assets);
             var reselection=new SketchDraft(frozen.Sketches[s.Id]);reselection.ProjectNative(current,replace:id);
             Assert.Equal(ends,SketchFixedCurveEndpoints.All(reselection.Value).Single().Ends);await session.ExecuteAsync(new UpsertSketchCommand(reselection.Value,solver));
             var accepted=session.Snapshot;Assert.False(accepted.Features[consumer.Id].IsStale);Assert.NotEqual(consumer.Result.Revision,accepted.Features[consumer.Id].Result.Revision);

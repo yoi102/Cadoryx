@@ -33,7 +33,7 @@ public sealed class SketchExpressionProfileTests
         var expression=Circle(2,new(8,1),distance,reverse);var profile=Profile(expression);profile.Validate();Assert.True(profile.RequiresExactRegionInspection);
         double radius=2+(reverse?-distance:distance),area=Math.PI*radius*radius;var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         using(var face=OcctSketchProfileGeometry.CreateFace(profile,false))
-        {Assert.True(face.IsValid);Assert.InRange(Math.Abs(face.InspectProperties(InspectionPropertyKind.Area).Mass-area),0,1e-8);}
+        {Assert.True(face.IsValid);Assert.InRange(Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass-area),0,1e-8);}
         var placement=tilted?new RigidTransform3d(new(100,200,30),Quaterniond.FromEulerDegrees(75,15,0)):RigidTransform3d.Identity;
         using(var result=await kernel.EvaluateAsync(new ExtrudeRecipe(profile,3,placement),assets))
         using(var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets))
@@ -41,7 +41,7 @@ public sealed class SketchExpressionProfileTests
             Assert.Equal(BodyKind.Solid,result.Geometry.Kind);Assert.InRange(Math.Abs(result.Geometry.VolumeMm3-3*area),0,1e-7);
             Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
             var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
-            try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);}
+            try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);}
             finally{foreach(var edge in edges)edge.Dispose();}
         }
         Assert.Equal(0,assets.Count);
@@ -191,9 +191,9 @@ public sealed class SketchExpressionProfileTests
             try
             {
                 Assert.Single(solids);Assert.InRange(Math.Abs(Math.Abs(solids[0].InspectVolumeProperties().Mass)-feature.Result.VolumeMm3),0,1e-7);
-                Assert.True(imported.GetValidationReport(true,true).IsValid);Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Circle);
+                Assert.True(imported.GetValidationReport(true,true).IsValid);Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
                 // The exchange copy uses an algebraically identical circle. The author tree and native asset retain the offset.
-                Assert.DoesNotContain(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);
+                Assert.DoesNotContain(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);
                 Assert.True(Circle(1,new(0,0),.1).SameValues(((ExtrudeRecipe)feature.Recipe).Profile.BoundaryCurves[0].Expression!));
             }
             finally{foreach(var solid in solids)solid.Dispose();foreach(var edge in edges)edge.Dispose();}
@@ -219,8 +219,8 @@ public sealed class SketchExpressionProfileTests
             var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
-                Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.Circle);
-                Assert.DoesNotContain(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);
+                Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
+                Assert.DoesNotContain(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);
             }
             finally{foreach(var edge in edges)edge.Dispose();}
         }
@@ -240,7 +240,7 @@ public sealed class SketchExpressionProfileTests
             Assert.Equal("EXPORT.EXPRESSION_UNREPRESENTABLE",error.Data["CadDiagnostic.Code"]);
             Assert.Equal("existing destination",await File.ReadAllTextAsync(file));Assert.Same(before,session.Snapshot);Assert.Equal(count,assets.Count);
             using var original=OcctGeometryBridge.ReadShape(before.Bodies.Values.Single().Geometry,assets);var edges=original.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
-            try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==CurveGeometryType.OffsetCurve);}
+            try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);}
             finally{foreach(var nativeEdge in edges)nativeEdge.Dispose();}
         }
         Assert.Equal(0,assets.Count);
@@ -270,7 +270,7 @@ public sealed class SketchExpressionProfileTests
             foreach(var occurrence in parts)foreach(var id in ((PartDefinition)loaded.Snapshot.Definitions[occurrence.DefinitionId]).Bodies)
             {
                 using var shape=OcctGeometryBridge.ReadShape(loaded.Snapshot.Bodies[id].Geometry,assets);var faces=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
-                try{foreach(var face in faces){var properties=face.InspectProperties(InspectionPropertyKind.Area);area+=Math.Abs(properties.Mass);
+                try{foreach(var face in faces){var properties=face.InspectProperties(MassPropertyKind.Area);area+=Math.Abs(properties.Mass);
                     centers.Add(occurrence.WorldTransform.Apply(new(properties.CenterOfMass.X,properties.CenterOfMass.Y,properties.CenterOfMass.Z)));}}
                 finally{foreach(var face in faces)face.Dispose();}
             }

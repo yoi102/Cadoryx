@@ -33,11 +33,11 @@ internal static class MulticopyHistoryCapabilityProbe
             foreach(var kind in new[]{global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX})
             {
                 var items=compound.GetSubShapes(kind);
-                try{foreach(var item in items){int index=RepairSnapshot.FindTopologyIndex(compound,item);Require(index>=0&&map.Topology[index].Kind==kind,"Actual native member missing.");members.Add(index);}}
+                try{foreach(var item in items){int index=NativeTopologyEditing.FindTopologyIndex(compound,item);Require(index>=0&&map.Topology[index].Kind==kind,"Actual native member missing.");members.Add(index);}}
                 finally{foreach(var item in items)item.Dispose();}
             }
             foreach(var slot in map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
-            {using var detached=map.CopySubshape(slot.Selection);Require(RepairSnapshot.FindTopologyIndex(compound,detached)<0,"Independent repaired shape mistaken for compound membership.");independentCopiesRejected++;}
+            {using var detached=map.CopySubshape(slot.Selection);Require(NativeTopologyEditing.FindTopologyIndex(compound,detached)<0,"Independent repaired shape mistaken for compound membership.");independentCopiesRejected++;}
             Require(members.Count==map.Topology.Count(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX),"Incomplete member graph.");
             using var after=RepairSnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Compound mutated source.");
             return new{members=members.Count,independentCopiesRejected,sourceUnchanged=true,transformHistoryAvailable=transformAvailable};

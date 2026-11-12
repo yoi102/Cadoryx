@@ -150,7 +150,7 @@ internal static class LocalFeatureSmokeRunner
             var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
-                var generated=edges.Select(edge=>(Shape:edge,Index:RepairSnapshot.FindTopologyIndex(shape,edge)))
+                var generated=edges.Select(edge=>(Shape:edge,Index:NativeTopologyEditing.FindTopologyIndex(shape,edge)))
                     .Where(item=>item.Index>=0&&BoxTopology.Classify(item.Shape,(BoxRecipe)producer.Recipe,TopologyKind.Edge).Count==0)
                     .DistinctBy(item=>item.Index).ToArray();
                 Check(generated.Length>0,"Native result includes generated edges");
