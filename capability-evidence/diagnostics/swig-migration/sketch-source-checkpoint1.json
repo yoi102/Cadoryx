@@ -1,0 +1,25 @@
+{
+  "state": "BASIC_SKETCH_CURVES_CHAINS_AND_PROFILES_SOURCE_CHECKPOINT_PENDING_FULL_MIGRATION",
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\sketch-source-checkpoint1.zip",
+    "sha256": "F60A04EC089F646712CFF3BBC361CFBF525A4F35011A1DAE50E46CA8C2645B2A"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "legacyCadoryxArtifactsAccessed": false,
+  "deleted": 0,
+  "newImmediatelyDeletableDirectories": [],
+  "consumerFiles": 45,
+  "consumerImportOrQualificationChanges": 4,
+  "nativeShapeValidationChanges": {
+    "files": 12,
+    "calls": 17
+  },
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\sketch-source-checkpoint1.json",
+    "sha256": "58D11BECBD0F8BB366DC527F0156FB9E0CC05C3AFCBA796F02BCA11B609DC38F"
+  },
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK"
+}

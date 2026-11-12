@@ -172,7 +172,7 @@ int VerifyNativeBoundary(SketchRegionReference region,CadSketch sketch,OffsetJoi
             bridges[i]=join==OffsetJoin.Round&&Math.Abs(arc.Radius-distance)<=1e-7;
         }
         else definition=SketchCurve2d.Segment(new(curve.Start.X,curve.Start.Y),new(curve.End.X,curve.End.Y));
-        using var edge=SketchModeling.CreateEdge(definition,SketchPlane.XY);Require(edge.IsValid,"Invalid independently created native curve");
+        using var edge=SketchModeling.CreateEdge(definition,SketchPlane.XY);Require(NativeBrep.IsValid(edge),"Invalid independently created native curve");
         var interval=edge.GetEdgeCurveSnapshot();double direction=definition.Reversed?-1:1;
         foreach(double t in new[]{0d,.37,1d})
         {

@@ -132,7 +132,7 @@ internal static class SketchEndpointCurvatureSmokeRunner
         {var g=CubicSplineKnotVector.Definition(spline.Controls.Select(id=>points[id]).ToImmutableArray(),spline.Knots);native=SketchCurve2d.BSpline(g.Controls.Select(p=>new SketchPoint2d(p.X,p.Y)).ToArray(),g.Knots,g.Multiplicities,3);}
         else{var line=sketch.Lines.Single(l=>l.Id==curve);native=SketchCurve2d.Segment(P(line.Start),P(line.End));}
         bool start=SketchEndpointTangency.Endpoints(sketch,curve).Start==joint;var sampled=native.Evaluate(start?0:1);
-        using var edge=SketchModeling.CreateEdge(native,SketchPlane.XY);Check(edge.IsValid,"Invalid native G2 curve");var range=edge.GetEdgeCurveSnapshot();
+        using var edge=SketchModeling.CreateEdge(native,SketchPlane.XY);Check(NativeBrep.IsValid(edge),"Invalid native G2 curve");var range=edge.GetEdgeCurveSnapshot();
         var exact=edge.EvaluateEdgeDerivatives(start!=native.Reversed?range.FirstParameter:range.LastParameter);var first=exact.FirstDerivative;var second=exact.SecondDerivative;
         Check(double.Hypot(exact.Point.X-points[joint].X,exact.Point.Y-points[joint].Y)<=1e-7,"Native endpoint differs from explicit author");
         double direction=(first.X*sampled.FirstDerivative.X+first.Y*sampled.FirstDerivative.Y<0?-1:1)*(start?1:-1),speed=double.Hypot(first.X,first.Y);

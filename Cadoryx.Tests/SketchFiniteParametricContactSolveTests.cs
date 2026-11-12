@@ -75,7 +75,7 @@ public sealed class SketchFiniteParametricContactSolveTests
             var spline=sketch.Splines.Single(s=>s.Id==curve);var g=CubicSplineKnotVector.Definition(spline.Controls.Select(id=>points[id]).ToImmutableArray(),spline.Knots);
             definition=SketchCurve2d.BSpline(g.Controls.Select(p=>new SketchPoint2d(p.X,p.Y)).ToArray(),g.Knots,g.Multiplicities,3);
         }
-        using var edge=SketchModeling.CreateEdge(definition,SketchPlane.XY);Assert.True(edge.IsValid);var interval=edge.GetEdgeCurveSnapshot();
+        using var edge=SketchModeling.CreateEdge(definition,SketchPlane.XY);Assert.True(NativeBrep.IsValid(edge));var interval=edge.GetEdgeCurveSnapshot();
         var native=edge.EvaluateEdgeDerivatives(interval.FirstParameter+parameter*(interval.LastParameter-interval.FirstParameter));
         var actual=SketchFiniteParametricContact.Evaluate(sketch,curve,parameter);double speed=double.Hypot(native.FirstDerivative.X,native.FirstDerivative.Y);
         Assert.InRange(double.Hypot(actual.Position.X-native.Point.X,actual.Position.Y-native.Point.Y),0,1e-7);

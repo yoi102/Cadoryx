@@ -79,7 +79,7 @@ public sealed class SketchMixedFiniteContactTests
     public void ExactMixedPositionsFirstSecondAndSignedCurvatureMatchNative(string kind,bool reverse)
     {
         var(s,id,curve)=Curve(kind,reverse);s.Validate();
-        using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);Assert.True(edge.IsValid);
+        using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);Assert.True(NativeBrep.IsValid(edge));
         var interval=edge.GetEdgeCurveSnapshot();double range=interval.LastParameter-interval.FirstParameter,direction=curve.Reversed?-1:1;
         foreach(double t in new[]{.07,.25,.37,.5,.75,.91})
         {

@@ -220,6 +220,42 @@ Create保留原From/Until/spine组合、长度/角度和模式限制，复制整
 保存到G盘persistent。D153尚无本轮生成程序集和包资格，整体源码切换后再集中生成、
 恢复、双配置构建和原测试。当前迁移保持Active/Pinned。
 
+2026-11-12已接收D153的s136源码输入终态，`ff01/checks.json`的SHA为
+`A5519258BF70B6782F2A072465977E9B862450A95329A6ED13439C0075F2DAE6`。
+已逐项核对之前保存的六份Wrapper合同/支持源哈希，均与当前封存源码一致。
+五个辅助动作独立记账，当前生成程序集、编译和行为检验仍待集中执行。
+
+### 基础草图曲线、链与轮廓的源码迁移
+
+`SketchTypes`将原不可变作者点/向量/方向、平面、参数域和曲线表转入应用层。
+三维坐标使用应用`ModelPoint`值，变换、正交化、裁剪、分割和反向算法按原源码迁移。
+`NativeSketchCurve`使用真实Geom2d线/圆/椭圆/Bezier/BSpline和原trim参数。
+线段保留原Precision.Confusion门槛，自由曲线保留原poles、weights、knots、multiplicities、
+degree和periodic构造，平面按原gp向量/轴验证和构造。
+
+`SketchModeling`使用原D1、投影和相交器，保留反向参数与导数、周期conic结果回映射、
+按距离/参数的稳定排序、孤立交点和重合区间边界。普通Intersect同对象继续使用原
+self-intersection构造，InspectIntersections继续作为两个有限操作数分类。
+返回应用数值快照，临时Handle和原生结果值在消费后释放。
+
+成边使用原GeomAPI.To3d和MakeEdge，再应用作者方向。成线仍先创建全部edge，
+逐边使用Copy(false,false)得到独立拓扑，再更新其顶点容差并按原序Add。
+成面保留MakeFace(outer,false)、原孔序及BRepCheck；该入口保持原可用孔数量范围。
+包含关系使用原XY平面、世界点分类且仅接受IN。偏移使用原join、altitude及closed-result参数。
+
+原链排序、局部缺陷和交叉检查、孔环方向/嵌套检查、逐结点8/16点Gauss面积与20层递归
+算法直接迁移。当前Cadoryx没有调用的原SDK静态XDE交换快捷方法保留在原SDK源码依据中，
+实际项目交换调用继续由后续XDE迁移覆盖。
+
+基础作者消费者的准确范围为45份，4份补齐应用namespace入口，另外12份文件的17处
+已审查shape有效性调用转为`NativeBrep.IsValid`。原输入、测试名称和断言条件继续保留。
+首次批量清点误包含3份同名文档类型文件，已从原preimage逐字节恢复，修正记录单独保存。
+数据层继续使用原文档类型及依赖图。
+
+本批源码、原实现依据、preimage和修正记录保存至G盘persistent。
+草图表达式、精确延伸/导数、表达式轮廓/区域和自由曲面仍在整体迁移范围，
+没有运行restore、SWIG、编译、测试、native或UI。
+
 ### 周期精确距离与实体对检查的源码迁移
 
 `DistanceTo`转入应用层`NativeDistance/PeriodicDistanceQuery`，不再依赖旧SDK的

@@ -102,7 +102,7 @@ static void NativeOracle(CadSketch sketch,SketchEntityId id,double parameter)
     using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);var interval=edge.GetEdgeCurveSnapshot();
     var native=edge.EvaluateEdgeDerivatives(interval.FirstParameter+parameter*(interval.LastParameter-interval.FirstParameter));
     var author=SketchFiniteParametricContact.Evaluate(sketch,id,parameter);double speed=double.Hypot(native.FirstDerivative.X,native.FirstDerivative.Y);
-    if(!edge.IsValid||double.Hypot(author.Position.X-native.Point.X,author.Position.Y-native.Point.Y)>1e-7||
+    if(!NativeBrep.IsValid(edge)||double.Hypot(author.Position.X-native.Point.X,author.Position.Y-native.Point.Y)>1e-7||
         double.Hypot(author.Tangent.X-native.FirstDerivative.X/speed,author.Tangent.Y-native.FirstDerivative.Y/speed)>1e-9)
         throw new InvalidOperationException("Exact author position/tangent differs from independent OCCT edge.");
 }

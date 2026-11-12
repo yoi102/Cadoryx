@@ -27,7 +27,7 @@ foreach(bool reversed in new[]{false,true})
 {
     var curve=reversed?definition.Reverse():definition;
     using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);
-    if(!edge.IsValid)throw new InvalidOperationException("Invalid native edge: "+name);
+    if(!NativeBrep.IsValid(edge))throw new InvalidOperationException("Invalid native edge: "+name);
     var interval=edge.GetEdgeCurveSnapshot();double range=interval.LastParameter-interval.FirstParameter;
     foreach(double t in new[]{.07,.27,.57,.91})
     {

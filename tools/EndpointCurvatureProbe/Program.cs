@@ -10,7 +10,7 @@ void Near(double a,double b,double tolerance,string message)
 {if(!double.IsFinite(a)||!double.IsFinite(b)||Math.Abs(a-b)>tolerance)throw new InvalidOperationException($"{message}: {a:R} != {b:R}");}
 object Verify(SketchCurve2d curve,bool start,double expectedCurvature,SketchPoint2d expectedTangent)
 {
-    using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);if(!edge.IsValid)throw new InvalidOperationException("Invalid native edge.");
+    using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);if(!NativeBrep.IsValid(edge))throw new InvalidOperationException("Invalid native edge.");
     var interval=edge.GetEdgeCurveSnapshot();var author=curve.Evaluate(start?0:1);
     var actual=edge.EvaluateEdgeDerivatives(start!=curve.Reversed?interval.FirstParameter:interval.LastParameter);
     Near(actual.Point.X,author.Point.X,1e-7,"Native author endpoint X");Near(actual.Point.Y,author.Point.Y,1e-7,"Native author endpoint Y");
@@ -49,7 +49,7 @@ using(var solid=SketchProfile2d.Create(SketchCurveChain2d.Create([
     SketchCurve2d.Segment(new(4,4),new(-6,4)),
     SketchCurve2d.BSpline([new(0,0),new(-2,0),new(-4,1.5),new(-6,4)],[0,1],[4,4],3).Reverse()],true)).Extrude(SketchPlane.XY,2))
 {
-    if(!solid.IsValid)throw new InvalidOperationException("Invalid exact mixed-loop solid.");
+    if(!NativeBrep.IsValid(solid))throw new InvalidOperationException("Invalid exact mixed-loop solid.");
     double volume=solid.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
     Near(volume,31.5+8*Math.PI,1e-7,"Exact mixed-loop volume");results.Add(new{kind="mixed-loop",volume});
 }

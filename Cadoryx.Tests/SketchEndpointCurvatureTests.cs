@@ -88,7 +88,7 @@ public sealed class SketchEndpointCurvatureTests
         }
         else {var line=sketch.Lines.Single(l=>l.Id==curve);native=SketchCurve2d.Segment(P(line.Start),P(line.End));}
         bool start=SketchEndpointTangency.Endpoints(sketch,curve).Start==joint;var sampled=native.Evaluate(start?0:1);
-        using var edge=SketchModeling.CreateEdge(native,SketchPlane.XY);Assert.True(edge.IsValid);
+        using var edge=SketchModeling.CreateEdge(native,SketchPlane.XY);Assert.True(NativeBrep.IsValid(edge));
         var range=edge.GetEdgeCurveSnapshot();
         var exact=edge.EvaluateEdgeDerivatives(start!=native.Reversed?range.FirstParameter:range.LastParameter);var first=exact.FirstDerivative;var second=exact.SecondDerivative;
         Assert.InRange(double.Hypot(exact.Point.X-points[joint].X,exact.Point.Y-points[joint].Y),0,1e-7);

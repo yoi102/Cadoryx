@@ -663,7 +663,7 @@ Probe("nonuniform-arbitrary-cubic-exact-region-and-trim",()=>
     var onCurve=trimmed.Evaluate(hits[0].FirstNormalizedParameter).Point;Near(onCurve.X,hits[0].Point.X,1e-6);
     var projection=trimmed.Project(onCurve);double nearest=projection.Min(p=>p.Distance);
     Require(projection.Count(p=>p.Distance<=nearest+1e-7)==1,"Exact nearest on-curve projection must be unique.");Near(nearest,0,1e-7);
-    using var edge=SketchModeling.CreateEdge(trimmed,SketchPlane.XY);Require(edge.IsValid,"Exact trimmed spline edge invalid.");
+    using var edge=SketchModeling.CreateEdge(trimmed,SketchPlane.XY);Require(NativeBrep.IsValid(edge),"Exact trimmed spline edge invalid.");
     return new{controls=5,nonuniformKnots=new[]{0,.2,1},nonmonotoneChord=true,area,trimmedInterval=new[]{.2,.8},exactIntersection=true};
 });
 Probe("copied-rational-native-edge-projection",()=>
@@ -697,7 +697,7 @@ Probe("copied-rational-native-edge-projection",()=>
             Near(actual.FirstDerivative.X*projectedSpan,original.FirstDerivative.X*sourceSpan,1e-7);
             Near(actual.FirstDerivative.Y*projectedSpan,(original.FirstDerivative.Y*Math.Cos(.4)+original.FirstDerivative.Z*Math.Sin(.4))*sourceSpan,1e-7);
         }
-        using var owned=SketchModeling.CreateEdge(projected,SketchPlane.XY);source.Dispose();Require(owned.IsValid,"Copied projection depended on source lifetime.");
+        using var owned=SketchModeling.CreateEdge(projected,SketchPlane.XY);source.Dispose();Require(NativeBrep.IsValid(owned),"Copied projection depended on source lifetime.");
         evidence.Add(new{kind=copied.Kind.ToString(),copied.Degree,copied.Periodic,poles=poles.Length,weights=copied.Weights.Count,first=interval.First,last=interval.Last,exactControlProjection=true});
     }
     return evidence;
@@ -725,7 +725,7 @@ Probe("periodic-finite-interval-boundary",()=>
         {
             try
             {
-                using var edge=make();Require(edge.IsValid,"Periodic finite edge invalid.");var copied=FreeformAuthoring.GetCurveDefinition(edge);
+                using var edge=make();Require(NativeBrep.IsValid(edge),"Periodic finite edge invalid.");var copied=FreeformAuthoring.GetCurveDefinition(edge);
                 var interval=copied.ParameterRange!.Value;Near(interval.First,first,1e-12);Near(interval.Last,last,1e-12);
                 var reconstructed=SketchCurve2d.BSpline(copied.Poles.Select(p=>new SketchPoint2d(p.X,p.Y)).ToArray(),copied.Knots,copied.Multiplicities,copied.Degree,copied.Periodic,copied.Weights);
                 double domainFirst=reconstructed.FirstParameter,span=reconstructed.LastParameter-domainFirst;
@@ -749,7 +749,7 @@ Probe("periodic-finite-interval-boundary",()=>
         var nativeTrim=Attempt(()=>source.TrimEdge(first,last));
         var nativeSegment=Attempt(()=>FreeformAuthoring.SegmentCurve(source,new(first,last)));
         bool normalizedTrim;string? trimError=null;
-        try{using var edge=full.Trim((first-origin)/period,(last-origin)/period).ToEdge(SketchPlane.XY);normalizedTrim=edge.IsValid;}
+        try{using var edge=full.Trim((first-origin)/period,(last-origin)/period).ToEdge(SketchPlane.XY);normalizedTrim=NativeBrep.IsValid(edge);}
         catch(ArgumentException ex){normalizedTrim=false;trimError=ex.Message;}
         evidence.Add(new{origin,period,multiplicities=definition.Multiplicities,requestedFirst=first,requestedLast=last,nativeTrim,nativeSegment,normalizedTrim,trimError,
             boundaryAudit=true,applicationImplementation=false});
@@ -764,7 +764,7 @@ Probe("bspline-projection-intersection",()=>
     var intersections=SketchModeling.Intersect(curve,SketchCurve2d.Segment(new(2,-1),new(2,5)));
     Require(intersections.Count==1,"Expected a unique spline crossing.");Near(intersections[0].Point.Y,1.5);
     var projections=SketchModeling.Project(curve,new(2,2));Require(projections.Count>0,"Missing spline projection.");
-    using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);Require(edge.IsValid,"Invalid spline edge.");return new{intersections=intersections.Count,projections=projections.Count};
+    using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);Require(NativeBrep.IsValid(edge),"Invalid spline edge.");return new{intersections=intersections.Count,projections=projections.Count};
 });
 Probe("copied-intersection-point-and-overlap-classification",()=>
 {

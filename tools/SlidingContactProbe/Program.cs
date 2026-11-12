@@ -183,7 +183,7 @@ static (Point2d Point,Point2d Tangent,double Curvature) Native(CadSketch s,Sketc
     }
     else if(s.Beziers.SingleOrDefault(e=>e.Id==id) is {} bezier)curve=SketchCurve2d.Bezier([P(bezier.Start),P(bezier.Control),P(bezier.End)]);
     else throw new InvalidOperationException("Unexpected actual window curve.");
-    using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);if(!edge.IsValid)throw new InvalidOperationException("Native contact edge invalid.");
+    using var edge=SketchModeling.CreateEdge(curve,SketchPlane.XY);if(!NativeBrep.IsValid(edge))throw new InvalidOperationException("Native contact edge invalid.");
     var interval=edge.GetEdgeCurveSnapshot();var d=edge.EvaluateEdgeDerivatives(interval.FirstParameter+(curve.Reversed?1-t:t)*(interval.LastParameter-interval.FirstParameter));
     double speed=double.Hypot(d.FirstDerivative.X,d.FirstDerivative.Y),direction=curve.Reversed?-1:1;
     double curvature=direction*(d.FirstDerivative.X*d.SecondDerivative.Y-d.FirstDerivative.Y*d.SecondDerivative.X)/(speed*speed*speed);

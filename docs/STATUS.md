@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-11-12 SWIG基础草图源码接入。基础点/方向/平面、解析及自由曲线作者数据转为应用类型，实际求值/投影/相交/成边使用原Geom2d、Geom2dAPI及BRepBuilderAPI。周期参数回映射、反向导数、重合区间端点、独立顶点容差、原成面参数、精确面积与孔环检查继续执行。45份实际SDK消费者清点完成，4份补齐应用入口，另12文件17处已核对的native shape有效性调用适配。首次清点误包含3份同名文档类型文件，其导入已按原字节恢复并保留修正记录，数据层依赖图保持原状。D153已终态，s136输入回执及此前消费合同哈希一致，SWIG仍未运行。整体源码迁移继续，表达式、自由曲面、XDE及Viewer等仍待迁移，本轮restore/build/tests/native/UI未运行。
+
 - 2026-11-12 SWIG有限特征源码接入。LimitedFeaturePlan使用原BRepFeat四种builder和各自Perform模式，保留支撑成员、滑动约束、独立输入图、原生状态及完整历史。端盖从D153的源形状及myMap.Seek快照读取，缺键返回空组，接触边与切向接触边按最终图过滤，侧面来自profile-edge真实Generated关系。原限位引用的未指定kind值继续保留。AuthoringInputCopy转写原整图拷贝及源/目标域报告，记录真实ModifiedShape、共享参数数量及六类问题。13份已有作者消费者具备应用namespace入口，本批调用文本改写0。D153当前源码合同已核对，生成输出和包尚待接收，restore/SWIG/build/tests/native/UI均未运行。当前50个旧build已记录到手动复核清单，目录存在性和大小未测，删除0。完整迁移继续。
 
 - 2026-11-12 SWIG建模历史与常用局部特征源码接入。应用整图拷贝保留原输入slot、共享身份和Free标志，真实copier对应证明诊断map次序。布尔、变换、组合和移除面按原Generated/Modified/Deleted读取；圆角/倒角保留完整contour、变量半径原采样误差预算、模拟圆、故障及partial状态；标量law使用原生Law家族，逐面拔模证明实际传播集合，孔保留Status/HasErrors/Build控制。D151受限诊断和D152列表赋值准确源码合同已接收。来源标记更新且保留原已支持标签，新增7项兼容/同kind交换拒绝用例仅有源码。32份history、6份contour/law、8份hole作者范围可重叠。原用例/断言保持，完整迁移未完成，restore/SWIG/build/tests/native/UI未运行。手动锁保持，新增立即可删目录0。
