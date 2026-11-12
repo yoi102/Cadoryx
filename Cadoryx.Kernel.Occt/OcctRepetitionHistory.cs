@@ -13,9 +13,9 @@ public sealed partial class OcctGeometryKernel
     private const string LegacyRepetitionHistoryAdapterVersion="OcctSharp 8.0.1-preview.31.cadoryx.curve-inspection.9 / multicopy-native-history-v1";
     private static bool IsRepetitionHistoryAdapter(string value)=>value is RepetitionHistoryAdapterVersion or LegacyRepetitionHistoryAdapterVersion;
 
-    private sealed class RepetitionWitness(RepairSnapshot map,ImmutableArray<TopologyHistoryEntry> entries):IDisposable
+    private sealed class RepetitionWitness(TopologySnapshot map,ImmutableArray<TopologyHistoryEntry> entries):IDisposable
     {
-        internal RepairSnapshot Map {get;}=map;
+        internal TopologySnapshot Map {get;}=map;
         internal ImmutableArray<TopologyHistoryEntry> Entries {get;}=entries;
         public void Dispose()=>Map.Dispose();
     }
@@ -23,7 +23,7 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateRepetition(RepetitionRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
-        using var source=RepairSnapshot.Create(shape);
+        using var source=TopologySnapshot.Create(shape);
         var copies=new List<RepetitionWitness>();RepetitionWitness? joined=null;
         try
         {
@@ -34,7 +34,7 @@ public sealed partial class OcctGeometryKernel
             {
                 token.ThrowIfCancellationRequested();using var transform=RepetitionTransform(recipe,i);
                 using var operation=ShapeHistoryModeling.Transform(source,transform);
-                var map=RepairSnapshot.Create(operation.RequireShape());
+                var map=TopologySnapshot.Create(operation.RequireShape());
                 try
                 {
                     var rows=RepetitionNativeRows(operation,[source],map,token,ref evidence);
@@ -65,7 +65,7 @@ public sealed partial class OcctGeometryKernel
             using var finalShape=current.Map.CopyShape();
             using var stored=OcctGeometryBridge.StoreShape(finalShape,assets);
             using var reread=OcctGeometryBridge.ReadShape(stored.Geometry,assets);
-            using var resultMap=RepairSnapshot.Create(reread);
+            using var resultMap=TopologySnapshot.Create(reread);
             token.ThrowIfCancellationRequested();
             GeometryResult result;
             if(!supported||source.Topology.Count>100000||resultMap.Topology.Count>100000||
@@ -102,8 +102,8 @@ public sealed partial class OcctGeometryKernel
         return OcctGeometryBridge.ToNative(new(origin-rotation.Rotate(origin),rotation));
     }
 
-    private static ImmutableArray<TopologyHistoryEntry>? RepetitionNativeRows(LocalFeatureResult operation,IReadOnlyList<RepairSnapshot> sources,
-        RepairSnapshot result,CancellationToken token,ref long evidence)
+    private static ImmutableArray<TopologyHistoryEntry>? RepetitionNativeRows(LocalFeatureResult operation,IReadOnlyList<TopologySnapshot> sources,
+        TopologySnapshot result,CancellationToken token,ref long evidence)
     {
         if(operation.Diagnostics.HasComposedHistory||!operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution))return null;
         evidence+=operation.History.Count;
@@ -138,7 +138,7 @@ public sealed partial class OcctGeometryKernel
     private static RepetitionWitness JoinRepetitionWitness(LocalFeatureResult operation,IReadOnlyList<RepetitionWitness> inputs,
         CancellationToken token,ref long evidence,ref bool supported)
     {
-        var map=RepairSnapshot.Create(operation.RequireShape());
+        var map=TopologySnapshot.Create(operation.RequireShape());
         try
         {
             var rows=RepetitionNativeRows(operation,inputs.Select(i=>i.Map).ToArray(),map,token,ref evidence);

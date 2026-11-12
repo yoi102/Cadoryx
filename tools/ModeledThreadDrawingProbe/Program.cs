@@ -35,7 +35,7 @@ foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),
         Progress(language+" rebuild LH teeth");await session.ExecuteAsync(new RecomputeCommand(feature.Id,recipe with{Thread=recipe.Thread with{Hand=ThreadHand.Left,DepthMm=4.25}}));
         var doc=session.Snapshot;var current=doc.Features[feature.Id];var body=doc.Bodies[current.OutputBodyId];
         if(current.Result.AssetId==feature.Result.AssetId||current.Result.VolumeMm3>=feature.Result.VolumeMm3)throw new InvalidOperationException("Modeled edit did not rebuild physical teeth.");
-        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=TopologySnapshot.Create(shape);
         var tooth=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);
             return face.GetFaceSurfaceSnapshot().SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);});
         Progress(language+" resolve exact tooth attachment");var source=await kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,body.Id,tooth.Selection.Index,map.Fingerprint,assets);
@@ -45,7 +45,7 @@ foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),
             throw new InvalidOperationException("Native tooth/complete pilot proof differs from current modeled author.");
         if(args.Length==4)
         {
-            string brep=Path.Combine(output,"verified-lh-thread.brep");ShapeExchange.WriteBrep(shape,brep);
+            string brep=Path.Combine(output,"verified-lh-thread.brep");NativeBrep.Write(shape,brep);
             File.WriteAllText(Path.Combine(output,"fixture.json"),JsonSerializer.Serialize(new{language,brep,sha256=Hash(brep),
                 sourceDocument=Path.Combine(args[1],"thread-modeled-"+language+".cadoryx"),recipe=current.Recipe,evidence,current.Result}));
             Console.WriteLine("Verified LH thread native projection fixture prepared.");return;

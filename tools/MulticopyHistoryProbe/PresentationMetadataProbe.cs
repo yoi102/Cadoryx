@@ -26,8 +26,8 @@ internal static class PresentationMetadataProbe
             using(var edit=source.BeginTransaction("Marked face"))
             {face=sourceMap.GetOrCreateSubshapeLabel(marked.Selection);face.SetPresentationColor(XdeColorChannel.Surface,new(1,0,0,.5));face.SetPresentationColor(XdeColorChannel.Curve,new(0,0,1));face.AddLayer("Cutting");face.VisualMaterial=new("Coating",new(1,0,0),.4,.6,new(0,0,0));edit.Commit();}
             using var transform=reflected?global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(0,0,0,0,0,1):global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(9,-2,3,2,1,3,.4);
-            using var moved=ShapeHistoryModeling.Transform(sourceMap.Source,transform);using var second=RepairSnapshot.Create(moved.RequireShape());
-            using var joined=ShapeHistoryModeling.Compound([sourceMap.Source,second]);using var joinedMap=RepairSnapshot.Create(joined.RequireShape());
+            using var moved=ShapeHistoryModeling.Transform(sourceMap.Source,transform);using var second=TopologySnapshot.Create(moved.RequireShape());
+            using var joined=ShapeHistoryModeling.Compound([sourceMap.Source,second]);using var joinedMap=TopologySnapshot.Create(joined.RequireShape());
             var copySlot=moved.History.Single(h=>h.Source?.TopologyIndex==marked.Selection.Index&&h.Kind is LocalFeatureHistoryKind.Modified or LocalFeatureHistoryKind.Unchanged).ResultTopologyIndex;
             Require(copySlot.HasValue,"Marked transform face was not proved.");
             var targets=joined.History.Where(h=>h.Source is {} s&&((s.ArgumentIndex==0&&s.TopologyIndex==marked.Selection.Index)||(s.ArgumentIndex==1&&s.TopologyIndex==copySlot)))
@@ -73,12 +73,12 @@ internal static class PresentationMetadataProbe
             Require(rejected==2&&!target.IsVisible&&target.Name=="Target","Invalid copy modified the target.");return new{rejected};
         });
     }
-    private static void VerifyMap(RepairSnapshot before,RepairSnapshot after,string output,string name)
+    private static void VerifyMap(TopologySnapshot before,TopologySnapshot after,string output,string name)
     {
         Require(before.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex)).SequenceEqual(after.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex))),"Reopen changed ordered topology.");
         var directory=Path.Combine(output,name);Directory.CreateDirectory(directory);
         string Canonical(Shape shape,string path)
-        {ShapeExchange.WriteBrep(shape,path);using var reread=ShapeExchange.ReadBrep(path);ShapeExchange.WriteBrep(reread,path);return File.ReadAllText(path);}
+        {NativeBrep.Write(shape,path);using var reread=NativeBrep.Read(path);NativeBrep.Write(reread,path);return File.ReadAllText(path);}
         foreach(var slot in before.Topology)
         {
             using var a=before.CopySubshape(slot.Selection);using var b=after.CopySubshape(after.Select(slot.Selection.Index));

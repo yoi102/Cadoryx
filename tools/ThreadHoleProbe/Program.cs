@@ -23,7 +23,7 @@ foreach(bool through in new[]{false,true})
     var shape=cut.RequireShape();if(!shape.IsValid)throw new InvalidOperationException("Invalid pilot-hole solid.");
     double volume=shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
     Near(volume,32000-Math.PI*pilot*pilot/4*(through?20:8),"Independent analytic removed cylinder volume");
-    using var map=RepairSnapshot.Create(shape);var wall=map.Topology.Single(t=>
+    using var map=TopologySnapshot.Create(shape);var wall=map.Topology.Single(t=>
     {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
     var proof=NativeHoleInspector.Inspect(shape,wall.Selection.Index,default);
     Near(proof.Diameter,pilot,"Native pilot diameter");Near(proof.Depth,through?20:8,"Native drilled depth");

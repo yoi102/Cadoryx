@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -15,7 +16,7 @@ public sealed partial class OcctGeometryKernel:IContourLocalResolver
         await Run(()=>
         {
             using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(shape,cancellationToken);
-            using var map=RepairSnapshot.Create(shape);
+            using var map=TopologySnapshot.Create(shape);
             foreach(var p in recipe.Programs){ConfirmContourSelection(map,p.Seed);if(p.SupportFace is {} face)ConfirmContourSelection(map,face);}
             using var discovered=recipe.Operation==LocalOperation.Fillet?
                 ContourFilletRecipe.Create(map,recipe.Programs.Select(p=>NativeContourRadius(map.Select(p.Seed.FullTopologyIndex),p.Radius!)).ToArray()).Discover(map):
@@ -40,7 +41,7 @@ public sealed partial class OcctGeometryKernel:IContourLocalResolver
         return await Run(()=>
         {
             using var shape=OcctGeometryBridge.ReadShape(snapshot.Features[seed.FeatureId].Result,assets);
-            using var accepted=CopyOffsetSolid(shape,cancellationToken);using var map=RepairSnapshot.Create(shape);
+            using var accepted=CopyOffsetSolid(shape,cancellationToken);using var map=TopologySnapshot.Create(shape);
             ConfirmContourSelection(map,seed);
             using var discovery=operation==LocalOperation.Fillet?
                 ContourFilletRecipe.Create(map,[FilletContourProgram.Constant(map.Select(seed.FullTopologyIndex),1)]).Discover(map):
@@ -52,7 +53,7 @@ public sealed partial class OcctGeometryKernel:IContourLocalResolver
     private GeometryResult EvaluateContourLocal(ContourLocalRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(shape,token);
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         foreach(var p in recipe.Programs){ConfirmContourSelection(map,p.Seed);if(p.SupportFace is {} face)ConfirmContourSelection(map,face);}
         if(recipe.Operation==LocalOperation.Fillet)
         {
@@ -69,13 +70,13 @@ public sealed partial class OcctGeometryKernel:IContourLocalResolver
             var built=native.Build(map);return FinishAcceptedContour(recipe.Source,map,built,assets,token);
         }
     }
-    private GeometryResult FinishAcceptedContour(GeometryAssetRef source,RepairSnapshot map,LocalFeatureResult built,IAssetStore assets,CancellationToken token)
+    private GeometryResult FinishAcceptedContour(GeometryAssetRef source,TopologySnapshot map,LocalFeatureResult built,IAssetStore assets,CancellationToken token)
     {
         try{using var valid=CopyOffsetSolid(built.RequireShape(),token);}
         catch{built.Dispose();throw;}
         return FinishLocal(source,map,built,assets,token);
     }
-    private static FilletContourProgram NativeContourRadius(RepairSelection seed,ContourRadiusLaw law)=>law switch
+    private static FilletContourProgram NativeContourRadius(TopologySelection seed,ContourRadiusLaw law)=>law switch
     {
         ConstantContourRadius r=>FilletContourProgram.Constant(seed,r.Value),
         LinearContourRadius r=>FilletContourProgram.FromLaw(seed,ScalarLawDefinition.Linear(new(0,1),r.First,r.Last)),
@@ -85,7 +86,7 @@ public sealed partial class OcctGeometryKernel:IContourLocalResolver
         _=>throw new CadValidationException("Unknown contour radius law.")
     };
     private static bool SameContourSource(ExactTopologySelection a,ExactTopologySelection b)=>a.DocumentId==b.DocumentId&&a.FeatureId==b.FeatureId&&a.Revision==b.Revision&&a.Asset==b.Asset&&a.Fingerprint==b.Fingerprint&&a.AdapterVersion==b.AdapterVersion;
-    private static void ConfirmContourSelection(RepairSnapshot map,ExactTopologySelection selected)
+    private static void ConfirmContourSelection(TopologySnapshot map,ExactTopologySelection selected)
     {
         if(selected.AdapterVersion!=HistoryAdapterVersion||selected.Fingerprint!=map.Fingerprint||selected.FullTopologyIndex>=map.Topology.Count||
             map.Topology[selected.FullTopologyIndex].Kind!=(selected.Kind==HistoryShapeKind.Edge?global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))

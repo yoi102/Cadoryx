@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using OcctSharp;
@@ -16,7 +17,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
             selection.AdapterVersion!=HistoryAdapterVersion)
             throw new CadValidationException("Exact topology selection is stale; pick it again.");
         using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
             map.Topology[selection.FullTopologyIndex].Kind!=(selection.Kind==HistoryShapeKind.Edge?global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             throw new CadValidationException("Exact topology selection no longer matches this BRep.");
@@ -81,7 +82,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
         {HistoryShapeKind.Face=>global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,HistoryShapeKind.Edge=>global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,_=>global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX};
 
     private async Task<HistoryResolution> TraceCoreAsync(DocumentSnapshot snapshot,FeatureId sourceId,FeatureId target,
-        HistoryShapeKind kind,Func<RepairSnapshot,(int Index,HistoryResolution? Failure)> locate,
+        HistoryShapeKind kind,Func<TopologySnapshot,(int Index,HistoryResolution? Failure)> locate,
         IAssetStore assets,CancellationToken cancellationToken,bool requireReplay=false,RepetitionPath? copyPath=null)
     {
         var source=snapshot.Features[sourceId];
@@ -94,11 +95,11 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
         var traced=await Run(()=>
         {
             int completed=0,index=-1,mapCount=0;long slots=0,entries=0;
-            RepairSnapshot? previous=null;
+            TopologySnapshot? previous=null;
             HistoryResolution Annotate(HistoryResolution result,FeatureId step)=>result with
             {PathLength=plan.Steps.Length,CompletedSteps=completed,StoppedAt=result.Status==HistoryResolutionStatus.Resolved?null:step};
-            RepairSnapshot Read(GeometryAssetRef geometry)
-            {cancellationToken.ThrowIfCancellationRequested();using var shape=OcctGeometryBridge.ReadShape(geometry,assets);return RepairSnapshot.Create(shape);}
+            TopologySnapshot Read(GeometryAssetRef geometry)
+            {cancellationToken.ThrowIfCancellationRequested();using var shape=OcctGeometryBridge.ReadShape(geometry,assets);return TopologySnapshot.Create(shape);}
             try
             {
                 foreach(var step in plan.Steps)
@@ -131,7 +132,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
                         if(previous is null||a!=step.SourceArgument)slots+=history.GetSource(a).TopologyCount;
                     if(mapCount>TopologyHistoryPaths.MaxNativeMaps||slots>TopologyHistoryPaths.MaxTopologySlots||entries>TopologyHistoryPaths.MaxHistoryEntries)
                         return Stop(HistoryResolutionStatus.LimitExceeded,"EVIDENCE_BUDGET");
-                    RepairSnapshot? resultMap=Read(feature.Result);
+                    TopologySnapshot? resultMap=Read(feature.Result);
                     try
                     {
                         if(resultMap.Fingerprint!=history.ResultFingerprint||resultMap.Topology.Count!=history.ResultCount)return Stop(HistoryResolutionStatus.Stale);

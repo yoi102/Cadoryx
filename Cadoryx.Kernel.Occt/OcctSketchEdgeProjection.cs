@@ -46,7 +46,7 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
     {
         token.ThrowIfCancellationRequested();
         if(selection.AdapterVersion!=HistoryAdapterVersion)throw new CadValidationException("Unsupported edge projection adapter.");
-        using var shape=OcctGeometryBridge.ReadShape(source,assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(source,assets);using var map=TopologySnapshot.Create(shape);
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
            map.Topology[selection.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)
             throw new CadValidationException("Exact edge selection no longer matches its BRep.");

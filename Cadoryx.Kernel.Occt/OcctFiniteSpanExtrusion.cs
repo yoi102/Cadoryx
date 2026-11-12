@@ -27,7 +27,7 @@ public sealed partial class OcctGeometryKernel
     {
         var options=recipe.Options!;var first=options.FromSurface!;
         using var accepted=CopyOffsetSolid(source,token);
-        using var sourceMap=RepairSnapshot.Create(source);
+        using var sourceMap=TopologySnapshot.Create(source);
         ConfirmFaceFeatureMap(sourceMap,[options.SupportFace!]);
         using var fromRoot=OcctGeometryBridge.ReadShape(first.Geometry,assets);
         using var untilRoot=OcctGeometryBridge.ReadShape(options.LimitGeometry!,assets);
@@ -47,8 +47,8 @@ public sealed partial class OcctGeometryKernel
                     throw new CadValidationException("An original finite FromUntil limit is invalid or self-interfering.");
                 ConfirmOriginalFiniteSpanLimit(item.Graph,limit,token);
             }
-            using var fromMap=RepairSnapshot.Create(fromRoot);ConfirmFaceFeatureMap(fromMap,[first.Selection]);
-            using var untilMap=RepairSnapshot.Create(untilRoot);ConfirmFaceFeatureMap(untilMap,[options.LimitFace!]);
+            using var fromMap=TopologySnapshot.Create(fromRoot);ConfirmFaceFeatureMap(fromMap,[first.Selection]);
+            using var untilMap=TopologySnapshot.Create(untilRoot);ConfirmFaceFeatureMap(untilMap,[options.LimitFace!]);
             var normal=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ);
             if(Math.Abs(NativePlanarNormal(support).Dot(normal))<1-1e-10)
                 throw new CadValidationException("The complete FromUntil profile must lie in its exact planar support.");
@@ -92,7 +92,7 @@ public sealed partial class OcctGeometryKernel
                 using var result=extractNewBody?CopyFiniteSurfaceMaterial(built.Material,token):CopyOffsetSolid(built.Result,token);
                 foreach(var item in new[]{(Shape:source,Map:sourceMap),(Shape:fromRoot,Map:fromMap),(Shape:untilRoot,Map:untilMap)})
                 {
-                    using var check=RepairSnapshot.Create(item.Shape);
+                    using var check=TopologySnapshot.Create(item.Shape);
                     if(check.Fingerprint!=item.Map.Fingerprint)
                         throw new CadValidationException("FromUntil construction changed an original source or complete limit graph.");
                 }

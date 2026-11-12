@@ -489,7 +489,7 @@ public sealed partial class OcctViewport : ICadViewport
             if(exactSelectionSource is not null&&(selectionBox is null||chosen.Length>0))entry.Presentation.ClearAllSubshapeOverrides();
             if(chosen.Length==0)continue;
             var binding=entry.Geometry.GetBindingShape();
-            using var map=RepairSnapshot.Create(binding);
+            using var map=TopologySnapshot.Create(binding);
             foreach(var exact in chosen)
             {
                 if(entry.Geometry.BindingFingerprint!=exact.Fingerprint||exact.FullTopologyIndex>=map.Topology.Count||
@@ -973,7 +973,7 @@ public sealed partial class OcctViewport : ICadViewport
                 {
                     var entry=matches[0];
                     var binding=entry.Value.Geometry.GetBindingShape();
-                    using var map=RepairSnapshot.Create(binding);
+                    using var map=TopologySnapshot.Create(binding);
                     int index=NativeTopologyEditing.FindTopologyIndex(binding,picked[0].Shape);
                     if(index<0)index=NativeTopologyEditing.FindTopologyPartnerIndex(binding,picked[0].Shape);
                     var expected=datumKind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;
@@ -1007,7 +1007,7 @@ public sealed partial class OcctViewport : ICadViewport
                 {
                     var entry=entries.Values.Single();
                     var binding=entry.Geometry.GetBindingShape();
-                    using var map=RepairSnapshot.Create(binding);
+                    using var map=TopologySnapshot.Create(binding);
                     int index=NativeTopologyEditing.FindTopologyIndex(binding,pickedItems[0].Shape);
                     if(index<0)System.Diagnostics.Trace.WriteLine($"Exact topology pick rejected: binding={binding.Kind}, selected={pickedItems[0].Shape.Kind}, index={index}.");
                     if(index>=0&&index<map.Topology.Count&&index<entry.Geometry.BindingKinds.Length&&
@@ -1160,7 +1160,7 @@ public sealed partial class OcctViewport : ICadViewport
             var created=OcctGeometryBridge.ReadShape(reference,assets);
             try
             {
-                using var map=RepairSnapshot.Create(created);
+                using var map=TopologySnapshot.Create(created);
                 BindingFingerprint=map.Fingerprint;
                 BindingKinds=map.Topology.Select(t=>t.Kind).ToArray();
                 bindingShape=created;return created;

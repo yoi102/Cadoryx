@@ -1,0 +1,19 @@
+{
+  "state": "TOPOLOGY_SNAPSHOT_AND_BREP_SOURCE_PENDING_NATIVE_ITERATOR_BINDING",
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\snapshot-source-checkpoint1.zip",
+    "sha256": "0E0C0FB5D05F644FD5EA434B750DD68658122066EA13ED6631496E48E9E10598"
+  },
+  "restore": "NOT RUN",
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "migrationComplete": false,
+  "legacyCadoryxArtifactsAccessed": false,
+  "deleted": 0,
+  "newImmediatelyDeletableDirectories": [],
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\snapshot-source-checkpoint1.json",
+    "sha256": "4C038AF7F2EE5DA4BCF306BFE3C2F0CB575B245D3E5318E9FC76894C389BE602"
+  },
+  "retention": "BLOCKED_BEFORE_SCAN_MANUAL_LOCK"
+}

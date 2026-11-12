@@ -25,7 +25,7 @@ public sealed partial class OcctGeometryKernel
             throw new CadValidationException("Native thread proof requires the exact selected current asset and modeled author.");
         using var pilot=EvaluateModeledThreadPilot(recipe,assets,token);
         using var pilotShape=OcctGeometryBridge.ReadShape(pilot.Geometry,assets);
-        using var pilotMap=RepairSnapshot.Create(pilotShape);
+        using var pilotMap=TopologySnapshot.Create(pilotShape);
         var entry=recipe.Frame.Apply(new(recipe.Position.X,recipe.Position.Y,0));
         var direction=recipe.Frame.Rotation.Rotate(new(0,0,-1));
         static Vector3d P(NativeHoleInspector.Point p)=>new(p.X,p.Y,p.Z);
@@ -51,7 +51,7 @@ public sealed partial class OcctGeometryKernel
         history.Validate();
         using var replay=OcctGeometryBridge.ReadShape(cut.Geometry,assets);
         using var current=OcctGeometryBridge.ReadShape(currentGeometry,assets);
-        using var currentMap=RepairSnapshot.Create(current);using var replayMap=RepairSnapshot.Create(replay);
+        using var currentMap=TopologySnapshot.Create(current);using var replayMap=TopologySnapshot.Create(replay);
         if(currentMap.Fingerprint!=selected.Fingerprint||selected.FullTopologyIndex>=currentMap.Topology.Count||
             BuildDrawingAttachment(selected.Path.DocumentId,selected.Path,selected.DefinitionId,selected.BodyId,selected.FeatureId,
                 currentGeometry,currentMap,selected.FullTopologyIndex,token)!=selected with{HistoryOrigin=null})

@@ -35,7 +35,7 @@ public sealed class OriginalBoundaryReader90NativeTests
     public void ActualLineOccurrencesUseTheOriginalLineAndFiniteParameterInterval(bool spline)
     {
         string name=spline?"d8-bspline-plane-line-boundary.brep":"d8-bezier-plane-line-boundary.brep";
-        using var original=ShapeExchange.ReadBrep(Path.Combine(AppContext.BaseDirectory,"fixtures",name));
+        using var original=NativeBrep.Read(Path.Combine(AppContext.BaseDirectory,"fixtures",name));
         using var located=original.Transformed(ShapeTransform.CreateTranslation(100,-50,7));
         VerifyAll(located,0);
     }

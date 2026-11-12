@@ -11,7 +11,7 @@ namespace Cadoryx.Tests;
 
 public sealed class NativePresentationBoundsTests
 {
-    private static Shape Fixture(string name)=>ShapeExchange.ReadBrep(Path.Combine(
+    private static Shape Fixture(string name)=>NativeBrep.Read(Path.Combine(
         AppContext.BaseDirectory,"Fixtures","Exchange","PresentationBounds",name+".brep"));
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class NativePresentationBoundsTests
         using(var shape=NativeConstructionFixtures.CreateCompound([finite,infinite]))
         {
             var finiteBounds=ShapePresentationBounds.Inspect(finite).FinitePart!.Value;
-            byte[] before=File.ReadAllBytes(ShapeExchange.WriteBrep(shape,files.PathFor("before.brep")));
+            byte[] before=File.ReadAllBytes(NativeBrep.Write(shape,files.PathFor("before.brep")));
             using var result=OcctGeometryBridge.StoreShape(shape,assets);
             var display=Assert.IsType<CadPresentationBounds>(result.Geometry.PresentationBounds);
             Assert.True(display.HasUnboundedExtents);var bounds=display.FinitePart!.Value;
@@ -63,7 +63,7 @@ public sealed class NativePresentationBoundsTests
             Assert.Equal(finiteBounds.Minimum.Y,bounds.Min.Y);Assert.Equal(finiteBounds.Maximum.Y,bounds.Max.Y);
             Assert.Equal(finiteBounds.Minimum.Z,bounds.Min.Z);Assert.Equal(finiteBounds.Maximum.Z,bounds.Max.Z);
             Assert.True(result.Geometry.Bounds.Max.X>1e90);
-            Assert.Equal(before,File.ReadAllBytes(ShapeExchange.WriteBrep(shape,files.PathFor("after.brep"))));
+            Assert.Equal(before,File.ReadAllBytes(NativeBrep.Write(shape,files.PathFor("after.brep"))));
             Assert.Equal(BodyKind.Sheet,result.Geometry.Kind);
         }
         Assert.Equal(0,assets.Count);

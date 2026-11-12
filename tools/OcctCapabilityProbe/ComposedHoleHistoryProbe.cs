@@ -27,14 +27,14 @@ internal static class ComposedHoleHistoryProbe
                 if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(box,step);original=ShapeExchange.ReadStep(step);}
                 else original=box.Clone();
                 using(original)
-                using(var source=RepairSnapshot.Create(original))
+                using(var source=TopologySnapshot.Create(original))
                 {
                     var sourceFingerprint=source.Fingerprint;var point=new GpXyz(10,10,15);var axis=new GpXyz(0,0,-1);
                     Shape head;Stage first;
                     if(sink)
                     {
                         using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(10,10,15,1,0,0,Math.PI);
-                        using var tool=cone.Transformed(placement);using var cutter=RepairSnapshot.Create(tool);
+                        using var tool=cone.Transformed(placement);using var cutter=TopologySnapshot.Create(tool);
                         using var operation=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[source,cutter]);
                         (head,first)=Inspect([source,cutter],operation,Path.Combine(folder,name+"-head.brep"));
                     }
@@ -44,7 +44,7 @@ internal static class ComposedHoleHistoryProbe
                         (head,first)=Inspect([source],operation,Path.Combine(folder,name+"-head.brep"));
                     }
                     using(head)
-                    using(var intermediate=RepairSnapshot.Create(head))
+                    using(var intermediate=TopologySnapshot.Create(head))
                     using(var operation=LocalFeatures.Hole(intermediate,new(through?LocalHoleMode.ThroughAll:LocalHoleMode.Blind,point,axis,1,Last:6)))
                     {
                         var (final,second)=Inspect([intermediate],operation,Path.Combine(folder,name+"-final.brep"));
@@ -57,21 +57,21 @@ internal static class ComposedHoleHistoryProbe
                                 .Select(t=>(t.Kind,Target:Unique(second,t.Target!.Value,t.Kind)))
                                 .Where(t=>t.Target is not null).ToArray();
                             Require(stable.Any(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)&&stable.Any(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE),"No unchanged original faces/edges survive both native stages.");
-                            using var finalMap=RepairSnapshot.Create(final);var hole=InspectHole(final,finalMap,1);
+                            using var finalMap=TopologySnapshot.Create(final);var hole=InspectHole(final,finalMap,1);
                             Require(hole.Head==(sink?2:1)&&hole.Through==through&&Math.Abs(hole.Depth-(through?15:6))<1e-6,"Final hole dimensions differ.");
-                            using var unchanged=RepairSnapshot.Create(original);Require(unchanged.Fingerprint==sourceFingerprint,"Source changed during drilling.");
+                            using var unchanged=TopologySnapshot.Create(original);Require(unchanged.Fingerprint==sourceFingerprint,"Source changed during drilling.");
                             results.Add(new{name,stages=2,first.Arguments,originalFaceEdges=stable.Length,firstEntries=first.Entries.Length,secondEntries=second.Entries.Length,finalHole=hole,sourceUnchanged=true,normalizedStagesVerified=true});
                         }
                     }
                 }
             }
             using(var box=NativePrimitiveFixtures.CreateBox(40,30,15))
-            using(var baseMap=RepairSnapshot.Create(box))
+            using(var baseMap=TopologySnapshot.Create(box))
             using(var seed=LocalFeatures.Hole(baseMap,new(LocalHoleMode.ThroughAll,new(5,5,15),new(0,0,-1),1)))
             {
                 var (original,seedStage)=Inspect([baseMap],seed,Path.Combine(folder,"pattern-seed.brep"));
                 using(original)
-                using(var source=RepairSnapshot.Create(original))
+                using(var source=TopologySnapshot.Create(original))
                 {
                     var author=InspectHole(original,source,1);
                     Shape current=original.Clone();var wall=author.ShaftFace;var stages=new List<Stage>();
@@ -79,12 +79,12 @@ internal static class ComposedHoleHistoryProbe
                     {
                         foreach(double x in new[]{15d,25d,35d})
                         {
-                            using var map=RepairSnapshot.Create(current);using var operation=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,new(x,5,15),new(0,0,-1),1));
+                            using var map=TopologySnapshot.Create(current);using var operation=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,new(x,5,15),new(0,0,-1),1));
                             var (next,stage)=Inspect([map],operation,Path.Combine(folder,$"pattern-{x}.brep"));
                             current.Dispose();current=next;stages.Add(stage);
                             wall=Unique(stage,wall,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)??throw new InvalidOperationException("Generated seed shaft has no unique proven successor.");
                         }
-                        using var finalMap=RepairSnapshot.Create(current);var proof=NativeHoleInspector.Inspect(current,wall);
+                        using var finalMap=TopologySnapshot.Create(current);var proof=NativeHoleInspector.Inspect(current,wall);
                         Require(Math.Abs(proof.Diameter-2)<1e-6&&proof.Through&&Math.Abs(proof.Depth-15)<1e-6,"Pattern changed the seed hole.");
                         results.Add(new{name="generated-shaft-through-three-drilling-stages",stages=stages.Count,originalIndex=author.ShaftFace,currentIndex=wall,seedFingerprint=seedStage.ResultFingerprint,finalFingerprint=finalMap.Fingerprint,finalHole=proof});
                     }
@@ -95,23 +95,23 @@ internal static class ComposedHoleHistoryProbe
             // Keep a separate witness so a normalization failure cannot be hidden by
             // the simpler axis-aligned prerequisites above.
             using(var plate=NativePrimitiveFixtures.CreateBox(30,30,5))
-            using(var source=RepairSnapshot.Create(plate))
+            using(var source=TopologySnapshot.Create(plate))
             {
                 double angle=Math.Tau/3,x=10-5*Math.Cos(angle)+5*Math.Sin(angle),y=10-5*Math.Sin(angle)-5*Math.Cos(angle);
                 using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);
                 using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(x,y,5,Math.Cos(angle/2),Math.Sin(angle/2),0,Math.PI);
-                using var tool=cone.Transformed(placement);using var cutter=RepairSnapshot.Create(tool);
+                using var tool=cone.Transformed(placement);using var cutter=TopologySnapshot.Create(tool);
                 using var head=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[source,cutter]);
                 bool rejected=false;string witness=Path.Combine(folder,"circular-sink-head.brep");
                 try{var checkedStage=Inspect([source,cutter],head,witness);checkedStage.Shape.Dispose();}
                 catch(InvalidOperationException error) when(error.Message=="Normalized topology slot differs."){rejected=true;}
                 Require(rejected,"The circular pcurve normalization boundary changed; re-audit its original locators.");
-                using(var intermediate=ShapeExchange.ReadBrep(witness))
-                using(var map=RepairSnapshot.Create(intermediate))
+                using(var intermediate=NativeBrep.Read(witness))
+                using(var map=TopologySnapshot.Create(intermediate))
                 using(var shaft=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,new(x,y,5),new(0,0,-1),1)))
                 {
                     var final=shaft.RequireShape();Require(final.IsValid,"Circular cone geometry is invalid.");
-                    using var finalMap=RepairSnapshot.Create(final);var hole=InspectHole(final,finalMap,1);
+                    using var finalMap=TopologySnapshot.Create(final);var hole=InspectHole(final,finalMap,1);
                     Require(hole.Head==2&&hole.Through,"Circular cone lost its final manufacturing proof.");
                     results.Add(new{name="circular-sink-pcurve-normalization-rejected",stages=2,historyAvailable=false,
                         geometryValid=true,reason="The original indexed pcurve changes on normalization; no composed locator is authorized.",
@@ -127,14 +127,14 @@ internal static class ComposedHoleHistoryProbe
         }
         catch(Exception error){File.WriteAllText(path,JsonSerializer.Serialize(new{passed=false,error=error.ToString(),results},new JsonSerializerOptions{WriteIndented=true}));return 1;}
     }
-    private static (Shape Shape,Stage History) Inspect(RepairSnapshot[] sources,LocalFeatureResult operation,string path)
+    private static (Shape Shape,Stage History) Inspect(TopologySnapshot[] sources,LocalFeatureResult operation,string path)
     {
         Require(operation.Diagnostics.AlgorithmDone&&!operation.Diagnostics.HasComposedHistory&&operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution),"Native evolution map is unavailable.");
-        var liveShape=operation.RequireShape();ShapeExchange.WriteBrep(liveShape,path);using(var first=ShapeExchange.ReadBrep(path))ShapeExchange.WriteBrep(first,path);
-        Shape normalized=ShapeExchange.ReadBrep(path);
+        var liveShape=operation.RequireShape();NativeBrep.Write(liveShape,path);using(var first=NativeBrep.Read(path))NativeBrep.Write(first,path);
+        Shape normalized=NativeBrep.Read(path);
         try
         {
-            using var live=RepairSnapshot.Create(liveShape);using var stored=RepairSnapshot.Create(normalized);
+            using var live=TopologySnapshot.Create(liveShape);using var stored=TopologySnapshot.Create(normalized);
             Require(live.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex)).SequenceEqual(stored.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex))),"Normalized topology graph differs.");
             foreach(var item in live.Topology)
             {
@@ -161,7 +161,7 @@ internal static class ComposedHoleHistoryProbe
         if(candidates.Length!=1||stage.Entries.Any(e=>(e.Argument!=0||e.Source!=index)&&e.Target==candidates[0]))return null;
         return candidates[0];
     }
-    private static NativeHoleInspector.Evidence InspectHole(Shape shape,RepairSnapshot map,double radius)
+    private static NativeHoleInspector.Evidence InspectHole(Shape shape,TopologySnapshot map,double radius)
     {
         foreach(var slot in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
@@ -177,6 +177,6 @@ internal static class ComposedHoleHistoryProbe
         throw new InvalidOperationException("Complete inward shaft proof is unavailable.");
     }
     private static string Canonical(Shape shape,string path)
-    {ShapeExchange.WriteBrep(shape,path);using var roundtrip=ShapeExchange.ReadBrep(path);ShapeExchange.WriteBrep(roundtrip,path);return File.ReadAllText(path);}
+    {NativeBrep.Write(shape,path);using var roundtrip=NativeBrep.Read(path);NativeBrep.Write(roundtrip,path);return File.ReadAllText(path);}
     private static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 }

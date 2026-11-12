@@ -41,7 +41,7 @@ public sealed class SketchEllipseProjectionTests
     }
     internal static ExactTopologySelection Pick(DocumentSnapshot document,IAssetStore assets,global::OCCT.GeomAbs_CurveType type)
     {
-        var feature=document.Features.Values.Single();using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
+        var feature=document.Features.Values.Single();using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
         var items=map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Where(t=>
         {
             using var edge=map.CopySubshape(t.Selection);var curve=edge.GetEdgeCurveSnapshot();
@@ -61,7 +61,7 @@ public sealed class SketchEllipseProjectionTests
         var plane=new RigidTransform3d(new(1,2,3),Quaterniond.FromAxisAngle(new(0,1,0),angle));
         var projected=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,plane,assets);Assert.NotNull(projected.Curve.Ellipse);
         await kernel.ConfirmEdgeProjectionAsync(projected,assets);
-        using var shape=OcctGeometryBridge.ReadShape(projected.Source,assets);using var map=RepairSnapshot.Create(shape);using var edge=map.CopySubshape(map.Select(selection.FullTopologyIndex));
+        using var shape=OcctGeometryBridge.ReadShape(projected.Source,assets);using var map=TopologySnapshot.Create(shape);using var edge=map.CopySubshape(map.Select(selection.FullTopologyIndex));
         var info=edge.GetEdgeCurveSnapshot();var inverse=plane.Inverse();
         foreach(double t in new[]{0d,.1,.37,.8,1})
         {
@@ -100,7 +100,7 @@ public sealed class SketchEllipseProjectionTests
         var selection=Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Ellipse);
         var plane=new RigidTransform3d(new(1,-3,5),Quaterniond.FromAxisAngle(new Vector3d(1,2,3).Normalized(),.5));
         var projected=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,plane,assets);await kernel.ConfirmEdgeProjectionAsync(projected,assets);
-        using var original=OcctGeometryBridge.ReadShape(projected.Source,assets);using var map=RepairSnapshot.Create(original);using var edge=map.CopySubshape(map.Select(selection.FullTopologyIndex));
+        using var original=OcctGeometryBridge.ReadShape(projected.Source,assets);using var map=TopologySnapshot.Create(original);using var edge=map.CopySubshape(map.Select(selection.FullTopologyIndex));
         var info=edge.GetEdgeCurveSnapshot();var inverse=plane.Inverse();double domain=info.LastParameter-info.FirstParameter;
         Assert.InRange(Math.Abs(domain-(finite?2.2:Math.Tau)),0,1e-8);
         foreach(double t in new[]{0d,.07,.37,.83,1})

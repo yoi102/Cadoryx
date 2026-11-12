@@ -67,7 +67,7 @@ public sealed class ExtendedDatumBoundaryTests
         var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(2,5,RigidTransform3d.Identity),"Cylinder",part));var feature=session.Snapshot.Features.Values.Single();
         ExactTopologySelection selection;
-        using(var shape=OcctGeometryBridge.ReadShape(feature.Result,assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(feature.Result,assets))using(var map=TopologySnapshot.Create(shape))
         {
             var item=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
             selection=new(session.Snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);

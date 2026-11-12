@@ -12,16 +12,16 @@ void Probe(string name,Func<object> run)
 {try{results.Add(new{name,passed=true,detail=run()});}catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString()});}}
 foreach(int mode in new[]{0,1,2,3})Probe("complete-transform-"+mode,()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=TopologySnapshot.Create(box);
     using var transform=mode switch{0=>new global::OCCT.gp_Trsf(),1=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,-2,3),2=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(4,2,-1,2,1,3,.413),_=>global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(3,2,-1,2,1,3)};
     using var result=ShapeHistoryModeling.Transform(source,transform);Check(result,[source]);
-    using var after=RepairSnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Source mutated.");
+    using var after=TopologySnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Source mutated.");
     return new{tracked=Tracked(source).Count(),rows=result.History.Count,sourceUnchanged=true};
 });
 foreach(bool fused in new[]{false,true})Probe("compose-transform-"+(fused?"overlapping-fuse":"separated-compound"),()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(fused?2:7,0,0);
-    using var copied=ShapeHistoryModeling.Transform(source,transform);Check(copied,[source]);using var second=RepairSnapshot.Create(copied.RequireShape());
+    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=TopologySnapshot.Create(box);using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(fused?2:7,0,0);
+    using var copied=ShapeHistoryModeling.Transform(source,transform);Check(copied,[source]);using var second=TopologySnapshot.Create(copied.RequireShape());
     using var result=fused?BooleanHistoryModeling.Build(TopologyBooleanOperation.Fuse,[source,second]):ShapeHistoryModeling.Compound([source,second]);Check(result,[source,second]);
     int composedRows=0;foreach(var first in copied.History)
     {
@@ -34,19 +34,19 @@ foreach(bool fused in new[]{false,true})Probe("compose-transform-"+(fused?"overl
 });
 Probe("shared-target-retains-both-input-paths",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);using var result=ShapeHistoryModeling.Compound([source,source]);Check(result,[source,source]);
+    using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=TopologySnapshot.Create(box);using var result=ShapeHistoryModeling.Compound([source,source]);Check(result,[source,source]);
     foreach(var slot in Tracked(source))
     {var rows=result.History.Where(h=>h.Source?.TopologyIndex==slot.Selection.Index).ToArray();Require(rows.Select(h=>h.Source!.Value.ArgumentIndex).Order().SequenceEqual(new[]{0,1}),"Lost ordered source path.");Require(rows.Select(h=>h.ResultTopologyIndex).Distinct().Count()==1,"Shared native target changed.");}
     return new{rows=result.History.Count,multipleSourcePaths=true};
 });
 Probe("owners-outlive-input-and-reflection",()=>
 {
-    LocalFeatureResult result;using(var box=NativePrimitiveFixtures.CreateBox(4,3,2))using(var source=RepairSnapshot.Create(box))using(var mirror=global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(0,0,0,0,0,1))result=ShapeHistoryModeling.Transform(source,mirror);
+    LocalFeatureResult result;using(var box=NativePrimitiveFixtures.CreateBox(4,3,2))using(var source=TopologySnapshot.Create(box))using(var mirror=global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(0,0,0,0,0,1))result=ShapeHistoryModeling.Transform(source,mirror);
     using(result){Require(result.RequireShape().IsValid,"Disposed input invalidated result.");foreach(var row in result.History)Require(row.Shape!.IsValid,"Disposed input invalidated history owner.");return new{historyOwners=result.History.Count,independentLifetime=true};}
 });
 Probe("invalid-inputs-reject-before-publication",()=>
 {
-    int rejected=0;foreach(var inputs in new[]{Array.Empty<RepairSnapshot>(),new RepairSnapshot[257],new RepairSnapshot[]{null!}})
+    int rejected=0;foreach(var inputs in new[]{Array.Empty<TopologySnapshot>(),new TopologySnapshot[257],new TopologySnapshot[]{null!}})
     {try{using var unexpected=ShapeHistoryModeling.Compound(inputs);}catch(ArgumentException){rejected++;}}
     Require(rejected==3,"Invalid input accepted.");return new{rejected};
 });
@@ -57,12 +57,12 @@ File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(ne
     scope="Independent public immutable SDK prerequisite for full transform/compound/Boolean provenance. Cadoryx application, style inheritance, storage and external CAD remain unverified."},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("MULTICOPY_HISTORY_COMPLETE passed="+passed);Environment.ExitCode=passed?0:1;
 
-static IEnumerable<RepairTopologyItem> Tracked(RepairSnapshot source)=>source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
+static IEnumerable<TopologySnapshotItem> Tracked(TopologySnapshot source)=>source.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
 static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
-static void Check(LocalFeatureResult result,IReadOnlyList<RepairSnapshot> inputs)
+static void Check(LocalFeatureResult result,IReadOnlyList<TopologySnapshot> inputs)
 {
     var shape=result.RequireShape();Require(result.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution),"History unavailable.");
-    using var map=RepairSnapshot.Create(shape);
+    using var map=TopologySnapshot.Create(shape);
     for(int argument=0;argument<inputs.Count;argument++)foreach(var slot in Tracked(inputs[argument]))
     {
         var rows=result.History.Where(h=>h.Source is {} s&&s.PlanId==result.PlanId&&s.ArgumentIndex==argument&&s.TopologyIndex==slot.Selection.Index&&s.Kind==slot.Kind).ToArray();

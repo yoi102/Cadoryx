@@ -43,7 +43,7 @@ public sealed class RepetitionHistoryTests
         }
         internal ExactTopologySelection Pick(FeatureDefinition feature,HistoryShapeKind kind,int? index=null)
         {
-            using var shape=OcctGeometryBridge.ReadShape(feature.Result,Assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(feature.Result,Assets);using var map=TopologySnapshot.Create(shape);
             int slot=index??map.Topology.First(t=>t.Kind==(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)).Selection.Index;
             return new(Session.Snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,slot,kind,OcctGeometryKernel.HistoryAdapterVersion);
         }
@@ -65,7 +65,7 @@ public sealed class RepetitionHistoryTests
         var history=Assert.IsType<TopologyHistory>(result.TopologyHistory);Assert.Equal(4,history.SchemaVersion);history.ValidateFor(result);
         Assert.Equal(OcctGeometryKernel.RepetitionHistoryAdapterVersion,history.AdapterVersion);
         Assert.Equal((compound?30:24)*recipe.Count,result.Result.VolumeMm3,6);
-        using(var shape=OcctGeometryBridge.ReadShape(source.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(source.Result,f.Assets))using(var map=TopologySnapshot.Create(shape))
         {
             var slots=map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX).ToArray();
             foreach(var copyId in recipe.CopyIds)foreach(var slot in slots)

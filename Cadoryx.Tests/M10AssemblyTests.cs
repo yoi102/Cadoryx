@@ -102,7 +102,7 @@ public sealed class M10AssemblyTests
         var pathA=new OccurrencePath(session.Snapshot.Id,[a]);
         var pathB=new OccurrencePath(session.Snapshot.Id,[b]);
         using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         var face=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index;
         var datumA=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,pathA,body.Id,face,map.Fingerprint,assets);
         var datumB=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,pathB,body.Id,face,map.Fingerprint,assets);
@@ -127,7 +127,7 @@ public sealed class M10AssemblyTests
             session.Snapshot.AssemblyConstraints[relation].Evaluate(session.Snapshot).Status);
         var revised=Assert.Single(session.Snapshot.Bodies.Values);
         using var newShape=OcctGeometryBridge.ReadShape(revised.Geometry,assets);
-        using var newMap=RepairSnapshot.Create(newShape);
+        using var newMap=TopologySnapshot.Create(newShape);
         var newFace=newMap.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index;
         var freshA=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,pathA,revised.Id,newFace,
             newMap.Fingerprint,assets);
@@ -183,7 +183,7 @@ public sealed class M10AssemblyTests
             new(slot,body.PartId,"Cylinder",RigidTransform3d.Identity)]})}));
         var path=new OccurrencePath(session.Snapshot.Id,[slot]);
         using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         var cylinder=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&IsCylinder(map,t.Selection)).Selection.Index;
         var circle=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE&&IsCircle(map,t.Selection)).Selection.Index;
         var cylindrical=await kernel.ResolveAssemblyDatumAsync(session.Snapshot,path,body.Id,cylinder,
@@ -196,9 +196,9 @@ public sealed class M10AssemblyTests
         Assert.InRange(circular.RadiusMm,6.999,7.001);
         Assert.True(Math.Abs(cylindrical.LocalAxis.Dot(Vector3d.UnitZ))>.999);
         Assert.True(Math.Abs(circular.LocalAxis.Dot(Vector3d.UnitZ))>.999);
-        static bool IsCylinder(RepairSnapshot map,RepairSelection selection)
+        static bool IsCylinder(TopologySnapshot map,TopologySelection selection)
         {using var s=map.CopySubshape(selection);return s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;}
-        static bool IsCircle(RepairSnapshot map,RepairSelection selection)
+        static bool IsCircle(TopologySnapshot map,TopologySelection selection)
         {using var s=map.CopySubshape(selection);return s.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle;}
     }
 }

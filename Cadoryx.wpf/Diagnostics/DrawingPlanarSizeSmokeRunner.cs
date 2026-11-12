@@ -56,7 +56,7 @@ internal static class DrawingPlanarSizeSmokeRunner
             drawing.ViewList.SelectedIndex=0;drawing.InspectorTabs.SelectedIndex=3;
             async Task<(int First,int Second,string Fingerprint)> Pair(BodyId bodyId,Vector3d axis,bool inner)
             {
-                var doc=session.Snapshot;using var shape=OcctGeometryBridge.ReadShape(doc.Bodies[bodyId].Geometry,session.Assets);using var map=RepairSnapshot.Create(shape);
+                var doc=session.Snapshot;using var shape=OcctGeometryBridge.ReadShape(doc.Bodies[bodyId].Geometry,session.Assets);using var map=TopologySnapshot.Create(shape);
                 var positions=new List<(int Index,double Position)>();
                 foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
@@ -86,7 +86,7 @@ internal static class DrawingPlanarSizeSmokeRunner
                 await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().DatumSymbols.Any(d=>d.Name==name),drawing);
             }
             await AddMedian("A",plate.Id,false,25);await AddMedian("B",slotBody.Id,true,55);
-            var doc0=session.Snapshot;using(var shape=OcctGeometryBridge.ReadShape(plate.Geometry,session.Assets))using(var map=RepairSnapshot.Create(shape))
+            var doc0=session.Snapshot;using(var shape=OcctGeometryBridge.ReadShape(plate.Geometry,session.Assets))using(var map=TopologySnapshot.Create(shape))
             {
                 var p=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
                     return Math.Abs(face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2).Normal.X)>1-1e-8;});

@@ -21,13 +21,13 @@ public sealed class ImportedMomentInspectionTests
         var (initial,part)=SketchCommandTests.Document();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
-            using(var source=ShapeExchange.ReadBrep(ExchangeFixtureTests.Fixture(fixture)))
-            using(var before=RepairSnapshot.Create(source))
+            using(var source=NativeBrep.Read(ExchangeFixtureTests.Fixture(fixture)))
+            using(var before=TopologySnapshot.Create(source))
             using(var stored=OcctGeometryBridge.StoreShape(source,assets))
             {
                 Assert.InRange(Math.Abs(stored.Geometry.VolumeMm3-reference),0,tolerance);
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),fixture,part));
-                using var after=RepairSnapshot.Create(source);Assert.Equal(before.Fingerprint,after.Fingerprint);
+                using var after=TopologySnapshot.Create(source);Assert.Equal(before.Fingerprint,after.Fingerprint);
             }
             var feature=Assert.Single(session.Snapshot.Features.Values);
             await session.ExecuteAsync(new RecomputeCommand(feature.Id,feature.Recipe));
@@ -46,13 +46,13 @@ public sealed class ImportedMomentInspectionTests
         var (initial,part)=SketchCommandTests.Document();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
-            using(var source=ShapeExchange.ReadBrep(ExchangeFixtureTests.Fixture("minipc3-moment-cancellation-solid.brep")))
-            using(var before=RepairSnapshot.Create(source))
+            using(var source=NativeBrep.Read(ExchangeFixtureTests.Fixture("minipc3-moment-cancellation-solid.brep")))
+            using(var before=TopologySnapshot.Create(source))
             using(var stored=OcctGeometryBridge.StoreShape(source,assets))
             {
                 Assert.InRange(Math.Abs(stored.Geometry.VolumeMm3-.18952421132937064),0,1e-8);
                 await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Original imported solid",part));
-                using var after=RepairSnapshot.Create(source);Assert.Equal(before.Fingerprint,after.Fingerprint);
+                using var after=TopologySnapshot.Create(source);Assert.Equal(before.Fingerprint,after.Fingerprint);
             }
             var feature=Assert.Single(session.Snapshot.Features.Values);
             Assert.InRange(Math.Abs(feature.Result.VolumeMm3-.18952421132937064),0,1e-8);

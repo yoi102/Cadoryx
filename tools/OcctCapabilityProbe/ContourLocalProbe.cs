@@ -19,15 +19,15 @@ internal static class ContourLocalProbe
         }
         Probe("independent-constant-contours",()=>
         {
-            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);string before=source.Fingerprint;
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);string before=source.Fingerprint;
             var recipe=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(Vertical(source,0,0),.5),FilletContourProgram.Constant(Vertical(source,10,12),1)]);
             using var result=recipe.Build(source);Validate(result.RequireShape());Require(result.Contours.Count==2,"Both contours must execute.");
             Near(Volume(result.RequireShape()),1800-15*(1-Math.PI/4)*1.25,1e-5);VerifyRoundtrip(result,directory,"two-contours");
-            using var after=RepairSnapshot.Create(box);Require(after.Fingerprint==before,"Source changed.");return new{volume=Volume(result.RequireShape()),contours=result.Contours.Count,sourceUnchanged=true};
+            using var after=TopologySnapshot.Create(box);Require(after.Fingerprint==before,"Source changed.");return new{volume=Volume(result.RequireShape()),contours=result.Contours.Count,sourceUnchanged=true};
         });
         foreach(string mode in new[]{"linear","smooth","sampled","bspline"})Probe("radius-"+mode,()=>
         {
-            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var seed=Vertical(source,0,0);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);var seed=Vertical(source,0,0);
             var program=mode switch
             {
                 "linear"=>FilletContourProgram.FromLaw(seed,ScalarLawDefinition.Linear(new(0,1),.5,1.5)),
@@ -50,7 +50,7 @@ internal static class ContourLocalProbe
         });
         Probe("ordered-tangent-chain-whole-domain",()=>
         {
-            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=RepairSnapshot.Create(joined);
+            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=TopologySnapshot.Create(joined);
             var recipe=ContourFilletRecipe.Create(source,[FilletContourProgram.FromLaw(Vertical(source,0,0),ScalarLawDefinition.Linear(new(0,1),.5,1.5))]);
             using var discovery=recipe.Discover(source);var contour=discovery.Contours.Single();Near(contour.Length,15,1e-6);Require(discovery.ContourEdges.Count>=2,"Expected multiple native tangent edges.");
             using var start=source.CopySubshape(contour.FirstVertex!.Value);using var end=source.CopySubshape(contour.LastVertex!.Value);double first=start.GetBoundingBox().Minimum.Z,last=end.GetBoundingBox().Minimum.Z;
@@ -60,26 +60,26 @@ internal static class ContourLocalProbe
         });
         Probe("duplicate-chain-program-rejected",()=>
         {
-            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=RepairSnapshot.Create(joined);
+            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=TopologySnapshot.Create(joined);
             var seed=Vertical(source,0,0);using var discovery=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1)]).Discover(source);
             Reject(()=>ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1),FilletContourProgram.Constant(discovery.ContourEdges[1].Edge,1)]).Build(source));return new{rejected=true};
         });
         Probe("closed-constant-and-law-seam",()=>
         {
-            using var cylinder=NativePrimitiveFixtures.CreateCylinder(10,15);using var source=RepairSnapshot.Create(cylinder);var seed=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.Z)<1e-5);
+            using var cylinder=NativePrimitiveFixtures.CreateCylinder(10,15);using var source=TopologySnapshot.Create(cylinder);var seed=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.Z)<1e-5);
             using var result=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1)]).Build(source);Validate(result.RequireShape());Require(result.Contours.Single().IsClosed,"Circular contour not closed.");
             Reject(()=>ContourFilletRecipe.Create(source,[FilletContourProgram.FromLaw(seed,ScalarLawDefinition.Linear(new(0,1),1,2))]).Build(source));return new{closed=true,seamRejected=true,volume=Volume(result.RequireShape())};
         });
         Probe("multi-two-distance-chamfer",()=>
         {
-            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);
             var left=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Maximum.X)<1e-5);var right=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Minimum.X-10)<1e-5);
             using var result=ContourChamferRecipe.Create(source,[new(Vertical(source,0,0),left,ChamferDimensions.TwoDistances,1,2),new(Vertical(source,10,12),right,ChamferDimensions.TwoDistances,1,2)]).Build(source);
             Validate(result.RequireShape());Near(Volume(result.RequireShape()),1770,1e-5);VerifyRoundtrip(result,directory,"chamfer");return new{volume=Volume(result.RequireShape()),contours=result.Contours.Count};
         });
         Probe("invalid-law-and-partial-fillet-rejected",()=>
         {
-            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var seed=Vertical(source,0,0);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);var seed=Vertical(source,0,0);
             bool rejected=false;try{FilletContourProgram.FromLaw(seed,ScalarLawDefinition.Linear(new(0,1),-1,1));}catch(ArgumentException){rejected=true;}Require(rejected,"Nonpositive law accepted.");
             using var failed=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,100)]).Build(source);Require(!failed.Diagnostics.AlgorithmDone||!failed.Diagnostics.ShapeIsValid,"Oversized fillet accepted.");
             bool partialRejected=false;try{failed.RequireShape();}catch(InvalidOperationException){partialRejected=true;}Require(partialRejected,"Partial shape leaked as success.");return new{nonpositiveRejected=true,partialRejected=true};
@@ -91,8 +91,8 @@ internal static class ContourLocalProbe
             scope="Locked SDK contour/local finishing prerequisite; native chain discovery, whole-contour laws, analytic constants, exact/self-interference, STEP, seam/conflict/partial rejection. No application/UI completion claim."},new JsonSerializerOptions{WriteIndented=true}));
         Console.WriteLine("CONTOUR_LOCAL_PROBE_COMPLETE passed="+passed);return passed?0:1;
     }
-    private static RepairSelection Vertical(RepairSnapshot source,double x,double y)=>Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Minimum.X-x)<1e-5&&Math.Abs(b.Maximum.X-x)<1e-5&&Math.Abs(b.Minimum.Y-y)<1e-5&&Math.Abs(b.Maximum.Y-y)<1e-5&&b.SizeZ>7.49);
-    private static RepairSelection Select(RepairSnapshot source,global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
+    private static TopologySelection Vertical(TopologySnapshot source,double x,double y)=>Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Minimum.X-x)<1e-5&&Math.Abs(b.Maximum.X-x)<1e-5&&Math.Abs(b.Minimum.Y-y)<1e-5&&Math.Abs(b.Maximum.Y-y)<1e-5&&b.SizeZ>7.49);
+    private static TopologySelection Select(TopologySnapshot source,global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
     {foreach(var t in source.Topology.Where(t=>t.Kind==kind)){using var shape=source.CopySubshape(t.Selection);if(predicate(shape.GetBoundingBox()))return t.Selection;}throw new InvalidOperationException("Fixture selection missing.");}
     private static void VerifyRoundtrip(LocalFeatureResult result,string directory,string name)
     {string path=Path.Combine(directory,name+".step");ShapeExchange.WriteStep(result.RequireShape(),path);using var loaded=ShapeExchange.ReadStep(path);Validate(loaded);Near(Volume(loaded),Volume(result.RequireShape()),1e-4);}

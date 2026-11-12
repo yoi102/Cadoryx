@@ -122,15 +122,15 @@ foreach(var f in fixtures)
             // Inspect the original world-coordinate production BRep directly.
             // Old .10 failures and the unsuccessful translation/reflection experiments
             // are retained separately. No transformed shape replaces this acceptance input.
-            using var beforeInspection=RepairSnapshot.Create(shape);
+            using var beforeInspection=TopologySnapshot.Create(shape);
             var beforeTopology=shape.GetTopologySummary();
             if(f.Name.StartsWith("translated-rotated-Round-")&&!f.Name.Contains("-1000-"))
-                ShapeExchange.WriteBrep(shape,Path.Combine(output,f.Name+"-original.brep"));
+                NativeBrep.Write(shape,Path.Combine(output,f.Name+"-original.brep"));
             var inspection=shape.InspectAdaptiveVolumeProperties(1e-10);
             Require(double.IsFinite(inspection.EstimatedRelativeError)&&inspection.EstimatedRelativeError>=0&&
                 inspection.EstimatedRelativeError<=1e-10,"Original-world high-precision integration did not converge");
             volume=Math.Abs(inspection.Properties.Mass);
-            using var afterInspection=RepairSnapshot.Create(shape);
+            using var afterInspection=TopologySnapshot.Create(shape);
             Require(beforeInspection.Fingerprint==afterInspection.Fingerprint&&beforeTopology==shape.GetTopologySummary(),
                 "Inspection changed original BRep fingerprint/topology");
             Near(f.Area*3,volume,"Independent native volume",Math.Max(1e-8,f.Area*3*1e-8));

@@ -306,7 +306,7 @@ public class GuidedAuthoringTests
         {
             GeometryRecipe recipe=loft?Loft(Square(1),Square(2)):Straight();await session.ExecuteAsync(new AddBodyCommand(recipe,"Guided"));
             var f=session.Snapshot.Features.Values.Single();ExactTopologySelection selection;
-            using(var shape=OcctGeometryBridge.ReadShape(f.Result,assets))using(var map=RepairSnapshot.Create(shape))
+            using(var shape=OcctGeometryBridge.ReadShape(f.Result,assets))using(var map=TopologySnapshot.Create(shape))
             {
                 // This fixture selects its authored top rim; production never reuses this geometric lookup after an edit.
                 var picked=map.Topology.Single(t=>
@@ -372,7 +372,7 @@ public class GuidedAuthoringTests
         await using(var session=new CadDocumentSession(DocumentSnapshot.Create("Exact guided topology"),assets,kernel,new InlineSessionDispatcher()))
         {
             GeometryRecipe recipe=loft?Loft(Square(1),Square(2)):Straight();await session.ExecuteAsync(new AddBodyCommand(recipe,"Guided"));
-            var f=session.Snapshot.Features.Values.Single();using var shape=OcctGeometryBridge.ReadShape(f.Result,assets);using var map=RepairSnapshot.Create(shape);
+            var f=session.Snapshot.Features.Values.Single();using var shape=OcctGeometryBridge.ReadShape(f.Result,assets);using var map=TopologySnapshot.Create(shape);
             var selections=new List<ExactTopologySelection>();
             foreach(var kind in new[]{global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE})
             {

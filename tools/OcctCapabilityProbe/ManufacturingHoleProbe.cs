@@ -34,7 +34,7 @@ internal static class ManufacturingHoleProbe
     {
         if(!shape.IsValid||shape.GetTopologySummary().UniqueCounts.SolidCount!=1||shape.InspectVolumeProperties().Mass<=0)
             throw new InvalidOperationException("Hole recognition requires one positively oriented valid solid.");
-        using var before=RepairSnapshot.Create(shape);using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        using var before=TopologySnapshot.Create(shape);using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         var faces=adjacency.Ancestors.Select(f=>NativeTopologyEditing.FindTopologyIndex(shape,f)).ToArray();
         var edges=adjacency.Items.Select(e=>NativeTopologyEditing.FindTopologyIndex(shape,e)).ToArray();
         if(faces.Any(i=>i<0)||edges.Any(i=>i<0)||faces.Distinct().Count()!=faces.Length||edges.Distinct().Count()!=edges.Length)
@@ -74,7 +74,7 @@ internal static class ManufacturingHoleProbe
             double length=ends.Count==2?(ends[1].Center-ends[0].Center).Length:0;
             bores.Add(new(faces[f],inward,full,radius,length,ends));
         }
-        using var after=RepairSnapshot.Create(shape);if(before.Fingerprint!=after.Fingerprint)throw new InvalidOperationException("Hole inspection modified the original BRep.");
+        using var after=TopologySnapshot.Create(shape);if(before.Fingerprint!=after.Fingerprint)throw new InvalidOperationException("Hole inspection modified the original BRep.");
         return new(name,before.Fingerprint,bores);
     }
     private static void Require(bool condition,string error){if(!condition)throw new InvalidOperationException(error);}
@@ -84,12 +84,12 @@ internal static class ManufacturingHoleProbe
         var result=new List<Inspection>();
         try
         {
-            using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var snapshot=RepairSnapshot.Create(box);
+            using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var snapshot=TopologySnapshot.Create(box);
             var origin=new GpXyz(5,6,15);var direction=new GpXyz(0,0,-1);
             using var through=LocalFeatures.Hole(snapshot,new(LocalHoleMode.ThroughAll,origin,direction,1));
             using var blind=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,direction,1,Last:6));
             using var head=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,direction,2,Last:2));
-            using var headSnapshot=RepairSnapshot.Create(head.RequireShape());using var counterbore=LocalFeatures.Hole(headSnapshot,new(LocalHoleMode.ThroughAll,origin,direction,1));
+            using var headSnapshot=TopologySnapshot.Create(head.RequireShape());using var counterbore=LocalFeatures.Hole(headSnapshot,new(LocalHoleMode.ThroughAll,origin,direction,1));
             using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,15);
             foreach(var (name,shape) in new[]{("through",through.RequireShape()),("blind",blind.RequireShape()),("counterbore",counterbore.RequireShape()),("outer-cylinder",cylinder)})
                 result.Add(Inspect(name,shape));

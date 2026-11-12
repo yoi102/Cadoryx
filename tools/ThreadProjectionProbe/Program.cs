@@ -8,7 +8,7 @@ using OcctSharp;
 if(args.Length!=3||args[2] is not ("identity" or "rotate" or "center"))throw new ArgumentException("Usage: ThreadProjectionProbe input.brep output identity|rotate|center");
 string output=Path.GetFullPath(args[1]);Directory.CreateDirectory(output);
 void Progress(string value)=>File.AppendAllText(Path.Combine(output,"progress.log"),$"{DateTimeOffset.Now:O} {value}{Environment.NewLine}");
-using var original=ShapeExchange.ReadBrep(Path.GetFullPath(args[0]));var projection=DrawingProjection.Top;
+using var original=NativeBrep.Read(Path.GetFullPath(args[0]));var projection=DrawingProjection.Top;
 using var transform=args[2] switch
 {
     "rotate"=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(0,0,0,1,2,3,.317),

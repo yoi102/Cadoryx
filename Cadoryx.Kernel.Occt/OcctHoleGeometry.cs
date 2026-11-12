@@ -13,13 +13,13 @@ public sealed partial class OcctGeometryKernel
         if(recipe.Thread?.Representation==ThreadHoleRepresentation.Modeled)
             return threadExecutor is {} executor?executor.EvaluateAsync(recipe,assets,token).GetAwaiter().GetResult():EvaluateModeledThreadHole(recipe,assets,token);
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
-        using var source=RepairSnapshot.Create(shape);
+        using var source=TopologySnapshot.Create(shape);
         if(source.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)
             throw new CadValidationException("A hole requires exactly one solid target.");
         var point=recipe.Frame.Apply(new(recipe.Position.X,recipe.Position.Y,0));
         var direction=recipe.Frame.Rotation.Rotate(new(0,0,-1));
         var drillingRotation=recipe.Frame.Rotation*Quaterniond.FromAxisAngle(new(1,0,0),Math.PI);
-        LocalFeatureResult Drill(RepairSnapshot target,double radius,bool through,double depth)
+        LocalFeatureResult Drill(TopologySnapshot target,double radius,bool through,double depth)
         {
             token.ThrowIfCancellationRequested();
             var operation=LocalFeatures.Hole(target,new(through?LocalHoleMode.ThroughAll:LocalHoleMode.Blind,
@@ -28,7 +28,7 @@ public sealed partial class OcctGeometryKernel
             {
                 if(!operation.Diagnostics.AlgorithmDone)throw new CadValidationException("Hole did not complete. Check entry, direction and blind depth.");
                 var result=operation.RequireShape();
-                using var check=RepairSnapshot.Create(result);
+                using var check=TopologySnapshot.Create(result);
                 if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("A hole must leave exactly one solid.");
                 using var targetShape=target.CopyShape();
                 double before=targetShape.InspectVolumeProperties().Mass,after=result.InspectVolumeProperties().Mass;

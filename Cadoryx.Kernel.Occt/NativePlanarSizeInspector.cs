@@ -55,7 +55,7 @@ internal static class NativePlanarSizeInspector
         token.ThrowIfCancellationRequested();
         Require(NativeBrep.IsValid(shape)&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&
             shape.InspectVolumeProperties().Mass>0,"One valid positive solid is required.");
-        using var original=RepairSnapshot.Create(shape);
+        using var original=TopologySnapshot.Create(shape);
         Require(original.Topology.Count<=4096&&firstFace>=0&&secondFace>=0&&firstFace!=secondFace&&
             firstFace<original.Topology.Count&&secondFace<original.Topology.Count&&
             original.Topology[firstFace].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&original.Topology[secondFace].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,"Select two distinct original faces.");
@@ -112,7 +112,7 @@ internal static class NativePlanarSizeInspector
         double volume=shape.InspectVolumeProperties().Mass;
         Require(double.IsFinite(area)&&area>1e-12&&Math.Abs(area-oppositeArea)<Math.Max(1e-9,area*1e-9)&&
             Math.Abs(volume-area*width)<Math.Max(1e-9,volume*1e-9),"Full cap areas or solid volume contradict the original prism boundary.");
-        using var unchanged=RepairSnapshot.Create(shape);Require(unchanged.Fingerprint==original.Fingerprint,"Size inspection changed the original BRep.");
+        using var unchanged=TopologySnapshot.Create(shape);Require(unchanged.Fingerprint==original.Fingerprint,"Size inspection changed the original BRep.");
         token.ThrowIfCancellationRequested();
         return new(firstFace,secondFace,first.Point+direction*(width/2),direction,width,faceIds.Order().ToArray(),
             firstEdges.Select(e=>edgeIds[e]).Order().ToArray(),secondEdges.Select(e=>edgeIds[e]).Order().ToArray(),connectors.Select(e=>edgeIds[e]).Order().ToArray())
@@ -125,7 +125,7 @@ internal static class NativePlanarSizeInspector
     internal static Evidence InspectInternalWidth(Shape shape,int firstFace,int secondFace,CancellationToken token=default)
     {
         token.ThrowIfCancellationRequested();
-        using var original=RepairSnapshot.Create(shape);
+        using var original=TopologySnapshot.Create(shape);
         Require(NativeBrep.IsValid(shape)&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&original.Topology.Count<=4096,
             "One valid bounded solid is required for an internal width.");
         using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
@@ -197,7 +197,7 @@ internal static class NativePlanarSizeInspector
             if((y0>midY)!=(y1>midY)&&midX<x0+(x1-x0)*(midY-y0)/(y1-y0))material=!material;
         }
         Require(!material,"The entire claimed gap is on the material side of the cap domain.");
-        using var unchanged=RepairSnapshot.Create(shape);Require(unchanged.Fingerprint==original.Fingerprint,"Internal width inspection changed the original BRep.");
+        using var unchanged=TopologySnapshot.Create(shape);Require(unchanged.Fingerprint==original.Fingerprint,"Internal width inspection changed the original BRep.");
         token.ThrowIfCancellationRequested();
         return new(firstFace,secondFace,p.P+direction*midX+tangent*midY+prism.Direction*(prism.Width/2),direction,width,prism.Faces,
             firstEdges.Select(e=>edgeIds[e]).Order().ToArray(),secondEdges.Select(e=>edgeIds[e]).Order().ToArray(),prism.ConnectingEdges)

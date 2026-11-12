@@ -15,7 +15,7 @@ public sealed partial class OcctGeometryKernel
     public const string DefeatureHistoryAdapterVersion="OcctSharp SDK30 / full-topology-brep-defeature-v1";
     private sealed record DefeatureHistoryEvidence(ImmutableArray<int> DeletedFaces);
 
-    private static void ConfirmDefeatureHistoryEvidence(RepairSnapshot source,LocalFeatureResult operation,DefeatureHistoryEvidence evidence)
+    private static void ConfirmDefeatureHistoryEvidence(TopologySnapshot source,LocalFeatureResult operation,DefeatureHistoryEvidence evidence)
     {
         if(operation.Diagnostics.Operation!=OcctSharp.LocalFeatureOperation.Defeature||
             !operation.Diagnostics.AlgorithmDone||!operation.Diagnostics.ShapeIsValid||
@@ -48,7 +48,7 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateLocal(LocalFeatureRecipe local,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(local.Source,assets);
-        using var source=RepairSnapshot.Create(shape);
+        using var source=TopologySnapshot.Create(shape);
         var selected=local.Edges().Select(pair=>
         {
             var edges=FindSemantic(source,local.Box,TopologyKind.Edge,pair.First,pair.Second);
@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateHistoryFillet(HistoryFilletRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
-        using var source=RepairSnapshot.Create(shape);
+        using var source=TopologySnapshot.Create(shape);
         if(recipe.FullTopologyIndex>=source.Topology.Count||source.Topology[recipe.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)
             throw new CadValidationException("Bound edge is not present in the exact target BRep.");
         var edge=source.Select(recipe.FullTopologyIndex);
@@ -91,7 +91,7 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateHistoryChamfer(HistoryChamferRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
-        using var source=RepairSnapshot.Create(shape);
+        using var source=TopologySnapshot.Create(shape);
         if(recipe.FullTopologyIndex>=source.Topology.Count||source.Topology[recipe.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE||
             recipe.SupportFaceIndex>=source.Topology.Count||source.Topology[recipe.SupportFaceIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
             throw new CadValidationException("Bound chamfer edge or support face is missing.");
@@ -103,7 +103,7 @@ public sealed partial class OcctGeometryKernel
         return FinishLocal(recipe.Source,source,ContourChamferRecipe.Create(source,[program]).Build(source),assets,token);
     }
 
-    private GeometryResult FinishLocal(GeometryAssetRef sourceGeometry,RepairSnapshot source,LocalFeatureResult operation,IAssetStore assets,CancellationToken token,IReadOnlyList<RepairSnapshot>? derivedTools=null,DefeatureHistoryEvidence? defeatureEvidence=null)
+    private GeometryResult FinishLocal(GeometryAssetRef sourceGeometry,TopologySnapshot source,LocalFeatureResult operation,IAssetStore assets,CancellationToken token,IReadOnlyList<TopologySnapshot>? derivedTools=null,DefeatureHistoryEvidence? defeatureEvidence=null)
     {
         using(operation)
         {
@@ -117,8 +117,8 @@ public sealed partial class OcctGeometryKernel
             [new("STYLE.UNSUPPORTED","Removed and healed faces have no verified source style correspondence.")];
         using var stored=OcctGeometryBridge.StoreShape(operation.RequireShape(),assets);
         using var reopened=OcctGeometryBridge.ReadShape(stored.Geometry,assets);
-        using var result=RepairSnapshot.Create(reopened);
-        using var live=RepairSnapshot.Create(operation.RequireShape());
+        using var result=TopologySnapshot.Create(reopened);
+        using var live=TopologySnapshot.Create(operation.RequireShape());
         GeometryResult WithoutHistory(string reason)
         {
             token.ThrowIfCancellationRequested();
@@ -170,12 +170,12 @@ public sealed partial class OcctGeometryKernel
 
     private static string CanonicalBrep(Shape shape)
     {
-        using var files=new KernelFiles();var path=files.PathFor("normalized.brep");ShapeExchange.WriteBrep(shape,path);
-        using var normalized=ShapeExchange.ReadBrep(path);ShapeExchange.WriteBrep(normalized,path);return File.ReadAllText(path);
+        using var files=new KernelFiles();var path=files.PathFor("normalized.brep");NativeBrep.Write(shape,path);
+        using var normalized=NativeBrep.Read(path);NativeBrep.Write(normalized,path);return File.ReadAllText(path);
     }
     private static HistoryShapeKind HistoryKind(global::OCCT.TopAbs_ShapeEnum kind)=>kind switch
     {global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE=>HistoryShapeKind.Face,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE=>HistoryShapeKind.Edge,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX=>HistoryShapeKind.Vertex,_=>throw new CadValidationException("Unsupported history subshape kind.")};
-    private static int[] FindSemantic(RepairSnapshot snapshot,BoxRecipe box,TopologyKind kind,BoxBoundary first,BoxBoundary? second)
+    private static int[] FindSemantic(TopologySnapshot snapshot,BoxRecipe box,TopologyKind kind,BoxBoundary first,BoxBoundary? second)
         =>snapshot.Topology.Where(t=>
         {
             if(t.Kind!=(kind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))return false;

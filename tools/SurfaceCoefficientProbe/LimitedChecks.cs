@@ -22,9 +22,9 @@ internal static class LimitedChecks
                 using var start = profile.CreateFace(new(new(0, 0, 5), new(1, 0, 0), new(0, 1, 0)));
                 using var stop = Surface(spline, 12);
                 using var from = fromUntil ? Surface(spline, 7) : null;
-                using var basisBefore = RepairSnapshot.Create(basis);
-                using var stopBefore = RepairSnapshot.Create(stop);
-                using var fromBefore = from is null ? null : RepairSnapshot.Create(from);
+                using var basisBefore = TopologySnapshot.Create(basis);
+                using var stopBefore = TopologySnapshot.Create(stop);
+                using var fromBefore = from is null ? null : TopologySnapshot.Create(from);
                 try
                 {
                     using var plan = LimitedFeaturePlan.Create(basis, start, support, new()
@@ -51,7 +51,7 @@ internal static class LimitedChecks
                         throw new InvalidOperationException($"Native volume differs from independent material integral: {volume:R}/{expectedVolume:R}.");
                     if (!fromUntil)
                     {
-                        using var startCopy = RepairSnapshot.Create(start);
+                        using var startCopy = TopologySnapshot.Create(start);
                         using var independentStart = startCopy.CopyShape();
                         using var startCover = independentStart.Common(delta);
                         if (Math.Abs(Area(startCover) - materialArea) > 1e-7)
@@ -69,9 +69,9 @@ internal static class LimitedChecks
                             double uncovered = Uncovered(face, permitted, tolerance);
                             if (uncovered > tolerance)
                                 throw new InvalidOperationException($"Native boundary outside original permitted domains: {uncovered:R}.");
-                            using var faceCopy = RepairSnapshot.Create(face);
+                            using var faceCopy = TopologySnapshot.Create(face);
                             using var independentFace = faceCopy.CopyShape();
-                            using var stopCopy = RepairSnapshot.Create(stop);
+                            using var stopCopy = TopologySnapshot.Create(stop);
                             using var independentStop = stopCopy.CopyShape();
                             using var common = independentFace.Common(independentStop);
                             double covered = Area(common);
@@ -83,7 +83,7 @@ internal static class LimitedChecks
                             }
                             if (from is not null)
                             {
-                                using var fromSnapshot = RepairSnapshot.Create(from);
+                                using var fromSnapshot = TopologySnapshot.Create(from);
                                 using var independentFrom = fromSnapshot.CopyShape();
                                 using var fromCommon = independentFace.Common(independentFrom);
                                 double fromCovered = Area(fromCommon);
@@ -104,9 +104,9 @@ internal static class LimitedChecks
                         foreach (var face in envelopeFaces) face.Dispose();
                         foreach (var face in deltaFaces) face.Dispose();
                     }
-                    using var basisAfter = RepairSnapshot.Create(basis);
-                    using var stopAfter = RepairSnapshot.Create(stop);
-                    using var fromAfter = from is null ? null : RepairSnapshot.Create(from);
+                    using var basisAfter = TopologySnapshot.Create(basis);
+                    using var stopAfter = TopologySnapshot.Create(stop);
+                    using var fromAfter = from is null ? null : TopologySnapshot.Create(from);
                     if (basisBefore.Fingerprint != basisAfter.Fingerprint || stopBefore.Fingerprint != stopAfter.Fingerprint)
                         throw new InvalidOperationException("Native build changed original inputs.");
                     if (fromBefore?.Fingerprint != fromAfter?.Fingerprint)
@@ -165,7 +165,7 @@ internal static class LimitedChecks
         shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
     private static string Fingerprint(Shape shape)
     {
-        using var snapshot = RepairSnapshot.Create(shape);
+        using var snapshot = TopologySnapshot.Create(shape);
         return snapshot.Fingerprint;
     }
     private static double Area(Shape shape)
@@ -178,13 +178,13 @@ internal static class LimitedChecks
     }
     private static double Uncovered(Shape face, IReadOnlyList<Shape> permitted, double tolerance)
     {
-        using var snapshot = RepairSnapshot.Create(face);
+        using var snapshot = TopologySnapshot.Create(face);
         Shape remainder = snapshot.CopyShape();
         try
         {
             foreach (var domain in permitted)
             {
-                using var domainSnapshot = RepairSnapshot.Create(domain);
+                using var domainSnapshot = TopologySnapshot.Create(domain);
                 using var independentDomain = domainSnapshot.CopyShape();
                 var next = remainder.Cut(independentDomain);
                 remainder.Dispose(); remainder = next;

@@ -30,7 +30,7 @@ public sealed partial class PlanarFaceEditingTests
         var edgeTrace=await f.Kernel.TraceExactAsync(f.Session.Snapshot,originEdge,healed.Id,f.Assets);
         Assert.Equal(HistoryResolutionStatus.Resolved,edgeTrace.Status);Assert.NotNull(edgeTrace.Target);
         ExactTopologySelection selected;
-        using(var shape=OcctGeometryBridge.ReadShape(healed.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(healed.Result,f.Assets))using(var map=TopologySnapshot.Create(shape))
             selected=new(f.Session.Snapshot.Id,healed.Id,healed.Result.Revision,healed.Result.AssetId,map.Fingerprint,
                 edgeTrace.Target.FullTopologyIndex,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
         await f.Kernel.ConfirmAsync(f.Session.Snapshot,selected,f.Assets);

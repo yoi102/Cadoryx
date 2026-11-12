@@ -17,7 +17,7 @@ public sealed partial class OcctGeometryKernel
             throw new CadValidationException($"Face or solid offset authoring requires one exact valid solid without native self-interference. Kind={shape.Kind}; solids={topology.UniqueCounts.SolidCount}; exactValid={validation.IsValid}; selfClear={interference.IsClear}; volume={volume:R}.");
         token.ThrowIfCancellationRequested();
     }
-    private static void ConfirmFaceFeatureMap(RepairSnapshot map,IEnumerable<ExactTopologySelection> faces)
+    private static void ConfirmFaceFeatureMap(TopologySnapshot map,IEnumerable<ExactTopologySelection> faces)
     {
         foreach(var face in faces)
             if(face.AdapterVersion!=HistoryAdapterVersion||face.Fingerprint!=map.Fingerprint||
@@ -27,7 +27,7 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateShell(ShellRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);RequireFaceFeatureSolid(shape,token);
-        using(var map=RepairSnapshot.Create(shape))ConfirmFaceFeatureMap(map,recipe.ClosingFaces);
+        using(var map=TopologySnapshot.Create(shape))ConfirmFaceFeatureMap(map,recipe.ClosingFaces);
         var faces=shape.GetFaces();
         try
         {
@@ -45,7 +45,7 @@ public sealed partial class OcctGeometryKernel
     }
     private GeometryResult EvaluateDraft(DraftRecipe recipe,IAssetStore assets,CancellationToken token)
     {
-        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);RequireFaceFeatureSolid(shape,token);using var map=RepairSnapshot.Create(shape);ConfirmFaceFeatureMap(map,recipe.Programs.Select(p=>p.Face));
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);RequireFaceFeatureSolid(shape,token);using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,recipe.Programs.Select(p=>p.Face));
         var native=FaceDraftRecipe.Create(map,recipe.Programs.Select(p=>
         {
             var origin=p.NeutralPlane.Translation;var normal=p.NeutralPlane.Rotation.Rotate(Vector3d.UnitZ);var pull=p.PullDirection;

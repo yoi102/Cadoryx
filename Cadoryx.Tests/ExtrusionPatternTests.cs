@@ -30,7 +30,7 @@ public sealed class ExtrusionPatternTests
         var after=f.Session.Snapshot;after.Validate();var pattern=after.Features.Values.Single(p=>p.Recipe is ExtrusionPatternRecipe);
         double delta=operation==ExtrusionOperation.Fuse?6:-4;Assert.Equal(4500+layout.Count*delta,Assert.Single(after.Bodies.Values).Geometry.VolumeMm3,5);
         Assert.Null(pattern.TopologyHistory);
-        using(var shape=OcctGeometryBridge.ReadShape(pattern.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(pattern.Result,f.Assets))using(var map=TopologySnapshot.Create(shape))
         {
             Assert.Single(map.Topology,p=>p.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
             if(kind==RepetitionKind.Mirror&&!include)

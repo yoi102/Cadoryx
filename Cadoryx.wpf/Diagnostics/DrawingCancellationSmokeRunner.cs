@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -34,7 +35,7 @@ internal static class DrawingCancellationSmokeRunner
             await Idle();var document=main.ActiveDocument!;
             string hash=Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(fixture)));
             Check(hash=="FE2F36DAEAA88198057B88F958980EEB44F919C3FC77693ACB46FF348C1B09FB","Slow fixture hash differs");
-            using(var shape=ShapeExchange.ReadBrep(fixture))
+            using(var shape=NativeBrep.Read(fixture))
             using(var imported=OcctGeometryBridge.StoreShape(shape,document.Session.Assets))
                 await document.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(imported.Geometry),"Verified LH teeth"));
             var sheet=DrawingSheetTemplate.Create("Cancellable exact projection");

@@ -146,7 +146,7 @@ internal static class LocalFeatureSmokeRunner
             var editor=dialog.Editor;editor.SelectedBox=editor.Boxes.Single(b=>b.FeatureId==feature.Id);
             var viewport=dialog.Host.Viewport!;
             using var shape=OcctGeometryBridge.ReadShape(edited.Features[feature.Id].Result,session.Assets);
-            using var map=RepairSnapshot.Create(shape);
+            using var map=TopologySnapshot.Create(shape);
             var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {

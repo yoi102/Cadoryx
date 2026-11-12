@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -75,7 +76,7 @@ public class ExtrusionTests
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(DocumentSnapshot.Create("Exact face"),assets,kernel,new InlineSessionDispatcher());
         var box=new BoxRecipe(10,12,15,RigidTransform3d.Identity);await session.ExecuteAsync(new AddBodyCommand(box,"Limit"));var body=session.Snapshot.Bodies.Values.Single();var f=session.Snapshot.Features[body.Producer!.Value];
-        using var shape=OcctGeometryBridge.ReadShape(f.Result,assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(f.Result,assets);using var map=TopologySnapshot.Create(shape);
         var index=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return BoxTopology.Matches(face,box,TopologyKind.Face,BoxBoundary.ZMax);}).Selection.Index;
         var selection=new ExactTopologySelection(session.Snapshot.Id,f.Id,f.Result.Revision,f.Result.AssetId,map.Fingerprint,index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
         var r=new ExtrudeRecipe(Square,0,RigidTransform3d.Translate(3,4,0),new(Termination:ExtrusionTermination.PlanarFace,LimitFace:selection,LimitGeometry:f.Result));

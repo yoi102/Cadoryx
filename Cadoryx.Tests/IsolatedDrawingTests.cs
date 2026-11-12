@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
@@ -148,7 +149,7 @@ public sealed class IsolatedDrawingTests(Xunit.Abstractions.ITestOutputHelper ou
                 {
                     string path=Path.Combine(AppContext.BaseDirectory,"Fixtures","Drawing","modeled-m6-left-blind.brep");
                     Assert.Equal("FE2F36DAEAA88198057B88F958980EEB44F919C3FC77693ACB46FF348C1B09FB",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(await File.ReadAllBytesAsync(path))));
-                    using var shape=ShapeExchange.ReadBrep(path);f.source=OcctGeometryBridge.StoreShape(shape,f.Assets);
+                    using var shape=NativeBrep.Read(path);f.source=OcctGeometryBridge.StoreShape(shape,f.Assets);
                     await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(f.source.Geometry),"Verified LH tooth solid"));
                 }
                 else await f.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(12,10,8,RigidTransform3d.Identity),"Block"));

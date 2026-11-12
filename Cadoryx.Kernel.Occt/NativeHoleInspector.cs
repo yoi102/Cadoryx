@@ -56,7 +56,7 @@ internal static class NativeHoleInspector
         Require(NativeBrep.IsValid(shape)&&shape.GetTopologySummary().UniqueCounts.SolidCount==1&&
             shape.InspectVolumeProperties().Mass>0,
             "Manufacturing inspection requires exactly one valid positively oriented solid.");
-        using var original=RepairSnapshot.Create(shape);
+        using var original=TopologySnapshot.Create(shape);
         Require(original.Topology.Count<=100000,"Hole inspection topology budget exceeded.");
         using var map=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         using var vertices=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
@@ -183,7 +183,7 @@ internal static class NativeHoleInspector
             Require(faces.Length==3,"A finite size wall requires two distinct original end neighbors.");
             var ringEdges=shaft.Ends.SelectMany(e=>e.Edges).Select(e=>NativeTopologyEditing.FindTopologyIndex(shape,map.Items[e])).Order().ToArray();
             Require(ringEdges.All(e=>e>=0)&&ringEdges.Distinct().Count()==ringEdges.Length,"Size ring identities are invalid.");
-            using var checkedShape=RepairSnapshot.Create(shape);Require(checkedShape.Fingerprint==original.Fingerprint,"Size inspection changed the BRep.");
+            using var checkedShape=TopologySnapshot.Create(shape);Require(checkedShape.Fingerprint==original.Fingerprint,"Size inspection changed the BRep.");
             token.ThrowIfCancellationRequested();
             return new(Cylinder:new(selectedIndex,faces,ringEdges,a,delta*(1/length),shaft.Ends[0].Circle.Radius*2,length,shaft.Internal));
         }
@@ -257,7 +257,7 @@ internal static class NativeHoleInspector
         used.Add(entry.Neighbor);used.Add(bottom.Neighbor);
         var direction=bottom.Circle.Center-entry.Circle.Center;double depth=direction.Length;direction*=1/depth;
         Require(double.IsFinite(depth)&&depth is >1e-6 and <=1e6,"Invalid complete hole depth.");
-        using var after=RepairSnapshot.Create(shape);Require(after.Fingerprint==original.Fingerprint,"Hole inspection changed the BRep.");
+        using var after=TopologySnapshot.Create(shape);Require(after.Fingerprint==original.Fingerprint,"Hole inspection changed the BRep.");
         token.ThrowIfCancellationRequested();
         return new(Hole:new(selectedIndex,used.Select(Index).Order().ToArray(),entry.Circle.Center,direction,
             shaft.Ends[0].Circle.Radius*2,bottom.Role=="aperture",depth,head,headDiameter,headDepth,headAngle));

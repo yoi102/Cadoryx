@@ -18,7 +18,7 @@ public sealed partial class OcctGeometryKernel
         private string Hash(Shape shape)
         {
             token.ThrowIfCancellationRequested();using var files=new KernelFiles();string path=files.PathFor("observed.brep");
-            ShapeExchange.WriteBrep(shape,path);using var input=File.OpenRead(path);
+            NativeBrep.Write(shape,path);using var input=File.OpenRead(path);
             string digest=Convert.ToHexStringLower(SHA256.HashData(input));token.ThrowIfCancellationRequested();return digest;
         }
         public void Record(GuidedModelingOperation operation,string scope,Guid? channel,int? station,

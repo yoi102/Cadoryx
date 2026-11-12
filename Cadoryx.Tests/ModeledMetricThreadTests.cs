@@ -85,7 +85,7 @@ public sealed class ModeledMetricThreadTests
         Assert.Equal(f.Hole.Result.VolumeMm3,imported.Geometry.VolumeMm3,4);
         using var original=OcctGeometryBridge.ReadShape(f.Hole.Result,f.Assets);using var reopened=OcctGeometryBridge.ReadShape(imported.Geometry,f.Assets);
         Assert.Equal(original.FaceCount,reopened.FaceCount);
-        using var map=RepairSnapshot.Create(original);
+        using var map=TopologySnapshot.Create(original);
         var wall=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
         var doc=f.Session.Snapshot;var body=doc.Bodies[f.Hole.OutputBodyId];
         var reference=await f.Kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,body.Id,wall.Selection.Index,map.Fingerprint,f.Assets);
@@ -99,7 +99,7 @@ public sealed class ModeledMetricThreadTests
     {
         await using var f=await Fixture.Create();using var files=new TestFiles();
         var doc=f.Session.Snapshot;var body=doc.Bodies[f.Hole.OutputBodyId];var occurrence=doc.EnumerateOccurrences().Single();
-        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var map=TopologySnapshot.Create(shape);
         var tooth=map.Topology.First(t=>
         {
             if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);

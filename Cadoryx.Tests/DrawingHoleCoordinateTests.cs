@@ -151,7 +151,7 @@ public sealed partial class DrawingHoleTableTests
         var feature=f.Session.Snapshot.Features.Values.Single(v=>v.Name=="Datum source");
         async Task<ExactDatumGeometry> TopEvidence()
         {
-            var doc=f.Session.Snapshot;var current=doc.Features[feature.Id];using var shape=OcctGeometryBridge.ReadShape(current.Result,f.Assets);using var map=RepairSnapshot.Create(shape);
+            var doc=f.Session.Snapshot;var current=doc.Features[feature.Id];using var shape=OcctGeometryBridge.ReadShape(current.Result,f.Assets);using var map=TopologySnapshot.Create(shape);
             var top=map.Topology.Single(t=>
             {
                 if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();

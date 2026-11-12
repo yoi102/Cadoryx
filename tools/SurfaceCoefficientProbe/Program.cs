@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using OcctSharp;
 using System.Text.Json;
 
@@ -25,7 +26,7 @@ foreach (bool locationOnly in new[] { false, true })
         ? FreeformSurfaceDefinition.BSpline(3, 3, poles, [0, 1], [3, 3], [0, 1], [3, 3], 2, 2)
         : FreeformSurfaceDefinition.Bezier(3, 3, poles);
     using var original = FreeformAuthoring.CreateSurfaceFace(definition, 1e-7);
-    using var before = RepairSnapshot.Create(original);
+    using var before = TopologySnapshot.Create(original);
     using var transform = global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(11, -7, 23, 0, 1, 0, Math.PI / 2);
     using var location = new global::OCCT.TopLoc_Location(transform);
     using var located = locationOnly ? original.Located(location) : original.Transformed(transform);
@@ -35,7 +36,7 @@ foreach (bool locationOnly in new[] { false, true })
     var localSample = SurfaceModeling.Evaluate(original, new(.31, .67), tolerance: 1e-7).Point;
     var actualSample = SurfaceModeling.Evaluate(located, new(.31, .67), tolerance: 1e-7).Point;
     double sampleError = Distance(actualSample, new(localSample.Z + 11, localSample.Y - 7, -localSample.X + 23));
-    using var after = RepairSnapshot.Create(original);
+    using var after = TopologySnapshot.Create(original);
     if (poleError > 1e-7 || sampleError > 1e-7 || before.Fingerprint != after.Fingerprint)
         throw new InvalidOperationException("Surface coefficients are not bound to transformed native geometry.");
     locationRows.Add(new { spline, locationOnly, poleError, sampleError, sourceUnchanged = true,

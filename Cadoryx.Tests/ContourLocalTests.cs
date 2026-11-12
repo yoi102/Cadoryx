@@ -93,7 +93,7 @@ public sealed partial class ContourLocalTests
         }
         internal ExactTopologySelection Select(global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
         {
-            var source=Session.Snapshot.Features[Source.Id];using var shape=OcctGeometryBridge.ReadShape(source.Result,Assets);using var map=RepairSnapshot.Create(shape);
+            var source=Session.Snapshot.Features[Source.Id];using var shape=OcctGeometryBridge.ReadShape(source.Result,Assets);using var map=TopologySnapshot.Create(shape);
             foreach(var item in map.Topology.Where(t=>t.Kind==kind)){using var sub=map.CopySubshape(item.Selection);if(predicate(sub.GetBoundingBox()))return new(Session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);}
             throw new InvalidOperationException("Fixture exact selection missing.");
         }

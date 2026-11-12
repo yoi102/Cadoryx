@@ -41,8 +41,8 @@ internal static class NativeThreadProfileProbe
                 var bounds=tool.GetBoundingBox();
                 if(Math.Abs(bounds.Minimum.Z)>2e-5||Math.Abs(bounds.Maximum.Z-length)>2e-5)
                     throw new InvalidOperationException("Thread tool exceeded the authored axial interval.");
-                string file=ShapeExchange.WriteBrep(result,Path.Combine(output,label+".brep"));
-                using var reopened=ShapeExchange.ReadBrep(file);
+                string file=NativeBrep.Write(result,Path.Combine(output,label+".brep"));
+                using var reopened=NativeBrep.Read(file);
                 double recovered=reopened.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
                 if(!reopened.IsValid||Math.Abs(recovered-final)>1e-6)throw new InvalidOperationException("Thread solid roundtrip failed.");
                 rows.Add(new{label,nominal,pitch,pilot,hand,through,length,height,pilotDepth,proof,removed=drilled-final,expected,

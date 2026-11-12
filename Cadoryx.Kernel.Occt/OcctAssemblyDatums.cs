@@ -21,7 +21,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
             throw new CadValidationException("The selected body is not in this instance definition.");
         var geometry=body.Geometry;
         using var shape=OcctGeometryBridge.ReadShape(geometry,assets);
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         if(map.Fingerprint!=fingerprint||fullTopologyIndex<0||fullTopologyIndex>=map.Topology.Count)
             throw new CadValidationException("The picked BRep map changed; reselect the face or edge.");
         var kind=map.Topology[fullTopologyIndex].Kind;

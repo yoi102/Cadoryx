@@ -66,7 +66,7 @@ internal static class NativeMetricThreadTool
         token.ThrowIfCancellationRequested();
         proof=new(major,pilot,pitch,length,pitch/8,Math.PI/3,error,maximum);
         // Independent owned topology copy survives every temporary owner above.
-        using var snapshot=RepairSnapshot.Create(tool);
+        using var snapshot=TopologySnapshot.Create(tool);
         return snapshot.CopyShape();
     }
 

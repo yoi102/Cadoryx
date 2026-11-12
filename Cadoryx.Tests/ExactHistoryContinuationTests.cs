@@ -42,7 +42,7 @@ public sealed class ExactHistoryContinuationTests
                 {
                     Assert.Equal(2,result.PathLength);Assert.Equal(2,result.CompletedSteps);Assert.Null(result.StoppedAt);
                     Assert.Equal(last.Result.Revision,result.Target!.Revision);Assert.Equal(last.Result.AssetId,result.Target.Asset);
-                    using var finalShape=OcctGeometryBridge.ReadShape(last.Result,assets);using var finalMap=RepairSnapshot.Create(finalShape);
+                    using var finalShape=OcctGeometryBridge.ReadShape(last.Result,assets);using var finalMap=TopologySnapshot.Create(finalShape);
                     Assert.Equal(selected.Kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,finalMap.Topology[result.Target.FullTopologyIndex].Kind);
                 }
                 else Assert.Null(result.Target);
@@ -78,7 +78,7 @@ public sealed class ExactHistoryContinuationTests
             var selected=Pick(session.Snapshot,hole,assets).Single(s=>
             {
                 if(s.Kind!=HistoryShapeKind.Face)return false;
-                using var shape=OcctGeometryBridge.ReadShape(hole.Result,assets);using var map=RepairSnapshot.Create(shape);using var face=map.CopySubshape(map.Select(s.FullTopologyIndex));
+                using var shape=OcctGeometryBridge.ReadShape(hole.Result,assets);using var map=TopologySnapshot.Create(shape);using var face=map.CopySubshape(map.Select(s.FullTopologyIndex));
                 var surface=face.GetFaceSurfaceSnapshot();if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)return false;
                 var point=face.EvaluateFace((surface.FirstUParameter+surface.LastUParameter)/2,(surface.FirstVParameter+surface.LastVParameter)/2).Point;
                 return Math.Abs(Math.Sqrt(point.X*point.X+point.Y*point.Y)-1)<1e-8;
@@ -92,7 +92,7 @@ public sealed class ExactHistoryContinuationTests
             var last=session.Snapshot.Features.Values.Single(f=>f.Recipe is BooleanRecipe);
             var traced=await kernel.TraceExactAsync(session.Snapshot,selected,last.Id,assets);
             Assert.Equal(HistoryResolutionStatus.Resolved,traced.Status);Assert.Equal(1,traced.CompletedSteps);
-            var body=session.Snapshot.Bodies[last.OutputBodyId];using var finalShape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var finalMap=RepairSnapshot.Create(finalShape);
+            var body=session.Snapshot.Bodies[last.OutputBodyId];using var finalShape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var finalMap=TopologySnapshot.Create(finalShape);
             var reference=await kernel.ResolveDrawingTopologyAsync(session.Snapshot,session.Snapshot.EnumerateOccurrences().Single().Path,body.Id,traced.Target!.FullTopologyIndex,finalMap.Fingerprint,assets);
             Assert.Equal(DrawingAttachmentGeometry.CylinderFace,reference.Geometry);
             var size=await kernel.ResolveDrawingCylinderSizeAsync(session.Snapshot,reference,assets);
@@ -165,7 +165,7 @@ public sealed class ExactHistoryContinuationTests
 
     private static ExactTopologySelection[] Pick(DocumentSnapshot document,FeatureDefinition feature,IAssetStore assets)
     {
-        using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
         return map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Select(t=>new ExactTopologySelection(document.Id,feature.Id,
             feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,t.Selection.Index,t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?HistoryShapeKind.Face:HistoryShapeKind.Edge,
             OcctGeometryKernel.HistoryAdapterVersion)).ToArray();

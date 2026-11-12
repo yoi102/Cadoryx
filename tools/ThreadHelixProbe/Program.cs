@@ -65,7 +65,7 @@ foreach(int hand in new[]{1,-1})foreach(double length in new[]{3.25,5d})
         double outsideArea=(outer-2.5)*outsideWidth,outsideMeanR=(2*2.5+outer)/3;
         double expectedRemoval=Math.Tau*length/pitch*outsideArea*outsideMeanR;
         if(Math.Abs(before-after-expectedRemoval)>2e-3)throw new InvalidOperationException($"Thread removed volume {before-after:R} != analytic {expectedRemoval:R}.");
-        ShapeExchange.WriteBrep(result,Path.Combine(output,label+".brep"));
+        NativeBrep.Write(result,Path.Combine(output,label+".brep"));
         rows.Add(new{label,hand,pitch,length,radius,maxPointError,maxUvError,maxTangentError,curveType=curve.CurveType.ToString(),
             pcurve,diagnostics,volume,expected,removed=before-after,expectedRemoval,faces=result.FaceCount,solidCount=result.GetTopologySummary().UniqueCounts.SolidCount,
             boundary="Exact analytic cylinder / linear pcurve. BuildCurve3d and sweep representations have explicit tolerances; sampled deviations are evidence, not a certified global maximum."});

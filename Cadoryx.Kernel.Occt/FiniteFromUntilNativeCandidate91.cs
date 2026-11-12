@@ -49,7 +49,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
             Shape? result=null;Shape? changed=null;
             try
             {
-                using(var copy=RepairSnapshot.Create(built.RequireShape()))result=copy.CopyShape();
+                using(var copy=TopologySnapshot.Create(built.RequireShape()))result=copy.CopyShape();
                 RequireValid(result);
                 changed=addMaterial?Cut(result,source):Cut(source,result);RequireValid(changed);
                 double before=Volume(source),after=Volume(result),amount=Volume(changed),budget=Math.Max(1e-6,before*1e-9);
@@ -124,7 +124,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
         Shape? result=null;Shape? material=null;
         try
         {
-            using(var copy=RepairSnapshot.Create(built.RequireShape()))result=copy.CopyShape();
+            using(var copy=TopologySnapshot.Create(built.RequireShape()))result=copy.CopyShape();
             RequireValid(result);
             material=addMaterial?Cut(result,source):Cut(source,result);RequireValid(material);
             double before=Volume(source),after=Volume(result),changed=Volume(material);
@@ -138,7 +138,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
             // OCCT prism construction may attach side pcurves to its profile
             // edges. This is verification geometry, so it must own independent
             // topology and geometry rather than mutate the original author.
-            using var envelopeSnapshot=RepairSnapshot.Create(profile);
+            using var envelopeSnapshot=TopologySnapshot.Create(profile);
             using var envelopeProfile=envelopeSnapshot.CopyShape();
             using var envelope=envelopeProfile.Extrude(vector);
             using var outside=Cut(material,envelope);
@@ -150,8 +150,8 @@ internal static partial class FiniteFromUntilNativeCandidate91
             Shape? missingFrom=null;Shape? missingUntil=null;
             try
             {
-                using(var copy=RepairSnapshot.Create(profile))missingFrom=copy.CopyShape();
-                using(var copy=RepairSnapshot.Create(profile))missingUntil=copy.CopyShape();
+                using(var copy=TopologySnapshot.Create(profile))missingFrom=copy.CopyShape();
+                using(var copy=TopologySnapshot.Create(profile))missingUntil=copy.CopyShape();
                 var sides=envelopeFaces.Where(f=>IntersectionArea(f,profile)<=areaBudget&&IntersectionArea(f,end)<=areaBudget).ToArray();
                 Shape[] allowed=[..sides,from,until];double fromArea=0,untilArea=0;
                 foreach(var face in materialFaces)
@@ -212,7 +212,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
     private static Shape Cut(Shape a,Shape b)=>Boolean(a,b,true);
     private static Shape Boolean(Shape a,Shape b,bool cut)
     {
-        using var first=RepairSnapshot.Create(a);using var second=RepairSnapshot.Create(b);
+        using var first=TopologySnapshot.Create(a);using var second=TopologySnapshot.Create(b);
         using var left=first.CopyShape();using var right=second.CopyShape();return cut?left.Cut(right):left.Common(right);
     }
     private static double IntersectionArea(Shape a,Shape b){using var common=Common(a,b);return Area(common);}
@@ -220,7 +220,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
     {using var missing=Cut(profile,domain);if(Area(missing)>budget)throw new InvalidDataException("A finite input does not cover the whole material profile.");}
     private static Shape SubtractDomains(Shape face,IReadOnlyList<Shape> domains,CancellationToken token)
     {
-        using var copy=RepairSnapshot.Create(face);var rest=copy.CopyShape();
+        using var copy=TopologySnapshot.Create(face);var rest=copy.CopyShape();
         try{foreach(var domain in domains){token.ThrowIfCancellationRequested();var next=Cut(rest,domain);rest.Dispose();rest=next;}return rest;}
         catch{rest.Dispose();throw;}
     }

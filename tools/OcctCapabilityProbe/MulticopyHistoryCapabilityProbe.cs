@@ -26,10 +26,10 @@ internal static class MulticopyHistoryCapabilityProbe
             limitation="Shape-only transforms and compounds do not publish complete source/result correspondence. CopyTransformedDefinition publishes a label, not full topology history."});
         foreach(bool reflected in new[]{false,true})Probe("actual-compound-membership-"+(reflected?"reflection":"rigid"),()=>
         {
-            using var source=NativePrimitiveFixtures.CreateBox(4,3,2);using var before=RepairSnapshot.Create(source);
+            using var source=NativePrimitiveFixtures.CreateBox(4,3,2);using var before=TopologySnapshot.Create(source);
             using var native=reflected?global::Cadoryx.NativeOcct.NativePlacement.PlaneMirror(0,0,0,0,0,1):global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,0,0);
             using var copy=source.Transformed(native);using var compound=NativeConstructionFixtures.CreateCompound([source,copy]);
-            using var map=RepairSnapshot.Create(compound);var members=new HashSet<int>();int independentCopiesRejected=0;
+            using var map=TopologySnapshot.Create(compound);var members=new HashSet<int>();int independentCopiesRejected=0;
             foreach(var kind in new[]{global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX})
             {
                 var items=compound.GetSubShapes(kind);
@@ -39,16 +39,16 @@ internal static class MulticopyHistoryCapabilityProbe
             foreach(var slot in map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
             {using var detached=map.CopySubshape(slot.Selection);Require(NativeTopologyEditing.FindTopologyIndex(compound,detached)<0,"Independent repaired shape mistaken for compound membership.");independentCopiesRejected++;}
             Require(members.Count==map.Topology.Count(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX),"Incomplete member graph.");
-            using var after=RepairSnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Compound mutated source.");
+            using var after=TopologySnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Compound mutated source.");
             return new{members=members.Count,independentCopiesRejected,sourceUnchanged=true,transformHistoryAvailable=transformAvailable};
         });
         foreach(double spacing in new[]{2d,7d})Probe("owned-boolean-complete-source-graph-"+spacing,()=>
         {
-            using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=RepairSnapshot.Create(box);
-            using var moved=box.Transformed(ShapeTransform.CreateTranslation(spacing,0,0));using var tool=RepairSnapshot.Create(moved);
+            using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=TopologySnapshot.Create(box);
+            using var moved=box.Transformed(ShapeTransform.CreateTranslation(spacing,0,0));using var tool=TopologySnapshot.Create(moved);
             using var operation=BooleanHistoryModeling.Build(TopologyBooleanOperation.Fuse,[source,tool]);
             var shape=operation.RequireShape();Require(operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution),"Native history unavailable.");
-            using var result=RepairSnapshot.Create(shape);
+            using var result=TopologySnapshot.Create(shape);
             for(int argument=0;argument<2;argument++)
             foreach(var slot in (argument==0?source:tool).Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
             {
@@ -58,7 +58,7 @@ internal static class MulticopyHistoryCapabilityProbe
             }
             double expected=spacing<4?(4+spacing)*3*2:48;
             Require(Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass-expected)<1e-6,"Wrong fused volume.");
-            using var after=RepairSnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Boolean mutated source.");
+            using var after=TopologySnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Boolean mutated source.");
             return new{historyRows=operation.History.Count,volume=expected,completeInputs=true,transformOriginStillUnproven=!transformAvailable};
         });
         var loaded=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)

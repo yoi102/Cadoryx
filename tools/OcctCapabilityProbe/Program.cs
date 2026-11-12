@@ -75,14 +75,14 @@ void Probe(string name,Func<object> run)
 static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 static double Volume(Shape shape){Require(shape.IsValid,"Invalid shape.");return Math.Abs(shape.InspectVolumeProperties().Mass);}
 static void Near(double actual,double expected,double tolerance=1e-5)=>Require(Math.Abs(actual-expected)<=tolerance,$"Expected {expected}, got {actual}.");
-static RepairSelection Select(RepairSnapshot snapshot,global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
+static TopologySelection Select(TopologySnapshot snapshot,global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
 {
-    var matches=new List<RepairSelection>();
+    var matches=new List<TopologySelection>();
     foreach(var item in snapshot.Topology.Where(t=>t.Kind==kind))
     {using var shape=snapshot.CopySubshape(item.Selection);if(predicate(shape.GetBoundingBox()))matches.Add(item.Selection);}
     Require(matches.Count==1,"Fixture must identify exactly one subshape.");return matches[0];
 }
-static RepairSelection Vertical(RepairSnapshot s,double x,double y)=>Select(s,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>
+static TopologySelection Vertical(TopologySnapshot s,double x,double y)=>Select(s,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>
     Math.Abs(b.Minimum.X-x)<1e-5&&Math.Abs(b.Maximum.X-x)<1e-5&&Math.Abs(b.Minimum.Y-y)<1e-5&&Math.Abs(b.Maximum.Y-y)<1e-5&&b.SizeZ>14.99);
 
 Probe("imported-spline-pcurve-exact-inspection-spans",()=>
@@ -90,8 +90,8 @@ Probe("imported-spline-pcurve-exact-inspection-spans",()=>
     string fixture=Path.Combine(AppContext.BaseDirectory,"Fixtures","minipc3-spline-pcurve-solid.brep");
     Require(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(fixture)))==
         "475c57dc10c8603522c3523abb2bcf373f80aa6214d8b1d4c6cc116b03cb604c","Imported fixture changed.");
-    using var shape=ShapeExchange.ReadBrep(fixture);Require(shape.IsValid,"Original imported fixture is invalid.");
-    using var before=RepairSnapshot.Create(shape);var topology=shape.GetTopologySummary();
+    using var shape=NativeBrep.Read(fixture);Require(shape.IsValid,"Original imported fixture is invalid.");
+    using var before=TopologySnapshot.Create(shape);var topology=shape.GetTopologySummary();
     using var independent=new global::OCCT.GProp_GProps();
     global::OCCT.BRepGProp.VolumeProperties(shape,independent,true);
     using var independentCenter=independent.CentreOfMass();
@@ -110,7 +110,7 @@ Probe("imported-spline-pcurve-exact-inspection-spans",()=>
         Near(face.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties.Mass,
             reference.Mass(),1e-6*Math.Max(1,reference.Mass()));}}
     finally{foreach(var face in faces)face.Dispose();}
-    using var after=RepairSnapshot.Create(shape);
+    using var after=TopologySnapshot.Create(shape);
     Require(before.Fingerprint==after.Fingerprint&&topology==shape.GetTopologySummary(),"Inspection changed original topology.");
     return new{volume=measured.Properties.Mass,estimatedError=measured.EstimatedRelativeError,
         originalFingerprintPreserved=true,independentMassCentroidInertia=true,faces=faces.Length};
@@ -120,7 +120,7 @@ Probe("imported-moment-cancellation-solid",()=>
     string fixture=Path.Combine(AppContext.BaseDirectory,"Fixtures","minipc3-moment-cancellation-solid.brep");
     Require(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(fixture)))==
         "0ce6c5ed2ceec126a4cb73b69377179130fb51c8761ec75ebd17d7c0dfd74558","Moment fixture changed.");
-    using var shape=ShapeExchange.ReadBrep(fixture);using var before=RepairSnapshot.Create(shape);
+    using var shape=NativeBrep.Read(fixture);using var before=TopologySnapshot.Create(shape);
     var timer=Stopwatch.StartNew();var measured=shape.InspectAdaptiveVolumeProperties(1e-10);
     timer.Stop();Require(timer.Elapsed<TimeSpan.FromSeconds(10),"Original small-solid properties took over ten seconds.");
     // Independent SDK adaptive Gauss (original fixture, 1e-12) and GK mass-only
@@ -134,7 +134,7 @@ Probe("imported-moment-cancellation-solid",()=>
     Near(m.I33,.16079661195522021,1e-8);Near(m.I12,0,1e-8);Near(m.I13,0,1e-8);
     Near(m.I23,-.0052768219160270746,1e-8);Near(m.I21,m.I12,1e-12);Near(m.I31,m.I13,1e-12);Near(m.I32,m.I23,1e-12);
     Require(measured.EstimatedRelativeError<=1e-10,"Moment convergence estimate exceeds tolerance.");
-    using var after=RepairSnapshot.Create(shape);Require(before.Fingerprint==after.Fingerprint,"Moment inspection changed original topology.");
+    using var after=TopologySnapshot.Create(shape);Require(before.Fingerprint==after.Fingerprint,"Moment inspection changed original topology.");
     return new{volume=measured.Properties.Mass,estimatedError=measured.EstimatedRelativeError,
         inspectionMs=timer.Elapsed.TotalMilliseconds,originalFingerprintPreserved=true,independentReference=true};
 });
@@ -149,7 +149,7 @@ Probe("imported-original-"+sample.Name+"-solid",()=>
 {
     string fixture=Path.Combine(AppContext.BaseDirectory,"Fixtures","minipc3-"+sample.Name+"-solid.brep");
     Require(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(fixture)))==sample.Hash,"Original fixture drift.");
-    using var shape=ShapeExchange.ReadBrep(fixture);using var before=RepairSnapshot.Create(shape);
+    using var shape=NativeBrep.Read(fixture);using var before=TopologySnapshot.Create(shape);
     Require(shape.IsValid,"Original detailed fixture invalid.");
     var measured=shape.InspectAdaptiveVolumeProperties(1e-9);
     Near(measured.Properties.Mass,sample.Mass,sample.Mass*1e-9);
@@ -159,7 +159,7 @@ Probe("imported-original-"+sample.Name+"-solid",()=>
     for(int i=0;i<6;i++)Near(tensor[i],sample.Tensor[i],Math.Max(1e-6,Math.Abs(sample.Tensor[i])*1e-7));
     Near(m.I12,m.I21,1e-12);Near(m.I13,m.I31,1e-12);Near(m.I23,m.I32,1e-12);
     Require(measured.EstimatedRelativeError<=1e-9,"Detailed fixture error budget exceeded.");
-    using var after=RepairSnapshot.Create(shape);Require(before.Fingerprint==after.Fingerprint,"Detailed original geometry changed.");
+    using var after=TopologySnapshot.Create(shape);Require(before.Fingerprint==after.Fingerprint,"Detailed original geometry changed.");
     return new{volume=measured.Properties.Mass,estimatedError=measured.EstimatedRelativeError,originalFingerprintPreserved=true,independentMassCenterInertia=true};
 });
 Probe("c0-rational-finite-spline-prism-both-directions",()=>
@@ -197,7 +197,7 @@ Probe("thick-solid-selected-closing-face",()=>
 });
 Probe("face-draft-explicit-neutral-plane-and-programs",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);
     var left=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Maximum.X)<1e-5);var right=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>b.Minimum.X>9.99);
     var p=new FaceDraftProgram(left,.05,new(0,0,1),new(0,0,0),new(0,0,1),DraftPropagation.SelectedFaceOnly);
     var recipe=FaceDraftRecipe.Create(source,[p,p with{Face=right,Angle=.1}]);
@@ -320,7 +320,7 @@ Probe("viewer-view-cube-contract",()=>
 Probe("exact-picked-topology-index",()=>
 {
     using var box=NativePrimitiveFixtures.CreateBox(10,12,15);
-    using var map=RepairSnapshot.Create(box);
+    using var map=TopologySnapshot.Create(box);
     var edges=box.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
     try
     {
@@ -338,7 +338,7 @@ Probe("exact-picked-topology-index",()=>
 Probe("analytic-assembly-datum-contract",()=>
 {
     using var cylinder=NativePrimitiveFixtures.CreateCylinder(7,12);
-    using var map=RepairSnapshot.Create(cylinder);
+    using var map=TopologySnapshot.Create(cylinder);
     var kinds=new HashSet<string>();
     foreach(var item in map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
     {
@@ -374,7 +374,7 @@ Probe("associated-datum-plane-cylinder-cone-owned-values",()=>
     foreach(bool conical in new[]{false,true})
     {
         using var source=conical?NativePrimitiveFixtures.CreateCone(5,2,12):NativePrimitiveFixtures.CreateCylinder(5,12);
-        using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,11,13,0,1,0,Math.PI/3);using var moved=source.Transformed(placement);using var map=RepairSnapshot.Create(moved);
+        using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,11,13,0,1,0,Math.PI/3);using var moved=source.Transformed(placement);using var map=TopologySnapshot.Create(moved);
         var wanted=conical?global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone:global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;
         var analytic=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==wanted;});
         using var selected=map.CopySubshape(analytic.Selection);var surface=selected.GetFaceSurfaceSnapshot();
@@ -469,7 +469,7 @@ foreach(var operation in Enum.GetValues<TopologyBooleanOperation>())Probe("boole
 {
     using var box=NativePrimitiveFixtures.CreateBox(10,20,30);using var tool=NativePrimitiveFixtures.CreateBox(2,22,32);
     using var placed=tool.Transformed(ShapeTransform.CreateTranslation(4,-1,-1));
-    using var source=RepairSnapshot.Create(box);using var cutter=RepairSnapshot.Create(placed);
+    using var source=TopologySnapshot.Create(box);using var cutter=TopologySnapshot.Create(placed);
     using var result=BooleanHistoryModeling.Build(operation,[source,cutter]);
     double expected=operation switch{TopologyBooleanOperation.Cut=>4800,TopologyBooleanOperation.Fuse=>6208,_=>1200};
     source.Dispose();cutter.Dispose();double volume=Volume(result.RequireShape());Near(volume,expected);
@@ -480,14 +480,14 @@ foreach(var operation in Enum.GetValues<TopologyBooleanOperation>())Probe("boole
 });
 Probe("multi-edge-fillet",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);
     using var result=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(Vertical(source,0,0),.5),FilletContourProgram.Constant(Vertical(source,10,12),.5)]).Build(source);
     double volume=Volume(result.RequireShape());Near(volume,1800-2*15*(1-Math.PI/4)*.25);
     Require(result.Contours.Count==2,"Both contours must execute.");return new{volume,contours=result.Contours.Count};
 });
 foreach(bool sampled in new[]{false,true})Probe(sampled?"sampled-radius-fillet":"law-radius-fillet",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);var edge=Vertical(source,0,0);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);var edge=Vertical(source,0,0);
     var program=sampled?FilletContourProgram.Sampled(edge,[new(0,.5),new(.5,1.2),new(1,2)]):
         FilletContourProgram.FromLaw(edge,ScalarLawDefinition.Linear(new(0,1),.5,2));
     var recipe=ContourFilletRecipe.Create(source,[program]);using var simulated=recipe.Simulate(source);using var result=recipe.Build(source);
@@ -496,29 +496,29 @@ foreach(bool sampled in new[]{false,true})Probe(sampled?"sampled-radius-fillet":
 });
 Probe("two-distance-chamfer",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);
     var support=Select(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Maximum.X)<1e-5);
     using var result=ContourChamferRecipe.Create(source,[new(Vertical(source,0,0),support,ChamferDimensions.TwoDistances,1,2)]).Build(source);
     double volume=Volume(result.RequireShape());Near(volume,1785);return new{volume};
 });
 Probe("consecutive-local-features",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);
     using var first=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(Vertical(source,0,0),1)]).Build(source);
-    using var next=RepairSnapshot.Create(first.RequireShape());
+    using var next=TopologySnapshot.Create(first.RequireShape());
     using var second=ContourFilletRecipe.Create(next,[FilletContourProgram.Constant(Vertical(next,10,12),1)]).Build(next);
     first.Dispose();next.Dispose();double volume=Volume(second.RequireShape());Near(volume,1800-2*15*(1-Math.PI/4));
     return new{volume,nonBoxSource=true,relations=second.History.Count};
 });
 Probe("hole",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);
     using var hole=LocalFeatures.Hole(source,new(LocalHoleMode.UntilEnd,new(5,6,-1),new(0,0,1),1,0,17));
     double volume=Volume(hole.RequireShape());Near(volume,1800-15*Math.PI);return new{volume};
 });
 Probe("standard-hole-controlled-modes",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=RepairSnapshot.Create(box);
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var source=TopologySnapshot.Create(box);
     var origin=new GpXyz(5,6,15);var direction=new GpXyz(0,0,-1);
     using var through=LocalFeatures.Hole(source,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(through.RequireShape()),1800-15*Math.PI);
     using var directional=LocalFeatures.Hole(source,new(LocalHoleMode.BetweenBounds,origin,direction,1,First:0,Last:100));Near(Volume(directional.RequireShape()),1800-15*Math.PI);
@@ -528,9 +528,9 @@ Probe("standard-hole-controlled-modes",()=>
     using var blind=LocalFeatures.Hole(source,new(LocalHoleMode.Blind,origin,direction,1,Last:6));Near(Volume(blind.RequireShape()),1800-6*Math.PI);
     using var invalid=LocalFeatures.Hole(source,new(LocalHoleMode.Blind,origin,direction,1,Last:100));Require(!invalid.Diagnostics.AlgorithmDone,"Overdeep blind hole was accepted as through.");
     using var counterbore=LocalFeatures.Hole(source,new(LocalHoleMode.Blind,origin,direction,2,Last:2));
-    using var recessed=RepairSnapshot.Create(counterbore.RequireShape());using var bore=LocalFeatures.Hole(recessed,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(bore.RequireShape()),1800-21*Math.PI);
+    using var recessed=TopologySnapshot.Create(counterbore.RequireShape());using var bore=LocalFeatures.Hole(recessed,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(bore.RequireShape()),1800-21*Math.PI);
     using var cone=NativePrimitiveFixtures.CreateCone(1,3,2);using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,6,13);using var positioned=cone.Transformed(placement);using var head=box.Cut(positioned);
-    using var sunk=RepairSnapshot.Create(head);using var shaft=LocalFeatures.Hole(sunk,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(shaft.RequireShape()),1800-65*Math.PI/3);
+    using var sunk=TopologySnapshot.Create(head);using var shaft=LocalFeatures.Hole(sunk,new(LocalHoleMode.ThroughAll,origin,direction,1));Near(Volume(shaft.RequireShape()),1800-65*Math.PI/3);
     return new{throughVolume=1800-15*Math.PI,blindVolume=1800-6*Math.PI,counterboreVolume=1800-21*Math.PI,countersinkVolume=1800-65*Math.PI/3,overdeepBlindRejected=true};
 });
 Probe("curve-profile-with-hole",()=>
@@ -799,14 +799,14 @@ Probe("brep-validity-is-not-global-interference",()=>
 });
 Probe("copied-native-self-interference",()=>
 {
-    using var a=NativePrimitiveFixtures.CreateBox(2,2,2);using var before=RepairSnapshot.Create(a);
+    using var a=NativePrimitiveFixtures.CreateBox(2,2,2);using var before=TopologySnapshot.Create(a);
     Require(a.GetSelfInterferenceReport().IsClear,"Valid solid rejected by interference check.");
     using var t=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(1,0,0);using var b=a.Transformed(t);using var overlapping=NativeConstructionFixtures.CreateCompound([a,b]);
     var report=overlapping.GetSelfInterferenceReport();
     Require(!report.IsClear&&report.SelfInterferenceFaultCount>0,"Compound overlap was missed.");
     using var crossing=NativeTopologyFixtures.CreatePolygonWire([new(-2,0,0),new(2,0,0),new(0,-2,0),new(0,2,0)]);
     Require(!crossing.GetSelfInterferenceReport().IsClear,"Crossing wire was missed.");
-    using var after=RepairSnapshot.Create(a);Require(before.Fingerprint==after.Fingerprint,"Source modified by check.");
+    using var after=TopologySnapshot.Create(a);Require(before.Fingerprint==after.Fingerprint,"Source modified by check.");
     SelfInterferenceSummary independent;var disposable=NativePrimitiveFixtures.CreateBox(1,1,1);
     try{independent=disposable.GetSelfInterferenceReport();}finally{disposable.Dispose();}
     Require(independent.IsClear,"Copied report lost its lifetime.");
@@ -868,8 +868,8 @@ Probe("exchange-brep-step-iges-stl",()=>
     foreach(string format in new[]{"brep","step","iges","stl"})
     {
         string path=Path.Combine(output,"exchange."+format);
-        _=format switch{"brep"=>ShapeExchange.WriteBrep(box,path),"step"=>ShapeExchange.WriteStep(box,path),"iges"=>ShapeExchange.WriteIges(box,path),_=>ShapeExchange.WriteStl(box,path)};
-        using var loaded=format switch{"brep"=>ShapeExchange.ReadBrep(path),"step"=>ShapeExchange.ReadStep(path),"iges"=>ShapeExchange.ReadIges(path),_=>ShapeExchange.ReadStl(path)};
+        _=format switch{"brep"=>NativeBrep.Write(box,path),"step"=>ShapeExchange.WriteStep(box,path),"iges"=>ShapeExchange.WriteIges(box,path),_=>ShapeExchange.WriteStl(box,path)};
+        using var loaded=format switch{"brep"=>NativeBrep.Read(path),"step"=>ShapeExchange.ReadStep(path),"iges"=>ShapeExchange.ReadIges(path),_=>ShapeExchange.ReadStl(path)};
         Require(loaded.IsValid&&loaded.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)>0,"Unreadable exported geometry.");
         // IGES/STL can return shells; compare bounds, and volume only for solid-preserving formats.
         Near(loaded.GetBoundingBox().SizeX,2,1e-4);if(format is "brep" or "step")Near(Volume(loaded),24);

@@ -5,24 +5,33 @@ namespace Cadoryx.NativeOcct;
 /// <summary>CAD storage/measurement orchestration over real SWIG TopoDS values.</summary>
 public static partial class NativeBrep
 {
-    public static TopoDS_Shape Read(string path)
+    public static TopoDS_Shape Read(string filePath)
     {
-        using var builder=new BRep_Builder();
-        var shape=new TopoDS_Shape();
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        string fullPath = Path.GetFullPath(filePath);
+        if (!File.Exists(fullPath)) throw new FileNotFoundException("The input file does not exist.", fullPath);
+        using var builder = new BRep_Builder();
+        var shape = new TopoDS_Shape();
         try
         {
-            if(!BRepTools.Read(shape,Path.GetFullPath(path),builder)||shape.IsNull())
-                throw new InvalidDataException("OCCT could not read the BRep asset.");
+            if (!BRepTools.Read(shape, fullPath, builder) || shape.IsNull())
+                throw new IOException("OCCT could not read the BRep asset.");
             return shape;
         }
-        catch {shape.Dispose();throw;}
+        catch { shape.Dispose(); throw; }
     }
 
-    public static void Write(TopoDS_Shape shape,string path)
+    public static string Write(TopoDS_Shape shape, string filePath)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        if(!BRepTools.Write(shape,Path.GetFullPath(path)))
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        string fullPath = Path.GetFullPath(filePath);
+        string? directory = Path.GetDirectoryName(fullPath);
+        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+        RequireUsable(shape);
+        if (!BRepTools.Write(shape, fullPath))
             throw new IOException("OCCT could not write the BRep asset.");
+        return fullPath;
     }
 
     public static int CountUnique(TopoDS_Shape shape,TopAbs_ShapeEnum kind)

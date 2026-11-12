@@ -37,7 +37,7 @@ public sealed class IsolatedMetricThreadTests(Xunit.Abstractions.ITestOutputHelp
         double groove=Math.Tau*4.25*((1d/16+3/Math.Sqrt(3))*(9-6.25)-2/(3*Math.Sqrt(3))*(27-15.625));
         Assert.InRange(Math.Abs(hole.Result.VolumeMm3-(1600*12-62.5*Math.PI-groove)),0,.002);
         var doc=f.Session.Snapshot;var body=doc.Bodies[hole.OutputBodyId];
-        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var map=TopologySnapshot.Create(shape);
         var tooth=map.Topology.First(t=>
         {
             if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);

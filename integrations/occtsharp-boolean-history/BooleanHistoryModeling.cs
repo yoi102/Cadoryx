@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using OcctSharp.Interop;
 
 namespace OcctSharp;
@@ -22,7 +23,7 @@ public static class BooleanHistoryModeling
     /// Deleted/unmapped relations have no target. Split and shared targets are retained without choosing one.
     /// Inputs and results may be disposed independently after the call. The default has one base and N tools.</summary>
     public static unsafe LocalFeatureResult Build(TopologyBooleanOperation operation,
-        IReadOnlyList<RepairSnapshot> inputs, int argumentCount = 1)
+        IReadOnlyList<TopologySnapshot> inputs, int argumentCount = 1)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         if (!Enum.IsDefined(operation)) throw new ArgumentOutOfRangeException(nameof(operation));

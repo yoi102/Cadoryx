@@ -1,6 +1,5 @@
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
-using OcctSharp; // Stable mass-property integration remains a separate source migration group.
 using Xunit;
 
 namespace Cadoryx.Tests;

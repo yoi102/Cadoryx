@@ -26,7 +26,7 @@ public sealed class ExactLocalTopologyTests
             await session.ExecuteAsync(new LocalFeatureCommand(TopologyReference.Box(session.Snapshot,box.Id,BoxBoundary.XMin,BoxBoundary.YMin),
                 LocalFeatureOperation.Fillet,1));
             var local=session.Snapshot.Features.Values.Single(f=>f.Recipe is LocalFeatureRecipe);
-            using var shape=OcctGeometryBridge.ReadShape(local.Result,assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(local.Result,assets);using var map=TopologySnapshot.Create(shape);
             var generated=map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Where(t=>
             {
                 using var candidate=map.CopySubshape(t.Selection);
@@ -68,7 +68,7 @@ public sealed class ExactLocalTopologyTests
             Assert.True(session.Snapshot.Features[created.Id].IsStale);
             var changed=session.Snapshot;var refreshed=changed.Features[local.Id];
             using(var currentShape=OcctGeometryBridge.ReadShape(refreshed.Result,assets))
-            using(var currentMap=RepairSnapshot.Create(currentShape))
+            using(var currentMap=TopologySnapshot.Create(currentShape))
             {
                 var reselected=currentMap.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Single(t=>
                 {
@@ -110,7 +110,7 @@ public sealed class ExactLocalTopologyTests
             var origin=TopologyReference.Box(session.Snapshot,box.Id,BoxBoundary.XMax,BoxBoundary.YMax);
             var traced=await kernel.TraceAsync(session.Snapshot,origin,local.Id,assets);
             Assert.Equal(Cadoryx.Kernel.Abstractions.HistoryResolutionStatus.Resolved,traced.Status);
-            using var shape=OcctGeometryBridge.ReadShape(local.Result,assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(local.Result,assets);using var map=TopologySnapshot.Create(shape);
             using var adjacent=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             var edgeInMap=Enumerable.Range(0,adjacent.Items.Count).Single(i=>
                 NativeTopologyEditing.FindTopologyIndex(shape,adjacent.Items[i])==traced.Target!.FullTopologyIndex);

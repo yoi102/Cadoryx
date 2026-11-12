@@ -171,7 +171,7 @@ public sealed class RevolveAxisTests
             await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(2,6,RigidTransform3d.Identity),"Source",part));var source=session.Snapshot.Features.Values.Single();
             async Task<ExactDatumGeometry> Pick()
             {
-                var current=session.Snapshot.Features[source.Id];using var shape=OcctGeometryBridge.ReadShape(current.Result,assets);using var snapshot=RepairSnapshot.Create(shape);
+                var current=session.Snapshot.Features[source.Id];using var shape=OcctGeometryBridge.ReadShape(current.Result,assets);using var snapshot=TopologySnapshot.Create(shape);
                 var item=snapshot.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=snapshot.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
                 return await kernel.ResolveDatumGeometryAsync(session.Snapshot,new(session.Snapshot.Id,current.Id,current.Result.Revision,current.Result.AssetId,snapshot.Fingerprint,item.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion),assets);
             }

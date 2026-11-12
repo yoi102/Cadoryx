@@ -72,7 +72,7 @@ internal static class DrawingHoleTableSmokeRunner
             drawing.HoleTableName.Text="Manufacturing holes";drawing.HoleOriginZ.Text="15";drawing.HoleTableY.Text="85";
             Click(drawing.CreateHoleTableButton);await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().HoleTables.Length==1&&!drawing.IsCalculating);
             var sheet=session.Snapshot.DrawingSheets.Values.Single();var table=sheet.HoleTables[0];drawing.HoleTableList.SelectedIndex=0;
-            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,session.Assets);using var map=RepairSnapshot.Create(shape);var proofs=new List<DrawingTopologyReference>();
+            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,session.Assets);using var map=TopologySnapshot.Create(shape);var proofs=new List<DrawingTopologyReference>();
             var firstPath=session.Snapshot.EnumerateOccurrences().First(o=>o.Path.Slots[0]!=second).Path;
             foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {

@@ -14,16 +14,16 @@ internal static class NativeThreadHistoryProbe
             var(nominal,pitch,pilot,hand)=size;double height=8*pitch;
             using var block=NativePrimitiveFixtures.CreateBox(40,40,height);
             using var frame=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(12,20,height,1,0,0,Math.PI);
-            using var baseMap=RepairSnapshot.Create(block);
+            using var baseMap=TopologySnapshot.Create(block);
             using var bore=NativePrimitiveFixtures.CreateCylinder(pilot/2,height+pitch);
-            using var locatedBore=bore.Transformed(frame);using var boreMap=RepairSnapshot.Create(locatedBore);
+            using var locatedBore=bore.Transformed(frame);using var boreMap=TopologySnapshot.Create(locatedBore);
             using var drilled=finite?BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[baseMap,boreMap]):
                 LocalFeatures.Hole(baseMap,new(LocalHoleMode.ThroughAll,new(12,20,height),new(0,0,-1),pilot/2));
-            using var reopenedPilot=ShapeExchange.ReadBrep(ShapeExchange.WriteBrep(drilled.RequireShape(),Path.Combine(directory,"pilot.brep")));
+            using var reopenedPilot=NativeBrep.Read(NativeBrep.Write(drilled.RequireShape(),Path.Combine(directory,"pilot.brep")));
             using var tool=NativeMetricThreadTool.Build(nominal,pilot,pitch,hand,height+1e-7,out _);
             using var locatedTool=tool.Transformed(frame);
-            using var reopenedTool=ShapeExchange.ReadBrep(ShapeExchange.WriteBrep(locatedTool,Path.Combine(directory,"tool.brep")));
-            using var pilotMap=RepairSnapshot.Create(reopenedPilot);using var toolMap=RepairSnapshot.Create(reopenedTool);
+            using var reopenedTool=NativeBrep.Read(NativeBrep.Write(locatedTool,Path.Combine(directory,"tool.brep")));
+            using var pilotMap=TopologySnapshot.Create(reopenedPilot);using var toolMap=TopologySnapshot.Create(reopenedTool);
             using var result=BooleanHistoryModeling.Build(TopologyBooleanOperation.Cut,[pilotMap,toolMap]);
             var shape=result.RequireShape();
             double before=reopenedPilot.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;

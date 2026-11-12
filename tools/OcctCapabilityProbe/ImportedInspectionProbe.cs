@@ -12,10 +12,10 @@ internal static class ImportedInspectionProbe
         var timer=Stopwatch.StartNew();
         try
         {
-            using var shape=ShapeExchange.ReadBrep(Path.GetFullPath(args[0]));
-            using var before=RepairSnapshot.Create(shape);
+            using var shape=NativeBrep.Read(Path.GetFullPath(args[0]));
+            using var before=TopologySnapshot.Create(shape);
             var measured=shape.InspectAdaptiveVolumeProperties(1e-9);
-            using var after=RepairSnapshot.Create(shape);
+            using var after=TopologySnapshot.Create(shape);
             if(before.Fingerprint!=after.Fingerprint)throw new InvalidOperationException("Inspection changed geometry.");
             File.WriteAllText(args[1],JsonSerializer.Serialize(new {passed=true,measured,elapsedMs=timer.Elapsed.TotalMilliseconds}));
             return 0;

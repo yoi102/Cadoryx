@@ -46,7 +46,7 @@ internal static class SurfaceDataReader
                 ? nativeCoefficients.NativeWeights.Any(weight => weight != 1d)
                 : !definition.Weights.SequenceEqual(nativeCoefficients.NativeWeights)))
             throw new InvalidDataException("The native dense coefficients and exact surface definition disagree.");
-        using var snapshot = RepairSnapshot.Create(face);
+        using var snapshot = TopologySnapshot.Create(face);
         using var ownedFace = snapshot.CopyShape();
         using var direction = new global::OCCT.gp_Dir(rawDirection.X, rawDirection.Y, rawDirection.Z);
         var xyz = (X: direction.X(), Y: direction.Y(), Z: direction.Z());

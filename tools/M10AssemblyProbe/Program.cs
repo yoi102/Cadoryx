@@ -18,7 +18,7 @@ foreach(var occurrence in doc.EnumerateOccurrences().Where(o=>doc.Definitions[o.
     {
         var body=doc.Bodies[id];
         using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         foreach(var item in map.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
         {
             using var subshape=map.CopySubshape(item.Selection);

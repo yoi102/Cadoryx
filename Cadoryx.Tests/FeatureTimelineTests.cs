@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -54,7 +55,7 @@ public sealed class FeatureTimelineTests
         await f.Session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),"Detail",DrawingViewKind.Detail,new(180,100),2,
             parentView:view,detailCenter:new(0,0),detailRadius:10));
         var doc=f.Session.Snapshot;var body=doc.Bodies[f.Cut.OutputBodyId];
-        using(var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets))using(var map=OcctSharp.RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets))using(var map=global::Cadoryx.NativeOcct.TopologySnapshot.Create(shape))
         {
             var source=await f.Kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single(o=>o.DefinitionId==f.Part).Path,
                 body.Id,map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index,map.Fingerprint,f.Assets);

@@ -58,7 +58,7 @@ try
         finally{foreach(var face in topology)face.Dispose();}
         Require(capArea>1e-6,"No limiter cap found.");bool finiteDomainCovered=Math.Abs(capArea-coveredArea)<=Math.Max(1e-7,capArea*1e-9);
         Require(finiteDomainCovered==(kind!="plane-small"),"Actual finite trimmed limiter coverage differs from the contract.");
-        ShapeExchange.WriteBrep(shape,Path.Combine(output,kind+".brep"));
+        NativeBrep.Write(shape,Path.Combine(output,kind+".brep"));
         rows.Add(new{kind,volume,expected,analyticVolumeMatches,capArea,coveredArea,finiteDomainCovered,nativeDone=result.Diagnostics.AlgorithmDone,nativeValid=result.Diagnostics.ShapeIsValid,
             disclosure=kind=="plane-small"?"Negative prerequisite: native Until succeeded but the actual output fails finite limiter coverage and may have the wrong extent; application must reject it.":"Independent analytic volume and finite original limiter coverage both pass."});
     }

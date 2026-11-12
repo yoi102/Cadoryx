@@ -17,17 +17,17 @@ internal static class SolidOffsetProbe
             string name=kind+(distance<0?"-inward":"-outward");var clock=Stopwatch.StartNew();
             try
             {
-                using var source=Create(kind);using var before=RepairSnapshot.Create(source);
+                using var source=Create(kind);using var before=TopologySnapshot.Create(source);
                 using var offset=source.Offset(distance);Validate(offset);
                 double actual=Volume(offset),original=Volume(source),expected=Expected(kind,distance);
                 Require(Math.Abs(actual-expected)<=Math.Max(1e-6,expected*1e-6),"Offset volume differs from independent analytic result.");
                 using var overlap=source.Common(offset);double common=Volume(overlap);
                 Require(Math.Abs(common-Math.Min(original,actual))<=Math.Max(1e-6,original*1e-6),"Offset is not nested in its authored direction.");
                 string brep=Path.Combine(directory,name+".brep"),step=Path.Combine(directory,name+".step");
-                ShapeExchange.WriteBrep(offset,brep);ShapeExchange.WriteStep(offset,step);
+                NativeBrep.Write(offset,brep);ShapeExchange.WriteStep(offset,step);
                 using var reopened=ShapeExchange.ReadStep(step);Validate(reopened);
                 Require(Math.Abs(Volume(reopened)-actual)<=Math.Max(1e-6,actual*1e-6),"STEP offset volume differs.");
-                using var after=RepairSnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Source mutated.");
+                using var after=TopologySnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Source mutated.");
                 results.Add(new{name,passed=true,sourceKind=source.Kind.ToString(),resultKind=offset.Kind.ToString(),distance,original,expected,actual,common,sourceUnchanged=true,step,sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(step))),elapsedMs=clock.ElapsedMilliseconds});
             }
             catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString(),elapsedMs=clock.ElapsedMilliseconds});}
@@ -37,11 +37,11 @@ internal static class SolidOffsetProbe
             string name=kind+"-collapsed";
             try
             {
-                using var source=Create(kind);using var before=RepairSnapshot.Create(source);
+                using var source=Create(kind);using var before=TopologySnapshot.Create(source);
                 bool rejected=false;string? diagnostic=null;
                 try{using var candidate=source.Offset(-20);Validate(candidate);}
                 catch(Exception error) when(error is OcctException or InvalidOperationException){rejected=true;diagnostic=error.Message;}
-                using var after=RepairSnapshot.Create(source);Require(rejected&&before.Fingerprint==after.Fingerprint,"Collapsed offset was not rejected with unchanged source.");
+                using var after=TopologySnapshot.Create(source);Require(rejected&&before.Fingerprint==after.Fingerprint,"Collapsed offset was not rejected with unchanged source.");
                 results.Add(new{name,passed=true,rejected,diagnostic,sourceUnchanged=true});
             }
             catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString()});}

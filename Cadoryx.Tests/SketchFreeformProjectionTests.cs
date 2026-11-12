@@ -37,7 +37,7 @@ public sealed class SketchFreeformProjectionTests
             var plane=new RigidTransform3d(new(1,-3,5),Quaterniond.FromAxisAngle(new Vector3d(1,2,3).Normalized(),.45));
             var evidence=await kernel.ProjectEdgeAsync(session.Snapshot,part,selection,plane,assets);
             await kernel.ConfirmEdgeProjectionAsync(evidence,assets);var geometry=Assert.IsType<SketchFreeformGeometry>(evidence.Curve.Freeform);
-            using(var source=OcctGeometryBridge.ReadShape(evidence.Source,assets))using(var map=RepairSnapshot.Create(source))
+            using(var source=OcctGeometryBridge.ReadShape(evidence.Source,assets))using(var map=TopologySnapshot.Create(source))
             using(var edge=map.CopySubshape(map.Select(selection.FullTopologyIndex)))
             {
                 var copy=FreeformAuthoring.GetCurveDefinition(edge);var range=copy.ParameterRange!.Value;

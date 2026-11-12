@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using System.Text.Json.Nodes;
 using Cadoryx.Commands;
@@ -42,7 +43,7 @@ public sealed class DrawingTemplateLibraryTests
         await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(source));await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(target));
         var view=Guid.NewGuid();await session.ExecuteAsync(TechnicalDrawingCommands.AddView(target.Id,view,"Front",DrawingViewKind.Front,new(80,65),1));
         var body=session.Snapshot.Bodies.Values.Single();var occurrence=session.Snapshot.EnumerateOccurrences().Single();
-        using(var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets))using(var map=TopologySnapshot.Create(shape))
         {
             int index=Enumerable.Range(0,map.Topology.Count).First(i=>map.Topology[i].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             var reference=await new OcctGeometryKernel().ResolveDrawingTopologyAsync(session.Snapshot,occurrence.Path,body.Id,index,map.Fingerprint,assets);

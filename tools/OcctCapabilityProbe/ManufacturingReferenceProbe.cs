@@ -14,10 +14,10 @@ internal static class ManufacturingReferenceProbe
         {
             using var box=NativePrimitiveFixtures.CreateBox(10,20,30);
             using var cylinder=NativePrimitiveFixtures.CreateCylinder(5,20);
-            using var imported=ShapeExchange.ReadBrep(Path.Combine(AppContext.BaseDirectory,"Fixtures","minipc3-difficult-trim-solid.brep"));
+            using var imported=NativeBrep.Read(Path.Combine(AppContext.BaseDirectory,"Fixtures","minipc3-difficult-trim-solid.brep"));
             foreach(var (name,shape) in new[]{("box",box),("cylinder",cylinder),("imported-freeform",imported)})
             {
-                using var before=RepairSnapshot.Create(shape);int faces=0,edges=0,freeform=0;
+                using var before=TopologySnapshot.Create(shape);int faces=0,edges=0,freeform=0;
                 foreach(var item in before.Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
                 {
                     using var selected=before.CopySubshape(item.Selection);
@@ -45,7 +45,7 @@ internal static class ManufacturingReferenceProbe
                     if(item.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE){faces++;if(selected.GetFaceSurfaceSnapshot().SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_BSplineSurface or global::OCCT.GeomAbs_SurfaceType.GeomAbs_BezierSurface)freeform++;}
                     else edges++;
                 }
-                using var after=RepairSnapshot.Create(shape);
+                using var after=TopologySnapshot.Create(shape);
                 if(before.Fingerprint!=after.Fingerprint)throw new InvalidOperationException("Attachment extraction modified the original BRep.");
                 if(name=="imported-freeform"&&freeform==0)throw new InvalidOperationException("Fixture has no freeform face.");
                 results.Add(new{name,faces,edges,freeform,unchangedFingerprint=before.Fingerprint});

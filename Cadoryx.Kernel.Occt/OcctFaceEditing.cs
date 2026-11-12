@@ -19,7 +19,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
         return await Run(()=>
         {
             using var shape=OcctGeometryBridge.ReadShape(snapshot.Features[face.FeatureId].Result,assets);using var solid=CopyOffsetSolid(shape,token);
-            using var map=RepairSnapshot.Create(shape);ConfirmFaceFeatureMap(map,[face]);var members=shape.GetFaces();
+            using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,[face]);var members=shape.GetFaces();
             try{return NativePlanarNormal(ExactFaceMember(shape,members,face.FullTopologyIndex));}finally{foreach(var member in members)member.Dispose();}
         },token).ConfigureAwait(false);
     }
@@ -29,7 +29,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
         return Run(()=>
         {
             using var shape=OcctGeometryBridge.ReadShape(FaceFeatureRecipes.Source(recipe),assets);using var accepted=CopyOffsetSolid(shape,token);
-            using var map=RepairSnapshot.Create(shape);ConfirmFaceFeatureMap(map,FaceFeatureRecipes.Faces(recipe));var members=shape.GetFaces();
+            using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,FaceFeatureRecipes.Faces(recipe));var members=shape.GetFaces();
             try
             {
                 foreach(var face in FaceFeatureRecipes.Faces(recipe))_=ExactFaceMember(shape,members,face.FullTopologyIndex);
@@ -56,11 +56,11 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
     private GeometryResult EvaluatePlanarPushPull(PlanarPushPullRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(shape,token);
-        using var source=RepairSnapshot.Create(shape);ConfirmFaceFeatureMap(source,[recipe.Face]);var members=shape.GetFaces();
+        using var source=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(source,[recipe.Face]);var members=shape.GetFaces();
         try
         {
             var face=ExactFaceMember(shape,members,recipe.Face.FullTopologyIndex);ConfirmPlanarNormal(NativePlanarNormal(face),recipe.OutwardNormal);
-            var d=recipe.OutwardNormal*recipe.Distance;using var vector=new global::OCCT.gp_Vec(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
+            var d=recipe.OutwardNormal*recipe.Distance;using var vector=new global::OCCT.gp_Vec(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=TopologySnapshot.Create(prism);
             var built=BooleanHistoryModeling.Build(recipe.Distance>0?TopologyBooleanOperation.Fuse:TopologyBooleanOperation.Cut,[source,tool]);
             try
             {
@@ -68,7 +68,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
                 using var overlapShape=shape.Common(valid);double overlap=AuthoringMeasure(overlapShape,MassPropertyKind.Volume),epsilon=Math.Max(1e-6,before*1e-7);
                 if(recipe.Distance>0?(after-before<=epsilon||Math.Abs(overlap-before)>epsilon):(before-after<=epsilon||Math.Abs(overlap-after)>epsilon))
                     throw new CadValidationException("Face push/pull did not change material in its authored direction or returned disconnected material.");
-                using(var unchanged=RepairSnapshot.Create(shape))if(unchanged.Fingerprint!=source.Fingerprint)throw new CadValidationException("Native face push/pull mutated its source representation.");
+                using(var unchanged=TopologySnapshot.Create(shape))if(unchanged.Fingerprint!=source.Fingerprint)throw new CadValidationException("Native face push/pull mutated its source representation.");
                 return FinishLocal(recipe.Source,source,built,assets,token,[tool]);
             }
             catch{built.Dispose();throw;}
@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
     }
     private GeometryResult EvaluateDefeature(DefeatureRecipe recipe,IAssetStore assets,CancellationToken token)
     {
-        using var source=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(source,token);using var map=RepairSnapshot.Create(source);
+        using var source=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(source,token);using var map=TopologySnapshot.Create(source);
         ConfirmFaceFeatureMap(map,recipe.Faces);var members=source.GetFaces();
         try
         {
@@ -93,9 +93,9 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
                 if(rows.Length==0||rows.Any(row=>row.Kind!=LocalFeatureHistoryKind.Deleted||row.Shape is not null||row.ResultTopologyIndex is not null))
                     throw new CadValidationException("Native full-subshape history did not confirm removal of every selected face; partial and no-op results are rejected.");
             }
-            using var valid=CopyOffsetSolid(built.RequireShape(),token);using var final=RepairSnapshot.Create(valid);
+            using var valid=CopyOffsetSolid(built.RequireShape(),token);using var final=TopologySnapshot.Create(valid);
             if(final.Fingerprint==map.Fingerprint)throw new CadValidationException("Face removal produced no verified geometric change.");
-            using(var unchanged=RepairSnapshot.Create(source))if(unchanged.Fingerprint!=map.Fingerprint)throw new CadValidationException("Native face removal mutated its source representation.");
+            using(var unchanged=TopologySnapshot.Create(source))if(unchanged.Fingerprint!=map.Fingerprint)throw new CadValidationException("Native face removal mutated its source representation.");
             return FinishLocal(recipe.Source,map,built,assets,token,defeatureEvidence:new(removed));
         }
         finally{foreach(var member in members)member.Dispose();}

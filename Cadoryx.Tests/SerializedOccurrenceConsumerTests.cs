@@ -205,7 +205,7 @@ public sealed class SerializedOccurrenceConsumerTests
     private static ExactTopologySelection Pick(DocumentSnapshot snapshot,IAssetStore assets,HistoryShapeKind kind,Func<Shape,bool> predicate)
     {
         var feature=Assert.Single(snapshot.Features.Values);using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         var item=Assert.Single(map.Topology,t=>
         {
             if(t.Kind!=(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))return false;

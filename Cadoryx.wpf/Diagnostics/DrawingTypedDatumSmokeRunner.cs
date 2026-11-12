@@ -61,7 +61,7 @@ internal static class DrawingTypedDatumSmokeRunner
             drawing.ViewList.SelectedIndex=0;drawing.InspectorTabs.SelectedIndex=3;
             async Task Pick(BodyId bodyId,bool cylinder=true)
             {
-                var doc=session.Snapshot;var body=doc.Bodies[bodyId];using var shape=OcctGeometryBridge.ReadShape(body.Geometry,session.Assets);using var map=RepairSnapshot.Create(shape);
+                var doc=session.Snapshot;var body=doc.Bodies[bodyId];using var shape=OcctGeometryBridge.ReadShape(body.Geometry,session.Assets);using var map=TopologySnapshot.Create(shape);
                 var selected=map.Topology.First(t=>
                 {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==(cylinder?global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder:global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane);});
                 drawing.PickAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));

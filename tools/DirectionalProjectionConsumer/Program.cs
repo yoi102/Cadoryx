@@ -20,16 +20,16 @@ foreach(bool oblique in new[]{false,true})
     var definition=spline?FreeformCurveDefinition.BSpline(poles,[0,1],[4,4],3,weights:weights,parameterRange:range):
         FreeformCurveDefinition.Bezier(poles,weights,range);
     using var source=FreeformAuthoring.CreateCurve(definition);
-    using var before=RepairSnapshot.Create(source);
+    using var before=TopologySnapshot.Create(source);
     var plane=new Axis3(new(0,0,0),new(0,0,1),new(1,0,0),new(0,1,0));
     var direction=oblique?new Direction3d(.2,.1,1):new Direction3d(0,0,1);
     var result=Existing88DirectionalSplineExample.ProjectSingleOriginalSplineEdge(source,plane,direction,0,0,false);
     using var projected=result.ProjectedEdge;
     if(!result.OriginalParametersRetained||result.EntireBoundaryOccurrenceSetProven)
         throw new InvalidOperationException("Single-edge evidence must retain parameters without claiming whole-face coverage.");
-    using var after=RepairSnapshot.Create(source);
+    using var after=TopologySnapshot.Create(source);
     if(before.Fingerprint!=after.Fingerprint)throw new InvalidOperationException("Original edge changed.");
-    using var observed=RepairSnapshot.Create(projected);
+    using var observed=TopologySnapshot.Create(projected);
     var projectedRange=projected.GetEdgeCurveSnapshot();
     if(BitConverter.DoubleToInt64Bits(projectedRange.FirstParameter)!=BitConverter.DoubleToInt64Bits(result.OriginalRange.FirstParameter)||
        BitConverter.DoubleToInt64Bits(projectedRange.LastParameter)!=BitConverter.DoubleToInt64Bits(result.OriginalRange.LastParameter))

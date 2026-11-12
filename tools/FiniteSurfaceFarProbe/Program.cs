@@ -52,8 +52,8 @@ foreach(string scenario in new[]{"raw-full-near","clip-full-near","clip-full-far
             SurfaceModeling.CreateAnalyticFace(AnalyticSurfaceKind.Cylinder,new(new(5,0,18),new(1,0,0),new(0,0,-1)),
                 new(farOnly?Math.PI:0,nearOnly?Math.PI:Math.Tau,0,10),6);
         using var stop=localStop.Transformed(transform);
-        ShapeExchange.WriteBrep(basis,Path.Combine(folder,"source-before.brep"));
-        ShapeExchange.WriteBrep(stop,Path.Combine(folder,"stop-before.brep"));
+        NativeBrep.Write(basis,Path.Combine(folder,"source-before.brep"));
+        NativeBrep.Write(stop,Path.Combine(folder,"stop-before.brep"));
         try
         {
             // The fixture's exact analytic equatorial plane is local Z=18.
@@ -67,7 +67,7 @@ foreach(string scenario in new[]{"raw-full-near","clip-full-near","clip-full-far
             // representations even when the intersection has no material.
             // Isolate both construction and coverage operations with the existing
             // exact geometry/topology copier; neither copy supplies user identity.
-            using var selectedStopSnapshot=RepairSnapshot.Create(stop);
+            using var selectedStopSnapshot=TopologySnapshot.Create(stop);
             using var branchStop=selectedStopSnapshot.CopyShape();
             using var coverageStop=selectedStopSnapshot.CopyShape();
             using var effective=clip?branchStop.Common(box):branchStop.Clone();
@@ -125,15 +125,15 @@ foreach(string scenario in new[]{"raw-full-near","clip-full-near","clip-full-far
             Require(shape.GetValidationReport(true,true).IsValid&&shape.GetSelfInterferenceReport().IsClear,"Exact solid validation failed.");
             int expectedDeltaSolids=material=="island"?2:1;
             Require(delta.GetTopologySummary().UniqueCounts.SolidCount==expectedDeltaSolids,"Complete profile material components changed.");
-            ShapeExchange.WriteBrep(shape,Path.Combine(folder,"result.brep"));
+            NativeBrep.Write(shape,Path.Combine(folder,"result.brep"));
             rows.Add(new{name,material,passed=true,negative=false,volume,expected,volumeError,volumeTolerance,expectedDeltaSolids,
                 startArea,expectedStart,startAreaTolerance,capArea,expectedCap,capAreaError,capAreaTolerance,effectiveArea,buildStarted=true});
         }
         catch(Exception error){failures++;rows.Add(new{name,passed=false,error=error.ToString()});}
         finally
         {
-            ShapeExchange.WriteBrep(basis,Path.Combine(folder,"source-after.brep"));
-            ShapeExchange.WriteBrep(stop,Path.Combine(folder,"stop-after.brep"));
+            NativeBrep.Write(basis,Path.Combine(folder,"source-after.brep"));
+            NativeBrep.Write(stop,Path.Combine(folder,"stop-after.brep"));
             File.WriteAllText(Path.Combine(output,"partial-result.json"),JsonSerializer.Serialize(new
             {planned=90,actual=rows.Count,failures,complete=false,rows},new JsonSerializerOptions{WriteIndented=true}));
             Require(Hash(Path.Combine(folder,"source-before.brep"))==Hash(Path.Combine(folder,"source-after.brep")),"Source representation mutated.");

@@ -207,7 +207,7 @@ public sealed class RepetitionStyleTests
     [Fact] public async Task DrawingStopsAtMultipleCopiesAndAnExplicitCopyAttachmentContinuesThroughFilletThenFreezesOnResize()
     {
         await using var f=new Fixture();using var files=new TestFiles();
-        using var sourceShape=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets);using var sourceMap=RepairSnapshot.Create(sourceShape);
+        using var sourceShape=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets);using var sourceMap=TopologySnapshot.Create(sourceShape);
         ExactTopologySelection Pick(HistoryShapeKind kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
         {
             var slots=sourceMap.Topology.Where(t=>t.Kind==(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE));

@@ -13,14 +13,14 @@ public sealed partial class OcctGeometryKernel
     private static double FiniteSurfaceUncoveredBoundary(Shape face,
         IReadOnlyList<Shape> permitted,double budget,CancellationToken token)
     {
-        using var snapshot=RepairSnapshot.Create(face);
+        using var snapshot=TopologySnapshot.Create(face);
         Shape remainder=snapshot.CopyShape();
         try
         {
             foreach(var domain in permitted)
             {
                 token.ThrowIfCancellationRequested();
-                using var domainSnapshot=RepairSnapshot.Create(domain);
+                using var domainSnapshot=TopologySnapshot.Create(domain);
                 using var independentDomain=domainSnapshot.CopyShape();
                 var next=remainder.Cut(independentDomain);
                 remainder.Dispose();remainder=next;

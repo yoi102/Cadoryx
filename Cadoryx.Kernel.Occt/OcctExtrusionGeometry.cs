@@ -16,7 +16,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             foreach(var body in document.Bodies.Values)
             {
                 if(body.Producer is not {} id||!document.Features.TryGetValue(id,out var feature)||feature.IsStale||feature.IsSuppressed)continue;
-                using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
+                using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=TopologySnapshot.Create(shape);
                 foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     token.ThrowIfCancellationRequested();using var face=map.CopySubshape(item.Selection);
@@ -35,7 +35,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
         using var source=sourceOverride?.Clone()??(options.Source is {} input?OcctGeometryBridge.ReadShape(input,assets):null);
         if(source is not null)
         {
-            using var map=RepairSnapshot.Create(source);
+            using var map=TopologySnapshot.Create(source);
             if(map.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)
                 throw new CadValidationException("Select exactly one solid target for extrusion.");
         }
@@ -45,7 +45,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
         if(options.LimitFace is {} selection)
         {
             using var shape=OcctGeometryBridge.ReadShape(options.LimitGeometry!,assets);
-            using var map=RepairSnapshot.Create(shape);
+            using var map=TopologySnapshot.Create(shape);
             if(selection.AdapterVersion!=HistoryAdapterVersion||selection.Fingerprint!=map.Fingerprint||
                 selection.FullTopologyIndex>=map.Topology.Count||map.Topology[selection.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
                 throw new CadValidationException("The selected limit face changed. Reselect it explicitly.");
@@ -107,7 +107,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             }
             token.ThrowIfCancellationRequested();var effective=clipped??tool;
             using var result=options.Operation switch{ExtrusionOperation.Fuse=>source!.Fuse(effective),ExtrusionOperation.Cut=>source!.Cut(effective),_=>effective.Clone()};
-            using var check=RepairSnapshot.Create(result);
+            using var check=TopologySnapshot.Create(result);
             if(check.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))throw new CadValidationException("Extrusion must leave valid solid material.");
             double after=result.InspectVolumeProperties().Mass;
             if(source is not null)

@@ -13,7 +13,7 @@ public sealed partial class OcctGeometryKernel
         FiniteSurfaceBranchProof? proof,ExtrusionSurfaceBranch requested,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        using var snapshot=RepairSnapshot.Create(selectedStop);
+        using var snapshot=TopologySnapshot.Create(selectedStop);
         using var independent=snapshot.CopyShape();
         if(proof is null)return independent.Clone();
         var bounds=SurfaceFrameBounds(independent,proof.Frame);

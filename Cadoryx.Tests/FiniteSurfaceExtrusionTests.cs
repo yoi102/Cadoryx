@@ -100,7 +100,7 @@ public sealed partial class FiniteSurfaceExtrusionTests
     }
     internal static ExactTopologySelection Pick(DocumentSnapshot doc,FeatureId id,IAssetStore assets,Func<Shape,bool> predicate)
     {
-        var feature=doc.Features[id];using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
+        var feature=doc.Features[id];using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
         var faces=shape.GetFaces();
         try
         {

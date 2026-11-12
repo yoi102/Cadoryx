@@ -12,7 +12,7 @@ internal static class PlanarSizeFeatureProbe
     private static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
     private static int[] Caps(Shape shape,NativePlanarSizeInspector.Point axis)
     {
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         return map.Topology.Where(t=>
         {
             if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
@@ -28,7 +28,7 @@ internal static class PlanarSizeFeatureProbe
     }
     private static int[] SlotWalls(Shape shape,NativePlanarSizeInspector.Point direction)
     {
-        using var map=RepairSnapshot.Create(shape);
+        using var map=TopologySnapshot.Create(shape);
         var faces=new List<(int Id,double Position)>();
         foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
@@ -75,12 +75,12 @@ internal static class PlanarSizeFeatureProbe
                     double c=rotated?Math.Cos(.6):1,s=rotated?Math.Sin(.6):0;
                     var axis=new NativePlanarSizeInspector.Point(2*s/Math.Sqrt(14)+3*(1-c)/14,-s/Math.Sqrt(14)+6*(1-c)/14,c+9*(1-c)/14);
                     var caps=Caps(shape,axis);Require(caps.Length==2,"Fixture does not identify exactly two caps.");
-                    using var before=RepairSnapshot.Create(shape);var evidence=NativePlanarSizeInspector.InspectPrism(shape,caps[0],caps[1]);
+                    using var before=TopologySnapshot.Create(shape);var evidence=NativePlanarSizeInspector.InspectPrism(shape,caps[0],caps[1]);
                     Require(Math.Abs(evidence.Width-4)<1e-6,"Original prism thickness differs from its fixture.");
                     var reverse=NativePlanarSizeInspector.InspectPrism(shape,caps[1],caps[0]);
                     Require(Math.Abs(reverse.Width-evidence.Width)<1e-6&&reverse.Direction.Dot(evidence.Direction)<-1+1e-10,
                         "Reversing the two explicit selections changed the proven thickness.");
-                    using var after=RepairSnapshot.Create(shape);Require(before.Fingerprint==after.Fingerprint,"Size inspection changed the original shape.");
+                    using var after=TopologySnapshot.Create(shape);Require(before.Fingerprint==after.Fingerprint,"Size inspection changed the original shape.");
                     results.Add(new{name,passed=true,width=evidence.Width,faces=evidence.Faces.Length,capEdges=evidence.FirstEdges.Length,
                         connectingEdges=evidence.ConnectingEdges.Length,evidence,originalFingerprint=before.Fingerprint,sourceUnchanged=true});
                 }
@@ -92,12 +92,12 @@ internal static class PlanarSizeFeatureProbe
                 Shape shape;if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(moved,step);shape=ShapeExchange.ReadStep(step);}else shape=moved.Clone();
                 using(shape)
                 {
-                    var walls=SlotWalls(shape,Rotate(new(1,0,0),rotated));using var before=RepairSnapshot.Create(shape);
+                    var walls=SlotWalls(shape,Rotate(new(1,0,0),rotated));using var before=TopologySnapshot.Create(shape);
                     var evidence=NativePlanarSizeInspector.InspectInternalWidth(shape,walls[0],walls[1]);
                     var reverse=NativePlanarSizeInspector.InspectInternalWidth(shape,walls[1],walls[0]);
                     Require(evidence.Internal&&Math.Abs(evidence.Width-6)<1e-6&&Math.Abs(reverse.Width-6)<1e-6&&
                         evidence.Direction.Dot(reverse.Direction)<-1+1e-10,"Reversed complete slot proof differs from the fixture.");
-                    using var after=RepairSnapshot.Create(shape);Require(before.Fingerprint==after.Fingerprint,"Slot inspection changed the source.");
+                    using var after=TopologySnapshot.Create(shape);Require(before.Fingerprint==after.Fingerprint,"Slot inspection changed the source.");
                     results.Add(new{name,passed=true,width=evidence.Width,evidence,sourceUnchanged=true});
                 }
             }
@@ -118,7 +118,7 @@ internal static class PlanarSizeFeatureProbe
                 Require(rejected,"Mismatched complete finite wall domains were accepted.");results.Add(new{name="internal-mismatched-domains",passed=true,rejected=true});
             }
             using(var box=NativePrimitiveFixtures.CreateBox(20,12,4))
-            using(var map=RepairSnapshot.Create(box))
+            using(var map=TopologySnapshot.Create(box))
             {
                 var caps=Caps(box,new(0,0,1));var side=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&!caps.Contains(t.Selection.Index)).Selection.Index;
                 foreach(var sample in new[]{(Name:"same-face",First:caps[0],Second:caps[0]),(Name:"nonparallel",First:caps[0],Second:side),

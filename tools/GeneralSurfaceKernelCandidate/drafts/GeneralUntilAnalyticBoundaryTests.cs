@@ -24,7 +24,7 @@ public sealed class GeneralUntilAnalyticBoundaryTests
     {
         string fixture = ExchangeFixtureTests.Fixture(spline
             ? "d8-bspline-plane-line-boundary.brep" : "d8-bezier-plane-line-boundary.brep");
-        using var source = ShapeExchange.ReadBrep(fixture);
+        using var source = NativeBrep.Read(fixture);
         Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE, source.Kind);
         var expectedKind = spline ? global::OCCT.GeomAbs_SurfaceType.GeomAbs_BSplineSurface : global::OCCT.GeomAbs_SurfaceType.GeomAbs_BezierSurface;
         var original = FreeformAuthoring.InspectOriginalSurfaceRepresentation(source);
@@ -59,7 +59,7 @@ public sealed class GeneralUntilAnalyticBoundaryTests
             var limit = Assert.Single(inventory, l => l.Selection.FeatureId == limiter.Id);
             Assert.Equal(ExtrusionSurfaceKind.General, limit.Kind);
             using var beforeSource = OcctGeometryBridge.ReadShape(limiter.Result, assets);
-            using var beforeSourceMap = RepairSnapshot.Create(beforeSource);
+            using var beforeSourceMap = TopologySnapshot.Create(beforeSource);
             var recipe = new ExtrudeRecipe(new SketchProfile([new(.2, .2), new(.8, .2), new(.8, .8), new(.2, .8)]), 0,
                 RigidTransform3d.Translate(0, 0, 5), new(Termination: ExtrusionTermination.FiniteSurface,
                     LimitFace: limit.Selection, LimitGeometry: limit.Geometry, SurfaceBranch: ExtrusionSurfaceBranch.Near));
@@ -73,7 +73,7 @@ public sealed class GeneralUntilAnalyticBoundaryTests
             Assert.Equal(target, after.Bodies[target.Id]);
             Assert.Equal(limiter.Result, after.Features[limiter.Id].Result);
             using var afterSource = OcctGeometryBridge.ReadShape(after.Features[limiter.Id].Result, assets);
-            using var afterSourceMap = RepairSnapshot.Create(afterSource);
+            using var afterSourceMap = TopologySnapshot.Create(afterSource);
             Assert.Equal(beforeSourceMap.Fingerprint, afterSourceMap.Fingerprint);
             await session.UndoAsync(); Assert.Same(before, session.Snapshot);
             await session.RedoAsync(); Assert.Same(after, session.Snapshot);

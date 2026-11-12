@@ -23,7 +23,7 @@ public sealed class ExtendedDatumTests
         DatumBook.Empty with{Planes=(planes??[]).ToImmutableDictionary(p=>p.Id),Axes=(axes??[]).ToImmutableDictionary(a=>a.Id),Points=(points??[]).ToImmutableDictionary(p=>p.Id)};
     private static ExactTopologySelection Pick(DocumentSnapshot doc,FeatureDefinition feature,IAssetStore assets,Func<Shape,bool> wanted,HistoryShapeKind kind=HistoryShapeKind.Face)
     {
-        using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
         var selected=map.Topology.Single(t=>
         {if(t.Kind!=(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))return false;using var sub=map.CopySubshape(t.Selection);return wanted(sub);});
         return new(doc.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,selected.Selection.Index,kind,OcctGeometryKernel.HistoryAdapterVersion);

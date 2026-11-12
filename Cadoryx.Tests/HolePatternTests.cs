@@ -28,7 +28,7 @@ public sealed class HolePatternTests
         var pattern=after.Features.Values.Single(p=>p.Recipe is HolePatternRecipe);var body=Assert.Single(after.Bodies.Values);
         Assert.Equal(4500-layout.Count*removal,body.Geometry.VolumeMm3,5);Assert.Equal(pattern.OutputBodyId,body.Id);
         using(var shape=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets))
-        using(var map=RepairSnapshot.Create(shape))
+        using(var map=TopologySnapshot.Create(shape))
         {
             Assert.Single(map.Topology,t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);Assert.True(shape.GetValidationReport(true,true).IsValid);
             Assert.True(shape.GetSelfInterferenceReport().IsClear);

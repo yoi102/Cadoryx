@@ -39,7 +39,7 @@ public sealed class GeneralFiniteSurfaceProductTests
         var target=session.Snapshot.Bodies.Values.Single();
         var sourceFeature=session.Snapshot.Features[target.Producer!.Value];
         using var source=OcctGeometryBridge.ReadShape(target.Geometry,assets);
-        using var sourceMap=RepairSnapshot.Create(source);
+        using var sourceMap=TopologySnapshot.Create(source);
         var sourceFaces=source.GetFaces();
         ExactTopologySelection support;
         try

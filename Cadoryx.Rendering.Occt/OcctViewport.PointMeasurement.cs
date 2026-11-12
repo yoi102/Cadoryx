@@ -25,7 +25,7 @@ public sealed partial class OcctViewport
         if(measurementFace is {} cached&&ReferenceEquals(cached.Entry,entry)&&measurementDetection is {} detection&&detection.Shape.IsSame(picked))return cached;
         ClearMeasurementFace();
         var binding=entry.Geometry.GetBindingShape();
-        using var map=RepairSnapshot.Create(binding);
+        using var map=TopologySnapshot.Create(binding);
         int index=NativeTopologyEditing.FindTopologyIndex(binding,picked);
         if(index<0)index=NativeTopologyEditing.FindTopologyPartnerIndex(binding,picked);
         if(index<0||index>=map.Topology.Count||map.Topology[index].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)

@@ -102,7 +102,7 @@ public sealed class FaceFeatureEditorTests
         public async Task Initialize(){await Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Box"));await Refresh();}
         public Task Refresh()
         {
-            Source=Session.Snapshot.Features.Values.Single(f=>f.Recipe is BoxRecipe);using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=RepairSnapshot.Create(shape);
+            Source=Session.Snapshot.Features.Values.Single(f=>f.Recipe is BoxRecipe);using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=TopologySnapshot.Create(shape);
             ExactTopologySelection Pick(Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
             {
                 var row=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return predicate(face.GetBoundingBox());});

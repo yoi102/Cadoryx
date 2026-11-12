@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
@@ -5,8 +6,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
-using RepairSnapshot=OcctSharp.RepairSnapshot;
-using global::OCCT.TopAbs_ShapeEnum=global::OCCT.TopAbs_ShapeEnum;
+using TopologySnapshot=global::Cadoryx.NativeOcct.TopologySnapshot;
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -70,7 +70,7 @@ public sealed class AssemblySolveEditorTests
             var body=Session.Snapshot.Bodies.Values.Single();var first=Session.Snapshot.EnumerateOccurrences().Single().Path;
             var slot=ComponentSlotId.New();await Session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(new(Session.Snapshot.Id,[]),body.PartId,slot,"Second",RigidTransform3d.Translate(8,0,0)));
             var second=new OccurrencePath(Session.Snapshot.Id,[slot]);
-            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);using var map=TopologySnapshot.Create(shape);
             var index=map.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection.Index;
             var a=await Kernel.ResolveAssemblyDatumAsync(Session.Snapshot,first,body.Id,index,map.Fingerprint,Assets);
             var b=await Kernel.ResolveAssemblyDatumAsync(Session.Snapshot,second,body.Id,index,map.Fingerprint,Assets);

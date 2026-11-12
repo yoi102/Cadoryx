@@ -14,7 +14,7 @@ internal static class TrimChecks
                 ? FreeformSurfaceDefinition.BSpline(3, 3, poles, [0, 1], [3, 3], [0, 1], [3, 3], 2, 2)
                 : FreeformSurfaceDefinition.Bezier(3, 3, poles);
             using var basis = FreeformAuthoring.CreateSurfaceFace(definition, 1e-7);
-            using var before = RepairSnapshot.Create(basis);
+            using var before = TopologySnapshot.Create(basis);
             var profile = SketchProfile2d.Create(Rectangle(.1, .9), [Rectangle(.4, .6)], 1e-7);
             using var trimmed = SurfaceModeling.CreateTrimmedFace(basis, profile, 1e-7);
             var loops = SurfaceModeling.GetBoundaryLoops(trimmed, 1e-7);
@@ -27,7 +27,7 @@ internal static class TrimChecks
                     SurfaceDomainState.Outside, SurfaceDomainState.Boundary }) ||
                 !trimmed.GetValidationReport(true, true).IsValid)
                 throw new InvalidOperationException("Original complete trim loops or native classification differ.");
-            using var after = RepairSnapshot.Create(basis);
+            using var after = TopologySnapshot.Create(basis);
             if (before.Fingerprint != after.Fingerprint) throw new InvalidOperationException("Trim modified source.");
             rows.Add(new { spline, loops, states, sourceUnchanged = true,
                 allBoundaryDefinitionsExact = true, finiteProfileCoverageProved = false });

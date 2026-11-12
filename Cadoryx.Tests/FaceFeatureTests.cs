@@ -137,7 +137,7 @@ public sealed class FaceFeatureTests
     {
         await using var f=new Fixture();await f.Session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,20,RigidTransform3d.Identity),"Cylinder"));f.Source=f.Session.Snapshot.Features.Values.Single();
         ExactTopologySelection selected;
-        using(var shape=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets))using(var map=TopologySnapshot.Create(shape))
         {
             var item=map.Topology.Single(t=>
             {
@@ -172,7 +172,7 @@ public sealed class FaceFeatureTests
     {
         await using var f=new Fixture();await f.Initialize();GeometryRecipe recipe=draft?f.Draft():f.Shell();await f.Session.ExecuteAsync(new AddFaceFeatureCommand(f.Source.OutputBodyId,recipe,"Face feature"));
         var feature=f.Session.Snapshot.Features.Values.Single(p=>p.Id!=f.Source.Id);ExactTopologySelection selected;
-        using(var shape=OcctGeometryBridge.ReadShape(feature.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(feature.Result,f.Assets))using(var map=TopologySnapshot.Create(shape))
         {
             var item=map.Topology.Single(t=>
             {
@@ -215,7 +215,7 @@ public sealed class FaceFeatureTests
         public async Task Initialize(){await Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Box"));Source=Session.Snapshot.Features.Values.Single();await Pick();}
         public Task Pick()
         {
-            using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=TopologySnapshot.Create(shape);
             ExactTopologySelection Choose(Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
             {
                 var item=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return predicate(face.GetBoundingBox());});

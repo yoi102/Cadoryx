@@ -9,17 +9,17 @@ internal static class ManufacturingHoleCompositionProbe
     internal static IReadOnlyList<object> Verify(string output)
     {
         var results=new List<object>();
-        using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var snapshot=RepairSnapshot.Create(box);
+        using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var snapshot=TopologySnapshot.Create(box);
         var origin=new GpXyz(5,6,15);var axis=new GpXyz(0,0,-1);
         using var through=LocalFeatures.Hole(snapshot,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var blind=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         using var counter=LocalFeatures.Hole(snapshot,new(LocalHoleMode.Blind,origin,axis,2,Last:2));
-        using var head=RepairSnapshot.Create(counter.RequireShape());
+        using var head=TopologySnapshot.Create(counter.RequireShape());
         using var counterThrough=LocalFeatures.Hole(head,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var counterBlind=LocalFeatures.Hole(head,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         using var cone=NativePrimitiveFixtures.CreateCone(2,1,1);
         using var rotation=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,6,15,1,0,0,Math.PI);
-        using var tool=cone.Transformed(rotation);using var sink=box.Cut(tool);using var sinkMap=RepairSnapshot.Create(sink);
+        using var tool=cone.Transformed(rotation);using var sink=box.Cut(tool);using var sinkMap=TopologySnapshot.Create(sink);
         using var sinkThrough=LocalFeatures.Hole(sinkMap,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var sinkBlind=LocalFeatures.Hole(sinkMap,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
         void Verify(string name,Shape shape,bool through,int recess,double depth)
@@ -45,12 +45,12 @@ internal static class ManufacturingHoleCompositionProbe
         void Reject(string name,Shape shape)
         {if(InspectAll(shape,out _).Count!=0)throw new InvalidOperationException(name+": unsupported/removed hole was accepted.");results.Add(new{name,accepted=false});}
         using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,15);Reject("outside-cylinder",cylinder);
-        using var tube=NativePrimitiveFixtures.CreateCylinder(5,15);using var tubeMap=RepairSnapshot.Create(tube);
+        using var tube=NativePrimitiveFixtures.CreateCylinder(5,15);using var tubeMap=TopologySnapshot.Create(tube);
         using var tubeThrough=LocalFeatures.Hole(tubeMap,new(LocalHoleMode.ThroughAll,new(0,0,15),axis,1));
         using var tubeBlind=LocalFeatures.Hole(tubeMap,new(LocalHoleMode.Blind,new(0,0,15),axis,1,Last:6));
         Verify("cylindrical-part-through-annulus",tubeThrough.RequireShape(),true,0,15);
         Verify("cylindrical-part-blind-annulus",tubeBlind.RequireShape(),false,0,6);
-        using var oneHole=RepairSnapshot.Create(tubeThrough.RequireShape());
+        using var oneHole=TopologySnapshot.Create(tubeThrough.RequireShape());
         using var secondHole=LocalFeatures.Hole(oneHole,new(LocalHoleMode.ThroughAll,new(3,0,15),axis,.5));
         var twoHoles=InspectAll(secondHole.RequireShape(),out var twoErrors);
         if(twoHoles.Count!=2||!twoHoles.All(p=>p.Through&&p.Head==0&&Math.Abs(p.Depth-15)<1e-6)||
@@ -66,7 +66,7 @@ internal static class ManufacturingHoleCompositionProbe
     }
     private static List<NativeHoleInspector.Evidence> InspectAll(Shape shape,out List<string> errors)
     {
-        using var map=RepairSnapshot.Create(shape);var values=new List<NativeHoleInspector.Evidence>();errors=[];
+        using var map=TopologySnapshot.Create(shape);var values=new List<NativeHoleInspector.Evidence>();errors=[];
         foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {
             using var face=map.CopySubshape(item.Selection);

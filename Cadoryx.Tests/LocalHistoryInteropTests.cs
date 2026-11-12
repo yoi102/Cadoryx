@@ -27,7 +27,7 @@ public sealed class LocalHistoryInteropTests
     }
     [Theory][InlineData(false)][InlineData(true)] public void PackageProvidesSourceAndResultTopologyIndices(bool chamfer)
     {
-        using var shape=NativePrimitiveFixtures.CreateBox(10,20,30);using var source=RepairSnapshot.Create(shape);
+        using var shape=NativePrimitiveFixtures.CreateBox(10,20,30);using var source=TopologySnapshot.Create(shape);
         var box=new BoxRecipe(10,20,30,RigidTransform3d.Identity);
         var edge=source.Topology.Single(t=>
         {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;using var s=source.CopySubshape(t.Selection);return BoxTopology.Matches(s,box,TopologyKind.Edge,BoxBoundary.YMin,BoxBoundary.ZMax);});
@@ -38,13 +38,13 @@ public sealed class LocalHistoryInteropTests
         var assets=new MemoryAssetStore();
         using var stored=OcctGeometryBridge.StoreShape(result.RequireShape(),assets);
         using var reopened=OcctGeometryBridge.ReadShape(stored.Geometry,assets);
-        using var before=RepairSnapshot.Create(result.RequireShape());using var after=RepairSnapshot.Create(reopened);
+        using var before=TopologySnapshot.Create(result.RequireShape());using var after=TopologySnapshot.Create(reopened);
         Assert.Equal(before.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex)),after.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex)));
         foreach(var h in result.History.Where(h=>h.ResultTopologyIndex is not null))
         {
             int i=h.ResultTopologyIndex!.Value;
             using var a=before.CopySubshape(before.Select(i));using var b=after.CopySubshape(after.Select(i));
-            string Normalized(Shape s){using var g=OcctGeometryBridge.StoreShape(s,assets);using var r=OcctGeometryBridge.ReadShape(g.Geometry,assets);using var p=RepairSnapshot.Create(r);return p.Fingerprint;}
+            string Normalized(Shape s){using var g=OcctGeometryBridge.StoreShape(s,assets);using var r=OcctGeometryBridge.ReadShape(g.Geometry,assets);using var p=TopologySnapshot.Create(r);return p.Fingerprint;}
             Assert.Equal(Normalized(a),Normalized(b));
             Assert.Equal(h.Shape!.GetBoundingBox(),a.GetBoundingBox());
         }

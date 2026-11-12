@@ -21,7 +21,7 @@ public sealed class DrawingSizeEvidenceTests
             await session.ExecuteAsync(new AddBodyCommand(internalWall?new BoxRecipe(12,10,15,RigidTransform3d.Identity):new CylinderRecipe(1,15,RigidTransform3d.Identity),"Source"));
             if(internalWall)
             {var original=session.Snapshot.Bodies.Values.Single();await session.ExecuteAsync(new AddHoleCommand(original.Id,new(original.Geometry,RigidTransform3d.Translate(0,0,15),new(5,6),2,true,0),"Hole"));}
-            var doc=session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
+            var doc=session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=TopologySnapshot.Create(shape);
             var item=map.Topology.Single(t=>
             {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var sub=map.CopySubshape(t.Selection);return sub.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
             var source=await kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,body.Id,item.Selection.Index,map.Fingerprint,assets);
@@ -29,7 +29,7 @@ public sealed class DrawingSizeEvidenceTests
             Assert.Equal(internalWall,proof.Internal);Assert.Equal(3,proof.ProvenFaceIndices.Length);Assert.True(proof.RingEdgeIndices.Length>=2);
             Assert.True(proof.SameProof(proof with{ProvenFaceIndices=[..proof.ProvenFaceIndices],RingEdgeIndices=[..proof.RingEdgeIndices]}));
             Assert.False(proof.SameProof(proof with{DiameterMm=3}));Assert.False(proof.SameProof(proof with{RingEdgeIndices=[123,456]}));
-            using var after=RepairSnapshot.Create(shape);Assert.Equal(map.Fingerprint,after.Fingerprint);
+            using var after=TopologySnapshot.Create(shape);Assert.Equal(map.Fingerprint,after.Fingerprint);
             var before=session.Snapshot;
             await Assert.ThrowsAsync<CadValidationException>(()=>kernel.ResolveDrawingCylinderSizeAsync(doc,source with{LocalPoint=source.LocalPoint+Vector3d.UnitZ},assets));
             await Assert.ThrowsAsync<CadValidationException>(()=>kernel.ResolveDrawingCylinderSizeAsync(doc,source with{Fingerprint=new('0',64)},assets));Assert.Same(before,session.Snapshot);

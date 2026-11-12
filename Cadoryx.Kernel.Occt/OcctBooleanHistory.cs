@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
@@ -11,21 +12,21 @@ public sealed partial class OcctGeometryKernel
 
     private GeometryResult EvaluateBoolean(BooleanRecipe recipe,IAssetStore assets,CancellationToken token)
     {
-        var sources=new List<RepairSnapshot>();
+        var sources=new List<TopologySnapshot>();
         try
         {
             foreach(var input in recipe.Inputs)
             {
                 token.ThrowIfCancellationRequested();
                 using var shape=OcctGeometryBridge.ReadShape(input,assets);
-                sources.Add(RepairSnapshot.Create(shape));
+                sources.Add(TopologySnapshot.Create(shape));
             }
             using var operation=BooleanHistoryModeling.Build((TopologyBooleanOperation)recipe.Operation,sources);
             token.ThrowIfCancellationRequested();
             using var stored=OcctGeometryBridge.StoreShape(operation.RequireShape(),assets);
             using var reopened=OcctGeometryBridge.ReadShape(stored.Geometry,assets);
-            using var result=RepairSnapshot.Create(reopened);
-            using var live=RepairSnapshot.Create(operation.RequireShape());
+            using var result=TopologySnapshot.Create(reopened);
+            using var live=TopologySnapshot.Create(operation.RequireShape());
             GeometryResult WithoutHistory(string reason)
             {
                 token.ThrowIfCancellationRequested();
@@ -80,7 +81,7 @@ public sealed partial class OcctGeometryKernel
         finally{foreach(var source in sources)source.Dispose();}
     }
 
-    private static bool VerifyHistoryRoundtrip(RepairSnapshot live,RepairSnapshot stored,CancellationToken token)
+    private static bool VerifyHistoryRoundtrip(TopologySnapshot live,TopologySnapshot stored,CancellationToken token)
     {
         if(!live.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex)).SequenceEqual(stored.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex))))return false;
         foreach(var t in live.Topology)

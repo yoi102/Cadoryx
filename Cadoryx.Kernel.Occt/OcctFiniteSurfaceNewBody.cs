@@ -24,7 +24,7 @@ public sealed partial class OcctGeometryKernel
         var placement=recipe.Placement*RigidTransform3d.Translate(bounds.Min.X-1,bounds.Min.Y-1,
             options.Side==ExtrusionSide.Positive?-1:0);
         using var seed=Create(new BoxRecipe(bounds.Max.X-bounds.Min.X+2,bounds.Max.Y-bounds.Min.Y+2,1,placement),assets,token);
-        using var staged=OcctGeometryBridge.StoreShape(seed,assets);using var map=RepairSnapshot.Create(seed);
+        using var staged=OcctGeometryBridge.StoreShape(seed,assets);using var map=TopologySnapshot.Create(seed);
         var faces=seed.GetFaces();
         try
         {

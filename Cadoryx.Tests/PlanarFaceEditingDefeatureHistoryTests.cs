@@ -15,7 +15,7 @@ public sealed partial class PlanarFaceEditingTests
         await using var f=await Fixture.Create(rotated:rotated,bores:bores);
         var faces=f.SelectMany(shape=>shape.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);
         using var sourceShape=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets);
-        using var source=RepairSnapshot.Create(sourceShape);
+        using var source=TopologySnapshot.Create(sourceShape);
         var before=f.Session.Snapshot;int initialAssets=f.Assets.Count;
         var recipe=new DefeatureRecipe(f.Source.Result,faces);
         using(var preview=await f.Kernel.EvaluateAsync(recipe,f.Assets))

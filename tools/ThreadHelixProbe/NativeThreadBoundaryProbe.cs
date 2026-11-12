@@ -21,10 +21,10 @@ internal static class NativeThreadBoundaryProbe
                 using var locatedBore=bore.Transformed(frame);
                 using var drilled=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[locatedBore],new(){NonDestructive=true,RunParallel=false});
                 // Reopen both operands exactly as the production geometry bridge does.
-                using var reopenedPilot=ShapeExchange.ReadBrep(ShapeExchange.WriteBrep(drilled.RequireShape(),Path.Combine(directory,"pilot.brep")));
+                using var reopenedPilot=NativeBrep.Read(NativeBrep.Write(drilled.RequireShape(),Path.Combine(directory,"pilot.brep")));
                 using var tool=NativeMetricThreadTool.Build(nominal,pilot,pitch,1,height+extra,out _);
                 using var locatedTool=tool.Transformed(frame);
-                using var reopenedTool=ShapeExchange.ReadBrep(ShapeExchange.WriteBrep(locatedTool,Path.Combine(directory,"tool.brep")));
+                using var reopenedTool=NativeBrep.Read(NativeBrep.Write(locatedTool,Path.Combine(directory,"tool.brep")));
                 using var result=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[reopenedPilot],[reopenedTool],new(){NonDestructive=true,RunParallel=false});
                 var shape=result.RequireShape();
                 double before=reopenedPilot.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;

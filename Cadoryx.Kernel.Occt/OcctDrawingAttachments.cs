@@ -21,7 +21,7 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
         using var hold=assets.Acquire(body.Geometry.AssetId);
         return await Run(()=>
         {
-            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=TopologySnapshot.Create(shape);
             if(map.Topology.Count>100001)throw new CadValidationException("Drawing source exceeds the topology index budget.");
             var items=new List<DrawingTopologySlot>();
             foreach(var entry in map.Topology.Skip(offset).Take(limit))
@@ -47,7 +47,7 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
         if(document.Definitions[occurrence.DefinitionId] is not PartDefinition part||!part.Bodies.Contains(bodyId)||
            !document.Bodies.TryGetValue(bodyId,out var body)||body.Producer is {} producer&&document.Features[producer].IsStale)
             throw new CadValidationException("Drawing attachment body is missing or stale.");
-        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=TopologySnapshot.Create(shape);
         if(map.Fingerprint!=fingerprint||fullTopologyIndex<0||fullTopologyIndex>=map.Topology.Count)
             throw new CadValidationException("The original BRep changed; explicitly reselect the attachment.");
         var kind=map.Topology[fullTopologyIndex].Kind;
@@ -83,7 +83,7 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
         // still reproduce every original anchor field before the stored slot can enter a chain.
         var original=await Run(()=>
         {
-            using var shape=OcctGeometryBridge.ReadShape(source.Result,assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(source.Result,assets);using var map=TopologySnapshot.Create(shape);
             if(map.Fingerprint!=author.Fingerprint||author.FullTopologyIndex>=map.Topology.Count||
                map.Topology[author.FullTopologyIndex].Kind!=NativeHistoryKind(author.Kind==TopologyKind.Face?HistoryShapeKind.Face:HistoryShapeKind.Edge))return false;
             try{return BuildDrawingAttachment(document.Id,author.Path,author.DefinitionId,author.BodyId,author.FeatureId,source.Result,map,author.FullTopologyIndex,token)==author;}
@@ -96,7 +96,7 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
         if(history.Status!=HistoryResolutionStatus.Resolved||history.Target is not {} resolved)return new(author,null,history);
         var current=await Run(()=>
         {
-            using var shape=OcctGeometryBridge.ReadShape(target.Result,assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(target.Result,assets);using var map=TopologySnapshot.Create(shape);
             return BuildDrawingAttachment(document.Id,author.Path,author.DefinitionId,explicitTarget.Body,targetId,target.Result,map,resolved.FullTopologyIndex,token);
         },token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();return new(author,current,history);
@@ -121,7 +121,7 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
     }
 
     private static DrawingTopologyReference BuildDrawingAttachment(DocumentId document,OccurrencePath path,DefinitionId definition,
-        BodyId body,FeatureId? feature,GeometryAssetRef geometryAsset,RepairSnapshot map,int fullTopologyIndex,CancellationToken token)
+        BodyId body,FeatureId? feature,GeometryAssetRef geometryAsset,TopologySnapshot map,int fullTopologyIndex,CancellationToken token)
     {
         var kind=map.Topology[fullTopologyIndex].Kind;
         if(kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))throw new CadValidationException("Select an exact face or edge.");

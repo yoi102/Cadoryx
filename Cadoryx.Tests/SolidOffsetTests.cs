@@ -163,7 +163,7 @@ public sealed class SolidOffsetTests
     [Fact]public async Task ExplicitFinalEdgeSupportsFilletAndSourceChangeFreezesItsOldSelection()
     {
         await using var f=await Fixture.Create();await f.Offset(-1);var offset=f.OffsetFeature;ExactTopologySelection selected;
-        using(var shape=OcctGeometryBridge.ReadShape(offset.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(offset.Result,f.Assets))using(var map=TopologySnapshot.Create(shape))
         {
             var edge=map.Topology.Single(t=>
             {

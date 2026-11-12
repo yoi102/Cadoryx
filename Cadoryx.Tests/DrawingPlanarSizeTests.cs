@@ -52,7 +52,7 @@ public sealed partial class DrawingAnnotationTests
             await f.Session.ExecuteAsync(TechnicalDrawingCommands.ReselectView(f.Sheet,f.View,null));
         }
         var document=f.Session.Snapshot;var body=document.Bodies.Values.Single(b=>b.Name==(internalWidth?"Slot":"Part"));
-        using var solid=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var map=RepairSnapshot.Create(solid);
+        using var solid=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var map=TopologySnapshot.Create(solid);
         var axis=internalWidth?new Vector3d(1,0,0):Vector3d.UnitZ;
         var items=new List<(int Index,double Position)>();
         foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))

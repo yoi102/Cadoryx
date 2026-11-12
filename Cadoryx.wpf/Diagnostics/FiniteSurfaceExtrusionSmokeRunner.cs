@@ -159,7 +159,7 @@ internal static class FiniteSurfaceExtrusionSmokeRunner
     }
     private static ExactTopologySelection Pick(Cadoryx.Db.DocumentSnapshot snapshot,FeatureId id,IAssetStore assets,Func<Shape,bool> predicate)
     {
-        var feature=snapshot.Features[id];using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);var faces=shape.GetFaces();
+        var feature=snapshot.Features[id];using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);var faces=shape.GetFaces();
         try{return new(snapshot.Id,id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,NativeTopologyEditing.FindTopologyIndex(shape,faces.Single(predicate)),HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);}
         finally{foreach(var face in faces)face.Dispose();}
     }

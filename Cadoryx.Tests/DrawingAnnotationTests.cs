@@ -34,7 +34,7 @@ public sealed partial class DrawingAnnotationTests
         {
             if(freeform)
             {
-                using var shape=ShapeExchange.ReadBrep(Path.Combine(AppContext.BaseDirectory,"Fixtures","Exchange","minipc3-difficult-trim-solid.brep"));
+                using var shape=NativeBrep.Read(Path.Combine(AppContext.BaseDirectory,"Fixtures","Exchange","minipc3-difficult-trim-solid.brep"));
                 using var stored=OcctGeometryBridge.StoreShape(shape,Assets);
                 await Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Freeform"));
             }
@@ -47,7 +47,7 @@ public sealed partial class DrawingAnnotationTests
             bool plane=false,int skip=0,BodyId? bodyId=null,int? excluding=null)
         {
             var document=Session.Snapshot;var body=bodyId is {} selected?document.Bodies[selected]:document.Bodies.Values.Single();
-            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);using var map=TopologySnapshot.Create(shape);
             var item=map.Topology.Where(t=>
             {
                 if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE||t.Selection.Index==excluding)return false;using var face=map.CopySubshape(t.Selection);var type=face.GetFaceSurfaceSnapshot().SurfaceType;
@@ -221,7 +221,7 @@ public sealed partial class DrawingAnnotationTests
         var assets=new MemoryAssetStore();var native=new OcctGeometryKernel();var kernel=new GatedKernel(native);
         var session=new CadDocumentSession(DocumentSnapshot.Create("Late"),assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Identity),"Box"));
-        var doc=session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
+        var doc=session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=TopologySnapshot.Create(shape);
         var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());int results=0,failures=0;
         vm.DrawingTopologyPicked+=(_,_)=>results++;vm.DrawingDatumPickFailed+=(_,_)=>failures++;
         try

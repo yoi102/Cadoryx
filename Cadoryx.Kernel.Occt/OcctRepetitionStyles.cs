@@ -11,12 +11,12 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
 {
     private static GeometryResult EvaluateStyledImport(ImportedRecipe recipe,IAssetStore assets,CancellationToken token)
     {
-        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var input=RepairSnapshot.Create(shape);
-        using var stored=OcctGeometryBridge.StoreShape(shape,assets);using var after=OcctGeometryBridge.ReadShape(stored.Geometry,assets);using var output=RepairSnapshot.Create(after);
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var input=TopologySnapshot.Create(shape);
+        using var stored=OcctGeometryBridge.StoreShape(shape,assets);using var after=OcctGeometryBridge.ReadShape(stored.Geometry,assets);using var output=TopologySnapshot.Create(after);
         var source=recipe.Source.Source!;using var context=OcctGeometryBridge.ReadContext(source.ContextAssetId,assets,source.Format);
         var definition=context.GetLabel(source.DefinitionEntry);
         if(definition.IsAssembly)throw new CadValidationException("STYLES.SOURCE: Imported source context must be a simple definition.");
-        using var original=definition.Shape;using var identity=new global::OCCT.TopLoc_Location();using var local=original.Located(identity);using var contextMap=RepairSnapshot.Create(local);
+        using var original=definition.Shape;using var identity=new global::OCCT.TopLoc_Location();using var local=original.Located(identity);using var contextMap=TopologySnapshot.Create(local);
         if(!VerifyHistoryRoundtrip(input,contextMap,token)||!VerifyHistoryRoundtrip(input,output,token))
             throw new CadValidationException("STYLES.SOURCE: Imported source context and exact BRep have incompatible native maps.");
         IAssetLease? boundary=null,presentation=null;
@@ -40,8 +40,8 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
         internal bool Same(DirectPresentation other)=>Colors==other.Colors&&Layers.SequenceEqual(other.Layers)&&Material==other.Material&&Visual==other.Visual;
     }
 
-    private static GeometryResult AttachRepetitionStyles(GeometryResult geometry,RepetitionRecipe recipe,RepairSnapshot sourceMap,
-        RepairSnapshot resultMap,IAssetStore assets,CancellationToken token)
+    private static GeometryResult AttachRepetitionStyles(GeometryResult geometry,RepetitionRecipe recipe,TopologySnapshot sourceMap,
+        TopologySnapshot resultMap,IAssetStore assets,CancellationToken token)
     {
         if(recipe.Source.Source is not {} reference)return geometry;
         using var original=OcctGeometryBridge.ReadContext(reference.ContextAssetId,assets,reference.Format);
@@ -150,14 +150,14 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
         if(actual is null||actual with{ConflictingResultIndices=evidence.ConflictingResultIndices}!=evidence||
             !actual.ConflictingResultIndices.SequenceEqual(evidence.ConflictingResultIndices))
             throw new CadValidationException("Stored repetition presentation report differs from complete native replay.");
-        using var storedShape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var stored=RepairSnapshot.Create(storedShape);
-        using var expectedShape=OcctGeometryBridge.ReadShape(expected.Geometry,assets);using var expectedMap=RepairSnapshot.Create(expectedShape);
+        using var storedShape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var stored=TopologySnapshot.Create(storedShape);
+        using var expectedShape=OcctGeometryBridge.ReadShape(expected.Geometry,assets);using var expectedMap=TopologySnapshot.Create(expectedShape);
         if(!VerifyHistoryRoundtrip(expectedMap,stored,cancellationToken))throw new CadValidationException("Stored repetition result differs from complete native replay.");
         CompareRepetitionContexts(expected.Geometry,feature.Result,stored,assets,cancellationToken);
         return true;
     },cancellationToken);
 
-    private static void CompareRepetitionContexts(GeometryAssetRef expected,GeometryAssetRef stored,RepairSnapshot map,IAssetStore assets,CancellationToken token)
+    private static void CompareRepetitionContexts(GeometryAssetRef expected,GeometryAssetRef stored,TopologySnapshot map,IAssetStore assets,CancellationToken token)
     {
         var a=expected.Source??throw new CadValidationException("Missing replay presentation context.");
         var b=stored.Source??throw new CadValidationException("Missing stored presentation context.");

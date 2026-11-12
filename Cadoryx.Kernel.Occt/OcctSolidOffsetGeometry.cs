@@ -31,7 +31,7 @@ public sealed partial class OcctGeometryKernel
         if(shape.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPOUND||summary.UniqueCounts.SolidCount!=1||summary.OccurrenceCounts.SolidCount!=1||
             summary.UniqueCounts.CompSolidCount!=0||!shape.GetValidationReport(true,true).IsValid||!shape.GetSelfInterferenceReport().IsClear)
             throw new CadValidationException("Solid offset requires a single exact solid, optionally inside compound wrappers.");
-        using var map=RepairSnapshot.Create(shape);var member=map.Topology.Single(p=>p.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
+        using var map=TopologySnapshot.Create(shape);var member=map.Topology.Single(p=>p.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         var solid=map.CopySubshape(member.Selection);
         try
         {

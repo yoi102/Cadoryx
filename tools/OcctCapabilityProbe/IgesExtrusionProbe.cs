@@ -35,11 +35,11 @@ internal static class IgesExtrusionProbe
                 };
                 using var wire=NativeTopologyFixtures.CreatePolygonWire(points,true);using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=new global::OCCT.gp_Vec(0,0,4);
                 using var prism=face.Extrude(vector);using var move=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(30,-20,10,1,2,3,rotated?.6:0);using var shape=prism.Transformed(move);
-                using var before=RepairSnapshot.Create(shape);using var document=XdeDocument.Create();
+                using var before=TopologySnapshot.Create(shape);using var document=XdeDocument.Create();
                 using(var transaction=document.BeginTransaction("IGES exact extrusion prerequisite")){var part=document.AddShape(shape,name);part.Color=new(1,0,0);transaction.Commit();}
                 string direct=Path.Combine(directory,name+"-direct.iges"),step=Path.Combine(directory,name+"-canonical.step"),output=Path.Combine(directory,name+"-canonical.iges");
                 document.WriteIges(direct);document.WriteStep(step);using var canonical=XdeDocument.ReadStep(step);canonical.WriteIges(output);
-                using var reopened=ShapeExchange.ReadIges(output);using var directShape=ShapeExchange.ReadIges(direct);using var after=RepairSnapshot.Create(shape);
+                using var reopened=ShapeExchange.ReadIges(output);using var directShape=ShapeExchange.ReadIges(direct);using var after=TopologySnapshot.Create(shape);
                 double sourceArea=Area(shape),actualArea=Area(reopened);bool kept=Math.Abs(sourceArea-actualArea)<=Math.Max(1e-5,sourceArea*1e-6)&&reopened.IsValid&&before.Fingerprint==after.Fingerprint;
                 using var reread=XdeDocument.ReadIges(output);var palette=reread.GetFreeShapes().SelectMany(l=>l.GetPresentationStyles()).ToArray();
                 try{kept&=palette.Any(s=>s.EffectiveColor is {} c&&c.Red>.99&&c.Green<.01&&c.Blue<.01);}

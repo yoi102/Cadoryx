@@ -18,7 +18,7 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
         using var hold=assets.Acquire(feature.Result.AssetId);
         return await Run(()=>
         {
-            using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
             if(map.Topology.Count>100001)throw new CadValidationException("Source exceeds the exact topology index budget.");
             var items=new List<DatumSourceSlot>();
             foreach(var entry in map.Topology.Skip(offset).Take(limit))
@@ -60,10 +60,10 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
         token.ThrowIfCancellationRequested();selection.Validate();source.Validate();
         if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||selection.AdapterVersion!=HistoryAdapterVersion)
             throw new CadValidationException("Datum selection and asset identity differ or the adapter is unsupported.");
-        using var shape=OcctGeometryBridge.ReadShape(source,assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(source,assets);using var map=TopologySnapshot.Create(shape);
         return ExtractDatumGeometry(selection,source,map,token);
     }
-    private static ExactDatumGeometry ExtractDatumGeometry(ExactTopologySelection selection,GeometryAssetRef source,RepairSnapshot map,CancellationToken token)
+    private static ExactDatumGeometry ExtractDatumGeometry(ExactTopologySelection selection,GeometryAssetRef source,TopologySnapshot map,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();selection.Validate();source.Validate();
         if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||selection.AdapterVersion!=HistoryAdapterVersion)

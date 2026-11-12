@@ -72,8 +72,8 @@ static void NativeOracle(ExtrudeRecipe recipe,GeometryAssetRef result,IAssetStor
     static double Volume(Shape s)=>Math.Abs(s.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
     static double Area(Shape s){var faces=s.GetFaces();try{return faces.Sum(f=>Math.Abs(f.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties.Mass));}finally{foreach(var face in faces)face.Dispose();}}
     using var shape=OcctGeometryBridge.ReadShape(result,assets);using var source=OcctGeometryBridge.ReadShape(recipe.Options!.Source!,assets);
-    using var stopSource=OcctGeometryBridge.ReadShape(recipe.Options.LimitGeometry!,assets);using var stopMap=RepairSnapshot.Create(stopSource);
-    using var supportMap=RepairSnapshot.Create(source);
+    using var stopSource=OcctGeometryBridge.ReadShape(recipe.Options.LimitGeometry!,assets);using var stopMap=TopologySnapshot.Create(stopSource);
+    using var supportMap=TopologySnapshot.Create(source);
     using var stop=stopMap.CopySubshape(stopMap.Topology.Single(t=>t.Selection.Index==recipe.Options.LimitFace!.FullTopologyIndex).Selection);
     using var support=supportMap.CopySubshape(supportMap.Topology.Single(t=>t.Selection.Index==recipe.Options.SupportFace!.FullTopologyIndex).Selection);
     using var delta=kind=="cut"?source.Cut(shape):shape.Cut(source);using var onStop=delta.Common(stop);using var onStart=delta.Common(support);

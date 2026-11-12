@@ -24,7 +24,7 @@ foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),
         var sheet=DrawingSheetTemplate.Create("Thread pilots");sheet=sheet with{Template=sheet.Template! with{Language=caption}};
         await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));var view=Guid.NewGuid();
         await session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,view,"Top",DrawingViewKind.Top,new(95,60),3));
-        var doc=session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=RepairSnapshot.Create(shape);
+        var doc=session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);using var map=TopologySnapshot.Create(shape);
         var wall=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;});
         var source=await kernel.ResolveDrawingTopologyAsync(doc,doc.EnumerateOccurrences().Single().Path,body.Id,wall.Selection.Index,map.Fingerprint,assets);
         var evidence=await kernel.ResolveDrawingHoleAsync(doc,source,assets);

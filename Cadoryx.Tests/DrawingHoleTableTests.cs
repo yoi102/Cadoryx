@@ -43,7 +43,7 @@ public sealed partial class DrawingHoleTableTests
         internal async Task<List<DrawingHoleEvidence>> AllEvidence(OccurrencePath? path=null)
         {
             var doc=Session.Snapshot;var body=doc.Bodies.Values.Single();using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);
-            using var map=RepairSnapshot.Create(shape);var values=new List<DrawingHoleEvidence>();
+            using var map=TopologySnapshot.Create(shape);var values=new List<DrawingHoleEvidence>();
             foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
             {
                 using var face=map.CopySubshape(item.Selection);if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)continue;
@@ -117,13 +117,13 @@ public sealed partial class DrawingHoleTableTests
     public async Task OuterMaterialClosedCavityAndRemovedWallsCannotCreateManufacturingRows(string kind)
     {
         await using var f=new Fixture();using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,15);
-        using var map=RepairSnapshot.Create(box);using var hole=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,new(5,6,15),new(0,0,-1),1));
+        using var map=TopologySnapshot.Create(box);using var hole=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,new(5,6,15),new(0,0,-1),1));
         using var closed=NativePrimitiveFixtures.CreateCylinder(1,5);using var closedTool=closed.Transformed(ShapeTransform.CreateTranslation(5,6,5));
         using var cavity=box.Cut(closedTool);using var trim=NativePrimitiveFixtures.CreateBox(7,10,15);using var trimTool=trim.Transformed(ShapeTransform.CreateTranslation(5,0,0));
         using var partial=hole.RequireShape().Cut(trimTool);using var fill=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=hole.RequireShape().Fuse(fill);
         var shape=kind switch{"outer"=>cylinder,"cavity"=>cavity,"partial"=>partial,_=>filled};using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);
         await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Current geometry"));await f.AddSheet();
-        var body=f.Session.Snapshot.Bodies.Values.Single();using var original=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var snapshot=RepairSnapshot.Create(original);
+        var body=f.Session.Snapshot.Bodies.Values.Single();using var original=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var snapshot=TopologySnapshot.Create(original);
         var before=f.Session.Snapshot;
         foreach(var item in snapshot.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
         {

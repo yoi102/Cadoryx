@@ -23,7 +23,7 @@ public sealed partial class IndependentAuthoringGraphTests
     }
     private static ExactTopologySelection Face(CadDocumentSession session,FeatureDefinition feature,MemoryAssetStore assets,bool top)
     {
-        using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
+        using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
         var item=map.Topology.Single(t=>
         {
             if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var b=face.GetBoundingBox();

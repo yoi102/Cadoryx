@@ -14,7 +14,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             var result=new List<ExactSurfaceLimit>();
             foreach(var feature in snapshot.Features.Values.Where(f=>!f.IsStale&&!f.IsSuppressed&&f.Result.Kind!=BodyKind.Empty))
             {
-                using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=RepairSnapshot.Create(shape);
+                using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
                 foreach(var item in map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
                 {
                     token.ThrowIfCancellationRequested();using var face=map.CopySubshape(item.Selection);
@@ -54,10 +54,10 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     {
         var options=recipe.Options!;
         using var accepted=CopyOffsetSolid(source,token);
-        using var sourceMap=RepairSnapshot.Create(source);
+        using var sourceMap=TopologySnapshot.Create(source);
         ConfirmFaceFeatureMap(sourceMap,[options.SupportFace!]);
         using var stopSource=OcctGeometryBridge.ReadShape(options.LimitGeometry!,assets);
-        using var stopMap=RepairSnapshot.Create(stopSource);
+        using var stopMap=TopologySnapshot.Create(stopSource);
         ConfirmFaceFeatureMap(stopMap,[options.LimitFace!]);
         var sourceFaces=source.GetFaces();var stopFaces=stopSource.GetFaces();
         try
@@ -104,7 +104,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 // evidence; use only its private exact half-domain for construction.
                 using var effectiveStop=CopyFiniteSurfaceBranchDomain(stop,branch,
                     options.SurfaceBranch??throw new CadValidationException("An explicit analytic branch is required."),token);
-                using var coverageSnapshot=RepairSnapshot.Create(stop);
+                using var coverageSnapshot=TopologySnapshot.Create(stop);
                 using var coverageStop=coverageSnapshot.CopyShape();
                 token.ThrowIfCancellationRequested();
                 using var plan=LimitedFeaturePlan.Create(source,profile,support,new()
@@ -160,9 +160,9 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                     if(capArea<=1e-8)throw new CadValidationException("No complete native terminal cap was proved on the original finite stop.");
                 }
                 finally{foreach(var face in envelopeFaces)face.Dispose();foreach(var face in deltaFaces)face.Dispose();}
-                using(var check=RepairSnapshot.Create(source))if(check.Fingerprint!=sourceMap.Fingerprint)
+                using(var check=TopologySnapshot.Create(source))if(check.Fingerprint!=sourceMap.Fingerprint)
                     throw new CadValidationException("Native surface extrusion changed its exact source representation.");
-                using(var check=RepairSnapshot.Create(stopSource))if(check.Fingerprint!=stopMap.Fingerprint)
+                using(var check=TopologySnapshot.Create(stopSource))if(check.Fingerprint!=stopMap.Fingerprint)
                     throw new CadValidationException("Native surface extrusion changed its original finite stop representation.");
                 token.ThrowIfCancellationRequested();using var material=extractNewBody?CopyFiniteSurfaceMaterial(delta,token):null;
                 using var stored=OcctGeometryBridge.StoreShape(material??result,assets,adaptiveVolume:true);

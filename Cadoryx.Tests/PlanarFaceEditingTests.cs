@@ -152,15 +152,15 @@ public sealed partial class PlanarFaceEditingTests
     }
     private static string RoundtripDiagnostic(Fixture f,PlanarPushPullRecipe recipe)
     {
-        using var files=new TestFiles();using var shape=OcctGeometryBridge.ReadShape(recipe.Source,f.Assets);using var source=RepairSnapshot.Create(shape);var faces=shape.GetFaces();
+        using var files=new TestFiles();using var shape=OcctGeometryBridge.ReadShape(recipe.Source,f.Assets);using var source=TopologySnapshot.Create(shape);var faces=shape.GetFaces();
         try
         {
             var face=faces.Single(s=>NativeTopologyEditing.FindTopologyIndex(shape,s)==recipe.Face.FullTopologyIndex);var d=recipe.OutwardNormal*recipe.Distance;
-            using var vector=new global::OCCT.gp_Vec(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=RepairSnapshot.Create(prism);
+            using var vector=new global::OCCT.gp_Vec(d.X,d.Y,d.Z);using var prism=face.Extrude(vector);using var tool=TopologySnapshot.Create(prism);
             using var operation=BooleanHistoryModeling.Build(recipe.Distance>0?TopologyBooleanOperation.Fuse:TopologyBooleanOperation.Cut,[source,tool]);
             using var stored=OcctGeometryBridge.StoreShape(operation.RequireShape(),f.Assets);using var reopened=OcctGeometryBridge.ReadShape(stored.Geometry,f.Assets);
-            using var live=RepairSnapshot.Create(operation.RequireShape());using var restored=RepairSnapshot.Create(reopened);
-            string Canonical(Shape item,string name){var path=files.PathFor(name+".brep");ShapeExchange.WriteBrep(item,path);for(int i=0;i<4;i++){using var normalized=ShapeExchange.ReadBrep(path);ShapeExchange.WriteBrep(normalized,path);}return File.ReadAllText(path);}
+            using var live=TopologySnapshot.Create(operation.RequireShape());using var restored=TopologySnapshot.Create(reopened);
+            string Canonical(Shape item,string name){var path=files.PathFor(name+".brep");NativeBrep.Write(item,path);for(int i=0;i<4;i++){using var normalized=NativeBrep.Read(path);NativeBrep.Write(normalized,path);}return File.ReadAllText(path);}
             using var a=live.CopySubshape(live.Select(0));using var b=restored.CopySubshape(restored.Select(0));var x=Canonical(a,"live").Split('\n');var y=Canonical(b,"restored").Split('\n');
             return "\nCanonical differences:\n"+string.Join("\n",Enumerable.Range(0,Math.Max(x.Length,y.Length)).Where(i=>x.ElementAtOrDefault(i)!=y.ElementAtOrDefault(i)).Select(i=>$"{i+1}: {x.ElementAtOrDefault(i)} => {y.ElementAtOrDefault(i)}").Take(30));
         }
@@ -191,10 +191,10 @@ public sealed partial class PlanarFaceEditingTests
             }
             f.Source=f.Session.Snapshot.Features.Values.Single();return f;
         }
-        internal string Fingerprint(){using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=RepairSnapshot.Create(shape);return map.Fingerprint;}
+        internal string Fingerprint(){using var shape=OcctGeometryBridge.ReadShape(Source.Result,Assets);using var map=TopologySnapshot.Create(shape);return map.Fingerprint;}
         internal ImmutableArray<ExactTopologySelection> SelectMany(Func<Shape,bool> predicate,FeatureDefinition? feature=null,global::OCCT.TopAbs_ShapeEnum kind=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
         {
-            var source=feature??CurrentSource;using var shape=OcctGeometryBridge.ReadShape(source.Result,Assets);using var map=RepairSnapshot.Create(shape);var selected=ImmutableArray.CreateBuilder<ExactTopologySelection>();
+            var source=feature??CurrentSource;using var shape=OcctGeometryBridge.ReadShape(source.Result,Assets);using var map=TopologySnapshot.Create(shape);var selected=ImmutableArray.CreateBuilder<ExactTopologySelection>();
             foreach(var item in map.Topology.Where(t=>t.Kind==kind)){using var sub=map.CopySubshape(item.Selection);if(predicate(sub))selected.Add(new(Session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion));}
             return selected.ToImmutable();
         }

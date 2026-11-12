@@ -26,7 +26,7 @@ public sealed partial class ContourLocalTests
         else await f.Session.ExecuteAsync(new AddSolidOffsetCommand(f.Source.OutputBodyId,new(f.Source.Result,-1),"Inner offset"));
         var source=f.Session.Snapshot.Features.Values.Single(v=>v.Recipe is ShellRecipe or SolidOffsetRecipe);ExactTopologySelection seed;
         double at=shell?0:1;
-        using(var shape=OcctGeometryBridge.ReadShape(source.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(source.Result,f.Assets))using(var map=TopologySnapshot.Create(shape))
         {
             var edge=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;using var sub=map.CopySubshape(t.Selection);var b=sub.GetBoundingBox();return Math.Abs(b.Maximum.X-at)<1e-5&&Math.Abs(b.Maximum.Y-at)<1e-5&&b.SizeZ>(shell?14.99:12.99);});
             seed=new(f.Session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,edge.Selection.Index,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
@@ -58,7 +58,7 @@ public sealed partial class ContourLocalTests
         await using(var session=new CadDocumentSession(DocumentSnapshot.Create("Closed contour"),assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(10,15,RigidTransform3d.Identity),"Cylinder"));var source=session.Snapshot.Features.Values.Single();ExactTopologySelection seed;
-            using(var shape=OcctGeometryBridge.ReadShape(source.Result,assets))using(var map=RepairSnapshot.Create(shape))
+            using(var shape=OcctGeometryBridge.ReadShape(source.Result,assets))using(var map=TopologySnapshot.Create(shape))
             {
                 var edge=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;using var sub=map.CopySubshape(t.Selection);return Math.Abs(sub.GetBoundingBox().Maximum.Z)<1e-5;});
                 seed=new(session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,edge.Selection.Index,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
@@ -107,7 +107,7 @@ public sealed partial class ContourLocalTests
         path=files.PathFor("contour.step");await f.Kernel.ExportAsync(after,f.Assets,path);using(var loaded=await f.Kernel.ImportAsync(path,f.Assets))Assert.Equal(after.Bodies.Values.Single().Geometry.VolumeMm3,loaded.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,4);
         Assert.Equal(count,f.Assets.Count);
         var current=after.Features[feature.Id];ExactTopologySelection selected;
-        using(var shape=OcctGeometryBridge.ReadShape(current.Result,f.Assets))using(var map=RepairSnapshot.Create(shape))
+        using(var shape=OcctGeometryBridge.ReadShape(current.Result,f.Assets))using(var map=TopologySnapshot.Create(shape))
         {
             var edge=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;using var sub=map.CopySubshape(t.Selection);var b=sub.GetBoundingBox();return b.Minimum.X>9.99&&b.Minimum.Y>11.99&&b.SizeZ>14.99;});
             selected=new(after.Id,feature.Id,current.Result.Revision,current.Result.AssetId,map.Fingerprint,edge.Selection.Index,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);

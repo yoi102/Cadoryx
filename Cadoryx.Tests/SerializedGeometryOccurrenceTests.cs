@@ -80,8 +80,8 @@ public sealed class SerializedGeometryOccurrenceTests
         using(ordinary)
         {
             Assert.True(ordinary.IsValid);Assert.Equal(6000,ordinary.InspectVolumeProperties().Mass,7);
-            using var files=new TestFiles();string path=files.PathFor("transferred.brep");ShapeExchange.WriteBrep(ordinary,path);
-            using var fresh=ShapeExchange.ReadBrep(path);Assert.Equal(6000,fresh.InspectVolumeProperties().Mass,7);
+            using var files=new TestFiles();string path=files.PathFor("transferred.brep");NativeBrep.Write(ordinary,path);
+            using var fresh=NativeBrep.Read(path);Assert.Equal(6000,fresh.InspectVolumeProperties().Mass,7);
         }
     }
     [Fact]
