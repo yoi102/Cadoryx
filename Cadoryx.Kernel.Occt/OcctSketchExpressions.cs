@@ -2,7 +2,6 @@ using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 using AuthorKind=Cadoryx.Db.SketchCurveExpressionKind;
 
 namespace Cadoryx.Kernel.Occt;

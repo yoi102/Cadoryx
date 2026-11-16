@@ -1,5 +1,37 @@
 # 当前状态
 
+- 2026-11-16 继续整体SWIG源码迁移。高级扫掠Preflight/Simulate/Build、七种frame、attachment/law与solid policy及原生历史，显式兼容放样和offset曲线准备已接入应用源码。曲面EvaluateMany/SampleGrid/曲率及GCPnts等弧长采样、原始面/pcurve精确类型守卫和完整稠密曲面系数读取已转写。30份调用文件的原点值转ModelPoint，58份已迁移调用文件移除旧namespace。核对原生实现后将Transformed恢复CopyGeom=false/CopyMesh=false。D157源码合同已读取，D158的s142/checks.json实际为failed，精确类型/采样的新生成程序集与包仍待接收。尚有方向边界证明、XDE/交换、绘图、Viewer、其他消费者及执行脚本工作，整体迁移未完成。生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 高级作者结果/历史域源码迁移。AuthoringResult与独立值域报告转应用类型，保留原Ready/Done/Valid/Solid及可空误差/连续性语义。NativeAuthoringResultBuilder按构造时各复制输入的真实map及原Source身份计算membership、outside/kind/multiple/legacy差异；目标独立映射到最终图，保留1M和UTF8消息边界，History源和目标分开拥有。尚未接入高级扫掠/放样执行、模拟及完整历史生成；输入复制域的连续传递仍须随执行编排核对。生成/restore/build/tests/native/UI未运行，完整迁移继续。
+
+- 2026-11-12 高级扫掠/放样作者输入层源码迁移开始。GuidedSweepOptions/GuidedLoftOptions保留全部原选项与默认值，坐标改用应用ModelPoint。GuidedSweepPlan.Create保留128截面、secondary/frame/contact/law组合限制、原profile/location槽位顺序、整图共享身份复制及InputCopy域报告，CopyInput仍独立复制。尚未加入本计划的Preflight/Simulate/Build执行与完整AuthoringResult/history-domain读取，不将输入层写成扫掠功能完成。其余整体源码切换继续，生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 自由曲面/曲线调用端继续切换。NativeHoleInspector和OcctSketchEdgeProjection移除旧SDK导入，使用应用Surface/Freeform入口；SketchPeriodicIntervalTests与SketchFreeformProjectionTests转ModelPoint及对应原生有效性调用，原用例/参数/断言条件保持，测试未运行。D156当前仅精确typeid方案已登记，已明确请求Wrapper继续实现通用生成器谓词；GeomLProp与UniformAbscissa合同仍待接收。tracked作者源码清点刷新于source-progress2.json，仅为残留文本定位，不计迁移完成率；完整消费者/执行器与其余API继续迁移，生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 曲面pcurve推导和交线源码接入。DeriveCurveDefinition保留原三维曲线逆位置变换、ProjectCurveOnSurface可变Handle输出、位置scale容差及65点真实残差，保留edge朝向和CopyCurve元数据。IntersectCurve使用原有界IntCS点候选和实际face分类/参数过滤，并保留非破坏Common对真实wire/holes裁剪重合区间、端点与中点的原UV投影及稳定参数排序。弧长SampleCurve仍缺GCPnts_UniformAbscissa的adaptor构造，已交Wrapper核对引用生命周期后提供真实合同。其余曲面求值/证明、消费者、guided历史、交换/Viewer与脚本继续迁移，生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 解析曲面与截交源码接入。五种原Geom面构造保留原轴归一化/正交检查、U/V周期宽度、球极点范围及圆锥/圆环参数域；面面截交保留非破坏、fuzzy、approximation及双pcurve参数，平面截交复用原平面作者。SplitFaceWithDiagnostics保留原FaceCount的explorer出现次数、源/结果精确面积及有效性。NativePlanarSizeInspector生产文件移除旧SDK导入并使用应用等参边入口，原几何证明逻辑保持。其余消费者、求值/表示证明、guided历史、交换/Viewer及执行脚本仍待迁移，生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 曲面裁剪/修复/法向投影/分面源码接入。CreateTrimmedFace保留LiftLoop、显式复制pcurve/曲线、逆位置转换、outer+holes及原面朝向/有效性。Repair与InspectRepresentations保留前后完整State、独立复制、BuildCurves3d/forced SameParameter和原最大容差增长；Inspect返回独立诊断并释放副本。ProjectShape保留独立source/face复制、全部投影控制和原status；SplitFace使用原BRepFeat_SplitShape，逐工具边核对pcurve及最终有效性。首次新建检查接口误取名InspectRepair，已在本批按原契约修正为InspectRepresentations。消费者、其余曲面接口/证明、XDE/Viewer等继续迁移，生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 曲面提升/边界/线框源码接入。LiftCurve保留原pcurve参数、可选BuildCurve3d/SameParameter、反向和位置。GetBoundaryLoops保留原wire explorer顺序、BRepGProp长度、seam分支/退化标志、空wire省略及歧义环null面积。CreateWire保留显式CopyPCurves、独立3D曲线Copy与原位置、顶点容差、整批Add及原State检查，LiftLoop保持完整拥有型结果清理。原State有效性/唯一边数量/缺曲线/范围一致性/边顶点最大容差已源码迁入供后续Repair复用。其余曲面拓扑、求值/证明、消费者与其他模块继续迁移，生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 曲面参数化与UV曲线源码继续接入。NormalizeUv/ShiftUv/UnwrapUv/TracePoints保留原取模、ToEven与连续最近候选算法。新增seam分支读取、UV插值/逼近/偏移及拥有值曲线定义；原CopyCurve保留完整周期样条直接Copy、原Geom2dConvert及仅Standard_Failure来源触发的C1/128/14逼近，记录真实MaxError和exact/parameterPreserved/反向/参数范围。拟合保留100000原生输入界限及逐点原投影残差。Lift/derive/交线与边界、完整求值/曲率、原始表示证明和消费者等仍待迁移，生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 曲面检查源码接入开始。应用拥有型SurfaceTypes与FaceData保留原支持面和TopLoc位置、有限UVBounds及严格参数条件；Describe/ClassifyMany/ProjectPoints/CreateIsoEdge已接入原BRep/GeomAPI，点投影保留原局部逆变换、face域过滤、世界距离和source/distance/UV稳定排序，等参边保留位置及反向。GeomLProp_SLProps在s113生成参考缺失，已向Wrapper请求真实类型/构造/成员合同，Evaluate/曲率仍待迁移。曲面曲线/边界/修复及调用端、其他全部旧依赖仍继续源码切换。生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 自由建模修复/缝合/分割源码接入。Heal保留face/shell/general三种原ShapeFix路径、precision和0.1/10容差边界、真实前后有效性变化；SewHealValidate保留五个sewing参数及原progress。OffsetFaceOrShell复用已迁移原偏移与完整验证入口。SplitTopology保留非破坏模式、每个object独立去重map、vertex/edge/face/solid原历史范围和Modified/Generated/Deleted计数，结果数量继续显式根计数加explorer occurrence。周期自由草图生产调用已改用ModelPoint和应用Freeform入口，原参数及断言保持。其余Freeform/Surface消费者、证明、guided历史、XDE/Viewer与脚本等仍未完成；生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 平面轮廓、偏移及基础扫掠/放样源码接入。轮廓使用原Ax2坐标运算、闭合插值或MakePolygon；偏移保留Join和IsOpenResult=false；管壳保留Frenet/transition/三容差/degree/segments/ForceApproxC1及原Add参数和MakeSolid条件；放样保留compatibility/smoothing/continuity/mutable=false及仅端部允许顶点。D155四种复制构造签名与应用调用一致，s139输入/依据回执已逐项核对SHA，Wrapper本轮尚在进行，真实SWIG/编译/运行与包未验证。高级guided作者/历史、曲面证明、消费者及其余模块继续迁移。
+
+- 2026-11-12 自由曲面编辑与填充源码继续迁移。新增原Bezier/BSpline升阶、U/V反向、裁剪及BRepFill_Filling边界填充，保留原构造参数、IsDone/空面失败、G0/G1/G2与原近似误差槽。曲面编辑复制构造准确合同仍待Wrapper接收。已定位生成器维护的原始系数/原始表示模板，原证明要求复制/变换前的C++精确typeid及evaluator检查；已向Wrapper请求通用精确动态类型谓词，应用保留原遍历/预算。系数读取及表示证明尚未迁移，不以DownCast或OCCT动态名替代。完整迁移和消费者切换继续，生成/restore/build/tests/native/UI未运行。
+
+- 2026-11-12 自由曲线/曲面源码继续迁移。新增GeomAPI曲线插值/逼近、定义读取、原参数分割、投影、曲线极值、曲面求交及曲面插值/逼近、BRepFill直纹面入口。端点切向量按原SquareMagnitude<=gp.Resolution拒绝；曲线定义保留原BRep范围、单层trim展开、原生IsRational权重分派；求交沿用旧适配器的参数槽顺序。原生复制构造缺口已追加两类自由曲面，Wrapper会话仍在处理。应用调用端、完整曲面系数/evaluator证明、其余建模和Viewer等未完成。未执行生成/restore/build/tests/native/UI。
+
+- 2026-11-12 自由曲线/曲面作者源码迁移开始。独立定义转入应用，保留原验证、完整权重、节点/重数和周期性；新增原Geom构造与BRep成边/成面、曲线升阶/反向/分段编排。曲面按u*VPoleCount+v读取网格，保留原有界/无界Init参数。曲线编辑原生复制构造在s113无对应Create重载，已向Wrapper会话提出真实生成器合同请求；当前调用形态暂按待接收Create(source)记录，尚未证实可编译。消费者和其余Freeform/Surface API仍需迁移，未运行生成、构建或测试。
+
+- 2026-11-12 SWIG草图表达式源码接入进行中。表达式、延伸、精确导数、整域证书、链/区域/offset和独立曲线readback已加入应用源码，当前仍需完整源码复核。边长按D154调用期Handle合同接入原GCPnts_AbscissaPoint.Length区间重载，保留非有限和负长度拒绝。Wrapper本轮已终态，累计输入检查通过，真实SWIG/编译/运行及包尚未验证。完整迁移未完成，restore/build/tests/native/UI未运行。checkpoint12清理Plan在手动锁处扫描前拒绝，Verify/Apply未运行，删除0。
+
 - 2026-11-12 SWIG基础草图源码接入。基础点/方向/平面、解析及自由曲线作者数据转为应用类型，实际求值/投影/相交/成边使用原Geom2d、Geom2dAPI及BRepBuilderAPI。周期参数回映射、反向导数、重合区间端点、独立顶点容差、原成面参数、精确面积与孔环检查继续执行。45份实际SDK消费者清点完成，4份补齐应用入口，另12文件17处已核对的native shape有效性调用适配。首次清点误包含3份同名文档类型文件，其导入已按原字节恢复并保留修正记录，数据层依赖图保持原状。D153已终态，s136输入回执及此前消费合同哈希一致，SWIG仍未运行。整体源码迁移继续，表达式、自由曲面、XDE及Viewer等仍待迁移，本轮restore/build/tests/native/UI未运行。
 
 - 2026-11-12 SWIG有限特征源码接入。LimitedFeaturePlan使用原BRepFeat四种builder和各自Perform模式，保留支撑成员、滑动约束、独立输入图、原生状态及完整历史。端盖从D153的源形状及myMap.Seek快照读取，缺键返回空组，接触边与切向接触边按最终图过滤，侧面来自profile-edge真实Generated关系。原限位引用的未指定kind值继续保留。AuthoringInputCopy转写原整图拷贝及源/目标域报告，记录真实ModifiedShape、共享参数数量及六类问题。13份已有作者消费者具备应用namespace入口，本批调用文本改写0。D153当前源码合同已核对，生成输出和包尚待接收，restore/SWIG/build/tests/native/UI均未运行。当前50个旧build已记录到手动复核清单，目录存在性和大小未测，删除0。完整迁移继续。

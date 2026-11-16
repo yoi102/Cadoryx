@@ -35,10 +35,13 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     {var p=new Vector3d(x,y,z)-origin;projected.Add((p.Dot(u),p.Dot(v)));}
                     double minU=projected.Min(p=>p.U),maxU=projected.Max(p=>p.U),minV=projected.Min(p=>p.V),maxV=projected.Max(p=>p.V);
                     double margin=Math.Max(1,Math.Max(maxU-minU,maxV-minV)*.01);
-                    GpPoint P(double a,double c){var p=origin+u*a+v*c;return new(p.X,p.Y,p.Z);}
+                    ModelPoint P(double a,double c){var p=origin+u*a+v*c;return new(p.X,p.Y,p.Z);}
                     using var sectionWireMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                     foreach(var point in new[]{P(minU-margin,minV-margin),P(maxU+margin,minV-margin),P(maxU+margin,maxV+margin),P(minU-margin,maxV+margin)})
-                        sectionWireMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
+                    {
+                        using var nativePoint = new global::OCCT.gp_Pnt(point.X, point.Y, point.Z);
+                        sectionWireMaker.Add(nativePoint);
+                    }
                     sectionWireMaker.Close();using var wire=sectionWireMaker.Wire();
                     using var sectionFaceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                     using var face=sectionFaceMaker.Face();

@@ -4,7 +4,6 @@ using System.Reflection;
 using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Sketching;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;

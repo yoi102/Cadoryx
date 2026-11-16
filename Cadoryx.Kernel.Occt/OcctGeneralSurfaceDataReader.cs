@@ -1,12 +1,10 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt.SurfaceProof;
-using OcctSharp;
-
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
 
 internal sealed record SurfaceData(FreeformSurfaceDefinition Definition, IReadOnlyList<SurfaceBoundaryLoop> Boundaries,
-    GpXyz RawDirection, GpXyz NativeNormalizedDirection, string NativeFaceFingerprint,
+    ModelPoint RawDirection, ModelPoint NativeNormalizedDirection, string NativeFaceFingerprint,
     TensorProjection Projection, ProjectionCertificate ProjectionCertificate)
 {
     public bool EveryBoundaryDefinitionExact => Boundaries.Count > 0 &&
@@ -21,7 +19,7 @@ internal static class SurfaceDataReader
 {
     // Compilation of this reader is not a native run. Caller must establish the
     // original document/member identity and the same raw direction for its plan.
-    public static SurfaceData ReadNative(Shape face, GpXyz rawDirection)
+    public static SurfaceData ReadNative(Shape face, ModelPoint rawDirection)
     {
         ArgumentNullException.ThrowIfNull(face);
         if (face.Kind != global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE) throw new ArgumentException("Expected one original finite face.");
@@ -50,14 +48,14 @@ internal static class SurfaceDataReader
         using var ownedFace = snapshot.CopyShape();
         using var direction = new global::OCCT.gp_Dir(rawDirection.X, rawDirection.Y, rawDirection.Z);
         var xyz = (X: direction.X(), Y: direction.Y(), Z: direction.Z());
-        var normalized = new GpXyz(xyz.X, xyz.Y, xyz.Z);
+        var normalized = new ModelPoint(xyz.X, xyz.Y, xyz.Z);
         var boundaries = SurfaceModeling.GetBoundaryLoops(ownedFace, 1e-7);
         TensorProjection projection = FromDefinition(definition, normalized);
         return new(definition, boundaries, rawDirection, normalized, snapshot.Fingerprint,
             projection, SurfaceProjectionProof.Certify(projection));
     }
 
-    public static TensorProjection FromDefinition(FreeformSurfaceDefinition definition, GpXyz direction)
+    public static TensorProjection FromDefinition(FreeformSurfaceDefinition definition, ModelPoint direction)
     {
         ArgumentNullException.ThrowIfNull(definition);
         if ((long)definition.UPoleCount * definition.VPoleCount > 4096)
@@ -72,7 +70,7 @@ internal static class SurfaceDataReader
         var projected = new ProjectedPole[poles.Length];
         for (int index = 0; index < poles.Length; index++)
         {
-            GpPoint pole = poles[index];
+            ModelPoint pole = poles[index];
             double[] point = [pole.X, pole.Y, pole.Z];
             Interval Project(int axis) => Interval.Point(components[pivot]) * Interval.Point(point[axis]) -
                 Interval.Point(components[axis]) * Interval.Point(point[pivot]);

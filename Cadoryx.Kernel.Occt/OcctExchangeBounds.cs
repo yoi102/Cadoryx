@@ -23,14 +23,17 @@ public sealed partial class OcctGeometryKernel
         {
             token.ThrowIfCancellationRequested();int u=(axis+1)%3,v=(axis+2)%3;
             double level=side==0?min[axis]-margin:max[axis]+margin;CadGuard.Finite(level);
-            GpPoint Corner(bool highU,bool highV)
+            ModelPoint Corner(bool highU,bool highV)
             {
                 double[] p=new double[3];p[axis]=level;p[u]=highU?max[u]+margin:min[u]-margin;p[v]=highV?max[v]+margin:min[v]-margin;
                 CadGuard.Finite(p);return new(p[0],p[1],p[2]);
             }
             using var boundaryMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
             foreach(var point in new[]{Corner(false,false),Corner(true,false),Corner(true,true),Corner(false,true)})
-                boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
+            {
+                using var nativePoint = new global::OCCT.gp_Pnt(point.X, point.Y, point.Z);
+                boundaryMaker.Add(nativePoint);
+            }
             boundaryMaker.Close();using var wire=boundaryMaker.Wire();
             using var planeMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
             using var plane=planeMaker.Face();var distance=shape.DistanceTo(plane);

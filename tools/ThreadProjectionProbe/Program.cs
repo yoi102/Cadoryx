@@ -15,7 +15,7 @@ using var transform=args[2] switch
     "center"=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(-10,-10,-12),
     _=>global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(0,0,0)
 };
-GpXyz Map(GpXyz p,bool point)=>new(
+ModelPoint Map(ModelPoint p,bool point)=>new(
     transform.Value(1,1)*p.X+transform.Value(1,2)*p.Y+transform.Value(1,3)*p.Z+(point?transform.Value(1,4):0),
     transform.Value(2,1)*p.X+transform.Value(2,2)*p.Y+transform.Value(2,3)*p.Z+(point?transform.Value(2,4):0),
     transform.Value(3,1)*p.X+transform.Value(3,2)*p.Y+transform.Value(3,3)*p.Z+(point?transform.Value(3,4):0));

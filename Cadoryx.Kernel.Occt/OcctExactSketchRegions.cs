@@ -2,8 +2,6 @@ using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
-
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel:IExactSketchRegionRelations

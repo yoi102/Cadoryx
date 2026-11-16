@@ -5,7 +5,7 @@ using System.Text.Json;
 if (args.Length != 1) throw new ArgumentException("Provide a fresh result path.");
 if (File.Exists(args[0])) throw new InvalidOperationException("Preserve previous results.");
 var poles = Enumerable.Range(0, 3).SelectMany(u => Enumerable.Range(0, 3)
-    .Select(v => new GpPoint(u, v, 6 + .1 * u * v))).ToArray();
+    .Select(v => new ModelPoint(u, v, 6 + .1 * u * v))).ToArray();
 var rows = new List<object>();
 foreach (double difference in new[] { Math.BitIncrement(1d) - 1, 1e-15, 1e-13, 1e-8 })
 {
@@ -31,7 +31,7 @@ foreach (bool locationOnly in new[] { false, true })
     using var location = new global::OCCT.TopLoc_Location(transform);
     using var located = locationOnly ? original.Located(location) : original.Transformed(transform);
     var copied = FreeformAuthoring.GetSurfaceDefinition(located);
-    var expected = poles.Select(p => new GpPoint(p.Z + 11, p.Y - 7, -p.X + 23)).ToArray();
+    var expected = poles.Select(p => new ModelPoint(p.Z + 11, p.Y - 7, -p.X + 23)).ToArray();
     double poleError = copied.Poles.Select((p, i) => Distance(p, expected[i])).Max();
     var localSample = SurfaceModeling.Evaluate(original, new(.31, .67), tolerance: 1e-7).Point;
     var actualSample = SurfaceModeling.Evaluate(located, new(.31, .67), tolerance: 1e-7).Point;
@@ -54,5 +54,5 @@ File.WriteAllText(args[0], JsonSerializer.Serialize(new { sdk = "8.0.1-preview.8
     diagnosisOnly = true, productFeatureAccepted = false }, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine("Actual near-uniform surface coefficient observations recorded.");
 
-static double Distance(GpPoint a, GpPoint b) => Math.Sqrt(
+static double Distance(ModelPoint a, ModelPoint b) => Math.Sqrt(
     Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2) + Math.Pow(a.Z - b.Z, 2));

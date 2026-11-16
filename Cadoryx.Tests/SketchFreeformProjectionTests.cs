@@ -9,7 +9,6 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Sketching;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
@@ -19,7 +18,7 @@ public sealed class SketchFreeformProjectionTests
 {
     internal static Shape NativeSource(int kind)
     {
-        var g=SketchFreeformGeometryTests.Geometry(kind);var poles=g.Poles.Select((p,i)=>new GpPoint(p.X,p.Y,2+.15*i)).ToArray();
+        var g=SketchFreeformGeometryTests.Geometry(kind);var poles=g.Poles.Select((p,i)=>new ModelPoint(p.X,p.Y,2+.15*i)).ToArray();
         ParameterRange? range=g.Periodic&&g.FirstParameter==g.Knots[0]&&g.LastParameter==g.Knots[^1]?null:new(g.FirstParameter,g.LastParameter);
         var definition=g.Kind==SketchFreeformKind.Bezier?FreeformCurveDefinition.Bezier(poles,g.Weights,range):
             FreeformCurveDefinition.BSpline(poles,g.Knots,g.Multiplicities,g.Degree,g.Periodic,g.Weights,range);
@@ -62,7 +61,7 @@ public sealed class SketchFreeformProjectionTests
             await session.ExecuteAsync(new AddBodyCommand(recipe,"Consumer",part,sketchSource:reference));var consumer=session.Snapshot.Features.Values.Single(f=>f.Name=="Consumer");
             using(var shape=OcctGeometryBridge.ReadShape(consumer.Result,assets))
             {
-                Assert.True(shape.IsValid);
+                Assert.True(NativeBrep.IsValid(shape));
                 // Independent rational line integral; native property integration is numerical, despite exact geometry.
                 double area=Area(geometry);
                 Assert.InRange(Math.Abs(region.Area-area)/area,0,1e-6);

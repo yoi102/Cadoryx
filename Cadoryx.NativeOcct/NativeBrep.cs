@@ -5,6 +5,11 @@ namespace Cadoryx.NativeOcct;
 /// <summary>CAD storage/measurement orchestration over real SWIG TopoDS values.</summary>
 public static partial class NativeBrep
 {
+    extension(TopoDS_Shape shape)
+    {
+        public TopAbs_ShapeEnum Kind => shape.ShapeType();
+    }
+
     public static TopoDS_Shape Read(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
@@ -90,8 +95,8 @@ public static partial class NativeBrep
 
     public static TopoDS_Shape Transformed(this TopoDS_Shape shape,gp_Trsf transform)
     {
-        // Independent geometry; do not mutate an input TShape through an alias.
-        using var maker=new BRepBuilderAPI_Transform(shape,transform,true,false);
+        // Preserve the original native CopyGeom/CopyMesh flags and shared identity.
+        using var maker=new BRepBuilderAPI_Transform(shape,transform,false,false);
         if(!maker.IsDone())throw new InvalidOperationException("OCCT transform did not complete.");
         return maker.Shape();
     }

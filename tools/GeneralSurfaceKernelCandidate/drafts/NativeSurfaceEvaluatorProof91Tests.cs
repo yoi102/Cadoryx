@@ -12,7 +12,7 @@ public sealed class NativeSurfaceEvaluatorProof91Tests
     {
         int nu=quadratic?5:3,nv=quadratic?3:2,degree=quadratic?2:1,middle=quadratic?2:1;
         var poles=Enumerable.Range(0,nu).SelectMany(u=>Enumerable.Range(0,nv)
-            .Select(v=>new GpPoint(u/(nu-1d),v/(nv-1d),2+.1*u*v))).ToArray();
+            .Select(v=>new ModelPoint(u/(nu-1d),v/(nv-1d),2+.1*u*v))).ToArray();
         double[] row=quadratic?[1,1,Math.BitIncrement(1),1.01,1.01]:[1,Math.BitIncrement(1),1.01];
         var weights=Enumerable.Range(0,nu).SelectMany(u=>Enumerable.Repeat(row[u],nv)).ToArray();
         if(unequalTrace)weights[middle*nv+nv-1]=1;

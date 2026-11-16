@@ -2,7 +2,6 @@ using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using System.Collections.Immutable;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 namespace Cadoryx.Kernel.Occt;

@@ -14,7 +14,7 @@ public sealed class CertifiedProjectedFace90NativeTests
     public void CompleteProjectedRectangleMatchesIndependentExactPlanarMaterial(bool spline,bool reverse)
     {
         var poles=Enumerable.Range(0,3).SelectMany(u=>Enumerable.Range(0,3)
-            .Select(v=>new GpPoint(3*u,2*v,6+.1*u*v))).ToArray();
+            .Select(v=>new ModelPoint(3*u,2*v,6+.1*u*v))).ToArray();
         var definition=spline?FreeformSurfaceDefinition.BSpline(3,3,poles,[0,1],[3,3],[0,1],[3,3],2,2):
             FreeformSurfaceDefinition.Bezier(3,3,poles);
         using var source=FreeformAuthoring.CreateSurfaceFace(definition);

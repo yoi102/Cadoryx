@@ -21,7 +21,7 @@ public sealed class OriginalBoundaryReader90NativeTests
     [InlineData(true,true,false)][InlineData(true,true,true)]
     public void EveryOriginalSplineOccurrenceBindsTheWholeProjectedBasis(bool spline,bool rational,bool reverse)
     {
-        var poles=Enumerable.Range(0,3).SelectMany(u=>Enumerable.Range(0,3).Select(v=>new GpPoint(3*u,2*v,6+.1*u*v))).ToArray();
+        var poles=Enumerable.Range(0,3).SelectMany(u=>Enumerable.Range(0,3).Select(v=>new ModelPoint(3*u,2*v,6+.1*u*v))).ToArray();
         double[]? weights=rational?[1,1.2,1,1.1,1.3,1.1,1,1.2,1]:null;
         var definition=spline?FreeformSurfaceDefinition.BSpline(3,3,poles,[0,1],[3,3],[0,1],[3,3],2,2,weights:weights):FreeformSurfaceDefinition.Bezier(3,3,poles,weights);
         using var original=FreeformAuthoring.CreateSurfaceFace(definition);

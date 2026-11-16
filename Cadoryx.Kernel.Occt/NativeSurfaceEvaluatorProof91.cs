@@ -1,6 +1,5 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
 using System.Security.Cryptography;
 
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
@@ -10,7 +9,7 @@ internal sealed record NativeSurfaceEvaluatorCertificate91(string OriginalBrepSh
 
 internal static class NativeSurfaceEvaluatorProof91
 {
-    public static NativeSurfaceEvaluatorCertificate91 Certify(Shape original,GpXyz direction,CancellationToken token=default)
+    public static NativeSurfaceEvaluatorCertificate91 Certify(Shape original,ModelPoint direction,CancellationToken token=default)
     {
         ArgumentNullException.ThrowIfNull(original);token.ThrowIfCancellationRequested();
         if(original.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)throw new ArgumentException("One original finite face required.");

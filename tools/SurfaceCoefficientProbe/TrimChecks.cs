@@ -9,7 +9,7 @@ internal static class TrimChecks
         foreach (bool spline in new[] { false, true })
         {
             var poles = Enumerable.Range(0, 3).SelectMany(u => Enumerable.Range(0, 3)
-                .Select(v => new GpPoint(10 * u / 2d, 10 * v / 2d, 6 + .2 * u * v))).ToArray();
+                .Select(v => new ModelPoint(10 * u / 2d, 10 * v / 2d, 6 + .2 * u * v))).ToArray();
             var definition = spline
                 ? FreeformSurfaceDefinition.BSpline(3, 3, poles, [0, 1], [3, 3], [0, 1], [3, 3], 2, 2)
                 : FreeformSurfaceDefinition.Bezier(3, 3, poles);

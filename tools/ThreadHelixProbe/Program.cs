@@ -80,4 +80,4 @@ if(Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Length!=0)throw 
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures.Count==0,total=rows.Count+failures.Count,runtime=OcctRuntime.Info,
     results=rows,failures,nativeModules=modules.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))})},new JsonSerializerOptions{WriteIndented=true}));
 if(failures.Count!=0)Environment.ExitCode=1;
-static double Distance(GpPoint a,GpPoint b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Y-b.Y,2)+Math.Pow(a.Z-b.Z,2));
+static double Distance(ModelPoint a,ModelPoint b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Y-b.Y,2)+Math.Pow(a.Z-b.Z,2));

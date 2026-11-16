@@ -57,7 +57,9 @@ public sealed class AuthoringInputCopy : IDisposable
     public IReadOnlyList<TopoDS_Shape> Inputs { get; }
     public AuthoringInputCopyReport Report { get; }
 
-    public static AuthoringInputCopy Create(IEnumerable<TopoDS_Shape> inputs)
+    public static AuthoringInputCopy Create(IEnumerable<TopoDS_Shape> inputs) => Create(inputs, null);
+
+    internal static AuthoringInputCopy Create(IEnumerable<TopoDS_Shape> inputs, Guid? sourceDomainId)
     {
         var source = ScalarLawDefinition.Copy(inputs, 512);
         Require(source.Length > 0, "Authoring requires one to 512 input shapes.");
@@ -82,7 +84,7 @@ public sealed class AuthoringInputCopy : IDisposable
                 Require(!copied[index].IsNull(), "An input has no exact copy correspondence.");
                 copied[index].Orientation(source[index].Orientation());
             }
-            var report = Capture(copier, source, copied);
+            var report = Capture(copier, source, copied, sourceDomainId);
             return new(copied, report);
         }
         catch
@@ -93,7 +95,7 @@ public sealed class AuthoringInputCopy : IDisposable
     }
 
     private static AuthoringInputCopyReport Capture(BRepBuilderAPI_Copy copier,
-        IReadOnlyList<TopoDS_Shape> original, IReadOnlyList<TopoDS_Shape> copied)
+        IReadOnlyList<TopoDS_Shape> original, IReadOnlyList<TopoDS_Shape> copied, Guid? sourceDomainId)
     {
         var sources = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher[original.Count];
         var targets = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher[original.Count];
@@ -149,7 +151,7 @@ public sealed class AuthoringInputCopy : IDisposable
                         sourceCount, targetCount, issues));
                 }
             }
-            return new(Guid.NewGuid(), arguments, rows.ToArray());
+            return new(sourceDomainId ?? Guid.NewGuid(), arguments, rows.ToArray());
         }
         finally
         {

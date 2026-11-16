@@ -1,8 +1,6 @@
 using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
-
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

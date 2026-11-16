@@ -35,7 +35,7 @@ foreach(bool hole in new[]{false,true})
         finally{foreach(var f in sourceFaces)f.Dispose();}
         int uCount=scenario=="folded"?4:3;
         var poles=Enumerable.Range(0,uCount).SelectMany(u=>Enumerable.Range(0,3).Select(v=>
-            scenario=="folded"?new GpPoint(new[]{0d,20,-10,10}[u],5*v,12+u):new GpPoint(5*u,5*v,12+.2*u*v))).ToArray();
+            scenario=="folded"?new ModelPoint(new[]{0d,20,-10,10}[u],5*v,12+u):new ModelPoint(5*u,5*v,12+.2*u*v))).ToArray();
         var definition=spline?FreeformSurfaceDefinition.BSpline(uCount,3,poles,[0,1],[uCount,uCount],[0,1],[3,3],uCount-1,2):FreeformSurfaceDefinition.Bezier(uCount,3,poles);
         using var fullStop=FreeformAuthoring.CreateSurfaceFace(definition,1e-7);
         using var stop=scenario=="undersized"?FreeformAuthoring.TrimSurface(fullStop,new(0,.2,0,.2),1e-7):fullStop.Clone();

@@ -18,27 +18,32 @@ internal static class NativeSketchTopology
                 try { edges.Add(edge); }
                 catch { edge.Dispose(); throw; }
             }
-            using var builder = new BRepBuilderAPI_MakeWire();
-            using var topology = new BRep_Builder();
-            foreach (var input in edges)
-            {
-                using var copy = new BRepBuilderAPI_Copy(input, false, false);
-                using var copied = copy.Shape();
-                using var edge = TopoDSFunctions.Edge(copied);
-                using var vertices = new TopExp_Explorer(edge, TopAbs_ShapeEnum.TopAbs_VERTEX);
-                while (vertices.More())
-                {
-                    using var member = vertices.Current();
-                    using var vertex = TopoDSFunctions.Vertex(member);
-                    topology.UpdateVertex(vertex, tolerance);
-                    vertices.Next();
-                }
-                builder.Add(edge);
-                if (!builder.IsDone()) throw new InvalidOperationException("The sketch edges cannot be connected within tolerance.");
-            }
-            return builder.Wire();
+            return BuildWire(edges, tolerance);
         }
         finally { foreach (var edge in edges) edge.Dispose(); }
+    }
+
+    internal static TopoDS_Shape BuildWire(IReadOnlyList<TopoDS_Shape> edges, double tolerance)
+    {
+        using var builder = new BRepBuilderAPI_MakeWire();
+        using var topology = new BRep_Builder();
+        foreach (var input in edges)
+        {
+            using var copy = new BRepBuilderAPI_Copy(input, false, false);
+            using var copied = copy.Shape();
+            using var edge = TopoDSFunctions.Edge(copied);
+            using var vertices = new TopExp_Explorer(edge, TopAbs_ShapeEnum.TopAbs_VERTEX);
+            while (vertices.More())
+            {
+                using var member = vertices.Current();
+                using var vertex = TopoDSFunctions.Vertex(member);
+                topology.UpdateVertex(vertex, tolerance);
+                vertices.Next();
+            }
+            builder.Add(edge);
+            if (!builder.IsDone()) throw new InvalidOperationException("The sketch edges cannot be connected within tolerance.");
+        }
+        return builder.Wire();
     }
 
     internal static TopoDS_Shape CreateFace(TopoDS_Shape outer, IReadOnlyList<TopoDS_Shape> holes)

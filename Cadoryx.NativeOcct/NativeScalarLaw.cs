@@ -14,6 +14,13 @@ internal sealed class NativeScalarLaw : IDisposable
     internal Handle_Law_Function Function { get; }
     internal double LowerBound { get; }
 
+    internal void RequireContinuous(double tolerance)
+    {
+        for (int index = 1; index < spans.Length; ++index)
+            Require(Math.Abs(spans[index - 1].Value(ends[index - 1]) - spans[index].Value(ends[index - 1])) <= tolerance,
+                "A swept scale law must be positionally continuous at each composite join.");
+    }
+
     internal static NativeScalarLaw Build(IReadOnlyList<ScalarLawSpanDefinition> definitions, LawDomain domain)
     {
         domain.Validate();

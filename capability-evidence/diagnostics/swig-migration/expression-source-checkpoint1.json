@@ -1,0 +1,14 @@
+{
+  "state": "SOURCE_CHECKPOINT_REVIEW_AND_FULL_MIGRATION_PENDING",
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\expression-source-checkpoint1.json",
+    "sha256": "EDE133515AA77111676FEABC13BE652B4AD3DC6CB8EE7208D35B57C104026EF7"
+  },
+  "sourceArchive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\expression-source-checkpoint1.zip",
+    "sha256": "FE1DF647383DCBC86B65B894EA66DF47457E2B8BF587A3BAB2F5AE605FAA1355"
+  },
+  "build": "NOT RUN",
+  "tests": "NOT RUN",
+  "deleted": 0
+}

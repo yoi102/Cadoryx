@@ -17,7 +17,7 @@ public sealed class NearUniformBoundaryReader90NativeTests
     {
         double difference=perturbation switch{0=>0,1=>Math.BitIncrement(1d)-1,2=>1e-15,_=>1e-13};
         var poles=Enumerable.Range(0,3).SelectMany(u=>Enumerable.Range(0,3)
-            .Select(v=>new GpPoint(3*u,2*v,6+.1*u*v))).ToArray();
+            .Select(v=>new ModelPoint(3*u,2*v,6+.1*u*v))).ToArray();
         var weights=Enumerable.Repeat(1d,9).ToArray();
         // Affect the boundary poles as well as the interior, so the real
         // boundary evaluator is observed rather than only surface metadata.

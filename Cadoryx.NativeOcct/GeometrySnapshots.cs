@@ -20,6 +20,21 @@ public readonly record struct EdgePcurveEvaluation(double Parameter, ModelUv Poi
 
 public static class NativeGeometryInspection
 {
+    public static double GetEdgeLength(this TopoDS_Shape shape)
+    {
+        NativeTopology.RequireShape(shape);
+        if (shape.ShapeType() != TopAbs_ShapeEnum.TopAbs_EDGE)
+            throw new ArgumentException("Curve length requires an edge shape.", nameof(shape));
+        using var edge = TopoDSFunctions.Edge(shape);
+        using var concrete = Handle_BRepAdaptor_Curve.Create(edge);
+        using var curve = concrete.AsAdaptor3d_Curve();
+        double length = GCPnts_AbscissaPoint.Length(
+            curve, curve.FirstParameter(), curve.LastParameter());
+        if (!double.IsFinite(length) || length < 0)
+            throw new InvalidOperationException("OCCT returned an invalid edge length.");
+        return length;
+    }
+
     public static EdgeGeometry GetEdgeCurveSnapshot(this TopoDS_Shape shape)
     {
         NativeTopology.RequireShape(shape);

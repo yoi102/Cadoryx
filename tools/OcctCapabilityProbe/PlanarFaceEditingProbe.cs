@@ -20,7 +20,7 @@ internal static class PlanarFaceEditingProbe
             using var top=original.CopySubshape(Select(original,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
             double a=rotated?.37:0;var transform=new ShapeTransform(0,0,0,1,0,0,a);
             using var source=box.Transformed(transform);using var profile=top.Transformed(transform);using var before=TopologySnapshot.Create(source);
-            var vector=new GpXyz(0,-Math.Sin(a)*distance,Math.Cos(a)*distance);
+            var vector=new ModelPoint(0,-Math.Sin(a)*distance,Math.Cos(a)*distance);
             using var result=distance>0?FeatureModeling.AddBoss(source,profile,vector,Options):FeatureModeling.CutPocket(source,profile,vector,Options);
             Check(result);Near(Volume(result.RequireShape()),1800+120*distance);using(var immediate=TopologySnapshot.Create(source))Require(before.Fingerprint==immediate.Fingerprint,"Source mutated before STEP export: "+before.Fingerprint+" -> "+immediate.Fingerprint);Roundtrip(result.RequireShape(),folder,$"box-{rotated}-{distance}");
             using var after=TopologySnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Source mutated after STEP export: "+before.Fingerprint+" -> "+after.Fingerprint);

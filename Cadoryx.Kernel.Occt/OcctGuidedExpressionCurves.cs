@@ -1,7 +1,5 @@
 using Cadoryx.NativeOcct;
 using Cadoryx.Db;
-using OcctSharp;
-
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

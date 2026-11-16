@@ -1,0 +1,13 @@
+{
+  "state": "FREEFORM_SOURCE_MIGRATION_IN_PROGRESS",
+  "checkpoint": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\freeform-source-checkpoint1.json",
+    "sha256": "D187B500F078E5FE119FA6D0384B430622804BF9D2793CE23EECB9D1B484420D"
+  },
+  "archive": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\swig-migration-001\\freeform-source-checkpoint1.zip",
+    "sha256": "1D67BDFE77C50DCF4DD24CC49255F1DC9F26390B3D8A3CC17B973F905CCEED20"
+  },
+  "build": "NOT RUN",
+  "tests": "NOT RUN"
+}

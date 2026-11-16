@@ -7,7 +7,6 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Sketching;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -36,7 +35,7 @@ public sealed class SketchPeriodicIntervalTests
     public void CopiedPeriodicBasisAndFiniteNativeRepresentationAgreeAtAndAcrossTheSeam(int kind,int range,bool reversed)
     {
         var g=Interval(kind,range,reversed);g.Validate();var basis=Basis(kind);double origin=basis.Knots[0],period=basis.Knots[^1]-origin;
-        using var native=FreeformAuthoring.CreateCurve(FreeformCurveDefinition.BSpline(basis.Poles.Select(p=>new GpPoint(p.X,p.Y,0)).ToArray(),
+        using var native=FreeformAuthoring.CreateCurve(FreeformCurveDefinition.BSpline(basis.Poles.Select(p=>new ModelPoint(p.X,p.Y,0)).ToArray(),
             basis.Knots,basis.Multiplicities,basis.Degree,true,basis.Weights));
         var exact=new ExactSketchCurve(g.At(0),g.At(1),Freeform:g);var kernel=new OcctGeometryKernel();
         foreach(double t in new[]{0d,.1,.25,.5,.75,.9,1})

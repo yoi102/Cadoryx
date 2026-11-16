@@ -21,7 +21,7 @@ public sealed partial class OcctGeometryKernel
         var up=Math.Abs(normal.Z)<.9?Vector3d.UnitZ:new Vector3d(0,1,0);
         var u=up.Cross(normal).Normalized();var v=normal.Cross(u).Normalized();
         var origin=normal*offset;
-        GpPoint World(double x,double y)
+        ModelPoint World(double x,double y)
         {var p=origin+u*x+v*y;return new(p.X,p.Y,p.Z);}
         try
         {

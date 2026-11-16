@@ -14,7 +14,7 @@ foreach(bool rational in new[]{false,true})
 foreach(bool trimmed in new[]{false,true})
 foreach(bool oblique in new[]{false,true})
 {
-    GpPoint[] poles=[new(1,2,3),new(2,4,5),new(5,3,7),new(8,6,9)];
+    ModelPoint[] poles=[new(1,2,3),new(2,4,5),new(5,3,7),new(8,6,9)];
     double[]? weights=rational?[1,1.2,.9,1.1]:null;
     ParameterRange? range=trimmed?new(.2,.8):null;
     var definition=spline?FreeformCurveDefinition.BSpline(poles,[0,1],[4,4],3,weights:weights,parameterRange:range):

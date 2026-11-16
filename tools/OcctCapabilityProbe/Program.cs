@@ -294,8 +294,8 @@ Probe("section-face-common",()=>
 });
 Probe("native-dimension-contract",()=>
 {
-    Require(typeof(OcctViewer).GetMethod(nameof(OcctViewer.DisplayLengthDimension),[typeof(GpPoint),typeof(GpPoint),typeof(ViewerPlaneEquation),typeof(ViewerDimensionStyle)]) is not null,"Length dimension API missing.");
-    Require(typeof(OcctViewer).GetMethod(nameof(OcctViewer.DisplayAngleDimension),[typeof(GpPoint),typeof(GpPoint),typeof(GpPoint),typeof(ViewerDimensionStyle)]) is not null,"Angle dimension API missing.");
+    Require(typeof(OcctViewer).GetMethod(nameof(OcctViewer.DisplayLengthDimension),[typeof(ModelPoint),typeof(ModelPoint),typeof(ViewerPlaneEquation),typeof(ViewerDimensionStyle)]) is not null,"Length dimension API missing.");
+    Require(typeof(OcctViewer).GetMethod(nameof(OcctViewer.DisplayAngleDimension),[typeof(ModelPoint),typeof(ModelPoint),typeof(ModelPoint),typeof(ViewerDimensionStyle)]) is not null,"Angle dimension API missing.");
     return new{families=new[]{"length","angle"},nativePresentationCoveredBy="engineering-review desktop smoke"};
 });
 Probe("viewer-gradient-contract",()=>

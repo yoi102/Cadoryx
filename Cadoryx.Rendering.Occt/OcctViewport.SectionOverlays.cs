@@ -35,7 +35,7 @@ public sealed partial class OcctViewport
                 {SectionAxis.X=>center with{X=section.OffsetMm},SectionAxis.Y=>center with{Y=section.OffsetMm},_=>center with{Z=section.OffsetMm}};
                 var u=section.Axis==SectionAxis.X?new Vector3d(0,Math.Max(size.Y*.6,1),0):new Vector3d(Math.Max(size.X*.6,1),0,0);
                 var v=section.Axis==SectionAxis.Z?new Vector3d(0,Math.Max(size.Y*.6,1),0):new Vector3d(0,0,Math.Max(size.Z*.6,1));
-                GpPoint P(Vector3d point)=>new(point.X,point.Y,point.Z);
+                ModelPoint P(Vector3d point)=>new(point.X,point.Y,point.Z);
                 using var boundaryMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                 foreach(var point in new[]{P(origin-u-v),P(origin+u-v),P(origin+u+v),P(origin-u+v)})
                     boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));

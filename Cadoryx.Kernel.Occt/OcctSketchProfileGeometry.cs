@@ -1,8 +1,6 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
-using OcctSharp;
-
 namespace Cadoryx.Kernel.Occt;
 
 /// <summary>Shared exact profile faces for modeling and interactive construction previews.</summary>

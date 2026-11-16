@@ -149,7 +149,7 @@ internal static class LimitedChecks
     private static Shape Surface(bool spline, double z)
     {
         var poles = Enumerable.Range(0, 3).SelectMany(u => Enumerable.Range(0, 3)
-            .Select(v => new GpPoint(5 * u, 5 * v, z + .2 * u * v))).ToArray();
+            .Select(v => new ModelPoint(5 * u, 5 * v, z + .2 * u * v))).ToArray();
         var definition = spline
             ? FreeformSurfaceDefinition.BSpline(3, 3, poles, [0, 1], [3, 3], [0, 1], [3, 3], 2, 2)
             : FreeformSurfaceDefinition.Bezier(3, 3, poles);

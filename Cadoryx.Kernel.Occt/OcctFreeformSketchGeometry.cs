@@ -1,6 +1,5 @@
 using Cadoryx.NativeOcct;
 using Cadoryx.Db;
-using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -18,7 +17,7 @@ internal static class OcctFreeformSketchGeometry
             // Segment the exact periodic basis in native space. The original authored tables and
             // requested interval remain untouched; this owned finite representation is kernel-only.
             using var basis=FreeformAuthoring.CreateCurve(FreeformCurveDefinition.BSpline(
-                geometry.Poles.Select(p=>new GpPoint(p.X,p.Y,0)).ToArray(),geometry.Knots,geometry.Multiplicities,
+                geometry.Poles.Select(p=>new ModelPoint(p.X,p.Y,0)).ToArray(),geometry.Knots,geometry.Multiplicities,
                 geometry.Degree,true,weights));
             using var segment=FreeformAuthoring.SegmentCurve(basis,new(geometry.FirstParameter,geometry.LastParameter));
             var copied=FreeformAuthoring.GetCurveDefinition(segment);var interval=copied.ParameterRange!.Value;

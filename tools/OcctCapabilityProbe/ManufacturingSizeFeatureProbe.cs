@@ -9,7 +9,7 @@ internal static class ManufacturingSizeFeatureProbe
     internal static IReadOnlyList<object> Verify(string output)
     {
         var results=new List<object>();using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var map=TopologySnapshot.Create(box);
-        var origin=new GpXyz(5,6,15);var axis=new GpXyz(0,0,-1);
+        var origin=new ModelPoint(5,6,15);var axis=new ModelPoint(0,0,-1);
         using var shaft=NativePrimitiveFixtures.CreateCylinder(1,15);
         using var through=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,origin,axis,1));
         using var blind=LocalFeatures.Hole(map,new(LocalHoleMode.Blind,origin,axis,1,Last:6));
