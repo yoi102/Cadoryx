@@ -1,7 +1,6 @@
 using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 namespace Cadoryx.Kernel.Occt;
@@ -175,7 +174,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
                                 if(!ConfirmHistoryReplay(feature.Recipe,history,assets,cancellationToken))
                                     return Stop(HistoryResolutionStatus.Unsupported,"NATIVE_REPLAY_MISMATCH");
                             }
-                            catch(Exception error) when(error is CadValidationException or OcctException or InvalidOperationException)
+                            catch(Exception error) when(error is CadValidationException or InvalidOperationException || error.Data["OCCT.Native.StandardFailure"] is true)
                             {return Stop(HistoryResolutionStatus.Unsupported,"NATIVE_REPLAY_FAILED");}
                         }
                         cancellationToken.ThrowIfCancellationRequested();

@@ -145,7 +145,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
             if(Volume(outside)>volumeBudget)throw new InvalidDataException("Native material left the whole profile envelope.");
             RequireUnchanged(originals,bytes,"material/envelope proof");
             limits.ConfirmInputState(token);
-            using var end=profile.Transformed(ShapeTransform.CreateTranslation(direction.X*length,direction.Y*length,direction.Z*length));
+            using var end=profile.Translated(direction.X*length,direction.Y*length,direction.Z*length);
             var envelopeFaces=envelope.GetFaces();var materialFaces=material.GetFaces();
             Shape? missingFrom=null;Shape? missingUntil=null;
             try

@@ -88,7 +88,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 try
                 {
                     foreach(var input in boolean.Inputs)shapes.Add(OcctGeometryBridge.ReadShape(input,assets));
-                    using var operation=FeatureModeling.Boolean((FeatureBooleanOperation)boolean.Operation,[shapes[0]],shapes.Skip(1).ToArray(),
+                    using var operation=NativeFeatureModeling.Boolean((FeatureBooleanOperation)boolean.Operation,[shapes[0]],shapes.Skip(1).ToArray(),
                         new FeatureModelingOptions{NonDestructive=true,RunParallel=false});
                     cancellationToken.ThrowIfCancellationRequested();
                     return OcctGeometryBridge.StoreShape(operation.RequireShape(),assets);
@@ -470,7 +470,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             }
             using var compound=new global::OCCT.TopoDS_Shape(construction108_2Value);
             construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
-            ShapeExchange.WriteStl(compound,temp,new StlWriteOptions(options.LinearDeflectionMm,options.AngularDeflectionRad,options.BinaryStl));
+            NativeShapeExchange.WriteStl(compound,temp,new StlWriteOptions(options.LinearDeflectionMm,options.AngularDeflectionRad,options.BinaryStl));
             token.ThrowIfCancellationRequested();File.Move(temp,full,true);
             var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();
             diagnostics.Add(new("EXPORT.STL_SEMANTICS","STL contains a triangulated surface in millimeter coordinates; it has no intrinsic units, assembly names, colors, constraints or feature history."));

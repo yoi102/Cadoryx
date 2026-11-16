@@ -65,5 +65,5 @@ var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>na
 if(native.Any(m=>!string.Equals(Path.GetDirectoryName(m.FileName),nativeDirectory,StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Foreign native payload loaded.");
 if(!native.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Native bridge not loaded.");
 var modules=native.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
-File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{passed=true,total=results.Count,runtime=OcctRuntime.Info,nativeModules=modules,results},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{passed=true,total=results.Count,runtime=NativeRuntime.Info,nativeModules=modules,results},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Independent endpoint derivative consumer PASS: {results.Count} scenarios.");

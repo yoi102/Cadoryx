@@ -19,7 +19,7 @@ foreach(bool through in new[]{false,true})
     var(nominal,pitch,pilot)=size;using var block=NativePrimitiveFixtures.CreateBox(40,40,20);
     double bottom=through?-1:12,depth=through?22:9;
     using var cylinder=NativePrimitiveFixtures.CreateCylinder(pilot/2,depth);using var placement=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(10,10,bottom);
-    using var cutter=cylinder.Transformed(placement);using var cut=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[cutter],new(){NonDestructive=true,RunParallel=false});
+    using var cutter=cylinder.Transformed(placement);using var cut=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[cutter],new(){NonDestructive=true,RunParallel=false});
     var shape=cut.RequireShape();if(!shape.IsValid)throw new InvalidOperationException("Invalid pilot-hole solid.");
     double volume=shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
     Near(volume,32000-Math.PI*pilot*pilot/4*(through?20:8),"Independent analytic removed cylinder volume");
@@ -48,6 +48,6 @@ var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>na
 if(native.Any(m=>!string.Equals(Path.GetDirectoryName(m.FileName),directory,StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Foreign native module loaded.");
 if(!native.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Bridge was not loaded.");
 if(Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Length!=0)throw new InvalidOperationException("Application DLL leaked into independent consumer.");
-File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{passed=true,total=results.Count,runtime=OcctRuntime.Info,results,helicalPrerequisite=prerequisite,
+File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{passed=true,total=results.Count,runtime=NativeRuntime.Info,results,helicalPrerequisite=prerequisite,
     nativeModules=native.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))})},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Independent pilot holes PASS: {results.Count}; helical prerequisite {prerequisite.status}.");

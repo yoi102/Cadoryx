@@ -51,7 +51,7 @@ public sealed class GeneralUntilAnalyticBoundaryTests
         {
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1, 1, 5, RigidTransform3d.Identity), "Target"));
             var target = session.Snapshot.Bodies.Values.Single();
-            using var stop = source.Transformed(ShapeTransform.CreateTranslation(0, 0, 12));
+            using var stop = source.Translated(0, 0, 12);
             using var stored = OcctGeometryBridge.StoreShape(stop, assets);
             await session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry), "Line-boundary limit", target.PartId));
             var limiter = session.Snapshot.Features.Values.Single(f => f.Name == "Line-boundary limit");

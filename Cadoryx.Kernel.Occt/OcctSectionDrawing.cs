@@ -1,10 +1,8 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -25,14 +23,16 @@ public sealed partial class OcctGeometryKernel
         {var p=origin+u*x+v*y;return new(p.X,p.Y,p.Z);}
         try
         {
+            using var nativeOrigin = new global::OCCT.gp_Pnt(origin.X, origin.Y, origin.Z);
+            using var nativeNormal = new global::OCCT.gp_Dir(normal.X, normal.Y, normal.Z);
+            using var sectionPlane = new global::OCCT.gp_Pln(nativeOrigin, nativeNormal);
             for(int index=0;index<shapes.Count;index++)
             {
                 token.ThrowIfCancellationRequested();var shape=shapes[index];
                 // Preserve all exact section edges. Only actual solid subshapes
                 // contribute material, including solids inside mixed compounds.
                 // Open sheet/wire components can never become filled regions.
-                sections.Add(TechnicalDrawing.CreateSection(shape,
-                    GpPlane.Create(new(origin.X,origin.Y,origin.Z),new(normal.X,normal.Y,normal.Z)),false));
+                sections.Add(TechnicalDrawing.CreateSection(shape, sectionPlane, false));
                 var pattern=patterns[index];if(!pattern.Enabled)continue;
                 double spacing=pattern.SpacingMm;
                 var solids=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
@@ -49,7 +49,10 @@ public sealed partial class OcctGeometryKernel
                     using var boundaryMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                     foreach(var point in new[]{World(minX-margin,minY-margin),World(maxX+margin,minY-margin),
                         World(maxX+margin,maxY+margin),World(minX-margin,maxY+margin)})
-                        boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
+                    {
+                        using var nativePoint = new global::OCCT.gp_Pnt(point.X, point.Y, point.Z);
+                        boundaryMaker.Add(nativePoint);
+                    }
                     boundaryMaker.Close();using var wire=boundaryMaker.Wire();
                     using var planeMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                     using var plane=planeMaker.Face();
@@ -69,7 +72,7 @@ public sealed partial class OcctGeometryKernel
                     construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
                     using var region=material.Common(plane);
                     if(region.GetTopologySummary().UniqueCounts.FaceCount==0)continue;
-                    if(!region.IsValid)throw new CadValidationException("Section material region has invalid topology.");
+                    if(!NativeBrep.IsValid(region))throw new CadValidationException("Section material region has invalid topology.");
                     double angle=pattern.AngleDegrees*Math.PI/180;
                     double dx=Math.Cos(angle),dy=Math.Sin(angle),nx=-dy,ny=dx;
                     double minQ=points.Min(p=>p.X*nx+p.Y*ny),maxQ=points.Max(p=>p.X*nx+p.Y*ny);
@@ -85,9 +88,9 @@ public sealed partial class OcctGeometryKernel
                             token.ThrowIfCancellationRequested();double q=line*spacing;
                             var hatchStart=World(nx*q+dx*minT,ny*q+dy*minT);
                             var hatchEnd=World(nx*q+dx*maxT,ny*q+dy*maxT);
-                            using var hatchEdgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                                new OcctSharp.Point3d(hatchStart.X,hatchStart.Y,hatchStart.Z),
-                                new OcctSharp.Point3d(hatchEnd.X,hatchEnd.Y,hatchEnd.Z));
+                            using var nativeStart = new global::OCCT.gp_Pnt(hatchStart.X, hatchStart.Y, hatchStart.Z);
+                            using var nativeEnd = new global::OCCT.gp_Pnt(hatchEnd.X, hatchEnd.Y, hatchEnd.Z);
+                            using var hatchEdgeMaker = new global::OCCT.BRepBuilderAPI_MakeEdge(nativeStart, nativeEnd);
                             hatchLines.Add(hatchEdgeMaker.Edge());
                         }
                         if(hatchLines.Count==0)continue;

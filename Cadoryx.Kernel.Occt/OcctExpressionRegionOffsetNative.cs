@@ -1,6 +1,5 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
 using Cadoryx.Db;
 
 namespace Cadoryx.Kernel.Occt;
@@ -46,7 +45,7 @@ public sealed partial class OcctGeometryKernel
                 }
                 loops[i]=new(i,source.Depths[i],outward,boundary);
             }
-            catch(Exception error) when(error is ArgumentException or OcctException or InvalidOperationException)
+            catch(Exception error) when(error is ArgumentException or InvalidOperationException || error.Data["OCCT.Native.StandardFailure"] is true)
             {throw RegionOffsetRejected("CurveOffset",i,-1,error.Message);}
         }
         var candidate=loops.Select(l=>l.Offset.Chain).ToArray();
@@ -54,7 +53,7 @@ public sealed partial class OcctGeometryKernel
         RequireRegionSeparation(candidate,"ResultBoundary");
         SketchExpressionRegion2d result;
         try{result=SketchExpressionRegion2d.Classify(candidate,1e-7);}
-        catch(Exception error) when(error is ArgumentException or OcctException or InvalidOperationException)
+        catch(Exception error) when(error is ArgumentException or InvalidOperationException || error.Data["OCCT.Native.StandardFailure"] is true)
         {throw RegionOffsetRejected("ResultBoundary",-1,-1,error.Message);}
         for(int i=0;i<loops.Length;i++)
             if(result.Depths[i]!=source.Depths[i]||result.ParentIndices[i]!=source.ParentIndices[i])
@@ -79,7 +78,7 @@ public sealed partial class OcctGeometryKernel
                     throw new ArgumentException("The actual filled native component has invalid geometry or self-interference.");
                 faceArea+=Math.Abs(face.InspectAdaptiveProperties(MassPropertyKind.Area,1e-12).Properties.Mass);
             }
-            catch(Exception error) when(error is ArgumentException or OcctException or InvalidOperationException)
+            catch(Exception error) when(error is ArgumentException or InvalidOperationException || error.Data["OCCT.Native.StandardFailure"] is true)
             {throw RegionOffsetRejected("NativeFace",i,-1,error.Message);}
         }
         if(!double.IsFinite(faceArea)||Math.Abs(faceArea-area)>1e-8)

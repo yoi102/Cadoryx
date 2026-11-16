@@ -198,5 +198,5 @@ static void Write(string output,object records)
 {
     var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
         .Select(m=>new{path=m.FileName,sha256=Hash(m.FileName)}).OrderBy(m=>m.path).ToArray();
-    using var file=new FileStream(output,FileMode.CreateNew,FileAccess.Write);JsonSerializer.Serialize(file,new{runtime=OcctRuntime.Info,nativeModules=native,records},new JsonSerializerOptions{WriteIndented=true,NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals});
+    using var file=new FileStream(output,FileMode.CreateNew,FileAccess.Write);JsonSerializer.Serialize(file,new{runtime=NativeRuntime.Info,nativeModules=native,records},new JsonSerializerOptions{WriteIndented=true,NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals});
 }

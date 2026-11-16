@@ -25,7 +25,7 @@ public sealed class OriginalBoundaryReader90NativeTests
         double[]? weights=rational?[1,1.2,1,1.1,1.3,1.1,1,1.2,1]:null;
         var definition=spline?FreeformSurfaceDefinition.BSpline(3,3,poles,[0,1],[3,3],[0,1],[3,3],2,2,weights:weights):FreeformSurfaceDefinition.Bezier(3,3,poles,weights);
         using var original=FreeformAuthoring.CreateSurfaceFace(definition);
-        using var located=original.Transformed(ShapeTransform.CreateTranslation(100,-50,7));
+        using var located=original.Translated(100,-50,7);
         using var reversed=located.Reversed();
         VerifyAll(reverse?reversed:located,spline?6:5);
     }
@@ -36,7 +36,7 @@ public sealed class OriginalBoundaryReader90NativeTests
     {
         string name=spline?"d8-bspline-plane-line-boundary.brep":"d8-bezier-plane-line-boundary.brep";
         using var original=NativeBrep.Read(Path.Combine(AppContext.BaseDirectory,"fixtures",name));
-        using var located=original.Transformed(ShapeTransform.CreateTranslation(100,-50,7));
+        using var located=original.Translated(100,-50,7);
         VerifyAll(located,0);
     }
 

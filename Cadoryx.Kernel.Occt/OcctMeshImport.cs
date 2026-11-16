@@ -1,6 +1,7 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
+using Cadoryx.NativeOcct;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 namespace Cadoryx.Kernel.Occt;
@@ -10,7 +11,7 @@ public sealed partial class OcctGeometryKernel
     private static LoadedDocument ImportStl(string path,IAssetStore assets,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        using var shape=ShapeExchange.ReadStl(Path.GetFullPath(path));
+        using var shape=NativeShapeExchange.ReadStl(Path.GetFullPath(path));
         using var stored=OcctGeometryBridge.StoreShape(shape,assets);
         if(stored.Geometry.Kind==BodyKind.Empty)throw new CadValidationException("STL contains no geometry.");
         var document=DocumentSnapshot.Create(Path.GetFileNameWithoutExtension(path));

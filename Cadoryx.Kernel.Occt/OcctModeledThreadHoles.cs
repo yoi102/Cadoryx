@@ -2,7 +2,6 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -30,7 +29,7 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
         using var cylinder=cylinderMaker.Shape();
         using var transform=OcctGeometryBridge.ToNative(frame);using var located=cylinder.Transformed(transform);
         using var tool=OcctGeometryBridge.StoreShape(located,assets);
-        using var overlap=FeatureModeling.Boolean(FeatureBooleanOperation.Common,[source],[located],new(){NonDestructive=true,RunParallel=false});
+        using var overlap=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Common,[source],[located],new(){NonDestructive=true,RunParallel=false});
         using var cut=EvaluateBoolean(new(BooleanOperation.Cut,[recipe.Source,tool.Geometry]),assets,token);
         double expected=Math.Abs(overlap.RequireShape().InspectVolumeProperties().Mass);
         if(cut.Geometry.Kind!=BodyKind.Solid||expected<=1e-9||
@@ -75,7 +74,7 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
         using(var located=nativeTool.Transformed(transform))
         using(var tool=OcctGeometryBridge.StoreShape(located,assets))
         using(var pilot=OcctGeometryBridge.ReadShape(pilotGeometry,assets))
-        using(var overlap=FeatureModeling.Boolean(FeatureBooleanOperation.Common,[pilot],[located],new(){NonDestructive=true,RunParallel=false}))
+        using(var overlap=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Common,[pilot],[located],new(){NonDestructive=true,RunParallel=false}))
         using(var threaded=EvaluateBoolean(new(BooleanOperation.Cut,[pilotGeometry,tool.Geometry]),assets,token))
         {
             // Integrate all witnesses in the same drilling frame. Large translated

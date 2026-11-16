@@ -18,34 +18,34 @@ internal static class PlanarFaceEditingProbe
         {
             using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var original=TopologySnapshot.Create(box);
             using var top=original.CopySubshape(Select(original,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
-            double a=rotated?.37:0;var transform=new ShapeTransform(0,0,0,1,0,0,a);
+            double a=rotated?.37:0;using var transform=NativePlacement.TranslationAndRotation(0,0,0,1,0,0,a);
             using var source=box.Transformed(transform);using var profile=top.Transformed(transform);using var before=TopologySnapshot.Create(source);
             var vector=new ModelPoint(0,-Math.Sin(a)*distance,Math.Cos(a)*distance);
-            using var result=distance>0?FeatureModeling.AddBoss(source,profile,vector,Options):FeatureModeling.CutPocket(source,profile,vector,Options);
+            using var result=distance>0?NativeFeatureModeling.AddBoss(source,profile,vector,Options):NativeFeatureModeling.CutPocket(source,profile,vector,Options);
             Check(result);Near(Volume(result.RequireShape()),1800+120*distance);using(var immediate=TopologySnapshot.Create(source))Require(before.Fingerprint==immediate.Fingerprint,"Source mutated before STEP export: "+before.Fingerprint+" -> "+immediate.Fingerprint);Roundtrip(result.RequireShape(),folder,$"box-{rotated}-{distance}");
             using var after=TopologySnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Source mutated after STEP export: "+before.Fingerprint+" -> "+after.Fingerprint);
             return new{volume=Volume(result.RequireShape()),history=result.History.Count,modified=result.Modified.Count,generated=result.Generated.Count,sourceUnchanged=true};
         });
         foreach(double distance in new[]{2d,-2d})Probe($"perforated-finite-face-{distance}",()=>
         {
-            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1));using var source=box.Cut(tool);using var before=TopologySnapshot.Create(source);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,17);using var tool=cylinder.Translated(5,6,-1);using var source=box.Cut(tool);using var before=TopologySnapshot.Create(source);
             using var top=before.CopySubshape(Select(before,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
             var wires=top.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);try{Require(wires.Length==2,"Fixture must retain the outer and inner native wire.");}finally{foreach(var wire in wires)wire.Dispose();}
-            using var result=distance>0?FeatureModeling.AddBoss(source,top,new(0,0,distance),Options):FeatureModeling.CutPocket(source,top,new(0,0,distance),Options);
+            using var result=distance>0?NativeFeatureModeling.AddBoss(source,top,new(0,0,distance),Options):NativeFeatureModeling.CutPocket(source,top,new(0,0,distance),Options);
             Check(result);Near(Volume(result.RequireShape()),(120-4*Math.PI)*(15+distance));Roundtrip(result.RequireShape(),folder,$"perforated-{distance}");
             using var after=TopologySnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Perforated source mutated.");
             return new{volume=Volume(result.RequireShape()),innerDomainPreserved=true,history=result.History.Count};
         });
         foreach(bool copied in new[]{false,true})Probe($"defeature-through-bore-{(copied?"independent-copy-rejected":"exact-native-member")}",()=>
         {
-            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1));using var source=box.Cut(tool);using var before=TopologySnapshot.Create(source);
+            using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,17);using var tool=cylinder.Translated(5,6,-1);using var source=box.Cut(tool);using var before=TopologySnapshot.Create(source);
             Shape[] faces=source.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             try
             {
                 using var copy=before.CopySubshape(Select(before,s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder));
                 int selected=Select(before,s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder).Index;
                 var member=faces.Single(s=>NativeTopologyEditing.FindTopologyIndex(source,s)==selected);
-                using var result=FeatureModeling.Defeature(source,[copied?copy:member],Options);
+                using var result=NativeFeatureModeling.Defeature(source,[copied?copy:member],Options);
                 if(copied){Require(!result.Diagnostics.Succeeded,"An independent repaired copy was mistaken for source membership.");using var unchanged=TopologySnapshot.Create(source);Require(before.Fingerprint==unchanged.Fingerprint,"Rejected defeature mutated source.");return new{rejected=true,diagnostics=result.Diagnostics};}
                 Check(result);Near(Volume(result.RequireShape()),1800);Roundtrip(result.RequireShape(),folder,"defeature-"+copied);
                 using var after=TopologySnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Defeature source mutated.");
@@ -56,7 +56,7 @@ internal static class PlanarFaceEditingProbe
         Probe("negative-full-removal-is-not-an-accepted-solid",()=>
         {
             using var source=NativePrimitiveFixtures.CreateBox(10,12,15);using var before=TopologySnapshot.Create(source);using var top=before.CopySubshape(Select(before,s=>Math.Abs(s.GetBoundingBox().Minimum.Z-15)<1e-6));
-            using var result=FeatureModeling.CutPocket(source,top,new(0,0,-20),Options);
+            using var result=NativeFeatureModeling.CutPocket(source,top,new(0,0,-20),Options);
             bool rejected=false;try{Check(result);}catch(InvalidOperationException){rejected=true;}Require(rejected,"Empty solid was accepted.");
             using var after=TopologySnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Rejected source mutated.");return new{rejected=true,diagnostics=result.Diagnostics};
         });

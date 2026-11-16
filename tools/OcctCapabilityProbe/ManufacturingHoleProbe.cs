@@ -102,13 +102,13 @@ internal static class ManufacturingHoleProbe
             string step=Path.ChangeExtension(args[0],".step");ShapeExchange.WriteStep(through.RequireShape(),step);
             using var imported=ShapeExchange.ReadStep(step);var importedEvidence=Inspect("imported-step-through",imported);result.Add(importedEvidence);
             Require(importedEvidence.Cylinders.Single() is {Inward:true,FullDomain:true},"Original STEP bore not proved.");
-            using var cutter=NativePrimitiveFixtures.CreateCylinder(1,5);using var internalTool=cutter.Transformed(ShapeTransform.CreateTranslation(5,6,5));
+            using var cutter=NativePrimitiveFixtures.CreateCylinder(1,5);using var internalTool=cutter.Translated(5,6,5);
             using var cavity=box.Cut(internalTool);var sealedEvidence=Inspect("sealed-cavity",cavity);result.Add(sealedEvidence);
             Require(sealedEvidence.Cylinders.Single().Ends.All(e=>e.Role=="cap"),"Sealed internal cavity was misidentified as an open hole.");
-            using var trim=NativePrimitiveFixtures.CreateBox(7,10,15);using var trimTool=trim.Transformed(ShapeTransform.CreateTranslation(5,0,0));
+            using var trim=NativePrimitiveFixtures.CreateBox(7,10,15);using var trimTool=trim.Translated(5,0,0);
             using var trimmed=through.RequireShape().Cut(trimTool);var trimmedEvidence=Inspect("later-cut-open-side",trimmed);result.Add(trimmedEvidence);
             Require(trimmedEvidence.Cylinders.All(c=>!c.FullDomain),"Partially removed wall was accepted as an intact bore.");
-            using var fill=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=through.RequireShape().Fuse(fill);
+            using var fill=cylinder.Translated(5,6,0);using var filled=through.RequireShape().Fuse(fill);
             var filledEvidence=Inspect("later-filled-hole",filled);result.Add(filledEvidence);Require(!filledEvidence.Cylinders.Any(c=>c.Inward),"Historical hole dimensions survived filled topology.");
             var composition=ManufacturingHoleCompositionProbe.Verify(args[0]);
             var sizes=ManufacturingSizeFeatureProbe.Verify(args[0]);
@@ -118,7 +118,7 @@ internal static class ManufacturingHoleProbe
             Require(loaded.All(m=>string.Equals(Path.GetDirectoryName(m.FileName),nativeDirectory,StringComparison.OrdinalIgnoreCase)),"Native module loaded outside the NuGet consumer output.");
             Require(loaded.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)),"Native bridge provenance not proved.");
             var nativeModules=loaded.Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
-            File.WriteAllText(args[0],JsonSerializer.Serialize(new{passed=true,runtime=OcctRuntime.Info,nativeModules,scope="Original inward holes and complete inner/outer cylindrical size walls; distinct contracts, no cross-revision rebinding",results=result,composition,sizes},new JsonSerializerOptions{WriteIndented=true}));return 0;
+            File.WriteAllText(args[0],JsonSerializer.Serialize(new{passed=true,runtime=NativeRuntime.Info,nativeModules,scope="Original inward holes and complete inner/outer cylindrical size walls; distinct contracts, no cross-revision rebinding",results=result,composition,sizes},new JsonSerializerOptions{WriteIndented=true}));return 0;
         }
         catch(Exception error){File.WriteAllText(args[0],JsonSerializer.Serialize(new{passed=false,error=error.ToString(),results=result},new JsonSerializerOptions{WriteIndented=true}));return 1;}
     }

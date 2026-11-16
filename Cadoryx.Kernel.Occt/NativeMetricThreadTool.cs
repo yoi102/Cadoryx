@@ -1,6 +1,5 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -37,10 +36,15 @@ internal static class NativeMetricThreadTool
         using var edge=SurfaceModeling.LiftCurve(support,uv,build3d:true,tolerance:1e-7);
         using var spine=SurfaceModeling.CreateWire(support,[edge],1e-7);
         using var sectionMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
-        sectionMaker.Add(new OcctSharp.Point3d(inner,0,-pitch-halfInner));
-        sectionMaker.Add(new OcctSharp.Point3d(major,0,-pitch-halfRoot));
-        sectionMaker.Add(new OcctSharp.Point3d(major,0,-pitch+halfRoot));
-        sectionMaker.Add(new OcctSharp.Point3d(inner,0,-pitch+halfInner));
+        foreach (var point in new ModelPoint[]
+        {
+            new(inner, 0, -pitch - halfInner), new(major, 0, -pitch - halfRoot),
+            new(major, 0, -pitch + halfRoot), new(inner, 0, -pitch + halfInner)
+        })
+        {
+            using var nativePoint = new global::OCCT.gp_Pnt(point.X, point.Y, point.Z);
+            sectionMaker.Add(nativePoint);
+        }
         sectionMaker.Close();using var section=sectionMaker.Wire();
         using var plan=GuidedSweepPlan.Create(spine,[new(section)],new(){Frame=GuidedSweepFrame.Frenet,
             SolidPolicy=SweepSolidPolicy.RequireSolid,Tolerance3d=Tolerance,ToleranceBoundary=Tolerance,ToleranceAngular=Tolerance,
@@ -55,7 +59,7 @@ internal static class NativeMetricThreadTool
         token.ThrowIfCancellationRequested();
         using var envelopeMaker=new global::OCCT.BRepPrimAPI_MakeCylinder(major+.1*pitch,length);
         using var envelope=envelopeMaker.Shape();
-        using var clipped=FeatureModeling.Boolean(FeatureBooleanOperation.Common,[swept],[envelope],new(){NonDestructive=true,RunParallel=false});
+        using var clipped=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Common,[swept],[envelope],new(){NonDestructive=true,RunParallel=false});
         var tool=clipped.RequireShape();var topology=tool.GetTopologySummary();
         double maximum=Math.Max(topology.VertexTolerance.Maximum,Math.Max(topology.EdgeTolerance.Maximum,topology.FaceTolerance.Maximum));
         if(!topology.IsValid||topology.UniqueCounts.SolidCount!=1||!double.IsFinite(maximum)||maximum>1e-5)

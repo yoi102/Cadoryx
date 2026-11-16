@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -40,9 +39,9 @@ public sealed partial class OcctGeometryKernel
         }
         public GuidedModelingReport? Complete(GeometryAssetRef result,string sdkVersion)
         {
-            token.ThrowIfCancellationRequested();if(metadataLimitExceeded)return null;var runtime=OcctRuntime.Info;
+            token.ThrowIfCancellationRequested();if(metadataLimitExceeded)return null;var runtime=NativeRuntime.Info;
             var report=new GuidedModelingReport(1,GuidedModelingReport.CurrentAdapterVersion,sdkVersion,runtime.ManagedVersion,
-                runtime.BridgeVersion,runtime.AbiVersion.ToString(),runtime.OcctVersion,recipe,GuidedModelingReport.RecipeHash(recipe),
+                runtime.PackageVersion,runtime.AbiFingerprint,runtime.OcctVersion,recipe,GuidedModelingReport.RecipeHash(recipe),
                 result.Revision,result.AssetId,stages.ToImmutableArray());report.ValidateFor(result);return report;
         }
     }

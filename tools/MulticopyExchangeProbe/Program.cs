@@ -66,5 +66,5 @@ foreach(string input in args.Skip(1))
 }
 var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
     .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).OrderBy(m=>m.path).ToArray();
-File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{runtime=OcctRuntime.Info,nativeModules=native,records},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{runtime=NativeRuntime.Info,nativeModules=native,records},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("Independent native presentation inspection complete: "+records.Count+" files.");

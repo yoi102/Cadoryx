@@ -19,7 +19,7 @@ public sealed class ProjectedHoleMaterial90NativeTests
             FreeformSurfaceDefinition.Bezier(3,3,poles);
         using var basis=FreeformAuthoring.CreateSurfaceFace(definition);
         using var trimmed=SurfaceModeling.CreateTrimmedFace(basis,SketchProfile2d.Create(Rectangle(.1,.9),[Rectangle(.4,.6)],1e-7),1e-7);
-        using var located=trimmed.Transformed(ShapeTransform.CreateTranslation(100,-50,7));
+        using var located=trimmed.Translated(100,-50,7);
         using var reversed=located.Reversed();var original=reverse?reversed:located;
         var before=BrepReferenceSnapshot.Capture(original).CopyBrepBytes();
         var plane=new Axis3(new(0,0,0),new(0,0,1),new(1,0,0),new(0,1,0));

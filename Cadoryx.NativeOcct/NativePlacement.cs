@@ -8,6 +8,10 @@ public static class NativePlacement
     public static gp_Trsf TranslationAndRotation(double x,double y,double z,
         double axisX=0,double axisY=0,double axisZ=1,double angle=0)
     {
+        double axisSquared = axisX * axisX + axisY * axisY + axisZ * axisZ;
+        if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z) ||
+            !double.IsFinite(angle) || !double.IsFinite(axisSquared) || axisSquared <= 0)
+            throw new ArgumentOutOfRangeException(nameof(angle), "Transform values must be finite and the rotation axis must be non-zero.");
         var transform=new gp_Trsf();
         try
         {

@@ -4,7 +4,6 @@ using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -74,7 +73,7 @@ public sealed class NativePresentationBoundsTests
     {
         var assets=new MemoryAssetStore();
         using(var first=NativePrimitiveFixtures.CreateBox(2,3,4))
-        using(var second=first.Transformed(ShapeTransform.CreateTranslation(10,0,0)))
+        using(var second=first.Translated(10,0,0))
         using(var shape=first.Common(second))
         using(var result=OcctGeometryBridge.StoreShape(shape,assets))
         {
@@ -86,7 +85,7 @@ public sealed class NativePresentationBoundsTests
     [Fact]
     public void LiveNullOwnerIsRejectedBeforeStagingAnyAssets()
     {
-        var assets=new MemoryAssetStore();using var shape=ShapeFactory.CreateNull();
+        var assets=new MemoryAssetStore();using var shape=new global::OCCT.TopoDS_Shape();
         Assert.Throws<ArgumentException>(()=>OcctGeometryBridge.StoreShape(shape,assets));
         Assert.Equal(0,assets.Count);
     }

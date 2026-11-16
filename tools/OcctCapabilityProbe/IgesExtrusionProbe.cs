@@ -39,7 +39,7 @@ internal static class IgesExtrusionProbe
                 using(var transaction=document.BeginTransaction("IGES exact extrusion prerequisite")){var part=document.AddShape(shape,name);part.Color=new(1,0,0);transaction.Commit();}
                 string direct=Path.Combine(directory,name+"-direct.iges"),step=Path.Combine(directory,name+"-canonical.step"),output=Path.Combine(directory,name+"-canonical.iges");
                 document.WriteIges(direct);document.WriteStep(step);using var canonical=XdeDocument.ReadStep(step);canonical.WriteIges(output);
-                using var reopened=ShapeExchange.ReadIges(output);using var directShape=ShapeExchange.ReadIges(direct);using var after=TopologySnapshot.Create(shape);
+                using var reopened=NativeShapeExchange.ReadIges(output);using var directShape=NativeShapeExchange.ReadIges(direct);using var after=TopologySnapshot.Create(shape);
                 double sourceArea=Area(shape),actualArea=Area(reopened);bool kept=Math.Abs(sourceArea-actualArea)<=Math.Max(1e-5,sourceArea*1e-6)&&reopened.IsValid&&before.Fingerprint==after.Fingerprint;
                 using var reread=XdeDocument.ReadIges(output);var palette=reread.GetFreeShapes().SelectMany(l=>l.GetPresentationStyles()).ToArray();
                 try{kept&=palette.Any(s=>s.EffectiveColor is {} c&&c.Red>.99&&c.Green<.01&&c.Blue<.01);}

@@ -18,6 +18,10 @@ public readonly record struct ModelUv(double X, double Y);
 public readonly record struct EdgePcurveGeometry(double FirstParameter, double LastParameter, ModelUv StartPoint, ModelUv EndPoint);
 public readonly record struct EdgePcurveEvaluation(double Parameter, ModelUv Point, ModelUv Tangent);
 
+public sealed class GeometryInspectionException(string message) : InvalidOperationException(message)
+{
+}
+
 public static class NativeGeometryInspection
 {
     public static double GetEdgeLength(this TopoDS_Shape shape)
@@ -31,7 +35,7 @@ public static class NativeGeometryInspection
         double length = GCPnts_AbscissaPoint.Length(
             curve, curve.FirstParameter(), curve.LastParameter());
         if (!double.IsFinite(length) || length < 0)
-            throw new InvalidOperationException("OCCT returned an invalid edge length.");
+            throw new GeometryInspectionException("OCCT returned an invalid edge length.");
         return length;
     }
 
@@ -42,7 +46,7 @@ public static class NativeGeometryInspection
         using var curve = Handle_BRepAdaptor_Curve.Create(edge);
         double first = curve.FirstParameter(), last = curve.LastParameter();
         if (!double.IsFinite(first) || !double.IsFinite(last))
-            throw new InvalidOperationException("The edge curve does not have finite parameter bounds.");
+            throw new GeometryInspectionException("The edge curve does not have finite parameter bounds.");
         using var start = curve.Value(first);
         using var end = curve.Value(last);
         return new(curve.GetType(), first, last, Copy(start), Copy(end));
@@ -68,7 +72,7 @@ public static class NativeGeometryInspection
         using var derivative = new gp_Vec();
         curve.D1(parameter, point, derivative);
         if (derivative.SquareMagnitude() <= 0)
-            throw new InvalidOperationException("The edge has no defined tangent at the requested parameter.");
+            throw new GeometryInspectionException("The edge has no defined tangent at the requested parameter.");
         using var tangent = new gp_Dir(derivative);
         return new(parameter, Copy(point), new(tangent.X(), tangent.Y(), tangent.Z()));
     }
@@ -108,7 +112,7 @@ public static class NativeGeometryInspection
         surface.D1(uParameter, vParameter, point, du, dv);
         using var normal = du.Crossed(dv);
         if (normal.SquareMagnitude() <= 0)
-            throw new InvalidOperationException("The face has no defined normal at the requested parameters.");
+            throw new GeometryInspectionException("The face has no defined normal at the requested parameters.");
         normal.Normalize();
         if (shape.Orientation() == TopAbs_Orientation.TopAbs_REVERSED) normal.Reverse();
         return new(uParameter, vParameter, Copy(point), Copy(du), Copy(dv), Copy(normal));
@@ -122,7 +126,7 @@ public static class NativeGeometryInspection
         using var face = TopoDSFunctions.Face(faceShape);
         double first = 0, last = 0;
         using var curve = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
-        if (curve.IsNull()) throw new InvalidOperationException("The edge has no pcurve on the supplied face.");
+        if (curve.IsNull()) throw new GeometryInspectionException("The edge has no pcurve on the supplied face.");
         using var start = curve.Value(first);
         using var end = curve.Value(last);
         return new(first, last, new(start.X(), start.Y()), new(end.X(), end.Y()));
@@ -137,13 +141,13 @@ public static class NativeGeometryInspection
         using var face = TopoDSFunctions.Face(faceShape);
         double first = 0, last = 0;
         using var curve = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
-        if (curve.IsNull()) throw new InvalidOperationException("The edge has no pcurve on the supplied face.");
+        if (curve.IsNull()) throw new GeometryInspectionException("The edge has no pcurve on the supplied face.");
         RequireRange(parameter, first, last);
         using var point = new gp_Pnt2d();
         using var derivative = new gp_Vec2d();
         curve.D1(parameter, point, derivative);
         if (derivative.SquareMagnitude() <= 0)
-            throw new InvalidOperationException("The pcurve has no defined tangent at the requested parameter.");
+            throw new GeometryInspectionException("The pcurve has no defined tangent at the requested parameter.");
         derivative.Normalize();
         return new(parameter, new(point.X(), point.Y()), new(derivative.X(), derivative.Y()));
     }
@@ -158,13 +162,13 @@ public static class NativeGeometryInspection
         using var edge = TopoDSFunctions.Edge(shape);
         double first = 0, last = 0;
         using var curve = BRep_Tool.Curve(edge, ref first, ref last);
-        if (curve.IsNull()) throw new InvalidOperationException("The edge has no 3D curve to trim.");
+        if (curve.IsNull()) throw new GeometryInspectionException("The edge has no 3D curve to trim.");
         RequireRange(firstParameter, first, last);
         RequireRange(lastParameter, first, last);
         using var trimmed = Handle_Geom_TrimmedCurve.Create(curve, firstParameter, lastParameter);
         using var trimmedCurve = trimmed.AsGeom_Curve();
         using var builder = new BRepBuilderAPI_MakeEdge(trimmedCurve);
-        if (!builder.IsDone()) throw new InvalidOperationException("OCCT could not build the trimmed edge.");
+        if (!builder.IsDone()) throw new GeometryInspectionException("OCCT could not build the trimmed edge.");
         var result = builder.Edge();
         try
         {

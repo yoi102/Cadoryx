@@ -34,7 +34,7 @@ internal static class PlanarFaceEditingSmokeRunner
             using(var boxMaker=new global::OCCT.BRepPrimAPI_MakeBox(10,12,15))
             using(var box=boxMaker.Shape())
             using(var cylinderMaker=new global::OCCT.BRepPrimAPI_MakeCylinder(2,17))
-            using(var cylinder=cylinderMaker.Shape())using(var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,-1)))
+            using(var cylinder=cylinderMaker.Shape())using(var tool=cylinder.Translated(5,6,-1))
             using(var shape=box.Cut(tool))using(var stored=OcctGeometryBridge.StoreShape(shape,assets))await document.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Perforated source"));
             var baseline=document.Session.Snapshot;var source=baseline.Features.Values.Single();ExactTopologySelection top,wall;
             using(var shape=OcctGeometryBridge.ReadShape(source.Result,assets))using(var map=TopologySnapshot.Create(shape))

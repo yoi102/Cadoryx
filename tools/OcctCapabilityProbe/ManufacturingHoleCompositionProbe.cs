@@ -38,7 +38,7 @@ internal static class ManufacturingHoleCompositionProbe
         Verify("counterbore-blind-total-depth",counterBlind.RequireShape(),false,1,6);
         Verify("countersink-through-total-depth",sinkThrough.RequireShape(),true,2,15);
         Verify("countersink-blind-total-depth",sinkBlind.RequireShape(),false,2,6);
-        using var moved=counterBlind.RequireShape().Transformed(ShapeTransform.CreateTranslationAndRotationZ(31,42,53,37));
+        using var moved=counterBlind.RequireShape().Transformed(31,42,53,0,0,1,(37)*Math.PI/180);
         Verify("placed-counterbore",moved,false,1,6);
         string step=Path.ChangeExtension(output,"composition.step");ShapeExchange.WriteStep(sinkBlind.RequireShape(),step);
         using var imported=ShapeExchange.ReadStep(step);Verify("step-countersink",imported,false,2,6);
@@ -57,11 +57,11 @@ internal static class ManufacturingHoleCompositionProbe
            twoHoles.Select(p=>p.Diameter).Order().Zip(new double[]{1,2}).Any(p=>Math.Abs(p.First-p.Second)>1e-6))
             throw new InvalidOperationException("Multiple cylindrical-part apertures were mistaken for a recess: "+string.Join(" | ",twoErrors));
         results.Add(new{name="cylindrical-part-multiple-apertures",accepted=true,holes=twoHoles});
-        using var closed=NativePrimitiveFixtures.CreateCylinder(1,5);using var cavityTool=closed.Transformed(ShapeTransform.CreateTranslation(5,6,5));
+        using var closed=NativePrimitiveFixtures.CreateCylinder(1,5);using var cavityTool=closed.Translated(5,6,5);
         using var cavity=box.Cut(cavityTool);Reject("sealed-cavity",cavity);
-        using var side=NativePrimitiveFixtures.CreateBox(7,10,15);using var sideTool=side.Transformed(ShapeTransform.CreateTranslation(5,0,0));
+        using var side=NativePrimitiveFixtures.CreateBox(7,10,15);using var sideTool=side.Translated(5,0,0);
         using var partial=through.RequireShape().Cut(sideTool);Reject("cut-away-half-wall",partial);
-        using var fill=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=through.RequireShape().Fuse(fill);Reject("filled-hole",filled);
+        using var fill=cylinder.Translated(5,6,0);using var filled=through.RequireShape().Fuse(fill);Reject("filled-hole",filled);
         return results;
     }
     private static List<NativeHoleInspector.Evidence> InspectAll(Shape shape,out List<string> errors)

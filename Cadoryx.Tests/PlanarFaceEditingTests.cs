@@ -104,7 +104,7 @@ public sealed partial class PlanarFaceEditingTests
         // An imported source's identical recipe does not change identity, so removal uses an independently stored replacement.
         if(removal)
         {
-            using var original=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets);using var moved=original.Transformed(ShapeTransform.CreateTranslation(1,0,0));using var stored=OcctGeometryBridge.StoreShape(moved,f.Assets);
+            using var original=OcctGeometryBridge.ReadShape(f.Source.Result,f.Assets);using var moved=original.Translated(1,0,0);using var stored=OcctGeometryBridge.StoreShape(moved,f.Assets);
             await f.Session.ExecuteAsync(new RecomputeCommand(f.Source.Id,new ImportedRecipe(stored.Geometry)));
         }
         var frozen=f.Session.Snapshot;Assert.True(frozen.Features[feature.Id].IsStale);Assert.Equal(feature.Result,frozen.Features[feature.Id].Result);
@@ -183,8 +183,8 @@ public sealed partial class PlanarFaceEditingTests
                 using var box=NativePrimitiveFixtures.CreateBox(10,12,15);Shape shape=box.Clone();
                 try
                 {
-                    for(int i=0;i<bores;i++){using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,blind?11:17);using var tool=cylinder.Transformed(ShapeTransform.CreateTranslation(bores==1?5:i==0?2.5:7.5,6,blind?5:-1));var next=shape.Cut(tool);shape.Dispose();shape=next;}
-                    if(rotated){var next=shape.Transformed(new ShapeTransform(0,0,0,1,0,0,.37));shape.Dispose();shape=next;}
+                    for(int i=0;i<bores;i++){using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,blind?11:17);using var tool=cylinder.Translated(bores==1?5:i==0?2.5:7.5,6,blind?5:-1);var next=shape.Cut(tool);shape.Dispose();shape=next;}
+                    if(rotated){var next=shape.Transformed(0,0,0,1,0,0,.37);shape.Dispose();shape=next;}
                     using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Source"));
                 }
                 finally{shape.Dispose();}

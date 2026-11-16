@@ -25,8 +25,8 @@ internal static class NativeThreadProfileProbe
                 using var located=tool.Transformed(center);
                 using var pilotShape=NativePrimitiveFixtures.CreateCylinder(pilot/2,pilotDepth);
                 using var pilotTool=pilotShape.Transformed(center);
-                using var drilling=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[pilotTool],new(){NonDestructive=true,RunParallel=false});
-                using var cutting=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[drilling.RequireShape()],[located],new(){NonDestructive=true,RunParallel=false});
+                using var drilling=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[pilotTool],new(){NonDestructive=true,RunParallel=false});
+                using var cutting=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[drilling.RequireShape()],[located],new(){NonDestructive=true,RunParallel=false});
                 var result=cutting.RequireShape();var topology=result.GetTopologySummary();
                 if(!topology.IsValid||topology.UniqueCounts.SolidCount!=1||!result.GetSelfInterferenceReport().IsClear)
                     throw new InvalidOperationException("Threaded target validity or self-interference failed.");
@@ -68,7 +68,7 @@ internal static class NativeThreadProfileProbe
         if(modules.Any(m=>!string.Equals(Path.GetDirectoryName(m.FileName),nativeDir,StringComparison.OrdinalIgnoreCase))||Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Length!=0)
             throw new InvalidOperationException("Independent consumer loaded foreign payload.");
         File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures.Count==0,total=rows.Count+failures.Count,
-            profile=NativeMetricThreadTool.Profile,runtime=OcctRuntime.Info,results=rows,failures,negatives,
+            profile=NativeMetricThreadTool.Profile,runtime=NativeRuntime.Info,results=rows,failures,negatives,
             nativeModules=modules.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))})},new JsonSerializerOptions{WriteIndented=true}));
         if(failures.Count!=0)Environment.ExitCode=1;
     }

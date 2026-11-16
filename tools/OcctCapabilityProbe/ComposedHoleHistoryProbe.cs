@@ -123,7 +123,7 @@ internal static class ComposedHoleHistoryProbe
             Require(modules.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)),"Native bridge is not loaded.");
             foreach(var module in modules)Require(Path.GetDirectoryName(module.FileName)==moduleRoot,"Unexpected native module path.");
             var nativeModules=modules.Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
-            File.WriteAllText(path,JsonSerializer.Serialize(new{passed=true,runtime=OcctRuntime.Info,nativeModules,scope="Elementary native history and BRep normalization prerequisite only; application composition is pending",results},new JsonSerializerOptions{WriteIndented=true}));return 0;
+            File.WriteAllText(path,JsonSerializer.Serialize(new{passed=true,runtime=NativeRuntime.Info,nativeModules,scope="Elementary native history and BRep normalization prerequisite only; application composition is pending",results},new JsonSerializerOptions{WriteIndented=true}));return 0;
         }
         catch(Exception error){File.WriteAllText(path,JsonSerializer.Serialize(new{passed=false,error=error.ToString(),results},new JsonSerializerOptions{WriteIndented=true}));return 1;}
     }

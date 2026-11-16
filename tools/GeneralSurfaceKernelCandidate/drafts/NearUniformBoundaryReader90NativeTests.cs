@@ -25,7 +25,7 @@ public sealed class NearUniformBoundaryReader90NativeTests
         var definition=spline?FreeformSurfaceDefinition.BSpline(3,3,poles,[0,1],[3,3],[0,1],[3,3],2,2,weights:weights):
             FreeformSurfaceDefinition.Bezier(3,3,poles,weights);
         using var original=FreeformAuthoring.CreateSurfaceFace(definition);
-        using var face=original.Transformed(ShapeTransform.CreateTranslation(100,-50,7));
+        using var face=original.Translated(100,-50,7);
         var before=BrepReferenceSnapshot.Capture(face).CopyBrepBytes();
         var plane=new Axis3(new(0,0,0),new(0,0,1),new(1,0,0),new(0,1,0));
         var certificates=DirectionalBoundaryCoefficientCertificate90.CertifyAll(face,plane,new(0,0,1));

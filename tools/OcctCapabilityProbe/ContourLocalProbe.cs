@@ -50,7 +50,7 @@ internal static class ContourLocalProbe
         });
         Probe("ordered-tangent-chain-whole-domain",()=>
         {
-            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=TopologySnapshot.Create(joined);
+            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Translated(0,0,7.5);using var joined=lower.Fuse(upper);using var source=TopologySnapshot.Create(joined);
             var recipe=ContourFilletRecipe.Create(source,[FilletContourProgram.FromLaw(Vertical(source,0,0),ScalarLawDefinition.Linear(new(0,1),.5,1.5))]);
             using var discovery=recipe.Discover(source);var contour=discovery.Contours.Single();Near(contour.Length,15,1e-6);Require(discovery.ContourEdges.Count>=2,"Expected multiple native tangent edges.");
             using var start=source.CopySubshape(contour.FirstVertex!.Value);using var end=source.CopySubshape(contour.LastVertex!.Value);double first=start.GetBoundingBox().Minimum.Z,last=end.GetBoundingBox().Minimum.Z;
@@ -60,7 +60,7 @@ internal static class ContourLocalProbe
         });
         Probe("duplicate-chain-program-rejected",()=>
         {
-            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Transformed(ShapeTransform.CreateTranslation(0,0,7.5));using var joined=lower.Fuse(upper);using var source=TopologySnapshot.Create(joined);
+            using var lower=NativePrimitiveFixtures.CreateBox(10,12,7.5);using var upper=lower.Translated(0,0,7.5);using var joined=lower.Fuse(upper);using var source=TopologySnapshot.Create(joined);
             var seed=Vertical(source,0,0);using var discovery=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1)]).Discover(source);
             Reject(()=>ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,1),FilletContourProgram.Constant(discovery.ContourEdges[1].Edge,1)]).Build(source));return new{rejected=true};
         });

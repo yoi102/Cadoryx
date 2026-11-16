@@ -404,7 +404,7 @@ Probe("associated-datum-plane-cylinder-cone-owned-values",()=>
 
 Probe("primitives-transform",()=>
 {
-    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var moved=box.Transformed(ShapeTransform.CreateTranslationAndRotationZ(30,40,50,90));
+    using var box=NativePrimitiveFixtures.CreateBox(10,12,15);using var moved=box.Transformed(30,40,50,0,0,1,(90)*Math.PI/180);
     using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,5);using var sphere=NativePrimitiveFixtures.CreateSphere(3);
     Near(Volume(moved),1800);Near(Volume(cylinder),20*Math.PI);Near(Volume(sphere),36*Math.PI);
     Near(moved.GetBoundingBox().Minimum.X,18,1e-5);return new{boxVolume=Volume(moved),cylinderVolume=Volume(cylinder)};
@@ -468,7 +468,7 @@ Probe("exact-circular-through-hole-cut",()=>
 foreach(var operation in Enum.GetValues<TopologyBooleanOperation>())Probe("boolean-history-"+operation,()=>
 {
     using var box=NativePrimitiveFixtures.CreateBox(10,20,30);using var tool=NativePrimitiveFixtures.CreateBox(2,22,32);
-    using var placed=tool.Transformed(ShapeTransform.CreateTranslation(4,-1,-1));
+    using var placed=tool.Translated(4,-1,-1);
     using var source=TopologySnapshot.Create(box);using var cutter=TopologySnapshot.Create(placed);
     using var result=BooleanHistoryModeling.Build(operation,[source,cutter]);
     double expected=operation switch{TopologyBooleanOperation.Cut=>4800,TopologyBooleanOperation.Fuse=>6208,_=>1200};
@@ -857,7 +857,9 @@ Probe("parametric-transform-selection",()=>
     using var document=ParametricDocument.Create();using var box=NativePrimitiveFixtures.CreateBox(2,3,4);
     var definition=new ParametricFeatureDefinition(Guid.NewGuid(),"Source",ParametricFeatureKind.SourceShape,new Dictionary<string,ParametricParameter>(),[]);
     document.Add(definition,box);document.Recompute();using var before=document.GetResult(definition.Id);
-    var selection=document.Select(before,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,0);document.TransformSource(definition.Id,ShapeTransform.CreateTranslation(10,0,0));document.Recompute();
+    var selection=document.Select(before,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,0);
+    using var sourceTransform=NativePlacement.TranslationAndRotation(10,0,0);
+    document.TransformSource(definition.Id,sourceTransform);document.Recompute();
     using var moved=document.Resolve(selection);Require(moved.Status==ParametricSelectionStatus.Resolved&&moved.Shape!.GetBoundingBox().Minimum.X>9.9,"Transform selection lost provenance.");
     using var history=document.GetHistory(definition.Id);Require(history.Evolutions.Any(e=>e.Kind==ParametricEvolutionKind.Modified),"Missing transform history.");
     return new{status=moved.Status.ToString(),evolutions=history.Evolutions.Count};
@@ -868,8 +870,8 @@ Probe("exchange-brep-step-iges-stl",()=>
     foreach(string format in new[]{"brep","step","iges","stl"})
     {
         string path=Path.Combine(output,"exchange."+format);
-        _=format switch{"brep"=>NativeBrep.Write(box,path),"step"=>ShapeExchange.WriteStep(box,path),"iges"=>ShapeExchange.WriteIges(box,path),_=>ShapeExchange.WriteStl(box,path)};
-        using var loaded=format switch{"brep"=>NativeBrep.Read(path),"step"=>ShapeExchange.ReadStep(path),"iges"=>ShapeExchange.ReadIges(path),_=>ShapeExchange.ReadStl(path)};
+        _=format switch{"brep"=>NativeBrep.Write(box,path),"step"=>ShapeExchange.WriteStep(box,path),"iges"=>NativeShapeExchange.WriteIges(box,path),_=>NativeShapeExchange.WriteStl(box,path)};
+        using var loaded=format switch{"brep"=>NativeBrep.Read(path),"step"=>ShapeExchange.ReadStep(path),"iges"=>NativeShapeExchange.ReadIges(path),_=>NativeShapeExchange.ReadStl(path)};
         Require(loaded.IsValid&&loaded.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)>0,"Unreadable exported geometry.");
         // IGES/STL can return shells; compare bounds, and volume only for solid-preserving formats.
         Near(loaded.GetBoundingBox().SizeX,2,1e-4);if(format is "brep" or "step")Near(Volume(loaded),24);
@@ -884,7 +886,7 @@ Probe("xde-assembly-color-step",()=>
     {
         var definition=document.AddShape(box,"Part");definition.Color=new(.1,.4,.9);assembly=document.AddAssembly("Assembly");
         using var identity=new global::OCCT.TopLoc_Location();document.AddComponent(assembly,definition,identity);
-        using var transform=ShapeTransform.CreateTranslation(10,0,0).ToGpTrsf();using var placed=new global::OCCT.TopLoc_Location(transform);
+        using var transform=NativePlacement.TranslationAndRotation(10,0,0);using var placed=new global::OCCT.TopLoc_Location(transform);
         document.AddComponent(assembly,definition,placed);transaction.Commit();
     }
     string path=Path.Combine(output,"assembly.step");document.WriteStep(path);
@@ -947,7 +949,7 @@ var modules=loadedNative
 Require(modules.Any(m=>m.name.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)),"Expected native bridge was not loaded from the consumer output.");
 var packageAssemblies=AppDomain.CurrentDomain.GetAssemblies().Where(a=>a.GetName().Name?.StartsWith("OcctSharp",StringComparison.Ordinal)==true)
     .Select(a=>new{name=a.GetName().Name,version=a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,path=a.Location}).OrderBy(a=>a.name).ToArray();
-File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures==0,total=results.Count,failures,runtime=OcctRuntime.Info,packageAssemblies,nativeModules=modules,results},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures==0,total=results.Count,failures,runtime=NativeRuntime.Info,packageAssemblies,nativeModules=modules,results},new JsonSerializerOptions{WriteIndented=true}));
 Environment.ExitCode=failures==0?0:1;
 
 internal readonly record struct ProbeVector(double X,double Y,double Z)

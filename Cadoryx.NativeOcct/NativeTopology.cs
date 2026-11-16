@@ -27,6 +27,12 @@ public readonly record struct SelfInterferenceSummary(int SelfInterferenceFaultC
 /// <summary>Topology inspection composed from the public SWIG OCCT interfaces.</summary>
 public static class NativeTopology
 {
+    extension(TopoDS_Shape shape)
+    {
+        public TopAbs_ShapeEnum Kind => shape.ShapeType();
+        public bool IsValid => NativeBrep.IsValid(shape);
+    }
+
     /// <summary>Explorer occurrences, including repeated shared members; not unique-map counts.</summary>
     public static int CountSubShapes(this TopoDS_Shape shape, TopAbs_ShapeEnum kind)
     {

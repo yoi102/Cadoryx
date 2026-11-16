@@ -323,6 +323,10 @@ SampleCurve使用D158的GCPnts_UniformAbscissa owning adaptor源码合同，保�
 实际状态为failed，错误为`Exact-type target identity differs from original owning Handle`。
 本批精确类型和采样调用仍是待接收生成输出的源码合同。没有执行SWIG、restore、编译或测试。
 
+2026-11-16后续接收修复后的D158 s143终态。五项来源/资格/消费合同文件SHA均与Wrapper报告相符，
+包括消费合同`96A8F7D2FCD128BAAE5CB6D99753A652309D92FA6A723714E2E47101524C6A66`。
+s142首次失败继续保留。新SWIG输出、程序集和包仍待全部源码迁移后的集中检验。
+
 本批另外将30份既有调用文件中的旧点值转到ModelPoint，并从58份已迁移消费者删除旧namespace导入。
 核对原Transforms.cpp后把应用Transformed的CopyGeom/CopyMesh恢复为原false/false，
 显式深拷贝继续由已有NativeShapeCopy及AuthoringInputCopy承担。新增Kind读取通过C#扩展属性调用原ShapeType。
@@ -330,6 +334,37 @@ SampleCurve使用D158的GCPnts_UniformAbscissa owning adaptor源码合同，保�
 
 修改前像、Wrapper合同与当前源码保存在G盘persistent的20261116检查点，用户预存文件单独保护。
 当前任务保持Active/Pinned，旧artifacts保持禁止访问，生产清理仍受手动锁保护。
+
+### 2026-11-16绘图、普通特征与运行库源码检查点
+
+`TechnicalDrawing`使用真实HLRBRep_Algo/PolyAlgo与HLRToShape，保持原projector轴构造、perspective/focus、
+十层次序和多边形空iso层。polyline保持原explorer occurrence、Line两点、其他曲线原均匀参数采样、
+闭合判定和32位点数边界。剖面仍由原BRepAlgoAPI_Section产生，剖切材料/孔和hatch继续由原生布尔裁剪。
+
+STL/IGES普通几何入口移到`NativeShapeExchange`，保持原root transfer、MM/BRep-mode、
+原mesh参数和并行标志、显式ASCIIMode设置，以及非ASCII STL路径的独立输入/输出暂存。
+STEP原生读写还包含原SDK的精确offset和读取兼容编排，这部分继续迁移。
+
+`NativeFeatureModeling`保留batch Boolean、boss/pocket及defeature的原参数、repair/unify选项、
+源operand分组历史和每组modified/generated的IsSame去重。history遍历保持root后各TopoAbs种类顺序，
+仅vertex/edge/face/solid调用原生历史方法，仅原生StandardFailure来源触发原空关系处理。
+这条旧分组摘要协议与已有完整拓扑历史协议各自保留。
+
+`ShapePresentationBounds`转写原face/edge/vertex唯一primitive清点，仅实际有限primitive贡献显示边界，
+显式保留无界标志及空图void，继续使用原Add(false)和Precision.IsInfinite。
+22份直接ShapeTransform调用文件改为拥有型gp_Trsf编排，创建与释放在应用方法内完成，
+平移/旋转及原轴/有限值检查保持。生产绘图拓扑候选将预期几何拒绝与原生异常来源分别处理。
+
+运行库观测使用`NativeRuntime`。ManagedVersion读取实际Foundation程序集版本，PackageVersion读取其
+AssemblyInformationalVersion，AbiFingerprint通过原生Foundation导出并与Wrapper已验证部署核对。
+OcctVersion按D159的`OCCTFoundation.OcctVersion()`读取实际加载TKernel的
+`OCCT_Version_String_Complete()`，没有从包名推测OCCT版本。
+D159 s145四项来源/资格/消费合同SHA已相符，消费合同SHA为
+`F13F0396020F2D933578EBEDD5B73A0993A0B16CA5B510972E5324D551E969AF`。
+旧诊断回执仍需随执行脚本迁移到新包/模块清单与ABI指纹，原生生成、构建和运行仍待集中执行。
+
+checkpoint13为源码提交`7a1c9e6`，158个文件变更包含此前尚未提交的草图/自由曲面批次。
+其清理Plan在手动锁处扫描前拒绝，Verify/Apply未运行，删除0。当前检查点继续保留G盘独立证据及用户预存文件。
 
 SWIG生成器输出是只读参考，不在Cadoryx里复制/改写generated。
 原生缺口交给Wrapper会话维护生成器；本轮已由其会话确认并在实际生成源码中找到

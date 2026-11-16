@@ -2,7 +2,6 @@ using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -96,7 +95,7 @@ public sealed partial class OcctGeometryKernel : IExactSketchGeometry
     {
         try{return operation();}
         catch(CadValidationException){throw;}
-        catch(Exception error) when(error is OcctException or ArgumentException or InvalidOperationException)
+        catch(Exception error) when(error is ArgumentException or InvalidOperationException || error.Data["OCCT.Native.StandardFailure"] is true)
         {throw new CadValidationException("Exact curve operation rejected: "+error.Message);}
     }
 }

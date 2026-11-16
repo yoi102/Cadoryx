@@ -46,17 +46,17 @@ internal static class ManufacturingSizeFeatureProbe
         Verify("outer-shaft",shaft,false,(2,15));Verify("through-bore",through.RequireShape(),true,(2,15));
         Verify("blind-bore",blind.RequireShape(),true,(2,6));Verify("counterbore-two-size-walls",counterbore.RequireShape(),true,(2,4),(4,2));
         Verify("countersink-main-size-wall",countersink.RequireShape(),true,(2,5));
-        using var moved=shaft.Transformed(ShapeTransform.CreateTranslationAndRotationZ(31,42,53,37));Verify("placed-shaft",moved,false,(2,15));
+        using var moved=shaft.Transformed(31,42,53,0,0,1,(37)*Math.PI/180);Verify("placed-shaft",moved,false,(2,15));
         var placed=Inspect(moved).Single();if(Math.Abs(placed.Origin.X-31)>1e-6||Math.Abs(placed.Origin.Y-42)>1e-6)throw new InvalidOperationException("Placed size axis origin differs.");
         string shaftStep=Path.ChangeExtension(output,"shaft.step");ShapeExchange.WriteStep(shaft,shaftStep);
         using var importedShaft=ShapeExchange.ReadStep(shaftStep);Verify("step-outer-shaft",importedShaft,false,(2,15));
         string holeStep=Path.ChangeExtension(output,"size-hole.step");ShapeExchange.WriteStep(countersink.RequireShape(),holeStep);
         using var importedHole=ShapeExchange.ReadStep(holeStep);Verify("step-countersink-size",importedHole,true,(2,5));
-        using var inner=NativePrimitiveFixtures.CreateCylinder(1,5);using var cavityTool=inner.Transformed(ShapeTransform.CreateTranslation(5,6,5));
+        using var inner=NativePrimitiveFixtures.CreateCylinder(1,5);using var cavityTool=inner.Translated(5,6,5);
         using var cavity=box.Cut(cavityTool);Verify("sealed-cavity-size-is-not-hole-proof",cavity,true,(2,5));
-        using var side=NativePrimitiveFixtures.CreateBox(7,10,15);using var sideTool=side.Transformed(ShapeTransform.CreateTranslation(5,0,0));
+        using var side=NativePrimitiveFixtures.CreateBox(7,10,15);using var sideTool=side.Translated(5,0,0);
         using var partial=through.RequireShape().Cut(sideTool);Verify("partial-cut-wall-rejected",partial,true);
-        using var fill=shaft.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=through.RequireShape().Fuse(fill);Verify("filled-bore-has-no-size-wall",filled,true);
+        using var fill=shaft.Translated(5,6,0);using var filled=through.RequireShape().Fuse(fill);Verify("filled-bore-has-no-size-wall",filled,true);
         using var shaftMap=TopologySnapshot.Create(shaft);int index=shaftMap.Topology.Single(t=>
         {if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var sub=shaftMap.CopySubshape(t.Selection);return sub.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;}).Selection.Index;
         using var cancel=new CancellationTokenSource();cancel.Cancel();

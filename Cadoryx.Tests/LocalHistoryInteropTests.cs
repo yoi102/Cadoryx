@@ -4,7 +4,6 @@ using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 using Xunit;
 namespace Cadoryx.Tests;
 public sealed class LocalHistoryInteropTests
@@ -15,11 +14,23 @@ public sealed class LocalHistoryInteropTests
         using var tool=NativePrimitiveFixtures.CreateBox(2,22,32);
         using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(4,-1,-1,0,0,1,0);
         using var placed=tool.Transformed(transform);
-        using var cut=box.CutWithHistory(placed,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
-        Assert.True(cut.Shape.IsValid);
-        Assert.Equal(4800,Math.Abs(cut.Shape.InspectVolumeProperties().Mass),5);
-        Assert.True(cut.History.Left.ModifiedResultCount>cut.History.Left.ModifiedSourceCount);
-        using var grouped=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[box],[placed],new FeatureModelingOptions{NonDestructive=true});
+        using var cut=new global::OCCT.BRepAlgoAPI_Cut(box,placed);
+        cut.Build();
+        using var cutShape=cut.Shape();
+        Assert.True(cutShape.IsValid);
+        Assert.Equal(4800,Math.Abs(cutShape.InspectVolumeProperties().Mass),5);
+        using var sourceFaces=new global::OCCT.NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        global::OCCT.TopExp.MapShapes(box,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,sourceFaces);
+        int modifiedSourceCount=0,modifiedResultCount=0;
+        for(int index=1;index<=sourceFaces.Extent();++index)
+        {
+            using var sourceFace=sourceFaces.FindKey(index);
+            using var modified=cut.Modified(sourceFace);
+            if(!modified.IsEmpty())++modifiedSourceCount;
+            modifiedResultCount+=modified.Size();
+        }
+        Assert.True(modifiedResultCount>modifiedSourceCount);
+        using var grouped=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[box],[placed],new FeatureModelingOptions{NonDestructive=true});
         Assert.True(grouped.RequireShape().IsValid);
         Assert.NotEmpty(grouped.History);
         // SourceIndex is an operand index, not a source face or full topology slot.

@@ -45,7 +45,7 @@ internal static class MulticopyHistoryCapabilityProbe
         foreach(double spacing in new[]{2d,7d})Probe("owned-boolean-complete-source-graph-"+spacing,()=>
         {
             using var box=NativePrimitiveFixtures.CreateBox(4,3,2);using var source=TopologySnapshot.Create(box);
-            using var moved=box.Transformed(ShapeTransform.CreateTranslation(spacing,0,0));using var tool=TopologySnapshot.Create(moved);
+            using var moved=box.Translated(spacing,0,0);using var tool=TopologySnapshot.Create(moved);
             using var operation=BooleanHistoryModeling.Build(TopologyBooleanOperation.Fuse,[source,tool]);
             var shape=operation.RequireShape();Require(operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution),"Native history unavailable.");
             using var result=TopologySnapshot.Create(shape);

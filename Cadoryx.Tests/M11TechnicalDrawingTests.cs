@@ -9,7 +9,6 @@ using Cadoryx.Kernel.Occt;
 using System.IO.Compression;
 using System.Collections.Immutable;
 using System.Text.Json;
-using OcctSharp;
 using PdfSharp.Pdf.IO;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;

@@ -118,9 +118,9 @@ public sealed partial class DrawingHoleTableTests
     {
         await using var f=new Fixture();using var box=NativePrimitiveFixtures.CreateBox(12,10,15);using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,15);
         using var map=TopologySnapshot.Create(box);using var hole=LocalFeatures.Hole(map,new(LocalHoleMode.ThroughAll,new(5,6,15),new(0,0,-1),1));
-        using var closed=NativePrimitiveFixtures.CreateCylinder(1,5);using var closedTool=closed.Transformed(ShapeTransform.CreateTranslation(5,6,5));
-        using var cavity=box.Cut(closedTool);using var trim=NativePrimitiveFixtures.CreateBox(7,10,15);using var trimTool=trim.Transformed(ShapeTransform.CreateTranslation(5,0,0));
-        using var partial=hole.RequireShape().Cut(trimTool);using var fill=cylinder.Transformed(ShapeTransform.CreateTranslation(5,6,0));using var filled=hole.RequireShape().Fuse(fill);
+        using var closed=NativePrimitiveFixtures.CreateCylinder(1,5);using var closedTool=closed.Translated(5,6,5);
+        using var cavity=box.Cut(closedTool);using var trim=NativePrimitiveFixtures.CreateBox(7,10,15);using var trimTool=trim.Translated(5,0,0);
+        using var partial=hole.RequireShape().Cut(trimTool);using var fill=cylinder.Translated(5,6,0);using var filled=hole.RequireShape().Fuse(fill);
         var shape=kind switch{"outer"=>cylinder,"cavity"=>cavity,"partial"=>partial,_=>filled};using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);
         await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Current geometry"));await f.AddSheet();
         var body=f.Session.Snapshot.Bodies.Values.Single();using var original=OcctGeometryBridge.ReadShape(body.Geometry,f.Assets);using var snapshot=TopologySnapshot.Create(original);

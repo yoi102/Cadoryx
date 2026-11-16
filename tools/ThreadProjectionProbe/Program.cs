@@ -25,5 +25,5 @@ using var view=TechnicalDrawing.CreateView(shape,projection,new(){Algorithm=Draw
 Progress("Exact projection returned");double elapsed=watch.Elapsed.TotalSeconds,processor=Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds-cpu;
 var layers=view.Layers.Select(l=>new{l.Category,l.Visibility,lines=TechnicalDrawing.CopyPolylines(l.Shape,32).Select(p=>new{p.Closed,points=p.Points.Select(v=>new{v.X,v.Y,v.Z})})}).ToArray();
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=true,mode=args[2],inputSha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(args[0]))),
-    runtime=OcctRuntime.Info,elapsedSeconds=elapsed,cpuSeconds=processor,layers},new JsonSerializerOptions{WriteIndented=true}));
+    runtime=NativeRuntime.Info,elapsedSeconds=elapsed,cpuSeconds=processor,layers},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Exact Top {args[2]} PASS: {elapsed:F3}s elapsed / {processor:F3}s CPU.");

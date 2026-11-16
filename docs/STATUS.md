@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-11-16 第二批继续源码迁移。HLR精确/多边形十层、原生剖面与polyline读取，STL/IGES几何交换及Unicode STL路径暂存，operand-group布尔/线性局部特征/移除面历史与选项，原始primitive显示包围盒，以及22份ShapeTransform调用文件已改用SWIG编排。预期几何拒绝使用应用GeometryInspectionException与原生StandardFailure来源，绘图候选继续保留逐项失败结果。已接收D158修复后的s143合同，五项SHA相符，D159 s145四项SHA相符；NativeRuntime使用实际Foundation程序集版本/包metadata、原生ABI指纹及TKernel原版本导出。全部为源码接入，STEP精确offset、完整方向边界证明、XDE/Viewer及剩余消费者/脚本仍在迁移，生成/restore/build/tests/native/UI未运行。
+
 - 2026-11-16 继续整体SWIG源码迁移。高级扫掠Preflight/Simulate/Build、七种frame、attachment/law与solid policy及原生历史，显式兼容放样和offset曲线准备已接入应用源码。曲面EvaluateMany/SampleGrid/曲率及GCPnts等弧长采样、原始面/pcurve精确类型守卫和完整稠密曲面系数读取已转写。30份调用文件的原点值转ModelPoint，58份已迁移调用文件移除旧namespace。核对原生实现后将Transformed恢复CopyGeom=false/CopyMesh=false。D157源码合同已读取，D158的s142/checks.json实际为failed，精确类型/采样的新生成程序集与包仍待接收。尚有方向边界证明、XDE/交换、绘图、Viewer、其他消费者及执行脚本工作，整体迁移未完成。生成/restore/build/tests/native/UI未运行。
 
 - 2026-11-12 高级作者结果/历史域源码迁移。AuthoringResult与独立值域报告转应用类型，保留原Ready/Done/Valid/Solid及可空误差/连续性语义。NativeAuthoringResultBuilder按构造时各复制输入的真实map及原Source身份计算membership、outside/kind/multiple/legacy差异；目标独立映射到最终图，保留1M和UTF8消息边界，History源和目标分开拥有。尚未接入高级扫掠/放样执行、模拟及完整历史生成；输入复制域的连续传递仍须随执行编排核对。生成/restore/build/tests/native/UI未运行，完整迁移继续。

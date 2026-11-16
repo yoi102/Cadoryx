@@ -18,7 +18,7 @@ public sealed class CertifiedProjectedFace90NativeTests
         var definition=spline?FreeformSurfaceDefinition.BSpline(3,3,poles,[0,1],[3,3],[0,1],[3,3],2,2):
             FreeformSurfaceDefinition.Bezier(3,3,poles);
         using var source=FreeformAuthoring.CreateSurfaceFace(definition);
-        using var located=source.Transformed(ShapeTransform.CreateTranslation(100,-50,7));
+        using var located=source.Translated(100,-50,7);
         using var reversed=located.Reversed();var original=reverse?reversed:located;
         var before=BrepReferenceSnapshot.Capture(original).CopyBrepBytes();
         var plane=new Axis3(new(0,0,0),new(0,0,1),new(1,0,0),new(0,1,0));

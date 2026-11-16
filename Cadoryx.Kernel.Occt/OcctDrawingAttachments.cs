@@ -1,7 +1,6 @@
 using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 namespace Cadoryx.Kernel.Occt;
@@ -30,7 +29,8 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
                 if(entry.Kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
                 {items.Add(new(index,entry.Kind.ToString(),null,"Select an original face or edge."));continue;}
                 try{items.Add(new(index,entry.Kind.ToString(),BuildDrawingAttachment(document.Id,path,part.Id,body.Id,body.Producer,body.Geometry,map,index,token),null));}
-                catch(Exception e) when(e is CadValidationException or OcctException){items.Add(new(index,entry.Kind.ToString(),null,e.Message));}
+                catch(Exception e) when(e is CadValidationException or GeometryInspectionException || e.Data["OCCT.Native.StandardFailure"] is true)
+                {items.Add(new(index,entry.Kind.ToString(),null,e.Message));}
             }
             return new DrawingTopologyPage(map.Topology.Count,items);
         },token).ConfigureAwait(false);
@@ -151,7 +151,8 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
                     parameter=range.FirstParameter+(range.LastParameter-range.FirstParameter)/2;
                     anchor=P(edges[index].EvaluateEdge(parameter).Point);anchor.Validate();
                 }
-                catch(OcctException){continue;}
+                catch(Exception error) when(error is GeometryInspectionException || error.Data["OCCT.Native.StandardFailure"] is true)
+                {continue;}
                 var result=new DrawingTopologyReference(path,definition,body,feature,
                     geometryAsset.Revision,geometryAsset.AssetId,map.Fingerprint,fullTopologyIndex,
                     kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?TopologyKind.Face:TopologyKind.Edge,geometry,kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?index:-1,parameter,anchor);

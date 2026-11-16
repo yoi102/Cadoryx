@@ -9,7 +9,6 @@ using Cadoryx.Editor;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -19,7 +18,7 @@ public sealed class TopologyReferenceTests
     [Fact] public void PackageHistoryReportsInputGroupsRatherThanStableSourceSubshapeIds()
     {
         using var a=NativePrimitiveFixtures.CreateBox(10,20,30);using var b=NativePrimitiveFixtures.CreateBox(5,5,5);
-        using var result=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[a],[b],new FeatureModelingOptions{NonDestructive=true,RunParallel=false});
+        using var result=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[a],[b],new FeatureModelingOptions{NonDestructive=true,RunParallel=false});
         Assert.True(result.RequireShape().IsValid);Assert.NotEmpty(result.History);
         Assert.All(result.History,h=>{Assert.InRange(h.SourceIndex,0,1);Assert.True(Enum.IsDefined(h.Kind));Assert.True(h.Shape.IsValid);});
         // The installed package's public record lacks a source subshape identity. Do not invent one from SourceIndex.

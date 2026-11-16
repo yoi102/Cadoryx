@@ -55,8 +55,8 @@ foreach(int hand in new[]{1,-1})foreach(double length in new[]{3.25,5d})
         using var center=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,5,1);using var located=cutter.Transformed(center);
         using var pilot=NativePrimitiveFixtures.CreateCylinder(2.5,length+2);
         using var pilotPlace=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(5,5,0);using var pilotTool=pilot.Transformed(pilotPlace);
-        using var drilled=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[pilotTool],new(){NonDestructive=true,RunParallel=false});
-        using var threaded=FeatureModeling.Boolean(FeatureBooleanOperation.Cut,[drilled.RequireShape()],[located],new(){NonDestructive=true,RunParallel=false});
+        using var drilled=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[block],[pilotTool],new(){NonDestructive=true,RunParallel=false});
+        using var threaded=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[drilled.RequireShape()],[located],new(){NonDestructive=true,RunParallel=false});
         var result=threaded.RequireShape();if(!result.IsValid||result.GetTopologySummary().UniqueCounts.SolidCount!=1)throw new InvalidOperationException("Threaded block not one valid solid.");
         double before=drilled.RequireShape().InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
         double after=result.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass;
@@ -77,7 +77,7 @@ string nativeDir=Path.Combine(AppContext.BaseDirectory,"occt");var names=Directo
 var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>names.Contains(m.ModuleName)).ToArray();
 if(modules.Any(m=>!string.Equals(Path.GetDirectoryName(m.FileName),nativeDir,StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Foreign native module.");
 if(Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Length!=0)throw new InvalidOperationException("Application DLL in independent consumer.");
-File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures.Count==0,total=rows.Count+failures.Count,runtime=OcctRuntime.Info,
+File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures.Count==0,total=rows.Count+failures.Count,runtime=NativeRuntime.Info,
     results=rows,failures,nativeModules=modules.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))})},new JsonSerializerOptions{WriteIndented=true}));
 if(failures.Count!=0)Environment.ExitCode=1;
 static double Distance(ModelPoint a,ModelPoint b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Y-b.Y,2)+Math.Pow(a.Z-b.Z,2));

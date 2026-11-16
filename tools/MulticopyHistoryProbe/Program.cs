@@ -53,7 +53,7 @@ Probe("invalid-inputs-reject-before-publication",()=>
 PresentationMetadataProbe.Run(Probe,output);
 var loaded=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
     .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).OrderBy(m=>m.path).ToArray();
-File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed,total=results.Count,results,runtime=OcctRuntime.Info,nativeModules=loaded,
+File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed,total=results.Count,results,runtime=NativeRuntime.Info,nativeModules=loaded,
     scope="Independent public immutable SDK prerequisite for full transform/compound/Boolean provenance. Cadoryx application, style inheritance, storage and external CAD remain unverified."},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("MULTICOPY_HISTORY_COMPLETE passed="+passed);Environment.ExitCode=passed?0:1;
 

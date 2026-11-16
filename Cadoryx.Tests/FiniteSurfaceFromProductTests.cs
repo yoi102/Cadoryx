@@ -174,7 +174,7 @@ public sealed class FiniteSurfaceFromProductTests
                 }
                 var stable=session.Snapshot;
                 using(var original=OcctGeometryBridge.ReadShape(first.Result,assets))
-                using(var moved=original.Transformed(ShapeTransform.CreateTranslation(0,0,.25)))
+                using(var moved=original.Translated(0,0,.25))
                 using(var changed=OcctGeometryBridge.StoreShape(moved,assets))
                     await session.ExecuteAsync(new RecomputeCommand(first.Id,new ImportedRecipe(changed.Geometry)));
                 var frozen=session.Snapshot.Features[feature.Id];Assert.True(frozen.IsStale);Assert.Equal(feature.Result,frozen.Result);
@@ -200,8 +200,8 @@ public sealed class FiniteSurfaceFromProductTests
         Assert.Contains(sdk.RootElement.GetProperty("state").GetString(),new[]{
             "FINAL91_EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN",
             "EXACT_LOCAL_PACKAGES_INDEPENDENTLY_RECEIVED_APPLICATION_NOT_RUN"});
-        Assert.Equal(sdk.RootElement.GetProperty("nativeAbi").GetString(),OcctRuntime.Info.AbiVersion.ToString());
-        Assert.Equal(sdk.RootElement.GetProperty("bridgeVersion").GetString(),OcctRuntime.Info.BridgeVersion);
+        Assert.Equal(sdk.RootElement.GetProperty("nativeAbi").GetString(),NativeRuntime.Info.AbiFingerprint);
+        Assert.Equal(sdk.RootElement.GetProperty("bridgeVersion").GetString(),NativeRuntime.Info.PackageVersion);
         var hashes=sdk.RootElement.GetProperty("native62").EnumerateArray().ToDictionary(x=>x.GetProperty("name").GetString()!,x=>x.GetProperty("sha256").GetString()!,StringComparer.OrdinalIgnoreCase);
         using var process=Process.GetCurrentProcess();
         var modules=process.Modules.Cast<ProcessModule>().Where(m=>hashes.ContainsKey(m.ModuleName)).Select(m=>new{
