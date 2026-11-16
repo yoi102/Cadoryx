@@ -86,6 +86,31 @@ internal static partial class ExactStepOffsets
         return new(repairedEdges, repairedExtrusions);
     }
 
+    internal static ExactStepOffsetReport CompleteTransferred(STEPControl_Writer writer,
+        BRepBuilderAPI_Copy? exactGeometry = null)
+    {
+        using var session = writer.WS();
+        using var transfer = session.TransferWriter();
+        using var process = transfer.FinderProcess();
+        if (process.IsNull()) throw new GeometryInspectionException("Exact STEP completion requires actual transferred shape mappers.");
+        using var sources = new TopoDS_Compound();
+        using var builder = new BRep_Builder();
+        builder.MakeCompound(sources);
+        using var mapped = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        for (int index = 1; index <= process.NbMapped(); index++)
+        {
+            using var finder = process.Mapped(index);
+            using var mapper = Handle_TransferBRep_ShapeMapper.DownCast(finder);
+            if (mapper.IsNull()) continue;
+            using var shape = mapper.Value();
+            if (shape.IsNull() || shape.ShapeType() is not (TopAbs_ShapeEnum.TopAbs_EDGE or TopAbs_ShapeEnum.TopAbs_FACE) || mapped.Contains(shape))
+                continue;
+            mapped.Add(shape);
+            builder.Add(sources, shape);
+        }
+        return Complete(writer, sources, exactGeometry, exactGeometry is not null);
+    }
+
     private static int CompleteEdges(TopoDS_Shape original, BRepBuilderAPI_Copy? transferCopy, bool reverseCopy,
         Handle_StepData_StepModel model, Handle_Transfer_FinderProcess process, Interface_Graph graph)
     {

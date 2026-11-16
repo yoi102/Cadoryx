@@ -379,6 +379,42 @@ SWIG生成器输出是只读参考，不在Cadoryx里复制/改写generated。
 
 ## 完整迁移后的集中检验
 
+### 2026-11-16 持久化兼容载荷与精确交换源码检查点
+
+`ExactStepOffsets.PlanarCurves`保留原3D→2D精确曲线变换，支持line、circle、ellipse、
+Bezier/BSpline、trim及offset，使用原256*machine-epsilon共面/法向证明及间接Ax3的X×Y符号。
+完整权重、节点、重数及周期性直接转入原Geom2d构造器，BRep编辑前先完成全部pcurve证明和分配。
+原edge-face范围、SameRange/SameParameter与100000预算继续执行。
+`TransferSkeleton`保留原线/圆offset解析恒等式、trim参数、seam拒绝、曲线/面location及私有BRep范围。
+`CompleteTransferred`从真实FinderProcess的ShapeMapper清点原edge/face绑定后调用既有精确完成链。
+
+应用持久化载荷继续使用原版本、kind、marker和字段宽度。
+NamedData按UTF8字节排序键，保持整数、double位值、字符串、byte的int32槽及完整整数/实数数组。
+Null数组的(1,-1)与自定义lower的空数组保留各自编码，沿用16MiB、4096条目和1048576数组值预算。
+NamedData stock-safe副本及需扩展判定按原binary/XML条件编排。
+NoteComment保留原Unicode扩展与legacy字段读取，二进制Note保留4MiB字节、MIME和可打印兼容内容，
+XML RGBA使用原RGBA1加四个IEEE double十六进制字段。
+整数/实数/字符串/byte数组及reference-list空集合继续保留原GUID、lower及binary默认GUID补位。
+这些源回调尚待全部driver注册及完整生命周期接入。
+
+`XdeTreeCopy`按D142/s117拥有型TDF游标清点原label和attribute，保留百万项预算、
+owner属性省略、label+GUID+native DynamicType名称签名和四类TreeNode链接次序。
+全树relocation保持原AfterRelocate(true)、外部引用拒绝和完整属性/链接比对。
+隔离重载后的空label路径与ShapeMap缓存恢复、实际source TShape独立性证明已源码接入。
+GUID文本使用原Standard_GUID.ShallowDump，其原实现仅输出ToCString结果。
+native类型名称按D163拟接收Name合同读取，精确内存持久化和STEP reader上下文scope仍待串接。
+
+D162 s150 source snapshot、qualification、source review、consumption contract及prepared contract
+五项SHA均相符，消费合同SHA为
+`27314A0CA8F4A28EA3C5225758FA6670E5BFD9A444F0EA85D68886940734A60C`。
+它提供25个driver工厂、42个真实override及帧内relocation/XML节点操作，当前仅源码/输入。
+SafeReferences的TDF属性NewEmpty/Restore/Paste和driver.NewEmpty仍需继续接入，
+XML storage protected AddNamespace需要写入前配置，原header在AttributeDrivers回调之前产生。
+父对象ChangeReader/ChangeWriter、FloatWriter的可回写引用、STEP flags pair、
+原bool Print内存输出、文档内存流和IGES LineExtrusion的NewSurface override已交Wrapper继续。
+这些缺口与Create/Open/Save、完整交换、Viewer及其他剩余消费者一起继续迁移。
+生成、restore、build、tests、native和UI仍按整体源码迁移后的统一安排执行。
+
 ### 2026-11-16 XDE/OCAF与STEP源码检查点
 
 应用层新增XdeDocument/XdeLabel/XdeTransaction，label只保存父document和稳定Entry，
