@@ -3,7 +3,6 @@ using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -38,7 +37,7 @@ public sealed partial class OcctViewport
                 ModelPoint P(Vector3d point)=>new(point.X,point.Y,point.Z);
                 using var boundaryMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                 foreach(var point in new[]{P(origin-u-v),P(origin+u-v),P(origin+u+v),P(origin-u+v)})
-                    boundaryMaker.Add(new OcctSharp.Point3d(point.X,point.Y,point.Z));
+                    boundaryMaker.Add(new global::OCCT.gp_Pnt(point.X,point.Y,point.Z));
                 boundaryMaker.Close();using var wire=boundaryMaker.Wire();
                 using var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                 var face=faceMaker.Face();

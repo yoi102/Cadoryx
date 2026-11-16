@@ -1,6 +1,5 @@
 using Cadoryx.Db;
 using Cadoryx.Rendering;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -65,7 +64,7 @@ public sealed partial class OcctViewport
                     _=>ViewerManipulatorModes.Translation|ViewerManipulatorModes.TranslationPlane
                 },
                 Size=70,Gap=8,
-                Position=GpAx2Value.Create(new(center.X,center.Y,center.Z),new(0,0,1),new(1,0,0))
+                Position=new ViewerAxis2(new(center.X,center.Y,center.Z),new(0,0,1),new(1,0,0))
             });
             // EnabledModes controls selection only. OCCT still draws all parts until
             // each hidden mode is explicitly switched off on every axis.

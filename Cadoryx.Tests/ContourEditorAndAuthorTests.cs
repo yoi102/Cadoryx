@@ -7,7 +7,6 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Toolboxes;
-using OcctSharp;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Operation=Cadoryx.Db.LocalFeatureOperation;

@@ -1,0 +1,250 @@
+using OCCT;
+
+namespace Cadoryx.Rendering.Occt;
+
+/// <summary>One AIS_ColoredShape owned by a <see cref="NativeViewer"/>.</summary>
+public sealed class ViewerPresentation : IDisposable
+{
+    private sealed class Overrides { public ViewerColor? Color; public double? Transparency, Width; }
+    private readonly Dictionary<TopoDS_Shape, Overrides> subshapeOverrides = new(TopologyIdentityComparer.Instance);
+    private ViewerColor? rootColor;
+    private double? rootTransparency;
+
+    internal ViewerPresentation(NativeViewer viewer, Handle_AIS_ColoredShape native, ViewerSource? source, bool sourceInstance)
+    {
+        Viewer = viewer;
+        Native = native;
+        Interactive = native.AsAIS_InteractiveObject();
+        Source = source;
+        IsSourceInstance = sourceInstance;
+    }
+
+    internal NativeViewer Viewer { get; }
+    internal Handle_AIS_ColoredShape Native { get; }
+    internal Handle_AIS_InteractiveObject Interactive { get; }
+    internal ViewerSource? Source { get; }
+    internal bool IsSourceInstance { get; }
+    internal bool IsRemoved { get; private set; }
+    internal bool IsVisible { get; private set; } = true;
+
+    public ViewerManipulator CreateManipulator(ViewerManipulatorOptions? options = null) =>
+        Viewer.CreateManipulator(this, options ?? new ViewerManipulatorOptions());
+
+    public gp_Trsf GetTransform()
+    {
+        Viewer.EnsurePresentation(this);
+        using var location = Viewer.Context.Location(Interactive);
+        return location.Transformation();
+    }
+
+    public void SetTransform(gp_Trsf transform)
+    {
+        ArgumentNullException.ThrowIfNull(transform);
+        Viewer.EnsurePresentation(this);
+        using var location = new TopLoc_Location(transform);
+        Viewer.Context.SetLocation(Interactive, location);
+    }
+
+    public void ResetTransform() { Viewer.EnsurePresentation(this); Viewer.Context.ResetLocation(Interactive); }
+
+    public void Show() => SetVisible(true);
+    public void Hide() => SetVisible(false);
+    private void SetVisible(bool visible)
+    {
+        Viewer.EnsurePresentation(this);
+        if (visible) Viewer.Context.Display(Interactive, false); else Viewer.Context.Erase(Interactive, false);
+        IsVisible = visible;
+    }
+
+    public void SetColor(ViewerColor color)
+    {
+        Viewer.EnsurePresentation(this);
+        using var native = color.ToNative();
+        Viewer.Context.SetColor(Interactive, native, false);
+        rootColor = color;
+    }
+
+    public void SetTransparency(double transparency)
+    {
+        if (!double.IsFinite(transparency) || transparency is < 0 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(transparency), "Viewer transparency must be a finite value in the inclusive range 0 to 1.");
+        Viewer.EnsurePresentation(this);
+        Viewer.Context.SetTransparency(Interactive, transparency, false);
+        rootTransparency = transparency;
+    }
+
+    public void SetDisplayMode(ViewerDisplayMode displayMode)
+    {
+        if (!Enum.IsDefined(displayMode)) throw new ArgumentOutOfRangeException(nameof(displayMode));
+        Viewer.EnsurePresentation(this);
+        Viewer.Context.SetDisplayMode(Interactive, (int)displayMode, false);
+    }
+
+    public void SetOverlay(bool enabled)
+    {
+        Viewer.EnsurePresentation(this);
+        Viewer.Context.SetZLayer(Interactive, enabled ? NativeViewer.ZLayerTopmost : NativeViewer.ZLayerDefault);
+    }
+
+    /// <summary>Null activates whole-object selection; a kind activates AIS_Shape::SelectionMode(kind) only.</summary>
+    public void SetSelectionKind(TopAbs_ShapeEnum? kind)
+    {
+        if (kind is { } value && !Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (kind == TopAbs_ShapeEnum.TopAbs_SHAPE) throw new ArgumentOutOfRangeException(nameof(kind));
+        Viewer.EnsurePresentation(this);
+        Viewer.Context.Deactivate(Interactive);
+        int mode = kind is { } selected ? Handle_AIS_Shape.SelectionMode(selected) : 0;
+        Viewer.Context.Activate(Interactive, mode, true);
+    }
+
+    public void SetSubshapeColor(TopoDS_Shape subshape, ViewerColor color)
+    {
+        Viewer.EnsurePresentation(this);
+        ValidateSubshape(subshape);
+        using var native = color.ToNative();
+        Native.SetCustomColor(subshape, native);
+        Record(subshape).Color = color;
+        Viewer.Context.Redisplay(Interactive, false);
+    }
+
+    public void SetSubshapeTransparency(TopoDS_Shape subshape, double transparency)
+    {
+        if (!double.IsFinite(transparency) || transparency is < 0 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(transparency), "Viewer subshape transparency must be from 0 through 1.");
+        Viewer.EnsurePresentation(this);
+        ValidateSubshape(subshape);
+        Native.SetCustomTransparency(subshape, transparency);
+        Record(subshape).Transparency = transparency;
+        Viewer.Context.Redisplay(Interactive, false);
+    }
+
+    public void SetSubshapeWidth(TopoDS_Shape subshape, double width)
+    {
+        if (!double.IsFinite(width) || width <= 0 || width > 1000)
+            throw new ArgumentOutOfRangeException(nameof(width), "Viewer subshape width must be finite, positive, and no greater than 1000.");
+        Viewer.EnsurePresentation(this);
+        ValidateSubshape(subshape);
+        Native.SetCustomWidth(subshape, width);
+        Record(subshape).Width = width;
+        Viewer.Context.Redisplay(Interactive, false);
+    }
+
+    public void ClearSubshapeOverrides(TopoDS_Shape subshape)
+    {
+        Viewer.EnsurePresentation(this);
+        ValidateSubshape(subshape);
+        if (Source is not null && IsSourceInstance)
+        {
+            if (!subshapeOverrides.Remove(subshape)) return;
+            RestyleFromSource();
+            return;
+        }
+        Native.UnsetCustomAspects(subshape, true);
+        subshapeOverrides.Remove(subshape);
+        Viewer.Context.Redisplay(Interactive, false);
+    }
+
+    public void ClearAllSubshapeOverrides()
+    {
+        Viewer.EnsurePresentation(this);
+        if (Source is not null && IsSourceInstance)
+        {
+            // Source instances keep the copied document styles; only review overrides are dropped.
+            if (subshapeOverrides.Count == 0) return;
+            subshapeOverrides.Clear();
+            RestyleFromSource();
+            return;
+        }
+        Native.ClearCustomAspects();
+        subshapeOverrides.Clear();
+        Viewer.Context.Redisplay(Interactive, false);
+    }
+
+    /// <summary>Re-applies source styles, then the root and subshape review overrides recorded on this instance.</summary>
+    internal void RestyleFromSource()
+    {
+        if (Source is null) return;
+        Native.ClearCustomAspects();
+        Source.ApplyStyles(Native);
+        if (rootColor is { } color) { using var native = color.ToNative(); Viewer.Context.SetColor(Interactive, native, false); }
+        if (rootTransparency is { } transparency) Viewer.Context.SetTransparency(Interactive, transparency, false);
+        foreach (var (shape, values) in subshapeOverrides)
+        {
+            if (values.Color is { } subColor) { using var native = subColor.ToNative(); Native.SetCustomColor(shape, native); }
+            if (values.Transparency is { } subTransparency) Native.SetCustomTransparency(shape, subTransparency);
+            if (values.Width is { } width) Native.SetCustomWidth(shape, width);
+        }
+        Viewer.Context.Redisplay(Interactive, false);
+    }
+
+    private Overrides Record(TopoDS_Shape subshape)
+    {
+        if (!subshapeOverrides.TryGetValue(subshape, out var values))
+        {
+            values = new Overrides();
+            subshapeOverrides.Add(new TopoDS_Shape(subshape), values);
+        }
+        return values;
+    }
+
+    private void ValidateSubshape(TopoDS_Shape subshape)
+    {
+        NativeViewer.RequireShape(subshape);
+        using var root = Native.Shape();
+        if (!ViewerTopology.Contains(root, subshape))
+            throw new ArgumentException("The supplied topology is not a member of the presentation shape.", nameof(subshape));
+    }
+
+    public void Dispose() => Viewer.Remove(this);
+
+    internal void MarkRemoved()
+    {
+        if (IsRemoved) return;
+        IsRemoved = true;
+        Interactive.Dispose();
+        foreach (var key in subshapeOverrides.Keys) key.Dispose();
+        subshapeOverrides.Clear();
+    }
+}
+
+/// <summary>Detected topology copied from the AIS context; the shape is owned by this item.</summary>
+public sealed class ViewerDetectionItem : IDisposable
+{
+    internal ViewerDetectionItem(ViewerPresentation presentation, TopoDS_Shape shape) { Presentation = presentation; Shape = shape; }
+    public ViewerPresentation Presentation { get; }
+    public TopoDS_Shape Shape { get; }
+    public void Dispose() => Shape.Dispose();
+}
+
+/// <summary>Selected topology copied from the AIS context; the shape is owned by this item.</summary>
+public sealed class ViewerSelectionItem : IDisposable
+{
+    internal ViewerSelectionItem(ViewerPresentation presentation, TopoDS_Shape shape) { Presentation = presentation; Shape = shape; }
+    public ViewerPresentation Presentation { get; }
+    public TopoDS_Shape Shape { get; }
+    public void Dispose() => Shape.Dispose();
+}
+
+internal static class ViewerTopology
+{
+    /// <summary>Original containment test: root IsSame or an explorer member of the subshape's kind IsSame.</summary>
+    public static bool Contains(TopoDS_Shape root, TopoDS_Shape subshape)
+    {
+        if (root.IsSame(subshape)) return true;
+        using var explorer = new TopExp_Explorer(root, subshape.ShapeType());
+        for (; explorer.More(); explorer.Next())
+        {
+            using var current = explorer.Current();
+            if (current.IsSame(subshape)) return true;
+        }
+        return false;
+    }
+}
+
+/// <summary>TopoDS_Shape IsSame identity (TShape and location, orientation ignored) for managed dictionaries.</summary>
+internal sealed class TopologyIdentityComparer : IEqualityComparer<TopoDS_Shape>
+{
+    public static readonly TopologyIdentityComparer Instance = new();
+    public bool Equals(TopoDS_Shape? x, TopoDS_Shape? y) => ReferenceEquals(x, y) || x is not null && y is not null && x.IsSame(y);
+    public int GetHashCode(TopoDS_Shape shape) => shape.ShapeType().GetHashCode();
+}

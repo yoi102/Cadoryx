@@ -11,7 +11,6 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.ViewModels;
-using OcctSharp;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Xunit;
 

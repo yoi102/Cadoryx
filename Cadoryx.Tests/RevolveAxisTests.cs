@@ -10,7 +10,6 @@ using Cadoryx.Rendering.Occt;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;

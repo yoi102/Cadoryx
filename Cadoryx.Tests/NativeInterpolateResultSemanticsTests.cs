@@ -1,6 +1,4 @@
-using OcctSharp;
-using OcctSharp.CopiedCollections;
-using OcctSharp.Values;
+using OCCT;
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -16,33 +14,41 @@ public sealed class NativeInterpolateResultSemanticsTests
     {
         if (twoDimensions)
         {
-            using var algorithm = Geom2dAPIInterpolateCollections.Create(new CopiedArray<Point2d>(
-                [new(1, 0), new(0, 1), new(-1, 0), new(0, -1)]), periodic, 1e-7);
+            using var points = Handle_NCollection_HArray1_gp_Pnt2d.Create(1, 4);
+            double[][] source = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+            for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt2d(source[i][0], source[i][1]); points.SetValue(i + 1, p); }
+            var algorithm = new Geom2dAPI_Interpolate(points, periodic, 1e-7);
             Assert.False(algorithm.IsDone());
-            Assert.Equal("OcctFailure", Assert.Throws<OcctException>(() => algorithm.Curve()).NativeStatus);
+            AssertNativeFailure(Assert.ThrowsAny<Exception>(() => algorithm.Curve()));
             Assert.False(algorithm.IsDone()); algorithm.Perform(); Assert.True(algorithm.IsDone());
             using var curve = algorithm.Curve(); algorithm.Dispose();
             Assert.Equal(periodic, curve.IsPeriodic());
-            var first = curve.EvalD0(curve.FirstParameter());
-            var last = curve.EvalD0(curve.LastParameter());
-            Near(1, first.X); Near(0, first.Y); Near(periodic ? 1 : 0, last.X); Near(periodic ? 0 : -1, last.Y);
+            using var first = curve.EvalD0(curve.FirstParameter());
+            using var last = curve.EvalD0(curve.LastParameter());
+            Near(1, first.X()); Near(0, first.Y()); Near(periodic ? 1 : 0, last.X()); Near(periodic ? 0 : -1, last.Y());
             Assert.Throws<ObjectDisposedException>(() => algorithm.Curve());
         }
         else
         {
-            using var algorithm = GeomAPIInterpolateCollections.Create(new CopiedArray<Coordinates3d>(
-                [new(1, 0, 0), new(0, 1, 0), new(-1, 0, 0), new(0, -1, 0)]), periodic, 1e-7);
+            using var points = Handle_NCollection_HArray1_gp_Pnt.Create(1, 4);
+            double[][] source = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]];
+            for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); points.SetValue(i + 1, p); }
+            var algorithm = new GeomAPI_Interpolate(points, periodic, 1e-7);
             Assert.False(algorithm.IsDone());
-            Assert.Equal("OcctFailure", Assert.Throws<OcctException>(() => algorithm.Curve()).NativeStatus);
+            AssertNativeFailure(Assert.ThrowsAny<Exception>(() => algorithm.Curve()));
             Assert.False(algorithm.IsDone()); algorithm.Perform(); Assert.True(algorithm.IsDone());
-            using var spline = algorithm.Curve(); Assert.Equal(periodic, spline.IsPeriodic());
+            var spline = algorithm.Curve(); Assert.Equal(periodic, spline.IsPeriodic());
             double first = spline.FirstParameter(), last = spline.LastParameter();
-            using var curve = spline.AsGeomCurve(); spline.Dispose(); algorithm.Dispose();
-            Near(1, curve.Value(first).X); Near(0, curve.Value(first).Y);
-            Near(periodic ? 1 : 0, curve.Value(last).X); Near(periodic ? 0 : -1, curve.Value(last).Y);
+            using var curve = spline.AsGeom_Curve(); spline.Dispose(); algorithm.Dispose();
+            using (var a = curve.Value(first)) { Near(1, a.X()); Near(0, a.Y()); }
+            using (var b = curve.Value(last)) { Near(periodic ? 1 : 0, b.X()); Near(periodic ? 0 : -1, b.Y()); }
             Assert.Throws<ObjectDisposedException>(() => algorithm.Curve());
         }
     }
+
+    // The retired SDK reported NativeStatus "OcctFailure"; the SWIG wrapper marks the same native
+    // Standard_Failure origin on the translated exception.
+    private static void AssertNativeFailure(Exception error) => Assert.True(error.Data["OCCT.Native.StandardFailure"] is true);
 
     private static void Near(double expected, double actual) => Assert.InRange(Math.Abs(expected - actual), 0, 1e-10);
 }

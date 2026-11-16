@@ -1,10 +1,8 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp.OwnedValues;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -16,7 +14,7 @@ public sealed record SceneSubmissionProfile(double ResourceMs,double DisplayMs,d
 /// <summary>UI-thread-owned OCCT scene adapter. Its source geometry is independent of worker inputs.</summary>
 public sealed partial class OcctViewport : ICadViewport
 {
-    private readonly OcctViewer viewer;
+    private readonly NativeViewer viewer;
     public CadCamera? LastKnownCamera {get;private set;}
     public bool HasObservedValidGraphicsContext {get;private set;}
     private readonly IAssetStore assets;
@@ -227,10 +225,10 @@ public sealed partial class OcctViewport : ICadViewport
                 var a=gridPlane.ToWorld(-extent,p);var b=gridPlane.ToWorld(extent,p);
                 var c=gridPlane.ToWorld(p,-extent);var d=gridPlane.ToWorld(p,extent);
                 using var firstMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                    new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
+                    new global::OCCT.gp_Pnt(a.X,a.Y,a.Z),new global::OCCT.gp_Pnt(b.X,b.Y,b.Z));
                 lines.Add(firstMaker.Edge());
                 using var secondMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                    new OcctSharp.Point3d(c.X,c.Y,c.Z),new OcctSharp.Point3d(d.X,d.Y,d.Z));
+                    new global::OCCT.gp_Pnt(c.X,c.Y,c.Z),new global::OCCT.gp_Pnt(d.X,d.Y,d.Z));
                 lines.Add(secondMaker.Edge());
             }
             IReadOnlyList<Shape> construction108_1Inputs=lines;
@@ -278,7 +276,7 @@ public sealed partial class OcctViewport : ICadViewport
                     Shape Edge(Vector3d a,Vector3d b)
                     {
                         using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                            new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
+                            new global::OCCT.gp_Pnt(a.X,a.Y,a.Z),new global::OCCT.gp_Pnt(b.X,b.Y,b.Z));
                         return maker.Edge();
                     }
                     Vector3d Along(double value)=>axis switch
@@ -510,7 +508,7 @@ public sealed partial class OcctViewport : ICadViewport
     }
     public OcctViewport(nint windowHandle,IAssetStore assets)
     {
-        this.assets=assets;viewer=OcctViewer.Create(windowHandle);
+        this.assets=assets;viewer=NativeViewer.Create(windowHandle);
         try
         {
             SetBackgroundGradient(DocumentSettings.DefaultBackgroundTopArgb,DocumentSettings.DefaultBackgroundBottomArgb);
@@ -845,7 +843,7 @@ public sealed partial class OcctViewport : ICadViewport
             var health=ObserveNativeGraphicsHealth();
             observation=new(health,false,HasObservedValidGraphicsContext);return observation.RequiresNewViewer;
         }
-        catch(ObjectDisposedException failure) when(failure.ObjectName==typeof(OcctViewer).FullName)
+        catch(ObjectDisposedException failure) when(failure.ObjectName==typeof(NativeViewer).FullName)
         {
             observation=new(ViewerRenderingHealth.Healthy,true,HasObservedValidGraphicsContext);return true;
         }
@@ -1169,7 +1167,7 @@ public sealed partial class OcctViewport : ICadViewport
         }
         // The cache includes declared member/occurrence descriptors as well as immutable
         // BRep/XDE assets; resource ownership retains every boundary asset until pruning.
-        public ViewerSource GetSharedSource(OcctViewer owner)
+        public ViewerSource GetSharedSource(NativeViewer owner)
             =>sharedSource??=Label is {} label?owner.CreateSource(label):owner.CreateSource(Shape);
         public void RestoreSharedSourceStyles()
         {

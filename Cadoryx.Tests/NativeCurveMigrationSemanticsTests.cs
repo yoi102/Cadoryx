@@ -1,7 +1,5 @@
-using OcctSharp;
-using OcctSharp.CopiedCollections;
-using OcctSharp.OwnedValues;
-using OcctSharp.Values;
+using Cadoryx.NativeOcct;
+using OCCT;
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -11,53 +9,62 @@ public sealed class NativeCurveMigrationSemanticsTests
     [Fact]
     public void CurvedSweepArcUsesExplicitOriginalStepsAndRetainsItsResult()
     {
-        using var maker = GCMakeArcOfCircle.Create(new Point3d(0, 0, 0),
-            new Point3d(10 - 10 / Math.Sqrt(2), 0, 10 / Math.Sqrt(2)), new Point3d(10, 0, 10));
+        using var p1 = new gp_Pnt(0, 0, 0);
+        using var p2 = new gp_Pnt(10 - 10 / Math.Sqrt(2), 0, 10 / Math.Sqrt(2));
+        using var p3 = new gp_Pnt(10, 0, 10);
+        var maker = new GC_MakeArcOfCircle(p1, p2, p3);
         Assert.True(maker.IsDone());
-        using var arc = maker.Value(); Assert.NotNull(arc);
+        var arc = maker.Value(); Assert.False(arc.IsNull());
         double first = arc.FirstParameter(), last = arc.LastParameter();
-        using var curve = arc.AsGeomCurve();
+        using var curve = arc.AsGeom_Curve();
         arc.Dispose(); maker.Dispose();
-        Near(new(0, 0, 0), curve.Value(first)); Near(new(10, 0, 10), curve.Value(last));
-        using var edgeMaker = new global::OCCT.BRepBuilderAPI_MakeEdge(curve);
-        Assert.True(edgeMaker.IsDone()); using var edge = edgeMaker.Edge();
+        Near(0, 0, 0, curve.Value(first)); Near(10, 0, 10, curve.Value(last));
+        var edgeMaker = new BRepBuilderAPI_MakeEdge(curve);
+        Assert.True(edgeMaker.IsDone()); using TopoDS_Shape edge = edgeMaker.Edge();
         curve.Dispose(); edgeMaker.Dispose();
-        Assert.True(edge.IsValid); Assert.Equal(1, edge.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE));
+        Assert.True(NativeBrep.IsValid(edge)); Assert.Single(edge.GetSubShapes(TopAbs_ShapeEnum.TopAbs_EDGE));
     }
 
     [Fact]
     public void BezierUsesNativeArrayBoundsAndRetainsSharedGeometryAfterDisposal()
     {
-        Coordinates3d[] source = [new(1, 2, 3), new(2, 4, 5), new(3, 1, 4)];
-        var poles = new CopiedArray<Coordinates3d>(source, -7);
-        using var bezier = GeomBezierCurveCollections.Create(poles);
-        using var curve = bezier.AsGeomCurve();
-        Assert.Equal(-7, poles.Lower); Assert.Equal(3, bezier.NbPoles());
-        bezier.SetPole(1, new Point3d(4, 5, 6));
-        Assert.Equal(new Coordinates3d(1, 2, 3), source[0]);
-        Near(new(4, 5, 6), curve.Value(0));
-        bezier.Dispose(); Near(new(4, 5, 6), curve.Value(0));
-        Near(new(3, 1, 4), curve.Value(1));
+        using var poles = new NCollection_Array1_gp_Pnt(-7, -5);
+        double[][] source = [[1, 2, 3], [2, 4, 5], [3, 1, 4]];
+        for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); poles.SetValue(-7 + i, p); }
+        var bezier = Handle_Geom_BezierCurve.Create(poles);
+        using var curve = bezier.AsGeom_Curve();
+        Assert.Equal(-7, poles.Lower()); Assert.Equal(3, bezier.NbPoles());
+        using (var moved = new gp_Pnt(4, 5, 6)) bezier.SetPole(1, moved);
+        Near(1, 2, 3, poles.Value(-7));
+        Near(4, 5, 6, curve.Value(0));
+        bezier.Dispose(); Near(4, 5, 6, curve.Value(0));
+        Near(3, 1, 4, curve.Value(1));
     }
 
     [Fact]
     public void InterpolationRequiresPerformAndRetainsOriginalDomainAfterDisposal()
     {
-        using var maker = GeomAPIInterpolateCollections.Create(
-            new CopiedArray<Coordinates3d>([new(0, 0, 1), new(1, 1, 2), new(2, 0, 3)]), false, 1e-7);
+        using var points = Handle_NCollection_HArray1_gp_Pnt.Create(1, 3);
+        double[][] source = [[0, 0, 1], [1, 1, 2], [2, 0, 3]];
+        for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); points.SetValue(i + 1, p); }
+        var maker = new GeomAPI_Interpolate(points, false, 1e-7);
         Assert.False(maker.IsDone()); maker.Perform(); Assert.True(maker.IsDone());
-        using var spline = maker.Curve(); using var curve = spline.AsGeomCurve();
+        var spline = maker.Curve(); using var curve = spline.AsGeom_Curve();
         double first = spline.FirstParameter(), last = spline.LastParameter();
         maker.Dispose(); spline.Dispose();
-        Near(new(0, 0, 1), curve.Value(first)); Near(new(2, 0, 3), curve.Value(last));
-        using var edgeMaker = new global::OCCT.BRepBuilderAPI_MakeEdge(curve);
-        Assert.True(edgeMaker.IsDone()); using var edge = edgeMaker.Edge(); Assert.True(edge.IsValid);
+        Near(0, 0, 1, curve.Value(first)); Near(2, 0, 3, curve.Value(last));
+        var edgeMaker = new BRepBuilderAPI_MakeEdge(curve);
+        Assert.True(edgeMaker.IsDone()); using TopoDS_Shape edge = edgeMaker.Edge(); Assert.True(NativeBrep.IsValid(edge));
+        edgeMaker.Dispose();
     }
 
-    private static void Near(Point3d expected, Point3d actual)
+    private static void Near(double x, double y, double z, gp_Pnt actual)
     {
-        Assert.InRange(Math.Abs(expected.X - actual.X), 0, 1e-10);
-        Assert.InRange(Math.Abs(expected.Y - actual.Y), 0, 1e-10);
-        Assert.InRange(Math.Abs(expected.Z - actual.Z), 0, 1e-10);
+        using (actual)
+        {
+            Assert.InRange(Math.Abs(x - actual.X()), 0, 1e-10);
+            Assert.InRange(Math.Abs(y - actual.Y()), 0, 1e-10);
+            Assert.InRange(Math.Abs(z - actual.Z()), 0, 1e-10);
+        }
     }
 }

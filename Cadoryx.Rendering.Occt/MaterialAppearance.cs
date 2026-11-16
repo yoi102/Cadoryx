@@ -1,6 +1,5 @@
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -83,7 +82,7 @@ public sealed partial class OcctViewport
     {
         private readonly IAssetLease lease;
         public ViewerTexture Texture { get; }
-        public MaterialTextureResource(OcctViewer viewer, CadTextureRef reference, IAssetStore assets)
+        public MaterialTextureResource(NativeViewer viewer, CadTextureRef reference, IAssetStore assets)
         {
             lease = assets.Acquire(reference.AssetId);
             try

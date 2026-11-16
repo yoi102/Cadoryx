@@ -5,7 +5,6 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 

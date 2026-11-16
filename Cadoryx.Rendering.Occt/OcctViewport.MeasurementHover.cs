@@ -2,7 +2,6 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -50,7 +49,7 @@ public sealed partial class OcctViewport
             using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(pick.Point.X,pick.Point.Y,pick.Point.Z));
             measurementHoverPresentation.SetTransform(transform);MeasurementHoverPoint=pick.Point;
         }
-        catch(Exception error) when(error is CadValidationException or ArgumentException or NotSupportedException or OcctException)
+        catch(Exception error) when(error is CadValidationException or ArgumentException or NotSupportedException or GeometryInspectionException || error.Data["OCCT.Native.StandardFailure"] is true)
         {
             // No valid surface point at this pixel: clear the preview without flooding the status bar.
             ResetMeasurementCapture();

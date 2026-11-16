@@ -6,7 +6,6 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.IO;
 using MessagePack;
-using OcctSharp;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Occt;
 using Xunit;

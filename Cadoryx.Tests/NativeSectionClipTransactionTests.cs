@@ -1,6 +1,5 @@
 using Cadoryx.Rendering;
 using Cadoryx.Rendering.Occt;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;

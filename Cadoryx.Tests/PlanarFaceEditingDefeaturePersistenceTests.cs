@@ -5,7 +5,6 @@ using Cadoryx.Db;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;

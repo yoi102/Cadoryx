@@ -4,7 +4,6 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 using System.Text.Json;
 using Cadoryx.IO;
 using Xunit;

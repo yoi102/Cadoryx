@@ -12,7 +12,6 @@ using Cadoryx.Db;
 using Cadoryx.ViewModels;
 using Cadoryx.Rendering;
 using Cadoryx.Rendering.Occt;
-using OcctSharp;
 using Cadoryx.Editor;
 using Cadoryx.Lang.Strings;
 using Cadoryx.wpf.Controls;
@@ -217,7 +216,7 @@ public partial class ViewportPane
                 {
                     if(!seen.Add(current))continue;
                     if(current is not ObjectDisposedException disposed||
-                        disposed.ObjectName!=typeof(OcctSharp.OcctViewer).FullName)return false;
+                        disposed.ObjectName!=typeof(Cadoryx.Rendering.Occt.NativeViewer).FullName)return false;
                     if(current.InnerException is {} inner)pending.Push(inner);
                     foreach(string key in new[]{"Cadoryx.Rendering.CleanupFailures","Cadoryx.Viewport.GraphicsRecoveryFailures"})
                         if(current.Data[key] is IEnumerable<Exception> additional)

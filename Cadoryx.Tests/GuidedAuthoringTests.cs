@@ -219,8 +219,8 @@ public class GuidedAuthoringTests
         using var files=new TestFiles();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         using(var result=await kernel.EvaluateAsync(loft?Loft(Square(1),Square(2)):Straight(),assets))
         {
-            using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);var step=files.PathFor("guided.step");ShapeExchange.WriteStep(shape,step);
-            using var reopened=ShapeExchange.ReadStep(step);Assert.True(reopened.IsValid);Assert.True(reopened.GetSelfInterferenceReport().IsClear);
+            using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);var step=files.PathFor("guided.step");NativeShapeExchange.WriteStep(shape,step);
+            using var reopened=NativeShapeExchange.ReadStep(step);Assert.True(reopened.IsValid);Assert.True(reopened.GetSelfInterferenceReport().IsClear);
             Assert.Equal(result.Geometry.VolumeMm3,Math.Abs(reopened.InspectVolumeProperties().Mass),4);
             Assert.Equal(shape.GetTopologySummary().UniqueCounts.FaceCount,reopened.GetTopologySummary().UniqueCounts.FaceCount);
         }

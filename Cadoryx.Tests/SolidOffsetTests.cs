@@ -14,7 +14,6 @@ using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Toolboxes;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using LocalFeatureOperation=Cadoryx.Db.LocalFeatureOperation;

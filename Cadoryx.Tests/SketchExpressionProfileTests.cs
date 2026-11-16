@@ -186,7 +186,7 @@ public sealed class SketchExpressionProfileTests
             var report=await kernel.ExportAsync(session.Snapshot,assets,file,new CadExportOptions());
             Assert.Contains(report.Diagnostics,d=>d.Code=="EXPORT.EXPRESSION_EXACT_CANONICALIZATION");
             Assert.Contains(report.Diagnostics,d=>d.Code=="EXPORT.EXPRESSION_AUTHOR_VALUES");Assert.Equal(count,assets.Count);
-            using var imported=ShapeExchange.ReadStep(file);var solids=imported.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);var edges=imported.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
+            using var imported=NativeShapeExchange.ReadStep(file);var solids=imported.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);var edges=imported.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
                 Assert.Single(solids);Assert.InRange(Math.Abs(Math.Abs(solids[0].InspectVolumeProperties().Mass)-feature.Result.VolumeMm3),0,1e-7);

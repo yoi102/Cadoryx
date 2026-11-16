@@ -1,8 +1,6 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp.OwnedValues;
 using Cadoryx.Db;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -65,7 +63,7 @@ public sealed partial class OcctViewport
             {
                 var a=points[index];var b=points[(index+1)%4];
                 using var edgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                    new OcctSharp.Point3d(a.X,a.Y,a.Z),new OcctSharp.Point3d(b.X,b.Y,b.Z));
+                    new global::OCCT.gp_Pnt(a.X,a.Y,a.Z),new global::OCCT.gp_Pnt(b.X,b.Y,b.Z));
                 edges.Add(edgeMaker.Edge());
             }
             IReadOnlyList<Shape> construction108_1Inputs=edges;

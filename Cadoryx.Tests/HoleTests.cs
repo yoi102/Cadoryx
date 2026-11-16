@@ -137,7 +137,7 @@ public class HoleTests
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Source"));var body=session.Snapshot.Bodies.Values.Single();
             await session.ExecuteAsync(new AddHoleCommand(body.Id,Recipe(body.Geometry,false,HoleHead.Countersink),"Hole"));var hole=session.Snapshot.Features.Values.Single(f=>f.Recipe is HoleRecipe);var accepted=session.Snapshot;
             foreach(string extension in new[]{"step","iges","stl"}){var path=files.PathFor("hole."+extension);await kernel.ExportAsync(accepted,assets,path);Assert.True(new FileInfo(path).Length>100);}
-            using(var native=OcctSharp.ShapeExchange.ReadStep(files.PathFor("hole.step")))Assert.Equal(hole.Result.VolumeMm3,native.InspectVolumeProperties().Mass,5);
+            using(var native=NativeShapeExchange.ReadStep(files.PathFor("hole.step")))Assert.Equal(hole.Result.VolumeMm3,native.InspectVolumeProperties().Mass,5);
             using(var loaded=await kernel.ImportAsync(files.PathFor("hole.step"),assets)){loaded.Snapshot.Validate();Assert.Equal(hole.Result.VolumeMm3,loaded.Snapshot.Bodies.Values.Sum(b=>b.Geometry.VolumeMm3),5);}
             await session.ExecuteAsync(new SetFeatureSuppressionCommand(hole.Id,true));Assert.Equal(1800,session.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,6);
             await session.ExecuteAsync(new SetFeatureSuppressionCommand(hole.Id,false));Assert.Equal(hole.Result.VolumeMm3,session.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,5);session.Snapshot.Validate();

@@ -8,7 +8,6 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
@@ -26,7 +25,7 @@ public sealed class ComposedDrillingHistoryTests
             if(imported)
             {
                 using var files=new TestFiles();using var shape=NativePrimitiveFixtures.CreateBox(40,30,15);
-                string path=files.PathFor("source.step");ShapeExchange.WriteStep(shape,path);using var reread=ShapeExchange.ReadStep(path);
+                string path=files.PathFor("source.step");NativeShapeExchange.WriteStep(shape,path);using var reread=NativeShapeExchange.ReadStep(path);
                 using var stored=OcctGeometryBridge.StoreShape(reread,Assets);
                 await Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"STEP source"));
             }

@@ -1,7 +1,6 @@
 using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Db;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;

@@ -4,7 +4,6 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.IO;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 using Operation=Cadoryx.Db.LocalFeatureOperation;
 

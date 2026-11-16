@@ -22,14 +22,13 @@ try{
     if($LASTEXITCODE -ne 0){throw 'Locked self-contained restore failed.'}
     dotnet publish Cadoryx.wpf/Cadoryx.wpf.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishTrimmed=false -o $cadPublish --nologo -v minimal
     if($LASTEXITCODE -ne 0){throw 'Self-contained publish failed.'}
-    foreach($relative in @('Cadoryx.wpf.exe','LICENSE','occt/OcctSharp.Native.dll','licenses/OcctSharp.Native/THIRD_PARTY_NOTICES.md','licenses/MathNet.Numerics/LICENSE.md')){
+    foreach($relative in @('Cadoryx.wpf.exe','LICENSE','OCCT.Wrapper.Foundation.dll','licenses/MathNet.Numerics/LICENSE.md')){
         if(!(Test-Path -LiteralPath (Join-Path $cadPublish $relative))){throw "Missing publish payload: $relative"}
     }
     $cadBaseline=Get-Content -LiteralPath (Join-Path $cadPublish 'runtime-baseline.json') -Raw | ConvertFrom-Json
-    $cadPackage=([xml](Get-Content -LiteralPath 'Directory.Build.props' -Raw)).Project.PropertyGroup.OcctSharpVersion
-    $cadNativeHash=(Get-FileHash -LiteralPath (Join-Path $cadPublish 'occt/OcctSharp.Native.dll') -Algorithm SHA256).Hash.ToLowerInvariant()
-    if($cadBaseline.documentWriterVersion -ne $Version -or $cadBaseline.occtSharpPackage -ne $cadPackage -or
-       $cadBaseline.nativeSha256 -ne $cadNativeHash){throw 'Runtime baseline does not match the installer version or locked native package.'}
+    $cadPackage=([xml](Get-Content -LiteralPath 'Directory.Build.props' -Raw)).Project.PropertyGroup.OcctWrapperVersion
+    # OCCT.Wrapper native payloads are verified at load time by OcctRuntime against their deployment manifest/ABI fingerprint.
+    if($cadBaseline.documentWriterVersion -ne $Version -or $cadBaseline.occtWrapperPackage -ne $cadPackage){throw 'Runtime baseline does not match the installer version or locked OCCT.Wrapper package.'}
     foreach($relative in @('hostfxr.dll','hostpolicy.dll')){
         if(!(Test-Path -LiteralPath (Join-Path $cadPublish $relative))){throw "Self-contained runtime is missing $relative"}
     }

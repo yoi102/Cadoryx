@@ -4,7 +4,6 @@ using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering.Occt;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;

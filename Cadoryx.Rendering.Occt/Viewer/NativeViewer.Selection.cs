@@ -1,0 +1,145 @@
+using OCCT;
+
+namespace Cadoryx.Rendering.Occt;
+
+public sealed partial class NativeViewer
+{
+    private static AIS_SelectionScheme ToScheme(ViewerSelectionMode mode) => mode switch
+    {
+        ViewerSelectionMode.Replace => AIS_SelectionScheme.AIS_SelectionScheme_Replace,
+        ViewerSelectionMode.Add => AIS_SelectionScheme.AIS_SelectionScheme_Add,
+        ViewerSelectionMode.Remove => AIS_SelectionScheme.AIS_SelectionScheme_Remove,
+        ViewerSelectionMode.Toggle => AIS_SelectionScheme.AIS_SelectionScheme_XOR,
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), "The viewer selection mode is outside the supported range.")
+    };
+
+    /// <summary>Runs AIS dynamic detection at a client pixel and redraws its highlight.</summary>
+    public bool MoveTo(int x, int y)
+    {
+        EnsureThread();
+        context.MoveTo(x, y, view, true);
+        return context.HasDetected();
+    }
+
+    public IReadOnlyList<ViewerPresentation> SelectAt(int x, int y, ViewerSelectionMode mode = ViewerSelectionMode.Replace)
+    {
+        var scheme = ToScheme(mode);
+        EnsureThread();
+        context.MoveTo(x, y, view, false);
+        context.SelectDetected(scheme);
+        context.UpdateCurrentViewer();
+        return GetSelection();
+    }
+
+    public IReadOnlyList<ViewerPresentation> SelectRectangle(int x1, int y1, int x2, int y2,
+        ViewerSelectionMode mode = ViewerSelectionMode.Replace)
+    {
+        if (x1 == x2 || y1 == y2) throw new ArgumentException("A selection rectangle must have non-zero width and height.");
+        var scheme = ToScheme(mode);
+        EnsureThread();
+        using var min = new NCollection_Vec2_int_(Math.Min(x1, x2), Math.Min(y1, y2));
+        using var max = new NCollection_Vec2_int_(Math.Max(x1, x2), Math.Max(y1, y2));
+        context.SelectRectangle(min, max, view, scheme);
+        context.UpdateCurrentViewer();
+        return GetSelection();
+    }
+
+    public void ClearSelection()
+    {
+        EnsureThread();
+        context.ClearSelected(false);
+        context.UpdateCurrentViewer();
+    }
+
+    /// <summary>Selected registered presentations in native selection order; unregistered AIS objects are omitted.</summary>
+    public IReadOnlyList<ViewerPresentation> GetSelection()
+    {
+        EnsureThread();
+        var result = new List<ViewerPresentation>();
+        for (context.InitSelected(); context.MoreSelected(); context.NextSelected())
+        {
+            using var selected = context.SelectedInteractive();
+            if (FindPresentation(selected) is { } presentation) result.Add(presentation);
+        }
+        return result.AsReadOnly();
+    }
+
+    /// <summary>Copies every selected owner topology with its presentation; the caller disposes the items.</summary>
+    public IReadOnlyList<ViewerSelectionItem> GetSelectedItems()
+    {
+        EnsureThread();
+        var result = new List<ViewerSelectionItem>(context.NbSelected());
+        try
+        {
+            for (context.InitSelected(); context.MoreSelected(); context.NextSelected())
+            {
+                using var selected = context.SelectedInteractive();
+                var presentation = FindPresentation(selected)
+                    ?? throw new InvalidOperationException("A selected AIS object is outside the managed presentation registry.");
+                if (!context.HasSelectedShape())
+                    throw new InvalidOperationException("The selected AIS owner does not expose topology.");
+                var shape = context.SelectedShape();
+                if (shape.IsNull()) { shape.Dispose(); throw new InvalidOperationException("OCCT returned a null selected topology shape."); }
+                result.Add(new ViewerSelectionItem(presentation, shape));
+            }
+            return result.AsReadOnly();
+        }
+        catch
+        {
+            foreach (var item in result) item.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Copies the current detected topology, applying the instance owner location for source instances.</summary>
+    public ViewerDetectionItem? GetDetectedItem()
+    {
+        EnsureThread();
+        if (!context.HasDetected() || !context.HasDetectedShape()) return null;
+        var detected = context.DetectedShape();
+        try
+        {
+            if (detected.IsNull()) { detected.Dispose(); return null; }
+            using var interactive = context.DetectedInteractive();
+            var presentation = FindPresentation(interactive)
+                ?? throw new InvalidOperationException("The detected AIS object is outside the managed presentation registry.");
+            if (presentation.IsSourceInstance)
+            {
+                using var owner = context.DetectedOwner();
+                if (owner.IsNull()) throw new InvalidOperationException("Detected source instance has no native owner.");
+                using var ownerLocation = owner.Location();
+                using var current = detected.Location();
+                using var combined = ownerLocation.Multiplied(current);
+                detected.Location(combined);
+            }
+            return new ViewerDetectionItem(presentation, detected);
+        }
+        catch { detected.Dispose(); throw; }
+    }
+
+    public void SetPixelTolerance(int tolerance)
+    {
+        if (tolerance is < 0 or > 100) throw new ArgumentOutOfRangeException(nameof(tolerance));
+        EnsureThread();
+        context.SetPixelTolerance(tolerance);
+    }
+
+    public void SetShapeFilter(TopAbs_ShapeEnum kind)
+    {
+        if (!Enum.IsDefined(kind) || kind == TopAbs_ShapeEnum.TopAbs_SHAPE) throw new ArgumentOutOfRangeException(nameof(kind));
+        EnsureThread();
+        context.RemoveFilters();
+        activeFilter?.Dispose();
+        using var filter = Handle_StdSelect_ShapeTypeFilter.Create(kind);
+        activeFilter = filter.AsSelectMgr_Filter();
+        context.AddFilter(activeFilter);
+    }
+
+    public void ClearFilters()
+    {
+        EnsureThread();
+        context.RemoveFilters();
+        activeFilter?.Dispose();
+        activeFilter = null;
+    }
+}

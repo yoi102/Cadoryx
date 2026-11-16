@@ -16,7 +16,6 @@ using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
-using OcctSharp;
 using LocalFeatureOperation=Cadoryx.Db.LocalFeatureOperation;
 
 namespace Cadoryx.wpf.Diagnostics;

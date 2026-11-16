@@ -8,7 +8,6 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.ViewModels.Toolboxes;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 

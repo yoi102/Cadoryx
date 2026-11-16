@@ -142,11 +142,11 @@ public class RepetitionTests
             await session.ExecuteAsync(new AddRepetitionCommand(source.Id,Recipe(source.Geometry,RepetitionKind.Mirror,2,0,frame),"Mirror"));
             foreach(string extension in new[]{"step","iges","stl"})
             {var path=files.PathFor("mirror."+extension);await kernel.ExportAsync(session.Snapshot,assets,path);Assert.True(new FileInfo(path).Length>100);}
-            using(var exact=OcctSharp.ShapeExchange.ReadStep(files.PathFor("mirror.step")))
+            using(var exact=NativeShapeExchange.ReadStep(files.PathFor("mirror.step")))
                 Assert.Equal(48,exact.InspectVolumeProperties().Mass,5);
-            using(var noColors=OcctSharp.XdeDocument.ReadStep(files.PathFor("mirror.step"),new OcctSharp.XdeStepReadOptions{ReadColors=false}))
+            using(var noColors=XdeDocument.ReadStep(files.PathFor("mirror.step"),new XdeStepReadOptions(ReadColors:false)))
             {
-                double NativeVolume(OcctSharp.XdeLabel label)
+                double NativeVolume(XdeLabel label)
                 {if(label.IsAssembly)return label.GetComponents().Sum(c=>NativeVolume(c.ReferredShape));using var shape=label.Shape;return shape.InspectVolumeProperties().Mass;}
                 Assert.Equal(48,noColors.GetFreeShapes().Sum(NativeVolume),5);
             }

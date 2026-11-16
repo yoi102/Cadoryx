@@ -2,7 +2,6 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -40,8 +39,8 @@ public sealed partial class OcctViewport
                 var a=measurementOverlayPoints[i-1];var b=measurementOverlayPoints[i];
                 if((b-a).Length<1e-9)continue;
                 using var overlayMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
-                overlayMaker.Add(new OcctSharp.Point3d(a.X,a.Y,a.Z));
-                overlayMaker.Add(new OcctSharp.Point3d(b.X,b.Y,b.Z));
+                overlayMaker.Add(new global::OCCT.gp_Pnt(a.X,a.Y,a.Z));
+                overlayMaker.Add(new global::OCCT.gp_Pnt(b.X,b.Y,b.Z));
                 Add(overlayMaker.Wire(),global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);
             }
         }

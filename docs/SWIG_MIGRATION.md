@@ -296,8 +296,8 @@ D148异常来源的支持源码和累计输入已接收，统一生成及新包�
 | 基础值和拓扑 | 数学、变换、拓扑枚举/cast、拷贝、BRep读写、检查/属性 | 拓扑检查/邻接、几何和独立拓扑快照、三类物理属性及BRep文件入口已源码接入，游标与新引用赋值源码合同已接收，其余copied值和包资格待完成 |
 | 精确建模 | 草图曲线/区域、布尔、拉伸/旋转、孔/螺纹、扫掠/放样、偏移/抽壳/拔模、局部编辑 | 布尔/变换/组合/移除面、标量law、圆角/倒角、逐面拔模和孔已源码接入，其余建模器及完整参数继续迁移 |
 | 历史与持久化 | 原生成/修改/删除历史、共享实例、引用/出现表、proof和迁移 | 同图引用/完整occurrence、整图拷贝与上述建模历史源码已接入，原标签兼容检查保持；protected分组已源码接入，其余proof协议、包与运行资格待完成 |
-| XDE与交换 | STEP/IGES/STL、OCAF文件、定义/实例、单位、样式/材质、PMI | 待迁移，原模型和完整往返断言保留 |
-| Viewer | 原生窗口/视口、AIS/XCAF、选择/捕捉、相机、材质、剖切封口、测量、网格 | 待迁移，不能用自建简化viewer缩小范围 |
+| XDE与交换 | STEP/IGES/STL、OCAF文件、定义/实例、单位、样式/材质、PMI | 2026-11-17源码接入Create/Open/Save与STEP/IGES读写；安全持久化driver、IGES克隆、精确XDE写scope待Wrapper缺口 |
+| Viewer | 原生窗口/视口、AIS/XCAF、选择/捕捉、相机、材质、剖切封口、测量、网格 | 2026-11-17源码接入NativeViewer（V3d/AIS）；窗口绑定W1/W2、render profile W3、appearance W4待Wrapper |
 | 所有消费者 | WPF/CLI、worker、原测试、诊断/模板、集成项目及执行器 | 一并列入；不能只切主工程后留下旧DLL脚本 |
 
 ### 2026-11-16高级作者与曲面源码检查点
@@ -376,6 +376,59 @@ SWIG生成器输出是只读参考，不在Cadoryx里复制/改写generated。
 `OCCT.TopoDSFunctions`，具有8类cast及Mutable重载共16入口，不是缺失API，后续直接使用该原生转换。
 其source-only确认不是当前应用的编译/运行证据。
 不得为了消除编译错误使用无类型IntPtr、空实现、恒定成功或回落旧OcctSharp。
+
+### 2026-11-17 Viewer、XDE文件/交换、STEP及测试/WPF源码检查点
+
+`Cadoryx.Rendering.Occt/Viewer`新增应用层`NativeViewer`，按旧OcctSharp.Native的Context/Presentations/
+Navigation/Selection/Clipping/Manipulators/Dimensions/Lighting/RenderProfiles/Appearance/Textures/ReviewCamera
+及渲染健康源码逐项转写到SWIG的V3d/AIS/Graphic3d/PrsDim/OpenGl类型，不再引用OcctSharp。
+保留原Display/DisplayInMode、颜色/透明/显示模式/overlay/选择模式、子形状覆盖及原包含检查、
+View Cube（26方向、hover、滚转箭头、仅右上190像素检测）、投影/相机目标（分离camera副本）、
+滚转、pick ray、world↔screen、截图暂存、clip plane、长度/角度标注、Manipulator（attach选项、
+skin切换重挂、Start/Transform/Preview/Stop及位置回滚）、light rig整体替换与失败回滚、render profile校验、
+review appearance（全部drawer及XDE子形状drawer、纹理/平面映射/UV检查、Reset恢复原shading aspect）和
+ViewerRenderingHealth（StructureManager.IsDeviceLost、共享GL上下文有效性）。输入控制器按原状态机迁移。
+`OcctViewport`及各partial、WPF窗口/诊断改用应用类型；剖切封口直接编辑原`Graphic3d_ClipPlane`。
+
+已知差异：旧SDK以原生AIS_ColoredShape子类共享source的计算结果（重写Compute/ComputeSelection），
+SWIG没有虚函数覆写，`ViewerSource`实例改为各自独立的AIS_ColoredShape并复制XDE样式，视觉、位置、
+选择与覆盖语义保持，GPU/内存共享优化缺失。纹理像素经内存PNG由`Image_AlienPixMap.Load(NativeMemoryStream)`
+无损导入，未使用原生指针。
+
+`XdeDocument`补齐Create/Open/Save(BinXCAF/XmlXCAF)、ReadStep(含选项、关系语法规范化、精确offset距离scope、
+样式目标预转移与STEPCAF未绑定样式恢复)、ReadIges、ReadExchange、WriteStep(含选项)和WriteIges。
+`NativeShapeExchange`补齐ReadStep/WriteStep；`ExactStepOffsetReadScope`转写原非冲突单位路径。
+测试中旧SDK语义测试改为同名SWIG原生调用（GC_MakeArcOfCircle、Bezier/Array1、GeomAPI/Geom2dAPI_Interpolate、
+IntCurvesFace_ShapeIntersector），原生失败断言改为`OCCT.Native.StandardFailure`来源标记。
+`runtime-baseline.json`、`scripts/verify.ps1`和`scripts/build-installer.ps1`改为OCCT.Wrapper包版本与程序集检查。
+
+#### 本批提出的Wrapper缺口（应用源码已按下列合同编写，待Wrapper生成后集中编译）
+
+| 编号 | 需要的C#入口 | 原生依据 | 使用位置 |
+| --- | --- | --- | --- |
+| W1 | `Handle_WNT_Window.Create(nint hwnd)` | `WNT_Window(Aspect_Handle, Quantity_NameOfColor=MATRAGRAY)`，当前因裸句柄参数未生成 | NativeViewer构造 |
+| W2 | `Handle_V3d_View.SetWindow(Handle_Aspect_Window)` | `V3d_View::SetWindow(window, Aspect_RenderingContext=NULL)` 的D146默认指针省略形式 | NativeViewer构造 |
+| W3 | `Handle_V3d_View.SetChangeRenderingParams(Graphic3d_RenderingParams)` | `ChangeRenderingParams()`可写引用赋值（D152同类） | ViewerRendering.SetProfile |
+| W4 | `Handle_Graphic3d_AspectFillArea3d.Create(Handle_Graphic3d_AspectFillArea3d)` | 原复制构造（D155同类） | review appearance覆盖 |
+| W5 | `STEPControl_Writer.SetShapeProcessFlags(ShapeProcess_OperationsFlags)` | `ShapeProcess::OperationsFlags`（std::bitset）空集合 | 精确offset STEP写出 |
+
+另外沿用已登记缺口：XDE-PERSIST-VIRTUAL/XDE-RELOCATION-TYPES（NamedData/NoteComment安全driver未安装，
+Open/Save当前使用标准BinXCAF/XmlXCAF driver）、XDE-CLONE-METADATA（IGES读取直接使用调用方拥有的transfer文档，
+未再克隆到第二文档）、ShapeCustom NewSurface（IGES写出遇直线拉伸面明确拒绝）、精确XDE STEP写scope
+（含offset时明确拒绝）以及多单位冲突的context-local reader副本（明确拒绝）。这些路径抛出
+NotSupportedException，不以静默缺面或改变几何代替。
+
+#### 仍待迁移
+
+- `Cadoryx.Kernel.Occt`的有限FromSurface拉伸证明链（`OcctFiniteSpanExtrusion`→`FiniteFromUntilNativeCandidate91`→
+  `CertifiedProjectedFace91`/`DirectionalBoundaryCoefficientCertificate91`/`OriginalBoundaryCoefficientReader90`/
+  `FiniteFromUntilLimitDomainProof`/`OcctSurfaceProofContracts`）仍调用旧SDK的DirectionalBoundaryProjections及其
+  原始解析/BSpline/谐波系数证明；对应原生实现只存在于旧生成器片段，尚未转写。它由`OcctFiniteSurfaceExtrusion`
+  的FromSurface分支实际调用，不是未用草稿。
+- 各`packages.lock.json`仍记录旧包，首次还原需重新生成锁文件。
+- `tools/`、`integrations/occtsharp-boolean-history`及`scripts/verify-public-occt-*`等旧包验收工具按用户决定暂不迁移。
+
+本批没有执行SWIG生成、restore、编译、测试、native或窗口作业。
 
 ## 完整迁移后的集中检验
 

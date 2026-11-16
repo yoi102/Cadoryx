@@ -1,4 +1,3 @@
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 

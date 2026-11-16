@@ -10,7 +10,6 @@ using Cadoryx.Kernel.Occt;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
@@ -76,7 +75,7 @@ public sealed partial class DrawingHoleTableTests
         await using var f=new Fixture();await f.Init(standard:true);var authored=await f.Evidence();
         Assert.Equal(new MetricClearanceSpec(3,ClearanceFit.Normal),authored.Standard);
         using var files=new TestFiles();var doc=f.Session.Snapshot;using var shape=OcctGeometryBridge.ReadShape(doc.Bodies.Values.Single().Geometry,f.Assets);
-        string step=files.PathFor("hole.step");ShapeExchange.WriteStep(shape,step);using var imported=ShapeExchange.ReadStep(step);
+        string step=files.PathFor("hole.step");NativeShapeExchange.WriteStep(shape,step);using var imported=NativeShapeExchange.ReadStep(step);
         await using var g=new Fixture();using var stored=OcctGeometryBridge.StoreShape(imported,g.Assets);
         await g.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"STEP hole"));await g.AddSheet();var actual=await g.Evidence();
         Assert.Equal(DrawingHoleSpecificationSource.CurrentGeometry,actual.SpecificationSource);Assert.Null(actual.Standard);Assert.Null(actual.AuthoredFeature);

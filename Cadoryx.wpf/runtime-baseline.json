@@ -3,8 +3,7 @@
   "documentWriterVersion": "0.7.8",
   "framework": "net10.0-windows",
   "runtime": "win-x64",
-  "occtSharpPackage": "8.0.1-preview.97.native-ray-clip.4",
-  "nativeSha256": "efd00883e34a3104f697d0741e88654c44abb7e2a750562b27a6243caf40d975",
+  "occtWrapperPackage": "8.0.1-preview.2",
   "occtVersion": "8.0.1",
   "messagePackPackage": "3.1.8",
   "containerVersion": 1,
@@ -29,7 +28,5 @@
     "sketch-regions": 3
   },
   "coreSectionEncoding": "messagepack",
-  "nativeAbi": "1.129",
-  "bridgeVersion": "0.145.0",
   "occurrenceDocumentWriterVersion": "0.7.9"
 }

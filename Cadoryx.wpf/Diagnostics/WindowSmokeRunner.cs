@@ -19,7 +19,7 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Rendering;
 using Cadoryx.Rendering.Occt;
-using ViewerManipulatorMode = OcctSharp.ViewerManipulatorMode;
+using ViewerManipulatorMode = Cadoryx.Rendering.Occt.ViewerManipulatorMode;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Settings;
 using Cadoryx.ViewModels.Services.Platform.Settings;
@@ -167,8 +167,8 @@ internal static class WindowSmokeRunner
                 for(int x=Math.Max(0,cubeBounds.Right-175);x<cubeBounds.Right-8&&(leftArrow is null||rightArrow is null);x+=2)
                 {
                     var turn=drawingViewport.HitViewCubeControl(x,y)?.Turn;
-                    if(turn==OcctSharp.ViewerCubeTurn.Left)leftArrow=(x,y);
-                    if(turn==OcctSharp.ViewerCubeTurn.Right)rightArrow=(x,y);
+                    if(turn==Cadoryx.Rendering.Occt.ViewerCubeTurn.Left)leftArrow=(x,y);
+                    if(turn==Cadoryx.Rendering.Occt.ViewerCubeTurn.Right)rightArrow=(x,y);
                 }
             Check(leftArrow is not null&&rightArrow is not null,"Both curved ViewCube arrows are hit-testable");
             var left=leftArrow!.Value;var right=rightArrow!.Value;
@@ -181,23 +181,23 @@ internal static class WindowSmokeRunner
                 SHA256.HashData(File.ReadAllBytes(Path.Combine(output,"view-cube-left-hover.png")))),
                 "ViewCube arrow hover visibly highlights the detected arrow");
             var beforeTurn=drawingViewport.CaptureCamera();
-            var leftTarget=drawingViewport.CaptureCubeTurnTarget(OcctSharp.ViewerCubeTurn.Left,45);
+            var leftTarget=drawingViewport.CaptureCubeTurnTarget(Cadoryx.Rendering.Occt.ViewerCubeTurn.Left,45);
             Camera(beforeTurn,drawingViewport.CaptureCamera());
             drawingViewport.PointerPressed(0,left.X,left.Y,0);drawingViewport.PointerReleased(0,left.X,left.Y,0);
             Camera(beforeTurn,drawingViewport.CaptureCamera());
             await WaitForCamera(drawingViewport,leftTarget);
-            var cubeRightTarget=drawingViewport.CaptureCubeTurnTarget(OcctSharp.ViewerCubeTurn.Right,45);
+            var cubeRightTarget=drawingViewport.CaptureCubeTurnTarget(Cadoryx.Rendering.Occt.ViewerCubeTurn.Right,45);
             drawingViewport.PointerPressed(0,right.X,right.Y,0);drawingViewport.PointerReleased(0,right.X,right.Y,0);
             await WaitForCamera(drawingViewport,cubeRightTarget);
             await WaitForCamera(drawingViewport,beforeTurn);
             vm.ApplicationSettings.Viewport.ViewCubeRotationDegrees=30;
-            var customTarget=drawingViewport.CaptureCubeTurnTarget(OcctSharp.ViewerCubeTurn.Right,30);
+            var customTarget=drawingViewport.CaptureCubeTurnTarget(Cadoryx.Rendering.Occt.ViewerCubeTurn.Right,30);
             drawingViewport.PointerPressed(0,right.X,right.Y,0);drawingViewport.PointerReleased(0,right.X,right.Y,0);
             await WaitForCamera(drawingViewport,customTarget);
             vm.ApplicationSettings.Viewport.ViewCubeRotationDegrees=45;
             drawingViewport.RestoreCamera(initialCubeCamera);drawingViewport.Redraw();
-            Check(drawingViewport.HitViewCubeControl(left.X,left.Y)?.Turn!=OcctSharp.ViewerCubeTurn.Left&&
-                drawingViewport.HitViewCubeControl(right.X,right.Y)?.Turn!=OcctSharp.ViewerCubeTurn.Right,
+            Check(drawingViewport.HitViewCubeControl(left.X,left.Y)?.Turn!=Cadoryx.Rendering.Occt.ViewerCubeTurn.Left&&
+                drawingViewport.HitViewCubeControl(right.X,right.Y)?.Turn!=Cadoryx.Rendering.Occt.ViewerCubeTurn.Right,
                 "Oblique ViewCube hides both roll arrows");
             drawingViewport.SaveScreenshot(Path.Combine(output,"view-cube-oblique-no-arrows.png"));
             drawingViewport.SetViewCubeVisible(false);

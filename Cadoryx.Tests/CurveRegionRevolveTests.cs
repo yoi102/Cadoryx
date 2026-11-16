@@ -10,7 +10,6 @@ using Cadoryx.Sketching;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -177,7 +176,7 @@ public sealed class CurveRegionRevolveTests
                 var path=files.PathFor("regions.cadoryx");var storage=new CadDocumentStorage();await session.SaveAsync(storage,path);
                 using(var loaded=await storage.LoadAsync(path,assets))Assert.True(SketchProfileReference.SameProfile(profile,((RevolveRecipe)loaded.Snapshot.Features[feature.Id].Recipe).Profile));
                 var step=files.PathFor("regions.step");await kernel.ExportAsync(after,assets,step);
-                using var exchanged=ShapeExchange.ReadStep(step);
+                using var exchanged=NativeShapeExchange.ReadStep(step);
                 var solids=exchanged.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
                 try
                 {

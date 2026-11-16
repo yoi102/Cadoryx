@@ -14,7 +14,6 @@ using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
-using OcctSharp;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 using static Cadoryx.wpf.Diagnostics.FaceFeatureEditorSmokeRunner;
 

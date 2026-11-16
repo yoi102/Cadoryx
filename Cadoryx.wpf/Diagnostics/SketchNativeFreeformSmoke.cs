@@ -11,7 +11,6 @@ using Cadoryx.Rendering;
 using Cadoryx.Sketching;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
-using OcctSharp;
 using Strings=Cadoryx.Lang.Strings.Strings;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 

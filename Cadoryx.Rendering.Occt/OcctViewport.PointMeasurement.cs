@@ -3,7 +3,6 @@ using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -86,7 +85,7 @@ public sealed partial class OcctViewport
             MeasurementPointPicked?.Invoke(this,ResolveMeasurementPoint(matches[0],picked[0].Shape,x,y));
         }
         catch(CadValidationException error){MeasurementPointRejected?.Invoke(this,error.Message);}
-        catch(Exception error) when(error is ArgumentException or NotSupportedException or OcctException)
+        catch(Exception error) when(error is ArgumentException or NotSupportedException or GeometryInspectionException || error.Data["OCCT.Native.StandardFailure"] is true)
         {MeasurementPointRejected?.Invoke(this,error.Message);}
         finally{foreach(var item in picked)item.Dispose();}
     }

@@ -18,7 +18,6 @@ using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
-using OcctSharp;
 
 namespace Cadoryx.wpf.Diagnostics;
 
@@ -37,8 +36,8 @@ internal static class DrawingPlanarSizeSmokeRunner
             var plate=session.Snapshot.Bodies.Values.Single();var part=plate.PartId;
             using(var wireMaker=new global::OCCT.BRepBuilderAPI_MakePolygon())
             {
-                foreach(var point in new OcctSharp.Point3d[]{new(40,0,0),new(60,0,0),new(60,12,0),new(53,12,0),
-                    new(53,5,0),new(47,5,0),new(47,12,0),new(40,12,0)})wireMaker.Add(point);
+                foreach(var point in new (double X,double Y)[]{(40,0),(60,0),(60,12),(53,12),
+                    (53,5),(47,5),(47,12),(40,12)}){using var vertex=new global::OCCT.gp_Pnt(point.X,point.Y,0);wireMaker.Add(vertex);}
                 wireMaker.Close();
                 using(var wire=wireMaker.Wire())
                 using(var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false))

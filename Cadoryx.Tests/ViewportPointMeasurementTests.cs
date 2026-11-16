@@ -7,8 +7,6 @@ using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
-using OcctSharp;
-using OcctSharp.IntersectionResults;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
@@ -40,12 +38,12 @@ public sealed class ViewportPointMeasurementTests
         var placement=new RigidTransform3d(new(100,200,300),Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/6));
         using var transform=OcctGeometryBridge.ToNative(placement);using var face=local.Transformed(transform);
         var origin=placement.Apply(new(5,5,20));var direction=placement.Rotation.Rotate(new(0,0,-1));var expected=placement.Apply(new(5,5,0));
-        using var hits=RayIntersections.Line(face,new(origin.X,origin.Y,origin.Z),new(direction.X,direction.Y,direction.Z),0,100,tolerance:1e-7,maximumHits:4096);
-        Assert.True(hits.IsDone);var copied=Assert.Single(hits.Hits);hits.Dispose();
-        Assert.True((new Vector3d(copied.Point.X,copied.Point.Y,copied.Point.Z)-expected).Length<1e-8);
+        var hits=RayHits(face,origin,direction,1e-7);
+        Assert.True(hits.Done);var copied=Assert.Single(hits.Points);
+        Assert.True((copied-expected).Length<1e-8);
         var outside=placement.Apply(new(20,20,20));
-        using var miss=RayIntersections.Line(face,new(outside.X,outside.Y,outside.Z),new(direction.X,direction.Y,direction.Z),0,100);
-        Assert.True(miss.IsDone);Assert.Empty(miss.Hits);
+        var miss=RayHits(face,outside,direction,1e-7);
+        Assert.True(miss.Done);Assert.Empty(miss.Points);
         var vertices=face.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);
         try
         {
@@ -105,5 +103,22 @@ public sealed class ViewportPointMeasurementTests
             Assert.Null(vm.Review.PointMeasurementResult);Assert.Empty(vm.Review.Rows);
         }
         finally{vm.Detach();}
+    }
+    // Original IntCurvesFace_ShapeIntersector query; points are copied before the algorithm is released.
+    private static (bool Done,Vector3d[] Points) RayHits(global::OCCT.TopoDS_Shape face,Vector3d origin,Vector3d direction,double tolerance)
+    {
+        using var start=new global::OCCT.gp_Pnt(origin.X,origin.Y,origin.Z);using var axis=new global::OCCT.gp_Dir(direction.X,direction.Y,direction.Z);
+        using var line=new global::OCCT.gp_Lin(start,axis);
+        var algorithm=new global::OCCT.IntCurvesFace_ShapeIntersector();
+        try
+        {
+            algorithm.Load(face,tolerance);algorithm.Perform(line,0,100);
+            if(!algorithm.IsDone())return(false,[]);
+            int count=algorithm.NbPnt();Assert.InRange(count,0,4096);
+            var points=new Vector3d[count];
+            for(int i=1;i<=count;i++){using var p=algorithm.Pnt(i);points[i-1]=new(p.X(),p.Y(),p.Z());}
+            return(true,points);
+        }
+        finally{algorithm.Dispose();}
     }
 }

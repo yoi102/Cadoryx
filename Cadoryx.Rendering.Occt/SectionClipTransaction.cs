@@ -1,6 +1,5 @@
 using System.Runtime.ExceptionServices;
 using Cadoryx.Rendering;
-using OcctSharp;
 
 namespace Cadoryx.Rendering.Occt;
 

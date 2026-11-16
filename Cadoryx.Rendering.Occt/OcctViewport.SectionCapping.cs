@@ -1,7 +1,5 @@
 using Cadoryx.Db;
 using Cadoryx.Rendering;
-using OcctSharp;
-using OcctSharp.OwnedValues;
 
 namespace Cadoryx.Rendering.Occt;
 
@@ -17,48 +15,42 @@ public sealed partial class OcctViewport
         return appearance;
     }
 
-    internal static AspectHatchStyle NativeSectionHatch(SectionHatch hatch) => hatch switch
+    internal static global::OCCT.Aspect_HatchStyle NativeSectionHatch(SectionHatch hatch) => hatch switch
     {
-        SectionHatch.Diagonal45 => AspectHatchStyle.Aspect_HS_DIAGONAL_45,
-        SectionHatch.Diagonal135 => AspectHatchStyle.Aspect_HS_DIAGONAL_135,
-        SectionHatch.CrossDiagonal => AspectHatchStyle.Aspect_HS_GRID_DIAGONAL,
-        SectionHatch.Grid => AspectHatchStyle.Aspect_HS_GRID,
-        SectionHatch.Horizontal => AspectHatchStyle.Aspect_HS_HORIZONTAL,
-        SectionHatch.Vertical => AspectHatchStyle.Aspect_HS_VERTICAL,
+        SectionHatch.Diagonal45 => global::OCCT.Aspect_HatchStyle.Aspect_HS_DIAGONAL_45,
+        SectionHatch.Diagonal135 => global::OCCT.Aspect_HatchStyle.Aspect_HS_DIAGONAL_135,
+        SectionHatch.CrossDiagonal => global::OCCT.Aspect_HatchStyle.Aspect_HS_GRID_DIAGONAL,
+        SectionHatch.Grid => global::OCCT.Aspect_HatchStyle.Aspect_HS_GRID,
+        SectionHatch.Horizontal => global::OCCT.Aspect_HatchStyle.Aspect_HS_HORIZONTAL,
+        SectionHatch.Vertical => global::OCCT.Aspect_HatchStyle.Aspect_HS_VERTICAL,
         _ => throw new ArgumentOutOfRangeException(nameof(hatch))
     };
 
     private sealed class SectionClipTarget(ViewerClipPlane plane) : ISectionClipTarget
     {
-        public ViewerPlaneEquation Equation
-        {
-            get
-            {
-                var native = plane.GetEquation();
-                return new ViewerPlaneEquation(native.X, native.Y, native.Z, native.W);
-            }
-        }
+        public ViewerPlaneEquation Equation => plane.GetEquation();
         // Use raw coefficients and live state; legacy Equation/IsEnabled caches are not updated by these APIs.
         public void UpdateEquation(ViewerPlaneEquation equation) =>
-            plane.SetEquation(new OcctSharp.Values.Vector4d(equation.A, equation.B, equation.C, equation.D));
+            plane.SetEquation(equation);
         public ISectionClipSnapshot CaptureCapping() => new NativeCappingSnapshot(plane);
         public void ApplyAppearance(SectionCapAppearance appearance) => ApplyNativeSectionCapping(plane, appearance);
     }
 
     private sealed class NativeCappingSnapshot : ISectionClipSnapshot
     {
-        private readonly ViewerClipPlane target;
-        private readonly Graphic3dClipPlane backup;
-        private readonly Graphic3dAspectFillArea3d aspect;
+        private readonly global::OCCT.Handle_Graphic3d_ClipPlane target;
+        private readonly global::OCCT.Handle_Graphic3d_ClipPlane backup;
+        private readonly global::OCCT.Handle_Graphic3d_AspectFillArea3d aspect;
         private readonly bool enabled;
         public NativeCappingSnapshot(ViewerClipPlane target)
         {
-            this.target = target;
-            backup = target.Clone();
-            Graphic3dAspectFillArea3d? captured = null;
+            this.target = target.Native;
+            backup = this.target.Clone();
+            global::OCCT.Handle_Graphic3d_AspectFillArea3d? captured = null;
             try
             {
-                captured = backup.CappingAspect() ?? throw new CadValidationException("A complete section capping aspect is required before changing it.");
+                captured = backup.CappingAspect();
+                if (captured.IsNull()) throw new CadValidationException("A complete section capping aspect is required before changing it.");
                 enabled = backup.IsCapping();
                 aspect = captured;
             }
@@ -90,12 +82,13 @@ public sealed partial class OcctViewport
         }
     }
 
-    private static void ApplyNativeSectionCapping(ViewerClipPlane plane, SectionCapAppearance appearance)
+    private static void ApplyNativeSectionCapping(ViewerClipPlane clipPlane, SectionCapAppearance appearance)
     {
         appearance.Validate();
+        var plane = clipPlane.Native;
         if (appearance.Fill == SectionFill.None) { plane.SetCapping(false); return; }
         var rgb = ToViewerColor(appearance.Argb);
-        using var color = QuantityColor.Create(rgb.Red, rgb.Green, rgb.Blue, QuantityTypeOfColor.Quantity_TOC_RGB);
+        using var color = new global::OCCT.Quantity_Color(rgb.Red, rgb.Green, rgb.Blue, global::OCCT.Quantity_TypeOfColor.Quantity_TOC_RGB);
         plane.SetCapping(false);
         plane.SetCappingColor(color);
         using (var material = plane.CappingMaterial())

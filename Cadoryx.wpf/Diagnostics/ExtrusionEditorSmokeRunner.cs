@@ -12,7 +12,6 @@ using Cadoryx.Kernel.Occt;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
-using OcctSharp;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 
 namespace Cadoryx.wpf.Diagnostics;

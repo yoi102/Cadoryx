@@ -10,7 +10,6 @@ using Cadoryx.IO;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Controls;
 using Microsoft.Win32;
-using OcctSharp;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 namespace Cadoryx.wpf.Views;
