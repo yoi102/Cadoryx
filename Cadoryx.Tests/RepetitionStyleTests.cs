@@ -9,7 +9,6 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using MessagePack;
-using OcctSharp;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 

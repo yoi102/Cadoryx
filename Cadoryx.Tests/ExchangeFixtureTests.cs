@@ -6,7 +6,6 @@ using Cadoryx.Rendering;
 using Cadoryx.IO;
 using Cadoryx.Commands;
 using Cadoryx.Editor;
-using OcctSharp;
 using Xunit;
 
 namespace Cadoryx.Tests;

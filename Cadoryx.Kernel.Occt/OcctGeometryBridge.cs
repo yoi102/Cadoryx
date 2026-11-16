@@ -1,6 +1,5 @@
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 using Cadoryx.NativeOcct;
 using Shape = OCCT.TopoDS_Shape;
 using System.Diagnostics;

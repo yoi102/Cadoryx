@@ -10,7 +10,6 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
-using OcctSharp;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 
 namespace Cadoryx.wpf.Diagnostics;

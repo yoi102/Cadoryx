@@ -1,12 +1,10 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp.OwnedValues;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text.Json;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 using DocumentSnapshot = Cadoryx.Db.DocumentSnapshot;
 
 namespace Cadoryx.Kernel.Occt;
@@ -358,7 +356,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             // Keep those temporary labels in a separate document, then bake the
             // exact root location through the existing transformation history.
             var temporary=unstyled.AddShape(shape,name);using var rootLocation=temporary.Location;XdeLabel label;
-            if(!rootLocation.IsIdentity)
+            if(!rootLocation.IsIdentity())
             {
                 using var placement=rootLocation.Transformation();
                 label=native.CopyTransformedDefinition(temporary.ReferredShape,placement,name);

@@ -3,7 +3,6 @@ using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -49,7 +48,7 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
         if(definition.IsAssembly)throw new CadValidationException("STYLES.SOURCE: Repetition requires a simple XDE definition.");
         using var normalized=XdeDocument.Create();using var placement=definition.Location;using var placed=placement.Transformation();using var inverse=placed.Inverted();
         XdeLabel local=definition;var sourceDocument=original;
-        if(!placement.IsIdentity)
+        if(!placement.IsIdentity())
         {
             using var edit=normalized.BeginTransaction("Normalize exact repetition source");
             local=normalized.CopyTransformedDefinition(definition,inverse);edit.Commit();sourceDocument=normalized;

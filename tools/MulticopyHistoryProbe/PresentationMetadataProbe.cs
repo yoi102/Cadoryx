@@ -1,7 +1,6 @@
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
 
 internal static class PresentationMetadataProbe
 {

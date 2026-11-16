@@ -379,6 +379,43 @@ SWIG生成器输出是只读参考，不在Cadoryx里复制/改写generated。
 
 ## 完整迁移后的集中检验
 
+### 2026-11-16 XDE/OCAF与STEP源码检查点
+
+应用层新增XdeDocument/XdeLabel/XdeTransaction，label只保存父document和稳定Entry，
+每次通过原TDF_Tool.Label解析临时拥有型label。事务沿用NewCommand、CommitCommand和AbortCommand，
+提交后将原undo链First的delta命名，未提交Dispose自动abort，关闭document后label操作继续拒绝。
+装配遍历保持原local→world位置组合、路径和活动祖先cycle检查。
+
+颜色保留general/surface/curve三个独立通道及visibility，layer保留原名称序列，
+物理材质通过真实MaterialRefGUID父节点读取，PBR摘要使用原浮点字段及原Common→PBR转换。
+presentation快照保留原XCAFPrs.CollectStyleSettings与独立TopoDS值副本。
+validation沿用原闭合体积分、绝对area/volume和volume<=1e-12时的surface centroid。
+
+CopyPresentationMetadata与CopyTransformedDefinition由应用按原XCAFDoc_Editor及旧适配器分支编排。
+完整Common/PBR包含原texture Handle，alpha/cutoff/faceculling一并复制，单次变换按来源material label
+共享独立目标材质。变换先消去原root location，再使用原BRepBuilderAPI_Transform的真实ModifiedShape，
+对每个标记子形状检查kind、实际结果membership和唯一性。源validation及Comment继续按原选择规则处理。
+RepairDocumentSession使用独立TopologySnapshot、原BRep fingerprint和原完整TopExp索引，
+子形状标签创建要求当前transaction及原simple-definition成员关系。
+
+五个生产kernel样式/桥接文件和六个既有测试/窗口/探针文件的XDE类型已切到应用。
+XdeDocument的Create/Open/Save工厂和完整STEP/IGES执行仍待继续迁移，当前私有application/document
+字段已建立归属，工厂尚未接通。旧NamedData/集合/Note及精确XML color持久化保护仍需真实driver回调。
+D160确认现有普通Handle代理的同名Paste/AttributeDrivers方法缺少托管virtual override，
+Wrapper会话继续处理通用回调及relocation类型合同。
+
+STEP的固定18-token关系语法转为原字节处理，保留quoted/comment、未知或不完整语法的原输入路径，
+规范化后通过原路径ReadStream读取。D161 s147的source snapshot、qualification、source review及
+consumption contract四项SHA已相符，消费合同SHA为
+`844EFD3C51846FFFFD73F81075F304CB388BA49EEF41A867636240271FC3B446`。
+首次s146输入失败保留，当前只取得源码输入合同。
+ExactStepUnits保持原每个representation的单位解码、重复类别拒绝、64*machine-epsilon比较及writer transfer因子一致性。
+ExactStepOffsets已加入精确basis/offset转换、真实transfer binder要求、edge/extrusion完成和引用完整性检查。
+其余输入scope、context-local副本、pcurve、transfer skeleton及XDE全树复制尚在迁移，STEP公共入口尚未连接。
+
+此检查点保留G盘源码及D160/D161接收回执。全部新增代码仍未编译，完整迁移继续，
+生成、restore、build、tests、native及UI仍待整体源码切换后统一执行。
+
 完成上述所有作者调用和执行器后，先核对剩余旧依赖及准确包/程序集边界，
 再在新G盘候选运行全部项目双配置编译、保留原名称/次数的完整测试、原模型/PCB/交换/性能及适用窗口。
 原精确STEP24延期和真实既有失败继续独立保留；不能把源码清点或工具检查当运行通过。

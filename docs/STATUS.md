@@ -1,5 +1,7 @@
 # 当前状态
 
+- 2026-11-16 XDE/OCAF源码迁移继续。应用拥有型document/label/transaction、装配occurrence、三通道颜色/visibility/layers、物理及可视材质、validation与presentation读取和真实变换历史复制已加入NativeOcct，生产样式链及原测试/窗口探针源码已切换。材质复制沿用完整Common/PBR、texture Handle、alpha和face culling及单次复制内的材质共享。Create/Open/Save及完整交换尚待原自定义持久化driver回调合同，当前XDE API仍为未编译的部分源码。STEP固定语法关系规范化、原路径内存流、精确单位解码和部分offset写出完成逻辑已转写，整体STEP读写执行尚未接通。D160确认持久化虚调用/relocation类型仍缺；D161 s147四项SHA已接收，ReadStream源码签名与应用相符，新程序集和包待集中生成。生成/restore/build/tests/native/UI未运行，整体迁移未完成。
+
 - 2026-11-16 第二批继续源码迁移。HLR精确/多边形十层、原生剖面与polyline读取，STL/IGES几何交换及Unicode STL路径暂存，operand-group布尔/线性局部特征/移除面历史与选项，原始primitive显示包围盒，以及22份ShapeTransform调用文件已改用SWIG编排。预期几何拒绝使用应用GeometryInspectionException与原生StandardFailure来源，绘图候选继续保留逐项失败结果。已接收D158修复后的s143合同，五项SHA相符，D159 s145四项SHA相符；NativeRuntime使用实际Foundation程序集版本/包metadata、原生ABI指纹及TKernel原版本导出。全部为源码接入，STEP精确offset、完整方向边界证明、XDE/Viewer及剩余消费者/脚本仍在迁移，生成/restore/build/tests/native/UI未运行。
 
 - 2026-11-16 继续整体SWIG源码迁移。高级扫掠Preflight/Simulate/Build、七种frame、attachment/law与solid policy及原生历史，显式兼容放样和offset曲线准备已接入应用源码。曲面EvaluateMany/SampleGrid/曲率及GCPnts等弧长采样、原始面/pcurve精确类型守卫和完整稠密曲面系数读取已转写。30份调用文件的原点值转ModelPoint，58份已迁移调用文件移除旧namespace。核对原生实现后将Transformed恢复CopyGeom=false/CopyMesh=false。D157源码合同已读取，D158的s142/checks.json实际为failed，精确类型/采样的新生成程序集与包仍待接收。尚有方向边界证明、XDE/交换、绘图、Viewer、其他消费者及执行脚本工作，整体迁移未完成。生成/restore/build/tests/native/UI未运行。
