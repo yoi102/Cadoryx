@@ -31,7 +31,8 @@ def collect():
             mentions=text.count('OcctSharp'),status='PENDING_SOURCE_MIGRATION'))
     return dict(schema=1,recordedUtc=datetime.now(timezone.utc).isoformat(),source='git ls-files;authoring only;no compilation or test execution',
         rows=rows,files=len(rows),byKind=dict(Counter(r['kind'] for r in rows)),byArea=dict(Counter(r['area'] for r in rows)),
-        directPackageProjects=sum(bool(r['packageReferences']) for r in rows),
+        directPackageProjects=sum(r['kind']=='.csproj' and bool(r['packageReferences']) for r in rows),
+        filesWithPackageReferenceText=sum(bool(r['packageReferences']) for r in rows),
         uniqueNamespaces=sorted({n for r in rows for n in r['explicitNamespaces']}),
         semanticTypeBindingsMeasured=False,legacyArtifactsAccessed=False,oldEvidenceRewritten=False,
         compilation='NOT RUN_UNTIL_ALL_SOURCE_MIGRATED',runtime='NOT RUN',migrationComplete=False)

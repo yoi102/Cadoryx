@@ -10,7 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="KernelBranchCandidate.csproj" />
     <Reference Include="$(CandidateTests)/*.dll"
-               Exclude="$(CandidateTests)/Cadoryx.Tests.dll;$(CandidateTests)/Cadoryx.Kernel.Occt.dll;$(CandidateTests)/OcctSharp*.dll"><Private>true</Private></Reference>
+               Exclude="$(CandidateTests)/Cadoryx.Tests.dll;$(CandidateTests)/Cadoryx.Kernel.Occt.dll;$(CandidateTests)/Cadoryx.NativeOcct.dll;$(CandidateTests)/OCCT.Wrapper.*.dll"><Private>true</Private></Reference>
     <Compile Include="$(CandidateSource)/Cadoryx.Tests/**/*.cs"
              Exclude="$(CandidateSource)/Cadoryx.Tests/bin/**/*.cs;$(CandidateSource)/Cadoryx.Tests/obj/**/*.cs" />
     <Compile Include="../FiniteSurfaceAnalyticBranchTests.cs" />

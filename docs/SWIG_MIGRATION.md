@@ -366,6 +366,11 @@ D159 s145四项来源/资格/消费合同SHA已相符，消费合同SHA为
 checkpoint13为源码提交`7a1c9e6`，158个文件变更包含此前尚未提交的草图/自由曲面批次。
 其清理Plan在手动锁处扫描前拒绝，Verify/Apply未运行，删除0。当前检查点继续保留G盘独立证据及用户预存文件。
 
+checkpoint14为源码提交`096ade0`，66个文件变更，清理Plan同样在手动锁处扫描前拒绝。
+后续将四个分支候选工程的旧OcctSharp DLL通配引用/排除项切到匹配的NativeOcct与Wrapper模块。
+清点工具此前将Python模板中的PackageReference文本也计入directPackageProjects，已修正为仅统计csproj，
+并将一般文本命中单列。旧source-progress3回执保留，修正后的清点仍仅用于定位源码依赖。
+
 SWIG生成器输出是只读参考，不在Cadoryx里复制/改写generated。
 原生缺口交给Wrapper会话维护生成器；本轮已由其会话确认并在实际生成源码中找到
 `OCCT.TopoDSFunctions`，具有8类cast及Mutable重载共16入口，不是缺失API，后续直接使用该原生转换。

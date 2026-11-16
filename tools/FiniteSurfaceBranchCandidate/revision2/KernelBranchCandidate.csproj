@@ -9,13 +9,13 @@
   <ItemGroup>
     <AssemblyMetadata Include="OcctWrapperPackageVersion" Value="$(OcctWrapperVersion)" />
     <InternalsVisibleTo Include="Cadoryx.Tests" />
-    <Reference Include="$(CandidatePayload)/Cadoryx.Db.dll;$(CandidatePayload)/Cadoryx.Kernel.Abstractions.dll;$(CandidatePayload)/OcctSharp*.dll"><Private>true</Private></Reference>
+    <Reference Include="$(CandidatePayload)/Cadoryx.Db.dll;$(CandidatePayload)/Cadoryx.Kernel.Abstractions.dll;$(CandidatePayload)/Cadoryx.NativeOcct.dll;$(CandidatePayload)/OCCT.Wrapper.*.dll"><Private>true</Private></Reference>
     <Compile Include="$(CandidateSource)/Cadoryx.Kernel.Occt/**/*.cs"
              Exclude="$(CandidateSource)/Cadoryx.Kernel.Occt/bin/**/*.cs;$(CandidateSource)/Cadoryx.Kernel.Occt/obj/**/*.cs;$(CandidateSource)/Cadoryx.Kernel.Occt/OcctFiniteSurfaceExtrusion.cs" />
     <Compile Include="OcctFiniteSurfaceExtrusion.Candidate.cs" />
     <Compile Include="OcctFiniteSurfaceBranchDomain.cs" />
   </ItemGroup>
   <Target Name="RequireFrozenCandidate" BeforeTargets="ResolveReferences">
-    <Error Condition="!Exists('$(CandidatePayload)/Cadoryx.Kernel.Occt.dll') Or !Exists('$(CandidateSource)/Cadoryx.Kernel.Occt/OcctFiniteSurfaceExtrusion.cs') Or !Exists('$(MSBuildProjectDirectory)/OcctFiniteSurfaceExtrusion.Candidate.cs')" Text="Supply original frozen 1081/86 source and payload; do not rebuild or replace the original application." />
+    <Error Condition="!Exists('$(CandidatePayload)/Cadoryx.NativeOcct.dll') Or !Exists('$(CandidatePayload)/OCCT.Wrapper.Foundation.dll') Or !Exists('$(CandidateSource)/Cadoryx.Kernel.Occt/OcctFiniteSurfaceExtrusion.cs') Or !Exists('$(MSBuildProjectDirectory)/OcctFiniteSurfaceExtrusion.Candidate.cs')" Text="Supply the frozen source snapshot and its matching SWIG application payload." />
   </Target>
 </Project>
