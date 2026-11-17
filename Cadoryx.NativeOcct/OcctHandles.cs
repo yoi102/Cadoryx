@@ -20,8 +20,11 @@ public static class OcctHandles
         return NewReference<T>(source);
     }
 
-    /// <summary>Handle copy: a new proxy holding its own reference to the same native object.</summary>
-    public static T? Share<T>(T? source) where T : Standard_Transient
+    /// <summary>
+    /// Handle copy (old <c>Handle_X(h)</c>/<c>AsBase()</c>): a new proxy holding its own reference to the same
+    /// native object, so it can be returned or disposed independently of <paramref name="source"/>.
+    /// </summary>
+    public static T? Share<T>(this T? source) where T : Standard_Transient
         => source is null ? null : NewReference<T>(source);
 
     private static T NewReference<T>(Standard_Transient source) where T : class

@@ -24,7 +24,7 @@ internal static class NativeSketchProfiles
                 Require(double.IsFinite(first) && double.IsFinite(last) && first < last, "Expression edge has invalid finite parameters.");
                 using var projection = NativeSketchProjection.Project(curve, plane, first, last, tolerance);
                 using var trimmed = new Geom2d_TrimmedCurve(projection, first, last, true, false);
-                using var pcurve = trimmed;
+                using var pcurve = trimmed.Share();
                 topology.UpdateEdge(edge, pcurve, surface, location, BRep_Tool.Tolerance(edge));
                 topology.Range(edge, surface, location, first, last);
                 topology.SameRange(edge, true);
@@ -43,7 +43,7 @@ internal static class NativeSketchProfiles
         using var nativePlane = plane.BuildNative();
         using var outerWire = TKBRep.TopoDS_Wire(outer);
         using var planeSurface = new Geom_Plane(nativePlane);
-        using var surface = planeSurface;
+        using var surface = planeSurface.Share();
         using var copiedOuter = WithPcurves(outerWire, surface, nativePlane, tolerance);
         using var builder = new BRepBuilderAPI_MakeFace(surface, copiedOuter, true);
         foreach (var hole in holes)

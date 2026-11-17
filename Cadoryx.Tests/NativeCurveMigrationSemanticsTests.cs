@@ -16,7 +16,7 @@ public sealed class NativeCurveMigrationSemanticsTests
         Assert.True(maker.IsDone());
         var arc = maker.Value(); Assert.False(arc.IsNull());
         double first = arc.FirstParameter(), last = arc.LastParameter();
-        using var curve = arc;
+        using var curve = arc.Share();
         arc?.Dispose(); maker?.Dispose();
         Near(0, 0, 0, curve.Value(first)); Near(10, 0, 10, curve.Value(last));
         var edgeMaker = new BRepBuilderAPI_MakeEdge(curve);
@@ -32,7 +32,7 @@ public sealed class NativeCurveMigrationSemanticsTests
         double[][] source = [[1, 2, 3], [2, 4, 5], [3, 1, 4]];
         for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); poles.SetValue(-7 + i, p); }
         var bezier = new Geom_BezierCurve(poles);
-        using var curve = bezier;
+        using var curve = bezier.Share();
         Assert.Equal(-7, poles.Lower()); Assert.Equal(3, bezier.NbPoles());
         using (var moved = new gp_Pnt(4, 5, 6)) bezier.SetPole(1, moved);
         Near(1, 2, 3, poles.Value(-7));
@@ -49,7 +49,7 @@ public sealed class NativeCurveMigrationSemanticsTests
         for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); points.SetValue(i + 1, p); }
         var maker = new GeomAPI_Interpolate(points, false, 1e-7);
         Assert.False(maker.IsDone()); maker.Perform(); Assert.True(maker.IsDone());
-        var spline = maker.Curve(); using var curve = spline;
+        var spline = maker.Curve(); using var curve = spline.Share();
         double first = spline.FirstParameter(), last = spline.LastParameter();
         maker?.Dispose(); spline?.Dispose();
         Near(0, 0, 1, curve.Value(first)); Near(2, 0, 3, curve.Value(last));

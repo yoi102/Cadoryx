@@ -231,8 +231,8 @@ internal static partial class ExactVolumeIntegrator
             using var position = new gp_Pnt2d(x, y);
             using var direction = new gp_Dir2d(dx, dy);
             using var iso = new Geom2d_Line(position, direction);
-            using var trimCurve = trim;
-            using var isoCurve = iso;
+            using var trimCurve = trim.Share();
+            using var isoCurve = iso.Share();
             using var crossings = new Geom2dAPI_InterCurveCurve(trimCurve, isoCurve, 1e-12);
             using var intersector = crossings.Intersector();
             if (!intersector.IsDone()) throw new InvalidOperationException("Moment inspection could not locate original domain crossings.");

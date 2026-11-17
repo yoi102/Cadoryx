@@ -40,7 +40,7 @@ public sealed partial class GuidedSweepPlan
                 continue;
             }
             using var finite = new Geom_TrimmedCurve(curve, first, last);
-            using var finiteCurve = finite;
+            using var finiteCurve = finite.Share();
             using var approximation = new GeomConvert_ApproxCurve(finiteCurve, tolerance,
                 GeomAbs_Shape.GeomAbs_C2, maximumSegments, maximumDegree);
             Require(approximation.IsDone(), "Native offset-curve conversion did not satisfy its declared approximation tolerance.");
@@ -50,7 +50,7 @@ public sealed partial class GuidedSweepPlan
             using var converted = approximation.Curve();
             Require(!converted.IsNull(), "Native offset-curve conversion has no curve.");
             using var transform = location.Transformation();
-            using var transformed = location.IsIdentity() ? converted : converted.Transformed(transform);
+            using var transformed = location.IsIdentity() ? converted.Share() : converted.Transformed(transform);
             var spline = OcctHandles.DownCast<Geom_BSplineCurve>(transformed);
             Require(spline.FirstParameter() == first && spline.LastParameter() == last,
                 "Native offset-curve conversion changed the supplied parameter interval.");
@@ -58,7 +58,7 @@ public sealed partial class GuidedSweepPlan
             using var b = new TopoDS_Vertex();
             TopExp.Vertices(forward, a, b);
             Require(!a.IsNull() && !b.IsNull(), "A guided offset edge has no explicit endpoint identities.");
-            using var splineCurve = spline;
+            using var splineCurve = spline.Share();
             using var rebuilt = new BRepBuilderAPI_MakeEdge(splineCurve, a, b, first, last);
             Require(rebuilt.IsDone(), "The converted guided edge could not retain its source vertices.");
             using var replacement = rebuilt.Edge();
@@ -94,7 +94,7 @@ public sealed partial class GuidedSweepPlan
 
     private static bool IsOffsetCurve(Geom_Curve curve)
     {
-        var basis = curve;
+        var basis = curve.Share();
         try
         {
             while (true)

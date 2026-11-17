@@ -48,8 +48,8 @@ public static partial class SurfaceModeling
             spline = builder.Curve();
         }
         using (spline)
-        using (var curve = spline)
         {
+            var curve = spline;
             double residual = 0;
             for (int index = 1; index <= values.Length; ++index)
             {
@@ -70,9 +70,9 @@ public static partial class SurfaceModeling
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         if (!double.IsFinite(distance) || distance == 0) throw new ArgumentOutOfRangeException(nameof(distance));
         using var basis = curve.BuildNative();
-        var oriented = curve.Reversed ? basis.Reversed() : basis;
+        using var oriented = curve.Reversed ? basis.Reversed() : basis.Share();
         using var offset = new Geom2d_OffsetCurve(oriented, distance);
-        using var result = offset;
+        using var result = offset.Share();
         return CopyCurve(result, result.FirstParameter(), result.LastParameter(), false, tolerance, 0);
     }
 

@@ -47,7 +47,7 @@ public static partial class FreeformAuthoring
                 if (!double.IsFinite(end) || end <= start || end >= last && index < values.Length)
                     throw new ArgumentException("Curve split parameters must be strictly increasing inside the edge range.", nameof(parameters));
                 using var segment = new Geom_TrimmedCurve(curve, start, end);
-                using var basis = segment;
+                using var basis = segment.Share();
                 using var builder = new BRepBuilderAPI_MakeEdge(basis);
                 if (!builder.IsDone())
                     throw new InvalidOperationException("OCCT could not build a curve split segment.");

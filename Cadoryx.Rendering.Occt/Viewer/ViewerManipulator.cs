@@ -23,7 +23,7 @@ public sealed class ViewerManipulator : IDisposable
     private ViewerManipulator(NativeViewer viewer, ViewerPresentation presentation, AIS_Manipulator native)
     {
         Viewer = viewer; Presentation = presentation; this.native = native;
-        interactive = native;
+        interactive = native.Share();
     }
 
     internal NativeViewer Viewer { get; }

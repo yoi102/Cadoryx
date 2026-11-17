@@ -118,7 +118,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                     construction108_1Result=new global::OCCT.TopoDS_Shape(construction108_1Value);
                     construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                 }
-                using var profile=construction108_1Result;
+                var profile = construction108_1Result;
                 double area=FiniteSurfaceArea(profile);
                 if(Math.Abs(area-FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume))>Math.Max(1e-7,area*1e-9))
                     throw new CadValidationException($"Starting material faces do not account for the complete exact unit prism, including every hole and island: area={area:R}, volume={FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume):R}, starts={starts.Length}.");

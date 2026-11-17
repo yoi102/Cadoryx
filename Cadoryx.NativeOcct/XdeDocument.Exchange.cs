@@ -180,14 +180,14 @@ public sealed partial class XdeDocument
             // overrides use the pending persistence-driver callback contract (D162, XDE-PERSIST-VIRTUAL).
             using (var bin = new BinXCAFDrivers_DocumentRetrievalDriver())
             using (var binWrite = new BinXCAFDrivers_DocumentStorageDriver())
-            using (var reader = bin)
-            using (var writer = binWrite)
+            using (var reader = bin.Share())
+            using (var writer = binWrite.Share())
                 DefineFormat(application, "BinXCAF", "Binary XCAF Document", "xbf", reader, writer);
             using (var copyright = new TCollection_ExtendedString("Cadoryx; OCCT attribute persistence", true))
             using (var xml = new XmlXCAFDrivers_DocumentRetrievalDriver())
             using (var xmlWrite = new XmlXCAFDrivers_DocumentStorageDriver(copyright))
-            using (var reader = xml)
-            using (var writer = xmlWrite)
+            using (var reader = xml.Share())
+            using (var writer = xmlWrite.Share())
                 DefineFormat(application, "XmlXCAF", "XML XCAF Document", "xml", reader, writer);
             return application;
         }
@@ -340,7 +340,7 @@ public sealed partial class XdeDocument
         using var hgraph = session.HGraph();
         using var graph = hgraph.Graph();
         using var actorBase = transferReader.Actor();
-        using var actorTransient = actorBase;
+        using var actorTransient = actorBase.Share();
         var actor = OcctHandles.DownCast<STEPControl_ActorRead>(actorTransient);
         using var main = document.Main();
         using var shapeTool = XCAFDoc_DocumentTool.ShapeTool(main);
@@ -375,7 +375,7 @@ public sealed partial class XdeDocument
                 using (representation)
                     if (!representation.IsNull() && !actor.IsNull())
                     {
-                        using var representationTransient = representation;
+                        using var representationTransient = representation.Share();
                         using var relationships = graph.Sharings(representationTransient);
                         for (relationships.Start(); relationships.More(); relationships.Next())
                         {
@@ -383,10 +383,10 @@ public sealed partial class XdeDocument
                             var relationship = OcctHandles.DownCast<StepRepr_RepresentationRelationshipWithTransformation>(candidate);
                             if (relationship.IsNull()) continue;
                             using var transformation = new gp_Trsf();
-                            using var general = relationship;
+                            using var general = relationship.Share();
                             if (!actor.ComputeSRRWT(general, transfer, transformation)) break;
                             using var second = relationship.Rep2();
-                            using var plain = representation;
+                            using var plain = representation.Share();
                             if (second.IsSameHandle(plain)) transformation.Invert();
                             using var moved = new TopLoc_Location(transformation);
                             shape.Move(moved, false);
@@ -438,7 +438,7 @@ public sealed partial class XdeDocument
                         bool component = false;
                         bool hasColor = styles.GetColors(item.Style, ref surface, ref boundary, ref curve, rendering, ref component);
                         bool visible = true;
-                        using var styleTransient = item.Style;
+                        using var styleTransient = item.Style.Share();
                         for (int i = 1; i <= invisible.Length(); i++)
                         {
                             using var value = invisible.Value(i);

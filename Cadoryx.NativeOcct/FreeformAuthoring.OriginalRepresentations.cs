@@ -24,8 +24,8 @@ public static partial class FreeformAuthoring
             {
                 Require(!surface.IsNull() && layers <= 8 && !seen.Any(value => value.IsSameHandle(surface)),
                     "Original surface is null/cyclic/excessively nested.");
-                seen.Add(surface);
-                using var root = surface;
+                seen.Add(surface.Share());
+                using var root = surface.Share();
                 if (OcctHandles.IsExactType<Geom_RectangularTrimmedSurface>(root))
                 {
                     var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface);
@@ -80,7 +80,7 @@ public static partial class FreeformAuthoring
         {
             using var wire = wireIterator.Value();
             using var wireShape = wire.TShape();
-            using var wireRoot = wireShape;
+            using var wireRoot = wireShape.Share();
             Require(++wires <= 128 && wire.ShapeType() == TopAbs_ShapeEnum.TopAbs_WIRE &&
                 OcctHandles.IsExactType<TopoDS_TWire>(wireRoot), "Original pcurve wire child budget/type is unproven.");
             int wireEdges = 0;
@@ -89,7 +89,7 @@ public static partial class FreeformAuthoring
             {
                 using var shape = child.Value();
                 using var tShape = shape.TShape();
-                using var edgeRoot = tShape;
+                using var edgeRoot = tShape.Share();
                 Require(++edges <= 8192 && shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_EDGE &&
                     OcctHandles.IsExactType<BRep_TEdge>(edgeRoot), "Original pcurve edge child budget/type is unproven.");
                 ++wireEdges;
@@ -103,7 +103,7 @@ public static partial class FreeformAuthoring
                 {
                     using var value = representations.Value(index);
                     Require(index <= 3 && !value.IsNull(), "Original pcurve representation budget is unproven.");
-                    using var root = value;
+                    using var root = value.Share();
                     bool closed = OcctHandles.IsExactType<BRep_CurveOnClosedSurface>(root);
                     if (closed || OcctHandles.IsExactType<BRep_CurveOnSurface>(root))
                     {
@@ -146,14 +146,14 @@ public static partial class FreeformAuthoring
         NativeTopology.RequireShape(shape);
         Require(shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_FACE, "Original surface representation requires exactly one original face.");
         using var tShape = shape.TShape();
-        using var root = tShape;
+        using var root = tShape.Share();
         Require(OcctHandles.IsExactType<BRep_TFace>(root), "Original face implementation has no known retained-surface contract.");
         return TKBRep.TopoDS_Face(shape);
     }
 
     private static int OriginalPCurveBasisBudget(Geom2d_Curve source)
     {
-        var curve = source;
+        var curve = source.Share();
         var seen = new List<Geom2d_Curve>();
         try
         {
@@ -161,8 +161,8 @@ public static partial class FreeformAuthoring
             {
                 Require(!curve.IsNull() && depth <= 8 && !seen.Any(value => value.IsSameHandle(curve)),
                     "Original pcurve is null/cyclic/excessively nested.");
-                seen.Add(curve);
-                using var root = curve;
+                seen.Add(curve.Share());
+                using var root = curve.Share();
                 Geom2d_Curve basis;
                 if (OcctHandles.IsExactType<Geom2d_TrimmedCurve>(root))
                 {

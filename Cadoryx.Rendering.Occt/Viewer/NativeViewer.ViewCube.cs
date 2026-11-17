@@ -85,13 +85,13 @@ public sealed partial class NativeViewer
             }
             viewCubeLeftArrow ??= MakeViewCubeRollArrow(true);
             viewCubeRightArrow ??= MakeViewCubeRollArrow(false);
-            using (var cube = viewCube) context.Display(cube, false);
+            using (var cube = viewCube.Share()) context.Display(cube, false);
             SyncViewCubeRollArrows();
         }
         else if (viewCube is not null)
         {
-            using (var cube = viewCube) context.Remove(cube, false);
-            foreach (var arrow in Arrows()) { using var item = arrow; context.Remove(item, false); }
+            using (var cube = viewCube.Share()) context.Remove(cube, false);
+            foreach (var arrow in Arrows()) { using var item = arrow.Share(); context.Remove(item, false); }
         }
         view.Redraw();
     }
@@ -137,7 +137,7 @@ public sealed partial class NativeViewer
     {
         EnsureThread();
         if (viewCube is null) return null;
-        using (var cube = viewCube) if (!context.IsDisplayed(cube)) return null;
+        using (var cube = viewCube.Share()) if (!context.IsDisplayed(cube)) return null;
         int width = 0, height = 0;
         window.Size(ref width, ref height);
         // Keep ordinary model clicks out of AIS detection; the cube occupies only this corner.
@@ -149,7 +149,7 @@ public sealed partial class NativeViewer
         if (!cubeOwner.IsNull())
         {
             using var selectable = cubeOwner.Selectable();
-            using var cubeSelectable = viewCube;
+            using var cubeSelectable = viewCube.Share();
             if (selectable.IsSameHandle(cubeSelectable))
             {
                 int action = (int)cubeOwner.MainOrientation();
@@ -157,8 +157,8 @@ public sealed partial class NativeViewer
             }
         }
         using var detected = context.DetectedInteractive();
-        if (viewCubeLeftArrow is not null) { using var left = viewCubeLeftArrow; if (detected.IsSameHandle(left)) return new(null, ViewerCubeTurn.Left); }
-        if (viewCubeRightArrow is not null) { using var right = viewCubeRightArrow; if (detected.IsSameHandle(right)) return new(null, ViewerCubeTurn.Right); }
+        if (viewCubeLeftArrow is not null) { using var left = viewCubeLeftArrow.Share(); if (detected.IsSameHandle(left)) return new(null, ViewerCubeTurn.Left); }
+        if (viewCubeRightArrow is not null) { using var right = viewCubeRightArrow.Share(); if (detected.IsSameHandle(right)) return new(null, ViewerCubeTurn.Right); }
         return null;
     }
 
@@ -246,12 +246,12 @@ public sealed partial class NativeViewer
             arrow.SetColor(color);
             arrow.SetTransparency(transparency);
         }
-        using var cube = viewCube;
+        using var cube = viewCube.Share();
         if (!context.IsDisplayed(cube)) return;
         context.Redisplay(cube, false);
         foreach (var arrow in Arrows())
         {
-            using var item = arrow;
+            using var item = arrow.Share();
             if (context.IsDisplayed(item)) context.Redisplay(item, false);
         }
         view.Redraw();
@@ -260,14 +260,14 @@ public sealed partial class NativeViewer
     private void SyncViewCubeRollArrows()
     {
         if (viewCube is null) return;
-        using (var cube = viewCube) if (!context.IsDisplayed(cube)) return;
+        using (var cube = viewCube.Share()) if (!context.IsDisplayed(cube)) return;
         double x = 0, y = 0, z = 0;
         view.Proj(ref x, ref y, ref z);
         double length = Math.Sqrt(x * x + y * y + z * z);
         bool onFace = length > 0 && Math.Max(Math.Abs(x), Math.Max(Math.Abs(y), Math.Abs(z))) / length >= 0.9995;
         foreach (var arrow in Arrows())
         {
-            using var item = arrow;
+            var item = arrow;
             bool displayed = context.IsDisplayed(item);
             if (onFace && !displayed) context.Display(item, false);
             else if (!onFace && displayed) context.Remove(item, false);

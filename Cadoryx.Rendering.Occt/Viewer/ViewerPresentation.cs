@@ -14,7 +14,7 @@ public sealed class ViewerPresentation : IDisposable
     {
         Viewer = viewer;
         Native = native;
-        Interactive = native;
+        Interactive = native.Share();
         Source = source;
         IsSourceInstance = sourceInstance;
     }

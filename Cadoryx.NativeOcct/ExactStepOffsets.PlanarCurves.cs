@@ -60,7 +60,7 @@ internal static partial class ExactStepOffsets
     {
         if (curve.IsNull() || depth > 32)
             throw new GeometryInspectionException("Invalid or over-depth exact planar pcurve basis.");
-        using var transient = curve;
+        using var transient = curve.Share();
         var offset = OcctHandles.DownCast<Geom_OffsetCurve>(transient);
         if (!offset.IsNull())
         {
@@ -70,7 +70,7 @@ internal static partial class ExactStepOffsets
             using var source = offset.BasisCurve();
             using var basis = ExactPlanarCurve(source, plane, depth + 1);
             using var result = new Geom2d_OffsetCurve(basis, distance * sign);
-            return result;
+            return result.Share();
         }
         var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(transient);
         if (!trimmed.IsNull())
@@ -78,7 +78,7 @@ internal static partial class ExactStepOffsets
             using var source = trimmed.BasisCurve();
             using var basis = ExactPlanarCurve(source, plane, depth + 1);
             using var result = new Geom2d_TrimmedCurve(basis, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
-            return result;
+            return result.Share();
         }
         var line = OcctHandles.DownCast<Geom_Line>(transient);
         if (!line.IsNull())
@@ -89,7 +89,7 @@ internal static partial class ExactStepOffsets
             using var point = plane.Point(location);
             using var vector = plane.Direction(direction);
             using var result = new Geom2d_Line(point, vector);
-            return result;
+            return result.Share();
         }
         var circle = OcctHandles.DownCast<Geom_Circle>(transient);
         if (!circle.IsNull())
@@ -97,7 +97,7 @@ internal static partial class ExactStepOffsets
             using var sourceAxes = circle.Position();
             using var axes = PlanarAxes(sourceAxes, plane);
             using var result = new Geom2d_Circle(axes, circle.Radius());
-            return result;
+            return result.Share();
         }
         var ellipse = OcctHandles.DownCast<Geom_Ellipse>(transient);
         if (!ellipse.IsNull())
@@ -105,7 +105,7 @@ internal static partial class ExactStepOffsets
             using var sourceAxes = ellipse.Position();
             using var axes = PlanarAxes(sourceAxes, plane);
             using var result = new Geom2d_Ellipse(axes, ellipse.MajorRadius(), ellipse.MinorRadius());
-            return result;
+            return result.Share();
         }
         var spline = OcctHandles.DownCast<Geom_BSplineCurve>(transient);
         if (!spline.IsNull()) return PlanarSpline(spline, plane);
@@ -142,10 +142,10 @@ internal static partial class ExactStepOffsets
         {
             using var weights = spline.WeightsArray();
             using var result = new Geom2d_BSplineCurve(poles, weights, knots, multiplicities, spline.Degree(), spline.IsPeriodic());
-            return result;
+            return result.Share();
         }
         using var polynomial = new Geom2d_BSplineCurve(poles, knots, multiplicities, spline.Degree(), spline.IsPeriodic());
-        return polynomial;
+        return polynomial.Share();
     }
 
     private static Geom2d_Curve PlanarBezier(Geom_BezierCurve bezier, ExactPlaneCoordinates plane)
@@ -161,10 +161,10 @@ internal static partial class ExactStepOffsets
         {
             using var weights = bezier.WeightsArray();
             using var result = new Geom2d_BezierCurve(poles, weights);
-            return result;
+            return result.Share();
         }
         using var polynomial = new Geom2d_BezierCurve(poles);
-        return polynomial;
+        return polynomial.Share();
     }
 
     private readonly record struct PlanarPcurveChange(TopoDS_Edge Edge, TopoDS_Face Face,
@@ -191,7 +191,7 @@ internal static partial class ExactStepOffsets
                 using var face = TKBRep.TopoDS_Face(member);
                 using var surface = BRep_Tool.Surface(face);
                 var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface);
-                using var support = trimmed.IsNull() ? surface : trimmed.BasisSurface();
+                using var support = trimmed.IsNull() ? surface.Share() : trimmed.BasisSurface();
                 var plane = OcctHandles.DownCast<Geom_Plane>(support);
                 if (plane.IsNull()) continue;
                 using var axes = plane.Position();
@@ -225,7 +225,7 @@ internal static partial class ExactStepOffsets
             foreach (var change in changes) builder.UpdateEdge(change.Edge, change.Curve, change.Face, change.Tolerance);
             return changes.Count;
         }
-        finally { foreach (var change in changes) change?.Dispose(); }
+        finally { foreach (var change in changes) change.Dispose(); }
     }
 
     internal static int CompleteImportedPlanarOffsetPcurves(TDocStd_Document document)

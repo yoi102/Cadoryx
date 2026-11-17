@@ -37,7 +37,7 @@ public static partial class FreeformAuthoring
         using var spline = interpolation.Curve();
         if (spline.IsNull())
             throw new InvalidOperationException("OCCT curve interpolation did not complete.");
-        using var curve = spline;
+        using var curve = spline.Share();
         using var builder = new BRepBuilderAPI_MakeEdge(curve);
         if (!builder.IsDone())
             throw new InvalidOperationException("OCCT could not build the interpolated edge.");
@@ -66,7 +66,7 @@ public static partial class FreeformAuthoring
         using var spline = approximation.Curve();
         if (spline.IsNull())
             throw new InvalidOperationException("OCCT curve approximation did not complete.");
-        using var curve = spline;
+        var curve = spline;
         using var builder = new BRepBuilderAPI_MakeEdge(curve);
         if (!builder.IsDone())
             throw new InvalidOperationException("OCCT could not build the approximated edge.");
@@ -81,7 +81,7 @@ public static partial class FreeformAuthoring
         using var source = BRep_Tool.Curve(edge, ref first, ref last);
         if (source.IsNull()) throw new InvalidOperationException("The edge has no usable 3D curve.");
         var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(source);
-        using var basis = trimmed.IsNull() ? source : trimmed.BasisCurve();
+        using var basis = trimmed.IsNull() ? source.Share() : trimmed.BasisCurve();
         BRep_Tool.Range(edge, ref first, ref last);
         var range = new ParameterRange(first, last);
         var bezier = OcctHandles.DownCast<Geom_BezierCurve>(basis);

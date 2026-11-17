@@ -11,16 +11,16 @@ internal static class NativeSketchCurve
         if (definition.Kind is SketchCurveKind.Circle or SketchCurveKind.Ellipse)
         {
             using var trimmed = new Geom2d_TrimmedCurve(basis, definition.FirstParameter, definition.LastParameter);
-            return trimmed;
+            return trimmed.Share();
         }
         if (definition.Kind == SketchCurveKind.Segment ||
             definition.FirstParameter > basis.FirstParameter() + Precision.PConfusion() ||
             definition.LastParameter < basis.LastParameter() - Precision.PConfusion())
         {
             using var trimmed = new Geom2d_TrimmedCurve(basis, definition.FirstParameter, definition.LastParameter, true, false);
-            return trimmed;
+            return trimmed.Share();
         }
-        return basis;
+        return basis.Share();
     }
 
     private static Geom2d_Curve BuildBasis(SketchCurve2d definition)
@@ -37,7 +37,7 @@ internal static class NativeSketchCurve
                 using var direction = new gp_Dir2d(delta);
                 using var line = new gp_Lin2d(first, direction);
                 using var curve = new Geom2d_Line(line);
-                return curve;
+                return curve.Share();
             }
             case SketchCurveKind.Circle:
             case SketchCurveKind.Ellipse:
@@ -51,13 +51,13 @@ internal static class NativeSketchCurve
                 {
                     using var circle = new gp_Circ2d(axes, definition.MajorRadius);
                     using var curve = new Geom2d_Circle(circle);
-                    return curve;
+                    return curve.Share();
                 }
                 Require(double.IsFinite(definition.MinorRadius) && definition.MinorRadius > 0 && definition.MinorRadius <= definition.MajorRadius,
                     "A sketch ellipse requires positive major/minor radii with major radius not smaller than minor radius.");
                 using var ellipse = new gp_Elips2d(axes, definition.MajorRadius, definition.MinorRadius);
                 using var ellipticCurve = new Geom2d_Ellipse(ellipse);
-                return ellipticCurve;
+                return ellipticCurve.Share();
             }
             case SketchCurveKind.Bezier:
             case SketchCurveKind.BSpline:
@@ -86,7 +86,7 @@ internal static class NativeSketchCurve
             using var bezier = definition.IsRational
                 ? new Geom2d_BezierCurve(poles, weights)
                 : new Geom2d_BezierCurve(poles);
-            return bezier;
+            return bezier.Share();
         }
         var copiedKnots = definition.Knots;
         var copiedMultiplicities = definition.Multiplicities;
@@ -101,7 +101,7 @@ internal static class NativeSketchCurve
         using var spline = definition.IsRational
             ? new Geom2d_BSplineCurve(poles, weights, knots, multiplicities, definition.Degree, definition.Periodic)
             : new Geom2d_BSplineCurve(poles, knots, multiplicities, definition.Degree, definition.Periodic);
-        return spline;
+        return spline.Share();
     }
 
     internal static double BasisParameter(SketchCurve2d definition, double parameter)

@@ -26,12 +26,12 @@ internal static class NativeSketchContinuation
             using var basis = offset.BasisCurve();
             using var extended = Continue(basis, first, last);
             using var result = new Geom2d_OffsetCurve(extended, offset.Offset(), true);
-            return result;
+            return result.Share();
         }
         using var continued = ContinueBasis(curve, first, last);
         using var domain = new Geom2dAdaptor_Curve(continued, first, last);
         RequireC1(domain.Continuity(), "Exact continuation finite interval must be at least C1.");
-        return continued;
+        return continued.Share();
     }
 
     private static Geom2d_Curve ContinueBasis(Geom2d_Curve curve, double first, double last)
@@ -42,19 +42,19 @@ internal static class NativeSketchContinuation
             using var copiedGeometry = bezier.Copy();
             var copied = OcctHandles.DownCast<Geom2d_BezierCurve>(copiedGeometry);
             copied.Segment(first, last);
-            using var copiedCurve = copied;
+            using var copiedCurve = copied.Share();
             using var spline = Geom2dConvert.CurveToBSplineCurve(copiedCurve);
             using var knots = new TColStd_Array1OfReal(1, spline.NbKnots());
             spline.Knots(knots);
             BSplCLib.Reparametrize(first, last, knots);
             spline.SetKnots(knots);
-            return spline;
+            return spline.Share();
         }
         var sourceSpline = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve);
         if (!sourceSpline.IsNull())
         {
             using var continued = ContinueSpline(sourceSpline, first, last);
-            return continued;
+            return continued.Share();
         }
         var line = OcctHandles.DownCast<Geom2d_Line>(curve);
         var circle = OcctHandles.DownCast<Geom2d_Circle>(curve);
@@ -68,12 +68,12 @@ internal static class NativeSketchContinuation
     {
         using var geometry = source.Copy();
         var copied = OcctHandles.DownCast<Geom2d_BSplineCurve>(geometry);
-        if (copied.IsPeriodic()) return copied;
+        if (copied.IsPeriodic()) return copied.Share();
         double lower = copied.FirstParameter(), upper = copied.LastParameter();
         if (first >= lower && last <= upper)
         {
             copied.Segment(first, last);
-            return copied;
+            return copied.Share();
         }
         copied.Segment(lower, upper);
         int degree = copied.Degree(), count = copied.NbPoles(), knotCount = copied.NbKnots();
@@ -152,7 +152,7 @@ internal static class NativeSketchContinuation
             using var basis = trimmed.BasisCurve();
             using var lifted = Lift(basis, plane);
             using var result = new Geom_TrimmedCurve(lifted, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
-            return result;
+            return result.Share();
         }
         var offset = OcctHandles.DownCast<Geom2d_OffsetCurve>(curve);
         if (!offset.IsNull())
@@ -162,7 +162,7 @@ internal static class NativeSketchContinuation
             using var axis = plane.Axis();
             using var normal = axis.Direction();
             using var result = new Geom_OffsetCurve(lifted, offset.Offset(), normal, true);
-            return result;
+            return result.Share();
         }
         var projected = GeomAPI.To3d(curve, plane);
         try

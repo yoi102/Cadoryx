@@ -45,7 +45,7 @@ public static partial class SurfaceModeling
         double first, double last, bool reversed, double tolerance, double residual, int branch = 0)
     {
         using var boundedCurve = new Geom2d_TrimmedCurve(curve, first, last, true, false);
-        using var bounded = boundedCurve;
+        using var bounded = boundedCurve.Share();
         var originalSpline = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve);
         bool exact = true;
         Geom2d_BSplineCurve spline;

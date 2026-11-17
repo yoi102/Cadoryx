@@ -15,12 +15,12 @@ public static partial class SurfaceModeling
         using var curve = BRep_Tool.Curve(nativeEdge, ref first, ref last);
         if (curve.IsNull()) throw new ArgumentException("Curve/surface intersection requires a 3D curve.", nameof(edge));
         using var boundedCurve = new Geom_TrimmedCurve(curve, first, last, true, false);
-        using var bounded = boundedCurve;
+        using var bounded = boundedCurve.Share();
         using var worldSurface = BRep_Tool.Surface(data.Face);
         var bounds = data.Bounds;
         using var trimmedSurface = new Geom_RectangularTrimmedSurface(worldSurface,
             bounds.FirstU, bounds.LastU, bounds.FirstV, bounds.LastV);
-        using var surface = trimmedSurface;
+        using var surface = trimmedSurface.Share();
         using var intersector = new GeomAPI_IntCS(bounded, surface);
         if (!intersector.IsDone()) throw new ArgumentException("Curve/surface intersection failed.");
         var values = new List<SurfaceCurveIntersection>();

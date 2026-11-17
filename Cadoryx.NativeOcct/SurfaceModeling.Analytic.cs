@@ -51,31 +51,31 @@ public static partial class SurfaceModeling
             case AnalyticSurfaceKind.Plane:
             {
                 using var surface = new Geom_Plane(frame);
-                return surface;
+                return surface.Share();
             }
             case AnalyticSurfaceKind.Cylinder:
             {
                 using var surface = new Geom_CylindricalSurface(frame, radius);
-                return surface;
+                return surface.Share();
             }
             case AnalyticSurfaceKind.Sphere:
             {
                 using var surface = new Geom_SphericalSurface(frame, radius);
-                return surface;
+                return surface.Share();
             }
             case AnalyticSurfaceKind.Cone:
             {
                 if (!double.IsFinite(secondary) || Math.Abs(secondary) <= 1e-9 || Math.Abs(secondary) >= Math.PI / 2)
                     throw new ArgumentException("The cone semi-angle is invalid.", nameof(secondary));
                 using var surface = new Geom_ConicalSurface(frame, secondary, radius);
-                return surface;
+                return surface.Share();
             }
             case AnalyticSurfaceKind.Torus:
             {
                 if (!double.IsFinite(secondary) || secondary <= 0 || secondary >= radius)
                     throw new ArgumentException("The torus minor radius must be smaller than its major radius.", nameof(secondary));
                 using var surface = new Geom_ToroidalSurface(frame, radius, secondary);
-                return surface;
+                return surface.Share();
             }
             default: throw new ArgumentOutOfRangeException(nameof(kind));
         }

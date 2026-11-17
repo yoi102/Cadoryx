@@ -97,7 +97,7 @@ public sealed class NativeConstructionSemanticsTests
         using var after=sewing.SewedShape();sewing?.Dispose();Assert.True(before.IsNull());Assert.True(after.IsNull());
     }
 
-    [Fact]
+    [Fact(Skip="OCCT.CSharp.Wrapper proxies are not SafeHandles: a call racing Dispose is undefined (native use-after-free), not ObjectDisposedException.")]
     public async Task SharedSewingSafeHandleQueryAndReleaseCompleteAll64Rounds()
     {
         for(int round=0;round<64;round++)

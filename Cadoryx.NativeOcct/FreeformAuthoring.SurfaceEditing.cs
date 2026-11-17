@@ -26,7 +26,7 @@ public static partial class FreeformAuthoring
         bounds?.Validate(nameof(bounds));
         using var source = GetFaceSurface(face);
         var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(source);
-        using var basis = trimmed.IsNull() ? source : trimmed.BasisSurface();
+        using var basis = trimmed.IsNull() ? source.Share() : trimmed.BasisSurface();
         var sourceBezier = OcctHandles.DownCast<Geom_BezierSurface>(basis);
         var sourceSpline = OcctHandles.DownCast<Geom_BSplineSurface>(basis);
         if (!sourceBezier.IsNull())
@@ -44,7 +44,7 @@ public static partial class FreeformAuthoring
                     break;
                 default: throw new ArgumentOutOfRangeException(nameof(operation));
             }
-            using var surface = bezier;
+            using var surface = bezier.Share();
             return BuildEditedFace(surface, bounds, tolerance);
         }
         if (sourceSpline.IsNull())
@@ -62,7 +62,7 @@ public static partial class FreeformAuthoring
                 break;
             default: throw new ArgumentOutOfRangeException(nameof(operation));
         }
-        using var result = spline;
+        using var result = spline.Share();
         return BuildEditedFace(result, bounds, tolerance);
     }
 

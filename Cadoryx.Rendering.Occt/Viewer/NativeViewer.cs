@@ -35,15 +35,14 @@ public sealed partial class NativeViewer : IDisposable
         try
         {
             driver = new OpenGl_GraphicDriver(display);
-            using (var graphicDriver = driver) v3d = new V3d_Viewer(graphicDriver);
+            if (driver is var graphicDriver) v3d = new V3d_Viewer(graphicDriver);
             v3d.SetDefaultLights();
             v3d.SetLightOn();
             context = new AIS_InteractiveContext(v3d);
             view = v3d.CreateView();
-            // Wrapper contract pending (see docs/SWIG_MIGRATION.md, viewer window binding):
-            // WNT_Window(Aspect_Handle) and V3d_View::SetWindow(window) with the default rendering context.
+            // WNT_Window around the HWND (OCCT.CSharp.Wrapper WNT_Window.FromNativeHandle); the view keeps its own reference.
             window = WNT_Window.FromNativeHandle(windowHandle);
-            using (var aspectWindow = window) view.SetWindow(aspectWindow);
+            view.SetWindow(window);
             view.MustBeResized();
             Input = new ViewerInputController(this);
             Rendering = new ViewerRendering(this);
@@ -113,7 +112,7 @@ public sealed partial class NativeViewer : IDisposable
         {
             presentation = new ViewerPresentation(this, native, source, sourceInstance);
             presentations.Add(presentation);
-            using (var interactive = native)
+            if (native is var interactive)
             {
                 context.Display(interactive, false);
                 if (location is not null)
@@ -129,7 +128,7 @@ public sealed partial class NativeViewer : IDisposable
             if (presentation is not null)
             {
                 presentations.Remove(presentation);
-                try { using var interactive = native; context.Remove(interactive, false); }
+                try { var interactive = native; context.Remove(interactive, false); }
                 catch { /* Preserve the original display failure. */ }
                 presentation.MarkRemoved();
             }
@@ -470,7 +469,7 @@ public sealed partial class NativeViewer : IDisposable
             ViewerDimension.Configure(native, kind, style);
             var dimension = new ViewerDimension(this, native, kind, style);
             dimensions.Add(dimension);
-            try { using var interactive = native; context.Display(interactive, false); }
+            try { var interactive = native; context.Display(interactive, false); }
             catch { dimensions.Remove(dimension); throw; }
             return dimension;
         }

@@ -25,13 +25,13 @@ internal sealed class ExactStepOffsetReadScope : IDisposable
                 if (offset.IsNull()) offset?.Dispose(); else offsets.Add(offset);
             }
             if (offsets.Count == 0) return;
-            using var interfaceModel = model;
+            using var interfaceModel = model.Share();
             using var graph = new Interface_Graph(interfaceModel);
             double cascadeUnit = reader.SystemLengthUnit();
             var adjusted = new List<(StepGeom_OffsetCurve3d Offset, double Value)>();
             foreach (var offset in offsets)
             {
-                using var transient = offset;
+                using var transient = offset.Share();
                 var contexts = ExactStepUnits.RepresentationContexts(graph, transient, cascadeUnit);
                 try
                 {
@@ -51,7 +51,7 @@ internal sealed class ExactStepOffsetReadScope : IDisposable
                     }
                     adjusted.Add((offset, ReadOffsetDistance(offset, contexts[0].Factors)));
                 }
-                finally { foreach (var context in contexts) context?.Dispose(); }
+                finally { foreach (var context in contexts) context.Dispose(); }
             }
             foreach (var (offset, value) in adjusted)
             {

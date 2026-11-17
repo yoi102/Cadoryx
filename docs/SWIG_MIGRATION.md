@@ -46,6 +46,35 @@ BOPAlgo_ArgumentAnalyzer/StlAPI_Writer的bool&访问器setter；`ChFiDS_SecArray
 `Graphic3d_AspectFillArea3d`复制构造；`ShapeProcess_OperationsFlagsFactory`；生成器对省略默认模板参数的
 `using`别名命名修正（GeomLProp_SLProps等）。
 
+### 2026-11-17 Linux运行检验（云端容器，非Windows）
+
+为了尽早做真实运行，在云端Linux容器按OCCT master `4dbfdcc44`（与生成接口的8.1开发版头文件一致）
+编译OCCT（Draw关闭），再用新包装器CMake为50个工具包生成并编译`OCCTWrap_*`（GCC）；
+TKOpenGl包装代码编译失败（`OpenGl_BufferCompatT.hxx`/GLES头），Linux跳过，Windows仍需处理。
+Cadoryx按Linux生成的`OCCT.CSharp.dll`编译（仅为测试临时把`NativeViewer`的WNT_Window换成占位，未提交），
+运行`Cadoryx.Tests`：291个测试类中283个跑完，**6053通过、340失败**；8个类超时/崩溃未完成。
+
+首次运行暴露并已修复的迁移问题：旧`x.AsBase()`/`Share()`/`new Handle_X(h)`是独立句柄，
+机械删除后变成同一代理，`using`后返回或继续使用即为已释放对象（`Geom2d_TrimmedCurve:: C is null`等）。
+现统一改为`OcctHandles.Share()`（新代理、自有引用），`DownCast`同样返回独立代理；
+`x?.Dispose()`误用于struct的4处已恢复。
+
+剩余失败的归类：
+- 267项“Guided authoring produced an invalid BRep”：全部是精确模式`BRepCheck_Analyzer(...,exact:true)`下
+  面的`BRepCheck_UnorientableShape`，非精确检查通过。纯C++复现（不经包装器）：OCCT master上
+  `BRepOffsetAPI_MakePipe`沿Bezier扫掠圆面，exact=false有效、exact=true无效。判断为OCCT 8.0.1→8.1开发版
+  行为差异，不是迁移错误；尚未用8.0.1对照编译确认。相关的竞态/报告测试连带失败。
+- 48项FromSurface有限拉伸：按设计拒绝（见上）。
+- 13项IGES：直线拉伸面转换需要`ShapeCustom_ConvertToBSpline::NewSurface`覆写（带引用输出参数的director），
+  仍未实现，沿用上一批的明确拒绝。
+- 31+项PDF：PDFsharp在Linux无字体解析（环境问题）；19项本地worker可执行文件在Linux不存在。
+- 24项表达式导出、6项`SwigHistoryProvenanceTests`（旧包装器来源资产ID）、4项`NativeOmittedGeometryReadTests`
+  等尚未分析。
+- 测试按新包装器调整：`NativeInterpolateResultSemanticsTests`改为断言`ApplicationException("<OCCT类型>: ...")`；
+  `SharedSewingSafeHandle...`跳过——新包装器代理不是SafeHandle，调用与Dispose竞态是未定义行为。
+
+Windows原生构建与WPF/viewer运行仍未进行。
+
 ## 当前实际状态
 
 本轮基于提交 `afce539`，已登记独立任务 `swig-migration-001`。

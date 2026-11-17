@@ -59,7 +59,7 @@ internal sealed class NativeScalarLaw : IDisposable
             }
             Require(spans.Count > 0, "No active scalar-law spans remain.");
             using (var target = composite.ChangeLaws()) target.Assign(laws);
-            function = spans.Count == 1 ? spans[0] : composite;
+            function = spans.Count == 1 ? spans[0].Share() : composite.Share();
             return new(function, spans.ToArray(), ends.ToArray(), lower);
         }
         catch
@@ -83,14 +83,14 @@ internal sealed class NativeScalarLaw : IDisposable
             using var law = new Law_Constant();
             law.Set(definition.FirstValue, first, last);
             lower = definition.FirstValue;
-            return law;
+            return law.Share();
         }
         if (definition.Kind == ScalarLawKind.Linear)
         {
             using var law = new Law_Linear();
             law.Set(first, definition.FirstValue, last, definition.LastValue);
             lower = Math.Min(definition.FirstValue, definition.LastValue);
-            return law;
+            return law.Share();
         }
         using var spline = BuildSpline(definition);
         using var curve = spline.Curve();
@@ -102,7 +102,7 @@ internal sealed class NativeScalarLaw : IDisposable
             Require(double.IsFinite(value), "Law interpolation produced a non-finite control pole.");
             lower = Math.Min(lower, value);
         }
-        return spline;
+        return spline.Share();
     }
 
     private static Law_BSpFunc BuildSpline(ScalarLawSpanDefinition definition)
@@ -126,7 +126,7 @@ internal sealed class NativeScalarLaw : IDisposable
             if (definition.FirstDerivative.HasValue)
                 interpolation.Set(points, definition.FirstDerivative.Value, definition.LastDerivative!.Value, false);
             else interpolation.Set(points, false);
-            return interpolation;
+            return interpolation.Share();
         }
         if (definition.Kind == ScalarLawKind.BSpline)
         {
@@ -156,7 +156,7 @@ internal sealed class NativeScalarLaw : IDisposable
         }
         using var smooth = new Law_S();
         smooth.Set(first, definition.FirstValue, definition.FirstDerivative ?? 0, last, definition.LastValue, definition.LastDerivative ?? 0);
-        return smooth;
+        return smooth.Share();
     }
 
     internal ScalarLawSample Sample(double parameter)

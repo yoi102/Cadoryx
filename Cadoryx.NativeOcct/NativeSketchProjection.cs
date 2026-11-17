@@ -15,7 +15,7 @@ internal static class NativeSketchProjection
             using var basis = trimmed.BasisCurve();
             using var projected = Project(basis, plane, first, last, tolerance, depth + 1);
             using var result = new Geom2d_TrimmedCurve(projected, first, last, true, false);
-            return result;
+            return result.Share();
         }
         using var axis = plane.Axis();
         using var normal = axis.Direction();
@@ -30,7 +30,7 @@ internal static class NativeSketchProjection
             NativeSketchContinuation.RequireC1(domain.Continuity(), "Exact offset pcurve finite basis must be at least C1.");
             double sign = direction.Dot(normal) < 0 ? -1 : 1;
             using var result = new Geom2d_OffsetCurve(projected, offset.Offset() * sign, true);
-            return result;
+            return result.Share();
         }
         RequirePlanarBasis(curve, plane, normal, tolerance);
         var projection = GeomAPI.To2d(curve, plane);

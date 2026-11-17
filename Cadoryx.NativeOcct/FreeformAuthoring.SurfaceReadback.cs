@@ -29,7 +29,7 @@ public static partial class FreeformAuthoring
         using var nativeFace = TKBRep.TopoDS_Face(face);
         using var source = GetFaceSurface(face);
         var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(source);
-        using var surface = trimmed.IsNull() ? source : trimmed.BasisSurface();
+        using var surface = trimmed.IsNull() ? source.Share() : trimmed.BasisSurface();
         double firstU = 0, lastU = 0, firstV = 0, lastV = 0;
         BRepTools.UVBounds(nativeFace, ref firstU, ref lastU, ref firstV, ref lastV);
         var bounds = new SurfaceParameterBounds(firstU, lastU, firstV, lastV);

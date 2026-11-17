@@ -44,7 +44,7 @@ public static partial class FreeformAuthoring
         using var spline = approximation.Surface();
         if (spline.IsNull())
             throw new InvalidOperationException("OCCT surface approximation did not complete.");
-        using var surface = spline;
+        using var surface = spline.Share();
         using var builder = new BRepBuilderAPI_MakeFace(surface, tolerance);
         if (!builder.IsDone())
             throw new InvalidOperationException("OCCT could not build the approximated surface face.");

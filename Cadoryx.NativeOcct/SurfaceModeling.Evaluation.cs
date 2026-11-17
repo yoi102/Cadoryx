@@ -99,7 +99,7 @@ public static partial class SurfaceModeling
         using var pcurve = BRep_Tool.CurveOnSurface(nativeEdge, data.Face, ref first, ref last);
         if (pcurve.IsNull()) throw new ArgumentException("The edge has no pcurve on the supplied face.", nameof(edge));
         using var adaptor = new BRepAdaptor_Curve(nativeEdge);
-        using var curve = adaptor;
+        using var curve = adaptor.Share();
         using var sampler = new GCPnts_UniformAbscissa(curve, count, first, last, tolerance);
         if (!sampler.IsDone() || sampler.NbPoints() != count)
             throw new InvalidOperationException("3D arc-length sampling failed.");

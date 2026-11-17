@@ -24,7 +24,7 @@ internal static class NativeSketchExpressions
             var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(curve);
             if (!trimmed.IsNull()) return trimmed.BasisCurve();
         }
-        return curve;
+        return curve.Share();
     }
 
     internal static Geom2d_Curve Build2d(SketchCurveExpression2d expression)
@@ -57,7 +57,7 @@ internal static class NativeSketchExpressions
                         NativeSketchContinuation.RequireC1(domain.Continuity());
                         double sign = nodes[index - 1].Reversed ? -1 : 1;
                         using var offset = new Geom2d_OffsetCurve(basis, node.SignedOffset * sign, true);
-                        curve = offset;
+                        curve = offset.Share();
                         break;
                     }
                     default: throw new ArgumentOutOfRangeException(nameof(nodes));
@@ -65,7 +65,7 @@ internal static class NativeSketchExpressions
                 try { curves.Add(curve); }
                 catch { curve?.Dispose(); throw; }
             }
-            return curves[^1];
+            return curves[^1].Share();
         }
         finally { foreach (var curve in curves) curve?.Dispose(); }
     }
@@ -103,7 +103,7 @@ internal static class NativeSketchExpressions
                         using var axis = plane.Axis();
                         using var normal = axis.Direction();
                         using var offset = new Geom_OffsetCurve(basis, node.SignedOffset * sign, normal, true);
-                        curve = offset;
+                        curve = offset.Share();
                         break;
                     }
                     default: throw new ArgumentOutOfRangeException(nameof(nodes));
@@ -115,7 +115,7 @@ internal static class NativeSketchExpressions
                 }
                 catch { curve?.Dispose(); throw; }
             }
-            return curves[^1];
+            return curves[^1].Share();
         }
         finally { foreach (var curve in curves) curve?.Dispose(); }
     }
@@ -137,7 +137,7 @@ internal static class NativeSketchExpressions
     {
         using var curve = Build2d(expression);
         using var trimmed = new Geom2d_TrimmedCurve(curve, expression.FirstParameter, expression.LastParameter, true, false);
-        return trimmed;
+        return trimmed.Share();
     }
 
     internal static SketchEvaluation Evaluate(SketchCurveExpression2d expression, double parameter)

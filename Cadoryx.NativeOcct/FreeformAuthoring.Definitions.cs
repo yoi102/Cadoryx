@@ -34,14 +34,14 @@ public static partial class FreeformAuthoring
             using var bezier = values.Length == 0
                 ? new Geom_BezierCurve(poles)
                 : new Geom_BezierCurve(poles, weights);
-            return bezier;
+            return bezier.Share();
         }
         using var knots = CopyNative(definition.CopyKnots());
         using var multiplicities = CopyNative(definition.CopyMultiplicities());
         using var spline = values.Length == 0
             ? new Geom_BSplineCurve(poles, knots, multiplicities, definition.Degree, definition.Periodic)
             : new Geom_BSplineCurve(poles, weights, knots, multiplicities, definition.Degree, definition.Periodic);
-        return spline;
+        return spline.Share();
     }
 
     public static TopoDS_Shape SegmentCurve(TopoDS_Shape edge, ParameterRange range)
@@ -65,7 +65,7 @@ public static partial class FreeformAuthoring
         if (source.IsNull())
             throw new InvalidOperationException("The edge has no usable 3D curve.");
         var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(source);
-        using var basis = trimmed.IsNull() ? source : trimmed.BasisCurve();
+        using var basis = trimmed.IsNull() ? source.Share() : trimmed.BasisCurve();
         var sourceBezier = OcctHandles.DownCast<Geom_BezierCurve>(basis);
         var sourceSpline = OcctHandles.DownCast<Geom_BSplineCurve>(basis);
         if (!sourceBezier.IsNull())
@@ -82,7 +82,7 @@ public static partial class FreeformAuthoring
                 case 3: bezier.Segment(firstParameter, lastParameter); break;
                 default: throw new ArgumentOutOfRangeException(nameof(operation));
             }
-            using var curve = bezier;
+            using var curve = bezier.Share();
             return BuildEditedEdge(curve);
         }
         if (sourceSpline.IsNull())
@@ -99,7 +99,7 @@ public static partial class FreeformAuthoring
             case 3: spline.Segment(firstParameter, lastParameter); break;
             default: throw new ArgumentOutOfRangeException(nameof(operation));
         }
-        using var edited = spline;
+        using var edited = spline.Share();
         return BuildEditedEdge(edited);
     }
 
@@ -145,7 +145,7 @@ public static partial class FreeformAuthoring
             using var bezier = values.Length == 0
                 ? new Geom_BezierSurface(poles)
                 : new Geom_BezierSurface(poles, weights);
-            return bezier;
+            return bezier.Share();
         }
         using var uKnots = CopyNative(definition.CopyUKnots());
         using var vKnots = CopyNative(definition.CopyVKnots());
@@ -156,7 +156,7 @@ public static partial class FreeformAuthoring
                 definition.UDegree, definition.VDegree, definition.UPeriodic, definition.VPeriodic)
             : new Geom_BSplineSurface(poles, weights, uKnots, vKnots, uMultiplicities, vMultiplicities,
                 definition.UDegree, definition.VDegree, definition.UPeriodic, definition.VPeriodic);
-        return spline;
+        return spline.Share();
     }
 
     private static TColStd_Array1OfReal CopyNative(double[] values)

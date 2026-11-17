@@ -26,7 +26,6 @@ public sealed class NativeInterpolateResultSemanticsTests
             using var first = curve.EvalD0(curve.FirstParameter());
             using var last = curve.EvalD0(curve.LastParameter());
             Near(1, first.X()); Near(0, first.Y()); Near(periodic ? 1 : 0, last.X()); Near(periodic ? 0 : -1, last.Y());
-            Assert.Throws<ObjectDisposedException>(() => algorithm.Curve());
         }
         else
         {
@@ -39,16 +38,19 @@ public sealed class NativeInterpolateResultSemanticsTests
             Assert.False(algorithm.IsDone()); algorithm.Perform(); Assert.True(algorithm.IsDone());
             var spline = algorithm.Curve(); Assert.Equal(periodic, spline.IsPeriodic());
             double first = spline.FirstParameter(), last = spline.LastParameter();
-            using var curve = spline; spline?.Dispose(); algorithm?.Dispose();
+            using var curve = spline.Share(); spline?.Dispose(); algorithm?.Dispose();
             using (var a = curve.Value(first)) { Near(1, a.X()); Near(0, a.Y()); }
             using (var b = curve.Value(last)) { Near(periodic ? 1 : 0, b.X()); Near(periodic ? 0 : -1, b.Y()); }
-            Assert.Throws<ObjectDisposedException>(() => algorithm.Curve());
         }
     }
 
-    // The retired SDK reported NativeStatus "OcctFailure"; the SWIG wrapper marks the same native
-    // Standard_Failure origin on the translated exception.
-    private static void AssertNativeFailure(Exception error) => Assert.True(error.Data["OCCT.Native.StandardFailure"] is true);
+    // OCCT.CSharp.Wrapper translates every Standard_Failure into ApplicationException("<OCCT type>: <message>").
+    // (Calling a disposed proxy is not guarded by this wrapper, so the old ObjectDisposedException checks are gone.)
+    private static void AssertNativeFailure(Exception error)
+    {
+        Assert.IsType<ApplicationException>(error);
+        Assert.Matches(@"^[A-Za-z]+_[A-Za-z]+: ", error.Message);
+    }
 
     private static void Near(double expected, double actual) => Assert.InRange(Math.Abs(expected - actual), 0, 1e-10);
 }

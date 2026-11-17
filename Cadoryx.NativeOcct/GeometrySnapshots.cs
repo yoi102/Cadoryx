@@ -31,7 +31,7 @@ public static class NativeGeometryInspection
             throw new ArgumentException("Curve length requires an edge shape.", nameof(shape));
         using var edge = TKBRep.TopoDS_Edge(shape);
         using var concrete = new BRepAdaptor_Curve(edge);
-        using var curve = concrete;
+        using var curve = concrete.Share();
         double length = GCPnts_AbscissaPoint.Length(
             curve, curve.FirstParameter(), curve.LastParameter());
         if (!double.IsFinite(length) || length < 0)
@@ -166,7 +166,7 @@ public static class NativeGeometryInspection
         RequireRange(firstParameter, first, last);
         RequireRange(lastParameter, first, last);
         using var trimmed = new Geom_TrimmedCurve(curve, firstParameter, lastParameter);
-        using var trimmedCurve = trimmed;
+        using var trimmedCurve = trimmed.Share();
         using var builder = new BRepBuilderAPI_MakeEdge(trimmedCurve);
         if (!builder.IsDone()) throw new GeometryInspectionException("OCCT could not build the trimmed edge.");
         var result = builder.Edge();

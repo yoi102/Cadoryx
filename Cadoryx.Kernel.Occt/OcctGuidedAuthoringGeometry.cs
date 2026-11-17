@@ -119,7 +119,7 @@ public sealed partial class OcctGeometryKernel
                 throw new CadValidationException("Native path preparation attempted to change the authored direction/order.");
             first=curves[0].Evaluate(0);last=curves[^1].Evaluate(1);pathWire=chain.BuildWire(SketchPlane.XY);
         }
-        using var localPath=pathWire;var start=recipe.Path.Placement.Apply(new(first.Point.X,first.Point.Y,0));
+        var localPath = pathWire;var start=recipe.Path.Placement.Apply(new(first.Point.X,first.Point.Y,0));
         var tangent=recipe.Path.Placement.Rotation.Rotate(new(first.FirstDerivative.X,first.FirstDerivative.Y,0)).Normalized();
         if((recipe.Section.Placement.Translation-start).Length>1e-6||
             recipe.Section.Placement.Rotation.Rotate(Vector3d.UnitZ).Dot(tangent)<1-1e-7)

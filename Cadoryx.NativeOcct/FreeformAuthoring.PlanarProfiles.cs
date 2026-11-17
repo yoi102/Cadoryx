@@ -48,7 +48,7 @@ public static partial class FreeformAuthoring
             if (!interpolation.IsDone())
                 throw new InvalidOperationException("OCCT planar-profile interpolation did not complete.");
             using var spline = interpolation.Curve();
-            using var curve = spline;
+            using var curve = spline.Share();
             using var builder = new BRepBuilderAPI_MakeEdge(curve);
             using var edge = builder.Edge();
             using var wire = new BRepBuilderAPI_MakeWire(edge);

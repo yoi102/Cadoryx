@@ -32,7 +32,7 @@ internal static class ExactStepUnits
         using var local = new StepData_Factors();
         local.SetCascadeUnit(cascadeUnit);
         using var context = representation.ContextOfItems();
-        using var transient = context;
+        using var transient = context.Share();
         using var units = AssignedUnits(transient);
         if (units.IsNull()) throw new GeometryInspectionException("Exact STEP units have no assigned representation context.");
         using var array = units.Units();
@@ -98,7 +98,7 @@ internal static class ExactStepUnits
         }
         catch
         {
-            foreach (var context in result) context?.Dispose();
+            foreach (var context in result) context.Dispose();
             throw;
         }
     }
@@ -119,7 +119,7 @@ internal static class ExactStepUnits
             copy.InitializeFactors(first.LengthFactor(), first.PlaneAngleFactor(), first.SolidAngleFactor());
             return copy;
         }
-        finally { foreach (var context in contexts) context?.Dispose(); }
+        finally { foreach (var context in contexts) context.Dispose(); }
     }
 
     internal static StepData_Factors WriterFactors(Interface_Graph graph,

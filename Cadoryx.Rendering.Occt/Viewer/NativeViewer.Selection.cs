@@ -131,7 +131,7 @@ public sealed partial class NativeViewer
         context.RemoveFilters();
         activeFilter?.Dispose();
         using var filter = new StdSelect_ShapeTypeFilter(kind);
-        activeFilter = filter;
+        activeFilter = filter.Share();
         context.AddFilter(activeFilter);
     }
 

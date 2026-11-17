@@ -79,7 +79,7 @@ public sealed partial class OcctGeometryKernel
                     construction108_1Result=new global::OCCT.TopoDS_Shape(construction108_1Value);
                     construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                 }
-                using var profile=construction108_1Result;
+                var profile = construction108_1Result;
                 double area=FiniteSurfaceArea(profile),budget=Math.Max(1e-7,area*1e-9);
                 if(area<=1e-8||Math.Abs(area-FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume))>budget)
                     throw new CadValidationException("FromUntil starting material omits an authored hole or island.");

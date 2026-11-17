@@ -8,7 +8,7 @@ internal static partial class ExactStepOffsets
     {
         if (curve.IsNull() || depth > 32)
             throw new GeometryInspectionException("Invalid or over-depth exact STEP transfer skeleton.");
-        using var transient = curve;
+        using var transient = curve.Share();
         var offset = OcctHandles.DownCast<Geom_OffsetCurve>(transient);
         if (!offset.IsNull())
         {
@@ -21,28 +21,28 @@ internal static partial class ExactStepOffsets
             using var basis = trimmed.BasisCurve();
             if (HasOffset(basis)) return TransferBasis(basis, depth + 1);
         }
-        return curve;
+        return curve.Share();
     }
 
     private static Geom2d_Curve AnalyticTransferPcurve(Geom2d_Curve curve, int depth = 0)
     {
         if (curve.IsNull() || depth > 32)
             throw new GeometryInspectionException("Invalid or over-depth exact STEP parameter skeleton.");
-        using var transient = curve;
+        var transient = curve;
         var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(transient);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
             using var converted = AnalyticTransferPcurve(basis, depth + 1);
-            if (converted.IsSameHandle(basis)) return curve;
+            if (converted.IsSameHandle(basis)) return curve.Share();
             using var result = new Geom2d_TrimmedCurve(converted, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
-            return result;
+            return result.Share();
         }
         var offset = OcctHandles.DownCast<Geom2d_OffsetCurve>(transient);
-        if (offset.IsNull()) return curve;
+        if (offset.IsNull()) return curve.Share();
         using var originalBasis = offset.BasisCurve();
         using var analyticBasis = AnalyticTransferPcurve(originalBasis, depth + 1);
-        using var basisTransient = analyticBasis;
+        using var basisTransient = analyticBasis.Share();
         var circle = OcctHandles.DownCast<Geom2d_Circle>(basisTransient);
         if (!circle.IsNull())
         {
@@ -51,10 +51,10 @@ internal static partial class ExactStepOffsets
             using var y = originalAxes.YDirection();
             double sign = x.Crossed(y) > 0 ? 1 : -1;
             double radius = circle.Radius() + sign * offset.Offset();
-            if (!double.IsFinite(radius) || radius == 0) return curve;
+            if (!double.IsFinite(radius) || radius == 0) return curve.Share();
             using var axes = CircularOffsetAxes(originalAxes, radius < 0);
             using var result = new Geom2d_Circle(axes, Math.Abs(radius));
-            return result;
+            return result.Share();
         }
         var line = OcctHandles.DownCast<Geom2d_Line>(basisTransient);
         if (!line.IsNull())
@@ -67,9 +67,9 @@ internal static partial class ExactStepOffsets
             using var translated = location.Translated(displacement);
             using var translatedAxis = new gp_Ax2d(translated, direction);
             using var result = new Geom2d_Line(translatedAxis);
-            return result;
+            return result.Share();
         }
-        return curve;
+        return curve.Share();
     }
 
     private static gp_Ax22d CircularOffsetAxes(gp_Ax22d axes, bool reverse)
@@ -127,7 +127,7 @@ internal static partial class ExactStepOffsets
             using var location = new TopLoc_Location();
             using var surface = BRep_Tool.Surface(face, location);
             var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface);
-            using var support = trimmed.IsNull() ? surface : trimmed.BasisSurface();
+            using var support = trimmed.IsNull() ? surface.Share() : trimmed.BasisSurface();
             var extrusion = OcctHandles.DownCast<Geom_SurfaceOfLinearExtrusion>(support);
             if (extrusion.IsNull()) continue;
             using var originalBasis = extrusion.BasisCurve();
@@ -135,7 +135,7 @@ internal static partial class ExactStepOffsets
             using var basis = TransferBasis(originalBasis);
             using var direction = extrusion.Direction();
             using var replacement = new Geom_SurfaceOfLinearExtrusion(basis, direction);
-            using var replacementSurface = replacement;
+            using var replacementSurface = replacement.Share();
             builder.UpdateFace(face, replacementSurface, location, BRep_Tool.Tolerance(face));
         }
     }
