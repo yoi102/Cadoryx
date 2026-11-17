@@ -39,7 +39,7 @@ public sealed class GeneralUntilAnalyticBoundaryTests
             Assert.Equal(4, edges.Count());
             Assert.All(edges, edge => Assert.Equal(global::OCCT.GeomAbs_CurveType.GeomAbs_Line, edge.GetEdgeCurveSnapshot().CurveType));
         }
-        finally { foreach (var edge in edges) edge.Dispose(); }
+        finally { foreach (var edge in edges) edge?.Dispose(); }
         Assert.InRange(Math.Abs(source.InspectAdaptiveProperties(MassPropertyKind.Area, 1e-11).Properties.Mass - 1), 0, 1e-7);
 
         var assets = new MemoryAssetStore();

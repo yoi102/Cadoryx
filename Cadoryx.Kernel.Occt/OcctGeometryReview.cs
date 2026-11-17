@@ -60,10 +60,10 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                 }
                 using var result=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                 return OcctGeometryBridge.StoreShape(result,assets);
             }
-            finally{foreach(var curve in curves)curve.Dispose();}
+            finally{foreach(var curve in curves)curve?.Dispose();}
         },token);
     }
     public Task<InterferenceReport> CheckInterferenceAsync(IReadOnlyList<GeometryInstance> instances,double toleranceMm,IAssetStore assets,CancellationToken token=default)
@@ -104,7 +104,7 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                 }
                 token.ThrowIfCancellationRequested();return new InterferenceReport(results.ToImmutable(),toleranceMm,skipped);
             }
-            finally{foreach(var shape in shapes)shape.Dispose();}
+            finally{foreach(var shape in shapes)shape?.Dispose();}
         },token);
     }
     private static GeometryInstance[] ReviewInputs(IReadOnlyList<GeometryInstance> inputs,int minimum,int maximum)

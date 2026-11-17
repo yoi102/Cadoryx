@@ -62,7 +62,7 @@ public sealed class FaceDraftRecipe
             {
                 var program = Programs[index];
                 using var selected = graph.Subshape(0, program.Face.Index, TopAbs_ShapeEnum.TopAbs_FACE);
-                using var face = TopoDSFunctions.Face(selected);
+                using var face = TKBRep.TopoDS_Face(selected);
                 using var direction = NativeFeatureGeometry.Direction(program.PullDirection);
                 using var origin = NativeFeatureGeometry.Point(program.NeutralPlaneOrigin);
                 using var normal = NativeFeatureGeometry.Direction(program.NeutralPlaneNormal);
@@ -86,7 +86,7 @@ public sealed class FaceDraftRecipe
                 {
                     using var appended = connected.Append(face);
                 }
-                for (int ordinal = 1; ordinal <= connected.Size(); ++ordinal)
+                for (int ordinal = 1; ordinal <= connected.Length(); ++ordinal)
                 {
                     using var member = connected.Value(ordinal);
                     int sourceIndex = graph.Index(0, member);
@@ -102,7 +102,7 @@ public sealed class FaceDraftRecipe
             {
                 var program = Programs[index];
                 using var selected = graph.Subshape(0, program.Face.Index, TopAbs_ShapeEnum.TopAbs_FACE);
-                using var face = TopoDSFunctions.Face(selected);
+                using var face = TKBRep.TopoDS_Face(selected);
                 using var direction = NativeFeatureGeometry.Direction(program.PullDirection);
                 using var origin = NativeFeatureGeometry.Point(program.NeutralPlaneOrigin);
                 using var normal = NativeFeatureGeometry.Direction(program.NeutralPlaneNormal);
@@ -117,7 +117,7 @@ public sealed class FaceDraftRecipe
             using (var modified = algorithm.ModifiedFaces())
             {
                 Require(modified.Size() <= 1000000, "Effective draft face list exceeds the bounded limit.");
-                for (int ordinal = 1; ordinal <= modified.Size(); ++ordinal)
+                for (int ordinal = 1; ordinal <= modified.Length(); ++ordinal)
                 {
                     using var face = modified.Value(ordinal);
                     Require(affected.Contains(graph.Index(0, face)), "Effective draft faces exceed the preflight acceptance set.");

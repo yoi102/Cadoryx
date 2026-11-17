@@ -12,8 +12,8 @@ internal sealed partial class PeriodicDistanceQuery
             hasInterior = _native.SupportTypeShape1(i) != BRepExtrema_SupportType.BRepExtrema_IsVertex
                 && _native.SupportTypeShape2(i) != BRepExtrema_SupportType.BRepExtrema_IsVertex;
         if (!hasInterior) return;
-        using var firstMembers = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
-        using var secondMembers = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var firstMembers = new TopTools_IndexedMapOfShape();
+        using var secondMembers = new TopTools_IndexedMapOfShape();
         bool membersMapped = false, changed = false, adopted = false;
         var results = new List<DistanceWitness>(_native.NbSolution());
         try
@@ -56,7 +56,7 @@ internal sealed partial class PeriodicDistanceQuery
                     }
                     results.Add(witness); added = true;
                 }
-                finally { if (!added) witness.Dispose(); }
+                finally { if (!added) witness?.Dispose(); }
             }
             if (!changed) return;
             double minimum = double.PositiveInfinity;

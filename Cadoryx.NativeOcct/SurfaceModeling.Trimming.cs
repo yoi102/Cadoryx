@@ -17,7 +17,7 @@ public static partial class SurfaceModeling
             {
                 var wire = LiftLoop(face, loop, tolerance);
                 try { wires.Add(wire); }
-                catch { wire.Dispose(); throw; }
+                catch { wire?.Dispose(); throw; }
             }
             AddLoop(profile.Outer);
             foreach (var hole in profile.Holes) AddLoop(hole);
@@ -29,9 +29,9 @@ public static partial class SurfaceModeling
             {
                 using var copied = CopySurfaceTopology(wire);
                 using var moved = copied.Moved(inverse);
-                var member = TopoDSFunctions.Wire(moved);
+                var member = TKBRep.TopoDS_Wire(moved);
                 try { local.Add(member); }
-                catch { member.Dispose(); throw; }
+                catch { member?.Dispose(); throw; }
             }
             using var builder = new BRepBuilderAPI_MakeFace(data.Surface, local[0], true);
             for (int index = 1; index < local.Count; ++index) builder.Add(local[index]);
@@ -46,12 +46,12 @@ public static partial class SurfaceModeling
                 if (result.IsNull()) throw new InvalidOperationException("The surface operation returned null topology.");
                 return result;
             }
-            catch { result.Dispose(); throw; }
+            catch { result?.Dispose(); throw; }
         }
         finally
         {
-            foreach (var wire in local) wire.Dispose();
-            foreach (var wire in wires) wire.Dispose();
+            foreach (var wire in local) wire?.Dispose();
+            foreach (var wire in wires) wire?.Dispose();
         }
     }
 
@@ -90,6 +90,6 @@ public static partial class SurfaceModeling
                 before.Missing, after.Missing, before.Inconsistent, after.Inconsistent,
                 before.Tolerance, after.Tolerance));
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 }

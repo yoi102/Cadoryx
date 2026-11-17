@@ -37,11 +37,11 @@ public static partial class SurfaceModeling
         if (!builder.IsDone()) throw new ArgumentException("Analytic face creation failed.");
         var result = builder.Face();
         if (!result.IsNull()) return result;
-        result.Dispose();
+        result?.Dispose();
         throw new InvalidOperationException("The surface operation returned null topology.");
     }
 
-    private static Handle_Geom_Surface CreateAnalyticSurface(AnalyticSurfaceKind kind,
+    private static Geom_Surface CreateAnalyticSurface(AnalyticSurfaceKind kind,
         gp_Ax3 frame, double radius, double secondary)
     {
         if (kind != AnalyticSurfaceKind.Plane && (!double.IsFinite(radius) || radius <= 0))
@@ -50,32 +50,32 @@ public static partial class SurfaceModeling
         {
             case AnalyticSurfaceKind.Plane:
             {
-                using var surface = Handle_Geom_Plane.Create(frame);
-                return surface.AsGeom_Surface();
+                using var surface = new Geom_Plane(frame);
+                return surface;
             }
             case AnalyticSurfaceKind.Cylinder:
             {
-                using var surface = Handle_Geom_CylindricalSurface.Create(frame, radius);
-                return surface.AsGeom_Surface();
+                using var surface = new Geom_CylindricalSurface(frame, radius);
+                return surface;
             }
             case AnalyticSurfaceKind.Sphere:
             {
-                using var surface = Handle_Geom_SphericalSurface.Create(frame, radius);
-                return surface.AsGeom_Surface();
+                using var surface = new Geom_SphericalSurface(frame, radius);
+                return surface;
             }
             case AnalyticSurfaceKind.Cone:
             {
                 if (!double.IsFinite(secondary) || Math.Abs(secondary) <= 1e-9 || Math.Abs(secondary) >= Math.PI / 2)
                     throw new ArgumentException("The cone semi-angle is invalid.", nameof(secondary));
-                using var surface = Handle_Geom_ConicalSurface.Create(frame, secondary, radius);
-                return surface.AsGeom_Surface();
+                using var surface = new Geom_ConicalSurface(frame, secondary, radius);
+                return surface;
             }
             case AnalyticSurfaceKind.Torus:
             {
                 if (!double.IsFinite(secondary) || secondary <= 0 || secondary >= radius)
                     throw new ArgumentException("The torus minor radius must be smaller than its major radius.", nameof(secondary));
-                using var surface = Handle_Geom_ToroidalSurface.Create(frame, radius, secondary);
-                return surface.AsGeom_Surface();
+                using var surface = new Geom_ToroidalSurface(frame, radius, secondary);
+                return surface;
             }
             default: throw new ArgumentOutOfRangeException(nameof(kind));
         }
@@ -97,7 +97,7 @@ public static partial class SurfaceModeling
         if (!section.IsDone() || section.HasErrors()) throw new ArgumentException("Surface section failed.");
         var result = section.Shape();
         if (!result.IsNull()) return result;
-        result.Dispose();
+        result?.Dispose();
         throw new InvalidOperationException("The surface operation returned null topology.");
     }
 

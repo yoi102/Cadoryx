@@ -30,6 +30,6 @@ public sealed class AuthoringResult : IDisposable
             throw new InvalidOperationException($"Authoring result is not accepted: {Diagnostics.Message}");
         _ = Shape.IsNull(); return Shape;
     }
-    public void Dispose() { Shape?.Dispose(); foreach (var item in History) item.Dispose(); }
+    public void Dispose() { Shape?.Dispose(); foreach (var item in History) item?.Dispose(); }
 }
 

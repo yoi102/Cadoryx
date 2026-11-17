@@ -33,7 +33,7 @@ public sealed partial class OcctGeometryKernel
             internalRecipe.Validate();token.ThrowIfCancellationRequested();
             return EvaluateFiniteSurfaceExtrusion(internalRecipe,seed,assets,token,extractNewBody:true);
         }
-        finally{foreach(var face in faces)face.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();}
     }
 
     private static Shape CopyFiniteSurfaceMaterial(Shape shape,CancellationToken token)
@@ -62,13 +62,13 @@ public sealed partial class OcctGeometryKernel
                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
             }
             using var covered=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
             var cover=covered.GetTopologySummary();
             if(summary.UniqueCounts with{CompoundCount=0}!=cover.UniqueCounts with{CompoundCount=0}||
                 summary.OccurrenceCounts with{CompoundCount=0}!=cover.OccurrenceCounts with{CompoundCount=0})
                 throw new CadValidationException("Independent finite surface material has repeated or loose topology outside its complete solids.");
             return shape.Clone();
         }
-        finally{foreach(var solid in solids)solid.Dispose();}
+        finally{foreach(var solid in solids)solid?.Dispose();}
     }
 }

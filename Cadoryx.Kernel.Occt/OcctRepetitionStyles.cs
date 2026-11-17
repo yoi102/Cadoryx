@@ -133,7 +133,7 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
                 geometry.Diagnostics.Add(new("STYLES.WHOLE_BODY","The author explicitly selected root colors/layers/materials/visibility; subshape presentation was omitted.")):geometry.Diagnostics;
             var result=new GeometryResult(geometry.Geometry with{Source=new(context.Id,target.Entry,AssetFormatPolicy.CurrentXde)},
                 new StyledGeometryLease(boundary,context),diagnostics){TopologyHistory=geometry.TopologyHistory,RepetitionPresentation=report};
-            boundary=null;context=null;geometry.Dispose();return result;
+            boundary=null;context=null;geometry?.Dispose();return result;
         }
         finally{boundary?.Dispose();context?.Dispose();}
     }

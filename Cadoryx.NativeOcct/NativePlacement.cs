@@ -28,7 +28,7 @@ public static class NativePlacement
             transform.SetTranslationPart(translation);
             return transform;
         }
-        catch {transform.Dispose();throw;}
+        catch {transform?.Dispose();throw;}
     }
 
     public static gp_Trsf PlaneMirror(double x,double y,double z,double nx,double ny,double nz)
@@ -38,7 +38,7 @@ public static class NativePlacement
         using var plane=new gp_Ax2(origin,normal);
         var transform=new gp_Trsf();
         try {transform.SetMirror(plane);return transform;}
-        catch {transform.Dispose();throw;}
+        catch {transform?.Dispose();throw;}
     }
 
     public static gp_Ax1 Axis(double x,double y,double z,double nx,double ny,double nz)

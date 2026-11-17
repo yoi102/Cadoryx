@@ -5,25 +5,25 @@ namespace Cadoryx.NativeOcct;
 
 internal static class NativeSketchCurve
 {
-    internal static Handle_Geom2d_Curve Build(SketchCurve2d definition)
+    internal static Geom2d_Curve Build(SketchCurve2d definition)
     {
         using var basis = BuildBasis(definition);
         if (definition.Kind is SketchCurveKind.Circle or SketchCurveKind.Ellipse)
         {
-            using var trimmed = Handle_Geom2d_TrimmedCurve.Create(basis, definition.FirstParameter, definition.LastParameter);
-            return trimmed.AsGeom2d_Curve();
+            using var trimmed = new Geom2d_TrimmedCurve(basis, definition.FirstParameter, definition.LastParameter);
+            return trimmed;
         }
         if (definition.Kind == SketchCurveKind.Segment ||
             definition.FirstParameter > basis.FirstParameter() + Precision.PConfusion() ||
             definition.LastParameter < basis.LastParameter() - Precision.PConfusion())
         {
-            using var trimmed = Handle_Geom2d_TrimmedCurve.Create(basis, definition.FirstParameter, definition.LastParameter, true, false);
-            return trimmed.AsGeom2d_Curve();
+            using var trimmed = new Geom2d_TrimmedCurve(basis, definition.FirstParameter, definition.LastParameter, true, false);
+            return trimmed;
         }
-        return basis.Share();
+        return basis;
     }
 
-    private static Handle_Geom2d_Curve BuildBasis(SketchCurve2d definition)
+    private static Geom2d_Curve BuildBasis(SketchCurve2d definition)
     {
         var points = definition.Poles;
         switch (definition.Kind)
@@ -36,8 +36,8 @@ internal static class NativeSketchCurve
                 Require(delta.Magnitude() > Precision.Confusion(), "A sketch segment must have non-zero length.");
                 using var direction = new gp_Dir2d(delta);
                 using var line = new gp_Lin2d(first, direction);
-                using var curve = Handle_Geom2d_Line.Create(line);
-                return curve.AsGeom2d_Curve();
+                using var curve = new Geom2d_Line(line);
+                return curve;
             }
             case SketchCurveKind.Circle:
             case SketchCurveKind.Ellipse:
@@ -50,14 +50,14 @@ internal static class NativeSketchCurve
                 if (definition.Kind == SketchCurveKind.Circle)
                 {
                     using var circle = new gp_Circ2d(axes, definition.MajorRadius);
-                    using var curve = Handle_Geom2d_Circle.Create(circle);
-                    return curve.AsGeom2d_Curve();
+                    using var curve = new Geom2d_Circle(circle);
+                    return curve;
                 }
                 Require(double.IsFinite(definition.MinorRadius) && definition.MinorRadius > 0 && definition.MinorRadius <= definition.MajorRadius,
                     "A sketch ellipse requires positive major/minor radii with major radius not smaller than minor radius.");
                 using var ellipse = new gp_Elips2d(axes, definition.MajorRadius, definition.MinorRadius);
-                using var ellipticCurve = Handle_Geom2d_Ellipse.Create(ellipse);
-                return ellipticCurve.AsGeom2d_Curve();
+                using var ellipticCurve = new Geom2d_Ellipse(ellipse);
+                return ellipticCurve;
             }
             case SketchCurveKind.Bezier:
             case SketchCurveKind.BSpline:
@@ -67,11 +67,11 @@ internal static class NativeSketchCurve
         }
     }
 
-    private static Handle_Geom2d_Curve BuildFreeform(SketchCurve2d definition, IReadOnlyList<SketchPoint2d> points)
+    private static Geom2d_Curve BuildFreeform(SketchCurve2d definition, IReadOnlyList<SketchPoint2d> points)
     {
         var copiedWeights = definition.Weights;
-        using var poles = new NCollection_Array1_gp_Pnt2d(1, points.Count);
-        using var weights = new NCollection_Array1_double(1, points.Count);
+        using var poles = new TColgp_Array1OfPnt2d(1, points.Count);
+        using var weights = new TColStd_Array1OfReal(1, points.Count);
         for (int index = 0; index < points.Count; ++index)
         {
             using var point = Point(points[index]);
@@ -82,26 +82,26 @@ internal static class NativeSketchCurve
         }
         if (definition.Kind == SketchCurveKind.Bezier)
         {
-            Require(points.Count <= Handle_Geom2d_BezierCurve.MaxDegree() + 1, "The sketch Bezier degree exceeds the OCCT maximum.");
+            Require(points.Count <= Geom2d_BezierCurve.MaxDegree() + 1, "The sketch Bezier degree exceeds the OCCT maximum.");
             using var bezier = definition.IsRational
-                ? Handle_Geom2d_BezierCurve.Create(poles, weights)
-                : Handle_Geom2d_BezierCurve.Create(poles);
-            return bezier.AsGeom2d_Curve();
+                ? new Geom2d_BezierCurve(poles, weights)
+                : new Geom2d_BezierCurve(poles);
+            return bezier;
         }
         var copiedKnots = definition.Knots;
         var copiedMultiplicities = definition.Multiplicities;
-        Require(definition.Degree <= Handle_Geom2d_BSplineCurve.MaxDegree(), "Invalid sketch B-spline degree.");
-        using var knots = new NCollection_Array1_double(1, copiedKnots.Count);
-        using var multiplicities = new NCollection_Array1_int(1, copiedMultiplicities.Count);
+        Require(definition.Degree <= Geom2d_BSplineCurve.MaxDegree(), "Invalid sketch B-spline degree.");
+        using var knots = new TColStd_Array1OfReal(1, copiedKnots.Count);
+        using var multiplicities = new TColStd_Array1OfInteger(1, copiedMultiplicities.Count);
         for (int index = 0; index < copiedKnots.Count; ++index)
         {
             knots.SetValue(index + 1, copiedKnots[index]);
             multiplicities.SetValue(index + 1, copiedMultiplicities[index]);
         }
         using var spline = definition.IsRational
-            ? Handle_Geom2d_BSplineCurve.Create(poles, weights, knots, multiplicities, definition.Degree, definition.Periodic)
-            : Handle_Geom2d_BSplineCurve.Create(poles, knots, multiplicities, definition.Degree, definition.Periodic);
-        return spline.AsGeom2d_Curve();
+            ? new Geom2d_BSplineCurve(poles, weights, knots, multiplicities, definition.Degree, definition.Periodic)
+            : new Geom2d_BSplineCurve(poles, knots, multiplicities, definition.Degree, definition.Periodic);
+        return spline;
     }
 
     internal static double BasisParameter(SketchCurve2d definition, double parameter)

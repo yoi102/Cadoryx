@@ -8,19 +8,19 @@ public static partial class SurfaceModeling
     {
         internal TopoDS_Face Face { get; }
         internal TopLoc_Location Location { get; }
-        internal Handle_Geom_Surface Surface { get; }
+        internal Geom_Surface Surface { get; }
         internal SurfaceParameterBounds Bounds { get; }
 
         private FaceData(TopoDS_Face face, TopLoc_Location location,
-            Handle_Geom_Surface surface, SurfaceParameterBounds bounds)
+            Geom_Surface surface, SurfaceParameterBounds bounds)
             => (Face, Location, Surface, Bounds) = (face, location, surface, bounds);
 
         internal static FaceData Create(TopoDS_Shape shape)
         {
             NativeTopology.RequireShape(shape);
-            var face = TopoDSFunctions.Face(shape);
+            var face = TKBRep.TopoDS_Face(shape);
             TopLoc_Location? location = null;
-            Handle_Geom_Surface? surface = null;
+            Geom_Surface? surface = null;
             try
             {
                 location = new TopLoc_Location();
@@ -36,7 +36,7 @@ public static partial class SurfaceModeling
             {
                 surface?.Dispose();
                 location?.Dispose();
-                face.Dispose();
+                face?.Dispose();
                 throw;
             }
         }
@@ -60,9 +60,9 @@ public static partial class SurfaceModeling
     public static SurfaceDescriptor Describe(TopoDS_Shape face)
     {
         using var data = FaceData.Create(face);
-        using var adaptor = Handle_BRepAdaptor_Surface.Create(data.Face, true);
+        using var adaptor = new BRepAdaptor_Surface(data.Face, true);
         bool periodicU = data.Surface.IsUPeriodic(), periodicV = data.Surface.IsVPeriodic();
-        return new(adaptor.GetType(), data.Bounds,
+        return new(adaptor.GetType_(), data.Bounds,
             data.Face.Orientation() == TopAbs_Orientation.TopAbs_REVERSED,
             data.Surface.IsUClosed(), data.Surface.IsVClosed(), periodicU, periodicV,
             periodicU ? data.Surface.UPeriod() : 0, periodicV ? data.Surface.VPeriod() : 0);
@@ -110,6 +110,6 @@ public static partial class SurfaceModeling
             if (result.IsNull()) throw new InvalidOperationException("The surface operation returned null topology.");
             return result;
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 }

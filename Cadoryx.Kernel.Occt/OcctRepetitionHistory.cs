@@ -80,9 +80,9 @@ public sealed partial class OcctGeometryKernel
                 result=new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets)){TopologyHistory=history};
             }
             try{return AttachRepetitionStyles(result,recipe,source,resultMap,assets,token);}
-            catch{result.Dispose();throw;}
+            catch{result?.Dispose();throw;}
         }
-        finally{joined?.Dispose();foreach(var copy in copies)copy.Dispose();}
+        finally{joined?.Dispose();foreach(var copy in copies)copy?.Dispose();}
     }
 
     private static global::OCCT.gp_Trsf RepetitionTransform(RepetitionRecipe recipe,int index)

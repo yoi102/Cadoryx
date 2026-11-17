@@ -84,7 +84,7 @@ public sealed partial class LimitedFeaturePlan : IDisposable
         }
         var copied = AuthoringInputCopy.Create(source);
         try { return new(copied, pairs, options, fromInput, untilInput, pathInput); }
-        catch { copied.Dispose(); throw; }
+        catch { copied?.Dispose(); throw; }
     }
 
     public TopoDS_Shape CopyInput(int index)
@@ -130,7 +130,7 @@ public sealed partial class LimitedFeaturePlan : IDisposable
     {
         if (disposed) return;
         disposed = true;
-        inputs.Dispose();
+        inputs?.Dispose();
     }
 
     private readonly record struct SlidingPair(int EdgeInput, int FaceInput);

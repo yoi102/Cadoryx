@@ -54,16 +54,16 @@ public sealed partial class OcctGeometryKernel
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
                     construction108_1Result=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                    construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                 }
                 var result=construction108_1Result;
                 try{RequireClear(result,token);return result;}
-                catch{result.Dispose();throw;}
+                catch{result?.Dispose();throw;}
             }
             finally
             {
-                foreach(var piece in pieces)piece.Dispose();
-                foreach(var wire in inner)wire.Dispose();
+                foreach(var piece in pieces)piece?.Dispose();
+                foreach(var wire in inner)wire?.Dispose();
             }
         }
         using var local=Build(profile);

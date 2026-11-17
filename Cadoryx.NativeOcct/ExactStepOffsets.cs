@@ -6,25 +6,25 @@ internal readonly record struct ExactStepOffsetReport(int RepairedEdges, int Rep
 
 internal static partial class ExactStepOffsets
 {
-    internal static bool HasOffset(Handle_Geom_Curve curve, int depth = 0)
+    internal static bool HasOffset(Geom_Curve curve, int depth = 0)
     {
         if (curve.IsNull() || depth > 32)
             throw new GeometryInspectionException("Invalid or over-depth exact STEP curve.");
-        using var transient = curve.AsStandard_Transient();
-        using var offset = Handle_Geom_OffsetCurve.DownCast(transient);
+        using var transient = curve;
+        var offset = OcctHandles.DownCast<Geom_OffsetCurve>(transient);
         if (!offset.IsNull()) return true;
-        using var trimmed = Handle_Geom_TrimmedCurve.DownCast(transient);
+        var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(transient);
         if (trimmed.IsNull()) return false;
         using var basis = trimmed.BasisCurve();
         return HasOffset(basis, depth + 1);
     }
 
-    internal static Handle_StepGeom_Curve ExactCurve(Handle_Geom_Curve curve, StepData_Factors factors, int depth = 0)
+    internal static StepGeom_Curve ExactCurve(Geom_Curve curve, StepData_Factors factors, int depth = 0)
     {
         if (curve.IsNull() || depth > 32)
             throw new GeometryInspectionException("Invalid or over-depth exact STEP basis.");
-        using var transient = curve.AsStandard_Transient();
-        using var offset = Handle_Geom_OffsetCurve.DownCast(transient);
+        using var transient = curve;
+        var offset = OcctHandles.DownCast<Geom_OffsetCurve>(transient);
         if (!offset.IsNull())
         {
             double distance = offset.Offset();
@@ -34,15 +34,15 @@ internal static partial class ExactStepOffsets
             using var direction = offset.Direction();
             using var directionMaker = new GeomToStep_MakeDirection(direction);
             using var stepDirection = directionMaker.Value();
-            using var result = Handle_StepGeom_OffsetCurve3d.Create();
-            using var name = Handle_TCollection_HAsciiString.Create(string.Empty);
+            using var result = new StepGeom_OffsetCurve3d();
+            using var name = new TCollection_HAsciiString(string.Empty);
             double writtenDistance = -distance / factors.LengthFactor();
             if (!double.IsFinite(writtenDistance) || distance != 0 && writtenDistance == 0)
                 throw new GeometryInspectionException("Exact STEP units overflowed or underflowed a written offset distance.");
             result.Init(name, basis, writtenDistance, StepData_Logical.StepData_LUnknown, stepDirection);
-            return result.AsStepGeom_Curve();
+            return result;
         }
-        using var trimmed = Handle_Geom_TrimmedCurve.DownCast(transient);
+        var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(transient);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
@@ -51,16 +51,16 @@ internal static partial class ExactStepOffsets
         using var maker = new GeomToStep_MakeCurve(curve, factors);
         var converted = maker.Value();
         if (!converted.IsNull()) return converted;
-        converted.Dispose();
+        converted?.Dispose();
         throw new GeometryInspectionException("Exact STEP basis conversion produced no curve.");
     }
 
-    private static Handle_Standard_Transient Bound(Handle_Transfer_FinderProcess process, TopoDS_Shape source)
+    private static Standard_Transient Bound(Transfer_FinderProcess process, TopoDS_Shape source)
     {
         using var mapper = TransferBRep.ShapeMapper(process, source);
-        using var finder = mapper.AsTransfer_Finder();
+        using var finder = mapper;
         using var binder = process.Find(finder);
-        using var simple = Handle_Transfer_SimpleBinderOfTransient.DownCast(binder);
+        var simple = OcctHandles.DownCast<Transfer_SimpleBinderOfTransient>(binder);
         if (simple.IsNull() || binder.IsMultiple())
             throw new GeometryInspectionException("Missing or ambiguous exact source-to-STEP transfer binding.");
         using var next = binder.NextResult();
@@ -78,7 +78,7 @@ internal static partial class ExactStepOffsets
         using var process = transfer.FinderProcess();
         if (original.IsNull() || model.IsNull() || process.IsNull())
             throw new GeometryInspectionException("Exact STEP completion requires an original shape and a live transfer.");
-        using var interfaceModel = model.AsInterface_InterfaceModel();
+        using var interfaceModel = model;
         using var graph = new Interface_Graph(interfaceModel);
         int repairedEdges = CompleteEdges(original, transferCopy, reverseCopy, model, process, graph);
         int repairedExtrusions = CompleteExtrusions(original, transferCopy, reverseCopy, model, process, graph);
@@ -96,11 +96,11 @@ internal static partial class ExactStepOffsets
         using var sources = new TopoDS_Compound();
         using var builder = new BRep_Builder();
         builder.MakeCompound(sources);
-        using var mapped = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var mapped = new TopTools_IndexedMapOfShape();
         for (int index = 1; index <= process.NbMapped(); index++)
         {
             using var finder = process.Mapped(index);
-            using var mapper = Handle_TransferBRep_ShapeMapper.DownCast(finder);
+            var mapper = OcctHandles.DownCast<TransferBRep_ShapeMapper>(finder);
             if (mapper.IsNull()) continue;
             using var shape = mapper.Value();
             if (shape.IsNull() || shape.ShapeType() is not (TopAbs_ShapeEnum.TopAbs_EDGE or TopAbs_ShapeEnum.TopAbs_FACE) || mapped.Contains(shape))
@@ -112,9 +112,9 @@ internal static partial class ExactStepOffsets
     }
 
     private static int CompleteEdges(TopoDS_Shape original, BRepBuilderAPI_Copy? transferCopy, bool reverseCopy,
-        Handle_StepData_StepModel model, Handle_Transfer_FinderProcess process, Interface_Graph graph)
+        StepData_StepModel model, Transfer_FinderProcess process, Interface_Graph graph)
     {
-        using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var edges = new TopTools_IndexedMapOfShape();
         TopExp.MapShapes(original, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
         if (edges.Extent() > 100000) throw new GeometryInspectionException("Exact STEP edge budget exceeded.");
         int repaired = 0;
@@ -124,22 +124,22 @@ internal static partial class ExactStepOffsets
             using var exactSource = reverseCopy ? transferCopy!.ModifiedShape(member) : new TopoDS_Shape(member);
             if (exactSource.IsNull() || exactSource.ShapeType() != TopAbs_ShapeEnum.TopAbs_EDGE)
                 throw new GeometryInspectionException("XDE transfer edge is outside the actual exact copy mapping.");
-            using var sourceEdge = TopoDSFunctions.Edge(exactSource);
+            using var sourceEdge = TKBRep.TopoDS_Edge(exactSource);
             double first = 0, last = 0;
             using var curve = BRep_Tool.Curve(sourceEdge, ref first, ref last);
             if (curve.IsNull() || !HasOffset(curve)) continue;
             using var transferSource = transferCopy is null || reverseCopy
                 ? new TopoDS_Shape(member) : transferCopy.ModifiedShape(member);
             using var binding = Bound(process, transferSource);
-            using var edge = Handle_StepShape_EdgeCurve.DownCast(binding);
+            var edge = OcctHandles.DownCast<StepShape_EdgeCurve>(binding);
             if (edge.IsNull()) throw new GeometryInspectionException("Exact source-to-STEP binding has the wrong result type.");
             using var factors = ExactStepUnits.WriterFactors(graph, binding, model);
             using var converted = ExactCurve(curve, factors);
             using var geometry = edge.EdgeGeometry();
-            using var surfaceCurve = Handle_StepGeom_SurfaceCurve.DownCast(geometry);
+            var surfaceCurve = OcctHandles.DownCast<StepGeom_SurfaceCurve>(geometry);
             if (surfaceCurve.IsNull()) edge.SetEdgeGeometry(converted);
             else surfaceCurve.SetCurve3d(converted);
-            using var transient = converted.AsStandard_Transient();
+            using var transient = converted;
             model.AddWithRefs(transient);
             repaired++;
         }
@@ -147,9 +147,9 @@ internal static partial class ExactStepOffsets
     }
 
     private static int CompleteExtrusions(TopoDS_Shape original, BRepBuilderAPI_Copy? transferCopy, bool reverseCopy,
-        Handle_StepData_StepModel model, Handle_Transfer_FinderProcess process, Interface_Graph graph)
+        StepData_StepModel model, Transfer_FinderProcess process, Interface_Graph graph)
     {
-        using var faces = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var faces = new TopTools_IndexedMapOfShape();
         TopExp.MapShapes(original, TopAbs_ShapeEnum.TopAbs_FACE, faces);
         if (faces.Extent() > 100000) throw new GeometryInspectionException("Exact STEP face budget exceeded.");
         int repaired = 0;
@@ -159,51 +159,51 @@ internal static partial class ExactStepOffsets
             using var exactSource = reverseCopy ? transferCopy!.ModifiedShape(member) : new TopoDS_Shape(member);
             if (exactSource.IsNull() || exactSource.ShapeType() != TopAbs_ShapeEnum.TopAbs_FACE)
                 throw new GeometryInspectionException("XDE transfer face is outside the actual exact copy mapping.");
-            using var faceShape = TopoDSFunctions.Face(exactSource);
+            using var faceShape = TKBRep.TopoDS_Face(exactSource);
             using var surface = BRep_Tool.Surface(faceShape);
-            using var trimmed = Handle_Geom_RectangularTrimmedSurface.DownCast(surface);
-            using var support = trimmed.IsNull() ? surface.Share() : trimmed.BasisSurface();
-            using var extrusion = Handle_Geom_SurfaceOfLinearExtrusion.DownCast(support);
+            var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface);
+            using var support = trimmed.IsNull() ? surface : trimmed.BasisSurface();
+            var extrusion = OcctHandles.DownCast<Geom_SurfaceOfLinearExtrusion>(support);
             if (extrusion.IsNull()) continue;
             using var curve = extrusion.BasisCurve();
             if (!HasOffset(curve)) continue;
             using var transferSource = transferCopy is null || reverseCopy
                 ? new TopoDS_Shape(member) : transferCopy.ModifiedShape(member);
             using var binding = Bound(process, transferSource);
-            using var face = Handle_StepShape_AdvancedFace.DownCast(binding);
+            var face = OcctHandles.DownCast<StepShape_AdvancedFace>(binding);
             if (face.IsNull()) throw new GeometryInspectionException("Exact source-to-STEP binding has the wrong result type.");
             using var factors = ExactStepUnits.WriterFactors(graph, binding, model);
             using var geometry = face.FaceGeometry();
-            using var converted = Handle_StepGeom_SurfaceOfLinearExtrusion.DownCast(geometry);
+            var converted = OcctHandles.DownCast<StepGeom_SurfaceOfLinearExtrusion>(geometry);
             if (converted.IsNull()) throw new GeometryInspectionException("Exact offset extrusion transfer changed its surface kind.");
             using var basis = ExactCurve(curve, factors);
             converted.SetSweptCurve(basis);
-            using var transient = basis.AsStandard_Transient();
+            using var transient = basis;
             model.AddWithRefs(transient);
             repaired++;
         }
         return repaired;
     }
 
-    private static void ValidateReferences(Handle_StepData_StepModel model)
+    private static void ValidateReferences(StepData_StepModel model)
     {
         for (int index = 1; index <= model.NbEntities(); index++)
         {
             using var entity = model.Value(index);
-            using var swept = Handle_StepGeom_SweptSurface.DownCast(entity);
+            var swept = OcctHandles.DownCast<StepGeom_SweptSurface>(entity);
             if (!swept.IsNull())
             {
                 using var basis = swept.SweptCurve();
                 if (basis.IsNull()) throw new GeometryInspectionException("STEP graph contains an unresolved swept basis.");
             }
-            using var offset = Handle_StepGeom_OffsetCurve3d.DownCast(entity);
+            var offset = OcctHandles.DownCast<StepGeom_OffsetCurve3d>(entity);
             if (offset.IsNull()) continue;
             using var curve = offset.BasisCurve();
             using var direction = offset.RefDirection();
             if (curve.IsNull() || direction.IsNull())
                 throw new GeometryInspectionException("STEP graph contains an unresolved exact offset reference.");
-            using var curveEntity = curve.AsStandard_Transient();
-            using var directionEntity = direction.AsStandard_Transient();
+            using var curveEntity = curve;
+            using var directionEntity = direction;
             if (model.Number(curveEntity) == 0 || model.Number(directionEntity) == 0)
                 throw new GeometryInspectionException("STEP graph contains an unresolved exact offset reference.");
         }

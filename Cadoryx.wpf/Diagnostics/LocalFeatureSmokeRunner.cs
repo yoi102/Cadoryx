@@ -179,7 +179,7 @@ internal static class LocalFeatureSmokeRunner
                     "Native support-face pick retains the exact edge");
                 Check(ReferenceEquals(edited,session.Snapshot),"Generated topology pick is uncommitted");
             }
-            finally{foreach(var edge in edges)edge.Dispose();}
+            finally{foreach(var edge in edges)edge?.Dispose();}
             dialog.Close();
         });
         Check(ReferenceEquals(edited,session.Snapshot),"Generated topology selection cancellation keeps document unchanged");

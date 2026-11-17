@@ -31,7 +31,7 @@ public sealed partial class PlanarFaceEditingTests
             Assert.True(preview.TopologyHistory is not null,string.Join("; ",preview.Diagnostics.Select(d=>d.Message))+(preview.TopologyHistory is null?RoundtripDiagnostic(f,recipe):""));Assert.Equal(1,preview.TopologyHistory!.ArgumentCount);
             Assert.Equal(fingerprint,preview.TopologyHistory.SourceFingerprint);
             using var shape=OcctGeometryBridge.ReadShape(preview.Geometry,f.Assets);Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
-            if(bore){var faces=shape.GetFaces();try{Assert.Single(faces,face=>face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);}finally{foreach(var face in faces)face.Dispose();}}
+            if(bore){var faces=shape.GetFaces();try{Assert.Single(faces,face=>face.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder);}finally{foreach(var face in faces)face?.Dispose();}}
         }
         Assert.Same(before,f.Session.Snapshot);Assert.Equal(count,f.Assets.Count);Assert.Equal(fingerprint,f.Fingerprint());
         await f.Apply(recipe);var after=f.Session.Snapshot;after.Validate();Assert.Single(after.Bodies);Assert.Equal(f.Source.Result,after.Features[f.Source.Id].Result);
@@ -163,7 +163,7 @@ public sealed partial class PlanarFaceEditingTests
             using var a=live.CopySubshape(live.Select(0));using var b=restored.CopySubshape(restored.Select(0));var x=Canonical(a,"live").Split('\n');var y=Canonical(b,"restored").Split('\n');
             return "\nCanonical differences:\n"+string.Join("\n",Enumerable.Range(0,Math.Max(x.Length,y.Length)).Where(i=>x.ElementAtOrDefault(i)!=y.ElementAtOrDefault(i)).Select(i=>$"{i+1}: {x.ElementAtOrDefault(i)} => {y.ElementAtOrDefault(i)}").Take(30));
         }
-        finally{foreach(var face in faces)face.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();}
     }
     private sealed class Fixture:IAsyncDisposable
     {
@@ -182,11 +182,11 @@ public sealed partial class PlanarFaceEditingTests
                 using var box=NativePrimitiveFixtures.CreateBox(10,12,15);Shape shape=box.Clone();
                 try
                 {
-                    for(int i=0;i<bores;i++){using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,blind?11:17);using var tool=cylinder.Translated(bores==1?5:i==0?2.5:7.5,6,blind?5:-1);var next=shape.Cut(tool);shape.Dispose();shape=next;}
-                    if(rotated){var next=shape.Transformed(0,0,0,1,0,0,.37);shape.Dispose();shape=next;}
+                    for(int i=0;i<bores;i++){using var cylinder=NativePrimitiveFixtures.CreateCylinder(2,blind?11:17);using var tool=cylinder.Translated(bores==1?5:i==0?2.5:7.5,6,blind?5:-1);var next=shape.Cut(tool);shape?.Dispose();shape=next;}
+                    if(rotated){var next=shape.Transformed(0,0,0,1,0,0,.37);shape?.Dispose();shape=next;}
                     using var stored=OcctGeometryBridge.StoreShape(shape,f.Assets);await f.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(stored.Geometry),"Source"));
                 }
-                finally{shape.Dispose();}
+                finally{shape?.Dispose();}
             }
             f.Source=f.Session.Snapshot.Features.Values.Single();return f;
         }

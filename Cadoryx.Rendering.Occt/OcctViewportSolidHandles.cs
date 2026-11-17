@@ -43,7 +43,7 @@ public sealed partial class OcctViewport
                     presentation.SetOverlay(true);
                     presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE); // Sphere has no edges; model picking stays intact.
                 }
-                catch{presentation?.Dispose();shape.Dispose();throw;}
+                catch{presentation?.Dispose();shape?.Dispose();throw;}
                 solidHandles.Add((handle,shape,presentation));
             }
             viewer.Redraw();

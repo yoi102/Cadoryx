@@ -188,6 +188,6 @@ public sealed class M6EngineeringReviewTests
     private static double Area(GeometryAssetRef reference,IAssetStore assets)
     {
         using var shape=OcctGeometryBridge.ReadShape(reference,assets);var faces=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
-        try{return faces.Sum(f=>f.InspectProperties(MassPropertyKind.Area).Mass);}finally{foreach(var f in faces)f.Dispose();}
+        try{return faces.Sum(f=>f.InspectProperties(MassPropertyKind.Area).Mass);}finally{foreach(var f in faces)f?.Dispose();}
     }
 }

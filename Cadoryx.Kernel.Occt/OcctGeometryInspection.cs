@@ -27,7 +27,7 @@ public sealed partial class OcctGeometryKernel : IGeometryInspector
                     var counts=shape.GetTopologySummary().UniqueCounts;
                     double area=0;var faces=shape.GetFaces();
                     try{foreach(var face in faces){token.ThrowIfCancellationRequested();area+=Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass);}}
-                    finally{foreach(var face in faces)face.Dispose();}
+                    finally{foreach(var face in faces)face?.Dispose();}
                     // A mixed compound's volume is not a meaningful closed-solid mass property.
                     double? volume=null;Vector3d? center=null;
                     if(counts.SolidCount==1&&item.Geometry.Kind==BodyKind.Solid)
@@ -45,7 +45,7 @@ public sealed partial class OcctGeometryKernel : IGeometryInspector
                 }
                 token.ThrowIfCancellationRequested();return new GeometryInspection(results.ToImmutable(),distance);
             }
-            finally{foreach(var shape in shapes)shape.Dispose();}
+            finally{foreach(var shape in shapes)shape?.Dispose();}
         },token);
     }
     private static Vector3d Point(ModelPoint p)=>new(p.X,p.Y,p.Z);

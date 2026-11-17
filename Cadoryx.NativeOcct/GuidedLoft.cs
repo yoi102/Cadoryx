@@ -40,11 +40,11 @@ public static class GuidedLoft
                 compatibility.Perform();
                 Require(compatibility.IsDone(), "OCCT section compatibility failed.");
             }
-            using var working = options.CorrectCompatibility ? compatibility.Shape() : new NCollection_Sequence_TopoDS_Shape(supplied);
+            using var working = options.CorrectCompatibility ? compatibility.Shape() : new TopTools_SequenceOfShape(supplied);
             for (int index = 1; index <= working.Length(); ++index)
             {
                 using var section = working.Value(index);
-                using var wire = TopoDSFunctions.Wire(section);
+                using var wire = TKBRep.TopoDS_Wire(section);
                 builder.AddWire(wire);
             }
             result.Ready = true;
@@ -77,9 +77,9 @@ public static class GuidedLoft
         return result.Publish(Guid.NewGuid());
     }
 
-    private static NCollection_Sequence_TopoDS_Shape WorkingSections(AuthoringInputCopy graph)
+    private static TopTools_SequenceOfShape WorkingSections(AuthoringInputCopy graph)
     {
-        var working = new NCollection_Sequence_TopoDS_Shape();
+        var working = new TopTools_SequenceOfShape();
         try
         {
             using var builder = new BRep_Builder();
@@ -108,12 +108,12 @@ public static class GuidedLoft
             }
             return working;
         }
-        catch { working.Dispose(); throw; }
+        catch { working?.Dispose(); throw; }
     }
 
     private static void CaptureHistory(BRepOffsetAPI_ThruSections builder,
-        NCollection_DataMap_TopoDS_Shape_NCollection_List_TopoDS_Shape_TopTools_ShapeMapHasher corrected,
-        bool useCompatibility, NCollection_Sequence_TopoDS_Shape working,
+        TopTools_DataMapOfShapeListOfShape corrected,
+        bool useCompatibility, TopTools_SequenceOfShape working,
         AuthoringInputCopy graph, NativeAuthoringResultBuilder result)
     {
         for (int argument = 0; argument < graph.Inputs.Count; ++argument)
@@ -123,24 +123,24 @@ public static class GuidedLoft
             {
                 using var original = topology.FindKey(index);
                 using var candidates = useCompatibility && corrected.IsBound(original)
-                    ? corrected.Find(original) : new NCollection_List_TopoDS_Shape();
+                    ? corrected.Find(original) : new TopTools_ListOfShape();
                 if (!useCompatibility || !corrected.IsBound(original))
                 {
                     using var appended = candidates.Append(original);
                 }
                 bool mapped = false;
-                for (int item = 1; item <= candidates.Size(); ++item)
+                for (int item = 1; item <= candidates.Length(); ++item)
                 {
                     using var candidate = candidates.Value(item);
                     using var generated = builder.Generated(candidate);
                     using var modified = builder.Modified(candidate);
-                    for (int relation = 1; relation <= generated.Size(); ++relation)
+                    for (int relation = 1; relation <= generated.Length(); ++relation)
                     {
                         using var target = generated.Value(relation);
                         result.Add(target, AuthoringHistoryKind.Generated, argument, index - 1, original.ShapeType(), original);
                         mapped = true;
                     }
-                    for (int relation = 1; relation <= modified.Size(); ++relation)
+                    for (int relation = 1; relation <= modified.Length(); ++relation)
                     {
                         using var target = modified.Value(relation);
                         result.Add(target, AuthoringHistoryKind.Modified, argument, index - 1, original.ShapeType(), original);

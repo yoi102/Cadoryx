@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct;
 using Cadoryx.NativeFixtures;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -56,7 +57,7 @@ public sealed class ViewportPointMeasurementTests
                 Assert.True(Math.Min(Math.Abs(inLocal.Y),Math.Abs(inLocal.Y-10))<1e-9);
             }
         }
-        finally{foreach(var vertex in vertices)vertex.Dispose();}
+        finally{foreach(var vertex in vertices)vertex?.Dispose();}
     }
     [Fact] public async Task PointPickSequenceClearsOnExitAndRejectsDegenerateAngleWithoutLosingEarlierPicks()
     {
@@ -84,7 +85,7 @@ public sealed class ViewportPointMeasurementTests
         {
             var parts=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);
             try{Assert.Empty(parts);}
-            finally{foreach(var part in parts)part.Dispose();}
+            finally{foreach(var part in parts)part?.Dispose();}
         }
     }
     [Fact] public async Task SceneChangeEndsPointCaptureAndClearsOldResult()
@@ -119,6 +120,6 @@ public sealed class ViewportPointMeasurementTests
             for(int i=1;i<=count;i++){using var p=algorithm.Pnt(i);points[i-1]=new(p.X(),p.Y(),p.Z());}
             return(true,points);
         }
-        finally{algorithm.Dispose();}
+        finally{algorithm?.Dispose();}
     }
 }

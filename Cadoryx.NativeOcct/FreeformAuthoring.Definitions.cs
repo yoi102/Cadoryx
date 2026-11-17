@@ -14,15 +14,15 @@ public static partial class FreeformAuthoring
         var result = builder.Edge();
         if (definition.ParameterRange is not { } range) return result;
         try { return SegmentCurve(result, range); }
-        finally { result.Dispose(); }
+        finally { result?.Dispose(); }
     }
 
-    private static Handle_Geom_Curve BuildCurve(FreeformCurveDefinition definition)
+    private static Geom_Curve BuildCurve(FreeformCurveDefinition definition)
     {
         var points = definition.CopyPoles();
         var values = definition.CopyWeights();
-        using var poles = new NCollection_Array1_gp_Pnt(1, points.Length);
-        using var weights = new NCollection_Array1_double(1, points.Length);
+        using var poles = new TColgp_Array1OfPnt(1, points.Length);
+        using var weights = new TColStd_Array1OfReal(1, points.Length);
         for (int index = 0; index < points.Length; ++index)
         {
             using var point = new gp_Pnt(points[index].X, points[index].Y, points[index].Z);
@@ -32,16 +32,16 @@ public static partial class FreeformAuthoring
         if (definition.Kind == FreeformGeometryKind.Bezier)
         {
             using var bezier = values.Length == 0
-                ? Handle_Geom_BezierCurve.Create(poles)
-                : Handle_Geom_BezierCurve.Create(poles, weights);
-            return bezier.AsGeom_Curve();
+                ? new Geom_BezierCurve(poles)
+                : new Geom_BezierCurve(poles, weights);
+            return bezier;
         }
         using var knots = CopyNative(definition.CopyKnots());
         using var multiplicities = CopyNative(definition.CopyMultiplicities());
         using var spline = values.Length == 0
-            ? Handle_Geom_BSplineCurve.Create(poles, knots, multiplicities, definition.Degree, definition.Periodic)
-            : Handle_Geom_BSplineCurve.Create(poles, weights, knots, multiplicities, definition.Degree, definition.Periodic);
-        return spline.AsGeom_Curve();
+            ? new Geom_BSplineCurve(poles, knots, multiplicities, definition.Degree, definition.Periodic)
+            : new Geom_BSplineCurve(poles, weights, knots, multiplicities, definition.Degree, definition.Periodic);
+        return spline;
     }
 
     public static TopoDS_Shape SegmentCurve(TopoDS_Shape edge, ParameterRange range)
@@ -59,19 +59,19 @@ public static partial class FreeformAuthoring
     private static TopoDS_Shape EditCurve(TopoDS_Shape edge, int operation, int degree, double firstParameter, double lastParameter)
     {
         NativeTopology.RequireShape(edge);
-        using var nativeEdge = TopoDSFunctions.Edge(edge);
+        using var nativeEdge = TKBRep.TopoDS_Edge(edge);
         double first = 0, last = 0;
         using var source = BRep_Tool.Curve(nativeEdge, ref first, ref last);
         if (source.IsNull())
             throw new InvalidOperationException("The edge has no usable 3D curve.");
-        using var trimmed = Handle_Geom_TrimmedCurve.DownCast(source);
-        using var basis = trimmed.IsNull() ? source.Share() : trimmed.BasisCurve();
-        using var sourceBezier = Handle_Geom_BezierCurve.DownCast(basis);
-        using var sourceSpline = Handle_Geom_BSplineCurve.DownCast(basis);
+        var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(source);
+        using var basis = trimmed.IsNull() ? source : trimmed.BasisCurve();
+        var sourceBezier = OcctHandles.DownCast<Geom_BezierCurve>(basis);
+        var sourceSpline = OcctHandles.DownCast<Geom_BSplineCurve>(basis);
         if (!sourceBezier.IsNull())
         {
             // D155 owns a new object created by the original native copy constructor.
-            using var bezier = Handle_Geom_BezierCurve.Create(sourceBezier);
+            using var bezier = new Geom_BezierCurve(sourceBezier);
             switch (operation)
             {
                 case 1:
@@ -82,13 +82,13 @@ public static partial class FreeformAuthoring
                 case 3: bezier.Segment(firstParameter, lastParameter); break;
                 default: throw new ArgumentOutOfRangeException(nameof(operation));
             }
-            using var curve = bezier.AsGeom_Curve();
+            using var curve = bezier;
             return BuildEditedEdge(curve);
         }
         if (sourceSpline.IsNull())
             throw new ArgumentException("Curve editing requires a Bezier or B-spline basis.", nameof(edge));
         // D155 owns a new object created by the original native copy constructor.
-        using var spline = Handle_Geom_BSplineCurve.Create(sourceSpline);
+        using var spline = new Geom_BSplineCurve(sourceSpline);
         switch (operation)
         {
             case 1:
@@ -99,11 +99,11 @@ public static partial class FreeformAuthoring
             case 3: spline.Segment(firstParameter, lastParameter); break;
             default: throw new ArgumentOutOfRangeException(nameof(operation));
         }
-        using var edited = spline.AsGeom_Curve();
+        using var edited = spline;
         return BuildEditedEdge(edited);
     }
 
-    private static TopoDS_Shape BuildEditedEdge(Handle_Geom_Curve curve)
+    private static TopoDS_Shape BuildEditedEdge(Geom_Curve curve)
     {
         using var builder = new BRepBuilderAPI_MakeEdge(curve);
         if (!builder.IsDone())
@@ -126,12 +126,12 @@ public static partial class FreeformAuthoring
         return builder.Face();
     }
 
-    private static Handle_Geom_Surface BuildSurface(FreeformSurfaceDefinition definition)
+    private static Geom_Surface BuildSurface(FreeformSurfaceDefinition definition)
     {
         var points = definition.CopyPoles();
         var values = definition.CopyWeights();
-        using var poles = new NCollection_Array2_gp_Pnt(1, definition.UPoleCount, 1, definition.VPoleCount);
-        using var weights = new NCollection_Array2_double(1, definition.UPoleCount, 1, definition.VPoleCount);
+        using var poles = new TColgp_Array2OfPnt(1, definition.UPoleCount, 1, definition.VPoleCount);
+        using var weights = new TColStd_Array2OfReal(1, definition.UPoleCount, 1, definition.VPoleCount);
         for (int u = 0; u < definition.UPoleCount; ++u)
         for (int v = 0; v < definition.VPoleCount; ++v)
         {
@@ -143,41 +143,41 @@ public static partial class FreeformAuthoring
         if (definition.Kind == FreeformGeometryKind.Bezier)
         {
             using var bezier = values.Length == 0
-                ? Handle_Geom_BezierSurface.Create(poles)
-                : Handle_Geom_BezierSurface.Create(poles, weights);
-            return bezier.AsGeom_Surface();
+                ? new Geom_BezierSurface(poles)
+                : new Geom_BezierSurface(poles, weights);
+            return bezier;
         }
         using var uKnots = CopyNative(definition.CopyUKnots());
         using var vKnots = CopyNative(definition.CopyVKnots());
         using var uMultiplicities = CopyNative(definition.CopyUMultiplicities());
         using var vMultiplicities = CopyNative(definition.CopyVMultiplicities());
         using var spline = values.Length == 0
-            ? Handle_Geom_BSplineSurface.Create(poles, uKnots, vKnots, uMultiplicities, vMultiplicities,
+            ? new Geom_BSplineSurface(poles, uKnots, vKnots, uMultiplicities, vMultiplicities,
                 definition.UDegree, definition.VDegree, definition.UPeriodic, definition.VPeriodic)
-            : Handle_Geom_BSplineSurface.Create(poles, weights, uKnots, vKnots, uMultiplicities, vMultiplicities,
+            : new Geom_BSplineSurface(poles, weights, uKnots, vKnots, uMultiplicities, vMultiplicities,
                 definition.UDegree, definition.VDegree, definition.UPeriodic, definition.VPeriodic);
-        return spline.AsGeom_Surface();
+        return spline;
     }
 
-    private static NCollection_Array1_double CopyNative(double[] values)
+    private static TColStd_Array1OfReal CopyNative(double[] values)
     {
-        var result = new NCollection_Array1_double(1, values.Length);
+        var result = new TColStd_Array1OfReal(1, values.Length);
         try
         {
             for (int index = 0; index < values.Length; ++index) result.SetValue(index + 1, values[index]);
             return result;
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 
-    private static NCollection_Array1_int CopyNative(int[] values)
+    private static TColStd_Array1OfInteger CopyNative(int[] values)
     {
-        var result = new NCollection_Array1_int(1, values.Length);
+        var result = new TColStd_Array1OfInteger(1, values.Length);
         try
         {
             for (int index = 0; index < values.Length; ++index) result.SetValue(index + 1, values[index]);
             return result;
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 }

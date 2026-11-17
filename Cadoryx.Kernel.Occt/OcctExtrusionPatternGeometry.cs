@@ -21,13 +21,13 @@ public sealed partial class OcctGeometryKernel
                 using var operation=EvaluateExtrusion(recipe.Template,assets,token,localTarget);
                 using var localResult=OcctGeometryBridge.ReadShape(operation.Geometry,assets);
                 using var transform=ExtrusionCopyTransform(layout,i,false);var next=localResult.Transformed(transform);
-                current.Dispose();current=next;
+                current?.Dispose();current=next;
             }
             token.ThrowIfCancellationRequested();using var stored=OcctGeometryBridge.StoreShape(current,assets);
             return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED",
                 "Extrusion operations are replayed sequentially in authored local coordinates. No original-to-final topology map is composed; select final topology explicitly.")]);
         }
-        finally{current.Dispose();}
+        finally{current?.Dispose();}
     }
     private static global::OCCT.gp_Trsf ExtrusionCopyTransform(RepetitionRecipe layout,int index,bool inverse)
     {

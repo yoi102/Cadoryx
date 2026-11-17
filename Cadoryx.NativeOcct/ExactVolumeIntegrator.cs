@@ -35,7 +35,7 @@ internal static partial class ExactVolumeIntegrator
             }
             return Finish(total, origin, scale, volumeScale, inertiaScale, relativeTolerance);
         }
-        finally { foreach (var face in faces) face.Dispose(); }
+        finally { foreach (var face in faces) face?.Dispose(); }
     }
 
     private static List<TopoDS_Face> ClosedShellFaces(TopoDS_Shape shape)
@@ -55,8 +55,8 @@ internal static partial class ExactVolumeIntegrator
                         using var current = members.Current();
                         if (current.Orientation() is TopAbs_Orientation.TopAbs_FORWARD or TopAbs_Orientation.TopAbs_REVERSED)
                         {
-                            var face = TopoDSFunctions.Face(current);
-                            try { faces.Add(face); } catch { face.Dispose(); throw; }
+                            var face = TKBRep.TopoDS_Face(current);
+                            try { faces.Add(face); } catch { face?.Dispose(); throw; }
                         }
                         members.Next();
                     }
@@ -65,7 +65,7 @@ internal static partial class ExactVolumeIntegrator
             }
             return faces;
         }
-        catch { foreach (var face in faces) face.Dispose(); throw; }
+        catch { foreach (var face in faces) face?.Dispose(); throw; }
     }
 
     private static ModelPoint ReferencePoint(TopoDS_Shape shape, ModelPoint fallback)
@@ -76,7 +76,7 @@ internal static partial class ExactVolumeIntegrator
         while (vertices.More())
         {
             using var current = vertices.Current();
-            using var vertex = TopoDSFunctions.Vertex(current);
+            using var vertex = TKBRep.TopoDS_Vertex(current);
             using var point = BRep_Tool.Pnt(vertex);
             x += point.X(); y += point.Y(); z += point.Z(); ++count;
             vertices.Next();
@@ -102,16 +102,16 @@ internal static partial class ExactVolumeIntegrator
         using var shift = new gp_Trsf();
         shift.SetTranslation(shiftVector);
         using var shifted = support.Transformed(shift);
-        using var localSupport = Handle_Geom_Surface.DownCast(shifted);
-        using var localSurface = Handle_GeomAdaptor_Surface.Create(localSupport);
+        var localSupport = OcctHandles.DownCast<Geom_Surface>(shifted);
+        using var localSurface = new GeomAdaptor_Surface(localSupport);
         using var linearTransform = new gp_Trsf(transform);
         using var zero = new gp_Vec(0, 0, 0);
         linearTransform.SetTranslationPart(zero);
         double umin = 0, umax = 0, vmin = 0, vmax = 0;
         surface.Bounds(ref umin, ref umax, ref vmin, ref vmax);
-        using var basis = Handle_BRepAdaptor_Surface.Create(face, true);
-        using var adaptorU = new NCollection_Array1_double(1, basis.NbUIntervals(GeomAbs_Shape.GeomAbs_CN) + 1);
-        using var adaptorV = new NCollection_Array1_double(1, basis.NbVIntervals(GeomAbs_Shape.GeomAbs_CN) + 1);
+        using var basis = new BRepAdaptor_Surface(face, true);
+        using var adaptorU = new TColStd_Array1OfReal(1, basis.NbUIntervals(GeomAbs_Shape.GeomAbs_CN) + 1);
+        using var adaptorV = new TColStd_Array1OfReal(1, basis.NbVIntervals(GeomAbs_Shape.GeomAbs_CN) + 1);
         basis.UIntervals(adaptorU, GeomAbs_Shape.GeomAbs_CN);
         basis.VIntervals(adaptorV, GeomAbs_Shape.GeomAbs_CN);
         var uKnots = CopyValues(adaptorU);
@@ -191,7 +191,7 @@ internal static partial class ExactVolumeIntegrator
                 }
             }
         }
-        finally { foreach (var edge in edges) edge.Dispose(); }
+        finally { foreach (var edge in edges) edge?.Dispose(); }
     }
 
     private static List<TopoDS_Edge> BoundaryEdges(TopoDS_Face face)
@@ -204,12 +204,12 @@ internal static partial class ExactVolumeIntegrator
             while (domain.More())
             {
                 var edge = domain.Value();
-                try { result.Add(edge); } catch { edge.Dispose(); throw; }
+                try { result.Add(edge); } catch { edge?.Dispose(); throw; }
                 domain.Next();
             }
             return result;
         }
-        catch { foreach (var edge in result) edge.Dispose(); throw; }
+        catch { foreach (var edge in result) edge?.Dispose(); throw; }
     }
 
     private static void AppendBoundaryKnots(TopoDS_Edge edge, TopoDS_Face face, double first, double last,
@@ -218,21 +218,21 @@ internal static partial class ExactVolumeIntegrator
         double curveFirst = 0, curveLast = 0;
         using var original = OriginalPcurve(edge, face, ref curveFirst, ref curveLast);
         if (original.IsNull()) throw new InvalidOperationException("Moment inspection needs the original pcurve spans.");
-        using var pcurve = edge.Orientation() == TopAbs_Orientation.TopAbs_REVERSED ? original.Reversed() : new Handle_Geom2d_Curve(original);
-        using var curve = Handle_Geom2dAdaptor_Curve.Create(pcurve, first, last);
-        using var exact = new NCollection_Array1_double(1, curve.NbIntervals(GeomAbs_Shape.GeomAbs_CN) + 1);
+        using var pcurve = edge.Orientation() == TopAbs_Orientation.TopAbs_REVERSED ? original.Reversed() : OcctHandles.Share<Geom2d_Curve>(original);
+        using var curve = new Geom2dAdaptor_Curve(pcurve, first, last);
+        using var exact = new TColStd_Array1OfReal(1, curve.NbIntervals(GeomAbs_Shape.GeomAbs_CN) + 1);
         curve.Intervals(exact, GeomAbs_Shape.GeomAbs_CN);
         boundaryKnots.AddRange(CopyValues(exact));
         AppendBasisKnots(pcurve, first, last, boundaryKnots);
 
         void Crossings(double x, double y, double dx, double dy)
         {
-            using var trim = Handle_Geom2d_TrimmedCurve.Create(pcurve, first, last, true, false);
+            using var trim = new Geom2d_TrimmedCurve(pcurve, first, last, true, false);
             using var position = new gp_Pnt2d(x, y);
             using var direction = new gp_Dir2d(dx, dy);
-            using var iso = Handle_Geom2d_Line.Create(position, direction);
-            using var trimCurve = trim.AsGeom2d_Curve();
-            using var isoCurve = iso.AsGeom2d_Curve();
+            using var iso = new Geom2d_Line(position, direction);
+            using var trimCurve = trim;
+            using var isoCurve = iso;
             using var crossings = new Geom2dAPI_InterCurveCurve(trimCurve, isoCurve, 1e-12);
             using var intersector = crossings.Intersector();
             if (!intersector.IsDone()) throw new InvalidOperationException("Moment inspection could not locate original domain crossings.");

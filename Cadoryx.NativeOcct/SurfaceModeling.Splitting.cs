@@ -16,7 +16,7 @@ public static partial class SurfaceModeling
             return new(result, new(tools.Count, result.CountSubShapes(TopAbs_ShapeEnum.TopAbs_FACE),
                 NativeBrep.IsValid(result), sourceArea, result.InspectProperties(MassPropertyKind.Area).Mass));
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 
     public static TopoDS_Shape SplitFace(TopoDS_Shape face, IReadOnlyList<TopoDS_Shape> tools)
@@ -26,7 +26,7 @@ public static partial class SurfaceModeling
         if (tools.Count is < 1 or > 10000)
             throw new ArgumentException("Face splitting requires edge or wire tools.", nameof(tools));
         using var copied = CopySurfaceTopology(data.Face);
-        using var target = TopoDSFunctions.Face(copied);
+        using var target = TKBRep.TopoDS_Face(copied);
         using var splitter = new BRepFeat_SplitShape(target);
         foreach (var input in tools)
         {
@@ -36,7 +36,7 @@ public static partial class SurfaceModeling
             while (explorer.More())
             {
                 using var member = explorer.Current();
-                using var edge = TopoDSFunctions.Edge(member);
+                using var edge = TKBRep.TopoDS_Edge(member);
                 double first = 0, last = 0;
                 using var pcurve = BRep_Tool.CurveOnSurface(edge, target, ref first, ref last);
                 if (pcurve.IsNull())
@@ -45,12 +45,12 @@ public static partial class SurfaceModeling
             }
             if (tool.ShapeType() == TopAbs_ShapeEnum.TopAbs_EDGE)
             {
-                using var edge = TopoDSFunctions.Edge(tool);
+                using var edge = TKBRep.TopoDS_Edge(tool);
                 splitter.Add(edge, target);
             }
             else if (tool.ShapeType() == TopAbs_ShapeEnum.TopAbs_WIRE)
             {
-                using var wire = TopoDSFunctions.Wire(tool);
+                using var wire = TKBRep.TopoDS_Wire(tool);
                 splitter.Add(wire, target);
             }
             else throw new ArgumentException("A split tool must be an edge or wire.", nameof(tools));
@@ -64,6 +64,6 @@ public static partial class SurfaceModeling
             if (result.IsNull()) throw new InvalidOperationException("The surface operation returned null topology.");
             return result;
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 }

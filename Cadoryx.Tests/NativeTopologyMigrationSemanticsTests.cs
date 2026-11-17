@@ -17,7 +17,7 @@ public sealed class NativeTopologyMigrationSemanticsTests
         {
             foreach (var wire in wires)
             {
-                using var typedWire = global::OCCT.TopoDSFunctions.Wire(wire);
+                using var typedWire = global::OCCT.TKBRep.TopoDS_Wire(wire);
                 using var native = new global::OCCT.BRepBuilderAPI_MakeFace(typedWire, false);
                 using var planeOnly = new global::OCCT.BRepBuilderAPI_MakeFace(typedWire, true);
                 if (!native.IsDone() || planeOnly.IsDone()) continue;
@@ -36,7 +36,7 @@ public sealed class NativeTopologyMigrationSemanticsTests
         }
         finally
         {
-            foreach (var wire in wires) wire.Dispose();
+            foreach (var wire in wires) wire?.Dispose();
         }
     }
 }

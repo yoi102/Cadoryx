@@ -24,7 +24,7 @@ public sealed class NativeConstructionSemanticsTests
         using var first=NativeConstructionFixtures.CreateCompound([box]);
         using var second=NativeConstructionFixtures.CreateCompound([box]);
         using var combined=NativeConstructionFixtures.CreateCompound([first,second]);
-        var before=combined.GetTopologySummary();box.Dispose();first.Dispose();second.Dispose();
+        var before=combined.GetTopologySummary();box?.Dispose();first?.Dispose();second?.Dispose();
         var after=combined.GetTopologySummary();Assert.Equal(before,after);
         Assert.Equal(1,after.UniqueCounts.SolidCount);Assert.Equal(2,after.OccurrenceCounts.SolidCount);
     }
@@ -46,7 +46,7 @@ public sealed class NativeConstructionSemanticsTests
         using var lower=CircleWire(0);using var upper=CircleWire(5);
         using var solid=NativeConstructionFixtures.CreateLoft([lower,upper],true,true);
         using var shell=NativeConstructionFixtures.CreateLoft([lower,upper],false,true);
-        lower.Dispose();upper.Dispose();Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,solid.ShapeType());Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL,shell.ShapeType());
+        lower?.Dispose();upper?.Dispose();Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,solid.ShapeType());Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL,shell.ShapeType());
         Assert.InRange(solid.GetBoundingBox().SizeZ,4.99999,5.00001);
         Assert.InRange(shell.GetBoundingBox().SizeZ,4.99999,5.00001);
     }
@@ -71,7 +71,7 @@ public sealed class NativeConstructionSemanticsTests
         using var fixture=NativeConstructionFixtures.CreatePipe(spine,profile);
         using var maker=new global::OCCT.BRepOffsetAPI_MakePipe(spine,profile,global::OCCT.GeomFill_Trihedron.GeomFill_IsCorrectedFrenet,false);
         Assert.True(maker.IsDone());using var first=maker.FirstShape();using var last=maker.LastShape();
-        maker.Dispose();spine.Dispose();profile.Dispose();Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,fixture.ShapeType());
+        maker?.Dispose();spine?.Dispose();profile?.Dispose();Assert.Equal(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,fixture.ShapeType());
         Assert.InRange(first.GetBoundingBox().Minimum.Z,-1e-5,1e-5);Assert.InRange(last.GetBoundingBox().Minimum.Z,4.99999,5.00001);
     }
 
@@ -82,11 +82,11 @@ public sealed class NativeConstructionSemanticsTests
         try
         {
             using var result=NativeConstructionFixtures.Sew(faces);
-            foreach(var face in faces)face.Dispose();box.Dispose();
+            foreach(var face in faces)face?.Dispose();box?.Dispose();
             Assert.Equal(6,result.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE));var b=result.GetBoundingBox();
             Assert.InRange(b.SizeX,1.99999,2.00001);Assert.InRange(b.SizeY,2.99999,3.00001);Assert.InRange(b.SizeZ,3.99999,4.00001);
         }
-        finally{foreach(var face in faces)face.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();}
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class NativeConstructionSemanticsTests
     {
         using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(1e-6,true,true,true,false);using var before=sewing.SewedShape();
         Assert.True(before.IsNull());using var progress=new global::OCCT.Message_ProgressRange();sewing.Perform(progress);
-        using var after=sewing.SewedShape();sewing.Dispose();Assert.True(before.IsNull());Assert.True(after.IsNull());
+        using var after=sewing.SewedShape();sewing?.Dispose();Assert.True(before.IsNull());Assert.True(after.IsNull());
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class NativeConstructionSemanticsTests
         {
             using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(1e-6,true,true,true,false);using var gate=new Barrier(2);
             var task=Task.Run(()=>{gate.SignalAndWait();try{using var result=sewing.SewedShape();Assert.True(result.IsNull());}catch(ObjectDisposedException){}});
-            gate.SignalAndWait();sewing.Dispose();await task;
+            gate.SignalAndWait();sewing?.Dispose();await task;
         }
     }
 }

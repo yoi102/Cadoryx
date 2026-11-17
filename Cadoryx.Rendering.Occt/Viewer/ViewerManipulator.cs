@@ -13,17 +13,17 @@ public sealed class ViewerManipulator : IDisposable
         (ViewerManipulatorModes.TranslationPlane, ViewerManipulatorMode.TranslationPlane)
     ];
 
-    private readonly Handle_AIS_Manipulator native;
-    private readonly Handle_AIS_InteractiveObject interactive;
+    private readonly AIS_Manipulator native;
+    private readonly AIS_InteractiveObject interactive;
     private bool activationOnDetection, zoomPersistence, hasActiveTransformation;
     private int enabledModes;
     private double size, gap;
     private gp_Trsf? startTransformation;
 
-    private ViewerManipulator(NativeViewer viewer, ViewerPresentation presentation, Handle_AIS_Manipulator native)
+    private ViewerManipulator(NativeViewer viewer, ViewerPresentation presentation, AIS_Manipulator native)
     {
         Viewer = viewer; Presentation = presentation; this.native = native;
-        interactive = native.AsAIS_InteractiveObject();
+        interactive = native;
     }
 
     internal NativeViewer Viewer { get; }
@@ -33,14 +33,14 @@ public sealed class ViewerManipulator : IDisposable
 
     internal static ViewerManipulator Attach(NativeViewer viewer, ViewerPresentation presentation, bool adjustPosition, bool adjustSize)
     {
-        var native = Handle_AIS_Manipulator.Create();
+        var native = new AIS_Manipulator();
         ViewerManipulator? result = null;
         try
         {
-            using var options = new AIS_Manipulator_OptionsForAttach();
-            options.SetField_AdjustPosition(adjustPosition);
-            options.SetField_AdjustSize(adjustSize);
-            options.SetField_EnableModes(false);
+            using var options = new AIS_Manipulator.OptionsForAttach();
+            options.AdjustPosition = adjustPosition;
+            options.AdjustSize = adjustSize;
+            options.EnableModes = false;
             native.Attach(presentation.Interactive, options);
             result = new ViewerManipulator(viewer, presentation, native);
             viewer.Context.SetZLayer(result.interactive, NativeViewer.ZLayerTopmost);
@@ -50,7 +50,7 @@ public sealed class ViewerManipulator : IDisposable
         {
             if (native.IsAttached()) native.Detach();
             result?.interactive.Dispose();
-            native.Dispose();
+            native?.Dispose();
             throw;
         }
     }
@@ -103,7 +103,7 @@ public sealed class ViewerManipulator : IDisposable
         if (!double.IsFinite(size) || size <= 0 || size > 1_000_000 || !double.IsFinite(gap) || gap < 0 || gap > size || !Enum.IsDefined(skin))
             throw new ArgumentOutOfRangeException(nameof(size));
         Ensure();
-        var nativeSkin = (AIS_Manipulator_ManipulatorSkin)(int)skin;
+        var nativeSkin = (AIS_Manipulator.ManipulatorSkin)(int)skin;
         bool reattach = native.IsAttached() && native.SkinMode() != nativeSkin;
         if (reattach) native.Detach();
         native.SetSkinMode(nativeSkin);
@@ -115,8 +115,8 @@ public sealed class ViewerManipulator : IDisposable
 
     private void Reattach()
     {
-        using var options = new AIS_Manipulator_OptionsForAttach();
-        options.SetField_AdjustPosition(false); options.SetField_AdjustSize(false); options.SetField_EnableModes(false);
+        using var options = new AIS_Manipulator.OptionsForAttach();
+        options.AdjustPosition = false; options.AdjustSize = false; options.EnableModes = false;
         native.Attach(Presentation.Interactive, options);
         native.SetModeActivationOnDetection(activationOnDetection);
         native.SetZoomPersistence(zoomPersistence);
@@ -183,8 +183,8 @@ public sealed class ViewerManipulator : IDisposable
         {
             Viewer.ForgetManipulator(this);
             startTransformation?.Dispose();
-            interactive.Dispose();
-            native.Dispose();
+            interactive?.Dispose();
+            native?.Dispose();
         }
     }
 }

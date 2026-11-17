@@ -27,7 +27,7 @@ public sealed class M6SectionInterferenceTests
         Assert.Equal(BodyKind.Wire,result.Geometry.Kind);using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);
         var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         try{Assert.Equal(4,edges.Length);Assert.Equal(length,edges.Sum(e=>e.InspectLengthProperties().Mass),6);}
-        finally{foreach(var edge in edges)edge.Dispose();}
+        finally{foreach(var edge in edges)edge?.Dispose();}
     }
     [Fact] public async Task ObliqueSectionOfRotatedBodyUsesPlaneNormal()
     {
@@ -37,7 +37,7 @@ public sealed class M6SectionInterferenceTests
         using var result=await kernel.SectionAsync([Instance(box.Geometry,new(Vector3d.Zero,rotation))],new(normal,5),assets);
         using var shape=OcctGeometryBridge.ReadShape(result.Geometry,assets);var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         try{Assert.Equal(40,edges.Sum(e=>e.InspectLengthProperties().Mass),6);}
-        finally{foreach(var edge in edges)edge.Dispose();}
+        finally{foreach(var edge in edges)edge?.Dispose();}
     }
     [Theory] [InlineData("step")] [InlineData("iges")]
     public async Task SectionCommandIsOneUndoableIndependentPartAndRoundTrips(string extension)

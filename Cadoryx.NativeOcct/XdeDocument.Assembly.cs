@@ -18,7 +18,7 @@ public sealed partial class XdeDocument
         }
         catch
         {
-            foreach (var occurrence in results) occurrence.Dispose();
+            foreach (var occurrence in results) occurrence?.Dispose();
             throw;
         }
 
@@ -35,7 +35,7 @@ public sealed partial class XdeDocument
                     referred = label.ReferredShape;
                     results.Add(new(label, referred, path, worldLocation));
                 }
-                catch { worldLocation.Dispose(); throw; }
+                catch { worldLocation?.Dispose(); throw; }
                 if (!recursive || !referred.IsAssembly) continue;
                 if (!activeAssemblies.Add(referred.Entry))
                     throw new InvalidOperationException("The XDE assembly graph contains a component cycle.");
@@ -51,7 +51,7 @@ public sealed partial class XdeDocument
         NativeTopology.RequireShape(shape);
         RequireCommand();
         using var label = Resolve(definition.Entry);
-        if (Handle_XCAFDoc_ShapeTool.IsReference(label))
+        if (XCAFDoc_ShapeTool.IsReference(label))
             throw new ArgumentException("A component occurrence cannot own a replacement definition shape.", nameof(definition));
         using var tool = ShapeTool();
         tool.SetShape(label, shape);
@@ -77,7 +77,7 @@ public sealed partial class XdeDocument
         EnsureOwns(occurrence);
         RequireCommand();
         using var label = Resolve(occurrence.Entry);
-        if (!Handle_XCAFDoc_ShapeTool.IsComponent(label))
+        if (!XCAFDoc_ShapeTool.IsComponent(label))
             throw new ArgumentException("The XDE label is not a component occurrence.", nameof(occurrence));
         using var tool = ShapeTool();
         tool.RemoveComponent(label);
@@ -87,12 +87,12 @@ public sealed partial class XdeDocument
     internal string? GetComment(string entry)
     {
         using var label = Resolve(entry);
-        using var id = Handle_TDataStd_Comment.GetID();
-        using var found = new Handle_TDF_Attribute();
-        if (!label.FindAttribute(id, found)) return null;
-        using var comment = Handle_TDataStd_Comment.DownCast(found);
+        using var id = TDataStd_Comment.GetID();
+        TDF_Attribute found = null;
+        if (!label.FindAttribute(id, ref found)) return null;
+        var comment = OcctHandles.DownCast<TDataStd_Comment>(found);
         using var text = comment.Get();
-        return text.ToUtf8();
+        return text.ToString();
     }
 
     internal void SetComment(string entry, string? value)
@@ -101,13 +101,13 @@ public sealed partial class XdeDocument
         using var label = Resolve(entry);
         if (value is null)
         {
-            using var id = Handle_TDataStd_Comment.GetID();
+            using var id = TDataStd_Comment.GetID();
             label.ForgetAttribute(id);
         }
         else
         {
-            using var text = TCollection_ExtendedString.FromUtf8(value);
-            using var comment = Handle_TDataStd_Comment.Set(label, text);
+            using var text = new TCollection_ExtendedString(value, true);
+            using var comment = TDataStd_Comment.Set(label, text);
         }
     }
 }

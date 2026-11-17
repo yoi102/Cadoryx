@@ -111,7 +111,7 @@ public sealed partial class OcctGeometryKernel
                     throw RegionOffsetRejected(phase,i,j,"Region boundaries touch, intersect or lack native separation at the unchanged tolerance.");
             }
         }
-        finally{foreach(var wire in wires)wire.Dispose();}
+        finally{foreach(var wire in wires)wire?.Dispose();}
     }
     private static CadValidationException RegionOffsetRejected(string phase,int first,int second,string message)
     {

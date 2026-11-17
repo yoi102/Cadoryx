@@ -25,5 +25,5 @@ public sealed class XdeOccurrence : IDisposable
         using var shape = ReferredLabel.Shape;
         return shape.Located(worldLocation, false);
     }
-    public void Dispose() => worldLocation.Dispose();
+    public void Dispose() => worldLocation?.Dispose();
 }

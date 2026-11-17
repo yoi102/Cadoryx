@@ -21,8 +21,8 @@ internal sealed partial class PeriodicDistanceQuery
     private sealed class InteriorSupport : IDisposable
     {
         private readonly TopoDS_Shape _shape;
-        private Handle_Geom_Curve? _curve;
-        private Handle_Geom_Surface? _surface;
+        private Geom_Curve? _curve;
+        private Geom_Surface? _surface;
         internal int Dimensions { get; }
         internal bool Periodic { get; }
         private DistanceParameters _lower, _upper;
@@ -34,7 +34,7 @@ internal sealed partial class PeriodicDistanceQuery
             {
                 if (_shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_EDGE)
                 {
-                    using var edge = TopoDSFunctions.Edge(_shape);
+                    using var edge = TKBRep.TopoDS_Edge(_shape);
                     _curve = BRep_Tool.Curve(edge, ref _lower.U, ref _upper.U);
                     if (_curve.IsNull()) return;
                     using var basis = UnwrapCurve(_curve, "Periodic interior curve trim depth exceeded.");
@@ -42,7 +42,7 @@ internal sealed partial class PeriodicDistanceQuery
                 }
                 else if (_shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_FACE)
                 {
-                    using var face = TopoDSFunctions.Face(_shape);
+                    using var face = TKBRep.TopoDS_Face(_shape);
                     _surface = BRep_Tool.Surface(face);
                     if (_surface.IsNull()) return;
                     BRepTools.UVBounds(face, ref _lower.U, ref _upper.U, ref _lower.V, ref _upper.V);
@@ -61,7 +61,7 @@ internal sealed partial class PeriodicDistanceQuery
                     || parameters[i] <= _lower[i] || parameters[i] >= _upper[i]) return false;
             if (Dimensions == 2)
             {
-                using var face = TopoDSFunctions.Face(_shape);
+                using var face = TKBRep.TopoDS_Face(_shape);
                 using var uv = new gp_Pnt2d(parameters.U, parameters.V);
                 using var classifier = new BRepClass_FaceClassifier(face, uv, Precision.PConfusion());
                 if (classifier.State() != TopAbs_State.TopAbs_IN) return false;
@@ -87,22 +87,22 @@ internal sealed partial class PeriodicDistanceQuery
             return new(Point(point), JetVector.Copy(d0), JetVector.Copy(d1), JetVector.Copy(dd00), mixed, mixed, JetVector.Copy(dd11));
         }
 
-        private static Handle_Geom_Surface UnwrapSurface(Handle_Geom_Surface source)
+        private static Geom_Surface UnwrapSurface(Geom_Surface source)
         {
-            var basis = new Handle_Geom_Surface(source);
+            var basis = OcctHandles.Share<Geom_Surface>(source);
             try
             {
                 for (int depth = 0; ; ++depth)
                 {
-                    using var trim = Handle_Geom_RectangularTrimmedSurface.DownCast(basis);
+                    var trim = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(basis);
                     if (trim.IsNull()) break;
                     if (depth >= 64) throw new DistanceDomainException("Periodic interior surface trim depth exceeded.");
-                    var next = trim.BasisSurface(); basis.Dispose(); basis = next;
+                    var next = trim.BasisSurface(); basis?.Dispose(); basis = next;
                 }
                 return basis;
             }
-            catch { basis.Dispose(); throw; }
+            catch { basis?.Dispose(); throw; }
         }
-        public void Dispose() { _curve?.Dispose(); _surface?.Dispose(); _shape.Dispose(); }
+        public void Dispose() { _curve?.Dispose(); _surface?.Dispose(); _shape?.Dispose(); }
     }
 }

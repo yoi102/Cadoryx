@@ -160,7 +160,7 @@ internal static class FiniteSurfaceExtrusionSmokeRunner
     {
         var feature=snapshot.Features[id];using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);var faces=shape.GetFaces();
         try{return new(snapshot.Id,id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,NativeTopologyEditing.FindTopologyIndex(shape,faces.Single(predicate)),HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);}
-        finally{foreach(var face in faces)face.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();}
     }
     private static OcctViewportHost? FindViewport(DependencyObject root)
     {if(root is OcctViewportHost host)return host;for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++)if(FindViewport(VisualTreeHelper.GetChild(root,i)) is {} child)return child;return null;}

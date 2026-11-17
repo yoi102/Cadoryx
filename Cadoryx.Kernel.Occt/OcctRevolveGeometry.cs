@@ -56,7 +56,7 @@ public sealed partial class OcctGeometryKernel
                     throw new CadValidationException("One revolution boundary must produce exactly one solid.");
                 return result;
             }
-            catch{result.Dispose();throw;}
+            catch{result?.Dispose();throw;}
         }
         Shape Region(SketchProfile profile)
         {
@@ -68,7 +68,7 @@ public sealed partial class OcctGeometryKernel
                 foreach(var profileHole in holes)
                 {
                     using var hole=Boundary(profileHole);RequireContained(current,hole,token);
-                    var next=current.Cut(hole);current.Dispose();current=next;RequireOutput(current,GuidedOutput.Solid,token);
+                    var next=current.Cut(hole);current?.Dispose();current=next;RequireOutput(current,GuidedOutput.Solid,token);
                 }
                 if(current.GetTopologySummary().UniqueCounts.SolidCount!=1)
                     throw new CadValidationException("An unconnected material region must be authored as an explicit island.");
@@ -90,13 +90,13 @@ public sealed partial class OcctGeometryKernel
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
                     var compound=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                    construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                     try{RequireOutput(compound,GuidedOutput.Solid,token);return compound;}
-                    catch{compound.Dispose();throw;}
+                    catch{compound?.Dispose();throw;}
                 }
-                finally{foreach(var child in children)child.Dispose();current.Dispose();}
+                finally{foreach(var child in children)child?.Dispose();current?.Dispose();}
             }
-            catch{current.Dispose();throw;}
+            catch{current?.Dispose();throw;}
         }
         using var local=Region(recipe.Profile);
         return AuthoringPlaced(CopyAuthoringShape(local),recipe.Placement);

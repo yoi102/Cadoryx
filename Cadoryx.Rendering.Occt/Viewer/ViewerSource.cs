@@ -44,7 +44,7 @@ public sealed class ViewerSource : IDisposable
     }
 
     /// <summary>Applies XDE styles exactly as the original XCAFPrs consumer: hidden, curve-first, surface, material, curve.</summary>
-    internal void ApplyStyles(Handle_AIS_ColoredShape presentation)
+    internal void ApplyStyles(AIS_ColoredShape presentation)
     {
         if (styles is null) return;
         using var root = presentation.Shape();
@@ -72,6 +72,6 @@ public sealed class ViewerSource : IDisposable
     private static void DisposeStyles(IReadOnlyList<XdePresentationStyle>? values)
     {
         if (values is null) return;
-        foreach (var value in values) value.Dispose();
+        foreach (var value in values) value?.Dispose();
     }
 }

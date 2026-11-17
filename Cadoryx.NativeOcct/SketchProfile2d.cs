@@ -50,11 +50,11 @@ public sealed class SketchProfile2d
             {
                 var wire = hole.BuildWire(plane);
                 try { inner.Add(wire); }
-                catch { wire.Dispose(); throw; }
+                catch { wire?.Dispose(); throw; }
             }
             return NativeSketchTopology.CreateFace(outer, inner);
         }
-        finally { foreach (var wire in inner) wire.Dispose(); }
+        finally { foreach (var wire in inner) wire?.Dispose(); }
     }
 
     public Shape Extrude(SketchPlane plane, double distance)

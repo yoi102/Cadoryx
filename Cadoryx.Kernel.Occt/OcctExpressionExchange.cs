@@ -107,6 +107,6 @@ public sealed partial class OcctGeometryKernel
                 $"No fitting or source-subshape remapping; original author tree and assets unchanged. Volume/area/bounds discrepancies: {volumeError:R}/{areaError:R}/{boundsError:R}."));
             return converted;
         }
-        catch{converted.Dispose();throw;}
+        catch{converted?.Dispose();throw;}
     }
 }

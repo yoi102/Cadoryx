@@ -7,7 +7,7 @@ internal static class ExactStepUnits
     private const double MachineEpsilon = 2.22044604925031308085e-16;
 
     internal readonly record struct RepresentationContext(
-        Handle_StepRepr_Representation Representation, StepData_Factors Factors) : IDisposable
+        StepRepr_Representation Representation, StepData_Factors Factors) : IDisposable
     {
         public void Dispose()
         {
@@ -25,14 +25,14 @@ internal static class ExactStepUnits
         SameUnit(first.PlaneAngleFactor(), second.PlaneAngleFactor()) &&
         SameUnit(first.SolidAngleFactor(), second.SolidAngleFactor());
 
-    internal static StepData_Factors ContextFactors(Handle_StepRepr_Representation representation, double cascadeUnit)
+    internal static StepData_Factors ContextFactors(StepRepr_Representation representation, double cascadeUnit)
     {
         if (representation.IsNull() || !double.IsFinite(cascadeUnit) || cascadeUnit <= 0)
             throw new GeometryInspectionException("Exact STEP units require a representation and a finite positive system length unit.");
         using var local = new StepData_Factors();
         local.SetCascadeUnit(cascadeUnit);
         using var context = representation.ContextOfItems();
-        using var transient = context.AsStandard_Transient();
+        using var transient = context;
         using var units = AssignedUnits(transient);
         if (units.IsNull()) throw new GeometryInspectionException("Exact STEP units have no assigned representation context.");
         using var array = units.Units();
@@ -62,49 +62,49 @@ internal static class ExactStepUnits
                 throw new GeometryInspectionException("Exact STEP units produced an invalid length factor.");
             return result;
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 
-    private static Handle_StepRepr_GlobalUnitAssignedContext AssignedUnits(Handle_Standard_Transient context)
+    private static StepRepr_GlobalUnitAssignedContext AssignedUnits(Standard_Transient context)
     {
-        using var three = Handle_StepGeom_GeomRepContextAndGlobUnitAssCtxAndGlobUncertaintyAssCtx.DownCast(context);
+        var three = OcctHandles.DownCast<StepGeom_GeomRepContextAndGlobUnitAssCtxAndGlobUncertaintyAssCtx>(context);
         if (!three.IsNull()) return three.GlobalUnitAssignedContext();
-        using var two = Handle_StepGeom_GeometricRepresentationContextAndGlobalUnitAssignedContext.DownCast(context);
-        return two.IsNull() ? Handle_StepRepr_GlobalUnitAssignedContext.DownCast(context) : two.GlobalUnitAssignedContext();
+        var two = OcctHandles.DownCast<StepGeom_GeometricRepresentationContextAndGlobalUnitAssignedContext>(context);
+        return two.IsNull() ? OcctHandles.DownCast<StepRepr_GlobalUnitAssignedContext>(context) : two.GlobalUnitAssignedContext();
     }
 
     internal static IReadOnlyList<RepresentationContext> RepresentationContexts(Interface_Graph graph,
-        Handle_Standard_Transient entity, double cascadeUnit)
+        Standard_Transient entity, double cascadeUnit)
     {
         var result = new List<RepresentationContext>();
-        using var type = Handle_StepRepr_Representation.get_type_descriptor();
+        using var type = StepRepr_Representation.get_type_descriptor();
         using var representations = graph.TypedSharings(entity, type);
         try
         {
             while (representations.More())
             {
                 using var value = representations.Value();
-                var representation = Handle_StepRepr_Representation.DownCast(value);
+                var representation = OcctHandles.DownCast<StepRepr_Representation>(value);
                 StepData_Factors? factors = null;
                 try
                 {
                     factors = ContextFactors(representation, cascadeUnit);
                     result.Add(new(representation, factors));
                 }
-                catch { representation.Dispose(); factors?.Dispose(); throw; }
+                catch { representation?.Dispose(); factors?.Dispose(); throw; }
                 representations.Next();
             }
             return result;
         }
         catch
         {
-            foreach (var context in result) context.Dispose();
+            foreach (var context in result) context?.Dispose();
             throw;
         }
     }
 
     internal static StepData_Factors RepresentationFactors(Interface_Graph graph,
-        Handle_Standard_Transient entity, double cascadeUnit)
+        Standard_Transient entity, double cascadeUnit)
     {
         var contexts = RepresentationContexts(graph, entity, cascadeUnit);
         try
@@ -114,13 +114,16 @@ internal static class ExactStepUnits
             foreach (var context in contexts)
                 if (!SameFactors(contexts[0].Factors, context.Factors))
                     throw new GeometryInspectionException("Exact STEP units are ambiguous across shared representation contexts.");
-            return new(contexts[0].Factors);
+            var copy = new StepData_Factors();
+            var first = contexts[0].Factors;
+            copy.InitializeFactors(first.LengthFactor(), first.PlaneAngleFactor(), first.SolidAngleFactor());
+            return copy;
         }
-        finally { foreach (var context in contexts) context.Dispose(); }
+        finally { foreach (var context in contexts) context?.Dispose(); }
     }
 
     internal static StepData_Factors WriterFactors(Interface_Graph graph,
-        Handle_Standard_Transient entity, Handle_StepData_StepModel model)
+        Standard_Transient entity, StepData_StepModel model)
     {
         var factors = RepresentationFactors(graph, entity, model.LocalLengthUnit());
         try
@@ -129,6 +132,6 @@ internal static class ExactStepUnits
                 throw new GeometryInspectionException("Exact STEP units disagree with the completed writer transfer.");
             return factors;
         }
-        catch { factors.Dispose(); throw; }
+        catch { factors?.Dispose(); throw; }
     }
 }

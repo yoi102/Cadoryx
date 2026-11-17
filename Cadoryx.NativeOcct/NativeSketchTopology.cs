@@ -2,7 +2,6 @@ using OCCT;
 
 namespace Cadoryx.NativeOcct;
 
-public enum PlanarOffsetJoin { Arc = 0, Tangent = 1, Intersection = 2 }
 
 internal static class NativeSketchTopology
 {
@@ -16,11 +15,11 @@ internal static class NativeSketchTopology
             {
                 var edge = curve.ToEdge(plane);
                 try { edges.Add(edge); }
-                catch { edge.Dispose(); throw; }
+                catch { edge?.Dispose(); throw; }
             }
             return BuildWire(edges, tolerance);
         }
-        finally { foreach (var edge in edges) edge.Dispose(); }
+        finally { foreach (var edge in edges) edge?.Dispose(); }
     }
 
     internal static TopoDS_Shape BuildWire(IReadOnlyList<TopoDS_Shape> edges, double tolerance)
@@ -31,12 +30,12 @@ internal static class NativeSketchTopology
         {
             using var copy = new BRepBuilderAPI_Copy(input, false, false);
             using var copied = copy.Shape();
-            using var edge = TopoDSFunctions.Edge(copied);
+            using var edge = TKBRep.TopoDS_Edge(copied);
             using var vertices = new TopExp_Explorer(edge, TopAbs_ShapeEnum.TopAbs_VERTEX);
             while (vertices.More())
             {
                 using var member = vertices.Current();
-                using var vertex = TopoDSFunctions.Vertex(member);
+                using var vertex = TKBRep.TopoDS_Vertex(member);
                 topology.UpdateVertex(vertex, tolerance);
                 vertices.Next();
             }
@@ -48,11 +47,11 @@ internal static class NativeSketchTopology
 
     internal static TopoDS_Shape CreateFace(TopoDS_Shape outer, IReadOnlyList<TopoDS_Shape> holes)
     {
-        using var outerWire = TopoDSFunctions.Wire(outer);
+        using var outerWire = TKBRep.TopoDS_Wire(outer);
         using var builder = new BRepBuilderAPI_MakeFace(outerWire, false);
         foreach (var hole in holes)
         {
-            using var innerWire = TopoDSFunctions.Wire(hole);
+            using var innerWire = TKBRep.TopoDS_Wire(hole);
             builder.Add(innerWire);
         }
         if (!builder.IsDone()) throw new InvalidOperationException("OCCT could not build the sketch face with holes.");
@@ -62,14 +61,14 @@ internal static class NativeSketchTopology
             if (!NativeBrep.IsValid(face)) throw new InvalidOperationException("The sketch face contains invalid or intersecting boundaries.");
             return face;
         }
-        catch { face.Dispose(); throw; }
+        catch { face?.Dispose(); throw; }
     }
 
     internal static bool Contains(TopoDS_Shape wire, SketchPoint2d point, double tolerance)
     {
         using var local = NativeSketchCurve.Point(point);
         using var plane = SketchPlane.XY.BuildNative();
-        using var typed = TopoDSFunctions.Wire(wire);
+        using var typed = TKBRep.TopoDS_Wire(wire);
         using var builder = new BRepBuilderAPI_MakeFace(plane, typed, true);
         if (!builder.IsDone()) throw new InvalidOperationException("OCCT could not build the containment face.");
         using var face = builder.Face();
@@ -83,7 +82,7 @@ internal static class NativeSketchTopology
         NativeTopology.RequireShape(wire);
         if (!double.IsFinite(distance) || !double.IsFinite(altitude) || !Enum.IsDefined(join))
             throw new ArgumentOutOfRangeException(nameof(distance), "Planar-offset distance, altitude, or join type is invalid.");
-        using var typed = TopoDSFunctions.Wire(wire);
+        using var typed = TKBRep.TopoDS_Wire(wire);
         using var builder = new BRepOffsetAPI_MakeOffset(typed, (GeomAbs_JoinType)join, false);
         builder.Perform(distance, altitude);
         if (!builder.IsDone()) throw new InvalidOperationException("OCCT planar-wire offset did not complete.");
@@ -93,6 +92,6 @@ internal static class NativeSketchTopology
             if (result.IsNull()) throw new InvalidOperationException("OCCT planar-wire offset did not complete.");
             return result;
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 }

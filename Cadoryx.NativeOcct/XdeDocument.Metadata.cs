@@ -12,9 +12,9 @@ public sealed partial class XdeDocument
         using var label = Resolve(entry);
         using var color = new Quantity_ColorRGBA();
         XdeColor? Read(XCAFDoc_ColorType channel) =>
-            Handle_XCAFDoc_ColorTool.GetColor(label, channel, color) ? CopyColor(color) : null;
+            XCAFDoc_ColorTool.GetColor(label, channel, color) ? CopyColor(color) : null;
         return new(Read(XCAFDoc_ColorType.XCAFDoc_ColorGen), Read(XCAFDoc_ColorType.XCAFDoc_ColorSurf),
-            Read(XCAFDoc_ColorType.XCAFDoc_ColorCurv), Handle_XCAFDoc_ColorTool.IsVisible(label));
+            Read(XCAFDoc_ColorType.XCAFDoc_ColorCurv), XCAFDoc_ColorTool.IsVisible(label));
     }
 
     internal void SetColor(string entry, XdeColorChannel channel, XdeColor? value)
@@ -24,7 +24,7 @@ public sealed partial class XdeDocument
         RequireCommand();
         using var label = Resolve(entry);
         using var main = document.Main();
-        using var tool = Handle_XCAFDoc_DocumentTool.ColorTool(main);
+        using var tool = XCAFDoc_DocumentTool.ColorTool(main);
         var kind = (XCAFDoc_ColorType)(int)channel;
         if (value is { } color)
         {
@@ -39,7 +39,7 @@ public sealed partial class XdeDocument
         RequireCommand();
         using var label = Resolve(entry);
         using var main = document.Main();
-        using var tool = Handle_XCAFDoc_DocumentTool.ColorTool(main);
+        using var tool = XCAFDoc_DocumentTool.ColorTool(main);
         tool.SetVisibility(label, visible);
     }
 
@@ -47,14 +47,14 @@ public sealed partial class XdeDocument
     {
         using var label = Resolve(entry);
         using var main = document.Main();
-        using var tool = Handle_XCAFDoc_DocumentTool.LayerTool(main);
+        using var tool = XCAFDoc_DocumentTool.LayerTool(main);
         using var layers = tool.GetLayers(label);
         if (layers.IsNull()) return [];
         var result = new string[layers.Length()];
         for (int index = 0; index < result.Length; index++)
         {
             using var text = layers.Value(index + 1);
-            result[index] = text.ToUtf8();
+            result[index] = text.ToString();
         }
         return result;
     }
@@ -65,8 +65,8 @@ public sealed partial class XdeDocument
         RequireCommand();
         using var label = Resolve(entry);
         using var main = document.Main();
-        using var tool = Handle_XCAFDoc_DocumentTool.LayerTool(main);
-        using var text = TCollection_ExtendedString.FromUtf8(layer);
+        using var tool = XCAFDoc_DocumentTool.LayerTool(main);
+        using var text = new TCollection_ExtendedString(layer, true);
         tool.SetLayer(label, text, replace);
     }
 
@@ -74,18 +74,18 @@ public sealed partial class XdeDocument
     {
         using var label = Resolve(entry);
         using var id = XCAFDoc.MaterialRefGUID();
-        using var found = new Handle_TDF_Attribute();
-        if (!label.FindAttribute(id, found)) return null;
-        using var reference = Handle_TDataStd_TreeNode.DownCast(found);
+        TDF_Attribute found = null;
+        if (!label.FindAttribute(id, ref found)) return null;
+        var reference = OcctHandles.DownCast<TDataStd_TreeNode>(found);
         if (reference.IsNull() || !reference.HasFather()) return null;
         using var father = reference.Father();
         using var materialLabel = father.Label();
-        using var name = new Handle_TCollection_HAsciiString();
-        using var description = new Handle_TCollection_HAsciiString();
-        using var densityName = new Handle_TCollection_HAsciiString();
-        using var densityType = new Handle_TCollection_HAsciiString();
+        TCollection_HAsciiString name = null;
+        TCollection_HAsciiString description = null;
+        TCollection_HAsciiString densityName = null;
+        TCollection_HAsciiString densityType = null;
         double density = 0;
-        if (!Handle_XCAFDoc_MaterialTool.GetMaterial(materialLabel, name, description, ref density, densityName, densityType))
+        if (!XCAFDoc_MaterialTool.GetMaterial(materialLabel, ref name, ref description, ref density, ref densityName, ref densityType))
             return null;
         return new(Text(name), Text(description), density, Text(densityName), Text(densityType));
     }
@@ -97,28 +97,28 @@ public sealed partial class XdeDocument
         RequireCommand();
         using var label = Resolve(entry);
         using var main = document.Main();
-        using var tool = Handle_XCAFDoc_DocumentTool.MaterialTool(main);
-        using var name = Handle_TCollection_HAsciiString.Create(material.Name);
-        using var description = Handle_TCollection_HAsciiString.Create(material.Description);
-        using var densityName = Handle_TCollection_HAsciiString.Create(material.DensityName);
-        using var densityType = Handle_TCollection_HAsciiString.Create(material.DensityType);
+        using var tool = XCAFDoc_DocumentTool.MaterialTool(main);
+        using var name = new TCollection_HAsciiString(material.Name);
+        using var description = new TCollection_HAsciiString(material.Description);
+        using var densityName = new TCollection_HAsciiString(material.DensityName);
+        using var densityType = new TCollection_HAsciiString(material.DensityType);
         tool.SetMaterial(label, name, description, material.Density, densityName, densityType);
     }
 
     internal XdeVisualMaterial? GetVisualMaterial(string entry)
     {
         using var label = Resolve(entry);
-        using var material = Handle_XCAFDoc_VisMaterialTool.GetShapeMaterial(label);
+        using var material = XCAFDoc_VisMaterialTool.GetShapeMaterial(label);
         if (material.IsNull()) return null;
         using var pbr = material.HasPbrMaterial() ? material.PbrMaterial() : material.ConvertToPbrMaterial();
-        if (!pbr.GetField_IsDefined()) return null;
-        using var color = pbr.GetField_BaseColor();
-        using var emissive = pbr.GetField_EmissiveFactor();
+        if (!pbr.IsDefined) return null;
+        using var color = pbr.BaseColor;
+        using var emissive = pbr.EmissiveFactor;
         using var materialLabel = new TDF_Label();
-        string name = Handle_XCAFDoc_VisMaterialTool.GetShapeMaterial(label, materialLabel)
+        string name = XCAFDoc_VisMaterialTool.GetShapeMaterial(label, materialLabel)
             ? GetName(materialLabel) ?? string.Empty : string.Empty;
-        return new(name, CopyColor(color), pbr.GetField_Metallic(), pbr.GetField_Roughness(),
-            new(emissive.r(), emissive.g(), emissive.b()), pbr.GetField_RefractionIndex(),
+        return new(name, CopyColor(color), pbr.Metallic, pbr.Roughness,
+            new(emissive.r(), emissive.g(), emissive.b()), pbr.RefractionIndex,
             (XdeAlphaMode)(int)material.AlphaMode(), material.AlphaCutOff());
     }
 
@@ -128,23 +128,23 @@ public sealed partial class XdeDocument
         value.Validate();
         RequireCommand();
         using var label = Resolve(entry);
-        using var material = Handle_XCAFDoc_VisMaterial.Create();
+        using var material = new XCAFDoc_VisMaterial();
         using var pbr = new XCAFDoc_VisMaterialPBR();
         using var color = NativeColor(value.BaseColor);
-        using var emissive = new NCollection_Vec3_float_((float)value.EmissiveFactor.X,
+        using var emissive = new Graphic3d_Vec3((float)value.EmissiveFactor.X,
             (float)value.EmissiveFactor.Y, (float)value.EmissiveFactor.Z);
-        pbr.SetField_BaseColor(color);
-        pbr.SetField_Metallic((float)value.Metallic);
-        pbr.SetField_Roughness((float)value.Roughness);
-        pbr.SetField_EmissiveFactor(emissive);
-        pbr.SetField_RefractionIndex((float)value.RefractionIndex);
+        pbr.BaseColor = color;
+        pbr.Metallic = (float)value.Metallic;
+        pbr.Roughness = (float)value.Roughness;
+        pbr.EmissiveFactor = emissive;
+        pbr.RefractionIndex = (float)value.RefractionIndex;
         material.SetPbrMaterial(pbr);
         material.SetAlphaMode((Graphic3d_AlphaMode)(int)value.AlphaMode, (float)value.AlphaCutoff);
         using var name = new TCollection_AsciiString(value.Name);
-        using var rawName = Handle_TCollection_HAsciiString.Create(name);
+        using var rawName = new TCollection_HAsciiString(name);
         material.SetRawName(rawName);
         using var main = document.Main();
-        using var tool = Handle_XCAFDoc_DocumentTool.VisMaterialTool(main);
+        using var tool = XCAFDoc_DocumentTool.VisMaterialTool(main);
         using var materialLabel = tool.AddMaterial(material, name);
         tool.SetShapeMaterial(label, materialLabel);
     }
@@ -154,9 +154,9 @@ public sealed partial class XdeDocument
         using var label = Resolve(entry);
         double area = 0, volume = 0;
         using var point = new gp_Pnt();
-        return new(Handle_XCAFDoc_Area.Get(label, ref area) ? area : null,
-            Handle_XCAFDoc_Volume.Get(label, ref volume) ? volume : null,
-            Handle_XCAFDoc_Centroid.Get(label, point) ? new ModelPoint(point.X(), point.Y(), point.Z()) : null);
+        return new(XCAFDoc_Area.Get(label, ref area) ? area : null,
+            XCAFDoc_Volume.Get(label, ref volume) ? volume : null,
+            XCAFDoc_Centroid.Get(label, point) ? new ModelPoint(point.X(), point.Y(), point.Z()) : null);
     }
 
     internal void SetValidationProperties(string entry, XdeValidationProperties value)
@@ -165,30 +165,30 @@ public sealed partial class XdeDocument
         using var label = Resolve(entry);
         if (value.Area is { } area)
         {
-            using var attribute = Handle_XCAFDoc_Area.Set(label, area);
+            using var attribute = XCAFDoc_Area.Set(label, area);
         }
         else
         {
-            using var id = Handle_XCAFDoc_Area.GetID();
+            using var id = XCAFDoc_Area.GetID();
             label.ForgetAttribute(id);
         }
         if (value.Volume is { } volume)
         {
-            using var attribute = Handle_XCAFDoc_Volume.Set(label, volume);
+            using var attribute = XCAFDoc_Volume.Set(label, volume);
         }
         else
         {
-            using var id = Handle_XCAFDoc_Volume.GetID();
+            using var id = XCAFDoc_Volume.GetID();
             label.ForgetAttribute(id);
         }
         if (value.Centroid is { } centroid)
         {
             using var point = new gp_Pnt(centroid.X, centroid.Y, centroid.Z);
-            using var attribute = Handle_XCAFDoc_Centroid.Set(label, point);
+            using var attribute = XCAFDoc_Centroid.Set(label, point);
         }
         else
         {
-            using var id = Handle_XCAFDoc_Centroid.GetID();
+            using var id = XCAFDoc_Centroid.GetID();
             label.ForgetAttribute(id);
         }
     }
@@ -213,7 +213,7 @@ public sealed partial class XdeDocument
     {
         using var label = Resolve(entry);
         using var location = new TopLoc_Location();
-        using var styles = new NCollection_IndexedDataMap_TopoDS_Shape_XCAFPrs_Style_TopTools_ShapeMapHasher();
+        using var styles = new XCAFPrs_IndexedDataMapOfShapeStyle();
         XCAFPrs.CollectStyleSettings(label, location, styles);
         var result = new List<XdePresentationStyle>(styles.Extent());
         try
@@ -237,29 +237,29 @@ public sealed partial class XdeDocument
                 if (!material.IsNull() && material.HasPbrMaterial())
                 {
                     using var pbr = material.PbrMaterial();
-                    using var color = pbr.GetField_BaseColor();
+                    using var color = pbr.BaseColor;
                     materialColor = CopyColor(color);
                 }
                 else if (!material.IsNull() && material.HasCommonMaterial())
                 {
                     using var common = material.CommonMaterial();
-                    using var color = common.GetField_DiffuseColor();
-                    materialColor = CopyColor(color, 1 - common.GetField_Transparency());
+                    using var color = common.DiffuseColor;
+                    materialColor = CopyColor(color, 1 - common.Transparency);
                 }
                 var copy = new TopoDS_Shape(member);
                 try { result.Add(new(copy, style.IsVisible(), surface, curve, materialColor)); }
-                catch { copy.Dispose(); throw; }
+                catch { copy?.Dispose(); throw; }
             }
             return result;
         }
         catch
         {
-            foreach (var style in result) style.Dispose();
+            foreach (var style in result) style?.Dispose();
             throw;
         }
     }
 
-    private static string Text(Handle_TCollection_HAsciiString text) => text.IsNull() ? string.Empty : text.ToCString();
+    private static string Text(TCollection_HAsciiString text) => text.IsNull() ? string.Empty : text.ToCString();
     private static Quantity_ColorRGBA NativeColor(XdeColor value) =>
         new((float)value.Red, (float)value.Green, (float)value.Blue, (float)value.Alpha);
     private static XdeColor CopyColor(Quantity_ColorRGBA value)

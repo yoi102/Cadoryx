@@ -46,11 +46,11 @@ public sealed class SketchExpressionProfile2d
             {
                 var wire = hole.BuildWire(plane);
                 try { inner.Add(wire); }
-                catch { wire.Dispose(); throw; }
+                catch { wire?.Dispose(); throw; }
             }
             return NativeSketchProfiles.CreateFace(outer, inner, plane, Tolerance);
         }
-        finally { foreach (var wire in inner) wire.Dispose(); }
+        finally { foreach (var wire in inner) wire?.Dispose(); }
     }
 
     public Shape Extrude(SketchPlane plane, double distance)

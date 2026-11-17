@@ -70,7 +70,7 @@ public sealed partial class GuidedSweepPlan : IDisposable
         }
         var inputs = AuthoringInputCopy.Create(source);
         try { return new(inputs, definitions, secondary, options, scaleLaw); }
-        catch { inputs.Dispose(); throw; }
+        catch { inputs?.Dispose(); throw; }
     }
 
     public TopoDS_Shape CopyInput(int index)
@@ -85,6 +85,6 @@ public sealed partial class GuidedSweepPlan : IDisposable
     {
         if (disposed) return;
         disposed = true;
-        inputs.Dispose();
+        inputs?.Dispose();
     }
 }

@@ -6,16 +6,16 @@ namespace Cadoryx.Rendering.Occt;
 /// <summary>Parent/thread-bound render state: profile, lights, review appearances, textures and camera.</summary>
 public sealed class ViewerRendering
 {
-    private sealed class LightEntry(ViewerLightDefinition definition, Handle_Graphic3d_CLight native)
+    private sealed class LightEntry(ViewerLightDefinition definition, Graphic3d_CLight native)
     {
         public ViewerLightDefinition Definition { get; } = definition;
-        public Handle_Graphic3d_CLight Native { get; } = native;
+        public Graphic3d_CLight Native { get; } = native;
     }
-    private sealed class AspectEntry(Handle_Prs3d_Drawer drawer, Handle_Prs3d_ShadingAspect? original)
+    private sealed class AspectEntry(Prs3d_Drawer drawer, Prs3d_ShadingAspect? original)
     {
-        public Handle_Prs3d_Drawer Drawer { get; } = drawer;
-        public Handle_Prs3d_ShadingAspect? Original { get; } = original;
-        public Handle_Prs3d_ShadingAspect? Override { get; set; }
+        public Prs3d_Drawer Drawer { get; } = drawer;
+        public Prs3d_ShadingAspect? Original { get; } = original;
+        public Prs3d_ShadingAspect? Override { get; set; }
     }
     private sealed class AppearanceEntry(ViewerAppearanceSnapshot snapshot, List<AspectEntry> aspects)
     {
@@ -54,7 +54,8 @@ public sealed class ViewerRendering
     public ViewerRenderProfile GetProfile()
     {
         viewer.EnsureThread();
-        using var p = viewer.View.RenderingParams();
+        // Mutable view of the view's own parameters: assignments below change them in place.
+        using var p = viewer.View.ChangeRenderingParams();
         return Effective(p);
     }
 
@@ -89,22 +90,21 @@ public sealed class ViewerRendering
         Range(r.DiffuseSamples, 1, 4096, "Invalid diffuse bake sample count.");
         Range(r.SpecularSamples, 1, 1024, "Invalid specular bake sample count.");
         Range(r.BakeProbability, .01, 1, "Invalid bake probability.");
-        using var p = viewer.View.RenderingParams();
+        // Mutable view of the view's own parameters: assignments below change them in place.
+        using var p = viewer.View.ChangeRenderingParams();
         bool tracing = r.Mode == ViewerRenderMode.PathTracing;
-        p.SetField_Method(tracing ? Graphic3d_RenderingMode.Graphic3d_RM_RAYTRACING : Graphic3d_RenderingMode.Graphic3d_RM_RASTERIZATION);
-        p.SetField_IsGlobalIlluminationEnabled(tracing);
-        p.SetField_NbMsaaSamples(r.MsaaSamples);
-        p.SetField_RenderResolutionScale((float)r.ResolutionScale);
-        p.SetField_TransparencyMethod(r.Transparency == ViewerTransparencyMethod.WeightedOit
-            ? Graphic3d_RenderTransparentMethod.Graphic3d_RTM_BLEND_OIT : Graphic3d_RenderTransparentMethod.Graphic3d_RTM_BLEND_UNORDERED);
-        p.SetField_OitDepthFactor((float)r.OitDepthFactor);
-        p.SetField_ToneMappingMethod((Graphic3d_ToneMappingMethod)(int)r.ToneMapping);
-        p.SetField_Exposure((float)r.Exposure); p.SetField_WhitePoint((float)r.WhitePoint);
-        p.SetField_PbrEnvPow2Size(r.EnvironmentPower); p.SetField_PbrEnvSpecMapNbLevels(r.EnvironmentLevels);
-        p.SetField_PbrEnvBakingDiffNbSamples(r.DiffuseSamples); p.SetField_PbrEnvBakingSpecNbSamples(r.SpecularSamples);
-        p.SetField_PbrEnvBakingProbability((float)r.BakeProbability);
-        // Wrapper contract pending (docs/SWIG_MIGRATION.md): writable V3d_View::ChangeRenderingParams() reference assignment.
-        viewer.View.SetChangeRenderingParams(p);
+        p.Method = tracing ? Graphic3d_RenderingMode.Graphic3d_RM_RAYTRACING : Graphic3d_RenderingMode.Graphic3d_RM_RASTERIZATION;
+        p.IsGlobalIlluminationEnabled = tracing;
+        p.NbMsaaSamples = r.MsaaSamples;
+        p.RenderResolutionScale = (float)r.ResolutionScale;
+        p.TransparencyMethod = r.Transparency == ViewerTransparencyMethod.WeightedOit
+            ? Graphic3d_RenderTransparentMethod.Graphic3d_RTM_BLEND_OIT : Graphic3d_RenderTransparentMethod.Graphic3d_RTM_BLEND_UNORDERED;
+        p.OitDepthFactor = (float)r.OitDepthFactor;
+        p.ToneMappingMethod = (Graphic3d_ToneMappingMethod)(int)r.ToneMapping;
+        p.Exposure = (float)r.Exposure; p.WhitePoint = (float)r.WhitePoint;
+        p.PbrEnvPow2Size = r.EnvironmentPower; p.PbrEnvSpecMapNbLevels = r.EnvironmentLevels;
+        p.PbrEnvBakingDiffNbSamples = r.DiffuseSamples; p.PbrEnvBakingSpecNbSamples = r.SpecularSamples;
+        p.PbrEnvBakingProbability = (float)r.BakeProbability;
         viewer.View.SetShadingModel((Graphic3d_TypeOfShadingModel)(int)r.Shading);
         viewer.View.Invalidate();
         using var effective = viewer.View.RenderingParams();
@@ -113,16 +113,16 @@ public sealed class ViewerRendering
 
     private ViewerRenderProfile Effective(Graphic3d_RenderingParams p) => new()
     {
-        Mode = p.GetField_Method() == Graphic3d_RenderingMode.Graphic3d_RM_RAYTRACING ? ViewerRenderMode.PathTracing : ViewerRenderMode.Raster,
-        MsaaSamples = p.GetField_NbMsaaSamples(),
-        Transparency = p.GetField_TransparencyMethod() == Graphic3d_RenderTransparentMethod.Graphic3d_RTM_BLEND_OIT
+        Mode = p.Method == Graphic3d_RenderingMode.Graphic3d_RM_RAYTRACING ? ViewerRenderMode.PathTracing : ViewerRenderMode.Raster,
+        MsaaSamples = p.NbMsaaSamples,
+        Transparency = p.TransparencyMethod == Graphic3d_RenderTransparentMethod.Graphic3d_RTM_BLEND_OIT
             ? ViewerTransparencyMethod.WeightedOit : ViewerTransparencyMethod.Blend,
-        ToneMapping = (ViewerToneMapping)(int)p.GetField_ToneMappingMethod(),
-        ResolutionScale = p.GetField_RenderResolutionScale(), OitDepthFactor = p.GetField_OitDepthFactor(),
-        Exposure = p.GetField_Exposure(), WhitePoint = p.GetField_WhitePoint(),
-        EnvironmentPower = p.GetField_PbrEnvPow2Size(), EnvironmentLevels = p.GetField_PbrEnvSpecMapNbLevels(),
-        DiffuseSamples = p.GetField_PbrEnvBakingDiffNbSamples(), SpecularSamples = p.GetField_PbrEnvBakingSpecNbSamples(),
-        BakeProbability = p.GetField_PbrEnvBakingProbability(),
+        ToneMapping = (ViewerToneMapping)(int)p.ToneMappingMethod,
+        ResolutionScale = p.RenderResolutionScale, OitDepthFactor = p.OitDepthFactor,
+        Exposure = p.Exposure, WhitePoint = p.WhitePoint,
+        EnvironmentPower = p.PbrEnvPow2Size, EnvironmentLevels = p.PbrEnvSpecMapNbLevels,
+        DiffuseSamples = p.PbrEnvBakingDiffNbSamples, SpecularSamples = p.PbrEnvBakingSpecNbSamples,
+        BakeProbability = p.PbrEnvBakingProbability,
         Shading = (ViewerShading)(int)viewer.View.ShadingModel()
     };
 
@@ -131,7 +131,7 @@ public sealed class ViewerRendering
     internal void CaptureInitialLights()
     {
         using var active = viewer.View.ActiveLights();
-        for (int index = 1; index <= active.Size(); index++)
+        for (int index = 1; index <= active.Length(); index++)
         {
             var light = active.Value(index);
             try
@@ -151,7 +151,7 @@ public sealed class ViewerRendering
                 if (kind == ViewerLightKind.Spot) definition = definition with { SpotAngle = light.Angle(), Concentration = light.Concentration() };
                 lights.Add(new(definition, light));
             }
-            catch { light.Dispose(); throw; }
+            catch { light?.Dispose(); throw; }
         }
     }
 
@@ -161,7 +161,7 @@ public sealed class ViewerRendering
         Require(Enum.IsDefined(input.Kind), "Unknown light type.");
         Range(input.Color.Red, 0, 1, "Invalid linear red."); Range(input.Color.Green, 0, 1, "Invalid linear green.");
         Range(input.Color.Blue, 0, 1, "Invalid linear blue."); Range(input.Intensity, .000001, 1000000, "Invalid light intensity.");
-        var native = Handle_Graphic3d_CLight.Create((Graphic3d_TypeOfLightSource)(int)input.Kind);
+        var native = new Graphic3d_CLight((Graphic3d_TypeOfLightSource)(int)input.Kind);
         try
         {
             var definition = input;
@@ -199,7 +199,7 @@ public sealed class ViewerRendering
             }
             return new(definition, native);
         }
-        catch { native.Dispose(); throw; }
+        catch { native?.Dispose(); throw; }
     }
 
     /// <summary>Replaces the whole rig; validation/allocation failure preserves the old rig.</summary>
@@ -219,15 +219,15 @@ public sealed class ViewerRendering
             {
                 // The bulk overload removes global membership only after calling the view, which rejects
                 // global lights. The single-light overload removes it first.
-                for (int i = 1; i <= previousGlobal.Size(); i++) { using var light = previousGlobal.Value(i); viewer.V3dViewer.SetLightOff(light); }
+                for (int i = 1; i <= previousGlobal.Length(); i++) { using var light = previousGlobal.Value(i); viewer.V3dViewer.SetLightOff(light); }
                 viewer.View.SetLightOff();
                 foreach (var light in staged) if (light.Definition.Active) viewer.View.SetLightOn(light.Native);
             }
             catch
             {
                 viewer.View.SetLightOff();
-                for (int i = 1; i <= previousGlobal.Size(); i++) { using var light = previousGlobal.Value(i); viewer.V3dViewer.SetLightOn(light); }
-                for (int i = 1; i <= previous.Size(); i++) { using var light = previous.Value(i); if (!viewer.View.IsActiveLight(light)) viewer.View.SetLightOn(light); }
+                for (int i = 1; i <= previousGlobal.Length(); i++) { using var light = previousGlobal.Value(i); viewer.V3dViewer.SetLightOn(light); }
+                for (int i = 1; i <= previous.Length(); i++) { using var light = previous.Value(i); if (!viewer.View.IsActiveLight(light)) viewer.View.SetLightOn(light); }
                 throw;
             }
         }
@@ -265,8 +265,8 @@ public sealed class ViewerRendering
         double dl = dx * dx + dy * dy + dz * dz, ul = r.Up.X * r.Up.X + r.Up.Y * r.Up.Y + r.Up.Z * r.Up.Z;
         Require(dl > 1e-18 && ul > 1e-18 && cx * cx + cy * cy + cz * cz > 1e-12 * dl * ul, "Degenerate camera frame.");
         using var current = viewer.View.Camera();
-        using var camera = Handle_Graphic3d_Camera.Create(current);
-        camera.SetProjectionType(r.Perspective ? Graphic3d_Camera_Projection.Projection_Perspective : Graphic3d_Camera_Projection.Projection_Orthographic);
+        using var camera = new Graphic3d_Camera(current);
+        camera.SetProjectionType(r.Perspective ? Graphic3d_Camera.Projection.Projection_Perspective : Graphic3d_Camera.Projection.Projection_Orthographic);
         using (var eye = new gp_Pnt(r.Eye.X, r.Eye.Y, r.Eye.Z)) using (var target = new gp_Pnt(r.Target.X, r.Target.Y, r.Target.Z)) camera.SetEyeAndCenter(eye, target);
         using (var up = new gp_Dir(r.Up.X, r.Up.Y, r.Up.Z)) camera.SetUp(up);
         camera.SetAspect(r.Aspect);
@@ -307,7 +307,7 @@ public sealed class ViewerRendering
         texture.Ensure(this);
         var native = DecodeImage(image);
         try { RetargetAppearances(texture, native); }
-        catch { native.Dispose(); throw; }
+        catch { native?.Dispose(); throw; }
         texture.Replace(native, image.Width, image.Height);
     }
 
@@ -325,20 +325,20 @@ public sealed class ViewerRendering
     /// Copies caller pixels into an OCCT image. The RGBA bytes are carried losslessly through an
     /// in-memory PNG decoded by Image_AlienPixMap; no file or raw native pointer is used.
     /// </summary>
-    private Handle_Image_PixMap DecodeImage(ViewerPixelImage image)
+    private Image_PixMap DecodeImage(ViewerPixelImage image)
     {
         var caps = GetCapabilities();
         Require(image.Width <= caps.MaximumTextureSize && image.Height <= caps.MaximumTextureSize &&
             (long)image.Width * image.Height <= 16777216, "Image exceeds the driver or 16-megapixel budget.");
         byte[] png = EncodePng(image);
-        using var stream = new NativeMemoryStream();
+        using var stream = new OCCT_MemoryStream();
         stream.Write(png);
         stream.SeekRead(0, SeekOrigin.Begin);
-        using var decoded = Handle_Image_AlienPixMap.Create();
+        using var decoded = new Image_AlienPixMap();
         using (var name = new TCollection_AsciiString("texture.png"))
             Require(decoded.Load(stream, name), "Cannot decode copied texture pixels.");
         decoded.SetTopDown(true);
-        return decoded.AsImage_PixMap();
+        return decoded;
     }
 
     private static byte[] EncodePng(ViewerPixelImage image)
@@ -419,21 +419,21 @@ public sealed class ViewerRendering
         appearances.TryGetValue(presentation, out var previous);
         var aspects = previous?.Aspects ?? CaptureAspects(presentation);
         var set = texture is null ? null : MakeTextureSet(presentation, p.Mapping, texture.Native);
-        var overrides = new List<Handle_Prs3d_ShadingAspect>(aspects.Count);
+        var overrides = new List<Prs3d_ShadingAspect>(aspects.Count);
         try
         {
             using var front = Material(p.Front);
             using var back = Material(p.Back);
             foreach (var a in aspects) overrides.Add(MakeOverride(a.Drawer, p, front, back, set));
         }
-        catch { foreach (var o in overrides) o.Dispose(); set?.Dispose(); throw; }
+        catch { foreach (var o in overrides) o?.Dispose(); set?.Dispose(); throw; }
         var old = aspects.Select(a => a.Override).ToArray();
         for (int i = 0; i < aspects.Count; i++) aspects[i].Drawer.SetShadingAspect(overrides[i]);
         try { viewer.Context.Redisplay(presentation.Interactive, false); }
         catch
         {
             for (int i = 0; i < aspects.Count; i++) RestoreAspect(aspects[i], old[i]);
-            foreach (var o in overrides) o.Dispose(); set?.Dispose();
+            foreach (var o in overrides) o?.Dispose(); set?.Dispose();
             if (previous is null) foreach (var a in aspects) { a.Original?.Dispose(); a.Drawer.Dispose(); }
             throw;
         }
@@ -464,16 +464,16 @@ public sealed class ViewerRendering
         if (appearances.Remove(presentation, out var entry)) DisposeEntry(entry);
     }
 
-    private static void RestoreAspect(AspectEntry aspect, Handle_Prs3d_ShadingAspect? value)
+    private static void RestoreAspect(AspectEntry aspect, Prs3d_ShadingAspect? value)
     {
         if (value is not null) aspect.Drawer.SetShadingAspect(value);
-        else { using var none = new Handle_Prs3d_ShadingAspect(); aspect.Drawer.SetShadingAspect(none); }
+        else { Prs3d_ShadingAspect none = null; aspect.Drawer.SetShadingAspect(none); }
     }
 
     private static List<AspectEntry> CaptureAspects(ViewerPresentation presentation)
     {
         var result = new List<AspectEntry>();
-        void Add(Handle_Prs3d_Drawer drawer) =>
+        void Add(Prs3d_Drawer drawer) =>
             result.Add(new(drawer, drawer.HasOwnShadingAspect() ? drawer.ShadingAspect() : null));
         Add(presentation.Native.Attributes());
         using var map = presentation.Native.CustomAspectsMap();
@@ -482,7 +482,7 @@ public sealed class ViewerRendering
         {
             using var key = keys.Value(i);
             using var colored = map.Find(key);
-            Add(colored.AsPrs3d_Drawer());
+            Add(colored);
         }
         return result;
     }
@@ -497,7 +497,7 @@ public sealed class ViewerRendering
         using var pbr = new Graphic3d_PBRMaterial();
         using (var rgba = new Quantity_ColorRGBA(color, (float)m.Alpha)) pbr.SetColor(rgba);
         pbr.SetMetallic((float)m.Metallic); pbr.SetRoughness((float)m.Roughness); pbr.SetIOR((float)m.IndexOfRefraction);
-        using (var emission = new NCollection_Vec3_float_((float)(m.Color.Red * m.Emission), (float)(m.Color.Green * m.Emission), (float)(m.Color.Blue * m.Emission)))
+        using (var emission = new Graphic3d_Vec3((float)(m.Color.Red * m.Emission), (float)(m.Color.Green * m.Emission), (float)(m.Color.Blue * m.Emission)))
             pbr.SetEmission(emission);
         var result = new Graphic3d_MaterialAspect();
         try
@@ -506,16 +506,15 @@ public sealed class ViewerRendering
             result.SetTransparency((float)(1 - m.Alpha)); result.SetPBRMaterial(pbr);
             return result;
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 
-    private static Handle_Prs3d_ShadingAspect MakeOverride(Handle_Prs3d_Drawer drawer, ViewerAppearanceProfile p,
-        Graphic3d_MaterialAspect front, Graphic3d_MaterialAspect back, Handle_Graphic3d_TextureSet? set)
+    private static Prs3d_ShadingAspect MakeOverride(Prs3d_Drawer drawer, ViewerAppearanceProfile p,
+        Graphic3d_MaterialAspect front, Graphic3d_MaterialAspect back, Graphic3d_TextureSet? set)
     {
         using var shading = drawer.ShadingAspect();
         using var source = shading.Aspect();
-        // Wrapper contract pending: transient copy construction Graphic3d_AspectFillArea3d(const Graphic3d_AspectFillArea3d&).
-        using var fill = Handle_Graphic3d_AspectFillArea3d.Create(source);
+        using var fill = new Graphic3d_AspectFillArea3d(source);
         fill.SetShadingModel((Graphic3d_TypeOfShadingModel)(int)p.Shading);
         fill.SetFrontMaterial(front); fill.SetBackMaterial(back); fill.SetDistinguish(p.DistinguishSides);
         using (var c = p.Front.Color.ToNative()) using (var rgba = new Quantity_ColorRGBA(c, (float)p.Front.Alpha)) fill.SetInteriorColor(rgba);
@@ -523,12 +522,12 @@ public sealed class ViewerRendering
         fill.SetFaceCulling((Graphic3d_TypeOfBackfacingModel)(int)p.Culling);
         fill.SetAlphaMode((Graphic3d_AlphaMode)(int)p.AlphaMode, (float)p.AlphaCutoff);
         if (set is not null) fill.SetTextureSet(set);
-        else { using var none = new Handle_Graphic3d_TextureSet(); fill.SetTextureSet(none); }
+        else { Graphic3d_TextureSet none = null; fill.SetTextureSet(none); }
         fill.SetTextureMapOn(set is not null);
-        return Handle_Prs3d_ShadingAspect.Create(fill);
+        return new Prs3d_ShadingAspect(fill);
     }
 
-    private Handle_Graphic3d_TextureSet MakeTextureSet(ViewerPresentation presentation, ViewerTextureMapping a, Handle_Image_PixMap image)
+    private Graphic3d_TextureSet MakeTextureSet(ViewerPresentation presentation, ViewerTextureMapping a, Image_PixMap image)
     {
         Require(Enum.IsDefined(a.Filter), "Invalid texture filter.");
         Require(Enum.IsDefined(a.Anisotropy), "Invalid anisotropy policy.");
@@ -537,7 +536,7 @@ public sealed class ViewerRendering
         Range(a.TranslationS, -1e6, 1e6, "Invalid texture translation."); Range(a.TranslationT, -1e6, 1e6, "Invalid texture translation.");
         Range(a.RotationDegrees, -360000, 360000, "Invalid texture rotation (degrees).");
         ValidateUv(presentation, a.Planar);
-        Handle_Graphic3d_Texture2D texture;
+        Graphic3d_Texture2D texture;
         if (a.Planar)
         {
             foreach (var v in new[] { a.PlaneS.A, a.PlaneS.B, a.PlaneS.C, a.PlaneS.D, a.PlaneT.A, a.PlaneT.B, a.PlaneT.C, a.PlaneT.D })
@@ -545,12 +544,12 @@ public sealed class ViewerRendering
             double cx = a.PlaneS.B * a.PlaneT.C - a.PlaneS.C * a.PlaneT.B, cy = a.PlaneS.C * a.PlaneT.A - a.PlaneS.A * a.PlaneT.C,
                 cz = a.PlaneS.A * a.PlaneT.B - a.PlaneS.B * a.PlaneT.A;
             Require(cx * cx + cy * cy + cz * cz > 1e-24, "Texture mapping planes must be independent.");
-            using var plane = Handle_Graphic3d_Texture2Dplane.Create(image);
+            using var plane = new Graphic3d_Texture2Dplane(image);
             plane.SetPlaneS((float)a.PlaneS.A, (float)a.PlaneS.B, (float)a.PlaneS.C, (float)a.PlaneS.D);
             plane.SetPlaneT((float)a.PlaneT.A, (float)a.PlaneT.B, (float)a.PlaneT.C, (float)a.PlaneT.D);
-            texture = plane.AsGraphic3d_Texture2D();
+            texture = plane;
         }
-        else texture = Handle_Graphic3d_Texture2D.Create(image);
+        else texture = new Graphic3d_Texture2D(image);
         using (texture)
         {
             texture.SetColorMap(true);
@@ -558,11 +557,11 @@ public sealed class ViewerRendering
             parameters.SetModulate(true); parameters.SetRepeat(a.Repeat);
             parameters.SetFilter((Graphic3d_TypeOfTextureFilter)(int)a.Filter);
             parameters.SetAnisoFilter((Graphic3d_LevelOfTextureAnisotropy)(int)a.Anisotropy);
-            using (var scale = new NCollection_Vec2_float_((float)a.ScaleS, (float)a.ScaleT)) parameters.SetScale(scale);
-            using (var translation = new NCollection_Vec2_float_((float)a.TranslationS, (float)a.TranslationT)) parameters.SetTranslation(translation);
+            using (var scale = new Graphic3d_Vec2((float)a.ScaleS, (float)a.ScaleT)) parameters.SetScale(scale);
+            using (var translation = new Graphic3d_Vec2((float)a.TranslationS, (float)a.TranslationT)) parameters.SetTranslation(translation);
             parameters.SetRotation((float)a.RotationDegrees);
-            using var map = texture.AsGraphic3d_TextureMap();
-            return Handle_Graphic3d_TextureSet.Create(map);
+            using var map = texture;
+            return new Graphic3d_TextureSet(map);
         }
     }
 
@@ -576,7 +575,7 @@ public sealed class ViewerRendering
             any = true;
             if (planar) continue;
             using var current = explorer.Current();
-            using var face = TopoDSFunctions.Face(current);
+            using var face = TKBRep.TopoDS_Face(current);
             using var location = new TopLoc_Location();
             using var surface = BRep_Tool.Surface(face, location);
             if (!surface.IsNull()) continue;
@@ -586,9 +585,9 @@ public sealed class ViewerRendering
         Require(any, "Texture mapping requires a surface or triangulated face.");
     }
 
-    private void RetargetAppearances(ViewerTexture texture, Handle_Image_PixMap? image)
+    private void RetargetAppearances(ViewerTexture texture, Image_PixMap? image)
     {
-        var staged = new List<(ViewerPresentation Presentation, AppearanceEntry Entry, Handle_Graphic3d_TextureSet? Set)>();
+        var staged = new List<(ViewerPresentation Presentation, AppearanceEntry Entry, Graphic3d_TextureSet? Set)>();
         try
         {
             foreach (var (presentation, entry) in appearances)
@@ -602,7 +601,7 @@ public sealed class ViewerRendering
             {
                 if (a.Override is null) continue;
                 using var fill = a.Override.Aspect();
-                if (set is not null) fill.SetTextureSet(set); else { using var none = new Handle_Graphic3d_TextureSet(); fill.SetTextureSet(none); }
+                if (set is not null) fill.SetTextureSet(set); else { Graphic3d_TextureSet none = null; fill.SetTextureSet(none); }
                 fill.SetTextureMapOn(set is not null);
             }
             presentation.Native.SynchronizeAspects();
@@ -634,14 +633,14 @@ public sealed class ViewerRendering
 public sealed class ViewerTexture : IDisposable
 {
     private readonly ViewerRendering owner;
-    internal ViewerTexture(ViewerRendering owner, Handle_Image_PixMap native, int width, int height)
+    internal ViewerTexture(ViewerRendering owner, Image_PixMap native, int width, int height)
     { this.owner = owner; Native = native; Width = width; Height = height; }
-    internal Handle_Image_PixMap Native { get; private set; }
+    internal Image_PixMap Native { get; private set; }
     internal bool Removed { get; private set; }
     public int Width { get; private set; }
     public int Height { get; private set; }
     public void Replace(ViewerPixelImage image) => owner.ReplaceTexture(this, image);
-    internal void Replace(Handle_Image_PixMap native, int width, int height)
+    internal void Replace(Image_PixMap native, int width, int height)
     { Native.Dispose(); Native = native; Width = width; Height = height; }
     internal void Ensure(ViewerRendering expected)
     {

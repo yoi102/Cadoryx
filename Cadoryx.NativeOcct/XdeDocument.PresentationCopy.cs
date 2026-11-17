@@ -16,8 +16,8 @@ public sealed partial class XdeDocument
         var colors = destination.GetPresentationColors();
         using var materialId = XCAFDoc.MaterialRefGUID();
         using var main = document.Main();
-        using var materials = Handle_XCAFDoc_DocumentTool.MaterialTool(main);
-        using var visual = Handle_XCAFDoc_VisMaterialTool.GetShapeMaterial(to);
+        using var materials = XCAFDoc_DocumentTool.MaterialTool(main);
+        using var visual = XCAFDoc_VisMaterialTool.GetShapeMaterial(to);
         if (colors.General.HasValue || colors.Surface.HasValue || colors.Curve.HasValue || !colors.IsVisible ||
             destination.Layers.Count > 0 || materials.IsMaterial(to) || to.IsAttribute(materialId) || !visual.IsNull())
             throw new ArgumentException("Destination label already has presentation assignments.", nameof(destination));
@@ -38,21 +38,21 @@ public sealed partial class XdeDocument
         if (source.Material is { Name.Length: > 0 } material) destination.Material = material;
         using var from = source.Document.Resolve(source.Entry);
         using var sourceMaterialLabel = new TDF_Label();
-        if (!Handle_XCAFDoc_VisMaterialTool.GetShapeMaterial(from, sourceMaterialLabel)) return;
+        if (!XCAFDoc_VisMaterialTool.GetShapeMaterial(from, sourceMaterialLabel)) return;
         string sourceEntry = source.Document.Bind(sourceMaterialLabel).Entry;
         using var main = document.Main();
-        using var tool = Handle_XCAFDoc_DocumentTool.VisMaterialTool(main);
+        using var tool = XCAFDoc_DocumentTool.VisMaterialTool(main);
         if (!visualMaterials.TryGetValue(sourceEntry, out var copyLabel))
         {
-            using var original = Handle_XCAFDoc_VisMaterialTool.GetMaterial(sourceMaterialLabel);
-            using var copy = Handle_XCAFDoc_VisMaterial.Create();
+            using var original = XCAFDoc_VisMaterialTool.GetMaterial(sourceMaterialLabel);
+            using var copy = new XCAFDoc_VisMaterial();
             using var common = original.CommonMaterial();
             using var pbr = original.PbrMaterial();
             copy.SetCommonMaterial(common);
             copy.SetPbrMaterial(pbr);
             copy.SetAlphaMode(original.AlphaMode(), original.AlphaCutOff());
             copy.SetFaceCulling(original.FaceCulling());
-            using var name = TCollection_ExtendedString.FromUtf8(GetName(sourceMaterialLabel) ?? string.Empty);
+            using var name = new TCollection_ExtendedString(GetName(sourceMaterialLabel) ?? string.Empty, true);
             using var asciiName = new TCollection_AsciiString(name);
             using var added = tool.AddMaterial(copy, asciiName);
             copyLabel = Bind(added);
@@ -71,7 +71,7 @@ public sealed partial class XdeDocument
         RequireCommand();
         if (name is not null) ArgumentException.ThrowIfNullOrWhiteSpace(name);
         using var sourceLabel = source.Document.Resolve(source.Entry);
-        if (!Handle_XCAFDoc_ShapeTool.IsSimpleShape(sourceLabel) || Handle_XCAFDoc_ShapeTool.IsReference(sourceLabel))
+        if (!XCAFDoc_ShapeTool.IsSimpleShape(sourceLabel) || XCAFDoc_ShapeTool.IsReference(sourceLabel))
             throw new ArgumentException("Transformed copy requires a simple reusable definition.", nameof(source));
         if (Math.Abs(Math.Abs(transform.ScaleFactor()) - 1) > 1e-12)
             throw new ArgumentException("Transformed copy requires a rigid placement or an exact reflection.", nameof(transform));
@@ -84,18 +84,18 @@ public sealed partial class XdeDocument
         using var operation = new BRepBuilderAPI_Transform(local, effective, true, false);
         if (!operation.IsDone()) throw new GeometryInspectionException("Exact definition transformation failed.");
         using var result = operation.Shape();
-        using var resultShapes = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
-        using var used = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var resultShapes = new TopTools_IndexedMapOfShape();
+        using var used = new TopTools_IndexedMapOfShape();
         TopExp.MapShapes(result, resultShapes);
-        using var subshapes = new NCollection_Sequence_TDF_Label();
-        Handle_XCAFDoc_ShapeTool.GetSubShapes(sourceLabel, subshapes);
+        using var subshapes = new TDF_LabelSequence();
+        XCAFDoc_ShapeTool.GetSubShapes(sourceLabel, subshapes);
         var mappings = new List<(XdeLabel Label, TopoDS_Shape Shape)>();
         try
         {
             for (int index = 1; index <= subshapes.Length(); index++)
             {
                 using var label = subshapes.Value(index);
-                using var shape = Handle_XCAFDoc_ShapeTool.GetShape(label);
+                using var shape = XCAFDoc_ShapeTool.GetShape(label);
                 using var before = shape.Moved(inverse);
                 var after = operation.ModifiedShape(before);
                 try
@@ -106,7 +106,7 @@ public sealed partial class XdeDocument
                     used.Add(after);
                     mappings.Add((source.Document.Bind(label), after));
                 }
-                catch { after.Dispose(); throw; }
+                catch { after?.Dispose(); throw; }
             }
             using var tool = ShapeTool();
             using var labelCopy = tool.NewShape();

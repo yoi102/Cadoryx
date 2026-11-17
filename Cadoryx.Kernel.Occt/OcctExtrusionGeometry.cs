@@ -148,6 +148,6 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
     {
         var faces=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         try{return faces.Sum(f=>f.InspectProperties(MassPropertyKind.Area).Mass);}
-        finally{foreach(var face in faces)face.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();}
     }
 }

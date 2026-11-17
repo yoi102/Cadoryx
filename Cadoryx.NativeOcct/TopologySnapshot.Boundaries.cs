@@ -59,7 +59,7 @@ public sealed partial class TopologySnapshot
                 {
                     // MakeFace can attach pcurves. Measure an independent copy.
                     using var copy = NativeShapeCopy.DeepCopy(wire);
-                    using var planarWire = TopoDSFunctions.Wire(copy);
+                    using var planarWire = TKBRep.TopoDS_Wire(copy);
                     using var planar = new BRepBuilderAPI_MakeFace(planarWire, true);
                     if (planar.IsDone())
                     {
@@ -75,12 +75,12 @@ public sealed partial class TopologySnapshot
                 }
                 var independent = NativeShapeCopy.DeepCopy(wire);
                 try { result.Add(new(independent, closed, length.Mass(), area, gap, selected.AsReadOnly())); }
-                catch { independent.Dispose(); throw; }
+                catch { independent?.Dispose(); throw; }
             }
             return result.AsReadOnly();
         }
-        catch { foreach (var boundary in result) boundary.Dispose(); throw; }
-        finally { foreach (var wire in wires) wire.Dispose(); }
+        catch { foreach (var boundary in result) boundary?.Dispose(); throw; }
+        finally { foreach (var wire in wires) wire?.Dispose(); }
     }
 
     private List<TopoDS_Wire> FindBoundaries()
@@ -114,12 +114,12 @@ public sealed partial class TopologySnapshot
             while (wires.More())
             {
                 using var wire = wires.Current();
-                AddOwnedWire(result, TopoDSFunctions.Wire(wire));
+                AddOwnedWire(result, TKBRep.TopoDS_Wire(wire));
                 wires.Next();
             }
             return result;
         }
-        catch { foreach (var wire in result) wire.Dispose(); throw; }
+        catch { foreach (var wire in result) wire?.Dispose(); throw; }
     }
 
     private static void AppendWires(TopoDS_Shape group, List<TopoDS_Wire> result)
@@ -128,7 +128,7 @@ public sealed partial class TopologySnapshot
         while (wires.More())
         {
             using var wire = wires.Current();
-            AddOwnedWire(result, TopoDSFunctions.Wire(wire));
+            AddOwnedWire(result, TKBRep.TopoDS_Wire(wire));
             wires.Next();
         }
     }
@@ -136,6 +136,6 @@ public sealed partial class TopologySnapshot
     private static void AddOwnedWire(List<TopoDS_Wire> wires, TopoDS_Wire wire)
     {
         try { wires.Add(wire); }
-        catch { wire.Dispose(); throw; }
+        catch { wire?.Dispose(); throw; }
     }
 }

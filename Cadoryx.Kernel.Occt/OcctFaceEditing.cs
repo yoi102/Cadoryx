@@ -19,7 +19,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
         {
             using var shape=OcctGeometryBridge.ReadShape(snapshot.Features[face.FeatureId].Result,assets);using var solid=CopyOffsetSolid(shape,token);
             using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,[face]);var members=shape.GetFaces();
-            try{return NativePlanarNormal(ExactFaceMember(shape,members,face.FullTopologyIndex));}finally{foreach(var member in members)member.Dispose();}
+            try{return NativePlanarNormal(ExactFaceMember(shape,members,face.FullTopologyIndex));}finally{foreach(var member in members)member?.Dispose();}
         },token).ConfigureAwait(false);
     }
     public Task ConfirmFaceEditRecipeAsync(GeometryRecipe recipe,IAssetStore assets,CancellationToken token=default)
@@ -35,7 +35,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
                 if(recipe is PlanarPushPullRecipe r)ConfirmPlanarNormal(NativePlanarNormal(ExactFaceMember(shape,members,r.Face.FullTopologyIndex)),r.OutwardNormal);
                 return true;
             }
-            finally{foreach(var member in members)member.Dispose();}
+            finally{foreach(var member in members)member?.Dispose();}
         },token);
     }
     private static Shape ExactFaceMember(Shape source,IReadOnlyList<Shape> members,int index)
@@ -70,9 +70,9 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
                 using(var unchanged=TopologySnapshot.Create(shape))if(unchanged.Fingerprint!=source.Fingerprint)throw new CadValidationException("Native face push/pull mutated its source representation.");
                 return FinishLocal(recipe.Source,source,built,assets,token,[tool]);
             }
-            catch{built.Dispose();throw;}
+            catch{built?.Dispose();throw;}
         }
-        finally{foreach(var member in members)member.Dispose();}
+        finally{foreach(var member in members)member?.Dispose();}
     }
     private GeometryResult EvaluateDefeature(DefeatureRecipe recipe,IAssetStore assets,CancellationToken token)
     {
@@ -97,6 +97,6 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
             using(var unchanged=TopologySnapshot.Create(source))if(unchanged.Fingerprint!=map.Fingerprint)throw new CadValidationException("Native face removal mutated its source representation.");
             return FinishLocal(recipe.Source,map,built,assets,token,defeatureEvidence:new(removed));
         }
-        finally{foreach(var member in members)member.Dispose();}
+        finally{foreach(var member in members)member?.Dispose();}
     }
 }

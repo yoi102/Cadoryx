@@ -69,7 +69,7 @@ public sealed partial class OcctGeometryKernel
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
                     using var material=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                    construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                     using var region=material.Common(plane);
                     if(region.GetTopologySummary().UniqueCounts.FaceCount==0)continue;
                     if(!NativeBrep.IsValid(region))throw new CadValidationException("Section material region has invalid topology.");
@@ -107,7 +107,7 @@ public sealed partial class OcctGeometryKernel
                             construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
                         }
                         using var candidates=new global::OCCT.TopoDS_Shape(construction108_2Value);
-                        construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
+                        construction108_2Alias?.Dispose();construction108_2Value?.Dispose();construction108_2Builder?.Dispose();
                         using var clipped=region.Common(candidates);
                         foreach(var line in TechnicalDrawing.CopyPolylines(clipped,2))
                         {
@@ -118,15 +118,15 @@ public sealed partial class OcctGeometryKernel
                                 new Point2d(new Vector3d(p.X,p.Y,p.Z).Dot(u),new Vector3d(p.X,p.Y,p.Z).Dot(v)))]));
                         }
                     }
-                    finally{foreach(var line in hatchLines)line.Dispose();}
+                    finally{foreach(var line in hatchLines)line?.Dispose();}
                 }
-                finally{foreach(var solid in solids)solid.Dispose();}
+                finally{foreach(var solid in solids)solid?.Dispose();}
             }
             var contour=Project(sections,projection,token);
             if(contour.Strokes.Length+strokes.Count>100000)
                 throw new CadValidationException("Section projection exceeds its combined stroke budget.");
             return contour with{Strokes=contour.Strokes.AddRange(strokes)};
         }
-        finally{foreach(var section in sections)section.Dispose();}
+        finally{foreach(var section in sections)section?.Dispose();}
     }
 }

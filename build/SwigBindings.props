@@ -1,17 +1,7 @@
 <Project>
-  <!-- Local SWIG package identities. Sources are migrated as one batch before restore/build. -->
+  <!-- OCCT.CSharp.Wrapper (SWIG, OCCT 8.1): one managed assembly OCCT.CSharp.dll, namespace OCCT,
+       native OCCTWrap_<Toolkit> libraries. Package produced from C:\Users\yoiri\source\OCCT.CSharp.Wrapper. -->
   <ItemGroup>
-    <PackageReference Include="OCCT.Wrapper.Foundation" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.Geometry" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.Topology" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.Modeling" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.Mesh" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.OCAF" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.XDE" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.STEP" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.IGES" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.STL" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.Visualization" Version="[$(OcctWrapperVersion)]" />
-    <PackageReference Include="OCCT.Wrapper.Rendering" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.CSharp.Wrapper" Version="[$(OcctWrapperVersion)]" />
   </ItemGroup>
 </Project>

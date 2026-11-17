@@ -17,7 +17,7 @@ public static partial class FreeformAuthoring
         foreach (var shape in boundaryEdges)
         {
             NativeTopology.RequireShape(shape);
-            using var edge = TopoDSFunctions.Edge(shape);
+            using var edge = TKBRep.TopoDS_Edge(shape);
             fill.Add(edge, ToContinuity(continuity), true);
         }
         foreach (var value in points)
@@ -39,6 +39,6 @@ public static partial class FreeformAuthoring
                 fill.G0Error(), fill.G1Error(), fill.G2Error(), fill.G0Error());
             return new FreeformShapeResult(face, diagnostics);
         }
-        catch { face.Dispose(); throw; }
+        catch { face?.Dispose(); throw; }
     }
 }

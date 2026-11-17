@@ -34,9 +34,9 @@ public sealed class RepairDocumentSession : IDisposable
         if (TopologySnapshot.ComputeFingerprint(shape) != originalFingerprint)
             throw new InvalidOperationException("The shared definition changed after the metadata snapshot.");
         using var label = document.Resolve(definition.Entry);
-        if (!Handle_XCAFDoc_ShapeTool.IsSimpleShape(label))
+        if (!XCAFDoc_ShapeTool.IsSimpleShape(label))
             throw new ArgumentException("Subshape metadata requires a simple definition.");
-        using var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var members = new TopTools_IndexedMapOfShape();
         TopExp.MapShapes(shape, members);
         if (selection.Index <= 0 || selection.Index >= members.Extent())
             throw new ArgumentOutOfRangeException(nameof(selection));

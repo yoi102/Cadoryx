@@ -86,9 +86,9 @@ public sealed class ContourChamferRecipe
         {
             using var selectedEdge = graph.Subshape(0, program.Seed.Index, TopAbs_ShapeEnum.TopAbs_EDGE);
             using var selectedFace = graph.Subshape(0, program.SupportFace.Index, TopAbs_ShapeEnum.TopAbs_FACE);
-            using var edge = TopoDSFunctions.Edge(selectedEdge);
-            using var face = TopoDSFunctions.Face(selectedFace);
-            using var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+            using var edge = TKBRep.TopoDS_Edge(selectedEdge);
+            using var face = TKBRep.TopoDS_Face(selectedFace);
+            using var members = new TopTools_IndexedMapOfShape();
             TopExp.MapShapes(face, members);
             Require(members.Contains(edge), "The chamfer support face must contain its seed edge.");
             Require(algorithm.Contour(edge) == 0, "Conflicting chamfer programs on one tangent contour.");

@@ -244,12 +244,12 @@ public sealed partial class OcctViewport : ICadViewport
                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
             }
             workGridShape=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
             gridDisplaySpacingMm=spacing;
             ShowWorkGrid();
         }
         catch{workGrid?.Dispose();workGrid=null;workGridShape?.Dispose();workGridShape=null;throw;}
-        finally{foreach(var line in lines)line.Dispose();}
+        finally{foreach(var line in lines)line?.Dispose();}
     }
     private void ShowWorkGrid()
     {
@@ -308,7 +308,7 @@ public sealed partial class OcctViewport : ICadViewport
                         construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
                     }
                     var shape=new global::OCCT.TopoDS_Shape(construction108_2Value);
-                    construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
+                    construction108_2Alias?.Dispose();construction108_2Value?.Dispose();construction108_2Builder?.Dispose();
                     var color=settings.Style switch
                     {
                         DocumentOriginStyle.ColorAxes=>axis switch
@@ -322,7 +322,7 @@ public sealed partial class OcctViewport : ICadViewport
                     };
                     originShapes.Add((shape,color));
                 }
-                finally{foreach(var edge in edges)edge.Dispose();}
+                finally{foreach(var edge in edges)edge?.Dispose();}
             }
             ShowOriginAxes();
         }
@@ -501,7 +501,7 @@ public sealed partial class OcctViewport : ICadViewport
                         if(exact.Kind==HistoryShapeKind.Edge)entry.Presentation.SetSubshapeWidth(part,4);
                     }
                 }
-                finally{foreach(var part in parts)part.Dispose();}
+                finally{foreach(var part in parts)part?.Dispose();}
             }
         }
         viewer.Redraw();
@@ -519,7 +519,7 @@ public sealed partial class OcctViewport : ICadViewport
                 new(ViewerLightKind.Ambient,new(1,1,1)){Intensity=0.25},
                 new(ViewerLightKind.Directional,new(1,1,1)){Direction=new(-1,-2,-3),Intensity=1,Headlight=true}]);
         }
-        catch{viewer.Dispose();throw;}
+        catch{viewer?.Dispose();throw;}
     }
     public void SetScene(CadScene scene)
     {
@@ -686,7 +686,7 @@ public sealed partial class OcctViewport : ICadViewport
             if(EffectiveSelectionKind is {} kind)presentation.SetSelectionKind(kind);
             return presentation;
         }
-        catch{presentation.Dispose();throw;}
+        catch{presentation?.Dispose();throw;}
     }
     public void Highlight(IEnumerable<(OccurrencePath Path,BodyId Body)> selected)
     {
@@ -724,7 +724,7 @@ public sealed partial class OcctViewport : ICadViewport
     {
         CancelSelectionRectangleGesture();
         workGrid?.Dispose();workGrid=null;
-        foreach(var presentation in originPresentations)presentation.Dispose();originPresentations.Clear();
+        foreach(var presentation in originPresentations)presentation?.Dispose();originPresentations.Clear();
         constructionGhost?.Dispose();constructionGhost=null;
         var visible=entries.Values.Select(e=>e.Item).ToArray();
         bool hasUnbounded=visible.Any(i=>i.Geometry.PresentationBounds?.HasUnboundedExtents==true);
@@ -983,7 +983,7 @@ public sealed partial class OcctViewport : ICadViewport
                         $"The picked subshape is not in this body's exact BRep map (index {index}, kind {picked[0].Shape.Kind}, picked X {picked[0].Shape.GetBoundingBox().Minimum.X:G4}, body X {binding.GetBoundingBox().Minimum.X:G4}, instance X {entry.Value.Item.WorldTransform.Translation.X:G4}).");
                 }
             }
-            finally {foreach(var item in picked)item.Dispose();}
+            finally {foreach(var item in picked)item?.Dispose();}
             return;
         }
         if(selectionKind is {} kind&&(selectionBox is not null||exactSelectionSource is not null))
@@ -1021,14 +1021,14 @@ public sealed partial class OcctViewport : ICadViewport
                 }
                 else BoxSubshapeSelected?.Invoke(this,value);
             }
-            finally{foreach(var item in pickedItems)item.Dispose();}
+            finally{foreach(var item in pickedItems)item?.Dispose();}
             return;
         }
         if(reviewSelectionLevel!=CadSelectionLevel.Entity)
         {
             var picked=viewer.GetSelectedItems();
             try{GeometrySelectionChanged?.Invoke(this,(reviewSelectionLevel,picked.Count));}
-            finally{foreach(var item in picked)item.Dispose();}
+            finally{foreach(var item in picked)item?.Dispose();}
             return;
         }
         var hit=entries.Where(e=>selected.Contains(e.Value.Presentation)).Select(e=>e.Key).ToHashSet();
@@ -1150,7 +1150,7 @@ public sealed partial class OcctViewport : ICadViewport
                 }
                 else Shape=OcctGeometryBridge.ReadShape(reference,assets);
             }
-            catch{Shape?.Dispose();lease.Dispose();throw;}
+            catch{Shape?.Dispose();lease?.Dispose();throw;}
         }
         public Shape GetBindingShape()
         {
@@ -1163,7 +1163,7 @@ public sealed partial class OcctViewport : ICadViewport
                 BindingKinds=map.Topology.Select(t=>t.Kind).ToArray();
                 bindingShape=created;return created;
             }
-            catch{created.Dispose();throw;}
+            catch{created?.Dispose();throw;}
         }
         // The cache includes declared member/occurrence descriptors as well as immutable
         // BRep/XDE assets; resource ownership retains every boundary asset until pruning.
@@ -1190,7 +1190,7 @@ public sealed partial class OcctViewport : ICadViewport
         {
             lease=assets.Acquire(source.ContextAssetId);
             try{Document=OcctGeometryBridge.ReadContext(source.ContextAssetId,assets,source.Format);}
-            catch{lease.Dispose();throw;}
+            catch{lease?.Dispose();throw;}
         }
         public void Dispose()
         {

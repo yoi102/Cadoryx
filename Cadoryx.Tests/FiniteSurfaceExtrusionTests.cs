@@ -106,6 +106,6 @@ public sealed partial class FiniteSurfaceExtrusionTests
             var face=faces.Single(predicate);int index=NativeTopologyEditing.FindTopologyIndex(shape,face);
             return new(doc.Id,id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
         }
-        finally{foreach(var face in faces)face.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();}
     }
 }

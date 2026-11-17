@@ -63,7 +63,7 @@ public sealed partial class OcctGeometryKernel
                 }
             }
         }
-        finally{foreach(var shape in sourceShapes.Values)shape.Dispose();foreach(var shape in resultShapes.Values)shape.Dispose();}
+        finally{foreach(var shape in sourceShapes.Values)shape?.Dispose();foreach(var shape in resultShapes.Values)shape?.Dispose();}
     }
 
     private static HashSet<int> NativeMembers(Shape container,IReadOnlyDictionary<int,Shape> leaves,CancellationToken token)

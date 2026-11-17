@@ -21,7 +21,7 @@ public sealed partial class LimitedFeaturePlan
         using var result = new NativeFeatureResultBuilder(operation);
         try
         {
-            using var support = TopoDSFunctions.Face(graph.At(2));
+            using var support = TKBRep.TopoDS_Face(graph.At(2));
             int fuse = Options.AddMaterial ? 1 : 0;
             switch (Options.Kind)
             {
@@ -37,7 +37,7 @@ public sealed partial class LimitedFeaturePlan
                 }
                 case LimitedFeatureKind.DraftedPrism:
                 {
-                    using var profile = TopoDSFunctions.Face(graph.At(1));
+                    using var profile = TKBRep.TopoDS_Face(graph.At(1));
                     using var algorithm = new BRepFeat_MakeDPrism(graph.At(0), profile, support, Options.DraftAngle, fuse, Options.Modify);
                     AddSliding(graph, algorithm.Add);
                     result.Ready = true;
@@ -59,7 +59,7 @@ public sealed partial class LimitedFeaturePlan
                 }
                 case LimitedFeatureKind.Pipe:
                 {
-                    using var spine = TopoDSFunctions.Wire(graph.At(pathInput));
+                    using var spine = TKBRep.TopoDS_Wire(graph.At(pathInput));
                     using var algorithm = new BRepFeat_MakePipe(graph.At(0), graph.At(1), support, spine, fuse, Options.Modify);
                     AddSliding(graph, algorithm.Add);
                     result.Ready = true;
@@ -89,8 +89,8 @@ public sealed partial class LimitedFeaturePlan
     {
         foreach (var pair in sliding)
         {
-            using var edge = TopoDSFunctions.Edge(graph.At(pair.EdgeInput));
-            using var face = TopoDSFunctions.Face(graph.At(pair.FaceInput));
+            using var edge = TKBRep.TopoDS_Edge(graph.At(pair.EdgeInput));
+            using var face = TKBRep.TopoDS_Face(graph.At(pair.FaceInput));
             add(edge, face);
         }
     }
@@ -165,29 +165,24 @@ public sealed partial class LimitedFeaturePlan
     private static void CopyGroups(BRepFeat_Form algorithm, NativeFeatureResultBuilder result)
     {
         result.GroupSupport |= LocalFeatureGroupSupport.Caps | LocalFeatureGroupSupport.Contacts | LocalFeatureGroupSupport.Laterals;
-        using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var final = new TopTools_IndexedMapOfShape();
         if (!result.Shape.IsNull()) TopExp.MapShapes(result.Shape, final);
-        using var first = BRepFeatFormState.FirstSourceShape(algorithm);
-        using var last = BRepFeatFormState.LastSourceShape(algorithm);
-        CopyCap(first, LocalFeatureHistoryKind.FirstCap);
-        CopyCap(last, LocalFeatureHistoryKind.LastCap);
-        using var contacts = BRepFeatFormState.NewEdges(algorithm);
-        using var tangent = BRepFeatFormState.TangentEdges(algorithm);
+        // BRepFeat_Form::FirstShape/LastShape are myMap(myFShape/myLShape): the final faces
+        // generated from the source caps (empty when that cap is absent).
+        using var firstCap = algorithm.FirstShape();
+        using var lastCap = algorithm.LastShape();
+        CopyFinalGroup(firstCap, LocalFeatureHistoryKind.FirstCap);
+        CopyFinalGroup(lastCap, LocalFeatureHistoryKind.LastCap);
+        using var contacts = algorithm.NewEdges();
+        using var tangent = algorithm.TgtEdges();
         CopyFinalGroup(contacts, LocalFeatureHistoryKind.Contact);
         CopyFinalGroup(tangent, LocalFeatureHistoryKind.TangentContact);
         result.AddProfileLaterals(final);
 
-        void CopyCap(TopoDS_Shape source, LocalFeatureHistoryKind kind)
-        {
-            if (source.IsNull()) return;
-            using var mapped = BRepFeatFormState.MappedShapes(algorithm, source);
-            CopyFinalGroup(mapped, kind);
-        }
-
-        void CopyFinalGroup(NCollection_List_TopoDS_Shape members, LocalFeatureHistoryKind kind)
+        void CopyFinalGroup(TopTools_ListOfShape members, LocalFeatureHistoryKind kind)
         {
             Require(members.Size() <= 1000000, "Feature-form group exceeds the bounded history limit.");
-            for (int index = 1; index <= members.Size(); ++index)
+            for (int index = 1; index <= members.Length(); ++index)
             {
                 using var member = members.Value(index);
                 int target = final.FindIndex(member);

@@ -51,7 +51,7 @@ public sealed partial class OcctGeometryKernel
     {
         var parts=shape.GetSubShapes(property==MassPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         try{return parts.Sum(p=>Math.Abs(p.InspectProperties(property).Mass));}
-        finally{foreach(var part in parts)part.Dispose();}
+        finally{foreach(var part in parts)part?.Dispose();}
     }
     private static void RequireClear(Shape shape,CancellationToken token)
     {
@@ -81,7 +81,7 @@ public sealed partial class OcctGeometryKernel
             if(wires.Length!=1)throw new CadValidationException("A channel requires exactly one section boundary.");
             using var transform=OcctGeometryBridge.ToNative(frame);return wires[0].Transformed(transform);
         }
-        finally{foreach(var wire in wires)wire.Dispose();}
+        finally{foreach(var wire in wires)wire?.Dispose();}
     }
     private static SketchProfile OuterBoundary(SketchProfile p)=>p with{Holes=[],PolygonHoles=[],MixedHoles=[],SplineHoles=[],Islands=[]};
     private static IEnumerable<SketchProfile> HoleBoundaries(SketchProfile p)=>p.Holes.Select(c=>SketchProfile.FromCircle(c.Center,c.Radius))
@@ -175,8 +175,8 @@ public sealed partial class OcctGeometryKernel
                 {
                     using var hole=SweepBoundary(p);RequireContained(current,hole,token);
                     var next=current.Cut(hole);
-                    try{recorder?.Record(GuidedModelingOperation.BooleanCut,"sweep-material",null,null,[current,hole],next);}catch{next.Dispose();throw;}
-                    current.Dispose();current=next;
+                    try{recorder?.Record(GuidedModelingOperation.BooleanCut,"sweep-material",null,null,[current,hole],next);}catch{next?.Dispose();throw;}
+                    current?.Dispose();current=next;
                 }
                 if(profile.Islands.IsEmpty){RequireOutput(current,recipe.Output,token);return current;}
                 var pieces=new List<Shape>{current};
@@ -196,12 +196,12 @@ public sealed partial class OcctGeometryKernel
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
                     var composed=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
-                    try{RequireOutput(composed,recipe.Output,token);recorder?.Record(GuidedModelingOperation.Compound,"sweep-islands",null,null,pieces,composed);return composed;}catch{composed.Dispose();throw;}
+                    construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
+                    try{RequireOutput(composed,recipe.Output,token);recorder?.Record(GuidedModelingOperation.Compound,"sweep-islands",null,null,pieces,composed);return composed;}catch{composed?.Dispose();throw;}
                 }
-                finally{foreach(var piece in pieces.Skip(1))piece.Dispose();current.Dispose();}
+                finally{foreach(var piece in pieces.Skip(1))piece?.Dispose();current?.Dispose();}
             }
-            catch{current.Dispose();throw;}
+            catch{current?.Dispose();throw;}
         }
         return Region(recipe.Section.Profile);
     }
@@ -258,7 +258,7 @@ public sealed partial class OcctGeometryKernel
                 if(parents!=1)throw new CadValidationException("A fixed-profile island must belong strictly to exactly one hole.");
             }
         }
-        finally{foreach(var face in faces)face.Dispose();foreach(var wire in wires)wire.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();foreach(var wire in wires)wire?.Dispose();}
     }
     private static Shape BuildLoft(LoftRecipe recipe,CancellationToken token,GuidedModelingRecorder? recorder=null)
     {
@@ -297,7 +297,7 @@ public sealed partial class OcctGeometryKernel
                         construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
                     }
                     using var filledSections=new global::OCCT.TopoDS_Shape(construction108_2Value);
-                    construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
+                    construction108_2Alias?.Dispose();construction108_2Value?.Dispose();construction108_2Builder?.Dispose();
                     RequireClear(filledSections,token);
                     IReadOnlyList<Shape> construction108_3Inputs=wires;
                     ArgumentNullException.ThrowIfNull(construction108_3Inputs);
@@ -312,7 +312,7 @@ public sealed partial class OcctGeometryKernel
                         construction108_3Builder.Add(construction108_3Alias,construction108_3Child);
                     }
                     using var input=new global::OCCT.TopoDS_Shape(construction108_3Value);
-                    construction108_3Alias.Dispose();construction108_3Value.Dispose();construction108_3Builder.Dispose();
+                    construction108_3Alias?.Dispose();construction108_3Value?.Dispose();construction108_3Builder?.Dispose();
                     RequireClear(input,token);
                     if(IsPrismLoftChannel(recipe,channel))
                     {
@@ -342,9 +342,9 @@ public sealed partial class OcctGeometryKernel
                             options.Tolerance,degree:options.MaximumDegree,nativeOptions:options);
                         built.Add(channel.Id,CopyAuthoringShape(shape));
                     }
-                    finally{foreach(var wire in preparedWires)wire.Dispose();}
+                    finally{foreach(var wire in preparedWires)wire?.Dispose();}
                 }
-                finally{foreach(var wire in wires)wire.Dispose();foreach(var face in faces)face.Dispose();}
+                finally{foreach(var wire in wires)wire?.Dispose();foreach(var face in faces)face?.Dispose();}
             }
             foreach(var channel in recipe.Channels.Where(c=>c.Parent is not null))RequireContained(built[channel.Parent!.Value],built[channel.Id],token);
             foreach(var group in recipe.Channels.Where(c=>c.Parent is not null).GroupBy(c=>c.Parent))
@@ -365,7 +365,7 @@ public sealed partial class OcctGeometryKernel
                         construction108_4Builder.Add(construction108_4Alias,construction108_4Child);
                     }
                     using var pair=new global::OCCT.TopoDS_Shape(construction108_4Value);
-                    construction108_4Alias.Dispose();construction108_4Value.Dispose();construction108_4Builder.Dispose();
+                    construction108_4Alias?.Dispose();construction108_4Value?.Dispose();construction108_4Builder?.Dispose();
                     RequireClear(pair,token);
                 }
             }
@@ -378,15 +378,15 @@ public sealed partial class OcctGeometryKernel
                     {
                         using var remove=Compose(child.Id);token.ThrowIfCancellationRequested();
                         var next=current.Cut(remove);
-                        try{recorder?.Record(GuidedModelingOperation.BooleanCut,"loft-material",id,null,[current,remove],next);}catch{next.Dispose();throw;}
-                        current.Dispose();current=next;
+                        try{recorder?.Record(GuidedModelingOperation.BooleanCut,"loft-material",id,null,[current,remove],next);}catch{next?.Dispose();throw;}
+                        current?.Dispose();current=next;
                     }
                     RequireOutput(current,recipe.Output,token);return current;
                 }
-                catch{current.Dispose();throw;}
+                catch{current?.Dispose();throw;}
             }
             return Compose(recipe.Channels.Single(c=>c.Parent is null).Id);
         }
-        finally{foreach(var shape in built.Values)shape.Dispose();}
+        finally{foreach(var shape in built.Values)shape?.Dispose();}
     }
 }

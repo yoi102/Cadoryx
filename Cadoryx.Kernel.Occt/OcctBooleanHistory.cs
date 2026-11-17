@@ -78,7 +78,7 @@ public sealed partial class OcctGeometryKernel
             history.Validate();token.ThrowIfCancellationRequested();
             return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets)){TopologyHistory=history};
         }
-        finally{foreach(var source in sources)source.Dispose();}
+        finally{foreach(var source in sources)source?.Dispose();}
     }
 
     private static bool VerifyHistoryRoundtrip(TopologySnapshot live,TopologySnapshot stored,CancellationToken token)

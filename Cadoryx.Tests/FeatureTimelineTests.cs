@@ -272,7 +272,7 @@ public sealed class FeatureTimelineTests
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var edit=await inner.PrepareAsync(context,token);started.SetResult();
-            try{await release.Task.WaitAsync(token);return edit;}catch{edit.Dispose();throw;}
+            try{await release.Task.WaitAsync(token);return edit;}catch{edit?.Dispose();throw;}
         }
     }
 

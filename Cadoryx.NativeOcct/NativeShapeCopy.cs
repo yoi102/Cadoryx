@@ -12,7 +12,7 @@ public static class NativeShapeCopy
         NativeTopology.RequireShape(source);
         using var copier = new BRepBuilderAPI_Copy(source, true, false);
         if (!copier.IsDone()) throw new InvalidOperationException("Independent topology copy failed.");
-        using var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var members = new TopTools_IndexedMapOfShape();
         TopExp.MapShapes(source, members);
         using var edgeBuilder = new ShapeBuild_Edge();
         for (int index = 1; index <= members.Extent(); ++index)
@@ -29,15 +29,15 @@ public static class NativeShapeCopy
                     while (faces.More() && !hasSupport)
                     {
                         using var face = faces.Current();
-                        using var faceMembers = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+                        using var faceMembers = new TopTools_IndexedMapOfShape();
                         TopExp.MapShapes(face, faceMembers);
                         hasSupport = faceMembers.Contains(member);
                         if (!hasSupport) faces.Next();
                     }
                     if (!hasSupport)
                     {
-                        using var originalEdge = TopoDSFunctions.Edge(member);
-                        using var copiedEdge = TopoDSFunctions.Edge(copied);
+                        using var originalEdge = TKBRep.TopoDS_Edge(member);
+                        using var copiedEdge = TKBRep.TopoDS_Edge(copied);
                         edgeBuilder.CopyPCurves(copiedEdge, originalEdge);
                     }
                 }
@@ -46,7 +46,7 @@ public static class NativeShapeCopy
             {
                 var value = new TopoDS_Shape(copied);
                 try { correspondence.Add(value); }
-                catch { value.Dispose(); throw; }
+                catch { value?.Dispose(); throw; }
             }
         }
         return copier.Shape();
@@ -74,13 +74,13 @@ public static class NativePlanarFaces
             foreach (var input in inputs)
             {
                 var copy = NativeShapeCopy.DeepCopy(input);
-                try { holes.Add(copy); } catch { copy.Dispose(); throw; }
+                try { holes.Add(copy); } catch { copy?.Dispose(); throw; }
             }
-            using var outer = TopoDSFunctions.Wire(outerCopy);
+            using var outer = TKBRep.TopoDS_Wire(outerCopy);
             using var builder = new BRepBuilderAPI_MakeFace(outer, false);
             foreach (var hole in holes)
             {
-                using var wire = TopoDSFunctions.Wire(hole);
+                using var wire = TKBRep.TopoDS_Wire(hole);
                 builder.Add(wire);
             }
             if (!builder.IsDone()) throw new InvalidOperationException("OCCT could not build the sketch face with holes.");
@@ -91,8 +91,8 @@ public static class NativePlanarFaces
                     throw new InvalidOperationException("The sketch face contains invalid or intersecting boundaries.");
                 return face;
             }
-            catch { face.Dispose(); throw; }
+            catch { face?.Dispose(); throw; }
         }
-        finally { foreach (var hole in holes) hole.Dispose(); }
+        finally { foreach (var hole in holes) hole?.Dispose(); }
     }
 }

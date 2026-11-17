@@ -153,7 +153,7 @@ public sealed class ExtrusionPatternTests
             for(int i=0;i<3;i++)
             {
                 using var cylinder=NativePrimitiveFixtures.CreateCylinder(radius,5);using var position=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5+i*8,5,0));
-                using var tool=cylinder.Transformed(position);var next=expected.Cut(tool);expected.Dispose();expected=next;
+                using var tool=cylinder.Transformed(position);var next=expected.Cut(tool);expected?.Dispose();expected=next;
             }
             // Native default volume integration of trimmed prism surfaces is non-adaptive.
             // Prove actual material against independently constructed analytic cylinder cutters, in both directions.
@@ -162,7 +162,7 @@ public sealed class ExtrusionPatternTests
             double analytic=4500-3*5*Math.PI*radius*radius;Assert.InRange(geometry.VolumeMm3,analytic-1e-3,analytic+1e-3);
             Assert.True(actual.GetValidationReport(true,true).IsValid);Assert.True(actual.GetSelfInterferenceReport().IsClear);
         }
-        finally{expected.Dispose();}
+        finally{expected?.Dispose();}
     }
 
     private sealed class Fixture:IAsyncDisposable

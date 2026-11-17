@@ -85,7 +85,7 @@ public sealed class BrepOccurrenceSnapshot
         try
         {
             Require(NativeBrep.IsValid(root), "Invalid native occurrence source root.");
-            using var source = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+            using var source = new TopTools_IndexedMapOfShape();
             TopExp.MapShapes(root, source);
             using var encoder = new BRepTools_ShapeSet(true, false);
             encoder.SetFormatNb((int)TopTools_FormatVersion.TopTools_FormatVersion_CURRENT);
@@ -222,7 +222,7 @@ public sealed class BrepOccurrenceSnapshot
                     rows[index] = new(index, declared.Source, address, member.ShapeType(), declared.Orientation, declared.Path, same, exact);
                     members.Add(member);
                 }
-                catch { member.Dispose(); throw; }
+                catch { member?.Dispose(); throw; }
             }
             foreach (var occurrence in occurrences)
                 Require(seenPaths.Contains(string.Join('/', occurrence.Path)), "Missing actual occurrence path.");
@@ -235,7 +235,7 @@ public sealed class BrepOccurrenceSnapshot
         catch
         {
             root?.Dispose();
-            foreach (var member in members) member.Dispose();
+            foreach (var member in members) member?.Dispose();
             throw;
         }
         finally { foreach (var occurrence in occurrences) occurrence.Member.Dispose(); }
@@ -315,8 +315,8 @@ public sealed class BrepOccurrenceRestoreResult : IDisposable
         try { Root.Dispose(); }
         finally
         {
-            try { foreach (var member in members) member.Dispose(); }
-            finally { foreach (var member in queryMembers) member.Dispose(); }
+            try { foreach (var member in members) member?.Dispose(); }
+            finally { foreach (var member in queryMembers) member?.Dispose(); }
         }
     }
 }

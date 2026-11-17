@@ -41,6 +41,6 @@ public sealed partial class OcctGeometryKernel
                 throw new CadValidationException("The original finite face does not cover any selected branch material.");
             return branch;
         }
-        catch{branch.Dispose();throw;}
+        catch{branch?.Dispose();throw;}
     }
 }

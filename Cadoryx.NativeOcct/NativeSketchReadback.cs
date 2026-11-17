@@ -11,7 +11,7 @@ internal static partial class NativeSketchReadback
     {
         NativeTopology.RequireShape(shape);
         Require(shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_EDGE, "Snapshot requires a single edge.");
-        using var edge = TopoDSFunctions.Edge(shape);
+        using var edge = TKBRep.TopoDS_Edge(shape);
         var orientation = edge.Orientation();
         Require(orientation is TopAbs_Orientation.TopAbs_FORWARD or TopAbs_Orientation.TopAbs_REVERSED,
             "Snapshot cannot represent internal/external edge traversal.");
@@ -25,7 +25,7 @@ internal static partial class NativeSketchReadback
         return new(plane, nodes.ToArray(), first, last, orientation == TopAbs_Orientation.TopAbs_REVERSED);
     }
 
-    private static SketchNativeCurveNode2d Capture(Handle_Geom_Curve curve, gp_Pln plane, double first, double last,
+    private static SketchNativeCurveNode2d Capture(Geom_Curve curve, gp_Pln plane, double first, double last,
         double tolerance, int depth, List<SketchNativeCurveNode2d> nodes, ref int poleCount, ref int knotCount)
     {
         Require(!curve.IsNull() && depth < 64, "Snapshot native tree exceeds64nodes or has a null basis.");
@@ -33,8 +33,8 @@ internal static partial class NativeSketchReadback
         Bound(lower, upper);
         bool periodic = curve.IsPeriodic();
         SketchNativeCurveNode2d node;
-        using var trimmed = Handle_Geom_TrimmedCurve.DownCast(curve);
-        using var offset = Handle_Geom_OffsetCurve.DownCast(curve);
+        var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(curve);
+        var offset = OcctHandles.DownCast<Geom_OffsetCurve>(curve);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
@@ -70,10 +70,10 @@ internal static partial class NativeSketchReadback
         return node;
     }
 
-    private static SketchNativeCurveNode2d CapturePrimitive(Handle_Geom2d_Curve curve, double first, double last,
+    private static SketchNativeCurveNode2d CapturePrimitive(Geom2d_Curve curve, double first, double last,
         bool periodic, ref int poleCount, ref int knotCount)
     {
-        using var line = Handle_Geom2d_Line.DownCast(curve);
+        var line = OcctHandles.DownCast<Geom2d_Line>(curve);
         if (!line.IsNull())
         {
             using var origin = line.Location();
@@ -84,7 +84,7 @@ internal static partial class NativeSketchReadback
                 Origin = Copy(origin), XDirection = new(direction.X(), direction.Y())
             };
         }
-        using var circle = Handle_Geom2d_Circle.DownCast(curve);
+        var circle = OcctHandles.DownCast<Geom2d_Circle>(curve);
         if (!circle.IsNull())
         {
             using var position = circle.Position();
@@ -98,7 +98,7 @@ internal static partial class NativeSketchReadback
                 MajorRadius = circle.Radius(), MinorRadius = circle.Radius()
             };
         }
-        using var ellipse = Handle_Geom2d_Ellipse.DownCast(curve);
+        var ellipse = OcctHandles.DownCast<Geom2d_Ellipse>(curve);
         if (!ellipse.IsNull())
         {
             using var position = ellipse.Position();
@@ -112,7 +112,7 @@ internal static partial class NativeSketchReadback
                 MajorRadius = ellipse.MajorRadius(), MinorRadius = ellipse.MinorRadius()
             };
         }
-        using var bezier = Handle_Geom2d_BezierCurve.DownCast(curve);
+        var bezier = OcctHandles.DownCast<Geom2d_BezierCurve>(curve);
         if (!bezier.IsNull())
         {
             int count = bezier.NbPoles();
@@ -132,7 +132,7 @@ internal static partial class NativeSketchReadback
                 IsRational = bezier.IsRational(), Poles = Array.AsReadOnly(poles), Weights = Array.AsReadOnly(weights)
             };
         }
-        using var spline = Handle_Geom2d_BSplineCurve.DownCast(curve);
+        var spline = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve);
         Require(!spline.IsNull(), "Unsupported exact native sketch primitive.");
         int splinePoles = spline.NbPoles(), splineKnots = spline.NbKnots();
         Require(splinePoles <= MaximumTableCount - poleCount && splineKnots <= MaximumTableCount - knotCount,

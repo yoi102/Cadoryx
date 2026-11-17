@@ -24,13 +24,13 @@ public static class NativeFeatureModeling
                     var shape = new TopoDS_Shape(values[index]);
                     Shapes[index] = shape;
                     if (!options.RepairInputs || NativeBrep.IsValid(shape)) continue;
-                    using var fixer = Handle_ShapeFix_Shape.Create(shape);
+                    using var fixer = new ShapeFix_Shape(shape);
                     fixer.Perform();
                     using var fixedShape = fixer.Shape();
                     if (!fixedShape.IsNull())
                     {
                         var repaired = new TopoDS_Shape(fixedShape);
-                        shape.Dispose();
+                        shape?.Dispose();
                         Shapes[index] = repaired;
                     }
                     Recovered = true;
@@ -60,8 +60,8 @@ public static class NativeFeatureModeling
             FeatureBooleanOperation.Section => new BRepAlgoAPI_Section(),
             _ => throw new ArgumentOutOfRangeException(nameof(operation))
         };
-        using var argumentList = new NCollection_List_TopoDS_Shape();
-        using var toolList = new NCollection_List_TopoDS_Shape();
+        using var argumentList = new TopTools_ListOfShape();
+        using var toolList = new TopTools_ListOfShape();
         for (int index = 0; index < inputs.Shapes.Length; ++index)
         {
             var group = index < arguments.Count ? argumentList : toolList;
@@ -151,18 +151,18 @@ public static class NativeFeatureModeling
             {
                 var failed = new FeatureOperationResult(null,
                     new(false, inputs.Recovered, 1, warningCount, 0, false, stage + " produced a null result."), history.ToArray(), deleted.ToArray());
-                shape.Dispose();
+                shape?.Dispose();
                 return failed;
             }
             if (options.UnifyResult)
             {
-                using var unify = Handle_ShapeUpgrade_UnifySameDomain.Create(shape, true, true, true);
+                using var unify = new ShapeUpgrade_UnifySameDomain(shape, true, true, true);
                 unify.Build();
                 using var unified = unify.Shape();
                 if (!unified.IsNull())
                 {
                     var replacement = new TopoDS_Shape(unified);
-                    shape.Dispose();
+                    shape?.Dispose();
                     shape = replacement;
                 }
             }
@@ -172,7 +172,7 @@ public static class NativeFeatureModeling
         catch
         {
             shape?.Dispose();
-            foreach (var item in history) item.Dispose();
+            foreach (var item in history) item?.Dispose();
             throw;
         }
     }
@@ -183,7 +183,7 @@ public static class NativeFeatureModeling
         foreach (int sourceIndex in sources)
         {
             var source = inputs[sourceIndex];
-            using var candidates = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+            using var candidates = new TopTools_IndexedMapOfShape();
             candidates.Add(source);
             for (int kind = (int)TopAbs_ShapeEnum.TopAbs_COMPOUND; kind <= (int)TopAbs_ShapeEnum.TopAbs_VERTEX; ++kind)
             {
@@ -194,8 +194,8 @@ public static class NativeFeatureModeling
                     candidates.Add(candidate);
                 }
             }
-            using var modifiedSeen = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
-            using var generatedSeen = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+            using var modifiedSeen = new TopTools_IndexedMapOfShape();
+            using var generatedSeen = new TopTools_IndexedMapOfShape();
             for (int index = 1; index <= candidates.Extent(); ++index)
             {
                 using var candidate = candidates.FindKey(index);
@@ -218,18 +218,18 @@ public static class NativeFeatureModeling
         }
     }
 
-    private static void AppendHistory(NCollection_List_TopoDS_Shape values,
-        NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher seen, int source,
+    private static void AppendHistory(TopTools_ListOfShape values,
+        TopTools_IndexedMapOfShape seen, int source,
         FeatureHistoryKind kind, List<FeatureHistoryItem> history)
     {
-        for (int index = 1; index <= values.Size(); ++index)
+        for (int index = 1; index <= values.Length(); ++index)
         {
             using var value = values.Value(index);
             if (seen.Contains(value)) continue;
             seen.Add(value);
             var shape = new TopoDS_Shape(value);
             try { history.Add(new(source, kind, shape)); }
-            catch { shape.Dispose(); throw; }
+            catch { shape?.Dispose(); throw; }
         }
     }
 

@@ -28,7 +28,7 @@ internal static class BrepOccurrenceGraph
         int[] storedPath = path.ToArray();
         var storedMember = new TopoDS_Shape(member);
         try { entries.Add(new(storedPath, storedMember)); }
-        catch { storedMember.Dispose(); throw; }
+        catch { storedMember?.Dispose(); throw; }
         ancestors.Add(member);
         try
         {
@@ -59,12 +59,12 @@ internal static class BrepOccurrenceGraph
                 for (int child = 0; child < index && children.More(); ++child) children.Next();
                 Require(children.More(), "Occurrence path is outside the actual root.");
                 var next = children.Value();
-                current.Dispose();
+                current?.Dispose();
                 current = next;
             }
             return current;
         }
-        catch { current.Dispose(); throw; }
+        catch { current?.Dispose(); throw; }
     }
 
     internal static (int Same, int Exact) Multiplicity(IReadOnlyList<BrepOccurrenceEntry> entries, TopoDS_Shape member)

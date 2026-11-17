@@ -41,7 +41,7 @@ public sealed class SketchExpressionProfileTests
             Assert.True(shape.GetValidationReport(true,true).IsValid);Assert.True(shape.GetSelfInterferenceReport().IsClear);
             var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);}
-            finally{foreach(var edge in edges)edge.Dispose();}
+            finally{foreach(var edge in edges)edge?.Dispose();}
         }
         Assert.Equal(0,assets.Count);
     }
@@ -195,7 +195,7 @@ public sealed class SketchExpressionProfileTests
                 Assert.DoesNotContain(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);
                 Assert.True(Circle(1,new(0,0),.1).SameValues(((ExtrudeRecipe)feature.Recipe).Profile.BoundaryCurves[0].Expression!));
             }
-            finally{foreach(var solid in solids)solid.Dispose();foreach(var edge in edges)edge.Dispose();}
+            finally{foreach(var solid in solids)solid?.Dispose();foreach(var edge in edges)edge?.Dispose();}
         }
         Assert.Equal(0,assets.Count);
     }
@@ -221,7 +221,7 @@ public sealed class SketchExpressionProfileTests
                 Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
                 Assert.DoesNotContain(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);
             }
-            finally{foreach(var edge in edges)edge.Dispose();}
+            finally{foreach(var edge in edges)edge?.Dispose();}
         }
         Assert.True(expression.SameValues(recipe.Section.Profile.BoundaryCurves[0].Expression!));Assert.Equal(0,assets.Count);
     }
@@ -240,7 +240,7 @@ public sealed class SketchExpressionProfileTests
             Assert.Equal("existing destination",await File.ReadAllTextAsync(file));Assert.Same(before,session.Snapshot);Assert.Equal(count,assets.Count);
             using var original=OcctGeometryBridge.ReadShape(before.Bodies.Values.Single().Geometry,assets);var edges=original.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);}
-            finally{foreach(var nativeEdge in edges)nativeEdge.Dispose();}
+            finally{foreach(var nativeEdge in edges)nativeEdge?.Dispose();}
         }
         Assert.Equal(0,assets.Count);
     }
@@ -271,7 +271,7 @@ public sealed class SketchExpressionProfileTests
                 using var shape=OcctGeometryBridge.ReadShape(loaded.Snapshot.Bodies[id].Geometry,assets);var faces=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
                 try{foreach(var face in faces){var properties=face.InspectProperties(MassPropertyKind.Area);area+=Math.Abs(properties.Mass);
                     centers.Add(occurrence.WorldTransform.Apply(new(properties.CenterOfMass.X,properties.CenterOfMass.Y,properties.CenterOfMass.Z)));}}
-                finally{foreach(var face in faces)face.Dispose();}
+                finally{foreach(var face in faces)face?.Dispose();}
             }
             // Compare actual surface geometry; an OCCT bounding box deliberately includes edge tolerance.
             Assert.Equal(6,centers.Count);Assert.Equal(3,centers.Count(p=>Math.Abs(p.X-12)<=1e-7&&Math.Abs(p.Y-5)<=1e-7));

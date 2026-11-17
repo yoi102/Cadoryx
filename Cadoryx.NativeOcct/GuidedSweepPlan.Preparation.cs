@@ -12,13 +12,13 @@ public sealed partial class GuidedSweepPlan
         if (maximumSegments is < 1 or > 512 || maximumDegree is < 2 or > 25)
             throw new ArgumentOutOfRangeException(nameof(maximumSegments));
         using var graph = AuthoringInputCopy.Create([wire]);
-        using var source = TopoDSFunctions.Wire(graph.Inputs[0]);
+        using var source = TKBRep.TopoDS_Wire(graph.Inputs[0]);
         Require(NativeBrep.IsValid(source), "Guided curve preparation requires a valid source wire.");
         using var result = new NativeAuthoringResultBuilder(graph);
         result.Ready = true;
         using var builder = new BRepBuilderAPI_MakeWire();
-        using var correspondence = Handle_BRepTools_ReShape.Create();
-        using var visited = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var correspondence = new BRepTools_ReShape();
+        using var visited = new TopTools_IndexedMapOfShape();
         double maximumError = 0;
         int convertedCount = 0;
         using var explorer = new BRepTools_WireExplorer(source);
@@ -28,7 +28,7 @@ public sealed partial class GuidedSweepPlan
             Require(!visited.Contains(edge), "A guided wire repeats an edge identity.");
             visited.Add(edge);
             using var oriented = edge.Oriented(TopAbs_Orientation.TopAbs_FORWARD);
-            using var forward = TopoDSFunctions.Edge(oriented);
+            using var forward = TKBRep.TopoDS_Edge(oriented);
             using var location = new TopLoc_Location();
             double first = 0, last = 0;
             using var curve = BRep_Tool.Curve(forward, location, ref first, ref last);
@@ -39,8 +39,8 @@ public sealed partial class GuidedSweepPlan
                 builder.Add(edge);
                 continue;
             }
-            using var finite = Handle_Geom_TrimmedCurve.Create(curve, first, last);
-            using var finiteCurve = finite.AsGeom_Curve();
+            using var finite = new Geom_TrimmedCurve(curve, first, last);
+            using var finiteCurve = finite;
             using var approximation = new GeomConvert_ApproxCurve(finiteCurve, tolerance,
                 GeomAbs_Shape.GeomAbs_C2, maximumSegments, maximumDegree);
             Require(approximation.IsDone(), "Native offset-curve conversion did not satisfy its declared approximation tolerance.");
@@ -50,15 +50,15 @@ public sealed partial class GuidedSweepPlan
             using var converted = approximation.Curve();
             Require(!converted.IsNull(), "Native offset-curve conversion has no curve.");
             using var transform = location.Transformation();
-            using var transformed = location.IsIdentity() ? converted.AsGeom_Geometry() : converted.Transformed(transform);
-            using var spline = Handle_Geom_BSplineCurve.DownCast(transformed);
+            using var transformed = location.IsIdentity() ? converted : converted.Transformed(transform);
+            var spline = OcctHandles.DownCast<Geom_BSplineCurve>(transformed);
             Require(spline.FirstParameter() == first && spline.LastParameter() == last,
                 "Native offset-curve conversion changed the supplied parameter interval.");
             using var a = new TopoDS_Vertex();
             using var b = new TopoDS_Vertex();
             TopExp.Vertices(forward, a, b);
             Require(!a.IsNull() && !b.IsNull(), "A guided offset edge has no explicit endpoint identities.");
-            using var splineCurve = spline.AsGeom_Curve();
+            using var splineCurve = spline;
             using var rebuilt = new BRepBuilderAPI_MakeEdge(splineCurve, a, b, first, last);
             Require(rebuilt.IsDone(), "The converted guided edge could not retain its source vertices.");
             using var replacement = rebuilt.Edge();
@@ -92,22 +92,22 @@ public sealed partial class GuidedSweepPlan
         return result.Publish(Guid.NewGuid());
     }
 
-    private static bool IsOffsetCurve(Handle_Geom_Curve curve)
+    private static bool IsOffsetCurve(Geom_Curve curve)
     {
-        var basis = curve.Share();
+        var basis = curve;
         try
         {
             while (true)
             {
-                using var trimmed = Handle_Geom_TrimmedCurve.DownCast(basis);
+                var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(basis);
                 if (trimmed.IsNull()) break;
                 var next = trimmed.BasisCurve();
-                basis.Dispose();
+                basis?.Dispose();
                 basis = next;
             }
-            using var offset = Handle_Geom_OffsetCurve.DownCast(basis);
+            var offset = OcctHandles.DownCast<Geom_OffsetCurve>(basis);
             return !offset.IsNull();
         }
-        finally { basis.Dispose(); }
+        finally { basis?.Dispose(); }
     }
 }

@@ -28,7 +28,7 @@ public sealed class LocalFeatureTests
             await session.ExecuteAsync(new RecomputeCommand(local.Id,((LocalFeatureRecipe)local.Recipe) with{AdditionalEdges=0,EndRadius=2}));
             var variable=session.Snapshot.Features[local.Id];Assert.NotNull(variable.TopologyHistory);
             Assert.InRange(variable.Result.VolumeMm3,5800,6000);
-            using(var native=OcctGeometryBridge.ReadShape(variable.Result,assets))Assert.True(native.IsValid);
+            using(var native=OcctGeometryBridge.ReadShape(variable.Result,assets))Assert.True(Cadoryx.NativeOcct.NativeBrep.IsValid(native));
             var path=files.PathFor("local-variable.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
             using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
             Assert.Equal(2,((LocalFeatureRecipe)loaded.Snapshot.Features[local.Id].Recipe).EndRadius);
@@ -60,7 +60,7 @@ public sealed class LocalFeatureTests
         {
             Assert.Equal(5970,result.Geometry.VolumeMm3,4);
             Assert.NotNull(result.TopologyHistory);
-            using var native=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(native.IsValid);
+            using var native=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(Cadoryx.NativeOcct.NativeBrep.IsValid(native));
         }
         Assert.Equal(0,assets.Count);
     }
@@ -73,7 +73,7 @@ public sealed class LocalFeatureTests
         {
             Assert.Equal(5970,result.Geometry.VolumeMm3,3);
             Assert.NotNull(result.TopologyHistory);
-            using var native=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(native.IsValid);
+            using var native=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(Cadoryx.NativeOcct.NativeBrep.IsValid(native));
         }
         Assert.Equal(0,assets.Count);
     }
@@ -106,7 +106,7 @@ public sealed class LocalFeatureTests
             double removed=length*(operation==LocalFeatureOperation.Chamfer?0.5:1-Math.PI/4);
             Assert.Equal(6000-removed,result.Geometry.VolumeMm3,4);
             Assert.NotNull(result.TopologyHistory);
-            using var native=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(native.IsValid);
+            using var native=OcctGeometryBridge.ReadShape(result.Geometry,assets);Assert.True(Cadoryx.NativeOcct.NativeBrep.IsValid(native));
         }
         Assert.Equal(0,assets.Count);
     }

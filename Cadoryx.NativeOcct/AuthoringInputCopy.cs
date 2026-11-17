@@ -97,10 +97,10 @@ public sealed class AuthoringInputCopy : IDisposable
     private static AuthoringInputCopyReport Capture(BRepBuilderAPI_Copy copier,
         IReadOnlyList<TopoDS_Shape> original, IReadOnlyList<TopoDS_Shape> copied, Guid? sourceDomainId)
     {
-        var sources = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher[original.Count];
-        var targets = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher[original.Count];
-        using var sourceUnion = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
-        using var targetUnion = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        var sources = new TopTools_IndexedMapOfShape[original.Count];
+        var targets = new TopTools_IndexedMapOfShape[original.Count];
+        using var sourceUnion = new TopTools_IndexedMapOfShape();
+        using var targetUnion = new TopTools_IndexedMapOfShape();
         var sourceMemberships = new List<int>();
         var targetMemberships = new List<int>();
         var arguments = new AuthoringInputCopyArgument[original.Count];
@@ -109,10 +109,10 @@ public sealed class AuthoringInputCopy : IDisposable
             int rowCount = 0;
             for (int argument = 0; argument < original.Count; ++argument)
             {
-                var source = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+                var source = new TopTools_IndexedMapOfShape();
                 sources[argument] = source;
                 TopExp.MapShapes(original[argument], source);
-                var target = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+                var target = new TopTools_IndexedMapOfShape();
                 targets[argument] = target;
                 TopExp.MapShapes(copied[argument], target);
                 Require(source.Extent() >= 1 && source.Extent() <= 1000000 - rowCount &&
@@ -160,8 +160,8 @@ public sealed class AuthoringInputCopy : IDisposable
         }
     }
 
-    private static void CountMemberships(NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher domain,
-        NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher union, List<int> memberships)
+    private static void CountMemberships(TopTools_IndexedMapOfShape domain,
+        TopTools_IndexedMapOfShape union, List<int> memberships)
     {
         for (int index = 1; index <= domain.Extent(); ++index)
         {
@@ -186,6 +186,6 @@ public sealed class AuthoringInputCopy : IDisposable
     {
         if (disposed) return;
         disposed = true;
-        foreach (var input in inputs) input.Dispose();
+        foreach (var input in inputs) input?.Dispose();
     }
 }

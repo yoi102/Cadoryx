@@ -35,12 +35,12 @@ public static partial class NativeBrep
         RequireExactFaces(shape);
         if (shape.ShapeType() != TopAbs_ShapeEnum.TopAbs_SOLID)
             throw new ArgumentException("Thick-solid construction requires a solid source shape.", nameof(shape));
-        using var faces = new NCollection_List_TopoDS_Shape();
+        using var faces = new TopTools_ListOfShape();
         foreach (var face in closingFaces)
         {
             RequireUsable(face);
             // Use the native cast for its type check, then append a value to the owning list.
-            using var typedFace = TopoDSFunctions.Face(face);
+            using var typedFace = TKBRep.TopoDS_Face(face);
             using var appended = faces.Append(typedFace);
         }
         using var maker = new BRepOffsetAPI_MakeThickSolid();

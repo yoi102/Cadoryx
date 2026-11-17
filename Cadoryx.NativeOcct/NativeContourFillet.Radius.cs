@@ -35,7 +35,7 @@ internal static partial class NativeContourFillet
             bool accepted = false;
             for (int count = 17; count <= 4097; count = (count - 1) * 2 + 1)
             {
-                using var profile = new NCollection_Array1_gp_Pnt2d(1, count);
+                using var profile = new TColgp_Array1OfPnt2d(1, count);
                 var parameters = new double[count];
                 for (int index = 0; index < count; ++index)
                 {
@@ -45,7 +45,7 @@ internal static partial class NativeContourFillet
                     using var point = new gp_Pnt2d(u, law.Sample(parameter).Value);
                     profile.SetValue(index + 1, point);
                 }
-                using var interpolation = Handle_Law_Interpol.Create();
+                using var interpolation = new Law_Interpol();
                 interpolation.Set(profile, 0, 0, false);
                 using var curve = interpolation.Curve();
                 bool positive = true;

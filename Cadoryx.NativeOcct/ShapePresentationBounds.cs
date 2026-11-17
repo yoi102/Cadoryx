@@ -17,7 +17,7 @@ public static class ShapePresentationBounds
         bool unbounded = false;
         foreach (var kind in new[] { TopAbs_ShapeEnum.TopAbs_FACE, TopAbs_ShapeEnum.TopAbs_EDGE, TopAbs_ShapeEnum.TopAbs_VERTEX })
         {
-            using var primitives = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+            using var primitives = new TopTools_IndexedMapOfShape();
             if (!shape.IsNull()) TopExp.MapShapes(shape, kind, primitives);
             for (int index = 1; index <= primitives.Extent(); ++index)
             {

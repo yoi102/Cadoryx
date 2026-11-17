@@ -30,7 +30,7 @@ public static partial class SurfaceModeling
         if (!projector.IsDone()) throw new ArgumentException("Normal projection failed.");
         var result = projector.Projection();
         if (!result.IsNull()) return result;
-        result.Dispose();
+        result?.Dispose();
         throw new InvalidOperationException("The surface operation returned null topology.");
     }
 

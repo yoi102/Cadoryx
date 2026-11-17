@@ -114,7 +114,7 @@ public static class SketchModeling
             if (curve.Reversed) edge.Reverse();
             return edge;
         }
-        catch { edge.Dispose(); throw; }
+        catch { edge?.Dispose(); throw; }
     }
 
     internal static void ValidateTolerance(double value, string name)

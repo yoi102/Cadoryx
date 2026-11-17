@@ -10,18 +10,18 @@ public sealed class ViewerPresentation : IDisposable
     private ViewerColor? rootColor;
     private double? rootTransparency;
 
-    internal ViewerPresentation(NativeViewer viewer, Handle_AIS_ColoredShape native, ViewerSource? source, bool sourceInstance)
+    internal ViewerPresentation(NativeViewer viewer, AIS_ColoredShape native, ViewerSource? source, bool sourceInstance)
     {
         Viewer = viewer;
         Native = native;
-        Interactive = native.AsAIS_InteractiveObject();
+        Interactive = native;
         Source = source;
         IsSourceInstance = sourceInstance;
     }
 
     internal NativeViewer Viewer { get; }
-    internal Handle_AIS_ColoredShape Native { get; }
-    internal Handle_AIS_InteractiveObject Interactive { get; }
+    internal AIS_ColoredShape Native { get; }
+    internal AIS_InteractiveObject Interactive { get; }
     internal ViewerSource? Source { get; }
     internal bool IsSourceInstance { get; }
     internal bool IsRemoved { get; private set; }
@@ -93,7 +93,7 @@ public sealed class ViewerPresentation : IDisposable
         if (kind == TopAbs_ShapeEnum.TopAbs_SHAPE) throw new ArgumentOutOfRangeException(nameof(kind));
         Viewer.EnsurePresentation(this);
         Viewer.Context.Deactivate(Interactive);
-        int mode = kind is { } selected ? Handle_AIS_Shape.SelectionMode(selected) : 0;
+        int mode = kind is { } selected ? AIS_Shape.SelectionMode(selected) : 0;
         Viewer.Context.Activate(Interactive, mode, true);
     }
 
@@ -202,7 +202,7 @@ public sealed class ViewerPresentation : IDisposable
         if (IsRemoved) return;
         IsRemoved = true;
         Interactive.Dispose();
-        foreach (var key in subshapeOverrides.Keys) key.Dispose();
+        foreach (var key in subshapeOverrides.Keys) key?.Dispose();
         subshapeOverrides.Clear();
     }
 }

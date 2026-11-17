@@ -68,7 +68,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
             }
             finally{changed?.Dispose();result?.Dispose();}
         }
-        finally{foreach(var face in scaffoldFaces)face.Dispose();}
+        finally{foreach(var face in scaffoldFaces)face?.Dispose();}
     }
 
     private static Shape CreateScaffoldFootprint(Shape profile,Axis3 plane)
@@ -168,8 +168,8 @@ internal static partial class FiniteFromUntilNativeCandidate91
                     using var projected=limits.ProjectCap(material,face,fromCap,token);
                     using var extra=Cut(projected,profile);
                     if(Area(extra)>areaBudget)throw new InvalidDataException("Projected cap exceeds the complete authored material.");
-                    if(onFrom>budget){fromArea+=Area(projected);var next=Cut(missingFrom,projected);missingFrom.Dispose();missingFrom=next;}
-                    else{untilArea+=Area(projected);var next=Cut(missingUntil,projected);missingUntil.Dispose();missingUntil=next;}
+                    if(onFrom>budget){fromArea+=Area(projected);var next=Cut(missingFrom,projected);missingFrom?.Dispose();missingFrom=next;}
+                    else{untilArea+=Area(projected);var next=Cut(missingUntil,projected);missingUntil?.Dispose();missingUntil=next;}
                 }
                 if(Area(missingFrom)>areaBudget||Area(missingUntil)>areaBudget||
                     Math.Abs(fromArea-area)>areaBudget||Math.Abs(untilArea-area)>areaBudget)
@@ -178,7 +178,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
             finally
             {
                 missingFrom?.Dispose();missingUntil?.Dispose();
-                foreach(var face in envelopeFaces)face.Dispose();foreach(var face in materialFaces)face.Dispose();
+                foreach(var face in envelopeFaces)face?.Dispose();foreach(var face in materialFaces)face?.Dispose();
             }
             RequireUnchanged(originals,bytes,"complete cap proof");
             limits.ConfirmInputState(token);
@@ -221,8 +221,8 @@ internal static partial class FiniteFromUntilNativeCandidate91
     private static Shape SubtractDomains(Shape face,IReadOnlyList<Shape> domains,CancellationToken token)
     {
         using var copy=TopologySnapshot.Create(face);var rest=copy.CopyShape();
-        try{foreach(var domain in domains){token.ThrowIfCancellationRequested();var next=Cut(rest,domain);rest.Dispose();rest=next;}return rest;}
-        catch{rest.Dispose();throw;}
+        try{foreach(var domain in domains){token.ThrowIfCancellationRequested();var next=Cut(rest,domain);rest?.Dispose();rest=next;}return rest;}
+        catch{rest?.Dispose();throw;}
     }
     private static void RequireValid(Shape shape)
     {
@@ -249,13 +249,13 @@ internal static partial class FiniteFromUntilNativeCandidate91
                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
             }
             using var covered=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
             var coverage=covered.GetTopologySummary();
             if(summary.UniqueCounts with{CompoundCount=0}!=coverage.UniqueCounts with{CompoundCount=0}||
                 summary.OccurrenceCounts with{CompoundCount=0}!=coverage.OccurrenceCounts with{CompoundCount=0})
                 throw new InvalidDataException("Native material has loose or repeated topology outside its complete solids.");
         }
-        finally{foreach(var solid in solids)solid.Dispose();}
+        finally{foreach(var solid in solids)solid?.Dispose();}
     }
     private static double Area(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,MassPropertyKind.Area);
     private static double Volume(Shape shape)=>Measure(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,MassPropertyKind.Volume);
@@ -265,6 +265,6 @@ internal static partial class FiniteFromUntilNativeCandidate91
         {if(!double.IsFinite(value)||value<0)throw new InvalidDataException("Native material measure is not finite.");return value;}
         if(shape.ShapeType()==kind)return Finite(Math.Abs(shape.InspectAdaptiveProperties(property,1e-11).Properties.Mass));
         var parts=shape.GetSubShapes(kind);try{return Finite(parts.Sum(p=>Finite(Math.Abs(p.InspectAdaptiveProperties(property,1e-11).Properties.Mass))));}
-        finally{foreach(var part in parts)part.Dispose();}
+        finally{foreach(var part in parts)part?.Dispose();}
     }
 }

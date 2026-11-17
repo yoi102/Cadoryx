@@ -67,7 +67,7 @@ public sealed class BrepReferenceSnapshot
             NativeTopology.RequireShape(reference);
             selected.Add(reference);
         }
-        using var source = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var source = new TopTools_IndexedMapOfShape();
         TopExp.MapShapes(root, source);
         Require(source.Extent() is >= 1 and <= MaximumTopology && NativeBrep.IsValid(root), "Source topology exceeds bound or is invalid.");
         using var encoder = new BRepTools_ShapeSet(true, false);
@@ -178,7 +178,7 @@ public sealed class BrepReferenceSnapshot
                     rows[index] = new(index, declared.Source, target, member.ShapeType(), declared.Orientation);
                     members.Add(member);
                 }
-                catch { member.Dispose(); throw; }
+                catch { member?.Dispose(); throw; }
             }
             root = new(graph.Root);
             var report = new BrepReferenceReport(sourceDomainId, captured, sourceCount, graph.Topology.Extent(),
@@ -188,7 +188,7 @@ public sealed class BrepReferenceSnapshot
         catch
         {
             root?.Dispose();
-            foreach (var member in members) member.Dispose();
+            foreach (var member in members) member?.Dispose();
             throw;
         }
     }
@@ -214,6 +214,6 @@ public sealed class BrepReferenceRestoreResult : IDisposable
     public void Dispose()
     {
         try { Root.Dispose(); }
-        finally { foreach (var member in members) member.Dispose(); }
+        finally { foreach (var member in members) member?.Dispose(); }
     }
 }

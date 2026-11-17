@@ -11,8 +11,8 @@ public static partial class FreeformAuthoring
         ArgumentNullException.ThrowIfNull(tools);
         if (objects.Count == 0 || tools.Count == 0)
             throw new ArgumentException("Topology splitting requires object and tool shapes.");
-        using var arguments = new NCollection_List_TopoDS_Shape();
-        using var toolShapes = new NCollection_List_TopoDS_Shape();
+        using var arguments = new TopTools_ListOfShape();
+        using var toolShapes = new TopTools_ListOfShape();
         foreach (var shape in objects)
         {
             NativeTopology.RequireShape(shape);
@@ -38,7 +38,7 @@ public static partial class FreeformAuthoring
             int modified = 0, generated = 0, deleted = 0;
             foreach (var shape in objects)
             {
-                using var sources = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+                using var sources = new TopTools_IndexedMapOfShape();
                 if (SupportsSplitHistory(shape)) sources.Add(shape);
                 else TopExp.MapShapes(shape, sources);
                 for (int index = 1; index <= sources.Extent(); ++index)
@@ -47,8 +47,8 @@ public static partial class FreeformAuthoring
                     if (!SupportsSplitHistory(source)) continue;
                     using var modifiedShapes = splitter.Modified(source);
                     using var generatedShapes = splitter.Generated(source);
-                    modified = checked(modified + modifiedShapes.Size());
-                    generated = checked(generated + generatedShapes.Size());
+                    modified = checked(modified + modifiedShapes.Length());
+                    generated = checked(generated + generatedShapes.Length());
                     if (splitter.IsDeleted(source)) deleted = checked(deleted + 1);
                 }
             }
@@ -61,7 +61,7 @@ public static partial class FreeformAuthoring
                 NativeBrep.IsValid(result), BRep_Tool.IsClosed(result), 0, 0, 0, 0);
             return new FreeformShapeResult(result, diagnostics);
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 
     private static bool SupportsSplitHistory(TopoDS_Shape shape)

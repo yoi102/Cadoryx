@@ -10,17 +10,17 @@ public static partial class SurfaceModeling
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         using var data = FaceData.Create(face);
         NativeTopology.RequireShape(edge);
-        using var nativeEdge = TopoDSFunctions.Edge(edge);
+        using var nativeEdge = TKBRep.TopoDS_Edge(edge);
         double first = 0, last = 0;
         using var curve = BRep_Tool.Curve(nativeEdge, ref first, ref last);
         if (curve.IsNull()) throw new ArgumentException("Curve/surface intersection requires a 3D curve.", nameof(edge));
-        using var boundedCurve = Handle_Geom_TrimmedCurve.Create(curve, first, last, true, false);
-        using var bounded = boundedCurve.AsGeom_Curve();
+        using var boundedCurve = new Geom_TrimmedCurve(curve, first, last, true, false);
+        using var bounded = boundedCurve;
         using var worldSurface = BRep_Tool.Surface(data.Face);
         var bounds = data.Bounds;
-        using var trimmedSurface = Handle_Geom_RectangularTrimmedSurface.Create(worldSurface,
+        using var trimmedSurface = new Geom_RectangularTrimmedSurface(worldSurface,
             bounds.FirstU, bounds.LastU, bounds.FirstV, bounds.LastV);
-        using var surface = trimmedSurface.AsGeom_Surface();
+        using var surface = trimmedSurface;
         using var intersector = new GeomAPI_IntCS(bounded, surface);
         if (!intersector.IsDone()) throw new ArgumentException("Curve/surface intersection failed.");
         var values = new List<SurfaceCurveIntersection>();
@@ -37,8 +37,8 @@ public static partial class SurfaceModeling
             values.Add(new(SurfaceIntersectionKind.Point, new(parameter, parameter), value, value, uv, uv, state));
         }
         using var common = new BRepAlgoAPI_Common();
-        using var arguments = new NCollection_List_TopoDS_Shape();
-        using var tools = new NCollection_List_TopoDS_Shape();
+        using var arguments = new TopTools_ListOfShape();
+        using var tools = new TopTools_ListOfShape();
         using var appendedEdge = arguments.Append(nativeEdge);
         using var appendedFace = tools.Append(data.Face);
         common.SetArguments(arguments);
@@ -63,13 +63,13 @@ public static partial class SurfaceModeling
             return new(u, v);
         }
 
-        using var overlaps = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var overlaps = new TopTools_IndexedMapOfShape();
         using var result = common.Shape();
         TopExp.MapShapes(result, TopAbs_ShapeEnum.TopAbs_EDGE, overlaps);
         for (int index = 1; index <= overlaps.Extent(); ++index)
         {
             using var item = overlaps.FindKey(index);
-            using var overlap = TopoDSFunctions.Edge(item);
+            using var overlap = TKBRep.TopoDS_Edge(item);
             double start = 0, end = 0;
             using var segment = BRep_Tool.Curve(overlap, ref start, ref end);
             if (segment.IsNull() || start >= end) continue;

@@ -14,7 +14,7 @@ public static partial class FreeformAuthoring
         using var face = OriginalCoefficientFace(originalFace);
         using var location = new TopLoc_Location();
         var surface = BRep_Tool.Surface(face, location);
-        var seen = new List<Handle_Geom_Surface>();
+        var seen = new List<Geom_Surface>();
         try
         {
             int layers = 0;
@@ -24,27 +24,27 @@ public static partial class FreeformAuthoring
             {
                 Require(!surface.IsNull() && layers <= 8 && !seen.Any(value => value.IsSameHandle(surface)),
                     "Original surface is null/cyclic/excessively nested.");
-                seen.Add(surface.Share());
-                using var root = surface.AsStandard_Transient();
-                if (Handle_Geom_RectangularTrimmedSurface.IsExactNativeType(root))
+                seen.Add(surface);
+                using var root = surface;
+                if (OcctHandles.IsExactType<Geom_RectangularTrimmedSurface>(root))
                 {
-                    using var trimmed = Handle_Geom_RectangularTrimmedSurface.DownCast(surface);
+                    var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface);
                     var basis = trimmed.BasisSurface();
-                    surface.Dispose();
+                    surface?.Dispose();
                     surface = basis;
                     ++layers;
                     continue;
                 }
-                if (Handle_Geom_BSplineSurface.IsExactNativeType(root))
+                if (OcctHandles.IsExactType<Geom_BSplineSurface>(root))
                 {
-                    using var spline = Handle_Geom_BSplineSurface.DownCast(surface);
+                    var spline = OcctHandles.DownCast<Geom_BSplineSurface>(surface);
                     kind = GeomAbs_SurfaceType.GeomAbs_BSplineSurface;
                     alternate = spline.HasEvalRepresentation();
                     break;
                 }
-                Require(Handle_Geom_BezierSurface.IsExactNativeType(root),
+                Require(OcctHandles.IsExactType<Geom_BezierSurface>(root),
                     "Original surface coefficient representation is unproven for this surface type.");
-                using var bezier = Handle_Geom_BezierSurface.DownCast(surface);
+                var bezier = OcctHandles.DownCast<Geom_BezierSurface>(surface);
                 kind = GeomAbs_SurfaceType.GeomAbs_BezierSurface;
                 alternate = bezier.HasEvalRepresentation();
                 break;
@@ -62,8 +62,8 @@ public static partial class FreeformAuthoring
         }
         finally
         {
-            surface.Dispose();
-            foreach (var value in seen) value.Dispose();
+            surface?.Dispose();
+            foreach (var value in seen) value?.Dispose();
         }
     }
 
@@ -80,32 +80,32 @@ public static partial class FreeformAuthoring
         {
             using var wire = wireIterator.Value();
             using var wireShape = wire.TShape();
-            using var wireRoot = wireShape.AsStandard_Transient();
+            using var wireRoot = wireShape;
             Require(++wires <= 128 && wire.ShapeType() == TopAbs_ShapeEnum.TopAbs_WIRE &&
-                Handle_TopoDS_TWire.IsExactNativeType(wireRoot), "Original pcurve wire child budget/type is unproven.");
+                OcctHandles.IsExactType<TopoDS_TWire>(wireRoot), "Original pcurve wire child budget/type is unproven.");
             int wireEdges = 0;
             using var child = new TopoDS_Iterator(wire, true, true);
             for (; child.More(); child.Next())
             {
                 using var shape = child.Value();
                 using var tShape = shape.TShape();
-                using var edgeRoot = tShape.AsStandard_Transient();
+                using var edgeRoot = tShape;
                 Require(++edges <= 8192 && shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_EDGE &&
-                    Handle_BRep_TEdge.IsExactNativeType(edgeRoot), "Original pcurve edge child budget/type is unproven.");
+                    OcctHandles.IsExactType<BRep_TEdge>(edgeRoot), "Original pcurve edge child budget/type is unproven.");
                 ++wireEdges;
-                using var edge = TopoDSFunctions.Edge(shape);
-                using var data = Handle_BRep_TEdge.DownCast(tShape);
+                using var edge = TKBRep.TopoDS_Edge(shape);
+                var data = OcctHandles.DownCast<BRep_TEdge>(tShape);
                 using var edgeLocation = edge.Location();
                 using var relative = location.Predivided(edgeLocation);
                 using var representations = data.Curves();
                 int current = 0;
-                for (int index = 1; index <= representations.Size(); ++index)
+                for (int index = 1; index <= representations.Length(); ++index)
                 {
                     using var value = representations.Value(index);
                     Require(index <= 3 && !value.IsNull(), "Original pcurve representation budget is unproven.");
-                    using var root = value.AsStandard_Transient();
-                    bool closed = Handle_BRep_CurveOnClosedSurface.IsExactNativeType(root);
-                    if (closed || Handle_BRep_CurveOnSurface.IsExactNativeType(root))
+                    using var root = value;
+                    bool closed = OcctHandles.IsExactType<BRep_CurveOnClosedSurface>(root);
+                    if (closed || OcctHandles.IsExactType<BRep_CurveOnSurface>(root))
                     {
                         if (!value.IsCurveOnSurface(surface, relative)) continue;
                         ++current;
@@ -118,17 +118,17 @@ public static partial class FreeformAuthoring
                             poles += OriginalPCurveBasisBudget(second);
                             ++branches;
                         }
-                        using var range = Handle_BRep_GCurve.DownCast(value);
+                        var range = OcctHandles.DownCast<BRep_GCurve>(value);
                         Require(!range.IsNull() && double.IsFinite(range.First()) && double.IsFinite(range.Last()) &&
                             range.First() < range.Last(), "Original pcurve finite range is invalid.");
                     }
                     else
                     {
-                        Require(Handle_BRep_Curve3D.IsExactNativeType(root) || Handle_BRep_CurveOn2Surfaces.IsExactNativeType(root) ||
-                            Handle_BRep_Polygon3D.IsExactNativeType(root) || Handle_BRep_PolygonOnSurface.IsExactNativeType(root) ||
-                            Handle_BRep_PolygonOnClosedSurface.IsExactNativeType(root) ||
-                            Handle_BRep_PolygonOnTriangulation.IsExactNativeType(root) ||
-                            Handle_BRep_PolygonOnClosedTriangulation.IsExactNativeType(root),
+                        Require(OcctHandles.IsExactType<BRep_Curve3D>(root) || OcctHandles.IsExactType<BRep_CurveOn2Surfaces>(root) ||
+                            OcctHandles.IsExactType<BRep_Polygon3D>(root) || OcctHandles.IsExactType<BRep_PolygonOnSurface>(root) ||
+                            OcctHandles.IsExactType<BRep_PolygonOnClosedSurface>(root) ||
+                            OcctHandles.IsExactType<BRep_PolygonOnTriangulation>(root) ||
+                            OcctHandles.IsExactType<BRep_PolygonOnClosedTriangulation>(root),
                             "Original edge contains an unknown/custom representation.");
                     }
                     Require(poles <= 131072, "Original pcurve aggregate coefficient budget exceeded.");
@@ -146,64 +146,64 @@ public static partial class FreeformAuthoring
         NativeTopology.RequireShape(shape);
         Require(shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_FACE, "Original surface representation requires exactly one original face.");
         using var tShape = shape.TShape();
-        using var root = tShape.AsStandard_Transient();
-        Require(Handle_BRep_TFace.IsExactNativeType(root), "Original face implementation has no known retained-surface contract.");
-        return TopoDSFunctions.Face(shape);
+        using var root = tShape;
+        Require(OcctHandles.IsExactType<BRep_TFace>(root), "Original face implementation has no known retained-surface contract.");
+        return TKBRep.TopoDS_Face(shape);
     }
 
-    private static int OriginalPCurveBasisBudget(Handle_Geom2d_Curve source)
+    private static int OriginalPCurveBasisBudget(Geom2d_Curve source)
     {
-        var curve = source.Share();
-        var seen = new List<Handle_Geom2d_Curve>();
+        var curve = source;
+        var seen = new List<Geom2d_Curve>();
         try
         {
             for (int depth = 0; ; ++depth)
             {
                 Require(!curve.IsNull() && depth <= 8 && !seen.Any(value => value.IsSameHandle(curve)),
                     "Original pcurve is null/cyclic/excessively nested.");
-                seen.Add(curve.Share());
-                using var root = curve.AsStandard_Transient();
-                Handle_Geom2d_Curve basis;
-                if (Handle_Geom2d_TrimmedCurve.IsExactNativeType(root))
+                seen.Add(curve);
+                using var root = curve;
+                Geom2d_Curve basis;
+                if (OcctHandles.IsExactType<Geom2d_TrimmedCurve>(root))
                 {
-                    using var trimmed = Handle_Geom2d_TrimmedCurve.DownCast(curve);
+                    var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(curve);
                     basis = trimmed.BasisCurve();
                 }
-                else if (Handle_Geom2d_OffsetCurve.IsExactNativeType(root))
+                else if (OcctHandles.IsExactType<Geom2d_OffsetCurve>(root))
                 {
-                    using var offset = Handle_Geom2d_OffsetCurve.DownCast(curve);
+                    var offset = OcctHandles.DownCast<Geom2d_OffsetCurve>(curve);
                     Require(!offset.HasEvalRepresentation(), "Original offset pcurve has an alternate evaluator.");
                     basis = offset.BasisCurve();
                 }
-                else if (Handle_Geom2d_BSplineCurve.IsExactNativeType(root))
+                else if (OcctHandles.IsExactType<Geom2d_BSplineCurve>(root))
                 {
-                    using var spline = Handle_Geom2d_BSplineCurve.DownCast(curve);
+                    var spline = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve);
                     Require(!spline.HasEvalRepresentation(), "Original spline pcurve has an alternate evaluator.");
                     Require(spline.NbPoles() <= 4096 && spline.NbKnots() <= 4096, "Original spline pcurve exceeds coefficient budget.");
                     return spline.NbPoles();
                 }
-                else if (Handle_Geom2d_BezierCurve.IsExactNativeType(root))
+                else if (OcctHandles.IsExactType<Geom2d_BezierCurve>(root))
                 {
-                    using var bezier = Handle_Geom2d_BezierCurve.DownCast(curve);
+                    var bezier = OcctHandles.DownCast<Geom2d_BezierCurve>(curve);
                     Require(!bezier.HasEvalRepresentation(), "Original Bezier pcurve has an alternate evaluator.");
                     Require(bezier.NbPoles() <= 4096, "Original Bezier pcurve exceeds coefficient budget.");
                     return bezier.NbPoles();
                 }
                 else
                 {
-                    Require(Handle_Geom2d_Line.IsExactNativeType(root) || Handle_Geom2d_Circle.IsExactNativeType(root) ||
-                        Handle_Geom2d_Ellipse.IsExactNativeType(root) || Handle_Geom2d_Hyperbola.IsExactNativeType(root) ||
-                        Handle_Geom2d_Parabola.IsExactNativeType(root), "Original pcurve has an unknown/custom concrete basis.");
+                    Require(OcctHandles.IsExactType<Geom2d_Line>(root) || OcctHandles.IsExactType<Geom2d_Circle>(root) ||
+                        OcctHandles.IsExactType<Geom2d_Ellipse>(root) || OcctHandles.IsExactType<Geom2d_Hyperbola>(root) ||
+                        OcctHandles.IsExactType<Geom2d_Parabola>(root), "Original pcurve has an unknown/custom concrete basis.");
                     return 0;
                 }
-                curve.Dispose();
+                curve?.Dispose();
                 curve = basis;
             }
         }
         finally
         {
-            curve.Dispose();
-            foreach (var value in seen) value.Dispose();
+            curve?.Dispose();
+            foreach (var value in seen) value?.Dispose();
         }
     }
 }

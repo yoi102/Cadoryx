@@ -43,7 +43,7 @@ public sealed class ModelDistanceInspection : IDisposable
     public double Distance => Solutions.Count == 0 ? double.NaN : Solutions[0].Distance;
     public double DisplayValue => Units.ConvertLength(Distance);
     public string DisplayText => Units.FormatLength(Distance);
-    public void Dispose() { foreach (var solution in Solutions) solution.Dispose(); }
+    public void Dispose() { foreach (var solution in Solutions) solution?.Dispose(); }
 }
 
 public static class NativeDistance
@@ -68,11 +68,11 @@ public static class NativeDistance
                 {
                     solutions.Add(new ModelDistanceSolution(query.Distance, witness, query.IsInnerSolution));
                 }
-                catch { witness.Dispose(); throw; }
+                catch { witness?.Dispose(); throw; }
             }
             return new(solutions.AsReadOnly(), units ?? new());
         }
-        catch { foreach (var solution in solutions) solution.Dispose(); throw; }
+        catch { foreach (var solution in solutions) solution?.Dispose(); throw; }
     }
 
     internal static PeriodicDistanceQuery CreateQuery(TopoDS_Shape first, TopoDS_Shape second)
@@ -84,7 +84,7 @@ public static class NativeDistance
             if (!query.IsDone || query.Count <= 0) throw new InvalidOperationException("OCCT exact distance did not produce a solution.");
             return query;
         }
-        catch { query.Dispose(); throw; }
+        catch { query?.Dispose(); throw; }
     }
 
     private static void RequireUsable(TopoDS_Shape shape)
@@ -119,7 +119,7 @@ internal sealed class DistanceWitness(ModelPoint firstPoint, ModelPoint secondPo
         var a = new TopoDS_Shape(FirstSupport);
         TopoDS_Shape? b = null;
         try { b = new(SecondSupport); return new(FirstPoint, SecondPoint, a, b, FirstType, SecondType, First, Second); }
-        catch { a.Dispose(); b?.Dispose(); throw; }
+        catch { a?.Dispose(); b?.Dispose(); throw; }
     }
     public void Dispose() { FirstSupport.Dispose(); SecondSupport.Dispose(); }
 }

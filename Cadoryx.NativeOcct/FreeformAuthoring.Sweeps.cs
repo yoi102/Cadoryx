@@ -17,7 +17,7 @@ public static partial class FreeformAuthoring
         if (maximumDegree is < 1 or > 25) throw new ArgumentOutOfRangeException(nameof(maximumDegree));
         if (maximumSegments < 1) throw new ArgumentOutOfRangeException(nameof(maximumSegments));
         if (!Enum.IsDefined(transition)) throw new ArgumentOutOfRangeException(nameof(transition));
-        using var wire = TopoDSFunctions.Wire(spine);
+        using var wire = TKBRep.TopoDS_Wire(spine);
         using var pipe = new BRepOffsetAPI_MakePipeShell(wire);
         pipe.SetMode(frenet);
         pipe.SetTransitionMode((BRepBuilderAPI_TransitionMode)transition);
@@ -45,7 +45,7 @@ public static partial class FreeformAuthoring
                 0, 0, 0, pipe.ErrorOnSurface());
             return new FreeformShapeResult(result, diagnostics);
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 
     public static FreeformShapeResult CreateLoft(IReadOnlyList<TopoDS_Shape> sections,
@@ -70,13 +70,13 @@ public static partial class FreeformAuthoring
             NativeTopology.RequireShape(section);
             if (section.ShapeType() == TopAbs_ShapeEnum.TopAbs_WIRE)
             {
-                using var wire = TopoDSFunctions.Wire(section);
+                using var wire = TKBRep.TopoDS_Wire(section);
                 loft.AddWire(wire);
             }
             else if (section.ShapeType() == TopAbs_ShapeEnum.TopAbs_VERTEX &&
                 (index == 0 || index == sections.Count - 1))
             {
-                using var vertex = TopoDSFunctions.Vertex(section);
+                using var vertex = TKBRep.TopoDS_Vertex(section);
                 loft.AddVertex(vertex);
             }
             else
@@ -94,6 +94,6 @@ public static partial class FreeformAuthoring
                 1, 0, 0, 0, NativeBrep.IsValid(result), BRep_Tool.IsClosed(result), 0, 0, 0, 0);
             return new FreeformShapeResult(result, diagnostics);
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 }

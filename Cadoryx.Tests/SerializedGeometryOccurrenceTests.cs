@@ -237,7 +237,7 @@ public sealed class SerializedGeometryOccurrenceTests
             using(var ordinary=OcctGeometryBridge.StoreShape(compound,assets))
             {Assert.Null(ordinary.Geometry.SerializedOccurrences);Assert.InRange(Math.Abs(ordinary.Geometry.VolumeMm3-48),0,1e-7);}
         }
-        finally{foreach(var shape in boxes)shape.Dispose();}
+        finally{foreach(var shape in boxes)shape?.Dispose();}
         Assert.Equal(0,assets.Count);
     }
     [Fact]

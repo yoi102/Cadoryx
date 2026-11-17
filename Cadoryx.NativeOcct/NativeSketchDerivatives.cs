@@ -15,7 +15,7 @@ internal static class NativeSketchDerivatives
         internal double Dot(Vector other) => X * other.X + Y * other.Y;
     }
 
-    internal static SketchVector2d Derivative(Handle_Geom2d_Curve curve, double parameter, int order)
+    internal static SketchVector2d Derivative(Geom2d_Curve curve, double parameter, int order)
     {
         Require(order is >= 1 and <= 3, "Exact sketch derivative order must be1..3.");
         var coefficients = Taylor(curve, parameter, order, 0);
@@ -52,7 +52,7 @@ internal static class NativeSketchDerivatives
         return values;
     }
 
-    private static Vector[] BezierSeries(Handle_Geom2d_BezierCurve curve, double parameter, int order)
+    private static Vector[] BezierSeries(Geom2d_BezierCurve curve, double parameter, int order)
     {
         int degree = curve.Degree();
         var values = ControlSeries(degree + 1, order);
@@ -75,10 +75,10 @@ internal static class NativeSketchDerivatives
         return Quotient(values[0]);
     }
 
-    private static Vector[] SplineSeries(Handle_Geom2d_BSplineCurve source, double parameter, int order)
+    private static Vector[] SplineSeries(Geom2d_BSplineCurve source, double parameter, int order)
     {
         using var geometry = source.IsPeriodic() ? source.Copy() : null;
-        using var copied = geometry is null ? null : Handle_Geom2d_BSplineCurve.DownCast(geometry);
+        using var copied = geometry is null ? null : OcctHandles.DownCast<Geom2d_BSplineCurve>(geometry);
         var curve = copied ?? source;
         if (copied is not null)
         {
@@ -120,24 +120,24 @@ internal static class NativeSketchDerivatives
         return Quotient(values[^1]);
     }
 
-    private static Vector[] Taylor(Handle_Geom2d_Curve curve, double parameter, int order, int depth)
+    private static Vector[] Taylor(Geom2d_Curve curve, double parameter, int order, int depth)
     {
         Require(!curve.IsNull() && depth <= 64 && order <= 67, "Exact derivative tree exceeds its resource bound.");
-        using var trimmed = Handle_Geom2d_TrimmedCurve.DownCast(curve);
+        var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(curve);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
             return Taylor(basis, parameter, order, depth + 1);
         }
-        using var offset = Handle_Geom2d_OffsetCurve.DownCast(curve);
+        var offset = OcctHandles.DownCast<Geom2d_OffsetCurve>(curve);
         if (!offset.IsNull())
         {
             using var basis = offset.BasisCurve();
             return OffsetSeries(basis, offset.Offset(), parameter, order, depth);
         }
-        using var spline = Handle_Geom2d_BSplineCurve.DownCast(curve);
+        var spline = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve);
         if (!spline.IsNull()) return SplineSeries(spline, parameter, order);
-        using var bezier = Handle_Geom2d_BezierCurve.DownCast(curve);
+        var bezier = OcctHandles.DownCast<Geom2d_BezierCurve>(curve);
         if (!bezier.IsNull()) return BezierSeries(bezier, parameter, order);
         var result = new Vector[order + 1];
         using var point = curve.Value(parameter);
@@ -152,7 +152,7 @@ internal static class NativeSketchDerivatives
         return result;
     }
 
-    private static Vector[] OffsetSeries(Handle_Geom2d_Curve curve, double offset, double parameter, int order, int depth)
+    private static Vector[] OffsetSeries(Geom2d_Curve curve, double offset, double parameter, int order, int depth)
     {
         var basis = Taylor(curve, parameter, order + 1, depth + 1);
         var velocity = new Vector[order + 1];

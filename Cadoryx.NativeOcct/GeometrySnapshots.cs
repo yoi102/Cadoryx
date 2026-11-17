@@ -29,9 +29,9 @@ public static class NativeGeometryInspection
         NativeTopology.RequireShape(shape);
         if (shape.ShapeType() != TopAbs_ShapeEnum.TopAbs_EDGE)
             throw new ArgumentException("Curve length requires an edge shape.", nameof(shape));
-        using var edge = TopoDSFunctions.Edge(shape);
-        using var concrete = Handle_BRepAdaptor_Curve.Create(edge);
-        using var curve = concrete.AsAdaptor3d_Curve();
+        using var edge = TKBRep.TopoDS_Edge(shape);
+        using var concrete = new BRepAdaptor_Curve(edge);
+        using var curve = concrete;
         double length = GCPnts_AbscissaPoint.Length(
             curve, curve.FirstParameter(), curve.LastParameter());
         if (!double.IsFinite(length) || length < 0)
@@ -42,22 +42,22 @@ public static class NativeGeometryInspection
     public static EdgeGeometry GetEdgeCurveSnapshot(this TopoDS_Shape shape)
     {
         NativeTopology.RequireShape(shape);
-        using var edge = TopoDSFunctions.Edge(shape);
-        using var curve = Handle_BRepAdaptor_Curve.Create(edge);
+        using var edge = TKBRep.TopoDS_Edge(shape);
+        using var curve = new BRepAdaptor_Curve(edge);
         double first = curve.FirstParameter(), last = curve.LastParameter();
         if (!double.IsFinite(first) || !double.IsFinite(last))
             throw new GeometryInspectionException("The edge curve does not have finite parameter bounds.");
         using var start = curve.Value(first);
         using var end = curve.Value(last);
-        return new(curve.GetType(), first, last, Copy(start), Copy(end));
+        return new(curve.GetType_(), first, last, Copy(start), Copy(end));
     }
 
     public static FaceGeometry GetFaceSurfaceSnapshot(this TopoDS_Shape shape, bool restrictToFace = true)
     {
         NativeTopology.RequireShape(shape);
-        using var face = TopoDSFunctions.Face(shape);
-        using var surface = Handle_BRepAdaptor_Surface.Create(face, restrictToFace);
-        return new(surface.GetType(), surface.FirstUParameter(), surface.LastUParameter(),
+        using var face = TKBRep.TopoDS_Face(shape);
+        using var surface = new BRepAdaptor_Surface(face, restrictToFace);
+        return new(surface.GetType_(), surface.FirstUParameter(), surface.LastUParameter(),
             surface.FirstVParameter(), surface.LastVParameter());
     }
 
@@ -65,8 +65,8 @@ public static class NativeGeometryInspection
     {
         RequireFinite(parameter);
         NativeTopology.RequireShape(shape);
-        using var edge = TopoDSFunctions.Edge(shape);
-        using var curve = Handle_BRepAdaptor_Curve.Create(edge);
+        using var edge = TKBRep.TopoDS_Edge(shape);
+        using var curve = new BRepAdaptor_Curve(edge);
         RequireRange(parameter, curve.FirstParameter(), curve.LastParameter());
         using var point = new gp_Pnt();
         using var derivative = new gp_Vec();
@@ -81,8 +81,8 @@ public static class NativeGeometryInspection
     {
         RequireFinite(parameter);
         NativeTopology.RequireShape(shape);
-        using var edge = TopoDSFunctions.Edge(shape);
-        using var curve = Handle_BRepAdaptor_Curve.Create(edge);
+        using var edge = TKBRep.TopoDS_Edge(shape);
+        using var curve = new BRepAdaptor_Curve(edge);
         RequireRange(parameter, curve.FirstParameter(), curve.LastParameter());
         using var point = new gp_Pnt();
         using var first = new gp_Vec();
@@ -102,8 +102,8 @@ public static class NativeGeometryInspection
         RequireFinite(uParameter);
         RequireFinite(vParameter);
         NativeTopology.RequireShape(shape);
-        using var face = TopoDSFunctions.Face(shape);
-        using var surface = Handle_BRepAdaptor_Surface.Create(face, true);
+        using var face = TKBRep.TopoDS_Face(shape);
+        using var surface = new BRepAdaptor_Surface(face, true);
         RequireRange(uParameter, surface.FirstUParameter(), surface.LastUParameter());
         RequireRange(vParameter, surface.FirstVParameter(), surface.LastVParameter());
         using var point = new gp_Pnt();
@@ -122,8 +122,8 @@ public static class NativeGeometryInspection
     {
         NativeTopology.RequireShape(edgeShape);
         NativeTopology.RequireShape(faceShape);
-        using var edge = TopoDSFunctions.Edge(edgeShape);
-        using var face = TopoDSFunctions.Face(faceShape);
+        using var edge = TKBRep.TopoDS_Edge(edgeShape);
+        using var face = TKBRep.TopoDS_Face(faceShape);
         double first = 0, last = 0;
         using var curve = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
         if (curve.IsNull()) throw new GeometryInspectionException("The edge has no pcurve on the supplied face.");
@@ -137,8 +137,8 @@ public static class NativeGeometryInspection
         RequireFinite(parameter);
         NativeTopology.RequireShape(edgeShape);
         NativeTopology.RequireShape(faceShape);
-        using var edge = TopoDSFunctions.Edge(edgeShape);
-        using var face = TopoDSFunctions.Face(faceShape);
+        using var edge = TKBRep.TopoDS_Edge(edgeShape);
+        using var face = TKBRep.TopoDS_Face(faceShape);
         double first = 0, last = 0;
         using var curve = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
         if (curve.IsNull()) throw new GeometryInspectionException("The edge has no pcurve on the supplied face.");
@@ -159,14 +159,14 @@ public static class NativeGeometryInspection
         if (firstParameter >= lastParameter)
             throw new ArgumentException("Trimmed edge parameters must be strictly increasing.");
         NativeTopology.RequireShape(shape);
-        using var edge = TopoDSFunctions.Edge(shape);
+        using var edge = TKBRep.TopoDS_Edge(shape);
         double first = 0, last = 0;
         using var curve = BRep_Tool.Curve(edge, ref first, ref last);
         if (curve.IsNull()) throw new GeometryInspectionException("The edge has no 3D curve to trim.");
         RequireRange(firstParameter, first, last);
         RequireRange(lastParameter, first, last);
-        using var trimmed = Handle_Geom_TrimmedCurve.Create(curve, firstParameter, lastParameter);
-        using var trimmedCurve = trimmed.AsGeom_Curve();
+        using var trimmed = new Geom_TrimmedCurve(curve, firstParameter, lastParameter);
+        using var trimmedCurve = trimmed;
         using var builder = new BRepBuilderAPI_MakeEdge(trimmedCurve);
         if (!builder.IsDone()) throw new GeometryInspectionException("OCCT could not build the trimmed edge.");
         var result = builder.Edge();
@@ -175,7 +175,7 @@ public static class NativeGeometryInspection
             if (shape.Orientation() == TopAbs_Orientation.TopAbs_REVERSED) result.Reverse();
             return result;
         }
-        catch { result.Dispose(); throw; }
+        catch { result?.Dispose(); throw; }
     }
 
     private static void RequireFinite(double parameter)

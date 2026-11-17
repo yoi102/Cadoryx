@@ -61,6 +61,6 @@ public sealed class DrawingView : IDisposable
     {
         if (disposed) return;
         disposed = true;
-        foreach (var layer in Layers) layer.Dispose();
+        foreach (var layer in Layers) layer?.Dispose();
     }
 }

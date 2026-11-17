@@ -49,6 +49,6 @@ public sealed class FeatureOperationResult : IDisposable
     public void Dispose()
     {
         Shape?.Dispose();
-        foreach (var item in History) item.Dispose();
+        foreach (var item in History) item?.Dispose();
     }
 }

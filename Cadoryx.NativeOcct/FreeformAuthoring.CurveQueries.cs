@@ -4,24 +4,24 @@ namespace Cadoryx.NativeOcct;
 
 public static partial class FreeformAuthoring
 {
-    private static Handle_Geom_Curve GetEdgeCurve(TopoDS_Shape shape)
+    private static Geom_Curve GetEdgeCurve(TopoDS_Shape shape)
     {
         NativeTopology.RequireShape(shape);
-        using var edge = TopoDSFunctions.Edge(shape);
+        using var edge = TKBRep.TopoDS_Edge(shape);
         double first = 0, last = 0;
         var curve = BRep_Tool.Curve(edge, ref first, ref last);
         if (!curve.IsNull()) return curve;
-        curve.Dispose();
+        curve?.Dispose();
         throw new InvalidOperationException("The edge has no usable 3D curve.");
     }
 
-    private static Handle_Geom_Surface GetFaceSurface(TopoDS_Shape shape)
+    private static Geom_Surface GetFaceSurface(TopoDS_Shape shape)
     {
         NativeTopology.RequireShape(shape);
-        using var face = TopoDSFunctions.Face(shape);
+        using var face = TKBRep.TopoDS_Face(shape);
         var surface = BRep_Tool.Surface(face);
         if (!surface.IsNull()) return surface;
-        surface.Dispose();
+        surface?.Dispose();
         throw new InvalidOperationException("The face has no usable surface.");
     }
 
@@ -34,7 +34,7 @@ public static partial class FreeformAuthoring
             if (!double.IsFinite(values[index]) || index > 0 && values[index] <= values[index - 1])
                 throw new ArgumentException("Split parameters must be finite and strictly increasing.", nameof(parameters));
         using var curve = GetEdgeCurve(shape);
-        using var edge = TopoDSFunctions.Edge(shape);
+        using var edge = TKBRep.TopoDS_Edge(shape);
         double first = 0, last = 0;
         BRep_Tool.Range(edge, ref first, ref last);
         var result = new List<TopoDS_Shape>(values.Length + 1);
@@ -46,21 +46,21 @@ public static partial class FreeformAuthoring
                 double end = index == values.Length ? last : values[index];
                 if (!double.IsFinite(end) || end <= start || end >= last && index < values.Length)
                     throw new ArgumentException("Curve split parameters must be strictly increasing inside the edge range.", nameof(parameters));
-                using var segment = Handle_Geom_TrimmedCurve.Create(curve, start, end);
-                using var basis = segment.AsGeom_Curve();
+                using var segment = new Geom_TrimmedCurve(curve, start, end);
+                using var basis = segment;
                 using var builder = new BRepBuilderAPI_MakeEdge(basis);
                 if (!builder.IsDone())
                     throw new InvalidOperationException("OCCT could not build a curve split segment.");
                 var member = builder.Edge();
                 try { result.Add(member); }
-                catch { member.Dispose(); throw; }
+                catch { member?.Dispose(); throw; }
                 start = end;
             }
             return result.AsReadOnly();
         }
         catch
         {
-            foreach (var member in result) member.Dispose();
+            foreach (var member in result) member?.Dispose();
             throw;
         }
     }

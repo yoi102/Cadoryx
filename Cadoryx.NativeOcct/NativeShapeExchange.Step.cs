@@ -24,7 +24,7 @@ public static partial class NativeShapeExchange
             ExactStepOffsets.CompleteImportedPlanarOffsetPcurves(shape);
             return RequireResult(shape, "STEP transfer");
         }
-        catch { shape.Dispose(); throw; }
+        catch { shape?.Dispose(); throw; }
     }
 
     /// <summary>Writes one shape to STEP AP214/AP242 defaults, preserving exact offset curves.</summary>
@@ -54,14 +54,14 @@ internal static partial class ExactStepOffsets
     /// </summary>
     internal static bool TryTransferExact(STEPControl_Writer writer, TopoDS_Shape original)
     {
-        using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var edges = new TopTools_IndexedMapOfShape();
         TopExp.MapShapes(original, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
         if (edges.Extent() > 100000) throw new GeometryInspectionException("Exact STEP private transfer edge budget exceeded.");
         bool hasOffset = false;
         for (int i = 1; i <= edges.Extent() && !hasOffset; i++)
         {
             using var shape = edges.FindKey(i);
-            using var edge = TopoDSFunctions.Edge(shape);
+            using var edge = TKBRep.TopoDS_Edge(shape);
             double first = 0, last = 0;
             using var curve = BRep_Tool.Curve(edge, ref first, ref last);
             hasOffset = !curve.IsNull() && HasOffset(curve);
@@ -74,7 +74,7 @@ internal static partial class ExactStepOffsets
         // Original: writer.SetShapeProcessFlags(ShapeProcess::OperationsFlags{}) disables every
         // shape-process operation for this transfer. The std::bitset flag type has no SWIG
         // contract yet (docs/SWIG_MIGRATION.md, wrapper gap list); never transfer with the lossy pass.
-        writer.SetShapeProcessFlags(new ShapeProcess_OperationsFlags());
+        writer.SetShapeProcessFlags(ShapeProcess_OperationsFlagsFactory.None());
         if (writer.Transfer(copied, STEPControl_StepModelType.STEPControl_AsIs) != IFSelect_ReturnStatus.IFSelect_RetDone)
             throw new GeometryInspectionException("Exact STEP private transfer failed.");
         Complete(writer, original, privateCopy);

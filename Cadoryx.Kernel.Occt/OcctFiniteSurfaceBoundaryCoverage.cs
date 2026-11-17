@@ -21,7 +21,7 @@ public sealed partial class OcctGeometryKernel
                 using var domainSnapshot=TopologySnapshot.Create(domain);
                 using var independentDomain=domainSnapshot.CopyShape();
                 var next=remainder.Cut(independentDomain);
-                remainder.Dispose();remainder=next;
+                remainder?.Dispose();remainder=next;
                 RequireClear(remainder,token);
                 double area=FiniteSurfaceArea(remainder);
                 CadGuard.Finite(area);
@@ -32,6 +32,6 @@ public sealed partial class OcctGeometryKernel
             CadGuard.Finite(uncovered);
             return uncovered;
         }
-        finally{remainder.Dispose();}
+        finally{remainder?.Dispose();}
     }
 }

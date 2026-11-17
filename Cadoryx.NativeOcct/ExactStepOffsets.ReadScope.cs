@@ -9,29 +9,29 @@ namespace Cadoryx.NativeOcct;
 /// </summary>
 internal sealed class ExactStepOffsetReadScope : IDisposable
 {
-    private readonly List<(Handle_StepGeom_OffsetCurve3d Offset, double Original)> originals = [];
+    private readonly List<(StepGeom_OffsetCurve3d Offset, double Original)> originals = [];
 
     internal ExactStepOffsetReadScope(STEPControl_Reader reader)
     {
         using var model = reader.StepModel();
         if (model.IsNull()) throw new GeometryInspectionException("Exact STEP units require a loaded reader model.");
-        var offsets = new List<Handle_StepGeom_OffsetCurve3d>();
+        var offsets = new List<StepGeom_OffsetCurve3d>();
         try
         {
             for (int index = 1; index <= model.NbEntities(); index++)
             {
                 using var entity = model.Value(index);
-                var offset = Handle_StepGeom_OffsetCurve3d.DownCast(entity);
-                if (offset.IsNull()) offset.Dispose(); else offsets.Add(offset);
+                var offset = OcctHandles.DownCast<StepGeom_OffsetCurve3d>(entity);
+                if (offset.IsNull()) offset?.Dispose(); else offsets.Add(offset);
             }
             if (offsets.Count == 0) return;
-            using var interfaceModel = model.AsInterface_InterfaceModel();
+            using var interfaceModel = model;
             using var graph = new Interface_Graph(interfaceModel);
             double cascadeUnit = reader.SystemLengthUnit();
-            var adjusted = new List<(Handle_StepGeom_OffsetCurve3d Offset, double Value)>();
+            var adjusted = new List<(StepGeom_OffsetCurve3d Offset, double Value)>();
             foreach (var offset in offsets)
             {
-                using var transient = offset.AsStandard_Transient();
+                using var transient = offset;
                 var contexts = ExactStepUnits.RepresentationContexts(graph, transient, cascadeUnit);
                 try
                 {
@@ -51,7 +51,7 @@ internal sealed class ExactStepOffsetReadScope : IDisposable
                     }
                     adjusted.Add((offset, ReadOffsetDistance(offset, contexts[0].Factors)));
                 }
-                finally { foreach (var context in contexts) context.Dispose(); }
+                finally { foreach (var context in contexts) context?.Dispose(); }
             }
             foreach (var (offset, value) in adjusted)
             {
@@ -66,13 +66,13 @@ internal sealed class ExactStepOffsetReadScope : IDisposable
         }
         finally
         {
-            foreach (var offset in offsets) if (!originals.Any(o => ReferenceEquals(o.Offset, offset))) offset.Dispose();
+            foreach (var offset in offsets) if (!originals.Any(o => ReferenceEquals(o.Offset, offset))) offset?.Dispose();
         }
     }
 
     internal int AdjustedCount => originals.Count;
 
-    private static void RejectUnrepresentedRoot(STEPControl_Reader reader, Interface_Graph graph, Handle_Standard_Transient offset)
+    private static void RejectUnrepresentedRoot(STEPControl_Reader reader, Interface_Graph graph, Standard_Transient offset)
     {
         for (int index = 1; index <= reader.NbRootsForTransfer(); index++)
         {
@@ -91,7 +91,7 @@ internal sealed class ExactStepOffsetReadScope : IDisposable
         }
     }
 
-    internal static double ReadOffsetDistance(Handle_StepGeom_OffsetCurve3d offset, StepData_Factors factors)
+    internal static double ReadOffsetDistance(StepGeom_OffsetCurve3d offset, StepData_Factors factors)
     {
         double distance = offset.Distance();
         double value = distance * factors.LengthFactor();
@@ -105,7 +105,7 @@ internal sealed class ExactStepOffsetReadScope : IDisposable
         foreach (var (offset, original) in originals)
         {
             offset.SetDistance(original);
-            offset.Dispose();
+            offset?.Dispose();
         }
         originals.Clear();
     }

@@ -94,11 +94,11 @@ public sealed class SketchExpressionRegion2d
             {
                 var face = profile.CreateFace(plane);
                 try { result.Add(face); }
-                catch { face.Dispose(); throw; }
+                catch { face?.Dispose(); throw; }
             }
             return result.ToArray();
         }
-        catch { foreach (var face in result) face.Dispose(); throw; }
+        catch { foreach (var face in result) face?.Dispose(); throw; }
     }
 
 }

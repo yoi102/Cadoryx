@@ -1,8 +1,50 @@
 # OcctSharp 到 OCCT.CSharp.Wrapper 的整体迁移
 
 用户当前目标：将 Cadoryx 现有 OcctSharp 依赖全部改为
-`C:\Users\yoiri\source\repos\OCCT.CSharp.Wrapper` 的 SWIG 接口；
+`C:\Users\yoiri\source\OCCT.CSharp.Wrapper` 的 SWIG 接口（2026-11-17 起；此前各批写的是 repos 下旧包装器的接口）；
 **先完成全部源码迁移，再集中还原、编译和检验**。原 A–F 回归不再是当前执行目标。
+
+## 2026-11-17 改用新OCCT.CSharp.Wrapper（OCCT 8.1）检查点
+
+用户确认最终包装器为 `C:\Users\yoiri\source\OCCT.CSharp.Wrapper`（另一会话完成），并选择“改用新包装器（大改）”。
+它与前面各批次所写的旧接口（`OCCT.Wrapper.*`包、`Handle_X`/`Handle_X.Create`/`AsY()`/`TopoDSFunctions`/
+`GetField_`）不同：单一程序集`OCCT.CSharp.dll`（namespace `OCCT`），句柄即代理类、空句柄为`null`，
+`DownCast<T>()`，`TKBRep.TopoDS_Edge(...)`，`double&`/输出句柄为`ref`，模板优先用旧别名。
+
+本批全部源码已改到新接口，并在云端Linux容器内完成**仅编译**检查：
+用SWIG 4.3.1按Windows定义（`-D_WIN32 -DWNT`）重新生成52个工具包的C#，编出`OCCT.CSharp.dll`（net10.0），
+作为本地包`OCCT.CSharp.Wrapper 8.1.0-cadoryx.1`还原；`Cadoryx.slnx`全部工程（含WPF、Tests）0错误。
+没有native编译、没有运行任何测试，不能据此称功能已通过。
+
+Cadoryx侧：
+- `build/SwigBindings.props`改为唯一`OCCT.CSharp.Wrapper`包；`OcctWrapperVersion=8.1.0-cadoryx.1`；
+  `NuGet.Config`新增源`G:\proCache\Cadoryx\persistent\occt-csharp-wrapper\feed`（只映射该包）。
+  各`packages.lock.json`仍是旧包，需在Windows上以`--force-evaluate`重建。
+- 机械改写：`Handle_X`→`X`、`Handle_X.Create(...)`→`new X(...)`、`Handle_X.DownCast(h)`/`new Handle_X(h)`→
+  `OcctHandles.DownCast<X>(h)`/`OcctHandles.Share(h)`（返回各自持有引用的独立代理，保持原来可分别Dispose的语义）、
+  `AsY()`删除、`TopoDSFunctions.Edge`→`TKBRep.TopoDS_Edge`、模板组合名→新名称、`GetField_/SetField_`→属性、
+  局部变量`x.Dispose()`→`x?.Dispose()`（空句柄现为null）。
+- `OcctHandles.cs`：`IsNull()`、`IsExactType<T>`（原`IsExactNativeType`，按`DynamicTypeName`）、`IsSameHandle`、
+  列表1基`Value(i)`、map `KeysSnapshot`、`BRepTools_ShapeSet.Write()`文本、`DumpErrorsBounded`、HSequence访问、
+  `Standard_GUID.ShallowDump()`；`OcctRuntime.cs`：加载原生库并给出缺失时的明确错误；`NativeRuntime`改用
+  OCCT.CSharp程序集版本与`OCCT_Version_String_Extended`。
+- `NativeAreaProperties`的knot span切分改为`ShapeUpgrade_SplitCurve2d/3d/SplitSurface`的C#派生类
+  （SWIG director），托管异常不跨入OCCT，`Perform`后重新抛出。
+- `BRepFeat_Form`组信息改用公开的`FirstShape/LastShape/NewEdges/TgtEdges`。
+- 删除`XdePersistence.*`与`XdePersistencePayload*`共6个文件：这些持久化回调驱动在生产代码中从未注册，
+  新包装器也没有driver回调契约。
+- FromSurface有限拉伸证明链（`OcctFiniteSpanExtrusion`等7个文件）依赖旧SDK原生
+  `DirectionalBoundaryProjections`，其实现在本机OcctSharp源码中也找不到，无法转写：
+  这7个文件保留但`Compile Remove`，`OcctFiniteSurfaceExtrusion`遇到FromSurface时明确拒绝
+  （`CadValidationException`），不在无证明的情况下求值。相关测试预期需在运行验收时确认。
+
+对新包装器的通用修改（已写回`C:\Users\yoiri\source\OCCT.CSharp.Wrapper`，需在Windows重新SWIG+原生编译）：
+`postprocess_cs.py` SWIGTYPE文件名大小写冲突；`occt_value_copies.i`（TopoDS_*、TopLoc_Location、gp_*、Bnd_Box、
+TDF_Label、颜色、字符串、TopTools列表/序列的`const T&`返回改为拥有型副本并加复制构造）；`OCCT_MemoryStream`；
+`Standard_Transient.IsSameObject/NativeAddress`；NCollection Map/IndexedMap的`Add/Added`；按工具包开启directors；
+BOPAlgo_ArgumentAnalyzer/StlAPI_Writer的bool&访问器setter；`ChFiDS_SecArray1`；`WNT_Window.FromNativeHandle`；
+`Graphic3d_AspectFillArea3d`复制构造；`ShapeProcess_OperationsFlagsFactory`；生成器对省略默认模板参数的
+`using`别名命名修正（GeomLProp_SLProps等）。
 
 ## 当前实际状态
 

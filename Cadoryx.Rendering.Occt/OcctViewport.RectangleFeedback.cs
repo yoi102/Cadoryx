@@ -79,7 +79,7 @@ public sealed partial class OcctViewport
                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
             }
             shape=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
             presentation=viewer.Display(shape);
             presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);presentation.SetColor(new(.05,.65,.95));
             presentation.SetOverlay(true);
@@ -89,6 +89,6 @@ public sealed partial class OcctViewport
             ClearSelectionRectangle();selectionRectangleShape=shape;selectionRectangle=presentation;
             selectionRectangleEnd=(x,y);shape=null;presentation=null;viewer.Redraw();
         }
-        finally{presentation?.Dispose();shape?.Dispose();foreach(var edge in edges)edge.Dispose();}
+        finally{presentation?.Dispose();shape?.Dispose();foreach(var edge in edges)edge?.Dispose();}
     }
 }

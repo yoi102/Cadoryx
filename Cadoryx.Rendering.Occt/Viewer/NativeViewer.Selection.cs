@@ -37,8 +37,8 @@ public sealed partial class NativeViewer
         if (x1 == x2 || y1 == y2) throw new ArgumentException("A selection rectangle must have non-zero width and height.");
         var scheme = ToScheme(mode);
         EnsureThread();
-        using var min = new NCollection_Vec2_int_(Math.Min(x1, x2), Math.Min(y1, y2));
-        using var max = new NCollection_Vec2_int_(Math.Max(x1, x2), Math.Max(y1, y2));
+        using var min = new Graphic3d_Vec2i(Math.Min(x1, x2), Math.Min(y1, y2));
+        using var max = new Graphic3d_Vec2i(Math.Max(x1, x2), Math.Max(y1, y2));
         context.SelectRectangle(min, max, view, scheme);
         context.UpdateCurrentViewer();
         return GetSelection();
@@ -79,14 +79,14 @@ public sealed partial class NativeViewer
                 if (!context.HasSelectedShape())
                     throw new InvalidOperationException("The selected AIS owner does not expose topology.");
                 var shape = context.SelectedShape();
-                if (shape.IsNull()) { shape.Dispose(); throw new InvalidOperationException("OCCT returned a null selected topology shape."); }
+                if (shape.IsNull()) { shape?.Dispose(); throw new InvalidOperationException("OCCT returned a null selected topology shape."); }
                 result.Add(new ViewerSelectionItem(presentation, shape));
             }
             return result.AsReadOnly();
         }
         catch
         {
-            foreach (var item in result) item.Dispose();
+            foreach (var item in result) item?.Dispose();
             throw;
         }
     }
@@ -99,7 +99,7 @@ public sealed partial class NativeViewer
         var detected = context.DetectedShape();
         try
         {
-            if (detected.IsNull()) { detected.Dispose(); return null; }
+            if (detected.IsNull()) { detected?.Dispose(); return null; }
             using var interactive = context.DetectedInteractive();
             var presentation = FindPresentation(interactive)
                 ?? throw new InvalidOperationException("The detected AIS object is outside the managed presentation registry.");
@@ -114,7 +114,7 @@ public sealed partial class NativeViewer
             }
             return new ViewerDetectionItem(presentation, detected);
         }
-        catch { detected.Dispose(); throw; }
+        catch { detected?.Dispose(); throw; }
     }
 
     public void SetPixelTolerance(int tolerance)
@@ -130,8 +130,8 @@ public sealed partial class NativeViewer
         EnsureThread();
         context.RemoveFilters();
         activeFilter?.Dispose();
-        using var filter = Handle_StdSelect_ShapeTypeFilter.Create(kind);
-        activeFilter = filter.AsSelectMgr_Filter();
+        using var filter = new StdSelect_ShapeTypeFilter(kind);
+        activeFilter = filter;
         context.AddFilter(activeFilter);
     }
 

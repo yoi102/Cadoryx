@@ -42,6 +42,6 @@ public sealed partial class OcctGeometryKernel
                 throw new CadValidationException($"Solid offset source contains topology outside its sole solid. SourceUnique={summary.UniqueCounts}; childUnique={child.UniqueCounts}; sourceOccurrences={summary.OccurrenceCounts}; childOccurrences={child.OccurrenceCounts}.");
             RequireFaceFeatureSolid(solid,token);return solid;
         }
-        catch{solid.Dispose();throw;}
+        catch{solid?.Dispose();throw;}
     }
 }

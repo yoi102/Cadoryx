@@ -33,6 +33,6 @@ public sealed partial class OcctGeometryKernel:IExactSketchRegionRelations
             using var aOutside=a.Cut(b);
             return aOutside.GetTopologySummary().UniqueCounts.FaceCount==0?ExactRegionRelation.Contained:ExactRegionRelation.ContactOrOverlap;
         }
-        finally{foreach(var wire in aw)wire.Dispose();foreach(var wire in bw)wire.Dispose();}
+        finally{foreach(var wire in aw)wire?.Dispose();foreach(var wire in bw)wire?.Dispose();}
     });
 }

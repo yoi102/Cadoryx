@@ -165,7 +165,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
                                     index=located.Index;
                                 }
                             }
-                            finally{if(!carry)map.Dispose();}
+                            finally{if(!carry)map?.Dispose();}
                         }
                         if(replayRequired)
                         {

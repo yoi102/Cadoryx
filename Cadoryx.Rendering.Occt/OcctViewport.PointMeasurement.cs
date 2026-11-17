@@ -47,13 +47,13 @@ public sealed partial class OcctViewport
                 var points=vertices.Select(vertex=>
                 {
                     // Exact located vertex coordinates from the maintained readonly SDK API.
-                    var at=vertex.GetVertexPoint();return new Vector3d(at.X,at.Y,at.Z);
+                    using var at=global::OCCT.BRep_Tool.Pnt(global::OCCT.TKBRep.TopoDS_Vertex(vertex));return new Vector3d(at.X(),at.Y(),at.Z());
                 }).Distinct().ToArray();
                 return measurementFace=new(entry,local,world,points,normal);
             }
-            finally{foreach(var vertex in vertices)vertex.Dispose();}
+            finally{foreach(var vertex in vertices)vertex?.Dispose();}
         }
-        catch{world?.Dispose();local.Dispose();throw;}
+        catch{world?.Dispose();local?.Dispose();throw;}
     }
     private ViewportMeasurementPick ResolveMeasurementPoint(Entry entry,Shape picked,int x,int y)
     {
@@ -87,6 +87,6 @@ public sealed partial class OcctViewport
         catch(CadValidationException error){MeasurementPointRejected?.Invoke(this,error.Message);}
         catch(Exception error) when(error is ArgumentException or NotSupportedException or GeometryInspectionException || error.Data["OCCT.Native.StandardFailure"] is true)
         {MeasurementPointRejected?.Invoke(this,error.Message);}
-        finally{foreach(var item in picked)item.Dispose();}
+        finally{foreach(var item in picked)item?.Dispose();}
     }
 }

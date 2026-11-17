@@ -56,7 +56,7 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
                 }
                 DrawingNativeStarted?.Invoke();return Project(shapes,projection,token);
             }
-            finally{foreach(var shape in shapes)shape.Dispose();}
+            finally{foreach(var shape in shapes)shape?.Dispose();}
         },token);
     }
 

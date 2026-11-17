@@ -5,11 +5,11 @@ namespace Cadoryx.NativeOcct;
 
 internal static class NativeSketchProfiles
 {
-    private static TopoDS_Wire WithPcurves(TopoDS_Wire source, Handle_Geom_Surface surface, gp_Pln plane, double tolerance)
+    private static TopoDS_Wire WithPcurves(TopoDS_Wire source, Geom_Surface surface, gp_Pln plane, double tolerance)
     {
         using var copy = new BRepBuilderAPI_Copy(source, false, false);
         using var copied = copy.Shape();
-        var wire = TopoDSFunctions.Wire(copied);
+        var wire = TKBRep.TopoDS_Wire(copied);
         try
         {
             using var topology = new BRep_Builder();
@@ -18,13 +18,13 @@ internal static class NativeSketchProfiles
             while (explorer.More())
             {
                 using var member = explorer.Current();
-                using var edge = TopoDSFunctions.Edge(member);
+                using var edge = TKBRep.TopoDS_Edge(member);
                 double first = 0, last = 0;
                 using var curve = BRep_Tool.Curve(edge, ref first, ref last);
                 Require(double.IsFinite(first) && double.IsFinite(last) && first < last, "Expression edge has invalid finite parameters.");
                 using var projection = NativeSketchProjection.Project(curve, plane, first, last, tolerance);
-                using var trimmed = Handle_Geom2d_TrimmedCurve.Create(projection, first, last, true, false);
-                using var pcurve = trimmed.AsGeom2d_Curve();
+                using var trimmed = new Geom2d_TrimmedCurve(projection, first, last, true, false);
+                using var pcurve = trimmed;
                 topology.UpdateEdge(edge, pcurve, surface, location, BRep_Tool.Tolerance(edge));
                 topology.Range(edge, surface, location, first, last);
                 topology.SameRange(edge, true);
@@ -33,7 +33,7 @@ internal static class NativeSketchProfiles
             }
             return wire;
         }
-        catch { wire.Dispose(); throw; }
+        catch { wire?.Dispose(); throw; }
     }
 
     internal static TopoDS_Shape CreateFace(TopoDS_Shape outer, IReadOnlyList<TopoDS_Shape> holes, SketchPlane plane, double tolerance)
@@ -41,14 +41,14 @@ internal static class NativeSketchProfiles
         Require(holes.Count <= 255, "Invalid exact expression profile inputs.");
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         using var nativePlane = plane.BuildNative();
-        using var outerWire = TopoDSFunctions.Wire(outer);
-        using var planeSurface = Handle_Geom_Plane.Create(nativePlane);
-        using var surface = planeSurface.AsGeom_Surface();
+        using var outerWire = TKBRep.TopoDS_Wire(outer);
+        using var planeSurface = new Geom_Plane(nativePlane);
+        using var surface = planeSurface;
         using var copiedOuter = WithPcurves(outerWire, surface, nativePlane, tolerance);
         using var builder = new BRepBuilderAPI_MakeFace(surface, copiedOuter, true);
         foreach (var hole in holes)
         {
-            using var wire = TopoDSFunctions.Wire(hole);
+            using var wire = TKBRep.TopoDS_Wire(hole);
             using var copied = WithPcurves(wire, surface, nativePlane, tolerance);
             builder.Add(copied);
         }
@@ -59,7 +59,7 @@ internal static class NativeSketchProfiles
             if (!NativeBrep.IsValid(face, true)) throw new InvalidOperationException("Exact expression face is invalid after pcurve construction.");
             return face;
         }
-        catch { face.Dispose(); throw; }
+        catch { face?.Dispose(); throw; }
     }
 
     internal static bool Contains(TopoDS_Shape wire, SketchPoint2d point, double tolerance)
@@ -67,7 +67,7 @@ internal static class NativeSketchProfiles
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         using var position = NativeSketchCurve.Point(point);
         using var shape = CreateFace(wire, [], SketchPlane.XY, tolerance);
-        using var face = TopoDSFunctions.Face(shape);
+        using var face = TKBRep.TopoDS_Face(shape);
         using var world = new gp_Pnt(position.X(), position.Y(), 0);
         using var classifier = new BRepClass_FaceClassifier(face, world, tolerance);
         return classifier.State() == TopAbs_State.TopAbs_IN;

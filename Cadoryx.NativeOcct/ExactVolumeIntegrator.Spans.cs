@@ -10,25 +10,25 @@ internal static partial class ExactVolumeIntegrator
         while (faces.More())
         {
             using var current = faces.Current();
-            using var face = TopoDSFunctions.Face(current);
-            using var surface = Handle_BRepAdaptor_Surface.Create(face, true);
+            using var face = TKBRep.TopoDS_Face(current);
+            using var surface = new BRepAdaptor_Surface(face, true);
             if (surface.UContinuity() != GeomAbs_Shape.GeomAbs_CN || surface.VContinuity() != GeomAbs_Shape.GeomAbs_CN)
                 return true;
             using var edges = new TopExp_Explorer(face, TopAbs_ShapeEnum.TopAbs_EDGE);
             while (edges.More())
             {
                 using var edgeValue = edges.Current();
-                using var edge = TopoDSFunctions.Edge(edgeValue);
+                using var edge = TKBRep.TopoDS_Edge(edgeValue);
                 if (!BRep_Tool.Degenerated(edge))
                 {
-                    using var curve = Handle_BRepAdaptor_Curve.Create(edge);
+                    using var curve = new BRepAdaptor_Curve(edge);
                     if (curve.Continuity() != GeomAbs_Shape.GeomAbs_CN) return true;
                 }
                 double first = 0, last = 0;
                 using var pcurve = OriginalPcurve(edge, face, ref first, ref last);
                 if (!pcurve.IsNull())
                 {
-                    using var curve = Handle_Geom2dAdaptor_Curve.Create(pcurve, first, last);
+                    using var curve = new Geom2dAdaptor_Curve(pcurve, first, last);
                     if (curve.Continuity() != GeomAbs_Shape.GeomAbs_CN) return true;
                 }
                 edges.Next();
@@ -41,7 +41,7 @@ internal static partial class ExactVolumeIntegrator
     // Requires the Wrapper's default-scalar-pointer omission source rule (not
     // present in s113), with IsStored omitted. Do not replace it with projection or an
     // adaptor constructor: a missing pcurve must remain a null Handle here.
-    private static Handle_Geom2d_Curve OriginalPcurve(TopoDS_Edge edge, TopoDS_Face face, ref double first, ref double last)
+    private static Geom2d_Curve OriginalPcurve(TopoDS_Edge edge, TopoDS_Face face, ref double first, ref double last)
         => BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
 
     internal static bool RequiresSpanMoments(TopoDS_Shape shape)
@@ -50,11 +50,11 @@ internal static partial class ExactVolumeIntegrator
         while (edges.More())
         {
             using var current = edges.Current();
-            using var edge = TopoDSFunctions.Edge(current);
+            using var edge = TKBRep.TopoDS_Edge(current);
             if (!BRep_Tool.Degenerated(edge))
             {
-                using var curve = Handle_BRepAdaptor_Curve.Create(edge);
-                var kind = curve.GetType();
+                using var curve = new BRepAdaptor_Curve(edge);
+                var kind = curve.GetType_();
                 if (kind is GeomAbs_CurveType.GeomAbs_OffsetCurve or GeomAbs_CurveType.GeomAbs_Circle or
                     GeomAbs_CurveType.GeomAbs_Ellipse or GeomAbs_CurveType.GeomAbs_Hyperbola or GeomAbs_CurveType.GeomAbs_Parabola)
                     return true;
@@ -75,14 +75,14 @@ internal static partial class ExactVolumeIntegrator
         while (faces.More())
         {
             using var current = faces.Current();
-            using var face = TopoDSFunctions.Face(current);
-            using var surface = Handle_BRepAdaptor_Surface.Create(face, true);
-            if (surface.GetType() == GeomAbs_SurfaceType.GeomAbs_BSplineSurface)
+            using var face = TKBRep.TopoDS_Face(current);
+            using var surface = new BRepAdaptor_Surface(face, true);
+            if (surface.GetType_() == GeomAbs_SurfaceType.GeomAbs_BSplineSurface)
             {
                 using var spline = surface.BSpline();
                 if (spline.IsURational() || spline.IsVRational()) return true;
             }
-            if (surface.GetType() == GeomAbs_SurfaceType.GeomAbs_BezierSurface)
+            if (surface.GetType_() == GeomAbs_SurfaceType.GeomAbs_BezierSurface)
             {
                 using var bezier = surface.Bezier();
                 if (bezier.IsURational() || bezier.IsVRational()) return true;
@@ -110,25 +110,25 @@ internal static partial class ExactVolumeIntegrator
         }
     }
 
-    private static void AppendBasisKnots(Handle_Geom_Curve curve, double first, double last, List<double> values, int depth = 0)
+    private static void AppendBasisKnots(Geom_Curve curve, double first, double last, List<double> values, int depth = 0)
     {
         if (depth > 64) throw new ArgumentException("Moment curve basis exceeds64levels.");
         if (curve.IsNull()) return;
-        using var offset = Handle_Geom_OffsetCurve.DownCast(curve);
+        var offset = OcctHandles.DownCast<Geom_OffsetCurve>(curve);
         if (!offset.IsNull())
         {
             using var basis = offset.BasisCurve();
             AppendBasisKnots(basis, first, last, values, depth + 1);
             return;
         }
-        using var trim = Handle_Geom_TrimmedCurve.DownCast(curve);
+        var trim = OcctHandles.DownCast<Geom_TrimmedCurve>(curve);
         if (!trim.IsNull())
         {
             using var basis = trim.BasisCurve();
             AppendBasisKnots(basis, first, last, values, depth + 1);
             return;
         }
-        using var spline = Handle_Geom_BSplineCurve.DownCast(curve);
+        var spline = OcctHandles.DownCast<Geom_BSplineCurve>(curve);
         if (!spline.IsNull())
         {
             bool periodic = spline.IsPeriodic();
@@ -137,25 +137,25 @@ internal static partial class ExactVolumeIntegrator
         }
     }
 
-    private static void AppendBasisKnots(Handle_Geom2d_Curve curve, double first, double last, List<double> values, int depth = 0)
+    private static void AppendBasisKnots(Geom2d_Curve curve, double first, double last, List<double> values, int depth = 0)
     {
         if (depth > 64) throw new ArgumentException("Moment pcurve basis exceeds64levels.");
         if (curve.IsNull()) return;
-        using var offset = Handle_Geom2d_OffsetCurve.DownCast(curve);
+        var offset = OcctHandles.DownCast<Geom2d_OffsetCurve>(curve);
         if (!offset.IsNull())
         {
             using var basis = offset.BasisCurve();
             AppendBasisKnots(basis, first, last, values, depth + 1);
             return;
         }
-        using var trim = Handle_Geom2d_TrimmedCurve.DownCast(curve);
+        var trim = OcctHandles.DownCast<Geom2d_TrimmedCurve>(curve);
         if (!trim.IsNull())
         {
             using var basis = trim.BasisCurve();
             AppendBasisKnots(basis, first, last, values, depth + 1);
             return;
         }
-        using var spline = Handle_Geom2d_BSplineCurve.DownCast(curve);
+        var spline = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve);
         if (!spline.IsNull())
         {
             bool periodic = spline.IsPeriodic();
@@ -164,32 +164,32 @@ internal static partial class ExactVolumeIntegrator
         }
     }
 
-    private static void AppendSupportKnots(Handle_Geom_Surface surface, double umin, double umax, double vmin, double vmax,
+    private static void AppendSupportKnots(Geom_Surface surface, double umin, double umax, double vmin, double vmax,
         List<double> u, List<double> v, int depth = 0)
     {
         if (depth > 64) throw new ArgumentException("Moment support basis exceeds64levels.");
         if (surface.IsNull()) return;
-        using var offset = Handle_Geom_OffsetSurface.DownCast(surface);
+        var offset = OcctHandles.DownCast<Geom_OffsetSurface>(surface);
         if (!offset.IsNull())
         {
             using var basis = offset.BasisSurface();
             AppendSupportKnots(basis, umin, umax, vmin, vmax, u, v, depth + 1);
             return;
         }
-        using var trim = Handle_Geom_RectangularTrimmedSurface.DownCast(surface);
+        var trim = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface);
         if (!trim.IsNull())
         {
             using var basis = trim.BasisSurface();
             AppendSupportKnots(basis, umin, umax, vmin, vmax, u, v, depth + 1);
             return;
         }
-        using var extrusion = Handle_Geom_SurfaceOfLinearExtrusion.DownCast(surface);
+        var extrusion = OcctHandles.DownCast<Geom_SurfaceOfLinearExtrusion>(surface);
         if (!extrusion.IsNull())
         {
             using var basis = extrusion.BasisCurve();
             AppendBasisKnots(basis, umin, umax, u);
         }
-        using var revolution = Handle_Geom_SurfaceOfRevolution.DownCast(surface);
+        var revolution = OcctHandles.DownCast<Geom_SurfaceOfRevolution>(surface);
         if (!revolution.IsNull())
         {
             using var basis = revolution.BasisCurve();
@@ -197,14 +197,14 @@ internal static partial class ExactVolumeIntegrator
         }
     }
 
-    private static List<double> CopyValues(NCollection_Array1_double values)
+    private static List<double> CopyValues(TColStd_Array1OfReal values)
     {
         var result = new List<double>(values.Length());
         for (int i = values.Lower(); i <= values.Upper(); ++i) result.Add(values.Value(i));
         return result;
     }
 
-    private static List<double> CopyValues(Handle_NCollection_HArray1_double values)
+    private static List<double> CopyValues(TColStd_HArray1OfReal values)
     {
         var result = new List<double>(values.Length());
         for (int i = values.Lower(); i <= values.Upper(); ++i) result.Add(values.Value(i));

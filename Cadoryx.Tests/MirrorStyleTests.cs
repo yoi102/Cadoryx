@@ -65,10 +65,10 @@ public sealed class MirrorStyleTests
                         Assert.Single(styles,s=>IsRed(s.EffectiveColor));Assert.Single(styles,s=>IsGreen(s.EffectiveColor));
                         using var shape=occurrence.GetLocatedShape();Assert.Equal(24,shape.InspectVolumeProperties().Mass,7);Assert.True(shape.IsValid);
                     }
-                    finally{foreach(var style in styles)style.Dispose();}
+                    finally{foreach(var style in styles)style?.Dispose();}
                 }
             }
-            finally{foreach(var occurrence in occurrences)occurrence.Dispose();}
+            finally{foreach(var occurrence in occurrences)occurrence?.Dispose();}
         }
         Assert.Equal(0,assets.Count);
     }
@@ -127,6 +127,6 @@ public sealed class MirrorStyleTests
             using var extra=styled.Cut(exact);using var missing=exact.Cut(styled);
             Assert.Equal(0,extra.GetTopologySummary().UniqueCounts.SolidCount);Assert.Equal(0,missing.GetTopologySummary().UniqueCounts.SolidCount);
         }
-        finally{foreach(var style in styles)style.Dispose();}
+        finally{foreach(var style in styles)style?.Dispose();}
     }
 }

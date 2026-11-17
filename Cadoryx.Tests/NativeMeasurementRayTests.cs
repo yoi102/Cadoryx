@@ -28,7 +28,7 @@ public sealed class NativeMeasurementRayTests
         Assert.NotNull(hit);
         Assert.True((hit.Value-placement.Apply(new(5,5,0))).Length<1e-8);
         Assert.True(world.IsValid); Assert.Equal(1,world.FaceCount);
-        world.Dispose();
+        world?.Dispose();
         Assert.True((hit.Value-placement.Apply(new(5,5,0))).Length<1e-8);
     }
 

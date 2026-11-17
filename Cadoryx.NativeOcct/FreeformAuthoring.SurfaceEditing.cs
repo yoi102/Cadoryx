@@ -25,14 +25,14 @@ public static partial class FreeformAuthoring
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         bounds?.Validate(nameof(bounds));
         using var source = GetFaceSurface(face);
-        using var trimmed = Handle_Geom_RectangularTrimmedSurface.DownCast(source);
-        using var basis = trimmed.IsNull() ? source.Share() : trimmed.BasisSurface();
-        using var sourceBezier = Handle_Geom_BezierSurface.DownCast(basis);
-        using var sourceSpline = Handle_Geom_BSplineSurface.DownCast(basis);
+        var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(source);
+        using var basis = trimmed.IsNull() ? source : trimmed.BasisSurface();
+        var sourceBezier = OcctHandles.DownCast<Geom_BezierSurface>(basis);
+        var sourceSpline = OcctHandles.DownCast<Geom_BSplineSurface>(basis);
         if (!sourceBezier.IsNull())
         {
             // D155 owns a new object created by the original native copy constructor.
-            using var bezier = Handle_Geom_BezierSurface.Create(sourceBezier);
+            using var bezier = new Geom_BezierSurface(sourceBezier);
             switch (operation)
             {
                 case 1: bezier.Increase(uDegree, vDegree); break;
@@ -44,13 +44,13 @@ public static partial class FreeformAuthoring
                     break;
                 default: throw new ArgumentOutOfRangeException(nameof(operation));
             }
-            using var surface = bezier.AsGeom_Surface();
+            using var surface = bezier;
             return BuildEditedFace(surface, bounds, tolerance);
         }
         if (sourceSpline.IsNull())
             throw new ArgumentException("Surface editing requires a Bezier or B-spline face.", nameof(face));
         // D155 owns a new object created by the original native copy constructor.
-        using var spline = Handle_Geom_BSplineSurface.Create(sourceSpline);
+        using var spline = new Geom_BSplineSurface(sourceSpline);
         switch (operation)
         {
             case 1: spline.IncreaseDegree(uDegree, vDegree); break;
@@ -62,11 +62,11 @@ public static partial class FreeformAuthoring
                 break;
             default: throw new ArgumentOutOfRangeException(nameof(operation));
         }
-        using var result = spline.AsGeom_Surface();
+        using var result = spline;
         return BuildEditedFace(result, bounds, tolerance);
     }
 
-    private static TopoDS_Shape BuildEditedFace(Handle_Geom_Surface surface,
+    private static TopoDS_Shape BuildEditedFace(Geom_Surface surface,
         SurfaceParameterBounds? bounds, double tolerance)
     {
         using var builder = new BRepBuilderAPI_MakeFace();

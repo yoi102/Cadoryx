@@ -91,7 +91,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     cancellationToken.ThrowIfCancellationRequested();
                     return OcctGeometryBridge.StoreShape(operation.RequireShape(),assets);
                 }
-                finally{foreach(var shape in shapes)shape.Dispose();}
+                finally{foreach(var shape in shapes)shape?.Dispose();}
             }
             using var result=Create(recipe,assets,cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
@@ -107,7 +107,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:adaptiveVolume);
             if(recipe is RevolveRecipe&&stored.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound))
             {
-                stored.Dispose();throw new CadValidationException("Revolution must produce valid solid material regions.");
+                stored?.Dispose();throw new CadValidationException("Revolution must produce valid solid material regions.");
             }
             return stored;
         },cancellationToken);
@@ -155,7 +155,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             using var holeFace=holeFaceMaker.Face();
                             using var holeDirection=new global::OCCT.gp_Vec(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
-                            var next=current.Cut(cutter);current.Dispose();current=next;
+                            var next=current.Cut(cutter);current?.Dispose();current=next;
                         }
                         foreach(var hole in e.Profile.PolygonHoles)
                         {
@@ -171,7 +171,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             using var holeFace=holeFaceMaker.Face();
                             using var holeDirection=new global::OCCT.gp_Vec(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
-                            var next=current.Cut(cutter);current.Dispose();current=next;
+                            var next=current.Cut(cutter);current?.Dispose();current=next;
                         }
                         foreach(var hole in e.Profile.MixedHoles)
                         {
@@ -180,7 +180,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                                 RigidTransform3d.Translate(0,0,-margin));
                             using var holeDirection=new global::OCCT.gp_Vec(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
-                            var next=current.Cut(cutter);current.Dispose();current=next;
+                            var next=current.Cut(cutter);current?.Dispose();current=next;
                         }
                         foreach(var hole in e.Profile.SplineHoles)
                         {
@@ -189,7 +189,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                                 RigidTransform3d.Translate(0,0,-margin));
                             using var holeDirection=new global::OCCT.gp_Vec(0,0,e.Distance+2*margin);
                             using var cutter=holeFace.Extrude(holeDirection);
-                            var next=current.Cut(cutter);current.Dispose();current=next;
+                            var next=current.Cut(cutter);current?.Dispose();current=next;
                         }
                         if(e.Profile.Islands.IsEmpty){currentOwnedByPieces=true;return Place(current,e.Placement);}
                         var pieces=new List<Shape>{current};
@@ -213,12 +213,12 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                                 construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                             }
                             using var compound=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                            construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                             return Place(compound,e.Placement);
                         }
-                        finally{foreach(var piece in pieces)piece.Dispose();}
+                        finally{foreach(var piece in pieces)piece?.Dispose();}
                     }
-                    catch {if(!currentOwnedByPieces)current.Dispose();throw;}
+                    catch {if(!currentOwnedByPieces)current?.Dispose();throw;}
                 }
             case RevolveRecipe r:
                 return BuildRevolve(r,token,canonicalExpressions);
@@ -315,7 +315,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 new("IMPORT.METADATA","XDE source context is embedded for supported display styles. CAD business projection currently includes definitions, placements, names and overall colors.")]);
             leases.Clear();return loaded;
         }
-        finally{foreach(var result in results)result.Dispose();foreach(var lease in leases)lease.Dispose();}
+        finally{foreach(var result in results)result?.Dispose();foreach(var lease in leases)lease?.Dispose();}
     },cancellationToken);
     private static XdeColor? OverallColor(XdeLabel label)
     {
@@ -327,7 +327,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             var colors=styles.Select(s=>s.EffectiveColor).Distinct().ToArray();
             return colors.Length==1?colors[0]:null;
         }
-        finally{foreach(var style in styles)style.Dispose();}
+        finally{foreach(var style in styles)style?.Dispose();}
     }
     public Task ExportAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,CancellationToken cancellationToken=default)=>ExportAsync(snapshot,assets,path,new CadExportOptions(),cancellationToken);
     public Task<CadExportReport> ExportAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,CadExportOptions options,CancellationToken cancellationToken=default)=>Run(()=>
@@ -467,7 +467,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
             }
             using var compound=new global::OCCT.TopoDS_Shape(construction108_2Value);
-            construction108_2Alias.Dispose();construction108_2Value.Dispose();construction108_2Builder.Dispose();
+            construction108_2Alias?.Dispose();construction108_2Value?.Dispose();construction108_2Builder?.Dispose();
             NativeShapeExchange.WriteStl(compound,temp,new StlWriteOptions(options.LinearDeflectionMm,options.AngularDeflectionRad,options.BinaryStl));
             token.ThrowIfCancellationRequested();File.Move(temp,full,true);
             var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();
@@ -476,7 +476,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             if(HasExpressionIntent(snapshot))diagnostics.Add(ExpressionExchangeLoss());
             return new(full,"STL",diagnostics.ToImmutable());
         }
-        finally{foreach(var shape in shapes)shape.Dispose();if(File.Exists(temp))File.Delete(temp);}
+        finally{foreach(var shape in shapes)shape?.Dispose();if(File.Exists(temp))File.Delete(temp);}
     }
     private static bool HasThreadIntent(DocumentSnapshot document)=>document.Features.Values.Any(f=>
         f.Recipe is HoleRecipe {Thread:not null} or HolePatternRecipe {Template.Thread:not null});

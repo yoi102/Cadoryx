@@ -50,7 +50,7 @@ public sealed partial class OcctGeometryKernel
                     throw new CadValidationException("Native hole removal differs from the authored entry, direction or depth.");
                 return operation;
             }
-            catch{operation.Dispose();throw;}
+            catch{operation?.Dispose();throw;}
         }
         if(recipe.Head==HoleHead.Plain)
         {

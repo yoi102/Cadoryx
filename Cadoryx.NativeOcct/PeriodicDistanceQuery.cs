@@ -69,7 +69,7 @@ internal sealed partial class PeriodicDistanceQuery : IDisposable
             if (typeB == BRepExtrema_SupportType.BRepExtrema_IsInFace) _native.ParOnFaceS2(index, ref q.U, ref q.V);
             return new(Point(pa), Point(pb), a, b, typeA, typeB, p, q);
         }
-        catch { a.Dispose(); b?.Dispose(); throw; }
+        catch { a?.Dispose(); b?.Dispose(); throw; }
     }
 
     private void Accept(DistanceWitness witness, double distance)
@@ -92,20 +92,20 @@ internal sealed partial class PeriodicDistanceQuery : IDisposable
                 Distance = Math.Min(Distance, distance); _corrections.Add(witness); adopted = true;
             }
         }
-        finally { if (!adopted) witness.Dispose(); }
+        finally { if (!adopted) witness?.Dispose(); }
     }
 
     private void CompleteVertexEdge(TopoDS_Shape vertexShape, TopoDS_Shape edgeShape, bool edgeOnFirst)
     {
-        using var vertices = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
-        using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var vertices = new TopTools_IndexedMapOfShape();
+        using var edges = new TopTools_IndexedMapOfShape();
         TopExp.MapShapes(vertexShape, TopAbs_ShapeEnum.TopAbs_VERTEX, vertices);
         TopExp.MapShapes(edgeShape, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
         if (vertices.IsEmpty()) return;
         for (int e = 1; e <= edges.Extent(); ++e)
         {
             using var edgeValue = edges.FindKey(e);
-            using var edge = TopoDSFunctions.Edge(edgeValue);
+            using var edge = TKBRep.TopoDS_Edge(edgeValue);
             if (BRep_Tool.Degenerated(edge)) continue;
             double first = 0, last = 0;
             using var originalCurve = BRep_Tool.Curve(edge, ref first, ref last);
@@ -124,7 +124,7 @@ internal sealed partial class PeriodicDistanceQuery : IDisposable
             for (int v = 1; v <= vertices.Extent(); ++v)
             {
                 using var vertexValue = vertices.FindKey(v);
-                using var vertex = TopoDSFunctions.Vertex(vertexValue);
+                using var vertex = TKBRep.TopoDS_Vertex(vertexValue);
                 using var point = BRep_Tool.Pnt(vertex);
                 void Project(double lower, double higher, double originalLower)
                 {
@@ -160,21 +160,21 @@ internal sealed partial class PeriodicDistanceQuery : IDisposable
         }
     }
 
-    private static Handle_Geom_Curve UnwrapCurve(Handle_Geom_Curve source, string depthMessage)
+    private static Geom_Curve UnwrapCurve(Geom_Curve source, string depthMessage)
     {
-        var basis = new Handle_Geom_Curve(source);
+        var basis = OcctHandles.Share<Geom_Curve>(source);
         try
         {
             for (int depth = 0; !basis.IsNull(); ++depth)
             {
-                using var trim = Handle_Geom_TrimmedCurve.DownCast(basis);
+                var trim = OcctHandles.DownCast<Geom_TrimmedCurve>(basis);
                 if (trim.IsNull()) break;
                 if (depth >= 64) throw new DistanceDomainException(depthMessage);
-                var next = trim.BasisCurve(); basis.Dispose(); basis = next;
+                var next = trim.BasisCurve(); basis?.Dispose(); basis = next;
             }
             return basis;
         }
-        catch { basis.Dispose(); throw; }
+        catch { basis?.Dispose(); throw; }
     }
     private static ModelPoint Point(gp_Pnt p) => new(p.X(), p.Y(), p.Z());
     private static double DistanceBetween(ModelPoint a, ModelPoint b)
@@ -183,7 +183,7 @@ internal sealed partial class PeriodicDistanceQuery : IDisposable
         return Math.Sqrt(x * x + y * y + z * z);
     }
     private static void DisposeAll(List<DistanceWitness> values)
-    { foreach (var value in values) value.Dispose(); values.Clear(); }
-    public void Dispose() { DisposeAll(_corrections); DisposeAll(_interiors); _native.Dispose(); }
+    { foreach (var value in values) value?.Dispose(); values.Clear(); }
+    public void Dispose() { DisposeAll(_corrections); DisposeAll(_interiors); _native?.Dispose(); }
     private sealed class DistanceDomainException(string message) : InvalidOperationException(message) { }
 }

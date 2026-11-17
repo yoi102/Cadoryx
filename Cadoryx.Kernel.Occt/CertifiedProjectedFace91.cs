@@ -50,7 +50,7 @@ internal static class CertifiedProjectedFace91
                     using var projectedWireMaker=new global::OCCT.BRepBuilderAPI_MakeWire();
                     foreach(var edge in edges)
                     {
-                        using var typedEdge=global::OCCT.TopoDSFunctions.Edge(edge);
+                        using var typedEdge=global::OCCT.TKBRep.TopoDS_Edge(edge);
                         projectedWireMaker.Add(typedEdge);
                     }
                     var wire=projectedWireMaker.Wire();
@@ -61,9 +61,9 @@ internal static class CertifiedProjectedFace91
                             throw new InvalidDataException("Complete projected wire is invalid or lost original occurrences.");
                         wires.Add((loop.First().Occurrence.IsOuter,wire));
                     }
-                    catch{wire.Dispose();throw;}
+                    catch{wire?.Dispose();throw;}
                 }
-                finally{foreach(var edge in edges)edge.Dispose();}
+                finally{foreach(var edge in edges)edge?.Dispose();}
             }
             if(wires.Count(w=>w.Outer)!=1)throw new InvalidDataException("Material needs exactly one explicit original outer loop.");
             token.ThrowIfCancellationRequested();
@@ -83,7 +83,7 @@ internal static class CertifiedProjectedFace91
                 }
                 token.ThrowIfCancellationRequested();return result;
             }
-            catch{result.Dispose();throw;}
+            catch{result?.Dispose();throw;}
         }
         finally{foreach(var item in wires)item.Wire.Dispose();}
     }

@@ -309,9 +309,9 @@ public sealed class MainWindowAttachmentFailureTests
         {
             ((ModelTreeToolboxViewModel)anchorables[typeof(ModelTreeToolboxViewModel)]).Bind(null);
             ((PropertiesToolboxViewModel)anchorables[typeof(PropertiesToolboxViewModel)]).Bind(null);
-            assistant.Dispose();
+            assistant?.Dispose();
             foreach (var document in Main.Documents) document.Detach();
-            await Workspace.DisposeAsync(); files.Dispose();
+            await Workspace.DisposeAsync(); files?.Dispose();
             Assert.Equal(0, Assets.Count); Assert.Equal(0, Kernel.Calls);
         }
     }

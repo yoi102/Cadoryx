@@ -39,7 +39,7 @@ public sealed partial class OcctGeometryKernel
             token.ThrowIfCancellationRequested();using var stored=OcctGeometryBridge.StoreShape(result,assets);
             return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED","Shell original-to-final topology history is unavailable; select final topology explicitly.")]);
         }
-        finally{foreach(var face in faces)face.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();}
     }
     private GeometryResult EvaluateDraft(DraftRecipe recipe,IAssetStore assets,CancellationToken token)
     {
@@ -57,6 +57,6 @@ public sealed partial class OcctGeometryKernel
             if(!result.Diagnostics.AlgorithmDone||!result.Diagnostics.ShapeIsValid)throw new CadValidationException("Draft did not complete: "+result.Diagnostics.Message);
             RequireFaceFeatureSolid(result.RequireShape(),token);return FinishLocal(recipe.Source,map,result,assets,token);
         }
-        catch{result.Dispose();throw;}
+        catch{result?.Dispose();throw;}
     }
 }

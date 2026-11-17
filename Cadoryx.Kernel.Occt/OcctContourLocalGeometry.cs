@@ -72,7 +72,7 @@ public sealed partial class OcctGeometryKernel:IContourLocalResolver
     private GeometryResult FinishAcceptedContour(GeometryAssetRef source,TopologySnapshot map,LocalFeatureResult built,IAssetStore assets,CancellationToken token)
     {
         try{using var valid=CopyOffsetSolid(built.RequireShape(),token);}
-        catch{built.Dispose();throw;}
+        catch{built?.Dispose();throw;}
         return FinishLocal(source,map,built,assets,token);
     }
     private static FilletContourProgram NativeContourRadius(TopologySelection seed,ContourRadiusLaw law)=>law switch

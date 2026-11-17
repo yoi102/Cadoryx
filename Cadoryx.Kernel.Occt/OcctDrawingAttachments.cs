@@ -160,6 +160,6 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
             }
             throw new CadValidationException("Selected topology has no finite nondegenerate boundary attachment.");
         }
-        finally{if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)foreach(var edge in edges)edge.Dispose();}
+        finally{if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)foreach(var edge in edges)edge?.Dispose();}
     }
 }

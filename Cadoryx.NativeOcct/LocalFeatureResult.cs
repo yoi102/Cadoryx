@@ -88,6 +88,6 @@ public sealed class LocalFeatureResult : IDisposable
         if (disposed) return;
         disposed = true;
         try { Shape?.Dispose(); }
-        finally { foreach (var item in History) item.Dispose(); }
+        finally { foreach (var item in History) item?.Dispose(); }
     }
 }

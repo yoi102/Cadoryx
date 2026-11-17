@@ -78,11 +78,11 @@ public sealed class SketchExpressionChain2d
             {
                 var edge = curve.ToEdge(plane);
                 try { edges.Add(edge); }
-                catch { edge.Dispose(); throw; }
+                catch { edge?.Dispose(); throw; }
             }
             return NativeSketchTopology.BuildWire(edges, Tolerance);
         }
-        finally { foreach (var edge in edges) edge.Dispose(); }
+        finally { foreach (var edge in edges) edge?.Dispose(); }
     }
 
     public SketchLoopMeasurement Measure()

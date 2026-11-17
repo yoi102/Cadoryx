@@ -14,14 +14,14 @@ public sealed class NativeInterpolateResultSemanticsTests
     {
         if (twoDimensions)
         {
-            using var points = Handle_NCollection_HArray1_gp_Pnt2d.Create(1, 4);
+            using var points = new TColgp_HArray1OfPnt2d(1, 4);
             double[][] source = [[1, 0], [0, 1], [-1, 0], [0, -1]];
             for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt2d(source[i][0], source[i][1]); points.SetValue(i + 1, p); }
             var algorithm = new Geom2dAPI_Interpolate(points, periodic, 1e-7);
             Assert.False(algorithm.IsDone());
             AssertNativeFailure(Assert.ThrowsAny<Exception>(() => algorithm.Curve()));
             Assert.False(algorithm.IsDone()); algorithm.Perform(); Assert.True(algorithm.IsDone());
-            using var curve = algorithm.Curve(); algorithm.Dispose();
+            using var curve = algorithm.Curve(); algorithm?.Dispose();
             Assert.Equal(periodic, curve.IsPeriodic());
             using var first = curve.EvalD0(curve.FirstParameter());
             using var last = curve.EvalD0(curve.LastParameter());
@@ -30,7 +30,7 @@ public sealed class NativeInterpolateResultSemanticsTests
         }
         else
         {
-            using var points = Handle_NCollection_HArray1_gp_Pnt.Create(1, 4);
+            using var points = new TColgp_HArray1OfPnt(1, 4);
             double[][] source = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]];
             for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); points.SetValue(i + 1, p); }
             var algorithm = new GeomAPI_Interpolate(points, periodic, 1e-7);
@@ -39,7 +39,7 @@ public sealed class NativeInterpolateResultSemanticsTests
             Assert.False(algorithm.IsDone()); algorithm.Perform(); Assert.True(algorithm.IsDone());
             var spline = algorithm.Curve(); Assert.Equal(periodic, spline.IsPeriodic());
             double first = spline.FirstParameter(), last = spline.LastParameter();
-            using var curve = spline.AsGeom_Curve(); spline.Dispose(); algorithm.Dispose();
+            using var curve = spline; spline?.Dispose(); algorithm?.Dispose();
             using (var a = curve.Value(first)) { Near(1, a.X()); Near(0, a.Y()); }
             using (var b = curve.Value(last)) { Near(periodic ? 1 : 0, b.X()); Near(periodic ? 0 : -1, b.Y()); }
             Assert.Throws<ObjectDisposedException>(() => algorithm.Curve());

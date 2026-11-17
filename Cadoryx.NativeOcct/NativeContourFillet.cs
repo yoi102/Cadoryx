@@ -56,7 +56,7 @@ internal static partial class NativeContourFillet
             {
                 var program = programs[index];
                 using var selected = graph.Subshape(0, program.Seed.Index, TopAbs_ShapeEnum.TopAbs_EDGE);
-                using var edge = TopoDSFunctions.Edge(selected);
+                using var edge = TKBRep.TopoDS_Edge(selected);
                 Require(algorithm.Contour(edge) == 0, "Conflicting radius assignments on one tangent contour.");
                 algorithm.Add(edge);
                 int contour = algorithm.Contour(edge);
@@ -90,7 +90,7 @@ internal static partial class NativeContourFillet
                     foreach (var anchor in program.VertexRadii)
                     {
                         using var member = graph.Subshape(0, anchor.Vertex.Index, TopAbs_ShapeEnum.TopAbs_VERTEX);
-                        using var vertex = TopoDSFunctions.Vertex(member);
+                        using var vertex = TKBRep.TopoDS_Vertex(member);
                         double parameter = algorithm.RelativeAbscissa(contour, vertex);
                         Require(parameter >= 0, "A constrained vertex is outside its contour.");
                         Require(assigned.Add(anchor.Vertex.Index), "Duplicate vertex-radius constraint.");
@@ -135,7 +135,7 @@ internal static partial class NativeContourFillet
                         {
                             using var faces = algorithm.NewFaces(patch);
                             Require(faces.Size() <= 1000000, "Fillet surface group exceeds the bounded limit.");
-                            for (int ordinal = 1; ordinal <= faces.Size(); ++ordinal)
+                            for (int ordinal = 1; ordinal <= faces.Length(); ++ordinal)
                             {
                                 using var face = faces.Value(ordinal);
                                 result.Add(face, LocalFeatureHistoryKind.SurfacePatch, group: patch - 1);

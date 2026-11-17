@@ -243,7 +243,7 @@ public sealed class SolidOffsetTests
                 await Assert.ThrowsAsync<CadValidationException>(()=>kernel.EvaluateAsync(new SolidOffsetRecipe(stored.Geometry with{Kind=BodyKind.Solid},-.2),assets));
                 Assert.Equal(count,assets.Count);
             }
-            finally{foreach(var face in faces)face.Dispose();foreach(var vertex in vertices)vertex.Dispose();}
+            finally{foreach(var face in faces)face?.Dispose();foreach(var vertex in vertices)vertex?.Dispose();}
         }
         Assert.Equal(0,assets.Count);
     }

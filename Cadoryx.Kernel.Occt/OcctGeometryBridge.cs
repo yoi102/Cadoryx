@@ -24,7 +24,7 @@ public static partial class OcctGeometryBridge
         {
             var graph=ReadReferencedShape(geometry,assets);
             // Transfer the root to the caller. Members own separate handles into this same graph.
-            foreach(var member in graph.Members)member.Dispose();
+            foreach(var member in graph.Members)member?.Dispose();
             return graph.Root;
         }
         using var lease=assets.Acquire(geometry.AssetId);using var files=new KernelFiles();
@@ -75,7 +75,7 @@ public static partial class OcctGeometryBridge
             selected.Producer is {} producer&&(!current.Features.TryGetValue(producer,out var feature)||feature.IsStale||feature.IsSuppressed))
             throw new CadValidationException("Occurrence selection is foreign or stale; select the current body explicitly.");
         using var graph=ReadOccurrenceShape(expected,assets,token);var member=graph.Resolve(path);
-        try{token.ThrowIfCancellationRequested();return member;}catch{member.Dispose();throw;}
+        try{token.ThrowIfCancellationRequested();return member;}catch{member?.Dispose();throw;}
     }
     /// <summary>The primary BRep and complete table are produced by one native Capture. No proof flag is persisted.</summary>
     public static GeometryResult StoreShapeWithOccurrences(Shape shape,IAssetStore assets,CancellationToken token=default,
@@ -192,7 +192,7 @@ public static partial class OcctGeometryBridge
             timing?.Invoke(new(topologyMs,validityMs,boundsMs,volumeMs,writeMs,stageMs));
             return new(reference,lease);
         }
-        catch{lease.Dispose();throw;}
+        catch{lease?.Dispose();throw;}
     }
     public static global::OCCT.gp_Trsf ToNative(RigidTransform3d transform)
     {

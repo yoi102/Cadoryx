@@ -16,7 +16,7 @@ try {
         $cadSmoke = Join-Path $cadRoot "artifacts\smoke-$cadStamp"
         dotnet publish Cadoryx.wpf/Cadoryx.wpf.csproj -c Release --self-contained false --no-restore -o $cadPublish --nologo -v minimal
         if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
-        foreach ($cadFile in @('OCCT.Wrapper.Foundation.dll','runtime-baseline.json','MathNet.Numerics.dll','licenses\MathNet.Numerics\LICENSE.md')) {
+        foreach ($cadFile in @('OCCT.CSharp.dll','runtime-baseline.json','MathNet.Numerics.dll','licenses\MathNet.Numerics\LICENSE.md')) {
             if (!(Test-Path -LiteralPath (Join-Path $cadPublish $cadFile))) { throw "Missing publish asset: $cadFile" }
         }
         $cadStart = [System.Diagnostics.ProcessStartInfo]::new()

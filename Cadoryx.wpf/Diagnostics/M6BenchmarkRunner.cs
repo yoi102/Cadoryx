@@ -120,7 +120,7 @@ internal static class M6BenchmarkRunner
                     if(cycle%10==0)await File.WriteAllTextAsync(Path.Combine(output,"progress.txt"),$"{tier}: {cycle+1}/{cycles}");
                 }
                 long faces=0;foreach(var geometry in scene.Items.Select(i=>i.Geometry).DistinctBy(g=>g.AssetId))
-                {using var shape=OcctGeometryBridge.ReadShape(geometry,assets);var sub=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);faces+=sub.Length;foreach(var face in sub)face.Dispose();}
+                {using var shape=OcctGeometryBridge.ReadShape(geometry,assets);var sub=Cadoryx.NativeOcct.NativeBrep.GetSubShapes(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);faces+=sub.Length;foreach(var face in sub)face?.Dispose();}
                 process.Refresh();frames.Sort();inputServiceMs.Sort();var dpi=VisualTreeHelper.GetDpi(window);
                 using var hashStream=File.OpenRead(path);string hash=Convert.ToHexStringLower(await SHA256.HashDataAsync(hashStream));
                 if(inputHash!=hash)throw new IOException("Benchmark input changed while running: "+path);
@@ -146,7 +146,7 @@ internal static class M6BenchmarkRunner
                         throw new InvalidOperationException("Scene replacement did not cancel an in-flight progressive scene.");
                 }
             }
-            grid.Children.Clear();primary.Dispose();secondary.Dispose();await Idle();
+            grid.Children.Clear();primary?.Dispose();secondary?.Dispose();await Idle();
             if(assets.Count!=0)throw new InvalidOperationException("Assets remain after benchmark: "+assets.Count);
             listener.Flush();bindings.Flush();if(new FileInfo(Path.Combine(output,"bindings.log")).Length>0)throw new InvalidOperationException("WPF binding errors recorded.");
             var report=new{schemaVersion=1,recordedUtc=DateTimeOffset.UtcNow,kernel=kernel.Version,os=RuntimeInformation.OSDescription,

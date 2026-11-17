@@ -27,7 +27,7 @@ public sealed partial class PlanarFaceEditingTests
                 {await Assert.ThrowsAsync<CadValidationException>(()=>kernel.EvaluateAsync(recipe,assets));Assert.Equal(count,assets.Count);}
                 using var after=TopologySnapshot.Create(source);Assert.Equal(map.Fingerprint,after.Fingerprint);
             }
-            finally{foreach(var face in faces)face.Dispose();foreach(var vertex in vertices)vertex.Dispose();}
+            finally{foreach(var face in faces)face?.Dispose();foreach(var vertex in vertices)vertex?.Dispose();}
         }
         Assert.Equal(0,assets.Count);
     }

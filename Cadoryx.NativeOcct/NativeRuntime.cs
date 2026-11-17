@@ -15,15 +15,14 @@ public static class NativeRuntime
     private static NativeRuntimeSnapshot Read()
     {
         OcctRuntime.Initialize();
-        string fingerprint = OCCTFoundation.OcctWrapperAbiFingerprint();
-        OcctRuntime.CheckModuleAbi("Foundation", fingerprint);
-        var assembly = typeof(OCCTFoundation).Assembly;
+        var assembly = typeof(Standard_Transient).Assembly;
         string managedVersion = assembly.GetName().Version?.ToString()
-            ?? throw new InvalidDataException("The Foundation assembly version is missing.");
+            ?? throw new InvalidDataException("The OCCT.CSharp assembly version is missing.");
         string packageVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? throw new InvalidDataException("The Foundation package version is missing.");
-        string occtVersion = OCCTFoundation.OcctVersion();
-        if (string.IsNullOrWhiteSpace(occtVersion)) throw new InvalidDataException("The native OCCT version is missing.");
+            ?? managedVersion;
+        string occtVersion = OcctRuntime.OcctVersion;
+        // OCCT.CSharp.Wrapper has no separate ABI stamp: the managed package and the native OCCT build identify it.
+        string fingerprint = $"OCCT.CSharp.Wrapper/{packageVersion}/OCCT {occtVersion}";
         return new(managedVersion, packageVersion, fingerprint, occtVersion);
     }
 }

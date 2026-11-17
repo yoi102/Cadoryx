@@ -24,14 +24,14 @@ public static partial class SurfaceModeling
             throw new ArgumentException("Smooth UV fitting needs three through one hundred thousand points.", nameof(points));
         if (minimumDegree < 2 || maximumDegree < minimumDegree || maximumDegree > 25)
             throw new ArgumentException("UV approximation degrees must be between 2 and 25.");
-        using var input = Handle_NCollection_HArray1_gp_Pnt2d.Create(1, values.Length);
+        using var input = new TColgp_HArray1OfPnt2d(1, values.Length);
         for (int index = 0; index < values.Length; ++index)
         {
             values[index].Validate(nameof(points));
             using var point = new gp_Pnt2d(values[index].X, values[index].Y);
             input.SetValue(index + 1, point);
         }
-        Handle_Geom2d_BSplineCurve spline;
+        Geom2d_BSplineCurve spline;
         if (interpolate)
         {
             using var builder = new Geom2dAPI_Interpolate(input, periodic, tolerance);
@@ -48,7 +48,7 @@ public static partial class SurfaceModeling
             spline = builder.Curve();
         }
         using (spline)
-        using (var curve = spline.AsGeom2d_Curve())
+        using (var curve = spline)
         {
             double residual = 0;
             for (int index = 1; index <= values.Length; ++index)
@@ -70,9 +70,9 @@ public static partial class SurfaceModeling
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         if (!double.IsFinite(distance) || distance == 0) throw new ArgumentOutOfRangeException(nameof(distance));
         using var basis = curve.BuildNative();
-        using var oriented = curve.Reversed ? basis.Reversed() : basis.Share();
-        using var offset = Handle_Geom2d_OffsetCurve.Create(oriented, distance);
-        using var result = offset.AsGeom2d_Curve();
+        var oriented = curve.Reversed ? basis.Reversed() : basis;
+        using var offset = new Geom2d_OffsetCurve(oriented, distance);
+        using var result = offset;
         return CopyCurve(result, result.FirstParameter(), result.LastParameter(), false, tolerance, 0);
     }
 

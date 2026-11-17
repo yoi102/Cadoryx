@@ -116,7 +116,7 @@ public sealed partial class OcctViewport
                 }
                 catch
                 {
-                    foreach(var original in occurrenceStartTransforms.Values)original.Dispose();
+                    foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
                     occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;
                     throw;
                 }
@@ -163,7 +163,7 @@ public sealed partial class OcctViewport
                     presentation.SetTransform(original);
                 viewer.Redraw();
             }
-            foreach(var original in occurrenceStartTransforms.Values)original.Dispose();
+            foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
             occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;
             occurrenceWorldMatrix=null;
             if(matrix is not null)OccurrenceGizmoFinished?.Invoke(this,(path,occurrenceFocusBody,mode,matrix,commit));

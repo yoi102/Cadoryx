@@ -55,7 +55,11 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     {
         var options=recipe.Options!;
         RequireSupportedFiniteSurfaceAuthor(options);
-        if(options.FromSurface is not null)return EvaluateFiniteSpanExtrusion(recipe,source,assets,token,extractNewBody);
+        // The FromSurface finite-span proof chain (DirectionalBoundaryProjections and its coefficient
+        // certificates) only existed as native code of the retired OcctSharp SDK; OCCT.CSharp.Wrapper
+        // has no equivalent, so the branch is rejected instead of being evaluated without its proof.
+        if(options.FromSurface is not null)
+            throw new CadValidationException("FromSurface finite extrusion is not available: its DirectionalBoundaryProjections proof chain was part of the retired OcctSharp SDK and has not been ported to OCCT.CSharp.Wrapper.");
         using var accepted=CopyOffsetSolid(source,token);
         using var sourceMap=TopologySnapshot.Create(source);
         ConfirmFaceFeatureMap(sourceMap,[options.SupportFace!]);
@@ -112,7 +116,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
                     construction108_1Result=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                    construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                 }
                 using var profile=construction108_1Result;
                 double area=FiniteSurfaceArea(profile);
@@ -193,7 +197,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                     }
                     if(capArea<=1e-8)throw new CadValidationException("No complete native terminal cap was proved on the original finite stop.");
                 }
-                finally{foreach(var face in envelopeFaces)face.Dispose();foreach(var face in deltaFaces)face.Dispose();}
+                finally{foreach(var face in envelopeFaces)face?.Dispose();foreach(var face in deltaFaces)face?.Dispose();}
                 using(var check=TopologySnapshot.Create(source))if(check.Fingerprint!=sourceMap.Fingerprint)
                     throw new CadValidationException("Native surface extrusion changed its exact source representation.");
                 using(var check=TopologySnapshot.Create(stopSource))if(check.Fingerprint!=stopMap.Fingerprint)
@@ -204,9 +208,9 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                     [new("HISTORY.UNSUPPORTED","Limited prism aggregate argument history does not prove a complete original-to-final topology map; reselect final topology explicitly."),
                      new("STYLE.UNSUPPORTED","New surface extrusion faces have no proved per-face style correspondence.")]);
             }
-            finally{foreach(var face in shortFaces)face.Dispose();}
+            finally{foreach(var face in shortFaces)face?.Dispose();}
         }
-        finally{foreach(var face in sourceFaces)face.Dispose();foreach(var face in stopFaces)face.Dispose();}
+        finally{foreach(var face in sourceFaces)face?.Dispose();foreach(var face in stopFaces)face?.Dispose();}
     }
     private sealed record FiniteSurfaceBranchProof(RigidTransform3d Frame,double Radius);
     private static FiniteSurfaceBranchProof? FiniteSurfaceAnalyticBranch(Shape face,global::OCCT.GeomAbs_SurfaceType kind,Vector3d direction)
@@ -252,13 +256,13 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     {
         var parts=shape.GetSubShapes(property==MassPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         try{return parts.Sum(p=>Math.Abs(p.InspectAdaptiveProperties(property,1e-11).Properties.Mass));}
-        finally{foreach(var part in parts)part.Dispose();}
+        finally{foreach(var part in parts)part?.Dispose();}
     }
     private static double FiniteSurfaceArea(Shape shape)
     {
         var faces=shape.GetFaces();
         try{return faces.Sum(f=>FiniteSurfaceMeasure(f,MassPropertyKind.Area));}
-        finally{foreach(var face in faces)face.Dispose();}
+        finally{foreach(var face in faces)face?.Dispose();}
     }
     private static bool FiniteSurfaceIsProfilePlane(Shape face,RigidTransform3d frame,double z)
     {

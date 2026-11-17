@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel
                         construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
                     }
                     construction108_1Result=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    construction108_1Alias.Dispose();construction108_1Value.Dispose();construction108_1Builder.Dispose();
+                    construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                 }
                 using var profile=construction108_1Result;
                 double area=FiniteSurfaceArea(profile),budget=Math.Max(1e-7,area*1e-9);
@@ -101,11 +101,11 @@ public sealed partial class OcctGeometryKernel
                     [new("HISTORY.UNSUPPORTED","Native FromUntil aggregate history does not prove a complete original-to-final map; reselect final topology explicitly."),
                      new("STYLE.UNSUPPORTED","FromUntil result faces have no proved per-face style correspondence.")]);
             }
-            finally{foreach(var face in startFaces)face.Dispose();}
+            finally{foreach(var face in startFaces)face?.Dispose();}
         }
         finally
         {
-            foreach(var face in sourceFaces)face.Dispose();foreach(var face in fromFaces)face.Dispose();foreach(var face in untilFaces)face.Dispose();
+            foreach(var face in sourceFaces)face?.Dispose();foreach(var face in fromFaces)face?.Dispose();foreach(var face in untilFaces)face?.Dispose();
         }
     }
 
