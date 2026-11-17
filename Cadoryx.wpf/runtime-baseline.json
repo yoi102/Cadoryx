@@ -3,8 +3,8 @@
   "documentWriterVersion": "0.7.8",
   "framework": "net10.0-windows",
   "runtime": "win-x64",
-  "occtWrapperPackage": "8.1.0-cadoryx.1",
-  "occtVersion": "8.1.0",
+  "occtWrapperPackage": "8.0.1-preview.2",
+  "occtVersion": "8.0.1",
   "messagePackPackage": "3.1.8",
   "containerVersion": 1,
   "sectionVersions": {

@@ -18,7 +18,8 @@ public sealed class XdeLabel
     public TopLoc_Location Location => Document.GetLocation(Entry);
     public XdeColor? Color
     {
-        get => GetPresentationColors().General;
+        // Original OcctSharp contract: the first of the generic, surface and curve assignments.
+        get { var colors = GetPresentationColors(); return colors.General ?? colors.Surface ?? colors.Curve; }
         set => SetPresentationColor(XdeColorChannel.General, value ?? throw new ArgumentNullException(nameof(value)));
     }
     public bool IsVisible { get => GetPresentationColors().IsVisible; set => Document.SetVisibility(Entry, value); }

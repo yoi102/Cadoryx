@@ -53,40 +53,35 @@ public static class OcctCollections
     public static TopoDS_Shape Value(this TopTools_ListOfShape list, int index)
     {
         ArgumentNullException.ThrowIfNull(list);
-        using var iterator = new TopTools_ListOfShape.Iterator();
-        iterator.Init(list);
+        using var iterator = new TopTools_ListOfShape_Iterator(list);
         return Nth(index, iterator.More, iterator.Next, iterator.Value);
     }
 
     public static BRepCheck_Status Value(this BRepCheck_ListOfStatus list, int index)
     {
         ArgumentNullException.ThrowIfNull(list);
-        using var iterator = new BRepCheck_ListOfStatus.Iterator();
-        iterator.Init(list);
+        using var iterator = new BRepCheck_ListOfStatus_Iterator(list);
         return Nth(index, iterator.More, iterator.Next, iterator.Value);
     }
 
     public static BRep_CurveRepresentation Value(this BRep_ListOfCurveRepresentation list, int index)
     {
         ArgumentNullException.ThrowIfNull(list);
-        using var iterator = new BRep_ListOfCurveRepresentation.Iterator();
-        iterator.Init(list);
+        using var iterator = new BRep_ListOfCurveRepresentation_Iterator(list);
         return Nth(index, iterator.More, iterator.Next, iterator.Value);
     }
 
     public static BOPAlgo_CheckResult Value(this BOPAlgo_ListOfCheckResult list, int index)
     {
         ArgumentNullException.ThrowIfNull(list);
-        using var iterator = new BOPAlgo_ListOfCheckResult.Iterator();
-        iterator.Init(list);
+        using var iterator = new BOPAlgo_ListOfCheckResult_Iterator(list);
         return Nth(index, iterator.More, iterator.Next, iterator.Value);
     }
 
     public static Graphic3d_CLight Value(this V3d_ListOfLight list, int index)
     {
         ArgumentNullException.ThrowIfNull(list);
-        using var iterator = new V3d_ListOfLight.Iterator();
-        iterator.Init(list);
+        using var iterator = new V3d_ListOfLight_Iterator(list);
         return Nth(index, iterator.More, iterator.Next, iterator.Value);
     }
 

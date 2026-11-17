@@ -158,14 +158,91 @@ public sealed partial class XdeDocument
         ArgumentNullException.ThrowIfNull(options);
         RequireClosedCommand();
         string path = OutputPath(filePath);
-        // IGESCAF silently omits linear-extrusion surfaces in surface transfer mode. The original
-        // converted them in a private copy with a ShapeCustom_ConvertToBSpline NewSurface override,
-        // which is a pending wrapper virtual-override contract. Reject instead of omitting faces.
-        if (HasLinearExtrusionSurface())
-            throw new NotSupportedException("IGES export of linear-extrusion surfaces requires the pending ShapeCustom NewSurface override contract.");
-        using var writer = new IGESCAFControl_Writer();
-        writer.SetNameMode(options.WriteNames); writer.SetColorMode(options.WriteColors); writer.SetLayerMode(options.WriteLayers);
-        if (!writer.Perform(document, path)) throw new IOException("OCCT could not write the XDE document as IGES.");
+        // IGESCAF silently omits linear-extrusion surfaces with a line basis in surface transfer mode.
+        // The original converted exactly those faces with a NewSurface override; see ConvertLineExtrusionsForIges.
+        var (lineExtrusion, _) = ExtrusionSurfaceKinds();
+        // Convert inside an OCAF command that is always aborted: the document itself stays unchanged.
+        if (lineExtrusion) document.NewCommand();
+        try
+        {
+            if (lineExtrusion) ConvertLineExtrusionsForIges();
+            using var writer = new IGESCAFControl_Writer();
+            writer.SetNameMode(options.WriteNames); writer.SetColorMode(options.WriteColors); writer.SetLayerMode(options.WriteLayers);
+            if (!writer.Perform(document, path)) throw new IOException("OCCT could not write the XDE document as IGES.");
+        }
+        finally
+        {
+            if (lineExtrusion) document.AbortCommand();
+        }
+    }
+
+    private void ConvertLineExtrusionsForIges()
+    {
+        using var tool = ShapeTool();
+        using var labels = new TDF_LabelSequence();
+        tool.GetShapes(labels);
+        for (int index = 1; index <= labels.Length(); index++)
+        {
+            using var label = labels.Value(index);
+            if (!XCAFDoc_ShapeTool.IsSimpleShape(label) || XCAFDoc_ShapeTool.IsReference(label)) continue;
+            using var original = XCAFDoc_ShapeTool.GetShape(label);
+            // The original converted only line-basis extrusion faces with a NewSurface override;
+            // this wrapper has no director for that virtual (reference output parameters), so all
+            // extrusion surfaces of the part are converted. Edge pcurves are tied to the face surface,
+            // so this must go through BRepTools_Modifier. Where converting a curved basis damages its
+            // seam, the validity, face-count and area checks below reject the export instead.
+            using var conversion = new ShapeCustom_ConvertToBSpline();
+            conversion.SetExtrusionMode(true);
+            conversion.SetRevolutionMode(false);
+            conversion.SetOffsetMode(false);
+            conversion.SetPlaneMode(false);
+            using var modifier = new BRepTools_Modifier(false);
+            modifier.Init(original);
+            modifier.Perform(conversion);
+            if (!modifier.IsDone()) throw new IOException("IGES extrusion conversion failed.");
+            var result = modifier.ModifiedShape(original);
+            using var converted = result;
+            if (result.IsNull() || !NativeBrep.IsValid(result))
+                throw new IOException("IGES extrusion conversion produced invalid topology (a curved extrusion basis could not be converted without the selective NewSurface override).");
+            using var beforeFaces = new TopTools_IndexedMapOfShape();
+            using var afterFaces = new TopTools_IndexedMapOfShape();
+            using var resultShapes = new TopTools_IndexedMapOfShape();
+            using var used = new TopTools_IndexedMapOfShape();
+            TopExp.MapShapes(original, TopAbs_ShapeEnum.TopAbs_FACE, beforeFaces);
+            TopExp.MapShapes(result, TopAbs_ShapeEnum.TopAbs_FACE, afterFaces);
+            TopExp.MapShapes(result, resultShapes);
+            using var beforeArea = new GProp_GProps();
+            using var afterArea = new GProp_GProps();
+            BRepGProp.SurfaceProperties(original, beforeArea);
+            BRepGProp.SurfaceProperties(result, afterArea);
+            double sourceArea = Math.Abs(beforeArea.Mass()), resultArea = Math.Abs(afterArea.Mass());
+            if (beforeFaces.Extent() != afterFaces.Extent() || !double.IsFinite(sourceArea) || !double.IsFinite(resultArea)
+                || Math.Abs(sourceArea - resultArea) > Math.Max(1e-5, sourceArea * 1e-6))
+                throw new IOException("IGES extrusion conversion changed face count or surface area.");
+            using var subshapes = new TDF_LabelSequence();
+            XCAFDoc_ShapeTool.GetSubShapes(label, subshapes);
+            var mapped = new List<(TDF_Label Label, TopoDS_Shape Shape)>();
+            try
+            {
+                for (int sub = 1; sub <= subshapes.Length(); sub++)
+                {
+                    var subLabel = subshapes.Value(sub);
+                    using var before = XCAFDoc_ShapeTool.GetShape(subLabel);
+                    var after = modifier.ModifiedShape(before);
+                    if (after.IsNull() || before.ShapeType() != after.ShapeType() || !resultShapes.Contains(after) || used.Contains(after))
+                    {
+                        subLabel.Dispose(); after.Dispose();
+                        throw new IOException("IGES conversion has no unique subshape metadata correspondence.");
+                    }
+                    used.Add(after);
+                    mapped.Add((subLabel, after));
+                }
+                tool.SetShape(label, result);
+                foreach (var (subLabel, shape) in mapped) tool.SetShape(subLabel, shape);
+            }
+            finally { foreach (var (subLabel, shape) in mapped) { subLabel.Dispose(); shape.Dispose(); } }
+        }
+        tool.UpdateAssemblies();
     }
 
     // ---- helpers ---------------------------------------------------------------------------
@@ -283,8 +360,9 @@ public sealed partial class XdeDocument
         return false;
     }
 
-    private bool HasLinearExtrusionSurface()
+    private (bool Line, bool Other) ExtrusionSurfaceKinds()
     {
+        bool line = false, other = false;
         foreach (var shape in DefinitionShapes())
             using (shape)
             {
@@ -296,10 +374,10 @@ public sealed partial class XdeDocument
                     using var adaptor = new BRepAdaptor_Surface(face, true);
                     if (adaptor.GetType_() != GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion) continue;
                     using var basis = adaptor.BasisCurve();
-                    if (basis.GetType_() == GeomAbs_CurveType.GeomAbs_Line) return true;
+                    if (basis.GetType_() == GeomAbs_CurveType.GeomAbs_Line) line = true; else other = true;
                 }
             }
-        return false;
+        return (line, other);
     }
 
     /// <summary>Transfers product roots before isolated styled targets so their cached binders keep product geometry.</summary>

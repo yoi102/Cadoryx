@@ -32,8 +32,11 @@ public sealed class NativeConstructionSemanticsTests
     [Fact]
     public void CompoundRawInitializationAndSnapshotReassignmentStayExplicit()
     {
-        using var compound=new global::OCCT.TopoDS_Compound();using var alias=new global::OCCT.TopoDS_Shape(compound);
-        using var builder=new global::OCCT.TopoDS_Builder();Assert.True(alias.IsNull());builder.MakeCompound(compound);
+        using var compound=new global::OCCT.TopoDS_Compound();using var empty=new global::OCCT.TopoDS_Shape(compound);
+        using var builder=new global::OCCT.TopoDS_Builder();Assert.True(empty.IsNull());builder.MakeCompound(compound);
+        // A TopoDS value copy taken before MakeCompound stays null (C++ value semantics), and TopoDS_Builder::Add
+        // on a null shape is undefined in release OCCT; add through a copy that shares the new TShape instead.
+        Assert.True(empty.IsNull());using var alias=new global::OCCT.TopoDS_Shape(compound);
         using var first=new global::OCCT.TopoDS_Shape(compound);using var box=NativePrimitiveFixtures.CreateBox(2,3,4);
         builder.Add(alias,box);Assert.Equal(1,first.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID));
         builder.MakeCompound(compound);using var second=new global::OCCT.TopoDS_Shape(compound);

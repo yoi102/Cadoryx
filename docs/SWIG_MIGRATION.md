@@ -4,6 +4,34 @@
 `C:\Users\yoiri\source\OCCT.CSharp.Wrapper` 的 SWIG 接口（2026-11-17 起；此前各批写的是 repos 下旧包装器的接口）；
 **先完成全部源码迁移，再集中还原、编译和检验**。原 A–F 回归不再是当前执行目标。
 
+## 2026-11-18 改用OCCT 8.0.1版包装器（8.0.1-preview.2）并在Linux运行检验
+
+用户把`C:\Users\yoiri\source\OCCT.CSharp.Wrapper`换成封装OCCT **8.0.1**（标签`V8_0_1`）的`8.0.1-preview.1`。
+该版本不含上一轮对包装器的通用修改，已在其上重新加入（生成器改动、`occt_value_copies.i`、`OCCT_MemoryStream`、
+Map/IndexedMap `Add`、directors、bool&访问器setter、`WNT_Window.FromNativeHandle`等），并用OCCT V8_0_1源码
+**真正重跑`gen_swig.py`**：输出与随包的`generated/`逐文件一致，只多出这些预期改动（别名命名修正等），证明生成器修改可复现。
+另补TKOpenGl：排除GLES函数表头`OpenGl_GLESExtensions.hxx`、给`OpenGl_BufferCompatT.hxx`预包含`Graphic3d_Buffer.hxx`、
+忽略返回模板基类成员typedef的`OpenGl_TriangleSet::Box`，GCC下51个工具包（含TKOpenGl）原生库全部编译通过。
+包装器预览号升为2（CMake `OCCTWRAP_PREVIEW`、csproj `OCCTWrapPreview`），Cadoryx `OcctWrapperVersion=8.0.1-preview.2`。
+8.0.1下列表迭代器是`<List>_Iterator(list)`独立类，`OcctHandles`已对应。
+
+云端Linux按OCCT V8_0_1（Release -O1，Draw关闭）运行`Cadoryx.Tests`：**6378通过、156失败**；
+3个类的6个方法单个超过170秒（多theory用例，仅为容器慢），其余超时类按方法拆跑共413通过、0失败。
+上一轮267项“invalid BRep”在8.0.1下全部消失；同一纯C++复现（Bezier扫掠后exact检查）在8.0.1有效，确认是8.1开发版行为。
+
+本轮修复：
+- `XdeLabel.Color`读取按原OcctSharp契约为General→Surface→Curve第一个（上一批写成只读General），
+  导入STEP时整体颜色丢失；`ExchangeFixtureTests`恢复通过。
+- IGES：原来的选择性`NewSurface`覆写仍无director，改为在总被`AbortCommand`的OCAF命令内用
+  `BRepTools_Modifier`+`ShapeCustom_ConvertToBSpline`（拉伸模式）转换，并保留原有效性/面数/面积/子形状对应检查；
+  13项中10项通过，剩3项含圆弧基线拉伸面，转换后无效而明确拒绝。
+- `NativeConstructionSemanticsTests`：对空`TopoDS_Shape`值副本调用`TopoDS_Builder.Add`在发行版OCCT中是未定义行为（宿主崩溃），测试改为对共享新TShape的副本添加。
+
+剩余失败：46 PDF（Linux无字体解析）、24+12+4+7 worker/Cli可执行与FromSurface拒绝（48）等环境/设计项；
+需要另查：24项表达式导出“no proven exact circle/line exchange representation”（纯C#配方逻辑，判断与OCCT无关）、
+6项`SwigHistoryProvenanceTests`（测试数据用大写资产ID）、4项`NativeOmittedGeometryReadTests`、1项圆周阵列样式历史、3项IGES。
+Windows原生构建（MSVC）与WPF viewer尚未运行。
+
 ## 2026-11-17 改用新OCCT.CSharp.Wrapper（OCCT 8.1）检查点
 
 用户确认最终包装器为 `C:\Users\yoiri\source\OCCT.CSharp.Wrapper`（另一会话完成），并选择“改用新包装器（大改）”。
