@@ -1,8 +1,11 @@
 <mah:MetroWindow x:Class="Cadoryx.wpf.Views.SheetMetalEditorWindow"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ d:DataContext="{d:DesignInstance Type=vm:SheetMetalEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.SheetMetal}}"
  Width="680" Height="760" MinWidth="520" MinHeight="560" WindowStartupLocation="Manual" Left="40" Top="100">
  <mah:MetroWindow.Resources>
@@ -16,6 +19,8 @@
     <TextBox x:Name="SheetNameInput" Text="{Binding ObjectName,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalOutline}}"/>
     <TextBox x:Name="SheetOutlineInput" Text="{Binding Outline,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,8"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalCutouts}}"/>
+    <TextBox x:Name="SheetCutoutsInput" Text="{Binding Cutouts,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="32" Margin="0,4,0,8"/>
     <UniformGrid Columns="3" Margin="0,0,0,8">
      <StackPanel Margin="0,0,8,0"><TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalThickness}}"/><mah:NumericUpDown x:Name="SheetThicknessInput" Value="{Binding Thickness,UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" Maximum="1000" StringFormat="0.###"/></StackPanel>
      <StackPanel Margin="0,0,8,0"><TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalBendRadius}}"/><mah:NumericUpDown x:Name="SheetRadiusInput" Value="{Binding BendRadius,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="10000" StringFormat="0.###"/></StackPanel>
@@ -28,6 +33,7 @@
      <mah:NumericUpDown Value="{Binding PositionZ,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True"/>
     </UniformGrid>
     <CheckBox x:Name="SheetFlatCheck" Content="{I18N {x:Static r:LangKeys.SheetMetalFlat}}" IsChecked="{Binding Flat}" Margin="0,0,0,8"/>
+    <CheckBox x:Name="SheetCloseCornersCheck" Content="{I18N {x:Static r:LangKeys.SheetMetalCloseCorners}}" IsChecked="{Binding CloseCorners}" Margin="0,0,0,8"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalFlanges}}"/>
     <DataGrid x:Name="SheetFlangeGrid" ItemsSource="{Binding Flanges}" SelectedItem="{Binding SelectedFlange}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="170" Margin="0,4,0,4">
      <DataGrid.Columns>

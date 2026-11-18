@@ -13,14 +13,16 @@ internal static partial class MessagePackSections
             (int)options.Operation,(int)options.Termination,options.LimitPlane is {} plane?T(plane):null,options.Datum,options.DatumRevision,
             options.LimitFace is {} face?PackExact(face):null,options.SupportFace is {} support?PackExact(support):null,
             options.SurfaceBranch is {} branch?(int)branch:null,
-            options.FromSurface is {} fromSurface?new(PackExact(fromSurface.Selection),(int)fromSurface.Branch):null)};
+            options.FromSurface is {} fromSurface?new(PackExact(fromSurface.Selection),(int)fromSurface.Branch):null,
+            options.BackwardTermination==ExtrusionTermination.Distance?null:(int)options.BackwardTermination,
+            options.BackwardLimit is {} backward?T(backward):null)};
     }
     private static ExtrudeRecipe ReadAdvancedExtrusion(PackRecipe r)
     {
         var e=r.Extrusion!;
         if(!r.Kind.StartsWith("extrude",StringComparison.Ordinal)||r.Operation!=0||r.Numbers.Length==0||
             r.Sources.Length!=(e.Operation==(int)ExtrusionOperation.NewBody?0:1)+(e.Face is null?0:1)+(e.From is null?0:1)||
-            e.From is {SchemaVersion:not 1})
+            e.From is {SchemaVersion:not 1}||e.BackwardTermination is (int)ExtrusionTermination.Distance)
             throw new InvalidDataException("Malformed advanced extrusion payload.");
         var numbers=r.Numbers.ToArray();numbers[0]=r.Numbers[0]==0?1:r.Numbers[0];
         var legacy=(ExtrudeRecipe)R(r with{Numbers=numbers,Sources=[],Extrusion=null});
@@ -29,7 +31,9 @@ internal static partial class MessagePackSections
             e.Plane is {} plane?T(plane):null,e.Datum,e.DatumRevision,e.Face is {} face?UnpackExact(face):null,
             e.Face is null?null:G(r.Sources[e.Operation==(int)ExtrusionOperation.NewBody?0:1]),e.Support is {} support?UnpackExact(support):null,
             e.SurfaceBranch is {} branch?(ExtrusionSurfaceBranch)branch:null,
-            e.From is {} fromSurface?new(UnpackExact(fromSurface.Face),G(r.Sources[^1]),(ExtrusionSurfaceBranch)fromSurface.Branch):null);
+            e.From is {} fromSurface?new(UnpackExact(fromSurface.Face),G(r.Sources[^1]),(ExtrusionSurfaceBranch)fromSurface.Branch):null,
+            e.BackwardTermination is {} backwardTermination?(ExtrusionTermination)backwardTermination:ExtrusionTermination.Distance,
+            e.BackwardLimit is {} backwardLimit?T(backwardLimit):null);
         var recipe=legacy with{Distance=r.Numbers[0],Options=options};recipe.Validate();return recipe;
     }
     internal static ReadOnlyMemory<byte> UpgradeAdvancedExtrusion(ReadOnlyMemory<byte> bytes)

@@ -32,6 +32,8 @@ internal static class GeometryReferenceAttachment
             ImportedRecipe r=>r with{Source=map(r.Source)},TransformRecipe r=>r with{Source=map(r.Source)},
             BooleanRecipe r=>r with{Inputs=r.Inputs.Select(map).ToImmutableArray()},
             SurfaceEditRecipe r=>r with{Inputs=r.Inputs.Select(map).ToImmutableArray()},
+            FilletWeldRecipe r=>r with{Inputs=r.Inputs.Select(map).ToImmutableArray()},
+            PipeRecipe r=>r with{Path=map(r.Path)},
             LocalFeatureRecipe r=>r with{Source=map(r.Source)},HistoryFilletRecipe r=>r with{Source=map(r.Source)},HistoryChamferRecipe r=>r with{Source=map(r.Source)},
             RepetitionRecipe r=>r with{Source=map(r.Source)},HoleRecipe r=>r with{Source=map(r.Source)},
             HolePatternRecipe r=>r with{Layout=r.Layout with{Source=map(r.Layout.Source)},Template=r.Template with{Source=map(r.Template.Source)}},
@@ -39,7 +41,7 @@ internal static class GeometryReferenceAttachment
             ExtrudeRecipe {Options:{} options} r=>r with{Options=options with
                 {Source=options.Source is {} source?map(source):null,LimitGeometry=options.LimitGeometry is {} limit?map(limit):null}},
             ShellRecipe r=>r with{Source=map(r.Source)},DraftRecipe r=>r with{Source=map(r.Source)},SolidOffsetRecipe r=>r with{Source=map(r.Source)},
-            ContourLocalRecipe r=>r with{Source=map(r.Source)},PlanarPushPullRecipe r=>r with{Source=map(r.Source)},DefeatureRecipe r=>r with{Source=map(r.Source)},
+            ContourLocalRecipe r=>r with{Source=map(r.Source)},PlanarPushPullRecipe r=>r with{Source=map(r.Source)},DefeatureRecipe r=>r with{Source=map(r.Source)},FaceOffsetRecipe r=>r with{Source=map(r.Source)},
             _=>throw new InvalidDataException("Unsupported recipe geometry attachment; cannot discard a stored occurrence source.")
         };
     }

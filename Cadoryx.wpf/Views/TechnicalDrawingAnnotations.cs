@@ -24,7 +24,7 @@ public partial class TechnicalDrawingWindow
     {public override string ToString()=>Name;}
     private void InitializeAnnotations()
     {
-        AnnotationType.ItemsSource=new[]{new AnnotationChoice(0,Strings.DrawingDatumSymbol),new AnnotationChoice(1,Strings.DrawingControlFrame),new AnnotationChoice(2,Strings.DrawingBalloon)};
+        AnnotationType.ItemsSource=new[]{new AnnotationChoice(0,Strings.DrawingDatumSymbol),new AnnotationChoice(1,Strings.DrawingControlFrame),new AnnotationChoice(2,Strings.DrawingBalloon),new AnnotationChoice(3,Strings.DrawingWeldSymbol)};
         AnnotationType.SelectedIndex=0;
         AnnotationType.SelectionChanged+=(_,_)=>ManufacturingDatumPanel.Visibility=AnnotationType.SelectedIndex==0?Visibility.Visible:Visibility.Collapsed;
         ManufacturingDatumType.ItemsSource=new[]{new ManufacturingDatumChoice(DrawingDatumFeatureType.Surface,Strings.DrawingManufacturingSurface),
@@ -57,7 +57,8 @@ public partial class TechnicalDrawingWindow
         AnnotationList.ItemsSource=sheet is null?Array.Empty<AnnotationRow>():
             sheet.DatumSymbols.Select(d=>new AnnotationRow(d.Id,0,d,$"{Strings.DrawingDatumSymbol} {d.Name}"))
             .Concat(sheet.ControlFrames.Select(f=>new AnnotationRow(f.Id,1,f,$"{Strings.ResourceManager.GetString("DrawingChar"+f.Characteristic)} {f.ToleranceMm:G6} mm")))
-            .Concat(sheet.Balloons.Select(b=>new AnnotationRow(b.Id,2,b,$"{Strings.DrawingBalloon} {b.ItemNumber} · {b.PartName} × {b.Quantity}"))).ToArray();
+            .Concat(sheet.Balloons.Select(b=>new AnnotationRow(b.Id,2,b,$"{Strings.DrawingBalloon} {b.ItemNumber} · {b.PartName} × {b.Quantity}")))
+            .Concat(sheet.WeldSymbols.Select(w=>new AnnotationRow(w.Id,3,w,$"{Strings.DrawingWeldSymbol} {w.ThroatText} {w.LegText}{(w.AllAround?" ○":"")}"))).ToArray();
         AnnotationList.SelectedItem=AnnotationList.Items.OfType<AnnotationRow>().FirstOrDefault(r=>r.Id==selected);
         ManufacturingStandardRule.Text=sheet?.Standard==DrawingStandard.ASME?Strings.DrawingAsmeSizeRule:Strings.DrawingIsoSizeRule;
     }
@@ -67,7 +68,7 @@ public partial class TechnicalDrawingWindow
         var (view,source,position)=row.Value switch
         {
             DrawingDatumSymbol d=>(d.ViewId,d.Source,d.PositionMm),DrawingFeatureControlFrame f=>(f.ViewId,f.Source,f.PositionMm),
-            DrawingAssemblyBalloon b=>(b.ViewId,b.Source,b.PositionMm),_=>throw new InvalidOperationException()
+            DrawingAssemblyBalloon b=>(b.ViewId,b.Source,b.PositionMm),DrawingWeldSymbol w=>(w.ViewId,w.Source,w.PositionMm),_=>throw new InvalidOperationException()
         };
         ViewList.SelectedItem=Sheet?.Views.FirstOrDefault(v=>v.Id==view);annotationSource=source;
         annotationGeneration++;pickingOppositeAnnotation=false;
@@ -79,6 +80,7 @@ public partial class TechnicalDrawingWindow
         if(row.Value is DrawingDatumSymbol datum)
         {AnnotationName.Text=datum.Name;ManufacturingDatumType.SelectedItem=ManufacturingDatumType.Items.OfType<ManufacturingDatumChoice>().Single(x=>x.Kind==datum.FeatureType);}
         if(row.Value is DrawingAssemblyBalloon balloon)AnnotationName.Text=balloon.ItemNumber.ToString(CultureInfo.CurrentCulture);
+        if(row.Value is DrawingWeldSymbol weldSymbol)WeldAllAround.IsChecked=weldSymbol.AllAround;
         if(row.Value is DrawingFeatureControlFrame frame)
         {
             Characteristic.SelectedItem=Characteristic.Items.OfType<CharacteristicChoice>().Single(x=>x.Kind==frame.Characteristic);
@@ -137,6 +139,7 @@ public partial class TechnicalDrawingWindow
         if(kind==0)command=DrawingAnnotationCommands.PutDatum(sheet.Id,new DrawingDatumSymbol(id,view.Id,AnnotationName.Text,annotationSource,position)
             {FeatureType=((ManufacturingDatumChoice)ManufacturingDatumType.SelectedItem).Kind,PlanarSizeEvidence=proof},replace);
         else if(kind==2)command=DrawingAnnotationCommands.PutBalloon(sheet.Id,new(id,view.Id,annotationSource,position,int.Parse(AnnotationName.Text,CultureInfo.CurrentCulture)),replace);
+        else if(kind==3)command=DrawingAnnotationCommands.PutWeldSymbol(sheet.Id,new DrawingWeldSymbol(id,view.Id,annotationSource,position,1,WeldAllAround.IsChecked==true),replace);
         else
         {
             var datums=DrawingDatumSystemText.Parse(OrderedDatums.Text,sheet.DatumSymbols);

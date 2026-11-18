@@ -172,3 +172,20 @@ internal static class DrawingAnnotationGuard
             throw new CadValidationException("Invalid manufacturing annotation identity or placement.");
     }
 }
+
+/// <summary>
+/// ISO 2553 fillet weld symbol attached to a weld bead in a view: an arrow line to the bead, a reference line carrying the
+/// fillet triangle with the throat a on its left and the leg z on its right, and a circle at the knee when welded all around.
+/// <see cref="LegMm"/> is copied from the weld feature and refreshed when the weld changes.
+/// </summary>
+public sealed record DrawingWeldSymbol(Guid Id,Guid ViewId,DrawingTopologyReference Source,Point2d PositionMm,double LegMm,bool AllAround,string? StaleReason=null)
+{
+    public double ThroatMm=>LegMm/Math.Sqrt(2);
+    public string ThroatText=>FormattableString.Invariant($"a{ThroatMm:0.##}");
+    public string LegText=>FormattableString.Invariant($"z{LegMm:0.##}");
+    public void Validate(DocumentId document)
+    {
+        DrawingAnnotationGuard.Common(Id,ViewId,PositionMm,StaleReason);Source.Validate(document);
+        if(!double.IsFinite(LegMm)||LegMm is <= 0 or > 1000)throw new CadValidationException("Invalid weld symbol leg.");
+    }
+}

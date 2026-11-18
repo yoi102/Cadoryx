@@ -38,7 +38,8 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
     [
         new(SurfaceEditOperation.Sew,L("SurfaceSew","Sew")),new(SurfaceEditOperation.Trim,L("SurfaceTrim","Trim")),
         new(SurfaceEditOperation.Extend,L("SurfaceExtend","Extend")),new(SurfaceEditOperation.Fill,L("SurfaceFill","Fill boundary")),
-        new(SurfaceEditOperation.Repair,L("SurfaceRepair","Repair"))
+        new(SurfaceEditOperation.Repair,L("SurfaceRepair","Repair")),new(SurfaceEditOperation.Unfold,L("SheetMetalUnfold","Unfold sheet-metal body")),
+        new(SurfaceEditOperation.Deform,L("SurfaceDeform","Move control point")),new(SurfaceEditOperation.Analyze,L("SurfaceAnalyze","Continuity analysis"))
     ];
     public ObservableCollection<SurfaceBodyChoice> Bodies {get;}=[];
     public IReadOnlyList<SurfaceBodyChoice> Tools=>Bodies.ToArray();
@@ -49,8 +50,14 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private SurfaceBodyChoice? selectedTool;
     [ObservableProperty] private double tolerance=0.01;
     [ObservableProperty] private double extendLength=5;
-    [ObservableProperty] private bool makeSolid,keepInside,extendUMin=true,extendUMax=true,extendVMin=true,extendVMax=true;
+    [ObservableProperty] private bool makeSolid,keepInside,extendUMin=true,extendUMax=true,extendVMin=true,extendVMax=true,extendFreeBoundary;
+    public bool CanChooseExtendSides=>!ExtendFreeBoundary;
+    partial void OnExtendFreeBoundaryChanged(bool value)=>OnPropertyChanged(nameof(CanChooseExtendSides));
     [ObservableProperty] private int boundaryIndex,fillContinuity;
+    [ObservableProperty] private int unfoldFixedFace;
+    [ObservableProperty] private int deformPole;
+    [ObservableProperty] private double deformDistance=2;
+    [ObservableProperty] private double unfoldKFactor=0.44;
     [ObservableProperty] private string objectName="";
     [ObservableProperty] private string status="";
     [ObservableProperty] private string report="";
@@ -60,16 +67,23 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
     public bool IsTrim=>Operation==SurfaceEditOperation.Trim;
     public bool IsExtend=>Operation==SurfaceEditOperation.Extend;
     public bool IsFill=>Operation==SurfaceEditOperation.Fill;
+    public bool IsUnfold=>Operation==SurfaceEditOperation.Unfold;
+    public bool IsDeform=>Operation==SurfaceEditOperation.Deform;
+    /// <summary>Analysis only reports; nothing is committed.</summary>
+    public bool IsAnalyze=>Operation==SurfaceEditOperation.Analyze;
     public bool UsesTolerance=>Operation is SurfaceEditOperation.Sew or SurfaceEditOperation.Repair;
     public bool UsesSingleBody=>!IsSew;
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
-    public bool CanConfirm=>CanEdit&&prepared is not null;
+    public bool CanConfirm=>CanEdit&&prepared is not null&&!IsAnalyze;
     public string Hint=>Operation switch
     {
         SurfaceEditOperation.Sew=>L("SurfaceSewHint","Tick the sheets to sew. Make solid requires one closed shell."),
         SurfaceEditOperation.Trim=>L("SurfaceTrimHint","Choose the sheet and a solid or sheet tool. A solid keeps the part outside or inside it; a sheet keeps the side its normal points to, or the other side."),
-        SurfaceEditOperation.Extend=>L("SurfaceExtendHint","Choose a single-face sheet and the sides to extend."),
+        SurfaceEditOperation.Extend=>L("SurfaceExtendHint","Choose a sheet: pick the sides of a single face, or extend every free side of a multi-face sheet."),
         SurfaceEditOperation.Fill=>L("SurfaceFillHint","Choose an open sheet; boundary 0 is its largest closed free boundary."),
+        SurfaceEditOperation.Unfold=>L("SurfaceUnfoldHint","Choose a uniform-thickness solid of planar faces joined by cylindrical bends (for example an imported part); face 0 is its largest planar face and stays in place."),
+        SurfaceEditOperation.Deform=>L("SurfaceDeformHint","Choose a single untrimmed face; control point N (row by row) moves the distance along the surface normal and the face follows smoothly."),
+        SurfaceEditOperation.Analyze=>L("SurfaceAnalyzeHint","Preview reports the G0 gap, G1 angle and curvature jump across every shared edge; nothing is changed."),
         _=>L("SurfaceRepairHint","Preview reports validity and topology changes before anything is committed.")
     };
 
@@ -105,7 +119,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
         if(e.PropertyName is nameof(Status) or nameof(Report) or nameof(CanEdit) or nameof(CanConfirm))return;
         if(e.PropertyName==nameof(Operation))
         {
-            foreach(var name in new[]{nameof(IsSew),nameof(IsTrim),nameof(IsExtend),nameof(IsFill),nameof(UsesTolerance),nameof(UsesSingleBody),nameof(Hint)})OnPropertyChanged(name);
+            foreach(var name in new[]{nameof(IsSew),nameof(IsTrim),nameof(IsExtend),nameof(IsFill),nameof(IsUnfold),nameof(IsDeform),nameof(IsAnalyze),nameof(CanConfirm),nameof(UsesTolerance),nameof(UsesSingleBody),nameof(Hint)})OnPropertyChanged(name);
             if(!loading){ObjectName=Operations.Single(o=>o.Value==Operation).Label;Status=Hint;}
         }
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
@@ -133,8 +147,12 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
         {
             SurfaceEditOperation.Trim=>new(Operation,[body,SelectedTool?.Body??throw new CadValidationException(L("SurfaceChooseTool","Choose a trimming tool body."))],
                 0,KeepInside?(int)SurfaceTrimKeep.Inside:(int)SurfaceTrimKeep.Outside,name),
-            SurfaceEditOperation.Extend=>new(Operation,[body],ExtendLength,(ExtendUMin?1:0)|(ExtendUMax?2:0)|(ExtendVMin?4:0)|(ExtendVMax?8:0),name),
+            SurfaceEditOperation.Extend=>new(Operation,[body],ExtendLength,ExtendFreeBoundary?SurfaceEditRecipe.FreeBoundary:
+                (ExtendUMin?1:0)|(ExtendUMax?2:0)|(ExtendVMin?4:0)|(ExtendVMax?8:0),name),
             SurfaceEditOperation.Fill=>new(Operation,[body],FillContinuity,BoundaryIndex,name),
+            SurfaceEditOperation.Unfold=>new(Operation,[body],UnfoldKFactor,UnfoldFixedFace,name),
+            SurfaceEditOperation.Deform=>new(Operation,[body],DeformDistance,DeformPole,name),
+            SurfaceEditOperation.Analyze=>new(Operation,[body],0,0,name),
             _=>new(Operation,[body],Tolerance,0,name)
         };
     }

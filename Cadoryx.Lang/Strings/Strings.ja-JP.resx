@@ -3445,7 +3445,7 @@
   <data name="SurfaceRepair" xml:space="preserve"><value>形状修復</value></data>
   <data name="SurfaceSewHint" xml:space="preserve"><value>縫合するシートを選択します。ソリッド化には自由エッジのない閉じたシェルが必要です。</value></data>
   <data name="SurfaceTrimHint" xml:space="preserve"><value>シートと、ソリッドまたはシートのツールを選びます。ソリッドはその外側か内側を、シートは法線側かその反対側を残します。</value></data>
-  <data name="SurfaceExtendHint" xml:space="preserve"><value>単一面のシートと延長する辺を選びます。</value></data>
+  <data name="SurfaceExtendHint" xml:space="preserve"><value>シートを選びます。単一面では延長する辺を、複数面シートではすべての自由辺を延長できます（各面はトリムなし）。</value></data>
   <data name="SurfaceFillHint" xml:space="preserve"><value>開いたシートを選びます。境界 0 は最大の閉じた自由境界です。</value></data>
   <data name="SurfaceRepairHint" xml:space="preserve"><value>プレビューで有効性とトポロジの変化を確認してから確定します。</value></data>
   <data name="SurfaceBodies" xml:space="preserve"><value>ボディ</value></data>
@@ -3462,8 +3462,8 @@
   <data name="SheetMetalFlat" xml:space="preserve"><value>展開図</value></data>
   <data name="SheetMetalUp" xml:space="preserve"><value>上</value></data>
   <data name="SheetMetalDown" xml:space="preserve"><value>下</value></data>
-  <data name="SheetMetalHint" xml:space="preserve"><value>輪郭点はセミコロン区切りの x,y で入力します。辺 N は点 N から点 N+1 までです。</value></data>
-  <data name="SheetMetalOutline" xml:space="preserve"><value>ベース輪郭（x,y; …）</value></data>
+  <data name="SheetMetalHint" xml:space="preserve"><value>輪郭点はセミコロン区切りの x,y で入力します。x,y,b とすると次の点までの辺が円弧になります（b はバルジ＝円弧角の 1/4 の正接、反時計回りが正）。辺 N は点 N から点 N+1 までです。</value></data>
+  <data name="SheetMetalOutline" xml:space="preserve"><value>ベース輪郭（x,y[,b]; …）</value></data>
   <data name="SheetMetalThickness" xml:space="preserve"><value>板厚（mm）</value></data>
   <data name="SheetMetalBendRadius" xml:space="preserve"><value>内曲げ半径（mm）</value></data>
   <data name="SheetMetalFlanges" xml:space="preserve"><value>エッジフランジ</value></data>
@@ -3534,4 +3534,85 @@
   <data name="SurfaceContinuityG2" xml:space="preserve"><value>G2（曲率）</value></data>
   <data name="SheetMetalStartInset" xml:space="preserve"><value>始点の逃げ</value></data>
   <data name="SheetMetalEndInset" xml:space="preserve"><value>終点の逃げ</value></data>
+  <data name="ExtrusionBackwardTermination" xml:space="preserve"><value>逆方向の終端</value></data>
+  <data name="ExtrusionBackwardVertexPoint" xml:space="preserve"><value>逆方向の頂点位置（部品座標）</value></data>
+  <data name="SurfaceExtendFreeBoundary" xml:space="preserve"><value>すべての自由辺（複数面可）</value></data>
+  <data name="SheetMetalCutouts" xml:space="preserve"><value>ベース切り欠き（多角形は x,y; x,y; …、円は x,y,r、| で区切る）</value></data>
+  <data name="SheetMetalCutoutError" xml:space="preserve"><value>各切り欠きは x,y; x,y; … または円 x,y,r とし、| で区切ってください。</value></data>
+  <data name="SheetMetalCloseCorners" xml:space="preserve"><value>90° コーナーを閉じる（壁を突き合わせ、曲げ部に逃げ）</value></data>
+  <data name="SheetMetalUnfold" xml:space="preserve"><value>板金ボディを展開</value></data>
+  <data name="SurfaceUnfoldHint" xml:space="preserve"><value>平面と円筒曲げで構成された等厚ソリッド（インポート部品など）を選びます。面 0 は最大の平面で、展開時に固定されます。</value></data>
+  <data name="SheetMetalKFactor" xml:space="preserve"><value>K 係数</value></data>
+  <data name="SheetMetalFixedFace" xml:space="preserve"><value>固定面（0 = 最大の平面）</value></data>
+  <data name="Weldments" xml:space="preserve"><value>溶接構造</value></data>
+  <data name="WeldmentMember" xml:space="preserve"><value>構造部材</value></data>
+  <data name="FilletWeld" xml:space="preserve"><value>すみ肉溶接</value></data>
+  <data name="WeldmentMode" xml:space="preserve"><value>作成</value></data>
+  <data name="WeldmentProfile" xml:space="preserve"><value>断面</value></data>
+  <data name="WeldmentWidth" xml:space="preserve"><value>幅 / 直径（mm）</value></data>
+  <data name="WeldmentHeight" xml:space="preserve"><value>高さ（mm）</value></data>
+  <data name="WeldmentWall" xml:space="preserve"><value>肉厚（mm）</value></data>
+  <data name="WeldmentPath" xml:space="preserve"><value>パス（x,y,z; …）</value></data>
+  <data name="WeldmentClosed" xml:space="preserve"><value>閉じたパス（フレーム）</value></data>
+  <data name="WeldmentHint" xml:space="preserve"><value>パスの点はセミコロン区切りの x,y,z です。角は留め継ぎになります。</value></data>
+  <data name="WeldmentPathError" xml:space="preserve"><value>パスはセミコロン区切りの x,y,z 点で入力してください。</value></data>
+  <data name="WeldmentRectangularTube" xml:space="preserve"><value>角パイプ</value></data>
+  <data name="WeldmentRoundTube" xml:space="preserve"><value>丸パイプ</value></data>
+  <data name="WeldmentAngle" xml:space="preserve"><value>山形鋼</value></data>
+  <data name="WeldmentChannel" xml:space="preserve"><value>溝形鋼</value></data>
+  <data name="WeldmentIBeam" xml:space="preserve"><value>H形鋼</value></data>
+  <data name="WeldmentFlatBar" xml:space="preserve"><value>平鋼</value></data>
+  <data name="WeldmentRoundBar" xml:space="preserve"><value>丸鋼</value></data>
+  <data name="WeldmentMemberReport" xml:space="preserve"><value>{0} 本、中心線長さ {1:0.###} mm、断面 {2:0.###} mm²。</value></data>
+  <data name="WeldmentPreview" xml:space="preserve"><value>プレビュー準備完了：{0:0.###} mm³。</value></data>
+  <data name="FilletWeldHint" xml:space="preserve"><value>接触する 2 つのソリッドを選びます。直線の接触辺に沿って開いた角すべてに溶接ビードを置きます。</value></data>
+  <data name="FilletWeldBodies" xml:space="preserve"><value>溶接するボディ</value></data>
+  <data name="FilletWeldLeg" xml:space="preserve"><value>脚長 z（mm）</value></data>
+  <data name="FilletWeldChooseBodies" xml:space="preserve"><value>溶接する 2 つのボディを選んでください。</value></data>
+  <data name="Configurations" xml:space="preserve"><value>コンフィギュレーション（部品ファミリー）</value></data>
+  <data name="ConfigurationValues" xml:space="preserve"><value>パラメーター値</value></data>
+  <data name="ConfigurationExpression" xml:space="preserve"><value>式（空欄 = 維持）</value></data>
+  <data name="ConfigurationAdd" xml:space="preserve"><value>現在値から追加</value></data>
+  <data name="ConfigurationSave" xml:space="preserve"><value>表を保存</value></data>
+  <data name="ConfigurationActivate" xml:space="preserve"><value>アクティブ化</value></data>
+  <data name="ConfigurationExport" xml:space="preserve"><value>ファミリーを書き出し</value></data>
+  <data name="ConfigurationHint" xml:space="preserve"><value>各行が 1 つのコンフィギュレーションです。空欄の値はパラメーターの現在の式を維持します。</value></data>
+  <data name="ConfigurationNeedsParameters" xml:space="preserve"><value>先に文書パラメーターを追加してください。コンフィギュレーションはその値を設定します。</value></data>
+  <data name="ConfigurationDefaultName" xml:space="preserve"><value>コンフィギュレーション {0}</value></data>
+  <data name="ConfigurationSaved" xml:space="preserve"><value>コンフィギュレーション表を保存しました。</value></data>
+  <data name="ConfigurationActivated" xml:space="preserve"><value>{0} がアクティブです。</value></data>
+  <data name="ConfigurationStale" xml:space="preserve"><value>コンフィギュレーション {0} では再計算できないフィーチャーが残ります。</value></data>
+  <data name="ConfigurationExported" xml:space="preserve"><value>{0} 個のファミリー文書を {1} に書き出しました。</value></data>
+  <data name="Sketch3D" xml:space="preserve"><value>3D スケッチ</value></data>
+  <data name="Pipe" xml:space="preserve"><value>パイプ</value></data>
+  <data name="Sketch3DPolyline" xml:space="preserve"><value>直線（曲げ付き）</value></data>
+  <data name="Sketch3DSpline" xml:space="preserve"><value>点を通るスプライン</value></data>
+  <data name="Sketch3DCurve" xml:space="preserve"><value>曲線</value></data>
+  <data name="Sketch3DBendRadius" xml:space="preserve"><value>曲げ半径（mm、0 = 鋭角）</value></data>
+  <data name="Sketch3DHint" xml:space="preserve"><value>点はセミコロン区切りの x,y,z です。直線の角には曲げ半径の接線円弧が入ります。</value></data>
+  <data name="Sketch3DReport" xml:space="preserve"><value>{0} 点、長さ {1:0.###} mm。</value></data>
+  <data name="Sketch3DSplineReport" xml:space="preserve"><value>{0} 点を通るスプライン。</value></data>
+  <data name="PipeHint" xml:space="preserve"><value>曲げ付き（接線連続）の 3D スケッチなどのワイヤーパスを選びます。</value></data>
+  <data name="PipeChoosePath" xml:space="preserve"><value>パイプのワイヤーパスを選んでください。</value></data>
+  <data name="PipePath" xml:space="preserve"><value>パス</value></data>
+  <data name="PipeDiameter" xml:space="preserve"><value>外径（mm）</value></data>
+  <data name="PipeWall" xml:space="preserve"><value>肉厚（mm、0 = 中実棒）</value></data>
+  <data name="ConfigurationExportFolder" xml:space="preserve"><value>ファミリー文書の保存フォルダーを選択</value></data>
+  <data name="ConfigurationExportCancelled" xml:space="preserve"><value>書き出しを取り消しました。</value></data>
+  <data name="WeldmentRotation" xml:space="preserve"><value>部材軸まわりの断面回転（°）</value></data>
+  <data name="Sketch3DConstraints" xml:space="preserve"><value>拘束（fix 点; length 区間 長さ; x/y/z 区間; angle 区間 区間 度; perp 区間 区間; parallel 区間 区間; coincident 点 点）</value></data>
+  <data name="Sketch3DConstraintError" xml:space="preserve"><value>拘束「{0}」を読み取れません。fix 点、length 区間 長さ、x/y/z 区間、angle 区間 区間 度、perp 区間 区間、parallel 区間 区間、coincident 点 点 を使ってください。</value></data>
+  <data name="Sketch3DFullyConstrained" xml:space="preserve"><value>完全拘束です。</value></data>
+  <data name="Sketch3DFreeDegrees" xml:space="preserve"><value>残り自由度 {0}。</value></data>
+  <data name="DrawingWeldSymbol" xml:space="preserve"><value>溶接記号</value></data>
+  <data name="DrawingWeldAllAround" xml:space="preserve"><value>全周溶接</value></data>
+  <data name="SurfaceDeform" xml:space="preserve"><value>制御点を移動</value></data>
+  <data name="SurfaceAnalyze" xml:space="preserve"><value>連続性解析</value></data>
+  <data name="SurfaceDeformHint" xml:space="preserve"><value>トリムされていない単一面を選びます。制御点 N（行ごとの番号）が面の法線方向に移動し、面がなめらかに追従します。</value></data>
+  <data name="SurfaceAnalyzeHint" xml:space="preserve"><value>プレビューで共有辺ごとの G0 隙間、G1 角度、曲率の飛びを表示します。モデルは変更しません。</value></data>
+  <data name="SurfaceDeformPole" xml:space="preserve"><value>制御点（行優先番号）</value></data>
+  <data name="SurfaceDeformDistance" xml:space="preserve"><value>法線方向の距離（mm）</value></data>
+  <data name="FaceOffset" xml:space="preserve"><value>面のオフセット</value></data>
+  <data name="FaceOffsetHint" xml:space="preserve"><value>任意の種類の面（平面、円筒、円錐、B スプラインなど）を 1 つ以上選びます。各面が法線方向に距離だけ移動し、正の値で材料が増えます。</value></data>
+  <data name="FaceOffsetDistance" xml:space="preserve"><value>オフセット距離（mm、正で材料追加）</value></data>
 </root>

@@ -10,4 +10,6 @@ public interface ICadFileDialogs
     Task<SaveDecision> ConfirmSaveAsync(string name);
     /// <summary>One decision per document in input order; null cancels the entire close.</summary>
     Task<IReadOnlyList<SaveDecision>?> ConfirmSaveDocumentsAsync(IReadOnlyList<UnsavedDocument> documents);
+    /// <summary>A folder chosen by the user, or null when cancelled.</summary>
+    string? ChooseFolder(string title,string? initial=null)=>null;
 }

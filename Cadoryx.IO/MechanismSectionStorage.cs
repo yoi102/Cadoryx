@@ -40,8 +40,11 @@ internal sealed record MechanismData(JointData[] Joints,RelationData[] Relations
 public static class ExtendedModelingCapability
 {
     public const string Name="cadoryx.extended-modeling.1";
+    /// <summary>Capability declared when any drawing sheet carries weld symbols.</summary>
+    public const string WeldSymbols="cadoryx.drawing-weld-symbols.1";
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
-    public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe||
+    public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||
         recipe is ExtrudeRecipe {Options.Termination:ExtrusionTermination.Next or ExtrusionTermination.Vertex}||
+        recipe is ExtrudeRecipe {Options.BackwardTermination:not ExtrusionTermination.Distance}||
         recipe is ExtrusionPatternRecipe pattern&&Uses(pattern.Template);
 }

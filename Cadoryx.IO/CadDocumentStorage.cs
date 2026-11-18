@@ -12,10 +12,10 @@ public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=n
 {
     private readonly CadSectionMigrationRegistry registry=migrations??new();
     private readonly StorageLimits limits=limits??new();
-    private static readonly HashSet<string> KnownSections=CadSectionMigrationRegistry.CurrentFormats.Keys.Append(GuidedModelingReportStorage.Kind).Append(OccurrenceReferenceSectionStorage.Kind).Append(MaterialAppearanceSectionStorage.Kind).Append(MechanismSectionStorage.Kind).ToHashSet();
+    private static readonly HashSet<string> KnownSections=CadSectionMigrationRegistry.CurrentFormats.Keys.Append(GuidedModelingReportStorage.Kind).Append(OccurrenceReferenceSectionStorage.Kind).Append(MaterialAppearanceSectionStorage.Kind).Append(MechanismSectionStorage.Kind).Append(ConfigurationSectionStorage.Kind).ToHashSet();
     private static readonly string[] Capabilities=["cadoryx.core.1","occt.brep.1","cadoryx.geometry-table.1","cadoryx.asset-catalog.1","cadoryx.sketches.1","cadoryx.sketch-point-origins.1","cadoryx.sketch-association.1","cadoryx.topology-references.1","cadoryx.local-box-edge.1","cadoryx.local-chamfer-two-distances.1","cadoryx.local-multi-edge.1","cadoryx.local-variable-radius.1","cadoryx.bound-variable-radius.1","cadoryx.topology-history.1","cadoryx.topology-history.2","cadoryx.topology-history.3","cadoryx.multicopy-history.1","cadoryx.multicopy-presentation.1","cadoryx.composed-drilling-history.1","cadoryx.history-queries.1","cadoryx.feature-bindings.1","cadoryx.exact-local-selection.1","cadoryx.bound-local-chamfer.1","cadoryx.circular-sketch-profile.1","cadoryx.circular-sketch-holes.1","cadoryx.sketch-angular-constraints.1","cadoryx.polygon-sketch-holes.1","cadoryx.assembly-constraints.1","cadoryx.external-parts.1","cadoryx.engineering-review.1","cadoryx.technical-drawings.1","cadoryx.analytical-revolve.1","cadoryx.sketch-projection.1","cadoryx.sketch-basic-relations.1","cadoryx.sketch-endpoint-tangency.1","cadoryx.sketch-parametric-tangency.1","cadoryx.sketch-arc-radius.1","cadoryx.sketch-circular-contact.1","cadoryx.sketch-endpoint-curvature.1","cadoryx.sketch-finite-parametric-contact.1","cadoryx.sketch-mixed-finite-continuity.1","cadoryx.sketch-sliding-contact-parameters.1","cadoryx.document-parameters.1","cadoryx.associated-datums.1","cadoryx.result-repetition.1","cadoryx.standard-holes.1","cadoryx.thread-hole-intent.1","cadoryx.metric-thread-solid.1","cadoryx.metric-thread-proof.1","cadoryx.advanced-extrusion.1","cadoryx.finite-surface-extrusion.1","cadoryx.guided-authoring.1","cadoryx.face-features.1","cadoryx.solid-offset.1","cadoryx.contour-local.1","cadoryx.face-editing.1","cadoryx.extended-datums.1","cadoryx.revolve-axis.1","cadoryx.hole-replay.1","cadoryx.extrusion-replay.1","cadoryx.assembly-patterns.1","cadoryx.assembly-mirrors.1","cadoryx.curved-region-revolve.1","cadoryx.exact-sketch-conics.1","cadoryx.native-edge-projection.1","cadoryx.exact-sketch-freeforms.1","cadoryx.exact-sketch-endpoints.1","cadoryx.exact-curve-parameters.1","cadoryx.periodic-native-intervals.1","cadoryx.section-hatching.1","cadoryx.section-hatch-rules.1","cadoryx.manufacturing-templates.1","cadoryx.manufacturing-annotations.1","cadoryx.drawing-template-library.1","cadoryx.current-hole-tables.1","cadoryx.hole-datum-coordinates.1","cadoryx.typed-manufacturing-datums.1","cadoryx.original-attachment-history.1","cadoryx.planar-manufacturing-sizes.1"];
     public const string FiniteSurfaceNewBodyCapability="cadoryx.finite-surface-new-body.1";
-    private static readonly string[] CurrentCapabilities=[..Capabilities,"cadoryx.exact-sketch-expressions.1","cadoryx.exact-expression-profiles.1","cadoryx.exact-expression-contacts.1","cadoryx.associative-expression-endpoints.1","cadoryx.associative-expression-regions.1","cadoryx.region-offset-parameters.1","cadoryx.region-offset-connections.1",GuidedModelingReportStorage.Capability,"cadoryx.native-reference-tables.1",OccurrenceReferenceSectionStorage.Capability,MaterialAppearanceSectionStorage.Capability,FiniteSurfaceNewBodyCapability,MechanismSectionStorage.Capability,ExtendedModelingCapability.Name];
+    private static readonly string[] CurrentCapabilities=[..Capabilities,"cadoryx.exact-sketch-expressions.1","cadoryx.exact-expression-profiles.1","cadoryx.exact-expression-contacts.1","cadoryx.associative-expression-endpoints.1","cadoryx.associative-expression-regions.1","cadoryx.region-offset-parameters.1","cadoryx.region-offset-connections.1",GuidedModelingReportStorage.Capability,"cadoryx.native-reference-tables.1",OccurrenceReferenceSectionStorage.Capability,MaterialAppearanceSectionStorage.Capability,FiniteSurfaceNewBodyCapability,MechanismSectionStorage.Capability,ExtendedModelingCapability.Name,ConfigurationSectionStorage.Capability,ExtendedModelingCapability.WeldSymbols];
     public async Task SaveAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,CancellationToken cancellationToken=default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -77,6 +77,9 @@ public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=n
                 if(hasMaterialAppearances)await Section(new(MaterialAppearanceSectionStorage.Format,MaterialAppearanceSectionStorage.Encode(snapshot.Materials.Values)));
                 bool hasMechanisms=!snapshot.Mechanisms.IsEmpty,hasExtendedModeling=ExtendedModelingCapability.Uses(snapshot);
                 if(hasMechanisms)await Section(new(MechanismSectionStorage.Format,MechanismSectionStorage.Encode(snapshot)));
+                bool hasConfigurations=!snapshot.Configurations.IsEmpty;
+                bool hasWeldSymbols=snapshot.DrawingSheets.Values.Any(s=>!s.WeldSymbols.IsEmpty);
+                if(hasConfigurations)await Section(new(ConfigurationSectionStorage.Format,ConfigurationSectionStorage.Encode(snapshot)));
                 bool hasGuidedReports=snapshot.Features.Values.Any(f=>f.GuidedModelingReport is not null);
                 bool hasReferenceTables=snapshot.ReferencedGeometry().Any(g=>g.SerializedReferences is not null);
                 bool hasOccurrenceTables=snapshot.ReferencedGeometry().Any(g=>g.SerializedOccurrences is not null);
@@ -102,13 +105,13 @@ public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=n
                     using var lease=assets.Acquire(asset.Id);await WriteEntry(zip,asset.Path,lease.Content,token);
                 }
                 bool hasFiniteNewBody=snapshot.Features.Values.Any(f=>f.Recipe is ExtrudeRecipe {Options:{Termination:ExtrusionTermination.FiniteSurface,Operation:ExtrusionOperation.NewBody}});
-                var manifest=new CadManifest("Cadoryx",1,snapshot.Id,snapshot.StateId,hasMechanisms||hasExtendedModeling?"0.7.12":hasFiniteNewBody?"0.7.11":hasMaterialAppearances?"0.7.10":hasOccurrenceTables?"0.7.9":"0.7.8",sections.ToImmutable(),catalog.ToImmutableArray(),
+                var manifest=new CadManifest("Cadoryx",1,snapshot.Id,snapshot.StateId,hasMechanisms||hasExtendedModeling||hasConfigurations?"0.7.12":hasFiniteNewBody?"0.7.11":hasMaterialAppearances?"0.7.10":hasOccurrenceTables?"0.7.9":"0.7.8",sections.ToImmutable(),catalog.ToImmutableArray(),
                     [..CurrentCapabilities.Where(c=>(c!=GuidedModelingReportStorage.Capability||hasGuidedReports)&&
                         (c!="cadoryx.native-reference-tables.1"||hasReferenceTables)&&
                         (c!=OccurrenceReferenceSectionStorage.Capability||hasOccurrenceTables)&&
                         (c!=MaterialAppearanceSectionStorage.Capability||hasMaterialAppearances)&&
                         (c!=FiniteSurfaceNewBodyCapability||hasFiniteNewBody)&&
-                        (c!=MechanismSectionStorage.Capability||hasMechanisms)&&(c!=ExtendedModelingCapability.Name||hasExtendedModeling))],1);
+                        (c!=MechanismSectionStorage.Capability||hasMechanisms)&&(c!=ExtendedModelingCapability.Name||hasExtendedModeling)&&(c!=ConfigurationSectionStorage.Capability||hasConfigurations)&&(c!=ExtendedModelingCapability.WeldSymbols||hasWeldSymbols))],1);
                 await WriteEntry(zip,"manifest.json",JsonSerializer.SerializeToUtf8Bytes(manifest,CadJson.Options),token);
             }
             await stream.FlushAsync(token);stream.Flush(true);
@@ -178,6 +181,10 @@ public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=n
         bool includesMechanisms=sectionValues.TryGetValue(MechanismSectionStorage.Kind,out var mechanismSection);
         if(declaresMechanisms!=includesMechanisms||includesMechanisms&&!mechanismSection.Entry.Required)
             throw new InvalidDataException("Mechanisms require their declared capability and required section.");
+        bool declaresConfigurations=manifest.RequiredCapabilities.Contains(ConfigurationSectionStorage.Capability);
+        bool includesConfigurations=sectionValues.TryGetValue(ConfigurationSectionStorage.Kind,out var configurationSection);
+        if(declaresConfigurations!=includesConfigurations||includesConfigurations&&!configurationSection.Entry.Required)
+            throw new InvalidDataException("Configurations require their declared capability and required section.");
         var materialDeclarations=includesMaterials?Malformed(()=>MaterialAppearanceSectionStorage.Read(materialSection.Bytes,materialSection.Entry.Encoding,materialSection.Entry.SchemaVersion)):[];
         var core=Migrate(sectionValues.Values.Where(v=>CadSectionMigrationRegistry.CurrentFormats.ContainsKey(v.Entry.Kind)).Select(v=>Payload(v.Entry,v.Bytes)),CadSectionMigrationRegistry.CurrentFormats,cancellationToken);
         if(Malformed(()=>MessagePackSections.HasGeometryReferences(core["geometry"].Bytes))&&
@@ -259,8 +266,11 @@ public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=n
                  AssemblyConstraints=Malformed(()=>(document.AssemblyConstraints.IsDefault?[]:document.AssemblyConstraints)
                      .ToImmutableDictionary(c=>c.Id))};
             if(includesMechanisms)snapshot=snapshot with{Mechanisms=Malformed(()=>MechanismSectionStorage.Read(mechanismSection.Bytes,mechanismSection.Entry.Encoding,mechanismSection.Entry.SchemaVersion,snapshot.Id))};
+            if(includesConfigurations)snapshot=snapshot with{Configurations=Malformed(()=>ConfigurationSectionStorage.Read(configurationSection.Bytes,configurationSection.Entry.Encoding,configurationSection.Entry.SchemaVersion,snapshot.Parameters))};
             if(ExtendedModelingCapability.Uses(snapshot)&&!manifest.RequiredCapabilities.Contains(ExtendedModelingCapability.Name))
                 throw new InvalidDataException("Extended modeling features require their explicit capability declaration.");
+            if(drawings.DrawingSheets.Values.Any(s=>!s.WeldSymbols.IsEmpty)!=manifest.RequiredCapabilities.Contains(ExtendedModelingCapability.WeldSymbols))
+                throw new InvalidDataException("Drawing weld symbols require their explicit capability declaration.");
             if(includesMaterials)snapshot=snapshot with{Materials=Malformed(()=>MaterialAppearanceSectionStorage.Attach(materialDeclarations,snapshot.Materials,formats,assets))};
             if(includesGuidedReports)snapshot=snapshot with{Features=Malformed(()=>GuidedModelingReportStorage.Attach(guidedReports.Bytes,guidedReports.Entry.Encoding,guidedReports.Entry.SchemaVersion,snapshot.Features))};
             snapshot=Malformed(()=>MessagePackSections.AttachEngineeringReview(core["engineering-review"].Bytes,snapshot));
@@ -433,6 +443,7 @@ public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=n
             .Concat(s.DatumSymbols.Where(d=>d.StaleReason is null&&d.PlanarSizeEvidence is not null).Select(d=>(d.ViewId,Source:d.PlanarSizeEvidence!.OppositeSource)))
             .Concat(s.ControlFrames.Where(f=>f.StaleReason is null&&f.PlanarSizeEvidence is not null).Select(f=>(f.ViewId,Source:f.PlanarSizeEvidence!.OppositeSource)))
             .Concat(s.Balloons.Where(b=>b.StaleReason is null).Select(b=>(b.ViewId,b.Source)))
+            .Concat(s.WeldSymbols.Where(w=>w.StaleReason is null).Select(w=>(w.ViewId,w.Source)))
             .Concat(s.HoleTables.Where(t=>t.StaleReason is null).SelectMany(t=>t.Rows.Where(r=>r.StaleReason is null).Select(r=>(t.ViewId,Source:r.Evidence.Source))))
             .Where(p=>p.Source.HistoryOrigin is not null).Select(p=>(Sheet:s,Reference:p))).ToArray();
         if(current.Length==0)return;

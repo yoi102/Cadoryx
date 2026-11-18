@@ -252,6 +252,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         WedgeRecipe=>Strings.Wedge,
         SheetMetalRecipe sheet=>Strings.SheetMetal+(sheet.Flat?" · "+Strings.SheetMetalFlat:""),
         SurfaceEditRecipe=>Strings.RibbonSurfaces,
+        StructuralMemberRecipe=>Strings.WeldmentMember,
+        FilletWeldRecipe=>Strings.FilletWeld,
+        Sketch3DRecipe=>Strings.Sketch3D,
+        PipeRecipe=>Strings.Pipe,
         BooleanRecipe boolean=>boolean.Operation switch
         {
             BooleanOperation.Fuse=>Strings.Union,

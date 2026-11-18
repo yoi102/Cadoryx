@@ -37,6 +37,9 @@ namespace Cadoryx.IO;
     [property:Key(0)] Guid Id,[property:Key(1)] Guid View,[property:Key(2)] PackDrawingAttachment Source,
     [property:Key(3)] double[] Position,[property:Key(4)] int Number,[property:Key(5)] int Quantity,
     [property:Key(6)] string Name,[property:Key(7)] string? Stale);
+[MessagePackObject] public sealed record PackDrawingWeldSymbol(
+    [property:Key(0)] Guid Id,[property:Key(1)] Guid View,[property:Key(2)] PackDrawingAttachment Source,
+    [property:Key(3)] double[] Position,[property:Key(4)] double Leg,[property:Key(5)] bool AllAround,[property:Key(6)] string? Stale);
 
 internal static partial class MessagePackSections
 {
@@ -99,6 +102,9 @@ internal static partial class MessagePackSections
     private static DrawingAssemblyBalloon Balloon(PackDrawingBalloon b,DocumentId document)=>b is not null?
         new(b.Id,b.View,Attachment(b.Source,document),DrawingPoint(b.Position),b.Number,b.Stale){Quantity=b.Quantity,PartName=b.Name}:
         throw new InvalidDataException("Missing drawing balloon.");
+    private static PackDrawingWeldSymbol WeldSymbol(DrawingWeldSymbol w)=>new(w.Id,w.ViewId,Attachment(w.Source),DrawingPoint(w.PositionMm),w.LegMm,w.AllAround,w.StaleReason);
+    private static DrawingWeldSymbol WeldSymbol(PackDrawingWeldSymbol w,DocumentId document)=>w is not null?
+        new(w.Id,w.View,Attachment(w.Source,document),DrawingPoint(w.Position),w.Leg,w.AllAround,w.Stale):throw new InvalidDataException("Missing drawing weld symbol.");
     internal static ReadOnlyMemory<byte> UpgradeDrawingAnnotations(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackDrawingBook>(bytes);

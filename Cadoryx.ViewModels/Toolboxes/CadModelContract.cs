@@ -54,7 +54,7 @@ internal static class CadModelContract
         {
             case "extrude":
                 Add("section",Ref("section"),true);Add("distance",Number());Add("operation",Enum<ExtrusionOperation>());Add("side",Enum<ExtrusionSide>());
-                Add("backward",Number());Add("termination",Enum<ExtrusionTermination>());Add("input",Ref("input"));Add("limit",Ref("plane"));Add("limitFace",Ref("selection"));
+                Add("backward",Number());Add("termination",Enum<ExtrusionTermination>());Add("backwardTermination",Enum<ExtrusionTermination>());Add("input",Ref("input"));Add("limit",Ref("plane"));Add("backwardLimit",Ref("plane"));Add("limitFace",Ref("selection"));
                 Add("supportFace",Ref("selection"));Add("surfaceBranch",Enum<ExtrusionSurfaceBranch>());
                 Add("startReference",Enum<ExtrusionStartReference>());Add("fromFace",Ref("selection"));Add("fromSurfaceBranch",Enum<ExtrusionSurfaceBranch>());break;
             case "revolve":

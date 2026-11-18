@@ -1,0 +1,51 @@
+<mah:MetroWindow x:Class="Cadoryx.wpf.Views.ConfigurationEditorWindow"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ d:DataContext="{d:DesignInstance Type=vm:ConfigurationEditorViewModel, IsDesignTimeCreatable=False}"
+ Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.Configurations}}"
+ Width="720" Height="520" MinWidth="520" MinHeight="380" WindowStartupLocation="CenterOwner">
+ <mah:MetroWindow.Resources>
+  <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
+ </mah:MetroWindow.Resources>
+ <Grid Margin="12">
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <DockPanel Margin="0,0,12,0" IsEnabled="{Binding CanEdit}">
+   <TextBlock DockPanel.Dock="Top" Text="{I18N {x:Static r:LangKeys.Configurations}}" Margin="0,0,0,4"/>
+   <ListBox x:Name="ConfigurationList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+    <ListBox.ItemTemplate>
+     <DataTemplate DataType="{x:Type vm:ConfigurationRowViewModel}">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Left" Text="●" Margin="0,0,6,0" VerticalAlignment="Center">
+        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Hidden"/><Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+       </TextBlock>
+       <TextBox Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}" MinWidth="140"/>
+      </DockPanel>
+     </DataTemplate>
+    </ListBox.ItemTemplate>
+   </ListBox>
+  </DockPanel>
+  <DockPanel Grid.Column="1" IsEnabled="{Binding CanUseRow}">
+   <TextBlock DockPanel.Dock="Top" Text="{I18N {x:Static r:LangKeys.ConfigurationValues}}" Margin="0,0,0,4"/>
+   <DataGrid x:Name="ConfigurationValueGrid" ItemsSource="{Binding SelectedRow.Values}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False">
+    <DataGrid.Columns>
+     <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding ParameterName,Mode=OneWay}" IsReadOnly="True" Width="*"/>
+     <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.ConfigurationExpression}}" Binding="{Binding Expression,UpdateSourceTrigger=PropertyChanged}" Width="2*"/>
+    </DataGrid.Columns>
+   </DataGrid>
+  </DockPanel>
+  <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+  <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Right">
+   <Button x:Name="AddConfigurationButton" Content="{I18N {x:Static r:LangKeys.ConfigurationAdd}}" Command="{Binding AddCommand}" Style="{StaticResource EditorButton}"/>
+   <Button x:Name="RemoveConfigurationButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveCommand}" Style="{StaticResource EditorButton}"/>
+   <Button x:Name="SaveConfigurationsButton" Content="{I18N {x:Static r:LangKeys.ConfigurationSave}}" Command="{Binding SaveCommand}" Style="{StaticResource EditorButton}"/>
+   <Button x:Name="ActivateConfigurationButton" Content="{I18N {x:Static r:LangKeys.ConfigurationActivate}}" Command="{Binding ActivateCommand}" Style="{StaticResource EditorButton}"/>
+   <Button x:Name="ExportFamilyButton" Content="{I18N {x:Static r:LangKeys.ConfigurationExport}}" Command="{Binding ExportCommand}" Style="{StaticResource EditorButton}"/>
+   <Button x:Name="CloseConfigurationsButton" Content="{I18N {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" Style="{StaticResource EditorButton}"/>
+  </WrapPanel>
+ </Grid>
+</mah:MetroWindow>

@@ -41,6 +41,8 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public IReadOnlyList<ExtrusionChoice<ExtrusionSide>> Directions {get;}=[new(ExtrusionSide.Positive,Strings.ExtrusionPositive),new(ExtrusionSide.Negative,Strings.ExtrusionNegative),new(ExtrusionSide.Symmetric,Strings.ExtrusionSymmetric),new(ExtrusionSide.TwoSides,Strings.ExtrusionTwoSides)];
     public IReadOnlyList<ExtrusionChoice<ExtrusionOperation>> Operations {get;}=[new(ExtrusionOperation.NewBody,Strings.ExtrusionNewBody),new(ExtrusionOperation.Fuse,Strings.ExtrusionFuse),new(ExtrusionOperation.Cut,Strings.ExtrusionCut)];
     public IReadOnlyList<ExtrusionChoice<ExtrusionTermination>> Terminations {get;}=[new(ExtrusionTermination.Distance,Strings.ExtrusionFixed),new(ExtrusionTermination.Through,Strings.ExtrusionThrough),new(ExtrusionTermination.Plane,Strings.ExtrusionPlane),new(ExtrusionTermination.PlanarFace,Strings.ExtrusionFace),new(ExtrusionTermination.FiniteSurface,Strings.ExtrusionSurface),new(ExtrusionTermination.Next,Strings.ExtrusionUpToNext),new(ExtrusionTermination.Vertex,Strings.ExtrusionUpToVertex)];
+    /// <summary>Terminations offered for the backward side of a two-sided extrusion.</summary>
+    public IReadOnlyList<ExtrusionChoice<ExtrusionTermination>> BackwardTerminations {get;}=[new(ExtrusionTermination.Distance,Strings.ExtrusionFixed),new(ExtrusionTermination.Next,Strings.ExtrusionUpToNext),new(ExtrusionTermination.Vertex,Strings.ExtrusionUpToVertex)];
     [ObservableProperty] private ExtrusionChoice<BodyId>? selectedTarget;
     [ObservableProperty] private ExtrusionChoice<FeatureId?>? selectedFeature;
     [ObservableProperty] private ExtrusionChoice<DefinitionId?>? selectedPart;
@@ -56,6 +58,8 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private ExtrusionSide side;
     [ObservableProperty] private ExtrusionOperation operation;
     [ObservableProperty] private ExtrusionTermination termination;
+    [ObservableProperty] private ExtrusionTermination backwardTermination;
+    [ObservableProperty] private double backwardX,backwardY,backwardZ=-10;
     [ObservableProperty] private string objectName=Strings.ExtrusionAdvanced;
     [ObservableProperty] private double distance=10,backward=5;
     [ObservableProperty] private double startX,startY,startZ,startRx,startRy,startRz;
@@ -69,7 +73,9 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public bool CanChooseSupport=>CanEdit&&Termination==ExtrusionTermination.FiniteSurface&&Operation!=ExtrusionOperation.NewBody;
     public bool CanChooseProfile=>IsNew||SelectedFeature?.Value is {} id&&baseline.Snapshot.Features[id].SketchSource is not null;
     public bool CanSetDistance=>Termination==ExtrusionTermination.Distance;
-    public bool CanSetBackward=>CanSetDistance&&Side==ExtrusionSide.TwoSides;
+    public bool IsTwoSided=>Side==ExtrusionSide.TwoSides;
+    public bool CanSetBackward=>IsTwoSided&&BackwardTermination==ExtrusionTermination.Distance;
+    public bool CanSetBackwardVertex=>IsTwoSided&&BackwardTermination==ExtrusionTermination.Vertex;
     public bool CanSetStart=>SelectedProfile?.Source is null;
     public bool CanSetLimit=>Termination==ExtrusionTermination.Plane&&SelectedDatum?.Value is null||Termination==ExtrusionTermination.Vertex;
     public bool ShowStartReference=>StartReference==ExtrusionStartReference.FiniteSurface||
@@ -156,6 +162,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
         {
             var f=value?.Value is {} id?baseline.Snapshot.Features[id]:null;var r=f?.Recipe as ExtrudeRecipe??seed;var o=r.Options??new();
             ObjectName=f?.Name??Strings.ExtrusionAdvanced;Side=o.Side;Operation=o.Operation;Termination=o.Termination;Distance=r.Distance==0?10:r.Distance;Backward=o.Backward==0?5:o.Backward;
+            BackwardTermination=o.BackwardTermination;if(o.BackwardLimit is {} back){BackwardX=back.Translation.X;BackwardY=back.Translation.Y;BackwardZ=back.Translation.Z;}
             if(f is not null)
             {
                 SelectedPart=Parts.Single(p=>p.Value==f.PartId);var choice=new ExtrusionProfileChoice(f.SketchSource,Strings.ExtrusionProfile);
@@ -184,13 +191,13 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(CanEdit) or nameof(CanConfirm) or nameof(IsNew) or nameof(CanChooseTarget) or nameof(CanChooseSupport) or nameof(CanChooseProfile) or nameof(CanSetDistance) or nameof(CanSetBackward) or nameof(CanSetStart) or nameof(CanSetLimit) or nameof(ShowStartReference) or nameof(SourceDescription) or nameof(Status))return;
+        if(e.PropertyName is nameof(CanEdit) or nameof(CanConfirm) or nameof(IsNew) or nameof(CanChooseTarget) or nameof(CanChooseSupport) or nameof(CanChooseProfile) or nameof(CanSetDistance) or nameof(CanSetBackward) or nameof(IsTwoSided) or nameof(CanSetBackwardVertex) or nameof(CanSetStart) or nameof(CanSetLimit) or nameof(ShowStartReference) or nameof(SourceDescription) or nameof(Status))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         if(!loading)Invalidate();Notify();
     }
     private void Notify()
     {
-        foreach(var name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChooseTarget),nameof(CanChooseSupport),nameof(CanChooseProfile),nameof(CanSetDistance),nameof(CanSetBackward),nameof(CanSetStart),nameof(CanSetLimit),nameof(ShowStartReference),nameof(SourceDescription)})OnPropertyChanged(name);
+        foreach(var name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChooseTarget),nameof(CanChooseSupport),nameof(CanChooseProfile),nameof(CanSetDistance),nameof(CanSetBackward),nameof(IsTwoSided),nameof(CanSetBackwardVertex),nameof(CanSetStart),nameof(CanSetLimit),nameof(ShowStartReference),nameof(SourceDescription)})OnPropertyChanged(name);
         PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();LoadFacesCommand.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);OnPropertyChanged(nameof(CanConfirm));ConfirmCommand.NotifyCanExecuteChanged();}
@@ -226,7 +233,8 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
         }
         var recipe=new ExtrudeRecipe(old.Profile,CanSetDistance?Distance:0,frame,new(Side,CanSetBackward?Backward:0,Operation,source,Termination,plane,datum?.Id,datum?.Revision,face?.Selection,face?.Geometry,
             Termination==ExtrusionTermination.FiniteSurface&&Operation!=ExtrusionOperation.NewBody?SelectedSupport?.Limit.Selection:null,Termination==ExtrusionTermination.FiniteSurface?SurfaceBranch:null,
-            FromSurface:from));
+            FromSurface:from,BackwardTermination:IsTwoSided?BackwardTermination:ExtrusionTermination.Distance,
+            BackwardLimit:CanSetBackwardVertex?RigidTransform3d.Translate(BackwardX,BackwardY,BackwardZ):null));
         if(edit?.SketchSource is not null&&SelectedProfile?.Source is null)
             throw new CadValidationException("Select an explicit replacement profile for the linked extrusion.");
         return edit is null?new AddExtrusionCommand(recipe,ObjectName.Trim(),part,target?.Id,SelectedProfile?.Source):

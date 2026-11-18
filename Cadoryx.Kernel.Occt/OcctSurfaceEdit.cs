@@ -21,9 +21,13 @@ public sealed partial class OcctGeometryKernel
             {
                 SurfaceEditOperation.Sew=>Sew(inputs,recipe.Value,recipe.Option==1,diagnostics,token),
                 SurfaceEditOperation.Trim=>Trim(inputs[0],inputs[1],(SurfaceTrimKeep)recipe.Option,diagnostics,token),
-                SurfaceEditOperation.Extend=>Extend(inputs[0],recipe.Value,recipe.Option),
+                SurfaceEditOperation.Extend=>recipe.Option==SurfaceEditRecipe.FreeBoundary?
+                    ExtendFreeBoundary(inputs[0],recipe.Value,diagnostics,token):Extend(inputs[0],recipe.Value,recipe.Option),
                 SurfaceEditOperation.Fill=>Fill(inputs[0],recipe.Option,(int)recipe.Value,diagnostics,token),
                 SurfaceEditOperation.Repair=>Repair(inputs[0],recipe.Value,diagnostics,token),
+                SurfaceEditOperation.Unfold=>Unfold(inputs[0],recipe.Value,recipe.Option,diagnostics,token),
+                SurfaceEditOperation.Deform=>Deform(inputs[0],recipe.Value,recipe.Option,diagnostics),
+                SurfaceEditOperation.Analyze=>AnalyzeContinuity(inputs[0],diagnostics,token),
                 _=>throw new CadValidationException("Unsupported surface operation.")
             };
             token.ThrowIfCancellationRequested();
@@ -180,6 +184,77 @@ public sealed partial class OcctGeometryKernel
             return extended;
         }
         finally{foreach(var face in faces)face?.Dispose();}
+    }
+
+    /// <summary>
+    /// Extends every face side that lies wholly on the sheet's free boundary, then sews the faces back together.
+    /// Each face must be untrimmed (bounded by its four UV iso-lines), so a side is either free or shared with a neighbour;
+    /// shared sides keep their length and neighbouring extensions meet along the extended shared edges.
+    /// </summary>
+    private static Shape ExtendFreeBoundary(Shape sheet,double length,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
+        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Extend needs an open sheet, not a solid.");
+        using var adjacency=sheet.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        int faceCount=adjacency.Ancestors.Count;
+        if(faceCount==0)throw new CadValidationException("Extend needs a sheet with faces.");
+        if(faceCount>256)throw new CadValidationException("Extend supports sheets of at most 256 faces.");
+        var bounds=new (double U1,double U2,double V1,double V2)[faceCount];
+        for(int f=0;f<faceCount;f++)
+        {
+            using var face=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[f]);
+            double u1=0,u2=0,v1=0,v2=0;global::OCCT.BRepTools.UVBounds(face,ref u1,ref u2,ref v1,ref v2);
+            bounds[f]=(u1,u2,v1,v2);
+            // An untrimmed face has the area of its UV box; anything else would lose its trimming when extended.
+            using var surface=global::OCCT.BRep_Tool.Surface(face);
+            using var boxMaker=new global::OCCT.BRepBuilderAPI_MakeFace(surface,u1,u2,v1,v2,1e-7);using var box=boxMaker.Shape();
+            double area=FaceArea(face),full=FaceArea(box);
+            if(Math.Abs(full-area)>Math.Max(1e-9,full*1e-6))
+                throw new CadValidationException($"Face {f+1} is trimmed; free-boundary extend needs faces bounded by their four iso-lines.");
+        }
+        var free=new int[faceCount];var shared=new int[faceCount];
+        for(int i=0;i<adjacency.Items.Count;i++)
+        {
+            token.ThrowIfCancellationRequested();
+            using var edge=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[i]);
+            if(global::OCCT.BRep_Tool.Degenerated(edge))continue;
+            var owners=adjacency.GetAncestorIndices(i);
+            foreach(int f in owners.Span)
+            {
+                using var face=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[f]);
+                if(global::OCCT.BRep_Tool.IsClosed(edge,face))continue;
+                double first=0,last=0;
+                using var pcurve=global::OCCT.BRep_Tool.CurveOnSurface(edge,face,ref first,ref last);
+                if(pcurve is null)throw new CadValidationException("A sheet edge has no curve on its face.");
+                using var mid=pcurve.Value((first+last)/2);
+                var (u1,u2,v1,v2)=bounds[f];double tu=Math.Max(1e-9,(u2-u1)*1e-6),tv=Math.Max(1e-9,(v2-v1)*1e-6);
+                int side=Math.Abs(mid.X()-u1)<=tu?1:Math.Abs(mid.X()-u2)<=tu?2:Math.Abs(mid.Y()-v1)<=tv?4:Math.Abs(mid.Y()-v2)<=tv?8:0;
+                if(side==0)throw new CadValidationException($"Face {f+1} has an edge inside its UV domain; free-boundary extend needs untrimmed faces.");
+                if(owners.Length==1)free[f]|=side;else shared[f]|=side;
+            }
+        }
+        var faces=new List<Shape>();
+        using var builder=new global::OCCT.BRep_Builder();var compound=new global::OCCT.TopoDS_Compound();
+        try
+        {
+            builder.MakeCompound(compound);int extendedSides=0;
+            for(int f=0;f<faceCount;f++)
+            {
+                int sides=free[f]&~shared[f];
+                using var face=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[f]);
+                if(sides==0){var copy=face.Clone();faces.Add(copy);builder.Add(compound,copy);continue;}
+                var extended=new global::OCCT.TopoDS_Face();
+                global::OCCT.BRepLib.ExtendFace(face,length,(sides&1)!=0,(sides&2)!=0,(sides&4)!=0,(sides&8)!=0,extended);
+                if(extended.IsNull()||FaceArea(extended)<=FaceArea(face)*(1+1e-9))
+                {extended.Dispose();throw new CadValidationException($"Face {f+1} cannot be extended on its free sides.");}
+                faces.Add(extended);builder.Add(compound,extended);extendedSides+=System.Numerics.BitOperations.PopCount((uint)sides);
+            }
+            if(extendedSides==0)throw new CadValidationException("No face side lies wholly on the sheet's free boundary.");
+            token.ThrowIfCancellationRequested();
+            var sewn=faceCount==1?faces[0].Clone():Sew([compound],Math.Max(1e-6,length*1e-7),false,[],token);
+            diagnostics.Add(new("SURFACE.EXTEND",$"Extended {extendedSides} free face sides of {faceCount} faces by {length:g6} mm."));
+            return sewn;
+        }
+        finally{compound.Dispose();foreach(var face in faces)face.Dispose();}
     }
 
     /// <summary>Largest accepted angle (radians, ≈ 2°) between the patch and the sheet along a G1/G2 boundary.</summary>

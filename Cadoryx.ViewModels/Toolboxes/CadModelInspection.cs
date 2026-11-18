@@ -19,6 +19,8 @@ internal static partial class CadModelAuthoring
             case ExtrudeRecipe e:
                 result["type"]="extrude";Add("section",Section(e.Profile,e.Placement,feature.SketchSource));Add("distance",e.Distance);
                 var options=e.Options??new();Add("operation",options.Operation.ToString());Add("side",options.Side.ToString());Add("backward",options.Backward);Add("termination",options.Termination.ToString());
+                if(options.BackwardTermination!=ExtrusionTermination.Distance)Add("backwardTermination",options.BackwardTermination.ToString());
+                if(options.BackwardLimit is {} backwardLimit)Add("backwardLimit",Plane(backwardLimit,null,null));
                 if(!feature.Inputs.IsEmpty)Add("input",Input());
                 if(options.LimitPlane is {} plane)Add("limit",Plane(plane,options.Datum,options.DatumRevision));
                 if(options.LimitFace is {} face)Add("limitFace",CadDatumJson.Selection(face));

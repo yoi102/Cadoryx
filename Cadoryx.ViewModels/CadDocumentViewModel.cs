@@ -238,6 +238,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public event EventHandler<FeatureId>? GuidedEditRequested;
     public event EventHandler<FeatureId>? FaceFeatureEditRequested;
     public event EventHandler<FeatureId>? SheetMetalEditRequested;
+    public event EventHandler<FeatureId>? WeldmentEditRequested;
     public event EventHandler<FeatureId>? ContourLocalEditRequested;
     public event EventHandler? Detaching;
     public bool IsDetached {get;private set;}
@@ -398,7 +399,8 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(feature.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe){EditingFeature=null;RepetitionEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is HoleRecipe){EditingFeature=null;HoleEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is SheetMetalRecipe){EditingFeature=null;SheetMetalEditRequested?.Invoke(this,id);return;}
-        if(feature.Recipe is ShellRecipe or DraftRecipe or SolidOffsetRecipe or PlanarPushPullRecipe or DefeatureRecipe){EditingFeature=null;FaceFeatureEditRequested?.Invoke(this,id);return;}
+        if(feature.Recipe is StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe){EditingFeature=null;WeldmentEditRequested?.Invoke(this,id);return;}
+        if(feature.Recipe is ShellRecipe or DraftRecipe or SolidOffsetRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe){EditingFeature=null;FaceFeatureEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ContourLocalRecipe){EditingFeature=null;ContourLocalEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is SweepRecipe or LoftRecipe){EditingFeature=null;GuidedEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ExtrudeRecipe frozenExtrusion&&(frozenExtrusion.Options is not null||feature.SketchSource is null&&

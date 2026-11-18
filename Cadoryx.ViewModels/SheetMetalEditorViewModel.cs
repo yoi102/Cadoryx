@@ -40,7 +40,9 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private string outline="0,0; 100,0; 100,60; 0,60";
     [ObservableProperty] private double thickness=2,bendRadius=1,kFactor=0.44;
     [ObservableProperty] private double positionX,positionY,positionZ;
-    [ObservableProperty] private bool flat;
+    [ObservableProperty] private bool flat,closeCorners;
+    /// <summary>Base cut-outs: polygons as x,y pairs separated by semicolons, or circles as x,y,r; cut-outs are separated by |.</summary>
+    [ObservableProperty] private string cutouts="";
     [ObservableProperty] private SheetMetalFlangeViewModel? selectedFlange;
     [ObservableProperty] private string objectName=L("SheetMetal","Sheet metal");
     [ObservableProperty] private string status=L("SheetMetalHint","Outline points are x,y pairs separated by semicolons; edge N runs from point N to point N+1.");
@@ -60,8 +62,9 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
             {
                 var existing=baseline.Snapshot.Features[id];
                 if(existing.Recipe is not SheetMetalRecipe recipe||existing.IsSuppressed)throw new CadValidationException(Strings.UnsupportedFeatureEdit);
-                Outline=string.Join("; ",recipe.Profile.Select(p=>string.Create(CultureInfo.InvariantCulture,$"{p.X:0.######},{p.Y:0.######}")));
+                Outline=FormatOutline(recipe);
                 Thickness=recipe.Thickness;BendRadius=recipe.BendRadius;KFactor=recipe.KFactor;Flat=recipe.Flat;ObjectName=existing.Name;
+                CloseCorners=recipe.CloseCorners;Cutouts=FormatCutouts(recipe);
                 PositionX=recipe.Placement.Translation.X;PositionY=recipe.Placement.Translation.Y;PositionZ=recipe.Placement.Translation.Z;
                 foreach(var f in recipe.Flanges)AddRow(new(){Edge=f.Edge,Length=f.Length,AngleDegrees=f.AngleDegrees,Direction=f.Direction,StartInset=f.StartInset,EndInset=f.EndInset});
             }
@@ -101,6 +104,27 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
         }
         catch(Exception e){BendTable=e.Message;}
     }
+    public static string FormatCutouts(SheetMetalRecipe recipe)=>string.Join(" | ",
+        recipe.Cutouts.Select(c=>string.Join("; ",c.Select(p=>string.Create(CultureInfo.InvariantCulture,$"{p.X:0.######},{p.Y:0.######}")))).Concat(
+        recipe.RoundCutouts.Select(c=>string.Create(CultureInfo.InvariantCulture,$"{c.Center.X:0.######},{c.Center.Y:0.######},{c.Radius:0.######}"))));
+    /// <summary>Parses <see cref="Cutouts"/>: each |-separated part is a polygon (x,y; x,y; …) or a circle (x,y,r).</summary>
+    public static (ImmutableArray<ImmutableArray<Point2d>> Polygons,ImmutableArray<CircularSketchRegion> Circles) ParseCutouts(string text)
+    {
+        var polygons=ImmutableArray.CreateBuilder<ImmutableArray<Point2d>>();var circles=ImmutableArray.CreateBuilder<CircularSketchRegion>();
+        foreach(var part in text.Split('|',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        {
+            var values=part.Split(',',StringSplitOptions.TrimEntries);
+            if(!part.Contains(';')&&values.Length==3)
+            {
+                var numbers=values.Select(v=>double.TryParse(v,NumberStyles.Float,CultureInfo.InvariantCulture,out var x)?x:double.NaN).ToArray();
+                if(numbers.Any(double.IsNaN))throw new CadValidationException(L("SheetMetalCutoutError","Write each cut-out as x,y; x,y; … or as a circle x,y,r, separated by |."));
+                circles.Add(new(new(numbers[0],numbers[1]),numbers[2]));continue;
+            }
+            try{polygons.Add(ParseOutline(part));}
+            catch(CadValidationException){throw new CadValidationException(L("SheetMetalCutoutError","Write each cut-out as x,y; x,y; … or as a circle x,y,r, separated by |."));}
+        }
+        return (polygons.ToImmutable(),circles.ToImmutable());
+    }
     public static ImmutableArray<Point2d> ParseOutline(string text)
     {
         var points=ImmutableArray.CreateBuilder<Point2d>();
@@ -113,10 +137,30 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
         }
         return points.ToImmutable();
     }
+    /// <summary>Outline text: x,y per point, or x,y,b where b is the bulge of the edge to the next point (a curved edge).</summary>
+    public static string FormatOutline(SheetMetalRecipe recipe)=>string.Join("; ",recipe.Profile.Select((p,i)=>recipe.Bulge(i)==0?
+        string.Create(CultureInfo.InvariantCulture,$"{p.X:0.######},{p.Y:0.######}"):
+        string.Create(CultureInfo.InvariantCulture,$"{p.X:0.######},{p.Y:0.######},{recipe.Bulge(i):0.#########}")));
+    public static (ImmutableArray<Point2d> Points,ImmutableArray<double> Bulges) ParseShape(string text)
+    {
+        var points=ImmutableArray.CreateBuilder<Point2d>();var bulges=ImmutableArray.CreateBuilder<double>();
+        foreach(var item in text.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        {
+            var values=item.Split(',',StringSplitOptions.TrimEntries);
+            var numbers=values.Select(v=>double.TryParse(v,NumberStyles.Float,CultureInfo.InvariantCulture,out var x)?x:double.NaN).ToArray();
+            if(values.Length is not (2 or 3)||numbers.Any(double.IsNaN))
+                throw new CadValidationException(L("SheetMetalOutlineError","Write the outline as x,y pairs separated by semicolons."));
+            points.Add(new(numbers[0],numbers[1]));bulges.Add(values.Length==3?numbers[2]:0);
+        }
+        return (points.ToImmutable(),bulges.Any(b=>b!=0)?bulges.ToImmutable():[]);
+    }
     public SheetMetalRecipe BuildRecipe()
     {
-        var recipe=new SheetMetalRecipe(ParseOutline(Outline),Thickness,BendRadius,KFactor,Flanges.Select(f=>f.Value).ToImmutableArray(),
+        var (outlinePoints,bulges)=ParseShape(Outline);
+        var recipe=new SheetMetalRecipe(outlinePoints,Thickness,BendRadius,KFactor,Flanges.Select(f=>f.Value).ToImmutableArray(),
             new RigidTransform3d(new(PositionX,PositionY,PositionZ),Rotation),Flat);
+        var (polygons,circles)=ParseCutouts(Cutouts);
+        recipe=recipe with{Cutouts=polygons,RoundCutouts=circles,CloseCorners=CloseCorners,Bulges=bulges};
         recipe.Validate();return recipe;
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddFlange()

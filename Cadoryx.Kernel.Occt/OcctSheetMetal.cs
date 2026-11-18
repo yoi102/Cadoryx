@@ -24,17 +24,19 @@ public sealed partial class OcctGeometryKernel
         var summary=string.Join("; ",table.Select(b=>$"#{b.Flange} edge {b.Edge}: {b.AngleDegrees:0.###}°, BA {b.Allowance:0.###}, BD {(double.IsFinite(b.Deduction)?b.Deduction.ToString("0.###"):"—")}"));
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
             [new("SHEETMETAL.BENDS",table.Length==0?"No bends.":summary),
+             ..(recipe.Flat&&recipe.Flanges.Any(f=>recipe.Arc(f.Edge) is not null)?new CadDiagnostic[]{new("SHEETMETAL.FLAT",
+                 "Flanges on curved edges are flattened as annular strips of width BA + L; formed flanges are not developable, so these strips are approximate.")}:[]),
              new("HISTORY.UNSUPPORTED","Sheet metal topology history is not composed; reselect final topology explicitly.")]);
     }
 
     internal Shape SheetMetalShape(SheetMetalRecipe recipe,CancellationToken token)
     {
-        double t=recipe.Thickness,r=recipe.BendRadius;bool ccw=SheetMetalRecipe.SignedArea(recipe.Profile)>0;
+        double t=recipe.Thickness,r=recipe.BendRadius;bool ccw=recipe.OutlineSignedArea>0;
         var parts=new List<Shape>();
         try
         {
-            using(var plate=Create(new ExtrudeRecipe(new SketchProfile(recipe.Profile),t,RigidTransform3d.Identity),new MemoryAssetStore(),token))parts.Add(plate.Clone());
-            double expected=Math.Abs(SheetMetalRecipe.SignedArea(recipe.Profile))*t;
+            using(var plate=Create(new ExtrudeRecipe(recipe.HasCutouts||recipe.HasArcs?recipe.BaseProfile:new SketchProfile(recipe.Profile),t,RigidTransform3d.Identity),new MemoryAssetStore(),token))parts.Add(plate.Clone());
+            double expected=recipe.BaseArea*t;
             foreach(var (flange,bend) in recipe.Flanges.Zip(recipe.BendTable()))
             {
                 token.ThrowIfCancellationRequested();
@@ -44,6 +46,7 @@ public sealed partial class OcctGeometryKernel
                 double start=flange.StartInset,end=flange.EndInset;
                 if(!ccw){(a,b)=(b,a);(start,end)=(end,start);}
                 double length=recipe.FlangeSpan(flange);
+                if(recipe.CcwArc(flange.Edge) is {} arc){expected+=CurvedFlange(recipe,flange,bend,arc,a,start,parts);continue;}
                 var frame=new RigidTransform3d(new(a.X,a.Y,0),Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.Atan2(b.Y-a.Y,b.X-a.X)))*RigidTransform3d.Translate(start,0,0);
                 Shape Framed(Shape s){using(s){using var native=OcctGeometryBridge.ToNative(frame);return s.Transformed(native);}}
                 if(recipe.Flat)
@@ -62,6 +65,29 @@ public sealed partial class OcctGeometryKernel
                     parts.Add(Framed(straight.Transformed(native)));
                 parts.Add(Framed(SheetBend(length,t,axisPoint.Z,up?-angle:angle)));
                 expected+=flange.Length*length*t+length*angle*((r+t)*(r+t)-r*r)/2;
+            }
+            // Corner closures: the first wall runs on past the corner by R + T, the second runs back by R, so they meet at the walls.
+            var table=recipe.BendTable();
+            foreach(var (first,second) in recipe.ClosedCorners())
+            {
+                var f1=recipe.Flanges[first];var f2=recipe.Flanges[second];
+                var (a1,b1)=recipe.CcwEdge(f1.Edge);var (a2,b2)=recipe.CcwEdge(f2.Edge);
+                double span=recipe.EdgeLength(f1.Edge);bool up=f1.Direction==SheetMetalBendDirection.Up;
+                Shape At(Point2d a,Point2d b,Shape s)
+                {
+                    using(s){using var native=OcctGeometryBridge.ToNative(new RigidTransform3d(new(a.X,a.Y,0),Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.Atan2(b.Y-a.Y,b.X-a.X))));return s.Transformed(native);}
+                }
+                if(recipe.Flat)
+                {
+                    parts.Add(At(a1,b1,SheetBlock(span,-table[first].FlatWidth,0,r+t,f1.Length,t)));
+                    if(r>0)parts.Add(At(a2,b2,SheetBlock(-r,-table[second].FlatWidth,0,r,f2.Length,t)));
+                }
+                else
+                {
+                    parts.Add(At(a1,b1,SheetBlock(span,-(r+t),up?t+r:-r-f1.Length,r+t,t,f1.Length)));
+                    if(r>0)parts.Add(At(a2,b2,SheetBlock(-r,-(r+t),up?t+r:-r-f2.Length,r,t,f2.Length)));
+                }
+                expected+=((r+t)*f1.Length+r*f2.Length)*t;
             }
             var result=parts[0].Clone();
             foreach(var part in parts.Skip(1))
@@ -86,6 +112,66 @@ public sealed partial class OcctGeometryKernel
         finally{foreach(var part in parts)part.Dispose();}
     }
 
+    /// <summary>
+    /// A flange on a circular edge: the straight flange's cross-section (plate end face, bend and wall, or the flat strip) is revolved
+    /// about the vertical axis through the arc centre, so it follows the edge exactly. Returns the volume the part adds.
+    /// </summary>
+    private static double CurvedFlange(SheetMetalRecipe recipe,SheetMetalFlange flange,SheetMetalBend bend,SheetMetalArc arc,Point2d a,double start,List<Shape> parts)
+    {
+        double t=recipe.Thickness,r=recipe.BendRadius,rho=arc.Radius;bool convex=arc.Angle>0;
+        double sweep=recipe.FlangeSpan(flange)/rho;
+        var sections=new List<Shape>();
+        try
+        {
+            if(recipe.Flat){using var strip=SheetBox(0,-bend.FlatWidth,1,bend.FlatWidth,t);sections.Add(EndFace(strip));}
+            else
+            {
+                double angle=flange.AngleDegrees*Math.PI/180;bool up=flange.Direction==SheetMetalBendDirection.Up;
+                double axisZ=up?t+r:-r;
+                var bendTransform=RigidTransform3d.Translate(0,0,axisZ)*new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(new Vector3d(1,0,0),up?-angle:angle))*
+                    RigidTransform3d.Translate(0,0,-axisZ);
+                using(var straight=SheetBox(0,-flange.Length,1,flange.Length,t))using(var native=OcctGeometryBridge.ToNative(bendTransform))
+                using(var placed=straight.Transformed(native))sections.Add(EndFace(placed));
+                using(var bendSolid=SheetBend(1,t,axisZ,up?-angle:angle))sections.Add(EndFace(bendSolid));
+            }
+            // In the edge frame y points into the material; the section must stay on its side of the arc centre.
+            double minY=sections.Min(s=>s.GetBoundingBox().Minimum.Y),maxY=sections.Max(s=>s.GetBoundingBox().Maximum.Y);
+            if(convex?rho-maxY<=1e-6:rho+minY<=1e-6)
+                throw new CadValidationException($"The flange on curved edge {flange.Edge} reaches past the arc centre; use a larger radius or a shorter flange.");
+            double rx=a.X-arc.Center.X,ry=a.Y-arc.Center.Y;var (tx,ty)=convex?(-ry,rx):(ry,-rx);double turn=convex?1:-1;
+            var place=RigidTransform3d.Translate(arc.Center.X,arc.Center.Y,0)*new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(Vector3d.UnitZ,turn*start/rho))*
+                RigidTransform3d.Translate(-arc.Center.X,-arc.Center.Y,0)*new RigidTransform3d(new(a.X,a.Y,0),Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.Atan2(ty,tx)));
+            using var transform=OcctGeometryBridge.ToNative(place);
+            using var origin=new global::OCCT.gp_Pnt(arc.Center.X,arc.Center.Y,0);using var direction=new global::OCCT.gp_Dir(0,0,turn);
+            using var axis=new global::OCCT.gp_Ax1(origin,direction);
+            double volume=0;
+            foreach(var section in sections)
+            {
+                using var placedSection=section.Transformed(transform);
+                using var revol=new global::OCCT.BRepPrimAPI_MakeRevol(placedSection,axis,sweep);var solid=revol.Shape();
+                volume+=solid.InspectVolumeProperties().Mass;parts.Add(solid);
+            }
+            return recipe.Flat?recipe.FlatStripArea(flange,bend.FlatWidth)*t:volume;
+        }
+        finally{foreach(var section in sections)section.Dispose();}
+    }
+
+    /// <summary>The planar end face of a unit-length flange piece at x = 0.</summary>
+    private static Shape EndFace(Shape solid)
+    {
+        var faces=solid.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        try
+        {
+            var end=faces.Single(f=>{var box=f.GetBoundingBox();return box.Maximum.X<0.5&&box.Minimum.X>-0.5;});
+            return end.Clone();
+        }
+        finally{foreach(var face in faces)face.Dispose();}
+    }
+
+    private static Shape SheetBlock(double x,double y,double z,double dx,double dy,double dz)
+    {
+        using var corner=new global::OCCT.gp_Pnt(x,y,z);using var maker=new global::OCCT.BRepPrimAPI_MakeBox(corner,dx,dy,dz);return maker.Shape();
+    }
     private static Shape SheetBox(double x,double y,double dx,double dy,double dz)
     {
         using var corner=new global::OCCT.gp_Pnt(x,y,0);using var maker=new global::OCCT.BRepPrimAPI_MakeBox(corner,dx,dy,dz);return maker.Shape();

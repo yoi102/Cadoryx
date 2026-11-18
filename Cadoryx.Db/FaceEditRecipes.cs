@@ -23,3 +23,17 @@ public sealed record DefeatureRecipe(GeometryAssetRef Source,ImmutableArray<Exac
         FaceFeatureRecipes.ValidateSelections(Source,Faces);
     }
 }
+/// <summary>
+/// Moves the selected faces of a solid along their own normals by <see cref="Distance"/> (positive adds material), for any surface type:
+/// planes, cylinders, cones, spheres, tori and B-splines. Neighbouring faces are extended or trimmed to meet the moved faces.
+/// </summary>
+public sealed record FaceOffsetRecipe(GeometryAssetRef Source,ImmutableArray<ExactTopologySelection> Faces,double Distance):GeometryRecipe
+{
+    public override IEnumerable<GeometryAssetRef> AssetInputs=>[Source];
+    public override void Validate()
+    {
+        if(Faces.IsDefault)throw new CadValidationException("Initialize the face offset collection.");
+        FaceFeatureRecipes.ValidateSelections(Source,Faces);CadGuard.Finite(Distance);
+        if(Math.Abs(Distance)<=1e-6||Math.Abs(Distance)>100000)throw new CadValidationException("Face offset requires a signed distance above 0.000001 mm.");
+    }
+}

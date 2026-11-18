@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Cadoryx.ViewModels;
 
-public enum FaceFeatureKind { Shell, Draft, SolidOffset, PlanarPushPull, Defeature }
+public enum FaceFeatureKind { Shell, Draft, SolidOffset, PlanarPushPull, Defeature, OffsetFaces }
 public interface IFaceFeatureEditorHost {Task ShowAsync(FaceFeatureEditorViewModel editor);}
 public sealed record FaceSourceChoice(FeatureId Feature,BodyId Body,DefinitionId Part,string Label);
 public partial class DraftProgramViewModel:ObservableObject
@@ -59,10 +59,12 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     public bool IsOffset=>Kind==FaceFeatureKind.SolidOffset;
     public bool IsPushPull=>Kind==FaceFeatureKind.PlanarPushPull;
     public bool IsDefeature=>Kind==FaceFeatureKind.Defeature;
-    public bool UsesFaceList=>IsShell||IsPushPull||IsDefeature;
+    /// <summary>Move the selected faces of any surface type along their normals.</summary>
+    public bool IsOffsetFaces=>Kind==FaceFeatureKind.OffsetFaces;
+    public bool UsesFaceList=>IsShell||IsPushPull||IsDefeature||IsOffsetFaces;
     public bool UsesFaces=>!IsOffset;
-    public string Hint=>IsOffset?Strings.SolidOffsetHint:IsPushPull?Strings.FacePushPullHint:IsDefeature?Strings.FaceDefeatureHint:Strings.FacePickHint;
-    public string Title=>IsShell?Strings.FaceShell:IsDraft?Strings.FaceDraft:IsOffset?Strings.SolidOffset:IsPushPull?Strings.FacePushPull:Strings.FaceDefeature;
+    public string Hint=>IsOffset?Strings.SolidOffsetHint:IsPushPull?Strings.FacePushPullHint:IsDefeature?Strings.FaceDefeatureHint:IsOffsetFaces?Strings.FaceOffsetHint:Strings.FacePickHint;
+    public string Title=>IsShell?Strings.FaceShell:IsDraft?Strings.FaceDraft:IsOffset?Strings.SolidOffset:IsPushPull?Strings.FacePushPull:IsOffsetFaces?Strings.FaceOffset:Strings.FaceDefeature;
     public string FaceListLabel=>IsShell?Strings.FaceClosingFaces:Strings.FaceEditSelectedFaces;
     public string PlanarNormalLabel=>confirmedNormal is {} n?string.Format(Strings.FaceEditNormal,n.X,n.Y,n.Z):Strings.FaceEditNormalPending;
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
@@ -87,6 +89,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     [ObservableProperty] private double thickness=1;
     [ObservableProperty] private double offsetDistance=1;
     [ObservableProperty] private double pushPullDistance=1;
+    [ObservableProperty] private double faceOffsetDistance=1;
     [ObservableProperty] private bool outward,isWorking,isStale;
     [ObservableProperty] private string objectName="",status=Strings.FacePickHint;
     public event EventHandler? SceneChanged,CloseRequested;
@@ -101,9 +104,9 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
             if(feature is {} id)
             {
                 var existing=doc.Features[id];
-                if(existing.IsSuppressed||existing.Inputs.Length!=1||existing.Recipe is not (ShellRecipe or DraftRecipe or SolidOffsetRecipe or PlanarPushPullRecipe or DefeatureRecipe)||
+                if(existing.IsSuppressed||existing.Inputs.Length!=1||existing.Recipe is not (ShellRecipe or DraftRecipe or SolidOffsetRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe)||
                     IsShell!=(existing.Recipe is ShellRecipe)||IsDraft!=(existing.Recipe is DraftRecipe)||IsOffset!=(existing.Recipe is SolidOffsetRecipe)||
-                    IsPushPull!=(existing.Recipe is PlanarPushPullRecipe)||IsDefeature!=(existing.Recipe is DefeatureRecipe))throw new CadValidationException(Strings.UnsupportedFeatureEdit);
+                    IsPushPull!=(existing.Recipe is PlanarPushPullRecipe)||IsDefeature!=(existing.Recipe is DefeatureRecipe)||IsOffsetFaces!=(existing.Recipe is FaceOffsetRecipe))throw new CadValidationException(Strings.UnsupportedFeatureEdit);
                 var source=doc.Features[existing.Inputs[0]];
                 if(source.IsStale||source.IsSuppressed)throw new CadValidationException(Strings.ReferenceStale);
                 Sources.Add(new(source.Id,source.OutputBodyId,source.PartId,source.Name));SelectedSource=Sources[0];ObjectName=existing.Name;
@@ -111,6 +114,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 else if(existing.Recipe is SolidOffsetRecipe offset)OffsetDistance=offset.Distance;
                 else if(existing.Recipe is PlanarPushPullRecipe push){PushPullDistance=push.Distance;ClosingFaces.Add(push.Face);normalFace=push.Face;confirmedNormal=push.OutwardNormal;}
                 else if(existing.Recipe is DefeatureRecipe remove)foreach(var face in remove.Faces)ClosingFaces.Add(face);
+                else if(existing.Recipe is FaceOffsetRecipe moved){FaceOffsetDistance=moved.Distance;foreach(var face in moved.Faces)ClosingFaces.Add(face);}
                 else foreach(var p in ((DraftRecipe)existing.Recipe).Programs)AddProgram(new(p));
                 if(existing.IsStale)Status=Strings.FaceReselectHint;
                 else Status=Hint;
@@ -224,7 +228,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
         var source=SelectedSource??throw new CadValidationException(Strings.FaceChooseSource);var geometry=Snapshot.Features[source.Feature].Result;
         if(IsPushPull&&(ClosingFaces.Count!=1||normalFace!=ClosingFaces[0]||confirmedNormal is null))throw new CadValidationException(Strings.FaceEditNormalPending);
         GeometryRecipe recipe=IsOffset?new SolidOffsetRecipe(geometry,OffsetDistance):IsShell?new ShellRecipe(geometry,ClosingFaces.ToImmutableArray(),Thickness,Outward):
-            IsPushPull?new PlanarPushPullRecipe(geometry,ClosingFaces[0],PushPullDistance,confirmedNormal!.Value):IsDefeature?new DefeatureRecipe(geometry,ClosingFaces.ToImmutableArray()):new DraftRecipe(geometry,Programs.Select(p=>p.Value).ToImmutableArray());
+            IsPushPull?new PlanarPushPullRecipe(geometry,ClosingFaces[0],PushPullDistance,confirmedNormal!.Value):IsOffsetFaces?new FaceOffsetRecipe(geometry,ClosingFaces.ToImmutableArray(),FaceOffsetDistance):IsDefeature?new DefeatureRecipe(geometry,ClosingFaces.ToImmutableArray()):new DraftRecipe(geometry,Programs.Select(p=>p.Value).ToImmutableArray());
         recipe.Validate();if(!IsOffset&&!FaceFeatureRecipes.HasCurrentSource(Snapshot,recipe))throw new CadValidationException(Strings.FaceReselectHint);return recipe;
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()

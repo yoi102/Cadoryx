@@ -288,7 +288,7 @@
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.DocumentResources}}">
-                            <UniformGrid Rows="2" Columns="9">
+                            <UniformGrid Rows="2" Columns="10">
                                 <Button  Command="{Binding ManageResourcesCommand}"
                                          ToolTip="{I18N {x:Static r:LangKeys.DocumentResources}}">
                                     <md:PackIcon Kind="DatabaseCogOutline"
@@ -304,6 +304,9 @@
                                 </Button>
                                 <Button Command="{Binding EditParametersCommand}" AutomationProperties.AutomationId="EditDocumentParameters" ToolTip="{I18N {x:Static r:LangKeys.DocumentParameters}}">
                                     <md:PackIcon Kind="FunctionVariant" Width="20" Height="20"/>
+                                </Button>
+                                <Button Command="{Binding ConfigurationsCommand}" AutomationProperties.AutomationId="Configurations" ToolTip="{I18N {x:Static r:LangKeys.Configurations}}">
+                                    <md:PackIcon Kind="TableLarge" Width="20" Height="20"/>
                                 </Button>
                                 <Button Command="{Binding EditDatumsCommand}" AutomationProperties.AutomationId="EditDatumPlanes" ToolTip="{I18N {x:Static r:LangKeys.DatumPlanes}}">
                                     <md:PackIcon Kind="AxisArrow" Width="20" Height="20"/>
@@ -326,6 +329,7 @@
                                 <Button Command="{Binding SolidOffsetCommand}" AutomationProperties.AutomationId="SolidOffset" ToolTip="{I18N {x:Static r:LangKeys.SolidOffset}}"><md:PackIcon Kind="ArrowExpandAll" Width="20" Height="20"/></Button>
                                 <Button Command="{Binding PlanarPushPullCommand}" AutomationProperties.AutomationId="PlanarPushPull" ToolTip="{I18N {x:Static r:LangKeys.FacePushPull}}"><md:PackIcon Kind="ArrowUpDown" Width="20" Height="20"/></Button>
                                 <Button Command="{Binding DefeatureCommand}" AutomationProperties.AutomationId="Defeature" ToolTip="{I18N {x:Static r:LangKeys.FaceDefeature}}"><md:PackIcon Kind="Eraser" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding OffsetFacesCommand}" AutomationProperties.AutomationId="OffsetFaces" ToolTip="{I18N {x:Static r:LangKeys.FaceOffset}}"><md:PackIcon Kind="ArrowExpandOutline" Width="20" Height="20"/></Button>
                                 <Button Command="{Binding ContourFilletCommand}" AutomationProperties.AutomationId="ContourFillet" ToolTip="{I18N {x:Static r:LangKeys.ContourFillet}}"><md:PackIcon Kind="VectorCurve" Width="20" Height="20"/></Button>
                                 <Button Command="{Binding ContourChamferCommand}" AutomationProperties.AutomationId="ContourChamfer" ToolTip="{I18N {x:Static r:LangKeys.ContourChamfer}}"><md:PackIcon Kind="AngleAcute" Width="20" Height="20"/></Button>
                                 <Button Command="{Binding LoftCommand}" AutomationProperties.AutomationId="Loft" ToolTip="{I18N {x:Static r:LangKeys.GuidedLoft}}"><md:PackIcon Kind="LayersOutline" Width="20" Height="20"/></Button>
@@ -345,7 +349,17 @@
                                                 Header="{I18N {x:Static r:LangKeys.SheetMetal}}">
                             <StackPanel>
                                 <Button Command="{Binding SheetMetalCommand}" AutomationProperties.AutomationId="SheetMetal" ToolTip="{I18N {x:Static r:LangKeys.SheetMetal}}"><md:PackIcon Kind="TrayFull" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold" AutomationProperties.AutomationId="SheetMetalUnfold" ToolTip="{I18N {x:Static r:LangKeys.SheetMetalUnfold}}"><md:PackIcon Kind="ArrowExpandAll" Width="20" Height="20"/></Button>
                             </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.Weldments}}">
+                            <UniformGrid Rows="2" Columns="2">
+                                <Button Command="{Binding WeldmentCommand}" CommandParameter="Member" AutomationProperties.AutomationId="WeldmentMember" ToolTip="{I18N {x:Static r:LangKeys.WeldmentMember}}"><md:PackIcon Kind="VectorPolyline" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding WeldmentCommand}" CommandParameter="FilletWeld" AutomationProperties.AutomationId="FilletWeld" ToolTip="{I18N {x:Static r:LangKeys.FilletWeld}}"><md:PackIcon Kind="Fire" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding WeldmentCommand}" CommandParameter="Sketch3D" AutomationProperties.AutomationId="Sketch3D" ToolTip="{I18N {x:Static r:LangKeys.Sketch3D}}"><md:PackIcon Kind="AxisArrow" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding WeldmentCommand}" CommandParameter="Pipe" AutomationProperties.AutomationId="Pipe" ToolTip="{I18N {x:Static r:LangKeys.Pipe}}"><md:PackIcon Kind="Pipe" Width="20" Height="20"/></Button>
+                            </UniformGrid>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.Mechanism}}">

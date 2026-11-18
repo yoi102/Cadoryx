@@ -74,6 +74,39 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
         }
         finally{foreach(var member in members)member?.Dispose();}
     }
+    /// <summary>
+    /// Offsets only the selected faces (BRepOffset per-face values, the rest stay at 0) so they move along their own normals; neighbours are
+    /// intersected with the moved faces. Works for any surface type. The volume must change in the authored direction.
+    /// </summary>
+    private GeometryResult EvaluateFaceOffset(FaceOffsetRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(shape,token);
+        using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,recipe.Faces);var members=shape.GetFaces();
+        try
+        {
+            using var offset=new global::OCCT.BRepOffset_MakeOffset();
+            offset.Initialize(shape,0,1e-7,global::OCCT.BRepOffset_Mode.BRepOffset_Skin,false,false,global::OCCT.GeomAbs_JoinType.GeomAbs_Intersection,false,false);
+            foreach(var selection in recipe.Faces)
+            {
+                using var face=global::OCCT.TKBRep.TopoDS_Face(ExactFaceMember(shape,members,selection.FullTopologyIndex));
+                offset.SetOffsetOnFace(face,recipe.Distance);
+            }
+            token.ThrowIfCancellationRequested();
+            using(var progress=new global::OCCT.Message_ProgressRange())offset.MakeOffsetShape(progress);
+            if(!offset.IsDone())throw new CadValidationException($"The faces cannot be offset by {recipe.Distance:0.###} mm here (OCCT offset error {offset.Error()}); try a smaller distance.");
+            using var raw=offset.Shape();
+            using var valid=CopyOffsetSolid(raw,token);
+            double before=AuthoringMeasure(shape,MassPropertyKind.Volume),after=AuthoringMeasure(valid,MassPropertyKind.Volume),epsilon=Math.Max(1e-6,before*1e-7);
+            if(recipe.Distance>0?after-before<=epsilon:before-after<=epsilon)
+                throw new CadValidationException("Face offset did not change material in its authored direction.");
+            using var stored=OcctGeometryBridge.StoreShape(valid,assets);
+            if(stored.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Face offset did not leave one solid.");
+            return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
+                [new("FACE.OFFSET",FormattableString.Invariant($"Moved {recipe.Faces.Length} faces by {recipe.Distance:0.###} mm; volume {before:0.###} → {after:0.###} mm³.")),
+                 new("HISTORY.UNSUPPORTED","Face offset topology history is not composed; reselect final topology explicitly.")]);
+        }
+        finally{foreach(var member in members)member?.Dispose();}
+    }
     private GeometryResult EvaluateDefeature(DefeatureRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var source=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(source,token);using var map=TopologySnapshot.Create(source);

@@ -174,8 +174,13 @@ internal static partial class CadModelAuthoring
                         from=oldFrom??throw new ArgumentException("FiniteSurface start requires fromFace and fromSurfaceBranch.");
                     }
                 }
+                var backwardTermination=EnumValue<ExtrusionTermination>(args,"backwardTermination",ExtrusionTermination.Distance);
+                var backwardLimit=ReadPlane(doc,part,args,"backwardLimit",(old?.Recipe as ExtrudeRecipe)?.Options?.BackwardLimit);
+                if((backwardTermination==ExtrusionTermination.Vertex)!=(backwardLimit is not null)||backwardLimit?.Id is not null)
+                    throw new ArgumentException("A backward Vertex termination requires an explicit backwardLimit point frame (no datum), and only then.");
                 var options=new ExtrusionOptions(EnumValue<ExtrusionSide>(args,"side",ExtrusionSide.Positive),Number(args,"backward",0),operation,input?.Result,
-                    termination,limit?.Frame,limit?.Id,limit?.Revision,face,face is null?null:doc.Features[face.FeatureId].Result,support,branch,from);
+                    termination,limit?.Frame,limit?.Id,limit?.Revision,face,face is null?null:doc.Features[face.FeatureId].Result,support,branch,from,
+                    backwardTermination,backwardLimit?.Frame);
                 var section=Section(doc,part,args.GetProperty("section"),(old?.Recipe as ExtrudeRecipe)?.Placement);source=section.Source;
                 recipe=new ExtrudeRecipe(section.Profile,Number(args,"distance",0),section.Placement,options);break;
             }
@@ -231,7 +236,7 @@ internal static partial class CadModelAuthoring
     }
     internal static string[] AuthorFields(string type)=>type switch
     {
-        "extrude"=>["section","distance","operation","side","backward","termination","input","limit","limitFace","supportFace","surfaceBranch","startReference","fromFace","fromSurfaceBranch"],
+        "extrude"=>["section","distance","operation","side","backward","termination","backwardTermination","backwardLimit","input","limit","limitFace","supportFace","surfaceBranch","startReference","fromFace","fromSurfaceBranch"],
         "revolve"=>["section","angle","axis"],"boolean"=>["operation","inputs"],
         "hole"=>["input","plane","position","diameter","through","depth","head","headDiameter","headDepth","headAngle","standard","thread"],
         "repetition" or "hole_pattern" or "extrusion_pattern"=>["input","layout"],

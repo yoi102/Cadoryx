@@ -194,6 +194,44 @@ public sealed class SurfaceEditTests
         }
     }
 
+    /// <summary>An open box (no lid) grows its four walls upward; the bottom, whose edges are all shared, keeps its size.</summary>
+    [Fact]
+    public async Task ExtendGrowsEveryFreeSideOfAMultiFaceSheet()
+    {
+        await using var f=new Fixture();var (top,rest)=Faces();top.Dispose();
+        using(var open=Sewn(rest))
+        {
+            var sheet=await f.Import(open,"Open box");
+            await f.Session.ExecuteAsync(new SurfaceEditCommand(SurfaceEditOperation.Extend,[sheet.Id],3,SurfaceEditRecipe.FreeBoundary,"Taller"));
+            var geometry=f.Session.Snapshot.Bodies.Values.Single().Geometry;
+            Assert.Equal(BodyKind.Sheet,geometry.Kind);
+            Assert.Equal(13,geometry.Bounds.Max.Z,4);Assert.Equal(0,geometry.Bounds.Min.Z,4);
+            Assert.Equal(0,geometry.Bounds.Min.X,4);Assert.Equal(10,geometry.Bounds.Max.X,4);
+            using var shape=OcctGeometryBridge.ReadShape(geometry,f.Assets);
+            Assert.Equal(1,NativeBrep.CountUnique(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL));
+            Assert.Equal(5,NativeBrep.CountUnique(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE));
+            Assert.Equal(100+4*10*13,shape.InspectProperties(MassPropertyKind.Area).Mass,4);
+            // The walls stay joined along their extended vertical edges: the only free edges are the four new rims.
+            using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+            Assert.Equal(4,Enumerable.Range(0,adjacency.Items.Count).Count(i=>adjacency.GetAncestorIndices(i).Length==1));
+        }
+        foreach(var face in rest)face.Dispose();
+        // A face with a hole would lose its trimming, so it is refused.
+        using(var box=Box())using(var maker=new global::OCCT.BRepPrimAPI_MakeCylinder(2,20))using(var cylinder=maker.Shape())
+        using(var at=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(5,5,-5)))using(var placed=cylinder.Transformed(at))using(var holed=box.Cut(placed))
+        {
+            var faces=holed.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+            try
+            {
+                var plate=await f.Import(faces.Single(x=>x.GetBoundingBox().Minimum.Z>9.999),"Plate");
+                var before=f.Session.Snapshot;
+                await Assert.ThrowsAsync<CadValidationException>(()=>f.Session.ExecuteAsync(new SurfaceEditCommand(SurfaceEditOperation.Extend,[plate.Id],1,SurfaceEditRecipe.FreeBoundary,"Bad")));
+                Assert.Same(before,f.Session.Snapshot);
+            }
+            finally{foreach(var face in faces)face.Dispose();}
+        }
+    }
+
     [Fact]
     public async Task RepairPreviewReportsAndCommitsOnlyOnConfirm()
     {
@@ -256,7 +294,61 @@ public sealed class SurfaceEditTests
         Assert.Throws<CadValidationException>(()=>new SurfaceEditRecipe(SurfaceEditOperation.Sew,[g],0,0).Validate());
         Assert.Throws<CadValidationException>(()=>new SurfaceEditRecipe(SurfaceEditOperation.Extend,[g],1,0).Validate());
         Assert.Throws<CadValidationException>(()=>new SurfaceEditRecipe(SurfaceEditOperation.Fill,[g],3,0).Validate());
+        Assert.Throws<CadValidationException>(()=>new SurfaceEditRecipe(SurfaceEditOperation.Extend,[g],1,17).Validate());
+        new SurfaceEditRecipe(SurfaceEditOperation.Extend,[g],1,SurfaceEditRecipe.FreeBoundary).Validate();
         new SurfaceEditRecipe(SurfaceEditOperation.Fill,[g],2,0).Validate();
         new SurfaceEditRecipe(SurfaceEditOperation.Repair,[g],0.01,0).Validate();
+    }
+
+    [Fact]
+    public async Task AControlPointMovesAlongTheNormalAndTheFaceFollows()
+    {
+        await using var f=new Fixture();var (top,rest)=Faces();
+        foreach(var face in rest)face.Dispose();
+        using(top)
+        {
+            var sheet=await f.Import(top,"Lid");
+            var command=new SurfaceEditCommand(SurfaceEditOperation.Deform,[sheet.Id],3,0,"Raised");
+            await f.Session.ExecuteAsync(command);
+            var g=f.Session.Snapshot.Bodies.Values.Single().Geometry;
+            Assert.Equal(BodyKind.Sheet,g.Kind);Assert.Equal(13,g.Bounds.Max.Z,4);Assert.Equal(10,g.Bounds.Min.Z,4);
+            Assert.Contains(command.Diagnostics,d=>d.Code=="SURFACE.DEFORM");
+            var raised=f.Session.Snapshot.Bodies.Values.Single();var before=f.Session.Snapshot;
+            await Assert.ThrowsAsync<CadValidationException>(()=>f.Session.ExecuteAsync(new SurfaceEditCommand(SurfaceEditOperation.Deform,[raised.Id],1,99,"Bad")));
+            Assert.Same(before,f.Session.Snapshot);
+        }
+        Assert.Throws<CadValidationException>(()=>new SurfaceEditRecipe(SurfaceEditOperation.Deform,[f.Session.Snapshot.Bodies.Values.Single().Geometry],0,0).Validate());
+    }
+
+    [Fact]
+    public async Task ContinuityAnalysisClassifiesSharedEdges()
+    {
+        await using var f=new Fixture();
+        using(var box=Box())
+        {
+            var solid=await f.Import(box,"Box");
+            var command=new SurfaceEditCommand(SurfaceEditOperation.Analyze,[solid.Id],0,0,"Analysis");
+            using var edit=await command.PrepareAsync(new(f.Session.Snapshot,f.Session.Generation,f.Assets,f.Kernel),CancellationToken.None);
+            Assert.Contains("0 G2, 0 G1, 12 G0 only, 0 open; 0 free edges",command.Diagnostics.Single(d=>d.Code=="SURFACE.CONTINUITY").Message);
+        }
+        // A folded tray joins its flat faces to the bends tangentially: those edges are G1 (the curvature jumps from 0 to 1/R).
+        var tray=new SheetMetalRecipe([new(0,0),new(100,0),new(100,60),new(0,60)],2,1,0.44,[new(0,20),new(2,20)],RigidTransform3d.Identity);
+        await f.Session.ExecuteAsync(new AddBodyCommand(tray,"Tray"));
+        var trayBody=f.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Tray");
+        var analysis=new SurfaceEditCommand(SurfaceEditOperation.Analyze,[trayBody.Id],0,0,"Tray analysis");
+        using(await analysis.PrepareAsync(new(f.Session.Snapshot,f.Session.Generation,f.Assets,f.Kernel),CancellationToken.None))
+        {
+            var message=analysis.Diagnostics.Single(d=>d.Code=="SURFACE.CONTINUITY").Message;
+            Assert.Contains("8 G1",message);Assert.Contains("0 open",message);
+        }
+        var vm=new CadDocumentViewModel(f.Session,f.Kernel,new CadMessageLog());
+        try
+        {
+            await using var editor=new SurfaceEditorViewModel(vm,f.Kernel,SurfaceEditOperation.Analyze);
+            editor.SelectedBody=editor.Bodies.Single(b=>b.Body==trayBody.Id);
+            await editor.PreviewCommand.ExecuteAsync(null);
+            Assert.Contains("G1",editor.Report);Assert.False(editor.CanConfirm);
+        }
+        finally{await vm.StopToolsAsync();vm.Detach();}
     }
 }

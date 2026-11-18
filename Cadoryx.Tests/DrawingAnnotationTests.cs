@@ -20,14 +20,14 @@ public sealed partial class DrawingAnnotationTests
     {
         var packed=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);
         return MessagePackSerializer.Serialize(packed with{Templates=null,Sheets=packed.Sheets.Select(s=>s with
-            {Datums=null,Frames=null,Balloons=null,PartsTable=null,HoleTables=null,
+            {Datums=null,Frames=null,Balloons=null,PartsTable=null,HoleTables=null,WeldSymbols=null,
                 Template=s.Template is {} t?t with{Fields=null,Notes=null,Zones=null}:null}).ToArray()});
     });
     private sealed class Fixture : IAsyncDisposable
     {
         internal MemoryAssetStore Assets {get;}=new();internal OcctGeometryKernel Kernel {get;}=new();
         internal CadDocumentSession Session {get;}
-        internal Guid Sheet {get;private set;}internal Guid View {get;private set;}
+        internal Guid Sheet {get;set;}internal Guid View {get;set;}
         internal Fixture(){Session=new(DocumentSnapshot.Create("Annotations"),Assets,Kernel,new InlineSessionDispatcher());}
         internal async Task Init(bool cylinder=false,bool freeform=false)
         {

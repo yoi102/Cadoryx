@@ -7,13 +7,17 @@ public enum ExtrusionSide { Positive=0, Negative=1, Symmetric=2, TwoSides=3 }
 public enum ExtrusionTermination { Distance=0, Through=1, Plane=2, PlanarFace=3, FiniteSurface=4, Next=5, Vertex=6 }
 public enum ExtrusionOperation { NewBody=0, Fuse=1, Cut=2 }
 public enum ExtrusionSurfaceBranch { Near=0, Far=1 }
-/// <summary>Additional extrusion semantics. A symmetric Distance is total thickness; TwoSides uses Distance forward and Backward behind.</summary>
+/// <summary>Additional extrusion semantics. A symmetric Distance is total thickness; TwoSides uses Distance forward and Backward behind;
+/// each side of a TwoSides extrusion may instead stop up to next (Fuse/Cut) or up to a vertex (<see cref="LimitPlane"/> forward,
+/// <see cref="BackwardLimit"/> behind), in which case its distance is 0.</summary>
 public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,double Backward=0,
     ExtrusionOperation Operation=ExtrusionOperation.NewBody,GeometryAssetRef? Source=null,
     ExtrusionTermination Termination=ExtrusionTermination.Distance,RigidTransform3d? LimitPlane=null,
     Guid? Datum=null,Guid? DatumRevision=null,ExactTopologySelection? LimitFace=null,GeometryAssetRef? LimitGeometry=null,
     ExactTopologySelection? SupportFace=null,ExtrusionSurfaceBranch? SurfaceBranch=null,
-    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] FiniteSurfaceReference? FromSurface=null)
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] FiniteSurfaceReference? FromSurface=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] ExtrusionTermination BackwardTermination=ExtrusionTermination.Distance,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] RigidTransform3d? BackwardLimit=null)
 {
     public IEnumerable<GeometryAssetRef> AssetInputs
     {get{if(Source is {} source)yield return source;if(LimitGeometry is {} limit)yield return limit;if(FromSurface is {} fromSurface)yield return fromSurface.Geometry;}}
@@ -24,8 +28,8 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
         new(fromSurface,new(untilFace,untilGeometry,untilBranch)):null;
     public void Validate(double distance)
     {
-        CadGuard.Finite(Backward,distance);Source?.Validate();LimitGeometry?.Validate();LimitFace?.Validate();LimitPlane?.Validate();SupportFace?.Validate();FromSurface?.Validate();
-        if(!Enum.IsDefined(Side)||!Enum.IsDefined(Operation)||!Enum.IsDefined(Termination)||
+        CadGuard.Finite(Backward,distance);Source?.Validate();LimitGeometry?.Validate();LimitFace?.Validate();LimitPlane?.Validate();BackwardLimit?.Validate();SupportFace?.Validate();FromSurface?.Validate();
+        if(!Enum.IsDefined(Side)||!Enum.IsDefined(Operation)||!Enum.IsDefined(Termination)||!Enum.IsDefined(BackwardTermination)||
             (Operation==ExtrusionOperation.NewBody)!=(Source is null)||
             (Termination is ExtrusionTermination.Plane or ExtrusionTermination.Vertex)!=(LimitPlane is not null)||
             (Termination is ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface)!=(LimitFace is not null)||
@@ -39,9 +43,14 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
             Termination!=ExtrusionTermination.Distance&&distance!=0||
             Termination==ExtrusionTermination.Through&&Operation!=ExtrusionOperation.Cut||
             Termination==ExtrusionTermination.Next&&Operation==ExtrusionOperation.NewBody||
-            Side==ExtrusionSide.TwoSides&&(Termination!=ExtrusionTermination.Distance||Backward<=1e-6||Backward>1_000_000)||
-            Side!=ExtrusionSide.TwoSides&&Backward!=0||
-            Termination is ExtrusionTermination.Plane or ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface or ExtrusionTermination.Next or ExtrusionTermination.Vertex&&Side is not (ExtrusionSide.Positive or ExtrusionSide.Negative))
+            Side==ExtrusionSide.TwoSides&&(Termination is not (ExtrusionTermination.Distance or ExtrusionTermination.Next or ExtrusionTermination.Vertex)||
+                BackwardTermination is not (ExtrusionTermination.Distance or ExtrusionTermination.Next or ExtrusionTermination.Vertex)||
+                (BackwardTermination==ExtrusionTermination.Distance?Backward<=1e-6||Backward>1_000_000:Backward!=0))||
+            Side!=ExtrusionSide.TwoSides&&(Backward!=0||BackwardTermination!=ExtrusionTermination.Distance)||
+            (BackwardTermination==ExtrusionTermination.Vertex)!=(BackwardLimit is not null)||
+            BackwardTermination==ExtrusionTermination.Next&&Operation==ExtrusionOperation.NewBody||
+            Termination is ExtrusionTermination.Plane or ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface&&Side is not (ExtrusionSide.Positive or ExtrusionSide.Negative)||
+            Termination is ExtrusionTermination.Next or ExtrusionTermination.Vertex&&Side is ExtrusionSide.Symmetric)
             throw new CadValidationException("Invalid extrusion direction, operation, termination or reference payload.");
         if(FromSurface is not null)
         {

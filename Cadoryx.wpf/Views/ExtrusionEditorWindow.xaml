@@ -1,7 +1,9 @@
 <mah:MetroWindow x:Class="Cadoryx.wpf.Views.ExtrusionEditorWindow"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang" xmlns:db="clr-namespace:Cadoryx.Db;assembly=Cadoryx.Db"
+ d:DataContext="{d:DesignInstance Type=vm:ExtrusionEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.ExtrusionAdvanced}}"
  Width="760" Height="850" MinWidth="620" MinHeight="450" WindowStartupLocation="CenterOwner">
  <DockPanel Margin="18">
@@ -33,6 +35,7 @@
      <StackPanel Margin="0,0,0,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionTermination}}"/><ComboBox x:Name="TerminationPicker" ItemsSource="{Binding Terminations}" SelectedValue="{Binding Termination}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
      <StackPanel Margin="0,0,12,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionDistance}}"/><mah:NumericUpDown x:Name="DistanceInput" Value="{Binding Distance}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetDistance}" Margin="0,4,0,0"/></StackPanel>
      <StackPanel Margin="0,0,0,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionBackward}}"/><mah:NumericUpDown x:Name="BackwardInput" Value="{Binding Backward}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetBackward}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,12" IsEnabled="{Binding IsTwoSided}"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionBackwardTermination}}"/><ComboBox x:Name="BackwardTerminationPicker" ItemsSource="{Binding BackwardTerminations}" SelectedValue="{Binding BackwardTermination}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
     </UniformGrid>
     <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionStartFrame}}" Margin="0,0,0,4"/>
     <UniformGrid Columns="3" IsEnabled="{Binding CanSetStart}">
@@ -63,6 +66,15 @@
      <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)"/><mah:NumericUpDown x:Name="VertexXInput" Value="{Binding LimitX}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)"/><mah:NumericUpDown Value="{Binding LimitY}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)"/><mah:NumericUpDown x:Name="VertexZInput" Value="{Binding LimitZ}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+    </UniformGrid>
+    </StackPanel>
+    <StackPanel>
+     <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding CanSetBackwardVertex}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionBackwardVertexPoint}}"/>
+    <UniformGrid Columns="3" Margin="0,4,0,0">
+     <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)"/><mah:NumericUpDown Value="{Binding BackwardX}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+     <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)"/><mah:NumericUpDown Value="{Binding BackwardY}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+     <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)"/><mah:NumericUpDown x:Name="BackwardVertexZInput" Value="{Binding BackwardZ}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
     </UniformGrid>
     </StackPanel>
     <StackPanel Margin="0,4,0,12">

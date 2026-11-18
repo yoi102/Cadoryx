@@ -11,21 +11,29 @@ public static class DrawingAnnotationCommands
         new PutAnnotationCommand(sheet,value,replace);
     public static ICadDocumentCommand PutBalloon(Guid sheet,DrawingAssemblyBalloon value,bool replace=false)=>
         new PutAnnotationCommand(sheet,value,replace);
+    /// <summary>Attaches an ISO 2553 fillet weld symbol to a weld bead; the leg is read from the weld feature.</summary>
+    public static ICadDocumentCommand PutWeldSymbol(Guid sheet,DrawingWeldSymbol value,bool replace=false)=>
+        new PutAnnotationCommand(sheet,value,replace);
+    /// <summary>The weld leg of the bead a reference lands on, or an error when it is not a fillet weld.</summary>
+    internal static double WeldLeg(DocumentSnapshot document,DrawingTopologyReference source)=>
+        document.Bodies.TryGetValue(source.BodyId,out var body)&&body.Producer is {} producer&&document.Features.TryGetValue(producer,out var feature)&&
+        feature.Recipe is FilletWeldRecipe weld?weld.Leg:throw new CadValidationException("Attach weld symbols to a fillet weld bead.");
     public static ICadDocumentCommand Delete(Guid sheetId,Guid id)=>new EditDocumentCommand("Delete manufacturing annotation",document=>
     {
         var sheet=document.DrawingSheets[sheetId];
         if(sheet.ControlFrames.Any(f=>f.ReferencedDatumIds.Contains(id)))throw new CadValidationException("Delete dependent control frames before deleting their datum.");
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with
-        {DatumSymbols=[..sheet.DatumSymbols.Where(d=>d.Id!=id)],ControlFrames=[..sheet.ControlFrames.Where(f=>f.Id!=id)],Balloons=[..sheet.Balloons.Where(b=>b.Id!=id)]})};
+        {DatumSymbols=[..sheet.DatumSymbols.Where(d=>d.Id!=id)],ControlFrames=[..sheet.ControlFrames.Where(f=>f.Id!=id)],Balloons=[..sheet.Balloons.Where(b=>b.Id!=id)],WeldSymbols=[..sheet.WeldSymbols.Where(w=>w.Id!=id)]})};
     });
     public static ICadDocumentCommand Move(Guid sheetId,Guid id,Point2d position)=>new EditDocumentCommand("Move manufacturing annotation",document=>
     {
         var sheet=document.DrawingSheets[sheetId];
-        if(!sheet.DatumSymbols.Any(d=>d.Id==id)&&!sheet.ControlFrames.Any(f=>f.Id==id)&&!sheet.Balloons.Any(b=>b.Id==id))
+        if(!sheet.DatumSymbols.Any(d=>d.Id==id)&&!sheet.ControlFrames.Any(f=>f.Id==id)&&!sheet.Balloons.Any(b=>b.Id==id)&&!sheet.WeldSymbols.Any(w=>w.Id==id))
             throw new CadValidationException("Manufacturing annotation is missing.");
         var next=sheet with{DatumSymbols=[..sheet.DatumSymbols.Select(d=>d.Id==id?d with{PositionMm=position}:d)],
             ControlFrames=[..sheet.ControlFrames.Select(f=>f.Id==id?f with{PositionMm=position}:f)],
-            Balloons=[..sheet.Balloons.Select(b=>b.Id==id?b with{PositionMm=position}:b)]};next.Validate(document.Id);
+            Balloons=[..sheet.Balloons.Select(b=>b.Id==id?b with{PositionMm=position}:b)],
+            WeldSymbols=[..sheet.WeldSymbols.Select(w=>w.Id==id?w with{PositionMm=position}:w)]};next.Validate(document.Id);
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)};
     });
     public static ICadDocumentCommand RenameDatum(Guid sheetId,Guid id,string name)=>new EditDocumentCommand("Rename drawing datum",document=>
@@ -84,10 +92,10 @@ public static class DrawingAnnotationCommands
             var (id,owner,reference)=value switch
             {
                 DrawingDatumSymbol d=>(d.Id,d.ViewId,d.Source),DrawingFeatureControlFrame f=>(f.Id,f.ViewId,f.Source),
-                DrawingAssemblyBalloon b=>(b.Id,b.ViewId,b.Source),_=>throw new NotSupportedException()
+                DrawingAssemblyBalloon b=>(b.Id,b.ViewId,b.Source),DrawingWeldSymbol w=>(w.Id,w.ViewId,w.Source),_=>throw new NotSupportedException()
             };
             bool exists=value switch{DrawingDatumSymbol=>sheet.DatumSymbols.Any(d=>d.Id==id),
-                DrawingFeatureControlFrame=>sheet.ControlFrames.Any(f=>f.Id==id),_=>sheet.Balloons.Any(b=>b.Id==id)};
+                DrawingFeatureControlFrame=>sheet.ControlFrames.Any(f=>f.Id==id),DrawingWeldSymbol=>sheet.WeldSymbols.Any(w=>w.Id==id),_=>sheet.Balloons.Any(b=>b.Id==id)};
             if(exists!=replace)throw new CadValidationException("Annotation identity does not match the requested edit.");
             var view=sheet.Views.SingleOrDefault(v=>v.Id==owner)??throw new CadValidationException("Annotation drawing view is missing.");
             await VerifyAsync(context,view,reference,token).ConfigureAwait(false);
@@ -114,6 +122,7 @@ public static class DrawingAnnotationCommands
                 DrawingDatumSymbol d=>sheet with{DatumSymbols=replace?sheet.DatumSymbols.SetItem(sheet.DatumSymbols.FindIndex(x=>x.Id==id),d with{StaleReason=null}):sheet.DatumSymbols.Add(d with{StaleReason=null})},
                 DrawingFeatureControlFrame f=>sheet with{ControlFrames=replace?sheet.ControlFrames.SetItem(sheet.ControlFrames.FindIndex(x=>x.Id==id),f with{StaleReason=null}):sheet.ControlFrames.Add(f with{StaleReason=null})},
                 DrawingAssemblyBalloon b=>sheet with{Balloons=replace?sheet.Balloons.SetItem(sheet.Balloons.FindIndex(x=>x.Id==id),Balloon(b)):sheet.Balloons.Add(Balloon(b))},
+                DrawingWeldSymbol w=>sheet with{WeldSymbols=replace?sheet.WeldSymbols.SetItem(sheet.WeldSymbols.FindIndex(x=>x.Id==id),Weld(w)):sheet.WeldSymbols.Add(Weld(w))},
                 _=>throw new NotSupportedException()
             };
             if(verified is DrawingDatumSymbol changed&&replace)
@@ -129,6 +138,7 @@ public static class DrawingAnnotationCommands
                 throw new CadValidationException("Reselect stale datum symbols before using them in a control frame.");
             token.ThrowIfCancellationRequested();
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)}).WithNewState());
+            DrawingWeldSymbol Weld(DrawingWeldSymbol w)=>w with{StaleReason=null,LegMm=WeldLeg(document,w.Source)};
             DrawingAssemblyBalloon Balloon(DrawingAssemblyBalloon b)=>b with{StaleReason=null,
                 Quantity=DrawingAssemblyParts.Quantity(document,sheet,b.Source.DefinitionId),PartName=document.Definitions[b.Source.DefinitionId].Name};
         }

@@ -13,6 +13,8 @@ internal static partial class MessagePackSections
     {value.Validate();return new("planar-push-pull",[],null,[G(value.Source)],[],0,FaceEdit:new([PackExact(value.Face)],value.Distance,[value.OutwardNormal.X,value.OutwardNormal.Y,value.OutwardNormal.Z]));}
     private static PackRecipe PackFaceEditRecipe(DefeatureRecipe value)
     {value.Validate();return new("defeature",[],null,[G(value.Source)],[],0,FaceEdit:new(value.Faces.Select(PackExact).ToArray()));}
+    private static PackRecipe PackFaceEditRecipe(FaceOffsetRecipe value)
+    {value.Validate();return new("face-offset",[],null,[G(value.Source)],[],0,FaceEdit:new(value.Faces.Select(PackExact).ToArray(),value.Distance));}
     private static GeometryRecipe ReadFaceEditRecipe(PackRecipe value)
     {
         if(value.Numbers is not {Length:0}||value.Placement is not null||value.Sources is not {Length:1}||value.Profile is not {Length:0}||value.Operation!=0||
@@ -26,6 +28,8 @@ internal static partial class MessagePackSections
             recipe=new PlanarPushPullRecipe(G(value.Sources[0]),UnpackExact(faces[0]),distance,new(normal[0],normal[1],normal[2]));
         else if(value.Kind=="defeature"&&edit.Distance is null&&edit.Normal is null)
             recipe=new DefeatureRecipe(G(value.Sources[0]),faces.Select(UnpackExact).ToImmutableArray());
+        else if(value.Kind=="face-offset"&&edit.Distance is {} offset&&edit.Normal is null)
+            recipe=new FaceOffsetRecipe(G(value.Sources[0]),faces.Select(UnpackExact).ToImmutableArray(),offset);
         else throw new InvalidDataException("Invalid face-edit family payload.");
         recipe.Validate();return recipe;
     }

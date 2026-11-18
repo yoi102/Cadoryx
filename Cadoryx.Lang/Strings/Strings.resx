@@ -3467,7 +3467,7 @@
   <data name="SurfaceRepair" xml:space="preserve"><value>Repair geometry</value></data>
   <data name="SurfaceSewHint" xml:space="preserve"><value>Tick the sheets to sew. Make solid requires one closed shell without free edges.</value></data>
   <data name="SurfaceTrimHint" xml:space="preserve"><value>Choose the sheet and a solid or sheet tool. A solid keeps the part outside or inside it; a sheet keeps the side its normal points to, or the other side.</value></data>
-  <data name="SurfaceExtendHint" xml:space="preserve"><value>Choose a single-face sheet and the sides to extend.</value></data>
+  <data name="SurfaceExtendHint" xml:space="preserve"><value>Choose a sheet: pick the sides of a single face, or extend every free side of a multi-face sheet (faces must be untrimmed).</value></data>
   <data name="SurfaceFillHint" xml:space="preserve"><value>Choose an open sheet; boundary 0 is its largest closed free boundary.</value></data>
   <data name="SurfaceRepairHint" xml:space="preserve"><value>Preview reports validity and topology changes before anything is committed.</value></data>
   <data name="SurfaceBodies" xml:space="preserve"><value>Bodies</value></data>
@@ -3484,8 +3484,8 @@
   <data name="SheetMetalFlat" xml:space="preserve"><value>Flat pattern</value></data>
   <data name="SheetMetalUp" xml:space="preserve"><value>Up</value></data>
   <data name="SheetMetalDown" xml:space="preserve"><value>Down</value></data>
-  <data name="SheetMetalHint" xml:space="preserve"><value>Outline points are x,y pairs separated by semicolons; edge N runs from point N to point N+1.</value></data>
-  <data name="SheetMetalOutline" xml:space="preserve"><value>Base outline (x,y; …)</value></data>
+  <data name="SheetMetalHint" xml:space="preserve"><value>Outline points are x,y pairs separated by semicolons; add a third value x,y,b to make the edge to the next point an arc (b = bulge, tan of a quarter of the arc angle, positive counter-clockwise). Edge N runs from point N to point N+1.</value></data>
+  <data name="SheetMetalOutline" xml:space="preserve"><value>Base outline (x,y[,b]; …)</value></data>
   <data name="SheetMetalThickness" xml:space="preserve"><value>Thickness (mm)</value></data>
   <data name="SheetMetalBendRadius" xml:space="preserve"><value>Inner bend radius (mm)</value></data>
   <data name="SheetMetalFlanges" xml:space="preserve"><value>Edge flanges</value></data>
@@ -3556,4 +3556,85 @@
   <data name="SurfaceContinuityG2" xml:space="preserve"><value>G2 (curvature)</value></data>
   <data name="SheetMetalStartInset" xml:space="preserve"><value>Start inset</value></data>
   <data name="SheetMetalEndInset" xml:space="preserve"><value>End inset</value></data>
+  <data name="ExtrusionBackwardTermination" xml:space="preserve"><value>Backward termination</value></data>
+  <data name="ExtrusionBackwardVertexPoint" xml:space="preserve"><value>Backward vertex point (part coordinates)</value></data>
+  <data name="SurfaceExtendFreeBoundary" xml:space="preserve"><value>All free sides (multi-face sheets)</value></data>
+  <data name="SheetMetalCutouts" xml:space="preserve"><value>Base cut-outs (x,y; x,y; … polygons or x,y,r circles, separated by |)</value></data>
+  <data name="SheetMetalCutoutError" xml:space="preserve"><value>Write each cut-out as x,y; x,y; … or as a circle x,y,r, separated by |.</value></data>
+  <data name="SheetMetalCloseCorners" xml:space="preserve"><value>Close 90° corners (walls meet; relief at the bends)</value></data>
+  <data name="SheetMetalUnfold" xml:space="preserve"><value>Unfold sheet-metal body</value></data>
+  <data name="SurfaceUnfoldHint" xml:space="preserve"><value>Choose a uniform-thickness solid of planar faces joined by cylindrical bends (for example an imported part); face 0 is its largest planar face and stays in place.</value></data>
+  <data name="SheetMetalKFactor" xml:space="preserve"><value>K-factor</value></data>
+  <data name="SheetMetalFixedFace" xml:space="preserve"><value>Fixed face (0 = largest planar face)</value></data>
+  <data name="Weldments" xml:space="preserve"><value>Weldments</value></data>
+  <data name="WeldmentMember" xml:space="preserve"><value>Structural member</value></data>
+  <data name="FilletWeld" xml:space="preserve"><value>Fillet weld</value></data>
+  <data name="WeldmentMode" xml:space="preserve"><value>Create</value></data>
+  <data name="WeldmentProfile" xml:space="preserve"><value>Section</value></data>
+  <data name="WeldmentWidth" xml:space="preserve"><value>Width / diameter (mm)</value></data>
+  <data name="WeldmentHeight" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="WeldmentWall" xml:space="preserve"><value>Wall thickness (mm)</value></data>
+  <data name="WeldmentPath" xml:space="preserve"><value>Path (x,y,z; …)</value></data>
+  <data name="WeldmentClosed" xml:space="preserve"><value>Closed path (frame)</value></data>
+  <data name="WeldmentHint" xml:space="preserve"><value>Path points are x,y,z separated by semicolons; corners are mitred.</value></data>
+  <data name="WeldmentPathError" xml:space="preserve"><value>Write the path as x,y,z points separated by semicolons.</value></data>
+  <data name="WeldmentRectangularTube" xml:space="preserve"><value>Rectangular tube</value></data>
+  <data name="WeldmentRoundTube" xml:space="preserve"><value>Round tube</value></data>
+  <data name="WeldmentAngle" xml:space="preserve"><value>Angle</value></data>
+  <data name="WeldmentChannel" xml:space="preserve"><value>Channel</value></data>
+  <data name="WeldmentIBeam" xml:space="preserve"><value>I-beam</value></data>
+  <data name="WeldmentFlatBar" xml:space="preserve"><value>Flat bar</value></data>
+  <data name="WeldmentRoundBar" xml:space="preserve"><value>Round bar</value></data>
+  <data name="WeldmentMemberReport" xml:space="preserve"><value>{0} pieces, centre-line length {1:0.###} mm, section {2:0.###} mm².</value></data>
+  <data name="WeldmentPreview" xml:space="preserve"><value>Preview ready: {0:0.###} mm³.</value></data>
+  <data name="FilletWeldHint" xml:space="preserve"><value>Choose two touching solids; a bead is laid in every open corner along their straight contact edges.</value></data>
+  <data name="FilletWeldBodies" xml:space="preserve"><value>Bodies to weld</value></data>
+  <data name="FilletWeldLeg" xml:space="preserve"><value>Leg length z (mm)</value></data>
+  <data name="FilletWeldChooseBodies" xml:space="preserve"><value>Choose the two bodies to weld.</value></data>
+  <data name="Configurations" xml:space="preserve"><value>Configurations (part family)</value></data>
+  <data name="ConfigurationValues" xml:space="preserve"><value>Parameter values</value></data>
+  <data name="ConfigurationExpression" xml:space="preserve"><value>Expression (empty = keep)</value></data>
+  <data name="ConfigurationAdd" xml:space="preserve"><value>Add from current</value></data>
+  <data name="ConfigurationSave" xml:space="preserve"><value>Save table</value></data>
+  <data name="ConfigurationActivate" xml:space="preserve"><value>Activate</value></data>
+  <data name="ConfigurationExport" xml:space="preserve"><value>Export family</value></data>
+  <data name="ConfigurationHint" xml:space="preserve"><value>Each row is a configuration; empty values keep the parameter's current expression.</value></data>
+  <data name="ConfigurationNeedsParameters" xml:space="preserve"><value>Add document parameters first; configurations set their values.</value></data>
+  <data name="ConfigurationDefaultName" xml:space="preserve"><value>Configuration {0}</value></data>
+  <data name="ConfigurationSaved" xml:space="preserve"><value>Configuration table saved.</value></data>
+  <data name="ConfigurationActivated" xml:space="preserve"><value>{0} is active.</value></data>
+  <data name="ConfigurationStale" xml:space="preserve"><value>Configuration {0} leaves features that cannot be recomputed.</value></data>
+  <data name="ConfigurationExported" xml:space="preserve"><value>{0} family documents written to {1}.</value></data>
+  <data name="Sketch3D" xml:space="preserve"><value>3D sketch</value></data>
+  <data name="Pipe" xml:space="preserve"><value>Pipe</value></data>
+  <data name="Sketch3DPolyline" xml:space="preserve"><value>Lines (with bends)</value></data>
+  <data name="Sketch3DSpline" xml:space="preserve"><value>Spline through points</value></data>
+  <data name="Sketch3DCurve" xml:space="preserve"><value>Curve</value></data>
+  <data name="Sketch3DBendRadius" xml:space="preserve"><value>Bend radius (mm, 0 = sharp corners)</value></data>
+  <data name="Sketch3DHint" xml:space="preserve"><value>Points are x,y,z separated by semicolons; lines get tangent bends of the bend radius at their corners.</value></data>
+  <data name="Sketch3DReport" xml:space="preserve"><value>{0} points, length {1:0.###} mm.</value></data>
+  <data name="Sketch3DSplineReport" xml:space="preserve"><value>Spline through {0} points.</value></data>
+  <data name="PipeHint" xml:space="preserve"><value>Choose a 3D sketch or other wire path with bends (tangent-continuous).</value></data>
+  <data name="PipeChoosePath" xml:space="preserve"><value>Choose the wire path for the pipe.</value></data>
+  <data name="PipePath" xml:space="preserve"><value>Path</value></data>
+  <data name="PipeDiameter" xml:space="preserve"><value>Outer diameter (mm)</value></data>
+  <data name="PipeWall" xml:space="preserve"><value>Wall (mm, 0 = solid rod)</value></data>
+  <data name="ConfigurationExportFolder" xml:space="preserve"><value>Choose the folder for the family documents</value></data>
+  <data name="ConfigurationExportCancelled" xml:space="preserve"><value>Export cancelled.</value></data>
+  <data name="WeldmentRotation" xml:space="preserve"><value>Section rotation about the member axis (°)</value></data>
+  <data name="Sketch3DConstraints" xml:space="preserve"><value>Constraints (fix P; length S L; x/y/z S; angle S T deg; perp S T; parallel S T; coincident P Q)</value></data>
+  <data name="Sketch3DConstraintError" xml:space="preserve"><value>Cannot read constraint "{0}"; use fix P, length S L, x S, y S, z S, angle S T deg, perp S T, parallel S T or coincident P Q.</value></data>
+  <data name="Sketch3DFullyConstrained" xml:space="preserve"><value>Fully constrained.</value></data>
+  <data name="Sketch3DFreeDegrees" xml:space="preserve"><value>{0} degrees of freedom remain.</value></data>
+  <data name="DrawingWeldSymbol" xml:space="preserve"><value>Weld symbol</value></data>
+  <data name="DrawingWeldAllAround" xml:space="preserve"><value>Weld all around</value></data>
+  <data name="SurfaceDeform" xml:space="preserve"><value>Move control point</value></data>
+  <data name="SurfaceAnalyze" xml:space="preserve"><value>Continuity analysis</value></data>
+  <data name="SurfaceDeformHint" xml:space="preserve"><value>Choose a single untrimmed face; control point N (row by row) moves the distance along the surface normal and the face follows smoothly.</value></data>
+  <data name="SurfaceAnalyzeHint" xml:space="preserve"><value>Preview reports the G0 gap, G1 angle and curvature jump across every shared edge; nothing is changed.</value></data>
+  <data name="SurfaceDeformPole" xml:space="preserve"><value>Control point (row-major index)</value></data>
+  <data name="SurfaceDeformDistance" xml:space="preserve"><value>Distance along the normal (mm)</value></data>
+  <data name="FaceOffset" xml:space="preserve"><value>Offset faces</value></data>
+  <data name="FaceOffsetHint" xml:space="preserve"><value>Pick one or more faces of any type (planes, cylinders, cones, B-splines); they move along their normals by the distance, positive adding material.</value></data>
+  <data name="FaceOffsetDistance" xml:space="preserve"><value>Offset distance (mm, positive adds material)</value></data>
 </root>

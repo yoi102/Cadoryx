@@ -118,6 +118,17 @@ internal static class DrawingAnnotationLayout
             labels.Add(new(new(p.X-number.Length*.85,p.Y+1),number,2.8));
             if(balloon.StaleReason is not null)labels.Add(new(new(p.X-4,p.Y-5),"[STALE]",2));
         }
+        foreach(var weld in sheet.WeldSymbols)
+        {
+            // Arrow line from the bead to the knee, then a 24 mm reference line with the fillet triangle standing on it (ISO 2553).
+            var knee=weld.PositionMm;double end=knee.X+24,mid=knee.X+12;
+            Leader(weld.ViewId,weld.Source,knee);Line(knee.X,knee.Y,end,knee.Y,.25);
+            Line(mid-2.5,knee.Y,mid,knee.Y-3.5);Line(mid,knee.Y-3.5,mid,knee.Y);
+            labels.Add(new(new(mid-3-weld.ThroatText.Length*1.6,knee.Y-1),weld.ThroatText,2.6));
+            labels.Add(new(new(mid+1.5,knee.Y-1),weld.LegText,2.6));
+            if(weld.AllAround)Circle(knee.X,knee.Y,1.5);
+            if(weld.StaleReason is not null)labels.Add(new(new(knee.X,knee.Y+4),"[STALE]",2));
+        }
         if(sheet.PartsTablePositionMm is {} table)
         {
             string Caption(string en,string zh,string ja)=>sheet.Template?.Language switch

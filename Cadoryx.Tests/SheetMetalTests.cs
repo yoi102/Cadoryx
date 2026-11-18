@@ -173,4 +173,132 @@ public sealed class SheetMetalTests
         }
         finally{await vm.StopToolsAsync();vm.Detach();}
     }
+
+    private static readonly ImmutableArray<Point2d> Window=[new(40,20),new(60,20),new(60,40),new(40,40)];
+
+    [Fact]
+    public async Task CutoutsGoThroughTheBaseFoldedAndFlat()
+    {
+        var recipe=Tray() with{Cutouts=[Window],RoundCutouts=[new(new(20,30),5)]};
+        double bends=320*(20*2+Math.PI/4*(3*3-1*1));
+        Assert.Equal(6000-400-25*Math.PI,recipe.BaseArea,9);
+        var g=await Evaluate(recipe);
+        Assert.Equal(BodyKind.Solid,g.Kind);
+        Assert.Equal((6000-400-25*Math.PI)*2+bends,g.VolumeMm3,3);
+        var flat=await Evaluate(recipe with{Flat=true});
+        Assert.Equal(2*(recipe with{Flat=true}).FlatArea,flat.VolumeMm3,3);
+        // A cut-out has to stay inside the outline.
+        Assert.Throws<CadValidationException>(()=>(recipe with{Cutouts=[[new(90,20),new(110,20),new(110,40),new(90,40)]]}).Validate());
+        Assert.Throws<CadValidationException>(()=>(recipe with{RoundCutouts=[new(new(2,30),5)]}).Validate());
+        // Stored and reloaded with its cut-outs.
+        var assets=new MemoryAssetStore();using var files=new TestFiles();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Cut-outs"),assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(recipe with{CloseCorners=true},"Tray"));
+        string path=files.PathFor("cutouts.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
+        using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
+        var saved=(SheetMetalRecipe)loaded.Snapshot.Features.Values.Single().Recipe;
+        Assert.Equal(Window.ToArray(),saved.Cutouts.Single().ToArray());Assert.Equal(new CircularSketchRegion(new(20,30),5),saved.RoundCutouts.Single());
+        Assert.True(saved.CloseCorners);
+    }
+
+    /// <summary>At each corner of the tray the first wall runs on by R + T and the next one back by R, filling the corner column.</summary>
+    [Fact]
+    public async Task ClosedCornersJoinTheWalls()
+    {
+        var open=Tray();var closed=open with{CloseCorners=true};
+        Assert.Equal(4,closed.ClosedCorners().Length);
+        var kernel=new OcctGeometryKernel();
+        double Corner(SheetMetalRecipe recipe)
+        {
+            using var shape=kernel.SheetMetalShape(recipe,CancellationToken.None);
+            using var maker=new global::OCCT.BRepPrimAPI_MakeBox(new global::OCCT.gp_Pnt(101,-3,3),2,3,20);using var probe=maker.Shape();
+            using var common=shape.Common(probe);return common.InspectVolumeProperties().Mass;
+        }
+        Assert.Equal(0,Corner(open),6);Assert.Equal(2*3*20,Corner(closed),4);
+        var g=await Evaluate(closed);var o=await Evaluate(open);
+        Assert.Equal(o.VolumeMm3+4*(3*20+1*20)*2,g.VolumeMm3,3);
+        Assert.Equal(BodyKind.Solid,g.Kind);
+        var flat=await Evaluate(closed with{Flat=true});
+        Assert.Equal(2*(closed with{Flat=true}).FlatArea,flat.VolumeMm3,3);
+        // Clockwise outlines close the same corners, and an inset at a corner leaves it open.
+        Assert.Equal(g.VolumeMm3,(await Evaluate(Tray(outline:[..Rectangle.Reverse()]) with{CloseCorners=true})).VolumeMm3,3);
+        var inset=closed with{Flanges=closed.Flanges.SetItem(0,closed.Flanges[0] with{EndInset=5})};
+        Assert.Equal(3,inset.ClosedCorners().Length);
+        Assert.Empty((closed with{Flanges=[..closed.Flanges.Select(f=>f with{AngleDegrees=80})]}).ClosedCorners());
+    }
+
+    [Fact]
+    public void EditorParsesCutouts()
+    {
+        var (polygons,circles)=SheetMetalEditorViewModel.ParseCutouts("40,20; 60,20; 60,40; 40,40 | 20,30,5");
+        Assert.Equal(Window.ToArray(),polygons.Single().ToArray());Assert.Equal(new CircularSketchRegion(new(20,30),5),circles.Single());
+        Assert.Throws<CadValidationException>(()=>SheetMetalEditorViewModel.ParseCutouts("1,2,x"));
+        var recipe=Tray() with{Cutouts=[Window],RoundCutouts=[new(new(20,30),5)]};
+        var (again,round)=SheetMetalEditorViewModel.ParseCutouts(SheetMetalEditorViewModel.FormatCutouts(recipe));
+        Assert.Equal(Window.ToArray(),again.Single().ToArray());Assert.Single(round);
+    }
+
+    /// <summary>A "D" plate: a 100 × 60 rectangle whose right edge is a convex half circle of radius 30 about (100,30).</summary>
+    private static SheetMetalRecipe DPlate(params SheetMetalFlange[] flanges)=>
+        new([new(0,0),new(100,0),new(100,60),new(0,60)],2,1,0.44,[..flanges],RigidTransform3d.Identity){Bulges=[0,1,0,0]};
+
+    [Fact]
+    public async Task AFlangeOnACurvedEdgeFollowsTheArc()
+    {
+        var recipe=DPlate(new SheetMetalFlange(1,20));
+        Assert.Equal(Math.PI*30,recipe.EdgeLength(1),9);Assert.Equal(6000+450*Math.PI,recipe.BaseArea,9);
+        var g=await Evaluate(recipe);
+        // Pappus: the wall (40 mm² at radius 32) and the bend (2π mm² with its centroid 13/(3π) outside the edge) swept through π.
+        double flange=Math.PI*(40*32+2*Math.PI*(30+13/(3*Math.PI)));
+        Assert.Equal(BodyKind.Solid,g.Kind);
+        Assert.Equal((6000+450*Math.PI)*2+flange,g.VolumeMm3,3);
+        Assert.Equal(133,g.Bounds.Max.X,4);Assert.Equal(23,g.Bounds.Max.Z,4);
+        // The same part described clockwise, and an inset along the arc.
+        var cw=new SheetMetalRecipe([new(0,60),new(100,60),new(100,0),new(0,0)],2,1,0.44,[new(1,20)],RigidTransform3d.Identity){Bulges=[0,-1,0,0]};
+        Assert.Equal(g.VolumeMm3,(await Evaluate(cw)).VolumeMm3,3);
+        var inset=await Evaluate(DPlate(new SheetMetalFlange(1,20,StartInset:Math.PI*15)));
+        Assert.Equal((6000+450*Math.PI)*2+flange/2,inset.VolumeMm3,3);
+        // The flat pattern lays the flange out as an annular strip of width BA + L.
+        var flat=recipe with{Flat=true};double width=Math.PI/2*(1+0.44*2)+20;
+        Assert.Equal(6000+450*Math.PI+Math.PI/2*((30+width)*(30+width)-900),flat.FlatArea,9);
+        Assert.Equal(2*flat.FlatArea,(await Evaluate(flat)).VolumeMm3,3);
+        // Straight flanges still meet the curved edge.
+        Assert.Equal(BodyKind.Solid,(await Evaluate(DPlate(new SheetMetalFlange(0,15),new SheetMetalFlange(1,20,StartInset:3,EndInset:3)))).Kind);
+    }
+
+    [Fact]
+    public async Task ConcaveEdgesTakeFlangesUntilTheArcCentre()
+    {
+        // The top edge dips 25 mm into the plate (bulge −0.5, radius 62.5).
+        var dip=new SheetMetalRecipe([new(0,0),new(100,0),new(100,60),new(0,60)],2,1,0.44,[new(2,15)],RigidTransform3d.Identity){Bulges=[0,0,-0.5,0]};
+        Assert.Equal(6000-(62.5*62.5*(4*Math.Atan(0.5)-Math.Sin(4*Math.Atan(0.5)))/2),dip.BaseArea,6);
+        var g=await Evaluate(dip);
+        Assert.Equal(BodyKind.Solid,g.Kind);Assert.Equal(18,g.Bounds.Max.Z,4);
+        // Toward the arc centre (50, 97.5) the wall ends 3 mm inside the arc ends: 60 + 3·0.6.
+        Assert.Equal(61.8,g.Bounds.Max.Y,4);
+        // A 4 mm notch (radius 2) is tighter than the 3 mm wall offset, so its flange would cross the notch centre.
+        var notch=new SheetMetalRecipe([new(0,0),new(100,0),new(100,60),new(52,60),new(48,60),new(0,60)],2,1,0.44,[new(3,10)],RigidTransform3d.Identity)
+            {Bulges=[0,0,0,-1,0,0]};
+        await Assert.ThrowsAsync<CadValidationException>(()=>Evaluate(notch));
+        Assert.Throws<CadValidationException>(()=>(dip with{Bulges=[0,0,1.5,0]}).Validate());
+        Assert.Throws<CadValidationException>(()=>(dip with{Bulges=[0,0,-0.5]}).Validate());
+    }
+
+    [Fact]
+    public async Task CurvedEdgesAreStoredAndEdited()
+    {
+        var recipe=DPlate(new SheetMetalFlange(1,20));
+        var (points,bulges)=SheetMetalEditorViewModel.ParseShape(SheetMetalEditorViewModel.FormatOutline(recipe));
+        Assert.Equal(recipe.Profile.ToArray(),points.ToArray());Assert.Equal(new double[]{0,1,0,0},bulges.ToArray());
+        Assert.Empty(SheetMetalEditorViewModel.ParseShape("0,0; 1,0; 1,1").Bulges);
+        Assert.Throws<CadValidationException>(()=>SheetMetalEditorViewModel.ParseShape("0,0,1,2; 1,0; 1,1"));
+        var assets=new MemoryAssetStore();using var files=new TestFiles();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("D"),assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(recipe,"D"));
+        string path=files.PathFor("d.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
+        using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
+        var saved=(SheetMetalRecipe)loaded.Snapshot.Features.Values.Single().Recipe;
+        Assert.Equal(new double[]{0,1,0,0},saved.Bulges.ToArray());
+        Assert.Equal(session.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,loaded.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,4);
+    }
 }

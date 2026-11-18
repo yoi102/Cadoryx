@@ -6,7 +6,7 @@ internal static class UpdateDrawingAnnotations
 {
     internal static async Task<TechnicalDrawingSheet> PrepareAsync(DocumentCommandContext context,TechnicalDrawingSheet sheet,CancellationToken token)
     {
-        if(sheet.DatumSymbols.IsEmpty&&sheet.ControlFrames.IsEmpty&&sheet.Balloons.IsEmpty)return sheet;
+        if(sheet.DatumSymbols.IsEmpty&&sheet.ControlFrames.IsEmpty&&sheet.Balloons.IsEmpty&&sheet.WeldSymbols.IsEmpty)return sheet;
         async Task<(DrawingTopologyReference Source,DrawingCylinderSizeEvidence? Size,DrawingPlanarSizeEvidence? Planar,string? Problem)> Check(Guid viewId,
             DrawingTopologyReference source,DrawingCylinderSizeEvidence? size=null,bool requireSize=false,DrawingPlanarSizeEvidence? planar=null,bool requirePlanar=false)
         {
@@ -72,6 +72,13 @@ internal static class UpdateDrawingAnnotations
                 Quantity=DrawingAssemblyParts.Quantity(context.Snapshot,sheet,balloon.Source.DefinitionId),
                 PartName=context.Snapshot.Definitions[balloon.Source.DefinitionId].Name};
         }
-        return sheet with{DatumSymbols=datums.ToImmutable(),ControlFrames=frames.ToImmutable(),Balloons=balloons.ToImmutable()};
+        var welds=sheet.WeldSymbols.ToBuilder();
+        for(int i=0;i<welds.Count;i++)
+        {
+            var weld=welds[i];var checkedWeld=await Check(weld.ViewId,weld.Source).ConfigureAwait(false);string? problem=checkedWeld.Problem;double leg=weld.LegMm;
+            if(problem is null)try{leg=DrawingAnnotationCommands.WeldLeg(context.Snapshot,checkedWeld.Source);}catch(CadValidationException error){problem=error.Message;}
+            welds[i]=problem is not null?weld with{StaleReason=problem}:weld with{Source=checkedWeld.Source,LegMm=leg,StaleReason=null};
+        }
+        return sheet with{DatumSymbols=datums.ToImmutable(),ControlFrames=frames.ToImmutable(),Balloons=balloons.ToImmutable(),WeldSymbols=welds.ToImmutable()};
     }
 }

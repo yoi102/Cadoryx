@@ -23,7 +23,7 @@ public sealed class AddFaceFeatureCommand(BodyId bodyId,GeometryRecipe recipe,st
     public string Name=>name;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
-        if(recipe is not (ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe))throw new CadValidationException("Expected a supported face feature recipe.");
+        if(recipe is not (ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe))throw new CadValidationException("Expected a supported face feature recipe.");
         recipe.Validate();
         var doc=context.Snapshot;CadGuard.Name(name);
         if(!doc.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} sourceId||FaceFeatureRecipes.Faces(recipe).First().FeatureId!=sourceId)
@@ -36,7 +36,7 @@ public sealed class AddFaceFeatureCommand(BodyId bodyId,GeometryRecipe recipe,st
         try
         {
             token.ThrowIfCancellationRequested();var nextBody=body with{Id=output,Name=name,Producer=id,Geometry=result.Geometry,
-                Appearance=recipe is PlanarPushPullRecipe or DefeatureRecipe?body.Appearance with{PreserveSourceStyles=false}:body.Appearance};
+                Appearance=recipe is PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe?body.Appearance with{PreserveSourceStyles=false}:body.Appearance};
             staged=staged with{Result=result.Geometry,TopologyHistory=result.TopologyHistory,OutputMetadata=BodyOutputMetadata.FromBody(nextBody)};
             return new((doc with{Bodies=doc.Bodies.Remove(bodyId).Add(output,nextBody),Features=doc.Features.SetItem(sourceId,source with{OutputMetadata=BodyOutputMetadata.FromBody(body)}).Add(id,staged),
                 Definitions=doc.Definitions.SetItem(part.Id,part with{Bodies=part.Bodies.Remove(bodyId).Add(output),Features=part.Features.Add(id)})}).WithNewState(),[result]);
@@ -52,7 +52,7 @@ public sealed class ReselectFaceFeatureCommand(FeatureId id,GeometryRecipe recip
     {
         var old=context.Snapshot.Features[id];
         recipe.Validate();
-        if(old.Recipe is not (ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe)||old.Recipe.GetType()!=recipe.GetType()||old.Inputs.Length!=1||
+        if(old.Recipe is not (ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe)||old.Recipe.GetType()!=recipe.GetType()||old.Inputs.Length!=1||
             FaceFeatureRecipes.Faces(recipe).First().FeatureId!=old.Inputs[0])throw new CadValidationException("Reselection must retain face feature kind and source identity.");
         await FaceFeatureCommandGuard.ConfirmAsync(context,recipe,token);
         return await new RecomputeCommand(id,recipe).PrepareAsync(context,token).ConfigureAwait(false);

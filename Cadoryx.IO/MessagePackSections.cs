@@ -239,8 +239,13 @@ internal static partial class MessagePackSections
         SolidOffsetRecipe offset=>new("solid-offset",[offset.Distance],null,[G(offset.Source)],[],0),
         SheetMetalRecipe sheet=>PackSheetMetal(sheet),
         SurfaceEditRecipe surface=>new("surface-edit",[surface.Value,surface.Option],null,surface.Inputs.Select(G).ToArray(),[],(int)surface.Operation),
+        StructuralMemberRecipe member=>PackStructuralMember(member),
+        FilletWeldRecipe weld=>new("fillet-weld",[weld.Leg],null,weld.Inputs.Select(G).ToArray(),[],0),
+        Sketch3DRecipe sketch3D=>new("sketch3d",[(int)sketch3D.Curve,sketch3D.BendRadius,sketch3D.Closed?1:0,sketch3D.Points.Length,..sketch3D.Points.SelectMany(p=>new[]{p.X,p.Y,p.Z}),
+            ..(sketch3D.Constraints.IsDefaultOrEmpty?Array.Empty<double>():[sketch3D.Constraints.Length,..sketch3D.Constraints.SelectMany(c=>new double[]{(int)c.Kind,c.A,c.B,c.Value})])],null,[],[],0),
+        PipeRecipe pipe=>new("pipe",[pipe.OuterDiameter,pipe.Wall],null,[G(pipe.Path)],[],0),
         ContourLocalRecipe contour=>PackContourRecipe(contour),
-        PlanarPushPullRecipe pushPull=>PackFaceEditRecipe(pushPull),DefeatureRecipe defeature=>PackFaceEditRecipe(defeature),
+        PlanarPushPullRecipe pushPull=>PackFaceEditRecipe(pushPull),DefeatureRecipe defeature=>PackFaceEditRecipe(defeature),FaceOffsetRecipe faceOffset=>PackFaceEditRecipe(faceOffset),
         ExtrudeRecipe {Options:not null} extrusion=>PackAdvancedExtrusion(extrusion),
         LocalFeatureRecipe l=>new("local-box-edge",[l.Box.X,l.Box.Y,l.Box.Z,l.Size,(int)l.First,(int)l.Second,l.SecondDistance??0,l.AdditionalEdges,l.EndRadius??0],T(l.Box.Placement),[G(l.Source)],[],(int)l.Operation),
         HistoryFilletRecipe h=>new("history-edge-fillet",[h.Radius,h.FullTopologyIndex,h.EndRadius??0],null,[G(h.Source)],[],0),
@@ -275,12 +280,16 @@ internal static partial class MessagePackSections
     };
     private static GeometryRecipe R(PackRecipe r)
     {
-        if((r.Kind is "planar-push-pull" or "defeature")!=(r.FaceEdit is not null))throw new InvalidDataException("Invalid face-edit payload/kind.");
+        if((r.Kind is "planar-push-pull" or "defeature" or "face-offset")!=(r.FaceEdit is not null))throw new InvalidDataException("Invalid face-edit payload/kind.");
         if(r.FaceEdit is not null)return ReadFaceEditRecipe(r);
         if((r.Kind=="contour-local")!=(r.ContourLocal is not null))throw new InvalidDataException("Invalid contour payload/kind.");
         if(r.ContourLocal is not null)return ReadContourRecipe(r);
         if(r.Kind=="solid-offset")return ReadSolidOffsetRecipe(r);
         if(r.Kind=="surface-edit")return ReadSurfaceEditRecipe(r);
+        if(r.Kind=="structural-member")return ReadStructuralMember(r);
+        if(r.Kind=="fillet-weld")return ReadFilletWeld(r);
+        if(r.Kind=="sketch3d")return ReadSketch3D(r);
+        if(r.Kind=="pipe")return ReadPipe(r);
         if(r.Kind=="sheet-metal")return ReadSheetMetalRecipe(r);
         if(r.SplineKnots is not null&&r.Kind is not ("extrude-spline" or "revolve-spline"))
             throw new InvalidDataException("Unexpected author spline knots on this recipe kind.");

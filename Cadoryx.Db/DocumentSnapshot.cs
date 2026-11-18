@@ -15,6 +15,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public ParameterBook Parameters {get;init;}=ParameterBook.Empty;
     public DatumBook Datums {get;init;}=DatumBook.Empty;
     public MechanismBook Mechanisms {get;init;}=MechanismBook.Empty;
+    public ConfigurationBook Configurations {get;init;}=ConfigurationBook.Empty;
     public ImmutableDictionary<Guid,AssemblyRepetition> AssemblyPatterns {get;init;}=ImmutableDictionary<Guid,AssemblyRepetition>.Empty;
     public ImmutableDictionary<FeatureId,AssociatedSection> AssociatedSections {get;init;}=ImmutableDictionary<FeatureId,AssociatedSection>.Empty;
     public ImmutableDictionary<Guid,EngineeringDimension> Dimensions {get;init;}=ImmutableDictionary<Guid,EngineeringDimension>.Empty;
@@ -46,7 +47,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public IEnumerable<CadTextureRef> MaterialTextures()=>Materials.Values.Select(m=>m.Appearance?.Texture).OfType<CadTextureRef>();
     public IEnumerable<AssetId> DrawingHistoryAssets()=>DrawingSheets.Values.SelectMany(s=>s.DatumSymbols.Select(d=>d.Source)
         .Concat(s.ControlFrames.Select(f=>f.Source)).Concat(s.ControlFrames.SelectMany(f=>f.DatumBindings.Select(b=>b.Source)))
-        .Concat(s.Balloons.Select(b=>b.Source)).Concat(s.HoleTables.SelectMany(t=>t.Rows.Select(r=>r.Evidence.Source))))
+        .Concat(s.Balloons.Select(b=>b.Source)).Concat(s.WeldSymbols.Select(w=>w.Source)).Concat(s.HoleTables.SelectMany(t=>t.Rows.Select(r=>r.Evidence.Source))))
         .Where(s=>s.HistoryOrigin is not null).SelectMany(s=>new[]{s.Asset,s.HistoryOrigin!.Asset})
         .Concat(DrawingPlanarReferences().SelectMany(s=>s.HistoryOrigin is {} origin?new[]{s.Asset,origin.Asset}:new[]{s.Asset})).Distinct();
     private IEnumerable<DrawingTopologyReference> DrawingPlanarReferences()=>DrawingSheets.Values.SelectMany(s=>
@@ -63,6 +64,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
         DatumPlanes.ValidateApplied(this);
         AssemblyRepetitions.ValidateApplied(this);
         (Mechanisms??throw new CadValidationException("Missing mechanism book.")).ValidateStructure(Id);
+        (Configurations??throw new CadValidationException("Missing configuration table.")).Validate(Parameters);
         EngineeringReviewValidation.Validate(this);
         if(DrawingSheets.Count>64)throw new CadValidationException("Too many drawing sheets.");
         if(DrawingTemplates is null||DrawingTemplates.Count>64)throw new CadValidationException("Too many drawing templates.");
@@ -279,6 +281,13 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                     if(frame.PlanarSizeEvidence is {} planar)Attachment(frame.ViewId,planar.OppositeSource);
                     if(frame.ReferencedDatumIds.Any(id=>sheet.DatumSymbols.Single(d=>d.Id==id).StaleReason is not null))
                         throw new CadValidationException("Current control frame consumes a stale datum.");
+                }
+                foreach(var weld in sheet.WeldSymbols.Where(w=>w.StaleReason is null))
+                {
+                    Attachment(weld.ViewId,weld.Source);
+                    if(!Bodies.TryGetValue(weld.Source.BodyId,out var bead)||bead.Producer is not {} producer||!Features.TryGetValue(producer,out var weldFeature)||
+                       weldFeature.Recipe is not FilletWeldRecipe recipe||recipe.Leg!=weld.LegMm)
+                        throw new CadValidationException("A current weld symbol must annotate a fillet weld bead with the same leg.");
                 }
                 foreach(var balloon in sheet.Balloons.Where(b=>b.StaleReason is null))
                 {

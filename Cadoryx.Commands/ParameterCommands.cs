@@ -10,7 +10,15 @@ public sealed class SetParametersCommand(ParameterBook parameters,ISketchConstra
 {
     public string Name=>Cadoryx.Lang.Strings.Strings.DocumentParameters;
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
-        =>ParameterRecompute.PrepareAsync(context,context.Snapshot with{Parameters=parameters},token,true,solver);
+        =>ParameterRecompute.PrepareAsync(context,context.Snapshot with{Parameters=parameters,
+            Configurations=WithoutRemovedParameters(context.Snapshot.Configurations,parameters)},token,true,solver);
+    /// <summary>Configuration rows drop the values of parameters that no longer exist.</summary>
+    public static ConfigurationBook WithoutRemovedParameters(ConfigurationBook book,ParameterBook parameters)
+    {
+        var known=parameters.Parameters.Select(p=>p.Id).ToHashSet();
+        return book.Configurations.All(c=>c.Values.All(v=>known.Contains(v.Parameter)))?book:
+            book with{Configurations=[..book.Configurations.Select(c=>c with{Values=[..c.Values.Where(v=>known.Contains(v.Parameter))]})]};
+    }
 }
 
 /// <summary>All driving fields are staged before solving; native results and downstream caches share one commit.</summary>

@@ -63,8 +63,9 @@ public static class ParameterTargets
                 (TorusRecipe r,"MajorRadius")=>r.MajorRadius,(TorusRecipe r,"MinorRadius")=>r.MinorRadius,
                 (WedgeRecipe r,"X")=>r.X,(WedgeRecipe r,"Y")=>r.Y,(WedgeRecipe r,"Z")=>r.Z,(WedgeRecipe r,"TopX")=>r.TopX,
                 (SheetMetalRecipe r,var property) when SheetMetalParameters.Has(r,property)=>SheetMetalParameters.Read(r,property),
+                (var r,var property) when RoutingParameters.Has(r,property)=>RoutingParameters.Read(r,property),
                 (ExtrudeRecipe r,"Distance") when r.Options is null or {Termination:ExtrusionTermination.Distance}=>r.Distance,
-                (ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides}} r,"Backward")=>r.Options.Backward,
+                (ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides,BackwardTermination:ExtrusionTermination.Distance}} r,"Backward")=>r.Options.Backward,
                 (RevolveRecipe r,"Angle")=>r.AngleRadians,
                 (RepetitionRecipe r,"Count") when r.Kind!=RepetitionKind.Mirror=>r.Count,
                 (RepetitionRecipe r,"Spacing") when r.Kind==RepetitionKind.Linear=>r.Step,
@@ -84,6 +85,7 @@ public static class ParameterTargets
                 (ShellRecipe r,"Thickness")=>r.Thickness,
                 (SolidOffsetRecipe r,"Distance")=>r.Distance,
                 (PlanarPushPullRecipe r,"Distance")=>r.Distance,
+                (FaceOffsetRecipe r,"Distance")=>r.Distance,
                 (ContourLocalRecipe r,var property)=>ContourParameterTargets.Read(r,property),
                 (DraftRecipe r,var property) when r.Programs.Any(p=>p.AngleProperty==property)=>r.Programs.Single(p=>p.AngleProperty==property).Angle,
                 (LocalFeatureRecipe r,"Size")=>r.Size,(LocalFeatureRecipe r,"SecondDistance") when r.SecondDistance.HasValue=>r.SecondDistance.Value,
@@ -94,6 +96,7 @@ public static class ParameterTargets
             };
             if(target.Property is "Angle" or "HeadAngle")dimension=ParameterDimension.Angle;
             if(feature.Recipe is DraftRecipe)dimension=ParameterDimension.Angle;
+            if(RoutingParameters.IsAngle(feature.Recipe,target.Property))dimension=ParameterDimension.Angle;
             if(target.Property=="Count"||feature.Recipe is SheetMetalRecipe&&target.Property=="KFactor")dimension=ParameterDimension.Scalar;
         }
         else
@@ -139,12 +142,14 @@ public static class ParameterTargets
             {BoxRecipe=>["X","Y","Z"],CylinderRecipe=>["Radius","Height"],SphereRecipe=>["Radius"],
                 ConeRecipe=>["BottomRadius","TopRadius","Height"],TorusRecipe=>["MajorRadius","MinorRadius"],WedgeRecipe=>["X","Y","Z","TopX"],
                 SheetMetalRecipe r=>SheetMetalParameters.Keys(r).ToArray(),
+                StructuralMemberRecipe or PipeRecipe or FilletWeldRecipe or Sketch3DRecipe=>RoutingParameters.Keys(f.Recipe).ToArray(),
                 ExtrudeRecipe {Options:{Termination:not ExtrusionTermination.Distance}}=>[],
+                ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides,BackwardTermination:not ExtrusionTermination.Distance}}=>["Distance"],
                 ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides}}=>["Distance","Backward"],ExtrudeRecipe=>["Distance"],RevolveRecipe=>["Angle"],
                 LocalFeatureRecipe r=>new[]{"Size",r.SecondDistance is null?null:"SecondDistance",r.EndRadius is null?null:"EndRadius"}.OfType<string>().ToArray(),
                 HistoryFilletRecipe r=>r.EndRadius is null?["Radius"]:["Radius","EndRadius"],
                 HistoryChamferRecipe r=>r.SecondDistance is null?["Distance"]:["Distance","SecondDistance"],
-                SolidOffsetRecipe or PlanarPushPullRecipe=>["Distance"],ContourLocalRecipe r=>ContourParameterTargets.Properties(r).ToArray(),ShellRecipe=>["Thickness"],DraftRecipe r=>r.Programs.Select(p=>p.AngleProperty).ToArray(),
+                SolidOffsetRecipe or PlanarPushPullRecipe or FaceOffsetRecipe=>["Distance"],ContourLocalRecipe r=>ContourParameterTargets.Properties(r).ToArray(),ShellRecipe=>["Thickness"],DraftRecipe r=>r.Programs.Select(p=>p.AngleProperty).ToArray(),
                 RepetitionRecipe r when r.Kind==RepetitionKind.Linear=>["Count","Spacing"],
                 HolePatternRecipe {Layout:{Kind:RepetitionKind.Linear}}=>["Count","Spacing"],
                 HolePatternRecipe {Layout:{Kind:RepetitionKind.Circular} r}=>r.FullCircle?["Count"]:["Count","Angle"],
@@ -202,6 +207,7 @@ public static class ParameterTargets
             (ConeRecipe r,"BottomRadius")=>r with{BottomRadius=value},(ConeRecipe r,"TopRadius")=>r with{TopRadius=value},(ConeRecipe r,"Height")=>r with{Height=value},
             (TorusRecipe r,"MajorRadius")=>r with{MajorRadius=value},(TorusRecipe r,"MinorRadius")=>r with{MinorRadius=value},
             (SheetMetalRecipe r,var property) when SheetMetalParameters.Has(r,property)=>SheetMetalParameters.Write(r,property,value),
+            (var r,var property) when RoutingParameters.Has(r,property)=>RoutingParameters.Write(r,property,value),
             (WedgeRecipe r,"X")=>r with{X=value},(WedgeRecipe r,"Y")=>r with{Y=value},(WedgeRecipe r,"Z")=>r with{Z=value},(WedgeRecipe r,"TopX")=>r with{TopX=value},
             (ExtrudeRecipe r,"Distance")=>r with{Distance=value},(RevolveRecipe r,"Angle")=>r with{AngleRadians=value},
             (ExtrudeRecipe {Options:{} options} r,"Backward")=>r with{Options=options with{Backward=value}},
@@ -219,6 +225,7 @@ public static class ParameterTargets
             (ShellRecipe r,"Thickness")=>r with{Thickness=value},
             (SolidOffsetRecipe r,"Distance")=>r with{Distance=value},
             (PlanarPushPullRecipe r,"Distance")=>r with{Distance=value},
+            (FaceOffsetRecipe r,"Distance")=>r with{Distance=value},
             (ContourLocalRecipe r,var property)=>ContourParameterTargets.Write(r,property,value),
             (DraftRecipe r,var property) when r.Programs.Any(p=>p.AngleProperty==property)=>r with{Programs=r.Programs.Select(p=>p.AngleProperty==property?p with{Angle=value}:p).ToImmutableArray()},
             (LocalFeatureRecipe r,"Size")=>r with{Size=value},(LocalFeatureRecipe r,"SecondDistance")=>r with{SecondDistance=value},

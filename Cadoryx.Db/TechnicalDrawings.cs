@@ -119,6 +119,7 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
     public ImmutableArray<DrawingFeatureControlFrame> ControlFrames {get;init;}=[];
     public ImmutableArray<DrawingAssemblyBalloon> Balloons {get;init;}=[];
     public ImmutableArray<DrawingHoleTable> HoleTables {get;init;}=[];
+    public ImmutableArray<DrawingWeldSymbol> WeldSymbols {get;init;}=[];
     public Point2d? PartsTablePositionMm {get;init;}
     public static TechnicalDrawingSheet A4Landscape(string name)=>
         new(Guid.NewGuid(),name,297,210,LengthUnit.Millimeter,[],[],name);
@@ -177,6 +178,8 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
             DrawingManufacturingRules.Validate(this,frame);
         }
         foreach(var balloon in Balloons){if(balloon is null)throw new CadValidationException("Missing balloon.");balloon.Validate(document);Owner(balloon.Id,balloon.ViewId);}
+        if(WeldSymbols.IsDefault||WeldSymbols.Length>512)throw new CadValidationException("Invalid weld symbol array.");
+        foreach(var weld in WeldSymbols){if(weld is null)throw new CadValidationException("Missing weld symbol.");weld.Validate(document);Owner(weld.Id,weld.ViewId);}
         foreach(var holeTable in HoleTables)
         {
             if(holeTable is null)throw new CadValidationException("Missing hole table.");holeTable.Validate(document);Owner(holeTable.Id,holeTable.ViewId);

@@ -154,6 +154,10 @@ internal static class FeatureRecompute
                     current=boolean with {Inputs=f.Inputs.Select(id=>doc.Features[id].Result).ToImmutableArray()};
                 if(current is SurfaceEditRecipe surface&&f.Inputs.Length==surface.Inputs.Length)
                     current=surface with{Inputs=f.Inputs.Select(id=>doc.Features[id].Result).ToImmutableArray()};
+                if(current is FilletWeldRecipe weld&&f.Inputs.Length==weld.Inputs.Length)
+                    current=weld with{Inputs=f.Inputs.Select(id=>doc.Features[id].Result).ToImmutableArray()};
+                if(current is PipeRecipe pipe&&f.Inputs.Length==1)
+                    current=pipe with{Path=doc.Features[f.Inputs[0]].Result};
                 if(current is TransformRecipe transform && f.Inputs.Length==1)
                     current=transform with {Source=doc.Features[f.Inputs[0]].Result};
                 if(current is SolidOffsetRecipe offset&&f.Inputs.Length==1)
@@ -165,7 +169,7 @@ internal static class FeatureRecompute
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);
                 if(current is ExtrusionPatternRecipe extrusionPattern)current=extrusionPattern.Refresh(doc,f.PartId);
                 if(current is ContourLocalRecipe contourRecipe&&!contourRecipe.HasCurrentSource(doc)){Freeze();continue;}
-                if(current is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe)
+                if(current is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe)
                 {
                     if(!FaceFeatureRecipes.HasCurrentSource(doc,current)){Freeze();continue;}
                     if(current is DraftRecipe draft)current=draft.Refresh(doc,f.PartId);

@@ -40,6 +40,8 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
         }
         if(options.Termination==ExtrusionTermination.FiniteSurface)return options.Operation==ExtrusionOperation.NewBody?
             EvaluateFiniteSurfaceNewBody(recipe,assets,token):EvaluateFiniteSurfaceExtrusion(recipe,source!,assets,token);
+        if(options.Side==ExtrusionSide.TwoSides&&(options.Termination!=ExtrusionTermination.Distance||options.BackwardTermination!=ExtrusionTermination.Distance))
+            return EvaluateTwoSidedUpTo(recipe,source,assets,token);
         RigidTransform3d? limit=options.LimitPlane;
         if(options.LimitFace is {} selection)
         {
@@ -134,7 +136,41 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
     /// </summary>
     private GeometryResult EvaluateUpToNext(ExtrudeRecipe recipe,Shape source,Vector3d direction,IAssetStore assets,CancellationToken token)
     {
-        var options=recipe.Options!;bool negative=options.Side==ExtrusionSide.Negative;
+        using var pieces=NextPieces(recipe,source,recipe.Options!.Side==ExtrusionSide.Negative,assets,token);
+        return FinishUpTo(recipe,source,pieces,assets,token);
+    }
+    /// <summary>
+    /// Two-sided extrusion where either side stops up to next or up to a vertex: each side is built as its own tool
+    /// (a distance or vertex sweep, or the up-to-next pieces), the two tools are united and applied once.
+    /// </summary>
+    private GeometryResult EvaluateTwoSidedUpTo(ExtrudeRecipe recipe,Shape? source,IAssetStore assets,CancellationToken token)
+    {
+        var options=recipe.Options!;
+        using var forward=SideTool(recipe,source,false,options.Termination,recipe.Distance,options.LimitPlane,assets,token);
+        using var backward=SideTool(recipe,source,true,options.BackwardTermination,options.Backward,options.BackwardLimit,assets,token);
+        token.ThrowIfCancellationRequested();
+        using var tool=forward.Fuse(backward);
+        return FinishUpTo(recipe,source,tool,assets,token);
+    }
+    private Shape SideTool(ExtrudeRecipe recipe,Shape? source,bool negative,ExtrusionTermination termination,double distance,
+        RigidTransform3d? vertex,IAssetStore assets,CancellationToken token)
+    {
+        if(termination==ExtrusionTermination.Next)return NextPieces(recipe,source!,negative,assets,token);
+        double length=distance;
+        if(termination==ExtrusionTermination.Vertex)
+        {
+            // The profile plane is normal to the axis, so the plane through the vertex is reached after exactly this length.
+            var axis=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ)*(negative?-1:1);
+            length=(vertex!.Value.Translation-recipe.Placement.Translation).Dot(axis);
+            if(!double.IsFinite(length)||length<=1e-6||length>1_000_000)
+                throw new CadValidationException(negative?"The backward vertex is behind or too far from the profile.":"The vertex is behind or too far from the profile.");
+        }
+        return Create(new ExtrudeRecipe(recipe.Profile,length,recipe.Placement*RigidTransform3d.Translate(0,0,negative?-length:0)),assets,token);
+    }
+    /// <summary>The up-to-next region on one side of the profile, as a compound of the kept solids.</summary>
+    private Shape NextPieces(ExtrudeRecipe recipe,Shape source,bool negative,IAssetStore assets,CancellationToken token)
+    {
+        var options=recipe.Options!;
         var extent=Corners(source).Select(p=>recipe.Placement.Inverse().Apply(p).Z*(negative?-1:1)).ToArray();
         double length=Math.Max(0,extent.Max())+1;
         if(length>2_000_000)throw new CadValidationException("Extrusion extent is outside supported bounds.");
@@ -159,19 +195,29 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             if(options.Operation==ExtrusionOperation.Fuse&&kept.Any(x=>Distance(endFace,x)<=tolerance))
                 throw new CadValidationException("Up to next found no target face ahead of the profile.");
             token.ThrowIfCancellationRequested();
-            using var builder=new global::OCCT.BRep_Builder();using var compound=new global::OCCT.TopoDS_Compound();
+            using var builder=new global::OCCT.BRep_Builder();var compound=new global::OCCT.TopoDS_Compound();
             builder.MakeCompound(compound);foreach(var solid in kept)builder.Add(compound,solid);
-            using var result=options.Operation==ExtrusionOperation.Cut?source.Cut(compound):source.Fuse(compound);
-            using var check=TopologySnapshot.Create(result);
-            if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Extrusion must leave exactly one target solid.");
-            double before=source.InspectVolumeProperties().Mass,after=result.InspectVolumeProperties().Mass;
-            if((options.Operation==ExtrusionOperation.Cut?before-after:after-before)<=Math.Max(1e-9,before*1e-12))
-                throw new CadValidationException("Extrusion did not change the target material.");
-            using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:recipe.Profile.RequiresExactRegionInspection);
-            return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED",
-                "Extrusion and target boolean history are not composed; reselect final topology explicitly.")]);
+            return compound;
         }
         finally{foreach(var solid in solids)solid?.Dispose();}
+    }
+    private static GeometryResult FinishUpTo(ExtrudeRecipe recipe,Shape? source,Shape tool,IAssetStore assets,CancellationToken token)
+    {
+        var options=recipe.Options!;token.ThrowIfCancellationRequested();
+        using var result=options.Operation switch{ExtrusionOperation.Cut=>source!.Cut(tool),ExtrusionOperation.Fuse=>source!.Fuse(tool),_=>tool.Clone()};
+        using var check=TopologySnapshot.Create(result);
+        int solids=check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
+        double after=result.InspectVolumeProperties().Mass;
+        if(source is null?solids==0||after<=1e-9:solids!=1)throw new CadValidationException("Extrusion must leave exactly one target solid.");
+        if(source is not null)
+        {
+            double before=source.InspectVolumeProperties().Mass;
+            if((options.Operation==ExtrusionOperation.Cut?before-after:after-before)<=Math.Max(1e-9,before*1e-12))
+                throw new CadValidationException("Extrusion did not change the target material.");
+        }
+        using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:recipe.Profile.RequiresExactRegionInspection);
+        return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),source is null?[]:[new("HISTORY.UNSUPPORTED",
+            "Extrusion and target boolean history are not composed; reselect final topology explicitly.")]);
     }
     private static Vector3d[] Corners(Shape shape)
     {
