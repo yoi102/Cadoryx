@@ -250,6 +250,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         ConeRecipe=>Strings.Cone,
         TorusRecipe=>Strings.Torus,
         WedgeRecipe=>Strings.Wedge,
+        SheetMetalRecipe sheet=>Strings.SheetMetal+(sheet.Flat?" · "+Strings.SheetMetalFlat:""),
+        SurfaceEditRecipe=>Strings.RibbonSurfaces,
         BooleanRecipe boolean=>boolean.Operation switch
         {
             BooleanOperation.Fuse=>Strings.Union,

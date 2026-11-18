@@ -40,7 +40,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public IReadOnlyList<ExtrusionChoice<ExtrusionSurfaceBranch>> SurfaceBranches {get;}=[new(ExtrusionSurfaceBranch.Near,Strings.ExtrusionSurfaceNear),new(ExtrusionSurfaceBranch.Far,Strings.ExtrusionSurfaceFar)];
     public IReadOnlyList<ExtrusionChoice<ExtrusionSide>> Directions {get;}=[new(ExtrusionSide.Positive,Strings.ExtrusionPositive),new(ExtrusionSide.Negative,Strings.ExtrusionNegative),new(ExtrusionSide.Symmetric,Strings.ExtrusionSymmetric),new(ExtrusionSide.TwoSides,Strings.ExtrusionTwoSides)];
     public IReadOnlyList<ExtrusionChoice<ExtrusionOperation>> Operations {get;}=[new(ExtrusionOperation.NewBody,Strings.ExtrusionNewBody),new(ExtrusionOperation.Fuse,Strings.ExtrusionFuse),new(ExtrusionOperation.Cut,Strings.ExtrusionCut)];
-    public IReadOnlyList<ExtrusionChoice<ExtrusionTermination>> Terminations {get;}=[new(ExtrusionTermination.Distance,Strings.ExtrusionFixed),new(ExtrusionTermination.Through,Strings.ExtrusionThrough),new(ExtrusionTermination.Plane,Strings.ExtrusionPlane),new(ExtrusionTermination.PlanarFace,Strings.ExtrusionFace),new(ExtrusionTermination.FiniteSurface,Strings.ExtrusionSurface)];
+    public IReadOnlyList<ExtrusionChoice<ExtrusionTermination>> Terminations {get;}=[new(ExtrusionTermination.Distance,Strings.ExtrusionFixed),new(ExtrusionTermination.Through,Strings.ExtrusionThrough),new(ExtrusionTermination.Plane,Strings.ExtrusionPlane),new(ExtrusionTermination.PlanarFace,Strings.ExtrusionFace),new(ExtrusionTermination.FiniteSurface,Strings.ExtrusionSurface),new(ExtrusionTermination.Next,Strings.ExtrusionUpToNext),new(ExtrusionTermination.Vertex,Strings.ExtrusionUpToVertex)];
     [ObservableProperty] private ExtrusionChoice<BodyId>? selectedTarget;
     [ObservableProperty] private ExtrusionChoice<FeatureId?>? selectedFeature;
     [ObservableProperty] private ExtrusionChoice<DefinitionId?>? selectedPart;
@@ -71,7 +71,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public bool CanSetDistance=>Termination==ExtrusionTermination.Distance;
     public bool CanSetBackward=>CanSetDistance&&Side==ExtrusionSide.TwoSides;
     public bool CanSetStart=>SelectedProfile?.Source is null;
-    public bool CanSetLimit=>Termination==ExtrusionTermination.Plane&&SelectedDatum?.Value is null;
+    public bool CanSetLimit=>Termination==ExtrusionTermination.Plane&&SelectedDatum?.Value is null||Termination==ExtrusionTermination.Vertex;
     public bool ShowStartReference=>StartReference==ExtrusionStartReference.FiniteSurface||
         Termination==ExtrusionTermination.FiniteSurface&&CanOfferFiniteFrom;
     private bool CanOfferFiniteFrom
@@ -213,7 +213,8 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
             face=new(selected.Selection,selected.Geometry);
             if(Operation!=ExtrusionOperation.NewBody&&SelectedSupport?.Limit.Geometry!=source)throw new CadValidationException(Strings.ExtrusionSurfaceSupport);
         }
-        var plane=Termination==ExtrusionTermination.Plane?datum?.Frame??new RigidTransform3d(new(LimitX,LimitY,LimitZ),Quaterniond.FromEulerDegrees(LimitRx,LimitRy,LimitRz)):(RigidTransform3d?)null;
+        var plane=Termination==ExtrusionTermination.Plane?datum?.Frame??new RigidTransform3d(new(LimitX,LimitY,LimitZ),Quaterniond.FromEulerDegrees(LimitRx,LimitRy,LimitRz)):
+            Termination==ExtrusionTermination.Vertex?RigidTransform3d.Translate(LimitX,LimitY,LimitZ):(RigidTransform3d?)null;
         var frame=new RigidTransform3d(new(StartX,StartY,StartZ),Quaterniond.FromEulerDegrees(StartRx,StartRy,StartRz));
         FiniteSurfaceReference? from=null;
         if(!Enum.IsDefined(StartReference))throw new CadValidationException(Strings.ExtrusionSelectStartReference);

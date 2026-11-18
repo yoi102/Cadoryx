@@ -1,0 +1,48 @@
+<mah:MetroWindow x:Class="Cadoryx.wpf.Views.StandardPartWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.StandardParts}}"
+ Width="440" Height="600" MinWidth="420" MinHeight="420" WindowStartupLocation="Manual" Left="40" Top="100">
+ <mah:MetroWindow.Resources>
+  <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
+ </mah:MetroWindow.Resources>
+ <Grid Margin="12">
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+   <StackPanel>
+    <ComboBox x:Name="StandardKindPicker" ItemsSource="{Binding Kinds}" SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding Kind}" Margin="0,0,0,8"/>
+    <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsFastener}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StandardSize}}"/>
+     <ComboBox x:Name="StandardSizePicker" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" Margin="0,4,0,8"/>
+    </StackPanel>
+    <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsBolt}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StandardLength}}"/>
+     <mah:NumericUpDown x:Name="StandardLengthInput" Value="{Binding Length,UpdateSourceTrigger=PropertyChanged}" Minimum="2" Maximum="1000" Margin="0,4,0,8"/>
+    </StackPanel>
+    <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsGear}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StandardModule}}"/>
+     <mah:NumericUpDown x:Name="StandardModuleInput" Value="{Binding Module,UpdateSourceTrigger=PropertyChanged}" Minimum="0.1" Maximum="50" Interval="0.25" Margin="0,4,0,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StandardTeeth}}"/>
+     <mah:NumericUpDown x:Name="StandardTeethInput" Value="{Binding Teeth,UpdateSourceTrigger=PropertyChanged}" Minimum="1" Maximum="1000" NumericInputMode="Numbers" Margin="0,4,0,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StandardWidth}}"/>
+     <mah:NumericUpDown x:Name="StandardWidthInput" Value="{Binding Width,UpdateSourceTrigger=PropertyChanged}" Minimum="0.1" Maximum="2000" Margin="0,4,0,8"/>
+    </StackPanel>
+    <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsSpurGear}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StandardBore}}"/>
+     <mah:NumericUpDown x:Name="StandardBoreInput" Value="{Binding Bore,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="2000" Margin="0,4,0,8"/>
+    </StackPanel>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.PositionXYZ}}"/>
+    <UniformGrid Columns="3" Margin="0,4,0,8">
+     <mah:NumericUpDown Value="{Binding PositionX,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True"/>
+     <mah:NumericUpDown Value="{Binding PositionY,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True"/>
+     <mah:NumericUpDown Value="{Binding PositionZ,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True"/>
+    </UniformGrid>
+    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Opacity="0.8"/>
+   </StackPanel>
+  </ScrollViewer>
+  <TextBlock Grid.Row="1" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+  <WrapPanel Grid.Row="2" HorizontalAlignment="Right"><Button x:Name="InsertButton" Content="{I18N {x:Static r:LangKeys.StandardInsert}}" Command="{Binding InsertCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CloseButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CloseCommand}" Style="{StaticResource EditorButton}"/></WrapPanel>
+ </Grid>
+</mah:MetroWindow>

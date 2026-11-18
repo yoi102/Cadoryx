@@ -223,6 +223,10 @@ public partial class App : Application
         services.AddSingleton<IExtrusionEditorHost,Cadoryx.wpf.Views.ExtrusionEditorHost>();
         services.AddSingleton<IGuidedEditorHost,Cadoryx.wpf.Views.GuidedEditorHost>();
         services.AddSingleton<IFaceFeatureEditorHost,Cadoryx.wpf.Views.FaceFeatureEditorHost>();
+        services.AddSingleton<ISurfaceEditorHost,Cadoryx.wpf.Views.SurfaceEditorHost>();
+        services.AddSingleton<ISheetMetalEditorHost,Cadoryx.wpf.Views.SheetMetalEditorHost>();
+        services.AddSingleton<IMechanismEditorHost,Cadoryx.wpf.Views.MechanismEditorHost>();
+        services.AddSingleton<IStandardPartHost,Cadoryx.wpf.Views.StandardPartHost>();
         services.AddSingleton<IContourLocalEditorHost,Cadoryx.wpf.Views.ContourLocalEditorHost>();
         services.AddSingleton<ILocalFeatureHost,Cadoryx.wpf.Views.LocalFeatureHost>();
         services.AddSingleton<IHistoryQueryHost,Cadoryx.wpf.Views.HistoryQueryHost>();

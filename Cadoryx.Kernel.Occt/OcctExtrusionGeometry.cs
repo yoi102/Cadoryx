@@ -58,6 +58,9 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             limit=new(new(evaluated.Point.X,evaluated.Point.Y,evaluated.Point.Z),NormalRotation(normal));
         }
         var direction=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ)*(options.Side==ExtrusionSide.Negative?-1:1);
+        // Up to vertex: the plane through the authored point, normal to the extrusion direction.
+        if(options.Termination==ExtrusionTermination.Vertex)limit=new(options.LimitPlane!.Value.Translation,NormalRotation(direction));
+        if(options.Termination==ExtrusionTermination.Next)return EvaluateUpToNext(recipe,source!,direction,assets,token);
         double start=0,length=recipe.Distance;
         if(options.Termination==ExtrusionTermination.Distance)
         {
@@ -123,6 +126,52 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
                 "Extrusion and target boolean history are not composed; reselect final topology explicitly.")]);
         }
         finally{clipped?.Dispose();}
+    }
+    /// <summary>
+    /// Up to next: sweep a cutter well past the target, then keep only the pieces of
+    /// (cutter ∩ target) for Cut, or (cutter − target) for Fuse, that are nearest to the profile.
+    /// The kept region therefore ends on the first target boundary it meets, curved or not.
+    /// </summary>
+    private GeometryResult EvaluateUpToNext(ExtrudeRecipe recipe,Shape source,Vector3d direction,IAssetStore assets,CancellationToken token)
+    {
+        var options=recipe.Options!;bool negative=options.Side==ExtrusionSide.Negative;
+        var extent=Corners(source).Select(p=>recipe.Placement.Inverse().Apply(p).Z*(negative?-1:1)).ToArray();
+        double length=Math.Max(0,extent.Max())+1;
+        if(length>2_000_000)throw new CadValidationException("Extrusion extent is outside supported bounds.");
+        using var tool=Create(new ExtrudeRecipe(recipe.Profile,length,recipe.Placement*RigidTransform3d.Translate(0,0,negative?-length:0)),assets,token);
+        using var profile=OcctSketchProfileGeometry.CreateFace(recipe.Profile,false);
+        using var placement=OcctGeometryBridge.ToNative(recipe.Placement);using var face=profile.Transformed(placement);
+        using var endPlacement=OcctGeometryBridge.ToNative(recipe.Placement*RigidTransform3d.Translate(0,0,negative?-length:length));
+        using var endFace=profile.Transformed(endPlacement);
+        using var pieces=options.Operation==ExtrusionOperation.Cut?tool.Common(source):tool.Cut(source);
+        var solids=pieces.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
+        try
+        {
+            static double Distance(Shape a,Shape b)
+            {
+                using var query=new global::OCCT.BRepExtrema_DistShapeShape(a,b);
+                return query.IsDone()&&query.NbSolution()>0?query.Value():double.PositiveInfinity;
+            }
+            var measured=solids.Where(x=>x.InspectVolumeProperties().Mass>1e-9).Select(x=>(Solid:x,Distance:Distance(face,x))).ToArray();
+            if(measured.Length==0)throw new CadValidationException("Up to next found no target material in the extrusion direction.");
+            double nearest=measured.Min(x=>x.Distance);double tolerance=Math.Max(1e-6,length*1e-9);
+            var kept=measured.Where(x=>x.Distance<=nearest+tolerance).Select(x=>x.Solid).ToArray();
+            if(options.Operation==ExtrusionOperation.Fuse&&kept.Any(x=>Distance(endFace,x)<=tolerance))
+                throw new CadValidationException("Up to next found no target face ahead of the profile.");
+            token.ThrowIfCancellationRequested();
+            using var builder=new global::OCCT.BRep_Builder();using var compound=new global::OCCT.TopoDS_Compound();
+            builder.MakeCompound(compound);foreach(var solid in kept)builder.Add(compound,solid);
+            using var result=options.Operation==ExtrusionOperation.Cut?source.Cut(compound):source.Fuse(compound);
+            using var check=TopologySnapshot.Create(result);
+            if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Extrusion must leave exactly one target solid.");
+            double before=source.InspectVolumeProperties().Mass,after=result.InspectVolumeProperties().Mass;
+            if((options.Operation==ExtrusionOperation.Cut?before-after:after-before)<=Math.Max(1e-9,before*1e-12))
+                throw new CadValidationException("Extrusion did not change the target material.");
+            using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:recipe.Profile.RequiresExactRegionInspection);
+            return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED",
+                "Extrusion and target boolean history are not composed; reselect final topology explicitly.")]);
+        }
+        finally{foreach(var solid in solids)solid?.Dispose();}
     }
     private static Vector3d[] Corners(Shape shape)
     {

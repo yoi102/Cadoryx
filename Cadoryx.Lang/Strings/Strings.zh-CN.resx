@@ -3434,4 +3434,104 @@
   <data name="PrimitiveMajorRadius" xml:space="preserve"><value>主半径</value></data>
   <data name="PrimitiveTubeRadius" xml:space="preserve"><value>管半径</value></data>
   <data name="PrimitiveTopWidth" xml:space="preserve"><value>顶面宽度（0 = 棱线）</value></data>
+  <data name="ExtrusionUpToNext" xml:space="preserve"><value>到下一面</value></data>
+  <data name="ExtrusionUpToVertex" xml:space="preserve"><value>到顶点</value></data>
+  <data name="ExtrusionVertexPoint" xml:space="preserve"><value>顶点位置（零件坐标）</value></data>
+  <data name="RibbonSurfaces" xml:space="preserve"><value>曲面</value></data>
+  <data name="SurfaceSew" xml:space="preserve"><value>缝合曲面</value></data>
+  <data name="SurfaceTrim" xml:space="preserve"><value>修剪曲面</value></data>
+  <data name="SurfaceExtend" xml:space="preserve"><value>延伸曲面</value></data>
+  <data name="SurfaceFill" xml:space="preserve"><value>填充边界</value></data>
+  <data name="SurfaceRepair" xml:space="preserve"><value>修复几何</value></data>
+  <data name="SurfaceSewHint" xml:space="preserve"><value>勾选要缝合的曲面。生成实体需要一个无自由边的封闭壳。</value></data>
+  <data name="SurfaceTrimHint" xml:space="preserve"><value>选择曲面和实体或片体工具。实体工具保留其外侧或内侧部分；片体工具保留其法向所指一侧或另一侧。</value></data>
+  <data name="SurfaceExtendHint" xml:space="preserve"><value>选择单面曲面及要延伸的边。</value></data>
+  <data name="SurfaceFillHint" xml:space="preserve"><value>选择开放曲面；边界 0 为最大的封闭自由边界。</value></data>
+  <data name="SurfaceRepairHint" xml:space="preserve"><value>预览会先报告有效性和拓扑变化，确认后才提交。</value></data>
+  <data name="SurfaceBodies" xml:space="preserve"><value>实体/曲面</value></data>
+  <data name="SurfaceBody" xml:space="preserve"><value>对象</value></data>
+  <data name="SurfaceTool" xml:space="preserve"><value>修剪工具（实体）</value></data>
+  <data name="SurfaceKeepInside" xml:space="preserve"><value>保留工具内侧（片体工具的背面一侧）</value></data>
+  <data name="SurfaceMakeSolid" xml:space="preserve"><value>生成实体</value></data>
+  <data name="SurfaceTolerance" xml:space="preserve"><value>公差（mm）</value></data>
+  <data name="SurfaceExtendLength" xml:space="preserve"><value>延伸长度（mm）</value></data>
+  <data name="SurfaceBoundaryIndex" xml:space="preserve"><value>自由边界编号</value></data>
+  <data name="SurfaceChooseBodies" xml:space="preserve"><value>请选择要操作的对象。</value></data>
+  <data name="SurfaceChooseTool" xml:space="preserve"><value>请选择修剪工具实体或片体。</value></data>
+  <data name="SheetMetal" xml:space="preserve"><value>钣金</value></data>
+  <data name="SheetMetalFlat" xml:space="preserve"><value>展开图</value></data>
+  <data name="SheetMetalUp" xml:space="preserve"><value>向上</value></data>
+  <data name="SheetMetalDown" xml:space="preserve"><value>向下</value></data>
+  <data name="SheetMetalHint" xml:space="preserve"><value>轮廓点写成以分号分隔的 x,y；第 N 条边从第 N 点到第 N+1 点。</value></data>
+  <data name="SheetMetalOutline" xml:space="preserve"><value>基础轮廓（x,y; …）</value></data>
+  <data name="SheetMetalThickness" xml:space="preserve"><value>板厚（mm）</value></data>
+  <data name="SheetMetalBendRadius" xml:space="preserve"><value>内折弯半径（mm）</value></data>
+  <data name="SheetMetalFlanges" xml:space="preserve"><value>边线法兰</value></data>
+  <data name="SheetMetalEdge" xml:space="preserve"><value>边</value></data>
+  <data name="SheetMetalLength" xml:space="preserve"><value>长度</value></data>
+  <data name="SheetMetalAngle" xml:space="preserve"><value>角度（°）</value></data>
+  <data name="SheetMetalDirection" xml:space="preserve"><value>方向</value></data>
+  <data name="SheetMetalAddFlange" xml:space="preserve"><value>添加法兰</value></data>
+  <data name="SheetMetalBendTable" xml:space="preserve"><value>折弯表</value></data>
+  <data name="SheetMetalBendRow" xml:space="preserve"><value>折弯 {0} · 边 {1} · {2:0.##}° · R {3:0.###} · K {4:0.###} · 折弯补偿 {5:0.###} · 折弯扣除 {6} · 展开 {7:0.###}</value></data>
+  <data name="SheetMetalOutlineError" xml:space="preserve"><value>请以分号分隔的 x,y 形式填写轮廓。</value></data>
+  <data name="SheetMetalPreview" xml:space="preserve"><value>预览就绪：体积 {0:0.###} mm³，展开坯料 {1:0.###} mm²。</value></data>
+  <data name="Mechanism" xml:space="preserve"><value>机构</value></data>
+  <data name="StandardParts" xml:space="preserve"><value>标准件库</value></data>
+  <data name="MechanismJoints" xml:space="preserve"><value>运动副</value></data>
+  <data name="MechanismRelations" xml:space="preserve"><value>传动关系（齿轮/齿条/凸轮）</value></data>
+  <data name="MechanismAddJoint" xml:space="preserve"><value>添加运动副</value></data>
+  <data name="MechanismAddRelation" xml:space="preserve"><value>添加关系</value></data>
+  <data name="MechanismSave" xml:space="preserve"><value>保存机构</value></data>
+  <data name="MechanismKind" xml:space="preserve"><value>类型</value></data>
+  <data name="MechanismMin" xml:space="preserve"><value>下限</value></data>
+  <data name="MechanismMax" xml:space="preserve"><value>上限</value></data>
+  <data name="MechanismDriver" xml:space="preserve"><value>主动</value></data>
+  <data name="MechanismFollower" xml:space="preserve"><value>从动</value></data>
+  <data name="MechanismRatio" xml:space="preserve"><value>传动比</value></data>
+  <data name="MechanismCam" xml:space="preserve"><value>凸轮（角度:升程; …）</value></data>
+  <data name="MechanismStudy" xml:space="preserve"><value>运动仿真</value></data>
+  <data name="MechanismFrom" xml:space="preserve"><value>起始</value></data>
+  <data name="MechanismTo" xml:space="preserve"><value>终止</value></data>
+  <data name="MechanismSteps" xml:space="preserve"><value>步数</value></data>
+  <data name="MechanismCheckCollisions" xml:space="preserve"><value>运动中检查碰撞</value></data>
+  <data name="MechanismRun" xml:space="preserve"><value>运行仿真</value></data>
+  <data name="MechanismApplyPose" xml:space="preserve"><value>应用此位姿</value></data>
+  <data name="MechanismRevolute" xml:space="preserve"><value>旋转副</value></data>
+  <data name="MechanismSlider" xml:space="preserve"><value>滑动副</value></data>
+  <data name="MechanismGear" xml:space="preserve"><value>齿轮</value></data>
+  <data name="MechanismRack" xml:space="preserve"><value>齿轮齿条</value></data>
+  <data name="MechanismHint" xml:space="preserve"><value>为实例添加运动副并建立传动关系，然后运行运动仿真。旋转副上下限单位为度。</value></data>
+  <data name="MechanismPickInstance" xml:space="preserve"><value>请先选择一个实例。</value></data>
+  <data name="MechanismOneJoint" xml:space="preserve"><value>该实例已有运动副。</value></data>
+  <data name="MechanismTwoJoints" xml:space="preserve"><value>传动关系需要两个运动副。</value></data>
+  <data name="MechanismSaved" xml:space="preserve"><value>机构已保存。</value></data>
+  <data name="MechanismCollisionRow" xml:space="preserve"><value>第 {0} 帧（{1:0.###}）：{2} × {3}，重叠 {4:0.###} mm³</value></data>
+  <data name="MechanismFirstCollision" xml:space="preserve"><value>首次碰撞位于第 {0} 帧（{1:0.###}）。</value></data>
+  <data name="MechanismNoCollision" xml:space="preserve"><value>扫描范围内无碰撞。</value></data>
+  <data name="MechanismStudyReady" xml:space="preserve"><value>运动仿真完成。</value></data>
+  <data name="MechanismPoseApplied" xml:space="preserve"><value>该位姿已成为新的初始位置。</value></data>
+  <data name="MechanismAxisZero" xml:space="preserve"><value>运动副轴向不能为零。</value></data>
+  <data name="MechanismCamError" xml:space="preserve"><value>请以分号分隔的 角度:升程 填写凸轮表。</value></data>
+  <data name="StandardHexBolt" xml:space="preserve"><value>六角头螺栓（ISO 4017）</value></data>
+  <data name="StandardHexNut" xml:space="preserve"><value>六角螺母（ISO 4032）</value></data>
+  <data name="StandardWasher" xml:space="preserve"><value>平垫圈（ISO 7089）</value></data>
+  <data name="StandardSpurGear" xml:space="preserve"><value>直齿圆柱齿轮</value></data>
+  <data name="StandardRack" xml:space="preserve"><value>齿条</value></data>
+  <data name="StandardSize" xml:space="preserve"><value>规格</value></data>
+  <data name="StandardLength" xml:space="preserve"><value>长度（mm）</value></data>
+  <data name="StandardModule" xml:space="preserve"><value>模数（mm）</value></data>
+  <data name="StandardTeeth" xml:space="preserve"><value>齿数</value></data>
+  <data name="StandardWidth" xml:space="preserve"><value>齿宽（mm）</value></data>
+  <data name="StandardBore" xml:space="preserve"><value>孔径（mm）</value></data>
+  <data name="StandardInsert" xml:space="preserve"><value>插入</value></data>
+  <data name="StandardHint" xml:space="preserve"><value>选择零件和规格，将作为新的零件实例插入。</value></data>
+  <data name="StandardGearInfo" xml:space="preserve"><value>分度圆直径 {0:0.###} mm，齿顶圆 {1:0.###} mm，齿距 {2:0.###} mm</value></data>
+  <data name="StandardInserted" xml:space="preserve"><value>已插入 {0}。</value></data>
+  <data name="SurfaceContinuity" xml:space="preserve"><value>与原曲面的连续性</value></data>
+  <data name="SurfaceContinuityG0" xml:space="preserve"><value>G0（位置）</value></data>
+  <data name="SurfaceContinuityG1" xml:space="preserve"><value>G1（与曲面相切）</value></data>
+  <data name="SurfaceContinuityG2" xml:space="preserve"><value>G2（曲率连续）</value></data>
+  <data name="SheetMetalStartInset" xml:space="preserve"><value>起点让位</value></data>
+  <data name="SheetMetalEndInset" xml:space="preserve"><value>终点让位</value></data>
 </root>

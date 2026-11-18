@@ -1,0 +1,315 @@
+using System.Collections.Immutable;
+using Cadoryx.NativeOcct;
+using Shape = global::OCCT.TopoDS_Shape;
+using Cadoryx.Db;
+using Cadoryx.Kernel.Abstractions;
+
+namespace Cadoryx.Kernel.Occt;
+
+/// <summary>Sew, trim, extend, fill and controlled repair of exact sheets and solids.</summary>
+public sealed partial class OcctGeometryKernel
+{
+    private GeometryResult EvaluateSurfaceEdit(SurfaceEditRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        recipe.Validate();
+        var inputs=new List<Shape>();
+        try
+        {
+            foreach(var input in recipe.Inputs){token.ThrowIfCancellationRequested();inputs.Add(OcctGeometryBridge.ReadShape(input,assets));}
+            var diagnostics=new List<CadDiagnostic>();
+            using var result=recipe.Operation switch
+            {
+                SurfaceEditOperation.Sew=>Sew(inputs,recipe.Value,recipe.Option==1,diagnostics,token),
+                SurfaceEditOperation.Trim=>Trim(inputs[0],inputs[1],(SurfaceTrimKeep)recipe.Option,diagnostics,token),
+                SurfaceEditOperation.Extend=>Extend(inputs[0],recipe.Value,recipe.Option),
+                SurfaceEditOperation.Fill=>Fill(inputs[0],recipe.Option,(int)recipe.Value,diagnostics,token),
+                SurfaceEditOperation.Repair=>Repair(inputs[0],recipe.Value,diagnostics,token),
+                _=>throw new CadValidationException("Unsupported surface operation.")
+            };
+            token.ThrowIfCancellationRequested();
+            var stored=OcctGeometryBridge.StoreShape(result,assets);
+            try
+            {
+                if(stored.Geometry.Kind is BodyKind.Empty or BodyKind.Wire)throw new CadValidationException("The surface operation left no faces.");
+                diagnostics.Add(new("HISTORY.UNSUPPORTED","Surface operation topology history is not composed; reselect final topology explicitly."));
+                return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[..diagnostics]);
+            }
+            finally{stored.Dispose();}
+        }
+        finally{foreach(var shape in inputs)shape?.Dispose();}
+    }
+
+    private static int Count(Shape shape,global::OCCT.TopAbs_ShapeEnum kind)=>NativeBrep.CountUnique(shape,kind);
+
+    private static Shape Sew(IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
+        using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(tolerance);
+        int faces=0;
+        foreach(var input in inputs)
+        {
+            faces+=Count(input,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+            if(Count(input,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw new CadValidationException("Every sewing input needs faces.");
+            sewing.Add(input);
+        }
+        token.ThrowIfCancellationRequested();
+        using(var progress=new global::OCCT.Message_ProgressRange())sewing.Perform(progress);
+        var sewed=sewing.SewedShape();
+        if(sewed.IsNull()){sewed.Dispose();throw new CadValidationException("Sewing produced no shape.");}
+        int free=sewing.NbFreeEdges();
+        diagnostics.Add(new("SURFACE.SEW",$"Sewed {faces} faces at {tolerance:g6} mm; {free} free edges remain."));
+        if(!makeSolid)return sewed;
+        try
+        {
+            var shells=sewed.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL);
+            try
+            {
+                if(shells.Length!=1||free!=0)
+                    throw new CadValidationException($"A solid needs one closed shell; sewing left {shells.Length} shells and {free} free edges.");
+                using var shell=global::OCCT.TKBRep.TopoDS_Shell(shells[0]);
+                using var maker=new global::OCCT.BRepBuilderAPI_MakeSolid(shell);
+                if(!maker.IsDone())throw new CadValidationException("The sewn shell could not be closed into a solid.");
+                using var solid=maker.Solid();
+                // Orient the shell outward: a negative volume means the material is inside-out.
+                var oriented=new Shape(solid);
+                if(oriented.InspectVolumeProperties().Mass<0){var reversed=oriented.Reversed();oriented.Dispose();oriented=reversed;}
+                if(oriented.InspectVolumeProperties().Mass<=1e-9){oriented.Dispose();throw new CadValidationException("The sewn solid encloses no volume.");}
+                return oriented;
+            }
+            finally{foreach(var shell in shells)shell?.Dispose();}
+        }
+        finally{sewed.Dispose();}
+    }
+
+    private static Shape Trim(Shape sheet,Shape tool,SurfaceTrimKeep keep,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
+        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0||Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)
+            throw new CadValidationException("Trim needs a sheet body as its first input.");
+        if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)==0)
+        {
+            if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw new CadValidationException("The trimming tool must be a solid or a sheet body.");
+            return TrimBySheet(sheet,tool,keep,diagnostics,token);
+        }
+        token.ThrowIfCancellationRequested();
+        var result=keep==SurfaceTrimKeep.Inside?sheet.Common(tool):sheet.Cut(tool);
+        double before=FaceArea(sheet),after=FaceArea(result);
+        if(after<=Math.Max(1e-9,before*1e-9)){result.Dispose();throw new CadValidationException("Trimming removed the whole sheet.");}
+        if(Math.Abs(before-after)<=Math.Max(1e-9,before*1e-9)){result.Dispose();throw new CadValidationException("The trimming tool does not cross the sheet.");}
+        return result;
+    }
+
+    /// <summary>
+    /// Splits the sheet by a sheet tool and keeps the split faces on one side of it. The side of each piece is the sign of
+    /// the tool's oriented normal at the tool point nearest to an interior sample of that piece.
+    /// </summary>
+    private static Shape TrimBySheet(Shape sheet,Shape tool,SurfaceTrimKeep keep,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
+        int before=Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        using var split=FreeformAuthoring.SplitTopology([sheet],[tool]);
+        token.ThrowIfCancellationRequested();
+        var pieces=split.Shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        var toolFaces=tool.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        try
+        {
+            if(pieces.Length<=before)throw new CadValidationException("The trimming sheet does not cross the sheet.");
+            if(pieces.Length>4096)throw new CadValidationException("Trimming produced too many faces.");
+            var kept=new List<Shape>();int removed=0;
+            foreach(var piece in pieces)
+            {
+                token.ThrowIfCancellationRequested();
+                double side=SideOf(piece,toolFaces);
+                if(Math.Abs(side)<=1e-9)throw new CadValidationException("A trimmed piece lies on the trimming sheet; its side is ambiguous.");
+                if((side>0)==(keep==SurfaceTrimKeep.Outside))kept.Add(piece);else removed++;
+            }
+            if(kept.Count==0)throw new CadValidationException("Trimming removed the whole sheet.");
+            if(removed==0)throw new CadValidationException("The trimming sheet does not cross the sheet.");
+            diagnostics.Add(new("SURFACE.TRIM",$"Split {before} faces into {pieces.Length}; kept {kept.Count}, removed {removed}."));
+            if(kept.Count==1)return kept[0].Clone();
+            using var builder=new global::OCCT.BRep_Builder();var compound=new global::OCCT.TopoDS_Compound();
+            try
+            {
+                builder.MakeCompound(compound);foreach(var face in kept)builder.Add(compound,face);
+                // Split faces of one object share their edges, so sewing at a tight tolerance only rebuilds the shell.
+                return Sew([compound],1e-6,false,[],token);
+            }
+            finally{compound.Dispose();}
+        }
+        finally{foreach(var face in pieces)face?.Dispose();foreach(var face in toolFaces)face?.Dispose();}
+    }
+
+    private static double SideOf(Shape piece,IReadOnlyList<Shape> toolFaces)
+    {
+        var grid=SurfaceModeling.SampleGrid(piece,9,9);
+        var inside=grid.Samples.Where(s=>s.DomainState==SurfaceDomainState.Inside)
+            .OrderBy(s=>Math.Abs(s.Uv.X-0.5)+Math.Abs(s.Uv.Y-0.5)).Cast<SurfaceEvaluationPoint?>().FirstOrDefault()?.Point??
+            throw new CadValidationException("A trimmed piece has no interior sample.");
+        var best=(Distance:double.PositiveInfinity,Side:0.0);
+        foreach(var toolFace in toolFaces)
+        {
+            foreach(var limit in new[]{true,false})
+            {
+                var solutions=SurfaceModeling.ProjectPoint(toolFace,inside,limit);
+                if(solutions.Count==0)continue;
+                var nearest=solutions.MinBy(s=>s.Distance);
+                if(nearest.Distance<best.Distance)
+                {
+                    var normal=SurfaceModeling.Evaluate(toolFace,nearest.Uv).Normal;
+                    if(normal is {} n)
+                    {
+                        var p=inside;var q=nearest.Point;
+                        best=(nearest.Distance,(p.X-q.X)*n.X+(p.Y-q.Y)*n.Y+(p.Z-q.Z)*n.Z);
+                    }
+                }
+                break;
+            }
+        }
+        return best.Side;
+    }
+
+    private static Shape Extend(Shape sheet,double length,int sides)
+    {
+        var faces=sheet.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        try
+        {
+            if(faces.Length!=1||Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)
+                throw new CadValidationException("Extend needs a sheet with exactly one face.");
+            using var face=global::OCCT.TKBRep.TopoDS_Face(faces[0]);
+            var extended=new global::OCCT.TopoDS_Face();
+            global::OCCT.BRepLib.ExtendFace(face,length,(sides&1)!=0,(sides&2)!=0,(sides&4)!=0,(sides&8)!=0,extended);
+            if(extended.IsNull()||FaceArea(extended)<=FaceArea(face)*(1+1e-9))
+            {extended.Dispose();throw new CadValidationException("The face surface cannot be extended on the chosen sides.");}
+            return extended;
+        }
+        finally{foreach(var face in faces)face?.Dispose();}
+    }
+
+    /// <summary>Largest accepted angle (radians, ≈ 2°) between the patch and the sheet along a G1/G2 boundary.</summary>
+    private const double MaxFillTangencyError=0.035;
+
+    private static Shape Fill(Shape sheet,int index,int continuity,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
+        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Fill needs an open sheet, not a solid.");
+        var wires=FreeBoundaryWires(sheet);
+        try
+        {
+            var ordered=wires.OrderByDescending(w=>w.InspectProperties(MassPropertyKind.Length).Mass).ToArray();
+            if(index>=ordered.Length)throw new CadValidationException($"The sheet has {ordered.Length} closed free boundaries; choose 0 to {Math.Max(0,ordered.Length-1)}.");
+            var edges=ordered[index].GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
+            try
+            {
+                using var filling=new global::OCCT.BRepOffsetAPI_MakeFilling();
+                using var adjacency=continuity>0?sheet.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE):null;
+                // BRepFill_Filling passes the enum value straight on as the plate constraint order 0..2, so curvature (G2) is value 2 (GeomAbs_C1).
+                var order=continuity switch{2=>global::OCCT.GeomAbs_Shape.GeomAbs_C1,1=>global::OCCT.GeomAbs_Shape.GeomAbs_G1,_=>global::OCCT.GeomAbs_Shape.GeomAbs_C0};
+                foreach(var member in edges)
+                {
+                    using var edge=global::OCCT.TKBRep.TopoDS_Edge(member);
+                    if(adjacency is null){filling.Add(edge,global::OCCT.GeomAbs_Shape.GeomAbs_C0);continue;}
+                    using var support=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[SupportFace(adjacency,member)]);
+                    filling.Add(edge,support,order,true);
+                }
+                token.ThrowIfCancellationRequested();
+                using(var progress=new global::OCCT.Message_ProgressRange())filling.Build(progress);
+                if(!filling.IsDone())throw new CadValidationException("The free boundary could not be filled.");
+                using var patch=filling.Shape();
+                string tangency=continuity>0?$", G1 angle {filling.G1Error()*180/Math.PI:g3}°":"";
+                string curvature=continuity>1?$", G2 {filling.G2Error():g3}":"";
+                // The plate patch deforms an initial plane along its normal, so it cannot meet every tangency (e.g. a vertical
+                // tube wall); a fill that misses the requested continuity is refused instead of committed as G0.
+                if(continuity>0&&filling.G1Error()>MaxFillTangencyError)
+                    throw new CadValidationException($"The fill cannot meet tangency with the sheet here (angle error {filling.G1Error()*180/Math.PI:0.#}°); use G0 or a less steep boundary.");
+                diagnostics.Add(new("SURFACE.FILL",$"Filled boundary {index} of {ordered.Length} with {(continuity==0?"G0":continuity==1?"G1":"G2")} constraints (G0 deviation {filling.G0Error():g3} mm{tangency}{curvature})."));
+                return Sew([sheet,patch],Math.Max(1e-6,filling.G0Error()*2+1e-6),false,diagnostics,token);
+            }
+            finally{foreach(var edge in edges)edge?.Dispose();}
+        }
+        finally{foreach(var wire in wires)wire?.Dispose();}
+    }
+
+    /// <summary>
+    /// Closed wires of the sheet's own free edges: edges bounding exactly one face, other than seams and degenerate edges,
+    /// grouped by shared vertices. Using the sheet's edges keeps their support faces for tangent fills.
+    /// </summary>
+    private static Shape[] FreeBoundaryWires(Shape sheet)
+    {
+        using var adjacency=sheet.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        var free=new List<int>();
+        for(int i=0;i<adjacency.Items.Count;i++)
+        {
+            var faces=adjacency.GetAncestorIndices(i);if(faces.Length!=1)continue;
+            using var edge=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[i]);
+            if(global::OCCT.BRep_Tool.Degenerated(edge))continue;
+            using var face=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[faces.Span[0]]);
+            if(global::OCCT.BRep_Tool.IsClosed(edge,face))continue;
+            free.Add(i);
+        }
+        if(free.Count>4096)throw new CadValidationException("The sheet has too many free edges to fill.");
+        var vertices=free.ToDictionary(i=>i,i=>adjacency.Items[i].GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX));
+        bool Shares(int a,int b)=>vertices[a].Any(x=>vertices[b].Any(y=>x.IsSame(y)));
+        var wires=new List<Shape>();
+        try
+        {
+            var left=new List<int>(free);
+            while(left.Count>0)
+            {
+                // Add edges in connected order so every Add touches the wire built so far.
+                var added=new List<int>{left[0]};left.RemoveAt(0);
+                using var maker=new global::OCCT.BRepBuilderAPI_MakeWire();
+                using(var first=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[added[0]]))maker.Add(first);
+                for(int next;(next=left.FindIndex(e=>added.Any(a=>Shares(a,e))))>=0;)
+                {
+                    using var edge=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[left[next]]);
+                    maker.Add(edge);added.Add(left[next]);left.RemoveAt(next);
+                }
+                if(!maker.IsDone())continue;
+                var wire=maker.Wire();
+                if(global::OCCT.BRep_Tool.IsClosed(wire))wires.Add(wire);else wire.Dispose();
+            }
+            return [..wires];
+        }
+        catch{foreach(var wire in wires)wire.Dispose();throw;}
+        finally{foreach(var list in vertices.Values)foreach(var vertex in list)vertex?.Dispose();}
+    }
+
+    /// <summary>The single sheet face bounded by a free-boundary edge. Free-bound analysis may hand back rebuilt edges,
+    /// so an edge that is not the same topology is matched by its midpoint and length.</summary>
+    private static int SupportFace(TopologyAdjacency adjacency,Shape member)
+    {
+        int match=-1;
+        for(int i=0;i<adjacency.Items.Count&&match<0;i++)if(adjacency.Items[i].IsSame(member))match=i;
+        if(match<0)
+        {
+            using var edge=global::OCCT.TKBRep.TopoDS_Edge(member);using var curve=new global::OCCT.BRepAdaptor_Curve(edge);
+            using var mid=curve.Value((curve.FirstParameter()+curve.LastParameter())/2);
+            using var vertexMaker=new global::OCCT.BRepBuilderAPI_MakeVertex(mid);using var vertex=vertexMaker.Shape();
+            double length=member.InspectProperties(MassPropertyKind.Length).Mass;
+            for(int i=0;i<adjacency.Items.Count&&match<0;i++)
+            {
+                var candidate=adjacency.Items[i];
+                if(adjacency.GetAncestorIndices(i).Length!=1||Math.Abs(candidate.InspectProperties(MassPropertyKind.Length).Mass-length)>1e-6*Math.Max(1,length))continue;
+                using var distance=new global::OCCT.BRepExtrema_DistShapeShape(vertex,candidate);
+                if(distance.IsDone()&&distance.NbSolution()>0&&distance.Value()<=1e-6*Math.Max(1,length))match=i;
+            }
+        }
+        if(match<0)throw new CadValidationException("A free-boundary edge has no supporting face for a tangent fill.");
+        var faces=adjacency.GetAncestorIndices(match);
+        if(faces.Length!=1)throw new CadValidationException("A free-boundary edge must bound exactly one sheet face.");
+        return faces.Span[0];
+    }
+
+    private static Shape Repair(Shape source,double precision,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
+        static (int Faces,int Edges,bool Valid) Census(Shape shape)=>(Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE),
+            Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE),NativeBrep.IsValid(shape));
+        var before=Census(source);
+        using var fixer=new global::OCCT.ShapeFix_Shape(source);
+        fixer.SetPrecision(precision);fixer.SetMaxTolerance(Math.Max(precision,precision*10));
+        token.ThrowIfCancellationRequested();
+        bool changed;
+        using(var progress=new global::OCCT.Message_ProgressRange())changed=fixer.Perform(progress);
+        var fixedShape=fixer.Shape();
+        var after=Census(fixedShape);
+        diagnostics.Add(new("SURFACE.REPAIR",$"Repair {(changed?"changed":"did not change")} the shape: valid {before.Valid}→{after.Valid}, faces {before.Faces}→{after.Faces}, edges {before.Edges}→{after.Edges}."));
+        if(!after.Valid){fixedShape.Dispose();throw new CadValidationException("Repair could not make the shape valid at this precision.");}
+        return fixedShape;
+    }
+}

@@ -145,7 +145,7 @@ internal static partial class CadModelAuthoring
                 var termination=EnumValue<ExtrusionTermination>(args,"termination",ExtrusionTermination.Distance);
                 var limit=ReadPlane(doc,part,args,"limit",(old?.Recipe as ExtrudeRecipe)?.Options?.LimitPlane);
                 ExactTopologySelection? face=args.TryGetProperty("limitFace",out var f)?CadModelJson.Selection(doc,part,f):null;
-                if(termination==ExtrusionTermination.Plane&&limit is null||termination!=ExtrusionTermination.Plane&&limit is not null||
+                if((termination is ExtrusionTermination.Plane or ExtrusionTermination.Vertex)!=(limit is not null)||
                     (termination is ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface)!=(face is not null))
                     throw new ArgumentException("Termination requires its explicit matching plane/face source and no hidden companion.");
                 var support=args.TryGetProperty("supportFace",out var start)?CadModelJson.Selection(doc,part,start):null;

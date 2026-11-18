@@ -152,6 +152,8 @@ internal static class FeatureRecompute
                 }
                 if(current is BooleanRecipe boolean && f.Inputs.Length==boolean.Inputs.Length)
                     current=boolean with {Inputs=f.Inputs.Select(id=>doc.Features[id].Result).ToImmutableArray()};
+                if(current is SurfaceEditRecipe surface&&f.Inputs.Length==surface.Inputs.Length)
+                    current=surface with{Inputs=f.Inputs.Select(id=>doc.Features[id].Result).ToImmutableArray()};
                 if(current is TransformRecipe transform && f.Inputs.Length==1)
                     current=transform with {Source=doc.Features[f.Inputs[0]].Result};
                 if(current is SolidOffsetRecipe offset&&f.Inputs.Length==1)

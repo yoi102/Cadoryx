@@ -1,0 +1,172 @@
+using System.Collections.Immutable;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using Cadoryx.Commands;
+using Cadoryx.Db;
+using Cadoryx.Editor;
+using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Lang.Strings;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Cadoryx.ViewModels;
+
+public interface ISheetMetalEditorHost {Task ShowAsync(SheetMetalEditorViewModel editor);}
+public sealed partial class SheetMetalFlangeViewModel:ObservableObject
+{
+    [ObservableProperty] private int edge;
+    [ObservableProperty] private double length=20,angleDegrees=90,startInset,endInset;
+    [ObservableProperty] private SheetMetalBendDirection direction;
+    public SheetMetalFlange Value=>new(Edge,Length,AngleDegrees,Direction,StartInset,EndInset);
+}
+
+/// <summary>Base flange, edge flanges, flat pattern and bend table. Preview prepares; Confirm commits that exact state.</summary>
+public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
+{
+    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    private readonly CadDocumentViewModel document;
+    private readonly IGeometryKernel kernel;
+    private readonly DocumentCapture baseline;
+    private readonly long generation;
+    private readonly FeatureId? editing;
+    private PreparedDocumentEdit? prepared;
+    private CancellationTokenSource? cancellation;
+    private Task? disposal;
+    private bool disposed,committing,loading;
+    public ObservableCollection<SheetMetalFlangeViewModel> Flanges {get;}=[];
+    public IReadOnlyList<ExtrusionChoice<SheetMetalBendDirection>> Directions {get;}=
+        [new(SheetMetalBendDirection.Up,L("SheetMetalUp","Up")),new(SheetMetalBendDirection.Down,L("SheetMetalDown","Down"))];
+    [ObservableProperty] private string outline="0,0; 100,0; 100,60; 0,60";
+    [ObservableProperty] private double thickness=2,bendRadius=1,kFactor=0.44;
+    [ObservableProperty] private double positionX,positionY,positionZ;
+    [ObservableProperty] private bool flat;
+    [ObservableProperty] private SheetMetalFlangeViewModel? selectedFlange;
+    [ObservableProperty] private string objectName=L("SheetMetal","Sheet metal");
+    [ObservableProperty] private string status=L("SheetMetalHint","Outline points are x,y pairs separated by semicolons; edge N runs from point N to point N+1.");
+    [ObservableProperty] private string bendTable="";
+    [ObservableProperty] private bool isWorking,isStale;
+    public event EventHandler? CloseRequested;
+    public bool IsEditing=>editing is not null;
+    public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
+    public bool CanConfirm=>CanEdit&&prepared is not null;
+
+    public SheetMetalEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,FeatureId? feature=null)
+    {
+        this.document=document;this.kernel=kernel;editing=feature;baseline=document.Session.Capture();generation=document.Session.Generation;loading=true;
+        try
+        {
+            if(feature is {} id)
+            {
+                var existing=baseline.Snapshot.Features[id];
+                if(existing.Recipe is not SheetMetalRecipe recipe||existing.IsSuppressed)throw new CadValidationException(Strings.UnsupportedFeatureEdit);
+                Outline=string.Join("; ",recipe.Profile.Select(p=>string.Create(CultureInfo.InvariantCulture,$"{p.X:0.######},{p.Y:0.######}")));
+                Thickness=recipe.Thickness;BendRadius=recipe.BendRadius;KFactor=recipe.KFactor;Flat=recipe.Flat;ObjectName=existing.Name;
+                PositionX=recipe.Placement.Translation.X;PositionY=recipe.Placement.Translation.Y;PositionZ=recipe.Placement.Translation.Z;
+                foreach(var f in recipe.Flanges)AddRow(new(){Edge=f.Edge,Length=f.Length,AngleDegrees=f.AngleDegrees,Direction=f.Direction,StartInset=f.StartInset,EndInset=f.EndInset});
+            }
+            else for(int i=0;i<4;i++)AddRow(new(){Edge=i});
+            Flanges.CollectionChanged+=(_,_)=>Edited();
+            document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
+            RefreshTable();
+        }
+        catch{baseline.Dispose();throw;}
+        finally{loading=false;}
+    }
+    private Quaterniond Rotation=>editing is {} id&&baseline.Snapshot.Features[id].Recipe is SheetMetalRecipe r?r.Placement.Rotation:Quaterniond.Identity;
+    private void AddRow(SheetMetalFlangeViewModel row){row.PropertyChanged+=OnRowChanged;Flanges.Add(row);}
+    private void OnRowChanged(object? sender,PropertyChangedEventArgs e)=>Edited();
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if(e.PropertyName is nameof(Status) or nameof(BendTable) or nameof(CanEdit) or nameof(CanConfirm) or nameof(SelectedFlange))return;
+        if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
+        Edited();
+    }
+    private void Edited(){if(loading)return;Invalidate();RefreshTable();Notify();}
+    private void Notify()
+    {
+        OnPropertyChanged(nameof(CanEdit));OnPropertyChanged(nameof(CanConfirm));
+        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,AddFlangeCommand,RemoveFlangeCommand})c.NotifyCanExecuteChanged();
+    }
+    private void Invalidate(){cancellation?.Cancel();var previous=prepared;prepared=null;document.SetSketchPreview(null);previous?.Dispose();}
+    private void RefreshTable()
+    {
+        try
+        {
+            var recipe=BuildRecipe();
+            BendTable=string.Join(Environment.NewLine,recipe.BendTable().Select(b=>string.Format(CultureInfo.CurrentCulture,
+                L("SheetMetalBendRow","Bend {0} · edge {1} · {2:0.##}° · R {3:0.###} · K {4:0.###} · BA {5:0.###} · BD {6} · flat {7:0.###}"),
+                b.Flange,b.Edge,b.AngleDegrees,b.InnerRadius,b.KFactor,b.Allowance,double.IsFinite(b.Deduction)?b.Deduction.ToString("0.###",CultureInfo.CurrentCulture):"—",b.FlatWidth)));
+        }
+        catch(Exception e){BendTable=e.Message;}
+    }
+    public static ImmutableArray<Point2d> ParseOutline(string text)
+    {
+        var points=ImmutableArray.CreateBuilder<Point2d>();
+        foreach(var pair in text.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        {
+            var xy=pair.Split(',',StringSplitOptions.TrimEntries);
+            if(xy.Length!=2||!double.TryParse(xy[0],NumberStyles.Float,CultureInfo.InvariantCulture,out var x)||!double.TryParse(xy[1],NumberStyles.Float,CultureInfo.InvariantCulture,out var y))
+                throw new CadValidationException(L("SheetMetalOutlineError","Write the outline as x,y pairs separated by semicolons."));
+            points.Add(new(x,y));
+        }
+        return points.ToImmutable();
+    }
+    public SheetMetalRecipe BuildRecipe()
+    {
+        var recipe=new SheetMetalRecipe(ParseOutline(Outline),Thickness,BendRadius,KFactor,Flanges.Select(f=>f.Value).ToImmutableArray(),
+            new RigidTransform3d(new(PositionX,PositionY,PositionZ),Rotation),Flat);
+        recipe.Validate();return recipe;
+    }
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void AddFlange()
+    {
+        int edge=Enumerable.Range(0,int.MaxValue).First(i=>Flanges.All(f=>f.Edge!=i));
+        var row=new SheetMetalFlangeViewModel{Edge=edge};AddRow(row);SelectedFlange=row;
+    }
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveFlange()
+    {if(SelectedFlange is {} row){row.PropertyChanged-=OnRowChanged;Flanges.Remove(row);SelectedFlange=Flanges.FirstOrDefault();}}
+    [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
+    {
+        Invalidate();
+        if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
+        IsWorking=true;var cancel=new CancellationTokenSource();cancellation=cancel;
+        try
+        {
+            var recipe=BuildRecipe();
+            ICadDocumentCommand command=editing is {} id?new RecomputeCommand(id,recipe):new AddBodyCommand(recipe,ObjectName.Trim(),document.SelectedTargetPart);
+            var candidate=await UpdateAssociatedSections.PrepareCommandAsync(command,new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);
+            if(cancel.IsCancellationRequested||disposed||IsStale||document.Session.Generation!=generation){candidate.Dispose();return;}
+            try
+            {
+                candidate.Snapshot.Validate();
+                var result=editing is {} target?candidate.Snapshot.Features[target]:candidate.Snapshot.Features.Values.Single(f=>!baseline.Snapshot.Features.ContainsKey(f.Id));
+                if(result.IsStale)throw new CadValidationException(Strings.ReferenceStale);
+                document.SetSketchPreview(candidate.Snapshot);
+                Status=string.Format(CultureInfo.CurrentCulture,L("SheetMetalPreview","Preview ready: {0:0.###} mm³, flat blank {1:0.###} mm²."),result.Result.VolumeMm3,recipe.FlatArea);
+            }
+            catch{candidate.Dispose();throw;}
+            prepared=candidate;
+        }
+        catch(OperationCanceledException){}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;Notify();}
+    }
+    [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
+    {
+        if(prepared is null)return;IsWorking=true;committing=true;
+        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,ObjectName.Trim()));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
+        catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,e.Message);}
+        finally{committing=false;IsWorking=false;}
+    }
+    [RelayCommand] private void Cancel(){Invalidate();Notify();CloseRequested?.Invoke(this,EventArgs.Empty);}
+    private void OnDocumentChanged(object? sender,DocumentChangeSet e){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}
+    private void OnDetached(object? sender,EventArgs e){IsStale=true;Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}
+    public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
+    private async Task DisposeCoreAsync()
+    {
+        Invalidate();disposed=true;Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
+        foreach(var row in Flanges)row.PropertyChanged-=OnRowChanged;
+        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
+    }
+}

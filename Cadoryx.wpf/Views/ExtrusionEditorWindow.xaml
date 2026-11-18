@@ -56,6 +56,15 @@
      <StackPanel Margin="0,0,0,10"><TextBlock Text="RZ (°)"/><mah:NumericUpDown Value="{Binding LimitRz}" Minimum="-3600" Maximum="3600"/></StackPanel>
     </UniformGrid>
     </StackPanel>
+    <StackPanel>
+     <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Termination}" Value="{x:Static db:ExtrusionTermination.Vertex}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionVertexPoint}}"/>
+    <UniformGrid Columns="3" Margin="0,4,0,0">
+     <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)"/><mah:NumericUpDown x:Name="VertexXInput" Value="{Binding LimitX}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+     <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)"/><mah:NumericUpDown Value="{Binding LimitY}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+     <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)"/><mah:NumericUpDown x:Name="VertexZInput" Value="{Binding LimitZ}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+    </UniformGrid>
+    </StackPanel>
     <StackPanel Margin="0,4,0,12">
      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ShowStartReference}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
      <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionStartReference}}"/>

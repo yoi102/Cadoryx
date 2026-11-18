@@ -62,6 +62,7 @@ public static class ParameterTargets
                 (ConeRecipe r,"BottomRadius")=>r.BottomRadius,(ConeRecipe r,"TopRadius")=>r.TopRadius,(ConeRecipe r,"Height")=>r.Height,
                 (TorusRecipe r,"MajorRadius")=>r.MajorRadius,(TorusRecipe r,"MinorRadius")=>r.MinorRadius,
                 (WedgeRecipe r,"X")=>r.X,(WedgeRecipe r,"Y")=>r.Y,(WedgeRecipe r,"Z")=>r.Z,(WedgeRecipe r,"TopX")=>r.TopX,
+                (SheetMetalRecipe r,var property) when SheetMetalParameters.Has(r,property)=>SheetMetalParameters.Read(r,property),
                 (ExtrudeRecipe r,"Distance") when r.Options is null or {Termination:ExtrusionTermination.Distance}=>r.Distance,
                 (ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides}} r,"Backward")=>r.Options.Backward,
                 (RevolveRecipe r,"Angle")=>r.AngleRadians,
@@ -93,7 +94,7 @@ public static class ParameterTargets
             };
             if(target.Property is "Angle" or "HeadAngle")dimension=ParameterDimension.Angle;
             if(feature.Recipe is DraftRecipe)dimension=ParameterDimension.Angle;
-            if(target.Property=="Count")dimension=ParameterDimension.Scalar;
+            if(target.Property=="Count"||feature.Recipe is SheetMetalRecipe&&target.Property=="KFactor")dimension=ParameterDimension.Scalar;
         }
         else
         {
@@ -137,6 +138,7 @@ public static class ParameterTargets
             string[] keys=f.Recipe switch
             {BoxRecipe=>["X","Y","Z"],CylinderRecipe=>["Radius","Height"],SphereRecipe=>["Radius"],
                 ConeRecipe=>["BottomRadius","TopRadius","Height"],TorusRecipe=>["MajorRadius","MinorRadius"],WedgeRecipe=>["X","Y","Z","TopX"],
+                SheetMetalRecipe r=>SheetMetalParameters.Keys(r).ToArray(),
                 ExtrudeRecipe {Options:{Termination:not ExtrusionTermination.Distance}}=>[],
                 ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides}}=>["Distance","Backward"],ExtrudeRecipe=>["Distance"],RevolveRecipe=>["Angle"],
                 LocalFeatureRecipe r=>new[]{"Size",r.SecondDistance is null?null:"SecondDistance",r.EndRadius is null?null:"EndRadius"}.OfType<string>().ToArray(),
@@ -199,6 +201,7 @@ public static class ParameterTargets
             (SphereRecipe r,"Radius")=>r with{Radius=value},
             (ConeRecipe r,"BottomRadius")=>r with{BottomRadius=value},(ConeRecipe r,"TopRadius")=>r with{TopRadius=value},(ConeRecipe r,"Height")=>r with{Height=value},
             (TorusRecipe r,"MajorRadius")=>r with{MajorRadius=value},(TorusRecipe r,"MinorRadius")=>r with{MinorRadius=value},
+            (SheetMetalRecipe r,var property) when SheetMetalParameters.Has(r,property)=>SheetMetalParameters.Write(r,property,value),
             (WedgeRecipe r,"X")=>r with{X=value},(WedgeRecipe r,"Y")=>r with{Y=value},(WedgeRecipe r,"Z")=>r with{Z=value},(WedgeRecipe r,"TopX")=>r with{TopX=value},
             (ExtrudeRecipe r,"Distance")=>r with{Distance=value},(RevolveRecipe r,"Angle")=>r with{AngleRadians=value},
             (ExtrudeRecipe {Options:{} options} r,"Backward")=>r with{Options=options with{Backward=value}},

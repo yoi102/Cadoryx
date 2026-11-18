@@ -3456,4 +3456,104 @@
   <data name="PrimitiveMajorRadius" xml:space="preserve"><value>Major radius</value></data>
   <data name="PrimitiveTubeRadius" xml:space="preserve"><value>Tube radius</value></data>
   <data name="PrimitiveTopWidth" xml:space="preserve"><value>Top width (0 = ridge)</value></data>
+  <data name="ExtrusionUpToNext" xml:space="preserve"><value>Up to next</value></data>
+  <data name="ExtrusionUpToVertex" xml:space="preserve"><value>Up to vertex</value></data>
+  <data name="ExtrusionVertexPoint" xml:space="preserve"><value>Vertex point (part coordinates)</value></data>
+  <data name="RibbonSurfaces" xml:space="preserve"><value>Surfaces</value></data>
+  <data name="SurfaceSew" xml:space="preserve"><value>Sew surfaces</value></data>
+  <data name="SurfaceTrim" xml:space="preserve"><value>Trim surface</value></data>
+  <data name="SurfaceExtend" xml:space="preserve"><value>Extend surface</value></data>
+  <data name="SurfaceFill" xml:space="preserve"><value>Fill boundary</value></data>
+  <data name="SurfaceRepair" xml:space="preserve"><value>Repair geometry</value></data>
+  <data name="SurfaceSewHint" xml:space="preserve"><value>Tick the sheets to sew. Make solid requires one closed shell without free edges.</value></data>
+  <data name="SurfaceTrimHint" xml:space="preserve"><value>Choose the sheet and a solid or sheet tool. A solid keeps the part outside or inside it; a sheet keeps the side its normal points to, or the other side.</value></data>
+  <data name="SurfaceExtendHint" xml:space="preserve"><value>Choose a single-face sheet and the sides to extend.</value></data>
+  <data name="SurfaceFillHint" xml:space="preserve"><value>Choose an open sheet; boundary 0 is its largest closed free boundary.</value></data>
+  <data name="SurfaceRepairHint" xml:space="preserve"><value>Preview reports validity and topology changes before anything is committed.</value></data>
+  <data name="SurfaceBodies" xml:space="preserve"><value>Bodies</value></data>
+  <data name="SurfaceBody" xml:space="preserve"><value>Body</value></data>
+  <data name="SurfaceTool" xml:space="preserve"><value>Trimming tool (solid)</value></data>
+  <data name="SurfaceKeepInside" xml:space="preserve"><value>Keep inside the tool (behind a sheet tool)</value></data>
+  <data name="SurfaceMakeSolid" xml:space="preserve"><value>Make solid</value></data>
+  <data name="SurfaceTolerance" xml:space="preserve"><value>Tolerance (mm)</value></data>
+  <data name="SurfaceExtendLength" xml:space="preserve"><value>Extension length (mm)</value></data>
+  <data name="SurfaceBoundaryIndex" xml:space="preserve"><value>Free boundary number</value></data>
+  <data name="SurfaceChooseBodies" xml:space="preserve"><value>Choose the bodies to operate on.</value></data>
+  <data name="SurfaceChooseTool" xml:space="preserve"><value>Choose a trimming tool body.</value></data>
+  <data name="SheetMetal" xml:space="preserve"><value>Sheet metal</value></data>
+  <data name="SheetMetalFlat" xml:space="preserve"><value>Flat pattern</value></data>
+  <data name="SheetMetalUp" xml:space="preserve"><value>Up</value></data>
+  <data name="SheetMetalDown" xml:space="preserve"><value>Down</value></data>
+  <data name="SheetMetalHint" xml:space="preserve"><value>Outline points are x,y pairs separated by semicolons; edge N runs from point N to point N+1.</value></data>
+  <data name="SheetMetalOutline" xml:space="preserve"><value>Base outline (x,y; …)</value></data>
+  <data name="SheetMetalThickness" xml:space="preserve"><value>Thickness (mm)</value></data>
+  <data name="SheetMetalBendRadius" xml:space="preserve"><value>Inner bend radius (mm)</value></data>
+  <data name="SheetMetalFlanges" xml:space="preserve"><value>Edge flanges</value></data>
+  <data name="SheetMetalEdge" xml:space="preserve"><value>Edge</value></data>
+  <data name="SheetMetalLength" xml:space="preserve"><value>Length</value></data>
+  <data name="SheetMetalAngle" xml:space="preserve"><value>Angle (°)</value></data>
+  <data name="SheetMetalDirection" xml:space="preserve"><value>Direction</value></data>
+  <data name="SheetMetalAddFlange" xml:space="preserve"><value>Add flange</value></data>
+  <data name="SheetMetalBendTable" xml:space="preserve"><value>Bend table</value></data>
+  <data name="SheetMetalBendRow" xml:space="preserve"><value>Bend {0} · edge {1} · {2:0.##}° · R {3:0.###} · K {4:0.###} · BA {5:0.###} · BD {6} · flat {7:0.###}</value></data>
+  <data name="SheetMetalOutlineError" xml:space="preserve"><value>Write the outline as x,y pairs separated by semicolons.</value></data>
+  <data name="SheetMetalPreview" xml:space="preserve"><value>Preview ready: {0:0.###} mm³, flat blank {1:0.###} mm².</value></data>
+  <data name="Mechanism" xml:space="preserve"><value>Mechanism</value></data>
+  <data name="StandardParts" xml:space="preserve"><value>Standard parts</value></data>
+  <data name="MechanismJoints" xml:space="preserve"><value>Joints</value></data>
+  <data name="MechanismRelations" xml:space="preserve"><value>Relations (gear / rack / cam)</value></data>
+  <data name="MechanismAddJoint" xml:space="preserve"><value>Add joint</value></data>
+  <data name="MechanismAddRelation" xml:space="preserve"><value>Add relation</value></data>
+  <data name="MechanismSave" xml:space="preserve"><value>Save mechanism</value></data>
+  <data name="MechanismKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="MechanismMin" xml:space="preserve"><value>Min</value></data>
+  <data name="MechanismMax" xml:space="preserve"><value>Max</value></data>
+  <data name="MechanismDriver" xml:space="preserve"><value>Driver</value></data>
+  <data name="MechanismFollower" xml:space="preserve"><value>Follower</value></data>
+  <data name="MechanismRatio" xml:space="preserve"><value>Ratio</value></data>
+  <data name="MechanismCam" xml:space="preserve"><value>Cam (angle:lift; …)</value></data>
+  <data name="MechanismStudy" xml:space="preserve"><value>Motion study</value></data>
+  <data name="MechanismFrom" xml:space="preserve"><value>From</value></data>
+  <data name="MechanismTo" xml:space="preserve"><value>To</value></data>
+  <data name="MechanismSteps" xml:space="preserve"><value>Steps</value></data>
+  <data name="MechanismCheckCollisions" xml:space="preserve"><value>Check collisions during motion</value></data>
+  <data name="MechanismRun" xml:space="preserve"><value>Run study</value></data>
+  <data name="MechanismApplyPose" xml:space="preserve"><value>Apply this pose</value></data>
+  <data name="MechanismRevolute" xml:space="preserve"><value>Revolute</value></data>
+  <data name="MechanismSlider" xml:space="preserve"><value>Slider</value></data>
+  <data name="MechanismGear" xml:space="preserve"><value>Gear</value></data>
+  <data name="MechanismRack" xml:space="preserve"><value>Rack and pinion</value></data>
+  <data name="MechanismHint" xml:space="preserve"><value>Add a joint to an instance, relate joints, then run a motion study. Revolute limits are in degrees.</value></data>
+  <data name="MechanismPickInstance" xml:space="preserve"><value>Choose an instance first.</value></data>
+  <data name="MechanismOneJoint" xml:space="preserve"><value>This instance already has a joint.</value></data>
+  <data name="MechanismTwoJoints" xml:space="preserve"><value>A relation needs two joints.</value></data>
+  <data name="MechanismSaved" xml:space="preserve"><value>Mechanism saved.</value></data>
+  <data name="MechanismCollisionRow" xml:space="preserve"><value>Frame {0} ({1:0.###}): {2} × {3}, overlap {4:0.###} mm³</value></data>
+  <data name="MechanismFirstCollision" xml:space="preserve"><value>First collision at frame {0} ({1:0.###}).</value></data>
+  <data name="MechanismNoCollision" xml:space="preserve"><value>No collision in the swept range.</value></data>
+  <data name="MechanismStudyReady" xml:space="preserve"><value>Motion study ready.</value></data>
+  <data name="MechanismPoseApplied" xml:space="preserve"><value>The pose became the new home position.</value></data>
+  <data name="MechanismAxisZero" xml:space="preserve"><value>A joint axis cannot be zero.</value></data>
+  <data name="MechanismCamError" xml:space="preserve"><value>Write the cam table as angle:lift pairs separated by semicolons.</value></data>
+  <data name="StandardHexBolt" xml:space="preserve"><value>Hex bolt (ISO 4017)</value></data>
+  <data name="StandardHexNut" xml:space="preserve"><value>Hex nut (ISO 4032)</value></data>
+  <data name="StandardWasher" xml:space="preserve"><value>Plain washer (ISO 7089)</value></data>
+  <data name="StandardSpurGear" xml:space="preserve"><value>Spur gear</value></data>
+  <data name="StandardRack" xml:space="preserve"><value>Gear rack</value></data>
+  <data name="StandardSize" xml:space="preserve"><value>Size</value></data>
+  <data name="StandardLength" xml:space="preserve"><value>Length (mm)</value></data>
+  <data name="StandardModule" xml:space="preserve"><value>Module (mm)</value></data>
+  <data name="StandardTeeth" xml:space="preserve"><value>Teeth</value></data>
+  <data name="StandardWidth" xml:space="preserve"><value>Face width (mm)</value></data>
+  <data name="StandardBore" xml:space="preserve"><value>Bore diameter (mm)</value></data>
+  <data name="StandardInsert" xml:space="preserve"><value>Insert</value></data>
+  <data name="StandardHint" xml:space="preserve"><value>Choose a part and its size; it is inserted as a new part instance.</value></data>
+  <data name="StandardGearInfo" xml:space="preserve"><value>Pitch diameter {0:0.###} mm, tip {1:0.###} mm, pitch {2:0.###} mm</value></data>
+  <data name="StandardInserted" xml:space="preserve"><value>Inserted {0}.</value></data>
+  <data name="SurfaceContinuity" xml:space="preserve"><value>Continuity with the sheet</value></data>
+  <data name="SurfaceContinuityG0" xml:space="preserve"><value>G0 (position)</value></data>
+  <data name="SurfaceContinuityG1" xml:space="preserve"><value>G1 (tangent to the sheet)</value></data>
+  <data name="SurfaceContinuityG2" xml:space="preserve"><value>G2 (curvature)</value></data>
+  <data name="SheetMetalStartInset" xml:space="preserve"><value>Start inset</value></data>
+  <data name="SheetMetalEndInset" xml:space="preserve"><value>End inset</value></data>
 </root>

@@ -11,6 +11,8 @@ public enum BooleanOperation { Fuse=0, Cut=1, Common=2 }
 [JsonDerivedType(typeof(ConeRecipe),"cone")]
 [JsonDerivedType(typeof(TorusRecipe),"torus")]
 [JsonDerivedType(typeof(WedgeRecipe),"wedge")]
+[JsonDerivedType(typeof(SurfaceEditRecipe),"surface-edit")]
+[JsonDerivedType(typeof(SheetMetalRecipe),"sheet-metal")]
 [JsonDerivedType(typeof(BooleanRecipe),"boolean")]
 [JsonDerivedType(typeof(ImportedRecipe),"import")]
 [JsonDerivedType(typeof(TransformRecipe),"transform")]

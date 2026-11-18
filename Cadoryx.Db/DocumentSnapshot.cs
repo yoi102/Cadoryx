@@ -14,6 +14,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public bool IsTemporaryHistoryView {get;init;}
     public ParameterBook Parameters {get;init;}=ParameterBook.Empty;
     public DatumBook Datums {get;init;}=DatumBook.Empty;
+    public MechanismBook Mechanisms {get;init;}=MechanismBook.Empty;
     public ImmutableDictionary<Guid,AssemblyRepetition> AssemblyPatterns {get;init;}=ImmutableDictionary<Guid,AssemblyRepetition>.Empty;
     public ImmutableDictionary<FeatureId,AssociatedSection> AssociatedSections {get;init;}=ImmutableDictionary<FeatureId,AssociatedSection>.Empty;
     public ImmutableDictionary<Guid,EngineeringDimension> Dimensions {get;init;}=ImmutableDictionary<Guid,EngineeringDimension>.Empty;
@@ -61,6 +62,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
         ParameterGraph.ValidateApplied(this);
         DatumPlanes.ValidateApplied(this);
         AssemblyRepetitions.ValidateApplied(this);
+        (Mechanisms??throw new CadValidationException("Missing mechanism book.")).ValidateStructure(Id);
         EngineeringReviewValidation.Validate(this);
         if(DrawingSheets.Count>64)throw new CadValidationException("Too many drawing sheets.");
         if(DrawingTemplates is null||DrawingTemplates.Count>64)throw new CadValidationException("Too many drawing templates.");

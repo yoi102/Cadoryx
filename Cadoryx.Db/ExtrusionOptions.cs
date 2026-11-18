@@ -1,7 +1,10 @@
 namespace Cadoryx.Db;
 
 public enum ExtrusionSide { Positive=0, Negative=1, Symmetric=2, TwoSides=3 }
-public enum ExtrusionTermination { Distance=0, Through=1, Plane=2, PlanarFace=3, FiniteSurface=4 }
+/// <summary>Next stops at the first target material boundary reached from the profile (Fuse/Cut only);
+/// Vertex stops on the plane through the point stored as <see cref="ExtrusionOptions.LimitPlane"/>'s translation,
+/// normal to the extrusion direction.</summary>
+public enum ExtrusionTermination { Distance=0, Through=1, Plane=2, PlanarFace=3, FiniteSurface=4, Next=5, Vertex=6 }
 public enum ExtrusionOperation { NewBody=0, Fuse=1, Cut=2 }
 public enum ExtrusionSurfaceBranch { Near=0, Far=1 }
 /// <summary>Additional extrusion semantics. A symmetric Distance is total thickness; TwoSides uses Distance forward and Backward behind.</summary>
@@ -24,7 +27,7 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
         CadGuard.Finite(Backward,distance);Source?.Validate();LimitGeometry?.Validate();LimitFace?.Validate();LimitPlane?.Validate();SupportFace?.Validate();FromSurface?.Validate();
         if(!Enum.IsDefined(Side)||!Enum.IsDefined(Operation)||!Enum.IsDefined(Termination)||
             (Operation==ExtrusionOperation.NewBody)!=(Source is null)||
-            (Termination==ExtrusionTermination.Plane)!=(LimitPlane is not null)||
+            (Termination is ExtrusionTermination.Plane or ExtrusionTermination.Vertex)!=(LimitPlane is not null)||
             (Termination is ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface)!=(LimitFace is not null)||
             (LimitFace is null)!=(LimitGeometry is null)||LimitFace is {Kind:not HistoryShapeKind.Face}||
             (Termination==ExtrusionTermination.FiniteSurface&&Operation!=ExtrusionOperation.NewBody)!=(SupportFace is not null)||
@@ -35,9 +38,10 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
             Datum is not null&&Termination!=ExtrusionTermination.Plane||
             Termination!=ExtrusionTermination.Distance&&distance!=0||
             Termination==ExtrusionTermination.Through&&Operation!=ExtrusionOperation.Cut||
+            Termination==ExtrusionTermination.Next&&Operation==ExtrusionOperation.NewBody||
             Side==ExtrusionSide.TwoSides&&(Termination!=ExtrusionTermination.Distance||Backward<=1e-6||Backward>1_000_000)||
             Side!=ExtrusionSide.TwoSides&&Backward!=0||
-            Termination is ExtrusionTermination.Plane or ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface&&Side is not (ExtrusionSide.Positive or ExtrusionSide.Negative))
+            Termination is ExtrusionTermination.Plane or ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface or ExtrusionTermination.Next or ExtrusionTermination.Vertex&&Side is not (ExtrusionSide.Positive or ExtrusionSide.Negative))
             throw new CadValidationException("Invalid extrusion direction, operation, termination or reference payload.");
         if(FromSurface is not null)
         {

@@ -56,6 +56,10 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IGuidedEditorHost? guidedEditor;
     private readonly IFaceFeatureEditorHost? faceFeatureEditor;
     private readonly IContourLocalEditorHost? contourLocalEditor;
+    private readonly ISurfaceEditorHost? surfaceEditor;
+    private readonly ISheetMetalEditorHost? sheetMetalEditor;
+    private readonly IMechanismEditorHost? mechanismEditor;
+    private readonly IStandardPartHost? standardParts;
     private readonly ILocalFeatureHost localFeatureHost;
     private readonly IHistoryQueryHost historyQueryHost;
     private readonly IDocumentSettingsHost documentSettingsHost;
@@ -84,7 +88,7 @@ public partial class MainWindowViewModel : ObservableObject
     IDocumentStorage storage, ICadFileDialogs files, ICadMessageLog log, ICadNotificationService notifications,
     DocumentRecoveryService recovery, IRecoveryStore recoveryStore, IRecoveryDialogService recoveryDialog, IDocumentResourcesDialogService resourcesDialog,
     ISketchEditorHost sketchEditor,Cadoryx.Sketching.ISketchConstraintSolver sketchSolver,ILocalFeatureHost localFeatureHost,IHistoryQueryHost historyQueryHost,IDocumentSettingsHost documentSettingsHost,
-    IDocumentDeliveryService delivery,IDeliveryHost deliveryHost,IParameterEditorHost? parameterEditor=null,IDatumEditorHost? datumEditor=null,IRepetitionEditorHost? repetitionEditor=null,IHoleEditorHost? holeEditor=null,IExtrusionEditorHost? extrusionEditor=null,IGuidedEditorHost? guidedEditor=null,IFaceFeatureEditorHost? faceFeatureEditor=null,IAssemblyRepetitionEditorHost? assemblyRepetitionEditor=null,IDocumentFileService? documentFiles=null,IContourLocalEditorHost? contourLocalEditor=null,IMaterialTextureImportService? materialTextureImports=null
+    IDocumentDeliveryService delivery,IDeliveryHost deliveryHost,IParameterEditorHost? parameterEditor=null,IDatumEditorHost? datumEditor=null,IRepetitionEditorHost? repetitionEditor=null,IHoleEditorHost? holeEditor=null,IExtrusionEditorHost? extrusionEditor=null,IGuidedEditorHost? guidedEditor=null,IFaceFeatureEditorHost? faceFeatureEditor=null,IAssemblyRepetitionEditorHost? assemblyRepetitionEditor=null,IDocumentFileService? documentFiles=null,IContourLocalEditorHost? contourLocalEditor=null,IMaterialTextureImportService? materialTextureImports=null,ISurfaceEditorHost? surfaceEditor=null,ISheetMetalEditorHost? sheetMetalEditor=null,IMechanismEditorHost? mechanismEditor=null,IStandardPartHost? standardParts=null
     )
     {
         this._dockLayoutService = dockLayoutService;
@@ -110,7 +114,7 @@ public partial class MainWindowViewModel : ObservableObject
         this.assemblyRepetitionEditor=assemblyRepetitionEditor;
         this.holeEditor=holeEditor;this.extrusionEditor=extrusionEditor;
         this.guidedEditor=guidedEditor;this.faceFeatureEditor=faceFeatureEditor;
-        this.contourLocalEditor=contourLocalEditor;
+        this.contourLocalEditor=contourLocalEditor;this.surfaceEditor=surfaceEditor;this.sheetMetalEditor=sheetMetalEditor;this.mechanismEditor=mechanismEditor;this.standardParts=standardParts;
         _applicationSettings = applicationSettingsStore.Load();
 
         ApplySettingsToServices(_applicationSettings);
@@ -390,6 +394,33 @@ public partial class MainWindowViewModel : ObservableObject
         if(ActiveDocument is not {} doc||guidedEditor is null)return;
         await RunAsync(async()=>{await using var editor=new GuidedEditorViewModel(doc,kernel,kind);await guidedEditor.ShowAsync(editor);});
     }
+    [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SurfaceEditAsync(string? operation)
+    {
+        if(ActiveDocument is not {} doc||surfaceEditor is null)return;
+        var kind=Enum.TryParse<SurfaceEditOperation>(operation,true,out var parsed)?parsed:SurfaceEditOperation.Sew;
+        await RunAsync(async()=>{await using var editor=new SurfaceEditorViewModel(doc,kernel,kind);await surfaceEditor.ShowAsync(editor);});
+    }
+    [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SheetMetalAsync()
+    {
+        if(ActiveDocument is null)await NewAsync();
+        if(ActiveDocument is not {} doc||sheetMetalEditor is null)return;
+        await RunAsync(async()=>{await using var editor=new SheetMetalEditorViewModel(doc,kernel);await sheetMetalEditor.ShowAsync(editor);});
+    }
+    [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task MechanismAsync()
+    {
+        if(ActiveDocument is not {} doc||mechanismEditor is null)return;
+        await RunAsync(async()=>{await using var editor=new MechanismEditorViewModel(doc,kernel);await mechanismEditor.ShowAsync(editor);});
+    }
+    [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task StandardPartsAsync()
+    {
+        if(ActiveDocument is not {} doc||standardParts is null)return;
+        await RunAsync(()=>standardParts.ShowAsync(new StandardPartViewModel(doc)));
+    }
+    private async void OnSheetMetalEditRequested(object? sender,FeatureId id)
+    {
+        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||sheetMetalEditor is null)return;
+        await RunAsync(async()=>{await using var editor=new SheetMetalEditorViewModel(doc,kernel,id);await sheetMetalEditor.ShowAsync(editor);});
+    }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task ShellAsync()=>await OpenFaceFeatureAsync(FaceFeatureKind.Shell);
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task DraftAsync()=>await OpenFaceFeatureAsync(FaceFeatureKind.Draft);
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SolidOffsetAsync()=>await OpenFaceFeatureAsync(FaceFeatureKind.SolidOffset);
@@ -486,13 +517,13 @@ public partial class MainWindowViewModel : ObservableObject
         SolidOffsetCommand.NotifyCanExecuteChanged();PlanarPushPullCommand.NotifyCanExecuteChanged();DefeatureCommand.NotifyCanExecuteChanged();ContourFilletCommand.NotifyCanExecuteChanged();ContourChamferCommand.NotifyCanExecuteChanged();
         OpenRecoveryCommand.NotifyCanExecuteChanged();
         ManageResourcesCommand.NotifyCanExecuteChanged();
-        NewSketchCommand.NotifyCanExecuteChanged();EditSketchCommand.NotifyCanExecuteChanged();DeleteSketchCommand.NotifyCanExecuteChanged();StartSketchFeatureCommand.NotifyCanExecuteChanged();LocalFeatureCommand.NotifyCanExecuteChanged();HistoryQueryCommand.NotifyCanExecuteChanged();EditParametersCommand.NotifyCanExecuteChanged();EditDatumsCommand.NotifyCanExecuteChanged();EditRepetitionsCommand.NotifyCanExecuteChanged();EditAssemblyRepetitionsCommand.NotifyCanExecuteChanged();EditHolesCommand.NotifyCanExecuteChanged();EditExtrusionsCommand.NotifyCanExecuteChanged();SweepCommand.NotifyCanExecuteChanged();LoftCommand.NotifyCanExecuteChanged();ShellCommand.NotifyCanExecuteChanged();DraftCommand.NotifyCanExecuteChanged();
+        NewSketchCommand.NotifyCanExecuteChanged();EditSketchCommand.NotifyCanExecuteChanged();DeleteSketchCommand.NotifyCanExecuteChanged();StartSketchFeatureCommand.NotifyCanExecuteChanged();LocalFeatureCommand.NotifyCanExecuteChanged();HistoryQueryCommand.NotifyCanExecuteChanged();EditParametersCommand.NotifyCanExecuteChanged();EditDatumsCommand.NotifyCanExecuteChanged();EditRepetitionsCommand.NotifyCanExecuteChanged();EditAssemblyRepetitionsCommand.NotifyCanExecuteChanged();EditHolesCommand.NotifyCanExecuteChanged();EditExtrusionsCommand.NotifyCanExecuteChanged();SweepCommand.NotifyCanExecuteChanged();LoftCommand.NotifyCanExecuteChanged();SurfaceEditCommand.NotifyCanExecuteChanged();SheetMetalCommand.NotifyCanExecuteChanged();MechanismCommand.NotifyCanExecuteChanged();StandardPartsCommand.NotifyCanExecuteChanged();ShellCommand.NotifyCanExecuteChanged();DraftCommand.NotifyCanExecuteChanged();
     }
     private CadDocumentViewModel Attach(CadDocumentSession session)
     {
         var previousActive=ActiveDocument;
         var doc=new CadDocumentViewModel(session,kernel,log,storage,files,documentFiles);
-        doc.Activated+=OnDocumentActivated;doc.CloseRequested+=OnDocumentCloseRequested;doc.LocalFeatureEditRequested+=OnLocalFeatureEditRequested;doc.RepetitionEditRequested+=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested+=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested+=OnHoleEditRequested;doc.ExtrusionEditRequested+=OnExtrusionEditRequested;doc.GuidedEditRequested+=OnGuidedEditRequested;doc.FaceFeatureEditRequested+=OnFaceFeatureEditRequested;doc.ContourLocalEditRequested+=OnContourLocalEditRequested;
+        doc.Activated+=OnDocumentActivated;doc.CloseRequested+=OnDocumentCloseRequested;doc.LocalFeatureEditRequested+=OnLocalFeatureEditRequested;doc.RepetitionEditRequested+=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested+=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested+=OnHoleEditRequested;doc.ExtrusionEditRequested+=OnExtrusionEditRequested;doc.GuidedEditRequested+=OnGuidedEditRequested;doc.FaceFeatureEditRequested+=OnFaceFeatureEditRequested;doc.SheetMetalEditRequested+=OnSheetMetalEditRequested;doc.ContourLocalEditRequested+=OnContourLocalEditRequested;
         session.StatusChanged+=OnDocumentStatus;
         try{Documents.Add(doc);_dockLayoutService.OpenDocument(doc);ActiveDocument=doc;doc.IsActive=true;}
         catch
@@ -501,7 +532,7 @@ public partial class MainWindowViewModel : ObservableObject
             try{doc.PermitClose();_dockLayoutService.CloseDocument(doc);}
             finally
             {
-                doc.Detach();doc.Activated-=OnDocumentActivated;doc.CloseRequested-=OnDocumentCloseRequested;doc.LocalFeatureEditRequested-=OnLocalFeatureEditRequested;doc.RepetitionEditRequested-=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested-=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested-=OnHoleEditRequested;doc.ExtrusionEditRequested-=OnExtrusionEditRequested;doc.GuidedEditRequested-=OnGuidedEditRequested;doc.FaceFeatureEditRequested-=OnFaceFeatureEditRequested;doc.ContourLocalEditRequested-=OnContourLocalEditRequested;
+                doc.Detach();doc.Activated-=OnDocumentActivated;doc.CloseRequested-=OnDocumentCloseRequested;doc.LocalFeatureEditRequested-=OnLocalFeatureEditRequested;doc.RepetitionEditRequested-=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested-=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested-=OnHoleEditRequested;doc.ExtrusionEditRequested-=OnExtrusionEditRequested;doc.GuidedEditRequested-=OnGuidedEditRequested;doc.FaceFeatureEditRequested-=OnFaceFeatureEditRequested;doc.SheetMetalEditRequested-=OnSheetMetalEditRequested;doc.ContourLocalEditRequested-=OnContourLocalEditRequested;
                 session.StatusChanged-=OnDocumentStatus;Documents.Remove(doc);
                 if(ReferenceEquals(ActiveDocument,doc))ActiveDocument=previousActive is null||Documents.Contains(previousActive)&&!previousActive.IsDetached?
                     previousActive:Documents.LastOrDefault();
@@ -534,7 +565,7 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task CloseDocumentAsync(CadDocumentViewModel doc)
     {
         doc.PermitClose();_dockLayoutService.CloseDocument(doc);doc.Detach();
-        doc.Activated-=OnDocumentActivated;doc.CloseRequested-=OnDocumentCloseRequested;doc.LocalFeatureEditRequested-=OnLocalFeatureEditRequested;doc.RepetitionEditRequested-=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested-=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested-=OnHoleEditRequested;doc.ExtrusionEditRequested-=OnExtrusionEditRequested;doc.GuidedEditRequested-=OnGuidedEditRequested;doc.FaceFeatureEditRequested-=OnFaceFeatureEditRequested;doc.ContourLocalEditRequested-=OnContourLocalEditRequested;
+        doc.Activated-=OnDocumentActivated;doc.CloseRequested-=OnDocumentCloseRequested;doc.LocalFeatureEditRequested-=OnLocalFeatureEditRequested;doc.RepetitionEditRequested-=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested-=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested-=OnHoleEditRequested;doc.ExtrusionEditRequested-=OnExtrusionEditRequested;doc.GuidedEditRequested-=OnGuidedEditRequested;doc.FaceFeatureEditRequested-=OnFaceFeatureEditRequested;doc.SheetMetalEditRequested-=OnSheetMetalEditRequested;doc.ContourLocalEditRequested-=OnContourLocalEditRequested;
         doc.Session.StatusChanged-=OnDocumentStatus;
         await workspace.CloseAsync(doc.Session);Documents.Remove(doc);
         if(ReferenceEquals(ActiveDocument,doc))ActiveDocument=Documents.LastOrDefault();

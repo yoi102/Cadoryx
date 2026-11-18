@@ -218,6 +218,7 @@ internal static partial class MessagePackSections
                     {Source=inputs[1],LimitGeometry=pattern.Template.Options!.LimitGeometry is null?null:inputs[2]}}},
                 ShellRecipe shell=>shell with{Source=inputs[0]},DraftRecipe draft=>draft with{Source=inputs[0]},
                 SolidOffsetRecipe offset=>offset with{Source=inputs[0]},
+                SurfaceEditRecipe surface=>surface with{Inputs=inputs.ToImmutableArray()},
                 ContourLocalRecipe contour=>contour with{Source=inputs[0]},
                 PlanarPushPullRecipe pushPull=>pushPull with{Source=inputs[0]},DefeatureRecipe defeature=>defeature with{Source=inputs[0]},
                 ExtrudeRecipe {Options:{} options} extrusion=>extrusion with{Options=options with

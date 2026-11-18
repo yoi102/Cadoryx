@@ -237,6 +237,8 @@ internal static partial class MessagePackSections
         LoftRecipe loft=>PackGuided(loft),
         ShellRecipe shell=>PackFaceFeatureRecipe(shell),DraftRecipe draft=>PackFaceFeatureRecipe(draft),
         SolidOffsetRecipe offset=>new("solid-offset",[offset.Distance],null,[G(offset.Source)],[],0),
+        SheetMetalRecipe sheet=>PackSheetMetal(sheet),
+        SurfaceEditRecipe surface=>new("surface-edit",[surface.Value,surface.Option],null,surface.Inputs.Select(G).ToArray(),[],(int)surface.Operation),
         ContourLocalRecipe contour=>PackContourRecipe(contour),
         PlanarPushPullRecipe pushPull=>PackFaceEditRecipe(pushPull),DefeatureRecipe defeature=>PackFaceEditRecipe(defeature),
         ExtrudeRecipe {Options:not null} extrusion=>PackAdvancedExtrusion(extrusion),
@@ -278,6 +280,8 @@ internal static partial class MessagePackSections
         if((r.Kind=="contour-local")!=(r.ContourLocal is not null))throw new InvalidDataException("Invalid contour payload/kind.");
         if(r.ContourLocal is not null)return ReadContourRecipe(r);
         if(r.Kind=="solid-offset")return ReadSolidOffsetRecipe(r);
+        if(r.Kind=="surface-edit")return ReadSurfaceEditRecipe(r);
+        if(r.Kind=="sheet-metal")return ReadSheetMetalRecipe(r);
         if(r.SplineKnots is not null&&r.Kind is not ("extrude-spline" or "revolve-spline"))
             throw new InvalidDataException("Unexpected author spline knots on this recipe kind.");
         if(r.SplineHoleKnots is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline" or

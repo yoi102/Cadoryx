@@ -31,6 +31,7 @@ internal static class GeometryReferenceAttachment
         {
             ImportedRecipe r=>r with{Source=map(r.Source)},TransformRecipe r=>r with{Source=map(r.Source)},
             BooleanRecipe r=>r with{Inputs=r.Inputs.Select(map).ToImmutableArray()},
+            SurfaceEditRecipe r=>r with{Inputs=r.Inputs.Select(map).ToImmutableArray()},
             LocalFeatureRecipe r=>r with{Source=map(r.Source)},HistoryFilletRecipe r=>r with{Source=map(r.Source)},HistoryChamferRecipe r=>r with{Source=map(r.Source)},
             RepetitionRecipe r=>r with{Source=map(r.Source)},HoleRecipe r=>r with{Source=map(r.Source)},
             HolePatternRecipe r=>r with{Layout=r.Layout with{Source=map(r.Layout.Source)},Template=r.Template with{Source=map(r.Template.Source)}},

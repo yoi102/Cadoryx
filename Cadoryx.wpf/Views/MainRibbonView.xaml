@@ -288,7 +288,7 @@
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.DocumentResources}}">
-                            <StackPanel>
+                            <UniformGrid Rows="2" Columns="9">
                                 <Button  Command="{Binding ManageResourcesCommand}"
                                          ToolTip="{I18N {x:Static r:LangKeys.DocumentResources}}">
                                     <md:PackIcon Kind="DatabaseCogOutline"
@@ -329,6 +329,29 @@
                                 <Button Command="{Binding ContourFilletCommand}" AutomationProperties.AutomationId="ContourFillet" ToolTip="{I18N {x:Static r:LangKeys.ContourFillet}}"><md:PackIcon Kind="VectorCurve" Width="20" Height="20"/></Button>
                                 <Button Command="{Binding ContourChamferCommand}" AutomationProperties.AutomationId="ContourChamfer" ToolTip="{I18N {x:Static r:LangKeys.ContourChamfer}}"><md:PackIcon Kind="AngleAcute" Width="20" Height="20"/></Button>
                                 <Button Command="{Binding LoftCommand}" AutomationProperties.AutomationId="Loft" ToolTip="{I18N {x:Static r:LangKeys.GuidedLoft}}"><md:PackIcon Kind="LayersOutline" Width="20" Height="20"/></Button>
+                            </UniformGrid>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.RibbonSurfaces}}">
+                            <UniformGrid Rows="2" Columns="3">
+                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Sew" AutomationProperties.AutomationId="SurfaceSew" ToolTip="{I18N {x:Static r:LangKeys.SurfaceSew}}"><md:PackIcon Kind="Needle" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Trim" AutomationProperties.AutomationId="SurfaceTrim" ToolTip="{I18N {x:Static r:LangKeys.SurfaceTrim}}"><md:PackIcon Kind="ContentCut" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Extend" AutomationProperties.AutomationId="SurfaceExtend" ToolTip="{I18N {x:Static r:LangKeys.SurfaceExtend}}"><md:PackIcon Kind="ArrowExpandHorizontal" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Fill" AutomationProperties.AutomationId="SurfaceFill" ToolTip="{I18N {x:Static r:LangKeys.SurfaceFill}}"><md:PackIcon Kind="FormatColorFill" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Repair" AutomationProperties.AutomationId="SurfaceRepair" ToolTip="{I18N {x:Static r:LangKeys.SurfaceRepair}}"><md:PackIcon Kind="Wrench" Width="20" Height="20"/></Button>
+                            </UniformGrid>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.SheetMetal}}">
+                            <StackPanel>
+                                <Button Command="{Binding SheetMetalCommand}" AutomationProperties.AutomationId="SheetMetal" ToolTip="{I18N {x:Static r:LangKeys.SheetMetal}}"><md:PackIcon Kind="TrayFull" Width="20" Height="20"/></Button>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.Mechanism}}">
+                            <StackPanel>
+                                <Button Command="{Binding MechanismCommand}" AutomationProperties.AutomationId="Mechanism" ToolTip="{I18N {x:Static r:LangKeys.Mechanism}}"><md:PackIcon Kind="Cog" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding StandardPartsCommand}" AutomationProperties.AutomationId="StandardParts" ToolTip="{I18N {x:Static r:LangKeys.StandardParts}}"><md:PackIcon Kind="Nut" Width="20" Height="20"/></Button>
                             </StackPanel>
                         </HeaderedContentControl>
                     </StackPanel>
@@ -340,7 +363,7 @@
                     <StackPanel Orientation="Horizontal">
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonPrimitives}}">
-                            <StackPanel>
+                            <UniformGrid Rows="2" Columns="3">
                                 <Button  Command="{Binding StartToolCommand}"
                                          CommandParameter="Box"
                                          ToolTip="{I18N {x:Static r:LangKeys.Box}}">
@@ -383,7 +406,7 @@
                                                  Width="20"
                                                  Height="20" />
                                 </Button>
-                            </StackPanel>
+                            </UniformGrid>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonProfiles}}">

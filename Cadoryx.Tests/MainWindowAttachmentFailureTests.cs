@@ -38,6 +38,19 @@ public sealed class MainWindowAttachmentFailureTests
         Assert.False(f.Main.IsShuttingDown);
     }
 
+    /// <summary>Ribbon buttons only re-query CanExecute when the command raises CanExecuteChanged, so every
+    /// document-bound command must be refreshed when a document becomes active.</summary>
+    [Fact]
+    public async Task ExtendedModelingCommandsRefreshWhenADocumentOpens()
+    {
+        await using var f=new Fixture();
+        System.Windows.Input.ICommand[] commands=[f.Main.SurfaceEditCommand,f.Main.SheetMetalCommand,f.Main.MechanismCommand,f.Main.StandardPartsCommand];
+        var raised=new HashSet<object>();
+        foreach(var command in commands)command.CanExecuteChanged+=(sender,_)=>raised.Add(sender!);
+        await New(f.Main);
+        Assert.All(commands,command=>{Assert.Contains(command,raised);Assert.True(command.CanExecute("Trim"));});
+    }
+
     [Fact]
     public async Task BatchSaveCanDistinguishSameNamedDocumentsAndSkipsCleanDocuments()
     {
