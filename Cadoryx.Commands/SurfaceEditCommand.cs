@@ -21,7 +21,8 @@ public sealed class SurfaceEditCommand(SurfaceEditOperation operation,IEnumerabl
         var doc=context.Snapshot;
         if(ids.Length==0||ids.Distinct().Count()!=ids.Length)throw new CadValidationException("Select distinct input bodies.");
         if(ids.Length!=SurfaceEditRecipe.InputCount(operation,ids.Length))
-            throw new CadValidationException(operation==SurfaceEditOperation.Trim?"Select the sheet first and then one solid trimming tool.":"Select exactly one body.");
+            throw new CadValidationException(operation==SurfaceEditOperation.Trim?"Select the sheet first and then one solid trimming tool.":
+                operation==SurfaceEditOperation.ReplaceFace?"Select the solid first and then the replacement sheet.":"Select exactly one body.");
         var bodies=ids.Select(id=>doc.Bodies.TryGetValue(id,out var body)?body:throw new CadValidationException("A selected body no longer exists.")).ToArray();
         if(bodies.Select(b=>b.PartId).Distinct().Count()!=1)throw new CadValidationException("Surface operation inputs must belong to the same part.");
         var producers=new List<FeatureId>();
@@ -34,7 +35,7 @@ public sealed class SurfaceEditCommand(SurfaceEditOperation operation,IEnumerabl
             producers.Add(producer);
         }
         var recipe=new SurfaceEditRecipe(operation,bodies.Select(b=>b.Geometry).ToImmutableArray(),value,option);recipe.Validate();
-        var consumed=operation==SurfaceEditOperation.Trim?bodies.Take(1).ToArray():bodies;
+        var consumed=operation is SurfaceEditOperation.Trim or SurfaceEditOperation.ReplaceFace?bodies.Take(1).ToArray():bodies;
         var result=await context.Kernel.EvaluateForDocumentAsync(recipe,context.Assets,token).ConfigureAwait(false);
         try
         {

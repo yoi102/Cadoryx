@@ -351,4 +351,40 @@ public sealed class SurfaceEditTests
         }
         finally{await vm.StopToolsAsync();vm.Detach();}
     }
+
+    private static Shape PlaneSheet(double z,double slope=0,double from=-5,double to=15)
+    {
+        using var origin=new global::OCCT.gp_Pnt(0,0,z);using var normal=new global::OCCT.gp_Dir(-slope,0,1);using var plane=new global::OCCT.gp_Pln(origin,normal);
+        using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(plane,from,to,from,to);return maker.Shape();
+    }
+
+    /// <summary>The top of a 10 mm cube is replaced by higher, lower and tilted planes; the cube grows or is cut back to each.</summary>
+    [Theory]
+    [InlineData(13.0,0.0,1300.0)]
+    [InlineData(7.0,0.0,700.0)]
+    [InlineData(10.0,0.1,1050.0)]
+    public async Task ReplaceFaceExtendsOrCutsTheSolidToTheNewSurface(double z,double slope,double volume)
+    {
+        await using var f=new Fixture();
+        using var box=Box();using var sheet=PlaneSheet(z,slope);
+        var solid=await f.Import(box,"Cube");var replacement=await f.Import(sheet,"New top");
+        var command=new SurfaceEditCommand(SurfaceEditOperation.ReplaceFace,[solid.Id,replacement.Id],0,-1,"Replaced");
+        await f.Session.ExecuteAsync(command);
+        var result=f.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Replaced").Geometry;
+        Assert.Equal(BodyKind.Solid,result.Kind);Assert.Equal(volume,result.VolumeMm3,3);
+        Assert.Contains(f.Session.Snapshot.Bodies.Values,b=>b.Name=="New top");
+        Assert.Contains(command.Diagnostics,d=>d.Code=="SURFACE.REPLACE");
+    }
+
+    [Fact]
+    public async Task ReplaceFaceRefusesASheetThatDoesNotCoverTheFace()
+    {
+        await using var f=new Fixture();
+        using var box=Box();using var patch=PlaneSheet(13,0,4,6);
+        var solid=await f.Import(box,"Cube");var replacement=await f.Import(patch,"Patch");var before=f.Session.Snapshot;
+        await Assert.ThrowsAsync<CadValidationException>(()=>f.Session.ExecuteAsync(new SurfaceEditCommand(SurfaceEditOperation.ReplaceFace,[solid.Id,replacement.Id],0,-1,"Bad")));
+        Assert.Same(before,f.Session.Snapshot);
+        var g=new GeometryAssetRef(new AssetId(new string((char)0x61,64)),GeometryRevisionId.New(),BodyKind.Solid,new(Vector3d.Zero,new(1,1,1)),1);
+        Assert.Throws<CadValidationException>(()=>new SurfaceEditRecipe(SurfaceEditOperation.ReplaceFace,[g],0,-1).Validate());
+    }
 }

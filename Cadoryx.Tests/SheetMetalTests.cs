@@ -301,4 +301,23 @@ public sealed class SheetMetalTests
         Assert.Equal(new double[]{0,1,0,0},saved.Bulges.ToArray());
         Assert.Equal(session.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,loaded.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,4);
     }
+
+    /// <summary>A triangular tray turns 120° at each corner; the walls are mitred on the bisectors and meet.</summary>
+    [Fact]
+    public async Task NonSquareCornersCloseWithMitres()
+    {
+        double h=50*Math.Sqrt(3);
+        ImmutableArray<Point2d> triangle=[new(0,0),new(100,0),new(50,h)];
+        var open=new SheetMetalRecipe(triangle,2,1,0.44,[new(0,20),new(1,20),new(2,20)],RigidTransform3d.Identity);
+        var closed=open with{CloseCorners=true};
+        Assert.Equal(3,closed.ClosedCorners().Length);
+        Assert.All(closed.ClosedCorners(),c=>Assert.Equal(2*Math.PI/3,closed.CornerTurn(c),9));
+        var g=await Evaluate(closed);
+        double plate=Math.Sqrt(3)/4*100*100*2,flanges=3*100*(20*2+Math.PI/4*(3*3-1*1)),mitres=3*Math.Sqrt(3)*(9-1)/2*(20+20);
+        Assert.Equal(BodyKind.Solid,g.Kind);
+        Assert.Equal(plate+flanges+mitres,g.VolumeMm3,3);
+        Assert.Equal(plate+flanges,(await Evaluate(open)).VolumeMm3,3);
+        var flat=closed with{Flat=true};
+        Assert.Equal(2*flat.FlatArea,(await Evaluate(flat)).VolumeMm3,3);
+    }
 }

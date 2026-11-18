@@ -41,6 +41,7 @@ implemented, where it lives, and the limits that still apply.
 | Unfold | sheet-metal solid | See section 3. |
 | Deform | single untrimmed face | Moves control point N of its B-spline/Bezier surface (analytic faces are converted to NURBS) along the surface normal; the face follows smoothly. |
 | Analyze | any body | Reports, for every shared edge, the G0 gap, G1 angle and mean-curvature jump and counts G2/G1/G0/open edges; nothing is committed. |
+| ReplaceFace | solid + sheet | Replaces one face of the solid (number N, or −1 for the face the sheet faces: among the faces best aligned with the sheet, the nearest) by the sheet's surface. The face is swept far along its normal and fused on, the result is split by the sheet and only the pieces behind it are kept, so the solid is extended up to or cut back to the new surface. A sheet that does not cover the face is refused; the sheet stays as a dependency. |
 
 - **Preview is required before anything is committed.** The dialog prepares the exact edit against a captured state, shows it in the viewport and reports what the kernel did. **Confirm** commits only that prepared state.
 - Loft and ruled sheets were already available through the guided loft editor with sheet output and the Ruled option.
@@ -58,7 +59,7 @@ implemented, where it lives, and the limits that still apply.
 - one inner bend radius and one K-factor for the whole part;
 - curved outline edges: a per-edge bulge (tan of a quarter of the included angle, as in DXF; at most a half circle);
 - polygonal and round cut-outs through the base plate (`Cutouts`, `RoundCutouts`);
-- corner closures (`CloseCorners`): at a convex 90° corner whose two flanges are both 90°, bent the same way and not inset there, the first wall runs on by R + T and the second by R, so the walls meet and only the bends keep a relief.
+- corner closures (`CloseCorners`): at a convex corner (turn below 170°) whose two flanges are both 90°, bent the same way and not inset there, the walls are run on until they meet, and only the bends keep a relief. At a square corner the first wall runs on by R + T and the second by R; at any other corner both walls are mitred on the corner bisector (at offset s a wall runs on by s·tan(turn/2)). Mitred flat tabs carry the same material as a strip of mid-thickness width (R + T/2)·tan(turn/2).
 
 How it is evaluated:
 
@@ -84,7 +85,7 @@ Insets shorten the flange, its bend and its flat strip to the covered part of th
 Limits:
 
 - closed hems are made with a 180° flange and bend radius 0;
-- corner closures are limited to 90° flange pairs at 90° corners on straight edges;
+- corner closures need 90° flange pairs on straight edges;
 - unfolding needs cylindrical bends: toroidal bends (flanges on curved edges), conical bends and formed features are refused.
 
 ## 4. Assembly mechanisms and standard parts

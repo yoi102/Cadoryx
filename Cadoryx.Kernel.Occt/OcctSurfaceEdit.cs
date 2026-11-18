@@ -28,6 +28,7 @@ public sealed partial class OcctGeometryKernel
                 SurfaceEditOperation.Unfold=>Unfold(inputs[0],recipe.Value,recipe.Option,diagnostics,token),
                 SurfaceEditOperation.Deform=>Deform(inputs[0],recipe.Value,recipe.Option,diagnostics),
                 SurfaceEditOperation.Analyze=>AnalyzeContinuity(inputs[0],diagnostics,token),
+                SurfaceEditOperation.ReplaceFace=>ReplaceFace(inputs[0],inputs[1],recipe.Option,diagnostics,token),
                 _=>throw new CadValidationException("Unsupported surface operation.")
             };
             token.ThrowIfCancellationRequested();

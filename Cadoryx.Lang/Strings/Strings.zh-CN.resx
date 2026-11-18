@@ -3615,4 +3615,8 @@
   <data name="FaceOffset" xml:space="preserve"><value>偏移面</value></data>
   <data name="FaceOffsetHint" xml:space="preserve"><value>选择一个或多个任意类型的面（平面、圆柱、圆锥、B 样条等）；它们沿各自法向移动给定距离，正值增加材料。</value></data>
   <data name="FaceOffsetDistance" xml:space="preserve"><value>偏移距离（mm，正值增加材料）</value></data>
+  <data name="SurfaceReplaceFace" xml:space="preserve"><value>替换面</value></data>
+  <data name="SurfaceReplaceFaceHint" xml:space="preserve"><value>选择实体和一张覆盖该面的替换曲面；面编号 −1 表示离曲面最近的面。实体会延伸到或切回到该曲面。</value></data>
+  <data name="SurfaceReplaceFaceIndex" xml:space="preserve"><value>面编号（−1 = 离曲面最近）</value></data>
+  <data name="SurfaceChooseReplacement" xml:space="preserve"><value>请选择替换曲面。</value></data>
 </root>

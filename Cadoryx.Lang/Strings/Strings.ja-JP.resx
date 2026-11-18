@@ -3615,4 +3615,8 @@
   <data name="FaceOffset" xml:space="preserve"><value>面のオフセット</value></data>
   <data name="FaceOffsetHint" xml:space="preserve"><value>任意の種類の面（平面、円筒、円錐、B スプラインなど）を 1 つ以上選びます。各面が法線方向に距離だけ移動し、正の値で材料が増えます。</value></data>
   <data name="FaceOffsetDistance" xml:space="preserve"><value>オフセット距離（mm、正で材料追加）</value></data>
+  <data name="SurfaceReplaceFace" xml:space="preserve"><value>面の置換</value></data>
+  <data name="SurfaceReplaceFaceHint" xml:space="preserve"><value>ソリッドと、その面を覆う置換シートを選びます。面 −1 はシートに最も近い面です。ソリッドはシートまで延長または切り戻されます。</value></data>
+  <data name="SurfaceReplaceFaceIndex" xml:space="preserve"><value>面番号（−1 = シートに最も近い面）</value></data>
+  <data name="SurfaceChooseReplacement" xml:space="preserve"><value>置換シートを選んでください。</value></data>
 </root>

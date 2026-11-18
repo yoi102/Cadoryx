@@ -3637,4 +3637,8 @@
   <data name="FaceOffset" xml:space="preserve"><value>Offset faces</value></data>
   <data name="FaceOffsetHint" xml:space="preserve"><value>Pick one or more faces of any type (planes, cylinders, cones, B-splines); they move along their normals by the distance, positive adding material.</value></data>
   <data name="FaceOffsetDistance" xml:space="preserve"><value>Offset distance (mm, positive adds material)</value></data>
+  <data name="SurfaceReplaceFace" xml:space="preserve"><value>Replace face</value></data>
+  <data name="SurfaceReplaceFaceHint" xml:space="preserve"><value>Choose the solid and a replacement sheet that covers the face; face −1 is the face nearest to the sheet. The solid is extended up to or cut back to the sheet.</value></data>
+  <data name="SurfaceReplaceFaceIndex" xml:space="preserve"><value>Face number (−1 = nearest to the sheet)</value></data>
+  <data name="SurfaceChooseReplacement" xml:space="preserve"><value>Choose the replacement sheet.</value></data>
 </root>

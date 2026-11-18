@@ -35,8 +35,9 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
     public ImmutableArray<ImmutableArray<Point2d>> Cutouts {get;init;}=[];
     /// <summary>Round cut-outs (holes) through the base plate, strictly inside the outline.</summary>
     public ImmutableArray<CircularSketchRegion> RoundCutouts {get;init;}=[];
-    /// <summary>Close every convex 90° corner whose two flanges are both 90°, bent the same way and not inset at that corner:
-    /// the first wall (in outline order) runs on by R + T and the second by R, so the walls meet with a relief only at the bends.</summary>
+    /// <summary>Close every convex corner (turn below 170°) whose two flanges are both 90°, bent the same way and not inset there.
+    /// At a square corner the first wall (in outline order) runs on by R + T and the second by R; at any other corner both walls are
+    /// mitred on the corner bisector. Only the bends keep a relief.</summary>
     public bool CloseCorners {get;init;}
     /// <summary>Per-edge bulge (tan of a quarter of the included angle, positive = arc turning counter-clockwise from point N to N+1,
     /// as in DXF); empty or 0 means a straight edge. |bulge| ≤ 1, i.e. at most a half circle.</summary>
@@ -124,7 +125,17 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
     }).ToImmutableArray();
     /// <summary>Area of the developed blank (plate, one strip per flange and the corner-closure tabs) in mm².</summary>
     public double FlatArea=>BaseArea+BendTable().Sum(b=>FlatStripArea(Flanges[b.Flange],b.FlatWidth))+
-        ClosedCorners().Sum(c=>(BendRadius+Thickness)*Flanges[c.First].Length+BendRadius*Flanges[c.Second].Length);
+        ClosedCorners().Sum(c=>CornerTurn(c) is var turn&&IsRightCorner(turn)?(BendRadius+Thickness)*Flanges[c.First].Length+BendRadius*Flanges[c.Second].Length:
+            Math.Tan(turn/2)*(BendRadius+Thickness/2)*(Flanges[c.First].Length+Flanges[c.Second].Length));
+    /// <summary>Turning angle at a closed corner (π/2 for a square corner).</summary>
+    public double CornerTurn((int First,int Second) corner)
+    {
+        var (a,b)=CcwEdge(Flanges[corner.First].Edge);var (c,d)=CcwEdge(Flanges[corner.Second].Edge);
+        double ux=b.X-a.X,uy=b.Y-a.Y,vx=d.X-c.X,vy=d.Y-c.Y;
+        return Math.Atan2(ux*vy-uy*vx,ux*vx+uy*vy);
+    }
+    /// <summary>Square corners keep the overlap closure (first wall on by R + T, second by R); other convex corners are mitred.</summary>
+    public static bool IsRightCorner(double turn)=>Math.Abs(turn-Math.PI/2)<=1e-9;
     /// <summary>Flat strip of a flange: a rectangle on a straight edge, an annular sector (radial width BA + L) on a curved one.</summary>
     public double FlatStripArea(SheetMetalFlange flange,double width)
     {
@@ -161,7 +172,8 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
             var (a,b)=CcwEdge(edge);var (c,d)=CcwEdge(next);
             double ux=b.X-a.X,uy=b.Y-a.Y,vx=d.X-c.X,vy=d.Y-c.Y;
             double cross=ux*vy-uy*vx,dot=ux*vx+uy*vy,norm=Math.Sqrt((ux*ux+uy*uy)*(vx*vx+vy*vy));
-            if(cross>0&&Math.Abs(dot)<=1e-9*norm)result.Add((i,j));
+            // Convex corners only; a turn near 180° would need an unbounded mitre.
+            if(cross>0&&dot/norm>-Math.Cos(Math.PI/180*10))result.Add((i,j));
         }
         return result.ToImmutable();
     }

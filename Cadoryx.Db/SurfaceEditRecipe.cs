@@ -25,7 +25,10 @@ public enum SurfaceEditOperation
     /// <see cref="SurfaceEditRecipe.Option"/> (row-major, U then V) moves <see cref="SurfaceEditRecipe.Value"/> mm along the surface normal.</summary>
     Deform=6,
     /// <summary>Continuity analysis: the body is unchanged and the report gives the G0 gap, G1 angle and curvature jump across every shared edge.</summary>
-    Analyze=7
+    Analyze=7,
+    /// <summary>Replace face: the face of the first input (a solid) numbered <see cref="SurfaceEditRecipe.Option"/> (−1 = the face nearest to the
+    /// replacement) is replaced by the second input's surface; the solid is extended or cut back to it and the sheet stays as a dependency.</summary>
+    ReplaceFace=8
 }
 
 public enum SurfaceTrimKeep { Outside=0, Inside=1 }
@@ -40,7 +43,7 @@ public sealed record SurfaceEditRecipe(SurfaceEditOperation Operation,ImmutableA
     public static int InputCount(SurfaceEditOperation operation,int requested)=>operation switch
     {
         SurfaceEditOperation.Sew=>Math.Clamp(requested,1,256),
-        SurfaceEditOperation.Trim=>2,
+        SurfaceEditOperation.Trim or SurfaceEditOperation.ReplaceFace=>2,
         _=>1
     };
 
@@ -61,6 +64,7 @@ public sealed record SurfaceEditRecipe(SurfaceEditOperation Operation,ImmutableA
             SurfaceEditOperation.Unfold=>Value is >= 0 and <= 1&&Option is >= 0 and < 1024,
             SurfaceEditOperation.Deform=>Value!=0&&Math.Abs(Value)<=100_000&&Option is >= 0 and < 1_048_576,
             SurfaceEditOperation.Analyze=>Value==0&&Option==0,
+            SurfaceEditOperation.ReplaceFace=>Value==0&&Option is >= -1 and < 4096,
             _=>false
         };
         if(!valid)throw new CadValidationException("Surface operation parameters are outside their allowed range.");

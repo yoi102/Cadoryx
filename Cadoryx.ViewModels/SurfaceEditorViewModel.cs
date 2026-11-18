@@ -39,7 +39,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
         new(SurfaceEditOperation.Sew,L("SurfaceSew","Sew")),new(SurfaceEditOperation.Trim,L("SurfaceTrim","Trim")),
         new(SurfaceEditOperation.Extend,L("SurfaceExtend","Extend")),new(SurfaceEditOperation.Fill,L("SurfaceFill","Fill boundary")),
         new(SurfaceEditOperation.Repair,L("SurfaceRepair","Repair")),new(SurfaceEditOperation.Unfold,L("SheetMetalUnfold","Unfold sheet-metal body")),
-        new(SurfaceEditOperation.Deform,L("SurfaceDeform","Move control point")),new(SurfaceEditOperation.Analyze,L("SurfaceAnalyze","Continuity analysis"))
+        new(SurfaceEditOperation.Deform,L("SurfaceDeform","Move control point")),new(SurfaceEditOperation.Analyze,L("SurfaceAnalyze","Continuity analysis")),new(SurfaceEditOperation.ReplaceFace,L("SurfaceReplaceFace","Replace face"))
     ];
     public ObservableCollection<SurfaceBodyChoice> Bodies {get;}=[];
     public IReadOnlyList<SurfaceBodyChoice> Tools=>Bodies.ToArray();
@@ -56,6 +56,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private int boundaryIndex,fillContinuity;
     [ObservableProperty] private int unfoldFixedFace;
     [ObservableProperty] private int deformPole;
+    [ObservableProperty] private int replaceFaceIndex=-1;
     [ObservableProperty] private double deformDistance=2;
     [ObservableProperty] private double unfoldKFactor=0.44;
     [ObservableProperty] private string objectName="";
@@ -65,6 +66,9 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
     public event EventHandler? CloseRequested;
     public bool IsSew=>Operation==SurfaceEditOperation.Sew;
     public bool IsTrim=>Operation==SurfaceEditOperation.Trim;
+    public bool IsReplaceFace=>Operation==SurfaceEditOperation.ReplaceFace;
+    /// <summary>Trim and replace face take a second (tool or replacement) body.</summary>
+    public bool UsesTool=>IsTrim||IsReplaceFace;
     public bool IsExtend=>Operation==SurfaceEditOperation.Extend;
     public bool IsFill=>Operation==SurfaceEditOperation.Fill;
     public bool IsUnfold=>Operation==SurfaceEditOperation.Unfold;
@@ -84,6 +88,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
         SurfaceEditOperation.Unfold=>L("SurfaceUnfoldHint","Choose a uniform-thickness solid of planar faces joined by cylindrical bends (for example an imported part); face 0 is its largest planar face and stays in place."),
         SurfaceEditOperation.Deform=>L("SurfaceDeformHint","Choose a single untrimmed face; control point N (row by row) moves the distance along the surface normal and the face follows smoothly."),
         SurfaceEditOperation.Analyze=>L("SurfaceAnalyzeHint","Preview reports the G0 gap, G1 angle and curvature jump across every shared edge; nothing is changed."),
+        SurfaceEditOperation.ReplaceFace=>L("SurfaceReplaceFaceHint","Choose the solid and a replacement sheet that covers the face; face −1 is the face nearest to the sheet. The solid is extended up to or cut back to the sheet."),
         _=>L("SurfaceRepairHint","Preview reports validity and topology changes before anything is committed.")
     };
 
@@ -119,7 +124,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
         if(e.PropertyName is nameof(Status) or nameof(Report) or nameof(CanEdit) or nameof(CanConfirm))return;
         if(e.PropertyName==nameof(Operation))
         {
-            foreach(var name in new[]{nameof(IsSew),nameof(IsTrim),nameof(IsExtend),nameof(IsFill),nameof(IsUnfold),nameof(IsDeform),nameof(IsAnalyze),nameof(CanConfirm),nameof(UsesTolerance),nameof(UsesSingleBody),nameof(Hint)})OnPropertyChanged(name);
+            foreach(var name in new[]{nameof(IsSew),nameof(IsTrim),nameof(IsReplaceFace),nameof(UsesTool),nameof(IsExtend),nameof(IsFill),nameof(IsUnfold),nameof(IsDeform),nameof(IsAnalyze),nameof(CanConfirm),nameof(UsesTolerance),nameof(UsesSingleBody),nameof(Hint)})OnPropertyChanged(name);
             if(!loading){ObjectName=Operations.Single(o=>o.Value==Operation).Label;Status=Hint;}
         }
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
@@ -153,6 +158,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
             SurfaceEditOperation.Unfold=>new(Operation,[body],UnfoldKFactor,UnfoldFixedFace,name),
             SurfaceEditOperation.Deform=>new(Operation,[body],DeformDistance,DeformPole,name),
             SurfaceEditOperation.Analyze=>new(Operation,[body],0,0,name),
+            SurfaceEditOperation.ReplaceFace=>new(Operation,[body,SelectedTool?.Body??throw new CadValidationException(L("SurfaceChooseReplacement","Choose the replacement sheet."))],0,ReplaceFaceIndex,name),
             _=>new(Operation,[body],Tolerance,0,name)
         };
     }

@@ -33,10 +33,17 @@
      <ComboBox x:Name="SurfaceBodyPicker" ItemsSource="{Binding Bodies}" SelectedItem="{Binding SelectedBody}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
     </StackPanel>
     <StackPanel>
-     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsTrim}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding UsesTool}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
      <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceTool}}"/>
      <ComboBox x:Name="SurfaceToolPicker" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
-     <CheckBox x:Name="KeepInsideCheck" Content="{I18N {x:Static r:LangKeys.SurfaceKeepInside}}" IsChecked="{Binding KeepInside}" Margin="0,0,0,8"/>
+     <CheckBox x:Name="KeepInsideCheck" Content="{I18N {x:Static r:LangKeys.SurfaceKeepInside}}" IsChecked="{Binding KeepInside}" Margin="0,0,0,8">
+      <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Style.Triggers><DataTrigger Binding="{Binding IsTrim}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>
+     </CheckBox>
+     <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsReplaceFace}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceReplaceFaceIndex}}"/>
+      <mah:NumericUpDown x:Name="ReplaceFaceIndexInput" Value="{Binding ReplaceFaceIndex,UpdateSourceTrigger=PropertyChanged}" Minimum="-1" Maximum="4095" NumericInputMode="Numbers" Margin="0,4,0,8"/>
+     </StackPanel>
     </StackPanel>
     <StackPanel>
      <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding UsesTolerance}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>

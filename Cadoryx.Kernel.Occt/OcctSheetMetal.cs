@@ -77,17 +77,38 @@ public sealed partial class OcctGeometryKernel
                 {
                     using(s){using var native=OcctGeometryBridge.ToNative(new RigidTransform3d(new(a.X,a.Y,0),Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.Atan2(b.Y-a.Y,b.X-a.X))));return s.Transformed(native);}
                 }
-                if(recipe.Flat)
+                double turn=recipe.CornerTurn((first,second));
+                if(SheetMetalRecipe.IsRightCorner(turn))
                 {
-                    parts.Add(At(a1,b1,SheetBlock(span,-table[first].FlatWidth,0,r+t,f1.Length,t)));
-                    if(r>0)parts.Add(At(a2,b2,SheetBlock(-r,-table[second].FlatWidth,0,r,f2.Length,t)));
+                    if(recipe.Flat)
+                    {
+                        parts.Add(At(a1,b1,SheetBlock(span,-table[first].FlatWidth,0,r+t,f1.Length,t)));
+                        if(r>0)parts.Add(At(a2,b2,SheetBlock(-r,-table[second].FlatWidth,0,r,f2.Length,t)));
+                    }
+                    else
+                    {
+                        parts.Add(At(a1,b1,SheetBlock(span,-(r+t),up?t+r:-r-f1.Length,r+t,t,f1.Length)));
+                        if(r>0)parts.Add(At(a2,b2,SheetBlock(-r,-(r+t),up?t+r:-r-f2.Length,r,t,f2.Length)));
+                    }
+                    expected+=((r+t)*f1.Length+r*f2.Length)*t;
                 }
                 else
                 {
-                    parts.Add(At(a1,b1,SheetBlock(span,-(r+t),up?t+r:-r-f1.Length,r+t,t,f1.Length)));
-                    if(r>0)parts.Add(At(a2,b2,SheetBlock(-r,-(r+t),up?t+r:-r-f2.Length,r,t,f2.Length)));
+                    // Mitre on the corner bisector: at outward offset s a wall runs on by s·tan(turn/2). The flat tabs carry the same
+                    // material as a straight strip of the mid-thickness width (R + T/2)·tan(turn/2).
+                    double k=Math.Tan(turn/2);
+                    if(recipe.Flat)
+                    {
+                        parts.Add(At(a1,b1,SheetBlock(span,-table[first].FlatWidth,0,(r+t/2)*k,f1.Length,t)));
+                        parts.Add(At(a2,b2,SheetBlock(-(r+t/2)*k,-table[second].FlatWidth,0,(r+t/2)*k,f2.Length,t)));
+                    }
+                    else
+                    {
+                        parts.Add(At(a1,b1,MitreTab(span,1,r,t,k,up?t+r:-r-f1.Length,f1.Length)));
+                        parts.Add(At(a2,b2,MitreTab(0,-1,r,t,k,up?t+r:-r-f2.Length,f2.Length)));
+                    }
+                    expected+=k*((r+t)*(r+t)-r*r)/2*(f1.Length+f2.Length);
                 }
-                expected+=((r+t)*f1.Length+r*f2.Length)*t;
             }
             var result=parts[0].Clone();
             foreach(var part in parts.Skip(1))
@@ -168,6 +189,20 @@ public sealed partial class OcctGeometryKernel
         finally{foreach(var face in faces)face.Dispose();}
     }
 
+    /// <summary>A mitred wall run-on in the edge frame: from x = <paramref name="x"/> along <paramref name="sense"/>, the wall offsets
+    /// y ∈ [−(R+T), −R] reach s·k, cut by the bisector; extruded over the wall height.</summary>
+    private static Shape MitreTab(double x,int sense,double r,double t,double k,double z,double height)
+    {
+        var corners=new[]{(x,-r),(x+sense*r*k,-r),(x+sense*(r+t)*k,-(r+t)),(x,-(r+t))};
+        var points=corners.Select(c=>new global::OCCT.gp_Pnt(c.Item1,c.Item2,z)).ToArray();
+        try
+        {
+            using var polygon=new global::OCCT.BRepBuilderAPI_MakePolygon();foreach(var p in points)polygon.Add(p);polygon.Close();
+            using var wire=polygon.Wire();using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,true);using var face=maker.Face();
+            using var vector=new global::OCCT.gp_Vec(0,0,height);using var prism=new global::OCCT.BRepPrimAPI_MakePrism(face,vector);return prism.Shape();
+        }
+        finally{foreach(var p in points)p.Dispose();}
+    }
     private static Shape SheetBlock(double x,double y,double z,double dx,double dy,double dz)
     {
         using var corner=new global::OCCT.gp_Pnt(x,y,z);using var maker=new global::OCCT.BRepPrimAPI_MakeBox(corner,dx,dy,dz);return maker.Shape();

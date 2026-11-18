@@ -4661,5 +4661,9 @@ namespace Cadoryx.Lang.Strings {
         public static string FaceOffset => ResourceManager.GetString("FaceOffset", resourceCulture);
         public static string FaceOffsetHint => ResourceManager.GetString("FaceOffsetHint", resourceCulture);
         public static string FaceOffsetDistance => ResourceManager.GetString("FaceOffsetDistance", resourceCulture);
+        public static string SurfaceReplaceFace => ResourceManager.GetString("SurfaceReplaceFace", resourceCulture);
+        public static string SurfaceReplaceFaceHint => ResourceManager.GetString("SurfaceReplaceFaceHint", resourceCulture);
+        public static string SurfaceReplaceFaceIndex => ResourceManager.GetString("SurfaceReplaceFaceIndex", resourceCulture);
+        public static string SurfaceChooseReplacement => ResourceManager.GetString("SurfaceChooseReplacement", resourceCulture);
     }
 }
