@@ -243,8 +243,10 @@ public sealed partial class XdeDocument : IDisposable
     {
         using var id = TDataStd_Name.GetID();
         TDF_Attribute attribute = null;
-        if (!label.FindAttribute(id, ref attribute)) return null;
-        var name = OcctHandles.DownCast<TDataStd_Name>(attribute);
+        bool present = label.FindAttribute(id, ref attribute);
+        using var held = attribute;
+        if (!present) return null;
+        using var name = OcctHandles.DownCast<TDataStd_Name>(attribute);
         using var text = name.Get();
         return text.ToString();
     }

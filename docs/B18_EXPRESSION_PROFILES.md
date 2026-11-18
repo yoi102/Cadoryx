@@ -39,7 +39,7 @@ writer0.7.2，document53→54明确迁移，features42→43核对配方所有可
 
 初始STEP writer返回status2的失败保留。当前仅对无源样式、与body当前Geometry精确一致的live简单拉伸/旋转producer建立临时交换副本。圆/直线能代数证明相同；原文档和作者树/资产保留。临时副本再核对原生有效性、自交、材料区域数量及绝对1e-7体积/面积/包围框一致性。普通primitive/continuation曲线继续原生精确表示。带来源面样式或其他producer沿原交换路径，不按遍历顺序猜面色身份。
 
-`EXPORT.EXPRESSION_EXACT_CANONICALIZATION`记录实际body及转换数量、检查差值；`EXPORT.EXPRESSION_AUTHOR_VALUES`列明作者树、操作距离、原作者参数和来源依赖未进入交换文件。一般非圆/非直线offset缺少精确转换时返回`EXPORT.EXPRESSION_UNREPRESENTABLE`，不作隐式拟合，已有目标文件/快照/资产完整保持。STEP回读实际Circle/solid及共享装配、位置、整体颜色；IGES核对真实面重心和面积，并保留表面输出/装配展平声明。外部厂商CAD、一般offset和带源面样式的完整交换仍待验。
+`EXPORT.EXPRESSION_EXACT_CANONICALIZATION`记录实际body及转换数量、检查差值；`EXPORT.EXPRESSION_AUTHOR_VALUES`列明作者树、操作距离、原作者参数和来源依赖未进入交换文件。一般非圆/非直线offset缺少精确转换时返回`EXPORT.EXPRESSION_UNREPRESENTABLE`，不作隐式拟合，已有目标文件/快照/资产完整保持。2026-11-18起（用户决定）：STEP目标若生成BRep带原生偏移曲线，则以精确`OFFSET_CURVE_3D`写出并记录`EXPORT.EXPRESSION_EXACT_OFFSET_STEP`，仍不拟合；IGES及无原生偏移曲线时保持上述拒绝。STEP回读实际Circle/solid及共享装配、位置、整体颜色；IGES核对真实面重心和面积，并保留表面输出/装配展平声明。外部厂商CAD、一般offset和带源面样式的完整交换仍待验。
 
 ## 验证和保留失败
 

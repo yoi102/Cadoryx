@@ -235,9 +235,20 @@ public sealed class SketchExpressionProfileTests
         {
             await session.ExecuteAsync(new AddBodyCommand(new ExtrudeRecipe(profile,2,RigidTransform3d.Identity),"Exact freeform"));
             var before=session.Snapshot;int count=assets.Count;var file=files.PathFor("existing."+extension);await File.WriteAllTextAsync(file,"existing destination");
-            var error=await Assert.ThrowsAsync<CadValidationException>(()=>kernel.ExportAsync(before,assets,file,new CadExportOptions()));
-            Assert.Equal("EXPORT.EXPRESSION_UNREPRESENTABLE",error.Data["CadDiagnostic.Code"]);
-            Assert.Equal("existing destination",await File.ReadAllTextAsync(file));Assert.Same(before,session.Snapshot);Assert.Equal(count,assets.Count);
+            if(extension=="step")
+            {
+                // STEP writes the native offset curve exactly (OFFSET_CURVE_3D); still no implicit fit.
+                var report=await kernel.ExportAsync(before,assets,file,new CadExportOptions());
+                Assert.Contains(report.Diagnostics,d=>d.Code=="EXPORT.EXPRESSION_EXACT_OFFSET_STEP");
+                Assert.Contains("OFFSET_CURVE_3D",await File.ReadAllTextAsync(file));
+            }
+            else
+            {
+                var error=await Assert.ThrowsAsync<CadValidationException>(()=>kernel.ExportAsync(before,assets,file,new CadExportOptions()));
+                Assert.Equal("EXPORT.EXPRESSION_UNREPRESENTABLE",error.Data["CadDiagnostic.Code"]);
+                Assert.Equal("existing destination",await File.ReadAllTextAsync(file));
+            }
+            Assert.Same(before,session.Snapshot);Assert.Equal(count,assets.Count);
             using var original=OcctGeometryBridge.ReadShape(before.Bodies.Values.Single().Geometry,assets);var edges=original.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try{Assert.Contains(edges,e=>e.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_OffsetCurve);}
             finally{foreach(var nativeEdge in edges)nativeEdge?.Dispose();}

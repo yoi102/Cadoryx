@@ -89,8 +89,10 @@ public sealed partial class XdeDocument
         using var label = Resolve(entry);
         using var id = TDataStd_Comment.GetID();
         TDF_Attribute found = null;
-        if (!label.FindAttribute(id, ref found)) return null;
-        var comment = OcctHandles.DownCast<TDataStd_Comment>(found);
+        bool present = label.FindAttribute(id, ref found);
+        using var held = found;
+        if (!present) return null;
+        using var comment = OcctHandles.DownCast<TDataStd_Comment>(found);
         using var text = comment.Get();
         return text.ToString();
     }

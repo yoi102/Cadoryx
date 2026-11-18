@@ -78,7 +78,10 @@ internal static class XdeTreeCopy
                 while (attributes.More())
                 {
                     using var attribute = attributes.Value();
-                    var node = OcctHandles.DownCast<TDataStd_TreeNode>(attribute);
+                    // Attribute proxies must be released while their document is alive: a finalizer
+                    // releasing the last reference after Close runs ~TNaming_NamedShape/Clear on a
+                    // detached attribute and throws out of a destructor.
+                    using var node = OcctHandles.DownCast<TDataStd_TreeNode>(attribute);
                     if (!node.IsNull())
                     {
                         using var id = node.ID();
@@ -120,8 +123,10 @@ internal static class XdeTreeCopy
             foreach (var label in labels)
             {
                 TDF_Attribute attribute = null;
-                if (!label.FindAttribute(id, ref attribute)) continue;
-                var named = OcctHandles.DownCast<TNaming_NamedShape>(attribute);
+                bool found = label.FindAttribute(id, ref attribute);
+                using var held = attribute;
+                if (!found) continue;
+                using var named = OcctHandles.DownCast<TNaming_NamedShape>(attribute);
                 var shape = TNaming_Tool.GetShape(named);
                 try
                 {
@@ -261,7 +266,9 @@ internal static class XdeTreeCopy
                 using var target = new TDF_Label();
                 TDF_Tool.Label(data, Entry(label), target, true);
                 TDF_Attribute attribute = null;
-                if (!label.FindAttribute(cacheId, ref attribute)) continue;
+                bool found = label.FindAttribute(cacheId, ref attribute);
+                attribute?.Dispose();
+                if (!found) continue;
                 using var shape = XCAFDoc_ShapeTool.GetShape(target);
                 if (shape.IsNull()) throw new GeometryInspectionException("Exact XDE shape-map cache label has no reloaded shape.");
                 using var cache = XCAFDoc_ShapeMapTool.Set(target);

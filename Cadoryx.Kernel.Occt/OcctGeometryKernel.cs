@@ -349,7 +349,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 using var location=original.Location;using var transform=location.Transformation();using var inverse=transform.Inverted();
                 return native.CopyTransformedDefinition(original,inverse,name);
             }
-            using var shape=ExchangeExpressionShape(snapshot,body,assets,expressionConversions,cancellationToken);
+            using var shape=ExchangeExpressionShape(snapshot,body,assets,expressionConversions,cancellationToken,exactOffsetStep:extension is ".step" or ".stp");
             // XCAF represents a located shape as a reference plus an unlocated
             // definition. Passing that reference as a reusable component can
             // export both the original placement and an unwanted origin copy.

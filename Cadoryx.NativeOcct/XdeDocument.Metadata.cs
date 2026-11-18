@@ -75,8 +75,10 @@ public sealed partial class XdeDocument
         using var label = Resolve(entry);
         using var id = XCAFDoc.MaterialRefGUID();
         TDF_Attribute found = null;
-        if (!label.FindAttribute(id, ref found)) return null;
-        var reference = OcctHandles.DownCast<TDataStd_TreeNode>(found);
+        bool present = label.FindAttribute(id, ref found);
+        using var held = found;
+        if (!present) return null;
+        using var reference = OcctHandles.DownCast<TDataStd_TreeNode>(found);
         if (reference.IsNull() || !reference.HasFather()) return null;
         using var father = reference.Father();
         using var materialLabel = father.Label();

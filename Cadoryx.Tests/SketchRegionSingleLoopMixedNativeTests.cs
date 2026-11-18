@@ -100,6 +100,14 @@ public sealed class SketchRegionSingleLoopMixedNativeTests(ITestOutputHelper out
             Assert.Equal(SketchRegionSectionStorage.EncodeJson([solved]),SketchRegionSectionStorage.EncodeJson([restored]));
             Kernel.ConfirmExpressionRegions(restored);Assert.InRange(Math.Abs(reopened.Snapshot.Features.Values.Single().Result.VolumeMm3-expected),0,1e-7);
             string step=files.PathFor("mixed.step");await Kernel.ExportAsync(reopened.Snapshot,assets,step,new());Assert.True(File.Exists(step));Assert.True(new FileInfo(step).Length>0);
+            // Spline offsets are written as exact STEP offset curves (no fitting); IGES still rejects them.
+            if(kind!="arc-g1")
+            {
+                Assert.Contains("OFFSET_CURVE_3D",await File.ReadAllTextAsync(step));
+                string iges=files.PathFor("mixed.igs");
+                var rejected=await Assert.ThrowsAsync<CadValidationException>(()=>Kernel.ExportAsync(reopened.Snapshot,assets,iges,new()));
+                Assert.Equal("EXPORT.EXPRESSION_UNREPRESENTABLE",rejected.Data["CadDiagnostic.Code"]);Assert.False(File.Exists(iges));
+            }
         }
         Assert.Equal(assetCount,assets.Count);
         await session.DisposeAsync();Assert.Equal(0,assets.Count);

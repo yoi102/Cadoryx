@@ -28,7 +28,7 @@ internal static class ExactStepUnits
     internal static StepData_Factors ContextFactors(StepRepr_Representation representation, double cascadeUnit)
     {
         if (representation.IsNull() || !double.IsFinite(cascadeUnit) || cascadeUnit <= 0)
-            throw new GeometryInspectionException("Exact STEP units require a representation and a finite positive system length unit.");
+            throw new GeometryInspectionException($"Exact STEP units require a representation and a finite positive system length unit.");
         using var local = new StepData_Factors();
         local.SetCascadeUnit(cascadeUnit);
         using var context = representation.ContextOfItems();
@@ -77,7 +77,10 @@ internal static class ExactStepUnits
         Standard_Transient entity, double cascadeUnit)
     {
         var result = new List<RepresentationContext>();
-        using var type = StepRepr_Representation.get_type_descriptor();
+        // SWIG exposes get_type_descriptor() only on Standard_Transient (it would return the
+        // Standard_Transient type and match every sharing); take the exact type from an instance.
+        using var probe = new StepRepr_Representation();
+        using var type = probe.DynamicType();
         using var representations = graph.TypedSharings(entity, type);
         try
         {

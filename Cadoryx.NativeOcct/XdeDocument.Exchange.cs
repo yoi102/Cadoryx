@@ -140,15 +140,81 @@ public sealed partial class XdeDocument
         parameters.InitFromStatic();
         parameters.WriteSchema = (DESTEP_Parameters.WriteMode_StepSchema)(int)options.Schema;
         if (HasExactOffsets())
-            // Original OcctSharp_ExactStepXdeWriteScope: a relocated private document plus exact copier
-            // completion and disabled shape processing. Its XdeTreeCopy source is ported; the writer
-            // shape-process flag contract is pending in the wrapper (docs/SWIG_MIGRATION.md).
-            throw new NotSupportedException("XDE STEP export of exact offset curves requires the pending exact XDE write scope.");
-        if (!writer.Transfer(document, parameters, (STEPControl_StepModelType)(int)options.ModelType))
-            throw new InvalidOperationException("OCCT could not transfer the XDE document to STEP.");
+        {
+            WriteStepExactOffsets(path, options, parameters);
+            return;
+        }
+        lock (ExactStepOffsets.TransferGate)
+            if (!writer.Transfer(document, parameters, (STEPControl_StepModelType)(int)options.ModelType))
+                throw new InvalidOperationException("OCCT could not transfer the XDE document to STEP.");
         var status = writer.Write(path);
         if (status != IFSelect_ReturnStatus.IFSelect_RetDone)
             throw new IOException($"OCCT wrote the XDE STEP document with non-success status {(int)status}.");
+    }
+
+    /// <summary>
+    /// Original OcctSharp_ExactStepXdeWriteScope: the complete document is relocated into a private
+    /// application, stored and reloaded so its geometry owns independent TShapes, the private offset
+    /// curves get their writable transfer skeleton, the transfer runs with every shape-process operation
+    /// disabled, and the STEP graph is then completed with the exact offset curves (no fitting).
+    /// The author document is never modified.
+    /// </summary>
+    private void WriteStepExactOffsets(string path, XdeStepWriteOptions options, DESTEP_Parameters parameters)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "cadoryx-exact-step-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var privateApplication = CreateApplication();
+        TDocStd_Document? relocated = null, isolated = null;
+        try
+        {
+            relocated = XdeTreeCopy.RelocateFullTree(document, privateApplication);
+            string file = Path.Combine(directory, "exact.xbf");
+            using (var native = new TCollection_ExtendedString(file, true))
+                if (privateApplication.SaveAs(relocated, native) != PCDM_StoreStatus.PCDM_SS_OK)
+                    throw new IOException("Exact XDE private document could not be stored.");
+            privateApplication.Close(relocated);
+            relocated.Dispose(); relocated = null;
+            using (var native = new TCollection_ExtendedString(file, true))
+                if (privateApplication.Open(native, ref isolated) != PCDM_ReaderStatus.PCDM_RS_OK || isolated.IsNull())
+                    throw new IOException("Exact XDE private document could not be reloaded.");
+            XdeTreeCopy.RestoreOmittedLabelsAndCaches(document, isolated!);
+            XdeTreeCopy.RequireMatchingAttributes(document, isolated!);
+            using var geometry = XdeTreeCopy.DocumentGeometry(isolated!);
+            var author = XdeTreeCopy.DocumentNamedShapes(document);
+            try { XdeTreeCopy.RequireIndependentGeometry(author, geometry); }
+            finally { foreach (var shape in author) shape?.Dispose(); }
+            // Exact geometry is copied before the private shapes receive their transfer skeleton.
+            using var exact = new BRepBuilderAPI_Copy(geometry, true, false);
+            if (!exact.IsDone()) throw new GeometryInspectionException("Exact XDE private geometry copy failed.");
+            ExactStepOffsets.PrepareTransferSkeleton(geometry);
+            using var writer = new STEPCAFControl_Writer();
+            writer.SetColorMode(options.WriteColors); writer.SetNameMode(options.WriteNames); writer.SetLayerMode(options.WriteLayers);
+            writer.SetPropsMode(options.WriteValidationProperties); writer.SetMetadataMode(true); writer.SetSHUOMode(true);
+            writer.SetDimTolMode(options.WriteGdt); writer.SetMaterialMode(options.WriteMaterials); writer.SetVisualMaterialMode(true);
+            lock (ExactStepOffsets.TransferGate)
+            {
+                using (new ExactStepOffsets.ShapeProcessDisabled(writer.SetShapeProcessFlags))
+                    if (!writer.Transfer(isolated, parameters, (STEPControl_StepModelType)(int)options.ModelType))
+                        throw new InvalidOperationException("OCCT could not transfer the exact private XDE document to STEP.");
+                using (var stepWriter = writer.ChangeWriter()) ExactStepOffsets.CompleteTransferred(stepWriter, exact);
+            }
+            var status = writer.Write(path);
+            if (status != IFSelect_ReturnStatus.IFSelect_RetDone)
+                throw new IOException($"OCCT wrote the exact XDE STEP document with non-success status {(int)status}.");
+        }
+        finally
+        {
+            try
+            {
+                if (relocated is not null && !relocated.IsNull()) privateApplication.Close(relocated);
+                if (isolated is not null && !isolated.IsNull()) privateApplication.Close(isolated);
+            }
+            finally
+            {
+                relocated?.Dispose(); isolated?.Dispose(); privateApplication.Dispose();
+                try { Directory.Delete(directory, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        }
     }
 
     public void WriteIges(string filePath) => WriteIges(filePath, new XdeIgesWriteOptions());

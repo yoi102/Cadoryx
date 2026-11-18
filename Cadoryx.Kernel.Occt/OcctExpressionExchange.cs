@@ -64,7 +64,7 @@ public sealed partial class OcctGeometryKernel
     }
 
     private static Shape ExchangeExpressionShape(DocumentSnapshot snapshot,CadBody body,IAssetStore assets,
-        ImmutableArray<CadDiagnostic>.Builder diagnostics,CancellationToken token)
+        ImmutableArray<CadDiagnostic>.Builder diagnostics,CancellationToken token,bool exactOffsetStep=false)
     {
         DescribeGuidedExchange(snapshot,body,diagnostics);
         // Rebuilding is limited to the exact live producer and an unstyled author result.
@@ -75,17 +75,35 @@ public sealed partial class OcctGeometryKernel
         var expressions=RecipeExpressions(feature.Recipe).ToArray();
         if(expressions.Length==0)return OcctGeometryBridge.ReadShape(body.Geometry,assets);
         var kernel=new OcctGeometryKernel();
-        int canonicalCount=0;
+        int canonicalCount=0,exactOffsets=0;
         foreach(var expression in expressions)
         {
             token.ThrowIfCancellationRequested();kernel.PrepareExpression(expression);
             if(CanonicalExpressionCurve(expression) is not null){canonicalCount++;continue;}
+            if(HasOffsetOperation(expression)&&exactOffsetStep){exactOffsets++;continue;}
             if(HasOffsetOperation(expression))
             {
                 var error=new CadValidationException("This expression profile has no proven exact circle/line exchange representation. " +
                     "Save Cadoryx to retain the exact offset; this export does not approximate curves.");
                 error.Data["CadDiagnostic.Code"]="EXPORT.EXPRESSION_UNREPRESENTABLE";error.Data["Body.Id"]=body.Id.ToString();throw error;
             }
+        }
+        if(exactOffsets>0)
+        {
+            // STEP writes native offset curves exactly (ExactStepOffsets: OFFSET_CURVE_3D, no fitting).
+            // The stored generated BRep is exported unchanged; it must actually carry those offset curves.
+            var stored=OcctGeometryBridge.ReadShape(body.Geometry,assets);
+            if(!NativeShapeExchange.HasExactOffsetCurves(stored))
+            {
+                stored.Dispose();
+                var error=new CadValidationException("This expression profile has no exact native offset curve to write to STEP. " +
+                    "Save Cadoryx to retain the exact offset; this export does not approximate curves.");
+                error.Data["CadDiagnostic.Code"]="EXPORT.EXPRESSION_UNREPRESENTABLE";error.Data["Body.Id"]=body.Id.ToString();throw error;
+            }
+            diagnostics.Add(new("EXPORT.EXPRESSION_EXACT_OFFSET_STEP",
+                $"Body {body.Id}: {exactOffsets} offset author expressions are written as exact STEP offset curves of the stored generated BRep; " +
+                "no fitting, no canonical rebuild. IGES has no exact offset representation and still rejects these profiles."));
+            return stored;
         }
         if(canonicalCount==0)return OcctGeometryBridge.ReadShape(body.Geometry,assets);
         using var original=OcctGeometryBridge.ReadShape(body.Geometry,assets);
