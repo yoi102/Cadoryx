@@ -4467,5 +4467,18 @@ namespace Cadoryx.Lang.Strings {
                 return ResourceManager.GetString("XRay", resourceCulture);
             }
         }
+        public static string Sphere => ResourceManager.GetString("Sphere", resourceCulture);
+        public static string Cone => ResourceManager.GetString("Cone", resourceCulture);
+        public static string Torus => ResourceManager.GetString("Torus", resourceCulture);
+        public static string Wedge => ResourceManager.GetString("Wedge", resourceCulture);
+        public static string PrimitiveWidth => ResourceManager.GetString("PrimitiveWidth", resourceCulture);
+        public static string PrimitiveDepth => ResourceManager.GetString("PrimitiveDepth", resourceCulture);
+        public static string PrimitiveHeight => ResourceManager.GetString("PrimitiveHeight", resourceCulture);
+        public static string PrimitiveRadius => ResourceManager.GetString("PrimitiveRadius", resourceCulture);
+        public static string PrimitiveBottomRadius => ResourceManager.GetString("PrimitiveBottomRadius", resourceCulture);
+        public static string PrimitiveTopRadius => ResourceManager.GetString("PrimitiveTopRadius", resourceCulture);
+        public static string PrimitiveMajorRadius => ResourceManager.GetString("PrimitiveMajorRadius", resourceCulture);
+        public static string PrimitiveTubeRadius => ResourceManager.GetString("PrimitiveTubeRadius", resourceCulture);
+        public static string PrimitiveTopWidth => ResourceManager.GetString("PrimitiveTopWidth", resourceCulture);
     }
 }

@@ -246,6 +246,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     {
         BoxRecipe=>Strings.Box,
         CylinderRecipe=>Strings.Cylinder,
+        SphereRecipe=>Strings.Sphere,
+        ConeRecipe=>Strings.Cone,
+        TorusRecipe=>Strings.Torus,
+        WedgeRecipe=>Strings.Wedge,
         BooleanRecipe boolean=>boolean.Operation switch
         {
             BooleanOperation.Fuse=>Strings.Union,

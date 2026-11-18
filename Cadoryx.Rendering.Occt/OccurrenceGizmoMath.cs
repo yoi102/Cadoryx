@@ -23,10 +23,25 @@ public static class OccurrenceGizmoMath
                 Placement=cylinder.Placement with{Translation=cylinder.Placement.Translation+
                     cylinder.Placement.Rotation.Rotate(new Vector3d(0,0,cylinder.Height)*((1-factor)/2))}
             },
-            _=>throw new CadValidationException("Scaling requires a Box or Cylinder feature.")
+            SphereRecipe sphere=>sphere with{Radius=sphere.Radius*factor},
+            TorusRecipe torus=>torus with{MajorRadius=torus.MajorRadius*factor,MinorRadius=torus.MinorRadius*factor},
+            ConeRecipe cone=>cone with
+            {
+                BottomRadius=cone.BottomRadius*factor,TopRadius=cone.TopRadius*factor,Height=cone.Height*factor,
+                Placement=Recenter(cone.Placement,new(0,0,cone.Height),factor)
+            },
+            WedgeRecipe wedge=>wedge with
+            {
+                X=wedge.X*factor,Y=wedge.Y*factor,Z=wedge.Z*factor,TopX=wedge.TopX*factor,
+                Placement=Recenter(wedge.Placement,new(wedge.X,wedge.Y,wedge.Z),factor)
+            },
+            _=>throw new CadValidationException("Scaling requires a primitive feature.")
         };
         scaled.Validate();return scaled;
     }
+
+    private static RigidTransform3d Recenter(RigidTransform3d placement,Vector3d extent,double factor)=>
+        placement with{Translation=placement.Translation+placement.Rotation.Rotate(extent*((1-factor)/2))};
 
     /// <summary>Reads a copied OCCT 3x4 transform; rejects shear and mirror transforms.</summary>
     public static (RigidTransform3d Rigid,double Scale) Decompose(double[] matrix)

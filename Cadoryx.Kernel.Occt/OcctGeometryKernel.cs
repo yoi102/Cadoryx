@@ -29,7 +29,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
     public string Version=>"OCCT.CSharp.Wrapper "+System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(OcctGeometryKernel).Assembly)
         .Single(a=>a.Key=="OcctWrapperPackageVersion").Value;
     public bool Supports(GeometryRecipe recipe)=>(recipe is not ExtrudeRecipe{Options:{} options}||SupportsFiniteSurfaceAuthor(options))&&
-        recipe is BoxRecipe or CylinderRecipe or ImportedRecipe or BooleanRecipe or TransformRecipe or RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or HoleRecipe or ShellRecipe or DraftRecipe or SolidOffsetRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or ExtrudeRecipe or SweepRecipe or LoftRecipe or RevolveRecipe or LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe;
+        recipe is BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ImportedRecipe or BooleanRecipe or TransformRecipe or RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or HoleRecipe or ShellRecipe or DraftRecipe or SolidOffsetRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or ExtrudeRecipe or SweepRecipe or LoftRecipe or RevolveRecipe or LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe;
     private static async Task<T> Run<T>(Func<T> action,CancellationToken token)
     {
         await Queue.WaitAsync(token).ConfigureAwait(false);
@@ -120,12 +120,8 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         }
         switch(recipe)
         {
-            case BoxRecipe b:
-                using(var maker=new global::OCCT.BRepPrimAPI_MakeBox(b.X,b.Y,b.Z))
-                    return Place(maker.Shape(),b.Placement);
-            case CylinderRecipe c:
-                using(var maker=new global::OCCT.BRepPrimAPI_MakeCylinder(c.Radius,c.Height))
-                    return Place(maker.Shape(),c.Placement);
+            case BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe:
+                return Place(OcctPrimitiveShapes.Create(recipe),PrimitiveRecipes.Placement(recipe));
             case ImportedRecipe i:return OcctGeometryBridge.ReadShape(i.Source,assets);
             case TransformRecipe t:return Place(OcctGeometryBridge.ReadShape(t.Source,assets),t.Transform);
             case SweepRecipe sweep:return BuildSweep(sweep,token);

@@ -3443,4 +3443,17 @@
   <data name="SectionHatchGrid" xml:space="preserve"><value>Grid</value></data>
   <data name="SectionHatchHorizontal" xml:space="preserve"><value>Horizontal</value></data>
   <data name="SectionHatchVertical" xml:space="preserve"><value>Vertical</value></data>
+  <data name="Sphere" xml:space="preserve"><value>Sphere</value></data>
+  <data name="Cone" xml:space="preserve"><value>Cone</value></data>
+  <data name="Torus" xml:space="preserve"><value>Torus</value></data>
+  <data name="Wedge" xml:space="preserve"><value>Wedge</value></data>
+  <data name="PrimitiveWidth" xml:space="preserve"><value>Width X</value></data>
+  <data name="PrimitiveDepth" xml:space="preserve"><value>Depth Y</value></data>
+  <data name="PrimitiveHeight" xml:space="preserve"><value>Height Z</value></data>
+  <data name="PrimitiveRadius" xml:space="preserve"><value>Radius</value></data>
+  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>Bottom radius</value></data>
+  <data name="PrimitiveTopRadius" xml:space="preserve"><value>Top radius (0 = apex)</value></data>
+  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>Major radius</value></data>
+  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>Tube radius</value></data>
+  <data name="PrimitiveTopWidth" xml:space="preserve"><value>Top width (0 = ridge)</value></data>
 </root>

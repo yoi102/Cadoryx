@@ -359,8 +359,8 @@ public sealed partial class OcctViewport : ICadViewport
             }
             var placement=recipe switch
             {
-                BoxRecipe b=>b.Placement,CylinderRecipe c=>c.Placement,
                 ExtrudeRecipe e=>e.Placement,RevolveRecipe r=>r.Placement,
+                _ when PrimitiveRecipes.IsPrimitive(recipe)=>PrimitiveRecipes.Placement(recipe),
                 _=>throw new NotSupportedException()
             };
             using var transform=OcctGeometryBridge.ToNative((occurrence??RigidTransform3d.Identity)*placement);
@@ -368,12 +368,8 @@ public sealed partial class OcctViewport : ICadViewport
             {
                 switch(recipe)
                 {
-                    case BoxRecipe b:
-                        using(var maker=new global::OCCT.BRepPrimAPI_MakeBox(b.X,b.Y,b.Z))
-                            return maker.Shape();
-                    case CylinderRecipe c:
-                        using(var maker=new global::OCCT.BRepPrimAPI_MakeCylinder(c.Radius,c.Height))
-                            return maker.Shape();
+                    case BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe:
+                        return Cadoryx.Kernel.Occt.OcctPrimitiveShapes.Create(recipe);
                     case ExtrudeRecipe e:return CreateProfileGhost(e.Profile,e.Distance,null);
                     case RevolveRecipe r:return CreateProfileGhost(r.Profile,null,r.AngleRadians);
                     default:throw new NotSupportedException("Only viewport construction recipes are supported.");

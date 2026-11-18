@@ -14,6 +14,7 @@ public static class SolidDimensionHandles
         var placement=recipe switch
         {
             BoxRecipe b=>b.Placement,CylinderRecipe c=>c.Placement,ExtrudeRecipe e=>e.Placement,
+            SphereRecipe s=>s.Placement,ConeRecipe k=>k.Placement,TorusRecipe t=>t.Placement,WedgeRecipe w=>w.Placement,
             RevolveRecipe r=>r.Placement,
             _=>throw new NotSupportedException("This feature has no solid dimension handles.")
         };
@@ -32,8 +33,36 @@ public static class SolidDimensionHandles
             ExtrudeRecipe e=>[
                 At(SolidDimension.ExtrudeDistance,new(0,0,e.Distance),new(0,0,1),e.Distance)],
             RevolveRecipe r=>RevolveHandles(r,At),
+            SphereRecipe s=>[At(SolidDimension.SphereRadius,new(s.Radius,0,0),new(1,0,0),s.Radius)],
+            ConeRecipe k=>ConeHandles(k,At),
+            TorusRecipe t=>[
+                At(SolidDimension.TorusMajorRadius,new(t.MajorRadius,0,0),new(1,0,0),t.MajorRadius),
+                At(SolidDimension.TorusMinorRadius,new(t.MajorRadius,0,t.MinorRadius),new(0,0,1),t.MinorRadius)],
+            WedgeRecipe w=>WedgeHandles(w,At),
             _=>[]
         };
+    }
+
+    private static IReadOnlyList<SolidDimensionHandle> ConeHandles(ConeRecipe k,
+        Func<SolidDimension,Vector3d,Vector3d,double,SolidDimensionHandle> at)
+    {
+        // A zero radius is a point; a drag cannot start from a zero value, so it gets no handle.
+        var list=new List<SolidDimensionHandle>{at(SolidDimension.ConeHeight,new(0,0,k.Height),new(0,0,1),k.Height)};
+        if(k.BottomRadius>0)list.Add(at(SolidDimension.ConeBottomRadius,new(k.BottomRadius,0,0),new(1,0,0),k.BottomRadius));
+        if(k.TopRadius>0)list.Add(at(SolidDimension.ConeTopRadius,new(k.TopRadius,0,k.Height),new(1,0,0),k.TopRadius));
+        return list;
+    }
+
+    private static IReadOnlyList<SolidDimensionHandle> WedgeHandles(WedgeRecipe w,
+        Func<SolidDimension,Vector3d,Vector3d,double,SolidDimensionHandle> at)
+    {
+        // The base spans [0,X]×[0,Y] at z=0; the top face at z=Z spans x∈[0,TopX].
+        var list=new List<SolidDimensionHandle>{
+            at(SolidDimension.WedgeX,new(w.X,w.Y/2,0),new(1,0,0),w.X),
+            at(SolidDimension.WedgeY,new(w.X/2,w.Y,0),new(0,1,0),w.Y),
+            at(SolidDimension.WedgeZ,new(w.TopX/2,w.Y/2,w.Z),new(0,0,1),w.Z)};
+        if(w.TopX>0)list.Add(at(SolidDimension.WedgeTopX,new(w.TopX,w.Y/2,w.Z),new(1,0,0),w.TopX));
+        return list;
     }
 
     private static IReadOnlyList<SolidDimensionHandle> RevolveHandles(RevolveRecipe recipe,

@@ -355,6 +355,34 @@
                                                  Width="20"
                                                  Height="20" />
                                 </Button>
+                                <Button  Command="{Binding StartToolCommand}"
+                                         CommandParameter="Sphere" AutomationProperties.AutomationId="PrimitiveSphere"
+                                         ToolTip="{I18N {x:Static r:LangKeys.Sphere}}">
+                                    <md:PackIcon Kind="Sphere"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding StartToolCommand}"
+                                         CommandParameter="Cone" AutomationProperties.AutomationId="PrimitiveCone"
+                                         ToolTip="{I18N {x:Static r:LangKeys.Cone}}">
+                                    <md:PackIcon Kind="Cone"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding StartToolCommand}"
+                                         CommandParameter="Torus" AutomationProperties.AutomationId="PrimitiveTorus"
+                                         ToolTip="{I18N {x:Static r:LangKeys.Torus}}">
+                                    <md:PackIcon Kind="ChartDonut"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding StartToolCommand}"
+                                         CommandParameter="Wedge" AutomationProperties.AutomationId="PrimitiveWedge"
+                                         ToolTip="{I18N {x:Static r:LangKeys.Wedge}}">
+                                    <md:PackIcon Kind="VectorTriangle"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"

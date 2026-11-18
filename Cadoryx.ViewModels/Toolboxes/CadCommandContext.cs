@@ -151,7 +151,11 @@ internal sealed partial class CadCommandContext(CadDocumentViewModel document, D
     {
         if (document.IsDetached || document.IsReadOnly || document.IsClosingRequested)
             throw new InvalidOperationException("The active document cannot be edited.");
-        document.StartTool(string.Equals(kind, "BOX", StringComparison.OrdinalIgnoreCase) ? "Box" : "Cylinder");
+        document.StartTool(kind.ToUpperInvariant() switch
+        {
+            "BOX" => "Box", "SPHERE" => "Sphere", "CONE" => "Cone", "TORUS" => "Torus", "WEDGE" => "Wedge",
+            _ => "Cylinder"
+        });
         if (!document.IsViewportConstructing)
             throw new InvalidOperationException("The interactive construction could not start in the current document state.");
     }
@@ -165,6 +169,14 @@ internal sealed partial class CadCommandContext(CadDocumentViewModel document, D
         CreateAsync(new BoxRecipe(width, depth, height, RigidTransform3d.Translate(x, y, z)), name, cancellationToken);
     public Task CreateCylinderAsync(string name, double radius, double height, double x, double y, double z, CancellationToken cancellationToken = default) =>
         CreateAsync(new CylinderRecipe(radius, height, RigidTransform3d.Translate(x, y, z)), name, cancellationToken);
+    public Task CreateSphereAsync(string name, double radius, double x, double y, double z, CancellationToken cancellationToken = default) =>
+        CreateAsync(new SphereRecipe(radius, RigidTransform3d.Translate(x, y, z)), name, cancellationToken);
+    public Task CreateConeAsync(string name, double bottomRadius, double topRadius, double height, double x, double y, double z, CancellationToken cancellationToken = default) =>
+        CreateAsync(new ConeRecipe(bottomRadius, topRadius, height, RigidTransform3d.Translate(x, y, z)), name, cancellationToken);
+    public Task CreateTorusAsync(string name, double majorRadius, double minorRadius, double x, double y, double z, CancellationToken cancellationToken = default) =>
+        CreateAsync(new TorusRecipe(majorRadius, minorRadius, RigidTransform3d.Translate(x, y, z)), name, cancellationToken);
+    public Task CreateWedgeAsync(string name, double width, double depth, double height, double topWidth, double x, double y, double z, CancellationToken cancellationToken = default) =>
+        CreateAsync(new WedgeRecipe(width, depth, height, topWidth, RigidTransform3d.Translate(x, y, z)), name, cancellationToken);
     private Task CreateAsync(GeometryRecipe recipe, string name, CancellationToken cancellationToken)
     {
         EnsureEditable();

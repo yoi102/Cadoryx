@@ -622,7 +622,7 @@ public partial class ViewportPane
         try
         {
             bool hit=viewport.TryWorkplanePoint(sample.X,sample.Y,vm.GridSpacingMm,vm.SnapToGrid,vm.WorkPlaneSettings,out var point);
-            if(!hit&&vm.ToolKind is "Box" or "Cylinder")
+            if(!hit&&Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind))
             {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable")??"Switch to a top or axonometric view.";return;}
             if(!hit)point=vm.WorkPlaneSettings.Origin;
             var update=vm.ConstructionPointer(point,sample.X,sample.Y,viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings),sample.Click);
@@ -636,7 +636,7 @@ public partial class ViewportPane
             {
                 // The third viewport click completes a primitive. Keep the isolated preview
                 // calculation, then publish it through the normal undoable document command.
-                bool finishPrimitive=vm.ToolKind is "Box" or "Cylinder";
+                bool finishPrimitive=Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind);
                 await vm.PreviewCommand.ExecuteAsync(null);
                 if(finishPrimitive&&vm.HasPreview)await vm.ConfirmCommand.ExecuteAsync(null);
             }
@@ -719,7 +719,7 @@ public partial class ViewportPane
         bool canScale=focusBody is {} bodyId&&vm.Scene.Items.Count(i=>i.BodyId==bodyId)==1&&
             vm.Session.Snapshot.Bodies.TryGetValue(bodyId,out var body)&&
             body.Producer is {} producer&&vm.Session.Snapshot.Features.TryGetValue(producer,out var feature)&&
-            feature.Recipe is BoxRecipe or CylinderRecipe;
+            PrimitiveRecipes.IsPrimitive(feature.Recipe);
         viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly);
     }
     private async void OnOccurrenceGizmoFinished(object? sender,

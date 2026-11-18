@@ -3421,4 +3421,17 @@
   <data name="SectionHatchGrid" xml:space="preserve"><value>网格</value></data>
   <data name="SectionHatchHorizontal" xml:space="preserve"><value>水平线</value></data>
   <data name="SectionHatchVertical" xml:space="preserve"><value>竖直线</value></data>
+  <data name="Sphere" xml:space="preserve"><value>球体</value></data>
+  <data name="Cone" xml:space="preserve"><value>圆锥</value></data>
+  <data name="Torus" xml:space="preserve"><value>圆环</value></data>
+  <data name="Wedge" xml:space="preserve"><value>楔形</value></data>
+  <data name="PrimitiveWidth" xml:space="preserve"><value>宽度 X</value></data>
+  <data name="PrimitiveDepth" xml:space="preserve"><value>深度 Y</value></data>
+  <data name="PrimitiveHeight" xml:space="preserve"><value>高度 Z</value></data>
+  <data name="PrimitiveRadius" xml:space="preserve"><value>半径</value></data>
+  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>底面半径</value></data>
+  <data name="PrimitiveTopRadius" xml:space="preserve"><value>顶面半径（0 = 尖顶）</value></data>
+  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>主半径</value></data>
+  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>管半径</value></data>
+  <data name="PrimitiveTopWidth" xml:space="preserve"><value>顶面宽度（0 = 棱线）</value></data>
 </root>

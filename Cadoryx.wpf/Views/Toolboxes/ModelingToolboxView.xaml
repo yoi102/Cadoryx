@@ -42,6 +42,10 @@
                           Margin="0,0,0,8">
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Box}}" Tag="Box" />
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Cylinder}}" Tag="Cylinder" />
+                    <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Sphere}}" Tag="Sphere" />
+                    <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Cone}}" Tag="Cone" />
+                    <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Torus}}" Tag="Torus" />
+                    <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Wedge}}" Tag="Wedge" />
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.PolygonExtrude}}" Tag="Extrude" />
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.PolygonRevolve}}" Tag="Revolve" />
                 </ComboBox>
@@ -107,20 +111,30 @@
                 <TextBox x:Name="ModelingNameInput" Text="{Binding Document.ObjectName, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,2,0,8" />
 
-                <TextBlock Text="{I18N {x:Static r:LangKeys.SizeXRadius}}" />
-                <mah:NumericUpDown x:Name="ModelingSizeXInput" Value="{Binding Document.SizeX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                   Minimum="0.001"
-                                   Margin="0,2,0,8" />
-
-                <TextBlock Text="{I18N {x:Static r:LangKeys.SizeY}}" />
-                <mah:NumericUpDown Value="{Binding Document.SizeY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                   Minimum="0.001"
-                                   Margin="0,2,0,8" />
-
-                <TextBlock Text="{I18N {x:Static r:LangKeys.SizeZDistance}}" />
-                <mah:NumericUpDown x:Name="ModelingSizeZInput" Value="{Binding Document.SizeZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                   Minimum="0.001"
-                                   Margin="0,2,0,8" />
+                <StackPanel>
+                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeX}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                    <TextBlock Text="{Binding Document.SizeXLabel}" />
+                    <mah:NumericUpDown x:Name="ModelingSizeXInput" Value="{Binding Document.SizeX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                       Minimum="0.001" Margin="0,2,0,8" />
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeY}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                    <TextBlock Text="{Binding Document.SizeYLabel}" />
+                    <mah:NumericUpDown x:Name="ModelingSizeYInput" Value="{Binding Document.SizeY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                       Minimum="0" Margin="0,2,0,8" />
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeZ}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                    <TextBlock Text="{Binding Document.SizeZLabel}" />
+                    <mah:NumericUpDown x:Name="ModelingSizeZInput" Value="{Binding Document.SizeZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                       Minimum="0.001" Margin="0,2,0,8" />
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeW}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                    <TextBlock Text="{Binding Document.SizeWLabel}" />
+                    <mah:NumericUpDown x:Name="ModelingSizeWInput" Value="{Binding Document.SizeW, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                       Minimum="0" Margin="0,2,0,8" />
+                </StackPanel>
 
                 <TextBlock Text="{I18N {x:Static r:LangKeys.PositionXYZ}}" />
                 <UniformGrid Columns="3" Margin="0,2,0,8" IsEnabled="{Binding Document.IsFrozenProfile}">

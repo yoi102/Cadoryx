@@ -245,6 +245,10 @@ internal static partial class MessagePackSections
         HistoryChamferRecipe h=>new("history-edge-chamfer",[h.Distance,h.FullTopologyIndex,h.SupportFaceIndex,h.SecondDistance??0],null,[G(h.Source)],[],0),
         BoxRecipe b=>new("box",[b.X,b.Y,b.Z],T(b.Placement),[],[],0),
         CylinderRecipe c=>new("cylinder",[c.Radius,c.Height],T(c.Placement),[],[],0),
+        SphereRecipe s=>new("sphere",[s.Radius],T(s.Placement),[],[],0),
+        ConeRecipe c=>new("cone",[c.BottomRadius,c.TopRadius,c.Height],T(c.Placement),[],[],0),
+        TorusRecipe t=>new("torus",[t.MajorRadius,t.MinorRadius],T(t.Placement),[],[],0),
+        WedgeRecipe w=>new("wedge",[w.X,w.Y,w.Z,w.TopX],T(w.Placement),[],[],0),
         ImportedRecipe i=>new("import",[],null,[G(i.Source)],[],0),
         TransformRecipe t=>new("transform",[],T(t.Transform),[G(t.Source)],[],0),
         HolePatternRecipe p=>PackHolePatternRecipe(p),
@@ -315,9 +319,9 @@ internal static partial class MessagePackSections
             var revolution=new RevolveRecipe(extrusion.Profile,extrusion.Distance,extrusion.Placement);
             revolution.Validate();return revolution;
         }
-        int numbers=r.Kind switch{"local-box-edge"=>9,"history-edge-fillet"=>3,"history-edge-chamfer"=>4,"extrude-circle"=>4,"extrude-arc" or "extrude-bezier"=>7,"cylinder"=>2,"box"=>3,"extrude" or "extrude-mixed" or "extrude-spline" or "revolve"=>1,_=>0};
+        int numbers=r.Kind switch{"local-box-edge"=>9,"history-edge-fillet"=>3,"history-edge-chamfer"=>4,"extrude-circle"=>4,"extrude-arc" or "extrude-bezier"=>7,"cylinder"=>2,"box"=>3,"sphere"=>1,"cone"=>3,"torus"=>2,"wedge"=>4,"extrude" or "extrude-mixed" or "extrude-spline" or "revolve"=>1,_=>0};
         if(r.Numbers.Length!=numbers)throw new InvalidDataException("Invalid recipe parameter count.");
-        bool placed=r.Kind is "local-box-edge" or "box" or "cylinder" or "transform" or "repetition" or "hole" or "extrude" or "extrude-circle" or "extrude-arc" or "extrude-bezier" or "extrude-spline" or "extrude-mixed" or "revolve";
+        bool placed=r.Kind is "local-box-edge" or "box" or "cylinder" or "sphere" or "cone" or "torus" or "wedge" or "transform" or "repetition" or "hole" or "extrude" or "extrude-circle" or "extrude-arc" or "extrude-bezier" or "extrude-spline" or "extrude-mixed" or "revolve";
         if(placed!=(r.Placement is not null))throw new InvalidDataException("Invalid recipe placement.");
         if(r.Kind is "local-box-edge" or "history-edge-fillet" or "history-edge-chamfer" or "import" or "transform" or "repetition" or "hole"){if(r.Sources.Length!=1)throw new InvalidDataException("Expected one source.");}
         else if(r.Kind!="boolean"&&r.Sources.Length!=0)throw new InvalidDataException("Unexpected recipe source.");
@@ -345,6 +349,10 @@ internal static partial class MessagePackSections
             "history-edge-chamfer"=>HistoryChamfer(r),
             "box"=>new BoxRecipe(r.Numbers[0],r.Numbers[1],r.Numbers[2],T(r.Placement!)),
             "cylinder"=>new CylinderRecipe(r.Numbers[0],r.Numbers[1],T(r.Placement!)),
+            "sphere"=>new SphereRecipe(r.Numbers[0],T(r.Placement!)),
+            "cone"=>new ConeRecipe(r.Numbers[0],r.Numbers[1],r.Numbers[2],T(r.Placement!)),
+            "torus"=>new TorusRecipe(r.Numbers[0],r.Numbers[1],T(r.Placement!)),
+            "wedge"=>new WedgeRecipe(r.Numbers[0],r.Numbers[1],r.Numbers[2],r.Numbers[3],T(r.Placement!)),
             "import"=>new ImportedRecipe(G(r.Sources[0])),
             "transform"=>new TransformRecipe(G(r.Sources[0]),T(r.Placement!)),
             "repetition"=>ReadRepetition(r),

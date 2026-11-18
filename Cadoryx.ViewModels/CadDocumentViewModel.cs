@@ -45,6 +45,28 @@ public partial class CadDocumentViewModel : ObservableDocument
     public uint BackgroundBottomArgb => Session.Snapshot.Settings.BackgroundBottomArgb;
     public DocumentOriginSettings OriginSettings => Session.Snapshot.Settings.Origin;
     public string ViewportDrawingLabel=>Strings.ResourceManager.GetString("DrawInViewport")??"Draw in viewport";
+    private static string Label(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    /// <summary>Per-tool captions for the four dimension inputs; null hides an input the tool does not use.</summary>
+    public string SizeXLabel=>ToolKind switch
+    {
+        "Box" or "Wedge"=>Label("PrimitiveWidth","Width X"),"Cylinder" or "Sphere"=>Label("PrimitiveRadius","Radius"),
+        "Cone"=>Label("PrimitiveBottomRadius","Bottom radius"),"Torus"=>Label("PrimitiveMajorRadius","Major radius"),
+        _=>Label("SizeXRadius","Size X / radius")
+    };
+    public string? SizeYLabel=>ToolKind switch
+    {
+        "Box" or "Wedge"=>Label("PrimitiveDepth","Depth Y"),"Cone"=>Label("PrimitiveTopRadius","Top radius (0 = apex)"),
+        "Torus"=>Label("PrimitiveTubeRadius","Tube radius"),_=>null
+    };
+    public string? SizeZLabel=>ToolKind switch
+    {
+        "Box" or "Wedge" or "Cylinder" or "Cone"=>Label("PrimitiveHeight","Height Z"),"Extrude"=>Label("SizeZDistance","Distance"),_=>null
+    };
+    public string? SizeWLabel=>ToolKind=="Wedge"?Label("PrimitiveTopWidth","Top width (0 = ridge)"):null;
+    public bool HasSizeX=>IsPrimitiveKind(ToolKind);
+    public bool HasSizeY=>SizeYLabel is not null;
+    public bool HasSizeZ=>SizeZLabel is not null;
+    public bool HasSizeW=>SizeWLabel is not null;
     public string ViewportDrawingHint=>Strings.ResourceManager.GetString(ToolKind is "Extrude" or "Revolve"?"ViewportProfileDrawingHint":"ViewportDrawingHint")??"Click to set the dimensions.";
     public event EventHandler? ViewportSettingsChanged;
     public async Task SetGridAsync(bool? visible=null,double? spacingMm=null,bool? snap=null,
@@ -231,6 +253,9 @@ public partial class CadDocumentViewModel : ObservableDocument
     [ObservableProperty] private double sizeX=40;
     [ObservableProperty] private double sizeY=30;
     [ObservableProperty] private double sizeZ=20;
+    /// <summary>Fourth primitive dimension: the top width of a wedge (0 = sharp ridge).</summary>
+    [ObservableProperty] private double sizeW;
+    public static bool IsPrimitiveKind(string kind)=>kind is "Box" or "Cylinder" or "Sphere" or "Cone" or "Torus" or "Wedge";
     [ObservableProperty] private double positionX;
     [ObservableProperty] private double positionY;
     [ObservableProperty] private double positionZ;
@@ -288,7 +313,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     [RelayCommand] public void BeginViewportConstruction()
     {
-        if(IsReadOnly||EditingFeature is not null||ToolKind is not ("Box" or "Cylinder" or "Extrude" or "Revolve"))return;
+        if(IsReadOnly||EditingFeature is not null||!(IsPrimitiveKind(ToolKind)||ToolKind is "Extrude" or "Revolve"))return;
         InvalidatePreview();constructionStage=0;IsViewportConstructing=true;
         ToolStatus=ViewportDrawingHint;
     }
@@ -297,7 +322,10 @@ public partial class CadDocumentViewModel : ObservableDocument
     public (GeometryRecipe? Ghost,bool PreviewNow) ConstructionPointer(Vector3d point,int x,int y,double pixelsPerMm,bool click)
     {
         if(!IsViewportConstructing)return(null,false);
-        bool primitive=ToolKind is "Box" or "Cylinder";
+        bool primitive=IsPrimitiveKind(ToolKind);
+        bool rectangular=ToolKind is "Box" or "Wedge";
+        // Spheres and tori are fully defined by the planar drag; the others still need a height.
+        bool singleStage=ToolKind is "Sphere" or "Torus";
         if(constructionStage==0)
         {
             if(!click)return(null,false);
@@ -310,14 +338,22 @@ public partial class CadDocumentViewModel : ObservableDocument
             var anchor=WorkPlaneSettings.ToLocal(constructionAnchor);
             var local=WorkPlaneSettings.ToLocal(point);
             double dx=local.X-anchor.X,dy=local.Y-anchor.Y;
-            if(ToolKind=="Box")
+            double radius=Math.Max(0.001,Math.Sqrt(dx*dx+dy*dy));
+            if(rectangular)
             {
                 var corner=WorkPlaneSettings.ToWorld(Math.Min(local.X,anchor.X),Math.Min(local.Y,anchor.Y));
                 PositionX=corner.X;PositionY=corner.Y;PositionZ=corner.Z;
                 SizeX=Math.Max(0.001,Math.Abs(dx));SizeY=Math.Max(0.001,Math.Abs(dy));
+                if(ToolKind=="Wedge")SizeW=Math.Clamp(SizeW,0,SizeX);
             }
-            else{PositionX=constructionAnchor.X;PositionY=constructionAnchor.Y;PositionZ=constructionAnchor.Z;SizeX=Math.Max(0.001,Math.Sqrt(dx*dx+dy*dy));}
-            bool valid=ToolKind=="Box"?Math.Abs(dx)>0.001&&Math.Abs(dy)>0.001:Math.Sqrt(dx*dx+dy*dy)>0.001;
+            else
+            {
+                PositionX=constructionAnchor.X;PositionY=constructionAnchor.Y;PositionZ=constructionAnchor.Z;SizeX=radius;
+                if(ToolKind=="Cone"&&!(SizeY>=0&&SizeY<SizeX))SizeY=0;
+                if(ToolKind=="Torus")SizeY=Math.Max(0.0005,SizeX/4);
+            }
+            bool valid=rectangular?Math.Abs(dx)>0.001&&Math.Abs(dy)>0.001:Math.Sqrt(dx*dx+dy*dy)>0.001;
+            if(click&&valid&&singleStage){constructionStage=0;IsViewportConstructing=false;return(null,true);}
             if(click&&valid)
             {
                 constructionStage=2;constructionBaseY=y;constructionScale=pixelsPerMm;
@@ -377,11 +413,15 @@ public partial class CadDocumentViewModel : ObservableDocument
         {
             case BoxRecipe b:ToolKind="Box";SizeX=b.X;SizeY=b.Y;SizeZ=b.Z;SetPosition(b.Placement);break;
             case CylinderRecipe c:ToolKind="Cylinder";SizeX=c.Radius;SizeZ=c.Height;SetPosition(c.Placement);break;
+            case SphereRecipe sp:ToolKind="Sphere";SizeX=sp.Radius;SetPosition(sp.Placement);break;
+            case ConeRecipe k:ToolKind="Cone";SizeX=k.BottomRadius;SizeY=k.TopRadius;SizeZ=k.Height;SetPosition(k.Placement);break;
+            case TorusRecipe t:ToolKind="Torus";SizeX=t.MajorRadius;SizeY=t.MinorRadius;SetPosition(t.Placement);break;
+            case WedgeRecipe w:ToolKind="Wedge";SizeX=w.X;SizeY=w.Y;SizeZ=w.Z;SizeW=w.TopX;SetPosition(w.Placement);break;
             case ExtrudeRecipe e:ToolKind="Extrude";SizeZ=e.Distance;SetPosition(e.Placement);LoadProfile(e.Profile);break;
             case RevolveRecipe r:ToolKind="Revolve";originalRevolveAngle=r.AngleRadians;AngleDegrees=r.AngleRadians*180/Math.PI;SetPosition(r.Placement);LoadProfile(r.Profile);LoadRevolveAxis(r.Axis);break;
             default:EditingFeature=null;ToolStatus=Strings.UnsupportedFeatureEdit;return;
         }
-        ToolStatus=feature.Recipe is BoxRecipe or CylinderRecipe or ExtrudeRecipe
+        ToolStatus=feature.Recipe is BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ExtrudeRecipe
             ?Strings.EditingFeatureStatus+" "+(Strings.ResourceManager.GetString("SolidHandleHint")??"Drag the orange handles to change dimensions, then confirm the preview.")
             :Strings.EditingFeatureStatus;
         UseLinkedSketch=feature.SketchSource is not null;
@@ -412,6 +452,10 @@ public partial class CadDocumentViewModel : ObservableDocument
         {
             "Box"=>new BoxRecipe(SizeX,SizeY,SizeZ,placement),
             "Cylinder"=>new CylinderRecipe(SizeX,SizeZ,placement),
+            "Sphere"=>new SphereRecipe(SizeX,placement),
+            "Cone"=>new ConeRecipe(SizeX,SizeY,SizeZ,placement),
+            "Torus"=>new TorusRecipe(SizeX,SizeY,placement),
+            "Wedge"=>new WedgeRecipe(SizeX,SizeY,SizeZ,SizeW,placement),
             "Extrude"=>new ExtrudeRecipe(profile,SizeZ,placement),
             "Revolve"=>new RevolveRecipe(profile,RevolveAngleValue,placement){Axis=CurrentRevolveAxis()},
             _=>throw new CadValidationException("Choose a supported modeling tool.")
@@ -429,9 +473,13 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(IsReadOnly||IsWorking||IsViewportConstructing||EditingFeature is not {} id||
             !Session.Snapshot.Features.TryGetValue(id,out var feature)||feature.IsStale||
             !Session.Snapshot.Bodies.ContainsKey(feature.OutputBodyId))return null;
-        if(feature.Recipe is ExtrudeRecipe {Options:not null}||feature.Recipe is not (BoxRecipe or CylinderRecipe or ExtrudeRecipe or RevolveRecipe)||
+        if(feature.Recipe is ExtrudeRecipe {Options:not null}||feature.Recipe is not (BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ExtrudeRecipe or RevolveRecipe)||
             feature.Recipe is BoxRecipe&&ToolKind!="Box"||
             feature.Recipe is CylinderRecipe&&ToolKind!="Cylinder"||
+            feature.Recipe is SphereRecipe&&ToolKind!="Sphere"||
+            feature.Recipe is ConeRecipe&&ToolKind!="Cone"||
+            feature.Recipe is TorusRecipe&&ToolKind!="Torus"||
+            feature.Recipe is WedgeRecipe&&ToolKind!="Wedge"||
             feature.Recipe is ExtrudeRecipe&&ToolKind!="Extrude"||
             feature.Recipe is RevolveRecipe&&ToolKind!="Revolve")return null;
         return Recipe();
@@ -448,6 +496,16 @@ public partial class CadDocumentViewModel : ObservableDocument
             case SolidDimension.CylinderRadius when ToolKind=="Cylinder":SizeX=value;break;
             case SolidDimension.CylinderHeight when ToolKind=="Cylinder":SizeZ=value;break;
             case SolidDimension.ExtrudeDistance when ToolKind=="Extrude":SizeZ=value;break;
+            case SolidDimension.SphereRadius when ToolKind=="Sphere":SizeX=value;break;
+            case SolidDimension.ConeBottomRadius when ToolKind=="Cone":SizeX=value;break;
+            case SolidDimension.ConeTopRadius when ToolKind=="Cone":SizeY=value;break;
+            case SolidDimension.ConeHeight when ToolKind=="Cone":SizeZ=value;break;
+            case SolidDimension.TorusMajorRadius when ToolKind=="Torus":SizeX=value;break;
+            case SolidDimension.TorusMinorRadius when ToolKind=="Torus":SizeY=value;break;
+            case SolidDimension.WedgeX when ToolKind=="Wedge":SizeX=value;break;
+            case SolidDimension.WedgeY when ToolKind=="Wedge":SizeY=value;break;
+            case SolidDimension.WedgeZ when ToolKind=="Wedge":SizeZ=value;break;
+            case SolidDimension.WedgeTopX when ToolKind=="Wedge":SizeW=value;break;
             case SolidDimension.RevolveAngle when ToolKind=="Revolve"&&value<=Math.PI*2:AngleDegrees=value*180/Math.PI;break;
             default:throw new CadValidationException(Strings.UnsupportedFeatureEdit);
         }
@@ -473,7 +531,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         new AddBodyCommand(Recipe(),ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null);
     partial void OnUseLinkedSketchChanged(bool value){InvalidatePreview();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ProfileInputHint));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));}
-    partial void OnToolKindChanged(string value){OnPropertyChanged(nameof(IsProfileTool));OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));RefreshSketchProfiles();}
+    partial void OnToolKindChanged(string value){foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));RefreshSketchProfiles();}
     partial void OnSelectedSketchProfileChanged(SketchProfileChoice? value){autoNestedSource=null;AutoNestStatus=string.Empty;RefreshHoleChoices();InvalidatePreview();OnPropertyChanged(nameof(CanChooseSketchHoles));}
     partial void OnSelectedTargetPartChanged(DefinitionId? value){if(!refreshingTargets){RefreshSketchProfiles();RefreshRevolveAxes();}}
     private void RefreshSketchProfiles()
@@ -890,7 +948,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     private void OnPropertiesChanged(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(IsActive)&&IsActive)Activated?.Invoke(this,EventArgs.Empty);
-        if(e.PropertyName is nameof(ToolKind) or nameof(ObjectName) or nameof(SizeX) or nameof(SizeY) or nameof(SizeZ) or nameof(PositionX) or nameof(PositionY) or nameof(PositionZ) or nameof(AngleDegrees))
+        if(e.PropertyName is nameof(ToolKind) or nameof(ObjectName) or nameof(SizeX) or nameof(SizeY) or nameof(SizeZ) or nameof(SizeW) or nameof(PositionX) or nameof(PositionY) or nameof(PositionZ) or nameof(AngleDegrees))
             InvalidatePreview();
         if(!refreshingTargets&&e.PropertyName is nameof(SelectedTargetPart) or nameof(SelectedCreationLayer) or nameof(SelectedCreationMaterial))InvalidatePreview();
     }

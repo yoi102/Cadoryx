@@ -3421,4 +3421,17 @@
   <data name="SectionHatchGrid" xml:space="preserve"><value>格子</value></data>
   <data name="SectionHatchHorizontal" xml:space="preserve"><value>水平線</value></data>
   <data name="SectionHatchVertical" xml:space="preserve"><value>垂直線</value></data>
+  <data name="Sphere" xml:space="preserve"><value>球</value></data>
+  <data name="Cone" xml:space="preserve"><value>円錐</value></data>
+  <data name="Torus" xml:space="preserve"><value>トーラス</value></data>
+  <data name="Wedge" xml:space="preserve"><value>くさび</value></data>
+  <data name="PrimitiveWidth" xml:space="preserve"><value>幅 X</value></data>
+  <data name="PrimitiveDepth" xml:space="preserve"><value>奥行き Y</value></data>
+  <data name="PrimitiveHeight" xml:space="preserve"><value>高さ Z</value></data>
+  <data name="PrimitiveRadius" xml:space="preserve"><value>半径</value></data>
+  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>底面半径</value></data>
+  <data name="PrimitiveTopRadius" xml:space="preserve"><value>上面半径（0 = 頂点）</value></data>
+  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>主半径</value></data>
+  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>管半径</value></data>
+  <data name="PrimitiveTopWidth" xml:space="preserve"><value>上面幅（0 = 稜線）</value></data>
 </root>

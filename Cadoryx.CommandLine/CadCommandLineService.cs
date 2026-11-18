@@ -71,6 +71,14 @@ public interface ICadCommandContext
     bool CancelInteractiveTool();
     Task CreateBoxAsync(string name, double width, double depth, double height, double x, double y, double z, CancellationToken cancellationToken = default);
     Task CreateCylinderAsync(string name, double radius, double height, double x, double y, double z, CancellationToken cancellationToken = default);
+    Task CreateSphereAsync(string name, double radius, double x, double y, double z, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This command context cannot create spheres.");
+    Task CreateConeAsync(string name, double bottomRadius, double topRadius, double height, double x, double y, double z, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This command context cannot create cones.");
+    Task CreateTorusAsync(string name, double majorRadius, double minorRadius, double x, double y, double z, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This command context cannot create tori.");
+    Task CreateWedgeAsync(string name, double width, double depth, double height, double topWidth, double x, double y, double z, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This command context cannot create wedges.");
 }
 
 public interface ICadCommandLineService
@@ -186,10 +194,10 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
             else return new(false, "Usage: GRID [ON|OFF|SPACING mm|SNAP ON|OFF] (spacing 0.1–1000 mm)");
             return new(true, GridMessage(context!.Grid));
         });
-        Register("TOOL", "", "TOOL BOX|CYLINDER", "Start a mouse-driven solid construction in the viewport.", (args, context) =>
+        Register("TOOL", "", "TOOL BOX|CYLINDER|SPHERE|CONE|TORUS|WEDGE", "Start a mouse-driven solid construction in the viewport.", (args, context) =>
         {
-            if (args.Length != 1 || !new[] { "BOX", "CYLINDER" }.Contains(args[0], StringComparer.OrdinalIgnoreCase))
-                return Done(false, "Usage: TOOL BOX|CYLINDER");
+            if (args.Length != 1 || !new[] { "BOX", "CYLINDER", "SPHERE", "CONE", "TORUS", "WEDGE" }.Contains(args[0], StringComparer.OrdinalIgnoreCase))
+                return Done(false, "Usage: TOOL BOX|CYLINDER|SPHERE|CONE|TORUS|WEDGE");
             context!.StartInteractiveTool(args[0]);
             return Done(true, $"{args[0].ToUpperInvariant()} tool active. Set the shape with the mouse in the viewport.");
         });
@@ -211,6 +219,30 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
             if (!TryPrimitive(args, 2, out var name, out var values)) return new(false, "Usage: CYLINDER name radius height [x y z]");
             await context!.CreateCylinderAsync(name, values[0], values[1], values[3], values[4], values[5], token);
             return new(true, $"Cylinder created: {name}");
+        });
+        Register("SPHERE", "SPH", "SPHERE name radius [x y z]", "Create a sphere centred at x y z in the selected part, dimensions in mm.", async (args, context, token) =>
+        {
+            if (!TryPrimitive(args, 1, out var name, out var values)) return new(false, "Usage: SPHERE name radius [x y z]");
+            await context!.CreateSphereAsync(name, values[0], values[3], values[4], values[5], token);
+            return new(true, $"Sphere created: {name}");
+        });
+        Register("CONE", "", "CONE name bottomRadius topRadius height [x y z]", "Create a cone or frustum along +Z in the selected part; one radius may be 0.", async (args, context, token) =>
+        {
+            if (!TryPrimitive(args, 3, out var name, out var values, zeroAllowed: 0b011)) return new(false, "Usage: CONE name bottomRadius topRadius height [x y z]");
+            await context!.CreateConeAsync(name, values[0], values[1], values[2], values[3], values[4], values[5], token);
+            return new(true, $"Cone created: {name}");
+        });
+        Register("TORUS", "TOR", "TORUS name majorRadius tubeRadius [x y z]", "Create a torus around +Z in the selected part, dimensions in mm.", async (args, context, token) =>
+        {
+            if (!TryPrimitive(args, 2, out var name, out var values)) return new(false, "Usage: TORUS name majorRadius tubeRadius [x y z]");
+            await context!.CreateTorusAsync(name, values[0], values[1], values[3], values[4], values[5], token);
+            return new(true, $"Torus created: {name}");
+        });
+        Register("WEDGE", "", "WEDGE name width depth height topWidth [x y z]", "Create a wedge whose top face (at depth) has the given width; 0 gives a sharp edge.", async (args, context, token) =>
+        {
+            if (!TryPrimitive(args, 4, out var name, out var values, zeroAllowed: 0b1000)) return new(false, "Usage: WEDGE name width depth height topWidth [x y z]");
+            await context!.CreateWedgeAsync(name, values[0], values[1], values[2], values[3], values[4], values[5], values[6], token);
+            return new(true, $"Wedge created: {name}");
         });
     }
 
@@ -284,9 +316,11 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
         return result.ToArray();
     }
 
-    private static bool TryPrimitive(string[] args, int dimensions, out string name, out double[] values)
+    private static bool TryPrimitive(string[] args, int dimensions, out string name, out double[] values, int zeroAllowed = 0)
     {
-        name = args.Length > 0 ? args[0] : ""; values = new double[6];
+        // Dimensions occupy values[0..dimensions); the optional x y z position follows at max(3, dimensions).
+        int at = Math.Max(3, dimensions);
+        name = args.Length > 0 ? args[0] : ""; values = new double[at + 3];
         if (string.IsNullOrWhiteSpace(name) ||
             args.Length != dimensions + 1 && args.Length != dimensions + 4) return false;
         for (int i = 0; i < dimensions; i++)
@@ -297,8 +331,13 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
         if (args.Length == dimensions + 4)
             for (int i = 0; i < 3; i++)
                 if (!double.TryParse(args[dimensions + 1 + i], System.Globalization.NumberStyles.Float,
-                    System.Globalization.CultureInfo.InvariantCulture, out values[3 + i]) || !double.IsFinite(values[3 + i])) return false;
-        return values.Take(dimensions).All(x => x > 0 && x <= 1_000_000);
+                    System.Globalization.CultureInfo.InvariantCulture, out values[at + i]) || !double.IsFinite(values[at + i])) return false;
+        for (int i = 0; i < dimensions; i++)
+        {
+            bool zeroOk = (zeroAllowed & (1 << i)) != 0;
+            if (values[i] > 1_000_000 || values[i] < 0 || values[i] == 0 && !zeroOk) return false;
+        }
+        return true;
     }
 
     private void Register(string name, string aliases, string syntax, string description,

@@ -61,7 +61,7 @@ public sealed class CommandLineTests
         Assert.False((await service.ExecuteAsync("STATUS", null)).Success);
         Assert.False((await service.ExecuteAsync("FIND", document)).Success);
         Assert.False((await service.ExecuteAsync("SELECT", document)).Success);
-        Assert.False((await service.ExecuteAsync("TOOL SPHERE", document)).Success);
+        Assert.False((await service.ExecuteAsync("TOOL PYRAMID", document)).Success);
         Assert.False((await service.ExecuteAsync("HELP \"", null)).Success);
         Assert.Equal(0, document.EditCount);
         Assert.Contains("VIEW", (await service.ExecuteAsync("HELP", null)).Message);
@@ -94,6 +94,27 @@ public sealed class CommandLineTests
         Assert.True((await service.ExecuteAsync("BOX \"Frame 1\" 10 20 30 1 2 3", document)).Success);
         Assert.Equal("Frame 1", document.CreatedName);
         Assert.False((await service.ExecuteAsync("CYLINDER C -1 10", document)).Success);
+    }
+
+    [Fact]
+    public async Task PrimitiveCommandsParseDimensionsPositionsAndZeroRules()
+    {
+        var service = new CadCommandLineService(); var document = new Context();
+        Assert.True((await service.ExecuteAsync("SPHERE S 5 1 2 3", document)).Success);
+        Assert.Equal([5, 1, 2, 3], document.LastPrimitive);
+        Assert.True((await service.ExecuteAsync("CONE K 10 0 20", document)).Success);
+        Assert.Equal([10, 0, 20, 0, 0, 0], document.LastPrimitive);
+        Assert.True((await service.ExecuteAsync("TORUS T 20 4 0 0 9", document)).Success);
+        Assert.Equal([20, 4, 0, 0, 9], document.LastPrimitive);
+        Assert.True((await service.ExecuteAsync("WEDGE W 10 20 30 0 4 5 6", document)).Success);
+        Assert.Equal([10, 20, 30, 0, 4, 5, 6], document.LastPrimitive);
+        foreach (var invalid in new[] { "SPHERE S 0", "SPHERE S", "CONE K 10 5 0", "TORUS T 20", "WEDGE W 0 20 30 5", "WEDGE W 10 20 30 -1" })
+            Assert.False((await service.ExecuteAsync(invalid, document)).Success);
+        foreach (var tool in new[] { "SPHERE", "CONE", "TORUS", "WEDGE" })
+        {
+            Assert.True((await service.ExecuteAsync("TOOL " + tool, document)).Success);
+            Assert.Equal(tool, document.InteractiveTool);
+        }
     }
 
     [Fact]
@@ -180,5 +201,14 @@ public sealed class CommandLineTests
         { CreatedName = name; EditCount++; return Task.CompletedTask; }
         public Task CreateCylinderAsync(string name, double radius, double height, double x, double y, double z, CancellationToken cancellationToken = default)
         { CreatedName = name; EditCount++; return Task.CompletedTask; }
+        public List<double> LastPrimitive { get; } = [];
+        public Task CreateSphereAsync(string name, double radius, double x, double y, double z, CancellationToken cancellationToken = default)
+        { CreatedName = name; EditCount++; LastPrimitive.Clear(); LastPrimitive.AddRange([radius, x, y, z]); return Task.CompletedTask; }
+        public Task CreateConeAsync(string name, double bottomRadius, double topRadius, double height, double x, double y, double z, CancellationToken cancellationToken = default)
+        { CreatedName = name; EditCount++; LastPrimitive.Clear(); LastPrimitive.AddRange([bottomRadius, topRadius, height, x, y, z]); return Task.CompletedTask; }
+        public Task CreateTorusAsync(string name, double majorRadius, double minorRadius, double x, double y, double z, CancellationToken cancellationToken = default)
+        { CreatedName = name; EditCount++; LastPrimitive.Clear(); LastPrimitive.AddRange([majorRadius, minorRadius, x, y, z]); return Task.CompletedTask; }
+        public Task CreateWedgeAsync(string name, double width, double depth, double height, double topWidth, double x, double y, double z, CancellationToken cancellationToken = default)
+        { CreatedName = name; EditCount++; LastPrimitive.Clear(); LastPrimitive.AddRange([width, depth, height, topWidth, x, y, z]); return Task.CompletedTask; }
     }
 }

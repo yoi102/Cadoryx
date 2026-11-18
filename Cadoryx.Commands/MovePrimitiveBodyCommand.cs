@@ -12,7 +12,7 @@ public sealed class MovePrimitiveBodyCommand(OccurrencePath path,BodyId bodyId,G
         if(!snapshot.Bodies.TryGetValue(bodyId,out var body)||snapshot.Layers[body.LayerId].IsLocked||
             snapshot.ExternalParts.ContainsKey(body.PartId)||body.Producer is not {} producer||
             !snapshot.Features.TryGetValue(producer,out var feature)||feature.IsStale||
-            feature.Recipe is not (BoxRecipe or CylinderRecipe))return false;
+            !PrimitiveRecipes.IsPrimitive(feature.Recipe))return false;
         var occurrences=snapshot.EnumerateOccurrences().Where(item=>item.DefinitionId==body.PartId).ToArray();
         return occurrences.Length==1&&occurrences[0].Path.Equals(path)&&
             !snapshot.AssemblyConstraints.Values.Any(c=>c.IsEnabled&&
@@ -25,18 +25,18 @@ public sealed class MovePrimitiveBodyCommand(OccurrencePath path,BodyId bodyId,G
     {
         var snapshot=context.Snapshot;worldDelta.Validate();
         if(!CanMove(snapshot,path,bodyId)||snapshot.Bodies[bodyId].Geometry.Revision!=revision)
-            throw new CadValidationException("Select a current, unlocked, uniquely instanced Box or Cylinder body.");
+            throw new CadValidationException("Select a current, unlocked, uniquely instanced primitive body.");
         if(snapSpacing is {} spacing&&(!double.IsFinite(spacing)||spacing<=0))throw new CadValidationException("Invalid movement grid spacing.");
         var body=snapshot.Bodies[bodyId];var feature=snapshot.Features[body.Producer!.Value];
         var world=snapshot.EnumerateOccurrences().Single(item=>item.Path.Equals(path)).WorldTransform;
         var localDelta=world.Inverse()*worldDelta*world;
-        var placement=feature.Recipe switch{BoxRecipe box=>box.Placement,CylinderRecipe cylinder=>cylinder.Placement,_=>throw new CadValidationException("Unsupported body placement.")};
+        var placement=PrimitiveRecipes.Placement(feature.Recipe);
         var next=localDelta*placement;
         if(snapSpacing is {} step)
         {
             var t=next.Translation;next=next with{Translation=new(Math.Round(t.X/step)*step,Math.Round(t.Y/step)*step,Math.Round(t.Z/step)*step)};
         }
-        GeometryRecipe recipe=feature.Recipe switch{BoxRecipe box=>box with{Placement=next},CylinderRecipe cylinder=>cylinder with{Placement=next},_=>throw new CadValidationException("Unsupported body placement.")};
+        GeometryRecipe recipe=PrimitiveRecipes.WithPlacement(feature.Recipe,next);
         return await new RecomputeCommand(feature.Id,recipe).PrepareAsync(context,cancellationToken).ConfigureAwait(false);
     }
 }

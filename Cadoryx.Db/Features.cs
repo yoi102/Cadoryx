@@ -7,6 +7,10 @@ public enum BooleanOperation { Fuse=0, Cut=1, Common=2 }
 [JsonPolymorphic(TypeDiscriminatorPropertyName="type")]
 [JsonDerivedType(typeof(BoxRecipe),"box")]
 [JsonDerivedType(typeof(CylinderRecipe),"cylinder")]
+[JsonDerivedType(typeof(SphereRecipe),"sphere")]
+[JsonDerivedType(typeof(ConeRecipe),"cone")]
+[JsonDerivedType(typeof(TorusRecipe),"torus")]
+[JsonDerivedType(typeof(WedgeRecipe),"wedge")]
 [JsonDerivedType(typeof(BooleanRecipe),"boolean")]
 [JsonDerivedType(typeof(ImportedRecipe),"import")]
 [JsonDerivedType(typeof(TransformRecipe),"transform")]
@@ -39,6 +43,44 @@ public sealed record BoxRecipe(double X,double Y,double Z,RigidTransform3d Place
 public sealed record CylinderRecipe(double Radius,double Height,RigidTransform3d Placement) : GeometryRecipe
 {
     public override void Validate() { CadGuard.Positive(Radius,Height); Placement.Validate(); }
+}
+/// <summary>Sphere centred at the placement origin.</summary>
+public sealed record SphereRecipe(double Radius,RigidTransform3d Placement) : GeometryRecipe
+{
+    public override void Validate() { CadGuard.Positive(Radius); Placement.Validate(); }
+}
+/// <summary>Cone (or frustum) along local +Z from the placement origin; one radius may be zero.</summary>
+public sealed record ConeRecipe(double BottomRadius,double TopRadius,double Height,RigidTransform3d Placement) : GeometryRecipe
+{
+    public override void Validate()
+    {
+        CadGuard.Positive(Height);
+        if(!double.IsFinite(BottomRadius)||!double.IsFinite(TopRadius)||BottomRadius<0||TopRadius<0||BottomRadius>1_000_000||TopRadius>1_000_000)
+            throw new CadValidationException("Cone radii must be finite and non-negative.");
+        if(Math.Abs(BottomRadius-TopRadius)<=1e-9*Math.Max(1,Math.Max(BottomRadius,TopRadius)))
+            throw new CadValidationException("Cone radii must differ; use a cylinder for equal radii.");
+        Placement.Validate();
+    }
+}
+/// <summary>Torus around local Z centred at the placement origin.</summary>
+public sealed record TorusRecipe(double MajorRadius,double MinorRadius,RigidTransform3d Placement) : GeometryRecipe
+{
+    public override void Validate()
+    {
+        CadGuard.Positive(MajorRadius,MinorRadius);
+        if(MinorRadius>=MajorRadius)throw new CadValidationException("The torus tube radius must be smaller than its major radius.");
+        Placement.Validate();
+    }
+}
+/// <summary>Wedge from the placement corner: X×Y×Z base box whose top face (at Y) has length TopX along X.</summary>
+public sealed record WedgeRecipe(double X,double Y,double Z,double TopX,RigidTransform3d Placement) : GeometryRecipe
+{
+    public override void Validate()
+    {
+        CadGuard.Positive(X,Y,Z);
+        if(!double.IsFinite(TopX)||TopX<0||TopX>1_000_000)throw new CadValidationException("The wedge top length must be finite and non-negative.");
+        Placement.Validate();
+    }
 }
 public sealed record ImportedRecipe(GeometryAssetRef Source) : GeometryRecipe
 {

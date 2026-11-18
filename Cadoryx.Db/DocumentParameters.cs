@@ -58,6 +58,10 @@ public static class ParameterTargets
             {
                 (BoxRecipe r,"X")=>r.X,(BoxRecipe r,"Y")=>r.Y,(BoxRecipe r,"Z")=>r.Z,
                 (CylinderRecipe r,"Radius")=>r.Radius,(CylinderRecipe r,"Height")=>r.Height,
+                (SphereRecipe r,"Radius")=>r.Radius,
+                (ConeRecipe r,"BottomRadius")=>r.BottomRadius,(ConeRecipe r,"TopRadius")=>r.TopRadius,(ConeRecipe r,"Height")=>r.Height,
+                (TorusRecipe r,"MajorRadius")=>r.MajorRadius,(TorusRecipe r,"MinorRadius")=>r.MinorRadius,
+                (WedgeRecipe r,"X")=>r.X,(WedgeRecipe r,"Y")=>r.Y,(WedgeRecipe r,"Z")=>r.Z,(WedgeRecipe r,"TopX")=>r.TopX,
                 (ExtrudeRecipe r,"Distance") when r.Options is null or {Termination:ExtrusionTermination.Distance}=>r.Distance,
                 (ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides}} r,"Backward")=>r.Options.Backward,
                 (RevolveRecipe r,"Angle")=>r.AngleRadians,
@@ -131,7 +135,8 @@ public static class ParameterTargets
         foreach(var f in doc.Features.Values.Where(f=>!f.IsStale&&!f.IsSuppressed).OrderBy(f=>f.Id.Value))
         {
             string[] keys=f.Recipe switch
-            {BoxRecipe=>["X","Y","Z"],CylinderRecipe=>["Radius","Height"],
+            {BoxRecipe=>["X","Y","Z"],CylinderRecipe=>["Radius","Height"],SphereRecipe=>["Radius"],
+                ConeRecipe=>["BottomRadius","TopRadius","Height"],TorusRecipe=>["MajorRadius","MinorRadius"],WedgeRecipe=>["X","Y","Z","TopX"],
                 ExtrudeRecipe {Options:{Termination:not ExtrusionTermination.Distance}}=>[],
                 ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides}}=>["Distance","Backward"],ExtrudeRecipe=>["Distance"],RevolveRecipe=>["Angle"],
                 LocalFeatureRecipe r=>new[]{"Size",r.SecondDistance is null?null:"SecondDistance",r.EndRadius is null?null:"EndRadius"}.OfType<string>().ToArray(),
@@ -191,6 +196,10 @@ public static class ParameterTargets
         {
             (BoxRecipe r,"X")=>r with{X=value},(BoxRecipe r,"Y")=>r with{Y=value},(BoxRecipe r,"Z")=>r with{Z=value},
             (CylinderRecipe r,"Radius")=>r with{Radius=value},(CylinderRecipe r,"Height")=>r with{Height=value},
+            (SphereRecipe r,"Radius")=>r with{Radius=value},
+            (ConeRecipe r,"BottomRadius")=>r with{BottomRadius=value},(ConeRecipe r,"TopRadius")=>r with{TopRadius=value},(ConeRecipe r,"Height")=>r with{Height=value},
+            (TorusRecipe r,"MajorRadius")=>r with{MajorRadius=value},(TorusRecipe r,"MinorRadius")=>r with{MinorRadius=value},
+            (WedgeRecipe r,"X")=>r with{X=value},(WedgeRecipe r,"Y")=>r with{Y=value},(WedgeRecipe r,"Z")=>r with{Z=value},(WedgeRecipe r,"TopX")=>r with{TopX=value},
             (ExtrudeRecipe r,"Distance")=>r with{Distance=value},(RevolveRecipe r,"Angle")=>r with{AngleRadians=value},
             (ExtrudeRecipe {Options:{} options} r,"Backward")=>r with{Options=options with{Backward=value}},
             (RepetitionRecipe r,"Spacing" or "Angle")=>r with{Step=value},
