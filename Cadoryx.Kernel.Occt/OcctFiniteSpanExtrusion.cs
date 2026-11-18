@@ -1,11 +1,9 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp.OwnedValues;
+using Cadoryx.NativeOcct.BoundaryProjection;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt.SurfaceProof;
-using OcctSharp;
-using OcctSharp.Values;
 using Vector3d=Cadoryx.Db.Vector3d;
 
 namespace Cadoryx.Kernel.Occt;

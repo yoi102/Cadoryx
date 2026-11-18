@@ -1,4 +1,4 @@
-using OcctSharp.DirectionalBoundaryWorkspaces;
+using Cadoryx.NativeOcct.BoundaryProjection;
 
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
 

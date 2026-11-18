@@ -12,6 +12,15 @@ public sealed class BrepDirectionRoundtripTests
     {
         Assert.Equal(expected,BrepDirectionRoundtrip.Matches(Header+Circle,Header+Circle.Replace("1 0 0 0 1 0","1 "+delta+" 0 0 1 0")));
     }
+    [Theory][InlineData("-0.45284876658470019 -0.867091737792692 0.20755701109421709",true)]
+    [InlineData("-0.452848766584 -0.867091737792692 0.20755701109421709",false)]
+    [InlineData("-0.45284876658470019 -0.867091737792692 0.3",false)]
+    public void LineDirectionHasBoundedRoundoffAndExactOrigin(string direction,bool expected)
+    {
+        string before=Header+"1 29.985045764529492 12.547794679527311 -4.6210675958291567 -0.4528487665847003 -0.86709173779269222 0.20755701109421715\nTShapes 0\n";
+        Assert.Equal(expected,BrepDirectionRoundtrip.Matches(before,before.Replace("-0.4528487665847003 -0.86709173779269222 0.20755701109421715",direction)));
+        Assert.False(BrepDirectionRoundtrip.Matches(before,before.Replace("29.985045764529492","29.985045764529496")));
+    }
     [Theory][InlineData("origin")][InlineData("radius")][InlineData("connectivity")][InlineData("version")][InlineData("nan")][InlineData("non-unit")][InlineData("unknown")]
     public void GeometryAndTopologyChangesCannotHideAsRoundoff(string mutation)
     {

@@ -55,11 +55,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     {
         var options=recipe.Options!;
         RequireSupportedFiniteSurfaceAuthor(options);
-        // The FromSurface finite-span proof chain (DirectionalBoundaryProjections and its coefficient
-        // certificates) only existed as native code of the retired OcctSharp SDK; OCCT.CSharp.Wrapper
-        // has no equivalent, so the branch is rejected instead of being evaluated without its proof.
-        if(options.FromSurface is not null)
-            throw new CadValidationException("FromSurface finite extrusion is not available: its DirectionalBoundaryProjections proof chain was part of the retired OcctSharp SDK and has not been ported to OCCT.CSharp.Wrapper.");
+        if(options.FromSurface is not null)return EvaluateFiniteSpanExtrusion(recipe,source,assets,token,extractNewBody);
         using var accepted=CopyOffsetSolid(source,token);
         using var sourceMap=TopologySnapshot.Create(source);
         ConfirmFaceFeatureMap(sourceMap,[options.SupportFace!]);

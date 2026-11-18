@@ -1,7 +1,6 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
-using OcctSharp.Values;
+using Cadoryx.NativeOcct.BoundaryProjection;
 
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
 

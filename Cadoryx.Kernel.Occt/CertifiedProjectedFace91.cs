@@ -1,10 +1,6 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
-using OcctSharp.DirectionalBoundaryWorkspaces;
-using OcctSharp.ModelingWorkspaces;
-using OcctSharp.RepairWorkspaces;
-using OcctSharp.Values;
+using Cadoryx.NativeOcct.BoundaryProjection;
 
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
 
@@ -39,10 +35,10 @@ internal static class CertifiedProjectedFace91
                             !Same(o,certificates[item.Index].Occurrence))
                             throw new InvalidDataException("Original material loop order or occurrence identity changed.");
                         using var curve=owner.CopyCurve(item.Index);
-                        using var builder=ModelingBuilders.Edge(curve,o.OriginalFirst,o.OriginalLast);
-                        if(!builder.IsDone||builder.Error!=0)
-                            throw new InvalidDataException($"Projected finite edge failed: {builder.Error}.");
-                        using var edge=builder.Shape;
+                        using var builder=new global::OCCT.BRepBuilderAPI_MakeEdge(curve,o.OriginalFirst,o.OriginalLast);
+                        if(!builder.IsDone()||builder.Error()!=global::OCCT.BRepBuilderAPI_EdgeError.BRepBuilderAPI_EdgeDone)
+                            throw new InvalidDataException($"Projected finite edge failed: {builder.Error()}.");
+                        using var edge=builder.Shape();
                         if(edge.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)throw new InvalidDataException("Projected curve did not construct an edge.");
                         edges.Add(NativeTopologyEditing.WithOrientation(edge,o.OriginalOrientation));
                     }

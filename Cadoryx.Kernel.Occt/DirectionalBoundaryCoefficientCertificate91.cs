@@ -1,9 +1,6 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
-using OcctSharp.CopiedCollections;
-using OcctSharp.DirectionalBoundaryWorkspaces;
-using OcctSharp.Values;
+using Cadoryx.NativeOcct.BoundaryProjection;
 
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
 
@@ -59,8 +56,8 @@ internal static class DirectionalBoundaryCoefficientCertificate91
     {
         var occurrence=owner.Occurrences[index];
         using var curve=owner.CopyCurve(index);
-        using var adaptor=new GeomAdaptorCurve(curve);
-        int kind=(int)adaptor.OcctGetType();
+        using var adaptor=new global::OCCT.GeomAdaptor_Curve(curve);
+        int kind=(int)adaptor.GetType_();
         if(kind!=(int)occurrence.ProjectedCurveType)
             throw new InvalidDataException("Actual projected curve dispatch changed from the original occurrence contract.");
         if(kind==6)
@@ -70,14 +67,11 @@ internal static class DirectionalBoundaryCoefficientCertificate91
             int degree=spline.Degree(),count=spline.NbPoles(),knotCount=spline.NbKnots();
             if(spline.IsPeriodic()||degree is <1 or >25||count<degree+1||count>4096||knotCount<2||knotCount>8192)
                 throw new InvalidDataException("Complete projected finite BSpline basis is unavailable or exceeds its proof budget.");
-            var nativePoles=GeomBSplineCurveCollections.Poles(spline);
-            if(nativePoles.Lower!=1||nativePoles.Count!=count)
-                throw new InvalidDataException("Projected pole collection bounds differ from the actual complete basis.");
             var poles=new BoundaryPole3[count];
             for(int i=0;i<count;i++)
             {
-                var p=nativePoles[i+1];
-                poles[i]=new(p.X,p.Y,p.Z,spline.Weight(i+1));
+                using var p=spline.Pole(i+1);
+                poles[i]=new(p.X(),p.Y(),p.Z(),spline.Weight(i+1));
             }
             var knots=new List<double>();
             double previous=double.NegativeInfinity;
@@ -98,13 +92,10 @@ internal static class DirectionalBoundaryCoefficientCertificate91
         int bezierDegree=bezier.Degree(),bezierCount=bezier.NbPoles();
         if(bezierDegree is <1 or >25||bezierCount!=bezierDegree+1)
             throw new InvalidDataException("Projected complete Bezier basis is invalid.");
-        var copiedPoles=GeomBezierCurveCollections.Poles(bezier);
-        if(copiedPoles.Lower!=1||copiedPoles.Count!=bezierCount)
-            throw new InvalidDataException("Projected Bezier pole collection is incomplete.");
         var bezierPoles=new BoundaryPole3[bezierCount];
         for(int i=0;i<bezierCount;i++)
         {
-            var p=copiedPoles[i+1];bezierPoles[i]=new(p.X,p.Y,p.Z,bezier.Weight(i+1));
+            using var p=bezier.Pole(i+1);bezierPoles[i]=new(p.X(),p.Y(),p.Z(),bezier.Weight(i+1));
         }
         return new(bezierDegree,[..Enumerable.Repeat(0d,bezierDegree+1),..Enumerable.Repeat(1d,bezierDegree+1)],Array.AsReadOnly(bezierPoles));
     }

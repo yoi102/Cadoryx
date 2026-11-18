@@ -2,164 +2,10 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
-      "OcctSharp": {
-        "type": "Direct",
-        "requested": "[8.0.1-preview.109.native-construction-retirement.2, 8.0.1-preview.109.native-construction-retirement.2]",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "ZMQ6z7TDqmnBxi9qQAmvmGLlg/+KVJVnRz3dGNfWUE9ofiJzvR3aUhpOie7vPFiANCKWlglby1pSTa3kYr++Lg==",
-        "dependencies": {
-          "OcctSharp.DataExchange": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Documents": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Draw": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Geometry": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.IVtk": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Mesh": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.MeshData": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Modeling": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Visualization": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Xde": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.DataExchange": {
+      "OCCT.CSharp.Wrapper": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "yh2oKoRAoOihUzK9H4HO3JcVuZfft8c4j1Ny9Eexn6KGBcugj5QRFrXCFrujMbHG1L1pupS44p6nQWfxj2LQHQ==",
-        "dependencies": {
-          "OcctSharp.Documents": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Geometry": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Mesh": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.MeshData": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Modeling": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Visualization": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Documents": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "kgqPrjjGfIVIL9sPCLM+OcnlXNMOPo3hdxtb5MMDGg2FvK3Sp2sPqr5YTbWSrXcQvX2Ja3ek0VkZVDN3rQv4Ow==",
-        "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Geometry": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.MeshData": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Modeling": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Draw": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "+D/iH8t/x4AFO97pDxRoLTIuGGfUB12iLJLhDHM0xfR59hhDAwq9z6Y6hL9hxH8cwZe7oDTfxc6V8BiW3VOSXg==",
-        "dependencies": {
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Visualization": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Xde": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Foundation": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "gK+/+m11VkPgFn5ZN++uXAWfDwC7qUxJ63GU1to4jNIw1UQ8Ez8PXKSe+mYjgIb3+lERBNzCujMtkXI1fiywtg==",
-        "dependencies": {
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Geometry": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "XgQHpSTPSlBP51/bWktAKfY9NtIx3H4exk3vmoeAk8Tztit7uigMZML42DQdoVxcIz9hjw5XX5zjBu+9W6z+JQ==",
-        "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.IVtk": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "r+0KFbTiRcLLHNQto3+RL32PEk7QF3oJV2ndFPCljrTDSs+g1fSYsVRpKnGOxYFwHMISP3kkSvFHzB/FB1pFPQ==",
-        "dependencies": {
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Visualization": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Mesh": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "nn+MmszaZiAV4W84mbuVvN80qFFTgRsze/09ybNpHAAbfjxKp9rdRT+U9EsRjDjdvpicMfNyH1X3eQ1S9N85Aw==",
-        "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Geometry": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.MeshData": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Modeling": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.MeshData": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "ubgyKjFfl0eC6JKGlVzMbyiesmyZxXqu60wpqJ33wfuKJRiQXP3ikp6x17oB/evYFhsBuM4h8qhsgOvjV7lsgw==",
-        "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Geometry": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Modeling": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "c4KZu5ZunNJg59ux6rCDE+Dpo9cA9vgaH8tD9vmfNfO6DeiyCedW8TTT9GgzgUI2633IzqzvYTMsJKDhA8rb0w==",
-        "dependencies": {
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Geometry": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.MeshData": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Native.win-x64": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "Ua2gwrxhX678uXiumMkaQKk1mHyHnlGiRGDk1+u1yfEV+9sEH14a5PmPyWhJlU3Vem185wYc++o5e8PjsZOrjg=="
-      },
-      "OcctSharp.Runtime": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "B2rIwn+O+7gCgz2Je3v8XkLnhhk5J0WSRVj42Oq/akccfhvqCXNB04JKE0YnK/RB7qwsRGQlpkLOakPH0VC/hw==",
-        "dependencies": {
-          "OcctSharp.Native.win-x64": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Visualization": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "aRMHHQZr/K8UJAiK3fOT/tqMtpJL/b21SoeFTwCY81fo+IFkCrMQc7rehxENYMxCtcLzTaK5rHcRW7jb6eZMoA==",
-        "dependencies": {
-          "OcctSharp.Documents": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Geometry": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Mesh": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.MeshData": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Modeling": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
-      },
-      "OcctSharp.Xde": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.109.native-construction-retirement.2",
-        "contentHash": "rzK5UT4oH+zLwGArM6eZm27a36ydQwj78OiQD/fRDeQPi5ZSu7tcVJXxzwcYWKS7oscz+FcQiC8GU3Va9kBXCA==",
-        "dependencies": {
-          "OcctSharp.DataExchange": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Documents": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Foundation": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Geometry": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Mesh": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.MeshData": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Modeling": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Runtime": "[8.0.1-preview.109.native-construction-retirement.2]",
-          "OcctSharp.Visualization": "[8.0.1-preview.109.native-construction-retirement.2]"
-        }
+        "resolved": "8.0.1-preview.2",
+        "contentHash": "c8kgioFiahef1Y8W018U7I0EqzG0qZbhT7hIv+dPshdnUlluwOqd/WNgiHy4sRF/kuf6XmcU4Er2G0Bx6X1dEg=="
       },
       "cadoryx.db": {
         "type": "Project"
@@ -168,6 +14,12 @@
         "type": "Project",
         "dependencies": {
           "Cadoryx.Db": "[1.0.0, )"
+        }
+      },
+      "cadoryx.nativeocct": {
+        "type": "Project",
+        "dependencies": {
+          "OCCT.CSharp.Wrapper": "[8.0.1-preview.2, 8.0.1-preview.2]"
         }
       }
     }

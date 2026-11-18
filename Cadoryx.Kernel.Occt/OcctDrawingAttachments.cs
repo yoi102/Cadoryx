@@ -27,10 +27,10 @@ public sealed partial class OcctGeometryKernel : IDrawingTopologyResolver,IDrawi
             {
                 token.ThrowIfCancellationRequested();var index=entry.Selection.Index;
                 if(entry.Kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
-                {items.Add(new(index,entry.Kind.ToString(),null,"Select an original face or edge."));continue;}
-                try{items.Add(new(index,entry.Kind.ToString(),BuildDrawingAttachment(document.Id,path,part.Id,body.Id,body.Producer,body.Geometry,map,index,token),null));}
+                {items.Add(new(index,NativeTopology.KindName(entry.Kind),null,"Select an original face or edge."));continue;}
+                try{items.Add(new(index,NativeTopology.KindName(entry.Kind),BuildDrawingAttachment(document.Id,path,part.Id,body.Id,body.Producer,body.Geometry,map,index,token),null));}
                 catch(Exception e) when(e is CadValidationException or GeometryInspectionException || e.Data["OCCT.Native.StandardFailure"] is true)
-                {items.Add(new(index,entry.Kind.ToString(),null,e.Message));}
+                {items.Add(new(index,NativeTopology.KindName(entry.Kind),null,e.Message));}
             }
             return new DrawingTopologyPage(map.Topology.Count,items);
         },token).ConfigureAwait(false);

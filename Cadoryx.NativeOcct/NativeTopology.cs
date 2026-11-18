@@ -35,6 +35,15 @@ public static class NativeTopology
         public int FaceCount => NativeBrep.CountUnique(shape, TopAbs_ShapeEnum.TopAbs_FACE);
     }
 
+    /// <summary>Stable product name of a shape kind ("Face", "Edge", ...), as the original SDK reported it.</summary>
+    public static string KindName(TopAbs_ShapeEnum kind) => kind switch
+    {
+        TopAbs_ShapeEnum.TopAbs_COMPOUND => "Compound", TopAbs_ShapeEnum.TopAbs_COMPSOLID => "CompSolid",
+        TopAbs_ShapeEnum.TopAbs_SOLID => "Solid", TopAbs_ShapeEnum.TopAbs_SHELL => "Shell",
+        TopAbs_ShapeEnum.TopAbs_FACE => "Face", TopAbs_ShapeEnum.TopAbs_WIRE => "Wire",
+        TopAbs_ShapeEnum.TopAbs_EDGE => "Edge", TopAbs_ShapeEnum.TopAbs_VERTEX => "Vertex", _ => "Shape"
+    };
+
     /// <summary>Exact point of a vertex shape (BRep_Tool::Pnt).</summary>
     public static ModelPoint GetVertexPoint(this TopoDS_Shape vertex)
     {

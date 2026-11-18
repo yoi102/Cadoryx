@@ -186,24 +186,18 @@ public sealed partial class XdeDocument
             using var label = labels.Value(index);
             if (!XCAFDoc_ShapeTool.IsSimpleShape(label) || XCAFDoc_ShapeTool.IsReference(label)) continue;
             using var original = XCAFDoc_ShapeTool.GetShape(label);
-            // The original converted only line-basis extrusion faces with a NewSurface override;
-            // this wrapper has no director for that virtual (reference output parameters), so all
-            // extrusion surfaces of the part are converted. Edge pcurves are tied to the face surface,
-            // so this must go through BRepTools_Modifier. Where converting a curved basis damages its
-            // seam, the validity, face-count and area checks below reject the export instead.
-            using var conversion = new ShapeCustom_ConvertToBSpline();
-            conversion.SetExtrusionMode(true);
-            conversion.SetRevolutionMode(false);
-            conversion.SetOffsetMode(false);
-            conversion.SetPlaneMode(false);
-            using var modifier = new BRepTools_Modifier(false);
-            modifier.Init(original);
-            modifier.Perform(conversion);
-            if (!modifier.IsDone()) throw new IOException("IGES extrusion conversion failed.");
-            var result = modifier.ModifiedShape(original);
+            if (!HasLineExtrusionFace(original)) continue;
+            // The original converted exactly the line-basis extrusion faces with a NewSurface override.
+            // Here a private deep copy is converted in place: a line-basis extrusion is affinely
+            // parameterized, so its trimmed B-spline conversion keeps (u, v) and every pcurve stays
+            // valid. Curved-basis extrusions (which IGES writes natively) are left untouched.
+            using var copier = new BRepBuilderAPI_Copy(original, true, false);
+            if (!copier.IsDone()) throw new IOException("IGES extrusion conversion could not copy the part.");
+            var result = copier.Shape();
             using var converted = result;
+            ConvertLineExtrusionFaces(result);
             if (result.IsNull() || !NativeBrep.IsValid(result))
-                throw new IOException("IGES extrusion conversion produced invalid topology (a curved extrusion basis could not be converted without the selective NewSurface override).");
+                throw new IOException("IGES extrusion conversion produced invalid topology.");
             using var beforeFaces = new TopTools_IndexedMapOfShape();
             using var afterFaces = new TopTools_IndexedMapOfShape();
             using var resultShapes = new TopTools_IndexedMapOfShape();
@@ -228,7 +222,7 @@ public sealed partial class XdeDocument
                 {
                     var subLabel = subshapes.Value(sub);
                     using var before = XCAFDoc_ShapeTool.GetShape(subLabel);
-                    var after = modifier.ModifiedShape(before);
+                    var after = copier.ModifiedShape(before);
                     if (after.IsNull() || before.ShapeType() != after.ShapeType() || !resultShapes.Contains(after) || used.Contains(after))
                     {
                         subLabel.Dispose(); after.Dispose();
@@ -358,6 +352,103 @@ public sealed partial class XdeDocument
                 }
             }
         return false;
+    }
+
+    private static bool IsLineExtrusion(TopoDS_Face face)
+    {
+        using var adaptor = new BRepAdaptor_Surface(face, true);
+        if (adaptor.GetType_() != GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion) return false;
+        using var basis = adaptor.BasisCurve();
+        return basis.GetType_() == GeomAbs_CurveType.GeomAbs_Line;
+    }
+
+    private static bool HasLineExtrusionFace(TopoDS_Shape shape)
+    {
+        using var explorer = new TopExp_Explorer(shape, TopAbs_ShapeEnum.TopAbs_FACE);
+        for (; explorer.More(); explorer.Next())
+        {
+            using var current = explorer.Current();
+            using var face = TKBRep.TopoDS_Face(current);
+            if (IsLineExtrusion(face)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Replaces every line-basis extrusion surface of <paramref name="shape"/> (a private copy) by its
+    /// parameter-preserving B-spline and re-keys the edge pcurves to the new surface.</summary>
+    private static void ConvertLineExtrusionFaces(TopoDS_Shape shape)
+    {
+        using var faces = new TopTools_IndexedMapOfShape();
+        TopExp.MapShapes(shape, TopAbs_ShapeEnum.TopAbs_FACE, faces);
+        using var builder = new BRep_Builder();
+        for (int index = 1; index <= faces.Extent(); index++)
+        {
+            using var key = faces.FindKey(index);
+            using var face = TKBRep.TopoDS_Face(key);
+            if (!IsLineExtrusion(face)) continue;
+            using var location = new TopLoc_Location();
+            using var surface = BRep_Tool.Surface(face, location);
+            double u1 = 0, u2 = 0, v1 = 0, v2 = 0;
+            BRepTools.UVBounds(face, ref u1, ref u2, ref v1, ref v2);
+            if (!(double.IsFinite(u1) && double.IsFinite(u2) && double.IsFinite(v1) && double.IsFinite(v2)) || u1 >= u2 || v1 >= v2)
+                throw new IOException("IGES extrusion conversion found a face without finite parameter bounds.");
+            double du = (u2 - u1) * 0.05, dv = (v2 - v1) * 0.05;
+            using var trimmed = new Geom_RectangularTrimmedSurface(surface, u1 - du, u2 + du, v1 - dv, v2 + dv);
+            using var bspline = GeomConvert.SurfaceToBSplineSurface(trimmed);
+            // the pcurves are reused unchanged: prove the conversion kept the parameterization
+            double scale = 1.0;
+            for (int i = 0; i <= 2; i++)
+                for (int j = 0; j <= 2; j++)
+                {
+                    double u = u1 + (u2 - u1) * i / 2, v = v1 + (v2 - v1) * j / 2;
+                    using var a = surface.Value(u, v);
+                    using var b = bspline.Value(u, v);
+                    scale = Math.Max(scale, Math.Abs(a.X()) + Math.Abs(a.Y()) + Math.Abs(a.Z()));
+                    if (a.Distance(b) > 1e-9 * scale + 1e-12)
+                        throw new IOException("IGES extrusion conversion changed the surface parameterization.");
+                }
+            var curves = new List<(TopoDS_Edge Edge, Geom2d_Curve First, Geom2d_Curve? Second, double Start, double End)>();
+            try
+            {
+                using var edges = new TopTools_IndexedMapOfShape();
+                TopExp.MapShapes(face, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
+                for (int e = 1; e <= edges.Extent(); e++)
+                {
+                    using var edgeKey = edges.FindKey(e);
+                    var edge = TKBRep.TopoDS_Edge(edgeKey);
+                    double first = 0, last = 0;
+                    Geom2d_Curve? second = null;
+                    var pcurve = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
+                    if (pcurve.IsNull())
+                    {
+                        pcurve?.Dispose(); edge.Dispose();
+                        throw new IOException("IGES extrusion conversion found an edge without a pcurve.");
+                    }
+                    if (BRep_Tool.IsClosed(edge, face))
+                    {
+                        using var reversedShape = edge.Reversed();
+                        using var reversed = TKBRep.TopoDS_Edge(reversedShape);
+                        double f2 = 0, l2 = 0;
+                        second = BRep_Tool.CurveOnSurface(reversed, face, ref f2, ref l2);
+                        if (edge.Orientation() == TopAbs_Orientation.TopAbs_REVERSED) (pcurve, second) = (second, pcurve);
+                    }
+                    curves.Add((edge, pcurve, second, first, last));
+                }
+                builder.UpdateFace(face, bspline, location, BRep_Tool.Tolerance(face));
+                foreach (var (edge, pcurve, second, first, last) in curves)
+                {
+                    double tolerance = BRep_Tool.Tolerance(edge);
+                    if (second is null) builder.UpdateEdge(edge, pcurve, face, tolerance);
+                    else builder.UpdateEdge(edge, pcurve, second, face, tolerance);
+                    builder.Range(edge, face, first, last);
+                    builder.UpdateEdge(edge, (Geom2d_Curve?)null, surface, location, tolerance);
+                }
+            }
+            finally
+            {
+                foreach (var (edge, pcurve, second, _, _) in curves) { edge.Dispose(); pcurve.Dispose(); second?.Dispose(); }
+            }
+        }
     }
 
     private (bool Line, bool Other) ExtrusionSurfaceKinds()

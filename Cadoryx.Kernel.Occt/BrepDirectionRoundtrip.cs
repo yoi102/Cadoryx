@@ -45,9 +45,10 @@ public static class BrepDirectionRoundtrip
                         Math.Abs(u-v)>AxisRoundoff/2*Math.Max(1,Math.Max(Math.Abs(u),Math.Abs(v))))return false;
                 continue;
             }
-            // Circle/ellipse axes are three unit vectors after an exact origin.
+            // Line direction / circle and ellipse axes are unit vectors after an exact origin.
             // Only single-line analytic records with an exact arity are supported.
-            bool axes=record&&section=="Curves"&&((x[0]=="2"&&x.Length==14)||(x[0]=="3"&&x.Length==15))||
+            // A 3D line record is an exact origin and one unit direction (OCCT 8.0.1 renormalizes it on read).
+            bool axes=record&&section=="Curves"&&((x[0]=="1"&&x.Length==7)||(x[0]=="2"&&x.Length==14)||(x[0]=="3"&&x.Length==15))||
                 record&&section=="Surfaces"&&((x[0]=="1"&&x.Length==13)||(x[0]=="2"&&x.Length==14));
             if(!axes)return false;
             for(int column=0;column<x.Length;column++)
@@ -56,7 +57,7 @@ public static class BrepDirectionRoundtrip
                 if(column is <4 or >12||!Number(x[column],out double u)||!Number(y[column],out double v)||
                     Math.Abs(u)>1+AxisRoundoff||Math.Abs(v)>1+AxisRoundoff||Math.Abs(u-v)>AxisRoundoff)return false;
             }
-            for(int start=4;start<=10;start+=3)
+            for(int start=4;start<=Math.Min(10,x.Length-3);start+=3)
             {
                 double n=0,m=0;
                 for(int j=start;j<start+3;j++)

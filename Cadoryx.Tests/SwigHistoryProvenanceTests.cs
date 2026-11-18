@@ -57,13 +57,13 @@ public sealed class SwigHistoryProvenanceTests
         var rows = ImmutableArray.Create(
             new TopologyHistoryEntry(0, HistoryShapeKind.Edge, TopologyEvolution.Modified, 0, HistoryShapeKind.Edge, CopyId: copyId),
             new TopologyHistoryEntry(1, HistoryShapeKind.Edge, TopologyEvolution.Unchanged, 1, HistoryShapeKind.Edge, CopyId: copyId));
-        var history = new TopologyHistory(GeometryRevisionId.New(), new AssetId(new string('A', 64)),
-            GeometryRevisionId.New(), new AssetId(new string('B', 64)), adapter,
+        var history = new TopologyHistory(GeometryRevisionId.New(), new AssetId(new string('a', 64)),
+            GeometryRevisionId.New(), new AssetId(new string('b', 64)), adapter,
             new string('C', 64), new string('D', 64), 2, 2, rows, schema);
         if (schema == 2)
             history = history with
             {
-                AdditionalSources = [new(GeometryRevisionId.New(), new AssetId(new string('E', 64)), new string('F', 64), 2)],
+                AdditionalSources = [new(GeometryRevisionId.New(), new AssetId(new string('e', 64)), new string('F', 64), 2)],
                 Entries = history.Entries.Add(new(0, HistoryShapeKind.Edge, TopologyEvolution.Unmapped, null, null, SourceArgument: 1))
             };
         return history;

@@ -4,6 +4,48 @@
 `C:\Users\yoiri\source\OCCT.CSharp.Wrapper` 的 SWIG 接口（2026-11-17 起；此前各批写的是 repos 下旧包装器的接口）；
 **先完成全部源码迁移，再集中还原、编译和检验**。原 A–F 回归不再是当前执行目标。
 
+## 2026-11-18（续）Windows原生构建与剩余失败项
+
+**Windows/MSVC原生构建**（VS 18 Enterprise、MSVC 14.52、OCCT 8.0.1 vc14官方二进制、SWIG 4.5.1）：
+输出全部在`G:\proCache\Cadoryx\occt-csharp-wrapper\build-801p2`。首次构建266/270、21项失败，修复后52个工具包全部编译链接通过：
+- 官方DLL未导出的符号（无`Standard_EXPORT`或仅在.cxx定义）：`generator/auto_ignores_msvc_win32.json`，只在`_WIN32`下生效
+  （ChFi3d_*/ChFiKPart_*、ExprIntrp解析器、OSD_WNT安全函数、Resource_*编码、ShapePersistent_BRep/StdPersistent内部类、
+  OpenGl_ShaderGrid等）；内联方法调用未导出私有成员的（`BRepMesh_Delaun::FreeEdges/Frontier/InternalEdges/ProcessConstraints`、
+  `BRepMesh_EdgeDiscret/FaceChecker/ModelHealer::operator()`等）一并忽略。
+- MSVC编译错误：`BRepGraph::EditorView::*Ops::Mut*`按值返回不可复制的`BRepGraph_MutGuard`（C2280）、
+  `Image_AlienPixMap::GetPalette`（有FreeImage时不存在）、`Message_LazyProgressScope`析构（受保护operator delete）忽略；
+  `Font_BRepFont.hxx`/`Font_BRepTextBuilder.hxx`是StdPrs_*的弃用typedef，包含后引入未导出的默认构造闭包，排除。
+- 官方OCCT以`HAVE_RAPIDJSON`构建，glTF头需要rapidjson：头文件放在`G:\proCache\Cadoryx\third-party\rapidjson-1.1.0`。
+- `TKOpenGlTest`/`TKD3DHostTest`依赖Draw（`Draw_Interpretor`），前提改为`TCL`，未开Draw时不再生成。
+- `OCCT.CSharp.Wrapper 8.0.1-preview.2`（net10.0，含52个`OCCTWrap_*.dll`）打包到`G:\proCache\Cadoryx\persistent\occt-csharp-wrapper\feed`；
+  Windows还原使用`G:\proCache\Cadoryx\persistent\nuget-packages-swig801`与隔离SDK `toolchains\dotnet10-401`，
+  `--force-evaluate`后各`packages.lock.json`更新为该包的Windows内容哈希。
+- 脚本：`.local\win\go.cmd`→`go.ps1`（`stage.txt`=all/wrapper/pack/build/test，可选`filter.txt`），日志/TRX在
+  `G:\proCache\Cadoryx\runs\swig801-win-001`。`Cadoryx.slnx`（含WPF）在Windows 0错误。
+
+**Windows全量测试**（`G:\proCache\Cadoryx\runs\swig801-win-001`）：
+- 第一轮（旧源码、靠PATH找原生库）：7510通过 / 93失败 / 1跳过。失败为FromSurface 48、表达式导出24、IGES 3，
+  以及18项隔离worker（`IsolatedDrawing/MetricThread/Serialized*`）：worker按设计把PATH重置为系统目录，
+  而包里的原生库放在非RID的`runtimes/native`，不会复制到输出，于是`TKernelPINVOKE`初始化失败。
+- 包装器csproj改为`runtimes/<rid>/native`，并可用`-p:OCCTWrapRuntimeDir`把OCCT 8.0.1与第三方运行库（84个DLL，不含VTK/Tcl/Qt）
+  一并打进包，应用与worker都在本地目录找到原生库（测试不再修改PATH）。
+- 第二轮（本节全部修复）：**7582通过 / 24失败 / 1跳过**，耗时1.2小时。24项全是`SketchRegionSingleLoopMixedNativeTests`
+  的表达式导出“no proven exact circle/line exchange representation”（Linux同样失败，配方层C#逻辑，非OCCT问题，未改）。
+- WPF：`.local\win\wpf.cmd`启动`Cadoryx.wpf.exe`，OCCT 8.0.1视图正常显示网格/ViewCube，交互创建长方体并着色显示。
+
+**剩余失败项修复**（Linux验证）：
+- FromSurface有限拉伸：把D8原生`DirectionalBoundaryProjections`移植为C#
+  （`Cadoryx.NativeOcct/DirectionalBoundaryProjections*.cs`，命名空间`Cadoryx.NativeOcct.BoundaryProjection`）：
+  原始面/边/表示/曲线/pcurve的全部类型与预算守卫、外环+WireExplorer多重集、`ProjLib_ProjectOnPlane`保参投影与逐极点误差、
+  上下文闭包账本（路径/别名/表示/位置/datum）及投影前后不变检查、原始局部系数（schema 2）、直线的精确一次B样条投影。
+  原生实现另把整张面图复制后与原图对比；移植版发布的每条曲线都是原几何的独立`Copy()`，不使用复制面图，故无对应比较。
+  7个`Kernel.Occt`文件重新编译，`OcctFiniteSurfaceExtrusion`恢复FromSurface分支：`FiniteSurfaceFromProductTests` **48/48通过**。
+- IGES：改为只转换直线基线的拉伸面——在私有深拷贝上以保参数的修剪B样条替换曲面（逐点验证参数化不变）并把pcurve
+  重新挂到新曲面，圆弧基线拉伸面保持原样（IGES原生可写）；原3项拒绝现通过。
+- 圆周阵列`include=True`：OCCT 8.0.1在BRep读回时重新归一化3D直线方向，末位不同；`BrepDirectionRoundtrip`把直线方向
+  纳入与圆/平面轴相同的单位向量舍入界（原点等仍须逐位相等），并加测试。
+- 来源历史测试改用小写资产ID；`TopAbs_ShapeEnum`文本改为原来的`Face/Edge/...`（`NativeTopology.KindName`）。
+
 ## 2026-11-18 改用OCCT 8.0.1版包装器（8.0.1-preview.2）并在Linux运行检验
 
 用户把`C:\Users\yoiri\source\OCCT.CSharp.Wrapper`换成封装OCCT **8.0.1**（标签`V8_0_1`）的`8.0.1-preview.1`。

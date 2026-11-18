@@ -24,11 +24,11 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
             {
                 token.ThrowIfCancellationRequested();var index=entry.Selection.Index;
                 if(entry.Kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
-                {items.Add(new(index,entry.Kind.ToString(),null,null,"Only original faces and edges support analytic datums."));continue;}
+                {items.Add(new(index,NativeTopology.KindName(entry.Kind),null,null,"Only original faces and edges support analytic datums."));continue;}
                 var selected=new ExactTopologySelection(document.Id,id,revision,feature.Result.AssetId,map.Fingerprint,index,
                     entry.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?HistoryShapeKind.Face:HistoryShapeKind.Edge,HistoryAdapterVersion);
-                try{items.Add(new(index,entry.Kind.ToString(),selected,ExtractDatumGeometry(selected,feature.Result,map,token),null));}
-                catch(CadValidationException error){items.Add(new(index,entry.Kind.ToString(),selected,null,error.Message));}
+                try{items.Add(new(index,NativeTopology.KindName(entry.Kind),selected,ExtractDatumGeometry(selected,feature.Result,map,token),null));}
+                catch(CadValidationException error){items.Add(new(index,NativeTopology.KindName(entry.Kind),selected,null,error.Message));}
             }
             return new DatumSourcePage(map.Topology.Count,items);
         },token).ConfigureAwait(false);
