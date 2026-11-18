@@ -33,23 +33,6 @@
   的表达式导出“no proven exact circle/line exchange representation”（Linux同样失败，配方层C#逻辑，非OCCT问题，未改）。
 - WPF：`.local\win\wpf.cmd`启动`Cadoryx.wpf.exe`，OCCT 8.0.1视图正常显示网格/ViewCube，交互创建长方体并着色显示。
 
-**样条偏移轮廓STEP导出**（用户确认放开STEP）：
-- `XdeDocument.WriteStep`遇到精确偏移曲线时原来直接抛“pending exact XDE write scope”。现按原OcctSharp_ExactStepXdeWriteScope实现：
-  完整文档迁入私有application→存为BinXCAF→重读得到独立TShape（`XdeTreeCopy`的属性/树链接/几何独立检查），
-  先`BRepBuilderAPI_Copy`保留精确几何，再给私有形状做transfer skeleton，`SetShapeProcessFlags(ShapeProcess_OperationsFlagsFactory.None())`
-  关闭全部shape process后传输，最后`ExactStepOffsets.CompleteTransferred`把`OFFSET_CURVE_3D`写回。作者文档不变。
-- 表达式导出：STEP目标下非圆/直线的偏移表达式不再拒绝，前提是存储的生成BRep确实带原生偏移曲线
-  （`NativeShapeExchange.HasExactOffsetCurves`），并记录`EXPORT.EXPRESSION_EXACT_OFFSET_STEP`；IGES仍拒绝（`EXPORT.EXPRESSION_UNREPRESENTABLE`），
-  测试加了`OFFSET_CURVE_3D`存在与IGES拒绝的断言。
-- 修正两处包装器用法缺陷：`StepRepr_Representation.get_type_descriptor()`在SWIG下只有`Standard_Transient`的静态版本
-  （返回Transient类型，`TypedSharings`会匹配任何实体），改为取实例的`DynamicType()`；
-  `FindAttribute`取得的属性代理（TNaming_NamedShape/TDataStd_*）未及时释放，文档关闭后由终结器释放最后引用，
-  `~TNaming_NamedShape`在析构中抛`Standard_NullObject`导致进程terminate——全部改为`using`。
-- `STEPControl_Writer::SetShapeProcessFlags`写在控制器共享的ActorWrite上（进程级）：精确传输关闭shape process后不恢复，
-  之后同进程的普通STEP导出也没有SplitCommonVertex/DirectFaces（Windows上`HoleTests`回读体积为0）。
-  现所有STEP传输共用`ExactStepOffsets.TransferGate`锁，精确传输结束后恢复原默认标志。
-- Linux：`SketchRegionSingleLoopMixedNativeTests` 42/42通过。
-
 **剩余失败项修复**（Linux验证）：
 - FromSurface有限拉伸：把D8原生`DirectionalBoundaryProjections`移植为C#
   （`Cadoryx.NativeOcct/DirectionalBoundaryProjections*.cs`，命名空间`Cadoryx.NativeOcct.BoundaryProjection`）：

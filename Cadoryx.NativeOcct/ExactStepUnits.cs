@@ -77,10 +77,7 @@ internal static class ExactStepUnits
         Standard_Transient entity, double cascadeUnit)
     {
         var result = new List<RepresentationContext>();
-        // SWIG exposes get_type_descriptor() only on Standard_Transient (it would return the
-        // Standard_Transient type and match every sharing); take the exact type from an instance.
-        using var probe = new StepRepr_Representation();
-        using var type = probe.DynamicType();
+        using var type = StepRepr_Representation.get_type_descriptor();
         using var representations = graph.TypedSharings(entity, type);
         try
         {

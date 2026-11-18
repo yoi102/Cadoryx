@@ -68,18 +68,20 @@ internal static partial class ExactStepOffsets
 
     internal readonly struct ShapeProcessDisabled : IDisposable
     {
-        private readonly Action<SWIGTYPE_p_std__bitsetT_ShapeProcess__Operation__Last_1_t> set;
-        public ShapeProcessDisabled(Action<SWIGTYPE_p_std__bitsetT_ShapeProcess__Operation__Last_1_t> set)
+        private readonly Action<ShapeProcess_OperationsFlags> set;
+        public ShapeProcessDisabled(Action<ShapeProcess_OperationsFlags> set)
         {
             if (!Monitor.IsEntered(TransferGate)) throw new InvalidOperationException("Exact STEP transfer requires the shared transfer gate.");
             this.set = set;
-            set(ShapeProcess_OperationsFlagsFactory.None());
+            using var none = new ShapeProcess_OperationsFlags();
+            set(none);
         }
         public void Dispose()
         {
-            var none = ShapeProcess_OperationsFlagsFactory.None();
-            var split = ShapeProcess_OperationsFlagsFactory.With(none, ShapeProcess.Operation.SplitCommonVertex, true);
-            set(ShapeProcess_OperationsFlagsFactory.With(split, ShapeProcess.Operation.DirectFaces, true));
+            using var defaults = new ShapeProcess_OperationsFlags();
+            defaults.set((ulong)ShapeProcess.Operation.SplitCommonVertex).Dispose();
+            defaults.set((ulong)ShapeProcess.Operation.DirectFaces).Dispose();
+            set(defaults);
         }
     }
 
@@ -106,9 +108,8 @@ internal static partial class ExactStepOffsets
         using var copied = privateCopy.Shape();
         if (!privateCopy.IsDone() || copied.IsNull()) throw new GeometryInspectionException("Exact STEP private geometry copy failed.");
         PrepareTransferSkeleton(copied);
-        // Original: writer.SetShapeProcessFlags(ShapeProcess::OperationsFlags{}) disables every
-        // shape-process operation for this transfer. The std::bitset flag type has no SWIG
-        // contract yet (docs/SWIG_MIGRATION.md, wrapper gap list); never transfer with the lossy pass.
+        // writer.SetShapeProcessFlags(ShapeProcess::OperationsFlags{}) disables every
+        // shape-process operation for this transfer; never transfer with the lossy pass.
         using (new ShapeProcessDisabled(writer.SetShapeProcessFlags))
             if (writer.Transfer(copied, STEPControl_StepModelType.STEPControl_AsIs) != IFSelect_ReturnStatus.IFSelect_RetDone)
                 throw new GeometryInspectionException("Exact STEP private transfer failed.");
