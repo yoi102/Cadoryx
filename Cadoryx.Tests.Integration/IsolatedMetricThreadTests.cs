@@ -13,6 +13,7 @@ using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Features;
 using Cadoryx.NativeOcct.Topology;
+using Cadoryx.Kernel.Occt.Workers;
 
 namespace Cadoryx.Tests;
 

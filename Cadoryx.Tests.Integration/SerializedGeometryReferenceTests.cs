@@ -19,6 +19,7 @@ using Cadoryx.Db.Features;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
+using Cadoryx.Kernel.Occt.Workers;
 
 namespace Cadoryx.Tests;
 

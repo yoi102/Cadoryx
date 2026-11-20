@@ -6,9 +6,9 @@ internal static class Program
     public static int Main(string[] args)
     {
         if(args is ["--native-drawing-worker",var drawingDirectory])
-            return Cadoryx.Kernel.Occt.IsolatedDrawingExecutor.RunWorkerAsync(drawingDirectory).GetAwaiter().GetResult();
+            return Cadoryx.Kernel.Occt.Workers.IsolatedDrawingExecutor.RunWorkerAsync(drawingDirectory).GetAwaiter().GetResult();
         if(args is ["--native-thread-worker",var threadDirectory])
-            return Cadoryx.Kernel.Occt.IsolatedMetricThreadExecutor.RunWorkerAsync(threadDirectory).GetAwaiter().GetResult();
+            return Cadoryx.Kernel.Occt.Workers.IsolatedMetricThreadExecutor.RunWorkerAsync(threadDirectory).GetAwaiter().GetResult();
         if (args is ["--import-worker", var source, var directory])
             return Services.IO.IsolatedExchangeImporter.RunWorkerAsync(source, directory).GetAwaiter().GetResult();
         var app = new App();app.InitializeComponent();return app.Run();

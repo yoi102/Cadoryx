@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Cadoryx.Kernel.Occt;
+namespace Cadoryx.Kernel.Occt.Workers;
 
 internal static class NativeWorkerStartedMarker
 {

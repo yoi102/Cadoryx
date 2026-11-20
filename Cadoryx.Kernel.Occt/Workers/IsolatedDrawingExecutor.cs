@@ -6,7 +6,7 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Drawings;
 using Cadoryx.Db.Drawings;
 
-namespace Cadoryx.Kernel.Occt;
+namespace Cadoryx.Kernel.Occt.Workers;
 
 /// <summary>Retains exact HLR/section algorithms with an independently owned native lifetime.</summary>
 public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor

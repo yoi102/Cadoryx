@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace Cadoryx.Kernel.Occt;
+namespace Cadoryx.Kernel.Occt.Workers;
 
 /// <summary>Only this operation's native worker belongs to the kill-on-close job.</summary>
 internal sealed class MetricThreadWorkerJob:IDisposable

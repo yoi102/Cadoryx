@@ -1,6 +1,7 @@
 using System.Globalization;
 using Cadoryx.Kernel.Occt;
 using Xunit;
+using Cadoryx.Kernel.Occt.Workers;
 
 namespace Cadoryx.Tests;
 

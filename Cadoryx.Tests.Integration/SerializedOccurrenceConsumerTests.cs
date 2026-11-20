@@ -23,6 +23,7 @@ using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
+using Cadoryx.Kernel.Occt.Workers;
 
 namespace Cadoryx.Tests;
 

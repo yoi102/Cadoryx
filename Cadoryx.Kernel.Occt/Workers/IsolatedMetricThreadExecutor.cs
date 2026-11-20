@@ -9,7 +9,7 @@ using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 
-namespace Cadoryx.Kernel.Occt;
+namespace Cadoryx.Kernel.Occt.Workers;
 
 /// <summary>Bounded native work with owned process lifetime and hash-checked asset transfer.</summary>
 public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor

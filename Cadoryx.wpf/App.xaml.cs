@@ -206,8 +206,8 @@ public partial class App : Application
                 :new Cadoryx.Kernel.Abstractions.Assets.DiskAssetStore(Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Cadoryx","AssetCache")));
         services.AddSingleton<Cadoryx.Kernel.Abstractions.IGeometryKernel>(_=>new Cadoryx.Kernel.Occt.OcctGeometryKernel(
-            new Cadoryx.Kernel.Occt.IsolatedMetricThreadExecutor(Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe")),
-            new Cadoryx.Kernel.Occt.IsolatedDrawingExecutor(Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe")),
+            new Cadoryx.Kernel.Occt.Workers.IsolatedMetricThreadExecutor(Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe")),
+            new Cadoryx.Kernel.Occt.Workers.IsolatedDrawingExecutor(Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe")),
             Cadoryx.Kernel.Abstractions.GuidedDocumentEvidencePolicy.PreferCurrentOccurrences));
         services.AddSingleton<Cadoryx.Kernel.Abstractions.IDocumentStorage>(p=>new Cadoryx.IO.CadDocumentStorage(deferGeometryAssets:true,
             datumResolver:(Cadoryx.Kernel.Abstractions.IDatumGeometryResolver)p.GetRequiredService<Cadoryx.Kernel.Abstractions.IGeometryKernel>()));
