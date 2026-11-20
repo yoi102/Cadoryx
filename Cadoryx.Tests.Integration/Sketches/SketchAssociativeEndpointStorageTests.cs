@@ -16,7 +16,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -27,10 +26,10 @@ public sealed class SketchAssociativeEndpointStorageTests
     [Theory][MemberData(nameof(Contacts))]
     public async Task MainFileAttachesEndpointAuthorsAndG1G2RelationsAtomicallyAndKeepsAllIds(int kind,bool curvature,bool json)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var source=SketchAssociativeEndpointTests.Pair(kind,true,true,curvature,true) with{PartId=part};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var source=SketchAssociativeEndpointTests.Pair(kind,true,true,curvature,true) with{PartId=part};
         var result=await new ManagedSketchConstraintSolver().SolveAsync(source);Assert.True(result.Succeeded,result.Diagnostic);var sketch=result.Solution!;
         var snapshot=doc with{Sketches=doc.Sketches.Add(sketch.Id,sketch)};var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var file=files.PathFor("endpoints.cadoryx");
-        await storage.SaveAsync(snapshot,assets,file);var manifest=FormatEvolutionTests.Manifest(file);
+        await storage.SaveAsync(snapshot,assets,file);var manifest=CadoryxArchive.Manifest(file);
         Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
         Assert.Equal(4,manifest.Sections.Single(s=>s.Kind=="sketch-expressions").SchemaVersion);Assert.Equal(22,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
         if(json)SketchExpressionSectionTests.Rewrite(file,"sketch-expressions",_=>SketchExpressionSectionStorage.EncodeJson([sketch]),"json",3);
@@ -43,7 +42,7 @@ public sealed class SketchAssociativeEndpointStorageTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task RealPreviousContactTablesMigrateWithNoInventedEndpointIdentities(bool json)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var source=SketchExpressionContactTests.Pair(3,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.SolveBoth) with{PartId=part};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var source=SketchExpressionContactTests.Pair(3,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.SolveBoth) with{PartId=part};
         var result=await new ManagedSketchConstraintSolver().SolveAsync(source);Assert.True(result.Succeeded,result.Diagnostic);source=result.Solution!;
         var storage=new CadDocumentStorage();var assets=new MemoryAssetStore();var file=files.PathFor("previous.cadoryx");await storage.SaveAsync(doc with{Sketches=doc.Sketches.Add(source.Id,source)},assets,file);
         string baseline=SketchLegacyPointFixture.GeometryHash(file);
@@ -65,7 +64,7 @@ public sealed class SketchAssociativeEndpointStorageTests
     [Theory][MemberData(nameof(Invalid))]
     public async Task MalformedEndpointAndDisabledRelationshipAuthorsCannotPublishPartialState(string mutation,bool json)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var source=SketchAssociativeEndpointTests.Pair(3,false,false,true,true) with{PartId=part};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var source=SketchAssociativeEndpointTests.Pair(3,false,false,true,true) with{PartId=part};
         var storage=new CadDocumentStorage();var assets=new MemoryAssetStore();var file=files.PathFor("bad.cadoryx");await storage.SaveAsync(doc with{Sketches=doc.Sketches.Add(source.Id,source)},assets,file);
         SketchExpressionSectionTests.Rewrite(file,"sketch-expressions",bytes=>
         {
@@ -95,7 +94,7 @@ public sealed class SketchAssociativeEndpointStorageTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task LinkedCircleProfileParameterAndExactSolidRecomputeUndoSaveAndRecoverTogether(bool revolve)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Associated circle",RigidTransform3d.Identity));d.AddCircle(new(8,1),2,construction:true);

@@ -22,13 +22,12 @@ using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
 public sealed partial class DrawingAnnotationTests
 {
-    internal static void StripNewFieldsForLegacy(string path)=>FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+    internal static void StripNewFieldsForLegacy(string path)=>CadoryxArchive.RewriteSection(path,"drawings",bytes=>
     {
         var packed=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);
         return MessagePackSerializer.Serialize(packed with{Templates=null,Sheets=packed.Sheets.Select(s=>s with
@@ -202,8 +201,8 @@ public sealed partial class DrawingAnnotationTests
         await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutControlFrame(f.Sheet,new DrawingFeatureControlFrame(Guid.NewGuid(),f.View,await f.Reference(excluding:source.FullTopologyIndex),new(65,30),DrawingGeometricCharacteristic.Position,.1){Datums=[datum.Id]}));
         await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutBalloon(f.Sheet,new(Guid.NewGuid(),f.View,source,new(35,55),1)));
         var path=files.PathFor(mutation+".cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);
-        if(mutation=="old-schema")FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=5}:s).ToImmutableArray()});
-        else FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        if(mutation=="old-schema")CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=5}:s).ToImmutableArray()});
+        else CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
             var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);var s=book.Sheets[0];
             s=mutation switch{
@@ -219,7 +218,7 @@ public sealed partial class DrawingAnnotationTests
     [Fact] public async Task VersionFiveMigratesWithoutMovingOrRebuildingViewsAndEmptyNewFieldsAreRejectedInLegacyPayload()
     {
         await using var f=new Fixture();await f.Init();using var files=new TestFiles();var path=files.PathFor("legacy.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=5}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=5}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,f.Assets));
         StripNewFieldsForLegacy(path);using var loaded=await new CadDocumentStorage().LoadAsync(path,f.Assets);
         var old=DrawingPageLayout.Create(f.Session.Snapshot.DrawingSheets[f.Sheet],1,1);var next=DrawingPageLayout.Create(loaded.Snapshot.DrawingSheets[f.Sheet],1,1);

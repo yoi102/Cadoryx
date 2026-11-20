@@ -17,7 +17,7 @@ public sealed class SketchCommandTests
 {
     [Fact] public async Task SolveEditUndoRedoRemoveAndSavepointUseExactCommittedState()
     {
-        using var files=new TestFiles();var (initial,part)=Document();var assets=new MemoryAssetStore();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var solver=new ManagedSketchConstraintSolver();var sketch=SketchTestData.Rectangle(part);DocumentChangeSet? change=null;session.Changed+=(_,c)=>change=c;
         await session.ExecuteAsync(new UpsertSketchCommand(sketch,solver));var committed=session.Snapshot;Assert.Contains(sketch.Id,change!.ChangedSketches);
@@ -30,7 +30,7 @@ public sealed class SketchCommandTests
     }
     [Fact] public async Task FailedSolvePreservesStateHistoryAndSavepoint()
     {
-        using var files=new TestFiles();var (initial,part)=Document();var assets=new MemoryAssetStore();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());var solver=new ManagedSketchConstraintSolver();
         var sketch=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(sketch,solver));
         await session.SaveAsync(new CadDocumentStorage(),files.PathFor("saved.cadoryx"));var before=session.Snapshot;long generation=session.Generation;
@@ -42,7 +42,7 @@ public sealed class SketchCommandTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task LateOrCanceledSolveCannotPublish(bool cancel)
     {
-        var (initial,part)=Document();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());
         var solver=new GateSolver();using var source=new CancellationTokenSource();
         var pending=session.ExecuteAsync(new UpsertSketchCommand(SketchTestData.Rectangle(part),solver),source.Token);await solver.Started.Task;
         if(cancel)source.Cancel();else await session.ExecuteAsync(new EditDocumentCommand("rename",d=>d with{Name="Newer"}));
@@ -52,7 +52,7 @@ public sealed class SketchCommandTests
     }
     [Fact] public async Task SolverCannotChangeIdentityAndSketchCannotMoveToAnotherPartImplicitly()
     {
-        var (initial,part)=Document();var other=DefinitionId.New();initial=initial with{Definitions=initial.Definitions.Add(other,new PartDefinition(other,"Other",[],[]))};
+        var (initial,part)=TestDocuments.SinglePart();var other=DefinitionId.New();initial=initial with{Definitions=initial.Definitions.Add(other,new PartDefinition(other,"Other",[],[]))};
         await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());var sketch=SketchTestData.Rectangle(part);
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(sketch,new IdentityChangingSolver())));Assert.Same(initial,session.Snapshot);
         await session.ExecuteAsync(new UpsertSketchCommand(sketch,new ManagedSketchConstraintSolver()));var before=session.Snapshot;
@@ -61,7 +61,7 @@ public sealed class SketchCommandTests
     }
     [Fact] public async Task SolvedPolygonFeedsRealOcctInItsPartPlaneAsAnExplicitFrozenProfile()
     {
-        var (initial,part)=Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var sketch=SketchTestData.Rectangle(part) with{Plane=new(new(5,6,7),Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2))};
         await session.ExecuteAsync(new UpsertSketchCommand(sketch,new ManagedSketchConstraintSolver()));var solved=session.Snapshot.Sketches[sketch.Id];
         var profile=SketchProfileBuilder.Polygon(solved,solved.Lines.Select(l=>l.Id));
@@ -70,11 +70,6 @@ public sealed class SketchCommandTests
         await session.ExecuteAsync(new UpsertSketchCommand(Resize(solved,50),new ManagedSketchConstraintSolver()));
         // S1's bridge is a copied profile. S2 will add explicit live feature dependencies.
         Assert.Same(body.Geometry,session.Snapshot.Bodies[body.Id].Geometry);
-    }
-    internal static (DocumentSnapshot,DefinitionId) Document()
-    {
-        var d=DocumentSnapshot.Create("Sketch document");var part=DefinitionId.New();var root=(AssemblyDefinition)d.Definitions[d.RootAssemblyId];
-        return(d with{Definitions=d.Definitions.Add(part,new PartDefinition(part,"Part",[],[])).SetItem(root.Id,root with{Children=[new(ComponentSlotId.New(),part,"Part",RigidTransform3d.Identity)]})},part);
     }
     internal static CadSketch Resize(CadSketch sketch,double width)
     {

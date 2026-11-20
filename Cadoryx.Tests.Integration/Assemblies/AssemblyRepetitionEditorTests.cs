@@ -141,6 +141,7 @@ public sealed class AssemblyRepetitionEditorTests
         public OccurrencePath Source {get;private set;}=null!;
         public Fixture(){Session=new(DocumentSnapshot.Create("Array editor"),Assets,Kernel,new InlineSessionDispatcher());Document=new(Session,Kernel,new CadMessageLog());}
         public async Task Initialize(){await Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(4,3,2,RigidTransform3d.Identity),"Source"));Source=Session.Snapshot.EnumerateOccurrences().Single().Path;}
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

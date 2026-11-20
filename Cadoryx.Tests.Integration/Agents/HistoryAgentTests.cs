@@ -163,7 +163,8 @@ public sealed class HistoryAgentTests
         internal Task<string> CallResult(string action, object? fields = null) => Tools.ExecuteAsync(new("1", "cad_history", Arguments(action, fields).ToJsonString()), default);
         internal async Task<JsonElement> Call(string action, object? fields = null)
         { var result = await CallResult(action, fields); Assert.True(Success(result), result); using var parsed = JsonDocument.Parse(result); return parsed.RootElement.Clone(); }
-        public async ValueTask DisposeAsync() { Document.Detach(); await Session.DisposeAsync(); Assert.Equal(0, Assets.Count); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync() { leaks.BeginDispose(); Document.Detach(); await Session.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count)); }
     }
 
     private sealed class DelayedDispatcher : ISessionDispatcher

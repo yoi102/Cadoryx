@@ -11,7 +11,6 @@ using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -19,7 +18,7 @@ public sealed class SketchStorageTests
 {
     [Fact] public async Task EveryConstraintTypeAndConstructionFlagRoundtripsWithoutSolving()
     {
-        using var files=new TestFiles();var (doc,part)=SketchCommandTests.Document();var s=SketchTestData.Rectangle(part);
+        using var files=new TestFiles();var (doc,part)=TestDocuments.SinglePart();var s=SketchTestData.Rectangle(part);
         var p=s.Points;var l=s.Lines;var a=new SketchCircle(SketchEntityId.New(),p[0].Id,5,true);var b=new SketchCircle(SketchEntityId.New(),p[1].Id,7);
         s=s with{Points=p.SetItem(0,p[0] with{IsConstruction=true}),Circles=[a,b],Constraints=[
             ..s.Constraints,new CoincidentConstraint(SketchConstraintId.New(),p[0].Id,p[2].Id,false),new DistanceConstraint(SketchConstraintId.New(),p[0].Id,p[2].Id,12,false),
@@ -30,7 +29,7 @@ public sealed class SketchStorageTests
         await storage.SaveAsync(doc,assets,path);using(var loaded=await storage.LoadAsync(path,assets))
         {
             Assert.Equal(doc.Id,loaded.Snapshot.Id);Assert.Equal(doc.StateId,loaded.Snapshot.StateId);Equal(s,loaded.Snapshot.Sketches[s.Id]);
-            var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,manifest.Sections.Length);Assert.Contains("cadoryx.sketches.1",manifest.RequiredCapabilities);
+            var manifest=CadoryxArchive.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,manifest.Sections.Length);Assert.Contains("cadoryx.sketches.1",manifest.RequiredCapabilities);
             Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,manifest.Sections.Single(e=>e.Kind=="document").SchemaVersion);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["sketches"].Version,manifest.Sections.Single(e=>e.Kind=="sketches").SchemaVersion);
             Assert.Empty(loaded.Diagnostics);
         }
@@ -52,7 +51,7 @@ public sealed class SketchStorageTests
     [Theory][InlineData("future")][InlineData("missing")][InlineData("arguments")][InlineData("duplicate")][InlineData("owner")][InlineData("tail")]
     public async Task MalformedSketchSectionFailsAndSettingsRemainIndependent(string mutation)
     {
-        using var files=new TestFiles();var (doc,part)=SketchCommandTests.Document();var sketch=SketchTestData.Rectangle(part);doc=doc with{Sketches=doc.Sketches.Add(sketch.Id,sketch)};
+        using var files=new TestFiles();var (doc,part)=TestDocuments.SinglePart();var sketch=SketchTestData.Rectangle(part);doc=doc with{Sketches=doc.Sketches.Add(sketch.Id,sketch)};
         var storage=new CadDocumentStorage();var assets=new MemoryAssetStore();string path=files.PathFor("bad.cadoryx");await storage.SaveAsync(doc,assets,path);
         using(var zip=ZipFile.Open(path,ZipArchiveMode.Update))
         {
@@ -81,7 +80,7 @@ public sealed class SketchStorageTests
     }
     [Fact] public async Task RecoveryCarriesSolvedSketchIdentityCoordinatesAndConstraints()
     {
-        using var files=new TestFiles();var (doc,part)=SketchCommandTests.Document();var solved=(await new ManagedSketchConstraintSolver().SolveAsync(SketchTestData.Rectangle(part))).Solution!;
+        using var files=new TestFiles();var (doc,part)=TestDocuments.SinglePart();var solved=(await new ManagedSketchConstraintSolver().SolveAsync(SketchTestData.Rectangle(part))).Solution!;
         doc=doc with{Sketches=doc.Sketches.Add(solved.Id,solved)};var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();RecoveryKey key;
         using(var store=new CadRecoveryStore(files.PathFor("recovery"),storage))
         {var sessionId=Guid.NewGuid();key=new(store.RunId,sessionId);await store.WriteAsync(sessionId,doc,assets,null);}

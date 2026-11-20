@@ -129,6 +129,7 @@ public sealed class DrawingQueryIdentityTests
             Assert.Same(before,Session.Snapshot);Assert.Equal(generation,Session.Generation);Assert.Equal(count,Assets.Count);Assert.Equal(undo,Session.CanUndo);
             return result;
         }
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

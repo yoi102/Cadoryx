@@ -17,7 +17,6 @@ using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Tests.Exchange;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Assemblies;
 
@@ -74,7 +73,7 @@ public sealed class GuidedOccurrencePolicyTests
                     await session.UndoAsync();Assert.Same(afterEditor,session.Snapshot);
                     await session.RedoAsync();Assert.Same(current,session.Snapshot);
                     await session.SaveAsync(new CadDocumentStorage(),path);
-                    var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal("0.7.9",manifest.ApplicationVersion);
+                    var manifest=CadoryxArchive.Manifest(path);Assert.Equal("0.7.9",manifest.ApplicationVersion);
                     Assert.True(Assert.Single(manifest.Sections,s=>s.Kind==OccurrenceReferenceSectionStorage.Kind).Required);
                     Assert.Contains(OccurrenceReferenceSectionStorage.Capability,manifest.RequiredCapabilities);
                     Assert.DoesNotContain("cadoryx.native-reference-tables.1",manifest.RequiredCapabilities);

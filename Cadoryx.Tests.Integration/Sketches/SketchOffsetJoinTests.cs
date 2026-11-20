@@ -56,7 +56,7 @@ public sealed class SketchOffsetJoinTests
     [Theory][InlineData(SketchOffsetJoin.Miter)][InlineData(SketchOffsetJoin.Round)][InlineData(SketchOffsetJoin.Bevel)]
     public async Task CreatedCircleDriverUpdatesOffsetBodyDrawingAndIndependentPart(SketchOffsetJoin join)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Independent offset authors",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(40,30));var outer=d.Value.Lines[0].Id;
@@ -169,7 +169,7 @@ public sealed class SketchOffsetJoinTests
         var previous=CultureInfo.CurrentUICulture;CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);
         try
         {
-            var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+            var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
             await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Editor",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,12));
             await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var source=session.Snapshot.Sketches[d.Value.Id];var baseline=session.Snapshot;
             var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
@@ -196,7 +196,7 @@ public sealed class SketchOffsetJoinTests
     [InlineData(SketchOffsetJoin.Miter,true)][InlineData(SketchOffsetJoin.Round,true)][InlineData(SketchOffsetJoin.Bevel,true)]
     public async Task TerminalAndAgentReturnNewAuthorsCommitOnceAndSurviveReopen(SketchOffsetJoin join,bool agent)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Tools",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,12));
@@ -231,7 +231,7 @@ public sealed class SketchOffsetJoinTests
     [InlineData("bad-seed")][InlineData("collapse")][InlineData("multiple-loop-seeds")][InlineData("cancel")]
     public async Task StrictOffsetFailurePreservesDocumentHistoryAndAssets(string fault)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Reject",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,12));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var before=session.Snapshot;long generation=session.Generation;
         var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
@@ -257,7 +257,7 @@ public sealed class SketchOffsetJoinTests
     [InlineData("offset_sketch_loop","empty-seeds")][InlineData("offset_sketch_regions","empty-seeds")]
     public async Task AgentOffsetRejectsUneditableOrUnprovenAuthorState(string action,string fault)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Guarded offset",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,12));
@@ -291,7 +291,7 @@ public sealed class SketchOffsetJoinTests
     [Theory][InlineData(false,false)][InlineData(false,true)][InlineData(true,false)][InlineData(true,true)]
     public async Task OffsetCommitRechecksRunningCancellationAndConcurrentState(bool agent,bool cancelled)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var dispatcher=new OffsetCommitDispatcher();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var dispatcher=new OffsetCommitDispatcher();
         await using(var session=new CadDocumentSession(initial,assets,kernel,dispatcher))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Pending offset",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,12));

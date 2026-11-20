@@ -14,7 +14,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -36,7 +35,7 @@ public sealed class SketchRegionNaturalParameterTests(ITestOutputHelper output)
         string kind,bool curvature,bool mirror,double distance,bool reverse)
     {
         using var files=new TestFiles();
-        var(doc,part)=SketchCommandTests.Document();
+        var(doc,part)=TestDocuments.SinglePart();
         var source=(kind=="capsule"?SketchRegionNaturalChartTests.Capsule(mirror,distance):
             SketchRegionNaturalFreeformChartTests.Ring(kind=="spline",mirror,curvature,distance)) with{PartId=part};
         var sourcePoints=source.Lines.SelectMany(l=>new[]{l.Start,l.End})
@@ -122,7 +121,7 @@ public sealed class SketchRegionNaturalParameterTests(ITestOutputHelper output)
                 ParameterGraph.ValidateApplied(loaded.Snapshot);
                 Kernel.ConfirmExpressionRegions(actual);
                 Assert.InRange(Math.Abs(loaded.Snapshot.Features[feature.Id].Result.VolumeMm3-expected),0,1e-7);
-                var manifest=FormatEvolutionTests.Manifest(path);
+                var manifest=CadoryxArchive.Manifest(path);
                 Assert.Equal("0.7.8",manifest.ApplicationVersion);
                 Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
                 Assert.Equal(18,manifest.Sections.Length);

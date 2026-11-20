@@ -187,7 +187,8 @@ public sealed class FileAgentTests
             if(output is not null)request["optionsJson"]=JsonSerializer.Serialize(new{output});return request;
         }
         internal async Task<JsonElement> Call(JsonObject args,CancellationToken token=default)=>Parse(await Tools.ExecuteAsync(new("f","cad_file",args.ToJsonString()),token));
-        public async ValueTask DisposeAsync(){Hold?.Release.TrySetResult();Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);System.IO.Directory.Delete(Directory,true);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Hold?.Release.TrySetResult();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));System.IO.Directory.Delete(Directory,true);}
     }
     private sealed class HoldingFiles(IDocumentFileService real,bool after):IDocumentFileService
     {

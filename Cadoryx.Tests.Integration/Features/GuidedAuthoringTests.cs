@@ -24,8 +24,6 @@ using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -200,9 +198,9 @@ public class GuidedAuthoringTests
                 await reopened.UndoAsync();Assert.Same(before,reopened.Snapshot);await reopened.RedoAsync();Assert.Same(after,reopened.Snapshot);
             }
             Assert.Equal(retained,assets.Count);
-            var manifest=FormatEvolutionTests.Manifest(path);Assert.Contains("cadoryx.guided-authoring.1",manifest.RequiredCapabilities);
+            var manifest=CadoryxArchive.Manifest(path);Assert.Contains("cadoryx.guided-authoring.1",manifest.RequiredCapabilities);
             Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=25}:s).ToImmutableArray()});
+            CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=25}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(retained,assets.Count);
         }
         Assert.Equal(0,assets.Count);
@@ -214,7 +212,7 @@ public class GuidedAuthoringTests
         await using(var session=new CadDocumentSession(DocumentSnapshot.Create("Bad guided"),assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(Straight(),"Sweep"));var path=files.PathFor("bad.cadoryx");await session.SaveAsync(storage,path);int count=assets.Count;
-            FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+            CadoryxArchive.RewriteSection(path,"features",bytes=>
             {
                 var section=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);var feature=section.Features[0];var r=feature.Recipe;var guided=r.Guided!;var s=guided.Sweep!;
                 r=mutation switch
@@ -251,7 +249,7 @@ public class GuidedAuthoringTests
     private static SketchProfileReference RoundSource(CadSketch sketch)=>new(sketch.Id,sketch.Revision,[],sketch.Circles.Single().Id);
     [Fact] public async Task LinkedSweepParametersDirectedPathRevisionAndStorageDriveSuccessor()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var section=RoundSketch(part,"Section",1,RigidTransform3d.Identity);await session.ExecuteAsync(new UpsertSketchCommand(section,new ManagedSketchConstraintSolver()));section=session.Snapshot.Sketches[section.Id];
@@ -284,7 +282,7 @@ public class GuidedAuthoringTests
     }
     [Fact] public async Task LinkedLoftMultipleSketchesRefreshTogetherAndKeepCorrespondenceIds()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var datum=new CadDatumPlane(Guid.NewGuid(),part,"Upper datum",DatumPlaneKind.Offset,DatumPlaneSource.Base(DocumentWorkPlaneKind.XY),Value:5);
@@ -349,7 +347,7 @@ public class GuidedAuthoringTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task LinkedGuidedParameterUpdateRefreshesDrawingAndInvalidEditKeepsEverything(bool loft)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var lower=RoundSketch(part,"Lower",1,RigidTransform3d.Identity);await session.ExecuteAsync(new UpsertSketchCommand(lower,new ManagedSketchConstraintSolver()));lower=session.Snapshot.Sketches[lower.Id];

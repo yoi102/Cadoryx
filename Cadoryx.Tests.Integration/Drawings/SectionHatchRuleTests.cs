@@ -10,7 +10,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Drawings;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -70,7 +69,7 @@ public sealed class SectionHatchRuleTests
             Assert.Equal(settings.Default,actual.Default);Assert.False(actual.AlternateSources);
             Assert.Equal(settings.Materials.ToArray(),actual.Materials.ToArray());
         }
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
             s.Kind=="drawings"?s with{SchemaVersion=3}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
     }
@@ -110,7 +109,7 @@ public sealed class SectionHatchRuleTests
             new(60,70),1,sectionNormal:Vector3d.UnitZ,sectionOffsetMm:5));
         var path=files.PathFor("v3.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
         DrawingAnnotationTests.StripNewFieldsForLegacy(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
             s.Kind=="drawings"?s with{SchemaVersion=3}:s).ToImmutableArray()});
         using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
         var old=session.Snapshot.DrawingSheets[sheet.Id].Views[0];var view=loaded.Snapshot.DrawingSheets[sheet.Id].Views[0];

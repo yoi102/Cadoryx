@@ -24,7 +24,6 @@ using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Features;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -132,14 +131,14 @@ public sealed partial class PlanarFaceEditingTests
         await f.Apply(recipe);var path=files.PathFor("face.cadoryx");var storage=new CadDocumentStorage(faceEditResolver:f.Kernel);await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
         using(var loaded=await storage.LoadAsync(path,f.Assets)){loaded.Snapshot.Validate();Assert.Equal(FaceFeatureRecipes.Faces(recipe).ToArray(),FaceFeatureRecipes.Faces(loaded.Snapshot.Features[f.Edited.Id].Recipe).ToArray());}
         Assert.Equal(count,f.Assets.Count);await Assert.ThrowsAsync<NotSupportedException>(()=>new CadDocumentStorage().LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
-        Assert.Contains("cadoryx.face-editing.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
+        Assert.Contains("cadoryx.face-editing.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
     }
     [Theory][InlineData("legacy")][InlineData("kind")][InlineData("companion")][InlineData("normal")][InlineData("fingerprint")][InlineData("distance")][InlineData("two-faces")]
     public async Task TamperedStoredFaceProofOrFamilyRejectsBeforeAssetPublication(string mutation)
     {
         using var files=new TestFiles();await using var f=await Fixture.Create();await f.Apply(await f.Push(2));var path=files.PathFor("bad.cadoryx");var storage=new CadDocumentStorage(faceEditResolver:f.Kernel);await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
-        if(mutation=="legacy")FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=37}:s).ToImmutableArray()});
-        else FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        if(mutation=="legacy")CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=37}:s).ToImmutableArray()});
+        else CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
             return MessagePackSerializer.Serialize(data with{Features=data.Features.Select(feature=>
@@ -157,7 +156,7 @@ public sealed partial class PlanarFaceEditingTests
         using var files=new TestFiles();await using var f=await Fixture.Create();var path=files.PathFor("old.cadoryx");var storage=new CadDocumentStorage();await f.Session.SaveAsync(storage,path);
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind is "document" or "features"?s with{SchemaVersion=s.Kind=="document"?41:37}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind is "document" or "features"?s with{SchemaVersion=s.Kind=="document"?41:37}:s).ToImmutableArray()});
         using var loaded=await storage.LoadAsync(path,f.Assets);loaded.Snapshot.Validate();Assert.Equal(1800,loaded.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,4);
     }
     private static string RoundtripDiagnostic(Fixture f,PlanarPushPullRecipe recipe)
@@ -221,6 +220,7 @@ public sealed partial class PlanarFaceEditingTests
             var before=Session.Snapshot;int count=Assets.Count;var history=Session.HistoryUsage;string fingerprint=Fingerprint();
             await Assert.ThrowsAnyAsync<Exception>(()=>Apply(recipe));Assert.Same(before,Session.Snapshot);Assert.Equal(count,Assets.Count);Assert.Equal(history,Session.HistoryUsage);Assert.Equal(fingerprint,Fingerprint());
         }
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

@@ -12,7 +12,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -45,7 +44,7 @@ public sealed class SketchConicAuthoringTests
     [Theory] [InlineData(false)] [InlineData(true)]
     public async Task LinkedConicRecomputeNativeModelUndoAndReopenPreserveExactValues(bool finite)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var source=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));source.AddEllipse(Ellipse(sweep:finite?2.2:Math.Tau));
         await session.ExecuteAsync(new UpsertSketchCommand(source.Value,solver));var s=session.Snapshot.Sketches[source.Value.Id];
@@ -71,7 +70,7 @@ public sealed class SketchConicAuthoringTests
     }
     [Fact] public async Task EllipseHolesAndRecursiveIslandsUseNativeRegionValidation()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Regions",RigidTransform3d.Identity));
         foreach(double radius in new[]{10d,6,2})d.AddEllipse(new(new(20,0),new(radius,0),new(0,radius/2),.3,Math.Tau));
@@ -87,12 +86,12 @@ public sealed class SketchConicAuthoringTests
     [Theory] [InlineData("sketches",12)] [InlineData("features",32)]
     public async Task EllipseDataCannotMasqueradeAsLegacySchema(string kind,int version)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Conic",RigidTransform3d.Identity));d.AddEllipse(Ellipse());await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
         var s=session.Snapshot.Sketches[d.Value.Id];var p=SketchProfileReference.CreateMixed(s,[s.Ellipses[0].Id]);var r=p.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,s.Plane));
         await session.ExecuteAsync(new AddBodyCommand(r,"Conic",part,sketchSource:p));string file=files.PathFor("legacy.cadoryx");var storage=new CadDocumentStorage();await session.SaveAsync(storage,file);int count=assets.Count;
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind==kind?s with{SchemaVersion=version}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind==kind?s with{SchemaVersion=version}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(file,assets));Assert.Equal(count,assets.Count);
     }
     [Fact] public void ConicInteriorAxisCrossingRejectsEvenWhenBothEndpointsHavePositiveRadius()

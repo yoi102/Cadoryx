@@ -150,7 +150,7 @@ public sealed class SketchExpressionCurveEditingTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task ProductionEditorRoutesTrimAndOffsetAndKeepsCancelIndependentOfDocument(bool offset)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
         var document=new CadDocumentViewModel(session,Kernel,new CadMessageLog());
         try{
             var d=new SketchDraft(CadSketch.Create(part,"Production tools",RigidTransform3d.Identity));var id=d.AddExpression(SketchCurveExpressionGeometry.FromBoundary(new(new(0,0),new(8,0))).Offset(.1));
@@ -163,7 +163,7 @@ public sealed class SketchExpressionCurveEditingTests
     }
     [Fact] public async Task SplitAndContinuationRoundtripWithOriginsAndExactNewRowsAndUndo()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Stored edits",RigidTransform3d.Identity));var id=d.AddExpression(SketchCurveExpressionGeometry.FromBoundary(new(new(0,0),new(8,0))).Offset(.1));d.SetExpressionConstruction(id,false);
         d.RemoveExpressionInterval(id,.25,.75,Kernel);d.ExtendExpression(d.Value.ExpressionCurves[0].Id,true,.1,Kernel);d.Value.Validate();
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var saved=session.Snapshot;var storage=new CadDocumentStorage();var path=files.PathFor("edited.cadoryx");await session.SaveAsync(storage,path);

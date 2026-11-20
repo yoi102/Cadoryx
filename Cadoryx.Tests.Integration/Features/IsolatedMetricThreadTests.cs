@@ -179,6 +179,7 @@ public sealed class IsolatedMetricThreadTests(Xunit.Abstractions.ITestOutputHelp
         }
         internal HoleRecipe Recipe(double depth)=>new(Body.Geometry,RigidTransform3d.Translate(0,0,12),new(12,20),5,false,10,
             Thread:MetricThreadHoles.Create(6,ThreadHand.Right,false,depth,ThreadHoleRepresentation.Modeled));
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

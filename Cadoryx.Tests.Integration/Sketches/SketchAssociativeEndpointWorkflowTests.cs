@@ -97,7 +97,7 @@ public sealed class SketchAssociativeEndpointWorkflowTests
         }
         var r=await new ManagedSketchConstraintSolver().SolveAsync(d.Value);Assert.True(r.Succeeded,r.Diagnostic);var s=r.Solution!;
         var reference=SketchProfileReference.CreateMixed(s,[ids[0]]) with{MixedHoleIds=[[ids[1]]],IslandMixedIds=[[ids[2]]]};
-        var(doc,_)=SketchCommandTests.Document();doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
+        var(doc,_)=TestDocuments.SinglePart();doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
         Assert.False(reference.HasUnavailableEntities(doc));
         var profile=SketchProfileBuilder.Mixed(s,[ids[0]]) with{MixedHoles=[SketchProfileBuilder.Mixed(s,[ids[1]]).BoundaryCurves],
             Islands=[new([],null,SketchProfileBuilder.Mixed(s,[ids[2]]).BoundaryCurves)]};
@@ -109,7 +109,7 @@ public sealed class SketchAssociativeEndpointWorkflowTests
     [Theory][InlineData("point")][InlineData("identity")][InlineData("equation")][InlineData("missing")]
     public async Task InjectedEndpointCoordinatesOrRolesAreAtomicallyRejectedBeforeAnyBodyCanPublish(string mutation)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
         {
             var(d,source)=SketchExpressionEntityTests.Source(part,3);var id=d.AddExactOffset(source,.03);d.SetConstruction([id],false);
             await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ForgedSolver(mutation))));Assert.Same(initial,session.Snapshot);
@@ -168,7 +168,7 @@ public sealed class SketchAssociativeEndpointWorkflowTests
         var old=CultureInfo.CurrentUICulture;CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);
         try
         {
-            var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
+            var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
             {
                 var d=new SketchDraft(CadSketch.Create(part,"Editor",RigidTransform3d.Identity));d.AddCircle(new(8,1),2,construction:true);
                 var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());try

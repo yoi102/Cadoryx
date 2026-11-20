@@ -277,10 +277,9 @@ public sealed class WorkspaceAgentTests
         internal Task<JsonObject> List() => Call("cad_workspace", "{\"action\":\"list\"}");
         internal Task<JsonObject> Tool(JsonObject request, CancellationToken token = default) => Call("cad_workspace", request.ToJsonString(), token);
         internal async Task<JsonObject> Call(string name, string json, CancellationToken token = default) => JsonNode.Parse(await Tools.ExecuteAsync(new(Guid.NewGuid().ToString(), name, json), token))!.AsObject();
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
         public async ValueTask DisposeAsync()
-        {
-            foreach (var doc in Documents) doc.Detach(); await Workspace.DisposeAsync(); Assert.Equal(0, Assets.Count); System.IO.Directory.Delete(Directory, true);
-        }
+        { leaks.BeginDispose(); foreach (var doc in Documents) doc.Detach(); await Workspace.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count)); System.IO.Directory.Delete(Directory, true); }
     }
     private sealed class HoldingStorage(IDocumentStorage inner) : IDocumentStorage
     {

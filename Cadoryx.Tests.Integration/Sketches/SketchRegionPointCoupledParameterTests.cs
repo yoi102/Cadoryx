@@ -16,7 +16,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -31,7 +30,7 @@ public sealed class SketchRegionPointCoupledParameterTests(ITestOutputHelper out
         string kind,bool naturalConsumesNative,SketchRegionAuthorJoin join)
     {
         using var files=new TestFiles();var fixture=PointCoupledFixture.Create(kind,naturalConsumesNative,false,.1,join);PointCoupledFixture.RequireProof(fixture);
-        var(doc,part)=SketchCommandTests.Document();var source=PointCoupledFixture.MaterialCurves(fixture.Sketch with{PartId=part});
+        var(doc,part)=TestDocuments.SinglePart();var source=PointCoupledFixture.MaterialCurves(fixture.Sketch with{PartId=part});
         var independent=PointCoupledFixture.IndependentSourcePoints(source);
         source=source with{Constraints=source.Constraints.AddRange(source.Points.Where(p=>independent.Contains(p.Id)).Select(p=>new FixPointConstraint(SketchConstraintId.New(),p.Id,p.Position)))};
         var assets=new MemoryAssetStore();var solver=new ManagedSketchConstraintSolver(Kernel);await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());
@@ -68,7 +67,7 @@ public sealed class SketchRegionPointCoupledParameterTests(ITestOutputHelper out
             Assert.True(SketchRegionAuthorModel.SameTable(solved,actual));Assert.True(SketchExpressionEntities.SameTable(solved,actual));
             Assert.Equal(solved.Points.AsEnumerable(),actual.Points.AsEnumerable());Assert.Equal(solved.Constraints.AsEnumerable(),actual.Constraints.AsEnumerable());
             Assert.Equal(book.Parameters.OrderBy(p=>p.Id),loaded.Snapshot.Parameters.Parameters);Assert.Equal(book.Bindings.OrderBy(b=>b.Id),loaded.Snapshot.Parameters.Bindings);
-            var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(18,manifest.Sections.Length);
+            var manifest=CadoryxArchive.Manifest(path);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(18,manifest.Sections.Length);
         }
         int assetCount=assets.Count;var cycle=book with{Parameters=book.Parameters.Replace(scale,scale with{Expression="scale"})};
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new SetParametersCommand(cycle,solver)));Assert.Same(accepted,session.Snapshot);Assert.Equal(assetCount,assets.Count);

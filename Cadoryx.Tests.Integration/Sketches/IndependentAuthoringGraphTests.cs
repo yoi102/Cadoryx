@@ -101,7 +101,7 @@ public sealed partial class IndependentAuthoringGraphTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task GuidedSourcesUseClonedSketchesAndCanRecomputeAfterIsolation(bool loft)
     {
-        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var (doc,part)=SketchCommandTests.Document();
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var (doc,part)=TestDocuments.SinglePart();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             var solver=new ManagedSketchConstraintSolver();
@@ -136,7 +136,7 @@ public sealed partial class IndependentAuthoringGraphTests
 
     [Fact] public async Task DocumentGlobalDriversAreCopiedAndExplicitDetachAllowsIndependentDatumRecompute()
     {
-        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var(doc,part)=SketchCommandTests.Document();
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var(doc,part)=TestDocuments.SinglePart();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             var plane=new CadDatumPlane(Guid.NewGuid(),part,"Plane",DatumPlaneKind.Offset,DatumPlaneSource.Base(DocumentWorkPlaneKind.XY),Value:2);

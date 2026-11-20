@@ -19,7 +19,6 @@ using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Surfaces;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -36,7 +35,7 @@ public sealed class SketchFreeformProjectionTests
     [Theory][InlineData(0)][InlineData(1)][InlineData(2)][InlineData(3)][InlineData(4)][InlineData(5)]
     public async Task NativeCopiedProjectionPreservesAllValuesAndExactPointsAcrossStorageAndSolidConsumers(int kind)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             using(var source=NativeSource(kind))using(var stored=OcctGeometryBridge.StoreShape(source,assets))
@@ -110,7 +109,7 @@ public sealed class SketchFreeformProjectionTests
     [Theory][InlineData("poles")][InlineData("weights")][InlineData("interval")][InlineData("direction")][InlineData("legacy-sketch")][InlineData("legacy-feature")]
     public async Task NativeFreeformStorageRejectsValidButForgedDefinitionsAndLegacySchemas(string change)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             using(var source=NativeSource(2))using(var stored=OcctGeometryBridge.StoreShape(source,assets))
@@ -121,9 +120,9 @@ public sealed class SketchFreeformProjectionTests
             var reference=SketchProfileReference.CreateMixed(sketch,[id]);
             await session.ExecuteAsync(new AddBodyCommand(reference.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,sketch.Plane)),"Consumer",part,sketchSource:reference));
             var storage=new CadDocumentStorage(edgeProjector:kernel);string path=files.PathFor("forged.cadoryx");await session.SaveAsync(storage,path);int count=assets.Count;
-            if(change.StartsWith("legacy-"))FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind==(change=="legacy-sketch"?"sketches":"features")?
+            if(change.StartsWith("legacy-"))CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind==(change=="legacy-sketch"?"sketches":"features")?
                 s with{SchemaVersion=change=="legacy-sketch"?13:33}:s).ToImmutableArray()});
-            else FormatEvolutionTests.RewriteSection(path,"sketches",bytes=>
+            else CadoryxArchive.RewriteSection(path,"sketches",bytes=>
             {
                 var pack=MessagePackSerializer.Deserialize<PackSketches>(bytes);var s=pack.Sketches.Single();var f=s.Freeforms!.Single();var g=f.Geometry;
                 g=change switch

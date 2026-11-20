@@ -231,6 +231,7 @@ public sealed class HistoryCursorFeedbackTests
             using var result = JsonDocument.Parse(await Tools.ExecuteAsync(new(Guid.NewGuid().ToString(), "cad_history", json), token)); return result.RootElement.Clone();
         }
         internal Task<string> Inspect(string json) => Tools.ExecuteAsync(new("recovery", "cad_inspect", json), default);
-        public async ValueTask DisposeAsync() { Document.Detach(); await Session.DisposeAsync(); Assert.Equal(0, Assets.Count); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync() { leaks.BeginDispose(); Document.Detach(); await Session.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count)); }
     }
 }

@@ -18,7 +18,6 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Assemblies;
 
@@ -252,8 +251,8 @@ public sealed class AssemblyMirrorTests
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(4,3,2,RigidTransform3d.Identity),"Source"));var source=session.Snapshot.EnumerateOccurrences().Single().Path;
             var pattern=new AssemblyRepetition(Guid.NewGuid(),session.Snapshot.RootAssemblyId,source.Slots.Single(),"Mirror",RepetitionKind.Mirror,RigidTransform3d.Identity,2,0,[ComponentSlotId.New()]);
             await session.ExecuteAsync(AssemblyRepetitionCommands.Set(source,pattern));var file=files.PathFor("mirror-guard.cadoryx");await session.SaveAsync(new CadDocumentStorage(),file);
-            if(mode=="schema")FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=31}:s).ToImmutableArray()});
-            else FormatEvolutionTests.RewriteSection(file,"assembly-patterns",bytes=>
+            if(mode=="schema")CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=31}:s).ToImmutableArray()});
+            else CadoryxArchive.RewriteSection(file,"assembly-patterns",bytes=>
             {
                 var pack=MessagePackSerializer.Deserialize<PackAssemblyPatterns>(bytes);var p=pack.Patterns.Single();var link=p.Mirrors!.Single();
                 link=mode=="identity"?link with{Target=link.Source}:link with{Bodies=[link.Bodies.Single() with{SourceRevision=Guid.NewGuid()}]};

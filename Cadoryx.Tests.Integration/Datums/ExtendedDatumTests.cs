@@ -22,8 +22,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Datums;
 
@@ -45,7 +43,7 @@ public sealed class ExtendedDatumTests
 
     [Fact] public async Task CrossTypeIntersectionsOffsetMidpointAndReverseAxesHaveExactLocalValues()
     {
-        var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();
+        var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();
         await using(var session=new CadDocumentSession(doc,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
         {
             var xy=Plane(part,"XY3",DocumentWorkPlaneKind.XY,3);var yz=Plane(part,"YZ5",DocumentWorkPlaneKind.YZ,5);var xz=Plane(part,"XZ7",DocumentWorkPlaneKind.XZ,7);
@@ -66,7 +64,7 @@ public sealed class ExtendedDatumTests
     [Theory][InlineData(0)][InlineData(1)][InlineData(2)]
     public async Task SingularConstructionFailsAtomicallyAndDoesNotAllocateGeometry(int mode)
     {
-        var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var a=Plane(part,"A",DocumentWorkPlaneKind.XY,0);var b=Plane(part,"B",DocumentWorkPlaneKind.XY,10);var p=Point(part,"P",new(1,2,3));var q=Point(part,"Q",p.Value);
         var axis=new CadDatumAxis(Guid.NewGuid(),part,"Axis",mode==0?DatumAxisKind.TwoPoints:DatumAxisKind.PlaneIntersection,mode==0?p.Id:a.Id,mode==0?q.Id:b.Id);
         var book=Book([a,b],[axis],[p,q]);
@@ -75,7 +73,7 @@ public sealed class ExtendedDatumTests
     }
     [Fact] public async Task PointsAndAxisDriveCircularArraySketchAndDrawingInOneUndoStep()
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             var p=Point(part,"Axis base",Vector3d.Zero);var q=Point(part,"Axis end",new(0,0,10));var axis=new CadDatumAxis(Guid.NewGuid(),part,"Spin",DatumAxisKind.TwoPoints,p.Id,q.Id);
@@ -100,7 +98,7 @@ public sealed class ExtendedDatumTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task CylinderAndConeExtractDirectedAxisOnRotatedTranslatedConsumedSource(bool cone)
     {
-        var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             using var primitive=cone?NativePrimitiveFixtures.CreateCone(5,2,12):NativePrimitiveFixtures.CreateCylinder(5,12);using var pose=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(7,11,13,0,1,0,Math.PI/3);using var moved=primitive.Transformed(pose);using var stored=OcctGeometryBridge.StoreShape(moved,assets);
@@ -119,7 +117,7 @@ public sealed class ExtendedDatumTests
     }
     [Fact] public async Task ExactPlaneUsesAuthoredOriginAndUDirectionAndChangedSourceFreezesArrayUntilReselected()
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Base",part));var f=session.Snapshot.Features.Values.Single();var selected=Pick(session.Snapshot,f,assets,Top);var e=await kernel.ResolveDatumGeometryAsync(session.Snapshot,selected,assets);
@@ -140,7 +138,7 @@ public sealed class ExtendedDatumTests
     }
     [Fact] public async Task MixedAxisPointPlaneCycleAndDuplicateNamesAreRejectedBeforeNativeAllocation()
     {
-        var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var p=Point(part,"Point",Vector3d.Zero);var q=Point(part,"Q",new(0,0,1));var axis=new CadDatumAxis(Guid.NewGuid(),part,"Axis",DatumAxisKind.TwoPoints,p.Id,q.Id);var plane=new CadDatumPlane(Guid.NewGuid(),part,"Plane",DatumPlaneKind.Offset,DatumPlaneSource.Normal(axis.Id));
         p=p with{Kind=DatumPointKind.AxisPlane,First=axis.Id,Second=plane.Id};var before=session.Snapshot;
         Assert.Contains("cycle",(await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new SetDatumsCommand(Book([plane],[axis],[p,q]))))).Message);
@@ -148,14 +146,14 @@ public sealed class ExtendedDatumTests
     }
     [Fact] public async Task ExtendedPayloadMasqueradeAndTamperedAnalyticCacheAreRejectedWithoutLeaks()
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Base",part));var f=session.Snapshot.Features.Values.Single();var e=await kernel.ResolveDatumGeometryAsync(session.Snapshot,Pick(session.Snapshot,f,assets,Top),assets);
             var p=new CadDatumPlane(Guid.NewGuid(),part,"Exact",DatumPlaneKind.Offset,DatumPlaneSource.Face(e,RigidTransform3d.Identity));await session.ExecuteAsync(new SetDatumsCommand(Book([p])));
             var storage=new CadDocumentStorage(datumResolver:kernel);var path=files.PathFor("tampered.cadoryx");await session.SaveAsync(storage,path);int count=assets.Count;
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="datums"?s with{SchemaVersion=1}:s).ToImmutableArray()});await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(count,assets.Count);
-            await session.SaveAsync(storage,path);FormatEvolutionTests.RewriteSection(path,"datums",bytes=>
+            CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="datums"?s with{SchemaVersion=1}:s).ToImmutableArray()});await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(count,assets.Count);
+            await session.SaveAsync(storage,path);CadoryxArchive.RewriteSection(path,"datums",bytes=>
             {var b=MessagePackSerializer.Deserialize<PackDatumBook>(bytes);var plane=b.Planes.Single();var evidence=plane.Primary.Exact!;return MessagePackSerializer.Serialize(b with{Planes=[plane with{Primary=plane.Primary with{Exact=evidence with{Point=evidence.Point with{X=evidence.Point.X+1}}}}]});});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(count,assets.Count);
             await session.SaveAsync(storage,path);await Assert.ThrowsAsync<NotSupportedException>(()=>new CadDocumentStorage().LoadAsync(path,assets));Assert.Equal(count,assets.Count);
@@ -164,14 +162,14 @@ public sealed class ExtendedDatumTests
     }
     [Fact] public void NativeIdentityKindAndHiddenCompanionsCannotBeSubstituted()
     {
-        var(doc,part)=SketchCommandTests.Document();var point=Point(part,"P",Vector3d.Zero);Assert.Throws<CadValidationException>(()=>(point with{Third=Guid.NewGuid()}).Validate());
+        var(doc,part)=TestDocuments.SinglePart();var point=Point(part,"P",Vector3d.Zero);Assert.Throws<CadValidationException>(()=>(point with{Third=Guid.NewGuid()}).Validate());
         var axis=new CadDatumAxis(Guid.NewGuid(),part,"Axis",DatumAxisKind.Basis);Assert.Throws<CadValidationException>(()=>(axis with{First=Guid.NewGuid()}).Validate());
         var independent=DatumPlaneSource.Independent(RigidTransform3d.Identity);Assert.Throws<CadValidationException>(()=>(independent with{Feature=FeatureId.New()}).Validate());
         Assert.Throws<CadValidationException>(()=>DatumConstructions.Frame(Vector3d.Zero,Vector3d.UnitZ,Vector3d.UnitZ));
     }
     [Fact] public async Task PointNormalPlaneActuallyLocatesHoleAndChangesItsNativeResult()
     {
-        var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             var point=Point(part,"Hole entry",new(5,5,20));var axis=new CadDatumAxis(Guid.NewGuid(),part,"Hole normal",DatumAxisKind.Basis);
@@ -188,7 +186,7 @@ public sealed class ExtendedDatumTests
     }
     [Fact] public async Task AnalyticCircleCenterAxisAndNativeCacheRoundtripRetainIndependentValues()
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,12,RigidTransform3d.Translate(7,11,13)),"Cylinder",part));var f=session.Snapshot.Features.Values.Single();
@@ -207,7 +205,7 @@ public sealed class ExtendedDatumTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task FinalShellAndDraftPlanarFacesAreValidExactDatumSources(bool draft)
     {
-        var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Block",part));var source=session.Snapshot.Features.Values.Single();

@@ -92,7 +92,7 @@ public sealed class SketchFilletTests
     }
     [Fact] public async Task ExistingPolygonFeatureRefusesChangedLoopAtomically()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Linked",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,20));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var s=session.Snapshot.Sketches[d.Value.Id];
@@ -104,7 +104,7 @@ public sealed class SketchFilletTests
     }
     [Fact] public async Task EditorPreviewCancelConfirmNativeProfileUndoAndReopen()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Native fillet",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,20));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var before=session.Snapshot;var sketch=before.Sketches[d.Value.Id];

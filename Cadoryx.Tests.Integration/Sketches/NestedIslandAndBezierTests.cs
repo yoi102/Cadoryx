@@ -14,7 +14,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -22,7 +21,7 @@ public sealed class NestedIslandAndBezierTests
 {
     [Fact] public async Task QuadraticBezierIsExactEditableAndVersioned()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Bezier arch",RigidTransform3d.Translate(2,3,4)));
@@ -56,7 +55,7 @@ public sealed class NestedIslandAndBezierTests
             loaded.Snapshot.Validate();Assert.Equal(bezier.Id,loaded.Snapshot.Features[feature.Id].SketchSource!.BezierId);
             Assert.Single(loaded.Snapshot.Sketches[sketch.Id].Beziers);
         }
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
             s with{SchemaVersion=17}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(file,assets));
     }
@@ -89,7 +88,7 @@ public sealed class NestedIslandAndBezierTests
 
     [Fact] public async Task LinkedPolygonIslandValidatesCachedProfile()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Polygon island",RigidTransform3d.Identity));
         draft.AddRectangle(new(0,0),new(20,20));draft.AddRectangle(new(6,6),new(10,10));
@@ -109,7 +108,7 @@ public sealed class NestedIslandAndBezierTests
 
     [Fact] public async Task CurvedHoleIslandKeepsStableSourceAndRejectsNesting()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Curved island",RigidTransform3d.Identity));
@@ -146,21 +145,21 @@ public sealed class NestedIslandAndBezierTests
             loaded.Snapshot.Validate();
             Assert.True(loop.SequenceEqual(loaded.Snapshot.Features[feature.Id].SketchSource!.IslandMixedIds.Single()));
         }
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
             s with{SchemaVersion=16}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(file,assets));
     }
 
     [Fact] public async Task EmptyNewFieldsCanMigrateFromPreviousFeatureAndSketchVersions()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new UpsertSketchCommand(CadSketch.Create(part,"Legacy compatible",RigidTransform3d.Identity),
             new ManagedSketchConstraintSolver()));
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(2,3,4,RigidTransform3d.Identity),"Legacy box",part));
         var file=files.PathFor("legacy-compatible.cadoryx");await session.SaveAsync(new CadDocumentStorage(),file);
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
         {
             "features"=>s with{SchemaVersion=16},
             "sketches"=>s with{SchemaVersion=4},

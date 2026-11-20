@@ -108,7 +108,7 @@ public sealed class SketchLoopOffsetTests
     }
     [Fact] public async Task EditorOffsetPreviewCancelCommitLinkedBodyUndoAndReopenRemainConsistent()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,10));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var before=session.Snapshot;var sketch=before.Sketches[d.Value.Id];

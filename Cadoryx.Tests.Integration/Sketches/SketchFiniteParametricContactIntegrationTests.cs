@@ -25,7 +25,6 @@ using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -41,7 +40,7 @@ public sealed class SketchFiniteParametricContactIntegrationTests
     [Fact]
     public async Task ExplicitContactParameterRebuildsExactBodyAndDrawingInOneCommit()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new UpsertSketchCommand(Pair() with{PartId=part},new ManagedSketchConstraintSolver()));
@@ -78,7 +77,7 @@ public sealed class SketchFiniteParametricContactIntegrationTests
     [Fact]
     public async Task IndependentPartKeepsLocalContactIdentitiesAndItsOwnParameterDriver()
     {
-        var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new UpsertSketchCommand(Pair("Nonuniform",true) with{PartId=part},new ManagedSketchConstraintSolver()));
         var root=new OccurrencePath(session.Snapshot.Id,[]);var slot=ComponentSlotId.New();
@@ -107,7 +106,7 @@ public sealed class SketchFiniteParametricContactIntegrationTests
     [Fact]
     public async Task TerminalRequiresBothParametersDirectionAndFreshCapturedState()
     {
-        var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var seed=Pair() with{PartId=part};seed=seed with{Constraints=seed.Constraints.Where(c=>c is not FiniteParametricContactConstraint).ToImmutableArray()};
         await session.ExecuteAsync(new UpsertSketchCommand(seed,new ManagedSketchConstraintSolver()));var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
@@ -128,31 +127,31 @@ public sealed class SketchFiniteParametricContactIntegrationTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task ExactIdentityParametersAndBranchRoundtripButLegacyEighteenCannotSmuggleContact(bool enabled)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();
         var solve=await new ManagedSketchConstraintSolver().SolveAsync(Pair("Nonuniform",true));Assert.True(solve.Succeeded);
         var sketch=solve.Solution! with{PartId=part};var c=sketch.Constraints.OfType<FiniteParametricContactConstraint>().Single();
         sketch=sketch with{Constraints=sketch.Constraints.Select(v=>v.Id==c.Id?c with{IsEnabled=enabled}:v).ToImmutableArray()};
         var doc=initial with{Sketches=initial.Sketches.Add(sketch.Id,sketch)};string path=files.PathFor("finite-contact.cadoryx");
-        await storage.SaveAsync(doc,assets,path);var manifest=FormatEvolutionTests.Manifest(path);
+        await storage.SaveAsync(doc,assets,path);var manifest=CadoryxArchive.Manifest(path);
         Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(22,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
         Assert.Contains("cadoryx.sketch-finite-parametric-contact.1",manifest.RequiredCapabilities);
         using(var loaded=await storage.LoadAsync(path,assets))
         {Assert.Equal(sketch.Constraints.ToArray(),loaded.Snapshot.Sketches[sketch.Id].Constraints.ToArray());Assert.Equal(sketch.Revision,loaded.Snapshot.Sketches[sketch.Id].Revision);}
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=18}:s.Kind=="document"?s with{SchemaVersion=48}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=18}:s.Kind=="document"?s with{SchemaVersion=48}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(0,assets.Count);
         var legacy=sketch with{Constraints=sketch.Constraints.Where(v=>v.Id!=c.Id).ToImmutableArray()};
         await storage.SaveAsync(initial with{Sketches=initial.Sketches.Add(legacy.Id,legacy)},assets,path);
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=18}:s.Kind=="document"?s with{SchemaVersion=48}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=18}:s.Kind=="document"?s with{SchemaVersion=48}:s).ToImmutableArray()});
         using var migrated=await storage.LoadAsync(path,assets);Assert.Equal(legacy.Constraints.ToArray(),migrated.Snapshot.Sketches[legacy.Id].Constraints.ToArray());
     }
 
     [Theory][InlineData("arity")][InlineData("fractional-branch")][InlineData("nan")][InlineData("endpoint")][InlineData("foreign")][InlineData("same-curve")]
     public async Task MalformedDisabledContactCannotEnterStorage(string mutation)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var sketch=Pair() with{PartId=part};
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var sketch=Pair() with{PartId=part};
         sketch=sketch with{Constraints=sketch.Constraints.Select(c=>c is FiniteParametricContactConstraint?c with{IsEnabled=false}:c).ToImmutableArray()};
         string path=files.PathFor("malformed-contact.cadoryx");await storage.SaveAsync(initial with{Sketches=initial.Sketches.Add(sketch.Id,sketch)},assets,path);
-        FormatEvolutionTests.RewriteSection(path,"sketches",bytes=>
+        CadoryxArchive.RewriteSection(path,"sketches",bytes=>
         {
             var pack=MessagePackSerializer.Deserialize<PackSketches>(bytes);var constraints=pack.Sketches[0].Constraints;int index=Array.FindIndex(constraints,c=>c.Kind=="finite-parametric-contact");var c=constraints[index];
             constraints[index]=mutation switch
@@ -166,7 +165,7 @@ public sealed class SketchFiniteParametricContactIntegrationTests
     [Fact]
     public async Task ScalarParameterEditsSolveAtomicallyAndInvalidEndpointKeepsStateAndHistory()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var seed=Pair() with{PartId=part};await session.ExecuteAsync(new UpsertSketchCommand(seed,new ManagedSketchConstraintSolver()));
         var constraint=session.Snapshot.Sketches[seed.Id].Constraints.OfType<FiniteParametricContactConstraint>().Single();
         var target=ParameterTarget.Sketch(seed.Id,constraint.Id,"ParameterA");Assert.Contains(target,ParameterTargets.All(session.Snapshot));
@@ -186,7 +185,7 @@ public sealed class SketchFiniteParametricContactIntegrationTests
         var previous=CultureInfo.CurrentUICulture;CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);
         try
         {
-            var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+            var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
             var seed=Pair() with{PartId=part};seed=seed with{Constraints=seed.Constraints.Where(c=>c is not FiniteParametricContactConstraint).ToImmutableArray()};
             await session.ExecuteAsync(new UpsertSketchCommand(seed,new ManagedSketchConstraintSolver()));var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
             try
@@ -210,7 +209,7 @@ public sealed class SketchFiniteParametricContactIntegrationTests
     [Fact]
     public async Task AgentUsesExactRevisionDoesNotInventParametersAndSupportsNoopDisableAndDelete()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var seed=Pair() with{PartId=part};seed=seed with{Constraints=seed.Constraints.Where(c=>c is not FiniteParametricContactConstraint).ToImmutableArray()};
         await session.ExecuteAsync(new UpsertSketchCommand(seed,new ManagedSketchConstraintSolver()));var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try

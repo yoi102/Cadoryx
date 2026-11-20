@@ -17,7 +17,6 @@ using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -38,7 +37,7 @@ public sealed class FeatureBindingTests
             await session.SaveAsync(storage,files.PathFor("previous.cadoryx"));
         }
         var path=files.PathFor("previous.cadoryx");
-        var manifest=FormatEvolutionTests.Manifest(path);
+        var manifest=CadoryxArchive.Manifest(path);
         using(var zip=ZipFile.Open(path,ZipArchiveMode.Update))
         {
             var bindings=manifest.Sections.Single(s=>s.Kind=="feature-bindings");
@@ -58,7 +57,7 @@ public sealed class FeatureBindingTests
         // Remove only the new empty required table when emulating the actual v6 document.
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m);
+        CadoryxArchive.RewriteManifest(path,m=>m);
         using(var loaded=await storage.LoadAsync(path,assets))
         {
             Assert.Contains(loaded.Diagnostics,d=>d.Code=="IO.MIGRATED");
@@ -162,23 +161,23 @@ public sealed class FeatureBindingTests
                 var reopenedHistory=await kernel.TraceAsync(loaded.Snapshot,origin,second.Id,assets);
                 Assert.Equal(HistoryResolutionStatus.Generated,reopenedHistory.Status);
                 Assert.Null(reopenedHistory.Target);
-                Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,FormatEvolutionTests.Manifest(path).Sections.Length);
+                Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,CadoryxArchive.Manifest(path).Sections.Length);
             }
             var legacy=files.PathFor("legacy-binding.cadoryx");await session.SaveAsync(storage,legacy);
-            FormatEvolutionTests.RewriteSection(legacy,"feature-bindings",bytes=>
+            CadoryxArchive.RewriteSection(legacy,"feature-bindings",bytes=>
             {
                 var data=MessagePackSerializer.Deserialize<PackFeatureBindings>(bytes);
                 return MessagePackSerializer.Serialize(new PackFeatureBindingsV1(data.Bindings.Select(b=>
                     new PackFeatureBindingV1(b.Feature,b.Origin!,b.Target,b.Revision,b.Asset,b.Index,b.Adapter,b.Version)).ToArray()));
             });
-            FormatEvolutionTests.RewriteManifest(legacy,m=>m with
+            CadoryxArchive.RewriteManifest(legacy,m=>m with
             {Sections=[..m.Sections.Select(s=>s.Kind=="feature-bindings"?s with{SchemaVersion=1}:s)]});
             using(var loaded=await storage.LoadAsync(legacy,assets))
             {
                 Assert.Contains(loaded.Diagnostics,d=>d.Code=="IO.MIGRATED");
                 Assert.Equal(rebound.TopologyBinding,loaded.Snapshot.Features[second.Id].TopologyBinding);
             }
-            FormatEvolutionTests.RewriteSection(path,"feature-bindings",bytes=>
+            CadoryxArchive.RewriteSection(path,"feature-bindings",bytes=>
             {
                 var data=MessagePackSerializer.Deserialize<PackFeatureBindings>(bytes);
                 return MessagePackSerializer.Serialize(data with{Bindings=[data.Bindings[0],data.Bindings[0]]});

@@ -13,7 +13,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -21,7 +20,7 @@ public sealed class SketchAssociationTests
 {
     [Fact] public async Task SketchEditRebuildsExtrusionAndBooleanAsOneExactUndoableChange()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new InspectingKernel();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new InspectingKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var solver=new ManagedSketchConstraintSolver();
         var sketch=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(sketch,solver));sketch=session.Snapshot.Sketches[sketch.Id];
         await session.ExecuteAsync(Extrude(sketch,10));var feature=session.Snapshot.Features.Values.Single();
@@ -41,7 +40,7 @@ public sealed class SketchAssociationTests
     }
     [Fact] public async Task MultipleRootsRebuildTheirCommonDependentOnlyOnce()
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new InspectingKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new InspectingKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
         var solver=new ManagedSketchConstraintSolver();var sketch=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(sketch,solver));sketch=session.Snapshot.Sketches[sketch.Id];
         await session.ExecuteAsync(Extrude(sketch,10));await session.ExecuteAsync(Extrude(sketch,20));
         await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Fuse,session.Snapshot.Bodies.Keys));int before=kernel.Calls;
@@ -50,7 +49,7 @@ public sealed class SketchAssociationTests
     }
     [Fact] public async Task DownstreamFailureAndLockedLayerKeepSketchGeometryAndAssetsUnchanged()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new InspectingKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new InspectingKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var solver=new ManagedSketchConstraintSolver();var sketch=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(sketch,solver));sketch=session.Snapshot.Sketches[sketch.Id];
         await session.ExecuteAsync(Extrude(sketch,10));await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Identity),"B",part));
         await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Fuse,session.Snapshot.Bodies.Keys));var before=session.Snapshot;int count=assets.Count;
@@ -63,7 +62,7 @@ public sealed class SketchAssociationTests
     }
     [Fact] public async Task BoundaryDeletionFreezesWhileSketchDeletionStaleRevisionAndCrossPartReferencesReject()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var solver=new ManagedSketchConstraintSolver();var draft=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(draft,solver));var s=session.Snapshot.Sketches[draft.Id];await session.ExecuteAsync(Extrude(s,5));var before=session.Snapshot;
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new RemoveSketchCommand(s.Id)));
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(draft,solver)));
@@ -78,7 +77,7 @@ public sealed class SketchAssociationTests
     }
     [Fact] public async Task LinkedRevolutionFollowsItsSketchPlaneAndDimensions()
     {
-        var (initial,part)=SketchCommandTests.Document();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());
         var s=CadSketch.Create(part,"Revolve",RigidTransform3d.Translate(4,5,6));var draft=new SketchDraft(s);draft.AddRectangle(new(10,0),new(20,5));
         var solver=new ManagedSketchConstraintSolver();await session.ExecuteAsync(new UpsertSketchCommand(draft.Value,solver));s=session.Snapshot.Sketches[s.Id];
         await session.ExecuteAsync(new AddBodyCommand(new RevolveRecipe(SketchProfileBuilder.Polygon(s,s.Lines.Select(l=>l.Id)),Math.PI*2,s.Plane),"Revolve",part,sketchSource:SketchProfileReference.Create(s,s.Lines.Select(l=>l.Id))));
@@ -95,7 +94,7 @@ public sealed class SketchAssociationTests
         Assert.All(a.Snapshot.Features.Values,f=>Assert.Null(f.SketchSource));Assert.Contains(a.Diagnostics,d=>d.Code=="IO.MIGRATED");
         using var files=new TestFiles();await storage.SaveAsync(a.Snapshot,assets,files.PathFor("new.cadoryx"));using var current=await storage.LoadAsync(files.PathFor("new.cadoryx"),assets);
         Assert.Empty(current.Diagnostics);Assert.Equal(a.Snapshot.StateId,current.Snapshot.StateId);Assert.Equal(a.Snapshot.Bodies.Values.OrderBy(x=>x.Id.Value),current.Snapshot.Bodies.Values.OrderBy(x=>x.Id.Value));
-        var manifest=FormatEvolutionTests.Manifest(files.PathFor("new.cadoryx"));Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["sketches"].Version,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
+        var manifest=CadoryxArchive.Manifest(files.PathFor("new.cadoryx"));Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["sketches"].Version,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
     }
     internal static AddBodyCommand Extrude(CadSketch s,double distance)=>new(new ExtrudeRecipe(SketchProfileBuilder.Polygon(s,s.Lines.Select(l=>l.Id)),distance,s.Plane),"Linked extrusion",s.PartId,sketchSource:SketchProfileReference.Create(s,s.Lines.Select(l=>l.Id)));
     internal sealed class InspectingKernel:IGeometryKernel

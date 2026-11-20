@@ -25,7 +25,7 @@ public sealed class M9SketchRegionTests
     [Fact]
     public async Task SplineHoleIsExactLinkedAndSurvivesRoundTrip()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Spline hole",RigidTransform3d.Identity));
@@ -53,7 +53,7 @@ public sealed class M9SketchRegionTests
     [Fact]
     public async Task MixedSplineAndLinesCreateExactAssociativeExtrusion()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Mixed spline",RigidTransform3d.Identity));
@@ -79,7 +79,7 @@ public sealed class M9SketchRegionTests
     [Fact]
     public async Task NestedHoleIslandAndIslandHoleRecomputeAndRoundTrip()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Nested",RigidTransform3d.Identity));

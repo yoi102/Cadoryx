@@ -16,8 +16,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -77,7 +75,7 @@ public sealed class AnalyticalRevolveTests
     [Theory] [InlineData("circle")] [InlineData("arc")] [InlineData("mixed")]
     public async Task LinkedCurvePreviewRecomputeUndoPersistenceAndLegacyVersionRejection(string kind)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var (d,_,_)=Make(part,kind);
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var (d,_,_)=Make(part,kind);
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
@@ -116,7 +114,7 @@ public sealed class AnalyticalRevolveTests
         }
         foreach(int version in new[]{21,20})
         {
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=version}:s).ToImmutableArray()});
+            CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=version}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         }
     }

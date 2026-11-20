@@ -56,7 +56,7 @@ public sealed class SketchRegionPointCoupledTests(ITestOutputHelper output)
         foreach(var group in original.RegionOffsets)
             Assert.True(SketchRegionJointAuthors.SameStructure(group.Loops[0].Joints,solved.RegionOffsets.Single(g=>g.Id==group.Id).Loops[0].Joints));
         new SketchRegionEvaluationContext(Kernel).ValidateSolved(authored,solved);SketchAssociativeEndpoints.RequireSolved(solved);Kernel.ConfirmExpressionRegions(solved);
-        var(doc,part)=SketchCommandTests.Document();solved=PointCoupledFixture.MaterialCurves(solved with{PartId=part});doc=doc with{Sketches=doc.Sketches.Add(solved.Id,solved)};
+        var(doc,part)=TestDocuments.SinglePart();solved=PointCoupledFixture.MaterialCurves(solved with{PartId=part});doc=doc with{Sketches=doc.Sketches.Add(solved.Id,solved)};
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());
         foreach(var group in solved.RegionOffsets)
         {

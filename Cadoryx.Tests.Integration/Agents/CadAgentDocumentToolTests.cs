@@ -18,7 +18,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Sketches;
 
 namespace Cadoryx.Tests.Agents;
 
@@ -223,7 +222,7 @@ public sealed class CadAgentDocumentToolTests
     [Fact]
     public async Task StructuredToolsRequireExactStateAndPreserveUndoForSketchAndDrawing()
     {
-        var (initial, part) = SketchCommandTests.Document();
+        var (initial, part) = TestDocuments.SinglePart();
         var kernel = new OcctGeometryKernel();
         await using var session = new CadDocumentSession(initial, new MemoryAssetStore(), kernel,
             new InlineSessionDispatcher());
@@ -278,7 +277,7 @@ public sealed class CadAgentDocumentToolTests
     [Fact]
     public async Task AgentCanCreateFixedRelationFromExactInspectedPath()
     {
-        var (initial, _) = SketchCommandTests.Document();
+        var (initial, _) = TestDocuments.SinglePart();
         var kernel = new OcctGeometryKernel();
         await using var session = new CadDocumentSession(initial, new MemoryAssetStore(), kernel,
             new InlineSessionDispatcher());
@@ -422,7 +421,7 @@ public sealed class CadAgentDocumentToolTests
     [Fact]
     public async Task AssemblyEditsUseIdentityAndRejectForeignOrStaleState()
     {
-        var (initial, _) = SketchCommandTests.Document();
+        var (initial, _) = TestDocuments.SinglePart();
         var kernel = new OcctGeometryKernel();
         await using var session = new CadDocumentSession(initial, new MemoryAssetStore(), kernel,
             new InlineSessionDispatcher());

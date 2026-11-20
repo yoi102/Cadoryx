@@ -18,7 +18,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -102,8 +101,8 @@ public sealed partial class DrawingAnnotationTests
             await f.Session.ExecuteAsync(DrawingTemplateCommands.Apply(f.Sheet,template.Id));
             Assert.Equal(sheet.DatumSymbols.Single(),f.Session.Snapshot.DrawingSheets[f.Sheet].DatumSymbols.Single());
             var path=files.PathFor("planar.cadoryx");var storage=new CadDocumentStorage(datumResolver:f.Kernel);await f.Session.SaveAsync(storage,path);
-            Assert.Equal(14,FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind=="drawings").SchemaVersion);
-            Assert.Contains("cadoryx.planar-manufacturing-sizes.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
+            Assert.Equal(14,CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind=="drawings").SchemaVersion);
+            Assert.Contains("cadoryx.planar-manufacturing-sizes.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
             using(var loaded=await storage.LoadAsync(path,f.Assets))
             {
                 var next=loaded.Snapshot.DrawingSheets[f.Sheet];Assert.True(proof.SameProof(next.DatumSymbols.Single().PlanarSizeEvidence!));
@@ -158,7 +157,7 @@ public sealed partial class DrawingAnnotationTests
     {
         await using var f=new Fixture();var proof=await Planar(f);using var files=new TestFiles();await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutDatum(f.Sheet,Median(f,proof)));
         var storage=new CadDocumentStorage(datumResolver:f.Kernel);var path=files.PathFor("forged.cadoryx");await f.Session.SaveAsync(storage,path);
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
             var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);var sheet=book.Sheets.Single();var datum=sheet.Datums!.Single();var p=datum.PlanarSize!;
             p=mutation switch{"width"=>p with{Width=31},"opposite-anchor"=>p with{OppositeSource=p.OppositeSource with{Parameter=p.OppositeSource.Parameter+.1}},
@@ -172,7 +171,7 @@ public sealed partial class DrawingAnnotationTests
         await Assert.ThrowsAsync<CadValidationException>(()=>storage.SaveAsync(forged,f.Assets,kept));Assert.Equal("Keep",File.ReadAllText(kept));
     }
 
-    internal static void StripDrawingPlanarFieldsForLegacy(string path)=>FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+    internal static void StripDrawingPlanarFieldsForLegacy(string path)=>CadoryxArchive.RewriteSection(path,"drawings",bytes=>
     {
         var book=JsonNode.Parse(MessagePackSerializer.ConvertToJson(bytes))!.AsArray();
         foreach(var sheet in book[0]!.AsArray())
@@ -193,7 +192,7 @@ public sealed partial class DrawingAnnotationTests
         await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutDatum(f.Sheet,datum));
         var path=files.PathFor("v11.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);
         if(!forgedNil)StripDrawingPlanarFieldsForLegacy(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=11}:s)]});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=11}:s)]});
         if(forgedNil)await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,f.Assets));
         else using(var loaded=await new CadDocumentStorage().LoadAsync(path,f.Assets))Assert.Equal(datum,loaded.Snapshot.DrawingSheets[f.Sheet].DatumSymbols.Single());
     }

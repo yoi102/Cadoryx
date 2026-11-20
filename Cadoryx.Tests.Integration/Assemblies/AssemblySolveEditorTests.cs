@@ -81,7 +81,8 @@ public sealed class AssemblySolveEditorTests
             var b=await Kernel.ResolveAssemblyDatumAsync(Session.Snapshot,second,body.Id,index,map.Fingerprint,Assets);
             await Session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(AssemblyConstraintId.New(),"Exact plane origins",AssemblyConstraintKind.Coincident,a,b));
         }
-        public async ValueTask DisposeAsync(){Kernel.Release.TrySetResult();Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Kernel.Release.TrySetResult();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
     private sealed class DelayedKernel:IGeometryKernel,IAssemblyDatumResolver
     {

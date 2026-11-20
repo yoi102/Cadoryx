@@ -20,7 +20,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -62,8 +61,8 @@ public sealed class HolePatternTests
             using var result=await f.Kernel.EvaluateAsync(loadedPattern,f.Assets);Assert.Equal(body.Geometry.VolumeMm3,result.Geometry.VolumeMm3,5);
             if(!verified){Assert.Null(result.TopologyHistory);Assert.Contains(result.Diagnostics,d=>d.Code=="HISTORY.UNSUPPORTED");}
         }
-        Assert.Contains("cadoryx.hole-replay.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=28}:s).ToImmutableArray()});
+        Assert.Contains("cadoryx.hole-replay.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=28}:s).ToImmutableArray()});
         int count=f.Assets.Count;await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
     }
 
@@ -119,7 +118,7 @@ public sealed class HolePatternTests
         using var files=new TestFiles();await using var f=new Fixture();await f.Initialize();
         await f.Session.ExecuteAsync(new AddHolePatternCommand(f.Seed.OutputBodyId,new(f.Seed.Id,(HoleRecipe)f.Seed.Recipe,f.Layout(RepetitionKind.Linear)),"Holes"));
         var storage=new CadDocumentStorage();var path=files.PathFor("invalid.cadoryx");await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
-        FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var pack=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes,MessagePackSerializerOptions.Standard);
             return MessagePackSerializer.Serialize(pack with{Features=pack.Features.Select(feature=>
@@ -180,6 +179,7 @@ public sealed class HolePatternTests
             return new(Seed.Result,kind,frame,count,kind==RepetitionKind.Mirror?0:kind==RepetitionKind.Circular?0:8,
                 Enumerable.Range(0,count).Select(_=>Guid.NewGuid()).ToImmutableArray(),RepetitionOutput.Fused,include,kind==RepetitionKind.Circular);
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

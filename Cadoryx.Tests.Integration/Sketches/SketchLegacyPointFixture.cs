@@ -6,7 +6,6 @@ using Cadoryx.Db;
 using MessagePack;
 using Xunit;
 using Cadoryx.Db.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -36,15 +35,15 @@ internal static class SketchLegacyPointFixture
     }
     internal static void Prepare(string path)
     {
-        FormatEvolutionTests.RewriteSection(path,"sketches",WithoutOrigins);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{
+        CadoryxArchive.RewriteSection(path,"sketches",WithoutOrigins);
+        CadoryxArchive.RewriteManifest(path,m=>m with{
             RequiredCapabilities=m.RequiredCapabilities.Where(c=>c!="cadoryx.sketch-point-origins.1").ToImmutableArray(),
             Sections=m.Sections.Select(s=>s.Kind=="document"&&s.SchemaVersion is 57 or 58 or 59 or 60?s with{SchemaVersion=56}:
                 s.Kind=="sketches"&&s.SchemaVersion==22?s with{SchemaVersion=21}:s).ToImmutableArray()});
     }
     internal static string GeometryHash(string path)
     {
-        var section=FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind=="sketches");
+        var section=CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind=="sketches");
         using var zip=ZipFile.OpenRead(path);using var stream=zip.GetEntry(section.Path)!.Open();using var buffer=new MemoryStream();stream.CopyTo(buffer);
         return Convert.ToHexString(SHA256.HashData(WithoutOrigins(buffer.ToArray())));
     }

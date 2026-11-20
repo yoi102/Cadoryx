@@ -13,7 +13,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -29,7 +28,7 @@ public sealed class TopologyStorageTests
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Box"));
         var r=TopologyReference.Box(session.Snapshot,session.Snapshot.Features.Keys.Single(),BoxBoundary.XMax);
         await session.ExecuteAsync(new UpsertTopologyReferenceCommand(r));string path=files.PathFor("bad.cadoryx");await storage.SaveAsync(session.Snapshot,assets,path);int count=assets.Count;
-        FormatEvolutionTests.RewriteSection(path,"topology",bytes=>
+        CadoryxArchive.RewriteSection(path,"topology",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackTopologyReferences>(bytes);var item=data.References.Single();
             item=mutation switch
@@ -51,7 +50,7 @@ public sealed class TopologyStorageTests
     {
         using var files=new TestFiles();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var snapshot=DocumentSnapshot.Create("Topology");
         string path=files.PathFor("bad.cadoryx");await storage.SaveAsync(snapshot,assets,path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=mutation=="missing"?m.Sections.Where(s=>s.Kind!="topology").ToImmutableArray():
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=mutation=="missing"?m.Sections.Where(s=>s.Kind!="topology").ToImmutableArray():
             m.Sections.Select(s=>s.Kind==(mutation=="future"?"topology":"document")?s with{SchemaVersion=mutation=="future"?99:3}:s).ToImmutableArray()});
         if(mutation=="missing")using(var zip=System.IO.Compression.ZipFile.Open(path,System.IO.Compression.ZipArchiveMode.Update))zip.GetEntry("sections/topology.msgpack")!.Delete();
         if(mutation=="legacy-collision")await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));

@@ -13,7 +13,6 @@ using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -80,7 +79,7 @@ public sealed partial class PlanarFaceEditingTests
     {
         using var files=new TestFiles();await using var f=await Fixture.Create(bores:1);await f.Apply(new DefeatureRecipe(f.Source.Result,f.SelectMany(s=>s.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)));
         var storage=new CadDocumentStorage(faceEditResolver:f.Kernel);var path=files.PathFor("remove.cadoryx");await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
-        FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
             return MessagePackSerializer.Serialize(data with{Features=data.Features.Select(feature=>feature.Recipe.FaceEdit is {} edit?

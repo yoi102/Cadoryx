@@ -28,7 +28,7 @@ public sealed class SketchFreeformConsumerTests
     };
     [Fact] public async Task NativeFreeformSourceRevisionFreezesOriginalBrepAndExplicitReselectionRebuildsConsumer()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             using(var shape=SketchFreeformProjectionTests.NativeSource(2))using(var stored=OcctGeometryBridge.StoreShape(shape,assets))
@@ -54,7 +54,7 @@ public sealed class SketchFreeformConsumerTests
     }
     [Fact] public async Task FourNestedPeriodicRegionsAutoNestAndExactExtrusionRetainHoleIslandDefinitions()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Periodic regions",RigidTransform3d.Identity));foreach(double scale in new[]{4d,3,2,1})d.AddFreeform(Periodic(scale));

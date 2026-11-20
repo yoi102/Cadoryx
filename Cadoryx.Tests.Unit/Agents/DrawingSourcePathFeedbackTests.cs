@@ -92,7 +92,8 @@ public sealed class DrawingSourcePathFeedbackTests
         internal Fixture(){Session=new(DocumentSnapshot.Create("Source path guide"),Assets,Kernel,new InlineSessionDispatcher());Document=new(Session,Kernel,new CadMessageLog());Tools=new(new CadCommandLineService(),Document);}
         internal async Task<JsonDocument> Query(JsonObject args,CancellationToken token=default)=>JsonDocument.Parse(await Tools.ExecuteAsync(new("query","cad_drawing",args.ToJsonString()),token));
         internal void Unchanged(DocumentSnapshot before){Assert.Same(before,Session.Snapshot);Assert.False(Session.CanUndo);Assert.False(Session.CanRedo);Assert.Equal(0,Assets.Count);Assert.Equal(0,Assets.SizeBytes);Assert.Equal(0,Kernel.Calls);}
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);Assert.Equal(0,Kernel.Calls);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count),("Kernel.Calls",Kernel.Calls));}
     }
     private sealed class NeverGeometryKernel:IGeometryKernel
     {

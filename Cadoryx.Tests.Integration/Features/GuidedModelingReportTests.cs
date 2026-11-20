@@ -15,7 +15,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.IO.Sections;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -57,7 +56,7 @@ public sealed class GuidedModelingReportTests(ITestOutputHelper output)
             {
                 string path=files.Path(json?"report-json.cadoryx":"report-messagepack.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);
                 if(json)SketchExpressionSectionTests.Rewrite(path,GuidedModelingReportStorage.Kind,_=>GuidedModelingReportStorage.EncodeJson(before.Features.Values),"json",1);
-                var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(19,manifest.Sections.Length);Assert.Equal("0.7.8",manifest.ApplicationVersion);
+                var manifest=CadoryxArchive.Manifest(path);Assert.Equal(19,manifest.Sections.Length);Assert.Equal("0.7.8",manifest.ApplicationVersion);
                 Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
                 Assert.Contains(GuidedModelingReportStorage.Capability,manifest.RequiredCapabilities);
                 Assert.True(manifest.Sections.Single(s=>s.Kind==GuidedModelingReportStorage.Kind).Required);
@@ -86,10 +85,10 @@ public sealed class GuidedModelingReportTests(ITestOutputHelper output)
         {
             if(fault=="missing-section")
             {
-                string entryPath=FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind==GuidedModelingReportStorage.Kind).Path;
+                string entryPath=CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind==GuidedModelingReportStorage.Kind).Path;
                 using var zip=ZipFile.Open(path,ZipArchiveMode.Update);zip.GetEntry(entryPath)!.Delete();
             }
-            FormatEvolutionTests.RewriteManifest(path,m=>fault switch
+            CadoryxArchive.RewriteManifest(path,m=>fault switch
             {
                 "missing-section"=>m with{Sections=m.Sections.Where(s=>s.Kind!=GuidedModelingReportStorage.Kind).ToImmutableArray()},
                 "missing-capability"=>m with{RequiredCapabilities=m.RequiredCapabilities.Where(c=>c!=GuidedModelingReportStorage.Capability).ToImmutableArray()},
@@ -135,15 +134,15 @@ public sealed class GuidedModelingReportTests(ITestOutputHelper output)
     public async Task LegacyGuidedResultRetainsBytesAndUnknownEstimatesWithoutInventingCurrentPolicy(bool json)
     {
         using var files=new Files();await using var f=await CurvedConsumerTestScene.Create("spline-loft",false,true,true);
-        string path=files.Path("legacy.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);var manifest=FormatEvolutionTests.Manifest(path);
+        string path=files.Path("legacy.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);var manifest=CadoryxArchive.Manifest(path);
         using(var zip=ZipFile.Open(path,ZipArchiveMode.Update))zip.GetEntry(manifest.Sections.Single(s=>s.Kind==GuidedModelingReportStorage.Kind).Path)!.Delete();
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(s=>s.Kind!=GuidedModelingReportStorage.Kind).ToImmutableArray(),
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(s=>s.Kind!=GuidedModelingReportStorage.Kind).ToImmutableArray(),
             RequiredCapabilities=m.RequiredCapabilities.Where(c=>c!=GuidedModelingReportStorage.Capability).ToImmutableArray()});
         if(json)SketchExpressionSectionTests.Rewrite(path,"sketch-expressions",_=>SketchExpressionSectionStorage.EncodeJson(f.Session.Snapshot.Sketches.Values),"json",3);
         using var loaded=await new CadDocumentStorage().LoadAsync(path,f.Assets);var original=f.Session.Snapshot.Features[f.Feature!.Value];var restored=loaded.Snapshot.Features[original.Id];
         Assert.Null(restored.GuidedModelingReport);Assert.Equal(original.Result,restored.Result);Assert.Contains(loaded.Diagnostics,d=>d.Code=="IO.GUIDED_REPORT_UNKNOWN");
         string resaved=files.Path("legacy-resaved.cadoryx");await new CadDocumentStorage().SaveAsync(loaded.Snapshot,f.Assets,resaved);
-        Assert.Equal(18,FormatEvolutionTests.Manifest(resaved).Sections.Length);Assert.DoesNotContain(GuidedModelingReportStorage.Capability,FormatEvolutionTests.Manifest(resaved).RequiredCapabilities);
+        Assert.Equal(18,CadoryxArchive.Manifest(resaved).Sections.Length);Assert.DoesNotContain(GuidedModelingReportStorage.Capability,CadoryxArchive.Manifest(resaved).RequiredCapabilities);
     }
 
     [Theory][InlineData("sweep",false)][InlineData("sweep",true)][InlineData("loft",false)][InlineData("loft",true)]

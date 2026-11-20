@@ -102,6 +102,7 @@ public sealed partial class ContourLocalTests
             foreach(var item in map.Topology.Where(t=>t.Kind==kind)){using var sub=map.CopySubshape(item.Selection);if(predicate(sub.GetBoundingBox()))return new(Session.Snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,item.Selection.Index,kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?HistoryShapeKind.Edge:HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);}
             throw new InvalidOperationException("Fixture exact selection missing.");
         }
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

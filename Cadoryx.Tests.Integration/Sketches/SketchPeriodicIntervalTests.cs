@@ -15,7 +15,6 @@ using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.NativeOcct.Surfaces;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -61,7 +60,7 @@ public sealed class SketchPeriodicIntervalTests
     [Theory][InlineData(0,false)][InlineData(0,true)][InlineData(1,false)][InlineData(1,true)][InlineData(2,false)][InlineData(2,true)]
     public async Task PeriodicFiniteBoundariesKeepTheOriginalBasisThroughSolidUndoAndStorage(int range,bool reversed)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var g=Interval(0,range,reversed);var d=new SketchDraft(CadSketch.Create(part,"Periodic finite boundary",RigidTransform3d.Identity));d.AddFreeform(g);
@@ -95,7 +94,7 @@ public sealed class SketchPeriodicIntervalTests
     [Theory][InlineData(-1,false)][InlineData(-1,true)][InlineData(0,false)][InlineData(0,true)][InlineData(1,false)][InlineData(1,true)]
     public async Task C0FiniteSolidCanEndAtThePeriodicSeamWithoutChangingTheAuthorBasis(int shift,bool reversed)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var basis=Basis(2);double period=basis.Knots[^1]-basis.Knots[0];
@@ -114,7 +113,7 @@ public sealed class SketchPeriodicIntervalTests
     }
     [Fact] public async Task IntervalParametersCanCrossTheSeamWhileEndpointsAndConsumersFollowTheirExplicitIds()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Periodic driven interval",RigidTransform3d.Identity));var initialCurve=Basis(0) with{FirstParameter=.5,LastParameter=1.5};d.AddFreeform(initialCurve);
@@ -137,14 +136,14 @@ public sealed class SketchPeriodicIntervalTests
     [Theory][InlineData("sketches")][InlineData("features")]
     public async Task LegacySchemasCannotDisguiseAnOutsidePeriodicInterval(string section)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Versioned periodic interval",RigidTransform3d.Identity));d.AddFreeform(Interval(0,0,false));var id=d.Value.Freeforms.Single().Id;
             d.ExposeCurveEndpoints(id);SketchExactEndpointTests.Close(d,id,false);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var s=session.Snapshot.Sketches[d.Value.Id];var source=SketchProfileReference.CreateMixed(s,[id,s.Lines.Single().Id]);
             await session.ExecuteAsync(new AddBodyCommand(source.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,s.Plane)),"Periodic consumer",part,sketchSource:source));
             var storage=new CadDocumentStorage();string path=files.PathFor("legacy-periodic.cadoryx");await session.SaveAsync(storage,path);
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind==section?s with{SchemaVersion=section=="sketches"?15:34}:s).ToImmutableArray()});
+            CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind==section?s with{SchemaVersion=section=="sketches"?15:34}:s).ToImmutableArray()});
             var error=await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Contains("legacy curve schema",error.ToString());
         }
         Assert.Equal(0,assets.Count);

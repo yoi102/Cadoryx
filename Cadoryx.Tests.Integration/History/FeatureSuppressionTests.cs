@@ -8,7 +8,6 @@ using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.History;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -62,7 +61,7 @@ public sealed class FeatureSuppressionTests
             session.Snapshot.Validate();
 
             await session.SaveAsync(storage,path);
-            FormatEvolutionTests.RewriteManifest(path,m=>m with
+            CadoryxArchive.RewriteManifest(path,m=>m with
             {
                 Sections=[..m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=20}:s)]
             });
@@ -121,7 +120,7 @@ public sealed class FeatureSuppressionTests
             var feature=session.Snapshot.Features.Values.Single();
             await session.ExecuteAsync(new SetFeatureSuppressionCommand(feature.Id,true));
             var path=files.PathFor("wrong-version.cadoryx");await session.SaveAsync(storage,path);
-            FormatEvolutionTests.RewriteManifest(path,m=>m with
+            CadoryxArchive.RewriteManifest(path,m=>m with
             {
                 Sections=[..m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=20}:s)]
             });

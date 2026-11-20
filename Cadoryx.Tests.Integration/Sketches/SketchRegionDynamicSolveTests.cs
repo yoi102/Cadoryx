@@ -129,7 +129,7 @@ public sealed class SketchRegionDynamicSolveTests(ITestOutputHelper output)
         var culture=System.Globalization.CultureInfo.CurrentUICulture;System.Globalization.CultureInfo.CurrentUICulture=System.Globalization.CultureInfo.GetCultureInfo(language);
         try
         {
-            var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
+            var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
             var document=new CadDocumentViewModel(session,Kernel,new CadMessageLog());
             try
             {
@@ -168,7 +168,7 @@ public sealed class SketchRegionDynamicSolveTests(ITestOutputHelper output)
     }
     [Fact] public void GroupSegmentsDoNotAdvertiseOrAcceptIndependentC1DistanceTargets()
     {
-        var(initial,part)=SketchCommandTests.Document();var s=Rectangle(SketchRegionAuthorJoin.Round) with{PartId=part};var document=initial with{Sketches=initial.Sketches.Add(s.Id,s)};
+        var(initial,part)=TestDocuments.SinglePart();var s=Rectangle(SketchRegionAuthorJoin.Round) with{PartId=part};var document=initial with{Sketches=initial.Sketches.Add(s.Id,s)};
         Assert.Empty(SketchExpressionParameters.All(s));var c=s.ExpressionCurves.First(c=>c.Geometry.Kind==SketchCurveExpressionKind.Offset);
         var target=ParameterTarget.SketchCurve(s.Id,c.Id,"OffsetDistance",0);
         Assert.Throws<CadValidationException>(()=>SketchCurveParameterTargets.Read(document,target));
@@ -202,7 +202,7 @@ public sealed class SketchRegionDynamicSolveTests(ITestOutputHelper output)
     }
     [Fact] public async Task CommandRejectsForgedSolverThatDropsTheGroupWithoutPublishingAnything()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
         var s=Rectangle(SketchRegionAuthorJoin.Round) with{PartId=part};var before=session.Snapshot;int count=assets.Count;
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(s,new DroppingSolver())));
         Assert.Same(before,session.Snapshot);Assert.Equal(count,assets.Count);Assert.False(session.CanUndo);
@@ -215,7 +215,7 @@ public sealed class SketchRegionDynamicSolveTests(ITestOutputHelper output)
     }
     [Fact] public async Task RecoveryReopensActualGroupPayloadAndCanContinueSourceEditing()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var s=Rectangle(SketchRegionAuthorJoin.Round) with{PartId=part};
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var s=Rectangle(SketchRegionAuthorJoin.Round) with{PartId=part};
         var snapshot=initial with{Sketches=initial.Sketches.Add(s.Id,s)};var assets=new MemoryAssetStore();var storage=new CadDocumentStorage(regionVerifier:Kernel);
         var path=files.PathFor("recovery");var sessionId=Guid.NewGuid();RecoveryKey key;
         using(var writer=new CadRecoveryStore(path,storage))
@@ -285,7 +285,7 @@ public sealed class SketchRegionDynamicSolveTests(ITestOutputHelper output)
     [Theory][InlineData(false)][InlineData(true)]
     public async Task C1SourceRadiusRecomputesFourLayerExactSolidAndRoundtripWithAtomicUndo(bool reverseSeeds)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,Kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Four layer region",RigidTransform3d.Identity),Kernel);
         foreach(double radius in new[]{8d,6d,4d,2d})d.AddCircle(new(0,0),radius);

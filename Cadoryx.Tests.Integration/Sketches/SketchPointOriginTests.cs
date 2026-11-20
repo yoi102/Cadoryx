@@ -13,7 +13,6 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -60,7 +59,7 @@ public sealed class SketchPointOriginTests
     }
     [Fact] public async Task InjectableSolverCannotRewritePointOrigin()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Solver origins",RigidTransform3d.Identity));d.AddPoint(new(0,0));
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(d.Value,new CorruptOrigin())));Assert.Same(initial,session.Snapshot);Assert.Equal(0,assets.Count);
     }
@@ -72,7 +71,7 @@ public sealed class SketchPointOriginTests
     }
     private static async Task<(CadDocumentSession Session,MemoryAssetStore Assets,CadSketch Sketch)> Stored()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Stored origins",RigidTransform3d.Identity));d.AddPoint(new(4,4));d.AddLine(new(0,0),new(1,0));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));return(session,assets,session.Snapshot.Sketches[d.Value.Id]);
     }
@@ -82,7 +81,7 @@ public sealed class SketchPointOriginTests
         {
             var storage=new CadDocumentStorage();var path=files.PathFor("origin.cadoryx");await session.SaveAsync(storage,path);
             using(var loaded=await storage.LoadAsync(path,assets))Assert.Equal(sketch.Points.ToArray(),loaded.Snapshot.Sketches[sketch.Id].Points.ToArray());
-            var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(22,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
+            var manifest=CadoryxArchive.Manifest(path);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(22,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
             RecoveryKey key;using(var recovery=new CadRecoveryStore(files.PathFor("recovery"),storage)){var id=Guid.NewGuid();key=new(recovery.RunId,id);await recovery.WriteAsync(id,session.Snapshot,assets,null);}
             using var reader=new CadRecoveryStore(files.PathFor("recovery"),storage);using var recovered=await reader.OpenAsync(key,assets);Assert.Equal(sketch.Points.ToArray(),recovered.Document.Snapshot.Sketches[sketch.Id].Points.ToArray());
         }Assert.Equal(0,assets.Count);
@@ -92,9 +91,9 @@ public sealed class SketchPointOriginTests
         using var files=new TestFiles();var(session,assets,sketch)=await Stored();await using(session)
         {
             var storage=new CadDocumentStorage();var path=files.PathFor("legacy-origin.cadoryx");await session.SaveAsync(storage,path);
-            FormatEvolutionTests.RewriteSection(path,"sketches",bytes=>
+            CadoryxArchive.RewriteSection(path,"sketches",bytes=>
             {var root=JsonNode.Parse(MessagePackSerializer.ConvertToJson(bytes))!;foreach(var s in root[0]!.AsArray())foreach(var p in s![4]!.AsArray())p!.AsArray().RemoveAt(4);return MessagePackSerializer.ConvertFromJson(root.ToJsonString());});
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{ApplicationVersion="0.7.4",RequiredCapabilities=m.RequiredCapabilities.Where(c=>c!="cadoryx.sketch-point-origins.1").ToImmutableArray(),Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=56}:s.Kind=="sketches"?s with{SchemaVersion=21}:s).ToImmutableArray()});
+            CadoryxArchive.RewriteManifest(path,m=>m with{ApplicationVersion="0.7.4",RequiredCapabilities=m.RequiredCapabilities.Where(c=>c!="cadoryx.sketch-point-origins.1").ToImmutableArray(),Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=56}:s.Kind=="sketches"?s with{SchemaVersion=21}:s).ToImmutableArray()});
             using var loaded=await storage.LoadAsync(path,assets);var actual=loaded.Snapshot.Sketches[sketch.Id];Assert.All(actual.Points,p=>Assert.Equal(SketchPointOrigin.Unknown,p.Origin));
             Assert.Equal(sketch.Points.Select(p=>(p.Id,p.Position,p.IsConstruction)),actual.Points.Select(p=>(p.Id,p.Position,p.IsConstruction)));Assert.Equal(sketch.Lines.ToArray(),actual.Lines.ToArray());
         }Assert.Equal(0,assets.Count);
@@ -105,9 +104,9 @@ public sealed class SketchPointOriginTests
         using var files=new TestFiles();var(session,assets,sketch)=await Stored();await using(session)
         {
             var storage=new CadDocumentStorage();var path=files.PathFor("bad-origin.cadoryx");await session.SaveAsync(storage,path);var before=session.Snapshot;
-            if(fault is "enum" or "missing" or "extra")FormatEvolutionTests.RewriteSection(path,"sketches",bytes=>
+            if(fault is "enum" or "missing" or "extra")CadoryxArchive.RewriteSection(path,"sketches",bytes=>
             {var root=JsonNode.Parse(MessagePackSerializer.ConvertToJson(bytes))!;var point=root[0]![0]![4]![0]!.AsArray();if(fault=="enum")point[4]=3;else if(fault=="missing")point.RemoveAt(4);else point.Add(0);return MessagePackSerializer.ConvertFromJson(root.ToJsonString());});
-            else FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"&&fault is "document-version" or "both-versions"?s with{SchemaVersion=56}:s.Kind=="sketches"&&fault is "sketch-version" or "both-versions"?s with{SchemaVersion=21}:s).ToImmutableArray()});
+            else CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"&&fault is "document-version" or "both-versions"?s with{SchemaVersion=56}:s.Kind=="sketches"&&fault is "sketch-version" or "both-versions"?s with{SchemaVersion=21}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Same(before,session.Snapshot);Assert.Equal(sketch.Points.ToArray(),session.Snapshot.Sketches[sketch.Id].Points.ToArray());Assert.Equal(0,assets.Count);
         }
     }

@@ -109,7 +109,7 @@ public sealed partial class SketchRegionReselectionTests
         var updated=SketchRegionSourceReselection.Apply(authored.Sketch,authored.Group,[[b.Id,right.Id,top.Id,left.Id]],Kernel);
         Assert.Equal(8,updated.ExpressionCurves.Length);Assert.Equal(SketchExpressionSourceKind.Bezier,updated.RegionOffsets[0].Sources[0][0].Kind);
         Assert.Equal(authored.Sketch.ExpressionCurves.Select(c=>(c.Id,c.Endpoints)),updated.ExpressionCurves.Select(c=>(c.Id,c.Endpoints)));
-        var(doc,part)=SketchCommandTests.Document();updated=updated with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(updated.Id,updated)};
+        var(doc,part)=TestDocuments.SinglePart();updated=updated with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(updated.Id,updated)};
         var root=Assert.Single(SketchRegionAuthorModel.Roots(updated,authored.Group));
         var profile=new SketchProfileReference(updated.Id,updated.Revision,[]){MixedBoundaryIds=root.MixedCurveIds};var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());
@@ -123,7 +123,7 @@ public sealed partial class SketchRegionReselectionTests
 
     [Fact] public async Task SelectionRequiresAllExplicitSlotsAndOneApplyProducesOneDraftUndo()
     {
-        var(s,id,slots)=Circles();var(doc,part)=SketchCommandTests.Document();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
+        var(s,id,slots)=Circles();var(doc,part)=TestDocuments.SinglePart();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());
         var document=new CadDocumentViewModel(session,Kernel,new CadMessageLog());
         try
@@ -145,7 +145,7 @@ public sealed partial class SketchRegionReselectionTests
     [Theory][InlineData("cancel")][InlineData("owner")][InlineData("rows")]
     public async Task LateNativePreparationCannotPublishAfterCancellationOrChangedMapping(string change)
     {
-        var(s,id,slots)=Circles();var(doc,part)=SketchCommandTests.Document();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
+        var(s,id,slots)=Circles();var(doc,part)=TestDocuments.SinglePart();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
         using var kernel=new WorkflowKernel{Gate=true};var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher());
         var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
@@ -173,7 +173,7 @@ public sealed partial class SketchRegionReselectionTests
     [Theory][InlineData(false,false)][InlineData(true,false)][InlineData(false,true)][InlineData(true,true)]
     public async Task RetainedRegionParametersRejectFamilyOrDirectionChangesEvenWhenSourceIdentityIsUnchanged(bool reference,bool direction)
     {
-        var(doc,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Same source identity",RigidTransform3d.Identity));
+        var(doc,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Same source identity",RigidTransform3d.Identity));
         if(direction)d.AddEllipse(new(new(0,0),new(5,0),new(0,2),0,Math.Tau));else d.AddCircle(new(0,0),3);
         var source=direction?d.Value.Ellipses[0].Id:d.Value.Circles[0].Id;
         var created=SketchRegionOffsetAuthoring.Create(d.Value,[source],.2,SketchRegionAuthorJoin.Miter,Kernel);var s=created.Sketch;
@@ -192,7 +192,7 @@ public sealed partial class SketchRegionReselectionTests
 
     [Fact] public async Task CompleteReselectionRefreshesDescendantGroupsAndKeepsOldSourceDriversIndependent()
     {
-        var(s,id,slots)=Circles();var(doc,part)=SketchCommandTests.Document();s=s with{PartId=part};var d=new SketchDraft(s,Kernel);
+        var(s,id,slots)=Circles();var(doc,part)=TestDocuments.SinglePart();s=s with{PartId=part};var d=new SketchDraft(s,Kernel);
         var child=d.OffsetExpressionRegions([s.ExpressionCurves[0].Id],.1,SketchRegionAuthorJoin.Miter,Kernel);var before=d.Value;
         var prepared=SketchRegionSourceReselection.Prepare(before,id,slots,Kernel);d.ApplyPreparedRegionSources(prepared);var after=d.Value;
         Assert.Equal(before.ExpressionCurves.Select(c=>(c.Id,c.Endpoints)),after.ExpressionCurves.Select(c=>(c.Id,c.Endpoints)));
@@ -212,7 +212,7 @@ public sealed partial class SketchRegionReselectionTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task TerminalAndAgentUseTheSameExplicitMapAndOneDocumentUndo(bool agent)
     {
-        var(s,id,slots)=Circles();var(doc,part)=SketchCommandTests.Document();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
+        var(s,id,slots)=Circles();var(doc,part)=TestDocuments.SinglePart();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());var document=new CadDocumentViewModel(session,Kernel,new CadMessageLog());
         try
         {
@@ -245,7 +245,7 @@ public sealed partial class SketchRegionReselectionTests
     [InlineData("unexpected")][InlineData("duplicate")][InlineData("state")][InlineData("document")][InlineData("driver")][InlineData("reference")]
     public async Task AgentRejectsUnprovedRegionMapsAndStaleOrParameterBoundAuthorsAtomically(string fault)
     {
-        var(s,id,slots)=Circles();var(doc,part)=SketchCommandTests.Document();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
+        var(s,id,slots)=Circles();var(doc,part)=TestDocuments.SinglePart();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
         if(fault is "driver" or "reference")
         {
             var target=ParameterTarget.SketchRegion(s.Id,id);var p=new CadParameter(Guid.NewGuid(),"distance",ParameterDimension.Length,fault=="reference"?"":".2 mm",fault=="reference"?target:null);
@@ -275,7 +275,7 @@ public sealed partial class SketchRegionReselectionTests
     [Theory][InlineData(false,false)][InlineData(true,false)][InlineData(false,true)][InlineData(true,true)]
     public async Task TerminalAndAgentDiscardPreparedMapsWhenCancellationOrStateChangeArrivesDuringNativeWork(bool agent,bool stateChange)
     {
-        var(s,id,slots)=Circles();var(doc,part)=SketchCommandTests.Document();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
+        var(s,id,slots)=Circles();var(doc,part)=TestDocuments.SinglePart();s=s with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(s.Id,s)};
         using var kernel=new WorkflowKernel{Gate=true};using var cancel=new CancellationTokenSource();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(doc,assets,kernel,new InlineSessionDispatcher());var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try

@@ -24,7 +24,6 @@ using Cadoryx.Commands.Sketches;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Kernel.Occt.Workers;
-using Cadoryx.Tests.Sketches;
 
 namespace Cadoryx.Tests.Assemblies;
 
@@ -203,7 +202,7 @@ public sealed class SerializedOccurrenceConsumerTests
         Thread:MetricThreadHoles.Create(6,ThreadHand.Right,false,4.25,ThreadHoleRepresentation.Modeled));
     private static (DocumentSnapshot Snapshot,DefinitionId Part) Source(GeometryAssetRef geometry)
     {
-        var (snapshot,part)=SketchCommandTests.Document();var feature=FeatureId.New();var body=BodyId.New();
+        var (snapshot,part)=TestDocuments.SinglePart();var feature=FeatureId.New();var body=BodyId.New();
         var definition=(PartDefinition)snapshot.Definitions[part];var layer=snapshot.Layers.Keys.First();
         var result=snapshot with
         {

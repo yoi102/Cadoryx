@@ -299,6 +299,7 @@ public sealed class FeatureTimelineTests
             await Session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,[Base.OutputBodyId,Tool.OutputBodyId]));Cut=Session.Snapshot.Features.Values.Single(f=>f.Recipe is BooleanRecipe);
             Base=Session.Snapshot.Features[Base.Id];Tool=Session.Snapshot.Features[Tool.Id];
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

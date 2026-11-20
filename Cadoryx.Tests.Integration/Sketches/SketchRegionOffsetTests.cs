@@ -32,7 +32,7 @@ public sealed class SketchRegionOffsetTests
     [Theory] [InlineData(1,false)] [InlineData(-1,false)] [InlineData(1,true)] [InlineData(-1,true)]
     public async Task NestedMaterialUsesParityIndependentOfSeedOrderAndWinding(double distance,bool reverse)
     {
-        var (initial,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Nested",RigidTransform3d.Identity));var seeds=Nested(d);
+        var (initial,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Nested",RigidTransform3d.Identity));var seeds=Nested(d);
         if(reverse)d.Change(s=>s with{Lines=s.Lines.Select(l=>l with{Start=l.End,End=l.Start}).ToImmutableArray()});
         var before=d.Value;var result=d.OffsetRegions(reverse?seeds.Reverse():seeds,distance);
         Assert.Single(result.Roots);Assert.Equal(new[]{0,1,2,3},result.Boundaries.Select(b=>b.Depth).Order().ToArray());
@@ -59,7 +59,7 @@ public sealed class SketchRegionOffsetTests
     [Theory] [InlineData(1)] [InlineData(-1)]
     public async Task MixedArcBoundaryAndSeparateRootsProduceExactNativeSolids(double distance)
     {
-        var (initial,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Mixed",RigidTransform3d.Identity));
+        var (initial,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Mixed",RigidTransform3d.Identity));
         d.AddRectangle(new(0,0),new(40,20));var top=d.Value.Lines[2];d.RemoveEntities(new[]{top.Id});
         d.AddArc(new(40,20),new(20,40),new(0,20),existingStart:top.Start,existingEnd:top.End);var arc=d.Value.Arcs[0].Id;
         d.AddCircle(new(20,20),5);var hole=d.Value.Circles[^1].Id;d.AddCircle(new(100,0),10);var separate=d.Value.Circles[^1].Id;
@@ -127,7 +127,7 @@ public sealed class SketchRegionOffsetTests
     }
     [Fact] public async Task ExplicitOffsetRegionReferencesRecomputeAndReopenWithTheSameAuthors()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();var assets=new MemoryAssetStore();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Linked",RigidTransform3d.Identity));var seeds=Nested(d);var result=d.OffsetRegions(seeds,1);
         await session.ExecuteAsync(new UpsertSketchCommand(result.Sketch,solver));var sketch=session.Snapshot.Sketches[d.Value.Id];
@@ -146,7 +146,7 @@ public sealed class SketchRegionOffsetTests
     }
     [Fact] public async Task ProductionCommandPreviewCancelConfirmUndoAndStorageRemainAtomic()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));var seeds=Nested(d);
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var sketch=session.Snapshot.Sketches[d.Value.Id];var baseline=session.Snapshot;

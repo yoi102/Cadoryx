@@ -115,6 +115,7 @@ public sealed class DrawingActionFeedbackTests
         internal MemoryAssetStore Assets{get;}=new();internal CadDocumentSession Session{get;}private CadDocumentViewModel Document{get;}private CadAgentToolset Tools{get;}
         internal Fixture(){var kernel=new OcctGeometryKernel();Session=new(DocumentSnapshot.Create("Feedback guard"),Assets,kernel,new InlineSessionDispatcher());Document=new(Session,kernel,new CadMessageLog());Tools=new(new CadCommandLineService(),Document);}
         internal async Task<JsonDocument> Query(object args)=>JsonDocument.Parse(await Tools.ExecuteAsync(new(Guid.NewGuid().ToString(),"cad_drawing",JsonSerializer.Serialize(args)),default));
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

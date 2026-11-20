@@ -199,6 +199,7 @@ public sealed class InspectionRoleFeedbackTests
                 Assert.Equal(items, Document.Selection.Items); Assert.Equal(occurrence, Document.Selection.Occurrence);
             }
         }
-        public async ValueTask DisposeAsync() { Document.Detach(); await Session.DisposeAsync(); Assert.Equal(0, Assets.Count); Assert.Equal(0, Assets.SizeBytes); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync() { leaks.BeginDispose(); Document.Detach(); await Session.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count), ("Assets.SizeBytes",Assets.SizeBytes)); }
     }
 }

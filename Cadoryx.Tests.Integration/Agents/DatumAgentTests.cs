@@ -346,13 +346,10 @@ public sealed class DatumAgentTests
         internal async Task<JsonElement> CallJson(string json){var result=await Tools.ExecuteAsync(new("1","cad_datum",json),default);Assert.True(Success(result),result);using var parsed=JsonDocument.Parse(result);return parsed.RootElement.Clone();}
         internal async Task<JsonElement> Inspect(object fields){var json=await Tools.ExecuteAsync(new("2","cad_inspect",JsonSerializer.Serialize(fields)),default);Assert.True(Success(json),json);using var parsed=JsonDocument.Parse(json);return parsed.RootElement.Clone();}
         internal async Task<JsonElement> OtherTool(string tool,object fields){var args=JsonSerializer.SerializeToNode(fields)!.AsObject();args["documentId"]=Session.Snapshot.Id.ToString();args["stateId"]=Session.Snapshot.StateId.ToString();var json=await Tools.ExecuteAsync(new("3",tool,args.ToJsonString()),default);Assert.True(Success(json),json);using var parsed=JsonDocument.Parse(json);return parsed.RootElement.Clone();}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
         public async ValueTask DisposeAsync()
-        {
-            Document.Detach();var closing=Session.DisposeAsync();
-            // Cleanup also runs when a readiness or asset assertion failed before Release.
-            if(kernel is DelayedKernel delayed)delayed.Release.TrySetResult();
-            await closing;Assert.Equal(0,Assets.Count);
-        }
+        { leaks.BeginDispose(); Document.Detach(); var closing=Session.DisposeAsync(); // Cleanup also runs when a readiness or asset assertion failed before Release.
+            if(kernel is DelayedKernel delayed)delayed.Release.TrySetResult(); await closing; leaks.AssertZero(("Assets.Count",Assets.Count)); }
     }
     private sealed class DelayedKernel:IGeometryKernel,IDatumGeometryResolver
     {

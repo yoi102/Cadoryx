@@ -21,7 +21,6 @@ using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Exchange;
 
@@ -43,7 +42,7 @@ public sealed class SerializedGeometryReferenceTests
             Assert.NotNull(geometry.SerializedReferences);Assert.Equal(AssetFormatPolicy.CurrentReferenceTable,geometry.SerializedReferences.Format);
             using(var graph=OcctGeometryBridge.ReadReferencedShape(geometry,scene.Assets))VerifyGraph(graph);
             await scene.Session.SaveAsync(new CadDocumentStorage(),path);
-            var manifest=FormatEvolutionTests.Manifest(path);
+            var manifest=CadoryxArchive.Manifest(path);
             Assert.Equal(3,manifest.Sections.Single(s=>s.Kind=="geometry").SchemaVersion);
             Assert.Contains("cadoryx.native-reference-tables.1",manifest.RequiredCapabilities);
             Assert.Contains(manifest.Assets,a=>a.Id==geometry.SerializedReferences.TableAssetId&&a.Format==AssetFormatPolicy.CurrentReferenceTable);
@@ -127,13 +126,13 @@ public sealed class SerializedGeometryReferenceTests
         }
         Assert.Equal(0,sourceAssets.Count);
         if(fault is "missing" or "schema" or "payload")
-            FormatEvolutionTests.RewriteSection(path,"geometry",bytes=>
+            CadoryxArchive.RewriteSection(path,"geometry",bytes=>
             {
                 var table=MessagePackSerializer.Deserialize<PackGeometryTable>(bytes);
                 return MessagePackSerializer.Serialize(table with{Items=table.Items.Select(g=>g with{SerializedReferences=g.SerializedReferences! with
                     {TableHash=fault is "missing"?new string('0',64):fault is "payload"?g.Hash:g.SerializedReferences.TableHash,SchemaVersion=fault=="schema"?99:1}}).ToArray()});
             });
-        else FormatEvolutionTests.RewriteManifest(path,m=>fault switch
+        else CadoryxArchive.RewriteManifest(path,m=>fault switch
         {
             "legacy-schema"=>m with{Sections=m.Sections.Select(s=>s.Kind=="geometry"?s with{SchemaVersion=1}:s).ToImmutableArray()},
             "capability"=>m with{RequiredCapabilities=m.RequiredCapabilities.Remove("cadoryx.native-reference-tables.1")},

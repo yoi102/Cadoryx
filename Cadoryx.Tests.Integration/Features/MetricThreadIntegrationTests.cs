@@ -23,7 +23,6 @@ using Cadoryx.IO.Exchange;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -44,7 +43,7 @@ public sealed class MetricThreadIntegrationTests
         Assert.Equal(through?0:6,evidence.Thread!.DepthMm);Assert.NotEqual(nominal,evidence.DiameterMm);
         using var files=new TestFiles();string path=files.PathFor("thread.cadoryx");
         await f.Session.SaveAsync(new CadDocumentStorage(holeResolver:f.Kernel),path);
-        var manifest=FormatEvolutionTests.Manifest(path);Assert.Contains("cadoryx.thread-hole-intent.1",manifest.RequiredCapabilities);
+        var manifest=CadoryxArchive.Manifest(path);Assert.Contains("cadoryx.thread-hole-intent.1",manifest.RequiredCapabilities);
         Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
         Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
         Assert.Equal(14,manifest.Sections.Single(s=>s.Kind=="drawings").SchemaVersion);
@@ -77,7 +76,7 @@ public sealed class MetricThreadIntegrationTests
         using var files=new TestFiles();await using var f=await Fixture.Create(6,false);await f.AddTable();
         string path=files.PathFor("legacy.cadoryx");var storage=new CadDocumentStorage(holeResolver:f.Kernel);
         await f.Session.SaveAsync(storage,path);int held=f.Assets.Count;
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind==section?s with{SchemaVersion=section=="features"?39:12}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind==section?s with{SchemaVersion=section=="features"?39:12}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));Assert.Equal(held,f.Assets.Count);
     }
 
@@ -88,7 +87,7 @@ public sealed class MetricThreadIntegrationTests
         string path=files.PathFor("old.cadoryx");var storage=new CadDocumentStorage(holeResolver:f.Kernel);await f.Session.SaveAsync(storage,path);
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
         {"document"=>s with{SchemaVersion=46},"features"=>s with{SchemaVersion=39},"drawings"=>s with{SchemaVersion=12},_=>s}).ToImmutableArray()});
         using var loaded=await storage.LoadAsync(path,f.Assets);loaded.Snapshot.Validate();
         Assert.Null(((HoleRecipe)loaded.Snapshot.Features[f.Hole.Id].Recipe).Thread);Assert.Null(loaded.Snapshot.DrawingSheets[f.Sheet].HoleTables[0].Rows[0].Evidence.Thread);
@@ -99,7 +98,7 @@ public sealed class MetricThreadIntegrationTests
     {
         using var files=new TestFiles();await using var f=await Fixture.Create(8,false);var storage=new CadDocumentStorage();string path=files.PathFor("forged.cadoryx");
         await f.Session.SaveAsync(storage,path);int held=f.Assets.Count;
-        FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var pack=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);return MessagePackSerializer.Serialize(pack with{Features=pack.Features.Select(p=>
             {
@@ -247,6 +246,7 @@ public sealed class MetricThreadIntegrationTests
             var evidence=await Evidence();await Session.ExecuteAsync(DrawingHoleTableCommands.Put(Sheet,new(Guid.NewGuid(),View,"Threads",evidence.Source.Path,
                 evidence.Source.DefinitionId,RigidTransform3d.Translate(0,0,20),new(25,90)){Rows=[new(Guid.NewGuid(),1,evidence,new(0,0))]}));
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

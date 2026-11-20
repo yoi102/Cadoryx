@@ -12,7 +12,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -25,7 +24,7 @@ public sealed class ExactSplineAuthoringTests
 
     [Fact] public async Task NonuniformAuthorGeometryBuildsRecomputesAndReopensWithoutLosingKnots()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var solver=new ManagedSketchConstraintSolver();
         var d=Draft(part);var id=d.Value.Splines[0].Id;
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var sketch=session.Snapshot.Sketches[d.Value.Id];
@@ -43,7 +42,7 @@ public sealed class ExactSplineAuthoringTests
         Assert.Equal(new[]{0d,.6,1},loaded.Snapshot.Sketches[sketch.Id].Splines[0].Knots!.Knots);
         var restored=(ExtrudeRecipe)loaded.Snapshot.Features[feature.Id].Recipe;
         Assert.True(CubicSplineRegion.Same(restored.Profile.Spline,((ExtrudeRecipe)after.Features[feature.Id].Recipe).Profile.Spline));
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
         {"features"=>s with{SchemaVersion=31},"sketches"=>s with{SchemaVersion=11},_=>s}).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
     }
@@ -60,7 +59,7 @@ public sealed class ExactSplineAuthoringTests
 
     [Fact] public void SingleIntervalPreservesCurveIdAndSplitInvalidatesItWithUndoRedo()
     {
-        var (_,part)=SketchCommandTests.Document();var d=Draft(part);var original=d.Value;var spline=original.Splines[0];
+        var (_,part)=TestDocuments.SinglePart();var d=Draft(part);var original=d.Value;var spline=original.Splines[0];
         d.TrimSpline(spline.Id,.2,.8);Assert.Equal(spline.Id,d.Value.Splines[0].Id);
         var trimmed=SketchExactSplineEditing.Definition(d.Value,spline.Id);
         foreach(double t in new[]{0d,.3,.8,1})Near(Curve().Evaluate(.2+.6*t).Point,trimmed.Evaluate(t).Point);
@@ -72,7 +71,7 @@ public sealed class ExactSplineAuthoringTests
 
     [Fact] public void PointTrimUsesExactIntersectionsAndCoincidentBoundariesRejectAtomically()
     {
-        var (_,part)=SketchCommandTests.Document();var d=Draft(part);var spline=d.Value.Splines[0];
+        var (_,part)=TestDocuments.SinglePart();var d=Draft(part);var spline=d.Value.Splines[0];
         d.AddLine(new(0,4),new(30,4),construction:true);var before=d.Value;
         d.TrimSplineAt(spline.Id,Curve().Evaluate(.1).Point,new OcctGeometryKernel());
         var result=SketchExactSplineEditing.Definition(d.Value,spline.Id);Assert.InRange(Math.Abs(result.Controls[0].Y-4),0,1e-7);
@@ -82,7 +81,7 @@ public sealed class ExactSplineAuthoringTests
 
     [Fact] public void PointExtensionContinuesTheCubicPolynomialToAnExactFiniteBoundary()
     {
-        var (_,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Continue",RigidTransform3d.Identity));
+        var (_,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Continue",RigidTransform3d.Identity));
         var definition=new CubicSplineDefinition([new(0,0),new(1,1),new(2,1),new(3,0)],[0,1],[4,4]);d.AddSpline(definition);
         var id=d.Value.Splines[0].Id;d.AddLine(new(3.6,-5),new(3.6,5),construction:true);
         d.ExtendSplineAt(id,definition.Evaluate(.9).Point,new OcctGeometryKernel());
@@ -92,7 +91,7 @@ public sealed class ExactSplineAuthoringTests
 
     [Fact] public async Task SelfCrossingCurveCanBeAuthoredButCannotReplaceAValidSolid()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var solver=new ManagedSketchConstraintSolver();
         var d=new SketchDraft(CadSketch.Create(part,"Crossing diagnostics",RigidTransform3d.Identity));
         d.AddSpline(new CubicSplineDefinition([new(0,0),new(6,9),new(-6,9),new(2,0)],[0,1],[4,4]));d.Value.Validate();
@@ -105,9 +104,9 @@ public sealed class ExactSplineAuthoringTests
 
     [Fact] public async Task PreviousDeclaredSchemasWithoutNewFieldsStillMigrate()
     {
-        var (document,_)=SketchCommandTests.Document();var assets=new MemoryAssetStore();using var files=new TestFiles();
+        var (document,_)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();using var files=new TestFiles();
         string path=files.PathFor("legacy.cadoryx");await new CadDocumentStorage().SaveAsync(document,assets,path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
         {"document"=>s with{SchemaVersion=33},"features"=>s with{SchemaVersion=31},"sketches"=>s with{SchemaVersion=11},_=>s}).ToImmutableArray()});
         using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);loaded.Snapshot.Validate();Assert.Equal(document.StateId,loaded.Snapshot.StateId);
     }

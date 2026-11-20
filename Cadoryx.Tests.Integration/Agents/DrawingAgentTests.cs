@@ -373,6 +373,7 @@ public sealed class DrawingAgentTests
             var result=await Call(request);Success(result);return result["items"]!.AsArray().Where(s=>s!["selection"] is not null).Select(s=>s!).ToArray();
         }
         internal Task<DrawingTopologyReference> Resolve(JsonNode selection)=>Kernel.ResolveDrawingTopologyAsync(Session.Snapshot,Path,new(selection["bodyId"]!.GetValue<Guid>()),selection["index"]!.GetValue<int>(),selection["fingerprint"]!.GetValue<string>(),Assets);
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);System.IO.Directory.Delete(Directory,true);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));System.IO.Directory.Delete(Directory,true);}
     }
 }

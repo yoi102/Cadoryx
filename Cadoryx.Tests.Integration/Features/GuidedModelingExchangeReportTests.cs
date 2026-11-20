@@ -8,7 +8,6 @@ using Xunit;
 using Cadoryx.Db.Features;
 using Cadoryx.IO.Exchange;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -31,9 +30,9 @@ public sealed class GuidedModelingExchangeReportTests
         var storage=new CadDocumentStorage();string source=files.Path("source.cadoryx");await f.Session.SaveAsync(storage,source);
         if(!known)
         {
-            string entryPath=FormatEvolutionTests.Manifest(source).Sections.Single(s=>s.Kind==GuidedModelingReportStorage.Kind).Path;
+            string entryPath=CadoryxArchive.Manifest(source).Sections.Single(s=>s.Kind==GuidedModelingReportStorage.Kind).Path;
             using(var zip=ZipFile.Open(source,ZipArchiveMode.Update))zip.GetEntry(entryPath)!.Delete();
-            FormatEvolutionTests.RewriteManifest(source,m=>m with{Sections=m.Sections.Where(s=>s.Kind!=GuidedModelingReportStorage.Kind).ToImmutableArray(),
+            CadoryxArchive.RewriteManifest(source,m=>m with{Sections=m.Sections.Where(s=>s.Kind!=GuidedModelingReportStorage.Kind).ToImmutableArray(),
                 RequiredCapabilities=m.RequiredCapabilities.Where(c=>c!=GuidedModelingReportStorage.Capability).ToImmutableArray()});
         }
         int count=f.Assets.Count;string archive=files.Path("audit.zip");

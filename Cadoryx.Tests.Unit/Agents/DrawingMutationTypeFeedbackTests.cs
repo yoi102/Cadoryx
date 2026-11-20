@@ -177,7 +177,8 @@ public sealed class DrawingMutationTypeFeedbackTests
             request["authorJson"] = "{\"name\":\"Sheet\",\"widthMm\":297,\"heightMm\":210,\"unit\":\"Millimeter\",\"title\":\"Sheet\",\"standard\":\"ISO\"}";
             using var result = await Query(request.ToJsonString()); Assert.True(result.RootElement.GetProperty("success").GetBoolean(), result.RootElement.GetRawText());
         }
-        public async ValueTask DisposeAsync() { Document.Detach(); await Session.DisposeAsync(); Assert.Equal(0, Assets.Count); Assert.Equal(0, Kernel.Calls); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync() { leaks.BeginDispose(); Document.Detach(); await Session.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count), ("Kernel.Calls",Kernel.Calls)); }
     }
     internal sealed class NoGeometryKernel : IGeometryKernel, ITechnicalDrawingKernel
     {

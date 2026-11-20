@@ -18,7 +18,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -112,7 +111,7 @@ public sealed partial class DrawingHoleTableTests
         await using var f=new Fixture();await f.Init();var binding=await AddCoordinateDatums(f);
         await f.Session.ExecuteAsync(DrawingHoleTableCommands.Put(f.Sheet,f.Table(await f.Evidence()) with{CoordinateBinding=binding}));
         using var files=new TestFiles();var path=files.PathFor("corrupt.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(datumResolver:f.Kernel),path);
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
             var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);var sheet=book.Sheets[0];var table=sheet.HoleTables![0];
             table=kind switch
@@ -131,9 +130,9 @@ public sealed partial class DrawingHoleTableTests
     {
         await using var f=new Fixture();await f.Init();await f.Session.ExecuteAsync(DrawingHoleTableCommands.Put(f.Sheet,f.Table(await f.Evidence())));
         using var files=new TestFiles();var path=files.PathFor("v8.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(datumResolver:f.Kernel),path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=8}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=8}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage(datumResolver:f.Kernel).LoadAsync(path,f.Assets));
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
             var book=JsonNode.Parse(MessagePackSerializer.ConvertToJson(bytes))!.AsArray();var tables=book[0]![0]![15]!.AsArray();
             foreach(var node in tables){var table=node!.AsArray();table.RemoveAt(10);table.RemoveAt(9);}

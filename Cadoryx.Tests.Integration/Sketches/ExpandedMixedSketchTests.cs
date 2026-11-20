@@ -14,7 +14,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -30,7 +29,7 @@ public sealed class ExpandedMixedSketchTests
 
     [Fact] public async Task MultipleArcsFormOneExactClosedProfile()
     {
-        var (_,part)=SketchCommandTests.Document();
+        var (_,part)=TestDocuments.SinglePart();
         var draft=new SketchDraft(CadSketch.Create(part,"Two arcs",RigidTransform3d.Identity));
         draft.AddArc(new(0,0),new(5,-5),new(10,0));
         var first=draft.Value.Arcs[^1];
@@ -67,7 +66,7 @@ public sealed class ExpandedMixedSketchTests
 
     [Fact] public async Task LinkedMixedHoleRecomputesAndRoundTrips()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Curved hole",RigidTransform3d.Identity));
@@ -105,7 +104,7 @@ public sealed class ExpandedMixedSketchTests
             loaded.Snapshot.Validate();
             Assert.True(hole.SequenceEqual(loaded.Snapshot.Features[feature.Id].SketchSource!.MixedHoleIds.Single()));
         }
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
             s with{SchemaVersion=15}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
     }

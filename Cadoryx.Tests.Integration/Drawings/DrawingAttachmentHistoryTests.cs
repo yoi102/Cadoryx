@@ -12,7 +12,6 @@ using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -119,7 +118,7 @@ public sealed partial class DrawingAnnotationTests
     internal static void StripDrawingHistoryFieldsForLegacy(string path)
     {
         StripDrawingPlanarFieldsForLegacy(path);
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
     {
         var book=JsonNode.Parse(MessagePackSerializer.ConvertToJson(bytes))!.AsArray();
         static void Attachment(JsonNode? node){if(node is null)return;var a=node.AsArray();while(a.Count>14)a.RemoveAt(a.Count-1);}
@@ -166,7 +165,7 @@ public sealed partial class DrawingAnnotationTests
         await f.Session.ExecuteAsync(TechnicalDrawingCommands.ReselectView(f.Sheet,f.View,null));
         Assert.Null(f.Session.Snapshot.DrawingSheets[f.Sheet].DatumSymbols.Single().StaleReason);
         var path=files.PathFor("forged-history.cadoryx");var storage=new CadDocumentStorage(datumResolver:f.Kernel);await f.Session.SaveAsync(storage,path);
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
             var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);var sheet=book.Sheets.Single();var datum=sheet.Datums!.Single();var reference=datum.Source;
             reference=mutation switch
@@ -188,7 +187,7 @@ public sealed partial class DrawingAnnotationTests
         await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutDatum(f.Sheet,datum));
         var path=files.PathFor("legacy-history.cadoryx");var storage=new CadDocumentStorage();await f.Session.SaveAsync(storage,path);
         if(!forgedNil)StripDrawingHistoryFieldsForLegacy(path);else StripDrawingPlanarFieldsForLegacy(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=10}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=10}:s).ToImmutableArray()});
         int count=f.Assets.Count;
         if(forgedNil)await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));
         else using(var loaded=await storage.LoadAsync(path,f.Assets))Assert.Equal(datum.Source,loaded.Snapshot.DrawingSheets[f.Sheet].DatumSymbols.Single().Source);

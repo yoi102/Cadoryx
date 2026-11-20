@@ -19,8 +19,6 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -77,7 +75,7 @@ public sealed class RevolveAxisTests
     }
     [Fact] public async Task NamedAxisParameterAtomicallyUpdatesRevolveDrawingUndoReopenAndFurtherEdit()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var axis=new CadDatumAxis(Guid.NewGuid(),part,"Spin",DatumAxisKind.Independent,Origin:new(2,0,0),Direction:Vector3d.UnitZ);
@@ -106,7 +104,7 @@ public sealed class RevolveAxisTests
     [Theory][InlineData("circle")][InlineData("arc")][InlineData("mixed")][InlineData("polygon")]
     public async Task CustomAxisCompanionRoundTripsAllAnalyticalProfileKindsAndRejectsOldSchema(string kind)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         var profile=kind switch
         {
             "circle"=>SketchProfile.FromCircle(new(-4,0),1),
@@ -123,15 +121,15 @@ public sealed class RevolveAxisTests
                 loaded.Snapshot.Validate();var recipe=(RevolveRecipe)loaded.Snapshot.Features.Values.Single().Recipe;
                 using var result=await kernel.EvaluateAsync(recipe,assets);Assert.Equal(session.Snapshot.Features.Values.Single().Result.VolumeMm3,result.Geometry.VolumeMm3,5);
             }
-            Assert.Equal(count,assets.Count);var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.revolve-axis.1",manifest.RequiredCapabilities);
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=27}:s).ToImmutableArray()});
+            Assert.Equal(count,assets.Count);var manifest=CadoryxArchive.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.revolve-axis.1",manifest.RequiredCapabilities);
+            CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=27}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(count,assets.Count);
         }
         Assert.Equal(0,assets.Count);
     }
     [Fact] public async Task ProductionEditorPreservesFrozenCircleAndAxisDetachCancelConfirmAndDirection()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var axis=new CadDatumAxis(Guid.NewGuid(),part,"Spin",DatumAxisKind.Independent,Origin:new(2,0,0),Direction:Vector3d.UnitZ,Reverse:true);
@@ -157,7 +155,7 @@ public sealed class RevolveAxisTests
     }
     [Fact] public async Task ForeignAxisAndTamperedCacheCannotEnterDocumentOrBypassDrivenEdit()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var axis=new CadDatumAxis(Guid.NewGuid(),part,"Spin",DatumAxisKind.Basis);
@@ -174,7 +172,7 @@ public sealed class RevolveAxisTests
     }
     [Fact] public async Task ChangedExactCylinderSourceFreezesRevolveAndExplicitReselectionRestoresSameIdentity()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(2,6,RigidTransform3d.Identity),"Source",part));var source=session.Snapshot.Features.Values.Single();
@@ -200,13 +198,13 @@ public sealed class RevolveAxisTests
     [Theory][InlineData("foreign-kind")][InlineData("bad-direction")][InlineData("bad-cache")]
     public async Task InvalidPersistedAxisCompanionFailsWithoutRetainingAssets(string mutation)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var axis=new CadDatumAxis(Guid.NewGuid(),part,"Spin",DatumAxisKind.Basis);await session.ExecuteAsync(new SetDatumsCommand(DatumBook.Empty with{Axes=DatumBook.Empty.Axes.Add(axis.Id,axis)}));axis=session.Snapshot.Datums.Axes[axis.Id];
             await session.ExecuteAsync(new AddBodyCommand(new RevolveRecipe(SketchProfile.FromCircle(new(10,0),1),Math.Tau,RigidTransform3d.Identity){Axis=Reference(axis)},"Ring",part));
             var path=files.PathFor("invalid.cadoryx");var storage=new CadDocumentStorage();await session.SaveAsync(storage,path);int count=assets.Count;
-            FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+            CadoryxArchive.RewriteSection(path,"features",bytes=>
             {
                 var pack=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes,MessagePackSerializerOptions.Standard);var f=pack.Features[0];var r=f.Recipe;
                 r=mutation switch

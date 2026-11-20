@@ -23,7 +23,6 @@ using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -34,7 +33,7 @@ public sealed class SketchRegionParameterTests
     private static readonly OcctGeometryKernel Kernel=new();
     private static (DocumentSnapshot Doc,CadSketch Sketch,Guid Group) Source(bool fourLayers=false)
     {
-        var(doc,part)=SketchCommandTests.Document();var draft=new SketchDraft(CadSketch.Create(part,"Region drivers",RigidTransform3d.Identity),Kernel);
+        var(doc,part)=TestDocuments.SinglePart();var draft=new SketchDraft(CadSketch.Create(part,"Region drivers",RigidTransform3d.Identity),Kernel);
         foreach(double radius in fourLayers?new[]{8d,6d,4d,2d}:new[]{3d})draft.AddCircle(new(0,0),radius);
         draft.Change(s=>s with{Constraints=s.Constraints.AddRange(s.Circles.Select(c=>new FixPointConstraint(SketchConstraintId.New(),c.Center,new(0,0))))});
         var group=draft.OffsetExpressionRegions(draft.Value.Circles.Select(c=>c.Id),.2,SketchRegionAuthorJoin.Miter,Kernel);
@@ -58,7 +57,7 @@ public sealed class SketchRegionParameterTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task NumericSourceAxesAndGroupDistanceCommitTogetherInEitherBindingOrder(bool reverse)
     {
-        var(doc,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Ellipse group parameters",RigidTransform3d.Identity),Kernel);
+        var(doc,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Ellipse group parameters",RigidTransform3d.Identity),Kernel);
         d.AddEllipse(new(new(0,0),new(3,0),new(0,2),0,Math.Tau));var ellipse=d.Value.Ellipses[0];
         var group=d.OffsetExpressionRegions([ellipse.Id],.2,SketchRegionAuthorJoin.Miter,Kernel);
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());
@@ -112,7 +111,7 @@ public sealed class SketchRegionParameterTests
         Assert.Equal(s.ExpressionCurves.Select(c=>c.Id),updated.ExpressionCurves.Select(c=>c.Id));Assert.Equal(s.ExpressionCurves.Select(c=>c.Endpoints),updated.ExpressionCurves.Select(c=>c.Endpoints));
         Kernel.ConfirmExpressionRegions(updated);ParameterGraph.ValidateApplied(after);SketchAssociativeEndpoints.RequireSolved(updated);
         var storage=new CadDocumentStorage(regionVerifier:Kernel);var path=files.PathFor("region-parameters.cadoryx");await session.SaveAsync(storage,path);
-        var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(v=>v.Kind=="document").SchemaVersion);
+        var manifest=CadoryxArchive.Manifest(path);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(v=>v.Kind=="document").SchemaVersion);
         Assert.Equal(3,manifest.Sections.Single(v=>v.Kind=="parameters").SchemaVersion);Assert.Equal(18,manifest.Sections.Length);
         using(var loaded=await storage.LoadAsync(path,assets)){ParameterGraph.ValidateApplied(loaded.Snapshot);Assert.Equal(target,loaded.Snapshot.Parameters.Bindings.Single(b=>b.Parameter==offset.Id).Target);Assert.True(SketchRegionAuthorModel.SameTable(updated,loaded.Snapshot.Sketches[s.Id]));}
         await session.UndoAsync();Assert.Same(before,session.Snapshot);await session.RedoAsync();Assert.Same(after,session.Snapshot);
@@ -123,7 +122,7 @@ public sealed class SketchRegionParameterTests
         using var files=new TestFiles();var(doc,s,group)=Source();var p=new CadParameter(Guid.NewGuid(),"offset",ParameterDimension.Length,".2 mm");
         doc=doc with{Parameters=new([p],[Bind(p,ParameterTarget.SketchRegion(s.Id,group))])};var assets=new MemoryAssetStore();var storage=new CadDocumentStorage(regionVerifier:Kernel);var path=files.PathFor("new.cadoryx");
         await storage.SaveAsync(doc,assets,path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(v=>fault=="document"&&v.Kind=="document"?v with{SchemaVersion=58}:fault=="section"&&v.Kind=="parameters"?v with{SchemaVersion=2}:v).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(v=>fault=="document"&&v.Kind=="document"?v with{SchemaVersion=58}:fault=="section"&&v.Kind=="parameters"?v with{SchemaVersion=2}:v).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(0,assets.Count);
     }
     [Theory][InlineData("header")][InlineData("truncated")][InlineData("trailing")]
@@ -131,7 +130,7 @@ public sealed class SketchRegionParameterTests
     {
         using var files=new TestFiles();var(doc,_,_)=Source();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage(regionVerifier:Kernel);var path=files.PathFor("malformed.cadoryx");
         await storage.SaveAsync(doc,assets,path);
-        FormatEvolutionTests.RewriteSection(path,"parameters",bytes=>
+        CadoryxArchive.RewriteSection(path,"parameters",bytes=>
         {
             if(fault=="trailing")return bytes.Concat(new byte[]{0}).ToArray();
             var buffer=new System.Buffers.ArrayBufferWriter<byte>();var writer=new MessagePack.MessagePackWriter(buffer);
@@ -147,7 +146,7 @@ public sealed class SketchRegionParameterTests
         // author cannot become an old fixture by changing its manifest labels.
         var fixture=SketchRegionJointAuthorStorageTests.Fixture("circle","cadoryx");
         using var original=await storage.LoadAsync(fixture,assets);var s=original.Snapshot.Sketches.Values.Single();File.Copy(fixture,path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(v=>v.Kind=="document"?v with{SchemaVersion=58}:v.Kind=="parameters"?v with{SchemaVersion=2}:v).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(v=>v.Kind=="document"?v with{SchemaVersion=58}:v.Kind=="parameters"?v with{SchemaVersion=2}:v).ToImmutableArray()});
         using var loaded=await storage.LoadAsync(path,assets);Assert.Empty(loaded.Snapshot.Parameters.Bindings);Assert.Empty(loaded.Snapshot.Parameters.Parameters);
         Assert.True(SketchRegionAuthorModel.SameTable(s,loaded.Snapshot.Sketches[s.Id]));Assert.Contains(loaded.Diagnostics,d=>d.Code=="IO.MIGRATED");
     }

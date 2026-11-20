@@ -196,8 +196,9 @@ public sealed class WorkspaceIdentityFeedbackTests
             for (int i = 0; i < snapshots.Length; i++) Assert.Same(snapshots[i], Documents[i].Session.Snapshot);
             Assert.Equal(reads, Storage.Reads); Assert.Equal(0, Kernel.Calls); Assert.Equal(0, Assets.Count);
         }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
         public async ValueTask DisposeAsync()
-        { foreach (var document in Documents) document.Detach(); await Workspace.DisposeAsync(); Assert.Equal(0, Assets.Count); Files.Dispose(); }
+        { leaks.BeginDispose(); foreach (var document in Documents) document.Detach(); await Workspace.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count)); Files.Dispose(); }
     }
     private sealed class CountingStorage : IDocumentStorage
     {

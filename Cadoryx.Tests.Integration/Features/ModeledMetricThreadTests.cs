@@ -15,7 +15,6 @@ using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -41,7 +40,7 @@ public sealed class ModeledMetricThreadTests
         Assert.Equal(MetricThreadHoles.ModeledProfile,f.Recipe.Thread!.Profile);
         using var files=new TestFiles();var storage=new CadDocumentStorage(threadVerifier:f.Kernel);
         string path=files.PathFor("modeled.cadoryx");await f.Session.SaveAsync(storage,path);
-        var manifest=FormatEvolutionTests.Manifest(path);
+        var manifest=CadoryxArchive.Manifest(path);
         Assert.Contains("cadoryx.metric-thread-solid.1",manifest.RequiredCapabilities);
         Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
         Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
@@ -76,7 +75,7 @@ public sealed class ModeledMetricThreadTests
         await using var f=await Fixture.Create();using var files=new TestFiles();string path=files.PathFor("thread.cadoryx");
         await Assert.ThrowsAsync<NotSupportedException>(()=>f.Session.SaveAsync(new CadDocumentStorage(),path));
         Assert.False(File.Exists(path));var storage=new CadDocumentStorage(threadVerifier:f.Kernel);await f.Session.SaveAsync(storage,path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=40}:s)]});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=40}:s)]});
         int held=f.Assets.Count;await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));Assert.Equal(held,f.Assets.Count);
         using var pilot=await f.Kernel.EvaluateAsync(f.Recipe with{Thread=null},f.Assets);
         var doc=f.Session.Snapshot;var hole=f.Hole;
@@ -133,7 +132,7 @@ public sealed class ModeledMetricThreadTests
         using(var reopened=await storage.LoadAsync(path,f.Assets))
             Assert.True(evidence.SameProof(reopened.Snapshot.DrawingSheets[sheet.Id].HoleTables.Single().Rows.Single().Evidence));
         TechnicalDrawingPdf.Write(f.Session.Snapshot,files.PathFor("thread-proof.pdf"));
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=13}:s)]});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=13}:s)]});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));
     }
 
@@ -204,7 +203,8 @@ public sealed class ModeledMetricThreadTests
             }
             catch{await f.Session.DisposeAsync();throw;}
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
     private static double GrooveVolume(double nominal,double pilotDiameter,double pitch,double length)
     {

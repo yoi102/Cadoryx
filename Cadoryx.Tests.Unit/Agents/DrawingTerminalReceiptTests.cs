@@ -87,7 +87,8 @@ public sealed class DrawingTerminalReceiptTests
             var context = new CadCommandContext(Document);
             return direct ? context.EditDrawingAsync(request) : new CadCommandLineService().ExecuteAsync("DRAWING " + request, context);
         }
-        public async ValueTask DisposeAsync() { Document.Detach(); await Session.DisposeAsync(); Assert.Equal(0, Assets.Count); Assert.Equal(0, Kernel.Calls); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync() { leaks.BeginDispose(); Document.Detach(); await Session.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count), ("Kernel.Calls",Kernel.Calls)); }
     }
     private sealed class NoGeometryKernel : IGeometryKernel, ITechnicalDrawingKernel
     {

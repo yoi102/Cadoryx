@@ -18,7 +18,6 @@ using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests;
 
@@ -111,7 +110,7 @@ public sealed class MaterialAuthoringTests
         using var files = new TestFiles(); var assets = new MemoryAssetStore(); var material = new CadMaterial(MaterialId.New(), "Legacy steel", 7.85e-6);
         var snapshot = DocumentSnapshot.Create("Legacy") with { Materials = ImmutableDictionary<MaterialId, CadMaterial>.Empty.Add(material.Id, material) };
         var path = files.PathFor("legacy.cadoryx"); var storage = new CadDocumentStorage(); await storage.SaveAsync(snapshot, assets, path);
-        var manifest = FormatEvolutionTests.Manifest(path); Assert.Equal("0.7.8", manifest.ApplicationVersion);
+        var manifest = CadoryxArchive.Manifest(path); Assert.Equal("0.7.8", manifest.ApplicationVersion);
         Assert.Equal(2, manifest.Sections.Single(s => s.Kind == "presentation").SchemaVersion);
         Assert.DoesNotContain(manifest.Sections, s => s.Kind == MaterialAppearanceSectionStorage.Kind);
         Assert.DoesNotContain(MaterialAppearanceSectionStorage.Capability, manifest.RequiredCapabilities);
@@ -129,7 +128,7 @@ public sealed class MaterialAuthoringTests
             await session.ExecuteAsync(new SetMaterialTextureCommand(material, 2, 2, Pixels, add: true)); saved = session.Snapshot.Materials[material.Id];
             await storage.SaveAsync(session.Snapshot, assets, path);
         }
-        Assert.Equal(0, assets.Count); var manifest = FormatEvolutionTests.Manifest(path);
+        Assert.Equal(0, assets.Count); var manifest = CadoryxArchive.Manifest(path);
         Assert.Equal("0.7.10", manifest.ApplicationVersion); Assert.Contains(MaterialAppearanceSectionStorage.Capability, manifest.RequiredCapabilities);
         Assert.True(manifest.Sections.Single(s => s.Kind == MaterialAppearanceSectionStorage.Kind).Required);
         Assert.Equal(CadTexturePayload.CurrentFormat, Assert.Single(manifest.Assets).Format);
@@ -161,10 +160,10 @@ public sealed class MaterialAuthoringTests
             await storage.SaveAsync(session.Snapshot, assets, path);
         }
         Assert.Equal(0, assets.Count);
-        if (mutation == "missing-capability") FormatEvolutionTests.RewriteManifest(path, m => m with { RequiredCapabilities = m.RequiredCapabilities.Remove(MaterialAppearanceSectionStorage.Capability) });
-        else if (mutation is "optional-section" or "future-section") FormatEvolutionTests.RewriteManifest(path, m => m with
+        if (mutation == "missing-capability") CadoryxArchive.RewriteManifest(path, m => m with { RequiredCapabilities = m.RequiredCapabilities.Remove(MaterialAppearanceSectionStorage.Capability) });
+        else if (mutation is "optional-section" or "future-section") CadoryxArchive.RewriteManifest(path, m => m with
         { Sections = m.Sections.Select(s => s.Kind == MaterialAppearanceSectionStorage.Kind ? mutation == "optional-section" ? s with { Required = false } : s with { SchemaVersion = 2 } : s).ToImmutableArray() });
-        else FormatEvolutionTests.RewriteSection(path, MaterialAppearanceSectionStorage.Kind, bytes =>
+        else CadoryxArchive.RewriteSection(path, MaterialAppearanceSectionStorage.Kind, bytes =>
         {
             if (mutation == "trailing-section") return [.. bytes, 0];
             var pack = MessagePackSerializer.Deserialize<PackMaterialAppearances>(bytes); var entry = pack.Entries[0];
@@ -339,7 +338,7 @@ public sealed class MaterialAuthoringTests
             await session.ExecuteAsync(new SetMaterialTextureCommand(material, 2, 2, Pixels, add: true));
             await new CadDocumentStorage().SaveAsync(session.Snapshot, originalAssets, path);
         }
-        Assert.Equal(0, originalAssets.Count); var asset = Assert.Single(FormatEvolutionTests.Manifest(path).Assets);
+        Assert.Equal(0, originalAssets.Count); var asset = Assert.Single(CadoryxArchive.Manifest(path).Assets);
         using (var zip = ZipFile.Open(path, ZipArchiveMode.Update))
         {
             var entry = zip.GetEntry(asset.Path)!; byte[] bytes;

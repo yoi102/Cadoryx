@@ -16,7 +16,6 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -53,7 +52,7 @@ public sealed class SketchRegionJointAuthorStorageTests
     public async Task ActualOldWriterFilesMigrateWithoutInventingAnyConnectionAndKeepAllAuthorIds(string label)
     {
         using var files=new TestFiles();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage(regionVerifier:Kernel);
-        string path=Fixture(label,"cadoryx");var manifest=FormatEvolutionTests.Manifest(path);
+        string path=Fixture(label,"cadoryx");var manifest=CadoryxArchive.Manifest(path);
         Assert.Equal("0.7.7",manifest.ApplicationVersion);Assert.Equal(59,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
         Assert.Equal(2,manifest.Sections.Single(s=>s.Kind=="sketch-regions").SchemaVersion);
         using var old=await storage.LoadAsync(path,assets);var sketch=Assert.Single(old.Snapshot.Sketches.Values);
@@ -70,7 +69,7 @@ public sealed class SketchRegionJointAuthorStorageTests
             Assert.Equal(expected.Loops.SelectMany(l=>l.Outputs).Select(o=>o.Endpoints.StartEquation),actual.Loops.SelectMany(l=>l.Outputs).Select(o=>o.Endpoints.StartEquation.Value));
         }
         string current=files.PathFor(label+"-current.cadoryx");await storage.SaveAsync(old.Snapshot,assets,current);
-        var saved=FormatEvolutionTests.Manifest(current);Assert.Equal("0.7.8",saved.ApplicationVersion);
+        var saved=CadoryxArchive.Manifest(current);Assert.Equal("0.7.8",saved.ApplicationVersion);
         Assert.Equal(60,saved.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(3,saved.Sections.Single(s=>s.Kind=="sketch-regions").SchemaVersion);
         using(var reopened=await storage.LoadAsync(current,assets))Assert.True(SketchRegionAuthorModel.SameTable(sketch,reopened.Snapshot.Sketches[sketch.Id]));
         Assert.Equal(0,assets.Count);
@@ -108,7 +107,7 @@ public sealed class SketchRegionJointAuthorStorageTests
     [Theory][InlineData(false)][InlineData(true)]
     public void IdenticalEndpointCoordinatesCannotForgeAnIntersectionBranchAndRetainedC1RejectsARealBranchChange(bool reference)
     {
-        var(doc,part)=SketchCommandTests.Document();var before=Capsule(part);var group=before.RegionOffsets[0];var loop=group.Loops[0];
+        var(doc,part)=TestDocuments.SinglePart();var before=Capsule(part);var group=before.RegionOffsets[0];var loop=group.Loops[0];
         var forged=before with{RegionOffsets=[group with{Loops=[loop with{Joints=loop.Joints.SetItem(0,loop.Joints[0] with{Kind=SketchRegionJointKind.NativeIntersection})}]}]};
         forged.Validate();Assert.Throws<CadValidationException>(()=>Kernel.ConfirmExpressionRegions(forged));
         // A real source edit changes the two right-hand corner branches while
@@ -129,7 +128,7 @@ public sealed class SketchRegionJointAuthorStorageTests
     }
     [Fact] public async Task SubToleranceParameterForgeryChangesSameValuesAndFailsIndependentSaveReplayAtomically()
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var sketch=Rectangle(SketchRegionAuthorJoin.Miter) with{PartId=part};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var sketch=Rectangle(SketchRegionAuthorJoin.Miter) with{PartId=part};
         doc=doc with{Sketches=doc.Sketches.Add(sketch.Id,sketch)};var group=sketch.RegionOffsets[0];var loop=group.Loops[0];var joint=loop.Joints[0];
         var changed=group with{Loops=[loop with{Joints=loop.Joints.SetItem(0,joint with{PreviousParameter=joint.PreviousParameter+1e-10})}]};
         Assert.True(SketchRegionJointAuthors.SameStructure(loop.Joints,changed.Loops[0].Joints));Assert.False(SketchRegionAuthorModel.SameValues(group,changed));
@@ -154,9 +153,9 @@ public sealed class SketchRegionJointAuthorStorageTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task NewConnectionAuthorsCannotMasqueradeAsDocument59OrOldRegionSection(bool section)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var sketch=Capsule(part);doc=doc with{Sketches=doc.Sketches.Add(sketch.Id,sketch)};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var sketch=Capsule(part);doc=doc with{Sketches=doc.Sketches.Add(sketch.Id,sketch)};
         var assets=new MemoryAssetStore();var storage=new CadDocumentStorage(regionVerifier:Kernel);string path=files.PathFor("new.cadoryx");await storage.SaveAsync(doc,assets,path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind==(section?"sketch-regions":"document")?s with{SchemaVersion=section?2:59}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind==(section?"sketch-regions":"document")?s with{SchemaVersion=section?2:59}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(0,assets.Count);
     }
     [Theory][InlineData("new-field")][InlineData("new-algorithm")]
@@ -173,7 +172,7 @@ public sealed class SketchRegionJointAuthorStorageTests
         var assets=new MemoryAssetStore();DocumentSnapshot doc;CadSketch sketch;
         if(legacy)
         {using var loaded=await new CadDocumentStorage(regionVerifier:Kernel).LoadAsync(Fixture("tangent-capsule","cadoryx"),assets);doc=loaded.Snapshot;sketch=doc.Sketches.Values.Single();}
-        else{var pair=SketchCommandTests.Document();sketch=Capsule(pair.Item2);doc=pair.Item1 with{Sketches=pair.Item1.Sketches.Add(sketch.Id,sketch)};}
+        else{var pair=TestDocuments.SinglePart();sketch=Capsule(pair.Item2);doc=pair.Item1 with{Sketches=pair.Item1.Sketches.Add(sketch.Id,sketch)};}
         await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());var document=new CadDocumentViewModel(session,Kernel,new CadMessageLog());
         try
         {

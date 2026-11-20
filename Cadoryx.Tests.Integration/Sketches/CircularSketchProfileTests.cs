@@ -15,7 +15,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -23,7 +22,7 @@ public sealed class CircularSketchProfileTests
 {
     [Fact] public async Task MoreThanEightHolesCanBeSelectedAndAnExistingExtrusionCanRebindAtomically()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Many holes",RigidTransform3d.Identity));
         draft.AddRectangle(new(0,0),new(100,100));
@@ -73,7 +72,7 @@ public sealed class CircularSketchProfileTests
 
     [Fact] public async Task ExactThroughHolesHaveCorrectVolumesAndExports()
     {
-        using var files=new TestFiles();var (initial,_)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,_)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var square=new SketchProfile([new(0,0),new(20,0),new(20,20),new(0,20)],null,[new(new(5,5),2),new(new(15,15),3)]);
@@ -96,13 +95,13 @@ public sealed class CircularSketchProfileTests
         Assert.Equal(4000-130*Math.PI,loaded.Snapshot.Features[polygon.Id].Result.VolumeMm3,3);
         foreach(var feature in loaded.Snapshot.Features.Values)
             Assert.False(string.IsNullOrWhiteSpace(System.Text.Json.JsonSerializer.Serialize(feature,CadJson.Options)));
-        FormatEvolutionTests.RewriteManifest(files.PathFor("holes.cadoryx"),m=>m with{Sections=m.Sections.Select(e=>e.Kind=="features"?e with{SchemaVersion=11}:e).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(files.PathFor("holes.cadoryx"),m=>m with{Sections=m.Sections.Select(e=>e.Kind=="features"?e with{SchemaVersion=11}:e).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(files.PathFor("holes.cadoryx"),assets));
     }
 
     [Fact] public async Task LinkedHoleKeepsIdentityAndRejectsInvalidRecomputeAtomically()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Holed rectangle",RigidTransform3d.Identity));
         draft.AddRectangle(new(0,0),new(20,20));draft.AddCircle(new(5,5),2);draft.AddCircle(new(15,15),3);
@@ -147,7 +146,7 @@ public sealed class CircularSketchProfileTests
 
     [Fact] public async Task LinkedAnnulusSurvivesRecoveryStyleRoundTripAndJsonComparison()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Annulus",RigidTransform3d.Translate(140,0,0)));
         draft.AddCircle(new(0,0),10);draft.AddCircle(new(0,0),2);
@@ -166,7 +165,7 @@ public sealed class CircularSketchProfileTests
     }
     [Fact] public void OnlyAnExplicitNonConstructionCircleFormsAnExactRegion()
     {
-        var (_,part)=SketchCommandTests.Document();
+        var (_,part)=TestDocuments.SinglePart();
         var draft=new SketchDraft(CadSketch.Create(part,"Circle",RigidTransform3d.Identity));
         draft.AddCircle(new(3,4),5);
         var circle=Assert.Single(draft.Value.Circles);
@@ -181,7 +180,7 @@ public sealed class CircularSketchProfileTests
 
     [Fact] public async Task LinkedCircleExtrudesExactlyAndRebuildsAfterRadiusEditWithUndoAndFileRoundTrip()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Disk",RigidTransform3d.Translate(5,6,7)));
@@ -214,16 +213,16 @@ public sealed class CircularSketchProfileTests
         Assert.Equal(7,Assert.IsType<ExtrudeRecipe>(restored.Recipe).Profile.Circle!.Radius);
         Assert.False(string.IsNullOrWhiteSpace(System.Text.Json.JsonSerializer.Serialize(restored,CadJson.Options)));
         loaded.Snapshot.Validate();
-        FormatEvolutionTests.RewriteManifest(files.PathFor("circle.cadoryx"),m=>m with{Sections=m.Sections.Select(e=>e.Kind=="features"?e with{SchemaVersion=11}:e).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(files.PathFor("circle.cadoryx"),m=>m with{Sections=m.Sections.Select(e=>e.Kind=="features"?e with{SchemaVersion=11}:e).ToImmutableArray()});
         using(var migrated=await new CadDocumentStorage().LoadAsync(files.PathFor("circle.cadoryx"),assets))
             Assert.Equal(circle.Id,migrated.Snapshot.Features[feature.Id].SketchSource!.CircleId);
-        FormatEvolutionTests.RewriteManifest(files.PathFor("circle.cadoryx"),m=>m with{Sections=m.Sections.Select(e=>e.Kind=="features"?e with{SchemaVersion=10}:e).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(files.PathFor("circle.cadoryx"),m=>m with{Sections=m.Sections.Select(e=>e.Kind=="features"?e with{SchemaVersion=10}:e).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(files.PathFor("circle.cadoryx"),assets));
     }
 
     [Fact] public async Task CircleRadiusEditorInputUpdatesItsDrivingConstraintAndProfilePicker()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Selectable circle",RigidTransform3d.Identity));draft.AddCircle(new(0,0),4);
         var solver=new ManagedSketchConstraintSolver();await session.ExecuteAsync(new UpsertSketchCommand(draft.Value,solver));

@@ -59,7 +59,7 @@ public sealed class SketchEllipseProjectionTests
     [Theory] [InlineData(0)] [InlineData(.4)] [InlineData(1.2)]
     public async Task NativeCircleObliqueProjectionMatchesExactSourceAndCanBeReconfirmed(double angle)
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Circle source",part));
         var selection=Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
@@ -79,7 +79,7 @@ public sealed class SketchEllipseProjectionTests
     }
     [Fact] public async Task ProjectionRejectsStaleForeignFingerprintFaceAndCollapsedCircle()
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
         var selection=Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
@@ -95,7 +95,7 @@ public sealed class SketchEllipseProjectionTests
     [Theory] [InlineData(false)] [InlineData(true)]
     public async Task NativeEllipseFullAndFiniteEdgesRetainSourceDomainAndDerivatives(bool finite)
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var conic=SketchCurve2d.EllipticArc(new(8,3),5,2,.7,finite?2.2:Math.Tau,.4);
         var end=conic.Evaluate(1).Point;var start=conic.Evaluate(0).Point;
@@ -119,7 +119,7 @@ public sealed class SketchEllipseProjectionTests
     }
     [Fact] public async Task NativeLineProjectionIsIndependentCopiedValue()
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Line source",part));
         var selection=Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Line);

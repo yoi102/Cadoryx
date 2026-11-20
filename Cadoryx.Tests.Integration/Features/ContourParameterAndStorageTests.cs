@@ -12,7 +12,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -55,7 +54,7 @@ public sealed partial class ContourLocalTests
         await Assert.ThrowsAnyAsync<Exception>(()=>f.Session.ExecuteAsync(new SetParametersCommand(new([parameter with{Expression=mode=="smooth"?"-10 mm":"-1 mm"}],[binding]))));
         Assert.Same(after,f.Session.Snapshot);Assert.Equal(count,f.Assets.Count);Assert.Equal(history,f.Session.HistoryUsage);
         var path=files.PathFor(mode+".cadoryx");var storage=new CadDocumentStorage(contourResolver:f.Kernel);await f.Session.SaveAsync(storage,path);
-        var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.contour-local.1",manifest.RequiredCapabilities);
+        var manifest=CadoryxArchive.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.contour-local.1",manifest.RequiredCapabilities);
         using(var loaded=await storage.LoadAsync(path,f.Assets))
         {
             loaded.Snapshot.Validate();Assert.Equal(value,ParameterTargets.Read(loaded.Snapshot,target).Value);
@@ -92,8 +91,8 @@ public sealed partial class ContourLocalTests
     {
         using var files=new TestFiles();await using var f=await Fixture.Create(true);await AddTestContour(f,"sampled");
         var storage=new CadDocumentStorage(contourResolver:f.Kernel);var path=files.PathFor("tampered.cadoryx");await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
-        if(mutation=="legacy")FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=36}:s).ToImmutableArray()});
-        else FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        if(mutation=="legacy")CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=36}:s).ToImmutableArray()});
+        else CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
             return MessagePackSerializer.Serialize(data with{Features=data.Features.Select(feature=>
@@ -132,7 +131,7 @@ public sealed partial class ContourLocalTests
         var path=files.PathFor("v40.cadoryx");var storage=new CadDocumentStorage();await f.Session.SaveAsync(storage,path);
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind is "document" or "features"?s with{SchemaVersion=s.Kind=="document"?40:36}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind is "document" or "features"?s with{SchemaVersion=s.Kind=="document"?40:36}:s).ToImmutableArray()});
         using var loaded=await storage.LoadAsync(path,f.Assets);loaded.Snapshot.Validate();Assert.Equal(1040,loaded.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,4);
     }
 }

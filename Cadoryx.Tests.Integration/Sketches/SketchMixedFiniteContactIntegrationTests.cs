@@ -22,7 +22,6 @@ using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -44,7 +43,7 @@ public sealed class SketchMixedFiniteContactIntegrationTests
     [Theory][InlineData("Circle",false)][InlineData("Ellipse",true)][InlineData("RationalSpline",false)]
     public async Task G2ParameterRebuildsExactBodyAndDrawingAtomicallyAndSurvivesReopen(string kind,bool opposite)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new UpsertSketchCommand(Pair(kind,opposite,true) with{PartId=part},new ManagedSketchConstraintSolver()));
@@ -76,7 +75,7 @@ public sealed class SketchMixedFiniteContactIntegrationTests
     [Theory][InlineData("Circle",true)][InlineData("Ellipse",false)][InlineData("RationalSpline",true)]
     public async Task IndependentPartRetainsMixedG2AuthorsAndDrivesOnlyItsOwnGraph(string kind,bool opposite)
     {
-        var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new UpsertSketchCommand(Pair(kind,opposite,true) with{PartId=part},new ManagedSketchConstraintSolver()));
         var root=new OccurrencePath(session.Snapshot.Id,[]);var slot=ComponentSlotId.New();
@@ -93,16 +92,16 @@ public sealed class SketchMixedFiniteContactIntegrationTests
     [Theory][InlineData("Bezier",false)][InlineData("Circle",false)][InlineData("Circle",true)][InlineData("Ellipse",true)][InlineData("RationalSpline",true)]
     public async Task LegacyNineteenCannotSmuggleMixedOrG2WhileActualLegacyG1Migrates(string kind,bool curvature)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();
         var report=await new ManagedSketchConstraintSolver().SolveAsync(Pair(kind,order:curvature?FiniteContactContinuity.Curvature:FiniteContactContinuity.Tangent));
         Assert.True(report.Succeeded,report.Diagnostic);var sketch=report.Solution! with{PartId=part};
         var doc=initial with{Sketches=initial.Sketches.Add(sketch.Id,sketch)};string path=files.PathFor("mixed-schema.cadoryx");
-        await storage.SaveAsync(doc,assets,path);var manifest=FormatEvolutionTests.Manifest(path);
+        await storage.SaveAsync(doc,assets,path);var manifest=CadoryxArchive.Manifest(path);
         Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(22,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
         Assert.Contains("cadoryx.sketch-mixed-finite-continuity.1",manifest.RequiredCapabilities);
         using(var reopened=await storage.LoadAsync(path,assets))
             Assert.Equal(sketch.Constraints.ToArray(),reopened.Snapshot.Sketches[sketch.Id].Constraints.ToArray());
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind is "document" or "sketches"?s with{SchemaVersion=s.Kind=="document"?50:19}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind is "document" or "sketches"?s with{SchemaVersion=s.Kind=="document"?50:19}:s).ToImmutableArray()});
         if(curvature||kind!="Bezier")await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         else
         {
@@ -115,7 +114,7 @@ public sealed class SketchMixedFiniteContactIntegrationTests
     [Fact]
     public async Task StrictTerminalCanSetG2AndCannotSilentlyDowngradeAnExistingRelation()
     {
-        var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var seed=Pair("Ellipse",true);var contact=seed.Constraints.OfType<FiniteParametricContactConstraint>().Single();
         seed=seed with{PartId=part,Constraints=seed.Constraints.Remove(contact)};
@@ -147,7 +146,7 @@ public sealed class SketchMixedFiniteContactIntegrationTests
         var previous=CultureInfo.CurrentUICulture;CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);
         try
         {
-            var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+            var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
             await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
             var seed=Pair("Circle",perturb:true);var contact=seed.Constraints.OfType<FiniteParametricContactConstraint>().Single();
             seed=seed with{PartId=part,Constraints=seed.Constraints.Remove(contact)};

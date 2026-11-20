@@ -22,7 +22,6 @@ using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -70,7 +69,8 @@ public sealed class ComposedDrillingHistoryTests
             }
             return values.ToArray();
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 
     [Theory][InlineData(false,false,HoleHead.Counterbore)][InlineData(false,true,HoleHead.Counterbore)]
@@ -100,8 +100,8 @@ public sealed class ComposedDrillingHistoryTests
         Assert.Equal(2,proof.DiameterMm,6);Assert.Equal(through?15:6,proof.DepthMm,6);Assert.Equal(4,proof.HeadDiameterMm,6);
         Assert.Equal(head==HoleHead.Counterbore?2:1,proof.HeadDepthMm,6);
         string saved=files.PathFor("composed.cadoryx");var storage=new CadDocumentStorage();await f.Session.SaveAsync(storage,saved);
-        Assert.Equal(4,FormatEvolutionTests.Manifest(saved).Sections.Single(s=>s.Kind=="history").SchemaVersion);
-        Assert.Contains("cadoryx.composed-drilling-history.1",FormatEvolutionTests.Manifest(saved).RequiredCapabilities);
+        Assert.Equal(4,CadoryxArchive.Manifest(saved).Sections.Single(s=>s.Kind=="history").SchemaVersion);
+        Assert.Contains("cadoryx.composed-drilling-history.1",CadoryxArchive.Manifest(saved).RequiredCapabilities);
         using(var loaded=await storage.LoadAsync(saved,f.Assets))
         {
             Assert.Equal(history.Entries.ToArray(),loaded.Snapshot.Features[hole.Id].TopologyHistory!.Entries.ToArray());
@@ -196,12 +196,12 @@ public sealed class ComposedDrillingHistoryTests
     {
         await using var f=new Fixture();await f.Init();var hole=await f.Hole(HoleHead.Plain);using var files=new TestFiles();
         var storage=new CadDocumentStorage();string path=files.PathFor("old-history.cadoryx");await f.Session.SaveAsync(storage,path);
-        if(version==1)FormatEvolutionTests.RewriteSection(path,"history",bytes=>
+        if(version==1)CadoryxArchive.RewriteSection(path,"history",bytes=>
         {
             var packed=MessagePackSerializer.Deserialize<PackHistories>(bytes);
             return MessagePackSerializer.Serialize(packed with{Histories=[..packed.Histories.Select(h=>h with{AdditionalSources=null})]});
         });
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="history"?s with{SchemaVersion=version}:s)]});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="history"?s with{SchemaVersion=version}:s)]});
         using(var loaded=await storage.LoadAsync(path,f.Assets))
         {
             var actual=loaded.Snapshot.Features[hole.Id].TopologyHistory!;
@@ -215,13 +215,13 @@ public sealed class ComposedDrillingHistoryTests
     {
         await using var f=new Fixture();await f.Init();await f.Hole(HoleHead.Plain);using var files=new TestFiles();var storage=new CadDocumentStorage();
         string path=files.PathFor("smuggled-history.cadoryx");await f.Session.SaveAsync(storage,path);
-        FormatEvolutionTests.RewriteSection(path,"history",bytes=>
+        CadoryxArchive.RewriteSection(path,"history",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackHistories>(bytes);var h=data.Histories.Single();
             h=h with{Version=historyVersion,Entries=[..h.Entries.Select((e,i)=>i==0&&evolution!=0?e with{Evolution=evolution,Result=null,ResultKind=null}:e)]};
             return MessagePackSerializer.Serialize(data with{Histories=[h]});
         });
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="history"?s with{SchemaVersion=sectionVersion}:s)]});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=[..m.Sections.Select(s=>s.Kind=="history"?s with{SchemaVersion=sectionVersion}:s)]});
         int count=f.Assets.Count;await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
     }
 }

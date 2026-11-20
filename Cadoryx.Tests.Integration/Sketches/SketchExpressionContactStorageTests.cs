@@ -15,7 +15,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -31,14 +30,14 @@ public sealed class SketchExpressionContactStorageTests
     [Theory][MemberData(nameof(Modes))]
     public async Task AtomicJsonAndMessagePackAttachmentPreservesConstraintOrderSourcesAndAutomaticAuthors(FiniteContactParameterMode mode,FiniteContactContinuity continuity,bool json)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var source=SketchExpressionContactTests.Pair(3,true,continuity,mode) with{PartId=part};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var source=SketchExpressionContactTests.Pair(3,true,continuity,mode) with{PartId=part};
         var result=await new ManagedSketchConstraintSolver().SolveAsync(source);Assert.True(result.Succeeded,result.Diagnostic);var sketch=result.Solution!;
         var snapshot=doc with{Sketches=doc.Sketches.Add(sketch.Id,sketch)};var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var file=files.PathFor("contacts.cadoryx");
-        await storage.SaveAsync(snapshot,assets,file);var manifest=FormatEvolutionTests.Manifest(file);
+        await storage.SaveAsync(snapshot,assets,file);var manifest=CadoryxArchive.Manifest(file);
         Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
         Assert.Equal(22,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);Assert.Equal(4,manifest.Sections.Single(s=>s.Kind=="sketch-expressions").SchemaVersion);
         Assert.Contains("cadoryx.exact-expression-contacts.1",manifest.RequiredCapabilities);Assert.Equal(18,manifest.Sections.Length);
-        PackSketches? basic=null;FormatEvolutionTests.RewriteSection(file,"sketches",bytes=>{basic=MessagePackSerializer.Deserialize<PackSketches>(bytes);return bytes;});
+        PackSketches? basic=null;CadoryxArchive.RewriteSection(file,"sketches",bytes=>{basic=MessagePackSerializer.Deserialize<PackSketches>(bytes);return bytes;});
         Assert.DoesNotContain(basic!.Sketches.Single().Constraints,c=>c.Kind.Contains("parametric"));
         if(json)SketchExpressionSectionTests.Rewrite(file,"sketch-expressions",_=>SketchExpressionSectionStorage.EncodeJson([sketch]),"json",3);
         using(var loaded=await storage.LoadAsync(file,assets))
@@ -54,7 +53,7 @@ public sealed class SketchExpressionContactStorageTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task RealLegacyExpressionTablesMigrateWithoutInventingContactsOrChangingBaseSketchBytes(bool json)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var(d,id)=SketchExpressionEntityTests.Source(part,3);d.AddExactOffset(id,.04);
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var(d,id)=SketchExpressionEntityTests.Source(part,3);d.AddExactOffset(id,.04);
         var snapshot=doc with{Sketches=doc.Sketches.Add(d.Value.Id,d.Value)};var storage=new CadDocumentStorage();var assets=new MemoryAssetStore();var file=files.PathFor("legacy.cadoryx");
         await storage.SaveAsync(snapshot,assets,file);var baseline=SketchLegacyPointFixture.GeometryHash(file);
         SketchExpressionSectionTests.Rewrite(file,"sketch-expressions",bytes=>
@@ -75,7 +74,7 @@ public sealed class SketchExpressionContactStorageTests
     [Theory][MemberData(nameof(Malformed))]
     public async Task InvalidOrDisabledContactsCannotPublishAnyPartOfTheCombinedTables(string mutation,bool json)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var source=SketchExpressionContactTests.Pair(3,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.SolveA) with{PartId=part};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var source=SketchExpressionContactTests.Pair(3,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.SolveA) with{PartId=part};
         source=source with{Constraints=source.Constraints.Select(c=>c is FiniteParametricContactConstraint?c with{IsEnabled=false}:c).ToImmutableArray()};
         var snapshot=doc with{Sketches=doc.Sketches.Add(source.Id,source)};var storage=new CadDocumentStorage();var assets=new MemoryAssetStore();var file=files.PathFor("malformed.cadoryx");await storage.SaveAsync(snapshot,assets,file);
         SketchExpressionSectionTests.Rewrite(file,"sketch-expressions",bytes=>
@@ -116,16 +115,16 @@ public sealed class SketchExpressionContactStorageTests
     [Theory][InlineData("document")][InlineData("section")][InlineData("both")]
     public async Task EachLegacyDescriptorIndependentlyRejectsExpressionContacts(string descriptor)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var source=SketchExpressionContactTests.Pair(3,false,FiniteContactContinuity.Tangent,FiniteContactParameterMode.Fixed) with{PartId=part};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var source=SketchExpressionContactTests.Pair(3,false,FiniteContactContinuity.Tangent,FiniteContactParameterMode.Fixed) with{PartId=part};
         var storage=new CadDocumentStorage();var assets=new MemoryAssetStore();var file=files.PathFor("downgrade.cadoryx");await storage.SaveAsync(doc with{Sketches=doc.Sketches.Add(source.Id,source)},assets,file);
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"&&descriptor is "document" or "both"?s with{SchemaVersion=54}:
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"&&descriptor is "document" or "both"?s with{SchemaVersion=54}:
             s.Kind=="sketch-expressions"&&descriptor is "section" or "both"?s with{SchemaVersion=2}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(file,assets));Assert.Equal(0,assets.Count);
     }
     [Theory][InlineData(1)][InlineData(3)][InlineData(5)][InlineData(6)]
     public async Task CommittedOffsetEditsRecomputeContactAndUndoRedoSaveAndRecoverAtomically(int kind)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var source=SketchExpressionContactTests.Pair(kind,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.Fixed,false) with{PartId=part};
@@ -147,7 +146,7 @@ public sealed class SketchExpressionContactStorageTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task MultipleExpressionToExpressionContactsPreserveInterleavedDisabledAndBasicRelations(bool json)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var source=SketchExpressionContactTests.Pair(3,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.Fixed) with{PartId=part};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var source=SketchExpressionContactTests.Pair(3,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.Fixed) with{PartId=part};
         var draft=new SketchDraft(source);var copy=draft.AddExactOffset(source.ExpressionCurves.Single().Id,0);var a=source.ExpressionCurves.Single().Id;
         var first=new FiniteParametricContactConstraint(SketchConstraintId.New(),a,copy,.37,.37,FiniteContactTangentBranch.SameDirection){Continuity=FiniteContactContinuity.Curvature};
         var second=first with{Id=SketchConstraintId.New(),IsEnabled=false};

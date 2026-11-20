@@ -24,7 +24,7 @@ public sealed class SketchFreeformAuthoringTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task AuthoredFreeformLinksRecomputeAndPreserveFullValuesWithUndoStorageAndSolverProtection(bool corruptSolver)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var source=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));source.AddFreeform(SketchFreeformGeometryTests.Geometry(2));
@@ -61,7 +61,7 @@ public sealed class SketchFreeformAuthoringTests
     [Theory][InlineData(0)][InlineData(2)][InlineData(3)]
     public async Task PickerAndFullNumericInputsRequireDetachAndConsumePendingChangesAtomically(int kind)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             using(var source=SketchFreeformProjectionTests.NativeSource(kind))using(var stored=OcctGeometryBridge.StoreShape(source,assets))

@@ -16,7 +16,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -164,7 +163,7 @@ public sealed class SketchParametricTangencyTests
     [Theory] [InlineData("Bezier",80,92)] [InlineData("Spline",81,96)]
     public async Task ParametricTangencyDrivesExactMixedNativeVolumePreviewCancelUndoAndReopen(string kind,double originalVolume,double changedVolume)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var (d,joint,curve,_,c)=LineCurve(part,kind);
         var ends=SketchEndpointTangency.Endpoints(d.Value,curve);var other=ends.Start==joint?ends.End:ends.Start;var left=d.Value.Lines[0].Start;
         d.AddLine(new(6,4),new(-6,4),start:other);var topLeft=d.Value.Lines[^1].End;d.AddLine(new(-6,4),new(-6,0),start:topLeft,end:left);
@@ -195,7 +194,7 @@ public sealed class SketchParametricTangencyTests
     [Theory] [InlineData("Bezier")] [InlineData("Spline")]
     public async Task EditorSelectionAndVersionNineMigrationRejectNewSemanticsIncludingDisabledRelations(string kind)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var (d,joint,curve,_,relation)=LineCurve(part,kind);
         d.Change(s=>s with{Constraints=s.Constraints.Remove(relation),
             Splines=s.Splines.Select(v=>v with{Knots=null}).ToImmutableArray()});
@@ -214,21 +213,21 @@ public sealed class SketchParametricTangencyTests
         foreach(bool enabled in new[]{true,false})
         {
             var snapshot=session.Snapshot;var sketch=snapshot.Sketches[d.Value.Id];snapshot=snapshot with{Sketches=snapshot.Sketches.SetItem(sketch.Id,sketch with{Constraints=sketch.Constraints.Select(c=>c is EndpointTangentConstraint?c with{IsEnabled=enabled}:c).ToImmutableArray()})};
-            await storage.SaveAsync(snapshot,assets,path);SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=9}:s).ToImmutableArray()});
+            await storage.SaveAsync(snapshot,assets,path);SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=9}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         }
-        await storage.SaveAsync(before,assets,path);SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=9}:s).ToImmutableArray()});
+        await storage.SaveAsync(before,assets,path);SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=9}:s).ToImmutableArray()});
         using var migrated=await storage.LoadAsync(path,assets);SketchLegacyPointFixture.SamePoints(before.Sketches[d.Value.Id],migrated.Snapshot.Sketches[d.Value.Id]);
     }
     [Fact] public async Task VersionNineCircularTangencyStillMigratesWithItsIdentityAndBranchIntact()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Circular legacy",RigidTransform3d.Identity));d.AddLine(new(-5,0),new(0,0));var line=d.Value.Lines[0];
         d.AddArc(new(0,0),new(2,4-Math.Sqrt(12)),new(4,4),existingStart:line.End);
         var relation=new EndpointTangentConstraint(SketchConstraintId.New(),line.Id,d.Value.Arcs[0].Id,line.End);d.Change(s=>s with{Constraints=[relation]});
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var storage=new CadDocumentStorage();var path=files.PathFor("circular-v9.cadoryx");await session.SaveAsync(storage,path);
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=9}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=9}:s).ToImmutableArray()});
         using var loaded=await storage.LoadAsync(path,assets);var sketch=loaded.Snapshot.Sketches[d.Value.Id];
         Assert.Equal(session.Snapshot.Sketches[d.Value.Id].Revision,sketch.Revision);Assert.Equal(relation,sketch.Constraints.Single());AssertSmooth(sketch,relation);
     }

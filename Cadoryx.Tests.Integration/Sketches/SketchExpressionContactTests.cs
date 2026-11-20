@@ -158,7 +158,7 @@ public sealed class SketchExpressionContactTests
     }
     [Fact] public async Task ALocallySolvedContactCannotCommitAnOffsetThatFoldsElsewhere()
     {
-        var(initial,part)=SketchCommandTests.Document();var draft=new SketchDraft(CadSketch.Create(part,"Full segment proof",RigidTransform3d.Identity));
+        var(initial,part)=TestDocuments.SinglePart();var draft=new SketchDraft(CadSketch.Create(part,"Full segment proof",RigidTransform3d.Identity));
         draft.AddEllipse(new(new(0,0),new(5,0),new(0,1),0,Math.PI));var a=draft.AddExactOffset(draft.Value.Ellipses[0].Id,-.5);
         var g=SketchFiniteParametricContact.EvaluateGeometry(draft.Value,a,.5);var p=g.Position;var t=g.Tangent;
         draft.AddLine(new(p.X-t.X,p.Y-t.Y),new(p.X+t.X,p.Y+t.Y));
@@ -173,7 +173,7 @@ public sealed class SketchExpressionContactTests
     [Theory][InlineData("radius")][InlineData("expression")][InlineData("parameter")][InlineData("point")]
     public async Task InjectableSolverCannotForgeLiveSourceOrContactOutput(string change)
     {
-        var(initial,part)=SketchCommandTests.Document();var source=Pair(1,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.Fixed) with{PartId=part};
+        var(initial,part)=TestDocuments.SinglePart();var source=Pair(1,false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.Fixed) with{PartId=part};
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(source,new CorruptSolver(change))));Assert.Same(initial,session.Snapshot);Assert.Equal(0,assets.Count);
     }

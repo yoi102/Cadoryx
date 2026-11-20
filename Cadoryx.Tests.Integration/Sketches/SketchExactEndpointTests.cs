@@ -16,7 +16,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -52,7 +51,7 @@ public sealed class SketchExactEndpointTests
     [Theory][InlineData(0,false)][InlineData(0,true)][InlineData(1,false)][InlineData(1,true)][InlineData(2,false)][InlineData(2,true)]
     public async Task FiniteMixedLoopsKeepExactDefinitionsThroughSolidStorageAndUndo(int kind,bool polygon)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var(d,id,ids)=Loop(part,kind,polygon);var authored=d.Value;
@@ -110,7 +109,7 @@ public sealed class SketchExactEndpointTests
 
     [Fact] public async Task LinkedSketchRefreshMovesExactEndpointsAndRecomputesSharedBoundaryAtomically()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var source=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));source.AddFreeform(Geometry(1));await session.ExecuteAsync(new UpsertSketchCommand(source.Value,solver));
@@ -131,13 +130,13 @@ public sealed class SketchExactEndpointTests
     [Theory][InlineData(0,"legacy")][InlineData(1,"legacy")][InlineData(0,"point")][InlineData(1,"anchor")]
     public async Task StorageRejectsEndpointForgeryAndLegacySchemaDisguise(int kind,string change)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var(d,_,_)=Loop(part,kind,false);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));
             string path=files.PathFor("endpoints.cadoryx");var storage=new CadDocumentStorage();await session.SaveAsync(storage,path);
-            if(change=="legacy")FormatEvolutionTests.RewriteManifest(path,manifest=>manifest with{Sections=manifest.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=14}:s).ToImmutableArray()});
-            else FormatEvolutionTests.RewriteSection(path,"sketches",bytes=>
+            if(change=="legacy")CadoryxArchive.RewriteManifest(path,manifest=>manifest with{Sections=manifest.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=14}:s).ToImmutableArray()});
+            else CadoryxArchive.RewriteSection(path,"sketches",bytes=>
             {
                 var packed=MessagePackSerializer.Deserialize<PackSketches>(bytes);var sketch=packed.Sketches[0];
                 var ends=sketch.Ellipses?.Single().Endpoints??sketch.Freeforms!.Single().Endpoints!;
@@ -153,7 +152,7 @@ public sealed class SketchExactEndpointTests
 
     [Fact] public async Task EditorExposesEndpointsWithoutPublishingUntilPreviewConfirmation()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
         {
@@ -168,7 +167,7 @@ public sealed class SketchExactEndpointTests
 
     [Fact] public void ParametersCannotBypassTheNumericEndpointDefinitionThroughItsAnchors()
     {
-        var(initial,part)=SketchCommandTests.Document();var(d,_,_)=Loop(part,1,false);var sketch=d.Value;
+        var(initial,part)=TestDocuments.SinglePart();var(d,_,_)=Loop(part,1,false);var sketch=d.Value;
         var doc=initial with{Sketches=initial.Sketches.Add(sketch.Id,sketch)};var ends=SketchFixedCurveEndpoints.All(sketch).Single().Ends;
         foreach(var id in new[]{ends.StartAnchor,ends.EndAnchor})foreach(string key in new[]{"X","Y"})
         {

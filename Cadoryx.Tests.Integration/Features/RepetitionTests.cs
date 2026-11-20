@@ -17,7 +17,6 @@ using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.NativeOcct.Xde;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -88,8 +87,8 @@ public class RepetitionTests
             Assert.Equal(session.Snapshot.Datums.Planes[datum.Id].Revision,Assert.IsType<RepetitionRecipe>(session.Snapshot.Features[array.Id].Recipe).DatumRevision);session.Snapshot.Validate();
             var path=files.PathFor("array.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
             loaded.Snapshot.Validate();var restored=Assert.IsType<RepetitionRecipe>(loaded.Snapshot.Features[array.Id].Recipe);Assert.Equal(grown.CopyIds.ToArray(),restored.CopyIds.ToArray());
-            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.result-repetition.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=22}:s).ToImmutableArray()});
+            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.result-repetition.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+            CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=22}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
         }
         Assert.Equal(0,assets.Count);
@@ -172,7 +171,7 @@ public class RepetitionTests
     {
         using var files=new TestFiles();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(DocumentSnapshot.Create("Migration"),assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(2,3,4,RigidTransform3d.Identity),"Source"));var source=session.Snapshot.Bodies.Values.Single();var path=files.PathFor("old.cadoryx");
-        await session.SaveAsync(new CadDocumentStorage(),path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=22}:s).ToImmutableArray()});
+        await session.SaveAsync(new CadDocumentStorage(),path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=22}:s).ToImmutableArray()});
         using(var loaded=await new CadDocumentStorage().LoadAsync(path,assets)){loaded.Snapshot.Validate();Assert.IsType<BoxRecipe>(loaded.Snapshot.Features.Values.Single().Recipe);}
         var part=DefinitionId.New();await session.ExecuteAsync(ResourceCommands.AddPart(part,"Other"));var datum=new CadDatumPlane(Guid.NewGuid(),part,"Foreign",DatumPlaneKind.Offset,DatumPlaneSource.Base(DocumentWorkPlaneKind.XY));
         await session.ExecuteAsync(new SetDatumsCommand(DatumBook.Empty with{Planes=ImmutableDictionary<Guid,CadDatumPlane>.Empty.Add(datum.Id,datum)}));var before=session.Snapshot;

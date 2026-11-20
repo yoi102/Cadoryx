@@ -18,7 +18,6 @@ using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -226,7 +225,7 @@ public sealed class SketchExpressionCurvedAssociationTests(ITestOutputHelper out
             else
             {var loft=Assert.IsType<LoftRecipe>(current.Recipe);var r=Assert.IsType<LoftRecipe>(restored.Recipe);Assert.Equal(loft.Stations.ToArray(),r.Stations.ToArray());Assert.Equal(loft.Channels.Select(c=>c.Id),r.Channels.Select(c=>c.Id));foreach(var(a,b)in loft.Channels.Zip(r.Channels)){Assert.Equal(JsonSerializer.Serialize(a.Sources,CadJson.Options),JsonSerializer.Serialize(b.Sources,CadJson.Options));foreach(var(x,y)in a.Profiles.Zip(b.Profiles))Assert.True(SketchProfileReference.SameProfile(x,y));}}
             await Verify(f,restored.Result,expected);
-            var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(json?"json":"messagepack",manifest.Sections.Single(s=>s.Kind=="sketch-expressions").Encoding);
+            var manifest=CadoryxArchive.Manifest(path);Assert.Equal(json?"json":"messagepack",manifest.Sections.Single(s=>s.Kind=="sketch-expressions").Encoding);
             Assert.Equal(json?3:4,manifest.Sections.Single(s=>s.Kind=="sketch-expressions").SchemaVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
         }
         RecoveryKey key;using(var recovery=new CadRecoveryStore(files.PathFor("recovery"),storage)){var id=Guid.NewGuid();key=new(recovery.RunId,id);await recovery.WriteAsync(id,after,f.Assets,null);}
@@ -249,8 +248,9 @@ public sealed class SketchExpressionCurvedAssociationTests(ITestOutputHelper out
     private sealed class Fixture:IAsyncDisposable
     {
         public MemoryAssetStore Assets{get;}=new();public OcctGeometryKernel Kernel{get;}=new();public CadDocumentSession Session{get;}public DefinitionId Part{get;}
-        public Fixture(){var(doc,part)=SketchCommandTests.Document();Part=part;Session=new(doc,Assets,Kernel,new InlineSessionDispatcher());}
+        public Fixture(){var(doc,part)=TestDocuments.SinglePart();Part=part;Session=new(doc,Assets,Kernel,new InlineSessionDispatcher());}
         public Task Store(CadSketch sketch)=>Session.ExecuteAsync(new UpsertSketchCommand(sketch,new ManagedSketchConstraintSolver()));
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

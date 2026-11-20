@@ -23,7 +23,7 @@ public sealed class SketchNativeProjectionEditorTests
     [Theory] [InlineData(false)] [InlineData(true)]
     public async Task ExactPickerCreatesLinkedOrIndependentDraftAndParentPreviewIsCancelable(bool linked)
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
         var before=session.Snapshot;var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
@@ -46,7 +46,7 @@ public sealed class SketchNativeProjectionEditorTests
     }
     [Fact] public async Task PendingEllipseNumericInputInvalidatesAndIsConsumedByPreview()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
         {
@@ -61,7 +61,7 @@ public sealed class SketchNativeProjectionEditorTests
     [Theory] [InlineData(false)] [InlineData(true)]
     public async Task ChangedPlaneRequiresExplicitReselectionOrDetachBeforeParentCanConfirm(bool reselect)
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
         var before=session.Snapshot;var selection=SketchEllipseProjectionTests.Pick(before,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
@@ -86,7 +86,7 @@ public sealed class SketchNativeProjectionEditorTests
     [Theory] [InlineData(false)] [InlineData(true)]
     public async Task LateNativeResultCannotEnterDraftAfterGenerationChangeOrClose(bool close)
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var native=new OcctGeometryKernel();var kernel=new GatedKernel(native);
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var native=new OcctGeometryKernel();var kernel=new GatedKernel(native);
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
         var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         var parent=new SketchEditorViewModel(doc,kernel,new ManagedSketchConstraintSolver(),CadSketch.Create(part,"Draft",Plane),true);var picker=parent.CreateNativeProjectionPicker();Task? disposal=null;

@@ -11,7 +11,6 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -35,7 +34,7 @@ public sealed class SketchAngularConstraintTests
 
     [Fact] public async Task AngleDimensionSolvesAndPersistsWithExplicitSchemaMigration()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var draft=new SketchDraft(CadSketch.Create(part,"Angle",RigidTransform3d.Identity));
         draft.AddLine(new(0,0),new(10,0));draft.AddLine(new(0,0),new(6,8));
         var first=draft.Value.Lines[0];var second=draft.Value.Lines[1];
@@ -57,17 +56,17 @@ public sealed class SketchAngularConstraintTests
         await session.SaveAsync(new CadDocumentStorage(),files.PathFor("angle.cadoryx"));
         using(var loaded=await new CadDocumentStorage().LoadAsync(files.PathFor("angle.cadoryx"),assets))
             Assert.Single(loaded.Snapshot.Sketches[draft.Value.Id].Constraints.OfType<AngleConstraint>());
-        FormatEvolutionTests.RewriteManifest(files.PathFor("angle.cadoryx"),m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=2}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(files.PathFor("angle.cadoryx"),m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=2}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(files.PathFor("angle.cadoryx"),assets));
     }
 
     [Fact] public async Task OlderSketchSchemaWithoutAngularConstraintsStillMigrates()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         await session.ExecuteAsync(new UpsertSketchCommand(SketchTestData.Rectangle(part),new ManagedSketchConstraintSolver()));
         await session.SaveAsync(new CadDocumentStorage(),files.PathFor("old-sketch.cadoryx"));
-        SketchLegacyPointFixture.Prepare(files.PathFor("old-sketch.cadoryx"));FormatEvolutionTests.RewriteManifest(files.PathFor("old-sketch.cadoryx"),m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=2}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(files.PathFor("old-sketch.cadoryx"));CadoryxArchive.RewriteManifest(files.PathFor("old-sketch.cadoryx"),m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=2}:s).ToImmutableArray()});
         using var loaded=await new CadDocumentStorage().LoadAsync(files.PathFor("old-sketch.cadoryx"),assets);
         Assert.Single(loaded.Snapshot.Sketches);
     }

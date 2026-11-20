@@ -101,7 +101,8 @@ public sealed class HolePatternEditorTests
         public async Task Initialize(bool hole=true){await Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(30,30,5,RigidTransform3d.Identity),"Plate"));if(hole)await AddHole();}
         public async Task AddHole()
         {var plate=Session.Snapshot.Bodies.Values.Single();await Session.ExecuteAsync(new AddHoleCommand(plate.Id,new(plate.Geometry,RigidTransform3d.Translate(0,0,5),new(5,5),2),"Seed"));Seed=Session.Snapshot.Features.Values.Single(p=>p.Recipe is HoleRecipe);}
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
     private sealed class GatedKernel:IGeometryKernel
     {

@@ -22,7 +22,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -35,7 +34,7 @@ public sealed class ExactCurveEditingIntegrationTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task AdvancedExtrusionCanReselectSplitCurvesWhileMainToolAndPartAreDifferent(bool spline)
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Split author",RigidTransform3d.Identity));
         if(spline)d.AddSpline(Curve());else d.AddBezier(new(8,0),new(10,3),new(12,0));
@@ -63,7 +62,7 @@ public sealed class ExactCurveEditingIntegrationTests
 
     [Fact] public void ClosedSplineAndEqualNearestPointerSelectionRejectWithoutChangingTheDraft()
     {
-        var (_,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Closed author",RigidTransform3d.Identity));
+        var (_,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Closed author",RigidTransform3d.Identity));
         var closed=new CubicSplineDefinition([new(0,0),new(3,0),new(3,3),new(0,0)],[0,1],[4,4]);d.AddSpline(closed);var id=d.Value.Splines[0].Id;
         d.AddLine(new(-1,.5),new(4,.5),construction:true);var before=d.Value;
         var error=Assert.Throws<CadValidationException>(()=>d.TrimSplineAt(id,new(0,0),new OcctGeometryKernel()));
@@ -110,7 +109,7 @@ public sealed class ExactCurveEditingIntegrationTests
     [Theory][InlineData(false)][InlineData(true)]
     public void BezierKeepsExactQuadraticAndEndpointIdentityThroughTrimExtendAndSplit(bool start)
     {
-        var (_,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Bezier",RigidTransform3d.Identity));
+        var (_,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Bezier",RigidTransform3d.Identity));
         d.AddBezier(new(0,0),new(1.5,2),new(3,0));var b=d.Value.Beziers[0];var original=d.Value;
         var definition=SketchExactBezierEditing.Definition(original,b.Id);
         d.TrimBezier(b.Id,.2,.8);Assert.Equal(b.Id,d.Value.Beziers[0].Id);
@@ -128,7 +127,7 @@ public sealed class ExactCurveEditingIntegrationTests
     [Theory][InlineData(false)][InlineData(true)]
     public void BezierPointerEditingUsesFiniteNativeIntersectionsAndOriginalPolynomial(bool start)
     {
-        var (_,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Finite",RigidTransform3d.Identity));
+        var (_,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Finite",RigidTransform3d.Identity));
         d.AddBezier(new(0,0),new(1.5,2),new(3,0));var b=d.Value.Beziers[0];var definition=SketchExactBezierEditing.Definition(d.Value,b.Id);
         d.AddLine(new(start?-.6:3.6,-8),new(start?-.6:3.6,8),construction:true);
         d.ExtendBezierAt(b.Id,At(definition,start?.1:.9),new OcctGeometryKernel());
@@ -143,7 +142,7 @@ public sealed class ExactCurveEditingIntegrationTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task SplitFreezesLinkedBodyAndDownstreamUntilExplicitReselectionAndReopens(bool revolve)
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));d.AddSpline(Curve());
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var s=session.Snapshot.Sketches[d.Value.Id];var id=s.Splines[0].Id;
@@ -175,7 +174,7 @@ public sealed class ExactCurveEditingIntegrationTests
     [Theory][InlineData("section")][InlineData("path")][InlineData("loft")]
     public async Task GuidedSourcesSaveNonuniformKnotsAndFreezeRatherThanRebindSplit(string kind)
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Guided source",kind=="path"?new(Vector3d.Zero,Quaterniond.FromEulerDegrees(90,0,0)):RigidTransform3d.Identity));
         d.AddSpline(kind=="path"?new([new(0,0),new(0,2),new(0,4),new(0,7),new(0,10)],[0,.2,1],[4,1,4]):Curve());
@@ -204,7 +203,7 @@ public sealed class ExactCurveEditingIntegrationTests
             if(restored is SweepRecipe sweep)Assert.Equal(new[]{0d,.2,1},(kind=="path"?sweep.Path.Curves[0].SplineKnots:sweep.Section.Profile.Spline!.Knots)!.Knots);
             else Assert.Equal(new[]{0d,.2,1},((LoftRecipe)restored).Channels[0].Profiles[0].Spline!.Knots!.Knots);
         }
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(c=>c.Kind=="features"?c with{SchemaVersion=31}:c).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(c=>c.Kind=="features"?c with{SchemaVersion=31}:c).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(file,assets));
         var before=session.Snapshot;var edit=new SketchDraft(s);edit.RemoveSplineInterval(id,.2,.8);
         await session.ExecuteAsync(new UpsertSketchCommand(edit.Value,solver));session.Snapshot.Validate();
@@ -218,7 +217,7 @@ public sealed class ExactCurveEditingIntegrationTests
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(DocumentSnapshot.Create("Bad companion"),assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Identity),"Box"));
         using var files=new TestFiles();string file=files.PathFor("companion.cadoryx");await session.SaveAsync(new CadDocumentStorage(),file);int count=assets.Count;
-        FormatEvolutionTests.RewriteSection(file,"features",bytes=>
+        CadoryxArchive.RewriteSection(file,"features",bytes=>
         {
             var payload=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);var f=payload.Features[0];var r=f.Recipe;
             var knots=new PackSplineKnots([0,.2,1],[4,1,4]);
@@ -231,7 +230,7 @@ public sealed class ExactCurveEditingIntegrationTests
 
     [Fact] public async Task MixedBoundaryAndRecursiveSplineHoleIslandKnotsRoundtripAndRemainExact()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var c=Curve();var midpoint=new Point2d(12,4.5);
         var mixed=new SketchProfile([]){BoundaryCurves=[new(c.Controls[0],c.Controls[^1]){SplineControls=c.Controls,SplineKnots=CubicSplineKnotVector.From(c)},
@@ -259,14 +258,14 @@ public sealed class ExactCurveEditingIntegrationTests
             Assert.Equal(new[]{0d,.2,1},nested.Profile.SplineHoles[0].Knots!.Knots);
             Assert.Equal(new[]{0d,.2,1},nested.Profile.Islands[0].Spline!.Knots!.Knots);Assert.Single(nested.Profile.Islands[0].Islands);
         }
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(c=>c.Kind=="features"?c with{SchemaVersion=31}:c).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(c=>c.Kind=="features"?c with{SchemaVersion=31}:c).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(file,assets));
     }
 
     [Theory][InlineData(17)][InlineData(1024)]
     public async Task LargeUnconstrainedAuthorCurveSavesWithoutDenseSolvingWhileLegacyMasqueradeRejects(int controlCount)
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Large author",RigidTransform3d.Identity));
         d.AddSpline(Enumerable.Range(0,controlCount).Select(i=>new Point2d(i,Math.Sin(i*Math.PI/(controlCount-1)))));
@@ -276,7 +275,7 @@ public sealed class ExactCurveEditingIntegrationTests
         using var files=new TestFiles();var file=files.PathFor("17.cadoryx");await session.SaveAsync(new CadDocumentStorage(),file);
         using(var loaded=await new CadDocumentStorage().LoadAsync(file,assets))
         {Assert.Equal(controlCount,loaded.Snapshot.Sketches[d.Value.Id].Splines[0].Controls.Length);Assert.NotNull(loaded.Snapshot.Sketches[d.Value.Id].Splines[0].Knots);}
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(c=>c.Kind=="sketches"?c with{SchemaVersion=11}:c).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(c=>c.Kind=="sketches"?c with{SchemaVersion=11}:c).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(file,assets));
         var before=d.Value;Assert.Throws<CadValidationException>(()=>d.AddSpline(Enumerable.Range(0,1025).Select(i=>new Point2d(i,1))));Assert.Same(before,d.Value);
     }
@@ -297,7 +296,7 @@ public sealed class ExactCurveEditingIntegrationTests
 
     [Fact] public async Task NonuniformG1CurveParametersDatumBooleanDrawingAndStepStayAssociated()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var axis=new CadDatumAxis(Guid.NewGuid(),part,"Spin",DatumAxisKind.Independent,Direction:Vector3d.UnitZ);
         await session.ExecuteAsync(new SetDatumsCommand(DatumBook.Empty with{Axes=DatumBook.Empty.Axes.Add(axis.Id,axis)}));axis=session.Snapshot.Datums.Axes[axis.Id];

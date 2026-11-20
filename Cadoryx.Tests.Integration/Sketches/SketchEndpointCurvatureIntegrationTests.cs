@@ -25,7 +25,6 @@ using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -56,7 +55,7 @@ public sealed class SketchEndpointCurvatureIntegrationTests
 
     [Fact] public async Task DriverRebuildsExactMixedBodyAndDrawingAtomicallyAndReopens()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new UpsertSketchCommand(Closed(part),new ManagedSketchConstraintSolver()));var s=session.Snapshot.Sketches.Values.Single();
@@ -85,7 +84,7 @@ public sealed class SketchEndpointCurvatureIntegrationTests
 
     [Fact] public async Task ProductionEditorCreatesTogglesDeletesPreviewsCancelsAndConfirms()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var seed=Owned(part);
         seed=seed with{Constraints=seed.Constraints.Where(c=>c is not EndpointCurvatureConstraint).ToImmutableArray()};await session.ExecuteAsync(new UpsertSketchCommand(seed,solver));
         var before=session.Snapshot;var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
@@ -117,7 +116,7 @@ public sealed class SketchEndpointCurvatureIntegrationTests
 
     [Fact] public async Task InjectedSolverCannotPublishUnverifiedG2OrIgnoreADriver()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var before=session.Snapshot;
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(Owned(part),new UnverifiedSolver())));Assert.Same(before,session.Snapshot);
         await session.ExecuteAsync(new UpsertSketchCommand(Owned(part),new ManagedSketchConstraintSolver()));before=session.Snapshot;
@@ -133,27 +132,27 @@ public sealed class SketchEndpointCurvatureIntegrationTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task LegacySeventeenCannotSmuggleEnabledOrDisabledG2(bool enabled)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var s=Owned(part,true);
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var s=Owned(part,true);
         s=s with{Constraints=s.Constraints.Select(c=>c is EndpointCurvatureConstraint?c with{IsEnabled=enabled}:c).ToImmutableArray()};
         string path=files.PathFor("g2-schema.cadoryx");await storage.SaveAsync(initial with{Sketches=initial.Sketches.Add(s.Id,s)},assets,path);
-        var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["sketches"].Version,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
+        var manifest=CadoryxArchive.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["sketches"].Version,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
         Assert.Contains("cadoryx.sketch-endpoint-curvature.1",manifest.RequiredCapabilities);
         using(var loaded=await storage.LoadAsync(path,assets))Assert.Equal(s.Constraints.ToArray(),loaded.Snapshot.Sketches[s.Id].Constraints.ToArray());
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=17}:s.Kind=="document"?s with{SchemaVersion=45}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=17}:s.Kind=="document"?s with{SchemaVersion=45}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(0,assets.Count);
         var legacy=s with{Constraints=s.Constraints.Where(c=>c is not EndpointCurvatureConstraint).ToImmutableArray()};
         await storage.SaveAsync(initial with{Sketches=initial.Sketches.Add(s.Id,legacy)},assets,path);
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=17}:s.Kind=="document"?s with{SchemaVersion=45}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=17}:s.Kind=="document"?s with{SchemaVersion=45}:s).ToImmutableArray()});
         using var migrated=await storage.LoadAsync(path,assets);Assert.Equal(legacy.Constraints.ToArray(),migrated.Snapshot.Sketches[s.Id].Constraints.ToArray());Assert.Equal(s.Revision,migrated.Snapshot.Sketches[s.Id].Revision);
     }
 
     [Theory][InlineData("fractional")][InlineData("unknown")][InlineData("nan")][InlineData("arity")][InlineData("joint")][InlineData("foreign")]
     public async Task StorageRejectsMalformedG2EvenWhenDisabled(string mutation)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var s=Owned(part,true);
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var s=Owned(part,true);
         s=s with{Constraints=s.Constraints.Select(c=>c is EndpointCurvatureConstraint?c with{IsEnabled=false}:c).ToImmutableArray()};string path=files.PathFor("malformed-g2.cadoryx");
         await storage.SaveAsync(initial with{Sketches=initial.Sketches.Add(s.Id,s)},assets,path);
-        FormatEvolutionTests.RewriteSection(path,"sketches",bytes=>
+        CadoryxArchive.RewriteSection(path,"sketches",bytes=>
         {
             var pack=MessagePackSerializer.Deserialize<PackSketches>(bytes);var constraints=pack.Sketches[0].Constraints;int i=Array.FindIndex(constraints,c=>c.Kind=="endpoint-curvature-curves");
             constraints[i]=mutation switch{"fractional"=>constraints[i] with{Values=[1.5]},"unknown"=>constraints[i] with{Values=[2]},"nan"=>constraints[i] with{Values=[double.NaN]},
@@ -166,7 +165,7 @@ public sealed class SketchEndpointCurvatureIntegrationTests
 
     [Fact] public async Task IndependentPartRetainsLocalRelationIdentityAndIsolatesItsDriver()
     {
-        var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());await session.ExecuteAsync(new UpsertSketchCommand(Owned(part),new ManagedSketchConstraintSolver()));
         var root=new OccurrencePath(session.Snapshot.Id,[]);var slot=ComponentSlotId.New();await session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(root,part,slot,"Copy",RigidTransform3d.Translate(20,0,0)));
         var clone=AssemblyOccurrenceCommands.MakePartIndependent(root.Append(slot));await session.ExecuteAsync(clone);
@@ -187,7 +186,7 @@ public sealed class SketchEndpointCurvatureIntegrationTests
 
     [Fact] public async Task StructuredAuthorCreatesInspectsNoopsTogglesRejectsStaleAndDeletes()
     {
-        var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var seed=Owned(part);seed=seed with{Constraints=seed.Constraints.Where(c=>c is not EndpointCurvatureConstraint).ToImmutableArray()};
         await session.ExecuteAsync(new UpsertSketchCommand(seed,new ManagedSketchConstraintSolver()));var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
@@ -213,7 +212,7 @@ public sealed class SketchEndpointCurvatureIntegrationTests
 
     [Fact] public async Task TerminalCapturesStateAndRejectsUnknownDuplicateAndNullFields()
     {
-        var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
         var seed=Owned(part);seed=seed with{Constraints=seed.Constraints.Where(c=>c is not EndpointCurvatureConstraint).ToImmutableArray()};await session.ExecuteAsync(new UpsertSketchCommand(seed,new ManagedSketchConstraintSolver()));
         var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try

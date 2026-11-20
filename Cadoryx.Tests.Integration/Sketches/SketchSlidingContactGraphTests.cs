@@ -64,7 +64,7 @@ public sealed class SketchSlidingContactGraphTests
     [Theory][MemberData(nameof(Cases))]
     public async Task AutomaticSeedsRebuildExactBodyAndAssociatedDrawingWithAtomicUndoReopen(string kind,bool opposite,FiniteContactContinuity continuity,FiniteContactParameterMode mode)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var authored=SketchSlidingContactSolveTests.Pair(kind,opposite,continuity,mode,false) with{PartId=part};
@@ -112,7 +112,7 @@ public sealed class SketchSlidingContactGraphTests
     [Theory][MemberData(nameof(Cases))]
     public async Task IndependentBodyKeepsSlidingAuthorsAndExplicitOwnDriversWithoutChangingOriginal(string kind,bool opposite,FiniteContactContinuity continuity,FiniteContactParameterMode mode)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var authored=SketchSlidingContactSolveTests.Pair(kind,opposite,continuity,mode,false) with{PartId=part};

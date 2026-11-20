@@ -25,7 +25,6 @@ using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.NativeOcct.Xde;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -93,7 +92,8 @@ public sealed class RepetitionStyleTests
             await Session.ExecuteAsync(new AddRepetitionCommand(Source.OutputBodyId,recipe,"Copies"));
             return Session.Snapshot.Features.Values.Single(f=>f.Recipe is RepetitionRecipe);
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 
     [Theory][InlineData(RepetitionKind.Linear,true,false)][InlineData(RepetitionKind.Circular,true,false)]
@@ -291,7 +291,7 @@ public sealed class RepetitionStyleTests
     {
         await using var f=new Fixture();using var files=new TestFiles();await f.Repeat(f.Layout());
         var storage=new CadDocumentStorage(datumResolver:f.Kernel);var path=files.PathFor("smuggle.cadoryx");await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=version}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=version}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
     }
 
@@ -315,7 +315,7 @@ public sealed class RepetitionStyleTests
     {
         await using var f=new Fixture();using var files=new TestFiles();var feature=await f.Repeat(f.Layout());
         var storage=new CadDocumentStorage(datumResolver:f.Kernel);var path=files.PathFor("legacy.cadoryx");await f.Session.SaveAsync(storage,path);
-        FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var section=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
             return MessagePackSerializer.Serialize(section with{Features=section.Features.Select(v=>v with{RepetitionPresentation=null,
@@ -323,7 +323,7 @@ public sealed class RepetitionStyleTests
         });
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=38}:
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=38}:
             s.Kind=="document"?s with{SchemaVersion=44}:s).ToImmutableArray()});
         using var reopened=await storage.LoadAsync(path,f.Assets);var restored=reopened.Snapshot.Features[feature.Id];
         Assert.Null(restored.RepetitionPresentation);Assert.Equal(RepetitionStylePolicy.VerifiedInheritance,Assert.IsType<RepetitionRecipe>(restored.Recipe).StylePolicy);

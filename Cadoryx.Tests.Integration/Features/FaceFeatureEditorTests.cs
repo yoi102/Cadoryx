@@ -118,7 +118,8 @@ public sealed class FaceFeatureEditorTests
             Left=Pick(b=>Math.Abs(b.Minimum.X)<1e-5&&Math.Abs(b.Maximum.X)<1e-5);Right=Pick(b=>Math.Abs(b.Minimum.X-Source.Result.Bounds.Max.X)<1e-5&&Math.Abs(b.Maximum.X-Source.Result.Bounds.Max.X)<1e-5);return Task.CompletedTask;
         }
         public DraftRecipe Draft()=>new(Source.Result,[new(Guid.NewGuid(),Left,.05,RigidTransform3d.Identity,Vector3d.UnitZ),new(Guid.NewGuid(),Right,-.1,RigidTransform3d.Identity,Vector3d.UnitZ)]);
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
     private sealed class GatedKernel:IGeometryKernel,IExactTopologyResolver
     {

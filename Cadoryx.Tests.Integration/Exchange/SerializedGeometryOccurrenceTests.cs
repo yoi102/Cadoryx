@@ -20,7 +20,6 @@ using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Exchange;
 
@@ -42,7 +41,7 @@ public sealed class SerializedGeometryOccurrenceTests
             body=Assert.Single(snapshot.Bodies.Keys);feature=Assert.Single(snapshot.Features.Keys);
             using(var graph=OcctGeometryBridge.ReadOccurrenceShape(geometry,scene.Assets))VerifyGraph(graph);
             await new CadDocumentStorage().SaveAsync(snapshot,scene.Assets,path);
-            var manifest=FormatEvolutionTests.Manifest(path);
+            var manifest=CadoryxArchive.Manifest(path);
             Assert.Equal("0.7.9",manifest.ApplicationVersion);
             // Geometry v3 persists finite presentation bounds independently of the v1 occurrence table.
             Assert.Equal(3,manifest.Sections.Single(s=>s.Kind=="geometry").SchemaVersion);
@@ -131,7 +130,7 @@ public sealed class SerializedGeometryOccurrenceTests
             await new CadDocumentStorage().SaveAsync(Document(stored.Geometry),held,path);
         Assert.Equal(0,held.Count);
         if(fault is "missing" or "schema" or "payload" or "foreign-revision" or "duplicate" or "wrong-boundary")
-            FormatEvolutionTests.RewriteSection(path,OccurrenceReferenceSectionStorage.Kind,bytes=>
+            CadoryxArchive.RewriteSection(path,OccurrenceReferenceSectionStorage.Kind,bytes=>
             {
                 var p=MessagePackSerializer.Deserialize<PackOccurrenceReferences>(bytes);var row=p.Entries[0];
                 row=fault switch
@@ -142,7 +141,7 @@ public sealed class SerializedGeometryOccurrenceTests
                 };
                 return MessagePackSerializer.Serialize(p with{Entries=fault=="duplicate"?[row,row]:[row]});
             });
-        else FormatEvolutionTests.RewriteManifest(path,m=>fault switch
+        else CadoryxArchive.RewriteManifest(path,m=>fault switch
         {
             "capability"=>m with{RequiredCapabilities=m.RequiredCapabilities.Remove(OccurrenceReferenceSectionStorage.Capability)},
             "missing-section"=>m with{Sections=m.Sections.Remove(m.Sections.Single(s=>s.Kind==OccurrenceReferenceSectionStorage.Kind))},
@@ -257,7 +256,7 @@ public sealed class SerializedGeometryOccurrenceTests
         {
             Assert.All(loaded.Snapshot.ReferencedGeometry(),g=>Assert.Null(g.SerializedOccurrences));
             await new CadDocumentStorage().SaveAsync(loaded.Snapshot,assets,path);
-            var manifest=FormatEvolutionTests.Manifest(path);Assert.DoesNotContain(OccurrenceReferenceSectionStorage.Capability,manifest.RequiredCapabilities);
+            var manifest=CadoryxArchive.Manifest(path);Assert.DoesNotContain(OccurrenceReferenceSectionStorage.Capability,manifest.RequiredCapabilities);
             Assert.DoesNotContain(manifest.Sections,s=>s.Kind==OccurrenceReferenceSectionStorage.Kind);
             using var fresh=await new CadDocumentStorage().LoadAsync(path,assets);Assert.All(fresh.Snapshot.ReferencedGeometry(),g=>Assert.Null(g.SerializedOccurrences));
         }
@@ -277,7 +276,7 @@ public sealed class SerializedGeometryOccurrenceTests
     }
     private static DocumentSnapshot Document(GeometryAssetRef geometry)
     {
-        var (snapshot,part)=SketchCommandTests.Document();return Add(snapshot,part,geometry,new ImportedRecipe(geometry),null);
+        var (snapshot,part)=TestDocuments.SinglePart();return Add(snapshot,part,geometry,new ImportedRecipe(geometry),null);
     }
     private static DocumentSnapshot Add(DocumentSnapshot snapshot,DefinitionId part,GeometryAssetRef geometry,GeometryRecipe recipe,GuidedModelingReport? report)
     {

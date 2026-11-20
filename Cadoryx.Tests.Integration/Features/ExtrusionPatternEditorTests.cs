@@ -58,6 +58,7 @@ public sealed class ExtrusionPatternEditorTests
             return Session.ExecuteAsync(new AddExtrusionCommand(new(profile,operation==ExtrusionOperation.Fuse?3:2,RigidTransform3d.Translate(5,5,5),
                 new(operation==ExtrusionOperation.Fuse?ExtrusionSide.Positive:ExtrusionSide.Negative,Operation:operation,Source:body.Geometry)),"Seed",targetBody:body.Id));
         }
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

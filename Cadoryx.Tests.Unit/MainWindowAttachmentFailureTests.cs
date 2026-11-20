@@ -320,15 +320,9 @@ public sealed class MainWindowAttachmentFailureTests
             }
             Assert.Equal(0, Assets.Count); return path;
         }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
         public async ValueTask DisposeAsync()
-        {
-            ((ModelTreeToolboxViewModel)anchorables[typeof(ModelTreeToolboxViewModel)]).Bind(null);
-            ((PropertiesToolboxViewModel)anchorables[typeof(PropertiesToolboxViewModel)]).Bind(null);
-            assistant?.Dispose();
-            foreach (var document in Main.Documents) document.Detach();
-            await Workspace.DisposeAsync(); files?.Dispose();
-            Assert.Equal(0, Assets.Count); Assert.Equal(0, Kernel.Calls);
-        }
+        { leaks.BeginDispose(); ((ModelTreeToolboxViewModel)anchorables[typeof(ModelTreeToolboxViewModel)]).Bind(null); ((PropertiesToolboxViewModel)anchorables[typeof(PropertiesToolboxViewModel)]).Bind(null); assistant?.Dispose(); foreach (var document in Main.Documents) document.Detach(); await Workspace.DisposeAsync(); files?.Dispose(); leaks.AssertZero(("Assets.Count",Assets.Count), ("Kernel.Calls",Kernel.Calls)); }
     }
     private static T Unused<T>() where T : class => Proxy<T>((m, _) => throw new InvalidOperationException("Unexpected service call: " + m.Name));
     private static T Proxy<T>(Func<MethodInfo, object?[]?, object?> handler) where T : class

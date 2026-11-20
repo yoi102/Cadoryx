@@ -38,7 +38,7 @@ internal sealed class CurvedConsumerTestScene:IAsyncDisposable
     internal bool IsLoft=>Recipe is LoftRecipe;
     private CurvedConsumerTestScene()
     {
-        var(initial,part)=SketchCommandTests.Document();Part=part;
+        var(initial,part)=TestDocuments.SinglePart();Part=part;
         Session=new(initial,Assets,Kernel,new InlineSessionDispatcher());Document=new(Session,Kernel,new CadMessageLog());
     }
     internal static async Task<CurvedConsumerTestScene> Create(string kind,bool reverse,bool tilted,bool withFeature)
@@ -145,7 +145,8 @@ internal sealed class CurvedConsumerTestScene:IAsyncDisposable
         Assert.Equal(expected.Parameters,actual.Parameters);
     }
     private Task Store(CadSketch s)=>Session.ExecuteAsync(new UpsertSketchCommand(s,new ManagedSketchConstraintSolver()));
-    public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+    private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+    public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     private sealed record Author(CadSketch Sketch,SketchEntityId Expression);
     private static Author Circle(DefinitionId part,double radius,RigidTransform3d pose,double offset,bool reverse,bool quarter=false)
     {

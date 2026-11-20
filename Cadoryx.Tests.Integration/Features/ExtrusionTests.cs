@@ -17,8 +17,6 @@ using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -117,8 +115,8 @@ public class ExtrusionTests
         using var files=new TestFiles();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(DocumentSnapshot.Create("Store"),assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddExtrusionCommand(new(Square,5,RigidTransform3d.Identity,new(ExtrusionSide.TwoSides,3)),"Advanced"));var path=files.PathFor("advanced.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
         using(var loaded=await new CadDocumentStorage().LoadAsync(path,assets)){loaded.Snapshot.Validate();var saved=Assert.IsType<ExtrudeRecipe>(loaded.Snapshot.Features.Values.Single().Recipe);Assert.Equal(3,saved.Options!.Backward);}
-        Assert.Contains("cadoryx.advanced-extrusion.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=24}:s).ToImmutableArray()});
+        Assert.Contains("cadoryx.advanced-extrusion.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=24}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
     }
     [Fact] public async Task HoleIslandProfileRetainsExactGeometryAndStorageInReverseDirection()
@@ -159,7 +157,7 @@ public class ExtrusionTests
     }
     [Fact] public async Task LinkedSketchRebuildsAdvancedRecipeAndCancellationIsAtomic()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new Cadoryx.Sketching.ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new Cadoryx.Sketching.ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var draft=new SketchDraft(CadSketch.Create(part,"Profile",RigidTransform3d.Translate(10,20,30)));draft.AddCircle(new(0,0),2);

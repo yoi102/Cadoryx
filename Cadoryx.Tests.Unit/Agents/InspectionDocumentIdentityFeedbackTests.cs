@@ -235,7 +235,8 @@ public sealed class InspectionDocumentIdentityFeedbackTests
             Assert.Equal(count, Assets.Count); Assert.Equal(size, Assets.SizeBytes); Assert.Equal(selection, Document.Selection.Items);
             Assert.Equal(0, Kernel.Calls); return result;
         }
-        public async ValueTask DisposeAsync() { Document.Detach(); await Session.DisposeAsync(); Assert.Equal(0, Assets.Count); Assert.Equal(0, Kernel.Calls); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync() { leaks.BeginDispose(); Document.Detach(); await Session.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count), ("Kernel.Calls",Kernel.Calls)); }
     }
 
     private sealed class NoGeometryKernel : IGeometryKernel

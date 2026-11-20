@@ -48,7 +48,8 @@ public sealed class DrawingSourcePathDispatchTests
         internal JsonObject Request()=>new(){["action"]="inspect_sources",["documentId"]=Session.Snapshot.Id.ToString(),["stateId"]=Session.Snapshot.StateId.ToString(),["path"]=Path.ToString(),["bodyId"]=Guid.NewGuid().ToString("D"),["revision"]=Guid.NewGuid().ToString("D")};
         internal async Task<JsonDocument> Query(JsonObject request)=>JsonDocument.Parse(await Tools.ExecuteAsync(new("exact","cad_drawing",request.ToJsonString()),default));
         internal void Unchanged(DocumentSnapshot before){Assert.Same(before,Session.Snapshot);Assert.False(Session.CanUndo);Assert.False(Session.CanRedo);Assert.Equal(0,Assets.Count);Assert.Equal(0,Kernel.GeometryCalls);}
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);Assert.Equal(0,Kernel.GeometryCalls);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count),("Kernel.GeometryCalls",Kernel.GeometryCalls));}
     }
     private sealed class RejectingTopologyKernel:IGeometryKernel,IDrawingTopologyResolver
     {

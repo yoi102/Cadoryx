@@ -17,7 +17,6 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests;
 
@@ -27,7 +26,7 @@ public sealed class ParameterCommandTests
     private static ParameterBinding Drive(CadParameter parameter,ParameterTarget target)=>new(Guid.NewGuid(),parameter.Id,target);
     [Fact] public async Task OneParameterUpdatesSketchExtrusionDrawingUndoRedoAndRoundtripAtomically()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Plate",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,10));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var sketch=session.Snapshot.Sketches[d.Value.Id];var source=SketchProfileReference.Create(sketch,sketch.Lines.Select(l=>l.Id));
         await session.ExecuteAsync(new AddBodyCommand(source.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),3,sketch.Plane)),"Plate",part,sketchSource:source));
@@ -40,7 +39,7 @@ public sealed class ParameterCommandTests
         await session.ExecuteAsync(new SetParametersCommand(book with{Parameters=[width with{Expression="5 cm"},depth]}));Assert.Equal(2500,session.Snapshot.Features[feature.Id].Result.VolumeMm3,5);
         var path=files.PathFor("parameters.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
         loaded.Snapshot.Validate();Assert.Equal(50,ParameterGraph.Evaluate(loaded.Snapshot)[width.Id].Value);Assert.Equal(2500,loaded.Snapshot.Features[feature.Id].Result.VolumeMm3,5);
-        Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Contains("cadoryx.document-parameters.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
+        Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Contains("cadoryx.document-parameters.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
     }
     [Fact] public async Task ReferenceDimensionChangesPropagateAndBoundManualEditsAreRejected()
     {
@@ -75,14 +74,14 @@ public sealed class ParameterCommandTests
         await storage.SaveAsync(DocumentSnapshot.Create("Empty"),assets,path);
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=20}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=20}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(s=>s.Kind is not ("parameters" or "datums" or "assembly-patterns")).ToImmutableArray()});using(var zip=ZipFile.Open(path,ZipArchiveMode.Update)){zip.GetEntry("sections/parameters.msgpack")!.Delete();zip.GetEntry("sections/datums.msgpack")!.Delete();zip.GetEntry("sections/assembly-patterns.msgpack")!.Delete();}
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(s=>s.Kind is not ("parameters" or "datums" or "assembly-patterns")).ToImmutableArray()});using(var zip=ZipFile.Open(path,ZipArchiveMode.Update)){zip.GetEntry("sections/parameters.msgpack")!.Delete();zip.GetEntry("sections/datums.msgpack")!.Delete();zip.GetEntry("sections/assembly-patterns.msgpack")!.Delete();}
         using var loaded=await storage.LoadAsync(path,assets);Assert.Empty(loaded.Snapshot.Parameters.Parameters);Assert.Empty(loaded.Snapshot.Parameters.Bindings);
     }
     [Fact] public async Task RadiusBindingRebuildsExactCircularExtrusionAndForgedSolverIdentityIsRejected()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Circle",RigidTransform3d.Identity));d.AddCircle(new(0,0),3);
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var sketch=session.Snapshot.Sketches[d.Value.Id];var source=SketchProfileReference.CreateCircle(sketch,sketch.Circles.Single().Id);
         await session.ExecuteAsync(new AddBodyCommand(source.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),5,sketch.Plane)),"Round",part,sketchSource:source));
@@ -92,7 +91,7 @@ public sealed class ParameterCommandTests
     }
     [Fact] public async Task ConstraintConflictAndDownstreamKernelFailureReleaseAllStagedResults()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new SketchAssociationTests.InspectingKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new SketchAssociationTests.InspectingKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Locked",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(20,10));
         d.Change(s=>s with{Constraints=s.Constraints.Add(new FixPointConstraint(SketchConstraintId.New(),s.Points[1].Id,s.Points[1].Position))});
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var sketch=session.Snapshot.Sketches[d.Value.Id];var p=Length("width","30 mm");var before=session.Snapshot;
@@ -134,7 +133,7 @@ public sealed class ParameterCommandTests
     }
     [Fact] public async Task AngularRecipeBindingConvertsDegreesToRadiansAndRebuildsExactRevolution()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Torus",RigidTransform3d.Identity));d.AddCircle(new(10,0),2);
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var sketch=session.Snapshot.Sketches[d.Value.Id];var source=SketchProfileReference.CreateCircle(sketch,sketch.Circles.Single().Id);
         await session.ExecuteAsync(new AddBodyCommand(source.Resolve(session.Snapshot,part,new RevolveRecipe(new([]),Math.PI,sketch.Plane)),"Revolved",part,sketchSource:source));var feature=session.Snapshot.Features.Values.Single();

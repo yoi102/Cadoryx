@@ -20,7 +20,7 @@ public sealed class SketchConicIntegrationTests
 {
     [Fact] public async Task AutoNestConicRegionsChoosesTheNearestParentAndCreatesExactSolid()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var draft=new SketchDraft(CadSketch.Create(part,"Nested conics",RigidTransform3d.Identity));
@@ -45,7 +45,7 @@ public sealed class SketchConicIntegrationTests
 
     [Fact] public async Task CachedConicCoefficientsCannotChangeBehindUnchangedBoundaryEndpoints()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Conic",RigidTransform3d.Identity));draft.AddEllipse(new(new(20,0),new(5,0),new(0,2),.3,Math.Tau));
         await session.ExecuteAsync(new UpsertSketchCommand(draft.Value,new ManagedSketchConstraintSolver()));var sketch=session.Snapshot.Sketches[draft.Value.Id];var source=SketchProfileReference.CreateMixed(sketch,[sketch.Ellipses[0].Id]);

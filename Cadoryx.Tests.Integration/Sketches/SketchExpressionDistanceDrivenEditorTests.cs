@@ -29,7 +29,7 @@ public sealed class SketchExpressionDistanceDrivenEditorTests
         var previous=CultureInfo.CurrentUICulture;CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);
         try
         {
-            var(doc,part)=SketchCommandTests.Document();var draft=new SketchDraft(CadSketch.Create(part,"Distance editor",RigidTransform3d.Identity),Kernel);
+            var(doc,part)=TestDocuments.SinglePart();var draft=new SketchDraft(CadSketch.Create(part,"Distance editor",RigidTransform3d.Identity),Kernel);
             SketchEntityId curve;ParameterTarget target;
             if(region)
             {

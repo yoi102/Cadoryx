@@ -12,7 +12,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -23,7 +22,7 @@ public sealed class CubicSplineSketchTests
 
     [Fact] public async Task CubicSplineIsExactLinkedEditableAndVersioned()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Cubic spline",RigidTransform3d.Translate(2,3,4)));
@@ -64,7 +63,7 @@ public sealed class CubicSplineSketchTests
             Assert.Equal(spline.Id,loaded.Snapshot.Features[feature.Id].SketchSource!.SplineId);
             Assert.Equal(5,Assert.Single(loaded.Snapshot.Sketches[sketch.Id].Splines).Controls.Length);
         }
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
         {"features"=>s with{SchemaVersion=18},"sketches"=>s with{SchemaVersion=5},_=>s}).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(file,assets));
     }
@@ -86,11 +85,11 @@ public sealed class CubicSplineSketchTests
     [Fact] public async Task PreviousFeatureAndSketchSchemasMigrateWhenNewFieldsAreAbsent()
     {
         using var files=new TestFiles();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();
-        var (document,part)=SketchCommandTests.Document();
+        var (document,part)=TestDocuments.SinglePart();
         var sketch=SketchTestData.Rectangle(part);
         document=document with{Sketches=document.Sketches.Add(sketch.Id,sketch)};
         var path=files.PathFor("previous.cadoryx");await storage.SaveAsync(document,assets,path);
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
         {"features"=>s with{SchemaVersion=18},"sketches"=>s with{SchemaVersion=5},_=>s}).ToImmutableArray()});
         using(var migrated=await storage.LoadAsync(path,assets))
         {
@@ -101,7 +100,7 @@ public sealed class CubicSplineSketchTests
         }
         using var current=await storage.LoadAsync(path,assets);
         Assert.Empty(current.Diagnostics);
-        var manifest=FormatEvolutionTests.Manifest(path);
+        var manifest=CadoryxArchive.Manifest(path);
         Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
         Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["sketches"].Version,manifest.Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
     }

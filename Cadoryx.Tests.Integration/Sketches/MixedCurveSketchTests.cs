@@ -14,7 +14,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -35,7 +34,7 @@ public sealed class MixedCurveSketchTests
 
     [Fact] public void OneArcAndThreeLinesFormAStableUnambiguousLoop()
     {
-        var (_,part)=SketchCommandTests.Document();var draft=Draft(part);
+        var (_,part)=TestDocuments.SinglePart();var draft=Draft(part);
         var loop=Assert.Single(SketchMixedLoops.Find(draft.Value));
         var profile=SketchProfileBuilder.Mixed(draft.Value,loop);
         Assert.Equal(4,profile.BoundaryCurves.Length);
@@ -58,14 +57,14 @@ public sealed class MixedCurveSketchTests
             new(new(0,0),new(10,0),new(5,-5)),
             new(new(10,0),new(10,10),new(12,5)),new(new(10,10),new(0,10)),new(new(0,10),new(0,0))]};
         twoArcs.Validate();
-        var (_,part)=SketchCommandTests.Document();var draft=Draft(part);var loop=SketchMixedLoops.Find(draft.Value)[0];
+        var (_,part)=TestDocuments.SinglePart();var draft=Draft(part);var loop=SketchMixedLoops.Find(draft.Value)[0];
         Assert.Throws<CadValidationException>(()=>SketchProfileBuilder.Mixed(draft.Value,[loop[0],loop[2],loop[1],loop[3]]));
         // Reversing the whole ordered loop is valid; a shuffled order is not.
     }
 
     [Fact] public async Task ExactMixedLoopRecomputesAndSurvivesFileAndExport()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=Draft(part);await session.ExecuteAsync(new UpsertSketchCommand(draft.Value,solver));
@@ -113,10 +112,10 @@ public sealed class MixedCurveSketchTests
             Assert.True(loop.SequenceEqual(loaded.Snapshot.Features[feature.Id].SketchSource!.MixedBoundaryIds));
             Assert.Equal(after.Features[feature.Id].Result.VolumeMm3,loaded.Snapshot.Features[feature.Id].Result.VolumeMm3,5);
         }
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
             s with{SchemaVersion=15}:s).ToImmutableArray()});
         using(var migrated=await new CadDocumentStorage().LoadAsync(file,assets))migrated.Snapshot.Validate();
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
             s with{SchemaVersion=14}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(file,assets));
     }

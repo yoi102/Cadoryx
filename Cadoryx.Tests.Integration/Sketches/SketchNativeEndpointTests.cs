@@ -21,7 +21,7 @@ public sealed class SketchNativeEndpointTests
 {
     [Fact] public async Task ExplicitNativeReselectionRetainsEndpointIdsAndRecomputesTheCompleteBoundary()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             using(var source=SketchFreeformProjectionTests.NativeSource(0))using(var stored=OcctGeometryBridge.StoreShape(source,assets))
@@ -55,7 +55,7 @@ public sealed partial class IndependentAuthoringGraphTests
 {
     [Fact] public async Task IndependentNumericBoundaryOwnsItsEndpointAnchorsAndAuthorCurve()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var(d,id,ids)=SketchExactEndpointTests.Loop(part,2,true);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var source=session.Snapshot.Sketches[d.Value.Id];

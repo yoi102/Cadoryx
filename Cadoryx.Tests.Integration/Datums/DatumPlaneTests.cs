@@ -19,7 +19,6 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Datums;
 
@@ -31,7 +30,7 @@ public sealed class DatumPlaneTests
     [Theory][InlineData(0)][InlineData(90)][InlineData(180)][InlineData(-90)]
     public async Task OffsetAngleAndAntiparallelMidplaneHaveDeterministicLocalFrames(double degrees)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var a=Offset(part,"A",10);var b=Offset(part,"B",30);
@@ -48,7 +47,7 @@ public sealed class DatumPlaneTests
     }
     [Fact] public async Task SemanticBoxDimensionAndParameterUpdatePlaneSketchNativeFeatureDrawingAndHistoryTogether()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20,10,5,RigidTransform3d.Identity),"Base",part));var box=session.Snapshot.Features.Values.Single();
@@ -66,14 +65,14 @@ public sealed class DatumPlaneTests
             await session.ExecuteAsync(new SetParametersCommand(after.Parameters with{Parameters=[height with{Expression="20 mm"},offset]}));Assert.Equal(25,session.Snapshot.Sketches[sketch.Id].Plane.Translation.Z,8);
             var path=files.PathFor("datums.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);loaded.Snapshot.Validate();
             Assert.Equal(session.Snapshot.Datums.Planes[plane.Id].Frame,loaded.Snapshot.Datums.Planes[plane.Id].Frame);Assert.Equal(session.Snapshot.Datums.SketchBindings[sketch.Id],loaded.Snapshot.Datums.SketchBindings[sketch.Id]);
-            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Contains("cadoryx.associated-datums.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
+            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind=="document").SchemaVersion);Assert.Contains("cadoryx.associated-datums.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
             before=session.Snapshot;await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new SetDatumsCommand(before.Datums with{Planes=before.Datums.Planes.SetItem(plane.Id,before.Datums.Planes[plane.Id] with{Value=9})})));Assert.Same(before,session.Snapshot);
         }
         Assert.Equal(0,assets.Count);
     }
     [Fact] public async Task AuthoredBoxFacesFollowPlacementAndReferenceChangesWithoutNativeFaceIndexGuessing()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var placement=new RigidTransform3d(new(100,20,0),Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.PI/2));
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20,10,5,placement),"Box",part));var feature=session.Snapshot.Features.Values.Single();
         var planes=Enum.GetValues<BoxBoundary>().Select(b=>new CadDatumPlane(Guid.NewGuid(),part,b.ToString(),DatumPlaneKind.Offset,DatumPlaneSource.Box(feature.Id,b))).ToArray();
@@ -83,7 +82,7 @@ public sealed class DatumPlaneTests
     }
     [Fact] public async Task SharedPartWorkplaneUsesExplicitOccurrenceAndDetachRetainsLastWorldFrame()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var plane=Offset(part,"Work",7);await session.ExecuteAsync(new SetDatumsCommand(Book(plane)));plane=session.Snapshot.Datums.Planes[plane.Id];
         var slot=ComponentSlotId.New();var root=(AssemblyDefinition)session.Snapshot.Definitions[session.Snapshot.RootAssemblyId];var placement=new RigidTransform3d(new(100,40,0),Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2));
         await session.ExecuteAsync(new SnapshotCommand(s=>s with{Definitions=s.Definitions.SetItem(root.Id,root with{Children=root.Children.Add(new(slot,part,"Second instance",placement))})}));
@@ -97,7 +96,7 @@ public sealed class DatumPlaneTests
     }
     [Fact] public async Task InvalidSourcesCrossOwnerCyclesNonparallelAndForgedCachesAreRejectedAtomically()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var a=Offset(part,"A",4);var b=Offset(part,"B",8);await session.ExecuteAsync(new SetDatumsCommand(Book(a,b)));var before=session.Snapshot;
         var badBooks=new[]{Book(a with{Primary=DatumPlaneSource.Named(b.Id)},b with{Primary=DatumPlaneSource.Named(a.Id)}),Book(a with{Primary=DatumPlaneSource.Named(Guid.NewGuid())}),
             Book(a,b with{Name="a"}),Book(a with{Value=double.NaN}),Book(a,b with{Primary=DatumPlaneSource.Base(DocumentWorkPlaneKind.XZ)},new(Guid.NewGuid(),part,"M",DatumPlaneKind.Midplane,DatumPlaneSource.Named(a.Id),DatumPlaneSource.Named(b.Id))),
@@ -109,14 +108,14 @@ public sealed class DatumPlaneTests
     }
     [Fact] public void MixedFeatureDatumSketchCycleIsDetectedBeforeNativeEvaluation()
     {
-        var(initial,part)=SketchCommandTests.Document();var sketch=CadSketch.Create(part,"S",RigidTransform3d.Identity);var feature=FeatureId.New();var plane=Offset(part,"Cycle") with{Primary=DatumPlaneSource.Box(feature,BoxBoundary.ZMax)};
+        var(initial,part)=TestDocuments.SinglePart();var sketch=CadSketch.Create(part,"S",RigidTransform3d.Identity);var feature=FeatureId.New();var plane=Offset(part,"Cycle") with{Primary=DatumPlaneSource.Box(feature,BoxBoundary.ZMax)};
         var fake=initial with{Sketches=initial.Sketches.Add(sketch.Id,sketch),Features=initial.Features.Add(feature,new(feature,part,"F",new BoxRecipe(1,1,1,RigidTransform3d.Identity),[],BodyId.New(),new(new AssetId(new string('a',64)),GeometryRevisionId.New(),BodyKind.Solid,new(Vector3d.Zero,new(1,1,1)),1))
             {SketchSource=SketchProfileReference.Create(sketch,[])}),Datums=Book(plane) with{SketchBindings=ImmutableDictionary<SketchId,SketchDatumBinding>.Empty.Add(sketch.Id,new(sketch.Id,plane.Id,plane.Revision))}};
         Assert.Contains("cycle",Assert.Throws<CadValidationException>(()=>DatumPlanes.Order(fake)).Message);
     }
     [Fact] public async Task BoundSketchCoordinateEditRequiresDetach()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"S",RigidTransform3d.Identity));draft.AddRectangle(new(0,0),new(4,3));await session.ExecuteAsync(new UpsertSketchCommand(draft.Value,solver));var s=session.Snapshot.Sketches[draft.Value.Id];
         var p=Offset(part,"P",5);var book=Book(p) with{SketchBindings=ImmutableDictionary<SketchId,SketchDatumBinding>.Empty.Add(s.Id,new(s.Id,p.Id,p.Revision))};await session.ExecuteAsync(new SetDatumsCommand(book));s=session.Snapshot.Sketches[s.Id];
         var before=session.Snapshot;await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(s with{Plane=RigidTransform3d.Identity},solver)));Assert.Same(before,session.Snapshot);
@@ -128,13 +127,13 @@ public sealed class DatumPlaneTests
         using var files=new TestFiles();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var path=files.PathFor("old.cadoryx");await storage.SaveAsync(DocumentSnapshot.Create("Old"),assets,path);
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=21}:s).ToImmutableArray()});await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(s=>s.Kind is not ("datums" or "assembly-patterns")).ToImmutableArray(),RequiredCapabilities=m.RequiredCapabilities.Where(c=>c is not ("cadoryx.associated-datums.1" or "cadoryx.assembly-patterns.1")).ToImmutableArray()});using(var zip=ZipFile.Open(path,ZipArchiveMode.Update)){zip.GetEntry("sections/datums.msgpack")!.Delete();zip.GetEntry("sections/assembly-patterns.msgpack")!.Delete();}
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=21}:s).ToImmutableArray()});await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(s=>s.Kind is not ("datums" or "assembly-patterns")).ToImmutableArray(),RequiredCapabilities=m.RequiredCapabilities.Where(c=>c is not ("cadoryx.associated-datums.1" or "cadoryx.assembly-patterns.1")).ToImmutableArray()});using(var zip=ZipFile.Open(path,ZipArchiveMode.Update)){zip.GetEntry("sections/datums.msgpack")!.Delete();zip.GetEntry("sections/assembly-patterns.msgpack")!.Delete();}
         using var loaded=await storage.LoadAsync(path,assets);Assert.Empty(loaded.Snapshot.Datums.Planes);Assert.Null(loaded.Snapshot.Datums.WorkPlane);
     }
     [Fact] public async Task DatumEditorInputGuardPreviewCancelConfirmAndStaleState()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var document=new CadDocumentViewModel(session,kernel,new Cadoryx.ViewModels.Services.Platform.Notifications.CadMessageLog());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var document=new CadDocumentViewModel(session,kernel,new Cadoryx.ViewModels.Services.Platform.Notifications.CadMessageLog());
         try
         {
             var before=session.Snapshot;await using(var editor=new DatumEditorViewModel(document,kernel))
@@ -150,7 +149,7 @@ public sealed class DatumPlaneTests
     [Fact] public void BareReservedFunctionProducesValidationDiagnostic()=>Assert.Throws<CadValidationException>(()=>ParameterGraph.Evaluate(DocumentSnapshot.Create("Parser") with{Parameters=new([new(Guid.NewGuid(),"bad",ParameterDimension.Scalar,"sin")],[])}));
     [Theory][InlineData(false)][InlineData(true)] public void DatumDepthBudgetDoesNotDependOnDictionaryEnumeration(bool reverse)
     {
-        var(doc,part)=SketchCommandTests.Document();var chain=new List<CadDatumPlane>();
+        var(doc,part)=TestDocuments.SinglePart();var chain=new List<CadDatumPlane>();
         for(int i=0;i<129;i++)chain.Add(Offset(part,"Plane"+i) with{Primary=i==0?DatumPlaneSource.Base(DocumentWorkPlaneKind.XY):DatumPlaneSource.Named(chain[^1].Id)});
         IEnumerable<CadDatumPlane> Order(IEnumerable<CadDatumPlane> values)=>reverse?values.Reverse():values;
         Assert.Equal(128,DatumPlanes.Order(doc with{Datums=Book(Order(chain.Take(128)).ToArray())}).Length);
@@ -158,14 +157,14 @@ public sealed class DatumPlaneTests
     }
     [Fact] public async Task AuthoredAngleDriverFullTurnChangesRevisionEvenWhenFrameMatches()
     {
-        var(doc,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        var(doc,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var plane=Offset(part,"Rotation") with{Kind=DatumPlaneKind.Angle};await session.ExecuteAsync(new SetDatumsCommand(Book(plane)));var old=session.Snapshot.Datums.Planes[plane.Id];
         var angle=new CadParameter(Guid.NewGuid(),"angle",ParameterDimension.Angle,"360 deg");await session.ExecuteAsync(new SetParametersCommand(new([angle],[Drive(angle,ParameterTarget.Datum(plane.Id,"Angle"))])));
         var changed=session.Snapshot.Datums.Planes[plane.Id];Assert.True(DatumPlanes.SameFrame(old.Frame,changed.Frame));Assert.NotEqual(old.Revision,changed.Revision);Assert.Equal(2*Math.PI,changed.Value,10);
     }
     [Fact] public async Task CircleProjectionRejectsTiltAtomicallyAndKernelFailureReleasesDatumCandidate()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new SketchAssociationTests.InspectingKernel();var solver=new ManagedSketchConstraintSolver();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new SketchAssociationTests.InspectingKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var source=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));source.AddCircle(new(0,0),3);
         await session.ExecuteAsync(new UpsertSketchCommand(source.Value,solver));var authored=session.Snapshot.Sketches[source.Value.Id];var target=new SketchDraft(CadSketch.Create(part,"Projection",RigidTransform3d.Identity));
         target.Project(authored,authored.Circles.Single().Id);target.Change(s=>s with{Circles=s.Circles.Select(c=>c with{IsConstruction=false}).ToImmutableArray()});
@@ -180,7 +179,7 @@ public sealed class DatumPlaneTests
     }
     [Fact] public async Task AngleDriverUpdatesNativeExtrusionOrientationAndReferenceValue()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var plane=Offset(part,"Tilt") with{Kind=DatumPlaneKind.Angle};await session.ExecuteAsync(new SetDatumsCommand(Book(plane)));plane=session.Snapshot.Datums.Planes[plane.Id];
         var draft=new SketchDraft(CadSketch.Create(part,"Plate",plane.Frame));draft.AddRectangle(new(0,0),new(4,3));await session.ExecuteAsync(new UpsertSketchCommand(draft.Value,solver,datum:plane.Id));var s=session.Snapshot.Sketches[draft.Value.Id];var profile=SketchProfileReference.Create(s,s.Lines.Select(l=>l.Id));
         await session.ExecuteAsync(new AddBodyCommand(profile.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),2,s.Plane)),"Tilted",part,sketchSource:profile));

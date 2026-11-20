@@ -14,7 +14,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -22,7 +21,7 @@ public sealed class ArcSegmentSketchTests
 {
     [Fact] public void ThreePointDraftIsEditableAndRejectsDegeneration()
     {
-        var (_,part)=SketchCommandTests.Document();
+        var (_,part)=TestDocuments.SinglePart();
         var draft=new SketchDraft(CadSketch.Create(part,"Arc",RigidTransform3d.Identity));
         draft.AddArc(new(0,0),new(5,5),new(10,0));
         var arc=Assert.Single(draft.Value.Arcs);
@@ -42,7 +41,7 @@ public sealed class ArcSegmentSketchTests
 
     [Fact] public async Task ExactArcSegmentExtrudesRecomputesPersistsAndExports()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Arc segment",RigidTransform3d.Translate(2,3,4)));
@@ -84,14 +83,14 @@ public sealed class ArcSegmentSketchTests
             Assert.Equal(arc.Id,loaded.Snapshot.Features[feature.Id].SketchSource!.ArcId);
             Assert.Equal(after.Features[feature.Id].Result.VolumeMm3,loaded.Snapshot.Features[feature.Id].Result.VolumeMm3,5);
         }
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?
             s with{SchemaVersion=14}:s).ToImmutableArray()});
         using(var migrated=await new CadDocumentStorage().LoadAsync(file,assets))
         {
             migrated.Snapshot.Validate();
             Assert.Equal(arc.Id,migrated.Snapshot.Features[feature.Id].SketchSource!.ArcId);
         }
-        FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
+        CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind switch
         {"features"=>s with{SchemaVersion=13},"sketches"=>s with{SchemaVersion=3},_=>s}).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(file,assets));
     }

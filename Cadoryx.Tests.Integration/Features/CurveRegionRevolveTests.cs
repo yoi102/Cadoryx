@@ -22,8 +22,6 @@ using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -104,7 +102,7 @@ public sealed class CurveRegionRevolveTests
     [Theory][InlineData("bezier")][InlineData("spline")][InlineData("mixed-bezier")][InlineData("mixed-spline")]
     public async Task CurveRevolutionRoundTripsCustomAxisAndRejectsUndeclaredOldSchema(string kind)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var recipe=new RevolveRecipe(Cap(kind),Math.PI,RigidTransform3d.Identity){Axis=new(new(2,0,0),Vector3d.UnitZ)};
@@ -117,8 +115,8 @@ public sealed class CurveRegionRevolveTests
                 using var result=await kernel.EvaluateAsync(saved,assets);
                 Assert.Equal(session.Snapshot.Features.Values.Single().Result.VolumeMm3,result.Geometry.VolumeMm3,5);
             }
-            Assert.Contains("cadoryx.curved-region-revolve.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=30}:s).ToImmutableArray()});
+            Assert.Contains("cadoryx.curved-region-revolve.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+            CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=30}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(count,assets.Count);
         }
         Assert.Equal(0,assets.Count);
@@ -126,7 +124,7 @@ public sealed class CurveRegionRevolveTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task ProductionCurveSelectionRecomputeCancelUndoAndCompleteCachedProfileValidation(bool spline)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var draft=new SketchDraft(CadSketch.Create(part,"Curve",RigidTransform3d.Identity));
@@ -169,7 +167,7 @@ public sealed class CurveRegionRevolveTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task FrozenPolygonHolesAndIslandsSurviveAngleEditingPersistenceAndStep(bool island)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         var profile=new SketchProfile([new(4,-4),new(16,-4),new(16,4),new(4,4)]){Holes=[new(new(10,0),2)]};
         if(island)profile=profile with{Islands=[new([],new(new(10,0),1))]};
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
@@ -197,7 +195,7 @@ public sealed class CurveRegionRevolveTests
                     Assert.InRange(Math.Abs(solids.Sum(s=>Math.Abs(s.InspectVolumeProperties().Mass))-after.Features[feature.Id].Result.VolumeMm3),0,.002);
                 }
                 finally{foreach(var solid in solids)solid?.Dispose();}
-                FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=30}:s).ToImmutableArray()});
+                CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=30}:s).ToImmutableArray()});
                 await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
             }
             finally{document.Detach();}
@@ -207,7 +205,7 @@ public sealed class CurveRegionRevolveTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task CurveAxisAndAngleExpressionsRebuildBooleanAndDrawingAtomically(bool spline)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var axis=new CadDatumAxis(Guid.NewGuid(),part,"Spin",DatumAxisKind.Independent,Origin:new(2,0,0),Direction:Vector3d.UnitZ);
@@ -277,14 +275,14 @@ public sealed class CurveRegionRevolveTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task CurrentRevolutionRejectsAnotherOperationsPayloadBeforeChangingAssets(bool axis)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var profile=new SketchProfile([new(4,-1),new(8,-1),new(8,1),new(4,1)]);
             await session.ExecuteAsync(new AddBodyCommand(new RevolveRecipe(profile,Math.PI,RigidTransform3d.Identity)
                 {Axis=axis?new(new(2,0,0),Vector3d.UnitZ):null},"Ring",part));
             var path=files.PathFor("bad.cadoryx");var storage=new CadDocumentStorage();await session.SaveAsync(storage,path);int count=assets.Count;
-            FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+            CadoryxArchive.RewriteSection(path,"features",bytes=>
             {
                 var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);var item=data.Features.Single();
                 return MessagePackSerializer.Serialize(data with{Features=[item with{Recipe=item.Recipe with{Operation=1}}]});

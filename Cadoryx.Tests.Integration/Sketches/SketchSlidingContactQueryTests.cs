@@ -24,7 +24,7 @@ public sealed class SketchSlidingContactQueryTests
     [Fact]
     public async Task AgentAndTerminalReadCurrentLocalStateWithCorrectSketchPaginationAndNoHistoryChange()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         foreach(int index in new[]{1,2,3})
         {

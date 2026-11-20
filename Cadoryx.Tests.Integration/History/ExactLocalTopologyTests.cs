@@ -17,7 +17,6 @@ using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -64,7 +63,7 @@ public sealed class ExactLocalTopologyTests
             using(var loaded=await new CadDocumentStorage().LoadAsync(path,assets))
                 Assert.Equal(created.TopologyBinding,loaded.Snapshot.Features[created.Id].TopologyBinding);
             var bad=files.PathFor("bad-generated.cadoryx");await session.SaveAsync(new CadDocumentStorage(),bad);
-            FormatEvolutionTests.RewriteSection(bad,"feature-bindings",bytes=>
+            CadoryxArchive.RewriteSection(bad,"feature-bindings",bytes=>
             {
                 var data=MessagePackSerializer.Deserialize<PackFeatureBindings>(bytes);
                 return MessagePackSerializer.Serialize(data with{Bindings=data.Bindings.Select(b=>b with

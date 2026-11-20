@@ -13,7 +13,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -72,7 +71,7 @@ public sealed class ManufacturingDrawingTemplateTests
         }
         await session.UndoAsync();Assert.Same(before,session.Snapshot);await session.RedoAsync();
         Assert.Equal(template,session.Snapshot.DrawingSheets[sheet.Id].Template);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
             s.Kind=="drawings"?s with{SchemaVersion=4}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
     }
@@ -85,7 +84,7 @@ public sealed class ManufacturingDrawingTemplateTests
         var layout=DrawingPageLayout.Create(sheet,1,1);var path=files.PathFor("v4.cadoryx");
         await new CadDocumentStorage().SaveAsync(doc,assets,path);
         DrawingAnnotationTests.StripNewFieldsForLegacy(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
             s.Kind=="drawings"?s with{SchemaVersion=4}:s).ToImmutableArray()});
         using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
         Assert.Null(loaded.Snapshot.DrawingSheets[sheet.Id].Template);
@@ -125,7 +124,7 @@ public sealed class ManufacturingDrawingTemplateTests
         foreach(var mutation in new[]{"null-rule","bad-margins","null-title"})
         {
             var path=files.PathFor(mutation+".cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
-            FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+            CadoryxArchive.RewriteSection(path,"drawings",bytes=>
             {
                 var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);var packed=book.Sheets[0];
                 if(mutation=="null-rule")packed=packed with{Views=packed.Views.Select(v=>v with

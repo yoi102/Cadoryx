@@ -313,12 +313,9 @@ public sealed class ParameterAgentTests
         internal Task<string> InspectResult(object fields) => Tools.ExecuteAsync(new("2", "cad_inspect", JsonSerializer.Serialize(fields)), default);
         internal async Task<JsonElement> Inspect(object fields)
         { var json = await InspectResult(fields); Assert.True(Success(json), json); using var parsed = JsonDocument.Parse(json); return parsed.RootElement.Clone(); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
         public async ValueTask DisposeAsync()
-        {
-            Document.Detach();var closing=Session.DisposeAsync();
-            if(kernel is DelayedKernel delayed)delayed.Release.TrySetResult();
-            await closing;Assert.Equal(0,Assets.Count);
-        }
+        { leaks.BeginDispose(); Document.Detach(); var closing=Session.DisposeAsync(); if(kernel is DelayedKernel delayed)delayed.Release.TrySetResult(); await closing; leaks.AssertZero(("Assets.Count",Assets.Count)); }
     }
 
     private sealed class DelayedKernel : IGeometryKernel

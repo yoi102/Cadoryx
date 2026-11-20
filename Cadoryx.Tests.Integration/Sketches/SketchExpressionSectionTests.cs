@@ -11,7 +11,6 @@ using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -21,11 +20,11 @@ public sealed class SketchExpressionSectionTests
     [Theory][MemberData(nameof(Cases))]
     public async Task MainDocumentJsonAndMessagePackSectionsPreserveCompleteAuthorsAndDependencies(int kind,bool json)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var(d,source)=SketchExpressionEntityTests.Source(part,kind);
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var(d,source)=SketchExpressionEntityTests.Source(part,kind);
         var a=d.AddExactOffset(source,.075);d.EditExpression(a,d.Value.ExpressionCurves.Single(e=>e.Id==a).Geometry.Reverse().Trim(.1,.9));
         d.AddExactOffset(a,-.025);var frozen=d.AddExactOffset(source,.1);d.FreezeExpression(frozen);
         var doc=initial with{Sketches=initial.Sketches.Add(d.Value.Id,d.Value)};var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var path=files.PathFor("expressions.cadoryx");
-        await storage.SaveAsync(doc,assets,path);var manifest=FormatEvolutionTests.Manifest(path);
+        await storage.SaveAsync(doc,assets,path);var manifest=CadoryxArchive.Manifest(path);
         Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(18,manifest.Sections.Length);Assert.Contains("cadoryx.exact-sketch-expressions.1",manifest.RequiredCapabilities);
         Assert.Equal(60,manifest.Sections.Single(e=>e.Kind=="document").SchemaVersion);Assert.Equal(22,manifest.Sections.Single(e=>e.Kind=="sketches").SchemaVersion);
         if(json)Rewrite(path,"sketch-expressions",_=>SketchExpressionSectionStorage.EncodeJson(doc.Sketches.Values),encoding:"json",version:3);
@@ -49,7 +48,7 @@ public sealed class SketchExpressionSectionTests
     [InlineData("future")][InlineData("non-construction")][InlineData("tail")][InlineData("fields")][InlineData("downgrade")][InlineData("missing")]
     public async Task MalformedMainSectionCannotPublishPartialAuthorState(string mutation)
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var(d,source)=SketchExpressionEntityTests.Source(part,0);d.AddExactOffset(source,.2);
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var(d,source)=SketchExpressionEntityTests.Source(part,0);d.AddExactOffset(source,.2);
         doc=doc with{Sketches=doc.Sketches.Add(d.Value.Id,d.Value)};var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var path=files.PathFor("malformed.cadoryx");await storage.SaveAsync(doc,assets,path);
         if(mutation=="downgrade")Rewrite(path,"document",b=>b,version:52);
         else if(mutation=="missing")Rewrite(path,"sketch-expressions",_=>null);
@@ -82,7 +81,7 @@ public sealed class SketchExpressionSectionTests
     }
     [Fact] public async Task Document52MigrationAddsOnlyAnEmptyExpressionRegistryAndRetainsOldSketchBytes()
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var(d,_)=SketchExpressionEntityTests.Source(part,6);doc=doc with{Sketches=doc.Sketches.Add(d.Value.Id,d.Value)};
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var(d,_)=SketchExpressionEntityTests.Source(part,6);doc=doc with{Sketches=doc.Sketches.Add(d.Value.Id,d.Value)};
         var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();var path=files.PathFor("legacy52.cadoryx");await storage.SaveAsync(doc,assets,path);
         var oldSketchHash=SketchLegacyPointFixture.GeometryHash(path);
         SketchLegacyPointFixture.Prepare(path);Rewrite(path,"document",b=>b,version:52);Rewrite(path,"sketch-expressions",_=>null);
@@ -92,7 +91,7 @@ public sealed class SketchExpressionSectionTests
             SketchLegacyPointFixture.SamePoints(d.Value,loaded.Snapshot.Sketches[d.Value.Id]);Assert.True(d.Value.Freeforms.Single().Geometry.SameValues(loaded.Snapshot.Sketches[d.Value.Id].Freeforms.Single().Geometry));
             Assert.Contains(loaded.Diagnostics,x=>x.Code=="IO.MIGRATED");var saved=files.PathFor("migrated.cadoryx");await storage.SaveAsync(loaded.Snapshot,assets,saved);
             Assert.Equal(oldSketchHash,SketchLegacyPointFixture.GeometryHash(saved));
-            using var reopened=await storage.LoadAsync(saved,assets);Assert.Empty(reopened.Diagnostics);Assert.Equal(18,FormatEvolutionTests.Manifest(saved).Sections.Length);
+            using var reopened=await storage.LoadAsync(saved,assets);Assert.Empty(reopened.Diagnostics);Assert.Equal(18,CadoryxArchive.Manifest(saved).Sections.Length);
         }
         Assert.Equal(0,assets.Count);
     }
@@ -112,10 +111,10 @@ public sealed class SketchExpressionSectionTests
     }
     [Fact] public async Task LegacyFixtureEmulationCannotRemoveNonemptyExpressionAuthors()
     {
-        using var files=new TestFiles();var(doc,part)=SketchCommandTests.Document();var(d,source)=SketchExpressionEntityTests.Source(part,0);d.AddExactOffset(source,.2);
+        using var files=new TestFiles();var(doc,part)=TestDocuments.SinglePart();var(d,source)=SketchExpressionEntityTests.Source(part,0);d.AddExactOffset(source,.2);
         doc=doc with{Sketches=doc.Sketches.Add(d.Value.Id,d.Value)};var storage=new CadDocumentStorage();var assets=new MemoryAssetStore();var file=files.PathFor("downgrade.cadoryx");
-        await storage.SaveAsync(doc,assets,file);FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=52}:s).ToImmutableArray()});
-        Assert.Contains(FormatEvolutionTests.Manifest(file).Sections,s=>s.Kind=="sketch-expressions");
+        await storage.SaveAsync(doc,assets,file);CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=52}:s).ToImmutableArray()});
+        Assert.Contains(CadoryxArchive.Manifest(file).Sections,s=>s.Kind=="sketch-expressions");
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(file,assets));Assert.Equal(0,assets.Count);
     }
     internal static void Rewrite(string path,string kind,Func<byte[],byte[]?> change,string? encoding=null,int? version=null)

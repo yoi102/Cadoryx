@@ -14,7 +14,6 @@ using Cadoryx.Db.History;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -146,13 +145,13 @@ public sealed class ChainedLocalFeatureTests
             await session.ExecuteAsync(new HistoryFilletCommand(origin,first.Id,.5,target));
             var bound=session.Snapshot.Features.Values.Single(f=>f.Recipe is HistoryFilletRecipe);
             var path=files.PathFor("v8-bound.cadoryx");await session.SaveAsync(storage,path);
-            FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+            CadoryxArchive.RewriteSection(path,"features",bytes=>
             {
                 var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
                 return MessagePackSerializer.Serialize(data with{Features=data.Features.Select(f=>f.Recipe.Kind=="history-edge-fillet"
                     ?f with{Recipe=f.Recipe with{Numbers=f.Recipe.Numbers.Take(2).ToArray()}}:f).ToArray()});
             });
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{ApplicationVersion="0.4.14",
+            CadoryxArchive.RewriteManifest(path,m=>m with{ApplicationVersion="0.4.14",
                 Sections=[..m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=8}:s)],
                 RequiredCapabilities=[..m.RequiredCapabilities.Where(c=>c!="cadoryx.bound-variable-radius.1")]});
             using(var loaded=await storage.LoadAsync(path,assets))
@@ -162,7 +161,7 @@ public sealed class ChainedLocalFeatureTests
                 Assert.Equal(bound.Result,loaded.Snapshot.Features[bound.Id].Result);
             }
             var current=files.PathFor("bad-bound.cadoryx");await session.SaveAsync(storage,current);var count=assets.Count;
-            FormatEvolutionTests.RewriteSection(current,"features",bytes=>
+            CadoryxArchive.RewriteSection(current,"features",bytes=>
             {
                 var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
                 return MessagePackSerializer.Serialize(data with{Features=data.Features.Select(f=>

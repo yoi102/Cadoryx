@@ -42,7 +42,7 @@ public sealed class SketchEditorTests
     }
     [Fact] public async Task DimensionsPreviewRebuildsButCancelKeepsOriginalBodiesAndSavepoint()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var solver=new ManagedSketchConstraintSolver();var s=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(s,solver));s=session.Snapshot.Sketches[s.Id];await session.ExecuteAsync(SketchAssociationTests.Extrude(s,10));
         var before=session.Snapshot;int count=assets.Count;var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
@@ -60,7 +60,7 @@ public sealed class SketchEditorTests
     }
     [Fact] public async Task UnappliedNumericInputInvalidatesAndIsConsumedByPreview()
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
         var solver=new ManagedSketchConstraintSolver();var s=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(s,solver));s=session.Snapshot.Sketches[s.Id];var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
         {
@@ -74,7 +74,7 @@ public sealed class SketchEditorTests
     }
     [Fact] public async Task ConflictAndExternalDocumentChangesDisableConfirmation()
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
         var solver=new ManagedSketchConstraintSolver();var s=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(s,solver));s=session.Snapshot.Sketches[s.Id];var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
         {
@@ -88,7 +88,7 @@ public sealed class SketchEditorTests
     }
     [Fact] public async Task ClosingDuringSolveCancelsWithoutPublishingOrLosingInputAssets()
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());var solver=new WaitingSolver();
         try
         {
@@ -100,7 +100,7 @@ public sealed class SketchEditorTests
     }
     [Fact] public async Task ModelingProfileChoicePreservesAssociationAndIgnoresFrozenCoordinateInputs()
     {
-        var (initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
         var solver=new ManagedSketchConstraintSolver();var s=SketchTestData.Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(s,solver));var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
         {

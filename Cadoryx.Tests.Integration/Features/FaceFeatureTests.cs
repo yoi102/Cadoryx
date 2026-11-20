@@ -20,7 +20,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -88,8 +87,8 @@ public sealed class FaceFeatureTests
             GeometryRecipe changed=draft?((DraftRecipe)actual) with{Programs=((DraftRecipe)actual).Programs.Select(p=>p with{Angle=p.Angle*1.2}).ToImmutableArray()}:
                 ((ShellRecipe)actual) with{Thickness=.5};await reopened.ExecuteAsync(new RecomputeCommand(feature.Id,changed));reopened.Snapshot.Validate();
         }
-        Assert.Equal(count,f.Assets.Count);var manifest=FormatEvolutionTests.Manifest(path);Assert.Contains("cadoryx.face-features.1",manifest.RequiredCapabilities);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(p=>p.Kind=="features").SchemaVersion);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=26}:s).ToImmutableArray()});
+        Assert.Equal(count,f.Assets.Count);var manifest=CadoryxArchive.Manifest(path);Assert.Contains("cadoryx.face-features.1",manifest.RequiredCapabilities);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(p=>p.Kind=="features").SchemaVersion);
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=26}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
     }
     [Theory][InlineData("empty")][InlineData("duplicate")][InlineData("foreign")][InlineData("revision")][InlineData("fingerprint")][InlineData("kind")][InlineData("thick")]
@@ -132,7 +131,7 @@ public sealed class FaceFeatureTests
     {
         using var files=new TestFiles();await using var f=new Fixture();await f.Initialize();await f.Session.ExecuteAsync(new AddFaceFeatureCommand(f.Source.OutputBodyId,f.Draft(),"Draft"));
         var path=files.PathFor("bad-draft.cadoryx");var storage=new CadDocumentStorage();await f.Session.SaveAsync(storage,path);int count=f.Assets.Count;
-        FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);return MessagePackSerializer.Serialize(data with{Features=data.Features.Select(feature=>
             {
@@ -237,6 +236,7 @@ public sealed class FaceFeatureTests
         }
         public ShellRecipe Shell(bool outward=false,bool both=false)=>new(Source.Result,both?[Top,Bottom]:[Top],1,outward);
         public DraftRecipe Draft(double angle=.05)=>new(Source.Result,[new(Guid.NewGuid(),Left,angle,RigidTransform3d.Identity,Vector3d.UnitZ),new(Guid.NewGuid(),Right,2*angle,RigidTransform3d.Identity,Vector3d.UnitZ)]);
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

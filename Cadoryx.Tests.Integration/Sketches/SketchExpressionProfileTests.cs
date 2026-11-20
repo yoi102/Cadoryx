@@ -19,7 +19,6 @@ using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -134,14 +133,14 @@ public sealed class SketchExpressionProfileTests
             var before=session.Snapshot;await session.ExecuteAsync(new AddBodyCommand(recipe,kind));var after=session.Snapshot;var feature=after.Features.Values.Single();
             await session.UndoAsync();Assert.Same(before,session.Snapshot);await session.RedoAsync();Assert.Same(after,session.Snapshot);
             var storage=new CadDocumentStorage();var file=files.PathFor("expression.cadoryx");await session.SaveAsync(storage,file);
-            var manifest=FormatEvolutionTests.Manifest(file);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
+            var manifest=CadoryxArchive.Manifest(file);Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
             Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.exact-expression-profiles.1",manifest.RequiredCapabilities);
             using(var loaded=await storage.LoadAsync(file,assets))
             {
                 Assert.Equal(JsonSerializer.Serialize(feature.Recipe,CadJson.Options),JsonSerializer.Serialize(loaded.Snapshot.Features[feature.Id].Recipe,CadJson.Options));
                 Assert.Equal(feature.Result,loaded.Snapshot.Features[feature.Id].Result);loaded.Snapshot.Validate();
             }
-            FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=42}:s).ToImmutableArray()});
+            CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=42}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(file,assets));Assert.Same(after,session.Snapshot);
         }
         Assert.Equal(0,assets.Count);
@@ -161,7 +160,7 @@ public sealed class SketchExpressionProfileTests
         {
             await session.ExecuteAsync(new AddBodyCommand(new ExtrudeRecipe(Profile(Circle(1,new(0,0),.1)),2,RigidTransform3d.Identity),"Offset"));
             var storage=new CadDocumentStorage();var file=files.PathFor("strict.cadoryx");await session.SaveAsync(storage,file);int count=assets.Count;
-            FormatEvolutionTests.RewriteSection(file,"features",bytes=>
+            CadoryxArchive.RewriteSection(file,"features",bytes=>
             {
                 var value=JsonNode.Parse(MessagePackSerializer.ConvertToJson(bytes))!;var expression=value[0]![0]![3]![8]![0]![8]!;
                 var nodes=expression[1]!.AsArray();if(mutation=="fields")nodes[1]!.AsArray().Add(0);
@@ -317,7 +316,7 @@ public sealed class SketchExpressionProfileTests
         {
             await session.ExecuteAsync(new AddBodyCommand(new ExtrudeRecipe(Profile(Circle(1,new(0,0),.1)),3,RigidTransform3d.Identity),"Offset"));
             var storage=new CadDocumentStorage();var file=files.PathFor("legacy.cadoryx");await session.SaveAsync(storage,file);int count=assets.Count;
-            FormatEvolutionTests.RewriteSection(file,"features",bytes=>
+            CadoryxArchive.RewriteSection(file,"features",bytes=>
             {
                 var packed=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);var feature=packed.Features[0];var recipe=feature.Recipe;
                 var expression=recipe.MixedCurves![0];var plain=recipe with{MixedCurves=[]};
@@ -336,7 +335,7 @@ public sealed class SketchExpressionProfileTests
                 };
                 return MessagePackSerializer.Serialize(packed with{Features=[feature with{Recipe=changed}]});
             });
-            FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=42}:s).ToImmutableArray()});
+            CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=42}:s).ToImmutableArray()});
             var error=await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(file,assets));
             Assert.Contains("Expression profiles cannot appear in a legacy feature schema",error.ToString());Assert.Equal(count,assets.Count);
         }
@@ -351,13 +350,13 @@ public sealed class SketchExpressionProfileTests
         {
             await session.ExecuteAsync(new AddBodyCommand(new ExtrudeRecipe(profile,3,RigidTransform3d.Identity),"Square"));
             var storage=new CadDocumentStorage();var file=files.PathFor("legacy.cadoryx");await session.SaveAsync(storage,file);var before=session.Snapshot;
-            FormatEvolutionTests.RewriteSection(file,"features",bytes=>
+            CadoryxArchive.RewriteSection(file,"features",bytes=>
             {
                 var value=JsonNode.Parse(MessagePackSerializer.ConvertToJson(bytes))!;
                 foreach(var edge in value[0]![0]![3]![8]!.AsArray()){Assert.Null(edge![8]);edge.AsArray().RemoveAt(8);Assert.Equal(8,edge.AsArray().Count);}
                 var buffer=new ArrayBufferWriter<byte>();var writer=new MessagePackWriter(buffer);WriteJson(ref writer,value);writer.Flush();return buffer.WrittenSpan.ToArray();
             });
-            FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=42}:s).ToImmutableArray()});
+            CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=42}:s).ToImmutableArray()});
             using var loaded=await storage.LoadAsync(file,assets);var old=before.Features.Values.Single();var restored=loaded.Snapshot.Features[old.Id];
             Assert.Contains(loaded.Diagnostics,d=>d.Code=="IO.MIGRATED");Assert.Equal(old.Result,restored.Result);
             Assert.True(SketchMixedProfile.SameLoop(profile.BoundaryCurves,((ExtrudeRecipe)restored.Recipe).Profile.BoundaryCurves));

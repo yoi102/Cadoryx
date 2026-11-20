@@ -18,7 +18,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -152,7 +151,7 @@ public sealed class SketchEndpointTangencyTests
     }
     [Fact] public async Task EditorPreviewCommitAssociatedNativeVolumeUndoAndReopenRemainAtomic()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var (d,joint,other)=LineArc(part);var c=AddTangency(d,joint);var left=d.Value.Lines[0].Start;
         d.AddLine(new(4,4),new(-5,4),start:other);var topLeft=d.Value.Lines[^1].End;
@@ -187,7 +186,7 @@ public sealed class SketchEndpointTangencyTests
     }
     [Fact] public async Task UnorderedEditorSelectionStorageMigrationAndMalformedBranchesAreValidated()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var (d,joint,_)=LineArc(part);
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var before=session.Snapshot;var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
@@ -201,21 +200,21 @@ public sealed class SketchEndpointTangencyTests
         finally{document.Detach();}
         var storage=new CadDocumentStorage();var path=files.PathFor("tangency.cadoryx");await session.SaveAsync(storage,path);
         using(var loaded=await storage.LoadAsync(path,assets))Assert.Single(loaded.Snapshot.Sketches[d.Value.Id].Constraints.OfType<EndpointTangentConstraint>());
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=8}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=8}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         var disabled=session.Snapshot with{Sketches=session.Snapshot.Sketches.SetItem(d.Value.Id,session.Snapshot.Sketches[d.Value.Id] with{Constraints=session.Snapshot.Sketches[d.Value.Id].Constraints.Select(c=>c is EndpointTangentConstraint?c with{IsEnabled=false}:c).ToImmutableArray()})};
-        await storage.SaveAsync(disabled,assets,path);SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=8}:s).ToImmutableArray()});
+        await storage.SaveAsync(disabled,assets,path);SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=8}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         foreach(string mutation in new[]{"branch","joint","arguments"})
         {
-            await session.SaveAsync(storage,path);FormatEvolutionTests.RewriteSection(path,"sketches",bytes=>
+            await session.SaveAsync(storage,path);CadoryxArchive.RewriteSection(path,"sketches",bytes=>
             {
                 var pack=MessagePackSerializer.Deserialize<PackSketches>(bytes);var constraints=pack.Sketches[0].Constraints;int i=Array.FindIndex(constraints,c=>c.Kind=="endpoint-tangent-curves");
                 constraints[i]=mutation switch{"branch"=>constraints[i] with{Values=[1.5]},"joint"=>constraints[i] with{Targets=[..constraints[i].Targets.Take(2),d.Value.Arcs[0].Middle.Value]},_=>constraints[i] with{Values=[]}};
                 return MessagePackSerializer.Serialize(pack);
             });await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         }
-        await storage.SaveAsync(before,assets,path);SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=8}:s).ToImmutableArray()});
+        await storage.SaveAsync(before,assets,path);SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=8}:s).ToImmutableArray()});
         using var migrated=await storage.LoadAsync(path,assets);SketchLegacyPointFixture.SamePoints(before.Sketches[d.Value.Id],migrated.Snapshot.Sketches[d.Value.Id]);
     }
 }

@@ -97,7 +97,7 @@ public sealed class SketchExpressionEntityTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task SourceSolverCoordinatesAndExpressionValuesCommitUndoAndRecoverTogether(bool cancel)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var(d,source)=Source(part,0);var id=d.AddExactOffset(source,.2);var end=d.Value.Lines[0].End;
@@ -119,7 +119,7 @@ public sealed class SketchExpressionEntityTests
     [Theory][InlineData("distance")][InlineData("id")][InlineData("source")][InlineData("frozen")]
     public async Task InjectableSolverCannotReplaceExpressionIntent(string mutation)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
         {
             var(d,source)=Source(part,0);d.AddExactOffset(source,.2);
             await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new UpsertSketchCommand(d.Value,new CorruptSolver(mutation))));Assert.Same(initial,session.Snapshot);
@@ -139,7 +139,7 @@ public sealed class SketchExpressionEntityTests
     [Theory][InlineData(0)][InlineData(5)][InlineData(6)]
     public async Task CommittedSourceEditsKeepStableDescendantIdsAndCanBeUndone(int kind)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
         {
             var(d,source)=Source(part,kind);var a=d.AddExactOffset(source,.05);var b=d.AddExactOffset(a,-.01);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));
             var before=session.Snapshot;var old=before.Sketches[d.Value.Id];var edit=new SketchDraft(old);
@@ -170,7 +170,7 @@ public sealed class SketchExpressionEntityTests
     [Theory][InlineData("missing-index")][InlineData("source-basis")][InlineData("wrong-field")][InlineData("frozen")]
     public void DistanceDriversCannotAddressFrozenValuesOrCopiedSourceOperations(string mutation)
     {
-        var(doc,part)=SketchCommandTests.Document();var(d,source)=Source(part,7);var id=d.AddExactOffset(source,.075);
+        var(doc,part)=TestDocuments.SinglePart();var(d,source)=Source(part,7);var id=d.AddExactOffset(source,.075);
         if(mutation=="frozen")d.FreezeExpression(id);
         doc=doc with{Sketches=doc.Sketches.Add(d.Value.Id,d.Value)};var t=ParameterTarget.SketchCurve(d.Value.Id,id,"OffsetDistance",0);
         t=mutation switch{"missing-index"=>t with{Index=null},"source-basis"=>t with{Index=1},"wrong-field"=>t with{Property="PoleX"},_=>t};
@@ -200,7 +200,7 @@ public sealed class SketchExpressionEntityTests
         System.Globalization.CultureInfo.CurrentUICulture=System.Globalization.CultureInfo.GetCultureInfo(culture);
         try
         {
-            var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+            var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
             await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
             {
                 var(d,source)=Source(part,0);var id=d.AddExactOffset(source,.2);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));
@@ -222,7 +222,7 @@ public sealed class SketchExpressionEntityTests
     [Theory][InlineData(0)][InlineData(5)][InlineData(6)]
     public async Task ProjectedPrimitiveAndLocalOffsetChainRefreshInTheSameDocumentCommit(int kind)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
         {
             var(d,sourceId)=Source(part,kind);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var source=session.Snapshot.Sketches[d.Value.Id];
             var target=new SketchDraft(CadSketch.Create(part,"Projected offsets",RigidTransform3d.Identity));target.Project(source,sourceId);
@@ -241,7 +241,7 @@ public sealed class SketchExpressionEntityTests
     }
     [Fact] public async Task NamedDistanceAndSourceDefinitionsRecomputeSuccessorsAndFoldFailureRollsBack()
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Driven circle offsets",RigidTransform3d.Identity));d.AddEllipse(new(new(0,0),new(5,0),new(0,5),0,Math.Tau));
             var source=d.Value.Ellipses[0].Id;var a=d.AddExactOffset(source,.2);var b=d.AddExactOffset(a,.1);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));

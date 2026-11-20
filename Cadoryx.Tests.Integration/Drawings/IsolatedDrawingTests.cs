@@ -164,6 +164,7 @@ public sealed class IsolatedDrawingTests(Xunit.Abstractions.ITestOutputHelper ou
             }
             catch{await f.DisposeAsync();throw;}
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();source?.Dispose();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();source?.Dispose();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

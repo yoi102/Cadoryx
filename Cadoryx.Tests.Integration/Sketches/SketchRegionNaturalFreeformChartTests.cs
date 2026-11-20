@@ -85,7 +85,7 @@ public sealed class SketchRegionNaturalFreeformChartTests(ITestOutputHelper outp
         if(curvature)SketchEndpointCurvatureTests.RequireG2(solved);
         new SketchRegionEvaluationContext(Kernel).ValidateSolved(authored,solved);
         SketchAssociativeEndpoints.RequireSolved(solved);Kernel.ConfirmExpressionRegions(solved);
-        var(doc,part)=SketchCommandTests.Document();solved=solved with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(solved.Id,solved)};
+        var(doc,part)=TestDocuments.SinglePart();solved=solved with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(solved.Id,solved)};
         var root=Assert.Single(SketchRegionAuthorModel.Roots(solved,solved.RegionOffsets[0].Id));
         var profile=new SketchProfileReference(solved.Id,solved.Revision,[]){MixedBoundaryIds=root.MixedCurveIds,Regions=root.Children};
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());

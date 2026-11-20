@@ -11,7 +11,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Sketches;
 
 namespace Cadoryx.Tests.Exchange;
 
@@ -23,7 +22,7 @@ public sealed class ImportedMomentInspectionTests
     public async Task OriginalDetailedImportedSolidKeepsIndependentMassThroughStorageAndHistory(string fixture,double reference,double tolerance)
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();using var files=new TestFiles();
-        var (initial,part)=SketchCommandTests.Document();
+        var (initial,part)=TestDocuments.SinglePart();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             using(var source=NativeBrep.Read(ExchangeFixtureTests.Fixture(fixture)))
@@ -48,7 +47,7 @@ public sealed class ImportedMomentInspectionTests
     public async Task OriginalImportedSmallSolidKeepsAccurateMassThroughProductionStoreRecomputeAndReopen()
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();using var files=new TestFiles();
-        var (initial,part)=SketchCommandTests.Document();
+        var (initial,part)=TestDocuments.SinglePart();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             using(var source=NativeBrep.Read(ExchangeFixtureTests.Fixture("minipc3-moment-cancellation-solid.brep")))

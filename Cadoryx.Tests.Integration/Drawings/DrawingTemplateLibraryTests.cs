@@ -17,7 +17,6 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -35,7 +34,7 @@ public sealed class DrawingTemplateLibraryTests
     }
     private static CadDocumentSession Session(DocumentSnapshot snapshot,MemoryAssetStore assets)=>
         new(snapshot,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
-    internal static void StripLibraryFieldsForLegacy(string path)=>FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+    internal static void StripLibraryFieldsForLegacy(string path)=>CadoryxArchive.RewriteSection(path,"drawings",bytes=>
     {
         var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);
         return MessagePackSerializer.Serialize(book with{Templates=null,Sheets=book.Sheets.Select(s=>s with
@@ -146,7 +145,7 @@ public sealed class DrawingTemplateLibraryTests
         using var files=new TestFiles();var assets=new MemoryAssetStore();var sheet=DrawingSheetTemplate.Create("Legacy");
         var doc=DocumentSnapshot.Create("Legacy") with{DrawingSheets=ImmutableDictionary<Guid,TechnicalDrawingSheet>.Empty.Add(sheet.Id,sheet)};
         var path=files.PathFor("v6.cadoryx");await new CadDocumentStorage().SaveAsync(doc,assets,path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=6}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=6}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
         StripLibraryFieldsForLegacy(path);using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
         Assert.Empty(loaded.Snapshot.DrawingTemplates);Assert.Equal(sheet.Template,loaded.Snapshot.DrawingSheets[sheet.Id].Template);
@@ -161,7 +160,7 @@ public sealed class DrawingTemplateLibraryTests
         await using var session=Session(DocumentSnapshot.Create("Stored"),assets);await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));
         await session.ExecuteAsync(DrawingTemplateCommands.Save(sheet.Id,Guid.NewGuid(),"Workshop"));var path=files.PathFor(kind+".cadoryx");
         await session.SaveAsync(new CadDocumentStorage(),path);
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
             var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);var t=book.Sheets[0].Template!;
             book=kind switch

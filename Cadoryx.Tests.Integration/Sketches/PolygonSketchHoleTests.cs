@@ -14,7 +14,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -34,7 +33,7 @@ public sealed class PolygonSketchHoleTests
 
     [Fact] public async Task ExactPolygonHoleCanBeSelectedReboundPersistedAndExported()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Polygon hole",RigidTransform3d.Identity));
         draft.AddRectangle(new(0,0),new(20,20));draft.AddRectangle(new(6,6),new(10,10));
@@ -65,9 +64,9 @@ public sealed class PolygonSketchHoleTests
         {
             loaded.Snapshot.Validate();
             Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,
-                FormatEvolutionTests.Manifest(files.PathFor("polygon-holes.cadoryx")).Sections.Single(s=>s.Kind=="features").SchemaVersion);
+                CadoryxArchive.Manifest(files.PathFor("polygon-holes.cadoryx")).Sections.Single(s=>s.Kind=="features").SchemaVersion);
         }
-        FormatEvolutionTests.RewriteManifest(files.PathFor("polygon-holes.cadoryx"),m=>m with{
+        CadoryxArchive.RewriteManifest(files.PathFor("polygon-holes.cadoryx"),m=>m with{
             Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=12}:s).ToImmutableArray()});
         using(var migrated=await new CadDocumentStorage().LoadAsync(files.PathFor("polygon-holes.cadoryx"),assets))
             Assert.Empty(migrated.Snapshot.Features[feature.Id].SketchSource!.PolygonHoleLines);
@@ -84,13 +83,13 @@ public sealed class PolygonSketchHoleTests
             var path=files.PathFor("polygon-holes."+ext);await kernel.ExportAsync(session.Snapshot,assets,path);
             Assert.True(new FileInfo(path).Length>0);
         }
-        FormatEvolutionTests.RewriteManifest(files.PathFor("polygon-holes-selected.cadoryx"),m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=12}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(files.PathFor("polygon-holes-selected.cadoryx"),m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=12}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(files.PathFor("polygon-holes-selected.cadoryx"),assets));
     }
 
     [Fact] public async Task ModelingPickerCreatesLinkedHoleAndSketchEditsRecomputeAtomically()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var draft=new SketchDraft(CadSketch.Create(part,"Editable polygon hole",RigidTransform3d.Identity));
         draft.AddRectangle(new(0,0),new(20,20));draft.AddRectangle(new(6,6),new(10,10));

@@ -16,7 +16,6 @@ using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -104,14 +103,14 @@ public class HoleTests
         using(var zip=System.IO.Compression.ZipFile.Open(path,System.IO.Compression.ZipArchiveMode.Update))zip.GetEntry("sections/assembly-patterns.msgpack")!.Delete();
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(s=>s.Kind!="assembly-patterns").Select(s=>s.Kind=="features"?s with{SchemaVersion=23}:s.Kind=="document"?s with{SchemaVersion=22}:s).ToImmutableArray(),
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(s=>s.Kind!="assembly-patterns").Select(s=>s.Kind=="features"?s with{SchemaVersion=23}:s.Kind=="document"?s with{SchemaVersion=22}:s).ToImmutableArray(),
             RequiredCapabilities=m.RequiredCapabilities.Where(c=>c!="cadoryx.assembly-patterns.1").ToImmutableArray()});
         using(var old=await new CadDocumentStorage().LoadAsync(path,assets)){old.Snapshot.Validate();Assert.IsType<BoxRecipe>(old.Snapshot.Features.Values.Single().Recipe);}
         var standard=new MetricClearanceSpec(4,ClearanceFit.Close);var recipe=Recipe(body.Geometry,false,HoleHead.Counterbore) with{Diameter=MetricClearanceHoles.Diameter(standard),Standard=standard,HeadDiameter=7};
         await session.ExecuteAsync(new AddHoleCommand(body.Id,recipe,"M4"));path=files.PathFor("hole.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
         using(var loaded=await new CadDocumentStorage().LoadAsync(path,assets)){loaded.Snapshot.Validate();Assert.Equal(recipe,loaded.Snapshot.Features.Values.Single(f=>f.Recipe is HoleRecipe).Recipe);}
-        Assert.Contains("cadoryx.standard-holes.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind=="features").SchemaVersion);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=23}:s).ToImmutableArray()});
+        Assert.Contains("cadoryx.standard-holes.1",CadoryxArchive.Manifest(path).RequiredCapabilities);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind=="features").SchemaVersion);
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=23}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
     }
     [Theory][InlineData(false)][InlineData(true)]

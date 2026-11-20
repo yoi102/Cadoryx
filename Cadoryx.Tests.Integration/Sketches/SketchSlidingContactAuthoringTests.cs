@@ -27,7 +27,7 @@ public sealed class SketchSlidingContactAuthoringTests
         var previous=CultureInfo.CurrentUICulture;CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);
         try
         {
-            var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+            var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
             await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
             var source=SketchSlidingContactSolveTests.Pair("Ellipse",false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.SolveBoth) with{PartId=part};
             await session.ExecuteAsync(new UpsertSketchCommand(source,new ManagedSketchConstraintSolver()));
@@ -66,7 +66,7 @@ public sealed class SketchSlidingContactAuthoringTests
     [Theory][InlineData(FiniteContactParameterMode.SolveA)][InlineData(FiniteContactParameterMode.SolveB)][InlineData(FiniteContactParameterMode.SolveBoth)]
     public async Task TerminalAndAgentUseCompleteAuthorsRetainModeOnNoopAndRejectReadonlyOrHiddenFields(FiniteContactParameterMode mode)
     {
-        var(initial,part)=SketchCommandTests.Document();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var source=SketchSlidingContactSolveTests.Pair("Ellipse",false,FiniteContactContinuity.Curvature,FiniteContactParameterMode.Fixed) with{PartId=part};
         var prototype=source.Constraints.OfType<FiniteParametricContactConstraint>().Single();source=source with{Constraints=source.Constraints.Remove(prototype)};

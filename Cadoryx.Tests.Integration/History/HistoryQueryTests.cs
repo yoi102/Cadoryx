@@ -13,7 +13,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -66,7 +65,7 @@ public sealed class HistoryQueryTests
                 Assert.Equal(query,loaded.Snapshot.HistoryQueries[query.Id]);
                 Assert.Empty(loaded.Snapshot.TopologyReferences);
                 Assert.Equal(inspection.Result,await kernel.TraceAsync(loaded.Snapshot,query.Source,query.TargetFeatureId,assets));
-                Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,FormatEvolutionTests.Manifest(path).Sections.Length);
+                Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,CadoryxArchive.Manifest(path).Sections.Length);
             }
             await session.ExecuteAsync(new RemoveHistoryQueryCommand(query.Id));Assert.Empty(session.Snapshot.HistoryQueries);
             await session.UndoAsync();Assert.Equal(query,session.Snapshot.HistoryQueries[query.Id]);
@@ -89,7 +88,7 @@ public sealed class HistoryQueryTests
             var result=await new OcctGeometryKernel().TraceAsync(loaded.Snapshot,query.Source,query.TargetFeatureId,assets);
             Assert.Equal(HistoryResolutionStatus.Missing,result.Status);Assert.Null(result.Target);
         }
-        FormatEvolutionTests.RewriteSection(path,"history-queries",bytes=>
+        CadoryxArchive.RewriteSection(path,"history-queries",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackHistoryQueries>(bytes);
             return MessagePackSerializer.Serialize(data with{Queries=[data.Queries[0] with{Source=data.Queries[0].Source with{Policy=0}}]});
@@ -109,7 +108,7 @@ public sealed class HistoryQueryTests
             string migrated=files.PathFor("migrated.cadoryx");await storage.SaveAsync(loaded.Snapshot,assets,migrated);
             using var next=await storage.LoadAsync(migrated,assets);
             Assert.Empty(next.Snapshot.HistoryQueries);Assert.Equal(loaded.Snapshot.StateId,next.Snapshot.StateId);
-            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,FormatEvolutionTests.Manifest(migrated).Sections.Length);
+            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,CadoryxArchive.Manifest(migrated).Sections.Length);
         }
         Assert.Equal(hash,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(original))));
         Assert.Equal(0,assets.Count);

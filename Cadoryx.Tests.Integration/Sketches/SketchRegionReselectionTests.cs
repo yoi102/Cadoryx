@@ -74,7 +74,7 @@ public sealed partial class SketchRegionReselectionTests
         Assert.Equal(SketchExpressionSourceKind.Ellipse,after.RegionOffsets[0].Sources[0][0].Kind);
         Assert.Equal(before.ExpressionCurves.Select(c=>(c.Id,c.Endpoints)),after.ExpressionCurves.Select(c=>(c.Id,c.Endpoints)));
         Kernel.ConfirmExpressionRegions(after);SketchAssociativeEndpoints.RequireSolved(after);
-        var(doc,part)=SketchCommandTests.Document();after=after with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(after.Id,after)};
+        var(doc,part)=TestDocuments.SinglePart();after=after with{PartId=part};doc=doc with{Sketches=doc.Sketches.Add(after.Id,after)};
         var root=Assert.Single(SketchRegionAuthorModel.Roots(after,id));var profile=new SketchProfileReference(after.Id,after.Revision,[]){MixedBoundaryIds=root.MixedCurveIds};
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(profile.Resolve(doc,part,new ExtrudeRecipe(new([]),2,after.Plane)),"Mapped ellipse",part,sketchSource:profile));
@@ -101,7 +101,7 @@ public sealed partial class SketchRegionReselectionTests
     {
         using var files=new TestFiles();var(s,id,slots)=Circles();
         // Use a production document part, retaining the exact authored source values.
-        var(doc,part)=SketchCommandTests.Document();s=s with{PartId=part};
+        var(doc,part)=TestDocuments.SinglePart();s=s with{PartId=part};
         var target=ParameterTarget.SketchRegion(s.Id,id);var parameter=new CadParameter(Guid.NewGuid(),"distance",ParameterDimension.Length,reference?"":".2 mm",reference?target:null);
         doc=doc with{Sketches=doc.Sketches.Add(s.Id,s),Parameters=new([parameter],reference?[]:[new(Guid.NewGuid(),parameter.Id,target)])};
         var assets=new MemoryAssetStore();await using var session=new CadDocumentSession(doc,assets,Kernel,new InlineSessionDispatcher());

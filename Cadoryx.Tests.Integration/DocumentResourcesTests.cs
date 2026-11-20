@@ -203,7 +203,8 @@ public sealed class DocumentResourcesTests
         }
         public Task DuplicateRoot(DefinitionId part)=>Session.ExecuteAsync(new EditDocumentCommand("fixture",d=>
         {var root=(AssemblyDefinition)d.Definitions[d.RootAssemblyId];return d with{Definitions=d.Definitions.SetItem(root.Id,root with{Children=root.Children.Add(new(ComponentSlotId.New(),part,"Copy",RigidTransform3d.Translate(50,0,0)))})};}));
-        public async ValueTask DisposeAsync(){await Vm.StopToolsAsync();Vm.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Vm.StopToolsAsync();Vm.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
     private sealed class CountingKernel : IGeometryKernel
     {

@@ -12,7 +12,6 @@ using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Assemblies;
 
@@ -39,7 +38,7 @@ public sealed class AssemblyRepetitionTests
         var storage=new CadDocumentStorage();var file=files.PathFor("array.cadoryx");await f.Session.SaveAsync(storage,file);
         using var loaded=await storage.LoadAsync(file,f.Assets);loaded.Snapshot.Validate();
         Assert.True(pattern.CopySlots.SequenceEqual(loaded.Snapshot.AssemblyPatterns[pattern.Id].CopySlots));Assert.True(owner.Children.SequenceEqual(((AssemblyDefinition)loaded.Snapshot.Definitions[f.Owner]).Children));
-        Assert.Contains("cadoryx.assembly-patterns.1",FormatEvolutionTests.Manifest(file).RequiredCapabilities);
+        Assert.Contains("cadoryx.assembly-patterns.1",CadoryxArchive.Manifest(file).RequiredCapabilities);
     }
 
     [Fact] public async Task SourcePoseAndDefinitionUpdateAllCopiesAndRemovedSlotsNeverReturn()
@@ -156,8 +155,8 @@ public sealed class AssemblyRepetitionTests
     public async Task MalformedStoredLayoutCannotAdoptUnrelatedSlots(string mode)
     {
         using var files=new TestFiles();await using var f=new Fixture();var p=f.Pattern(RepetitionKind.Linear,3,8);await f.Session.ExecuteAsync(AssemblyRepetitionCommands.Set(f.Path,p));var file=files.PathFor("bad.cadoryx");var storage=new CadDocumentStorage();await f.Session.SaveAsync(storage,file);
-        if(mode=="schema")FormatEvolutionTests.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=30}:s).ToImmutableArray()});
-        else FormatEvolutionTests.RewriteSection(file,"assembly-patterns",bytes=>
+        if(mode=="schema")CadoryxArchive.RewriteManifest(file,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=30}:s).ToImmutableArray()});
+        else CadoryxArchive.RewriteSection(file,"assembly-patterns",bytes=>
         {
             var pack=MessagePackSerializer.Deserialize<PackAssemblyPatterns>(bytes);var a=pack.Patterns[0];a=mode switch
             {"duplicate"=>a with{Copies=[a.Copies[0],a.Copies[0]]},"missing-owner"=>a with{Owner=Guid.NewGuid()},_=>a with{Frame=a.Frame with{Qz=Math.Sin(.25),Qw=Math.Cos(.25)}}};
@@ -181,6 +180,7 @@ public sealed class AssemblyRepetitionTests
             Path=new(d.Id,[group,source]);Session=new(d,Assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         }
         public AssemblyRepetition Pattern(RepetitionKind kind,int count,double step)=>new(Guid.NewGuid(),Owner,Path.Slots.Last(),"Array",kind,RigidTransform3d.Identity,count,step,Enumerable.Range(0,count-1).Select(_=>ComponentSlotId.New()).ToImmutableArray());
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

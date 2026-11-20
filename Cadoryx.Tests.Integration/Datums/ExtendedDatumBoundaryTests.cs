@@ -13,7 +13,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Sketches;
 
 namespace Cadoryx.Tests.Datums;
 
@@ -22,7 +21,7 @@ public sealed class ExtendedDatumBoundaryTests
     [Theory][InlineData(128,true)][InlineData(129,false)]
     public async Task DatumDepthBoundaryIsIndependentOfDictionaryOrder(int depth,bool allowed)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();
         var points=Enumerable.Range(0,depth).Select(i=>new CadDatumPoint(Guid.NewGuid(),part,"P"+i,DatumPointKind.Independent)).ToArray();
         for(int i=1;i<points.Length;i++)points[i]=points[i] with{Kind=DatumPointKind.Offset,First=points[i-1].Id,Value=new(1,0,0)};
         await using(var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher()))
@@ -36,7 +35,7 @@ public sealed class ExtendedDatumBoundaryTests
     [Theory][InlineData(.001)][InlineData(1)][InlineData(10000)]
     public async Task ThreePlaneAndAxisPlaneIntersectionsRemainExactAtDifferentCoordinateScales(double scale)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();
         var rotation=Quaterniond.FromEulerDegrees(17,29,41);var center=new Vector3d(3,5,7)*scale;
         CadDatumPlane Plane(string name,Quaterniond local)=>new(Guid.NewGuid(),part,name,DatumPlaneKind.Offset,
             DatumPlaneSource.Independent(new(center,rotation*local)));
@@ -54,7 +53,7 @@ public sealed class ExtendedDatumBoundaryTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task NearParallelPlanesAndLinePlaneRefuseIllConditionedIntersectionAtomically(bool point)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();
         var a=new CadDatumPlane(Guid.NewGuid(),part,"A",DatumPlaneKind.Offset,DatumPlaneSource.Base(DocumentWorkPlaneKind.XY));
         var b=new CadDatumPlane(Guid.NewGuid(),part,"B",DatumPlaneKind.Offset,DatumPlaneSource.Independent(new(new(0,0,1),Quaterniond.FromAxisAngle(new(1,0,0),1e-10))));
         var axis=new CadDatumAxis(Guid.NewGuid(),part,"Axis",point?DatumAxisKind.Independent:DatumAxisKind.PlaneIntersection,point?null:a.Id,point?null:b.Id,Direction:point?new Vector3d(1,0,1e-10):Vector3d.Zero);
@@ -67,7 +66,7 @@ public sealed class ExtendedDatumBoundaryTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task LateNativePickAfterGenerationChangeOrCloseCannotPublishAndCloseRetainsBaselineLease(bool close)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var native=new OcctGeometryKernel();var kernel=new GatedDatumKernel(native);
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var native=new OcctGeometryKernel();var kernel=new GatedDatumKernel(native);
         var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(2,5,RigidTransform3d.Identity),"Cylinder",part));var feature=session.Snapshot.Features.Values.Single();
         ExactTopologySelection selection;

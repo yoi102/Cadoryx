@@ -15,7 +15,6 @@ using Cadoryx.Db.History;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -140,7 +139,7 @@ public sealed class TopologyHistoryTests
             using var loaded=await storage.LoadAsync(path,assets);var saved=loaded.Snapshot.Features[feature.Id].TopologyHistory!;
             Assert.Equal(after.Features[feature.Id].TopologyHistory!.Entries.ToArray(),saved.Entries.ToArray());
             Assert.Equal(await kernel.TraceAsync(after,face,feature.Id,assets),await kernel.TraceAsync(loaded.Snapshot,face,feature.Id,assets));
-            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,FormatEvolutionTests.Manifest(path).Sections.Length);
+            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats.Count,CadoryxArchive.Manifest(path).Sections.Length);
             Assert.Equal(session.Snapshot.Settings,await storage.ReadSettingsAsync(path));
             await Assert.ThrowsAnyAsync<Exception>(()=>session.ExecuteAsync(new RecomputeCommand(feature.Id,(LocalFeatureRecipe)feature.Recipe with{Size=1000})));
             Assert.Same(after,session.Snapshot);
@@ -204,7 +203,7 @@ public sealed class TopologyHistoryTests
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Box"));var source=session.Snapshot.Features.Values.Single();
         await session.ExecuteAsync(new LocalFeatureCommand(TopologyReference.Box(session.Snapshot,source.Id,BoxBoundary.YMin,BoxBoundary.ZMax),LocalFeatureOperation.Fillet,2));
         string path=files.PathFor("bad.cadoryx");await session.SaveAsync(storage,path);int count=assets.Count;
-        FormatEvolutionTests.RewriteSection(path,"history",bytes=>
+        CadoryxArchive.RewriteSection(path,"history",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackHistories>(bytes);var h=Assert.Single(data.Histories);var e=h.Entries.First(e=>e.Result is not null);
             h=mutation switch

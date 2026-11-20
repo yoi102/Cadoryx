@@ -15,7 +15,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests;
 public sealed class M6EngineeringReviewTests
@@ -104,7 +103,7 @@ public sealed class M6EngineeringReviewTests
     {
         using var files=new TestFiles();var path=files.PathFor("missing.cadoryx");var assets=new MemoryAssetStore();
         await new CadDocumentStorage().SaveAsync(DocumentSnapshot.Create("Empty"),assets,path);
-        var manifest=FormatEvolutionTests.Manifest(path);var entry=manifest.Sections.Single(s=>s.Kind=="engineering-review");
+        var manifest=CadoryxArchive.Manifest(path);var entry=manifest.Sections.Single(s=>s.Kind=="engineering-review");
         using(var zip=ZipFile.Open(path,ZipArchiveMode.Update))
         {
             zip.GetEntry(entry.Path)!.Delete();zip.GetEntry("manifest.json")!.Delete();
@@ -124,7 +123,7 @@ public sealed class M6EngineeringReviewTests
         // The v16 fixture must omit the newly introduced empty expression section.
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m);
+        CadoryxArchive.RewriteManifest(path,m=>m);
         using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);Assert.Empty(loaded.Snapshot.Dimensions);Assert.Empty(loaded.Snapshot.AssociatedSections);
     }
     [Fact] public async Task SparseAssemblyBroadPhaseReportsPruningWithoutInventedDistances()

@@ -17,7 +17,6 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -48,7 +47,7 @@ public sealed partial class DrawingAnnotationTests
         {DatumSystem=DrawingDatumSystemText.Parse(system,f.Session.Snapshot.DrawingSheets[f.Sheet].DatumSymbols)};
     private static void StripTypedFieldsForLegacy(string path)
     {
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
         var book=JsonNode.Parse(MessagePackSerializer.ConvertToJson(bytes))!.AsArray();
         foreach(var sheet in book[0]!.AsArray())
@@ -154,7 +153,7 @@ public sealed partial class DrawingAnnotationTests
     {
         await using var f=new Fixture();var (target,_,_,_)=await SizeDatums(f);await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutControlFrame(f.Sheet,TypedFrame(f,target)));
         using var files=new TestFiles();var path=files.PathFor("forged.cadoryx");var storage=new CadDocumentStorage(datumResolver:f.Kernel);await f.Session.SaveAsync(storage,path);
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
             var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);var s=book.Sheets[0];var d=s.Datums![0];var frame=s.Frames![0];
             s=mutation switch
@@ -177,14 +176,14 @@ public sealed partial class DrawingAnnotationTests
         await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutDatum(f.Sheet,datum));
         await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutControlFrame(f.Sheet,new DrawingFeatureControlFrame(Guid.NewGuid(),f.View,await f.Reference(excluding:source.FullTopologyIndex),new(60,25),DrawingGeometricCharacteristic.Position,.02){Datums=[datum.Id]}));
         using var files=new TestFiles();var path=files.PathFor("old.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=version}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=version}:s).ToImmutableArray()});
         // A new key with an explicit nil still isn't an old-format field.
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {var b=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);return MessagePackSerializer.Serialize(b with{Sheets=b.Sheets.Select(s=>s with{Datums=s.Datums!.Select(d=>d with{Size=null}).ToArray()}).ToArray()});});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,f.Assets));
         StripTypedFieldsForLegacy(path);
         if(version==6)DrawingTemplateLibraryTests.StripLibraryFieldsForLegacy(path);
-        else if(version==7)FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        else if(version==7)CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {var b=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);return MessagePackSerializer.Serialize(b with{Sheets=b.Sheets.Select(s=>s with{HoleTables=null}).ToArray()});});
         // The previous helper uses today's DTO; freeze the numeric-key lengths again after it.
         StripTypedFieldsForLegacy(path);
@@ -204,7 +203,7 @@ public sealed partial class DrawingAnnotationTests
         await using var f=new Fixture();var (target,_,_,c)=await SizeDatums(f);
         var authored=TypedFrame(f,target) with{Datums=[c.Id],DatumSystem=[]};await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutControlFrame(f.Sheet,authored));
         using var files=new TestFiles();var path=files.PathFor("v9-axis.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(datumResolver:f.Kernel),path);
-        StripTypedFieldsForLegacy(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=9}:s).ToImmutableArray()});
+        StripTypedFieldsForLegacy(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=9}:s).ToImmutableArray()});
         using var loaded=await new CadDocumentStorage().LoadAsync(path,f.Assets);var frame=loaded.Snapshot.DrawingSheets[f.Sheet].ControlFrames.Single();
         Assert.Equal(authored.Source,frame.Source);Assert.Equal(authored.Id,frame.Id);Assert.Equal(DrawingMaterialCondition.Maximum,frame.MaterialCondition);
         Assert.NotNull(frame.StaleReason);Assert.Null(frame.SizeEvidence);Assert.Equal(DrawingDatumFeatureType.Surface,loaded.Snapshot.DrawingSheets[f.Sheet].DatumSymbols[0].FeatureType);

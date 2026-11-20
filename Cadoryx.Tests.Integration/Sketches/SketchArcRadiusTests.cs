@@ -14,7 +14,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -77,18 +76,18 @@ public sealed class SketchArcRadiusTests
     [Theory] [InlineData(false)] [InlineData(true)]
     public async Task VersionTenMasqueradedArcRadiusEvenDisabledRejectsWhileCircleMigrates(bool enabled)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();
         await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());var solver=new ManagedSketchConstraintSolver();
         var d=new SketchDraft(CadSketch.Create(part,"v11",RigidTransform3d.Identity));d.AddCircle(new(10,10),3);d.AddArc(new(0,0),new(2,1),new(4,0));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var legacy=session.Snapshot;
         d=new(legacy.Sketches[d.Value.Id]);d.Change(s=>s with{Constraints=s.Constraints.Add(new RadiusConstraint(SketchConstraintId.New(),s.Arcs[0].Id,Radius(s,s.Arcs[0]),enabled))});
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var path=files.PathFor("arc.cadoryx");await session.SaveAsync(storage,path);
-        Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["sketches"].Version,FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
-        Assert.Contains("cadoryx.sketch-arc-radius.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
+        Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["sketches"].Version,CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind=="sketches").SchemaVersion);
+        Assert.Contains("cadoryx.sketch-arc-radius.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
         using(var loaded=await storage.LoadAsync(path,assets))Assert.Equal(session.Snapshot.Sketches[d.Value.Id].Constraints.ToArray(),loaded.Snapshot.Sketches[d.Value.Id].Constraints.ToArray());
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=10}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=10}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
-        await storage.SaveAsync(legacy,assets,path);SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=10}:s).ToImmutableArray()});
+        await storage.SaveAsync(legacy,assets,path);SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=10}:s).ToImmutableArray()});
         using var migrated=await storage.LoadAsync(path,assets);Assert.Equal(legacy.Sketches[d.Value.Id].Constraints.ToArray(),migrated.Snapshot.Sketches[d.Value.Id].Constraints.ToArray());
     }
 }

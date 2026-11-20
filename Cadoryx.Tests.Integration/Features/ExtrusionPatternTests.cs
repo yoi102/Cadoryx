@@ -25,7 +25,6 @@ using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -61,8 +60,8 @@ public sealed class ExtrusionPatternTests
             Assert.True(recipe.SameTemplate(restored.Template));Assert.True(layout.CopyIds.SequenceEqual(restored.Layout.CopyIds));
             using var result=await f.Kernel.EvaluateAsync(restored,f.Assets);Assert.Equal(pattern.Result.VolumeMm3,result.Geometry.VolumeMm3,5);
         }
-        Assert.Contains("cadoryx.extrusion-replay.1",FormatEvolutionTests.Manifest(path).RequiredCapabilities);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=29}:s).ToImmutableArray()});
+        Assert.Contains("cadoryx.extrusion-replay.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=29}:s).ToImmutableArray()});
         int count=f.Assets.Count;await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
     }
 
@@ -140,7 +139,7 @@ public sealed class ExtrusionPatternTests
         using var files=new TestFiles();await using var f=new Fixture();await f.Initialize(ExtrusionOperation.Cut);
         await f.Session.ExecuteAsync(new AddExtrusionPatternCommand(f.Seed.OutputBodyId,new(f.Seed.Id,(ExtrudeRecipe)f.Seed.Recipe,f.Layout(RepetitionKind.Linear)),"Repeated"));
         var storage=new CadDocumentStorage();var path=files.PathFor("bad.cadoryx");await f.Session.SaveAsync(storage,path);int assets=f.Assets.Count;
-        FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var pack=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes,MessagePackSerializerOptions.Standard);
             return MessagePackSerializer.Serialize(pack with{Features=pack.Features.Select(feature=>
@@ -201,6 +200,7 @@ public sealed class ExtrusionPatternTests
                 kind==RepetitionKind.Circular?RigidTransform3d.Translate(10,10,5):RigidTransform3d.Identity;
             return new(Seed.Result,kind,frame,count,kind==RepetitionKind.Linear?8:0,Enumerable.Range(0,count).Select(_=>Guid.NewGuid()).ToImmutableArray(),RepetitionOutput.Fused,include,kind==RepetitionKind.Circular);
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

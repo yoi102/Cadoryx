@@ -17,7 +17,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Features;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Surfaces;
 
@@ -119,7 +118,7 @@ public sealed partial class FiniteSurfaceNewBodyTests
             if(kind=="island")recipe=recipe with{Profile=SketchProfile.FromCircle(new(5,5),2) with{Holes=[new(new(5,5),1)],Islands=[new([],new(new(5,5),.5))]}};
             await session.ExecuteAsync(new AddExtrusionCommand(recipe,"Stored independent",session.Snapshot.Features[recipe.Options!.LimitFace!.FeatureId].PartId));
             var feature=session.Snapshot.Features.Values.Single(f=>f.Recipe is ExtrudeRecipe);string path=files.PathFor("independent.cadoryx");await session.SaveAsync(storage,path);
-            Assert.Contains(CadDocumentStorage.FiniteSurfaceNewBodyCapability,FormatEvolutionTests.Manifest(path).RequiredCapabilities);
+            Assert.Contains(CadDocumentStorage.FiniteSurfaceNewBodyCapability,CadoryxArchive.Manifest(path).RequiredCapabilities);
             using(var loaded=await storage.LoadAsync(path,assets))
             {
                 loaded.Snapshot.Validate();var restored=(ExtrudeRecipe)loaded.Snapshot.Features[feature.Id].Recipe;
@@ -128,7 +127,7 @@ public sealed partial class FiniteSurfaceNewBodyTests
                     JsonSerializer.Serialize(CadModelJson.Write(restored.Profile),CadJson.Options));
                 Assert.Equal(feature.Result,loaded.Snapshot.Features[feature.Id].Result);Assert.Empty(loaded.Snapshot.Features[feature.Id].Inputs);
             }
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{RequiredCapabilities=m.RequiredCapabilities.Remove(CadDocumentStorage.FiniteSurfaceNewBodyCapability)});
+            CadoryxArchive.RewriteManifest(path,m=>m with{RequiredCapabilities=m.RequiredCapabilities.Remove(CadDocumentStorage.FiniteSurfaceNewBodyCapability)});
             int count=assets.Count;long bytes=assets.SizeBytes;await Assert.ThrowsAsync<System.IO.InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(count,assets.Count);Assert.Equal(bytes,assets.SizeBytes);
         }
         Assert.Equal(0,assets.Count);Assert.Equal(0,assets.SizeBytes);
@@ -141,7 +140,7 @@ public sealed partial class FiniteSurfaceNewBodyTests
         {
             var recipe=await FiniteSurfaceExtrusionTests.Seed(session,assets,"plane");var target=session.Snapshot.Bodies.Values.Single(b=>b.Geometry==recipe.Options!.Source);
             await session.ExecuteAsync(new AddExtrusionCommand(recipe,"Original",target.PartId,target.Id));string path=files.PathFor("original.cadoryx");await session.SaveAsync(storage,path);
-            Assert.DoesNotContain(CadDocumentStorage.FiniteSurfaceNewBodyCapability,FormatEvolutionTests.Manifest(path).RequiredCapabilities);
+            Assert.DoesNotContain(CadDocumentStorage.FiniteSurfaceNewBodyCapability,CadoryxArchive.Manifest(path).RequiredCapabilities);
         }
         Assert.Equal(0,assets.Count);
     }

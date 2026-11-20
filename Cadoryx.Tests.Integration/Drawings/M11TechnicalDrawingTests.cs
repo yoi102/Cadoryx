@@ -21,7 +21,6 @@ using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -202,7 +201,7 @@ public sealed class M11TechnicalDrawingTests
         document=document with{DrawingSheets=document.DrawingSheets.Add(sheet.Id,sheet)};
         var path=files.PathFor("legacy-drawing.cadoryx");await storage.SaveAsync(document,assets,path);
         DrawingAnnotationTests.StripNewFieldsForLegacy(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
             s.Kind=="drawings"?s with{SchemaVersion=1}:s).ToImmutableArray()});
         using var migrated=await storage.LoadAsync(path,assets);
         Assert.Equal(DrawingStandard.ISO,migrated.Snapshot.DrawingSheets[sheet.Id].Standard);
@@ -214,7 +213,7 @@ public sealed class M11TechnicalDrawingTests
         using var files=new TestFiles();var path=files.PathFor("version.cadoryx");
         var assets=new MemoryAssetStore();var storage=new CadDocumentStorage();
         await storage.SaveAsync(DocumentSnapshot.Create("Older"),assets,path);
-        var manifest=FormatEvolutionTests.Manifest(path);
+        var manifest=CadoryxArchive.Manifest(path);
         var drawings=manifest.Sections.Single(s=>s.Kind=="drawings");
         using(var zip=ZipFile.Open(path,ZipArchiveMode.Update))
         {
@@ -225,7 +224,7 @@ public sealed class M11TechnicalDrawingTests
         await Assert.ThrowsAsync<NotSupportedException>(()=>storage.LoadAsync(path,assets));
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with
+        CadoryxArchive.RewriteManifest(path,m=>m with
         {Sections=[..m.Sections.Where(s=>s.Kind is not ("parameters" or "datums" or "assembly-patterns")).Select(s=>s.Kind=="document"?s with{SchemaVersion=19}:s)]});
         using(var zip=ZipFile.Open(path,ZipArchiveMode.Update)){zip.GetEntry("sections/parameters.msgpack")!.Delete();zip.GetEntry("sections/datums.msgpack")!.Delete();zip.GetEntry("sections/assembly-patterns.msgpack")!.Delete();}
         using var loaded=await storage.LoadAsync(path,assets);

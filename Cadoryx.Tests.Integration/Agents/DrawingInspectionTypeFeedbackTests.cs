@@ -99,6 +99,7 @@ public sealed class DrawingInspectionTypeFeedbackTests
                 ["authorJson"]="{\"name\":\"Typed sheet\",\"widthMm\":297,\"heightMm\":210,\"unit\":\"Millimeter\",\"title\":\"Typed sheet\",\"standard\":\"ISO\"}"});
             Assert.True(result.RootElement.GetProperty("success").GetBoolean());Assert.Single(Session.Snapshot.DrawingSheets);
         }
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);Assert.Equal(0,Assets.SizeBytes);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count),("Assets.SizeBytes",Assets.SizeBytes));}
     }
 }

@@ -56,7 +56,7 @@ public sealed class SketchRegionLivePointCoupledTests(ITestOutputHelper output)
         foreach(var group in original.RegionOffsets)
             Assert.True(SketchRegionJointAuthors.SameStructure(group.Loops[0].Joints,solved.RegionOffsets.Single(g=>g.Id==group.Id).Loops[0].Joints));
         new SketchRegionEvaluationContext(Kernel).ValidateSolved(authored,solved);SketchAssociativeEndpoints.RequireSolved(solved);Kernel.ConfirmExpressionRegions(solved);
-        var(doc,part)=SketchCommandTests.Document();var owned=solved.RegionOffsets.SelectMany(g=>g.Loops.SelectMany(l=>l.Outputs)).Select(o=>o.Curve).ToHashSet();
+        var(doc,part)=TestDocuments.SinglePart();var owned=solved.RegionOffsets.SelectMany(g=>g.Loops.SelectMany(l=>l.Outputs)).Select(o=>o.Curve).ToHashSet();
         solved=solved with{PartId=part,ExpressionCurves=solved.ExpressionCurves.Select(e=>e with{IsConstruction=!owned.Contains(e.Id)}).ToImmutableArray()};
         doc=doc with{Sketches=doc.Sketches.Add(solved.Id,solved)};
         var assets=new MemoryAssetStore();using var files=new TestFiles();

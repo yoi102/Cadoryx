@@ -18,7 +18,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Surfaces;
 
@@ -92,9 +91,9 @@ public sealed partial class FiniteSurfaceExtrusionTests
                 loaded.Snapshot.Validate();var saved=(ExtrudeRecipe)loaded.Snapshot.Features.Values.Single(f=>f.Recipe is ExtrudeRecipe).Recipe;
                 Assert.Equal(recipe.Options,saved.Options);Assert.Equal(recipe.Placement,saved.Placement);
             }
-            var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
+            var manifest=CadoryxArchive.Manifest(path);Assert.Equal(60,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
             Assert.Equal(44,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);Assert.Contains("cadoryx.finite-surface-extrusion.1",manifest.RequiredCapabilities);
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=41}:s).ToImmutableArray()});
+            CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=41}:s).ToImmutableArray()});
             await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         }
         Assert.Equal(0,assets.Count);

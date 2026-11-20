@@ -15,7 +15,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -69,7 +68,7 @@ public sealed class SketchProjectionTests
     }
     [Fact] public async Task ProjectionChainRecomputesBodiesAndPreservesSourceEditorPreviewIdentityUndoAndReopen()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var source=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));source.AddCircle(new(10,0),2);
         await session.ExecuteAsync(new UpsertSketchCommand(source.Value,solver));var s=session.Snapshot.Sketches[source.Value.Id];
@@ -100,13 +99,13 @@ public sealed class SketchProjectionTests
             await reopened.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
             Assert.Equal(new Point2d(20,4),P(reopened.Snapshot.Sketches[c.Id],c.Circles[0].Center));
         }
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(e=>e.Kind=="sketches"?e with{SchemaVersion=6}:e).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(e=>e.Kind=="sketches"?e with{SchemaVersion=6}:e).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new RemoveSketchCommand(s.Id)));Assert.Same(after,session.Snapshot);
     }
     [Fact] public async Task SourceSplitConflictAndCycleRejectTheWholeTransaction()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var source=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));source.AddLine(new(0,0),new(10,0));
         source.AddLine(new(3,-2),new(3,2));source.AddLine(new(7,-2),new(7,2));
@@ -126,7 +125,7 @@ public sealed class SketchProjectionTests
     }
     [Fact] public async Task IndependentPartRemapsProjectionSourcesInsideItsCopiedSketchGraph()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
         var source=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));source.AddCircle(new(10,0),2);
         await session.ExecuteAsync(new UpsertSketchCommand(source.Value,solver));var s=session.Snapshot.Sketches[source.Value.Id];

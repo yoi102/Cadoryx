@@ -73,7 +73,7 @@ public sealed class SketchLineEditingTests
     }
     [Fact] public async Task SplittingAssociatedBoundaryFreezesItsFeatureWithoutGuessingAPiece()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var solver=new ManagedSketchConstraintSolver();
         var d=new SketchDraft(CadSketch.Create(part,"Linked",RigidTransform3d.Identity));d.AddRectangle(new(1,0),new(11,5));
         d.AddLine(new(4,-2),new(4,2),construction:true);d.AddLine(new(8,-2),new(8,2),construction:true);
@@ -90,7 +90,7 @@ public sealed class SketchLineEditingTests
     }
     [Fact] public async Task EditorLineEditPreviewConfirmUndoAndFileReopenPreserveAuthoredIdentities()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         var solver=new ManagedSketchConstraintSolver();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Editable",RigidTransform3d.Identity));
         d.AddLine(new(0,0),new(10,0));d.AddLine(new(4,-2),new(4,2));

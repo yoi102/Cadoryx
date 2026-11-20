@@ -16,7 +16,6 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -99,7 +98,7 @@ public sealed class SectionHatchingTests
             TechnicalDrawingPdf.Write(loaded.Snapshot,files.PathFor("section.pdf"));
         }
         // A downgraded cache must never smuggle the new hatch kind through v2.
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
             s.Kind=="drawings"?s with{SchemaVersion=2}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,assets));
 
@@ -121,7 +120,7 @@ public sealed class SectionHatchingTests
             v with{Strokes=v.Strokes.Where(s=>s.Kind!=DrawingLineKind.SectionHatch).ToImmutableArray()}).ToImmutableArray()})};
         var path=files.PathFor("legacy-section.cadoryx");await new CadDocumentStorage().SaveAsync(legacy,assets,path);
         DrawingAnnotationTests.StripNewFieldsForLegacy(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>
             s.Kind=="drawings"?s with{SchemaVersion=2}:s).ToImmutableArray()});
         using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
         Assert.NotNull(loaded.Snapshot.DrawingSheets[sheet.Id].Views[0].StaleReason);

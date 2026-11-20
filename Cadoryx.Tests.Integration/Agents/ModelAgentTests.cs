@@ -500,14 +500,11 @@ public sealed class ModelAgentTests
         internal async Task<JsonObject> Edit(FeatureId id)=>JsonNode.Parse((await Inspect("recipes",id.Value)).GetProperty("items")[0].GetProperty("edit").GetRawText())!.AsObject();
         internal async Task<JsonElement> Detach(FeatureId id,string action)=>await CallJson(JsonSerializer.Serialize(new{action,documentId=Session.Snapshot.Id.ToString(),stateId=Session.Snapshot.StateId.ToString(),id=id.ToString(),revision=Session.Snapshot.Features[id].Result.Revision.ToString()}));
         private static JsonElement Checked(string json){Assert.True(Success(json),json);return Parse(json);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
         public async ValueTask DisposeAsync()
-        {
-            // A failed readiness/asset assertion must not leave the deliberately held
+        { leaks.BeginDispose(); // A failed readiness/asset assertion must not leave the deliberately held
             // native result blocking session teardown and hide the original failure.
-            Document.Detach();var closing=Session.DisposeAsync();
-            if(kernel is DelayedKernel delayed)delayed.Release.TrySetResult();
-            await closing;Assert.Equal(0,Assets.Count);
-        }
+            Document.Detach(); var closing=Session.DisposeAsync(); if(kernel is DelayedKernel delayed)delayed.Release.TrySetResult(); await closing; leaks.AssertZero(("Assets.Count",Assets.Count)); }
     }
     private sealed class DelayedKernel:IGeometryKernel,IExactTopologyResolver,IDatumGeometryResolver
     {

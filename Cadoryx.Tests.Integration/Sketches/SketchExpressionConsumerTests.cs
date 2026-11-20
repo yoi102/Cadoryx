@@ -48,7 +48,7 @@ public sealed class SketchExpressionConsumerTests
     [Theory][MemberData(nameof(Paths))]
     public async Task EveryFiniteExpressionFamilyResolvesByTypedIdAndPreservesIndependentNativeValues(int kind,bool reverse,bool edgeReverse)
     {
-        var(initial,part)=SketchCommandTests.Document();var(s,id)=await Source(part,kind,reverse,true);var doc=initial with{Sketches=initial.Sketches.Add(s.Id,s)};
+        var(initial,part)=TestDocuments.SinglePart();var(s,id)=await Source(part,kind,reverse,true);var doc=initial with{Sketches=initial.Sketches.Add(s.Id,s)};
         var reference=new SketchPathReference(s.Id,s.Revision,[new(id,edgeReverse)]);var path=reference.Resolve(doc,part);var c=Assert.Single(path.Curves);
         var original=s.ExpressionCurves.Single(c=>c.Id==id).Geometry;var expected=edgeReverse?original.Reverse():original;
         Assert.True(expected.SameValues(c.Expression!));Assert.Equal(reference,path.Source);Assert.Equal(s.Plane,path.Placement);
@@ -62,7 +62,7 @@ public sealed class SketchExpressionConsumerTests
     [Theory][InlineData("missing")][InlineData("construction")][InlineData("unsolved")][InlineData("revision")][InlineData("owner")][InlineData("duplicate")][InlineData("order")]
     public async Task ExpressionPathGuardsRejectBrokenIntentBeforeReturningAnyChain(string mutation)
     {
-        var(initial,part)=SketchCommandTests.Document();var(s,id)=await Source(part,3,false,true);var reference=new SketchPathReference(s.Id,s.Revision,[new(id)]);
+        var(initial,part)=TestDocuments.SinglePart();var(s,id)=await Source(part,3,false,true);var reference=new SketchPathReference(s.Id,s.Revision,[new(id)]);
         if(mutation=="missing")s=s with{ExpressionCurves=[]};
         if(mutation=="construction")s=s with{ExpressionCurves=[s.ExpressionCurves.Single() with{IsConstruction=true}]};
         if(mutation=="unsolved")
@@ -163,7 +163,7 @@ public sealed class SketchExpressionConsumerTests
     }
     [Fact] public async Task AStandaloneLineExpressionStaysAPathAndDoesNotAdvertiseAZeroAreaChordProfile()
     {
-        var(initial,part)=SketchCommandTests.Document();var(s,id)=await Source(part,0,false);Assert.DoesNotContain(SketchMixedLoops.Find(s),l=>l.SequenceEqual(new[]{id}));
+        var(initial,part)=TestDocuments.SinglePart();var(s,id)=await Source(part,0,false);Assert.DoesNotContain(SketchMixedLoops.Find(s),l=>l.SequenceEqual(new[]{id}));
         var path=new SketchPathReference(s.Id,s.Revision,[new(id)]).Resolve(initial with{Sketches=initial.Sketches.Add(s.Id,s)},part);Assert.NotNull(path.Curves[0].Expression);
     }
     [Theory][InlineData(false)][InlineData(true)]
@@ -287,8 +287,9 @@ public sealed class SketchExpressionConsumerTests
     private sealed class Fixture:IAsyncDisposable
     {
         public MemoryAssetStore Assets {get;}=new();public OcctGeometryKernel Kernel {get;}=new();public CadDocumentSession Session {get;}public CadDocumentViewModel Document {get;}public DefinitionId Part {get;}
-        public Fixture(){var(initial,part)=SketchCommandTests.Document();Part=part;Session=new(initial,Assets,Kernel,new InlineSessionDispatcher());Document=new(Session,Kernel,new CadMessageLog());}
+        public Fixture(){var(initial,part)=TestDocuments.SinglePart();Part=part;Session=new(initial,Assets,Kernel,new InlineSessionDispatcher());Document=new(Session,Kernel,new CadMessageLog());}
         public Task Store(CadSketch sketch)=>Session.ExecuteAsync(new UpsertSketchCommand(sketch,new ManagedSketchConstraintSolver()));
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 }

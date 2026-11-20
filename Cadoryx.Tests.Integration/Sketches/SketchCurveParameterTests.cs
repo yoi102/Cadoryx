@@ -16,7 +16,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -29,7 +28,7 @@ public sealed class SketchCurveParameterTests
 
     [Fact] public void TargetsAreExplicitUniqueAndCarryAuthoredUnits()
     {
-        var(initial,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Definitions",RigidTransform3d.Identity));
+        var(initial,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Definitions",RigidTransform3d.Identity));
         d.AddEllipse(new(new(20,0),new(5,0),new(0,2),0,Math.PI));d.AddFreeform(SketchExactEndpointTests.Geometry(1));d.AddFreeform(SketchExactEndpointTests.Geometry(2));
         var doc=initial with{Sketches=initial.Sketches.Add(d.Value.Id,d.Value)};
         var targets=ParameterTargets.All(doc).Where(t=>t.Kind==ParameterTargetKind.ExactSketchCurve).ToArray();
@@ -45,7 +44,7 @@ public sealed class SketchCurveParameterTests
     [InlineData("absent-index")][InlineData("extra-index")][InlineData("structural")][InlineData("foreign-kind")]
     public void ForgedCurveIdentitiesAndTableFieldsAreRejected(string kind)
     {
-        var(initial,part)=SketchCommandTests.Document();var(d,id,_)=SketchExactEndpointTests.Loop(part,2,false);
+        var(initial,part)=TestDocuments.SinglePart();var(d,id,_)=SketchExactEndpointTests.Loop(part,2,false);
         var doc=initial with{Sketches=initial.Sketches.Add(d.Value.Id,d.Value)};var t=ParameterTarget.SketchCurve(d.Value.Id,id,"PoleX",1);
         t=kind switch
         {
@@ -58,7 +57,7 @@ public sealed class SketchCurveParameterTests
     [Theory][InlineData(0)][InlineData(1)][InlineData(2)]
     public async Task NamedDefinitionsUpdateExactEndpointsSolidDrawingUndoAndStorageTogether(int kind)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var(d,id,ids)=SketchExactEndpointTests.Loop(part,kind,false);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));
@@ -89,7 +88,7 @@ public sealed class SketchCurveParameterTests
     }
     [Fact] public async Task AllIntervalAndKnotFieldsAreStagedBeforeValidatingTheWholeCurve()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Translated parameter domain",RigidTransform3d.Identity));d.AddFreeform(SketchExactEndpointTests.Geometry(2));
@@ -108,7 +107,7 @@ public sealed class SketchCurveParameterTests
     }
     [Fact] public async Task ProjectionDefinitionsMustBeDetachedBeforeTheyCanBecomeParameterTargets()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var d=new SketchDraft(CadSketch.Create(part,"Source",RigidTransform3d.Identity));d.AddFreeform(SketchExactEndpointTests.Geometry(1));
@@ -127,12 +126,12 @@ public sealed class SketchCurveParameterTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task ExactTargetsCannotMasqueradeAsLegacyParameterSections(bool reference)
     {
-        using var files=new TestFiles();var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var(d,id,_)=SketchExactEndpointTests.Loop(part,0,false);
+        using var files=new TestFiles();var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var(d,id,_)=SketchExactEndpointTests.Loop(part,0,false);
         var t=ParameterTarget.SketchCurve(d.Value.Id,id,"CosineX");var p=reference?new CadParameter(Guid.NewGuid(),"read_axis",ParameterDimension.Length,"",t):Number("axis",5);
         var doc=initial with{Sketches=initial.Sketches.Add(d.Value.Id,d.Value),Parameters=new([p],reference?[]:[Drive(p,t)])};
         var storage=new CadDocumentStorage();string path=files.PathFor("parameters.cadoryx");await storage.SaveAsync(doc,assets,path);
         using(var loaded=await storage.LoadAsync(path,assets))loaded.Snapshot.Validate();
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="parameters"?s with{SchemaVersion=1}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="parameters"?s with{SchemaVersion=1}:s).ToImmutableArray()});
         var error=await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Contains("legacy parameter schema",error.ToString());Assert.Equal(0,assets.Count);
     }
     [Fact] public async Task ExistingParameterSectionsMigrateWithoutInventingCurveTargets()
@@ -141,13 +140,13 @@ public sealed class SketchCurveParameterTests
         var doc=DocumentSnapshot.Create("Old parameters") with{Parameters=new([Number("length",5)],[])};await storage.SaveAsync(doc,assets,path);
         // The legacy document predates this required section; remove its newly written empty table.
         SketchExpressionSectionTests.Rewrite(path,"sketch-expressions",_=>null);
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="parameters"?s with{SchemaVersion=1}:s.Kind=="document"?s with{SchemaVersion=37}:s).ToImmutableArray(),
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="parameters"?s with{SchemaVersion=1}:s.Kind=="document"?s with{SchemaVersion=37}:s).ToImmutableArray(),
             RequiredCapabilities=m.RequiredCapabilities.Remove("cadoryx.exact-sketch-expressions.1")});
         using var loaded=await storage.LoadAsync(path,assets);Assert.Equal(5,ParameterGraph.Evaluate(loaded.Snapshot).Values.Single().Value);loaded.Snapshot.Validate();
     }
     [Fact] public async Task ParameterEditorOffersCurveTargetsAndKeepsPreviewCancelable()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var(d,id,_)=SketchExactEndpointTests.Loop(part,0,false);
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
         try
@@ -162,7 +161,7 @@ public sealed class SketchCurveParameterTests
     }
     [Fact] public async Task SeveralEllipseAxisFieldsCanCrossAnInvalidIntermediateDefinitionAtomically()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var(d,id,_)=SketchExactEndpointTests.Loop(part,0,false);
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var s=session.Snapshot.Sketches[d.Value.Id];
         var fields=new[]{("CosineX",0d),("SineY",0d),("CosineY",5d),("SineX",2d)};
@@ -172,7 +171,7 @@ public sealed class SketchCurveParameterTests
     }
     [Fact] public async Task AngularIntervalsAndRationalWeightsUseTheirOwnDimensionsAndRejectInvalidValues()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Units",RigidTransform3d.Identity));
         d.AddEllipse(new(new(20,0),new(5,0),new(0,2),0,Math.PI));d.AddFreeform(SketchExactEndpointTests.Geometry(1));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var s=session.Snapshot.Sketches[d.Value.Id];
@@ -187,7 +186,7 @@ public sealed class SketchCurveParameterTests
     [Theory][InlineData(false)][InlineData(true)]
     public async Task RetainedTargetsRejectStructuralCurveChangesEvenWhenTheIndexedValueMatches(bool reference)
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Indexed table",RigidTransform3d.Identity));d.AddFreeform(SketchExactEndpointTests.Geometry(1));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var s=session.Snapshot.Sketches[d.Value.Id];var id=s.Freeforms.Single().Id;
         var t=ParameterTarget.SketchCurve(s.Id,id,"PoleX",0);var p=reference?new CadParameter(Guid.NewGuid(),"first_x",ParameterDimension.Length,"",t):Number("first_x",10);
@@ -198,7 +197,7 @@ public sealed class SketchCurveParameterTests
     }
     [Fact] public async Task SolverCannotAlterTheExactDefinitionDuringParameterRecompute()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=new SketchDraft(CadSketch.Create(part,"Intent",RigidTransform3d.Identity));d.AddFreeform(SketchExactEndpointTests.Geometry(1));
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var s=session.Snapshot.Sketches[d.Value.Id];var p=Number("y",7);var before=session.Snapshot;
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new SetParametersCommand(new([p],[Drive(p,ParameterTarget.SketchCurve(s.Id,s.Freeforms.Single().Id,"PoleY",1))]),new ForgedCurveSolver())));Assert.Same(before,session.Snapshot);
@@ -214,7 +213,7 @@ public sealed class SketchCurveParameterTests
     }
     [Fact] public async Task NativeProjectionTargetsRemainProtectedUntilExplicitDetach()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             using(var shape=SketchFreeformProjectionTests.NativeSource(0))using(var stored=OcctGeometryBridge.StoreShape(shape,assets))
@@ -231,7 +230,7 @@ public sealed class SketchCurveParameterTests
     }
     [Fact] public async Task DownstreamNativeFailureAndCanceledCurveEditsLeaveTheWholeDocumentUnchanged()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new SketchAssociationTests.InspectingKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new SketchAssociationTests.InspectingKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var(d,id,ids)=SketchExactEndpointTests.Loop(part,0,false);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));var s=session.Snapshot.Sketches[d.Value.Id];
@@ -250,7 +249,7 @@ public sealed partial class IndependentAuthoringGraphTests
 {
     [Fact] public async Task IndependentExactCurveDriversRemapSketchIdentityAndCanDetachIndividually()
     {
-        var(initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         await using(var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher()))
         {
             var(d,id,ids)=SketchExactEndpointTests.Loop(part,0,false);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,new ManagedSketchConstraintSolver()));

@@ -14,7 +14,6 @@ using Cadoryx.Db.History;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Features;
 
@@ -30,13 +29,13 @@ public sealed class LocalFeatureStorageTests
             await session.ExecuteAsync(new LocalFeatureCommand(TopologyReference.Box(session.Snapshot,box.Id,BoxBoundary.XMin,BoxBoundary.YMin),LocalFeatureOperation.Fillet,1));
             var local=session.Snapshot.Features.Values.Single(f=>f.Recipe is LocalFeatureRecipe);
             var path=files.PathFor("v7-local.cadoryx");await session.SaveAsync(storage,path);
-            FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+            CadoryxArchive.RewriteSection(path,"features",bytes=>
             {
                 var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
                 return MessagePackSerializer.Serialize(data with{Features=data.Features.Select(f=>f.Recipe.Kind=="local-box-edge"
                     ?f with{Recipe=f.Recipe with{Numbers=f.Recipe.Numbers.Take(7).ToArray()}}:f).ToArray()});
             });
-            FormatEvolutionTests.RewriteManifest(path,m=>m with{ApplicationVersion="0.4.13",
+            CadoryxArchive.RewriteManifest(path,m=>m with{ApplicationVersion="0.4.13",
                 Sections=[..m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=7}:s)],
                 RequiredCapabilities=[..m.RequiredCapabilities.Where(c=>c is not ("cadoryx.local-multi-edge.1" or "cadoryx.local-variable-radius.1"))]});
             using var loaded=await storage.LoadAsync(path,assets);
@@ -58,7 +57,7 @@ public sealed class LocalFeatureStorageTests
             var box=session.Snapshot.Features.Values.Single();
             await session.ExecuteAsync(new LocalFeatureCommand(TopologyReference.Box(session.Snapshot,box.Id,BoxBoundary.XMin,BoxBoundary.YMin),LocalFeatureOperation.Fillet,1));
             var path=files.PathFor("corrupt-multi.cadoryx");await session.SaveAsync(storage,path);var count=assets.Count;
-            FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+            CadoryxArchive.RewriteSection(path,"features",bytes=>
             {
                 var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
                 return MessagePackSerializer.Serialize(data with{Features=data.Features.Select(f=>
@@ -82,7 +81,7 @@ public sealed class LocalFeatureStorageTests
             await session.ExecuteAsync(new LocalFeatureCommand(TopologyReference.Box(session.Snapshot,box.Id,BoxBoundary.YMin,BoxBoundary.ZMax),LocalFeatureOperation.Chamfer,2,3));
             var local=session.Snapshot.Features.Values.Single(f=>f.Recipe is LocalFeatureRecipe);
             var current=files.PathFor("two-distances.cadoryx");await session.SaveAsync(storage,current);
-            var manifest=FormatEvolutionTests.Manifest(current);
+            var manifest=CadoryxArchive.Manifest(current);
             Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["features"].Version,manifest.Sections.Single(s=>s.Kind=="features").SchemaVersion);
             Assert.Contains("cadoryx.local-chamfer-two-distances.1",manifest.RequiredCapabilities);
             using(var loaded=await storage.LoadAsync(current,assets))
@@ -93,13 +92,13 @@ public sealed class LocalFeatureStorageTests
             await session.ExecuteAsync(new RecomputeCommand(local.Id,((LocalFeatureRecipe)local.Recipe) with{SecondDistance=null}));
             var symmetric=session.Snapshot.Features[local.Id];
             var legacy=files.PathFor("six-number.cadoryx");await session.SaveAsync(storage,legacy);
-            FormatEvolutionTests.RewriteSection(legacy,"features",bytes=>
+            CadoryxArchive.RewriteSection(legacy,"features",bytes=>
             {
                 var features=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
                 return MessagePackSerializer.Serialize(features with{Features=features.Features.Select(f=>
                     f.Recipe.Kind=="local-box-edge"?f with{Recipe=f.Recipe with{Numbers=f.Recipe.Numbers.Take(6).ToArray()}}:f).ToArray()});
             });
-            FormatEvolutionTests.RewriteManifest(legacy,m=>m with
+            CadoryxArchive.RewriteManifest(legacy,m=>m with
             {
                 ApplicationVersion="0.4.12",
                 Sections=[..m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=6}:s)],
@@ -126,7 +125,7 @@ public sealed class LocalFeatureStorageTests
             var box=session.Snapshot.Features.Values.Single();
             await session.ExecuteAsync(new LocalFeatureCommand(TopologyReference.Box(session.Snapshot,box.Id,BoxBoundary.YMin,BoxBoundary.ZMax),LocalFeatureOperation.Chamfer,2,3));
             var path=files.PathFor("bad-chamfer.cadoryx");await session.SaveAsync(storage,path);int count=assets.Count;
-            FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+            CadoryxArchive.RewriteSection(path,"features",bytes=>
             {
                 var features=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
                 return MessagePackSerializer.Serialize(features with{Features=features.Features.Select(f=>
@@ -149,7 +148,7 @@ public sealed class LocalFeatureStorageTests
             var box=session.Snapshot.Features.Values.Single();
             await session.ExecuteAsync(new LocalFeatureCommand(TopologyReference.Box(session.Snapshot,box.Id,BoxBoundary.YMin,BoxBoundary.ZMax),LocalFeatureOperation.Chamfer,2,3));
             var path=files.PathFor("short-current.cadoryx");await session.SaveAsync(storage,path);int count=assets.Count;
-            FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+            CadoryxArchive.RewriteSection(path,"features",bytes=>
             {
                 var features=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);
                 return MessagePackSerializer.Serialize(features with{Features=features.Features.Select(f=>
@@ -167,8 +166,8 @@ public sealed class LocalFeatureStorageTests
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Box"));var f=session.Snapshot.Features.Values.Single();
         await session.ExecuteAsync(new LocalFeatureCommand(TopologyReference.Box(session.Snapshot,f.Id,BoxBoundary.YMin,BoxBoundary.ZMax),LocalFeatureOperation.Fillet,2));
         string path=files.PathFor("bad.cadoryx");await storage.SaveAsync(session.Snapshot,assets,path);int count=assets.Count;
-        if(mutation=="old-schema")FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=4}:s).ToImmutableArray()});
-        else FormatEvolutionTests.RewriteSection(path,"features",bytes=>
+        if(mutation=="old-schema")CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="features"?s with{SchemaVersion=4}:s).ToImmutableArray()});
+        else CadoryxArchive.RewriteSection(path,"features",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackFeaturesV3>(bytes);var local=data.Features.Single(f=>f.Recipe.Kind=="local-box-edge");var r=local.Recipe;var n=r.Numbers.ToArray();
             if(mutation=="fraction")n[4]=1.5;if(mutation=="same-axis")n[5]=3;if(mutation=="box-cache")n[0]+=1;

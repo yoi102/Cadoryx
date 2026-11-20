@@ -68,7 +68,7 @@ public sealed class SketchCornerEditingTests
     [Theory] [InlineData(false)] [InlineData(true)]
     public async Task ExplicitCornerConversionRebuildsExtrusionAndRevolutionWithoutGuessing(bool revolve)
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=Rectangle(part);
         await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));var s=session.Snapshot.Sketches[d.Value.Id];var source=SketchProfileReference.Create(s,s.Lines.Select(l=>l.Id));
         GeometryRecipe recipe=revolve?new RevolveRecipe(new([]),Math.Tau,s.Plane):new ExtrudeRecipe(new([]),5,s.Plane);
@@ -85,7 +85,7 @@ public sealed class SketchCornerEditingTests
     }
     [Fact] public async Task CornerProfileConversionRequiresEveryAffectedFeatureAndRejectsForgedOrStaleCorrespondence()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
         var s=session.Snapshot.Sketches[d.Value.Id];var source=SketchProfileReference.Create(s,s.Lines.Select(l=>l.Id));var recipe=source.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),5,s.Plane));
         await session.ExecuteAsync(new AddBodyCommand(recipe,"One",part,sketchSource:source));await session.ExecuteAsync(new AddBodyCommand(recipe,"Two",part,sketchSource:source));var before=session.Snapshot;
@@ -99,7 +99,7 @@ public sealed class SketchCornerEditingTests
     }
     [Fact] public async Task TwoFilletsTwoChamfersEqualRadiusAndAssociatedDrawingFormOneAtomicSample()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
         var original=session.Snapshot.Sketches[d.Value.Id];var source=SketchProfileReference.Create(original,original.Lines.Select(l=>l.Id));
         await session.ExecuteAsync(new AddBodyCommand(source.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),5,original.Plane)),"Mixed corners",part,sketchSource:source));
@@ -130,7 +130,7 @@ public sealed class SketchCornerEditingTests
     }
     [Fact] public async Task EditorExplicitCheckboxPreviewCancelConfirmAndRadiusEditRecomputeNativeVolume()
     {
-        var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var d=Rectangle(part);await session.ExecuteAsync(new UpsertSketchCommand(d.Value,solver));
         var s=session.Snapshot.Sketches[d.Value.Id];var source=SketchProfileReference.Create(s,s.Lines.Select(l=>l.Id));await session.ExecuteAsync(new AddBodyCommand(source.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),5,s.Plane)),"Linked",part,sketchSource:source));
         var sheet=TechnicalDrawingSheet.A4Landscape("Associated");var viewId=Guid.NewGuid();await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));

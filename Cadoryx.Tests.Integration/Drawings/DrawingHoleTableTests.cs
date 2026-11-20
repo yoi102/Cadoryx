@@ -25,7 +25,6 @@ using Cadoryx.IO.Sections;
 using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeOcct.Features;
 using Cadoryx.NativeOcct.Topology;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Drawings;
 
@@ -69,7 +68,8 @@ public sealed partial class DrawingHoleTableTests
             evidence.Source.DefinitionId,RigidTransform3d.Translate(0,0,15),new(25,90))
             {Rows=[new(Guid.NewGuid(),1,evidence,new(0,0))]};
         internal DrawingHoleTable Current=>Session.Snapshot.DrawingSheets[Sheet].HoleTables.Single();
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
     [Theory][InlineData(HoleHead.Plain,false)][InlineData(HoleHead.Plain,true)]
     [InlineData(HoleHead.Counterbore,false)][InlineData(HoleHead.Counterbore,true)]
@@ -184,9 +184,9 @@ public sealed partial class DrawingHoleTableTests
     [Fact] public async Task LegacyV7HasNoHoleTablesAndRejectsEvenNewEmptyArray()
     {
         await using var f=new Fixture();await f.Init();using var files=new TestFiles();var path=files.PathFor("legacy.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(holeResolver:f.Kernel),path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=7}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="drawings"?s with{SchemaVersion=7}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage(holeResolver:f.Kernel).LoadAsync(path,f.Assets));
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);return MessagePackSerializer.Serialize(book with{Sheets=book.Sheets.Select(s=>s with{HoleTables=null}).ToArray()});});
         using var loaded=await new CadDocumentStorage(holeResolver:f.Kernel).LoadAsync(path,f.Assets);Assert.Empty(loaded.Snapshot.DrawingSheets[f.Sheet].HoleTables);
     }
@@ -235,7 +235,7 @@ public sealed partial class DrawingHoleTableTests
     {
         await using var f=new Fixture();await f.Init();await f.Session.ExecuteAsync(DrawingHoleTableCommands.Put(f.Sheet,f.Table(await f.Evidence())));
         using var files=new TestFiles();var path=files.PathFor("broken.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(holeResolver:f.Kernel),path);
-        FormatEvolutionTests.RewriteSection(path,"drawings",bytes=>
+        CadoryxArchive.RewriteSection(path,"drawings",bytes=>
         {
             var book=MessagePackSerializer.Deserialize<PackDrawingBook>(bytes);var s=book.Sheets[0];var table=s.HoleTables![0];var row=table.Rows[0];
             return MessagePackSerializer.Serialize(book with{Sheets=[s with{HoleTables=kind switch

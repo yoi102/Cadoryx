@@ -138,7 +138,8 @@ public sealed class DrawingLegacyViewPathFeedbackTests
             Assert.Same(before, Session.Snapshot); Assert.False(Session.CanUndo); Assert.False(Session.CanRedo);
             Assert.Equal(0, Assets.Count); Assert.Equal(0, Assets.SizeBytes); Assert.Equal(0, Kernel.Calls);
         }
-        public async ValueTask DisposeAsync() { Document.Detach(); await Session.DisposeAsync(); Assert.Equal(0, Assets.Count); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync() { leaks.BeginDispose(); Document.Detach(); await Session.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count)); }
     }
 
     private sealed class NoGeometryKernel : IGeometryKernel

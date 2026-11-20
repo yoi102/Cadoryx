@@ -14,7 +14,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -71,7 +70,7 @@ public sealed class SketchBasicRelationTests
     }
     [Fact] public async Task BasicRelationsDriveAssociatedTrianglePreviewRecomputeUndoAndReopen()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Driven triangle",RigidTransform3d.Identity));d.AddLine(new(0,-5),new(0,5),construction:true);var axis=d.Value.Lines[0];
         d.AddPoint(new(-3,2));d.AddPoint(new(3,2));d.AddPoint(new(0,8));d.AddPoint(new(0,3));
@@ -102,7 +101,7 @@ public sealed class SketchBasicRelationTests
     }
     [Fact] public async Task EditorAcceptsUnorderedTypedSelectionsAndPersistenceRejectsMasqueradedOldConstraints()
     {
-        using var files=new TestFiles();var (initial,part)=SketchCommandTests.Document();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
+        using var files=new TestFiles();var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var solver=new ManagedSketchConstraintSolver();
         await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
         var d=new SketchDraft(CadSketch.Create(part,"Relations",RigidTransform3d.Identity));d.AddLine(new(0,-5),new(0,5));
         d.AddPoint(new(-3,2));d.AddPoint(new(3,2));d.AddPoint(new(0,1));var axis=d.Value.Lines[0];var a=d.Value.Points[^3].Id;var b=d.Value.Points[^2].Id;var midpoint=d.Value.Points[^1].Id;
@@ -123,10 +122,10 @@ public sealed class SketchBasicRelationTests
             Assert.Equal(after.Sketches[d.Value.Id].Constraints.ToArray(),loaded.Snapshot.Sketches[d.Value.Id].Constraints.ToArray());
             Assert.Equal(0,P(loaded.Snapshot.Sketches[d.Value.Id],midpoint).Y,6);
         }
-        SketchLegacyPointFixture.Prepare(path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=7}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=7}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));
         var legacy=files.PathFor("legacy7.cadoryx");await storage.SaveAsync(before,assets,legacy);
-        SketchLegacyPointFixture.Prepare(legacy);FormatEvolutionTests.RewriteManifest(legacy,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=7}:s).ToImmutableArray()});
+        SketchLegacyPointFixture.Prepare(legacy);CadoryxArchive.RewriteManifest(legacy,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="sketches"?s with{SchemaVersion=7}:s).ToImmutableArray()});
         using var migrated=await storage.LoadAsync(legacy,assets);SketchLegacyPointFixture.SamePoints(before.Sketches[d.Value.Id],migrated.Snapshot.Sketches[d.Value.Id]);
     }
 }

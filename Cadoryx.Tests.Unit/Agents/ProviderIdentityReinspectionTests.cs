@@ -182,8 +182,9 @@ public sealed class ProviderIdentityReinspectionTests
         internal async Task<JsonObject> Drawing(string text, CancellationToken token = default) =>
             JsonNode.Parse(await CadAgentDrawingTools.ExecuteAsync(new("drawing", "cad_drawing", text), Active, token))!.AsObject();
         internal void NoReadsOrGeometry() { Assert.Equal(0, Storage.Reads); Assert.Equal(0, Kernel.Calls); Assert.Equal(0, Assets.Count); }
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
         public async ValueTask DisposeAsync()
-        { foreach (var document in Documents) document.Detach(); await Workspace.DisposeAsync(); Assert.Equal(0, Assets.Count); Files.Dispose(); }
+        { leaks.BeginDispose(); foreach (var document in Documents) document.Detach(); await Workspace.DisposeAsync(); leaks.AssertZero(("Assets.Count",Assets.Count)); Files.Dispose(); }
     }
 
     private sealed class CountingStorage : IDocumentStorage

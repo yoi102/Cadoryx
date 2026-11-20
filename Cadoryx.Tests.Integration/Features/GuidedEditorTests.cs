@@ -13,7 +13,6 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
-using Cadoryx.Tests.Sketches;
 
 namespace Cadoryx.Tests.Features;
 
@@ -120,9 +119,10 @@ public sealed class GuidedEditorTests
     {
         public MemoryAssetStore Assets {get;}=new();public IGeometryKernel Kernel {get;}public CadDocumentSession Session {get;}public CadDocumentViewModel Document {get;}public DefinitionId Part {get;}
         public Fixture(IGeometryKernel? kernel=null)
-        {var(initial,part)=SketchCommandTests.Document();Part=part;Kernel=kernel??new OcctGeometryKernel();Session=new(initial,Assets,Kernel,new InlineSessionDispatcher());Document=new(Session,Kernel,new CadMessageLog());}
+        {var(initial,part)=TestDocuments.SinglePart();Part=part;Kernel=kernel??new OcctGeometryKernel();Session=new(initial,Assets,Kernel,new InlineSessionDispatcher());Document=new(Session,Kernel,new CadMessageLog());}
         public Task Store(CadSketch sketch)=>Session.ExecuteAsync(new UpsertSketchCommand(sketch,new ManagedSketchConstraintSolver()));
-        public async ValueTask DisposeAsync(){Document.Detach();await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();Document.Detach();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
     private sealed class GatedKernel:IGeometryKernel
     {

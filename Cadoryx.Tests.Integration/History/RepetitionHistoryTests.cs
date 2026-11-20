@@ -18,7 +18,6 @@ using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Tests.Sketches;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -55,7 +54,8 @@ public sealed class RepetitionHistoryTests
             int slot=index??map.Topology.First(t=>t.Kind==(kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)).Selection.Index;
             return new(Session.Snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,slot,kind,OcctGeometryKernel.HistoryAdapterVersion);
         }
-        public async ValueTask DisposeAsync(){await Session.DisposeAsync();Assert.Equal(0,Assets.Count);}
+        private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
+        public async ValueTask DisposeAsync(){leaks.BeginDispose();await Session.DisposeAsync();leaks.AssertZero(("Assets.Count",Assets.Count));}
     }
 
     [Theory][InlineData(false,RepetitionKind.Linear)][InlineData(true,RepetitionKind.Linear)]
@@ -92,7 +92,7 @@ public sealed class RepetitionHistoryTests
         Assert.Equal(TopologyHistoryReduction.ResolveCopy(history,recipe.CopyIds[1],selected.FullTopologyIndex,selected.Kind).Target,resolved.Target);
         using(var hold=f.Assets.Acquire(source.Result.AssetId))Assert.Equal(bytes,hold.Content.ToArray());
         string path=files.PathFor("copies.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);
-        var manifest=FormatEvolutionTests.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
+        var manifest=CadoryxArchive.Manifest(path);Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["document"].Version,manifest.Sections.Single(s=>s.Kind=="document").SchemaVersion);
         Assert.Equal(4,manifest.Sections.Single(s=>s.Kind=="history").SchemaVersion);Assert.Contains("cadoryx.multicopy-history.1",manifest.RequiredCapabilities);
         using(var loaded=await new CadDocumentStorage().LoadAsync(path,f.Assets))
         {
@@ -171,7 +171,7 @@ public sealed class RepetitionHistoryTests
     {
         await using var f=new Fixture();await f.Init();await f.Repeat(f.Recipe());using var files=new TestFiles();string path=files.PathFor("smuggle.cadoryx");
         await f.Session.SaveAsync(new CadDocumentStorage(),path);int count=f.Assets.Count;
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="history"?s with{SchemaVersion=version}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="history"?s with{SchemaVersion=version}:s).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
     }
 
@@ -182,7 +182,7 @@ public sealed class RepetitionHistoryTests
         string path=files.PathFor("legacy.cadoryx");await new CadDocumentStorage().SaveAsync(old,f.Assets,path);
         // Emulate the actual legacy four-field point payload before declaring its document version.
         SketchLegacyPointFixture.Prepare(path);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=43}:s.Kind=="history"?s with{SchemaVersion=3}:s).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="document"?s with{SchemaVersion=43}:s.Kind=="history"?s with{SchemaVersion=3}:s).ToImmutableArray()});
         using(var loaded=await new CadDocumentStorage().LoadAsync(path,f.Assets))
         {Assert.Null(loaded.Snapshot.Features[feature.Id].TopologyHistory);Assert.Equal(recipe.CopyIds.ToArray(),Assert.IsType<RepetitionRecipe>(loaded.Snapshot.Features[feature.Id].Recipe).CopyIds.ToArray());}
         await f.Session.ExecuteAsync(new RecomputeCommand(f.Source.Id,new BoxRecipe(3,3,4,RigidTransform3d.Identity)));

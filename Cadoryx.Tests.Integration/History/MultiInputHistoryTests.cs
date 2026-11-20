@@ -14,7 +14,6 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.History;
 
@@ -98,7 +97,7 @@ public sealed class MultiInputHistoryTests
             using var loaded=await storage.LoadAsync(path,assets);var saved=loaded.Snapshot.Features[feature.Id].TopologyHistory!;
             Assert.Equal(recomputed.Features[feature.Id].TopologyHistory!.Entries.ToArray(),saved.Entries.ToArray());
             Assert.Equal(recomputed.Features[feature.Id].TopologyHistory!.AdditionalSources.ToArray(),saved.AdditionalSources.ToArray());
-            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["history"].Version,FormatEvolutionTests.Manifest(path).Sections.Single(s=>s.Kind=="history").SchemaVersion);
+            Assert.Equal(CadSectionMigrationRegistry.CurrentFormats["history"].Version,CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind=="history").SchemaVersion);
             var reference=TopologyReference.Box(loaded.Snapshot,source[0].Id,BoxBoundary.YMin);
             Assert.Equal(HistoryResolutionStatus.Unsupported,(await new OcctGeometryKernel().TraceAsync(loaded.Snapshot,reference,feature.Id,assets)).Status);
             kernel.EmitHistory=false;
@@ -144,8 +143,8 @@ public sealed class MultiInputHistoryTests
         await using var session=new CadDocumentSession(DocumentSnapshot.Create("Corrupt protocol"),assets,kernel,new InlineSessionDispatcher());
         var source=await Seed(session);await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,source.Select(s=>s.OutputBodyId)));
         string path=files.PathFor("bad.cadoryx");await session.SaveAsync(storage,path);int count=assets.Count;
-        if(mutation=="old-section")FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="history"?s with{SchemaVersion=1}:s).ToImmutableArray()});
-        else FormatEvolutionTests.RewriteSection(path,"history",bytes=>
+        if(mutation=="old-section")CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(s=>s.Kind=="history"?s with{SchemaVersion=1}:s).ToImmutableArray()});
+        else CadoryxArchive.RewriteSection(path,"history",bytes=>
         {
             var data=MessagePackSerializer.Deserialize<PackHistories>(bytes);var h=Assert.Single(data.Histories);var second=h.AdditionalSources![0];
             h=mutation switch

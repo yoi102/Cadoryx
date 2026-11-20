@@ -11,7 +11,6 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Sketches;
 using Cadoryx.IO.Sections;
-using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -20,7 +19,7 @@ public sealed class SketchRegionAuthorStorageTests
     private static readonly OcctGeometryKernel Kernel=new();
     private static (DocumentSnapshot Document,CadSketch Sketch) Rectangle(SketchRegionAuthorJoin join=SketchRegionAuthorJoin.Round,double distance=.25)
     {
-        var (doc,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Region author",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(8,4));
+        var (doc,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Region author",RigidTransform3d.Identity));d.AddRectangle(new(0,0),new(8,4));
         var created=SketchRegionOffsetAuthoring.Create(d.Value,[d.Value.Lines[0].Id],distance,join,Kernel);
         return(doc with{Sketches=doc.Sketches.Add(created.Sketch.Id,created.Sketch)},created.Sketch);
     }
@@ -48,7 +47,7 @@ public sealed class SketchRegionAuthorStorageTests
     [Fact] public async Task MainFileReplaysBeforeSaveAndOpenAndRequiresAnExplicitBackend()
     {
         using var files=new TestFiles();var(doc,s)=Rectangle();var assets=new MemoryAssetStore();var path=files.PathFor("region.cadoryx");var storage=new CadDocumentStorage(regionVerifier:Kernel);
-        await storage.SaveAsync(doc,assets,path);var manifest=FormatEvolutionTests.Manifest(path);
+        await storage.SaveAsync(doc,assets,path);var manifest=CadoryxArchive.Manifest(path);
         Assert.Equal("0.7.8",manifest.ApplicationVersion);Assert.Equal(60,manifest.Sections.Single(e=>e.Kind=="document").SchemaVersion);Assert.Equal(18,manifest.Sections.Length);
         Assert.Contains("cadoryx.associative-expression-regions.1",manifest.RequiredCapabilities);
         using(var loaded=await storage.LoadAsync(path,assets))Assert.Equal(SketchRegionSectionStorage.EncodeJson([s]),SketchRegionSectionStorage.EncodeJson(loaded.Snapshot.Sketches.Values));
@@ -61,17 +60,17 @@ public sealed class SketchRegionAuthorStorageTests
         using var files=new TestFiles();var(doc,s)=Rectangle();var assets=new MemoryAssetStore();var path=files.PathFor("v57.cadoryx");var storage=new CadDocumentStorage();
         s=s with{RegionOffsets=[]};doc=doc with{Sketches=doc.Sketches.SetItem(s.Id,s)};await storage.SaveAsync(doc,assets,path);
         var geometry=SketchExpressionSectionStorage.EncodeMessagePack([s]);
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(e=>e.Kind=="document"?e with{SchemaVersion=57}:e).ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(e=>e.Kind=="document"?e with{SchemaVersion=57}:e).ToImmutableArray()});
         using var loaded=await storage.LoadAsync(path,assets);Assert.Empty(loaded.Snapshot.Sketches[s.Id].RegionOffsets);
         Assert.Equal(geometry,SketchExpressionSectionStorage.EncodeMessagePack(loaded.Snapshot.Sketches.Values));Assert.Contains(loaded.Diagnostics,d=>d.Code=="IO.MIGRATED");
     }
     [Fact] public async Task NewGroupPayloadCannotMasqueradeAsAnOldDocumentAndCurrentCannotOmitTheRequiredTable()
     {
         using var files=new TestFiles();var(doc,_)=Rectangle();var assets=new MemoryAssetStore();var path=files.PathFor("new.cadoryx");var storage=new CadDocumentStorage(regionVerifier:Kernel);
-        await storage.SaveAsync(doc,assets,path);FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(e=>e.Kind=="document"?e with{SchemaVersion=57}:e).ToImmutableArray()});
+        await storage.SaveAsync(doc,assets,path);CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Select(e=>e.Kind=="document"?e with{SchemaVersion=57}:e).ToImmutableArray()});
         await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(0,assets.Count);
         await storage.SaveAsync(doc,assets,path);using(var zip=ZipFile.Open(path,ZipArchiveMode.Update))zip.GetEntry("sections/sketch-regions.msgpack")!.Delete();
-        FormatEvolutionTests.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(e=>e.Kind!="sketch-regions").ToImmutableArray()});
+        CadoryxArchive.RewriteManifest(path,m=>m with{Sections=m.Sections.Where(e=>e.Kind!="sketch-regions").ToImmutableArray()});
         await Assert.ThrowsAnyAsync<Exception>(()=>storage.LoadAsync(path,assets));Assert.Equal(0,assets.Count);
     }
     [Fact] public void AWholeGroupFrozenSnapshotCanRetainMissingSourceAuthorsWithoutInventingDependencies()
@@ -92,7 +91,7 @@ public sealed class SketchRegionAuthorStorageTests
     }
     [Fact] public void APrimitiveUsingItsOwnGroupOutputPointIsAnExplicitSourceCycle()
     {
-        var(doc,part)=SketchCommandTests.Document();var d=new SketchDraft(CadSketch.Create(part,"Circle group",RigidTransform3d.Identity));d.AddCircle(new(0,0),3);
+        var(doc,part)=TestDocuments.SinglePart();var d=new SketchDraft(CadSketch.Create(part,"Circle group",RigidTransform3d.Identity));d.AddCircle(new(0,0),3);
         var s=SketchRegionOffsetAuthoring.Create(d.Value,[d.Value.Circles[0].Id],.25,SketchRegionAuthorJoin.Miter,Kernel).Sketch;
         var g=s.RegionOffsets[0];var o=g.Loops[0].Outputs[0];var circle=s.Circles[0] with{Center=o.Endpoints.Start};s=s with{Circles=[circle]};
         var author=SketchExpressionEntities.Author(s,circle.Id);var geometry=author.Geometry.Offset(.25);
