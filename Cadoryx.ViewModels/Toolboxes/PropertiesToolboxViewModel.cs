@@ -44,7 +44,42 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         if(document is not null){document.Selection.Changed+=Refresh;document.SceneChanged+=Refresh;}
         Refresh(this,EventArgs.Empty);
     }
+    // Edits apply as they are made. Colour picks are coalesced so dragging in the picker is one undo step.
+    private static readonly TimeSpan ColorSettleDelay=TimeSpan.FromMilliseconds(300);
+    private bool refreshing;
+    private int editGeneration;
+    private readonly SemaphoreSlim applyGate=new(1,1);
+    /// <summary>The latest automatic apply; awaiting it waits until the panel's edits have reached the document.</summary>
+    public Task PendingApply {get;private set;}=Task.CompletedTask;
+    partial void OnObjectNameChanged(string value)=>QueueApply(TimeSpan.Zero);
+    partial void OnIsBodyVisibleChanged(bool value)=>QueueApply(TimeSpan.Zero);
+    partial void OnByLayerChanged(bool value)=>QueueApply(TimeSpan.Zero);
+    partial void OnSelectedMaterialChanged(MaterialId? value)=>QueueApply(TimeSpan.Zero);
+    partial void OnSelectedLayerChanged(LayerId? value)=>QueueApply(TimeSpan.Zero);
+    partial void OnArgbChanged(uint value)=>QueueApply(ColorSettleDelay);
+    private void QueueApply(TimeSpan delay)
+    {
+        if(refreshing||!HasSelection||target is not {} selection)return;
+        int generation=++editGeneration;
+        PendingApply=Run();
+        async Task Run()
+        {
+            if(delay>TimeSpan.Zero)
+            {
+                await Task.Delay(delay);
+                // A later edit applies every current value itself; a changed selection drops the stale edit.
+                if(generation!=editGeneration||!Equals(target,selection))return;
+            }
+            await ApplyAsync();
+        }
+    }
     private void Refresh(object? sender,EventArgs e)
+    {
+        refreshing=true;
+        try{RefreshCore();}
+        finally{refreshing=false;}
+    }
+    private void RefreshCore()
     {
         target=document?.Selection.Items.FirstOrDefault();Properties.Clear();Measurements.Clear();Materials.Clear();Layers.Clear();
         HasSelection=target is not null&&document is not null;
@@ -92,15 +127,30 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     {
         if(document is not {} doc||target is not {} selection)return;
         if(doc.IsClosingRequested)return;
-        string name=ObjectName;uint color=Argb;bool visible=IsBodyVisible,byLayer=ByLayer;var material=SelectedMaterial;var layer=SelectedLayer;
+        await applyGate.WaitAsync();
         try
         {
-            if(layer is null)throw new CadValidationException(Strings.SelectLayer);
-            var previous=doc.Session.Snapshot.Bodies[selection.BodyId].Appearance;
-            var appearance=previous.Argb==color&&previous.ByLayer==byLayer?previous:new CadAppearance(color,byLayer);
-            await doc.Session.ExecuteAsync(DocumentEdits.SetBodyProperties(selection.BodyId,name,appearance,visible,layer.Value,material));
+            if(!ReferenceEquals(document,doc)||!Equals(target,selection))return;
+            string name=ObjectName;uint color=Argb;bool visible=IsBodyVisible,byLayer=ByLayer;var material=SelectedMaterial;var layer=SelectedLayer;
+            try
+            {
+                if(!doc.Session.Snapshot.Bodies.TryGetValue(selection.BodyId,out var body))return;
+                if(layer is null)throw new CadValidationException(Strings.SelectLayer);
+                var previous=body.Appearance;
+                bool sameAppearance=previous.Argb==color&&previous.ByLayer==byLayer;
+                // Nothing changed (for example the values were just loaded): no command, no empty undo step.
+                if(sameAppearance&&body.Name==name&&body.IsVisible==visible&&body.LayerId==layer.Value&&body.MaterialId==material)return;
+                var appearance=sameAppearance?previous:new CadAppearance(color,byLayer);
+                await doc.Session.ExecuteAsync(DocumentEdits.SetBodyProperties(selection.BodyId,name,appearance,visible,layer.Value,material));
+            }
+            catch(Exception ex)
+            {
+                doc.Report(ex);
+                // Show the document's values again instead of leaving the rejected edit in the panel.
+                if(ReferenceEquals(document,doc))Refresh(this,EventArgs.Empty);
+            }
         }
-        catch(Exception ex){doc.Report(ex);}
+        finally{applyGate.Release();}
     }
     [RelayCommand] private void ClearMaterial()=>SelectedMaterial=null;
     [RelayCommand] private void EditFeature()

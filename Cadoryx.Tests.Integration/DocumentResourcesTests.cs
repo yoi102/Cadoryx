@@ -107,6 +107,32 @@ public sealed class DocumentResourcesTests
         await f.Session.UndoAsync();Assert.True(f.Session.Snapshot.Layers.ContainsKey(unused));
     }
 
+    [Fact] public async Task PropertyEditsApplyAsTheyAreMadeAndColourDraggingIsOneUndoStep()
+    {
+        await using var f=new Fixture();var body=await f.AddBox();
+        var properties=new PropertiesToolboxViewModel(new Icons());properties.Bind(f.Vm);
+        try
+        {
+            var item=f.Vm.Scene.Items.Single();var loaded=f.Session.Snapshot.StateId;
+            f.Vm.Selection.Replace([new(item.Path,item.BodyId,item.Geometry.Revision)]);await properties.PendingApply;
+            Assert.Equal(loaded,f.Session.Snapshot.StateId);
+            properties.ObjectName="Renamed";await properties.PendingApply;
+            Assert.Equal("Renamed",f.Session.Snapshot.Bodies[body.Id].Name);
+            var renamed=f.Session.Snapshot.StateId;
+            properties.Argb=0xFF102030;properties.Argb=0xFF405060;properties.Argb=0xFF708090;await properties.PendingApply;
+            Assert.Equal(0xFF708090u,f.Session.Snapshot.Bodies[body.Id].Appearance.Argb);
+            await f.Session.UndoAsync();
+            Assert.Equal(renamed,f.Session.Snapshot.StateId);
+            properties.IsBodyVisible=false;await properties.PendingApply;
+            Assert.False(f.Session.Snapshot.Bodies[body.Id].IsVisible);
+            var hidden=f.Session.Snapshot.StateId;
+            properties.SelectedLayer=null;await properties.PendingApply;
+            Assert.Equal(hidden,f.Session.Snapshot.StateId);
+            Assert.Equal(body.LayerId,properties.SelectedLayer);
+        }
+        finally{properties.Bind(null);}
+    }
+
     [Fact] public async Task PropertyReassignmentUpdatesRetainedMetadataAndClearingMaterialEnablesDeletion()
     {
         await using var f=new Fixture();var body=await f.AddBox();var material=new CadMaterial(MaterialId.New(),"Steel",7.85e-6);
@@ -117,7 +143,7 @@ public sealed class DocumentResourcesTests
         var properties=new PropertiesToolboxViewModel(new Icons());properties.Bind(f.Vm);
         var item=f.Vm.Scene.Items.Single();f.Vm.Selection.Replace([new(item.Path,item.BodyId,item.Geometry.Revision)]);
         Assert.Contains(properties.Properties,row=>row.Name==Cadoryx.Lang.Strings.Strings.MassKg);
-        properties.ClearMaterialCommand.Execute(null);await properties.ApplyCommand.ExecuteAsync(null);properties.Bind(null);
+        properties.ClearMaterialCommand.Execute(null);await properties.PendingApply;properties.Bind(null);
         Assert.Null(f.Session.Snapshot.Features[body.Producer.Value].OutputMetadata!.Material);
         await f.Session.ExecuteAsync(ResourceCommands.DeleteMaterial(material.Id));Assert.Empty(f.Session.Snapshot.Materials);
         await f.Session.UndoAsync();await f.Session.UndoAsync();Assert.Equal(saved.StateId,f.Session.Snapshot.StateId);
