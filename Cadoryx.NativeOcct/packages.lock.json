@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0": {
+    "net11.0": {
       "OCCT.Wrapper.Essentials": {
         "type": "Direct",
         "requested": "[8.0.1-preview.2, 8.0.1-preview.2]",

@@ -170,7 +170,8 @@ public class ExtrusionTests
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
         using(var result=await kernel.EvaluateAsync(new ExtrudeRecipe(Square,0,RigidTransform3d.Identity,
             new(side,Termination:ExtrusionTermination.Plane,LimitPlane:RigidTransform3d.Translate(0,0,side==ExtrusionSide.Negative?-8:8))),assets))
-        {Assert.Equal(32,result.Geometry.VolumeMm3,5);Assert.Equal(min,result.Geometry.Bounds.Min.Z,5);Assert.Equal(max,result.Geometry.Bounds.Max.Z,5);}
+        // Bounds carry ~5e-6 OCCT box noise; .NET 11 Math.Round(double,digits) rounds that away from zero, so compare by tolerance.
+        {Assert.Equal(32,result.Geometry.VolumeMm3,5);Assert.Equal(min,result.Geometry.Bounds.Min.Z,1e-5);Assert.Equal(max,result.Geometry.Bounds.Max.Z,1e-5);}
         Assert.Equal(0,assets.Count);
     }
 }

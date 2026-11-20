@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0-windows7.0": {
+    "net11.0-windows7.0": {
       "Antelcat.I18N.WPF": {
         "type": "Direct",
         "requested": "[2.0.0-preview-1, )",
@@ -33,8 +33,7 @@
         "contentHash": "PonIkOAFt1C0r1yeihHivjo5nxbuxRspkv05NtZxSe3wLz+qaoIvJ38SC/Yy6bmW6qyIb8TbnjiWo2DcEyKsfA==",
         "dependencies": {
           "Dirkster.AvalonDock.Core": "5.0.1-preview.127",
-          "Dirkster.AvalonDock.Mvvm": "5.0.1-preview.127",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.10"
+          "Dirkster.AvalonDock.Mvvm": "5.0.1-preview.127"
         }
       },
       "Dirkster.AvalonDock.Serializer.Json": {
@@ -86,19 +85,13 @@
         "type": "Direct",
         "requested": "[1.8.2, )",
         "resolved": "1.8.2",
-        "contentHash": "ZTQERiwXB0ev/3TWDsKmzXOkxQ1a0fwcTljghSRZQq2hLUJ16SNw/gcjEjvyeKOX90DPkbV2sSv86aGb+2ryxQ==",
-        "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "6.0.0"
-        }
+        "contentHash": "ZTQERiwXB0ev/3TWDsKmzXOkxQ1a0fwcTljghSRZQq2hLUJ16SNw/gcjEjvyeKOX90DPkbV2sSv86aGb+2ryxQ=="
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "Direct",
-        "requested": "[11.0.0-preview.7.26381.103, )",
-        "resolved": "11.0.0-preview.7.26381.103",
-        "contentHash": "IgS1YfEd2i0p/zY8ytcW1zaFR3ivC0M4Ce3JnpZoKpzK9MogNkHb9BZPqYtq0mDuCe2ouirh6058glgPxhwD8g==",
-        "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.0-preview.7.26381.103"
-        }
+        "requested": "[11.0.0, )",
+        "resolved": "11.0.0",
+        "contentHash": "KygQMITBDDPXw7+AAgdwQvVAaTXuDsc1iCAuvhO73ERxKX+d92cdbgZmpoYF7DIUq2hfs/yO2KD87uIreRy3MA=="
       },
       "WpfNotifications": {
         "type": "Direct",
@@ -180,19 +173,6 @@
         "resolved": "3.1.9",
         "contentHash": "/nMSlVz4p8BjlPbgxgBfE9kHyObHvmjczShWp2rGeKMH7oVEyPd0a3Fcd6yO3Xf36Jsf2ax/VvhV28Z7F5ibmQ=="
       },
-      "Microsoft.Extensions.DependencyInjection.Abstractions": {
-        "type": "Transitive",
-        "resolved": "11.0.0-preview.7.26381.103",
-        "contentHash": "PQNgwclRUW8bimfMe2AqQZjvs0cUGbY/Rut+q6Vq4ub61TwNjOmvhMULq7V6bnyhLmfpQrsZ76X5SlFH9omdSA=="
-      },
-      "Microsoft.Extensions.Logging.Abstractions": {
-        "type": "Transitive",
-        "resolved": "8.0.3",
-        "contentHash": "dL0QGToTxggRLMYY4ZYX5AMwBb+byQBd/5dMiZE07Nv73o6I5Are3C7eQTh7K2+A4ct0PVISSr7TZANbiNb2yQ==",
-        "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2"
-        }
-      },
       "Microsoft.NET.StringTools": {
         "type": "Transitive",
         "resolved": "17.11.4",
@@ -259,10 +239,7 @@
       "PDFsharp": {
         "type": "Transitive",
         "resolved": "6.2.4",
-        "contentHash": "GhTr9F1uOYXHCIEOB5PXIgqn5a8WLsJL2m0eewTA0IvY1j6N4HGXHKKmEyB90/N6vrjmYamf41V9zbmdW2HY3g==",
-        "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "8.0.3"
-        }
+        "contentHash": "GhTr9F1uOYXHCIEOB5PXIgqn5a8WLsJL2m0eewTA0IvY1j6N4HGXHKKmEyB90/N6vrjmYamf41V9zbmdW2HY3g=="
       },
       "cadoryx.agent": {
         "type": "Project",
@@ -375,8 +352,7 @@
           "Dirkster.AvalonDock.Core": "[5.0.1-preview.127, )",
           "Dirkster.AvalonDock.Mvvm": "[5.0.1-preview.127, )",
           "Dirkster.AvalonDock.Mvvm.CommunityToolkit": "[5.0.1-preview.127, )",
-          "MessagePipe": "[1.8.2, )",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "[11.0.0-preview.7.26381.103, )"
+          "MessagePipe": "[1.8.2, )"
         }
       },
       "cadoryx.viewmodels.services": {
@@ -386,7 +362,7 @@
         "type": "Project"
       }
     },
-    "net10.0-windows7.0/win-x64": {
+    "net11.0-windows7.0/win-x64": {
       "OCCT.Wrapper.DataExchange": {
         "type": "Transitive",
         "resolved": "8.0.1-preview.2",

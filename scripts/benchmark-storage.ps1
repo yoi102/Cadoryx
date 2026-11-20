@@ -7,7 +7,7 @@ dotnet restore (Join-Path $cadRoot 'tools/StorageBench/StorageBench.csproj') --l
 if ($LASTEXITCODE -ne 0) { throw 'Benchmark locked restore failed.' }
 dotnet build (Join-Path $cadRoot 'tools/StorageBench/StorageBench.csproj') -c Release --no-restore --nologo -v minimal
 if ($LASTEXITCODE -ne 0) { throw 'Benchmark build failed.' }
-$cadBenchmark=Join-Path $cadRoot 'tools/StorageBench/bin/Release/net10.0/StorageBench.dll'
+$cadBenchmark=Join-Path $cadRoot 'tools/StorageBench/bin/Release/net11.0/StorageBench.dll'
 foreach ($cadCase in @('shared-25000','brep-8000','opaque-128m')) {
     dotnet $cadBenchmark --case $cadCase $OutputDirectory
     if ($LASTEXITCODE -ne 0) { throw "Storage benchmark failed: $cadCase" }

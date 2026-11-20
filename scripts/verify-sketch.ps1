@@ -8,6 +8,6 @@ dotnet restore $cadProject --locked-mode --nologo -v minimal
 if($LASTEXITCODE -ne 0){throw 'Sketch consumer locked restore failed.'}
 dotnet build $cadProject -c Release --no-restore --nologo -v minimal
 if($LASTEXITCODE -ne 0){throw 'Sketch consumer build failed.'}
-dotnet (Join-Path $cadRoot 'tools/SketchProbe/bin/Release/net10.0/SketchProbe.dll') $cadDocument ([IO.Path]::GetFullPath($OutputPath))
+dotnet (Join-Path $cadRoot 'tools/SketchProbe/bin/Release/net11.0/SketchProbe.dll') $cadDocument ([IO.Path]::GetFullPath($OutputPath))
 if($LASTEXITCODE -ne 0){throw 'Sketch consumer failed.'}
 Write-Output "Sketch consumer evidence: $OutputPath"

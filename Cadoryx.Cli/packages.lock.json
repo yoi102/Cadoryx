@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0": {
+    "net11.0": {
       "Antelcat.I18N.SourceGenerators": {
         "type": "Transitive",
         "resolved": "2.0.0-preview-2",
@@ -184,7 +184,7 @@
         }
       }
     },
-    "net10.0/win-x64": {
+    "net11.0/win-x64": {
       "OCCT.Wrapper.DataExchange": {
         "type": "Transitive",
         "resolved": "8.0.1-preview.2",

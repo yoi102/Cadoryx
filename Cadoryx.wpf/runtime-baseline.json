@@ -1,7 +1,7 @@
 {
   "application": "Cadoryx",
   "documentWriterVersion": "0.7.8",
-  "framework": "net10.0-windows",
+  "framework": "net11.0-windows",
   "runtime": "win-x64",
   "occtWrapperPackage": "8.0.1-preview.2",
   "occtVersion": "8.0.1",
