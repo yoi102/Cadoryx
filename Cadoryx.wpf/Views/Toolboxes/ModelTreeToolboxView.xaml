@@ -70,8 +70,7 @@
    </StackPanel>
    </ScrollViewer>
   </Expander>
-  <TreeView x:Name="ModelTree" ItemsSource="{Binding Items}" SelectedItemChanged="OnSelectedItemChanged" BorderThickness="0"
-            ToolTip="{I18N {x:Static r:LangKeys.ModelTreeInstruction}}"
+  <TreeView x:Name="ModelTree" ItemsSource="{Binding Items}" SelectedItemChanged="OnSelectedItemChanged" KeyDown="OnTreeKeyDown" BorderThickness="0"
             AutomationProperties.AutomationId="ModelTree"
             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
             ScrollViewer.CanContentScroll="True">
@@ -123,6 +122,7 @@
      </Setter.Value>
     </Setter>
     <EventSetter Event="Selected" Handler="OnTreeItemSelected"/>
+    <EventSetter Event="MouseDoubleClick" Handler="OnTreeItemDoubleClick"/>
     <EventSetter Event="ContextMenuOpening" Handler="OnFeatureContextMenuOpening"/>
    </Style></TreeView.ItemContainerStyle>
    <TreeView.Resources>

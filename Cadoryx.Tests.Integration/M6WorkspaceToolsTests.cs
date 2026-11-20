@@ -1,5 +1,6 @@
 using Cadoryx.Commands;
 using Cadoryx.Db;
+using Cadoryx.Db.Features;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
@@ -109,6 +110,30 @@ public sealed class M6WorkspaceToolsTests
             await session.ExecuteAsync(new EditDocumentCommand("Rename",s=>s with{Name="Changed"}));
             Assert.Empty(tree.SearchResults);tree.SelectedSearchHit=hit;tree.LocateSearchResultCommand.Execute(null);Assert.Null(tree.SelectedSearchHit);
             Assert.Null(tree.Reveal(new(DocumentId.New(),hit.Path.Slots)));
+        }
+        finally{tree.Bind(null);vm.Detach();}
+    }
+
+    [Fact] public async Task SelectingAFeatureRowOnlySelectsItAndEditingIsExplicit()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Tree edit"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(2,3,4,RigidTransform3d.Identity),"Box"));
+        var feature=session.Snapshot.Features.Values.Single();
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        var tree=new ModelTreeToolboxViewModel(new Icons());
+        try
+        {
+            tree.Bind(vm);
+            static IEnumerable<ModelTreeItemViewModel> Expand(IEnumerable<ModelTreeItemViewModel> items)
+            {foreach(var item in items.ToArray()){item.IsExpanded=true;yield return item;foreach(var child in Expand(item.Children))yield return child;}}
+            var row=Expand(tree.Items).Single(item=>item.Feature==feature.Id);
+            tree.Select(row);
+            Assert.Null(vm.EditingFeature);
+            Assert.Equal(feature.PartId,vm.SelectedTargetPart);
+            Assert.True(tree.EditFeature(row));
+            Assert.Equal(feature.Id,vm.EditingFeature);
+            Assert.False(tree.EditFeature(tree.Items[0]));
         }
         finally{tree.Bind(null);vm.Detach();}
     }

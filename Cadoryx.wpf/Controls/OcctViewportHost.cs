@@ -10,6 +10,9 @@ namespace Cadoryx.wpf.Controls;
 public sealed record RadialPointerEventArgs(System.Windows.Point ScreenPoint, int Modifiers);
 
 /// <summary>Win32-only host. OCCT ownership and input translation live in Rendering.Occt.</summary>
+/// <summary>A key pressed in the native viewport: virtual key and modifiers (1 Shift, 2 Ctrl, 4 Alt).</summary>
+public readonly record struct ViewportShortcut(int Key,int Modifiers);
+
 public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
 {
     private static readonly WindowProc Proc=Process;
@@ -43,6 +46,7 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     {if(!radialActive)return;radialActive=false;RadialCancelled?.Invoke(this,EventArgs.Empty);}
     private RadialPointerEventArgs RadialPoint(int x,int y,int modifiers)
     {var point=new Point{x=x,y=y};Native.ClientToScreen(hwnd,ref point);return new(new(point.x,point.y),modifiers);}
+    private static bool IsModifierKey(int key)=>key is 0x10 or 0x11 or 0x12 or >=0xA0 and <=0xA5 or 0x5B or 0x5C;
     internal static bool IsRadialTrigger(int key,nint keyData)
     {
         // The key below Escape has scan code 0x29 on the supported PC layouts.
@@ -150,7 +154,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     public event EventHandler? Ready;
     public event EventHandler? Destroying;
     public event EventHandler<Exception>? Error;
-    public event EventHandler<int>? ShortcutPressed;
+    /// <summary>Esc, or a Ctrl key combination, pressed while the native viewport has focus. Modifiers: 1 Shift, 2 Ctrl, 4 Alt.</summary>
+    public event EventHandler<ViewportShortcut>? ShortcutPressed;
     public event EventHandler<System.Windows.Point>? ContextMenuRequested;
     private bool WithinContextSlop(int x,int y)
     {
@@ -224,8 +229,14 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     }
                     if(message is 0x101 or 0x104 or 0x105 or 0x290 or 0x291)break;
                     int key=(int)w;
-                    if(key==27||((modifiers&2)!=0&&key is 83 or 90 or 89))
-                    {if(key==27)host.CancelCapture();host.Dispatcher.BeginInvoke(()=>host.ShortcutPressed?.Invoke(host,key));return 0;}
+                    // The native viewer reads no keys, so Ctrl combinations go to the window's shortcuts
+                    // (the radial menu key without Ctrl was handled above).
+                    if(key==27||((modifiers&2)!=0&&!IsModifierKey(key)))
+                    {
+                        if(key==27)host.CancelCapture();
+                        var shortcut=new ViewportShortcut(key,modifiers);
+                        host.Dispatcher.BeginInvoke(()=>host.ShortcutPressed?.Invoke(host,shortcut));return 0;
+                    }
                     break;
                 case 0x215:
                     if(l!=hwnd)

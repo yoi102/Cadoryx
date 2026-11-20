@@ -206,6 +206,13 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         }
         catch(Exception ex){doc.Report(ex);}
     }
+    /// <summary>Opens the feature of a tree row in its editor; rows without a feature are left alone.</summary>
+    public bool EditFeature(ModelTreeItemViewModel item)
+    {
+        if(document is null||item.Feature is not {} id)return false;
+        document.EditFeature(id);
+        return true;
+    }
     public void Select(ModelTreeItemViewModel item)
     {
         bool programmatic=ReferenceEquals(item,revealedRow);revealedRow=null;
@@ -216,7 +223,9 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         {
             document.Selection.SelectOccurrence(item.Path);
             document.SelectedSketchId=item.Sketch;
-            if(item.Feature is {} id)document.EditFeature(id);
+            // Selecting a feature row only selects it; editing is an explicit action (double-click, Enter or the context menu).
+            if(item.Feature is {} id&&document.Session.Snapshot.Features.TryGetValue(id,out var feature))
+                document.SelectedTargetPart=feature.PartId;
             else if(item.Path is {} path&&document.Session.Snapshot.Definitions[OccurrencePlacement.Resolve(document.Session.Snapshot,path).Slot.DefinitionId] is PartDefinition part)
                 document.SelectedTargetPart=part.Id;
         }

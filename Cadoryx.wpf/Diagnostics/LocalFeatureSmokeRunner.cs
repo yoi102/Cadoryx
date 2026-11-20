@@ -102,7 +102,7 @@ internal static class LocalFeatureSmokeRunner
         treePart.IsExpanded=true;
         treePart.Children.Single(item=>item.Target is null&&item.Feature is null&&item.Sketch is null).IsExpanded=true;
         var treeFeature=All(vm.ModelTree.Items).Single(item=>item.Feature==feature.Id);
-        await Operate(()=>{vm.ModelTree.Select(treeFeature);return Task.CompletedTask;},async dialog=>
+        await Operate(()=>{vm.ModelTree.Select(treeFeature);vm.ModelTree.EditFeature(treeFeature);return Task.CompletedTask;},async dialog=>
         {
             var editor=dialog.Editor;Check(editor.IsEditing&&!editor.CanChooseSource,"Model tree opens parameter editor");
             Check(editor.Operation==LocalFeatureOperation.Chamfer&&editor.Size==2,"Existing recipe initialized");

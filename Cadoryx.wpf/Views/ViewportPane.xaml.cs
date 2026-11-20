@@ -802,12 +802,18 @@ public partial class ViewportPane
         catch(Exception ex){vm.Report(ex);}
     }
     private void OnError(object? sender,Exception ex)=>ReportViewportFailure(ex,sender as OcctViewportHost,(sender as OcctViewportHost)?.Viewport);
-    private void OnShortcut(object? sender,int key)
+    private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
-        if(key==27){Guard(()=>host?.Viewport?.CancelInput());document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
-        if(System.Windows.Application.Current.MainWindow.DataContext is not MainWindowViewModel main)return;
-        if(key==83)main.SaveCommand.Execute(null);else if(key==90)main.UndoCommand.Execute(null);else if(key==89)main.RedoCommand.Execute(null);
+        if(shortcut.Key==27){Guard(()=>host?.Viewport?.CancelInput());document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
+        // Run the main window's own key binding, so the viewport answers exactly the shortcuts the window and its menu show.
+        if(System.Windows.Application.Current.MainWindow is not {} window||
+           MatchingBinding(window.InputBindings,KeyInterop.KeyFromVirtualKey(shortcut.Key),ToModifierKeys(shortcut.Modifiers)) is not {} binding)return;
+        if(binding.Command.CanExecute(binding.CommandParameter))binding.Command.Execute(binding.CommandParameter);
     }
+    internal static KeyBinding? MatchingBinding(InputBindingCollection bindings,Key key,ModifierKeys modifiers)=>
+        bindings.OfType<KeyBinding>().FirstOrDefault(b=>b.Command is not null&&b.Key==key&&b.Modifiers==modifiers);
+    internal static ModifierKeys ToModifierKeys(int modifiers)=>
+        ((modifiers&1)!=0?ModifierKeys.Shift:0)|((modifiers&2)!=0?ModifierKeys.Control:0)|((modifiers&4)!=0?ModifierKeys.Alt:0);
     private bool Guard(Action action){var sourceHost=host;var sourceViewport=sourceHost?.Viewport;try{action();return true;}catch(Exception ex){ReportViewportFailure(ex,sourceHost,sourceViewport);return false;}}
 }
 

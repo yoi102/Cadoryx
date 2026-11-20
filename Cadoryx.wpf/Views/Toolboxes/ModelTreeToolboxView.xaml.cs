@@ -1,9 +1,11 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Cadoryx.Db;
 using Cadoryx.Lang.Strings;
+using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Toolboxes;
 namespace Cadoryx.wpf.Views.Toolboxes;
 public partial class ModelTreeToolboxView
@@ -74,10 +76,34 @@ public partial class ModelTreeToolboxView
     {if(ReferenceEquals(sender,e.OriginalSource)&&sender is FrameworkElement row)row.BringIntoView();}
     private void OnSelectedItemChanged(object sender,RoutedPropertyChangedEventArgs<object> e)
     {if(DataContext is ModelTreeToolboxViewModel vm&&e.NewValue is ModelTreeItemViewModel item)vm.Select(item);}
+    private void OnTreeItemDoubleClick(object sender,MouseButtonEventArgs e)
+    {
+        // The event bubbles through every ancestor row; only the row under the pointer acts.
+        if(e.ChangedButton!=MouseButton.Left||e.OriginalSource is not DependencyObject source||!ReferenceEquals(FindTreeRow(source),sender))return;
+        if(((TreeViewItem)sender).DataContext is ModelTreeItemViewModel row&&Open(row))e.Handled=true;
+    }
+    private void OnTreeKeyDown(object sender,KeyEventArgs e)
+    {
+        if(e.Key==Key.Enter&&Keyboard.Modifiers==ModifierKeys.None&&ModelTree.SelectedItem is ModelTreeItemViewModel row&&Open(row))e.Handled=true;
+    }
+    /// <summary>Edits the row's feature or sketch, as double-click and Enter do in a feature tree.</summary>
+    private bool Open(ModelTreeItemViewModel row)
+    {
+        if(DataContext is not ModelTreeToolboxViewModel vm)return false;
+        if(row.Feature is not null)return vm.EditFeature(row);
+        if(row.Sketch is not null&&Application.Current.MainWindow?.DataContext is MainWindowViewModel main&&main.EditSketchCommand.CanExecute(null))
+        {_=main.EditSketchCommand.ExecuteAsync(null);return true;}
+        return false;
+    }
     private void OnFeatureContextMenuOpening(object sender,ContextMenuEventArgs e)
     {
         if(e.OriginalSource is not DependencyObject source||DataContext is not ModelTreeToolboxViewModel vm)return;
         var row=FindTreeRow(source);
+        if(row?.DataContext is ModelTreeItemViewModel {Sketch:not null,Feature:null} sketchRow)
+        {
+            var sketchMenu=new ContextMenu();var edit=new MenuItem{Header=Strings.EditSketch,FontWeight=FontWeights.SemiBold};
+            edit.Click+=(_,_)=>{vm.Select(sketchRow);Open(sketchRow);};sketchMenu.Items.Add(edit);row.ContextMenu=sketchMenu;return;
+        }
         if(row?.DataContext is ModelTreeItemViewModel {Path:not null,Target:null,Feature:null,Sketch:null} occurrence)
         {
             var arrayMenu=new ContextMenu();var array=new MenuItem{Header=Strings.AssemblyPattern};
@@ -91,6 +117,8 @@ public partial class ModelTreeToolboxView
         var vm=(ModelTreeToolboxViewModel)DataContext;
         var suppressed=feature.IsSuppressed;
         var menu=new ContextMenu();
+        var edit=new MenuItem{Header=Strings.EditFeature,FontWeight=FontWeights.SemiBold};
+        edit.Click+=(_,_)=>vm.EditFeature(feature);menu.Items.Add(edit);menu.Items.Add(new Separator());
         var action=new MenuItem{Header=Strings.ResourceManager.GetString(suppressed?"RestoreFeature":"SuppressFeature",Strings.Culture)};
         action.Click+=async (_,_)=>await vm.SetFeatureSuppressionAsync(feature,!suppressed);
         menu.Items.Add(action);
