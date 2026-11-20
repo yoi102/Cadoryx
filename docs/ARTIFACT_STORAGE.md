@@ -10,6 +10,12 @@
 
 ## 当前手动清理状态
 
+> **2026-11-20 手动删除已结束。** 用户把剩余部分交给代理：旧 `artifacts` 仅剩 `sdk-cleanup-binary-idle-slot2/return.json`，已连目录一起删除，
+> 手动清理锁已移除。同时删除了 G 盘 `runs/p60-port-001/build`（任务先登记为 Completed/Failed）、未登记的 `runs/swig801-win-001`，
+> 以及 persistent 下 p60 包/缓存和旧单包缓存（swig801/-r2/-r3、occt-csharp-wrapper），G 盘可用空间 239G→246G。
+> 记录见 `.local/artifact-retention/manual-cleanup-completed-20261120.json`。旧 local91 前提已随依赖迁到 p63 而失效。
+> 仓库 artifacts 联接尚未建立。存放在旧 artifacts 中的历史 build 和载荷都已不存在，重放需要重新恢复和编译。下文是删除结束前的记录。
+
 用户确认仍在手动删除全部旧 artifacts，并明确允许继续任务。旧入口及自动清理保持锁定；先前把任务限制为源码工作的策略现已收窄为保护旧目录。`-DirectPhysical` 可以在受控G物理根中独立恢复、构建和无窗口测试，无须等待旧目录删除结束；不读写或扫描旧artifacts，不创建联接。SDK资源继续协调，桌面输入开始前提示用户。
 
 2026-10-16 已验证真实G盘（NTFS，检查时约904GiB可用），初始化并Verify了 `G:\proCache\Cadoryx` 的checkout所有权标记。仓库旧入口尚未联接或迁移，手动锁保留。新增直读模式后53项隔离工具检查通过，其中覆盖手动锁下独立Start/Complete、保留普通旧入口、拒绝所有清理模式。工具不会覆盖外来非空目标，也不自动搬移数据。
