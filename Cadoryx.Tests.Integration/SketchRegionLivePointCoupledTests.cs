@@ -12,6 +12,7 @@ using Cadoryx.Sketching;
 using MathNet.Numerics.LinearAlgebra;
 using Xunit;
 using Xunit.Abstractions;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

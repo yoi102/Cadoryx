@@ -6,6 +6,7 @@ using Cadoryx.Editor;
 using Cadoryx.Sketching;
 using MathNet.Numerics.LinearAlgebra;
 using Xunit;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

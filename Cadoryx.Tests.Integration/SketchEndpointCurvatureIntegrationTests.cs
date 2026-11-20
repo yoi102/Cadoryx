@@ -16,6 +16,7 @@ using Cadoryx.ViewModels.Toolboxes;
 using MessagePack;
 using Xunit;
 using static Cadoryx.Tests.SketchEndpointCurvatureTests;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

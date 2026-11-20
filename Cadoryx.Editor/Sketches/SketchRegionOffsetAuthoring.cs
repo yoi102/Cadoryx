@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 /// <summary>Creates one complete region author and all generated endpoints in one edit.
 /// Subsequent source changes require the group evaluator, never independent segment refresh.</summary>

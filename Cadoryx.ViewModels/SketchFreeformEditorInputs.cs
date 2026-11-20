@@ -45,7 +45,7 @@ public partial class SketchEditorViewModel
         finally{loadingFreeformInputs=false;}
     }
     [RelayCommand] private void ApplyFreeform()=>Mutate(ApplyFreeformCore);
-    private void ApplyFreeformCore(Cadoryx.Editor.SketchDraft draft)
+    private void ApplyFreeformCore(Cadoryx.Editor.Sketches.SketchDraft draft)
     {
         if(!HasSelectedFreeform)throw new CadValidationException(Strings.SelectExactFreeform);
         var id=SelectedEntities[0];

@@ -12,6 +12,7 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using MathNet.Numerics.LinearAlgebra;
 using MessagePack;
 using Xunit;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

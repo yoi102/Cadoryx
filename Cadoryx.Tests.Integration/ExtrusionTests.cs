@@ -8,6 +8,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

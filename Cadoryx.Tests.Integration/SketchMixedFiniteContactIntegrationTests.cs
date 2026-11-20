@@ -14,6 +14,7 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Toolboxes;
 using Xunit;
 using static Cadoryx.Tests.SketchMixedFiniteContactTests;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

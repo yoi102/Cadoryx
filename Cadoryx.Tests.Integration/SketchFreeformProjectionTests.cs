@@ -11,6 +11,7 @@ using Cadoryx.Sketching;
 using MessagePack;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

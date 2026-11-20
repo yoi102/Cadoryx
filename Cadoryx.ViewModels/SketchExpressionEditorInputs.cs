@@ -3,6 +3,7 @@ using Cadoryx.Editor;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Strings=Cadoryx.Lang.Strings.Strings;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.ViewModels;
 

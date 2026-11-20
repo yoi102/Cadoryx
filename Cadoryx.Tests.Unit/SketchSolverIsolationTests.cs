@@ -3,6 +3,7 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Sketching;
 using Xunit;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

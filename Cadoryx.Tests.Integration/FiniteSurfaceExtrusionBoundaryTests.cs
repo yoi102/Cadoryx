@@ -12,6 +12,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

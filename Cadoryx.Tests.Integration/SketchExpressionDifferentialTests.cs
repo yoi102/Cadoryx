@@ -5,6 +5,7 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Sketching;
 using Xunit;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

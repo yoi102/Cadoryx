@@ -79,8 +79,8 @@ public partial class App : Application
             _=Diagnostics.RegionOffsetSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
         else if(e.Args.Length>=2&&e.Args[0] is "--b17-miter-smoke" or "--b17-round-smoke" or "--b17-bevel-smoke")
             _=Diagnostics.RegionOffsetSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1],
-                e.Args[0]=="--b17-round-smoke"?Cadoryx.Editor.SketchOffsetJoin.Round:
-                e.Args[0]=="--b17-bevel-smoke"?Cadoryx.Editor.SketchOffsetJoin.Bevel:Cadoryx.Editor.SketchOffsetJoin.Miter,true);
+                e.Args[0]=="--b17-round-smoke"?Cadoryx.Editor.Sketches.SketchOffsetJoin.Round:
+                e.Args[0]=="--b17-bevel-smoke"?Cadoryx.Editor.Sketches.SketchOffsetJoin.Bevel:Cadoryx.Editor.Sketches.SketchOffsetJoin.Miter,true);
         else if(e.Args.Length>=2&&e.Args[0]=="--b11-native-projection-smoke")
             _=Diagnostics.SketchNativeProjectionSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
         else if(e.Args.Length>=2&&e.Args[0]=="--b11-endpoint-smoke")

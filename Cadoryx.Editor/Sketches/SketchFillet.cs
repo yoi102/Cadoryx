@@ -1,6 +1,6 @@
 using Cadoryx.Db;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 /// <summary>Compatibility entry point for one finite-line minor-arc fillet.</summary>
 public static class SketchFillet

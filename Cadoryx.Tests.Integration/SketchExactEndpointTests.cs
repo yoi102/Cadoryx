@@ -10,6 +10,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using MessagePack;
 using Xunit;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

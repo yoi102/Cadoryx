@@ -16,6 +16,7 @@ using Cadoryx.ViewModels.Toolboxes;
 using MessagePack;
 using Xunit;
 using static Cadoryx.Tests.SketchFiniteParametricContactSolveTests;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

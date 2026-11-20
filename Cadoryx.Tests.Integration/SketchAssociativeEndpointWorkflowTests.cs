@@ -11,6 +11,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
 using Strings=Cadoryx.Lang.Strings.Strings;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.Tests;
 

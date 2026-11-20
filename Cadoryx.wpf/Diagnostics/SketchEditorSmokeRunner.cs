@@ -20,6 +20,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.wpf.Diagnostics;
 

@@ -38,7 +38,7 @@ public partial class SketchEditorViewModel
     }
     [RelayCommand] private void AddEllipse()=>Mutate(d=>d.AddEllipse(EllipseInput(),Construction));
     [RelayCommand] private void ApplyEllipse()=>Mutate(ApplyEllipseCore);
-    private void ApplyEllipseCore(Cadoryx.Editor.SketchDraft d)
+    private void ApplyEllipseCore(Cadoryx.Editor.Sketches.SketchDraft d)
     {
         if(!HasSelectedEllipse)throw new CadValidationException(Strings.SelectExactEllipse);
         if(Sketch.Projections.Any(p=>p.TargetEntity==SelectedEntities[0])||Sketch.NativeProjections.Any(p=>p.TargetEntity==SelectedEntities[0]))throw new CadValidationException(Strings.DetachEllipseBeforeEditing);

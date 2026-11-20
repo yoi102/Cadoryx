@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 public sealed record SketchCornerEdit(CadSketch Sketch,ImmutableArray<SketchCornerReplacement> Replacements);
 

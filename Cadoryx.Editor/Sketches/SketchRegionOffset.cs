@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 /// <summary>Explicitly selected analytical boundaries; containment alternates material, holes and islands.</summary>
 public static class SketchRegionOffset

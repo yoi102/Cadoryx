@@ -6,6 +6,7 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Sketching;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

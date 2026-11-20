@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 public sealed partial class SketchDraft
 {

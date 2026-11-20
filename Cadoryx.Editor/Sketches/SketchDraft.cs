@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 /// <summary>Local authoring history. Nothing is published to the document until confirmation.</summary>
 public sealed partial class SketchDraft(CadSketch initial,IExactSketchExpressionRegions? regionKernel=null)

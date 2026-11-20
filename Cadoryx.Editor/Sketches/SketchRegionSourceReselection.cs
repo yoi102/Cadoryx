@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 /// <summary>Explicit complete author-slot mapping. This is not native edge/face history.</summary>
 public static class SketchRegionSourceReselection

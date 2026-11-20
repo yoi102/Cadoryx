@@ -7,6 +7,7 @@ using System.Windows.Media;
 using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.ViewModels;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.wpf.Controls;
 

@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 /// <summary>Analytical edits against finite straight cutters, without moving shared endpoints.</summary>
 public static class SketchLineEditing

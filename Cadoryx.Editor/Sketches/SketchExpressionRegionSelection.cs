@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 
-namespace Cadoryx.Editor;
+namespace Cadoryx.Editor.Sketches;
 
 /// <summary>Explicit author identities and directed degree-two endpoint chains.
 /// Coordinate coincidence never joins authors or supplies an implicit closing chord.
