@@ -47,7 +47,7 @@ public sealed partial class OcctViewport
                 var points=vertices.Select(vertex=>
                 {
                     // Exact located vertex coordinates from the maintained readonly SDK API.
-                    using var at=global::OCCT.BRep_Tool.Pnt(global::OCCT.TKBRep.TopoDS_Vertex(vertex));return new Vector3d(at.X(),at.Y(),at.Z());
+                    using var at=global::OCCT.BRep_Tool.Pnt(global::OCCT.TopoDSFunctions.Vertex(vertex));return new Vector3d(at.X(),at.Y(),at.Z());
                 }).Distinct().ToArray();
                 return measurementFace=new(entry,local,world,points,normal);
             }

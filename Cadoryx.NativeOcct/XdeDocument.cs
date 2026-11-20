@@ -5,11 +5,11 @@ namespace Cadoryx.NativeOcct;
 /// <summary>Owns a private OCAF application and document. Labels resolve through this owner.</summary>
 public sealed partial class XdeDocument : IDisposable
 {
-    private readonly TDocStd_Application application;
-    private readonly TDocStd_Document document;
+    private readonly Handle_TDocStd_Application application;
+    private readonly Handle_TDocStd_Document document;
     private bool disposed;
 
-    private XdeDocument(TDocStd_Application application, TDocStd_Document document)
+    private XdeDocument(Handle_TDocStd_Application application, Handle_TDocStd_Document document)
     {
         this.application = application;
         this.document = document;
@@ -144,7 +144,7 @@ public sealed partial class XdeDocument : IDisposable
     public XdeLabel[] GetFreeShapes()
     {
         using var tool = ShapeTool();
-        using var labels = new TDF_LabelSequence();
+        using var labels = new NCollection_Sequence_TDF_Label();
         tool.GetFreeShapes(labels);
         return Bind(labels);
     }
@@ -178,7 +178,7 @@ public sealed partial class XdeDocument : IDisposable
         return new(this, entry.ToCString());
     }
 
-    private XdeLabel[] Bind(TDF_LabelSequence labels)
+    private XdeLabel[] Bind(NCollection_Sequence_TDF_Label labels)
     {
         var result = new XdeLabel[labels.Length()];
         for (int index = 0; index < result.Length; index++)
@@ -189,17 +189,17 @@ public sealed partial class XdeDocument : IDisposable
         return result;
     }
 
-    internal XCAFDoc_ShapeTool ShapeTool()
+    internal Handle_XCAFDoc_ShapeTool ShapeTool()
     {
         ThrowIfDisposed();
         using var main = document.Main();
-        return XCAFDoc_DocumentTool.ShapeTool(main);
+        return Handle_XCAFDoc_DocumentTool.ShapeTool(main);
     }
 
     internal TopoDS_Shape GetShape(string entry)
     {
         using var label = Resolve(entry);
-        var shape = XCAFDoc_ShapeTool.GetShape(label);
+        var shape = Handle_XCAFDoc_ShapeTool.GetShape(label);
         try { NativeTopology.RequireShape(shape); return shape; }
         catch { shape?.Dispose(); throw; }
     }
@@ -207,14 +207,14 @@ public sealed partial class XdeDocument : IDisposable
     internal bool IsAssembly(string entry)
     {
         using var label = Resolve(entry);
-        return XCAFDoc_ShapeTool.IsAssembly(label);
+        return Handle_XCAFDoc_ShapeTool.IsAssembly(label);
     }
 
     internal XdeLabel[] GetComponents(string entry)
     {
         using var label = Resolve(entry);
-        using var components = new TDF_LabelSequence();
-        XCAFDoc_ShapeTool.GetComponents(label, components, false);
+        using var components = new NCollection_Sequence_TDF_Label();
+        Handle_XCAFDoc_ShapeTool.GetComponents(label, components, false);
         return Bind(components);
     }
 
@@ -222,7 +222,7 @@ public sealed partial class XdeDocument : IDisposable
     {
         using var label = Resolve(entry);
         using var definition = new TDF_Label();
-        if (!XCAFDoc_ShapeTool.GetReferredShape(label, definition))
+        if (!Handle_XCAFDoc_ShapeTool.GetReferredShape(label, definition))
             throw new GeometryInspectionException("The label is not an XDE reference.");
         return Bind(definition);
     }
@@ -230,7 +230,7 @@ public sealed partial class XdeDocument : IDisposable
     internal TopLoc_Location GetLocation(string entry)
     {
         using var label = Resolve(entry);
-        return XCAFDoc_ShapeTool.GetLocation(label);
+        return Handle_XCAFDoc_ShapeTool.GetLocation(label);
     }
 
     internal string? GetName(string entry)
@@ -241,12 +241,12 @@ public sealed partial class XdeDocument : IDisposable
 
     private static string? GetName(TDF_Label label)
     {
-        using var id = TDataStd_Name.GetID();
-        TDF_Attribute attribute = null;
-        bool present = label.FindAttribute(id, ref attribute);
+        using var id = Handle_TDataStd_Name.GetID();
+        var attribute = new Handle_TDF_Attribute();
+        bool present = label.FindAttribute(id, attribute);
         using var held = attribute;
         if (!present) return null;
-        using var name = OcctHandles.DownCast<TDataStd_Name>(attribute);
+        using var name = Handle_TDataStd_Name.DownCast(attribute);
         using var text = name.Get();
         return text.ToString();
     }
@@ -257,7 +257,7 @@ public sealed partial class XdeDocument : IDisposable
         using var label = Resolve(entry);
         if (name is null)
         {
-            using var id = TDataStd_Name.GetID();
+            using var id = Handle_TDataStd_Name.GetID();
             label.ForgetAttribute(id);
         }
         else SetName(label, name);
@@ -266,7 +266,7 @@ public sealed partial class XdeDocument : IDisposable
     private static void SetName(TDF_Label label, string name)
     {
         using var text = new TCollection_ExtendedString(name, true);
-        using var attribute = TDataStd_Name.Set(label, text);
+        using var attribute = Handle_TDataStd_Name.Set(label, text);
     }
 
     internal void EnsureOwns(XdeLabel label)

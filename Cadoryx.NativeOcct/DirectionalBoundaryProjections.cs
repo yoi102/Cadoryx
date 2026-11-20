@@ -92,8 +92,8 @@ public sealed class DirectionalBoundaryProjection : IDisposable
     internal sealed class Entry : IDisposable
     {
         public required DirectionalBoundaryOccurrence Occurrence { get; init; }
-        public required Geom_Curve SourceWorld { get; init; }
-        public required Geom_Curve Projected { get; init; }
+        public required Handle_Geom_Curve SourceWorld { get; init; }
+        public required Handle_Geom_Curve Projected { get; init; }
         public required double[] OriginalLocal { get; init; }
         public void Dispose() { SourceWorld.Dispose(); Projected.Dispose(); }
     }
@@ -107,20 +107,21 @@ public sealed class DirectionalBoundaryProjection : IDisposable
     public IReadOnlyList<DirectionalBoundaryOccurrence> Occurrences { get; }
 
     /// <summary>Independent finite copy of the original-world or projected curve on [OriginalFirst, OriginalLast].</summary>
-    public Geom_Curve CopyCurve(int occurrence, bool projected = true)
+    public Handle_Geom_Curve CopyCurve(int occurrence, bool projected = true)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (occurrence < 0 || occurrence >= entries.Length) throw new ArgumentOutOfRangeException(nameof(occurrence));
         var entry = entries[occurrence];
         using var source = (projected ? entry.Projected : entry.SourceWorld).Copy();
-        using var copy = OcctHandles.DownCast<Geom_Curve>(source) ?? throw new InvalidDataException("Independent finite boundary curve copy failed.");
-        var finite = new Geom_TrimmedCurve(copy, entry.Occurrence.OriginalFirst, entry.Occurrence.OriginalLast, true, false);
+        using var copy = Handle_Geom_Curve.DownCast(source);
+        if (copy.IsNull()) throw new InvalidDataException("Independent finite boundary curve copy failed.");
+        var finite = Handle_Geom_TrimmedCurve.Create(copy, entry.Occurrence.OriginalFirst, entry.Occurrence.OriginalLast, true, false);
         if (!SameBits(finite.FirstParameter(), entry.Occurrence.OriginalFirst) || !SameBits(finite.LastParameter(), entry.Occurrence.OriginalLast))
         {
             finite.Dispose();
             throw new InvalidDataException("Finite boundary curve copy changed original range.");
         }
-        return finite;
+        return finite.AsGeom_Curve();
     }
 
     /// <summary>Independent copy of the original source face graph.</summary>
@@ -168,7 +169,6 @@ public static partial class DirectionalBoundaryProjections
 
     private static void Finite(double x) => Require(double.IsFinite(x) && Math.Abs(x) <= 1e12, "Nonfinite/excessive original boundary value.");
 
-    private static bool Exact<T>(Standard_Transient? value) where T : class => OcctHandles.IsExactType<T>(value);
 
     /// <summary>Entire original face boundary projected along <paramref name="direction"/> onto <paramref name="plane"/>.
     /// Only B-spline/Bezier 3D boundaries on a plane/B-spline/Bezier support with exactly one 3D curve and one pcurve
@@ -181,7 +181,7 @@ public static partial class DirectionalBoundaryProjections
         try
         {
             Require(originalFace.ShapeType() == TopAbs_ShapeEnum.TopAbs_FACE, "Complete original boundary source must be a face.");
-            var face = TKBRep.TopoDS_Face(originalFace);
+            var face = TopoDSFunctions.Face(originalFace);
             try
             {
                 Require(face.Orientation() is TopAbs_Orientation.TopAbs_FORWARD or TopAbs_Orientation.TopAbs_REVERSED,
@@ -189,7 +189,7 @@ public static partial class DirectionalBoundaryProjections
                 SurfaceBudget(face);
                 RawBoundaryBudget(face);
                 var entries = ProjectFace(face, frame, coefficientTolerance, context: false);
-                var copy = TKBRep.TopoDS_Face(face);
+                var copy = TopoDSFunctions.Face(face);
                 return new DirectionalBoundaryProjection(copy, entries, null);
             }
             finally { face.Dispose(); }
@@ -221,7 +221,7 @@ public static partial class DirectionalBoundaryProjections
                     Require(after.Length == snapshot.Length && after.Zip(snapshot).All(p => DirectionalBoundaryProjection.SameBits(p.First, p.Second)),
                         "The original context closure changed during projection.");
                 }
-                var copy = TKBRep.TopoDS_Face(face);
+                var copy = TopoDSFunctions.Face(face);
                 return new DirectionalBoundaryProjection(copy, entries, new DirectionalBoundaryContextSnapshot(snapshot));
             }
             finally { face.Dispose(); }
@@ -280,7 +280,7 @@ public static partial class DirectionalBoundaryProjections
 
     private static List<WireManifest> Manifest(TopoDS_Face face)
     {
-        using (var tShape = face.TShape()) Require(Exact<BRep_TFace>(tShape), "Original face implementation is outside the known graph profile.");
+        using (var tShape = face.TShape()) Require(Handle_BRep_TFace.IsExactNativeType(tShape.AsStandard_Transient()), "Original face implementation is outside the known graph profile.");
         var result = new List<WireManifest>();
         try
         {
@@ -299,7 +299,7 @@ public static partial class DirectionalBoundaryProjections
             {
                 Require(result.Count < MaxWires, "Original boundary wire budget exceeded.");
                 using var current = explorer.Current();
-                var wire = TKBRep.TopoDS_Wire(current);
+                var wire = TopoDSFunctions.Wire(current);
                 var item = new WireManifest { Wire = wire, Outer = wire.IsSame(outer) };
                 result.Add(item);
                 if (item.Outer) ++outerCount;
@@ -309,7 +309,7 @@ public static partial class DirectionalBoundaryProjections
                         using var value = child.Value();
                         Require(value.ShapeType() == TopAbs_ShapeEnum.TopAbs_EDGE, "Original wire contains an unaccounted non-edge child.");
                         Require(++total <= MaxEdges, "Original boundary edge occurrence budget exceeded.");
-                        item.Direct.Add(TKBRep.TopoDS_Edge(value));
+                        item.Direct.Add(TopoDSFunctions.Edge(value));
                     }
                 Require(item.Direct.Count > 0 && wire.Orientation() is TopAbs_Orientation.TopAbs_FORWARD or TopAbs_Orientation.TopAbs_REVERSED,
                     "Original wire has no complete oriented edge occurrence set.");
@@ -343,38 +343,38 @@ public static partial class DirectionalBoundaryProjections
     }
 
     /// <summary>Walks the trim chain of an original 3D curve; returns pole count (0 for a line).</summary>
-    private static int CurveBudget(Geom_Curve source, bool allowLine)
+    private static int CurveBudget(Handle_Geom_Curve source, bool allowLine)
     {
         var curve = source.Share()!;
-        var seen = new List<Geom_Curve>();
+        var seen = new List<Handle_Geom_Curve>();
         try
         {
             for (int depth = 0; ; ++depth)
             {
                 Require(!curve.IsNull() && depth <= 8 && !seen.Any(v => v.IsSameHandle(curve)), "Null/cyclic/excessively nested original 3D boundary curve.");
                 seen.Add(curve.Share()!);
-                if (Exact<Geom_TrimmedCurve>(curve))
+                if (Handle_Geom_TrimmedCurve.IsExactNativeType(curve.AsStandard_Transient()))
                 {
-                    using var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(curve)!;
+                    using var trimmed = Handle_Geom_TrimmedCurve.DownCast(curve)!;
                     var basis = trimmed.BasisCurve();
                     curve.Dispose(); curve = basis;
                     continue;
                 }
-                if (Exact<Geom_BSplineCurve>(curve))
+                if (Handle_Geom_BSplineCurve.IsExactNativeType(curve.AsStandard_Transient()))
                 {
-                    using var value = OcctHandles.DownCast<Geom_BSplineCurve>(curve)!;
+                    using var value = Handle_Geom_BSplineCurve.DownCast(curve)!;
                     Require(!value.HasEvalRepresentation(), "Original spline has an unproven alternate evaluator.");
                     Require(value.NbPoles() <= MaxPoles && value.NbKnots() <= MaxPoles && value.Degree() <= 25, "Original spline boundary complexity budget exceeded.");
                     return value.NbPoles();
                 }
-                if (Exact<Geom_BezierCurve>(curve))
+                if (Handle_Geom_BezierCurve.IsExactNativeType(curve.AsStandard_Transient()))
                 {
-                    using var value = OcctHandles.DownCast<Geom_BezierCurve>(curve)!;
+                    using var value = Handle_Geom_BezierCurve.DownCast(curve)!;
                     Require(!value.HasEvalRepresentation(), "Original Bezier has an unproven alternate evaluator.");
                     Require(value.NbPoles() <= MaxPoles && value.Degree() <= 25, "Original Bezier boundary complexity budget exceeded.");
                     return value.NbPoles();
                 }
-                Require(allowLine && Exact<Geom_Line>(curve), "Original analytic/offset/custom boundary curve has no proven no-fitting dispatch.");
+                Require(allowLine && Handle_Geom_Line.IsExactNativeType(curve.AsStandard_Transient()), "Original analytic/offset/custom boundary curve has no proven no-fitting dispatch.");
                 return 0;
             }
         }
@@ -385,31 +385,31 @@ public static partial class DirectionalBoundaryProjections
     {
         using var location = new TopLoc_Location();
         var surface = BRep_Tool.Surface(face, location);
-        var seen = new List<Geom_Surface>();
+        var seen = new List<Handle_Geom_Surface>();
         try
         {
             for (int depth = 0; ; ++depth)
             {
                 Require(!surface.IsNull() && depth <= 8 && !seen.Any(v => v.IsSameHandle(surface)), "Null/cyclic/excessive original face supporting surface.");
                 seen.Add(surface.Share()!);
-                if (Exact<Geom_RectangularTrimmedSurface>(surface))
+                if (Handle_Geom_RectangularTrimmedSurface.IsExactNativeType(surface.AsStandard_Transient()))
                 {
-                    using var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface)!;
+                    using var trimmed = Handle_Geom_RectangularTrimmedSurface.DownCast(surface)!;
                     var basis = trimmed.BasisSurface();
                     surface.Dispose(); surface = basis;
                     continue;
                 }
-                if (Exact<Geom_Plane>(surface)) return;
-                if (Exact<Geom_BSplineSurface>(surface))
+                if (Handle_Geom_Plane.IsExactNativeType(surface.AsStandard_Transient())) return;
+                if (Handle_Geom_BSplineSurface.IsExactNativeType(surface.AsStandard_Transient()))
                 {
-                    using var value = OcctHandles.DownCast<Geom_BSplineSurface>(surface)!;
+                    using var value = Handle_Geom_BSplineSurface.DownCast(surface)!;
                     Require(!value.HasEvalRepresentation() && (long)value.NbUPoles() * value.NbVPoles() <= 65536 && value.NbUKnots() <= 4096 && value.NbVKnots() <= 4096,
                         "Original face evaluator/coefficient budget is unproven.");
                     return;
                 }
-                if (Exact<Geom_BezierSurface>(surface))
+                if (Handle_Geom_BezierSurface.IsExactNativeType(surface.AsStandard_Transient()))
                 {
-                    using var value = OcctHandles.DownCast<Geom_BezierSurface>(surface)!;
+                    using var value = Handle_Geom_BezierSurface.DownCast(surface)!;
                     Require(!value.HasEvalRepresentation() && (long)value.NbUPoles() * value.NbVPoles() <= 65536,
                         "Original face evaluator/coefficient budget is unproven.");
                     return;
@@ -420,38 +420,38 @@ public static partial class DirectionalBoundaryProjections
         finally { surface?.Dispose(); foreach (var v in seen) v.Dispose(); }
     }
 
-    private static int PCurveBudget(Geom2d_Curve? source)
+    private static int PCurveBudget(Handle_Geom2d_Curve? source)
     {
-        Require(source is not null, "Original pcurve is null.");
+        Require(source is not null && !source.IsNull(), "Original pcurve is null.");
         var curve = source!.Share()!;
-        var seen = new List<Geom2d_Curve>();
+        var seen = new List<Handle_Geom2d_Curve>();
         try
         {
             for (int depth = 0; ; ++depth)
             {
                 Require(!curve.IsNull() && depth <= 8 && !seen.Any(v => v.IsSameHandle(curve)), "Original pcurve is null/cyclic/excessively nested.");
                 seen.Add(curve.Share()!);
-                if (Exact<Geom2d_TrimmedCurve>(curve))
+                if (Handle_Geom2d_TrimmedCurve.IsExactNativeType(curve.AsStandard_Transient()))
                 {
-                    using var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(curve)!;
+                    using var trimmed = Handle_Geom2d_TrimmedCurve.DownCast(curve)!;
                     var basis = trimmed.BasisCurve();
                     curve.Dispose(); curve = basis;
                     continue;
                 }
-                if (Exact<Geom2d_BSplineCurve>(curve))
+                if (Handle_Geom2d_BSplineCurve.IsExactNativeType(curve.AsStandard_Transient()))
                 {
-                    using var value = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve)!;
+                    using var value = Handle_Geom2d_BSplineCurve.DownCast(curve)!;
                     Require(!value.HasEvalRepresentation() && value.NbPoles() <= 4096 && value.NbKnots() <= 4096, "Original pcurve evaluator/complexity budget is unproven.");
                     return value.NbPoles();
                 }
-                if (Exact<Geom2d_BezierCurve>(curve))
+                if (Handle_Geom2d_BezierCurve.IsExactNativeType(curve.AsStandard_Transient()))
                 {
-                    using var value = OcctHandles.DownCast<Geom2d_BezierCurve>(curve)!;
+                    using var value = Handle_Geom2d_BezierCurve.DownCast(curve)!;
                     Require(!value.HasEvalRepresentation() && value.NbPoles() <= 4096, "Original pcurve evaluator/complexity budget is unproven.");
                     return value.NbPoles();
                 }
-                Require(Exact<Geom2d_Line>(curve) || Exact<Geom2d_Circle>(curve) || Exact<Geom2d_Ellipse>(curve) ||
-                    Exact<Geom2d_Hyperbola>(curve) || Exact<Geom2d_Parabola>(curve), "Original pcurve implementation has no bounded copy contract.");
+                Require(Handle_Geom2d_Line.IsExactNativeType(curve.AsStandard_Transient()) || Handle_Geom2d_Circle.IsExactNativeType(curve.AsStandard_Transient()) || Handle_Geom2d_Ellipse.IsExactNativeType(curve.AsStandard_Transient()) ||
+                    Handle_Geom2d_Hyperbola.IsExactNativeType(curve.AsStandard_Transient()) || Handle_Geom2d_Parabola.IsExactNativeType(curve.AsStandard_Transient()), "Original pcurve implementation has no bounded copy contract.");
                 return 0;
             }
         }
@@ -461,16 +461,16 @@ public static partial class DirectionalBoundaryProjections
     /// <summary>Standalone profile: every edge has exactly one 3D curve and one pcurve on this face's surface.</summary>
     private static void RepresentationBudget(TopoDS_Edge edge, TopoDS_Face face, ref long total3d, ref long total2d)
     {
-        using (var tShape = edge.TShape()) Require(Exact<BRep_TEdge>(tShape), "Original edge implementation is outside the known graph profile.");
+        using (var tShape = edge.TShape()) Require(Handle_BRep_TEdge.IsExactNativeType(tShape.AsStandard_Transient()), "Original edge implementation is outside the known graph profile.");
         int vertices = 0;
         using (var it = new TopoDS_Iterator(edge, true, true))
             for (; it.More(); it.Next())
             {
                 using var value = it.Value();
                 using var vt = value.TShape();
-                Require(++vertices <= 2 && value.ShapeType() == TopAbs_ShapeEnum.TopAbs_VERTEX && Exact<BRep_TVertex>(vt),
+                Require(++vertices <= 2 && value.ShapeType() == TopAbs_ShapeEnum.TopAbs_VERTEX && Handle_BRep_TVertex.IsExactNativeType(vt.AsStandard_Transient()),
                     "Original edge has an unbounded or unknown vertex graph.");
-                using var vertex = TKBRep.TopoDS_Vertex(value);
+                using var vertex = TopoDSFunctions.Vertex(value);
                 using (var nested = new TopoDS_Iterator(vertex)) Require(!nested.More(), "Original vertex has unexpected nested topology.");
                 using var point = BRep_Tool.Pnt(vertex);
                 Finite(point.X()); Finite(point.Y()); Finite(point.Z()); Finite(BRep_Tool.Tolerance(vertex)); Finite(BRep_Tool.Parameter(vertex, edge));
@@ -479,18 +479,18 @@ public static partial class DirectionalBoundaryProjections
         using var location = new TopLoc_Location();
         using var surface = BRep_Tool.Surface(face, location);
         using var edgeShape = edge.TShape();
-        using var data = OcctHandles.DownCast<BRep_TEdge>(edgeShape)!;
+        using var data = Handle_BRep_TEdge.DownCast(edgeShape)!;
         using var list = data.Curves();
         int representations = 0, curves3d = 0, curves2d = 0;
-        using var iterator = new BRep_ListOfCurveRepresentation_Iterator(list);
-        for (; iterator.More(); iterator.Next())
+        int iteratorCount = list.Size();
+        for (int iteratorIndex = 1; iteratorIndex <= iteratorCount; ++iteratorIndex)
         {
-            using var value = iterator.Value();
+            using var value = list.Value(iteratorIndex);
             Require(++representations <= 3 && !value.IsNull(), "Original edge representation list exceeds complete known copy profile.");
             using (var repLocation = value.Location())
             using (var t = repLocation.Transformation())
                 for (int r = 1; r <= 3; ++r) for (int c = 1; c <= 4; ++c) Finite(t.Value(r, c));
-            if (Exact<BRep_Curve3D>(value))
+            if (Handle_BRep_Curve3D.IsExactNativeType(value.AsStandard_Transient()))
             {
                 ++curves3d;
                 using var c3 = value.Curve3D();
@@ -498,16 +498,16 @@ public static partial class DirectionalBoundaryProjections
             }
             else
             {
-                bool closed = Exact<BRep_CurveOnClosedSurface>(value);
-                Require(closed || Exact<BRep_CurveOnSurface>(value), "Original graph has polygon/regularity/custom/unaccounted geometry representation.");
+                bool closed = Handle_BRep_CurveOnClosedSurface.IsExactNativeType(value.AsStandard_Transient());
+                Require(closed || Handle_BRep_CurveOnSurface.IsExactNativeType(value.AsStandard_Transient()), "Original graph has polygon/regularity/custom/unaccounted geometry representation.");
                 using var support = value.Surface();
                 Require(support.IsSameHandle(surface), "Original edge has geometry on an unaccounted supporting surface.");
                 ++curves2d;
                 using (var p = value.PCurve()) total2d += PCurveBudget(p);
                 if (closed) using (var p2 = value.PCurve2()) total2d += PCurveBudget(p2);
             }
-            using var range = OcctHandles.DownCast<BRep_GCurve>(value);
-            Require(range is not null, "Original geometric range is unavailable.");
+            using var range = Handle_BRep_GCurve.DownCast(value);
+            Require(!range.IsNull(), "Original geometric range is unavailable.");
             Finite(range!.First()); Finite(range.Last());
             Require(range.First() < range.Last(), "Original geometric representation has an invalid finite range.");
         }
@@ -516,20 +516,20 @@ public static partial class DirectionalBoundaryProjections
 
     private static void RawBoundaryBudget(TopoDS_Face face)
     {
-        using (var tShape = face.TShape()) Require(Exact<BRep_TFace>(tShape), "Original face implementation is outside the known raw graph profile.");
+        using (var tShape = face.TShape()) Require(Handle_BRep_TFace.IsExactNativeType(tShape.AsStandard_Transient()), "Original face implementation is outside the known raw graph profile.");
         int wires = 0, edges = 0; long total3d = 0, total2d = 0;
         using var wireIt = new TopoDS_Iterator(face, true, true);
         for (; wireIt.More(); wireIt.Next())
         {
             using var wire = wireIt.Value();
             using var wt = wire.TShape();
-            Require(++wires <= MaxWires && wire.ShapeType() == TopAbs_ShapeEnum.TopAbs_WIRE && Exact<TopoDS_TWire>(wt), "Original raw wire child budget/type is unproven.");
+            Require(++wires <= MaxWires && wire.ShapeType() == TopAbs_ShapeEnum.TopAbs_WIRE && Handle_TopoDS_TWire.IsExactNativeType(wt.AsStandard_Transient()), "Original raw wire child budget/type is unproven.");
             using var item = new TopoDS_Iterator(wire, true, true);
             for (; item.More(); item.Next())
             {
                 using var value = item.Value();
                 Require(++edges <= MaxEdges && value.ShapeType() == TopAbs_ShapeEnum.TopAbs_EDGE, "Original raw edge child budget/type is unproven.");
-                using var edge = TKBRep.TopoDS_Edge(value);
+                using var edge = TopoDSFunctions.Edge(value);
                 Require(!BRep_Tool.Degenerated(edge), "Original raw degenerate boundary is outside the exact profile.");
                 RepresentationBudget(edge, face, ref total3d, ref total2d);
             }
@@ -559,7 +559,7 @@ public static partial class DirectionalBoundaryProjections
                     using var location = new TopLoc_Location();
                     double first = 0, last = 0;
                     using var curve = BRep_Tool.Curve(edge, location, ref first, ref last);
-                    Require(curve is not null, "Original boundary occurrence has no 3D curve; no fitting fallback allowed.");
+                    Require(!curve.IsNull(), "Original boundary occurrence has no 3D curve; no fitting fallback allowed.");
                     Finite(first); Finite(last);
                     Require(first < last, "Original finite edge range is empty/reversed/invalid.");
                     CurveBudget(curve!, allowLine: context);
@@ -568,15 +568,15 @@ public static partial class DirectionalBoundaryProjections
                         LineParameterLocation(curve!, location, first, last);
                         using var relative = faceLocation.Predivided(edge.Location());
                         using var edgeShape = edge.TShape();
-                        using var data = OcctHandles.DownCast<BRep_TEdge>(edgeShape);
-                        Require(data is not null, "Selected context edge implementation is unknown.");
+                        using var data = Handle_BRep_TEdge.DownCast(edgeShape);
+                        Require(!data.IsNull(), "Selected context edge implementation is unknown.");
                         using var list = data!.Curves();
                         int primary = 0, current = 0;
-                        using var it = new BRep_ListOfCurveRepresentation_Iterator(list);
-                        for (; it.More(); it.Next())
+                        int itCount = list.Size();
+                        for (int itIndex = 1; itIndex <= itCount; ++itIndex)
                         {
-                            using var r = it.Value();
-                            if (Exact<BRep_Curve3D>(r)) ++primary;
+                            using var r = list.Value(itIndex);
+                            if (Handle_BRep_Curve3D.IsExactNativeType(r.AsStandard_Transient())) ++primary;
                             if (r.IsCurveOnSurface(support, relative)) ++current;
                         }
                         Require(primary == 1 && current == 1, "Selected context edge needs one original 3D and one exact current-support representation.");
@@ -590,7 +590,7 @@ public static partial class DirectionalBoundaryProjections
                     if (seam)
                     {
                         using var reversedShape = edge.Reversed();
-                        using var reversed = TKBRep.TopoDS_Edge(reversedShape);
+                        using var reversed = TopoDSFunctions.Edge(reversedShape);
                         using (var second = BRep_Tool.CurveOnSurface(reversed, face, ref f, ref l)) PCurveBudget(second);
                         Finite(f); Finite(l);
                         Require(f < l, "Original second seam pcurve interval is invalid.");
@@ -601,34 +601,34 @@ public static partial class DirectionalBoundaryProjections
                         for (int r = 1; r <= 3; ++r) for (int c = 1; c <= 4; ++c) { double v = t.Value(r, c); Finite(v); matrix[(r - 1) * 4 + c - 1] = v; }
                     // Independent world copy of the original curve (the native owner transformed its copied-graph curve).
                     using var copiedRoot = curve!.Copy();
-                    var sourceWorld = OcctHandles.DownCast<Geom_Curve>(copiedRoot);
-                    Require(sourceWorld is not null, "Independent original world curve copy failed.");
-                    Geom_Curve? projected = null;
+                    var sourceWorld = Handle_Geom_Curve.DownCast(copiedRoot);
+                    Require(!sourceWorld.IsNull(), "Independent original world curve copy failed.");
+                    Handle_Geom_Curve? projected = null;
                     try
                     {
                         using (var t = location.Transformation()) sourceWorld!.Transform(t);
-                        using var view = new GeomAdaptor_Curve(sourceWorld, first, last);
-                        var type = view.GetType_();
+                        using var view = Handle_GeomAdaptor_Curve.Create(sourceWorld, first, last);
+                        var type = view.GetType();
                         double maxError;
                         if (type == GeomAbs_CurveType.GeomAbs_Line)
                         {
                             Require(context, "Original 3D effective type lacks a proven no-fitting branch.");
                             using var line = view.Line();
-                            projected = ProjectExactLine(line, first, last, frame, tolerance, out maxError);
+                            projected = ProjectExactLine(line, first, last, frame, tolerance, out maxError).AsGeom_Curve();
                         }
                         else
                         {
                             Require(type is GeomAbs_CurveType.GeomAbs_BezierCurve or GeomAbs_CurveType.GeomAbs_BSplineCurve,
                                 "Original 3D effective type lacks a proven no-fitting branch.");
-                            using var projector = new ProjLib_ProjectOnPlane(frame.Plane, frame.Direction);
-                            projector.Load(view, Precision.Approximation(), true);
-                            Require(projector.GetType_() == type && DirectionalBoundaryProjection.SameBits(projector.FirstParameter(), first) &&
+                            using var projector = Handle_ProjLib_ProjectOnPlane.Create(frame.Plane, frame.Direction);
+                            projector.Load(view.AsAdaptor3d_Curve(), Precision.Approximation(), true);
+                            Require(projector.GetType() == type && DirectionalBoundaryProjection.SameBits(projector.FirstParameter(), first) &&
                                 DirectionalBoundaryProjection.SameBits(projector.LastParameter(), last), "Original projected type/finite parameter identity changed.");
                             if (type == GeomAbs_CurveType.GeomAbs_BSplineCurve)
                             {
                                 using var before = view.BSpline();
                                 var after = projector.BSpline();
-                                projected = after;
+                                projected = after.AsGeom_Curve();
                                 Require(before.NbKnots() == after.NbKnots() && before.IsPeriodic() == after.IsPeriodic(), "Original knot/periodic structure changed.");
                                 for (int i = 1; i <= before.NbKnots(); ++i)
                                     Require(DirectionalBoundaryProjection.SameBits(before.Knot(i), after.Knot(i)) && before.Multiplicity(i) == after.Multiplicity(i),
@@ -640,7 +640,7 @@ public static partial class DirectionalBoundaryProjections
                             {
                                 using var before = view.Bezier();
                                 var after = projector.Bezier();
-                                projected = after;
+                                projected = after.AsGeom_Curve();
                                 maxError = CoefficientCheck(before.NbPoles(), before.Degree(), after.NbPoles(), after.Degree(),
                                     before.HasEvalRepresentation() || after.HasEvalRepresentation(), before.Weight, after.Weight, before.Pole, after.Pole, frame);
                             }
@@ -693,7 +693,7 @@ public static partial class DirectionalBoundaryProjections
         return point.Translated(scaled);
     }
 
-    private static Geom_BSplineCurve ProjectExactLine(gp_Lin line, double first, double last, ProjectionFrame frame, double tolerance, out double maximum)
+    private static Handle_Geom_BSplineCurve ProjectExactLine(gp_Lin line, double first, double last, ProjectionFrame frame, double tolerance, out double maximum)
     {
         Finite(first); Finite(last);
         Require(first < last, "Line has no finite increasing original interval.");
@@ -708,7 +708,7 @@ public static partial class DirectionalBoundaryProjections
         using var lineLocation = line.Location();
         using var origin = ProjectPoint(lineLocation, frame);
         Finite(origin.X()); Finite(origin.Y()); Finite(origin.Z());
-        using var poles = new TColgp_Array1OfPnt(1, 2);
+        using var poles = new NCollection_Array1_gp_Pnt(1, 2);
         using (var a = tangent.Multiplied(first)) using (var p = origin.Translated(a)) poles.SetValue(1, p);
         using (var b = tangent.Multiplied(last)) using (var p = origin.Translated(b)) poles.SetValue(2, p);
         maximum = 0;
@@ -728,11 +728,11 @@ public static partial class DirectionalBoundaryProjections
         using (var p1 = poles.Value(1)) using (var p2 = poles.Value(2))
             Require(p1.Distance(p2) > Precision.Confusion(), "Projected finite line span is collapsed or below the explicit stock confusion threshold.");
         Require(maximum <= tolerance, "Original line affine coefficient residual exceeds explicit tolerance.");
-        using var knots = new TColStd_Array1OfReal(1, 2);
+        using var knots = new NCollection_Array1_double(1, 2);
         knots.SetValue(1, first); knots.SetValue(2, last);
-        using var multiplicities = new TColStd_Array1OfInteger(1, 2);
+        using var multiplicities = new NCollection_Array1_int(1, 2);
         multiplicities.SetValue(1, 2); multiplicities.SetValue(2, 2);
-        var result = new Geom_BSplineCurve(poles, knots, multiplicities, 1, false);
+        var result = Handle_Geom_BSplineCurve.Create(poles, knots, multiplicities, 1, false);
         Require(!result.HasEvalRepresentation() && !result.IsPeriodic() && !result.IsRational() && result.Degree() == 1 && result.NbPoles() == 2 &&
             result.NbKnots() == 2 && result.Multiplicity(1) == 2 && result.Multiplicity(2) == 2 &&
             DirectionalBoundaryProjection.SameBits(result.Knot(1), first) && DirectionalBoundaryProjection.SameBits(result.Knot(2), last),
@@ -741,7 +741,7 @@ public static partial class DirectionalBoundaryProjections
     }
 
     /// <summary>A located line keeps its stock parameterization only for a unit-scale transform; otherwise reject.</summary>
-    private static void LineParameterLocation(Geom_Curve curve, TopLoc_Location location, double first, double last)
+    private static void LineParameterLocation(Handle_Geom_Curve curve, TopLoc_Location location, double first, double last)
     {
         if (!HasLineBasis(curve)) return;
         using var transform = location.Transformation();
@@ -752,21 +752,21 @@ public static partial class DirectionalBoundaryProjections
             "Line location changes original parameter scale; separate affine-world source contract required.");
     }
 
-    private static bool HasLineBasis(Geom_Curve source)
+    private static bool HasLineBasis(Handle_Geom_Curve source)
     {
         var curve = source.Share()!;
         try
         {
             for (int depth = 0; depth <= 8; ++depth)
             {
-                if (Exact<Geom_TrimmedCurve>(curve))
+                if (Handle_Geom_TrimmedCurve.IsExactNativeType(curve.AsStandard_Transient()))
                 {
-                    using var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(curve)!;
+                    using var trimmed = Handle_Geom_TrimmedCurve.DownCast(curve)!;
                     var basis = trimmed.BasisCurve();
                     curve.Dispose(); curve = basis;
                     continue;
                 }
-                return Exact<Geom_Line>(curve);
+                return Handle_Geom_Line.IsExactNativeType(curve.AsStandard_Transient());
             }
             throw new InvalidDataException("Unknown/cyclic line trim basis.");
         }
@@ -780,26 +780,26 @@ public static partial class DirectionalBoundaryProjections
         using var location = new TopLoc_Location();
         double first = 0, last = 0;
         var curve = BRep_Tool.Curve(edge, location, ref first, ref last);
-        Require(curve is not null, "Original local curve disappeared after complete guards.");
+        Require(!curve.IsNull(), "Original local curve disappeared after complete guards.");
         try
         {
             var trims = new List<double>();
             int trimDepth = 0;
-            while (Exact<Geom_TrimmedCurve>(curve))
+            while (Handle_Geom_TrimmedCurve.IsExactNativeType(curve.AsStandard_Transient()))
             {
                 Require(trimDepth < 8, "Original local trim count differs from validated profile.");
-                using var trim = OcctHandles.DownCast<Geom_TrimmedCurve>(curve)!;
+                using var trim = Handle_Geom_TrimmedCurve.DownCast(curve)!;
                 trims.Add(trim.FirstParameter()); trims.Add(trim.LastParameter());
                 ++trimDepth;
                 var basis = trim.BasisCurve();
                 curve!.Dispose(); curve = basis;
             }
             int kind = -1, degree = -1, rational = -1, periodic = 0, poles = 0, knots = 0;
-            using var bspline = OcctHandles.DownCast<Geom_BSplineCurve>(curve);
-            using var bezier = OcctHandles.DownCast<Geom_BezierCurve>(curve);
-            if (Exact<Geom_Line>(curve)) kind = (int)GeomAbs_CurveType.GeomAbs_Line;
-            else if (Exact<Geom_BezierCurve>(curve)) { kind = (int)GeomAbs_CurveType.GeomAbs_BezierCurve; degree = bezier!.Degree(); rational = bezier.IsRational() ? 1 : 0; periodic = bezier.IsPeriodic() ? 1 : 0; poles = bezier.NbPoles(); }
-            else if (Exact<Geom_BSplineCurve>(curve)) { kind = (int)GeomAbs_CurveType.GeomAbs_BSplineCurve; degree = bspline!.Degree(); rational = bspline.IsRational() ? 1 : 0; periodic = bspline.IsPeriodic() ? 1 : 0; poles = bspline.NbPoles(); knots = bspline.NbKnots(); }
+            using var bspline = Handle_Geom_BSplineCurve.DownCast(curve);
+            using var bezier = Handle_Geom_BezierCurve.DownCast(curve);
+            if (Handle_Geom_Line.IsExactNativeType(curve.AsStandard_Transient())) kind = (int)GeomAbs_CurveType.GeomAbs_Line;
+            else if (Handle_Geom_BezierCurve.IsExactNativeType(curve.AsStandard_Transient())) { kind = (int)GeomAbs_CurveType.GeomAbs_BezierCurve; degree = bezier!.Degree(); rational = bezier.IsRational() ? 1 : 0; periodic = bezier.IsPeriodic() ? 1 : 0; poles = bezier.NbPoles(); }
+            else if (Handle_Geom_BSplineCurve.IsExactNativeType(curve.AsStandard_Transient())) { kind = (int)GeomAbs_CurveType.GeomAbs_BSplineCurve; degree = bspline!.Degree(); rational = bspline.IsRational() ? 1 : 0; periodic = bspline.IsPeriodic() ? 1 : 0; poles = bspline.NbPoles(); knots = bspline.NbKnots(); }
             Require(kind >= 0 && poles <= MaxPoles && knots <= MaxPoles, "Original local descriptor differs from validated profile.");
             int length = 43 + 2 * trimDepth + (kind == 0 ? 6 : 4 * poles + 2 * knots);
             var values = new List<double>(length);
@@ -820,7 +820,7 @@ public static partial class DirectionalBoundaryProjections
             values.AddRange(trims);
             if (kind == 0)
             {
-                using var geomLine = OcctHandles.DownCast<Geom_Line>(curve)!;
+                using var geomLine = Handle_Geom_Line.DownCast(curve)!;
                 using var lin = geomLine.Lin();
                 using var o = lin.Location();
                 using var d = lin.Direction();

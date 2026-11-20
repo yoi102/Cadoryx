@@ -40,7 +40,7 @@ public static partial class SurfaceModeling
         while (wires.More())
         {
             using var member = wires.Current();
-            using var wire = TKBRep.TopoDS_Wire(member);
+            using var wire = TopoDSFunctions.Wire(member);
             using var explorer = new BRepTools_WireExplorer(wire, data.Face);
             var segments = new List<SurfaceBoundarySegment>();
             while (explorer.More())

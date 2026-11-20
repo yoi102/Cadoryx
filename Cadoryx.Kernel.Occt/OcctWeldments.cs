@@ -55,7 +55,7 @@ public sealed partial class OcctGeometryKernel
             try
             {
                 foreach(var part in parts.Skip(1)){token.ThrowIfCancellationRequested();var fused=result.Fuse(part);result.Dispose();result=fused;}
-                using(var unify=new global::OCCT.ShapeUpgrade_UnifySameDomain(result,true,true))
+                using(var unify=global::OCCT.Handle_ShapeUpgrade_UnifySameDomain.Create(result,true,true))
                 {
                     unify.Build();var unified=unify.Shape();
                     if(!unified.IsNull()){result.Dispose();result=unified;}else unified.Dispose();
@@ -165,8 +165,8 @@ public sealed partial class OcctGeometryKernel
                     foreach(var edge in edges)
                     {
                         boundary++;
-                        using var native=global::OCCT.TKBRep.TopoDS_Edge(edge);using var curve=new global::OCCT.BRepAdaptor_Curve(native);
-                        var type=curve.GetType_();
+                        using var native=global::OCCT.TopoDSFunctions.Edge(edge);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(native);
+                        var type=curve.GetType();
                         bool circular=type==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle;
                         if(type!=global::OCCT.GeomAbs_CurveType.GeomAbs_Line&&!circular){skipped++;continue;}
                         Vector3d p1,p2,mid,along;double first=curve.FirstParameter(),last=curve.LastParameter();

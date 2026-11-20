@@ -30,7 +30,7 @@ public static class TechnicalDrawing
         {
             if (options.Algorithm == DrawingAlgorithm.Exact)
             {
-                using var algorithm = new HLRBRep_Algo();
+                using var algorithm = Handle_HLRBRep_Algo.Create();
                 foreach (var shape in inputs) algorithm.Add(shape, options.IsoparameterCount);
                 algorithm.Projector(projector);
                 algorithm.Update();
@@ -49,10 +49,10 @@ public static class TechnicalDrawing
             }
             else
             {
-                using var algorithm = new HLRBRep_PolyAlgo();
+                using var algorithm = Handle_HLRBRep_PolyAlgo.Create();
                 foreach (var shape in inputs)
                 {
-                    using var mesh = new BRepMesh_IncrementalMesh(shape, options.Deflection, false, 0.5, true);
+                    using var mesh = Handle_BRepMesh_IncrementalMesh.Create(shape, options.Deflection, false, 0.5, true);
                     algorithm.Load(shape);
                 }
                 algorithm.Projector(projector);
@@ -100,11 +100,11 @@ public static class TechnicalDrawing
         for (; explorer.More(); explorer.Next())
         {
             using var current = explorer.Current();
-            using var edge = TKBRep.TopoDS_Edge(current);
-            using var curve = new BRepAdaptor_Curve(edge);
+            using var edge = TopoDSFunctions.Edge(current);
+            using var curve = Handle_BRepAdaptor_Curve.Create(edge);
             double first = curve.FirstParameter(), last = curve.LastParameter();
             if (!double.IsFinite(first) || !double.IsFinite(last) || last < first) continue;
-            int count = curve.GetType_() == GeomAbs_CurveType.GeomAbs_Line ? 2 : samplesPerCurve;
+            int count = curve.GetType() == GeomAbs_CurveType.GeomAbs_Line ? 2 : samplesPerCurve;
             if (pointCount > int.MaxValue - count)
                 throw new ArgumentException("Drawing polyline point count exceeds the 32-bit limit.", nameof(shape));
             pointCount += count;

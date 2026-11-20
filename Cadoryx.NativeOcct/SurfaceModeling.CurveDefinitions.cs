@@ -10,7 +10,7 @@ public static partial class SurfaceModeling
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         using var data = FaceData.Create(face);
         NativeTopology.RequireShape(edge);
-        using var nativeEdge = TKBRep.TopoDS_Edge(edge);
+        using var nativeEdge = TopoDSFunctions.Edge(edge);
         double first = 0, last = 0;
         using var worldCurve = BRep_Tool.Curve(nativeEdge, ref first, ref last);
         if (worldCurve.IsNull())
@@ -18,12 +18,12 @@ public static partial class SurfaceModeling
         using var transform = data.Location.Transformation();
         using var inverse = transform.Inverted();
         using var transformed = worldCurve.Transformed(inverse);
-        var source = OcctHandles.DownCast<Geom_Curve>(transformed);
+        var source = Handle_Geom_Curve.DownCast(transformed);
         double scale = Math.Abs(transform.ScaleFactor());
-        using var projector = new ShapeConstruct_ProjectCurveOnSurface();
+        using var projector = Handle_ShapeConstruct_ProjectCurveOnSurface.Create();
         projector.Init(data.Surface, tolerance / scale);
-        Geom2d_Curve curve = null;
-        if (!projector.Perform(source, first, last, ref curve))
+        var curve = new Handle_Geom2d_Curve();
+        if (!projector.Perform(source, first, last, curve))
             throw new ArgumentException("Deriving the UV curve failed.");
         if (curve.IsNull()) throw new ArgumentException("The UV curve projection is null.");
         double residual = 0;
@@ -41,27 +41,27 @@ public static partial class SurfaceModeling
             tolerance, residual);
     }
 
-    private static SurfaceCurveDefinition CopyCurve(Geom2d_Curve curve,
+    private static SurfaceCurveDefinition CopyCurve(Handle_Geom2d_Curve curve,
         double first, double last, bool reversed, double tolerance, double residual, int branch = 0)
     {
-        using var boundedCurve = new Geom2d_TrimmedCurve(curve, first, last, true, false);
+        using var boundedCurve = Handle_Geom2d_TrimmedCurve.Create(curve, first, last, true, false);
         using var bounded = boundedCurve.Share();
-        var originalSpline = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve);
+        var originalSpline = Handle_Geom2d_BSplineCurve.DownCast(curve);
         bool exact = true;
-        Geom2d_BSplineCurve spline;
+        Handle_Geom2d_BSplineCurve spline;
         try
         {
             if (!originalSpline.IsNull() && first == curve.FirstParameter() && last == curve.LastParameter())
             {
                 using var copied = curve.Copy();
-                spline = OcctHandles.DownCast<Geom2d_BSplineCurve>(copied);
+                spline = Handle_Geom2d_BSplineCurve.DownCast(copied);
             }
             else
-                spline = Geom2dConvert.CurveToBSplineCurve(bounded);
+                spline = Geom2dConvert.CurveToBSplineCurve(bounded.AsGeom2d_Curve());
         }
         catch (Exception error) when (error.Data["OCCT.Native.StandardFailure"] is true)
         {
-            using var approximation = new Geom2dConvert_ApproxCurve(bounded,
+            using var approximation = new Geom2dConvert_ApproxCurve(bounded.AsGeom2d_Curve(),
                 tolerance, GeomAbs_Shape.GeomAbs_C1, 128, 14);
             if (!approximation.IsDone() || !approximation.HasResult())
                 throw new ArgumentException("UV curve approximation failed.");
@@ -108,12 +108,12 @@ public static partial class SurfaceModeling
         if (seamBranch is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(seamBranch));
         using var data = FaceData.Create(face);
         NativeTopology.RequireShape(edge);
-        using var nativeEdge = TKBRep.TopoDS_Edge(edge);
+        using var nativeEdge = TopoDSFunctions.Edge(edge);
         if (seamBranch != 0 && !BRep_Tool.IsClosed(nativeEdge, data.Face))
             throw new ArgumentException("This edge has no second seam branch on the face.", nameof(seamBranch));
         using var oriented = nativeEdge.Oriented(seamBranch == 0
             ? TopAbs_Orientation.TopAbs_FORWARD : TopAbs_Orientation.TopAbs_REVERSED);
-        using var selected = TKBRep.TopoDS_Edge(oriented);
+        using var selected = TopoDSFunctions.Edge(oriented);
         double first = 0, last = 0;
         using var curve = BRep_Tool.CurveOnSurface(selected, data.Face, ref first, ref last);
         if (curve.IsNull()) throw new ArgumentException("The edge has no pcurve on the supplied face.", nameof(edge));

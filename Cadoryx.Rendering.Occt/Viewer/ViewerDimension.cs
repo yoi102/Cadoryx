@@ -5,16 +5,16 @@ namespace Cadoryx.Rendering.Occt;
 /// <summary>A viewer-owned PrsDim dimension.</summary>
 public sealed class ViewerDimension : IDisposable
 {
-    internal ViewerDimension(NativeViewer viewer, PrsDim_Dimension native, ViewerDimensionKind kind, ViewerDimensionStyle style)
+    internal ViewerDimension(NativeViewer viewer, Handle_PrsDim_Dimension native, ViewerDimensionKind kind, ViewerDimensionStyle style)
     { Viewer = viewer; Native = native; Kind = kind; Style = style; }
     internal NativeViewer Viewer { get; }
-    internal PrsDim_Dimension Native { get; }
+    internal Handle_PrsDim_Dimension Native { get; }
     internal bool IsRemoved { get; private set; }
     internal bool IsVisible { get; private set; } = true;
     public ViewerDimensionKind Kind { get; }
     public ViewerDimensionStyle Style { get; private set; }
 
-    internal static void Configure(PrsDim_Dimension dimension, ViewerDimensionKind kind, ViewerDimensionStyle style)
+    internal static void Configure(Handle_PrsDim_Dimension dimension, ViewerDimensionKind kind, ViewerDimensionStyle style)
     {
         style.Validate();
         string modelUnits = kind == ViewerDimensionKind.Angle ? style.Units.ModelAngleUnit : style.Units.ModelLengthUnit;
@@ -34,7 +34,7 @@ public sealed class ViewerDimension : IDisposable
         ArgumentNullException.ThrowIfNull(style);
         Ensure();
         Configure(Native, Kind, style);
-        using (var interactive = Native.Share()) Viewer.Context.Redisplay(interactive, false);
+        using (var interactive = Native.Share()) Viewer.Context.Redisplay(interactive.AsAIS_InteractiveObject(), false);
         Style = style;
     }
 
@@ -44,7 +44,7 @@ public sealed class ViewerDimension : IDisposable
     {
         Ensure();
         using var interactive = Native.Share();
-        if (visible) Viewer.Context.Display(interactive, false); else Viewer.Context.Erase(interactive, false);
+        if (visible) Viewer.Context.Display(interactive.AsAIS_InteractiveObject(), false); else Viewer.Context.Erase(interactive.AsAIS_InteractiveObject(), false);
         IsVisible = visible;
     }
 

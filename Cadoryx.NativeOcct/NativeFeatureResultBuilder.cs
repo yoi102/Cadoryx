@@ -50,7 +50,7 @@ internal sealed class NativeFeatureResultBuilder(LocalFeatureOperation operation
 
     internal void NormalizeFinalHistory()
     {
-        using var final = new TopTools_IndexedMapOfShape();
+        using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         if (shape is not null && !shape.IsNull()) TopExp.MapShapes(shape, final);
         for (int index = 0; index < history.Count; ++index)
         {
@@ -64,9 +64,9 @@ internal sealed class NativeFeatureResultBuilder(LocalFeatureOperation operation
         }
     }
 
-    internal void AddProfileLaterals(TopTools_IndexedMapOfShape final)
+    internal void AddProfileLaterals(NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher final)
     {
-        using var laterals = new TopTools_IndexedMapOfShape();
+        using var laterals = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         foreach (var entry in history)
         {
             if (entry.Argument != 1 || entry.SourceKind != TopAbs_ShapeEnum.TopAbs_EDGE ||
@@ -89,7 +89,7 @@ internal sealed class NativeFeatureResultBuilder(LocalFeatureOperation operation
         foreach (int count in new[] { history.Count, Contours.Count, ContourEdges.Count, Sections.Count, Faults.Count })
             Require(count <= 1000000, "Local feature count exceeds its bounded contract.");
         Require(Encoding.UTF8.GetByteCount(Message) < 1048576, "Local feature message exceeds its bounded contract.");
-        using var final = new TopTools_IndexedMapOfShape();
+        using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         bool hasShape = shape is not null && !shape.IsNull();
         if (hasShape) TopExp.MapShapes(shape!, final);
         bool valid = hasShape && NativeBrep.IsValid(shape!);

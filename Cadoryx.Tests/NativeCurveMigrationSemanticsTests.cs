@@ -19,7 +19,7 @@ public sealed class NativeCurveMigrationSemanticsTests
         using var curve = arc.Share();
         arc?.Dispose(); maker?.Dispose();
         Near(0, 0, 0, curve.Value(first)); Near(10, 0, 10, curve.Value(last));
-        var edgeMaker = new BRepBuilderAPI_MakeEdge(curve);
+        var edgeMaker = new BRepBuilderAPI_MakeEdge(curve.AsGeom_Curve());
         Assert.True(edgeMaker.IsDone()); using TopoDS_Shape edge = edgeMaker.Edge();
         curve?.Dispose(); edgeMaker?.Dispose();
         Assert.True(NativeBrep.IsValid(edge)); Assert.Single(edge.GetSubShapes(TopAbs_ShapeEnum.TopAbs_EDGE));
@@ -28,10 +28,10 @@ public sealed class NativeCurveMigrationSemanticsTests
     [Fact]
     public void BezierUsesNativeArrayBoundsAndRetainsSharedGeometryAfterDisposal()
     {
-        using var poles = new TColgp_Array1OfPnt(-7, -5);
+        using var poles = new NCollection_Array1_gp_Pnt(-7, -5);
         double[][] source = [[1, 2, 3], [2, 4, 5], [3, 1, 4]];
         for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); poles.SetValue(-7 + i, p); }
-        var bezier = new Geom_BezierCurve(poles);
+        var bezier = Handle_Geom_BezierCurve.Create(poles);
         using var curve = bezier.Share();
         Assert.Equal(-7, poles.Lower()); Assert.Equal(3, bezier.NbPoles());
         using (var moved = new gp_Pnt(4, 5, 6)) bezier.SetPole(1, moved);
@@ -44,7 +44,7 @@ public sealed class NativeCurveMigrationSemanticsTests
     [Fact]
     public void InterpolationRequiresPerformAndRetainsOriginalDomainAfterDisposal()
     {
-        using var points = new TColgp_HArray1OfPnt(1, 3);
+        using var points = Handle_NCollection_HArray1_gp_Pnt.Create(1, 3);
         double[][] source = [[0, 0, 1], [1, 1, 2], [2, 0, 3]];
         for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); points.SetValue(i + 1, p); }
         var maker = new GeomAPI_Interpolate(points, false, 1e-7);
@@ -53,7 +53,7 @@ public sealed class NativeCurveMigrationSemanticsTests
         double first = spline.FirstParameter(), last = spline.LastParameter();
         maker?.Dispose(); spline?.Dispose();
         Near(0, 0, 1, curve.Value(first)); Near(2, 0, 3, curve.Value(last));
-        var edgeMaker = new BRepBuilderAPI_MakeEdge(curve);
+        var edgeMaker = new BRepBuilderAPI_MakeEdge(curve.AsGeom_Curve());
         Assert.True(edgeMaker.IsDone()); using TopoDS_Shape edge = edgeMaker.Edge(); Assert.True(NativeBrep.IsValid(edge));
         edgeMaker?.Dispose();
     }

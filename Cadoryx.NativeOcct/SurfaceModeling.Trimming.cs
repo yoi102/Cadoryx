@@ -29,7 +29,7 @@ public static partial class SurfaceModeling
             {
                 using var copied = CopySurfaceTopology(wire);
                 using var moved = copied.Moved(inverse);
-                var member = TKBRep.TopoDS_Wire(moved);
+                var member = TopoDSFunctions.Wire(moved);
                 try { local.Add(member); }
                 catch { member?.Dispose(); throw; }
             }

@@ -25,7 +25,7 @@ public static partial class FreeformAuthoring
         ValidateDegreeRange(minimumDegree, maximumDegree);
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         _ = checked(grid.Count * vCount);
-        using var points = new TColgp_Array2OfPnt(1, grid.Count, 1, vCount);
+        using var points = new NCollection_Array2_gp_Pnt(1, grid.Count, 1, vCount);
         for (int u = 0; u < grid.Count; ++u)
         for (int v = 0; v < vCount; ++v)
         {
@@ -45,7 +45,7 @@ public static partial class FreeformAuthoring
         if (spline.IsNull())
             throw new InvalidOperationException("OCCT surface approximation did not complete.");
         using var surface = spline.Share();
-        using var builder = new BRepBuilderAPI_MakeFace(surface, tolerance);
+        using var builder = new BRepBuilderAPI_MakeFace(surface.AsGeom_Surface(), tolerance);
         if (!builder.IsDone())
             throw new InvalidOperationException("OCCT could not build the approximated surface face.");
         return builder.Face();
@@ -55,8 +55,8 @@ public static partial class FreeformAuthoring
     {
         NativeTopology.RequireShape(firstEdge);
         NativeTopology.RequireShape(secondEdge);
-        using var first = TKBRep.TopoDS_Edge(firstEdge);
-        using var second = TKBRep.TopoDS_Edge(secondEdge);
+        using var first = TopoDSFunctions.Edge(firstEdge);
+        using var second = TopoDSFunctions.Edge(secondEdge);
         var face = BRepFill.Face(first, second);
         if (!face.IsNull()) return face;
         face?.Dispose();

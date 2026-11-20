@@ -92,14 +92,14 @@ public static partial class SurfaceModeling
         if (count is < 2 or > 1000000) throw new ArgumentOutOfRangeException(nameof(count));
         using var data = FaceData.Create(face);
         NativeTopology.RequireShape(edge);
-        using var nativeEdge = TKBRep.TopoDS_Edge(edge);
+        using var nativeEdge = TopoDSFunctions.Edge(edge);
         if (!BRep_Tool.SameParameter(nativeEdge) || !BRep_Tool.SameRange(nativeEdge))
             throw new ArgumentException("Arc-length UV sampling requires SameParameter and SameRange topology.", nameof(edge));
         double first = 0, last = 0;
         using var pcurve = BRep_Tool.CurveOnSurface(nativeEdge, data.Face, ref first, ref last);
         if (pcurve.IsNull()) throw new ArgumentException("The edge has no pcurve on the supplied face.", nameof(edge));
-        using var adaptor = new BRepAdaptor_Curve(nativeEdge);
-        using var curve = adaptor.Share();
+        using var adaptor = Handle_BRepAdaptor_Curve.Create(nativeEdge);
+        using var curve = adaptor.AsAdaptor3d_Curve();
         using var sampler = new GCPnts_UniformAbscissa(curve, count, first, last, tolerance);
         if (!sampler.IsDone() || sampler.NbPoints() != count)
             throw new InvalidOperationException("3D arc-length sampling failed.");

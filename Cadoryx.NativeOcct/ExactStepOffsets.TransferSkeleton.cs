@@ -4,18 +4,18 @@ namespace Cadoryx.NativeOcct;
 
 internal static partial class ExactStepOffsets
 {
-    private static Geom_Curve TransferBasis(Geom_Curve curve, int depth = 0)
+    private static Handle_Geom_Curve TransferBasis(Handle_Geom_Curve curve, int depth = 0)
     {
         if (curve.IsNull() || depth > 32)
             throw new GeometryInspectionException("Invalid or over-depth exact STEP transfer skeleton.");
         using var transient = curve.Share();
-        var offset = OcctHandles.DownCast<Geom_OffsetCurve>(transient);
+        var offset = Handle_Geom_OffsetCurve.DownCast(transient);
         if (!offset.IsNull())
         {
             using var basis = offset.BasisCurve();
             return TransferBasis(basis, depth + 1);
         }
-        var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(transient);
+        var trimmed = Handle_Geom_TrimmedCurve.DownCast(transient);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
@@ -24,26 +24,26 @@ internal static partial class ExactStepOffsets
         return curve.Share();
     }
 
-    private static Geom2d_Curve AnalyticTransferPcurve(Geom2d_Curve curve, int depth = 0)
+    private static Handle_Geom2d_Curve AnalyticTransferPcurve(Handle_Geom2d_Curve curve, int depth = 0)
     {
         if (curve.IsNull() || depth > 32)
             throw new GeometryInspectionException("Invalid or over-depth exact STEP parameter skeleton.");
         var transient = curve;
-        var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(transient);
+        var trimmed = Handle_Geom2d_TrimmedCurve.DownCast(transient);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
             using var converted = AnalyticTransferPcurve(basis, depth + 1);
             if (converted.IsSameHandle(basis)) return curve.Share();
-            using var result = new Geom2d_TrimmedCurve(converted, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
-            return result.Share();
+            using var result = Handle_Geom2d_TrimmedCurve.Create(converted, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
+            return result.Share().AsGeom2d_Curve();
         }
-        var offset = OcctHandles.DownCast<Geom2d_OffsetCurve>(transient);
+        var offset = Handle_Geom2d_OffsetCurve.DownCast(transient);
         if (offset.IsNull()) return curve.Share();
         using var originalBasis = offset.BasisCurve();
         using var analyticBasis = AnalyticTransferPcurve(originalBasis, depth + 1);
         using var basisTransient = analyticBasis.Share();
-        var circle = OcctHandles.DownCast<Geom2d_Circle>(basisTransient);
+        var circle = Handle_Geom2d_Circle.DownCast(basisTransient);
         if (!circle.IsNull())
         {
             using var originalAxes = circle.Position();
@@ -53,10 +53,10 @@ internal static partial class ExactStepOffsets
             double radius = circle.Radius() + sign * offset.Offset();
             if (!double.IsFinite(radius) || radius == 0) return curve.Share();
             using var axes = CircularOffsetAxes(originalAxes, radius < 0);
-            using var result = new Geom2d_Circle(axes, Math.Abs(radius));
-            return result.Share();
+            using var result = Handle_Geom2d_Circle.Create(axes, Math.Abs(radius));
+            return result.Share().AsGeom2d_Curve();
         }
-        var line = OcctHandles.DownCast<Geom2d_Line>(basisTransient);
+        var line = Handle_Geom2d_Line.DownCast(basisTransient);
         if (!line.IsNull())
         {
             using var axis = line.Position();
@@ -66,8 +66,8 @@ internal static partial class ExactStepOffsets
             using var location = axis.Location();
             using var translated = location.Translated(displacement);
             using var translatedAxis = new gp_Ax2d(translated, direction);
-            using var result = new Geom2d_Line(translatedAxis);
-            return result.Share();
+            using var result = Handle_Geom2d_Line.Create(translatedAxis);
+            return result.Share().AsGeom2d_Curve();
         }
         return curve.Share();
     }
@@ -86,8 +86,8 @@ internal static partial class ExactStepOffsets
     internal static void PrepareTransferSkeleton(TopoDS_Shape copy)
     {
         using var builder = new BRep_Builder();
-        using var edges = new TopTools_IndexedMapOfShape();
-        using var faces = new TopTools_IndexedMapOfShape();
+        using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var faces = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(copy, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
         TopExp.MapShapes(copy, TopAbs_ShapeEnum.TopAbs_FACE, faces);
         if (edges.Extent() > 100000 || faces.Extent() > 100000)
@@ -95,7 +95,7 @@ internal static partial class ExactStepOffsets
         for (int index = 1; index <= edges.Extent(); index++)
         {
             using var member = edges.FindKey(index);
-            using var edge = TKBRep.TopoDS_Edge(member);
+            using var edge = TopoDSFunctions.Edge(member);
             using var location = new TopLoc_Location();
             double first = 0, last = 0;
             using var curve = BRep_Tool.Curve(edge, location, ref first, ref last);
@@ -107,13 +107,13 @@ internal static partial class ExactStepOffsets
         for (int index = 1; index <= faces.Extent(); index++)
         {
             using var member = faces.FindKey(index);
-            using var face = TKBRep.TopoDS_Face(member);
-            using var faceEdges = new TopTools_IndexedMapOfShape();
+            using var face = TopoDSFunctions.Face(member);
+            using var faceEdges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
             TopExp.MapShapes(face, TopAbs_ShapeEnum.TopAbs_EDGE, faceEdges);
             for (int edgeIndex = 1; edgeIndex <= faceEdges.Extent(); edgeIndex++)
             {
                 using var edgeMember = faceEdges.FindKey(edgeIndex);
-                using var edge = TKBRep.TopoDS_Edge(edgeMember);
+                using var edge = TopoDSFunctions.Edge(edgeMember);
                 double first = 0, last = 0;
                 using var original = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
                 if (original.IsNull()) continue;
@@ -126,17 +126,17 @@ internal static partial class ExactStepOffsets
             }
             using var location = new TopLoc_Location();
             using var surface = BRep_Tool.Surface(face, location);
-            var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface);
+            var trimmed = Handle_Geom_RectangularTrimmedSurface.DownCast(surface);
             using var support = trimmed.IsNull() ? surface.Share() : trimmed.BasisSurface();
-            var extrusion = OcctHandles.DownCast<Geom_SurfaceOfLinearExtrusion>(support);
+            var extrusion = Handle_Geom_SurfaceOfLinearExtrusion.DownCast(support);
             if (extrusion.IsNull()) continue;
             using var originalBasis = extrusion.BasisCurve();
             if (!HasOffset(originalBasis)) continue;
             using var basis = TransferBasis(originalBasis);
             using var direction = extrusion.Direction();
-            using var replacement = new Geom_SurfaceOfLinearExtrusion(basis, direction);
+            using var replacement = Handle_Geom_SurfaceOfLinearExtrusion.Create(basis, direction);
             using var replacementSurface = replacement.Share();
-            builder.UpdateFace(face, replacementSurface, location, BRep_Tool.Tolerance(face));
+            builder.UpdateFace(face, replacementSurface.AsGeom_Surface(), location, BRep_Tool.Tolerance(face));
         }
     }
 }

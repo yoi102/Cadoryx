@@ -153,10 +153,10 @@ internal sealed class DecodedBrepGraph : IDisposable
 {
     internal BRepTools_ShapeSet Decoder { get; }
     internal TopoDS_Shape Root { get; }
-    internal TopTools_IndexedMapOfShape Topology { get; }
+    internal NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher Topology { get; }
 
     private DecodedBrepGraph(BRepTools_ShapeSet decoder, TopoDS_Shape root,
-        TopTools_IndexedMapOfShape topology)
+        NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher topology)
         => (Decoder, Root, Topology) = (decoder, root, topology);
 
     internal static DecodedBrepGraph Open(byte[] brep, int shapes, int locations, int rootKind, int orientation, int sourceCount)
@@ -169,10 +169,10 @@ internal sealed class DecodedBrepGraph : IDisposable
         foreach (string key in new[] { "Curve2ds", "Curves", "Surfaces" }) BrepGraphProtocol.CountLine(graph, key);
         var decoder = new BRepTools_ShapeSet(true, false);
         TopoDS_Shape? root = null;
-        TopTools_IndexedMapOfShape? topology = null;
+        NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher? topology = null;
         try
         {
-            using var stream = new OCCT_MemoryStream();
+            using var stream = new NativeMemoryStream();
             stream.Reset(graphBytes.ToArray());
             decoder.Read(stream);
             BrepGraphProtocol.Require(decoder.NbShapes() == shapes, "Decoded native shape-set count mismatch.");
@@ -197,14 +197,14 @@ internal sealed class DecodedBrepGraph : IDisposable
 
     internal TopoDS_Shape ReadToken(string token)
     {
-        using var stream = new OCCT_MemoryStream();
+        using var stream = new NativeMemoryStream();
         stream.Reset(Encoding.Latin1.GetBytes(token));
         var member = new TopoDS_Shape();
         try { Decoder.Read(member, stream); return member; }
         catch { member?.Dispose(); throw; }
     }
 
-    private static void RequireEnd(OCCT_MemoryStream stream)
+    private static void RequireEnd(NativeMemoryStream stream)
     {
         if ((stream.StateBits() & 1) != 0) return;
         long position = stream.TellRead();

@@ -37,7 +37,7 @@ public static partial class NativeBrep
     public static int CountUnique(TopoDS_Shape shape,TopAbs_ShapeEnum kind)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        using var members=new TopTools_IndexedMapOfShape();
+        using var members=new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(shape,kind,members);
         return members.Extent();
     }
@@ -80,7 +80,7 @@ public static partial class NativeBrep
         while(explorer.More())
         {
             using var member=explorer.Current();
-            using var face=TKBRep.TopoDS_Face(member);
+            using var face=TopoDSFunctions.Face(member);
             using var surface=BRep_Tool.Surface(face);
             if(surface.IsNull())throw new ArgumentException(
                 "Exact modeling requires surface-backed faces; triangulation-only input is not an exact BRep.",nameof(shape));
@@ -157,8 +157,8 @@ public static partial class NativeBrep
     private static TopoDS_Shape Boolean(TopoDS_Shape source,TopoDS_Shape tool,BRepAlgoAPI_BooleanOperation operation)
     {
         RequireExactFaces(source);RequireExactFaces(tool);
-        using var arguments=new TopTools_ListOfShape();
-        using var tools=new TopTools_ListOfShape();
+        using var arguments=new NCollection_List_TopoDS_Shape();
+        using var tools=new NCollection_List_TopoDS_Shape();
         using var argumentValue=arguments.Append(source);
         using var toolValue=tools.Append(tool);
         operation.SetArguments(arguments);operation.SetTools(tools);

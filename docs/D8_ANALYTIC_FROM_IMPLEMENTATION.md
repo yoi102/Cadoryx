@@ -120,3 +120,20 @@ SDK后续固定401[管理组合器专项](../capability-evidence/diagnostics/af-
 - 上一源码检查点已调用固定清理Plan，在手动锁处停止；本轮独立G构建不解除清理锁。物理G根现已初始化，旧入口未访问或联接，没有生产删除。完成检查点继续调用Plan并记录守卫结果，不将其写成宿主审批拒绝或实际清理。
 
 A–F范围不变，只有原严格STEP精确24项和G延期；本页源码检查点不构成D批或A–F完成。
+# 2026-10-29 当前接入核对
+
+当前109.2生产源码仍未实现`TryConfirmOriginalAnalyticSpanLimit`和
+`TryCreateAnalyticLimitDomainProof`两个可选接入点，默认路径继续执行原始系数守卫。
+原解析From27仍未接入并取得通过；Near18、局部数学证明、端盖清点及旧组件结果不能替代它。
+
+早期候选在真实Cylinder端盖观察到native6 BSpline边界，旧Project整体拒绝。
+根已重核当前合格14个包和全部13份托管载荷字节；三种拟议准确方法名
+`CaptureWithBSplineCoefficients`、`GetOriginalBSplineCoefficients`、`ProjectWithBSplines`
+均不在这13份托管DLL的UTF8名称中。这排除准确名称的声明，**不排除不同名称的等价API**；
+仅凭XML文档缺项不能判断API缺失，等价能力及最小生成器交付已请OcctSharp会话核对。
+
+接入仍须证明原始degree/poles/全部weights/knots/multiplicities、周期/闭合/range、
+真实Form/位置链，以及全部occurrence、参数映射、分支、孔岛与材料覆盖。
+不能靠同类曲面、近似投影、放开系数守卫或去掉原断言接收结果。
+当前无编译/原生执行或From27通过声明；下列旧记录保留各自来源，不作为109的新资格。
+

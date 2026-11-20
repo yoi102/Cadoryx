@@ -29,8 +29,8 @@ public sealed partial class OcctGeometryKernel
         {
             token.ThrowIfCancellationRequested();
             var shape=adjacency.Ancestors[f];
-            using var face=global::OCCT.TKBRep.TopoDS_Face(shape);using var surface=new global::OCCT.BRepAdaptor_Surface(face,true);
-            var type=surface.GetType_();
+            using var face=global::OCCT.TopoDSFunctions.Face(shape);using var surface=global::OCCT.Handle_BRepAdaptor_Surface.Create(face,true);
+            var type=surface.GetType();
             var center=SurfaceModeling.Evaluate(shape,new(0.5,0.5),normalized:true);
             var normal=center.Normal is {} n?V(n).Normalized():Vector3d.Zero;
             if(type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
@@ -149,7 +149,7 @@ public sealed partial class OcctGeometryKernel
             try
             {
                 foreach(var piece in flat.Skip(1)){var fused=blank.Fuse(piece);blank.Dispose();blank=fused;}
-                using(var unify=new global::OCCT.ShapeUpgrade_UnifySameDomain(blank,true,true))
+                using(var unify=global::OCCT.Handle_ShapeUpgrade_UnifySameDomain.Create(blank,true,true))
                 {
                     unify.Build();var unified=unify.Shape();
                     if(!unified.IsNull()){blank.Dispose();blank=unified;}else unified.Dispose();
@@ -173,10 +173,10 @@ public sealed partial class OcctGeometryKernel
     private static bool TangentLine(TopologyAdjacency adjacency,int edge,UnfoldFace plane,UnfoldFace bend,out Vector3d start,out Vector3d end)
     {
         start=end=default;
-        using var native=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[edge]);
+        using var native=global::OCCT.TopoDSFunctions.Edge(adjacency.Items[edge]);
         if(global::OCCT.BRep_Tool.Degenerated(native))return false;
-        using var curve=new global::OCCT.BRepAdaptor_Curve(native);
-        if(curve.GetType_()!=global::OCCT.GeomAbs_CurveType.GeomAbs_Line)return false;
+        using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(native);
+        if(curve.GetType()!=global::OCCT.GeomAbs_CurveType.GeomAbs_Line)return false;
         using(var a=curve.Value(curve.FirstParameter()))start=V(a);
         using(var b=curve.Value(curve.LastParameter()))end=V(b);
         var along=end-start;if(along.Length<=1e-9)return false;

@@ -18,7 +18,7 @@ public sealed partial class TopologySnapshot
             if (!checks.IsNull())
             {
                 using var statuses = checks.Status();
-                for (int statusIndex = 1; statusIndex <= statuses.Length(); ++statusIndex)
+                for (int statusIndex = 1; statusIndex <= statuses.Size(); ++statusIndex)
                 {
                     var status = statuses.Value(statusIndex);
                     if (status != BRepCheck_Status.BRepCheck_NoError)
@@ -31,7 +31,7 @@ public sealed partial class TopologySnapshot
             switch (member.ShapeType())
             {
                 case TopAbs_ShapeEnum.TopAbs_WIRE:
-                    using (var wire = TKBRep.TopoDS_Wire(member))
+                    using (var wire = TopoDSFunctions.Wire(member))
                     using (var support = FindWireSupport(wire))
                         InspectWire(wire, support, findings, ref maximumGap);
                     break;
@@ -39,7 +39,7 @@ public sealed partial class TopologySnapshot
                     InspectShell(member, findings);
                     break;
                 case TopAbs_ShapeEnum.TopAbs_FACE:
-                    using (var face = TKBRep.TopoDS_Face(member))
+                    using (var face = TopoDSFunctions.Face(member))
                     using (var area = new GProp_GProps())
                     using (var first = new TopoDS_Edge())
                     using (var second = new TopoDS_Edge())
@@ -108,7 +108,7 @@ public sealed partial class TopologySnapshot
             while (children.More())
             {
                 using var child = children.Value();
-                if (child.IsSame(wire)) return TKBRep.TopoDS_Face(face);
+                if (child.IsSame(wire)) return TopoDSFunctions.Face(face);
                 children.Next();
             }
             faces.Next();
@@ -132,14 +132,14 @@ public sealed partial class TopologySnapshot
                 edges.Next();
             }
         }
-        var faceEdges = new List<TopTools_IndexedMapOfShape>();
+        var faceEdges = new List<NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher>();
         try
         {
             using var faces = new TopExp_Explorer(shell, TopAbs_ShapeEnum.TopAbs_FACE);
             while (faces.More())
             {
                 using var face = faces.Current();
-                var edges = new TopTools_IndexedMapOfShape();
+                var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                 try
                 {
                     TopExp.MapShapes(face, TopAbs_ShapeEnum.TopAbs_EDGE, edges);

@@ -14,7 +14,7 @@ public sealed class NativeInterpolateResultSemanticsTests
     {
         if (twoDimensions)
         {
-            using var points = new TColgp_HArray1OfPnt2d(1, 4);
+            using var points = Handle_NCollection_HArray1_gp_Pnt2d.Create(1, 4);
             double[][] source = [[1, 0], [0, 1], [-1, 0], [0, -1]];
             for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt2d(source[i][0], source[i][1]); points.SetValue(i + 1, p); }
             var algorithm = new Geom2dAPI_Interpolate(points, periodic, 1e-7);
@@ -29,7 +29,7 @@ public sealed class NativeInterpolateResultSemanticsTests
         }
         else
         {
-            using var points = new TColgp_HArray1OfPnt(1, 4);
+            using var points = Handle_NCollection_HArray1_gp_Pnt.Create(1, 4);
             double[][] source = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]];
             for (int i = 0; i < source.Length; i++) { using var p = new gp_Pnt(source[i][0], source[i][1], source[i][2]); points.SetValue(i + 1, p); }
             var algorithm = new GeomAPI_Interpolate(points, periodic, 1e-7);
@@ -44,12 +44,12 @@ public sealed class NativeInterpolateResultSemanticsTests
         }
     }
 
-    // OCCT.CSharp.Wrapper translates every Standard_Failure into ApplicationException("<OCCT type>: <message>").
-    // (Calling a disposed proxy is not guarded by this wrapper, so the old ObjectDisposedException checks are gone.)
+    // OCCT.Wrapper p60 keeps its mapped .NET exception type and marks a caught Standard_Failure through
+    // Exception.Data: "OCCT.Native.StandardFailure" = true and "OCCT.Native.Type" = the native ExceptionType().
     private static void AssertNativeFailure(Exception error)
     {
-        Assert.IsType<ApplicationException>(error);
-        Assert.Matches(@"^[A-Za-z]+_[A-Za-z]+: ", error.Message);
+        Assert.True(error.Data["OCCT.Native.StandardFailure"] is true, error.ToString());
+        Assert.Matches(@"^[A-Za-z]+_[A-Za-z]+$", Assert.IsType<string>(error.Data["OCCT.Native.Type"]));
     }
 
     private static void Near(double expected, double actual) => Assert.InRange(Math.Abs(expected - actual), 0, 1e-10);

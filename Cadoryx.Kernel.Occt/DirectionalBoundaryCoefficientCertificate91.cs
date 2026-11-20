@@ -56,13 +56,14 @@ internal static class DirectionalBoundaryCoefficientCertificate91
     {
         var occurrence=owner.Occurrences[index];
         using var curve=owner.CopyCurve(index);
-        using var adaptor=new global::OCCT.GeomAdaptor_Curve(curve);
-        int kind=(int)adaptor.GetType_();
+        using var adaptor=global::OCCT.Handle_GeomAdaptor_Curve.Create(curve);
+        int kind=(int)adaptor.GetType();
         if(kind!=(int)occurrence.ProjectedCurveType)
             throw new InvalidDataException("Actual projected curve dispatch changed from the original occurrence contract.");
         if(kind==6)
         {
-            using var spline=adaptor.BSpline()??throw new InvalidDataException("Projected BSpline is absent.");
+            using var spline=adaptor.BSpline();
+            if(spline.IsNull())throw new InvalidDataException("Projected BSpline is absent.");
             classifiedRational=spline.IsRational();
             int degree=spline.Degree(),count=spline.NbPoles(),knotCount=spline.NbKnots();
             if(spline.IsPeriodic()||degree is <1 or >25||count<degree+1||count>4096||knotCount<2||knotCount>8192)
@@ -87,7 +88,8 @@ internal static class DirectionalBoundaryCoefficientCertificate91
             return new(degree,knots.AsReadOnly(),Array.AsReadOnly(poles));
         }
         if(kind!=5)throw new InvalidDataException("Projected coefficient family has no proved full-basis dispatcher.");
-        using var bezier=adaptor.Bezier()??throw new InvalidDataException("Projected Bezier is absent.");
+        using var bezier=adaptor.Bezier();
+        if(bezier.IsNull())throw new InvalidDataException("Projected Bezier is absent.");
         classifiedRational=bezier.IsRational();
         int bezierDegree=bezier.Degree(),bezierCount=bezier.NbPoles();
         if(bezierDegree is <1 or >25||bezierCount!=bezierDegree+1)

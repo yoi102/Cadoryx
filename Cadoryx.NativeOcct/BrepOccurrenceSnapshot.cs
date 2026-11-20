@@ -85,7 +85,7 @@ public sealed class BrepOccurrenceSnapshot
         try
         {
             Require(NativeBrep.IsValid(root), "Invalid native occurrence source root.");
-            using var source = new TopTools_IndexedMapOfShape();
+            using var source = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
             TopExp.MapShapes(root, source);
             using var encoder = new BRepTools_ShapeSet(true, false);
             encoder.SetFormatNb((int)TopTools_FormatVersion.TopTools_FormatVersion_CURRENT);

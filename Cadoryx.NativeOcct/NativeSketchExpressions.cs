@@ -16,32 +16,32 @@ internal static class NativeSketchExpressions
         return nodes.ToArray();
     }
 
-    private static Geom2d_Curve Primitive(SketchCurve2d definition)
+    private static Handle_Geom2d_Curve Primitive(SketchCurve2d definition)
     {
         using var curve = definition.BuildNative();
         if (definition.Kind is SketchCurveKind.Circle or SketchCurveKind.Ellipse)
         {
-            var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(curve);
+            var trimmed = Handle_Geom2d_TrimmedCurve.DownCast(curve);
             if (!trimmed.IsNull()) return trimmed.BasisCurve();
         }
         return curve.Share();
     }
 
-    internal static Geom2d_Curve Build2d(SketchCurveExpression2d expression)
+    internal static Handle_Geom2d_Curve Build2d(SketchCurveExpression2d expression)
     {
         var nodes = Nodes(expression);
         return Build2d(nodes, nodes.Length);
     }
 
-    private static Geom2d_Curve Build2d(IReadOnlyList<SketchCurveExpression2d> nodes, int count)
+    private static Handle_Geom2d_Curve Build2d(IReadOnlyList<SketchCurveExpression2d> nodes, int count)
     {
-        var curves = new List<Geom2d_Curve>(count);
+        var curves = new List<Handle_Geom2d_Curve>(count);
         try
         {
             for (int index = 0; index < count; ++index)
             {
                 var node = nodes[index];
-                Geom2d_Curve curve;
+                Handle_Geom2d_Curve curve;
                 switch (node.Kind)
                 {
                     case SketchCurveExpressionKind.Primitive:
@@ -53,11 +53,11 @@ internal static class NativeSketchExpressions
                     case SketchCurveExpressionKind.Offset:
                     {
                         var basis = curves[index - 1];
-                        using var domain = new Geom2dAdaptor_Curve(basis, node.FirstParameter, node.LastParameter);
+                        using var domain = Handle_Geom2dAdaptor_Curve.Create(basis, node.FirstParameter, node.LastParameter);
                         NativeSketchContinuation.RequireC1(domain.Continuity());
                         double sign = nodes[index - 1].Reversed ? -1 : 1;
-                        using var offset = new Geom2d_OffsetCurve(basis, node.SignedOffset * sign, true);
-                        curve = offset.Share();
+                        using var offset = Handle_Geom2d_OffsetCurve.Create(basis, node.SignedOffset * sign, true);
+                        curve = offset.Share().AsGeom2d_Curve();
                         break;
                     }
                     default: throw new ArgumentOutOfRangeException(nameof(nodes));
@@ -70,16 +70,16 @@ internal static class NativeSketchExpressions
         finally { foreach (var curve in curves) curve?.Dispose(); }
     }
 
-    private static Geom_Curve Build3d(SketchCurveExpression2d expression, gp_Pln plane)
+    private static Handle_Geom_Curve Build3d(SketchCurveExpression2d expression, gp_Pln plane)
     {
         var nodes = Nodes(expression);
-        var curves = new List<Geom_Curve>(nodes.Length);
+        var curves = new List<Handle_Geom_Curve>(nodes.Length);
         try
         {
             for (int index = 0; index < nodes.Length; ++index)
             {
                 var node = nodes[index];
-                Geom_Curve curve;
+                Handle_Geom_Curve curve;
                 switch (node.Kind)
                 {
                     case SketchCurveExpressionKind.Primitive:
@@ -97,13 +97,13 @@ internal static class NativeSketchExpressions
                     case SketchCurveExpressionKind.Offset:
                     {
                         var basis = curves[index - 1];
-                        using var domain = new GeomAdaptor_Curve(basis, node.FirstParameter, node.LastParameter);
+                        using var domain = Handle_GeomAdaptor_Curve.Create(basis, node.FirstParameter, node.LastParameter);
                         NativeSketchContinuation.RequireC1(domain.Continuity());
                         double sign = nodes[index - 1].Reversed ? -1 : 1;
                         using var axis = plane.Axis();
                         using var normal = axis.Direction();
-                        using var offset = new Geom_OffsetCurve(basis, node.SignedOffset * sign, normal, true);
-                        curve = offset.Share();
+                        using var offset = Handle_Geom_OffsetCurve.Create(basis, node.SignedOffset * sign, normal, true);
+                        curve = offset.Share().AsGeom_Curve();
                         break;
                     }
                     default: throw new ArgumentOutOfRangeException(nameof(nodes));
@@ -133,11 +133,11 @@ internal static class NativeSketchExpressions
     private static double ResultParameter(SketchCurveExpression2d root, double parameter)
         => Parameter(root, Math.Clamp(parameter, root.FirstParameter, root.LastParameter));
 
-    private static Geom2d_Curve Bounded(SketchCurveExpression2d expression)
+    private static Handle_Geom2d_Curve Bounded(SketchCurveExpression2d expression)
     {
         using var curve = Build2d(expression);
-        using var trimmed = new Geom2d_TrimmedCurve(curve, expression.FirstParameter, expression.LastParameter, true, false);
-        return trimmed.Share();
+        using var trimmed = Handle_Geom2d_TrimmedCurve.Create(curve, expression.FirstParameter, expression.LastParameter, true, false);
+        return trimmed.Share().AsGeom2d_Curve();
     }
 
     internal static SketchEvaluation Evaluate(SketchCurveExpression2d expression, double parameter)

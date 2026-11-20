@@ -1075,7 +1075,7 @@ public sealed partial class OcctViewport : ICadViewport
     }
     private void RefreshHandlesForCamera()
     {
-        // AIS_Manipulator uses zoom persistence; keep its native presentation
+        // Handle_AIS_Manipulator uses zoom persistence; keep its native presentation
         // attached while the camera moves instead of recreating it per frame.
         if(draggingSolidHandle is null&&solidHandleRecipe is {} recipe)
             SetSolidHandles(recipe,solidHandleOccurrence);

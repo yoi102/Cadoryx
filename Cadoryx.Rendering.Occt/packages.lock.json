@@ -2,10 +2,58 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
-      "OCCT.CSharp.Wrapper": {
+      "OCCT.Wrapper.DataExchange": {
         "type": "Transitive",
         "resolved": "8.0.1-preview.2",
-        "contentHash": "5lTYUrw/oYpgibfK4skB0BJHrRau8vXaiOTfZZeQqky/EKDzJLILPDfeDAQL+LhzVun3kDl7+Of/nylbGlKgyA=="
+        "contentHash": "ZcbaFCcHwZaxELgfsl9Ld2Joo2dp6/hg9tlJHpoPJlCzqwU3cgwgrEybx8DzaAtaPtCEsYwNN9Ql+uJKgxtuQA==",
+        "dependencies": {
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.2]",
+          "OCCT.Wrapper.OCAF": "[8.0.1-preview.2]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.2]"
+        }
+      },
+      "OCCT.Wrapper.Essentials": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.2",
+        "contentHash": "oWdpJTuX6uaWaExhfNX+4QSxDkqbFtYMsj3c0U0Rdl59fjJuldcO4tN+E/Eae0zTcV862BKPijquMxq16nEubg==",
+        "dependencies": {
+          "OCCT.Wrapper.DataExchange": "[8.0.1-preview.2]",
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.2]",
+          "OCCT.Wrapper.OCAF": "[8.0.1-preview.2]",
+          "OCCT.Wrapper.Rendering": "[8.0.1-preview.2]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.2]"
+        }
+      },
+      "OCCT.Wrapper.Modeling": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.2",
+        "contentHash": "uTQFQoNzG3GS7jkqxqDfs3p0VkWqGmgeY6cG6JoEDhwDWNHApnSs0qvXLjLphoSDZwFo1Bm9aaYsNMsc51CYDQ=="
+      },
+      "OCCT.Wrapper.OCAF": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.2",
+        "contentHash": "BEnyPx3Wk8rRJobrsueRuLDLEzQdNbhwC7ok+t8BJ08yvqtbtxQO38lqtTemsUvqpxaRrnlmLriSpDhREuGlNg==",
+        "dependencies": {
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.2]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.2]"
+        }
+      },
+      "OCCT.Wrapper.Rendering": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.2",
+        "contentHash": "17Vv4laC38xAjFs8oK/rWwy3j9PtYdn4ShO57N+5uOlLB1ioESDbaJk9oACisHMfCzi3kAPx7gmljUNxZwL9eQ==",
+        "dependencies": {
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.2]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.2]"
+        }
+      },
+      "OCCT.Wrapper.Visualization": {
+        "type": "Transitive",
+        "resolved": "8.0.1-preview.2",
+        "contentHash": "RR4stYBe/t/43dPNa39KfiM0c71D0hZhfGUoflfcfTYzouj2b+BJxim12H/gxGXa7nejvYfZk+7H2zb+EkwBrQ==",
+        "dependencies": {
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.2]"
+        }
       },
       "cadoryx.db": {
         "type": "Project"
@@ -26,7 +74,7 @@
       "cadoryx.nativeocct": {
         "type": "Project",
         "dependencies": {
-          "OCCT.CSharp.Wrapper": "[8.0.1-preview.2, 8.0.1-preview.2]"
+          "OCCT.Wrapper.Essentials": "[8.0.1-preview.2, 8.0.1-preview.2]"
         }
       },
       "cadoryx.rendering": {

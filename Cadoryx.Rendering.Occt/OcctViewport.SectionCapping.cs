@@ -39,15 +39,15 @@ public sealed partial class OcctViewport
 
     private sealed class NativeCappingSnapshot : ISectionClipSnapshot
     {
-        private readonly global::OCCT.Graphic3d_ClipPlane target;
-        private readonly global::OCCT.Graphic3d_ClipPlane backup;
-        private readonly global::OCCT.Graphic3d_AspectFillArea3d aspect;
+        private readonly global::OCCT.Handle_Graphic3d_ClipPlane target;
+        private readonly global::OCCT.Handle_Graphic3d_ClipPlane backup;
+        private readonly global::OCCT.Handle_Graphic3d_AspectFillArea3d aspect;
         private readonly bool enabled;
         public NativeCappingSnapshot(ViewerClipPlane target)
         {
             this.target = target.Native;
             backup = this.target.Clone();
-            global::OCCT.Graphic3d_AspectFillArea3d? captured = null;
+            global::OCCT.Handle_Graphic3d_AspectFillArea3d? captured = null;
             try
             {
                 captured = backup.CappingAspect();

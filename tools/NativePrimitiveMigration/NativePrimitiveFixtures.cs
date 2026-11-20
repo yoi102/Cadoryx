@@ -44,7 +44,7 @@ internal static class NativeTopologyFixtures
         using var maker=new global::OCCT.BRepBuilderAPI_MakeWire();
         foreach(var edge in edges)
         {
-            using var typedEdge=global::OCCT.TKBRep.TopoDS_Edge(edge);
+            using var typedEdge=global::OCCT.TopoDSFunctions.Edge(edge);
             maker.Add(typedEdge);
         }
         return maker.Wire();
@@ -62,7 +62,7 @@ internal static class NativeTopologyFixtures
     }
     internal static Shape CreatePlanarFace(Shape wire)
     {
-        using var typedWire=global::OCCT.TKBRep.TopoDS_Wire(wire);
+        using var typedWire=global::OCCT.TopoDSFunctions.Wire(wire);
         using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(typedWire,false);
         return maker.Face();
     }
@@ -99,12 +99,12 @@ internal static class NativeConstructionFixtures
         {
             if(sections[i].ShapeType()==global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX&&(i==0||i==sections.Count-1))
             {
-                using var vertex=global::OCCT.TKBRep.TopoDS_Vertex(sections[i]);
+                using var vertex=global::OCCT.TopoDSFunctions.Vertex(sections[i]);
                 loft.AddVertex(vertex);
             }
             else
             {
-                using var wire=global::OCCT.TKBRep.TopoDS_Wire(sections[i]);
+                using var wire=global::OCCT.TopoDSFunctions.Wire(sections[i]);
                 loft.AddWire(wire);
             }
         }
@@ -114,7 +114,7 @@ internal static class NativeConstructionFixtures
     }
     internal static Shape CreatePipe(Shape spine,Shape profile)
     {
-        using var wire=global::OCCT.TKBRep.TopoDS_Wire(spine);
+        using var wire=global::OCCT.TopoDSFunctions.Wire(spine);
         using var pipe=new global::OCCT.BRepOffsetAPI_MakePipe(wire,profile);
         using var progress=new global::OCCT.Message_ProgressRange();pipe.Build(progress);
         if(!pipe.IsDone())throw new InvalidOperationException("Diagnostic pipe did not complete.");
@@ -124,7 +124,7 @@ internal static class NativeConstructionFixtures
     {
         ArgumentNullException.ThrowIfNull(shapes);
         if(shapes.Count==0)throw new ArgumentException("Sewing requires at least one shape.",nameof(shapes));
-        using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(tolerance,true,true,true,false);
+        using var sewing=global::OCCT.Handle_BRepBuilderAPI_Sewing.Create(tolerance,true,true,true,false);
         foreach(var shape in shapes)sewing.Add(shape);
         using var progress=new global::OCCT.Message_ProgressRange();sewing.Perform(progress);
         var result=sewing.SewedShape();

@@ -27,7 +27,7 @@ public sealed partial class TopologySnapshot
                 while (children.More())
                 {
                     using var child = children.Value();
-                    AddOwnedEdge(edges, TKBRep.TopoDS_Edge(child));
+                    AddOwnedEdge(edges, TopoDSFunctions.Edge(child));
                     children.Next();
                 }
             }
@@ -40,7 +40,7 @@ public sealed partial class TopologySnapshot
                     AddFinding(findings, TopologyFindingKind.DegenerateEdge, members.FindIndex(edge) - 1, wireIndex, 1, 0, Options.SmallLength);
                 try
                 {
-                    using var curve = new BRepAdaptor_Curve(edge);
+                    using var curve = Handle_BRepAdaptor_Curve.Create(edge);
                     using var first = curve.Value(curve.FirstParameter());
                     using var last = curve.Value(curve.LastParameter());
                     var start = new ModelPoint(first.X(), first.Y(), first.Z());
@@ -91,7 +91,7 @@ public sealed partial class TopologySnapshot
             }
             else AddFinding(findings, TopologyFindingKind.EndpointGap, wireIndex, -1, 3, 0, Options.Tolerance);
 
-            using var analysis = new ShapeAnalysis_Wire(wire, face, Options.Tolerance);
+            using var analysis = Handle_ShapeAnalysis_Wire.Create(wire, face, Options.Tolerance);
             using var data = analysis.WireData();
             for (int index = wire.Closed() ? 1 : 2; index <= analysis.NbEdges(); ++index)
             {

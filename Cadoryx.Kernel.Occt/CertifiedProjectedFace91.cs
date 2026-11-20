@@ -46,7 +46,7 @@ internal static class CertifiedProjectedFace91
                     using var projectedWireMaker=new global::OCCT.BRepBuilderAPI_MakeWire();
                     foreach(var edge in edges)
                     {
-                        using var typedEdge=global::OCCT.TKBRep.TopoDS_Edge(edge);
+                        using var typedEdge=global::OCCT.TopoDSFunctions.Edge(edge);
                         projectedWireMaker.Add(typedEdge);
                     }
                     var wire=projectedWireMaker.Wire();

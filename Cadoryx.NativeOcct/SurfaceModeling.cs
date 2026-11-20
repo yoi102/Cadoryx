@@ -8,19 +8,19 @@ public static partial class SurfaceModeling
     {
         internal TopoDS_Face Face { get; }
         internal TopLoc_Location Location { get; }
-        internal Geom_Surface Surface { get; }
+        internal Handle_Geom_Surface Surface { get; }
         internal SurfaceParameterBounds Bounds { get; }
 
         private FaceData(TopoDS_Face face, TopLoc_Location location,
-            Geom_Surface surface, SurfaceParameterBounds bounds)
+            Handle_Geom_Surface surface, SurfaceParameterBounds bounds)
             => (Face, Location, Surface, Bounds) = (face, location, surface, bounds);
 
         internal static FaceData Create(TopoDS_Shape shape)
         {
             NativeTopology.RequireShape(shape);
-            var face = TKBRep.TopoDS_Face(shape);
+            var face = TopoDSFunctions.Face(shape);
             TopLoc_Location? location = null;
-            Geom_Surface? surface = null;
+            Handle_Geom_Surface? surface = null;
             try
             {
                 location = new TopLoc_Location();
@@ -60,9 +60,9 @@ public static partial class SurfaceModeling
     public static SurfaceDescriptor Describe(TopoDS_Shape face)
     {
         using var data = FaceData.Create(face);
-        using var adaptor = new BRepAdaptor_Surface(data.Face, true);
+        using var adaptor = Handle_BRepAdaptor_Surface.Create(data.Face, true);
         bool periodicU = data.Surface.IsUPeriodic(), periodicV = data.Surface.IsVPeriodic();
-        return new(adaptor.GetType_(), data.Bounds,
+        return new(adaptor.GetType(), data.Bounds,
             data.Face.Orientation() == TopAbs_Orientation.TopAbs_REVERSED,
             data.Surface.IsUClosed(), data.Surface.IsVClosed(), periodicU, periodicV,
             periodicU ? data.Surface.UPeriod() : 0, periodicV ? data.Surface.VPeriod() : 0);

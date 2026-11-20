@@ -66,23 +66,23 @@ internal static partial class ExactStepOffsets
     /// </summary>
     internal static readonly object TransferGate = new();
 
+    /// <summary>
+    /// Disables every shape-process operation for one exact transfer and restores the writer defaults
+    /// (SplitCommonVertex, DirectFaces) afterwards. OCCT.Wrapper p63 exposes the <c>std::bitset&lt;18&gt;</c> flags as
+    /// <c>ulong</c>: bit i is <c>ShapeProcess_Operation</c> value i.
+    /// </summary>
     internal readonly struct ShapeProcessDisabled : IDisposable
     {
-        private readonly Action<ShapeProcess_OperationsFlags> set;
-        public ShapeProcessDisabled(Action<ShapeProcess_OperationsFlags> set)
+        private static readonly ulong Defaults =
+            (1UL << (int)ShapeProcess_Operation.SplitCommonVertex) | (1UL << (int)ShapeProcess_Operation.DirectFaces);
+        private readonly Action<ulong> set;
+        public ShapeProcessDisabled(Action<ulong> set)
         {
             if (!Monitor.IsEntered(TransferGate)) throw new InvalidOperationException("Exact STEP transfer requires the shared transfer gate.");
             this.set = set;
-            using var none = new ShapeProcess_OperationsFlags();
-            set(none);
+            set(0);
         }
-        public void Dispose()
-        {
-            using var defaults = new ShapeProcess_OperationsFlags();
-            defaults.set((ulong)ShapeProcess.Operation.SplitCommonVertex).Dispose();
-            defaults.set((ulong)ShapeProcess.Operation.DirectFaces).Dispose();
-            set(defaults);
-        }
+        public void Dispose() => set(Defaults);
     }
 
     /// <summary>
@@ -91,14 +91,14 @@ internal static partial class ExactStepOffsets
     /// </summary>
     internal static bool TryTransferExact(STEPControl_Writer writer, TopoDS_Shape original)
     {
-        using var edges = new TopTools_IndexedMapOfShape();
+        using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(original, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
         if (edges.Extent() > 100000) throw new GeometryInspectionException("Exact STEP private transfer edge budget exceeded.");
         bool hasOffset = false;
         for (int i = 1; i <= edges.Extent() && !hasOffset; i++)
         {
             using var shape = edges.FindKey(i);
-            using var edge = TKBRep.TopoDS_Edge(shape);
+            using var edge = TopoDSFunctions.Edge(shape);
             double first = 0, last = 0;
             using var curve = BRep_Tool.Curve(edge, ref first, ref last);
             hasOffset = !curve.IsNull() && HasOffset(curve);

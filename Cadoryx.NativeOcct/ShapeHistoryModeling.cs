@@ -20,7 +20,7 @@ public static class ShapeHistoryModeling
             using var shape = algorithm.Shape();
             result.SetShape(shape);
             result.Done = true;
-            using var final = new TopTools_IndexedMapOfShape();
+            using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
             TopExp.MapShapes(shape, final);
             Require(final.Extent() <= 100000, "Result topology exceeds the history limit.");
             if (NativeFeatureHistory.HasStableDiagnosticMap(final, shape))
@@ -55,7 +55,7 @@ public static class ShapeHistoryModeling
         for (int index = 0; index < graph.Count; ++index) builder.Add(compound, graph.At(index));
         using var result = new NativeFeatureResultBuilder(LocalFeatureOperation.Compound) { Ready = true, Done = true };
         result.SetShape(compound);
-        using var final = new TopTools_IndexedMapOfShape();
+        using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(compound, final);
         Require(final.Extent() <= 100000, "Result topology exceeds the history limit.");
         if (NativeFeatureHistory.HasStableDiagnosticMap(final, compound))

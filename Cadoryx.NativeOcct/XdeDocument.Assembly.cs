@@ -51,7 +51,7 @@ public sealed partial class XdeDocument
         NativeTopology.RequireShape(shape);
         RequireCommand();
         using var label = Resolve(definition.Entry);
-        if (XCAFDoc_ShapeTool.IsReference(label))
+        if (Handle_XCAFDoc_ShapeTool.IsReference(label))
             throw new ArgumentException("A component occurrence cannot own a replacement definition shape.", nameof(definition));
         using var tool = ShapeTool();
         tool.SetShape(label, shape);
@@ -77,7 +77,7 @@ public sealed partial class XdeDocument
         EnsureOwns(occurrence);
         RequireCommand();
         using var label = Resolve(occurrence.Entry);
-        if (!XCAFDoc_ShapeTool.IsComponent(label))
+        if (!Handle_XCAFDoc_ShapeTool.IsComponent(label))
             throw new ArgumentException("The XDE label is not a component occurrence.", nameof(occurrence));
         using var tool = ShapeTool();
         tool.RemoveComponent(label);
@@ -87,12 +87,12 @@ public sealed partial class XdeDocument
     internal string? GetComment(string entry)
     {
         using var label = Resolve(entry);
-        using var id = TDataStd_Comment.GetID();
-        TDF_Attribute found = null;
-        bool present = label.FindAttribute(id, ref found);
+        using var id = Handle_TDataStd_Comment.GetID();
+        var found = new Handle_TDF_Attribute();
+        bool present = label.FindAttribute(id, found);
         using var held = found;
         if (!present) return null;
-        using var comment = OcctHandles.DownCast<TDataStd_Comment>(found);
+        using var comment = Handle_TDataStd_Comment.DownCast(found);
         using var text = comment.Get();
         return text.ToString();
     }
@@ -103,13 +103,13 @@ public sealed partial class XdeDocument
         using var label = Resolve(entry);
         if (value is null)
         {
-            using var id = TDataStd_Comment.GetID();
+            using var id = Handle_TDataStd_Comment.GetID();
             label.ForgetAttribute(id);
         }
         else
         {
             using var text = new TCollection_ExtendedString(value, true);
-            using var comment = TDataStd_Comment.Set(label, text);
+            using var comment = Handle_TDataStd_Comment.Set(label, text);
         }
     }
 }

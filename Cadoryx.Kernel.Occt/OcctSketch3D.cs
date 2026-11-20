@@ -55,7 +55,7 @@ public sealed partial class OcctGeometryKernel
                 }
             }
             using var maker=new global::OCCT.BRepBuilderAPI_MakeWire();
-            foreach(var edge in edges){using var native=global::OCCT.TKBRep.TopoDS_Edge(edge);maker.Add(native);}
+            foreach(var edge in edges){using var native=global::OCCT.TopoDSFunctions.Edge(edge);maker.Add(native);}
             if(!maker.IsDone())throw new CadValidationException("The 3D sketch edges do not form one connected path.");
             return maker.Wire();
         }
@@ -129,7 +129,7 @@ public sealed partial class OcctGeometryKernel
         {
             var ends=edges.Select(e=>
             {
-                using var native=global::OCCT.TKBRep.TopoDS_Edge(e);using var curve=new global::OCCT.BRepAdaptor_Curve(native);
+                using var native=global::OCCT.TopoDSFunctions.Edge(e);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(native);
                 var a=e.EvaluateEdge(curve.FirstParameter());var b=e.EvaluateEdge(curve.LastParameter());
                 return new[]{(P:new Vector3d(a.Point.X,a.Point.Y,a.Point.Z),T:new Vector3d(a.Tangent.X,a.Tangent.Y,a.Tangent.Z).Normalized()),
                     (P:new Vector3d(b.Point.X,b.Point.Y,b.Point.Z),T:new Vector3d(b.Tangent.X,b.Tangent.Y,b.Tangent.Z).Normalized())};
@@ -148,7 +148,7 @@ public sealed partial class OcctGeometryKernel
         var edges=wire.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         try
         {
-            using var first=global::OCCT.TKBRep.TopoDS_Edge(edges[0]);using var curve=new global::OCCT.BRepAdaptor_Curve(first);
+            using var first=global::OCCT.TopoDSFunctions.Edge(edges[0]);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(first);
             double a=curve.FirstParameter(),b=curve.LastParameter();
             var head=edges[0].EvaluateEdge(a);var tail=edges[0].EvaluateEdge(b);
             Vector3d P(ModelPoint p)=>new(p.X,p.Y,p.Z);
@@ -174,6 +174,6 @@ public sealed partial class OcctGeometryKernel
         using var origin=new global::OCCT.gp_Pnt(center.X,center.Y,center.Z);using var axis=new global::OCCT.gp_Dir(normal.X,normal.Y,normal.Z);
         using var frame=new global::OCCT.gp_Ax2(origin,axis);using var circle=new global::OCCT.gp_Circ(frame,radius);
         using var edgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(circle);using var edge=edgeMaker.Edge();
-        using var wireMaker=new global::OCCT.BRepBuilderAPI_MakeWire(global::OCCT.TKBRep.TopoDS_Edge(edge));return wireMaker.Wire();
+        using var wireMaker=new global::OCCT.BRepBuilderAPI_MakeWire(global::OCCT.TopoDSFunctions.Edge(edge));return wireMaker.Wire();
     }
 }

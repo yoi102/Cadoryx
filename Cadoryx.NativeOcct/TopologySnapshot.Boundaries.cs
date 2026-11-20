@@ -59,7 +59,7 @@ public sealed partial class TopologySnapshot
                 {
                     // MakeFace can attach pcurves. Measure an independent copy.
                     using var copy = NativeShapeCopy.DeepCopy(wire);
-                    using var planarWire = TKBRep.TopoDS_Wire(copy);
+                    using var planarWire = TopoDSFunctions.Wire(copy);
                     using var planar = new BRepBuilderAPI_MakeFace(planarWire, true);
                     if (planar.IsDone())
                     {
@@ -114,7 +114,7 @@ public sealed partial class TopologySnapshot
             while (wires.More())
             {
                 using var wire = wires.Current();
-                AddOwnedWire(result, TKBRep.TopoDS_Wire(wire));
+                AddOwnedWire(result, TopoDSFunctions.Wire(wire));
                 wires.Next();
             }
             return result;
@@ -128,7 +128,7 @@ public sealed partial class TopologySnapshot
         while (wires.More())
         {
             using var wire = wires.Current();
-            AddOwnedWire(result, TKBRep.TopoDS_Wire(wire));
+            AddOwnedWire(result, TopoDSFunctions.Wire(wire));
             wires.Next();
         }
     }

@@ -56,12 +56,12 @@ internal static partial class ExactStepOffsets
         public void Dispose() => axes?.Dispose();
     }
 
-    private static Geom2d_Curve ExactPlanarCurve(Geom_Curve curve, ExactPlaneCoordinates plane, int depth = 0)
+    private static Handle_Geom2d_Curve ExactPlanarCurve(Handle_Geom_Curve curve, ExactPlaneCoordinates plane, int depth = 0)
     {
         if (curve.IsNull() || depth > 32)
             throw new GeometryInspectionException("Invalid or over-depth exact planar pcurve basis.");
         using var transient = curve.Share();
-        var offset = OcctHandles.DownCast<Geom_OffsetCurve>(transient);
+        var offset = Handle_Geom_OffsetCurve.DownCast(transient);
         if (!offset.IsNull())
         {
             using var direction = offset.Direction();
@@ -69,18 +69,18 @@ internal static partial class ExactStepOffsets
             if (!double.IsFinite(distance)) throw new GeometryInspectionException("Nonfinite exact planar offset.");
             using var source = offset.BasisCurve();
             using var basis = ExactPlanarCurve(source, plane, depth + 1);
-            using var result = new Geom2d_OffsetCurve(basis, distance * sign);
-            return result.Share();
+            using var result = Handle_Geom2d_OffsetCurve.Create(basis, distance * sign);
+            return result.Share().AsGeom2d_Curve();
         }
-        var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(transient);
+        var trimmed = Handle_Geom_TrimmedCurve.DownCast(transient);
         if (!trimmed.IsNull())
         {
             using var source = trimmed.BasisCurve();
             using var basis = ExactPlanarCurve(source, plane, depth + 1);
-            using var result = new Geom2d_TrimmedCurve(basis, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
-            return result.Share();
+            using var result = Handle_Geom2d_TrimmedCurve.Create(basis, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
+            return result.Share().AsGeom2d_Curve();
         }
-        var line = OcctHandles.DownCast<Geom_Line>(transient);
+        var line = Handle_Geom_Line.DownCast(transient);
         if (!line.IsNull())
         {
             using var axes = line.Position();
@@ -88,28 +88,28 @@ internal static partial class ExactStepOffsets
             using var direction = axes.Direction();
             using var point = plane.Point(location);
             using var vector = plane.Direction(direction);
-            using var result = new Geom2d_Line(point, vector);
-            return result.Share();
+            using var result = Handle_Geom2d_Line.Create(point, vector);
+            return result.Share().AsGeom2d_Curve();
         }
-        var circle = OcctHandles.DownCast<Geom_Circle>(transient);
+        var circle = Handle_Geom_Circle.DownCast(transient);
         if (!circle.IsNull())
         {
             using var sourceAxes = circle.Position();
             using var axes = PlanarAxes(sourceAxes, plane);
-            using var result = new Geom2d_Circle(axes, circle.Radius());
-            return result.Share();
+            using var result = Handle_Geom2d_Circle.Create(axes, circle.Radius());
+            return result.Share().AsGeom2d_Curve();
         }
-        var ellipse = OcctHandles.DownCast<Geom_Ellipse>(transient);
+        var ellipse = Handle_Geom_Ellipse.DownCast(transient);
         if (!ellipse.IsNull())
         {
             using var sourceAxes = ellipse.Position();
             using var axes = PlanarAxes(sourceAxes, plane);
-            using var result = new Geom2d_Ellipse(axes, ellipse.MajorRadius(), ellipse.MinorRadius());
-            return result.Share();
+            using var result = Handle_Geom2d_Ellipse.Create(axes, ellipse.MajorRadius(), ellipse.MinorRadius());
+            return result.Share().AsGeom2d_Curve();
         }
-        var spline = OcctHandles.DownCast<Geom_BSplineCurve>(transient);
+        var spline = Handle_Geom_BSplineCurve.DownCast(transient);
         if (!spline.IsNull()) return PlanarSpline(spline, plane);
-        var bezier = OcctHandles.DownCast<Geom_BezierCurve>(transient);
+        var bezier = Handle_Geom_BezierCurve.DownCast(transient);
         if (!bezier.IsNull()) return PlanarBezier(bezier, plane);
         throw new GeometryInspectionException("Unsupported exact planar pcurve basis kind.");
     }
@@ -125,11 +125,11 @@ internal static partial class ExactStepOffsets
         return new(point, x, y);
     }
 
-    private static Geom2d_Curve PlanarSpline(Geom_BSplineCurve spline, ExactPlaneCoordinates plane)
+    private static Handle_Geom2d_Curve PlanarSpline(Handle_Geom_BSplineCurve spline, ExactPlaneCoordinates plane)
     {
         if (spline.NbPoles() > 100000 || spline.NbKnots() > 100000)
             throw new GeometryInspectionException("Exact planar spline control budget exceeded.");
-        using var poles = new TColgp_Array1OfPnt2d(1, spline.NbPoles());
+        using var poles = new NCollection_Array1_gp_Pnt2d(1, spline.NbPoles());
         for (int index = 1; index <= spline.NbPoles(); index++)
         {
             using var source = spline.Pole(index);
@@ -141,16 +141,16 @@ internal static partial class ExactStepOffsets
         if (spline.IsRational())
         {
             using var weights = spline.WeightsArray();
-            using var result = new Geom2d_BSplineCurve(poles, weights, knots, multiplicities, spline.Degree(), spline.IsPeriodic());
-            return result.Share();
+            using var result = Handle_Geom2d_BSplineCurve.Create(poles, weights, knots, multiplicities, spline.Degree(), spline.IsPeriodic());
+            return result.Share().AsGeom2d_Curve();
         }
-        using var polynomial = new Geom2d_BSplineCurve(poles, knots, multiplicities, spline.Degree(), spline.IsPeriodic());
-        return polynomial.Share();
+        using var polynomial = Handle_Geom2d_BSplineCurve.Create(poles, knots, multiplicities, spline.Degree(), spline.IsPeriodic());
+        return polynomial.Share().AsGeom2d_Curve();
     }
 
-    private static Geom2d_Curve PlanarBezier(Geom_BezierCurve bezier, ExactPlaneCoordinates plane)
+    private static Handle_Geom2d_Curve PlanarBezier(Handle_Geom_BezierCurve bezier, ExactPlaneCoordinates plane)
     {
-        using var poles = new TColgp_Array1OfPnt2d(1, bezier.NbPoles());
+        using var poles = new NCollection_Array1_gp_Pnt2d(1, bezier.NbPoles());
         for (int index = 1; index <= bezier.NbPoles(); index++)
         {
             using var source = bezier.Pole(index);
@@ -160,15 +160,15 @@ internal static partial class ExactStepOffsets
         if (bezier.IsRational())
         {
             using var weights = bezier.WeightsArray();
-            using var result = new Geom2d_BezierCurve(poles, weights);
-            return result.Share();
+            using var result = Handle_Geom2d_BezierCurve.Create(poles, weights);
+            return result.Share().AsGeom2d_Curve();
         }
-        using var polynomial = new Geom2d_BezierCurve(poles);
-        return polynomial.Share();
+        using var polynomial = Handle_Geom2d_BezierCurve.Create(poles);
+        return polynomial.Share().AsGeom2d_Curve();
     }
 
     private readonly record struct PlanarPcurveChange(TopoDS_Edge Edge, TopoDS_Face Face,
-        Geom2d_Curve Curve, double Tolerance) : IDisposable
+        Handle_Geom2d_Curve Curve, double Tolerance) : IDisposable
     {
         public void Dispose()
         {
@@ -180,7 +180,7 @@ internal static partial class ExactStepOffsets
     internal static int CompleteImportedPlanarOffsetPcurves(TopoDS_Shape shape)
     {
         var changes = new List<PlanarPcurveChange>();
-        using var faces = new TopTools_IndexedMapOfShape();
+        using var faces = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(shape, TopAbs_ShapeEnum.TopAbs_FACE, faces);
         if (faces.Extent() > 100000) throw new GeometryInspectionException("Exact planar pcurve face budget exceeded.");
         try
@@ -188,21 +188,21 @@ internal static partial class ExactStepOffsets
             for (int index = 1; index <= faces.Extent(); index++)
             {
                 using var member = faces.FindKey(index);
-                using var face = TKBRep.TopoDS_Face(member);
+                using var face = TopoDSFunctions.Face(member);
                 using var surface = BRep_Tool.Surface(face);
-                var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(surface);
+                var trimmed = Handle_Geom_RectangularTrimmedSurface.DownCast(surface);
                 using var support = trimmed.IsNull() ? surface.Share() : trimmed.BasisSurface();
-                var plane = OcctHandles.DownCast<Geom_Plane>(support);
+                var plane = Handle_Geom_Plane.DownCast(support);
                 if (plane.IsNull()) continue;
                 using var axes = plane.Position();
                 using var coordinates = new ExactPlaneCoordinates(axes);
-                using var edges = new TopTools_IndexedMapOfShape();
+                using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                 TopExp.MapShapes(face, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
                 if (edges.Extent() > 100000) throw new GeometryInspectionException("Exact planar pcurve edge budget exceeded.");
                 for (int edgeIndex = 1; edgeIndex <= edges.Extent(); edgeIndex++)
                 {
                     using var edgeMember = edges.FindKey(edgeIndex);
-                    using var edge = TKBRep.TopoDS_Edge(edgeMember);
+                    using var edge = TopoDSFunctions.Edge(edgeMember);
                     double first = 0, last = 0, lower = 0, upper = 0;
                     using var curve = BRep_Tool.Curve(edge, ref first, ref last);
                     if (curve.IsNull() || !HasOffset(curve)) continue;
@@ -228,18 +228,18 @@ internal static partial class ExactStepOffsets
         finally { foreach (var change in changes) change.Dispose(); }
     }
 
-    internal static int CompleteImportedPlanarOffsetPcurves(TDocStd_Document document)
+    internal static int CompleteImportedPlanarOffsetPcurves(Handle_TDocStd_Document document)
     {
         if (document.IsNull()) throw new GeometryInspectionException("Exact planar pcurve import document is null.");
         using var main = document.Main();
-        using var tool = XCAFDoc_DocumentTool.ShapeTool(main);
-        using var roots = new TDF_LabelSequence();
+        using var tool = Handle_XCAFDoc_DocumentTool.ShapeTool(main);
+        using var roots = new NCollection_Sequence_TDF_Label();
         tool.GetFreeShapes(roots);
         int repaired = 0;
         for (int index = 1; index <= roots.Length(); index++)
         {
             using var label = roots.Value(index);
-            using var shape = XCAFDoc_ShapeTool.GetShape(label);
+            using var shape = Handle_XCAFDoc_ShapeTool.GetShape(label);
             repaired += CompleteImportedPlanarOffsetPcurves(shape);
         }
         return repaired;

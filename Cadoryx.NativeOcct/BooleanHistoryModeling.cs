@@ -14,8 +14,8 @@ public static class BooleanHistoryModeling
         if (inputs.Count is < 2 or > 256) throw new ArgumentException("Expected two to 256 snapshots.", nameof(inputs));
         if (argumentCount < 1 || argumentCount >= inputs.Count) throw new ArgumentOutOfRangeException(nameof(argumentCount));
         using var graph = new NativeFeatureInputGraph(NativeFeatureHistory.InputShapes(inputs));
-        using var arguments = new TopTools_ListOfShape();
-        using var tools = new TopTools_ListOfShape();
+        using var arguments = new NCollection_List_TopoDS_Shape();
+        using var tools = new NCollection_List_TopoDS_Shape();
         for (int index = 0; index < graph.Count; ++index)
         {
             var group = index < argumentCount ? arguments : tools;
@@ -50,7 +50,7 @@ public static class BooleanHistoryModeling
             using var shape = algorithm.Shape();
             result.SetShape(shape);
             result.Done = true;
-            using var final = new TopTools_IndexedMapOfShape();
+            using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
             TopExp.MapShapes(shape, final);
             bool stable = NativeFeatureHistory.HasStableDiagnosticMap(final, shape);
             if (stable) NativeFeatureHistory.Capture(algorithm, graph, result);

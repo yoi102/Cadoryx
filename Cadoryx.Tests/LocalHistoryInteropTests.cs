@@ -19,7 +19,7 @@ public sealed class LocalHistoryInteropTests
         using var cutShape=cut.Shape();
         Assert.True(cutShape.IsValid);
         Assert.Equal(4800,Math.Abs(cutShape.InspectVolumeProperties().Mass),5);
-        using var sourceFaces=new global::OCCT.TopTools_IndexedMapOfShape();
+        using var sourceFaces=new global::OCCT.NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         global::OCCT.TopExp.MapShapes(box,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,sourceFaces);
         int modifiedSourceCount=0,modifiedResultCount=0;
         for(int index=1;index<=sourceFaces.Extent();++index)
@@ -27,7 +27,7 @@ public sealed class LocalHistoryInteropTests
             using var sourceFace=sourceFaces.FindKey(index);
             using var modified=cut.Modified(sourceFace);
             if(!modified.IsEmpty())++modifiedSourceCount;
-            modifiedResultCount+=modified.Length();
+            modifiedResultCount+=modified.Size();
         }
         Assert.True(modifiedResultCount>modifiedSourceCount);
         using var grouped=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[box],[placed],new FeatureModelingOptions{NonDestructive=true});

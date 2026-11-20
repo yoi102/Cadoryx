@@ -17,7 +17,7 @@ internal static class NativeContourDiscovery
             for (int index = 0; index < seeds.Count; ++index)
             {
                 using var source = graph.Subshape(0, seeds[index], TopAbs_ShapeEnum.TopAbs_EDGE);
-                using var edge = TKBRep.TopoDS_Edge(source);
+                using var edge = TopoDSFunctions.Edge(source);
                 if (algorithm.Contour(edge) != contour) continue;
                 program = index;
                 break;

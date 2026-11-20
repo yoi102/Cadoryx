@@ -9,7 +9,7 @@ public static class NativeTopologyEditing
     {
         NativeTopology.RequireShape(root);
         NativeTopology.RequireShape(selected);
-        using var members = new TopTools_IndexedMapOfShape();
+        using var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(root, members);
         int found = members.FindIndex(selected);
         return found == 0 ? -1 : found - 1;
@@ -20,7 +20,7 @@ public static class NativeTopologyEditing
     {
         NativeTopology.RequireShape(root);
         NativeTopology.RequireShape(selected);
-        using var members = new TopTools_IndexedMapOfShape();
+        using var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(root, members);
         int found = -1;
         for (int index = 1; index <= members.Extent(); ++index)
@@ -48,7 +48,7 @@ public static class NativeTopologyEditing
         NativeTopology.RequireShape(replacement);
         if (!Contains(shape, target))
             throw new ArgumentException("The replacement target is not contained in the source topology.", nameof(target));
-        using var reshaper = new BRepTools_ReShape();
+        using var reshaper = Handle_BRepTools_ReShape.Create();
         reshaper.Replace(target, replacement);
         return RequireResult(reshaper.Apply(shape), "replacement");
     }
@@ -60,7 +60,7 @@ public static class NativeTopologyEditing
         if (shape.IsSame(target)) throw new ArgumentException("The root shape cannot be removed from itself.", nameof(target));
         if (!Contains(shape, target))
             throw new ArgumentException("The removal target is not contained in the source topology.", nameof(target));
-        using var reshaper = new BRepTools_ReShape();
+        using var reshaper = Handle_BRepTools_ReShape.Create();
         reshaper.Remove(target);
         return RequireResult(reshaper.Apply(shape), "removal");
     }

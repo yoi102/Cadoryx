@@ -322,7 +322,7 @@ public sealed class SketchCurve2d
     };
     internal double ToNormalized(double native) => (native - FirstParameter) / (LastParameter - FirstParameter);
 
-    internal Geom2d_Curve BuildNative() => NativeSketchCurve.Build(this);
+    internal Handle_Geom2d_Curve BuildNative() => NativeSketchCurve.Build(this);
 
     private SketchCurve2d Copy(bool? reversed = null, double? firstParameter = null, double? lastParameter = null) =>
         new(Kind, poles, weights, knots, multiplicities, Degree, Periodic, reversed ?? Reversed,

@@ -5,32 +5,32 @@ namespace Cadoryx.NativeOcct;
 
 internal static class NativeSketchProjection
 {
-    internal static Geom2d_Curve Project(Geom_Curve curve, gp_Pln plane,
+    internal static Handle_Geom2d_Curve Project(Handle_Geom_Curve curve, gp_Pln plane,
         double first, double last, double tolerance, int depth = 0)
     {
         Require(!curve.IsNull() && depth <= 64, "Invalid or over-deep native expression basis.");
-        var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(curve);
+        var trimmed = Handle_Geom_TrimmedCurve.DownCast(curve);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
             using var projected = Project(basis, plane, first, last, tolerance, depth + 1);
-            using var result = new Geom2d_TrimmedCurve(projected, first, last, true, false);
-            return result.Share();
+            using var result = Handle_Geom2d_TrimmedCurve.Create(projected, first, last, true, false);
+            return result.Share().AsGeom2d_Curve();
         }
         using var axis = plane.Axis();
         using var normal = axis.Direction();
-        var offset = OcctHandles.DownCast<Geom_OffsetCurve>(curve);
+        var offset = Handle_Geom_OffsetCurve.DownCast(curve);
         if (!offset.IsNull())
         {
             using var direction = offset.Direction();
             Require(direction.IsParallel(normal, 1e-10), "Offset direction is not parallel to the sketch plane normal.");
             using var basis = offset.BasisCurve();
             using var projected = Project(basis, plane, first, last, tolerance, depth + 1);
-            using var domain = new Geom2dAdaptor_Curve(projected, first, last);
+            using var domain = Handle_Geom2dAdaptor_Curve.Create(projected, first, last);
             NativeSketchContinuation.RequireC1(domain.Continuity(), "Exact offset pcurve finite basis must be at least C1.");
             double sign = direction.Dot(normal) < 0 ? -1 : 1;
-            using var result = new Geom2d_OffsetCurve(projected, offset.Offset() * sign, true);
-            return result.Share();
+            using var result = Handle_Geom2d_OffsetCurve.Create(projected, offset.Offset() * sign, true);
+            return result.Share().AsGeom2d_Curve();
         }
         RequirePlanarBasis(curve, plane, normal, tolerance);
         var projection = GeomAPI.To2d(curve, plane);
@@ -42,9 +42,9 @@ internal static class NativeSketchProjection
         catch { projection?.Dispose(); throw; }
     }
 
-    private static void RequirePlanarBasis(Geom_Curve curve, gp_Pln plane, gp_Dir normal, double tolerance)
+    private static void RequirePlanarBasis(Handle_Geom_Curve curve, gp_Pln plane, gp_Dir normal, double tolerance)
     {
-        var line = OcctHandles.DownCast<Geom_Line>(curve);
+        var line = Handle_Geom_Line.DownCast(curve);
         if (!line.IsNull())
         {
             using var native = line.Lin();
@@ -54,7 +54,7 @@ internal static class NativeSketchProjection
             Require(Math.Abs(direction.Dot(normal)) <= 1e-10, "Line direction leaves the sketch plane.");
             return;
         }
-        var circle = OcctHandles.DownCast<Geom_Circle>(curve);
+        var circle = Handle_Geom_Circle.DownCast(curve);
         if (!circle.IsNull())
         {
             using var native = circle.Circ();
@@ -65,7 +65,7 @@ internal static class NativeSketchProjection
             Require(direction.IsParallel(normal, 1e-10), "Circle support is not in the sketch plane.");
             return;
         }
-        var ellipse = OcctHandles.DownCast<Geom_Ellipse>(curve);
+        var ellipse = Handle_Geom_Ellipse.DownCast(curve);
         if (!ellipse.IsNull())
         {
             using var native = ellipse.Elips();
@@ -76,7 +76,7 @@ internal static class NativeSketchProjection
             Require(direction.IsParallel(normal, 1e-10), "Ellipse support is not in the sketch plane.");
             return;
         }
-        var bezier = OcctHandles.DownCast<Geom_BezierCurve>(curve);
+        var bezier = Handle_Geom_BezierCurve.DownCast(curve);
         if (!bezier.IsNull())
         {
             for (int index = 1; index <= bezier.NbPoles(); ++index)
@@ -86,7 +86,7 @@ internal static class NativeSketchProjection
             }
             return;
         }
-        var spline = OcctHandles.DownCast<Geom_BSplineCurve>(curve);
+        var spline = Handle_Geom_BSplineCurve.DownCast(curve);
         Require(!spline.IsNull(), "The wire contains an unsupported exact sketch basis.");
         for (int index = 1; index <= spline.NbPoles(); ++index)
         {

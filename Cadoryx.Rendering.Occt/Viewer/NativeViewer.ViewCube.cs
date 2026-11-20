@@ -4,8 +4,8 @@ namespace Cadoryx.Rendering.Occt;
 
 public sealed partial class NativeViewer
 {
-    private AIS_ViewCube? viewCube;
-    private AIS_Shape? viewCubeLeftArrow, viewCubeRightArrow;
+    private Handle_AIS_ViewCube? viewCube;
+    private Handle_AIS_Shape? viewCubeLeftArrow, viewCubeRightArrow;
     private double viewCubeIdleTransparency = 0.55;
     private bool viewCubeHovered;
 
@@ -51,7 +51,7 @@ public sealed partial class NativeViewer
         return TargetCameraWithoutDisplayChange((V3d_TypeOfOrientation)(int)orientation);
     }
 
-    /// <summary>Works on a detached camera copy; V3d_View::SetProj would touch the displayed view.</summary>
+    /// <summary>Works on a detached camera copy; Handle_V3d_View::SetProj would touch the displayed view.</summary>
     private ViewerCameraState TargetCameraWithoutDisplayChange(V3d_TypeOfOrientation orientation)
     {
         using var axis = V3d.GetProjAxis(orientation);
@@ -59,7 +59,7 @@ public sealed partial class NativeViewer
         (double X, double Y, double Z) referenceUp = az > 0.999 ? (0, 1, 0) : az < -0.999 ? (0, -1, 0) : (0, 0, 1);
         double dot = referenceUp.X * ax + referenceUp.Y * ay + referenceUp.Z * az;
         using var current = view.Camera();
-        using var preview = new Graphic3d_Camera(current);
+        using var preview = Handle_Graphic3d_Camera.Create(current);
         using var direction = new gp_Dir(-ax, -ay, -az);
         preview.SetDirection(direction);
         using var up = new gp_Dir(referenceUp.X - ax * dot, referenceUp.Y - ay * dot, referenceUp.Z - az * dot);
@@ -85,13 +85,13 @@ public sealed partial class NativeViewer
             }
             viewCubeLeftArrow ??= MakeViewCubeRollArrow(true);
             viewCubeRightArrow ??= MakeViewCubeRollArrow(false);
-            using (var cube = viewCube.Share()) context.Display(cube, false);
+            using (var cube = viewCube.Share()) context.Display(cube.AsAIS_InteractiveObject(), false);
             SyncViewCubeRollArrows();
         }
         else if (viewCube is not null)
         {
-            using (var cube = viewCube.Share()) context.Remove(cube, false);
-            foreach (var arrow in Arrows()) { using var item = arrow.Share(); context.Remove(item, false); }
+            using (var cube = viewCube.Share()) context.Remove(cube.AsAIS_InteractiveObject(), false);
+            foreach (var arrow in Arrows()) { using var item = arrow.Share(); context.Remove(item.AsAIS_InteractiveObject(), false); }
         }
         view.Redraw();
     }
@@ -137,7 +137,7 @@ public sealed partial class NativeViewer
     {
         EnsureThread();
         if (viewCube is null) return null;
-        using (var cube = viewCube.Share()) if (!context.IsDisplayed(cube)) return null;
+        using (var cube = viewCube.Share()) if (!context.IsDisplayed(cube.AsAIS_InteractiveObject())) return null;
         int width = 0, height = 0;
         window.Size(ref width, ref height);
         // Keep ordinary model clicks out of AIS detection; the cube occupies only this corner.
@@ -145,39 +145,39 @@ public sealed partial class NativeViewer
         context.MoveTo(x, y, view, false);
         if (!context.HasDetected()) return null;
         using var owner = context.DetectedOwner();
-        var cubeOwner = OcctHandles.DownCast<AIS_ViewCubeOwner>(owner);
+        var cubeOwner = Handle_AIS_ViewCubeOwner.DownCast(owner);
         if (!cubeOwner.IsNull())
         {
             using var selectable = cubeOwner.Selectable();
             using var cubeSelectable = viewCube.Share();
-            if (selectable.IsSameHandle(cubeSelectable))
+            if (selectable.IsSameHandle(cubeSelectable.AsSelectMgr_SelectableObject()))
             {
                 int action = (int)cubeOwner.MainOrientation();
                 return action is >= 0 and <= 25 ? new ViewerCubeHit((ViewerCubeOrientation)action, ViewerCubeTurn.None) : null;
             }
         }
         using var detected = context.DetectedInteractive();
-        if (viewCubeLeftArrow is not null) { using var left = viewCubeLeftArrow.Share(); if (detected.IsSameHandle(left)) return new(null, ViewerCubeTurn.Left); }
-        if (viewCubeRightArrow is not null) { using var right = viewCubeRightArrow.Share(); if (detected.IsSameHandle(right)) return new(null, ViewerCubeTurn.Right); }
+        if (viewCubeLeftArrow is not null) { using var left = viewCubeLeftArrow.Share(); if (detected.IsSameHandle(left.AsAIS_InteractiveObject())) return new(null, ViewerCubeTurn.Left); }
+        if (viewCubeRightArrow is not null) { using var right = viewCubeRightArrow.Share(); if (detected.IsSameHandle(right.AsAIS_InteractiveObject())) return new(null, ViewerCubeTurn.Right); }
         return null;
     }
 
-    private IEnumerable<AIS_Shape> Arrows()
+    private IEnumerable<Handle_AIS_Shape> Arrows()
     {
         if (viewCubeLeftArrow is not null) yield return viewCubeLeftArrow;
         if (viewCubeRightArrow is not null) yield return viewCubeRightArrow;
     }
 
-    private static AIS_ViewCube MakeViewCube()
+    private static Handle_AIS_ViewCube MakeViewCube()
     {
-        var cube = new AIS_ViewCube();
+        var cube = Handle_AIS_ViewCube.Create();
         try
         {
             cube.SetAutoStartAnimation(false);
             cube.SetSize(48.0);
             cube.SetDrawAxes(false);
-            using var offset = new Graphic3d_Vec2i(82, 82);
-            using var persistence = new Graphic3d_TransformPers(Graphic3d_TransModeFlags.Graphic3d_TMF_TriedronPers,
+            using var offset = new NCollection_Vec2_int_(82, 82);
+            using var persistence = Handle_Graphic3d_TransformPers.Create(Graphic3d_TransModeFlags.Graphic3d_TMF_TriedronPers,
                 Aspect_TypeOfTriedronPosition.Aspect_TOTP_RIGHT_UPPER, offset);
             cube.SetTransformPersistence(persistence);
             return cube;
@@ -185,7 +185,7 @@ public sealed partial class NativeViewer
         catch { cube?.Dispose(); throw; }
     }
 
-    private static AIS_Shape MakeViewCubeRollArrow(bool left)
+    private static Handle_AIS_Shape MakeViewCubeRollArrow(bool left)
     {
         const double radius = 20.0;
         double cx = left ? 12.0 : 35.0, cy = left ? 30.0 : 10.0;
@@ -211,17 +211,17 @@ public sealed partial class NativeViewer
         double nx = -ty, ny = tx;
         Edge(tip, (tip.X - 8.0 * tx + 4.0 * nx, tip.Y - 8.0 * ty + 4.0 * ny));
         Edge(tip, (tip.X - 8.0 * tx - 4.0 * nx, tip.Y - 8.0 * ty - 4.0 * ny));
-        var arrow = new AIS_Shape(root);
+        var arrow = Handle_AIS_Shape.Create(root);
         try
         {
-            using var offset = new Graphic3d_Vec2i(82, 82);
-            using var persistence = new Graphic3d_TransformPers(Graphic3d_TransModeFlags.Graphic3d_TMF_2d,
+            using var offset = new NCollection_Vec2_int_(82, 82);
+            using var persistence = Handle_Graphic3d_TransformPers.Create(Graphic3d_TransModeFlags.Graphic3d_TMF_2d,
                 Aspect_TypeOfTriedronPosition.Aspect_TOTP_RIGHT_UPPER, offset);
             arrow.SetTransformPersistence(persistence);
             arrow.SetZLayer(ZLayerTopOsd);
             using (var color = new Quantity_Color(0.96, 0.97, 1.0, Quantity_TypeOfColor.Quantity_TOC_RGB)) arrow.SetColor(color);
             arrow.SetWidth(3.0);
-            using var hover = new Prs3d_Drawer();
+            using var hover = Handle_Prs3d_Drawer.Create();
             hover.SetMethod(Aspect_TypeOfHighlightMethod.Aspect_TOHM_COLOR);
             using (var color = new Quantity_Color(1.0, 0.72, 0.12, Quantity_TypeOfColor.Quantity_TOC_RGB)) hover.SetColor(color);
             hover.SetZLayer(ZLayerTopOsd);
@@ -247,12 +247,12 @@ public sealed partial class NativeViewer
             arrow.SetTransparency(transparency);
         }
         using var cube = viewCube.Share();
-        if (!context.IsDisplayed(cube)) return;
-        context.Redisplay(cube, false);
+        if (!context.IsDisplayed(cube.AsAIS_InteractiveObject())) return;
+        context.Redisplay(cube.AsAIS_InteractiveObject(), false);
         foreach (var arrow in Arrows())
         {
             using var item = arrow.Share();
-            if (context.IsDisplayed(item)) context.Redisplay(item, false);
+            if (context.IsDisplayed(item.AsAIS_InteractiveObject())) context.Redisplay(item.AsAIS_InteractiveObject(), false);
         }
         view.Redraw();
     }
@@ -260,7 +260,7 @@ public sealed partial class NativeViewer
     private void SyncViewCubeRollArrows()
     {
         if (viewCube is null) return;
-        using (var cube = viewCube.Share()) if (!context.IsDisplayed(cube)) return;
+        using (var cube = viewCube.Share()) if (!context.IsDisplayed(cube.AsAIS_InteractiveObject())) return;
         double x = 0, y = 0, z = 0;
         view.Proj(ref x, ref y, ref z);
         double length = Math.Sqrt(x * x + y * y + z * z);
@@ -268,9 +268,9 @@ public sealed partial class NativeViewer
         foreach (var arrow in Arrows())
         {
             var item = arrow;
-            bool displayed = context.IsDisplayed(item);
-            if (onFace && !displayed) context.Display(item, false);
-            else if (!onFace && displayed) context.Remove(item, false);
+            bool displayed = context.IsDisplayed(item.AsAIS_InteractiveObject());
+            if (onFace && !displayed) context.Display(item.AsAIS_InteractiveObject(), false);
+            else if (!onFace && displayed) context.Remove(item.AsAIS_InteractiveObject(), false);
         }
     }
 

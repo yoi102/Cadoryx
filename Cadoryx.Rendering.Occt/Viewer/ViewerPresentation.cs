@@ -2,7 +2,7 @@ using OCCT;
 
 namespace Cadoryx.Rendering.Occt;
 
-/// <summary>One AIS_ColoredShape owned by a <see cref="NativeViewer"/>.</summary>
+/// <summary>One Handle_AIS_ColoredShape owned by a <see cref="NativeViewer"/>.</summary>
 public sealed class ViewerPresentation : IDisposable
 {
     private sealed class Overrides { public ViewerColor? Color; public double? Transparency, Width; }
@@ -10,18 +10,18 @@ public sealed class ViewerPresentation : IDisposable
     private ViewerColor? rootColor;
     private double? rootTransparency;
 
-    internal ViewerPresentation(NativeViewer viewer, AIS_ColoredShape native, ViewerSource? source, bool sourceInstance)
+    internal ViewerPresentation(NativeViewer viewer, Handle_AIS_ColoredShape native, ViewerSource? source, bool sourceInstance)
     {
         Viewer = viewer;
         Native = native;
-        Interactive = native.Share();
+        Interactive = native.Share().AsAIS_InteractiveObject();
         Source = source;
         IsSourceInstance = sourceInstance;
     }
 
     internal NativeViewer Viewer { get; }
-    internal AIS_ColoredShape Native { get; }
-    internal AIS_InteractiveObject Interactive { get; }
+    internal Handle_AIS_ColoredShape Native { get; }
+    internal Handle_AIS_InteractiveObject Interactive { get; }
     internal ViewerSource? Source { get; }
     internal bool IsSourceInstance { get; }
     internal bool IsRemoved { get; private set; }
@@ -86,14 +86,14 @@ public sealed class ViewerPresentation : IDisposable
         Viewer.Context.SetZLayer(Interactive, enabled ? NativeViewer.ZLayerTopmost : NativeViewer.ZLayerDefault);
     }
 
-    /// <summary>Null activates whole-object selection; a kind activates AIS_Shape::SelectionMode(kind) only.</summary>
+    /// <summary>Null activates whole-object selection; a kind activates Handle_AIS_Shape::SelectionMode(kind) only.</summary>
     public void SetSelectionKind(TopAbs_ShapeEnum? kind)
     {
         if (kind is { } value && !Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(kind));
         if (kind == TopAbs_ShapeEnum.TopAbs_SHAPE) throw new ArgumentOutOfRangeException(nameof(kind));
         Viewer.EnsurePresentation(this);
         Viewer.Context.Deactivate(Interactive);
-        int mode = kind is { } selected ? AIS_Shape.SelectionMode(selected) : 0;
+        int mode = kind is { } selected ? Handle_AIS_Shape.SelectionMode(selected) : 0;
         Viewer.Context.Activate(Interactive, mode, true);
     }
 

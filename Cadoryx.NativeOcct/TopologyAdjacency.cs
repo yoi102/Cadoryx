@@ -78,9 +78,9 @@ public static class NativeAdjacency
         if (itemKind <= ancestorKind)
             throw new ArgumentException("The item kind must be lower-level than the ancestor kind.", nameof(itemKind));
         NativeTopology.RequireShape(shape);
-        using var items = new TopTools_IndexedMapOfShape();
-        using var ancestors = new TopTools_IndexedMapOfShape();
-        using var adjacency = new TopTools_IndexedDataMapOfShapeListOfShape();
+        using var items = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var ancestors = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var adjacency = new NCollection_IndexedDataMap_TopoDS_Shape_NCollection_List_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(shape, itemKind, items);
         TopExp.MapShapes(shape, ancestorKind, ancestors);
         TopExp.MapShapesAndUniqueAncestors(shape, itemKind, ancestorKind, adjacency, false);
@@ -100,7 +100,7 @@ public static class NativeAdjacency
                 if (adjacency.Contains(item))
                 {
                     using var related = adjacency.FindFromKey(item);
-                    for (int relation = 1; relation <= related.Length(); ++relation)
+                    for (int relation = 1; relation <= related.Size(); ++relation)
                     {
                         using var ancestor = related.Value(relation);
                         int ancestorIndex = ancestors.FindIndex(ancestor);

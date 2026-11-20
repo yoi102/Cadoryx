@@ -25,14 +25,14 @@ internal static class NativeFeatureHistory
         return shapes;
     }
 
-    internal static bool HasStableDiagnosticMap(TopTools_IndexedMapOfShape original,
+    internal static bool HasStableDiagnosticMap(NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher original,
         TopoDS_Shape shape)
     {
         var correspondence = new List<TopoDS_Shape>();
         try
         {
             using var copied = NativeShapeCopy.DeepCopy(shape, correspondence);
-            using var final = new TopTools_IndexedMapOfShape();
+            using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
             TopExp.MapShapes(copied, final);
             if (final.Extent() != original.Extent() || correspondence.Count != original.Extent()) return false;
             for (int index = 1; index <= original.Extent(); ++index)
@@ -49,18 +49,18 @@ internal static class NativeFeatureHistory
     internal static void Capture(BRepBuilderAPI_MakeShape algorithm, NativeFeatureInputGraph graph, NativeFeatureResultBuilder result)
         => Capture(graph, result, algorithm.Generated, algorithm.Modified, algorithm.IsDeleted);
 
-    internal static void Capture(BRepTools_History history, NativeFeatureInputGraph graph, NativeFeatureResultBuilder result)
+    internal static void Capture(Handle_BRepTools_History history, NativeFeatureInputGraph graph, NativeFeatureResultBuilder result)
         => Capture(graph, result, history.Generated, history.Modified, history.IsRemoved);
 
     internal static void Capture(BOPAlgo_BuilderShape algorithm, NativeFeatureInputGraph graph, NativeFeatureResultBuilder result)
         => Capture(graph, result, algorithm.Generated, algorithm.Modified, algorithm.IsDeleted);
 
     private static void Capture(NativeFeatureInputGraph graph, NativeFeatureResultBuilder result,
-        Func<TopoDS_Shape, TopTools_ListOfShape> generatedShapes,
-        Func<TopoDS_Shape, TopTools_ListOfShape> modifiedShapes, Func<TopoDS_Shape, bool> isDeleted)
+        Func<TopoDS_Shape, NCollection_List_TopoDS_Shape> generatedShapes,
+        Func<TopoDS_Shape, NCollection_List_TopoDS_Shape> modifiedShapes, Func<TopoDS_Shape, bool> isDeleted)
     {
         result.GroupSupport |= LocalFeatureGroupSupport.Evolution;
-        using var final = new TopTools_IndexedMapOfShape();
+        using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         if (!result.Shape.IsNull()) TopExp.MapShapes(result.Shape, final);
         for (int argument = 0; argument < graph.Count; ++argument)
         {
@@ -73,7 +73,7 @@ internal static class NativeFeatureHistory
                 using (var generated = generatedShapes(source))
                 {
                     Require(generated.Size() <= 1000000, "Generated history list exceeds the bounded limit.");
-                    for (int relation = 1; relation <= generated.Length(); ++relation)
+                    for (int relation = 1; relation <= generated.Size(); ++relation)
                     {
                         using var member = generated.Value(relation);
                         result.Add(member, LocalFeatureHistoryKind.Generated, argument, index - 1, sourceKind: source.ShapeType());
@@ -83,7 +83,7 @@ internal static class NativeFeatureHistory
                 using (var modified = modifiedShapes(source))
                 {
                     Require(modified.Size() <= 1000000, "Modified history list exceeds the bounded limit.");
-                    for (int relation = 1; relation <= modified.Length(); ++relation)
+                    for (int relation = 1; relation <= modified.Size(); ++relation)
                     {
                         using var member = modified.Value(relation);
                         result.Add(member, LocalFeatureHistoryKind.Modified, argument, index - 1, sourceKind: source.ShapeType());

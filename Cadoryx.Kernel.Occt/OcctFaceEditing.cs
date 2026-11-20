@@ -88,7 +88,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
             offset.Initialize(shape,0,1e-7,global::OCCT.BRepOffset_Mode.BRepOffset_Skin,false,false,global::OCCT.GeomAbs_JoinType.GeomAbs_Intersection,false,false);
             foreach(var selection in recipe.Faces)
             {
-                using var face=global::OCCT.TKBRep.TopoDS_Face(ExactFaceMember(shape,members,selection.FullTopologyIndex));
+                using var face=global::OCCT.TopoDSFunctions.Face(ExactFaceMember(shape,members,selection.FullTopologyIndex));
                 offset.SetOffsetOnFace(face,recipe.Distance);
             }
             token.ThrowIfCancellationRequested();

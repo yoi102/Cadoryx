@@ -3,7 +3,7 @@ using OCCT;
 namespace Cadoryx.Rendering.Occt;
 
 /// <summary>
-/// UI-thread-owned OCCT viewer composed from OCCT.CSharp.Wrapper V3d/AIS types. It owns the
+/// UI-thread-owned OCCT viewer composed from OCCT.Wrapper (p63) V3d/AIS types. It owns the
 /// display connection, OpenGL driver, V3d viewer/view, AIS context and every presentation,
 /// clip plane, dimension and manipulator it creates. No native object is shared with workers.
 /// </summary>
@@ -15,34 +15,32 @@ public sealed partial class NativeViewer : IDisposable
     internal const int ZLayerTopOsd = -4;
 
     private readonly int ownerThread = Environment.CurrentManagedThreadId;
-    private readonly Aspect_DisplayConnection display;
-    private readonly OpenGl_GraphicDriver driver;
-    private readonly V3d_Viewer v3d;
-    private readonly AIS_InteractiveContext context;
-    private readonly V3d_View view;
-    private readonly WNT_Window window;
+    private readonly Handle_Aspect_DisplayConnection display;
+    private readonly Handle_OpenGl_GraphicDriver driver;
+    private readonly Handle_V3d_Viewer v3d;
+    private readonly Handle_AIS_InteractiveContext context;
+    private readonly Handle_V3d_View view;
+    private readonly Handle_WNT_Window window;
     private readonly List<ViewerPresentation> presentations = [];
     private readonly List<ViewerClipPlane> clipPlanes = [];
     private readonly List<ViewerDimension> dimensions = [];
     private readonly List<ViewerManipulator> manipulators = [];
     private readonly List<ViewerSource> sources = [];
-    private SelectMgr_Filter? activeFilter;
+    private Handle_SelectMgr_Filter? activeFilter;
     private bool disposed;
 
     private NativeViewer(nint windowHandle)
     {
-        display = new Aspect_DisplayConnection();
+        display = Handle_Aspect_DisplayConnection.Create();
         try
         {
-            driver = new OpenGl_GraphicDriver(display);
-            if (driver is var graphicDriver) v3d = new V3d_Viewer(graphicDriver);
+            driver = Handle_OpenGl_GraphicDriver.Create(display);
+            v3d = Handle_V3d_Viewer.Create(driver.AsGraphic3d_GraphicDriver());
             v3d.SetDefaultLights();
             v3d.SetLightOn();
-            context = new AIS_InteractiveContext(v3d);
+            context = Handle_AIS_InteractiveContext.Create(v3d);
             view = v3d.CreateView();
-            // WNT_Window around the HWND (OCCT.CSharp.Wrapper WNT_Window.FromNativeHandle); the view keeps its own reference.
-            window = WNT_Window.FromNativeHandle(windowHandle);
-            view.SetWindow(window);
+            window = AttachNativeWindow(view, windowHandle);
             view.MustBeResized();
             Input = new ViewerInputController(this);
             Rendering = new ViewerRendering(this);
@@ -61,12 +59,30 @@ public sealed partial class NativeViewer : IDisposable
         return new NativeViewer(windowHandle);
     }
 
+    /// <summary>
+    /// Wraps an existing HWND (p63 <c>Handle_WNT_Window.Create(nint)</c>, validated natively with IsWindow) and binds the
+    /// view to it with the default OpenGL context. The window is attached as external: releasing the wrapper never
+    /// destroys it, so the HWND stays owned by the WPF host.
+    /// </summary>
+    private static Handle_WNT_Window AttachNativeWindow(Handle_V3d_View target, nint windowHandle)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (windowHandle == 0) throw new ArgumentException("A non-zero native window handle is required.", nameof(windowHandle));
+        var attached = Handle_WNT_Window.Create(windowHandle);
+        try
+        {
+            using (var aspect = attached.AsAspect_Window()) target.SetWindow(aspect);
+            return attached;
+        }
+        catch { attached.Dispose(); throw; }
+    }
+
     public ViewerInputController Input { get; }
     public ViewerRendering Rendering { get; }
-    internal AIS_InteractiveContext Context => context;
-    internal V3d_View View => view;
-    internal V3d_Viewer V3dViewer => v3d;
-    internal OpenGl_GraphicDriver Driver => driver;
+    internal Handle_AIS_InteractiveContext Context => context;
+    internal Handle_V3d_View View => view;
+    internal Handle_V3d_Viewer V3dViewer => v3d;
+    internal Handle_OpenGl_GraphicDriver Driver => driver;
     internal bool IsDisposed => disposed;
 
     internal void EnsureThread()
@@ -90,7 +106,7 @@ public sealed partial class NativeViewer : IDisposable
     {
         EnsureThread();
         RequireShape(shape);
-        var native = new AIS_ColoredShape(shape);
+        var native = Handle_AIS_ColoredShape.Create(shape);
         return Register(native, null, false, null);
     }
 
@@ -99,12 +115,12 @@ public sealed partial class NativeViewer : IDisposable
         EnsureThread();
         RequireShape(shape);
         if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
-        var native = new AIS_ColoredShape(shape);
+        var native = Handle_AIS_ColoredShape.Create(shape);
         native.SetDisplayMode((int)mode);
         return Register(native, null, false, null);
     }
 
-    internal ViewerPresentation Register(AIS_ColoredShape native, ViewerSource? source, bool sourceInstance,
+    internal ViewerPresentation Register(Handle_AIS_ColoredShape native, ViewerSource? source, bool sourceInstance,
         global::OCCT.gp_Trsf? location)
     {
         ViewerPresentation? presentation = null;
@@ -114,11 +130,11 @@ public sealed partial class NativeViewer : IDisposable
             presentations.Add(presentation);
             if (native is var interactive)
             {
-                context.Display(interactive, false);
+                context.Display(interactive.AsAIS_InteractiveObject(), false);
                 if (location is not null)
                 {
                     using var placed = new TopLoc_Location(location);
-                    context.SetLocation(interactive, placed);
+                    context.SetLocation(interactive.AsAIS_InteractiveObject(), placed);
                 }
             }
             return presentation;
@@ -128,7 +144,7 @@ public sealed partial class NativeViewer : IDisposable
             if (presentation is not null)
             {
                 presentations.Remove(presentation);
-                try { var interactive = native; context.Remove(interactive, false); }
+                try { var interactive = native; context.Remove(interactive.AsAIS_InteractiveObject(), false); }
                 catch { /* Preserve the original display failure. */ }
                 presentation.MarkRemoved();
             }
@@ -143,14 +159,14 @@ public sealed partial class NativeViewer : IDisposable
         EnsurePresentation(presentation);
         foreach (var manipulator in manipulators.Where(m => ReferenceEquals(m.Presentation, presentation)).ToArray())
             manipulator.DetachForRemoval();
-        using (var interactive = presentation.Native) context.Remove(interactive, false);
+        using (var interactive = presentation.Native) context.Remove(interactive.AsAIS_InteractiveObject(), false);
         Rendering.ForgetAppearance(presentation);
         presentations.Remove(presentation);
         presentation.MarkRemoved();
         presentation.Native.Dispose();
     }
 
-    internal ViewerPresentation? FindPresentation(AIS_InteractiveObject interactive)
+    internal ViewerPresentation? FindPresentation(Handle_AIS_InteractiveObject interactive)
     {
         if (interactive.IsNull()) return null;
         foreach (var presentation in presentations)
@@ -191,7 +207,7 @@ public sealed partial class NativeViewer : IDisposable
         if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
         if (!ReferenceEquals(source.Viewer, this)) throw new ArgumentException("The source belongs to another viewer.", nameof(source));
         ObjectDisposedException.ThrowIf(source.IsRemoved, source);
-        var native = new AIS_ColoredShape(source.Shape);
+        var native = Handle_AIS_ColoredShape.Create(source.Shape);
         try
         {
             source.ApplyStyles(native);
@@ -304,7 +320,7 @@ public sealed partial class NativeViewer : IDisposable
         if (Math.Abs(direction.Dot(up)) > 0.999999)
             throw new ArgumentException("Viewer camera up direction cannot be parallel to its projection.");
         using var current = view.Camera();
-        using var updated = new Graphic3d_Camera();
+        using var updated = Handle_Graphic3d_Camera.Create();
         updated.Copy(current);
         using var eye = new gp_Pnt(camera.Eye.X, camera.Eye.Y, camera.Eye.Z);
         using var target = new gp_Pnt(camera.Target.X, camera.Target.Y, camera.Target.Z);
@@ -413,7 +429,7 @@ public sealed partial class NativeViewer : IDisposable
         equation.Validate();
         EnsureThread();
         using var plane = new gp_Pln(equation.A, equation.B, equation.C, equation.D);
-        var native = new Graphic3d_ClipPlane(plane);
+        var native = Handle_Graphic3d_ClipPlane.Create(plane);
         var result = new ViewerClipPlane(this, native);
         try
         {
@@ -445,8 +461,8 @@ public sealed partial class NativeViewer : IDisposable
         using var a = new gp_Pnt(first.X, first.Y, first.Z);
         using var b = new gp_Pnt(second.X, second.Y, second.Z);
         using var pln = new gp_Pln(plane.A, plane.B, plane.C, plane.D);
-        using var native = new PrsDim_LengthDimension(a, b, pln);
-        return RegisterDimension(native, ViewerDimensionKind.Length, style);
+        using var native = Handle_PrsDim_LengthDimension.Create(a, b, pln);
+        return RegisterDimension(native.AsPrsDim_Dimension(), ViewerDimensionKind.Length, style);
     }
 
     public ViewerDimension DisplayAngleDimension(ViewerXyz first, ViewerXyz center, ViewerXyz third,
@@ -458,18 +474,18 @@ public sealed partial class NativeViewer : IDisposable
         using var a = new gp_Pnt(first.X, first.Y, first.Z);
         using var b = new gp_Pnt(center.X, center.Y, center.Z);
         using var c = new gp_Pnt(third.X, third.Y, third.Z);
-        using var native = new PrsDim_AngleDimension(a, b, c);
-        return RegisterDimension(native, ViewerDimensionKind.Angle, style);
+        using var native = Handle_PrsDim_AngleDimension.Create(a, b, c);
+        return RegisterDimension(native.AsPrsDim_Dimension(), ViewerDimensionKind.Angle, style);
     }
 
-    private ViewerDimension RegisterDimension(PrsDim_Dimension native, ViewerDimensionKind kind, ViewerDimensionStyle style)
+    private ViewerDimension RegisterDimension(Handle_PrsDim_Dimension native, ViewerDimensionKind kind, ViewerDimensionStyle style)
     {
         try
         {
             ViewerDimension.Configure(native, kind, style);
             var dimension = new ViewerDimension(this, native, kind, style);
             dimensions.Add(dimension);
-            try { var interactive = native; context.Display(interactive, false); }
+            try { var interactive = native; context.Display(interactive.AsAIS_InteractiveObject(), false); }
             catch { dimensions.Remove(dimension); throw; }
             return dimension;
         }
@@ -481,7 +497,7 @@ public sealed partial class NativeViewer : IDisposable
         if (dimension.IsRemoved) return;
         if (disposed) { dimension.MarkRemoved(); return; }
         EnsureThread();
-        using (var interactive = dimension.Native) context.Remove(interactive, false);
+        using (var interactive = dimension.Native) context.Remove(interactive.AsAIS_InteractiveObject(), false);
         dimensions.Remove(dimension);
         dimension.MarkRemoved();
     }

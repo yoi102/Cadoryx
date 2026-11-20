@@ -24,14 +24,14 @@ public static partial class SurfaceModeling
             throw new ArgumentException("Smooth UV fitting needs three through one hundred thousand points.", nameof(points));
         if (minimumDegree < 2 || maximumDegree < minimumDegree || maximumDegree > 25)
             throw new ArgumentException("UV approximation degrees must be between 2 and 25.");
-        using var input = new TColgp_HArray1OfPnt2d(1, values.Length);
+        using var input = Handle_NCollection_HArray1_gp_Pnt2d.Create(1, values.Length);
         for (int index = 0; index < values.Length; ++index)
         {
             values[index].Validate(nameof(points));
             using var point = new gp_Pnt2d(values[index].X, values[index].Y);
             input.SetValue(index + 1, point);
         }
-        Geom2d_BSplineCurve spline;
+        Handle_Geom2d_BSplineCurve spline;
         if (interpolate)
         {
             using var builder = new Geom2dAPI_Interpolate(input, periodic, tolerance);
@@ -54,12 +54,12 @@ public static partial class SurfaceModeling
             for (int index = 1; index <= values.Length; ++index)
             {
                 using var point = input.Value(index);
-                using var projection = new Geom2dAPI_ProjectPointOnCurve(point, curve);
+                using var projection = new Geom2dAPI_ProjectPointOnCurve(point, curve.AsGeom2d_Curve());
                 if (projection.NbPoints() <= 0) throw new ArgumentException("UV fit residual could not be measured.");
                 residual = Math.Max(residual, projection.LowerDistance());
             }
             if (residual > tolerance) throw new ArgumentException("The UV fit exceeds the requested input-point residual.");
-            return CopyCurve(curve, curve.FirstParameter(), curve.LastParameter(), false, tolerance, residual);
+            return CopyCurve(curve.AsGeom2d_Curve(), curve.FirstParameter(), curve.LastParameter(), false, tolerance, residual);
         }
     }
 
@@ -71,9 +71,9 @@ public static partial class SurfaceModeling
         if (!double.IsFinite(distance) || distance == 0) throw new ArgumentOutOfRangeException(nameof(distance));
         using var basis = curve.BuildNative();
         using var oriented = curve.Reversed ? basis.Reversed() : basis.Share();
-        using var offset = new Geom2d_OffsetCurve(oriented, distance);
+        using var offset = Handle_Geom2d_OffsetCurve.Create(oriented, distance);
         using var result = offset.Share();
-        return CopyCurve(result, result.FirstParameter(), result.LastParameter(), false, tolerance, 0);
+        return CopyCurve(result.AsGeom2d_Curve(), result.FirstParameter(), result.LastParameter(), false, tolerance, 0);
     }
 
     private static GeomAbs_Shape UvContinuity(FreeformContinuity continuity) => continuity switch

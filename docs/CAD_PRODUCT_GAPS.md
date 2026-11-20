@@ -1,6 +1,6 @@
 # 3D CAD 产品缺口与实施规划
 
-更新：2026-10-19。**A–F尚未完成**。当前应用依赖为本地OcctSharp97.4；旧冻结源码双配置完整各7544通过，原四号PCB无窗口95展开实例及保存重开通过，真实画面未验。之后的工程图上下文修复通过双配置67专项；预览失败资源修复已完成双配置测试项目/依赖编译零警告错误、新11个故障注入用例各通过，完整回归仍待验。基础maker候选98.6已完成Main生成/原生/托管构建，但stock失败；限定跟踪已定位负高度圆柱在原始OCCT体积计算抛出异常，绑定体积尚未执行，下一步需配对诊断区分两端结果。尚未接收新包，不能开始应用14处maker迁移。实际窗口、固定大模型性能、B/C/D/E剩余行为及完整交换仍须完成。仅原严格STEP精确24项与G延期；旧artifacts手动清理锁保持。
+更新：2026-10-29。**A–F尚未完成**。当前应用依赖为本地OcctSharp109.2。构造入口退役后的原55项目两配置构建及各946受影响测试已接收；首次完整Release为7572通过/1失败，Debug未执行。契约省略提示的最小修复已在新候选完成两配置主程序/55项目零警告错误构建、各55程序集检查和原上下文/契约专项各108通过；全量7573×2启动器正在等待实际外部原生消费者结束，不能以专项代为完整通过。当前原模型、PCB新载荷、窗口、固定MiniPC性能、解析From27和完整交换仍须验收或实施。仅原严格STEP精确24项与G延期；旧artifacts手动清理锁保持。
 
 当前证据、准确版本和下一步以[状态页](STATUS.md)及[A–F逐项跟踪](AF_IMPLEMENTATION_TRACKER.md)为准。本页保留产品能力、原始批次和完成标准；过时的逐轮状态已移除，原文可从本地Git提交`5c0d87b577871b46f7f22b58a28c7c4eab11a6d7`读取。
 
@@ -33,7 +33,7 @@ M14–M17 已记录的待办主要关注性能、精确建模边界、工程交�
 | 命令与 AI | 终端和结构化工具覆盖参数、基准、建模作者、历史、文件、多文档及既有工程图作者入口；LM Studio/Codex接入 | [F5g](F5_COMPLETE_DRAWING_TOOLS.md)及各F5子批确定性入口已有本地证据；Codex会话通过与LM Studio仍失败的场景分开记录，提供方长期稳定性继续验收 |
 | 安装 | 自包含 Windows x64 MSI、本机安装目录启动、卸载及用户数据保留 | 已记录的 MSI 是此前版本的本地测试包，不能代表当前最新源代码；测试证书不受 Windows 默认信任。[M17](M17_RELEASE_MATRIX.md) |
 
-当前工作依赖以[Directory.Build.props](../Directory.Build.props)、项目锁文件及[runtime-baseline](../Cadoryx.wpf/runtime-baseline.json)为准：**精确本地8.0.1-preview.91**。Cadoryx消费NuGet、不需要vcpkg。SDK92仍在隔离资格，尚未接收或应用；当前源码与旧冻结结果的适用范围见[STATUS](STATUS.md)。
+当前工作依赖以[Directory.Build.props](../Directory.Build.props)、项目锁文件及[runtime-baseline](../Cadoryx.wpf/runtime-baseline.json)为准：**精确本地8.0.1-preview.109.native-construction-retirement.2**。Cadoryx消费NuGet、不需要vcpkg；SDK110仍只有生成器前置和后续维护源码，尚未交付应用新包。表内旧版本的结果只证明各自历史契约，不能代验当前组合；当前准确范围见[STATUS](STATUS.md)。
 
 ## 3. 具体还缺什么
 
@@ -44,7 +44,7 @@ M14–M17 已记录的待办主要关注性能、精确建模边界、工程交�
 | ID | 能力/问题 | 当前状态 | 用户影响与下一步 | 优先级/归属 |
 |---|---|---|---|---|
 | G01 | 真实交互稳定性 | **2026-11-19：实机键鼠/IME 现场验收不再作为门禁，改由自动 UI 测试（[A–F 第二版](AF_ACCEPTANCE_V2.md)）** · 原圆盘与综合窗口已验，剩余真实输入待验 | 已有前台静止像素换页、随后移鼠不改页及窗口循环证据；当前picker/G15、实体创建/取消、IME、不同DPI和真实点编辑仍按确切构建验收 | P0，已有交互收敛 |
-| G02 | 大模型打开与完整显示 | **2026-11-19：MiniPC 性能只作参考，不再作为门禁（[A–F 第二版](AF_ACCEPTANCE_V2.md)）** · 当前最终WPF差异载荷两fresh重复达标；普通根桌面分列 | [当前MiniPC3](../capability-evidence/diagnostics/af1082-f5-d7-local87cu1/performance-verification.json)完整提交4.571/4.606秒、每轮20双视口周期通过；两次生产Open完整显示65.98/65.94秒，788×411全图保持。导入仍约58.8/58.6秒，CPU提交不证明物理显示或输入延迟；当前普通根构建有独立来源/包验证 | P0，M14/A5继续收敛 |
+| G02 | 大模型打开与完整显示 | **2026-11-19：MiniPC 性能只作参考，不再作为门禁（[A–F 第二版](AF_ACCEPTANCE_V2.md)）** · 旧87载荷两fresh重复达标；当前109待重验 | [旧MiniPC3](../capability-evidence/diagnostics/af1082-f5-d7-local87cu1/performance-verification.json)完整提交4.571/4.606秒、每轮20双视口周期通过；两次生产Open完整显示65.98/65.94秒，788×411全图保持。导入仍约58.8/58.6秒；[当前入口](PERFORMANCE109_ACCEPTANCE.md)已保持原输入/预算/整图条件，但未实测当前109，CPU提交也不证明物理显示或输入延迟 | P0，M14/A5继续收敛 |
 | G03 | 草图修剪、延伸、曲线偏移、外部几何投影 | **2026-11-19：自由曲线精确偏移不做（偏移线无法以样条精确表示，[A–F 第二版](AF_ACCEPTANCE_V2.md)）** · B1–B17限定契约已验；B18持续接入 | SDK22完整4498、曲线消费者80/关联104两配置及[当前24三语言窗口/24保存文件](../artifacts/b18-curved-window-verification-2.json)已验。来源ID/方向/端点、C1驱动、原子拒绝/撤销/保存恢复保持；迟发竞争、间接实时表达式、同环混合接头、一般交换及缺历史继续；分裂引用冻结并明确重选 | P1基础已有 / 后续范围扩展 |
 | G04 | 更完整的草图约束 | B3–B5/B7/B12–B16限定范围已验；B18耦合关系持续验证 | 中点/对称、圆弧尺寸、端点及有限内部G1/G2、四模式自动求解/绑定/迁移已有证据；B18解析接触、关联端点与自然区域求解已接入。当前点耦合保留完整生成点变量和结构方程，检查全部残差/Jacobian；无证明接头、循环及实时几何依赖拒绝保持。其余关系作者、同环混合与失败诊断继续，不把局部失败判成全局无解 | P1基本关系 / P2扩展，M15 |
 | G05 | 任意样条与精确曲线关系 | [B9](B9_EXACT_CURVES_AND_EDITING.md)本地契约完成 | 4–1024点作者样条、任意合法控制多边形、非均匀结点、精确有限交点/投影/区域检查及精确曲线编辑已做；1192/1192及同版十三门禁PASS。有启用关系仍遵守256变量/512方程预算；复杂关系与曲率连续继续 | P1曲线基础完成 / P2关系扩展，M15 |
@@ -118,7 +118,7 @@ M14–M17 已记录的待办主要关注性能、精确建模边界、工程交�
 
 | 证据方向 | 当前可以引用什么 | 仍要取得什么 |
 |---|---|---|
-| 最新代码回归 | [候选001两配置完整各7406/7406](../capability-evidence/diagnostics/af-final87/direct-current54-full-verification.json)已独立核对；新修复[专项各394](../capability-evidence/diagnostics/af-final87/direct-feedback-focused-verification.json)通过，[候选002各7455发现](../capability-evidence/diagnostics/af-final87/direct-current002-build-discovery.json)保持原7430并新增25；[两配置完整7431/7431](../capability-evidence/diagnostics/af-final87/direct-current002-full-verification.json)已独立核对并登记Completed Passed | 新源码双配置完整回归已通过；原001模型2/8及6/8失败保留；当前002模型工作区8/8通过、工程图1/8失败，契约截断修复已通过双配置各402专项，完整回归/模型复验待跑。当前窗口/材质/性能及完整交换未完成。旧冻结不代验新增源码，精确24不计通过 |
+| 最新代码回归 | [109受影响验收](NATIVE_CONSTRUCTION_RETIREMENT.md)两配置各946已接收；[首次全量失败](../capability-evidence/diagnostics/af-final87/fullapp109-first-failure.json)为7572通过/1失败、Debug未跑；[最小修复检查点](../capability-evidence/diagnostics/af-final87/context109-build-smoke-checkpoint.json)为55双配置构建/metadata及原专项各108通过 | 当前完整7573×2仍待执行及独立接收；启动器等待活跃外部原生消费者。原模型007工程图完成2轮后失败、工作区8/8保留，新原模型/PCB载荷/窗口/材质/性能及完整交换未验。旧冻结和专项不代验当前全量，精确24不计通过 |
 | 自动覆盖率 | [TEST_COVERAGE](TEST_COVERAGE.md) 记录 618 测试时生产程序集行 67.0%、分支 66.2% | 以新快照重测并补关键行为；WPF 界面和 OCCT 原生代码不在这些 xUnit 百分比内 |
 | 性能 | [最终87第三候选四独立进程](../capability-evidence/diagnostics/af-final87/candidate3-performance-verification.json)两fresh各20周期，直接完整提交4.659/4.595秒满足6482ms；生产完整打开67.13/67.28秒及788×411整图另列，原6800.2534ms失败保留 | 当前源码继续包含F5/F4变化，原性能结果不自动适用于新组合；相关性能验收须核对源码/载荷与原证据的适用范围。CPU提交、完整导入与物理显示/输入延迟分别报告 |
 | 厂商兼容 | [M15](M15_PRECISION_AND_ASSEMBLY.md) 的 CATIA V5、Open CASCADE、CoCreate、SolidWorks 读取/精确检查；ODA 样本被拒绝 | 不同来源的单位/层级/样式/PMI对照，以及外部 CAD 实际往返；为拒绝样本提供诊断或受控兼容方案 |

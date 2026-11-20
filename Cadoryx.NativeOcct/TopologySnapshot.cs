@@ -34,7 +34,7 @@ public sealed record TopologyInspectionOptions(double Tolerance = 1e-7, double S
 public sealed partial class TopologySnapshot : IDisposable
 {
     private readonly TopoDS_Shape shape;
-    private readonly TopTools_IndexedMapOfShape members;
+    private readonly NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher members;
     private bool disposed;
 
     internal TopoDS_Shape Shape { get { ThrowIfDisposed(); return shape; } }
@@ -123,11 +123,7 @@ public sealed partial class TopologySnapshot : IDisposable
     {
         NativeTopology.RequireShape(shape);
         string serialized;
-        using (var stream = new OCCT_MemoryStream())
-        {
-            BRepTools.Write(shape, stream, false, false, TopTools_FormatVersion.TopTools_FormatVersion_CURRENT);
-            serialized = stream.Text();
-        }
+        serialized = BRepTools.Write(shape, false, false, TopTools_FormatVersion.TopTools_FormatVersion_CURRENT);
         int count = Encoding.UTF8.GetByteCount(serialized);
         if (count > 268435456) throw new ArgumentException("Portable topology identity exceeds the 256 MiB bound.", nameof(shape));
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(serialized)));
@@ -164,11 +160,11 @@ public sealed partial class TopologySnapshot : IDisposable
         switch (member.ShapeType())
         {
             case TopAbs_ShapeEnum.TopAbs_VERTEX:
-                using (var vertex = TKBRep.TopoDS_Vertex(member)) return BRep_Tool.Tolerance(vertex);
+                using (var vertex = TopoDSFunctions.Vertex(member)) return BRep_Tool.Tolerance(vertex);
             case TopAbs_ShapeEnum.TopAbs_EDGE:
-                using (var edge = TKBRep.TopoDS_Edge(member)) return BRep_Tool.Tolerance(edge);
+                using (var edge = TopoDSFunctions.Edge(member)) return BRep_Tool.Tolerance(edge);
             case TopAbs_ShapeEnum.TopAbs_FACE:
-                using (var face = TKBRep.TopoDS_Face(member)) return BRep_Tool.Tolerance(face);
+                using (var face = TopoDSFunctions.Face(member)) return BRep_Tool.Tolerance(face);
             default: return 0;
         }
     }

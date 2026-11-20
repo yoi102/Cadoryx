@@ -48,7 +48,7 @@ public static class NativeTopology
     public static ModelPoint GetVertexPoint(this TopoDS_Shape vertex)
     {
         ArgumentNullException.ThrowIfNull(vertex);
-        using var point = BRep_Tool.Pnt(TKBRep.TopoDS_Vertex(vertex));
+        using var point = BRep_Tool.Pnt(TopoDSFunctions.Vertex(vertex));
         return new(point.X(), point.Y(), point.Z());
     }
 
@@ -105,7 +105,7 @@ public static class NativeTopology
 
     private static TopologyTolerances Tolerances(TopoDS_Shape shape, TopAbs_ShapeEnum kind)
     {
-        using var members = new TopTools_IndexedMapOfShape();
+        using var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(shape, kind, members);
         if (members.IsEmpty()) return new(0, 0);
         double minimum = double.PositiveInfinity, maximum = 0;
@@ -116,13 +116,13 @@ public static class NativeTopology
             switch (kind)
             {
                 case TopAbs_ShapeEnum.TopAbs_VERTEX:
-                    using (var vertex = TKBRep.TopoDS_Vertex(member)) tolerance = BRep_Tool.Tolerance(vertex);
+                    using (var vertex = TopoDSFunctions.Vertex(member)) tolerance = BRep_Tool.Tolerance(vertex);
                     break;
                 case TopAbs_ShapeEnum.TopAbs_EDGE:
-                    using (var edge = TKBRep.TopoDS_Edge(member)) tolerance = BRep_Tool.Tolerance(edge);
+                    using (var edge = TopoDSFunctions.Edge(member)) tolerance = BRep_Tool.Tolerance(edge);
                     break;
                 case TopAbs_ShapeEnum.TopAbs_FACE:
-                    using (var face = TKBRep.TopoDS_Face(member)) tolerance = BRep_Tool.Tolerance(face);
+                    using (var face = TopoDSFunctions.Face(member)) tolerance = BRep_Tool.Tolerance(face);
                     break;
                 default: throw new ArgumentOutOfRangeException(nameof(kind));
             }
@@ -134,7 +134,7 @@ public static class NativeTopology
 
     private static bool IsClosed(TopoDS_Shape shape)
     {
-        using var shells = new TopTools_IndexedMapOfShape();
+        using var shells = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(shape, TopAbs_ShapeEnum.TopAbs_SHELL, shells);
         if (shells.IsEmpty()) return BRep_Tool.IsClosed(shape);
         for (int index = 1; index <= shells.Extent(); ++index)
@@ -151,7 +151,7 @@ public static class NativeTopology
         RequireShape(shape);
         using var analyzer = new BRepCheck_Analyzer(shape, geometryChecks, false, exact);
         bool valid = analyzer.IsValid();
-        using var members = new TopTools_IndexedMapOfShape();
+        using var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(shape, members);
         var issues = new List<TopologyIssue>();
         for (int index = 1; index <= members.Extent(); ++index)
@@ -161,7 +161,7 @@ public static class NativeTopology
             if (result.IsNull()) continue;
             using var statuses = result.Status();
             // The Wrapper's NCollection_List.Value extension is explicitly 1-based.
-            for (int statusIndex = 1; statusIndex <= statuses.Length(); ++statusIndex)
+            for (int statusIndex = 1; statusIndex <= statuses.Size(); ++statusIndex)
             {
                 var status = statuses.Value(statusIndex);
                 if (status != BRepCheck_Status.BRepCheck_NoError)
@@ -198,7 +198,7 @@ public static class NativeTopology
         if (analyzer.HasErrors()) throw new InvalidOperationException("The self-interference analysis did not complete.");
         using var results = analyzer.GetCheckResult();
         int self = 0, other = 0;
-        for (int index = 1; index <= results.Length(); ++index)
+        for (int index = 1; index <= results.Size(); ++index)
         {
             using var item = results.Value(index);
             if (item.GetCheckStatus() == BOPAlgo_CheckStatus.BOPAlgo_SelfIntersect) self = checked(self + 1);

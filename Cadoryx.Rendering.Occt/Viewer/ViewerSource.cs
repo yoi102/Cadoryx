@@ -5,10 +5,10 @@ namespace Cadoryx.Rendering.Occt;
 
 /// <summary>
 /// A viewer-owned shape plus its copied XDE presentation styles. Each displayed instance is an
-/// independent AIS_ColoredShape with its own location, selection owners and review overrides.
+/// independent Handle_AIS_ColoredShape with its own location, selection owners and review overrides.
 /// </summary>
 /// <remarks>
-/// The retired SDK shared one computed presentation among instances with a native AIS_ColoredShape
+/// The retired SDK shared one computed presentation among instances with a native Handle_AIS_ColoredShape
 /// subclass. That requires C++ virtual overrides (Compute/ComputeSelection) that the SWIG wrapper
 /// does not expose, so instances here compute their own graphics from the same source topology.
 /// Visual styling, location and selection semantics are unchanged.
@@ -44,7 +44,7 @@ public sealed class ViewerSource : IDisposable
     }
 
     /// <summary>Applies XDE styles exactly as the original XCAFPrs consumer: hidden, curve-first, surface, material, curve.</summary>
-    internal void ApplyStyles(AIS_ColoredShape presentation)
+    internal void ApplyStyles(Handle_AIS_ColoredShape presentation)
     {
         if (styles is null) return;
         using var root = presentation.Shape();

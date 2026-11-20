@@ -10,14 +10,14 @@ public static partial class SurfaceModeling
     private static SurfaceTopologyState InspectSurfaceTopology(TopoDS_Shape shape)
     {
         bool valid = NativeBrep.IsValid(shape);
-        using var map = new TopTools_IndexedMapOfShape();
+        using var map = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(shape, TopAbs_ShapeEnum.TopAbs_EDGE, map);
         int missing = 0, inconsistent = 0;
         double tolerance = 0;
         for (int index = 1; index <= map.Extent(); ++index)
         {
             using var member = map.FindKey(index);
-            using var edge = TKBRep.TopoDS_Edge(member);
+            using var edge = TopoDSFunctions.Edge(member);
             if (!BRep_Tool.Degenerated(edge))
             {
                 double first = 0, last = 0;
@@ -32,7 +32,7 @@ public static partial class SurfaceModeling
         while (vertices.More())
         {
             using var member = vertices.Current();
-            using var vertex = TKBRep.TopoDS_Vertex(member);
+            using var vertex = TopoDSFunctions.Vertex(member);
             tolerance = Math.Max(tolerance, BRep_Tool.Tolerance(vertex));
             vertices.Next();
         }
@@ -44,14 +44,14 @@ public static partial class SurfaceModeling
         using var copier = new BRepBuilderAPI_Copy(source, false, false);
         using var builder = new BRep_Builder();
         using var edgeBuilder = new ShapeBuild_Edge();
-        using var edges = new TopTools_IndexedMapOfShape();
+        using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(source, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
         for (int index = 1; index <= edges.Extent(); ++index)
         {
             using var item = edges.FindKey(index);
-            using var from = TKBRep.TopoDS_Edge(item);
+            using var from = TopoDSFunctions.Edge(item);
             using var modified = copier.ModifiedShape(item);
-            using var to = TKBRep.TopoDS_Edge(modified);
+            using var to = TopoDSFunctions.Edge(modified);
             edgeBuilder.CopyPCurves(to, from);
             using var location = new TopLoc_Location();
             double first = 0, last = 0;
@@ -59,7 +59,7 @@ public static partial class SurfaceModeling
             if (!curve.IsNull())
             {
                 using var geometry = curve.Copy();
-                var copied = OcctHandles.DownCast<Geom_Curve>(geometry);
+                var copied = Handle_Geom_Curve.DownCast(geometry);
                 builder.UpdateEdge(to, copied, location, BRep_Tool.Tolerance(from));
             }
         }
@@ -73,12 +73,12 @@ public static partial class SurfaceModeling
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         using var data = FaceData.Create(face);
         if (edges.Count is < 1 or > 100000) throw new ArgumentException("A surface wire requires edges.", nameof(edges));
-        using var copies = new TopTools_ListOfShape();
+        using var copies = new NCollection_List_TopoDS_Shape();
         using var topology = new BRep_Builder();
         foreach (var input in edges)
         {
             NativeTopology.RequireShape(input);
-            using var edge = TKBRep.TopoDS_Edge(input);
+            using var edge = TopoDSFunctions.Edge(input);
             double first = 0, last = 0;
             using var pcurve = BRep_Tool.CurveOnSurface(edge, data.Face, ref first, ref last);
             if (pcurve.IsNull()) throw new ArgumentException("An input edge has no pcurve on the supplied face.", nameof(edges));
@@ -87,7 +87,7 @@ public static partial class SurfaceModeling
             while (vertices.More())
             {
                 using var member = vertices.Current();
-                using var vertex = TKBRep.TopoDS_Vertex(member);
+                using var vertex = TopoDSFunctions.Vertex(member);
                 topology.UpdateVertex(vertex, tolerance);
                 vertices.Next();
             }

@@ -20,7 +20,7 @@ internal static class StepReadCompatibility
         catch (UnauthorizedAccessException) { return reader.ReadFile(originalPath, parameters); }
         NormalizedInput input = Normalize(bytes);
         if (input.RewrittenRecords == 0) return reader.ReadFile(originalPath, parameters);
-        using var stream = new OCCT_MemoryStream();
+        using var stream = new NativeMemoryStream();
         stream.Reset(input.Bytes);
         // The original path remains WS()->LoadedFile() and the base for external references.
         return reader.ReadStream(originalPath, parameters, stream);

@@ -16,7 +16,7 @@ public sealed partial class OcctGeometryKernel
         {
             if(faces.Length!=1)throw new CadValidationException("Deform needs a sheet with exactly one face.");
             var face=faces[0];
-            using(var native=global::OCCT.TKBRep.TopoDS_Face(face))
+            using(var native=global::OCCT.TopoDSFunctions.Face(face))
             {
                 double u1=0,u2=0,v1=0,v2=0;global::OCCT.BRepTools.UVBounds(native,ref u1,ref u2,ref v1,ref v2);
                 using var surface=global::OCCT.BRep_Tool.Surface(native);
@@ -79,12 +79,12 @@ public sealed partial class OcctGeometryKernel
         {
             token.ThrowIfCancellationRequested();
             var owners=adjacency.GetAncestorIndices(i);
-            using var edge=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[i]);
+            using var edge=global::OCCT.TopoDSFunctions.Edge(adjacency.Items[i]);
             if(global::OCCT.BRep_Tool.Degenerated(edge))continue;
             if(owners.Length<2){free++;continue;}
             var a=adjacency.Ancestors[owners.Span[0]];var b=adjacency.Ancestors[owners.Span[1]];
-            using(var fa=global::OCCT.TKBRep.TopoDS_Face(a))if(global::OCCT.BRep_Tool.IsClosed(edge,fa))continue;
-            using var curve=new global::OCCT.BRepAdaptor_Curve(edge);
+            using(var fa=global::OCCT.TopoDSFunctions.Face(a))if(global::OCCT.BRep_Tool.IsClosed(edge,fa))continue;
+            using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(edge);
             double first=curve.FirstParameter(),last=curve.LastParameter(),gap=0,angle=0,curvature=0;
             for(int s=1;s<=7;s++)
             {

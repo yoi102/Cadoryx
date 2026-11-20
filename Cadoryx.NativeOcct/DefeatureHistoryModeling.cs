@@ -48,7 +48,7 @@ public static class DefeatureHistoryModeling
                 Require(!history.IsNull(), "Defeaturing did not retain its requested native history.");
                 if (unifyResult)
                 {
-                    using var unify = new ShapeUpgrade_UnifySameDomain(result.Shape, true, true, true);
+                    using var unify = Handle_ShapeUpgrade_UnifySameDomain.Create(result.Shape, true, true, true);
                     unify.SetSafeInputMode(true);
                     unify.Build();
                     using var unified = unify.Shape();
@@ -58,7 +58,7 @@ public static class DefeatureHistoryModeling
                     result.SetShape(unified);
                     result.Composed = true;
                 }
-                using var final = new TopTools_IndexedMapOfShape();
+                using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                 TopExp.MapShapes(result.Shape, final);
                 Require(final.Extent() <= 100000, "Defeature result topology exceeds the history limit.");
                 if (NativeFeatureHistory.HasStableDiagnosticMap(final, result.Shape))

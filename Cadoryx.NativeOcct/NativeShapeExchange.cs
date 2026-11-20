@@ -56,7 +56,7 @@ public static partial class NativeShapeExchange
             !double.IsFinite(options.AngularDeflection) || options.AngularDeflection <= 0)
             throw new ArgumentOutOfRangeException(nameof(options), "STL deflections must be finite and greater than zero.");
         using var stage = ExchangePathStage.ForOutput(path);
-        using var mesh = new BRepMesh_IncrementalMesh(shape, options.LinearDeflection, false, options.AngularDeflection, true);
+        using var mesh = Handle_BRepMesh_IncrementalMesh.Create(shape, options.LinearDeflection, false, options.AngularDeflection, true);
         using var writer = new StlAPI_Writer();
         writer.SetASCIIMode(!options.Binary);
         if (!writer.Write(shape, stage.NativePath)) throw new IOException("OCCT could not write the STL file.");

@@ -10,10 +10,10 @@ public sealed partial class XdeDocument
     {
         OcctRuntime.Initialize();
         var application = CreateApplication();
-        TDocStd_Document document = null;
+        var document = new Handle_TDocStd_Document();
         try
         {
-            using (var format = new TCollection_ExtendedString("BinXCAF", true)) application.NewDocument(format, ref document);
+            using (var format = new TCollection_ExtendedString("BinXCAF", true)) application.NewDocument(format, document);
             if (document.IsNull()) throw new GeometryInspectionException("OCCT returned a null XDE document.");
             document.SetUndoLimit(10);
             InitializeTools(document);
@@ -28,11 +28,11 @@ public sealed partial class XdeDocument
         string path = ExistingPath(filePath);
         OcctRuntime.Initialize();
         var application = CreateApplication();
-        TDocStd_Document document = null;
+        var document = new Handle_TDocStd_Document();
         try
         {
             PCDM_ReaderStatus status;
-            using (var native = new TCollection_ExtendedString(path, true)) status = application.Open(native, ref document);
+            using (var native = new TCollection_ExtendedString(path, true)) status = application.Open(native, document);
             if (status != PCDM_ReaderStatus.PCDM_RS_OK || document.IsNull())
                 throw new IOException("OCCT could not open the binary XDE document.");
             document.SetUndoLimit(10);
@@ -80,7 +80,7 @@ public sealed partial class XdeDocument
             reader.SetLayerMode(options.ReadLayers); reader.SetPropsMode(options.ReadValidationProperties);
             reader.SetMetaMode(true); reader.SetProductMetaMode(true); reader.SetSHUOMode(true);
             reader.SetGDTMode(options.ReadGdt); reader.SetMatMode(options.ReadMaterials); reader.SetViewMode(options.ReadSavedViews);
-            // ChangeReader returns an STEPControl_Reader value sharing the same XSControl_WorkSession
+            // ChangeReader returns an STEPControl_Reader value sharing the same Handle_XSControl_WorkSession
             // handle; reading, the offset scope and style pre-transfer act on that shared session.
             using var inner = reader.ChangeReader();
             if (StepReadCompatibility.ReadFile(inner, path) != IFSelect_ReturnStatus.IFSelect_RetDone)
@@ -138,7 +138,7 @@ public sealed partial class XdeDocument
         writer.SetDimTolMode(options.WriteGdt); writer.SetMaterialMode(options.WriteMaterials); writer.SetVisualMaterialMode(true);
         using var parameters = new DESTEP_Parameters();
         parameters.InitFromStatic();
-        parameters.WriteSchema = (DESTEP_Parameters.WriteMode_StepSchema)(int)options.Schema;
+        parameters.SetField_WriteSchema((DESTEP_Parameters_WriteMode_StepSchema)(int)options.Schema);
         if (HasExactOffsets())
         {
             WriteStepExactOffsets(path, options, parameters);
@@ -164,7 +164,7 @@ public sealed partial class XdeDocument
         string directory = Path.Combine(Path.GetTempPath(), "cadoryx-exact-step-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         var privateApplication = CreateApplication();
-        TDocStd_Document? relocated = null, isolated = null;
+        Handle_TDocStd_Document? relocated = null, isolated = null;
         try
         {
             relocated = XdeTreeCopy.RelocateFullTree(document, privateApplication);
@@ -174,8 +174,9 @@ public sealed partial class XdeDocument
                     throw new IOException("Exact XDE private document could not be stored.");
             privateApplication.Close(relocated);
             relocated.Dispose(); relocated = null;
+            isolated = new Handle_TDocStd_Document();
             using (var native = new TCollection_ExtendedString(file, true))
-                if (privateApplication.Open(native, ref isolated) != PCDM_ReaderStatus.PCDM_RS_OK || isolated.IsNull())
+                if (privateApplication.Open(native, isolated) != PCDM_ReaderStatus.PCDM_RS_OK || isolated.IsNull())
                     throw new IOException("Exact XDE private document could not be reloaded.");
             XdeTreeCopy.RestoreOmittedLabelsAndCaches(document, isolated!);
             XdeTreeCopy.RequireMatchingAttributes(document, isolated!);
@@ -245,13 +246,13 @@ public sealed partial class XdeDocument
     private void ConvertLineExtrusionsForIges()
     {
         using var tool = ShapeTool();
-        using var labels = new TDF_LabelSequence();
+        using var labels = new NCollection_Sequence_TDF_Label();
         tool.GetShapes(labels);
         for (int index = 1; index <= labels.Length(); index++)
         {
             using var label = labels.Value(index);
-            if (!XCAFDoc_ShapeTool.IsSimpleShape(label) || XCAFDoc_ShapeTool.IsReference(label)) continue;
-            using var original = XCAFDoc_ShapeTool.GetShape(label);
+            if (!Handle_XCAFDoc_ShapeTool.IsSimpleShape(label) || Handle_XCAFDoc_ShapeTool.IsReference(label)) continue;
+            using var original = Handle_XCAFDoc_ShapeTool.GetShape(label);
             if (!HasLineExtrusionFace(original)) continue;
             // The original converted exactly the line-basis extrusion faces with a NewSurface override.
             // Here a private deep copy is converted in place: a line-basis extrusion is affinely
@@ -264,10 +265,10 @@ public sealed partial class XdeDocument
             ConvertLineExtrusionFaces(result);
             if (result.IsNull() || !NativeBrep.IsValid(result))
                 throw new IOException("IGES extrusion conversion produced invalid topology.");
-            using var beforeFaces = new TopTools_IndexedMapOfShape();
-            using var afterFaces = new TopTools_IndexedMapOfShape();
-            using var resultShapes = new TopTools_IndexedMapOfShape();
-            using var used = new TopTools_IndexedMapOfShape();
+            using var beforeFaces = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+            using var afterFaces = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+            using var resultShapes = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+            using var used = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
             TopExp.MapShapes(original, TopAbs_ShapeEnum.TopAbs_FACE, beforeFaces);
             TopExp.MapShapes(result, TopAbs_ShapeEnum.TopAbs_FACE, afterFaces);
             TopExp.MapShapes(result, resultShapes);
@@ -279,15 +280,15 @@ public sealed partial class XdeDocument
             if (beforeFaces.Extent() != afterFaces.Extent() || !double.IsFinite(sourceArea) || !double.IsFinite(resultArea)
                 || Math.Abs(sourceArea - resultArea) > Math.Max(1e-5, sourceArea * 1e-6))
                 throw new IOException("IGES extrusion conversion changed face count or surface area.");
-            using var subshapes = new TDF_LabelSequence();
-            XCAFDoc_ShapeTool.GetSubShapes(label, subshapes);
+            using var subshapes = new NCollection_Sequence_TDF_Label();
+            Handle_XCAFDoc_ShapeTool.GetSubShapes(label, subshapes);
             var mapped = new List<(TDF_Label Label, TopoDS_Shape Shape)>();
             try
             {
                 for (int sub = 1; sub <= subshapes.Length(); sub++)
                 {
                     var subLabel = subshapes.Value(sub);
-                    using var before = XCAFDoc_ShapeTool.GetShape(subLabel);
+                    using var before = Handle_XCAFDoc_ShapeTool.GetShape(subLabel);
                     var after = copier.ModifiedShape(before);
                     if (after.IsNull() || before.ShapeType() != after.ShapeType() || !resultShapes.Contains(after) || used.Contains(after))
                     {
@@ -307,32 +308,32 @@ public sealed partial class XdeDocument
 
     // ---- helpers ---------------------------------------------------------------------------
 
-    private static TDocStd_Application CreateApplication()
+    private static Handle_TDocStd_Application CreateApplication()
     {
-        var application = new TDocStd_Application();
+        var application = Handle_TDocStd_Application.Create();
         try
         {
             // DefineFormat keeps the first driver for a format: install before any default registration.
             // The retired SDK installed native NamedData/NoteComment-safe driver subclasses here; those
             // overrides use the pending persistence-driver callback contract (D162, XDE-PERSIST-VIRTUAL).
-            using (var bin = new BinXCAFDrivers_DocumentRetrievalDriver())
-            using (var binWrite = new BinXCAFDrivers_DocumentStorageDriver())
+            using (var bin = Handle_BinXCAFDrivers_DocumentRetrievalDriver.Create())
+            using (var binWrite = Handle_BinXCAFDrivers_DocumentStorageDriver.Create())
             using (var reader = bin.Share())
             using (var writer = binWrite.Share())
-                DefineFormat(application, "BinXCAF", "Binary XCAF Document", "xbf", reader, writer);
+                DefineFormat(application, "BinXCAF", "Binary XCAF Document", "xbf", reader.AsPCDM_RetrievalDriver(), writer.AsPCDM_StorageDriver());
             using (var copyright = new TCollection_ExtendedString("Cadoryx; OCCT attribute persistence", true))
-            using (var xml = new XmlXCAFDrivers_DocumentRetrievalDriver())
-            using (var xmlWrite = new XmlXCAFDrivers_DocumentStorageDriver(copyright))
+            using (var xml = Handle_XmlXCAFDrivers_DocumentRetrievalDriver.Create())
+            using (var xmlWrite = Handle_XmlXCAFDrivers_DocumentStorageDriver.Create(copyright))
             using (var reader = xml.Share())
             using (var writer = xmlWrite.Share())
-                DefineFormat(application, "XmlXCAF", "XML XCAF Document", "xml", reader, writer);
+                DefineFormat(application, "XmlXCAF", "XML XCAF Document", "xml", reader.AsPCDM_RetrievalDriver(), writer.AsPCDM_StorageDriver());
             return application;
         }
         catch { application?.Dispose(); throw; }
     }
 
-    private static void DefineFormat(TDocStd_Application application, string format, string description, string extension,
-        PCDM_RetrievalDriver reader, PCDM_StorageDriver writer)
+    private static void DefineFormat(Handle_TDocStd_Application application, string format, string description, string extension,
+        Handle_PCDM_RetrievalDriver reader, Handle_PCDM_StorageDriver writer)
     {
         using var f = new TCollection_AsciiString(format);
         using var d = new TCollection_AsciiString(description);
@@ -340,17 +341,17 @@ public sealed partial class XdeDocument
         application.DefineFormat(f, d, e, reader, writer);
     }
 
-    private static void InitializeTools(TDocStd_Document document)
+    private static void InitializeTools(Handle_TDocStd_Document document)
     {
         using var main = document.Main();
-        using (XCAFDoc_DocumentTool.ShapeTool(main)) { }
-        using (XCAFDoc_DocumentTool.ColorTool(main)) { }
-        using (XCAFDoc_DocumentTool.LayerTool(main)) { }
-        using (XCAFDoc_DocumentTool.DimTolTool(main)) { }
-        using (XCAFDoc_DocumentTool.MaterialTool(main)) { }
-        using (XCAFDoc_DocumentTool.VisMaterialTool(main)) { }
-        using (XCAFDoc_DocumentTool.ViewTool(main)) { }
-        using (XCAFDoc_DocumentTool.ClippingPlaneTool(main)) { }
+        using (Handle_XCAFDoc_DocumentTool.ShapeTool(main)) { }
+        using (Handle_XCAFDoc_DocumentTool.ColorTool(main)) { }
+        using (Handle_XCAFDoc_DocumentTool.LayerTool(main)) { }
+        using (Handle_XCAFDoc_DocumentTool.DimTolTool(main)) { }
+        using (Handle_XCAFDoc_DocumentTool.MaterialTool(main)) { }
+        using (Handle_XCAFDoc_DocumentTool.VisMaterialTool(main)) { }
+        using (Handle_XCAFDoc_DocumentTool.ViewTool(main)) { }
+        using (Handle_XCAFDoc_DocumentTool.ClippingPlaneTool(main)) { }
     }
 
     private static XdeExchangeFormat ResolveExchangeFormat(string filePath, XdeExchangeFormat? format)
@@ -389,13 +390,13 @@ public sealed partial class XdeDocument
     private IEnumerable<TopoDS_Shape> DefinitionShapes()
     {
         using var tool = ShapeTool();
-        using var labels = new TDF_LabelSequence();
+        using var labels = new NCollection_Sequence_TDF_Label();
         tool.GetShapes(labels);
         for (int index = 1; index <= labels.Length(); index++)
         {
             using var label = labels.Value(index);
-            if (XCAFDoc_ShapeTool.IsAssembly(label) || XCAFDoc_ShapeTool.IsReference(label)) continue;
-            var shape = XCAFDoc_ShapeTool.GetShape(label);
+            if (Handle_XCAFDoc_ShapeTool.IsAssembly(label) || Handle_XCAFDoc_ShapeTool.IsReference(label)) continue;
+            var shape = Handle_XCAFDoc_ShapeTool.GetShape(label);
             if (shape.IsNull()) { shape?.Dispose(); continue; }
             yield return shape;
         }
@@ -406,12 +407,12 @@ public sealed partial class XdeDocument
         foreach (var shape in DefinitionShapes())
             using (shape)
             {
-                using var edges = new TopTools_IndexedMapOfShape();
+                using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                 TopExp.MapShapes(shape, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
                 for (int i = 1; i <= edges.Extent(); i++)
                 {
                     using var member = edges.FindKey(i);
-                    using var edge = TKBRep.TopoDS_Edge(member);
+                    using var edge = TopoDSFunctions.Edge(member);
                     double first = 0, last = 0;
                     using var curve = BRep_Tool.Curve(edge, ref first, ref last);
                     if (!curve.IsNull() && ExactStepOffsets.HasOffset(curve)) return true;
@@ -422,10 +423,10 @@ public sealed partial class XdeDocument
 
     private static bool IsLineExtrusion(TopoDS_Face face)
     {
-        using var adaptor = new BRepAdaptor_Surface(face, true);
-        if (adaptor.GetType_() != GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion) return false;
+        using var adaptor = Handle_BRepAdaptor_Surface.Create(face, true);
+        if (adaptor.GetType() != GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion) return false;
         using var basis = adaptor.BasisCurve();
-        return basis.GetType_() == GeomAbs_CurveType.GeomAbs_Line;
+        return basis.GetType() == GeomAbs_CurveType.GeomAbs_Line;
     }
 
     private static bool HasLineExtrusionFace(TopoDS_Shape shape)
@@ -434,7 +435,7 @@ public sealed partial class XdeDocument
         for (; explorer.More(); explorer.Next())
         {
             using var current = explorer.Current();
-            using var face = TKBRep.TopoDS_Face(current);
+            using var face = TopoDSFunctions.Face(current);
             if (IsLineExtrusion(face)) return true;
         }
         return false;
@@ -444,13 +445,13 @@ public sealed partial class XdeDocument
     /// parameter-preserving B-spline and re-keys the edge pcurves to the new surface.</summary>
     private static void ConvertLineExtrusionFaces(TopoDS_Shape shape)
     {
-        using var faces = new TopTools_IndexedMapOfShape();
+        using var faces = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(shape, TopAbs_ShapeEnum.TopAbs_FACE, faces);
         using var builder = new BRep_Builder();
         for (int index = 1; index <= faces.Extent(); index++)
         {
             using var key = faces.FindKey(index);
-            using var face = TKBRep.TopoDS_Face(key);
+            using var face = TopoDSFunctions.Face(key);
             if (!IsLineExtrusion(face)) continue;
             using var location = new TopLoc_Location();
             using var surface = BRep_Tool.Surface(face, location);
@@ -459,8 +460,8 @@ public sealed partial class XdeDocument
             if (!(double.IsFinite(u1) && double.IsFinite(u2) && double.IsFinite(v1) && double.IsFinite(v2)) || u1 >= u2 || v1 >= v2)
                 throw new IOException("IGES extrusion conversion found a face without finite parameter bounds.");
             double du = (u2 - u1) * 0.05, dv = (v2 - v1) * 0.05;
-            using var trimmed = new Geom_RectangularTrimmedSurface(surface, u1 - du, u2 + du, v1 - dv, v2 + dv);
-            using var bspline = GeomConvert.SurfaceToBSplineSurface(trimmed);
+            using var trimmed = Handle_Geom_RectangularTrimmedSurface.Create(surface, u1 - du, u2 + du, v1 - dv, v2 + dv);
+            using var bspline = GeomConvert.SurfaceToBSplineSurface(trimmed.AsGeom_Surface());
             // the pcurves are reused unchanged: prove the conversion kept the parameterization
             double scale = 1.0;
             for (int i = 0; i <= 2; i++)
@@ -473,17 +474,17 @@ public sealed partial class XdeDocument
                     if (a.Distance(b) > 1e-9 * scale + 1e-12)
                         throw new IOException("IGES extrusion conversion changed the surface parameterization.");
                 }
-            var curves = new List<(TopoDS_Edge Edge, Geom2d_Curve First, Geom2d_Curve? Second, double Start, double End)>();
+            var curves = new List<(TopoDS_Edge Edge, Handle_Geom2d_Curve First, Handle_Geom2d_Curve? Second, double Start, double End)>();
             try
             {
-                using var edges = new TopTools_IndexedMapOfShape();
+                using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                 TopExp.MapShapes(face, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
                 for (int e = 1; e <= edges.Extent(); e++)
                 {
                     using var edgeKey = edges.FindKey(e);
-                    var edge = TKBRep.TopoDS_Edge(edgeKey);
+                    var edge = TopoDSFunctions.Edge(edgeKey);
                     double first = 0, last = 0;
-                    Geom2d_Curve? second = null;
+                    Handle_Geom2d_Curve? second = null;
                     var pcurve = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
                     if (pcurve.IsNull())
                     {
@@ -493,21 +494,21 @@ public sealed partial class XdeDocument
                     if (BRep_Tool.IsClosed(edge, face))
                     {
                         using var reversedShape = edge.Reversed();
-                        using var reversed = TKBRep.TopoDS_Edge(reversedShape);
+                        using var reversed = TopoDSFunctions.Edge(reversedShape);
                         double f2 = 0, l2 = 0;
                         second = BRep_Tool.CurveOnSurface(reversed, face, ref f2, ref l2);
                         if (edge.Orientation() == TopAbs_Orientation.TopAbs_REVERSED) (pcurve, second) = (second, pcurve);
                     }
                     curves.Add((edge, pcurve, second, first, last));
                 }
-                builder.UpdateFace(face, bspline, location, BRep_Tool.Tolerance(face));
+                builder.UpdateFace(face, bspline.AsGeom_Surface(), location, BRep_Tool.Tolerance(face));
                 foreach (var (edge, pcurve, second, first, last) in curves)
                 {
                     double tolerance = BRep_Tool.Tolerance(edge);
-                    if (second is null) builder.UpdateEdge(edge, pcurve, face, tolerance);
+                    if (second is null || second.IsNull()) builder.UpdateEdge(edge, pcurve, face, tolerance);
                     else builder.UpdateEdge(edge, pcurve, second, face, tolerance);
                     builder.Range(edge, face, first, last);
-                    builder.UpdateEdge(edge, (Geom2d_Curve?)null, surface, location, tolerance);
+                    using (var detached = new Handle_Geom2d_Curve()) builder.UpdateEdge(edge, detached, surface, location, tolerance);
                 }
             }
             finally
@@ -527,11 +528,11 @@ public sealed partial class XdeDocument
                 for (; explorer.More(); explorer.Next())
                 {
                     using var current = explorer.Current();
-                    using var face = TKBRep.TopoDS_Face(current);
-                    using var adaptor = new BRepAdaptor_Surface(face, true);
-                    if (adaptor.GetType_() != GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion) continue;
+                    using var face = TopoDSFunctions.Face(current);
+                    using var adaptor = Handle_BRepAdaptor_Surface.Create(face, true);
+                    if (adaptor.GetType() != GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion) continue;
                     using var basis = adaptor.BasisCurve();
-                    if (basis.GetType_() == GeomAbs_CurveType.GeomAbs_Line) line = true; else other = true;
+                    if (basis.GetType() == GeomAbs_CurveType.GeomAbs_Line) line = true; else other = true;
                 }
             }
         return (line, other);
@@ -548,7 +549,7 @@ public sealed partial class XdeDocument
         for (int index = 1; index <= model.NbEntities(); index++)
         {
             using var entity = model.Value(index);
-            var style = OcctHandles.DownCast<StepVisual_StyledItem>(entity);
+            var style = Handle_StepVisual_StyledItem.DownCast(entity);
             if (style.IsNull()) continue;
             using var target = style.ItemAP242();
             if (target.IsNull()) continue;
@@ -559,10 +560,10 @@ public sealed partial class XdeDocument
         reader.ClearShapes();
     }
 
-    private sealed record RecoveredStyle(StepVisual_StyledItem Style, TopoDS_Shape Shape);
+    private sealed record RecoveredStyle(Handle_StepVisual_StyledItem Style, TopoDS_Shape Shape);
 
     /// <summary>Applies styled-item colors and invisibility that STEPCAF did not bind to labels.</summary>
-    private static void RecoverStepPresentationStyles(STEPControl_Reader reader, TDocStd_Document document)
+    private static void RecoverStepPresentationStyles(STEPControl_Reader reader, Handle_TDocStd_Document document)
     {
         using var session = reader.WS();
         if (session.IsNull()) return;
@@ -576,17 +577,17 @@ public sealed partial class XdeDocument
         using var graph = hgraph.Graph();
         using var actorBase = transferReader.Actor();
         using var actorTransient = actorBase.Share();
-        var actor = OcctHandles.DownCast<STEPControl_ActorRead>(actorTransient);
+        var actor = Handle_STEPControl_ActorRead.DownCast(actorTransient);
         using var main = document.Main();
-        using var shapeTool = XCAFDoc_DocumentTool.ShapeTool(main);
-        using var colorTool = XCAFDoc_DocumentTool.ColorTool(main);
+        using var shapeTool = Handle_XCAFDoc_DocumentTool.ShapeTool(main);
+        using var colorTool = Handle_XCAFDoc_DocumentTool.ColorTool(main);
         var recovered = new List<RecoveredStyle>();
         try
         {
             for (int index = 1; index <= model.NbEntities(); index++)
             {
                 using var entity = model.Value(index);
-                var style = OcctHandles.DownCast<StepVisual_StyledItem>(entity);
+                var style = Handle_StepVisual_StyledItem.DownCast(entity);
                 using var item = style.IsNull() ? null : style.ItemAP242();
                 if (style.IsNull() || item is null || item.IsNull()) { style?.Dispose(); continue; }
                 using var target = item.Value();
@@ -595,7 +596,7 @@ public sealed partial class XdeDocument
                 using var binder = transfer.MapItem(mapIndex);
                 var shape = TransferBRep.ShapeResult(binder);
                 if (shape.IsNull()) { shape?.Dispose(); style?.Dispose(); continue; }
-                var representation = OcctHandles.DownCast<StepShape_ShapeRepresentation>(target);
+                var representation = Handle_StepShape_ShapeRepresentation.DownCast(target);
                 if (representation.IsNull())
                 {
                     using var parents = graph.Sharings(target);
@@ -603,7 +604,7 @@ public sealed partial class XdeDocument
                     {
                         using var parent = parents.Value();
                         representation?.Dispose();
-                        representation = OcctHandles.DownCast<StepShape_ShapeRepresentation>(parent);
+                        representation = Handle_StepShape_ShapeRepresentation.DownCast(parent);
                         if (!representation.IsNull()) break;
                     }
                 }
@@ -611,18 +612,18 @@ public sealed partial class XdeDocument
                     if (!representation.IsNull() && !actor.IsNull())
                     {
                         using var representationTransient = representation.Share();
-                        using var relationships = graph.Sharings(representationTransient);
+                        using var relationships = graph.Sharings(representationTransient.AsStandard_Transient());
                         for (relationships.Start(); relationships.More(); relationships.Next())
                         {
                             using var candidate = relationships.Value();
-                            var relationship = OcctHandles.DownCast<StepRepr_RepresentationRelationshipWithTransformation>(candidate);
+                            var relationship = Handle_StepRepr_RepresentationRelationshipWithTransformation.DownCast(candidate);
                             if (relationship.IsNull()) continue;
                             using var transformation = new gp_Trsf();
                             using var general = relationship.Share();
-                            if (!actor.ComputeSRRWT(general, transfer, transformation)) break;
+                            if (!actor.ComputeSRRWT(general.AsStepRepr_RepresentationRelationship(), transfer, transformation)) break;
                             using var second = relationship.Rep2();
                             using var plain = representation.Share();
-                            if (second.IsSameHandle(plain)) transformation.Invert();
+                            if (second.IsSameHandle(plain.AsStepRepr_Representation())) transformation.Invert();
                             using var moved = new TopLoc_Location(transformation);
                             shape.Move(moved, false);
                             break;
@@ -633,8 +634,8 @@ public sealed partial class XdeDocument
             // Stable sort by topology kind as the original std::stable_sort.
             var ordered = recovered.OrderBy(r => (int)r.Shape.ShapeType()).ToArray();
             using var styles = new STEPConstruct_Styles(session);
-            var invisible = new TColStd_HSequenceOfTransient();
-            styles.LoadInvisStyles(ref invisible);
+            var invisible = Handle_NCollection_HSequence_opencascade__handle_Standard_Transient.Create();
+            styles.LoadInvisStyles(invisible);
             List<(TDF_Label Part, TopoDS_Shape Shape)>? targets = null;
             try
             {
@@ -659,25 +660,25 @@ public sealed partial class XdeDocument
                                 : exact.Length == 0 && sameTShape.Length == 1 ? sameTShape[0] : null;
                             if (unique is { } chosen)
                             {
-                                using var partShape = XCAFDoc_ShapeTool.GetShape(chosen.Part);
+                                using var partShape = Handle_XCAFDoc_ShapeTool.GetShape(chosen.Part);
                                 if (chosen.Shape.IsSame(partShape)) { label?.Dispose(); label = new TDF_Label(chosen.Part); }
                                 else shapeTool.AddSubShape(chosen.Part, chosen.Shape, label);
                                 found = !label.IsNull();
                             }
                         }
                         if (!found) continue;
-                        StepVisual_Colour surface = null;
-                        StepVisual_Colour boundary = null;
-                        StepVisual_Colour curve = null;
+                        var surface = new Handle_StepVisual_Colour();
+                        var boundary = new Handle_StepVisual_Colour();
+                        var curve = new Handle_StepVisual_Colour();
                         using var rendering = new STEPConstruct_RenderingProperties();
                         bool component = false;
-                        bool hasColor = styles.GetColors(item.Style, ref surface, ref boundary, ref curve, rendering, ref component);
+                        bool hasColor = styles.GetColors(item.Style, surface, boundary, curve, rendering, ref component);
                         bool visible = true;
                         using var styleTransient = item.Style.Share();
                         for (int i = 1; i <= invisible.Length(); i++)
                         {
                             using var value = invisible.Value(i);
-                            if (value.IsSameHandle(styleTransient)) { visible = false; break; }
+                            if (value.IsSameHandle(styleTransient.AsStandard_Transient())) { visible = false; break; }
                         }
                         if (!hasColor && visible) continue;
                         using var decoded = new Quantity_Color();
@@ -704,18 +705,18 @@ public sealed partial class XdeDocument
         }
     }
 
-    private static List<(TDF_Label Part, TopoDS_Shape Shape)> CollectStyleTargets(XCAFDoc_ShapeTool shapeTool)
+    private static List<(TDF_Label Part, TopoDS_Shape Shape)> CollectStyleTargets(Handle_XCAFDoc_ShapeTool shapeTool)
     {
         var result = new List<(TDF_Label, TopoDS_Shape)>();
-        using var definitions = new TDF_LabelSequence();
+        using var definitions = new NCollection_Sequence_TDF_Label();
         shapeTool.GetShapes(definitions);
         for (int index = 1; index <= definitions.Length(); index++)
         {
             var part = definitions.Value(index);
-            if (XCAFDoc_ShapeTool.IsAssembly(part) || XCAFDoc_ShapeTool.IsReference(part)) { part?.Dispose(); continue; }
-            using var partShape = XCAFDoc_ShapeTool.GetShape(part);
+            if (Handle_XCAFDoc_ShapeTool.IsAssembly(part) || Handle_XCAFDoc_ShapeTool.IsReference(part)) { part?.Dispose(); continue; }
+            using var partShape = Handle_XCAFDoc_ShapeTool.GetShape(part);
             if (partShape.IsNull()) { part?.Dispose(); continue; }
-            using var map = new TopTools_IndexedMapOfShape();
+            using var map = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
             TopExp.MapShapes(partShape, map);
             for (int i = 1; i <= map.Extent(); i++) result.Add((new TDF_Label(part), map.FindKey(i)));
             part?.Dispose();

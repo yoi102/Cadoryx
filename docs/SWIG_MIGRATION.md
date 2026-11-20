@@ -4,6 +4,81 @@
 `C:\Users\yoiri\source\OCCT.CSharp.Wrapper` 的 SWIG 接口（2026-11-17 起；此前各批写的是 repos 下旧包装器的接口）；
 **先完成全部源码迁移，再集中还原、编译和检验**。原 A–F 回归不再是当前执行目标。
 
+## 2026-11-20 改用 p63（D174）补齐 W1/W2/W4/W5/W6
+
+依据 wrapper 转交文件 `reports\full-coverage\20261119-local-validation-01\cadoryx-p63-migration.md`。p63 仍是9个
+`OCCT.Wrapper.*.8.0.1-preview.2` 包，C# 形态与 p60 相同，只补了下表缺口。GLES g62 已完成，但桌面 Cadoryx 不需要。
+
+- **依赖**：9个包复制到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p63\feed`（`feed-sha256.txt`，与源 feed 逐字节同哈希，
+  SHA256 前16位与转交文件全部一致）。`NuGet.Config` 改为该 feed。**版本号与 p60 相同**，还原改用新的空缓存
+  `G:\proCache\Cadoryx\persistent\nuget-packages-p63`（p60 缓存未删除、不再使用）；还原后缓存内6个实际使用的包
+  （Modeling/Visualization/Rendering/OCAF/DataExchange/Essentials）SHA256 前16位再次核对一致。6个 `packages.lock.json` 已重建。
+- 任务 `p63-port-001`（`-DirectPhysical`），输出 `G:\proCache\Cadoryx\runs\p63-port-001\build`，证据 `.local\evidence\p63-port-001`。
+
+| 编号 | p63 接口 | Cadoryx 改动 |
+| --- | --- | --- |
+| W1/W2 | `Handle_WNT_Window.Create(nint hwnd)`（native IsWindow 校验，外部窗口，释放不销毁）；`Handle_V3d_View.SetWindow(Handle_Aspect_Window)`（默认 GL 上下文） | `NativeViewer` 恢复挂接 HWND，删除 `SupportsNativeWindow`/拒绝路径；新增隐藏窗口测试 `NativeViewerWindowTests` |
+| W4 | `Handle_Graphic3d_AspectFillArea3d.Create(other)` 独立副本 | 删除 `CopyFillAspect` 逐项复制，改用复制构造 |
+| W5 | `STEPControl_Writer.SetShapeProcessFlags(ulong)`，第 i 位 = `ShapeProcess_Operation` 值 i | `ShapeProcessDisabled` 恢复：传输前置0，结束恢复 SplitCommonVertex+DirectFaces；STEP 与 XDE 两处调用 |
+| W6 | `Geom2dAPI_InterCurveCurve.Intersector()` 副本保留 `IsDone`/`NbPoints` | 源码无需改动 |
+
+编译：`Cadoryx.slnx` Debug 0 错误（日志 `build-sln-p63-2.log`）。
+
+测试（证据 `.local\evidence\p63-port-001`）：
+- 完整 `Cadoryx.Tests`：**7753 项，7752 通过、0 失败、1 跳过**（`SharedSewingSafeHandleQueryAndReleaseCompleteAll64Rounds`，
+  原有跳过），耗时 1 h 24 m（`trx\full-p63-1.trx`）。p60 下约1520项 W6 失败、17项缓存比较和7项 IGES 失败均已消失。
+- 该完整运行在新增窗口测试之前编译；随后单独运行 `NativeViewerWindowTests` 2/2 通过（`trx\viewer-window-p63-1.trx`）：
+  隐藏弹出窗口（不显示、无桌面输入）挂接视图、着色显示、`SetAppearance`（W4）、重绘后渲染健康；释放视图后 HWND 仍存在；
+  已销毁的 HWND 被拒绝。真实 WPF 窗口中的交互显示未运行。
+- 干净系统与 CI 未运行。
+
+## 2026-11-19 改用 repos\OCCT.CSharp.Wrapper 的 p60 拆分包（桌面 win-x64）
+
+> 已被上一节 p63 取代；下文 W1/W2/W4/W5/W6 的“缺/排除”描述只适用于 p60。
+
+用户整理了 `C:\Users\yoiri\source\repos\OCCT.CSharp.Wrapper` 的包：桌面版 p60 输出9个
+`OCCT.Wrapper.<包名>.8.0.1-preview.2.nupkg`（Modeling、Visualization、Rendering、OCAF、DataExchange、IVtk、Draw、
+Essentials、All）；GLES 版仍在编译，本节不含 GLES。
+
+- **依赖**：9个包按 SHA256 复制到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p60\feed`（清单 `feed-manifest.json`）。
+  `NuGet.Config` 只保留该 feed（`OCCT.Wrapper.*`）与 nuget.org；`build/SwigBindings.props` 引用 `OCCT.Wrapper.Essentials`
+  （Modeling+Visualization+Rendering+OCAF+DataExchange，不含 Draw/IVtk）。版本号与旧单包同为 8.0.1-preview.2，
+  因此还原使用隔离缓存 `G:\proCache\Cadoryx\persistent\nuget-packages-p60`；6个 `packages.lock.json` 已按 p60 内容哈希重建。
+- **API 形态**：p60 是 `Handle_<Type>` 代理（空句柄是 `IsNull()` 为真的非 null 代理；`Create`/`DownCast`/`As<Base>()`/
+  `Share()`/`IsSameHandle`/`IsExactNativeType`），集合为模板实例名（如 `NCollection_List_TopoDS_Shape`，`Size()`/`Value(i)` 从1起），
+  结构体字段为 `GetField_X()/SetField_X()`，句柄输出参数传入预先分配的空句柄，`TopoDS::Face` 等为 `TopoDSFunctions.Face`。
+  Cadoryx 源码由单包 `OCCT.CSharp.dll` 的代理 API 机械+逐处移植到此形态；`OcctHandles` 只剩 `IsNullHandle`。
+- **语义审计**：用 SDK 自带 Roslyn 语义模型扫描所有对 `Handle_*` 的 `is null`/`== null`/`?.`/`??`；来自 OCCT 返回值的判断
+  （DownCast、`BRep_Tool.Curve/CurveOnSurface`、`BSpline()/Bezier()` 等）已改为 `IsNull()`，C# `null` 实参改为空句柄；
+  剩余项为调用方自有的可空字段。
+- **运行库**：删除 Cadoryx 自己的 `OCCT.OcctRuntime`，改用 p60 Foundation 的 `OcctRuntime.Initialize()`（校验
+  `occt/manifests` 与每个文件 SHA256 并设置资源变量）；版本/ABI 取 `OCCTFoundation.OcctVersion()` /
+  `OcctWrapperAbiFingerprint()`。该初始化要求原生库位于应用根目录，`Cadoryx.Tests`、`Cadoryx.Cli` 增加
+  `RuntimeIdentifier=win-x64`（`AppendRuntimeIdentifierToOutputPath=false`），与 wpf 一致。
+- 知识跨度回调恢复为 p60 的 `ShapeUpgradeCallbacks` + `ScopedCallbackScope`；`DirectionalBoundaryProjections` 的原生地址身份
+  改为调用内 `IsSameHandle` 身份账本；`BRepTools.Write` 改用返回字符串的重载；XCAF/渲染参数/Manipulator 选项改字段访问器。
+
+**p60 仍缺的 Wrapper 入口**（下列路径明确抛 `NotSupportedException`，不静默降级）：
+
+| 编号 | 状态 | 影响 |
+| --- | --- | --- |
+| W1/W2 `WNT_Window(HWND)`、`V3d_View::SetWindow` | 排除（裸指针参数未批准） | `NativeViewer.Create` 拒绝：WPF 原生 OCCT 3D 视图不可用 |
+| W3 渲染参数可写 | 可用：`ChangeRenderingParams()` + `SetField_*` | — |
+| W4 `Graphic3d_AspectFillArea3d` 复制构造 | 缺 | `CopyFillAspect` 用 getter/setter 逐项复制代替 |
+| W5 `STEPControl_Writer::SetShapeProcessFlags` | 排除（`std::bitset<18>`） | 含 offset 曲线的精确 STEP 写出（含 XDE）拒绝 |
+| W6 `Geom2dAPI_InterCurveCurve::Intersector()` | **按值复制**返回 `Geom2dInt_GInter`；OCCT 的 `IntRes2d_Intersection` 复制构造把 `done` 置 false，副本 `IsDone()` 恒假、`Point()` 抛 `StdFail_NotDone`。`Geom2dInt_GInter` 构造与 `Perform` 也被排除（Adaptor 引用参数） | 草图曲线求交、链自交、精确表达式求交、矩积分域穿越全部失败；需 wrapper 以借用引用返回或开放 Handle Adaptor 构造 |
+
+本节编译：`Cadoryx.slnx` Debug 0 错误（输出 `G:\proCache\Cadoryx\runs\p60-port-001\build`，任务 `p60-port-001`）。
+
+本节测试（证据 `.local\evidence\p60-port-001`）：
+- 定向冒烟 `NativeConstruction/NativeCurveMigration/NativeTopologyMigration/NativeInterpolateResult/BrepDirectionRoundtrip/LocalHistoryInterop`：
+  原生运行库与部署校验可加载；修正 p60 异常合同断言后 37 通过、1 跳过。
+- 完整 `Cadoryx.Tests`（`MaxParallelThreads=2`）因与 GLES 编译争用资源而**中途停止**，停止时已记录 1757 项失败：
+  约 1520 项为 W6（"Exact expression intersection did not complete"、矩积分"could not locate original domain crossings"、
+  `IntRes2d_Intersection.Point` 空消息异常），17 项为依赖前者的精确缓存比较，7 项为 IGES 写出把 C# null 当空 pcurve
+  （已修，未重跑）。完整通过/失败总数未取得；W6 修复前不能作为验收。
+- 任务 `p60-port-001` 仍为 Active，未 Complete；未执行任何清理 Apply。
+
 ## 2026-11-18（续）Windows原生构建与剩余失败项
 
 **Windows/MSVC原生构建**（VS 18 Enterprise、MSVC 14.52、OCCT 8.0.1 vc14官方二进制、SWIG 4.5.1）：

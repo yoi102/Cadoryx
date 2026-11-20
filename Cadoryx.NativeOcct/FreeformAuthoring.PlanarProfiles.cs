@@ -37,7 +37,7 @@ public static partial class FreeformAuthoring
 
         if (interpolate)
         {
-            using var points = new TColgp_HArray1OfPnt(1, localPoints.Count);
+            using var points = Handle_NCollection_HArray1_gp_Pnt.Create(1, localPoints.Count);
             for (int index = 0; index < localPoints.Count; ++index)
             {
                 using var point = Located(localPoints[index]);
@@ -49,7 +49,7 @@ public static partial class FreeformAuthoring
                 throw new InvalidOperationException("OCCT planar-profile interpolation did not complete.");
             using var spline = interpolation.Curve();
             using var curve = spline.Share();
-            using var builder = new BRepBuilderAPI_MakeEdge(curve);
+            using var builder = new BRepBuilderAPI_MakeEdge(curve.AsGeom_Curve());
             using var edge = builder.Edge();
             using var wire = new BRepBuilderAPI_MakeWire(edge);
             if (!wire.IsDone())
@@ -88,7 +88,7 @@ public static partial class FreeformAuthoring
         if (!double.IsFinite(distance)) throw new ArgumentOutOfRangeException(nameof(distance));
         if (!double.IsFinite(altitude)) throw new ArgumentOutOfRangeException(nameof(altitude));
         if (!Enum.IsDefined(join)) throw new ArgumentOutOfRangeException(nameof(join));
-        using var spine = TKBRep.TopoDS_Wire(wire);
+        using var spine = TopoDSFunctions.Wire(wire);
         using var builder = new BRepOffsetAPI_MakeOffset(spine, (GeomAbs_JoinType)join, false);
         builder.Perform(distance, altitude);
         if (!builder.IsDone())

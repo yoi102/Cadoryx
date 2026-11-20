@@ -37,8 +37,8 @@ public sealed partial class NativeViewer
         if (x1 == x2 || y1 == y2) throw new ArgumentException("A selection rectangle must have non-zero width and height.");
         var scheme = ToScheme(mode);
         EnsureThread();
-        using var min = new Graphic3d_Vec2i(Math.Min(x1, x2), Math.Min(y1, y2));
-        using var max = new Graphic3d_Vec2i(Math.Max(x1, x2), Math.Max(y1, y2));
+        using var min = new NCollection_Vec2_int_(Math.Min(x1, x2), Math.Min(y1, y2));
+        using var max = new NCollection_Vec2_int_(Math.Max(x1, x2), Math.Max(y1, y2));
         context.SelectRectangle(min, max, view, scheme);
         context.UpdateCurrentViewer();
         return GetSelection();
@@ -130,8 +130,8 @@ public sealed partial class NativeViewer
         EnsureThread();
         context.RemoveFilters();
         activeFilter?.Dispose();
-        using var filter = new StdSelect_ShapeTypeFilter(kind);
-        activeFilter = filter.Share();
+        using var filter = Handle_StdSelect_ShapeTypeFilter.Create(kind);
+        activeFilter = filter.Share().AsSelectMgr_Filter();
         context.AddFilter(activeFilter);
     }
 

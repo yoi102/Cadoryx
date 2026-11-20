@@ -67,7 +67,7 @@ public sealed class BrepReferenceSnapshot
             NativeTopology.RequireShape(reference);
             selected.Add(reference);
         }
-        using var source = new TopTools_IndexedMapOfShape();
+        using var source = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(root, source);
         Require(source.Extent() is >= 1 and <= MaximumTopology && NativeBrep.IsValid(root), "Source topology exceeds bound or is invalid.");
         using var encoder = new BRepTools_ShapeSet(true, false);

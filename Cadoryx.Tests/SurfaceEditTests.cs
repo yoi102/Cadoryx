@@ -49,7 +49,7 @@ public sealed class SurfaceEditTests
     }
     private static Shape Sewn(IEnumerable<Shape> shapes)
     {
-        using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(1e-6);foreach(var shape in shapes)sewing.Add(shape);
+        using var sewing=global::OCCT.Handle_BRepBuilderAPI_Sewing.Create(1e-6);foreach(var shape in shapes)sewing.Add(shape);
         sewing.Perform();return sewing.SewedShape();
     }
 

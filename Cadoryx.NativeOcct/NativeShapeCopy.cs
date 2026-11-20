@@ -12,7 +12,7 @@ public static class NativeShapeCopy
         NativeTopology.RequireShape(source);
         using var copier = new BRepBuilderAPI_Copy(source, true, false);
         if (!copier.IsDone()) throw new InvalidOperationException("Independent topology copy failed.");
-        using var members = new TopTools_IndexedMapOfShape();
+        using var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(source, members);
         using var edgeBuilder = new ShapeBuild_Edge();
         for (int index = 1; index <= members.Extent(); ++index)
@@ -29,15 +29,15 @@ public static class NativeShapeCopy
                     while (faces.More() && !hasSupport)
                     {
                         using var face = faces.Current();
-                        using var faceMembers = new TopTools_IndexedMapOfShape();
+                        using var faceMembers = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                         TopExp.MapShapes(face, faceMembers);
                         hasSupport = faceMembers.Contains(member);
                         if (!hasSupport) faces.Next();
                     }
                     if (!hasSupport)
                     {
-                        using var originalEdge = TKBRep.TopoDS_Edge(member);
-                        using var copiedEdge = TKBRep.TopoDS_Edge(copied);
+                        using var originalEdge = TopoDSFunctions.Edge(member);
+                        using var copiedEdge = TopoDSFunctions.Edge(copied);
                         edgeBuilder.CopyPCurves(copiedEdge, originalEdge);
                     }
                 }
@@ -76,11 +76,11 @@ public static class NativePlanarFaces
                 var copy = NativeShapeCopy.DeepCopy(input);
                 try { holes.Add(copy); } catch { copy?.Dispose(); throw; }
             }
-            using var outer = TKBRep.TopoDS_Wire(outerCopy);
+            using var outer = TopoDSFunctions.Wire(outerCopy);
             using var builder = new BRepBuilderAPI_MakeFace(outer, false);
             foreach (var hole in holes)
             {
-                using var wire = TKBRep.TopoDS_Wire(hole);
+                using var wire = TopoDSFunctions.Wire(hole);
                 builder.Add(wire);
             }
             if (!builder.IsDone()) throw new InvalidOperationException("OCCT could not build the sketch face with holes.");

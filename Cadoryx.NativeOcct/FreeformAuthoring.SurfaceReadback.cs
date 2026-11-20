@@ -26,15 +26,15 @@ public static partial class FreeformAuthoring
         var original = InspectOriginalSurfaceRepresentation(face);
         if (original.HasAlternateEvaluator)
             throw new NotSupportedException("Original surface uses an alternate evaluator; complete pole coefficients cannot certify its geometry.");
-        using var nativeFace = TKBRep.TopoDS_Face(face);
+        using var nativeFace = TopoDSFunctions.Face(face);
         using var source = GetFaceSurface(face);
-        var trimmed = OcctHandles.DownCast<Geom_RectangularTrimmedSurface>(source);
+        var trimmed = Handle_Geom_RectangularTrimmedSurface.DownCast(source);
         using var surface = trimmed.IsNull() ? source.Share() : trimmed.BasisSurface();
         double firstU = 0, lastU = 0, firstV = 0, lastV = 0;
         BRepTools.UVBounds(nativeFace, ref firstU, ref lastU, ref firstV, ref lastV);
         var bounds = new SurfaceParameterBounds(firstU, lastU, firstV, lastV);
-        var bezier = OcctHandles.DownCast<Geom_BezierSurface>(surface);
-        var spline = OcctHandles.DownCast<Geom_BSplineSurface>(surface);
+        var bezier = Handle_Geom_BezierSurface.DownCast(surface);
+        var spline = Handle_Geom_BSplineSurface.DownCast(surface);
         if (bezier.IsNull() && spline.IsNull())
             throw new ArgumentException("The face is not backed by a Bezier or B-spline surface.", nameof(face));
         bool isBezier = !bezier.IsNull();

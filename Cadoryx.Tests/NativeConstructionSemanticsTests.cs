@@ -95,7 +95,7 @@ public sealed class NativeConstructionSemanticsTests
     [Fact]
     public void SewingEmptyOriginalResultsAreNullBeforeAndAfterExplicitPerform()
     {
-        using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(1e-6,true,true,true,false);using var before=sewing.SewedShape();
+        using var sewing=global::OCCT.Handle_BRepBuilderAPI_Sewing.Create(1e-6,true,true,true,false);using var before=sewing.SewedShape();
         Assert.True(before.IsNull());using var progress=new global::OCCT.Message_ProgressRange();sewing.Perform(progress);
         using var after=sewing.SewedShape();sewing?.Dispose();Assert.True(before.IsNull());Assert.True(after.IsNull());
     }
@@ -105,7 +105,7 @@ public sealed class NativeConstructionSemanticsTests
     {
         for(int round=0;round<64;round++)
         {
-            using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(1e-6,true,true,true,false);using var gate=new Barrier(2);
+            using var sewing=global::OCCT.Handle_BRepBuilderAPI_Sewing.Create(1e-6,true,true,true,false);using var gate=new Barrier(2);
             var task=Task.Run(()=>{gate.SignalAndWait();try{using var result=sewing.SewedShape();Assert.True(result.IsNull());}catch(ObjectDisposedException){}});
             gate.SignalAndWait();sewing?.Dispose();await task;
         }

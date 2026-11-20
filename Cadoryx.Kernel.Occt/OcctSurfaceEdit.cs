@@ -48,7 +48,7 @@ public sealed partial class OcctGeometryKernel
 
     private static Shape Sew(IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
-        using var sewing=new global::OCCT.BRepBuilderAPI_Sewing(tolerance);
+        using var sewing=global::OCCT.Handle_BRepBuilderAPI_Sewing.Create(tolerance);
         int faces=0;
         foreach(var input in inputs)
         {
@@ -70,7 +70,7 @@ public sealed partial class OcctGeometryKernel
             {
                 if(shells.Length!=1||free!=0)
                     throw new CadValidationException($"A solid needs one closed shell; sewing left {shells.Length} shells and {free} free edges.");
-                using var shell=global::OCCT.TKBRep.TopoDS_Shell(shells[0]);
+                using var shell=global::OCCT.TopoDSFunctions.Shell(shells[0]);
                 using var maker=new global::OCCT.BRepBuilderAPI_MakeSolid(shell);
                 if(!maker.IsDone())throw new CadValidationException("The sewn shell could not be closed into a solid.");
                 using var solid=maker.Solid();
@@ -177,7 +177,7 @@ public sealed partial class OcctGeometryKernel
         {
             if(faces.Length!=1||Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)
                 throw new CadValidationException("Extend needs a sheet with exactly one face.");
-            using var face=global::OCCT.TKBRep.TopoDS_Face(faces[0]);
+            using var face=global::OCCT.TopoDSFunctions.Face(faces[0]);
             var extended=new global::OCCT.TopoDS_Face();
             global::OCCT.BRepLib.ExtendFace(face,length,(sides&1)!=0,(sides&2)!=0,(sides&4)!=0,(sides&8)!=0,extended);
             if(extended.IsNull()||FaceArea(extended)<=FaceArea(face)*(1+1e-9))
@@ -202,7 +202,7 @@ public sealed partial class OcctGeometryKernel
         var bounds=new (double U1,double U2,double V1,double V2)[faceCount];
         for(int f=0;f<faceCount;f++)
         {
-            using var face=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[f]);
+            using var face=global::OCCT.TopoDSFunctions.Face(adjacency.Ancestors[f]);
             double u1=0,u2=0,v1=0,v2=0;global::OCCT.BRepTools.UVBounds(face,ref u1,ref u2,ref v1,ref v2);
             bounds[f]=(u1,u2,v1,v2);
             // An untrimmed face has the area of its UV box; anything else would lose its trimming when extended.
@@ -216,16 +216,16 @@ public sealed partial class OcctGeometryKernel
         for(int i=0;i<adjacency.Items.Count;i++)
         {
             token.ThrowIfCancellationRequested();
-            using var edge=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[i]);
+            using var edge=global::OCCT.TopoDSFunctions.Edge(adjacency.Items[i]);
             if(global::OCCT.BRep_Tool.Degenerated(edge))continue;
             var owners=adjacency.GetAncestorIndices(i);
             foreach(int f in owners.Span)
             {
-                using var face=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[f]);
+                using var face=global::OCCT.TopoDSFunctions.Face(adjacency.Ancestors[f]);
                 if(global::OCCT.BRep_Tool.IsClosed(edge,face))continue;
                 double first=0,last=0;
                 using var pcurve=global::OCCT.BRep_Tool.CurveOnSurface(edge,face,ref first,ref last);
-                if(pcurve is null)throw new CadValidationException("A sheet edge has no curve on its face.");
+                if(pcurve.IsNull())throw new CadValidationException("A sheet edge has no curve on its face.");
                 using var mid=pcurve.Value((first+last)/2);
                 var (u1,u2,v1,v2)=bounds[f];double tu=Math.Max(1e-9,(u2-u1)*1e-6),tv=Math.Max(1e-9,(v2-v1)*1e-6);
                 int side=Math.Abs(mid.X()-u1)<=tu?1:Math.Abs(mid.X()-u2)<=tu?2:Math.Abs(mid.Y()-v1)<=tv?4:Math.Abs(mid.Y()-v2)<=tv?8:0;
@@ -241,7 +241,7 @@ public sealed partial class OcctGeometryKernel
             for(int f=0;f<faceCount;f++)
             {
                 int sides=free[f]&~shared[f];
-                using var face=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[f]);
+                using var face=global::OCCT.TopoDSFunctions.Face(adjacency.Ancestors[f]);
                 if(sides==0){var copy=face.Clone();faces.Add(copy);builder.Add(compound,copy);continue;}
                 var extended=new global::OCCT.TopoDS_Face();
                 global::OCCT.BRepLib.ExtendFace(face,length,(sides&1)!=0,(sides&2)!=0,(sides&4)!=0,(sides&8)!=0,extended);
@@ -278,9 +278,9 @@ public sealed partial class OcctGeometryKernel
                 var order=continuity switch{2=>global::OCCT.GeomAbs_Shape.GeomAbs_C1,1=>global::OCCT.GeomAbs_Shape.GeomAbs_G1,_=>global::OCCT.GeomAbs_Shape.GeomAbs_C0};
                 foreach(var member in edges)
                 {
-                    using var edge=global::OCCT.TKBRep.TopoDS_Edge(member);
+                    using var edge=global::OCCT.TopoDSFunctions.Edge(member);
                     if(adjacency is null){filling.Add(edge,global::OCCT.GeomAbs_Shape.GeomAbs_C0);continue;}
-                    using var support=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[SupportFace(adjacency,member)]);
+                    using var support=global::OCCT.TopoDSFunctions.Face(adjacency.Ancestors[SupportFace(adjacency,member)]);
                     filling.Add(edge,support,order,true);
                 }
                 token.ThrowIfCancellationRequested();
@@ -312,9 +312,9 @@ public sealed partial class OcctGeometryKernel
         for(int i=0;i<adjacency.Items.Count;i++)
         {
             var faces=adjacency.GetAncestorIndices(i);if(faces.Length!=1)continue;
-            using var edge=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[i]);
+            using var edge=global::OCCT.TopoDSFunctions.Edge(adjacency.Items[i]);
             if(global::OCCT.BRep_Tool.Degenerated(edge))continue;
-            using var face=global::OCCT.TKBRep.TopoDS_Face(adjacency.Ancestors[faces.Span[0]]);
+            using var face=global::OCCT.TopoDSFunctions.Face(adjacency.Ancestors[faces.Span[0]]);
             if(global::OCCT.BRep_Tool.IsClosed(edge,face))continue;
             free.Add(i);
         }
@@ -330,10 +330,10 @@ public sealed partial class OcctGeometryKernel
                 // Add edges in connected order so every Add touches the wire built so far.
                 var added=new List<int>{left[0]};left.RemoveAt(0);
                 using var maker=new global::OCCT.BRepBuilderAPI_MakeWire();
-                using(var first=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[added[0]]))maker.Add(first);
+                using(var first=global::OCCT.TopoDSFunctions.Edge(adjacency.Items[added[0]]))maker.Add(first);
                 for(int next;(next=left.FindIndex(e=>added.Any(a=>Shares(a,e))))>=0;)
                 {
-                    using var edge=global::OCCT.TKBRep.TopoDS_Edge(adjacency.Items[left[next]]);
+                    using var edge=global::OCCT.TopoDSFunctions.Edge(adjacency.Items[left[next]]);
                     maker.Add(edge);added.Add(left[next]);left.RemoveAt(next);
                 }
                 if(!maker.IsDone())continue;
@@ -354,7 +354,7 @@ public sealed partial class OcctGeometryKernel
         for(int i=0;i<adjacency.Items.Count&&match<0;i++)if(adjacency.Items[i].IsSame(member))match=i;
         if(match<0)
         {
-            using var edge=global::OCCT.TKBRep.TopoDS_Edge(member);using var curve=new global::OCCT.BRepAdaptor_Curve(edge);
+            using var edge=global::OCCT.TopoDSFunctions.Edge(member);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(edge);
             using var mid=curve.Value((curve.FirstParameter()+curve.LastParameter())/2);
             using var vertexMaker=new global::OCCT.BRepBuilderAPI_MakeVertex(mid);using var vertex=vertexMaker.Shape();
             double length=member.InspectProperties(MassPropertyKind.Length).Mass;
@@ -377,7 +377,7 @@ public sealed partial class OcctGeometryKernel
         static (int Faces,int Edges,bool Valid) Census(Shape shape)=>(Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE),
             Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE),NativeBrep.IsValid(shape));
         var before=Census(source);
-        using var fixer=new global::OCCT.ShapeFix_Shape(source);
+        using var fixer=global::OCCT.Handle_ShapeFix_Shape.Create(source);
         fixer.SetPrecision(precision);fixer.SetMaxTolerance(Math.Max(precision,precision*10));
         token.ThrowIfCancellationRequested();
         bool changed;

@@ -97,15 +97,15 @@ internal sealed partial class PeriodicDistanceQuery : IDisposable
 
     private void CompleteVertexEdge(TopoDS_Shape vertexShape, TopoDS_Shape edgeShape, bool edgeOnFirst)
     {
-        using var vertices = new TopTools_IndexedMapOfShape();
-        using var edges = new TopTools_IndexedMapOfShape();
+        using var vertices = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
+        using var edges = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(vertexShape, TopAbs_ShapeEnum.TopAbs_VERTEX, vertices);
         TopExp.MapShapes(edgeShape, TopAbs_ShapeEnum.TopAbs_EDGE, edges);
         if (vertices.IsEmpty()) return;
         for (int e = 1; e <= edges.Extent(); ++e)
         {
             using var edgeValue = edges.FindKey(e);
-            using var edge = TKBRep.TopoDS_Edge(edgeValue);
+            using var edge = TopoDSFunctions.Edge(edgeValue);
             if (BRep_Tool.Degenerated(edge)) continue;
             double first = 0, last = 0;
             using var originalCurve = BRep_Tool.Curve(edge, ref first, ref last);
@@ -124,7 +124,7 @@ internal sealed partial class PeriodicDistanceQuery : IDisposable
             for (int v = 1; v <= vertices.Extent(); ++v)
             {
                 using var vertexValue = vertices.FindKey(v);
-                using var vertex = TKBRep.TopoDS_Vertex(vertexValue);
+                using var vertex = TopoDSFunctions.Vertex(vertexValue);
                 using var point = BRep_Tool.Pnt(vertex);
                 void Project(double lower, double higher, double originalLower)
                 {
@@ -160,14 +160,14 @@ internal sealed partial class PeriodicDistanceQuery : IDisposable
         }
     }
 
-    private static Geom_Curve UnwrapCurve(Geom_Curve source, string depthMessage)
+    private static Handle_Geom_Curve UnwrapCurve(Handle_Geom_Curve source, string depthMessage)
     {
-        var basis = OcctHandles.Share<Geom_Curve>(source);
+        var basis = source.Share();
         try
         {
             for (int depth = 0; !basis.IsNull(); ++depth)
             {
-                var trim = OcctHandles.DownCast<Geom_TrimmedCurve>(basis);
+                var trim = Handle_Geom_TrimmedCurve.DownCast(basis);
                 if (trim.IsNull()) break;
                 if (depth >= 64) throw new DistanceDomainException(depthMessage);
                 var next = trim.BasisCurve(); basis?.Dispose(); basis = next;

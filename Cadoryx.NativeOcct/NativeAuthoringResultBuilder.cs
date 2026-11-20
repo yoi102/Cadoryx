@@ -9,7 +9,7 @@ internal sealed class NativeAuthoringResultBuilder : IDisposable
         AuthoringHistoryKind Kind, TopoDS_Shape? Shape, TopoDS_Shape? Source);
 
     private readonly AuthoringInputCopy inputs;
-    private readonly List<TopTools_IndexedMapOfShape> domains = [];
+    private readonly List<NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher> domains = [];
     private readonly List<Entry> history = [];
     private TopoDS_Shape? shape;
     internal bool Ready { get; set; }
@@ -18,7 +18,7 @@ internal sealed class NativeAuthoringResultBuilder : IDisposable
     internal double? ApproximationError { get; set; }
     internal int? ContinuityLimit { get; set; }
     internal string Message { get; set; } = "";
-    internal IReadOnlyList<TopTools_IndexedMapOfShape> Domains => domains;
+    internal IReadOnlyList<NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher> Domains => domains;
 
     internal NativeAuthoringResultBuilder(AuthoringInputCopy inputs)
     {
@@ -27,7 +27,7 @@ internal sealed class NativeAuthoringResultBuilder : IDisposable
         {
             foreach (var input in inputs.Inputs)
             {
-                var map = new TopTools_IndexedMapOfShape();
+                var map = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                 try
                 {
                     TopExp.MapShapes(input, map);
@@ -63,13 +63,13 @@ internal sealed class NativeAuthoringResultBuilder : IDisposable
                 bool mapped = false;
                 using var generated = algorithm.Generated(source);
                 using var modified = algorithm.Modified(source);
-                for (int item = 1; item <= generated.Length(); ++item)
+                for (int item = 1; item <= generated.Size(); ++item)
                 {
                     using var target = generated.Value(item);
                     Add(target, AuthoringHistoryKind.Generated, argument, index - 1, source.ShapeType(), source);
                     mapped = true;
                 }
-                for (int item = 1; item <= modified.Length(); ++item)
+                for (int item = 1; item <= modified.Size(); ++item)
                 {
                     using var target = modified.Value(item);
                     Add(target, AuthoringHistoryKind.Modified, argument, index - 1, source.ShapeType(), source);
@@ -103,7 +103,7 @@ internal sealed class NativeAuthoringResultBuilder : IDisposable
     {
         if (Encoding.UTF8.GetByteCount(Message) >= 1048576)
             throw new InvalidOperationException("Authoring diagnostic exceeds the bounded limit.");
-        using var final = new TopTools_IndexedMapOfShape();
+        using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         bool hasShape = shape is not null && !shape.IsNull();
         if (hasShape) TopExp.MapShapes(shape!, final);
         if (final.Extent() > 1000000) throw new ArgumentException("Authoring History domains exceed their bounded limit.");

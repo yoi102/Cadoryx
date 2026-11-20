@@ -13,7 +13,7 @@ public static partial class FreeformAuthoring
         if (initialTangent.HasValue != finalTangent.HasValue)
             throw new ArgumentException("Initial and final tangents must be supplied together.");
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
-        using var nativePoints = new TColgp_HArray1OfPnt(1, points.Count);
+        using var nativePoints = Handle_NCollection_HArray1_gp_Pnt.Create(1, points.Count);
         for (int index = 0; index < points.Count; ++index)
         {
             RequireFinite(points[index], nameof(points));
@@ -38,7 +38,7 @@ public static partial class FreeformAuthoring
         if (spline.IsNull())
             throw new InvalidOperationException("OCCT curve interpolation did not complete.");
         using var curve = spline.Share();
-        using var builder = new BRepBuilderAPI_MakeEdge(curve);
+        using var builder = new BRepBuilderAPI_MakeEdge(curve.AsGeom_Curve());
         if (!builder.IsDone())
             throw new InvalidOperationException("OCCT could not build the interpolated edge.");
         return builder.Edge();
@@ -52,7 +52,7 @@ public static partial class FreeformAuthoring
         if (points.Count < 2) throw new ArgumentOutOfRangeException(nameof(points));
         ValidateDegreeRange(minimumDegree, maximumDegree);
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
-        using var nativePoints = new TColgp_Array1OfPnt(1, points.Count);
+        using var nativePoints = new NCollection_Array1_gp_Pnt(1, points.Count);
         for (int index = 0; index < points.Count; ++index)
         {
             RequireFinite(points[index], nameof(points));
@@ -67,7 +67,7 @@ public static partial class FreeformAuthoring
         if (spline.IsNull())
             throw new InvalidOperationException("OCCT curve approximation did not complete.");
         var curve = spline;
-        using var builder = new BRepBuilderAPI_MakeEdge(curve);
+        using var builder = new BRepBuilderAPI_MakeEdge(curve.AsGeom_Curve());
         if (!builder.IsDone())
             throw new InvalidOperationException("OCCT could not build the approximated edge.");
         return builder.Edge();
@@ -76,15 +76,15 @@ public static partial class FreeformAuthoring
     public static FreeformCurveDefinition GetCurveDefinition(TopoDS_Shape shape)
     {
         NativeTopology.RequireShape(shape);
-        using var edge = TKBRep.TopoDS_Edge(shape);
+        using var edge = TopoDSFunctions.Edge(shape);
         double first = 0, last = 0;
         using var source = BRep_Tool.Curve(edge, ref first, ref last);
         if (source.IsNull()) throw new InvalidOperationException("The edge has no usable 3D curve.");
-        var trimmed = OcctHandles.DownCast<Geom_TrimmedCurve>(source);
+        var trimmed = Handle_Geom_TrimmedCurve.DownCast(source);
         using var basis = trimmed.IsNull() ? source.Share() : trimmed.BasisCurve();
         BRep_Tool.Range(edge, ref first, ref last);
         var range = new ParameterRange(first, last);
-        var bezier = OcctHandles.DownCast<Geom_BezierCurve>(basis);
+        var bezier = Handle_Geom_BezierCurve.DownCast(basis);
         if (!bezier.IsNull())
         {
             var poles = new ModelPoint[bezier.NbPoles()];
@@ -97,7 +97,7 @@ public static partial class FreeformAuthoring
             }
             return FreeformCurveDefinition.Bezier(poles, bezier.IsRational() ? weights : null, range);
         }
-        var spline = OcctHandles.DownCast<Geom_BSplineCurve>(basis);
+        var spline = Handle_Geom_BSplineCurve.DownCast(basis);
         if (spline.IsNull())
             throw new ArgumentException("The edge is not backed by a Bezier or B-spline curve.", nameof(shape));
         var splinePoles = new ModelPoint[spline.NbPoles()];

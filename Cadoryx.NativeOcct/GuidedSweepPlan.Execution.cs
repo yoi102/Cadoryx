@@ -21,7 +21,7 @@ public sealed partial class GuidedSweepPlan
         Require(Options.Contact != GuidedSweepContact.ContactOnBorder || sections.Length == 1,
             "Border contact computes one automatic scale law and requires exactly one section.");
         using var graph = AuthoringInputCopy.Create(inputs.Inputs, InputCopy.TargetDomainId);
-        using var spine = TKBRep.TopoDS_Wire(graph.Inputs[0]);
+        using var spine = TopoDSFunctions.Wire(graph.Inputs[0]);
         ValidateSections(graph, spine);
         using var result = new NativeAuthoringResultBuilder(graph);
         result.ContinuityLimit = Options.Frame == GuidedSweepFrame.AuxiliarySpine && Options.Contact != GuidedSweepContact.None ? 0 : null;
@@ -46,7 +46,7 @@ public sealed partial class GuidedSweepPlan
                 var profile = graph.Inputs[section.ProfileInputIndex];
                 if (section.SpineVertexInputIndex is { } locationIndex)
                 {
-                    using var location = TKBRep.TopoDS_Vertex(graph.Inputs[locationIndex]);
+                    using var location = TopoDSFunctions.Vertex(graph.Inputs[locationIndex]);
                     if (law is null) builder.Add(profile, location, section.WithContact, section.WithCorrection);
                     else builder.SetLaw(profile, law.Function, location, section.WithContact, section.WithCorrection);
                 }
@@ -60,14 +60,14 @@ public sealed partial class GuidedSweepPlan
                 result.Message = "Section/frame/attachment checks passed; IsReady is not a build-success guarantee.";
             else if (operation == 1)
             {
-                using var simulated = new TopTools_ListOfShape();
+                using var simulated = new NCollection_List_TopoDS_Shape();
                 builder.Simulate(count, simulated);
-                for (int index = 1; index <= simulated.Length(); ++index)
+                for (int index = 1; index <= simulated.Size(); ++index)
                 {
                     using var section = simulated.Value(index);
                     result.Add(section, AuthoringHistoryKind.SimulatedSection);
                 }
-                result.Done = simulated.Length() == count;
+                result.Done = simulated.Size() == count;
                 result.AlgorithmStatus = (int)builder.GetStatus();
                 result.Message = "OCCT equally spaced simulated sections; no arbitrary-station guarantee.";
             }
@@ -118,7 +118,7 @@ public sealed partial class GuidedSweepPlan
 
     private void ValidateSections(AuthoringInputCopy graph, TopoDS_Wire spine)
     {
-        using var ordered = new TopTools_IndexedMapOfShape();
+        using var ordered = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         using (var explorer = new BRepTools_WireExplorer(spine))
         {
             for (; explorer.More(); explorer.Next())
@@ -141,7 +141,7 @@ public sealed partial class GuidedSweepPlan
             if (Options.Contact == GuidedSweepContact.ContactOnBorder)
             {
                 Require(kind == TopAbs_ShapeEnum.TopAbs_WIRE, "Border contact requires a planar wire section.");
-                using var wire = TKBRep.TopoDS_Wire(profile);
+                using var wire = TopoDSFunctions.Wire(profile);
                 using var plane = new BRepBuilderAPI_MakeFace(wire, true);
                 Require(plane.IsDone(), "Border contact requires a nondegenerate planar section.");
                 using var face = plane.Face();
@@ -190,8 +190,8 @@ public sealed partial class GuidedSweepPlan
                 for (; edges.More(); edges.Next())
                 {
                     using var current = edges.Current();
-                    using var edge = TKBRep.TopoDS_Edge(current);
-                    using var curve = new BRepAdaptor_Curve(edge);
+                    using var edge = TopoDSFunctions.Edge(current);
+                    using var curve = Handle_BRepAdaptor_Curve.Create(edge);
                     for (int index = 0; index <= 16; ++index)
                     {
                         using var point = new gp_Pnt();
@@ -214,13 +214,13 @@ public sealed partial class GuidedSweepPlan
                 for (; edges.More(); edges.Next())
                 {
                     using var current = edges.Current();
-                    using var edge = TKBRep.TopoDS_Edge(current);
+                    using var edge = TopoDSFunctions.Edge(current);
                     bool supported = false;
                     using var faces = new TopExp_Explorer(support, TopAbs_ShapeEnum.TopAbs_FACE);
                     for (; faces.More(); faces.Next())
                     {
                         using var currentFace = faces.Current();
-                        using var face = TKBRep.TopoDS_Face(currentFace);
+                        using var face = TopoDSFunctions.Face(currentFace);
                         double first = 0, last = 0;
                         using var pcurve = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last);
                         if (pcurve.IsNull()) continue;
@@ -234,7 +234,7 @@ public sealed partial class GuidedSweepPlan
             }
             case GuidedSweepFrame.AuxiliarySpine:
             {
-                using var auxiliary = TKBRep.TopoDS_Wire(graph.Inputs[secondaryIndex]);
+                using var auxiliary = TopoDSFunctions.Wire(graph.Inputs[secondaryIndex]);
                 builder.SetMode(auxiliary, Options.CurvilinearEquivalence, (BRepFill_TypeOfContact)Options.Contact);
                 break;
             }

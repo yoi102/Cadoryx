@@ -6,18 +6,18 @@ namespace Cadoryx.NativeOcct;
 internal sealed class NativeFeatureInputGraph : IDisposable
 {
     private readonly TopoDS_Shape[] shapes;
-    private readonly TopTools_IndexedMapOfShape[] topology;
+    private readonly NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher[] topology;
 
     internal int Count => shapes.Length;
-    internal IReadOnlyList<TopTools_IndexedMapOfShape> Topology => topology;
+    internal IReadOnlyList<NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher> Topology => topology;
 
     internal NativeFeatureInputGraph(IReadOnlyList<TopoDS_Shape> inputs)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         if (inputs.Count is < 1 or > 512) throw new ArgumentException("Local features require one to 512 inputs.", nameof(inputs));
         shapes = new TopoDS_Shape[inputs.Count];
-        topology = new TopTools_IndexedMapOfShape[inputs.Count];
-        var original = new List<TopTools_IndexedMapOfShape>();
+        topology = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher[inputs.Count];
+        var original = new List<NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher>();
         try
         {
             using var compound = new TopoDS_Compound();
@@ -26,7 +26,7 @@ internal sealed class NativeFeatureInputGraph : IDisposable
             foreach (var shape in inputs)
             {
                 NativeBrep.RequireExactFaces(shape);
-                var members = new TopTools_IndexedMapOfShape();
+                var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                 try
                 {
                     TopExp.MapShapes(shape, members);
@@ -45,7 +45,7 @@ internal sealed class NativeFeatureInputGraph : IDisposable
                 shapes[argument] = copier.ModifiedShape(inputs[argument]);
                 Require(!shapes[argument].IsNull(), "Missing input copy correspondence.");
                 shapes[argument].Orientation(inputs[argument].Orientation());
-                var mapped = new TopTools_IndexedMapOfShape();
+                var mapped = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
                 topology[argument] = mapped;
                 for (int index = 1; index <= original[argument].Extent(); ++index)
                 {

@@ -1,7 +1,8 @@
 <Project>
-  <!-- OCCT.CSharp.Wrapper (SWIG, OCCT 8.1): one managed assembly OCCT.CSharp.dll, namespace OCCT,
-       native OCCTWrap_<Toolkit> libraries. Package produced from C:\Users\yoiri\source\OCCT.CSharp.Wrapper. -->
+  <!-- OCCT.CSharp.Wrapper p63 split packages (SWIG, OCCT 8.1), namespace OCCT. OCCT.Wrapper.Essentials pulls
+       Modeling (Foundation/Geometry/Topology/Modeling/Mesh), Visualization, Rendering, OCAF and DataExchange;
+       the Draw test harness and IVtk are not referenced. Transients are Handle_<Type> proxies. -->
   <ItemGroup>
-    <PackageReference Include="OCCT.CSharp.Wrapper" Version="[$(OcctWrapperVersion)]" />
+    <PackageReference Include="OCCT.Wrapper.Essentials" Version="[$(OcctWrapperVersion)]" />
   </ItemGroup>
 </Project>

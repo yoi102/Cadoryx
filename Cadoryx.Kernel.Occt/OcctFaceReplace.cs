@@ -90,7 +90,7 @@ public sealed partial class OcctGeometryKernel
                 try
                 {
                     foreach(var piece in kept.Skip(1)){var fused=result.Fuse(piece);result.Dispose();result=fused;}
-                    using(var unify=new global::OCCT.ShapeUpgrade_UnifySameDomain(result,true,true))
+                    using(var unify=global::OCCT.Handle_ShapeUpgrade_UnifySameDomain.Create(result,true,true))
                     {
                         unify.Build();var unified=unify.Shape();
                         if(!unified.IsNull()){result.Dispose();result=unified;}else unified.Dispose();

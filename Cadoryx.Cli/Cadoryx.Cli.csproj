@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><PlatformTarget>x64</PlatformTarget></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><PlatformTarget>x64</PlatformTarget><!-- OCCT.Wrapper p60 OcctRuntime.Initialize expects its native DLLs next to the app. --><RuntimeIdentifier>win-x64</RuntimeIdentifier><AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Cadoryx.Editor/Cadoryx.Editor.csproj" />
     <ProjectReference Include="../Cadoryx.IO/Cadoryx.IO.csproj" />

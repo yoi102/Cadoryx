@@ -12,8 +12,8 @@ public static partial class FreeformAuthoring
         TopoDS_Shape result;
         if (shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_FACE)
         {
-            using var face = TKBRep.TopoDS_Face(shape);
-            using var fix = new ShapeFix_Face(face);
+            using var face = TopoDSFunctions.Face(shape);
+            using var fix = Handle_ShapeFix_Face.Create(face);
             fix.SetPrecision(tolerance);
             fix.SetMinTolerance(tolerance * 0.1);
             fix.SetMaxTolerance(tolerance * 10);
@@ -22,8 +22,8 @@ public static partial class FreeformAuthoring
         }
         else if (shape.ShapeType() == TopAbs_ShapeEnum.TopAbs_SHELL)
         {
-            using var shell = TKBRep.TopoDS_Shell(shape);
-            using var fix = new ShapeFix_Shell(shell);
+            using var shell = TopoDSFunctions.Shell(shape);
+            using var fix = Handle_ShapeFix_Shell.Create(shell);
             fix.SetPrecision(tolerance);
             fix.SetMinTolerance(tolerance * 0.1);
             fix.SetMaxTolerance(tolerance * 10);
@@ -32,7 +32,7 @@ public static partial class FreeformAuthoring
         }
         else
         {
-            using var fix = new ShapeFix_Shape(shape);
+            using var fix = Handle_ShapeFix_Shape.Create(shape);
             fix.SetPrecision(tolerance);
             fix.SetMinTolerance(tolerance * 0.1);
             fix.SetMaxTolerance(tolerance * 10);
@@ -73,7 +73,7 @@ public static partial class FreeformAuthoring
         if (faces.Count == 0)
             throw new ArgumentException("Sewing requires at least one shape.", nameof(faces));
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
-        using var sewing = new BRepBuilderAPI_Sewing(tolerance, true, true, true, false);
+        using var sewing = Handle_BRepBuilderAPI_Sewing.Create(tolerance, true, true, true, false);
         foreach (var face in faces)
         {
             NativeTopology.RequireShape(face);

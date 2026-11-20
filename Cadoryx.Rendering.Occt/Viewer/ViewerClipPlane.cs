@@ -2,13 +2,13 @@ using OCCT;
 
 namespace Cadoryx.Rendering.Occt;
 
-/// <summary>A Graphic3d_ClipPlane registered on exactly one viewer. Capping is edited on <see cref="Native"/>.</summary>
+/// <summary>A Handle_Graphic3d_ClipPlane registered on exactly one viewer. Capping is edited on <see cref="Native"/>.</summary>
 public sealed class ViewerClipPlane : IDisposable
 {
-    internal ViewerClipPlane(NativeViewer viewer, Graphic3d_ClipPlane native) { Viewer = viewer; Native = native; }
+    internal ViewerClipPlane(NativeViewer viewer, Handle_Graphic3d_ClipPlane native) { Viewer = viewer; Native = native; }
     internal NativeViewer Viewer { get; }
     /// <summary>The live native plane. Equation, on/off and capping use the original OCCT setters.</summary>
-    public Graphic3d_ClipPlane Native { get; }
+    public Handle_Graphic3d_ClipPlane Native { get; }
     internal bool IsRemoved { get; private set; }
 
     public bool IsOn() { Ensure(); return Native.IsOn(); }
@@ -24,7 +24,7 @@ public sealed class ViewerClipPlane : IDisposable
     public void SetEquation(ViewerPlaneEquation equation)
     {
         equation.Validate(); Ensure();
-        using var value = new Graphic3d_Vec4d(equation.A, equation.B, equation.C, equation.D);
+        using var value = new NCollection_Vec4_double_(equation.A, equation.B, equation.C, equation.D);
         Native.SetEquation(value);
     }
 

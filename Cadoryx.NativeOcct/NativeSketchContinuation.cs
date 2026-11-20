@@ -11,63 +11,63 @@ internal static class NativeSketchContinuation
         => Require(continuity is GeomAbs_Shape.GeomAbs_C1 or GeomAbs_Shape.GeomAbs_C2 or
             GeomAbs_Shape.GeomAbs_C3 or GeomAbs_Shape.GeomAbs_CN, message);
 
-    internal static Geom2d_Curve Continue(Geom2d_Curve curve, double first, double last)
+    internal static Handle_Geom2d_Curve Continue(Handle_Geom2d_Curve curve, double first, double last)
     {
         Require(!curve.IsNull() && double.IsFinite(first) && double.IsFinite(last) && first < last, "Invalid finite continuation range.");
-        var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(curve);
+        var trimmed = Handle_Geom2d_TrimmedCurve.DownCast(curve);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
             return Continue(basis, first, last);
         }
-        var offset = OcctHandles.DownCast<Geom2d_OffsetCurve>(curve);
+        var offset = Handle_Geom2d_OffsetCurve.DownCast(curve);
         if (!offset.IsNull())
         {
             using var basis = offset.BasisCurve();
             using var extended = Continue(basis, first, last);
-            using var result = new Geom2d_OffsetCurve(extended, offset.Offset(), true);
-            return result.Share();
+            using var result = Handle_Geom2d_OffsetCurve.Create(extended, offset.Offset(), true);
+            return result.Share().AsGeom2d_Curve();
         }
         using var continued = ContinueBasis(curve, first, last);
-        using var domain = new Geom2dAdaptor_Curve(continued, first, last);
+        using var domain = Handle_Geom2dAdaptor_Curve.Create(continued, first, last);
         RequireC1(domain.Continuity(), "Exact continuation finite interval must be at least C1.");
         return continued.Share();
     }
 
-    private static Geom2d_Curve ContinueBasis(Geom2d_Curve curve, double first, double last)
+    private static Handle_Geom2d_Curve ContinueBasis(Handle_Geom2d_Curve curve, double first, double last)
     {
-        var bezier = OcctHandles.DownCast<Geom2d_BezierCurve>(curve);
+        var bezier = Handle_Geom2d_BezierCurve.DownCast(curve);
         if (!bezier.IsNull())
         {
             using var copiedGeometry = bezier.Copy();
-            var copied = OcctHandles.DownCast<Geom2d_BezierCurve>(copiedGeometry);
+            var copied = Handle_Geom2d_BezierCurve.DownCast(copiedGeometry);
             copied.Segment(first, last);
             using var copiedCurve = copied.Share();
-            using var spline = Geom2dConvert.CurveToBSplineCurve(copiedCurve);
-            using var knots = new TColStd_Array1OfReal(1, spline.NbKnots());
+            using var spline = Geom2dConvert.CurveToBSplineCurve(copiedCurve.AsGeom2d_Curve());
+            using var knots = new NCollection_Array1_double(1, spline.NbKnots());
             spline.Knots(knots);
             BSplCLib.Reparametrize(first, last, knots);
             spline.SetKnots(knots);
-            return spline.Share();
+            return spline.Share().AsGeom2d_Curve();
         }
-        var sourceSpline = OcctHandles.DownCast<Geom2d_BSplineCurve>(curve);
+        var sourceSpline = Handle_Geom2d_BSplineCurve.DownCast(curve);
         if (!sourceSpline.IsNull())
         {
             using var continued = ContinueSpline(sourceSpline, first, last);
-            return continued.Share();
+            return continued.Share().AsGeom2d_Curve();
         }
-        var line = OcctHandles.DownCast<Geom2d_Line>(curve);
-        var circle = OcctHandles.DownCast<Geom2d_Circle>(curve);
-        var ellipse = OcctHandles.DownCast<Geom2d_Ellipse>(curve);
+        var line = Handle_Geom2d_Line.DownCast(curve);
+        var circle = Handle_Geom2d_Circle.DownCast(curve);
+        var ellipse = Handle_Geom2d_Ellipse.DownCast(curve);
         Require(!line.IsNull() || !circle.IsNull() || !ellipse.IsNull(), "Unsupported exact continuation basis.");
         using var geometry = curve.Copy();
-        return OcctHandles.DownCast<Geom2d_Curve>(geometry);
+        return Handle_Geom2d_Curve.DownCast(geometry);
     }
 
-    private static Geom2d_BSplineCurve ContinueSpline(Geom2d_BSplineCurve source, double first, double last)
+    private static Handle_Geom2d_BSplineCurve ContinueSpline(Handle_Geom2d_BSplineCurve source, double first, double last)
     {
         using var geometry = source.Copy();
-        var copied = OcctHandles.DownCast<Geom2d_BSplineCurve>(geometry);
+        var copied = Handle_Geom2d_BSplineCurve.DownCast(geometry);
         if (copied.IsPeriodic()) return copied.Share();
         double lower = copied.FirstParameter(), upper = copied.LastParameter();
         if (first >= lower && last <= upper)
@@ -79,8 +79,8 @@ internal static class NativeSketchContinuation
         int degree = copied.Degree(), count = copied.NbPoles(), knotCount = copied.NbKnots();
         Require(copied.Multiplicity(1) == degree + 1 && copied.Multiplicity(knotCount) == degree + 1,
             "Exact continuation could not clamp the native spline endpoints.");
-        using var knots = new TColStd_Array1OfReal(1, knotCount);
-        using var multiplicities = new TColStd_Array1OfInteger(1, knotCount);
+        using var knots = new NCollection_Array1_double(1, knotCount);
+        using var multiplicities = new NCollection_Array1_int(1, knotCount);
         copied.Knots(knots);
         copied.Multiplicities(multiplicities);
         var oldFlat = ExpandKnots(knots, multiplicities);
@@ -88,8 +88,8 @@ internal static class NativeSketchContinuation
         knots.SetValue(knotCount, Math.Max(last, upper));
         var newFlat = ExpandKnots(knots, multiplicities);
         Require(oldFlat.Length == count + degree + 1, "Unexpected clamped spline knot relationship.");
-        using var poles = new TColgp_Array1OfPnt2d(1, count);
-        using var weights = new TColStd_Array1OfReal(1, count);
+        using var poles = new NCollection_Array1_gp_Pnt2d(1, count);
+        using var weights = new NCollection_Array1_double(1, count);
         for (int control = 0; control < count; ++control)
         {
             bool changed = false;
@@ -131,11 +131,11 @@ internal static class NativeSketchContinuation
             poles.SetValue(control + 1, continuedPoint);
             weights.SetValue(control + 1, result.Weight);
         }
-        return copied.IsRational() ? new Geom2d_BSplineCurve(poles, weights, knots, multiplicities, degree, false)
-            : new Geom2d_BSplineCurve(poles, knots, multiplicities, degree, false);
+        return copied.IsRational() ? Handle_Geom2d_BSplineCurve.Create(poles, weights, knots, multiplicities, degree, false)
+            : Handle_Geom2d_BSplineCurve.Create(poles, knots, multiplicities, degree, false);
     }
 
-    private static double[] ExpandKnots(TColStd_Array1OfReal knots, TColStd_Array1OfInteger multiplicities)
+    private static double[] ExpandKnots(NCollection_Array1_double knots, NCollection_Array1_int multiplicities)
     {
         var values = new List<double>();
         for (int index = knots.Lower(); index <= knots.Upper(); ++index)
@@ -143,26 +143,26 @@ internal static class NativeSketchContinuation
         return values.ToArray();
     }
 
-    internal static Geom_Curve Lift(Geom2d_Curve curve, gp_Pln plane)
+    internal static Handle_Geom_Curve Lift(Handle_Geom2d_Curve curve, gp_Pln plane)
     {
         Require(!curve.IsNull(), "Cannot lift a null exact sketch curve.");
-        var trimmed = OcctHandles.DownCast<Geom2d_TrimmedCurve>(curve);
+        var trimmed = Handle_Geom2d_TrimmedCurve.DownCast(curve);
         if (!trimmed.IsNull())
         {
             using var basis = trimmed.BasisCurve();
             using var lifted = Lift(basis, plane);
-            using var result = new Geom_TrimmedCurve(lifted, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
-            return result.Share();
+            using var result = Handle_Geom_TrimmedCurve.Create(lifted, trimmed.FirstParameter(), trimmed.LastParameter(), true, false);
+            return result.Share().AsGeom_Curve();
         }
-        var offset = OcctHandles.DownCast<Geom2d_OffsetCurve>(curve);
+        var offset = Handle_Geom2d_OffsetCurve.DownCast(curve);
         if (!offset.IsNull())
         {
             using var basis = offset.BasisCurve();
             using var lifted = Lift(basis, plane);
             using var axis = plane.Axis();
             using var normal = axis.Direction();
-            using var result = new Geom_OffsetCurve(lifted, offset.Offset(), normal, true);
-            return result.Share();
+            using var result = Handle_Geom_OffsetCurve.Create(lifted, offset.Offset(), normal, true);
+            return result.Share().AsGeom_Curve();
         }
         var projected = GeomAPI.To3d(curve, plane);
         try

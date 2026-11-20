@@ -5,9 +5,9 @@ namespace Cadoryx.NativeOcct;
 
 internal static partial class NativeSketchReadback
 {
-    private static Geom2d_Curve Build(IReadOnlyList<SketchNativeCurveNode2d> nodes)
+    private static Handle_Geom2d_Curve Build(IReadOnlyList<SketchNativeCurveNode2d> nodes)
     {
-        var curves = new List<Geom2d_Curve>(nodes.Count);
+        var curves = new List<Handle_Geom2d_Curve>(nodes.Count);
         try
         {
             int poleCount = 0, knotCount = 0;
@@ -20,7 +20,7 @@ internal static partial class NativeSketchReadback
                     node.Poles.Count == node.Weights.Count && node.Knots.Count == node.Multiplicities.Count, "Snapshot table index is out of range.");
                 poleCount += node.Poles.Count;
                 knotCount += node.Knots.Count;
-                Geom2d_Curve curve;
+                Handle_Geom2d_Curve curve;
                 if (node.Kind is SketchNativeCurveKind.Trimmed or SketchNativeCurveKind.Offset)
                 {
                     Require(index > 0 && ReferenceEquals(node.Basis, nodes[index - 1]) && node.Poles.Count == 0 && node.Knots.Count == 0 && !node.IsRational,
@@ -28,14 +28,14 @@ internal static partial class NativeSketchReadback
                     var basis = curves[index - 1];
                     if (node.Kind == SketchNativeCurveKind.Trimmed)
                     {
-                        using var trimmed = new Geom2d_TrimmedCurve(basis, node.FirstParameter, node.LastParameter, true, false);
-                        curve = trimmed.Share();
+                        using var trimmed = Handle_Geom2d_TrimmedCurve.Create(basis, node.FirstParameter, node.LastParameter, true, false);
+                        curve = trimmed.Share().AsGeom2d_Curve();
                     }
                     else
                     {
                         Require(double.IsFinite(node.SignedOffset), "Snapshot offset distance is not finite.");
-                        using var offset = new Geom2d_OffsetCurve(basis, node.SignedOffset, true);
-                        curve = offset.Share();
+                        using var offset = Handle_Geom2d_OffsetCurve.Create(basis, node.SignedOffset, true);
+                        curve = offset.Share().AsGeom2d_Curve();
                     }
                 }
                 else
@@ -56,7 +56,7 @@ internal static partial class NativeSketchReadback
         finally { foreach (var curve in curves) curve?.Dispose(); }
     }
 
-    private static Geom2d_Curve BuildAnalytic(SketchNativeCurveNode2d node)
+    private static Handle_Geom2d_Curve BuildAnalytic(SketchNativeCurveNode2d node)
     {
         Require(!node.IsRational && node.IsPeriodic == (node.Kind != SketchNativeCurveKind.Line) && node.Poles.Count == 0 && node.Knots.Count == 0,
             "Snapshot analytic node has unexpected tables/periodicity.");
@@ -64,8 +64,8 @@ internal static partial class NativeSketchReadback
         using var xDirection = Direction(node.XDirection);
         if (node.Kind == SketchNativeCurveKind.Line)
         {
-            using var line = new Geom2d_Line(origin, xDirection);
-            return line.Share();
+            using var line = Handle_Geom2d_Line.Create(origin, xDirection);
+            return line.Share().AsGeom2d_Curve();
         }
         using var yDirection = Direction(node.YDirection);
         Require(Math.Abs(xDirection.Dot(yDirection)) <= 1e-10, "Snapshot conic axes must be orthogonal.");
@@ -75,19 +75,19 @@ internal static partial class NativeSketchReadback
         if (node.Kind == SketchNativeCurveKind.Circle)
         {
             Require(node.MajorRadius == node.MinorRadius, "Snapshot circle radii differ.");
-            using var circle = new Geom2d_Circle(axes, node.MajorRadius);
-            return circle.Share();
+            using var circle = Handle_Geom2d_Circle.Create(axes, node.MajorRadius);
+            return circle.Share().AsGeom2d_Curve();
         }
-        using var ellipse = new Geom2d_Ellipse(axes, node.MajorRadius, node.MinorRadius);
-        return ellipse.Share();
+        using var ellipse = Handle_Geom2d_Ellipse.Create(axes, node.MajorRadius, node.MinorRadius);
+        return ellipse.Share().AsGeom2d_Curve();
     }
 
-    private static Geom2d_Curve BuildFreeform(SketchNativeCurveNode2d node)
+    private static Handle_Geom2d_Curve BuildFreeform(SketchNativeCurveNode2d node)
     {
-        Require(node.Poles.Count >= 2 && node.Degree > 0 && node.Degree <= Geom2d_BSplineCurve.MaxDegree(),
+        Require(node.Poles.Count >= 2 && node.Degree > 0 && node.Degree <= Handle_Geom2d_BSplineCurve.MaxDegree(),
             "Snapshot freeform degree/poles are invalid.");
-        using var points = new TColgp_Array1OfPnt2d(1, node.Poles.Count);
-        using var weights = new TColStd_Array1OfReal(1, node.Poles.Count);
+        using var points = new NCollection_Array1_gp_Pnt2d(1, node.Poles.Count);
+        using var weights = new NCollection_Array1_double(1, node.Poles.Count);
         for (int index = 0; index < node.Poles.Count; ++index)
         {
             using var point = NativeSketchCurve.Point(node.Poles[index]);
@@ -100,12 +100,12 @@ internal static partial class NativeSketchReadback
         if (node.Kind == SketchNativeCurveKind.Bezier)
         {
             Require(node.Degree == node.Poles.Count - 1 && !node.IsPeriodic && node.Knots.Count == 0, "Snapshot Bezier metadata is inconsistent.");
-            using var bezier = node.IsRational ? new Geom2d_BezierCurve(points, weights) : new Geom2d_BezierCurve(points);
-            return bezier.Share();
+            using var bezier = node.IsRational ? Handle_Geom2d_BezierCurve.Create(points, weights) : Handle_Geom2d_BezierCurve.Create(points);
+            return bezier.Share().AsGeom2d_Curve();
         }
         Require(node.Kind == SketchNativeCurveKind.BSpline && node.Knots.Count >= 2, "Snapshot B-spline has too few knots.");
-        using var knots = new TColStd_Array1OfReal(1, node.Knots.Count);
-        using var multiplicities = new TColStd_Array1OfInteger(1, node.Knots.Count);
+        using var knots = new NCollection_Array1_double(1, node.Knots.Count);
+        using var multiplicities = new NCollection_Array1_int(1, node.Knots.Count);
         for (int index = 0; index < node.Knots.Count; ++index)
         {
             double knot = node.Knots[index];
@@ -115,9 +115,9 @@ internal static partial class NativeSketchReadback
             knots.SetValue(index + 1, knot);
             multiplicities.SetValue(index + 1, multiplicity);
         }
-        using var spline = node.IsRational ? new Geom2d_BSplineCurve(points, weights, knots, multiplicities, node.Degree, node.IsPeriodic)
-            : new Geom2d_BSplineCurve(points, knots, multiplicities, node.Degree, node.IsPeriodic);
-        return spline.Share();
+        using var spline = node.IsRational ? Handle_Geom2d_BSplineCurve.Create(points, weights, knots, multiplicities, node.Degree, node.IsPeriodic)
+            : Handle_Geom2d_BSplineCurve.Create(points, knots, multiplicities, node.Degree, node.IsPeriodic);
+        return spline.Share().AsGeom2d_Curve();
     }
 
     private static gp_Dir2d Direction(SketchVector2d direction)
