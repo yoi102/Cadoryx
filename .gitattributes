@@ -11,7 +11,7 @@ tools/CadMaterialRendererProbe/original82-baseline.json -text whitespace=cr-at-e
 # Keep the measured report regression receipts byte-identical to their SHA-256.
 capability-evidence/diagnostics/f4-occurrence-semantics/** -text whitespace=cr-at-eol
 capability-evidence/diagnostics/f5-latest-feedback/** -text whitespace=cr-at-eol
-Cadoryx.Tests/Fixtures/AgentContext/LatestToolFeedback/** -text whitespace=cr-at-eol
+Cadoryx.Tests.Shared/Fixtures/AgentContext/LatestToolFeedback/** -text whitespace=cr-at-eol
 
 # Keep recovery patches byte-stable for their recorded SHA-256. Git binary
 # literal blocks have significant blank terminators, including the final block.
@@ -44,7 +44,7 @@ capability-evidence/diagnostics/af1077-drawing-action/provider-after-full-2.ps1 
 capability-evidence/diagnostics/af1077-final-app/** -text whitespace=cr-at-eol,-blank-at-eof
 capability-evidence/diagnostics/af1077-window-observer/** -text whitespace=cr-at-eol,-blank-at-eof
 capability-evidence/diagnostics/af1076-root-full/debug-resume-1.ps1 -text whitespace=cr-at-eol,-blank-at-eof
-Cadoryx.Tests/Fixtures/AgentContext/** -text whitespace=cr-at-eol
+Cadoryx.Tests.Shared/Fixtures/AgentContext/** -text whitespace=cr-at-eol
 # Preserve the observer source bytes tied to the actual window attempt.
 tools/CadFiniteSurfaceWindowProbe/WindowHost.cs -text whitespace=cr-at-eol,-blank-at-eof
 capability-evidence/AF_PENDING_D6_*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
@@ -120,9 +120,9 @@ capability-evidence/diagnostics/public-nuget-migration/** -text whitespace=cr-at
 #*.RTF   diff=astextplain
 
 # Serialized CAD fixtures must retain the exact bytes emitted by their writers.
-Cadoryx.Tests/Fixtures/**/*.brep binary
-Cadoryx.Tests/Fixtures/**/*.cadoryx binary
-Cadoryx.Tests/Fixtures/**/*.msgpack binary
+Cadoryx.Tests.Shared/Fixtures/**/*.brep binary
+Cadoryx.Tests.Shared/Fixtures/**/*.cadoryx binary
+Cadoryx.Tests.Shared/Fixtures/**/*.msgpack binary
 
 # Frozen source patch and its hashes must survive Windows checkout unchanged.
 tools/NativeCappingAdapter/** -text whitespace=cr-at-eol

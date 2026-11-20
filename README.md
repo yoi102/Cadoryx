@@ -35,7 +35,7 @@ WPF / .NET 10 桌面 3D CAD，使用 OcctSharp NuGet。当前已接通基础建�
 
 ```powershell
 dotnet build Cadoryx.slnx -c Release
-dotnet test Cadoryx.Tests -c Release
+dotnet test Cadoryx.slnx -c Release
 dotnet run --project Cadoryx.wpf -c Release
 ```
 

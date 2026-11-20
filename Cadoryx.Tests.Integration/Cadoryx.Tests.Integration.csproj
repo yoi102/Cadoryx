@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests that load the OCCT.Wrapper native runtime, the Cli worker or cross-project kernel/rendering paths. -->
+  <PropertyGroup><PlatformTarget>x64</PlatformTarget><!-- OCCT.Wrapper OcctRuntime.Initialize expects its native DLLs next to the app. --><RuntimeIdentifier>win-x64</RuntimeIdentifier><AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath><CadoryxTestFixtures>true</CadoryxTestFixtures></PropertyGroup>
+  <Import Project="../Cadoryx.Tests.Shared/Cadoryx.Tests.Shared.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Cadoryx.Cli/Cadoryx.Cli.csproj" />
+    <ProjectReference Include="../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
+    <ProjectReference Include="../Cadoryx.Editor/Cadoryx.Editor.csproj" />
+    <ProjectReference Include="../Cadoryx.IO/Cadoryx.IO.csproj" />
+    <ProjectReference Include="../Cadoryx.Kernel.Occt/Cadoryx.Kernel.Occt.csproj" />
+    <ProjectReference Include="../Cadoryx.Rendering.Occt/Cadoryx.Rendering.Occt.csproj" />
+    <ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" />
+  </ItemGroup>
+  <ItemGroup><Compile Include="../tools/NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
+</Project>

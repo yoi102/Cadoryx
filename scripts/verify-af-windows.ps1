@@ -45,8 +45,8 @@ foreach($cadGate in $cadGates){
     $cadStart.UseShellExecute=$false;$cadStart.CreateNoWindow=$true;$cadStart.WindowStyle='Hidden'
     $cadStart.RedirectStandardOutput=$true;$cadStart.RedirectStandardError=$true
     $cadStart.ArgumentList.Add($cadDefinitions[$cadGate]);$cadStart.ArgumentList.Add($cadOutput)
-    if($cadGate -eq 'window'){$cadStart.ArgumentList.Add((Join-Path $cadRoot 'Cadoryx.Tests/Fixtures/Exchange'))}
-    if($cadGate -eq 'a4-cancel'){$cadStart.ArgumentList.Add((Join-Path $cadRoot 'Cadoryx.Tests/Fixtures/Drawing/modeled-m6-left-blind.brep'))}
+    if($cadGate -eq 'window'){$cadStart.ArgumentList.Add((Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Exchange'))}
+    if($cadGate -eq 'a4-cancel'){$cadStart.ArgumentList.Add((Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Drawing/modeled-m6-left-blind.brep'))}
     $cadStart.Environment['CADORYX_SMOKE_BUTTON_INPUT']='automation-invoke'
     $cadStart.Environment['PATH']="$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
     @($cadStart.Environment.Keys)|Where-Object {$_ -match '^(CSF_|CASROOT|OCCT|OCCTSHARP)'}|ForEach-Object {$cadStart.Environment.Remove($_)|Out-Null}

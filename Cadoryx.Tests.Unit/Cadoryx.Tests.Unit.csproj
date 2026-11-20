@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure managed tests: no OCCT native runtime, no WPF. Must not reference Kernel.Occt, Rendering.Occt, NativeOcct or Cli. -->
+  <PropertyGroup><CadoryxTestFixtures>true</CadoryxTestFixtures></PropertyGroup>
+  <Import Project="../Cadoryx.Tests.Shared/Cadoryx.Tests.Shared.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
+    <ProjectReference Include="../Cadoryx.Editor/Cadoryx.Editor.csproj" />
+    <ProjectReference Include="../Cadoryx.IO/Cadoryx.IO.csproj" />
+  </ItemGroup>
+</Project>

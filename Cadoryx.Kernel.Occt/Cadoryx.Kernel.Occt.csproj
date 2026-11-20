@@ -3,6 +3,6 @@
   <ItemGroup><AssemblyMetadata Include="OcctWrapperPackageVersion" Value="$(OcctWrapperVersion)" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Cadoryx.Kernel.Abstractions/Cadoryx.Kernel.Abstractions.csproj" /></ItemGroup>
   
-  <ItemGroup><InternalsVisibleTo Include="Cadoryx.Tests" /></ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="Cadoryx.Tests.Integration" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

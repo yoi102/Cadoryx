@@ -7,7 +7,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Locked restore failed.' }
     dotnet build Cadoryx.slnx -c Release --no-restore --nologo -v minimal
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
-    dotnet test Cadoryx.Tests -c Release --no-build --no-restore --nologo -v minimal
+    dotnet test Cadoryx.slnx -c Release --no-build --no-restore --nologo -v minimal
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
     if ($PublishSmoke) { & (Join-Path $PSScriptRoot 'verify-cli.ps1') }
     if ($PublishSmoke -or $RecoverySmoke -or $WindowSmoke -or $SketchSmoke -or $DrawingSmoke -or $B3SketchSmoke -or $B4SketchSmoke -or $B5SketchSmoke -or $B6SketchSmoke -or $B7SketchSmoke -or $B8RevolveSmoke -or $B9CurveSmoke -or $B10RegionSmoke -or $B11ProjectionSmoke -or $E1HistorySmoke -or $E2AssemblySmoke -or $C1ParameterSmoke -or $C2DatumSmoke -or $C3RepetitionSmoke -or $C3AssemblySmoke -or $C4HoleSmoke -or $D1ExtrusionSmoke -or $D2GuidedSmoke -or $D3FaceFeatureSmoke) {
@@ -43,7 +43,7 @@ try {
         finally { $cadRun.Dispose() }
         if ($WindowSmoke) {
             $cadWindowSmoke = Join-Path $cadRoot "artifacts\window-smoke-$cadStamp"
-            $cadFixtures = Join-Path $cadRoot 'Cadoryx.Tests\Fixtures\Exchange'
+            $cadFixtures = Join-Path $cadRoot 'Cadoryx.Tests.Shared\Fixtures\Exchange'
             $cadStart.Arguments = '--window-smoke "' + $cadWindowSmoke + '" "' + $cadFixtures + '"'
             $cadWindowRun = [System.Diagnostics.Process]::Start($cadStart)
             try {

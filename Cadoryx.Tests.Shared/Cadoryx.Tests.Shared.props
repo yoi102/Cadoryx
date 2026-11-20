@@ -1,0 +1,20 @@
+<Project>
+  <!-- Shared by Cadoryx.Tests.Unit/Integration/UI: xunit packages, linked helper sources and the copied Fixtures tree.
+       Helpers are compiled into each test assembly (not a library) so InternalsVisibleTo stays per test assembly. -->
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Cadoryx.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Shared" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CadoryxTestFixtures)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)Fixtures/**/*" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WPF view/XAML tests (design-time DataContext and binding paths). No OCCT native runtime. -->
+  <PropertyGroup><TargetFramework>net11.0-windows</TargetFramework><UseWPF>true</UseWPF></PropertyGroup>
+  <!-- UseWPF drops System.IO from implicit usings (System.Windows.Shapes.Path); the XAML tests read files. -->
+  <ItemGroup><Using Include="System.IO" /></ItemGroup>
+  <Import Project="../Cadoryx.Tests.Shared/Cadoryx.Tests.Shared.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
+  </ItemGroup>
+</Project>

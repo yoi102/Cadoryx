@@ -7,7 +7,7 @@ $cadPublish=Join-Path $cadOutput 'publish'
 New-Item -ItemType Directory -Path $cadOutput -Force | Out-Null
 dotnet publish (Join-Path $cadRoot 'Cadoryx.Cli/Cadoryx.Cli.csproj') -c Release --no-restore --self-contained false -o $cadPublish --nologo -v minimal
 if($LASTEXITCODE -ne 0){throw 'CLI publish failed.'}
-$cadFixture=Join-Path $cadRoot 'Cadoryx.Tests/Fixtures/Storage/v2-box.cadoryx'
+$cadFixture=Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Storage/v2-box.cadoryx'
 $script:cadCliRunIndex=0
 function Invoke-CadCli([string[]]$Arguments,[int]$Expected=0) {
     $cadStart=[Diagnostics.ProcessStartInfo]::new()
