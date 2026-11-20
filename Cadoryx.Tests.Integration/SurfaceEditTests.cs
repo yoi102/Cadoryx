@@ -10,6 +10,7 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
 using Shape=global::OCCT.TopoDS_Shape;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

@@ -1,6 +1,6 @@
 using Cadoryx.Db;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Assets;
 
 /// <summary>Owns the BRep and its optional reference table for the same lifetime.</summary>
 public static class GeometryAssetLease

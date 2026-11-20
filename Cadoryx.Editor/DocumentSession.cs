@@ -1,6 +1,7 @@
 using Cadoryx.Db;
 using Cadoryx.Commands;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Editor;
 

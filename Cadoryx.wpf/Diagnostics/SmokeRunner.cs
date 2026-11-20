@@ -11,6 +11,7 @@ using Cadoryx.Db;
 using Cadoryx.Rendering;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Kernel.Abstractions.Assets;
 namespace Cadoryx.wpf.Diagnostics;
 
 /// <summary>Opt-in integration smoke: real window, native viewer, modeling, IO and lifecycle.</summary>

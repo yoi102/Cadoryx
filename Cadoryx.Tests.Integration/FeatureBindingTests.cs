@@ -9,6 +9,8 @@ using MessagePack;
 using System.IO.Compression;
 using System.Text.Json;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Topology;
 
 namespace Cadoryx.Tests;
 

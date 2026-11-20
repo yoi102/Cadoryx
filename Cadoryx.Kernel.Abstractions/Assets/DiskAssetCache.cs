@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Assets;
 
 public sealed record CacheCleanupReport(int Scanned,int Removed,int Skipped,int Failed,long ReclaimedBytes);
 

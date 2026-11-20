@@ -10,6 +10,7 @@ using Cadoryx.Sketching;
 using Cadoryx.ViewModels;
 using Xunit;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

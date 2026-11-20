@@ -11,6 +11,7 @@ using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.wpf.Diagnostics;
 

@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Cadoryx.Editor;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Cli;
 

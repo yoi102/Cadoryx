@@ -11,6 +11,7 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.wpf.Views.Dialogs;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.wpf.Diagnostics;
 

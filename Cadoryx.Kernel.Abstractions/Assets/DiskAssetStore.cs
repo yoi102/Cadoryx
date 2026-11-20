@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using Cadoryx.Db;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Assets;
 
 /// <summary>Session-scoped immutable payloads. Holding a lease does not load bytes;
 /// only Content materializes a checked copy, cached for that consumer's lifetime.</summary>

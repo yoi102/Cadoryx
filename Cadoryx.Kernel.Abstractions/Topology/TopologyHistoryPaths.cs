@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Topology;
 
 public sealed record HistoryPathStep(FeatureId Feature,int SourceArgument);
 public sealed record HistoryPathPlan(ImmutableArray<HistoryPathStep> Steps,HistoryResolution? Failure);

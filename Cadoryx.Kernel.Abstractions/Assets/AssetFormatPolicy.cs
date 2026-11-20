@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Text;
 using Cadoryx.Db;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Assets;
 
 /// <summary>Managed checks before native decoding. Unknown provenance is never replaced with today's kernel.</summary>
 public static class AssetFormatPolicy

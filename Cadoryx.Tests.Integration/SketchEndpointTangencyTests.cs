@@ -13,6 +13,7 @@ using MathNet.Numerics.LinearAlgebra;
 using MessagePack;
 using Xunit;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

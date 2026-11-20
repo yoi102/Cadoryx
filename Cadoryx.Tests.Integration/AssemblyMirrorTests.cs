@@ -9,6 +9,7 @@ using Cadoryx.Kernel.Occt;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using MessagePack;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

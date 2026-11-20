@@ -8,6 +8,7 @@ using System.Text.Json;
 using Cadoryx.IO;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 
 namespace Cadoryx.Tests;

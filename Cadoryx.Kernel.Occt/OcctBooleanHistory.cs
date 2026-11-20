@@ -2,6 +2,7 @@ using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Kernel.Abstractions.Assets;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

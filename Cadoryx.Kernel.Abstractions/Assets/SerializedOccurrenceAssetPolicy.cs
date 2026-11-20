@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Cadoryx.Db;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Assets;
 
 /// <summary>Bounded envelope and integrity only. Complete path/native identity proof belongs to the actual SDK decoder.</summary>
 public static class SerializedOccurrenceAssetPolicy

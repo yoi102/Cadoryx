@@ -5,6 +5,7 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
 namespace Cadoryx.Tests;
 public sealed class ExportTests
 {

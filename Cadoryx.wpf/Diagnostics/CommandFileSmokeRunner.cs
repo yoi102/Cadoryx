@@ -18,6 +18,7 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Toolboxes;
 using Cadoryx.wpf.Views.Toolboxes;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.wpf.Diagnostics;
 

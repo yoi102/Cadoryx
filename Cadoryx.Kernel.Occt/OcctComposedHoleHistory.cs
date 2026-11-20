@@ -2,6 +2,8 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Topology;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

@@ -1,6 +1,7 @@
 using Cadoryx.Db;
+using Cadoryx.Kernel.Abstractions.Assets;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Drawings;
 
 public sealed record DrawingTopologySlot(int Index,string Kind,DrawingTopologyReference? Reference,string? Diagnostic);
 public sealed record DrawingTopologyPage(int Total,IReadOnlyList<DrawingTopologySlot> Items);

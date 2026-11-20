@@ -6,6 +6,7 @@ using Cadoryx.Kernel.Occt;
 using Cadoryx.ViewModels;
 using Xunit;
 using Xunit.Abstractions;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

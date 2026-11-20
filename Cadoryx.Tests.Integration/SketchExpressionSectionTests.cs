@@ -8,6 +8,7 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using MessagePack;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

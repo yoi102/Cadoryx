@@ -8,6 +8,8 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Drawings;
 
 namespace Cadoryx.Tests;
 

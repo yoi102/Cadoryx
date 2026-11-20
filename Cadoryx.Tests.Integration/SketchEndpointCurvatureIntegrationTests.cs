@@ -17,6 +17,7 @@ using MessagePack;
 using Xunit;
 using static Cadoryx.Tests.SketchEndpointCurvatureTests;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

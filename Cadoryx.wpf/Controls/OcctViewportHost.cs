@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Rendering.Occt;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.wpf.Controls;
 

@@ -5,6 +5,8 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Topology;
 namespace Cadoryx.Tests;
 public sealed class FiniteSurfaceFromEditorRetentionTests
 {

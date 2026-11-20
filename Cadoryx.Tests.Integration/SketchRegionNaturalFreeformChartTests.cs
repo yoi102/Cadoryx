@@ -8,6 +8,7 @@ using Cadoryx.Sketching;
 using Xunit;
 using Xunit.Abstractions;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

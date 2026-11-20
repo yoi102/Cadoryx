@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Topology;
 
 /// <summary>Composes declared native witnesses. A stopped source can never become
 /// a usable final locator, even when later operations happen to recombine its branches.</summary>

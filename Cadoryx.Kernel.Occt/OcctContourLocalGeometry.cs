@@ -4,6 +4,7 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using LocalOperation=Cadoryx.Db.LocalFeatureOperation;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Kernel.Occt;
 

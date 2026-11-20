@@ -5,6 +5,8 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Topology;
 
 namespace Cadoryx.wpf.Diagnostics;
 

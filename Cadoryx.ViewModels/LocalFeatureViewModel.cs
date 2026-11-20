@@ -8,6 +8,8 @@ using Cadoryx.Lang;
 using Strings = Cadoryx.Lang.Strings.Strings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Topology;
 
 namespace Cadoryx.ViewModels;
 

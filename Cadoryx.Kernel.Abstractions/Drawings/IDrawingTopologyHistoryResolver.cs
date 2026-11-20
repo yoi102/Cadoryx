@@ -1,6 +1,8 @@
 using Cadoryx.Db;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Topology;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Drawings;
 
 /// <summary>Author identity and derived current attachment remain separate.
 /// A failed chain never carries a usable current attachment.</summary>

@@ -181,7 +181,7 @@ public partial class App : Application
         _serviceProvider.GetRequiredService<Services.Toasts.CadNotificationService>().Dispose();
         _serviceProvider.GetRequiredService<RecoveryHost>().Dispose();
         _serviceProvider.GetRequiredService<Cadoryx.Kernel.Abstractions.IRecoveryStore>().Dispose();
-        (_serviceProvider.GetRequiredService<Cadoryx.Kernel.Abstractions.IAssetStore>() as IDisposable)?.Dispose();
+        (_serviceProvider.GetRequiredService<Cadoryx.Kernel.Abstractions.Assets.IAssetStore>() as IDisposable)?.Dispose();
         base.OnExit(e);
     }
 
@@ -200,10 +200,10 @@ public partial class App : Application
         services.AddSingleton<ICadMessageLog, CadMessageLog>();
         services.AddSingleton<Services.Toasts.CadNotificationService>();
         services.AddSingleton<ICadNotificationService>(p=>p.GetRequiredService<Services.Toasts.CadNotificationService>());
-        services.AddSingleton<Cadoryx.Kernel.Abstractions.IAssetStore>(_=>
+        services.AddSingleton<Cadoryx.Kernel.Abstractions.Assets.IAssetStore>(_=>
             Environment.GetEnvironmentVariable("CADORYX_ASSET_STORE")=="memory"
-                ?new Cadoryx.Kernel.Abstractions.MemoryAssetStore()
-                :new Cadoryx.Kernel.Abstractions.DiskAssetStore(Path.Combine(
+                ?new Cadoryx.Kernel.Abstractions.Assets.MemoryAssetStore()
+                :new Cadoryx.Kernel.Abstractions.Assets.DiskAssetStore(Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Cadoryx","AssetCache")));
         services.AddSingleton<Cadoryx.Kernel.Abstractions.IGeometryKernel>(_=>new Cadoryx.Kernel.Occt.OcctGeometryKernel(
             new Cadoryx.Kernel.Occt.IsolatedMetricThreadExecutor(Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe")),

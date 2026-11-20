@@ -5,6 +5,7 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

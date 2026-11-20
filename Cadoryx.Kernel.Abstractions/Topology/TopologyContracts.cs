@@ -1,6 +1,7 @@
 using Cadoryx.Db;
+using Cadoryx.Kernel.Abstractions.Assets;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Topology;
 
 public enum TopologyResolutionStatus { Resolved=0, Missing=1, Stale=2, Ambiguous=3, Unsupported=4, WrongContext=5 }
 /// <summary>A diagnostic locator for this exact BRep and adapter version only. Never persist it.

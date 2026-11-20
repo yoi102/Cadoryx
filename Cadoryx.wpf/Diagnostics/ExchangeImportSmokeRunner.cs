@@ -14,6 +14,7 @@ using Cadoryx.wpf.Views.Toasts;
 using Cadoryx.wpf.Services.Toasts;
 using MaterialDesignThemes.Wpf;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.wpf.Diagnostics;
 

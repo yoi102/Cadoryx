@@ -7,6 +7,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Services.Platform.Settings;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
 namespace Cadoryx.Tests;
 public sealed class ToolSessionTests
 {

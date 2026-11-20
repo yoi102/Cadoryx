@@ -19,6 +19,8 @@ using Cadoryx.wpf.Views.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 using MaterialDesignThemes.Wpf;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Topology;
 
 namespace Cadoryx.wpf.Diagnostics;
 

@@ -8,6 +8,7 @@ using Cadoryx.ViewModels.Toolboxes;
 using Cadoryx.ViewModels.Services.Platform;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

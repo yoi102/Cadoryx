@@ -17,6 +17,7 @@ using MessagePack;
 using Xunit;
 using static Cadoryx.Tests.SketchCircularContactTests;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

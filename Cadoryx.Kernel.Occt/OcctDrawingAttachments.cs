@@ -2,6 +2,9 @@ using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Drawings;
+using Cadoryx.Kernel.Abstractions.Topology;
 
 namespace Cadoryx.Kernel.Occt;
 

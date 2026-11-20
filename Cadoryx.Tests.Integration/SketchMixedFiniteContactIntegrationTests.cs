@@ -15,6 +15,7 @@ using Cadoryx.ViewModels.Toolboxes;
 using Xunit;
 using static Cadoryx.Tests.SketchMixedFiniteContactTests;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

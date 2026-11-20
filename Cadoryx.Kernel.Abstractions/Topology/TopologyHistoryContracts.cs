@@ -1,6 +1,7 @@
 using Cadoryx.Db;
+using Cadoryx.Kernel.Abstractions.Assets;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Topology;
 
 public enum HistoryResolutionStatus { Resolved, Missing, Stale, Ambiguous, Unsupported, WrongContext, Deleted, Generated, LimitExceeded }
 /// <summary>Diagnostic-only locator in the adapter's full topology map. Not the adjacency index

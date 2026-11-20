@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Kernel.Abstractions.Drawings;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

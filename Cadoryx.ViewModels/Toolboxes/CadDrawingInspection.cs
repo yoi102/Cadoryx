@@ -4,6 +4,7 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using static Cadoryx.ViewModels.Toolboxes.CadDatumAuthoring;
+using Cadoryx.Kernel.Abstractions.Drawings;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

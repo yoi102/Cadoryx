@@ -57,6 +57,6 @@ public sealed class AddExtrusionCommand(ExtrudeRecipe recipe,string name,Definit
         catch{result.Dispose();throw;}
     }
     internal static Task ConfirmLimitAsync(DocumentCommandContext context,ExactTopologySelection selection,CancellationToken token)=>
-        context.Kernel is Cadoryx.Kernel.Abstractions.IExactTopologyResolver resolver?resolver.ConfirmAsync(context.Snapshot,selection,context.Assets,token):
+        context.Kernel is Cadoryx.Kernel.Abstractions.Topology.IExactTopologyResolver resolver?resolver.ConfirmAsync(context.Snapshot,selection,context.Assets,token):
         throw new CadValidationException("The kernel cannot verify an exact extrusion limit face.");
 }

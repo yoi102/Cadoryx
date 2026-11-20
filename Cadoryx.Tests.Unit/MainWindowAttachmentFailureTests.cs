@@ -17,6 +17,7 @@ using Cadoryx.ViewModels.Services.Platform.Settings;
 using Cadoryx.ViewModels.Toolboxes;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

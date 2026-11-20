@@ -3,6 +3,8 @@ using Cadoryx.Db;
 using Cadoryx.Commands;
 using Cadoryx.Kernel.Abstractions;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Topology;
 namespace Cadoryx.Tests;
 public sealed class FiniteSurfaceFromCommandPreflightTests
 {

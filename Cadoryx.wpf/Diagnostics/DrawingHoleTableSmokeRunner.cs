@@ -20,6 +20,7 @@ using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Kernel.Abstractions.Drawings;
 
 namespace Cadoryx.wpf.Diagnostics;
 

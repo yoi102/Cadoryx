@@ -52,7 +52,7 @@ public sealed class FiniteSurfaceFromStorageTests
         var sectionsType=assembly.GetType("Cadoryx.IO.MessagePackSections",true)!;
         var split=(SectionPayload[])sectionsType.GetMethod("SplitGeometry",BindingFlags.Static|BindingFlags.NonPublic)!.Invoke(null,[structure,features,null,null])!;
         var sections=split.ToDictionary(x=>x.Format.Kind);
-        var format=Cadoryx.Kernel.Abstractions.AssetFormatPolicy.CurrentBRep;
+        var format=Cadoryx.Kernel.Abstractions.Assets.AssetFormatPolicy.CurrentBRep;
         var formats=recipe.AssetInputs.Append(result).DistinctBy(g=>g.AssetId).ToDictionary(g=>g.AssetId,_=>format);
         var joined=sectionsType.GetMethod("JoinGeometry",BindingFlags.Static|BindingFlags.NonPublic)!.Invoke(null,[sections,formats])!;
         var restoredFeatures=joined.GetType().GetField("Item2")!.GetValue(joined)!;

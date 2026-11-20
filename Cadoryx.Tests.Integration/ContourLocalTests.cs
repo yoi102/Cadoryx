@@ -11,6 +11,7 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Operation=Cadoryx.Db.LocalFeatureOperation;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

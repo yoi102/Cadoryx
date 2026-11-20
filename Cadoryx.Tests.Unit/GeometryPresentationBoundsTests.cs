@@ -5,6 +5,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Rendering;
 using MessagePack;
 using Xunit;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

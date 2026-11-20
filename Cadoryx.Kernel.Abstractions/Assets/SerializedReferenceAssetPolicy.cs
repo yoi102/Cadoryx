@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Cadoryx.Db;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Assets;
 
 /// <summary>Managed envelope/integrity guards only. Native graph membership must be queried by the decoder.</summary>
 public static class SerializedReferenceAssetPolicy

@@ -10,6 +10,7 @@ using MessagePack;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using LocalFeatureOperation=Cadoryx.Db.LocalFeatureOperation;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 
@@ -108,7 +109,7 @@ public sealed class ExactLocalTopologyTests
             var local=session.Snapshot.Features.Values.Single(f=>f.Recipe is LocalFeatureRecipe);
             var origin=TopologyReference.Box(session.Snapshot,box.Id,BoxBoundary.XMax,BoxBoundary.YMax);
             var traced=await kernel.TraceAsync(session.Snapshot,origin,local.Id,assets);
-            Assert.Equal(Cadoryx.Kernel.Abstractions.HistoryResolutionStatus.Resolved,traced.Status);
+            Assert.Equal(Cadoryx.Kernel.Abstractions.Topology.HistoryResolutionStatus.Resolved,traced.Status);
             using var shape=OcctGeometryBridge.ReadShape(local.Result,assets);using var map=TopologySnapshot.Create(shape);
             using var adjacent=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             var edgeInMap=Enumerable.Range(0,adjacent.Items.Count).Single(i=>

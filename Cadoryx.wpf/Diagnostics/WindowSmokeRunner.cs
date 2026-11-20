@@ -27,6 +27,7 @@ using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
 using Cadoryx.wpf.Views.Settings;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.wpf.Diagnostics;
 

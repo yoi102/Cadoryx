@@ -13,6 +13,7 @@ using Cadoryx.ViewModels.Services.Platform;
 using Cadoryx.ViewModels.Services.Platform.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Cadoryx.Kernel.Abstractions.Drawings;
 
 namespace Cadoryx.ViewModels;
 

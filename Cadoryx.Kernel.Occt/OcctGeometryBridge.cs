@@ -3,6 +3,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.NativeOcct;
 using Shape = OCCT.TopoDS_Shape;
 using System.Diagnostics;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Kernel.Occt;
 

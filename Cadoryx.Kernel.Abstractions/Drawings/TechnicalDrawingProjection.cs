@@ -1,7 +1,8 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
+using Cadoryx.Kernel.Abstractions.Assets;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Drawings;
 
 public sealed record DrawingProjectionResult(ImmutableArray<DrawingStroke> Strokes,
     Point2d Minimum,Point2d Maximum);

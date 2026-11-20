@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Lang.Strings;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Commands;
 

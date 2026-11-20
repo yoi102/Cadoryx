@@ -1,6 +1,7 @@
 using Cadoryx.Db;
+using Cadoryx.Kernel.Abstractions.Assets;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Drawings;
 
 public interface IDrawingSizeResolver
 {

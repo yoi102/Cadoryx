@@ -9,6 +9,7 @@ using Cadoryx.Kernel.Occt;
 using System.Collections.Immutable;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.Tests;
 

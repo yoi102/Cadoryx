@@ -9,6 +9,7 @@ using Cadoryx.Lang.Strings;
 using Cadoryx.Rendering;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Cadoryx.Kernel.Abstractions.Assets;
 
 namespace Cadoryx.ViewModels;
 

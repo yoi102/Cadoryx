@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using Cadoryx.Db;
 
-namespace Cadoryx.Kernel.Abstractions;
+namespace Cadoryx.Kernel.Abstractions.Assets;
 
 public interface IAssetLease : IDisposable
 {

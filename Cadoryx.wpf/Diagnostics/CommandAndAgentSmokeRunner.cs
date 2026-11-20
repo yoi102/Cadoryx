@@ -174,7 +174,7 @@ internal static partial class CommandAndAgentSmokeRunner
     {
         var view = Find<CommandLineToolboxView>(window) ?? throw new InvalidOperationException("Command view missing.");
         var originalModel = view.DataContext;
-        var assets = new Cadoryx.Kernel.Abstractions.MemoryAssetStore();
+        var assets = new Cadoryx.Kernel.Abstractions.Assets.MemoryAssetStore();
         var kernel = services.GetRequiredService<Cadoryx.Kernel.Abstractions.IGeometryKernel>();
         await using var session = new Cadoryx.Editor.CadDocumentSession(Cadoryx.Db.DocumentSnapshot.Create("Terminal parameters"),
             assets, kernel, services.GetRequiredService<Cadoryx.Editor.ISessionDispatcher>());
