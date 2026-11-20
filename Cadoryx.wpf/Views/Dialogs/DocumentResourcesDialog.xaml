@@ -59,6 +59,6 @@
    </TabItem>
   </TabControl>
   <TextBlock Grid.Row="3" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" MaxHeight="60"/>
-  <Button Grid.Row="4" Content="{I18N {x:Static r:LangKeys.Close}}" Command="{x:Static md:DialogHost.CloseDialogCommand}" CommandParameter="{x:Static sys:Boolean.TrueString}" HorizontalAlignment="Right" MinWidth="90"/>
+  <Button Grid.Row="4" Content="{I18N {x:Static r:LangKeys.Close}}" IsCancel="True" Command="{x:Static md:DialogHost.CloseDialogCommand}" CommandParameter="{x:Static sys:Boolean.TrueString}" HorizontalAlignment="Right" MinWidth="90"/>
  </Grid>
 </UserControl>

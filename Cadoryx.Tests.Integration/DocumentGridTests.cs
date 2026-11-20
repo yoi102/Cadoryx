@@ -288,6 +288,8 @@ public sealed class DocumentGridTests
         try
         {
             var editor=new DocumentSettingsViewModel(vm);
+            var changed=new List<string?>();vm.PropertyChanged+=(_,e)=>changed.Add(e.PropertyName);
+            Assert.Equal("mm",vm.DisplayUnitSymbol);
             Assert.Equal(DocumentSettings.DefaultBackgroundTopArgb,editor.BackgroundTopArgb);
             Assert.Equal(DocumentSettings.DefaultBackgroundBottomArgb,editor.BackgroundBottomArgb);
             editor.BackgroundTopArgb=0xFF314A65;
@@ -300,6 +302,7 @@ public sealed class DocumentGridTests
             Assert.Equal(0xFFD1E4F1u,vm.BackgroundBottomArgb);
             Assert.Equal(12.5,vm.GridSpacingMm);
             Assert.Equal(LengthUnit.Inch,session.Snapshot.Settings.DisplayUnit);
+            Assert.Equal("in",vm.DisplayUnitSymbol);Assert.Contains(nameof(vm.DisplayUnitSymbol),changed);
             Assert.Equal(4,session.Snapshot.Settings.DecimalPlaces);
             await session.UndoAsync();
             Assert.Equal(DocumentSettings.DefaultBackgroundTopArgb,vm.BackgroundTopArgb);

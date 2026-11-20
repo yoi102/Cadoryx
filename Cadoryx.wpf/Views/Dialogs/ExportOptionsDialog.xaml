@@ -19,7 +19,7 @@
    <CheckBox x:Name="BinaryCheck" Content="{I18N {x:Static r:LangKeys.BinaryStl}}" IsChecked="True" Margin="0,0,0,16"/>
   </StackPanel>
   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-   <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{x:Static md:DialogHost.CloseDialogCommand}" CommandParameter="{x:Static sys:Boolean.FalseString}" Margin="0,0,8,0"/>
+   <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" IsCancel="True" Command="{x:Static md:DialogHost.CloseDialogCommand}" CommandParameter="{x:Static sys:Boolean.FalseString}" Margin="0,0,8,0"/>
    <Button Content="{I18N {x:Static r:LangKeys.Export}}" Click="ExportClicked"/>
   </StackPanel>
  </StackPanel>

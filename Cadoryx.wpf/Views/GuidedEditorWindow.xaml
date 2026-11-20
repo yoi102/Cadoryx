@@ -22,7 +22,7 @@
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
     <Button x:Name="PreviewButton" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/>
     <Button x:Name="ConfirmButton" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/>
-    <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" Style="{StaticResource EditorButton}"/>
+    <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/>
    </StackPanel>
   </StackPanel>
   <ScrollViewer x:Name="EditorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

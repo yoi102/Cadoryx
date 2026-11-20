@@ -100,7 +100,7 @@
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
     <Button x:Name="PreviewButton" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Style="{StaticResource RowButton}"/>
     <Button x:Name="ConfirmButton" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Style="{StaticResource RowButton}"/>
-    <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" MinWidth="100" Style="{StaticResource RowButton}"/>
+    <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" MinWidth="100" Style="{StaticResource RowButton}"/>
    </StackPanel>
   </DockPanel>
  </Grid>

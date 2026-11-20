@@ -271,7 +271,7 @@ internal static class WindowSmokeRunner
                 "Native viewport gradient follows document setting");
             await Idle();
             var statusBar=FindStatusBar(window)??throw new InvalidOperationException("Status bar missing");
-            Check(((CheckBox)statusBar.FindName("GridVisibleInput")!).IsChecked==false &&
+            Check(((System.Windows.Controls.Primitives.ToggleButton)statusBar.FindName("GridVisibleInput")!).IsChecked==false &&
                 ((NumericUpDown)statusBar.FindName("GridSpacingInput")!).Value==5,
                 "Status bar follows the current document grid");
             drawingViewport.SaveScreenshot(Path.Combine(output,"work-grid-hidden.png"));

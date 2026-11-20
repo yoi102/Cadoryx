@@ -47,6 +47,9 @@ public partial class CadDocumentViewModel : ObservableDocument
     public bool GridVisible => Session.Snapshot.Settings.Grid.Visible;
     public double GridSpacingMm => Session.Snapshot.Settings.Grid.SpacingMm;
     public bool SnapToGrid => Session.Snapshot.Settings.Grid.Snap;
+    /// <summary>Symbol of the document's display unit, as the status bar shows it.</summary>
+    public string DisplayUnitSymbol => Session.Snapshot.Settings.DisplayUnit switch
+    { LengthUnit.Centimeter=>"cm", LengthUnit.Meter=>"m", LengthUnit.Inch=>"in", _=>"mm" };
     public DocumentWorkPlaneSettings WorkPlaneSettings => Session.Snapshot.Settings.WorkPlane;
     public uint BackgroundTopArgb => Session.Snapshot.Settings.BackgroundTopArgb;
     public uint BackgroundBottomArgb => Session.Snapshot.Settings.BackgroundBottomArgb;
@@ -934,6 +937,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         }
         UpdateTitle();
         OnPropertyChanged(nameof(GridVisible));OnPropertyChanged(nameof(GridSpacingMm));OnPropertyChanged(nameof(SnapToGrid));
+        OnPropertyChanged(nameof(DisplayUnitSymbol));
         OnPropertyChanged(nameof(BackgroundTopArgb));OnPropertyChanged(nameof(BackgroundBottomArgb));
         OnPropertyChanged(nameof(OriginSettings));
         OnPropertyChanged(nameof(WorkPlaneSettings));

@@ -31,9 +31,13 @@
                  MinHeight="620"
                  MinWidth="980">
     <mah:MetroWindow.InputBindings>
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewCommand}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenFileCommand}" />
         <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SaveAsCommand}" />
         <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}" />
         <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}" />
+        <KeyBinding Key="Z" Modifiers="Control+Shift" Command="{Binding RedoCommand}" />
         <KeyBinding Key="Oem3" Modifiers="Control" Command="{Binding ShowCommandLineCommand}" />
         <KeyBinding Key="A" Modifiers="Control+Shift" Command="{Binding ShowAiAssistantCommand}" />
     </mah:MetroWindow.InputBindings>
@@ -51,18 +55,29 @@
                 <MenuItem Header="{I18N {x:Static r:LangKeys.File}}" Foreground="White">
                     <MenuItem Header="{I18N {x:Static r:LangKeys.New}}"
                               Command="{Binding NewCommand}"
+                              InputGestureText="Ctrl+N"
                               Icon="{md:PackIcon Kind=FilePlusOutline}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.OpenFile}}"
                               Command="{Binding OpenFileCommand}"
+                              InputGestureText="Ctrl+O"
                               Icon="{md:PackIcon Kind=FolderOpenOutline}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.Save}}"
                               Command="{Binding SaveCommand}"
+                              InputGestureText="Ctrl+S"
                               Icon="{md:PackIcon Kind=ContentSaveOutline}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.SaveAs}}"
+                              Command="{Binding SaveAsCommand}"
+                              InputGestureText="Ctrl+Shift+S"
+                              Icon="{md:PackIcon Kind=ContentSaveEditOutline}" />
                     <Separator />
-                    <MenuItem Header="{I18N {x:Static r:LangKeys.SaveAs}}" Command="{Binding SaveAsCommand}" />
-                    <MenuItem Header="{I18N {x:Static r:LangKeys.ExportFormats}}" Command="{Binding ExportCommand}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.ExportFormats}}"
+                              Command="{Binding ExportCommand}"
+                              Icon="{md:PackIcon Kind=FileExportOutline}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.RecoveryTitle}}" Command="{Binding OpenRecoveryCommand}" />
-                    <MenuItem Header="{I18N {x:Static r:LangKeys.DocumentResources}}" Command="{Binding ManageResourcesCommand}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.DocumentResources}}"
+                              Command="{Binding ManageResourcesCommand}"
+                              Icon="{md:PackIcon Kind=DatabaseCogOutline}" />
+                    <Separator />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.ApplicationSettings}}"
                               Command="{Binding OpenApplicationSettingsCommand}"
                               Icon="{md:PackIcon Kind=CogOutline}" />

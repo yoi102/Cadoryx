@@ -8,75 +8,140 @@
              xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
              xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
              mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}">
+             d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
+             AutomationProperties.AutomationId="MainStatusBar">
+    <UserControl.Resources>
+        <!-- Thin vertical divider between status groups. -->
+        <Style x:Key="StatusDivider" TargetType="Rectangle">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Margin" Value="10,5" />
+            <Setter Property="Fill" Value="{DynamicResource MaterialDesign.Brush.Divider}" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+        </Style>
+        <Style x:Key="StatusInfo" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Opacity" Value="0.75" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <!-- Small icon toggle: highlighted while on, outlined on hover/focus, like the toggles in other CAD status bars. -->
+        <Style x:Key="StatusToggle" TargetType="ToggleButton">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Foreground}" />
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <Border x:Name="Highlight" CornerRadius="3" Opacity="0"
+                                    Background="{DynamicResource MaterialDesign.Brush.Primary}" />
+                            <Border x:Name="Chrome" CornerRadius="3" BorderThickness="1"
+                                    BorderBrush="Transparent" Background="{TemplateBinding Background}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Divider}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Highlight" Property="Opacity" Value="0.22" />
+                                <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
     <Border Background="{DynamicResource MaterialDesign.Brush.Background}"
             BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}"
             BorderThickness="0,1,0,0"
-            Padding="8,3">
-        <StatusBar Background="Transparent">
-            <StatusBarItem>
-                <StackPanel Orientation="Horizontal">
-                    <md:PackIcon Kind="InformationOutline"
-                                 Width="16"
-                                 Height="16"
-                                 Margin="0,0,5,0" />
-                    <TextBlock Text="{Binding StatusText}" />
-                </StackPanel>
-            </StatusBarItem>
-            <Separator />
-            <StatusBarItem>
-                <TextBlock Text="{I18N {x:Static r:LangKeys.WorkspaceModeling}}" Opacity="0.75" />
-            </StatusBarItem>
-            <Separator />
-            <StatusBarItem>
-                <TextBlock Text="{I18N {x:Static r:LangKeys.UnitMillimeter}}" Opacity="0.75" />
-            </StatusBarItem>
-            <Separator />
-            <StatusBarItem>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            Padding="8,0"
+            Height="30">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="120" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Latest status message: takes the free width and trims instead of pushing the document controls away. -->
+            <DockPanel VerticalAlignment="Center">
+                <md:PackIcon Kind="InformationOutline" Width="14" Height="14" Margin="0,0,6,0"
+                             VerticalAlignment="Center" Opacity="0.75" />
+                <TextBlock x:Name="StatusMessage" Text="{Binding StatusText}"
+                           ToolTip="{Binding StatusText}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <!-- Active document: shown only while a document is open, so no empty fields or dangling separators remain. -->
+            <StackPanel x:Name="DocumentStatus" Grid.Column="1" Orientation="Horizontal">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActiveDocument}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <Rectangle Style="{StaticResource StatusDivider}" />
+                <TextBlock x:Name="ScaleSummaryText" Text="{Binding ActiveDocument.ScaleSummary}"
+                           ToolTip="{Binding ActiveDocument.ScaleSummary}"
+                           MaxWidth="340" Style="{StaticResource StatusInfo}" />
+                <Rectangle Style="{StaticResource StatusDivider}" />
+                <StackPanel x:Name="GridControls" Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
-                            <Setter Property="IsEnabled" Value="True" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding ActiveDocument}" Value="{x:Null}">
-                                    <Setter Property="IsEnabled" Value="False" />
-                                </DataTrigger>
                                 <DataTrigger Binding="{Binding ActiveDocument.IsReadOnly}" Value="True">
                                     <Setter Property="IsEnabled" Value="False" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <CheckBox x:Name="GridVisibleInput" Content="{Binding GridVisibleLabel}"
-                              IsChecked="{Binding ActiveDocument.GridVisible, Mode=OneWay}"
-                              Click="GridVisibleClicked" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding GridSpacingLabel}"
-                               Margin="12,0,5,0" VerticalAlignment="Center" />
-                    <mah:NumericUpDown x:Name="GridSpacingInput" Width="85" Height="24"
+                    <ToggleButton x:Name="GridVisibleInput" Style="{StaticResource StatusToggle}"
+                                  ToolTip="{Binding GridVisibleLabel}"
+                                  IsChecked="{Binding ActiveDocument.GridVisible, Mode=OneWay}"
+                                  Click="GridVisibleClicked">
+                        <md:PackIcon Kind="Grid" Width="16" Height="16" />
+                    </ToggleButton>
+                    <mah:NumericUpDown x:Name="GridSpacingInput" Width="62" Height="22" MinHeight="22"
+                                       Margin="4,0,0,0" Padding="2,0" VerticalContentAlignment="Center"
+                                       HideUpDownButtons="True" StringFormat="0.###"
                                        Minimum="0.1" Maximum="1000" Interval="1"
-                                       ToolTip="{Binding GridDisplayHint}"
+                                       AutomationProperties.Name="{Binding GridSpacingLabel}"
                                        Value="{Binding ActiveDocument.GridSpacingMm, Mode=OneWay}"
-                                       LostKeyboardFocus="GridSpacingLostFocus" KeyDown="GridSpacingKeyDown" />
-                    <CheckBox x:Name="GridSnapInput"
-                              Content="{Binding GridSnapLabel}"
-                              Margin="12,0,0,0"
-                              VerticalAlignment="Center"
-                              IsChecked="{Binding ActiveDocument.SnapToGrid, Mode=OneWay}"
-                              Click="GridSnapClicked" />
+                                       LostKeyboardFocus="GridSpacingLostFocus" KeyDown="GridSpacingKeyDown">
+                        <mah:NumericUpDown.ToolTip>
+                            <StackPanel MaxWidth="360">
+                                <TextBlock Text="{Binding GridSpacingLabel}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding GridDisplayHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </mah:NumericUpDown.ToolTip>
+                    </mah:NumericUpDown>
+                    <TextBlock Text="mm" Margin="4,0,6,0" Style="{StaticResource StatusInfo}" />
+                    <ToggleButton x:Name="GridSnapInput" Style="{StaticResource StatusToggle}"
+                                  ToolTip="{Binding GridSnapLabel}"
+                                  IsChecked="{Binding ActiveDocument.SnapToGrid, Mode=OneWay}"
+                                  Click="GridSnapClicked">
+                        <md:PackIcon Kind="Magnet" Width="16" Height="16" />
+                    </ToggleButton>
                 </StackPanel>
-            </StatusBarItem>
-            <Separator />
-            <StatusBarItem>
-                <TextBlock Text="{Binding ActiveDocument.ScaleSummary}" Opacity="0.75" />
-            </StatusBarItem>
-            <Separator />
-            <StatusBarItem>
-                <TextBlock Text="{Binding ActiveDocument.Session.Snapshot.Name}" Opacity="0.75" />
-            </StatusBarItem>
-            <StatusBarItem HorizontalAlignment="Right">
-                <TextBlock Text="{I18N {x:Static r:LangKeys.OcctSharp3dCad}}"
-                           Foreground="#FFFFB74D" />
-            </StatusBarItem>
-        </StatusBar>
+                <Rectangle Style="{StaticResource StatusDivider}" />
+                <TextBlock x:Name="DisplayUnitText" Text="{Binding ActiveDocument.DisplayUnitSymbol}"
+                           ToolTip="{I18N {x:Static r:LangKeys.DocumentDisplayUnit}}"
+                           MinWidth="22" TextAlignment="Center" Style="{StaticResource StatusInfo}" />
+            </StackPanel>
+        </Grid>
     </Border>
 </UserControl>

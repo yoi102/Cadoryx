@@ -39,6 +39,7 @@ public sealed partial class EditorBindingTests
         {"ConfigurationEditorWindow",typeof(ConfigurationEditorViewModel)},
         {"FaceFeatureEditorWindow",typeof(FaceFeatureEditorViewModel)},
         {"MainRibbonView",typeof(MainWindowViewModel)},
+        {"MainStatusBarView",typeof(MainWindowViewModel)},
     };
 
     [Theory][MemberData(nameof(Views))]

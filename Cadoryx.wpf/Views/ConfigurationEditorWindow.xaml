@@ -45,7 +45,7 @@
    <Button x:Name="SaveConfigurationsButton" Content="{I18N {x:Static r:LangKeys.ConfigurationSave}}" Command="{Binding SaveCommand}" Style="{StaticResource EditorButton}"/>
    <Button x:Name="ActivateConfigurationButton" Content="{I18N {x:Static r:LangKeys.ConfigurationActivate}}" Command="{Binding ActivateCommand}" Style="{StaticResource EditorButton}"/>
    <Button x:Name="ExportFamilyButton" Content="{I18N {x:Static r:LangKeys.ConfigurationExport}}" Command="{Binding ExportCommand}" Style="{StaticResource EditorButton}"/>
-   <Button x:Name="CloseConfigurationsButton" Content="{I18N {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" Style="{StaticResource EditorButton}"/>
+   <Button x:Name="CloseConfigurationsButton" Content="{I18N {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/>
   </WrapPanel>
  </Grid>
 </mah:MetroWindow>

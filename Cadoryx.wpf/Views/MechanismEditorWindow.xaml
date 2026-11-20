@@ -75,6 +75,6 @@
    </StackPanel>
   </ScrollViewer>
   <TextBlock Grid.Row="1" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
-  <WrapPanel Grid.Row="2" HorizontalAlignment="Right"><Button x:Name="CloseButton" Content="{I18N {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" Style="{StaticResource EditorButton}"/></WrapPanel>
+  <WrapPanel Grid.Row="2" HorizontalAlignment="Right"><Button x:Name="CloseButton" Content="{I18N {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
  </Grid>
 </mah:MetroWindow>
