@@ -1,5 +1,7 @@
 # Extended modeling: primitives, up-to terminations, surfaces, sheet metal, mechanisms, weldments, configurations
 
+> **2026-11-20:** all unfinished work is stopped. Anything below described as "continues", "not yet" or "still open" will not be done; see [A–F v2 section 3a](AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能).
+
 This note covers the CAD gaps closed in this round. Each section lists what is
 implemented, where it lives, and the limits that still apply.
 

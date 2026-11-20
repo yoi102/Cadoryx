@@ -1,5 +1,7 @@
 # 当前状态
 
+> **2026-11-20 起停止全部未完成功能**（用户：“把没做完的功能全部不做了”）。本文中“继续/待验/后续扩展/另立契约/研究”的项目都已不做，不再是待办；清单与边界见 [A–F 第二版第 3a 节](AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能)。下文其余内容是历史记录。
+
 - 2026-11-16 XDE持久化及精确STEP源码继续迁移。平面pcurve按全部控制点和原轴进行精确坐标变换，原参数范围、SameParameter/SameRange和成员关系检查保留；私有STEP传输骨架及实际finder mapper完成链已加入。NamedData原二进制/XML载荷、UTF8键排序、空/Null数组、NoteComment/二进制Note、精确RGBA及五类空集合的应用回调已转写。完整XDE标签/属性/树链接签名、引用闭包、TDF全树relocation、缓存恢复和TShape独立性检查已加入，尚待原生内存流串接。D162 s150五项SHA已相符，driver注册、SafeReferences属性与driver.NewEmpty、XML构造期命名空间、完整STEP状态回写及ShapeCustom override继续与Wrapper协调。Create/Open/Save和完整交换尚未接通，Name新合同仍待源输入接收。全部为未编译源码，生成/restore/build/tests/native/UI未运行。
 
 - 2026-11-16 XDE/OCAF源码迁移继续。应用拥有型document/label/transaction、装配occurrence、三通道颜色/visibility/layers、物理及可视材质、validation与presentation读取和真实变换历史复制已加入NativeOcct，生产样式链及原测试/窗口探针源码已切换。材质复制沿用完整Common/PBR、texture Handle、alpha和face culling及单次复制内的材质共享。Create/Open/Save及完整交换尚待原自定义持久化driver回调合同，当前XDE API仍为未编译的部分源码。STEP固定语法关系规范化、原路径内存流、精确单位解码和部分offset写出完成逻辑已转写，整体STEP读写执行尚未接通。D160确认持久化虚调用/relocation类型仍缺；D161 s147四项SHA已接收，ReadStream源码签名与应用相符，新程序集和包待集中生成。生成/restore/build/tests/native/UI未运行，整体迁移未完成。
