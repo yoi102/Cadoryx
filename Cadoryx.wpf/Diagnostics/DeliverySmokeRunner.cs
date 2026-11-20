@@ -9,6 +9,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.IO.Exchange;
 
 namespace Cadoryx.wpf.Diagnostics;
 

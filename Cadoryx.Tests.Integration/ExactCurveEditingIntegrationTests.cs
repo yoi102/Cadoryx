@@ -20,6 +20,7 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.IO.Sections;
 
 namespace Cadoryx.Tests;
 

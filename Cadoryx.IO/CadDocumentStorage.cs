@@ -9,6 +9,7 @@ using Cadoryx.Kernel.Abstractions.Drawings;
 using Cadoryx.Kernel.Abstractions.Topology;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
+using Cadoryx.IO.Sections;
 
 namespace Cadoryx.IO;
 

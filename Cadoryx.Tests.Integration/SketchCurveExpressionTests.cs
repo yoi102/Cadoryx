@@ -13,6 +13,7 @@ using AuthorKind=Cadoryx.Db.Sketches.SketchCurveExpressionKind;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.IO.Sections;
 
 namespace Cadoryx.Tests;
 

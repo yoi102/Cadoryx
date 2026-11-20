@@ -21,6 +21,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Assemblies;
+using Cadoryx.IO.Drawings;
 
 namespace Cadoryx.wpf.Diagnostics;
 

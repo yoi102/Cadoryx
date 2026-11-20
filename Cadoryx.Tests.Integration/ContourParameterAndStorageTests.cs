@@ -9,6 +9,7 @@ using Operation=Cadoryx.Db.Features.LocalFeatureOperation;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
+using Cadoryx.IO.Sections;
 
 namespace Cadoryx.Tests;
 

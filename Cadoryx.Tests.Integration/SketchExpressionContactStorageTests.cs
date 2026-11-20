@@ -14,6 +14,7 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.IO.Sections;
 
 namespace Cadoryx.Tests;
 

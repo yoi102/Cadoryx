@@ -26,6 +26,7 @@ using Cadoryx.Db.Features;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Features;
+using Cadoryx.IO.Drawings;
 
 namespace Cadoryx.wpf.Diagnostics;
 

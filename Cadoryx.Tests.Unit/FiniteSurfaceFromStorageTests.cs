@@ -6,12 +6,13 @@ using MessagePack;
 using Xunit;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.IO.Sections;
 namespace Cadoryx.Tests;
 public sealed class FiniteSurfaceFromStorageTests
 {
     static object Invoke(string name,Type parameter,object value)
     {
-        var type=typeof(CadDocumentStorage).Assembly.GetType("Cadoryx.IO.MessagePackSections",true)!;
+        var type=typeof(CadDocumentStorage).Assembly.GetType("Cadoryx.IO.Sections.MessagePackSections",true)!;
         try{return type.GetMethod(name,BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static,null,[parameter],null)!.Invoke(null,[value])!;}
         catch(TargetInvocationException e) when(e.InnerException is not null){ExceptionDispatchInfo.Capture(e.InnerException).Throw();throw;}
     }
@@ -51,7 +52,7 @@ public sealed class FiniteSurfaceFromStorageTests
         var featuresType=assembly.GetType("Cadoryx.IO.FeaturesSection",true)!;
         var structure=Activator.CreateInstance(structureType,System.Collections.Immutable.ImmutableArray<CadDefinition>.Empty,System.Collections.Immutable.ImmutableArray<CadBody>.Empty)!;
         var features=Activator.CreateInstance(featuresType,System.Collections.Immutable.ImmutableArray.Create(feature))!;
-        var sectionsType=assembly.GetType("Cadoryx.IO.MessagePackSections",true)!;
+        var sectionsType=assembly.GetType("Cadoryx.IO.Sections.MessagePackSections",true)!;
         var split=(SectionPayload[])sectionsType.GetMethod("SplitGeometry",BindingFlags.Static|BindingFlags.NonPublic)!.Invoke(null,[structure,features,null,null])!;
         var sections=split.ToDictionary(x=>x.Format.Kind);
         var format=Cadoryx.Kernel.Abstractions.Assets.AssetFormatPolicy.CurrentBRep;

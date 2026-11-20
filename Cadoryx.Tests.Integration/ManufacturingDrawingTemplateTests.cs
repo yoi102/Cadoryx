@@ -11,6 +11,8 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Drawings;
+using Cadoryx.IO.Drawings;
+using Cadoryx.IO.Sections;
 
 namespace Cadoryx.Tests;
 

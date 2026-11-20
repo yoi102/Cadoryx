@@ -12,6 +12,7 @@ using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.History;
+using Cadoryx.IO.Sections;
 
 namespace Cadoryx.Tests;
 

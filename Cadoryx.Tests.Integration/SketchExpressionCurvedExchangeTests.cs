@@ -13,6 +13,7 @@ using Xunit.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.IO.Exchange;
 
 namespace Cadoryx.Tests;
 

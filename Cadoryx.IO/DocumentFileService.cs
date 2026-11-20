@@ -4,6 +4,7 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Drawings;
+using Cadoryx.IO.Drawings;
 
 namespace Cadoryx.IO;
 

@@ -12,6 +12,8 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.IO.Drawings;
+using Cadoryx.IO.Exchange;
 
 namespace Cadoryx.Cli;
 

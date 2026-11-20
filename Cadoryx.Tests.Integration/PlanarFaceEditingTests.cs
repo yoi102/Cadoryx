@@ -20,6 +20,7 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
+using Cadoryx.IO.Sections;
 
 namespace Cadoryx.Tests;
 
