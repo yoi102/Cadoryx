@@ -19,11 +19,12 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     [ObservableProperty] private bool isBodyVisible;
     [ObservableProperty] private bool byLayer;
     [ObservableProperty] private bool hasSelection;
+    /// <summary>Nothing (neither a body nor an assembly instance) is selected, so the panel shows how to pick something.</summary>
+    [ObservableProperty] private bool showSelectionHint=true;
     [ObservableProperty] private MaterialId? selectedMaterial;
     [ObservableProperty] private LayerId? selectedLayer;
     public InstancePlacementViewModel? Instance=>document?.Placement;
     public AssemblyConstraintsViewModel? AssemblyRelations=>document?.AssemblyConstraints;
-    public DocumentReviewViewModel? Review=>document?.Review;
     public ObservableCollection<CadMaterial> Materials {get;}=[];
     public ObservableCollection<CadLayer> Layers {get;}=[];
     public ObservableCollection<PropertyRowViewModel> Properties {get;}=[];
@@ -40,7 +41,6 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         document=value;
         OnPropertyChanged(nameof(Instance));
         OnPropertyChanged(nameof(AssemblyRelations));
-        OnPropertyChanged(nameof(Review));
         if(document is not null){document.Selection.Changed+=Refresh;document.SceneChanged+=Refresh;}
         Refresh(this,EventArgs.Empty);
     }
@@ -48,6 +48,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     {
         target=document?.Selection.Items.FirstOrDefault();Properties.Clear();Measurements.Clear();Materials.Clear();Layers.Clear();
         HasSelection=target is not null&&document is not null;
+        ShowSelectionHint=!HasSelection&&document?.Selection.Occurrence is null;
         if(!HasSelection)
         {
             SelectionSummary=document?.Selection.Occurrence is {} path?OccurrencePlacement.Resolve(document.Session.Snapshot,path).Slot.Name:Strings.NoSelection;return;

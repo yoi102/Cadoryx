@@ -3619,4 +3619,13 @@
   <data name="SurfaceReplaceFaceHint" xml:space="preserve"><value>ソリッドと、その面を覆う置換シートを選びます。面 −1 はシートに最も近い面です。ソリッドはシートまで延長または切り戻されます。</value></data>
   <data name="SurfaceReplaceFaceIndex" xml:space="preserve"><value>面番号（−1 = シートに最も近い面）</value></data>
   <data name="SurfaceChooseReplacement" xml:space="preserve"><value>置換シートを選んでください。</value></data>
+  <data name="ReviewPanel" xml:space="preserve">
+    <value>レビュー</value>
+  </data>
+  <data name="NoSelectionHint" xml:space="preserve">
+    <value>ビューまたはモデル ツリーでボディやインスタンスを選択すると、ここでプロパティを確認・編集できます。</value>
+  </data>
+  <data name="ReviewNoDocument" xml:space="preserve">
+    <value>ドキュメントを開くか新規作成すると、レビュー ツールを使用できます。</value>
+  </data>
 </root>

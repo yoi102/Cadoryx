@@ -15,6 +15,8 @@ internal sealed class ToolboxIconProvider : IToolboxIconProvider
     public object Modeling => CreateModelingIcon();
     public object Messages => CreateMessagesIcon();
     public object CommandLine => CreateSimpleIcon("M2,2 L14,2 L14,14 L2,14 Z M4,6 L7,8 L4,10 M8,11 L12,11");
+    // Magnifier over a check mark: document review and inspection.
+    public object Review => CreateSimpleIcon("M7,2 A5,5 0 1 1 6.99,2 Z M10.6,10.6 L14,14 M4.6,7 L6.4,8.8 L9.4,5.6");
     public object Assistant => CreateSimpleIcon("M2,2 L14,2 L14,11 L7,11 L4,14 L4,11 L2,11 Z M8,4 L8.8,6.2 L11,7 L8.8,7.8 L8,10 L7.2,7.8 L5,7 L7.2,6.2 Z");
 
     private static Viewbox CreateSimpleIcon(string geometry)

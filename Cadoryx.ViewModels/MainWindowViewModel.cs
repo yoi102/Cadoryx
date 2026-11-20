@@ -138,6 +138,10 @@ public partial class MainWindowViewModel : ObservableObject
         _dockLayoutService.GetAnchorable<PropertiesToolboxViewModel>()
         ?? throw new InvalidOperationException("The properties toolbox is not registered.");
 
+    public ReviewToolboxViewModel Review =>
+        _dockLayoutService.GetAnchorable<ReviewToolboxViewModel>()
+        ?? throw new InvalidOperationException("The review toolbox is not registered.");
+
     public ModelingToolboxViewModel Modeling =>
         _dockLayoutService.GetAnchorable<ModelingToolboxViewModel>()
         ?? throw new InvalidOperationException("The modeling toolbox is not registered.");
@@ -155,6 +159,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand] private void ShowCommandLine() => _dockLayoutService.ShowAnchorable(CommandLine);
     [RelayCommand] private void ShowAiAssistant() => _dockLayoutService.ShowAnchorable(AiAssistant);
+    [RelayCommand] private void ShowReview() => _dockLayoutService.ShowAnchorable(Review);
 
     public CadoryxApplicationSettings ApplicationSettings => _applicationSettings;
     public string GridVisibleLabel=>Strings.ResourceManager.GetString("GridVisible")??"Show work grid";
@@ -203,7 +208,7 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(GridSnapLabel));
         OnPropertyChanged(nameof(GridDisplayHint));
         ActiveDocument?.RefreshScaleSummaryLanguage();
-        ModelTree.RefreshLanguage();Properties.RefreshLanguage();
+        ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();
         OnPropertyChanged(nameof(DocumentSettingsTitle));
         _applicationSettings.General.CultureLcid = lcid;
         _applicationSettingsStore.Save(_applicationSettings);
@@ -518,7 +523,7 @@ public partial class MainWindowViewModel : ObservableObject
             if(!ReferenceEquals(doc,value)){doc.IsActive=false;doc.InvalidatePreview();}
         }
         if(value is not null){value.IsActive=true;if(!ReferenceEquals(_dockLayoutService.ActiveDockable,value))_dockLayoutService.ActiveDockable=value;}
-        ModelTree.Bind(value);Properties.Bind(value);Modeling.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
+        ModelTree.Bind(value);Properties.Bind(value);Review.Bind(value);Modeling.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
         RefreshCommandState();
     }
     private bool CanStartOperation()=>!IsBusy&&!IsShuttingDown;

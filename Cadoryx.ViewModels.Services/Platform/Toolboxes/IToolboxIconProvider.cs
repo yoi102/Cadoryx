@@ -8,4 +8,5 @@ public interface IToolboxIconProvider
     object Messages { get; }
     object CommandLine => Messages;
     object Assistant => Messages;
+    object Review => Properties;
 }

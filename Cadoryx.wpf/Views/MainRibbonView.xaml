@@ -625,6 +625,11 @@
                                     <StackPanel><md:PackIcon Kind="Ruler" Width="20" Height="20" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.ExactMeasure}}" FontSize="11" Margin="0,3,0,0" /></StackPanel>
                                 </Button>
+                                <Button Command="{Binding ShowReviewCommand}" Width="80" Height="58"
+                                        AutomationProperties.AutomationId="ViewReviewPanelButton" AutomationProperties.Name="{I18N {x:Static r:LangKeys.ReviewPanel}}">
+                                    <StackPanel><md:PackIcon Kind="TextBoxSearchOutline" Width="20" Height="20" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ReviewPanel}}" FontSize="11" Margin="0,3,0,0" HorizontalAlignment="Center" /></StackPanel>
+                                </Button>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"

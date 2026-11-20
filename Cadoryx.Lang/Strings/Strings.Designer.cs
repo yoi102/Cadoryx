@@ -2129,6 +2129,33 @@ namespace Cadoryx.Lang.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Review.
+        /// </summary>
+        public static string ReviewPanel {
+            get {
+                return ResourceManager.GetString("ReviewPanel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a body or instance in the view or the model tree to see and edit its properties here..
+        /// </summary>
+        public static string NoSelectionHint {
+            get {
+                return ResourceManager.GetString("NoSelectionHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open or create a document to use the review tools..
+        /// </summary>
+        public static string ReviewNoDocument {
+            get {
+                return ResourceManager.GetString("ReviewNoDocument", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 OCCT Sharp 3D CAD 的本地化字符串。
         /// </summary>
         public static string OcctSharp3dCad {

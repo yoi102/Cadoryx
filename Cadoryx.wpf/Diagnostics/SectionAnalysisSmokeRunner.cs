@@ -26,7 +26,7 @@ internal static class SectionAnalysisSmokeRunner
         {Definitions=s.Definitions.SetItem(root.Id,root with{Children=root.Children.Add(new(ComponentSlotId.New(),original.PartId,"Overlap instance",RigidTransform3d.Translate(offset,0,0)))})}));
         await Idle();var source=document.Session.Snapshot;
         document.Selection.Replace(document.Scene.Items.Select(i=>new SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)));
-        workspace.LayoutService.ShowAnchorable(workspace.Properties);await Idle();var view=Find<DocumentReviewView>(window)!;
+        workspace.LayoutService.ShowAnchorable(workspace.Review);await Idle();var view=Find<DocumentReviewView>(window)!;
         Require(view.CheckInterferenceButton.Command==document.Review.CheckInterferenceCommand,"Interference button binding failed.");
         await document.Review.CheckInterferenceCommand.ExecuteAsync(null);
         var finding=document.Review.InterferenceRows.Single();Require(finding.Finding.Relation==BodyPairRelation.Interfering&&finding.Finding.OverlapVolumeMm3>0,"Native interference result missing.");

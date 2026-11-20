@@ -278,6 +278,7 @@ public partial class App : Application
             // Register toolboxes — order determines the sidebar button order.
             dock.AddToolbox<ModelTreeToolboxViewModel>();
             dock.AddToolbox<PropertiesToolboxViewModel>();
+            dock.AddToolbox<ReviewToolboxViewModel>();
             dock.AddToolbox<ModelingToolboxViewModel>();
             dock.AddToolbox<MessagesToolboxViewModel>();
             dock.AddToolbox<CommandLineToolboxViewModel>();

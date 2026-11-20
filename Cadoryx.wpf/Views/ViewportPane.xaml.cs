@@ -257,7 +257,7 @@ public partial class ViewportPane
     private void OnReviewSettingsChanged(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(DocumentReviewViewModel.IsViewportSection))
-        {if(document?.Review.IsViewportSection==true&&main is not null)main.LayoutService.ShowAnchorable(main.Properties);return;}
+        {if(document?.Review.IsViewportSection==true&&main is not null)main.LayoutService.ShowAnchorable(main.Review);return;}
         if(e.PropertyName is not (null or nameof(DocumentReviewViewModel.HighlightWhileHover) or nameof(DocumentReviewViewModel.SelectionLevel)))return;
         Guard(()=>
         {

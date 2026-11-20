@@ -3619,4 +3619,13 @@
   <data name="SurfaceReplaceFaceHint" xml:space="preserve"><value>选择实体和一张覆盖该面的替换曲面；面编号 −1 表示离曲面最近的面。实体会延伸到或切回到该曲面。</value></data>
   <data name="SurfaceReplaceFaceIndex" xml:space="preserve"><value>面编号（−1 = 离曲面最近）</value></data>
   <data name="SurfaceChooseReplacement" xml:space="preserve"><value>请选择替换曲面。</value></data>
+  <data name="ReviewPanel" xml:space="preserve">
+    <value>审阅</value>
+  </data>
+  <data name="NoSelectionHint" xml:space="preserve">
+    <value>在视图或模型树中选择实体或实例后，可在这里查看和编辑它的属性。</value>
+  </data>
+  <data name="ReviewNoDocument" xml:space="preserve">
+    <value>打开或新建文档后即可使用审阅工具。</value>
+  </data>
 </root>

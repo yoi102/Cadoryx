@@ -28,10 +28,10 @@ internal static class ReviewToolsSmokeRunner
         }));
         await Idle();var state=doc.Session.Snapshot.StateId;
         var targets=doc.Scene.Items.Where(i=>i.BodyId==body.Id).Select(i=>new SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)).ToArray();
-        doc.Selection.Replace(targets);workspace.LayoutService.ShowAnchorable(workspace.Properties);await Idle();
+        doc.Selection.Replace(targets);workspace.LayoutService.ShowAnchorable(workspace.Review);await Idle();
         var review=Find<DocumentReviewView>(window).Single();
         await doc.Review.MeasureCommand.ExecuteAsync(null);await Idle();
-        Require(doc.Review.Result?.Distance is {DistanceMm:>0},"Exact distance did not reach the properties panel.");
+        Require(doc.Review.Result?.Distance is {DistanceMm:>0},"Exact distance did not reach the review panel.");
         Require(review.MeasureButton.Command==doc.Review.MeasureCommand,"Exact measurement command binding failed.");
         var ribbon=Find<MainRibbonView>(window).Single();var selectedTab=ribbon.RibbonTabs.SelectedIndex;ribbon.ViewTab.IsSelected=true;await Idle();var view=Find<ViewportView>(window).Single();ribbon.SplitCheck.SetCurrentValue(CheckBox.IsCheckedProperty,true);await Idle();
         var hosts=Find<OcctViewportHost>(view).ToArray();Require(hosts.Length==2&&hosts.All(h=>h.Viewport is not null),"Two native views did not initialize.");

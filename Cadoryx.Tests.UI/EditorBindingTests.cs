@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Toolboxes;
 using Xunit;
 
 namespace Cadoryx.Tests;
@@ -40,6 +41,9 @@ public sealed partial class EditorBindingTests
         {"FaceFeatureEditorWindow",typeof(FaceFeatureEditorViewModel)},
         {"MainRibbonView",typeof(MainWindowViewModel)},
         {"MainStatusBarView",typeof(MainWindowViewModel)},
+        {"DocumentReviewView",typeof(DocumentReviewViewModel)},
+        {"Toolboxes/PropertiesToolboxView",typeof(PropertiesToolboxViewModel)},
+        {"Toolboxes/ReviewToolboxView",typeof(ReviewToolboxViewModel)},
     };
 
     [Theory][MemberData(nameof(Views))]
