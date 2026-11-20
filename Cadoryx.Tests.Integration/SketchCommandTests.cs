@@ -7,6 +7,8 @@ using Cadoryx.Kernel.Occt;
 using Cadoryx.Sketching;
 using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Tests;
 

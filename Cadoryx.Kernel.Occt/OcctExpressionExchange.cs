@@ -5,6 +5,8 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -23,7 +25,7 @@ public sealed partial class OcctGeometryKernel
     private static bool HasExpressionIntent(DocumentSnapshot snapshot)=>snapshot.Sketches.Values.Any(s=>!s.ExpressionCurves.IsEmpty)||
         snapshot.Features.Values.Any(f=>RecipeExpressions(f.Recipe).Any());
     private static bool HasOffsetOperation(SketchCurveExpressionGeometry expression)
-    {for(var node=expression;node is not null;node=node.Basis)if(node.Kind==Cadoryx.Db.SketchCurveExpressionKind.Offset)return true;return false;}
+    {for(var node=expression;node is not null;node=node.Basis)if(node.Kind==Cadoryx.Db.Sketches.SketchCurveExpressionKind.Offset)return true;return false;}
     private static CadDiagnostic ExpressionExchangeLoss()=>new("EXPORT.EXPRESSION_AUTHOR_VALUES",
         "Exchange does not store the Cadoryx primitive/offset/continuation author tree, signed-distance operations, native author intervals or source dependencies. " +
         "Actual exchange geometry may use another representation; save Cadoryx to retain these values. No curve fitting is performed by this export path.");

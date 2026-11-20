@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Commands;
 

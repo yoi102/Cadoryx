@@ -1,4 +1,7 @@
 using System.Collections.Immutable;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Db;
 

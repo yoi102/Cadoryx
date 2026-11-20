@@ -6,6 +6,7 @@ using System.Text.Json;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Assemblies;
 
 namespace Cadoryx.IO;
 

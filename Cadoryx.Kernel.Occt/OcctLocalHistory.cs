@@ -4,6 +4,8 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel
@@ -60,7 +62,7 @@ public sealed partial class OcctGeometryKernel
         }).ToArray();
         LocalFeatureResult Build()
         {
-            if(local.Operation==Cadoryx.Db.LocalFeatureOperation.Fillet)
+            if(local.Operation==Cadoryx.Db.Features.LocalFeatureOperation.Fillet)
                 return ContourFilletRecipe.Create(source,selected.Select(edge=>local.EndRadius is {} end
                     ?FilletContourProgram.FromLaw(source.Select(edge.Index),ScalarLawDefinition.Linear(new(0,1),local.Size,end))
                     :FilletContourProgram.Constant(source.Select(edge.Index),local.Size)).ToArray()).Build(source);

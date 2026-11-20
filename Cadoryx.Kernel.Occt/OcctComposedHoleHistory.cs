@@ -4,6 +4,8 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

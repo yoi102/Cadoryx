@@ -2,6 +2,8 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Strings=Cadoryx.Lang.Strings.Strings;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Commands;
 

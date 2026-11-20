@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using Cadoryx.Db;
 using MessagePack;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.IO;
 

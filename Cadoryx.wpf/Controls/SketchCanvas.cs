@@ -8,6 +8,8 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.ViewModels;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.wpf.Controls;
 

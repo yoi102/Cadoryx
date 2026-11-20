@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

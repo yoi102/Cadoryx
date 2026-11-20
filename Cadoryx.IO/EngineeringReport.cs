@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using Cadoryx.Db;
+using Cadoryx.Db.Assemblies;
 
 namespace Cadoryx.IO;
 

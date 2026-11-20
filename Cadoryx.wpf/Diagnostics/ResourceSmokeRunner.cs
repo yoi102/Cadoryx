@@ -17,6 +17,7 @@ using Cadoryx.wpf.Views.Settings;
 using MahApps.Metro.Controls;
 using AvalonDock.Core;
 using MaterialDesignThemes.Wpf;
+using Cadoryx.Db.Assemblies;
 
 namespace Cadoryx.wpf.Diagnostics;
 

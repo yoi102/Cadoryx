@@ -9,6 +9,9 @@ using MessagePack;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Occt;
 using Xunit;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Tests;
 

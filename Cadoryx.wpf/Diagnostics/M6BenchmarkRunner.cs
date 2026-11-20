@@ -16,6 +16,7 @@ using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
 using Cadoryx.wpf.Controls;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.wpf.Diagnostics;
 

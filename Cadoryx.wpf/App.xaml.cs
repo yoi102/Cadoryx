@@ -97,8 +97,8 @@ public partial class App : Application
             _=Diagnostics.SketchMixedFiniteContactSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
         else if(e.Args.Length>=2&&e.Args[0] is "--b16-sliding-a-smoke" or "--b16-sliding-b-smoke" or "--b16-sliding-both-smoke")
             _=Diagnostics.SketchSlidingContactSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1],
-                e.Args[0]=="--b16-sliding-a-smoke"?Cadoryx.Db.FiniteContactParameterMode.SolveA:
-                e.Args[0]=="--b16-sliding-b-smoke"?Cadoryx.Db.FiniteContactParameterMode.SolveB:Cadoryx.Db.FiniteContactParameterMode.SolveBoth);
+                e.Args[0]=="--b16-sliding-a-smoke"?Cadoryx.Db.Sketches.FiniteContactParameterMode.SolveA:
+                e.Args[0]=="--b16-sliding-b-smoke"?Cadoryx.Db.Sketches.FiniteContactParameterMode.SolveB:Cadoryx.Db.Sketches.FiniteContactParameterMode.SolveBoth);
         else if(e.Args.Length>=2&&e.Args[0]=="--b13-curvature-smoke")
             _=Diagnostics.SketchEndpointCurvatureSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
         else if(e.Args.Length>=2&&e.Args[0]=="--b18-expression-author-smoke")

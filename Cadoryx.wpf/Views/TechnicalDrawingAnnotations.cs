@@ -4,6 +4,9 @@ using System.Windows.Controls;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Lang.Strings;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.wpf.Views;
 

@@ -3,6 +3,8 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Rendering;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

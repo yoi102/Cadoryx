@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cadoryx.Db;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.IO;
 

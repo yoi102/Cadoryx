@@ -14,8 +14,9 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
-using Operation=Cadoryx.Db.LocalFeatureOperation;
+using Operation=Cadoryx.Db.Features.LocalFeatureOperation;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.wpf.Diagnostics;
 

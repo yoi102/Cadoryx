@@ -1,5 +1,6 @@
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Commands;
 

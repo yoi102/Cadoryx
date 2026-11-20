@@ -7,6 +7,9 @@ using Cadoryx.Commands;
 using Cadoryx.Editor;
 using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels.Services.Platform;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 namespace Cadoryx.ViewModels.Toolboxes;
 public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
 {

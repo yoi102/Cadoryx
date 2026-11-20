@@ -2,6 +2,8 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Collections.Immutable;
 using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

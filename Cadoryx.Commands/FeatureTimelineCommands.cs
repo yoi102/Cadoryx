@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Lang.Strings;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Commands;
 

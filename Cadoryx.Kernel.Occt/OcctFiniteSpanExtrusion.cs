@@ -6,6 +6,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt.SurfaceProof;
 using Vector3d=Cadoryx.Db.Vector3d;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Kernel.Occt;
 

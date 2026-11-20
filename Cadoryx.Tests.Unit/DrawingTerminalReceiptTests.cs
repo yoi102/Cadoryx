@@ -11,6 +11,8 @@ using Cadoryx.ViewModels.Toolboxes;
 using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Drawings;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

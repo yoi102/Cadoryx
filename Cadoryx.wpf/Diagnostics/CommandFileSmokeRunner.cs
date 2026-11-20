@@ -19,6 +19,7 @@ using Cadoryx.ViewModels.Toolboxes;
 using Cadoryx.wpf.Views.Toolboxes;
 using Microsoft.Extensions.DependencyInjection;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.wpf.Diagnostics;
 

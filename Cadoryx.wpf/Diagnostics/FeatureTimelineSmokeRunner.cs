@@ -21,6 +21,7 @@ using MahApps.Metro.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.wpf.Diagnostics;
 

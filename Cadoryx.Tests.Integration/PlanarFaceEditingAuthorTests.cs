@@ -10,6 +10,7 @@ using Cadoryx.ViewModels.Toolboxes;
 using MessagePack;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

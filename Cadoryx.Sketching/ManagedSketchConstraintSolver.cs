@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using MathNet.Numerics.LinearAlgebra;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Sketching;
 

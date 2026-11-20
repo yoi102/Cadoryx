@@ -16,6 +16,8 @@ using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.wpf.Diagnostics;
 

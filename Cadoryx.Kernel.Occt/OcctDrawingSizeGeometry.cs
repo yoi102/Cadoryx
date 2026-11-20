@@ -3,6 +3,7 @@ using Cadoryx.Kernel.Abstractions;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Drawings;
+using Cadoryx.Db.Drawings;
 
 namespace Cadoryx.Kernel.Occt;
 

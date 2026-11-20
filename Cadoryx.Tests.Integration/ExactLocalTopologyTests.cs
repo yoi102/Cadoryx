@@ -9,8 +9,10 @@ using Cadoryx.ViewModels;
 using MessagePack;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
-using LocalFeatureOperation=Cadoryx.Db.LocalFeatureOperation;
+using LocalFeatureOperation=Cadoryx.Db.Features.LocalFeatureOperation;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Tests;
 

@@ -5,6 +5,8 @@ using Cadoryx.Lang.Strings;
 using Cadoryx.Kernel.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.ViewModels;
 

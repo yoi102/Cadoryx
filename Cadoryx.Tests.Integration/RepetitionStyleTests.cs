@@ -13,6 +13,9 @@ using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Tests;
 
@@ -236,7 +239,7 @@ public sealed class RepetitionStyleTests
         var explicitAuthor=await f.Kernel.ResolveDrawingTopologyAsync(f.Session.Snapshot,occurrence.Path,repeated.OutputBodyId,selected.FullTopologyIndex,selected.Fingerprint,f.Assets);
         await f.Session.ExecuteAsync(DrawingAnnotationCommands.PutDatum(sheet.Id,stopped with{Source=explicitAuthor},true));
         Assert.Null(f.Session.Snapshot.DrawingSheets[sheet.Id].DatumSymbols.Single().StaleReason);
-        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(edgeCopy.VerifiedSelection!,Cadoryx.Db.LocalFeatureOperation.Fillet,.1));
+        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(edgeCopy.VerifiedSelection!,Cadoryx.Db.Features.LocalFeatureOperation.Fillet,.1));
         var fillet=f.Session.Snapshot.Features.Values.Single(v=>v.Recipe is HistoryFilletRecipe);
         await f.Session.ExecuteAsync(TechnicalDrawingCommands.ReselectView(sheet.Id,view,null));
         var continued=f.Session.Snapshot.DrawingSheets[sheet.Id].DatumSymbols.Single();

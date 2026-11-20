@@ -16,7 +16,9 @@ using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
-using LocalFeatureOperation=Cadoryx.Db.LocalFeatureOperation;
+using LocalFeatureOperation=Cadoryx.Db.Features.LocalFeatureOperation;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.wpf.Diagnostics;
 

@@ -18,6 +18,8 @@ using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
 using Cadoryx.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.wpf.Diagnostics;
 

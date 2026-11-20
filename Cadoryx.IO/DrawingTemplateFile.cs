@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cadoryx.Db;
+using Cadoryx.Db.Drawings;
 
 namespace Cadoryx.IO;
 

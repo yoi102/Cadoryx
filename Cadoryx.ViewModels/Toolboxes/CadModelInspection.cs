@@ -4,6 +4,9 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Sketching;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

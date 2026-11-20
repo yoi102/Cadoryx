@@ -4,6 +4,8 @@ using Cadoryx.Db;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Strings=Cadoryx.Lang.Strings.Strings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.ViewModels;
 

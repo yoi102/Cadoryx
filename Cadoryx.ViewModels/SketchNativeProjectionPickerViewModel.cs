@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Strings=Cadoryx.Lang.Strings.Strings;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.ViewModels;
 

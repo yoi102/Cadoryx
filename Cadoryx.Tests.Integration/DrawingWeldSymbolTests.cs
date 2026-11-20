@@ -3,6 +3,8 @@ using Cadoryx.Db;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Xunit;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

@@ -7,6 +7,8 @@ using System.Text.Json.Serialization.Metadata;
 using Cadoryx.Db;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using static Cadoryx.ViewModels.Toolboxes.CadDatumAuthoring;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

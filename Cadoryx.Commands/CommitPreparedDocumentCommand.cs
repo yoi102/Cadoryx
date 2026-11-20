@@ -1,4 +1,5 @@
 using Cadoryx.Db;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Commands;
 

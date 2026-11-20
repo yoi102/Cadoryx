@@ -3,6 +3,9 @@ using Cadoryx.Db;
 using MessagePack;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.IO;
 

@@ -12,6 +12,8 @@ using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Tests;
 
@@ -115,7 +117,7 @@ public sealed class RepetitionHistoryTests
         Assert.Equal(0,excess.GetTopologySummary().UniqueCounts.SolidCount);Assert.Equal(0,missing.GetTopologySummary().UniqueCounts.SolidCount);
         Assert.Equal(ids.ToArray(),((RepetitionRecipe)first.Recipe).CopyIds.ToArray());
         var finalSelection=f.Pick(second,HistoryShapeKind.Edge);
-        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(finalSelection,Cadoryx.Db.LocalFeatureOperation.Fillet,.1));
+        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(finalSelection,Cadoryx.Db.Features.LocalFeatureOperation.Fillet,.1));
         var local=f.Session.Snapshot.Features.Values.Single(v=>v.Recipe is HistoryFilletRecipe);Assert.NotNull(local.TopologyHistory);
         Assert.True(local.Result.VolumeMm3<second.Result.VolumeMm3);
     }

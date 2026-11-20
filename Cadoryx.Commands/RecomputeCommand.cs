@@ -1,6 +1,9 @@
 using Cadoryx.Db;
 using Cadoryx.Lang.Strings;
 using System.Collections.Immutable;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Db.Sketches;
 namespace Cadoryx.Commands;
 
 /// <summary>Reevaluates the changed feature and its dependent closure into an isolated candidate.</summary>

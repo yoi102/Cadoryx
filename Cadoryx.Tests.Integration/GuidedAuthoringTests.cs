@@ -11,6 +11,10 @@ using MessagePack;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Tests;
 
@@ -317,7 +321,7 @@ public class GuidedAuthoringTests
                 }).Selection;
                 selection=new(session.Snapshot.Id,f.Id,f.Result.Revision,f.Result.AssetId,map.Fingerprint,picked.Index,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
             }
-            await session.ExecuteAsync(new ExactLocalFeatureCommand(selection,Cadoryx.Db.LocalFeatureOperation.Fillet,.1));
+            await session.ExecuteAsync(new ExactLocalFeatureCommand(selection,Cadoryx.Db.Features.LocalFeatureOperation.Fillet,.1));
             var successor=session.Snapshot.Features.Values.Single(g=>g.Id!=f.Id);Assert.Equal(f.Id,successor.Inputs.Single());Assert.NotNull(successor.TopologyBinding!.ExactEdge);
             Assert.False(successor.IsStale);Assert.True(successor.Result.VolumeMm3<f.Result.VolumeMm3);Assert.NotNull(successor.TopologyHistory);
             var path=files.PathFor("guided-local.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);

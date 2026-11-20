@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Sketching;
 using Xunit;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

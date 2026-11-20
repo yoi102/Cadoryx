@@ -1,5 +1,7 @@
 using Cadoryx.NativeOcct;
 using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel
@@ -33,7 +35,7 @@ public sealed partial class OcctGeometryKernel
             }
             return null;
         }
-        foreach(var node in nodes.Skip(1))if(node.Kind==Cadoryx.Db.SketchCurveExpressionKind.Offset)
+        foreach(var node in nodes.Skip(1))if(node.Kind==Cadoryx.Db.Sketches.SketchCurveExpressionKind.Offset)
             radius+=node.SignedOffset*orientation*(node.Basis!.Reversed?-1:1);
         if(radius<=0)throw new CadValidationException("A canonical guided circle has nonpositive radius.");
         double start=orientation*(expression.Reversed?expression.LastParameter:expression.FirstParameter)+phase;

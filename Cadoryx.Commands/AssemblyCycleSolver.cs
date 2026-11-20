@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using Cadoryx.Db;
 using Strings=Cadoryx.Lang.Strings.Strings;
+using Cadoryx.Db.Assemblies;
 
 namespace Cadoryx.Commands;
 

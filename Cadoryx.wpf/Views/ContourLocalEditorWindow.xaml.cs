@@ -5,6 +5,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf.Controls;
 using MahApps.Metro.Controls;
 using Strings=Cadoryx.Lang.Strings.Strings;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.wpf.Views;
 

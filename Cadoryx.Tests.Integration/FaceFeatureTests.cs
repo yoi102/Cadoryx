@@ -11,6 +11,9 @@ using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Tests;
 
@@ -182,7 +185,7 @@ public sealed class FaceFeatureTests
             });
             selected=new(f.Session.Snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
         }
-        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(selected,Cadoryx.Db.LocalFeatureOperation.Fillet,.1));
+        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(selected,Cadoryx.Db.Features.LocalFeatureOperation.Fillet,.1));
         var successor=f.Session.Snapshot.Features.Values.Single(p=>p.Recipe is HistoryFilletRecipe);Assert.False(successor.IsStale);Assert.Equal(feature.Id,successor.Inputs.Single());Assert.NotNull(successor.TopologyBinding!.ExactEdge);
         var before=f.Session.Snapshot;GeometryRecipe changed=draft?((DraftRecipe)recipe) with{Programs=((DraftRecipe)recipe).Programs.Select(p=>p with{Angle=p.Angle*1.1}).ToImmutableArray()}:((ShellRecipe)recipe) with{Thickness=.8};
         await f.Session.ExecuteAsync(new RecomputeCommand(feature.Id,changed));Assert.True(f.Session.Snapshot.Features[successor.Id].IsStale);Assert.Equal(successor.Result,f.Session.Snapshot.Features[successor.Id].Result);

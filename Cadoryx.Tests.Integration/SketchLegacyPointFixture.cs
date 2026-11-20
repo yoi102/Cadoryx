@@ -5,6 +5,7 @@ using System.IO.Compression;
 using Cadoryx.Db;
 using MessagePack;
 using Xunit;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Tests;
 

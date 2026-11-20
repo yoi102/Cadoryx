@@ -5,6 +5,8 @@ using System.Collections.Immutable;
 using Cadoryx.Kernel.Abstractions;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Kernel.Occt;
 

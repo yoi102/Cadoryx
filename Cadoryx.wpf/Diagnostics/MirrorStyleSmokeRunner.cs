@@ -9,6 +9,8 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.wpf.Diagnostics;
 

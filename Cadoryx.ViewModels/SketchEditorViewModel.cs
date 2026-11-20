@@ -10,6 +10,8 @@ using Strings = Cadoryx.Lang.Strings.Strings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cadoryx.Editor.Sketches;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.ViewModels;
 

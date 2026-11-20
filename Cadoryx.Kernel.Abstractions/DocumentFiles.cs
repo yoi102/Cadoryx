@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Drawings;
 
 namespace Cadoryx.Kernel.Abstractions;
 

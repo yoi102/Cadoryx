@@ -7,6 +7,7 @@ using Cadoryx.Commands;
 using Cadoryx.Editor;
 using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels.Services.Platform;
+using Cadoryx.Db.Assemblies;
 namespace Cadoryx.ViewModels.Toolboxes;
 public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
 {

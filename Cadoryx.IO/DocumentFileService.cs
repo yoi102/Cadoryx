@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Drawings;
 
 namespace Cadoryx.IO;
 

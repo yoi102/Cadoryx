@@ -14,6 +14,11 @@ using Cadoryx.ViewModels.Services.Platform.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cadoryx.Kernel.Abstractions.Drawings;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.ViewModels;
 

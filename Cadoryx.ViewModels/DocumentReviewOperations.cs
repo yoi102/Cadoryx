@@ -6,6 +6,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Rendering;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Cadoryx.Db.Assemblies;
 
 namespace Cadoryx.ViewModels;
 

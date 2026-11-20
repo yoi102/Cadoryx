@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Scalar=Cadoryx.Sketching.SketchContactDifferentials.Scalar;
 using Vector=Cadoryx.Sketching.SketchContactDifferentials.Vector;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Sketching;
 

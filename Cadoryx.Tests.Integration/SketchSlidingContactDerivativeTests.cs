@@ -5,6 +5,8 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Sketching;
 using Xunit;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Tests;
 

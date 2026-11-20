@@ -5,7 +5,8 @@ using Cadoryx.Db;
 using Cadoryx.IO;
 using MessagePack;
 using Xunit;
-using Operation=Cadoryx.Db.LocalFeatureOperation;
+using Operation=Cadoryx.Db.Features.LocalFeatureOperation;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

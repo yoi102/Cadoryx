@@ -3,6 +3,8 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Drawings;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Drawings;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

@@ -12,6 +12,7 @@ using MessagePack;
 using Xunit;
 using Xunit.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

@@ -5,6 +5,8 @@ using Cadoryx.Db;
 using Cadoryx.IO;
 using MessagePack;
 using Xunit;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

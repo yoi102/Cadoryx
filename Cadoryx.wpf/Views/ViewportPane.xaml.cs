@@ -18,6 +18,9 @@ using Cadoryx.wpf.Controls;
 using Cadoryx.ViewModels.Services.Platform.Settings;
 using AvalonDock.Mvvm;
 using AvalonDock.Core;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 namespace Cadoryx.wpf.Views;
 public partial class ViewportPane
 {

@@ -2,6 +2,7 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt.SurfaceProof;
+using Cadoryx.Db.Features;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

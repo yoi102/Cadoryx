@@ -7,6 +7,9 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Xunit;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Tests;
 
@@ -35,7 +38,7 @@ public sealed partial class PlanarFaceEditingTests
                 edgeTrace.Target.FullTopologyIndex,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
         await f.Kernel.ConfirmAsync(f.Session.Snapshot,selected,f.Assets);
         var before=f.Session.Snapshot;
-        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(selected,Cadoryx.Db.LocalFeatureOperation.Fillet,.1));
+        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(selected,Cadoryx.Db.Features.LocalFeatureOperation.Fillet,.1));
         var following=f.Session.Snapshot.Features.Values.Single(feature=>feature.Recipe is HistoryFilletRecipe);
         Assert.False(following.IsStale);Assert.Equal(healed.Id,following.Inputs.Single());
         var faceTrace=await f.Kernel.TraceExactAsync(f.Session.Snapshot,farFace,following.Id,f.Assets);

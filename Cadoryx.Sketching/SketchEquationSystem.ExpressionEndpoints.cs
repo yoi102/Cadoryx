@@ -2,6 +2,7 @@ using Cadoryx.Db;
 using Scalar=Cadoryx.Sketching.SketchContactDifferentials.Scalar;
 using Vector=Cadoryx.Sketching.SketchContactDifferentials.Vector;
 using Geometry=Cadoryx.Sketching.SketchContactDifferentials.Geometry;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Sketching;
 

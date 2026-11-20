@@ -6,6 +6,8 @@ using Cadoryx.Db;
 using Cadoryx.IO;
 using Microsoft.Win32;
 using Strings=Cadoryx.Lang.Strings.Strings;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.wpf.Views;
 

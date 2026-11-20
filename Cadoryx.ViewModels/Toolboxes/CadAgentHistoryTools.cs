@@ -4,6 +4,7 @@ using Cadoryx.CommandLine;
 using Cadoryx.Db;
 using Cadoryx.Editor;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

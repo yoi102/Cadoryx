@@ -1,5 +1,7 @@
 using Cadoryx.Db;
 using Cadoryx.Sketching;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Commands;
 

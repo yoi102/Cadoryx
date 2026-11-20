@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cadoryx.Db;
 using MessagePack;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.IO;
 

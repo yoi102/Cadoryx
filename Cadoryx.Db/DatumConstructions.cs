@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Db;
 

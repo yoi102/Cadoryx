@@ -1,4 +1,6 @@
 using Cadoryx.Db;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Commands;
 

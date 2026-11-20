@@ -1,5 +1,7 @@
 using Cadoryx.Db;
 using Strings = Cadoryx.Lang.Strings.Strings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Commands;
 

@@ -4,6 +4,8 @@ using Cadoryx.Db;
 using Cadoryx.IO;
 using MessagePack;
 using Xunit;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 namespace Cadoryx.Tests;
 public sealed class FiniteSurfaceFromStorageTests
 {

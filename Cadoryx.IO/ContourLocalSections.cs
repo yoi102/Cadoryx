@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using MessagePack;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.IO;
 

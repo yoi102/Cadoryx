@@ -224,7 +224,7 @@ internal static partial class CommandAndAgentSmokeRunner
             var datumCreated=await Run("DATUM "+System.Text.Json.JsonSerializer.Serialize(new
             {action="set_plane",partId=feature.PartId.ToString(),name="Terminal plane",author=new{kind="Offset",primary=new{kind="Basis",basis="XY"},value=2}}));
             using var datumParsed=System.Text.Json.JsonDocument.Parse(datumCreated);var datumId=datumParsed.RootElement.GetProperty("id").GetGuid();
-            var draft=new Cadoryx.Editor.Sketches.SketchDraft(Cadoryx.Db.CadSketch.Create(feature.PartId,"Terminal sketch",Cadoryx.Db.RigidTransform3d.Identity));draft.AddRectangle(new(0,0),new(4,3));
+            var draft=new Cadoryx.Editor.Sketches.SketchDraft(Cadoryx.Db.Sketches.CadSketch.Create(feature.PartId,"Terminal sketch",Cadoryx.Db.RigidTransform3d.Identity));draft.AddRectangle(new(0,0),new(4,3));
             await session.ExecuteAsync(new Cadoryx.Commands.UpsertSketchCommand(draft.Value,new Cadoryx.Sketching.ManagedSketchConstraintSolver()));
             var sketch=session.Snapshot.Sketches[draft.Value.Id];
             await Run($"DATUM BIND_SKETCH {sketch.Id} {sketch.Revision:D} {datumId:D} {session.Snapshot.Datums.Planes[datumId].Revision:D}");

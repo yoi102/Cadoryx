@@ -1,6 +1,7 @@
 using System.Buffers;
 using Cadoryx.Db;
 using MessagePack;
+using Cadoryx.Db.Drawings;
 
 namespace Cadoryx.IO;
 

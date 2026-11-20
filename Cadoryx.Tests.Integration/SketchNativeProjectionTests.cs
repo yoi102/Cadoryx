@@ -11,6 +11,8 @@ using MessagePack;
 using Xunit;
 using Cadoryx.Editor.Sketches;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Tests;
 

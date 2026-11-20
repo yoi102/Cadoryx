@@ -13,6 +13,8 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Strings=Cadoryx.Lang.Strings.Strings;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.wpf.Diagnostics;
 

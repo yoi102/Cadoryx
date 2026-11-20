@@ -9,6 +9,8 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using TopologySnapshot=global::Cadoryx.NativeOcct.TopologySnapshot;
 using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

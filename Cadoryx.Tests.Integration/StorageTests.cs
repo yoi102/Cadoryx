@@ -8,6 +8,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
 namespace Cadoryx.Tests;
 public sealed class StorageTests
 {

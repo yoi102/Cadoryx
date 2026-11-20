@@ -4,6 +4,8 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Sketching;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

@@ -1,6 +1,7 @@
 using Cadoryx.Db;
 using Cadoryx.Rendering.Occt;
 using Xunit;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 

@@ -10,6 +10,9 @@ using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Tests;
 
@@ -44,7 +47,7 @@ public sealed partial class PlanarFaceEditingTests
         await f.Session.ExecuteAsync(new SetFeatureSuppressionCommand(feature.Id,false));var restored=f.Session.Snapshot.Features[feature.Id];
         Assert.Equal(feature.Result.AssetId,restored.Result.AssetId);Assert.Equal(restored.Result,f.Session.Snapshot.Bodies.Values.Single().Geometry);feature=restored;
         var edge=f.SelectMany(s=>{var b=s.GetBoundingBox();return Math.Abs(b.Maximum.Z)<1e-5&&Math.Abs(b.Maximum.X)<1e-5&&b.SizeY>11.99;},feature,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Single();
-        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(edge,Cadoryx.Db.LocalFeatureOperation.Fillet,.1));var following=f.Session.Snapshot.Features.Values.Single(p=>p.Recipe is HistoryFilletRecipe);
+        await f.Session.ExecuteAsync(new ExactLocalFeatureCommand(edge,Cadoryx.Db.Features.LocalFeatureOperation.Fillet,.1));var following=f.Session.Snapshot.Features.Values.Single(p=>p.Recipe is HistoryFilletRecipe);
         Assert.False(following.IsStale);Assert.Equal(feature.Id,following.Inputs.Single());f.Session.Snapshot.Validate();
         if(!removal)
         {

@@ -17,6 +17,7 @@ using Cadoryx.Rendering;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Settings;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.ViewModels;
 
@@ -341,7 +342,7 @@ public partial class MainWindowViewModel : ObservableObject
         var link=doc.Session.Snapshot.Datums.WorkPlane;
         var datum=link is {} w?doc.Session.Snapshot.Datums.Planes[w.Datum]:null;
         if(datum is not null)part=datum.PartId;
-        var sketch=Cadoryx.Db.CadSketch.Create(part,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),
+        var sketch=Cadoryx.Db.Sketches.CadSketch.Create(part,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),
             datum?.Frame??new Cadoryx.Db.RigidTransform3d(workPlane.Origin,workPlane.Rotation));
         await RunAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum?.Id);await sketchEditor.ShowAsync(editor);});
     }

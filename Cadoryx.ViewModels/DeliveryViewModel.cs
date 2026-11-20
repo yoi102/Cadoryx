@@ -2,6 +2,7 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Lang.Strings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Cadoryx.Db.Assemblies;
 
 namespace Cadoryx.ViewModels;
 

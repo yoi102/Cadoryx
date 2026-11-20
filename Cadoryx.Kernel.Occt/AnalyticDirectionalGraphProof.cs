@@ -1,5 +1,6 @@
 using System.Numerics;
 using Cadoryx.Db;
+using Cadoryx.Db.Features;
 
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
 

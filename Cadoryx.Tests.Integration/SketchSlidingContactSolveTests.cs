@@ -5,6 +5,7 @@ using Cadoryx.Db;
 using Cadoryx.Sketching;
 using MathNet.Numerics.LinearAlgebra;
 using Xunit;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Tests;
 

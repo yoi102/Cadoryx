@@ -5,6 +5,8 @@ using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Drawings;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Kernel.Occt;
 

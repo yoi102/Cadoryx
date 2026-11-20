@@ -11,6 +11,9 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.wpf.Diagnostics;
 

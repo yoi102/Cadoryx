@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.Kernel.Abstractions.Topology;
 

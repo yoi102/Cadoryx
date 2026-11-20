@@ -23,12 +23,12 @@ public partial class LocalFeatureWindow:MetroWindow
         Host.Viewport.LocalTopologySelected+=OnLocalPick;
         Refresh();Host.Viewport.FitAll();
     }
-    private void OnPick(object? sender,(Cadoryx.Db.BoxBoundary First,Cadoryx.Db.BoxBoundary? Second)? value)
+    private void OnPick(object? sender,(Cadoryx.Db.History.BoxBoundary First,Cadoryx.Db.History.BoxBoundary? Second)? value)
     {if(Editor.HasCandidate)return;if(value is {} selected)Editor.Pick(selected.First,selected.Second);else Editor.RejectPick(Strings.AmbiguousSelection);}
     private void OnLocalPick(object? sender,Cadoryx.Rendering.Occt.LocalTopologyPick value)
     {
         if(Editor.HasCandidate)return;
-        if(Editor.SelectionKind==Cadoryx.Db.TopologyKind.Face&&Editor.IsChamfer)
+        if(Editor.SelectionKind==Cadoryx.Db.History.TopologyKind.Face&&Editor.IsChamfer)
         {
             if(value.Exact is {} face)Editor.PickExact(face);else Editor.RejectPick(Strings.AmbiguousSelection);
         }
@@ -48,7 +48,7 @@ public partial class LocalFeatureWindow:MetroWindow
         else viewport.ClearExactSelectionSource();
         viewport.SetBoxSelection(Editor.HasCandidate?null:Editor.Box,Editor.HasCandidate?null:Editor.SelectionKind);
         viewport.HighlightBoxSelections(Editor.HasCandidate?[]:Editor.HighlightEdges());
-        if(!Editor.HasCandidate)viewport.HighlightExactSelections(new[]{Editor.ExactEdge,Editor.SupportFace}.OfType<Cadoryx.Db.ExactTopologySelection>());
+        if(!Editor.HasCandidate)viewport.HighlightExactSelections(new[]{Editor.ExactEdge,Editor.SupportFace}.OfType<Cadoryx.Db.History.ExactTopologySelection>());
     }
     private void OnFit(object sender,RoutedEventArgs e)=>Host.Viewport?.FitAll();
     private void OnClose(object? sender,EventArgs e)=>Close();

@@ -1,5 +1,6 @@
 using Cadoryx.Db;
 using Cadoryx.Rendering;
+using Cadoryx.Db.Assemblies;
 
 namespace Cadoryx.Rendering.Occt;
 

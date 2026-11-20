@@ -9,8 +9,10 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using MessagePack;
 using Xunit;
-using AuthorKind=Cadoryx.Db.SketchCurveExpressionKind;
+using AuthorKind=Cadoryx.Db.Sketches.SketchCurveExpressionKind;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 
 namespace Cadoryx.Tests;
 

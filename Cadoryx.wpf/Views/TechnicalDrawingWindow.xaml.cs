@@ -11,6 +11,10 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf.Controls;
 using Microsoft.Win32;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 
 namespace Cadoryx.wpf.Views;
 
