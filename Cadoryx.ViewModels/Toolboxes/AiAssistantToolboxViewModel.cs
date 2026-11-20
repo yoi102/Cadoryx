@@ -25,6 +25,9 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     private CadDocumentViewModel? document;
     private CadWorkspaceAuthoring? workspace;
     internal void BindWorkspace(CadWorkspaceAuthoring value) => workspace = value;
+    /// <summary>The assistant's CAD tools for an external (MCP) agent: they follow the workspace's active document.</summary>
+    internal CadAgentToolset CreateExternalToolset() =>
+        new(commands, null, workspace ?? throw new InvalidOperationException("Workspace tools are not initialized."));
     private CancellationTokenSource? running;
     private Task resetTask = Task.CompletedTask;
     private CancellationTokenSource? modelsCancellation;

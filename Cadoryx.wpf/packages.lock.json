@@ -311,6 +311,12 @@
           "Antelcat.I18N.SourceGenerators": "[2.0.0-preview-2, )"
         }
       },
+      "cadoryx.mcp": {
+        "type": "Project",
+        "dependencies": {
+          "Cadoryx.Agent": "[1.0.0, )"
+        }
+      },
       "cadoryx.nativeocct": {
         "type": "Project",
         "dependencies": {

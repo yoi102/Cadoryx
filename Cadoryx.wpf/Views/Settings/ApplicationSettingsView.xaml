@@ -68,6 +68,31 @@
                                           SelectedItem="{Binding SelectedNotificationAnchor}"
                                           DisplayMemberPath="DisplayName" Width="260" HorizontalAlignment="Left"
                                           Margin="0,4,0,14" AutomationProperties.AutomationId="NotificationAnchor" />
+                                <CheckBox Content="{Binding EnableMcpServerLabel}"
+                                          IsChecked="{Binding EnableMcpServer}"
+                                          AutomationProperties.AutomationId="EnableMcpServer"
+                                          Margin="0,4,0,6" />
+                                <TextBlock Text="{Binding McpServerHint}" Opacity="0.75" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                <StackPanel IsEnabled="{Binding EnableMcpServer}" Margin="0,0,0,14">
+                                    <TextBlock Text="stdio" Opacity="0.75" FontWeight="SemiBold" />
+                                    <TextBox Text="{Binding McpStdioRegisterCommand, Mode=OneWay}" IsReadOnly="True"
+                                             FontFamily="Consolas" TextWrapping="Wrap" Margin="0,2,0,10"
+                                             AutomationProperties.AutomationId="McpStdioRegisterCommand" />
+                                    <CheckBox Content="{Binding EnableMcpHttpLabel}" IsChecked="{Binding EnableMcpHttp}"
+                                              AutomationProperties.AutomationId="EnableMcpHttp" Margin="0,0,0,6" />
+                                    <StackPanel IsEnabled="{Binding EnableMcpHttp}">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <TextBlock Text="{Binding McpHttpPortLabel}" VerticalAlignment="Center" Opacity="0.75" Margin="0,0,8,0" />
+                                            <mah:NumericUpDown Value="{Binding McpHttpPort}" Minimum="1024" Maximum="65535" Interval="1"
+                                                               StringFormat="0" Width="110" AutomationProperties.AutomationId="McpHttpPort" />
+                                            <Button Content="{Binding RegenerateMcpTokenLabel}" Command="{Binding RegenerateMcpTokenCommand}"
+                                                    Margin="12,0,0,0" AutomationProperties.AutomationId="RegenerateMcpToken" />
+                                        </StackPanel>
+                                        <TextBox Text="{Binding McpHttpRegisterCommand, Mode=OneWay}" IsReadOnly="True"
+                                                 FontFamily="Consolas" TextWrapping="Wrap"
+                                                 AutomationProperties.AutomationId="McpHttpRegisterCommand" />
+                                    </StackPanel>
+                                </StackPanel>
                                 <TextBlock Text="{I18N {x:Static r:LangKeys.SettingsSavedHint}}"
                                            Opacity="0.6"
                                            TextWrapping="Wrap" />

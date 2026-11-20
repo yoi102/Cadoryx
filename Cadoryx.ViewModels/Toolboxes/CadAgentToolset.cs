@@ -46,6 +46,8 @@ internal sealed class CadAgentToolset : IAgentToolset
     }
 
     public IReadOnlyList<AiToolDefinition> ToolDefinitions => Definitions;
+    /// <summary>Every tool, the optional material tool included: MCP clients choose tools themselves.</summary>
+    internal static IReadOnlyList<AiToolDefinition> AllDefinitions { get; } = [.. Definitions, MaterialDefinition];
     public IReadOnlyList<AiToolDefinition> SelectTools(string prompt, bool aggressive = false) =>
         (Priority(MaterialDefinition.Name, prompt) == 0 ? Definitions.Append(MaterialDefinition) : Definitions)
         .OrderBy(tool => Priority(tool.Name, prompt))

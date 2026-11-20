@@ -3650,4 +3650,21 @@
   <data name="ReviewNoDocument" xml:space="preserve">
     <value>Open or create a document to use the review tools.</value>
   </data>
+
+  <data name="EnableMcpServer" xml:space="preserve">
+    <value>Let external AI agents operate Cadoryx through MCP</value>
+  </data>
+  <data name="McpServerHint" xml:space="preserve">
+    <value>Agents such as Claude Code, Claude Desktop or Codex then work on the documents open in this window, and every edit can be undone here. Only your Windows account can connect; nothing listens on the network. Register the server with your agent once, for example:</value>
+  </data>
+
+  <data name="EnableMcpHttp" xml:space="preserve">
+    <value>Also serve MCP over HTTP on this computer (127.0.0.1, access token required)</value>
+  </data>
+  <data name="McpHttpPort" xml:space="preserve">
+    <value>HTTP port</value>
+  </data>
+  <data name="RegenerateMcpToken" xml:space="preserve">
+    <value>New access token</value>
+  </data>
 </root>

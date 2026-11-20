@@ -29,6 +29,7 @@
     <Project Path="Cadoryx.AI.LmStudio/Cadoryx.AI.LmStudio.csproj" />
     <Project Path="Cadoryx.Agent/Cadoryx.Agent.csproj" />
     <Project Path="Cadoryx.Agent.Codex/Cadoryx.Agent.Codex.csproj" />
+    <Project Path="Cadoryx.Mcp/Cadoryx.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <File Path="Cadoryx.Tests.Shared/Cadoryx.Tests.Shared.props" />

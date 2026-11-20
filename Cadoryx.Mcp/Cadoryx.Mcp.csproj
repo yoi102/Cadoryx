@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- MCP stdio server for agents (Claude Code, Claude Desktop, Codex ...): forwards JSON-RPC lines to the running Cadoryx window. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Cadoryx.Mcp</AssemblyName>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Cadoryx.Agent\Cadoryx.Agent.csproj" />
+  </ItemGroup>
+</Project>

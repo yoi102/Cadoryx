@@ -31,6 +31,40 @@ public sealed class NotificationSettingsTests
         vm.ResetToDefaults();Assert.True(vm.TryApply());
         Assert.Equal(CadNotificationAnchor.ApplicationWindow,store.Load().General.NotificationAnchor);
     }
+    [Fact]
+    public void McpServiceIsOnByDefaultAndTheChoiceIsSavedCopiedAndReset()
+    {
+        var legacy=JsonSerializer.Deserialize<CadoryxApplicationSettings>("{\"General\":{\"CultureLcid\":2052}}")!;
+        legacy.Normalize();Assert.True(legacy.General.EnableMcpServer);
+        var store=new TestStore();CadoryxApplicationSettings? applied=null;
+        var vm=new ApplicationSettingsViewModel(CadoryxApplicationSettings.CreateDefault(),store,value=>applied=value);
+        Assert.True(vm.General.EnableMcpServer);
+        Assert.EndsWith("Cadoryx.Mcp.exe\"",vm.General.McpStdioRegisterCommand);Assert.StartsWith("claude mcp add cadoryx -- \"",vm.General.McpStdioRegisterCommand);
+        vm.General.EnableMcpServer=false;Assert.True(vm.TryApply());
+        Assert.False(applied!.General.EnableMcpServer);Assert.False(store.Load().Clone().General.EnableMcpServer);
+        vm.ResetToDefaults();Assert.True(vm.TryApply());Assert.True(store.Load().General.EnableMcpServer);
+    }
+    [Fact]
+    public void McpHttpTokenIsGeneratedKeptAcrossSavesAndResetsAndOnlyReplacedOnRequest()
+    {
+        var legacy=JsonSerializer.Deserialize<CadoryxApplicationSettings>("{\"General\":{\"McpHttpPort\":80}}")!;
+        legacy.Normalize();
+        Assert.True(legacy.General.EnableMcpHttp);Assert.Equal(CadoryxGeneralSettings.DefaultMcpHttpPort,legacy.General.McpHttpPort);
+        Assert.True(legacy.General.McpHttpToken.Length>=32);
+        var store=new TestStore();
+        var vm=new ApplicationSettingsViewModel(legacy,store,_=>{});
+        var token=vm.General.McpHttpToken;
+        Assert.Equal(legacy.General.McpHttpToken,token);
+        Assert.Contains($"http://127.0.0.1:{CadoryxGeneralSettings.DefaultMcpHttpPort}/mcp",vm.General.McpHttpRegisterCommand);
+        Assert.Contains("Bearer "+token,vm.General.McpHttpRegisterCommand);
+        vm.General.McpHttpPort=41000;Assert.True(vm.TryApply());
+        Assert.Equal(41000,store.Load().Clone().General.McpHttpPort);Assert.Equal(token,store.Load().Clone().General.McpHttpToken);
+        vm.ResetToDefaults();Assert.True(vm.TryApply());
+        Assert.Equal(token,store.Load().Clone().General.McpHttpToken);Assert.Equal(CadoryxGeneralSettings.DefaultMcpHttpPort,store.Load().Clone().General.McpHttpPort);
+        vm.General.RegenerateMcpTokenCommand.Execute(null);Assert.NotEqual(token,vm.General.McpHttpToken);
+        Assert.True(vm.TryApply());Assert.Equal(vm.General.McpHttpToken,store.Load().Clone().General.McpHttpToken);
+        vm.General.McpHttpPort=80;Assert.False(vm.TryApply());
+    }
     private sealed class TestStore:IApplicationSettingsStore
     {
         private string json="{}";

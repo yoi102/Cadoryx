@@ -701,6 +701,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         _applicationSettings.CopyFrom(settings);
         ApplySettingsToServices(_applicationSettings);
+        UpdateMcpService();
         CurrentCultureLCID = _applicationSettings.General.CultureLcid;
         OnPropertyChanged(nameof(HistoryQueryTitle));
         IsDarkTheme = _applicationSettings.General.IsDarkTheme;

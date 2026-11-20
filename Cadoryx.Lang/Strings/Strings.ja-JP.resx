@@ -3628,4 +3628,21 @@
   <data name="ReviewNoDocument" xml:space="preserve">
     <value>ドキュメントを開くか新規作成すると、レビュー ツールを使用できます。</value>
   </data>
+
+  <data name="EnableMcpServer" xml:space="preserve">
+    <value>外部 AI エージェントに MCP 経由で Cadoryx を操作させる</value>
+  </data>
+  <data name="McpServerHint" xml:space="preserve">
+    <value>Claude Code、Claude Desktop、Codex などのエージェントが、このウィンドウで開いているドキュメントを直接操作します。変更はすべてここで元に戻せます。接続できるのはあなたの Windows アカウントだけで、ネットワークでは待ち受けません。エージェントに一度登録してください。例：</value>
+  </data>
+
+  <data name="EnableMcpHttp" xml:space="preserve">
+    <value>このコンピューターで HTTP 経由の MCP も提供する（127.0.0.1、アクセストークン必須）</value>
+  </data>
+  <data name="McpHttpPort" xml:space="preserve">
+    <value>HTTP ポート</value>
+  </data>
+  <data name="RegenerateMcpToken" xml:space="preserve">
+    <value>アクセストークンを再生成</value>
+  </data>
 </root>

@@ -32,6 +32,8 @@
     <ProjectReference Include="..\Cadoryx.wpf.Controls\Cadoryx.wpf.Controls.csproj" />
     <ProjectReference Include="..\Cadoryx.IO\Cadoryx.IO.csproj" />
     <ProjectReference Include="..\Cadoryx.Rendering.Occt\Cadoryx.Rendering.Occt.csproj" />
+    <!-- Ships Cadoryx.Mcp.exe, the MCP stdio server external agents start, next to Cadoryx.wpf.exe. -->
+    <ProjectReference Include="..\Cadoryx.Mcp\Cadoryx.Mcp.csproj" />
   </ItemGroup>
 
   <ItemGroup>

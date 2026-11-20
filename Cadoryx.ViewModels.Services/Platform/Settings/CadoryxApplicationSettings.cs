@@ -44,7 +44,11 @@ public sealed class CadoryxApplicationSettings
             CultureLcid = source.General.CultureLcid,
             PrimaryColor = source.General.PrimaryColor,
             SecondaryColor = source.General.SecondaryColor,
-            NotificationAnchor = source.General.NotificationAnchor
+            NotificationAnchor = source.General.NotificationAnchor,
+            EnableMcpServer = source.General.EnableMcpServer,
+            EnableMcpHttp = source.General.EnableMcpHttp,
+            McpHttpPort = source.General.McpHttpPort,
+            McpHttpToken = source.General.McpHttpToken
         };
         Viewport = new CadoryxViewportSettings
         {
@@ -75,12 +79,28 @@ public sealed class CadoryxGeneralSettings
     public int CultureLcid { get; set; } = 1033;
     public uint PrimaryColor { get; set; } = 0xFF3F51B5;
     public uint SecondaryColor { get; set; } = 0xFF03A9F4;
+    /// <summary>Lets external AI agents operate the open documents through the Cadoryx MCP server (current Windows user only).</summary>
+    public bool EnableMcpServer { get; set; } = true;
+    public const int DefaultMcpHttpPort = 39127;
+    /// <summary>Also serve MCP over Streamable HTTP on 127.0.0.1 (bearer token required); the stdio bridge works either way.</summary>
+    public bool EnableMcpHttp { get; set; } = true;
+    public int McpHttpPort { get; set; } = DefaultMcpHttpPort;
+    /// <summary>Bearer token HTTP clients must send; generated on first use, regenerated only on request.</summary>
+    public string McpHttpToken { get; set; } = "";
+
+    public static string NewMcpToken() =>
+        Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
     internal void Normalize()
     {
         if (!Enum.IsDefined(NotificationAnchor))NotificationAnchor=CadNotificationAnchor.ApplicationWindow;
         if (CultureLcid is not (1033 or 1041 or 2052))
             CultureLcid = 1033;
+        if (McpHttpPort is < 1024 or > 65535)
+            McpHttpPort = DefaultMcpHttpPort;
+        McpHttpToken = McpHttpToken?.Trim() ?? "";
+        if (McpHttpToken.Length < 16)
+            McpHttpToken = NewMcpToken();
 
         PrimaryColor = NormalizeColor(PrimaryColor, 0xFF3F51B5);
         SecondaryColor = NormalizeColor(SecondaryColor, 0xFF03A9F4);

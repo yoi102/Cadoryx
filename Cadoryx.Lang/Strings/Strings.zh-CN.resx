@@ -3628,4 +3628,21 @@
   <data name="ReviewNoDocument" xml:space="preserve">
     <value>打开或新建文档后即可使用审阅工具。</value>
   </data>
+
+  <data name="EnableMcpServer" xml:space="preserve">
+    <value>允许外部 AI 代理通过 MCP 操作 Cadoryx</value>
+  </data>
+  <data name="McpServerHint" xml:space="preserve">
+    <value>Claude Code、Claude Desktop、Codex 等代理会直接操作本窗口中打开的文档，每次修改都可在这里撤销。只有你的 Windows 账户能连接，不监听任何网络端口。在代理里注册一次即可，例如：</value>
+  </data>
+
+  <data name="EnableMcpHttp" xml:space="preserve">
+    <value>同时在本机提供 HTTP 方式的 MCP（127.0.0.1，需要访问令牌）</value>
+  </data>
+  <data name="McpHttpPort" xml:space="preserve">
+    <value>HTTP 端口</value>
+  </data>
+  <data name="RegenerateMcpToken" xml:space="preserve">
+    <value>重新生成访问令牌</value>
+  </data>
 </root>

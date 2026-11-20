@@ -1,6 +1,7 @@
 using Cadoryx.ViewModels.Services.Platform.Settings;
 using Cadoryx.Lang.Strings;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Cadoryx.ViewModels.Settings;
 
@@ -113,10 +114,30 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
     [ObservableProperty] public partial uint PrimaryColor { get; set; } = 0xFF3F51B5;
     [ObservableProperty] public partial uint SecondaryColor { get; set; } = 0xFF03A9F4;
     [ObservableProperty] public partial ApplicationCultureOption? SelectedCulture { get; set; }
+    [ObservableProperty] public partial bool EnableMcpServer { get; set; }
+    public string EnableMcpServerLabel => Strings.ResourceManager.GetString("EnableMcpServer", Strings.Culture) ?? "Let external AI agents operate Cadoryx through MCP";
+    public string McpServerHint => Strings.ResourceManager.GetString("McpServerHint", Strings.Culture) ?? "";
+    /// <summary>Registers this installation's stdio server (Cadoryx.Mcp.exe) with Claude Code.</summary>
+    public string McpStdioRegisterCommand => $"claude mcp add cadoryx -- \"{Path.Combine(AppContext.BaseDirectory, "Cadoryx.Mcp.exe")}\"";
+    [ObservableProperty] public partial bool EnableMcpHttp { get; set; }
+    [ObservableProperty] public partial double McpHttpPort { get; set; } = CadoryxGeneralSettings.DefaultMcpHttpPort;
+    [ObservableProperty] public partial string McpHttpToken { get; set; } = "";
+    public string EnableMcpHttpLabel => Strings.ResourceManager.GetString("EnableMcpHttp", Strings.Culture) ?? "Also serve MCP over HTTP on this computer (127.0.0.1)";
+    public string McpHttpPortLabel => Strings.ResourceManager.GetString("McpHttpPort", Strings.Culture) ?? "HTTP port";
+    public string RegenerateMcpTokenLabel => Strings.ResourceManager.GetString("RegenerateMcpToken", Strings.Culture) ?? "New access token";
+    public string McpHttpUrl => $"http://127.0.0.1:{(int)McpHttpPort}/mcp";
+    /// <summary>Registers the HTTP endpoint with Claude Code, access token included.</summary>
+    public string McpHttpRegisterCommand =>
+        $"claude mcp add --transport http cadoryx-http {McpHttpUrl} --header \"Authorization: Bearer {McpHttpToken}\"";
+    partial void OnMcpHttpPortChanged(double value) { OnPropertyChanged(nameof(McpHttpUrl)); OnPropertyChanged(nameof(McpHttpRegisterCommand)); }
+    partial void OnMcpHttpTokenChanged(string value) => OnPropertyChanged(nameof(McpHttpRegisterCommand));
+    /// <summary>Replaces the HTTP access token; clients registered with the old one must be registered again.</summary>
+    [RelayCommand] private void RegenerateMcpToken() => McpHttpToken = CadoryxGeneralSettings.NewMcpToken();
 
     internal override bool TryApplyTo(CadoryxApplicationSettings settings)
     {
-        if (SelectedCulture is null || SelectedNotificationAnchor is null)
+        if (SelectedCulture is null || SelectedNotificationAnchor is null ||
+            !double.IsFinite(McpHttpPort) || McpHttpPort != Math.Floor(McpHttpPort) || McpHttpPort is < 1024 or > 65535)
             return false;
 
         settings.General.IsDarkTheme = IsDarkTheme;
@@ -124,14 +145,23 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
         settings.General.PrimaryColor = PrimaryColor;
         settings.General.SecondaryColor = SecondaryColor;
         settings.General.NotificationAnchor = SelectedNotificationAnchor.Anchor;
+        settings.General.EnableMcpServer = EnableMcpServer;
+        settings.General.EnableMcpHttp = EnableMcpHttp;
+        settings.General.McpHttpPort = (int)McpHttpPort;
+        settings.General.McpHttpToken = McpHttpToken;
         return true;
     }
 
-    internal override void ResetToDefaults() => Load(new CadoryxGeneralSettings());
+    // Resetting keeps the access token: registered clients would otherwise stop working without a word.
+    internal override void ResetToDefaults() => Load(new CadoryxGeneralSettings { McpHttpToken = McpHttpToken });
 
     private void Load(CadoryxGeneralSettings settings)
     {
         IsDarkTheme = settings.IsDarkTheme;
+        EnableMcpServer = settings.EnableMcpServer;
+        EnableMcpHttp = settings.EnableMcpHttp;
+        McpHttpPort = settings.McpHttpPort;
+        McpHttpToken = string.IsNullOrWhiteSpace(settings.McpHttpToken) ? CadoryxGeneralSettings.NewMcpToken() : settings.McpHttpToken;
         PrimaryColor = settings.PrimaryColor;
         SecondaryColor = settings.SecondaryColor;
         SelectedNotificationAnchor=NotificationAnchorOptions.FirstOrDefault(o=>o.Anchor==settings.NotificationAnchor)??NotificationAnchorOptions[0];

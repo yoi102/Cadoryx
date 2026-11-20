@@ -76,6 +76,19 @@ B17 的 `join` 精确接受 `Miter`、`Round`、`Bevel`，省略时沿用 `Miter
 
 每个结构化编辑都必须带最近一次查询返回的 `documentId` 和 `stateId`；文档切换或状态变化后拒绝旧请求，须重新查询。形体尺寸限定为正数且不超过 1,000,000 mm，位移绝对值不超过 1,000,000 mm；零件、图层和材料交由会话命令校验，不允许猜测目标零件。实例路径必须与当前文档中的完整路径一致。草图编辑还校验修订。编辑均通过文档会话提交，有撤销记录；内核、求解、投影或验证失败不会发布半成品。`cad_command` 在有活动文档时同样要求当前 `documentId/stateId`，在会话锁内复验；HISTORY 字符串入口要求使用带实际预览游标的 `cad_history`。终端上下文自动捕获身份及取消令牌。`cad_datum.inspect_sources` 已开放原始 BRep 全 map 分页、精确面／边身份及解析几何读取，并可显式创建解析关联基准；不允许按几何相似或虚构缓存猜测重绑。[F5e通用建模](F5_COMMON_MODEL_TOOLS.md)已提供十三类作者契约（新增整体实体偏移）、完整曲线／孔岛及精确面重选／解除，170专项、1910全量、同冻结十窗口及实际终端通过；`cad_drawing` 已接入六类视图、四类解析尺寸、制造标注/孔表/图框/模板和刷新；查询提供可复用编辑作者，附着变更必须明确重选，PDF/模板输出由 `cad_file` 执行。`SELECT` 只有实体实例名称唯一时才会改变选择。关闭“允许 CAD 工具”后只进行普通对话。Codex app-server 线程使用只读沙盒，CAD 修改通过受限工具和文档会话。AI 回复本身不构成建模成功证据，以工具返回和文档实际状态为准。
 
+## MCP 服务（外部代理）
+
+2026-11-21 新增（[验收计划 3a 节](AF_ACCEPTANCE_V2.md)记录的冻结后例外）。Claude Code、Claude Desktop、Codex 等支持 MCP 的外部代理可以操作**正在运行的 Cadoryx 窗口里打开的文档**，与内置 AI 助手使用同一套 `cad_*` 工具（上面十二个加 `cad_material`）和同样的 `documentId/stateId` 校验；修改都进文档历史，可在窗口里撤销，视口实时显示。
+
+- **两种传输**：
+  - **stdio**：`Cadoryx.Mcp.exe`（随主程序输出）是标准 MCP stdio 服务器，只负责把每行 JSON-RPC 转发到 Cadoryx 窗口开的命名管道 `Cadoryx.Mcp.<域>.<用户名>`（`McpPipeHost.cs`）。
+  - **Streamable HTTP**：窗口直接在 `http://127.0.0.1:<端口>/mcp` 提供服务（`McpHttpHost.cs`，默认端口 39127）。POST 一条 JSON-RPC 消息或批量，返回 `application/json`；只有通知时返回 202；服务端不开推送流，GET 为 405，DELETE 为 200。自带最小 HTTP/1.1 实现，不需要管理员权限注册 URL，也不引入 ASP.NET Core。
+  - 协议处理两者共用 `Cadoryx.Agent/Mcp/McpToolServer.cs`（initialize、ping、tools/list、tools/call、notifications/cancelled；协议版本 2025-06-18／2025-03-26／2024-11-05），主窗口接线在 `Cadoryx.ViewModels/MainWindowMcp.cs`。工具调用回到 UI 线程执行。
+- **安全**：管道为 `CurrentUserOnly`，只有当前 Windows 账户能连接，桥接端也校验服务端属于当前用户。HTTP 只绑定回环地址，每个请求都要 `Authorization: Bearer <令牌>`（256 位随机，首次自动生成并保存在用户设置里，可在设置页重新生成），浏览器 `Origin` 不是本机时返回 403（防 DNS 重绑定），`MCP-Protocol-Version` 不支持时返回 400。“应用设置 > 常规”可整体关闭 MCP，也可单独关闭 HTTP（默认都开启）；端口被占用时在消息面板提示。同一用户只有第一个 Cadoryx 窗口提供 stdio 服务。冒烟、基准等诊断启动参数不启动服务。
+- **注册**：设置页显示本机的两条注册命令，例如 `claude mcp add cadoryx -- "<安装目录>\Cadoryx.Mcp.exe"`（stdio）和 `claude mcp add --transport http cadoryx-http http://127.0.0.1:39127/mcp --header "Authorization: Bearer <令牌>"`（HTTP）。其他客户端按各自格式配置 stdio 命令或 HTTP 地址加请求头。
+- **结果**：工具回执原样作为文本内容返回；回执 `success:false` 或工具抛异常时标记 `isError`。Cadoryx 未运行或服务关闭时，桥接对每个请求返回 `-32000` 错误而不退出，下一次请求自动重连；窗口在调用中途关闭时，未答复的请求也返回错误。
+- **验证**：`Cadoryx.Tests.Unit/Agents/McpToolServerTests.cs` 覆盖协议（版本协商、工具列表、回执与 `isError`、JSON-RPC 错误码、批量、取消）、管道（第二个服务拿不到同名管道）、HTTP（401/403/400/404/405、202 通知、保持连接、端口占用）以及启动真实 `Cadoryx.Mcp.exe` 的两种场景（Cadoryx 未运行时报错、启动后自动连上；窗口中途关闭时未答复请求报错）；`Cadoryx.Tests.Integration/Agents/CadMcpServerTests.cs` 经协议和 HTTP 在真实文档会话里建模、拒绝过期 stateId、撤销。2026-11-21 Unit 952/952、UI 71/71 及该集成用例通过。未在实际窗口里接 Claude Code 等真实客户端。
+
 ## 验证与剩余边界
 
 `Cadoryx.Tests.Integration/Commands/CommandLineTests.cs` 覆盖语法拒绝、活动文档路由与输出；`AiAssistantTests.cs` 覆盖设置与取消、工具调用轮次、Toolbox 附件到请求对象、LM Studio HTTP 请求中的文本/图片附件和工具 schema。`CadAgentDocumentToolTests.cs` 使用真实文档会话覆盖草图创建/改名、固定装配关系、状态过期拒绝、工程图图纸/投影视图及撤销。2026-09-28 的 `scripts/verify.ps1 -PublishSmoke` 通过锁定还原、Release 零警告构建、592/592 自动测试、CLI 与发布版桌面冒烟，证据 `artifacts/smoke-20260928-003717`，绑定日志为空；桌面冒烟未直接操控外部服务或文件对话框。

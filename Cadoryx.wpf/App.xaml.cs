@@ -167,7 +167,13 @@ public partial class App : Application
             _=Diagnostics.DrawingPlanarSizeSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
         else if(e.Args.Length>=2&&e.Args[0] is "--recovery-seed" or "--recovery-verify")
             _=Diagnostics.RecoverySmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[0],e.Args[1]);
-        else _=((MainWindowViewModel)mainWindow.DataContext).CheckForRecoveryAsync();
+        else
+        {
+            var main=(MainWindowViewModel)mainWindow.DataContext;
+            // Diagnostic runs above leave it off, so they never take the pipe from a Cadoryx the user has open.
+            main.StartMcpService();
+            _=main.CheckForRecoveryAsync();
+        }
     }
     internal async Task StopRecoveryAsync()
     {
@@ -176,6 +182,8 @@ public partial class App : Application
     }
     protected override void OnExit(ExitEventArgs e)
     {
+        // Close the MCP pipe first so agents get a clean disconnect instead of a dead window.
+        if(MainWindow?.DataContext is MainWindowViewModel main)main.StopMcpServiceAsync().Wait(TimeSpan.FromSeconds(2));
         (_serviceProvider.GetService<ICodexAgentClient>() as IDisposable)?.Dispose();
         (_serviceProvider.GetService<HttpClient>())?.Dispose();
         _serviceProvider.GetRequiredService<Services.Toasts.CadNotificationService>().Dispose();

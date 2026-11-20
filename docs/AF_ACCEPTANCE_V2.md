@@ -90,6 +90,13 @@
 | 专业模块 | CAM/CAE、团队数据管理/PDM、3D 草图约束求解的进一步扩展、复杂导轨/多截面造型、曲边法兰精确展开 |
 | 进行中的支线 | [状态页](STATUS.md)“下一步”中的 SDK whole-owner/投影组件、D8 解析 From、F4 材料/单位夹具、原模型工程图/工作区修复、原 WPF24/主壳36 窗口程序；p60 迁移中途停止的任务 `p60-port-001`（已被 p63 取代）；GLES 包接入 |
 
+**冻结后的例外（逐项由用户明确决定，不扩大到上表任何项目）：**
+
+- 2026-11-21 MCP 服务：用户决定破例新增，让外部代理通过 MCP（stdio 与 Streamable HTTP 两种传输）使用既有 `cad_*` 工具操作运行中的 Cadoryx 窗口。
+  只复用已有工具和校验，不新增建模能力；说明见[命令行与 AI Agent](COMMAND_AND_AGENT.md#mcp-服务外部代理)。
+- 同期的界面整理（状态栏、快捷键、Esc、模型树单击/双击/F2/Delete、属性即时生效）属于既有功能的易用性修复，
+  只用已有命令，另加两个只改名称的命令 `RenameFeature`/`RenameSketch`；特征和实体的删除仍然没有做。
+
 不受影响的仍然要做的事：构建产物清理按 [AGENTS.md](../AGENTS.md) 在用户手动清理结束后执行；
 已有功能出现回归时照常修复。
 
@@ -101,3 +108,4 @@
 | 2026-11-19 | C 配置表/配置 BOM、E 机构、E/G15 任意类型面偏移、自由曲面控制点与连续性分析、F/G20 工程图焊接符号、扩展建模第二轮 | 见[扩展建模](EXTENDED_MODELING.md)；完整回归结果写入对应提交 |
 | 2026-11-19 | E 面替换、钣金任意凸角斜接闭合；第 3 节定稿：不做/做不到的项目及原因 | 见[扩展建模](EXTENDED_MODELING.md)；结果写入对应提交 |
 | 2026-11-20 | 迁到 OCCT.Wrapper p63（[迁移说明](SWIG_MIGRATION.md)）；第 3a 节：其余未完成功能全部停止 | 完整回归 7752 通过、0 失败、1 跳过（Debug，提交 `a10c772`）；Release 构建未运行 |
+| 2026-11-21 | 界面整理（状态栏、快捷键、Esc、模型树、属性即时生效，提交 `b78d1c4`–`0b3eacf`）；MCP 服务 stdio 与 HTTP（3a 节例外） | 界面整理后完整集成 6786 通过、2 失败、1 跳过：失败的是 `DrawingHoleTableTests.LateNativeHoleEvidenceCannotOutliveCancelCloseOrDocumentChange` 的 change/detach，全量负载下原生孔表超时，单独重跑 3/3 通过（与 `ade1f07` 记录的超时现象一致）；Unit 939、UI 71 全过。MCP 加入后 Unit 952、UI 71、MCP 集成 1/1 通过；MCP 之后未再跑完整集成；Release 构建未运行；未在实际窗口里接真实代理客户端 |
