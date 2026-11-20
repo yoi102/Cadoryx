@@ -35,7 +35,7 @@
 
 ## 验证
 
-[专项测试](../Cadoryx.Tests/SketchEndpointTangencyTests.cs)共 16 个用例：
+[专项测试](../Cadoryx.Tests.Integration/SketchEndpointTangencyTests.cs)共 16 个用例：
 
 - 直线—圆弧所有端点排列、坐标平移 1,000,000 mm、来源尺寸变化；两圆弧四种端点排列和不同半径；长圆弧、尖点拒绝及禁用。
 - 类型/共享端点/分支验证、删除与修剪清理、退化拒绝、方程预算、冗余和非线性冲突诊断。

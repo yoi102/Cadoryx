@@ -15,7 +15,7 @@
 
 锁定 `.cadoryx.modeling.sweep.1` 消费探针 **43/43**，**62 DLL** 哈希匹配，`artifacts/occt-capability-20261001-214543`。抽壳去顶面 10×12×15、内壁厚1体积 **680**；去顶底两面体积 **600**。逐面正负0.05/0.1 rad 拔模体积符合实际梯形公式，源保持1800。
 
-[专项](../Cadoryx.Tests/FaceFeatureTests.cs) **22/22**：内/外和单/多去除面、正负角、多面程序、源修改冻结及后继/重选恢复、单步撤销、参数与基准、作者尺寸保留、原生文件往返/再编辑/迁移、空/重复/外来/修订/指纹/类型/过厚反例，以及畸形字段零泄漏。联合 D2、文件演化、C1/C2 检查 **112/112**，TRX `artifacts/d3-core-tests/d3-integrated.trx`。Release核心构建零警告/错误；核心阶段完整942/942、Release零警告/错误、桌面/C1–C4/D1/D2/工程图/PDF同版PASS（20261001-221749），八份绑定日志空，资产归零，日志 `artifacts/d3-core-full-verification.log`。这仍是未加入D3窗口/补样本的历史构建。
+[专项](../Cadoryx.Tests.Integration/FaceFeatureTests.cs) **22/22**：内/外和单/多去除面、正负角、多面程序、源修改冻结及后继/重选恢复、单步撤销、参数与基准、作者尺寸保留、原生文件往返/再编辑/迁移、空/重复/外来/修订/指纹/类型/过厚反例，以及畸形字段零泄漏。联合 D2、文件演化、C1/C2 检查 **112/112**，TRX `artifacts/d3-core-tests/d3-integrated.trx`。Release核心构建零警告/错误；核心阶段完整942/942、Release零警告/错误、桌面/C1–C4/D1/D2/工程图/PDF同版PASS（20261001-221749），八份绑定日志空，资产归零，日志 `artifacts/d3-core-full-verification.log`。这仍是未加入D3窗口/补样本的历史构建。
 
 ## 生产窗口与后续补样本
 

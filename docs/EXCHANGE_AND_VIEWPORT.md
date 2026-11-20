@@ -6,7 +6,7 @@
 
 ## 固定样本与单位
 
-样本及生成说明见 [Exchange fixtures](../Cadoryx.Tests/Fixtures/Exchange/README.md)。固定输入独立于 Cadoryx 的导出器，使用解析尺寸和手工确定的单位声明验证导入，避免仅靠同一套导入/导出逻辑互相验证。它们由 OCCT 生成基础语法，尚不代表外部 CAD 产品的互操作覆盖。
+样本及生成说明见 [Exchange fixtures](../Cadoryx.Tests.Shared/Fixtures/Exchange/README.md)。固定输入独立于 Cadoryx 的导出器，使用解析尺寸和手工确定的单位声明验证导入，避免仅靠同一套导入/导出逻辑互相验证。它们由 OCCT 生成基础语法，尚不代表外部 CAD 产品的互操作覆盖。
 
 13 项新增回归覆盖：英寸/米 STEP/IGES 的毫米尺寸与面积；STEP 的实体体积；两层不同轴的旋转、共享零件和实例路径；红色整体与绿/蓝面样式；两种导出格式的世界边界和毫米坐标；保存重开、颜色覆盖/撤销、旧 MessagePack 外观数组兼容。
 

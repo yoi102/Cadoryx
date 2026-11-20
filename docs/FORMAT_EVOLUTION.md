@@ -72,7 +72,7 @@ features     v1/json → v2/messagepack ─┴→ 联合提取几何表 ──�
 
 ## 固定样本与验收
 
-[Fixtures/Storage](../Cadoryx.Tests/Fixtures/Storage/README.md) 保存三个不会在测试中重建的旧文件：v1 JSON box、v2 MessagePack box、v2 彩色装配。v2 文件来自升级前实际 WPF 产物；v1 文件在修改领域/存储代码前按原始 JSON DTO 编码生成，属于兼容性合成样本，不是历史终端用户文件。
+[Fixtures/Storage](../Cadoryx.Tests.Shared/Fixtures/Storage/README.md) 保存三个不会在测试中重建的旧文件：v1 JSON box、v2 MessagePack box、v2 彩色装配。v2 文件来自升级前实际 WPF 产物；v1 文件在修改领域/存储代码前按原始 JSON DTO 编码生成，属于兼容性合成样本，不是历史终端用户文件。
 
 自动化新增 29 项，覆盖身份与精确资产、共享修订、错误格式/版本/头部、修订冲突、跨节失败/取消/输出限额、设置单节读取、未来可选资产透传和目标保护。全部 120 项通过，0 跳过；Release 构建零警告、零错误。
 

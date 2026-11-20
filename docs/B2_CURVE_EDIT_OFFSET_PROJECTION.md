@@ -36,8 +36,8 @@ sketches v7 的 Key(12) 保存投影列表；每条记录 Key(0–4) 依次保�
 
 已核对解析交点、弧方向和圆周期区间、端点身份/约束、偏移两侧与半径塌陷、跨平面投影、来源重算链、循环/过期/分裂拒绝、预览确认取消、撤销/重做、保存重开和旧文件迁移。
 
-- [解析曲线测试](../Cadoryx.Tests/AnalyticalCurveEditingTests.cs)覆盖直线—圆和圆—圆、顺/逆时针弧、正负偏移、失败原子性；修剪后的精确半圆验证原生拉伸与整球旋转体积，主弧验证原生 BRep。
-- [投影测试](../Cadoryx.Tests/SketchProjectionTests.cs)覆盖平面变换、反向法线、倾斜直线、倾斜圆/退化拒绝、只读与解除、两级来源链到实体的预览/确认/撤销/重开、来源分裂和冲突、复制来源 ID 重映射，以及两种遍历顺序下的依赖深度限制。
+- [解析曲线测试](../Cadoryx.Tests.Integration/AnalyticalCurveEditingTests.cs)覆盖直线—圆和圆—圆、顺/逆时针弧、正负偏移、失败原子性；修剪后的精确半圆验证原生拉伸与整球旋转体积，主弧验证原生 BRep。
+- [投影测试](../Cadoryx.Tests.Integration/SketchProjectionTests.cs)覆盖平面变换、反向法线、倾斜直线、倾斜圆/退化拒绝、只读与解除、两级来源链到实体的预览/确认/撤销/重开、来源分裂和冲突、复制来源 ID 重映射，以及两种遍历顺序下的依赖深度限制。
 - 前轮曲线/投影/直线专项 **22/22** 通过：[TRX](../artifacts/b2-tests/b2-focused.trx)。随后补充两例深度回归；`scripts/verify.ps1 -SketchSmoke` 的锁定还原及 Release 全解决方案构建通过（零警告/错误），全量 **655/655** 通过，无跳过。
 - 该轮发布版完整桌面冒烟 PASS：[结果](../artifacts/smoke-20260930-203905/result.txt)，绑定日志 0 字节。草图首轮因脚本只 RaiseEvent 而未实际调用按钮命令失败；改为原生 SendInput 点击后通过，再修正截图脚本的界面语言切换并重取三语言证据。后续修改仅涉及冒烟诊断代码，重新发布编译及该专项通过。
 - 最终草图专项 PASS：[结果](../artifacts/b2-culture-final-sketch-smoke/result.txt)、[观察记录](../artifacts/b2-culture-final-sketch-smoke/observations.json)。覆盖实际圆修剪、圆弧偏移、投影按钮点击、驱动半径修改拒绝、解除/撤销、预览关闭取消，以及既有草图/实体链、保存重开和 STEP/IGES/STL 导出；绑定日志 0 字节，关闭后资产数 0。

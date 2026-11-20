@@ -33,7 +33,7 @@
 |---|---|
 | 编辑 | [SketchFillet.cs](../Cadoryx.Editor/SketchFillet.cs)：解析构造、裁线、约束清理和输入拒绝；[SketchDraft.cs](../Cadoryx.Editor/SketchDraft.cs)：单条历史 |
 | 界面 | [SketchEditorViewModel.cs](../Cadoryx.ViewModels/SketchEditorViewModel.cs)、[SketchCanvas.cs](../Cadoryx.wpf/Controls/SketchCanvas.cs)、[SketchEditorWindow.xaml](../Cadoryx.wpf/Views/SketchEditorWindow.xaml)：两线点击、半径和应用按钮 |
-| 验证 | [SketchFilletTests.cs](../Cadoryx.Tests/SketchFilletTests.cs)：24 个用例；[SketchEditorSmokeRunner.cs](../Cadoryx.wpf/Diagnostics/SketchEditorSmokeRunner.cs)：三语言真实窗口输入 |
+| 验证 | [SketchFilletTests.cs](../Cadoryx.Tests.Integration/SketchFilletTests.cs)：24 个用例；[SketchEditorSmokeRunner.cs](../Cadoryx.wpf/Diagnostics/SketchEditorSmokeRunner.cs)：三语言真实窗口输入 |
 | 语言 | 英/中/日五个资源键，使用 `scripts/update-string-accessors.ps1` 生成访问器 |
 
 ## 本机验收

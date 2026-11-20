@@ -73,7 +73,7 @@ history v1 使用稳定数值 Key 的 `PackHistories / PackHistory / PackHistory
 
 document v4 → v5 新建空 history 节。原 document v3 → v4 的拓扑迁移输出冻结为 v4，防止未来版本跳级。读取旧文档不运行算法、不改变原状态或资产；旧局部结果必须显式重算才可能获得证据。仅读取设置仍不需要 native 内核。
 
-冻结样本 `Cadoryx.Tests/Fixtures/Storage/m4t2-local.cadoryx` 来自修改写出器之前的 `artifacts/smoke-20260912-230828/local-feature.cadoryx`，SHA-256：`c5b9347bae6e5b46e7d4109781503c221617758846c4ba211f33f3c0e53cbe02`。原有七份样本保持字节不变。
+冻结样本 `Cadoryx.Tests.Shared/Fixtures/Storage/m4t2-local.cadoryx` 来自修改写出器之前的 `artifacts/smoke-20260912-230828/local-feature.cadoryx`，SHA-256：`c5b9347bae6e5b46e7d4109781503c221617758846c4ba211f33f3c0e53cbe02`。原有七份样本保持字节不变。
 
 ## 验证与下一步
 

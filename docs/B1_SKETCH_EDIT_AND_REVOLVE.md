@@ -23,7 +23,7 @@
 ## 本机证据
 
 - `scripts/verify.ps1 -SketchSmoke`：锁定还原、Release 全解决方案构建通过，0 警告/错误；全量 xUnit **637/637** 通过。随后新增草图编辑确认/文件重开一例，末次专项 **19/19** 通过，全量计数不含该新增一例。专项记录：[TRX](../artifacts/b1-tests/b1-focused-final.trx)。
-- [直线编辑测试](../Cadoryx.Tests/SketchLineEditingTests.cs)覆盖双侧延伸、内部/端部修剪、ID 和约束规则、歧义/失败原子性、关联分裂拒绝及编辑会话保存闭环；[解析旋转测试](../Cadoryx.Tests/AnalyticalRevolveTests.cs)覆盖三种轮廓的半圈/整圈真实单实体与解析体积、角度手柄、隐藏圆弧极值穿轴、关联重算和重开后再次重算、旧版本拒绝。
+- [直线编辑测试](../Cadoryx.Tests.Integration/SketchLineEditingTests.cs)覆盖双侧延伸、内部/端部修剪、ID 和约束规则、歧义/失败原子性、关联分裂拒绝及编辑会话保存闭环；[解析旋转测试](../Cadoryx.Tests.Integration/AnalyticalRevolveTests.cs)覆盖三种轮廓的半圈/整圈真实单实体与解析体积、角度手柄、隐藏圆弧极值穿轴、关联重算和重开后再次重算、旧版本拒绝。
 - 发布版完整桌面冒烟：[结果](../artifacts/smoke-20260930-194708/result.txt)；新增修剪/延伸、曲线预览的草图冒烟：[初轮结果](../artifacts/sketch-editor-smoke-20260930-194708/result.txt)。均 PASS，绑定日志均 0 字节，关闭后资产数为 0。
 - 修正取证视角后，仅重跑对应草图冒烟：[最终结果](../artifacts/b1-final-sketch-smoke/result.txt)、[观察记录](../artifacts/b1-final-sketch-smoke/observations.json)。真实桌面 SendInput 点击修剪/延伸、草稿撤销/重做、预览关闭取消和曲线旋转预览通过；绑定日志 0 字节，关闭后资产数 0。[草图截图](../artifacts/b1-final-sketch-smoke/editor-trim-extend.png)及[旋转预览](../artifacts/b1-final-sketch-smoke/curved-revolve-preview.png)已逐张检查，几何和说明完整可见。
 - 本批保留原圆盘滚轮实现，没有取得新的实体滚轮/触控板、IME、混合 DPI/RDP 或大模型性能证据，也未生成新安装器或执行发布。自动 SendInput/本机原生建模验证不能替代这些门禁。

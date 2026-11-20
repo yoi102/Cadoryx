@@ -16,12 +16,12 @@
 
 上游新增复制式 Shape.GetSelfInterferenceReport；Release 原生／托管构建、4,117 forwarders、专项 **10/10**、完整 Runtime **609/609**、相对 mirror.2 **1 个新增导出／0 移除**、两个隔离 facade／直接模块消费者及两套 62-DLL 哈希核查通过。证据在 OcctSharp 内层 `artifacts/cadoryx-d2-*`；Debug 原生与上游完整交付门禁 NOT RUN，不与本地依赖验证混淆。
 
-[专项测试](../Cadoryx.Tests/GuidedAuthoringTests.cs) **31/31**：直管／弯管／合法直角管、Bézier／样条路径、实体与表面面积／体积、方圆过渡／多站、孔岛和通道重排、填充截面交叉／断链／分支／反向／大截面干涉拒绝、预览／取消／失败无泄漏、单步撤销重做、来源尺寸／多个草图／基准驱动与原子回退、保存重开／旧版夹带／畸形字段、STEP 原生往返。TRX `artifacts/d2-core-tests/d2-hardened.trx`。完整 Cadoryx 回归905/905、Release零警告/错误；既有桌面及C1–C4/D1/图纸/PDF同版回归PASS（20261001-211128），七份绑定日志空、资产归零。新增最终边面精确绑定/修改后失效专项也通过（含在31项中）；真实桌面指针未验证。
+[专项测试](../Cadoryx.Tests.Integration/GuidedAuthoringTests.cs) **31/31**：直管／弯管／合法直角管、Bézier／样条路径、实体与表面面积／体积、方圆过渡／多站、孔岛和通道重排、填充截面交叉／断链／分支／反向／大截面干涉拒绝、预览／取消／失败无泄漏、单步撤销重做、来源尺寸／多个草图／基准驱动与原子回退、保存重开／旧版夹带／畸形字段、STEP 原生往返。TRX `artifacts/d2-core-tests/d2-hardened.trx`。完整 Cadoryx 回归905/905、Release零警告/错误；既有桌面及C1–C4/D1/图纸/PDF同版回归PASS（20261001-211128），七份绑定日志空、资产归零。新增最终边面精确绑定/修改后失效专项也通过（含在31项中）；真实桌面指针未验证。
 
 ## 生产编辑与联合样本
 
 [编辑器](../Cadoryx.ViewModels/GuidedEditorViewModel.cs)与[窗口](../Cadoryx.wpf/Views/GuidedEditorWindow.xaml)接入 Ribbon 和特征树。显式选择截面和逐条有向路径；站位和通道增删移动、父子对应、每站轮廓赋值；已有完整配方保留、解除来源后保留几何、关联帧禁止直接编辑。所有编辑使候选失效；取消和异步关闭释放候选，旧文档状态禁止确认。曲线列表显示类型与端点，通道显示层级，避免向用户展示内部 GUID。
 
-[编辑器专项](../Cadoryx.Tests/GuidedEditorTests.cs)9/9；新增最终边圆角、上游改变后冻结，以及参数驱动关联工程图和 PDF 样本。D2 总专项 **44/44**（几何35＋编辑器9），TRX `artifacts/d2-complete-tests/d2-complete.trx`。全量首次 **916/916**、Release 零警告/错误；三语言[实际窗口检查](../Cadoryx.wpf/Diagnostics/GuidedEditorSmokeRunner.cs) PASS，证据 `artifacts/d2-guided-smoke-20261001-214242`，6 张截图已检查，绑定日志为空、资产归零。最终完整同版回归 **920/920**、Release零警告/错误、桌面/C1–C4/D1/D2/工程图/PDF PASS（发布20261001-214924），八份绑定日志空、资产归零。日志 `artifacts/d2-final-full-verification.log`；汇总 `artifacts/d2-final-verification.json`。三语言895个非空资源键一致；349 个文档链接与 diff whitespace检查通过。
+[编辑器专项](../Cadoryx.Tests.Integration/GuidedEditorTests.cs)9/9；新增最终边圆角、上游改变后冻结，以及参数驱动关联工程图和 PDF 样本。D2 总专项 **44/44**（几何35＋编辑器9），TRX `artifacts/d2-complete-tests/d2-complete.trx`。全量首次 **916/916**、Release 零警告/错误；三语言[实际窗口检查](../Cadoryx.wpf/Diagnostics/GuidedEditorSmokeRunner.cs) PASS，证据 `artifacts/d2-guided-smoke-20261001-214242`，6 张截图已检查，绑定日志为空、资产归零。最终完整同版回归 **920/920**、Release零警告/错误、桌面/C1–C4/D1/D2/工程图/PDF PASS（发布20261001-214924），八份绑定日志空、资产归零。日志 `artifacts/d2-final-full-verification.log`；汇总 `artifacts/d2-final-verification.json`。三语言895个非空资源键一致；349 个文档链接与 diff whitespace检查通过。
 
 窗口按钮为明确 WPF Automation Invoke/Toggle；桌面真实指针未验证。下一步 [D3 抽壳/拔模](D3_SHELL_DRAFT_PLAN.md)的实际锁定包探针已通过43/43，应用接入继续；整个 A–F、外部 CAD 与硬件证据继续分别跟踪。

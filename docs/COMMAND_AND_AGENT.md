@@ -78,7 +78,7 @@ B17 的 `join` 精确接受 `Miter`、`Round`、`Bevel`，省略时沿用 `Miter
 
 ## 验证与剩余边界
 
-`Cadoryx.Tests/CommandLineTests.cs` 覆盖语法拒绝、活动文档路由与输出；`AiAssistantTests.cs` 覆盖设置与取消、工具调用轮次、Toolbox 附件到请求对象、LM Studio HTTP 请求中的文本/图片附件和工具 schema。`CadAgentDocumentToolTests.cs` 使用真实文档会话覆盖草图创建/改名、固定装配关系、状态过期拒绝、工程图图纸/投影视图及撤销。2026-09-28 的 `scripts/verify.ps1 -PublishSmoke` 通过锁定还原、Release 零警告构建、592/592 自动测试、CLI 与发布版桌面冒烟，证据 `artifacts/smoke-20260928-003717`，绑定日志为空；桌面冒烟未直接操控外部服务或文件对话框。
+`Cadoryx.Tests.Integration/CommandLineTests.cs` 覆盖语法拒绝、活动文档路由与输出；`AiAssistantTests.cs` 覆盖设置与取消、工具调用轮次、Toolbox 附件到请求对象、LM Studio HTTP 请求中的文本/图片附件和工具 schema。`CadAgentDocumentToolTests.cs` 使用真实文档会话覆盖草图创建/改名、固定装配关系、状态过期拒绝、工程图图纸/投影视图及撤销。2026-09-28 的 `scripts/verify.ps1 -PublishSmoke` 通过锁定还原、Release 零警告构建、592/592 自动测试、CLI 与发布版桌面冒烟，证据 `artifacts/smoke-20260928-003717`，绑定日志为空；桌面冒烟未直接操控外部服务或文件对话框。
 
 2026-09-29 补充命令面板输出验收：Release 构建零警告，604/604 自动测试通过；定向测试覆盖输入/结果/错误、实际提交、失败编辑不产生活动行及撤销/重做命令名。发布版 `--smoke` 验证了按钮触发的适应窗口会显示 `Action` 行，`artifacts/command-output-smoke/command-agent-result.txt` 为 PASS，绑定日志为空。真实键盘输入和更长操作链仍需人工检查。
 

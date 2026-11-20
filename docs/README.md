@@ -118,7 +118,7 @@ M4-T1 已实现 Box 六面/十二边语义引用与持久化；M4-T2 接通 Metr
 
 ```powershell
 dotnet build Cadoryx.slnx -c Release
-dotnet test Cadoryx.Tests -c Release
+dotnet test Cadoryx.slnx -c Release
 dotnet run --project Cadoryx.wpf -c Release
 ```
 

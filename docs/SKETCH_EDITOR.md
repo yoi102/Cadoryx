@@ -94,7 +94,7 @@ flowchart LR
 
 迁移分别注册 `sketch-revisions`（sketches v1→v2）和 `sketch-feature-references`（features v3→v4）。旧草图以自身 SketchId.Value 作为可重复的初始修订；旧特征的关联为空，不能根据相似轮廓自动制造依赖。迁移会拒绝旧版本标签中夹带的新修订/关联字段。更早的 JSON、四节、五节文件继续按原有流水线迁移。
 
-新增固定 `m4s1-sketches.cadoryx`，在本阶段改写存储之前从 `artifacts/smoke-20260912-173843/sketches.cadoryx` 冻结。原四个旧文件字节全部保留，来源和校验值见 [固定样本](../Cadoryx.Tests/Fixtures/Storage/README.md)。设置读取仍只消费 document；正式文档读取不重新求解，且会拒绝断链、错误类型、过期修订及不匹配的缓存。
+新增固定 `m4s1-sketches.cadoryx`，在本阶段改写存储之前从 `artifacts/smoke-20260912-173843/sketches.cadoryx` 冻结。原四个旧文件字节全部保留，来源和校验值见 [固定样本](../Cadoryx.Tests.Shared/Fixtures/Storage/README.md)。设置读取仍只消费 document；正式文档读取不重新求解，且会拒绝断链、错误类型、过期修订及不匹配的缓存。
 
 ## 验收
 

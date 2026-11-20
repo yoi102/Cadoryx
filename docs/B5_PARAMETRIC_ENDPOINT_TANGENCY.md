@@ -31,7 +31,7 @@
 
 ## 验证
 
-[新增专项](../Cadoryx.Tests/SketchParametricTangencyTests.cs)共 29 个用例，与 B4、样条及混合曲线联合专项 **52/52** 通过：[TRX](../artifacts/b5-tests/b5-focused-final.trx)。覆盖：
+[新增专项](../Cadoryx.Tests.Integration/SketchParametricTangencyTests.cs)共 29 个用例，与 B4、样条及混合曲线联合专项 **52/52** 通过：[TRX](../artifacts/b5-tests/b5-focused-final.trx)。覆盖：
 
 - Bézier 两端、4/5/16 点样条首尾反向及 1,000,000 mm 平移；源尺寸带动端点切向。
 - 弧/Bézier/样条相互组合、首尾反向、独立三点圆与单侧 de Boor 样本核对方向。

@@ -10,12 +10,14 @@
 pwsh -NoProfile -File scripts/coverage.ps1
 ```
 
-脚本运行 `Cadoryx.Tests` 的 Release 全套测试，使用 Microsoft Code Coverage 采集 Cobertura XML，在同一结果目录生成 `summary.json`，并校验逐程序集行数、分支数之和与 XML 根节点一致。已有 XML 可用 `-ReportPath <绝对路径>` 重新汇总，无需重复跑测试。脚本不修改测试项目的包依赖。
+脚本依次运行 `Cadoryx.Tests.Unit`、`Cadoryx.Tests.Integration`、`Cadoryx.Tests.UI` 的 Release 全套测试（2026-11-20 起取代单一的 `Cadoryx.Tests`），每个项目用 Microsoft Code Coverage 采集一份 Cobertura XML，逐份校验各程序集行数、分支数之和与该 XML 根节点一致，再合并为一份汇总，在结果目录生成 `summary.json`。结果目录位于仓库 `artifacts` 联接下；联接未建立时脚本直接停止，不会创建普通 `artifacts` 目录。已有 XML 可用 `-ReportPath <绝对路径>,<绝对路径>...` 重新汇总，无需重复跑测试。脚本不修改测试项目的包依赖。
+
+合并规则：同一程序集、类、文件、方法、行号的方法行只计一次，任一测试进程命中即算覆盖；分支行取各报告中覆盖数最大的一份。Cobertura 只记录分支计数、不记录具体走过哪条分支，所以合并后的分支覆盖率是下限。
 
 统计口径有三层：
 
-1. 原始报告包含 `Cadoryx.Tests` 与 `CommunityToolkit.Mvvm`，仅用于核对采集器输出，不作产品覆盖率。
-2. “Cadoryx 生产程序集”只纳入名称为 `Cadoryx.*` 且不是 `Cadoryx.Tests` 的程序集；此口径包含生成的 `Cadoryx.Lang`。
+1. 合并报告包含测试程序集 `Cadoryx.Tests.*` 与 `CommunityToolkit.Mvvm`，仅用于核对采集器输出，不作产品覆盖率。
+2. “Cadoryx 生产程序集”只纳入名称为 `Cadoryx.*` 且不是 `Cadoryx.Tests*` 的程序集；此口径包含生成的 `Cadoryx.Lang`。
 3. “排除生成式本地化”进一步剔除 `Cadoryx.Lang`，便于观察主要业务代码；它仍不是整个应用的覆盖率。
 
 行覆盖率按 Cobertura 的方法行计数，分支覆盖率按条件分支计数；二者均以有效项数加权汇总，**不能对各模块百分比取算术平均**。WPF 可执行程序和控件程序集没有进入此 xUnit 进程，原生 OCCT 代码也不在 .NET 覆盖率内。发布版桌面冒烟、真实 Codex/LM Studio 探针和手工操作另行取证，没有并入这些百分比。

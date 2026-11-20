@@ -29,7 +29,7 @@ H1 对每个 full topology 槽位的子形状做 BRep 写读规范化，再比�
 
 反向测试包含：原点或半径只改变一个很小的可表示数仍拒绝，方向差异 `1e-12` 拒绝，非单位向量、NaN、未知版本、未知节、样条载荷和拓扑数量变化拒绝。
 
-冻结 H1 文件 `Cadoryx.Tests/Fixtures/Storage/m4t1h1-history.cadoryx`，来源 `artifacts/smoke-20260913-102750/history-Fillet.cadoryx`，SHA-256：`b007b5576dac2622911eeac9e224278795be605494bccc6d7014842048f4dad7`。真实旧版本证据可直接读取／解析、保存重开，显式重算升级适配器版本，撤销恢复原快照。此前八份样本不重新生成。
+冻结 H1 文件 `Cadoryx.Tests.Shared/Fixtures/Storage/m4t1h1-history.cadoryx`，来源 `artifacts/smoke-20260913-102750/history-Fillet.cadoryx`，SHA-256：`b007b5576dac2622911eeac9e224278795be605494bccc6d7014842048f4dad7`。真实旧版本证据可直接读取／解析、保存重开，显式重算升级适配器版本，撤销恢复原快照。此前八份样本不重新生成。
 
 ## 布尔能力核查与 H2-B
 

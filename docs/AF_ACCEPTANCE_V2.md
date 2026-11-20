@@ -22,7 +22,8 @@
    不再要求桌面窗口、Computer Use 或实体键鼠流程。界面验收由视图模型测试、
    [XAML 绑定与设计时 DataContext 检查](EXTENDED_MODELING.md#ribbon-and-editor-checks)和 Ribbon 布局检查承担。
    用户明确要求时才做真实桌面运行，结果单独记录、不作为门禁。
-4. **完整回归通过**：当前源码一次完整运行 `Cadoryx.Tests` 全部发现的测试（Debug），
+4. **完整回归通过**：当前源码一次完整运行 `Cadoryx.Tests.Unit`、`Cadoryx.Tests.Integration`、`Cadoryx.Tests.UI`
+   三个测试项目（2026-11-20 由原 `Cadoryx.Tests` 拆分）全部发现的测试（Debug），
    0 失败；Release 构建 0 错误。不再有“精确 24 项延期”，全部测试都运行。
    结果写入提交说明和本文第 4 节；不另做 TRX/JSON 独立接收。
 
