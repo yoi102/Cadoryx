@@ -3,21 +3,31 @@ using Cadoryx.Rendering;
 
 namespace Cadoryx.Rendering.Occt;
 
-public enum OccurrenceGizmoMode { Move,Rotate,Scale }
+/// <summary>Move shows the combined move/rotate gizmo; Scale shows the OCCT scaling manipulator (primitives only).</summary>
+public enum OccurrenceGizmoMode { Move,Scale }
 
 public sealed partial class OcctViewport
 {
     private OccurrencePath? handleOccurrence,dragOccurrence;
     private ViewerManipulator? occurrenceManipulator;
+    private ViewerTransformGizmo? transformGizmo;
     private ViewerPresentation? occurrenceGizmoPresentation;
     private ViewerManipulatorMode dragManipulatorMode;
+    private TransformGizmoPart? dragGizmoPart;
+    private GizmoRay dragStartRay;
+    private Vector3d dragGizmoCenter;
     private readonly Dictionary<ViewerPresentation,global::OCCT.gp_Trsf> occurrenceStartTransforms=[];
     private double[]? occurrenceWorldMatrix;
     private BodyId? occurrenceFocusBody;
     private bool occurrenceAllowScale;
     private bool occurrenceBodyOnly;
     public event EventHandler<(OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit)>? OccurrenceGizmoFinished;
-    public ViewerManipulatorState? OccurrenceGizmoState=>occurrenceManipulator?.State;
+    public ViewerManipulatorState? OccurrenceGizmoState=>transformGizmo is {} gizmo?
+        new(true,gizmo.Hovered?.Mode??ViewerManipulatorMode.None,gizmo.Hovered?.Axis??-1,dragGizmoPart is not null,true,true,
+            ViewerManipulatorSkin.Shaded,TransformGizmoMath.ArrowLength,0,new ViewerAxis2(gizmo.Center,new(0,0,1),new(1,0,0))):
+        occurrenceManipulator?.State;
+    /// <summary>The move/rotate gizmo part under the screen point, or null (also null in scale mode).</summary>
+    public TransformGizmoPart? HitTransformGizmo(int x,int y)=>transformGizmo?.Hit(x,y);
     public bool CanScaleOccurrence=>handleOccurrence is not null&&occurrenceAllowScale;
     public OccurrenceGizmoMode GizmoMode {get;private set;}=OccurrenceGizmoMode.Move;
     public void SetOccurrenceGizmoMode(OccurrenceGizmoMode mode)
@@ -30,8 +40,18 @@ public sealed partial class OcctViewport
     }
     public ViewerManipulatorMode HitOccurrenceGizmo(int x,int y)
     {
+        if(transformGizmo is {} gizmo)return gizmo.Hit(x,y)?.Mode??ViewerManipulatorMode.None;
         if(occurrenceManipulator is not {} manipulator)return ViewerManipulatorMode.None;
         viewer.MoveTo(x,y);return manipulator.State.ActiveMode;
+    }
+
+    /// <summary>Brightens the gizmo part under an idle pointer; returns true when the highlight changed.</summary>
+    private bool UpdateTransformGizmoHover(int x,int y)
+    {
+        if(transformGizmo is not {} gizmo||dragOccurrence is not null)return false;
+        var before=gizmo.Hovered;var part=gizmo.Hit(x,y);
+        if(before==part)return false;
+        gizmo.SetHovered(part);return true;
     }
 
     public void SetOccurrenceHandles(OccurrencePath? path,BodyId? focusBody=null,bool allowScale=false,bool bodyOnly=false)
@@ -53,31 +73,24 @@ public sealed partial class OcctViewport
         try
         {
             occurrenceGizmoPresentation=entries[(focus.Path,focus.BodyId)].Presentation;
-            occurrenceManipulator=occurrenceGizmoPresentation.CreateManipulator(new()
+            if(GizmoMode==OccurrenceGizmoMode.Move)transformGizmo=new ViewerTransformGizmo(viewer,new(center.X,center.Y,center.Z));
+            else
             {
-                AdjustPosition=false,AdjustSize=false,ActivationOnDetection=true,
-                ZoomPersistence=true,Skin=ViewerManipulatorSkin.Shaded,
-                EnabledModes=GizmoMode switch
+                occurrenceManipulator=occurrenceGizmoPresentation.CreateManipulator(new()
                 {
-                    OccurrenceGizmoMode.Rotate=>ViewerManipulatorModes.Rotation,
-                    OccurrenceGizmoMode.Scale when allowScale=>ViewerManipulatorModes.Scaling,
-                    _=>ViewerManipulatorModes.Translation|ViewerManipulatorModes.TranslationPlane
-                },
-                Size=70,Gap=8,
-                Position=new ViewerAxis2(new(center.X,center.Y,center.Z),new(0,0,1),new(1,0,0))
-            });
-            // EnabledModes controls selection only. OCCT still draws all parts until
-            // each hidden mode is explicitly switched off on every axis.
-            foreach(var axis in Enum.GetValues<ViewerManipulatorAxis>())
-                foreach(var part in new[]{ViewerManipulatorMode.Translation,ViewerManipulatorMode.Rotation,
-                    ViewerManipulatorMode.Scaling,ViewerManipulatorMode.TranslationPlane})
-                    occurrenceManipulator.SetPart(axis,part,GizmoMode switch
-                    {
-                        OccurrenceGizmoMode.Move=>part is ViewerManipulatorMode.Translation or ViewerManipulatorMode.TranslationPlane,
-                        OccurrenceGizmoMode.Rotate=>part==ViewerManipulatorMode.Rotation,
-                        OccurrenceGizmoMode.Scale=>part==ViewerManipulatorMode.Scaling,
-                        _=>false
-                    });
+                    AdjustPosition=false,AdjustSize=false,ActivationOnDetection=true,
+                    ZoomPersistence=true,Skin=ViewerManipulatorSkin.Shaded,
+                    EnabledModes=ViewerManipulatorModes.Scaling,
+                    Size=70,Gap=8,
+                    Position=new ViewerAxis2(new(center.X,center.Y,center.Z),new(0,0,1),new(1,0,0))
+                });
+                // EnabledModes controls selection only. OCCT still draws all parts until
+                // each hidden mode is explicitly switched off on every axis.
+                foreach(var axis in Enum.GetValues<ViewerManipulatorAxis>())
+                    foreach(var part in new[]{ViewerManipulatorMode.Translation,ViewerManipulatorMode.Rotation,
+                        ViewerManipulatorMode.Scaling,ViewerManipulatorMode.TranslationPlane})
+                        occurrenceManipulator.SetPart(axis,part,part==ViewerManipulatorMode.Scaling);
+            }
             handleOccurrence=path;viewer.Redraw();
         }
         catch{ClearOccurrenceHandles();throw;}
@@ -85,19 +98,44 @@ public sealed partial class OcctViewport
 
     private void ClearOccurrenceHandles()
     {
-        bool hadHandles=occurrenceManipulator is not null;
+        bool hadHandles=occurrenceManipulator is not null||transformGizmo is not null;
         Exception? failure=null;
         foreach(var original in occurrenceStartTransforms.Values)DisposeOwnedResource(original,ref failure);
-        occurrenceStartTransforms.Clear();occurrenceWorldMatrix=null;dragManipulatorMode=ViewerManipulatorMode.None;
-        DisposeOwnedResource(occurrenceManipulator,ref failure);occurrenceManipulator=null;occurrenceGizmoPresentation=null;
+        occurrenceStartTransforms.Clear();occurrenceWorldMatrix=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
+        DisposeOwnedResource(occurrenceManipulator,ref failure);occurrenceManipulator=null;
+        DisposeOwnedResource(transformGizmo,ref failure);transformGizmo=null;occurrenceGizmoPresentation=null;
         handleOccurrence=null;occurrenceFocusBody=null;
         if(hadHandles&&!disposed)RunCleanup(viewer.Redraw,ref failure);
         ThrowCleanupFailure(failure);
     }
 
+    private void CaptureOccurrenceStartTransforms(OccurrencePath path)
+    {
+        foreach(var entry in entries.Values.Where(e=>OccurrenceDrag.Contains(path,e.Item.Path)&&
+            (!occurrenceBodyOnly||e.Item.Path.Equals(path)&&e.Item.BodyId==occurrenceFocusBody)&&
+            (GizmoMode!=OccurrenceGizmoMode.Scale||ReferenceEquals(e.Presentation,occurrenceGizmoPresentation))))
+            occurrenceStartTransforms.Add(entry.Presentation,entry.Presentation.GetTransform());
+    }
+
     private bool TryStartOccurrenceHandle(int x,int y)
     {
         if(handleOccurrence is not {} path)return false;
+        if(transformGizmo is {} transform)
+        {
+            if(transform.Hit(x,y) is not {} part)return false;
+            dragOccurrence=path;dragManipulatorMode=part.Mode;dragGizmoPart=part;
+            try
+            {
+                CaptureOccurrenceStartTransforms(path);
+                var ray=viewer.GetPickRay(x,y);
+                dragStartRay=new(new(ray.Origin.X,ray.Origin.Y,ray.Origin.Z),new(ray.Direction.X,ray.Direction.Y,ray.Direction.Z));
+                dragGizmoCenter=new(transform.Center.X,transform.Center.Y,transform.Center.Z);
+                transform.SetHovered(part);
+                occurrenceWorldMatrix=null;
+                return true;
+            }
+            catch{AbandonOccurrenceDrag();throw;}
+        }
         if(occurrenceManipulator is {} gizmo)
         {
             var mode=HitOccurrenceGizmo(x,y);
@@ -106,28 +144,43 @@ public sealed partial class OcctViewport
                 dragOccurrence=path;dragManipulatorMode=mode;
                 try
                 {
-                    foreach(var entry in entries.Values.Where(e=>OccurrenceDrag.Contains(path,e.Item.Path)&&
-                        (!occurrenceBodyOnly||e.Item.Path.Equals(path)&&e.Item.BodyId==occurrenceFocusBody)&&
-                        (GizmoMode!=OccurrenceGizmoMode.Scale||ReferenceEquals(e.Presentation,occurrenceGizmoPresentation))))
-                        occurrenceStartTransforms.Add(entry.Presentation,entry.Presentation.GetTransform());
+                    CaptureOccurrenceStartTransforms(path);
                     gizmo.Start(x,y);
                     occurrenceWorldMatrix=null;
                     return true;
                 }
-                catch
-                {
-                    foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
-                    occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;
-                    throw;
-                }
+                catch{AbandonOccurrenceDrag();throw;}
             }
         }
         return false;
     }
 
+    private void AbandonOccurrenceDrag()
+    {
+        foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
+        occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
+    }
+
     private void MoveOccurrenceHandle(int x,int y)
     {
         if(dragOccurrence is null)return;
+        if(dragGizmoPart is {} part&&transformGizmo is {} transform)
+        {
+            var ray=viewer.GetPickRay(x,y);
+            var current=new GizmoRay(new(ray.Origin.X,ray.Origin.Y,ray.Origin.Z),new(ray.Direction.X,ray.Direction.Y,ray.Direction.Z));
+            var matrix=TransformGizmoMath.DragMatrix(part,dragGizmoCenter,current.Direction,dragStartRay,current);
+            using var world=ToTrsf(matrix);
+            foreach(var (presentation,original) in occurrenceStartTransforms)
+            {
+                using var moved=world.Multiplied(original);
+                presentation.SetTransform(moved);
+            }
+            // Rotation keeps the gizmo where it is; translations carry it along with the occurrence.
+            var carried=part.Mode==ViewerManipulatorMode.Rotation?dragGizmoCenter:dragGizmoCenter+new Vector3d(matrix[3],matrix[7],matrix[11]);
+            transform.SetCenter(new(carried.X,carried.Y,carried.Z));
+            occurrenceWorldMatrix=matrix;
+            viewer.Redraw();return;
+        }
         if(dragManipulatorMode!=ViewerManipulatorMode.None&&occurrenceManipulator is {} gizmo)
         {
             using var local=gizmo.Transform(x,y);
@@ -149,25 +202,34 @@ public sealed partial class OcctViewport
         }
     }
 
+    private static global::OCCT.gp_Trsf ToTrsf(double[] m)
+    {
+        var trsf=new global::OCCT.gp_Trsf();
+        try{trsf.SetValues(m[0],m[1],m[2],m[3],m[4],m[5],m[6],m[7],m[8],m[9],m[10],m[11]);return trsf;}
+        catch{trsf.Dispose();throw;}
+    }
+
     private void FinishOccurrenceHandle(bool commit)
     {
         if(dragOccurrence is not {} path)return;
-        if(dragManipulatorMode!=ViewerManipulatorMode.None&&occurrenceManipulator is {} gizmo)
+        var mode=dragManipulatorMode;
+        var matrix=occurrenceWorldMatrix;
+        if(dragGizmoPart is not null&&transformGizmo is {} transform)
         {
-            var mode=dragManipulatorMode;
-            var matrix=occurrenceWorldMatrix;
-            gizmo.Stop(commit&&matrix is not null);
-            if(!commit||matrix is null)
-            {
-                foreach(var (presentation,original) in occurrenceStartTransforms)
-                    presentation.SetTransform(original);
-                viewer.Redraw();
-            }
-            foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
-            occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;
-            occurrenceWorldMatrix=null;
-            if(matrix is not null)OccurrenceGizmoFinished?.Invoke(this,(path,occurrenceFocusBody,mode,matrix,commit));
-            return;
+            if(!commit||matrix is null)transform.SetCenter(new(dragGizmoCenter.X,dragGizmoCenter.Y,dragGizmoCenter.Z));
         }
+        else if(dragManipulatorMode!=ViewerManipulatorMode.None&&occurrenceManipulator is {} gizmo)
+            gizmo.Stop(commit&&matrix is not null);
+        else return;
+        if(!commit||matrix is null)
+        {
+            foreach(var (presentation,original) in occurrenceStartTransforms)
+                presentation.SetTransform(original);
+            viewer.Redraw();
+        }
+        foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
+        occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
+        occurrenceWorldMatrix=null;
+        if(matrix is not null)OccurrenceGizmoFinished?.Invoke(this,(path,occurrenceFocusBody,mode,matrix,commit));
     }
 }

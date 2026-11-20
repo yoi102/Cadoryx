@@ -19,7 +19,6 @@
              AutomationProperties.AutomationId="ViewportHighlightWhileHover"/>
    <Separator/>
    <MenuItem Header="Move" Tag="GizmoMove" IsCheckable="True" Click="OnGizmoModeClicked"/>
-   <MenuItem Header="Rotate" Tag="GizmoRotate" IsCheckable="True" Click="OnGizmoModeClicked"/>
    <MenuItem Header="Scale" Tag="GizmoScale" IsCheckable="True" Click="OnGizmoModeClicked"/>
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewIsolate}}" Command="{Binding IsolateCommand}"/>

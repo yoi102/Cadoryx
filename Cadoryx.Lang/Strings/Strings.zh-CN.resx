@@ -2128,7 +2128,7 @@
     <value>将动作拖到扇区；将扇区拖到中心可清空。</value>
   </data>
   <data name="GizmoMove" xml:space="preserve">
-    <value>移动（轴／平面）</value>
+    <value>移动／旋转</value>
   </data>
   <data name="GizmoRotate" xml:space="preserve">
     <value>旋转</value>

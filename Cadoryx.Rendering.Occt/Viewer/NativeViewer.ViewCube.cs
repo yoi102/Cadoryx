@@ -6,7 +6,7 @@ public sealed partial class NativeViewer
 {
     private Handle_AIS_ViewCube? viewCube;
     private Handle_AIS_Shape? viewCubeLeftArrow, viewCubeRightArrow;
-    private double viewCubeIdleTransparency = 0.55;
+    private double viewCubeIdleTransparency = 0.3;
     private bool viewCubeHovered;
 
     private static V3d_TypeOfOrientation ToOrientation(ViewerProjection projection) => projection switch
@@ -174,8 +174,18 @@ public sealed partial class NativeViewer
         try
         {
             cube.SetAutoStartAnimation(false);
-            cube.SetSize(48.0);
+            cube.SetSize(44.0);
             cube.SetDrawAxes(false);
+            // Flat, quiet cube: one face color, thin edge/corner bands instead of wide chamfers.
+            // Edges and corners stay drawn and selectable so the 20 oblique orientations remain clickable;
+            // the minimum sizes keep those bands wide enough to hit.
+            cube.SetBoxFacetExtension(3.0);
+            cube.SetBoxEdgeGap(0.0);
+            cube.SetBoxEdgeMinSize(3.0);
+            cube.SetBoxCornerMinSize(3.0);
+            cube.SetRoundRadius(0.06);
+            using (var face = new Quantity_Color(0.76, 0.80, 0.86, Quantity_TypeOfColor.Quantity_TOC_RGB)) cube.SetBoxColor(face);
+            using (var inner = new Quantity_Color(0.58, 0.62, 0.69, Quantity_TypeOfColor.Quantity_TOC_RGB)) cube.SetInnerColor(inner);
             using var offset = new NCollection_Vec2_int_(82, 82);
             using var persistence = Handle_Graphic3d_TransformPers.Create(Graphic3d_TransModeFlags.Graphic3d_TMF_TriedronPers,
                 Aspect_TypeOfTriedronPosition.Aspect_TOTP_RIGHT_UPPER, offset);
@@ -237,7 +247,7 @@ public sealed partial class NativeViewer
         double transparency = viewCubeHovered ? 0.0 : viewCubeIdleTransparency;
         viewCube.SetBoxTransparency(transparency);
         using (var text = viewCubeHovered ? new Quantity_Color(0.10, 0.16, 0.24, Quantity_TypeOfColor.Quantity_TOC_RGB)
-                   : new Quantity_Color(0.48, 0.53, 0.60, Quantity_TypeOfColor.Quantity_TOC_RGB))
+                   : new Quantity_Color(0.30, 0.35, 0.42, Quantity_TypeOfColor.Quantity_TOC_RGB))
             viewCube.SetTextColor(text);
         foreach (var arrow in Arrows())
         {

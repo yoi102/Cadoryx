@@ -1,0 +1,191 @@
+using Cadoryx.Db;
+using OCCT;
+
+namespace Cadoryx.Rendering.Occt;
+
+/// <summary>
+/// Draws the combined move/rotate gizmo of <see cref="TransformGizmoMath"/>: three axis arrows, three quarter arcs
+/// with round knobs, three small plane squares and a center ball, kept at a fixed screen size around an anchor point.
+/// The parts are display-only (no AIS selection), so they never reach model picking; hit testing is done in screen
+/// space by <see cref="Hit"/>.
+/// </summary>
+public sealed class ViewerTransformGizmo : IDisposable
+{
+    private static readonly ViewerColor[] AxisColors = [new(0.95, 0.36, 0.47), new(0.58, 0.84, 0.29), new(0.38, 0.68, 0.96)];
+    private static readonly ViewerColor CenterColor = new(0.72, 0.74, 0.78);
+    private const double LineWidth = 3.0;
+
+    private readonly NativeViewer viewer;
+    private readonly List<(TransformGizmoPart Part, Handle_AIS_Shape Shape, ViewerColor Color)> parts = [];
+    private TransformGizmoPart? hovered;
+    private bool disposed;
+
+    internal ViewerTransformGizmo(NativeViewer viewer, ViewerXyz center)
+    {
+        this.viewer = viewer;
+        Center = center;
+        try
+        {
+            for (int axis = 0; axis < 3; axis++)
+            {
+                Add(new(ViewerManipulatorMode.Translation, axis), BuildArrow(axis), AxisColors[axis]);
+                Add(new(ViewerManipulatorMode.Rotation, axis), BuildArc(axis), AxisColors[axis]);
+                Add(new(ViewerManipulatorMode.TranslationPlane, axis), BuildPlaneHandle(axis), AxisColors[axis]);
+            }
+            Add(TransformGizmoPart.Free, BuildSphere(Vector3d.Zero, TransformGizmoMath.CenterRadius), CenterColor);
+        }
+        catch { Dispose(); throw; }
+    }
+
+    public ViewerXyz Center { get; private set; }
+    public TransformGizmoPart? Hovered => hovered;
+
+    /// <summary>Moves the anchor; the parts keep their screen size.</summary>
+    public void SetCenter(ViewerXyz center)
+    {
+        if (!center.IsFinite) throw new ArgumentOutOfRangeException(nameof(center));
+        Ensure();
+        Center = center;
+        foreach (var (_, shape, _) in parts) ApplyPersistence(shape);
+    }
+
+    /// <summary>The part under the screen point, if any.</summary>
+    public TransformGizmoPart? Hit(int x, int y)
+    {
+        Ensure();
+        var anchor = viewer.WorldToScreen(Center);
+        var a = viewer.ScreenToWorld(anchor.X, anchor.Y);
+        var b = viewer.ScreenToWorld(anchor.X + 100, anchor.Y);
+        double worldPerPixel = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y) + (b.Z - a.Z) * (b.Z - a.Z)) / 100;
+        if (!double.IsFinite(worldPerPixel) || worldPerPixel <= 0) return null;
+        (double X, double Y) Project(Vector3d local)
+        {
+            var screen = viewer.WorldToScreen(new(Center.X + local.X * worldPerPixel, Center.Y + local.Y * worldPerPixel, Center.Z + local.Z * worldPerPixel));
+            return (screen.X, screen.Y);
+        }
+        return TransformGizmoMath.Hit(Project, (x, y));
+    }
+
+    /// <summary>Brightens the hovered part; null clears the hover.</summary>
+    public void SetHovered(TransformGizmoPart? part)
+    {
+        Ensure();
+        if (hovered == part) return;
+        hovered = part;
+        foreach (var (candidate, shape, color) in parts)
+        {
+            var shown = candidate == part ? new ViewerColor(Lighten(color.Red), Lighten(color.Green), Lighten(color.Blue)) : color;
+            using var native = shown.ToNative();
+            using var item = shape.Share();
+            viewer.Context.SetColor(item.AsAIS_InteractiveObject(), native, false);
+        }
+        static double Lighten(double channel) => channel + (1 - channel) * 0.45;
+    }
+
+    private void Add(TransformGizmoPart part, TopoDS_Shape geometry, ViewerColor color)
+    {
+        Handle_AIS_Shape? shape = null;
+        try
+        {
+            shape = Handle_AIS_Shape.Create(geometry);
+            shape.SetWidth(LineWidth);
+            using (var native = color.ToNative()) shape.SetColor(native);
+            ApplyPersistence(shape);
+            shape.SetZLayer(NativeViewer.ZLayerTopmost);
+            using var item = shape.Share();
+            // Display mode 1 = shaded; selection mode -1 keeps the gizmo out of AIS detection entirely.
+            viewer.Context.Display(item.AsAIS_InteractiveObject(), 1, -1, false);
+            parts.Add((part, shape, color));
+        }
+        catch { shape?.Dispose(); throw; }
+        finally { geometry.Dispose(); }
+    }
+
+    private void ApplyPersistence(Handle_AIS_Shape shape)
+    {
+        using var anchor = new gp_Pnt(Center.X, Center.Y, Center.Z);
+        using var persistence = Handle_Graphic3d_TransformPers.Create(Graphic3d_TransModeFlags.Graphic3d_TMF_ZoomPers, anchor);
+        shape.SetTransformPersistence(persistence);
+    }
+
+    private static gp_Pnt Point(Vector3d v) => new(v.X, v.Y, v.Z);
+    private static gp_Dir Direction(Vector3d v) => new(v.X, v.Y, v.Z);
+
+    private static TopoDS_Shape BuildArrow(int axis)
+    {
+        var direction = TransformGizmoMath.Axis(axis);
+        using var builder = new TopoDS_Builder();
+        using var compound = new TopoDS_Compound();
+        builder.MakeCompound(compound);
+        var root = new TopoDS_Shape(compound);
+        using (var from = Point(direction * (TransformGizmoMath.CenterRadius + 1)))
+        using (var to = Point(direction * TransformGizmoMath.ShaftLength))
+        using (var shaft = new BRepBuilderAPI_MakeEdge(from, to))
+        using (var edge = shaft.Edge())
+            builder.Add(root, edge);
+        using (var origin = Point(direction * TransformGizmoMath.ShaftLength))
+        using (var dir = Direction(direction))
+        using (var frame = new gp_Ax2(origin, dir))
+        using (var cone = new BRepPrimAPI_MakeCone(frame, TransformGizmoMath.ConeRadius, 0, TransformGizmoMath.ArrowLength - TransformGizmoMath.ShaftLength))
+        using (var solid = cone.Shape())
+            builder.Add(root, solid);
+        return root;
+    }
+
+    private static TopoDS_Shape BuildArc(int axis)
+    {
+        var (from, _) = TransformGizmoMath.ArcAxes(axis);
+        using var builder = new TopoDS_Builder();
+        using var compound = new TopoDS_Compound();
+        builder.MakeCompound(compound);
+        var root = new TopoDS_Shape(compound);
+        using (var origin = new gp_Pnt(0, 0, 0))
+        using (var normal = Direction(TransformGizmoMath.Axis(axis)))
+        using (var start = Direction(TransformGizmoMath.Axis(from)))
+        using (var frame = new gp_Ax2(origin, normal, start))
+        using (var circle = new gp_Circ(frame, TransformGizmoMath.ArcRadius))
+        using (var arc = new BRepBuilderAPI_MakeEdge(circle, 0, Math.PI / 2))
+        using (var edge = arc.Edge())
+            builder.Add(root, edge);
+        using (var knob = BuildSphere(TransformGizmoMath.KnobCenter(axis), TransformGizmoMath.KnobRadius))
+            builder.Add(root, knob);
+        return root;
+    }
+
+    private static TopoDS_Shape BuildPlaneHandle(int axis)
+    {
+        var center = TransformGizmoMath.PlaneHandleCenter(axis);
+        double half = TransformGizmoMath.PlaneHandleHalf;
+        using var corner = new gp_Pnt(center.X - half, center.Y - half, center.Z - half);
+        using var box = new BRepPrimAPI_MakeBox(corner, 2 * half, 2 * half, 2 * half);
+        return box.Shape();
+    }
+
+    private static TopoDS_Shape BuildSphere(Vector3d center, double radius)
+    {
+        using var point = Point(center);
+        using var sphere = new BRepPrimAPI_MakeSphere(point, radius);
+        return sphere.Shape();
+    }
+
+    private void Ensure() { viewer.EnsureThread(); ObjectDisposedException.ThrowIf(disposed, this); }
+
+    public void Dispose()
+    {
+        if (disposed) return;
+        disposed = true;
+        foreach (var (_, shape, _) in parts)
+        {
+            try
+            {
+                if (!viewer.IsDisposed)
+                {
+                    using var item = shape.Share();
+                    viewer.Context.Remove(item.AsAIS_InteractiveObject(), false);
+                }
+            }
+            finally { shape.Dispose(); }
+        }
+        parts.Clear();
+    }
+}

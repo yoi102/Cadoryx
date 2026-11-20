@@ -371,7 +371,6 @@ public partial class ViewportPane
             menu.Header=Strings.ResourceManager.GetString(key,Strings.Culture)??key;
             menu.IsChecked=host.Viewport?.GizmoMode==(key switch
             {
-                "GizmoRotate"=>OccurrenceGizmoMode.Rotate,
                 "GizmoScale"=>OccurrenceGizmoMode.Scale,
                 _=>OccurrenceGizmoMode.Move
             });
@@ -385,7 +384,6 @@ public partial class ViewportPane
         if(sender is not MenuItem {Tag:string key}||host?.Viewport is not {} viewport)return;
         viewport.SetOccurrenceGizmoMode(key switch
         {
-            "GizmoRotate"=>OccurrenceGizmoMode.Rotate,
             "GizmoScale"=>OccurrenceGizmoMode.Scale,
             _=>OccurrenceGizmoMode.Move
         });
@@ -569,7 +567,7 @@ public partial class ViewportPane
         string Label(string side)=>Strings.ResourceManager.GetString("ViewCube"+side,culture)??side;
         string font=culture.TwoLetterISOLanguageName switch{"zh"=>"Microsoft YaHei","ja"=>"Yu Gothic UI",_=>"Segoe UI"};
         return new(Label("Front"),Label("Back"),Label("Left"),Label("Right"),
-            Label("Top"),Label("Bottom"),font,18,0.55);
+            Label("Top"),Label("Bottom"),font,13,0.3);
     }
     private void OnNavigationStarted(object? sender,EventArgs e){ActivatePane();StopCameraAnimation();}
     private void StartCameraAnimation(CadProjection projection)

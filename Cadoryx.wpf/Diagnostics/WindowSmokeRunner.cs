@@ -579,7 +579,7 @@ internal static class WindowSmokeRunner
                 }
             throw new InvalidOperationException($"No visible {mode} part hit in the gizmo.");
         }
-        viewport.SetOccurrenceGizmoMode(OccurrenceGizmoMode.Rotate);
+        viewport.SetOccurrenceGizmoMode(OccurrenceGizmoMode.Move);
         viewport.SaveScreenshot(Path.Combine(output,"occurrence-gizmo-rotate.png"));
         var rotateStart=FindPart(ViewerManipulatorMode.Rotation);
         var rotateCenter=viewport.OccurrenceGizmoState!.Position.Origin;
@@ -595,7 +595,7 @@ internal static class WindowSmokeRunner
         for(int attempt=0;attempt<30&&OccurrencePlacement.Resolve(doc.Session.Snapshot,item.Path).Slot.LocalTransform==before;attempt++)await Idle();
         var rotated=OccurrencePlacement.Resolve(doc.Session.Snapshot,item.Path).Slot.LocalTransform;
         Check(rotated!=before&&rotated.Rotation!=before.Rotation,
-            "Rotation ring commits an occurrence rotation");
+            "Rotation arc commits an occurrence rotation");
         var storage=new CadDocumentStorage();
         var rotatedFile=Path.Combine(output,"occurrence-rotated.cadoryx");
         await doc.Session.SaveAsync(storage,rotatedFile);

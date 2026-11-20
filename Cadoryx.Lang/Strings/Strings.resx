@@ -2150,7 +2150,7 @@
     <value>Drag an action to a sector; drag a sector to the center to clear it.</value>
   </data>
   <data name="GizmoMove" xml:space="preserve">
-    <value>Move (axes / planes)</value>
+    <value>Move / rotate</value>
   </data>
   <data name="GizmoRotate" xml:space="preserve">
     <value>Rotate</value>

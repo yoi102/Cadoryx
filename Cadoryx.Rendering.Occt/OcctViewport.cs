@@ -892,6 +892,7 @@ public sealed partial class OcctViewport : ICadViewport
         if(cubeClick){viewer.MoveTo(x,y);UpdateCubeHover(x,y);return;}
         if(constructing&&(buttons&6)==0){ConstructionPointer?.Invoke(this,(x,y,false));UpdateCubeHover(x,y);return;}
         if(Math.Abs(x-pressX)>2||Math.Abs(y-pressY)>2)selectionClick=false;
+        if(buttons==0&&UpdateTransformGizmoHover(x,y))viewer.Redraw();
         var navigationButtons=buttons&pressedButtons;
         if(highlightWhileHover||navigationButtons!=0)
             viewer.Input.PointerMoved(x,y,(ViewerPointerButtons)navigationButtons,(ViewerModifierKeys)modifiers);

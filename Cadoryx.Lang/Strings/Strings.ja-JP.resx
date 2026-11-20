@@ -2128,7 +2128,7 @@
     <value>操作をセクターにドラッグします。セクターを中央にドラッグすると消去できます。</value>
   </data>
   <data name="GizmoMove" xml:space="preserve">
-    <value>移動（軸／平面）</value>
+    <value>移動／回転</value>
   </data>
   <data name="GizmoRotate" xml:space="preserve">
     <value>回転</value>
