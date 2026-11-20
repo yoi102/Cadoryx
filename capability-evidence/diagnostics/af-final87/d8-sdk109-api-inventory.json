@@ -1,0 +1,26 @@
+{
+  "state": "EXACT109_NAMES_ABSENT_PRIVATE_HOOKS_ELIDED_ALTERNATE_CAPABILITY_REVIEW_PENDING",
+  "version": "8.0.1-preview.109.native-construction-retirement.2",
+  "report": {
+    "path": "G:\\proCache\\Cadoryx\\persistent\\af-d8-api109-inventory-001\\report.json",
+    "sha256": "8B2E861A4471AE1B043CEEEDBFBB7842770855D91DEDD0CC2DF3896CC2BA0833"
+  },
+  "qualification": {
+    "path": "C:\\Users\\yoiri\\source\\repos\\Cadoryx\\.local\\evidence\\af-d8-api109-inventory-001\\qualification.json",
+    "sha256": "0CC173C4C854C85CA983D72D874CC7FA29083C055336A59450B4966BB6B2523F"
+  },
+  "packages": 14,
+  "managed": 13,
+  "exactNamesPresent": {
+    "CaptureWithBSplineCoefficients": [],
+    "GetOriginalBSplineCoefficients": [],
+    "ProjectWithBSplines": []
+  },
+  "compiledPrivateHooksPresent": {
+    "TryConfirmOriginalAnalyticSpanLimit": false,
+    "TryCreateAnalyticLimitDomainProof": false
+  },
+  "alternativeCapabilityReview": "REQUESTED_FROM_AUTHORIZED_OCCTSHARP_THREAD_SOURCE_LIGHT_ONLY",
+  "productOrNativeExecution": false,
+  "AFComplete": false
+}
