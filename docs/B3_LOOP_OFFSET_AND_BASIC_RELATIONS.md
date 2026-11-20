@@ -36,8 +36,8 @@ sketches v7→v8 复用现有约束记录的 Kind/Targets/Values/Enabled：`midp
 
 ## 验证
 
-- [轮廓偏移测试](../Cadoryx.Tests.Integration/SketchLoopOffsetTests.cs)：正/负距离及反向来源、矩形和精确半圆顶轮廓的原生实体体积、非相切直线—圆弧/圆弧—圆弧交点、凹角/共线、窄颈分裂拒绝、塌陷、分叉、过长尖角、不同闭环选择、圆半径，以及预览取消/确认、关联拉伸、撤销/重开。
-- [基本关系测试](../Cadoryx.Tests.Integration/SketchBasicRelationTests.cs)：中点移动/禁用/冲突/预算、斜轴与反向轴、平移归一化、对称轴也参与求解、冗余、错误目标及删除清理；界面任意顺序选择、v7 迁移/伪装拒绝，以及对称/中点驱动三角形实体从 36→56 mm³ 的预览、确认、撤销和保存重开。
+- [轮廓偏移测试](../Cadoryx.Tests.Integration/Sketches/SketchLoopOffsetTests.cs)：正/负距离及反向来源、矩形和精确半圆顶轮廓的原生实体体积、非相切直线—圆弧/圆弧—圆弧交点、凹角/共线、窄颈分裂拒绝、塌陷、分叉、过长尖角、不同闭环选择、圆半径，以及预览取消/确认、关联拉伸、撤销/重开。
+- [基本关系测试](../Cadoryx.Tests.Integration/Sketches/SketchBasicRelationTests.cs)：中点移动/禁用/冲突/预算、斜轴与反向轴、平移归一化、对称轴也参与求解、冗余、错误目标及删除清理；界面任意顺序选择、v7 迁移/伪装拒绝，以及对称/中点驱动三角形实体从 36→56 mm³ 的预览、确认、撤销和保存重开。
 - 与既有混合曲线回归联合专项 **29/29** 通过：[TRX](../artifacts/b3-tests/b3-focused-final.trx)。锁定还原和 Release 全解决方案构建通过，**零警告/错误**；全量 **677/677** 通过，零跳过。
 - 发布版完整桌面冒烟 PASS：[结果](../artifacts/smoke-20260930-211811/result.txt)，包含真实原生视口、导入/导出、文档切换、草图关联拉伸和资源释放；绑定日志为空。
 - B3 独立桌面专项 PASS：[结果](../artifacts/b3-accepted-sketch-smoke/result.txt)。通过生产 MetroWindow 和 SendInput 鼠标输入验证闭环偏移、共享端点、塌陷拒绝、偏移撤销/重做、中点/对称按钮绑定与求解、关系撤销/重做、预览关闭取消；关闭后资产数为零，绑定日志为空。[英文](../artifacts/b3-accepted-sketch-smoke/editor-loop-offset-relations-en-US.png)、[中文](../artifacts/b3-accepted-sketch-smoke/editor-loop-offset-relations-zh-CN.png)、[日文](../artifacts/b3-accepted-sketch-smoke/editor-loop-offset-relations-ja-JP.png)截图均已逐张检查，控件、关系提示与底部操作可读。

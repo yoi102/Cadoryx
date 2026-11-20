@@ -16,6 +16,8 @@ using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.Tests.Sketches;
+using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests;
 

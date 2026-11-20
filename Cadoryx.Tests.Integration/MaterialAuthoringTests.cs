@@ -18,6 +18,7 @@ using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.IO.Sections;
+using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests;
 

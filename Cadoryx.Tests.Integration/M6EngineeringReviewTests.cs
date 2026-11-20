@@ -14,6 +14,8 @@ using Cadoryx.Db.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
+using Cadoryx.Tests.Sketches;
+using Cadoryx.Tests.Storage;
 
 namespace Cadoryx.Tests;
 public sealed class M6EngineeringReviewTests
