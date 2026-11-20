@@ -82,9 +82,33 @@ public partial class ModelTreeToolboxView
         if(e.ChangedButton!=MouseButton.Left||e.OriginalSource is not DependencyObject source||!ReferenceEquals(FindTreeRow(source),sender))return;
         if(((TreeViewItem)sender).DataContext is ModelTreeItemViewModel row&&Open(row))e.Handled=true;
     }
-    private void OnTreeKeyDown(object sender,KeyEventArgs e)
+    private async void OnTreeKeyDown(object sender,KeyEventArgs e)
     {
-        if(e.Key==Key.Enter&&Keyboard.Modifiers==ModifierKeys.None&&ModelTree.SelectedItem is ModelTreeItemViewModel row&&Open(row))e.Handled=true;
+        // Keys typed into the rename box are its own.
+        if(e.OriginalSource is TextBox||Keyboard.Modifiers!=ModifierKeys.None||
+           ModelTree.SelectedItem is not ModelTreeItemViewModel row||DataContext is not ModelTreeToolboxViewModel vm)return;
+        switch(e.Key)
+        {
+            case Key.Enter when Open(row):e.Handled=true;break;
+            case Key.F2 when vm.BeginRename(row):e.Handled=true;break;
+            case Key.Delete when vm.CanDelete(row):e.Handled=true;await vm.DeleteAsync(row);break;
+        }
+    }
+    private async void OnRenameKeyDown(object sender,KeyEventArgs e)
+    {
+        if(sender is not FrameworkElement {DataContext:ModelTreeItemViewModel row}||DataContext is not ModelTreeToolboxViewModel vm)return;
+        if(e.Key==Key.Enter){e.Handled=true;ModelTree.Focus();await vm.CommitRenameAsync(row);}
+        else if(e.Key==Key.Escape){e.Handled=true;vm.CancelRename(row);ModelTree.Focus();}
+    }
+    private async void OnRenameLostFocus(object sender,KeyboardFocusChangedEventArgs e)
+    {
+        if(sender is FrameworkElement {DataContext:ModelTreeItemViewModel {IsRenaming:true} row}&&DataContext is ModelTreeToolboxViewModel vm)
+            await vm.CommitRenameAsync(row);
+    }
+    private void OnRenameVisibleChanged(object sender,DependencyPropertyChangedEventArgs e)
+    {
+        if(e.NewValue is true&&sender is TextBox box)
+            _=Dispatcher.BeginInvoke(DispatcherPriority.Input,()=>{box.Focus();box.SelectAll();});
     }
     /// <summary>Edits the row's feature or sketch, as double-click and Enter do in a feature tree.</summary>
     private bool Open(ModelTreeItemViewModel row)
@@ -99,18 +123,40 @@ public partial class ModelTreeToolboxView
     {
         if(e.OriginalSource is not DependencyObject source||DataContext is not ModelTreeToolboxViewModel vm)return;
         var row=FindTreeRow(source);
-        if(row?.DataContext is ModelTreeItemViewModel {Sketch:not null,Feature:null} sketchRow)
+        if(row?.DataContext is not ModelTreeItemViewModel item){return;}
+        ContextMenu? menu=null;
+        if(item.Feature is not null)menu=CreateFeatureMenu(item);
+        else if(item.Sketch is not null)
         {
-            var sketchMenu=new ContextMenu();var edit=new MenuItem{Header=Strings.EditSketch,FontWeight=FontWeights.SemiBold};
-            edit.Click+=(_,_)=>{vm.Select(sketchRow);Open(sketchRow);};sketchMenu.Items.Add(edit);row.ContextMenu=sketchMenu;return;
+            menu=new ContextMenu();var edit=new MenuItem{Header=Strings.EditSketch,FontWeight=FontWeights.SemiBold};
+            edit.Click+=(_,_)=>{vm.Select(item);Open(item);};menu.Items.Add(edit);
         }
-        if(row?.DataContext is ModelTreeItemViewModel {Path:not null,Target:null,Feature:null,Sketch:null} occurrence)
+        else if(ModelTreeToolboxViewModel.IsInstanceRow(item))
         {
-            var arrayMenu=new ContextMenu();var array=new MenuItem{Header=Strings.AssemblyPattern};
-            array.Click+=(_,_)=>vm.EditAssemblyRepetition(occurrence);arrayMenu.Items.Add(array);row.ContextMenu=arrayMenu;return;
+            menu=new ContextMenu();var array=new MenuItem{Header=Strings.AssemblyPattern};
+            array.Click+=(_,_)=>vm.EditAssemblyRepetition(item);menu.Items.Add(array);
         }
-        if(row?.DataContext is not ModelTreeItemViewModel {Feature:{}} feature)return;
-        row.ContextMenu=CreateFeatureMenu(feature);
+        else if(item.Target is not null)menu=new ContextMenu();
+        if(menu is not null)AddRenameAndDelete(menu,vm,item);
+        // The history group row, or a body in a read-only document, has nothing to offer: open no empty menu.
+        if(menu is null||menu.Items.Count==0){row.ContextMenu=null;e.Handled=true;return;}
+        row.ContextMenu=menu;
+    }
+    private static void AddRenameAndDelete(ContextMenu menu,ModelTreeToolboxViewModel vm,ModelTreeItemViewModel row)
+    {
+        bool rename=vm.CanRename(row),delete=vm.CanDelete(row);
+        if(!rename&&!delete)return;
+        if(menu.Items.Count>0)menu.Items.Add(new Separator());
+        if(rename)
+        {
+            var item=new MenuItem{Header=Strings.Rename,InputGestureText="F2"};
+            item.Click+=(_,_)=>vm.BeginRename(row);menu.Items.Add(item);
+        }
+        if(delete)
+        {
+            var item=new MenuItem{Header=Strings.Delete,InputGestureText="Del"};
+            item.Click+=async (_,_)=>await vm.DeleteAsync(row);menu.Items.Add(item);
+        }
     }
     internal ContextMenu CreateFeatureMenu(ModelTreeItemViewModel feature)
     {

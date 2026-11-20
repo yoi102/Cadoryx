@@ -1,6 +1,7 @@
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
@@ -134,6 +135,55 @@ public sealed class M6WorkspaceToolsTests
             Assert.True(tree.EditFeature(row));
             Assert.Equal(feature.Id,vm.EditingFeature);
             Assert.False(tree.EditFeature(tree.Items[0]));
+        }
+        finally{tree.Bind(null);vm.Detach();}
+    }
+
+    [Fact] public async Task TreeRenamesAndDeletesWhatItsCommandsSupportAndUndoRestoresIt()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Tree names"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(2,3,4,RigidTransform3d.Identity),"Box"));
+        var featureId=session.Snapshot.Features.Values.Single().Id;var bodyId=session.Snapshot.Bodies.Keys.Single();
+        var sketch=CadSketch.Create(session.Snapshot.Features[featureId].PartId,"Sketch",RigidTransform3d.Identity);
+        await session.ExecuteAsync(new EditDocumentCommand("Add sketch",s=>s with{Sketches=s.Sketches.Add(sketch.Id,sketch)}));
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        var tree=new ModelTreeToolboxViewModel(new Icons());
+        static IEnumerable<ModelTreeItemViewModel> Expand(IEnumerable<ModelTreeItemViewModel> items)
+        {foreach(var item in items.ToArray()){item.IsExpanded=true;yield return item;foreach(var child in Expand(item.Children))yield return child;}}
+        ModelTreeItemViewModel Row(Func<ModelTreeItemViewModel,bool> match)=>Expand(tree.Items).Single(match);
+        async Task Rename(Func<ModelTreeItemViewModel,bool> match,string name)
+        {var row=Row(match);Assert.True(tree.BeginRename(row));Assert.True(row.IsRenaming);row.EditName=name;await tree.CommitRenameAsync(row);Assert.False(row.IsRenaming);}
+        try
+        {
+            tree.Bind(vm);
+            var history=Row(r=>r.Kind==Cadoryx.Lang.Strings.Strings.FeatureHistory);
+            Assert.False(tree.CanRename(history));Assert.False(tree.CanDelete(history));
+            Assert.False(tree.CanDelete(Row(r=>r.Feature==featureId)));Assert.False(tree.CanDelete(Row(r=>r.Target?.BodyId==bodyId)));
+
+            await Rename(r=>r.Feature==featureId,"  Base block ");
+            Assert.Equal("Base block",session.Snapshot.Features[featureId].Name);
+            await Rename(r=>r.Target?.BodyId==bodyId,"Block body");
+            Assert.Equal("Block body",session.Snapshot.Bodies[bodyId].Name);
+            await Rename(r=>r.Sketch==sketch.Id,"Profile");
+            Assert.Equal("Profile",session.Snapshot.Sketches[sketch.Id].Name);
+            await Rename(ModelTreeToolboxViewModel.IsInstanceRow,"Bracket");
+            var root=(AssemblyDefinition)session.Snapshot.Definitions[session.Snapshot.RootAssemblyId];
+            Assert.Equal("Bracket",root.Children.Single().Name);
+
+            // Esc and an empty name change nothing.
+            var named=session.Snapshot.StateId;
+            var cancelled=Row(r=>r.Feature==featureId);tree.BeginRename(cancelled);cancelled.EditName="Other";tree.CancelRename(cancelled);
+            await tree.CommitRenameAsync(cancelled);
+            await Rename(r=>r.Feature==featureId,"   ");
+            Assert.Equal(named,session.Snapshot.StateId);
+
+            Assert.True(await tree.DeleteAsync(Row(r=>r.Sketch==sketch.Id)));
+            Assert.False(session.Snapshot.Sketches.ContainsKey(sketch.Id));
+            await session.UndoAsync();Assert.True(session.Snapshot.Sketches.ContainsKey(sketch.Id));
+            Assert.True(await tree.DeleteAsync(Row(ModelTreeToolboxViewModel.IsInstanceRow)));
+            Assert.Empty(((AssemblyDefinition)session.Snapshot.Definitions[session.Snapshot.RootAssemblyId]).Children);
+            await session.UndoAsync();Assert.Equal(named,session.Snapshot.StateId);
         }
         finally{tree.Bind(null);vm.Detach();}
     }

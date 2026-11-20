@@ -128,17 +128,32 @@
    <TreeView.Resources>
     <HierarchicalDataTemplate DataType="{x:Type vm:ModelTreeItemViewModel}" ItemsSource="{Binding Children}">
      <DockPanel Height="32" LastChildFill="True">
+      <!-- Only bodies can be checked; other rows keep the space so names stay aligned but show no dead check box. -->
       <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanCheck}"
-                VerticalAlignment="Center" Margin="5,0,8,0"/>
-      <TextBlock Text="{Binding Name}" ToolTip="{Binding Kind}" VerticalAlignment="Center"
-                 TextTrimming="CharacterEllipsis" Margin="0,0,6,0">
-       <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
-        <DataTrigger Binding="{Binding IsSuppressed}" Value="True">
-         <Setter Property="Opacity" Value="0.55"/><Setter Property="FontStyle" Value="Italic"/>
-        </DataTrigger>
-        <DataTrigger Binding="{Binding IsAfterCursor}" Value="True"><Setter Property="Opacity" Value="0.45"/></DataTrigger>
-       </Style.Triggers></Style></TextBlock.Style>
-      </TextBlock>
+                VerticalAlignment="Center" Margin="5,0,8,0">
+       <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Style.Triggers>
+        <DataTrigger Binding="{Binding CanCheck}" Value="False"><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
+       </Style.Triggers></Style></CheckBox.Style>
+      </CheckBox>
+      <Grid>
+       <TextBlock Text="{Binding Name}" ToolTip="{Binding Kind}" VerticalAlignment="Center"
+                  TextTrimming="CharacterEllipsis" Margin="0,0,6,0">
+        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+         <DataTrigger Binding="{Binding IsSuppressed}" Value="True">
+          <Setter Property="Opacity" Value="0.55"/><Setter Property="FontStyle" Value="Italic"/>
+         </DataTrigger>
+         <DataTrigger Binding="{Binding IsAfterCursor}" Value="True"><Setter Property="Opacity" Value="0.45"/></DataTrigger>
+         <DataTrigger Binding="{Binding IsRenaming}" Value="True"><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
+        </Style.Triggers></Style></TextBlock.Style>
+       </TextBlock>
+       <!-- In-place rename (F2): Enter or leaving the box applies, Esc cancels. -->
+       <TextBox Text="{Binding EditName,UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,6,0"
+                KeyDown="OnRenameKeyDown" LostKeyboardFocus="OnRenameLostFocus" IsVisibleChanged="OnRenameVisibleChanged">
+        <TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+         <DataTrigger Binding="{Binding IsRenaming}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+        </Style.Triggers></Style></TextBox.Style>
+       </TextBox>
+      </Grid>
      </DockPanel>
     </HierarchicalDataTemplate>
    </TreeView.Resources>

@@ -11,6 +11,8 @@ using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.History;
+using Cadoryx.Commands.Assemblies;
+using Cadoryx.Commands.Sketches;
 namespace Cadoryx.ViewModels.Toolboxes;
 public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
 {
@@ -206,6 +208,65 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         }
         catch(Exception ex){doc.Report(ex);}
     }
+    // Rename and delete from the tree. Rows are bodies, instances, features and sketches; the "feature history"
+    // group row has a path but is none of these. Features and bodies cannot be deleted: there is no command for it.
+    public static bool IsInstanceRow(ModelTreeItemViewModel row)=>
+        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&row.Kind!=Strings.FeatureHistory;
+    private bool CanChange=>document is {IsReadOnly:false,IsClosingRequested:false};
+    public bool CanRename(ModelTreeItemViewModel row)=>CanChange&&CurrentName(row) is not null;
+    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Sketch is not null||IsInstanceRow(row));
+    private string? CurrentName(ModelTreeItemViewModel row)
+    {
+        if(document is null)return null;
+        var snapshot=document.Session.Snapshot;
+        try
+        {
+            if(row.Target is {} target)return snapshot.Bodies.TryGetValue(target.BodyId,out var body)?body.Name:null;
+            if(row.Feature is {} feature)return snapshot.Features.TryGetValue(feature,out var f)?f.Name:null;
+            if(row.Sketch is {} sketch)return snapshot.Sketches.TryGetValue(sketch,out var s)?s.Name:null;
+            return IsInstanceRow(row)?OccurrencePlacement.Resolve(snapshot,row.Path!).Slot.Name:null;
+        }
+        catch(CadValidationException){return null;}
+    }
+    public bool BeginRename(ModelTreeItemViewModel row)
+    {
+        if(!CanRename(row))return false;
+        foreach(var other in All(Items))other.IsRenaming=false;
+        row.EditName=CurrentName(row)!;row.IsRenaming=true;
+        return true;
+    }
+    public void CancelRename(ModelTreeItemViewModel row)=>row.IsRenaming=false;
+    public async Task CommitRenameAsync(ModelTreeItemViewModel row)
+    {
+        if(!row.IsRenaming)return;
+        row.IsRenaming=false;
+        if(document is not {} doc||CurrentName(row) is not {} current)return;
+        var name=row.EditName.Trim();
+        if(name.Length==0||name==current)return;
+        ICadDocumentCommand command=row switch
+        {
+            {Target:{} target}=>DocumentEdits.RenameBody(target.BodyId,name),
+            {Feature:{} feature}=>DocumentEdits.RenameFeature(feature,name),
+            {Sketch:{} sketch}=>DocumentEdits.RenameSketch(sketch,name),
+            _=>AssemblyOccurrenceCommands.RenameOccurrence(row.Path!,name)
+        };
+        try{await doc.Session.ExecuteAsync(command);}
+        catch(Exception ex){doc.Report(ex);}
+    }
+    /// <summary>Removes an instance or a sketch; Ctrl+Z restores it. A sketch still used by a feature is refused.</summary>
+    public async Task<bool> DeleteAsync(ModelTreeItemViewModel row)
+    {
+        if(!CanDelete(row)||document is not {} doc)return false;
+        ICadDocumentCommand command=row.Sketch is {} sketch?new RemoveSketchCommand(sketch):AssemblyOccurrenceCommands.Remove(row.Path!);
+        try
+        {
+            await doc.Session.ExecuteAsync(command);
+            if(row.Sketch is not null&&doc.SelectedSketchId==row.Sketch)doc.SelectedSketchId=null;
+            if(IsInstanceRow(row))doc.Selection.SelectOccurrence(null);
+            return true;
+        }
+        catch(Exception ex){doc.Report(ex);return false;}
+    }
     /// <summary>Opens the feature of a tree row in its editor; rows without a feature are left alone.</summary>
     public bool EditFeature(ModelTreeItemViewModel item)
     {
@@ -304,6 +365,9 @@ public partial class ModelTreeItemViewModel(string name,string kind,SelectionTar
     [ObservableProperty] private bool isExpanded;
     [ObservableProperty] private bool isChecked;
     [ObservableProperty] private bool isSelected;
+    /// <summary>The row shows a name box instead of its name (F2 / Rename).</summary>
+    [ObservableProperty] private bool isRenaming;
+    [ObservableProperty] private string editName="";
     partial void OnIsExpandedChanged(bool value)
     {
         if(!value||loader is null)return;

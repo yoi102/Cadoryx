@@ -152,6 +152,19 @@ public static class DocumentEdits
     {
         CadGuard.Name(name);var b=EditableBody(doc,id);return WithBody(doc,b with{Name=name});
     });
+    /// <summary>Renames a feature's history entry; its recipe, results and bodies are unchanged.</summary>
+    public static ICadDocumentCommand RenameFeature(FeatureId id,string name)=>new EditDocumentCommand(Strings.Rename,doc=>
+    {
+        CadGuard.Name(name);
+        if(!doc.Features.TryGetValue(id,out var feature))throw new CadValidationException("Feature no longer exists.");
+        return feature.Name==name?doc:doc with{Features=doc.Features.SetItem(id,feature with{Name=name})};
+    });
+    public static ICadDocumentCommand RenameSketch(SketchId id,string name)=>new EditDocumentCommand(Strings.Rename,doc=>
+    {
+        CadGuard.Name(name);
+        if(!doc.Sketches.TryGetValue(id,out var sketch))throw new CadValidationException("Sketch no longer exists.");
+        return sketch.Name==name?doc:doc with{Sketches=doc.Sketches.SetItem(id,sketch with{Name=name})};
+    });
     public static ICadDocumentCommand SetAppearance(BodyId id,CadAppearance appearance)=>new EditDocumentCommand(Strings.SetAppearance,doc=>
     {
         var b=EditableBody(doc,id);return WithBody(doc,b with{Appearance=appearance});
