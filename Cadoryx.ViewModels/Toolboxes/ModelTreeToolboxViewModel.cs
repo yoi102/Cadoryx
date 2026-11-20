@@ -214,7 +214,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&row.Kind!=Strings.FeatureHistory;
     private bool CanChange=>document is {IsReadOnly:false,IsClosingRequested:false};
     public bool CanRename(ModelTreeItemViewModel row)=>CanChange&&CurrentName(row) is not null;
-    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Sketch is not null||IsInstanceRow(row));
+    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||IsInstanceRow(row));
     private string? CurrentName(ModelTreeItemViewModel row)
     {
         if(document is null)return null;
@@ -253,11 +253,17 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         try{await doc.Session.ExecuteAsync(command);}
         catch(Exception ex){doc.Report(ex);}
     }
-    /// <summary>Removes an instance or a sketch; Ctrl+Z restores it. A sketch still used by a feature is refused.</summary>
+    /// <summary>Removes a body, feature, sketch or instance; Ctrl+Z restores it. Anything still used elsewhere is refused with the reason.</summary>
     public async Task<bool> DeleteAsync(ModelTreeItemViewModel row)
     {
         if(!CanDelete(row)||document is not {} doc)return false;
-        ICadDocumentCommand command=row.Sketch is {} sketch?new RemoveSketchCommand(sketch):AssemblyOccurrenceCommands.Remove(row.Path!);
+        ICadDocumentCommand command=row switch
+        {
+            {Target:{} target}=>new DeleteBodyCommand(target.BodyId),
+            {Feature:{} feature}=>new DeleteFeatureCommand(feature),
+            {Sketch:{} sketch}=>new RemoveSketchCommand(sketch),
+            _=>AssemblyOccurrenceCommands.Remove(row.Path!)
+        };
         try
         {
             await doc.Session.ExecuteAsync(command);

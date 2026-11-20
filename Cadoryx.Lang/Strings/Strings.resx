@@ -2113,6 +2113,12 @@
   <data name="CommandTerminal" xml:space="preserve">
     <value>Commands</value>
   </data>
+  <data name="DeleteFeature" xml:space="preserve">
+    <value>Delete feature</value>
+  </data>
+  <data name="DeleteBody" xml:space="preserve">
+    <value>Delete body</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>Suppress feature</value>
   </data>

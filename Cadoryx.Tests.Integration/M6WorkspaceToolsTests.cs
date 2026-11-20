@@ -159,7 +159,7 @@ public sealed class M6WorkspaceToolsTests
             tree.Bind(vm);
             var history=Row(r=>r.Kind==Cadoryx.Lang.Strings.Strings.FeatureHistory);
             Assert.False(tree.CanRename(history));Assert.False(tree.CanDelete(history));
-            Assert.False(tree.CanDelete(Row(r=>r.Feature==featureId)));Assert.False(tree.CanDelete(Row(r=>r.Target?.BodyId==bodyId)));
+            Assert.True(tree.CanDelete(Row(r=>r.Feature==featureId)));Assert.True(tree.CanDelete(Row(r=>r.Target?.BodyId==bodyId)));
 
             await Rename(r=>r.Feature==featureId,"  Base block ");
             Assert.Equal("Base block",session.Snapshot.Features[featureId].Name);
@@ -183,6 +183,12 @@ public sealed class M6WorkspaceToolsTests
             await session.UndoAsync();Assert.True(session.Snapshot.Sketches.ContainsKey(sketch.Id));
             Assert.True(await tree.DeleteAsync(Row(ModelTreeToolboxViewModel.IsInstanceRow)));
             Assert.Empty(((AssemblyDefinition)session.Snapshot.Definitions[session.Snapshot.RootAssemblyId]).Children);
+            await session.UndoAsync();Assert.Equal(named,session.Snapshot.StateId);
+            Assert.True(await tree.DeleteAsync(Row(r=>r.Feature==featureId)));
+            Assert.Empty(session.Snapshot.Features);Assert.Empty(session.Snapshot.Bodies);
+            await session.UndoAsync();Assert.Equal(named,session.Snapshot.StateId);
+            Assert.True(await tree.DeleteAsync(Row(r=>r.Target?.BodyId==bodyId)));
+            Assert.Empty(session.Snapshot.Features);Assert.Empty(session.Snapshot.Bodies);
             await session.UndoAsync();Assert.Equal(named,session.Snapshot.StateId);
         }
         finally{tree.Bind(null);vm.Detach();}

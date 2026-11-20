@@ -2091,6 +2091,12 @@
   <data name="CommandTerminal" xml:space="preserve">
     <value>命令</value>
   </data>
+  <data name="DeleteFeature" xml:space="preserve">
+    <value>删除特征</value>
+  </data>
+  <data name="DeleteBody" xml:space="preserve">
+    <value>删除实体</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>
   </data>

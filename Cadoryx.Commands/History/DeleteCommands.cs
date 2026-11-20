@@ -1,0 +1,145 @@
+using System.Collections;
+using System.Collections.Concurrent;
+using System.Collections.Immutable;
+using System.Reflection;
+using Cadoryx.Db;
+using Cadoryx.Lang.Strings;
+
+namespace Cadoryx.Commands.History;
+
+/// <summary>
+/// Removes a feature from its part's history. Only a feature nothing else builds on can go: its bodies' upstream
+/// features become the part's result again, exactly as when it is suppressed, and the feature then leaves the history.
+/// Anything still naming the feature or its body (another feature, a datum, a drawing, a topology reference ...)
+/// blocks the deletion with a message saying so. Undo restores it.
+/// </summary>
+public sealed class DeleteFeatureCommand(FeatureId featureId) : ICadDocumentCommand
+{
+    public string Name=>Strings.ResourceManager.GetString("DeleteFeature",Strings.Culture)??"Delete feature";
+    public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var doc=context.Snapshot;
+        if(!doc.Features.TryGetValue(featureId,out var feature))throw new CadValidationException("Feature no longer exists.");
+        var dependencies=DatumPlanes.FeatureDependencies(doc);
+        var dependents=((PartDefinition)doc.Definitions[feature.PartId]).Features.Where(id=>id!=featureId&&dependencies[id].Contains(featureId))
+            .Select(id=>$"\"{doc.Features[id].Name}\"").ToArray();
+        if(dependents.Length>0)
+            throw new CadValidationException($"\"{feature.Name}\" is used by {string.Join(", ",dependents)}. Delete or edit those features first.");
+        if(doc.AssociatedSections.ContainsKey(featureId))
+            throw new CadValidationException("Detach the associated section before deleting its feature.");
+
+        var staged=feature.IsSuppressed?new PreparedDocumentEdit(doc):await FeatureRecompute.PrepareAsync(
+            context with{Snapshot=doc with{Features=doc.Features.SetItem(featureId,feature with{IsSuppressed=true})}},
+            [featureId],null,cancellationToken,reconcileOutputs:true).ConfigureAwait(false);
+        try
+        {
+            var next=staged.Snapshot;var part=(PartDefinition)next.Definitions[feature.PartId];
+            next=next with
+            {
+                Features=next.Features.Remove(featureId),Bodies=next.Bodies.Remove(feature.OutputBodyId),
+                Definitions=next.Definitions.SetItem(part.Id,part with{Features=part.Features.Remove(featureId),Bodies=part.Bodies.Remove(feature.OutputBodyId)})
+            };
+            DocumentReferences.ThrowIfReferenced(next,feature.Name,featureId,feature.OutputBodyId);
+            return staged.WithSnapshot(next.WithNewState());
+        }
+        catch{staged.Dispose();throw;}
+    }
+}
+
+/// <summary>
+/// Deletes a body. A body made by a feature with no upstream input goes with that feature; a body built from earlier
+/// features is history, so the user deletes its features from the tree instead. A body without a producer (an imported
+/// or frozen result) is removed when nothing else names it.
+/// </summary>
+public sealed class DeleteBodyCommand(BodyId bodyId) : ICadDocumentCommand
+{
+    public string Name=>Strings.ResourceManager.GetString("DeleteBody",Strings.Culture)??"Delete body";
+    public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var doc=context.Snapshot;
+        if(!doc.Bodies.TryGetValue(bodyId,out var body))throw new CadValidationException("Body no longer exists.");
+        if(doc.Layers[body.LayerId].IsLocked)throw new CadValidationException(Strings.LayerLocked);
+        if(doc.ExternalParts.ContainsKey(body.PartId))throw new CadValidationException("Detach the external part before editing its geometry.");
+        if(body.Producer is {} producer)
+        {
+            var feature=doc.Features[producer];
+            if(feature.Inputs.Length>0)
+                throw new CadValidationException($"\"{body.Name}\" is the result of \"{feature.Name}\" and earlier features. Delete features from the history instead.");
+            return new DeleteFeatureCommand(producer).PrepareAsync(context,cancellationToken);
+        }
+        var part=(PartDefinition)doc.Definitions[body.PartId];
+        var next=doc with{Bodies=doc.Bodies.Remove(bodyId),Definitions=doc.Definitions.SetItem(part.Id,part with{Bodies=part.Bodies.Remove(bodyId)})};
+        DocumentReferences.ThrowIfReferenced(next,body.Name,null,bodyId);
+        return Task.FromResult(new PreparedDocumentEdit(next.WithNewState()));
+    }
+}
+
+/// <summary>Finds what in a document still names a feature or body, by walking the snapshot's immutable data.</summary>
+internal static class DocumentReferences
+{
+    private static readonly ConcurrentDictionary<Type,FieldInfo[]> Fields=new();
+
+    internal static void ThrowIfReferenced(DocumentSnapshot doc,string name,FeatureId? feature,BodyId? body)
+    {
+        if(Find(doc,feature,body) is {} where)
+            throw new CadValidationException($"\"{name}\" is still referenced by {where}. Remove that reference first.");
+    }
+
+    /// <summary>The top-level part of the document (e.g. "Datums", "DrawingSheets") that names the feature or body, or null.</summary>
+    internal static string? Find(DocumentSnapshot doc,FeatureId? feature,BodyId? body)
+    {
+        var visited=new HashSet<object>(ReferenceEqualityComparer.Instance);
+        bool Visit(object? value,int depth)
+        {
+            switch(value)
+            {
+                case null:return false;
+                case FeatureId id:return id==feature;
+                case BodyId id:return id==body;
+                case string or Guid or decimal or DateTime or DateTimeOffset or TimeSpan:return false;
+            }
+            var type=value.GetType();
+            if(type.IsPrimitive||type.IsEnum||depth>256)return false;
+            if(!type.IsValueType&&!visited.Add(value))return false;
+            if(value is IEnumerable items)
+            {
+                if(ElementIsScalar(type))return false;
+                // A default (never initialised) ImmutableArray holds nothing but throws when enumerated.
+                if(type.IsGenericType&&type.GetGenericTypeDefinition()==typeof(ImmutableArray<>)&&
+                    (bool)type.GetProperty(nameof(ImmutableArray<int>.IsDefault))!.GetValue(value)!)return false;
+                foreach(var item in items)if(Visit(item,depth+1))return true;
+                return false;
+            }
+            if(type.Namespace?.StartsWith("Cadoryx",StringComparison.Ordinal)!=true&&
+                !(type.IsGenericType&&type.GetGenericTypeDefinition()==typeof(KeyValuePair<,>)))
+                return false;
+            foreach(var field in Fields.GetOrAdd(type,FieldsOf))
+                if(Visit(field.GetValue(value),depth+1))return true;
+            return false;
+        }
+        foreach(var field in Fields.GetOrAdd(typeof(DocumentSnapshot),FieldsOf))
+            if(Visit(field.GetValue(doc),1))return Describe(field);
+        return null;
+    }
+
+    private static FieldInfo[] FieldsOf(Type type)
+    {
+        var all=new List<FieldInfo>();
+        for(var t=type;t is not null&&t!=typeof(object);t=t.BaseType)
+            all.AddRange(t.GetFields(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly)
+                .Where(f=>!typeof(Delegate).IsAssignableFrom(f.FieldType)));
+        return all.ToArray();
+    }
+
+    private static bool ElementIsScalar(Type type)
+    {
+        var element=type.IsArray?type.GetElementType():type.GetInterfaces().Append(type)
+            .FirstOrDefault(i=>i.IsGenericType&&i.GetGenericTypeDefinition()==typeof(IEnumerable<>))?.GetGenericArguments()[0];
+        return element is not null&&(element.IsPrimitive||element.IsEnum||element==typeof(string)||element==typeof(Guid)||element==typeof(decimal));
+    }
+
+    // "<Datums>k__BackingField" -> "Datums"
+    private static string Describe(FieldInfo field)=>field.Name.StartsWith('<')?field.Name[1..field.Name.IndexOf('>')]:field.Name;
+}

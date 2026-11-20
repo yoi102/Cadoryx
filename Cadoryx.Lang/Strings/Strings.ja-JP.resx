@@ -2091,6 +2091,12 @@
   <data name="CommandTerminal" xml:space="preserve">
     <value>コマンド</value>
   </data>
+  <data name="DeleteFeature" xml:space="preserve">
+    <value>フィーチャーを削除</value>
+  </data>
+  <data name="DeleteBody" xml:space="preserve">
+    <value>ボディを削除</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
   </data>

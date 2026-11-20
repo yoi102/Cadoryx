@@ -21,6 +21,8 @@ public sealed class PreparedDocumentEdit(DocumentSnapshot snapshot,IEnumerable<I
 {
     private readonly IDisposable[] resources=temporary?.ToArray()??[];
     public DocumentSnapshot Snapshot { get; }=snapshot;
+    /// <summary>The same temporary resources, now owned by an edit of a further changed snapshot.</summary>
+    internal PreparedDocumentEdit WithSnapshot(DocumentSnapshot changed)=>new(changed,resources);
     public void Dispose(){foreach(var resource in resources)resource.Dispose();}
 }
 public sealed record DocumentChangeSet(DocumentId DocumentId,DocumentStateId Before,DocumentStateId After,long Generation,
