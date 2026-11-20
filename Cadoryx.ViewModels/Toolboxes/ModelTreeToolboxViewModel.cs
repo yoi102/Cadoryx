@@ -10,6 +10,7 @@ using Cadoryx.ViewModels.Services.Platform;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.History;
 namespace Cadoryx.ViewModels.Toolboxes;
 public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
 {

@@ -8,6 +8,7 @@ using Cadoryx.Kernel.Abstractions.Topology;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.Features;
 namespace Cadoryx.Tests;
 public sealed class FiniteSurfaceFromCommandPreflightTests
 {

@@ -11,6 +11,7 @@ using Cadoryx.wpf.Views;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
+using Cadoryx.Commands.Assemblies;
 
 namespace Cadoryx.wpf.Diagnostics;
 

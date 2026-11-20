@@ -4,6 +4,7 @@ using Cadoryx.CommandLine;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

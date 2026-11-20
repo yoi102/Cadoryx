@@ -10,6 +10,7 @@ using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.Assemblies;
 
 namespace Cadoryx.Tests;
 

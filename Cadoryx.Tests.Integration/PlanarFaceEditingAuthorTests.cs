@@ -11,6 +11,7 @@ using MessagePack;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Db.Features;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.Tests;
 

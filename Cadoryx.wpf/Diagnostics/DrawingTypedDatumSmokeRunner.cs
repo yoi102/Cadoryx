@@ -20,6 +20,9 @@ using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.wpf.Diagnostics;
 

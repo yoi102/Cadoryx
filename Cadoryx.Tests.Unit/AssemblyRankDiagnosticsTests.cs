@@ -2,6 +2,7 @@ using System.Reflection;
 using Cadoryx.Commands;
 using MathNet.Numerics.LinearAlgebra;
 using Xunit;
+using Cadoryx.Commands.Assemblies;
 
 namespace Cadoryx.Tests;
 
@@ -64,7 +65,7 @@ public sealed class AssemblyRankDiagnosticsTests
 
     private static (int Rank,bool Uncertain,double[][] Modes) Analyze(double[,] matrix,bool nullspace)
     {
-        var type=typeof(AssemblySolveCommands).Assembly.GetType("Cadoryx.Commands.AssemblyNumerics",true)!;
+        var type=typeof(AssemblySolveCommands).Assembly.GetType("Cadoryx.Commands.Assemblies.AssemblyNumerics",true)!;
         var result=type.GetMethod("Analyze",BindingFlags.Static|BindingFlags.NonPublic)!.Invoke(null,[matrix,nullspace])!;
         var analysis=result.GetType();
         return ((int)analysis.GetProperty("Rank")!.GetValue(result)!,

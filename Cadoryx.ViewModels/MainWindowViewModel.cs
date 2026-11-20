@@ -18,6 +18,7 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Settings;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
+using Cadoryx.Commands.Features;
 
 namespace Cadoryx.ViewModels;
 
@@ -507,7 +508,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task DeleteSketchAsync()
     {
         if(ActiveDocument is not {} doc||doc.SelectedSketchId is not {} id){StatusText=Strings.PickSketch;return;}
-        await RunAsync(()=>doc.Session.ExecuteAsync(new Cadoryx.Commands.RemoveSketchCommand(id)));
+        await RunAsync(()=>doc.Session.ExecuteAsync(new Cadoryx.Commands.Sketches.RemoveSketchCommand(id)));
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private void StartSketchFeature(string kind)=>ActiveDocument?.StartSketchFeature(kind);
     partial void OnActiveDocumentChanged(CadDocumentViewModel? value)

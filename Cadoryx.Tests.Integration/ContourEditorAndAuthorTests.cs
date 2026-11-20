@@ -13,6 +13,7 @@ using Operation=Cadoryx.Db.Features.LocalFeatureOperation;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.Tests;
 

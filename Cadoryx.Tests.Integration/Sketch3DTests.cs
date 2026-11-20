@@ -13,6 +13,8 @@ using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.Tests;
 

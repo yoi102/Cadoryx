@@ -13,6 +13,8 @@ using Cadoryx.Kernel.Abstractions.Topology;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.Tests;
 

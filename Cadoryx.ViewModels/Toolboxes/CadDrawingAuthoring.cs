@@ -7,6 +7,7 @@ using Cadoryx.Kernel.Abstractions;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using static Cadoryx.ViewModels.Toolboxes.CadDatumAuthoring;
 using Cadoryx.Db.Drawings;
+using Cadoryx.Commands.Drawings;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

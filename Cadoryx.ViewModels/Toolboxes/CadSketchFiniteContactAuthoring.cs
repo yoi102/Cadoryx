@@ -6,6 +6,7 @@ using Cadoryx.Sketching;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.Sketches;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

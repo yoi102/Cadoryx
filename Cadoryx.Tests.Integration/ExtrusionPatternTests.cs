@@ -17,6 +17,11 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.Assemblies;
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
+using Cadoryx.Commands.Sketches;
 
 namespace Cadoryx.Tests;
 

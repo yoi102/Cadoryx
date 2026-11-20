@@ -15,6 +15,7 @@ using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.Commands.Drawings;
 
 namespace Cadoryx.wpf.Views;
 

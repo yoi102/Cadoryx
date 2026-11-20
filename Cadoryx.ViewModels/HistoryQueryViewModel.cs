@@ -8,6 +8,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cadoryx.Kernel.Abstractions.Topology;
 using Cadoryx.Db.History;
+using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.ViewModels;
 

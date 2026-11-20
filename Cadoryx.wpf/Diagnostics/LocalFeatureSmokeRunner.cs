@@ -19,6 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 using LocalFeatureOperation=Cadoryx.Db.Features.LocalFeatureOperation;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.wpf.Diagnostics;
 

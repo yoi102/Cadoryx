@@ -14,6 +14,7 @@ using Cadoryx.wpf.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.Sketches;
 
 namespace Cadoryx.wpf.Diagnostics;
 

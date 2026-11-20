@@ -23,6 +23,7 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.Sketches;
 
 namespace Cadoryx.wpf.Diagnostics;
 

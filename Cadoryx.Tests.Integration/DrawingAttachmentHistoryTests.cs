@@ -7,6 +7,9 @@ using MessagePack;
 using Xunit;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.Tests;
 

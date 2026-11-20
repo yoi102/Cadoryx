@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
+using Cadoryx.Commands.Assemblies;
 
 namespace Cadoryx.ViewModels;
 

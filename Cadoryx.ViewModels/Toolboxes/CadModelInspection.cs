@@ -7,6 +7,7 @@ using Cadoryx.Sketching;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 

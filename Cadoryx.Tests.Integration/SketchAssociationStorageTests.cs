@@ -9,6 +9,7 @@ using Cadoryx.Sketching;
 using MessagePack;
 using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Commands.Sketches;
 
 namespace Cadoryx.Tests;
 

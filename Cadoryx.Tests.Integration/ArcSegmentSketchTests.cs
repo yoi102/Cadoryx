@@ -13,6 +13,7 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Commands.Sketches;
 
 namespace Cadoryx.Tests;
 

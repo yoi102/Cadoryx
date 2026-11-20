@@ -7,6 +7,8 @@ using MessagePack;
 using Xunit;
 using Operation=Cadoryx.Db.Features.LocalFeatureOperation;
 using Cadoryx.Db.Features;
+using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.Tests;
 
