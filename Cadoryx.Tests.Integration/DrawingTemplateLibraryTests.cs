@@ -16,6 +16,7 @@ using Cadoryx.Db.Features;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

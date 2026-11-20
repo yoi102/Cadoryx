@@ -6,6 +6,8 @@ using Cadoryx.Kernel.Occt;
 using Xunit;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

@@ -185,7 +185,7 @@ public sealed partial class NativeViewer : IDisposable
         return source;
     }
 
-    public ViewerSource CreateSource(global::Cadoryx.NativeOcct.XdeLabel label)
+    public ViewerSource CreateSource(global::Cadoryx.NativeOcct.Xde.XdeLabel label)
     {
         ArgumentNullException.ThrowIfNull(label);
         EnsureThread();

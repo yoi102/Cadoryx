@@ -3,6 +3,7 @@ using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Rendering.Occt;
 

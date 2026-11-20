@@ -4,6 +4,9 @@ using Cadoryx.NativeOcct;
 using Shape = OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 namespace Cadoryx.Kernel.Occt;
 

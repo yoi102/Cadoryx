@@ -7,6 +7,7 @@ using Cadoryx.Kernel.Abstractions.Drawings;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Kernel.Occt;
 

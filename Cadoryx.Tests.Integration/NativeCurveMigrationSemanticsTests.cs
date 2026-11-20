@@ -1,6 +1,7 @@
 using Cadoryx.NativeOcct;
 using OCCT;
 using Xunit;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

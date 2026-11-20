@@ -1,6 +1,7 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
+using Cadoryx.NativeOcct.Measurement;
 
 namespace Cadoryx.Kernel.Occt;
 

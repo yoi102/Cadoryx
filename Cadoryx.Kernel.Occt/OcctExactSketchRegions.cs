@@ -4,6 +4,8 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel:IExactSketchRegionRelations

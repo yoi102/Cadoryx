@@ -1,5 +1,6 @@
 using Cadoryx.NativeOcct;
 using OCCT;
+using Cadoryx.NativeOcct.Xde;
 
 namespace Cadoryx.Rendering.Occt;
 

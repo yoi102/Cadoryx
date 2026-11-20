@@ -1,6 +1,9 @@
 using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Kernel.Occt;
 

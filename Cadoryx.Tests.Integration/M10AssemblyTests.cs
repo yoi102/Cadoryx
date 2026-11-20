@@ -12,6 +12,7 @@ using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.History;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

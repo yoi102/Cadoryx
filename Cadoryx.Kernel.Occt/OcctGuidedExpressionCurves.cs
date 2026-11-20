@@ -2,6 +2,8 @@ using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Topology;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

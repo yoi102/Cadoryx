@@ -21,6 +21,8 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.wpf.Diagnostics;
 

@@ -4,6 +4,7 @@ using Cadoryx.Db;
 using Xunit;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Sketches;
 
 namespace Cadoryx.Tests;
 

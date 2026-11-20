@@ -8,6 +8,9 @@ using Xunit;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 namespace Cadoryx.Tests;
 public sealed class LocalHistoryInteropTests
 {

@@ -1,4 +1,6 @@
 using OCCT;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 namespace Cadoryx.NativeOcct;
 

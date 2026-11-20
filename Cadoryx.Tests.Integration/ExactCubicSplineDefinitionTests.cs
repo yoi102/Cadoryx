@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Xunit;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Sketches;
 
 namespace Cadoryx.Tests;
 

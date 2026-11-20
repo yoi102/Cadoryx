@@ -23,6 +23,8 @@ using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.IO.Sections;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

@@ -1,6 +1,8 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Security.Cryptography;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
 

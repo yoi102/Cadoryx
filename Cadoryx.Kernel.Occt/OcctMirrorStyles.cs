@@ -2,6 +2,7 @@ using Cadoryx.NativeOcct;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.NativeOcct.Xde;
 
 namespace Cadoryx.Kernel.Occt;
 

@@ -10,6 +10,7 @@ using Cadoryx.Db.Features;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Sections;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

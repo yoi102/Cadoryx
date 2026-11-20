@@ -20,6 +20,7 @@ using LocalFeatureOperation=Cadoryx.Db.Features.LocalFeatureOperation;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.History;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.wpf.Diagnostics;
 

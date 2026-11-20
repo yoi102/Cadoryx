@@ -16,6 +16,7 @@ using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.wpf.Diagnostics;
 

@@ -19,6 +19,7 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
+using Cadoryx.NativeOcct.Surfaces;
 
 namespace Cadoryx.Tests;
 

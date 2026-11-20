@@ -1,3 +1,5 @@
+using Cadoryx.NativeOcct.Measurement;
+
 namespace Cadoryx.NativeOcct;
 
 /// <summary>Coordinates retained by the application after native inspection ends.</summary>

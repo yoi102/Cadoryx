@@ -7,6 +7,8 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Topology;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Topology;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel

@@ -24,6 +24,7 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.wpf.Diagnostics;
 

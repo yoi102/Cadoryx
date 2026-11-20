@@ -14,6 +14,9 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.IO.Sections;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

@@ -21,6 +21,8 @@ using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

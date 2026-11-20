@@ -15,6 +15,7 @@ using Strings=Cadoryx.Lang.Strings.Strings;
 using static Cadoryx.wpf.Diagnostics.SketchEditorSmokeRunner;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Surfaces;
 
 namespace Cadoryx.wpf.Diagnostics;
 

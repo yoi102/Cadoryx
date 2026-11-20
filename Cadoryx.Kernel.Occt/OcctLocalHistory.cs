@@ -6,6 +6,9 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel
@@ -22,7 +25,7 @@ public sealed partial class OcctGeometryKernel
 
     private static void ConfirmDefeatureHistoryEvidence(TopologySnapshot source,LocalFeatureResult operation,DefeatureHistoryEvidence evidence)
     {
-        if(operation.Diagnostics.Operation!=global::Cadoryx.NativeOcct.LocalFeatureOperation.Defeature||
+        if(operation.Diagnostics.Operation!=global::Cadoryx.NativeOcct.Features.LocalFeatureOperation.Defeature||
             !operation.Diagnostics.AlgorithmDone||!operation.Diagnostics.ShapeIsValid||
             !operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution)||
             !Equals(operation.Source,source.Identity)||operation.SourceFingerprint!=source.Fingerprint||

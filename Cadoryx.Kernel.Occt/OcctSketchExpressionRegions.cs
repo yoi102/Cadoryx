@@ -5,6 +5,9 @@ using Cadoryx.Kernel.Abstractions;
 using AuthorKind=Cadoryx.Db.Sketches.SketchCurveExpressionKind;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -84,12 +87,12 @@ public sealed partial class OcctGeometryKernel:IExactSketchExpressionRegions
     private static (SketchCurveExpressionGeometry Geometry,int Depth) CopyParallel(SketchCurveExpression2d result,SketchCurveExpression2d normalizedSource,
         SketchCurveExpressionGeometry original,NativeExpression frame,bool traversalReversed)
     {
-        var parallel=result.Kind==global::Cadoryx.NativeOcct.SketchCurveExpressionKind.Continuation?result.Basis!:result;
-        if(parallel.Kind!=global::Cadoryx.NativeOcct.SketchCurveExpressionKind.Offset||parallel.Basis is null||!SameNativeExpression(parallel.Basis,normalizedSource))
+        var parallel=result.Kind==global::Cadoryx.NativeOcct.Sketches.SketchCurveExpressionKind.Continuation?result.Basis!:result;
+        if(parallel.Kind!=global::Cadoryx.NativeOcct.Sketches.SketchCurveExpressionKind.Offset||parallel.Basis is null||!SameNativeExpression(parallel.Basis,normalizedSource))
             throw new CadValidationException("Parallel output lost the complete declared source prefix.");
         double a=RegionAuthorParameter(original,frame,result.FirstParameter),b=RegionAuthorParameter(original,frame,result.LastParameter);double first=Math.Min(a,b),last=Math.Max(a,b);
         bool direction=result.Reversed^(frame.ParameterSign<0);var offset=original.Offset(parallel.SignedOffset*(traversalReversed?-1:1));
-        if(result.Kind==global::Cadoryx.NativeOcct.SketchCurveExpressionKind.Continuation)
+        if(result.Kind==global::Cadoryx.NativeOcct.Sketches.SketchCurveExpressionKind.Continuation)
             return(new(AuthorKind.Continuation,null,offset,0,first,last,direction),2);
         return(offset with{FirstParameter=first,LastParameter=last,Reversed=direction},1);
     }
@@ -145,7 +148,7 @@ public sealed partial class OcctGeometryKernel:IExactSketchExpressionRegions
     }
     private static SketchCurveExpressionGeometry CopyBridge(SketchCurveExpression2d result,SketchExpressionOffsetSegmentKind kind)
     {
-        if(result.Kind!=global::Cadoryx.NativeOcct.SketchCurveExpressionKind.Primitive||result.Primitive is not {} primitive)
+        if(result.Kind!=global::Cadoryx.NativeOcct.Sketches.SketchCurveExpressionKind.Primitive||result.Primitive is not {} primitive)
             throw new CadValidationException("A connection must retain its explicit primitive definition.");
         Point2d P(SketchPoint2d point)=>new(point.X,point.Y);
         if(kind==SketchExpressionOffsetSegmentKind.BevelBridge&&primitive.Kind==SketchCurveKind.Segment)

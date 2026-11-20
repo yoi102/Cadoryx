@@ -22,6 +22,7 @@ using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.IO.Drawings;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.wpf.Diagnostics;
 
@@ -105,7 +106,7 @@ internal static class M11DrawingWindowSmokeRunner
             // Control a different original face on the same occurrence as datum A.
             var annotationDoc=document.Session.Snapshot;var annotationDatum=annotationDoc.DrawingSheets.Values.Single().DatumSymbols[0].Source;
             using(var annotationShape=Cadoryx.Kernel.Occt.OcctGeometryBridge.ReadShape(annotationDoc.Bodies[annotationDatum.BodyId].Geometry,document.Session.Assets))
-            using(var annotationMap=global::Cadoryx.NativeOcct.TopologySnapshot.Create(annotationShape))
+            using(var annotationMap=global::Cadoryx.NativeOcct.Topology.TopologySnapshot.Create(annotationShape))
             {
                 var different=annotationMap.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE&&t.Selection.Index!=annotationDatum.FullTopologyIndex);
                 drawing.PickAnnotationButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));

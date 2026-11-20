@@ -17,6 +17,7 @@ using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

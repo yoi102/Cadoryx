@@ -1,5 +1,6 @@
 using Cadoryx.NativeOcct;
 using Cadoryx.Db;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Rendering.Occt;
 

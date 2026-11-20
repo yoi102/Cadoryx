@@ -21,6 +21,7 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.History;
 using Cadoryx.IO.Drawings;
 using Cadoryx.IO.Sections;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

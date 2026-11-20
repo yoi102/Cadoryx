@@ -1,6 +1,7 @@
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Xunit;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

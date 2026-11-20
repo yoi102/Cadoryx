@@ -9,6 +9,8 @@ using Xunit;
 using Cadoryx.Editor.Sketches;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Tests;
 

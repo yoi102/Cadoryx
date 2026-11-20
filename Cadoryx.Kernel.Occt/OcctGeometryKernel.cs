@@ -12,6 +12,10 @@ using Cadoryx.Kernel.Abstractions.Topology;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
+using Cadoryx.NativeOcct.Exchange;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 namespace Cadoryx.Kernel.Occt;
 

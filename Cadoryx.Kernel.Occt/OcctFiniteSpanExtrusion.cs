@@ -7,6 +7,9 @@ using Cadoryx.Kernel.Occt.SurfaceProof;
 using Vector3d=Cadoryx.Db.Vector3d;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Kernel.Occt;
 

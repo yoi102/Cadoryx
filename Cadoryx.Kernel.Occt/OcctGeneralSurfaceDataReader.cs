@@ -1,6 +1,8 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt.SurfaceProof;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 namespace Cadoryx.Kernel.Occt.SurfaceProof;
 
 internal sealed record SurfaceData(FreeformSurfaceDefinition Definition, IReadOnlyList<SurfaceBoundaryLoop> Boundaries,

@@ -24,6 +24,7 @@ using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.NativeOcct.Surfaces;
 
 namespace Cadoryx.Tests;
 

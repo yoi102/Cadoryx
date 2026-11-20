@@ -13,6 +13,10 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
+using Cadoryx.NativeOcct.Exchange;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 namespace Cadoryx.Tests;
 
