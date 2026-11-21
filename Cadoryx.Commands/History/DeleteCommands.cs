@@ -76,6 +76,29 @@ public sealed class DeleteBodyCommand(BodyId bodyId) : ICadDocumentCommand
     }
 }
 
+/// <summary>Deletes several bodies (a viewport selection) as one step: all of them go, or none if any is refused.</summary>
+public sealed class DeleteBodiesCommand(IEnumerable<BodyId> bodies) : ICadDocumentCommand
+{
+    private readonly BodyId[] ids=bodies.Distinct().ToArray();
+    public string Name=>Strings.ResourceManager.GetString("DeleteBody",Strings.Culture)??"Delete body";
+    public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
+    {
+        if(ids.Length==0)throw new CadValidationException("Select the bodies to delete.");
+        var steps=new List<PreparedDocumentEdit>();
+        try
+        {
+            var current=context;
+            foreach(var id in ids)
+            {
+                var step=await new DeleteBodyCommand(id).PrepareAsync(current,cancellationToken).ConfigureAwait(false);
+                steps.Add(step);current=context with{Snapshot=step.Snapshot};
+            }
+            return PreparedDocumentEdit.Combine(current.Snapshot,steps);
+        }
+        catch{foreach(var step in steps)step.Dispose();throw;}
+    }
+}
+
 /// <summary>Finds what in a document still names a feature or body, by walking the snapshot's immutable data.</summary>
 internal static class DocumentReferences
 {

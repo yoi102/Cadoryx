@@ -99,7 +99,8 @@
 - 2026-11-21 特征和实体删除：用户决定破例新增 `DeleteFeatureCommand`/`DeleteBodyCommand`，从模型树 Delete 键或右键菜单执行，可撤销。
   只允许删除没有其他东西依赖的特征：先按抑制同样的重算让被它消耗的上游实体恢复，再从历史中移除；
   仍被其他特征、基准、拓扑引用、图纸等引用时拒绝并说明引用位置。由更早特征生成的实体要在历史里删特征，不直接删实体。
-  未接入 AI 助手/MCP 的 `cad_edit`，视口里按 Delete 也不删除。
+  同日用户要求接入：AI 助手/MCP 的 `cad_edit` 增加 `delete` 动作（`id` 为特征或实体；为保持默认工具目录的上下文预算只加一个动作）；视口选中实体后按 Delete 或右键“删除”，
+  多个选中实体作为一步删除，任何一个被拒绝则全部不删。
 
 不受影响的仍然要做的事：构建产物清理按 [AGENTS.md](../AGENTS.md) 在用户手动清理结束后执行；
 已有功能出现回归时照常修复。
@@ -114,3 +115,4 @@
 | 2026-11-20 | 迁到 OCCT.Wrapper p63（[迁移说明](SWIG_MIGRATION.md)）；第 3a 节：其余未完成功能全部停止 | 完整回归 7752 通过、0 失败、1 跳过（Debug，提交 `a10c772`）；Release 构建未运行 |
 | 2026-11-21 | 界面整理（状态栏、快捷键、Esc、模型树、属性即时生效，提交 `b78d1c4`–`0b3eacf`）；MCP 服务 stdio 与 HTTP（3a 节例外） | 界面整理后完整集成 6786 通过、2 失败、1 跳过：失败的是 `DrawingHoleTableTests.LateNativeHoleEvidenceCannotOutliveCancelCloseOrDocumentChange` 的 change/detach，全量负载下原生孔表超时，单独重跑 3/3 通过（与 `ade1f07` 记录的超时现象一致）；Unit 939、UI 71 全过。MCP 加入后 Unit 952、UI 71、MCP 集成 1/1 通过；MCP 之后未再跑完整集成；Release 构建未运行；未在实际窗口里接真实代理客户端 |
 | 2026-11-21 | 特征和实体删除（3a 节例外） | 解决方案构建 0 错误 0 警告；Unit 952、UI 71 全过；集成测试中 History、模型树、文档资源、MCP 相关 225 个全过（含新增 `DeleteFeatureTests` 和扩展后的模型树删除测试）；未跑完整集成；Release 构建未运行；未在实际窗口里手动试删除 |
+| 2026-11-21 | 删除接入 `cad_edit` 与视口 Delete（3a 节例外） | 构建 0 错误；Unit 952、UI 71 全过；集成测试中 History、Agents、模型树、文档资源、视口相关 881 个全过（含默认工具目录上下文预算测试：`cad_edit` 只加一个 `delete` 动作并删去描述里多余的“Returns IDs;”以留在预算内）；第一次运行时 `CodexAppServerClientTests.CancellingAnActiveTurnSendsInterruptAndCompletesPromptly` 失败一次，单独重跑通过；未跑完整集成；Release 构建未运行；未在实际窗口里手动试 |

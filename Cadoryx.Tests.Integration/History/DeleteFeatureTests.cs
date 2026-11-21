@@ -7,6 +7,8 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Occt;
+using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
 
 namespace Cadoryx.Tests.History;
@@ -70,5 +72,40 @@ public sealed class DeleteFeatureTests
         Assert.False(session.Snapshot.Bodies.ContainsKey(frozen.Id));
         Assert.True(session.Snapshot.Bodies.ContainsKey(block.OutputBodyId));
         Assert.DoesNotContain(frozen.Id,((PartDefinition)session.Snapshot.Definitions[part]).Bodies);
+    }
+
+    [Fact]
+    public async Task DeletingTheViewportSelectionIsOneStepAndAllOrNothing()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Identity),"A",part));
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Translate(5,0,0)),"B",part));
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Translate(10,0,0)),"C",part));
+        BodyId Body(string name)=>session.Snapshot.Bodies.Values.Single(b=>b.Name==name).Id;
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            SelectionTarget Target(BodyId id)=>new(session.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==part).Path,id,session.Snapshot.Bodies[id].Geometry.Revision);
+            Assert.False(vm.CanDeleteSelection);
+            Assert.False(await vm.DeleteSelectionAsync());
+
+            // C is held by a topology reference: deleting A and C together changes nothing.
+            var face=TopologyReference.Box(session.Snapshot,session.Snapshot.Bodies[Body("C")].Producer!.Value,BoxBoundary.ZMax);
+            await session.ExecuteAsync(new EditDocumentCommand("Reference",s=>s with{TopologyReferences=s.TopologyReferences.Add(face.Id,face)}));
+            var before=session.Snapshot;
+            vm.Selection.Replace([Target(Body("A")),Target(Body("C"))]);
+            Assert.True(vm.CanDeleteSelection);
+            Assert.False(await vm.DeleteSelectionAsync());
+            Assert.Same(before,session.Snapshot);
+
+            vm.Selection.Replace([Target(Body("A")),Target(Body("B"))]);
+            Assert.True(await vm.DeleteSelectionAsync());
+            Assert.Equal("C",Assert.Single(session.Snapshot.Bodies.Values).Name);
+            Assert.Empty(vm.Selection.Items);
+            await session.UndoAsync();
+            Assert.Equal(3,session.Snapshot.Bodies.Count);
+        }
+        finally{vm.Detach();}
     }
 }

@@ -67,6 +67,7 @@ AI 工具目录现有十二个入口：`cad_status`、`cad_command`、`cad_inspe
 | `set_assembly_constraint_enabled`、`set_assembly_distance` | 关系 `id` 与 `enabled` 或 `distanceMm` | 修改指定关系；距离仅适用于距离关系 |
 | `create_drawing_sheet`、`rename_drawing_sheet` | `name`；重命名另需图纸 `id` | 创建 A4 横向图纸或改名 |
 | `add_drawing_view` | `sheetId`、来源实例完整 `path`、`kind`（Front/Top/Right/Isometric）、`name/scale/centerX/centerY` | 投影指定实例并添加关联视图；返回视图 ID |
+| `delete` | 特征或实体的 `id`（按 ID 自动区分） | 与模型树删除相同：只删没有其他东西依赖的特征，被它消耗的上游实体恢复；由更早特征生成的实体要删特征；仍被引用时返回 `success:false` 和引用位置；可在窗口里撤销 |
 
 B17 的 `join` 精确接受 `Miter`、`Round`、`Bevel`，省略时沿用 `Miter`；单曲线工具不使用角连接方式。正距离扩大材料，孔向内、岛向外；负距离反向。区域最多 64 个不同边界、12 层嵌套，混合输出最多 256 条边，新增连接也计入预算。`seeds` 输入可含 1–256 项明确作者 ID，同一边界的重复种子只处理一次。自交、接触、塌陷、包含关系变化或无法证明的交点分支整笔拒绝。
 

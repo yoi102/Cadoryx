@@ -23,6 +23,9 @@ public sealed class PreparedDocumentEdit(DocumentSnapshot snapshot,IEnumerable<I
     public DocumentSnapshot Snapshot { get; }=snapshot;
     /// <summary>The same temporary resources, now owned by an edit of a further changed snapshot.</summary>
     internal PreparedDocumentEdit WithSnapshot(DocumentSnapshot changed)=>new(changed,resources);
+    /// <summary>One edit owning the temporary resources of several prepared steps that led to <paramref name="result"/>.</summary>
+    internal static PreparedDocumentEdit Combine(DocumentSnapshot result,IEnumerable<PreparedDocumentEdit> steps)=>
+        new(result,steps.SelectMany(step=>step.resources));
     public void Dispose(){foreach(var resource in resources)resource.Dispose();}
 }
 public sealed record DocumentChangeSet(DocumentId DocumentId,DocumentStateId Before,DocumentStateId After,long Generation,

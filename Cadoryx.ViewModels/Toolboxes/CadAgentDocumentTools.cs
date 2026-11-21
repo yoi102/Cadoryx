@@ -12,6 +12,7 @@ using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -438,6 +439,15 @@ internal static class CadAgentDocumentTools
                 command = TechnicalDrawingCommands.AddView(sheetId, viewId, RequiredString(args, "name"),
                     kind, new Point2d(RequiredNumber(args, "centerX"), RequiredNumber(args, "centerY")),
                     RequiredNumber(args, "scale"), path);
+                break;
+            }
+            case "delete":
+            {
+                // One action keeps the default tool catalog inside its context budget; the exact id names a feature or a body.
+                var id = RequiredGuid(args, "id");
+                if (snapshot.Features.ContainsKey(new FeatureId(id))) command = new DeleteFeatureCommand(new FeatureId(id));
+                else if (snapshot.Bodies.ContainsKey(new BodyId(id))) command = new DeleteBodyCommand(new BodyId(id));
+                else throw new KeyNotFoundException("No feature or body has this id. Inspect features or bodies again.");
                 break;
             }
             default: throw new ArgumentException("Unknown edit action.");

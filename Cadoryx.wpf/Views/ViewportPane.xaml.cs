@@ -376,9 +376,11 @@ public partial class ViewportPane
             });
             menu.IsEnabled=key!="GizmoScale"||host.Viewport?.CanScaleOccurrence==true;
         }
+        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "DeleteSelection") is {} delete)delete.IsEnabled=document.CanDeleteSelection;
         ReviewMenu.PlacementTarget=HostPanel;ReviewMenu.Placement=PlacementMode.RelativePoint;
         ReviewMenu.HorizontalOffset=point.X;ReviewMenu.VerticalOffset=point.Y;ReviewMenu.IsOpen=true;
     }
+    private async void OnDeleteSelectionClicked(object sender,RoutedEventArgs e){if(document is {} vm)await vm.DeleteSelectionAsync();}
     private void OnGizmoModeClicked(object sender,RoutedEventArgs e)
     {
         if(sender is not MenuItem {Tag:string key}||host?.Viewport is not {} viewport)return;
@@ -805,6 +807,7 @@ public partial class ViewportPane
     private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
         if(shortcut.Key==27){Guard(()=>host?.Viewport?.CancelInput());document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
+        if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         // Run the main window's own key binding, so the viewport answers exactly the shortcuts the window and its menu show.
         if(System.Windows.Application.Current.MainWindow is not {} window||
            MatchingBinding(window.InputBindings,KeyInterop.KeyFromVirtualKey(shortcut.Key),ToModifierKeys(shortcut.Modifiers)) is not {} binding)return;

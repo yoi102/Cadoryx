@@ -25,6 +25,9 @@
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHide}}" Command="{Binding HideCommand}"/>
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewShowAll}}" Command="{Binding ShowAllCommand}"/>
+   <Separator/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.Delete}}" Tag="DeleteSelection" InputGestureText="Del" Click="OnDeleteSelectionClicked"
+             AutomationProperties.AutomationId="ViewportDeleteSelection"/>
   </ContextMenu>
  </UserControl.Resources>
  <Grid x:Name="HostPanel" Background="#09101A"/>

@@ -74,6 +74,15 @@ public sealed class CadMcpServerTests
             Assert.Equal(200,(int)response.StatusCode);
             Assert.False((bool)JsonNode.Parse(await response.Content.ReadAsStringAsync())!["result"]!["isError"]!);
             Assert.Equal("Http box",Assert.Single(session.Snapshot.Bodies.Values).Name);
+
+            // Deleting through cad_edit: a missing ID is a tool error, the real body goes with its feature.
+            current=session.Snapshot;
+            var missing=await Call(server,6,"cad_edit",new{action="delete",documentId=current.Id.ToString(),stateId=current.StateId.ToString(),id=Guid.NewGuid().ToString()});
+            Assert.True((bool)missing["isError"]!);
+            var deleted=await Call(server,7,"cad_edit",new{action="delete",documentId=current.Id.ToString(),stateId=current.StateId.ToString(),
+                id=session.Snapshot.Bodies.Keys.Single().ToString()});
+            Assert.False((bool)deleted["isError"]!,deleted.ToJsonString());
+            Assert.Empty(session.Snapshot.Bodies);Assert.Empty(session.Snapshot.Features);
         }
         finally{document.Detach();}
     }
