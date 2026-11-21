@@ -23,7 +23,7 @@ internal static class AssemblyDatumVerification
                stored.Revision!=fresh.Revision||stored.Asset!=fresh.Asset||stored.Geometry!=fresh.Geometry||
                (stored.LocalPoint-fresh.LocalPoint).Length>1e-6||
                stored.LocalAxis.Dot(fresh.LocalAxis)<1-1e-8||
-               Math.Abs(stored.RadiusMm-fresh.RadiusMm)>1e-6)
+               Math.Abs(stored.RadiusMm-fresh.RadiusMm)>1e-6||Math.Abs(stored.HalfAngleRad-fresh.HalfAngleRad)>1e-9)
                 throw new CadValidationException("Stored assembly datum differs from its original BRep; reselect it.");
         }
     }

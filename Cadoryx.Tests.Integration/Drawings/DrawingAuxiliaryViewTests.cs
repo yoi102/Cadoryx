@@ -128,6 +128,11 @@ public sealed class DrawingAuxiliaryViewTests
         Assert.Equal(4,Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Diameter).Value,6);
         Assert.Equal(45,Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Angle).Value,6);
         Assert.All(dimensions,d=>Assert.Null(d.StaleReason));
+        // The drilled hole gets a callout, and the chamfer its length along the neighbouring face (half the 10 mm diagonal times √2).
+        Assert.True(Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Diameter).Hole is {Through:true,DiameterMm:>3.999999 and <4.000001});
+        Assert.True(Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Angle).Chamfer);
+        var texts=DrawingPageLayout.Create(session.Snapshot.DrawingSheets[sheet.Id],1,1).Labels.Select(l=>l.Text).ToArray();
+        Assert.Contains("⌀4 THRU (mm)",texts);Assert.Contains("7.071 mm x 45°",texts);
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top)));
     }
 
@@ -190,5 +195,70 @@ public sealed class DrawingAuxiliaryViewTests
         // Both sizes of the turned box, and no angles: its sides are pairs of parallel faces, not chamfers.
         Assert.Equal(new[]{10.0,20.0},dimensions.Where(d=>d.Kind==DrawingMeasureKind.Length).Select(d=>Math.Round(d.Value,6)).Order());
         Assert.DoesNotContain(dimensions,d=>d.Kind==DrawingMeasureKind.Angle);
+    }
+
+    [Fact]
+    public async Task AutoDimensionWritesACounterboredHoleAsOneCallout()
+    {
+        var kernel=new OcctGeometryKernel();
+        var assets=new MemoryAssetStore();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Counterbore"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(12,10,15,RigidTransform3d.Identity),"Block"));
+        var body=session.Snapshot.Bodies.Values.Single();
+        await session.ExecuteAsync(new Cadoryx.Commands.Features.AddHoleCommand(body.Id,new(body.Geometry,RigidTransform3d.Translate(0,0,15),new(5,6),
+            2,false,6,HoleHead.Counterbore,4,2),"Hole"));
+        var sheet=DrawingSheetTemplate.Create("A");await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));
+        var top=Guid.NewGuid();
+        await session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,top,"Top",DrawingViewKind.Top,new(100,100),1));
+        await session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top));
+        var dimensions=session.Snapshot.DrawingSheets[sheet.Id].Dimensions;
+        // One callout for the hole; its counterbore wall gets no diameter of its own.
+        var callout=Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Diameter);
+        Assert.Equal(2,callout.Value,6);
+        Assert.Equal(HoleHead.Counterbore,callout.Hole!.Head);
+        var text=Assert.Single(DrawingPageLayout.Create(session.Snapshot.DrawingSheets[sheet.Id],1,1).Labels.Select(l=>l.Text),t=>t.StartsWith("⌀2 DEPTH "));
+        Assert.Contains(", CBORE ⌀4 DEPTH 2 (mm)",text);
+        // A callout must belong to the same wall and size as its diameter.
+        Assert.Throws<CadValidationException>(()=>(callout with{Hole=callout.Hole with{DiameterMm=3}}).Validate(session.Snapshot.Id));
+        // Reselecting the wall (as the window does, without the callout) keeps the callout, proved again.
+        await session.ExecuteAsync(TechnicalDrawingCommands.ReselectDimension(sheet.Id,callout with{Hole=null}));
+        callout=Assert.Single(session.Snapshot.DrawingSheets[sheet.Id].Dimensions,d=>d.Kind==DrawingMeasureKind.Diameter);
+        Assert.Equal(HoleHead.Counterbore,callout.Hole?.Head);
+        // Saved and read back with its callout, declared to older readers.
+        using var files=new TestFiles();var path=files.PathFor("callout.cadoryx");var storage=new Cadoryx.IO.CadDocumentStorage(holeResolver:kernel);
+        await session.SaveAsync(storage,path);
+        Assert.Contains("cadoryx.dimension-callouts.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+        using var reopened=await storage.LoadAsync(path,assets);
+        var stored=Assert.Single(reopened.Snapshot.DrawingSheets[sheet.Id].Dimensions,d=>d.Kind==DrawingMeasureKind.Diameter);
+        Assert.True(stored.Hole!.SameProof(callout.Hole));
+        Assert.Contains(reopened.Snapshot.DrawingSheets[sheet.Id].Dimensions,d=>d.Kind==DrawingMeasureKind.Length);
+    }
+
+    [Fact]
+    public async Task ABreakOutlineCanBeClickedOnTheDrawnView()
+    {
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Outline"),new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40,40,20,RigidTransform3d.Identity),"Block"));
+        var sheet=DrawingSheetTemplate.Create("A");await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));
+        var id=Guid.NewGuid();
+        await session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,id,"Broken",DrawingViewKind.BrokenOut,new(100,100),2,
+            sectionNormal:Vector3d.UnitZ,sectionOffsetMm:10,detailCenter:new(20,20),detailRadius:6));
+        var view=session.Snapshot.DrawingSheets[sheet.Id].Views.Single(v=>v.Id==id);
+        // Page and view coordinates map both ways.
+        var page=DrawingPageLayout.ViewToPage(view,new(14,12))!.Value;
+        Assert.Equal(14,DrawingPageLayout.PageToView(view,page)!.Value.X,9);Assert.Equal(12,DrawingPageLayout.PageToView(view,page)!.Value.Y,9);
+        // Click four corners (one twice), then the first corner again: the outline closes.
+        var sketch=new DrawingBreakOutlineSketch(view.Id);
+        var shown=session.Snapshot.DrawingSheets[sheet.Id];
+        Point2d[] corners=[new(14,12),new(30,12),new(30,26),new(14,26)];
+        foreach(var corner in corners)Assert.False(sketch.Click(shown,DrawingPageLayout.ViewToPage(view,corner)!.Value));
+        Assert.False(sketch.Click(shown,DrawingPageLayout.ViewToPage(view,corners[^1])!.Value));
+        Assert.Equal(4,sketch.Corners.Count);
+        Assert.True(sketch.Click(shown,DrawingPageLayout.ViewToPage(view,new(14.2,12.1))!.Value));
+        Assert.Equal(5,sketch.PagePoints(shown).Count);
+        Assert.Equal("14,12; 30,12; 30,26; 14,26",sketch.Text);
+        // The clicked outline is the one the view breaks along.
+        await session.ExecuteAsync(TechnicalDrawingCommands.EditBreakOutline(sheet.Id,id,TechnicalDrawingView.ParseBreakOutline(sketch.Text),new(20,20),6));
+        Assert.True(session.Snapshot.DrawingSheets[sheet.Id].Views.Single(v=>v.Id==id).BreakBoundary.SequenceEqual(corners));
     }
 }

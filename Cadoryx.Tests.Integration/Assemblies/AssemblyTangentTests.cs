@@ -129,4 +129,115 @@ public sealed class AssemblyTangentTests
         await session.ExecuteAsync(AssemblyConstraintCommands.AdjustPair(id));
         Assert.Equal(AssemblyConstraintStatus.Satisfied,session.Snapshot.AssemblyConstraints[id].Evaluate(session.Snapshot).Status);
     }
+
+    [Fact]
+    public async Task SpheresAndConesTouchPlanesCylindersAndEachOther()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Identity),"Plate",part));
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(6,10,RigidTransform3d.Translate(-40,0,0)),"Sleeve",part));
+        await session.ExecuteAsync(new AddBodyCommand(new SphereRecipe(2,RigidTransform3d.Translate(40,0,0)),"Ball",part));
+        await session.ExecuteAsync(new AddBodyCommand(new ConeRecipe(4,1,6,RigidTransform3d.Translate(80,0,0)),"Cone",part));
+        Guid Body(string name)=>session.Snapshot.Bodies.Values.Single(b=>b.Name==name).Id.Value;
+        var first=session.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==part).Path;
+        async Task<OccurrencePath> Insert(RigidTransform3d pose)
+        {
+            var slot=ComponentSlotId.New();
+            await session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(new(session.Snapshot.Id,[]),part,slot,"Copy",pose));
+            return new(session.Snapshot.Id,[slot]);
+        }
+        Task<AssemblyDatumReference> Pick(OccurrencePath path,string body,AssemblyDatumGeometry kind,Func<AssemblyDatumReference,bool>? more=null)=>
+            Face(session,kernel,path,new BodyId(Body(body)),d=>d.Geometry==kind&&(more?.Invoke(d)??true));
+        var top=await Pick(first,"Plate",AssemblyDatumGeometry.PlaneFace,d=>d.LocalAxis.Z>0.99);
+
+        // The datums: a sphere is its centre and radius, a cone its apex, its axis into the opening and its half-angle.
+        var ball=await Pick(first,"Ball",AssemblyDatumGeometry.SphereFace);
+        Assert.Equal(2,ball.RadiusMm,7);Assert.Equal(40,ball.LocalPoint.X,7);Assert.Equal(0,ball.LocalPoint.Z,7);
+        var cone=await Pick(first,"Cone",AssemblyDatumGeometry.ConeFace);
+        Assert.Equal(Math.Atan(0.5),cone.HalfAngleRad,7);Assert.Equal(-1,cone.LocalAxis.Z,7);
+        Assert.Equal(80,cone.LocalPoint.X,7);Assert.Equal(8,cone.LocalPoint.Z,7);
+
+        async Task<AssemblyConstraint> Touch(AssemblyDatumReference reference,AssemblyDatumReference moving,double target,TangentContact contact)
+        {
+            var id=AssemblyConstraintId.New();
+            await session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(id,"Touch",AssemblyConstraintKind.Tangent,reference,moving));
+            var relation=session.Snapshot.AssemblyConstraints[id];
+            Assert.Equal(contact,relation.Contact);Assert.Equal(target,relation.TargetDistanceMm,9);
+            Assert.Equal(AssemblyConstraintStatus.Unsatisfied,relation.Evaluate(session.Snapshot).Status);
+            await session.ExecuteAsync(AssemblyConstraintCommands.AdjustPair(id));
+            relation=session.Snapshot.AssemblyConstraints[id];
+            Assert.Equal(AssemblyConstraintStatus.Satisfied,relation.Evaluate(session.Snapshot).Status);
+            Assert.DoesNotContain(id,AssemblySolveCommands.Plan(session.Snapshot).Report.Conflicting);
+            return relation;
+        }
+        RigidTransform3d World(OccurrencePath path)=>session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(path)).WorldTransform;
+
+        // A ball on the plate: its centre one radius above the top face.
+        var onPlate=await Insert(RigidTransform3d.Translate(0,0,30));
+        await Touch(top,await Pick(onPlate,"Ball",AssemblyDatumGeometry.SphereFace),2,TangentContact.PlaneSphere);
+        Assert.Equal(12,World(onPlate).Apply(ball.LocalPoint).Z,7);
+
+        // A ball in the sleeve's bore (it starts inside): its centre four from the axis. And the sleeve moved onto a ball.
+        var inBore=await Insert(RigidTransform3d.Translate(-78,1,0));
+        await Touch(await Pick(first,"Sleeve",AssemblyDatumGeometry.CylinderFace),await Pick(inBore,"Ball",AssemblyDatumGeometry.SphereFace),4,TangentContact.AxisPoint);
+        var centre=World(inBore).Apply(ball.LocalPoint);Assert.Equal(4,double.Hypot(centre.X+40,centre.Y),7);
+        var sleeveOnBall=await Insert(RigidTransform3d.Translate(70,30,0));
+        await Touch(ball,await Pick(sleeveOnBall,"Sleeve",AssemblyDatumGeometry.CylinderFace),8,TangentContact.PointAxis);
+
+        // Two balls touching from outside.
+        var pair=await Insert(RigidTransform3d.Translate(1,0,0));
+        await Touch(ball,await Pick(pair,"Ball",AssemblyDatumGeometry.SphereFace),4,TangentContact.PointPoint);
+        Assert.Equal(4,(World(pair).Apply(ball.LocalPoint)-ball.LocalPoint).Length,7);
+
+        // A cone lying on the plate: apex on the top face, axis leaning out by the half-angle.
+        var lying=await Insert(RigidTransform3d.Translate(0,0,30));
+        var lyingCone=await Pick(lying,"Cone",AssemblyDatumGeometry.ConeFace);
+        var coneRelation=await Touch(top,lyingCone,0,TangentContact.PlaneCone);
+        Assert.Equal(10,World(lying).Apply(cone.LocalPoint).Z,7);
+        Assert.Equal(Math.Sin(Math.Atan(0.5)),World(lying).Rotation.Rotate(cone.LocalAxis).Z,7);
+
+        // A sphere has no axis for axis relations; a cone has no size to dimension.
+        var pairBall=await Pick(pair,"Ball",AssemblyDatumGeometry.SphereFace);
+        await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(
+            AssemblyConstraintId.New(),"Axis",AssemblyConstraintKind.Coaxial,ball,pairBall)));
+        Assert.Throws<CadValidationException>(()=>new Cadoryx.Db.Drawings.TechnicalDrawingDimension(Guid.NewGuid(),Guid.NewGuid(),
+            Cadoryx.Db.Drawings.DrawingMeasureKind.Radius,cone,null,new(0,0),0,0).Validate(session.Snapshot.Id));
+
+        // Saved with the half-angle and a capability older readers refuse.
+        using var files=new TestFiles();var path=files.PathFor("round.cadoryx");var storage=new CadDocumentStorage();
+        await session.SaveAsync(storage,path);
+        Assert.Contains("cadoryx.round-datums.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+        using var reopened=await storage.LoadAsync(path,assets);
+        var stored=reopened.Snapshot.AssemblyConstraints[coneRelation.Id];
+        Assert.Equal(lyingCone,stored.SecondaryDatum);
+        Assert.Equal(AssemblyConstraintStatus.Satisfied,stored.Evaluate(reopened.Snapshot).Status);
+    }
+
+    [Fact]
+    public async Task ABallAsWideAsItsBoreSitsOnTheAxis()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,20,RigidTransform3d.Translate(-40,0,0)),"Bore",part));
+        await session.ExecuteAsync(new AddBodyCommand(new SphereRecipe(5,RigidTransform3d.Translate(40,0,10)),"Ball",part));
+        var bore=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Bore").Id;var ball=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Ball").Id;
+        var first=session.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==part).Path;
+        var slot=ComponentSlotId.New();
+        // The second ball starts 1.5 mm off the bore's axis.
+        await session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(new(session.Snapshot.Id,[]),part,slot,"Second",RigidTransform3d.Translate(-78.5,0,0)));
+        var second=new OccurrencePath(session.Snapshot.Id,[slot]);
+        var wall=await Face(session,kernel,first,bore,d=>d.Geometry==AssemblyDatumGeometry.CylinderFace);
+        var sphere=await Face(session,kernel,second,ball,d=>d.Geometry==AssemblyDatumGeometry.SphereFace);
+        var id=AssemblyConstraintId.New();
+        await session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(id,"Seat",AssemblyConstraintKind.Tangent,wall,sphere));
+        var relation=session.Snapshot.AssemblyConstraints[id];
+        Assert.Equal(0,relation.TargetDistanceMm);Assert.Equal(TangentContact.AxisPoint,relation.Contact);
+        Assert.Equal(AssemblyConstraintStatus.Unsatisfied,relation.Evaluate(session.Snapshot).Status);
+        await session.ExecuteAsync(AssemblyConstraintCommands.AdjustPair(id));
+        Assert.Equal(AssemblyConstraintStatus.Satisfied,session.Snapshot.AssemblyConstraints[id].Evaluate(session.Snapshot).Status);
+        var centre=session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(second)).WorldTransform.Apply(sphere.LocalPoint);
+        Assert.Equal(-40,centre.X,7);Assert.Equal(0,centre.Y,7);
+        Assert.DoesNotContain(id,AssemblySolveCommands.Plan(session.Snapshot).Report.Conflicting);
+    }
 }

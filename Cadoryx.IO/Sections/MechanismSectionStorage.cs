@@ -57,6 +57,18 @@ public static class ExtendedModelingCapability
     /// <summary>Capability declared when a drawing sheet carries auxiliary or broken-out section views.</summary>
     public const string DrawingViewKinds="cadoryx.drawing-view-kinds.1";
     public static bool UsesBodyFeatures(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is ScaleRecipe or SplitRecipe or SideDraftRecipe or ThinWallRecipe or ThickenRecipe or CurvePatternRecipe or RibRecipe);
+    /// <summary>Capability declared when a drawing dimension carries a hole callout or a chamfer length.</summary>
+    public const string DimensionCallouts="cadoryx.dimension-callouts.1";
+    public static bool UsesDimensionCallouts(DocumentSnapshot snapshot)=>
+        snapshot.DrawingSheets.Values.Any(s=>s.Dimensions.Any(d=>d.Hole is not null||d.Chamfer));
+    /// <summary>Capability declared when a relation or drawing dimension uses a sphere or cone datum.</summary>
+    public const string RoundDatums="cadoryx.round-datums.1";
+    public static bool UsesRoundDatums(DocumentSnapshot snapshot)
+    {
+        static bool Round(Cadoryx.Db.Assemblies.AssemblyDatumReference? d)=>d?.Geometry is Cadoryx.Db.Assemblies.AssemblyDatumGeometry.SphereFace or Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace;
+        return snapshot.AssemblyConstraints.Values.Any(c=>Round(c.PrimaryDatum)||Round(c.SecondaryDatum))||
+            snapshot.DrawingSheets.Values.Any(s=>s.Dimensions.Any(d=>Round(d.First)||Round(d.Second)));
+    }
     public static bool UsesTangentMates(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Any(c=>c.Kind==AssemblyConstraintKind.Tangent);
     public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));

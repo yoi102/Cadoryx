@@ -282,7 +282,12 @@ public static class TechnicalDrawingCommands
             if(dimension.Second is {} second)
                 await DrawingInputs.VerifyDatumAsync(context,second,view,token).ConfigureAwait(false);
             var value=DrawingInputs.Measure(document,dimension);
-            var verified=dimension with{Value=value,StaleReason=null};
+            // A reselected dimension keeps what it was: a hole callout is proved again on the newly picked wall, a chamfer keeps its length.
+            var previous=replace?sheet.Dimensions[index]:null;
+            var verified=dimension with{Value=value,StaleReason=null,
+                Hole=dimension.Hole is {} hole?await DrawingInputs.VerifyHoleAsync(context,hole,token).ConfigureAwait(false):
+                    previous?.Hole is not null&&dimension.Kind==DrawingMeasureKind.Diameter?await DrawingInputs.HoleAtAsync(context,dimension.First,token).ConfigureAwait(false):null,
+                Chamfer=dimension.Chamfer||previous?.Chamfer==true&&dimension.Kind==DrawingMeasureKind.Angle};
             var updated=sheet with{Dimensions=replace?sheet.Dimensions.SetItem(index,verified):sheet.Dimensions.Add(verified)};
             updated.Validate(document.Id);
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)}).WithNewState());
@@ -381,6 +386,34 @@ internal static class DrawingInputs
         if(actual!=datum)throw new CadValidationException("Drawing dimension datum differs from the original BRep.");
     }
 
+    /// <summary>The hole of a hole callout proved again on the current solid: the same hole wall and sizes, with the current
+    /// specification of the hole feature (a changed thread or standard follows the feature).</summary>
+    public static async Task<DrawingHoleEvidence> VerifyHoleAsync(DocumentCommandContext context,DrawingHoleEvidence hole,CancellationToken token)
+    {
+        var resolver=context.Kernel as IDrawingHoleResolver??throw new NotSupportedException("Current manufacturing hole inspection unavailable.");
+        var actual=await resolver.ResolveDrawingHoleAsync(context.Snapshot,hole.Source,context.Assets,token).ConfigureAwait(false);
+        if(!hole.SameProof(actual with{SpecificationSource=hole.SpecificationSource,AuthoredFeature=hole.AuthoredFeature,Standard=hole.Standard,Thread=hole.Thread}))
+            throw new CadValidationException("The hole of the callout changed; reselect it.");
+        return hole.SameProof(actual)?hole:actual;
+    }
+
+    /// <summary>The hole whose wall is this round face, proved on the current solid; null when the face is not the wall of a hole
+    /// (a boss, or the counterbore or countersink of a hole) or the kernel cannot inspect holes.</summary>
+    public static async Task<DrawingHoleEvidence?> HoleAtAsync(DocumentCommandContext context,AssemblyDatumReference wall,CancellationToken token)
+    {
+        if(wall.Geometry!=AssemblyDatumGeometry.CylinderFace||context.Kernel is not IDrawingTopologyResolver topology||
+           context.Kernel is not IDrawingHoleResolver holes)return null;
+        try
+        {
+            var reference=await topology.ResolveDrawingTopologyAsync(context.Snapshot,wall.Path,wall.BodyId,wall.FullTopologyIndex,
+                wall.Fingerprint,context.Assets,token).ConfigureAwait(false);
+            var hole=await holes.ResolveDrawingHoleAsync(context.Snapshot,reference,context.Assets,token).ConfigureAwait(false);
+            return hole.Source.FullTopologyIndex==wall.FullTopologyIndex&&hole.Source.Revision==wall.Revision&&
+                Math.Abs(hole.DiameterMm-2*wall.RadiusMm)<=1e-6?hole:null;
+        }
+        catch(Exception error) when(error is not OperationCanceledException){return null;}
+    }
+
     /// <summary>Between two parallel planar faces the distance is measured square to them, as in other CAD drawings; otherwise point to point.</summary>
     private static double Distance(RigidTransform3d a,AssemblyDatumReference first,RigidTransform3d b,AssemblyDatumReference second)
     {
@@ -393,6 +426,9 @@ internal static class DrawingInputs
         // A plane and a round face whose axis runs along it: from the plane to the axis (a hole's position).
         if(planeA&&axisB&&Math.Abs(u.Dot(v))<1e-9)return Math.Abs(between.Dot(u));
         if(axisA&&planeB&&Math.Abs(u.Dot(v))<1e-9)return Math.Abs(between.Dot(v));
+        // A plane and a sphere: from the plane to the sphere's centre.
+        if(planeA&&second.Geometry==AssemblyDatumGeometry.SphereFace)return Math.Abs(between.Dot(u));
+        if(planeB&&first.Geometry==AssemblyDatumGeometry.SphereFace)return Math.Abs(between.Dot(v));
         // Two parallel axes: the distance between them (hole spacing).
         if(axisA&&axisB&&Math.Abs(u.Dot(v))>1-1e-9)return(between-u*between.Dot(u)).Length;
         return between.Length;

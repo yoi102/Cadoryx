@@ -190,6 +190,8 @@
          <StackPanel x:Name="BreakOutlineOptions" Margin="8,0,8,10" Visibility="Collapsed">
           <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingBreakOutline}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,0,0,4"/>
           <TextBox x:Name="BreakOutline" ToolTip="{I18N {x:Static r:LangKeys.DrawingBreakOutlineHint}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingBreakOutline}}"/>
+          <Button x:Name="DrawBreakOutlineButton" Content="{I18N {x:Static r:LangKeys.DrawingBreakOutlineDraw}}" Click="DrawBreakOutline" Margin="0,6,0,0" HorizontalAlignment="Left"
+                  ToolTip="{I18N {x:Static r:LangKeys.DrawingBreakOutlineDrawHint}}"/>
          </StackPanel>
         </StackPanel>
        </Expander>

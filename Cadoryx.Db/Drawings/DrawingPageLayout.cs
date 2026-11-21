@@ -37,8 +37,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             var all=view.Strokes.SelectMany(s=>s.Points);
             var minX=all.Min(p=>p.X);var maxX=all.Max(p=>p.X);
             var minY=all.Min(p=>p.Y);var maxY=all.Max(p=>p.Y);
-            var origin=view.Kind==DrawingViewKind.Detail?view.DetailCenter!.Value:
-                new Point2d((minX+maxX)/2,(minY+maxY)/2);
+            var origin=Origin(view);
             viewOrigins[view.Id]=origin;
             Point2d Map(Point2d point)=>new(view.CenterMm.X+(point.X-origin.X)*view.Scale,
                 view.CenterMm.Y-(point.Y-origin.Y)*view.Scale);
@@ -98,8 +97,13 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             {LengthUnit.Centimeter=>.1,LengthUnit.Meter=>.001,LengthUnit.Inch=>1/25.4,_=>1};
             var tolerance=dimension.UpperTolerance==0&&dimension.LowerTolerance==0?"":
                 $" +{dimension.UpperTolerance*conversion:0.###}/-{dimension.LowerTolerance*conversion:0.###}";
-            labels.Add(new(dimension.TextPositionMm,prefix+amount.ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+tolerance+value+
-                (dimension.StaleReason is null?"":" [STALE]"),3,dimension.Argb));
+            var number=prefix+amount.ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+tolerance;
+            string text=dimension.Hole is {} hole?DrawingCallouts.Hole(sheet,hole,number)+" ("+value.Trim()+")":
+                dimension.Chamfer&&DrawingCallouts.ChamferLength(sheet,view,dimension) is {} leg?
+                    (leg*conversion).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+(sheet.Unit switch
+                    {LengthUnit.Centimeter=>" cm",LengthUnit.Meter=>" m",LengthUnit.Inch=>" in",_=>" mm"})+" x "+number+value:
+                number+value;
+            labels.Add(new(dimension.TextPositionMm,text+(dimension.StaleReason is null?"":" [STALE]"),3,dimension.Argb));
         }
         DrawingAnnotationLayout.Add(sheet,viewOrigins,lines,labels);
         DrawingHoleTableLayout.Add(sheet,viewOrigins,lines,labels);
@@ -129,6 +133,29 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         DrawingLineKind.SectionHatch=>.13,
         _=>.1
     };
+
+    /// <summary>The projection point a view is centred on: the middle of its strokes (a detail view: its crop centre).</summary>
+    private static Point2d Origin(TechnicalDrawingView view)
+    {
+        if(view.Kind==DrawingViewKind.Detail)return view.DetailCenter!.Value;
+        var all=view.Strokes.SelectMany(s=>s.Points).ToArray();
+        return new((all.Min(p=>p.X)+all.Max(p=>p.X))/2,(all.Min(p=>p.Y)+all.Max(p=>p.Y))/2);
+    }
+    /// <summary>A point on the page (mm) in the projection coordinates of a drawn view, as its strokes are placed; null when the
+    /// view has nothing drawn.</summary>
+    public static Point2d? PageToView(TechnicalDrawingView view,Point2d page)
+    {
+        if(view.Strokes.IsDefaultOrEmpty||!(view.Scale>0))return null;
+        var origin=Origin(view);
+        return new(origin.X+(page.X-view.CenterMm.X)/view.Scale,origin.Y-(page.Y-view.CenterMm.Y)/view.Scale);
+    }
+    /// <summary>A projection point of a drawn view on the page (mm); null when the view has nothing drawn.</summary>
+    public static Point2d? ViewToPage(TechnicalDrawingView view,Point2d point)
+    {
+        if(view.Strokes.IsDefaultOrEmpty||!(view.Scale>0))return null;
+        var origin=Origin(view);
+        return new(view.CenterMm.X+(point.X-origin.X)*view.Scale,view.CenterMm.Y-(point.Y-origin.Y)*view.Scale);
+    }
 
     public static Point2d ProjectDatum(TechnicalDrawingView view,Vector3d point)
     {

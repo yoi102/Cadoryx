@@ -54,11 +54,12 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
     /// empty for the circle of <c>DetailCenter</c> and <c>DetailRadius</c>, which then only describe the polygon's extent.
     /// </summary>
     public ImmutableArray<Point2d> BreakBoundary {get;init;}=[];
+    public const int MaximumBreakCorners=256;
 
     /// <summary>Rejects a break polygon that is too small, too large, not finite or crossing itself.</summary>
     public static void ValidateBreakBoundary(IReadOnlyList<Point2d> corners)
     {
-        if(corners.Count is <3 or >256||corners.Any(p=>!double.IsFinite(p.X)||!double.IsFinite(p.Y)||Math.Abs(p.X)>1e9||Math.Abs(p.Y)>1e9))
+        if(corners.Count is <3 or >MaximumBreakCorners||corners.Any(p=>!double.IsFinite(p.X)||!double.IsFinite(p.Y)||Math.Abs(p.X)>1e9||Math.Abs(p.Y)>1e9))
             throw new CadValidationException("A break outline needs 3 to 256 finite corners.");
         double area=0;
         for(int i=0;i<corners.Count;i++){var a=corners[i];var b=corners[(i+1)%corners.Count];area+=a.X*b.Y-b.X*a.Y;}
@@ -176,6 +177,12 @@ public sealed record TechnicalDrawingDimension(Guid Id,Guid ViewId,DrawingMeasur
 {
     public double UpperTolerance {get;init;}
     public double LowerTolerance {get;init;}
+    /// <summary>On a diameter of a hole: the hole proved on the current solid, written as a hole callout (through or depth,
+    /// counterbore, countersink, thread) instead of the bare diameter.</summary>
+    public DrawingHoleEvidence? Hole {get;init;}
+    /// <summary>On the angle of a chamfer to its neighbouring face: also give the chamfer's length along that face ("2 x 45 deg"),
+    /// measured on the drawn view.</summary>
+    public bool Chamfer {get;init;}
     public void Validate(DocumentId document)
     {
         if(Id==Guid.Empty||ViewId==Guid.Empty||!Enum.IsDefined(Kind)||
@@ -184,10 +191,21 @@ public sealed record TechnicalDrawingDimension(Guid Id,Guid ViewId,DrawingMeasur
            !double.IsFinite(UpperTolerance)||!double.IsFinite(LowerTolerance)||
            UpperTolerance is <0 or >1e6||LowerTolerance is <0 or >1e6||
            Kind is DrawingMeasureKind.Length or DrawingMeasureKind.Angle && Second is null||
-           First is null||Kind is DrawingMeasureKind.Radius or DrawingMeasureKind.Diameter && First.RadiusMm<=0)
+           First is null||Kind is DrawingMeasureKind.Radius or DrawingMeasureKind.Diameter && First.RadiusMm<=0||
+           // A cone has no single size or point to dimension; a sphere has no direction to measure an angle from.
+           First.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace||Second?.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace||
+           Kind==DrawingMeasureKind.Angle&&(First.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.SphereFace||Second?.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.SphereFace))
             throw new CadValidationException("Invalid drawing dimension.");
         if(StaleReason is {Length:>2048})throw new CadValidationException("Dimension diagnostic is too long.");
         First.Validate(document);Second?.Validate(document);
+        if(Chamfer&&Kind!=DrawingMeasureKind.Angle)throw new CadValidationException("Only an angle dimension gives a chamfer length.");
+        if(Hole is {} hole)
+        {
+            hole.Validate(document);
+            if(Kind!=DrawingMeasureKind.Diameter||!hole.Source.Path.Equals(First.Path)||hole.Source.BodyId!=First.BodyId||
+               hole.Source.FullTopologyIndex!=First.FullTopologyIndex||hole.Source.Revision!=First.Revision||Math.Abs(hole.DiameterMm-2*First.RadiusMm)>1e-6)
+                throw new CadValidationException("A hole callout belongs to the diameter of the same hole wall.");
+        }
     }
 }
 

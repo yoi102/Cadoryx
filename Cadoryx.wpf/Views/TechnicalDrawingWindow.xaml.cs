@@ -130,6 +130,8 @@ public partial class TechnicalDrawingWindow
     private void SheetChanged(object sender,SelectionChangedEventArgs e)
     {
         if(Sheet is not {} sheet){PaperHost.Child=null;return;}
+        // An outline being clicked belongs to its view: choosing a sheet without that view drops it.
+        if(outlineSketch is {} outlining&&outlining.ViewOn(sheet) is null)outlineSketch=null;
         if(SheetList.IsKeyboardFocusWithin||SheetList.IsMouseOver)InspectorTabs.SelectedIndex=0;
         SheetName.Text=sheet.Name;SheetTitle.Text=sheet.Title;SheetAuthor.Text=sheet.Author??"";
         UnitChoice.SelectedItem=UnitChoice.Items.OfType<UnitChoiceItem>().First(item=>item.Unit==sheet.Unit);
@@ -168,6 +170,8 @@ public partial class TechnicalDrawingWindow
     }
     private void ViewChanged(object sender,SelectionChangedEventArgs e)
     {
+        // Choosing another view drops an outline being clicked on the previous one (a refresh briefly clears the selection: kept).
+        if(outlineSketch is {} outlining&&View is {} chosen&&chosen.Id!=outlining.ViewId)outlineSketch=null;
         annotationGeneration++;
         RefreshHoleDatumChoices();
         if(View is not {} view)return;
@@ -229,13 +233,46 @@ public partial class TechnicalDrawingWindow
         throw new CadValidationException("Enter a valid number.");
     private uint ColorValue()=>uint.TryParse(DimensionColor.Text.Trim().TrimStart('#'),NumberStyles.HexNumber,
         CultureInfo.InvariantCulture,out var value)?value:throw new CadValidationException("Enter an eight-digit ARGB color.");
+    private (TechnicalDrawingSheet Sheet,int Number,int Count)? shownPage;
+    /// <summary>A broken-out outline being clicked corner by corner on the selected view (shown on the page while drawn).</summary>
+    private DrawingBreakOutlineSketch? outlineSketch;
     private void ShowPage(TechnicalDrawingSheet sheet,int number,int count)
     {
-        var canvas=new DrawingSheetCanvas(DrawingPageLayout.Create(sheet,number,count));
+        shownPage=(sheet,number,count);
+        var layout=DrawingPageLayout.Create(sheet,number,count);
+        if(outlineSketch?.PagePoints(sheet) is {Count:>0} outline)
+        {
+            var marks=outline.Zip(outline.Skip(1),(a,b)=>new DrawingPageLine(a,b,false,.35)).ToList();
+            foreach(var corner in outline)marks.Add(new(new(corner.X-.8,corner.Y),new(corner.X+.8,corner.Y),false,.35));
+            layout=layout with{Lines=layout.Lines.AddRange(marks)};
+        }
+        var canvas=new DrawingSheetCanvas(layout);
         canvas.PaperClicked+=OnPaperClicked;PaperHost.Child=canvas;
+    }
+    /// <summary>Starts clicking a broken-out outline on the selected drawn view (clicking the first corner again closes it); while
+    /// an outline is being clicked, the button cancels it.</summary>
+    private void DrawBreakOutline(object sender,RoutedEventArgs e)
+    {
+        if(outlineSketch is {IsClosed:false})
+        {
+            outlineSketch=null;Status.Text=Cadoryx.Lang.Strings.Strings.CanceledStatus;
+            if(shownPage is {} shown)ShowPage(shown.Sheet,shown.Number,shown.Count);
+            return;
+        }
+        if(View is not {Strokes.IsDefaultOrEmpty:false} view){Status.Text=Cadoryx.Lang.Strings.Strings.DrawingBreakOutlineNeedsView;return;}
+        outlineSketch=new(view.Id);BreakOutline.Text="";
+        Status.Text=Cadoryx.Lang.Strings.Strings.DrawingBreakOutlineDrawHint;
+        if(shownPage is {} page)ShowPage(page.Sheet,page.Number,page.Count);
     }
     private async void OnPaperClicked(object? sender,Point2d point)
     {
+        if(outlineSketch is {IsClosed:false} sketch&&shownPage is {} shownSheet&&sketch.ViewOn(shownSheet.Sheet) is not null)
+        {
+            var closed=sketch.Click(shownSheet.Sheet,point);BreakOutline.Text=sketch.Text;
+            if(closed)Status.Text=Cadoryx.Lang.Strings.Strings.DrawingBreakOutlineClosed;
+            if(shownPage is {} page)ShowPage(page.Sheet,page.Number,page.Count);
+            return;
+        }
         DimensionX.Text=point.X.ToString("0.##",CultureInfo.CurrentCulture);
         DimensionY.Text=point.Y.ToString("0.##",CultureInfo.CurrentCulture);
         if(Sheet is {} sheet&&Dimension is {} dimension)
@@ -253,7 +290,7 @@ public partial class TechnicalDrawingWindow
             Status.Text="…";
             var command=await prepare(cancel.Token);
             cancel.Token.ThrowIfCancellationRequested();
-            await document.Session.ExecuteAsync(command,cancel.Token);
+            await document.Session.ExecuteAsync(command,cancel.Token);outlineSketch=null;
             if(!closed)RenderBook();
         }
         catch(OperationCanceledException) when(cancel.IsCancellationRequested)

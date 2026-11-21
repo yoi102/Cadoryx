@@ -28,17 +28,54 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
             throw new CadValidationException("The picked BRep map changed; reselect the face or edge.");
         var kind=map.Topology[fullTopologyIndex].Kind;
         if(kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
-            throw new CadValidationException("Select a plane, cylindrical face or circular edge.");
+            throw new CadValidationException("Select a plane, cylindrical, spherical or conical face or a circular edge.");
         using var subshape=map.CopySubshape(map.Select(fullTopologyIndex));
-        AssemblyDatumGeometry datumKind;Vector3d point,axis;double radius=0;
+        AssemblyDatumGeometry datumKind;Vector3d point,axis;double radius=0,halfAngle=0;
         if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
         {
             var surface=subshape.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder))
-                throw new CadValidationException("Only analytic planar or cylindrical faces can be assembly datums.");
+            if(surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or
+               global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone))
+                throw new CadValidationException("Only analytic planar, cylindrical, spherical or conical faces can be assembly datums.");
             var u=Mid(surface.FirstUParameter,surface.LastUParameter);
             var v=Mid(surface.FirstVParameter,surface.LastVParameter);
-            if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
+            if(surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
+            {
+                // Two circles round the axis (constant v, u running round) give the axis, and from their radii the sphere
+                // centre and radius or the cone apex and half-angle.
+                if(!double.IsFinite(surface.FirstUParameter)||!double.IsFinite(surface.LastUParameter)||
+                   surface.LastUParameter-surface.FirstUParameter<0.1)
+                    throw new CadValidationException("Round face has an ambiguous angular range.");
+                double uSpan=surface.LastUParameter-surface.FirstUParameter,vSpan=surface.LastVParameter-surface.FirstVParameter;
+                (Vector3d Center,Vector3d Axis,double Radius) Ring(double at)
+                {
+                    double level=surface.FirstVParameter+vSpan*at;
+                    return Circle(P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.2,level).Point),
+                        P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.5,level).Point),
+                        P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.8,level).Point));
+                }
+                var (c1,ringAxis,r1)=Ring(0.25);var (c2,_,r2)=Ring(0.75);
+                double d=(c2-c1).Length;
+                if(!double.IsFinite(d)||d<1e-7)throw new CadValidationException("Round face is too short to identify its axis.");
+                var along=(c2-c1)/d;
+                if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere)
+                {
+                    // On the axis, t from the first circle's centre: r1^2 + t^2 = r2^2 + (t-d)^2 = R^2.
+                    double t=(r2*r2-r1*r1+d*d)/(2*d);
+                    point=c1+along*t;radius=Math.Sqrt(r1*r1+t*t);axis=ringAxis;
+                    datumKind=AssemblyDatumGeometry.SphereFace;
+                }
+                else
+                {
+                    if(Math.Abs(r2-r1)<1e-9*Math.Max(1,d))throw new CadValidationException("Conical face has no measurable taper.");
+                    // The axis points from the apex into the opening, where the radius grows.
+                    if(r2<r1){along=along*-1;(c1,c2,r1,r2)=(c2,c1,r2,r1);}
+                    halfAngle=Math.Atan((r2-r1)/d);
+                    point=c1-along*(r1/Math.Tan(halfAngle));axis=along;radius=(r1+r2)/2;
+                    datumKind=AssemblyDatumGeometry.ConeFace;
+                }
+            }
+            else if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
             {
                 var evaluation=subshape.EvaluateFace(u,v);
                 point=P(evaluation.Point);axis=P(evaluation.Normal).Normalized();
@@ -75,7 +112,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
         }
         var result=new AssemblyDatumReference(path,occurrence.DefinitionId,bodyId,body.Producer,
             geometry.Revision,geometry.AssetId,map.Fingerprint,fullTopologyIndex,datumKind,
-            point,axis,radius);
+            point,axis,radius,HalfAngleRad:halfAngle);
         result.Validate(document.Id);return result;
     },token);
 

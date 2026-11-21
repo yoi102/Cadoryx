@@ -9,9 +9,10 @@ namespace Cadoryx.Commands.Drawings;
 
 /// <summary>
 /// Auto-dimension, as other CAD drawings offer: for one view, the overall size between the outermost parallel faces seen
-/// edge-on in each direction square to the page; the diameter of every round face seen end-on and the position of its axis
-/// from the left and bottom reference faces; and the angle of each inclined face (chamfer, bevel) to its neighbouring main
-/// face. Each is an ordinary exact dimension (stale and reselected like one placed by hand). Dimensions the view already has are not added twice.
+/// edge-on in each direction square to the page; the diameter of every round face seen end-on (a hole callout when it is the
+/// wall of a hole: through or depth, counterbore, countersink, thread) and the position of its axis from the left and bottom
+/// reference faces; and the angle of each inclined face (chamfer, bevel) to its neighbouring main face, with the chamfer's
+/// length along that face. Each is an ordinary exact dimension (stale and reselected like one placed by hand). Dimensions the view already has are not added twice.
 /// </summary>
 public static class DrawingAutoDimensions
 {
@@ -105,19 +106,29 @@ public static class DrawingAutoDimensions
                 if(partner is not {} near||Exists(face.Datum,near.Datum)||Exists(near.Datum,face.Datum))continue;
                 var at=DrawingPageLayout.ProjectDatum(view,face.Point);
                 var outward=Across(face.Axis)??new Point2d(1,0);double reach=10/view.Scale;
-                added.Add(Dimension(DrawingMeasureKind.Angle,near.Datum,face.Datum,Page(new(at.X+outward.X*reach,at.Y+outward.Y*reach))));
+                added.Add(Dimension(DrawingMeasureKind.Angle,near.Datum,face.Datum,Page(new(at.X+outward.X*reach,at.Y+outward.Y*reach))) with{Chamfer=true});
             }
             // Round faces seen end-on, once for each size and axis: the diameter, and (once for each axis) the position of the
             // axis from the reference face of each main direction (the face at the low end, where the overall size starts).
+            // A round face that is the wall of a hole gets a hole callout (through or depth, counterbore, countersink, thread) in
+            // place of its bare diameter; the other walls of that hole (its counterbore or countersink) get nothing of their own.
+            var endOn=faces.Where(f=>f.Datum.Geometry==AssemblyDatumGeometry.CylinderFace&&Math.Abs(Math.Abs(f.Axis.Dot(direction))-1)<1e-6).ToList();
+            var holes=new Dictionary<AssemblyDatumReference,DrawingHoleEvidence>(ReferenceEqualityComparer.Instance);
+            foreach(var face in endOn)
+                if(await DrawingInputs.HoleAtAsync(context,face.Datum,token).ConfigureAwait(false) is {} hole)holes[face.Datum]=hole;
+            bool PartOfAnotherHole(AssemblyDatumReference datum)=>holes.Any(h=>!ReferenceEquals(h.Key,datum)&&h.Key.Path.Equals(datum.Path)&&
+                h.Key.BodyId==datum.BodyId&&h.Value.ProvenFaceIndices.Contains(datum.FullTopologyIndex));
             var seen=new List<(double Radius,Point2d Center)>();var placed=new List<Point2d>();
-            foreach(var face in faces.Where(f=>f.Datum.Geometry==AssemblyDatumGeometry.CylinderFace&&Math.Abs(Math.Abs(f.Axis.Dot(direction))-1)<1e-6))
+            foreach(var face in endOn)
             {
                 var center=DrawingPageLayout.ProjectDatum(view,face.Point);
+                if(!holes.ContainsKey(face.Datum)&&PartOfAnotherHole(face.Datum))continue;
                 if(seen.Any(s=>Math.Abs(s.Radius-face.Datum.RadiusMm)<1e-6&&double.Hypot(s.Center.X-center.X,s.Center.Y-center.Y)<1e-6))continue;
                 seen.Add((face.Datum.RadiusMm,center));
                 double offset=(face.Datum.RadiusMm+6/view.Scale)/Math.Sqrt(2);
                 if(!Exists(face.Datum,null))
-                    added.Add(Dimension(DrawingMeasureKind.Diameter,face.Datum,null,Page(new(center.X+offset,center.Y+offset))));
+                    added.Add(Dimension(DrawingMeasureKind.Diameter,face.Datum,null,Page(new(center.X+offset,center.Y+offset)))
+                        with{Hole=holes.GetValueOrDefault(face.Datum)});
                 if(placed.Any(p=>double.Hypot(p.X-center.X,p.Y-center.Y)<1e-6))continue;
                 placed.Add(center);
                 foreach(var group in main)

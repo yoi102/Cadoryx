@@ -3936,4 +3936,31 @@
   <data name="DrawingBreakOutlineHint" xml:space="preserve">
     <value>投影平面上的角点（毫米）：x,y; x,y; x,y（至少三个）</value>
   </data>
+  <data name="ViewportSketchEllipse" xml:space="preserve">
+    <value>在视口中画椭圆</value>
+  </data>
+  <data name="ViewportSketchSpline" xml:space="preserve">
+    <value>在视口中画样条</value>
+  </data>
+  <data name="ViewportSketchEllipseHint" xml:space="preserve">
+    <value>椭圆：依次单击圆心、长轴端点，再单击一点确定短半轴。Enter 或双击保存草图，Esc 放弃。</value>
+  </data>
+  <data name="ViewportSketchSplineHint" xml:space="preserve">
+    <value>样条：逐个单击控制点（连同起点至少四个）；选别的形状或按 Enter 结束，单击第一个点闭合。Esc 放弃。</value>
+  </data>
+  <data name="ViewportSketchSplineTooShort" xml:space="preserve">
+    <value>样条至少需要四个控制点，最后这条样条没有保留。</value>
+  </data>
+  <data name="DrawingBreakOutlineDraw" xml:space="preserve">
+    <value>在图纸上画</value>
+  </data>
+  <data name="DrawingBreakOutlineDrawHint" xml:space="preserve">
+    <value>在所选视图上逐个单击边界的角点，再单击第一个角点闭合，然后添加或编辑视图。再点一次按钮可取消。</value>
+  </data>
+  <data name="DrawingBreakOutlineClosed" xml:space="preserve">
+    <value>边界已闭合，添加或编辑视图即可使用。</value>
+  </data>
+  <data name="DrawingBreakOutlineNeedsView" xml:space="preserve">
+    <value>先选择一个已生成的视图，再在上面画边界。</value>
+  </data>
 </root>

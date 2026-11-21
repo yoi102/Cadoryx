@@ -108,4 +108,66 @@ public sealed class ViewportSketchTests
         }
         finally{vm.Detach();}
     }
+
+    [Fact]
+    public async Task SplinesContinueTheChainEllipsesStandAloneAndStraightLinesKeepTheirRelation()
+    {
+        var (initial,_)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            // A spline with too few control points is dropped (with a message) when another shape is chosen.
+            vm.StartViewportSketch("Spline");
+            vm.ViewportSketchPointer(new(100,0,0),true);vm.ViewportSketchPointer(new(110,5,0),true);vm.ViewportSketchPointer(new(120,0,0),true);
+            vm.StartViewportSketch("Line");
+            Assert.Equal(Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportSketchSplineTooShort",Cadoryx.Lang.Strings.Strings.Culture),vm.ToolStatus);
+            Assert.Equal(0,vm.ViewportSketchItemCount);
+            // Nearly horizontal, then nearly vertical: both snap straight.
+            vm.ViewportSketchPointer(new(0,0,0),true);vm.ViewportSketchPointer(new(20,0.5,0),true);vm.ViewportSketchPointer(new(20.5,15,0),true);
+            Assert.Equal(new Vector3d(20,15,0),vm.ViewportSketchPoints[^1]);
+            // A spline on from there, closing on the first point.
+            vm.StartViewportSketch("Spline");
+            vm.ViewportSketchPointer(new(10,25,0),true);vm.ViewportSketchPointer(new(0,20,0),true);vm.ViewportSketchPointer(new(0,0,0),true);
+            Assert.Empty(vm.ViewportSketchPoints);
+            vm.StartViewportSketch("Ellipse");
+            vm.ViewportSketchPointer(new(50,0,0),true);vm.ViewportSketchPointer(new(60,0,0),true);
+            Assert.True(vm.ViewportSketchPointer(new(50,4,0),false)[^1].Count>10); // The preview is the ellipse itself.
+            vm.ViewportSketchPointer(new(50,4,0),true);
+            Assert.Equal(2,vm.ViewportSketchItemCount);
+            Assert.True(await vm.FinishViewportSketchAsync());
+            var sketch=Assert.Single(session.Snapshot.Sketches.Values);
+            Assert.Equal(2,sketch.Lines.Length);
+            var spline=Assert.Single(sketch.Splines);var ellipse=Assert.Single(sketch.Ellipses);
+            Assert.Equal(4,spline.Controls.Length);
+            Assert.Equal(sketch.Lines[1].End,spline.Controls[0]);Assert.Equal(sketch.Lines[0].Start,spline.Controls[^1]);
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.HorizontalConstraint h&&h.Line==sketch.Lines[0].Id);
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.VerticalConstraint v&&v.Line==sketch.Lines[1].Id);
+            var g=ellipse.Geometry;
+            Assert.Equal(50,g.Center.X,9);Assert.Equal(0,g.Center.Y,9);
+            Assert.Equal(10,g.Cosine.X,9);Assert.Equal(0,g.Cosine.Y,9);Assert.Equal(0,g.Sine.X,9);Assert.Equal(4,g.Sine.Y,9);
+        }
+        finally{vm.Detach();}
+    }
+
+    [Fact]
+    public async Task OneSplineCanCloseALoopOfItsOwn()
+    {
+        var (initial,_)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            vm.StartViewportSketch("Spline");
+            foreach(var (x,y) in new[]{(0.0,0.0),(20.0,0.0),(20.0,20.0),(0.0,20.0),(0.0,0.0)})vm.ViewportSketchPointer(new(x,y,0),true);
+            Assert.Empty(vm.ViewportSketchPoints); // Closed on the start.
+            Assert.True(await vm.FinishViewportSketchAsync());
+            var sketch=Assert.Single(session.Snapshot.Sketches.Values);var spline=Assert.Single(sketch.Splines);
+            Assert.Equal(5,spline.Controls.Length);
+            // Its two ends are separate points held together.
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.CoincidentConstraint k&&
+                new[]{k.A,k.B}.ToHashSet().SetEquals(new[]{spline.Controls[0],spline.Controls[^1]}));
+        }
+        finally{vm.Detach();}
+    }
 }

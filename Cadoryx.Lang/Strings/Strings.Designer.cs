@@ -764,6 +764,18 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        public static string ViewportSketchEllipse {
+            get {
+                return ResourceManager.GetString("ViewportSketchEllipse", resourceCulture);
+            }
+        }
+        
+        public static string ViewportSketchSpline {
+            get {
+                return ResourceManager.GetString("ViewportSketchSpline", resourceCulture);
+            }
+        }
+        
         public static string ViewportSketchRectangle {
             get {
                 return ResourceManager.GetString("ViewportSketchRectangle", resourceCulture);
@@ -779,6 +791,30 @@ namespace Cadoryx.Lang.Strings {
         public static string DrawingBreakOutlineHint {
             get {
                 return ResourceManager.GetString("DrawingBreakOutlineHint", resourceCulture);
+            }
+        }
+        
+        public static string DrawingBreakOutlineDraw {
+            get {
+                return ResourceManager.GetString("DrawingBreakOutlineDraw", resourceCulture);
+            }
+        }
+        
+        public static string DrawingBreakOutlineDrawHint {
+            get {
+                return ResourceManager.GetString("DrawingBreakOutlineDrawHint", resourceCulture);
+            }
+        }
+        
+        public static string DrawingBreakOutlineClosed {
+            get {
+                return ResourceManager.GetString("DrawingBreakOutlineClosed", resourceCulture);
+            }
+        }
+        
+        public static string DrawingBreakOutlineNeedsView {
+            get {
+                return ResourceManager.GetString("DrawingBreakOutlineNeedsView", resourceCulture);
             }
         }
         

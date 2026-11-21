@@ -48,7 +48,7 @@ public sealed record PackAssemblyDatum(
     [property:Key(6)] string Fingerprint,[property:Key(7)] int Index,
     [property:Key(8)] int Geometry,[property:Key(9)] double[] Point,
     [property:Key(10)] double[] Axis,[property:Key(11)] double Radius,
-    [property:Key(12)] int Version);
+    [property:Key(12)] int Version,[property:Key(13)] double HalfAngle=0);
 
 [MessagePackObject]
 public sealed record PackStructure(

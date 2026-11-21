@@ -469,7 +469,7 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.Sketch}}">
                             <UniformGrid Rows="2"
-                                         Columns="4">
+                                         Columns="5">
                                 <Button  Command="{Binding NewSketchCommand}"
                                          ToolTip="{I18N {x:Static r:LangKeys.NewSketch}}">
                                     <md:PackIcon Kind="VectorSquarePlus"
@@ -507,6 +507,20 @@
                                          CommandParameter="Rectangle"
                                          ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchRectangle}}">
                                     <md:PackIcon Kind="VectorRectangle"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding ActiveDocument.StartViewportSketchCommand}"
+                                         CommandParameter="Ellipse"
+                                         ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchEllipse}}">
+                                    <md:PackIcon Kind="VectorEllipse"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding ActiveDocument.StartViewportSketchCommand}"
+                                         CommandParameter="Spline"
+                                         ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchSpline}}">
+                                    <md:PackIcon Kind="VectorBezier"
                                                  Width="20"
                                                  Height="20" />
                                 </Button>

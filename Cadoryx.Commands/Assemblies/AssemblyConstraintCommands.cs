@@ -249,6 +249,41 @@ public static class AssemblyConstraintCommands
             translation+=outward*(relation.TargetDistanceMm-radial.Length);
             nextWorld=new(translation,rotation);
         }
+        else if(relation.Contact==TangentContact.PlaneCone)
+        {
+            // Lean the cone the least amount so its axis rises from the plane by the half-angle, then slide it along the normal
+            // until the apex is on the plane: it lies on the plane along one line and stays free to roll about the apex.
+            var normal=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);
+            var axis=b.WorldTransform.Rotation.Rotate(relation.SecondaryLocalAxis);
+            var flat=axis-normal*axis.Dot(normal);
+            if(flat.Length<1e-9)flat=Math.Abs(normal.X)<.9?new Vector3d(1,0,0).Cross(normal):new Vector3d(0,1,0).Cross(normal);
+            double half=relation.SecondaryDatum!.HalfAngleRad;
+            var rotation=Align(axis,flat.Normalized()*Math.Cos(half)+normal*Math.Sin(half))*b.WorldTransform.Rotation;
+            var translation=anchorB-rotation.Rotate(relation.SecondaryLocalPoint);
+            var apex=translation+rotation.Rotate(relation.SecondaryLocalPoint);
+            translation-=normal*(apex-anchorA).Dot(normal);
+            nextWorld=new(translation,rotation);
+        }
+        else if(relation.Contact is TangentContact.PlaneSphere or TangentContact.AxisPoint or TangentContact.PointAxis or TangentContact.PointPoint)
+        {
+            // A sphere has no direction to turn: slide the moving part straight to the touching distance (along the plane normal,
+            // straight out from the cylinder axis, or along the line between the centres).
+            var direction=b.WorldTransform.Rotation.Rotate(relation.SecondaryLocalAxis);
+            var reference=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);
+            var between=anchorB-anchorA;
+            Vector3d away;double now;
+            static Vector3d Any(Vector3d axis)=>(Math.Abs(axis.X)<.9?new Vector3d(1,0,0).Cross(axis):new Vector3d(0,1,0).Cross(axis)).Normalized();
+            switch(relation.Contact)
+            {
+                case TangentContact.PlaneSphere:away=reference;now=between.Dot(reference);break;
+                case TangentContact.AxisPoint:
+                {var radial=between-reference*between.Dot(reference);now=radial.Length;away=now>1e-9?radial/now:Any(reference);break;}
+                case TangentContact.PointAxis:
+                {var radial=between-direction*between.Dot(direction);now=radial.Length;away=now>1e-9?radial/now:Any(direction);break;}
+                default:now=between.Length;away=now>1e-9?between/now:new Vector3d(1,0,0);break;
+            }
+            nextWorld=new(b.WorldTransform.Translation+away*(relation.TargetDistanceMm-now),b.WorldTransform.Rotation);
+        }
         else if(relation.Kind==AssemblyConstraintKind.Tangent)
         {
             // Turn the cylinder the least amount that lays its axis parallel to the plane, then slide it along the
@@ -339,11 +374,12 @@ public static class AssemblyConstraintCommands
         return Quaterniond.FromAxisAngle(cross/sine,Math.Atan2(sine,cosine));
     }
 
-    /// <summary>The tangent distance after reselecting faces: a cylinder pair keeps touching from inside or outside as it did.</summary>
+    /// <summary>The tangent distance after reselecting faces: a pair of round faces keeps touching from inside or outside as it did.</summary>
     private static double TangentAgain(DocumentSnapshot document,AssemblyConstraint original,AssemblyDatumReference primary,AssemblyDatumReference secondary)
     {
-        if(primary.Geometry==AssemblyDatumGeometry.PlaneFace)return secondary.RadiusMm;
-        if(original.PrimaryDatum is {Geometry:AssemblyDatumGeometry.CylinderFace} was&&original.SecondaryDatum is {} wasSecond)
+        if(AssemblyConstraint.ContactOf(primary.Geometry,secondary.Geometry) is null or TangentContact.PlaneCylinder or TangentContact.PlaneSphere or TangentContact.PlaneCone)
+            return AssemblyConstraint.TangentDistance(primary,secondary,RigidTransform3d.Identity,RigidTransform3d.Identity);
+        if(original.PrimaryDatum is {Geometry:not AssemblyDatumGeometry.PlaneFace} was&&original.SecondaryDatum is {} wasSecond)
         {
             bool inside=Math.Abs(original.TargetDistanceMm-Math.Abs(was.RadiusMm-wasSecond.RadiusMm))<Math.Abs(original.TargetDistanceMm-(was.RadiusMm+wasSecond.RadiusMm));
             return inside?Math.Abs(primary.RadiusMm-secondary.RadiusMm):primary.RadiusMm+secondary.RadiusMm;

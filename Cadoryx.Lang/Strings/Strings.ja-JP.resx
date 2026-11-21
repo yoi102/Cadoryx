@@ -3936,4 +3936,31 @@
   <data name="DrawingBreakOutlineHint" xml:space="preserve">
     <value>投影面上の角（mm）：x,y; x,y; x,y（3 点以上）</value>
   </data>
+  <data name="ViewportSketchEllipse" xml:space="preserve">
+    <value>ビューポートで楕円を描く</value>
+  </data>
+  <data name="ViewportSketchSpline" xml:space="preserve">
+    <value>ビューポートでスプラインを描く</value>
+  </data>
+  <data name="ViewportSketchEllipseHint" xml:space="preserve">
+    <value>楕円：中心、長軸の端点、短半径を決める点の順にクリックします。Enter またはダブルクリックでスケッチを保存、Esc で取り消します。</value>
+  </data>
+  <data name="ViewportSketchSplineHint" xml:space="preserve">
+    <value>スプライン：制御点を順にクリックします（始点を含め 4 点以上）。別の形状を選ぶか Enter で終了、最初の点をクリックすると閉じます。Esc で取り消します。</value>
+  </data>
+  <data name="ViewportSketchSplineTooShort" xml:space="preserve">
+    <value>スプラインには 4 点以上の制御点が必要です。最後のスプラインは保持されませんでした。</value>
+  </data>
+  <data name="DrawingBreakOutlineDraw" xml:space="preserve">
+    <value>図面上で描く</value>
+  </data>
+  <data name="DrawingBreakOutlineDrawHint" xml:space="preserve">
+    <value>選択したビュー上で輪郭の角を順にクリックし、最初の角をもう一度クリックすると閉じます。その後ビューを追加または編集します。もう一度ボタンを押すと取り消します。</value>
+  </data>
+  <data name="DrawingBreakOutlineClosed" xml:space="preserve">
+    <value>輪郭が閉じました。ビューを追加または編集すると使われます。</value>
+  </data>
+  <data name="DrawingBreakOutlineNeedsView" xml:space="preserve">
+    <value>輪郭を描く、作成済みのビューを選択してください。</value>
+  </data>
 </root>

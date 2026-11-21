@@ -48,7 +48,8 @@ namespace Cadoryx.IO.Sections;
     [property:Key(3)] PackAssemblyDatum First,[property:Key(4)] PackAssemblyDatum? Second,
     [property:Key(5)] double[] TextPosition,[property:Key(6)] double Value,
     [property:Key(7)] uint Argb,[property:Key(8)] string? Stale,
-    [property:Key(9)] double UpperTolerance=0,[property:Key(10)] double LowerTolerance=0);
+    [property:Key(9)] double UpperTolerance=0,[property:Key(10)] double LowerTolerance=0,
+    [property:Key(11)] PackDrawingHoleEvidence? Hole=null,[property:Key(12)] bool Chamfer=false);
 
 internal static partial class MessagePackSections
 {
@@ -110,7 +111,7 @@ internal static partial class MessagePackSections
                 v.BreakBoundary.IsEmpty?null:v.BreakBoundary.SelectMany(DrawingPoint).ToArray())).ToArray(),
             s.Dimensions.Select(d=>new PackDrawingDimension(d.Id,d.ViewId,(int)d.Kind,D(d.First),
                 d.Second is {} other?D(other):null,DrawingPoint(d.TextPositionMm),d.Value,d.Argb,d.StaleReason,
-                d.UpperTolerance,d.LowerTolerance)).ToArray(),(int)s.Standard,Template(s.Template),
+                d.UpperTolerance,d.LowerTolerance,d.Hole is {} hole?Hole(hole):null,d.Chamfer)).ToArray(),(int)s.Standard,Template(s.Template),
             s.DatumSymbols.Select(Datum).ToArray(),s.ControlFrames.Select(Frame).ToArray(),s.Balloons.Select(Balloon).ToArray(),
             s.PartsTablePositionMm is {} table?DrawingPoint(table):null,s.HoleTables.Select(HoleTable).ToArray(),
             s.WeldSymbols.IsEmpty?null:s.WeldSymbols.Select(WeldSymbol).ToArray(),
@@ -123,7 +124,7 @@ internal static partial class MessagePackSections
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s.Standard is not (null or 0)||
             s.Views is null||s.Views.Any(v=>v.DetailCenter is not null||v.DetailRadius!=0||v.BreakBoundary is not null)||
-            s.Dimensions is null||s.Dimensions.Any(d=>d.UpperTolerance!=0||d.LowerTolerance!=0)))
+            s.Dimensions is null||s.Dimensions.Any(d=>d.UpperTolerance!=0||d.LowerTolerance!=0||d.Hole is not null||d.Chamfer)))
             throw new InvalidDataException("New drawing fields in legacy section.");
         return Serialize(old);
     }
@@ -172,7 +173,7 @@ internal static partial class MessagePackSections
             }
             var dimensions=sheet.Dimensions.Select(d=>new TechnicalDrawingDimension(d.Id,d.View,(DrawingMeasureKind)d.Kind,
                 D(d.First,document.Id),d.Second is {} second?D(second,document.Id):null,DrawingPoint(d.TextPosition),
-                d.Value,d.Argb,d.Stale){UpperTolerance=d.UpperTolerance,LowerTolerance=d.LowerTolerance}).ToImmutableArray();
+                d.Value,d.Argb,d.Stale){UpperTolerance=d.UpperTolerance,LowerTolerance=d.LowerTolerance,Hole=d.Hole is {} hole?Hole(hole,document.Id):null,Chamfer=d.Chamfer}).ToImmutableArray();
             var value=new TechnicalDrawingSheet(sheet.Id,sheet.Name,sheet.Width,sheet.Height,(LengthUnit)sheet.Unit,
                 views.ToImmutable(),dimensions,sheet.Title,sheet.Author)
                 {Standard=(DrawingStandard)(sheet.Standard??0),Template=Template(sheet.Template),

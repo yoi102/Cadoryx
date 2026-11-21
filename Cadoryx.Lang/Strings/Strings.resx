@@ -3958,4 +3958,31 @@
   <data name="DrawingBreakOutlineHint" xml:space="preserve">
     <value>Corners in projected millimetres: x,y; x,y; x,y (at least three)</value>
   </data>
+  <data name="ViewportSketchEllipse" xml:space="preserve">
+    <value>Ellipse in the viewport</value>
+  </data>
+  <data name="ViewportSketchSpline" xml:space="preserve">
+    <value>Spline in the viewport</value>
+  </data>
+  <data name="ViewportSketchEllipseHint" xml:space="preserve">
+    <value>Ellipse: click the centre, the end of the major axis, then a point giving the minor radius. Enter or double-click keeps the sketch, Esc cancels.</value>
+  </data>
+  <data name="ViewportSketchSplineHint" xml:space="preserve">
+    <value>Spline: click its control points (at least four with the start); choose another shape or press Enter to end it, click the first point to close. Esc cancels.</value>
+  </data>
+  <data name="ViewportSketchSplineTooShort" xml:space="preserve">
+    <value>A spline needs at least four control points; the last one was dropped.</value>
+  </data>
+  <data name="DrawingBreakOutlineDraw" xml:space="preserve">
+    <value>Draw on the page</value>
+  </data>
+  <data name="DrawingBreakOutlineDrawHint" xml:space="preserve">
+    <value>Click the corners of the outline on the selected view; click the first corner again to close it. Then add or edit the view. Click the button again to cancel.</value>
+  </data>
+  <data name="DrawingBreakOutlineClosed" xml:space="preserve">
+    <value>Outline closed. Add or edit the view to use it.</value>
+  </data>
+  <data name="DrawingBreakOutlineNeedsView" xml:space="preserve">
+    <value>Select a drawn view to draw the outline on.</value>
+  </data>
 </root>
