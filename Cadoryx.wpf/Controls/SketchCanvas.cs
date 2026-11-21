@@ -22,6 +22,7 @@ public sealed class SketchCanvas:FrameworkElement
     private Point? pending;
     private SketchEntityId? pendingId;
     private readonly List<SketchEntityId> dimensionPicks=[];
+    private readonly List<(Point2d Position,SketchEntityId? Id)> shapeClicks=[];
     private Point? arcMiddle;
     private SketchEntityId? arcMiddleId;
     private readonly List<Point2d> splinePoints=[];
@@ -212,6 +213,15 @@ public sealed class SketchCanvas:FrameworkElement
             }
             else dc.DrawLine(pen,first,end);
         }
+        if(shapeClicks.Count>0)
+        {
+            // Shape tools in progress: the clicks so far joined to the pointer.
+            var pen=new Pen(Brushes.White,1){DashStyle=DashStyles.Dash};
+            var trail=shapeClicks.Select(c=>ToScreen(c.Position)).Append(ToScreen(SnapPoint(pointer).Position)).ToArray();
+            for(int i=1;i<trail.Length;i++)dc.DrawLine(pen,trail[i-1],trail[i]);
+            if(editor.Tool is "CenterArc" or "Polygon")
+            {double radius=(trail[1]-trail[0]).Length;dc.DrawEllipse(null,new Pen(Brushes.Gray,1){DashStyle=DashStyles.Dot},trail[0],radius,radius);}
+        }
         if(editor.Tool=="SplineRegion"&&splinePoints.Count>0)
         {
             var proposed=splinePoints.Append(SnapPoint(pointer).Position).ToImmutableArray();
@@ -365,6 +375,19 @@ public sealed class SketchCanvas:FrameworkElement
         {
             CancelGesture();editor.EditLine(HitLine(pointer),ToWorld(pointer));InvalidateVisual();return;
         }
+        if(editor.Tool=="Mirror"){CancelGesture();editor.MirrorSelection(HitLine(pointer));InvalidateVisual();return;}
+        if(editor.Tool=="Split"){CancelGesture();editor.SplitAt(HitLine(pointer),ToWorld(pointer));InvalidateVisual();return;}
+        if(SketchEditorViewModel.ClicksFor(editor.Tool) is >0 and var needed)
+        {
+            // Shape tools collect their clicks (each snapped), then build the shape on the last one.
+            var snapped=SnapPoint(pointer);shapeClicks.Add(snapped);
+            if(shapeClicks.Count>=needed)
+            {
+                var clicks=shapeClicks.ToArray();shapeClicks.Clear();
+                editor.ApplyShape(clicks.Select(c=>c.Position).ToArray(),clicks.Select(c=>c.Id).ToArray());
+            }
+            InvalidateVisual();return;
+        }
         if(editor.Tool=="Select")
         {
             if((modifiers&ModifierKeys.Control)==0)
@@ -480,7 +503,7 @@ public sealed class SketchCanvas:FrameworkElement
     }
     public bool CancelGesture()
     {
-        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0||dimensionPicks.Count>0;dimensionPicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;resizingCircle=null;resizedRadius=null;panning=false;
+        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0||dimensionPicks.Count>0||shapeClicks.Count>0;dimensionPicks.Clear();shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;resizingCircle=null;resizedRadius=null;panning=false;
         if(IsMouseCaptured)ReleaseMouseCapture();InvalidateVisual();return active;
     }
 }

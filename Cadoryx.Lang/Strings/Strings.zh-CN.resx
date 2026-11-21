@@ -2136,6 +2136,72 @@
   <data name="SketchConflicting" xml:space="preserve">
     <value>约束冲突或无法求解</value>
   </data>
+  <data name="SketchToolCenterRectangle" xml:space="preserve">
+    <value>中心矩形</value>
+  </data>
+  <data name="SketchToolThreePointRectangle" xml:space="preserve">
+    <value>三点矩形</value>
+  </data>
+  <data name="SketchToolPolygon" xml:space="preserve">
+    <value>多边形</value>
+  </data>
+  <data name="SketchToolSlot" xml:space="preserve">
+    <value>槽口</value>
+  </data>
+  <data name="SketchToolCenterArc" xml:space="preserve">
+    <value>圆心圆弧</value>
+  </data>
+  <data name="SketchToolTangentArc" xml:space="preserve">
+    <value>切线弧</value>
+  </data>
+  <data name="SketchToolMirror" xml:space="preserve">
+    <value>镜像</value>
+  </data>
+  <data name="SketchToolLinearPattern" xml:space="preserve">
+    <value>线性阵列</value>
+  </data>
+  <data name="SketchToolCircularPattern" xml:space="preserve">
+    <value>圆周阵列</value>
+  </data>
+  <data name="SketchToolSplit" xml:space="preserve">
+    <value>分割直线</value>
+  </data>
+  <data name="SketchToolText" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="SketchConcentric" xml:space="preserve">
+    <value>同心</value>
+  </data>
+  <data name="SketchDiameter" xml:space="preserve">
+    <value>直径</value>
+  </data>
+  <data name="TangentArcHint" xml:space="preserve">
+    <value>切线弧要从一条直线的端点开始。</value>
+  </data>
+  <data name="MirrorHint" xml:space="preserve">
+    <value>先选择几何，再点击镜像线。</value>
+  </data>
+  <data name="SketchPolygonSides" xml:space="preserve">
+    <value>边数</value>
+  </data>
+  <data name="SketchPatternCount" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="SketchTextHeight" xml:space="preserve">
+    <value>高度</value>
+  </data>
+  <data name="SketchOnFace" xml:space="preserve">
+    <value>在面上建草图</value>
+  </data>
+  <data name="SketchOnFaceHint" xml:space="preserve">
+    <value>点击一个平面开始画草图，Esc 取消。</value>
+  </data>
+  <data name="SketchOnFacePlanarOnly" xml:space="preserve">
+    <value>请选择一个平面来画草图。</value>
+  </data>
+  <data name="FaceDatumNameFormat" xml:space="preserve">
+    <value>面基准 {0}</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>
   </data>

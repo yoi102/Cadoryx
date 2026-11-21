@@ -92,6 +92,7 @@ public partial class ViewportPane
         vm.Review.MeasurementOverlayChanged+=OnMeasurementOverlays;
         vm.AssemblyConstraints.DatumPickRequested+=OnDatumPickRequested;
         vm.DrawingDatumPickRequested+=OnDatumPickRequested;
+        vm.SketchFacePickRequested+=OnDatumPickRequested;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
         HostPanel.Children.Add(host);
     }
@@ -159,6 +160,7 @@ public partial class ViewportPane
             Retire(()=>vm.Review.FocusRequested-=OnFocus);
             Retire(()=>vm.AssemblyConstraints.DatumPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.DrawingDatumPickRequested-=OnDatumPickRequested);
+            Retire(()=>vm.SketchFacePickRequested-=OnDatumPickRequested);
             Retire(()=>vm.Review.CaptureCamerasRequested-=OnCaptureCameras);
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
             Retire(()=>vm.SceneChanged-=OnScene);
@@ -558,13 +560,16 @@ public partial class ViewportPane
         if(document is not {} vm)return;
         host?.Viewport?.SetAssemblyDatumSelection(null);
         Guard(RefreshOccurrenceHandles);
-        if(vm.IsDrawingDatumPickPending)
+        if(vm.IsSketchFacePickPending)
+            await vm.ReceiveSketchFacePickAsync(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint);
+        else if(vm.IsDrawingDatumPickPending)
             await vm.ReceiveDrawingDatumPickAsync(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint);
         else await vm.AssemblyConstraints.ReceiveDatumPickAsync(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint);
     }
     private void OnAssemblyDatumPickRejected(object? sender,string message)
     {
-        if(document?.IsDrawingDatumPickPending==true)document.RejectDrawingDatumPick(message);
+        if(document?.IsSketchFacePickPending==true)document.RejectSketchFacePick(message);
+        else if(document?.IsDrawingDatumPickPending==true)document.RejectDrawingDatumPick(message);
         else document?.AssemblyConstraints.ReportDatumPickFailure(message);
     }
     private void OnCubeOrientation(object? sender,ViewerCubeOrientation orientation)=>Guard(()=>StartCameraAnimation(host!.Viewport!.CaptureCubeTarget(orientation)));
@@ -820,7 +825,7 @@ public partial class ViewportPane
     private void OnError(object? sender,Exception ex)=>ReportViewportFailure(ex,sender as OcctViewportHost,(sender as OcctViewportHost)?.Viewport);
     private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
-        if(shortcut.Key==27){Guard(()=>host?.Viewport?.CancelInput());document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
+        if(shortcut.Key==27){Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
         // Space or Enter repeats the last ribbon tool (SolidWorks uses Enter).

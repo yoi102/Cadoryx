@@ -13,7 +13,7 @@ public partial class MainRibbonView
     internal static readonly HashSet<string> RepeatableCommands=new(StringComparer.Ordinal)
     {
         "StartToolCommand","StartSketchFeatureCommand","NewSketchCommand","SurfaceEditCommand","WeldmentCommand",
-        "SweepCommand","LoftCommand","ShellCommand","DraftCommand","SolidOffsetCommand","PlanarPushPullCommand",
+        "SweepCommand","LoftCommand","SketchOnFaceCommand","ShellCommand","DraftCommand","SolidOffsetCommand","PlanarPushPullCommand",
         "OffsetFacesCommand","DefeatureCommand","ContourFilletCommand","ContourChamferCommand","LocalFeatureCommand",
         "SheetMetalCommand","StandardPartsCommand","MechanismCommand","EditHolesCommand","EditExtrusionsCommand",
         "EditRepetitionsCommand","EditDatumsCommand","EditAssemblyRepetitionsCommand","EditParametersCommand",

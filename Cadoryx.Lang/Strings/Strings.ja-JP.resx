@@ -2136,6 +2136,72 @@
   <data name="SketchConflicting" xml:space="preserve">
     <value>拘束の競合または解けない拘束</value>
   </data>
+  <data name="SketchToolCenterRectangle" xml:space="preserve">
+    <value>中心矩形</value>
+  </data>
+  <data name="SketchToolThreePointRectangle" xml:space="preserve">
+    <value>3 点矩形</value>
+  </data>
+  <data name="SketchToolPolygon" xml:space="preserve">
+    <value>多角形</value>
+  </data>
+  <data name="SketchToolSlot" xml:space="preserve">
+    <value>スロット</value>
+  </data>
+  <data name="SketchToolCenterArc" xml:space="preserve">
+    <value>中心点円弧</value>
+  </data>
+  <data name="SketchToolTangentArc" xml:space="preserve">
+    <value>接線円弧</value>
+  </data>
+  <data name="SketchToolMirror" xml:space="preserve">
+    <value>ミラー</value>
+  </data>
+  <data name="SketchToolLinearPattern" xml:space="preserve">
+    <value>直線パターン</value>
+  </data>
+  <data name="SketchToolCircularPattern" xml:space="preserve">
+    <value>円形パターン</value>
+  </data>
+  <data name="SketchToolSplit" xml:space="preserve">
+    <value>直線を分割</value>
+  </data>
+  <data name="SketchToolText" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="SketchConcentric" xml:space="preserve">
+    <value>同心</value>
+  </data>
+  <data name="SketchDiameter" xml:space="preserve">
+    <value>直径</value>
+  </data>
+  <data name="TangentArcHint" xml:space="preserve">
+    <value>接線円弧は直線の端点から始めます。</value>
+  </data>
+  <data name="MirrorHint" xml:space="preserve">
+    <value>図形を選択してからミラー線をクリックします。</value>
+  </data>
+  <data name="SketchPolygonSides" xml:space="preserve">
+    <value>辺の数</value>
+  </data>
+  <data name="SketchPatternCount" xml:space="preserve">
+    <value>個数</value>
+  </data>
+  <data name="SketchTextHeight" xml:space="preserve">
+    <value>高さ</value>
+  </data>
+  <data name="SketchOnFace" xml:space="preserve">
+    <value>面にスケッチ</value>
+  </data>
+  <data name="SketchOnFaceHint" xml:space="preserve">
+    <value>スケッチする平面をクリックします。Esc でキャンセル。</value>
+  </data>
+  <data name="SketchOnFacePlanarOnly" xml:space="preserve">
+    <value>スケッチには平面を選択してください。</value>
+  </data>
+  <data name="FaceDatumNameFormat" xml:space="preserve">
+    <value>面平面 {0}</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
   </data>

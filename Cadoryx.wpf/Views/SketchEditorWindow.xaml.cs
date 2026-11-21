@@ -22,6 +22,26 @@ public partial class SketchEditorWindow:MetroWindow
         Loaded+=(_,_)=>Canvas.Fit();
         // A dimension added by clicking is edited straight away in its value box.
         editor.DimensionAdded+=(_,_)=>Dispatcher.BeginInvoke(()=>{DimensionInput.Focus();});
+        editor.TextOutlines=TextOutlines;
+    }
+    /// <summary>The text's glyph outlines as closed polylines in sketch millimetres (cap height <paramref name="height"/>, baseline at 0).</summary>
+    internal static IReadOnlyList<IReadOnlyList<Cadoryx.Db.Features.Point2d>> TextOutlines(string text,double height)
+    {
+        var typeface=new System.Windows.Media.Typeface(SystemFonts.MessageFontFamily,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal);
+        // Lay out at a large size for smooth outlines, then scale the em to the requested height.
+        const double em=100;
+        var formatted=new System.Windows.Media.FormattedText(text,System.Globalization.CultureInfo.CurrentCulture,FlowDirection.LeftToRight,typeface,em,
+            System.Windows.Media.Brushes.Black,1.0);
+        var geometry=formatted.BuildGeometry(new Point(0,0)).GetFlattenedPathGeometry(0.5,System.Windows.Media.ToleranceType.Absolute);
+        double scale=height/(formatted.Baseline*0.72),baseline=formatted.Baseline;
+        return geometry.Figures.Select(figure=>(IReadOnlyList<Cadoryx.Db.Features.Point2d>)new[]{figure.StartPoint}
+            .Concat(figure.Segments.SelectMany(segment=>segment switch
+            {
+                System.Windows.Media.PolyLineSegment poly=>poly.Points.AsEnumerable(),
+                System.Windows.Media.LineSegment line=>[line.Point],
+                _=>[]
+            }))
+            .Select(p=>new Cadoryx.Db.Features.Point2d(p.X*scale,(baseline-p.Y)*scale)).ToArray()).ToArray();
     }
     private void OnFit(object sender,RoutedEventArgs e)=>Canvas.Fit();
     private void OnDrawingChanged(object? sender,EventArgs e)

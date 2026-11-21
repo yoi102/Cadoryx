@@ -53,7 +53,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public ObservableCollection<SketchEntityItem> Entities {get;}=[];
     public ObservableCollection<SketchConstraintItem> Constraints {get;}=[];
     public ObservableCollection<SketchEntityId> SelectedEntities {get;}=[];
-    public IReadOnlyList<SketchOption> Tools {get;}=new[]{"Select","Dimension","Point","Line","Rectangle","Circle","ArcSegment","BezierSegment","SplineRegion","TrimLine","ExtendLine","TrimCurve","ExtendCurve","OffsetCurve","OffsetLoop","OffsetRegions","Fillet","Chamfer","FilletCorners","ChamferCorners"}.Select(k=>new SketchOption(k,ToolLabel(k))).ToArray();
+    public IReadOnlyList<SketchOption> Tools {get;}=new[]{"Select","Dimension","Point","Line","Rectangle","CenterRectangle","ThreePointRectangle","Polygon","Slot","Circle","ArcSegment","CenterArc","TangentArc","BezierSegment","SplineRegion","TrimLine","ExtendLine","TrimCurve","ExtendCurve","OffsetCurve","OffsetLoop","OffsetRegions","Fillet","Chamfer","FilletCorners","ChamferCorners","Mirror","LinearPattern","CircularPattern","Split","Text"}.Select(k=>new SketchOption(k,ToolLabel(k))).ToArray();
     public IReadOnlyList<SketchProjectionChoice> ProjectionSources {get;}
     [ObservableProperty] private SketchProjectionChoice? selectedProjectionSource;
     [ObservableProperty] private double offsetDistance=2;
@@ -72,7 +72,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         "TrimCurve"=>Strings.TrimCurveHint,"ExtendCurve"=>Strings.ExtendCurveHint,"OffsetCurve"=>Strings.OffsetCurveHint,"OffsetLoop"=>Strings.OffsetLoopHint,"OffsetRegions"=>Strings.OffsetRegionsHint,
         "Fillet"=>Strings.FilletHint,"Chamfer"=>Strings.ChamferHint,"FilletCorners" or "ChamferCorners"=>Strings.BatchCornersHint,_=>Strings.SketchHint};
     partial void OnToolChanged(string value)=>OnPropertyChanged(nameof(LineEditingHint));
-    public IReadOnlyList<SketchOption> ConstraintKinds {get;}=new[]{"FixPoint","Coincident","Horizontal","Vertical","Distance","OffsetX","OffsetY","Length","Parallel","Perpendicular","EqualLength","Radius","EqualRadius","Tangent","Angle","Midpoint","Symmetry","EndpointTangent","EndpointCurvature","CircularContact","FiniteParametricContact"}.Select(k=>new SketchOption(k,ConstraintLabel(k))).ToArray();
+    public IReadOnlyList<SketchOption> ConstraintKinds {get;}=new[]{"FixPoint","Coincident","Horizontal","Vertical","Distance","OffsetX","OffsetY","Length","Parallel","Perpendicular","EqualLength","Radius","EqualRadius","Tangent","Angle","Midpoint","Symmetry","EndpointTangent","EndpointCurvature","CircularContact","FiniteParametricContact","Concentric","Diameter"}.Select(k=>new SketchOption(k,ConstraintLabel(k))).ToArray();
     public string ConstraintSelectionHint=>ConstraintKind switch{"Midpoint"=>Strings.MidpointHint,"Symmetry"=>Strings.SymmetryHint,"EndpointTangent"=>Strings.EndpointTangentHint,"EndpointCurvature"=>CurvatureText("EndpointCurvatureHint"),"CircularContact"=>Strings.CircularContactHint,"FiniteParametricContact"=>Strings.FiniteContactHint,"Radius" or "EqualRadius"=>Strings.ArcRadiusHint,_=>""};
     partial void OnConstraintKindChanged(string value){OnPropertyChanged(nameof(ConstraintSelectionHint));OnPropertyChanged(nameof(ShowContactBranch));OnPropertyChanged(nameof(ShowFiniteContact));}
     public IReadOnlyList<CircularContactOption> ContactBranches {get;}=Enum.GetValues<CircularContactBranch>().Select(b=>new CircularContactOption(b,ContactBranchLabel(b))).ToArray();
@@ -354,7 +354,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     {d.Change(s=>s with{Constraints=s.Constraints.Select(c=>c.Id==SelectedConstraint?.Id?SketchConstraintEditing.SetValue(c,DimensionValue,DimensionY):c).ToImmutableArray()});pendingDimension=false;}
     [RelayCommand] private void AddConstraint()=>Mutate(d=>
     {
-        var ids=SelectedEntities.ToArray();int count=ConstraintKind=="Symmetry"?3:ConstraintKind is "FixPoint" or "Horizontal" or "Vertical" or "Length" or "Radius"?1:2;
+        var ids=SelectedEntities.ToArray();int count=ConstraintKind=="Symmetry"?3:ConstraintKind is "FixPoint" or "Horizontal" or "Vertical" or "Length" or "Radius" or "Diameter"?1:2;
+        if(ConstraintKind=="Concentric"){if(ids.Length!=2)throw new CadValidationException(string.Format(Strings.SketchTargets,2));d.MakeConcentric(ids[0],ids[1]);pendingDimension=false;return;}
         if(ids.Length!=count)throw new CadValidationException(string.Format(Strings.SketchTargets,count));
         var id=SketchConstraintId.New();var a=ids[0];var b=count==2?ids[1]:default;
         SketchConstraint BasicRelation()
@@ -369,7 +370,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             "Horizontal"=>new HorizontalConstraint(id,a),"Vertical"=>new VerticalConstraint(id,a),"Distance"=>new DistanceConstraint(id,a,b,DimensionValue),
             "OffsetX"=>new OffsetXConstraint(id,a,b,DimensionValue),"OffsetY"=>new OffsetYConstraint(id,a,b,DimensionValue),"Length"=>new LengthConstraint(id,a,DimensionValue),
             "Parallel"=>new ParallelConstraint(id,a,b),"Perpendicular"=>new PerpendicularConstraint(id,a,b),"EqualLength"=>new EqualLengthConstraint(id,a,b),
-            "Radius"=>new RadiusConstraint(id,a,DimensionValue),"EqualRadius"=>new EqualRadiusConstraint(id,a,b),
+            "Radius"=>new RadiusConstraint(id,a,DimensionValue),"Diameter"=>new RadiusConstraint(id,a,DimensionValue/2),"EqualRadius"=>new EqualRadiusConstraint(id,a,b),
             "Tangent"=>Sketch.Lines.Any(l=>l.Id==a)&&Sketch.Circles.Any(c=>c.Id==b)?new TangentConstraint(id,a,b):
                 Sketch.Lines.Any(l=>l.Id==b)&&Sketch.Circles.Any(c=>c.Id==a)?new TangentConstraint(id,b,a):
                 throw new CadValidationException("Tangency requires one line and one circle."),
@@ -422,6 +423,10 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     }
     private static string ToolLabel(string key)=>key switch
     {
+        "CenterRectangle"=>Text("SketchToolCenterRectangle","Center rectangle"),"ThreePointRectangle"=>Text("SketchToolThreePointRectangle","3-point rectangle"),
+        "Polygon"=>Text("SketchToolPolygon","Polygon"),"Slot"=>Text("SketchToolSlot","Slot"),"CenterArc"=>Text("SketchToolCenterArc","Centre-point arc"),
+        "TangentArc"=>Text("SketchToolTangentArc","Tangent arc"),"Mirror"=>Text("SketchToolMirror","Mirror"),"LinearPattern"=>Text("SketchToolLinearPattern","Linear pattern"),
+        "CircularPattern"=>Text("SketchToolCircularPattern","Circular pattern"),"Split"=>Text("SketchToolSplit","Split line"),"Text"=>Text("SketchToolText","Text"),
         "Select"=>Strings.SelectOrDrag,
         "Point"=>Strings.Point,
         "Dimension"=>Strings.ResourceManager.GetString("SketchDimensionTool",Strings.Culture)??"Smart dimension",
@@ -446,6 +451,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     };
     private static string ConstraintLabel(string key)=>key switch
     {
+        "Concentric"=>Text("SketchConcentric","Concentric"),"Diameter"=>Text("SketchDiameter","Diameter"),
         "FixPoint"=>Strings.FixPoint,
         "Coincident"=>Strings.CoincidentPoints,
         "Horizontal"=>Strings.HorizontalLine,

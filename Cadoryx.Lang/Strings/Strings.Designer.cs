@@ -724,6 +724,34 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        /// <summary>Sketch tool option label.</summary>
+        public static string SketchPolygonSides {
+            get {
+                return ResourceManager.GetString("SketchPolygonSides", resourceCulture);
+            }
+        }
+        
+        /// <summary>Sketch tool option label.</summary>
+        public static string SketchPatternCount {
+            get {
+                return ResourceManager.GetString("SketchPatternCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>Sketch tool option label.</summary>
+        public static string SketchTextHeight {
+            get {
+                return ResourceManager.GetString("SketchTextHeight", resourceCulture);
+            }
+        }
+        
+        /// <summary>Ribbon: sketch on a picked planar face.</summary>
+        public static string SketchOnFace {
+            get {
+                return ResourceManager.GetString("SketchOnFace", resourceCulture);
+            }
+        }
+        
         /// <summary>The undo list heading.</summary>
         public static string UndoList {
             get {

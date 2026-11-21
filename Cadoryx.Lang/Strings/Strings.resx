@@ -2158,6 +2158,72 @@
   <data name="SketchConflicting" xml:space="preserve">
     <value>Conflicting or unsolvable constraints</value>
   </data>
+  <data name="SketchToolCenterRectangle" xml:space="preserve">
+    <value>Center rectangle</value>
+  </data>
+  <data name="SketchToolThreePointRectangle" xml:space="preserve">
+    <value>3-point rectangle</value>
+  </data>
+  <data name="SketchToolPolygon" xml:space="preserve">
+    <value>Polygon</value>
+  </data>
+  <data name="SketchToolSlot" xml:space="preserve">
+    <value>Slot</value>
+  </data>
+  <data name="SketchToolCenterArc" xml:space="preserve">
+    <value>Centre-point arc</value>
+  </data>
+  <data name="SketchToolTangentArc" xml:space="preserve">
+    <value>Tangent arc</value>
+  </data>
+  <data name="SketchToolMirror" xml:space="preserve">
+    <value>Mirror</value>
+  </data>
+  <data name="SketchToolLinearPattern" xml:space="preserve">
+    <value>Linear pattern</value>
+  </data>
+  <data name="SketchToolCircularPattern" xml:space="preserve">
+    <value>Circular pattern</value>
+  </data>
+  <data name="SketchToolSplit" xml:space="preserve">
+    <value>Split line</value>
+  </data>
+  <data name="SketchToolText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="SketchConcentric" xml:space="preserve">
+    <value>Concentric</value>
+  </data>
+  <data name="SketchDiameter" xml:space="preserve">
+    <value>Diameter</value>
+  </data>
+  <data name="TangentArcHint" xml:space="preserve">
+    <value>Start a tangent arc on the end of a line.</value>
+  </data>
+  <data name="MirrorHint" xml:space="preserve">
+    <value>Select geometry, then click the mirror line.</value>
+  </data>
+  <data name="SketchPolygonSides" xml:space="preserve">
+    <value>Sides</value>
+  </data>
+  <data name="SketchPatternCount" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="SketchTextHeight" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="SketchOnFace" xml:space="preserve">
+    <value>Sketch on face</value>
+  </data>
+  <data name="SketchOnFaceHint" xml:space="preserve">
+    <value>Click a planar face to sketch on; Esc cancels.</value>
+  </data>
+  <data name="SketchOnFacePlanarOnly" xml:space="preserve">
+    <value>Pick a planar face to sketch on.</value>
+  </data>
+  <data name="FaceDatumNameFormat" xml:space="preserve">
+    <value>Face plane {0}</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>Suppress feature</value>
   </data>

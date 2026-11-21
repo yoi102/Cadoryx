@@ -354,6 +354,14 @@ public partial class MainWindowViewModel : ObservableObject
             datum?.Frame??new Cadoryx.Db.RigidTransform3d(workPlane.Origin,workPlane.Rotation));
         await RunAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum?.Id);await sketchEditor.ShowAsync(editor);});
     }
+    /// <summary>Sketch on face: pick a planar face; a datum plane is made on it and the sketch opens there.</summary>
+    [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SketchOnFaceAsync()
+    {
+        if(ActiveDocument is not {} doc||doc.IsReadOnly)return;
+        if(await doc.PickSketchFaceAsync() is not {} id||doc.IsDetached||!doc.Session.Snapshot.Datums.Planes.TryGetValue(id,out var datum))return;
+        var sketch=Cadoryx.Db.Sketches.CadSketch.Create(datum.PartId,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),datum.Frame);
+        await RunAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id);await sketchEditor.ShowAsync(editor);});
+    }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditParametersAsync()
     {
         if(ActiveDocument is not {} doc||parameterEditor is null)return;

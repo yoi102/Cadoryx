@@ -91,3 +91,67 @@ public sealed class SketchAssistTests
         return 0;
     });
 }
+
+public sealed class SketchToolTests
+{
+    private static async Task WithEditor(Func<SketchEditorViewModel,Task> body)
+    {
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            await using var editor=new SketchEditorViewModel(document,kernel,new ManagedSketchConstraintSolver(),CadSketch.Create(part,"Tools",RigidTransform3d.Identity),true);
+            await body(editor);
+        }
+        finally{document.Detach();}
+    }
+
+    [Fact]
+    public Task ShapeToolsBuildFromTheirClicks()=>WithEditor(editor=>
+    {
+        Assert.Contains(editor.Tools,t=>t.Key=="Polygon");Assert.Contains(editor.ConstraintKinds,k=>k.Key=="Concentric");
+        editor.Tool="Polygon";editor.PolygonSides=5;Assert.Equal(2,SketchEditorViewModel.ClicksFor(editor.Tool));
+        editor.ApplyShape([new(0,0),new(4,0)],[null,null]);
+        Assert.Equal(5,editor.Sketch.Lines.Length);
+        editor.Tool="Slot";editor.ApplyShape([new(10,0),new(20,0),new(15,2)],[null,null,null]);
+        Assert.Equal(2,editor.Sketch.Arcs.Length);
+        // The slot's half width came from the third click's distance to the centre line.
+        Assert.Contains(editor.Sketch.Points,p=>Math.Abs(p.Position.X-10)<1e-9&&Math.Abs(p.Position.Y-2)<1e-9);
+        editor.Tool="TangentArc";var lastLine=editor.Sketch.Lines[0];
+        editor.ApplyShape([new(0,0),new(1,1)],[null,null]);
+        Assert.Equal(2,editor.Sketch.Arcs.Length);
+        editor.ApplyShape([editor.Sketch.Points.Single(p=>p.Id==lastLine.End).Position,new(9,-9)],[lastLine.End,null]);
+        Assert.Equal(3,editor.Sketch.Arcs.Length);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task TextMirrorSplitConcentricAndDiameter()=>WithEditor(editor=>
+    {
+        editor.TextOutlines=(text,height)=>[[new(0,0),new(height,0),new(height,height),new(0,height)]];
+        editor.Tool="Text";editor.SketchText="I";editor.TextHeight=4;
+        editor.ApplyShape([new(10,10)],[null]);
+        Assert.Equal(4,editor.Sketch.Lines.Length);
+        Assert.Contains(editor.Sketch.Points,p=>p.Position==new Point2d(14,14));
+
+        editor.Mutate(d=>d.AddLine(new(0,-5),new(0,5)));var axis=editor.Sketch.Lines[^1].Id;
+        editor.Select(editor.Sketch.Lines[0].Id);editor.MirrorSelection(axis);
+        Assert.Equal(6,editor.Sketch.Lines.Length);
+        Assert.Contains(editor.Sketch.Points,p=>p.Position==new Point2d(-14,10));
+        // The mirror line now carries the symmetry relations, so it is not split; a free text edge is.
+        editor.SplitAt(axis,new(0,1));
+        Assert.Equal(6,editor.Sketch.Lines.Length);
+        editor.SplitAt(editor.Sketch.Lines[1].Id,new(14,12));
+        Assert.Equal(7,editor.Sketch.Lines.Length);
+
+        editor.Mutate(d=>{d.AddCircle(new(30,0),2);d.AddCircle(new(31,0),1);});
+        var circles=editor.Sketch.Circles;
+        editor.Select(circles[0].Id);editor.Select(circles[1].Id,true);
+        editor.ConstraintKind="Concentric";editor.AddConstraintCommand.Execute(null);
+        Assert.Contains(editor.Sketch.Constraints.OfType<CoincidentConstraint>(),c=>c.A==circles[0].Center&&c.B==circles[1].Center);
+        editor.Select(circles[1].Id);editor.ConstraintKind="Diameter";editor.DimensionValue=5;editor.AddConstraintCommand.Execute(null);
+        Assert.Contains(editor.Sketch.Constraints.OfType<RadiusConstraint>(),c=>c.Circle==circles[1].Id&&Math.Abs(c.Radius-2.5)<1e-12);
+        return Task.CompletedTask;
+    });
+}

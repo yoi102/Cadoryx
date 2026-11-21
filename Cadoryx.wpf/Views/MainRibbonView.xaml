@@ -476,6 +476,12 @@
                                                  Width="20"
                                                  Height="20" />
                                 </Button>
+                                <Button  Command="{Binding SketchOnFaceCommand}"
+                                         ToolTip="{I18N {x:Static r:LangKeys.SketchOnFace}}">
+                                    <md:PackIcon Kind="VectorSquareEdit"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
                                 <Button  Command="{Binding EditSketchCommand}"
                                          ToolTip="{I18N {x:Static r:LangKeys.EditSketch}}">
                                     <md:PackIcon Kind="VectorSquareEdit"
