@@ -429,6 +429,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         HolePatternRecipe=>Strings.RepetitionReplayHole,
         ExtrusionPatternRecipe=>Strings.RepetitionReplayExtrusion,
         TransformRecipe=>Strings.Transform,
+        ScaleRecipe=>(Strings.ResourceManager.GetString("ScaleBody",Strings.Culture)??"Scale body").TrimEnd('…'),
+        SplitRecipe=>(Strings.ResourceManager.GetString("SplitBody",Strings.Culture)??"Split body").TrimEnd('…'),
         ExtrudeRecipe=>Strings.Extrude,
         RevolveRecipe=>Strings.Revolve,
         _=>Strings.Modeling

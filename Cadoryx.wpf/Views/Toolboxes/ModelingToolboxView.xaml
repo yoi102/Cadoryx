@@ -56,6 +56,9 @@
                 <StackPanel>
                     <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.IsProfileTool}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
                     <StackPanel IsEnabled="{Binding Document.IsCreating}">
+                        <!-- Boss or cut: the new solid can be added to or cut from the one selected body. -->
+                        <ComboBox x:Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                  SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,0,0,8"/>
                         <CheckBox Content="{I18N {x:Static r:LangKeys.AssociateSketch}}" IsChecked="{Binding Document.UseLinkedSketch}" IsEnabled="{Binding Document.CanChangeSketchAssociation}" Margin="0,0,0,6"/>
                         <TextBlock Text="{I18N {x:Static r:LangKeys.SourceSketchLoop}}"/>
                         <ComboBox x:Name="SketchProfileInput" ItemsSource="{Binding Document.SketchProfiles}" SelectedItem="{Binding Document.SelectedSketchProfile}" DisplayMemberPath="Label" IsEnabled="{Binding Document.CanChooseSketchProfile}" Margin="0,4,0,8"/>

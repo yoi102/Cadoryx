@@ -167,6 +167,10 @@ internal static class FeatureRecompute
                     current=transform with {Source=doc.Features[f.Inputs[0]].Result};
                 if(current is SolidOffsetRecipe offset&&f.Inputs.Length==1)
                     current=offset with{Source=doc.Features[f.Inputs[0]].Result};
+                if(current is ScaleRecipe scale&&f.Inputs.Length==1)
+                    current=scale with{Source=doc.Features[f.Inputs[0]].Result};
+                if(current is SplitRecipe split&&f.Inputs.Length==1)
+                    current=split with{Source=doc.Features[f.Inputs[0]].Result};
                 if(current is RepetitionRecipe repetition&&f.Inputs.Length==1)
                     current=(repetition with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is HoleRecipe hole&&f.Inputs.Length==1)

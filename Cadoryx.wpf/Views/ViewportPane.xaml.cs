@@ -381,6 +381,8 @@ public partial class ViewportPane
             menu.IsEnabled=key!="GizmoScale"||host.Viewport?.CanScaleOccurrence==true;
         }
         if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "DeleteSelection") is {} delete)delete.IsEnabled=document.CanDeleteSelection;
+        var oneBody=document.Selection.Items.Select(i=>i.BodyId).Distinct().Count()==1&&document.CanDeleteSelection;
+        foreach(var item in ReviewMenu.Items.OfType<MenuItem>().Where(m=>m.Tag is string t&&t.StartsWith("BodyEdit:",StringComparison.Ordinal)))item.IsEnabled=oneBody;
         // "Edit feature" opens the feature that made the one selected body.
         if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "EditFeature") is {} edit)
             edit.IsEnabled=document.SelectedBodyFeature is not null&&!document.IsReadOnly&&!document.IsClosingRequested&&document.EditingFeature is null;
@@ -393,6 +395,24 @@ public partial class ViewportPane
         if(document is not {} vm||vm.IsReadOnly||vm.IsClosingRequested||vm.EditingFeature is not null||vm.IsViewportConstructing||
            vm.Review.HasViewportReview||vm.SelectedBodyFeature is not {} feature)return;
         vm.EditFeature(feature);
+    }
+    // Move/copy, scale or split the one selected body through a small numeric dialog.
+    private async void OnBodyEditClicked(object sender,RoutedEventArgs e)
+    {
+        if(sender is not MenuItem {Tag:string tag}||document is not {} vm||Window.GetWindow(this) is not {} owner)return;
+        var bodies=vm.Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();if(bodies.Length!=1)return;
+        var request=BodyEditDialog.Show(owner,tag["BodyEdit:".Length..]);if(request is null)return;
+        try
+        {
+            await vm.Session.ExecuteAsync(request switch
+            {
+                MoveBodyRequest move=>Cadoryx.Commands.Features.BodyEditCommands.Move(bodies[0],move.Delta,move.Copy),
+                ScaleBodyRequest scale=>Cadoryx.Commands.Features.BodyEditCommands.Scale(bodies[0],scale.Factor,scale.Center),
+                SplitBodyRequest split=>Cadoryx.Commands.Features.BodyEditCommands.Split(bodies[0],split.Plane),
+                _=>throw new InvalidOperationException()
+            });
+        }
+        catch(Exception ex){vm.Report(ex);}
     }
     private void OnEditFeatureClicked(object sender,RoutedEventArgs e){if(document?.SelectedBodyFeature is {} feature)document.EditFeature(feature);}
     private void OnFitClicked(object sender,RoutedEventArgs e)=>document?.FitView();

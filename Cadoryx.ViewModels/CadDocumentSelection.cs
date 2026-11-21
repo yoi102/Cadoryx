@@ -27,3 +27,10 @@ public partial class CadDocumentViewModel
                 .Select(b=>new SelectionTarget(o.Path,b.Id,b.Geometry.Revision))));
     }
 }
+
+public partial class CadDocumentViewModel
+{
+    /// <summary>Volume, centre of mass and inertia (unit density) of a body from the kernel, or null when it cannot measure.</summary>
+    public async Task<Cadoryx.Kernel.Abstractions.BodyMassProperties?> MeasureMassAsync(CadBody body,CancellationToken token=default)=>
+        kernel is Cadoryx.Kernel.Abstractions.IMassPropertiesProvider provider?await provider.MeasureMassPropertiesAsync(body.Geometry,Session.Assets,token):null;
+}

@@ -752,6 +752,27 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        /// <summary>Viewport menu body edit.</summary>
+        public static string MoveCopyBody {
+            get {
+                return ResourceManager.GetString("MoveCopyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>Viewport menu body edit.</summary>
+        public static string ScaleBody {
+            get {
+                return ResourceManager.GetString("ScaleBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>Viewport menu body edit.</summary>
+        public static string SplitBody {
+            get {
+                return ResourceManager.GetString("SplitBody", resourceCulture);
+            }
+        }
+        
         /// <summary>The undo list heading.</summary>
         public static string UndoList {
             get {

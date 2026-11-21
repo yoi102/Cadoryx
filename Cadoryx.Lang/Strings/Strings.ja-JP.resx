@@ -2202,6 +2202,60 @@
   <data name="FaceDatumNameFormat" xml:space="preserve">
     <value>面平面 {0}</value>
   </data>
+  <data name="MoveCopyBody" xml:space="preserve">
+    <value>ボディを移動/コピー…</value>
+  </data>
+  <data name="ScaleBody" xml:space="preserve">
+    <value>ボディを尺度変更…</value>
+  </data>
+  <data name="SplitBody" xml:space="preserve">
+    <value>ボディを分割…</value>
+  </data>
+  <data name="CopyBody" xml:space="preserve">
+    <value>ボディをコピー</value>
+  </data>
+  <data name="FeatureResultNewBody" xml:space="preserve">
+    <value>新しいボディ</value>
+  </data>
+  <data name="FeatureResultAdd" xml:space="preserve">
+    <value>選択ボディに追加</value>
+  </data>
+  <data name="FeatureResultCut" xml:space="preserve">
+    <value>選択ボディからカット</value>
+  </data>
+  <data name="FeatureResultNeedsBody" xml:space="preserve">
+    <value>追加またはカットするボディを 1 つ選択してください。</value>
+  </data>
+  <data name="RotationAngleDegrees" xml:space="preserve">
+    <value>回転 (°)</value>
+  </data>
+  <data name="RotationAxis" xml:space="preserve">
+    <value>回転軸</value>
+  </data>
+  <data name="KeepOriginalCopy" xml:space="preserve">
+    <value>元を残す（コピー）</value>
+  </data>
+  <data name="ScaleFactor" xml:space="preserve">
+    <value>尺度</value>
+  </data>
+  <data name="SplitPlane" xml:space="preserve">
+    <value>平面</value>
+  </data>
+  <data name="PlaneOffset" xml:space="preserve">
+    <value>オフセット (mm)</value>
+  </data>
+  <data name="InvalidNumberFormat" xml:space="preserve">
+    <value>「{0}」は数値ではありません。</value>
+  </data>
+  <data name="CenterOfMass" xml:space="preserve">
+    <value>重心（部品座標）</value>
+  </data>
+  <data name="PrincipalMomentsLabel" xml:space="preserve">
+    <value>重心まわりの慣性 (kg·mm²)</value>
+  </data>
+  <data name="InertiaNeedsMaterial" xml:space="preserve">
+    <value>慣性の計算には材料を割り当ててください。</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
   </data>

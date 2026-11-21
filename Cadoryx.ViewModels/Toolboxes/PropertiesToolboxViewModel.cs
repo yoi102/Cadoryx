@@ -101,6 +101,29 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         Properties.Add(new(Strings.BoundsMaximum,body.Geometry.Bounds.Max.ToString()));
         Properties.Add(new(Strings.Layer,snapshot.Layers[body.LayerId].Name));
         Properties.Add(new(Strings.InstancePath,target.Path.ToString()));
+        _=AddMassPropertiesAsync(target,body,snapshot);
+    }
+    // Centre of mass and inertia come from the kernel; they are added when ready unless the selection changed meanwhile.
+    private async Task AddMassPropertiesAsync(SelectionTarget selected,CadBody body,DocumentSnapshot snapshot)
+    {
+        if(document is not {} doc||body.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound))return;
+        try
+        {
+            if(await doc.MeasureMassAsync(body) is not {} mass||!Equals(target,selected))return;
+            var factor=DocumentSettings.MillimetersPerUnit(snapshot.Settings.DisplayUnit);string decimals="F"+snapshot.Settings.DecimalPlaces;
+            var unit=snapshot.Settings.DisplayUnit switch{LengthUnit.Centimeter=>"cm",LengthUnit.Meter=>"m",LengthUnit.Inch=>"in",_=>"mm"};
+            string R(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
+            var c=mass.CenterOfMass;
+            Properties.Add(new(R("CenterOfMass","Centre of mass (part)"),$"({(c.X/factor).ToString(decimals)}, {(c.Y/factor).ToString(decimals)}, {(c.Z/factor).ToString(decimals)}) {unit}"));
+            if(body.MaterialId is {} material&&snapshot.Materials.TryGetValue(material,out var m))
+            {
+                double k=m.DensityKgPerMm3;
+                Properties.Add(new(R("PrincipalMomentsLabel","Inertia about centre (kg·mm²)"),
+                    $"Ixx {(mass.Ixx*k):G6}, Iyy {(mass.Iyy*k):G6}, Izz {(mass.Izz*k):G6}; Ixy {(mass.Ixy*k):G6}, Ixz {(mass.Ixz*k):G6}, Iyz {(mass.Iyz*k):G6}"));
+            }
+            else Properties.Add(new(R("PrincipalMomentsLabel","Inertia about centre (kg·mm²)"),R("InertiaNeedsMaterial","Assign a material to compute the inertia.")));
+        }
+        catch(Exception ex) when(ex is CadValidationException or InvalidOperationException){}
     }
     private void RefreshMeasurements(DocumentSnapshot snapshot)
     {

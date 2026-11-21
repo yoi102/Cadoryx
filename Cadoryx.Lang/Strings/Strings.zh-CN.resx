@@ -2202,6 +2202,60 @@
   <data name="FaceDatumNameFormat" xml:space="preserve">
     <value>面基准 {0}</value>
   </data>
+  <data name="MoveCopyBody" xml:space="preserve">
+    <value>移动/复制实体…</value>
+  </data>
+  <data name="ScaleBody" xml:space="preserve">
+    <value>缩放实体…</value>
+  </data>
+  <data name="SplitBody" xml:space="preserve">
+    <value>分割实体…</value>
+  </data>
+  <data name="CopyBody" xml:space="preserve">
+    <value>复制实体</value>
+  </data>
+  <data name="FeatureResultNewBody" xml:space="preserve">
+    <value>新实体</value>
+  </data>
+  <data name="FeatureResultAdd" xml:space="preserve">
+    <value>添加到选中实体</value>
+  </data>
+  <data name="FeatureResultCut" xml:space="preserve">
+    <value>从选中实体切除</value>
+  </data>
+  <data name="FeatureResultNeedsBody" xml:space="preserve">
+    <value>请选中要添加到或切除的那一个实体。</value>
+  </data>
+  <data name="RotationAngleDegrees" xml:space="preserve">
+    <value>旋转 (°)</value>
+  </data>
+  <data name="RotationAxis" xml:space="preserve">
+    <value>旋转轴</value>
+  </data>
+  <data name="KeepOriginalCopy" xml:space="preserve">
+    <value>保留原实体（复制）</value>
+  </data>
+  <data name="ScaleFactor" xml:space="preserve">
+    <value>缩放比例</value>
+  </data>
+  <data name="SplitPlane" xml:space="preserve">
+    <value>平面</value>
+  </data>
+  <data name="PlaneOffset" xml:space="preserve">
+    <value>偏移 (mm)</value>
+  </data>
+  <data name="InvalidNumberFormat" xml:space="preserve">
+    <value>“{0}”不是数字。</value>
+  </data>
+  <data name="CenterOfMass" xml:space="preserve">
+    <value>重心（零件坐标）</value>
+  </data>
+  <data name="PrincipalMomentsLabel" xml:space="preserve">
+    <value>绕重心惯量 (kg·mm²)</value>
+  </data>
+  <data name="InertiaNeedsMaterial" xml:space="preserve">
+    <value>指定材料后才能计算惯量。</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>
   </data>

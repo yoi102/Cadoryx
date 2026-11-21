@@ -2224,6 +2224,60 @@
   <data name="FaceDatumNameFormat" xml:space="preserve">
     <value>Face plane {0}</value>
   </data>
+  <data name="MoveCopyBody" xml:space="preserve">
+    <value>Move / copy body…</value>
+  </data>
+  <data name="ScaleBody" xml:space="preserve">
+    <value>Scale body…</value>
+  </data>
+  <data name="SplitBody" xml:space="preserve">
+    <value>Split body…</value>
+  </data>
+  <data name="CopyBody" xml:space="preserve">
+    <value>Copy body</value>
+  </data>
+  <data name="FeatureResultNewBody" xml:space="preserve">
+    <value>New body</value>
+  </data>
+  <data name="FeatureResultAdd" xml:space="preserve">
+    <value>Add to selected body</value>
+  </data>
+  <data name="FeatureResultCut" xml:space="preserve">
+    <value>Cut from selected body</value>
+  </data>
+  <data name="FeatureResultNeedsBody" xml:space="preserve">
+    <value>Select the one body to add to or cut from.</value>
+  </data>
+  <data name="RotationAngleDegrees" xml:space="preserve">
+    <value>Rotation (°)</value>
+  </data>
+  <data name="RotationAxis" xml:space="preserve">
+    <value>Rotation axis</value>
+  </data>
+  <data name="KeepOriginalCopy" xml:space="preserve">
+    <value>Keep the original (copy)</value>
+  </data>
+  <data name="ScaleFactor" xml:space="preserve">
+    <value>Scale factor</value>
+  </data>
+  <data name="SplitPlane" xml:space="preserve">
+    <value>Plane</value>
+  </data>
+  <data name="PlaneOffset" xml:space="preserve">
+    <value>Offset (mm)</value>
+  </data>
+  <data name="InvalidNumberFormat" xml:space="preserve">
+    <value>"{0}" is not a number.</value>
+  </data>
+  <data name="CenterOfMass" xml:space="preserve">
+    <value>Centre of mass (part)</value>
+  </data>
+  <data name="PrincipalMomentsLabel" xml:space="preserve">
+    <value>Inertia about centre (kg·mm²)</value>
+  </data>
+  <data name="InertiaNeedsMaterial" xml:space="preserve">
+    <value>Assign a material to compute the inertia.</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>Suppress feature</value>
   </data>
