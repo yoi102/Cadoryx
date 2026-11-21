@@ -107,6 +107,11 @@
         <ItemsPresenter x:Name="ItemsHost" Grid.Row="1" Grid.ColumnSpan="2" Margin="16,0,0,0"/>
        </Grid>
        <ControlTemplate.Triggers>
+        <!-- Bodies added with Ctrl+click are highlighted like the selected row. -->
+        <DataTrigger Binding="{Binding IsChecked}" Value="True">
+         <Setter TargetName="RowBackground" Property="Background" Value="#1F808080"/>
+         <Setter TargetName="SelectionMarker" Property="Visibility" Value="Visible"/>
+        </DataTrigger>
         <Trigger Property="IsSelected" Value="True">
          <Setter TargetName="RowBackground" Property="Background" Value="#1F808080"/>
          <Setter TargetName="SelectionMarker" Property="Visibility" Value="Visible"/>
@@ -122,19 +127,33 @@
      </Setter.Value>
     </Setter>
     <EventSetter Event="Selected" Handler="OnTreeItemSelected"/>
+    <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnTreeItemPreviewMouseDown"/>
     <EventSetter Event="MouseDoubleClick" Handler="OnTreeItemDoubleClick"/>
     <EventSetter Event="ContextMenuOpening" Handler="OnFeatureContextMenuOpening"/>
    </Style></TreeView.ItemContainerStyle>
    <TreeView.Resources>
     <HierarchicalDataTemplate DataType="{x:Type vm:ModelTreeItemViewModel}" ItemsSource="{Binding Children}">
      <DockPanel Height="32" LastChildFill="True">
-      <!-- Only bodies can be checked; other rows keep the space so names stay aligned but show no dead check box. -->
-      <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanCheck}"
-                VerticalAlignment="Center" Margin="5,0,8,0">
-       <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Style.Triggers>
+      <!-- A body row's eye shows or hides the body (undoable); other rows keep the space so names stay aligned.
+           Ctrl+click adds a body row to the selection or takes it out. -->
+      <ToggleButton DockPanel.Dock="Left" IsChecked="{Binding IsShown}" Focusable="False" Width="22" Height="22"
+                    VerticalAlignment="Center" Margin="3,0,6,0" Padding="0" Background="Transparent" BorderThickness="0"
+                    AutomationProperties.Name="{I18N {x:Static r:LangKeys.Visible}}" ToolTip="{I18N {x:Static r:LangKeys.Visible}}">
+       <ToggleButton.Template>
+        <ControlTemplate TargetType="ToggleButton">
+         <Grid Background="Transparent">
+          <md:PackIcon x:Name="Eye" Kind="EyeOffOutline" Width="16" Height="16" Opacity="0.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+         </Grid>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Eye" Property="Kind" Value="EyeOutline"/><Setter TargetName="Eye" Property="Opacity" Value="0.8"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Eye" Property="Opacity" Value="1"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
+       </ToggleButton.Template>
+       <ToggleButton.Style><Style TargetType="ToggleButton"><Style.Triggers>
         <DataTrigger Binding="{Binding CanCheck}" Value="False"><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
-       </Style.Triggers></Style></CheckBox.Style>
-      </CheckBox>
+       </Style.Triggers></Style></ToggleButton.Style>
+      </ToggleButton>
       <Grid>
        <TextBlock Text="{Binding Name}" ToolTip="{Binding Kind}" VerticalAlignment="Center"
                   TextTrimming="CharacterEllipsis" Margin="0,0,6,0">
@@ -143,6 +162,7 @@
           <Setter Property="Opacity" Value="0.55"/><Setter Property="FontStyle" Value="Italic"/>
          </DataTrigger>
          <DataTrigger Binding="{Binding IsAfterCursor}" Value="True"><Setter Property="Opacity" Value="0.45"/></DataTrigger>
+         <DataTrigger Binding="{Binding IsShown}" Value="False"><Setter Property="Opacity" Value="0.5"/></DataTrigger>
          <DataTrigger Binding="{Binding IsRenaming}" Value="True"><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
         </Style.Triggers></Style></TextBlock.Style>
        </TextBlock>

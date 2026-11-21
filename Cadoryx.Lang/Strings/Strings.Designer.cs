@@ -724,6 +724,27 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        /// <summary>File > Recent files.</summary>
+        public static string RecentFiles {
+            get {
+                return ResourceManager.GetString("RecentFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>{0}: the missing path.</summary>
+        public static string RecentFileMissingFormat {
+            get {
+                return ResourceManager.GetString("RecentFileMissingFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>{0}: the dropped file name.</summary>
+        public static string CannotOpenFileTypeFormat {
+            get {
+                return ResourceManager.GetString("CannotOpenFileTypeFormat", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   查找类似 Delete layer 的本地化字符串。
         /// </summary>

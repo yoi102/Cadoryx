@@ -26,6 +26,9 @@
                  ShowIconOnTitleBar="True"
                  WindowStartupLocation="CenterScreen"
                  AutomationProperties.AutomationId="Cadoryx.MainWindow"
+                 AllowDrop="True"
+                 PreviewDragOver="OnFileDragOver"
+                 Drop="OnFileDrop"
                  Height="900"
                  Width="1450"
                  MinHeight="620"
@@ -40,6 +43,15 @@
         <KeyBinding Key="Z" Modifiers="Control+Shift" Command="{Binding RedoCommand}" />
         <KeyBinding Key="Oem3" Modifiers="Control" Command="{Binding ShowCommandLineCommand}" />
         <KeyBinding Key="A" Modifiers="Control+Shift" Command="{Binding ShowAiAssistantCommand}" />
+        <KeyBinding Key="A" Modifiers="Control" Command="{Binding SelectAllCommand}" />
+        <!-- Standard views, numbered as in SolidWorks; Fit all is F in the viewport. -->
+        <KeyBinding Key="D1" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Front" />
+        <KeyBinding Key="D2" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Back" />
+        <KeyBinding Key="D3" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Left" />
+        <KeyBinding Key="D4" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Right" />
+        <KeyBinding Key="D5" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Top" />
+        <KeyBinding Key="D6" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Bottom" />
+        <KeyBinding Key="D7" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Axonometric" />
     </mah:MetroWindow.InputBindings>
 
     <mah:MetroWindow.LeftWindowCommands>
@@ -61,6 +73,18 @@
                               Command="{Binding OpenFileCommand}"
                               InputGestureText="Ctrl+O"
                               Icon="{md:PackIcon Kind=FolderOpenOutline}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.RecentFiles}}"
+                              ItemsSource="{Binding Recent.Items}"
+                              IsEnabled="{Binding HasItems, RelativeSource={RelativeSource Self}}"
+                              Click="OnRecentFileClick"
+                              Icon="{md:PackIcon Kind=History}">
+                        <MenuItem.ItemContainerStyle>
+                            <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                <Setter Property="Header" Value="{Binding Name}" />
+                                <Setter Property="ToolTip" Value="{Binding Path}" />
+                            </Style>
+                        </MenuItem.ItemContainerStyle>
+                    </MenuItem>
                     <MenuItem Header="{I18N {x:Static r:LangKeys.Save}}"
                               Command="{Binding SaveCommand}"
                               InputGestureText="Ctrl+S"

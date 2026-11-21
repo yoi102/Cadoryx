@@ -84,7 +84,13 @@ M4-T1-H1 新增 Db/TopologyHistory、Kernel.Occt/OcctLocalHistory 与 OcctHistor
 
 主页可新建、打开、保存、另存为、导出与管理文档资源。右侧建模参数支持目标零件/图层/材料选择和长方体、圆柱、有限闭合多边形拉伸/旋转；预览后确认。模型树勾选支持多体布尔，差集以选择顺序中的第一个体为主体；当前只允许同一零件定义内运算。点击特征可编辑配方并重算后续依赖。属性面板可修改名称、颜色、显隐、图层和材料；选择实例节点可修改父装配局部坐标下的位姿。详见 [资源与实例](RESOURCES_AND_INSTANCES.md)。
 
-左键选取，Ctrl 多选，中键平移，右键旋转，滚轮缩放；Ctrl+S/Z/Y 路由到活动文档，Esc 取消预览。原生宿主会在 DialogHost 打开期间隐藏，关闭后恢复；当前资源、恢复、设置及导出选项均为 DialogHost 内容，系统文件选择器使用 owner。新增独立应用窗口继续采用 `mah:MetroWindow`。
+左键选取，Ctrl 多选，中键平移，右键旋转，滚轮以光标所指的点为中心缩放；视口里的 Ctrl 组合键走主窗口的快捷键，Esc 取消预览，Delete 删除选中实体，F 适配全部。
+主窗口快捷键：Ctrl+N/O/S、Ctrl+Shift+S、Ctrl+Z/Y（Ctrl+Shift+Z 重做）、Ctrl+A 选中全部可见实体、Ctrl+1…7 依次为前/后/左/右/上/下/轴测视图（与 SolidWorks 编号一致）；功能区按钮的提示里显示对应快捷键。
+特征编辑窗口里按 Enter：能确认就确认，否则先“求解并预览”（再按一次确认）；多行文本框、展开的下拉框、表格和获得焦点的按钮里 Enter 保持原义。草图窗口仍是 Enter 求解预览。
+模型树实体行前的眼睛显示/隐藏实体（可撤销，与属性面板的“可见”相同），Ctrl+单击实体行加入或移出选择。
+文件菜单有“最近的文件”（最多 10 个，保存在 `%APPDATA%/Cadoryx/recent-files.json`）；把 .cadoryx、STEP、IGES、STL 文件拖到窗口上即可打开，“打开”对话框也列出 STL。
+
+原生宿主会在 DialogHost 打开期间隐藏，关闭后恢复；当前资源、恢复、设置及导出选项均为 DialogHost 内容，系统文件选择器使用 owner。新增独立应用窗口继续采用 `mah:MetroWindow`。
 
 `scripts/verify.ps1 -PublishSmoke` 执行构建、测试、发布和真实窗口冒烟。`--smoke <输出目录>` 仅是开发验收入口，会自动构造测试文档并退出；输出 result.txt、bindings.log、原生视口截图、WPF 外壳截图和三种交换文件。WPF RenderTargetBitmap 不包含 HwndHost 的 OpenGL 内容，需同时检查 viewport.png；外壳截图的空白视口不表示原生渲染失败。
 

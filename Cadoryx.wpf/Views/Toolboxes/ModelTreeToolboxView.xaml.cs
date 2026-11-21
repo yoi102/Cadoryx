@@ -74,6 +74,23 @@ public partial class ModelTreeToolboxView
     }
     private void OnTreeItemSelected(object sender,RoutedEventArgs e)
     {if(ReferenceEquals(sender,e.OriginalSource)&&sender is FrameworkElement row)row.BringIntoView();}
+    // Ctrl+click on a body row adds it to the selection or removes it, without changing the tree's own selected row.
+    private void OnTreeItemPreviewMouseDown(object sender,MouseButtonEventArgs e)
+    {
+        if(Keyboard.Modifiers!=ModifierKeys.Control||sender is not TreeViewItem {DataContext:ModelTreeItemViewModel {Target:not null} item}||
+           DataContext is not ModelTreeToolboxViewModel vm)return;
+        // The preview event tunnels through every ancestor row first; only the row under the pointer acts.
+        DependencyObject? source=e.OriginalSource as DependencyObject;
+        while(source is not null and not TreeViewItem)source=source is Visual?VisualTreeHelper.GetParent(source):LogicalTreeHelper.GetParent(source);
+        if(!ReferenceEquals(source,sender)||e.OriginalSource is DependencyObject o&&FindAncestor<System.Windows.Controls.Primitives.ToggleButton>(o) is not null)return;
+        vm.ToggleInSelection(item);e.Handled=true;
+    }
+    private static T? FindAncestor<T>(DependencyObject? element) where T:DependencyObject
+    {
+        for(var current=element;current is not null and not TreeViewItem;current=current is Visual?VisualTreeHelper.GetParent(current):LogicalTreeHelper.GetParent(current))
+            if(current is T match)return match;
+        return null;
+    }
     private void OnSelectedItemChanged(object sender,RoutedPropertyChangedEventArgs<object> e)
     {if(DataContext is ModelTreeToolboxViewModel vm&&e.NewValue is ModelTreeItemViewModel item)vm.Select(item);}
     private void OnTreeItemDoubleClick(object sender,MouseButtonEventArgs e)

@@ -8,6 +8,10 @@
  d:DataContext="{d:DesignInstance Type=vm:CadDocumentViewModel}">
  <UserControl.Resources>
   <ContextMenu x:Key="ReviewContextMenu">
+   <MenuItem Header="{I18N {x:Static r:LangKeys.EditFeature}}" Tag="EditFeature" FontWeight="SemiBold" Click="OnEditFeatureClicked"
+             AutomationProperties.AutomationId="ViewportEditFeature"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.Fit}}" InputGestureText="F" Click="OnFitClicked" AutomationProperties.AutomationId="ViewportFit"/>
+   <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionLevel}}" AutomationProperties.AutomationId="ViewportSelectionLevel">
     <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionEntity}}" Tag="SelectionEntity" IsCheckable="True" Click="OnSelectionLevelClicked"/>
     <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionGeometry}}" Tag="SelectionGeometry">

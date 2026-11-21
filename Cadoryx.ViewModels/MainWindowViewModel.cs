@@ -252,6 +252,7 @@ public partial class MainWindowViewModel : ObservableObject
                 cancellation.ThrowIfCancellationRequested();
                 if(IsShuttingDown)throw new OperationCanceledException(cancellation);
                 await AttachOwnedAsync(workspace.Attach(loaded.Snapshot));
+                Recent.Add(path);
                 foreach(var diagnostic in loaded.Diagnostics)log.Add(diagnostic.Message,CadMessageLevel.Information,diagnostic.Code);
                 StatusText=string.Format(Strings.OpenedFormat,Path.GetFileName(path));
             },string.Format(Strings.ProgressOpeningFormat,Path.GetFileName(path)),token);
@@ -271,6 +272,7 @@ public partial class MainWindowViewModel : ObservableObject
             // Cancellation can race with a completed read; only commit an uncancelled result.
             token.ThrowIfCancellationRequested();
             await AttachOwnedAsync(workspace.Attach(loaded.Snapshot,Path.GetFullPath(path)));
+            Recent.Add(path);
             foreach(var diagnostic in loaded.Diagnostics)log.Add(diagnostic.Message,CadMessageLevel.Information,diagnostic.Code);
             StatusText=string.Format(Strings.OpenedFormat,Path.GetFileName(path));
         },canCancel:true,message:string.Format(Strings.ProgressOpeningFormat,Path.GetFileName(path)));
@@ -284,6 +286,7 @@ public partial class MainWindowViewModel : ObservableObject
         var path=saveAs?null:doc.Session.FilePath;path??=files.SaveDocument(doc.Session.Snapshot.Name);
         if(path is null)return false;
         await doc.Session.SaveAsync(storage,path);
+        Recent.Add(path);
         try{await recovery.CheckpointAsync(doc.Session);}catch(Exception ex){ReportRecoveryFailure(ex);}
         StatusText=string.Format(Strings.SavedFormat,Path.GetFileName(path));
         CommandLine.RecordAction(StatusText);
@@ -528,7 +531,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private bool CanStartOperation()=>!IsBusy&&!IsShuttingDown;
     private bool CanOpenFile()=>CanStartOperation()&&!IsOpening;
-    partial void OnIsOpeningChanged(bool value)=>OpenFileCommand.NotifyCanExecuteChanged();
+    partial void OnIsOpeningChanged(bool value){OpenFileCommand.NotifyCanExecuteChanged();OpenRecentCommand.NotifyCanExecuteChanged();}
     private bool CanUseDocument()=>CanStartOperation()&&ActiveDocument is {IsClosingRequested:false};
     private bool CanEditDocument()=>CanUseDocument()&&ActiveDocument is {IsReadOnly:false};
     private bool CanUndo()=>CanUseDocument()&&ActiveDocument!.Session.CanUndo;
@@ -537,9 +540,9 @@ public partial class MainWindowViewModel : ObservableObject
     private void OnDocumentStatus(object? sender,EventArgs e)=>RefreshCommandState();
     private void RefreshCommandState()
     {
-        NewCommand.NotifyCanExecuteChanged();OpenFileCommand.NotifyCanExecuteChanged();SaveCommand.NotifyCanExecuteChanged();
+        NewCommand.NotifyCanExecuteChanged();OpenFileCommand.NotifyCanExecuteChanged();OpenRecentCommand.NotifyCanExecuteChanged();SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();ExportCommand.NotifyCanExecuteChanged();DeliveryCommand.NotifyCanExecuteChanged();OpenTechnicalDrawingCommand.NotifyCanExecuteChanged();UndoCommand.NotifyCanExecuteChanged();
-        RedoCommand.NotifyCanExecuteChanged();FitViewCommand.NotifyCanExecuteChanged();SetViewCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();FitViewCommand.NotifyCanExecuteChanged();SetViewCommand.NotifyCanExecuteChanged();SelectAllCommand.NotifyCanExecuteChanged();
         OpenDocumentSettingsCommand.NotifyCanExecuteChanged();
         SolidOffsetCommand.NotifyCanExecuteChanged();PlanarPushPullCommand.NotifyCanExecuteChanged();DefeatureCommand.NotifyCanExecuteChanged();OffsetFacesCommand.NotifyCanExecuteChanged();ContourFilletCommand.NotifyCanExecuteChanged();ContourChamferCommand.NotifyCanExecuteChanged();
         OpenRecoveryCommand.NotifyCanExecuteChanged();

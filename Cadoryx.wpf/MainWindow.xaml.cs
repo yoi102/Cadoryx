@@ -33,6 +33,7 @@ public partial class MainWindow
         ToggleDockOptions dockOptions,
         ToolboxLayoutPersistenceService toolboxLayoutPersistence)
     {
+        Controls.ShortcutHint.Register();
         InitializeComponent();
         _viewModel = viewModel;
         _viewModel.InitializeWorkspaceTools();
@@ -189,6 +190,29 @@ public partial class MainWindow
         {
             UseShellExecute = true
         });
+    }
+    private void OnRecentFileClick(object sender,RoutedEventArgs e)
+    {
+        if((e.OriginalSource as FrameworkElement)?.DataContext is RecentFile file&&_viewModel.OpenRecentCommand.CanExecute(file))
+            _viewModel.OpenRecentCommand.Execute(file);
+    }
+    // Dropping supported files on the window opens them, as in other desktop CAD applications.
+    private static string[] DroppedFiles(DragEventArgs e)=>
+        e.Data.GetDataPresent(DataFormats.FileDrop)&&e.Data.GetData(DataFormats.FileDrop) is string[] paths?paths:[];
+    private void OnFileDragOver(object sender,DragEventArgs e)
+    {
+        var paths=DroppedFiles(e);
+        if(paths.Length==0)return;
+        e.Effects=paths.Any(MainWindowViewModel.CanOpenExtension)?DragDropEffects.Copy:DragDropEffects.None;
+        e.Handled=true;
+    }
+    private async void OnFileDrop(object sender,DragEventArgs e)
+    {
+        var paths=DroppedFiles(e);
+        if(paths.Length==0)return;
+        e.Handled=true;
+        Activate();
+        await _viewModel.OpenDroppedAsync(paths);
     }
     private void OnDialogOpened(object? sender,MaterialDesignThemes.Wpf.DialogOpenedEventArgs e)
         =>Controls.OcctViewportHost.SuspendAll(true);

@@ -172,6 +172,7 @@ public partial class App : Application
             var main=(MainWindowViewModel)mainWindow.DataContext;
             // Diagnostic runs above leave it off, so they never take the pipe from a Cadoryx the user has open.
             main.StartMcpService();
+            main.Recent.Load(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Cadoryx","recent-files.json"));
             _=main.CheckForRecoveryAsync();
         }
     }

@@ -293,7 +293,7 @@
     <value>Cadoryx document (*.cadoryx)|*.cadoryx</value>
   </data>
   <data name="CadoryxDocumentsFilter" xml:space="preserve">
-    <value>Cadoryx documents (*.cadoryx)|*.cadoryx|STEP files (*.step;*.stp)|*.step;*.stp|IGES files (*.igs;*.iges)|*.igs;*.iges|All files (*.*)|*.*</value>
+    <value>Cadoryx documents (*.cadoryx)|*.cadoryx|STEP files (*.step;*.stp)|*.step;*.stp|IGES files (*.igs;*.iges)|*.igs;*.iges|STL files (*.stl)|*.stl|All files (*.*)|*.*</value>
   </data>
   <data name="CadoryxFilter" xml:space="preserve">
     <value>Cadoryx document (*.cadoryx)|*.cadoryx|All files (*.*)|*.*</value>
@@ -2118,6 +2118,15 @@
   </data>
   <data name="DeleteBody" xml:space="preserve">
     <value>Delete body</value>
+  </data>
+  <data name="RecentFiles" xml:space="preserve">
+    <value>Recent files</value>
+  </data>
+  <data name="RecentFileMissingFormat" xml:space="preserve">
+    <value>{0} no longer exists and was removed from recent files.</value>
+  </data>
+  <data name="CannotOpenFileTypeFormat" xml:space="preserve">
+    <value>{0} is not a file type Cadoryx can open.</value>
   </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>Suppress feature</value>

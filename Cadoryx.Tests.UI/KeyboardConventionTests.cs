@@ -42,6 +42,7 @@ public sealed class KeyboardConventionTests
     [InlineData("Z","Control","UndoCommand")]
     [InlineData("Y","Control","RedoCommand")]
     [InlineData("Z","Control+Shift","RedoCommand")]
+    [InlineData("A","Control","SelectAllCommand")]
     public void MainWindowAnswersTheStandardShortcut(string key,string modifiers,string command)
     {
         var bindings=XDocument.Load(WpfPath("MainWindow.xaml")).Descendants(Presentation+"KeyBinding");
@@ -58,6 +59,36 @@ public sealed class KeyboardConventionTests
         var shown=window.Descendants(Presentation+"MenuItem").Where(m=>m.Attribute("InputGestureText") is not null).ToList();
         Assert.NotEmpty(shown);
         Assert.All(shown,m=>Assert.Contains(((string)m.Attribute("Command")!,(string)m.Attribute("InputGestureText")!),bound));
+    }
+
+    [Theory]
+    [InlineData("D1","Front")][InlineData("D2","Back")][InlineData("D3","Left")][InlineData("D4","Right")]
+    [InlineData("D5","Top")][InlineData("D6","Bottom")][InlineData("D7","Axonometric")]
+    public void CtrlAndANumberShowsAStandardView(string key,string view)
+    {
+        var bindings=XDocument.Load(WpfPath("MainWindow.xaml")).Descendants(Presentation+"KeyBinding");
+        Assert.Single(bindings,b=>(string?)b.Attribute("Key")==key&&(string?)b.Attribute("Modifiers")=="Control"&&
+            (string?)b.Attribute("Command")=="{Binding SetViewCommand}"&&(string?)b.Attribute("CommandParameter")==view);
+    }
+
+    // Ribbon tooltips name the same shortcut the window binds; F (fit all) is answered by the viewport itself.
+    [Fact]
+    public void RibbonTooltipShortcutsAreTheOnesTheWindowBinds()
+    {
+        var hint=XNamespace.Get("clr-namespace:Cadoryx.wpf.Controls")+"ShortcutHint.Gesture";
+        var bound=XDocument.Load(WpfPath("MainWindow.xaml")).Descendants(Presentation+"KeyBinding")
+            .Select(b=>((string)b.Attribute("Command")!,(string?)b.Attribute("CommandParameter"),Gesture((string)b.Attribute("Modifiers")!,(string)b.Attribute("Key")!)))
+            .ToHashSet();
+        var hinted=XDocument.Load(WpfPath(Path.Combine("Views","MainRibbonView.xaml"))).Descendants(Presentation+"Button")
+            .Where(b=>b.Attribute(hint) is not null).ToList();
+        Assert.True(hinted.Count>=14);
+        foreach(var button in hinted)
+        {
+            var gesture=(string)button.Attribute(hint)!;var command=(string)button.Attribute("Command")!;
+            if(gesture=="F"){Assert.Equal("{Binding FitViewCommand}",command);continue;}
+            Assert.Contains((command,(string?)button.Attribute("CommandParameter"),gesture.Replace("Ctrl+1","Ctrl+D1").Replace("Ctrl+2","Ctrl+D2")
+                .Replace("Ctrl+3","Ctrl+D3").Replace("Ctrl+4","Ctrl+D4").Replace("Ctrl+5","Ctrl+D5").Replace("Ctrl+6","Ctrl+D6").Replace("Ctrl+7","Ctrl+D7")),bound);
+        }
     }
 
     private static string Gesture(string modifiers,string key)=>modifiers.Replace("Control","Ctrl",StringComparison.Ordinal)+"+"+key;

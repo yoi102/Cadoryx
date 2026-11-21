@@ -276,6 +276,18 @@ public sealed partial class NativeViewer : IDisposable
         EnsureThread(); view.SetZoom(factor, true);
     }
 
+    /// <summary>Zooms by <paramref name="factor"/> keeping the scene point under the pixel (x, y) where it is, as CAD wheel zoom does.</summary>
+    public void ZoomAt(int x, int y, double factor)
+    {
+        if (!double.IsFinite(factor) || factor <= 0) throw new ArgumentOutOfRangeException(nameof(factor));
+        EnsureThread();
+        // V3d_View::ZoomAtPoint scales by 1 + |dx+dy| / 100 (inverted for a negative drag).
+        var drag = (int)Math.Round((Math.Max(factor, 1 / factor) - 1) * 100) * (factor >= 1 ? 1 : -1);
+        if (drag == 0) { view.SetZoom(factor, true); return; }
+        view.StartZoomAtPoint(x, y);
+        view.ZoomAtPoint(x, y, x + drag, y);
+    }
+
     public void Pan(int deltaX, int deltaY) { EnsureThread(); view.Pan(deltaX, deltaY, 1.0, true); }
 
     public void StartRotation(int x, int y, double zRotationThreshold = 0.4)

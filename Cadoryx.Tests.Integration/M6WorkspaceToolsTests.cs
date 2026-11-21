@@ -194,6 +194,49 @@ public sealed class M6WorkspaceToolsTests
         finally{tree.Bind(null);vm.Detach();}
     }
 
+    [Fact] public async Task TreeEyeHidesBodiesAndCtrlClickAndCtrlABuildTheSelection()
+    {
+        var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Eye"),new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Identity),"A"));
+        var part=session.Snapshot.Bodies.Values.Single().PartId;
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Translate(3,0,0)),"B",part));
+        BodyId Body(string name)=>session.Snapshot.Bodies.Values.Single(b=>b.Name==name).Id;
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        var tree=new ModelTreeToolboxViewModel(new Icons());
+        static IEnumerable<ModelTreeItemViewModel> Expand(IEnumerable<ModelTreeItemViewModel> items)
+        {foreach(var item in items.ToArray()){item.IsExpanded=true;yield return item;foreach(var child in Expand(item.Children))yield return child;}}
+        ModelTreeItemViewModel Row(string name)=>Expand(tree.Items).Single(r=>r.Target?.BodyId==Body(name));
+        try
+        {
+            tree.Bind(vm);
+            Assert.True(Row("A").IsShown);
+
+            // The eye hides the body as one undoable change.
+            Row("A").IsShown=false;
+            await Task.Yield();
+            Assert.False(session.Snapshot.Bodies[Body("A")].IsVisible);
+            Assert.False(Row("A").IsShown);
+            await session.UndoAsync();
+            Assert.True(session.Snapshot.Bodies[Body("A")].IsVisible);
+            Assert.True(Row("A").IsShown);
+
+            // Ctrl+click adds rows to the selection and takes them out again.
+            tree.ToggleInSelection(Row("A"));tree.ToggleInSelection(Row("B"));
+            Assert.Equal(new[]{Body("A"),Body("B")}.ToHashSet(),vm.Selection.Items.Select(i=>i.BodyId).ToHashSet());
+            Assert.Null(vm.SelectedBodyFeature);
+            tree.ToggleInSelection(Row("A"));
+            Assert.Equal(Body("B"),Assert.Single(vm.Selection.Items).BodyId);
+            Assert.Equal(session.Snapshot.Bodies[Body("B")].Producer,vm.SelectedBodyFeature);
+
+            // Ctrl+A selects the visible bodies only.
+            Row("B").IsShown=false;await Task.Yield();
+            vm.SelectAllBodies();
+            Assert.Equal(Body("A"),Assert.Single(vm.Selection.Items).BodyId);
+        }
+        finally{tree.Bind(null);vm.Detach();}
+    }
+
     [Fact] public async Task ModelTreeAndViewportSelectionStayInSync()
     {
         var (snapshot,body,bytes)=Fixture();var assets=new MemoryAssetStore();using var blob=assets.Stage(bytes);

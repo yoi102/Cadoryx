@@ -377,9 +377,14 @@ public partial class ViewportPane
             menu.IsEnabled=key!="GizmoScale"||host.Viewport?.CanScaleOccurrence==true;
         }
         if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "DeleteSelection") is {} delete)delete.IsEnabled=document.CanDeleteSelection;
+        // "Edit feature" opens the feature that made the one selected body.
+        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "EditFeature") is {} edit)
+            edit.IsEnabled=document.SelectedBodyFeature is not null&&!document.IsReadOnly&&!document.IsClosingRequested&&document.EditingFeature is null;
         ReviewMenu.PlacementTarget=HostPanel;ReviewMenu.Placement=PlacementMode.RelativePoint;
         ReviewMenu.HorizontalOffset=point.X;ReviewMenu.VerticalOffset=point.Y;ReviewMenu.IsOpen=true;
     }
+    private void OnEditFeatureClicked(object sender,RoutedEventArgs e){if(document?.SelectedBodyFeature is {} feature)document.EditFeature(feature);}
+    private void OnFitClicked(object sender,RoutedEventArgs e)=>document?.FitView();
     private async void OnDeleteSelectionClicked(object sender,RoutedEventArgs e){if(document is {} vm)await vm.DeleteSelectionAsync();}
     private void OnGizmoModeClicked(object sender,RoutedEventArgs e)
     {
@@ -808,6 +813,7 @@ public partial class ViewportPane
     {
         if(shortcut.Key==27){Guard(()=>host?.Viewport?.CancelInput());document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
+        if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
         // Run the main window's own key binding, so the viewport answers exactly the shortcuts the window and its menu show.
         if(System.Windows.Application.Current.MainWindow is not {} window||
            MatchingBinding(window.InputBindings,KeyInterop.KeyFromVirtualKey(shortcut.Key),ToModifierKeys(shortcut.Modifiers)) is not {} binding)return;

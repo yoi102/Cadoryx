@@ -60,13 +60,13 @@ public sealed class ViewerInputController
         return viewer.SelectAt(x, y, SelectionMode(modifiers));
     }
 
-    /// <summary>Applies a conventional 120-unit wheel notch zoom at the current view.</summary>
+    /// <summary>Applies a conventional 120-unit wheel notch zoom about the point under the cursor.</summary>
     public void MouseWheel(int delta, int x, int y, ViewerModifierKeys modifiers = ViewerModifierKeys.None)
     {
         viewer.EnsureThread(); ValidateModifiers(modifiers);
         if (delta == 0) return;
         viewer.MoveTo(x, y);
-        viewer.Zoom(Math.Pow(1.1, delta / 120.0));
+        viewer.ZoomAt(x, y, Math.Pow(1.1, delta / 120.0));
     }
 
     private static ViewerSelectionMode SelectionMode(ViewerModifierKeys modifiers) =>

@@ -40,6 +40,37 @@ public sealed class NativeViewerWindowTests
     }
 
     [Fact]
+    public void WheelZoomKeepsThePointUnderTheCursorInPlace()
+    {
+        _ = NativeRuntime.Info;
+        nint hwnd = CreateHiddenWindow();
+        try
+        {
+            using var viewer = NativeViewer.Create(hwnd);
+            using var maker = new global::OCCT.BRepPrimAPI_MakeBox(10, 20, 30);
+            using var box = maker.Shape();
+            viewer.DisplayInMode(box, ViewerDisplayMode.Shaded);
+            viewer.FitAll();
+            var corner = new ViewerXyz(0, 0, 0); var far = new ViewerXyz(10, 20, 30);
+            var cursor = viewer.WorldToScreen(corner); var before = viewer.WorldToScreen(far);
+            Assert.True(Math.Abs(cursor.X - 160) > 20 || Math.Abs(cursor.Y - 120) > 20, "The test point must be away from the view centre.");
+
+            viewer.Input.MouseWheel(120, cursor.X, cursor.Y);
+            var held = viewer.WorldToScreen(corner); var moved = viewer.WorldToScreen(far);
+            Assert.InRange(held.X, cursor.X - 1, cursor.X + 1);
+            Assert.InRange(held.Y, cursor.Y - 1, cursor.Y + 1);
+            // It did zoom in: the other corner moved away from the cursor.
+            Assert.True(Math.Abs(moved.X - cursor.X) + Math.Abs(moved.Y - cursor.Y) > Math.Abs(before.X - cursor.X) + Math.Abs(before.Y - cursor.Y));
+
+            viewer.Input.MouseWheel(-120, cursor.X, cursor.Y);
+            held = viewer.WorldToScreen(corner);
+            Assert.InRange(held.X, cursor.X - 1, cursor.X + 1);
+            Assert.InRange(held.Y, cursor.Y - 1, cursor.Y + 1);
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+
+    [Fact]
     public void ViewerRejectsDestroyedWindow()
     {
         _ = NativeRuntime.Info;

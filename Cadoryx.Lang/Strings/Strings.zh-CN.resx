@@ -271,7 +271,7 @@
     <value>Cadoryx 文档 (*.cadoryx)|*.cadoryx</value>
   </data>
   <data name="CadoryxDocumentsFilter" xml:space="preserve">
-    <value>Cadoryx 文档 (*.cadoryx)|*.cadoryx|STEP 文件 (*.step;*.stp)|*.step;*.stp|IGES 文件 (*.igs;*.iges)|*.igs;*.iges|所有文件 (*.*)|*.*</value>
+    <value>Cadoryx 文档 (*.cadoryx)|*.cadoryx|STEP 文件 (*.step;*.stp)|*.step;*.stp|IGES 文件 (*.igs;*.iges)|*.igs;*.iges|STL 文件 (*.stl)|*.stl|所有文件 (*.*)|*.*</value>
   </data>
   <data name="CadoryxFilter" xml:space="preserve">
     <value>Cadoryx 文档 (*.cadoryx)|*.cadoryx|所有文件 (*.*)|*.*</value>
@@ -2096,6 +2096,15 @@
   </data>
   <data name="DeleteBody" xml:space="preserve">
     <value>删除实体</value>
+  </data>
+  <data name="RecentFiles" xml:space="preserve">
+    <value>最近的文件</value>
+  </data>
+  <data name="RecentFileMissingFormat" xml:space="preserve">
+    <value>{0} 已不存在，已从最近的文件中移除。</value>
+  </data>
+  <data name="CannotOpenFileTypeFormat" xml:space="preserve">
+    <value>{0} 不是 Cadoryx 能打开的文件类型。</value>
   </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>

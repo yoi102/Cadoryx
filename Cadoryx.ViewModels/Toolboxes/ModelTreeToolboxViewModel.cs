@@ -145,7 +145,13 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
                 var body=snapshot.Bodies[id];var target=new SelectionTarget(path,id,body.Geometry.Revision);
                 var child=new ModelTreeItemViewModel(body.Name,BodyKindText(body.Geometry.Kind),target);
                 child.IsChecked=document?.Selection.Items.Contains(target)==true;
-                child.PropertyChanged+=(_,e)=>{if(e.PropertyName==nameof(child.IsChecked)&&!syncing)Toggle(child);};
+                child.IsShown=body.IsVisible;
+                child.PropertyChanged+=(_,e)=>
+                {
+                    if(syncing)return;
+                    if(e.PropertyName==nameof(child.IsChecked))Toggle(child);
+                    else if(e.PropertyName==nameof(child.IsShown))_=SetShownAsync(child);
+                };
                 yield return child;
             }
             if(!part.Features.IsEmpty)
@@ -165,6 +171,22 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         var node=new ModelTreeItemViewModel(label,definition is PartDefinition?Strings.Part:Strings.Assembly,
             path:path,loadChildren:hasChildren?Load:null);
         occurrenceNodes.Add(path,node);return node;
+    }
+    /// <summary>Ctrl+click on a body row adds it to the selection or takes it out, as in other CAD trees.</summary>
+    public void ToggleInSelection(ModelTreeItemViewModel item){if(item.Target is not null)item.IsChecked=!item.IsChecked;}
+    /// <summary>The eye on a body row shows or hides the body: an undoable document change, like the Properties panel's Visible.</summary>
+    private async Task SetShownAsync(ModelTreeItemViewModel item)
+    {
+        if(item.Target is not {} target)return;
+        if(document is not {IsReadOnly:false,IsClosingRequested:false} doc){Restore();return;}
+        try{await doc.Session.ExecuteAsync(DocumentEdits.SetVisibility(target.BodyId,item.IsShown));}
+        catch(Exception ex){doc.Report(ex);Restore();}
+        void Restore()
+        {
+            syncing=true;
+            try{item.IsShown=document?.Session.Snapshot.Bodies.TryGetValue(target.BodyId,out var body)!=true||body!.IsVisible;}
+            finally{syncing=false;}
+        }
     }
     private void Toggle(ModelTreeItemViewModel item)
     {
@@ -370,6 +392,8 @@ public partial class ModelTreeItemViewModel(string name,string kind,SelectionTar
     public ObservableCollection<ModelTreeItemViewModel> Children {get;}=loadChildren is null?[]:[new("","")];
     [ObservableProperty] private bool isExpanded;
     [ObservableProperty] private bool isChecked;
+    /// <summary>A body row's eye: the body is shown in the viewport.</summary>
+    [ObservableProperty] private bool isShown=true;
     [ObservableProperty] private bool isSelected;
     /// <summary>The row shows a name box instead of its name (F2 / Rename).</summary>
     [ObservableProperty] private bool isRenaming;

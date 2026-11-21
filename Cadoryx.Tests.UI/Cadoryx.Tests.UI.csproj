@@ -7,4 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
   </ItemGroup>
+  <!-- The app is an exe; its dependency-free Enter behaviour is compiled in here to be tested on an unshown tree. -->
+  <ItemGroup><Compile Include="../Cadoryx.wpf/Controls/DialogKeys.cs" Link="Linked/DialogKeys.cs" /></ItemGroup>
 </Project>

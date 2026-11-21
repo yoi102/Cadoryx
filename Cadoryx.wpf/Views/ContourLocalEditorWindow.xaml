@@ -1,6 +1,6 @@
 <mah:MetroWindow x:Class="Cadoryx.wpf.Views.ContourLocalEditorWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:dk="clr-namespace:Cadoryx.wpf.Controls"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{Binding Title}"
@@ -98,8 +98,8 @@
   <DockPanel Grid.Row="2" Grid.ColumnSpan="2" LastChildFill="False">
    <Button DockPanel.Dock="Left" Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Style="{StaticResource RowButton}"/>
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-    <Button x:Name="PreviewButton" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Style="{StaticResource RowButton}"/>
-    <Button x:Name="ConfirmButton" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Style="{StaticResource RowButton}"/>
+    <Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Style="{StaticResource RowButton}"/>
+    <Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Style="{StaticResource RowButton}"/>
     <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" MinWidth="100" Style="{StaticResource RowButton}"/>
    </StackPanel>
   </DockPanel>

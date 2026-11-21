@@ -229,9 +229,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     }
                     if(message is 0x101 or 0x104 or 0x105 or 0x290 or 0x291)break;
                     int key=(int)w;
-                    // The native viewer reads no keys, so Esc, Delete and Ctrl combinations go to the window's shortcuts
+                    // The native viewer reads no keys, so Esc, Delete, F (fit all) and Ctrl combinations go to the window's shortcuts
                     // (the radial menu key without Ctrl was handled above).
-                    if(key==27||key==0x2E&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key)))
+                    if(key==27||(key is 0x2E or 0x46)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key)))
                     {
                         if(key==27)host.CancelCapture();
                         var shortcut=new ViewportShortcut(key,modifiers);

@@ -271,7 +271,7 @@
     <value>Cadoryx ドキュメント (*.cadoryx)|*.cadoryx</value>
   </data>
   <data name="CadoryxDocumentsFilter" xml:space="preserve">
-    <value>Cadoryx ドキュメント (*.cadoryx)|*.cadoryx|STEP ファイル (*.step;*.stp)|*.step;*.stp|IGES ファイル (*.igs;*.iges)|*.igs;*.iges|すべてのファイル (*.*)|*.*</value>
+    <value>Cadoryx ドキュメント (*.cadoryx)|*.cadoryx|STEP ファイル (*.step;*.stp)|*.step;*.stp|IGES ファイル (*.igs;*.iges)|*.igs;*.iges|STL ファイル (*.stl)|*.stl|すべてのファイル (*.*)|*.*</value>
   </data>
   <data name="CadoryxFilter" xml:space="preserve">
     <value>Cadoryx ドキュメント (*.cadoryx)|*.cadoryx|すべてのファイル (*.*)|*.*</value>
@@ -2096,6 +2096,15 @@
   </data>
   <data name="DeleteBody" xml:space="preserve">
     <value>ボディを削除</value>
+  </data>
+  <data name="RecentFiles" xml:space="preserve">
+    <value>最近使用したファイル</value>
+  </data>
+  <data name="RecentFileMissingFormat" xml:space="preserve">
+    <value>{0} は存在しないため、最近使用したファイルから削除しました。</value>
+  </data>
+  <data name="CannotOpenFileTypeFormat" xml:space="preserve">
+    <value>{0} は Cadoryx で開けないファイル形式です。</value>
   </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
