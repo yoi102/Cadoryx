@@ -188,9 +188,10 @@ public partial class TechnicalDrawingWindow
     private void KindChanged(object sender,SelectionChangedEventArgs e)
     {
         if(SectionOptions is null)return;
-        SectionOptions.Visibility=(KindChoice.SelectedItem as ViewChoice)?.Kind==DrawingViewKind.Section?
-            Visibility.Visible:Visibility.Collapsed;
-        HatchOptions.Visibility=SectionOptions.Visibility;
+        // An auxiliary view takes the same direction inputs as a section, without its cut and hatching.
+        var chosen=(KindChoice.SelectedItem as ViewChoice)?.Kind;
+        SectionOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.Auxiliary?Visibility.Visible:Visibility.Collapsed;
+        HatchOptions.Visibility=chosen==DrawingViewKind.Section?Visibility.Visible:Visibility.Collapsed;
         DetailOptions.Visibility=(KindChoice.SelectedItem as ViewChoice)?.Kind==DrawingViewKind.Detail?
             Visibility.Visible:Visibility.Collapsed;
     }
@@ -320,7 +321,7 @@ public partial class TechnicalDrawingWindow
             var scale=string.IsNullOrWhiteSpace(ViewScale.Text)?1:Number(ViewScale);
             Guid? parent=kind==DrawingViewKind.Detail||LinkParentCheck.IsChecked==true?
                 View?.Id??throw new CadValidationException("Select a parent drawing view."):null;
-            Vector3d? normal=kind==DrawingViewKind.Section?
+            Vector3d? normal=kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary?
                 new Vector3d(Number(NormalX),Number(NormalY),Number(NormalZ)).Normalized():null;
             await ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),
                 $"{kind} {sheet.Views.Length+1}",kind,center,scale,document.Selection.Occurrence,
@@ -438,10 +439,12 @@ public partial class TechnicalDrawingWindow
         try
         {
             var snapshot=document.Session.Snapshot;EnsureCurrent(snapshot);
-            var picker=new SaveFileDialog{Filter="PDF|*.pdf",DefaultExt=".pdf",AddExtension=true,
+            var picker=new SaveFileDialog{Filter="PDF|*.pdf|DXF|*.dxf",DefaultExt=".pdf",AddExtension=true,
                 FileName=snapshot.Name+".pdf",OverwritePrompt=true};
             if(picker.ShowDialog(this)!=true)return;
-            TechnicalDrawingPdf.Write(snapshot,picker.FileName);Status.Text=Path.GetFileName(picker.FileName);
+            // The same sheets as vectors for other CAD programs (DXF), or for printing and review (PDF).
+            if(Path.GetExtension(picker.FileName).Equals(".dxf",StringComparison.OrdinalIgnoreCase))TechnicalDrawingDxf.Write(snapshot,picker.FileName);
+            else TechnicalDrawingPdf.Write(snapshot,picker.FileName);Status.Text=Path.GetFileName(picker.FileName);
         }
         catch(Exception error){Status.Text=error.Message;}
     }

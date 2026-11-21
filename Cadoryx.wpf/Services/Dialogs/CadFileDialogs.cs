@@ -26,7 +26,7 @@ public sealed class CadFileDialogs:ICadFileDialogs
     }
     public async Task<CadExportRequest?> ExportDocumentAsync(string name)
     {
-        var dialog=new SaveFileDialog{Title=Strings.ExportModelTitle,FileName=SafeName(name),Filter=Strings.StepModelFilter+"|"+Strings.IgesModelFilter+"|"+Strings.StlModelFilter,DefaultExt=".step",AddExtension=true};
+        var dialog=new SaveFileDialog{Title=Strings.ExportModelTitle,FileName=SafeName(name),Filter=Strings.StepModelFilter+"|"+Strings.IgesModelFilter+"|"+Strings.StlModelFilter+"|"+(Strings.ResourceManager.GetString("ObjModelFilter",Strings.Culture)??"OBJ mesh (*.obj)|*.obj")+"|"+(Strings.ResourceManager.GetString("ThreeMfModelFilter",Strings.Culture)??"3MF (*.3mf)|*.3mf"),DefaultExt=".step",AddExtension=true};
         if(dialog.ShowDialog(Owner)!=true)return null;
         var options=new ExportOptionsDialog(dialog.FileName);
         var result=await dialogs.ShowDialogAsync(options);

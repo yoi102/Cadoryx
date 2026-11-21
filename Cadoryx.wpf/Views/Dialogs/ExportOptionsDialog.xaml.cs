@@ -10,7 +10,9 @@ public partial class ExportOptionsDialog
     public CadExportRequest? Request {get;private set;}
     public ExportOptionsDialog(string path)
     {
-        InitializeComponent();this.path=path;bool stl=Path.GetExtension(path).Equals(".stl",StringComparison.OrdinalIgnoreCase);
+        InitializeComponent();this.path=path;
+        // OBJ and 3MF are meshes too: they take the STL tessellation settings.
+        bool stl=Path.GetExtension(path).ToLowerInvariant() is ".stl" or ".obj" or ".3mf";
         var format=Path.GetExtension(path).ToUpperInvariant().TrimStart('.');
         FormatText.Text=stl?Strings.StlMesh:string.Format(Strings.ModelFormat,format);
         SemanticsText.Text=stl?Strings.StlExportSemantics:Strings.ModelExportSemantics;

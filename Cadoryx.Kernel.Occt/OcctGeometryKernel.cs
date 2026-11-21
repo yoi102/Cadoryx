@@ -354,7 +354,8 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         var suppressionBlocked=FeatureSuppression.Blocked(snapshot);
         if(snapshot.Features.Values.Any(f=>f.IsStale&&!suppressionBlocked.Contains(f.Id)))
             throw new CadValidationException("Reselect stale feature bindings before export.");
-        if(extension is not (".step" or ".stp" or ".iges" or ".igs" or ".stl"))throw new NotSupportedException("Export supports STEP, IGES and STL.");
+        if(extension is not (".step" or ".stp" or ".iges" or ".igs" or ".stl" or ".obj" or ".3mf"))throw new NotSupportedException("Export supports STEP, IGES, STL, OBJ and 3MF.");
+        if(extension is ".obj" or ".3mf")return ExportMesh(snapshot,assets,path,options,cancellationToken);
         if(extension==".stl")return ExportStl(snapshot,assets,path,options,cancellationToken);
         using var native=XdeDocument.Create();using var sourceContexts=new ExportStyleContexts(assets);
         using var unstyled=XdeDocument.Create();using var unstyledTransaction=unstyled.BeginTransaction("Inspect body root locations");

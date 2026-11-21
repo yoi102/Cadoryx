@@ -4,7 +4,8 @@ using Cadoryx.Db.Features;
 
 namespace Cadoryx.Db.Drawings;
 
-public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail }
+/// <summary>Auxiliary looks along its own direction (stored in SectionNormal) without cutting, as auxiliary views elsewhere.</summary>
+public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary }
 public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch }
 public enum DrawingMeasureKind { Length,Angle,Radius,Diameter }
 public enum DrawingStandard { ISO,GB,ASME }
@@ -59,13 +60,14 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
             if(Kind!=DrawingViewKind.Section)throw new CadValidationException("Only a base section view owns hatch settings.");
             Hatching.Validate();
         }
-        if(Kind==DrawingViewKind.Section)
+        if(Kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary)
         {
             if(SectionNormal is not {} normal||Math.Abs(normal.Length-1)>1e-8)
-                throw new CadValidationException("A section view needs a unit cutting normal.");
+                throw new CadValidationException(Kind==DrawingViewKind.Section?"A section view needs a unit cutting normal.":"An auxiliary view needs a unit viewing direction.");
             normal.Validate();
+            if(Kind==DrawingViewKind.Auxiliary&&SectionOffsetMm!=0)throw new CadValidationException("An auxiliary view does not cut the model.");
         }
-        else if(SectionNormal is not null)throw new CadValidationException("Only section views may have a cutting plane.");
+        else if(SectionNormal is not null)throw new CadValidationException("Only section and auxiliary views may have a direction.");
         if(Kind==DrawingViewKind.Detail)
         {
             if(ParentView is null||DetailCenter is not {} focus||

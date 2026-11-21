@@ -49,7 +49,7 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
                     DrawingViewKind.Top=>DrawingProjection.Top,
                     DrawingViewKind.Right=>DrawingProjection.Right,
                     DrawingViewKind.Isometric=>DrawingProjection.Isometric,
-                    DrawingViewKind.Section=>new(new(0,0,0),new(sectionNormal!.Value.X,sectionNormal.Value.Y,sectionNormal.Value.Z),
+                    DrawingViewKind.Section or DrawingViewKind.Auxiliary=>new(new(0,0,0),new(sectionNormal!.Value.X,sectionNormal.Value.Y,sectionNormal.Value.Z),
                         Math.Abs(sectionNormal.Value.Z)<.9?new(0,0,1):new(0,1,0)),
                     _=>throw new CadValidationException("Unsupported drawing projection.")
                 };

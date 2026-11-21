@@ -2302,6 +2302,15 @@
   <data name="GridSecondStep" xml:space="preserve">
     <value>Second direction spacing (mm)</value>
   </data>
+  <data name="ObjModelFilter" xml:space="preserve">
+    <value>OBJ mesh (*.obj)|*.obj</value>
+  </data>
+  <data name="ThreeMfModelFilter" xml:space="preserve">
+    <value>3MF (*.3mf)|*.3mf</value>
+  </data>
+  <data name="DrawingViewAuxiliary" xml:space="preserve">
+    <value>Auxiliary (along the direction)</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>Suppress feature</value>
   </data>

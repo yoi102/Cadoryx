@@ -30,7 +30,7 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
             "save" when request.Export is null && request.Delivery is null => new[] { ".cadoryx" },
             "pdf" when request.Export is null && request.Delivery is null => [".pdf"],
             "template_export" when request.Export is null && request.Delivery is null => [".json"],
-            "export" when request.Delivery is null => [".step", ".stp", ".iges", ".igs", ".stl"],
+            "export" when request.Delivery is null => [".step", ".stp", ".iges", ".igs", ".stl", ".obj", ".3mf"],
             "report" when request.Export is null && request.Delivery is not null => request.Delivery.Output switch
             {
                 DeliveryOutput.Package or DeliveryOutput.ExchangeAudit => [".zip"],

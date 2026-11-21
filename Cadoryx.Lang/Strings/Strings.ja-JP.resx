@@ -2280,6 +2280,15 @@
   <data name="GridSecondStep" xml:space="preserve">
     <value>第 2 方向の間隔 (mm)</value>
   </data>
+  <data name="ObjModelFilter" xml:space="preserve">
+    <value>OBJ メッシュ (*.obj)|*.obj</value>
+  </data>
+  <data name="ThreeMfModelFilter" xml:space="preserve">
+    <value>3MF (*.3mf)|*.3mf</value>
+  </data>
+  <data name="DrawingViewAuxiliary" xml:space="preserve">
+    <value>補助投影図（指定方向）</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
   </data>

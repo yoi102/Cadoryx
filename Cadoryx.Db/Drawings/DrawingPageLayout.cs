@@ -138,10 +138,10 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             DrawingViewKind.Top=>Vector3d.UnitZ,
             DrawingViewKind.Right=>new Vector3d(1,0,0),
             DrawingViewKind.Isometric=>new Vector3d(1,-1,1).Normalized(),
-            DrawingViewKind.Section=>view.SectionNormal!.Value,
+            DrawingViewKind.Section or DrawingViewKind.Auxiliary=>view.SectionNormal!.Value,
             _=>Vector3d.UnitZ
         };
-        var up=view.Kind==DrawingViewKind.Top||view.Kind==DrawingViewKind.Section&&Math.Abs(direction.Z)>=.9?
+        var up=view.Kind==DrawingViewKind.Top||view.Kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary&&Math.Abs(direction.Z)>=.9?
             new Vector3d(0,1,0):Vector3d.UnitZ;
         var right=up.Cross(direction).Normalized();var vertical=direction.Cross(right).Normalized();
         return new(point.Dot(right),point.Dot(vertical));

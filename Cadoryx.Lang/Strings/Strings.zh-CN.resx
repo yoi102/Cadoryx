@@ -2280,6 +2280,15 @@
   <data name="GridSecondStep" xml:space="preserve">
     <value>第二方向间距 (mm)</value>
   </data>
+  <data name="ObjModelFilter" xml:space="preserve">
+    <value>OBJ 网格 (*.obj)|*.obj</value>
+  </data>
+  <data name="ThreeMfModelFilter" xml:space="preserve">
+    <value>3MF (*.3mf)|*.3mf</value>
+  </data>
+  <data name="DrawingViewAuxiliary" xml:space="preserve">
+    <value>辅助视图（沿给定方向）</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>
   </data>
