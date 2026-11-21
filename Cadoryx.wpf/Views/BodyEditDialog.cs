@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 using Cadoryx.Lang.Strings;
 
 namespace Cadoryx.wpf.Views;
@@ -12,16 +14,25 @@ internal sealed record MoveBodyRequest(RigidTransform3d Delta,bool Copy) : BodyE
 internal sealed record ScaleBodyRequest(double Factor,Vector3d Center) : BodyEditRequest;
 internal sealed record SplitBodyRequest(RigidTransform3d Plane) : BodyEditRequest;
 internal sealed record ThickenBodyRequest(double Thickness) : BodyEditRequest;
+internal sealed record DraftBodyRequest(double AngleRadians) : BodyEditRequest;
+internal sealed record ThinWallBodyRequest(double Thickness) : BodyEditRequest;
+internal sealed record CurvePatternBodyRequest(SketchId Sketch,int Count,bool AlignToCurve,bool Fuse) : BodyEditRequest;
+internal sealed record RibBodyRequest(SketchId Sketch,double Thickness,bool Flip) : BodyEditRequest;
+
+/// <summary>A sketch the curve pattern or rib can follow.</summary>
+internal sealed record BodyEditSketch(SketchId Id,string Name){public override string ToString()=>Name;}
 
 /// <summary>
-/// The numeric input of Move/Copy, Scale and Split body (part coordinates, millimetres and degrees), built in code so
-/// it stays a small owned dialog: Enter confirms, Esc cancels.
+/// The numeric input of the body features (Move/Copy, Scale, Split, Thicken, Curve pattern, Rib; and, when editing an
+/// existing feature, Draft and Thin wall), in part coordinates, millimetres and degrees. Built in code so it stays a small
+/// owned dialog: Enter confirms, Esc cancels. <paramref name="current"/> fills in an existing feature's parameters.
 /// </summary>
 internal static class BodyEditDialog
 {
     private static string T(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
+    private static string F(double value)=>value.ToString("0.######",CultureInfo.CurrentCulture);
 
-    public static BodyEditRequest? Show(Window owner,string kind)
+    public static BodyEditRequest? Show(Window owner,string kind,GeometryRecipe? current=null,IReadOnlyList<BodyEditSketch>? sketches=null)
     {
         var grid=new Grid{Margin=new(16)};grid.ColumnDefinitions.Add(new(){Width=GridLength.Auto});grid.ColumnDefinitions.Add(new(){Width=new(160)});
         var inputs=new Dictionary<string,TextBox>();
@@ -32,33 +43,69 @@ internal static class BodyEditDialog
             var box=new TextBox{Text=value,Margin=new(0,4,0,4)};inputs[key]=box;
             Grid.SetRow(text,row);Grid.SetRow(box,row);Grid.SetColumn(box,1);grid.Children.Add(text);grid.Children.Add(box);
         }
-        ComboBox? plane=null;CheckBox? copy=null;
+        void AddRow(string label,FrameworkElement element)
+        {
+            int row=grid.RowDefinitions.Count;grid.RowDefinitions.Add(new(){Height=GridLength.Auto});
+            var text=new TextBlock{Text=label,Margin=new(0,4,10,4),VerticalAlignment=VerticalAlignment.Center};
+            Grid.SetRow(text,row);Grid.SetRow(element,row);Grid.SetColumn(element,1);grid.Children.Add(text);grid.Children.Add(element);
+        }
+        CheckBox Check(string label,bool value){var box=new CheckBox{Content=label,IsChecked=value,Margin=new(0,8,0,0)};AddRow("",box);return box;}
+        ComboBox? plane=null,sketch=null;CheckBox? copy=null,align=null,fuse=null,flip=null;
+        ComboBox SketchChoice(SketchId? selected)
+        {
+            var choices=sketches??[];
+            var box=new ComboBox{ItemsSource=choices,Margin=new(0,4,0,4),
+                SelectedItem=choices.FirstOrDefault(s=>s.Id==selected)??choices.LastOrDefault()};
+            AddRow(T("Sketch","Sketch"),box);return box;
+        }
         switch(kind)
         {
             case "Move":
                 Row("dx","ΔX (mm)","0");Row("dy","ΔY (mm)","0");Row("dz","ΔZ (mm)","0");
                 Row("angle",T("RotationAngleDegrees","Rotation (°)"),"0");
                 plane=new ComboBox{ItemsSource=new[]{"X","Y","Z"},SelectedIndex=2,Margin=new(0,4,0,4)};
-                AddRow(T("RotationAxis","Rotation axis"),plane);
-                copy=new CheckBox{Content=T("KeepOriginalCopy","Keep the original (copy)"),Margin=new(0,8,0,0)};AddRow("",copy);
+                AddRow(T("BodyRotationAxis","Rotation axis"),plane);
+                copy=Check(T("KeepOriginalCopy","Keep the original (copy)"),false);
                 break;
             case "Scale":
-                Row("factor",T("ScaleFactor","Scale factor"),"1");Row("cx","X (mm)","0");Row("cy","Y (mm)","0");Row("cz","Z (mm)","0");
+            {
+                var s=current as ScaleRecipe;
+                Row("factor",T("ScaleFactor","Scale factor"),F(s?.Factor??1));
+                Row("cx","X (mm)",F(s?.Center.X??0));Row("cy","Y (mm)",F(s?.Center.Y??0));Row("cz","Z (mm)",F(s?.Center.Z??0));
                 break;
+            }
             case "Thicken":
-                Row("t",T("ThicknessMm","Thickness (mm)"),"1");
+                Row("t",T("ThicknessMm","Thickness (mm)"),F((current as ThickenRecipe)?.Thickness??1));
+                break;
+            case "Draft":
+                Row("angle",T("DraftAngleDegrees","Draft angle (°)"),F(((current as SideDraftRecipe)?.AngleRadians??0)*180/Math.PI));
+                break;
+            case "ThinWall":
+                Row("t",T("ThicknessMm","Thickness (mm)"),F((current as ThinWallRecipe)?.Thickness??1));
                 break;
             case "Split":
-                plane=new ComboBox{ItemsSource=new[]{"XY","XZ","YZ"},SelectedIndex=0,Margin=new(0,4,0,4)};
-                AddRow(T("SplitPlane","Plane"),plane);Row("offset",T("PlaneOffset","Offset (mm)"),"0");
+            {
+                var (index,offset)=current is SplitRecipe split?PlaneChoice(split.Plane):(0,0);
+                plane=new ComboBox{ItemsSource=new[]{"XY","XZ","YZ"},SelectedIndex=index,Margin=new(0,4,0,4)};
+                AddRow(T("SplitPlane","Plane"),plane);Row("offset",T("PlaneOffset","Offset (mm)"),F(offset));
                 break;
+            }
+            case "CurvePattern":
+            {
+                var p=current as CurvePatternRecipe;
+                sketch=SketchChoice(p?.Path.Source?.Sketch);Row("count",T("CopyCount","Copies"),(p?.Count??4).ToString(CultureInfo.CurrentCulture));
+                align=Check(T("AlignToCurve","Turn copies with the curve"),p?.AlignToCurve??true);
+                fuse=Check(T("FuseCopies","Join the copies into one solid"),p?.Fuse??false);
+                break;
+            }
+            case "Rib":
+            {
+                var r=current as RibRecipe;
+                sketch=SketchChoice(r?.Path.Source?.Sketch);Row("t",T("ThicknessMm","Thickness (mm)"),F(r?.Thickness??2));
+                flip=Check(T("FlipRibSide","Fill the other side of the lines"),r?.Flip??false);
+                break;
+            }
             default:throw new ArgumentOutOfRangeException(nameof(kind));
-        }
-        void AddRow(string label,FrameworkElement element)
-        {
-            int row=grid.RowDefinitions.Count;grid.RowDefinitions.Add(new(){Height=GridLength.Auto});
-            var text=new TextBlock{Text=label,Margin=new(0,4,10,4),VerticalAlignment=VerticalAlignment.Center};
-            Grid.SetRow(text,row);Grid.SetRow(element,row);Grid.SetColumn(element,1);grid.Children.Add(text);grid.Children.Add(element);
         }
         var ok=new Button{Content=Strings.Confirm,IsDefault=true,MinWidth=90,Margin=new(0,0,8,0)};
         var cancel=new Button{Content=Strings.Cancel,IsCancel=true,MinWidth=90};
@@ -66,7 +113,12 @@ internal static class BodyEditDialog
         var error=new TextBlock{Foreground=System.Windows.Media.Brushes.OrangeRed,Margin=new(16,0,16,8),TextWrapping=TextWrapping.Wrap,MaxWidth=320};
         var window=new Window
         {
-            Owner=owner,Title=kind switch{"Move"=>T("MoveCopyBody","Move / copy body"),"Scale"=>T("ScaleBody","Scale body"),"Thicken"=>T("ThickenBody","Thicken"),_=>T("SplitBody","Split body")},
+            Owner=owner,Title=kind switch
+            {
+                "Move"=>T("MoveCopyBody","Move / copy body"),"Scale"=>T("ScaleBody","Scale body"),"Thicken"=>T("ThickenBody","Thicken"),
+                "Draft"=>T("DraftFeature","Draft"),"ThinWall"=>T("ThinWallFeature","Thin wall"),
+                "CurvePattern"=>T("CurvePattern","Curve pattern"),"Rib"=>T("Rib","Rib"),_=>T("SplitBody","Split body")
+            },
             SizeToContent=SizeToContent.WidthAndHeight,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,
             Content=new StackPanel{Children={grid,error,buttons}},
         };
@@ -75,6 +127,7 @@ internal static class BodyEditDialog
         BodyEditRequest? result=null;
         double N(string key)=>double.TryParse(inputs[key].Text,NumberStyles.Float,CultureInfo.CurrentCulture,out var v)&&double.IsFinite(v)?v:
             double.TryParse(inputs[key].Text,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&double.IsFinite(v)?v:throw new FormatException(inputs[key].Text);
+        SketchId Sketch()=>(sketch?.SelectedItem as BodyEditSketch)?.Id??throw new InvalidOperationException(T("ChoosePathSketch","Draw the curve in a sketch of this part, then choose it."));
         ok.Click+=(_,_)=>
         {
             try
@@ -84,11 +137,16 @@ internal static class BodyEditDialog
                     "Move"=>new MoveBodyRequest(Delta(N("dx"),N("dy"),N("dz"),plane!.SelectedIndex,N("angle")),copy!.IsChecked==true),
                     "Scale"=>new ScaleBodyRequest(N("factor"),new(N("cx"),N("cy"),N("cz"))),
                     "Thicken"=>new ThickenBodyRequest(N("t")),
+                    "Draft"=>new DraftBodyRequest(N("angle")*Math.PI/180),
+                    "ThinWall"=>new ThinWallBodyRequest(N("t")),
+                    "CurvePattern"=>new CurvePatternBodyRequest(Sketch(),(int)Math.Round(N("count")),align!.IsChecked==true,fuse!.IsChecked==true),
+                    "Rib"=>new RibBodyRequest(Sketch(),N("t"),flip!.IsChecked==true),
                     _=>new SplitBodyRequest(Plane(plane!.SelectedIndex,N("offset"))),
                 };
                 window.DialogResult=true;
             }
             catch(FormatException ex){error.Text=string.Format(T("InvalidNumberFormat","\"{0}\" is not a number."),ex.Message);}
+            catch(InvalidOperationException ex){error.Text=ex.Message;}
         };
         window.Loaded+=(_,_)=>{if(inputs.Values.FirstOrDefault() is {} first){first.Focus();first.SelectAll();}};
         return window.ShowDialog()==true?result:null;
@@ -99,11 +157,19 @@ internal static class BodyEditDialog
         var rotation=Quaterniond.FromAxisAngle(axis switch{0=>new Vector3d(1,0,0),1=>new Vector3d(0,1,0),_=>new Vector3d(0,0,1)},degrees*Math.PI/180);
         return new RigidTransform3d(new Vector3d(x,y,z),rotation);
     }
-    private static RigidTransform3d Plane(int index,double offset)=>index switch
+    internal static RigidTransform3d Plane(int index,double offset)=>index switch
     {
         // The plane's normal is its local Z.
         1=>new RigidTransform3d(new Vector3d(0,offset,0),Quaterniond.FromAxisAngle(new(1,0,0),-Math.PI/2)),
         2=>new RigidTransform3d(new Vector3d(offset,0,0),Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2)),
         _=>RigidTransform3d.Translate(0,0,offset),
     };
+    /// <summary>The choice and offset that give back <paramref name="plane"/> (by its normal: Z, Y or X).</summary>
+    internal static (int Index,double Offset) PlaneChoice(RigidTransform3d plane)
+    {
+        var normal=plane.Rotation.Rotate(Vector3d.UnitZ);
+        if(Math.Abs(normal.Y)>0.99)return (1,plane.Translation.Y);
+        if(Math.Abs(normal.X)>0.99)return (2,plane.Translation.X);
+        return (0,plane.Translation.Z);
+    }
 }

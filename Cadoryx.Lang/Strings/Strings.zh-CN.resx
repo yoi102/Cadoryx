@@ -2229,7 +2229,7 @@
   <data name="RotationAngleDegrees" xml:space="preserve">
     <value>旋转 (°)</value>
   </data>
-  <data name="RotationAxis" xml:space="preserve">
+  <data name="BodyRotationAxis" xml:space="preserve">
     <value>旋转轴</value>
   </data>
   <data name="KeepOriginalCopy" xml:space="preserve">
@@ -3845,5 +3845,68 @@
   </data>
   <data name="RegenerateMcpToken" xml:space="preserve">
     <value>重新生成访问令牌</value>
+  </data>
+  <data name="DimensionLineHint" xml:space="preserve">
+    <value>单击空白处标注长度，或单击另一条直线标注角度。</value>
+  </data>
+  <data name="GridNeedsFrame" xml:space="preserve">
+    <value>网格阵列使用原点和旋转输入；请先清除基准再创建。</value>
+  </data>
+  <data name="SplitPlaneMisses" xml:space="preserve">
+    <value>该平面没有切到这个实体：有一侧会是空的。</value>
+  </data>
+  <data name="CurvePattern" xml:space="preserve">
+    <value>曲线驱动阵列</value>
+  </data>
+  <data name="Rib" xml:space="preserve">
+    <value>筋</value>
+  </data>
+  <data name="PathSketchInPart" xml:space="preserve">
+    <value>请选择同一零件中的草图。</value>
+  </data>
+  <data name="CopyCount" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="AlignToCurve" xml:space="preserve">
+    <value>副本随曲线转向</value>
+  </data>
+  <data name="FuseCopies" xml:space="preserve">
+    <value>把副本合并成一个实体</value>
+  </data>
+  <data name="FlipRibSide" xml:space="preserve">
+    <value>填充直线的另一侧</value>
+  </data>
+  <data name="ChoosePathSketch" xml:space="preserve">
+    <value>请先在这个零件的草图里画出曲线，再选择该草图。</value>
+  </data>
+  <data name="DraftFeature" xml:space="preserve">
+    <value>拔模</value>
+  </data>
+  <data name="DrawingRoughnessRa" xml:space="preserve">
+    <value>粗糙度 Ra (µm)</value>
+  </data>
+  <data name="DrawingMaterialRemoval" xml:space="preserve">
+    <value>要求去除材料</value>
+  </data>
+  <data name="DrawingSurfaceFinishSymbol" xml:space="preserve">
+    <value>表面粗糙度符号</value>
+  </data>
+  <data name="DrawingViewBrokenOut" xml:space="preserve">
+    <value>局部剖视图</value>
+  </data>
+  <data name="AutoDimension" xml:space="preserve">
+    <value>自动标注</value>
+  </data>
+  <data name="SketchInViewport" xml:space="preserve">
+    <value>在视口中画草图（在工作平面上）</value>
+  </data>
+  <data name="ViewportSketchHint" xml:space="preserve">
+    <value>在工作平面上单击取点；单击第一个点可闭合。按 Enter 或双击保存草图，Esc 取消。</value>
+  </data>
+  <data name="ViewportSketchTooShort" xml:space="preserve">
+    <value>至少单击两个点才能画出一条线。</value>
+  </data>
+  <data name="ViewportSketchDone" xml:space="preserve">
+    <value>草图已添加。可在草图编辑器中添加约束和尺寸。</value>
   </data>
 </root>

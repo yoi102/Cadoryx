@@ -93,6 +93,11 @@ public sealed class DialogKeysTests
         previewed=true;confirm.Changed();
         live.Arm();editor.Change();Wait(TimeSpan.FromMilliseconds(150));
         Assert.Equal(1,preview.Runs);Assert.Equal(0,confirm.Runs);
+
+        // After the window closes nothing is armed or run any more.
+        previewed=false;confirm.Changed();live.Stop();
+        live.Arm();editor.Change();Wait(TimeSpan.FromMilliseconds(150));live.Fire();
+        Assert.Equal(1,preview.Runs);
     });
 
     private static readonly XNamespace Presentation="http://schemas.microsoft.com/winfx/2006/xaml/presentation";

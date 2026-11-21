@@ -53,7 +53,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     public IReadOnlyList<TopologyKind> DatumKinds {get;}=[TopologyKind.Face,TopologyKind.Edge];
     public IReadOnlyList<AssemblyConstraintKind> DatumRelationKinds {get;}=[AssemblyConstraintKind.Coincident,
         AssemblyConstraintKind.Distance,AssemblyConstraintKind.ParallelAxes,AssemblyConstraintKind.Coaxial,
-        AssemblyConstraintKind.AngleAxes,AssemblyConstraintKind.PlanarMate];
+        AssemblyConstraintKind.AngleAxes,AssemblyConstraintKind.PlanarMate,AssemblyConstraintKind.Tangent];
     public ObservableCollection<AssemblyConstraintRow> Constraints {get;}=[];
     public ObservableCollection<AssemblyOccurrenceChoice> References {get;}=[];
     private static string Label(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;

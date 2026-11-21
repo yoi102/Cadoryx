@@ -236,6 +236,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     int key=(int)w;
                     // The native viewer reads no keys, so Esc, Delete, F (fit all), Space/Enter (repeat) and Ctrl combinations go to the window's shortcuts
                     // (the radial menu key without Ctrl was handled above).
+                    // Bit 30 of lParam marks auto-repeat: holding Delete, Space or Enter acts once, not once per repeat.
+                    if(((long)l&0x40000000)!=0&&key is 0x2E or 0x20 or 0x0D)return 0;
                     if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key)))
                     {
                         if(key==27)host.CancelCapture();

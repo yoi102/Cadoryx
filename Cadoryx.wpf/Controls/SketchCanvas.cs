@@ -364,11 +364,18 @@ public sealed class SketchCanvas:FrameworkElement
         }
         if(editor.Tool=="Dimension")
         {
-            // Click a line (length), circle or arc (radius); or two points (distance) or two lines (angle).
+            // A circle or arc (radius); two points (distance); a line, then empty space (length) or a second line (angle).
             pending=null;pendingId=null;
-            if(Hit(pointer) is not {} picked){dimensionPicks.Clear();InvalidateVisual();return;}
+            if(Hit(pointer) is not {} picked)
+            {
+                if(dimensionPicks.Count==1)editor.AddDimension(dimensionPicks);
+                dimensionPicks.Clear();InvalidateVisual();return;
+            }
             dimensionPicks.Add(picked);editor.Select(picked,dimensionPicks.Count>1);
-            if(editor.AddDimension(dimensionPicks)||dimensionPicks.Count>=2)dimensionPicks.Clear();
+            if(dimensionPicks.Count==1&&editor.Sketch.Lines.Any(l=>l.Id==picked))
+                editor.Status=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DimensionLineHint",Cadoryx.Lang.Strings.Strings.Culture)??
+                    "Click empty space for the length, or another line for the angle.";
+            else if(editor.AddDimension(dimensionPicks)||dimensionPicks.Count>=2)dimensionPicks.Clear();
             InvalidateVisual();return;
         }
         if(editor.Tool is "TrimLine" or "ExtendLine")

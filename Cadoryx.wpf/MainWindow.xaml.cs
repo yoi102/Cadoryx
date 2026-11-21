@@ -35,6 +35,7 @@ public partial class MainWindow
     {
         Controls.ShortcutHint.Register();
         InitializeComponent();
+        Controls.TextSafeKeyGesture.Apply(this);
         // Ctrl+Shift+P searches the ribbon's commands by name.
         InputBindings.Add(new System.Windows.Input.KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(()=>
             Controls.CommandPalette.Show(this,Ribbon,Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands",Cadoryx.Lang.Strings.Strings.Culture)??"Search commands")),

@@ -2251,7 +2251,7 @@
   <data name="RotationAngleDegrees" xml:space="preserve">
     <value>Rotation (°)</value>
   </data>
-  <data name="RotationAxis" xml:space="preserve">
+  <data name="BodyRotationAxis" xml:space="preserve">
     <value>Rotation axis</value>
   </data>
   <data name="KeepOriginalCopy" xml:space="preserve">
@@ -3867,5 +3867,68 @@
   </data>
   <data name="RegenerateMcpToken" xml:space="preserve">
     <value>New access token</value>
+  </data>
+  <data name="DimensionLineHint" xml:space="preserve">
+    <value>Click empty space for the length, or another line for the angle.</value>
+  </data>
+  <data name="GridNeedsFrame" xml:space="preserve">
+    <value>A grid uses the origin and rotation inputs; clear the datum to make one.</value>
+  </data>
+  <data name="SplitPlaneMisses" xml:space="preserve">
+    <value>The plane does not cut this body: one side would be empty.</value>
+  </data>
+  <data name="CurvePattern" xml:space="preserve">
+    <value>Curve pattern</value>
+  </data>
+  <data name="Rib" xml:space="preserve">
+    <value>Rib</value>
+  </data>
+  <data name="PathSketchInPart" xml:space="preserve">
+    <value>Choose a sketch of the same part.</value>
+  </data>
+  <data name="CopyCount" xml:space="preserve">
+    <value>Copies</value>
+  </data>
+  <data name="AlignToCurve" xml:space="preserve">
+    <value>Turn copies with the curve</value>
+  </data>
+  <data name="FuseCopies" xml:space="preserve">
+    <value>Join the copies into one solid</value>
+  </data>
+  <data name="FlipRibSide" xml:space="preserve">
+    <value>Fill the other side of the lines</value>
+  </data>
+  <data name="ChoosePathSketch" xml:space="preserve">
+    <value>Draw the curve in a sketch of this part, then choose it.</value>
+  </data>
+  <data name="DraftFeature" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="DrawingRoughnessRa" xml:space="preserve">
+    <value>Roughness Ra (µm)</value>
+  </data>
+  <data name="DrawingMaterialRemoval" xml:space="preserve">
+    <value>Material removal required</value>
+  </data>
+  <data name="DrawingSurfaceFinishSymbol" xml:space="preserve">
+    <value>Surface finish symbol</value>
+  </data>
+  <data name="DrawingViewBrokenOut" xml:space="preserve">
+    <value>Broken-out section</value>
+  </data>
+  <data name="AutoDimension" xml:space="preserve">
+    <value>Auto dimension</value>
+  </data>
+  <data name="SketchInViewport" xml:space="preserve">
+    <value>Sketch in the viewport (on the work plane)</value>
+  </data>
+  <data name="ViewportSketchHint" xml:space="preserve">
+    <value>Click points on the work plane; click the first point to close. Enter or double-click keeps the sketch, Esc cancels.</value>
+  </data>
+  <data name="ViewportSketchTooShort" xml:space="preserve">
+    <value>Click at least two points to draw a line.</value>
+  </data>
+  <data name="ViewportSketchDone" xml:space="preserve">
+    <value>Sketch added. Open it in the sketch editor to add constraints and dimensions.</value>
   </data>
 </root>

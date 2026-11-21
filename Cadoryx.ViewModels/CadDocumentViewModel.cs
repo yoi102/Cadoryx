@@ -248,6 +248,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     public event EventHandler<FeatureId>? ExtrusionEditRequested;
     public event EventHandler<FeatureId>? GuidedEditRequested;
     public event EventHandler<FeatureId>? FaceFeatureEditRequested;
+    /// <summary>Scale, split, thicken, draft, thin wall, curve pattern and rib: their numbers are edited in the body edit dialog.</summary>
+    public event EventHandler<FeatureId>? BodyFeatureEditRequested;
     public event EventHandler<FeatureId>? SheetMetalEditRequested;
     public event EventHandler<FeatureId>? WeldmentEditRequested;
     public event EventHandler<FeatureId>? ContourLocalEditRequested;
@@ -334,7 +336,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     {constructionStage=0;IsViewportConstructing=false;InvalidatePreview();}
     public (GeometryRecipe? Ghost,bool PreviewNow) ConstructionPointer(Vector3d point,int x,int y,double pixelsPerMm,bool click)
     {
-        if(!IsViewportConstructing)return(null,false);
+        if(!IsViewportConstructing||ToolKind==ViewportSketchKind)return(null,false);
         bool primitive=IsPrimitiveKind(ToolKind);
         bool rectangular=ToolKind is "Box" or "Wedge";
         // Spheres and tori are fully defined by the planar drag; the others still need a height.
@@ -413,6 +415,8 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(feature.Recipe is StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe){EditingFeature=null;WeldmentEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ShellRecipe or DraftRecipe or SolidOffsetRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe){EditingFeature=null;FaceFeatureEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ContourLocalRecipe){EditingFeature=null;ContourLocalEditRequested?.Invoke(this,id);return;}
+        if(feature.Recipe is ScaleRecipe or SplitRecipe or ThickenRecipe or SideDraftRecipe or ThinWallRecipe or CurvePatternRecipe or RibRecipe)
+        {EditingFeature=null;BodyFeatureEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is SweepRecipe or LoftRecipe){EditingFeature=null;GuidedEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ExtrudeRecipe frozenExtrusion&&(frozenExtrusion.Options is not null||feature.SketchSource is null&&
             (frozenExtrusion.Profile.Circle is not null||frozenExtrusion.Profile.Arc is not null||frozenExtrusion.Profile.Bezier is not null||frozenExtrusion.Profile.Spline is not null||

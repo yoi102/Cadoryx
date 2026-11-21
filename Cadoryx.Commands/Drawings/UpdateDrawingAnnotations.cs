@@ -7,7 +7,7 @@ internal static class UpdateDrawingAnnotations
 {
     internal static async Task<TechnicalDrawingSheet> PrepareAsync(DocumentCommandContext context,TechnicalDrawingSheet sheet,CancellationToken token)
     {
-        if(sheet.DatumSymbols.IsEmpty&&sheet.ControlFrames.IsEmpty&&sheet.Balloons.IsEmpty&&sheet.WeldSymbols.IsEmpty)return sheet;
+        if(sheet.DatumSymbols.IsEmpty&&sheet.ControlFrames.IsEmpty&&sheet.Balloons.IsEmpty&&sheet.WeldSymbols.IsEmpty&&sheet.SurfaceFinishSymbols.IsEmpty)return sheet;
         async Task<(DrawingTopologyReference Source,DrawingCylinderSizeEvidence? Size,DrawingPlanarSizeEvidence? Planar,string? Problem)> Check(Guid viewId,
             DrawingTopologyReference source,DrawingCylinderSizeEvidence? size=null,bool requireSize=false,DrawingPlanarSizeEvidence? planar=null,bool requirePlanar=false)
         {
@@ -80,6 +80,13 @@ internal static class UpdateDrawingAnnotations
             if(problem is null)try{leg=DrawingAnnotationCommands.WeldLeg(context.Snapshot,checkedWeld.Source);}catch(CadValidationException error){problem=error.Message;}
             welds[i]=problem is not null?weld with{StaleReason=problem}:weld with{Source=checkedWeld.Source,LegMm=leg,StaleReason=null};
         }
-        return sheet with{DatumSymbols=datums.ToImmutable(),ControlFrames=frames.ToImmutable(),Balloons=balloons.ToImmutable(),WeldSymbols=welds.ToImmutable()};
+        var finishes=sheet.SurfaceFinishSymbols.ToBuilder();
+        for(int i=0;i<finishes.Count;i++)
+        {
+            var finish=finishes[i];var checkedFinish=await Check(finish.ViewId,finish.Source).ConfigureAwait(false);
+            finishes[i]=checkedFinish.Problem is not null?finish with{StaleReason=checkedFinish.Problem}:finish with{Source=checkedFinish.Source,StaleReason=null};
+        }
+        return sheet with{DatumSymbols=datums.ToImmutable(),ControlFrames=frames.ToImmutable(),Balloons=balloons.ToImmutable(),WeldSymbols=welds.ToImmutable(),
+            SurfaceFinishSymbols=finishes.ToImmutable()};
     }
 }

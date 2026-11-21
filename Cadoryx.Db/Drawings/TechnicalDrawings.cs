@@ -5,7 +5,11 @@ using Cadoryx.Db.Features;
 namespace Cadoryx.Db.Drawings;
 
 /// <summary>Auxiliary looks along its own direction (stored in SectionNormal) without cutting, as auxiliary views elsewhere.</summary>
-public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary }
+/// <summary>
+/// <see cref="BrokenOut"/> (appended, as files store the number): a view along <c>SectionNormal</c> with the material inside a circle
+/// (<c>DetailCenter</c>, <c>DetailRadius</c>, in projected millimetres) cut away down to the plane at <c>SectionOffsetMm</c>, its cut face hatched.
+/// </summary>
+public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary,BrokenOut }
 public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch }
 public enum DrawingMeasureKind { Length,Angle,Radius,Diameter }
 public enum DrawingStandard { ISO,GB,ASME }
@@ -57,20 +61,20 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
         CadGuard.Name(Name);
         if(Hatching is not null)
         {
-            if(Kind!=DrawingViewKind.Section)throw new CadValidationException("Only a base section view owns hatch settings.");
+            if(Kind is not (DrawingViewKind.Section or DrawingViewKind.BrokenOut))throw new CadValidationException("Only a base section view owns hatch settings.");
             Hatching.Validate();
         }
-        if(Kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary)
+        if(Kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut)
         {
             if(SectionNormal is not {} normal||Math.Abs(normal.Length-1)>1e-8)
-                throw new CadValidationException(Kind==DrawingViewKind.Section?"A section view needs a unit cutting normal.":"An auxiliary view needs a unit viewing direction.");
+                throw new CadValidationException(Kind==DrawingViewKind.Section?"A section view needs a unit cutting normal.":"An auxiliary or broken-out view needs a unit viewing direction.");
             normal.Validate();
             if(Kind==DrawingViewKind.Auxiliary&&SectionOffsetMm!=0)throw new CadValidationException("An auxiliary view does not cut the model.");
         }
         else if(SectionNormal is not null)throw new CadValidationException("Only section and auxiliary views may have a direction.");
-        if(Kind==DrawingViewKind.Detail)
+        if(Kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut)
         {
-            if(ParentView is null||DetailCenter is not {} focus||
+            if(Kind==DrawingViewKind.Detail&&ParentView is null||DetailCenter is not {} focus||
                !double.IsFinite(focus.X)||!double.IsFinite(focus.Y)||
                Math.Abs(focus.X)>1e9||Math.Abs(focus.Y)>1e9||DetailRadius is <0.001 or >1e9)
                 throw new CadValidationException("A detail view needs a parent and a finite crop circle.");
@@ -85,7 +89,7 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
         if(Sources.Select(s=>(s.Path,s.Body)).Distinct().Count()!=Sources.Length)
             throw new CadValidationException("Duplicate drawing source.");
         foreach(var line in Strokes)line.Validate();
-        if(Kind is not (DrawingViewKind.Section or DrawingViewKind.Detail)&&
+        if(Kind is not (DrawingViewKind.Section or DrawingViewKind.Detail or DrawingViewKind.BrokenOut)&&
             Strokes.Any(line=>line.Kind==DrawingLineKind.SectionHatch))
             throw new CadValidationException("Section hatching needs a section view or its detail view.");
     }
@@ -124,6 +128,7 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
     public ImmutableArray<DrawingAssemblyBalloon> Balloons {get;init;}=[];
     public ImmutableArray<DrawingHoleTable> HoleTables {get;init;}=[];
     public ImmutableArray<DrawingWeldSymbol> WeldSymbols {get;init;}=[];
+    public ImmutableArray<DrawingSurfaceFinishSymbol> SurfaceFinishSymbols {get;init;}=[];
     public Point2d? PartsTablePositionMm {get;init;}
     public static TechnicalDrawingSheet A4Landscape(string name)=>
         new(Guid.NewGuid(),name,297,210,LengthUnit.Millimeter,[],[],name);
@@ -148,7 +153,7 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
         foreach(var view in Views.Where(v=>v.Kind==DrawingViewKind.Detail))
         {
             var parent=Views.Single(v=>v.Id==view.ParentView);
-            if(parent.Kind!=DrawingViewKind.Section&&view.Strokes.Any(s=>s.Kind==DrawingLineKind.SectionHatch))
+            if(parent.Kind is not (DrawingViewKind.Section or DrawingViewKind.BrokenOut)&&view.Strokes.Any(s=>s.Kind==DrawingLineKind.SectionHatch))
                 throw new CadValidationException("A hatched detail must belong to a section view.");
             if(parent.Kind==DrawingViewKind.Detail||parent.Sources.Length!=view.Sources.Length||
                parent.Sources.Where((source,index)=>
@@ -184,6 +189,8 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
         foreach(var balloon in Balloons){if(balloon is null)throw new CadValidationException("Missing balloon.");balloon.Validate(document);Owner(balloon.Id,balloon.ViewId);}
         if(WeldSymbols.IsDefault||WeldSymbols.Length>512)throw new CadValidationException("Invalid weld symbol array.");
         foreach(var weld in WeldSymbols){if(weld is null)throw new CadValidationException("Missing weld symbol.");weld.Validate(document);Owner(weld.Id,weld.ViewId);}
+        if(SurfaceFinishSymbols.IsDefault||SurfaceFinishSymbols.Length>512)throw new CadValidationException("Invalid surface finish symbol array.");
+        foreach(var finish in SurfaceFinishSymbols){if(finish is null)throw new CadValidationException("Missing surface finish symbol.");finish.Validate(document);Owner(finish.Id,finish.ViewId);}
         foreach(var holeTable in HoleTables)
         {
             if(holeTable is null)throw new CadValidationException("Missing hole table.");holeTable.Validate(document);Owner(holeTable.Id,holeTable.ViewId);

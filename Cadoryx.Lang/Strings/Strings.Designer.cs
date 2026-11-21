@@ -752,6 +752,12 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        public static string SketchInViewport {
+            get {
+                return ResourceManager.GetString("SketchInViewport", resourceCulture);
+            }
+        }
+        
         /// <summary>Viewport menu body edit.</summary>
         public static string MoveCopyBody {
             get {
@@ -791,6 +797,20 @@ namespace Cadoryx.Lang.Strings {
         public static string ThickenBody {
             get {
                 return ResourceManager.GetString("ThickenBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>Feature option label.</summary>
+        public static string CurvePattern {
+            get {
+                return ResourceManager.GetString("CurvePattern", resourceCulture);
+            }
+        }
+        
+        /// <summary>Feature option label.</summary>
+        public static string Rib {
+            get {
+                return ResourceManager.GetString("Rib", resourceCulture);
             }
         }
         
@@ -4798,6 +4818,9 @@ namespace Cadoryx.Lang.Strings {
         public static string Sketch3DFreeDegrees => ResourceManager.GetString("Sketch3DFreeDegrees", resourceCulture);
         public static string DrawingWeldSymbol => ResourceManager.GetString("DrawingWeldSymbol", resourceCulture);
         public static string DrawingWeldAllAround => ResourceManager.GetString("DrawingWeldAllAround", resourceCulture);
+        public static string DrawingRoughnessRa => ResourceManager.GetString("DrawingRoughnessRa", resourceCulture);
+        public static string DrawingMaterialRemoval => ResourceManager.GetString("DrawingMaterialRemoval", resourceCulture);
+        public static string AutoDimension => ResourceManager.GetString("AutoDimension", resourceCulture);
         public static string SurfaceDeform => ResourceManager.GetString("SurfaceDeform", resourceCulture);
         public static string SurfaceAnalyze => ResourceManager.GetString("SurfaceAnalyze", resourceCulture);
         public static string SurfaceDeformHint => ResourceManager.GetString("SurfaceDeformHint", resourceCulture);

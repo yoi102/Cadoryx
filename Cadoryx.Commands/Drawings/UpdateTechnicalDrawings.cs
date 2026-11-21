@@ -59,14 +59,12 @@ public static class UpdateTechnicalDrawings
                     input.Geometry.AssetId!=view.Sources[index].Asset||
                     input.Geometry.Revision!=view.Sources[index].Revision||
                     input.WorldTransform!=view.Sources[index].WorldTransform||
-                    view.Kind==DrawingViewKind.Section&&
+                    view.Kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut&&
                         context.Snapshot.Bodies.GetValueOrDefault(input.BodyId)?.MaterialId!=next.Bodies[input.BodyId].MaterialId).Any();
                 if(!changed){views.Add(view);continue;}
                 try
                 {
-                    var projection=await kernel.ProjectAsync(inputs,view.Kind,view.SectionNormal,
-                        view.SectionOffsetMm,context.Assets,token,sectionHatchPatterns:
-                        DrawingInputs.HatchPatterns(next,inputs,view,view.Scale)).ConfigureAwait(false);
+                    var projection=await DrawingInputs.ProjectAsync(context,next,inputs,view,view.Scale,token).ConfigureAwait(false);
                     views.Add(view with{Sources=[..inputs.Select(i=>DrawingInputs.Source(next,i))],
                         Strokes=projection.Strokes,StaleReason=null});
                 }

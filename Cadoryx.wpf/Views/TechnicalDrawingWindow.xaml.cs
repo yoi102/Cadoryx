@@ -190,10 +190,10 @@ public partial class TechnicalDrawingWindow
         if(SectionOptions is null)return;
         // An auxiliary view takes the same direction inputs as a section, without its cut and hatching.
         var chosen=(KindChoice.SelectedItem as ViewChoice)?.Kind;
-        SectionOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.Auxiliary?Visibility.Visible:Visibility.Collapsed;
-        HatchOptions.Visibility=chosen==DrawingViewKind.Section?Visibility.Visible:Visibility.Collapsed;
-        DetailOptions.Visibility=(KindChoice.SelectedItem as ViewChoice)?.Kind==DrawingViewKind.Detail?
-            Visibility.Visible:Visibility.Collapsed;
+        // A broken-out section takes the direction and depth of a section and the circle of a detail (in projected millimetres).
+        SectionOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
+        HatchOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
+        DetailOptions.Visibility=chosen is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
     }
     private void MeasureChanged(object sender,SelectionChangedEventArgs e)
     {
@@ -321,15 +321,21 @@ public partial class TechnicalDrawingWindow
             var scale=string.IsNullOrWhiteSpace(ViewScale.Text)?1:Number(ViewScale);
             Guid? parent=kind==DrawingViewKind.Detail||LinkParentCheck.IsChecked==true?
                 View?.Id??throw new CadValidationException("Select a parent drawing view."):null;
-            Vector3d? normal=kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary?
+            Vector3d? normal=kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut?
                 new Vector3d(Number(NormalX),Number(NormalY),Number(NormalZ)).Normalized():null;
             await ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),
                 $"{kind} {sheet.Views.Length+1}",kind,center,scale,document.Selection.Occurrence,
-                parentView:parent,sectionNormal:normal,sectionOffsetMm:kind==DrawingViewKind.Section?Number(SectionOffset):0,
-                detailCenter:kind==DrawingViewKind.Detail?new(Number(DetailX),Number(DetailY)):null,
-                detailRadius:kind==DrawingViewKind.Detail?Number(DetailRadius):0,
-                hatching:kind==DrawingViewKind.Section?ReadHatching():null));
+                parentView:parent,sectionNormal:normal,sectionOffsetMm:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?Number(SectionOffset):0,
+                detailCenter:kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?new(Number(DetailX),Number(DetailY)):null,
+                detailRadius:kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Number(DetailRadius):0,
+                hatching:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?ReadHatching():null));
         }
+        catch(Exception error){Status.Text=error.Message;}
+    }
+    // Overall sizes and hole diameters of the selected view, added as ordinary dimensions.
+    private async void AutoDimension(object sender,RoutedEventArgs e)
+    {
+        try{if(Sheet is {} sheet&&View is {} view)await ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,view.Id));}
         catch(Exception error){Status.Text=error.Message;}
     }
     private async void EditView(object sender,RoutedEventArgs e)

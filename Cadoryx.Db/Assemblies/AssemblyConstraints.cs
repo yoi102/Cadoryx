@@ -3,7 +3,7 @@ using Cadoryx.Db.History;
 namespace Cadoryx.Db.Assemblies;
 
 public enum AssemblyConstraintKind { Fixed=0, Coincident=1, Distance=2, ParallelAxes=3, Coaxial=4,
-    AngleAxes=5, PlanarMate=6 }
+    AngleAxes=5, PlanarMate=6, Tangent=7 }
 public enum AssemblyConstraintStatus { Disabled=0, Satisfied=1, Unsatisfied=2, MissingInstance=3,
     DefinitionChanged=4, TopologyStale=5, TopologyAnchorUnsupported=6 }
 
@@ -43,11 +43,11 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
         else if(SecondaryPath is null||SecondaryDefinitionId is not {} secondary||
                 SecondaryPath.DocumentId!=document||SecondaryPath.Slots.IsEmpty||SecondaryPath.Slots.Length>128||
                 PrimaryPath.Equals(SecondaryPath)||
-                FixedWorld is not null||Kind!=AssemblyConstraintKind.Distance&&TargetDistanceMm!=0)
+                FixedWorld is not null||Kind is not (AssemblyConstraintKind.Distance or AssemblyConstraintKind.Tangent)&&TargetDistanceMm!=0)
             throw new CadValidationException("Pair constraint requires two distinct instance paths.");
         else CadGuard.Id(secondary);
         if(Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
-            AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate)
+            AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate or AssemblyConstraintKind.Tangent)
         {
             if(PrimaryLocalAxis.Length<1e-10||SecondaryLocalAxis.Length<1e-10||
                Math.Abs(PrimaryLocalAxis.Length-1)>1e-8||Math.Abs(SecondaryLocalAxis.Length-1)>1e-8)
@@ -72,7 +72,11 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
              SecondaryDatum is {} planeB&&planeB.Geometry!=AssemblyDatumGeometry.PlaneFace)||
            Kind==AssemblyConstraintKind.Coaxial&&
             (PrimaryDatum is {} axialA&&axialA.Geometry==AssemblyDatumGeometry.PlaneFace||
-             SecondaryDatum is {} axialB&&axialB.Geometry==AssemblyDatumGeometry.PlaneFace))
+             SecondaryDatum is {} axialB&&axialB.Geometry==AssemblyDatumGeometry.PlaneFace)||
+           Kind==AssemblyConstraintKind.Tangent&&
+            (PrimaryDatum is {} tangentPlane&&tangentPlane.Geometry!=AssemblyDatumGeometry.PlaneFace||
+             SecondaryDatum is {} tangentCylinder&&tangentCylinder.Geometry!=AssemblyDatumGeometry.CylinderFace||
+             TargetDistanceMm<=0))
             throw new CadValidationException("The selected analytic datum kind does not match the relation.");
         foreach(var datum in new[]{PrimaryDatum,SecondaryDatum}.OfType<AssemblyDatumReference>())datum.Validate(document);
         if(PrimaryDatum is {} first&&(!first.Path.Equals(PrimaryPath)||first.DefinitionId!=PrimaryDefinitionId||
@@ -123,6 +127,18 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             return new(AssemblyConstraintStatus.TopologyAnchorUnsupported,0,"Topology provenance is recorded but geometric mate solving is not available.");
         if(Kind==AssemblyConstraintKind.Fixed)
             return new(AssemblyConstraintStatus.Satisfied,0,"Fixed world pose is unchanged.");
+        if(Kind==AssemblyConstraintKind.Tangent)
+        {
+            // A plane (primary: a point and its outward normal) touching a cylinder (secondary: a point on its axis, the
+            // axis and the radius in TargetDistanceMm): the axis lies parallel to the plane, one radius out along the normal.
+            var normal=a.WorldTransform.Rotation.Rotate(PrimaryLocalAxis);
+            var axis=b!.WorldTransform.Rotation.Rotate(SecondaryLocalAxis);
+            var tilt=Math.Asin(Math.Min(1,Math.Abs(normal.Dot(axis))));
+            var gap=Math.Abs((b.WorldTransform.Apply(SecondaryLocalPoint)-a.WorldTransform.Apply(PrimaryLocalPoint)).Dot(normal)-TargetDistanceMm);
+            return tilt<=1e-7&&gap<=1e-7
+                ?new(AssemblyConstraintStatus.Satisfied,gap,"The cylinder touches the plane.",tilt)
+                :new(AssemblyConstraintStatus.Unsatisfied,gap,"The cylinder is tilted to the plane or not one radius away.",tilt);
+        }
         if(Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
             AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate)
         {

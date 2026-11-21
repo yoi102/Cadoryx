@@ -172,7 +172,8 @@ public sealed record PackRecipe(
     [property: Key(18)] PackRevolveAxis? RevolveAxis=null,[property:Key(19)] PackHolePattern? HolePattern=null,
     [property:Key(20)] PackExtrusionPattern? ExtrusionPattern=null,
     [property:Key(21)] PackSplineKnots? SplineKnots=null,[property:Key(22)] PackSplineKnots?[]? SplineHoleKnots=null,
-    [property:Key(23)] PackContourLocal? ContourLocal=null,[property:Key(24)] PackFaceEdit? FaceEdit=null);
+    [property:Key(23)] PackContourLocal? ContourLocal=null,[property:Key(24)] PackFaceEdit? FaceEdit=null,
+    [property:Key(25)] PackSketchPathReference? PathSource=null);
 
 [MessagePackObject]
 public sealed record PackExtrusionPattern([property:Key(0)] Guid Seed,[property:Key(1)] PackRepetition Layout,

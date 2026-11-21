@@ -2229,7 +2229,7 @@
   <data name="RotationAngleDegrees" xml:space="preserve">
     <value>回転 (°)</value>
   </data>
-  <data name="RotationAxis" xml:space="preserve">
+  <data name="BodyRotationAxis" xml:space="preserve">
     <value>回転軸</value>
   </data>
   <data name="KeepOriginalCopy" xml:space="preserve">
@@ -3845,5 +3845,68 @@
   </data>
   <data name="RegenerateMcpToken" xml:space="preserve">
     <value>アクセストークンを再生成</value>
+  </data>
+  <data name="DimensionLineHint" xml:space="preserve">
+    <value>空白をクリックすると長さ、別の直線をクリックすると角度を寸法します。</value>
+  </data>
+  <data name="GridNeedsFrame" xml:space="preserve">
+    <value>グリッドパターンは原点と回転の入力を使います。基準をクリアしてから作成してください。</value>
+  </data>
+  <data name="SplitPlaneMisses" xml:space="preserve">
+    <value>この平面はボディを切断しません。片側が空になります。</value>
+  </data>
+  <data name="CurvePattern" xml:space="preserve">
+    <value>曲線駆動パターン</value>
+  </data>
+  <data name="Rib" xml:space="preserve">
+    <value>リブ</value>
+  </data>
+  <data name="PathSketchInPart" xml:space="preserve">
+    <value>同じ部品のスケッチを選んでください。</value>
+  </data>
+  <data name="CopyCount" xml:space="preserve">
+    <value>個数</value>
+  </data>
+  <data name="AlignToCurve" xml:space="preserve">
+    <value>コピーを曲線に沿って回転</value>
+  </data>
+  <data name="FuseCopies" xml:space="preserve">
+    <value>コピーを1つのソリッドに結合</value>
+  </data>
+  <data name="FlipRibSide" xml:space="preserve">
+    <value>線の反対側を埋める</value>
+  </data>
+  <data name="ChoosePathSketch" xml:space="preserve">
+    <value>この部品のスケッチに曲線を描いてから選んでください。</value>
+  </data>
+  <data name="DraftFeature" xml:space="preserve">
+    <value>抜き勾配</value>
+  </data>
+  <data name="DrawingRoughnessRa" xml:space="preserve">
+    <value>粗さ Ra (µm)</value>
+  </data>
+  <data name="DrawingMaterialRemoval" xml:space="preserve">
+    <value>除去加工を要する</value>
+  </data>
+  <data name="DrawingSurfaceFinishSymbol" xml:space="preserve">
+    <value>表面性状記号</value>
+  </data>
+  <data name="DrawingViewBrokenOut" xml:space="preserve">
+    <value>部分断面図</value>
+  </data>
+  <data name="AutoDimension" xml:space="preserve">
+    <value>自動寸法</value>
+  </data>
+  <data name="SketchInViewport" xml:space="preserve">
+    <value>ビューポートでスケッチ（作業平面上）</value>
+  </data>
+  <data name="ViewportSketchHint" xml:space="preserve">
+    <value>作業平面上の点をクリックします。最初の点をクリックすると閉じます。Enter かダブルクリックで確定、Esc で取消。</value>
+  </data>
+  <data name="ViewportSketchTooShort" xml:space="preserve">
+    <value>線を描くには2点以上クリックしてください。</value>
+  </data>
+  <data name="ViewportSketchDone" xml:space="preserve">
+    <value>スケッチを追加しました。スケッチエディターで拘束と寸法を追加できます。</value>
   </data>
 </root>

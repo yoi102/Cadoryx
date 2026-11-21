@@ -20,7 +20,7 @@ public sealed partial class OcctGeometryKernel
         string stl=Path.Combine(directory,"."+Guid.NewGuid().ToString("N")+".stl");string temp=full+".tmp";
         try
         {
-            ExportStl(snapshot,assets,stl,options with{BinaryStl=true},token);
+            var tessellated=ExportStl(snapshot,assets,stl,options with{BinaryStl=true},token);
             var (vertices,triangles)=ReadBinaryStl(stl);
             token.ThrowIfCancellationRequested();
             bool obj=Path.GetExtension(full).Equals(".obj",StringComparison.OrdinalIgnoreCase);
@@ -28,6 +28,8 @@ public sealed partial class OcctGeometryKernel
             File.Move(temp,full,true);
             var diagnostics=ImmutableArray.Create(new CadDiagnostic(obj?"EXPORT.OBJ_SEMANTICS":"EXPORT.3MF_SEMANTICS",
                 (obj?"OBJ":"3MF")+" contains the triangulated surface in millimetres (the STL tessellation settings); it has no assembly names, colours, constraints or feature history."));
+            // The tessellation's own warnings (threads and expressions that a mesh cannot keep, say) apply to this file too.
+            diagnostics=diagnostics.AddRange(tessellated.Diagnostics.Where(d=>!d.Code.StartsWith("EXPORT.STL",StringComparison.Ordinal)));
             return new(full,obj?"OBJ":"3MF",diagnostics);
         }
         finally{if(File.Exists(stl))File.Delete(stl);if(File.Exists(temp))File.Delete(temp);}

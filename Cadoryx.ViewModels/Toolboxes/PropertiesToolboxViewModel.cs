@@ -101,15 +101,17 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         Properties.Add(new(Strings.BoundsMaximum,body.Geometry.Bounds.Max.ToString()));
         Properties.Add(new(Strings.Layer,snapshot.Layers[body.LayerId].Name));
         Properties.Add(new(Strings.InstancePath,target.Path.ToString()));
-        _=AddMassPropertiesAsync(target,body,snapshot);
+        _=AddMassPropertiesAsync(target,body,snapshot,++massRefresh);
     }
+    private int massRefresh;
     // Centre of mass and inertia come from the kernel; they are added when ready unless the selection changed meanwhile.
-    private async Task AddMassPropertiesAsync(SelectionTarget selected,CadBody body,DocumentSnapshot snapshot)
+    private async Task AddMassPropertiesAsync(SelectionTarget selected,CadBody body,DocumentSnapshot snapshot,int refresh)
     {
         if(document is not {} doc||body.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound))return;
         try
         {
-            if(await doc.MeasureMassAsync(body) is not {} mass||!Equals(target,selected))return;
+            // Only the latest refresh adds its rows: an earlier one for the same body (before a material change, say) is dropped.
+            if(await doc.MeasureMassAsync(body) is not {} mass||!Equals(target,selected)||refresh!=massRefresh)return;
             var factor=DocumentSettings.MillimetersPerUnit(snapshot.Settings.DisplayUnit);string decimals="F"+snapshot.Settings.DecimalPlaces;
             var unit=snapshot.Settings.DisplayUnit switch{LengthUnit.Centimeter=>"cm",LengthUnit.Meter=>"m",LengthUnit.Inch=>"in",_=>"mm"};
             string R(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
@@ -119,7 +121,8 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
             {
                 double k=m.DensityKgPerMm3;
                 Properties.Add(new(R("PrincipalMomentsLabel","Inertia about centre (kg·mm²)"),
-                    $"Ixx {(mass.Ixx*k):G6}, Iyy {(mass.Iyy*k):G6}, Izz {(mass.Izz*k):G6}; Ixy {(mass.Ixy*k):G6}, Ixz {(mass.Ixz*k):G6}, Iyz {(mass.Iyz*k):G6}"));
+                    // The products of inertia Pxy = ∫xy dm are shown as such: the tensor stores them negated.
+                    $"Ixx {(mass.Ixx*k):G6}, Iyy {(mass.Iyy*k):G6}, Izz {(mass.Izz*k):G6}; Pxy {(-mass.Ixy*k):G6}, Pxz {(-mass.Ixz*k):G6}, Pyz {(-mass.Iyz*k):G6}"));
             }
             else Properties.Add(new(R("PrincipalMomentsLabel","Inertia about centre (kg·mm²)"),R("InertiaNeedsMaterial","Assign a material to compute the inertia.")));
         }

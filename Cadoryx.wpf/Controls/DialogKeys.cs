@@ -40,7 +40,9 @@ public static class DialogKeys
         var live=new LivePreview(window,LivePreview.DefaultDelay);
         // Only the user's own input arms the live preview, so a failed preview is not retried in a loop.
         window.PreviewKeyUp+=(_,e)=>{if(e.Key is not (Key.Enter or Key.Escape or Key.Tab))live.Arm();};
-        window.PreviewMouseUp+=(_,_)=>live.Arm();
+        // Clicking a button (Preview, Confirm, Cancel) is a command, not a changed value.
+        window.PreviewMouseUp+=(_,e)=>{if(Ancestor<Button>(e.OriginalSource as DependencyObject) is null)live.Arm();};
+        window.Closed+=(_,_)=>live.Stop();
         window.AddHandler(Selector.SelectionChangedEvent,new RoutedEventHandler((_,_)=>{if(window.IsKeyboardFocusWithin)live.Arm();}),true);
     }
 
@@ -55,7 +57,7 @@ public static class DialogKeys
         private readonly FrameworkElement root;
         private readonly DispatcherTimer timer;
         private System.ComponentModel.INotifyPropertyChanged? source;
-        private bool armed;
+        private bool armed,stopped;
         internal int Runs {get;private set;}
 
         internal LivePreview(FrameworkElement root,TimeSpan delay)
@@ -66,10 +68,18 @@ public static class DialogKeys
             root.DataContextChanged+=(_,_)=>Attach();
             Attach();
         }
-        internal void Arm()=>armed=true;
+        internal void Arm(){if(!stopped)armed=true;}
+        /// <summary>Detaches from the view model and stops the timer, when the window closes.</summary>
+        internal void Stop()
+        {
+            stopped=true;armed=false;timer.Stop();
+            if(source is not null)source.PropertyChanged-=OnChanged;
+            source=null;
+        }
         private void Attach()
         {
             if(source is not null)source.PropertyChanged-=OnChanged;
+            if(stopped){source=null;return;}
             source=root.DataContext as System.ComponentModel.INotifyPropertyChanged;
             if(source is not null)source.PropertyChanged+=OnChanged;
         }
@@ -81,7 +91,7 @@ public static class DialogKeys
         internal void Fire()
         {
             timer.Stop();
-            if(!armed)return;
+            if(!armed||stopped)return;
             armed=false;
             var buttons=Descendants(root).OfType<ButtonBase>().Where(b=>Shown(b)).ToArray();
             if(buttons.Any(b=>GetEnterAction(b)==DialogEnterAction.Confirm&&b.IsEnabled))return;

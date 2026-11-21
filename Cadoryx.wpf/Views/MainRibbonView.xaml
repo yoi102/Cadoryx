@@ -469,7 +469,7 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.Sketch}}">
                             <UniformGrid Rows="2"
-                                         Columns="2">
+                                         Columns="3">
                                 <Button  Command="{Binding NewSketchCommand}"
                                          ToolTip="{I18N {x:Static r:LangKeys.NewSketch}}">
                                     <md:PackIcon Kind="VectorSquarePlus"
@@ -479,6 +479,12 @@
                                 <Button  Command="{Binding SketchOnFaceCommand}"
                                          ToolTip="{I18N {x:Static r:LangKeys.SketchOnFace}}">
                                     <md:PackIcon Kind="VectorSquareEdit"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding ActiveDocument.StartViewportSketchCommand}"
+                                         ToolTip="{I18N {x:Static r:LangKeys.SketchInViewport}}">
+                                    <md:PackIcon Kind="DrawPen"
                                                  Width="20"
                                                  Height="20" />
                                 </Button>

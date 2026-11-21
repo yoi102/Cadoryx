@@ -191,3 +191,17 @@ public sealed record DrawingWeldSymbol(Guid Id,Guid ViewId,DrawingTopologyRefere
         if(!double.IsFinite(LegMm)||LegMm is <= 0 or > 1000)throw new CadValidationException("Invalid weld symbol leg.");
     }
 }
+
+/// <summary>
+/// ISO 1302 surface texture symbol on a face in a view: a leader to the face, the check mark (closed by a bar when
+/// material must be removed) and the roughness Ra in micrometres written over its long leg.
+/// </summary>
+public sealed record DrawingSurfaceFinishSymbol(Guid Id,Guid ViewId,DrawingTopologyReference Source,Point2d PositionMm,double RaUm,bool MaterialRemoval,string? StaleReason=null)
+{
+    public string RaText=>FormattableString.Invariant($"Ra {RaUm:0.###}");
+    public void Validate(DocumentId document)
+    {
+        DrawingAnnotationGuard.Common(Id,ViewId,PositionMm,StaleReason);Source.Validate(document);
+        if(!double.IsFinite(RaUm)||RaUm is <= 0 or > 1000)throw new CadValidationException("The roughness Ra must be between 0 and 1000 µm.");
+    }
+}

@@ -44,6 +44,12 @@ public sealed class ExplodedViewTests
             // A single component has nothing to explode from.
             var empty=CadScene.FromDocument(DocumentSnapshot.Create("Empty"));
             Assert.Same(empty,CadDocumentViewModel.Explode(empty,1));
+            // A component without finite bounds stays put and does not turn the others' offsets into NaN.
+            var odd=assembled.Items[0] with{Path=new OccurrencePath(session.Snapshot.Id,[ComponentSlotId.New()]),
+                Geometry=assembled.Items[0].Geometry with{Bounds=new(new(double.NaN,0,0),Vector3d.Zero)}};
+            var mixed=CadDocumentViewModel.Explode(assembled with{Items=assembled.Items.Add(odd)},1);
+            Assert.All(mixed.Items,i=>Assert.True(double.IsFinite(i.WorldTransform.Translation.X)));
+            Assert.Equal(20,Gap(mixed),9);Assert.Equal(odd.WorldTransform,mixed.Items[2].WorldTransform);
         }
         finally{vm.Detach();}
     }

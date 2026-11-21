@@ -79,6 +79,8 @@ internal static class AssemblyCycleSolver
                     else values.Add(Math.Acos(Math.Clamp(u.Dot(v),-1,1))-c.TargetAngleRad);
                     continue;
                 }
+                if(c.Kind==AssemblyConstraintKind.Tangent)
+                {values.Add(u.Dot(v));values.Add(delta.Dot(u)-c.TargetDistanceMm);continue;}
                 if(c.Kind==AssemblyConstraintKind.PlanarMate)
                 {Add(values,u+v);values.Add(delta.Dot(u));continue;}
                 Add(values,u.Cross(v));
@@ -194,7 +196,7 @@ internal static class AssemblyCycleSolver
                 AssemblyConstraintKind.Fixed=>0,AssemblyConstraintKind.Coincident=>3,
                 AssemblyConstraintKind.Distance=>1,
                 AssemblyConstraintKind.AngleAxes=>c.TargetAngleRad<1e-8||c.TargetAngleRad>Math.PI-1e-8?3:1,
-                AssemblyConstraintKind.Coaxial=>6,AssemblyConstraintKind.PlanarMate=>4,_=>3
+                AssemblyConstraintKind.Coaxial=>6,AssemblyConstraintKind.PlanarMate=>4,AssemblyConstraintKind.Tangent=>2,_=>3
             };
             if(count>0)yield return(c.Id,c.PrimaryPath,start,count);
             start+=count;

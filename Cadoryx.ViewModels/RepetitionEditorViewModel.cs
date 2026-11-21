@@ -128,7 +128,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(SelectedSource) or nameof(SelectedDatum) or nameof(Kind) or nameof(Output) or nameof(StylePolicy) or nameof(ObjectName) or nameof(Count) or nameof(Step) or nameof(IncludeSource) or nameof(FullCircle) or nameof(ReplayHole) or nameof(ReplayExtrusion)
+        if(e.PropertyName is nameof(SelectedSource) or nameof(SelectedDatum) or nameof(Kind) or nameof(Output) or nameof(StylePolicy) or nameof(ObjectName) or nameof(Count) or nameof(Step) or nameof(IncludeSource) or nameof(FullCircle) or nameof(ReplayHole) or nameof(ReplayExtrusion) or nameof(SecondCount) or nameof(SecondStep)
             or nameof(OriginX) or nameof(OriginY) or nameof(OriginZ) or nameof(RotationX) or nameof(RotationY) or nameof(RotationZ))
         {if(!loading)Invalidate();Notify();}
         else if(e.PropertyName is nameof(IsWorking) or nameof(IsStale))Notify();
@@ -177,6 +177,9 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         {
             // A grid: the row, then a second linear repetition of the row at right angles in the same frame.
             if(SecondCount>256||Math.Abs(SecondStep)<1e-7)throw new CadValidationException(Strings.RepetitionCount);
+            // The second direction is fixed in the frame; on a datum the rows would follow it and the columns would not.
+            if(recipe.Datum is not null)throw new CadValidationException(Strings.ResourceManager.GetString("GridNeedsFrame",Strings.Culture)??
+                "A grid uses the origin and rotation inputs; clear the datum to make one.");
             var name=ObjectName.Trim();var columns=new RigidTransform3d(frame.Translation,frame.Rotation*Quaterniond.FromAxisAngle(new(0,0,1),Math.PI/2));
             int rows=SecondCount;double spacing=SecondStep;
             return new ChainedCommand(new AddRepetitionCommand(source!.Id,recipe,name),(before,after)=>

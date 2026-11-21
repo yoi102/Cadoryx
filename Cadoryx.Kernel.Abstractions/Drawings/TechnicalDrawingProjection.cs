@@ -25,3 +25,14 @@ public interface ITechnicalDrawingKernel
 /// <summary>Owned independent native computation. Must never call the invoking
 /// kernel's serial queue; cancellation must stop the owned native operation.</summary>
 public interface INativeDrawingExecutor:ITechnicalDrawingKernel{}
+
+/// <summary>
+/// Broken-out section: a projection along <paramref name="direction"/> with the material inside the circle
+/// (<paramref name="center"/>, <paramref name="radius"/>, in the projected plane) removed on the viewer's side of the plane
+/// at <paramref name="depthMm"/> along the direction, and the cut face hatched.
+/// </summary>
+public interface IBrokenOutDrawingKernel
+{
+    Task<DrawingProjectionResult> ProjectBrokenOutAsync(IReadOnlyList<GeometryInstance> instances,Vector3d direction,double depthMm,
+        Point2d center,double radius,IAssetStore assets,CancellationToken token=default,IReadOnlyList<SectionHatchPattern>? sectionHatchPatterns=null);
+}

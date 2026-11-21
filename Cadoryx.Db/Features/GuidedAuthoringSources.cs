@@ -67,6 +67,8 @@ public static class GuidedAuthoringSources
     public static IEnumerable<SketchId> Sketches(GeometryRecipe recipe)=>recipe switch
     {
         SweepRecipe r=>new[]{r.Section.Source?.SketchId,r.Path.Source?.Sketch}.OfType<SketchId>(),
+        CurvePatternRecipe r=>new[]{r.Path.Source?.Sketch}.OfType<SketchId>(),
+        RibRecipe r=>new[]{r.Path.Source?.Sketch}.OfType<SketchId>(),
         LoftRecipe r=>r.Channels.SelectMany(c=>c.Sources).OfType<SketchProfileReference>().Select(s=>s.SketchId),
         _=>[]
     };

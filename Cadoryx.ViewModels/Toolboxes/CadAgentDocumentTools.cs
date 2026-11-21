@@ -432,7 +432,7 @@ internal static class CadAgentDocumentTools
                 }
                 var kindName = RequiredString(args, "kind");
                 if (!Enum.TryParse<DrawingViewKind>(kindName, false, out var kind) ||
-                    kind == DrawingViewKind.Section)
+                    kind is not (DrawingViewKind.Front or DrawingViewKind.Top or DrawingViewKind.Right or DrawingViewKind.Isometric))
                     throw new ArgumentException("Drawing view kind must be Front, Top, Right or Isometric.");
                 var viewId = Guid.NewGuid();
                 createdId = viewId;

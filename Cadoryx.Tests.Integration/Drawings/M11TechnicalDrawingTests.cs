@@ -126,7 +126,8 @@ public sealed class M11TechnicalDrawingTests
         await using var session=new CadDocumentSession(DocumentSnapshot.Create("Views"),assets,kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,20,30,RigidTransform3d.Identity),"Box"));
         var sheet=TechnicalDrawingSheet.A4Landscape("Views");await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));
-        foreach(var kind in Enum.GetValues<DrawingViewKind>().Where(kind=>kind!=DrawingViewKind.Detail))
+        // Auxiliary and broken-out views need their own direction and circle; DrawingAuxiliaryViewTests covers them.
+        foreach(var kind in new[]{DrawingViewKind.Front,DrawingViewKind.Top,DrawingViewKind.Right,DrawingViewKind.Isometric,DrawingViewKind.Section})
             await session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),kind.ToString(),
                 kind,new(55+20*(int)kind,70),.5,sectionNormal:kind==DrawingViewKind.Section?Vector3d.UnitZ:null,
                 sectionOffsetMm:kind==DrawingViewKind.Section?15:0));

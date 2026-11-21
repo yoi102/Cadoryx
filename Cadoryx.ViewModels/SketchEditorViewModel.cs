@@ -128,7 +128,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         originX=sketch.Plane.Translation.X;originY=sketch.Plane.Translation.Y;originZ=sketch.Plane.Translation.Z;
         newPartName=baseline.Snapshot.Definitions.ContainsKey(sketch.PartId)?null:Cadoryx.Lang.Strings.Strings.Part;
         document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
-        SelectedEntities.CollectionChanged+=(_,_)=>{UpdateCoordinates();OnPropertyChanged(nameof(CornerSelectionSummary));DrawingChanged?.Invoke(this,EventArgs.Empty);};Refresh();
+        SelectedEntities.CollectionChanged+=(_,_)=>{UpdateCoordinates();OnPropertyChanged(nameof(CornerSelectionSummary));DrawingChanged?.Invoke(this,EventArgs.Empty);};Refresh();ScheduleLiveSolve();
     }
     partial void OnIsWorkingChanged(bool value)=>NotifyState();
     partial void OnIsStaleChanged(bool value)=>NotifyState();
@@ -324,8 +324,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             {"Document"=>document.WorkPlaneSettings.Rotation,"XY"=>Quaterniond.Identity,"XZ"=>Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2),"YZ"=>Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2),_=>Sketch.Plane.Rotation}):Sketch.Plane};
         next.Validate();if(next!=Sketch)Draft.Change(_=>next);
     }
-    [RelayCommand] private void Undo(){if(!CanEdit)return;Draft.Undo();RestoreMetadata();Invalidate();Refresh();}
-    [RelayCommand] private void Redo(){if(!CanEdit)return;Draft.Redo();RestoreMetadata();Invalidate();Refresh();}
+    [RelayCommand] private void Undo(){if(!CanEdit)return;Draft.Undo();RestoreMetadata();Invalidate();Refresh();ScheduleLiveSolve();}
+    [RelayCommand] private void Redo(){if(!CanEdit)return;Draft.Redo();RestoreMetadata();Invalidate();Refresh();ScheduleLiveSolve();}
     private void RestoreMetadata(){Name=Sketch.Name;OriginX=Sketch.Plane.Translation.X;OriginY=Sketch.Plane.Translation.Y;OriginZ=Sketch.Plane.Translation.Z;
         if(CanChangePlane)Plane=Sketch.Plane.Rotation==document.WorkPlaneSettings.Rotation?"Document":
             Sketch.Plane.Rotation==Quaterniond.Identity?"XY":Sketch.Plane.Rotation==Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2)?"XZ":

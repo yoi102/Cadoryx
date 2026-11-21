@@ -130,6 +130,18 @@ internal static class DrawingAnnotationLayout
             if(weld.AllAround)Circle(knee.X,knee.Y,1.5);
             if(weld.StaleReason is not null)labels.Add(new(new(knee.X,knee.Y+4),"[STALE]",2));
         }
+        foreach(var finish in sheet.SurfaceFinishSymbols)
+        {
+            // ISO 1302: a leader to the face, a short leg down to the point and a long leg up at 60 degrees; a bar closes the
+            // triangle when material must be removed. Ra is written above the long leg.
+            var tip=finish.PositionMm;double h=3.5;
+            Leader(finish.ViewId,finish.Source,tip);
+            Line(tip.X-h*.58,tip.Y-h,tip.X,tip.Y);Line(tip.X,tip.Y,tip.X+h*1.15,tip.Y-2*h);
+            if(finish.MaterialRemoval)Line(tip.X-h*.58,tip.Y-h,tip.X+h*.58,tip.Y-h);
+            Line(tip.X+h*1.15,tip.Y-2*h,tip.X+h*1.15+8,tip.Y-2*h);
+            labels.Add(new(new(tip.X+h*1.15+.5,tip.Y-2*h-.8),finish.RaText,2.5));
+            if(finish.StaleReason is not null)labels.Add(new(new(tip.X,tip.Y+4),"[STALE]",2));
+        }
         if(sheet.PartsTablePositionMm is {} table)
         {
             string Caption(string en,string zh,string ja)=>sheet.Template?.Language switch

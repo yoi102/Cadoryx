@@ -359,8 +359,11 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if(ActiveDocument is not {} doc||doc.IsReadOnly)return;
         if(await doc.PickSketchFaceAsync() is not {} id||doc.IsDetached||!doc.Session.Snapshot.Datums.Planes.TryGetValue(id,out var datum))return;
+        var withDatum=doc.Session.Snapshot.StateId;
         var sketch=Cadoryx.Db.Sketches.CadSketch.Create(datum.PartId,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),datum.Frame);
         await RunAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id);await sketchEditor.ShowAsync(editor);});
+        // Cancelling the sketch also takes back the face plane made for it, as if the command never ran.
+        if(!doc.IsDetached&&doc.Session.Snapshot.StateId==withDatum&&doc.Session.CanUndo)await RunAsync(()=>doc.Session.UndoAsync());
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditParametersAsync()
     {

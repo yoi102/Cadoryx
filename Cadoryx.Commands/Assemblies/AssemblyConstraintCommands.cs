@@ -50,10 +50,10 @@ public static class AssemblyConstraintCommands
            !secondary.IsCurrent(document,secondary.Path,b.DefinitionId))
             throw new CadValidationException("A picked BRep datum is stale; reselect it.");
         bool axis=kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
-            AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate;
+            AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate or AssemblyConstraintKind.Tangent;
         var relation=new AssemblyConstraint(id,name,kind,primary.Path,a.DefinitionId,
             secondary.Path,b.DefinitionId,primary.LocalPoint,secondary.LocalPoint,
-            TargetDistanceMm:kind==AssemblyConstraintKind.Distance?target:0,SchemaVersion:2,
+            TargetDistanceMm:kind switch{AssemblyConstraintKind.Distance=>target,AssemblyConstraintKind.Tangent=>secondary.RadiusMm,_=>0},SchemaVersion:2,
             PrimaryLocalAxis:axis?primary.LocalAxis:Vector3d.Zero,
             SecondaryLocalAxis:axis?secondary.LocalAxis:Vector3d.Zero,
             TargetAngleRad:kind==AssemblyConstraintKind.AngleAxes?target:0,
@@ -84,12 +84,13 @@ public static class AssemblyConstraintCommands
            original.SecondaryDefinitionId!=secondary.DefinitionId)
             throw new CadValidationException("Reselection must keep both exact instance identities.");
         bool axis=original.Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
-            AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate;
+            AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate or AssemblyConstraintKind.Tangent;
         var updated=original with{SchemaVersion=2,PrimaryTopology=null,SecondaryTopology=null,
             PrimaryDatum=primary,SecondaryDatum=secondary,
             PrimaryLocalPoint=primary.LocalPoint,SecondaryLocalPoint=secondary.LocalPoint,
             PrimaryLocalAxis=axis?primary.LocalAxis:Vector3d.Zero,
-            SecondaryLocalAxis=axis?secondary.LocalAxis:Vector3d.Zero};
+            SecondaryLocalAxis=axis?secondary.LocalAxis:Vector3d.Zero,
+            TargetDistanceMm=original.Kind==AssemblyConstraintKind.Tangent?secondary.RadiusMm:original.TargetDistanceMm};
         updated.Validate(document.Id);
         return document with{AssemblyConstraints=document.AssemblyConstraints.SetItem(id,updated)};
     }),[primary,secondary]);
@@ -233,7 +234,21 @@ public static class AssemblyConstraintCommands
         var anchorA=a.WorldTransform.Apply(relation.PrimaryLocalPoint);
         var anchorB=b.WorldTransform.Apply(relation.SecondaryLocalPoint);
         RigidTransform3d nextWorld;
-        if(relation.Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
+        if(relation.Kind==AssemblyConstraintKind.Tangent)
+        {
+            // Turn the cylinder the least amount that lays its axis parallel to the plane, then slide it along the
+            // normal until its axis is one radius out: the line of contact stays free to slide on the plane.
+            var normal=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);
+            var axis=b.WorldTransform.Rotation.Rotate(relation.SecondaryLocalAxis);
+            var flat=axis-normal*axis.Dot(normal);
+            if(flat.Length<1e-9)flat=Math.Abs(normal.X)<.9?new Vector3d(1,0,0).Cross(normal):new Vector3d(0,1,0).Cross(normal);
+            var rotation=Align(axis,flat.Normalized())*b.WorldTransform.Rotation;
+            var translation=anchorB-rotation.Rotate(relation.SecondaryLocalPoint);
+            var moved=translation+rotation.Rotate(relation.SecondaryLocalPoint);
+            translation+=normal*(relation.TargetDistanceMm-(moved-anchorA).Dot(normal));
+            nextWorld=new(translation,rotation);
+        }
+        else if(relation.Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
             AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate)
         {
             var directionA=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);

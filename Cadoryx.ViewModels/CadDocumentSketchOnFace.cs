@@ -38,8 +38,10 @@ public partial class CadDocumentViewModel
     /// <summary>The viewport's exact pick of a face: makes the face datum plane and completes <see cref="PickSketchFaceAsync"/>.</summary>
     public async Task ReceiveSketchFacePickAsync(OccurrencePath path,BodyId body,int index,string fingerprint)
     {
-        if(sketchFacePick is not {} pending||IsDetached)return;
-        sketchFacePick=null;SketchFacePickRequested?.Invoke(this,null);
+        if(sketchFacePick is not {} pending)return;
+        sketchFacePick=null;
+        if(IsDetached){pending.TrySetResult(null);return;}
+        SketchFacePickRequested?.Invoke(this,null);
         try{pending.TrySetResult(await CreateFaceDatumAsync(path,body,index,fingerprint));}
         catch(Exception ex){Report(ex);pending.TrySetResult(null);}
     }

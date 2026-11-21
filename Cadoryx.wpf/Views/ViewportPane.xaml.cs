@@ -93,6 +93,7 @@ public partial class ViewportPane
         vm.AssemblyConstraints.DatumPickRequested+=OnDatumPickRequested;
         vm.DrawingDatumPickRequested+=OnDatumPickRequested;
         vm.SketchFacePickRequested+=OnDatumPickRequested;
+        vm.BodyFeatureEditRequested+=OnBodyFeatureEditRequested;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
         HostPanel.Children.Add(host);
     }
@@ -161,6 +162,7 @@ public partial class ViewportPane
             Retire(()=>vm.AssemblyConstraints.DatumPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.DrawingDatumPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.SketchFacePickRequested-=OnDatumPickRequested);
+            Retire(()=>vm.BodyFeatureEditRequested-=OnBodyFeatureEditRequested);
             Retire(()=>vm.Review.CaptureCamerasRequested-=OnCaptureCameras);
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
             Retire(()=>vm.SceneChanged-=OnScene);
@@ -389,19 +391,29 @@ public partial class ViewportPane
         ReviewMenu.PlacementTarget=HostPanel;ReviewMenu.Placement=PlacementMode.RelativePoint;
         ReviewMenu.HorizontalOffset=point.X;ReviewMenu.VerticalOffset=point.Y;ReviewMenu.IsOpen=true;
     }
+    private async Task FinishViewportSketchAsync()
+    {
+        if(document is not {} vm)return;
+        await vm.FinishViewportSketchAsync();Guard(()=>host?.Viewport?.SetMeasurementOverlay([]));
+        Guard(()=>host?.Viewport?.SetConstructionMode(false));
+    }
     // Double-clicking a body opens the feature that made it, as in other CAD applications.
     private void OnDoubleClicked(object? sender,Point point)
     {
+        if(document?.IsViewportSketching==true){_=FinishViewportSketchAsync();return;}
         if(document is not {} vm||vm.IsReadOnly||vm.IsClosingRequested||vm.EditingFeature is not null||vm.IsViewportConstructing||
            vm.Review.HasViewportReview||vm.SelectedBodyFeature is not {} feature)return;
         vm.EditFeature(feature);
     }
-    // Move/copy, scale or split the one selected body through a small numeric dialog.
+    private static IReadOnlyList<BodyEditSketch> PartSketches(Cadoryx.Db.DocumentSnapshot snapshot,Cadoryx.Db.DefinitionId part)=>
+        snapshot.Sketches.Values.Where(s=>s.PartId==part).Select(s=>new BodyEditSketch(s.Id,s.Name)).ToArray();
+    // Move/copy, scale, split, thicken, curve pattern or rib of the one selected body, through a small numeric dialog.
     private async void OnBodyEditClicked(object sender,RoutedEventArgs e)
     {
         if(sender is not MenuItem {Tag:string tag}||document is not {} vm||Window.GetWindow(this) is not {} owner)return;
         var bodies=vm.Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();if(bodies.Length!=1)return;
-        var request=BodyEditDialog.Show(owner,tag["BodyEdit:".Length..]);if(request is null)return;
+        var snapshot=vm.Session.Snapshot;if(!snapshot.Bodies.TryGetValue(bodies[0],out var selected))return;
+        var request=BodyEditDialog.Show(owner,tag["BodyEdit:".Length..],sketches:PartSketches(snapshot,selected.PartId));if(request is null)return;
         try
         {
             await vm.Session.ExecuteAsync(request switch
@@ -410,8 +422,44 @@ public partial class ViewportPane
                 ScaleBodyRequest scale=>Cadoryx.Commands.Features.BodyEditCommands.Scale(bodies[0],scale.Factor,scale.Center),
                 SplitBodyRequest split=>Cadoryx.Commands.Features.BodyEditCommands.Split(bodies[0],split.Plane),
                 ThickenBodyRequest thicken=>Cadoryx.Commands.Features.BodyEditCommands.Thicken(bodies[0],thicken.Thickness),
+                CurvePatternBodyRequest pattern=>Cadoryx.Commands.Features.BodyEditCommands.CurvePattern(bodies[0],pattern.Sketch,pattern.Count,pattern.AlignToCurve,pattern.Fuse),
+                RibBodyRequest rib=>Cadoryx.Commands.Features.BodyEditCommands.Rib(bodies[0],rib.Sketch,rib.Thickness,rib.Flip),
                 _=>throw new InvalidOperationException()
             });
+        }
+        catch(Exception ex){vm.Report(ex);}
+    }
+    // Editing a body feature reopens its dialog with its numbers and recomputes it (and what follows) in place.
+    private async void OnBodyFeatureEditRequested(object? sender,Cadoryx.Db.FeatureId id)
+    {
+        if(document is not {} vm||Window.GetWindow(this) is not {} owner)return;
+        var snapshot=vm.Session.Snapshot;if(!snapshot.Features.TryGetValue(id,out var feature))return;
+        var recipe=feature.Recipe;
+        string kind=recipe switch
+        {
+            Cadoryx.Db.Features.ScaleRecipe=>"Scale",Cadoryx.Db.Features.SplitRecipe=>"Split",Cadoryx.Db.Features.ThickenRecipe=>"Thicken",
+            Cadoryx.Db.Features.SideDraftRecipe=>"Draft",Cadoryx.Db.Features.ThinWallRecipe=>"ThinWall",
+            Cadoryx.Db.Features.CurvePatternRecipe=>"CurvePattern",Cadoryx.Db.Features.RibRecipe=>"Rib",_=>""
+        };
+        if(kind.Length==0)return;
+        var request=BodyEditDialog.Show(owner,kind,recipe,PartSketches(snapshot,feature.PartId));if(request is null)return;
+        try
+        {
+            var current=vm.Session.Snapshot;
+            Cadoryx.Db.Features.GeometryRecipe updated=(recipe,request) switch
+            {
+                (Cadoryx.Db.Features.ScaleRecipe s,ScaleBodyRequest r)=>s with{Factor=r.Factor,Center=r.Center},
+                (Cadoryx.Db.Features.SplitRecipe s,SplitBodyRequest r)=>s with{Plane=r.Plane},
+                (Cadoryx.Db.Features.ThickenRecipe s,ThickenBodyRequest r)=>s with{Thickness=r.Thickness},
+                (Cadoryx.Db.Features.SideDraftRecipe s,DraftBodyRequest r)=>s with{AngleRadians=r.AngleRadians},
+                (Cadoryx.Db.Features.ThinWallRecipe s,ThinWallBodyRequest r)=>s with{Thickness=r.Thickness},
+                (Cadoryx.Db.Features.CurvePatternRecipe s,CurvePatternBodyRequest r)=>s with{Count=r.Count,AlignToCurve=r.AlignToCurve,Fuse=r.Fuse,
+                    Path=Cadoryx.Commands.Features.BodyEditCommands.SketchPath(current,feature.PartId,r.Sketch,false,(s.Source.Bounds.Min+s.Source.Bounds.Max)*0.5)},
+                (Cadoryx.Db.Features.RibRecipe s,RibBodyRequest r)=>s with{Thickness=r.Thickness,Flip=r.Flip,
+                    Path=Cadoryx.Commands.Features.BodyEditCommands.SketchPath(current,feature.PartId,r.Sketch,true)},
+                _=>throw new InvalidOperationException()
+            };
+            await vm.Session.ExecuteAsync(Cadoryx.Commands.Features.BodyEditCommands.EditFeature(current,id,updated));
         }
         catch(Exception ex){vm.Report(ex);}
     }
@@ -667,6 +715,12 @@ public partial class ViewportPane
         try
         {
             bool hit=viewport.TryWorkplanePoint(sample.X,sample.Y,vm.GridSpacingMm,vm.SnapToGrid,vm.WorkPlaneSettings,out var point);
+            if(vm.IsViewportSketching)
+            {
+                // Lines drawn on the work plane show as an overlay until the sketch is kept or dropped.
+                if(!hit){vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable")??"Switch to a top or axonometric view.";return;}
+                viewport.SetMeasurementOverlay(vm.ViewportSketchPointer(point,sample.Click));return;
+            }
             if(!hit&&Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind))
             {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable")??"Switch to a top or axonometric view.";return;}
             if(!hit)point=vm.WorkPlaneSettings.Origin;
@@ -727,7 +781,8 @@ public partial class ViewportPane
     private void RefreshSolidHandles()
     {
         if(host?.Viewport is not {} viewport||document is not {} vm)return;
-        var item=vm.Review.HasViewportReview||vm.Review.SelectionLevel!=CadSelectionLevel.Entity?null:SolidHandleItem();
+        // No drag handles on an exploded view: its positions are for display, a drag there would move the real part wrongly.
+        var item=vm.Review.HasViewportReview||vm.ExplodeFactor>0||vm.Review.SelectionLevel!=CadSelectionLevel.Entity?null:SolidHandleItem();
         viewport.SetSolidHandles(item is null?null:vm.SolidHandleRecipe(),item?.WorldTransform??RigidTransform3d.Identity);
     }
     private void RefreshOccurrenceHandles()
@@ -737,7 +792,7 @@ public partial class ViewportPane
         OccurrencePath? path=null;
         var selected=vm.Selection.Occurrence;
         if(selected is not null&&!vm.IsReadOnly&&!vm.IsClosingRequested&&!vm.Session.IsClosing&&
-            !vm.IsWorking&&!vm.IsViewportConstructing&&!vm.Review.HasViewportReview&&vm.Review.SelectionLevel==CadSelectionLevel.Entity&&vm.EditingFeature is null&&vm.PreviewScene is null&&
+            !vm.IsWorking&&!vm.IsViewportConstructing&&!vm.Review.HasViewportReview&&vm.ExplodeFactor<=0&&vm.Review.SelectionLevel==CadSelectionLevel.Entity&&vm.EditingFeature is null&&vm.PreviewScene is null&&
             vm.Selection.Items.All(i=>i.Path.Equals(selected)))
         {
             var snapshot=vm.Session.Snapshot;
@@ -846,7 +901,9 @@ public partial class ViewportPane
     private void OnError(object? sender,Exception ex)=>ReportViewportFailure(ex,sender as OcctViewportHost,(sender as OcctViewportHost)?.Viewport);
     private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
-        if(shortcut.Key==27){Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
+        if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}
+        if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetMeasurementOverlay([]));}
+            Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
         // Space or Enter repeats the last ribbon tool (SolidWorks uses Enter).

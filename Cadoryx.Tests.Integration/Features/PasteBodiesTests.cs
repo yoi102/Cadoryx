@@ -46,4 +46,25 @@ public sealed class PasteBodiesTests
         Assert.Equal(before.Bodies.Keys.ToHashSet(),session.Snapshot.Bodies.Keys.ToHashSet());
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new PasteBodiesCommand([],null)));
     }
+
+    [Fact]
+    public async Task ACopiedSolidPastesIntoAnotherDocumentAfterItsSourceHasClosed()
+    {
+        CopiedBody copied;double volume;
+        var (first,part)=TestDocuments.SinglePart();
+        await using(var source=new CadDocumentSession(first,new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher()))
+        {
+            await source.ExecuteAsync(new AddBodyCommand(new BoxRecipe(4,4,4,RigidTransform3d.Identity),"A",part));
+            await source.ExecuteAsync(new AddBodyCommand(new BoxRecipe(2,2,20,RigidTransform3d.Identity),"B",part));
+            var ids=source.Snapshot.Bodies.Keys.ToArray();
+            await source.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,ids));
+            var cut=source.Snapshot.Bodies.Values.Single();volume=cut.Geometry.VolumeMm3;
+            copied=CopiedBody.From(source.Snapshot,cut.Id,source.Assets);
+            Assert.NotEmpty(copied.Assets);
+        }
+        var (second,target)=TestDocuments.SinglePart();
+        await using var other=new CadDocumentSession(second,new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());
+        await other.ExecuteAsync(new PasteBodiesCommand([copied],target));
+        Assert.Equal(volume,other.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,6);
+    }
 }

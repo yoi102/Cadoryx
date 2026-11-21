@@ -183,10 +183,7 @@ public static class TechnicalDrawingCommands
             var existing=sheet.Views[index];var inputs=DrawingInputs.Capture(doc,path);
             if(existing.Kind==DrawingViewKind.Detail)
                 throw new CadValidationException("Reselect the parent projection of a detail view.");
-            var kernel=context.Kernel as ITechnicalDrawingKernel??throw new NotSupportedException("Drawing kernel unavailable.");
-            var projection=await kernel.ProjectAsync(inputs,existing.Kind,existing.SectionNormal,
-                existing.SectionOffsetMm,context.Assets,token,sectionHatchPatterns:
-                DrawingInputs.HatchPatterns(doc,inputs,existing,existing.Scale)).ConfigureAwait(false);
+            var projection=await DrawingInputs.ProjectAsync(context,doc,inputs,existing,existing.Scale,token).ConfigureAwait(false);
             var view=existing with{Sources=[..inputs.Select(i=>DrawingInputs.Source(doc,i))],
                 Strokes=projection.Strokes,StaleReason=null};
             var dimensions=sheet.Dimensions.Select(d=>d.ViewId==viewId?d with
@@ -208,7 +205,7 @@ public static class TechnicalDrawingCommands
             if(hatching is not null)
             {
                 hatching.Validate();
-                if(kind!=DrawingViewKind.Section||hatching.Materials.Any(rule=>!document.Materials.ContainsKey(rule.Material)))
+                if(kind is not (DrawingViewKind.Section or DrawingViewKind.BrokenOut)||hatching.Materials.Any(rule=>!document.Materials.ContainsKey(rule.Material)))
                     throw new CadValidationException("Invalid section hatch owner or material.");
             }
             TechnicalDrawingView view;
@@ -225,14 +222,13 @@ public static class TechnicalDrawingCommands
             else
             {
                 var inputs=DrawingInputs.Capture(document,sourcePath);
-                var kernel=context.Kernel as ITechnicalDrawingKernel??throw new NotSupportedException("Drawing kernel unavailable.");
                 if(!double.IsFinite(scale)||scale is <.0001 or >10000)
                     throw new CadValidationException("Invalid drawing view scale.");
                 view=new(viewId,name,kind,parentView,center,scale,
                     [..inputs.Select(i=>DrawingInputs.Source(document,i))],[],null,normal,offset){Hatching=hatching};
+                if(kind==DrawingViewKind.BrokenOut)view=view with{DetailCenter=detailCenter,DetailRadius=detailRadius};
                 view.Validate(document.Id);
-                var projection=await kernel.ProjectAsync(inputs,kind,normal,offset,context.Assets,token,
-                    sectionHatchPatterns:DrawingInputs.HatchPatterns(document,inputs,view,scale)).ConfigureAwait(false);
+                var projection=await DrawingInputs.ProjectAsync(context,document,inputs,view,scale,token).ConfigureAwait(false);
                 view=view with{Strokes=projection.Strokes};
             }
             var updated=sheet with{Views=sheet.Views.Add(view)};updated.Validate(document.Id);
@@ -264,6 +260,20 @@ public static class TechnicalDrawingCommands
 
 internal static class DrawingInputs
 {
+    /// <summary>Projects <paramref name="view"/>'s kind: a broken-out view through its own kernel call, every other kind as before.</summary>
+    internal static Task<DrawingProjectionResult> ProjectAsync(DocumentCommandContext context,DocumentSnapshot document,
+        IReadOnlyList<GeometryInstance> inputs,TechnicalDrawingView view,double scale,CancellationToken token)
+    {
+        var patterns=HatchPatterns(document,inputs,view,scale);
+        if(view.Kind==DrawingViewKind.BrokenOut)
+        {
+            var brokenOut=context.Kernel as IBrokenOutDrawingKernel??throw new NotSupportedException("Broken-out drawing kernel unavailable.");
+            return brokenOut.ProjectBrokenOutAsync(inputs,view.SectionNormal!.Value,view.SectionOffsetMm,view.DetailCenter!.Value,view.DetailRadius,
+                context.Assets,token,patterns);
+        }
+        var kernel=context.Kernel as ITechnicalDrawingKernel??throw new NotSupportedException("Drawing kernel unavailable.");
+        return kernel.ProjectAsync(inputs,view.Kind,view.SectionNormal,view.SectionOffsetMm,context.Assets,token,sectionHatchPatterns:patterns);
+    }
     internal static SectionHatchPattern[] HatchPatterns(DocumentSnapshot document,IReadOnlyList<GeometryInstance> inputs,
         TechnicalDrawingView section,double scale)
     {
@@ -339,6 +349,17 @@ internal static class DrawingInputs
         if(actual!=datum)throw new CadValidationException("Drawing dimension datum differs from the original BRep.");
     }
 
+    /// <summary>Between two parallel planar faces the distance is measured square to them, as in other CAD drawings; otherwise point to point.</summary>
+    private static double Distance(RigidTransform3d a,AssemblyDatumReference first,RigidTransform3d b,AssemblyDatumReference second)
+    {
+        var between=b.Apply(second.LocalPoint)-a.Apply(first.LocalPoint);
+        if(first.Geometry==AssemblyDatumGeometry.PlaneFace&&second.Geometry==AssemblyDatumGeometry.PlaneFace)
+        {
+            var normal=a.Rotation.Rotate(first.LocalAxis);var other=b.Rotation.Rotate(second.LocalAxis);
+            if(Math.Abs(normal.Dot(other))>1-1e-9)return Math.Abs(between.Dot(normal));
+        }
+        return between.Length;
+    }
     public static double Measure(DocumentSnapshot document,TechnicalDrawingDimension dimension)
     {
         var positions=document.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.WorldTransform);
@@ -348,8 +369,7 @@ internal static class DrawingInputs
         {
             DrawingMeasureKind.Radius=>first.RadiusMm,
             DrawingMeasureKind.Diameter=>first.RadiusMm*2,
-            DrawingMeasureKind.Length when dimension.Second is {} second=>
-                (a.Apply(first.LocalPoint)-positions[second.Path].Apply(second.LocalPoint)).Length,
+            DrawingMeasureKind.Length when dimension.Second is {} second=>Distance(a,first,positions[second.Path],second),
             DrawingMeasureKind.Angle when dimension.Second is {} second=>
                 Math.Acos(Math.Clamp(a.Rotation.Rotate(first.LocalAxis).Dot(
                     positions[second.Path].Rotation.Rotate(second.LocalAxis)),-1,1))*180/Math.PI,

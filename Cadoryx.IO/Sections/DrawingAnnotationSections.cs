@@ -42,6 +42,9 @@ namespace Cadoryx.IO.Sections;
 [MessagePackObject] public sealed record PackDrawingWeldSymbol(
     [property:Key(0)] Guid Id,[property:Key(1)] Guid View,[property:Key(2)] PackDrawingAttachment Source,
     [property:Key(3)] double[] Position,[property:Key(4)] double Leg,[property:Key(5)] bool AllAround,[property:Key(6)] string? Stale);
+[MessagePackObject] public sealed record PackDrawingSurfaceFinish(
+    [property:Key(0)] Guid Id,[property:Key(1)] Guid View,[property:Key(2)] PackDrawingAttachment Source,
+    [property:Key(3)] double[] Position,[property:Key(4)] double Ra,[property:Key(5)] bool MaterialRemoval,[property:Key(6)] string? Stale);
 
 internal static partial class MessagePackSections
 {
@@ -107,6 +110,9 @@ internal static partial class MessagePackSections
     private static PackDrawingWeldSymbol WeldSymbol(DrawingWeldSymbol w)=>new(w.Id,w.ViewId,Attachment(w.Source),DrawingPoint(w.PositionMm),w.LegMm,w.AllAround,w.StaleReason);
     private static DrawingWeldSymbol WeldSymbol(PackDrawingWeldSymbol w,DocumentId document)=>w is not null?
         new(w.Id,w.View,Attachment(w.Source,document),DrawingPoint(w.Position),w.Leg,w.AllAround,w.Stale):throw new InvalidDataException("Missing drawing weld symbol.");
+    private static PackDrawingSurfaceFinish SurfaceFinish(DrawingSurfaceFinishSymbol s)=>new(s.Id,s.ViewId,Attachment(s.Source),DrawingPoint(s.PositionMm),s.RaUm,s.MaterialRemoval,s.StaleReason);
+    private static DrawingSurfaceFinishSymbol SurfaceFinish(PackDrawingSurfaceFinish s,DocumentId document)=>s is not null?
+        new(s.Id,s.View,Attachment(s.Source,document),DrawingPoint(s.Position),s.Ra,s.MaterialRemoval,s.Stale):throw new InvalidDataException("Missing drawing surface finish symbol.");
     internal static ReadOnlyMemory<byte> UpgradeDrawingAnnotations(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackDrawingBook>(bytes);

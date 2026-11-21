@@ -39,8 +39,9 @@ internal static class OcctBodyEdits
             common.Build(progress);
             if(!common.IsDone())throw new CadValidationException("The body could not be split by this plane.");
             var result=common.Shape();
-            using var explorer=new global::OCCT.TopExp_Explorer(result,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,global::OCCT.TopAbs_ShapeEnum.TopAbs_SHAPE);
-            if(result.IsNull()||!explorer.More()){result.Dispose();throw new CadValidationException("The plane does not cut this body: one side would be empty.");}
+            if(result.IsNull()){result.Dispose();throw new CadValidationException("The body could not be split by this plane.");}
+            // A side with no material (the plane misses the body, after an upstream change say) is an empty result, as other
+            // features give, so recompute goes on; the Split command itself refuses a plane that does not cut. Sheets split too.
             return result;
         }
     }

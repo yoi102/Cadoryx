@@ -267,6 +267,7 @@ internal static partial class MessagePackSections
         SideDraftRecipe s=>new("side-draft",[s.AngleRadians],T(s.NeutralPlane),[G(s.Source)],[],0),
         ThinWallRecipe s=>new("thin-wall",[s.Thickness],T(s.Plane),[G(s.Source)],[],0),
         ThickenRecipe s=>new("thicken",[s.Thickness],null,[G(s.Source)],[],0),
+        CurvePatternRecipe or RibRecipe=>PackPathFeature(r),
         HolePatternRecipe p=>PackHolePatternRecipe(p),
         ExtrusionPatternRecipe p=>PackExtrusionPatternRecipe(p),
         RepetitionRecipe p=>new("repetition",[],T(p.Frame),[G(p.Source)],[],0,Repetition:
@@ -300,6 +301,8 @@ internal static partial class MessagePackSections
         if(r.Kind=="sketch3d")return ReadSketch3D(r);
         if(r.Kind=="pipe")return ReadPipe(r);
         if(r.Kind=="sheet-metal")return ReadSheetMetalRecipe(r);
+        if(IsPathFeature(r.Kind))return ReadPathFeature(r);
+        if(r.PathSource is not null)throw new InvalidDataException("Unexpected sketch path selection on this recipe kind.");
         if(r.SplineKnots is not null&&r.Kind is not ("extrude-spline" or "revolve-spline"))
             throw new InvalidDataException("Unexpected author spline knots on this recipe kind.");
         if(r.SplineHoleKnots is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline" or

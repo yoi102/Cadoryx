@@ -34,6 +34,8 @@
    <MenuItem Header="{I18N {x:Static r:LangKeys.ScaleBody}}" Tag="BodyEdit:Scale" Click="OnBodyEditClicked"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.SplitBody}}" Tag="BodyEdit:Split" Click="OnBodyEditClicked"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ThickenBody}}" Tag="BodyEdit:Thicken" Click="OnBodyEditClicked"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.CurvePattern}}" Tag="BodyEdit:CurvePattern" Click="OnBodyEditClicked"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.Rib}}" Tag="BodyEdit:Rib" Click="OnBodyEditClicked"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.Delete}}" Tag="DeleteSelection" InputGestureText="Del" Click="OnDeleteSelectionClicked"
              AutomationProperties.AutomationId="ViewportDeleteSelection"/>
   </ContextMenu>

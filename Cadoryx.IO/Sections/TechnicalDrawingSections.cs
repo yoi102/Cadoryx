@@ -16,7 +16,8 @@ namespace Cadoryx.IO.Sections;
     [property:Key(9)] int? Standard=null,[property:Key(10)] PackSheetTemplate? Template=null,
     [property:Key(11)] PackDrawingDatumSymbol[]? Datums=null,[property:Key(12)] PackDrawingControlFrame[]? Frames=null,
     [property:Key(13)] PackDrawingBalloon[]? Balloons=null,[property:Key(14)] double[]? PartsTable=null,
-    [property:Key(15)] PackDrawingHoleTable[]? HoleTables=null,[property:Key(16)] PackDrawingWeldSymbol[]? WeldSymbols=null);
+    [property:Key(15)] PackDrawingHoleTable[]? HoleTables=null,[property:Key(16)] PackDrawingWeldSymbol[]? WeldSymbols=null,
+    [property:Key(17)] PackDrawingSurfaceFinish[]? SurfaceFinishes=null);
 [MessagePackObject] public sealed record PackSheetTemplate(
     [property:Key(0)] int Paper,[property:Key(1)] bool Landscape,[property:Key(2)] int Projection,
     [property:Key(3)] int Language,[property:Key(4)] double[] Margins,[property:Key(5)] string[] TitleBlock,
@@ -111,7 +112,8 @@ internal static partial class MessagePackSections
                 d.UpperTolerance,d.LowerTolerance)).ToArray(),(int)s.Standard,Template(s.Template),
             s.DatumSymbols.Select(Datum).ToArray(),s.ControlFrames.Select(Frame).ToArray(),s.Balloons.Select(Balloon).ToArray(),
             s.PartsTablePositionMm is {} table?DrawingPoint(table):null,s.HoleTables.Select(HoleTable).ToArray(),
-            s.WeldSymbols.IsEmpty?null:s.WeldSymbols.Select(WeldSymbol).ToArray())).ToArray(),
+            s.WeldSymbols.IsEmpty?null:s.WeldSymbols.Select(WeldSymbol).ToArray(),
+            s.SurfaceFinishSymbols.IsEmpty?null:s.SurfaceFinishSymbols.Select(SurfaceFinish).ToArray())).ToArray(),
         document.DrawingTemplates.Values.OrderBy(t=>t.Id).Select(t=>new PackDrawingTemplateEntry(t.Id,t.Name,t.WidthMm,t.HeightMm,
             (int)t.Unit,(int)t.Standard,t.Title,t.Author,Template(t.Template)!)).ToArray()));
 
@@ -171,7 +173,9 @@ internal static partial class MessagePackSections
                     DatumSymbols=[..sheet.Datums.Select(d=>Datum(d,document.Id))],ControlFrames=[..sheet.Frames.Select(f=>Frame(f,document.Id))],
                     Balloons=[..sheet.Balloons.Select(b=>Balloon(b,document.Id))],PartsTablePositionMm=sheet.PartsTable is {} table?DrawingPoint(table):null,
                     HoleTables=[..sheet.HoleTables.Select(t=>HoleTable(t,document.Id))],
-                    WeldSymbols=sheet.WeldSymbols is null?[]:sheet.WeldSymbols.Length>512?throw new InvalidDataException("Too many weld symbols."):[..sheet.WeldSymbols.Select(w=>WeldSymbol(w,document.Id))]};
+                    WeldSymbols=sheet.WeldSymbols is null?[]:sheet.WeldSymbols.Length>512?throw new InvalidDataException("Too many weld symbols."):[..sheet.WeldSymbols.Select(w=>WeldSymbol(w,document.Id))],
+                    SurfaceFinishSymbols=sheet.SurfaceFinishes is null?[]:sheet.SurfaceFinishes.Length>512?throw new InvalidDataException("Too many surface finish symbols."):
+                        [..sheet.SurfaceFinishes.Select(f=>SurfaceFinish(f,document.Id))]};
             if(!sheets.TryAdd(value.Id,value))throw new InvalidDataException("Duplicate drawing sheet ID.");
         }
         return document with{DrawingSheets=sheets.ToImmutable(),DrawingTemplates=Library(packed.Templates)};
