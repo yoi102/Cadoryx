@@ -90,7 +90,7 @@ public sealed class PathFeatureTests
         Assert.IsType<RibRecipe>(session.Snapshot.Features[ribbed.Producer!.Value].Recipe);
 
         using var files=new TestFiles();var path=files.PathFor("rib.cadoryx");
-        await session.SaveAsync(new CadDocumentStorage(),path);
+        await session.SaveAsync(new CadDocumentStorage(),path);Assert.Contains("cadoryx.body-features.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
         using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
         var stored=Assert.Single(loaded.Snapshot.Features.Values.Select(f=>f.Recipe).OfType<RibRecipe>());
         Assert.Equal(2,stored.Thickness);Assert.True(stored.Flip);Assert.Equal(lines,stored.Path.Source!.Sketch);

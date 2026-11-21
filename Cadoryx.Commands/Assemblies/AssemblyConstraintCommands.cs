@@ -53,7 +53,7 @@ public static class AssemblyConstraintCommands
             AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate or AssemblyConstraintKind.Tangent;
         var relation=new AssemblyConstraint(id,name,kind,primary.Path,a.DefinitionId,
             secondary.Path,b.DefinitionId,primary.LocalPoint,secondary.LocalPoint,
-            TargetDistanceMm:kind switch{AssemblyConstraintKind.Distance=>target,AssemblyConstraintKind.Tangent=>secondary.RadiusMm,_=>0},SchemaVersion:2,
+            TargetDistanceMm:kind switch{AssemblyConstraintKind.Distance=>target,AssemblyConstraintKind.Tangent=>AssemblyConstraint.TangentDistance(primary,secondary,a.WorldTransform,b.WorldTransform),_=>0},SchemaVersion:2,
             PrimaryLocalAxis:axis?primary.LocalAxis:Vector3d.Zero,
             SecondaryLocalAxis:axis?secondary.LocalAxis:Vector3d.Zero,
             TargetAngleRad:kind==AssemblyConstraintKind.AngleAxes?target:0,
@@ -90,7 +90,7 @@ public static class AssemblyConstraintCommands
             PrimaryLocalPoint=primary.LocalPoint,SecondaryLocalPoint=secondary.LocalPoint,
             PrimaryLocalAxis=axis?primary.LocalAxis:Vector3d.Zero,
             SecondaryLocalAxis=axis?secondary.LocalAxis:Vector3d.Zero,
-            TargetDistanceMm=original.Kind==AssemblyConstraintKind.Tangent?secondary.RadiusMm:original.TargetDistanceMm};
+            TargetDistanceMm=original.Kind==AssemblyConstraintKind.Tangent?TangentAgain(document,original,primary,secondary):original.TargetDistanceMm};
         updated.Validate(document.Id);
         return document with{AssemblyConstraints=document.AssemblyConstraints.SetItem(id,updated)};
     }),[primary,secondary]);
@@ -234,7 +234,22 @@ public static class AssemblyConstraintCommands
         var anchorA=a.WorldTransform.Apply(relation.PrimaryLocalPoint);
         var anchorB=b.WorldTransform.Apply(relation.SecondaryLocalPoint);
         RigidTransform3d nextWorld;
-        if(relation.Kind==AssemblyConstraintKind.Tangent)
+        if(relation.IsCylinderTangent)
+        {
+            // Turn the moving cylinder the least amount that makes the axes parallel, then slide it straight out from the
+            // reference axis to the touching distance; it stays free to roll round the reference cylinder and slide along it.
+            var reference=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);
+            var axis=b.WorldTransform.Rotation.Rotate(relation.SecondaryLocalAxis);
+            var rotation=Align(axis,axis.Dot(reference)>=0?reference:reference*-1)*b.WorldTransform.Rotation;
+            var translation=anchorB-rotation.Rotate(relation.SecondaryLocalPoint);
+            var between=translation+rotation.Rotate(relation.SecondaryLocalPoint)-anchorA;
+            var radial=between-reference*between.Dot(reference);
+            var outward=radial.Length>1e-9?radial.Normalized():
+                (Math.Abs(reference.X)<.9?new Vector3d(1,0,0).Cross(reference):new Vector3d(0,1,0).Cross(reference)).Normalized();
+            translation+=outward*(relation.TargetDistanceMm-radial.Length);
+            nextWorld=new(translation,rotation);
+        }
+        else if(relation.Kind==AssemblyConstraintKind.Tangent)
         {
             // Turn the cylinder the least amount that lays its axis parallel to the plane, then slide it along the
             // normal until its axis is one radius out: the line of contact stays free to slide on the plane.
@@ -322,6 +337,18 @@ public static class AssemblyConstraintCommands
             return Quaterniond.FromAxisAngle(source.Cross(helper),Math.PI);
         }
         return Quaterniond.FromAxisAngle(cross/sine,Math.Atan2(sine,cosine));
+    }
+
+    /// <summary>The tangent distance after reselecting faces: a cylinder pair keeps touching from inside or outside as it did.</summary>
+    private static double TangentAgain(DocumentSnapshot document,AssemblyConstraint original,AssemblyDatumReference primary,AssemblyDatumReference secondary)
+    {
+        if(primary.Geometry==AssemblyDatumGeometry.PlaneFace)return secondary.RadiusMm;
+        if(original.PrimaryDatum is {Geometry:AssemblyDatumGeometry.CylinderFace} was&&original.SecondaryDatum is {} wasSecond)
+        {
+            bool inside=Math.Abs(original.TargetDistanceMm-Math.Abs(was.RadiusMm-wasSecond.RadiusMm))<Math.Abs(original.TargetDistanceMm-(was.RadiusMm+wasSecond.RadiusMm));
+            return inside?Math.Abs(primary.RadiusMm-secondary.RadiusMm):primary.RadiusMm+secondary.RadiusMm;
+        }
+        return AssemblyConstraint.TangentDistance(primary,secondary,Resolve(document,primary.Path).WorldTransform,Resolve(document,secondary.Path).WorldTransform);
     }
 
     private static AssemblyConstraint Get(DocumentSnapshot document,AssemblyConstraintId id)=>

@@ -47,6 +47,19 @@ public static class ExtendedModelingCapability
     public const string WeldSymbols="cadoryx.drawing-weld-symbols.1";
     /// <summary>Capability declared when any drawing sheet carries surface finish (ISO 1302) symbols.</summary>
     public const string SurfaceFinishSymbols="cadoryx.drawing-surface-finish.1";
+    /// <summary>
+    /// Capability declared when the document carries body features (scale, split, draft, thin wall, thicken, curve pattern, rib):
+    /// older readers refuse the file up front instead of failing on an unknown recipe. Files written before it existed still load.
+    /// </summary>
+    public const string BodyFeatures="cadoryx.body-features.1";
+    /// <summary>Capability declared when the document carries tangent assembly mates.</summary>
+    public const string TangentMates="cadoryx.tangent-mates.1";
+    /// <summary>Capability declared when a drawing sheet carries auxiliary or broken-out section views.</summary>
+    public const string DrawingViewKinds="cadoryx.drawing-view-kinds.1";
+    public static bool UsesBodyFeatures(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is ScaleRecipe or SplitRecipe or SideDraftRecipe or ThinWallRecipe or ThickenRecipe or CurvePatternRecipe or RibRecipe);
+    public static bool UsesTangentMates(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Any(c=>c.Kind==AssemblyConstraintKind.Tangent);
+    public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
+        snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||
         recipe is ExtrudeRecipe {Options.Termination:ExtrusionTermination.Next or ExtrusionTermination.Vertex}||

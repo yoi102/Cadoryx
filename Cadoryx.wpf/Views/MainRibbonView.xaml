@@ -469,7 +469,7 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.Sketch}}">
                             <UniformGrid Rows="2"
-                                         Columns="3">
+                                         Columns="4">
                                 <Button  Command="{Binding NewSketchCommand}"
                                          ToolTip="{I18N {x:Static r:LangKeys.NewSketch}}">
                                     <md:PackIcon Kind="VectorSquarePlus"
@@ -483,8 +483,30 @@
                                                  Height="20" />
                                 </Button>
                                 <Button  Command="{Binding ActiveDocument.StartViewportSketchCommand}"
+                                         CommandParameter="Line"
                                          ToolTip="{I18N {x:Static r:LangKeys.SketchInViewport}}">
                                     <md:PackIcon Kind="DrawPen"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding ActiveDocument.StartViewportSketchCommand}"
+                                         CommandParameter="Arc"
+                                         ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchArc}}">
+                                    <md:PackIcon Kind="VectorCurve"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding ActiveDocument.StartViewportSketchCommand}"
+                                         CommandParameter="Circle"
+                                         ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchCircle}}">
+                                    <md:PackIcon Kind="VectorCircle"
+                                                 Width="20"
+                                                 Height="20" />
+                                </Button>
+                                <Button  Command="{Binding ActiveDocument.StartViewportSketchCommand}"
+                                         CommandParameter="Rectangle"
+                                         ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchRectangle}}">
+                                    <md:PackIcon Kind="VectorRectangle"
                                                  Width="20"
                                                  Height="20" />
                                 </Button>

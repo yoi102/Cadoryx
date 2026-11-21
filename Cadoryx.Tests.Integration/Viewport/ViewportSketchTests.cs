@@ -43,4 +43,69 @@ public sealed class ViewportSketchTests
         }
         finally{vm.Detach();}
     }
+
+    [Fact]
+    public async Task ArcsJoinTheLineChainAndCirclesAndRectanglesStandAlone()
+    {
+        var (initial,_)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            // A slot outline: a line, a half circle, a line back and a half circle closing on the first point.
+            vm.StartViewportSketch("Line");
+            vm.ViewportSketchPointer(new(0,0,0),true);vm.ViewportSketchPointer(new(20,0,0),true);
+            vm.StartViewportSketch("Arc");Assert.Equal(ViewportSketchShape.Arc,vm.ViewportSketchShape);Assert.True(vm.IsViewportSketching);
+            vm.ViewportSketchPointer(new(20,10,0),true);
+            // Three points on a line make no arc; the arc waits for a point off the line.
+            vm.ViewportSketchPointer(new(20,5,0),true);Assert.Equal(2,vm.ViewportSketchPoints.Count);
+            // While the arc is open, the preview bends through the pointer.
+            var preview=vm.ViewportSketchPointer(new(25,5,0),false);Assert.True(preview[^1].Count>10);
+            vm.ViewportSketchPointer(new(25,5,0),true);Assert.Equal(3,vm.ViewportSketchPoints.Count);
+            vm.StartViewportSketch("Line");vm.ViewportSketchPointer(new(0,10,0),true);
+            vm.StartViewportSketch("Arc");vm.ViewportSketchPointer(new(0,0,0),true);vm.ViewportSketchPointer(new(-5,5,0),true);
+            Assert.Empty(vm.ViewportSketchPoints); // Closed.
+
+            vm.StartViewportSketch("Circle");vm.ViewportSketchPointer(new(50,0,0),true);vm.ViewportSketchPointer(new(50,0,0),true);
+            vm.ViewportSketchPointer(new(53,4,0),true);
+            vm.StartViewportSketch("Rectangle");vm.ViewportSketchPointer(new(60,0,0),true);vm.ViewportSketchPointer(new(70,8,0),true);
+            Assert.Equal(3,vm.ViewportSketchItemCount);
+            // Every item shows, with the pointer last.
+            Assert.Equal(4,vm.ViewportSketchPointer(new(80,0,0),false).Count);
+
+            Assert.True(await vm.FinishViewportSketchAsync());
+            var sketch=Assert.Single(session.Snapshot.Sketches.Values);
+            Assert.Equal(2+4,sketch.Lines.Length);Assert.Equal(2,sketch.Arcs.Length);
+            var circle=Assert.Single(sketch.Circles);Assert.Equal(5,circle.Radius,9);
+            // The slot is one closed chain: its four curves share four end points.
+            var slotIds=sketch.Lines.Take(2).SelectMany(l=>new[]{l.Start,l.End}).Concat(sketch.Arcs.SelectMany(a=>new[]{a.Start,a.End})).Distinct();
+            Assert.Equal(4,slotIds.Count());
+            var arc=sketch.Arcs[0];var middle=sketch.Points.Single(p=>p.Id==arc.Middle).Position;
+            Assert.Equal(25,middle.X,9);Assert.Equal(5,middle.Y,9);
+        }
+        finally{vm.Detach();}
+    }
+
+    [Fact]
+    public async Task AnArcAndOneLineBackToTheStartCloseADShape()
+    {
+        var (initial,_)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            vm.StartViewportSketch("Arc");
+            vm.ViewportSketchPointer(new(0,0,0),true);vm.ViewportSketchPointer(new(20,0,0),true);vm.ViewportSketchPointer(new(10,10,0),true);
+            vm.StartViewportSketch("Line");vm.ViewportSketchPointer(new(0,0,0),true);
+            Assert.Empty(vm.ViewportSketchPoints); // Closed on the start point.
+            // A lone start point left by switching to a circle is dropped, not kept on screen.
+            vm.ViewportSketchPointer(new(40,0,0),true);vm.StartViewportSketch("Circle");
+            Assert.Single(vm.ViewportSketchPointer(new(50,50,0),false),line=>line.Count==1);
+            Assert.True(await vm.FinishViewportSketchAsync());
+            var sketch=Assert.Single(session.Snapshot.Sketches.Values);
+            var arc=Assert.Single(sketch.Arcs);var line=Assert.Single(sketch.Lines);
+            Assert.True(new[]{arc.Start,arc.End}.ToHashSet().SetEquals(new[]{line.Start,line.End}));
+        }
+        finally{vm.Detach();}
+    }
 }

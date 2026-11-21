@@ -9,8 +9,9 @@ namespace Cadoryx.Commands.Drawings;
 
 /// <summary>
 /// Auto-dimension, as other CAD drawings offer: for one view, the overall size between the outermost parallel faces seen
-/// edge-on in each direction and the diameter of every round face seen end-on, each an ordinary exact dimension (stale and
-/// reselected like one placed by hand). Dimensions the view already has are not added twice.
+/// edge-on in each direction square to the page; the diameter of every round face seen end-on and the position of its axis
+/// from the left and bottom reference faces; and the angle of each inclined face (chamfer, bevel) to its neighbouring main
+/// face. Each is an ordinary exact dimension (stale and reselected like one placed by hand). Dimensions the view already has are not added twice.
 /// </summary>
 public static class DrawingAutoDimensions
 {
@@ -65,9 +66,22 @@ public static class DrawingAutoDimensions
                 var group=groups.FirstOrDefault(g=>Math.Abs(g[0].Axis.Dot(face.Axis))>1-1e-9);
                 if(group is null)groups.Add([face]);else group.Add(face);
             }
-            foreach(var group in groups)
+            // The main directions run square across the page or span a size between two parallel faces (a turned part, the flats
+            // of a hexagon); a lone face in any other direction (a chamfer, a bevel) gets an angle instead.
+            Point2d? Across(Vector3d normal)
             {
-                var normal=group[0].Axis;var ordered=group.OrderBy(f=>f.Point.Dot(normal)).ToArray();
+                var across=DrawingPageLayout.ProjectDatum(view,normal);double length=double.Hypot(across.X,across.Y);
+                return length<1e-9?null:new Point2d(across.X/length,across.Y/length);
+            }
+            bool Square(Vector3d normal)=>Across(normal) is {} t&&(Math.Abs(t.X)<1e-6||Math.Abs(t.Y)<1e-6);
+            // Each main direction points right or up on the page, so its low end (the reference face) is the left or bottom face.
+            Vector3d Canonical(Vector3d normal){var t=Across(normal)!.Value;return(Math.Abs(t.X)>Math.Abs(t.Y)?t.X:t.Y)<0?normal*-1:normal;}
+            bool Spans(List<(AssemblyDatumReference Datum,Vector3d Point,Vector3d Axis)> group)=>
+                group.Max(f=>f.Point.Dot(group[0].Axis))-group.Min(f=>f.Point.Dot(group[0].Axis))>=1e-6;
+            var main=groups.Where(g=>Across(g[0].Axis) is not null&&(Square(g[0].Axis)||Spans(g))).ToList();
+            foreach(var group in main)
+            {
+                var normal=Canonical(group[0].Axis);var ordered=group.OrderBy(f=>f.Point.Dot(normal)).ToArray();
                 var (low,high)=(ordered[0],ordered[^1]);
                 if(high.Point.Dot(normal)-low.Point.Dot(normal)<1e-6||Exists(low.Datum,high.Datum))continue;
                 // Text outside the view, beside the middle of the measured span.
@@ -81,15 +95,41 @@ public static class DrawingAutoDimensions
                 var text=new Point2d(origin.X+t.X*along+side.X*reach,origin.Y+t.Y*along+side.Y*reach);
                 added.Add(Dimension(DrawingMeasureKind.Length,low.Datum,high.Datum,Page(text)));
             }
-            // Diameters of round faces seen end-on, once for each size and axis.
-            var seen=new List<(double Radius,Point2d Center)>();
+            // Chamfers and bevels: each inclined face seen edge-on gets its angle to the nearest face of the main direction closest
+            // to it, measured on the side where the two meet (the outward normals lean the same way, so the angle is acute).
+            foreach(var face in groups.Except(main).SelectMany(g=>g))
+            {
+                var partner=main.Select(g=>g.Where(f=>f.Axis.Dot(face.Axis)>1e-6))
+                    .Where(g=>g.Any()).OrderByDescending(g=>g.First().Axis.Dot(face.Axis))
+                    .FirstOrDefault()?.OrderBy(f=>(f.Point-face.Point).Length).First();
+                if(partner is not {} near||Exists(face.Datum,near.Datum)||Exists(near.Datum,face.Datum))continue;
+                var at=DrawingPageLayout.ProjectDatum(view,face.Point);
+                var outward=Across(face.Axis)??new Point2d(1,0);double reach=10/view.Scale;
+                added.Add(Dimension(DrawingMeasureKind.Angle,near.Datum,face.Datum,Page(new(at.X+outward.X*reach,at.Y+outward.Y*reach))));
+            }
+            // Round faces seen end-on, once for each size and axis: the diameter, and (once for each axis) the position of the
+            // axis from the reference face of each main direction (the face at the low end, where the overall size starts).
+            var seen=new List<(double Radius,Point2d Center)>();var placed=new List<Point2d>();
             foreach(var face in faces.Where(f=>f.Datum.Geometry==AssemblyDatumGeometry.CylinderFace&&Math.Abs(Math.Abs(f.Axis.Dot(direction))-1)<1e-6))
             {
                 var center=DrawingPageLayout.ProjectDatum(view,face.Point);
-                if(seen.Any(s=>Math.Abs(s.Radius-face.Datum.RadiusMm)<1e-6&&double.Hypot(s.Center.X-center.X,s.Center.Y-center.Y)<1e-6)||Exists(face.Datum,null))continue;
+                if(seen.Any(s=>Math.Abs(s.Radius-face.Datum.RadiusMm)<1e-6&&double.Hypot(s.Center.X-center.X,s.Center.Y-center.Y)<1e-6))continue;
                 seen.Add((face.Datum.RadiusMm,center));
                 double offset=(face.Datum.RadiusMm+6/view.Scale)/Math.Sqrt(2);
-                added.Add(Dimension(DrawingMeasureKind.Diameter,face.Datum,null,Page(new(center.X+offset,center.Y+offset))));
+                if(!Exists(face.Datum,null))
+                    added.Add(Dimension(DrawingMeasureKind.Diameter,face.Datum,null,Page(new(center.X+offset,center.Y+offset))));
+                if(placed.Any(p=>double.Hypot(p.X-center.X,p.Y-center.Y)<1e-6))continue;
+                placed.Add(center);
+                foreach(var group in main)
+                {
+                    var normal=Canonical(group[0].Axis);var reference=group.OrderBy(f=>f.Point.Dot(normal)).First();
+                    double distance=(face.Point-reference.Point).Dot(normal);
+                    if(Math.Abs(distance)<1e-6||Exists(reference.Datum,face.Datum))continue;
+                    // Text halfway between the reference face and the axis, a little to the side of the axis line.
+                    var t=Across(normal)!.Value;var side=new Point2d(-t.Y,t.X);double lift=face.Datum.RadiusMm+4/view.Scale;
+                    var text=new Point2d(center.X-t.X*distance/2+side.X*lift,center.Y-t.Y*distance/2+side.Y*lift);
+                    added.Add(Dimension(DrawingMeasureKind.Length,reference.Datum,face.Datum,Page(text)));
+                }
             }
             if(added.Count==0)throw new CadValidationException("Nothing new to dimension in this view.");
             var dimensions=added.Select(d=>d with{Value=DrawingInputs.Measure(document,d)});

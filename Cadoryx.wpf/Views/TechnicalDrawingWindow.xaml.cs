@@ -183,6 +183,7 @@ public partial class TechnicalDrawingWindow
             DetailY.Text=focus.Y.ToString(CultureInfo.CurrentCulture);
             DetailRadius.Text=view.DetailRadius.ToString(CultureInfo.CurrentCulture);
         }
+        BreakOutline.Text=string.Join("; ",view.BreakBoundary.Select(p=>FormattableString.Invariant($"{p.X:0.###},{p.Y:0.###}")));
         UpdateActions();
     }
     private void KindChanged(object sender,SelectionChangedEventArgs e)
@@ -194,6 +195,7 @@ public partial class TechnicalDrawingWindow
         SectionOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
         HatchOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
         DetailOptions.Visibility=chosen is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
+        BreakOutlineOptions.Visibility=chosen==DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
     }
     private void MeasureChanged(object sender,SelectionChangedEventArgs e)
     {
@@ -328,7 +330,8 @@ public partial class TechnicalDrawingWindow
                 parentView:parent,sectionNormal:normal,sectionOffsetMm:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?Number(SectionOffset):0,
                 detailCenter:kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?new(Number(DetailX),Number(DetailY)):null,
                 detailRadius:kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Number(DetailRadius):0,
-                hatching:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?ReadHatching():null));
+                hatching:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?ReadHatching():null,
+                breakBoundary:kind==DrawingViewKind.BrokenOut?TechnicalDrawingView.ParseBreakOutline(BreakOutline.Text):null));
         }
         catch(Exception error){Status.Text=error.Message;}
     }
@@ -340,8 +343,17 @@ public partial class TechnicalDrawingWindow
     }
     private async void EditView(object sender,RoutedEventArgs e)
     {
-        try{if(Sheet is {} sheet&&View is {} view)await ExecuteAsync(TechnicalDrawingCommands.EditView(
-            sheet.Id,view.Id,new(Number(ViewX),Number(ViewY)),Number(ViewScale)));}
+        try
+        {
+            if(Sheet is not {} sheet||View is not {} view)return;
+            await ExecuteAsync(TechnicalDrawingCommands.EditView(sheet.Id,view.Id,new(Number(ViewX),Number(ViewY)),Number(ViewScale)));
+            // A broken-out view also takes its break from the boxes: the outline when one is typed, else the circle.
+            if(view.Kind==DrawingViewKind.BrokenOut)
+            {
+                await ExecuteAsync(TechnicalDrawingCommands.EditBreakOutline(sheet.Id,view.Id,TechnicalDrawingView.ParseBreakOutline(BreakOutline.Text),
+                    new(Number(DetailX),Number(DetailY)),Number(DetailRadius)));
+            }
+        }
         catch(Exception error){Status.Text=error.Message;}
     }
     private void LoadHatchStyle()

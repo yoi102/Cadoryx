@@ -1107,6 +1107,7 @@ public sealed partial class OcctViewport : ICadViewport
         foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();appliedSectionCaps.Clear();
         RunCleanup(ClearSectionOverlays,ref failure);
         RunCleanup(ClearMeasurementOverlays,ref failure);
+        RunCleanup(ClearSketchOverlays,ref failure);
         RunCleanup(ResetMeasurementCapture,ref failure);
         DisposeOwnedResource(preview,ref failure);preview=null;DisposeOwnedResource(previewShape,ref failure);previewShape=null;
         DisposeOwnedResource(constructionGhost,ref failure);constructionGhost=null;DisposeOwnedResource(constructionShape,ref failure);constructionShape=null;

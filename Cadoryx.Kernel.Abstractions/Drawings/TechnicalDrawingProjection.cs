@@ -29,10 +29,12 @@ public interface INativeDrawingExecutor:ITechnicalDrawingKernel{}
 /// <summary>
 /// Broken-out section: a projection along <paramref name="direction"/> with the material inside the circle
 /// (<paramref name="center"/>, <paramref name="radius"/>, in the projected plane) removed on the viewer's side of the plane
-/// at <paramref name="depthMm"/> along the direction, and the cut face hatched.
+/// at <paramref name="depthMm"/> along the direction, and the cut face hatched. With <paramref name="boundary"/> (a closed polygon in the projected
+/// plane) the material inside that outline is removed instead of the circle.
 /// </summary>
 public interface IBrokenOutDrawingKernel
 {
     Task<DrawingProjectionResult> ProjectBrokenOutAsync(IReadOnlyList<GeometryInstance> instances,Vector3d direction,double depthMm,
-        Point2d center,double radius,IAssetStore assets,CancellationToken token=default,IReadOnlyList<SectionHatchPattern>? sectionHatchPatterns=null);
+        Point2d center,double radius,IAssetStore assets,CancellationToken token=default,IReadOnlyList<SectionHatchPattern>? sectionHatchPatterns=null,
+        IReadOnlyList<Point2d>? boundary=null);
 }

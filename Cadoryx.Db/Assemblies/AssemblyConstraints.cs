@@ -22,6 +22,26 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
     Vector3d PrimaryLocalAxis=default,Vector3d SecondaryLocalAxis=default,double TargetAngleRad=0,
     AssemblyDatumReference? PrimaryDatum=null,AssemblyDatumReference? SecondaryDatum=null)
 {
+    /// <summary>A tangent mate between two cylinders (otherwise between a plane and a cylinder).</summary>
+    public bool IsCylinderTangent=>Kind==AssemblyConstraintKind.Tangent&&PrimaryDatum?.Geometry==AssemblyDatumGeometry.CylinderFace;
+
+    /// <summary>
+    /// The distance a tangent mate keeps: one radius from a plane; between two cylinders, the sum of the radii, or their difference
+    /// when the smaller one already lies wholly inside the larger (so equal radii always touch from outside). Zero when the pair
+    /// cannot touch.
+    /// </summary>
+    public static double TangentDistance(AssemblyDatumReference primary,AssemblyDatumReference secondary,RigidTransform3d primaryWorld,RigidTransform3d secondaryWorld)
+    {
+        if(primary.Geometry==AssemblyDatumGeometry.PlaneFace)return secondary.RadiusMm;
+        if(primary.Geometry!=AssemblyDatumGeometry.CylinderFace||secondary.Geometry!=AssemblyDatumGeometry.CylinderFace)return 0;
+        var axis=primaryWorld.Rotation.Rotate(primary.LocalAxis);
+        var between=secondaryWorld.Apply(secondary.LocalPoint)-primaryWorld.Apply(primary.LocalPoint);
+        double apart=(between-axis*between.Dot(axis)).Length;
+        double small=Math.Min(primary.RadiusMm,secondary.RadiusMm),large=Math.Max(primary.RadiusMm,secondary.RadiusMm);
+        bool inside=large-small>1e-9&&apart+small<=large+1e-9;
+        return inside?Math.Abs(primary.RadiusMm-secondary.RadiusMm):primary.RadiusMm+secondary.RadiusMm;
+    }
+
     public void Validate(DocumentId document)
     {
         CadGuard.Id(Id);CadGuard.Name(Name);CadGuard.Id(PrimaryDefinitionId);
@@ -74,7 +94,7 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             (PrimaryDatum is {} axialA&&axialA.Geometry==AssemblyDatumGeometry.PlaneFace||
              SecondaryDatum is {} axialB&&axialB.Geometry==AssemblyDatumGeometry.PlaneFace)||
            Kind==AssemblyConstraintKind.Tangent&&
-            (PrimaryDatum is {} tangentPlane&&tangentPlane.Geometry!=AssemblyDatumGeometry.PlaneFace||
+            (PrimaryDatum is {} tangentPlane&&tangentPlane.Geometry is not (AssemblyDatumGeometry.PlaneFace or AssemblyDatumGeometry.CylinderFace)||
              SecondaryDatum is {} tangentCylinder&&tangentCylinder.Geometry!=AssemblyDatumGeometry.CylinderFace||
              TargetDistanceMm<=0))
             throw new CadValidationException("The selected analytic datum kind does not match the relation.");
@@ -127,6 +147,19 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             return new(AssemblyConstraintStatus.TopologyAnchorUnsupported,0,"Topology provenance is recorded but geometric mate solving is not available.");
         if(Kind==AssemblyConstraintKind.Fixed)
             return new(AssemblyConstraintStatus.Satisfied,0,"Fixed world pose is unchanged.");
+        if(Kind==AssemblyConstraintKind.Tangent&&IsCylinderTangent)
+        {
+            // Two cylinders touching along a line: parallel axes, TargetDistanceMm apart (the sum of the radii outside each
+            // other, their difference when one runs inside the other).
+            var axisA=a.WorldTransform.Rotation.Rotate(PrimaryLocalAxis);
+            var axisB=b!.WorldTransform.Rotation.Rotate(SecondaryLocalAxis);
+            var tilt=Math.Asin(Math.Min(1,axisA.Cross(axisB).Length));
+            var between=b.WorldTransform.Apply(SecondaryLocalPoint)-a.WorldTransform.Apply(PrimaryLocalPoint);
+            var gap=Math.Abs((between-axisA*between.Dot(axisA)).Length-TargetDistanceMm);
+            return tilt<=1e-7&&gap<=1e-7
+                ?new(AssemblyConstraintStatus.Satisfied,gap,"The cylinders touch along a line.",tilt)
+                :new(AssemblyConstraintStatus.Unsatisfied,gap,"The cylinder axes are not parallel or not the touching distance apart.",tilt);
+        }
         if(Kind==AssemblyConstraintKind.Tangent)
         {
             // A plane (primary: a point and its outward normal) touching a cylinder (secondary: a point on its axis, the

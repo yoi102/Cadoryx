@@ -181,11 +181,17 @@
         </StackPanel>
        </Expander>
        <Expander x:Name="DetailOptions" Header="{I18N {x:Static r:LangKeys.DrawingDetailCrop}}" Margin="0,8,0,0" Visibility="Collapsed">
+        <StackPanel>
         <UniformGrid Columns="3" Margin="8,8,8,10">
          <TextBox x:Name="DetailX" Text="0" ToolTip="X" AutomationProperties.Name="X" Margin="0,0,4,0"/>
          <TextBox x:Name="DetailY" Text="0" ToolTip="Y" AutomationProperties.Name="Y" Margin="0,0,4,0"/>
          <TextBox x:Name="DetailRadius" Text="10" ToolTip="Radius" AutomationProperties.Name="Radius"/>
         </UniformGrid>
+         <StackPanel x:Name="BreakOutlineOptions" Margin="8,0,8,10" Visibility="Collapsed">
+          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingBreakOutline}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,0,0,4"/>
+          <TextBox x:Name="BreakOutline" ToolTip="{I18N {x:Static r:LangKeys.DrawingBreakOutlineHint}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingBreakOutline}}"/>
+         </StackPanel>
+        </StackPanel>
        </Expander>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingViewProperties}}" Style="{StaticResource FieldLabel}"/>
        <UniformGrid Columns="3">

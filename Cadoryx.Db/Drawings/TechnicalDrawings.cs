@@ -4,10 +4,11 @@ using Cadoryx.Db.Features;
 
 namespace Cadoryx.Db.Drawings;
 
-/// <summary>Auxiliary looks along its own direction (stored in SectionNormal) without cutting, as auxiliary views elsewhere.</summary>
 /// <summary>
+/// <see cref="Auxiliary"/> looks along its own direction (stored in SectionNormal) without cutting, as auxiliary views elsewhere.
 /// <see cref="BrokenOut"/> (appended, as files store the number): a view along <c>SectionNormal</c> with the material inside a circle
-/// (<c>DetailCenter</c>, <c>DetailRadius</c>, in projected millimetres) cut away down to the plane at <c>SectionOffsetMm</c>, its cut face hatched.
+/// (<c>DetailCenter</c>, <c>DetailRadius</c>, in projected millimetres) or inside the polygon <c>BreakBoundary</c> when it has one,
+/// cut away down to the plane at <c>SectionOffsetMm</c>, its cut face hatched.
 /// </summary>
 public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary,BrokenOut }
 public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch }
@@ -48,8 +49,81 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
     public Point2d? DetailCenter {get;init;}
     public double DetailRadius {get;init;}
     public DrawingSectionHatching? Hatching {get;init;}
+    /// <summary>
+    /// A broken-out view's break outline as a closed polygon in projected millimetres (3 to 256 corners, not crossing itself);
+    /// empty for the circle of <c>DetailCenter</c> and <c>DetailRadius</c>, which then only describe the polygon's extent.
+    /// </summary>
+    public ImmutableArray<Point2d> BreakBoundary {get;init;}=[];
+
+    /// <summary>Rejects a break polygon that is too small, too large, not finite or crossing itself.</summary>
+    public static void ValidateBreakBoundary(IReadOnlyList<Point2d> corners)
+    {
+        if(corners.Count is <3 or >256||corners.Any(p=>!double.IsFinite(p.X)||!double.IsFinite(p.Y)||Math.Abs(p.X)>1e9||Math.Abs(p.Y)>1e9))
+            throw new CadValidationException("A break outline needs 3 to 256 finite corners.");
+        double area=0;
+        for(int i=0;i<corners.Count;i++){var a=corners[i];var b=corners[(i+1)%corners.Count];area+=a.X*b.Y-b.X*a.Y;}
+        if(Math.Abs(area)/2<1e-6)throw new CadValidationException("The break outline encloses no area.");
+        int n=corners.Count;
+        double size=Math.Max(1,corners.Max(p=>Math.Max(Math.Abs(p.X),Math.Abs(p.Y))));double eps=1e-9*size;
+        double Cross(Point2d o,Point2d a,Point2d b)=>(a.X-o.X)*(b.Y-o.Y)-(a.Y-o.Y)*(b.X-o.X);
+        int Side(Point2d o,Point2d a,Point2d b){double c=Cross(o,a,b);return Math.Abs(c)<=eps*size?0:Math.Sign(c);}
+        bool Within(Point2d a,Point2d b,Point2d p)=>
+            Math.Min(a.X,b.X)-eps<=p.X&&p.X<=Math.Max(a.X,b.X)+eps&&Math.Min(a.Y,b.Y)-eps<=p.Y&&p.Y<=Math.Max(a.Y,b.Y)+eps;
+        // Any contact counts, touching included: a corner lying on another edge or edges overlapping make no valid face.
+        bool Meet(Point2d p,Point2d q,Point2d r,Point2d s)
+        {
+            int d1=Side(p,q,r),d2=Side(p,q,s),d3=Side(r,s,p),d4=Side(r,s,q);
+            if(d1*d2<0&&d3*d4<0)return true;
+            return d1==0&&Within(p,q,r)||d2==0&&Within(p,q,s)||d3==0&&Within(r,s,p)||d4==0&&Within(r,s,q);
+        }
+        for(int i=0;i<n;i++)
+        {
+            var (a,b,c)=(corners[i],corners[(i+1)%n],corners[(i+2)%n]);
+            if(double.Hypot(b.X-a.X,b.Y-a.Y)<=eps)throw new CadValidationException("The break outline repeats a corner.");
+            // Neighbours share only their corner: turning straight back along the same line overlaps them.
+            if(Side(a,b,c)==0&&(c.X-b.X)*(b.X-a.X)+(c.Y-b.Y)*(b.Y-a.Y)<0)throw new CadValidationException("The break outline crosses itself.");
+            for(int j=i+2;j<n;j++)
+            {
+                if(i==0&&j==n-1)continue; // The last edge neighbours the first.
+                if(Meet(a,b,corners[j],corners[(j+1)%n]))throw new CadValidationException("The break outline crosses itself.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads typed corners "x,y; x,y; x,y" (invariant numbers; spaces may stand for the comma). Blank text means no outline
+    /// (the circle) and returns null; anything else that is not a valid outline is refused.
+    /// </summary>
+    public static ImmutableArray<Point2d>? ParseBreakOutline(string? text)
+    {
+        if(string.IsNullOrWhiteSpace(text))return null;
+        var corners=new List<Point2d>();
+        foreach(var item in text.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        {
+            var parts=item.Split([',',' ','\t'],StringSplitOptions.RemoveEmptyEntries);
+            if(parts.Length!=2||!double.TryParse(parts[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var x)||
+               !double.TryParse(parts[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var y))
+                throw new CadValidationException("Write the break outline as x,y; x,y; x,y.");
+            corners.Add(new(x,y));
+        }
+        ValidateBreakBoundary(corners);return[..corners];
+    }
+
+    /// <summary>The centre and reach of a break polygon, stored in <c>DetailCenter</c> and <c>DetailRadius</c>.</summary>
+    public static (Point2d Center,double Radius) BreakExtent(IReadOnlyList<Point2d> corners)
+    {
+        var center=new Point2d((corners.Min(p=>p.X)+corners.Max(p=>p.X))/2,(corners.Min(p=>p.Y)+corners.Max(p=>p.Y))/2);
+        return(center,Math.Max(0.001,corners.Max(p=>double.Hypot(p.X-center.X,p.Y-center.Y))));
+    }
+
     public void Validate(DocumentId document)
     {
+        if(BreakBoundary.IsDefault)throw new CadValidationException("Invalid drawing view.");
+        if(!BreakBoundary.IsEmpty)
+        {
+            if(Kind!=DrawingViewKind.BrokenOut)throw new CadValidationException("Only a broken-out view has a break outline.");
+            ValidateBreakBoundary(BreakBoundary);
+        }
         if(Id==Guid.Empty||!Enum.IsDefined(Kind)||ParentView==Id||
            !double.IsFinite(CenterMm.X)||!double.IsFinite(CenterMm.Y)||
            !double.IsFinite(Scale)||Scale is <0.0001 or >10000||

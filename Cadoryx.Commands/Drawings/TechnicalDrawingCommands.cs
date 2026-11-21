@@ -35,9 +35,9 @@ public static class TechnicalDrawingCommands
     public static ICadDocumentCommand AddView(Guid sheetId,Guid viewId,string name,DrawingViewKind kind,
         Point2d centerMm,double scale,OccurrencePath? sourcePath=null,Guid? parentView=null,
         Vector3d? sectionNormal=null,double sectionOffsetMm=0,Point2d? detailCenter=null,double detailRadius=0,
-        DrawingSectionHatching? hatching=null)=>
+        DrawingSectionHatching? hatching=null,IReadOnlyList<Point2d>? breakBoundary=null)=>
         new AddDrawingViewCommand(sheetId,viewId,name,kind,centerMm,scale,sourcePath,parentView,sectionNormal,sectionOffsetMm,
-            detailCenter,detailRadius,hatching);
+            detailCenter,detailRadius,hatching,breakBoundary);
 
     public static ICadDocumentCommand EditView(Guid sheetId,Guid viewId,Point2d centerMm,double scale)=>
         new EditDocumentCommand("Edit drawing view",document=>
@@ -71,6 +71,29 @@ public static class TechnicalDrawingCommands
     public static ICadDocumentCommand ReselectView(Guid sheetId,Guid viewId,OccurrencePath? sourcePath)=>
         new ReselectDrawingViewCommand(sheetId,viewId,sourcePath);
 
+    /// <summary>
+    /// Changes where a broken-out view breaks: along a polygon outline, or (with no outline) the circle of <paramref name="center"/>
+    /// and <paramref name="radius"/>. The view is marked for refresh; nothing changes when the break is the same.
+    /// </summary>
+    public static ICadDocumentCommand EditBreakOutline(Guid sheetId,Guid viewId,IReadOnlyList<Point2d>? outline,Point2d center,double radius)=>
+        new EditDocumentCommand("Edit broken-out outline",document=>
+        {
+            var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
+            if(index<0)throw new CadValidationException("Drawing view is missing.");
+            var old=sheet.Views[index];
+            if(old.Kind!=DrawingViewKind.BrokenOut)throw new CadValidationException("Only a broken-out view has a break outline.");
+            TechnicalDrawingView next;
+            if(outline is {Count:>0})
+            {
+                TechnicalDrawingView.ValidateBreakBoundary(outline);var (focus,reach)=TechnicalDrawingView.BreakExtent(outline);
+                next=old with{BreakBoundary=[..outline],DetailCenter=focus,DetailRadius=reach};
+            }
+            else next=old with{BreakBoundary=[],DetailCenter=center,DetailRadius=radius};
+            if(next.BreakBoundary.SequenceEqual(old.BreakBoundary)&&next.DetailCenter==old.DetailCenter&&next.DetailRadius==old.DetailRadius)return document;
+            next=next with{StaleReason="Refresh requested"};next.Validate(document.Id);
+            return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with{Views=sheet.Views.SetItem(index,next)})};
+        });
+
     /// <summary>Edits complete view author data without changing its kind, parent or selected sources.</summary>
     public static ICadDocumentCommand EditViewAuthor(Guid sheetId,Guid viewId,string name,Point2d centerMm,double scale,
         Vector3d? sectionNormal,double sectionOffsetMm,Point2d? detailCenter,double detailRadius,DrawingSectionHatching? hatching)=>
@@ -80,12 +103,15 @@ public static class TechnicalDrawingCommands
             if(index<0)throw new CadValidationException("Drawing view is missing.");
             var old=sheet.Views[index];var next=old with{Name=name,CenterMm=centerMm,Scale=scale,SectionNormal=sectionNormal,
                 SectionOffsetMm=sectionOffsetMm,DetailCenter=detailCenter,DetailRadius=detailRadius,Hatching=hatching};
+            // A polygon break outline fixes the extent it stores in the circle fields.
+            if(!old.BreakBoundary.IsEmpty)next=next with{DetailCenter=old.DetailCenter,DetailRadius=old.DetailRadius};
             next.Validate(document.Id);
             if(hatching is not null&&hatching.Materials.Any(rule=>!document.Materials.ContainsKey(rule.Material)))
                 throw new CadValidationException("Hatch material is missing.");
             if(next==old)return document;
             bool projectionChanged=scale!=old.Scale&&old.Kind==DrawingViewKind.Section||sectionNormal!=old.SectionNormal||
-                sectionOffsetMm!=old.SectionOffsetMm||hatching!=old.Hatching;
+                sectionOffsetMm!=old.SectionOffsetMm||hatching!=old.Hatching||
+                old.Kind==DrawingViewKind.BrokenOut&&(next.DetailCenter!=old.DetailCenter||next.DetailRadius!=old.DetailRadius);
             var views=sheet.Views.ToBuilder();views[index]=projectionChanged?next with{StaleReason="Refresh requested"}:next;
             void MoveChildren(Guid parent,Point2d previous,Point2d current,double ratio)
             {
@@ -195,7 +221,7 @@ public static class TechnicalDrawingCommands
 
     private sealed class AddDrawingViewCommand(Guid sheetId,Guid viewId,string name,DrawingViewKind kind,
         Point2d center,double scale,OccurrencePath? sourcePath,Guid? parentView,
-        Vector3d? normal,double offset,Point2d? detailCenter,double detailRadius,DrawingSectionHatching? hatching):ICadDocumentCommand
+        Vector3d? normal,double offset,Point2d? detailCenter,double detailRadius,DrawingSectionHatching? hatching,IReadOnlyList<Point2d>? breakBoundary=null):ICadDocumentCommand
     {
         public string Name=>"Create drawing view";
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
@@ -227,6 +253,12 @@ public static class TechnicalDrawingCommands
                 view=new(viewId,name,kind,parentView,center,scale,
                     [..inputs.Select(i=>DrawingInputs.Source(document,i))],[],null,normal,offset){Hatching=hatching};
                 if(kind==DrawingViewKind.BrokenOut)view=view with{DetailCenter=detailCenter,DetailRadius=detailRadius};
+                if(breakBoundary is {Count:>0})
+                {
+                    if(kind!=DrawingViewKind.BrokenOut)throw new CadValidationException("Only a broken-out view has a break outline.");
+                    TechnicalDrawingView.ValidateBreakBoundary(breakBoundary);var (focus,reach)=TechnicalDrawingView.BreakExtent(breakBoundary);
+                    view=view with{BreakBoundary=[..breakBoundary],DetailCenter=focus,DetailRadius=reach};
+                }
                 view.Validate(document.Id);
                 var projection=await DrawingInputs.ProjectAsync(context,document,inputs,view,scale,token).ConfigureAwait(false);
                 view=view with{Strokes=projection.Strokes};
@@ -269,7 +301,7 @@ internal static class DrawingInputs
         {
             var brokenOut=context.Kernel as IBrokenOutDrawingKernel??throw new NotSupportedException("Broken-out drawing kernel unavailable.");
             return brokenOut.ProjectBrokenOutAsync(inputs,view.SectionNormal!.Value,view.SectionOffsetMm,view.DetailCenter!.Value,view.DetailRadius,
-                context.Assets,token,patterns);
+                context.Assets,token,patterns,view.BreakBoundary.IsEmpty?null:view.BreakBoundary);
         }
         var kernel=context.Kernel as ITechnicalDrawingKernel??throw new NotSupportedException("Drawing kernel unavailable.");
         return kernel.ProjectAsync(inputs,view.Kind,view.SectionNormal,view.SectionOffsetMm,context.Assets,token,sectionHatchPatterns:patterns);
@@ -353,11 +385,16 @@ internal static class DrawingInputs
     private static double Distance(RigidTransform3d a,AssemblyDatumReference first,RigidTransform3d b,AssemblyDatumReference second)
     {
         var between=b.Apply(second.LocalPoint)-a.Apply(first.LocalPoint);
-        if(first.Geometry==AssemblyDatumGeometry.PlaneFace&&second.Geometry==AssemblyDatumGeometry.PlaneFace)
-        {
-            var normal=a.Rotation.Rotate(first.LocalAxis);var other=b.Rotation.Rotate(second.LocalAxis);
-            if(Math.Abs(normal.Dot(other))>1-1e-9)return Math.Abs(between.Dot(normal));
-        }
+        var u=a.Rotation.Rotate(first.LocalAxis);var v=b.Rotation.Rotate(second.LocalAxis);
+        bool planeA=first.Geometry==AssemblyDatumGeometry.PlaneFace,planeB=second.Geometry==AssemblyDatumGeometry.PlaneFace;
+        bool axisA=first.Geometry==AssemblyDatumGeometry.CylinderFace,axisB=second.Geometry==AssemblyDatumGeometry.CylinderFace;
+        // Parallel planes: the gap between them.
+        if(planeA&&planeB&&Math.Abs(u.Dot(v))>1-1e-9)return Math.Abs(between.Dot(u));
+        // A plane and a round face whose axis runs along it: from the plane to the axis (a hole's position).
+        if(planeA&&axisB&&Math.Abs(u.Dot(v))<1e-9)return Math.Abs(between.Dot(u));
+        if(axisA&&planeB&&Math.Abs(u.Dot(v))<1e-9)return Math.Abs(between.Dot(v));
+        // Two parallel axes: the distance between them (hole spacing).
+        if(axisA&&axisB&&Math.Abs(u.Dot(v))>1-1e-9)return(between-u*between.Dot(u)).Length;
         return between.Length;
     }
     public static double Measure(DocumentSnapshot document,TechnicalDrawingDimension dimension)

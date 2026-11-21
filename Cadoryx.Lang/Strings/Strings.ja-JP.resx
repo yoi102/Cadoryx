@@ -3909,4 +3909,31 @@
   <data name="ViewportSketchDone" xml:space="preserve">
     <value>スケッチを追加しました。スケッチエディターで拘束と寸法を追加できます。</value>
   </data>
+  <data name="ViewportSketchArcHint" xml:space="preserve">
+    <value>円弧：始点、終点、円弧上の点の順にクリック。Enter またはダブルクリックでスケッチを確定、Esc で取り消し。</value>
+  </data>
+  <data name="ViewportSketchCircleHint" xml:space="preserve">
+    <value>円：中心をクリックし、次に円上の点をクリック。Enter またはダブルクリックでスケッチを確定、Esc で取り消し。</value>
+  </data>
+  <data name="ViewportSketchRectangleHint" xml:space="preserve">
+    <value>長方形：対角の 2 点をクリック。Enter またはダブルクリックでスケッチを確定、Esc で取り消し。</value>
+  </data>
+  <data name="ViewportSketchArcStraight" xml:space="preserve">
+    <value>円弧の 3 点が一直線上にあります。直線から外れた点をクリックしてください。</value>
+  </data>
+  <data name="ViewportSketchArc" xml:space="preserve">
+    <value>ビューポートで円弧をスケッチ</value>
+  </data>
+  <data name="ViewportSketchCircle" xml:space="preserve">
+    <value>ビューポートで円をスケッチ</value>
+  </data>
+  <data name="ViewportSketchRectangle" xml:space="preserve">
+    <value>ビューポートで長方形をスケッチ</value>
+  </data>
+  <data name="DrawingBreakOutline" xml:space="preserve">
+    <value>破断輪郭（任意。空欄なら円）</value>
+  </data>
+  <data name="DrawingBreakOutlineHint" xml:space="preserve">
+    <value>投影面上の角（mm）：x,y; x,y; x,y（3 点以上）</value>
+  </data>
 </root>

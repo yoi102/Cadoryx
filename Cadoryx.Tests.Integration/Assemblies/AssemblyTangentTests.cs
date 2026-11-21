@@ -68,10 +68,65 @@ public sealed class AssemblyTangentTests
         var plan=AssemblySolveCommands.Plan(session.Snapshot);
         Assert.DoesNotContain(id,plan.Report.Conflicting);
         using var files=new TestFiles();var path=files.PathFor("tangent.cadoryx");var storage=new CadDocumentStorage();
-        await session.SaveAsync(storage,path);
+        await session.SaveAsync(storage,path);Assert.Contains("cadoryx.tangent-mates.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
         using var reopened=await storage.LoadAsync(path,assets);
         var stored=reopened.Snapshot.AssemblyConstraints[id];
         Assert.Equal(AssemblyConstraintKind.Tangent,stored.Kind);Assert.Equal(2,stored.TargetDistanceMm,9);
         Assert.Equal(AssemblyConstraintStatus.Satisfied,stored.Evaluate(reopened.Snapshot).Status);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TwoCylindersTouchFromOutsideOrInside(bool inside)
+    {
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(6,10,RigidTransform3d.Translate(-40,0,0)),"Sleeve",part));
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(2,10,RigidTransform3d.Translate(40,0,0)),"Roller",part));
+        var sleeve=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Sleeve").Id;var roller=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Roller").Id;
+        var first=session.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==part).Path;
+        // Outside: the second roller starts tilted, well away from the sleeve. Inside: it starts with its axis 2.2 mm from the sleeve's.
+        var pose=inside?RigidTransform3d.Translate(-78,1,0):
+            new RigidTransform3d(new(-60,15,3),Quaterniond.FromAxisAngle(new Vector3d(1,0,0),0.4));
+        var slot=ComponentSlotId.New();
+        await session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(new(session.Snapshot.Id,[]),part,slot,"Second",pose));
+        var second=new OccurrencePath(session.Snapshot.Id,[slot]);
+        var outer=await Face(session,kernel,first,sleeve,d=>d.Geometry==AssemblyDatumGeometry.CylinderFace);
+        var inner=await Face(session,kernel,second,roller,d=>d.Geometry==AssemblyDatumGeometry.CylinderFace);
+
+        var id=AssemblyConstraintId.New();
+        await session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(id,"Touch",AssemblyConstraintKind.Tangent,outer,inner));
+        var relation=session.Snapshot.AssemblyConstraints[id];
+        Assert.True(relation.IsCylinderTangent);Assert.Equal(inside?4:8,relation.TargetDistanceMm,9);
+        Assert.Equal(AssemblyConstraintStatus.Unsatisfied,relation.Evaluate(session.Snapshot).Status);
+
+        await session.ExecuteAsync(AssemblyConstraintCommands.AdjustPair(id));
+        Assert.Equal(AssemblyConstraintStatus.Satisfied,session.Snapshot.AssemblyConstraints[id].Evaluate(session.Snapshot).Status);
+        var placed=session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(second)).WorldTransform;
+        var axis=placed.Rotation.Rotate(inner.LocalAxis);var onAxis=placed.Apply(inner.LocalPoint);
+        Assert.Equal(1,Math.Abs(axis.Z),7);
+        Assert.Equal(inside?4:8,double.Hypot(onAxis.X+40,onAxis.Y),7);
+        Assert.DoesNotContain(id,AssemblySolveCommands.Plan(session.Snapshot).Report.Conflicting);
+    }
+
+    [Fact]
+    public async Task EqualCylindersInTheSamePlaceTouchFromOutside()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Roller",part));
+        var roller=session.Snapshot.Bodies.Values.Single().Id;
+        var first=session.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==part).Path;
+        var slot=ComponentSlotId.New();
+        await session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(new(session.Snapshot.Id,[]),part,slot,"Second",RigidTransform3d.Identity));
+        var second=new OccurrencePath(session.Snapshot.Id,[slot]);
+        var a=await Face(session,kernel,first,roller,d=>d.Geometry==AssemblyDatumGeometry.CylinderFace);
+        var b=await Face(session,kernel,second,roller,d=>d.Geometry==AssemblyDatumGeometry.CylinderFace);
+        var id=AssemblyConstraintId.New();
+        await session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(id,"Pair",AssemblyConstraintKind.Tangent,a,b));
+        Assert.Equal(10,session.Snapshot.AssemblyConstraints[id].TargetDistanceMm,9);
+        await session.ExecuteAsync(AssemblyConstraintCommands.AdjustPair(id));
+        Assert.Equal(AssemblyConstraintStatus.Satisfied,session.Snapshot.AssemblyConstraints[id].Evaluate(session.Snapshot).Status);
     }
 }

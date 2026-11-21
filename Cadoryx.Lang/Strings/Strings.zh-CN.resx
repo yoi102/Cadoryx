@@ -3909,4 +3909,31 @@
   <data name="ViewportSketchDone" xml:space="preserve">
     <value>草图已添加。可在草图编辑器中添加约束和尺寸。</value>
   </data>
+  <data name="ViewportSketchArcHint" xml:space="preserve">
+    <value>圆弧：依次点击起点、终点和弧上一点。回车或双击保留草图，Esc 取消。</value>
+  </data>
+  <data name="ViewportSketchCircleHint" xml:space="preserve">
+    <value>圆：先点击圆心，再点击圆上一点。回车或双击保留草图，Esc 取消。</value>
+  </data>
+  <data name="ViewportSketchRectangleHint" xml:space="preserve">
+    <value>矩形：点击两个对角点。回车或双击保留草图，Esc 取消。</value>
+  </data>
+  <data name="ViewportSketchArcStraight" xml:space="preserve">
+    <value>圆弧的三个点在一条直线上，请点击直线以外的点。</value>
+  </data>
+  <data name="ViewportSketchArc" xml:space="preserve">
+    <value>在视口中画圆弧</value>
+  </data>
+  <data name="ViewportSketchCircle" xml:space="preserve">
+    <value>在视口中画圆</value>
+  </data>
+  <data name="ViewportSketchRectangle" xml:space="preserve">
+    <value>在视口中画矩形</value>
+  </data>
+  <data name="DrawingBreakOutline" xml:space="preserve">
+    <value>剖切边界（可选；留空则用圆）</value>
+  </data>
+  <data name="DrawingBreakOutlineHint" xml:space="preserve">
+    <value>投影平面上的角点（毫米）：x,y; x,y; x,y（至少三个）</value>
+  </data>
 </root>

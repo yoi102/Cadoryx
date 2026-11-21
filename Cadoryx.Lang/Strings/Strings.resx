@@ -3931,4 +3931,31 @@
   <data name="ViewportSketchDone" xml:space="preserve">
     <value>Sketch added. Open it in the sketch editor to add constraints and dimensions.</value>
   </data>
+  <data name="ViewportSketchArcHint" xml:space="preserve">
+    <value>Arc: click the start, the end, then a point on the arc. Enter or double-click keeps the sketch, Esc cancels.</value>
+  </data>
+  <data name="ViewportSketchCircleHint" xml:space="preserve">
+    <value>Circle: click the centre, then a point on the circle. Enter or double-click keeps the sketch, Esc cancels.</value>
+  </data>
+  <data name="ViewportSketchRectangleHint" xml:space="preserve">
+    <value>Rectangle: click two opposite corners. Enter or double-click keeps the sketch, Esc cancels.</value>
+  </data>
+  <data name="ViewportSketchArcStraight" xml:space="preserve">
+    <value>The three arc points lie on a line; click a point off the line.</value>
+  </data>
+  <data name="ViewportSketchArc" xml:space="preserve">
+    <value>Sketch an arc in the viewport</value>
+  </data>
+  <data name="ViewportSketchCircle" xml:space="preserve">
+    <value>Sketch a circle in the viewport</value>
+  </data>
+  <data name="ViewportSketchRectangle" xml:space="preserve">
+    <value>Sketch a rectangle in the viewport</value>
+  </data>
+  <data name="DrawingBreakOutline" xml:space="preserve">
+    <value>Break outline (optional; empty for the circle)</value>
+  </data>
+  <data name="DrawingBreakOutlineHint" xml:space="preserve">
+    <value>Corners in projected millimetres: x,y; x,y; x,y (at least three)</value>
+  </data>
 </root>

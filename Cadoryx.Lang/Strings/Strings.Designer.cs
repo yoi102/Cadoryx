@@ -752,6 +752,36 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        public static string ViewportSketchArc {
+            get {
+                return ResourceManager.GetString("ViewportSketchArc", resourceCulture);
+            }
+        }
+        
+        public static string ViewportSketchCircle {
+            get {
+                return ResourceManager.GetString("ViewportSketchCircle", resourceCulture);
+            }
+        }
+        
+        public static string ViewportSketchRectangle {
+            get {
+                return ResourceManager.GetString("ViewportSketchRectangle", resourceCulture);
+            }
+        }
+        
+        public static string DrawingBreakOutline {
+            get {
+                return ResourceManager.GetString("DrawingBreakOutline", resourceCulture);
+            }
+        }
+        
+        public static string DrawingBreakOutlineHint {
+            get {
+                return ResourceManager.GetString("DrawingBreakOutlineHint", resourceCulture);
+            }
+        }
+        
         public static string SketchInViewport {
             get {
                 return ResourceManager.GetString("SketchInViewport", resourceCulture);

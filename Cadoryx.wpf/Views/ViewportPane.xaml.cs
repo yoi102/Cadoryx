@@ -394,7 +394,7 @@ public partial class ViewportPane
     private async Task FinishViewportSketchAsync()
     {
         if(document is not {} vm)return;
-        await vm.FinishViewportSketchAsync();Guard(()=>host?.Viewport?.SetMeasurementOverlay([]));
+        await vm.FinishViewportSketchAsync();Guard(()=>host?.Viewport?.SetSketchOverlay([]));
         Guard(()=>host?.Viewport?.SetConstructionMode(false));
     }
     // Double-clicking a body opens the feature that made it, as in other CAD applications.
@@ -703,6 +703,10 @@ public partial class ViewportPane
     {
         if(e.PropertyName is nameof(CadDocumentViewModel.EditingFeature) or nameof(CadDocumentViewModel.IsWorking))
             Guard(()=>{RefreshSolidHandles();RefreshOccurrenceHandles();});
+        // However sketching in the viewport ends (another tool, an error, closing), its preview goes with it.
+        if(e.PropertyName is nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind) or
+           nameof(CadDocumentViewModel.IsViewportSketching)&&document?.IsViewportSketching!=true)
+            Guard(()=>host?.Viewport?.SetSketchOverlay([]));
         if(e.PropertyName!=nameof(CadDocumentViewModel.IsViewportConstructing))return;
         if(document?.IsViewportConstructing==true)lastGhostTick=0;
         Guard(()=>host?.Viewport?.SetConstructionMode(document?.IsViewportConstructing==true));
@@ -719,7 +723,7 @@ public partial class ViewportPane
             {
                 // Lines drawn on the work plane show as an overlay until the sketch is kept or dropped.
                 if(!hit){vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable")??"Switch to a top or axonometric view.";return;}
-                viewport.SetMeasurementOverlay(vm.ViewportSketchPointer(point,sample.Click));return;
+                viewport.SetSketchOverlay(vm.ViewportSketchPointer(point,sample.Click));return;
             }
             if(!hit&&Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind))
             {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable")??"Switch to a top or axonometric view.";return;}
@@ -902,7 +906,7 @@ public partial class ViewportPane
     private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
         if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}
-        if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetMeasurementOverlay([]));}
+        if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetSketchOverlay([]));}
             Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}

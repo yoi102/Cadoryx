@@ -29,7 +29,7 @@ namespace Cadoryx.IO.Sections;
     [property:Key(6)] PackDrawingSource[] Sources,[property:Key(7)] PackDrawingStroke[] Strokes,
     [property:Key(8)] string? Stale,[property:Key(9)] double[]? Normal,[property:Key(10)] double Offset,
     [property:Key(11)] double[]? DetailCenter=null,[property:Key(12)] double DetailRadius=0,
-    [property:Key(13)] PackSectionHatching? Hatching=null);
+    [property:Key(13)] PackSectionHatching? Hatching=null,[property:Key(14)] double[]? BreakBoundary=null);
 [MessagePackObject] public sealed record PackHatchStyle(
     [property:Key(0)] double Angle,[property:Key(1)] double Spacing,[property:Key(2)] bool Enabled);
 [MessagePackObject] public sealed record PackMaterialHatch(
@@ -106,7 +106,8 @@ internal static partial class MessagePackSections
                     x.Asset.Sha256,T(x.WorldTransform))).ToArray(),v.Strokes.Select(line=>new PackDrawingStroke(
                     (int)line.Kind,line.Hidden,line.Points.SelectMany(DrawingPoint).ToArray(),line.Closed)).ToArray(),
                 v.StaleReason,v.SectionNormal is {} n?DrawingPoint(n):null,v.SectionOffsetMm,
-                v.DetailCenter is {} focus?DrawingPoint(focus):null,v.DetailRadius,Hatch(v.Hatching))).ToArray(),
+                v.DetailCenter is {} focus?DrawingPoint(focus):null,v.DetailRadius,Hatch(v.Hatching),
+                v.BreakBoundary.IsEmpty?null:v.BreakBoundary.SelectMany(DrawingPoint).ToArray())).ToArray(),
             s.Dimensions.Select(d=>new PackDrawingDimension(d.Id,d.ViewId,(int)d.Kind,D(d.First),
                 d.Second is {} other?D(other):null,DrawingPoint(d.TextPositionMm),d.Value,d.Argb,d.StaleReason,
                 d.UpperTolerance,d.LowerTolerance)).ToArray(),(int)s.Standard,Template(s.Template),
@@ -121,7 +122,7 @@ internal static partial class MessagePackSections
     {
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s.Standard is not (null or 0)||
-            s.Views is null||s.Views.Any(v=>v.DetailCenter is not null||v.DetailRadius!=0)||
+            s.Views is null||s.Views.Any(v=>v.DetailCenter is not null||v.DetailRadius!=0||v.BreakBoundary is not null)||
             s.Dimensions is null||s.Dimensions.Any(d=>d.UpperTolerance!=0||d.LowerTolerance!=0)))
             throw new InvalidDataException("New drawing fields in legacy section.");
         return Serialize(old);
@@ -162,7 +163,12 @@ internal static partial class MessagePackSections
                 views.Add(new TechnicalDrawingView(view.Id,view.Name,(DrawingViewKind)view.Kind,view.Parent,DrawingPoint(view.Center),view.Scale,
                     sources,strokes,view.Stale,view.Normal is null?null:DrawingVector(view.Normal),view.Offset)
                 {DetailCenter=view.DetailCenter is null?null:DrawingPoint(view.DetailCenter),DetailRadius=view.DetailRadius,
-                    Hatching=Hatch(view.Hatching)});
+                    Hatching=Hatch(view.Hatching),BreakBoundary=view.BreakBoundary switch
+                    {
+                        null=>[],
+                        {Length:>=6 and <=512} corners when corners.Length%2==0=>[..Enumerable.Range(0,corners.Length/2).Select(i=>new Point2d(corners[2*i],corners[2*i+1]))],
+                        _=>throw new InvalidDataException("Malformed break outline.")
+                    }});
             }
             var dimensions=sheet.Dimensions.Select(d=>new TechnicalDrawingDimension(d.Id,d.View,(DrawingMeasureKind)d.Kind,
                 D(d.First,document.Id),d.Second is {} second?D(second,document.Id):null,DrawingPoint(d.TextPosition),
