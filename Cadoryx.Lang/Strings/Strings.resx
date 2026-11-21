@@ -2146,6 +2146,18 @@
   <data name="SearchCommands" xml:space="preserve">
     <value>Search commands</value>
   </data>
+  <data name="SketchDimensionTool" xml:space="preserve">
+    <value>Smart dimension</value>
+  </data>
+  <data name="SketchFullyConstrained" xml:space="preserve">
+    <value>Fully constrained</value>
+  </data>
+  <data name="SketchUnderConstrainedFormat" xml:space="preserve">
+    <value>Under-constrained: {0} degrees of freedom</value>
+  </data>
+  <data name="SketchConflicting" xml:space="preserve">
+    <value>Conflicting or unsolvable constraints</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>Suppress feature</value>
   </data>

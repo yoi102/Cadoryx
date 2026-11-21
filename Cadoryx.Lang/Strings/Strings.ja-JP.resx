@@ -2124,6 +2124,18 @@
   <data name="SearchCommands" xml:space="preserve">
     <value>コマンドの検索</value>
   </data>
+  <data name="SketchDimensionTool" xml:space="preserve">
+    <value>スマート寸法</value>
+  </data>
+  <data name="SketchFullyConstrained" xml:space="preserve">
+    <value>完全拘束</value>
+  </data>
+  <data name="SketchUnderConstrainedFormat" xml:space="preserve">
+    <value>未拘束：自由度 {0}</value>
+  </data>
+  <data name="SketchConflicting" xml:space="preserve">
+    <value>拘束の競合または解けない拘束</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
   </data>

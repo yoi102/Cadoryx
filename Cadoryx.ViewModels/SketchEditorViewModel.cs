@@ -53,7 +53,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public ObservableCollection<SketchEntityItem> Entities {get;}=[];
     public ObservableCollection<SketchConstraintItem> Constraints {get;}=[];
     public ObservableCollection<SketchEntityId> SelectedEntities {get;}=[];
-    public IReadOnlyList<SketchOption> Tools {get;}=new[]{"Select","Point","Line","Rectangle","Circle","ArcSegment","BezierSegment","SplineRegion","TrimLine","ExtendLine","TrimCurve","ExtendCurve","OffsetCurve","OffsetLoop","OffsetRegions","Fillet","Chamfer","FilletCorners","ChamferCorners"}.Select(k=>new SketchOption(k,ToolLabel(k))).ToArray();
+    public IReadOnlyList<SketchOption> Tools {get;}=new[]{"Select","Dimension","Point","Line","Rectangle","Circle","ArcSegment","BezierSegment","SplineRegion","TrimLine","ExtendLine","TrimCurve","ExtendCurve","OffsetCurve","OffsetLoop","OffsetRegions","Fillet","Chamfer","FilletCorners","ChamferCorners"}.Select(k=>new SketchOption(k,ToolLabel(k))).ToArray();
     public IReadOnlyList<SketchProjectionChoice> ProjectionSources {get;}
     [ObservableProperty] private SketchProjectionChoice? selectedProjectionSource;
     [ObservableProperty] private double offsetDistance=2;
@@ -177,7 +177,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public void Mutate(Action<SketchDraft> action)
     {
         if(!CanEdit)return;
-        try{action(Draft);Invalidate();Refresh();Status=Strings.DraftChanged;}catch(Exception ex){Status=ErrorMessage(ex);}
+        try{action(Draft);Invalidate();Refresh();Status=Strings.DraftChanged;ScheduleLiveSolve();}catch(Exception ex){Status=ErrorMessage(ex);}
     }
     private static string ErrorMessage(Exception ex)=>ex.Data["SketchCorner.Message"] is string key?
         string.Format(Strings.ResourceManager.GetString(key,Strings.Culture)??ex.Message,ex.Data["SketchCorner.Argument"]):
@@ -424,6 +424,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     {
         "Select"=>Strings.SelectOrDrag,
         "Point"=>Strings.Point,
+        "Dimension"=>Strings.ResourceManager.GetString("SketchDimensionTool",Strings.Culture)??"Smart dimension",
         "Line"=>Strings.Line,
         "Rectangle"=>Strings.Rectangle,
         "Circle"=>Strings.Circle,

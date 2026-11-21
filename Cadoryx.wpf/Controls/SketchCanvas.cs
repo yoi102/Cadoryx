@@ -21,6 +21,7 @@ public sealed class SketchCanvas:FrameworkElement
     private Vector offset=new(90,350);
     private Point? pending;
     private SketchEntityId? pendingId;
+    private readonly List<SketchEntityId> dimensionPicks=[];
     private Point? arcMiddle;
     private SketchEntityId? arcMiddleId;
     private readonly List<Point2d> splinePoints=[];
@@ -94,7 +95,9 @@ public sealed class SketchCanvas:FrameworkElement
         }
         var conflicts=editor.Report?.ConflictingConstraints.ToHashSet()??[];
         var targets=s.Constraints.Where(c=>conflicts.Contains(c.Id)).SelectMany(SketchConstraintEditing.Targets).ToHashSet();
-        Brush ColorFor(SketchEntityId id)=>targets.Contains(id)?Brushes.OrangeRed:editor.SelectedEntities.Contains(id)?Brushes.Gold:Brushes.LightSkyBlue;
+        // Blue while under-constrained, white once fully constrained (black on light sketchers), red for conflicts.
+        var free=editor.ConstraintState==SketchConstraintState.FullyConstrained?Brushes.WhiteSmoke:Brushes.LightSkyBlue;
+        Brush ColorFor(SketchEntityId id)=>targets.Contains(id)?Brushes.OrangeRed:editor.SelectedEntities.Contains(id)?Brushes.Gold:free;
         Pen PenFor(SketchEntityId id,bool construction){var pen=new Pen(ColorFor(id),2);if(construction)pen.DashStyle=DashStyles.Dash;return pen;}
         foreach(var l in s.Lines)dc.DrawLine(PenFor(l.Id,l.IsConstruction),ToScreen(points[l.Start]),ToScreen(points[l.End]));
         foreach(var c in s.Circles)
@@ -198,7 +201,16 @@ public sealed class SketchCanvas:FrameworkElement
                 DrawBezier(dc,ToWorld(first),ToWorld(control),ToWorld(end),pen);
                 dc.DrawLine(pen,end,first);
             }
-            else if(editor.Tool=="Rectangle")dc.DrawRectangle(null,pen,new Rect(first,end));else dc.DrawLine(pen,first,end);
+            else if(editor.Tool=="Rectangle")dc.DrawRectangle(null,pen,new Rect(first,end));
+            else if(editor.Tool=="Line")
+            {
+                // Show the horizontal / vertical the line will snap to, as the sketcher will add that relation.
+                var snapped=SnapPoint(pointer);
+                var (target,relation)=SketchEditorViewModel.InferLine(ToWorld(first),snapped.Position,snapped.Id is not null);
+                var at=ToScreen(target);dc.DrawLine(pen,first,at);
+                if(relation is not null)Text(dc,relation=="Horizontal"?"—":"|",at+new Vector(10,-18),Brushes.LightGreen);
+            }
+            else dc.DrawLine(pen,first,end);
         }
         if(editor.Tool=="SplineRegion"&&splinePoints.Count>0)
         {
@@ -340,6 +352,15 @@ public sealed class SketchCanvas:FrameworkElement
         {
             CancelGesture();editor.EditCurve(Hit(pointer,true),ToWorld(pointer));InvalidateVisual();return;
         }
+        if(editor.Tool=="Dimension")
+        {
+            // Click a line (length), circle or arc (radius); or two points (distance) or two lines (angle).
+            pending=null;pendingId=null;
+            if(Hit(pointer) is not {} picked){dimensionPicks.Clear();InvalidateVisual();return;}
+            dimensionPicks.Add(picked);editor.Select(picked,dimensionPicks.Count>1);
+            if(editor.AddDimension(dimensionPicks)||dimensionPicks.Count>=2)dimensionPicks.Clear();
+            InvalidateVisual();return;
+        }
         if(editor.Tool is "TrimLine" or "ExtendLine")
         {
             CancelGesture();editor.EditLine(HitLine(pointer),ToWorld(pointer));InvalidateVisual();return;
@@ -397,7 +418,13 @@ public sealed class SketchCanvas:FrameworkElement
             else
             {
                 var start=ToWorld(pending.Value);var startId=pendingId;
-                if(editor.Tool=="Line")editor.Mutate(d=>d.AddLine(start,snap.Position,startId,snap.Id,editor.Construction));
+                if(editor.Tool=="Line")
+                {
+                    // Lines chain from the last end until Esc, or until one ends on an existing point.
+                    var end=editor.DrawLine(start,snap.Position,startId,snap.Id);
+                    if(end is {} next&&snap.Id is null)
+                    {pending=ToScreen(editor.Sketch.Points.Single(p=>p.Id==next).Position);pendingId=next;InvalidateVisual();return;}
+                }
                 else if(editor.Tool=="Rectangle")editor.Mutate(d=>d.AddRectangle(start,snap.Position,editor.Construction));
                 else if(editor.Tool=="Circle")editor.Mutate(d=>d.AddCircle(start,double.Hypot(start.X-snap.Position.X,start.Y-snap.Position.Y),startId,editor.Construction));
                 pending=null;pendingId=null;
@@ -453,7 +480,7 @@ public sealed class SketchCanvas:FrameworkElement
     }
     public bool CancelGesture()
     {
-        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0;pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;resizingCircle=null;resizedRadius=null;panning=false;
+        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0||dimensionPicks.Count>0;dimensionPicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;resizingCircle=null;resizedRadius=null;panning=false;
         if(IsMouseCaptured)ReleaseMouseCapture();InvalidateVisual();return active;
     }
 }

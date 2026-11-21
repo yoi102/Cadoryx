@@ -2124,6 +2124,18 @@
   <data name="SearchCommands" xml:space="preserve">
     <value>搜索命令</value>
   </data>
+  <data name="SketchDimensionTool" xml:space="preserve">
+    <value>智能尺寸</value>
+  </data>
+  <data name="SketchFullyConstrained" xml:space="preserve">
+    <value>完全约束</value>
+  </data>
+  <data name="SketchUnderConstrainedFormat" xml:space="preserve">
+    <value>欠约束：{0} 个自由度</value>
+  </data>
+  <data name="SketchConflicting" xml:space="preserve">
+    <value>约束冲突或无法求解</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>
   </data>

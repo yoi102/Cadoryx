@@ -20,6 +20,8 @@ public partial class SketchEditorWindow:MetroWindow
         Editor.RegionSourceSelectionHost=new SketchRegionSourceSelectionHost(this);
         editor.CloseRequested+=OnCloseRequested;editor.DrawingChanged+=OnDrawingChanged;Closing+=OnClosing;PreviewKeyDown+=OnKey;
         Loaded+=(_,_)=>Canvas.Fit();
+        // A dimension added by clicking is edited straight away in its value box.
+        editor.DimensionAdded+=(_,_)=>Dispatcher.BeginInvoke(()=>{DimensionInput.Focus();});
     }
     private void OnFit(object sender,RoutedEventArgs e)=>Canvas.Fit();
     private void OnDrawingChanged(object? sender,EventArgs e)
