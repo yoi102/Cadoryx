@@ -61,6 +61,10 @@ public sealed class CadDocumentSession : IAsyncDisposable
     public bool IsDirty {get{lock(gate)return snapshot.StateId!=savedState;}}
     public bool CanUndo {get{lock(gate)return !closing&&undo.Count>0;}}
     public bool CanRedo {get{lock(gate)return !closing&&redo.Count>0;}}
+    /// <summary>Names of the steps Undo would revert, most recent first.</summary>
+    public IReadOnlyList<string> UndoNames {get{lock(gate)return undo.AsEnumerable().Reverse().Select(e=>e.Name).ToArray();}}
+    /// <summary>Names of the steps Redo would reapply, next first.</summary>
+    public IReadOnlyList<string> RedoNames {get{lock(gate)return redo.AsEnumerable().Reverse().Select(e=>e.Name).ToArray();}}
     public bool IsClosing {get{lock(gate)return closing;}}
     public bool IsBusy {get{lock(gate)return operations>0;}}
 

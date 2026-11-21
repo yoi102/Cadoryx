@@ -3,7 +3,7 @@ using System.Windows.Data;
 
 namespace Cadoryx.wpf.Converters;
 
-internal sealed class EnumToBooleanConverter : IValueConverter
+public sealed class EnumToBooleanConverter : IValueConverter
 {
     public static EnumToBooleanConverter Instance { get; } = new();
 

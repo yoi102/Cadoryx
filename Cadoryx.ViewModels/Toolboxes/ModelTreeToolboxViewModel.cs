@@ -51,6 +51,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         InvalidateSearch();
         var expandedHistory=All(Items).Where(n=>n.IsExpanded&&n.Path is not null&&n.Kind==Strings.FeatureHistory)
             .Select(n=>n.Path!).ToHashSet();
+        var expandedFeatures=All(Items).Where(n=>n.IsExpanded&&n.Feature is not null).Select(n=>n.Feature!.Value).ToHashSet();
         var expanded=All(Items).Where(n=>n.IsExpanded&&n.Path is not null&&n.Target is null&&n.Feature is null&&
             n.Kind!=Strings.FeatureHistory)
             .Select(n=>n.Path!).ToHashSet();
@@ -63,6 +64,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         foreach(var path in expandedHistory)
             if(occurrenceNodes.TryGetValue(path,out var node))
                 foreach(var history in node.Children.Where(c=>c.Kind==Strings.FeatureHistory))history.IsExpanded=true;
+        foreach(var row in All(Items).Where(n=>n.Feature is {} id&&expandedFeatures.Contains(id)).ToArray())row.IsExpanded=true;
         OnSelection(this,EventArgs.Empty);
     }
     partial void OnSearchTextChanged(string value)=>InvalidateSearch();
@@ -154,15 +156,14 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
                 };
                 yield return child;
             }
+            // As in other CAD trees, a sketch sits under the first feature built from it; unused sketches stay at part level.
+            var consumed=new HashSet<SketchId>();
+            var featureSketches=part.Features.ToDictionary(fid=>fid,fid=>GuidedAuthoringSources.Sketches(snapshot.Features[fid])
+                .Where(id=>snapshot.Sketches.ContainsKey(id)&&consumed.Add(id)).ToArray());
             if(!part.Features.IsEmpty)
                 yield return new ModelTreeItemViewModel(Strings.FeatureHistory,Strings.FeatureHistory,path:path,
-                    loadChildren:()=>part.Features.Select(fid=>
-                    {
-                        var f=snapshot.Features[fid];bool beyond=document?.Session.FeatureCursor is {} cursor&&cursor.Part==part.Id&&part.Features.IndexOf(fid)>=cursor.Position;
-                        return new ModelTreeItemViewModel(f.Name,RecipeText(f.Recipe)+(f.IsStale?" · "+Strings.Stale:"")+(beyond?" · "+Strings.HistoryAfterCursor:""),
-                            null,fid,path,isSuppressed:f.IsSuppressed,isAfterCursor:beyond);
-                    }));
-            foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==part.Id).OrderBy(s=>s.Name))
+                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches));
+            foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==part.Id&&!consumed.Contains(s.Id)).OrderBy(s=>s.Name))
                 yield return new ModelTreeItemViewModel(sketch.Name,Strings.Sketch,path:path,sketch:sketch.Id);
         }
         bool hasChildren=definition is AssemblyDefinition a?a.Children.Length>0:
@@ -208,6 +209,63 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         }
         catch(Exception ex){doc.Report(ex);}
     }
+    /// <summary>Kind of the rollback bar row in a feature history.</summary>
+    public const string RollbackBarKind="RollbackBar";
+    private IEnumerable<ModelTreeItemViewModel> HistoryRows(DocumentSnapshot snapshot,PartDefinition part,OccurrencePath path,
+        IReadOnlyDictionary<FeatureId,SketchId[]> sketches)
+    {
+        int cursor=document?.Session.FeatureCursor is {} c&&c.Part==part.Id?c.Position:part.Features.Length;
+        for(int index=0;index<=part.Features.Length;index++)
+        {
+            // The rollback bar sits where history currently ends; drag it to roll back or forward.
+            if(index==cursor)
+                yield return new ModelTreeItemViewModel(Strings.ResourceManager.GetString("RollbackBar",Strings.Culture)??"Rollback bar",
+                    RollbackBarKind,path:path,part:part.Id);
+            if(index==part.Features.Length)break;
+            var fid=part.Features[index];var f=snapshot.Features[fid];bool beyond=index>=cursor;
+            var used=sketches.GetValueOrDefault(fid)??[];
+            yield return new ModelTreeItemViewModel(f.Name,RecipeText(f.Recipe)+(f.IsStale?" · "+Strings.Stale:"")+(beyond?" · "+Strings.HistoryAfterCursor:""),
+                null,fid,path,isSuppressed:f.IsSuppressed,isAfterCursor:beyond,part:part.Id,
+                loadChildren:used.Length==0?null:()=>used.Select(id=>new ModelTreeItemViewModel(snapshot.Sketches[id].Name,Strings.Sketch,path:path,sketch:id)));
+        }
+    }
+    public static bool IsRollbackBar(ModelTreeItemViewModel row)=>row.Kind==RollbackBarKind;
+
+    /// <summary>
+    /// Dropping the rollback bar on a feature row rolls history back to just before it (or after it, for the lower
+    /// half of the row); dropping it after the last feature returns to the end of history.
+    /// </summary>
+    public async Task MoveRollbackBarAsync(ModelTreeItemViewModel target,bool after)
+    {
+        if(document is not {} doc||target.Feature is not {} id||!doc.Session.Snapshot.Features.TryGetValue(id,out var f))return;
+        try
+        {
+            var part=(PartDefinition)doc.Session.Snapshot.Definitions[f.PartId];
+            int position=part.Features.IndexOf(id)+(after?1:0);
+            if(position>=part.Features.Length){if(doc.Session.IsRolledBack)await doc.Session.ReturnToHistoryEndAsync();}
+            else await doc.Session.RollbackFeaturesAsync(part.Id,position);
+        }
+        catch(Exception ex){doc.Report(ex);}
+    }
+    /// <summary>Whether <paramref name="dragged"/> can be dropped on <paramref name="target"/> in the same history.</summary>
+    public bool CanDropOnFeature(ModelTreeItemViewModel dragged,ModelTreeItemViewModel target)=>
+        CanChange&&target.Feature is not null&&dragged.Part==target.Part&&!ReferenceEquals(dragged,target)&&
+        (IsRollbackBar(dragged)||dragged.Feature is not null);
+    /// <summary>Dragging a feature onto another moves it there (before it, or after it for the lower half of the row).</summary>
+    public async Task MoveFeatureToAsync(ModelTreeItemViewModel row,ModelTreeItemViewModel target,bool after)
+    {
+        if(document is not {} doc||row.Feature is not {} id||target.Feature is not {} targetId||id==targetId)return;
+        try
+        {
+            var f=doc.Session.Snapshot.Features[id];var part=(PartDefinition)doc.Session.Snapshot.Definitions[f.PartId];
+            if(!part.Features.Contains(targetId))return;
+            var order=part.Features.Remove(id);
+            order=order.Insert(order.IndexOf(targetId)+(after?1:0),id);
+            if(order.SequenceEqual(part.Features))return;
+            await doc.Session.ExecuteAsync(new ReorderFeaturesCommand(part.Id,order));
+        }
+        catch(Exception ex){doc.Report(ex);}
+    }
     public async Task RollbackAtFeatureAsync(ModelTreeItemViewModel row,bool after)
     {
         if(document is not {} doc||row.Feature is not {} id)return;
@@ -233,7 +291,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     // Rename and delete from the tree. Rows are bodies, instances, features and sketches; the "feature history"
     // group row has a path but is none of these. Features and bodies cannot be deleted: there is no command for it.
     public static bool IsInstanceRow(ModelTreeItemViewModel row)=>
-        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&row.Kind!=Strings.FeatureHistory;
+        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&row.Kind!=Strings.FeatureHistory&&row.Kind!=RollbackBarKind;
     private bool CanChange=>document is {IsReadOnly:false,IsClosingRequested:false};
     public bool CanRename(ModelTreeItemViewModel row)=>CanChange&&CurrentName(row) is not null;
     public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||IsInstanceRow(row));
@@ -307,6 +365,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         bool programmatic=ReferenceEquals(item,revealedRow);revealedRow=null;
         if(programmatic)return;
         if(document is null||revealing)return;
+        if(item.IsRollbackBar)return;
         if(item.Target is {} target)document.Selection.Replace([target]);
         else
         {
@@ -377,8 +436,11 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
 }
 public partial class ModelTreeItemViewModel(string name,string kind,SelectionTarget? target=null,FeatureId? feature=null,
     OccurrencePath? path=null,SketchId? sketch=null,Func<IEnumerable<ModelTreeItemViewModel>>? loadChildren=null,
-    bool isSuppressed=false,bool isAfterCursor=false):ObservableObject
+    bool isSuppressed=false,bool isAfterCursor=false,DefinitionId? part=null):ObservableObject
 {
+    /// <summary>The part whose history a feature or rollback bar row belongs to.</summary>
+    public DefinitionId? Part {get;}=part;
+    public bool IsRollbackBar=>Kind==ModelTreeToolboxViewModel.RollbackBarKind;
     private Func<IEnumerable<ModelTreeItemViewModel>>? loader=loadChildren;
     public string Name {get;}=name;
     public string Kind {get;}=kind;

@@ -78,6 +78,7 @@ public partial class ViewportPane
         host.Destroying+=OnHostDestroying;
         host.ShortcutPressed+=OnShortcut;
         host.ContextMenuRequested+=OnContextMenu;
+        host.DoubleClicked+=OnDoubleClicked;
         host.RadialStarted+=OnRadialStarted;host.RadialMoved+=OnRadialMoved;
         host.RadialModifiersChanged+=OnRadialModifiersChanged;
         host.RadialCompleted+=OnRadialCompleted;host.RadialCancelled+=OnRadialCancelled;
@@ -199,6 +200,7 @@ public partial class ViewportPane
             Retire(()=>closing.Destroying-=OnHostDestroying);
             Retire(()=>closing.ShortcutPressed-=OnShortcut);
             Retire(()=>closing.ContextMenuRequested-=OnContextMenu);
+            Retire(()=>closing.DoubleClicked-=OnDoubleClicked);
             Retire(()=>closing.RadialStarted-=OnRadialStarted);
             Retire(()=>closing.RadialMoved-=OnRadialMoved);
             Retire(()=>closing.RadialModifiersChanged-=OnRadialModifiersChanged);
@@ -382,6 +384,13 @@ public partial class ViewportPane
             edit.IsEnabled=document.SelectedBodyFeature is not null&&!document.IsReadOnly&&!document.IsClosingRequested&&document.EditingFeature is null;
         ReviewMenu.PlacementTarget=HostPanel;ReviewMenu.Placement=PlacementMode.RelativePoint;
         ReviewMenu.HorizontalOffset=point.X;ReviewMenu.VerticalOffset=point.Y;ReviewMenu.IsOpen=true;
+    }
+    // Double-clicking a body opens the feature that made it, as in other CAD applications.
+    private void OnDoubleClicked(object? sender,Point point)
+    {
+        if(document is not {} vm||vm.IsReadOnly||vm.IsClosingRequested||vm.EditingFeature is not null||vm.IsViewportConstructing||
+           vm.Review.HasViewportReview||vm.SelectedBodyFeature is not {} feature)return;
+        vm.EditFeature(feature);
     }
     private void OnEditFeatureClicked(object sender,RoutedEventArgs e){if(document?.SelectedBodyFeature is {} feature)document.EditFeature(feature);}
     private void OnFitClicked(object sender,RoutedEventArgs e)=>document?.FitView();
@@ -814,6 +823,8 @@ public partial class ViewportPane
         if(shortcut.Key==27){Guard(()=>host?.Viewport?.CancelInput());document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
+        // Space or Enter repeats the last ribbon tool (SolidWorks uses Enter).
+        if(shortcut.Key is 0x20 or 0x0D&&shortcut.Modifiers==0){if(main?.RepeatLastCommandCommand.CanExecute(null)==true)main.RepeatLastCommandCommand.Execute(null);return;}
         // Run the main window's own key binding, so the viewport answers exactly the shortcuts the window and its menu show.
         if(System.Windows.Application.Current.MainWindow is not {} window||
            MatchingBinding(window.InputBindings,KeyInterop.KeyFromVirtualKey(shortcut.Key),ToModifierKeys(shortcut.Modifiers)) is not {} binding)return;

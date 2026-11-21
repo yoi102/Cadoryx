@@ -75,8 +75,51 @@ public partial class ModelTreeToolboxView
     private void OnTreeItemSelected(object sender,RoutedEventArgs e)
     {if(ReferenceEquals(sender,e.OriginalSource)&&sender is FrameworkElement row)row.BringIntoView();}
     // Ctrl+click on a body row adds it to the selection or removes it, without changing the tree's own selected row.
+    private const string DragFormat="Cadoryx.ModelTreeRow";
+    private Point? dragStart;private ModelTreeItemViewModel? dragRow;
+    private static TreeViewItem? RowUnder(DependencyObject? source)
+    {
+        while(source is not null and not TreeViewItem)source=source is Visual?VisualTreeHelper.GetParent(source):LogicalTreeHelper.GetParent(source);
+        return source as TreeViewItem;
+    }
+    private void OnTreeItemPreviewMouseMove(object sender,MouseEventArgs e)
+    {
+        if(e.LeftButton!=MouseButtonState.Pressed){dragStart=null;dragRow=null;return;}
+        if(dragStart is not {} start||dragRow is not {} row)return;
+        var now=e.GetPosition(ModelTree);
+        if(Math.Abs(now.X-start.X)<SystemParameters.MinimumHorizontalDragDistance&&Math.Abs(now.Y-start.Y)<SystemParameters.MinimumVerticalDragDistance)return;
+        dragStart=null;dragRow=null;
+        if(row.IsRenaming)return;
+        DragDrop.DoDragDrop(ModelTree,new DataObject(DragFormat,row),DragDropEffects.Move);
+        e.Handled=true;
+    }
+    private (ModelTreeToolboxViewModel Vm,ModelTreeItemViewModel Dragged,ModelTreeItemViewModel Target,bool After)? DropTarget(object sender,DragEventArgs e)
+    {
+        if(DataContext is not ModelTreeToolboxViewModel vm||e.Data.GetData(DragFormat) is not ModelTreeItemViewModel dragged||
+           sender is not TreeViewItem item||RowUnder(e.OriginalSource as DependencyObject)!=item||item.DataContext is not ModelTreeItemViewModel target||
+           !vm.CanDropOnFeature(dragged,target))return null;
+        // The lower half of the row means "after this feature".
+        return (vm,dragged,target,e.GetPosition(item).Y>16);
+    }
+    private void OnTreeItemDragOver(object sender,DragEventArgs e)
+    {
+        if(sender is TreeViewItem item&&RowUnder(e.OriginalSource as DependencyObject)!=item)return;
+        e.Effects=DropTarget(sender,e) is null?DragDropEffects.None:DragDropEffects.Move;e.Handled=true;
+    }
+    private async void OnTreeItemDrop(object sender,DragEventArgs e)
+    {
+        if(sender is TreeViewItem item&&RowUnder(e.OriginalSource as DependencyObject)!=item)return;
+        if(DropTarget(sender,e) is not {} drop)return;
+        e.Handled=true;
+        if(drop.Dragged.IsRollbackBar)await drop.Vm.MoveRollbackBarAsync(drop.Target,drop.After);
+        else await drop.Vm.MoveFeatureToAsync(drop.Dragged,drop.Target,drop.After);
+    }
     private void OnTreeItemPreviewMouseDown(object sender,MouseButtonEventArgs e)
     {
+        // A drag starts from the row under the pointer: a feature (reorder) or the rollback bar.
+        if(Keyboard.Modifiers==ModifierKeys.None&&ReferenceEquals(RowUnder(e.OriginalSource as DependencyObject),sender)&&
+           sender is TreeViewItem {DataContext:ModelTreeItemViewModel candidate}&&(candidate.Feature is not null||candidate.IsRollbackBar))
+        {dragStart=e.GetPosition(ModelTree);dragRow=candidate;}
         if(Keyboard.Modifiers!=ModifierKeys.Control||sender is not TreeViewItem {DataContext:ModelTreeItemViewModel {Target:not null} item}||
            DataContext is not ModelTreeToolboxViewModel vm)return;
         // The preview event tunnels through every ancestor row first; only the row under the pointer acts.

@@ -724,6 +724,13 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        /// <summary>The undo list heading.</summary>
+        public static string UndoList {
+            get {
+                return ResourceManager.GetString("UndoList", resourceCulture);
+            }
+        }
+        
         /// <summary>File > Recent files.</summary>
         public static string RecentFiles {
             get {

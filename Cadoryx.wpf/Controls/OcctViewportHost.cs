@@ -21,6 +21,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     private static readonly ushort Atom=Register();
     private nint hwnd;
     private bool contextClick;
+    // The second press of a left double-click (WM_LBUTTONDBLCLK): its release reports DoubleClicked.
+    private bool doubleClick;
+    private int doubleClickX,doubleClickY;
     private bool mouseTracking;
     private int contextX,contextY;
     private long inputSequence;
@@ -157,6 +160,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     /// <summary>Esc, or a Ctrl key combination, pressed while the native viewport has focus. Modifiers: 1 Shift, 2 Ctrl, 4 Alt.</summary>
     public event EventHandler<ViewportShortcut>? ShortcutPressed;
     public event EventHandler<System.Windows.Point>? ContextMenuRequested;
+    /// <summary>A left double-click without dragging, at client coordinates; the clicks have already selected as usual.</summary>
+    public event EventHandler<System.Windows.Point>? DoubleClicked;
     private bool WithinContextSlop(int x,int y)
     {
         var dpi=System.Windows.Media.VisualTreeHelper.GetDpi(this);
@@ -229,9 +234,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     }
                     if(message is 0x101 or 0x104 or 0x105 or 0x290 or 0x291)break;
                     int key=(int)w;
-                    // The native viewer reads no keys, so Esc, Delete, F (fit all) and Ctrl combinations go to the window's shortcuts
+                    // The native viewer reads no keys, so Esc, Delete, F (fit all), Space/Enter (repeat) and Ctrl combinations go to the window's shortcuts
                     // (the radial menu key without Ctrl was handled above).
-                    if(key==27||(key is 0x2E or 0x46)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key)))
+                    if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key)))
                     {
                         if(key==27)host.CancelCapture();
                         var shortcut=new ViewportShortcut(key,modifiers);
@@ -268,19 +273,32 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     }
                     viewer.PointerMoved(x,y,buttons,modifiers);return 0;
                 case 0x2A3:host.mouseTracking=false;viewer.PointerExited();return 0;
-                case 0x201:case 0x207:case 0x204:
+                case 0x201:case 0x203:case 0x207:case 0x204:
                     host.CancelRadial();
                     host.inputSequence++;
+                    host.doubleClick=message==0x203;host.doubleClickX=x;host.doubleClickY=y;
                     host.contextClick=message==0x204&&!viewer.HasPointerCapture&&modifiers==0;
                     host.contextX=x;host.contextY=y;
                     if(Native.GetFocus()!=hwnd)Native.SetFocus(hwnd);
                     if(Native.GetCapture()!=hwnd)Native.SetCapture(hwnd);
-                    viewer.PointerPressed(message==0x201?0:message==0x207?1:2,x,y,modifiers);return 0;
+                    viewer.PointerPressed(message is 0x201 or 0x203?0:message==0x207?1:2,x,y,modifiers);return 0;
                 case 0x202:case 0x208:case 0x205:
                     bool showMenu=message==0x205&&host.contextClick&&host.WithinContextSlop(x,y)&&modifiers==0;
+                    bool doubleClicked=message==0x202&&host.doubleClick&&Math.Abs(x-host.doubleClickX)<=4&&Math.Abs(y-host.doubleClickY)<=4;
+                    host.doubleClick=false;
                     host.contextClick=false;
                     try{viewer.PointerReleased(message==0x202?0:message==0x208?1:2,x,y,modifiers);}
                     finally{if(!viewer.HasPointerCapture&&Native.GetCapture()==hwnd)Native.ReleaseCapture();}
+                    if(doubleClicked)
+                    {
+                        long sequence=host.inputSequence;
+                        // After the click's own selection has reached the document.
+                        host.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,()=>
+                        {
+                            if(host.hwnd==hwnd&&host.Viewport is not null&&!suspended&&sequence==host.inputSequence)
+                                host.DoubleClicked?.Invoke(host,new(x,y));
+                        });
+                    }
                     if(showMenu)
                     {
                         var screen=new Point{x=x,y=y};Native.ClientToScreen(hwnd,ref screen);
@@ -306,7 +324,7 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     }
     private static ushort Register()
     {
-        var info=new WindowClass{Size=(uint)Marshal.SizeOf<WindowClass>(),Style=0x20,Procedure=Marshal.GetFunctionPointerForDelegate(Proc),Instance=Native.GetModuleHandle(null),Cursor=Native.LoadCursor(0,32512),Name=ClassName};
+        var info=new WindowClass{Size=(uint)Marshal.SizeOf<WindowClass>(),Style=0x28,Procedure=Marshal.GetFunctionPointerForDelegate(Proc),Instance=Native.GetModuleHandle(null),Cursor=Native.LoadCursor(0,32512),Name=ClassName};
         var result=Native.RegisterClassEx(in info);return result!=0?result:throw new Win32Exception(Marshal.GetLastPInvokeError());
     }
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate nint WindowProc(nint hwnd,uint message,nuint w,nint l);

@@ -2106,6 +2106,24 @@
   <data name="CannotOpenFileTypeFormat" xml:space="preserve">
     <value>{0} は Cadoryx で開けないファイル形式です。</value>
   </data>
+  <data name="PasteBodies" xml:space="preserve">
+    <value>ボディを貼り付け</value>
+  </data>
+  <data name="CopyNameFormat" xml:space="preserve">
+    <value>{0}（コピー）</value>
+  </data>
+  <data name="CopiedBodiesFormat" xml:space="preserve">
+    <value>{0} 個のボディをコピーしました。</value>
+  </data>
+  <data name="RollbackBar" xml:space="preserve">
+    <value>ロールバック バー</value>
+  </data>
+  <data name="UndoList" xml:space="preserve">
+    <value>元に戻す履歴</value>
+  </data>
+  <data name="SearchCommands" xml:space="preserve">
+    <value>コマンドの検索</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
   </data>

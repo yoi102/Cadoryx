@@ -31,6 +31,10 @@ public sealed partial class NativeViewer
         return GetSelection();
     }
 
+    /// <summary>
+    /// Rectangle selection from the press (x1, y1) to (x2, y2). As in other CAD applications, dragging left to right
+    /// selects only what lies wholly inside; dragging right to left also selects what the rectangle crosses.
+    /// </summary>
     public IReadOnlyList<ViewerPresentation> SelectRectangle(int x1, int y1, int x2, int y2,
         ViewerSelectionMode mode = ViewerSelectionMode.Replace)
     {
@@ -39,7 +43,10 @@ public sealed partial class NativeViewer
         EnsureThread();
         using var min = new NCollection_Vec2_int_(Math.Min(x1, x2), Math.Min(y1, y2));
         using var max = new NCollection_Vec2_int_(Math.Max(x1, x2), Math.Max(y1, y2));
-        context.SelectRectangle(min, max, view, scheme);
+        using var selector = context.MainSelector();
+        selector.AllowOverlapDetection(x2 < x1);
+        try { context.SelectRectangle(min, max, view, scheme); }
+        finally { selector.AllowOverlapDetection(false); }
         context.UpdateCurrentViewer();
         return GetSelection();
     }

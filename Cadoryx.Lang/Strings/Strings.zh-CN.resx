@@ -2106,6 +2106,24 @@
   <data name="CannotOpenFileTypeFormat" xml:space="preserve">
     <value>{0} 不是 Cadoryx 能打开的文件类型。</value>
   </data>
+  <data name="PasteBodies" xml:space="preserve">
+    <value>粘贴实体</value>
+  </data>
+  <data name="CopyNameFormat" xml:space="preserve">
+    <value>{0}（副本）</value>
+  </data>
+  <data name="CopiedBodiesFormat" xml:space="preserve">
+    <value>已复制 {0} 个实体。</value>
+  </data>
+  <data name="RollbackBar" xml:space="preserve">
+    <value>回退控制棒</value>
+  </data>
+  <data name="UndoList" xml:space="preserve">
+    <value>撤销历史</value>
+  </data>
+  <data name="SearchCommands" xml:space="preserve">
+    <value>搜索命令</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>
   </data>

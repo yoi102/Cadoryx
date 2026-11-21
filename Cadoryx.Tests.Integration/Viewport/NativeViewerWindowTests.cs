@@ -71,6 +71,74 @@ public sealed class NativeViewerWindowTests
     }
 
     [Fact]
+    public void OrbitTurnsAboutTheModelPointUnderTheCursor()
+    {
+        _ = NativeRuntime.Info;
+        nint hwnd = CreateHiddenWindow();
+        try
+        {
+            using var viewer = NativeViewer.Create(hwnd);
+            using var maker = new global::OCCT.BRepPrimAPI_MakeBox(10, 20, 30);
+            using var box = maker.Shape();
+            viewer.DisplayInMode(box, ViewerDisplayMode.Shaded);
+            viewer.FitAll();
+            var cursor = viewer.WorldToScreen(new ViewerXyz(5, 10, 15));
+            var pivot = viewer.PointUnderCursor(cursor.X, cursor.Y);
+            Assert.NotNull(pivot);
+            var before = viewer.GetCamera();
+
+            viewer.Input.PointerPressed(ViewerPointerButton.Right, cursor.X, cursor.Y);
+            viewer.Input.PointerMoved(cursor.X + 60, cursor.Y - 30, ViewerPointerButtons.Right);
+            Assert.NotEqual(before, viewer.GetCamera());
+            var held = viewer.WorldToScreen(pivot!.Value);
+            Assert.InRange(held.X, cursor.X - 1, cursor.X + 1);
+            Assert.InRange(held.Y, cursor.Y - 1, cursor.Y + 1);
+            viewer.Input.PointerReleased(ViewerPointerButton.Right, cursor.X + 60, cursor.Y - 30);
+
+            // Over empty space the orbit still works, about the view's own centre.
+            Assert.Null(viewer.PointUnderCursor(2, 2));
+            viewer.Input.PointerPressed(ViewerPointerButton.Right, 2, 2);
+            viewer.Input.PointerMoved(40, 20, ViewerPointerButtons.Right);
+            viewer.Input.PointerReleased(ViewerPointerButton.Right, 40, 20);
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+
+    [Fact]
+    public void RectangleSelectionIsWindowLeftToRightAndCrossingRightToLeft()
+    {
+        _ = NativeRuntime.Info;
+        nint hwnd = CreateHiddenWindow();
+        try
+        {
+            using var viewer = NativeViewer.Create(hwnd);
+            using var leftMaker = new global::OCCT.BRepPrimAPI_MakeBox(10, 10, 10);
+            using var left = leftMaker.Shape();
+            using var rightCorner = new global::OCCT.gp_Pnt(30, 0, 0);
+            using var rightMaker = new global::OCCT.BRepPrimAPI_MakeBox(rightCorner, 10, 10, 10);
+            using var right = rightMaker.Shape();
+            var a = viewer.DisplayInMode(left, ViewerDisplayMode.Shaded); var b = viewer.DisplayInMode(right, ViewerDisplayMode.Shaded);
+            viewer.SetProjection(ViewerProjection.Front);
+            viewer.FitAll();
+            ViewerPixelPoint[] Corners(double x0) => [.. from x in new[] { x0, x0 + 10 } from y in new[] { 0.0, 10 } from z in new[] { 0.0, 10 }
+                                                       select viewer.WorldToScreen(new ViewerXyz(x, y, z))];
+            var l = Corners(0); var r = Corners(30);
+            int top = l.Concat(r).Min(p => p.Y) - 4, bottom = l.Concat(r).Max(p => p.Y) + 4;
+            int start = l.Min(p => p.X) - 4, middle = (r.Min(p => p.X) + r.Max(p => p.X)) / 2;
+
+            Assert.Equal([a], viewer.SelectRectangle(start, top, middle, bottom));
+            viewer.ClearSelection();
+            var crossing = viewer.SelectRectangle(middle, top, start, bottom);
+            Assert.Equal(2, crossing.Count);
+            Assert.Contains(a, crossing); Assert.Contains(b, crossing);
+            // The crossing mode ends with the gesture.
+            viewer.ClearSelection();
+            Assert.Equal([a], viewer.SelectRectangle(start, top, middle, bottom));
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+
+    [Fact]
     public void ViewerRejectsDestroyedWindow()
     {
         _ = NativeRuntime.Info;

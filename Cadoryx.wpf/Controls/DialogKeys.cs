@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Cadoryx.wpf.Controls;
 
@@ -36,6 +37,58 @@ public static class DialogKeys
         if(Window.GetWindow(button) is not {} window||(bool)window.GetValue(HookedProperty))return;
         window.SetValue(HookedProperty,true);
         window.PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Enter&&Keyboard.Modifiers==ModifierKeys.None&&!e.Handled&&Handle(window,Keyboard.FocusedElement as DependencyObject))e.Handled=true;};
+        var live=new LivePreview(window,LivePreview.DefaultDelay);
+        // Only the user's own input arms the live preview, so a failed preview is not retried in a loop.
+        window.PreviewKeyUp+=(_,e)=>{if(e.Key is not (Key.Enter or Key.Escape or Key.Tab))live.Arm();};
+        window.PreviewMouseUp+=(_,_)=>live.Arm();
+        window.AddHandler(Selector.SelectionChangedEvent,new RoutedEventHandler((_,_)=>{if(window.IsKeyboardFocusWithin)live.Arm();}),true);
+    }
+
+    /// <summary>
+    /// Recalculates the preview shortly after the user changes a value, as other CAD dialogs show the result live.
+    /// A change arms it; the next view-model change (the value reaching it) starts a short wait, then the preview runs
+    /// if confirming needs one. Nothing runs again until the user changes something else.
+    /// </summary>
+    internal sealed class LivePreview
+    {
+        internal static readonly TimeSpan DefaultDelay=TimeSpan.FromMilliseconds(500);
+        private readonly FrameworkElement root;
+        private readonly DispatcherTimer timer;
+        private System.ComponentModel.INotifyPropertyChanged? source;
+        private bool armed;
+        internal int Runs {get;private set;}
+
+        internal LivePreview(FrameworkElement root,TimeSpan delay)
+        {
+            this.root=root;
+            timer=new DispatcherTimer(DispatcherPriority.Background,root.Dispatcher){Interval=delay};
+            timer.Tick+=(_,_)=>Fire();
+            root.DataContextChanged+=(_,_)=>Attach();
+            Attach();
+        }
+        internal void Arm()=>armed=true;
+        private void Attach()
+        {
+            if(source is not null)source.PropertyChanged-=OnChanged;
+            source=root.DataContext as System.ComponentModel.INotifyPropertyChanged;
+            if(source is not null)source.PropertyChanged+=OnChanged;
+        }
+        private void OnChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if(!armed)return;
+            timer.Stop();timer.Start();
+        }
+        internal void Fire()
+        {
+            timer.Stop();
+            if(!armed)return;
+            armed=false;
+            var buttons=Descendants(root).OfType<ButtonBase>().Where(b=>Shown(b)).ToArray();
+            if(buttons.Any(b=>GetEnterAction(b)==DialogEnterAction.Confirm&&b.IsEnabled))return;
+            if(buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Preview&&b.IsEnabled) is not {} preview)return;
+            if(UIElementAutomationPeer.CreatePeerForElement(preview)?.GetPattern(PatternInterface.Invoke) is IInvokeProvider invoke)
+            {invoke.Invoke();Runs++;}
+        }
     }
 
     /// <summary>Runs Enter for the buttons under <paramref name="root"/>; false when Enter belongs to the focused control or nothing can run.</summary>

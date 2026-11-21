@@ -81,7 +81,9 @@ public sealed partial class OcctViewport
             shape=new global::OCCT.TopoDS_Shape(construction108_1Value);
             construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
             presentation=viewer.Display(shape);
-            presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);presentation.SetColor(new(.05,.65,.95));
+            presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);
+            // Blue: dragged left to right, selects what lies wholly inside. Green: right to left, also what it crosses.
+            presentation.SetColor(x<pressX?new(.15,.8,.3):new(.05,.65,.95));
             presentation.SetOverlay(true);
             // The compound contains edges only. Face selection creates no
             // sensitive entities, so the outline cannot become a model pick.

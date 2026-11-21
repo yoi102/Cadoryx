@@ -7,6 +7,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
              xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+             xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
              AutomationProperties.AutomationId="MainStatusBar">
@@ -136,6 +137,22 @@
                                   Click="GridSnapClicked">
                         <md:PackIcon Kind="Magnet" Width="16" Height="16" />
                     </ToggleButton>
+                </StackPanel>
+                <Rectangle Style="{StaticResource StatusDivider}" />
+                <!-- Selection filter: whole bodies, faces or edges (also in the viewport menu). -->
+                <StackPanel x:Name="SelectionLevelInputs" Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionEntity}}"
+                                 IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Entity}">
+                        <md:PackIcon Kind="CubeOutline" Width="16" Height="16" />
+                    </RadioButton>
+                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionFace}}"
+                                 IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Face}">
+                        <md:PackIcon Kind="SquareRoundedOutline" Width="16" Height="16" />
+                    </RadioButton>
+                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionEdge}}"
+                                 IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Edge}">
+                        <md:PackIcon Kind="VectorLine" Width="16" Height="16" />
+                    </RadioButton>
                 </StackPanel>
                 <Rectangle Style="{StaticResource StatusDivider}" />
                 <TextBlock x:Name="DisplayUnitText" Text="{Binding ActiveDocument.DisplayUnitSymbol}"

@@ -290,13 +290,53 @@ public sealed partial class NativeViewer : IDisposable
 
     public void Pan(int deltaX, int deltaY) { EnsureThread(); view.Pan(deltaX, deltaY, 1.0, true); }
 
+    // Orbit pivot: the model point under the cursor when the drag started, as in other CAD viewers.
+    private ViewerXyz? rotationPivot;
+    private int rotationStartX, rotationStartY;
+
+    /// <summary>Starts an orbit about the model point under (x, y); over empty space the view's own centre is used.</summary>
     public void StartRotation(int x, int y, double zRotationThreshold = 0.4)
     {
         if (!double.IsFinite(zRotationThreshold) || zRotationThreshold < 0) throw new ArgumentOutOfRangeException(nameof(zRotationThreshold));
-        EnsureThread(); view.StartRotation(x, y, zRotationThreshold);
+        EnsureThread();
+        rotationPivot = PointUnderCursor(x, y);
+        if (rotationPivot is { } pivot)
+        {
+            rotationStartX = x; rotationStartY = y;
+            view.Rotate(0, 0, 0, pivot.X, pivot.Y, pivot.Z, true);
+            return;
+        }
+        view.StartRotation(x, y, zRotationThreshold);
     }
 
-    public void Rotate(int x, int y) { EnsureThread(); view.Rotation(x, y); SyncViewCubeRollArrows(); }
+    public void Rotate(int x, int y)
+    {
+        EnsureThread();
+        if (rotationPivot is { } pivot)
+        {
+            int width = 0, height = 0;
+            window.Size(ref width, ref height);
+            // Half a turn across the whole view, like V3d_View::Rotation.
+            double ax = (x - rotationStartX) * Math.PI / Math.Max(1, width);
+            double ay = (rotationStartY - y) * Math.PI / Math.Max(1, height);
+            view.Rotate(ax, ay, 0, pivot.X, pivot.Y, pivot.Z, false);
+        }
+        else view.Rotation(x, y);
+        SyncViewCubeRollArrows();
+    }
+
+    /// <summary>The model point AIS detection finds under the pixel, or null over empty space.</summary>
+    public ViewerXyz? PointUnderCursor(int x, int y)
+    {
+        EnsureThread();
+        context.MoveTo(x, y, view, false);
+        if (!context.HasDetected()) return null;
+        using var selector = context.MainSelector();
+        if (selector.NbPicked() < 1) return null;
+        using var point = selector.PickedPoint(1);
+        var picked = new ViewerXyz(point.X(), point.Y(), point.Z());
+        return picked.IsFinite ? picked : null;
+    }
 
     public void ZoomWindow(int x1, int y1, int x2, int y2)
     {

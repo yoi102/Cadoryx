@@ -35,6 +35,10 @@ public partial class MainWindow
     {
         Controls.ShortcutHint.Register();
         InitializeComponent();
+        // Ctrl+Shift+P searches the ribbon's commands by name.
+        InputBindings.Add(new System.Windows.Input.KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(()=>
+            Controls.CommandPalette.Show(this,Ribbon,Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands",Cadoryx.Lang.Strings.Strings.Culture)??"Search commands")),
+            System.Windows.Input.Key.P,System.Windows.Input.ModifierKeys.Control|System.Windows.Input.ModifierKeys.Shift));
         _viewModel = viewModel;
         _viewModel.InitializeWorkspaceTools();
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;

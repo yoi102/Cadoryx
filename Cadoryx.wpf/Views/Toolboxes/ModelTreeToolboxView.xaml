@@ -3,7 +3,7 @@
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
- xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels" xmlns:hist="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
  mc:Ignorable="d"
@@ -57,8 +57,24 @@
    </Expander>
   </StackPanel>
   <Expander x:Name="HistoryExpander" DockPanel.Dock="Bottom" Header="{I18N {x:Static r:LangKeys.SessionHistory}}" Margin="0,8,0,0">
-   <ScrollViewer x:Name="HistoryScroll" MaxHeight="140" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <ScrollViewer x:Name="HistoryScroll" MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <StackPanel DataContext="{Binding History}" Margin="8,8,8,10">
+    <!-- Undo list: redoable steps (dimmed) above the undoable ones, newest first; clicking one goes back or forward to it. -->
+    <TextBlock Text="{I18N {x:Static r:LangKeys.UndoList}}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+    <ItemsControl x:Name="UndoList" ItemsSource="{Binding Steps}" Margin="0,0,0,10">
+     <ItemsControl.ItemTemplate>
+      <DataTemplate DataType="{x:Type hist:HistoryStep}">
+       <Button Command="{Binding DataContext.GoToCommand,RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+               HorizontalContentAlignment="Left" Padding="6,2" Height="24" Style="{StaticResource MaterialDesignFlatButton}">
+        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis">
+         <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+          <DataTrigger Binding="{Binding IsRedo}" Value="True"><Setter Property="Opacity" Value="0.45"/><Setter Property="FontStyle" Value="Italic"/></DataTrigger>
+         </Style.Triggers></Style></TextBlock.Style>
+        </TextBlock>
+       </Button>
+      </DataTemplate>
+     </ItemsControl.ItemTemplate>
+    </ItemsControl>
     <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,6"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.HistoryBudgetHint}}" TextWrapping="Wrap" Opacity="0.65" Margin="0,0,0,10"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.HistoryEntryLimit}}" Margin="0,0,0,4"/>
@@ -70,7 +86,7 @@
    </StackPanel>
    </ScrollViewer>
   </Expander>
-  <TreeView x:Name="ModelTree" ItemsSource="{Binding Items}" SelectedItemChanged="OnSelectedItemChanged" KeyDown="OnTreeKeyDown" BorderThickness="0"
+  <TreeView x:Name="ModelTree" AllowDrop="True" ItemsSource="{Binding Items}" SelectedItemChanged="OnSelectedItemChanged" KeyDown="OnTreeKeyDown" BorderThickness="0"
             AutomationProperties.AutomationId="ModelTree"
             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
             ScrollViewer.CanContentScroll="True">
@@ -128,6 +144,10 @@
     </Setter>
     <EventSetter Event="Selected" Handler="OnTreeItemSelected"/>
     <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnTreeItemPreviewMouseDown"/>
+    <!-- Drag a feature to reorder it, or the rollback bar to roll history back or forward. -->
+    <EventSetter Event="PreviewMouseMove" Handler="OnTreeItemPreviewMouseMove"/>
+    <EventSetter Event="DragOver" Handler="OnTreeItemDragOver"/>
+    <EventSetter Event="Drop" Handler="OnTreeItemDrop"/>
     <EventSetter Event="MouseDoubleClick" Handler="OnTreeItemDoubleClick"/>
     <EventSetter Event="ContextMenuOpening" Handler="OnFeatureContextMenuOpening"/>
    </Style></TreeView.ItemContainerStyle>
@@ -163,9 +183,19 @@
          </DataTrigger>
          <DataTrigger Binding="{Binding IsAfterCursor}" Value="True"><Setter Property="Opacity" Value="0.45"/></DataTrigger>
          <DataTrigger Binding="{Binding IsShown}" Value="False"><Setter Property="Opacity" Value="0.5"/></DataTrigger>
+         <DataTrigger Binding="{Binding IsRollbackBar}" Value="True">
+          <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}"/><Setter Property="FontWeight" Value="SemiBold"/>
+          <Setter Property="Cursor" Value="SizeNS"/>
+         </DataTrigger>
          <DataTrigger Binding="{Binding IsRenaming}" Value="True"><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
         </Style.Triggers></Style></TextBlock.Style>
        </TextBlock>
+       <Border Height="3" VerticalAlignment="Bottom" Margin="0,0,6,2" CornerRadius="1" IsHitTestVisible="False"
+               Background="{DynamicResource MaterialDesign.Brush.Primary}">
+        <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+         <DataTrigger Binding="{Binding IsRollbackBar}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+        </Style.Triggers></Style></Border.Style>
+       </Border>
        <!-- In-place rename (F2): Enter or leaving the box applies, Esc cancels. -->
        <TextBox Text="{Binding EditName,UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,6,0"
                 KeyDown="OnRenameKeyDown" LostKeyboardFocus="OnRenameLostFocus" IsVisibleChanged="OnRenameVisibleChanged">

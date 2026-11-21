@@ -58,6 +58,43 @@ public sealed class DialogKeysTests
         Assert.Equal((1,1),(preview.Runs,confirm.Runs));
     });
 
+    private sealed class Editor : System.ComponentModel.INotifyPropertyChanged
+    {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        public void Change()=>PropertyChanged?.Invoke(this,new("Width"));
+    }
+    private static void Wait(TimeSpan time)
+    {
+        var frame=new DispatcherFrame();
+        var timer=new DispatcherTimer{Interval=time};timer.Tick+=(_,_)=>{timer.Stop();frame.Continue=false;};timer.Start();
+        Dispatcher.PushFrame(frame);
+    }
+
+    [Fact]
+    public void ALiveChangePreviewsOnceAfterAShortWait()=>Sta(()=>
+    {
+        bool previewed=false;var editor=new Editor();
+        var preview=new Counter();var confirm=new Counter(()=>previewed);
+        var previewButton=new Button{Command=preview};DialogKeys.SetEnterAction(previewButton,DialogEnterAction.Preview);
+        var confirmButton=new Button{Command=confirm};DialogKeys.SetEnterAction(confirmButton,DialogEnterAction.Confirm);
+        var root=new StackPanel{DataContext=editor,Children={previewButton,confirmButton}};
+        var live=new DialogKeys.LivePreview(root,TimeSpan.FromMilliseconds(30));
+
+        // A view-model change without user input (e.g. the preview's own status) does nothing.
+        editor.Change();Wait(TimeSpan.FromMilliseconds(120));
+        Assert.Equal(0,preview.Runs);
+
+        live.Arm();editor.Change();editor.Change();
+        Assert.Equal(0,preview.Runs);
+        Wait(TimeSpan.FromMilliseconds(150));
+        Assert.Equal(1,preview.Runs);Assert.Equal(1,live.Runs);
+
+        // Once previewed (confirm available), further edits are left to the user's Enter or Confirm.
+        previewed=true;confirm.Changed();
+        live.Arm();editor.Change();Wait(TimeSpan.FromMilliseconds(150));
+        Assert.Equal(1,preview.Runs);Assert.Equal(0,confirm.Runs);
+    });
+
     private static readonly XNamespace Presentation="http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XName EnterAction=XNamespace.Get("clr-namespace:Cadoryx.wpf.Controls")+"DialogKeys.EnterAction";
     private static string ViewPath(string view,[CallerFilePath] string source="")=>

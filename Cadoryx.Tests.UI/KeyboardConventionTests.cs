@@ -43,6 +43,8 @@ public sealed class KeyboardConventionTests
     [InlineData("Y","Control","RedoCommand")]
     [InlineData("Z","Control+Shift","RedoCommand")]
     [InlineData("A","Control","SelectAllCommand")]
+    [InlineData("C","Control","CopyBodiesCommand")]
+    [InlineData("V","Control","PasteBodiesCommand")]
     public void MainWindowAnswersTheStandardShortcut(string key,string modifiers,string command)
     {
         var bindings=XDocument.Load(WpfPath("MainWindow.xaml")).Descendants(Presentation+"KeyBinding");

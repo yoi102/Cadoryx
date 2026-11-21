@@ -237,6 +237,80 @@ public sealed class M6WorkspaceToolsTests
         finally{tree.Bind(null);vm.Detach();}
     }
 
+    [Fact] public async Task TreeNestsSketchesUnderFeaturesAndDragsFeaturesAndTheRollbackBar()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var draft=new Cadoryx.Editor.Sketches.SketchDraft(CadSketch.Create(part,"Profile",RigidTransform3d.Identity));draft.AddRectangle(new(0,0),new(4,3));
+        await session.ExecuteAsync(new Cadoryx.Commands.Sketches.UpsertSketchCommand(draft.Value,new Cadoryx.Sketching.ManagedSketchConstraintSolver()));
+        var sketch=session.Snapshot.Sketches[draft.Value.Id];var profile=SketchProfileReference.Create(sketch,sketch.Lines.Select(l=>l.Id));
+        await session.ExecuteAsync(new AddBodyCommand(profile.Resolve(session.Snapshot,part,new ExtrudeRecipe(new([]),2,sketch.Plane)),"Pad",part,sketchSource:profile));
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Translate(10,0,0)),"Block",part));
+        var loose=CadSketch.Create(part,"Loose",RigidTransform3d.Identity);
+        await session.ExecuteAsync(new EditDocumentCommand("Add sketch",s=>s with{Sketches=s.Sketches.Add(loose.Id,loose)}));
+        FeatureId Feature(string name)=>session.Snapshot.Features.Values.Single(f=>f.Name==name).Id;
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        var tree=new ModelTreeToolboxViewModel(new Icons());
+        static IEnumerable<ModelTreeItemViewModel> Expand(IEnumerable<ModelTreeItemViewModel> items)
+        {foreach(var item in items.ToArray()){item.IsExpanded=true;yield return item;foreach(var child in Expand(item.Children))yield return child;}}
+        ModelTreeItemViewModel[] History()=>Expand(tree.Items).Single(r=>r.Kind==Cadoryx.Lang.Strings.Strings.FeatureHistory).Children.ToArray();
+        ModelTreeItemViewModel Row(string name)=>History().Single(r=>r.Feature==Feature(name));
+        try
+        {
+            tree.Bind(vm);
+            // The profile sketch is under its feature; the unused sketch stays at part level; the bar ends the history.
+            Assert.Equal(new[]{"Pad","Block",null},History().Select(r=>r.IsRollbackBar?null:r.Name));
+            Assert.Equal(sketch.Id,Assert.Single(Row("Pad").Children).Sketch);
+            var partLevel=Expand(tree.Items).Where(r=>r.Sketch is not null).ToArray();
+            Assert.Equal(2,partLevel.Length);
+            Assert.False(ModelTreeToolboxViewModel.IsInstanceRow(History()[^1]));
+            Assert.False(tree.CanRename(History()[^1]));Assert.False(tree.CanDelete(History()[^1]));
+
+            // Dropping Block on the upper half of Pad moves it first.
+            Assert.True(tree.CanDropOnFeature(Row("Block"),Row("Pad")));
+            await tree.MoveFeatureToAsync(Row("Block"),Row("Pad"),after:false);
+            Assert.Equal(new[]{Feature("Block"),Feature("Pad")},((PartDefinition)session.Snapshot.Definitions[part]).Features);
+
+            // Dropping the bar on the upper half of Pad rolls back before it; on its lower half returns to the end.
+            var bar=History().Single(r=>r.IsRollbackBar);
+            Assert.True(tree.CanDropOnFeature(bar,Row("Pad")));
+            await tree.MoveRollbackBarAsync(Row("Pad"),after:false);
+            Assert.True(session.IsRolledBack);
+            Assert.Equal(new[]{"Block",null,"Pad"},History().Select(r=>r.IsRollbackBar?null:r.Name));
+            Assert.True(Row("Pad").IsAfterCursor);
+            await tree.MoveRollbackBarAsync(Row("Pad"),after:true);
+            Assert.False(session.IsRolledBack);
+            Assert.Null(History()[^1].IsRollbackBar?null:"not the bar");
+        }
+        finally{tree.Bind(null);vm.Detach();}
+    }
+
+    [Fact] public async Task UndoListGoesBackAndForwardToAChosenStep()
+    {
+        var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Steps"),new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        using var history=new SessionHistoryViewModel(vm);
+        try
+        {
+            await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Identity),"A"));
+            var part=session.Snapshot.Bodies.Values.Single().PartId;
+            await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Translate(3,0,0)),"B",part));
+            await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Translate(6,0,0)),"C",part));
+            Assert.Equal(new[]{(1,false),(2,false),(3,false)},history.Steps.Select(s=>(s.Count,s.IsRedo)));
+            Assert.Contains("C",history.Steps[0].Name);
+
+            // Going to the second step undoes B and C together.
+            await history.GoToCommand.ExecuteAsync(history.Steps[1]);
+            Assert.Equal("A",Assert.Single(session.Snapshot.Bodies.Values).Name);
+            Assert.Equal(new[]{(2,true),(1,true),(1,false)},history.Steps.Select(s=>(s.Count,s.IsRedo)));
+            // The top (dimmed) entry redoes both again.
+            await history.GoToCommand.ExecuteAsync(history.Steps[0]);
+            Assert.Equal(3,session.Snapshot.Bodies.Count);
+        }
+        finally{vm.Detach();}
+    }
+
     [Fact] public async Task ModelTreeAndViewportSelectionStayInSync()
     {
         var (snapshot,body,bytes)=Fixture();var assets=new MemoryAssetStore();using var blob=assets.Stage(bytes);
