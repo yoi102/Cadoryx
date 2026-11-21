@@ -2311,6 +2311,9 @@
   <data name="DrawingViewAuxiliary" xml:space="preserve">
     <value>Auxiliary (along the direction)</value>
   </data>
+  <data name="ExplodedView" xml:space="preserve">
+    <value>Exploded view</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>Suppress feature</value>
   </data>

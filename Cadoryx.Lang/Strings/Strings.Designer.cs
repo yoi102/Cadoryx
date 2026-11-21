@@ -808,6 +808,13 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        /// <summary>Ribbon exploded view.</summary>
+        public static string ExplodedView {
+            get {
+                return ResourceManager.GetString("ExplodedView", resourceCulture);
+            }
+        }
+        
         /// <summary>The undo list heading.</summary>
         public static string UndoList {
             get {

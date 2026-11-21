@@ -223,8 +223,9 @@ public partial class CadDocumentViewModel : ObservableDocument
         get
         {
             var current=Session.DisplaySnapshot;
-            return cachedScene is {} cached&&cached.StateId==current.StateId
+            var assembled=cachedScene is {} cached&&cached.StateId==current.StateId
                 ?cached:cachedScene=CadScene.FromDocument(current);
+            return ExplodeFactor>0?Explode(assembled,ExplodeFactor):assembled;
         }
     }
     public CadScene? PreviewScene {get;private set;}

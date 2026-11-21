@@ -2289,6 +2289,9 @@
   <data name="DrawingViewAuxiliary" xml:space="preserve">
     <value>補助投影図（指定方向）</value>
   </data>
+  <data name="ExplodedView" xml:space="preserve">
+    <value>分解図</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
   </data>

@@ -2289,6 +2289,9 @@
   <data name="DrawingViewAuxiliary" xml:space="preserve">
     <value>辅助视图（沿给定方向）</value>
   </data>
+  <data name="ExplodedView" xml:space="preserve">
+    <value>爆炸视图</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>
   </data>

@@ -542,6 +542,13 @@
                                 </Button>
                             </StackPanel>
                         </HeaderedContentControl>
+                        <!-- Exploded view: display only, the model's placements do not change. -->
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.ExplodedView}}">
+                            <Slider x:Name="ExplodeSlider" Width="110" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25"
+                                    VerticalAlignment="Center"
+                                    Value="{Binding ActiveDocument.ExplodeFactor}" ToolTip="{I18N {x:Static r:LangKeys.ExplodedView}}"/>
+                        </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonStandardViews}}">
                             <UniformGrid Rows="2"
