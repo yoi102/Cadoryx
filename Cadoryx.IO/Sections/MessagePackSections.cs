@@ -264,6 +264,9 @@ internal static partial class MessagePackSections
         TransformRecipe t=>new("transform",[],T(t.Transform),[G(t.Source)],[],0),
         ScaleRecipe s=>new("scale",[s.Factor,s.Center.X,s.Center.Y,s.Center.Z],null,[G(s.Source)],[],0),
         SplitRecipe s=>new("split",[s.KeepPositive?1:0],T(s.Plane),[G(s.Source)],[],0),
+        SideDraftRecipe s=>new("side-draft",[s.AngleRadians],T(s.NeutralPlane),[G(s.Source)],[],0),
+        ThinWallRecipe s=>new("thin-wall",[s.Thickness],T(s.Plane),[G(s.Source)],[],0),
+        ThickenRecipe s=>new("thicken",[s.Thickness],null,[G(s.Source)],[],0),
         HolePatternRecipe p=>PackHolePatternRecipe(p),
         ExtrusionPatternRecipe p=>PackExtrusionPatternRecipe(p),
         RepetitionRecipe p=>new("repetition",[],T(p.Frame),[G(p.Source)],[],0,Repetition:
@@ -338,11 +341,11 @@ internal static partial class MessagePackSections
             var revolution=new RevolveRecipe(extrusion.Profile,extrusion.Distance,extrusion.Placement);
             revolution.Validate();return revolution;
         }
-        int numbers=r.Kind switch{"scale"=>4,"split"=>1,"local-box-edge"=>9,"history-edge-fillet"=>3,"history-edge-chamfer"=>4,"extrude-circle"=>4,"extrude-arc" or "extrude-bezier"=>7,"cylinder"=>2,"box"=>3,"sphere"=>1,"cone"=>3,"torus"=>2,"wedge"=>4,"extrude" or "extrude-mixed" or "extrude-spline" or "revolve"=>1,_=>0};
+        int numbers=r.Kind switch{"scale"=>4,"split"=>1,"side-draft"=>1,"thin-wall"=>1,"thicken"=>1,"local-box-edge"=>9,"history-edge-fillet"=>3,"history-edge-chamfer"=>4,"extrude-circle"=>4,"extrude-arc" or "extrude-bezier"=>7,"cylinder"=>2,"box"=>3,"sphere"=>1,"cone"=>3,"torus"=>2,"wedge"=>4,"extrude" or "extrude-mixed" or "extrude-spline" or "revolve"=>1,_=>0};
         if(r.Numbers.Length!=numbers)throw new InvalidDataException("Invalid recipe parameter count.");
-        bool placed=r.Kind is "split" or "local-box-edge" or "box" or "cylinder" or "sphere" or "cone" or "torus" or "wedge" or "transform" or "repetition" or "hole" or "extrude" or "extrude-circle" or "extrude-arc" or "extrude-bezier" or "extrude-spline" or "extrude-mixed" or "revolve";
+        bool placed=r.Kind is "split" or "side-draft" or "thin-wall" or "local-box-edge" or "box" or "cylinder" or "sphere" or "cone" or "torus" or "wedge" or "transform" or "repetition" or "hole" or "extrude" or "extrude-circle" or "extrude-arc" or "extrude-bezier" or "extrude-spline" or "extrude-mixed" or "revolve";
         if(placed!=(r.Placement is not null))throw new InvalidDataException("Invalid recipe placement.");
-        if(r.Kind is "scale" or "split" or "local-box-edge" or "history-edge-fillet" or "history-edge-chamfer" or "import" or "transform" or "repetition" or "hole"){if(r.Sources.Length!=1)throw new InvalidDataException("Expected one source.");}
+        if(r.Kind is "scale" or "split" or "side-draft" or "thin-wall" or "thicken" or "local-box-edge" or "history-edge-fillet" or "history-edge-chamfer" or "import" or "transform" or "repetition" or "hole"){if(r.Sources.Length!=1)throw new InvalidDataException("Expected one source.");}
         else if(r.Kind!="boolean"&&r.Sources.Length!=0)throw new InvalidDataException("Unexpected recipe source.");
         if(r.Kind is not ("extrude" or "revolve")&&r.Profile.Length!=0)throw new InvalidDataException("Unexpected recipe profile.");
         if(r.Holes is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new InvalidDataException("Unexpected circular holes.");
@@ -376,6 +379,9 @@ internal static partial class MessagePackSections
             "transform"=>new TransformRecipe(G(r.Sources[0]),T(r.Placement!)),
             "scale"=>r.Numbers.Length==4?new ScaleRecipe(G(r.Sources[0]),r.Numbers[0],new(r.Numbers[1],r.Numbers[2],r.Numbers[3])):throw new InvalidDataException("Invalid scale feature."),
             "split"=>r.Numbers.Length==1&&r.Numbers[0] is 0 or 1?new SplitRecipe(G(r.Sources[0]),T(r.Placement!),r.Numbers[0]==1):throw new InvalidDataException("Invalid split feature."),
+            "side-draft"=>new SideDraftRecipe(G(r.Sources[0]),T(r.Placement!),r.Numbers[0]),
+            "thin-wall"=>new ThinWallRecipe(G(r.Sources[0]),T(r.Placement!),r.Numbers[0]),
+            "thicken"=>new ThickenRecipe(G(r.Sources[0]),r.Numbers[0]),
             "repetition"=>ReadRepetition(r),
             "hole"=>ReadHole(r),
             "boolean"=>new BooleanRecipe((BooleanOperation)r.Operation,r.Sources.Select(G).ToImmutableArray()),

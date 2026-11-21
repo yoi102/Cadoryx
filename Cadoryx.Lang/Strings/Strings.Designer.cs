@@ -773,6 +773,41 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        /// <summary>Feature option label.</summary>
+        public static string DraftAngleDegrees {
+            get {
+                return ResourceManager.GetString("DraftAngleDegrees", resourceCulture);
+            }
+        }
+        
+        /// <summary>Feature option label.</summary>
+        public static string ThinWallThickness {
+            get {
+                return ResourceManager.GetString("ThinWallThickness", resourceCulture);
+            }
+        }
+        
+        /// <summary>Feature option label.</summary>
+        public static string ThickenBody {
+            get {
+                return ResourceManager.GetString("ThickenBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>Repetition grid label.</summary>
+        public static string GridSecondCount {
+            get {
+                return ResourceManager.GetString("GridSecondCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>Repetition grid label.</summary>
+        public static string GridSecondStep {
+            get {
+                return ResourceManager.GetString("GridSecondStep", resourceCulture);
+            }
+        }
+        
         /// <summary>The undo list heading.</summary>
         public static string UndoList {
             get {

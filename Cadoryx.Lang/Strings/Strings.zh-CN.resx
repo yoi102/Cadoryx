@@ -2256,6 +2256,30 @@
   <data name="InertiaNeedsMaterial" xml:space="preserve">
     <value>指定材料后才能计算惯量。</value>
   </data>
+  <data name="DraftAngleDegrees" xml:space="preserve">
+    <value>拔模角 (°)</value>
+  </data>
+  <data name="ThinWallThickness" xml:space="preserve">
+    <value>薄壁厚度 (mm，0 为实心)</value>
+  </data>
+  <data name="DraftExtrusion" xml:space="preserve">
+    <value>拔模</value>
+  </data>
+  <data name="ThinWallFeature" xml:space="preserve">
+    <value>薄壁</value>
+  </data>
+  <data name="ThickenBody" xml:space="preserve">
+    <value>加厚…</value>
+  </data>
+  <data name="ThicknessMm" xml:space="preserve">
+    <value>厚度 (mm)</value>
+  </data>
+  <data name="GridSecondCount" xml:space="preserve">
+    <value>第二方向数量（网格）</value>
+  </data>
+  <data name="GridSecondStep" xml:space="preserve">
+    <value>第二方向间距 (mm)</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>抑制特征</value>
   </data>

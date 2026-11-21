@@ -39,6 +39,15 @@
       <mah:NumericUpDown x:Name="StepInput" Value="{Binding Step}" IsEnabled="{Binding CanSetStep}" Margin="0,4,0,0"/>
      </StackPanel>
     </UniformGrid>
+    <!-- Linear grid: a second direction at right angles (count 1 = a single row). -->
+    <UniformGrid Columns="2" Margin="0,0,0,8">
+     <StackPanel Margin="0,0,10,0"><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondCount}}"/>
+      <mah:NumericUpDown x:Name="SecondCountInput" Value="{Binding SecondCount}" Minimum="1" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding IsArray}" Margin="0,4,0,0"/>
+     </StackPanel>
+     <StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondStep}}"/>
+      <mah:NumericUpDown x:Name="SecondStepInput" Value="{Binding SecondStep}" IsEnabled="{Binding IsArray}" Margin="0,4,0,0"/>
+     </StackPanel>
+    </UniformGrid>
     <CheckBox x:Name="IncludeSourceInput" Content="{Binding IncludeSourceLabel}" IsChecked="{Binding IncludeSource}" IsEnabled="{Binding CanSetIncludeSource}" Margin="0,0,0,8"/>
     <CheckBox x:Name="FullCircleInput" Content="{I18N {x:Static r:LangKeys.RepetitionFullCircle}}" IsChecked="{Binding FullCircle}" IsEnabled="{Binding IsCircular}" Margin="0,0,0,12">
      <CheckBox.Style><Style TargetType="CheckBox"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsCircular}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>

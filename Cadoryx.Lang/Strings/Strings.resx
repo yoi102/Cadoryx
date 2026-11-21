@@ -2278,6 +2278,30 @@
   <data name="InertiaNeedsMaterial" xml:space="preserve">
     <value>Assign a material to compute the inertia.</value>
   </data>
+  <data name="DraftAngleDegrees" xml:space="preserve">
+    <value>Draft angle (°)</value>
+  </data>
+  <data name="ThinWallThickness" xml:space="preserve">
+    <value>Thin wall (mm, 0 = solid)</value>
+  </data>
+  <data name="DraftExtrusion" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="ThinWallFeature" xml:space="preserve">
+    <value>Thin wall</value>
+  </data>
+  <data name="ThickenBody" xml:space="preserve">
+    <value>Thicken…</value>
+  </data>
+  <data name="ThicknessMm" xml:space="preserve">
+    <value>Thickness (mm)</value>
+  </data>
+  <data name="GridSecondCount" xml:space="preserve">
+    <value>Second direction count (grid)</value>
+  </data>
+  <data name="GridSecondStep" xml:space="preserve">
+    <value>Second direction spacing (mm)</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>Suppress feature</value>
   </data>

@@ -11,6 +11,7 @@ internal abstract record BodyEditRequest;
 internal sealed record MoveBodyRequest(RigidTransform3d Delta,bool Copy) : BodyEditRequest;
 internal sealed record ScaleBodyRequest(double Factor,Vector3d Center) : BodyEditRequest;
 internal sealed record SplitBodyRequest(RigidTransform3d Plane) : BodyEditRequest;
+internal sealed record ThickenBodyRequest(double Thickness) : BodyEditRequest;
 
 /// <summary>
 /// The numeric input of Move/Copy, Scale and Split body (part coordinates, millimetres and degrees), built in code so
@@ -44,6 +45,9 @@ internal static class BodyEditDialog
             case "Scale":
                 Row("factor",T("ScaleFactor","Scale factor"),"1");Row("cx","X (mm)","0");Row("cy","Y (mm)","0");Row("cz","Z (mm)","0");
                 break;
+            case "Thicken":
+                Row("t",T("ThicknessMm","Thickness (mm)"),"1");
+                break;
             case "Split":
                 plane=new ComboBox{ItemsSource=new[]{"XY","XZ","YZ"},SelectedIndex=0,Margin=new(0,4,0,4)};
                 AddRow(T("SplitPlane","Plane"),plane);Row("offset",T("PlaneOffset","Offset (mm)"),"0");
@@ -62,7 +66,7 @@ internal static class BodyEditDialog
         var error=new TextBlock{Foreground=System.Windows.Media.Brushes.OrangeRed,Margin=new(16,0,16,8),TextWrapping=TextWrapping.Wrap,MaxWidth=320};
         var window=new Window
         {
-            Owner=owner,Title=kind switch{"Move"=>T("MoveCopyBody","Move / copy body"),"Scale"=>T("ScaleBody","Scale body"),_=>T("SplitBody","Split body")},
+            Owner=owner,Title=kind switch{"Move"=>T("MoveCopyBody","Move / copy body"),"Scale"=>T("ScaleBody","Scale body"),"Thicken"=>T("ThickenBody","Thicken"),_=>T("SplitBody","Split body")},
             SizeToContent=SizeToContent.WidthAndHeight,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,
             Content=new StackPanel{Children={grid,error,buttons}},
         };
@@ -79,6 +83,7 @@ internal static class BodyEditDialog
                 {
                     "Move"=>new MoveBodyRequest(Delta(N("dx"),N("dy"),N("dz"),plane!.SelectedIndex,N("angle")),copy!.IsChecked==true),
                     "Scale"=>new ScaleBodyRequest(N("factor"),new(N("cx"),N("cy"),N("cz"))),
+                    "Thicken"=>new ThickenBodyRequest(N("t")),
                     _=>new SplitBodyRequest(Plane(plane!.SelectedIndex,N("offset"))),
                 };
                 window.DialogResult=true;

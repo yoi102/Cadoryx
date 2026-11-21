@@ -2256,6 +2256,30 @@
   <data name="InertiaNeedsMaterial" xml:space="preserve">
     <value>慣性の計算には材料を割り当ててください。</value>
   </data>
+  <data name="DraftAngleDegrees" xml:space="preserve">
+    <value>抜き勾配 (°)</value>
+  </data>
+  <data name="ThinWallThickness" xml:space="preserve">
+    <value>薄肉 (mm、0 = ソリッド)</value>
+  </data>
+  <data name="DraftExtrusion" xml:space="preserve">
+    <value>抜き勾配</value>
+  </data>
+  <data name="ThinWallFeature" xml:space="preserve">
+    <value>薄肉</value>
+  </data>
+  <data name="ThickenBody" xml:space="preserve">
+    <value>厚み付け…</value>
+  </data>
+  <data name="ThicknessMm" xml:space="preserve">
+    <value>厚さ (mm)</value>
+  </data>
+  <data name="GridSecondCount" xml:space="preserve">
+    <value>第 2 方向の個数（グリッド）</value>
+  </data>
+  <data name="GridSecondStep" xml:space="preserve">
+    <value>第 2 方向の間隔 (mm)</value>
+  </data>
   <data name="SuppressFeature" xml:space="preserve">
     <value>フィーチャーを抑制</value>
   </data>

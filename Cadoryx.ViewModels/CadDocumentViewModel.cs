@@ -542,8 +542,10 @@ public partial class CadDocumentViewModel : ObservableDocument
             IslandMixedIds=IsProfileTool?SketchIslandMixedChoices.Where(c=>c.IsSelected).Select(c=>c.Lines).ToImmutableArray():[]})):null;
     private ICadDocumentCommand ToolCommand()=>EditingFeature is {} feature?new RecomputeCommand(feature,Recipe(),
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null):
-        WithSketchFeatureResult(new AddBodyCommand(Recipe(),ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
-            UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null));
+        CreateToolCommand(Recipe());
+    private ICadDocumentCommand CreateToolCommand(GeometryRecipe recipe)=>WithSketchFeatureResult(WithExtrusionOptions(
+        new AddBodyCommand(recipe,ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
+            UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null),recipe));
     partial void OnUseLinkedSketchChanged(bool value){InvalidatePreview();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ProfileInputHint));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));}
     partial void OnToolKindChanged(string value){foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));RefreshSketchProfiles();}
     partial void OnSelectedSketchProfileChanged(SketchProfileChoice? value){autoNestedSource=null;AutoNestStatus=string.Empty;RefreshHoleChoices();InvalidatePreview();OnPropertyChanged(nameof(CanChooseSketchHoles));}

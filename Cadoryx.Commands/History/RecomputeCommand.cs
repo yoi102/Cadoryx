@@ -171,6 +171,12 @@ internal static class FeatureRecompute
                     current=scale with{Source=doc.Features[f.Inputs[0]].Result};
                 if(current is SplitRecipe split&&f.Inputs.Length==1)
                     current=split with{Source=doc.Features[f.Inputs[0]].Result};
+                if(current is SideDraftRecipe sideDraft&&f.Inputs.Length==1)
+                    current=sideDraft with{Source=doc.Features[f.Inputs[0]].Result};
+                if(current is ThinWallRecipe thin&&f.Inputs.Length==1)
+                    current=thin with{Source=doc.Features[f.Inputs[0]].Result};
+                if(current is ThickenRecipe thicken&&f.Inputs.Length==1)
+                    current=thicken with{Source=doc.Features[f.Inputs[0]].Result};
                 if(current is RepetitionRecipe repetition&&f.Inputs.Length==1)
                     current=(repetition with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is HoleRecipe hole&&f.Inputs.Length==1)

@@ -39,7 +39,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
     public string Version=>"OCCT.CSharp.Wrapper "+System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(OcctGeometryKernel).Assembly)
         .Single(a=>a.Key=="OcctWrapperPackageVersion").Value;
     public bool Supports(GeometryRecipe recipe)=>(recipe is not ExtrudeRecipe{Options:{} options}||SupportsFiniteSurfaceAuthor(options))&&
-        recipe is ScaleRecipe or SplitRecipe or SurfaceEditRecipe or SheetMetalRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe or FaceOffsetRecipe or BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ImportedRecipe or BooleanRecipe or TransformRecipe or RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or HoleRecipe or ShellRecipe or DraftRecipe or SolidOffsetRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or ExtrudeRecipe or SweepRecipe or LoftRecipe or RevolveRecipe or LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe;
+        recipe is ScaleRecipe or SplitRecipe or SideDraftRecipe or ThinWallRecipe or ThickenRecipe or SurfaceEditRecipe or SheetMetalRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe or FaceOffsetRecipe or BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ImportedRecipe or BooleanRecipe or TransformRecipe or RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or HoleRecipe or ShellRecipe or DraftRecipe or SolidOffsetRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or ExtrudeRecipe or SweepRecipe or LoftRecipe or RevolveRecipe or LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe;
     private static async Task<T> Run<T>(Func<T> action,CancellationToken token)
     {
         await Queue.WaitAsync(token).ConfigureAwait(false);
@@ -143,6 +143,9 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             case TransformRecipe t:return Place(OcctGeometryBridge.ReadShape(t.Source,assets),t.Transform);
             case ScaleRecipe scale:return OcctBodyEdits.Scale(OcctGeometryBridge.ReadShape(scale.Source,assets),scale.Factor,scale.Center);
             case SplitRecipe split:return OcctBodyEdits.Split(OcctGeometryBridge.ReadShape(split.Source,assets),split.Plane,split.KeepPositive);
+            case SideDraftRecipe draft:return OcctWallEdits.SideDraft(OcctGeometryBridge.ReadShape(draft.Source,assets),draft.NeutralPlane,draft.AngleRadians);
+            case ThinWallRecipe thin:return OcctWallEdits.ThinWall(OcctGeometryBridge.ReadShape(thin.Source,assets),thin.Plane,thin.Thickness);
+            case ThickenRecipe thicken:return OcctWallEdits.Thicken(OcctGeometryBridge.ReadShape(thicken.Source,assets),thicken.Thickness);
             case SweepRecipe sweep:return BuildSweep(sweep,token);
             case LoftRecipe loft:return BuildLoft(loft,token);
             case ExtrudeRecipe e:

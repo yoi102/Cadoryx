@@ -49,6 +49,9 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private string objectName=Strings.Repetition;
     [ObservableProperty] private int count=3;
     [ObservableProperty] private double step=20;
+    /// <summary>Second direction of a linear grid (90° from the first in the frame): count 1 means a single row.</summary>
+    [ObservableProperty] private int secondCount=1;
+    [ObservableProperty] private double secondStep=20;
     [ObservableProperty] private bool includeSource=true;
     [ObservableProperty] private bool fullCircle;
     [ObservableProperty] private bool replayHole;
@@ -169,6 +172,20 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
             if(seed.Recipe is not HoleRecipe hole)throw new CadValidationException(Strings.RepetitionReplaySelectHole);
             var pattern=new HolePatternRecipe(seed.Id,hole,recipe);
             return edit is null?new AddHolePatternCommand(source!.Id,pattern,ObjectName.Trim()):new RecomputeCommand(edit.Id,pattern);
+        }
+        if(edit is null&&Kind==RepetitionKind.Linear&&SecondCount>1)
+        {
+            // A grid: the row, then a second linear repetition of the row at right angles in the same frame.
+            if(SecondCount>256||Math.Abs(SecondStep)<1e-7)throw new CadValidationException(Strings.RepetitionCount);
+            var name=ObjectName.Trim();var columns=new RigidTransform3d(frame.Translation,frame.Rotation*Quaterniond.FromAxisAngle(new(0,0,1),Math.PI/2));
+            int rows=SecondCount;double spacing=SecondStep;
+            return new ChainedCommand(new AddRepetitionCommand(source!.Id,recipe,name),(before,after)=>
+            {
+                var row=ChainedCommand.NewBody(before,after);
+                var second=new RepetitionRecipe(after.Bodies[row].Geometry,RepetitionKind.Linear,columns,rows,spacing,
+                    Enumerable.Range(0,rows).Select(_=>Guid.NewGuid()).ToImmutableArray(),recipe.Output,true,false,null,null,recipe.StylePolicy);
+                return new AddRepetitionCommand(row,second,name+" 2");
+            });
         }
         return edit is null?new AddRepetitionCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
     }

@@ -431,6 +431,9 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         TransformRecipe=>Strings.Transform,
         ScaleRecipe=>(Strings.ResourceManager.GetString("ScaleBody",Strings.Culture)??"Scale body").TrimEnd('…'),
         SplitRecipe=>(Strings.ResourceManager.GetString("SplitBody",Strings.Culture)??"Split body").TrimEnd('…'),
+        SideDraftRecipe=>Strings.ResourceManager.GetString("DraftExtrusion",Strings.Culture)??"Draft",
+        ThinWallRecipe=>Strings.ResourceManager.GetString("ThinWallFeature",Strings.Culture)??"Thin wall",
+        ThickenRecipe=>(Strings.ResourceManager.GetString("ThickenBody",Strings.Culture)??"Thicken").TrimEnd('…'),
         ExtrudeRecipe=>Strings.Extrude,
         RevolveRecipe=>Strings.Revolve,
         _=>Strings.Modeling

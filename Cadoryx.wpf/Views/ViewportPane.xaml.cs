@@ -409,6 +409,7 @@ public partial class ViewportPane
                 MoveBodyRequest move=>Cadoryx.Commands.Features.BodyEditCommands.Move(bodies[0],move.Delta,move.Copy),
                 ScaleBodyRequest scale=>Cadoryx.Commands.Features.BodyEditCommands.Scale(bodies[0],scale.Factor,scale.Center),
                 SplitBodyRequest split=>Cadoryx.Commands.Features.BodyEditCommands.Split(bodies[0],split.Plane),
+                ThickenBodyRequest thicken=>Cadoryx.Commands.Features.BodyEditCommands.Thicken(bodies[0],thicken.Thickness),
                 _=>throw new InvalidOperationException()
             });
         }

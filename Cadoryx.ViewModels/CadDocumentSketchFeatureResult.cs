@@ -22,10 +22,35 @@ public partial class CadDocumentViewModel
     [ObservableProperty] private string sketchFeatureResult="NewBody";
     partial void OnSketchFeatureResultChanged(string value)=>InvalidatePreview();
 
+    /// <summary>Extrusion draft angle in degrees (0: none); the side faces taper from the sketch plane.</summary>
+    [ObservableProperty] private double extrusionDraftDegrees;
+    /// <summary>Thin extrusion wall thickness in millimetres (0: a solid extrusion).</summary>
+    [ObservableProperty] private double extrusionThinWall;
+    partial void OnExtrusionDraftDegreesChanged(double value)=>InvalidatePreview();
+    partial void OnExtrusionThinWallChanged(double value)=>InvalidatePreview();
+
+    /// <summary>Adds the extrusion's draft and thin-wall options as features right after it.</summary>
+    private ICadDocumentCommand WithExtrusionOptions(ICadDocumentCommand command,GeometryRecipe recipe)
+    {
+        if(ToolKind!="Extrude"||recipe is not ExtrudeRecipe extrusion)return command;
+        var plane=extrusion.Placement;
+        if(Math.Abs(ExtrusionDraftDegrees)>1e-9)
+        {
+            double angle=ExtrusionDraftDegrees*Math.PI/180;
+            command=new ChainedCommand(command,(before,after)=>BodyEditCommands.SideDraft(ChainedCommand.NewBody(before,after),plane,angle));
+        }
+        if(ExtrusionThinWall>0)
+        {
+            double thickness=ExtrusionThinWall;
+            command=new ChainedCommand(command,(before,after)=>BodyEditCommands.ThinWall(ChainedCommand.NewBody(before,after),plane,thickness));
+        }
+        return command;
+    }
+
     /// <summary>Wraps a new extrusion or revolution so it adds to or cuts from the selected body, when chosen.</summary>
     private ICadDocumentCommand WithSketchFeatureResult(ICadDocumentCommand command)
     {
-        if(command is not AddBodyCommand create||SketchFeatureResult=="NewBody"||!IsProfileTool)return command;
+        if(SketchFeatureResult=="NewBody"||!IsProfileTool)return command;var create=command;
         var bodies=Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();
         if(bodies.Length!=1)throw new CadValidationException(Strings.ResourceManager.GetString("FeatureResultNeedsBody",Strings.Culture)??
             "Select the one body to add to or cut from.");

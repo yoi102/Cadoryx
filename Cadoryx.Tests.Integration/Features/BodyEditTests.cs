@@ -2,6 +2,7 @@ using Cadoryx.Commands;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.Db;
+using System.Collections.Immutable;
 using Cadoryx.Db.Features;
 using Cadoryx.Editor;
 using Cadoryx.IO;
@@ -73,6 +74,81 @@ public sealed class BodyEditTests
             using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
             Assert.Equal(2,loaded.Snapshot.Features.Values.Count(f=>f.Recipe is SplitRecipe));
             Assert.Contains(loaded.Snapshot.Features.Values,f=>f.Recipe is SplitRecipe {KeepPositive:false});
+        }
+    }
+
+    [Fact]
+    public async Task DraftThinWallAndThickenAreFeaturesOnTheirBody()
+    {
+        var (session,part,assets)=await Block();
+        await using(session)
+        {
+            // Thin wall: the 10x20 caps open, 1 mm walls stay: (10*20-8*18)*30.
+            await session.ExecuteAsync(BodyEditCommands.ThinWall(Only(session).Id,RigidTransform3d.Identity,1));
+            Assert.Equal(1680,Only(session).Geometry.VolumeMm3,3);
+            await session.UndoAsync();
+            // Draft: the four sides taper from z = 0, so the body is no longer a 6000 mm³ prism.
+            await session.ExecuteAsync(BodyEditCommands.SideDraft(Only(session).Id,RigidTransform3d.Identity,5*Math.PI/180));
+            var drafted=Only(session);
+            Assert.Equal(BodyKind.Solid,drafted.Geometry.Kind);Assert.NotEqual(6000,drafted.Geometry.VolumeMm3,1);
+            Assert.IsType<SideDraftRecipe>(session.Snapshot.Features[drafted.Producer!.Value].Recipe);
+            await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(BodyEditCommands.SideDraft(drafted.Id,RigidTransform3d.Identity,0)));
+
+            var sheet=new SweepRecipe(new(new([new(-1,-1),new(1,-1),new(1,1),new(-1,1)]),RigidTransform3d.Identity),
+                new([new(new(0,0),new(0,10))],new(Vector3d.Zero,Quaterniond.FromEulerDegrees(90,0,0))),GuidedOutput.Sheet);
+            await session.ExecuteAsync(new AddBodyCommand(sheet,"Tube",part));
+            var tube=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Tube");
+            Assert.Equal(BodyKind.Sheet,tube.Geometry.Kind);
+            // OCCT cannot thicken this closed, sharp-cornered tube into a valid solid: it is refused and nothing changes
+            // (single faces thicken correctly, see ThickenKernelTests).
+            var beforeThicken=session.Snapshot;
+            var refused=await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(BodyEditCommands.Thicken(tube.Id,1)));
+            Assert.Contains("thick",refused.Message,StringComparison.OrdinalIgnoreCase);Assert.Same(beforeThicken,session.Snapshot);
+
+            using var files=new TestFiles();var path=files.PathFor("walls.cadoryx");
+            await session.SaveAsync(new CadDocumentStorage(),path);
+            using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
+            Assert.Contains(loaded.Snapshot.Features.Values,f=>f.Recipe is SideDraftRecipe);
+        }
+    }
+
+    [Fact]
+    public async Task AGridIsARowRepeatedAtRightAngles()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();
+        await using var session=new CadDocumentSession(initial,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Identity),"Pin",part));
+        var pin=Only(session);
+        static System.Collections.Immutable.ImmutableArray<Guid> Ids(int n)=>Enumerable.Range(0,n).Select(_=>Guid.NewGuid()).ToImmutableArray();
+        var row=new RepetitionRecipe(pin.Geometry,RepetitionKind.Linear,RigidTransform3d.Identity,3,5,Ids(3));
+        var columns=new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(new(0,0,1),Math.PI/2));
+        await session.ExecuteAsync(new ChainedCommand(new AddRepetitionCommand(pin.Id,row,"Grid"),(a,b)=>
+        {
+            var made=ChainedCommand.NewBody(a,b);
+            return new AddRepetitionCommand(made,new RepetitionRecipe(b.Bodies[made].Geometry,RepetitionKind.Linear,columns,2,4,Ids(2)),"Grid 2");
+        }));
+        var grid=Only(session);
+        Assert.Equal(6,grid.Geometry.VolumeMm3,6);
+        var size=grid.Geometry.Bounds.Max-grid.Geometry.Bounds.Min;
+        Assert.Equal(11,size.X,6);Assert.Equal(5,size.Y,6);Assert.Equal(1,size.Z,6);
+        await session.UndoAsync();
+        Assert.Equal(pin.Id,Only(session).Id);
+    }
+
+    [Fact]
+    public async Task AChainedFeatureIsOneUndoStep()
+    {
+        var (session,part,_)=await Block();
+        await using(session)
+        {
+            var before=session.Snapshot;
+            await session.ExecuteAsync(new ChainedCommand(new AddBodyCommand(new BoxRecipe(4,4,4,RigidTransform3d.Translate(20,0,0)),"Post",part),
+                (a,b)=>BodyEditCommands.ThinWall(ChainedCommand.NewBody(a,b),RigidTransform3d.Identity,0.5)));
+            var post=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Post");
+            Assert.Equal((16-9)*4,post.Geometry.VolumeMm3,3);
+            Assert.Equal(2,session.Snapshot.Features.Count-before.Features.Count);
+            await session.UndoAsync();
+            Assert.Equal(before.StateId,session.Snapshot.StateId);
         }
     }
 

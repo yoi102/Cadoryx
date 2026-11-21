@@ -21,6 +21,15 @@ public static class BodyEditCommands
     /// <summary>Scales a body uniformly about a point of its part.</summary>
     public static ICadDocumentCommand Scale(BodyId body,double factor,Vector3d center)=>
         new BodyFeatureCommand(Text("ScaleBody","Scale body"),body,true,b=>[new ScaleRecipe(b.Geometry,factor,center)],null);
+    /// <summary>Drafts the side faces of an extruded body from its sketch plane.</summary>
+    public static ICadDocumentCommand SideDraft(BodyId body,RigidTransform3d neutralPlane,double angleRadians)=>
+        new BodyFeatureCommand(Text("DraftExtrusion","Draft"),body,true,b=>[new SideDraftRecipe(b.Geometry,neutralPlane,angleRadians)],null);
+    /// <summary>Opens the ends of an extruded body and keeps walls of the thickness.</summary>
+    public static ICadDocumentCommand ThinWall(BodyId body,RigidTransform3d plane,double thickness)=>
+        new BodyFeatureCommand(Text("ThinWallFeature","Thin wall"),body,true,b=>[new ThinWallRecipe(b.Geometry,plane,thickness)],null);
+    /// <summary>Thickens a surface body into a solid.</summary>
+    public static ICadDocumentCommand Thicken(BodyId body,double thickness)=>
+        new BodyFeatureCommand(Text("ThickenBody","Thicken"),body,true,b=>[new ThickenRecipe(b.Geometry,thickness)],null);
     /// <summary>Splits a body by a plane into two bodies, one for each side.</summary>
     public static ICadDocumentCommand Split(BodyId body,RigidTransform3d plane)=>
         new BodyFeatureCommand(Text("SplitBody","Split body"),body,true,
@@ -69,7 +78,7 @@ internal sealed class BodyFeatureCommand(string name,BodyId bodyId,bool consume,
 /// A sketch feature (extrude, revolve ...) that adds to or cuts from an existing body, as the boss/cut variants of other
 /// CAD applications: the feature is created, then united with or subtracted from the target, as one undoable step.
 /// </summary>
-public sealed class SketchFeatureBooleanCommand(AddBodyCommand create,BooleanOperation operation,BodyId target) : ICadDocumentCommand
+public sealed class SketchFeatureBooleanCommand(ICadDocumentCommand create,BooleanOperation operation,BodyId target) : ICadDocumentCommand
 {
     public string Name=>create.Name;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
@@ -87,4 +96,25 @@ public sealed class SketchFeatureBooleanCommand(AddBodyCommand create,BooleanOpe
         }
         catch{created.Dispose();throw;}
     }
+}
+
+/// <summary>
+/// A command followed by one made from its result (for example an extrusion and then its draft), as one undoable step.
+/// <paramref name="then"/> gets the snapshot before and after the first command and returns the second.
+/// </summary>
+public sealed class ChainedCommand(ICadDocumentCommand first,Func<DocumentSnapshot,DocumentSnapshot,ICadDocumentCommand> then) : ICadDocumentCommand
+{
+    public string Name=>first.Name;
+    public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
+    {
+        var done=await first.PrepareAsync(context,cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var next=await then(context.Snapshot,done.Snapshot).PrepareAsync(context with{Snapshot=done.Snapshot},cancellationToken).ConfigureAwait(false);
+            return PreparedDocumentEdit.Combine(next.Snapshot,[done,next]);
+        }
+        catch{done.Dispose();throw;}
+    }
+    /// <summary>The one body <paramref name="after"/> has that <paramref name="before"/> did not.</summary>
+    public static BodyId NewBody(DocumentSnapshot before,DocumentSnapshot after)=>after.Bodies.Keys.Except(before.Bodies.Keys).Single();
 }
