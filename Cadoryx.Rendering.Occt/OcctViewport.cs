@@ -158,6 +158,8 @@ public sealed partial class OcctViewport : ICadViewport
     public event EventHandler<(BoxBoundary First,BoxBoundary? Second)?>? BoxSubshapeSelected;
     public event EventHandler<LocalTopologyPick>? LocalTopologySelected;
     public event EventHandler<(int X,int Y,bool Click)>? ConstructionPointer;
+    /// <summary>The left button went down while constructing (the click itself follows on release).</summary>
+    public event EventHandler<(int X,int Y)>? ConstructionPressed;
     public event EventHandler? NavigationStarted;
     public void SetConstructionMode(bool enabled){CancelSelectionRectangleGesture();constructing=enabled;if(!enabled)SetConstructionGhost(null);viewer.ClearSelection();}
     public bool TryWorkplanePoint(int x,int y,double spacing,bool snap,out Vector3d point) =>
@@ -916,7 +918,7 @@ public sealed partial class OcctViewport : ICadViewport
         {selectionClick=false;return;}
         if(button==0&&!constructing&&!reviewMeasurementInteraction&&modifiers==0&&TryStartOccurrenceHandle(x,y))
         {selectionClick=false;return;}
-        if(constructing&&button==0)return;
+        if(constructing&&button==0){ConstructionPressed?.Invoke(this,(x,y));return;}
         pressX=x;pressY=y;selectionClick=button==0;
         viewer.Input.PointerPressed(Button(button),x,y,(ViewerModifierKeys)modifiers);SuppressHover();CacheGraphicsState();
     }

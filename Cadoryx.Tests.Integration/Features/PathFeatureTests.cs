@@ -94,5 +94,15 @@ public sealed class PathFeatureTests
         using var loaded=await new CadDocumentStorage().LoadAsync(path,assets);
         var stored=Assert.Single(loaded.Snapshot.Features.Values.Select(f=>f.Recipe).OfType<RibRecipe>());
         Assert.Equal(2,stored.Thickness);Assert.True(stored.Flip);Assert.Equal(lines,stored.Path.Source!.Sketch);
+
+        // Body features predate their declaration by one build: a file written before 0.7.13 may carry them undeclared, a
+        // current one may not.
+        Assert.Equal("0.7.13",CadoryxArchive.Manifest(path).ApplicationVersion);
+        var legacy=files.PathFor("legacy-rib.cadoryx");File.Copy(path,legacy);
+        CadoryxArchive.RewriteManifest(legacy,m=>m with{ApplicationVersion="0.7.12",RequiredCapabilities=m.RequiredCapabilities.Remove("cadoryx.body-features.1")});
+        using(var old=await new CadDocumentStorage().LoadAsync(legacy,assets))Assert.Single(old.Snapshot.Features.Values.Select(f=>f.Recipe).OfType<RibRecipe>());
+        var undeclared=files.PathFor("undeclared-rib.cadoryx");File.Copy(path,undeclared);
+        CadoryxArchive.RewriteManifest(undeclared,m=>m with{RequiredCapabilities=m.RequiredCapabilities.Remove("cadoryx.body-features.1")});
+        await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(undeclared,assets));
     }
 }

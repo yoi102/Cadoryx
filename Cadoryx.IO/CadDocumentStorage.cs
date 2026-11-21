@@ -114,7 +114,7 @@ public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=n
                     using var lease=assets.Acquire(asset.Id);await WriteEntry(zip,asset.Path,lease.Content,token);
                 }
                 bool hasFiniteNewBody=snapshot.Features.Values.Any(f=>f.Recipe is ExtrudeRecipe {Options:{Termination:ExtrusionTermination.FiniteSurface,Operation:ExtrusionOperation.NewBody}});
-                var manifest=new CadManifest("Cadoryx",1,snapshot.Id,snapshot.StateId,hasMechanisms||hasExtendedModeling||hasConfigurations?"0.7.12":hasFiniteNewBody?"0.7.11":hasMaterialAppearances?"0.7.10":hasOccurrenceTables?"0.7.9":"0.7.8",sections.ToImmutable(),catalog.ToImmutableArray(),
+                var manifest=new CadManifest("Cadoryx",1,snapshot.Id,snapshot.StateId,hasBodyFeatures||hasTangentMates||hasViewKinds||hasRoundDatums||hasCallouts?ExtendedModelingCapability.StrictDeclarationsVersion:hasMechanisms||hasExtendedModeling||hasConfigurations?"0.7.12":hasFiniteNewBody?"0.7.11":hasMaterialAppearances?"0.7.10":hasOccurrenceTables?"0.7.9":"0.7.8",sections.ToImmutable(),catalog.ToImmutableArray(),
                     [..CurrentCapabilities.Where(c=>(c!=GuidedModelingReportStorage.Capability||hasGuidedReports)&&
                         (c!="cadoryx.native-reference-tables.1"||hasReferenceTables)&&
                         (c!=OccurrenceReferenceSectionStorage.Capability||hasOccurrenceTables)&&
@@ -288,6 +288,7 @@ public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=n
             if(includesGuidedReports)snapshot=snapshot with{Features=Malformed(()=>GuidedModelingReportStorage.Attach(guidedReports.Bytes,guidedReports.Entry.Encoding,guidedReports.Entry.SchemaVersion,snapshot.Features))};
             snapshot=Malformed(()=>MessagePackSections.AttachEngineeringReview(core["engineering-review"].Bytes,snapshot));
             snapshot=snapshot with{DrawingSheets=drawings.DrawingSheets,DrawingTemplates=drawings.DrawingTemplates};
+            ExtendedModelingCapability.VerifyDeclarations(snapshot,manifest.ApplicationVersion,manifest.RequiredCapabilities);
             if(includesOccurrences)snapshot=Malformed(()=>OccurrenceReferenceSectionStorage.Attach(snapshot,occurrenceDeclarations,formats));
             if(snapshot.Features.Values.Any(f=>f.Recipe is ExtrudeRecipe {Options:{Termination:ExtrusionTermination.FiniteSurface,Operation:ExtrusionOperation.NewBody}})&&
                 !manifest.RequiredCapabilities.Contains(FiniteSurfaceNewBodyCapability))

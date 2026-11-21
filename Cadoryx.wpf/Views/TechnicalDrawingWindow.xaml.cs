@@ -36,6 +36,8 @@ public partial class TechnicalDrawingWindow
     private sealed record PaperChoiceItem(DrawingPaperFormat? Paper,string Name);
     private sealed record ProjectionChoiceItem(DrawingProjectionMethod Method,string Name);
     private sealed record CaptionChoiceItem(DrawingCaptionLanguage Language,string Name);
+    // Origin null: the faces picked as the first and second datum.
+    private sealed record HoleOriginItem(DrawingHoleOrigin? Origin,string Name);
     public TechnicalDrawingWindow(CadDocumentViewModel document)
     {
         InitializeComponent();this.document=document;
@@ -60,6 +62,10 @@ public partial class TechnicalDrawingWindow
         CaptionLanguageChoice.ItemsSource=new[]{new CaptionChoiceItem(DrawingCaptionLanguage.English,"English"),
             new CaptionChoiceItem(DrawingCaptionLanguage.Chinese,"中文"),new CaptionChoiceItem(DrawingCaptionLanguage.Japanese,"日本語")};
         ProjectionChoice.SelectedIndex=0;CaptionLanguageChoice.SelectedIndex=0;
+        HoleOriginChoice.ItemsSource=new[]{new HoleOriginItem(DrawingHoleOrigin.LowFaces,Cadoryx.Lang.Strings.Strings.DrawingHoleOriginLow),
+            new HoleOriginItem(DrawingHoleOrigin.HighFaces,Cadoryx.Lang.Strings.Strings.DrawingHoleOriginHigh),
+            new HoleOriginItem(DrawingHoleOrigin.NearestFaces,Cadoryx.Lang.Strings.Strings.DrawingHoleOriginNearest),
+            new HoleOriginItem(null,Cadoryx.Lang.Strings.Strings.DrawingHoleOriginPicked)};HoleOriginChoice.SelectedIndex=0;
         InitializeAnnotations();
         InitializeHoles();
         document.Session.Changed+=OnDocumentChanged;
@@ -375,7 +381,14 @@ public partial class TechnicalDrawingWindow
     // Overall sizes and hole diameters of the selected view, added as ordinary dimensions.
     private async void AutoDimension(object sender,RoutedEventArgs e)
     {
-        try{if(Sheet is {} sheet&&View is {} view)await ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,view.Id));}
+        try
+        {
+            if(Sheet is not {} sheet||View is not {} view)return;
+            var choice=HoleOriginChoice.SelectedItem as HoleOriginItem;
+            var picked=choice is {Origin:null}?new[]{first,second}.OfType<AssemblyDatumReference>().ToArray():[];
+            if(choice is {Origin:null}&&picked.Length==0){Status.Text=Cadoryx.Lang.Strings.Strings.AutoDimensionPickReference;return;}
+            await ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,view.Id,choice?.Origin??DrawingHoleOrigin.LowFaces,picked));
+        }
         catch(Exception error){Status.Text=error.Message;}
     }
     private async void EditView(object sender,RoutedEventArgs e)

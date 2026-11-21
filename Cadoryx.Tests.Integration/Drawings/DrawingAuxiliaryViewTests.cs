@@ -132,8 +132,56 @@ public sealed class DrawingAuxiliaryViewTests
         Assert.True(Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Diameter).Hole is {Through:true,DiameterMm:>3.999999 and <4.000001});
         Assert.True(Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Angle).Chamfer);
         var texts=DrawingPageLayout.Create(session.Snapshot.DrawingSheets[sheet.Id],1,1).Labels.Select(l=>l.Text).ToArray();
-        Assert.Contains("⌀4 THRU (mm)",texts);Assert.Contains("7.071 mm x 45°",texts);
+        Assert.Contains("⌀4 THRU (mm)",texts);Assert.Contains("7.071 x 7.071 mm, 45°",texts);
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top)));
+
+        // Hole positions from the right and top faces instead: 20 from the right, 12 from the top.
+        await session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top,DrawingHoleOrigin.HighFaces));
+        var high=session.Snapshot.DrawingSheets[sheet.Id].Dimensions.Except(dimensions).ToArray();
+        Assert.Equal(new[]{12.0,20.0},high.Select(d=>Math.Round(d.Value,6)).Order());
+        // From the nearest faces: the left (10) and the bottom (8) are nearer than the right and top, and already there.
+        await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top,DrawingHoleOrigin.NearestFaces)));
+        // A picked face must be a main face of the view: the chamfer is not.
+        var chamferFace=Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Angle).Second!;
+        await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top,references:[chamferFace])));
+    }
+
+    [Fact]
+    public async Task AChamferOfUnequalLegsGivesBothAndHolesCanBePlacedFromAPickedFace()
+    {
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Legs"),new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(30,20,10,RigidTransform3d.Identity),"Plate"));
+        var part=session.Snapshot.Bodies.Values.Single().PartId;var plate=session.Snapshot.Bodies.Keys.Single();
+        // Cut the corner at (30, 20) along the line from (26, 20) to (30, 14): legs 4 along the top face, 6 along the right face.
+        var line=new Vector3d(4,-6,0);var length=line.Length;var along=line*(1/length);
+        var turn=Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.Atan2(-6,4));
+        var start=new Vector3d(26,20,-1)-along*5;
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(length+10,10,12,new RigidTransform3d(start,turn)),"Corner",part));
+        await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,[plate,session.Snapshot.Bodies.Keys.Single(id=>id!=plate)]));
+        plate=session.Snapshot.Bodies.Values.Single(b=>b.IsVisible).Id;
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(2,12,RigidTransform3d.Translate(10,8,-1)),"Drill",part));
+        await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,[plate,session.Snapshot.Bodies.Values.Single(b=>b.IsVisible&&b.Id!=plate).Id]));
+
+        var sheet=DrawingSheetTemplate.Create("A");await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));
+        var top=Guid.NewGuid();
+        await session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,top,"Top",DrawingViewKind.Top,new(100,100),1));
+        await session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top));
+        var dimensions=session.Snapshot.DrawingSheets[sheet.Id].Dimensions;
+        // The angle is measured from the right face (its normal leans closest to the chamfer's): atan(4/6).
+        var angle=Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Angle);
+        Assert.Equal(Math.Atan2(4,6)*180/Math.PI,angle.Value,6);
+        var texts=DrawingPageLayout.Create(session.Snapshot.DrawingSheets[sheet.Id],1,1).Labels.Select(l=>l.Text).ToArray();
+        Assert.Contains("6 x 4 mm, 33.69°",texts);
+
+        // Hole position from a picked face: the right face (the chamfer angle's first datum) gives 20 across, the other
+        // direction keeps its bottom face (already dimensioned), so only the new one is added.
+        var right=angle.First;
+        await session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top,references:[right]));
+        var added=Assert.Single(session.Snapshot.DrawingSheets[sheet.Id].Dimensions.Except(dimensions));
+        Assert.Equal(20,added.Value,6);Assert.Equal(DrawingMeasureKind.Length,added.Kind);
+        // Two picks in one direction are refused.
+        var left=dimensions.Single(d=>d.Kind==DrawingMeasureKind.Length&&Math.Abs(d.Value-10)<1e-6).First;
+        await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top,references:[right,left])));
     }
 
     [Fact]
@@ -216,8 +264,9 @@ public sealed class DrawingAuxiliaryViewTests
         var callout=Assert.Single(dimensions,d=>d.Kind==DrawingMeasureKind.Diameter);
         Assert.Equal(2,callout.Value,6);
         Assert.Equal(HoleHead.Counterbore,callout.Hole!.Head);
-        var text=Assert.Single(DrawingPageLayout.Create(session.Snapshot.DrawingSheets[sheet.Id],1,1).Labels.Select(l=>l.Text),t=>t.StartsWith("⌀2 DEPTH "));
-        Assert.Contains(", CBORE ⌀4 DEPTH 2 (mm)",text);
+        var text=Assert.Single(DrawingPageLayout.Create(session.Snapshot.DrawingSheets[sheet.Id],1,1).Labels.Select(l=>l.Text),t=>t.StartsWith("⌀2 ↧"));
+        // ISO 129-1 symbols: counterbore ⌴ and depth ↧.
+        Assert.Contains(", ⌴ ⌀4 ↧2 (mm)",text);
         // A callout must belong to the same wall and size as its diameter.
         Assert.Throws<CadValidationException>(()=>(callout with{Hole=callout.Hole with{DiameterMm=3}}).Validate(session.Snapshot.Id));
         // Reselecting the wall (as the window does, without the callout) keeps the callout, proved again.
@@ -230,8 +279,21 @@ public sealed class DrawingAuxiliaryViewTests
         Assert.Contains("cadoryx.dimension-callouts.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
         using var reopened=await storage.LoadAsync(path,assets);
         var stored=Assert.Single(reopened.Snapshot.DrawingSheets[sheet.Id].Dimensions,d=>d.Kind==DrawingMeasureKind.Diameter);
-        Assert.True(stored.Hole!.SameProof(callout.Hole));
+        Assert.True(stored.Hole!.SameProof(callout.Hole!));
         Assert.Contains(reopened.Snapshot.DrawingSheets[sheet.Id].Dimensions,d=>d.Kind==DrawingMeasureKind.Length);
+        Assert.Equal("0.7.13",CadoryxArchive.Manifest(path).ApplicationVersion);
+        // The declaration is required on load, even under an older application version: callouts never existed undeclared.
+        foreach(var version in new[]{"0.7.13","0.7.12"})
+        {
+            var undeclared=files.PathFor($"undeclared-{version}.cadoryx");File.Copy(path,undeclared);
+            CadoryxArchive.RewriteManifest(undeclared,m=>m with{ApplicationVersion=version,
+                RequiredCapabilities=m.RequiredCapabilities.Remove("cadoryx.dimension-callouts.1")});
+            await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(undeclared,assets));
+        }
+        // A declaration with nothing behind it is refused too.
+        var extra=files.PathFor("extra.cadoryx");File.Copy(path,extra);
+        CadoryxArchive.RewriteManifest(extra,m=>m with{RequiredCapabilities=m.RequiredCapabilities.Add("cadoryx.body-features.1")});
+        await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(extra,assets));
     }
 
     [Fact]

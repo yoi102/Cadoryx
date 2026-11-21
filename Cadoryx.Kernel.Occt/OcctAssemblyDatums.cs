@@ -28,18 +28,36 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
             throw new CadValidationException("The picked BRep map changed; reselect the face or edge.");
         var kind=map.Topology[fullTopologyIndex].Kind;
         if(kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
-            throw new CadValidationException("Select a plane, cylindrical, spherical or conical face or a circular edge.");
+            throw new CadValidationException("Select a plane, cylindrical, spherical, conical or toroidal face or a circular edge.");
         using var subshape=map.CopySubshape(map.Select(fullTopologyIndex));
-        AssemblyDatumGeometry datumKind;Vector3d point,axis;double radius=0,halfAngle=0;
+        AssemblyDatumGeometry datumKind;Vector3d point,axis;double radius=0,halfAngle=0,minor=0;
         if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
         {
             var surface=subshape.GetFaceSurfaceSnapshot();
             if(surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or
-               global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone))
-                throw new CadValidationException("Only analytic planar, cylindrical, spherical or conical faces can be assembly datums.");
+               global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Torus))
+                throw new CadValidationException("Only analytic planar, cylindrical, spherical, conical or toroidal faces can be assembly datums.");
             var u=Mid(surface.FirstUParameter,surface.LastUParameter);
             var v=Mid(surface.FirstVParameter,surface.LastVParameter);
-            if(surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
+            if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Torus)
+            {
+                // A circle round the main axis (constant v, u running round) gives the axis; a circle round the tube (constant u, v
+                // running round) gives the tube centre and the minor radius. The centre is the tube centre's foot on the axis.
+                double uSpan=surface.LastUParameter-surface.FirstUParameter,vSpan=surface.LastVParameter-surface.FirstVParameter;
+                if(!double.IsFinite(uSpan)||!double.IsFinite(vSpan)||uSpan<0.1||vSpan<0.1)
+                    throw new CadValidationException("Toroidal face is too narrow to identify its axis and tube.");
+                var (ringCentre,ringAxis,_)=Circle(P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.2,v).Point),
+                    P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.5,v).Point),
+                    P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.8,v).Point));
+                var (tube,_,tubeRadius)=Circle(P(subshape.EvaluateFace(u,surface.FirstVParameter+vSpan*0.2).Point),
+                    P(subshape.EvaluateFace(u,surface.FirstVParameter+vSpan*0.5).Point),
+                    P(subshape.EvaluateFace(u,surface.FirstVParameter+vSpan*0.8).Point));
+                point=ringCentre+ringAxis*(tube-ringCentre).Dot(ringAxis);axis=ringAxis;
+                radius=(tube-point).Length;minor=tubeRadius;
+                if(radius<1e-6)throw new CadValidationException("Toroidal face has no measurable major radius.");
+                datumKind=AssemblyDatumGeometry.TorusFace;
+            }
+            else if(surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
             {
                 // Two circles round the axis (constant v, u running round) give the axis, and from their radii the sphere
                 // centre and radius or the cone apex and half-angle.
@@ -112,7 +130,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
         }
         var result=new AssemblyDatumReference(path,occurrence.DefinitionId,bodyId,body.Producer,
             geometry.Revision,geometry.AssetId,map.Fingerprint,fullTopologyIndex,datumKind,
-            point,axis,radius,HalfAngleRad:halfAngle);
+            point,axis,radius,HalfAngleRad:halfAngle,MinorRadiusMm:minor);
         result.Validate(document.Id);return result;
     },token);
 

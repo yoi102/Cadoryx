@@ -818,6 +818,42 @@ namespace Cadoryx.Lang.Strings {
             }
         }
         
+        public static string DrawingHoleOriginLow {
+            get {
+                return ResourceManager.GetString("DrawingHoleOriginLow", resourceCulture);
+            }
+        }
+        
+        public static string DrawingHoleOriginHigh {
+            get {
+                return ResourceManager.GetString("DrawingHoleOriginHigh", resourceCulture);
+            }
+        }
+        
+        public static string DrawingHoleOriginNearest {
+            get {
+                return ResourceManager.GetString("DrawingHoleOriginNearest", resourceCulture);
+            }
+        }
+        
+        public static string DrawingHoleOriginPicked {
+            get {
+                return ResourceManager.GetString("DrawingHoleOriginPicked", resourceCulture);
+            }
+        }
+        
+        public static string AutoDimensionHoleOrigin {
+            get {
+                return ResourceManager.GetString("AutoDimensionHoleOrigin", resourceCulture);
+            }
+        }
+        
+        public static string AutoDimensionPickReference {
+            get {
+                return ResourceManager.GetString("AutoDimensionPickReference", resourceCulture);
+            }
+        }
+        
         public static string SketchInViewport {
             get {
                 return ResourceManager.GetString("SketchInViewport", resourceCulture);

@@ -170,4 +170,94 @@ public sealed class ViewportSketchTests
         }
         finally{vm.Detach();}
     }
+
+    [Fact]
+    public async Task PerpendicularParallelTangentAndCoincidentAreInferredAndSplinePointsCanBeDragged()
+    {
+        var (initial,_)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            // A slanted line, then one nearly square to it: snapped square.
+            vm.StartViewportSketch("Line");
+            vm.ViewportSketchPointer(new(0,0,0),true);vm.ViewportSketchPointer(new(20,10,0),true);vm.ViewportSketchPointer(new(14.9,20,0),true);
+            var corner=vm.ViewportSketchPoints[^1];
+            Assert.Equal(0,(corner-new Vector3d(20,10,0)).Dot(new Vector3d(20,10,0)),9);
+            // A second outline starting near the end of the first lands on it; its line nearly parallel to the first line snaps.
+            vm.StartViewportSketch("Circle");vm.StartViewportSketch("Line");
+            vm.ViewportSketchPointer(corner+new Vector3d(0.3,-0.2,0),true);Assert.Equal(corner,vm.ViewportSketchPoints[0]);
+            vm.ViewportSketchPointer(corner+new Vector3d(20,10.3,0),true);
+            var along=vm.ViewportSketchPoints[^1]-corner;Assert.Equal(0,along.X*10-along.Y*20,9);
+
+            // A line, an arc leaving it nearly along it (made tangent) and a line leaving the arc nearly along it (made tangent).
+            vm.StartViewportSketch("Circle");vm.StartViewportSketch("Line");
+            vm.ViewportSketchPointer(new(0,50,0),true);vm.ViewportSketchPointer(new(20,50,0),true);
+            vm.StartViewportSketch("Arc");
+            var eighth=new Vector3d(20+10*Math.Sin(Math.PI/4),60-10*Math.Cos(Math.PI/4),0);
+            vm.ViewportSketchPointer(eighth,true);vm.ViewportSketchPointer(new(23.9,50.7,0),true);
+            vm.StartViewportSketch("Line");vm.ViewportSketchPointer(eighth+new Vector3d(10,10.2,0),true);
+            var leaving=vm.ViewportSketchPoints[^1]-eighth;Assert.Equal(leaving.X,leaving.Y,9);
+
+            // A spline leaving a line nearly along it starts tangent; its control points can be dragged (the tangent one only
+            // along the tangent).
+            vm.StartViewportSketch("Circle");vm.StartViewportSketch("Line");
+            vm.ViewportSketchPointer(new(0,100,0),true);vm.ViewportSketchPointer(new(20,100,0),true);
+            vm.StartViewportSketch("Spline");
+            vm.ViewportSketchPointer(new(30,100.3,0),true);vm.ViewportSketchPointer(new(40,110,0),true);vm.ViewportSketchPointer(new(55,90,0),true);
+            vm.StartViewportSketch("Line");
+            Assert.Equal(2,vm.ViewportSketchHandles.Count);Assert.Contains(new Vector3d(30,100,0),vm.ViewportSketchHandles);
+            Assert.False(vm.BeginViewportSketchDrag(new(80,80,0),1));
+            Assert.True(vm.BeginViewportSketchDrag(new(40.4,110,0),1));Assert.True(vm.IsViewportSketchDragging);
+            vm.ViewportSketchDrag(new(41,112,0),false);vm.ViewportSketchDrag(new(42,115,0),true);Assert.False(vm.IsViewportSketchDragging);
+            Assert.True(vm.BeginViewportSketchDrag(new(30,100,0),1));vm.ViewportSketchDrag(new(35,103,0),true);
+            Assert.Contains(new Vector3d(42,115,0),vm.ViewportSketchHandles);Assert.Contains(new Vector3d(35,100,0),vm.ViewportSketchHandles);
+            // A spline whose first leg runs along the line between its ends cannot be held tangent by the solver: kept without it.
+            vm.StartViewportSketch("Circle");vm.StartViewportSketch("Line");
+            vm.ViewportSketchPointer(new(0,150,0),true);vm.ViewportSketchPointer(new(20,150,0),true);
+            vm.StartViewportSketch("Spline");
+            vm.ViewportSketchPointer(new(30,150.2,0),true);vm.ViewportSketchPointer(new(40,160,0),true);vm.ViewportSketchPointer(new(55,150,0),true);
+
+            Assert.True(await vm.FinishViewportSketchAsync());
+            var sketch=Assert.Single(session.Snapshot.Sketches.Values);
+            Cadoryx.Db.Features.Point2d At(Cadoryx.Db.Sketches.SketchEntityId id)=>sketch.Points.Single(p=>p.Id==id).Position;
+            Cadoryx.Db.Sketches.SketchLine LineFrom(double x,double y)=>sketch.Lines.Single(l=>Math.Abs(At(l.Start).X-x)<1e-9&&Math.Abs(At(l.Start).Y-y)<1e-9);
+            var first=LineFrom(0,0);var square=LineFrom(20,10);var parallel=LineFrom(corner.X,corner.Y);
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.PerpendicularConstraint p&&p.A==first.Id&&p.B==square.Id);
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.ParallelConstraint p&&p.B==parallel.Id&&(p.A==first.Id||p.A==square.Id));
+            // The second outline's start is held on the first outline's end.
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.CoincidentConstraint k&&new[]{k.A,k.B}.ToHashSet().SetEquals(new[]{square.End,parallel.Start}));
+            var arc=Assert.Single(sketch.Arcs);var middle=At(arc.Middle);
+            Assert.Equal(20+10*Math.Sin(Math.PI/8),middle.X,9);Assert.Equal(60-10*Math.Cos(Math.PI/8),middle.Y,9);
+            var before=LineFrom(0,50);var after=LineFrom(eighth.X,eighth.Y);
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.EndpointTangentConstraint t&&t.A==before.Id&&t.B==arc.Id&&t.Joint==arc.Start);
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.EndpointTangentConstraint t&&t.A==arc.Id&&t.B==after.Id&&t.Joint==after.Start);
+            var spline=sketch.Splines.Single(s=>At(s.Controls[0]).Y==100);var lead=LineFrom(0,100);
+            Assert.Equal(new Cadoryx.Db.Features.Point2d(35,100),At(spline.Controls[1]));Assert.Equal(new Cadoryx.Db.Features.Point2d(42,115),At(spline.Controls[2]));
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.EndpointTangentConstraint t&&t.A==lead.Id&&t.B==spline.Id&&t.Joint==spline.Controls[0]);
+            var straight=sketch.Splines.Single(s=>At(s.Controls[0]).Y==150);
+            Assert.DoesNotContain(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.EndpointTangentConstraint t&&(t.A==straight.Id||t.B==straight.Id));
+        }
+        finally{vm.Detach();}
+    }
+
+    [Fact]
+    public async Task ASnappedLineEndingByTheFirstPointClosesTheOutline()
+    {
+        var (initial,_)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            vm.StartViewportSketch("Line");
+            foreach(var p in new Vector3d[]{new(0,0,0),new(20,0,0),new(20,20,0),new(0,20,0)})vm.ViewportSketchPointer(p,true);
+            // The pointer is more than half a grid step from the first point, but the line snapped vertical ends within it: closed.
+            vm.ViewportSketchPointer(new(1.2,-4.9,0),true);
+            Assert.Empty(vm.ViewportSketchPoints);
+            Assert.True(await vm.FinishViewportSketchAsync());
+            var sketch=Assert.Single(session.Snapshot.Sketches.Values);
+            Assert.Equal(4,sketch.Lines.Length);Assert.Equal(4,sketch.Points.Length);
+        }
+        finally{vm.Detach();}
+    }
 }

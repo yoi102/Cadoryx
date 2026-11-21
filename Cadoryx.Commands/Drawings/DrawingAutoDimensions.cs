@@ -7,18 +7,36 @@ using Cadoryx.Kernel.Abstractions;
 
 namespace Cadoryx.Commands.Drawings;
 
+/// <summary>Which face of each main direction auto-dimension measures hole positions from.</summary>
+public enum DrawingHoleOrigin
+{
+    /// <summary>The left and bottom faces, where the overall sizes start.</summary>
+    LowFaces,
+    /// <summary>The right and top faces.</summary>
+    HighFaces,
+    /// <summary>For each hole, the face nearest its axis.</summary>
+    NearestFaces
+}
+
 /// <summary>
 /// Auto-dimension, as other CAD drawings offer: for one view, the overall size between the outermost parallel faces seen
 /// edge-on in each direction square to the page; the diameter of every round face seen end-on (a hole callout when it is the
-/// wall of a hole: through or depth, counterbore, countersink, thread) and the position of its axis from the left and bottom
-/// reference faces; and the angle of each inclined face (chamfer, bevel) to its neighbouring main face, with the chamfer's
-/// length along that face. Each is an ordinary exact dimension (stale and reselected like one placed by hand). Dimensions the view already has are not added twice.
+/// wall of a hole: through or depth, counterbore, countersink, thread) and the position of its axis from a reference face of
+/// each main direction (<see cref="DrawingHoleOrigin"/>, or faces the caller picks); and the angle of each inclined face (chamfer,
+/// bevel) to its neighbouring main face, with the chamfer's length along that face. Each is an ordinary exact dimension (stale
+/// and reselected like one placed by hand). Dimensions the view already has are not added twice.
 /// </summary>
 public static class DrawingAutoDimensions
 {
-    public static ICadDocumentCommand AutoDimension(Guid sheetId,Guid viewId)=>new AutoDimensionCommand(sheetId,viewId);
+    /// <summary>
+    /// Auto-dimensions a view. Hole positions are measured in each main direction from the face <paramref name="origin"/> names;
+    /// a face in <paramref name="references"/> (planes seen edge-on in the view) replaces it for its own direction. A reference that
+    /// is not one of the view's main faces is refused.
+    /// </summary>
+    public static ICadDocumentCommand AutoDimension(Guid sheetId,Guid viewId,DrawingHoleOrigin origin=DrawingHoleOrigin.LowFaces,
+        IReadOnlyList<AssemblyDatumReference>? references=null)=>new AutoDimensionCommand(sheetId,viewId,origin,references??[]);
 
-    private sealed class AutoDimensionCommand(Guid sheetId,Guid viewId) : ICadDocumentCommand
+    private sealed class AutoDimensionCommand(Guid sheetId,Guid viewId,DrawingHoleOrigin holeOrigin,IReadOnlyList<AssemblyDatumReference> references) : ICadDocumentCommand
     {
         public string Name=>Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("AutoDimension",Cadoryx.Lang.Strings.Strings.Culture)??"Auto dimension";
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
@@ -80,6 +98,16 @@ public static class DrawingAutoDimensions
             bool Spans(List<(AssemblyDatumReference Datum,Vector3d Point,Vector3d Axis)> group)=>
                 group.Max(f=>f.Point.Dot(group[0].Axis))-group.Min(f=>f.Point.Dot(group[0].Axis))>=1e-6;
             var main=groups.Where(g=>Across(g[0].Axis) is not null&&(Square(g[0].Axis)||Spans(g))).ToList();
+            // Picked reference faces: each must be a main face of this view, at most one per direction.
+            var chosen=new Dictionary<List<(AssemblyDatumReference Datum,Vector3d Point,Vector3d Axis)>,(AssemblyDatumReference Datum,Vector3d Point,Vector3d Axis)>();
+            foreach(var reference in references)
+            {
+                var group=main.FirstOrDefault(g=>g.Any(f=>SameFace(f.Datum,reference)))??
+                    throw new CadValidationException("A hole position reference must be a flat face seen edge-on along a main direction of the view.");
+                if(chosen.TryGetValue(group,out var already)&&SameFace(already.Datum,reference))continue; // The same face picked twice.
+                if(!chosen.TryAdd(group,group.First(f=>SameFace(f.Datum,reference))))
+                    throw new CadValidationException("Pick one hole position reference for each direction.");
+            }
             foreach(var group in main)
             {
                 var normal=Canonical(group[0].Axis);var ordered=group.OrderBy(f=>f.Point.Dot(normal)).ToArray();
@@ -109,7 +137,8 @@ public static class DrawingAutoDimensions
                 added.Add(Dimension(DrawingMeasureKind.Angle,near.Datum,face.Datum,Page(new(at.X+outward.X*reach,at.Y+outward.Y*reach))) with{Chamfer=true});
             }
             // Round faces seen end-on, once for each size and axis: the diameter, and (once for each axis) the position of the
-            // axis from the reference face of each main direction (the face at the low end, where the overall size starts).
+            // axis from the reference face of each main direction: the picked face, else the low end (left/bottom, where the
+            // overall size starts), the high end (right/top) or the face nearest the axis, as asked.
             // A round face that is the wall of a hole gets a hole callout (through or depth, counterbore, countersink, thread) in
             // place of its bare diameter; the other walls of that hole (its counterbore or countersink) get nothing of their own.
             var endOn=faces.Where(f=>f.Datum.Geometry==AssemblyDatumGeometry.CylinderFace&&Math.Abs(Math.Abs(f.Axis.Dot(direction))-1)<1e-6).ToList();
@@ -133,7 +162,16 @@ public static class DrawingAutoDimensions
                 placed.Add(center);
                 foreach(var group in main)
                 {
-                    var normal=Canonical(group[0].Axis);var reference=group.OrderBy(f=>f.Point.Dot(normal)).First();
+                    var normal=Canonical(group[0].Axis);
+                    var reference=chosen.TryGetValue(group,out var picked)?picked:holeOrigin switch
+                    {
+                        DrawingHoleOrigin.HighFaces=>group.OrderBy(f=>f.Point.Dot(normal)).Last(),
+                        // Nearest face off the axis; ties go to the low end.
+                        DrawingHoleOrigin.NearestFaces=>group.Where(f=>Math.Abs((face.Point-f.Point).Dot(normal))>=1e-6)
+                            .OrderBy(f=>Math.Round(Math.Abs((face.Point-f.Point).Dot(normal)),9)).ThenBy(f=>f.Point.Dot(normal))
+                            .DefaultIfEmpty(group[0]).First(),
+                        _=>group.OrderBy(f=>f.Point.Dot(normal)).First()
+                    };
                     double distance=(face.Point-reference.Point).Dot(normal);
                     if(Math.Abs(distance)<1e-6||Exists(reference.Datum,face.Datum))continue;
                     // Text halfway between the reference face and the axis, a little to the side of the axis line.
@@ -149,6 +187,8 @@ public static class DrawingAutoDimensions
             TechnicalDrawingDimension Dimension(DrawingMeasureKind kind,AssemblyDatumReference first,AssemblyDatumReference? second,Point2d text)=>
                 new(Guid.NewGuid(),viewId,kind,first,second,text,0);
         }
+        private static bool SameFace(AssemblyDatumReference a,AssemblyDatumReference b)=>
+            a.Path.Equals(b.Path)&&a.BodyId==b.BodyId&&a.FullTopologyIndex==b.FullTopologyIndex;
         private static bool Same(AssemblyDatumReference? a,AssemblyDatumReference? b)=>
             a is null?b is null:b is not null&&a.Path.Equals(b.Path)&&a.BodyId==b.BodyId&&a.FullTopologyIndex==b.FullTopologyIndex&&a.Revision==b.Revision;
         // The direction the view looks along (towards the viewer), as its projection uses.

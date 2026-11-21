@@ -194,6 +194,7 @@ public sealed record TechnicalDrawingDimension(Guid Id,Guid ViewId,DrawingMeasur
            First is null||Kind is DrawingMeasureKind.Radius or DrawingMeasureKind.Diameter && First.RadiusMm<=0||
            // A cone has no single size or point to dimension; a sphere has no direction to measure an angle from.
            First.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace||Second?.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace||
+           First.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.TorusFace||Second?.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.TorusFace||
            Kind==DrawingMeasureKind.Angle&&(First.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.SphereFace||Second?.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.SphereFace))
             throw new CadValidationException("Invalid drawing dimension.");
         if(StaleReason is {Length:>2048})throw new CadValidationException("Dimension diagnostic is too long.");

@@ -221,6 +221,8 @@
        <Button x:Name="PickSecondButton" Content="{I18N {x:Static r:LangKeys.DrawingPickSecond}}" Click="PickSecond" Margin="0,12,0,4"/>
        <TextBlock x:Name="SecondEvidence" Text="—" TextWrapping="Wrap" Opacity="0.72"/>
        <Button x:Name="AddDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingAddDimension}}" Click="AddDimension" Margin="0,16,0,0"/>
+       <TextBlock Text="{I18N {x:Static r:LangKeys.AutoDimensionHoleOrigin}}" Style="{StaticResource FieldLabel}"/>
+       <ComboBox x:Name="HoleOriginChoice" DisplayMemberPath="Name" AutomationProperties.AutomationId="DrawingAutoDimensionHoleOrigin"/>
        <Button x:Name="AutoDimensionButton" Content="{I18N {x:Static r:LangKeys.AutoDimension}}" Click="AutoDimension" Margin="0,6,0,0"/>
        <Expander Header="{I18N {x:Static r:LangKeys.DrawingAppearance}}" Margin="0,16,0,0">
         <StackPanel Margin="8,8,8,10">

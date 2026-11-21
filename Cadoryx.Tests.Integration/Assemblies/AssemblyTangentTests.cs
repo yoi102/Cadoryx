@@ -240,4 +240,110 @@ public sealed class AssemblyTangentTests
         Assert.Equal(-40,centre.X,7);Assert.Equal(0,centre.Y,7);
         Assert.DoesNotContain(id,AssemblySolveCommands.Plan(session.Snapshot).Report.Conflicting);
     }
+
+    [Fact]
+    public async Task ConesLeanOnCylindersAndConesAndRingsRestOnPlanesAndShafts()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Translate(0,-30,0)),"Plate",part));
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,30,RigidTransform3d.Translate(-40,0,0)),"Shaft",part));
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(20,10,RigidTransform3d.Translate(0,-90,0)),"Bore",part));
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(4,10,RigidTransform3d.Translate(-80,0,0)),"Pin",part));
+        await session.ExecuteAsync(new AddBodyCommand(new ConeRecipe(4,1,6,RigidTransform3d.Translate(40,0,0)),"Cone",part));
+        await session.ExecuteAsync(new AddBodyCommand(new ConeRecipe(6,2,4,RigidTransform3d.Translate(80,0,0)),"Wide",part));
+        await session.ExecuteAsync(new AddBodyCommand(new TorusRecipe(8,3,RigidTransform3d.Translate(0,60,0)),"Ring",part));
+        Guid Body(string name)=>session.Snapshot.Bodies.Values.Single(b=>b.Name==name).Id.Value;
+        var first=session.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==part).Path;
+        async Task<OccurrencePath> Insert(RigidTransform3d pose)
+        {
+            var slot=ComponentSlotId.New();
+            await session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(new(session.Snapshot.Id,[]),part,slot,"Copy",pose));
+            return new(session.Snapshot.Id,[slot]);
+        }
+        Task<AssemblyDatumReference> Pick(OccurrencePath path,string body,AssemblyDatumGeometry kind,Func<AssemblyDatumReference,bool>? more=null)=>
+            Face(session,kernel,path,new BodyId(Body(body)),d=>d.Geometry==kind&&(more?.Invoke(d)??true));
+        RigidTransform3d World(OccurrencePath path)=>session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(path)).WorldTransform;
+        async Task<AssemblyConstraint> Touch(AssemblyDatumReference reference,AssemblyDatumReference moving,TangentContact contact)
+        {
+            var id=AssemblyConstraintId.New();
+            await session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(id,"Touch",AssemblyConstraintKind.Tangent,reference,moving));
+            var relation=session.Snapshot.AssemblyConstraints[id];
+            Assert.Equal(contact,relation.Contact);
+            Assert.Equal(AssemblyConstraintStatus.Unsatisfied,relation.Evaluate(session.Snapshot).Status);
+            await session.ExecuteAsync(AssemblyConstraintCommands.AdjustPair(id));
+            relation=session.Snapshot.AssemblyConstraints[id];
+            Assert.Equal(AssemblyConstraintStatus.Satisfied,relation.Evaluate(session.Snapshot).Status);
+            Assert.DoesNotContain(id,AssemblySolveCommands.Plan(session.Snapshot).Report.Conflicting);
+            return relation;
+        }
+        double FromAxis(Vector3d point,Vector3d axisPoint,Vector3d axis){var d=point-axisPoint;return(d-axis*d.Dot(axis)).Length;}
+
+        // The torus datum: centre, axis, major and tube radius.
+        var ring=await Pick(first,"Ring",AssemblyDatumGeometry.TorusFace);
+        Assert.Equal(8,ring.RadiusMm,7);Assert.Equal(3,ring.MinorRadiusMm,7);
+        Assert.Equal(0,ring.LocalPoint.X,7);Assert.Equal(60,ring.LocalPoint.Y,7);Assert.Equal(0,ring.LocalPoint.Z,7);
+        Assert.Equal(1,Math.Abs(ring.LocalAxis.Z),7);
+        var shaft=await Pick(first,"Shaft",AssemblyDatumGeometry.CylinderFace);
+        var cone=await Pick(first,"Cone",AssemblyDatumGeometry.ConeFace);var half=Math.Atan(0.5);
+        double lean=2.5*Math.Cos(half);
+
+        // A cone leaning on the shaft from outside: its apex one shaft radius from the axis, its middle the radius plus the lean.
+        var leaning=await Insert(RigidTransform3d.Translate(0,30,0));
+        var leaningCone=await Pick(leaning,"Cone",AssemblyDatumGeometry.ConeFace);
+        var relation=await Touch(shaft,leaningCone,TangentContact.AxisCone);
+        Assert.Equal(5+lean,relation.TargetDistanceMm,9);
+        var shaftAxis=Vector3d.UnitZ;var shaftPoint=new Vector3d(-40,0,0);
+        Assert.Equal(5,FromAxis(World(leaning).Apply(cone.LocalPoint),shaftPoint,shaftAxis),7);
+        Assert.Equal(Math.Cos(half),Math.Abs(World(leaning).Rotation.Rotate(cone.LocalAxis).Dot(shaftAxis)),7);
+        // A cone inside a bore it starts in leans in against the wall; a pin laid along the cone from outside.
+        var inBore=await Insert(RigidTransform3d.Translate(-40,-88,0));
+        relation=await Touch(await Pick(first,"Bore",AssemblyDatumGeometry.CylinderFace),await Pick(inBore,"Cone",AssemblyDatumGeometry.ConeFace),TangentContact.AxisCone);
+        Assert.Equal(20-lean,relation.TargetDistanceMm,9);
+        // A cone leans inside a bore only when its section curves at least as tightly as the bore: middle radius at most R cos(half).
+        Assert.True(AssemblyConstraint.ConeFitsInside(shaft with{RadiusMm=2.5/Math.Cos(half)+1e-6},cone));
+        Assert.False(AssemblyConstraint.ConeFitsInside(shaft with{RadiusMm=2.5/Math.Cos(half)-1e-6},cone));
+        var pinned=await Insert(RigidTransform3d.Translate(150,0,0));
+        relation=await Touch(cone,await Pick(pinned,"Pin",AssemblyDatumGeometry.CylinderFace),TangentContact.ConeAxis);
+        Assert.Equal(4+lean,relation.TargetDistanceMm,9);
+
+        // Two cones: one starts round the other, so it fits over it (axes the difference of the half-angles apart); turned across,
+        // they touch from outside (the sum).
+        var over=await Insert(RigidTransform3d.Translate(-40,1,3));
+        relation=await Touch(cone,await Pick(over,"Wide",AssemblyDatumGeometry.ConeFace),TangentContact.ConeCone);
+        Assert.Equal(Math.PI/4-half,relation.TargetAngleRad,9);
+        var across=await Insert(new RigidTransform3d(new(0,0,40),Quaterniond.FromAxisAngle(new Vector3d(1,0,0),Math.PI/2)));
+        relation=await Touch(cone,await Pick(across,"Wide",AssemblyDatumGeometry.ConeFace),TangentContact.ConeCone);
+        Assert.Equal(Math.PI/4+half,relation.TargetAngleRad,9);
+        Assert.Equal(Math.Cos(Math.PI/4+half),cone.LocalAxis.Dot(World(across).Rotation.Rotate(cone.LocalAxis)),7);
+
+        // Rings: lying flat on the plate (tube radius), standing on its edge (both radii), seated on the shaft (8 - 3 = 5).
+        var top=await Pick(first,"Plate",AssemblyDatumGeometry.PlaneFace,d=>d.LocalAxis.Z>0.99);
+        var flat=await Insert(RigidTransform3d.Translate(0,-20,25));
+        relation=await Touch(top,await Pick(flat,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.PlaneTorus);
+        Assert.Equal(3,relation.TargetDistanceMm,9);Assert.Equal(13,World(flat).Apply(ring.LocalPoint).Z,7);
+        var standing=await Insert(new RigidTransform3d(new(0,0,50),Quaterniond.FromAxisAngle(new Vector3d(1,0,0),Math.PI/3)));
+        relation=await Touch(top,await Pick(standing,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.PlaneTorus);
+        Assert.Equal(11,relation.TargetDistanceMm,9);Assert.Equal(21,World(standing).Apply(ring.LocalPoint).Z,7);
+        var seated=await Insert(RigidTransform3d.Translate(-37,-58,10));
+        var seatedRing=await Pick(seated,"Ring",AssemblyDatumGeometry.TorusFace);
+        relation=await Touch(shaft,seatedRing,TangentContact.AxisTorus);
+        Assert.Equal(0,FromAxis(World(seated).Apply(ring.LocalPoint),shaftPoint,shaftAxis),7);
+        var onRing=await Insert(RigidTransform3d.Translate(45,62,0));
+        await Touch(ring,await Pick(onRing,"Shaft",AssemblyDatumGeometry.CylinderFace),TangentContact.TorusAxis);
+        // A ring that does not fit the pin (8 - 3 and 8 + 3 are not 4) is refused.
+        var pin=await Pick(first,"Pin",AssemblyDatumGeometry.CylinderFace);
+        await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(
+            AssemblyConstraintId.New(),"Loose",AssemblyConstraintKind.Tangent,pin,seatedRing)));
+
+        // Saved with the tube radius and the cone angle, and read back still touching.
+        using var files=new TestFiles();var path=files.PathFor("rings.cadoryx");var storage=new CadDocumentStorage();
+        await session.SaveAsync(storage,path);
+        Assert.Contains("cadoryx.round-datums.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+        using var reopened=await storage.LoadAsync(path,assets);
+        foreach(var stored in reopened.Snapshot.AssemblyConstraints.Values)
+            Assert.Equal(AssemblyConstraintStatus.Satisfied,stored.Evaluate(reopened.Snapshot).Status);
+        Assert.Contains(reopened.Snapshot.AssemblyConstraints.Values,c=>c.SecondaryDatum==seatedRing);
+        Assert.Contains(reopened.Snapshot.AssemblyConstraints.Values,c=>c.Contact==TangentContact.ConeCone&&Math.Abs(c.TargetAngleRad-(Math.PI/4+half))<1e-12);
+    }
 }

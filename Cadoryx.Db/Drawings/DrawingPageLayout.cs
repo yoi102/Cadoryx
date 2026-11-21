@@ -99,9 +99,11 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                 $" +{dimension.UpperTolerance*conversion:0.###}/-{dimension.LowerTolerance*conversion:0.###}";
             var number=prefix+amount.ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+tolerance;
             string text=dimension.Hole is {} hole?DrawingCallouts.Hole(sheet,hole,number)+" ("+value.Trim()+")":
-                dimension.Chamfer&&DrawingCallouts.ChamferLength(sheet,view,dimension) is {} leg?
-                    (leg*conversion).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+(sheet.Unit switch
-                    {LengthUnit.Centimeter=>" cm",LengthUnit.Meter=>" m",LengthUnit.Inch=>" in",_=>" mm"})+" x "+number+value:
+                // A chamfer: both legs (along the face the angle is measured from first), then the angle.
+                dimension.Chamfer&&DrawingCallouts.ChamferLegs(sheet,view,dimension) is {} legs?
+                    (legs.AlongFirst*conversion).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+" x "+
+                    (legs.AlongOther*conversion).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+(sheet.Unit switch
+                    {LengthUnit.Centimeter=>" cm",LengthUnit.Meter=>" m",LengthUnit.Inch=>" in",_=>" mm"})+", "+number+value:
                 number+value;
             labels.Add(new(dimension.TextPositionMm,text+(dimension.StaleReason is null?"":" [STALE]"),3,dimension.Argb));
         }

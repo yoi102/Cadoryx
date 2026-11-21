@@ -3946,7 +3946,7 @@
     <value>椭圆：依次单击圆心、长轴端点，再单击一点确定短半轴。Enter 或双击保存草图，Esc 放弃。</value>
   </data>
   <data name="ViewportSketchSplineHint" xml:space="preserve">
-    <value>样条：逐个单击控制点（连同起点至少四个）；选别的形状或按 Enter 结束，单击第一个点闭合。Esc 放弃。</value>
+    <value>样条：逐个单击控制点（连同起点至少四个）；选别的形状或按 Enter 结束，单击第一个点闭合。拖动控制点（十字标记）可改形状。Esc 放弃。</value>
   </data>
   <data name="ViewportSketchSplineTooShort" xml:space="preserve">
     <value>样条至少需要四个控制点，最后这条样条没有保留。</value>
@@ -3962,5 +3962,23 @@
   </data>
   <data name="DrawingBreakOutlineNeedsView" xml:space="preserve">
     <value>先选择一个已生成的视图，再在上面画边界。</value>
+  </data>
+  <data name="DrawingHoleOriginLow" xml:space="preserve">
+    <value>左侧和下侧面</value>
+  </data>
+  <data name="DrawingHoleOriginHigh" xml:space="preserve">
+    <value>右侧和上侧面</value>
+  </data>
+  <data name="DrawingHoleOriginNearest" xml:space="preserve">
+    <value>最近的面</value>
+  </data>
+  <data name="DrawingHoleOriginPicked" xml:space="preserve">
+    <value>拾取的面（第一/第二次拾取）</value>
+  </data>
+  <data name="AutoDimensionHoleOrigin" xml:space="preserve">
+    <value>孔位基准</value>
+  </data>
+  <data name="AutoDimensionPickReference" xml:space="preserve">
+    <value>请先拾取基准面（尺寸页的第一、第二次拾取）。</value>
   </data>
 </root>

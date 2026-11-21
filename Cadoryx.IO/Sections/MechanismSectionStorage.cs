@@ -61,17 +61,46 @@ public static class ExtendedModelingCapability
     public const string DimensionCallouts="cadoryx.dimension-callouts.1";
     public static bool UsesDimensionCallouts(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Dimensions.Any(d=>d.Hole is not null||d.Chamfer));
-    /// <summary>Capability declared when a relation or drawing dimension uses a sphere or cone datum.</summary>
+    /// <summary>Capability declared when a relation or drawing dimension uses a sphere, cone or torus datum.</summary>
     public const string RoundDatums="cadoryx.round-datums.1";
     public static bool UsesRoundDatums(DocumentSnapshot snapshot)
     {
-        static bool Round(Cadoryx.Db.Assemblies.AssemblyDatumReference? d)=>d?.Geometry is Cadoryx.Db.Assemblies.AssemblyDatumGeometry.SphereFace or Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace;
+        static bool Round(Cadoryx.Db.Assemblies.AssemblyDatumReference? d)=>d?.Geometry is Cadoryx.Db.Assemblies.AssemblyDatumGeometry.SphereFace or Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace or Cadoryx.Db.Assemblies.AssemblyDatumGeometry.TorusFace;
         return snapshot.AssemblyConstraints.Values.Any(c=>Round(c.PrimaryDatum)||Round(c.SecondaryDatum))||
             snapshot.DrawingSheets.Values.Any(s=>s.Dimensions.Any(d=>Round(d.First)||Round(d.Second)));
     }
     public static bool UsesTangentMates(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Any(c=>c.Kind==AssemblyConstraintKind.Tangent);
     public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
+    /// <summary>
+    /// Application version written whenever body features, tangent mates, auxiliary/broken-out views, round datums or dimension
+    /// callouts are present. From this version on every one of those capabilities must be declared exactly when it is used.
+    /// </summary>
+    public const string StrictDeclarationsVersion="0.7.13";
+    /// <summary>
+    /// Refuses a file whose declarations of the five capabilities above do not match what it carries: a declaration without the
+    /// content is always refused, and so is content without its declaration, except that files written before
+    /// <see cref="StrictDeclarationsVersion"/> may carry body features, plane-cylinder tangent mates and circular broken-out or
+    /// auxiliary views undeclared (those existed one build before their declarations did). Everything that arrived together with
+    /// its declaration (round datums, callouts, other tangent contacts, polygon break outlines) is required at every version.
+    /// </summary>
+    public static void VerifyDeclarations(DocumentSnapshot snapshot,string? applicationVersion,ImmutableArray<string> declared)
+    {
+        bool legacy=Version.TryParse(applicationVersion,out var version)&&version<Version.Parse(StrictDeclarationsVersion);
+        void Check(string capability,bool uses,bool usesNewContent)
+        {
+            bool has=declared.Contains(capability);
+            if(has&&!uses)throw new InvalidDataException($"The capability {capability} is declared but nothing in the file uses it.");
+            if(uses&&!has&&(!legacy||usesNewContent))throw new InvalidDataException($"The file uses {capability} without declaring it.");
+        }
+        Check(BodyFeatures,UsesBodyFeatures(snapshot),false);
+        Check(TangentMates,UsesTangentMates(snapshot),
+            snapshot.AssemblyConstraints.Values.Any(c=>c.Kind==AssemblyConstraintKind.Tangent&&c.Contact!=TangentContact.PlaneCylinder));
+        Check(DrawingViewKinds,UsesDrawingViewKinds(snapshot),
+            snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>!v.BreakBoundary.IsDefaultOrEmpty)));
+        Check(RoundDatums,UsesRoundDatums(snapshot),true);
+        Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
+    }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||
         recipe is ExtrudeRecipe {Options.Termination:ExtrusionTermination.Next or ExtrusionTermination.Vertex}||

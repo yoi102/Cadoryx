@@ -83,7 +83,7 @@ internal static partial class MessagePackSections
         d.Path.Slots.Select(s=>s.Value).ToArray(),d.DefinitionId.Value,d.BodyId.Value,
         d.FeatureId?.Value,d.Revision.Value,d.Asset.Sha256,d.Fingerprint,d.FullTopologyIndex,
         (int)d.Geometry,[d.LocalPoint.X,d.LocalPoint.Y,d.LocalPoint.Z],
-        [d.LocalAxis.X,d.LocalAxis.Y,d.LocalAxis.Z],d.RadiusMm,d.SchemaVersion,d.HalfAngleRad);
+        [d.LocalAxis.X,d.LocalAxis.Y,d.LocalAxis.Z],d.RadiusMm,d.SchemaVersion,d.HalfAngleRad,d.MinorRadiusMm);
     private static AssemblyDatumReference D(PackAssemblyDatum d,DocumentId document)
     {
         if(d.Slots is null||d.Slots.Length>128||d.Point is not {Length:3}||d.Axis is not {Length:3})
@@ -91,7 +91,7 @@ internal static partial class MessagePackSections
         return new(new(document,d.Slots.Select(s=>new ComponentSlotId(s))),new(d.Definition),new(d.Body),
             d.Feature is {} f?new FeatureId(f):null,new(d.Revision),new(d.Asset),d.Fingerprint,d.Index,
             (AssemblyDatumGeometry)d.Geometry,new(d.Point[0],d.Point[1],d.Point[2]),
-            new(d.Axis[0],d.Axis[1],d.Axis[2]),d.Radius,d.Version,d.HalfAngle);
+            new(d.Axis[0],d.Axis[1],d.Axis[2]),d.Radius,d.Version,d.HalfAngle,d.MinorRadius);
     }
     private static AssemblyConstraint C(PackAssemblyConstraint c,DocumentId document)
     {

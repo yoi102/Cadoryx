@@ -1,15 +1,15 @@
 namespace Cadoryx.Db.Assemblies;
 
 /// <summary>A sphere datum is its centre (the axis only orients it); a cone datum is its apex, its axis pointing into the opening and
-/// its half-angle.</summary>
-public enum AssemblyDatumGeometry { PlaneFace, CylinderFace, CircleEdge, SphereFace, ConeFace }
+/// its half-angle; a torus datum is its centre, its axis, its major radius (centre to tube centre) and its minor (tube) radius.</summary>
+public enum AssemblyDatumGeometry { PlaneFace, CylinderFace, CircleEdge, SphereFace, ConeFace, TorusFace }
 
 /// <summary>One analytic datum on an exact, immutable body BRep. The full-map index is meaningful
 /// only together with the asset, revision, fingerprint and owning occurrence path.</summary>
 public sealed record AssemblyDatumReference(OccurrencePath Path,DefinitionId DefinitionId,BodyId BodyId,
     FeatureId? FeatureId,GeometryRevisionId Revision,AssetId Asset,string Fingerprint,
     int FullTopologyIndex,AssemblyDatumGeometry Geometry,Vector3d LocalPoint,
-    Vector3d LocalAxis,double RadiusMm,int SchemaVersion=1,double HalfAngleRad=0)
+    Vector3d LocalAxis,double RadiusMm,int SchemaVersion=1,double HalfAngleRad=0,double MinorRadiusMm=0)
 {
     public void Validate(DocumentId document)
     {
@@ -18,7 +18,8 @@ public sealed record AssemblyDatumReference(OccurrencePath Path,DefinitionId Def
            Fingerprint is not {Length:64}||!Fingerprint.All(Uri.IsHexDigit)||
            !double.IsFinite(RadiusMm)||RadiusMm<0||
            Geometry!=AssemblyDatumGeometry.PlaneFace&&RadiusMm<=0||
-           !double.IsFinite(HalfAngleRad)||(Geometry==AssemblyDatumGeometry.ConeFace?HalfAngleRad is <=1e-6 or >=Math.PI/2-1e-6:HalfAngleRad!=0))
+           !double.IsFinite(HalfAngleRad)||(Geometry==AssemblyDatumGeometry.ConeFace?HalfAngleRad is <=1e-6 or >=Math.PI/2-1e-6:HalfAngleRad!=0)||
+           !double.IsFinite(MinorRadiusMm)||(Geometry==AssemblyDatumGeometry.TorusFace?MinorRadiusMm is <=1e-6 or >1e9:MinorRadiusMm!=0))
             throw new CadValidationException("Invalid assembly datum evidence.");
         CadGuard.Id(DefinitionId);CadGuard.Id(BodyId);CadGuard.Id(Revision);Asset.Validate();
         if(FeatureId is {} feature)CadGuard.Id(feature);

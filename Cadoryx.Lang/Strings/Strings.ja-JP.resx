@@ -3946,7 +3946,7 @@
     <value>楕円：中心、長軸の端点、短半径を決める点の順にクリックします。Enter またはダブルクリックでスケッチを保存、Esc で取り消します。</value>
   </data>
   <data name="ViewportSketchSplineHint" xml:space="preserve">
-    <value>スプライン：制御点を順にクリックします（始点を含め 4 点以上）。別の形状を選ぶか Enter で終了、最初の点をクリックすると閉じます。Esc で取り消します。</value>
+    <value>スプライン：制御点を順にクリックします（始点を含め 4 点以上）。別の形状を選ぶか Enter で終了、最初の点をクリックすると閉じます。制御点（十字の印）をドラッグすると形を変えられます。Esc で取り消します。</value>
   </data>
   <data name="ViewportSketchSplineTooShort" xml:space="preserve">
     <value>スプラインには 4 点以上の制御点が必要です。最後のスプラインは保持されませんでした。</value>
@@ -3962,5 +3962,23 @@
   </data>
   <data name="DrawingBreakOutlineNeedsView" xml:space="preserve">
     <value>輪郭を描く、作成済みのビューを選択してください。</value>
+  </data>
+  <data name="DrawingHoleOriginLow" xml:space="preserve">
+    <value>左面と下面</value>
+  </data>
+  <data name="DrawingHoleOriginHigh" xml:space="preserve">
+    <value>右面と上面</value>
+  </data>
+  <data name="DrawingHoleOriginNearest" xml:space="preserve">
+    <value>最も近い面</value>
+  </data>
+  <data name="DrawingHoleOriginPicked" xml:space="preserve">
+    <value>選択した面（1回目/2回目）</value>
+  </data>
+  <data name="AutoDimensionHoleOrigin" xml:space="preserve">
+    <value>穴位置の基準</value>
+  </data>
+  <data name="AutoDimensionPickReference" xml:space="preserve">
+    <value>先に基準面を選択してください（寸法タブの 1 回目と 2 回目の選択）。</value>
   </data>
 </root>
