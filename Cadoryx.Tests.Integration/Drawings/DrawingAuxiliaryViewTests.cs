@@ -204,8 +204,12 @@ public sealed class DrawingAuxiliaryViewTests
 
         // Hole position from a picked face: the right face (the chamfer angle's first datum) gives 20 across, the other
         // direction keeps its bottom face (already dimensioned), so only the new one is added.
+        // Done as the drawing window does: the "picked faces" choice with only the second pick set.
         var right=angle.First;
-        await session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top,references:[right]));
+        var (origin,references,problem)=Cadoryx.ViewModels.DrawingHoleOriginOptions.Resolve(
+            Cadoryx.ViewModels.DrawingHoleOriginOptions.All.Single(o=>o.Origin is null),null,right);
+        Assert.Null(problem);Assert.Equal(right,Assert.Single(references));
+        await session.ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,top,origin,references));
         var added=Assert.Single(session.Snapshot.DrawingSheets[sheet.Id].Dimensions.Except(dimensions));
         Assert.Equal(20,added.Value,6);Assert.Equal(DrawingMeasureKind.Length,added.Kind);
         // Two picks in one direction are refused.

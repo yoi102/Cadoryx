@@ -715,23 +715,13 @@ public partial class ViewportPane
         Guard(RefreshSolidHandles);
         Guard(RefreshOccurrenceHandles);
     }
-    // Pressing on a spline control point while sketching starts dragging it (within about 8 pixels).
+    // Pressing on a spline control point while sketching starts dragging it (the view model decides, at this screen scale).
     private void OnConstructionPressed(object? sender,(int X,int Y) sample)=>Guard(()=>
     {
         if(document is not {IsViewportSketching:true} vm||host?.Viewport is not {} viewport)return;
         if(!viewport.TryWorkplanePoint(sample.X,sample.Y,vm.GridSpacingMm,false,vm.WorkPlaneSettings,out var point))return;
-        double perMillimeter=viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings);
-        if(perMillimeter>0)vm.BeginViewportSketchDrag(point,8/perMillimeter);
+        vm.ViewportSketchPress(point,viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings));
     });
-    // Small crosses on the spline control points that can be dragged, about 6 pixels across.
-    private static IEnumerable<IReadOnlyList<Cadoryx.Db.Vector3d>> SketchHandleMarks(CadDocumentViewModel vm,Cadoryx.Rendering.Occt.OcctViewport viewport,Cadoryx.Db.Vector3d at)
-    {
-        double perMillimeter=viewport.PixelsPerMillimeter(at,vm.WorkPlaneSettings);
-        if(!(perMillimeter>0))yield break;
-        double half=3/perMillimeter;var rotation=vm.WorkPlaneSettings.Rotation;
-        var x=rotation.Rotate(new Cadoryx.Db.Vector3d(half,0,0));var y=rotation.Rotate(new Cadoryx.Db.Vector3d(0,half,0));
-        foreach(var handle in vm.ViewportSketchHandles){yield return[handle-x,handle+x];yield return[handle-y,handle+y];}
-    }
     private async void OnConstructionPointer(object? sender,(int X,int Y,bool Click) sample)
     {
         if(document is not {} vm||host?.Viewport is not {} viewport)return;
@@ -741,15 +731,10 @@ public partial class ViewportPane
             if(vm.IsViewportSketching)
             {
                 // Lines drawn on the work plane show as an overlay until the sketch is kept or dropped; a spline control point
-                // pressed on is dragged instead, and its release ends the drag rather than clicking.
-                if(!hit)
-                {
-                    // A release off the plane still ends a drag, so the point does not follow the pointer afterwards.
-                    if(sample.Click)vm.EndViewportSketchDrag();
-                    vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable")??"Switch to a top or axonometric view.";return;
-                }
-                var lines=vm.IsViewportSketchDragging?vm.ViewportSketchDrag(point,sample.Click):vm.ViewportSketchPointer(point,sample.Click);
-                viewport.SetSketchOverlay([..lines,..SketchHandleMarks(vm,viewport,point)]);return;
+                // pressed on is dragged instead (the view model decides, and ends a drag released off the plane).
+                var overlay=vm.ViewportSketchSample(hit?point:null,sample.Click,hit?viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings):0);
+                if(overlay is not null)viewport.SetSketchOverlay(overlay);
+                return;
             }
             if(!hit&&Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind))
             {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable")??"Switch to a top or axonometric view.";return;}

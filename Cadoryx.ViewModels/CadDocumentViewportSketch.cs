@@ -312,6 +312,38 @@ public partial class CadDocumentViewModel
     /// <summary>Ends a drag where the point is (a release away from the work plane).</summary>
     public void EndViewportSketchDrag(){viewportSketchDrag=null;viewportSketchDragPending=null;}
 
+    /// <summary>How near (in screen pixels) a press must be to a spline control point to drag it, and how wide its cross is.</summary>
+    public const double ViewportSketchGripPixels=8,ViewportSketchMarkPixels=6;
+    /// <summary>A press on the work plane while sketching, at the given screen scale: drags the control point under it (within
+    /// <see cref="ViewportSketchGripPixels"/>); false when there is none or the scale is unknown, so the press stays a click.</summary>
+    public bool ViewportSketchPress(Vector3d point,double pixelsPerMillimeter)=>
+        pixelsPerMillimeter>0&&double.IsFinite(pixelsPerMillimeter)&&BeginViewportSketchDrag(point,ViewportSketchGripPixels/pixelsPerMillimeter);
+    /// <summary>
+    /// A pointer move or release while sketching (null: the pointer is off the work plane). Drags the pressed control point or
+    /// draws as usual, and returns what to show with the crosses on the control points; off the plane a release still ends the
+    /// drag (so the point does not follow the pointer afterwards) and the status says to change the view, and null is returned.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<Vector3d>>? ViewportSketchSample(Vector3d? point,bool click,double pixelsPerMillimeter)
+    {
+        if(point is not {} at)
+        {
+            if(click)EndViewportSketchDrag();
+            ToolStatus=SketchText("ViewportPlaneUnavailable","Switch to a top or axonometric view.");
+            return null;
+        }
+        var lines=IsViewportSketchDragging?ViewportSketchDrag(at,click):ViewportSketchPointer(at,click);
+        return[..lines,..ViewportSketchHandleMarks(pixelsPerMillimeter)];
+    }
+    /// <summary>A small cross on the work plane (<see cref="ViewportSketchMarkPixels"/> across at the given screen scale) on each
+    /// control point that can be dragged; none when the scale is unknown.</summary>
+    public IReadOnlyList<IReadOnlyList<Vector3d>> ViewportSketchHandleMarks(double pixelsPerMillimeter)
+    {
+        if(!(pixelsPerMillimeter>0)||!double.IsFinite(pixelsPerMillimeter))return[];
+        double half=ViewportSketchMarkPixels/2/pixelsPerMillimeter;var rotation=viewportSketchPlane.Rotation;
+        var x=rotation.Rotate(new Vector3d(half,0,0));var y=rotation.Rotate(new Vector3d(0,half,0));
+        return[..ViewportSketchHandles.SelectMany(h=>new IReadOnlyList<Vector3d>[]{[h-x,h+x],[h-y,h+y]})];
+    }
+
     /// <summary>Where a dragged spline control may go: the first one of a spline leaving tangent stays on that tangent, and the last
     /// one before a tangent joint stays on the next segment's tangent.</summary>
     private Vector3d Constrained(SketchChain chain,int index,int control,int count,Vector3d point)

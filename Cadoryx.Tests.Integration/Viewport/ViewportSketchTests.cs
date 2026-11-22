@@ -288,4 +288,43 @@ public sealed class ViewportSketchTests
         }
         finally{vm.Detach();}
     }
+
+    [Fact]
+    public async Task PressingNearAControlPointDragsItAndReleasingOffThePlaneEndsTheDrag()
+    {
+        var (initial,_)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            vm.StartViewportSketch("Spline");
+            foreach(var p in new Vector3d[]{new(0,0,0),new(10,10,0),new(20,-10,0),new(30,0,0)})vm.ViewportSketchPointer(p,true);
+            vm.StartViewportSketch("Line");
+            var handle=new Vector3d(10,10,0);Assert.Contains(handle,vm.ViewportSketchHandles);
+            // At 2 pixels per millimetre the grip is 8 px = 4 mm: a press 5 mm away stays a click, 3 mm away grabs the point.
+            Assert.False(vm.ViewportSketchPress(handle+new Vector3d(5,0,0),2));Assert.False(vm.IsViewportSketchDragging);
+            Assert.False(vm.ViewportSketchPress(handle,0));Assert.False(vm.ViewportSketchPress(handle,double.NaN));
+            Assert.True(vm.ViewportSketchPress(handle+new Vector3d(3,0,0),2));Assert.True(vm.IsViewportSketchDragging);
+            // Moving drags it; what is shown ends with a 6 px (3 mm) cross on the plane on each draggable point.
+            var shown=vm.ViewportSketchSample(new(12,14,0),false,2)!;
+            Assert.Contains(new Vector3d(12,14,0),vm.ViewportSketchHandles);Assert.True(vm.IsViewportSketchDragging);
+            var marks=vm.ViewportSketchHandleMarks(2);Assert.Equal(2*vm.ViewportSketchHandles.Count,marks.Count);
+            Assert.Equal(marks.Select(m=>(m[0],m[1])),shown.TakeLast(marks.Count).Select(m=>(m[0],m[1])));
+            Assert.All(marks,m=>{Assert.Equal(3,(m[1]-m[0]).Length,9);Assert.Equal(0,m[0].Z,9);});
+            Assert.Contains(marks,m=>m[0]==new Vector3d(10.5,14,0)&&m[1]==new Vector3d(13.5,14,0));
+            Assert.Empty(vm.ViewportSketchHandleMarks(0));
+            // Released off the work plane: the drag ends there (the point stays where it was dragged), nothing is drawn and the
+            // status asks for another view; the next move on the plane is an ordinary pointer move.
+            vm.ToolStatus="";Assert.Null(vm.ViewportSketchSample(null,true,0));
+            Assert.False(vm.IsViewportSketchDragging);Assert.Contains(new Vector3d(12,14,0),vm.ViewportSketchHandles);
+            Assert.False(string.IsNullOrEmpty(vm.ToolStatus));
+            Assert.NotNull(vm.ViewportSketchSample(new(40,40,0),false,2));Assert.Contains(new Vector3d(12,14,0),vm.ViewportSketchHandles);
+            // Off the plane without a release keeps a drag going.
+            Assert.True(vm.ViewportSketchPress(new(12,14,0),2));Assert.Null(vm.ViewportSketchSample(null,false,2));
+            Assert.True(vm.IsViewportSketchDragging);
+            vm.ViewportSketchSample(new(11,15,0),true,2);Assert.False(vm.IsViewportSketchDragging);
+            Assert.Contains(new Vector3d(11,15,0),vm.ViewportSketchHandles);
+        }
+        finally{vm.Detach();}
+    }
 }
