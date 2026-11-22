@@ -261,4 +261,31 @@ public sealed class ViewportSketchTests
         }
         finally{vm.Detach();}
     }
+
+    [Fact]
+    public async Task ASketchThatCannotBeKeptStaysOnScreenToBeFixed()
+    {
+        // Two parts and none chosen: keeping the sketch fails, and what was drawn stays so a part can be chosen and it kept.
+        var (initial,part)=TestDocuments.SinglePart();var other=DefinitionId.New();
+        var root=(AssemblyDefinition)initial.Definitions[initial.RootAssemblyId];
+        initial=initial with{Definitions=initial.Definitions.Add(other,new PartDefinition(other,"Other",[],[]))
+            .SetItem(root.Id,root with{Children=root.Children.Add(new(ComponentSlotId.New(),other,"Other",RigidTransform3d.Identity))})};
+        var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            vm.StartViewportSketch("Line");
+            foreach(var p in new Vector3d[]{new(0,0,0),new(20,0,0),new(20,10,0)})vm.ViewportSketchPointer(p,true);
+            vm.SelectedTargetPart=null;
+            Assert.False(await vm.FinishViewportSketchAsync());
+            Assert.Empty(session.Snapshot.Sketches);
+            Assert.True(vm.IsViewportSketching);Assert.Equal(3,vm.ViewportSketchPoints.Count);
+            vm.SelectedTargetPart=part;
+            Assert.True(await vm.FinishViewportSketchAsync());
+            var sketch=Assert.Single(session.Snapshot.Sketches.Values);
+            Assert.Equal(part,sketch.PartId);Assert.Equal(2,sketch.Lines.Length);Assert.False(vm.IsViewportSketching);
+        }
+        finally{vm.Detach();}
+    }
 }

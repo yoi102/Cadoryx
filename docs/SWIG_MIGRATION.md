@@ -4,6 +4,23 @@
 `C:\Users\yoiri\source\OCCT.CSharp.Wrapper` 的 SWIG 接口（2026-11-17 起；此前各批写的是 repos 下旧包装器的接口）；
 **先完成全部源码迁移，再集中还原、编译和检验**。原 A–F 回归不再是当前执行目标。
 
+## 2026-11-22 改用 p68（8.0.1-preview.3，D178）
+
+依据 wrapper `docs\progress.md` D178：p68（w66）是 9 个 `OCCT.Wrapper.*.8.0.1-preview.3` 包，生成覆盖与 p63 相同（156854 个成员），
+因 ABI 指纹变化而升为 preview.3；C# 接口与 p63 相同，Cadoryx 源码无需改动。
+
+- **依赖**：9 个包复制到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p68\feed`（`feed-sha256.txt`、`SOURCE.txt`，与源 feed 逐个同
+  SHA256）。`NuGet.Config` 改为该 feed，`OcctWrapperVersion`、`runtime-baseline.json` 改为 8.0.1-preview.3，7 个 `packages.lock.json`
+  按新版本重建。版本号是新的，全局 NuGet 缓存里不会有同版本旧包，不再需要单独的缓存；还原后全局缓存里实际使用的 6 个包与 feed 逐个同 SHA256。
+  注意 wrapper 的 p69 也标为 preview.3 但 ABI 不同（只是内部中间产物），不能放进这个 feed 或全局缓存。
+- **历史适配器名**：`OcctLocalHistory` 等处的 `OCCT.CSharp.Wrapper 8.0.1-preview.2 / …` 是写进文档的格式名，不随包版本改，已有文件照常解析。
+- p63 的 feed、专用缓存和 `runs/p63-port-001/build` 已按用户确认删除（见[存储说明](ARTIFACT_STORAGE.md)）；本机没有 PowerShell 7.4，
+  没有用 `Manage-ArtifactRuns` 登记这次运行，构建输出在仓库各项目的 bin/obj。
+- 测试：Release 构建 0 错误（全量重建时 8 个警告都在 XDE 等未改动的代码中）；Unit 962、UI 106 全过；集成 6861 通过、0 失败、
+  1 跳过（原有跳过），耗时 1 h 3 m。此前第一次在 p68 上运行时，集成测试进程两个多小时没有输出：只有一个线程在跑、其余都在等待、
+  内存只剩约 15 MB，没有测试报失败，于是停止了进程；原因没有查明（没能取得堆栈）。第二次加了 `--blame-hang-timeout 20m` 重跑，
+  没有再出现。干净系统、CI 和真实窗口没有运行。
+
 ## 2026-11-20 改用 p63（D174）补齐 W1/W2/W4/W5/W6
 
 依据 wrapper 转交文件 `reports\full-coverage\20261119-local-validation-01\cadoryx-p63-migration.md`。p63 仍是9个

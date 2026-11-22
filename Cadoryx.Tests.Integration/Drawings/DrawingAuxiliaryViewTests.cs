@@ -13,6 +13,35 @@ namespace Cadoryx.Tests.Drawings;
 
 public sealed class DrawingAuxiliaryViewTests
 {
+    /// <summary>Unicode character to glyph number, from every ToUnicode map (bfchar and bfrange) in a PDF's Flate streams.</summary>
+    private static Dictionary<char,int> PdfGlyphs(byte[] pdf)
+    {
+        var text=System.Text.Encoding.Latin1.GetString(pdf);var glyphs=new Dictionary<char,int>();
+        for(int at=text.IndexOf("stream",StringComparison.Ordinal);at>=0;at=text.IndexOf("stream",at+6,StringComparison.Ordinal))
+        {
+            if(at>=3&&text.AsSpan(at-3,3).SequenceEqual("end"))continue;
+            int start=at+6;if(start<text.Length&&text[start]=='\r')start++;if(start<text.Length&&text[start]=='\n')start++;
+            int end=text.IndexOf("endstream",start,StringComparison.Ordinal);if(end<0)break;
+            string map;
+            try
+            {
+                using var input=new System.IO.Compression.ZLibStream(new MemoryStream(pdf,start,end-start),System.IO.Compression.CompressionMode.Decompress);
+                using var reader=new StreamReader(input,System.Text.Encoding.Latin1);map=reader.ReadToEnd();
+            }
+            catch(InvalidDataException){continue;}
+            if(!map.Contains("beginbf",StringComparison.Ordinal))continue;
+            static int Hex(string value)=>Convert.ToInt32(value.Trim('<','>'),16);
+            foreach(var line in map.Split('\n'))
+            {
+                var parts=System.Text.RegularExpressions.Regex.Matches(line,"<[0-9A-Fa-f]+>").Select(m=>m.Value).ToArray();
+                if(parts.Length==2)glyphs[(char)Hex(parts[1])]=Hex(parts[0]);
+                else if(parts.Length==3)
+                    for(int glyph=Hex(parts[0]);glyph<=Hex(parts[1]);glyph++)glyphs[(char)(Hex(parts[2])+glyph-Hex(parts[0]))]=glyph;
+            }
+        }
+        return glyphs;
+    }
+
     [Fact]
     public async Task AnAuxiliaryViewProjectsAlongItsOwnDirectionWithoutCutting()
     {
@@ -273,6 +302,17 @@ public sealed class DrawingAuxiliaryViewTests
         await session.ExecuteAsync(TechnicalDrawingCommands.ReselectDimension(sheet.Id,callout with{Hole=null}));
         callout=Assert.Single(session.Snapshot.DrawingSheets[sheet.Id].Dimensions,d=>d.Kind==DrawingMeasureKind.Diameter);
         Assert.Equal(HoleHead.Counterbore,callout.Hole?.Head);
+        // In the exported PDF the symbols are real glyphs of the embedded symbol font: its ToUnicode map gives each one a glyph
+        // other than 0 (.notdef, an empty box).
+        using(var pdfFiles=new TestFiles())
+        {
+            // The countersink symbol is carried in the title of the exported copy (this hole is counterbored).
+            var named=session.Snapshot with{DrawingSheets=session.Snapshot.DrawingSheets.SetItem(sheet.Id,
+                session.Snapshot.DrawingSheets[sheet.Id] with{Title="A ⌵"})};
+            var pdf=pdfFiles.PathFor("callout.pdf");Cadoryx.IO.Drawings.TechnicalDrawingPdf.Write(named,pdf);
+            var glyphs=PdfGlyphs(File.ReadAllBytes(pdf));
+            foreach(char symbol in "⌴⌵↧⌀")Assert.True(glyphs.TryGetValue(symbol,out int glyph)&&glyph!=0,$"No glyph for U+{(int)symbol:X4}");
+        }
         // Saved and read back with its callout, declared to older readers.
         using var files=new TestFiles();var path=files.PathFor("callout.cadoryx");var storage=new Cadoryx.IO.CadDocumentStorage(holeResolver:kernel);
         await session.SaveAsync(storage,path);

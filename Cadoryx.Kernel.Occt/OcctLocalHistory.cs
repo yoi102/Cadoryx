@@ -15,6 +15,8 @@ public sealed partial class OcctGeometryKernel
 {
     public const string LegacyHistoryAdapterVersion="OcctSharp 8.0.1-preview.26 / full-topology-brep-v1";
     public const string PreviousAxisHistoryAdapterVersion="OcctSharp 8.0.1-preview.26 / full-topology-brep-axis-v2";
+    // The OCCT.CSharp.Wrapper adapter names are stored in documents and name the format that came with preview.2; preview.3 (p68)
+    // wraps the same OCCT 8.0.1 topology with the same C# surface, so they stay unchanged and existing files keep resolving.
     public const string HistoryAdapterVersion="OCCT.CSharp.Wrapper 8.0.1-preview.2 / full-topology-brep-axis-v2";
     private const string OcctSharpHistoryAdapterVersion="OcctSharp 8.0.1-preview.28.cadoryx.h2b2.2 / full-topology-brep-axis-v2";
     internal static bool IsTopologySelectionAdapter(string value)=>value is HistoryAdapterVersion or OcctSharpHistoryAdapterVersion;
