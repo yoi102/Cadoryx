@@ -231,4 +231,25 @@ public sealed class SketchParametricTangencyTests
         using var loaded=await storage.LoadAsync(path,assets);var sketch=loaded.Snapshot.Sketches[d.Value.Id];
         Assert.Equal(session.Snapshot.Sketches[d.Value.Id].Revision,sketch.Revision);Assert.Equal(relation,sketch.Constraints.Single());AssertSmooth(sketch,relation);
     }
+    [Fact] public async Task ASplineWhoseFirstLegLiesOnItsChordIsHeldTangentOnEitherSide()
+    {
+        // The first leg runs along the line between the spline's ends, so it has no side of that line to keep: the solve may
+        // swing it either way, but the joint still may not fold back into a cusp.
+        var d=new SketchDraft(CadSketch.Create(DefinitionId.New(),"Chord",RigidTransform3d.Identity));
+        d.AddLine(new(-6,0),new(0,0));var line=d.Value.Lines[0];var joint=line.End;
+        d.AddSpline([new(0,0),new(2,0),new(4,3),new(6,0)],existingStart:joint);var spline=d.Value.Splines[0];var neighbor=spline.Controls[1];
+        var c=new EndpointTangentConstraint(SketchConstraintId.New(),line.Id,spline.Id,joint);
+        d.Change(s=>s with{Constraints=[..s.Points.Where(p=>p.Id!=neighbor).Select(p=>Fix(s,p.Id)),
+            new OffsetXConstraint(SketchConstraintId.New(),joint,neighbor,2),c]});
+        var solver=new ManagedSketchConstraintSolver();var report=await solver.SolveAsync(d.Value);
+        Assert.True(report.Succeeded,report.Diagnostic);AssertSmooth(report.Solution!,c);Assert.Equal(0,P(report.Solution!,neighbor).Y,9);
+        foreach(double rise in new[]{1d,-1d})
+        {
+            var tilted=d.Value with{Constraints=d.Value.Constraints.Select(v=>v is FixPointConstraint f&&f.Point==line.Start?f with{Position=new(-6,-6*rise/3)}:v).ToImmutableArray()};
+            report=await solver.SolveAsync(tilted);Assert.True(report.Succeeded,report.Diagnostic);AssertSmooth(report.Solution!,c);
+            Assert.Equal(2*rise/3,P(report.Solution!,neighbor).Y,6);
+        }
+        var cusp=d.Value with{Constraints=d.Value.Constraints.Select(v=>v is OffsetXConstraint o?o with{Offset=-2}:v).ToImmutableArray()};
+        Assert.False((await solver.SolveAsync(cusp)).Succeeded);
+    }
 }

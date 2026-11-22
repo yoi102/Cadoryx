@@ -237,7 +237,21 @@ public static class AssemblyConstraintCommands
         var anchorA=a.WorldTransform.Apply(relation.PrimaryLocalPoint);
         var anchorB=b.WorldTransform.Apply(relation.SecondaryLocalPoint);
         RigidTransform3d nextWorld;
-        if(relation.IsCylinderTangent)
+        if(relation.Contact is {} pointContact&&AssemblyPointContact.Covers(pointContact,relation.TargetDistanceMm))
+        {
+            // Faces touching at a point: slide the moving part (without turning it) along the direction that closes the gap fastest
+            // until it touches; repeated, since the nearest points of a ring move as it slides.
+            nextWorld=b.WorldTransform;
+            var axisA=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);var axisB=b.WorldTransform.Rotation.Rotate(relation.SecondaryLocalAxis);
+            for(int step=0;step<100;step++)
+            {
+                var (residual,push)=AssemblyPointContact.Evaluate(pointContact,anchorA,axisA,nextWorld.Apply(relation.SecondaryLocalPoint),axisB,
+                    relation.TargetDistanceMm,relation.TargetAngleRad,relation.PrimaryDatum!,relation.SecondaryDatum!);
+                if(Math.Abs(residual)<=1e-10)break;
+                nextWorld=nextWorld with{Translation=nextWorld.Translation-push*residual};
+            }
+        }
+        else if(relation.IsCylinderTangent)
         {
             // Turn the moving cylinder the least amount that makes the axes parallel, then slide it straight out from the
             // reference axis to the touching distance; it stays free to roll round the reference cylinder and slide along it.
@@ -445,9 +459,16 @@ public static class AssemblyConstraintCommands
     private static (double Distance,double Angle) TangentAgain(DocumentSnapshot document,AssemblyConstraint original,AssemblyDatumReference primary,AssemblyDatumReference secondary)
     {
         var contact=AssemblyConstraint.ContactOf(primary.Geometry,secondary.Geometry);
-        if(contact is null or TangentContact.PlaneCylinder or TangentContact.PlaneSphere or TangentContact.PlaneCone or TangentContact.AxisTorus or TangentContact.TorusAxis)
-            return(AssemblyConstraint.TangentDistance(primary,secondary,RigidTransform3d.Identity,RigidTransform3d.Identity),0);
         bool same=original.Contact==contact&&original.PrimaryDatum is not null&&original.SecondaryDatum is not null;
+        // A ring stays seated on (or leaning on) its cylinder; a point contact keeps touching from inside or outside.
+        if(same&&contact is TangentContact.AxisTorus or TangentContact.TorusAxis&&original.TargetDistanceMm==0&&
+           AssemblyConstraint.RingFits(contact==TangentContact.AxisTorus?primary:secondary,contact==TangentContact.AxisTorus?secondary:primary))
+            return(0,0);
+        if(same&&AssemblyPointContact.Covers(contact!.Value,original.TargetDistanceMm))
+            return AssemblyPointContact.Target(contact.Value,AssemblyPointContact.Inside(contact.Value,original.TargetDistanceMm,original.TargetAngleRad,
+                original.PrimaryDatum!,original.SecondaryDatum!),primary,secondary);
+        if(contact is null or TangentContact.PlaneCylinder or TangentContact.PlaneSphere or TangentContact.PlaneCone)
+            return(AssemblyConstraint.TangentDistance(primary,secondary,RigidTransform3d.Identity,RigidTransform3d.Identity),0);
         switch(contact)
         {
             case TangentContact.AxisCone or TangentContact.ConeAxis when same:

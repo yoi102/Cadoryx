@@ -212,7 +212,7 @@ public sealed class ViewportSketchTests
             vm.ViewportSketchDrag(new(41,112,0),false);vm.ViewportSketchDrag(new(42,115,0),true);Assert.False(vm.IsViewportSketchDragging);
             Assert.True(vm.BeginViewportSketchDrag(new(30,100,0),1));vm.ViewportSketchDrag(new(35,103,0),true);
             Assert.Contains(new Vector3d(42,115,0),vm.ViewportSketchHandles);Assert.Contains(new Vector3d(35,100,0),vm.ViewportSketchHandles);
-            // A spline whose first leg runs along the line between its ends cannot be held tangent by the solver: kept without it.
+            // A spline whose first leg runs along the line between its ends (no side of it to keep) is held tangent too.
             vm.StartViewportSketch("Circle");vm.StartViewportSketch("Line");
             vm.ViewportSketchPointer(new(0,150,0),true);vm.ViewportSketchPointer(new(20,150,0),true);
             vm.StartViewportSketch("Spline");
@@ -236,7 +236,8 @@ public sealed class ViewportSketchTests
             Assert.Equal(new Cadoryx.Db.Features.Point2d(35,100),At(spline.Controls[1]));Assert.Equal(new Cadoryx.Db.Features.Point2d(42,115),At(spline.Controls[2]));
             Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.EndpointTangentConstraint t&&t.A==lead.Id&&t.B==spline.Id&&t.Joint==spline.Controls[0]);
             var straight=sketch.Splines.Single(s=>At(s.Controls[0]).Y==150);
-            Assert.DoesNotContain(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.EndpointTangentConstraint t&&(t.A==straight.Id||t.B==straight.Id));
+            Assert.Contains(sketch.Constraints,c=>c is Cadoryx.Db.Sketches.EndpointTangentConstraint t&&t.A==LineFrom(0,150).Id&&t.B==straight.Id&&t.Joint==straight.Controls[0]);
+            Assert.True((await new Cadoryx.Sketching.ManagedSketchConstraintSolver().SolveAsync(sketch)).Succeeded);
         }
         finally{vm.Detach();}
     }

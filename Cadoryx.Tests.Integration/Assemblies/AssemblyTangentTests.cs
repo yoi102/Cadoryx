@@ -331,10 +331,12 @@ public sealed class AssemblyTangentTests
         Assert.Equal(0,FromAxis(World(seated).Apply(ring.LocalPoint),shaftPoint,shaftAxis),7);
         var onRing=await Insert(RigidTransform3d.Translate(45,62,0));
         await Touch(ring,await Pick(onRing,"Shaft",AssemblyDatumGeometry.CylinderFace),TangentContact.TorusAxis);
-        // A ring that does not fit the pin (8 - 3 and 8 + 3 are not 4) is refused.
+        // A ring that does not fit the pin (8 - 3 and 8 + 3 are not 4) cannot be seated on it: it leans on its side instead.
         var pin=await Pick(first,"Pin",AssemblyDatumGeometry.CylinderFace);
-        await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(
-            AssemblyConstraintId.New(),"Loose",AssemblyConstraintKind.Tangent,pin,seatedRing)));
+        var leaningRing=await Insert(RigidTransform3d.Translate(-70,-40,0));
+        relation=await Touch(pin,await Pick(leaningRing,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.AxisTorus);
+        Assert.Equal(7,relation.TargetDistanceMm,9);
+        Assert.Throws<CadValidationException>(()=>(relation with{TargetDistanceMm=0}).Validate(session.Snapshot.Id));
 
         // Saved with the tube radius and the cone angle, and read back still touching.
         using var files=new TestFiles();var path=files.PathFor("rings.cadoryx");var storage=new CadDocumentStorage();
@@ -345,5 +347,121 @@ public sealed class AssemblyTangentTests
             Assert.Equal(AssemblyConstraintStatus.Satisfied,stored.Evaluate(reopened.Snapshot).Status);
         Assert.Contains(reopened.Snapshot.AssemblyConstraints.Values,c=>c.SecondaryDatum==seatedRing);
         Assert.Contains(reopened.Snapshot.AssemblyConstraints.Values,c=>c.Contact==TangentContact.ConeCone&&Math.Abs(c.TargetAngleRad-(Math.PI/4+half))<1e-12);
+    }
+
+    [Fact]
+    public async Task BallsAndRingsTouchConesRingsAndTheSidesOfCylindersAtAPoint()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new SphereRecipe(3,RigidTransform3d.Identity),"Ball",part));
+        await session.ExecuteAsync(new AddBodyCommand(new ConeRecipe(10,2,8,RigidTransform3d.Translate(100,0,0)),"Cone",part));
+        await session.ExecuteAsync(new AddBodyCommand(new TorusRecipe(8,2,RigidTransform3d.Translate(200,0,0)),"Ring",part));
+        await session.ExecuteAsync(new AddBodyCommand(new TorusRecipe(10,5,RigidTransform3d.Translate(300,0,0)),"Thick",part));
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,40,RigidTransform3d.Translate(400,0,0)),"Shaft",part));
+        await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(20,10,RigidTransform3d.Translate(500,0,0)),"Bore",part));
+        Guid Body(string name)=>session.Snapshot.Bodies.Values.Single(b=>b.Name==name).Id.Value;
+        var first=session.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==part).Path;
+        async Task<OccurrencePath> Insert(RigidTransform3d pose)
+        {
+            var slot=ComponentSlotId.New();
+            await session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(new(session.Snapshot.Id,[]),part,slot,"Copy",pose));
+            return new(session.Snapshot.Id,[slot]);
+        }
+        Task<AssemblyDatumReference> Pick(OccurrencePath path,string body,AssemblyDatumGeometry kind)=>
+            Face(session,kernel,path,new BodyId(Body(body)),d=>d.Geometry==kind);
+        RigidTransform3d World(OccurrencePath path)=>session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(path)).WorldTransform;
+        async Task<AssemblyConstraint> Touch(AssemblyDatumReference reference,AssemblyDatumReference moving,TangentContact contact,double distance,double angle=0)
+        {
+            var id=AssemblyConstraintId.New();
+            await session.ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(id,"Touch",AssemblyConstraintKind.Tangent,reference,moving));
+            var relation=session.Snapshot.AssemblyConstraints[id];
+            Assert.Equal(contact,relation.Contact);Assert.Equal(distance,relation.TargetDistanceMm,9);Assert.Equal(angle,relation.TargetAngleRad,12);
+            Assert.Equal(1,relation.TangentRowCount);
+            Assert.Equal(AssemblyConstraintStatus.Unsatisfied,relation.Evaluate(session.Snapshot).Status);
+            await session.ExecuteAsync(AssemblyConstraintCommands.AdjustPair(id));
+            relation=session.Snapshot.AssemblyConstraints[id];
+            Assert.Equal(AssemblyConstraintStatus.Satisfied,relation.Evaluate(session.Snapshot).Status);
+            Assert.DoesNotContain(id,AssemblySolveCommands.Plan(session.Snapshot).Report.Conflicting);
+            return relation;
+        }
+        // Signed distance from a cone (apex, axis into the opening, half-angle), outward positive.
+        static double FromCone(Vector3d x,Vector3d apex,Vector3d axis,double half)
+        {
+            var v=x-apex;double h=v.Dot(axis);double rho=(v-axis*h).Length;return rho*Math.Cos(half)-h*Math.Sin(half);
+        }
+        static double FromCircle(Vector3d x,Vector3d centre,Vector3d axis,double radius)
+        {
+            var v=x-centre;double h=v.Dot(axis);double rho=(v-axis*h).Length;return Math.Sqrt((rho-radius)*(rho-radius)+h*h);
+        }
+        var cone=await Pick(first,"Cone",AssemblyDatumGeometry.ConeFace);var ball=await Pick(first,"Ball",AssemblyDatumGeometry.SphereFace);
+        Assert.Equal(Math.PI/4,cone.HalfAngleRad,9);
+        var apex=World(first).Apply(cone.LocalPoint);var coneAxis=cone.LocalAxis;
+
+        // A ball against the cone from outside (its centre its radius out from the surface) and inside it (its radius in).
+        var outside=await Insert(RigidTransform3d.Translate(112,0,3));
+        await Touch(cone,await Pick(outside,"Ball",AssemblyDatumGeometry.SphereFace),TangentContact.ConePoint,3);
+        Assert.Equal(3,FromCone(World(outside).Apply(ball.LocalPoint),apex,coneAxis,Math.PI/4),7);
+        var countersunk=await Insert(RigidTransform3d.Translate(100,0,2));
+        await Touch(cone,await Pick(countersunk,"Ball",AssemblyDatumGeometry.SphereFace),TangentContact.ConePoint,3,Math.PI);
+        Assert.Equal(-3,FromCone(World(countersunk).Apply(ball.LocalPoint),apex,coneAxis,Math.PI/4),7);
+        // The cone moved against a ball (the reference the other way round).
+        var coneOnBall=await Insert(RigidTransform3d.Translate(-112,0,-3));
+        await Touch(ball,await Pick(coneOnBall,"Cone",AssemblyDatumGeometry.ConeFace),TangentContact.PointCone,3);
+
+        // A ring beside the cone touches it from outside at its tube radius.
+        var ring=await Pick(first,"Ring",AssemblyDatumGeometry.TorusFace);
+        await Touch(cone,await Pick(await Insert(RigidTransform3d.Translate(-80,0,3)),"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.ConeTorus,2);
+
+        // A ball through the ring's hole touches its inner side (8 from the middle circle is 3 + 2 = 5 when touching); a ball in
+        // the thick ring's tube (radius 5) touches it from inside: 5 - 3 = 2 from the middle circle.
+        var holed=await Insert(RigidTransform3d.Translate(200,0,0));
+        await Touch(ring,await Pick(holed,"Ball",AssemblyDatumGeometry.SphereFace),TangentContact.TorusPoint,5);
+        Assert.Equal(5,FromCircle(World(holed).Apply(ball.LocalPoint),new(200,0,0),Vector3d.UnitZ,8),7);
+        var thick=await Pick(first,"Thick",AssemblyDatumGeometry.TorusFace);
+        var grooved=await Insert(RigidTransform3d.Translate(310,0,.5));
+        await Touch(thick,await Pick(grooved,"Ball",AssemblyDatumGeometry.SphereFace),TangentContact.TorusPoint,2);
+        Assert.Equal(2,FromCircle(World(grooved).Apply(ball.LocalPoint),new(300,0,0),Vector3d.UnitZ,10),7);
+
+        // Linked rings: their middle circles end the sum of the tube radii apart; a thin ring inside the thick one's tube touches it
+        // from inside, the difference.
+        var link=await Insert(new RigidTransform3d(new(14,0,0),Quaterniond.FromAxisAngle(new Vector3d(1,0,0),Math.PI/2)));
+        await Touch(ring,await Pick(link,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.TorusTorus,4);
+        var nested=await Insert(RigidTransform3d.Translate(101.5,0,0));
+        await Touch(thick,await Pick(nested,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.TorusTorus,3);
+
+        // A ring leaning on the side of the shaft (5 + 2) and lying inside the bore against its wall (20 - 2).
+        var shaft=await Pick(first,"Shaft",AssemblyDatumGeometry.CylinderFace);
+        await Touch(shaft,await Pick(await Insert(RigidTransform3d.Translate(220,0,10)),"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.AxisTorus,7);
+        var bore=await Pick(first,"Bore",AssemblyDatumGeometry.CylinderFace);
+        await Touch(bore,await Pick(await Insert(RigidTransform3d.Translate(305,0,5)),"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.AxisTorus,18);
+        // The ring (8 + 2) cannot lie inside the shaft's 5 mm "bore", so touching it from inside (5 - 2) is refused.
+        var leaning=session.Snapshot.AssemblyConstraints.Values.Single(c=>c.Contact==TangentContact.AxisTorus&&c.PrimaryDatum==shaft);
+        Assert.Throws<CadValidationException>(()=>(leaning with{TargetDistanceMm=3}).Validate(session.Snapshot.Id));
+        // A large hoop leaning along the shaft comes near it at two places, one slightly nearer: that one counts, as a fine
+        // search all round the hoop confirms.
+        var hoop=ring with{RadiusMm=100,MinorRadiusMm=2};
+        var hoopAxis=new Vector3d(1,.03,.02).Normalized();var hoopCentre=new Vector3d(10,-3,40);
+        double residual=AssemblyConstraint.TangentResidual(TangentContact.AxisTorus,Vector3d.Zero,Vector3d.UnitZ,hoopCentre,hoopAxis,7,shaft,hoop,0)[0];
+        var u=hoopAxis.Cross(Vector3d.UnitZ).Normalized();var w=hoopAxis.Cross(u);
+        double nearest=Enumerable.Range(0,400000).Min(i=>
+        {
+            double t=2*Math.PI*i/400000;var p=hoopCentre+(u*Math.Cos(t)+w*Math.Sin(t))*100;return Math.Sqrt(p.X*p.X+p.Y*p.Y);
+        });
+        Assert.Equal(nearest-7,residual,6);
+
+        // Distances and angles no face pair touches at are refused.
+        var anyRelation=session.Snapshot.AssemblyConstraints.Values.First(c=>c.Contact==TangentContact.ConePoint);
+        Assert.Throws<CadValidationException>(()=>(anyRelation with{TargetDistanceMm=2}).Validate(session.Snapshot.Id));
+        Assert.Throws<CadValidationException>(()=>(anyRelation with{TargetAngleRad=1}).Validate(session.Snapshot.Id));
+
+        // Solved together, saved with their declaration and read back still touching.
+        Assert.Empty(AssemblySolveCommands.Plan(session.Snapshot).Report.Conflicting);
+        using var files=new TestFiles();var path=files.PathFor("points.cadoryx");var storage=new CadDocumentStorage();
+        await session.SaveAsync(storage,path);
+        Assert.Contains("cadoryx.point-contacts.1",CadoryxArchive.Manifest(path).RequiredCapabilities);
+        Assert.Equal("0.7.14",CadoryxArchive.Manifest(path).ApplicationVersion);
+        using var reopened=await storage.LoadAsync(path,assets);
+        Assert.All(reopened.Snapshot.AssemblyConstraints.Values,c=>Assert.Equal(AssemblyConstraintStatus.Satisfied,c.Evaluate(reopened.Snapshot).Status));
     }
 }

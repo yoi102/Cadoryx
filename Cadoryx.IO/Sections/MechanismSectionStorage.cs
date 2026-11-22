@@ -70,6 +70,12 @@ public static class ExtendedModelingCapability
             snapshot.DrawingSheets.Values.Any(s=>s.Dimensions.Any(d=>Round(d.First)||Round(d.Second)));
     }
     public static bool UsesTangentMates(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Any(c=>c.Kind==AssemblyConstraintKind.Tangent);
+    /// <summary>Capability declared when a tangent mate touches at a point (a sphere or torus with a cone, a sphere with a torus,
+    /// two tori, or a torus leaning on a cylinder); written with <see cref="PointContactsVersion"/>.</summary>
+    public const string PointContacts="cadoryx.point-contacts.1";
+    public const string PointContactsVersion="0.7.14";
+    public static bool UsesPointContacts(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Any(c=>
+        c.Contact is {} contact&&Cadoryx.Db.Assemblies.AssemblyPointContact.Covers(contact,c.TargetDistanceMm));
     public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
     /// <summary>
@@ -100,6 +106,7 @@ public static class ExtendedModelingCapability
             snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>!v.BreakBoundary.IsDefaultOrEmpty)));
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
+        Check(PointContacts,UsesPointContacts(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||

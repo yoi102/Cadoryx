@@ -13,7 +13,12 @@
 > **2026-11-20 手动删除已结束。** 用户把剩余部分交给代理：旧 `artifacts` 仅剩 `sdk-cleanup-binary-idle-slot2/return.json`，已连目录一起删除，
 > 手动清理锁已移除。同时删除了 G 盘 `runs/p60-port-001/build`（任务先登记为 Completed/Failed）、未登记的 `runs/swig801-win-001`，
 > 以及 persistent 下 p60 包/缓存和旧单包缓存（swig801/-r2/-r3、occt-csharp-wrapper），G 盘可用空间 239G→246G。
-> 记录见 `.local/artifact-retention/manual-cleanup-completed-20261120.json`。旧 local91 前提已随依赖迁到 p63 而失效。
+> 记录见 `.local/artifact-retention/manual-cleanup-completed-20261120.json`。
+> **2026-11-22 用户确认的删除**（记录 `.local/artifact-retention/manual-cleanup-20261122.json`）：G 盘 `occt-csharp-wrapper`（旧单包
+> preview.2 的编译输出，6.1G）、`inputs`（139 个 10 月旧任务的源码快照，1.4G，这些任务已无法按原样重放）、persistent 下的
+> `occt-wrapper-p63` 和 `nuget-packages-p63`、`runs/p63-port-001/build`（改用 p68；p63 的 9 个包仍在全局 NuGet 缓存中，本 checkout
+> 强制还原 0 错误），以及仓库内各项目的 `bin/Release`、`obj/Release`（1.5G）。登记的清理工具需要 PowerShell 7.4，本机未安装，
+> 按其规则此时没有目标，这些都是用户逐项确认后直接删除的。G 盘可用空间 109G→118G。旧 local91 前提已随依赖迁到 p63 而失效。
 > 仓库 artifacts 联接尚未建立。存放在旧 artifacts 中的历史 build 和载荷都已不存在，重放需要重新恢复和编译。下文是删除结束前的记录。
 
 用户确认仍在手动删除全部旧 artifacts，并明确允许继续任务。旧入口及自动清理保持锁定；先前把任务限制为源码工作的策略现已收窄为保护旧目录。`-DirectPhysical` 可以在受控G物理根中独立恢复、构建和无窗口测试，无须等待旧目录删除结束；不读写或扫描旧artifacts，不创建联接。SDK资源继续协调，桌面输入开始前提示用户。

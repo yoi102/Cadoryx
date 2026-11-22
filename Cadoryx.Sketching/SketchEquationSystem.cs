@@ -91,7 +91,11 @@ internal sealed partial class SketchEquationSystem
         {
             var ends=SketchEndpointTangency.Endpoints(sketch,id);var control=SketchEndpointTangency.TangentNeighbor(sketch,id,ends.Start);
             var a=authoredPoints[ends.Start];var b=authoredPoints[ends.End];var p=authoredPoints[control];
-            parametricSigns[id]=Math.Sign((b.X-a.X)*(p.Y-a.Y)-(b.Y-a.Y)*(p.X-a.X));
+            // The curve keeps the side of its chord its first leg was drawn on. A first leg drawn along the chord has no side to
+            // keep, so either side is accepted (the joint itself is still checked for a cusp below).
+            double cross=(b.X-a.X)*(p.Y-a.Y)-(b.Y-a.Y)*(p.X-a.X);
+            parametricSigns[id]=Math.Abs(cross)>1e-9*Math.Max(1e-300,double.Hypot(b.X-a.X,b.Y-a.Y)*double.Hypot(p.X-a.X,p.Y-a.Y))?
+                Math.Sign(cross):0;
         }
         var dimensionArcs=sketch.Constraints.Where(c=>c.IsEnabled).SelectMany(c=>c switch
         {RadiusConstraint r=>new[]{r.Circle},EqualRadiusConstraint r=>new[]{r.A,r.B},_=>Array.Empty<SketchEntityId>()}).ToHashSet();
@@ -535,7 +539,7 @@ internal sealed partial class SketchEquationSystem
             Point2d World(SketchEntityId point){var p=Point(x,point);return new(p.X*scale,p.Y*scale);}
             var ends=SketchEndpointTangency.Endpoints(sketch,id);var a=World(ends.Start);var b=World(ends.End);
             var p=World(SketchEndpointTangency.TangentNeighbor(sketch,id,ends.Start));
-            if(((b.X-a.X)*(p.Y-a.Y)-(b.Y-a.Y)*(p.X-a.X))*sign<=0)return false;
+            if(sign!=0&&((b.X-a.X)*(p.Y-a.Y)-(b.Y-a.Y)*(p.X-a.X))*sign<=0)return false;
             try
             {
                 if(beziers.TryGetValue(id,out var bezier))SketchBezierGeometry.Validate(a,World(bezier.Control),b);

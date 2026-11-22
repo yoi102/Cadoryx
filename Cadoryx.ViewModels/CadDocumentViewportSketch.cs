@@ -565,16 +565,6 @@ public partial class CadDocumentViewModel
                     }
                 }
             }
-            // The solver keeps a spline tangent only while its first leg stays on one side of the line between its ends, so a
-            // spline whose first leg lies along that line cannot be held tangent: that relation is left out.
-            bool Holdable(SketchEntityId curve)
-            {
-                if(draft.Value.Splines.FirstOrDefault(s=>s.Id==curve) is not {} spline)return true;
-                var at=draft.Value.Points.ToDictionary(p=>p.Id,p=>p.Position);
-                Point2d a=at[spline.Controls[0]],b=at[spline.Controls[^1]],p=at[spline.Controls[1]];
-                double cross=(b.X-a.X)*(p.Y-a.Y)-(b.Y-a.Y)*(p.X-a.X);
-                return Math.Abs(cross)>1e-9*Math.Max(1e-12,double.Hypot(b.X-a.X,b.Y-a.Y)*double.Hypot(p.X-a.X,p.Y-a.Y));
-            }
             // The relations inferred while drawing.
             foreach(var chain in chains)
                 for(int i=0;i<chain.Segments.Count;i++)
@@ -589,7 +579,7 @@ public partial class CadDocumentViewModel
                         "Perpendicular" when i>0=>new PerpendicularConstraint(SketchConstraintId.New(),entities[(chain,i-1)].Id,self.Id),
                         "Parallel" when segment.Parallel is {} other&&entities.TryGetValue(other,out var to)=>
                             new ParallelConstraint(SketchConstraintId.New(),to.Id,self.Id),
-                        "Tangent" when joint&&Holdable(entities[(chain,i-1)].Id)&&Holdable(self.Id)=>
+                        "Tangent" when joint=>
                             new EndpointTangentConstraint(SketchConstraintId.New(),entities[(chain,i-1)].Id,self.Id,self.Start),
                         _=>null
                     };

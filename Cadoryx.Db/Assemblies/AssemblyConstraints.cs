@@ -6,9 +6,11 @@ public enum AssemblyConstraintKind { Fixed=0, Coincident=1, Distance=2, Parallel
     AngleAxes=5, PlanarMate=6, Tangent=7 }
 /// <summary>How the faces of a tangent mate touch (reference face first): a plane with a cylinder, sphere, cone or torus; two cylinder
 /// axes; a cylinder axis and a sphere centre (either way round); two sphere centres; a cylinder and a cone along a line (either way
-/// round); two cones along a line; a torus seated round a cylinder (either way round).</summary>
+/// round); two cones along a line; a torus seated round a cylinder or leaning on its side (either way round); and the point
+/// contacts of <see cref="AssemblyPointContact"/>: a sphere or torus with a cone, a sphere with a torus, two tori.</summary>
 public enum TangentContact { PlaneCylinder, PlaneSphere, PlaneCone, AxisAxis, AxisPoint, PointAxis, PointPoint,
-    AxisCone, ConeAxis, ConeCone, PlaneTorus, AxisTorus, TorusAxis }
+    AxisCone, ConeAxis, ConeCone, PlaneTorus, AxisTorus, TorusAxis,
+    PointCone, ConePoint, PointTorus, TorusPoint, ConeTorus, TorusCone, TorusTorus }
 public enum AssemblyConstraintStatus { Disabled=0, Satisfied=1, Unsatisfied=2, MissingInstance=3,
     DefinitionChanged=4, TopologyStale=5, TopologyAnchorUnsupported=6 }
 
@@ -49,6 +51,13 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
         (AssemblyDatumGeometry.ConeFace,AssemblyDatumGeometry.ConeFace)=>TangentContact.ConeCone,
         (AssemblyDatumGeometry.CylinderFace,AssemblyDatumGeometry.TorusFace)=>TangentContact.AxisTorus,
         (AssemblyDatumGeometry.TorusFace,AssemblyDatumGeometry.CylinderFace)=>TangentContact.TorusAxis,
+        (AssemblyDatumGeometry.SphereFace,AssemblyDatumGeometry.ConeFace)=>TangentContact.PointCone,
+        (AssemblyDatumGeometry.ConeFace,AssemblyDatumGeometry.SphereFace)=>TangentContact.ConePoint,
+        (AssemblyDatumGeometry.SphereFace,AssemblyDatumGeometry.TorusFace)=>TangentContact.PointTorus,
+        (AssemblyDatumGeometry.TorusFace,AssemblyDatumGeometry.SphereFace)=>TangentContact.TorusPoint,
+        (AssemblyDatumGeometry.ConeFace,AssemblyDatumGeometry.TorusFace)=>TangentContact.ConeTorus,
+        (AssemblyDatumGeometry.TorusFace,AssemblyDatumGeometry.ConeFace)=>TangentContact.TorusCone,
+        (AssemblyDatumGeometry.TorusFace,AssemblyDatumGeometry.TorusFace)=>TangentContact.TorusTorus,
         _=>null
     };
 
@@ -60,10 +69,15 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
     /// sitting in a bore as wide as itself, which keeps its centre on the axis: zero). A cone against a cylinder keeps the centre
     /// of its middle circle the cylinder radius plus (outside) or minus (inside a bore it starts in) <see cref="ConeLean"/> from the
     /// axis. Cones touching each other and a torus seated on a cylinder keep no distance (zero), as does a pair that cannot touch.
+    /// A torus is seated on a cylinder when it fits it and starts round it (centre within its middle circle of the axis, axes
+    /// within 45°); otherwise it leans on the side. Point contacts keep what <see cref="AssemblyPointContact.Start"/> says.
     /// </summary>
     public static double TangentDistance(AssemblyDatumReference primary,AssemblyDatumReference secondary,RigidTransform3d primaryWorld,RigidTransform3d secondaryWorld)
     {
         var contact=ContactOf(primary.Geometry,secondary.Geometry);
+        if(contact is TangentContact.AxisTorus or TangentContact.TorusAxis&&!Seated(contact.Value,primary,secondary,primaryWorld,secondaryWorld)||
+           contact is {} point&&AssemblyPointContact.Covers(point,0))
+            return AssemblyPointContact.Start(contact!.Value,primary,secondary,primaryWorld,secondaryWorld).Distance;
         if(contact is null or TangentContact.PlaneCone or TangentContact.ConeCone or TangentContact.AxisTorus or TangentContact.TorusAxis)return 0;
         if(contact is TangentContact.PlaneCylinder or TangentContact.PlaneSphere)return secondary.RadiusMm;
         if(contact==TangentContact.PlaneTorus)
@@ -93,7 +107,10 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
     /// </summary>
     public static double TangentAngle(AssemblyDatumReference primary,AssemblyDatumReference secondary,RigidTransform3d primaryWorld,RigidTransform3d secondaryWorld)
     {
-        if(ContactOf(primary.Geometry,secondary.Geometry)!=TangentContact.ConeCone)return 0;
+        var contact=ContactOf(primary.Geometry,secondary.Geometry);
+        if(contact is TangentContact.PointCone or TangentContact.ConePoint or TangentContact.ConeTorus or TangentContact.TorusCone)
+            return AssemblyPointContact.Start(contact.Value,primary,secondary,primaryWorld,secondaryWorld).Angle;
+        if(contact!=TangentContact.ConeCone)return 0;
         double a=primary.HalfAngleRad,b=secondary.HalfAngleRad;
         double now=Math.Acos(Math.Clamp(primaryWorld.Rotation.Rotate(primary.LocalAxis).Dot(secondaryWorld.Rotation.Rotate(secondary.LocalAxis)),-1,1));
         return Math.Abs(a-b)>1e-6&&Math.Abs(now-Math.Abs(a-b))<Math.Abs(now-(a+b))?Math.Abs(a-b):a+b;
@@ -105,6 +122,21 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
         cone.RadiusMm<=cylinder.RadiusMm*Math.Cos(cone.HalfAngleRad)-1e-9;
     /// <summary>How far a cone's middle circle centre stands off a line of the cone, square to the axis that line runs along.</summary>
     public static double ConeLean(AssemblyDatumReference cone)=>cone.RadiusMm*Math.Cos(cone.HalfAngleRad);
+    /// <summary>Whether a torus fits a cylinder (its inner or outer radius is the cylinder radius).</summary>
+    public static bool RingFits(AssemblyDatumReference cylinder,AssemblyDatumReference ring)=>
+        Math.Abs(ring.RadiusMm-ring.MinorRadiusMm-cylinder.RadiusMm)<=1e-6*Math.Max(1,cylinder.RadiusMm)||
+        Math.Abs(ring.RadiusMm+ring.MinorRadiusMm-cylinder.RadiusMm)<=1e-6*Math.Max(1,cylinder.RadiusMm);
+    /// <summary>Whether a torus starts seated round a cylinder: it fits, its centre is within its middle circle of the axis and
+    /// the axes are within 45° of each other.</summary>
+    private static bool Seated(TangentContact contact,AssemblyDatumReference primary,AssemblyDatumReference secondary,RigidTransform3d primaryWorld,RigidTransform3d secondaryWorld)
+    {
+        var (cylinder,ring,cylinderWorld,ringWorld)=contact==TangentContact.AxisTorus?
+            (primary,secondary,primaryWorld,secondaryWorld):(secondary,primary,secondaryWorld,primaryWorld);
+        var axis=cylinderWorld.Rotation.Rotate(cylinder.LocalAxis);
+        var offset=ringWorld.Apply(ring.LocalPoint)-cylinderWorld.Apply(cylinder.LocalPoint);
+        return RingFits(cylinder,ring)&&(offset-axis*offset.Dot(axis)).Length<ring.RadiusMm&&
+            Math.Abs(axis.Dot(ringWorld.Rotation.Rotate(ring.LocalAxis)))>=Math.Sqrt(.5);
+    }
     /// <summary>Whether a torus touching a plane at this distance lies flat (its tube radius) rather than stands on its edge.</summary>
     public static bool TorusLying(double target,AssemblyDatumReference torus)=>
         Math.Abs(target-torus.MinorRadiusMm)<Math.Abs(target-torus.RadiusMm-torus.MinorRadiusMm);
@@ -128,7 +160,7 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
         TangentContact.AxisPoint or TangentContact.PointAxis when target==0=>3,
         TangentContact.AxisCone or TangentContact.ConeAxis or TangentContact.ConeCone=>3,
         TangentContact.PlaneTorus=>secondary is not null&&TorusLying(target,secondary)?4:2,
-        TangentContact.AxisTorus or TangentContact.TorusAxis=>6,
+        TangentContact.AxisTorus or TangentContact.TorusAxis when target==0=>6,
         _=>1
     };
     /// <summary>The residual rows of this tangent mate (zero for other relations).</summary>
@@ -145,11 +177,13 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
     /// the axis and its axis leans from the cylinder's by the half-angle, out from it (or in, inside a bore), in the plane through
     /// the axis and the apex. Two cones touch along a line when their axes are the kept angle apart and the second apex lies on the
     /// shared line. A torus lies flat with its axis along the normal, or stands with its axis in the plane; it is seated round a
-    /// cylinder with the axes in line.
+    /// cylinder with the axes in line. Faces touching at a point (<see cref="AssemblyPointContact"/>) give one row.
     /// </summary>
     public static double[] TangentResidual(TangentContact contact,Vector3d pointA,Vector3d axisA,Vector3d pointB,Vector3d axisB,double target,
         AssemblyDatumReference? primary,AssemblyDatumReference? secondary,double targetAngle)
     {
+        if(AssemblyPointContact.Covers(contact,target))
+            return[AssemblyPointContact.Evaluate(contact,pointA,axisA,pointB,axisB,target,targetAngle,primary!,secondary!).Residual];
         var between=pointB-pointA;
         return contact switch
         {
@@ -202,7 +236,8 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             !Enum.IsDefined(Kind)||PrimaryPath is null||PrimaryPath.DocumentId!=document||
             PrimaryPath.Slots.IsEmpty||PrimaryPath.Slots.Length>128||!double.IsFinite(TargetDistanceMm)||TargetDistanceMm<0||
             !double.IsFinite(TargetAngleRad)||TargetAngleRad<0||TargetAngleRad>Math.PI||
-            Kind!=AssemblyConstraintKind.AngleAxes&&TargetAngleRad!=0&&Contact!=TangentContact.ConeCone)
+            Kind!=AssemblyConstraintKind.AngleAxes&&TargetAngleRad!=0&&Contact is not (TangentContact.ConeCone or
+                TangentContact.PointCone or TangentContact.ConePoint or TangentContact.ConeTorus or TangentContact.TorusCone))
             throw new CadValidationException("Invalid assembly constraint.");
         if(Kind==AssemblyConstraintKind.Fixed)
         {
@@ -261,6 +296,14 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
     private void ValidateTangentTarget(TangentContact contact)
     {
         static bool Near(double value,double expected)=>Math.Abs(value-expected)<=1e-9*Math.Max(1,Math.Abs(expected));
+        if(AssemblyPointContact.Covers(contact,TargetDistanceMm))
+        {
+            if(!AssemblyPointContact.Admissible(contact,TargetDistanceMm,TargetAngleRad,PrimaryDatum!,SecondaryDatum!))
+                throw new CadValidationException(contact is TangentContact.AxisTorus or TangentContact.TorusAxis?
+                    "A ring leans on a cylinder at the sum of the radii from outside, or their difference inside a bore.":
+                    "The round faces touch at the sum of their radii from outside or the difference from inside only.");
+            return;
+        }
         switch(contact)
         {
             case TangentContact.PlaneCone:
@@ -287,10 +330,9 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
                 break;
             case TangentContact.AxisTorus or TangentContact.TorusAxis:
             {
+                // Seated (no distance; a ring leaning on the side keeps one and is checked above).
                 var (cylinder,ring)=contact==TangentContact.AxisTorus?(PrimaryDatum!,SecondaryDatum!):(SecondaryDatum!,PrimaryDatum!);
-                double tolerance=1e-6*Math.Max(1,cylinder.RadiusMm);
-                if(TargetDistanceMm!=0)throw new CadValidationException("A ring seated on a cylinder keeps no distance.");
-                if(Math.Abs(ring.RadiusMm-ring.MinorRadiusMm-cylinder.RadiusMm)>tolerance&&Math.Abs(ring.RadiusMm+ring.MinorRadiusMm-cylinder.RadiusMm)>tolerance)
+                if(!RingFits(cylinder,ring))
                     throw new CadValidationException("The ring does not fit the cylinder: its inner or outer radius must equal the cylinder radius.");
                 break;
             }
@@ -349,6 +391,13 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             var pointB=b!.WorldTransform.Apply(SecondaryLocalPoint);var axisB=b.WorldTransform.Rotation.Rotate(SecondaryLocalAxis);
             var r=TangentResidual(pointA,axisA,pointB,axisB);
             static double Norm(IEnumerable<double> values)=>Math.Sqrt(values.Sum(x=>x*x));
+            if(AssemblyPointContact.Covers(contact,TargetDistanceMm))
+            {
+                bool inside=AssemblyPointContact.Inside(contact,TargetDistanceMm,TargetAngleRad,PrimaryDatum!,SecondaryDatum!);
+                return Math.Abs(r[0])<=1e-7
+                    ?new(AssemblyConstraintStatus.Satisfied,Math.Abs(r[0]),inside?"The faces touch at a point, one inside the other.":"The faces touch at a point.")
+                    :new(AssemblyConstraintStatus.Unsatisfied,Math.Abs(r[0]),"The round faces are not the touching distance apart.");
+            }
             var (gap,tilt)=contact switch
             {
                 TangentContact.PlaneCylinder=>(Math.Abs(r[1]),Math.Asin(Math.Min(1,Math.Abs(r[0])))),
