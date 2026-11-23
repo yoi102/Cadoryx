@@ -208,7 +208,9 @@ public sealed partial class DrawingHoleTableTests
     {
         await using var f=new Fixture();await f.Init();var evidence=await f.Evidence();var gate=new GatedKernel(f.Kernel);
         var vm=new CadDocumentViewModel(f.Session,gate,new CadMessageLog());using var cancel=new CancellationTokenSource();
-        var pending=vm.InspectDrawingHoleAsync(evidence.Source,cancel.Token);await gate.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        // Only a signal that the native resolution reached the gate: under a full parallel run that alone can take well over ten
+        // seconds, so the wait is long and merely stops a real hang.
+        var pending=vm.InspectDrawingHoleAsync(evidence.Source,cancel.Token);await gate.Entered.Task.WaitAsync(TimeSpan.FromMinutes(2));
         try
         {
             if(mode=="cancel")cancel.Cancel();

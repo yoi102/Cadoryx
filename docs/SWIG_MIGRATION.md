@@ -4,6 +4,23 @@
 `C:\Users\yoiri\source\OCCT.CSharp.Wrapper` 的 SWIG 接口（2026-11-17 起；此前各批写的是 repos 下旧包装器的接口）；
 **先完成全部源码迁移，再集中还原、编译和检验**。原 A–F 回归不再是当前执行目标。
 
+## 2026-11-23 改用 p75（8.0.1-preview.5，D179）
+
+依据 wrapper `docs\progress.md` D179 和 feed 的 README：p75（w73）是 9 个 `OCCT.Wrapper.*.8.0.1-preview.5` 包，wrapper 已把它放在
+`G:\proCache\OCCT.CSharp.Wrapper\feeds\8.0.1-preview.5-p75`（带 SHA256SUMS）；cp75-01 两种部署 61/61、负面 7/7（仅本机矩阵）。
+Cadoryx 编译 0 错误，警告与之前相同（8 个，都在未改动的代码中），源码没有改。
+
+- **依赖**：9 个包复制到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`（`feed-sha256.txt`、`SOURCE.txt`，与源 feed 逐个同
+  SHA256，源 feed 自带的 SHA256SUMS 也逐个核对通过）。`NuGet.Config`、`OcctWrapperVersion`、`runtime-baseline.json` 改为 p75 /
+  8.0.1-preview.5，6 个 `packages.lock.json` 重建；还原前全局缓存里没有 preview.5，还原后实际使用的 6 个包与 feed 逐个同 SHA256。
+- p70 的复制 `persistent\occt-wrapper-p70` 暂时保留，便于回退。
+- 改用后第一次全量重建报了 86 个错误、543 个警告，紧接着在刚停止上一轮集成测试进程之后运行；那次的错误内容没有保存，原因未核实
+  （推测是 DLL 仍被占用导致复制失败）。之后的增量构建和再一次全量重建都是 0 错误、8 个警告。
+- 测试：Release 全量重建 0 错误；Unit 962、UI 109 全过；集成 6862 通过、0 失败、1 跳过（原有跳过），耗时 1.4 h，带“10 分钟无新结果
+  就取全部线程堆栈”的看守运行，没有卡住。孔表测试 `LateNativeHoleEvidenceCannotOutliveCancelCloseOrDocumentChange` 原来只等 10 秒
+  原生孔解析到达闸门，全量负载下常超时；改为等 2 分钟（只是等信号，真正卡住时仍会失败）后在全量负载下通过。
+  p70 上之后又跑了两轮完整集成（第二轮到 6612 个时因换 p75 停止），都没有卡住；p68/p70 上各一次的卡住原因仍未查明。
+
 ## 2026-11-22 改用 p70（8.0.1-preview.4，D179）
 
 依据 wrapper `docs\progress.md` D179：p70（w68）是 9 个 `OCCT.Wrapper.*.8.0.1-preview.4` 包，加入 7 条自动生成规则后生成成员

@@ -3,7 +3,7 @@
   "documentWriterVersion": "0.7.8",
   "framework": "net11.0-windows",
   "runtime": "win-x64",
-  "occtWrapperPackage": "8.0.1-preview.4",
+  "occtWrapperPackage": "8.0.1-preview.5",
   "occtVersion": "8.0.1",
   "messagePackPackage": "3.1.8",
   "containerVersion": 1,
