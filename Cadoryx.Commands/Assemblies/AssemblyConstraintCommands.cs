@@ -242,14 +242,20 @@ public static class AssemblyConstraintCommands
             // Faces touching at a point: slide the moving part (without turning it) along the direction that closes the gap fastest
             // until it touches; repeated, since the nearest points of a ring move as it slides.
             nextWorld=b.WorldTransform;
-            var axisA=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);var axisB=b.WorldTransform.Rotation.Rotate(relation.SecondaryLocalAxis);
+            var axisA=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);
+            double Residual(RigidTransform3d world)=>AssemblyPointContact.Evaluate(pointContact,anchorA,axisA,world.Apply(relation.SecondaryLocalPoint),
+                world.Rotation.Rotate(relation.SecondaryLocalAxis),relation.TargetDistanceMm,relation.TargetAngleRad,
+                relation.PrimaryDatum!,relation.SecondaryDatum!).Residual;
             for(int step=0;step<100;step++)
             {
-                var (residual,push)=AssemblyPointContact.Evaluate(pointContact,anchorA,axisA,nextWorld.Apply(relation.SecondaryLocalPoint),axisB,
-                    relation.TargetDistanceMm,relation.TargetAngleRad,relation.PrimaryDatum!,relation.SecondaryDatum!);
+                var (residual,push)=AssemblyPointContact.Evaluate(pointContact,anchorA,axisA,nextWorld.Apply(relation.SecondaryLocalPoint),
+                    nextWorld.Rotation.Rotate(relation.SecondaryLocalAxis),relation.TargetDistanceMm,relation.TargetAngleRad,
+                    relation.PrimaryDatum!,relation.SecondaryDatum!);
                 if(Math.Abs(residual)<=1e-10)break;
                 nextWorld=nextWorld with{Translation=nextWorld.Translation-push*residual};
             }
+            if(Math.Abs(Residual(nextWorld))>1e-10)nextWorld=TurnAndSlide(b.WorldTransform,relation.SecondaryLocalPoint,
+                Math.Max(1,relation.SecondaryDatum!.RadiusMm),Residual);
         }
         else if(relation.IsCylinderTangent)
         {
@@ -425,6 +431,49 @@ public static class AssemblyConstraintCommands
                other.Evaluate(candidate).Status==AssemblyConstraintStatus.Unsatisfied)
                 throw new CadValidationException("Adjustment would break another satisfied assembly relation.");
         return candidate;
+    }
+
+    /// <summary>
+    /// The least movement (turning about the moving face's anchor counts its turn times <paramref name="length"/>) that brings the
+    /// residual to zero, by repeated minimum-norm Newton steps with step halving; for a contact that sliding alone cannot reach,
+    /// such as a ring that must tilt to lie inside another's tube.
+    /// </summary>
+    public static RigidTransform3d TurnAndSlide(RigidTransform3d start,Vector3d localAnchor,double length,Func<RigidTransform3d,double> residual)
+    {
+        // Turn about the anchor (it stays put), then slide.
+        RigidTransform3d Move(RigidTransform3d world,Vector3d anchor,Vector3d slide,Vector3d turn)
+        {
+            double angle=turn.Length;
+            if(angle<1e-15)return world with{Translation=world.Translation+slide};
+            var q=Quaterniond.FromAxisAngle(turn/angle,angle)*world.Rotation;
+            double n=Math.Sqrt(q.X*q.X+q.Y*q.Y+q.Z*q.Z+q.W*q.W);q=new(q.X/n,q.Y/n,q.Z/n,q.W/n);
+            return new(anchor-q.Rotate(localAnchor)+slide,q);
+        }
+        var world=start;double now=residual(world);
+        for(int step=0;step<200&&Math.Abs(now)>1e-10;step++)
+        {
+            var anchor=world.Apply(localAnchor);
+            const double h=1e-6;
+            var gradient=new double[6];
+            for(int i=0;i<6;i++)
+            {
+                var unit=new Vector3d(i%3==0?h:0,i%3==1?h:0,i%3==2?h:0);
+                var plus=i<3?Move(world,anchor,unit,Vector3d.Zero):Move(world,anchor,Vector3d.Zero,unit/length);
+                var minus=i<3?Move(world,anchor,unit*-1,Vector3d.Zero):Move(world,anchor,Vector3d.Zero,unit/-length);
+                gradient[i]=(residual(plus)-residual(minus))/(2*h);
+            }
+            double norm=gradient.Sum(g=>g*g);
+            if(norm<1e-20)break;
+            double scale=-now/norm;
+            for(double fraction=1;fraction>1e-6;fraction/=2)
+            {
+                var slide=new Vector3d(gradient[0],gradient[1],gradient[2])*(scale*fraction);
+                var turn=new Vector3d(gradient[3],gradient[4],gradient[5])*(scale*fraction/length);
+                var next=Move(world,anchor,slide,turn);double value=residual(next);
+                if(Math.Abs(value)<Math.Abs(now)){world=next;now=value;break;}
+            }
+        }
+        return world;
     }
 
     private static Vector3d AngleTarget(Vector3d primary,Vector3d secondary,double targetAngle)

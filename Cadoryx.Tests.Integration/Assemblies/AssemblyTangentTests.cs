@@ -429,6 +429,23 @@ public sealed class AssemblyTangentTests
         await Touch(ring,await Pick(link,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.TorusTorus,4);
         var nested=await Insert(RigidTransform3d.Translate(101.5,0,0));
         await Touch(thick,await Pick(nested,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.TorusTorus,3);
+        // A thin ring tilted inside the tube cannot reach the wall all round by sliding alone: the adjustment turns it as well,
+        // about its centre, which stays near where it was.
+        var tiltedStart=new RigidTransform3d(new(101,0,.5),Quaterniond.FromAxisAngle(new Vector3d(1,0,0),.3));
+        var tilted=await Insert(tiltedStart);
+        var tiltedRing=await Pick(tilted,"Ring",AssemblyDatumGeometry.TorusFace);
+        double SlideOnly(RigidTransform3d world)
+        {
+            var reach=AssemblyConstraintCommands.TurnAndSlide(world,ring.LocalPoint,8,w=>
+                AssemblyPointContact.Evaluate(TangentContact.TorusTorus,new(300,0,0),Vector3d.UnitZ,w.Apply(ring.LocalPoint),
+                    world.Rotation.Rotate(ring.LocalAxis),3,0,thick,tiltedRing).Residual);
+            return AssemblyPointContact.Evaluate(TangentContact.TorusTorus,new(300,0,0),Vector3d.UnitZ,reach.Apply(ring.LocalPoint),
+                world.Rotation.Rotate(ring.LocalAxis),3,0,thick,tiltedRing).Residual;
+        }
+        Assert.True(Math.Abs(SlideOnly(World(tilted)))>1e-3);
+        await Touch(thick,tiltedRing,TangentContact.TorusTorus,3);
+        Assert.True(Math.Abs(World(tilted).Rotation.Rotate(ring.LocalAxis).Dot(tiltedStart.Rotation.Rotate(ring.LocalAxis)))<Math.Cos(1e-3));
+        Assert.True((World(tilted).Apply(ring.LocalPoint)-tiltedStart.Apply(ring.LocalPoint)).Length<3);
 
         // A ring leaning on the side of the shaft (5 + 2) and lying inside the bore against its wall (20 - 2).
         var shaft=await Pick(first,"Shaft",AssemblyDatumGeometry.CylinderFace);
