@@ -19,6 +19,10 @@
 > `occt-wrapper-p63` 和 `nuget-packages-p63`、`runs/p63-port-001/build`（改用 p68；p63 的 9 个包仍在全局 NuGet 缓存中，本 checkout
 > 强制还原 0 错误），以及仓库内各项目的 `bin/Release`、`obj/Release`（1.5G）。登记的清理工具需要 PowerShell 7.4，本机未安装，
 > 按其规则此时没有目标，这些都是用户逐项确认后直接删除的。G 盘可用空间 109G→118G。旧 local91 前提已随依赖迁到 p63 而失效。
+> **2026-11-23 改用 p75 后按用户要求删除旧版本**（记录 `.local/artifact-retention/manual-cleanup-20261123.json`）：persistent 下的
+> `occt-wrapper-p68`、`occt-wrapper-p70`，以及全局 NuGet 缓存中 6 个 `occt.wrapper.*` 包的 8.0.1-preview.2/.3/.4（约 950M，本机只有
+> Cadoryx 还原过它们）。删除后强制还原 0 错误、Debug 构建 0 错误。`fa2bec7` 之前的提交无法再从本机的 Cadoryx feed 还原，需从 wrapper
+> 的归档（p70 在 `feeds\8.0.1-preview.4-p70`，p68 在 `evidence-archive-20261122\w66`）取包或重新编译。
 > 仓库 artifacts 联接尚未建立。存放在旧 artifacts 中的历史 build 和载荷都已不存在，重放需要重新恢复和编译。下文是删除结束前的记录。
 
 用户确认仍在手动删除全部旧 artifacts，并明确允许继续任务。旧入口及自动清理保持锁定；先前把任务限制为源码工作的策略现已收窄为保护旧目录。`-DirectPhysical` 可以在受控G物理根中独立恢复、构建和无窗口测试，无须等待旧目录删除结束；不读写或扫描旧artifacts，不创建联接。SDK资源继续协调，桌面输入开始前提示用户。
