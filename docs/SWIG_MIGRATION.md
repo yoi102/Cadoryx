@@ -4,6 +4,23 @@
 `C:\Users\yoiri\source\OCCT.CSharp.Wrapper` 的 SWIG 接口（2026-11-17 起；此前各批写的是 repos 下旧包装器的接口）；
 **先完成全部源码迁移，再集中还原、编译和检验**。原 A–F 回归不再是当前执行目标。
 
+## 2026-11-22 改用 p70（8.0.1-preview.4，D179）
+
+依据 wrapper `docs\progress.md` D179：p70（w68）是 9 个 `OCCT.Wrapper.*.8.0.1-preview.4` 包，加入 7 条自动生成规则后生成成员
+159228 个（比 p68 多 2374 个）；cp70-01 两种部署 56/56、负面 7/7（仅本机矩阵）。新增成员没有改动 Cadoryx 用到的接口：
+解决方案编译 0 错误，警告与 p68 时相同（8 个，都在未改动的代码中），源码没有改。
+
+- **依赖**：9 个包复制到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p70\feed`（`feed-sha256.txt`、`SOURCE.txt`，与源 feed 逐个同
+  SHA256）。`NuGet.Config`、`OcctWrapperVersion`、`runtime-baseline.json` 改为 p70 / 8.0.1-preview.4；还原前全局缓存里没有 preview.4，
+  还原后实际使用的 6 个包与 feed 逐个同 SHA256。wrapper 的 p73 也标为 preview.4 但 ABI 不同（内部中间产物），不能放进 feed 或全局缓存。
+- 历史适配器名仍为 `…preview.2 / …`（格式名，见下节）。p68 的复制 `persistent\occt-wrapper-p68` 暂时保留，便于回退。
+- 测试：Release 构建 0 错误；Unit 962、UI 109 全过。集成测试第一次在完成 3097 个后 20 分钟无进展，被 `--blame-hang-timeout`
+  中止；中止时约 30 个测试未完成，分布在交换、特征、草图、工程图等多处，像是一个线程卡住、其余都在等它（p68 第一次运行时也出现过一次）。
+  当时正在运行的交换和实体偏移测试单独运行通过，这两组 233 个一起并发运行 6 轮也都通过，没能复现。第二次完整运行加了“10 分钟无新结果
+  就取全部线程堆栈”的看守（用本机缓存里的 ClrMD 写的小工具），没有卡住：6861 通过、1 失败、1 跳过，失败的是
+  `DrawingHoleTableTests.LateNativeHoleEvidenceCannotOutliveCancelCloseOrDocumentChange` 的 cancel（全量负载下超时，单独运行 3/3 通过）。
+  卡住的原因没有查明；p63 的三次完整运行没有出现过，p68、p70 各两次运行中各出现一次。
+
 ## 2026-11-22 改用 p68（8.0.1-preview.3，D178）
 
 依据 wrapper `docs\progress.md` D178：p68（w66）是 9 个 `OCCT.Wrapper.*.8.0.1-preview.3` 包，生成覆盖与 p63 相同（156854 个成员），
