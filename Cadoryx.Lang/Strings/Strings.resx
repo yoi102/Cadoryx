@@ -2156,7 +2156,7 @@
     <value>Under-constrained: {0} degrees of freedom</value>
   </data>
   <data name="SketchConflicting" xml:space="preserve">
-    <value>Conflicting or unsolvable constraints</value>
+    <value>Conflicting constraints</value>
   </data>
   <data name="SketchToolCenterRectangle" xml:space="preserve">
     <value>Center rectangle</value>
@@ -4002,5 +4002,17 @@
   </data>
   <data name="AutoDimensionPickReference" xml:space="preserve">
     <value>Pick the reference faces first (first and second pick in the dimension tab).</value>
+  </data>
+  <data name="SketchNotSolved" xml:space="preserve">
+    <value>No solution found (not proved conflicting)</value>
+  </data>
+  <data name="SketchTooLarge" xml:space="preserve">
+    <value>Too many constraints to check</value>
+  </data>
+  <data name="ExtrusionFromNeedsFreeform" xml:space="preserve">
+    <value>Starting at a surface needs a Bezier or B-spline face at both ends.</value>
+  </data>
+  <data name="DrawingPrintPaperMissing" xml:space="preserve">
+    <value>{0} cannot print these sheets on their paper at full size: {1}. The drawing scale may be wrong on paper. Print anyway?</value>
   </data>
 </root>

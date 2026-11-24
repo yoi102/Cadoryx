@@ -2134,7 +2134,7 @@
     <value>未拘束：自由度 {0}</value>
   </data>
   <data name="SketchConflicting" xml:space="preserve">
-    <value>拘束の競合または解けない拘束</value>
+    <value>拘束の競合</value>
   </data>
   <data name="SketchToolCenterRectangle" xml:space="preserve">
     <value>中心矩形</value>
@@ -3980,5 +3980,17 @@
   </data>
   <data name="AutoDimensionPickReference" xml:space="preserve">
     <value>先に基準面を選択してください（寸法タブの 1 回目と 2 回目の選択）。</value>
+  </data>
+  <data name="SketchNotSolved" xml:space="preserve">
+    <value>解が見つかりません（競合とは限りません）</value>
+  </data>
+  <data name="SketchTooLarge" xml:space="preserve">
+    <value>拘束が多すぎて確認できません</value>
+  </data>
+  <data name="ExtrusionFromNeedsFreeform" xml:space="preserve">
+    <value>曲面から開始するには、開始面と終了面の両方が Bézier または B スプライン面である必要があります。</value>
+  </data>
+  <data name="DrawingPrintPaperMissing" xml:space="preserve">
+    <value>{0} には次の図面の用紙がなく、原寸で印刷できません: {1}。紙上の縮尺が正しくない可能性があります。印刷しますか？</value>
   </data>
 </root>

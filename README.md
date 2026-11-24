@@ -2,7 +2,7 @@
 
 2026-10-11：当前开发按用户要求暂停于本地提交检查点；A–F尚未全部完成，G实机、安装及交付暂缓。当前应用与隔离候选的结果分列于[暂停检查点](docs/AF_CHECKPOINT_2026-10-11.md)及[当前状态](docs/STATUS.md)。
 
-WPF / .NET 10 桌面 3D CAD，使用 OcctSharp NuGet。当前已接通基础建模、草图与装配、模型审阅、双视口、大模型按需资产读取和分批显示、BOM/HTML/ZIP 工程交付，以及关联二维工程图。原生文档使用 MessagePack + BRep/XDE 资产；STEP、IGES、STL 均可导入和导出。各阶段实际范围和交付验收边界见[当前进度](docs/STATUS.md)与[M11 工程图](docs/M11_TECHNICAL_DRAWINGS.md)。
+WPF / .NET 11 桌面 3D CAD，使用 OCCT.Wrapper（OCCT.CSharp.Wrapper）NuGet 包。当前已接通基础建模、草图与装配、模型审阅、双视口、大模型按需资产读取和分批显示、BOM/HTML/ZIP 工程交付，以及关联二维工程图。原生文档使用 MessagePack + BRep/XDE 资产；STEP、IGES、STL 均可导入和导出。各阶段实际范围和交付验收边界见[当前进度](docs/STATUS.md)与[M11 工程图](docs/M11_TECHNICAL_DRAWINGS.md)。
 
 [交换往返实测](docs/F4_MEASURED_EXCHANGE.md)及各建模、工程图和命令工具有明确的本地限定契约；剩余范围见[产品缺口与七批规划](docs/CAD_PRODUCT_GAPS.md)和[A–F实施跟踪](docs/AF_IMPLEMENTATION_TRACKER.md)。
 
@@ -31,7 +31,7 @@ WPF / .NET 10 桌面 3D CAD，使用 OcctSharp NuGet。当前已接通基础建�
 - [历史诊断查询与 MetroWindow](docs/HISTORY_QUERIES.md)
 - [跨特征边绑定与显式重选](docs/HISTORY_FEATURE_BINDINGS.md)
 - [工作网格与视口鼠标建模](docs/VIEWPORT_CONSTRUCTION.md)
-- [OcctSharp NuGet 能力核查](docs/OCCT_CAPABILITY_AUDIT.md)
+- [旧 OcctSharp NuGet 能力核查（历史）](docs/OCCT_CAPABILITY_AUDIT.md)
 
 ```powershell
 dotnet build Cadoryx.slnx -c Release
@@ -39,7 +39,7 @@ dotnet test Cadoryx.slnx -c Release
 dotnet run --project Cadoryx.wpf -c Release
 ```
 
-环境与本地 NuGet 源配置见文档入口。当前锁定相邻 OcctSharp 仓库中的本地开发包；本机发布版、真实模型和自包含 MSI 的本机安装/卸载验收已通过，全新机器及公开发布仍未验收。
+环境与本地 NuGet 源配置见文档入口。当前锁定本地 OCCT.Wrapper 包（版本见 Directory.Build.props）；早先 OcctSharp 版本的本机发布版、真实模型和自包含 MSI 的本机安装/卸载验收已通过，当前版本没有重新做，全新机器及公开发布仍未验收。
 
 [M6 功能收尾与实测](docs/M6_COMPLETION.md)：关联截面/封口、工程标注、审阅视图、按需 ZIP 与 XDE 上下文复用；534 项测试和真实 STEP 双视口基准通过，环境验收边界见文档。
 

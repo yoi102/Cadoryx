@@ -2134,7 +2134,7 @@
     <value>欠约束：{0} 个自由度</value>
   </data>
   <data name="SketchConflicting" xml:space="preserve">
-    <value>约束冲突或无法求解</value>
+    <value>约束冲突</value>
   </data>
   <data name="SketchToolCenterRectangle" xml:space="preserve">
     <value>中心矩形</value>
@@ -3980,5 +3980,17 @@
   </data>
   <data name="AutoDimensionPickReference" xml:space="preserve">
     <value>请先拾取基准面（尺寸页的第一、第二次拾取）。</value>
+  </data>
+  <data name="SketchNotSolved" xml:space="preserve">
+    <value>没有求出解（不代表约束冲突）</value>
+  </data>
+  <data name="SketchTooLarge" xml:space="preserve">
+    <value>约束太多，无法检查</value>
+  </data>
+  <data name="ExtrusionFromNeedsFreeform" xml:space="preserve">
+    <value>从曲面开始时，起始面和终止面都必须是 Bézier 或 B 样条面。</value>
+  </data>
+  <data name="DrawingPrintPaperMissing" xml:space="preserve">
+    <value>打印机 {0} 没有这些图纸需要的纸张，无法按原尺寸打印：{1}。纸上的比例可能不对，仍要打印吗？</value>
   </data>
 </root>

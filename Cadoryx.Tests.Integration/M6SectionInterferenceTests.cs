@@ -94,6 +94,46 @@ public sealed class M6SectionInterferenceTests
         Assert.Equal(3,report.Pairs.Length);var contained=Assert.Single(report.Pairs.Where(p=>p.Relation==BodyPairRelation.Contained));
         Assert.Equal(8,contained.OverlapVolumeMm3,6);Assert.Equal(2,report.Pairs.Count(p=>p.Relation==BodyPairRelation.Separated));
     }
+    [Fact] public async Task BodiesOfSeveralSolidsAreComparedSolidBySolid()
+    {
+        var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();
+        using var box=await kernel.EvaluateAsync(new BoxRecipe(10,10,10,RigidTransform3d.Identity),assets);
+        using var large=await kernel.EvaluateAsync(new BoxRecipe(200,50,50,RigidTransform3d.Identity),assets);
+        // Two 2 mm cubes, 40 mm apart, as one body: both inside a box, one inside, touching it and clear of it.
+        using var native=TwoCubes(40,withLooseFace:false);using var pair=OcctGeometryBridge.StoreShape(native,assets);
+        Assert.Equal(BodyKind.Compound,pair.Geometry.Kind);
+        async Task<BodyPairFinding> Check(GeometryResult other,RigidTransform3d place)=>Assert.Single((await kernel.CheckInterferenceAsync(
+            [Instance(other.Geometry,RigidTransform3d.Identity),Instance(pair.Geometry,place)],1e-7,assets)).Pairs);
+        var both=await Check(large,RigidTransform3d.Translate(5,5,5));
+        Assert.Equal(BodyPairRelation.Contained,both.Relation);Assert.Equal(16,both.OverlapVolumeMm3,6);
+        var one=await Check(box,RigidTransform3d.Translate(5,5,5));
+        Assert.Equal(BodyPairRelation.Interfering,one.Relation);Assert.Equal(8,one.OverlapVolumeMm3,6);
+        var touching=await Check(box,RigidTransform3d.Translate(10,0,0));
+        Assert.Equal(BodyPairRelation.Touching,touching.Relation);Assert.Equal(0,touching.OverlapVolumeMm3,6);
+        var clear=await Check(box,RigidTransform3d.Translate(13,0,0));
+        Assert.Equal(BodyPairRelation.Separated,clear.Relation);Assert.Equal(3,clear.DistanceMm,6);
+        // A body mixing solids with a loose face is still refused.
+        using var mixedShape=TwoCubes(40,withLooseFace:true);using var mixed=OcctGeometryBridge.StoreShape(mixedShape,assets);
+        Assert.Equal(BodyKind.Compound,mixed.Geometry.Kind);
+        await Assert.ThrowsAsync<CadValidationException>(()=>kernel.CheckInterferenceAsync(
+            [Instance(box.Geometry,RigidTransform3d.Identity),Instance(mixed.Geometry,RigidTransform3d.Identity)],1e-7,assets));
+    }
+    private static global::OCCT.TopoDS_Shape TwoCubes(double apart,bool withLooseFace)
+    {
+        using var builder=new global::OCCT.TopoDS_Builder();using var compound=new global::OCCT.TopoDS_Compound();builder.MakeCompound(compound);
+        var result=new global::OCCT.TopoDS_Shape(compound);
+        foreach(double x in new[]{0,apart})
+        {
+            using var corner=new global::OCCT.gp_Pnt(x,0,0);using var maker=new global::OCCT.BRepPrimAPI_MakeBox(corner,2,2,2);
+            using var solid=maker.Shape();builder.Add(result,solid);
+        }
+        if(withLooseFace)
+        {
+            using var corner=new global::OCCT.gp_Pnt(0,100,0);using var maker=new global::OCCT.BRepPrimAPI_MakeBox(corner,2,2,2);
+            using var solid=maker.Shape();var faces=solid.GetFaces();builder.Add(result,faces[0]);foreach(var face in faces)face.Dispose();
+        }
+        return result;
+    }
     [Fact] public async Task ReviewLimitsDuplicatesAndCancellationReleaseAssets()
     {
         var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();using var box=await kernel.EvaluateAsync(new BoxRecipe(1,1,1,RigidTransform3d.Identity),assets);

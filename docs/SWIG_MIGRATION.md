@@ -128,7 +128,7 @@ Essentials、All）；GLES 版仍在编译，本节不含 GLES。
   约 1520 项为 W6（"Exact expression intersection did not complete"、矩积分"could not locate original domain crossings"、
   `IntRes2d_Intersection.Point` 空消息异常），17 项为依赖前者的精确缓存比较，7 项为 IGES 写出把 C# null 当空 pcurve
   （已修，未重跑）。完整通过/失败总数未取得；W6 修复前不能作为验收。
-- 任务 `p60-port-001` 仍为 Active，未 Complete；未执行任何清理 Apply。
+- 任务 `p60-port-001` 当时仍为 Active（后来登记为 Completed/Failed 并删除 build，见[存储说明](ARTIFACT_STORAGE.md)）；未执行任何清理 Apply。
 
 ## 2026-11-18（续）Windows原生构建与剩余失败项
 

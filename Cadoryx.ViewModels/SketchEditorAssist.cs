@@ -7,8 +7,9 @@ using Strings = Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.ViewModels;
 
-/// <summary>How fully the draft is constrained, from the background solve: drawn blue, black (dark) or red as elsewhere.</summary>
-public enum SketchConstraintState { Unknown, UnderConstrained, FullyConstrained, Conflicting }
+/// <summary>How fully the draft is constrained, from the background solve: drawn blue, black (dark) or red as elsewhere.
+/// Conflicting only when the solver proved it; NotSolved when it found no solution without proving there is none; TooLarge past its budget.</summary>
+public enum SketchConstraintState { Unknown, UnderConstrained, FullyConstrained, Conflicting, NotSolved, TooLarge }
 
 /// <summary>
 /// Sketching as in other CAD sketchers: lines chain, near-horizontal or near-vertical lines snap and get the
@@ -22,12 +23,14 @@ public partial class SketchEditorViewModel
     [ObservableProperty] private SketchConstraintState constraintState;
     [ObservableProperty] private int? liveDegreesOfFreedom;
     private CancellationTokenSource? liveSolve;
-    /// <summary>"Fully constrained", "Under-constrained: n degrees of freedom" or "Conflicting constraints".</summary>
+    /// <summary>"Fully constrained", "Under-constrained: n degrees of freedom", "Conflicting constraints", or why it could not be told.</summary>
     public string ConstraintStateText=>ConstraintState switch
     {
         SketchConstraintState.FullyConstrained=>Text("SketchFullyConstrained","Fully constrained"),
         SketchConstraintState.UnderConstrained=>string.Format(Text("SketchUnderConstrainedFormat","Under-constrained: {0} degrees of freedom"),LiveDegreesOfFreedom?.ToString()??"?"),
-        SketchConstraintState.Conflicting=>Text("SketchConflicting","Conflicting or unsolvable constraints"),
+        SketchConstraintState.Conflicting=>Text("SketchConflicting","Conflicting constraints"),
+        SketchConstraintState.NotSolved=>Text("SketchNotSolved","No solution found (not proved conflicting)"),
+        SketchConstraintState.TooLarge=>Text("SketchTooLarge","Too many constraints to check"),
         _=>"",
     };
     private static string Text(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
@@ -132,14 +135,16 @@ public partial class SketchEditorViewModel
             var report=await solver.SolveAsync(sketch,null,token);
             if(token.IsCancellationRequested||!ReferenceEquals(sketch,Sketch))return;
             LiveDegreesOfFreedom=report.DegreesOfFreedom;
-            ConstraintState=!report.Succeeded||!report.ConflictingConstraints.IsDefaultOrEmpty?SketchConstraintState.Conflicting:
+            ConstraintState=report.Status==SketchSolveStatus.Inconsistent||!report.ConflictingConstraints.IsDefaultOrEmpty?SketchConstraintState.Conflicting:
+                report.Status==SketchSolveStatus.LimitExceeded?SketchConstraintState.TooLarge:
+                !report.Succeeded?SketchConstraintState.NotSolved:
                 report.Status==SketchSolveStatus.FullyConstrained||report.DegreesOfFreedom==0?SketchConstraintState.FullyConstrained:
                 SketchConstraintState.UnderConstrained;
         }
         catch(OperationCanceledException){}
         catch(Exception) when(!token.IsCancellationRequested)
         {
-            if(ReferenceEquals(sketch,Sketch)){ConstraintState=SketchConstraintState.Conflicting;LiveDegreesOfFreedom=null;}
+            if(ReferenceEquals(sketch,Sketch)){ConstraintState=SketchConstraintState.NotSolved;LiveDegreesOfFreedom=null;}
         }
     }
 }

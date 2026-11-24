@@ -517,17 +517,16 @@ public partial class TechnicalDrawingWindow
             var snapshot=document.Session.Snapshot;EnsureCurrent(snapshot);
             var dialog=new PrintDialog();if(dialog.ShowDialog()!=true)return;
             var sheets=snapshot.DrawingSheets.Values.OrderBy(s=>s.Name,StringComparer.Ordinal).ThenBy(s=>s.Id).ToArray();
-            var printDocument=new FixedDocument();
-            for(int index=0;index<sheets.Length;index++)
-            {
-                var page=DrawingPageLayout.Create(sheets[index],index+1,sheets.Length);
-                var fixedPage=new FixedPage{Width=page.WidthMm*DrawingSheetCanvas.PixelsPerMm,
-                    Height=page.HeightMm*DrawingSheetCanvas.PixelsPerMm};
-                fixedPage.Children.Add(new DrawingSheetCanvas(page));
-                var content=new PageContent();((System.Windows.Markup.IAddChild)content).AddChild(fixedPage);
-                printDocument.Pages.Add(content);
-            }
-            dialog.PrintDocument(printDocument.DocumentPaginator,snapshot.Name);
+            var pages=sheets.Select((sheet,index)=>DrawingPageLayout.Create(sheet,index+1,sheets.Length)).ToArray();
+            // Ask the printer what it makes of each page before printing: paper it does not have comes out scaled or cut off.
+            var missing=pages.Where(p=>!DrawingPrintDocument.HasPaper(dialog.PrintQueue.MergeAndValidatePrintTicket(dialog.PrintTicket,
+                DrawingPrintDocument.TicketFor(p,dialog.PrintTicket)).ValidatedPrintTicket,p)).ToArray();
+            if(missing.Length>0&&MessageBox.Show(this,string.Format(Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DrawingPrintPaperMissing",Cadoryx.Lang.Strings.Strings.Culture)??
+                "{0} cannot print these sheets on their paper at full size: {1}. The drawing scale may be wrong on paper. Print anyway?",dialog.PrintQueue.Name,
+                string.Join(", ",missing.Select(p=>$"{p.WidthMm:0.#} × {p.HeightMm:0.#} mm").Distinct())),Title,
+                MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;
+            dialog.PrintQueue.CurrentJobSettings.Description=snapshot.Name;
+            System.Printing.PrintQueue.CreateXpsDocumentWriter(dialog.PrintQueue).Write(DrawingPrintDocument.Create(pages,dialog.PrintTicket),dialog.PrintTicket);
         }
         catch(Exception error){Status.Text=error.Message;}
     }

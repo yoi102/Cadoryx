@@ -16,6 +16,27 @@ namespace Cadoryx.Tests.Assemblies;
 
 public sealed class MechanismTests
 {
+    [Fact]
+    public async Task MotionStudyChecksBodiesMadeOfSeveralSolids()
+    {
+        // The fixed body is a row of two separate 10 mm cubes at x = 0 and x = 100; the other cube slides from x = 30 to the first.
+        var (session,a,b)=await TwoInstances(new BoxRecipe(10,10,10,RigidTransform3d.Identity),new BoxRecipe(10,10,10,RigidTransform3d.Identity),RigidTransform3d.Translate(30,0,0));
+        await using var _=session;
+        var part=session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(a)).DefinitionId;
+        var draft=new Cadoryx.Editor.Sketches.SketchDraft(Cadoryx.Db.Sketches.CadSketch.Create(part,"Line",RigidTransform3d.Identity));
+        draft.AddLine(new(0,0),new(100,0));
+        await session.ExecuteAsync(new Cadoryx.Commands.Sketches.UpsertSketchCommand(draft.Value,new Cadoryx.Sketching.ManagedSketchConstraintSolver()));
+        var pin=session.Snapshot.Bodies.Values.Single(x=>x.PartId==part);
+        await session.ExecuteAsync(Cadoryx.Commands.Features.BodyEditCommands.CurvePattern(pin.Id,draft.Value.Id,2,alignToCurve:false,fuse:false));
+        var row=session.Snapshot.Bodies.Values.Single(x=>x.PartId==part&&x.IsVisible&&x.Geometry.Kind!=BodyKind.Empty);
+        Assert.Equal(BodyKind.Compound,row.Geometry.Kind);
+        var slide=new MechanismJoint(Guid.NewGuid(),"Slide",MechanismJointKind.Slider,b,Vector3d.Zero,new(-1,0,0),0,40);
+        await session.ExecuteAsync(new SetMechanismsCommand(new([slide],[])));
+        var study=await MechanismSimulation.RunAsync(session.Snapshot,new OcctGeometryKernel(),session.Assets,slide.Id,0,40,8,true);
+        var first=Assert.IsType<MechanismCollision>(study.First);
+        Assert.Equal(25,first.DriverValue,9);Assert.Equal(500,first.Finding.OverlapVolumeMm3,4);
+        Assert.Equal(BodyPairRelation.Interfering,first.Finding.Relation);
+    }
     private static async Task<(CadDocumentSession Session,OccurrencePath A,OccurrencePath B)> TwoInstances(GeometryRecipe a,GeometryRecipe b,RigidTransform3d placeB)
     {
         var session=new CadDocumentSession(DocumentSnapshot.Create("Mechanism"),new MemoryAssetStore(),new OcctGeometryKernel(),new InlineSessionDispatcher());

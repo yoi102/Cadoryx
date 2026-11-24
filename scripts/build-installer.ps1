@@ -1,10 +1,12 @@
 param(
-    [string]$Version='0.4.12',
+    [string]$Version,
     [string]$Output,
     [string]$SigningThumbprint
 )
 $ErrorActionPreference='Stop'
 $cadRoot=Split-Path -Parent $PSScriptRoot
+# One source for the version: what the application writes (RuntimeBaselineTests keeps the baseline equal to the code).
+if(!$Version){$Version=(Get-Content -LiteralPath (Join-Path $cadRoot 'Cadoryx.wpf/runtime-baseline.json') -Raw | ConvertFrom-Json).documentWriterVersion}
 $cadOutput=if($Output){[IO.Path]::GetFullPath($Output)}else{
     Join-Path $cadRoot ('artifacts/installer-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 }
@@ -27,7 +29,7 @@ try{
     }
     $cadBaseline=Get-Content -LiteralPath (Join-Path $cadPublish 'runtime-baseline.json') -Raw | ConvertFrom-Json
     $cadPackage=([xml](Get-Content -LiteralPath 'Directory.Build.props' -Raw)).Project.PropertyGroup.OcctWrapperVersion
-    # OCCT.Wrapper p60 payloads (OCCT.Wrapper.*.Native.dll, OCCT toolkits, occt/manifests) are hash-checked by OcctRuntime.Initialize.
+    # OCCT.Wrapper payloads (OCCT.Wrapper.*.Native.dll, OCCT toolkits, occt/manifests) are hash-checked by OcctRuntime.Initialize.
     if($cadBaseline.documentWriterVersion -ne $Version -or $cadBaseline.occtWrapperPackage -ne $cadPackage){throw 'Runtime baseline does not match the installer version or locked OCCT.Wrapper package.'}
     foreach($relative in @('hostfxr.dll','hostpolicy.dll')){
         if(!(Test-Path -LiteralPath (Join-Path $cadPublish $relative))){throw "Self-contained runtime is missing $relative"}
@@ -94,7 +96,7 @@ try{
     })
     [ordered]@{
         schemaVersion=1;product='Cadoryx';version=$Version;runtime='win-x64';selfContained=$true
-        occtSharpVersion=$cadPackage
+        occtWrapperVersion=$cadPackage
         signingThumbprint=if($cadSigner){$cadSigner.Thumbprint}else{$null}
         fileCount=$cadFiles.Count;files=$cadManifest
         msiSha256=(Get-FileHash -LiteralPath $cadMsi -Algorithm SHA256).Hash.ToLowerInvariant()

@@ -85,7 +85,7 @@
       <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding StartReference}" Value="{x:Static vm:ExtrusionStartReference.FiniteSurface}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionFromHint}}" TextWrapping="Wrap" Margin="0,0,0,8"/>
       <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionFromSurface}}"/>
-      <ComboBox x:Name="FromSurfacePicker" ItemsSource="{Binding Surfaces}" SelectedItem="{Binding SelectedFromSurface}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
+      <ComboBox x:Name="FromSurfacePicker" ItemsSource="{Binding FromSurfaces}" SelectedItem="{Binding SelectedFromSurface}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
       <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionFromBranch}}"/>
       <ComboBox x:Name="FromSurfaceBranchPicker" ItemsSource="{Binding SurfaceBranches}" SelectedValue="{Binding FromSurfaceBranch}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,0"/>
      </StackPanel>

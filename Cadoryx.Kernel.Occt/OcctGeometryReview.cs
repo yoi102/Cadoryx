@@ -78,13 +78,17 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
         var inputs=ReviewInputs(instances,2,broadPhase?512:32);
         if(!double.IsFinite(toleranceMm)||toleranceMm<=0||toleranceMm>1)
             throw new CadValidationException("Contact tolerance must be greater than zero and at most 1 mm.");
-        if(inputs.Any(i=>i.Geometry.Kind!=BodyKind.Solid))throw new CadValidationException("Interference inspection requires single solid bodies; sheets, meshes and mixed compounds are not supported.");
+        if(inputs.Any(i=>i.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound)))throw new CadValidationException(SolidBodiesOnly);
         return Run(()=>
         {
             var shapes=new List<Shape>();
             try
             {
-                foreach(var input in inputs){token.ThrowIfCancellationRequested();shapes.Add(WorldShape(input,assets));}
+                foreach(var input in inputs)
+                {
+                    token.ThrowIfCancellationRequested();shapes.Add(WorldShape(input,assets));
+                    if(input.Geometry.Kind==BodyKind.Compound)RequireOnlySolids(shapes[^1]);
+                }
                 var results=ImmutableArray.CreateBuilder<BodyPairFinding>();
                 int skipped=0;var bounds=shapes.Select(s=>s.GetBoundingBox()).ToArray();
                 for(int i=0;i<inputs.Length;i++)for(int j=i+1;j<inputs.Length;j++)
@@ -94,21 +98,71 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     if(broadPhase&&(a.Maximum.X+toleranceMm<b.Minimum.X||b.Maximum.X+toleranceMm<a.Minimum.X||
                         a.Maximum.Y+toleranceMm<b.Minimum.Y||b.Maximum.Y+toleranceMm<a.Minimum.Y||
                         a.Maximum.Z+toleranceMm<b.Minimum.Z||b.Maximum.Z+toleranceMm<a.Minimum.Z)){skipped++;continue;}
-                    token.ThrowIfCancellationRequested();using var pair=shapes[i].InspectPair(shapes[j],toleranceMm);
-                    var relation=pair.Classification switch
+                    token.ThrowIfCancellationRequested();
+                    if(inputs[i].Geometry.Kind==BodyKind.Compound||inputs[j].Geometry.Kind==BodyKind.Compound)
                     {
-                        ModelPairClassification.Separated=>BodyPairRelation.Separated,
-                        ModelPairClassification.Touching=>BodyPairRelation.Touching,
-                        ModelPairClassification.Contained=>BodyPairRelation.Contained,
-                        ModelPairClassification.Interfering=>BodyPairRelation.Interfering,
-                        _=>throw new CadValidationException("Unknown native pair classification.")
-                    };
+                        results.Add(InspectCompoundPair(inputs[i],inputs[j],shapes[i],shapes[j],toleranceMm,token));continue;
+                    }
+                    using var pair=shapes[i].InspectPair(shapes[j],toleranceMm);
+                    var relation=Relation(pair.Classification);
                     results.Add(new(inputs[i],inputs[j],relation,pair.Distance,pair.OverlapVolume));
                 }
                 token.ThrowIfCancellationRequested();return new InterferenceReport(results.ToImmutable(),toleranceMm,skipped);
             }
             finally{foreach(var shape in shapes)shape?.Dispose();}
         },token);
+    }
+    private const string SolidBodiesOnly="Interference inspection requires solid bodies; sheets, meshes and bodies mixing solids with loose faces or edges are not supported.";
+    private static BodyPairRelation Relation(ModelPairClassification value)=>value switch
+    {
+        ModelPairClassification.Separated=>BodyPairRelation.Separated,
+        ModelPairClassification.Touching=>BodyPairRelation.Touching,
+        ModelPairClassification.Contained=>BodyPairRelation.Contained,
+        ModelPairClassification.Interfering=>BodyPairRelation.Interfering,
+        _=>throw new CadValidationException("Unknown native pair classification.")
+    };
+    private static void RequireOnlySolids(Shape compound)
+    {
+        foreach(var (kind,inside) in new[]{(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID),
+            (global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE),
+            (global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)})
+        {
+            using var loose=new global::OCCT.TopExp_Explorer(compound,kind,inside);
+            if(loose.More())throw new CadValidationException(SolidBodiesOnly);
+        }
+    }
+    /// <summary>
+    /// Bodies of several solids, compared solid by solid: a Boolean of whole compounds is not defined when their own solids touch.
+    /// The overlap is the sum over the pairs of solids, so a region where two solids of one body overlap each other counts twice.
+    /// Contained means the whole of the smaller body lies inside the other.
+    /// </summary>
+    private static BodyPairFinding InspectCompoundPair(GeometryInstance firstInput,GeometryInstance secondInput,Shape first,Shape second,double toleranceMm,CancellationToken token)
+    {
+        double distance=first.DistanceTo(second).Distance;
+        if(distance>toleranceMm)return new(firstInput,secondInput,BodyPairRelation.Separated,distance,0);
+        Shape[] firstSolids=[],secondSolids=[];
+        try
+        {
+            firstSolids=first.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);secondSolids=second.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
+            bool overlapping=false;double overlap=0;
+            foreach(var a in firstSolids)foreach(var b in secondSolids)
+            {
+                token.ThrowIfCancellationRequested();
+                using var pair=a.InspectPair(b,toleranceMm);
+                if(pair.Classification is not (ModelPairClassification.Interfering or ModelPairClassification.Contained))continue;
+                overlapping=true;overlap+=pair.OverlapVolume;
+            }
+            double smaller=Math.Min(firstSolids.Sum(SolidVolume),secondSolids.Sum(SolidVolume));
+            var relation=!overlapping?BodyPairRelation.Touching:
+                Math.Abs(overlap-smaller)<=smaller*1e-9?BodyPairRelation.Contained:BodyPairRelation.Interfering;
+            return new(firstInput,secondInput,relation,distance,overlap);
+        }
+        finally{foreach(var solid in firstSolids)solid?.Dispose();foreach(var solid in secondSolids)solid?.Dispose();}
+    }
+    private static double SolidVolume(Shape solid)
+    {
+        using var properties=new global::OCCT.GProp_GProps();
+        global::OCCT.BRepGProp.VolumeProperties(solid,properties,true);return Math.Abs(properties.Mass());
     }
     private static GeometryInstance[] ReviewInputs(IReadOnlyList<GeometryInstance> inputs,int minimum,int maximum)
     {

@@ -40,6 +40,9 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public ObservableCollection<ExtrusionProfileChoice> Profiles {get;}=[];
     public ObservableCollection<ExtrusionFaceChoice> Faces {get;}=[];
     public ObservableCollection<ExtrusionSurfaceChoice> Surfaces {get;}=[];
+    /// <summary>The faces an extrusion can start from: the kernel proves a From limit only on Bezier and B-spline surfaces, so planes,
+    /// spheres and cylinders (which it always refuses) are not offered. A stored face whose kind is not known yet stays.</summary>
+    public ObservableCollection<ExtrusionSurfaceChoice> FromSurfaces {get;}=[];
     public ObservableCollection<ExtrusionFaceChoice> Supports {get;}=[];
     public IReadOnlyList<ExtrusionChoice<ExtrusionStartReference>> StartReferences {get;}=[new(ExtrusionStartReference.ProfilePlane,Strings.ExtrusionStartAtProfilePlane),new(ExtrusionStartReference.FiniteSurface,Strings.ExtrusionStartAtSurface)];
     public IReadOnlyList<ExtrusionChoice<ExtrusionSurfaceBranch>> SurfaceBranches {get;}=[new(ExtrusionSurfaceBranch.Near,Strings.ExtrusionSurfaceNear),new(ExtrusionSurfaceBranch.Far,Strings.ExtrusionSurfaceFar)];
@@ -83,6 +86,14 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public bool CanSetBackwardVertex=>IsTwoSided&&BackwardTermination==ExtrusionTermination.Vertex;
     public bool CanSetStart=>SelectedProfile?.Source is null;
     public bool CanSetLimit=>Termination==ExtrusionTermination.Plane&&SelectedDatum?.Value is null||Termination==ExtrusionTermination.Vertex;
+    private static bool CanStartAt(ExtrusionSurfaceKind kind)=>kind is ExtrusionSurfaceKind.General or ExtrusionSurfaceKind.Unknown;
+    private void SyncFromSurfaces()
+    {
+        var wanted=Surfaces.Where(s=>CanStartAt(s.Limit.Kind)).ToArray();
+        if(FromSurfaces.SequenceEqual(wanted))return;
+        foreach(var gone in FromSurfaces.Except(wanted).ToArray())FromSurfaces.Remove(gone);
+        foreach(var added in wanted.Except(FromSurfaces).ToArray())FromSurfaces.Add(added);
+    }
     public bool ShowStartReference=>StartReference==ExtrusionStartReference.FiniteSurface||
         Termination==ExtrusionTermination.FiniteSurface&&CanOfferFiniteFrom;
     private bool CanOfferFiniteFrom
@@ -99,7 +110,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
                 var parts=doc.Definitions.Values.OfType<PartDefinition>().Take(2).ToArray();
                 if(parts.Length==1)owner=parts[0].Id;
             }
-            var candidates=Surfaces.Where(s=>doc.Features.TryGetValue(s.Limit.Selection.FeatureId,out var f)&&f.PartId==owner).Take(2).ToArray();
+            var candidates=FromSurfaces.Where(s=>doc.Features.TryGetValue(s.Limit.Selection.FeatureId,out var f)&&f.PartId==owner).Take(2).ToArray();
             if(candidates.Length!=2||old is null)return false;
             GeometryAssetRef? source=null;
             if(Operation!=ExtrusionOperation.NewBody)
@@ -121,6 +132,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public ExtrusionEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,FeatureId? feature=null)
     {
         this.document=document;this.kernel=kernel;baseline=document.Session.Capture();generation=document.Session.Generation;
+        Surfaces.CollectionChanged+=(_,_)=>SyncFromSurfaces();
         try
         {
             (ExtrudeRecipe Recipe,SketchProfileReference? Source) initial=feature is {} fid?
@@ -234,6 +246,8 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
         {
             if(Termination!=ExtrusionTermination.FiniteSurface)throw new CadValidationException(Strings.ExtrusionFromNeedsUntil);
             var choice=SelectedFromSurface?.Limit??throw new CadValidationException(Strings.ExtrusionSelectFromSurface);
+            if(!CanStartAt(choice.Kind)||SelectedSurface is {} until&&!CanStartAt(until.Limit.Kind))
+                throw new CadValidationException(Strings.ResourceManager.GetString("ExtrusionFromNeedsFreeform",Strings.Culture)??"Starting at a surface needs a Bezier or B-spline face at both ends.");
             from=new(choice.Selection,choice.Geometry,FromSurfaceBranch);
         }
         var recipe=new ExtrudeRecipe(old.Profile,CanSetDistance?Distance:0,frame,new(Side,CanSetBackward?Backward:0,Operation,source,Termination,plane,datum?.Id,datum?.Revision,face?.Selection,face?.Geometry,
@@ -278,7 +292,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
                     var item=choice.Limit;Surfaces.Add(choice);
                     if(item.Kind==ExtrusionSurfaceKind.Plane)Supports.Add(new(new(item.Selection,item.Geometry),choice.Label));
                 }
-                SelectedFromSurface=retainedFrom is null?null:Surfaces.FirstOrDefault(s=>s.Limit.Selection==retainedFrom.Selection&&s.Limit.Geometry==retainedFrom.Geometry);
+                SelectedFromSurface=retainedFrom is null?null:FromSurfaces.FirstOrDefault(s=>s.Limit.Selection==retainedFrom.Selection&&s.Limit.Geometry==retainedFrom.Geometry);
                 Status=Strings.ExtrusionSurfaceHint;return;
             }
             var resolver=kernel as IExtrusionLimitResolver??throw new CadValidationException(Strings.UnsupportedFeatureEdit);

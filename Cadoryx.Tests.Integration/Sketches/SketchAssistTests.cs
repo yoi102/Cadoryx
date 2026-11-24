@@ -45,6 +45,27 @@ public sealed class SketchAssistTests
     }
 
     [Fact]
+    public Task OnlyAProvedConflictIsShownAsOne()=>WithEditor(async editor=>
+    {
+        editor.Mutate(d=>{d.AddPoint(new(0,0));d.AddPoint(new(10,0));});
+        var a=editor.Sketch.Points[0].Id;var b=editor.Sketch.Points[1].Id;
+        void Constrain(params SketchConstraint[] constraints)=>editor.Mutate(d=>d.Change(x=>x with{Constraints=[..constraints]}));
+        // Two offsets that cannot both hold: linear, so proved.
+        Constrain(new OffsetXConstraint(SketchConstraintId.New(),a,b,10),new OffsetXConstraint(SketchConstraintId.New(),a,b,20));
+        await Until(()=>editor.ConstraintState==SketchConstraintState.Conflicting);
+        // Two distances that cannot both hold: the solver finds no solution but does not prove there is none.
+        Constrain(new DistanceConstraint(SketchConstraintId.New(),a,b,10),new DistanceConstraint(SketchConstraintId.New(),a,b,20));
+        await Until(()=>editor.ConstraintState==SketchConstraintState.NotSolved);
+        Assert.NotEqual("",editor.ConstraintStateText);
+        // More variables than the solver takes on.
+        Constrain(new DistanceConstraint(SketchConstraintId.New(),a,b,10));
+        editor.Mutate(d=>{for(int i=0;i<140;i++)d.AddPoint(new(i,50));});
+        await Until(()=>editor.ConstraintState==SketchConstraintState.TooLarge);
+        Assert.NotEqual("",editor.ConstraintStateText);
+        return 0;
+    });
+
+    [Fact]
     public Task TwoLinesGetTheirAngleAndArcsTheirRadius()=>WithEditor(async editor=>
     {
         var corner=editor.DrawLine(new(0,0),new(10,10),null,null);

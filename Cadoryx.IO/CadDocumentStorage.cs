@@ -16,6 +16,8 @@ namespace Cadoryx.IO;
 /// <summary>Versioned ZIP container. Metadata reads never initialize OCCT.</summary>
 public sealed class CadDocumentStorage(CadSectionMigrationRegistry? migrations=null,StorageLimits? limits=null,bool deferGeometryAssets=false,IDatumGeometryResolver? datumResolver=null,ISketchEdgeProjector? edgeProjector=null,IDrawingHoleResolver? holeResolver=null,IDrawingSizeResolver? sizeResolver=null,IDrawingTopologyHistoryResolver? drawingHistoryResolver=null,IDrawingPlanarSizeResolver? planarSizeResolver=null,IContourLocalResolver? contourResolver=null,IFaceEditResolver? faceEditResolver=null,IRepetitionPresentationVerifier? repetitionVerifier=null,IMetricThreadVerifier? threadVerifier=null,IFiniteSurfaceExtrusionResolver? surfaceExtrusionResolver=null,ISketchExpressionRegionVerifier? regionVerifier=null) : IDocumentStorage
 {
+    /// <summary>The newest application version written into a file (older ones are written when the content allows it).</summary>
+    public const string NewestWriterVersion=ExtendedModelingCapability.PointContactsVersion;
     private readonly CadSectionMigrationRegistry registry=migrations??new();
     private readonly StorageLimits limits=limits??new();
     private static readonly HashSet<string> KnownSections=CadSectionMigrationRegistry.CurrentFormats.Keys.Append(GuidedModelingReportStorage.Kind).Append(OccurrenceReferenceSectionStorage.Kind).Append(MaterialAppearanceSectionStorage.Kind).Append(MechanismSectionStorage.Kind).Append(ConfigurationSectionStorage.Kind).ToHashSet();
