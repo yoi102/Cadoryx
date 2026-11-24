@@ -176,7 +176,7 @@ public sealed partial class XdeDocument : IDisposable
         RequireLabel(label);
         using var entry = new TCollection_AsciiString();
         TDF_Tool.Entry(label, entry);
-        return new(this, entry.ToCString());
+        return new(this, entry.ToCString()!);
     }
 
     private XdeLabel[] Bind(NCollection_Sequence_TDF_Label labels)

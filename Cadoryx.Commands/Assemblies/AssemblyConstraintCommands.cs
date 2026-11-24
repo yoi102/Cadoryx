@@ -211,7 +211,7 @@ public static class AssemblyConstraintCommands
         return document with{AssemblyConstraints=document.AssemblyConstraints.SetItem(id,updated)};
     });
 
-    /// <summary>Adjusts one relation only. Point pairs translate; axis pairs rotate about their anchor,
+    /// <summary>Adjusts one relation only. Point pairs translate (a point contact turns too when translating cannot reach it); axis pairs rotate about their anchor,
     /// then coaxial pairs remove radial offset while preserving axial slide.</summary>
     public static ICadDocumentCommand AdjustPair(AssemblyConstraintId id)=>
         new EditDocumentCommand("Adjust assembly pair",document=>AdjustPairSnapshot(document,id));
@@ -240,7 +240,8 @@ public static class AssemblyConstraintCommands
         if(relation.Contact is {} pointContact&&AssemblyPointContact.Covers(pointContact,relation.TargetDistanceMm))
         {
             // Faces touching at a point: slide the moving part (without turning it) along the direction that closes the gap fastest
-            // until it touches; repeated, since the nearest points of a ring move as it slides.
+            // until it touches; repeated, since the nearest points of a ring move as it slides. Only when that leaves the relation
+            // unsatisfied (the tolerance Evaluate uses) is the part turned as well.
             nextWorld=b.WorldTransform;
             var axisA=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);
             double Residual(RigidTransform3d world)=>AssemblyPointContact.Evaluate(pointContact,anchorA,axisA,world.Apply(relation.SecondaryLocalPoint),
@@ -254,7 +255,7 @@ public static class AssemblyConstraintCommands
                 if(Math.Abs(residual)<=1e-10)break;
                 nextWorld=nextWorld with{Translation=nextWorld.Translation-push*residual};
             }
-            if(Math.Abs(Residual(nextWorld))>1e-10)nextWorld=TurnAndSlide(b.WorldTransform,relation.SecondaryLocalPoint,
+            if(Math.Abs(Residual(nextWorld))>1e-7)nextWorld=TurnAndSlide(b.WorldTransform,relation.SecondaryLocalPoint,
                 Math.Max(1,relation.SecondaryDatum!.RadiusMm),Residual);
         }
         else if(relation.IsCylinderTangent)
@@ -434,11 +435,12 @@ public static class AssemblyConstraintCommands
     }
 
     /// <summary>
-    /// The least movement (turning about the moving face's anchor counts its turn times <paramref name="length"/>) that brings the
-    /// residual to zero, by repeated minimum-norm Newton steps with step halving; for a contact that sliding alone cannot reach,
-    /// such as a ring that must tilt to lie inside another's tube.
+    /// Turns and slides the moving part from where it started until the residual is zero, by repeated minimum-norm Newton steps (a
+    /// turn about the face's anchor counts its angle times <paramref name="length"/>) with step halving. Each step is the smallest
+    /// for the residual there; the whole movement need not be. For a contact sliding alone cannot reach, such as a tilted ring inside
+    /// another's tube. Returns the best place found when it stops short.
     /// </summary>
-    public static RigidTransform3d TurnAndSlide(RigidTransform3d start,Vector3d localAnchor,double length,Func<RigidTransform3d,double> residual)
+    private static RigidTransform3d TurnAndSlide(RigidTransform3d start,Vector3d localAnchor,double length,Func<RigidTransform3d,double> residual)
     {
         // Turn about the anchor (it stays put), then slide.
         RigidTransform3d Move(RigidTransform3d world,Vector3d anchor,Vector3d slide,Vector3d turn)
@@ -464,14 +466,15 @@ public static class AssemblyConstraintCommands
             }
             double norm=gradient.Sum(g=>g*g);
             if(norm<1e-20)break;
-            double scale=-now/norm;
+            double scale=-now/norm;bool moved=false;
             for(double fraction=1;fraction>1e-6;fraction/=2)
             {
                 var slide=new Vector3d(gradient[0],gradient[1],gradient[2])*(scale*fraction);
                 var turn=new Vector3d(gradient[3],gradient[4],gradient[5])*(scale*fraction/length);
                 var next=Move(world,anchor,slide,turn);double value=residual(next);
-                if(Math.Abs(value)<Math.Abs(now)){world=next;now=value;break;}
+                if(Math.Abs(value)<Math.Abs(now)){world=next;now=value;moved=true;break;}
             }
+            if(!moved)break;
         }
         return world;
     }

@@ -429,23 +429,30 @@ public sealed class AssemblyTangentTests
         await Touch(ring,await Pick(link,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.TorusTorus,4);
         var nested=await Insert(RigidTransform3d.Translate(101.5,0,0));
         await Touch(thick,await Pick(nested,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.TorusTorus,3);
-        // A thin ring tilted inside the tube cannot reach the wall all round by sliding alone: the adjustment turns it as well,
-        // about its centre, which stays near where it was.
+        // A thin ring tilted inside the tube cannot touch the wall from inside by sliding alone. Sampled at 12 of its points, its
+        // greatest distance is a lower bound; it changes no faster than the ring slides, so a grid of slides whose cells reach less
+        // than the excess proves it (slides beyond 10.5 put a point of the ring too far out in any case).
         var tiltedStart=new RigidTransform3d(new(101,0,.5),Quaterniond.FromAxisAngle(new Vector3d(1,0,0),.3));
-        var tilted=await Insert(tiltedStart);
-        var tiltedRing=await Pick(tilted,"Ring",AssemblyDatumGeometry.TorusFace);
-        double SlideOnly(RigidTransform3d world)
+        var spokes=Enumerable.Range(0,12).Select(i=>tiltedStart.Rotation.Rotate(new(8*Math.Cos(i*Math.PI/6),8*Math.Sin(i*Math.PI/6),0))).ToArray();
+        const double cell=.25;double least=double.PositiveInfinity;
+        for(double x=-10.5;x<=10.5;x+=cell)for(double y=-10.5;y<=10.5;y+=cell)for(double z=-10.5;z<=10.5;z+=cell)
         {
-            var reach=AssemblyConstraintCommands.TurnAndSlide(world,ring.LocalPoint,8,w=>
-                AssemblyPointContact.Evaluate(TangentContact.TorusTorus,new(300,0,0),Vector3d.UnitZ,w.Apply(ring.LocalPoint),
-                    world.Rotation.Rotate(ring.LocalAxis),3,0,thick,tiltedRing).Residual);
-            return AssemblyPointContact.Evaluate(TangentContact.TorusTorus,new(300,0,0),Vector3d.UnitZ,reach.Apply(ring.LocalPoint),
-                world.Rotation.Rotate(ring.LocalAxis),3,0,thick,tiltedRing).Residual;
+            double greatest=0;
+            foreach(var spoke in spokes)greatest=Math.Max(greatest,FromCircle(spoke+new Vector3d(x,y,z),Vector3d.Zero,Vector3d.UnitZ,10));
+            least=Math.Min(least,greatest);
         }
-        Assert.True(Math.Abs(SlideOnly(World(tilted)))>1e-3);
-        await Touch(thick,tiltedRing,TangentContact.TorusTorus,3);
-        Assert.True(Math.Abs(World(tilted).Rotation.Rotate(ring.LocalAxis).Dot(tiltedStart.Rotation.Rotate(ring.LocalAxis)))<Math.Cos(1e-3));
+        Assert.True(least>3+cell*Math.Sqrt(3)/2);
+        // So the adjustment turns it as well, whichever ring moves; its centre stays near.
+        var tilted=await Insert(tiltedStart);
+        await Touch(thick,await Pick(tilted,"Ring",AssemblyDatumGeometry.TorusFace),TangentContact.TorusTorus,3);
+        Assert.True(World(tilted).Rotation.Rotate(ring.LocalAxis).Dot(tiltedStart.Rotation.Rotate(ring.LocalAxis))<Math.Cos(1e-3));
         Assert.True((World(tilted).Apply(ring.LocalPoint)-tiltedStart.Apply(ring.LocalPoint)).Length<3);
+        var sleeveStart=new RigidTransform3d(new(-99,0,.5),Quaterniond.FromAxisAngle(new Vector3d(1,0,0),.3));
+        var sleeve=await Insert(sleeveStart);
+        await Touch(ring,await Pick(sleeve,"Thick",AssemblyDatumGeometry.TorusFace),TangentContact.TorusTorus,3);
+        Assert.True(World(sleeve).Rotation.Rotate(thick.LocalAxis).Dot(sleeveStart.Rotation.Rotate(thick.LocalAxis))<Math.Cos(1e-3));
+        // One that can reach by sliding is not turned.
+        Assert.Equal(1,World(nested).Rotation.Rotate(ring.LocalAxis).Dot(ring.LocalAxis),12);
 
         // A ring leaning on the side of the shaft (5 + 2) and lying inside the bore against its wall (20 - 2).
         var shaft=await Pick(first,"Shaft",AssemblyDatumGeometry.CylinderFace);

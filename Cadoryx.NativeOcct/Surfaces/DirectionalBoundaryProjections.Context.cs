@@ -106,7 +106,7 @@ public static partial class DirectionalBoundaryProjections
 
         private void Curve(Handle_Geom_Curve? value, int depth = 0)
         {
-            Id(curves, value.AsStandard_Transient());
+            Id(curves, value!.AsStandard_Transient());
             BeginGeometry(value!.AsStandard_Transient(), depth);
             if (Handle_Geom_TrimmedCurve.IsExactNativeType(value.AsStandard_Transient()))
             { using var c = Handle_Geom_TrimmedCurve.DownCast(value)!; using var b = c.BasisCurve(); Curve(b, depth + 1); }
@@ -135,7 +135,7 @@ public static partial class DirectionalBoundaryProjections
 
         private void Surface(Handle_Geom_Surface? value, int depth = 0)
         {
-            Id(surfaces, value.AsStandard_Transient());
+            Id(surfaces, value!.AsStandard_Transient());
             BeginGeometry(value!.AsStandard_Transient(), depth);
             if (Handle_Geom_RectangularTrimmedSurface.IsExactNativeType(value.AsStandard_Transient()))
             { using var s = Handle_Geom_RectangularTrimmedSurface.DownCast(value)!; using var b = s.BasisSurface(); Surface(b, depth + 1); }
@@ -178,7 +178,7 @@ public static partial class DirectionalBoundaryProjections
 
         private void PCurve(Handle_Geom2d_Curve? value, int depth = 0)
         {
-            Id(pcurves, value.AsStandard_Transient());
+            Id(pcurves, value!.AsStandard_Transient());
             BeginGeometry(value!.AsStandard_Transient(), depth);
             if (Handle_Geom2d_TrimmedCurve.IsExactNativeType(value.AsStandard_Transient()))
             { using var c = Handle_Geom2d_TrimmedCurve.DownCast(value)!; using var b = c.BasisCurve(); PCurve(b, depth + 1); }

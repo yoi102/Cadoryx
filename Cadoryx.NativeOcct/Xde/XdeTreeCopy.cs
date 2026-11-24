@@ -11,7 +11,7 @@ internal static class XdeTreeCopy
     {
         using var text = new TCollection_AsciiString();
         TDF_Tool.Entry(label, text);
-        return text.ToCString();
+        return text.ToCString()!;
     }
 
     private static List<TDF_Label> DocumentLabels(Handle_TDocStd_Document document)

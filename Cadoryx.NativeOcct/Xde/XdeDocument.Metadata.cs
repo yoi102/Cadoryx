@@ -54,7 +54,7 @@ public sealed partial class XdeDocument
         for (int index = 0; index < result.Length; index++)
         {
             using var text = layers.Value(index + 1);
-            result[index] = text.ToString();
+            result[index] = text.ToString() ?? string.Empty;
         }
         return result;
     }
@@ -261,7 +261,7 @@ public sealed partial class XdeDocument
         }
     }
 
-    private static string Text(Handle_TCollection_HAsciiString text) => text.IsNull() ? string.Empty : text.ToCString();
+    private static string Text(Handle_TCollection_HAsciiString text) => text.IsNull() ? string.Empty : text.ToCString() ?? string.Empty;
     private static Quantity_ColorRGBA NativeColor(XdeColor value) =>
         new((float)value.Red, (float)value.Green, (float)value.Blue, (float)value.Alpha);
     private static XdeColor CopyColor(Quantity_ColorRGBA value)
