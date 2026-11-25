@@ -145,7 +145,8 @@ public sealed partial class OcctGeometryKernel
         // full-map slot after normalization; no nearest match or index fallback.
         if(!live.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex)).SequenceEqual(result.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex))))
             return WithoutHistory("BRep roundtrip changed the topology map; automatic history propagation is disabled.");
-        foreach(var t in live.Topology)
+        // Equal whole bodies have equal members, since their members are listed in the same order; only otherwise is each of them looked at.
+        if(!SameWhole(live,result))foreach(var t in live.Topology)
         {
             token.ThrowIfCancellationRequested();
             using var a=live.CopySubshape(t.Selection);using var b=result.CopySubshape(result.Select(t.Selection.Index));
@@ -185,6 +186,10 @@ public sealed partial class OcctGeometryKernel
         }
     }
 
+    private static bool SameWhole(TopologySnapshot live,TopologySnapshot stored)
+    {
+        using var a=live.CopyShape();using var b=stored.CopyShape();return BrepDirectionRoundtrip.Matches(CanonicalBrep(a),CanonicalBrep(b));
+    }
     private static string CanonicalBrep(Shape shape)
     {
         using var files=new KernelFiles();var path=files.PathFor("normalized.brep");NativeBrep.Write(shape,path);

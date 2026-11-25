@@ -36,5 +36,6 @@
     <Project Path="Cadoryx.Tests.Unit/Cadoryx.Tests.Unit.csproj" />
     <Project Path="Cadoryx.Tests.Integration/Cadoryx.Tests.Integration.csproj" />
     <Project Path="Cadoryx.Tests.UI/Cadoryx.Tests.UI.csproj" />
+    <Project Path="Cadoryx.Tests.Window/Cadoryx.Tests.Window.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,135 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Cadoryx.Commands;
+using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.Editor;
+using Cadoryx.IO;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Occt;
+using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Services.Platform.Notifications;
+using Cadoryx.wpf.Views;
+using Xunit;
+using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+
+namespace Cadoryx.Tests;
+
+/// <summary>
+/// The editor windows of the application, really opened and laid out with their theme and worked through their own buttons. Windows that hold the native
+/// 3D viewport are not here: the graphics driver gives no OpenGL context to a window on a desktop that is not shown.
+/// </summary>
+[Collection("Hidden desktop")]
+public sealed class EditorWindowTests(HiddenDesktop desktop)
+{
+    private sealed class Errors:TraceListener
+    {
+        public List<string> Items {get;}=[];
+        public override void Write(string? message){}
+        public override void WriteLine(string? message){if(message is not null)Items.Add(message);}
+        public override void TraceEvent(TraceEventCache? cache,string source,TraceEventType type,int id,string? format,params object?[]? args)
+        {if(type<=TraceEventType.Error)Items.Add(args is null?format??"":string.Format(format??"",args));}
+        public override void TraceEvent(TraceEventCache? cache,string source,TraceEventType type,int id,string? message){if(type<=TraceEventType.Error)Items.Add(message??"");}
+    }
+    private static readonly OcctGeometryKernel Kernel=new();
+    private static async Task<CadDocumentViewModel> Document(params (GeometryRecipe Recipe,string Name)[] bodies)
+    {
+        var session=new CadDocumentSession(DocumentSnapshot.Create("Windows"),new MemoryAssetStore(),Kernel,new InlineSessionDispatcher());
+        foreach(var (recipe,name) in bodies)await session.ExecuteAsync(new AddBodyCommand(recipe,name));
+        return new(session,Kernel,new CadMessageLog());
+    }
+    private static IEnumerable<DependencyObject> Tree(DependencyObject root)
+    {
+        yield return root;
+        for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++)foreach(var x in Tree(VisualTreeHelper.GetChild(root,i)))yield return x;
+    }
+    private static T Find<T>(Window window,string name) where T:FrameworkElement=>Assert.IsType<T>(window.FindName(name),false);
+    private static async Task Press(Button button){Assert.True(button.IsEnabled,button.Name+" is not enabled");((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)!).Invoke();await HiddenDesktop.Settle();}
+    private static async Task Until(Func<bool> done,Func<string>? state=null)
+    {
+        for(int i=0;i<300&&!done();i++)await Task.Delay(20);
+        Assert.True(done(),"The window did not get there in time: "+state?.Invoke());
+    }
+    /// <summary>Opens the window, lays it out, looks for binding errors and for controls without a size, runs the steps and closes it.</summary>
+    private Task Show(Func<Task<(Window Window,CadDocumentViewModel Document)>> open,Func<Window,CadDocumentViewModel,Task>? steps=null)=>desktop.Run(async ()=>
+    {
+        var errors=new Errors();PresentationTraceSources.Refresh();var source=PresentationTraceSources.DataBindingSource;var level=source.Switch.Level;
+        source.Listeners.Add(errors);source.Switch.Level=SourceLevels.Error;
+        Exception? thrown=null;void Unhandled(object s,System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e){thrown??=e.Exception;e.Handled=true;}
+        Application.Current.DispatcherUnhandledException+=Unhandled;
+        var (window,document)=await open();
+        try
+        {
+            window.ShowActivated=false;window.Show();await HiddenDesktop.Settle(50);
+            Assert.True(window.IsLoaded&&window.ActualWidth>200&&window.ActualHeight>150);
+            var controls=Tree(window).OfType<Control>().Where(c=>c.IsVisible&&c.Name.Length>0&&!c.Name.StartsWith("PART_",StringComparison.Ordinal)&&c.TemplatedParent is null&&c is Button or TextBox or ComboBox or CheckBox).ToArray();
+            Assert.NotEmpty(controls);
+            if(steps is not null)await steps(window,document);
+            await HiddenDesktop.Settle();
+        }
+        finally
+        {
+            if(window.IsLoaded)window.Close();
+            for(int i=0;i<100&&window.IsLoaded;i++)await Task.Delay(20);
+            await document.StopToolsAsync();document.Detach();
+            Application.Current.DispatcherUnhandledException-=Unhandled;source.Listeners.Remove(errors);source.Switch.Level=level;
+        }
+        Assert.Null(thrown);Assert.Empty(errors.Items);Assert.False(window.IsLoaded);
+    });
+    private static readonly BoxRecipe Block=new(40,30,20,RigidTransform3d.Identity);
+
+    [Fact]
+    public Task SheetMetalIsEditedPreviewedAndConfirmed()=>Show(async ()=>{var d=await Document();return(new SheetMetalEditorWindow(new(d,Kernel)),d);},async (window,document)=>
+    {
+        var editor=((SheetMetalEditorWindow)window).Editor;var grid=Find<DataGrid>(window,"SheetFlangeGrid");
+        Assert.Equal(4,grid.Items.Count);
+        for(int i=3;i>=1;i--){grid.SelectedIndex=i;await Press(Find<Button>(window,"RemoveFlangeButton"));}
+        Assert.Single(grid.Items);
+        editor.Flanges[0].EndRadius=9;await HiddenDesktop.Settle();Assert.Contains("9",Find<TextBox>(window,"SheetBendTable").Text);
+        await Press(Find<Button>(window,"PreviewButton"));await Until(()=>editor.CanConfirm,()=>editor.Status);
+        await Press(Find<Button>(window,"ConfirmButton"));await Until(()=>!window.IsLoaded);
+        Assert.Equal(9,Assert.IsType<SheetMetalRecipe>(document.Session.Snapshot.Features.Values.Single().Recipe).Flanges.Single().EndRadius);
+    });
+
+    [Fact]
+    public Task AWrongOutlineIsReportedAndNothingIsCommitted()=>Show(async ()=>{var d=await Document();return(new SheetMetalEditorWindow(new(d,Kernel)),d);},async (window,document)=>
+    {
+        var editor=((SheetMetalEditorWindow)window).Editor;var outline=Find<TextBox>(window,"SheetOutlineInput");
+        outline.Text="0,0; 10";outline.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
+        await Press(Find<Button>(window,"PreviewButton"));await Until(()=>!editor.IsWorking);await HiddenDesktop.Settle();
+        Assert.False(Find<Button>(window,"ConfirmButton").IsEnabled);Assert.Contains(Tree(window).OfType<TextBlock>(),t=>t.Text==editor.Status&&t.IsVisible);
+        await Press(Find<Button>(window,"CancelButton"));await Until(()=>!window.IsLoaded);Assert.Empty(document.Session.Snapshot.Features);
+    });
+
+    [Fact]
+    public Task A3DSketchShowsItsConflictingConstraints()=>Show(async ()=>{var d=await Document();return(new WeldmentEditorWindow(new(d,Kernel,WeldmentMode.Sketch3D)),d);},async (window,document)=>
+    {
+        var editor=((WeldmentEditorWindow)window).Editor;editor.Path="0,0,0; 100,0,0; 100,50,0";editor.BendRadius=0;editor.Constraints="length 0 100; length 0 120";await HiddenDesktop.Settle();
+        await Press(Find<Button>(window,"PreviewButton"));await Until(()=>!editor.IsWorking);await HiddenDesktop.Settle();
+        Assert.Contains(Tree(window).OfType<TextBlock>(),t=>t.IsVisible&&t.Text.Contains("Length 1 100; Length 1 120"));
+        editor.Constraints="fix 0; length 0 120; planez 2 10";await HiddenDesktop.Settle();await Press(Find<Button>(window,"PreviewButton"));await Until(()=>editor.CanConfirm,()=>editor.Status);
+        await Press(Find<Button>(window,"ConfirmButton"));await Until(()=>!window.IsLoaded);Assert.Single(document.Session.Snapshot.Bodies);
+    });
+
+    [Fact]
+    public Task Extrusion()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ExtrusionEditorWindow(new(d,Kernel)),d);});
+    [Fact]
+    public Task Guided()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new GuidedEditorWindow(new(d,Kernel,GuidedEditorKind.Sweep)),d);});
+    [Fact]
+    public Task Parameters()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ParameterEditorWindow(new(d,Kernel)),d);});
+    [Fact]
+    public Task Repetition()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new RepetitionEditorWindow(new(d,Kernel)),d);});
+    [Fact]
+    public Task Surface()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new SurfaceEditorWindow(new(d,Kernel)),d);});
+    [Fact]
+    public Task Configurations()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ConfigurationEditorWindow(new(d,Kernel,new CadDocumentStorage())),d);});
+    [Fact]
+    public Task Mechanism()=>Show(async ()=>{var d=await Document((Block,"Block"),(new BoxRecipe(5,5,5,RigidTransform3d.Translate(80,0,0)),"Small"));return(new MechanismEditorWindow(new(d,Kernel)),d);});
+    [Fact]
+    public Task Drawing()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new TechnicalDrawingWindow(d),d);});
+}

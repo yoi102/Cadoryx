@@ -89,6 +89,7 @@ public sealed partial class OcctGeometryKernel
     private static bool VerifyHistoryRoundtrip(TopologySnapshot live,TopologySnapshot stored,CancellationToken token)
     {
         if(!live.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex)).SequenceEqual(stored.Topology.Select(t=>(t.Kind,t.Orientation,t.ParentIndex))))return false;
+        if(SameWhole(live,stored))return true;
         foreach(var t in live.Topology)
         {
             token.ThrowIfCancellationRequested();

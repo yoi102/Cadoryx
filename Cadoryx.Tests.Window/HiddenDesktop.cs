@@ -1,0 +1,79 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows.Threading;
+using Xunit;
+
+namespace Cadoryx.Tests;
+
+/// <summary>A thread with a dispatcher on a desktop of its own. Windows opened there are real but never on the screen and never get the user's input.</summary>
+public sealed class HiddenDesktop:IDisposable
+{
+    private const uint GenericAll=0x10000000;
+    [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] private static extern nint CreateDesktopW(string name,nint device,nint mode,uint flags,uint access,nint security);
+    [DllImport("user32.dll",SetLastError=true)] private static extern bool SetThreadDesktop(nint desktop);
+    [DllImport("user32.dll",SetLastError=true)] private static extern bool CloseDesktop(nint desktop);
+    [DllImport("kernel32.dll",SetLastError=true)] private static extern nint CreateThread(nint security,nint stack,ThreadStart start,nint parameter,uint flags,nint id);
+    [DllImport("kernel32.dll")] private static extern uint WaitForSingleObject(nint handle,uint milliseconds);
+    [DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
+    // A managed STA thread already owns a COM window when it starts, and such a thread cannot change desktops; a native one can, and becomes STA afterwards.
+    private readonly ThreadStart start;private readonly nint thread;private readonly nint desktop;private Exception? failure;
+    public Dispatcher Dispatcher {get;private set;}=null!;
+    public HiddenDesktop()
+    {
+        desktop=CreateDesktopW("CadoryxTests"+Environment.ProcessId,0,0,0,GenericAll,0);
+        if(desktop==0)throw new Win32Exception(Marshal.GetLastWin32Error());
+        using var ready=new ManualResetEventSlim();
+        start=()=>
+        {
+            try
+            {
+                if(!SetThreadDesktop(desktop))throw new Win32Exception(Marshal.GetLastWin32Error());
+                if(!Thread.CurrentThread.TrySetApartmentState(ApartmentState.STA))throw new InvalidOperationException("The thread cannot be single-threaded.");
+                SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+                StartApplication();
+                Dispatcher=Dispatcher.CurrentDispatcher;
+            }
+            catch(Exception error){failure=error;return;}
+            finally{ready.Set();}
+            Dispatcher.Run();
+        };
+        thread=CreateThread(0,0,start,0,0,0);if(thread==0)throw new Win32Exception(Marshal.GetLastWin32Error());
+        ready.Wait();
+        if(failure is not null)throw new InvalidOperationException("The hidden desktop could not start.",failure);
+    }
+    /// <summary>
+    /// An application with the resources of the real one and nothing else. The real one starts by itself as soon as its thread has a dispatcher: it would open the
+    /// main window and read and write the settings, layout and recovery files of the user.
+    /// </summary>
+    private static void StartApplication([CallerFilePath] string source="")
+    {
+        // The XAML reader finds XML namespaces only in assemblies that are loaded.
+        foreach(var theme in new[]{"MaterialDesign*.dll","MahApps*.dll","*AvalonDock*.dll","Cadoryx.wpf*.dll"}.SelectMany(p=>Directory.GetFiles(AppContext.BaseDirectory,p)))System.Reflection.Assembly.Load(Path.GetFileNameWithoutExtension(theme));
+        var app=new System.Windows.Application{ShutdownMode=System.Windows.ShutdownMode.OnExplicitShutdown};
+        var root=System.Xml.Linq.XDocument.Load(Path.Combine(Path.GetDirectoryName(source)!,"..","Cadoryx.wpf","App.xaml")).Root!;
+        var resources=root.Elements().Single(e=>e.Name.LocalName=="Application.Resources").Elements().Single();
+        System.Windows.ResourceDictionary Parse(System.Xml.Linq.XElement element)
+        {
+            foreach(var prefix in root.Attributes().Where(a=>a.IsNamespaceDeclaration&&a.Name.LocalName!="xmlns"))
+                if(element.Attribute(prefix.Name) is null)element.Add(new System.Xml.Linq.XAttribute(prefix.Name,prefix.Value.Replace("clr-namespace:Cadoryx.wpf","clr-namespace:Cadoryx.wpf;assembly=Cadoryx.wpf")));
+            return (System.Windows.ResourceDictionary)System.Windows.Markup.XamlReader.Parse(element.ToString(),new System.Windows.Markup.ParserContext{BaseUri=new("pack://application:,,,/")});
+        }
+        // One after the other, as the real application does it: a later dictionary uses the resources of the earlier ones.
+        var merged=resources.Elements().Single(e=>e.Name.LocalName=="ResourceDictionary.MergedDictionaries");merged.Remove();
+        foreach(var dictionary in merged.Elements().ToArray())app.Resources.MergedDictionaries.Add(Parse(dictionary));
+        app.Resources.MergedDictionaries.Add(Parse(resources));
+    }
+    public Task Run(Func<Task> action)=>Dispatcher.InvokeAsync(action).Task.Unwrap();
+    public Task Run(Action action)=>Dispatcher.InvokeAsync(action).Task;
+    /// <summary>Lets the layout, rendering and posted work of the thread finish.</summary>
+    public static async Task Settle(int milliseconds=0)
+    {
+        await Dispatcher.CurrentDispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+        if(milliseconds>0)await Task.Delay(milliseconds);
+    }
+    public void Dispose(){Dispatcher.InvokeShutdown();WaitForSingleObject(thread,5000);CloseHandle(thread);GC.KeepAlive(start);CloseDesktop(desktop);}
+}
+
+[CollectionDefinition("Hidden desktop",DisableParallelization=true)]
+public sealed class HiddenDesktopCollection:ICollectionFixture<HiddenDesktop>;
