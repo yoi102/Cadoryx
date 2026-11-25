@@ -1,0 +1,153 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using Cadoryx.Commands;
+using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Editor;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Rendering;
+using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Services.Platform;
+using Cadoryx.wpf;
+using Cadoryx.wpf.Controls;
+using Cadoryx.wpf.Views;
+using CommunityToolkit.Mvvm.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
+
+namespace Cadoryx.Tests;
+
+/// <summary>
+/// The windows that hold the native 3D viewport, and the main window, drawn with software OpenGL. The mouse is window messages sent to the viewport's own
+/// window: the user's mouse and keyboard are not involved.
+/// </summary>
+public sealed partial class EditorWindowTests
+{
+    [DllImport("user32.dll")] private static extern nint SendMessageW(nint window,uint message,nint w,nint l);
+    private static nint At(int x,int y)=>(y<<16)|(x&0xFFFF);
+    private static async Task Move(OcctViewportHost host,int x,int y,int buttons=0){SendMessageW(host.Handle,0x200,buttons,At(x,y));await HiddenDesktop.Settle(20);}
+    private static async Task Click(OcctViewportHost host,int x,int y)
+    {
+        await Move(host,x,y);SendMessageW(host.Handle,0x201,1,At(x,y));SendMessageW(host.Handle,0x202,0,At(x,y));await HiddenDesktop.Settle(50);
+    }
+    private static (int Width,int Height) Size(OcctViewportHost host)
+    {var dpi=System.Windows.Media.VisualTreeHelper.GetDpi(host);return((int)(host.ActualWidth*dpi.DpiScaleX),(int)(host.ActualHeight*dpi.DpiScaleY));}
+    /// <summary>The colours of the picture of a viewport, row by row.</summary>
+    private static (int Width,int Height,int[] Pixels) Picture(OcctViewportHost host)
+    {
+        var path=Path.Combine(Path.GetTempPath(),"cadoryx-"+Guid.NewGuid().ToString("N")+".png");
+        try
+        {
+            host.Viewport!.SaveScreenshot(path);using var stream=File.OpenRead(path);
+            var image=new FormatConvertedBitmap(BitmapFrame.Create(stream,BitmapCreateOptions.None,BitmapCacheOption.OnLoad),System.Windows.Media.PixelFormats.Bgra32,null,0);
+            var pixels=new int[image.PixelWidth*image.PixelHeight];image.CopyPixels(pixels,image.PixelWidth*4,0);return(image.PixelWidth,image.PixelHeight,pixels);
+        }
+        finally{File.Delete(path);}
+    }
+    private static int Different(int[] a,int[] b)=>a.Zip(b).Count(p=>p.First!=p.Second);
+    private static async Task<OcctViewportHost> Ready(Window window,OcctViewportHost? host=null)
+    {
+        for(int i=0;i<200&&(host??=Tree(window).OfType<OcctViewportHost>().FirstOrDefault())?.Viewport is null;i++)await Task.Delay(25);
+        Assert.NotNull(host?.Viewport);await HiddenDesktop.Settle(50);return host!;
+    }
+
+    [ViewportFact]
+    public Task TheViewportDrawsPicksTurnsZoomsAndResizes()=>desktop.Run(async ()=>
+    {
+        Assert.True(SoftwareOpenGl.Load());
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Viewport"),new MemoryAssetStore(),Kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
+        var host=new OcctViewportHost(session.Assets);Exception? error=null;host.Error+=(_,e)=>error??=e;
+        var window=new Window{Width=640,Height=480,Content=host,ShowActivated=false};window.Show();
+        try
+        {
+            await Ready(window,host);var viewport=host.Viewport!;var empty=Picture(host);
+            var scene=CadScene.FromDocument(session.Snapshot);viewport.SetScene(scene);viewport.FitAll();await HiddenDesktop.Settle(50);Assert.Equal(1,viewport.VisibleBodyCount);
+            var shown=Picture(host);Assert.Equal((empty.Width,empty.Height),(shown.Width,shown.Height));
+            // The body fills a good part of the picture, and its middle.
+            Assert.True(Different(empty.Pixels,shown.Pixels)>shown.Pixels.Length/10);int middle=shown.Height/2*shown.Width+shown.Width/2;Assert.NotEqual(empty.Pixels[middle],shown.Pixels[middle]);
+            IReadOnlyList<SceneItem> picked=[];viewport.SelectionChanged+=(_,items)=>picked=items;var (w,h)=Size(host);
+            await Click(host,w/2,h/2);Assert.Single(picked);await Click(host,4,h/2);Assert.Empty(picked);
+            // The wheel zooms, dragging with the middle button moves the picture.
+            SendMessageW(host.Handle,0x20A,120<<16,At(w/2,h/2));await HiddenDesktop.Settle(50);var zoomed=Picture(host);Assert.True(Different(shown.Pixels,zoomed.Pixels)>200);
+            SendMessageW(host.Handle,0x207,0x10,At(w/2,h/2));await Move(host,w/2+60,h/2+30,0x10);SendMessageW(host.Handle,0x208,0,At(w/2+60,h/2+30));await HiddenDesktop.Settle(50);
+            Assert.True(Different(zoomed.Pixels,Picture(host).Pixels)>200);
+            foreach(var mode in Enum.GetValues<CadDisplayMode>())viewport.SetDisplayMode(mode);foreach(var view in Enum.GetValues<CadProjection>())viewport.SetProjection(view);
+            window.Width=800;window.Height=600;await HiddenDesktop.Settle(100);var larger=Picture(host);Assert.True(larger.Width>shown.Width&&larger.Height>shown.Height);
+            viewport.SetScene(scene with{Items=[]});await HiddenDesktop.Settle(50);Assert.Equal(0,viewport.VisibleBodyCount);
+        }
+        finally{host.Dispose();window.Close();}
+        Assert.Null(error);Assert.Null(host.Viewport);
+    });
+
+    [ViewportFact]
+    public Task AFaceIsPickedInTheShellWindowAndTheShellIsConfirmed()
+    {
+        SoftwareOpenGl.Load();
+        return Show(async ()=>{var d=await Document((Block,"Block"));return(new FaceFeatureEditorWindow(new(d,Kernel,FaceFeatureKind.Shell)),d);},async (window,document)=>
+        {
+            var editor=((FaceFeatureEditorWindow)window).Editor;var host=await Ready(window,((FaceFeatureEditorWindow)window).Host);
+            editor.SelectedSource=editor.Sources.Single();await HiddenDesktop.Settle(50);host.Viewport!.SetProjection(CadProjection.Top);host.Viewport.FitAll();await HiddenDesktop.Settle(50);
+            var (w,h)=Size(host);await Click(host,w/2,h/2);await Until(()=>editor.ClosingFaces.Count==1,()=>editor.Status);
+            editor.Thickness=2;await Press(Find<Button>(window,"PreviewButton"));await Until(()=>editor.CanConfirm,()=>editor.Status);
+            await Press(Find<Button>(window,"ConfirmButton"));await Until(()=>!window.IsLoaded);
+            // Open at the top (the face seen from above): walls of 2 mm and a floor.
+            var shell=document.Session.Snapshot.Features.Values.Single(f=>f.Recipe is ShellRecipe);Assert.Equal(40*30*20-36*26*18,shell.Result.VolumeMm3,6);
+        });
+    }
+    [ViewportFact]
+    public Task LocalFeatures(){SoftwareOpenGl.Load();return Show(async ()=>{var d=await Document((Block,"Block"));return(new LocalFeatureWindow(new(d.Session,Kernel)),d);},async (window,_)=>await Ready(window));}
+    [ViewportFact]
+    public Task Datums(){SoftwareOpenGl.Load();return Show(async ()=>{var d=await Document((Block,"Block"));return(new DatumEditorWindow(new(d,Kernel)),d);},async (window,_)=>await Ready(window));}
+    [ViewportFact]
+    public Task Contours(){SoftwareOpenGl.Load();return Show(async ()=>{var d=await Document((Block,"Block"));return(new ContourLocalEditorWindow(new(d,Kernel,LocalFeatureOperation.Fillet)),d);},async (window,_)=>await Ready(window));}
+
+    [ViewportFact]
+    public async Task TheMainWindowOpensShowsABodySelectsItAndClosesWithoutTouchingTheUsersFiles()
+    {
+        var root=Directory.CreateTempSubdirectory("cadoryx-user-").FullName;
+        static string[] Own()=>new[]{Environment.SpecialFolder.ApplicationData,Environment.SpecialFolder.LocalApplicationData}.Select(f=>Path.Combine(Environment.GetFolderPath(f),"Cadoryx")).Where(Directory.Exists)
+            .SelectMany(d=>Directory.GetFiles(d).Concat(Directory.Exists(Path.Combine(d,"Recovery"))?Directory.GetFiles(Path.Combine(d,"Recovery"),"*",SearchOption.AllDirectories):[]))
+            .Select(f=>f+"|"+File.GetLastWriteTimeUtc(f).Ticks+"|"+new FileInfo(f).Length).Order().ToArray();
+        var before=Own();Environment.SetEnvironmentVariable("CADORYX_USER_DATA",root);Environment.SetEnvironmentVariable("CADORYX_ASSET_STORE","memory");
+        try
+        {
+            await desktop.Run(async ()=>
+            {
+                Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();Ioc.Default.ConfigureServices(provider);
+                Exception? thrown=null;void Unhandled(object s,System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e){thrown??=e.Exception;e.Handled=true;}
+                Application.Current.DispatcherUnhandledException+=Unhandled;
+                var window=provider.GetRequiredService<MainWindow>();var main=(MainWindowViewModel)window.DataContext;
+                try
+                {
+                    Application.Current.MainWindow=window;window.ShowActivated=false;window.Width=1400;window.Height=900;window.Show();await Until(()=>main.ActiveDocument is not null);
+                    var document=main.ActiveDocument!;await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
+                    var host=await Ready(window);await Until(()=>host.Viewport!.VisibleBodyCount==1);host.Viewport!.FitAll();await HiddenDesktop.Settle(50);
+                    var (w,h)=Size(host);await Click(host,w/2,h/2);await Until(()=>document.Selection.Items.Length==1,()=>"Nothing was selected.");
+                    Assert.NotEmpty(main.ModelTree.Items);
+                    await document.Session.UndoAsync();await Until(()=>host.Viewport.VisibleBodyCount==0);await document.Session.RedoAsync();await Until(()=>host.Viewport.VisibleBodyCount==1);
+                    // A second document gets a viewport of its own; switching back shows the first again.
+                    main.NewCommand.Execute(null);await Until(()=>main.Documents.Count==2&&main.ActiveDocument!=document);await HiddenDesktop.Settle(100);
+                    main.ActiveDocument=document;document.IsActive=true;await Until(()=>Tree(window).OfType<OcctViewportHost>().Any(x=>x.IsVisible&&x.Viewport?.VisibleBodyCount==1));
+                    var bitmap=new RenderTargetBitmap((int)window.ActualWidth,(int)window.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);bitmap.Render(window);
+                    var pixels=new int[bitmap.PixelWidth*bitmap.PixelHeight];bitmap.CopyPixels(pixels,bitmap.PixelWidth*4,0);Assert.True(pixels.Distinct().Count()>100);
+                    // Saved, so that closing asks nothing.
+                    foreach(var (d,i) in main.Documents.Select((d,i)=>(d,i)).ToArray())await d.Session.SaveAsync(provider.GetRequiredService<Cadoryx.Kernel.Abstractions.IDocumentStorage>(),Path.Combine(root,$"block{i}.cadoryx"));
+                    Assert.True(await main.CloseAllAsync());
+                }
+                finally{window.CloseAfterSmoke();await HiddenDesktop.Settle(100);Application.Current.DispatcherUnhandledException-=Unhandled;}
+                Assert.Null(thrown);Assert.Equal(0,OcctViewportHost.LiveCount);
+            });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("CADORYX_USER_DATA",null);Environment.SetEnvironmentVariable("CADORYX_ASSET_STORE",null);
+            try{Directory.Delete(root,true);}catch(IOException){}
+        }
+        Assert.Equal(before,Own());
+    }
+}

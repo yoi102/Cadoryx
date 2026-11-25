@@ -8,10 +8,7 @@ internal sealed class JsonApplicationSettingsStore : IApplicationSettingsStore
 {
     private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };
 
-    private readonly string _filePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "Cadoryx",
-        "application-settings.json");
+    private readonly string _filePath = Path.Combine(UserData.Roaming,"application-settings.json");
 
     public CadoryxApplicationSettings Load()
     {

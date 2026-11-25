@@ -21,7 +21,7 @@ public sealed class ToolboxLayoutPersistenceService
     {
         var args=Environment.GetCommandLineArgs();
         if(Diagnostics.DiagnosticPaths.OutputDirectory(args) is {} output)return Path.Combine(output,"toolbox-layout.json");
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Cadoryx","toolbox-layout.json");
+        return Path.Combine(UserData.Roaming,"toolbox-layout.json");
     }
 
     public void Save(ToggleDockingManager dockingManager, IEnumerable<IDockable> anchorables)

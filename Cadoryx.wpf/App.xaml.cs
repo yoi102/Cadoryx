@@ -172,7 +172,7 @@ public partial class App : Application
             var main=(MainWindowViewModel)mainWindow.DataContext;
             // Diagnostic runs above leave it off, so they never take the pipe from a Cadoryx the user has open.
             main.StartMcpService();
-            main.Recent.Load(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Cadoryx","recent-files.json"));
+            main.Recent.Load(Path.Combine(UserData.Roaming,"recent-files.json"));
             _=main.CheckForRecoveryAsync();
         }
     }
@@ -196,7 +196,7 @@ public partial class App : Application
 
 
 
-    private static void ConfigureServices(IServiceCollection services)
+    internal static void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton<MainWindow>();
         services.AddMessagePipe();
@@ -212,8 +212,7 @@ public partial class App : Application
         services.AddSingleton<Cadoryx.Kernel.Abstractions.Assets.IAssetStore>(_=>
             Environment.GetEnvironmentVariable("CADORYX_ASSET_STORE")=="memory"
                 ?new Cadoryx.Kernel.Abstractions.Assets.MemoryAssetStore()
-                :new Cadoryx.Kernel.Abstractions.Assets.DiskAssetStore(Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Cadoryx","AssetCache")));
+                :new Cadoryx.Kernel.Abstractions.Assets.DiskAssetStore(Path.Combine(UserData.Local,"AssetCache")));
         services.AddSingleton<Cadoryx.Kernel.Abstractions.IGeometryKernel>(_=>new Cadoryx.Kernel.Occt.OcctGeometryKernel(
             new Cadoryx.Kernel.Occt.Workers.IsolatedMetricThreadExecutor(Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe")),
             new Cadoryx.Kernel.Occt.Workers.IsolatedDrawingExecutor(Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe")),
@@ -248,7 +247,7 @@ public partial class App : Application
             var args=Environment.GetCommandLineArgs();
             string? diagnosticOutput=Diagnostics.DiagnosticPaths.OutputDirectory(args);
             string root=diagnosticOutput is not null?Path.Combine(diagnosticOutput,"recovery"):
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Cadoryx","Recovery");
+                Path.Combine(UserData.Local,"Recovery");
             return new Cadoryx.IO.CadRecoveryStore(root,provider.GetRequiredService<Cadoryx.Kernel.Abstractions.IDocumentStorage>());
         });
         services.AddSingleton<Cadoryx.Editor.DocumentRecoveryService>();
@@ -270,7 +269,7 @@ public partial class App : Application
         services.AddSingleton<IAiChatClient, LmStudioChatClient>();
         services.AddSingleton<IAgentRunner, AgentRunner>();
         services.AddSingleton<ICodexAgentClient, CodexAppServerClient>();
-        services.AddSingleton<IAiAssistantSettingsStore, JsonAiAssistantSettingsStore>();
+        services.AddSingleton<IAiAssistantSettingsStore>(_=>new JsonAiAssistantSettingsStore(Path.Combine(UserData.Local,"ai-assistant-settings.json")));
         services.AddSingleton<Cadoryx.ViewModels.Services.Platform.IToolboxIconProvider, ToolboxIconProvider>();
 
 

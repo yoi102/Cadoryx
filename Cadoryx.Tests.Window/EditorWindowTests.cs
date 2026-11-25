@@ -21,11 +21,11 @@ using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 namespace Cadoryx.Tests;
 
 /// <summary>
-/// The editor windows of the application, really opened and laid out with their theme and worked through their own buttons. Windows that hold the native
-/// 3D viewport are not here: the graphics driver gives no OpenGL context to a window on a desktop that is not shown.
+/// The editor windows of the application, really opened and laid out with their theme and worked through their own buttons. The windows that hold the
+/// native 3D viewport are in ViewportWindowTests.cs.
 /// </summary>
 [Collection("Hidden desktop")]
-public sealed class EditorWindowTests(HiddenDesktop desktop)
+public sealed partial class EditorWindowTests(HiddenDesktop desktop)
 {
     private sealed class Errors:TraceListener
     {
