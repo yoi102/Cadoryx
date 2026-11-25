@@ -18,13 +18,13 @@ internal static class MulticopyHistoryCapabilityProbe
         void Probe(string name,Func<object> run)
         {try{results.Add(new{name,passed=true,detail=run()});}catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString()});}}
         var modeling=typeof(BooleanHistoryModeling).Assembly;
-        var historyApi=modeling.GetType("global::Cadoryx.NativeOcct.ShapeHistoryModeling");
-        bool transformAvailable=historyApi?.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Transform"&&m.ReturnType==typeof(LocalFeatureResult))==true;
-        bool compoundAvailable=historyApi?.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Compound"&&m.ReturnType==typeof(LocalFeatureResult))==true;
+        var historyApi=typeof(ShapeHistoryModeling);
+        bool transformAvailable=historyApi.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Transform"&&m.ReturnType==typeof(LocalFeatureResult));
+        bool compoundAvailable=historyApi.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Compound"&&m.ReturnType==typeof(LocalFeatureResult));
         Probe("locked-public-contract-inventory",()=>new{
             assembly=modeling.FullName,transformAvailable,compoundAvailable,
-            shapeTransformReturn=typeof(Shape).GetMethod("Transformed",[typeof(global::OCCT.gp_Trsf)])!.ReturnType.FullName,
-            compoundReturn=typeof(global::OCCT.TopoDS_Compound).GetMethod("ToShape")!.ReturnType.FullName,
+            shapeTransformReturn=typeof(NativeBrep).GetMethod("Transformed",[typeof(Shape),typeof(global::OCCT.gp_Trsf)])!.ReturnType.FullName,
+            compoundReturn=typeof(global::OCCT.TopoDS_Compound).BaseType!.FullName,
             limitation="Shape-only transforms and compounds do not publish complete source/result correspondence. CopyTransformedDefinition publishes a label, not full topology history."});
         foreach(bool reflected in new[]{false,true})Probe("actual-compound-membership-"+(reflected?"reflection":"rigid"),()=>
         {

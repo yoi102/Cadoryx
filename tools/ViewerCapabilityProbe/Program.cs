@@ -24,6 +24,8 @@ object Surface(Type type)=>new{type=type.FullName,assembly=type.Assembly.GetName
         .Select(m=>m.ToString()).Order().ToArray(),
     properties=type.GetProperties(BindingFlags.Public|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly)
         .Select(p=>p.ToString()).Order().ToArray()};
+// Transients appear as Handle_<Type> proxies in the generated wrapper.
+static string Plain(Type type)=>(type.Name.StartsWith("Handle_",StringComparison.Ordinal)?type.Name[7..]:type.Name).Replace("_","");
 var exported=assemblies.SelectMany(a=>a.GetExportedTypes()).ToArray();
 var supportingTypes=new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
@@ -33,9 +35,9 @@ var supportingTypes=new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "PrsMgrPresentationManager", "Graphic3dStructure", "SelectMgrSelectableObject",
     "SelectMgrSelectionManager", "SelectMgrEntityOwner", "StdSelectBRepOwner"
 };
-var relevant=exported.Where(t=>t.Name.Replace("_","").Contains("ConnectedInteractive",StringComparison.OrdinalIgnoreCase)||
-    t.Name=="ViewerPresentation"||t==typeof(NativeViewer)||t.Name.Replace("_","")=="AISInteractiveContext"||
-    supportingTypes.Contains(t.Name.Replace("_",""))).OrderBy(t=>t.FullName).ToArray();
+var relevant=exported.Where(t=>Plain(t).Contains("ConnectedInteractive",StringComparison.OrdinalIgnoreCase)||
+    t.Name=="ViewerPresentation"||t==typeof(NativeViewer)||Plain(t)=="AISInteractiveContext"||
+    supportingTypes.Contains(Plain(t))).OrderBy(t=>t.FullName).ToArray();
 // Inspect factories throughout the public SDK as well as the selected classes.
 // A missing constructor alone does not prove a missing construction path.
 var compositionResults=new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -43,7 +45,7 @@ var compositionResults=new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "AISShape", "AISColoredShape", "AISInteractiveObject", "AspectWindow", "WNTWindow", "WinNTWindow"
 };
 var factories=exported.SelectMany(t=>t.GetMethods(BindingFlags.Public|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly)
-    .Where(m=>compositionResults.Contains(m.ReturnType.Name.Replace("_","")))
+    .Where(m=>compositionResults.Contains(Plain(m.ReturnType)))
     .Select(m=>new{declaringType=t.FullName,isStatic=m.IsStatic,signature=m.ToString()}))
     .OrderBy(m=>m.declaringType).ThenBy(m=>m.signature).ToArray();
 Require(relevant.Any(t=>t==typeof(NativeViewer)),"High-level viewer missing from public inventory.");

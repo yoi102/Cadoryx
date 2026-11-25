@@ -4,9 +4,10 @@ This auxiliary WPF host opens one owned synthetic document and observes the
 production creation/edit dialog. It does not inject input. Supply a frozen
 candidate WPF output; the host uses its application assemblies, language
 resources, native runtime, and production worker executable.
+Without CandidatePayload it references the current Cadoryx.wpf project.
 
 ```powershell
-dotnet build tools/CadFiniteSurfaceWindowProbe/WindowHost.csproj -c Release -p:CandidatePayload=C:/absolute/frozen/workspace/Cadoryx.wpf/bin/Release/net10.0-windows/win-x64
+dotnet build tools/CadFiniteSurfaceWindowProbe/WindowHost.csproj -c Release -p:CandidatePayload=C:/absolute/frozen/workspace/Cadoryx.wpf/bin/Release/net11.0-windows/win-x64
 ```
 
 Run `WindowHost.exe --d6-newbody-ui-smoke <fresh-output> <exact-fixture>

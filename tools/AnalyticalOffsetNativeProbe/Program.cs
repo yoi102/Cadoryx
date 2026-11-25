@@ -18,8 +18,10 @@ using Cadoryx.NativeOcct.Topology;
 using OffsetJoin=Cadoryx.Editor.Sketches.SketchOffsetJoin;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
-if(args.Length!=2)throw new ArgumentException("Usage: AnalyticalOffsetNativeProbe frozen-candidate output");
-if(Process.GetProcessesByName("testhost").Length!=0)throw new InvalidOperationException("Do not overlap this native probe with a full test run.");
+// --beside-tests is for a machine where somebody else's test run cannot be waited for; the result records it.
+bool besideTests=args.Length==3&&args[2]=="--beside-tests";
+if(args.Length!=2&&!besideTests)throw new ArgumentException("Usage: AnalyticalOffsetNativeProbe frozen-candidate output [--beside-tests]");
+if(!besideTests&&Process.GetProcessesByName("testhost").Length!=0)throw new InvalidOperationException("Do not overlap this native probe with a full test run.");
 string frozen=Path.GetFullPath(args[0]),output=Path.GetFullPath(args[1]);
 if(Directory.Exists(output))throw new InvalidOperationException("Evidence already exists.");
 Directory.CreateDirectory(output);
@@ -149,7 +151,7 @@ foreach(var f in fixtures)
 }
 var native=Cadoryx.Probes.ProbePayload.Native();
 Cadoryx.Probes.ProbePayload.SameAs(native,frozen);
-File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{recordedAt=DateTimeOffset.UtcNow,
+File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{recordedAt=DateTimeOffset.UtcNow,besideTests,
     status=exit==0?"PASS":"FAIL",scope="Same 111 geometry fixtures now call frozen production loop/region offset; unchanged 1e-10 adaptive inspection directly on original world-coordinate production BRep, independently compared to closed-form/stored/default volumes, with unchanged fingerprint/topology. Full B17 application/window/workflow acceptance remains separate.",
     applicationPayload=application,sdkPayload=sdk,nativePayload=native,rows},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"{(exit==0?"PASS":"FAIL")}: {rows.Count} native geometry cases, {native.Length} isolated native modules.");

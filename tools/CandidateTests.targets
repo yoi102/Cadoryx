@@ -14,7 +14,7 @@
   <Target Name="AddCandidatePayload" AfterTargets="RequireCandidatePayload" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup>
       <CandidateAssembly Include="$(CandidateTests)/*.dll" Exclude="$(CandidateTests)/OCCT.Wrapper.*.dll;$(CandidateTests)/TK*.dll;$(CandidateTests)/zlib1.dll;$(CandidateTests)/freetype.dll;$(CandidateTests)/testhost.dll;$(CandidateTests)/xunit*.dll;$(CandidateTests)/Microsoft.TestPlatform.*.dll;$(CandidateTests)/Microsoft.VisualStudio.*.dll;$(CandidateTests)/Newtonsoft.Json.dll;$(CandidateTests)/Cadoryx.Tests.*.dll;$(CandidateTests)/Cadoryx.NativeOcct.dll;$(CandidateTests)/Cadoryx.Kernel.Occt.dll" />
-      <CandidateAssembly Remove="$(CandidateTests)/Cadoryx.Kernel.Abstractions.dll" Condition="'$(CandidateAbstractions)'=='true'" />
+      <CandidateAssembly Remove="@(CandidateAssembly)" Condition="'$(CandidateAbstractions)'=='true' And '%(Filename)'=='Cadoryx.Kernel.Abstractions'" />
       <Reference Include="@(CandidateAssembly)"><Private>true</Private></Reference>
     </ItemGroup>
   </Target>
