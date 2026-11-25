@@ -13,6 +13,7 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Occt;
+using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Rendering;
 using Xunit;
 using Xunit.Abstractions;
@@ -87,4 +88,31 @@ public sealed class PerformanceSampleTests(ITestOutputHelper output)
         var sheet=DrawingSheetTemplate.Create("A");await session.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));
         Below(await Measure("drawing view",()=>session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),"Top",DrawingViewKind.Top,new(130,100),.5))),120,"Projecting the plate");
     }
+
+    /// <summary>A large assembly of the user, named in CADORYX_LARGE_STEP and only read; skipped when it is not named. Its name and contents are not written anywhere.</summary>
+    [LargeModelFact]
+    public async Task ALargeImportedAssemblyIsReadSavedOpenedAndExported()
+    {
+        var source=Environment.GetEnvironmentVariable("CADORYX_LARGE_STEP")!;output.WriteLine($"file: {new FileInfo(source).Length/1024/1024} MiB");
+        using var files=new TestFiles();var assets=new MemoryAssetStore();LoadedDocument? loaded=null;
+        try
+        {
+            await Measure("import",async ()=>loaded=await Kernel.ImportAsync(source,assets));var snapshot=loaded!.Snapshot;snapshot.Validate();
+            int faces=0;foreach(var geometry in snapshot.Bodies.Values.Select(b=>b.Geometry).Distinct()){using var shape=OcctGeometryBridge.ReadShape(geometry,assets);faces+=shape.GetTopologySummary().UniqueCounts.FaceCount;}
+            output.WriteLine($"parts {snapshot.Definitions.Values.OfType<PartDefinition>().Count()}, bodies {snapshot.Bodies.Count}, occurrences {snapshot.EnumerateOccurrences().Count()}, faces {faces}, kinds {string.Join(" ",snapshot.Bodies.Values.GroupBy(b=>b.Geometry.Kind).Select(g=>g.Key+"="+g.Count()))}");
+            CadScene? scene=null;Measure("scene",()=>scene=CadScene.FromDocument(snapshot));Assert.NotEmpty(scene!.Items);
+            await using var session=new CadDocumentSession(snapshot,assets,Kernel,new InlineSessionDispatcher());string path=files.PathFor("large.cadoryx");
+            await Measure("save",()=>session.SaveAsync(new CadDocumentStorage(),path));output.WriteLine($"saved: {new FileInfo(path).Length/1024/1024} MiB");
+            await Measure("open",async ()=>{using var again=await new CadDocumentStorage().LoadAsync(path,new MemoryAssetStore());Assert.Equal(snapshot.Bodies.Count,again.Snapshot.Bodies.Count);});
+            var step=files.PathFor("large.step");await Measure("export",async ()=>await Kernel.ExportAsync(session.Snapshot,assets,step,new CadExportOptions()));
+            await Measure("add a body, undo",async ()=>{await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Identity),"Box"));await session.UndoAsync();});
+            output.WriteLine($"memory: {Process.GetCurrentProcess().PeakWorkingSet64/1024/1024} MiB at most");
+        }
+        finally{loaded?.Dispose();}
+    }
+}
+
+public sealed class LargeModelFactAttribute:FactAttribute
+{
+    public LargeModelFactAttribute(){if(Environment.GetEnvironmentVariable("CADORYX_LARGE_STEP") is not {Length:>0} path||!File.Exists(path))Skip="CADORYX_LARGE_STEP names no file.";}
 }

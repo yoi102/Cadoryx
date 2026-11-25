@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -99,6 +100,24 @@ public sealed partial class EditorWindowTests
             var shell=document.Session.Snapshot.Features.Values.Single(f=>f.Recipe is ShellRecipe);Assert.Equal(40*30*20-36*26*18,shell.Result.VolumeMm3,6);
         });
     }
+    /// <summary>The large assembly named in CADORYX_LARGE_STEP, shown and turned. Software drawing: the times say nothing about a graphics card.</summary>
+    [ViewportFact]
+    public Task ALargeAssemblyIsShownAndTurned()=>desktop.Run(async ()=>
+    {
+        if(Environment.GetEnvironmentVariable("CADORYX_LARGE_STEP") is not {Length:>0} source||!File.Exists(source))return;
+        SoftwareOpenGl.Load();var assets=new MemoryAssetStore();var times=new List<string>();var clock=Stopwatch.StartNew();
+        void Time(string what){times.Add(FormattableString.Invariant($"{what} {clock.Elapsed.TotalSeconds:0.00} s"));clock.Restart();}
+        using var loaded=await Task.Run(()=>Kernel.ImportAsync(source,assets));Time("import");
+        var host=new OcctViewportHost(assets);var window=new Window{Width=1280,Height=800,Content=host,ShowActivated=false};window.Show();
+        try
+        {
+            await Ready(window,host);var scene=CadScene.FromDocument(loaded.Snapshot);clock.Restart();host.Viewport!.SetScene(scene);Time("scene of "+scene.Items.Length);host.Viewport.FitAll();Time("fit");
+            foreach(var view in new[]{CadProjection.Front,CadProjection.Top,CadProjection.Axonometric}){host.Viewport.SetProjection(view);host.Viewport.Redraw();Time(view.ToString());}
+            var (w,h)=Size(host);await Move(host,w/2,h/2);Time("hover");Assert.Equal(scene.Items.Length,host.Viewport.VisibleBodyCount);
+            if(Environment.GetEnvironmentVariable("CADORYX_LARGE_REPORT") is {Length:>0} report)await File.WriteAllLinesAsync(report,times);
+        }
+        finally{host.Dispose();window.Close();}
+    });
     [ViewportFact]
     public Task LocalFeatures(){SoftwareOpenGl.Load();return Show(async ()=>{var d=await Document((Block,"Block"));return(new LocalFeatureWindow(new(d.Session,Kernel)),d);},async (window,_)=>await Ready(window));}
     [ViewportFact]
