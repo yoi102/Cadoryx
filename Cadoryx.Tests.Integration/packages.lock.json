@@ -255,6 +255,7 @@
           "Cadoryx.IO": "[1.0.0, )",
           "Cadoryx.Kernel.Occt": "[1.0.0, )",
           "Cadoryx.NativeOcct": "[1.0.0, )",
+          "Cadoryx.Pdm": "[1.0.0, )",
           "Cadoryx.Rendering": "[1.0.0, )"
         }
       },
@@ -313,6 +314,12 @@
           "OCCT.Wrapper.Essentials": "[8.0.1-preview.5, 8.0.1-preview.5]"
         }
       },
+      "cadoryx.pdm": {
+        "type": "Project",
+        "dependencies": {
+          "Cadoryx.Kernel.Abstractions": "[1.0.0, )"
+        }
+      },
       "cadoryx.rendering": {
         "type": "Project",
         "dependencies": {
@@ -343,6 +350,7 @@
           "Cadoryx.CommandLine": "[1.0.0, )",
           "Cadoryx.Editor": "[1.0.0, )",
           "Cadoryx.Lang": "[1.0.0, )",
+          "Cadoryx.Pdm": "[1.0.0, )",
           "Cadoryx.ViewModels.Services": "[1.0.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Dirkster.AvalonDock.Core": "[5.0.1-preview.127, )",

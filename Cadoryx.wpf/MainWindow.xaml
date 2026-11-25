@@ -99,6 +99,10 @@
                     <MenuItem Header="{I18N {x:Static r:LangKeys.ExportFormats}}"
                               Command="{Binding ExportCommand}"
                               Icon="{md:PackIcon Kind=FileExportOutline}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.Vault}}"
+                              Command="{Binding OpenVaultCommand}"
+                              AutomationProperties.AutomationId="OpenVault"
+                              Icon="{md:PackIcon Kind=SourceBranch}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.RecoveryTitle}}" Command="{Binding OpenRecoveryCommand}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.DocumentResources}}"
                               Command="{Binding ManageResourcesCommand}"

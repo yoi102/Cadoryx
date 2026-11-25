@@ -104,6 +104,12 @@
           "Antelcat.I18N.SourceGenerators": "[2.0.0-preview-2, )"
         }
       },
+      "cadoryx.pdm": {
+        "type": "Project",
+        "dependencies": {
+          "Cadoryx.Kernel.Abstractions": "[1.0.0, )"
+        }
+      },
       "cadoryx.rendering": {
         "type": "Project",
         "dependencies": {

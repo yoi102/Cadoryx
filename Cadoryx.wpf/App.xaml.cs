@@ -49,6 +49,7 @@ public partial class App : Application
 
         var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
         this.MainWindow = mainWindow;
+        ((MainWindowViewModel)mainWindow.DataContext).VaultHost=new Views.PdmVaultHost();
 
         mainWindow.Show();
         var recoveryHost=_serviceProvider.GetRequiredService<RecoveryHost>();

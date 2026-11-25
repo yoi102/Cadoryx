@@ -4392,4 +4392,241 @@
   <data name="FaceMoveControlPointIndex" xml:space="preserve">
     <value>控制点序号</value>
   </data>
+  <data name="Vault" xml:space="preserve">
+    <value>版本库</value>
+  </data>
+  <data name="VaultOpen" xml:space="preserve">
+    <value>打开版本库</value>
+  </data>
+  <data name="VaultCreate" xml:space="preserve">
+    <value>新建版本库</value>
+  </data>
+  <data name="VaultRefresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="VaultVerify" xml:space="preserve">
+    <value>校验</value>
+  </data>
+  <data name="VaultAuthor" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="VaultComment" xml:space="preserve">
+    <value>说明 / 原因</value>
+  </data>
+  <data name="VaultItems" xml:space="preserve">
+    <value>条目</value>
+  </data>
+  <data name="VaultLocks" xml:space="preserve">
+    <value>检出</value>
+  </data>
+  <data name="VaultVersions" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="VaultVersion" xml:space="preserve">
+    <value>版本</value>
+  </data>
+  <data name="VaultState" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="VaultHolder" xml:space="preserve">
+    <value>检出人</value>
+  </data>
+  <data name="VaultTime" xml:space="preserve">
+    <value>时间</value>
+  </data>
+  <data name="VaultSize" xml:space="preserve">
+    <value>字节数</value>
+  </data>
+  <data name="VaultWriter" xml:space="preserve">
+    <value>写入版本</value>
+  </data>
+  <data name="VaultRelations" xml:space="preserve">
+    <value>关系</value>
+  </data>
+  <data name="VaultRecursive" xml:space="preserve">
+    <value>包含所用版本再使用的版本</value>
+  </data>
+  <data name="VaultContains" xml:space="preserve">
+    <value>此版本引用</value>
+  </data>
+  <data name="VaultWhereUsed" xml:space="preserve">
+    <value>被哪些版本引用</value>
+  </data>
+  <data name="VaultDepth" xml:space="preserve">
+    <value>层级</value>
+  </data>
+  <data name="VaultKind" xml:space="preserve">
+    <value>种类</value>
+  </data>
+  <data name="VaultOrigin" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="VaultMatch" xml:space="preserve">
+    <value>匹配</value>
+  </data>
+  <data name="VaultRelationAdd" xml:space="preserve">
+    <value>声明关系</value>
+  </data>
+  <data name="VaultRelationRemove" xml:space="preserve">
+    <value>移除关系</value>
+  </data>
+  <data name="VaultHistory" xml:space="preserve">
+    <value>历史</value>
+  </data>
+  <data name="VaultAction" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="VaultProblems" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="VaultWorkingFile" xml:space="preserve">
+    <value>工作文件</value>
+  </data>
+  <data name="VaultOpenFile" xml:space="preserve">
+    <value>在 Cadoryx 中打开</value>
+  </data>
+  <data name="VaultOverwrite" xml:space="preserve">
+    <value>允许替换不同的文件</value>
+  </data>
+  <data name="VaultAdd" xml:space="preserve">
+    <value>添加文件</value>
+  </data>
+  <data name="VaultCheckOut" xml:space="preserve">
+    <value>检出</value>
+  </data>
+  <data name="VaultCheckIn" xml:space="preserve">
+    <value>检入</value>
+  </data>
+  <data name="VaultCancelCheckOut" xml:space="preserve">
+    <value>取消检出</value>
+  </data>
+  <data name="VaultGet" xml:space="preserve">
+    <value>取出版本</value>
+  </data>
+  <data name="VaultRelease" xml:space="preserve">
+    <value>发布</value>
+  </data>
+  <data name="VaultMakeObsolete" xml:space="preserve">
+    <value>作废</value>
+  </data>
+  <data name="VaultReleaseLock" xml:space="preserve">
+    <value>解除他人的检出</value>
+  </data>
+  <data name="VaultReleaseLockHint" xml:space="preserve">
+    <value>管理操作：必须在说明栏写原因，并记录操作人。</value>
+  </data>
+  <data name="VaultHint" xml:space="preserve">
+    <value>打开一个版本库文件夹，或在空文件夹中新建。</value>
+  </data>
+  <data name="VaultStateInWork" xml:space="preserve">
+    <value>工作中</value>
+  </data>
+  <data name="VaultStateReleased" xml:space="preserve">
+    <value>已发布</value>
+  </data>
+  <data name="VaultStateObsolete" xml:space="preserve">
+    <value>已作废</value>
+  </data>
+  <data name="VaultSupersededFormat" xml:space="preserve">
+    <value>已被版本 {0} 取代</value>
+  </data>
+  <data name="VaultKindUses" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="VaultKindDrawingOf" xml:space="preserve">
+    <value>图纸属于</value>
+  </data>
+  <data name="VaultKindExportedFrom" xml:space="preserve">
+    <value>导出自</value>
+  </data>
+  <data name="VaultActionItemAdded" xml:space="preserve">
+    <value>添加条目</value>
+  </data>
+  <data name="VaultActionVersionAdded" xml:space="preserve">
+    <value>检入</value>
+  </data>
+  <data name="VaultActionCheckedOut" xml:space="preserve">
+    <value>检出</value>
+  </data>
+  <data name="VaultActionCancelled" xml:space="preserve">
+    <value>取消检出</value>
+  </data>
+  <data name="VaultActionLockReleased" xml:space="preserve">
+    <value>检出被他人解除</value>
+  </data>
+  <data name="VaultActionState" xml:space="preserve">
+    <value>状态变更</value>
+  </data>
+  <data name="VaultActionRelationAdded" xml:space="preserve">
+    <value>声明关系</value>
+  </data>
+  <data name="VaultActionRelationRemoved" xml:space="preserve">
+    <value>移除关系</value>
+  </data>
+  <data name="VaultOriginDocument" xml:space="preserve">
+    <value>文档内记录</value>
+  </data>
+  <data name="VaultOriginDeclared" xml:space="preserve">
+    <value>人工声明</value>
+  </data>
+  <data name="VaultVersionFormat" xml:space="preserve">
+    <value>{0}，版本 {1}</value>
+  </data>
+  <data name="VaultLinkResolved" xml:space="preserve">
+    <value>精确</value>
+  </data>
+  <data name="VaultLinkSeveral" xml:space="preserve">
+    <value>多个版本内容相同</value>
+  </data>
+  <data name="VaultLinkMissing" xml:space="preserve">
+    <value>版本库中没有这份内容</value>
+  </data>
+  <data name="VaultOpenedFormat" xml:space="preserve">
+    <value>{0} 个条目，{1} 条记录。</value>
+  </data>
+  <data name="VaultDamagedHint" xml:space="preserve">
+    <value>版本库已损坏；只能读取损坏处之前的记录，不能修改。</value>
+  </data>
+  <data name="VaultSoundFormat" xml:space="preserve">
+    <value>已校验 {0} 个版本、{1} 条记录、{2} 字节；没有发现损坏。</value>
+  </data>
+  <data name="VaultUnsoundFormat" xml:space="preserve">
+    <value>发现损坏：{0} 处。</value>
+  </data>
+  <data name="VaultAddedFormat" xml:space="preserve">
+    <value>已添加 {0}。</value>
+  </data>
+  <data name="VaultCheckedOutFormat" xml:space="preserve">
+    <value>版本 {0} 已检出到 {1}。</value>
+  </data>
+  <data name="VaultCheckedInFormat" xml:space="preserve">
+    <value>已检入 {1} 的版本 {0}。</value>
+  </data>
+  <data name="VaultUnsaved" xml:space="preserve">
+    <value>文档已打开且有未保存的修改，请先保存。</value>
+  </data>
+  <data name="VaultCancelledFormat" xml:space="preserve">
+    <value>已取消 {0} 的检出；工作文件保持原样。</value>
+  </data>
+  <data name="VaultLockReleasedFormat" xml:space="preserve">
+    <value>已解除 {0} 的检出并留下记录。</value>
+  </data>
+  <data name="VaultGetSameFormat" xml:space="preserve">
+    <value>{0} 的内容已经就是这个版本。</value>
+  </data>
+  <data name="VaultGotFormat" xml:space="preserve">
+    <value>版本 {0} 已写到 {1}。</value>
+  </data>
+  <data name="VaultStateFormat" xml:space="preserve">
+    <value>{1} 的版本 {0}：{2}。</value>
+  </data>
+  <data name="VaultRelationAdded" xml:space="preserve">
+    <value>已声明关系。</value>
+  </data>
+  <data name="VaultRelationRemoved" xml:space="preserve">
+    <value>已移除关系。</value>
+  </data>
+  <data name="VaultFileMissingFormat" xml:space="preserve">
+    <value>{0} 不存在。</value>
+  </data>
 </root>

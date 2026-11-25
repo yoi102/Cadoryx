@@ -155,6 +155,12 @@
           "OCCT.Wrapper.Essentials": "[8.0.1-preview.5, 8.0.1-preview.5]"
         }
       },
+      "cadoryx.pdm": {
+        "type": "Project",
+        "dependencies": {
+          "Cadoryx.Kernel.Abstractions": "[1.0.0, )"
+        }
+      },
       "cadoryx.rendering": {
         "type": "Project",
         "dependencies": {

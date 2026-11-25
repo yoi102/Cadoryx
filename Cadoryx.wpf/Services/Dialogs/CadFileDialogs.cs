@@ -19,6 +19,16 @@ public sealed class CadFileDialogs:ICadFileDialogs
         var dialog=new OpenFolderDialog{Title=title,InitialDirectory=initial??""};
         return dialog.ShowDialog(Owner)==true?dialog.FolderName:null;
     }
+    public string? OpenAnyFile(string title)
+    {
+        var dialog=new OpenFileDialog{Title=title,CheckFileExists=true};
+        return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
+    }
+    public string? SaveAnyFile(string title,string name)
+    {
+        var dialog=new SaveFileDialog{Title=title,FileName=SafeName(name),DefaultExt=System.IO.Path.GetExtension(name),AddExtension=true,OverwritePrompt=false};
+        return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
+    }
     public string? SaveDocument(string name)
     {
         var dialog=new SaveFileDialog{Title=Strings.SaveCadoryxDocumentTitle,FileName=SafeName(name),Filter=Strings.CadoryxDocumentFilter,DefaultExt=".cadoryx",AddExtension=true};
