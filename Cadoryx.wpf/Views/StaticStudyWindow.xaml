@@ -4,6 +4,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:s="clr-namespace:System;assembly=mscorlib"
  xmlns:study="clr-namespace:Cadoryx.Db.Analysis;assembly=Cadoryx.Db"
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:StaticStudyViewModel, IsDesignTimeCreatable=False}"
@@ -70,7 +71,7 @@
      <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyUnits}}" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,8,4"/>
     </StackPanel>
     <ItemsControl x:Name="ProblemList" ItemsSource="{Binding Problems}" Margin="0,4,8,4">
-     <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="OrangeRed"/></DataTemplate></ItemsControl.ItemTemplate>
+     <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type s:String}"><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="OrangeRed"/></DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
     <TextBlock x:Name="ResultLabelText" Text="{Binding ResultLabel}" TextWrapping="Wrap" Margin="0,0,8,4"/>
     <TextBlock x:Name="WarningText" Text="{Binding Warnings}" TextWrapping="Wrap" Foreground="OrangeRed" Margin="0,0,8,4"/>
