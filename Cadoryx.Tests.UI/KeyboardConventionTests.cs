@@ -18,7 +18,7 @@ public sealed class KeyboardConventionTests
     // SketchEditorWindow handles Esc itself: it first cancels the gesture in progress, then the editor.
     public static TheoryData<string> EditorWindows=>new()
     {
-        "AssemblyRepetitionEditorWindow","ConfigurationEditorWindow","ContourLocalEditorWindow","DatumEditorWindow",
+        "AssemblyRepetitionEditorWindow","CamEditorWindow","ConfigurationEditorWindow","ContourLocalEditorWindow","DatumEditorWindow",
         "ExtrusionEditorWindow","FaceFeatureEditorWindow","GuidedEditorWindow","HoleEditorWindow","LocalFeatureWindow",
         "MechanismEditorWindow","ParameterEditorWindow","RepetitionEditorWindow","SheetMetalEditorWindow",
         "SketchNativeProjectionWindow","SketchRegionSourceSelectionWindow","StandardPartWindow","SurfaceEditorWindow",

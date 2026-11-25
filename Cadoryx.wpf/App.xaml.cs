@@ -237,6 +237,7 @@ public partial class App : Application
         services.AddSingleton<IWeldmentEditorHost,Cadoryx.wpf.Views.WeldmentEditorHost>();
         services.AddSingleton<IConfigurationEditorHost,Cadoryx.wpf.Views.ConfigurationEditorHost>();
         services.AddSingleton<IMechanismEditorHost,Cadoryx.wpf.Views.MechanismEditorHost>();
+        services.AddSingleton<ICamEditorHost,Cadoryx.wpf.Views.CamEditorHost>();
         services.AddSingleton<IStandardPartHost,Cadoryx.wpf.Views.StandardPartHost>();
         services.AddSingleton<IContourLocalEditorHost,Cadoryx.wpf.Views.ContourLocalEditorHost>();
         services.AddSingleton<ILocalFeatureHost,Cadoryx.wpf.Views.LocalFeatureHost>();

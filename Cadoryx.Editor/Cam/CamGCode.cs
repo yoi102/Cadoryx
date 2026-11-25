@@ -1,0 +1,99 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Text;
+using Cadoryx.Db;
+using Cadoryx.Db.Cam;
+using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions;
+
+namespace Cadoryx.Editor.Cam;
+
+/// <summary>One verified operation in a program.</summary>
+public sealed record CamProgramStep(CamOperation Operation,CamTool Tool,CamPath Path);
+
+/// <summary>
+/// Generic ISO post-processor: millimetres, absolute positions, XY plane, arcs with incremental centres (I J), four decimals, a full turn as two half turns.
+/// The same input gives the same bytes. The header says what is not verified.
+/// </summary>
+public static class CamGCode
+{
+    public const int Decimals=4;
+    private static double Round(double v){v=Math.Round(v,Decimals,MidpointRounding.AwayFromZero);return v==0?0:v;}
+    private static string N(double v)=>Round(v).ToString("0.####",CultureInfo.InvariantCulture);
+    private static string Comment(string text)
+    {
+        var plain=new string([..text.Select(c=>c is >=' ' and <='~' and not ('(' or ')' or '%')?c:'_')]);
+        return "("+(plain.Length>100?plain[..100]:plain)+")";
+    }
+
+    public static string Write(string documentName,CamSetup setup,double stockTop,IReadOnlyList<CamProgramStep> steps)
+    {
+        if(steps.Count==0)throw new CadValidationException("There is no generated operation to export.");
+        var text=new StringBuilder();
+        void Line(string s)=>text.Append(s).Append("\r\n");
+        Line("%");
+        Line(Comment("CADORYX "+documentName+" - "+setup.Name));
+        Line(Comment("GENERIC ISO POST, MM, 2.5 AXIS, TOOL TIP POSITIONS, G54 = SETUP FRAME"));
+        Line(Comment("CHECKED: TOOL AGAINST THE FINISHED PART; RAPIDS ABOVE THE STOCK TOP Z"+N(stockTop)));
+        Line(Comment("NOT VERIFIED: MACHINE LIMITS, FIXTURES, CLAMPS, TOOL HOLDERS, TOOL LENGTHS"));
+        Line(Comment("NOT VERIFIED: CUTTING DATA, THIS PROGRAM ON ANY REAL CONTROL OR MACHINE"));
+        foreach(var tool in steps.Select(s=>s.Tool).DistinctBy(t=>t.Id).OrderBy(t=>t.Number))
+            Line(Comment($"T{tool.Number} {tool.Name} D{N(tool.Diameter)}{(tool.Kind==CamToolKind.Drill?" DRILL TIP "+N(tool.TipAngleDegrees):" FLAT END MILL")}"));
+        Line("G90 G17 G21 G40 G49 G80 G94");
+        Line("G54");
+        CamTool? current=null;
+        foreach(var step in steps)
+        {
+            var moves=step.Path.Moves;var first=moves[0].From;
+            Line(Comment($"OPERATION {step.Operation.Name}"));
+            if(current!=step.Tool)
+            {
+                if(current is not null){Line("M5");Line("G49");}
+                Line($"T{step.Tool.Number} M6");
+                Line($"S{N(step.Tool.SpindleRpm)} M3");
+                // The length offset moves to the safe height before anything moves sideways.
+                Line($"G0 G43 H{step.Tool.Number} Z{N(first.Z)}");
+                current=step.Tool;
+            }
+            Line($"G0 Z{N(first.Z)}");
+            Line($"G0 X{N(first.X)} Y{N(first.Y)}");
+            var at=new Vector3d(Round(first.X),Round(first.Y),Round(first.Z));double feed=double.NaN;
+            foreach(var m in moves)
+                foreach(var piece in Pieces(m))Emit(piece);
+            void Emit(CamMove m)
+            {
+                var to=new Vector3d(Round(m.To.X),Round(m.To.Y),Round(m.To.Z));
+                // A move shorter than the resolution is absorbed by the next one; a rounded-away arc must not become a full circle.
+                if(to==at)return;
+                bool arc=m.Sweep!=0&&(to.X!=at.X||to.Y!=at.Y);
+                var words=new StringBuilder(m.Kind==CamMoveKind.Rapid?"G0":arc?m.Sweep>0?"G3":"G2":"G1");
+                if(arc||to.X!=at.X)words.Append(" X").Append(N(to.X));
+                if(arc||to.Y!=at.Y)words.Append(" Y").Append(N(to.Y));
+                if(to.Z!=at.Z)words.Append(" Z").Append(N(to.Z));
+                if(arc)words.Append(" I").Append(N(m.Center.X-at.X)).Append(" J").Append(N(m.Center.Y-at.Y));
+                if(m.Kind!=CamMoveKind.Rapid)
+                {
+                    double f=m.Kind==CamMoveKind.Plunge?step.Tool.PlungeFeed:step.Tool.Feed;
+                    if(f!=feed){words.Append(" F").Append(N(f));feed=f;}
+                }
+                Line(words.ToString());at=to;
+            }
+        }
+        Line("M5");
+        Line("G49");
+        Line("M30");
+        Line("%");
+        return text.ToString();
+    }
+    /// <summary>Arcs of more than half a turn are split, so that their end never coincides with their start.</summary>
+    public static IEnumerable<CamMove> Pieces(CamMove m)
+    {
+        if(Math.Abs(m.Sweep)<=Math.PI+1e-9){yield return m;yield break;}
+        var plan=m.Plan;int n=(int)Math.Ceiling(Math.Abs(m.Sweep)/Math.PI-1e-9);var from=m.From;
+        for(int i=1;i<=n;i++)
+        {
+            var p=plan.At((double)i/n);var to=i==n?m.To:new Vector3d(p.X,p.Y,m.From.Z+(m.To.Z-m.From.Z)*i/n);
+            yield return m with{From=from,To=to,Sweep=m.Sweep/n};from=to;
+        }
+    }
+}

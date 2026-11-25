@@ -40,6 +40,7 @@ public static partial class CadCommandLine
         Cadoryx.Cli verify-exchange MEASUREMENT.zip
         Cadoryx.Cli drawing-pdf INPUT.cadoryx --output DRAWING.pdf [--overwrite] [--memory]
         Cadoryx.Cli vault --help
+        Cadoryx.Cli cam-gcode INPUT.cadoryx --output PROGRAM.nc [--setup NAME] [--overwrite] [--memory]
         INPUT: .cadoryx, .step/.stp, .iges/.igs, .stl; OUTPUT: .cadoryx, .step/.stp, .iges/.igs, .stl.
         Disk assets are the default. --all includes document-hidden bodies on exchange export.
         Exact inspection is limited to 256 visible body instances; two instances include minimum distance.
@@ -52,6 +53,7 @@ public static partial class CadCommandLine
         if(args.Length>0 && args[0] is "material" or "material-contract")
             return await RunMaterialAsync(args,output,error,token);
         if(args is ["vault",..])return await RunVaultAsync(args,output,error,token);
+        if(args.Length>0 && args[0]=="cam-gcode")return await RunCamAsync(args,output,error,token);
         if(args is ["verify-exchange",var measurement])
         {
             try{var report=await ExchangeMeasurementService.VerifyAsync(measurement,token);await output.WriteLineAsync(JsonSerializer.Serialize(new{verified=true,report},Json));return 0;}
