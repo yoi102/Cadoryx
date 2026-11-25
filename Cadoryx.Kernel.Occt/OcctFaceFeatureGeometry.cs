@@ -62,14 +62,14 @@ public sealed partial class OcctGeometryKernel
         finally{foreach(var face in faces)face?.Dispose();}
     }
     /// <summary>The traced operation is the accepted one: one valid solid of the same volume and topology. Disposes it otherwise.</summary>
-    private static bool SameOffsetResult(LocalFeatureResult traced,Shape accepted,CancellationToken token)
+    private static bool SameOffsetResult(LocalFeatureResult traced,Shape accepted,CancellationToken token,bool compound=false)
     {
         bool same=false;
         try
         {
             if(!traced.Diagnostics.AlgorithmDone||!traced.Diagnostics.ShapeIsValid)return false;
             var shape=traced.RequireShape();
-            if(shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return false;
+            if(!compound&&shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return false;
             double a=AuthoringMeasure(shape,MassPropertyKind.Volume),b=AuthoringMeasure(accepted,MassPropertyKind.Volume);
             token.ThrowIfCancellationRequested();
             return same=Math.Abs(a-b)<=Math.Max(1e-6,b*1e-7)&&shape.GetTopologySummary().UniqueCounts.FaceCount==accepted.GetTopologySummary().UniqueCounts.FaceCount&&

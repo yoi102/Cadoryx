@@ -1,4 +1,8 @@
 using Cadoryx.NativeOcct;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.NativeOcct.Sketches;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
@@ -93,7 +97,35 @@ public sealed partial class OcctGeometryKernel
     /// </summary>
     private static Shape BuildRib(RibRecipe recipe,Shape source,CancellationToken token)
     {
-        using(source)
+        using(source)using(var rib=RibBody(recipe,source,token))return source.Fuse(rib);
+    }
+    /// <summary>A rib united with its body, the members of the body followed through the fuse; null when that cannot be proved.</summary>
+    private static GeometryResult? EvaluateRib(RibRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var rib=RibBody(recipe,shape,token);
+        using var map=TopologySnapshot.Create(shape);using var toolMap=TopologySnapshot.Create(rib);using var accepted=shape.Fuse(rib);
+        var built=BooleanHistoryModeling.Build(TopologyBooleanOperation.Fuse,[map,toolMap]);
+        return SameOffsetResult(built,accepted,token,true)?FinishTraced(recipe.Source,map,built,assets,token,[toolMap]):null;
+    }
+    /// <summary>Copies along a curve with the body they were copied from followed into the result: the first copy is the body itself.</summary>
+    private static GeometryResult? EvaluateCurvePattern(CurvePatternRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);var maps=new List<TopologySnapshot>();
+        try
+        {
+            var transforms=CurvePatternTransforms(recipe);
+            if((transforms[0].Translation).Length>1e-12||transforms[0].Rotation!=Quaterniond.Identity||transforms.Length is <2 or >256)return null;
+            maps.Add(TopologySnapshot.Create(shape));
+            foreach(var transform in transforms.Skip(1))
+            {token.ThrowIfCancellationRequested();using var native=OcctGeometryBridge.ToNative(transform);using var copy=shape.Transformed(native);maps.Add(TopologySnapshot.Create(copy));}
+            using var accepted=Create(recipe,assets,token);
+            var built=recipe.Fuse?BooleanHistoryModeling.Build(TopologyBooleanOperation.Fuse,maps):ShapeHistoryModeling.Compound(maps);
+            return SameOffsetResult(built,accepted,token,true)?FinishTraced(recipe.Source,maps[0],built,assets,token,maps.Skip(1).ToArray()):null;
+        }
+        finally{foreach(var map in maps)map.Dispose();}
+    }
+    private static Shape RibBody(RibRecipe recipe,Shape source,CancellationToken token)
+    {
         {
             var bounds=source.GetBoundingBox();
             double size=new Vector3d(bounds.Maximum.X-bounds.Minimum.X,bounds.Maximum.Y-bounds.Minimum.Y,bounds.Maximum.Z-bounds.Minimum.Z).Length;
@@ -142,12 +174,11 @@ public sealed partial class OcctGeometryKernel
                 solid.Dispose();
             }
             if(rib is null)throw new CadValidationException("The rib lines must run outside the body, with the body on the rib's side; flip the side or move the lines.");
-            using(rib)
             {
                 var ribBounds=rib.GetBoundingBox();
                 double extent=new Vector3d(ribBounds.Maximum.X-ribBounds.Minimum.X,ribBounds.Maximum.Y-ribBounds.Minimum.Y,ribBounds.Maximum.Z-ribBounds.Minimum.Z).Length;
-                if(extent>2*(size+lines))throw new CadValidationException("The body does not close the rib off on that side; flip the side or extend the lines to the body.");
-                return source.Fuse(rib);
+                if(extent>2*(size+lines)){rib.Dispose();throw new CadValidationException("The body does not close the rib off on that side; flip the side or extend the lines to the body.");}
+                return rib;
             }
         }
     }

@@ -102,6 +102,14 @@ public sealed partial class OcctGeometryKernel
         catch(InvalidOperationException){return null;}
         return SameOffsetResult(built,accepted,token)?FinishTraced(recipe.Source,map,built,assets,token):null;
     }
+    /// <summary>A thickened sheet whose faces are followed to where the native offset and the healing after it leave them; null when that cannot be proved.</summary>
+    private static GeometryResult? EvaluateThicken(ThickenRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var map=TopologySnapshot.Create(shape);
+        var built=MappedHistoryModeling.Build([map],inputs=>OcctWallEdits.ThickenMapped(inputs[0],recipe.Thickness));
+        using var accepted=Create(recipe,assets,token);
+        return SameOffsetResult(built,accepted,token)?FinishTraced(recipe.Source,map,built,assets,token):null;
+    }
     /// <summary>A split that leaves material, with the source followed through it; null for an empty side or an unproved history.</summary>
     private static GeometryResult? EvaluateSplit(SplitRecipe recipe,IAssetStore assets,CancellationToken token)
     {
@@ -263,21 +271,37 @@ internal static class OcctWallEdits
 
     public static Shape Thicken(Shape source,double thickness)
     {
-        using(source)
+        using(source)using(var mapped=ThickenMapped(source,thickness))return new Shape(mapped.Shape);
+    }
+    internal static MappedShape ThickenMapped(Shape source,double thickness)
+    {
+        var offset=new global::OCCT.BRepOffset_MakeOffset();var fix=default(global::OCCT.Handle_ShapeFix_Shape);
+        try
         {
             // Join-based thickening (sharp edges meet by intersection), then OCCT shape healing.
-            using var offset=new global::OCCT.BRepOffset_MakeOffset();
             offset.Initialize(source,thickness,1e-7,global::OCCT.BRepOffset_Mode.BRepOffset_Skin,false,false,global::OCCT.GeomAbs_JoinType.GeomAbs_Intersection,true,false);
             using(var progress=new global::OCCT.Message_ProgressRange())offset.MakeOffsetShape(progress);
             if(!offset.IsDone())throw new CadValidationException($"The surface cannot be thickened by {thickness:0.###} mm (OCCT offset error {offset.Error()}).");
             using var raw=offset.Shape();
             // Thickening leaves tolerance and orientation defects that OCCT's own shape healing repairs.
-            using var fix=global::OCCT.Handle_ShapeFix_Shape.Create(raw);
+            fix=global::OCCT.Handle_ShapeFix_Shape.Create(raw);
             fix.SetPrecision(1e-7);fix.SetMaxTolerance(1e-4);
             using(var progress=new global::OCCT.Message_ProgressRange())fix.Perform(progress);
             var healed=fix.Shape();
             if(!NativeBrep.IsValid(healed)){healed.Dispose();throw new CadValidationException($"Thickening by {thickness:0.###} mm gives a self-intersecting solid here; try a smaller thickness or the other side.");}
-            return healed;
+            var context=fix.Context();
+            IReadOnlyList<Shape> Follow(global::OCCT.NCollection_List_TopoDS_Shape list)
+            {
+                using(list)
+                {
+                    var result=new List<Shape>();
+                    for(int i=1;i<=list.Size();i++){using var member=list.Value(i);result.Add(context.Apply(member));}
+                    return result;
+                }
+            }
+            // The sheet itself stays one side of the solid: a face the offset does not report is its own image, unless healing replaced it.
+            return new MappedShape(healed,s=>{var changed=Follow(offset.Modified(s));return changed.Count>0?changed:[context.Apply(s)];},s=>Follow(offset.Generated(s))).Owns(context,fix,offset);
         }
+        catch{fix?.Dispose();offset.Dispose();throw;}
     }
 }

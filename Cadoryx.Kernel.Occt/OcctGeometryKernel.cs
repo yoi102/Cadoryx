@@ -85,6 +85,9 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             if(recipe is TransformRecipe move&&EvaluateMove(move,assets,cancellationToken) is {} moved)return moved;
             if(recipe is ThinWallRecipe thinWall&&EvaluateThinWall(thinWall,assets,cancellationToken) is {} thinned)return thinned;
             if(recipe is SideDraftRecipe sideDraft&&EvaluateSideDraft(sideDraft,assets,cancellationToken) is {} drafted)return drafted;
+            if(recipe is RibRecipe rib&&EvaluateRib(rib,assets,cancellationToken) is {} ribbed)return ribbed;
+            if(recipe is CurvePatternRecipe curvePattern&&EvaluateCurvePattern(curvePattern,assets,cancellationToken) is {} patterned)return patterned;
+            if(recipe is ThickenRecipe thicken&&EvaluateThicken(thicken,assets,cancellationToken) is {} thickened)return thickened;
             if(recipe is SplitRecipe split&&EvaluateSplit(split,assets,cancellationToken) is {} cut)return cut;
             if(recipe is FaceOffsetRecipe faceOffset)return EvaluateFaceOffset(faceOffset,assets,cancellationToken);
             if(recipe is ExtrudeRecipe {Options:not null} extrusion)return EvaluateExtrusion(extrusion,assets,cancellationToken);

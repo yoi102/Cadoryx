@@ -54,13 +54,16 @@ public sealed record TopologyHistory(GeometryRevisionId SourceRevision,AssetId S
     /// <summary>The single-source operations whose history came later; files that carry it declare a capability.</summary>
     public static bool IsExtended(GeometryRecipe recipe)=>recipe is ExtrudeRecipe {Options.Source:not null} or ShellRecipe or SolidOffsetRecipe or FaceOffsetRecipe or ScaleRecipe or SplitRecipe or
         TransformRecipe or ThinWallRecipe or SideDraftRecipe;
+    /// <summary>The operations whose history came last, also with several source bodies; files that carry it declare their own capability.</summary>
+    public static bool IsSurfaceOrPath(GeometryRecipe recipe)=>recipe is RibRecipe or CurvePatternRecipe or ThickenRecipe or SurfaceEditRecipe;
     /// <summary>History belongs to a feature only with its source: a copy or the body of no feature has none to follow.</summary>
     public static TopologyHistory? For(TopologyHistory? history,ImmutableArray<FeatureId> inputs)=>history is not null&&inputs.Length==history.ArgumentCount?history:null;
     public void ValidateFor(FeatureDefinition feature)
     {
         Validate();
-        if(feature.Recipe is not (LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or BooleanRecipe or DraftRecipe or HoleRecipe or HolePatternRecipe {Layout.IncludeSource:true} or RepetitionRecipe)&&!IsExtended(feature.Recipe)||
+        if(feature.Recipe is not (LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or BooleanRecipe or DraftRecipe or HoleRecipe or HolePatternRecipe {Layout.IncludeSource:true} or RepetitionRecipe)&&!IsExtended(feature.Recipe)&&!IsSurfaceOrPath(feature.Recipe)||
             IsExtended(feature.Recipe)&&SchemaVersion!=1||
+            IsSurfaceOrPath(feature.Recipe)&&SchemaVersion!=(feature.Recipe.AssetInputs.Count()==1?1:2)||
             feature.Recipe is DefeatureRecipe&&SchemaVersion!=1||
             feature.Recipe is BooleanRecipe&&SchemaVersion!=2||
             (feature.Recipe is HoleRecipe {Head:not HoleHead.Plain} or HolePatternRecipe)&&SchemaVersion!=3||

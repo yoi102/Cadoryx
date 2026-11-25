@@ -27,6 +27,14 @@ public sealed partial class OcctGeometryKernel
                 sources.Add(TopologySnapshot.Create(shape));
             }
             using var operation=BooleanHistoryModeling.Build((TopologyBooleanOperation)recipe.Operation,sources);
+            return FinishOrdered(recipe.Inputs,sources,operation,BooleanHistoryAdapterVersion,assets,token);
+        }
+        finally{foreach(var source in sources)source?.Dispose();}
+    }
+    /// <summary>The stored result of an operation on several bodies with the history of every one of them, or without when it cannot be verified.</summary>
+    private GeometryResult FinishOrdered(ImmutableArray<GeometryAssetRef> inputs,IReadOnlyList<TopologySnapshot> sources,LocalFeatureResult operation,string adapter,
+        IAssetStore assets,CancellationToken token,params ImmutableArray<CadDiagnostic> diagnostics)
+    {
             token.ThrowIfCancellationRequested();
             using var stored=OcctGeometryBridge.StoreShape(operation.RequireShape(),assets);
             using var reopened=OcctGeometryBridge.ReadShape(stored.Geometry,assets);
@@ -35,7 +43,7 @@ public sealed partial class OcctGeometryKernel
             GeometryResult WithoutHistory(string reason)
             {
                 token.ThrowIfCancellationRequested();
-                return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED",reason)]);
+                return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),diagnostics.Add(new("HISTORY.UNSUPPORTED",reason)));
             }
             if(!VerifyHistoryRoundtrip(live,result,token))
                 return WithoutHistory("Boolean BRep roundtrip could not preserve verified topology locators.");
@@ -72,18 +80,16 @@ public sealed partial class OcctGeometryKernel
                     if(!entries.Any(e=>e.SourceArgument==argument&&e.SourceIndex==t.Selection.Index))
                         throw new CadValidationException("Native Boolean history omitted a source topology slot.");
             if(entries.Count>100000)return WithoutHistory("Boolean history exceeds the document evidence budget.");
-            var first=recipe.Inputs[0];
+            var first=inputs[0];
             var history=new TopologyHistory(first.Revision,first.AssetId,stored.Geometry.Revision,stored.Geometry.AssetId,
-                BooleanHistoryAdapterVersion,sources[0].Fingerprint,result.Fingerprint,sources[0].Topology.Count,result.Topology.Count,
-                entries.Distinct().ToImmutableArray(),2)
+                adapter,sources[0].Fingerprint,result.Fingerprint,sources[0].Topology.Count,result.Topology.Count,
+                entries.Distinct().ToImmutableArray(),inputs.Length==1?1:2)
             {
-                AdditionalSources=recipe.Inputs.Skip(1).Select((input,i)=>new TopologyHistorySource(input.Revision,input.AssetId,
+                AdditionalSources=inputs.Skip(1).Select((input,i)=>new TopologyHistorySource(input.Revision,input.AssetId,
                     sources[i+1].Fingerprint,sources[i+1].Topology.Count)).ToImmutableArray()
             };
             history.Validate();token.ThrowIfCancellationRequested();
-            return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets)){TopologyHistory=history};
-        }
-        finally{foreach(var source in sources)source?.Dispose();}
+            return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),diagnostics){TopologyHistory=history};
     }
 
     private static bool VerifyHistoryRoundtrip(TopologySnapshot live,TopologySnapshot stored,CancellationToken token)

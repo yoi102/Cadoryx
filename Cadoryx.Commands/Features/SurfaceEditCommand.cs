@@ -44,7 +44,8 @@ public sealed class SurfaceEditCommand(SurfaceEditOperation operation,IEnumerabl
             var first=bodies[0];var part=(PartDefinition)doc.Definitions[first.PartId];var output=BodyId.New();var id=FeatureId.New();
             var body=first with{Id=output,Name=name,Producer=id,Geometry=result.Geometry,Appearance=first.Appearance with{PreserveSourceStyles=false}};
             var feature=new FeatureDefinition(id,part.Id,name,recipe,[..producers],output,result.Geometry,
-                OutputMetadata:BodyOutputMetadata.FromBody(body)){GuidedModelingReport=result.GuidedModelingReport};
+                OutputMetadata:BodyOutputMetadata.FromBody(body)){GuidedModelingReport=result.GuidedModelingReport,
+                TopologyHistory=Cadoryx.Db.History.TopologyHistory.For(result.TopologyHistory,[..producers])};
             var features=doc.Features;
             foreach(var input in bodies)features=features.SetItem(input.Producer!.Value,features[input.Producer.Value] with{OutputMetadata=BodyOutputMetadata.FromBody(input)});
             var removed=consumed.Select(b=>b.Id).ToArray();

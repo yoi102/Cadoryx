@@ -5,6 +5,7 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
+using Cadoryx.NativeOcct.Features;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Surfaces;
 using Cadoryx.NativeOcct.Topology;
@@ -22,6 +23,7 @@ public sealed partial class OcctGeometryKernel
         {
             foreach(var input in recipe.Inputs){token.ThrowIfCancellationRequested();inputs.Add(OcctGeometryBridge.ReadShape(input,assets));}
             var diagnostics=new List<CadDiagnostic>();
+            if(SurfaceEditWithHistory(recipe,inputs,assets,token) is {} traced)return traced;
             using var result=recipe.Operation switch
             {
                 SurfaceEditOperation.Sew=>Sew(inputs,recipe.Value,recipe.Option==1,diagnostics,token),
@@ -49,11 +51,52 @@ public sealed partial class OcctGeometryKernel
         finally{foreach(var shape in inputs)shape?.Dispose();}
     }
 
+    /// <summary>
+    /// Sewing, trimming by a solid, healing and analysis with the members of every input followed as the native algorithm reports them. Null for the
+    /// other operations, and when the history cannot be read; the operation is then done again without it, so its own messages stay the same.
+    /// </summary>
+    private GeometryResult? SurfaceEditWithHistory(SurfaceEditRecipe recipe,IReadOnlyList<Shape> inputs,IAssetStore assets,CancellationToken token)
+    {
+        bool trim=recipe.Operation==SurfaceEditOperation.Trim&&Count(inputs[1],global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0;
+        if(!trim&&recipe.Operation is not (SurfaceEditOperation.Sew or SurfaceEditOperation.Repair or SurfaceEditOperation.Analyze))return null;
+        var diagnostics=new List<CadDiagnostic>();var maps=new List<TopologySnapshot>();
+        try
+        {
+            foreach(var input in inputs)maps.Add(TopologySnapshot.Create(input));
+            if(trim)
+            {
+                using var accepted=Trim(inputs[0],inputs[1],(SurfaceTrimKeep)recipe.Option,diagnostics,token);
+                using var cut=BooleanHistoryModeling.Build(recipe.Option==(int)SurfaceTrimKeep.Inside?TopologyBooleanOperation.Common:TopologyBooleanOperation.Cut,maps);
+                if(!cut.Diagnostics.AlgorithmDone||!cut.Diagnostics.ShapeIsValid||!cut.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution)||
+                   Math.Abs(FaceArea(cut.RequireShape())-FaceArea(accepted))>Math.Max(1e-9,FaceArea(accepted)*1e-9))return null;
+                return FinishOrdered(recipe.Inputs,maps,cut,HistoryAdapterVersion,assets,token,[..diagnostics]);
+            }
+            using var built=MappedHistoryModeling.Build(maps,copies=>recipe.Operation switch
+            {
+                SurfaceEditOperation.Sew=>SewMapped(copies,recipe.Value,recipe.Option==1,diagnostics,token),
+                SurfaceEditOperation.Repair=>RepairMapped(copies[0],recipe.Value,diagnostics,token),
+                _=>new(AnalyzeContinuity(copies[0],diagnostics,token),_=>[])
+            });
+            if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution))return null;
+            var result=FinishOrdered(recipe.Inputs,maps,built,HistoryAdapterVersion,assets,token,[..diagnostics]);
+            if(result.TopologyHistory is not null&&result.Geometry.Kind is not (BodyKind.Empty or BodyKind.Wire))return result;
+            result.Dispose();return null;
+        }
+        finally{foreach(var map in maps)map.Dispose();}
+    }
+
     private static int Count(Shape shape,global::OCCT.TopAbs_ShapeEnum kind)=>NativeBrep.CountUnique(shape,kind);
 
     private static Shape Sew(IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {using var mapped=SewMapped(inputs,tolerance,makeSolid,diagnostics,token);return new Shape(mapped.Shape);}
+    private static MappedShape SewMapped(IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
-        using var sewing=global::OCCT.Handle_BRepBuilderAPI_Sewing.Create(tolerance);
+        var sewing=global::OCCT.Handle_BRepBuilderAPI_Sewing.Create(tolerance);
+        try{return new MappedShape(Sewn(sewing,inputs,tolerance,makeSolid,diagnostics,token),s=>sewing.IsModified(s)?[sewing.Modified(s)]:sewing.IsModifiedSubShape(s)?[sewing.ModifiedSubShape(s)]:[]).Owns(sewing);}
+        catch{sewing.Dispose();throw;}
+    }
+    private static Shape Sewn(global::OCCT.Handle_BRepBuilderAPI_Sewing sewing,IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
         int faces=0;
         foreach(var input in inputs)
         {
@@ -378,11 +421,18 @@ public sealed partial class OcctGeometryKernel
     }
 
     private static Shape Repair(Shape source,double precision,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {using var mapped=RepairMapped(source,precision,diagnostics,token);return new Shape(mapped.Shape);}
+    private static MappedShape RepairMapped(Shape source,double precision,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
+        var fixer=global::OCCT.Handle_ShapeFix_Shape.Create(source);
+        try{var healed=Repaired(fixer,source,precision,diagnostics,token);var context=fixer.Context();return new MappedShape(healed,s=>[context.Apply(s)]).Owns(context,fixer);}
+        catch{fixer.Dispose();throw;}
+    }
+    private static Shape Repaired(global::OCCT.Handle_ShapeFix_Shape fixer,Shape source,double precision,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
         static (int Faces,int Edges,bool Valid) Census(Shape shape)=>(Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE),
             Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE),NativeBrep.IsValid(shape));
         var before=Census(source);
-        using var fixer=global::OCCT.Handle_ShapeFix_Shape.Create(source);
         fixer.SetPrecision(precision);fixer.SetMaxTolerance(Math.Max(precision,precision*10));
         token.ThrowIfCancellationRequested();
         bool changed;
