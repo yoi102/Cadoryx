@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Cadoryx.Db;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
@@ -17,27 +18,37 @@ public static class MechanismSectionStorage
         if(snapshot.Mechanisms.IsEmpty)throw new InvalidDataException("Mechanism partition requires joints or relations.");
         snapshot.Mechanisms.ValidateStructure(snapshot.Id);
         var book=snapshot.Mechanisms;
-        var data=new MechanismData(book.Joints.Select(j=>new JointData(j.Id,j.Name,j.Kind,j.Path.Slots.Select(s=>s.Value).ToArray(),j.Origin,j.Axis,j.Min,j.Max)).ToArray(),
-            book.Relations.Select(r=>new RelationData(r.Id,r.Name,r.Kind,r.Driver,r.Follower,r.Ratio,r.Cam.ToArray())).ToArray());
+        var data=new MechanismData(book.Joints.Select(j=>new JointData(j.Id,j.Name,j.Kind,j.Path.Slots.Select(s=>s.Value).ToArray(),j.Origin,j.Axis,j.Min,j.Max,
+                j.Base?.Slots.Select(s=>s.Value).ToArray(),j.Passive,j.Pitch,j.Direction,j.More.IsEmpty?null:j.More.Select(c=>new CoordinateData(c.Id,c.Min,c.Max,c.Passive)).ToArray())).ToArray(),
+            book.Relations.Select(r=>new RelationData(r.Id,r.Name,r.Kind,r.Driver,r.Follower,r.Ratio,r.Cam.ToArray())).ToArray(),
+            book.Loops.IsEmpty?null:book.Loops.Select(l=>new LoopData(l.Id,l.Name,l.Kind,l.First.Slots.Select(s=>s.Value).ToArray(),l.Second?.Slots.Select(s=>s.Value).ToArray(),l.Origin,l.Axis)).ToArray());
         return JsonSerializer.SerializeToUtf8Bytes(data,CadJson.Options);
     }
     public static MechanismBook Read(ReadOnlyMemory<byte> bytes,string encoding,int version,DocumentId document)
     {
         if(version!=1||encoding!="json")throw new NotSupportedException("Unsupported mechanism partition.");
         var data=JsonSerializer.Deserialize<MechanismData>(bytes.Span,CadJson.Options);
-        if(data?.Joints is null||data.Relations is null||data.Joints.Any(j=>j?.Slots is null)||data.Relations.Any(r=>r?.Cam is null))
+        if(data?.Joints is null||data.Relations is null||data.Joints.Any(j=>j?.Slots is null)||data.Relations.Any(r=>r?.Cam is null)||
+            data.Joints.Any(j=>j.More is {} more&&(more.Length==0||more.Any(c=>c is null)))||data.Loops is {Length:0}||data.Loops?.Any(l=>l?.First is null)==true)
             throw new InvalidDataException("Malformed mechanism partition.");
-        var book=new MechanismBook(data.Joints.Select(j=>new MechanismJoint(j.Id,j.Name,j.Kind,
-                new OccurrencePath(document,j.Slots.Select(s=>new ComponentSlotId(s)).ToImmutableArray()),j.Origin,j.Axis,j.Min,j.Max)).ToImmutableArray(),
-            data.Relations.Select(r=>new MechanismRelation(r.Id,r.Name,r.Kind,r.Driver,r.Follower,r.Ratio,[..r.Cam])).ToImmutableArray());
+        OccurrencePath Path(Guid[] slots)=>new(document,slots.Select(s=>new ComponentSlotId(s)).ToImmutableArray());
+        var book=new MechanismBook(data.Joints.Select(j=>new MechanismJoint(j.Id,j.Name,j.Kind,Path(j.Slots),j.Origin,j.Axis,j.Min,j.Max)
+            {Base=j.Base is {} carrier?Path(carrier):null,Passive=j.Passive,Pitch=j.Pitch,Direction=j.Direction,More=[..(j.More??[]).Select(c=>new MechanismCoordinate(c.Id,c.Min,c.Max,c.Passive))]}).ToImmutableArray(),
+            data.Relations.Select(r=>new MechanismRelation(r.Id,r.Name,r.Kind,r.Driver,r.Follower,r.Ratio,[..r.Cam])).ToImmutableArray())
+            {Loops=[..(data.Loops??[]).Select(l=>new MechanismLoop(l.Id,l.Name,l.Kind,Path(l.First),l.Second is {} second?Path(second):null,l.Origin,l.Axis))]};
         if(book.IsEmpty)throw new InvalidDataException("Empty mechanism partition.");
         book.ValidateStructure(document);return book;
     }
 }
 
-internal sealed record JointData(Guid Id,string Name,MechanismJointKind Kind,Guid[] Slots,Vector3d Origin,Vector3d Axis,double Min,double Max);
+internal sealed record JointData(Guid Id,string Name,MechanismJointKind Kind,Guid[] Slots,Vector3d Origin,Vector3d Axis,double Min,double Max,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] Guid[]? Base=null,[property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] bool Passive=false,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] double Pitch=0,[property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] Vector3d? Direction=null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] CoordinateData[]? More=null);
+internal sealed record CoordinateData(Guid Id,double Min,double Max,bool Passive);
+internal sealed record LoopData(Guid Id,string Name,MechanismLoopKind Kind,Guid[] First,Guid[]? Second,Vector3d Origin,Vector3d Axis);
 internal sealed record RelationData(Guid Id,string Name,MechanismRelationKind Kind,Guid Driver,Guid Follower,double Ratio,CamPoint[] Cam);
-internal sealed record MechanismData(JointData[] Joints,RelationData[] Relations);
+internal sealed record MechanismData(JointData[] Joints,RelationData[] Relations,[property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] LoopData[]? Loops=null);
 
 /// <summary>Reader capability for primitives, surface edits, sheet metal and up-to-next/vertex extrusion terms.</summary>
 public static class ExtendedModelingCapability
@@ -85,6 +96,10 @@ public static class ExtendedModelingCapability
     public const string GuidedOptionsVersion="0.7.16";
     public static bool UsesGuidedOptions(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is SweepRecipe {Options:{IsDefault:false}} or LoftRecipe {Options:{IsDefault:false}} or
         ShellRecipe {SharpCorners:true} or ShellRecipe {FaceThicknesses.IsEmpty:false} or SolidOffsetRecipe {SharpCorners:true} or SolidOffsetRecipe {Hollow:true});
+    /// <summary>Capability declared for cylindrical, screw, planar and ball joints, carried joints, belts and closed loops.</summary>
+    public const string MechanismJoints="cadoryx.mechanism-joints.1";
+    public const string MechanismJointsVersion="0.7.18";
+    public static bool UsesMechanismJoints(DocumentSnapshot snapshot)=>snapshot.Mechanisms.IsExtended;
     /// <summary>Capability declared when an extrusion, shell, offset, scale or split carries topology history (older readers know none for them).</summary>
     public const string ExtendedHistory="cadoryx.extended-topology-history.1";
     public const string ExtendedHistoryVersion="0.7.17";
@@ -120,6 +135,7 @@ public static class ExtendedModelingCapability
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
         Check(PointContacts,UsesPointContacts(snapshot),true);
+        Check(MechanismJoints,UsesMechanismJoints(snapshot),true);
         Check(ExtendedHistory,UsesExtendedHistory(snapshot),true);
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);
         Check(SketchRelations,UsesSketchRelations(snapshot),true);

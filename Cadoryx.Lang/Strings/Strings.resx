@@ -4183,4 +4183,52 @@
   <data name="ReplayBranchHere" xml:space="preserve">
     <value>Replay a branch after this</value>
   </data>
+  <data name="MechanismCarrier" xml:space="preserve">
+    <value>Carried by</value>
+  </data>
+  <data name="MechanismPitch" xml:space="preserve">
+    <value>Pitch</value>
+  </data>
+  <data name="MechanismCoordinates" xml:space="preserve">
+    <value>Degrees of freedom of the selected joint (degrees, mm)</value>
+  </data>
+  <data name="MechanismPassive" xml:space="preserve">
+    <value>Solved by loops</value>
+  </data>
+  <data name="MechanismLoops" xml:space="preserve">
+    <value>Closed loops</value>
+  </data>
+  <data name="MechanismLoopFirst" xml:space="preserve">
+    <value>First</value>
+  </data>
+  <data name="MechanismLoopSecond" xml:space="preserve">
+    <value>Second</value>
+  </data>
+  <data name="MechanismAddLoop" xml:space="preserve">
+    <value>Add loop</value>
+  </data>
+  <data name="MechanismLoopName" xml:space="preserve">
+    <value>Loop</value>
+  </data>
+  <data name="MechanismCylindrical" xml:space="preserve">
+    <value>Cylindrical</value>
+  </data>
+  <data name="MechanismScrew" xml:space="preserve">
+    <value>Screw</value>
+  </data>
+  <data name="MechanismPlanar" xml:space="preserve">
+    <value>Planar</value>
+  </data>
+  <data name="MechanismBall" xml:space="preserve">
+    <value>Ball</value>
+  </data>
+  <data name="MechanismBelt" xml:space="preserve">
+    <value>Belt</value>
+  </data>
+  <data name="MechanismAssembly" xml:space="preserve">
+    <value>(assembly)</value>
+  </data>
+  <data name="MechanismDirectionAlongAxis" xml:space="preserve">
+    <value>The reference direction must not lie along the axis.</value>
+  </data>
 </root>

@@ -4161,4 +4161,52 @@
   <data name="ReplayBranchHere" xml:space="preserve">
     <value>この後に分岐を再実行</value>
   </data>
+  <data name="MechanismCarrier" xml:space="preserve">
+    <value>支持部品</value>
+  </data>
+  <data name="MechanismPitch" xml:space="preserve">
+    <value>ピッチ</value>
+  </data>
+  <data name="MechanismCoordinates" xml:space="preserve">
+    <value>選択した継手の自由度（度、mm）</value>
+  </data>
+  <data name="MechanismPassive" xml:space="preserve">
+    <value>閉ループで求解</value>
+  </data>
+  <data name="MechanismLoops" xml:space="preserve">
+    <value>閉ループ</value>
+  </data>
+  <data name="MechanismLoopFirst" xml:space="preserve">
+    <value>第1部品</value>
+  </data>
+  <data name="MechanismLoopSecond" xml:space="preserve">
+    <value>第2部品</value>
+  </data>
+  <data name="MechanismAddLoop" xml:space="preserve">
+    <value>閉ループを追加</value>
+  </data>
+  <data name="MechanismLoopName" xml:space="preserve">
+    <value>閉ループ</value>
+  </data>
+  <data name="MechanismCylindrical" xml:space="preserve">
+    <value>円筒</value>
+  </data>
+  <data name="MechanismScrew" xml:space="preserve">
+    <value>ねじ</value>
+  </data>
+  <data name="MechanismPlanar" xml:space="preserve">
+    <value>平面</value>
+  </data>
+  <data name="MechanismBall" xml:space="preserve">
+    <value>球面</value>
+  </data>
+  <data name="MechanismBelt" xml:space="preserve">
+    <value>ベルト</value>
+  </data>
+  <data name="MechanismAssembly" xml:space="preserve">
+    <value>（アセンブリ）</value>
+  </data>
+  <data name="MechanismDirectionAlongAxis" xml:space="preserve">
+    <value>参照方向は軸に沿うことができません。</value>
+  </data>
 </root>

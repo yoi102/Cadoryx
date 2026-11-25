@@ -4054,6 +4054,14 @@ namespace Cadoryx.Lang.Strings {
         public static string GuidedSpacing => ResourceManager.GetString("GuidedSpacing", resourceCulture);
         public static string GuidedStartPoint => ResourceManager.GetString("GuidedStartPoint", resourceCulture);
         public static string GuidedEndPoint => ResourceManager.GetString("GuidedEndPoint", resourceCulture);
+        public static string MechanismCarrier => ResourceManager.GetString("MechanismCarrier", resourceCulture);
+        public static string MechanismPitch => ResourceManager.GetString("MechanismPitch", resourceCulture);
+        public static string MechanismCoordinates => ResourceManager.GetString("MechanismCoordinates", resourceCulture);
+        public static string MechanismPassive => ResourceManager.GetString("MechanismPassive", resourceCulture);
+        public static string MechanismLoops => ResourceManager.GetString("MechanismLoops", resourceCulture);
+        public static string MechanismLoopFirst => ResourceManager.GetString("MechanismLoopFirst", resourceCulture);
+        public static string MechanismLoopSecond => ResourceManager.GetString("MechanismLoopSecond", resourceCulture);
+        public static string MechanismAddLoop => ResourceManager.GetString("MechanismAddLoop", resourceCulture);
         public static string MidpointHint => ResourceManager.GetString("MidpointHint", resourceCulture);
         public static string MidpointRelation => ResourceManager.GetString("MidpointRelation", resourceCulture);
         public static string OffsetLoop => ResourceManager.GetString("OffsetLoop", resourceCulture);

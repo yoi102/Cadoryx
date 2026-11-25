@@ -4161,4 +4161,52 @@
   <data name="ReplayBranchHere" xml:space="preserve">
     <value>把分支重放到此特征之后</value>
   </data>
+  <data name="MechanismCarrier" xml:space="preserve">
+    <value>承载实例</value>
+  </data>
+  <data name="MechanismPitch" xml:space="preserve">
+    <value>螺距</value>
+  </data>
+  <data name="MechanismCoordinates" xml:space="preserve">
+    <value>所选运动副的自由度（度、毫米）</value>
+  </data>
+  <data name="MechanismPassive" xml:space="preserve">
+    <value>由闭环求解</value>
+  </data>
+  <data name="MechanismLoops" xml:space="preserve">
+    <value>闭环</value>
+  </data>
+  <data name="MechanismLoopFirst" xml:space="preserve">
+    <value>第一实例</value>
+  </data>
+  <data name="MechanismLoopSecond" xml:space="preserve">
+    <value>第二实例</value>
+  </data>
+  <data name="MechanismAddLoop" xml:space="preserve">
+    <value>添加闭环</value>
+  </data>
+  <data name="MechanismLoopName" xml:space="preserve">
+    <value>闭环</value>
+  </data>
+  <data name="MechanismCylindrical" xml:space="preserve">
+    <value>圆柱副</value>
+  </data>
+  <data name="MechanismScrew" xml:space="preserve">
+    <value>螺旋副</value>
+  </data>
+  <data name="MechanismPlanar" xml:space="preserve">
+    <value>平面副</value>
+  </data>
+  <data name="MechanismBall" xml:space="preserve">
+    <value>球副</value>
+  </data>
+  <data name="MechanismBelt" xml:space="preserve">
+    <value>皮带</value>
+  </data>
+  <data name="MechanismAssembly" xml:space="preserve">
+    <value>（装配体）</value>
+  </data>
+  <data name="MechanismDirectionAlongAxis" xml:space="preserve">
+    <value>参考方向不能沿轴线。</value>
+  </data>
 </root>

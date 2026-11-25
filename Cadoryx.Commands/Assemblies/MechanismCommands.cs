@@ -27,13 +27,7 @@ public sealed class ApplyMechanismPoseCommand(IReadOnlyDictionary<Guid,double> d
         var values=book.Solve(driverValues);
         doc=book.Posed(doc,values,token);
         // Joint axes are stored in assembly space at the home pose; after applying, the pose becomes the new home.
-        var rebased=book with{Joints=book.Joints.Select(j=>
-        {
-            var motion=book.Motions(values,[j.Path]).GetValueOrDefault(j.Path,RigidTransform3d.Identity)*j.Motion(values[j.Id]).Inverse();
-            double v=values[j.Id];
-            return j with{Origin=motion.Apply(j.Origin),Axis=motion.Rotation.Rotate(j.Axis),Min=j.Min-v,Max=j.Max-v};
-        }).ToImmutableArray()};
-        var next=doc with{Mechanisms=rebased};next.Validate();
+        var next=doc with{Mechanisms=book.Rebased(values)};next.Validate();
         return Task.FromResult(new PreparedDocumentEdit(next.WithNewState()));
     }
 }

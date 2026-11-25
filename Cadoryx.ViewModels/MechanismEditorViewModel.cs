@@ -17,33 +17,92 @@ namespace Cadoryx.ViewModels;
 public interface IMechanismEditorHost {Task ShowAsync(MechanismEditorViewModel editor);}
 public sealed record MechanismOccurrenceChoice(OccurrencePath Path,string Label);
 
+public sealed partial class MechanismCoordinateViewModel(MechanismJointViewModel joint,Guid id,bool rotary):ObservableObject
+{
+    public MechanismJointViewModel Joint=>joint;
+    public Guid Id=>id;
+    public bool IsRotary=>rotary;
+    /// <summary>Degrees for angles and millimetres for travels.</summary>
+    [ObservableProperty] private double min=rotary?-360:-100,max=rotary?360:100;
+    [ObservableProperty] private bool passive;
+    public double Scale=>rotary?Math.PI/180:1;
+    public string Label=>joint.Coordinates.Count>1?$"{joint.Name} [{joint.Coordinates.IndexOf(this)+1}]":joint.Label;
+    public MechanismCoordinate Value=>new(id,Min*Scale,Max*Scale,Passive);
+    internal void Renamed()=>OnPropertyChanged(nameof(Label));
+}
+
 public sealed partial class MechanismJointViewModel:ObservableObject
 {
     public Guid Id {get;init;}=Guid.NewGuid();
     public required OccurrencePath Path {get;init;}
     [ObservableProperty] private string name="Joint";
     [ObservableProperty] private MechanismJointKind kind;
-    [ObservableProperty] private double originX,originY,originZ,axisX,axisY,axisZ=1;
-    /// <summary>Degrees for revolute joints and millimetres for sliders.</summary>
-    [ObservableProperty] private double min=-360,max=360;
+    /// <summary>The instance the joint is carried by; none for the assembly itself.</summary>
+    [ObservableProperty] private MechanismOccurrenceChoice? carrier;
+    [ObservableProperty] private double originX,originY,originZ,axisX,axisY,axisZ=1,directionX=1,directionY,directionZ,pitch=1;
+    public ObservableCollection<MechanismCoordinateViewModel> Coordinates {get;}=[];
+    public MechanismJointViewModel()=>MatchCoordinates();
     public string Label=>$"{Name} ({Kind})";
-    partial void OnNameChanged(string value)=>OnPropertyChanged(nameof(Label));
-    partial void OnKindChanged(MechanismJointKind value)=>OnPropertyChanged(nameof(Label));
-    private double Scale=>Kind==MechanismJointKind.Revolute?Math.PI/180:1;
+    public bool IsScrew=>Kind==MechanismJointKind.Screw;
+    public bool HasDirection=>Kind is MechanismJointKind.Planar or MechanismJointKind.Ball;
+    public event EventHandler? CoordinatesChanged;
+    partial void OnNameChanged(string value)=>Relabel();
+    partial void OnKindChanged(MechanismJointKind value){MatchCoordinates();OnPropertyChanged(nameof(IsScrew));OnPropertyChanged(nameof(HasDirection));Relabel();}
+    private void Relabel(){OnPropertyChanged(nameof(Label));foreach(var c in Coordinates)c.Renamed();}
+    private void MatchCoordinates()
+    {
+        var rotary=MechanismJoint.Rotary(Kind);bool changed=false;
+        for(int i=0;i<rotary.Length;i++)
+            if(i>=Coordinates.Count){Coordinates.Add(new(this,i==0?Id:Guid.NewGuid(),rotary[i]));changed=true;}
+            else if(Coordinates[i].IsRotary!=rotary[i]||i==0&&Coordinates[0].Id!=Id){Coordinates[i]=new(this,i==0?Id:Guid.NewGuid(),rotary[i]);changed=true;}
+        while(Coordinates.Count>rotary.Length){Coordinates.RemoveAt(Coordinates.Count-1);changed=true;}
+        if(changed)CoordinatesChanged?.Invoke(this,EventArgs.Empty);
+    }
     public MechanismJoint Value
+    {
+        get
+        {
+            var axis=new Vector3d(AxisX,AxisY,AxisZ);var direction=new Vector3d(DirectionX,DirectionY,DirectionZ);
+            if(axis.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismAxisZero")??"A joint axis cannot be zero.");
+            axis=axis.Normalized();direction-=axis*direction.Dot(axis);
+            if(HasDirection&&direction.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismDirectionAlongAxis")??"The reference direction must not lie along the axis.");
+            MatchCoordinates();var first=Coordinates[0].Value;
+            return new(Id,Name.Trim(),Kind,Path,new(OriginX,OriginY,OriginZ),axis,first.Min,first.Max)
+            {
+                Base=Carrier is {Path:not null} c0?c0.Path:null,Passive=first.Passive,Pitch=IsScrew?Pitch:0,Direction=HasDirection?direction.Normalized():null,More=[..Coordinates.Skip(1).Select(c=>c.Value)]
+            };
+        }
+    }
+    public static MechanismJointViewModel From(MechanismJoint joint,MechanismOccurrenceChoice? carrier=null)
+    {
+        var result=new MechanismJointViewModel{Id=joint.Id,Path=joint.Path,Name=joint.Name,Kind=joint.Kind,Carrier=carrier,OriginX=joint.Origin.X,OriginY=joint.Origin.Y,OriginZ=joint.Origin.Z,
+            AxisX=joint.Axis.X,AxisY=joint.Axis.Y,AxisZ=joint.Axis.Z,Pitch=joint.Pitch==0?1:joint.Pitch};
+        if(joint.Direction is {} d){result.DirectionX=d.X;result.DirectionY=d.Y;result.DirectionZ=d.Z;}
+        result.Coordinates.Clear();
+        foreach(var (c,rotary) in joint.Coordinates.Zip(MechanismJoint.Rotary(joint.Kind)))
+        {
+            double s=rotary?180/Math.PI:1;result.Coordinates.Add(new(result,c.Id,rotary){Min=c.Min*s,Max=c.Max*s,Passive=c.Passive});
+        }
+        return result;
+    }
+}
+
+public sealed partial class MechanismLoopViewModel:ObservableObject
+{
+    public Guid Id {get;init;}=Guid.NewGuid();
+    [ObservableProperty] private string name="Loop";
+    [ObservableProperty] private MechanismLoopKind kind;
+    [ObservableProperty] private MechanismOccurrenceChoice? first,second;
+    [ObservableProperty] private double originX,originY,originZ,axisX,axisY,axisZ=1;
+    public MechanismLoop Value
     {
         get
         {
             var axis=new Vector3d(AxisX,AxisY,AxisZ);
             if(axis.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismAxisZero")??"A joint axis cannot be zero.");
-            return new(Id,Name.Trim(),Kind,Path,new(OriginX,OriginY,OriginZ),axis.Normalized(),Min*Scale,Max*Scale);
+            return new(Id,Name.Trim(),Kind,First is {Path:not null} one?one.Path:throw new CadValidationException(Strings.ResourceManager.GetString("MechanismPickInstance")??"Choose an instance first."),
+                Second is {Path:not null} two?two.Path:null,new(OriginX,OriginY,OriginZ),axis.Normalized());
         }
-    }
-    public static MechanismJointViewModel From(MechanismJoint joint)
-    {
-        double s=joint.Kind==MechanismJointKind.Revolute?180/Math.PI:1;
-        return new(){Id=joint.Id,Path=joint.Path,Name=joint.Name,Kind=joint.Kind,OriginX=joint.Origin.X,OriginY=joint.Origin.Y,OriginZ=joint.Origin.Z,
-            AxisX=joint.Axis.X,AxisY=joint.Axis.Y,AxisZ=joint.Axis.Z,Min=joint.Min*s,Max=joint.Max*s};
     }
 }
 
@@ -52,7 +111,7 @@ public sealed partial class MechanismRelationViewModel:ObservableObject
     public Guid Id {get;init;}=Guid.NewGuid();
     [ObservableProperty] private string name="Relation";
     [ObservableProperty] private MechanismRelationKind kind;
-    [ObservableProperty] private MechanismJointViewModel? driver,follower;
+    [ObservableProperty] private MechanismCoordinateViewModel? driver,follower;
     [ObservableProperty] private double ratio=-1;
     /// <summary>Cam lift table: "angle:lift" pairs separated by semicolons, angles in degrees.</summary>
     [ObservableProperty] private string cam="0:0; 90:10; 180:10; 270:0";
@@ -79,15 +138,26 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
     public ObservableCollection<MechanismOccurrenceChoice> Occurrences {get;}=[];
     public ObservableCollection<MechanismJointViewModel> Joints {get;}=[];
     public ObservableCollection<MechanismRelationViewModel> Relations {get;}=[];
+    public ObservableCollection<MechanismLoopViewModel> Loops {get;}=[];
+    /// <summary>Every coordinate of every joint, for the relations and the study driver.</summary>
+    public ObservableCollection<MechanismCoordinateViewModel> Coordinates {get;}=[];
+    /// <summary>The instances a joint or loop can be attached to; the empty entry is the assembly.</summary>
+    public ObservableCollection<MechanismOccurrenceChoice> Carriers {get;}=[];
     public ObservableCollection<string> Collisions {get;}=[];
     public IReadOnlyList<ExtrusionChoice<MechanismJointKind>> JointKinds {get;}=
-        [new(MechanismJointKind.Revolute,L("MechanismRevolute","Revolute")),new(MechanismJointKind.Slider,L("MechanismSlider","Slider"))];
+        [new(MechanismJointKind.Revolute,L("MechanismRevolute","Revolute")),new(MechanismJointKind.Slider,L("MechanismSlider","Slider")),
+        new(MechanismJointKind.Cylindrical,L("MechanismCylindrical","Cylindrical")),new(MechanismJointKind.Screw,L("MechanismScrew","Screw")),
+        new(MechanismJointKind.Planar,L("MechanismPlanar","Planar")),new(MechanismJointKind.Ball,L("MechanismBall","Ball"))];
+    public IReadOnlyList<ExtrusionChoice<MechanismLoopKind>> LoopKinds {get;}=
+        [new(MechanismLoopKind.Revolute,L("MechanismRevolute","Revolute")),new(MechanismLoopKind.Ball,L("MechanismBall","Ball")),new(MechanismLoopKind.Cylindrical,L("MechanismCylindrical","Cylindrical")),
+         new(MechanismLoopKind.Slider,L("MechanismSlider","Slider")),new(MechanismLoopKind.Planar,L("MechanismPlanar","Planar"))];
     public IReadOnlyList<ExtrusionChoice<MechanismRelationKind>> RelationKinds {get;}=
-        [new(MechanismRelationKind.Gear,L("MechanismGear","Gear")),new(MechanismRelationKind.RackPinion,L("MechanismRack","Rack and pinion")),new(MechanismRelationKind.Cam,L("MechanismCam","Cam"))];
+        [new(MechanismRelationKind.Gear,L("MechanismGear","Gear")),new(MechanismRelationKind.RackPinion,L("MechanismRack","Rack and pinion")),new(MechanismRelationKind.Cam,L("MechanismCam","Cam")),new(MechanismRelationKind.Belt,L("MechanismBelt","Belt"))];
     [ObservableProperty] private MechanismOccurrenceChoice? selectedOccurrence;
     [ObservableProperty] private MechanismJointViewModel? selectedJoint;
     [ObservableProperty] private MechanismRelationViewModel? selectedRelation;
-    [ObservableProperty] private MechanismJointViewModel? studyDriver;
+    [ObservableProperty] private MechanismLoopViewModel? selectedLoop;
+    [ObservableProperty] private MechanismCoordinateViewModel? studyDriver;
     [ObservableProperty] private double studyFrom,studyTo=360;
     [ObservableProperty] private int studySteps=36;
     [ObservableProperty] private bool checkCollisions=true;
@@ -114,19 +184,32 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
             Occurrences.Add(new(occurrence.Path,string.Join(" / ",occurrence.Path.Slots.Select((_,i)=>snapshot.EnumerateOccurrences()
                 .First(o=>o.Path.Slots.Length==i+1&&o.Path.Slots.SequenceEqual(occurrence.Path.Slots.Take(i+1))).Name))));
         SelectedOccurrence=Occurrences.FirstOrDefault(o=>document.Selection.Occurrence is {} path&&o.Path.Equals(path))??Occurrences.FirstOrDefault();
-        Joints.Clear();Relations.Clear();
-        foreach(var joint in snapshot.Mechanisms.Joints)Joints.Add(MechanismJointViewModel.From(joint));
+        Carriers.Clear();Carriers.Add(new(null!,L("MechanismAssembly","(assembly)")));foreach(var o in Occurrences)Carriers.Add(o);
+        MechanismOccurrenceChoice? Choice(OccurrencePath? path)=>path is null?null:Occurrences.FirstOrDefault(o=>o.Path.Equals(path))??new(path,"?");
+        Joints.Clear();Relations.Clear();Loops.Clear();
+        foreach(var joint in snapshot.Mechanisms.Joints)AttachJoint(MechanismJointViewModel.From(joint,Choice(joint.Base)));
+        foreach(var l in snapshot.Mechanisms.Loops)
+            Loops.Add(new(){Id=l.Id,Name=l.Name,Kind=l.Kind,First=Choice(l.First),Second=Choice(l.Second),OriginX=l.Origin.X,OriginY=l.Origin.Y,OriginZ=l.Origin.Z,AxisX=l.Axis.X,AxisY=l.Axis.Y,AxisZ=l.Axis.Z});
         foreach(var relation in snapshot.Mechanisms.Relations)
             Relations.Add(new(){Id=relation.Id,Name=relation.Name,Kind=relation.Kind,Ratio=relation.Ratio,
-                Driver=Joints.FirstOrDefault(j=>j.Id==relation.Driver),Follower=Joints.FirstOrDefault(j=>j.Id==relation.Follower),
+                Driver=Coordinates.FirstOrDefault(j=>j.Id==relation.Driver),Follower=Coordinates.FirstOrDefault(j=>j.Id==relation.Follower),
                 Cam=relation.Cam.IsEmpty?"0:0; 90:10; 180:10; 270:0":string.Join("; ",relation.Cam.Select(p=>string.Create(CultureInfo.InvariantCulture,$"{p.AngleDegrees:0.###}:{p.Lift:0.###}")))});
-        SelectedJoint=Joints.FirstOrDefault();SelectedRelation=Relations.FirstOrDefault();StudyDriver=DriverChoices().FirstOrDefault();
+        SelectedJoint=Joints.FirstOrDefault();SelectedRelation=Relations.FirstOrDefault();SelectedLoop=Loops.FirstOrDefault();StudyDriver=DriverChoices().FirstOrDefault();
     }
-    public IEnumerable<MechanismJointViewModel> DriverChoices()=>Joints.Where(j=>Relations.All(r=>r.Follower!=j));
+    public IEnumerable<MechanismCoordinateViewModel> DriverChoices()=>Coordinates.Where(c=>!c.Passive&&Relations.All(r=>r.Follower!=c));
+    private void AttachJoint(MechanismJointViewModel joint){joint.CoordinatesChanged+=(_,_)=>ListCoordinates();Joints.Add(joint);ListCoordinates();}
+    private void ListCoordinates()
+    {
+        var all=Joints.SelectMany(j=>j.Coordinates).ToArray();
+        for(int i=Coordinates.Count-1;i>=0;i--)if(!all.Contains(Coordinates[i]))Coordinates.RemoveAt(i);
+        for(int i=0;i<all.Length;i++){int at=Coordinates.IndexOf(all[i]);if(at<0)Coordinates.Insert(i,all[i]);else if(at!=i)Coordinates.Move(at,i);}
+        foreach(var r in Relations.Where(r=>r.Driver is {} d&&!all.Contains(d)||r.Follower is {} f&&!all.Contains(f)).ToArray())Relations.Remove(r);
+        if(StudyDriver is {} driver&&!all.Contains(driver))StudyDriver=DriverChoices().FirstOrDefault();
+    }
     private void OnDocumentChanged(object? sender,DocumentChangeSet e){if(!IsWorking)ClearStudy();}
     private void ClearStudy(){study=null;Collisions.Clear();FrameCount=0;Frame=0;document.SetSketchPreview(null);OnPropertyChanged(nameof(HasStudy));}
 
-    public MechanismBook Book()=>new([..Joints.Select(j=>j.Value)],[..Relations.Select(r=>r.Value)]);
+    public MechanismBook Book()=>new([..Joints.Select(j=>j.Value)],[..Relations.Select(r=>r.Value)]){Loops=[..Loops.Select(l=>l.Value)]};
 
     [RelayCommand] private void AddJoint()
     {
@@ -134,21 +217,30 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
         if(Joints.Any(j=>j.Path.Equals(occurrence.Path))){Status=L("MechanismOneJoint","This instance already has a joint.");return;}
         var world=document.Session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(occurrence.Path)).WorldTransform.Translation;
         var joint=new MechanismJointViewModel{Path=occurrence.Path,Name=occurrence.Label,OriginX=world.X,OriginY=world.Y,OriginZ=world.Z};
-        Joints.Add(joint);SelectedJoint=joint;StudyDriver??=joint;ClearStudy();
+        AttachJoint(joint);SelectedJoint=joint;StudyDriver??=joint.Coordinates[0];ClearStudy();
     }
     [RelayCommand] private void RemoveJoint()
     {
         if(SelectedJoint is not {} joint)return;
-        foreach(var relation in Relations.Where(r=>r.Driver==joint||r.Follower==joint).ToArray())Relations.Remove(relation);
-        Joints.Remove(joint);SelectedJoint=Joints.FirstOrDefault();if(StudyDriver==joint)StudyDriver=DriverChoices().FirstOrDefault();ClearStudy();
+        Joints.Remove(joint);ListCoordinates();SelectedJoint=Joints.FirstOrDefault();ClearStudy();
     }
     [RelayCommand] private void AddRelation()
     {
         if(Joints.Count<2){Status=L("MechanismTwoJoints","A relation needs two joints.");return;}
-        var relation=new MechanismRelationViewModel{Driver=Joints[0],Follower=Joints[1]};Relations.Add(relation);SelectedRelation=relation;ClearStudy();
+        var relation=new MechanismRelationViewModel{Driver=Coordinates[0],Follower=Coordinates.FirstOrDefault(c=>c.Joint!=Coordinates[0].Joint)};Relations.Add(relation);SelectedRelation=relation;ClearStudy();
     }
     [RelayCommand] private void RemoveRelation()
     {if(SelectedRelation is {} relation){Relations.Remove(relation);SelectedRelation=Relations.FirstOrDefault();ClearStudy();}}
+
+    [RelayCommand] private void AddLoop()
+    {
+        if(SelectedOccurrence is not {} occurrence){Status=L("MechanismPickInstance","Choose an instance first.");return;}
+        var world=document.Session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(occurrence.Path)).WorldTransform.Translation;
+        var loop=new MechanismLoopViewModel{First=occurrence,OriginX=world.X,OriginY=world.Y,OriginZ=world.Z,Name=L("MechanismLoopName","Loop")+" "+(Loops.Count+1)};
+        Loops.Add(loop);SelectedLoop=loop;ClearStudy();
+    }
+    [RelayCommand] private void RemoveLoop()
+    {if(SelectedLoop is {} loop){Loops.Remove(loop);SelectedLoop=Loops.FirstOrDefault();ClearStudy();}}
 
     [RelayCommand] private async Task SaveAsync()
     {
@@ -165,7 +257,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
         try
         {
             var book=Book();var snapshot=document.Session.Snapshot with{Mechanisms=book};book.Validate(snapshot);
-            double scale=driver.Kind==MechanismJointKind.Revolute?Math.PI/180:1;
+            double scale=driver.Scale;
             if(CheckCollisions&&kernel is not IGeometryReviewKernel)throw new NotSupportedException("The kernel cannot check interference.");
             var result=await MechanismSimulation.RunAsync(snapshot,(kernel as IGeometryReviewKernel)!,document.Session.Assets,driver.Id,StudyFrom*scale,StudyTo*scale,StudySteps,CheckCollisions,cancel.Token);
             if(disposed||cancel.IsCancellationRequested)return;
