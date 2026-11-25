@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><PackageReference Include="ACadSharp" Version="3.8.35" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Cadoryx.Editor/Cadoryx.Editor.csproj" /><ProjectReference Include="../Cadoryx.IO/Cadoryx.IO.csproj" /></ItemGroup>
+</Project>

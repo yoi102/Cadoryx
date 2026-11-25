@@ -506,11 +506,12 @@ public partial class TechnicalDrawingWindow
         try
         {
             var snapshot=document.Session.Snapshot;EnsureCurrent(snapshot);
-            var picker=new SaveFileDialog{Filter="PDF|*.pdf|DXF|*.dxf",DefaultExt=".pdf",AddExtension=true,
+            var picker=new SaveFileDialog{Filter="PDF|*.pdf|DXF|*.dxf|DWG|*.dwg",DefaultExt=".pdf",AddExtension=true,
                 FileName=snapshot.Name+".pdf",OverwritePrompt=true};
             if(picker.ShowDialog(this)!=true)return;
             // The same sheets as vectors for other CAD programs (DXF), or for printing and review (PDF).
             if(Path.GetExtension(picker.FileName).Equals(".dxf",StringComparison.OrdinalIgnoreCase))TechnicalDrawingDxf.Write(snapshot,picker.FileName);
+            else if(Path.GetExtension(picker.FileName).Equals(".dwg",StringComparison.OrdinalIgnoreCase))Cadoryx.Dwg.TechnicalDrawingDwg.Write(snapshot,picker.FileName);
             else TechnicalDrawingPdf.Write(snapshot,picker.FileName);Status.Text=Path.GetFileName(picker.FileName);
         }
         catch(Exception error){Status.Text=error.Message;}

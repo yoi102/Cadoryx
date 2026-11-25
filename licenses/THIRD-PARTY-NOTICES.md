@@ -4,6 +4,7 @@ Written by scripts/update-third-party-notices.ps1 from the restored application.
 
 | Package | Version | Licence | Copyright or authors |
 |---|---|---|---|
+| ACadSharp | 3.8.35 | MIT | Copyright (c) 2026 Albert Domenech |
 | Antelcat.I18N.SourceGenerators | 2.0.0-preview-2 | MIT | Copyright Antelcat. All rights reserved |
 | Antelcat.I18N.WPF | 2.0.0-preview-1 | MIT | Copyright Antelcat. All rights reserved |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | (c) .NET Foundation and Contributors. All rights reserved. |

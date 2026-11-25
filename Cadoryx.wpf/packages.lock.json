@@ -99,6 +99,11 @@
         "resolved": "1.2.0",
         "contentHash": "oPpFhpjchkRFkZpBuFW7EfJFDHeCYaP9g9AlG88+kNoialtHIf5P+3DRy2QP/zbafry2xesBav0wXrp5vkSTmg=="
       },
+      "ACadSharp": {
+        "type": "Transitive",
+        "resolved": "3.8.35",
+        "contentHash": "qZwwPGNHfKvNNDTbF6oX8bJqDLCbzY7zHhi5eOEmWGgHWiS1Rq14NHwB63cDdFIaB52FU2K//SCC+s8tDK4L7Q=="
+      },
       "Antelcat.I18N.SourceGenerators": {
         "type": "Transitive",
         "resolved": "2.0.0-preview-2",
@@ -277,6 +282,14 @@
       "cadoryx.db": {
         "type": "Project"
       },
+      "cadoryx.dwg": {
+        "type": "Project",
+        "dependencies": {
+          "ACadSharp": "[3.8.35, )",
+          "Cadoryx.Editor": "[1.0.0, )",
+          "Cadoryx.IO": "[1.0.0, )"
+        }
+      },
       "cadoryx.editor": {
         "type": "Project",
         "dependencies": {
@@ -351,6 +364,7 @@
           "Cadoryx.Agent": "[1.0.0, )",
           "Cadoryx.Agent.Codex": "[1.0.0, )",
           "Cadoryx.CommandLine": "[1.0.0, )",
+          "Cadoryx.Dwg": "[1.0.0, )",
           "Cadoryx.Editor": "[1.0.0, )",
           "Cadoryx.Lang": "[1.0.0, )",
           "Cadoryx.ViewModels.Services": "[1.0.0, )",

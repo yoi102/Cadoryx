@@ -3987,9 +3987,6 @@
   <data name="SketchTooLarge" xml:space="preserve">
     <value>约束太多，无法检查</value>
   </data>
-  <data name="ExtrusionFromNeedsFreeform" xml:space="preserve">
-    <value>从曲面开始时，起始面和终止面都必须是直边平面、Bézier 或 B 样条面。</value>
-  </data>
   <data name="DrawingPrintPaperMissing" xml:space="preserve">
     <value>打印机 {0} 没有这些图纸需要的纸张，无法按原尺寸打印：{1}。纸上的比例可能不对，仍要打印吗？</value>
   </data>
@@ -4351,10 +4348,10 @@
     <value>每行一条：版次 | 更改内容 | 日期 | 签名</value>
   </data>
   <data name="SketchImportDxf" xml:space="preserve">
-    <value>导入 DXF</value>
+    <value>导入 DXF / DWG</value>
   </data>
   <data name="SketchDxfImported" xml:space="preserve">
-    <value>已导入 {0} 个 DXF 图元（{1}）。</value>
+    <value>已导入 {0} 个 图元（{1}）。</value>
   </data>
   <data name="SketchDxfSkipped" xml:space="preserve">
     <value>未导入：{0}。</value>

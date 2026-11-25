@@ -46,7 +46,7 @@ public partial class SketchEditorWindow:MetroWindow
     private void OnFit(object sender,RoutedEventArgs e)=>Canvas.Fit();
     private void OnImportDxf(object sender,RoutedEventArgs e)
     {
-        var dialog=new Microsoft.Win32.OpenFileDialog{Filter="DXF|*.dxf",CheckFileExists=true};
+        var dialog=new Microsoft.Win32.OpenFileDialog{Filter="DXF / DWG|*.dxf;*.dwg",CheckFileExists=true};
         if(dialog.ShowDialog(this)==true){Editor.ImportDxf(dialog.FileName);Canvas.Fit();}
     }
     private void OnDrawingChanged(object? sender,EventArgs e)
