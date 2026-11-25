@@ -4377,4 +4377,13 @@
   <data name="Radius" xml:space="preserve">
     <value>半径</value>
   </data>
+  <data name="SheetMetalStartRadius" xml:space="preserve">
+    <value>起点半径</value>
+  </data>
+  <data name="SheetMetalEndRadius" xml:space="preserve">
+    <value>终点半径</value>
+  </data>
+  <data name="SheetMetalConicalBend" xml:space="preserve">
+    <value> · 锥形，终点 R {0:0.###}、BA {1:0.###}</value>
+  </data>
 </root>

@@ -25,7 +25,7 @@ public sealed partial class OcctGeometryKernel
         using var stored=OcctGeometryBridge.StoreShape(placed,assets);
         if(stored.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Sheet metal did not produce one connected solid.");
         var table=recipe.BendTable();
-        var summary=string.Join("; ",table.Select(b=>$"#{b.Flange} edge {b.Edge}: {b.AngleDegrees:0.###}°, BA {b.Allowance:0.###}, BD {(double.IsFinite(b.Deduction)?b.Deduction.ToString("0.###"):"—")}"));
+        var summary=string.Join("; ",table.Select(b=>$"#{b.Flange} edge {b.Edge}: {b.AngleDegrees:0.###}°, BA {b.Allowance:0.###}{(b.IsConical?$" to {b.EndAllowance:0.###}":"")}, BD {(double.IsFinite(b.Deduction)?b.Deduction.ToString("0.###"):"—")}"));
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
             [new("SHEETMETAL.BENDS",table.Length==0?"No bends.":summary),
              ..(recipe.Flat&&recipe.Flanges.Any(f=>recipe.Arc(f.Edge) is not null)?new CadDiagnostic[]{new("SHEETMETAL.FLAT",
@@ -53,6 +53,7 @@ public sealed partial class OcctGeometryKernel
                 if(recipe.CcwArc(flange.Edge) is {} arc){expected+=CurvedFlange(recipe,flange,bend,arc,a,start,parts);continue;}
                 var frame=new RigidTransform3d(new(a.X,a.Y,0),Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.Atan2(b.Y-a.Y,b.X-a.X)))*RigidTransform3d.Translate(start,0,0);
                 Shape Framed(Shape s){using(s){using var native=OcctGeometryBridge.ToNative(frame);return s.Transformed(native);}}
+                if(flange.HasRadii){expected+=OwnRadiusFlange(recipe,flange,Framed,parts);continue;}
                 if(recipe.Flat)
                 {
                     parts.Add(Framed(SheetBox(0,-bend.FlatWidth,length,bend.FlatWidth,t)));
@@ -135,6 +136,49 @@ public sealed partial class OcctGeometryKernel
             catch{result.Dispose();throw;}
         }
         finally{foreach(var part in parts)part.Dispose();}
+    }
+
+    /// <summary>
+    /// A flange whose bend has its own radii. The plate end face turns about the cone axis, which lies in its plane, so bend and wall are exact; the
+    /// bend opens flat into a sector about the apex of its neutral cone. Returns the volume the part adds.
+    /// </summary>
+    private static double OwnRadiusFlange(SheetMetalRecipe recipe,SheetMetalFlange flange,Func<Shape,Shape> framed,List<Shape> parts)
+    {
+        double t=recipe.Thickness;var bend=recipe.Bend(flange);double length=bend.Length;
+        if(recipe.Flat)
+        {
+            if(!bend.IsConical){double width=bend.AllowanceAt(0)+flange.Length;parts.Add(framed(SheetBox(0,-width,length,width,t)));return width*length*t;}
+            // The outward side is −y, so the wall turns clockwise about an apex on the left and counter-clockwise about one on the right.
+            double apex=bend.FlatApex,turn=Math.Abs(bend.FlatTurn);var sense=apex<length/2?-1:1;
+            using(var straight=SheetBox(0,-flange.Length,length,flange.Length,t))
+            {
+                var place=RigidTransform3d.Translate(apex,0,0)*new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(Vector3d.UnitZ,sense*turn))*RigidTransform3d.Translate(-apex,0,0);
+                using var native=OcctGeometryBridge.ToNative(place);parts.Add(framed(straight.Transformed(native)));
+            }
+            using var plate=SheetBox(0,-1,length,1,t);using var section=YFace(plate,0);
+            using var origin=new global::OCCT.gp_Pnt(apex,0,0);using var up=new global::OCCT.gp_Dir(0,0,sense);using var about=new global::OCCT.gp_Ax1(origin,up);
+            using var revol=new global::OCCT.BRepPrimAPI_MakeRevol(section,about,turn);parts.Add(framed(revol.Shape()));
+            return (bend.FlatArea+flange.Length*length)*t;
+        }
+        bool upward=flange.Direction==SheetMetalBendDirection.Up;
+        // The axis runs at the inner radius above (or below) the plate, rising by the slope of the radius.
+        var start=new Vector3d(0,0,upward?t+bend.Start:-bend.Start);
+        var axis=new Vector3d(Math.Cos(bend.Tilt),0,(upward?1:-1)*Math.Sin(bend.Tilt));double angle=upward?-bend.Turn:bend.Turn;
+        var turned=RigidTransform3d.Translate(start.X,start.Y,start.Z)*new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(axis,angle))*RigidTransform3d.Translate(-start.X,-start.Y,-start.Z);
+        using(var straight=SheetBox(0,-flange.Length,length,flange.Length,t))using(var native=OcctGeometryBridge.ToNative(turned))parts.Add(framed(straight.Transformed(native)));
+        using(var plate=SheetBox(0,-1,length,1,t))using(var section=YFace(plate,0))
+        {
+            using var origin=new global::OCCT.gp_Pnt(start.X,start.Y,start.Z);using var direction=new global::OCCT.gp_Dir(Math.Sign(angle)*axis.X,0,Math.Sign(angle)*axis.Z);
+            using var about=new global::OCCT.gp_Ax1(origin,direction);using var revol=new global::OCCT.BRepPrimAPI_MakeRevol(section,about,Math.Abs(angle));parts.Add(framed(revol.Shape()));
+        }
+        return flange.Length*length*t+bend.Volume;
+    }
+
+    private static Shape YFace(Shape solid,double y)
+    {
+        var faces=solid.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        try{return faces.Single(f=>{var box=f.GetBoundingBox();return Math.Abs(box.Maximum.Y-y)<1e-3&&Math.Abs(box.Minimum.Y-y)<1e-3;}).Clone();}
+        finally{foreach(var face in faces)face.Dispose();}
     }
 
     /// <summary>

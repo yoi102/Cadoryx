@@ -42,6 +42,8 @@
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalAngle}}" Binding="{Binding AngleDegrees,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalStartInset}}" Binding="{Binding StartInset,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEndInset}}" Binding="{Binding EndInset,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalStartRadius}}" Binding="{Binding StartRadius,TargetNullValue='',UpdateSourceTrigger=LostFocus}" Width="*"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEndRadius}}" Binding="{Binding EndRadius,TargetNullValue='',UpdateSourceTrigger=LostFocus}" Width="*"/>
       <DataGridComboBoxColumn Header="{I18N {x:Static r:LangKeys.SheetMetalDirection}}" SelectedValueBinding="{Binding Direction}" SelectedValuePath="Value" DisplayMemberPath="Label" Width="*">
        <DataGridComboBoxColumn.ElementStyle><Style TargetType="ComboBox"><Setter Property="ItemsSource" Value="{Binding DataContext.Directions,RelativeSource={RelativeSource AncestorType=DataGrid}}"/></Style></DataGridComboBoxColumn.ElementStyle>
        <DataGridComboBoxColumn.EditingElementStyle><Style TargetType="ComboBox"><Setter Property="ItemsSource" Value="{Binding DataContext.Directions,RelativeSource={RelativeSource AncestorType=DataGrid}}"/></Style></DataGridComboBoxColumn.EditingElementStyle>

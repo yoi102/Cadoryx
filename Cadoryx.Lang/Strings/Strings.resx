@@ -4399,4 +4399,13 @@
   <data name="Radius" xml:space="preserve">
     <value>Radius</value>
   </data>
+  <data name="SheetMetalStartRadius" xml:space="preserve">
+    <value>Start radius</value>
+  </data>
+  <data name="SheetMetalEndRadius" xml:space="preserve">
+    <value>End radius</value>
+  </data>
+  <data name="SheetMetalConicalBend" xml:space="preserve">
+    <value> · conical to R {0:0.###}, BA {1:0.###}</value>
+  </data>
 </root>

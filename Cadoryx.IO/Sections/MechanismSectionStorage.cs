@@ -107,6 +107,9 @@ public static class ExtendedModelingCapability
     /// <summary>Capability declared when picked faces are moved, turned or given a radius.</summary>
     public const string FaceMoves="cadoryx.face-moves.1";
     public const string FaceMovesVersion="0.7.21";
+    /// <summary>Capability declared for sheet metal flanges with their own bend radii (conical bends).</summary>
+    public const string FlangeRadii="cadoryx.sheet-metal-flange-radii.1";
+    public static bool UsesFlangeRadii(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is SheetMetalRecipe s&&s.Flanges.Any(x=>x.HasRadii));
     /// <summary>Capability declared for plane, distance, equal length, point on line and coplanar constraints of 3D sketches.</summary>
     public const string Sketch3DRelations="cadoryx.sketch3d-relations.1";
     public static bool UsesSketch3DRelations(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is Sketch3DRecipe s&&s.Constraints.Any(c=>c.IsExtended));
@@ -146,6 +149,7 @@ public static class ExtendedModelingCapability
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
         Check(PointContacts,UsesPointContacts(snapshot),true);
+        Check(FlangeRadii,UsesFlangeRadii(snapshot),true);
         Check(Sketch3DRelations,UsesSketch3DRelations(snapshot),true);
         Check(FaceMoves,UsesFaceMoves(snapshot),true);
         Check(MechanismJoints,UsesMechanismJoints(snapshot),true);

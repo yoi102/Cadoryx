@@ -11,6 +11,11 @@ public enum SheetMetalBendDirection { Up=0, Down=1 }
 public sealed record SheetMetalFlange(int Edge,double Length,double AngleDegrees=90,SheetMetalBendDirection Direction=SheetMetalBendDirection.Up,
     double StartInset=0,double EndInset=0)
 {
+    /// <summary>Inner bend radius where the flange starts and where it ends, along the outline; without one, that of the part. Different radii make a
+    /// conical bend.</summary>
+    public double? StartRadius {get;init;}
+    public double? EndRadius {get;init;}
+    public bool HasRadii=>StartRadius is not null||EndRadius is not null;
     public bool HasInsets=>StartInset!=0||EndInset!=0;
 }
 
@@ -21,7 +26,43 @@ public sealed record SheetMetalArc(Point2d Center,double Radius,double Angle,Poi
 }
 
 /// <summary>Bend-table row: allowance (developed arc length at the neutral fibre), setback and deduction, in mm.</summary>
-public sealed record SheetMetalBend(int Flange,int Edge,double AngleDegrees,double InnerRadius,double KFactor,double Allowance,double Setback,double Deduction,double FlatWidth);
+public sealed record SheetMetalBend(int Flange,int Edge,double AngleDegrees,double InnerRadius,double KFactor,double Allowance,double Setback,double Deduction,double FlatWidth)
+{
+    /// <summary>Inner radius and allowance at the far end of the edge; the same as at the start for a cylindrical bend.</summary>
+    public double EndRadius {get;init;}=InnerRadius;
+    public double EndAllowance {get;init;}=Allowance;
+    public bool IsConical=>EndRadius!=InnerRadius;
+}
+
+/// <summary>
+/// A bend in its edge frame, from x = 0 to <see cref="Length"/>: its inner radius runs from <see cref="Start"/> to <see cref="End"/>, so the bend
+/// turns about an axis tilted by <see cref="Tilt"/> from the edge, and opens flat into a sector of <see cref="FlatTurn"/> about the point
+/// <see cref="FlatApex"/> on the edge line. Without a tilt it is an ordinary cylindrical bend.
+/// </summary>
+public readonly record struct SheetMetalCone(double Start,double End,double Length,double Thickness,double KFactor,double AngleDegrees)
+{
+    public bool IsConical=>Start!=End;
+    public double Slope=>(End-Start)/Length;
+    public double Tilt=>Math.Atan(Slope);
+    /// <summary>The turn about the tilted axis that gives the angle between plate and wall.</summary>
+    public double Turn
+    {
+        get
+        {
+            double angle=AngleDegrees*Math.PI/180;if(!IsConical)return angle;
+            double s=Math.Sin(Tilt),c=Math.Cos(Tilt);
+            return Math.Acos(Math.Clamp((Math.Cos(angle)-s*s)/(c*c),-1,1));
+        }
+    }
+    /// <summary>Whether the wall can reach the angle: a wall turned half round about a tilted axis is still off the plate by twice the tilt.</summary>
+    public bool Reaches=>!IsConical||AngleDegrees*Math.PI/180<Math.PI-2*Math.Abs(Tilt)-1e-9;
+    public double FlatTurn=>Turn*Math.Sin(Tilt);
+    public double FlatApex=>-(Start+KFactor*Thickness)/Slope;
+    public double AllowanceAt(double x)=>Turn*Math.Cos(Tilt)*(Start+Slope*x+KFactor*Thickness);
+    public double Volume=>Turn*Math.Cos(Tilt)*((Start+End)/2+Thickness/2)*Length*Thickness;
+    /// <summary>Flat area of the bend alone.</summary>
+    public double FlatArea=>IsConical?Math.Abs(FlatTurn)/2*Math.Abs((Length-FlatApex)*(Length-FlatApex)-FlatApex*FlatApex):Turn*(Start+KFactor*Thickness)*Length;
+}
 
 /// <summary>
 /// Sheet-metal part: a polygonal base flange of uniform thickness with edge flanges bent at a constant inner radius.
@@ -89,6 +130,13 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
                 !double.IsFinite(flange.StartInset)||!double.IsFinite(flange.EndInset)||flange.StartInset<0||flange.EndInset<0)
                 throw new CadValidationException("A flange has an invalid edge, length, angle, direction or inset.");
             if(FlangeSpan(flange)<=1e-6)throw new CadValidationException("A flange's insets leave none of its edge.");
+            if(!flange.HasRadii)continue;
+            foreach(double radius in new[]{flange.StartRadius??0,flange.EndRadius??0})
+                if(!double.IsFinite(radius)||radius is < 0 or > 10000)throw new CadValidationException("A flange has an invalid bend radius.");
+            if(Bulge(flange.Edge)!=0)throw new CadValidationException("A flange on a curved edge takes the bend radius of the part.");
+            var bend=Bend(flange);
+            if(Math.Abs(bend.Slope)>1)throw new CadValidationException("The radius of a conical bend may change by at most the length of its edge.");
+            if(!bend.Reaches)throw new CadValidationException(FormattableString.Invariant($"This conical bend reaches less than {180-2*Math.Abs(bend.Tilt)*180/Math.PI:0.###}°."));
         }
         if(Cutouts.IsDefault||RoundCutouts.IsDefault)throw new CadValidationException("Sheet metal cut-out lists are missing.");
         if(HasCutouts||HasArcs)
@@ -97,6 +145,13 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
             if(Cutouts.Any(c=>c.Length>256))throw new CadValidationException("A sheet metal cut-out has more than 256 points.");
             BaseProfile.Validate();
         }
+    }
+    /// <summary>The bend of a flange along its span, in the counter-clockwise sense of the outline.</summary>
+    public SheetMetalCone Bend(SheetMetalFlange flange)
+    {
+        double first=flange.StartRadius??BendRadius,last=flange.EndRadius??BendRadius;
+        if(OutlineSignedArea<0)(first,last)=(last,first);
+        return new(first,last,FlangeSpan(flange),Thickness,KFactor,flange.AngleDegrees);
     }
     public double ChordLength(int edge)
     {
@@ -120,12 +175,20 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
     /// <summary>BA = θ(R + K·T); OSSB = tan(θ/2)(R + T); BD = 2·OSSB − BA.</summary>
     public ImmutableArray<SheetMetalBend> BendTable()=>Flanges.Select((f,i)=>
     {
+        if(f.HasRadii)
+        {
+            // The first end is the one the outline reaches first, as in the recipe.
+            var bend=Bend(f);double first=bend.AllowanceAt(0),last=bend.AllowanceAt(bend.Length);if(OutlineSignedArea<0)(first,last)=(last,first);
+            double own=f.StartRadius??BendRadius,far=f.EndRadius??BendRadius;
+            double back=bend.IsConical||f.AngleDegrees>=180?double.PositiveInfinity:Math.Tan(f.AngleDegrees*Math.PI/360)*(own+Thickness);
+            return new SheetMetalBend(i,f.Edge,f.AngleDegrees,own,KFactor,first,back,2*back-first,first+f.Length){EndRadius=far,EndAllowance=last};
+        }
         double angle=f.AngleDegrees*Math.PI/180,allowance=angle*(BendRadius+KFactor*Thickness);
         double setback=f.AngleDegrees>=180?double.PositiveInfinity:Math.Tan(angle/2)*(BendRadius+Thickness);
         return new SheetMetalBend(i,f.Edge,f.AngleDegrees,BendRadius,KFactor,allowance,setback,2*setback-allowance,allowance+f.Length);
     }).ToImmutableArray();
     /// <summary>Area of the developed blank (plate, one strip per flange and the corner-closure tabs) in mm².</summary>
-    public double FlatArea=>BaseArea+BendTable().Sum(b=>FlatStripArea(Flanges[b.Flange],b.FlatWidth))+
+    public double FlatArea=>BaseArea+BendTable().Sum(b=>FlatFlangeArea(Flanges[b.Flange],b.FlatWidth))+
         ClosedCorners().Sum(c=>CornerTurn(c) is var turn&&IsRightCorner(turn)?(BendRadius+Thickness)*Flanges[c.First].Length+BendRadius*Flanges[c.Second].Length:
             Math.Tan(turn/2)*(BendRadius+Thickness/2)*(Flanges[c.First].Length+Flanges[c.Second].Length));
     /// <summary>Turning angle at a closed corner (π/2 for a square corner).</summary>
@@ -137,6 +200,7 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
     }
     /// <summary>Square corners keep the overlap closure (first wall on by R + T, second by R); other convex corners are mitred.</summary>
     public static bool IsRightCorner(double turn)=>Math.Abs(turn-Math.PI/2)<=1e-9;
+    private double FlatFlangeArea(SheetMetalFlange flange,double width)=>flange.HasRadii?Bend(flange).FlatArea+flange.Length*FlangeSpan(flange):FlatStripArea(flange,width);
     /// <summary>Flat strip of a flange: a rectangle on a straight edge, an annular sector (radial width BA + L) on a curved one.</summary>
     public double FlatStripArea(SheetMetalFlange flange,double width)
     {
@@ -169,7 +233,7 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
             int next=ccw?(edge+1)%n:(edge-1+n)%n;
             if(!byEdge.TryGetValue(next,out int j)||Bulge(edge)!=0||Bulge(next)!=0)continue;
             var f=Flanges[i];var g=Flanges[j];
-            if(f.AngleDegrees!=90||g.AngleDegrees!=90||f.Direction!=g.Direction||(ccw?f.EndInset:f.StartInset)!=0||(ccw?g.StartInset:g.EndInset)!=0)continue;
+            if(f.HasRadii||g.HasRadii||f.AngleDegrees!=90||g.AngleDegrees!=90||f.Direction!=g.Direction||(ccw?f.EndInset:f.StartInset)!=0||(ccw?g.StartInset:g.EndInset)!=0)continue;
             var (a,b)=CcwEdge(edge);var (c,d)=CcwEdge(next);
             double ux=b.X-a.X,uy=b.Y-a.Y,vx=d.X-c.X,vy=d.Y-c.Y;
             double cross=ux*vy-uy*vx,dot=ux*vx+uy*vy,norm=Math.Sqrt((ux*ux+uy*uy)*(vx*vx+vy*vy));
@@ -183,7 +247,8 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
 /// <summary>Parameter fields: Thickness, BendRadius, KFactor, FlangeN.Length, FlangeN.StartInset and FlangeN.EndInset (mm).</summary>
 public static class SheetMetalParameters
 {
-    public static IEnumerable<string> Keys(SheetMetalRecipe r)=>new[]{"Thickness","BendRadius","KFactor"}.Concat(r.Flanges.SelectMany((_,i)=>new[]{$"Flange{i}.Length",$"Flange{i}.StartInset",$"Flange{i}.EndInset"}));
+    public static IEnumerable<string> Keys(SheetMetalRecipe r)=>new[]{"Thickness","BendRadius","KFactor"}.Concat(r.Flanges.SelectMany((_,i)=>new[]{$"Flange{i}.Length",$"Flange{i}.StartInset",$"Flange{i}.EndInset"}))
+        .Concat(r.Flanges.SelectMany((f,i)=>(f.StartRadius is null?[]:new[]{$"Flange{i}.StartRadius"}).Concat(f.EndRadius is null?[]:new[]{$"Flange{i}.EndRadius"})));
     public static bool Has(SheetMetalRecipe r,string property)=>Keys(r).Contains(property);
     private static int Index(string property)=>int.Parse(property.AsSpan(6,property.IndexOf('.')-6),System.Globalization.CultureInfo.InvariantCulture);
     public static double Read(SheetMetalRecipe r,string property)=>property switch
@@ -191,6 +256,8 @@ public static class SheetMetalParameters
         "Thickness"=>r.Thickness,"BendRadius"=>r.BendRadius,"KFactor"=>r.KFactor,
         _ when property.EndsWith(".StartInset",StringComparison.Ordinal)=>r.Flanges[Index(property)].StartInset,
         _ when property.EndsWith(".EndInset",StringComparison.Ordinal)=>r.Flanges[Index(property)].EndInset,
+        _ when property.EndsWith(".StartRadius",StringComparison.Ordinal)=>r.Flanges[Index(property)].StartRadius??r.BendRadius,
+        _ when property.EndsWith(".EndRadius",StringComparison.Ordinal)=>r.Flanges[Index(property)].EndRadius??r.BendRadius,
         _=>r.Flanges[Index(property)].Length
     };
     public static SheetMetalRecipe Write(SheetMetalRecipe r,string property,double value)=>property switch
@@ -198,6 +265,8 @@ public static class SheetMetalParameters
         "Thickness"=>r with{Thickness=value},"BendRadius"=>r with{BendRadius=value},"KFactor"=>r with{KFactor=value},
         _ when property.EndsWith(".StartInset",StringComparison.Ordinal)=>r with{Flanges=r.Flanges.SetItem(Index(property),r.Flanges[Index(property)] with{StartInset=value})},
         _ when property.EndsWith(".EndInset",StringComparison.Ordinal)=>r with{Flanges=r.Flanges.SetItem(Index(property),r.Flanges[Index(property)] with{EndInset=value})},
+        _ when property.EndsWith(".StartRadius",StringComparison.Ordinal)=>r with{Flanges=r.Flanges.SetItem(Index(property),r.Flanges[Index(property)] with{StartRadius=value})},
+        _ when property.EndsWith(".EndRadius",StringComparison.Ordinal)=>r with{Flanges=r.Flanges.SetItem(Index(property),r.Flanges[Index(property)] with{EndRadius=value})},
         _=>r with{Flanges=r.Flanges.SetItem(Index(property),r.Flanges[Index(property)] with{Length=value})}
     };
 }

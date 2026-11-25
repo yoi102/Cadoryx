@@ -10,13 +10,13 @@ namespace Cadoryx.Kernel.Occt;
 
 /// <summary>
 /// Flat pattern of an existing (for example imported) sheet-metal solid: a uniform-thickness body whose skin consists of
-/// planar faces joined by tangent cylindrical bends. One skin is walked from a fixed planar face; every bend is replaced by
+/// planar faces joined by tangent cylindrical or conical bends. One skin is walked from a fixed planar face; every bend is replaced by
 /// a strip of its allowance BA = θ(R + K·T) and the following face is rotated about the bend axis into the plane.
 /// </summary>
 public sealed partial class OcctGeometryKernel
 {
-    private enum UnfoldFaceKind { Plane, Cylinder, Other }
-    private sealed record UnfoldFace(UnfoldFaceKind Kind,Vector3d Point,Vector3d Normal,double Area,Vector3d AxisPoint,Vector3d AxisDirection,double Radius);
+    private enum UnfoldFaceKind { Plane, Cylinder, Cone, Other }
+    private sealed record UnfoldFace(UnfoldFaceKind Kind,Vector3d Point,Vector3d Normal,double Area,Vector3d AxisPoint,Vector3d AxisDirection,double Radius,double HalfAngle=0);
 
     private static Vector3d V(ModelPoint p)=>new(p.X,p.Y,p.Z);
     private static Vector3d V(global::OCCT.gp_Pnt p)=>new(p.X(),p.Y(),p.Z());
@@ -42,6 +42,12 @@ public sealed partial class OcctGeometryKernel
             {
                 using var cylinder=surface.Cylinder();using var axis=cylinder.Axis();using var location=axis.Location();using var direction=axis.Direction();
                 faces[f]=new(UnfoldFaceKind.Cylinder,V(center.Point),normal,FaceArea(shape),V(location),new Vector3d(direction.X(),direction.Y(),direction.Z()).Normalized(),cylinder.Radius());
+            }
+            else if(type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
+            {
+                // The axis point of a cone is its apex.
+                using var cone=surface.Cone();using var axis=cone.Axis();using var apex=cone.Apex();using var direction=axis.Direction();
+                faces[f]=new(UnfoldFaceKind.Cone,V(center.Point),normal,FaceArea(shape),V(apex),new Vector3d(direction.X(),direction.Y(),direction.Z()).Normalized(),0,Math.Abs(cone.SemiAngle()));
             }
             else faces[f]=new(UnfoldFaceKind.Other,V(center.Point),normal,FaceArea(shape),default,default,0);
         }
@@ -88,7 +94,7 @@ public sealed partial class OcctGeometryKernel
         var mapped=new Dictionary<int,RigidTransform3d>{[fixedFace]=toFlat};
         var usedBends=new HashSet<int>();var queue=new Queue<int>([fixedFace]);
         var flat=new List<Shape>();
-        double planar=0,bendVolume=0,flatArea=0;int bends=0;
+        double planar=0,bendVolume=0,flatArea=0;int bends=0,cones=0;
         try
         {
             while(queue.Count>0)
@@ -106,21 +112,29 @@ public sealed partial class OcctGeometryKernel
                     if(faces[b].Kind==UnfoldFaceKind.Plane&&!mapped.ContainsKey(b)&&faces[b].Normal.Dot(plane.Normal)>1-1e-9&&
                         Math.Abs((faces[b].Point-plane.Point).Dot(plane.Normal))<=1e-7)
                     {mapped[b]=map;queue.Enqueue(b);continue;}
-                    if(faces[b].Kind!=UnfoldFaceKind.Cylinder||usedBends.Contains(b)||!TangentLine(adjacency,e,plane,faces[b],out var a1,out var a2))continue;
+                    if(faces[b].Kind is not (UnfoldFaceKind.Cylinder or UnfoldFaceKind.Cone)||usedBends.Contains(b)||!TangentLine(adjacency,e,plane,faces[b],out var a1,out var a2))continue;
                     // The bend's other tangent line leads to the next planar face.
-                    int q=-1;
+                    int q=-1;Vector3d b1=default,b2=default;
                     foreach(int e2 in edgesOf[b])
                     {
                         if(e2==e)continue;
                         var o2=adjacency.GetAncestorIndices(e2);if(o2.Length!=2)continue;
                         int c=o2.Span[0]==b?o2.Span[1]:o2.Span[0];
-                        if(c==p||faces[c].Kind!=UnfoldFaceKind.Plane||!TangentLine(adjacency,e2,faces[c],faces[b],out _,out _))continue;
+                        if(c==p||faces[c].Kind!=UnfoldFaceKind.Plane||!TangentLine(adjacency,e2,faces[c],faces[b],out var c1,out var c2))continue;
                         if(q>=0&&q!=c)throw new CadValidationException("A bend joins more than two planar faces.");
-                        q=c;
+                        q=c;b1=c1;b2=c2;
                     }
-                    if(q<0)throw new CadValidationException("A cylindrical bend does not end on a tangent planar face.");
+                    if(q<0)throw new CadValidationException("A bend does not end on a tangent planar face.");
                     usedBends.Add(b);
                     var bend=faces[b];var next=faces[q];
+                    if(bend.Kind==UnfoldFaceKind.Cone)
+                    {
+                        var opened=OpenCone(plane,bend,next,a1,a2,b1,b2,t,k);
+                        using(var piece=ConeSector(opened.Apex,plane.Normal,a1,a2,opened.Turn))using(var place=OcctGeometryBridge.ToNative(map))flat.Add(piece.Transformed(place));
+                        flatArea+=opened.Area;bendVolume+=opened.Volume;bends++;cones++;
+                        if(!mapped.ContainsKey(q)){mapped[q]=map*opened.Unbend;queue.Enqueue(q);}
+                        continue;
+                    }
                     double angle=Math.Acos(Math.Clamp(plane.Normal.Dot(next.Normal),-1,1));
                     var radial=bend.Point-bend.AxisPoint;radial-=bend.AxisDirection*radial.Dot(bend.AxisDirection);
                     double inner=bend.Normal.Dot(radial)<0?bend.Radius:bend.Radius-t;
@@ -146,7 +160,7 @@ public sealed partial class OcctGeometryKernel
             }
             double expected=planar*t+bendVolume;
             if(Math.Abs(expected-volume)>Math.Max(1e-6,volume*1e-5))
-                throw new CadValidationException($"The body is not a uniform {t:0.###} mm sheet of planar faces and cylindrical bends seen from this face (volume {volume:0.###} vs {expected:0.###} mm³).");
+                throw new CadValidationException($"The body is not a uniform {t:0.###} mm sheet of planar faces and cylindrical or conical bends seen from this face (volume {volume:0.###} vs {expected:0.###} mm³).");
             token.ThrowIfCancellationRequested();
             var blank=flat[0].Clone();
             try
@@ -163,7 +177,7 @@ public sealed partial class OcctGeometryKernel
                 using var direction=new global::OCCT.gp_Vec(0,0,-t);using var prism=new global::OCCT.BRepPrimAPI_MakePrism(blank,direction);using var solid=prism.Shape();
                 if(Count(solid,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("The flat pattern falls apart into several pieces.");
                 using var back=OcctGeometryBridge.ToNative(frame);
-                diagnostics.Add(new("SHEETMETAL.UNFOLD",$"Unfolded {bends} bends of a {t:0.###} mm sheet with K = {k:0.###}: flat blank {flatArea:0.###} mm²."));
+                diagnostics.Add(new("SHEETMETAL.UNFOLD",$"Unfolded {bends} bends{(cones>0?$" ({cones} conical)":"")} of a {t:0.###} mm sheet with K = {k:0.###}: flat blank {flatArea:0.###} mm²."));
                 return solid.Transformed(back);
             }
             finally{blank.Dispose();}
@@ -183,12 +197,76 @@ public sealed partial class OcctGeometryKernel
         using(var a=curve.Value(curve.FirstParameter()))start=V(a);
         using(var b=curve.Value(curve.LastParameter()))end=V(b);
         var along=end-start;if(along.Length<=1e-9)return false;
+        if(bend.Kind==UnfoldFaceKind.Cone)
+        {
+            // A generator: it runs through the apex at the half angle, and the cone is tangent to the plane along it when their normals agree.
+            var generator=(start-bend.AxisPoint).Length>(end-bend.AxisPoint).Length?start:end;var u=generator-bend.AxisPoint;
+            if(u.Length<=1e-9)return false;u=u.Normalized();
+            if((start-bend.AxisPoint).Cross(u).Length>1e-6||(end-bend.AxisPoint).Cross(u).Length>1e-6||Math.Abs(Math.Abs(u.Dot(bend.AxisDirection))-Math.Cos(bend.HalfAngle))>1e-7)return false;
+            return ConeNormal(bend,generator).Dot(plane.Normal)>1-1e-6;
+        }
         if(Math.Abs(along.Normalized().Dot(bend.AxisDirection))<1-1e-7)return false;
         // On the bend, the outward normal at the line is radial; it must match the plane's.
         var mid=(start+end)*0.5;var radial=mid-bend.AxisPoint;radial-=bend.AxisDirection*radial.Dot(bend.AxisDirection);
         if(radial.Length<=1e-9)return false;
         var bendNormal=radial.Normalized()*(bend.Normal.Dot(bend.Point-bend.AxisPoint-bend.AxisDirection*(bend.Point-bend.AxisPoint).Dot(bend.AxisDirection))>0?1:-1);
         return bendNormal.Dot(plane.Normal)>1-1e-6;
+    }
+
+    /// <summary>Unit normal of a cone at a point of it, on the side the face is seen from.</summary>
+    private static Vector3d ConeNormal(UnfoldFace cone,Vector3d point)
+    {
+        Vector3d Away(Vector3d p)
+        {
+            var u=(p-cone.AxisPoint).Normalized();var side=u.Dot(cone.AxisDirection)>0?cone.AxisDirection:cone.AxisDirection*-1;
+            var radial=(u-side*u.Dot(side)).Normalized();return (radial*Math.Cos(cone.HalfAngle)-side*Math.Sin(cone.HalfAngle)).Normalized();
+        }
+        return Away(point)*(cone.Normal.Dot(Away(cone.Point))>0?1:-1);
+    }
+
+    private readonly record struct OpenedCone(Vector3d Apex,double Turn,double Area,double Volume,RigidTransform3d Unbend);
+
+    /// <summary>
+    /// A conical bend opened into the plane of <paramref name="plane"/>: the neutral cone has the same axis, so its apex lies on the tangent line, and
+    /// its development is a sector about that apex. The bend must run between two generators and end square to them.
+    /// </summary>
+    private static OpenedCone OpenCone(UnfoldFace plane,UnfoldFace bend,UnfoldFace next,Vector3d a1,Vector3d a2,Vector3d b1,Vector3d b2,double t,double k)
+    {
+        double half=bend.HalfAngle,slope=Math.Tan(half),sine=Math.Sin(half),cosine=Math.Cos(half);
+        double S(Vector3d p)=>(p-bend.AxisPoint).Length;
+        double near=Math.Min(S(a1),S(a2)),far=Math.Max(S(a1),S(a2)),length=far-near;
+        if(Math.Abs(Math.Min(S(b1),S(b2))-near)>1e-6||Math.Abs(Math.Max(S(b1),S(b2))-far)>1e-6)throw new CadValidationException("A conical bend does not end square to its bend lines.");
+        var outer=S(a1)>S(a2)?a1:a2;var outerB=S(b1)>S(b2)?b1:b2;var u=(outer-bend.AxisPoint).Normalized();var side=u.Dot(bend.AxisDirection)>0?bend.AxisDirection:bend.AxisDirection*-1;
+        // Seen from inside, the skin is the inner one and the sheet lies outside of it.
+        var radial=(u-side*u.Dot(side)).Normalized();bool inside=ConeNormal(bend,outer).Dot(radial)<0;
+        double inner=inside?0:-t;if(near*slope+inner<-1e-7)throw new CadValidationException("A bend is tighter than the sheet thickness.");
+        Vector3d Across(Vector3d n)=>(n-bend.AxisDirection*n.Dot(bend.AxisDirection)).Normalized();
+        double angle=Math.Acos(Math.Clamp(Across(plane.Normal).Dot(Across(next.Normal)),-1,1));
+        RigidTransform3d About(Vector3d point,Vector3d axis,double turn)=>RigidTransform3d.Translate(point.X,point.Y,point.Z)*
+            new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(axis,turn))*RigidTransform3d.Translate(-point.X,-point.Y,-point.Z);
+        var unbend=new[]{About(bend.AxisPoint,bend.AxisDirection,angle),About(bend.AxisPoint,bend.AxisDirection,-angle)}.MaxBy(r=>r.Rotation.Rotate(next.Normal).Dot(plane.Normal));
+        if(unbend.Rotation.Rotate(next.Normal).Dot(plane.Normal)<1-1e-6||(unbend.Apply(outerB)-outer).Length>1e-5)
+            throw new CadValidationException("A bend’s faces are not related by a rotation about its axis.");
+        double shift=(inner+k*t)/slope;var apex=bend.AxisPoint-u*shift;double turn=angle*sine;
+        // Toward the bend: the neutral sector lies on the side of the tangent line where the bend is.
+        var across=bend.Point-a1;across-=plane.Normal*across.Dot(plane.Normal);across-=u*across.Dot(u);
+        if(plane.Normal.Cross(u).Dot(across)<0)turn=-turn;
+        double area=Math.Abs(turn)/2*((far+shift)*(far+shift)-(near+shift)*(near+shift));
+        double volume=angle*cosine*((near+far)/2*slope+inner+t/2)*length*t;
+        return new(apex,turn,area,volume,About(apex,plane.Normal,turn)*unbend);
+    }
+
+    /// <summary>The planar sector swept by the segment a1–a2, which points at the apex, turning about the normal.</summary>
+    private static Shape ConeSector(Vector3d apex,Vector3d normal,Vector3d a1,Vector3d a2,double turn)
+    {
+        var axis=normal*Math.Sign(turn);var spin=Quaterniond.FromAxisAngle(axis,Math.Abs(turn));
+        Vector3d Turned(Vector3d p)=>apex+spin.Rotate(p-apex);var b1=Turned(a1);var b2=Turned(a2);
+        Shape? Arc(Vector3d from,Vector3d to)=>(from-apex).Length<=1e-9?null:ArcEdge(apex,axis,from,to,(from-apex).Length);
+        using var first=LineEdge(a1,a2);using var far=Arc(a2,b2);using var last=LineEdge(b2,b1);using var near=Arc(a1,b1);
+        using var wires=new global::OCCT.BRepBuilderAPI_MakeWire();
+        foreach(var edge in new[]{first,far,last,near}.OfType<Shape>()){using var native=global::OCCT.TopoDSFunctions.Edge(edge);wires.Add(native);}
+        if(!wires.IsDone())throw new CadValidationException("The developed conical bend is not closed.");
+        using var wire=wires.Wire();using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,true);return maker.Face();
     }
 
     private static Shape Quad(Vector3d[] corners)

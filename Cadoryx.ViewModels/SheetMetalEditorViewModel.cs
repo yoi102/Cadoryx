@@ -19,8 +19,10 @@ public sealed partial class SheetMetalFlangeViewModel:ObservableObject
 {
     [ObservableProperty] private int edge;
     [ObservableProperty] private double length=20,angleDegrees=90,startInset,endInset;
+    /// <summary>Inner radius of the bend at either end of the edge; empty for the radius of the part.</summary>
+    [ObservableProperty] private double? startRadius,endRadius;
     [ObservableProperty] private SheetMetalBendDirection direction;
-    public SheetMetalFlange Value=>new(Edge,Length,AngleDegrees,Direction,StartInset,EndInset);
+    public SheetMetalFlange Value=>new(Edge,Length,AngleDegrees,Direction,StartInset,EndInset){StartRadius=StartRadius,EndRadius=EndRadius};
 }
 
 /// <summary>Base flange, edge flanges, flat pattern and bend table. Preview prepares; Confirm commits that exact state.</summary>
@@ -68,7 +70,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
                 Thickness=recipe.Thickness;BendRadius=recipe.BendRadius;KFactor=recipe.KFactor;Flat=recipe.Flat;ObjectName=existing.Name;
                 CloseCorners=recipe.CloseCorners;Cutouts=FormatCutouts(recipe);
                 PositionX=recipe.Placement.Translation.X;PositionY=recipe.Placement.Translation.Y;PositionZ=recipe.Placement.Translation.Z;
-                foreach(var f in recipe.Flanges)AddRow(new(){Edge=f.Edge,Length=f.Length,AngleDegrees=f.AngleDegrees,Direction=f.Direction,StartInset=f.StartInset,EndInset=f.EndInset});
+                foreach(var f in recipe.Flanges)AddRow(new(){Edge=f.Edge,Length=f.Length,AngleDegrees=f.AngleDegrees,Direction=f.Direction,StartInset=f.StartInset,EndInset=f.EndInset,StartRadius=f.StartRadius,EndRadius=f.EndRadius});
             }
             else for(int i=0;i<4;i++)AddRow(new(){Edge=i});
             Flanges.CollectionChanged+=(_,_)=>Edited();
@@ -102,7 +104,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
             var recipe=BuildRecipe();
             BendTable=string.Join(Environment.NewLine,recipe.BendTable().Select(b=>string.Format(CultureInfo.CurrentCulture,
                 L("SheetMetalBendRow","Bend {0} · edge {1} · {2:0.##}° · R {3:0.###} · K {4:0.###} · BA {5:0.###} · BD {6} · flat {7:0.###}"),
-                b.Flange,b.Edge,b.AngleDegrees,b.InnerRadius,b.KFactor,b.Allowance,double.IsFinite(b.Deduction)?b.Deduction.ToString("0.###",CultureInfo.CurrentCulture):"—",b.FlatWidth)));
+                b.Flange,b.Edge,b.AngleDegrees,b.InnerRadius,b.KFactor,b.Allowance,double.IsFinite(b.Deduction)?b.Deduction.ToString("0.###",CultureInfo.CurrentCulture):"—",b.FlatWidth)+(b.IsConical?string.Format(CultureInfo.CurrentCulture,L("SheetMetalConicalBend"," · conical to R {0:0.###}, BA {1:0.###}"),b.EndRadius,b.EndAllowance):"")));
         }
         catch(Exception e){BendTable=e.Message;}
     }
