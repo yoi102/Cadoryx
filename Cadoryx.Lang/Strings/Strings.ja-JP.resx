@@ -3988,7 +3988,7 @@
     <value>拘束が多すぎて確認できません</value>
   </data>
   <data name="ExtrusionFromNeedsFreeform" xml:space="preserve">
-    <value>曲面から開始するには、開始面と終了面の両方が Bézier または B スプライン面である必要があります。</value>
+    <value>曲面から開始するには、開始面と終了面の両方が直線の辺を持つ平面、Bézier または B スプライン面である必要があります。</value>
   </data>
   <data name="DrawingPrintPaperMissing" xml:space="preserve">
     <value>{0} には次の図面の用紙がなく、原寸で印刷できません: {1}。紙上の縮尺が正しくない可能性があります。印刷しますか？</value>

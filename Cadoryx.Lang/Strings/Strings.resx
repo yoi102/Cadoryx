@@ -4010,7 +4010,7 @@
     <value>Too many constraints to check</value>
   </data>
   <data name="ExtrusionFromNeedsFreeform" xml:space="preserve">
-    <value>Starting at a surface needs a Bezier or B-spline face at both ends.</value>
+    <value>Starting at a surface needs a plane with straight edges, a Bezier or a B-spline face at both ends.</value>
   </data>
   <data name="DrawingPrintPaperMissing" xml:space="preserve">
     <value>{0} cannot print these sheets on their paper at full size: {1}. The drawing scale may be wrong on paper. Print anyway?</value>

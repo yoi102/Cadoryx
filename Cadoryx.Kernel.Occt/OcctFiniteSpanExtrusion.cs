@@ -52,6 +52,8 @@ public sealed partial class OcctGeometryKernel
             }
             using var fromMap=TopologySnapshot.Create(fromRoot);ConfirmFaceFeatureMap(fromMap,[first.Selection]);
             using var untilMap=TopologySnapshot.Create(untilRoot);ConfirmFaceFeatureMap(untilMap,[options.LimitFace!]);
+            // A plane enters the proof as the bilinear patch it is; the original stays what is validated, fingerprinted and checked for changes.
+            using var fromPatch=PlanarSpanPatch(from);using var untilPatch=PlanarSpanPatch(until);
             var normal=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ);
             if(Math.Abs(NativePlanarNormal(support).Dot(normal))<1-1e-10)
                 throw new CadValidationException("The complete FromUntil profile must lie in its exact planar support.");
@@ -89,9 +91,9 @@ public sealed partial class OcctGeometryKernel
                 var x=recipe.Placement.Rotation.Rotate(new Vector3d(1,0,0));var y=recipe.Placement.Rotation.Rotate(new Vector3d(0,1,0));
                 var origin=recipe.Placement.Translation;
                 var plane=new Axis3(new(origin.X,origin.Y,origin.Z),new(normal.X,normal.Y,normal.Z),new(x.X,x.Y,x.Z),new(y.X,y.Y,y.Z));
-                using var built=FiniteFromUntilNativeCandidate91.Build(source,profile,support,from,until,plane,
+                using var built=FiniteFromUntilNativeCandidate91.Build(source,profile,support,fromPatch??from,untilPatch??until,plane,
                     new(direction.X,direction.Y,direction.Z),options.Operation==ExtrusionOperation.Fuse,token,
-                    fromGraph:fromRoot,untilGraph:untilRoot);
+                    fromGraph:fromPatch??fromRoot,untilGraph:untilPatch??untilRoot);
                 using var result=extractNewBody?CopyFiniteSurfaceMaterial(built.Material,token):CopyOffsetSolid(built.Result,token);
                 foreach(var item in new[]{(Shape:source,Map:sourceMap),(Shape:fromRoot,Map:fromMap),(Shape:untilRoot,Map:untilMap)})
                 {
@@ -123,8 +125,59 @@ public sealed partial class OcctGeometryKernel
         _=FreeformAuthoring.InspectOriginalFacePCurveRepresentations(exactMember);
     }
 
-    // Source-only integration seam. With qualified91 this optional method has
-    // no implementation, so all prior original coefficient guards still run.
+    // Planes with straight edges are handled; cylinders, spheres and curved edges still go to the coefficient guards, which refuse them.
     static partial void TryConfirmOriginalAnalyticSpanLimit(Shape originalGraph,Shape exactMember,
         CancellationToken token,ref bool handled);
+    static partial void TryConfirmOriginalAnalyticSpanLimit(Shape originalGraph,Shape exactMember,CancellationToken token,ref bool handled)
+    {
+        if(exactMember.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return;
+        RequireStraightEdges(exactMember,token);handled=true;
+    }
+    private static void RequireStraightEdges(Shape face,CancellationToken token)
+    {
+        foreach(var part in face.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
+        using(part)
+        {
+            token.ThrowIfCancellationRequested();
+            using var edge=global::OCCT.TopoDSFunctions.Edge(part);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(edge);
+            if(curve.GetType()!=global::OCCT.GeomAbs_CurveType.GeomAbs_Line)
+                throw new CadValidationException("A planar From or Until face must be bounded by straight edges; curved edges have no boundary proof.");
+        }
+    }
+
+    /// <summary>
+    /// The plane of a face as a bilinear patch with the same parameters, wider than the face, and the face cut out of it by its own edges and parameter
+    /// curves. Null for other surfaces. The four corners are the plane's own points, so nothing is fitted.
+    /// </summary>
+    private static Shape? PlanarSpanPatch(Shape limit)
+    {
+        if(limit.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return null;
+        using var copier=new global::OCCT.BRepBuilderAPI_Copy(limit);using var copy=copier.Shape();using var face=global::OCCT.TopoDSFunctions.Face(copy);
+        double u1=0,u2=0,v1=0,v2=0;global::OCCT.BRepTools.UVBounds(face,ref u1,ref u2,ref v1,ref v2);
+        double margin=Math.Max(u2-u1,v2-v1)*1e-6;u1-=margin;u2+=margin;v1-=margin;v2+=margin;
+        using var adaptor=global::OCCT.Handle_BRepAdaptor_Surface.Create(face,false);
+        ModelPoint At(double u,double v){using var p=adaptor.Value(u,v);return new(p.X(),p.Y(),p.Z());}
+        ModelPoint a=At(u1,v1),b=At(u1,v2),c=At(u2,v1),d=At(u2,v2);double scale=Math.Max(1,new[]{a,b,c,d}.Max(p=>Math.Max(Math.Abs(p.X),Math.Max(Math.Abs(p.Y),Math.Abs(p.Z)))));
+        if(Math.Max(Math.Abs(a.X+d.X-b.X-c.X),Math.Max(Math.Abs(a.Y+d.Y-b.Y-c.Y),Math.Abs(a.Z+d.Z-b.Z-c.Z)))>scale*1e-14)throw new CadValidationException("The plane cannot be written as a bilinear patch.");
+        var definition=FreeformSurfaceDefinition.BSpline(2,2,[a,b,c,d],[u1,u2],[2,2],[v1,v2],[2,2],1,1);
+        using var builder=new global::OCCT.BRep_Builder();var patch=new global::OCCT.TopoDS_Face();
+        try
+        {
+            using(var carrier=FreeformAuthoring.CreateSurfaceFace(definition))using(var carrierFace=global::OCCT.TopoDSFunctions.Face(carrier))using(var surface=global::OCCT.BRep_Tool.Surface(carrierFace))
+                builder.MakeFace(patch,surface,global::OCCT.BRep_Tool.Tolerance(face));
+            foreach(var part in copy.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
+            using(part)using(var edge=global::OCCT.TopoDSFunctions.Edge(part))
+            {
+                double first=0,last=0;using var curve=global::OCCT.BRep_Tool.CurveOnSurface(edge,face,ref first,ref last);
+                if(curve.IsNull())throw new CadValidationException("An edge of the planar face has no parameter curve.");
+                builder.UpdateEdge(edge,curve,patch,global::OCCT.BRep_Tool.Tolerance(edge));
+            }
+            using(var forward=copy.Oriented(global::OCCT.TopAbs_Orientation.TopAbs_FORWARD))using(var walk=new global::OCCT.TopoDS_Iterator(forward,true,true))
+                for(;walk.More();walk.Next()){using var wire=walk.Value();builder.Add(patch,wire);}
+            patch.Orientation(copy.Orientation());
+            if(!patch.GetValidationReport(true,true).IsValid)throw new CadValidationException("The planar face is not valid on its patch.");
+            return patch;
+        }
+        catch{patch.Dispose();throw;}
+    }
 }

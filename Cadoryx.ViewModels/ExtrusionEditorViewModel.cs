@@ -86,7 +86,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public bool CanSetBackwardVertex=>IsTwoSided&&BackwardTermination==ExtrusionTermination.Vertex;
     public bool CanSetStart=>SelectedProfile?.Source is null;
     public bool CanSetLimit=>Termination==ExtrusionTermination.Plane&&SelectedDatum?.Value is null||Termination==ExtrusionTermination.Vertex;
-    private static bool CanStartAt(ExtrusionSurfaceKind kind)=>kind is ExtrusionSurfaceKind.General or ExtrusionSurfaceKind.Unknown;
+    private static bool CanStartAt(ExtrusionSurfaceKind kind)=>kind is ExtrusionSurfaceKind.General or ExtrusionSurfaceKind.Plane or ExtrusionSurfaceKind.Unknown;
     private void SyncFromSurfaces()
     {
         var wanted=Surfaces.Where(s=>CanStartAt(s.Limit.Kind)).ToArray();
@@ -247,7 +247,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
             if(Termination!=ExtrusionTermination.FiniteSurface)throw new CadValidationException(Strings.ExtrusionFromNeedsUntil);
             var choice=SelectedFromSurface?.Limit??throw new CadValidationException(Strings.ExtrusionSelectFromSurface);
             if(!CanStartAt(choice.Kind)||SelectedSurface is {} until&&!CanStartAt(until.Limit.Kind))
-                throw new CadValidationException(Strings.ResourceManager.GetString("ExtrusionFromNeedsFreeform",Strings.Culture)??"Starting at a surface needs a Bezier or B-spline face at both ends.");
+                throw new CadValidationException(Strings.ResourceManager.GetString("ExtrusionFromNeedsFreeform",Strings.Culture)??"Starting at a surface needs a plane with straight edges, a Bezier or a B-spline face at both ends.");
             from=new(choice.Selection,choice.Geometry,FromSurfaceBranch);
         }
         var recipe=new ExtrudeRecipe(old.Profile,CanSetDistance?Distance:0,frame,new(Side,CanSetBackward?Backward:0,Operation,source,Termination,plane,datum?.Id,datum?.Revision,face?.Selection,face?.Geometry,

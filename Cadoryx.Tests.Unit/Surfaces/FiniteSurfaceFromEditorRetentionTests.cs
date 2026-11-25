@@ -105,22 +105,22 @@ public sealed class FiniteSurfaceFromEditorRetentionTests
                     var until=Assert.IsType<ExtrudeRecipe>(snapshot.Features[id].Recipe).Options!;
                     await using(var fresh=new ExtrusionEditorViewModel(document,kernel))
                     {
-                        foreach(var kind in new[]{ExtrusionSurfaceKind.Plane,ExtrusionSurfaceKind.Sphere,ExtrusionSurfaceKind.Cylinder})
+                        foreach(var kind in new[]{ExtrusionSurfaceKind.Sphere,ExtrusionSurfaceKind.Cylinder})
                             fresh.Surfaces.Add(new(new(until.LimitFace!,until.LimitGeometry!,kind),kind.ToString()));
                         fresh.Surfaces.Add(new(new(from.Selection,from.Geometry,ExtrusionSurfaceKind.General),"Freeform"));
                         fresh.Termination=ExtrusionTermination.FiniteSurface;
-                        Assert.Equal(4,fresh.Surfaces.Count);Assert.Equal("Freeform",Assert.Single(fresh.FromSurfaces).Label);
+                        Assert.Equal(3,fresh.Surfaces.Count);Assert.Equal("Freeform",Assert.Single(fresh.FromSurfaces).Label);
                         // One freeform face cannot be both ends.
                         Assert.False(fresh.ShowStartReference);
-                        fresh.Surfaces.Add(new(new(until.LimitFace!,until.LimitGeometry!,ExtrusionSurfaceKind.General),"Other"));
+                        fresh.Surfaces.Add(new(new(until.LimitFace!,until.LimitGeometry!,ExtrusionSurfaceKind.Plane),"Plane"));
                         Assert.Equal(2,fresh.FromSurfaces.Count);Assert.True(fresh.ShowStartReference);
                         fresh.Surfaces.Clear();Assert.Empty(fresh.FromSurfaces);
                     }
-                    // Ending a surface start at a plane says why, before the kernel is asked.
+                    // Ending a surface start at a cylinder says why, before the kernel is asked.
                     await using var editor=new ExtrusionEditorViewModel(document,kernel,id);
                     Assert.Contains(editor.SelectedFromSurface!,editor.FromSurfaces);
-                    var plane=new ExtrusionSurfaceChoice(new(until.LimitFace!,until.LimitGeometry!,ExtrusionSurfaceKind.Plane),"Plane");
-                    editor.Surfaces.Add(plane);editor.SelectedSurface=plane;
+                    var cylinder=new ExtrusionSurfaceChoice(new(until.LimitFace!,until.LimitGeometry!,ExtrusionSurfaceKind.Cylinder),"Cylinder");
+                    editor.Surfaces.Add(cylinder);editor.SelectedSurface=cylinder;
                     int before=kernel.Calls;await editor.PreviewCommand.ExecuteAsync(null);
                     Assert.Contains(Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ExtrusionFromNeedsFreeform",Cadoryx.Lang.Strings.Strings.Culture)!,editor.Status);
                     Assert.Equal(before,kernel.Calls);Assert.False(editor.CanConfirm);
