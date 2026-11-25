@@ -1,6 +1,7 @@
 # 安装包、许可清单、签名和 CI（R9）
 
-全部脚本都能用 Windows PowerShell 5.1 运行，不需要 pwsh。`tools/ArtifactRetention` 的脚本仍要求 pwsh 7.4（本机没有），没有改。
+全部脚本都能用 Windows PowerShell 5.1 运行，不需要 pwsh。`tools/ArtifactRetention` 的脚本要求 pwsh 7.4：本机有 7.6.9（不在 PATH，
+`G:\proCache\OCCT.CSharp.Wrapper\tools\pwsh-7.6.9\pwsh\pwsh.exe`），`artifacts` 联接已建立并核验。
 
 ## 安装包
 
@@ -18,14 +19,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
   `G:\proCache\Cadoryx\installer-20261125-r9b`（登记工具需要 pwsh，所以这次没有登记，也不会被自动清理）。
 - 构建发现一个真实缺陷：`Cadoryx.Mcp` 的锁文件没有 win-x64，锁定模式下的自包含还原必然失败。已在项目里声明 `RuntimeIdentifiers` 并更新锁文件。
 
+- 2026-11-26 用登记的运行 `installer-20261126-001` 构建 `Cadoryx-0.7.22-win-x64.msi`，682 个文件解包后与清单一致，未签名。
+- **干净机器上的安装没有验证成功**：本机的 Windows 沙盒起不来（`wsb start` 返回 `0x80070490`，用户没有授权查看沙盒窗口），没有改系统设置。
+  `verify-installer.ps1` 加了 `-SoftwareOpenGl`，没有显卡驱动的机器上可以带软件 OpenGL 跑启动检查；这条路径也还没有运行过。
+- 发布目录里的程序用临时用户目录（`CADORYX_USER_DATA`）在本机真实桌面上启动过一次，窗口正常响应，没有用鼠标键盘操作。
+
 ## 签名与时间戳
 
 `-SigningThumbprint` 用当前用户证书存储里的证书签名自己的程序（`Cadoryx.*.exe/dll`）和 MSI；`-TimestampUrl` 加 RFC 3161 时间戳，
-并检查签名确实带有时间戳。清单记录签名指纹和时间戳服务。正式证书和时间戳服务由用户提供；这两条路径**没有运行过**（没有动证书存储）。
+并检查签名确实带有时间戳。清单记录签名指纹和时间戳服务。正式证书和时间戳服务由用户提供。
+
+2026-11-26：签名部分移到 `scripts/signing.ps1`，加了 `-SigningPfx`（密码从 `CADORYX_PFX_PASSWORD` 读，不出现在我们的命令行里）。`scripts/test-signing.ps1` 在本机
+实际跑通：临时生成的代码签名证书（PFX）加本机 RFC 3161 时间戳服务，签名者和时间戳都核对，改一个字节报 `HashMismatch`；不动任何证书存储，不联外网。
+证书是自签的，所以 Windows 不信任（`UnknownError`），这里只证明流程。证书存储（`-SigningThumbprint`）和真实时间戳服务仍没有运行过。
 
 ## 许可清单
 
-`scripts/update-third-party-notices.ps1` 根据还原结果写 `licenses/THIRD-PARTY-NOTICES.md`：30 个随程序发布的包、版本、许可、版权，以及包里带的
+`scripts/update-third-party-notices.ps1` 根据还原结果写 `licenses/THIRD-PARTY-NOTICES.md`：31 个随程序发布的包、版本、许可、版权，以及包里带的
 11 份许可文本（OCCT 的 LGPL 2.1 与例外、FreeType、zlib、RapidJSON、Ms-PL 等）。清单随程序安装。`-Check` 只核对；构建安装包前和 CI 里都会核对，
 单元测试 `ThirdPartyNoticesTests` 核对锁文件里的包都在清单里。法律审核由用户决定，这里只是如实列出包自己声明的内容。
 

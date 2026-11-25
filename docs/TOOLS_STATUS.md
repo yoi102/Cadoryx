@@ -30,6 +30,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Fi
 `ToExtString()` 和 `ToUtf8()` 实测返回正确文字（含中文）。下表 `MulticopyHistoryProbe` 的 4 项和 `OcctCapabilityProbe` 的 2 项失败都由此引起：
 在临时目录的源码副本里把这三处改成 `ToExtString()` 后，两个探针全部通过。
 
+**2026-11-26 已在应用里修复**（`ImportedNamesTests`，修复前失败、修复后通过），两个探针重跑全部通过。合并后的 54 个工具工程重新构建，全部 0 错误 0 警告。
+
 ## 各项目
 
 “运行”指无人值守的控制台或测试运行，输出在临时目录，没有提交。窗口项目按要求只编译。
@@ -74,9 +76,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Fi
 | `MixedContactProbe` | 通过 | 没有运行：输入见注 1 |
 | `ModeledThreadDrawingProbe` | 通过 | 没有运行：输入见注 1 |
 | `MulticopyExchangeProbe` | 通过 | `rotated-colors.step` 和上面生成的 `source.xbf` 成功 |
-| `MulticopyHistoryProbe` | 通过 | 16 项中 12 通过、**4 失败**（名称和图层读取，上述应用缺陷） |
+| `MulticopyHistoryProbe` | 通过 | 16 项全部通过（2026-11-26，名称缺陷修复后）|
 | `OcctApiUsageAudit` | 通过 | 20 个程序集，518 个类型、2409 个成员。识别对象从 OcctSharp 改为 OCCT.Wrapper |
-| `OcctCapabilityProbe` | 通过 | 主运行 55 项中 53 通过、**2 失败**（“Layer lost”“Part name was lost”，上述应用缺陷）；另外 11 个模式全部通过。见注 3 |
+| `OcctCapabilityProbe` | 通过 | 主运行全部通过（2026-11-26，名称缺陷修复后）；另外 11 个模式此前全部通过。见注 3 |
 | `OffsetWorkflowProbe` | 通过 | 没有运行：输入见注 1 |
 | `SketchProbe` | 通过 | `m4s1-sketches.cadoryx` 通过 |
 | `SlidingContactGeometryProbe` | 通过 | 64 个样本通过 |
