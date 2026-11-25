@@ -10,8 +10,8 @@ public static class ShapeHistoryModeling
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(transform);
-        Require(Math.Abs(Math.Abs(transform.ScaleFactor()) - 1) <= 1e-12,
-            "Topology history supports rigid placement and exact reflection.");
+        Require(double.IsFinite(transform.ScaleFactor()) && Math.Abs(transform.ScaleFactor()) > 1e-12,
+            "Topology history needs a finite, non-singular transformation.");
         using var graph = new NativeFeatureInputGraph([source.Shape]);
         using var algorithm = new BRepBuilderAPI_Transform(graph.At(0), transform, true, false);
         using var result = new NativeFeatureResultBuilder(LocalFeatureOperation.Transform) { Ready = true };

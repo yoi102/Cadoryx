@@ -31,7 +31,7 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateShell(ShellRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);RequireFaceFeatureSolid(shape,token);
-        using(var map=TopologySnapshot.Create(shape))ConfirmFaceFeatureMap(map,FaceFeatureRecipes.Faces(recipe));
+        using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,FaceFeatureRecipes.Faces(recipe));
         var faces=shape.GetFaces();
         try
         {
@@ -45,10 +45,30 @@ public sealed partial class OcctGeometryKernel
             double tolerance=Math.Max(1e-6,before*1e-7);
             if(before-overlap<=tolerance||(!recipe.Outward&&Math.Abs(after-overlap)>tolerance)||(recipe.Outward&&after-overlap<=tolerance))
                 throw new CadValidationException("Shell did not remove source material or differs from its authored offset direction.");
+            double direction=recipe.Outward?1:-1;
+            var traced=OffsetHistoryModeling.Build(map,direction*recipe.Thickness,recipe.SharpCorners,recipe.ClosingFaces.Select(f=>map.Select(f.FullTopologyIndex)).ToArray(),
+                recipe.FaceThicknesses.Select(t=>(map.Select(t.Face.FullTopologyIndex),direction*t.Thickness)).ToArray());
+            if(SameOffsetResult(traced,result,token)&&FinishTraced(recipe.Source,map,traced,assets,token) is {} finished)return finished;
             token.ThrowIfCancellationRequested();using var stored=OcctGeometryBridge.StoreShape(result,assets);
             return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED","Shell original-to-final topology history is unavailable; select final topology explicitly.")]);
         }
         finally{foreach(var face in faces)face?.Dispose();}
+    }
+    /// <summary>The traced operation is the accepted one: one valid solid of the same volume and topology. Disposes it otherwise.</summary>
+    private static bool SameOffsetResult(LocalFeatureResult traced,Shape accepted,CancellationToken token)
+    {
+        bool same=false;
+        try
+        {
+            if(!traced.Diagnostics.AlgorithmDone||!traced.Diagnostics.ShapeIsValid)return false;
+            var shape=traced.RequireShape();
+            if(shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return false;
+            double a=AuthoringMeasure(shape,MassPropertyKind.Volume),b=AuthoringMeasure(accepted,MassPropertyKind.Volume);
+            token.ThrowIfCancellationRequested();
+            return same=Math.Abs(a-b)<=Math.Max(1e-6,b*1e-7)&&shape.GetTopologySummary().UniqueCounts.FaceCount==accepted.GetTopologySummary().UniqueCounts.FaceCount&&
+                shape.GetValidationReport(geometryChecks:true,exact:true).IsValid&&shape.GetSelfInterferenceReport().IsClear;
+        }
+        finally{if(!same)traced.Dispose();}
     }
     /// <summary>Offset of a solid, or the wall it leaves behind when some faces are opened; single faces may move by their own distance.</summary>
     private static Shape OffsetSolid(Shape shape,double distance,bool sharp,IReadOnlyList<Shape> open,IEnumerable<(Shape Face,double Distance)> own,CancellationToken token)

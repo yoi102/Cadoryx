@@ -112,7 +112,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
                     var feature=snapshot.Features[step.Feature];var history=feature.TopologyHistory;
                     HistoryResolution Stop(HistoryResolutionStatus status,string? code=null)=>Annotate(HistoryFailure(status,code),feature.Id);
                     if(feature.IsStale)return Stop(HistoryResolutionStatus.Stale);
-                    if(feature.Recipe is not (LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or BooleanRecipe or DraftRecipe or HoleRecipe or HolePatternRecipe {Layout.IncludeSource:true} or RepetitionRecipe)||history is null)return Stop(HistoryResolutionStatus.Unsupported,"MISSING_HISTORY");
+                    if(feature.Recipe is not (LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe or ContourLocalRecipe or PlanarPushPullRecipe or DefeatureRecipe or BooleanRecipe or DraftRecipe or HoleRecipe or HolePatternRecipe {Layout.IncludeSource:true} or RepetitionRecipe)&&!TopologyHistory.IsExtended(feature.Recipe)||history is null)return Stop(HistoryResolutionStatus.Unsupported,"MISSING_HISTORY");
                     if(history.ResultRevision!=feature.Result.Revision||history.ResultAsset!=feature.Result.AssetId)return Stop(HistoryResolutionStatus.Stale);
                     try{history.ValidateFor(feature);}
                     catch(CadValidationException){return Stop(HistoryResolutionStatus.Unsupported,"INVALID_HISTORY");}
@@ -222,9 +222,18 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
             DraftRecipe draft=>EvaluateDraft(draft,assets,token),
             BooleanRecipe boolean=>EvaluateBoolean(boolean,assets,token),
             RepetitionRecipe repetition=>EvaluateRepetition(repetition,assets,token),
+            ExtrudeRecipe {Options.Source:not null} extrusion=>EvaluateExtrusion(extrusion,assets,token),
+            ShellRecipe shell=>EvaluateShell(shell,assets,token),
+            SolidOffsetRecipe offset=>EvaluateSolidOffset(offset,assets,token),
+            FaceOffsetRecipe faceOffset=>EvaluateFaceOffset(faceOffset,assets,token),
+            ScaleRecipe scale=>EvaluateScale(scale,assets,token),
+            SplitRecipe split=>EvaluateSplit(split,assets,token),
+            TransformRecipe move=>EvaluateMove(move,assets,token),
+            ThinWallRecipe thin=>EvaluateThinWall(thin,assets,token),
+            SideDraftRecipe sideDraft=>EvaluateSideDraft(sideDraft,assets,token),
             _=>throw new CadValidationException("Native history replay is unavailable for this recipe.")
         };
-        return SameNativeHistoryReplay(replay.TopologyHistory,expected);
+        return SameNativeHistoryReplay(replay?.TopologyHistory,expected);
     }
     internal static bool SameNativeHistoryReplay(TopologyHistory? actual,TopologyHistory expected)=>
         actual is not null&&actual.SchemaVersion==expected.SchemaVersion&&

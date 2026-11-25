@@ -85,6 +85,10 @@ public static class ExtendedModelingCapability
     public const string GuidedOptionsVersion="0.7.16";
     public static bool UsesGuidedOptions(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is SweepRecipe {Options:{IsDefault:false}} or LoftRecipe {Options:{IsDefault:false}} or
         ShellRecipe {SharpCorners:true} or ShellRecipe {FaceThicknesses.IsEmpty:false} or SolidOffsetRecipe {SharpCorners:true} or SolidOffsetRecipe {Hollow:true});
+    /// <summary>Capability declared when an extrusion, shell, offset, scale or split carries topology history (older readers know none for them).</summary>
+    public const string ExtendedHistory="cadoryx.extended-topology-history.1";
+    public const string ExtendedHistoryVersion="0.7.17";
+    public static bool UsesExtendedHistory(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.TopologyHistory is not null&&Cadoryx.Db.History.TopologyHistory.IsExtended(f.Recipe));
     public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
     /// <summary>
@@ -116,6 +120,7 @@ public static class ExtendedModelingCapability
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
         Check(PointContacts,UsesPointContacts(snapshot),true);
+        Check(ExtendedHistory,UsesExtendedHistory(snapshot),true);
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);
         Check(SketchRelations,UsesSketchRelations(snapshot),true);
     }

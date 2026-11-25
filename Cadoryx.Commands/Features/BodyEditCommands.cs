@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.History;
 using Cadoryx.Lang.Strings;
@@ -103,6 +104,7 @@ internal sealed class BodyFeatureCommand(string name,BodyId bodyId,bool consume,
                 var b=new CadBody(id,part.Id,label,result.Geometry,fid,body.LayerId,body.Appearance,body.IsVisible,body.MaterialId);
                 var feature=new FeatureDefinition(fid,part.Id,made.Length>1?$"{name} {i+1}":name,made[i],
                     consume&&body.Producer is {} input?[input]:ImmutableArray<FeatureId>.Empty,id,result.Geometry,OutputMetadata:BodyOutputMetadata.FromBody(b));
+                feature=feature with{TopologyHistory=TopologyHistory.For(result.TopologyHistory,feature.Inputs)};
                 bodies=bodies.Add(id,b);partBodies=partBodies.Add(id);features=features.Add(fid,feature);partFeatures=partFeatures.Add(fid);
             }
             doc=doc with{Bodies=bodies,Features=features,Definitions=doc.Definitions.SetItem(part.Id,part with{Bodies=partBodies,Features=partFeatures})};

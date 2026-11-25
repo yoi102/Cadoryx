@@ -6,6 +6,7 @@ using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
+using Cadoryx.NativeOcct.Features;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 
@@ -126,6 +127,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
                 double change=options.Operation==ExtrusionOperation.Cut?before-after:after-before;
                 if(change<=Math.Max(1e-9,before*1e-12))throw new CadValidationException("Extrusion did not change the target material.");
             }
+            if(ExtrusionWithHistory(recipe,source,effective,after,assets,token) is {} traced)return traced;
             using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:recipe.Profile.RequiresExactRegionInspection);
             if(stored.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound)||after<=1e-9)
                 throw new CadValidationException("Extrusion did not produce valid solid geometry.");
@@ -220,9 +222,23 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             if((options.Operation==ExtrusionOperation.Cut?before-after:after-before)<=Math.Max(1e-9,before*1e-12))
                 throw new CadValidationException("Extrusion did not change the target material.");
         }
+        if(ExtrusionWithHistory(recipe,source,tool,after,assets,token) is {} traced)return traced;
         using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:recipe.Profile.RequiresExactRegionInspection);
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),source is null?[]:[new("HISTORY.UNSUPPORTED",
             "Extrusion and target boolean history are not composed; reselect final topology explicitly.")]);
+    }
+    /// <summary>
+    /// The same fuse or cut with the faces, edges and vertices of the target followed through it. Null when the operation depends on more
+    /// than its target, or the native history cannot be proved; the caller then keeps the result without history.
+    /// </summary>
+    private static GeometryResult? ExtrusionWithHistory(ExtrudeRecipe recipe,Shape? source,Shape tool,double volume,IAssetStore assets,CancellationToken token)
+    {
+        var options=recipe.Options!;
+        if(source is null||options.Operation is not (ExtrusionOperation.Fuse or ExtrusionOperation.Cut)||recipe.AssetInputs.Count()!=1||recipe.Profile.RequiresExactRegionInspection)return null;
+        using var map=TopologySnapshot.Create(source);using var toolMap=TopologySnapshot.Create(tool);
+        var built=BooleanHistoryModeling.Build(options.Operation==ExtrusionOperation.Fuse?TopologyBooleanOperation.Fuse:TopologyBooleanOperation.Cut,[map,toolMap]);
+        if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.ShapeIsValid||Math.Abs(built.RequireShape().InspectVolumeProperties().Mass-volume)>Math.Max(1e-6,volume*1e-9)){built.Dispose();return null;}
+        return FinishTraced(options.Source!,map,built,assets,token,[toolMap]);
     }
     private static Vector3d[] Corners(Shape shape)
     {

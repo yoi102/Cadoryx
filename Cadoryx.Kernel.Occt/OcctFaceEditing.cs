@@ -105,10 +105,13 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
             double before=AuthoringMeasure(shape,MassPropertyKind.Volume),after=AuthoringMeasure(valid,MassPropertyKind.Volume),epsilon=Math.Max(1e-6,before*1e-7);
             if(recipe.Distance>0?after-before<=epsilon:before-after<=epsilon)
                 throw new CadValidationException("Face offset did not change material in its authored direction.");
+            var moved=new CadDiagnostic("FACE.OFFSET",FormattableString.Invariant($"Moved {recipe.Faces.Length} faces by {recipe.Distance:0.###} mm; volume {before:0.###} → {after:0.###} mm³."));
+            var traced=OffsetHistoryModeling.Build(map,0,true,[],recipe.Faces.Select(f=>(map.Select(f.FullTopologyIndex),recipe.Distance)).ToArray());
+            if(SameOffsetResult(traced,valid,token)&&FinishTraced(recipe.Source,map,traced,assets,token,null,moved) is {} finished)return finished;
             using var stored=OcctGeometryBridge.StoreShape(valid,assets);
             if(stored.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Face offset did not leave one solid.");
             return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
-                [new("FACE.OFFSET",FormattableString.Invariant($"Moved {recipe.Faces.Length} faces by {recipe.Distance:0.###} mm; volume {before:0.###} → {after:0.###} mm³.")),
+                [moved,
                  new("HISTORY.UNSUPPORTED","Face offset topology history is not composed; reselect final topology explicitly.")]);
         }
         finally{foreach(var member in members)member?.Dispose();}

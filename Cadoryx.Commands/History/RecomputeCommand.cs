@@ -244,7 +244,7 @@ internal static class FeatureRecompute
                 }
                 var result=await context.Kernel.EvaluateForDocumentAsync(current,context.Assets,cancellationToken).ConfigureAwait(false);
                 resources.Add(result);
-                doc=doc with {Features=doc.Features.SetItem(f.Id,f with {Recipe=current,Result=result.Geometry,SketchSource=sketchSource,TopologyHistory=result.TopologyHistory,RepetitionPresentation=result.RepetitionPresentation,GuidedModelingReport=result.GuidedModelingReport,IsStale=false})};
+                doc=doc with {Features=doc.Features.SetItem(f.Id,f with {Recipe=current,Result=result.Geometry,SketchSource=sketchSource,TopologyHistory=TopologyHistory.For(result.TopologyHistory,f.Inputs),RepetitionPresentation=result.RepetitionPresentation,GuidedModelingReport=result.GuidedModelingReport,IsStale=false})};
                 var part=(PartDefinition)doc.Definitions[f.PartId];
                 bool terminal=!doc.Features.Values.Any(other=>other.Inputs.Contains(f.Id));
                 if(doc.Bodies.TryGetValue(f.OutputBodyId,out var body))

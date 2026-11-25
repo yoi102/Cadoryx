@@ -44,12 +44,12 @@ public sealed class SolidOffsetTests
         using(var candidate=await f.Kernel.EvaluateAsync(recipe,f.Assets))
         {
             Assert.Equal(Expected(cylinder,distance),candidate.Geometry.VolumeMm3,4);Assert.Equal(BodyKind.Solid,candidate.Geometry.Kind);
-            Assert.Null(candidate.TopologyHistory);Assert.Contains(candidate.Diagnostics,d=>d.Code=="HISTORY.UNSUPPORTED");
+            Assert.Equal(candidate.TopologyHistory is null,candidate.Diagnostics.Any(d=>d.Code=="HISTORY.UNSUPPORTED"));Assert.Contains(candidate.Diagnostics,d=>d.Code=="STYLE.UNSUPPORTED");
         }
         await f.Session.ExecuteAsync(new AddSolidOffsetCommand(f.Source.OutputBodyId,recipe,"Offset"));var after=f.Session.Snapshot;after.Validate();
         var feature=after.Features.Values.Single(p=>p.Recipe is SolidOffsetRecipe);Assert.Equal(f.Source.Result,after.Features[f.Source.Id].Result);
         Assert.Single(after.Bodies);Assert.Equal(Expected(cylinder,distance),feature.Result.VolumeMm3,4);
-        Assert.Equal(f.Source.Id,feature.Inputs.Single());Assert.Null(feature.TopologyHistory);
+        Assert.Equal(f.Source.Id,feature.Inputs.Single());feature.TopologyHistory?.ValidateFor(feature);
         await f.Session.UndoAsync();Assert.Same(before,f.Session.Snapshot);await f.Session.RedoAsync();Assert.Same(after,f.Session.Snapshot);
     }
     [Theory][InlineData(0)][InlineData(1e-7)][InlineData(double.NaN)][InlineData(double.PositiveInfinity)][InlineData(100001)][InlineData(-20)]

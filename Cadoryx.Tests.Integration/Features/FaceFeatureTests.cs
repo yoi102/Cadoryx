@@ -37,7 +37,7 @@ public sealed class FaceFeatureTests
             using var shape=OcctGeometryBridge.ReadShape(preview.Geometry,f.Assets);Assert.True(shape.GetSelfInterferenceReport().IsClear);
         }
         await f.Session.ExecuteAsync(new AddFaceFeatureCommand(f.Source.OutputBodyId,recipe,"Shell"));var after=f.Session.Snapshot;after.Validate();
-        Assert.Single(after.Bodies);var feature=after.Features.Values.Single(p=>p.Recipe is ShellRecipe);Assert.Null(feature.TopologyHistory);Assert.Equal(f.Source.Id,feature.Inputs.Single());
+        Assert.Single(after.Bodies);var feature=after.Features.Values.Single(p=>p.Recipe is ShellRecipe);feature.TopologyHistory?.ValidateFor(feature);if(!outward)Assert.NotNull(feature.TopologyHistory);Assert.Equal(f.Source.Id,feature.Inputs.Single());
         Assert.Equal(1800,after.Features[f.Source.Id].Result.VolumeMm3,5);await f.Session.UndoAsync();Assert.Same(before,f.Session.Snapshot);await f.Session.RedoAsync();Assert.Same(after,f.Session.Snapshot);
     }
     [Theory][InlineData(.05)][InlineData(-.05)]

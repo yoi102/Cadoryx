@@ -4,6 +4,7 @@ using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
+using Cadoryx.NativeOcct.Features;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 namespace Cadoryx.Kernel.Occt;
@@ -21,6 +22,13 @@ public sealed partial class OcctGeometryKernel
             recipe.Distance>0&&after<=before||recipe.Distance<0&&after>=before)
             throw new CadValidationException("Solid offset did not produce nested material in its authored direction.");
         token.ThrowIfCancellationRequested();
+        if(!recipe.Hollow&&input.ShapeType()==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)
+        {
+            using var map=TopologySnapshot.Create(input);
+            var traced=OffsetHistoryModeling.Build(map,recipe.Distance,recipe.SharpCorners,[],[]);
+            if(SameOffsetResult(traced,result,token)&&FinishTraced(recipe.Source,map,traced,assets,token,null,
+                new CadDiagnostic("STYLE.UNSUPPORTED","Body appearance and material are retained; source per-face styles cannot be proven across solid offset.")) is {} finished)return finished;
+        }
         using var wall=recipe.Hollow?HollowWall(recipe.Distance>0?result:source,recipe.Distance>0?source:result,token):null;
         using var stored=OcctGeometryBridge.StoreShape(wall??result,assets);
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),

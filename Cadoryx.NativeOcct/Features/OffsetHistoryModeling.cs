@@ -53,6 +53,7 @@ public static class OffsetHistoryModeling
         {
             NativeFeatureHistory.Capture(graph, result, algorithm.Generated, algorithm.Modified, algorithm.IsDeleted);
             result.NormalizeFinalHistory();
+            if (open.Count == 0) result.PromoteOffsetImages();
             result.Message = "Native offset history captured from the final output.";
         }
         else result.Message = "Valid offset geometry; diagnostic copy order unproven, history unavailable.";

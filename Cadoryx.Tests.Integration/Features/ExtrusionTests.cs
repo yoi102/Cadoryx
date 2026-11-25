@@ -56,7 +56,7 @@ public class ExtrusionTests
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Target"));var body=session.Snapshot.Bodies.Values.Single();
         var placement=RigidTransform3d.Translate(3,4,15);var side=operation==ExtrusionOperation.Cut?ExtrusionSide.Negative:ExtrusionSide.Positive;
         await session.ExecuteAsync(new AddExtrusionCommand(new(Square,distance,placement,new(side,Operation:operation,Source:body.Geometry,Termination:termination)),"Extrusion",targetBody:body.Id));
-        var feature=session.Snapshot.Features.Values.Single(f=>f.Recipe is ExtrudeRecipe);Assert.Equal(expected,feature.Result.VolumeMm3,5);Assert.Null(feature.TopologyHistory);
+        var feature=session.Snapshot.Features.Values.Single(f=>f.Recipe is ExtrudeRecipe);Assert.Equal(expected,feature.Result.VolumeMm3,5);Assert.NotNull(feature.TopologyHistory);feature.TopologyHistory.ValidateFor(feature);
         Assert.Equal(body.Appearance,session.Snapshot.Bodies.Values.Single().Appearance);Assert.Equal(body.Producer,feature.Inputs.Single());
         await session.ExecuteAsync(new RecomputeCommand(body.Producer!.Value,new BoxRecipe(11,12,15,RigidTransform3d.Identity)));session.Snapshot.Validate();
         var recipe=(ExtrudeRecipe)session.Snapshot.Features[feature.Id].Recipe;Assert.Equal(session.Snapshot.Features[body.Producer.Value].Result,recipe.Options!.Source);

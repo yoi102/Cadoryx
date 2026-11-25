@@ -113,7 +113,14 @@ public sealed partial class OcctGeometryKernel
         return FinishLocal(recipe.Source,source,ContourChamferRecipe.Create(source,[program]).Build(source),assets,token);
     }
 
-    private GeometryResult FinishLocal(GeometryAssetRef sourceGeometry,TopologySnapshot source,LocalFeatureResult operation,IAssetStore assets,CancellationToken token,IReadOnlyList<TopologySnapshot>? derivedTools=null,DefeatureHistoryEvidence? defeatureEvidence=null)
+    /// <summary>Finishes with history when the native operation proved one; otherwise releases it and returns null.</summary>
+    private static GeometryResult? FinishTraced(GeometryAssetRef source,TopologySnapshot map,LocalFeatureResult operation,IAssetStore assets,CancellationToken token,
+        IReadOnlyList<TopologySnapshot>? tools=null,params CadDiagnostic[] diagnostics)
+    {
+        if(!operation.Diagnostics.AlgorithmDone||!operation.Diagnostics.ShapeIsValid||!operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution)){operation.Dispose();return null;}
+        return FinishLocal(source,map,operation,assets,token,tools,null,diagnostics);
+    }
+    private static GeometryResult FinishLocal(GeometryAssetRef sourceGeometry,TopologySnapshot source,LocalFeatureResult operation,IAssetStore assets,CancellationToken token,IReadOnlyList<TopologySnapshot>? derivedTools=null,DefeatureHistoryEvidence? defeatureEvidence=null,params CadDiagnostic[] diagnostics)
     {
         using(operation)
         {
@@ -123,7 +130,7 @@ public sealed partial class OcctGeometryKernel
             if(derivedTools is not null)throw new CadValidationException("Defeaturing must have one exact source operand.");
             ConfirmDefeatureHistoryEvidence(source,operation,defeatureEvidence);
         }
-        ImmutableArray<CadDiagnostic> styleDiagnostics=defeatureEvidence is null?[]:
+        ImmutableArray<CadDiagnostic> styleDiagnostics=defeatureEvidence is null?[..diagnostics]:
             [new("STYLE.UNSUPPORTED","Removed and healed faces have no verified source style correspondence.")];
         using var stored=OcctGeometryBridge.StoreShape(operation.RequireShape(),assets);
         using var reopened=OcctGeometryBridge.ReadShape(stored.Geometry,assets);

@@ -81,6 +81,11 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             if(recipe is ContourLocalRecipe contour)return EvaluateContourLocal(contour,assets,cancellationToken);
             if(recipe is PlanarPushPullRecipe pushPull)return EvaluatePlanarPushPull(pushPull,assets,cancellationToken);
             if(recipe is DefeatureRecipe defeature)return EvaluateDefeature(defeature,assets,cancellationToken);
+            if(recipe is ScaleRecipe scale&&EvaluateScale(scale,assets,cancellationToken) is {} scaled)return scaled;
+            if(recipe is TransformRecipe move&&EvaluateMove(move,assets,cancellationToken) is {} moved)return moved;
+            if(recipe is ThinWallRecipe thinWall&&EvaluateThinWall(thinWall,assets,cancellationToken) is {} thinned)return thinned;
+            if(recipe is SideDraftRecipe sideDraft&&EvaluateSideDraft(sideDraft,assets,cancellationToken) is {} drafted)return drafted;
+            if(recipe is SplitRecipe split&&EvaluateSplit(split,assets,cancellationToken) is {} cut)return cut;
             if(recipe is FaceOffsetRecipe faceOffset)return EvaluateFaceOffset(faceOffset,assets,cancellationToken);
             if(recipe is ExtrudeRecipe {Options:not null} extrusion)return EvaluateExtrusion(extrusion,assets,cancellationToken);
             if(recipe is LocalFeatureRecipe local)

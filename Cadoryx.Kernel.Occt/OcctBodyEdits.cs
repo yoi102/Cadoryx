@@ -1,4 +1,9 @@
 using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Topology;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 
@@ -20,20 +25,25 @@ internal static class OcctBodyEdits
         }
     }
 
+    /// <summary>The kept side of the plane, as an unbounded half space.</summary>
+    internal static Shape HalfSpace(RigidTransform3d plane,bool keepPositive)
+    {
+        var origin=plane.Translation;var normal=plane.Rotation.Rotate(Vector3d.UnitZ).Normalized();
+        using var at=new global::OCCT.gp_Pnt(origin.X,origin.Y,origin.Z);
+        using var direction=new global::OCCT.gp_Dir(normal.X,normal.Y,normal.Z);
+        using var surface=new global::OCCT.gp_Pln(at,direction);
+        using var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(surface);
+        using var face=faceMaker.Face();
+        var side=origin+normal*(keepPositive?1:-1);
+        using var reference=new global::OCCT.gp_Pnt(side.X,side.Y,side.Z);
+        using var half=new global::OCCT.BRepPrimAPI_MakeHalfSpace(face,reference);
+        using var solid=half.Solid();return new Shape(solid);
+    }
     public static Shape Split(Shape source,RigidTransform3d plane,bool keepPositive)
     {
         using(source)
         {
-            var origin=plane.Translation;var normal=plane.Rotation.Rotate(Vector3d.UnitZ).Normalized();
-            using var at=new global::OCCT.gp_Pnt(origin.X,origin.Y,origin.Z);
-            using var direction=new global::OCCT.gp_Dir(normal.X,normal.Y,normal.Z);
-            using var surface=new global::OCCT.gp_Pln(at,direction);
-            using var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(surface);
-            using var face=faceMaker.Face();
-            var side=origin+normal*(keepPositive?1:-1);
-            using var reference=new global::OCCT.gp_Pnt(side.X,side.Y,side.Z);
-            using var half=new global::OCCT.BRepPrimAPI_MakeHalfSpace(face,reference);
-            using var solid=half.Solid();using var space=new Shape(solid);
+            using var space=HalfSpace(plane,keepPositive);
             using var common=new global::OCCT.BRepAlgoAPI_Common(source,space);
             using var progress=new global::OCCT.Message_ProgressRange();
             common.Build(progress);
@@ -44,6 +54,64 @@ internal static class OcctBodyEdits
             // features give, so recompute goes on; the Split command itself refuses a plane that does not cut. Sheets split too.
             return result;
         }
+    }
+}
+
+public sealed partial class OcctGeometryKernel
+{
+    /// <summary>Scaling copies every face, edge and vertex one to one; null when that cannot be proved after storage.</summary>
+    private static GeometryResult? EvaluateScale(ScaleRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var map=TopologySnapshot.Create(shape);
+        using var point=new global::OCCT.gp_Pnt(recipe.Center.X,recipe.Center.Y,recipe.Center.Z);
+        using var transform=new global::OCCT.gp_Trsf();transform.SetScale(point,recipe.Factor);
+        return FinishTraced(recipe.Source,map,ShapeHistoryModeling.Transform(map,transform),assets,token);
+    }
+    /// <summary>A rigid move keeps every face, edge and vertex one to one.</summary>
+    private static GeometryResult? EvaluateMove(TransformRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var map=TopologySnapshot.Create(shape);
+        using var transform=OcctGeometryBridge.ToNative(recipe.Transform);
+        return FinishTraced(recipe.Source,map,ShapeHistoryModeling.Transform(map,transform),assets,token);
+    }
+    /// <summary>The thin wall of one solid, traced like a shell opened at its caps; null when it is not that solid or cannot be proved.</summary>
+    private static GeometryResult? EvaluateThinWall(ThinWallRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
+        if(shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return null;
+        using var accepted=Create(recipe,assets,token);using var map=TopologySnapshot.Create(shape);
+        var traced=OffsetHistoryModeling.Build(map,-recipe.Thickness,false,OcctWallEdits.Caps(map,recipe.Plane,true),[]);
+        return SameOffsetResult(traced,accepted,token)?FinishTraced(recipe.Source,map,traced,assets,token):null;
+    }
+    /// <summary>The drafted sides of one solid with the native draft history; null when it differs from the accepted draft or cannot be proved.</summary>
+    private static GeometryResult? EvaluateSideDraft(SideDraftRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
+        if(shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return null;
+        using var accepted=Create(recipe,assets,token);using var map=TopologySnapshot.Create(shape);
+        var origin=recipe.NeutralPlane.Translation;var normal=recipe.NeutralPlane.Rotation.Rotate(Vector3d.UnitZ).Normalized();
+        var sides=OcctWallEdits.Caps(map,recipe.NeutralPlane,false);
+        if(sides.Length is 0 or >256)return null;
+        LocalFeatureResult built;
+        try
+        {
+            built=FaceDraftRecipe.Create(map,sides.Select(face=>new FaceDraftProgram(face,recipe.AngleRadians,new(normal.X,normal.Y,normal.Z),
+                new(origin.X,origin.Y,origin.Z),new(normal.X,normal.Y,normal.Z),DraftPropagation.SelectedFaceOnly))).Build(map);
+        }
+        catch(InvalidOperationException){return null;}
+        return SameOffsetResult(built,accepted,token)?FinishTraced(recipe.Source,map,built,assets,token):null;
+    }
+    /// <summary>A split that leaves material, with the source followed through it; null for an empty side or an unproved history.</summary>
+    private static GeometryResult? EvaluateSplit(SplitRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var map=TopologySnapshot.Create(shape);
+        if(map.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))return null;
+        using var space=OcctBodyEdits.HalfSpace(recipe.Plane,recipe.KeepPositive);using var toolMap=TopologySnapshot.Create(space);
+        var built=BooleanHistoryModeling.Build(TopologyBooleanOperation.Common,[map,toolMap]);
+        if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.ShapeIsValid){built.Dispose();return null;}
+        using(var kept=TopologySnapshot.Create(built.RequireShape()))
+            if(kept.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)){built.Dispose();return null;}
+        return FinishTraced(recipe.Source,map,built,assets,token,[toolMap]);
     }
 }
 
@@ -69,6 +137,16 @@ internal static class OcctWallEdits
         return faces;
     }
 
+    /// <summary>The planar faces parallel to the plane, or every other face.</summary>
+    internal static TopologySelection[] Caps(TopologySnapshot map,RigidTransform3d frame,bool caps)
+    {
+        var (_,normal)=Plane(frame);
+        return map.Topology.Where(t=>
+        {
+            if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;
+            using var member=map.CopySubshape(t.Selection);using var face=global::OCCT.TopoDSFunctions.Face(member);return IsCap(face,normal)==caps;
+        }).Select(t=>t.Selection).ToArray();
+    }
     public static Shape SideDraft(Shape source,RigidTransform3d neutral,double angle)
     {
         using(source)

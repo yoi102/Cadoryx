@@ -65,6 +65,20 @@ internal sealed class NativeFeatureResultBuilder(LocalFeatureOperation operation
         }
     }
 
+    /// <summary>An offset "generates" the image of each face, edge and vertex; the only image of the same kind is that member, moved.</summary>
+    internal void PromoteOffsetImages()
+    {
+        var images = history.Where(e => e.Kind == LocalFeatureHistoryKind.Generated && e.Shape is not null && e.Shape.ShapeType() == e.SourceKind)
+            .GroupBy(e => (e.Argument, e.Topology)).Where(g => g.Count() == 1).Select(g => g.Key).ToHashSet();
+        images.ExceptWith(history.Where(e => e.Kind != LocalFeatureHistoryKind.Generated).Select(e => (e.Argument, e.Topology)));
+        for (int index = 0; index < history.Count; ++index)
+        {
+            var entry = history[index];
+            if (entry.Kind == LocalFeatureHistoryKind.Generated && entry.Shape is not null && entry.Shape.ShapeType() == entry.SourceKind &&
+                images.Contains((entry.Argument, entry.Topology))) history[index] = entry with { Kind = LocalFeatureHistoryKind.Modified };
+        }
+    }
+
     internal void AddProfileLaterals(NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher final)
     {
         using var laterals = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();

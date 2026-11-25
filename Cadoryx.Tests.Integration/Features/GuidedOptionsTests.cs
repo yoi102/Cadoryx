@@ -290,7 +290,7 @@ public sealed class GuidedOptionsTests
         Assert.Throws<CadValidationException>(()=>(recipe with{FaceThicknesses=[new(f.Top,3)]}).Validate());Assert.Throws<CadValidationException>(()=>(recipe with{FaceThicknesses=[new(f.Bottom,0)]}).Validate());
         Assert.Throws<CadValidationException>(()=>(recipe with{ClosingFaces=[]}).Validate());
         await f.Session.ExecuteAsync(new AddFaceFeatureCommand(f.Source.OutputBodyId,recipe,"Shell"));var shell=f.Session.Snapshot.Features.Values.Single(x=>x.Recipe is ShellRecipe);
-        using var files=new TestFiles();var path=files.PathFor("shell.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);Assert.Equal("0.7.16",CadoryxArchive.Manifest(path).ApplicationVersion);
+        using var files=new TestFiles();var path=files.PathFor("shell.cadoryx");await f.Session.SaveAsync(new CadDocumentStorage(),path);Assert.Equal("0.7.17",CadoryxArchive.Manifest(path).ApplicationVersion);
         using(var loaded=await new CadDocumentStorage().LoadAsync(path,f.Session.Assets))
         {var read=(ShellRecipe)loaded.Snapshot.Features[shell.Id].Recipe;Assert.Equal(recipe.FaceThicknesses.ToArray(),read.FaceThicknesses.ToArray());}
         // A changed source freezes it, as any selected face does.
