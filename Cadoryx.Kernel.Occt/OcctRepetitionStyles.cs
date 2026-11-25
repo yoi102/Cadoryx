@@ -131,7 +131,7 @@ public sealed partial class OcctGeometryKernel:IRepetitionPresentationVerifier
         IAssetLease? context=null,boundary=null;
         try
         {
-            token.ThrowIfCancellationRequested();context=assets.Stage(File.ReadAllBytes(path));boundary=GeometryAssetLease.Acquire(geometry.Geometry,assets);token.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();context=assets.Stage(KernelFiles.Read(path));boundary=GeometryAssetLease.Acquire(geometry.Geometry,assets);token.ThrowIfCancellationRequested();
             var report=new RepetitionPresentationEvidence(sourceMap.Fingerprint,resultMap.Fingerprint,sourceMap.Topology.Count,resultMap.Topology.Count,
                 styled,copied.Count,shared,complete,conflicts.ToImmutableArray());
             var diagnostics=recipe.StylePolicy==RepetitionStylePolicy.WholeBody?

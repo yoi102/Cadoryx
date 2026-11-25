@@ -193,7 +193,7 @@ public sealed partial class OcctGeometryKernel
     private static string CanonicalBrep(Shape shape)
     {
         using var files=new KernelFiles();var path=files.PathFor("normalized.brep");NativeBrep.Write(shape,path);
-        using var normalized=NativeBrep.Read(path);NativeBrep.Write(normalized,path);return File.ReadAllText(path);
+        using var normalized=NativeBrep.Read(path);NativeBrep.Write(normalized,path);return System.Text.Encoding.UTF8.GetString(KernelFiles.Read(path));
     }
     private static HistoryShapeKind HistoryKind(global::OCCT.TopAbs_ShapeEnum kind)=>kind switch
     {global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE=>HistoryShapeKind.Face,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE=>HistoryShapeKind.Edge,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX=>HistoryShapeKind.Vertex,_=>throw new CadValidationException("Unsupported history subshape kind.")};

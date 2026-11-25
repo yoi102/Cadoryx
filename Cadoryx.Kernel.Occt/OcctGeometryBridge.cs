@@ -188,7 +188,7 @@ public static partial class OcctGeometryBridge
         double volumeMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
         using var files=new KernelFiles();var path=files.PathFor("result.brep");NativeBrep.Write(shape,path);
         double writeMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
-        var lease=assets.Stage(File.ReadAllBytes(path));
+        var lease=assets.Stage(KernelFiles.Read(path));
         double stageMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         try
         {
@@ -238,6 +238,18 @@ internal sealed class KernelFiles : IDisposable
     private readonly string directory;
     public KernelFiles(){directory=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"Cadoryx",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);}
     public string PathFor(string fileName)=>System.IO.Path.Combine(directory,fileName);
+    /// <summary>The bytes of a file written here a moment ago. A virus scanner may hold it for a short time, which is no reason to fail.</summary>
+    public static byte[] Read(string path)
+    {
+        for(int attempt=0;;attempt++)
+            try
+            {
+                using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
+                var bytes=new byte[stream.Length];stream.ReadExactly(bytes);return bytes;
+            }
+            // Sharing and lock violations only.
+            catch(IOException error) when((error.HResult&0xFFFF) is 32 or 33&&attempt<100){Thread.Sleep(20);}
+    }
     public void Dispose()
     {
         var boundary=System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(),"Cadoryx"))+System.IO.Path.DirectorySeparatorChar;

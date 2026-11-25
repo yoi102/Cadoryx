@@ -266,7 +266,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         var leases=new List<IAssetLease>();var results=new List<GeometryResult>();
         try
         {
-            var context=assets.Stage(File.ReadAllBytes(contextPath));leases.Add(context);
+            var context=assets.Stage(KernelFiles.Read(contextPath));leases.Add(context);
             double contextStageMs=clock.Elapsed.TotalMilliseconds;clock.Restart();
             double shapeStoreMs=0,colorMs=0;int partCount=0;
             double topologyMs=0,validityMs=0,boundsMs=0,volumeMs=0,writeMs=0,stageMs=0;
