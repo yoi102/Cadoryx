@@ -127,6 +127,7 @@ public sealed class StaticStudyTests(ITestOutputHelper output)
         await using var rubber=await Create(new BoxRecipe(10,10,10,At),Steel with{PoissonRatio=.499});
         Assert.Contains(rubber.Study(5,[]).Problems(rubber.Document),p=>p.Contains("0.499",StringComparison.Ordinal));
         Assert.Contains("no longer exists",Assert.Single((study with{Body=BodyId.New()}).Problems(b.Document)));
+        Assert.Contains(study.Problems(b.Document with{Bodies=b.Document.Bodies.SetItem(b.Body,b.Document.Bodies[b.Body] with{Producer=null})}),p=>p.Contains("its own document",StringComparison.Ordinal));
         // The mesh limits and a hopeless size.
         Assert.Contains("larger mesh size",(await Assert.ThrowsAsync<CadValidationException>(()=>Mesh(b,.05))).Message);
         Assert.Contains("elements",(await Assert.ThrowsAsync<CadValidationException>(()=>Mesh(b,2,limit:1000))).Message);

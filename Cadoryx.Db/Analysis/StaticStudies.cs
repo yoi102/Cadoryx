@@ -84,7 +84,8 @@ public sealed record StaticStudy(Guid Id,string Name,BodyId Body,ImmutableArray<
         var list=new List<string>();
         if(!document.Bodies.TryGetValue(Body,out var body))return ["The body of the study no longer exists."];
         if(body.Geometry.Kind!=BodyKind.Solid)list.Add("The body is not a single solid.");
-        if(body.Producer is not {} producer||!document.Features.TryGetValue(producer,out var feature)||feature.IsStale||feature.IsSuppressed)list.Add("The body is not up to date: recompute the model first.");
+        if(body.Producer is not {} producer)list.Add("The body has no feature in this document (an external part, for example): study it in its own document.");
+        else if(!document.Features.TryGetValue(producer,out var feature)||feature.IsStale||feature.IsSuppressed)list.Add("The body is not up to date: recompute the model first.");
         if(body.MaterialId is not {} id||!document.Materials.TryGetValue(id,out var material))list.Add("The body has no material.");
         else
         {

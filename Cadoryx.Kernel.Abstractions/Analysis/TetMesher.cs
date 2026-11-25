@@ -93,7 +93,7 @@ internal sealed class TetMesher
     private void Step()
     {
         token.ThrowIfCancellationRequested();
-        if(volume.Points.Count>limit||volume.Count>60L*limit)
+        if(volume.Points.Count>limit/2+1000||volume.Count>20L*limit)
             throw new CadValidationException($"The mesh needs more than {limit} elements: choose a larger mesh size, or remove small details from the body.");
     }
 
