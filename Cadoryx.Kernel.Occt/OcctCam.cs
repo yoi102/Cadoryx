@@ -21,8 +21,10 @@ public sealed partial class OcctGeometryKernel:ICamKernel
     internal const double CamRadialTolerance=1e-4,CamAxialTolerance=1e-4;
     /// <summary>Drill bodies are checked this much smaller, so that a drill exactly as large as its hole does not touch it.</summary>
     internal const double CamDrillShrink=1e-3;
+    /// <summary>Path pieces that come closer to the part than the radius plus this are measured natively; the rest is settled on the mesh (twenty times its deflection).</summary>
+    internal const double CamNear=0.1;
     internal const double CamMeshDeflection=0.005;
-    private const int CamMaxTriangles=600_000,CamMaxBoundaryPieces=20_000;
+    private const int CamMaxTriangles=600_000,CamMaxBoundaryPieces=20_000,CamMaxNear=3000;
 
     private static Shape CamPlaced(Shape shape,RigidTransform3d frame)
     {
@@ -260,9 +262,9 @@ public sealed partial class OcctGeometryKernel:ICamKernel
     }
 
     /// <summary>
-    /// The tool body above a height is a vertical cylinder, so the cylinder misses the body exactly when the horizontal distance from its axis to the part of the body above that height
-    /// is at least the radius. That distance equals the space distance from the vertical wall over the axis path to that part of the body. It is measured natively on the exact
-    /// surfaces, and repeated on a triangulation, which cannot miss a minimum but allows the deflection of the mesh.
+    /// The tool body above a height is a vertical cylinder, so the cylinder misses the body exactly when the horizontal distance from its axis to the faces of the body above that height
+    /// is at least the radius. That distance equals the space distance from the vertical wall over the axis path to that part of the body. It is first
+    /// measured on a triangulation, which cannot miss a minimum but allows the deflection of the mesh; every piece that comes near the part is then measured natively on the exact surfaces.
     /// </summary>
     public Task<CamGougeReport> CheckCamGougeAsync(CamGougeRequest request,IAssetStore assets,CancellationToken token=default)
     {
@@ -290,22 +292,28 @@ public sealed partial class OcctGeometryKernel:ICamKernel
                 }
             }
             if(request.Cuts.IsEmpty)return new(true,null,double.PositiveInfinity,0,0,CamMeshDeflection);
+            var mesh=CamMesh(body,token);triangles=mesh.Count;
             foreach(var cut in request.Cuts)
             {
-                token.ThrowIfCancellationRequested();double z=cut.Z+CamAxialTolerance;
-                if(z>=bounds.Max.Z-1e-9)continue;
-                using var above=CamAbove(body,bounds,z);
-                if(above is null)continue;
-                double top=bounds.Max.Z+1;
-                using var wall=CamWall(cut.Path,z,top-z,token);walls+=cut.Path.Length;
-                double distance=wall.DistanceTo(above).Distance;excess=Math.Min(excess,distance-request.ToolRadius);
+                token.ThrowIfCancellationRequested();
+                var nearest=CamMeshCheck.Nearest(mesh,cut,request.ToolRadius+CamNear,CamMeshDeflection+CamAxialTolerance,token);
+                int worst=Enumerable.Range(0,nearest.Length).MinBy(i=>nearest[i]);
+                if(nearest[worst]<request.ToolRadius-CamMeshDeflection-CamRadialTolerance)
+                {
+                    var at=cut.Path[worst].At(.5);
+                    return Fail(string.Create(CultureInfo.InvariantCulture,$"at Z{cut.Z:0.###} near X{at.X:0.###} Y{at.Y:0.###} the part is {nearest[worst]:0.####} mm from the tool axis (triangulated); the radius is {request.ToolRadius:0.####} mm."));
+                }
+                // Pieces that stay well clear on the mesh are settled; everything that comes near the part is measured on the exact surfaces.
+                var near=cut.Path.Where((_,i)=>nearest[i]<request.ToolRadius+CamNear).ToImmutableArray();
+                double z=cut.Z+CamAxialTolerance,top=bounds.Max.Z+1;
+                if(near.IsEmpty||z>=bounds.Max.Z-1e-9)continue;
+                walls+=near.Length;
+                if(walls>CamMaxNear)throw new CadValidationException($"More than {CamMaxNear} pieces of the path run along the part and cannot all be measured exactly; use a larger chord tolerance or fewer loops.");
+                double distance=CamDistance(near,z,top-z,body,bounds,request.ToolRadius+2*CamNear,token);excess=Math.Min(excess,distance-request.ToolRadius);
                 if(!(distance>=request.ToolRadius-CamRadialTolerance))
                     return Fail(string.Create(CultureInfo.InvariantCulture,$"at Z{cut.Z:0.###} the tool comes within {distance:0.####} mm of the part; its radius is {request.ToolRadius:0.####} mm."));
             }
-            var mesh=CamMesh(body,token);triangles=mesh.Count;
-            return CamMeshCheck.FirstHit(mesh,request,CamMeshDeflection,token) is {} hit
-                ?Fail(string.Create(CultureInfo.InvariantCulture,$"the triangulated check finds the part {hit.Distance:0.####} mm from the tool axis at X{hit.At.X:0.###} Y{hit.At.Y:0.###} Z{hit.Z:0.###}; the radius is {request.ToolRadius:0.####} mm."))
-                :new(true,null,excess,walls,triangles,CamMeshDeflection);
+            return new CamGougeReport(true,null,excess,walls,triangles,CamMeshDeflection);
         },token);
     }
     private static global::OCCT.gp_Ax2 CamAxis(Point2d at,double z)
@@ -318,36 +326,68 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         try{foreach(var s in solids)volume+=Math.Abs(s.InspectVolumeProperties().Mass);}finally{foreach(var s in solids)s?.Dispose();}
         return volume;
     }
-    /// <summary>The part of the body above a height; nothing when there is none. The two parts must add up to the body.</summary>
-    private static Shape? CamAbove(Shape body,Bounds3d b,double z)
+    /// <summary>The part of a face above a height: the face itself when it is above it or vertical, nothing when it is below, and otherwise its exact upper part (both parts must add up).</summary>
+    private static Shape? CamAbove(Shape face,Bounds3d box,Bounds3d body,double z)
     {
-        if(z<=b.Min.Z-1e-9)return body.Clone();
+        if(box.Max.Z<=z+1e-9)return null;
+        if(box.Min.Z>=z-1e-9||CamIsVertical(face))return face.Clone();
         Shape Slab(double from,double to)
         {
-            using var low=new global::OCCT.gp_Pnt(b.Min.X-1,b.Min.Y-1,from);using var high=new global::OCCT.gp_Pnt(b.Max.X+1,b.Max.Y+1,to);
+            using var low=new global::OCCT.gp_Pnt(body.Min.X-1,body.Min.Y-1,from);using var high=new global::OCCT.gp_Pnt(body.Max.X+1,body.Max.Y+1,to);
             using var maker=new global::OCCT.BRepPrimAPI_MakeBox(low,high);return maker.Shape();
         }
-        using var upper=Slab(z,b.Max.Z+1);using var lower=Slab(b.Min.Z-1,z);
-        var above=body.Common(upper);
+        using var upper=Slab(z,body.Max.Z+1);using var lower=Slab(body.Min.Z-1,z);
+        var above=face.Common(upper);
         try
         {
-            using var below=body.Common(lower);double total=CamVolume(body),a=CamVolume(above),c=CamVolume(below);
-            if(Math.Abs(a+c-total)>Math.Max(1e-6,total*1e-6))throw new CadValidationException("The part of the body above the cutting height could not be separated reliably; the path cannot be verified.");
-            if(a<=1e-9){above.Dispose();return null;}
+            using var below=face.Common(lower);double total=CamArea(face),a=CamArea(above),b=CamArea(below);
+            if(Math.Abs(a+b-total)>Math.Max(1e-6,total*1e-5))throw new CadValidationException("A face of the part could not be divided at the cutting height; the path cannot be verified.");
             return above;
         }
         catch{above?.Dispose();throw;}
     }
-    private static Shape CamWall(ImmutableArray<CamSegment> path,double z,double height,CancellationToken token)
+    private static double CamArea(Shape shape)
     {
-        using var compound=new global::OCCT.TopoDS_Compound();using var builder=new global::OCCT.BRep_Builder();builder.MakeCompound(compound);
-        using var up=new global::OCCT.gp_Vec(0,0,height);
-        foreach(var s in path)
+        double area=0;var faces=shape.GetFaces();
+        try{foreach(var f in faces)area+=Math.Abs(f.InspectProperties(MassPropertyKind.Area).Mass);}finally{foreach(var f in faces)f?.Dispose();}
+        return area;
+    }
+    private static bool CamIsVertical(Shape shape)
+    {
+        using var face=global::OCCT.TopoDSFunctions.Face(shape);using var surface=global::OCCT.Handle_BRepAdaptor_Surface.Create(face,true);
+        switch(surface.GetType())
         {
-            token.ThrowIfCancellationRequested();
-            using var edge=CamPathEdge(s,z);using var wall=edge.Extrude(up);builder.Add(compound,wall);
+            case global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane:{using var plane=surface.Plane();using var axis=plane.Axis();using var d=axis.Direction();return Math.Abs(d.Z())<=CamVertical;}
+            case global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder:{using var cylinder=surface.Cylinder();using var axis=cylinder.Axis();using var d=axis.Direction();return Math.Sqrt(d.X()*d.X()+d.Y()*d.Y())<=CamVertical;}
+            default:return false;
         }
-        return new Shape(compound);
+    }
+    /// <summary>The smallest distance between the vertical walls over the path and the faces of the body, as far as they can be within the reach. The walls rise above the body,
+    /// so a wall inside the material always crosses one of its faces.</summary>
+    private static double CamDistance(ImmutableArray<CamSegment> path,double z,double height,Shape body,Bounds3d bounds,double reach,CancellationToken token)
+    {
+        var faces=body.GetFaces();var parts=new Shape?[faces.Length];var cut=new bool[faces.Length];
+        try
+        {
+            var boxes=faces.Select(CamBounds).ToArray();double best=double.PositiveInfinity;
+            using var up=new global::OCCT.gp_Vec(0,0,height);
+            foreach(var s in path)
+            {
+                token.ThrowIfCancellationRequested();
+                var b=CamGeometry.Bounds(s);using var compound=new global::OCCT.TopoDS_Compound();using var builder=new global::OCCT.BRep_Builder();builder.MakeCompound(compound);bool any=false;
+                for(int i=0;i<faces.Length;i++)
+                    if(boxes[i].Min.X<=b.MaxX+reach&&boxes[i].Max.X>=b.MinX-reach&&boxes[i].Min.Y<=b.MaxY+reach&&boxes[i].Max.Y>=b.MinY-reach)
+                    {
+                        if(!cut[i]){cut[i]=true;parts[i]=CamAbove(faces[i],boxes[i],bounds,z);}
+                        if(parts[i] is {} part){builder.Add(compound,part);any=true;}
+                    }
+                if(!any)continue;
+                using var edge=CamPathEdge(s,z);using var wall=edge.Extrude(up);
+                best=Math.Min(best,wall.DistanceTo(compound).Distance);
+            }
+            return best;
+        }
+        finally{foreach(var p in parts)p?.Dispose();foreach(var f in faces)f?.Dispose();}
     }
     private static Shape CamPathEdge(CamSegment s,double z)
     {
@@ -395,47 +435,41 @@ internal readonly record struct CamTriangle(Vector3d A,Vector3d B,Vector3d C);
 /// <summary>Horizontal distance between the axis path and the triangles of the body above each cutting height.</summary>
 internal static class CamMeshCheck
 {
-    internal sealed record Hit(double Distance,Point2d At,double Z);
-    internal static Hit? FirstHit(List<CamTriangle> mesh,CamGougeRequest request,double deflection,CancellationToken token)
+    /// <summary>For each piece of the path its horizontal distance to the triangles above the height, or infinity beyond the limit.</summary>
+    internal static double[] Nearest(List<CamTriangle> mesh,CamCut cut,double limit,double lift,CancellationToken token)
     {
-        double limit=request.ToolRadius-deflection-OcctGeometryKernel.CamRadialTolerance;
-        if(!(limit>0))return null;
-        double lift=deflection+OcctGeometryKernel.CamAxialTolerance;
-        foreach(var cut in request.Cuts)
-        {
-            double cell=Math.Max(request.ToolRadius,.5),z=cut.Z+lift;
-            var boxes=cut.Path.Select(CamGeometry.Bounds).ToArray();
-            double size=Math.Max(boxes.Max(b=>b.MaxX)-boxes.Min(b=>b.MinX),boxes.Max(b=>b.MaxY)-boxes.Min(b=>b.MinY));cell=Math.Max(cell,size/256);
-            int Index(double v)=>(int)Math.Floor(v/cell);
-            var cells=new Dictionary<(int,int),List<int>>();
-            for(int i=0;i<boxes.Length;i++)
-                for(int x=Index(boxes[i].MinX-limit);x<=Index(boxes[i].MaxX+limit);x++)for(int y=Index(boxes[i].MinY-limit);y<=Index(boxes[i].MaxY+limit);y++)
-                {
-                    if(!cells.TryGetValue((x,y),out var list))cells[(x,y)]=list=[];
-                    list.Add(i);
-                }
-            int x0=cells.Keys.Min(k=>k.Item1),x1=cells.Keys.Max(k=>k.Item1),y0=cells.Keys.Min(k=>k.Item2),y1=cells.Keys.Max(k=>k.Item2);
-            var polygon=new List<Point2d>(4);var tested=new HashSet<int>();int n=0;
-            foreach(var t in mesh)
+        var result=new double[cut.Path.Length];Array.Fill(result,double.PositiveInfinity);
+        double z=cut.Z+lift;var boxes=cut.Path.Select(CamGeometry.Bounds).ToArray();
+        double size=Math.Max(boxes.Max(b=>b.MaxX)-boxes.Min(b=>b.MinX),boxes.Max(b=>b.MaxY)-boxes.Min(b=>b.MinY)),cell=Math.Max(Math.Max(limit,.5),size/256);
+        int Index(double v)=>(int)Math.Floor(v/cell);
+        var cells=new Dictionary<(int,int),List<int>>();
+        for(int i=0;i<boxes.Length;i++)
+            for(int x=Index(boxes[i].MinX-limit);x<=Index(boxes[i].MaxX+limit);x++)for(int y=Index(boxes[i].MinY-limit);y<=Index(boxes[i].MaxY+limit);y++)
             {
-                if((++n&1023)==0)token.ThrowIfCancellationRequested();
-                Clip(t,z,polygon);
-                if(polygon.Count==0)continue;
-                double minX=polygon.Min(p=>p.X),maxX=polygon.Max(p=>p.X),minY=polygon.Min(p=>p.Y),maxY=polygon.Max(p=>p.Y);
-                tested.Clear();
-                for(int x=Math.Max(x0,Index(minX));x<=Math.Min(x1,Index(maxX));x++)for(int y=Math.Max(y0,Index(minY));y<=Math.Min(y1,Index(maxY));y++)
-                    if(cells.TryGetValue((x,y),out var near))
-                        foreach(int i in near)
-                        {
-                            if(!tested.Add(i))continue;
-                            var b=boxes[i];
-                            if(b.MinX-limit>maxX||b.MaxX+limit<minX||b.MinY-limit>maxY||b.MaxY+limit<minY)continue;
-                            double d=Distance(polygon,cut.Path[i]);
-                            if(d<limit)return new(d,cut.Path[i].At(.5),cut.Z);
-                        }
+                if(!cells.TryGetValue((x,y),out var list))cells[(x,y)]=list=[];
+                list.Add(i);
             }
+        int x0=cells.Keys.Min(k=>k.Item1),x1=cells.Keys.Max(k=>k.Item1),y0=cells.Keys.Min(k=>k.Item2),y1=cells.Keys.Max(k=>k.Item2);
+        var polygon=new List<Point2d>(4);var tested=new HashSet<int>();int n=0;
+        foreach(var t in mesh)
+        {
+            if((++n&1023)==0)token.ThrowIfCancellationRequested();
+            Clip(t,z,polygon);
+            if(polygon.Count==0)continue;
+            double minX=polygon.Min(p=>p.X),maxX=polygon.Max(p=>p.X),minY=polygon.Min(p=>p.Y),maxY=polygon.Max(p=>p.Y);
+            tested.Clear();
+            for(int x=Math.Max(x0,Index(minX));x<=Math.Min(x1,Index(maxX));x++)for(int y=Math.Max(y0,Index(minY));y<=Math.Min(y1,Index(maxY));y++)
+                if(cells.TryGetValue((x,y),out var near))
+                    foreach(int i in near)
+                    {
+                        if(!tested.Add(i))continue;
+                        var b=boxes[i];double reach=Math.Min(limit,result[i]);
+                        if(b.MinX-reach>maxX||b.MaxX+reach<minX||b.MinY-reach>maxY||b.MaxY+reach<minY)continue;
+                        double d=Distance(polygon,cut.Path[i]);
+                        if(d<reach)result[i]=d;
+                    }
         }
-        return null;
+        return result;
     }
     private static void Clip(CamTriangle t,double z,List<Point2d> result)
     {

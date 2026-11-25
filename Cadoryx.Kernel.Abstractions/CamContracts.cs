@@ -56,7 +56,7 @@ public sealed record CamCut(double Z,ImmutableArray<CamSegment> Path);
 public sealed record CamDrillStroke(Point2d At,double ShoulderZ,double TipZ);
 public sealed record CamGougeRequest(GeometryAssetRef Body,RigidTransform3d Frame,double ToolRadius,ImmutableArray<CamCut> Cuts,ImmutableArray<CamDrillStroke> Strokes);
 /// <summary>The tool may come within the radial tolerance of the body's wall and within the axial tolerance of its floor.
-/// The mesh check repeats the distances on a triangulation of the stated deflection.</summary>
+/// Every piece is checked on a triangulation of the stated deflection; the wall faces are those near the part, measured on the exact surfaces (smallest distance minus radius).</summary>
 public sealed record CamGougeReport(bool IsClear,string? Reason,double SmallestExcessMm,int WallFaces,int MeshTriangles,double MeshDeflectionMm);
 
 /// <summary>Native side of the 2.5-axis machining: body features in setup coordinates, exact boundaries and the check of the finished path.</summary>

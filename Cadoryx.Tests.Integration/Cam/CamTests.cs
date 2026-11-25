@@ -80,7 +80,7 @@ public sealed class CamTests(ITestOutputHelper output)
         Assert.Contains(r.Messages,m=>m.Contains("below the stock"));Assert.True(r.Check.IsClear);Assert.InRange(r.Check.SmallestExcessMm,-1e-6,1e-6);Assert.True(r.Check.MeshTriangles>=12);
         Assert.Equal(9,r.Check.WallFaces);
         // Stock on the side keeps that distance.
-        var left=await p.Generate(op with{StockSide=.4});Assert.Equal(.4,left.Check.SmallestExcessMm,6);
+        var left=await p.Generate(op with{StockSide=.4});Assert.Equal(double.PositiveInfinity,left.Check.SmallestExcessMm);Assert.Equal(.05,(await p.Generate(op with{StockSide=.05})).Check.SmallestExcessMm,6);
         // Inside the same boundary the tool would be in the part.
         await Refused(p.Generate(op with{Side=CamSide.Inside}),"finished part");
         // Too deep for the flutes, the wrong tool, the bottom above the top.
@@ -135,15 +135,24 @@ public sealed class CamTests(ITestOutputHelper output)
         // Along the wall of the pocket at exactly the radius, then one micrometre to a tenth closer.
         CamSegment Along(double y)=>new(new(20,y),new(40,y));
         Assert.True((await Check(3,12,Along(13))).IsClear);Assert.True((await Check(3,12,Along(13-5e-5))).IsClear);
-        foreach(double closer in new[]{2e-4,1e-3,.1}){var bad=await Check(3,12,Along(13-closer));Assert.False(bad.IsClear);Assert.Equal(-closer,bad.SmallestExcessMm,7);}
+        foreach(double closer in new[]{2e-4,1e-3,.1}){var bad=await Check(3,12,Along(13-closer));Assert.False(bad.IsClear);if(closer<.005)Assert.Equal(-closer,bad.SmallestExcessMm,7);else Assert.Contains("triangulated",bad.Reason);}
         // Into the floor, across the wall, wholly inside the part, and over the part.
         Assert.False((await Check(3,11.99,Along(20))).IsClear);Assert.False((await Check(3,12,new CamSegment(new(20,20),new(50,20)))).IsClear);
         Assert.False((await Check(1,5,new CamSegment(new(5,5),new(7,5)))).IsClear);Assert.True((await Check(1,20,new CamSegment(new(5,5),new(7,5)))).IsClear);
         // Arcs: a circle in the pocket, and one that is too large.
         CamSegment Circle(double r)=>new(new(30+r,20),new(30+r,20),new(30,20),Math.Tau);
         Assert.True((await Check(3,12,Circle(7))).IsClear);Assert.False((await Check(3,12,Circle(7.001))).IsClear);
-        // The mesh check alone finds the same (it only allows its deflection).
-        using var shape=OcctGeometryBridge.ReadShape(p.Body.Geometry,p.Session.Assets);
+        // A drafted wall: only what is above the cutting height counts, measured on the exact plane.
+        await using var d=await Part.Create(new WedgeRecipe(40,30,20,20,RigidTransform3d.Identity));
+        Task<CamGougeReport> Draft(double x,double z)=>Kernel.CheckCamGougeAsync(new(d.Body.Geometry,d.Frame,3,[new(z,[new(new(x,5),new(x,25))])],[]),d.Session.Assets);
+        var bounds=(await d.Features()).Faces;Assert.Equal(1200,bounds.Single(f=>!f.FacesUp).AreaMm2,6);Assert.Equal(600,bounds.Single(f=>f.FacesUp).AreaMm2,6);
+        Assert.True((await Draft(33,10)).IsClear);Assert.Equal(1e-4,(await Draft(33,10)).SmallestExcessMm,6);Assert.False((await Draft(32.999,10)).IsClear);Assert.False((await Draft(33,9.99)).IsClear);
+        // A sphere bulging over the path, and one wholly below it.
+        await using var s=await Block();await s.Session.ExecuteAsync(new AddBodyCommand(new SphereRecipe(6,RigidTransform3d.Translate(60,20,10)),"Ball",s.Body.PartId));
+        await s.Session.ExecuteAsync(new BooleanCommand(BooleanOperation.Fuse,s.Doc.Bodies.Keys.ToArray()));
+        Task<CamGougeReport> Beside(double x,double z)=>Kernel.CheckCamGougeAsync(new(s.Body.Geometry,s.Frame,3,[new(z,[new(new(x,0),new(x,40))])],[]),s.Session.Assets);
+        Assert.True((await Beside(69,0)).IsClear);Assert.Equal(0,(await Beside(69,0)).SmallestExcessMm,5);Assert.False((await Beside(68.999,0)).IsClear);
+        Assert.True((await Beside(63,16)).IsClear);double half=Math.Sqrt(36-9);Assert.True((await Beside(63+half,13)).IsClear);Assert.False((await Beside(63+half-.001,13)).IsClear);
         await Assert.ThrowsAsync<CadValidationException>(()=>Kernel.CheckCamGougeAsync(new(p.Body.Geometry,p.Frame,3,[],[]),p.Session.Assets));
     }
 
