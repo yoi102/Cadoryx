@@ -23,6 +23,7 @@ public sealed partial class OcctGeometryKernel
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(shape,token);
         using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,recipe.Faces);
         var types=recipe.Faces.Select(f=>FaceType(map,f.FullTopologyIndex)).ToArray();
+        if(move.Kind==FaceMoveKind.ControlPoint)return MoveControlPoint(recipe,shape,map,assets,token);
         bool planar=types.All(t=>t==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane);
         return move.Kind switch
         {

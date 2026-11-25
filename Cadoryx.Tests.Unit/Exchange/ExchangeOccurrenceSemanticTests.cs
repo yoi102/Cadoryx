@@ -55,14 +55,13 @@ public sealed class ExchangeOccurrenceSemanticTests
         var rows=ExchangeMeasuredReport.Compare(first,second,"STEP",new());
         foreach(var aspect in new[]{"OccurrenceDefinitionSharing","OccurrenceTranslationsMm","OccurrenceOrientations"})
             Assert.Equal("NotComparable",At(rows,aspect).Status);
-        Assert.Equal("NotMeasured",At(rows,"PMI").Status);
+        Assert.Equal("Absent",At(rows,"PMI").Status);Assert.Equal("NotMeasured",At(ExchangeMeasuredReport.Compare(first,second,"STEP",new(),2),"PMI").Status);
     }
 
-    [Theory,InlineData(1),InlineData(2)]
+    [Theory,InlineData(1),InlineData(2),InlineData(3)]
     public async Task OldAndNewArchivesVerifyWithTheirOwnComparisonContract(int schema)
     {
-        var model=Model([0,1,0,1]);var rows=ExchangeMeasuredReport.Compare(model,model,"STEP",new());
-        if(schema==1)rows=rows.Where(r=>!r.Aspect.StartsWith("Occurrence",StringComparison.Ordinal)).ToImmutableArray();
+        var model=Model([0,1,0,1]);var rows=ExchangeMeasuredReport.Compare(model,model,"STEP",new(),schema);
         string folder=Path.Combine(Path.GetTempPath(),"CadoryxSemanticReport-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
         try
         {
@@ -81,7 +80,7 @@ public sealed class ExchangeOccurrenceSemanticTests
             using(var archive=ZipFile.Open(file,ZipArchiveMode.Update))
             {
                 var entry=archive.GetEntry("report.json")!;using var input=new StreamReader(entry.Open());var text=await input.ReadToEndAsync();input.Dispose();entry.Delete();
-                var node=System.Text.Json.Nodes.JsonNode.Parse(text)!;node["schemaVersion"]=schema==1?2:1;
+                var node=System.Text.Json.Nodes.JsonNode.Parse(text)!;node["schemaVersion"]=schema==1?2:schema-1;
                 using var output=new StreamWriter(archive.CreateEntry("report.json").Open());output.Write(node.ToJsonString());
             }
             await Assert.ThrowsAsync<InvalidDataException>(()=>ExchangeMeasurementService.VerifyAsync(file));

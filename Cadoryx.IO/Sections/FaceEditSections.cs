@@ -15,7 +15,7 @@ internal static partial class MessagePackSections
     private static PackRecipe PackFaceEditRecipe(DefeatureRecipe value)
     {value.Validate();return new("defeature",[],null,[G(value.Source)],[],0,FaceEdit:new(value.Faces.Select(PackExact).ToArray()));}
     private static PackRecipe PackFaceEditRecipe(FaceOffsetRecipe value)
-    {value.Validate();return new("face-offset",[],null,[G(value.Source)],[],0,FaceEdit:new(value.Faces.Select(PackExact).ToArray(),value.Distance,Move:value.Move is {} m?[(int)m.Kind,m.Vector.X,m.Vector.Y,m.Vector.Z,m.Origin.X,m.Origin.Y,m.Origin.Z,m.Direction.X,m.Direction.Y,m.Direction.Z,m.Angle,m.Radius]:null));}
+    {value.Validate();return new("face-offset",[],null,[G(value.Source)],[],0,FaceEdit:new(value.Faces.Select(PackExact).ToArray(),value.Distance,Move:value.Move is {} m?[(int)m.Kind,m.Vector.X,m.Vector.Y,m.Vector.Z,m.Origin.X,m.Origin.Y,m.Origin.Z,m.Direction.X,m.Direction.Y,m.Direction.Z,m.Angle,m.Radius,..m.Kind==FaceMoveKind.ControlPoint?new double[]{m.Pole}:[]]:null));}
     private static GeometryRecipe ReadFaceEditRecipe(PackRecipe value)
     {
         if(value.Numbers is not {Length:0}||value.Placement is not null||value.Sources is not {Length:1}||value.Profile is not {Length:0}||value.Operation!=0||
@@ -33,6 +33,7 @@ internal static partial class MessagePackSections
             recipe=new FaceOffsetRecipe(G(value.Sources[0]),faces.Select(UnpackExact).ToImmutableArray(),offset){Move=edit.Move switch
             {
                 null=>null,{Length:12} v when v[0] is 0 or 1 or 2=>new((FaceMoveKind)(int)v[0],new(v[1],v[2],v[3]),new(v[4],v[5],v[6]),new(v[7],v[8],v[9]),v[10],v[11]),
+                {Length:13} v when v[0]==3&&v[12]==Math.Floor(v[12])&&v[12] is >=0 and <1_000_000=>new(FaceMoveKind.ControlPoint,new(v[1],v[2],v[3]),new(v[4],v[5],v[6]),new(v[7],v[8],v[9]),v[10],v[11],(int)v[12]),
                 _=>throw new InvalidDataException("Invalid face move payload.")
             }};
         else throw new InvalidDataException("Invalid face-edit family payload.");

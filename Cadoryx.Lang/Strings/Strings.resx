@@ -4408,4 +4408,10 @@
   <data name="SheetMetalConicalBend" xml:space="preserve">
     <value> · conical to R {0:0.###}, BA {1:0.###}</value>
   </data>
+  <data name="FaceMoveControlPoint" xml:space="preserve">
+    <value>Control point</value>
+  </data>
+  <data name="FaceMoveControlPointIndex" xml:space="preserve">
+    <value>Control point index</value>
+  </data>
 </root>

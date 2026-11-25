@@ -143,4 +143,52 @@ public sealed class FaceMoveTests
         await using(var editor=new FaceFeatureEditorViewModel(document,Kernel,FaceFeatureKind.OffsetFaces,made.Id)){Assert.Equal(FaceMoveKind.Translate,editor.MoveKind);Assert.Equal(15,editor.MoveX);}
         document.Detach();
     }
+
+    /// <summary>A 40 × 30 × 10 slab whose top is a cubic Bézier face bulging over flat edges; the other faces are planes.</summary>
+    private static async Task<Part> Freeform()
+    {
+        var poles=Enumerable.Range(0,16).Select(i=>new ModelPoint(40d/3*(i/4),10*(i%4),i is 5 or 6 or 9 or 10?13:10)).ToArray();
+        using var top=Cadoryx.NativeOcct.Surfaces.FreeformAuthoring.CreateSurfaceFace(Cadoryx.NativeOcct.Surfaces.FreeformSurfaceDefinition.Bezier(4,4,poles,null,null));
+        OCCT.TopoDS_Shape Quad(params (double X,double Y,double Z)[] corners)
+        {
+            using var polygon=new OCCT.BRepBuilderAPI_MakePolygon();foreach(var c in corners){using var point=new OCCT.gp_Pnt(c.X,c.Y,c.Z);polygon.Add(point);}polygon.Close();
+            using var wire=polygon.Wire();using var maker=new OCCT.BRepBuilderAPI_MakeFace(wire,true);return maker.Face();
+        }
+        using var sewing=OCCT.Handle_BRepBuilderAPI_Sewing.Create(1e-6);sewing.Add(top);
+        foreach(var quad in new[]{Quad((0,0,0),(40,0,0),(40,30,0),(0,30,0)),Quad((0,0,0),(40,0,0),(40,0,10),(0,0,10)),Quad((40,0,0),(40,30,0),(40,30,10),(40,0,10)),
+            Quad((40,30,0),(0,30,0),(0,30,10),(40,30,10)),Quad((0,30,0),(0,0,0),(0,0,10),(0,30,10))})using(quad)sewing.Add(quad);
+        sewing.Perform();using var sewn=sewing.SewedShape();using var shell=OCCT.TopoDSFunctions.Shell(sewn);using var builder=new OCCT.BRepBuilderAPI_MakeSolid(shell);using var solid=builder.Solid();
+        var q=new Part();using var again=OcctGeometryBridge.StoreShape(solid,q.Session.Assets);await q.Session.ExecuteAsync(new AddBodyCommand(new ImportedRecipe(again.Geometry),"Slab"));return q;
+    }
+    private static bool FreeTop(ModelBounds b,OCCT.GeomAbs_SurfaceType t)=>b.Minimum.Z>9.5;
+
+    [Fact]
+    public async Task AnInnerControlPointOfASolidFaceMovesAndItsEdgesStay()
+    {
+        await using var p=await Freeform();double before=p.Body.Geometry.VolumeMm3;Assert.Equal(12000+1200*4*3/16d,before,5);
+        var f=await p.Move(FaceMove.ControlPoint(5,new(0,0,8)),p.Pick(FreeTop).Single());
+        // Each of the sixteen cubic weights holds a sixteenth of the base.
+        Assert.Equal(before+1200*8/16d,f.Result.VolumeMm3,5);
+        using var shape=OcctGeometryBridge.ReadShape(f.Result,p.Session.Assets);
+        int flat=0;foreach(var e in shape.GetSubShapes(OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)){using(e){var b=e.GetBoundingBox();if(b.Minimum.Z>9.99&&b.Maximum.Z<10.01)flat++;}}
+        Assert.Equal(8,flat);// four edges, each seen from two faces
+        using var files=new TestFiles();string path=files.PathFor("pole.cadoryx");await p.Session.SaveAsync(new CadDocumentStorage(),path);
+        Assert.Contains(ExtendedModelingCapability.FaceMoves,CadoryxArchive.Manifest(path).RequiredCapabilities);
+        using var loaded=await new CadDocumentStorage().LoadAsync(path,new MemoryAssetStore());
+        Assert.Equal(FaceMove.ControlPoint(5,new(0,0,8)),loaded.Snapshot.Features.Values.Select(x=>x.Recipe).OfType<FaceOffsetRecipe>().Single().Move);
+    }
+
+    [Fact]
+    public async Task ControlPointsThatWouldMoveAnEdgeAreRefused()
+    {
+        await using var p=await Freeform();var top=p.Pick(FreeTop).Single();
+        foreach(var (pole,reason) in new[]{(0,"border"),(7,"border"),(13,"border"),(16,"choose 0 to 15")})
+            Assert.Contains(reason,(await Assert.ThrowsAsync<CadValidationException>(()=>p.Move(FaceMove.ControlPoint(pole,new(0,0,1)),top))).Message);
+        // Pulled down through the bottom face, the body would cut itself.
+        await Assert.ThrowsAsync<CadValidationException>(()=>p.Move(FaceMove.ControlPoint(5,new(0,0,-200)),top));
+        Assert.Equal(12900,p.Body.Geometry.VolumeMm3,5);
+        await using var block=await Part.Create(Block);
+        Assert.Contains("Bézier",(await Assert.ThrowsAsync<CadValidationException>(()=>block.Move(FaceMove.ControlPoint(5,new(0,0,1)),block.Pick(Top).Single()))).Message);
+        Assert.Throws<CadValidationException>(()=>FaceMove.ControlPoint(-1,new(0,0,1)).Validate());Assert.Throws<CadValidationException>(()=>(FaceMove.Translate(new(1,0,0)) with{Pole=2}).Validate());
+    }
 }

@@ -4386,4 +4386,10 @@
   <data name="SheetMetalConicalBend" xml:space="preserve">
     <value> · 円錐、終点 R {0:0.###}、BA {1:0.###}</value>
   </data>
+  <data name="FaceMoveControlPoint" xml:space="preserve">
+    <value>制御点</value>
+  </data>
+  <data name="FaceMoveControlPointIndex" xml:space="preserve">
+    <value>制御点の番号</value>
+  </data>
 </root>

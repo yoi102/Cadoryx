@@ -4090,6 +4090,7 @@ namespace Cadoryx.Lang.Strings {
         public static string Radius => ResourceManager.GetString("Radius", resourceCulture);
         public static string SheetMetalStartRadius => ResourceManager.GetString("SheetMetalStartRadius", resourceCulture);
         public static string SheetMetalEndRadius => ResourceManager.GetString("SheetMetalEndRadius", resourceCulture);
+        public static string FaceMoveControlPointIndex => ResourceManager.GetString("FaceMoveControlPointIndex", resourceCulture);
         public static string MidpointHint => ResourceManager.GetString("MidpointHint", resourceCulture);
         public static string MidpointRelation => ResourceManager.GetString("MidpointRelation", resourceCulture);
         public static string OffsetLoop => ResourceManager.GetString("OffsetLoop", resourceCulture);

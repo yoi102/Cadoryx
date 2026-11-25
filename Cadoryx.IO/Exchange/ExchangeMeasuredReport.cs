@@ -55,7 +55,8 @@ public sealed record ExchangeMeasuredReport(int SchemaVersion,string DocumentId,
         }
         return null;
     }
-    internal static ImmutableArray<ExchangeComparison> Compare(ExchangeModelObservation source,ExchangeModelObservation reopened,string format,CadExportOptions options,int schema,string? unit=null)
+    /// <summary>The rows of one report schema, so that an older report is checked against its own.</summary>
+    public static ImmutableArray<ExchangeComparison> Compare(ExchangeModelObservation source,ExchangeModelObservation reopened,string format,CadExportOptions options,int schema,string? unit=null)
     {
         bool occurrenceSemantics=schema>=2;var rows=ImmutableArray.CreateBuilder<ExchangeComparison>();
         void Count(string name,bool same,string note)=>rows.Add(new(name,same?"Same":"Different",note));
