@@ -148,6 +148,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             case TransformRecipe t:return Place(OcctGeometryBridge.ReadShape(t.Source,assets),t.Transform);
             case ScaleRecipe scale:return OcctBodyEdits.Scale(OcctGeometryBridge.ReadShape(scale.Source,assets),scale.Factor,scale.Center);
             case SplitRecipe split:return OcctBodyEdits.Split(OcctGeometryBridge.ReadShape(split.Source,assets),split.Plane,split.KeepPositive);
+            case SideDraftRecipe {Steps.IsEmpty:false} stepped:return OcctWallEdits.SteppedDraft(OcctGeometryBridge.ReadShape(stepped.Source,assets),stepped,token);
             case SideDraftRecipe draft:return OcctWallEdits.SideDraft(OcctGeometryBridge.ReadShape(draft.Source,assets),draft.NeutralPlane,draft.AngleRadians);
             case ThinWallRecipe thin:return OcctWallEdits.ThinWall(OcctGeometryBridge.ReadShape(thin.Source,assets),thin.Plane,thin.Thickness);
             case ThickenRecipe thicken:return OcctWallEdits.Thicken(OcctGeometryBridge.ReadShape(thicken.Source,assets),thicken.Thickness);

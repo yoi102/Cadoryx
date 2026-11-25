@@ -14,7 +14,7 @@ internal sealed record MoveBodyRequest(RigidTransform3d Delta,bool Copy) : BodyE
 internal sealed record ScaleBodyRequest(double Factor,Vector3d Center) : BodyEditRequest;
 internal sealed record SplitBodyRequest(RigidTransform3d Plane) : BodyEditRequest;
 internal sealed record ThickenBodyRequest(double Thickness) : BodyEditRequest;
-internal sealed record DraftBodyRequest(double AngleRadians) : BodyEditRequest;
+internal sealed record DraftBodyRequest(double AngleRadians,System.Collections.Immutable.ImmutableArray<DraftStep> Steps,bool Continuous) : BodyEditRequest;
 internal sealed record ThinWallBodyRequest(double Thickness) : BodyEditRequest;
 internal sealed record CurvePatternBodyRequest(SketchId Sketch,int Count,bool AlignToCurve,bool Fuse) : BodyEditRequest;
 internal sealed record RibBodyRequest(SketchId Sketch,double Thickness,bool Flip) : BodyEditRequest;
@@ -79,6 +79,8 @@ internal static class BodyEditDialog
                 break;
             case "Draft":
                 Row("angle",T("DraftAngleDegrees","Draft angle (°)"),F(((current as SideDraftRecipe)?.AngleRadians??0)*180/Math.PI));
+                Row("steps",T("DraftSteps","Steps (height:angle; …)"),Cadoryx.ViewModels.DraftStepText.Format((current as SideDraftRecipe)?.Steps??[]));
+                flip=Check(T("DraftStepsContinuous","Steps continue without ledges"),(current as SideDraftRecipe)?.Continuous??false);
                 break;
             case "ThinWall":
                 Row("t",T("ThicknessMm","Thickness (mm)"),F((current as ThinWallRecipe)?.Thickness??1));
@@ -137,7 +139,7 @@ internal static class BodyEditDialog
                     "Move"=>new MoveBodyRequest(Delta(N("dx"),N("dy"),N("dz"),plane!.SelectedIndex,N("angle")),copy!.IsChecked==true),
                     "Scale"=>new ScaleBodyRequest(N("factor"),new(N("cx"),N("cy"),N("cz"))),
                     "Thicken"=>new ThickenBodyRequest(N("t")),
-                    "Draft"=>new DraftBodyRequest(N("angle")*Math.PI/180),
+                    "Draft"=>new DraftBodyRequest(N("angle")*Math.PI/180,Cadoryx.ViewModels.DraftStepText.Parse(inputs["steps"].Text),flip!.IsChecked==true&&inputs["steps"].Text.Trim().Length>0),
                     "ThinWall"=>new ThinWallBodyRequest(N("t")),
                     "CurvePattern"=>new CurvePatternBodyRequest(Sketch(),(int)Math.Round(N("count")),align!.IsChecked==true,fuse!.IsChecked==true),
                     "Rib"=>new RibBodyRequest(Sketch(),N("t"),flip!.IsChecked==true),

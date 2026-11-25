@@ -25,8 +25,8 @@ public static class BodyEditCommands
     public static ICadDocumentCommand Scale(BodyId body,double factor,Vector3d center)=>
         new BodyFeatureCommand(Text("ScaleBody","Scale body"),body,true,b=>[new ScaleRecipe(b.Geometry,factor,center)],null);
     /// <summary>Drafts the side faces of an extruded body from its sketch plane.</summary>
-    public static ICadDocumentCommand SideDraft(BodyId body,RigidTransform3d neutralPlane,double angleRadians)=>
-        new BodyFeatureCommand(Text("DraftExtrusion","Draft"),body,true,b=>[new SideDraftRecipe(b.Geometry,neutralPlane,angleRadians)],null);
+    public static ICadDocumentCommand SideDraft(BodyId body,RigidTransform3d neutralPlane,double angleRadians,ImmutableArray<DraftStep>? steps=null,bool continuous=false)=>
+        new BodyFeatureCommand(Text("DraftExtrusion","Draft"),body,true,b=>[new SideDraftRecipe(b.Geometry,neutralPlane,angleRadians){Steps=steps??[],Continuous=continuous}],null);
     /// <summary>Opens the ends of an extruded body and keeps walls of the thickness.</summary>
     public static ICadDocumentCommand ThinWall(BodyId body,RigidTransform3d plane,double thickness)=>
         new BodyFeatureCommand(Text("ThinWallFeature","Thin wall"),body,true,b=>[new ThinWallRecipe(b.Geometry,plane,thickness)],null);

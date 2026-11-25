@@ -4392,4 +4392,58 @@
   <data name="FaceMoveControlPointIndex" xml:space="preserve">
     <value>控制点序号</value>
   </data>
+  <data name="GuidedSupport" xml:space="preserve">
+    <value>支撑面：路径在这个面上，截面与面的夹角不变（面是副本）</value>
+  </data>
+  <data name="GuidedSupportKind" xml:space="preserve">
+    <value>曲面</value>
+  </data>
+  <data name="GuidedSupportRadius" xml:space="preserve">
+    <value>半径（mm）</value>
+  </data>
+  <data name="GuidedSupportHalfAngle" xml:space="preserve">
+    <value>半角（°）</value>
+  </data>
+  <data name="GuidedSupportNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="GuidedSupportCylinder" xml:space="preserve">
+    <value>圆柱</value>
+  </data>
+  <data name="GuidedSupportCone" xml:space="preserve">
+    <value>圆锥</value>
+  </data>
+  <data name="GuidedSupportSphere" xml:space="preserve">
+    <value>球</value>
+  </data>
+  <data name="GuidedContinuity" xml:space="preserve">
+    <value>截面处的连续性</value>
+  </data>
+  <data name="GuidedContinuityDefault" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="GuidedContinuityTangent" xml:space="preserve">
+    <value>相切连续</value>
+  </data>
+  <data name="GuidedContinuityCurvature" xml:space="preserve">
+    <value>曲率连续</value>
+  </data>
+  <data name="GuidedStartTangent" xml:space="preserve">
+    <value>起始截面的切向（截面坐标系 X、Y、Z）</value>
+  </data>
+  <data name="GuidedEndTangent" xml:space="preserve">
+    <value>终止截面的切向（截面坐标系 X、Y、Z）</value>
+  </data>
+  <data name="GuidedLoftGuides" xml:space="preserve">
+    <value>导轨：每条一条曲线，从起始截面的角点到终止截面的同一角点</value>
+  </data>
+  <data name="GuidedAddLoftGuide" xml:space="preserve">
+    <value>添加导轨</value>
+  </data>
+  <data name="DraftSteps" xml:space="preserve">
+    <value>阶梯（高度:角度; …）</value>
+  </data>
+  <data name="DraftStepsContinuous" xml:space="preserve">
+    <value>各段首尾相接（没有台阶）</value>
+  </data>
 </root>

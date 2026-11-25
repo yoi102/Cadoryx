@@ -48,28 +48,30 @@ public static class GuidedAuthoringSources
         if(recipe is SweepRecipe sweep)
         {
             if(sweep.Section.Source?.HasUnavailableEntities(doc)==true||sweep.Options?.Stations.Any(s=>s.Section.Source?.HasUnavailableEntities(doc)==true)==true)return true;
-            foreach(var source in new[]{sweep.Path.Source,sweep.Options?.Guide?.Source}.OfType<SketchPathReference>())
-            {
-                if(!doc.Sketches.TryGetValue(source.Sketch,out var sketch))
-                    throw new CadValidationException("The sweep path sketch is missing.");
-                if(SketchNativeProjectionGeometry.HasStaleInputs(doc,source.Sketch))return true;
-                var curves=sketch.Lines.Where(c=>!c.IsConstruction).Select(c=>c.Id)
-                    .Concat(sketch.Arcs.Where(c=>!c.IsConstruction).Select(c=>c.Id))
-                    .Concat(sketch.Beziers.Where(c=>!c.IsConstruction).Select(c=>c.Id))
-                    .Concat(sketch.Splines.Where(c=>!c.IsConstruction).Select(c=>c.Id)).Concat(sketch.Ellipses.Where(c=>!c.IsConstruction).Select(c=>c.Id)).Concat(sketch.Freeforms.Where(c=>!c.IsConstruction).Select(c=>c.Id))
-                    .Concat(sketch.ExpressionCurves.Where(c=>!c.IsConstruction).Select(c=>c.Id)).ToHashSet();
-                if(source.Edges.Any(e=>!curves.Contains(e.Entity)))return true;
-            }
+            foreach(var source in new[]{sweep.Path.Source,sweep.Options?.Guide?.Source}.OfType<SketchPathReference>())if(Unavailable(doc,source))return true;
         }
-        return recipe is LoftRecipe loft&&loft.Channels.SelectMany(c=>c.Sources).OfType<SketchProfileReference>()
-            .Any(s=>s.HasUnavailableEntities(doc));
+        return recipe is LoftRecipe loft&&(loft.Channels.SelectMany(c=>c.Sources).OfType<SketchProfileReference>()
+            .Any(s=>s.HasUnavailableEntities(doc))||LoftGuides(loft).Any(s=>Unavailable(doc,s)));
+    }
+    private static IEnumerable<SketchPathReference> LoftGuides(LoftRecipe loft)=>(loft.Options?.Guides??[]).Select(g=>g.Source).OfType<SketchPathReference>();
+    private static bool Unavailable(DocumentSnapshot doc,SketchPathReference source)
+    {
+        if(!doc.Sketches.TryGetValue(source.Sketch,out var sketch))
+            throw new CadValidationException("The sweep path sketch is missing.");
+        if(SketchNativeProjectionGeometry.HasStaleInputs(doc,source.Sketch))return true;
+        var curves=sketch.Lines.Where(c=>!c.IsConstruction).Select(c=>c.Id)
+            .Concat(sketch.Arcs.Where(c=>!c.IsConstruction).Select(c=>c.Id))
+            .Concat(sketch.Beziers.Where(c=>!c.IsConstruction).Select(c=>c.Id))
+            .Concat(sketch.Splines.Where(c=>!c.IsConstruction).Select(c=>c.Id)).Concat(sketch.Ellipses.Where(c=>!c.IsConstruction).Select(c=>c.Id)).Concat(sketch.Freeforms.Where(c=>!c.IsConstruction).Select(c=>c.Id))
+            .Concat(sketch.ExpressionCurves.Where(c=>!c.IsConstruction).Select(c=>c.Id)).ToHashSet();
+        return source.Edges.Any(e=>!curves.Contains(e.Entity));
     }
     public static IEnumerable<SketchId> Sketches(GeometryRecipe recipe)=>recipe switch
     {
         SweepRecipe r=>new[]{r.Section.Source?.SketchId,r.Path.Source?.Sketch,r.Options?.Guide?.Source?.Sketch}.Concat(r.Options?.Stations.Select(s=>s.Section.Source?.SketchId)??[]).OfType<SketchId>(),
         CurvePatternRecipe r=>new[]{r.Path.Source?.Sketch}.OfType<SketchId>(),
         RibRecipe r=>new[]{r.Path.Source?.Sketch}.OfType<SketchId>(),
-        LoftRecipe r=>r.Channels.SelectMany(c=>c.Sources).OfType<SketchProfileReference>().Select(s=>s.SketchId),
+        LoftRecipe r=>r.Channels.SelectMany(c=>c.Sources).OfType<SketchProfileReference>().Select(s=>s.SketchId).Concat(LoftGuides(r).Select(s=>s.Sketch)),
         _=>[]
     };
     public static IEnumerable<SketchId> Sketches(FeatureDefinition feature)=>
@@ -104,7 +106,8 @@ public static class GuidedAuthoringSources
                 return channel with{Profiles=profiles.ToImmutableArray(),Sources=sources.ToImmutableArray()};
             }).ToImmutableArray();
             foreach(var (i,frame) in frames)stations[i]=frame;
-            result=loft with{Stations=stations.ToImmutableArray(),Channels=channels};
+            result=loft with{Stations=stations.ToImmutableArray(),Channels=channels,
+                Options=loft.Options is {Guides.IsEmpty:false} guided?guided with{Guides=guided.Guides.Select(g=>g.Source?.Resolve(doc,part,refresh:true)??g).ToImmutableArray()}:loft.Options};
         }
         result.Validate();return result;
     }
@@ -123,14 +126,18 @@ public static class GuidedAuthoringSources
         {
             Section(sweep.Section.Profile,sweep.Section.Placement,sweep.Section.Source);
             foreach(var s in sweep.Options?.Stations??[])Section(s.Section.Profile,s.Section.Placement,s.Section.Source);
-            foreach(var path in new[]{sweep.Path,sweep.Options?.Guide})if(path?.Source is {} source)
-            {
-                var resolved=source.Resolve(doc,feature.PartId);
-                if(!DatumPlanes.SameFrame(path.Placement,resolved.Placement)||!SketchMixedProfile.SameLoop(path.Curves,resolved.Curves))
-                    throw new CadValidationException("Cached sweep path differs from its selected sketch entities.");
-            }
+            CheckPath(sweep.Path);CheckPath(sweep.Options?.Guide);
         }
-        if(feature.Recipe is LoftRecipe loft)foreach(var channel in loft.Channels)
+        void CheckPath(SweepPath? path)
+        {
+            if(path?.Source is not {} source)return;
+            var resolved=source.Resolve(doc,feature.PartId);
+            if(!DatumPlanes.SameFrame(path.Placement,resolved.Placement)||!SketchMixedProfile.SameLoop(path.Curves,resolved.Curves))
+                throw new CadValidationException("Cached sweep path differs from its selected sketch entities.");
+        }
+        if(feature.Recipe is not LoftRecipe loft)return;
+        foreach(var guide in loft.Options?.Guides??[])CheckPath(guide);
+        foreach(var channel in loft.Channels)
             for(int i=0;i<channel.Sources.Length;i++)Section(channel.Profiles[i],loft.Stations[i],channel.Sources[i]);
     }
 }

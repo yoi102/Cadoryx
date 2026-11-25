@@ -114,6 +114,10 @@ public static class ExtendedModelingCapability
     public const string Sketch3DRelations="cadoryx.sketch3d-relations.1";
     public static bool UsesSketch3DRelations(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is Sketch3DRecipe s&&s.Constraints.Any(c=>c.IsExtended));
     public static bool UsesFaceMoves(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is FaceOffsetRecipe {Move:not null});
+    /// <summary>Capability declared for loft end tangents, continuity and guides, sweep supports and stepped drafts.</summary>
+    public const string GuidedSurfaces="cadoryx.guided-surfaces.1";
+    public const string GuidedSurfacesVersion="0.7.22";
+    public static bool UsesGuidedSurfaces(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is LoftRecipe {Options.IsExact:true} or SweepRecipe {Options.Support:not null} or SideDraftRecipe {Steps.IsEmpty:false});
     /// <summary>Capability declared when an extrusion, shell, offset, scale or split carries topology history (older readers know none for them).</summary>
     public const string ExtendedHistory="cadoryx.extended-topology-history.1";
     public const string ExtendedHistoryVersion="0.7.17";
@@ -152,6 +156,7 @@ public static class ExtendedModelingCapability
         Check(FlangeRadii,UsesFlangeRadii(snapshot),true);
         Check(Sketch3DRelations,UsesSketch3DRelations(snapshot),true);
         Check(FaceMoves,UsesFaceMoves(snapshot),true);
+        Check(GuidedSurfaces,UsesGuidedSurfaces(snapshot),true);
         Check(MechanismJoints,UsesMechanismJoints(snapshot),true);
         Check(ExtendedHistory,UsesExtendedHistory(snapshot),true);
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);

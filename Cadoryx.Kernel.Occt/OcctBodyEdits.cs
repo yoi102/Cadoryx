@@ -86,6 +86,7 @@ public sealed partial class OcctGeometryKernel
     /// <summary>The drafted sides of one solid with the native draft history; null when it differs from the accepted draft or cannot be proved.</summary>
     private static GeometryResult? EvaluateSideDraft(SideDraftRecipe recipe,IAssetStore assets,CancellationToken token)
     {
+        if(!recipe.Steps.IsEmpty)return null;
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         if(shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return null;
         using var accepted=Create(recipe,assets,token);using var map=TopologySnapshot.Create(shape);
@@ -170,6 +171,74 @@ internal static class OcctWallEdits
             }
             finally{foreach(var f in faces)f.Dispose();}
         }
+    }
+
+    /// <summary>The body cut at the step heights, every piece drafted about its own plane, and joined again.</summary>
+    public static Shape SteppedDraft(Shape source,SideDraftRecipe recipe,CancellationToken token)
+    {
+        using(source)
+        {
+            var (_,normal)=Plane(recipe.NeutralPlane);
+            using(var whole=TopologySnapshot.Create(source))if(whole.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("A stepped draft needs one solid.");
+            RequirePrismatic(source,normal);
+            RigidTransform3d At(double height)=>recipe.NeutralPlane with{Translation=recipe.NeutralPlane.Translation+normal*height};
+            var starts=new[]{double.NegativeInfinity}.Concat(recipe.Steps.Select(s=>s.Height)).ToArray();var angles=new[]{recipe.AngleRadians}.Concat(recipe.Steps.Select(s=>s.AngleRadians)).ToArray();
+            Shape? result=null;double leaned=0,expected=0;
+            try
+            {
+                for(int i=0;i<starts.Length;i++)
+                {
+                    token.ThrowIfCancellationRequested();double height=i==0?0:starts[i];
+                    using var copier=new global::OCCT.BRepBuilderAPI_Copy(source);var piece=copier.Shape();
+                    if(i>0)piece=OcctBodyEdits.Split(piece,At(starts[i]),true);if(i+1<starts.Length)piece=OcctBodyEdits.Split(piece,At(starts[i+1]),false);
+                    Shape? drafted=null;
+                    try
+                    {
+                        using var solids=new global::OCCT.TopExp_Explorer(piece,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,global::OCCT.TopAbs_ShapeEnum.TopAbs_SHAPE);
+                        if(!solids.More())throw new CadValidationException("A draft step lies outside the body.");
+                        using var solid=solids.Current();solids.Next();if(solids.More())throw new CadValidationException("A draft step cuts the body into separate pieces.");
+                        double angle=angles[i];var neutral=At(height);
+                        if(recipe.Continuous&&Math.Abs(leaned)>1e-12)
+                        {
+                            if(Math.Abs(angle)<1e-9)throw new CadValidationException("A continuous stepped draft cannot go on upright after a lean; give the step a small angle or use ledges.");
+                            // The undrafted wall is where this lean would have started: that plane keeps its section.
+                            neutral=At(height-leaned/Math.Tan(angle));
+                        }
+                        drafted=Math.Abs(angle)<1e-9?new Shape(solid):SideDraft(new Shape(solid),neutral,angle);
+                        if(!NativeBrep.IsValid(drafted))throw new CadValidationException("A draft step gives an invalid piece; try smaller angles.");
+                        expected+=Volume(drafted);
+                        if(i+1<starts.Length)leaned+=(starts[i+1]-height)*Math.Tan(angle);
+                        if(result is null)result=new Shape(drafted);
+                        else{var fused=result.Fuse(drafted);result.Dispose();result=fused;}
+                    }
+                    finally{drafted?.Dispose();piece.Dispose();}
+                }
+                using var check=TopologySnapshot.Create(result!);
+                if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1||Math.Abs(Volume(result!)-expected)>Math.Max(1e-6,expected*1e-8))
+                    throw new CadValidationException("The draft steps do not join into one solid; try smaller angles.");
+                var done=result!;result=null;return done;
+            }
+            finally{result?.Dispose();}
+        }
+    }
+    private static double Volume(Shape shape)=>Math.Abs(Cadoryx.NativeOcct.Measurement.NativeVolumeProperties.InspectVolumeProperties(shape).Mass);
+    /// <summary>Every side runs along the normal, so that the section is the same at every height between the caps it touches.</summary>
+    private static void RequirePrismatic(Shape source,Vector3d normal)
+    {
+        var faces=Faces(source);
+        try
+        {
+            foreach(var face in faces.Where(f=>!IsCap(f,normal)))
+            {
+                using var surface=global::OCCT.Handle_BRepAdaptor_Surface.Create(face,true);double u1=surface.FirstUParameter(),u2=surface.LastUParameter(),v1=surface.FirstVParameter(),v2=surface.LastVParameter();
+                for(int i=0;i<=8;i++)for(int j=0;j<=2;j++)
+                {
+                    var n=face.EvaluateFace(u1+(u2-u1)*i/8,v1+(v2-v1)*j/2).Normal;double length=Math.Sqrt(n.X*n.X+n.Y*n.Y+n.Z*n.Z);
+                    if(length>0&&Math.Abs(n.X*normal.X+n.Y*normal.Y+n.Z*normal.Z)/length>1e-7)throw new CadValidationException("A stepped draft needs sides that run straight along the pull direction.");
+                }
+            }
+        }
+        finally{foreach(var f in faces)f.Dispose();}
     }
 
     public static Shape ThinWall(Shape source,RigidTransform3d frame,double thickness)

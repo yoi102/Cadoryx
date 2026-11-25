@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Cadoryx.Db.Features;
 
-public enum GuidedModelingOperation { Prism=0, CurvePreparation=1, Sweep=2, Loft=3, BooleanCut=4, Compound=5 }
+public enum GuidedModelingOperation { Prism=0, CurvePreparation=1, Sweep=2, Loft=3, BooleanCut=4, Compound=5, ExactLoft=6 }
 
 /// <summary>Copied observations of one actual native call, not a geometric error
 /// certificate or a source-to-result topology identity map.</summary>
@@ -30,7 +30,7 @@ public sealed record GuidedModelingStage(GuidedModelingOperation Operation,strin
             throw new CadValidationException("Invalid recorded native approximation controls.");
         if(NativeApproximationErrorEstimate is {} error)
         {CadGuard.Finite(error);if(error<0)throw new CadValidationException("A native approximation error estimate cannot be negative.");}
-        if(Operation is GuidedModelingOperation.Prism or GuidedModelingOperation.BooleanCut or GuidedModelingOperation.Compound)
+        if(Operation is GuidedModelingOperation.Prism or GuidedModelingOperation.BooleanCut or GuidedModelingOperation.Compound or GuidedModelingOperation.ExactLoft)
         {
             if(RequestedTolerance is not null||RequestedBoundaryTolerance is not null||RequestedAngularTolerance is not null||MaximumSegments is not null||MaximumDegree is not null||
                 NativeApproximationErrorEstimate is not null||NativeReady is not null||NativeDone is not null||NativeValid is not null||NativeStatus is not null||NativeContinuityLimit is not null||NativeMessage is not null||NativeOptionsJson is not null)
@@ -103,7 +103,7 @@ public sealed record GuidedModelingReport(int SchemaVersion,string AdapterVersio
         BuiltRecipe.Validate();
         if(RecipeHash(BuiltRecipe)!=BuiltRecipeSha256)throw new CadValidationException("Guided modeling author snapshot differs from its recorded hash.");
         foreach(var stage in Stages)stage.Validate();
-        if(!Stages.Any(s=>s.Operation is GuidedModelingOperation.Prism or GuidedModelingOperation.Sweep or GuidedModelingOperation.Loft))
+        if(!Stages.Any(s=>s.Operation is GuidedModelingOperation.Prism or GuidedModelingOperation.Sweep or GuidedModelingOperation.Loft or GuidedModelingOperation.ExactLoft))
             throw new CadValidationException("A guided modeling report has no actual result-building stage.");
     }
 }

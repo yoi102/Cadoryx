@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 namespace Cadoryx.Db.Features;
 
 /// <summary>A body scaled uniformly about <see cref="Center"/> (part coordinates), as the Scale feature of other CAD applications.</summary>
@@ -26,13 +27,30 @@ public sealed record SplitRecipe(GeometryAssetRef Source,RigidTransform3d Plane,
 /// Draft on every side face of an extruded body: the faces that are not caps (planar faces parallel to the neutral
 /// plane) taper by <see cref="AngleRadians"/> from the neutral plane, as an extrusion's draft option does.
 /// </summary>
+/// <summary>From this height above the neutral plane on, the sides lean by this angle.</summary>
+public sealed record DraftStep(double Height,double AngleRadians);
+/// <summary>
+/// Sides leaning by one angle about the neutral plane, or by steps: each step starts again from the undrafted section at its own height (leaving a
+/// ledge), or, when continuous, from where the step before ended.
+/// </summary>
 public sealed record SideDraftRecipe(GeometryAssetRef Source,RigidTransform3d NeutralPlane,double AngleRadians) : GeometryRecipe
 {
+    public ImmutableArray<DraftStep> Steps {get;init;}=[];
+    public bool Continuous {get;init;}
     public override IEnumerable<GeometryAssetRef> AssetInputs=>[Source];
     public override void Validate()
     {
         Source.Validate();NeutralPlane.Validate();
-        if(!double.IsFinite(AngleRadians)||Math.Abs(AngleRadians)<1e-9||Math.Abs(AngleRadians)>=Math.PI/2-1e-6)
+        if(Steps.IsDefault||Steps.Length>64||Continuous&&Steps.IsEmpty)throw new CadValidationException("Invalid draft steps.");
+        double height=0;
+        foreach(var step in Steps)
+        {
+            if(step is null||!double.IsFinite(step.Height)||step.Height-height<=1e-6||!double.IsFinite(step.AngleRadians)||Math.Abs(step.AngleRadians)>=Math.PI/2-1e-6)
+                throw new CadValidationException("Draft steps rise above the neutral plane one after another, with angles below 90°.");
+            height=step.Height;
+        }
+        if(!Steps.IsEmpty&&Math.Abs(AngleRadians)<1e-9&&Steps.All(s=>Math.Abs(s.AngleRadians)<1e-9))throw new CadValidationException("No step has a draft angle.");
+        if(!double.IsFinite(AngleRadians)||Math.Abs(AngleRadians)<1e-9&&Steps.IsEmpty||Math.Abs(AngleRadians)>=Math.PI/2-1e-6)
             throw new CadValidationException("The draft angle must be between 0° and 90°, not zero.");
     }
 }

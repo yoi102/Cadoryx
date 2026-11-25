@@ -60,7 +60,8 @@ internal sealed class PartIdentityClone(DocumentSnapshot document,DefinitionId s
         SweepRecipe r=>r with{Section=r.Section with{Source=Profile(r.Section.Source)},
             Path=Path(r.Path),Options=r.Options is {} o?o with{Guide=o.Guide is {} guide?Path(guide):null,
                 Stations=o.Stations.Select(s=>s with{Section=s.Section with{Source=Profile(s.Section.Source)}}).ToImmutableArray()}:null},
-        LoftRecipe r=>r with{Channels=r.Channels.Select(c=>c with{Sources=c.Sources.Select(Profile).ToImmutableArray()}).ToImmutableArray()},
+        LoftRecipe r=>r with{Channels=r.Channels.Select(c=>c with{Sources=c.Sources.Select(Profile).ToImmutableArray()}).ToImmutableArray(),
+            Options=r.Options is {Guides.IsEmpty:false} guided?guided with{Guides=guided.Guides.Select(Path).ToImmutableArray()}:r.Options},
         _=>recipe
     };
 

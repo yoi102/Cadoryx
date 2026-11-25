@@ -16,6 +16,9 @@ public sealed partial class GuidedSweepStationViewModel(AuthoringSection section
     [ObservableProperty] private int afterEdge=afterEdge;
 }
 
+/// <summary>A loft guide: a sketch that is one open curve, or the stored curve when it is no longer linked.</summary>
+public sealed record GuidedLoftGuideViewModel(SketchId? Sketch,SweepPath? Frozen,string Label);
+
 /// <summary>Scale, twist, guide and more sections of a sweep; the points and spacing of a loft.</summary>
 public partial class GuidedEditorViewModel
 {
@@ -24,6 +27,21 @@ public partial class GuidedEditorViewModel
         [new(SweepOrientation.FollowPath,Text("GuidedFollowPath","Follow the path")),new(SweepOrientation.KeepParallel,Text("GuidedKeepParallel","Keep parallel"))];
     public IReadOnlyList<GuidedChoice<LoftSpacing>> Spacings {get;}=[new(LoftSpacing.ChordLength,Text("GuidedSpacingChord","By distance")),
         new(LoftSpacing.Centripetal,Text("GuidedSpacingCentripetal","Centripetal")),new(LoftSpacing.Uniform,Text("GuidedSpacingUniform","Uniform"))];
+    public IReadOnlyList<GuidedChoice<LoftContinuity>> Continuities {get;}=[new(LoftContinuity.Default,Text("GuidedContinuityDefault","Standard")),
+        new(LoftContinuity.Tangent,Text("GuidedContinuityTangent","Same tangent")),new(LoftContinuity.Curvature,Text("GuidedContinuityCurvature","Same curvature"))];
+    public IReadOnlyList<GuidedChoice<SweepSupportKind?>> SupportKinds {get;}=[new(null,Text("GuidedSupportNone","None")),new(SweepSupportKind.Cylinder,Text("GuidedSupportCylinder","Cylinder")),
+        new(SweepSupportKind.Cone,Text("GuidedSupportCone","Cone")),new(SweepSupportKind.Sphere,Text("GuidedSupportSphere","Sphere"))];
+    /// <summary>X, Y and Z of the tangent in the frame of the first or last section.</summary>
+    public GuidedFrameViewModel StartTangent {get;}=new(){Z=10};
+    public GuidedFrameViewModel EndTangent {get;}=new(){Z=10};
+    public GuidedFrameViewModel SupportFrame {get;}=new();
+    public ObservableCollection<GuidedLoftGuideViewModel> LoftGuides {get;}=[];
+    [ObservableProperty] private bool hasStartTangent,hasEndTangent;
+    [ObservableProperty] private LoftContinuity continuity;
+    [ObservableProperty] private SweepSupportKind? supportKind;
+    [ObservableProperty] private double supportRadius=10,supportHalfAngle;
+    [ObservableProperty] private GuidedChoice<SketchId>? selectedLoftGuideSketch;
+    [ObservableProperty] private GuidedLoftGuideViewModel? selectedLoftGuide;
     public ObservableCollection<GuidedSweepStationViewModel> SweepStations {get;}=[];
     public GuidedFrameViewModel StartPoint {get;}=new();
     public GuidedFrameViewModel EndPoint {get;}=new();
@@ -34,12 +52,17 @@ public partial class GuidedEditorViewModel
     [ObservableProperty] private LoftSpacing spacing;
     [ObservableProperty] private GuidedSweepStationViewModel? selectedSweepStation;
     private SweepPath? frozenGuide;
+    private SweepSupport? frozenSupport;
+    partial void OnSupportKindChanged(SweepSupportKind? value){if(!loading)frozenSupport=null;}
+    partial void OnSupportRadiusChanged(double value){if(!loading)frozenSupport=null;}
+    partial void OnSupportHalfAngleChanged(double value){if(!loading)frozenSupport=null;}
 
     private void LoadSweepOptions(SweepOptions? options)
     {
         if(options is null)return;
         Orientation=options.Orientation;EndScale=options.EndScale;TwistDegrees=options.TwistAngle*180/Math.PI;GuideScales=options.GuideScales;
         SelectedGuideSketch=PathSketches.FirstOrDefault(p=>p.Value==options.Guide?.Source?.Sketch);frozenGuide=options.Guide;
+        if(options.Support is {} support){SupportKind=support.Kind;SupportFrame.Load(support.Frame);SupportRadius=support.Radius;SupportHalfAngle=support.HalfAngle*180/Math.PI;frozenSupport=support;}
         foreach(var s in options.Stations)AddSweepStationRow(new(s.Section,s.AfterEdge,Text("GuidedStationSection","Section")+" "+(SweepStations.Count+1)));
     }
     private void LoadLoftOptions(LoftOptions? options)
@@ -47,7 +70,16 @@ public partial class GuidedEditorViewModel
         if(options is null)return;
         HasStartPoint=options.StartPoint is not null;HasEndPoint=options.EndPoint is not null;Spacing=options.Spacing;
         if(options.StartPoint is {} a)StartPoint.Load(RigidTransform3d.Translate(a.X,a.Y,a.Z));if(options.EndPoint is {} b)EndPoint.Load(RigidTransform3d.Translate(b.X,b.Y,b.Z));
+        HasStartTangent=options.StartTangent is not null;HasEndTangent=options.EndTangent is not null;Continuity=options.Continuity;
+        if(options.StartTangent is {} s)StartTangent.Load(RigidTransform3d.Translate(s.X,s.Y,s.Z));if(options.EndTangent is {} e)EndTangent.Load(RigidTransform3d.Translate(e.X,e.Y,e.Z));
+        foreach(var g in options.Guides)LoftGuides.Add(new(g.Source?.Sketch,g,g.Source is {} source?baseline.Snapshot.Sketches[source.Sketch].Name:Strings.GuidedFrozen));
     }
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void AddLoftGuide()=>Edit(()=>
+    {
+        if(SelectedLoftGuideSketch is not {} sketch||LoftGuides.Any(g=>g.Sketch==sketch.Value))throw new CadValidationException(Strings.GuidedChoosePath);
+        var row=new GuidedLoftGuideViewModel(sketch.Value,null,sketch.Label);LoftGuides.Add(row);SelectedLoftGuide=row;
+    });
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveLoftGuide()=>Edit(()=>{if(SelectedLoftGuide is {} row){LoftGuides.Remove(row);SelectedLoftGuide=LoftGuides.FirstOrDefault();}});
     partial void OnSelectedGuideSketchChanged(GuidedChoice<SketchId>? value){if(!loading)frozenGuide=null;}
     private void AddSweepStationRow(GuidedSweepStationViewModel row){row.PropertyChanged+=OnRowChanged;SweepStations.Add(row);}
     /// <summary>The chosen profile becomes a section at the end of the selected path edge (the last one when none is selected).</summary>
@@ -67,13 +99,18 @@ public partial class GuidedEditorViewModel
     private SweepOptions? BuildSweepOptions(DefinitionId part,Vector3d near)
     {
         var options=new SweepOptions{Orientation=Orientation,EndScale=EndScale,TwistAngle=TwistDegrees*Math.PI/180,GuideScales=GuideScales,
+            Support=SupportKind is not {} kind?null:frozenSupport is {} unchanged&&unchanged.Frame==SupportFrame.Value?unchanged:new(kind,SupportFrame.Value,SupportRadius,kind==SweepSupportKind.Cone?SupportHalfAngle*Math.PI/180:0),
             Guide=frozenGuide??(SelectedGuideSketch is {} guide?Chain(baseline.Snapshot,guide.Value,part,near):null),
             Stations=SweepStations.OrderBy(s=>s.AfterEdge).Select(s=>new SweepStation(s.AfterEdge,s.Section)).ToImmutableArray()};
         return options.IsDefault?null:options;
     }
-    private LoftOptions? BuildLoftOptions()
+    private LoftOptions? BuildLoftOptions(DefinitionId part,Vector3d near)
     {
-        var options=new LoftOptions(HasStartPoint?StartPoint.Value.Translation:null,HasEndPoint?EndPoint.Value.Translation:null,Spacing);
+        var options=new LoftOptions(HasStartPoint?StartPoint.Value.Translation:null,HasEndPoint?EndPoint.Value.Translation:null,Spacing)
+        {
+            StartTangent=HasStartTangent?StartTangent.Value.Translation:null,EndTangent=HasEndTangent?EndTangent.Value.Translation:null,Continuity=Continuity,
+            Guides=LoftGuides.Select(g=>g.Frozen??Chain(baseline.Snapshot,g.Sketch!.Value,part,near)).ToImmutableArray()
+        };
         return options.IsDefault?null:options;
     }
     /// <summary>The whole sketch as one open chain, directed away from the end nearest to a point.</summary>

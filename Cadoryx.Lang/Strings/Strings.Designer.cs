@@ -4054,6 +4054,15 @@ namespace Cadoryx.Lang.Strings {
         public static string GuidedSpacing => ResourceManager.GetString("GuidedSpacing", resourceCulture);
         public static string GuidedStartPoint => ResourceManager.GetString("GuidedStartPoint", resourceCulture);
         public static string GuidedEndPoint => ResourceManager.GetString("GuidedEndPoint", resourceCulture);
+        public static string GuidedSupport => ResourceManager.GetString("GuidedSupport", resourceCulture);
+        public static string GuidedSupportKind => ResourceManager.GetString("GuidedSupportKind", resourceCulture);
+        public static string GuidedSupportRadius => ResourceManager.GetString("GuidedSupportRadius", resourceCulture);
+        public static string GuidedSupportHalfAngle => ResourceManager.GetString("GuidedSupportHalfAngle", resourceCulture);
+        public static string GuidedContinuity => ResourceManager.GetString("GuidedContinuity", resourceCulture);
+        public static string GuidedStartTangent => ResourceManager.GetString("GuidedStartTangent", resourceCulture);
+        public static string GuidedEndTangent => ResourceManager.GetString("GuidedEndTangent", resourceCulture);
+        public static string GuidedLoftGuides => ResourceManager.GetString("GuidedLoftGuides", resourceCulture);
+        public static string GuidedAddLoftGuide => ResourceManager.GetString("GuidedAddLoftGuide", resourceCulture);
         public static string MechanismCarrier => ResourceManager.GetString("MechanismCarrier", resourceCulture);
         public static string MechanismPitch => ResourceManager.GetString("MechanismPitch", resourceCulture);
         public static string MechanismCoordinates => ResourceManager.GetString("MechanismCoordinates", resourceCulture);

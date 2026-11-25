@@ -43,7 +43,8 @@ internal static partial class MessagePackSections
             recipe.Section.Source is {} source?GuidedSource(source):null,PathSource(recipe.Path),
             recipe.Options is {IsDefault:false} o?new((int)o.Orientation,o.EndScale,o.TwistAngle,o.Guide?.Curves.Select(PackCurve).ToArray(),o.Guide is {} guide?T(guide.Placement):null,
                 o.Guide is null?null:PathSource(o.Guide),o.GuideScales,o.Stations.Select(s=>new PackSweepStation(s.AfterEdge,GuidedProfile(s.Section.Profile),T(s.Section.Placement),
-                    s.Section.Source is {} at?GuidedSource(at):null)).ToArray()):null)));
+                    s.Section.Source is {} at?GuidedSource(at):null)).ToArray(),
+                o.Support is {} support?new((int)support.Kind,T(support.Frame),support.Radius,support.HalfAngle):null):null)));
     }
     private static PackSketchPathReference? PathSource(SweepPath path)=>path.Source is {} s?
         new(s.Sketch.Value,s.Revision,s.Edges.Select(e=>e.Entity.Value).ToArray(),s.Edges.Select(e=>e.Reverse).ToArray()):null;
@@ -61,14 +62,20 @@ internal static partial class MessagePackSections
             throw new InvalidDataException("Malformed sweep options.");
         var options=new SweepOptions{Orientation=(SweepOrientation)o.Orientation,EndScale=o.EndScale,TwistAngle=o.TwistAngle,GuideScales=o.GuideScales,
             Guide=o.Guide is null?null:new SweepPath(o.Guide.Select(ReadCurve).ToImmutableArray(),T(o.GuideFrame!)){Source=PathSource(o.GuideSource)},
-            Stations=o.Stations.Select(s=>new SweepStation(s.AfterEdge,new(GuidedProfile(s.Section),T(s.Frame)){Source=s.Source is {} at?GuidedSource(at):null})).ToImmutableArray()};
+            Stations=o.Stations.Select(s=>new SweepStation(s.AfterEdge,new(GuidedProfile(s.Section),T(s.Frame)){Source=s.Source is {} at?GuidedSource(at):null})).ToImmutableArray(),
+            Support=o.Support is {} support?new((SweepSupportKind)support.Kind,T(support.Frame),support.Radius,support.HalfAngle):null};
         return options.IsDefault?throw new InvalidDataException("Empty sweep options."):options;
     }
     private static LoftOptions? ReadLoftOptions(PackLoftOptions? o)
     {
         if(o is null)return null;
-        if(o.Start is {Length:not 3}||o.End is {Length:not 3})throw new InvalidDataException("Malformed loft options.");
-        var options=new LoftOptions(o.Start is {} a?new(a[0],a[1],a[2]):null,o.End is {} b?new(b[0],b[1],b[2]):null,(LoftSpacing)o.Spacing);
+        if(o.Start is {Length:not 3}||o.End is {Length:not 3}||o.StartTangent is {Length:not 3}||o.EndTangent is {Length:not 3}||o.Guides is {Length:<1 or >64}||
+            o.Guides?.Any(g=>g is null||g.Curves is not {Length:>=1 and <=256}||g.Frame is null)==true)throw new InvalidDataException("Malformed loft options.");
+        var options=new LoftOptions(o.Start is {} a?new(a[0],a[1],a[2]):null,o.End is {} b?new(b[0],b[1],b[2]):null,(LoftSpacing)o.Spacing)
+        {
+            StartTangent=o.StartTangent is {} s?new(s[0],s[1],s[2]):null,EndTangent=o.EndTangent is {} e?new(e[0],e[1],e[2]):null,Continuity=(LoftContinuity)o.Continuity,
+            Guides=(o.Guides??[]).Select(g=>new SweepPath(g.Curves.Select(ReadCurve).ToImmutableArray(),T(g.Frame)){Source=PathSource(g.Source)}).ToImmutableArray()
+        };
         return options.IsDefault?throw new InvalidDataException("Empty loft options."):options;
     }
     private static PackRecipe PackGuided(LoftRecipe recipe)
@@ -76,7 +83,9 @@ internal static partial class MessagePackSections
         recipe.Validate();return new("loft",[],null,[],[],0,Guided:new(Loft:new(recipe.Stations.Select(T).ToArray(),
             recipe.Channels.Select(c=>new PackLoftChannel(c.Id,c.Parent,c.Profiles.Select(GuidedProfile).ToArray(),
                 c.Sources.IsEmpty?null:c.Sources.Select(s=>s is null?null:GuidedSource(s)).ToArray())).ToArray(),(int)recipe.Output,recipe.Ruled,
-            recipe.Options is {IsDefault:false} o?new(o.StartPoint is {} a?[a.X,a.Y,a.Z]:null,o.EndPoint is {} b?[b.X,b.Y,b.Z]:null,(int)o.Spacing):null)));
+            recipe.Options is {IsDefault:false} o?new(o.StartPoint is {} a?[a.X,a.Y,a.Z]:null,o.EndPoint is {} b?[b.X,b.Y,b.Z]:null,(int)o.Spacing,
+                o.StartTangent is {} s?[s.X,s.Y,s.Z]:null,o.EndTangent is {} e?[e.X,e.Y,e.Z]:null,(int)o.Continuity,
+                o.Guides.IsEmpty?null:o.Guides.Select(g=>new PackLoftGuide(g.Curves.Select(PackCurve).ToArray(),T(g.Placement),PathSource(g))).ToArray()):null)));
     }
     private static GeometryRecipe ReadGuided(PackRecipe payload)
     {

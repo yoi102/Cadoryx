@@ -215,9 +215,9 @@ public sealed partial class GuidedSweepPlan
                 {
                     using var current = edges.Current();
                     using var edge = TopoDSFunctions.Edge(current);
-                    bool supported = false;
+                    bool supported = AddParameterCurve(edge, support);
                     using var faces = new TopExp_Explorer(support, TopAbs_ShapeEnum.TopAbs_FACE);
-                    for (; faces.More(); faces.Next())
+                    for (; !supported && faces.More(); faces.Next())
                     {
                         using var currentFace = faces.Current();
                         using var face = TopoDSFunctions.Face(currentFace);
@@ -239,5 +239,34 @@ public sealed partial class GuidedSweepPlan
                 break;
             }
         }
+    }
+
+    /// <summary>
+    /// The parameter curve of an edge that lies on the one support face without being part of it. The copied input graph keeps parameter curves only for
+    /// edges of its faces, so it is computed here; it has to follow the edge at equal parameters.
+    /// </summary>
+    private static bool AddParameterCurve(TopoDS_Edge edge, TopoDS_Shape support)
+    {
+        if (support.ShapeType() != TopAbs_ShapeEnum.TopAbs_FACE) return false;
+        using var face = TopoDSFunctions.Face(support);
+        double first = 0, last = 0;
+        using (var present = BRep_Tool.CurveOnSurface(edge, face, ref first, ref last))
+            if (!present.IsNull()) return true;
+        using var curve = BRep_Tool.Curve(edge, ref first, ref last);
+        using var surface = BRep_Tool.Surface(face);
+        double tolerance = 1e-9;
+        using var flat = GeomProjLib.Curve2d(curve, first, last, surface, ref tolerance);
+        if (flat.IsNull()) return false;
+        for (int index = 0; index <= 64; ++index)
+        {
+            double parameter = first + (last - first) * index / 64;
+            using var uv = flat.Value(parameter);
+            using var on = surface.Value(uv.X(), uv.Y());
+            using var at = curve.Value(parameter);
+            if (on.Distance(at) > 1e-7) return false;
+        }
+        using var builder = new BRep_Builder();
+        builder.UpdateEdge(edge, flat, face, 1e-7);
+        return true;
     }
 }

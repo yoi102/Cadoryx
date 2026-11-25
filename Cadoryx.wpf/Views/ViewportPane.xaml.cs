@@ -453,7 +453,7 @@ public partial class ViewportPane
                 (Cadoryx.Db.Features.ScaleRecipe s,ScaleBodyRequest r)=>s with{Factor=r.Factor,Center=r.Center},
                 (Cadoryx.Db.Features.SplitRecipe s,SplitBodyRequest r)=>s with{Plane=r.Plane},
                 (Cadoryx.Db.Features.ThickenRecipe s,ThickenBodyRequest r)=>s with{Thickness=r.Thickness},
-                (Cadoryx.Db.Features.SideDraftRecipe s,DraftBodyRequest r)=>s with{AngleRadians=r.AngleRadians},
+                (Cadoryx.Db.Features.SideDraftRecipe s,DraftBodyRequest r)=>s with{AngleRadians=r.AngleRadians,Steps=r.Steps,Continuous=r.Continuous},
                 (Cadoryx.Db.Features.ThinWallRecipe s,ThinWallBodyRequest r)=>s with{Thickness=r.Thickness},
                 (Cadoryx.Db.Features.CurvePatternRecipe s,CurvePatternBodyRequest r)=>s with{Count=r.Count,AlignToCurve=r.AlignToCurve,Fuse=r.Fuse,
                     Path=Cadoryx.Commands.Features.BodyEditCommands.SketchPath(current,feature.PartId,r.Sketch,false,(s.Source.Bounds.Min+s.Source.Bounds.Max)*0.5)},

@@ -248,7 +248,7 @@ internal static partial class CadModelAuthoring
         "revolve"=>["section","angle","axis"],"boolean"=>["operation","inputs"],
         "hole"=>["input","plane","position","diameter","through","depth","head","headDiameter","headDepth","headAngle","standard","thread"],
         "repetition" or "hole_pattern" or "extrusion_pattern"=>["input","layout"],
-        "sweep"=>["section","path","output","corner","orientation","endScale","twist","guide","guideScales","moreSections"],"loft"=>["stations","channels","output","ruled","startPoint","endPoint","spacing"],
+        "sweep"=>["section","path","output","corner","orientation","endScale","twist","guide","guideScales","moreSections","support"],"loft"=>["stations","channels","output","ruled","startPoint","endPoint","spacing","startTangent","endTangent","continuity","guides"],
         "contour_local"=>["input","operation","programs"],"solid_offset"=>["input","distance","sharpCorners","hollow"],"shell"=>["input","faces","thickness","outward","sharpCorners","walls"],"draft"=>["input","programs"],
         "planar_push_pull"=>["input","face","distance","normal"],"defeature"=>["input","faces"],_=>throw new ArgumentException("Unknown model author type.")
     };
@@ -339,8 +339,18 @@ internal static partial class CadModelAuthoring
         return new(stations,channels,EnumValue<GuidedOutput>(args,"output",GuidedOutput.Solid),CadModelJson.Bool(args,"ruled"))
         {
             Options=new LoftOptions(args.TryGetProperty("startPoint",out _)?Vector(args,"startPoint"):null,args.TryGetProperty("endPoint",out _)?Vector(args,"endPoint"):null,
-                EnumValue<LoftSpacing>(args,"spacing",LoftSpacing.ChordLength)) is {IsDefault:false} options?options:null
+                EnumValue<LoftSpacing>(args,"spacing",LoftSpacing.ChordLength))
+            {
+                StartTangent=args.TryGetProperty("startTangent",out _)?Vector(args,"startTangent"):null,EndTangent=args.TryGetProperty("endTangent",out _)?Vector(args,"endTangent"):null,
+                Continuity=EnumValue<LoftContinuity>(args,"continuity",LoftContinuity.Default),
+                Guides=args.TryGetProperty("guides",out _)?CadModelJson.Array(args,"guides",1,64).Select((g,i)=>Path(doc,part,g,old?.Options?.Guides is {} before&&i<before.Length?before[i].Placement:null)).ToImmutableArray():[]
+            } is {IsDefault:false} options?options:null
         };
+    }
+    private static SweepSupport Support(JsonElement args)
+    {
+        RequireFields(args,["kind","frame","radius","halfAngle"]);
+        return new(EnumValue<SweepSupportKind>(args,"kind",SweepSupportKind.Cylinder),Frame(args.GetProperty("frame"),null),Number(args,"radius",null),Number(args,"halfAngle",0));
     }
     private static SweepOptions? SweepOptions(DocumentSnapshot doc,DefinitionId part,JsonElement args,SweepOptions? old)
     {
@@ -348,6 +358,7 @@ internal static partial class CadModelAuthoring
         {
             Orientation=EnumValue<SweepOrientation>(args,"orientation",SweepOrientation.FollowPath),EndScale=Number(args,"endScale",1),TwistAngle=Number(args,"twist",0),
             Guide=args.TryGetProperty("guide",out var guide)?Path(doc,part,guide,old?.Guide?.Placement):null,GuideScales=CadModelJson.Bool(args,"guideScales"),
+            Support=args.TryGetProperty("support",out var support)?Support(support):null,
             Stations=args.TryGetProperty("moreSections",out _)?CadModelJson.Array(args,"moreSections",1,64).Select(s=>
             {
                 RequireFields(s,["afterEdge","section"]);

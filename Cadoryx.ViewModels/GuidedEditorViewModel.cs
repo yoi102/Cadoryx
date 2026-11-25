@@ -172,7 +172,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
                     catch(CadValidationException){ }
                 }
             }
-            SectionFrame.Changed+=OnChildChanged;PathFrame.Changed+=OnChildChanged;StartPoint.Changed+=OnChildChanged;EndPoint.Changed+=OnChildChanged;SweepStations.CollectionChanged+=(_,_)=>Edited();
+            SectionFrame.Changed+=OnChildChanged;PathFrame.Changed+=OnChildChanged;StartPoint.Changed+=OnChildChanged;EndPoint.Changed+=OnChildChanged;StartTangent.Changed+=OnChildChanged;EndTangent.Changed+=OnChildChanged;SupportFrame.Changed+=OnChildChanged;LoftGuides.CollectionChanged+=(_,_)=>Edited();SweepStations.CollectionChanged+=(_,_)=>Edited();
             Stations.CollectionChanged+=(_,_)=>Edited();PathEdges.CollectionChanged+=(_,_)=>Edited();Channels.CollectionChanged+=(_,_)=>Edited();
             document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
         }
@@ -228,7 +228,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
         foreach(var property in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(CanSetSectionFrame),nameof(CanSetPathFrame),nameof(AssignmentDescription)})OnPropertyChanged(property);
         PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
         foreach(var command in new IRelayCommand[]{AddEdgeCommand,RemoveEdgeCommand,MoveEdgeUpCommand,MoveEdgeDownCommand,DetachPathCommand,DetachSectionCommand,
-            AddStationCommand,RemoveStationCommand,MoveStationUpCommand,MoveStationDownCommand,AddChildCommand,RemoveChannelCommand,AssignProfileCommand,DetachStationCommand,AddSweepStationCommand,RemoveSweepStationCommand,ClearGuideCommand})command.NotifyCanExecuteChanged();
+            AddStationCommand,RemoveStationCommand,MoveStationUpCommand,MoveStationDownCommand,AddChildCommand,RemoveChannelCommand,AssignProfileCommand,DetachStationCommand,AddLoftGuideCommand,RemoveLoftGuideCommand,AddSweepStationCommand,RemoveSweepStationCommand,ClearGuideCommand})command.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);}
     private void OnDocumentChanged(object? sender,DocumentChangeSet e){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}
@@ -302,7 +302,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
         {
             var channels=Channels.Select(c=>new LoftChannel(c.Id,c.Parent,Stations.Select(s=>s.Assignments.GetValueOrDefault(c.Id)?.Profile??throw new CadValidationException(Strings.GuidedUnassigned)).ToImmutableArray())
             {Sources=Stations.Select(s=>s.Assignments[c.Id].Source).ToImmutableArray()}).ToImmutableArray();
-            recipe=new LoftRecipe(Stations.Select(s=>s.Frame.Value).ToImmutableArray(),channels,Output,Ruled){Options=BuildLoftOptions()};
+            recipe=new LoftRecipe(Stations.Select(s=>s.Frame.Value).ToImmutableArray(),channels,Output,Ruled){Options=BuildLoftOptions(part,Stations.Count>0?Stations[0].Frame.Value.Translation:Vector3d.Zero)};
         }
         recipe=GuidedAuthoringSources.Refresh(baseline.Snapshot,part,recipe);recipe.Validate();return recipe;
     }

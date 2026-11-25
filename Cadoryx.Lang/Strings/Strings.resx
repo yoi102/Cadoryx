@@ -4414,4 +4414,58 @@
   <data name="FaceMoveControlPointIndex" xml:space="preserve">
     <value>Control point index</value>
   </data>
+  <data name="GuidedSupport" xml:space="preserve">
+    <value>Support surface: the path lies on it and the section keeps its angle to it (a copy of the surface)</value>
+  </data>
+  <data name="GuidedSupportKind" xml:space="preserve">
+    <value>Surface</value>
+  </data>
+  <data name="GuidedSupportRadius" xml:space="preserve">
+    <value>Radius (mm)</value>
+  </data>
+  <data name="GuidedSupportHalfAngle" xml:space="preserve">
+    <value>Half angle (°)</value>
+  </data>
+  <data name="GuidedSupportNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="GuidedSupportCylinder" xml:space="preserve">
+    <value>Cylinder</value>
+  </data>
+  <data name="GuidedSupportCone" xml:space="preserve">
+    <value>Cone</value>
+  </data>
+  <data name="GuidedSupportSphere" xml:space="preserve">
+    <value>Sphere</value>
+  </data>
+  <data name="GuidedContinuity" xml:space="preserve">
+    <value>Continuity at sections</value>
+  </data>
+  <data name="GuidedContinuityDefault" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="GuidedContinuityTangent" xml:space="preserve">
+    <value>Same tangent</value>
+  </data>
+  <data name="GuidedContinuityCurvature" xml:space="preserve">
+    <value>Same curvature</value>
+  </data>
+  <data name="GuidedStartTangent" xml:space="preserve">
+    <value>Tangent at the first section (X, Y, Z in its frame)</value>
+  </data>
+  <data name="GuidedEndTangent" xml:space="preserve">
+    <value>Tangent at the last section (X, Y, Z in its frame)</value>
+  </data>
+  <data name="GuidedLoftGuides" xml:space="preserve">
+    <value>Guides: one curve each, from a corner of the first section to the same corner of the last</value>
+  </data>
+  <data name="GuidedAddLoftGuide" xml:space="preserve">
+    <value>Add guide</value>
+  </data>
+  <data name="DraftSteps" xml:space="preserve">
+    <value>Steps (height:angle; …)</value>
+  </data>
+  <data name="DraftStepsContinuous" xml:space="preserve">
+    <value>Steps continue without ledges</value>
+  </data>
 </root>

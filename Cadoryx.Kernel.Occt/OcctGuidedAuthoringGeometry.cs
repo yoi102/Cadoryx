@@ -136,6 +136,7 @@ public sealed partial class OcctGeometryKernel
         double? evenScale=options?.GuideScales==true?StraightGuideScale(recipe,options.Guide!,start,first,last):null;
         double endScale=evenScale??options?.EndScale??1;
         using var preparedGuide=guide is null||evenScale is not null?null:PrepareGuidedWire(guide,token,recorder,"sweep-guide");
+        using var supportFace=options?.Support is {} support?OcctSweepSupport.Face(preparedSpine!,support,token):null;
         int boundary=0;
         Shape SweepBoundary(SketchProfile p)
         {
@@ -171,19 +172,20 @@ public sealed partial class OcctGeometryKernel
             var normal=recipe.Section.Placement.Rotation.Rotate(Vector3d.UnitZ);var sectionX=recipe.Section.Placement.Rotation.Rotate(new Vector3d(1,0,0));
             using var plan=GuidedSweepPlan.Create(preparedSpine!,sections,new()
             {
-                Frame=preparedGuide is not null?GuidedSweepFrame.AuxiliarySpine:options?.Orientation==SweepOrientation.KeepParallel?GuidedSweepFrame.FixedFrame:GuidedSweepFrame.CorrectedFrenet,
+                Frame=supportFace is not null?GuidedSweepFrame.SupportSurface:preparedGuide is not null?GuidedSweepFrame.AuxiliarySpine:options?.Orientation==SweepOrientation.KeepParallel?GuidedSweepFrame.FixedFrame:GuidedSweepFrame.CorrectedFrenet,
                 FrameOrigin=new(start.X,start.Y,start.Z),FrameDirection=new(normal.X,normal.Y,normal.Z),FrameXDirection=new(sectionX.X,sectionX.Y,sectionX.Z),
                 // Equal parameters on both paths; equal lengths leave an error that grows with the guide (probed).
                 CurvilinearEquivalence=preparedGuide is not null&&options!.GuideScales,Contact=preparedGuide is not null&&options!.GuideScales?GuidedSweepContact.ContactOnBorder:GuidedSweepContact.None,
                 Transition=(GuidedSweepTransition)recipe.Corner,
                 SolidPolicy=recipe.Output==GuidedOutput.Solid?SweepSolidPolicy.RequireSolid:SweepSolidPolicy.Shell,
                 Tolerance3d=GuidedCurveTolerance,ToleranceBoundary=GuidedCurveTolerance
-            },preparedGuide,endScale!=1?Cadoryx.NativeOcct.Surfaces.ScalarLawDefinition.Linear(new(0,1),1,endScale):null);
+            },supportFace??preparedGuide,endScale!=1?Cadoryx.NativeOcct.Surfaces.ScalarLawDefinition.Linear(new(0,1),1,endScale):null);
             using var built=plan.Build();
             if(built.Diagnostics.ApproximationError is not {} error||!double.IsFinite(error)||error<0||error>1e-7)
                 throw new CadValidationException("Guided sweep exceeded its native surface approximation bound.");
             recorder?.Record(GuidedModelingOperation.Sweep,scope,null,null,[preparedSpine!,preparedSection],built.RequireShape(),built.Diagnostics,
                 plan.Options.Tolerance3d,plan.Options.MaximumSegments,plan.Options.MaximumDegree,plan.Options.ToleranceBoundary,plan.Options.ToleranceAngular,plan.Options);
+            if(options?.Support is {} on)OcctSweepSupport.Confirm(built.RequireShape(),preparedSpine!,wire,on,token);
             if(options?.GuideScales==true)RequireTouches(built.RequireShape(),guide!,token);
             return CheckedBoundary(built.RequireShape());
             }
@@ -428,6 +430,19 @@ public sealed partial class OcctGeometryKernel
                             throw new CadValidationException("A single loft channel unexpectedly split into multiple solids.");
                         recorder?.Record(GuidedModelingOperation.Prism,"loft-channel",channel.Id,null,[face??wires[0]],prism);
                         built.Add(channel.Id,CopyAuthoringShape(prism));continue;
+                    }
+                    if(recipe.Options is {IsExact:true} exact)
+                    {
+                        var guides=exact.Guides.Select(g=>AuthoringPlaced(CopyAuthoringShape(DirectedPath(g).Wire),g.Placement)).ToArray();
+                        try
+                        {
+                            using var written=OcctExactLoft.Build(recipe,wires,guides,token);RequireOutput(written,recipe.Output,token);
+                            if(recipe.Output==GuidedOutput.Solid&&written.GetTopologySummary().UniqueCounts.SolidCount!=1)
+                                throw new CadValidationException("A single loft channel unexpectedly split into multiple solids.");
+                            recorder?.Record(GuidedModelingOperation.ExactLoft,"loft-channel",channel.Id,null,[..wires,..guides],written);
+                            built.Add(channel.Id,CopyAuthoringShape(written));continue;
+                        }
+                        finally{foreach(var g in guides)g?.Dispose();}
                     }
                     var preparedWires=new List<Shape>();
                     try
