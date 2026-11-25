@@ -109,6 +109,7 @@ public static class ParameterTargets
             {
                 (DistanceConstraint r,"Value")=>r.Distance,(OffsetXConstraint r,"Value")=>r.Offset,(OffsetYConstraint r,"Value")=>r.Offset,
                 (LengthConstraint r,"Value")=>r.Length,(RadiusConstraint r,"Value")=>r.Radius,(AngleConstraint r,"Value")=>r.AngleRadians,
+                (PointLineDistanceConstraint r,"Value")=>r.Distance,(EllipseAxisConstraint r,"Value")=>r.Radius,
                 (FixPointConstraint r,"X")=>r.Position.X,(FixPointConstraint r,"Y")=>r.Position.Y,
                 (FiniteParametricContactConstraint r,"ParameterA")=>r.ParameterA,(FiniteParametricContactConstraint r,"ParameterB")=>r.ParameterB,
                 (FiniteParametricContactConstraint {SlidingA:{} r},"SeedA")=>r.Seed,
@@ -172,7 +173,7 @@ public static class ParameterTargets
                 foreach(string field in (contact.SolvesA?new[]{"SeedA","LowerA","UpperA"}:new[]{"ParameterA"})
                     .Concat(contact.SolvesB?new[]{"SeedB","LowerB","UpperB"}:new[]{"ParameterB"}))
                     yield return ParameterTarget.Sketch(sketch.Id,c.Id,field);
-            else if(c is DistanceConstraint or OffsetXConstraint or OffsetYConstraint or LengthConstraint or RadiusConstraint or AngleConstraint)
+            else if(c is DistanceConstraint or OffsetXConstraint or OffsetYConstraint or LengthConstraint or RadiusConstraint or AngleConstraint or PointLineDistanceConstraint or EllipseAxisConstraint)
                 yield return ParameterTarget.Sketch(sketch.Id,c.Id);
         }
     }
@@ -245,6 +246,7 @@ public static class ParameterTargets
         {
             (DistanceConstraint r,"Value")=>r with{Distance=value},(OffsetXConstraint r,"Value")=>r with{Offset=value},(OffsetYConstraint r,"Value")=>r with{Offset=value},
             (LengthConstraint r,"Value")=>r with{Length=value},(RadiusConstraint r,"Value")=>r with{Radius=value},(AngleConstraint r,"Value")=>r with{AngleRadians=value},
+            (PointLineDistanceConstraint r,"Value")=>r with{Distance=value},(EllipseAxisConstraint r,"Value")=>r with{Radius=value},
             (FixPointConstraint r,"X")=>r with{Position=r.Position with{X=value}},(FixPointConstraint r,"Y")=>r with{Position=r.Position with{Y=value}},
             (FiniteParametricContactConstraint r,"ParameterA")=>r with{ParameterA=value},(FiniteParametricContactConstraint r,"ParameterB")=>r with{ParameterB=value},
             (FiniteParametricContactConstraint {SlidingA:{} s} r,"SeedA")=>r with{SlidingA=s with{Seed=value}},

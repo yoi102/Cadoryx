@@ -76,6 +76,10 @@ public static class ExtendedModelingCapability
     public const string PointContactsVersion="0.7.14";
     public static bool UsesPointContacts(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Any(c=>
         c.Contact is {} contact&&Cadoryx.Db.Assemblies.AssemblyPointContact.Covers(contact,c.TargetDistanceMm));
+    /// <summary>Capability declared when a sketch carries one of the relations of <see cref="SketchGeometricRelations"/>.</summary>
+    public const string SketchRelations="cadoryx.sketch-relations.1";
+    public const string SketchRelationsVersion="0.7.15";
+    public static bool UsesSketchRelations(DocumentSnapshot snapshot)=>snapshot.Sketches.Values.Any(s=>s.Constraints.Any(SketchGeometricRelations.Is));
     public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
     /// <summary>
@@ -107,6 +111,7 @@ public static class ExtendedModelingCapability
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
         Check(PointContacts,UsesPointContacts(snapshot),true);
+        Check(SketchRelations,UsesSketchRelations(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||

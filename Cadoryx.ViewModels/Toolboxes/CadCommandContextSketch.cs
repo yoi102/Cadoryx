@@ -25,6 +25,13 @@ internal sealed partial class CadCommandContext
         string action=CadAgentParameterTools.RequiredString(args,"action",32);
         return new(true,await CadSketchFiniteContactAuthoring.ApplyAsync(document,args,action,cancellationToken,expectation));
     }
+    public async Task<CadCommandResult> EditSketchRelationAsync(string requestJson,CancellationToken cancellationToken=default)
+    {
+        EnsureEditable();if(requestJson.Length>16384)throw new ArgumentException("Sketch relation request exceeds its input budget.");
+        using var parsed=JsonDocument.Parse(requestJson);var args=parsed.RootElement;
+        string action=CadAgentParameterTools.RequiredString(args,"action",32);
+        return new(true,await CadSketchRelationAuthoring.ApplyAsync(document,args,action,cancellationToken,expectation));
+    }
     public async Task<CadCommandResult> EditSketchCurvatureAsync(string requestJson,CancellationToken cancellationToken=default)
     {
         EnsureEditable();if(requestJson.Length>16384)throw new ArgumentException("Sketch curvature request exceeds its input budget.");

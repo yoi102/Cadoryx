@@ -9,10 +9,11 @@ public sealed partial class SketchDraft
 {
     public void ChangeRegionDistance(Guid id,double distance)=>Change(s=>
         (regionEvaluation??throw new NotSupportedException("Whole-region distance changes require exact evaluation.")).ChangeDistance(s,id,distance),true);
-    public Guid OffsetExpressionRegions(IEnumerable<SketchEntityId> seeds,double distance,SketchRegionAuthorJoin join,IExactSketchExpressionRegions kernel)
+    public Guid OffsetExpressionRegions(IEnumerable<SketchEntityId> seeds,double distance,SketchRegionAuthorJoin join,IExactSketchExpressionRegions kernel,
+        IReadOnlyDictionary<SketchEntityId,SketchRegionAuthorJoin>? corners=null)
     {
         regionEvaluation??=new(kernel);Guid id=Guid.Empty;
-        Change(s=>{var result=SketchRegionOffsetAuthoring.Create(s,seeds,distance,join,kernel);id=result.Group;return result.Sketch;});return id;
+        Change(s=>{var result=SketchRegionOffsetAuthoring.Create(s,seeds,distance,join,kernel,corners);id=result.Group;return result.Sketch;});return id;
     }
     public void FreezeRegion(Guid id,string reason)=>Change(s=>
     {

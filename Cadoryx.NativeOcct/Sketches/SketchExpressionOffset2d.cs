@@ -53,10 +53,12 @@ public static class SketchExpressionOffset2d
     /// parameter window in at most six native intersection inspections;failure
     /// is local to those windows and is not a global no-solution claim.</summary>
     public static SketchExpressionOffsetResult2d Create(SketchExpressionChain2d source,double signedRightDistance,
-        SketchExpressionJoin join=SketchExpressionJoin.Miter,double miterLimit=20,double tolerance=1e-7)
+        SketchExpressionJoin join=SketchExpressionJoin.Miter,double miterLimit=20,double tolerance=1e-7,IReadOnlyList<SketchExpressionJoin>? corners=null)
     {
         ArgumentNullException.ThrowIfNull(source);SketchModeling.ValidateTolerance(tolerance,nameof(tolerance));
         if(!Enum.IsDefined(join))throw new ArgumentOutOfRangeException(nameof(join));
+        // One per curve, for the corner after it; they replace the common join.
+        if(corners is not null&&(corners.Count!=source.Curves.Count||corners.Any(c=>!Enum.IsDefined(c))))throw new ArgumentOutOfRangeException(nameof(corners));
         if(!double.IsFinite(signedRightDistance)||Math.Abs(signedRightDistance)<=tolerance)
             throw new ArgumentOutOfRangeException(nameof(signedRightDistance));
         if(!double.IsFinite(miterLimit)||miterLimit<1||miterLimit>20)throw new ArgumentOutOfRangeException(nameof(miterLimit));
@@ -75,7 +77,7 @@ public static class SketchExpressionOffset2d
         for(int i=0;i<jointCount;i++)
         {
             int next=(i+1)%original.Length;
-            var joint=Connect(original[i],original[next],shifted[i],shifted[next],signedRightDistance,join,miterLimit,tolerance,i,next);
+            var joint=Connect(original[i],original[next],shifted[i],shifted[next],signedRightDistance,corners?[i]??join,miterLimit,tolerance,i,next);
             ends[i]=joint.PreviousParameter;starts[next]=joint.NextParameter;joints[i]=joint;
         }
         List<SketchExpressionOffsetSegment2d> segments=[];
@@ -85,7 +87,7 @@ public static class SketchExpressionOffset2d
             RequireRegularity(curve,i);
             segments.Add(new(curve,SketchExpressionOffsetSegmentKind.Parallel,i));
             if(joints[i]?.Bridge is {} bridge)segments.Add(new(bridge,
-                join==SketchExpressionJoin.Round?SketchExpressionOffsetSegmentKind.RoundBridge:SketchExpressionOffsetSegmentKind.BevelBridge,
+                joints[i]!.Kind==SketchExpressionOffsetJointKind.RoundBridge?SketchExpressionOffsetSegmentKind.RoundBridge:SketchExpressionOffsetSegmentKind.BevelBridge,
                 i,(i+1)%original.Length));
         }
         var chain=SketchExpressionChain2d.CreateOrdered(segments.Select(s=>s.Curve).ToArray(),source.IsClosed,tolerance);
@@ -98,13 +100,13 @@ public static class SketchExpressionOffset2d
     }
     /// <summary>Positive distance expands a closed loop independently of winding.</summary>
     public static SketchExpressionOffsetResult2d CreateClosed(SketchExpressionChain2d source,double outwardDistance,
-        SketchExpressionJoin join=SketchExpressionJoin.Miter,double miterLimit=20,double tolerance=1e-7)
+        SketchExpressionJoin join=SketchExpressionJoin.Miter,double miterLimit=20,double tolerance=1e-7,IReadOnlyList<SketchExpressionJoin>? corners=null)
     {
         ArgumentNullException.ThrowIfNull(source);
         if(!source.IsClosed)throw new ArgumentException("Closed offset requires a closed supplied chain.",nameof(source));
         double area=source.Measure().SignedArea;
         if(Math.Abs(area)<=tolerance*tolerance)throw Failure("The source closed contour has no proven area.",0,0);
-        var result=Create(source,Math.Sign(area)*outwardDistance,join,miterLimit,tolerance);
+        var result=Create(source,Math.Sign(area)*outwardDistance,join,miterLimit,tolerance,corners);
         double after=result.Chain.Measure().SignedArea;
         if(area*after<=0||(Math.Abs(after)-Math.Abs(area))*outwardDistance<=0)
             throw Failure("Offset reverses the contour or crosses an area collapse.",0,0);

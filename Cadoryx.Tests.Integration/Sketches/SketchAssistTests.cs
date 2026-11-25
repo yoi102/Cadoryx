@@ -53,9 +53,9 @@ public sealed class SketchAssistTests
         // Two offsets that cannot both hold: linear, so proved.
         Constrain(new OffsetXConstraint(SketchConstraintId.New(),a,b,10),new OffsetXConstraint(SketchConstraintId.New(),a,b,20));
         await Until(()=>editor.ConstraintState==SketchConstraintState.Conflicting);
-        // Two distances that cannot both hold: the solver finds no solution but does not prove there is none.
+        // Two distances that cannot both hold: not linear, and proved all the same.
         Constrain(new DistanceConstraint(SketchConstraintId.New(),a,b,10),new DistanceConstraint(SketchConstraintId.New(),a,b,20));
-        await Until(()=>editor.ConstraintState==SketchConstraintState.NotSolved);
+        await Until(()=>editor.ConstraintState==SketchConstraintState.Conflicting&&editor.Diagnostics!.Diagnostic=="SKETCH.PROVED_CONFLICT");
         Assert.NotEqual("",editor.ConstraintStateText);
         // More variables than the solver takes on.
         Constrain(new DistanceConstraint(SketchConstraintId.New(),a,b,10));

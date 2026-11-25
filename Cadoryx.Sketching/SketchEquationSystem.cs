@@ -26,6 +26,7 @@ internal sealed partial class SketchEquationSystem
     private readonly Dictionary<(SketchEntityId Curve,double Parameter),ImmutableArray<(SketchEntityId Point,double Position,double First,double Second)>> finiteWeights=[];
     private readonly Dictionary<(SketchEntityId Curve,SketchEntityId Joint),ImmutableArray<(SketchEntityId Point,double First,double Second)>> curvatureWeights=[];
     private readonly HashSet<SketchEntityId> curvatureCurves=[];
+    private readonly Dictionary<(SketchEntityId Curve,SketchEntityId Joint),ImmutableArray<(SketchEntityId Point,double First,double Second,double Third)>> rateWeights=[];
     private readonly Dictionary<SketchEntityId,Point2d> prescribedPoints;
     private readonly Dictionary<SketchEntityId,double> prescribedRadii;
     private readonly Dictionary<int,double> prescribedCoordinates=[];
@@ -50,7 +51,15 @@ internal sealed partial class SketchEquationSystem
         this.sketch=sketch;this.options=options;regionChart=regionContext is null?null:SketchRegionSolveChart.TryCreateForAllEquations(sketch);lines=sketch.Lines.ToDictionary(l=>l.Id);
         arcs=sketch.Arcs.ToDictionary(a=>a.Id);endpointTangencies=sketch.Constraints.OfType<EndpointTangentConstraint>().Where(c=>c.IsEnabled)
             .Concat(sketch.Constraints.OfType<EndpointCurvatureConstraint>().Where(c=>c.IsEnabled)
-                .Select(c=>new EndpointTangentConstraint(c.Id,c.A,c.B,c.Joint,c.Branch))).ToArray();
+                .Select(c=>new EndpointTangentConstraint(c.Id,c.A,c.B,c.Joint,c.Branch)))
+            .Concat(sketch.Constraints.OfType<EndpointCurvatureRateConstraint>().Where(c=>c.IsEnabled)
+                .Select(c=>new EndpointTangentConstraint(c.Id,c.A,c.B,c.Joint))).ToArray();
+        foreach(var c in sketch.Constraints.OfType<EndpointCurvatureRateConstraint>().Where(c=>c.IsEnabled))
+            foreach(var curve in new[]{c.A,c.B})
+            {
+                curvatureCurves.Add(curve);
+                if(!arcs.ContainsKey(curve)&&!lines.ContainsKey(curve))rateWeights.TryAdd((curve,c.Joint),SketchGeometricRelations.InwardWeights(sketch,curve,c.Joint));
+            }
         foreach(var c in sketch.Constraints.OfType<EndpointCurvatureConstraint>().Where(c=>c.IsEnabled))
             foreach(var curve in new[]{c.A,c.B})
             {
@@ -86,6 +95,11 @@ internal sealed partial class SketchEquationSystem
                     var bounds=new BoundedContactCoordinate(author.Lower,author.Upper);
                     contactParameters.Add((c.Id,a),(initial.Count,bounds));initial.Add(bounds.Coordinate(author.Seed));
                 }
+        foreach(var c in sketch.Constraints.OfType<PointOnCurveConstraint>().Where(c=>c.IsEnabled&&c.Parameter is not null).OrderBy(c=>c.Id.Value))
+        {
+            var bounds=new BoundedContactCoordinate(0,1);
+            contactParameters.Add((c.Id,true),(initial.Count,bounds));initial.Add(bounds.Coordinate(c.Parameter!.Value));
+        }
         var authoredPoints=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         foreach(var id in sketch.Constraints.OfType<EndpointTangentConstraint>().Where(c=>c.IsEnabled).SelectMany(c=>new[]{c.A,c.B}).Distinct().Where(id=>beziers.ContainsKey(id)||splines.ContainsKey(id)))
         {
@@ -98,7 +112,8 @@ internal sealed partial class SketchEquationSystem
                 Math.Sign(cross):0;
         }
         var dimensionArcs=sketch.Constraints.Where(c=>c.IsEnabled).SelectMany(c=>c switch
-        {RadiusConstraint r=>new[]{r.Circle},EqualRadiusConstraint r=>new[]{r.A,r.B},_=>Array.Empty<SketchEntityId>()}).ToHashSet();
+        {RadiusConstraint r=>new[]{r.Circle},EqualRadiusConstraint r=>new[]{r.A,r.B},
+            PointOnCurveConstraint r=>new[]{r.Curve},ConcentricConstraint r=>new[]{r.A,r.B},CurveSymmetryConstraint r=>new[]{r.A,r.B},EqualArcLengthConstraint r=>new[]{r.A,r.B},_=>Array.Empty<SketchEntityId>()}).ToHashSet();
         foreach(var arc in arcs.Values.Where(a=>dimensionArcs.Contains(a.Id)||endpointTangencies.Any(c=>c.A==a.Id||c.B==a.Id)||circularContacts.Any(c=>c.A==a.Id||c.B==a.Id)||finiteContacts.Any(c=>c.A==a.Id||c.B==a.Id)))
         {
             var p=authoredPoints[arc.Start];var m=authoredPoints[arc.Middle];var e=authoredPoints[arc.End];
@@ -109,6 +124,11 @@ internal sealed partial class SketchEquationSystem
             var line=lines[t.Line];var center=authoredPoints[sketch.Circles.Single(c=>c.Id==t.Circle).Center];
             var a=authoredPoints[line.Start];var b=authoredPoints[line.End];
             tangentSigns[t.Id]=(b.X-a.X)*(center.Y-a.Y)-(b.Y-a.Y)*(center.X-a.X)<0?-1:1;
+        }
+        foreach(var d in sketch.Constraints.OfType<PointLineDistanceConstraint>())
+        {
+            var line=lines[d.Line];var p=authoredPoints[d.Point];var a=authoredPoints[line.Start];var b=authoredPoints[line.End];
+            tangentSigns[d.Id]=(b.X-a.X)*(p.Y-a.Y)-(b.Y-a.Y)*(p.X-a.X)<0?-1:1;
         }
         Initial=initial.ToArray();var groups=ImmutableArray.CreateBuilder<EquationGroup>();int offset=0;
         // Fully prescribed endpoint authors have no free source coordinate.
@@ -129,18 +149,20 @@ internal sealed partial class SketchEquationSystem
         foreach(var(id,r) in prescribedRadii)prescribedCoordinates[radiusIndices[id]]=r/scale;
         foreach(var c in sketch.Constraints.Where(c=>c.IsEnabled).Concat(SketchAssociativeEndpoints.Equations(sketch)).OrderBy(c=>c.Id.Value))
         {
-            int count=c is FiniteParametricContactConstraint f?(f.Continuity==FiniteContactContinuity.Curvature?4:3):c is FixPointConstraint or CoincidentConstraint or MidpointConstraint or SymmetryConstraint or EndpointCurvatureConstraint or SketchExpressionEndpointEquation?2:1;
-            bool affine=c is FixPointConstraint or CoincidentConstraint or MidpointConstraint or HorizontalConstraint or VerticalConstraint or OffsetXConstraint or OffsetYConstraint or RadiusConstraint or EqualRadiusConstraint;
+            int count=Count(sketch,c);if(count==0)continue;
+            bool affine=c is EllipseAxisConstraint||c is FixPointConstraint or CoincidentConstraint or MidpointConstraint or HorizontalConstraint or VerticalConstraint or OffsetXConstraint or OffsetYConstraint or RadiusConstraint or EqualRadiusConstraint;
             if(c is RadiusConstraint r&&arcs.ContainsKey(r.Circle)||c is EqualRadiusConstraint e&&(arcs.ContainsKey(e.A)||arcs.ContainsKey(e.B)))affine=false;
             groups.Add(new(c,offset,count,affine));offset+=count;
         }
         EquationCount=offset;Groups=groups.ToImmutable();
     }
+    internal int PointColumn(SketchEntityId id)=>pointIndices[id];
+    internal int RadiusColumn(SketchEntityId id)=>radiusIndices[id];
     private double Size(SketchConstraint constraint)=>constraint switch
     {
         FixPointConstraint f=>Math.Max(Math.Abs(f.Position.X-origin.X),Math.Abs(f.Position.Y-origin.Y)),
         DistanceConstraint d=>d.Distance,LengthConstraint l=>l.Length,OffsetXConstraint x=>Math.Abs(x.Offset),
-        OffsetYConstraint y=>Math.Abs(y.Offset),RadiusConstraint r=>r.Radius,_=>0
+        OffsetYConstraint y=>Math.Abs(y.Offset),RadiusConstraint r=>r.Radius,PointLineDistanceConstraint d=>d.Distance,_=>0
     };
     private Point2d Point(double[] x,SketchEntityId id){int i=pointIndices[id];return new(x[i],x[i+1]);}
     private Point2d Direction(double[] x,SketchEntityId id)
@@ -276,6 +298,10 @@ internal sealed partial class SketchEquationSystem
                     for(int i=0;i<values.Length;i++)residual[g.Start+i]=values[i].Value;
                     continue;
                 }
+                case var c when SketchGeometricRelations.Is(c):
+                {
+                    var values=RelationResiduals(x,c);for(int i=0;i<values.Length;i++)residual[g.Start+i]=values[i].Value;continue;
+                }
                 case FixPointConstraint f:var p=Point(x,f.Point);a=p.X-(f.Position.X-origin.X)/scale;b=p.Y-(f.Position.Y-origin.Y)/scale;break;
                 case CoincidentConstraint c:var d=Delta(c.A,c.B);a=d.X;b=d.Y;break;
                 case MidpointConstraint c:{var line=lines[c.Line];var target=Point(x,c.Point);var start=Point(x,line.Start);var end=Point(x,line.End);
@@ -391,6 +417,12 @@ internal sealed partial class SketchEquationSystem
                         matrix[row+i,column]=values[i].Gradient[column];
                     break;
                 }
+                case var c when SketchGeometricRelations.Is(c):
+                {
+                    var values=RelationResiduals(x,c);
+                    for(int i=0;i<values.Length;i++)for(int column=0;column<x.Length;column++)matrix[row+i,column]=values[i].Gradient[column];
+                    break;
+                }
                 case FixPointConstraint c:PointGradient(c.Point,linear,0,row);PointGradient(c.Point,0,linear,row+1);break;
                 case CoincidentConstraint c:Difference(c.A,c.B,linear,0,row);Difference(c.A,c.B,0,linear,row+1);break;
                 case MidpointConstraint c:
@@ -480,7 +512,8 @@ internal sealed partial class SketchEquationSystem
             WorldCoordinate(x,pointIndices[p.Id],p.Position.X,origin.X),WorldCoordinate(x,pointIndices[p.Id]+1,p.Position.Y,origin.Y))}).ToImmutableArray(),
         Circles=sketch.Circles.Select(c=>c with{Radius=WorldCoordinate(x,radiusIndices[c.Id],c.Radius,0)}).ToImmutableArray(),
         Constraints=contactParameters.Count==0?sketch.Constraints:sketch.Constraints.Select(c=>c is FiniteParametricContactConstraint f&&f.IsEnabled?
-            f with{ParameterA=SolvedParameter(x,f,true),ParameterB=SolvedParameter(x,f,false)}:c).ToImmutableArray()
+            f with{ParameterA=SolvedParameter(x,f,true),ParameterB=SolvedParameter(x,f,false)}:
+            c is PointOnCurveConstraint {IsEnabled:true,Parameter:not null} on?on with{Parameter=SolvedParameter(x,on)}:c).ToImmutableArray()
     };
     internal CadSketch RestorePrescribedValues(CadSketch candidate)
     {
@@ -513,6 +546,12 @@ internal sealed partial class SketchEquationSystem
         if(!entry.Bounds.TryEvaluate(x[entry.Index],entry.Index,x.Length,out var parameter))throw new CadValidationException("Invalid solved contact coordinate.");
         return parameter.Value;
     }
+    private double SolvedParameter(double[] x,PointOnCurveConstraint on)
+    {
+        var entry=contactParameters[(on.Id,true)];
+        if(!entry.Bounds.TryEvaluate(x[entry.Index],entry.Index,x.Length,out var parameter))throw new CadValidationException("Invalid solved curve parameter.");
+        return parameter.Value;
+    }
     internal double[] Coordinates(CadSketch value)
     {
         var x=new double[Initial.Length];
@@ -520,6 +559,8 @@ internal sealed partial class SketchEquationSystem
         foreach(var c in value.Circles)x[radiusIndices[c.Id]]=c.Radius/scale;
         foreach(var c in value.Constraints.OfType<FiniteParametricContactConstraint>())foreach(bool a in new[]{true,false})
             if(contactParameters.TryGetValue((c.Id,a),out var entry))x[entry.Index]=entry.Bounds.Coordinate(a?c.ParameterA:c.ParameterB);
+        foreach(var c in value.Constraints.OfType<PointOnCurveConstraint>())
+            if(c.Parameter is {} t&&contactParameters.TryGetValue((c.Id,true),out var entry))x[entry.Index]=entry.Bounds.Coordinate(t);
         return x;
     }
     internal bool Admissible(double[] x)

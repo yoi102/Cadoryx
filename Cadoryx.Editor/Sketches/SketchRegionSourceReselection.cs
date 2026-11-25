@@ -37,11 +37,12 @@ public static class SketchRegionSourceReselection
         var sources=inputs.Select((l,i)=>l.Select((v,j)=>
         {
             var author=SketchExpressionEntities.Author(sketch,v.Id);
-            return new SketchRegionSourceAuthor(v.Id,author.Kind,v.Geometry,v.Reversed);
+            return new SketchRegionSourceAuthor(v.Id,author.Kind,v.Geometry,v.Reversed){CornerJoin=original.Sources[i][j].CornerJoin};
         }).ToImmutableArray()).ToImmutableArray();
         RequireAcyclicSources(sketch,id,ids);
         var context=new SketchRegionEvaluationContext(kernel);
         var intent=original with{Sources=sources,IsFrozen=false,FrozenReason=null};
+        inputs=inputs.Select((l,i)=>l.Select((v,j)=>v with{CornerJoin=(ExactExpressionRegionJoin?)original.Sources[i][j].CornerJoin}).ToImmutableArray()).ToImmutableArray();
         var computed=kernel.OffsetExpressionRegions(inputs,intent.Distance,(ExactExpressionRegionJoin)intent.Join);
         token.ThrowIfCancellationRequested();
         // Retain output IDs only after every loop, role, slot and containment

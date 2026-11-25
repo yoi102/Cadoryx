@@ -16,7 +16,11 @@ public sealed record ExactExpressionRegionJoint(int PreviousSourceSlot,int NextS
     double PreviousParameter,double NextParameter,bool PreviousTraversalReversed,bool NextTraversalReversed);
 
 /// <summary>Explicit original author value and traversal. Reversal never changes source identity.</summary>
-public sealed record ExactExpressionRegionSource(SketchEntityId Id,SketchCurveExpressionGeometry Geometry,bool Reversed=false);
+public sealed record ExactExpressionRegionSource(SketchEntityId Id,SketchCurveExpressionGeometry Geometry,bool Reversed=false)
+{
+    /// <summary>How the corner at this source's directed end is connected; the operation's join when null.</summary>
+    public ExactExpressionRegionJoin? CornerJoin {get;init;}
+}
 /// <summary>Original input indices are restored after native winding normalization.
 /// BasisDepth identifies the full source prefix for a parallel segment only.
 /// These are author correspondences, never native edge/face history.</summary>

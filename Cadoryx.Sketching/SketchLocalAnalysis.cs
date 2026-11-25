@@ -49,6 +49,7 @@ public sealed partial class ManagedSketchConstraintSolver
                 {
                     SketchFiniteParametricContact.RequireSolvedRelations(sketch,options.LinearToleranceMm,options.AngularTolerance,options.CurvatureTolerancePerMm);
                     SketchAssociativeEndpoints.RequireSolved(sketch,options.LinearToleranceMm);
+                    SketchGeometricRelations.RequireSolved(sketch,options.AngularTolerance,options.CurvatureTolerancePerMm,options.CurvatureRateTolerancePerMm2);
                 }
                 catch(CadValidationException){satisfied=false;}
                 foreach(var relation in sketch.Constraints.OfType<CircularContactConstraint>().Where(c=>c.IsEnabled))
@@ -70,11 +71,7 @@ public sealed partial class ManagedSketchConstraintSolver
     }
 
     private static int CountVariables(CadSketch sketch)=>sketch.Points.Length*2+sketch.Circles.Length+
-        sketch.Constraints.OfType<FiniteParametricContactConstraint>().Where(c=>c.IsEnabled).Sum(c=>c.ParameterVariableCount);
-    private static int CountEquations(CadSketch sketch)=>sketch.Constraints.Where(c=>c.IsEnabled).Sum(c=>c switch
-    {
-        FiniteParametricContactConstraint f=>f.Continuity==FiniteContactContinuity.Curvature?4:3,
-        FixPointConstraint or CoincidentConstraint or MidpointConstraint or SymmetryConstraint or EndpointCurvatureConstraint=>2,
-        _=>1
-    })+2*SketchAssociativeEndpoints.Equations(sketch).Count();
+        sketch.Constraints.OfType<FiniteParametricContactConstraint>().Where(c=>c.IsEnabled).Sum(c=>c.ParameterVariableCount)+
+        sketch.Constraints.OfType<PointOnCurveConstraint>().Count(c=>c.IsEnabled&&c.Parameter is not null);
+    private static int CountEquations(CadSketch sketch)=>sketch.Constraints.Where(c=>c.IsEnabled).Sum(c=>SketchEquationSystem.Count(sketch,c))+2*SketchAssociativeEndpoints.Equations(sketch).Count();
 }

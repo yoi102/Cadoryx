@@ -4015,4 +4015,88 @@
   <data name="DrawingPrintPaperMissing" xml:space="preserve">
     <value>{0} cannot print these sheets on their paper at full size: {1}. The drawing scale may be wrong on paper. Print anyway?</value>
   </data>
+  <data name="SketchPointOnCurve" xml:space="preserve">
+    <value>Point on curve</value>
+  </data>
+  <data name="SketchPointLineDistance" xml:space="preserve">
+    <value>Point to line distance</value>
+  </data>
+  <data name="SketchCollinear" xml:space="preserve">
+    <value>Collinear lines</value>
+  </data>
+  <data name="SketchCurveSymmetry" xml:space="preserve">
+    <value>Symmetric curves</value>
+  </data>
+  <data name="SketchEqualArcLength" xml:space="preserve">
+    <value>Equal arc lengths</value>
+  </data>
+  <data name="SketchEllipseMajorAxis" xml:space="preserve">
+    <value>Ellipse major semi-axis</value>
+  </data>
+  <data name="SketchEllipseMinorAxis" xml:space="preserve">
+    <value>Ellipse minor semi-axis</value>
+  </data>
+  <data name="SketchCurvatureRate" xml:space="preserve">
+    <value>Endpoint G3 (curvature rate)</value>
+  </data>
+  <data name="SketchPointOnCurveHint" xml:space="preserve">
+    <value>Select a point and a curve. Lines, circles, arcs and ellipses count as whole; on a Bezier, spline, freeform or expression curve the point stays inside it.</value>
+  </data>
+  <data name="SketchPointLineDistanceHint" xml:space="preserve">
+    <value>Select a point and a line. The point keeps its side.</value>
+  </data>
+  <data name="SketchConcentricHint" xml:space="preserve">
+    <value>Select two circles or arcs, or a point and an arc.</value>
+  </data>
+  <data name="SketchCollinearHint" xml:space="preserve">
+    <value>Select two lines.</value>
+  </data>
+  <data name="SketchCurveSymmetryHint" xml:space="preserve">
+    <value>Select two curves of the same kind, then the axis line.</value>
+  </data>
+  <data name="SketchEqualArcLengthHint" xml:space="preserve">
+    <value>Select two arcs, or an arc and a line.</value>
+  </data>
+  <data name="SketchEllipseAxisHint" xml:space="preserve">
+    <value>Select an ellipse. The value is the semi-axis.</value>
+  </data>
+  <data name="SketchCurvatureRateHint" xml:space="preserve">
+    <value>Select two curves that share an end, at least one a Bezier or spline.</value>
+  </data>
+  <data name="SketchConflictDetail" xml:space="preserve">
+    <value>These relations contradict each other (proved): {0}. Remove or change one.</value>
+  </data>
+  <data name="SketchUnsolvedDetail" xml:space="preserve">
+    <value>These relations could not be solved together from the drawn position (not proved): {0}. Without any one of them the rest can be solved.</value>
+  </data>
+  <data name="SketchUnsolvedWideDetail" xml:space="preserve">
+    <value>The relations that could not be solved are among these (search cut short): {0}.</value>
+  </data>
+  <data name="SketchRedundantDetail" xml:space="preserve">
+    <value>Redundant but consistent here: {0}.</value>
+  </data>
+  <data name="SketchRedundantWithDetail" xml:space="preserve">
+    <value>Redundant but consistent here: {0} (follows from {1}).</value>
+  </data>
+  <data name="SketchFreeDetail" xml:space="preserve">
+    <value>{0} points or radii can still move.</value>
+  </data>
+  <data name="SketchCornerJoinSet" xml:space="preserve">
+    <value>Use for selected corners</value>
+  </data>
+  <data name="SketchCornerJoinHint" xml:space="preserve">
+    <value>Select corner points, choose a connection and press the button: those corners of the next offset use it.</value>
+  </data>
+  <data name="SketchCornerJoinClear" xml:space="preserve">
+    <value>Clear corners</value>
+  </data>
+  <data name="OffsetCornerMissing" xml:space="preserve">
+    <value>A corner connection names a point that is not a corner of the selected loops.</value>
+  </data>
+  <data name="SketchRegionSharedGeometry" xml:space="preserve">
+    <value>The region offsets are solved by repeating the exact operation: one of them is made from a curve of another that could otherwise be solved without it.</value>
+  </data>
+  <data name="SketchRegionUnprovedPoints" xml:space="preserve">
+    <value>The region offsets are solved by repeating the exact operation: they share points in a way that could not be proved.</value>
+  </data>
 </root>

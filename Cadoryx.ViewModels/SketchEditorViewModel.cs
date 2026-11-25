@@ -18,7 +18,14 @@ namespace Cadoryx.ViewModels;
 
 public interface ISketchEditorHost { Task ShowAsync(SketchEditorViewModel editor); }
 public sealed record SketchEntityItem(SketchEntityId Id,string Label);
-public sealed record SketchConstraintItem(SketchConstraintId Id,string Label);
+/// <summary>A row of the relation list; its label starts with a mark when the last solve has something to say about it.</summary>
+public sealed partial class SketchConstraintItem(SketchConstraintId id,string text):ObservableObject
+{
+    public SketchConstraintId Id=>id;
+    /// <summary>"!" proved conflict, "?" not solved together with others, "≈" redundant, "~" part of a redundancy, "" nothing.</summary>
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(Label))] private string mark="";
+    public string Label=>Mark==""?text:Mark+" "+text;
+}
 public sealed record SketchOption(string Key,string Label);
 public sealed record SketchOffsetJoinOption(SketchOffsetJoin Key,string Label);
 public sealed record CircularContactOption(CircularContactBranch Key,string Label);
@@ -72,8 +79,16 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         "TrimCurve"=>Strings.TrimCurveHint,"ExtendCurve"=>Strings.ExtendCurveHint,"OffsetCurve"=>Strings.OffsetCurveHint,"OffsetLoop"=>Strings.OffsetLoopHint,"OffsetRegions"=>Strings.OffsetRegionsHint,
         "Fillet"=>Strings.FilletHint,"Chamfer"=>Strings.ChamferHint,"FilletCorners" or "ChamferCorners"=>Strings.BatchCornersHint,_=>Strings.SketchHint};
     partial void OnToolChanged(string value)=>OnPropertyChanged(nameof(LineEditingHint));
-    public IReadOnlyList<SketchOption> ConstraintKinds {get;}=new[]{"FixPoint","Coincident","Horizontal","Vertical","Distance","OffsetX","OffsetY","Length","Parallel","Perpendicular","EqualLength","Radius","EqualRadius","Tangent","Angle","Midpoint","Symmetry","EndpointTangent","EndpointCurvature","CircularContact","FiniteParametricContact","Concentric","Diameter"}.Select(k=>new SketchOption(k,ConstraintLabel(k))).ToArray();
-    public string ConstraintSelectionHint=>ConstraintKind switch{"Midpoint"=>Strings.MidpointHint,"Symmetry"=>Strings.SymmetryHint,"EndpointTangent"=>Strings.EndpointTangentHint,"EndpointCurvature"=>CurvatureText("EndpointCurvatureHint"),"CircularContact"=>Strings.CircularContactHint,"FiniteParametricContact"=>Strings.FiniteContactHint,"Radius" or "EqualRadius"=>Strings.ArcRadiusHint,_=>""};
+    public IReadOnlyList<SketchOption> ConstraintKinds {get;}=new[]{"FixPoint","Coincident","Horizontal","Vertical","Distance","OffsetX","OffsetY","Length","Parallel","Perpendicular","EqualLength","Radius","EqualRadius","Tangent","Angle","Midpoint","Symmetry","EndpointTangent","EndpointCurvature","CircularContact","FiniteParametricContact","Concentric","Diameter","PointOnCurve","PointLineDistance","Collinear","CurveSymmetry","EqualArcLength","EllipseMajorAxis","EllipseMinorAxis","EndpointCurvatureRate"}.Select(k=>new SketchOption(k,ConstraintLabel(k))).ToArray();
+    public string ConstraintSelectionHint=>ConstraintKind switch{"Midpoint"=>Strings.MidpointHint,"Symmetry"=>Strings.SymmetryHint,"EndpointTangent"=>Strings.EndpointTangentHint,"EndpointCurvature"=>CurvatureText("EndpointCurvatureHint"),"CircularContact"=>Strings.CircularContactHint,"FiniteParametricContact"=>Strings.FiniteContactHint,"Radius" or "EqualRadius"=>Strings.ArcRadiusHint,
+        "PointOnCurve"=>Text("SketchPointOnCurveHint","Select a point and a curve. Lines, circles, arcs and ellipses count as whole; on a Bezier, spline or freeform curve the point stays inside it."),
+        "PointLineDistance"=>Text("SketchPointLineDistanceHint","Select a point and a line. The point keeps its side."),
+        "Concentric"=>Text("SketchConcentricHint","Select two circles or arcs, or a point and an arc."),
+        "Collinear"=>Text("SketchCollinearHint","Select two lines."),
+        "CurveSymmetry"=>Text("SketchCurveSymmetryHint","Select two curves of the same kind, then the axis line."),
+        "EqualArcLength"=>Text("SketchEqualArcLengthHint","Select two arcs, or an arc and a line."),
+        "EllipseMajorAxis" or "EllipseMinorAxis"=>Text("SketchEllipseAxisHint","Select an ellipse. The value is the semi-axis."),
+        "EndpointCurvatureRate"=>Text("SketchCurvatureRateHint","Select two curves that share an end, at least one a Bezier or spline."),_=>""};
     partial void OnConstraintKindChanged(string value){OnPropertyChanged(nameof(ConstraintSelectionHint));OnPropertyChanged(nameof(ShowContactBranch));OnPropertyChanged(nameof(ShowFiniteContact));}
     public IReadOnlyList<CircularContactOption> ContactBranches {get;}=Enum.GetValues<CircularContactBranch>().Select(b=>new CircularContactOption(b,ContactBranchLabel(b))).ToArray();
     public bool ShowContactBranch=>ConstraintKind=="CircularContact"||Sketch.Constraints.Any(c=>c.Id==SelectedConstraint?.Id&&c is CircularContactConstraint);
@@ -250,8 +265,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             else if(Tool=="OffsetLoop")
             {
                 if(NeedsExpressionRegion([id.Value]))regionGroup=d.OffsetExpressionRegions([id.Value],OffsetDistance,(SketchRegionAuthorJoin)OffsetJoin,
-                    kernel as IExactSketchExpressionRegions??throw new CadValidationException(Strings.ExactSplineUnavailable));
-                else offset=d.OffsetLoop(id.Value,OffsetDistance,OffsetJoin);
+                    kernel as IExactSketchExpressionRegions??throw new CadValidationException(Strings.ExactSplineUnavailable),RegionCorners());
+                else offset=d.OffsetLoop(id.Value,OffsetDistance,OffsetJoin,AnalyticCorners());
             }
         });
         if(!ReferenceEquals(before,Sketch)&&offset is not null)
@@ -260,6 +275,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
                 offset.Reference.MixedCurveIds[0]:offset.Reference.PolygonLineIds[0]));
         }
         if(!ReferenceEquals(before,Sketch)&&regionGroup is {} group)SelectRegionRoots(group);
+        if(!ReferenceEquals(before,Sketch)&&Tool=="OffsetLoop")ClearCornerJoins();
         if(!ReferenceEquals(before,Sketch))Status=Tool is "OffsetCurve" or "OffsetLoop"?Strings.OffsetCreated:string.Format(Strings.CurveEditResult,before.Constraints.Length-Sketch.Constraints.Length);
     }
     [RelayCommand] private void ApplyRegionOffset()
@@ -269,8 +285,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         {
             var seeds=SelectedEntities.ToArray();
             if(NeedsExpressionRegion(seeds))regionGroup=d.OffsetExpressionRegions(seeds,OffsetDistance,(SketchRegionAuthorJoin)OffsetJoin,
-                kernel as IExactSketchExpressionRegions??throw new CadValidationException(Strings.ExactSplineUnavailable));
-            else result=d.OffsetRegions(seeds,OffsetDistance,OffsetJoin);
+                kernel as IExactSketchExpressionRegions??throw new CadValidationException(Strings.ExactSplineUnavailable),RegionCorners());
+            else result=d.OffsetRegions(seeds,OffsetDistance,OffsetJoin,AnalyticCorners());
         });
         if(!ReferenceEquals(before,Sketch)&&result is not null)
         {
@@ -278,11 +294,12 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             foreach(var boundary in result.Boundaries)
                 SelectedEntities.Add(boundary.Created.CircleId??(!boundary.Created.MixedCurveIds.IsEmpty?
                     boundary.Created.MixedCurveIds[0]:boundary.Created.PolygonLineIds[0]));
+            ClearCornerJoins();
             Status=string.Format(Strings.RegionOffsetCreated,result.Boundaries.Length,result.Roots.Length);
         }
         if(!ReferenceEquals(before,Sketch)&&regionGroup is {} group)
         {
-            SelectRegionRoots(group);var g=Sketch.RegionOffsets.Single(g=>g.Id==group);
+            SelectRegionRoots(group);ClearCornerJoins();var g=Sketch.RegionOffsets.Single(g=>g.Id==group);
             Status=string.Format(Strings.RegionOffsetCreated,g.Loops.Length,g.Loops.Count(l=>l.Parent is null));
         }
     }
@@ -355,7 +372,13 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     [RelayCommand] private void AddConstraint()=>Mutate(d=>
     {
         var ids=SelectedEntities.ToArray();int count=ConstraintKind=="Symmetry"?3:ConstraintKind is "FixPoint" or "Horizontal" or "Vertical" or "Length" or "Radius" or "Diameter"?1:2;
-        if(ConstraintKind=="Concentric"){if(ids.Length!=2)throw new CadValidationException(string.Format(Strings.SketchTargets,2));d.MakeConcentric(ids[0],ids[1]);pendingDimension=false;return;}
+        if(SketchRelationAuthoring.Kinds.Contains(ConstraintKind))
+        {
+            int targets=SketchRelationAuthoring.Targets(ConstraintKind);
+            if(ids.Length!=targets)throw new CadValidationException(string.Format(Strings.SketchTargets,targets));
+            var relation=SketchRelationAuthoring.Create(Sketch,ConstraintKind,ids,SketchRelationAuthoring.HasValue(ConstraintKind)?DimensionValue:null);
+            d.Change(s=>s with{Constraints=s.Constraints.Add(relation)});pendingDimension=false;return;
+        }
         if(ids.Length!=count)throw new CadValidationException(string.Format(Strings.SketchTargets,count));
         var id=SketchConstraintId.New();var a=ids[0];var b=count==2?ids[1]:default;
         SketchConstraint BasicRelation()
@@ -411,11 +434,11 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         var labels=Entities.ToDictionary(e=>e.Id,e=>e.Label.Split(' ')[0]);Constraints.Clear();i=0;
         foreach(var c in Sketch.Constraints)
         {
-            string kind=c.GetType().Name.Replace("Constraint","");string targets=string.Join(", ",SketchConstraintEditing.Targets(c).Select(t=>labels[t]));
-            string marker=Report?.ConflictingConstraints.Contains(c.Id)==true?"! ":Report?.RedundantConstraints.Contains(c.Id)==true?"≈ ":"";
-            Constraints.Add(new(c.Id,$"{marker}{++i}. {ConstraintLabel(kind)} ({targets})"+(c is CircularContactConstraint contact?" · "+ContactBranchLabel(contact.Branch):"")+
+            string kind=c is EllipseAxisConstraint axis?axis.Axis==EllipseAxis.Major?"EllipseMajorAxis":"EllipseMinorAxis":c.GetType().Name.Replace("Constraint","");string targets=string.Join(", ",SketchConstraintEditing.Targets(c).Select(t=>labels[t]));
+            Constraints.Add(new(c.Id,$"{++i}. {ConstraintLabel(kind)} ({targets})"+(c is CircularContactConstraint contact?" · "+ContactBranchLabel(contact.Branch):"")+
                 (c is FiniteParametricContactConstraint finite?$" · {finite.ParameterA:G6}/{finite.ParameterB:G6} · {FiniteContactBranchLabel(finite.Branch)} · {FiniteContactContinuityLabel(finite.Continuity)} · {FiniteContactParameterModeLabel(finite.ParameterMode)}":"")+(SketchConstraintEditing.Value(c) is {} v?$" = {v:G6}":"")+(c.IsEnabled?"":" [—]")));
         }
+        MarkConstraints();DropMissingCorners();
         // Refreshing diagnostic rows must not replace the user's canvas selection.
         refreshingSelection=true;SelectedConstraint=Constraints.FirstOrDefault(c=>c.Id==selected);refreshingSelection=false;
         foreach(var id in SelectedEntities.Where(id=>!Entities.Any(e=>e.Id==id)).ToArray())SelectedEntities.Remove(id);
@@ -452,6 +475,10 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     private static string ConstraintLabel(string key)=>key switch
     {
         "Concentric"=>Text("SketchConcentric","Concentric"),"Diameter"=>Text("SketchDiameter","Diameter"),
+        "PointOnCurve"=>Text("SketchPointOnCurve","Point on curve"),"PointLineDistance"=>Text("SketchPointLineDistance","Point to line distance"),
+        "Collinear"=>Text("SketchCollinear","Collinear lines"),"CurveSymmetry"=>Text("SketchCurveSymmetry","Symmetric curves"),
+        "EqualArcLength"=>Text("SketchEqualArcLength","Equal arc lengths"),"EllipseMajorAxis"=>Text("SketchEllipseMajorAxis","Ellipse major semi-axis"),
+        "EllipseMinorAxis"=>Text("SketchEllipseMinorAxis","Ellipse minor semi-axis"),"EndpointCurvatureRate"=>Text("SketchCurvatureRate","Endpoint G3 (curvature rate)"),
         "FixPoint"=>Strings.FixPoint,
         "Coincident"=>Strings.CoincidentPoints,
         "Horizontal"=>Strings.HorizontalLine,
@@ -499,7 +526,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
                 cornerReplacements:Draft.CornerReplacements,updateProfiles:FeatureProfileUpdates.Where(f=>f.IsSelected).Select(f=>f.Id).ToArray(),datum:datum),new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);
             if(cancel.IsCancellationRequested||IsStale||disposed||document.Session.Generation!=generation){edit.Dispose();return;}
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
-            prepared=edit;Report=reporting.Report!;Draft.UseSolvedCoordinates(Report.Solution!);Refresh();
+            prepared=edit;Report=reporting.Report!;Draft.UseSolvedCoordinates(Report.Solution!);Diagnostics=Report;diagnosed=Sketch;Refresh();
             // The selection survives Refresh, so reload the newly solved actual parameters explicitly.
             LoadFiniteContactInputs();
             int rebuilt=edit.Snapshot.Features.Values.Count(f=>baseline.Snapshot.Features.GetValueOrDefault(f.Id)?.Result.Revision!=f.Result.Revision);
@@ -508,11 +535,12 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             if(frozen.Length>0)Status+=" "+string.Format(Strings.SketchPreviewFrozen,frozen.Length,string.Join(", ",frozen.Take(5).Select(f=>f.Name)));
         }
         catch(OperationCanceledException){if(!IsStale)Status=Strings.DraftChanged;}
-        catch(SketchSolveException ex){Report=ex.Report;Refresh();Status=ex.Report.Diagnostic switch
+        catch(SketchSolveException ex){Report=ex.Report;Diagnostics=Report;diagnosed=Sketch;Refresh();Status=ex.Report.Diagnostic switch
             {"SKETCH.CONTACT_OUTSIDE_DOMAIN"=>Strings.ContactOutsideDomain,"SKETCH.CONTACT_BRANCH"=>Strings.ContactBranchFailure,
                 "SKETCH.CURVATURE_OUTPUT"=>CurvatureText("CurvatureOutputFailure"),
                 "SKETCH.TANGENCY_BRANCH" when Sketch.Constraints.OfType<CircularContactConstraint>().Any(c=>c.IsEnabled)=>Strings.ContactBranchFailure,
-                _=>string.Format(Strings.ConstraintSolveFailure,ex.Report.Status,ex.Report.ConflictingConstraints.Length)};}
+                _=>string.Format(Strings.ConstraintSolveFailure,ex.Report.Status,ex.Report.ConflictingConstraints.Length)+
+                    (ex.Report.UnsolvedTogether.IsEmpty?"":" "+DiagnosticText)};}
         catch(Exception ex){Status=ErrorMessage(ex);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }

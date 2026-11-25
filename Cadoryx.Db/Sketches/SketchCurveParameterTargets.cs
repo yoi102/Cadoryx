@@ -16,7 +16,8 @@ public static class SketchCurveParameterTargets
         {
             foreach(var target in SketchExpressionParameters.All(sketch))yield return target;
             foreach(var ellipse in sketch.Ellipses.Where(e=>!SourceDriven(sketch,e.Id)).OrderBy(e=>e.Id.Value))
-                foreach(string field in EllipseFields)yield return ParameterTarget.SketchCurve(sketch.Id,ellipse.Id,field);
+                foreach(string field in EllipseFields.Where(f=>!(f[0]=='C'&&f.StartsWith("Cosine",StringComparison.Ordinal)||f.StartsWith("Sine",StringComparison.Ordinal))||
+                    !sketch.Constraints.OfType<EllipseAxisConstraint>().Any(c=>c.IsEnabled&&c.Ellipse==ellipse.Id)))yield return ParameterTarget.SketchCurve(sketch.Id,ellipse.Id,field);
             foreach(var curve in sketch.Freeforms.Where(e=>!SourceDriven(sketch,e.Id)).OrderBy(e=>e.Id.Value))
             {
                 foreach(string field in new[]{"FirstParameter","LastParameter"})yield return ParameterTarget.SketchCurve(sketch.Id,curve.Id,field);
@@ -33,6 +34,8 @@ public static class SketchCurveParameterTargets
            !document.Sketches.TryGetValue(new(target.Owner),out var sketch))
             throw new CadValidationException("Exact curve parameter identity is missing or malformed.");
         var id=new SketchEntityId(curve);
+        if(target.Property is "CosineX" or "CosineY" or "SineX" or "SineY"&&sketch.Constraints.OfType<EllipseAxisConstraint>().Any(c=>c.IsEnabled&&c.Ellipse==id))
+            throw new CadValidationException("This ellipse is dimensioned; drive its axis dimension instead.");
         if(SourceDriven(sketch,id))throw new CadValidationException("Detach the projection before driving its exact curve definition.");
         return(sketch,id);
     }
@@ -106,6 +109,7 @@ public static class SketchCurveParameterTargets
     }
     public static CadSketch PrepareNumericSources(CadSketch sketch)
     {
+        sketch=SketchGeometricRelations.ApplyEllipseAxes(sketch);
         foreach(var ellipse in sketch.Ellipses)ellipse.Geometry.Validate();
         foreach(var curve in sketch.Freeforms)curve.Geometry.Validate();
         foreach(var id in SketchFixedCurveEndpoints.All(sketch).Select(e=>e.Curve).ToArray())

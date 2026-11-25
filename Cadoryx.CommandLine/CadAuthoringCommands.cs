@@ -21,11 +21,14 @@ public sealed partial class CadCommandLineService
         Register("SKETCH_REGION_SOURCES","","SKETCH_REGION_SOURCES {action:reselect_region_sources,sketchId,revision,id,sources}",
             "Explicit complete whole-region source map: id=group GUID, sources=ordered arrays for all loops and slots. Retains only proved author roles and rejects retained region parameters. Uses captured document/state.",async(args,context,token)=>
             {if(args.Length!=1||!args[0].StartsWith('{')||args[0].Length>16384)throw new ArgumentException("Usage: SKETCH_REGION_SOURCES {action-specific JSON}");return await context!.ReselectSketchRegionSourcesAsync(args[0],token);});
-        Register("SKETCH_OFFSET","","SKETCH_OFFSET {action,sketchId,revision,seeds,distanceMm,optional join}",
+        Register("SKETCH_OFFSET","","SKETCH_OFFSET {action,sketchId,revision,seeds,distanceMm,optional join/corners}",
             "Create an independent exact loop/region offset. Actions: offset_sketch_loop (one seed), offset_sketch_regions. Join: Miter (default), Round or Bevel; returned boundary IDs are new authors.",async(args,context,token)=>
             {if(args.Length!=1||!args[0].StartsWith('{')||args[0].Length>16384)throw new ArgumentException("Usage: SKETCH_OFFSET {action-specific JSON}");return await context!.OffsetSketchAsync(args[0],token);});
         Register("SKETCH_FINITE_CONTACT","","SKETCH_FINITE_CONTACT {action-specific JSON}","Set/delete contact at explicit author curve interior parameters and tangent direction. Query SKETCH_GEOMETRY for exact identities.",async(args,context,token)=>
             {if(args.Length!=1||!args[0].StartsWith('{')||args[0].Length>16384)throw new ArgumentException("Usage: SKETCH_FINITE_CONTACT {action-specific JSON}");return await context!.EditSketchFiniteContactAsync(args[0],token);});
+        Register("SKETCH_RELATION","","SKETCH_RELATION {action,id,revision,relation,seeds,optional distanceMm/constraintId/enabled}",
+            "Set or delete a geometric sketch relation through an atomic sketch solve. Read SKETCH_GEOMETRY for exact entity IDs and the relation names.",async(args,context,token)=>
+            {if(args.Length!=1||!args[0].StartsWith('{')||args[0].Length>16384)throw new ArgumentException("Usage: SKETCH_RELATION {action-specific JSON}");return await context!.EditSketchRelationAsync(args[0],token);});
         Register("SKETCH_CURVATURE","","SKETCH_CURVATURE {action,id,revision,curveA,curveB,optional constraintId/enabled}",
             "Set or delete endpoint G2 through an atomic sketch solve. Read SKETCH_GEOMETRY for explicit curve IDs and signed curvature.",async(args,context,token)=>
             {if(args.Length!=1||!args[0].StartsWith('{')||args[0].Length>16384)throw new ArgumentException("Usage: SKETCH_CURVATURE {action-specific JSON}");return await context!.EditSketchCurvatureAsync(args[0],token);});

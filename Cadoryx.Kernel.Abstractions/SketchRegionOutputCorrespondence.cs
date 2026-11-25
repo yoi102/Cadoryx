@@ -19,7 +19,7 @@ public static class SketchRegionOutputCorrespondence
             for(int j=0;j<currentSources[i].Length;j++)
             {
                 var old=original.Sources[i][j];var current=currentSources[i][j];current.Geometry.Validate();
-                if(old.Entity!=current.Entity||old.Kind!=current.Kind||old.Reversed!=current.Reversed||
+                if(old.Entity!=current.Entity||old.Kind!=current.Kind||old.Reversed!=current.Reversed||old.CornerJoin!=current.CornerJoin||
                     !SketchExpressionEntities.SameFamily(old.Geometry,current.Geometry))
                     throw new CadValidationException("Provider changed a declared source identity, family or traversal.");
             }

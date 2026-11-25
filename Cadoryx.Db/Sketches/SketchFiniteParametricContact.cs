@@ -207,6 +207,9 @@ public static class SketchFiniteParametricContact
                 if(c.SolvesB)c.SlidingB!.Validate(value.ParameterB);
                 expected=c with{ParameterA=c.SolvesA?value.ParameterA:c.ParameterA,ParameterB=c.SolvesB?value.ParameterB:c.ParameterB};
             }
+            // The parameter of a point on a curve is found by the solver.
+            if(source is PointOnCurveConstraint {Parameter:not null,IsEnabled:true} on&&actual is PointOnCurveConstraint {Parameter:{} t}&&double.IsFinite(t)&&t>0&&t<1)
+                expected=on with{Parameter=t};
             if(expected!=actual)throw new CadValidationException("Contact solver changed a fixed parameter, branch, mode, seed, interval or constraint author.");
         }
     }

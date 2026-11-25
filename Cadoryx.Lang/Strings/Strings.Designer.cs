@@ -4039,6 +4039,9 @@ namespace Cadoryx.Lang.Strings {
         public static string SelectProjectionSource => ResourceManager.GetString("SelectProjectionSource", resourceCulture);
         public static string TrimCurve => ResourceManager.GetString("TrimCurve", resourceCulture);
         public static string TrimCurveHint => ResourceManager.GetString("TrimCurveHint", resourceCulture);
+        public static string SketchCornerJoinSet => ResourceManager.GetString("SketchCornerJoinSet", resourceCulture);
+        public static string SketchCornerJoinHint => ResourceManager.GetString("SketchCornerJoinHint", resourceCulture);
+        public static string SketchCornerJoinClear => ResourceManager.GetString("SketchCornerJoinClear", resourceCulture);
         public static string MidpointHint => ResourceManager.GetString("MidpointHint", resourceCulture);
         public static string MidpointRelation => ResourceManager.GetString("MidpointRelation", resourceCulture);
         public static string OffsetLoop => ResourceManager.GetString("OffsetLoop", resourceCulture);

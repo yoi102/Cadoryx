@@ -179,7 +179,7 @@ public sealed record CadSketch(SketchId Id,DefinitionId PartId,string Name,Rigid
                 case AngleConstraint a:Pair(a.A,a.B,Line);CadGuard.Finite(a.AngleRadians);
                     if(a.AngleRadians<=1e-6||a.AngleRadians>=Math.PI-1e-6)
                         throw new CadValidationException("Angle dimension must lie strictly between 0 and 180 degrees.");break;
-                default:throw new CadValidationException("Unsupported sketch constraint.");
+                default:SketchGeometricRelations.Validate(this,c);break;
             }
         }
         SketchProjectionGeometry.ValidateLocal(this);

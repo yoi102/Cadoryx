@@ -29,6 +29,7 @@ public sealed partial class SketchDraft(CadSketch initial,IExactSketchExpression
         if(!regionEdit)RequireUnchangedRegionOutputs(Value,next);
         SketchPointUsage.ValidateDrivenEdit(Value,next);
         SketchExpressionEntities.ValidateDrivenEdit(Value,next);
+        next=SketchGeometricRelations.ApplyEllipseAxes(next);
         if(refresh)next=next.RegionOffsets.IsEmpty?SketchExpressionEntities.Refresh(next):
             (regionEvaluation??throw new NotSupportedException("Editing whole-region authors requires the exact evaluator.")).Refresh(next,synchronizeGeneratedPoints:true);
         next.Validate();
@@ -121,13 +122,13 @@ public sealed partial class SketchDraft(CadSketch initial,IExactSketchExpression
     public void ExtendCurve(SketchEntityId id,Point2d click)=>Change(s=>SketchCurveEditing.Extend(s,id,click));
     public void OffsetCurve(SketchEntityId id,double distance)=>Change(s=>SketchCurveEditing.Offset(s,id,distance));
     public void OffsetLoop(SketchEntityId id,double distance)=>OffsetLoop(id,distance,SketchOffsetJoin.Miter);
-    public SketchLoopOffset.CreatedBoundary OffsetLoop(SketchEntityId id,double distance,SketchOffsetJoin join)
+    public SketchLoopOffset.CreatedBoundary OffsetLoop(SketchEntityId id,double distance,SketchOffsetJoin join,IReadOnlyDictionary<SketchEntityId,SketchOffsetJoin>? corners=null)
     {
-        var result=SketchLoopOffset.Create(Value,id,distance,join);Change(_=>result.Sketch);return result;
+        var result=SketchLoopOffset.Create(Value,id,distance,join,corners);Change(_=>result.Sketch);return result;
     }
-    public SketchRegionOffset.Result OffsetRegions(IEnumerable<SketchEntityId> seeds,double distance,SketchOffsetJoin join=SketchOffsetJoin.Miter)
+    public SketchRegionOffset.Result OffsetRegions(IEnumerable<SketchEntityId> seeds,double distance,SketchOffsetJoin join=SketchOffsetJoin.Miter,IReadOnlyDictionary<SketchEntityId,SketchOffsetJoin>? corners=null)
     {
-        var result=SketchRegionOffset.Create(Value,seeds,distance,join);Change(_=>result.Sketch);return result;
+        var result=SketchRegionOffset.Create(Value,seeds,distance,join,corners);Change(_=>result.Sketch);return result;
     }
     private void ChangeCorners(SketchCornerEdit edit)
     {Change(_=>edit.Sketch);CornerReplacements=CornerReplacements.AddRange(edit.Replacements);}
@@ -216,11 +217,13 @@ public static class SketchConstraintEditing
     {
         // A trim or endpoint extension reparameterizes this curve. Never reinterpret
         // an authored interior parameter as contact with a different point.
+        if(constraint is PointOnCurveConstraint {Parameter:not null} on&&on.Curve==curve)return false;
         if(constraint is FiniteParametricContactConstraint contact&&(contact.A==curve||contact.B==curve))return false;
         var joint=constraint switch
         {
             EndpointTangentConstraint c when c.A==curve||c.B==curve=>c.Joint,
             EndpointCurvatureConstraint c when c.A==curve||c.B==curve=>c.Joint,
+            EndpointCurvatureRateConstraint c when c.A==curve||c.B==curve=>c.Joint,
             _=>(SketchEntityId?)null
         };
         return joint is null||joint==start||joint==end;
@@ -236,10 +239,15 @@ public static class SketchConstraintEditing
         EndpointCurvatureConstraint t=>[t.A,t.B,t.Joint],
         CircularContactConstraint t=>[t.A,t.B],
         FiniteParametricContactConstraint t=>[t.A,t.B],
+        PointOnCurveConstraint t=>[t.Point,t.Curve],PointLineDistanceConstraint t=>[t.Point,t.Line],ConcentricConstraint t=>[t.A,t.B],
+        CollinearConstraint t=>[t.A,t.B],CurveSymmetryConstraint t=>[t.A,t.B,t.Axis],EqualArcLengthConstraint t=>[t.A,t.B],
+        EllipseAxisConstraint t=>[t.Ellipse],EndpointCurvatureRateConstraint t=>[t.A,t.B,t.Joint],
         _=>throw new NotSupportedException()
     };
     public static double? Value(SketchConstraint c)=>c switch
-    {FixPointConstraint f=>f.Position.X,DistanceConstraint d=>d.Distance,OffsetXConstraint x=>x.Offset,OffsetYConstraint y=>y.Offset,LengthConstraint l=>l.Length,RadiusConstraint r=>r.Radius,AngleConstraint a=>a.AngleRadians*180/Math.PI,_=>null};
+    {FixPointConstraint f=>f.Position.X,DistanceConstraint d=>d.Distance,OffsetXConstraint x=>x.Offset,OffsetYConstraint y=>y.Offset,LengthConstraint l=>l.Length,RadiusConstraint r=>r.Radius,AngleConstraint a=>a.AngleRadians*180/Math.PI,
+        PointLineDistanceConstraint d=>d.Distance,EllipseAxisConstraint e=>e.Radius,_=>null};
     public static SketchConstraint SetValue(SketchConstraint c,double value,double y=0)=>c switch
-    {FixPointConstraint f=>f with{Position=new(value,y)},DistanceConstraint d=>d with{Distance=value},OffsetXConstraint x=>x with{Offset=value},OffsetYConstraint o=>o with{Offset=value},LengthConstraint l=>l with{Length=value},RadiusConstraint r=>r with{Radius=value},AngleConstraint a=>a with{AngleRadians=value*Math.PI/180},_=>c};
+    {FixPointConstraint f=>f with{Position=new(value,y)},DistanceConstraint d=>d with{Distance=value},OffsetXConstraint x=>x with{Offset=value},OffsetYConstraint o=>o with{Offset=value},LengthConstraint l=>l with{Length=value},RadiusConstraint r=>r with{Radius=value},AngleConstraint a=>a with{AngleRadians=value*Math.PI/180},
+        PointLineDistanceConstraint d=>d with{Distance=value},EllipseAxisConstraint e=>e with{Radius=value},_=>c};
 }

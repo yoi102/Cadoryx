@@ -12,19 +12,24 @@ public static class SketchRegionOffset
     private sealed record Selected(SketchEntityId Seed,SketchRegionReference Reference,ImmutableArray<SketchBoundaryCurve> Curves);
     private sealed record Selection(Selected[] Items,bool[,] Contains,int?[] Parents,int[] Depths);
 
-    public static Result Create(CadSketch sketch,IEnumerable<SketchEntityId> seeds,double distance,SketchOffsetJoin join=SketchOffsetJoin.Miter)
+    public static Result Create(CadSketch sketch,IEnumerable<SketchEntityId> seeds,double distance,SketchOffsetJoin join=SketchOffsetJoin.Miter,
+        IReadOnlyDictionary<SketchEntityId,SketchOffsetJoin>? corners=null)
     {
+        corners??=ImmutableDictionary<SketchEntityId,SketchOffsetJoin>.Empty;
         sketch.Validate();
         if(!Enum.IsDefined(join))throw Error("LoopOffsetFailure","Unknown offset join.");
         if(!double.IsFinite(distance)||Math.Abs(distance)<=1e-7)throw Error("RegionOffsetDistance","Region offset distance must be finite and nonzero.");
         var selection=Select(sketch,seeds);var selected=selection.Items;var before=selection.Contains;
         var parents=selection.Parents;var depths=selection.Depths;
+        var owned=selected.Select(s=>Corners(sketch,s.Reference)).ToArray();
+        if(corners.Keys.Any(p=>!owned.Any(o=>o.Contains(p))))throw Error("OffsetCornerMissing","A corner connection names a point that is not a corner of the selected loops.");
         var candidate=sketch;var created=new SketchRegionReference[selected.Length];
         for(int i=0;i<selected.Length;i++)
         {
             try
             {
-                var offset=SketchLoopOffset.Create(candidate,selected[i].Seed,(depths[i]%2==0?1:-1)*distance,join);
+                var offset=SketchLoopOffset.Create(candidate,selected[i].Seed,(depths[i]%2==0?1:-1)*distance,join,
+                    corners.Where(c=>owned[i].Contains(c.Key)).ToDictionary(c=>c.Key,c=>c.Value));
                 candidate=offset.Sketch;created[i]=offset.Reference;
             }
             catch(CadValidationException ex)
@@ -107,6 +112,11 @@ public static class SketchRegionOffset
             !reference.MixedCurveIds.IsEmpty?SketchProfileBuilder.Mixed(sketch,reference.MixedCurveIds):SketchProfileBuilder.Polygon(sketch,reference.PolygonLineIds);
         profile.Validate();
         return profile.Circle is {} circle?SketchMixedProfile.Circle(circle):!profile.BoundaryCurves.IsEmpty?profile.BoundaryCurves:SketchMixedProfile.Polygon(profile.Points);
+    }
+    private static HashSet<SketchEntityId> Corners(CadSketch sketch,SketchRegionReference reference)
+    {
+        var ids=(reference.PolygonLineIds.IsDefaultOrEmpty?reference.MixedCurveIds:reference.PolygonLineIds).ToHashSet();
+        return sketch.Lines.Where(l=>ids.Contains(l.Id)).SelectMany(l=>new[]{l.Start,l.End}).Concat(sketch.Arcs.Where(a=>ids.Contains(a.Id)).SelectMany(a=>new[]{a.Start,a.End})).ToHashSet();
     }
     private static CadValidationException Error(string key,string detail)=>SketchCurveFailure.Create(key,detail);
 }

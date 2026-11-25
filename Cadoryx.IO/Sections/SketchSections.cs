@@ -211,6 +211,12 @@ internal static partial class MessagePackSections
                 [t.ParameterA,t.ParameterB,(double)t.Branch,(double)t.Continuity,(double)t.ParameterMode,
                  t.SlidingA?.Seed??0,t.SlidingA?.Lower??0,t.SlidingA?.Upper??0,t.SlidingB?.Seed??0,t.SlidingB?.Lower??0,t.SlidingB?.Upper??0]),
             FiniteParametricContactConstraint t=>(t.Continuity==FiniteContactContinuity.Curvature?"finite-parametric-curvature":"finite-parametric-contact",[t.A,t.B],[t.ParameterA,t.ParameterB,(double)t.Branch]),
+            PointOnCurveConstraint t=>("point-on-curve",[t.Point,t.Curve],t.Parameter is {} p?[p]:[]),
+            PointLineDistanceConstraint t=>("point-line-distance",[t.Point,t.Line],[t.Distance]),
+            ConcentricConstraint t=>("concentric",[t.A,t.B],[]),CollinearConstraint t=>("collinear",[t.A,t.B],[]),
+            CurveSymmetryConstraint t=>("symmetric-curves",[t.A,t.B,t.Axis],[t.Reversed?1:0]),
+            EqualArcLengthConstraint t=>("equal-arc-length",[t.A,t.B],[]),EllipseAxisConstraint t=>("ellipse-axis",[t.Ellipse],[(double)t.Axis,t.Radius]),
+            EndpointCurvatureRateConstraint t=>("endpoint-curvature-rate",[t.A,t.B,t.Joint],[]),
             _=>throw new NotSupportedException("Unknown sketch constraint cannot be persisted.")
         };
         return new(c.Id.Value,data.Kind,data.Targets.Select(t=>t.Value).ToArray(),data.Values,c.IsEnabled);
@@ -227,6 +233,8 @@ internal static partial class MessagePackSections
             "circular-contact"=>(2,1),
             "finite-parametric-contact" or "finite-parametric-curvature"=>(2,3),
             "sliding-parametric-contact"=>(2,11),
+            "point-on-curve"=>(2,c.Values.Length==1?1:0),"point-line-distance"=>(2,1),"concentric" or "collinear" or "equal-arc-length"=>(2,0),
+            "symmetric-curves"=>(3,1),"ellipse-axis"=>(1,2),"endpoint-curvature-rate"=>(3,0),
             _=>throw new NotSupportedException("Unknown sketch constraint: "+c.Kind)
         };
         if(c.Targets.Length!=targets||c.Values.Length!=values)throw new InvalidDataException("Malformed sketch constraint arguments.");
@@ -254,6 +262,15 @@ internal static partial class MessagePackSections
             "circular-contact"=>new CircularContactConstraint(id,a,b,value switch
                 {1=>CircularContactBranch.LineLeft,2=>CircularContactBranch.LineRight,3=>CircularContactBranch.External,
                     4=>CircularContactBranch.AContainsB,5=>CircularContactBranch.BContainsA,_=>throw new InvalidDataException("Unsupported circular contact branch.")},enabled),
+            "point-on-curve"=>new PointOnCurveConstraint(id,a,b,values==1?value:null,enabled),
+            "point-line-distance"=>new PointLineDistanceConstraint(id,a,b,value,enabled),
+            "concentric"=>new ConcentricConstraint(id,a,b,enabled),"collinear"=>new CollinearConstraint(id,a,b,enabled),
+            "symmetric-curves"=>new CurveSymmetryConstraint(id,a,new(c.Targets[1]),new(c.Targets[2]),
+                value switch{0=>false,1=>true,_=>throw new InvalidDataException("Unsupported curve symmetry pairing.")},enabled),
+            "equal-arc-length"=>new EqualArcLengthConstraint(id,a,b,enabled),
+            "ellipse-axis"=>new EllipseAxisConstraint(id,a,value switch
+                {1=>EllipseAxis.Major,2=>EllipseAxis.Minor,_=>throw new InvalidDataException("Unsupported ellipse axis.")},c.Values[1],enabled),
+            "endpoint-curvature-rate"=>new EndpointCurvatureRateConstraint(id,a,new(c.Targets[1]),new(c.Targets[2]),enabled),
             _=>throw new NotSupportedException(c.Kind)
         };
         FiniteParametricContactConstraint Sliding()

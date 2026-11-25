@@ -1,6 +1,7 @@
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Editor.Sketches;
 using Cadoryx.Sketching;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Strings = Cadoryx.Lang.Strings.Strings;
@@ -73,8 +74,8 @@ public partial class SketchEditorViewModel
     }
 
     /// <summary>
-    /// The Dimension tool: a line gets its length, a circle or arc its radius, two points their distance and two lines
-    /// their angle, each with the current value so nothing moves; the new dimension is selected for editing.
+    /// The Dimension tool: a line gets its length, a circle or arc its radius, an ellipse its semi-axes, two points their distance, a point and
+    /// a line theirs and two lines their angle, each with the current value so nothing moves; the new dimension is selected for editing.
     /// Returns false while a second pick is still needed (or the picks cannot be dimensioned).
     /// </summary>
     public bool AddDimension(IReadOnlyList<SketchEntityId> picks)
@@ -93,8 +94,12 @@ public partial class SketchEditorViewModel
             [var a,var b] when IsPoint(a)&&IsPoint(b)&&a!=b=>new DistanceConstraint(id,a,b,Distance(P(a),P(b))),
             [var a,var b] when Line(a) is {} first&&Line(b) is {} second&&a!=b&&LineAngle(P(first.Start),P(first.End),P(second.Start),P(second.End)) is {} angle=>
                 new AngleConstraint(id,a,b,angle),
+            [var a,var b] when (IsPoint(a)&&Line(b) is {}||IsPoint(b)&&Line(a) is {})&&Relation("PointLineDistance",a,b) is PointLineDistanceConstraint {Distance:>1e-9} distance=>distance,
+            [var a] when s.Ellipses.Any(e=>e.Id==a)=>Relation(s.Constraints.OfType<EllipseAxisConstraint>().Any(c=>c.IsEnabled&&c.Ellipse==a&&c.Axis==EllipseAxis.Major)?
+                "EllipseMinorAxis":"EllipseMajorAxis",a),
             _=>null
         };
+        SketchConstraint Relation(string kind,params SketchEntityId[] targets)=>SketchRelationAuthoring.Create(s,kind,targets,null,id);
         if(constraint is null)return false;
         Mutate(d=>d.Change(x=>x with{Constraints=x.Constraints.Add(constraint)}));
         if(!Sketch.Constraints.Any(c=>c.Id==id))return false;
@@ -134,6 +139,7 @@ public partial class SketchEditorViewModel
             await Task.Delay(150,token);
             var report=await solver.SolveAsync(sketch,null,token);
             if(token.IsCancellationRequested||!ReferenceEquals(sketch,Sketch))return;
+            Diagnostics=report;diagnosed=sketch;MarkConstraints();DrawingChanged?.Invoke(this,EventArgs.Empty);
             LiveDegreesOfFreedom=report.DegreesOfFreedom;
             ConstraintState=report.Status==SketchSolveStatus.Inconsistent||!report.ConflictingConstraints.IsDefaultOrEmpty?SketchConstraintState.Conflicting:
                 report.Status==SketchSolveStatus.LimitExceeded?SketchConstraintState.TooLarge:

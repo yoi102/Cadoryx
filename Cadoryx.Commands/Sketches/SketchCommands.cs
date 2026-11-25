@@ -21,7 +21,7 @@ public sealed class UpsertSketchCommand(CadSketch candidate,ISketchConstraintSol
         var document=context.Snapshot;
         if(document.Sketches.TryGetValue(candidate.Id,out var previous))
         {SketchPointUsage.ValidateDrivenEdit(previous,candidate);SketchExpressionEntities.ValidateDrivenEdit(previous,candidate);}
-        candidate=SketchExpressionCommands.Refresh(context,candidate,cancellationToken);candidate.Validate();
+        candidate=SketchExpressionCommands.Refresh(context,SketchGeometricRelations.ApplyEllipseAxes(candidate),cancellationToken);candidate.Validate();
         if(document.Datums.SketchBindings.ContainsKey(candidate.Id)&&!DatumPlanes.SameFrame(candidate.Plane,document.Sketches[candidate.Id].Plane))
             throw new CadValidationException("Sketch plane is driven by a datum. Edit or detach its datum first.");
         var profileUpdates=SketchCornerProfileUpdate.Build(document,candidate,cornerReplacements?.ToArray()??[],updateProfiles?.ToArray()??[]);

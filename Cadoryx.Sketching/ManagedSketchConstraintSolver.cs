@@ -14,22 +14,28 @@ public sealed partial class ManagedSketchConstraintSolver : ISketchConstraintSol
     public ManagedSketchConstraintSolver():this(null){}
     public ManagedSketchConstraintSolver(IExactSketchExpressionRegions? regions,ISketchExpressionRegionVerifier? regionVerifier=null)
     {this.regions=regions;this.regionVerifier=regionVerifier;}
-    public string Version=>"cadoryx.sketch.lm-svd.21";
+    public string Version=>"cadoryx.sketch.lm-svd.22";
     public Task<SketchSolveReport> SolveAsync(CadSketch sketch,SketchSolveOptions? options=null,CancellationToken cancellationToken=default)
         =>Task.Run(()=>Solve(sketch,options??new(),cancellationToken),cancellationToken);
 
     private SketchSolveReport Solve(CadSketch sketch,SketchSolveOptions options,CancellationToken token)
+    {
+        var report=Explain(sketch,SolveCore(sketch,options,token),options,token);
+        return sketch.RegionOffsets.IsDefaultOrEmpty||report.Status is SketchSolveStatus.InvalidInput or SketchSolveStatus.LimitExceeded?report:
+            report with{RegionRoute=SketchRegionSolveChart.Route(sketch)};
+    }
+    private SketchSolveReport SolveCore(CadSketch sketch,SketchSolveOptions options,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();options.Validate();
         try{sketch.Validate();}
         catch(ArgumentException ex){return Failure(SketchSolveStatus.InvalidInput,ex.Message);}
         // With no enabled equations, the authored coordinates are already the exact solution.
         // Do not allocate a dense system just to retain a large unconstrained author curve.
-        if(!sketch.Constraints.Any(c=>c.IsEnabled)&&!sketch.ExpressionCurves.Any(c=>c.Endpoints is not null))
+        if(!sketch.Constraints.Any(c=>c.IsEnabled&&c is not EllipseAxisConstraint)&&!sketch.ExpressionCurves.Any(c=>c.Endpoints is not null))
         {
             int variables=sketch.Points.Length*2+sketch.Circles.Length;token.ThrowIfCancellationRequested();
             return new(variables==0?SketchSolveStatus.FullyConstrained:SketchSolveStatus.UnderConstrained,sketch,
-                variables,0,variables,0,0,0,[],[],[],"SKETCH.LOCAL_DOF");
+                variables,0,variables,0,0,0,[],[],[],"SKETCH.LOCAL_DOF"){Freedom=AllFree(sketch)};
         }
         if(CountVariables(sketch)>options.MaxVariables||CountEquations(sketch)>options.MaxEquations)
             return Failure(SketchSolveStatus.LimitExceeded,"Dense solver budget exceeded.");
@@ -47,7 +53,7 @@ public sealed partial class ManagedSketchConstraintSolver : ISketchConstraintSol
         int n=system.Initial.Length,m=system.EquationCount,iterations=0;var x=(double[])system.Initial.Clone();system.PrescribeCoordinates(x);var residual=Evaluate(x);
         if(!residual.All(double.IsFinite))return Report(SketchSolveStatus.DidNotConverge,null,null,null,[],[],"SKETCH.SINGULAR_EVALUATION");
         if(!system.Admissible(x))return Report(SketchSolveStatus.DidNotConverge,null,null,null,[],[],"SKETCH.TANGENCY_BRANCH");
-        if(m==0)return new(n==0?SketchSolveStatus.FullyConstrained:SketchSolveStatus.UnderConstrained,sketch,n,0,n,0,0,0,[],[],[],"SKETCH.LOCAL_DOF");
+        if(m==0)return new(n==0?SketchSolveStatus.FullyConstrained:SketchSolveStatus.UnderConstrained,sketch,n,0,n,0,0,0,[],[],[],"SKETCH.LOCAL_DOF"){Freedom=AllFree(sketch)};
         double damping=system.IsAffine?0:1e-4;
         while(Max(residual)>1&&iterations<options.MaxIterations)
         {
@@ -117,6 +123,7 @@ public sealed partial class ManagedSketchConstraintSolver : ISketchConstraintSol
         {
             SketchFiniteParametricContact.RequireSolvedRelations(candidate,options.LinearToleranceMm,options.AngularTolerance,options.CurvatureTolerancePerMm);
             SketchAssociativeEndpoints.RequireSolved(candidate,options.LinearToleranceMm);
+            SketchGeometricRelations.RequireSolved(candidate,options.AngularTolerance,options.CurvatureTolerancePerMm,options.CurvatureRateTolerancePerMm2);
         }
         catch(CadValidationException){return Report(SketchSolveStatus.DidNotConverge,null,null,null,[],[],"SKETCH.FINITE_CONTACT_OUTPUT");}
         if(!Finite(finalJacobian))return Report(SketchSolveStatus.DidNotConverge,null,null,null,[],[],"SKETCH.SINGULAR_EVALUATION");
@@ -124,13 +131,16 @@ public sealed partial class ManagedSketchConstraintSolver : ISketchConstraintSol
         if(rank<m)
         {
             var rows=new List<int>();int previous=0;
-            foreach(var group in system.Groups)
+            // In the authored order, so of several that say the same the ones added later are named.
+            var order=sketch.Constraints.Select((c,i)=>(c.Id,i)).ToDictionary(c=>c.Id,c=>c.i);
+            foreach(var group in system.Groups.OrderBy(g=>order.GetValueOrDefault(g.Constraint.Id,-1)))
             {
                 token.ThrowIfCancellationRequested();rows.AddRange(Enumerable.Range(group.Start,group.Count));
                 int next=Rank(Rows(finalJacobian,rows));if(next-previous<group.Count)redundant.Add(group.Constraint.Id);previous=next;
             }
         }
-        return Report(rank==n?SketchSolveStatus.FullyConstrained:SketchSolveStatus.UnderConstrained,candidate,n-rank,rank,[],redundant.ToImmutable(),"SKETCH.LOCAL_DOF");
+        return Report(rank==n?SketchSolveStatus.FullyConstrained:SketchSolveStatus.UnderConstrained,candidate,n-rank,rank,[],redundant.ToImmutable(),"SKETCH.LOCAL_DOF") with
+            {Freedom=Freedom(system,candidate,finalJacobian,rank),DependentConstraints=Dependent(system,finalJacobian,rank)};
 
         SketchSolveReport Report(SketchSolveStatus status,CadSketch? solution,int? dof,int? rank,
             ImmutableArray<SketchConstraintId> conflicts,ImmutableArray<SketchConstraintId> redundant,string diagnostic)
@@ -214,9 +224,11 @@ public sealed partial class ManagedSketchConstraintSolver : ISketchConstraintSol
     }
     private static Matrix<double> Rows(Matrix<double> matrix,IReadOnlyList<int> rows)
         =>Matrix<double>.Build.Dense(rows.Count,matrix.ColumnCount,(i,j)=>matrix[rows[i],j]);
-    private static ImmutableArray<SketchConstraintId> AffineConflict(SketchEquationSystem system,CancellationToken token)
+    private static ImmutableArray<SketchEntityFreedom> AllFree(CadSketch sketch)=>
+        [..sketch.Points.Select(p=>new SketchEntityFreedom(p.Id,2,null)),..sketch.Circles.Select(c=>new SketchEntityFreedom(c.Id,1,null))];
+    private static ImmutableArray<SketchConstraintId> AffineConflict(SketchEquationSystem system,CancellationToken token,Func<SketchEquationSystem.EquationGroup,bool>? only=null)
     {
-        var groups=system.Groups.ToList();var jacobian=system.Jacobian((double[])system.Initial.Clone(),token);
+        var groups=system.Groups.Where(g=>only is null||only(g)).ToList();var jacobian=system.Jacobian((double[])system.Initial.Clone(),token);
         bool Inconsistent(IReadOnlyList<SketchEquationSystem.EquationGroup> trial)
         {
             if(trial.Count==0)return false;
@@ -233,7 +245,7 @@ public sealed partial class ManagedSketchConstraintSolver : ISketchConstraintSol
         // Bound diagnostic work. Above 64 constraints the whole inconsistent affine set is reported.
         if(groups.Count<=64)
         {
-            foreach(var candidate in system.Groups)
+            foreach(var candidate in groups.ToArray())
             {
                 token.ThrowIfCancellationRequested();var trial=groups.Where(g=>g!=candidate).ToList();
                 if(Inconsistent(trial))groups=trial;

@@ -14,19 +14,23 @@ public static class SketchLoopOffset
     public static CadSketch Offset(CadSketch sketch,SketchEntityId selected,double distance,SketchOffsetJoin join=SketchOffsetJoin.Miter)=>
         Create(sketch,selected,distance,join).Sketch;
     /// <summary>Independent exact line/arc offset. Returned IDs belong to this operation only.</summary>
-    public static CreatedBoundary Create(CadSketch sketch,SketchEntityId selected,double distance,SketchOffsetJoin join=SketchOffsetJoin.Miter)
+    /// <param name="corners">Corner points with a connection of their own.</param>
+    public static CreatedBoundary Create(CadSketch sketch,SketchEntityId selected,double distance,SketchOffsetJoin join=SketchOffsetJoin.Miter,
+        IReadOnlyDictionary<SketchEntityId,SketchOffsetJoin>? corners=null)
     {
-        try{return CreateCore(sketch,selected,distance,join);}
+        try{return CreateCore(sketch,selected,distance,join,corners??ImmutableDictionary<SketchEntityId,SketchOffsetJoin>.Empty);}
+        catch(CadValidationException error) when(error.Data[SketchCurveFailure.ResourceKey] is "OffsetCornerMissing"){throw;}
         catch(CadValidationException error)
         {throw SketchCurveFailure.Create("LoopOffsetFailure",error.Message);}
     }
-    private static CreatedBoundary CreateCore(CadSketch sketch,SketchEntityId selected,double distance,SketchOffsetJoin join)
+    private static CreatedBoundary CreateCore(CadSketch sketch,SketchEntityId selected,double distance,SketchOffsetJoin join,IReadOnlyDictionary<SketchEntityId,SketchOffsetJoin> corners)
     {
-        if(!Enum.IsDefined(join))throw new CadValidationException("Unknown offset join.");
+        if(!Enum.IsDefined(join)||corners.Values.Any(c=>!Enum.IsDefined(c)))throw new CadValidationException("Unknown offset join.");
         sketch.Validate();CadGuard.Finite(distance);
         if(Math.Abs(distance)<=Tolerance)throw new CadValidationException("Loop offset distance must be nonzero.");
         if(sketch.Circles.Any(c=>c.Id==selected&&!c.IsConstruction))
         {
+            if(corners.Count>0)throw CornerMissing();
             var circular=SketchCurveEditing.Offset(sketch,selected,distance);
             var created=circular.Circles.Single(c=>!sketch.Circles.Any(old=>old.Id==c.Id));
             return new(circular,new(CircleId:created.Id));
@@ -45,19 +49,22 @@ public static class SketchLoopOffset
             sketch.Ellipses.Where(e=>!e.IsConstruction&&e.Endpoints is not null).Any(e=>endpoints.Contains(e.Endpoints!.Start)||endpoints.Contains(e.Endpoints.End))||
             sketch.Freeforms.Where(e=>!e.IsConstruction&&e.Endpoints is not null).Any(e=>endpoints.Contains(e.Endpoints!.Start)||endpoints.Contains(e.Endpoints.End)))
             throw new CadValidationException("A branched component cannot be offset as a loop.");
+        if(corners.Keys.Any(p=>!endpoints.Contains(p)))throw CornerMissing();
         var profile=ids.All(id=>sketch.Lines.Any(l=>l.Id==id))?SketchProfileBuilder.Polygon(sketch,ids):SketchProfileBuilder.Mixed(sketch,ids);
         var boundary=profile.BoundaryCurves.IsEmpty?SketchMixedProfile.Polygon(profile.Points):profile.BoundaryCurves;
         var original=boundary.Select(Curve).ToArray();double area=Area(boundary);
         double left=-Math.Sign(area)*distance;
-        var shifted=original.Select(c=>Shift(c,left)).ToArray();var corners=new Corner[shifted.Length];
+        var shifted=original.Select(c=>Shift(c,left)).ToArray();var connected=new Corner[shifted.Length];
+        // The profile keeps the authored coordinates of its ends, so each corner is found by its exact position.
+        var joins=corners.ToDictionary(c=>sketch.Points.Single(p=>p.Id==c.Key).Position,c=>c.Value);
         for(int i=0;i<shifted.Length;i++)
-            corners[i]=Connect(original[(i+original.Length-1)%original.Length],original[i],
-                shifted[(i+shifted.Length-1)%shifted.Length],shifted[i],left,join);
+            connected[i]=Connect(original[(i+original.Length-1)%original.Length],original[i],
+                shifted[(i+shifted.Length-1)%shifted.Length],shifted[i],left,joins.TryGetValue(original[i].Start,out var own)?own:join);
         var result=ImmutableArray.CreateBuilder<SketchBoundaryCurve>();
         for(int i=0;i<shifted.Length;i++)
         {
-            var next=corners[(i+1)%corners.Length];
-            result.Add(Trim(shifted[i],corners[i].NextStart,next.PreviousEnd));
+            var next=connected[(i+1)%connected.Length];
+            result.Add(Trim(shifted[i],connected[i].NextStart,next.PreviousEnd));
             if(next.Bridge is {} bridge)result.Add(bridge);
         }
         var curves=result.ToImmutable();
@@ -83,6 +90,8 @@ public static class SketchLoopOffset
         return new(sketchResult,reference);
     }
 
+    private static CadValidationException CornerMissing()=>
+        SketchCurveFailure.Create("OffsetCornerMissing","A corner connection names a point that is not a corner of the selected loops.");
     private static Corner Connect(SketchAnalyticalCurve originalA,SketchAnalyticalCurve originalB,
         SketchAnalyticalCurve a,SketchAnalyticalCurve b,double left,SketchOffsetJoin join)
     {

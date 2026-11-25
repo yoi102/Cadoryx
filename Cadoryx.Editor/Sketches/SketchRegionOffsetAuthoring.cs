@@ -10,9 +10,26 @@ namespace Cadoryx.Editor.Sketches;
 public static class SketchRegionOffsetAuthoring
 {
     public sealed record Result(CadSketch Sketch,Guid Group);
-    public static Result Create(CadSketch sketch,IEnumerable<SketchEntityId> seeds,double distance,SketchRegionAuthorJoin join,IExactSketchExpressionRegions kernel)
+    /// <summary>Gives the named corner points of the selected loops their own connection; every point must be a corner.</summary>
+    private static ImmutableArray<ImmutableArray<ExactExpressionRegionSource>> WithCorners(CadSketch sketch,ImmutableArray<ImmutableArray<ExactExpressionRegionSource>> loops,
+        IReadOnlyDictionary<SketchEntityId,SketchRegionAuthorJoin>? corners)
     {
-        var inputs=SketchExpressionRegionSelection.Select(sketch,seeds);
+        if(corners is null||corners.Count==0)return loops;
+        var used=new HashSet<SketchEntityId>();
+        var result=loops.Select(loop=>loop.Length==1?loop:loop.Select(source=>
+        {
+            var ends=SketchFixedCurveEndpoints.All(sketch).FirstOrDefault(e=>e.Curve==source.Id).Ends is {} fixedEnds?(fixedEnds.Start,fixedEnds.End):SketchEndpointTangency.Endpoints(sketch,source.Id);
+            var corner=source.Reversed?ends.Item1:ends.Item2;
+            if(!corners.TryGetValue(corner,out var join))return source;
+            used.Add(corner);return source with{CornerJoin=(ExactExpressionRegionJoin)join};
+        }).ToImmutableArray()).ToImmutableArray();
+        if(corners.Keys.Any(p=>!used.Contains(p)))throw SketchCurveFailure.Create("OffsetCornerMissing","A corner connection names a point that is not a corner of the selected loops.");
+        return result;
+    }
+    public static Result Create(CadSketch sketch,IEnumerable<SketchEntityId> seeds,double distance,SketchRegionAuthorJoin join,IExactSketchExpressionRegions kernel,
+        IReadOnlyDictionary<SketchEntityId,SketchRegionAuthorJoin>? corners=null)
+    {
+        var inputs=WithCorners(sketch,SketchExpressionRegionSelection.Select(sketch,seeds),corners);
         var result=kernel.OffsetExpressionRegions(inputs,distance,join switch
         {SketchRegionAuthorJoin.Miter=>ExactExpressionRegionJoin.Miter,SketchRegionAuthorJoin.Round=>ExactExpressionRegionJoin.Round,
             SketchRegionAuthorJoin.Bevel=>ExactExpressionRegionJoin.Bevel,_=>throw new CadValidationException("Unknown region author join.")});
@@ -36,7 +53,7 @@ public static class SketchRegionOffsetAuthoring
             loops.Add(new(loop.Depth,loop.ParentLoopIndex,loop.InputTraversalReversed,outputs.ToImmutable()){Joints=SketchRegionJointCorrespondence.Copy(loop.Joints)});
         }
         var group=new SketchRegionOffsetAuthor(Guid.NewGuid(),inputs.Select(l=>l.Select(s=>new SketchRegionSourceAuthor(s.Id,SketchExpressionEntities.Author(sketch,s.Id).Kind,
-            s.Geometry,s.Reversed)).ToImmutableArray()).ToImmutableArray(),distance,join,loops.ToImmutable()){Algorithm=SketchRegionJointAuthors.CurrentAlgorithm};
+            s.Geometry,s.Reversed){CornerJoin=(SketchRegionAuthorJoin?)s.CornerJoin}).ToImmutableArray()).ToImmutableArray(),distance,join,loops.ToImmutable()){Algorithm=SketchRegionJointAuthors.CurrentAlgorithm};
         var candidate=sketch with{Points=points.ToImmutable(),ExpressionCurves=curves.ToImmutable(),RegionOffsets=sketch.RegionOffsets.Add(group)};
         candidate.Validate();SketchAssociativeEndpoints.RequireSolved(candidate);
         // The independent verifier replays the operation and checks every role,

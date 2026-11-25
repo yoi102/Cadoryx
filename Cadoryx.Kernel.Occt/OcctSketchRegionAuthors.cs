@@ -13,7 +13,7 @@ public sealed partial class OcctGeometryKernel:ISketchExpressionRegionVerifier
         foreach(var group in sketch.RegionOffsets)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var sources=group.Sources.Select(l=>l.Select(s=>new ExactExpressionRegionSource(s.Entity,s.Geometry,s.Reversed)).ToImmutableArray()).ToImmutableArray();
+            var sources=group.Sources.Select(l=>l.Select(s=>new ExactExpressionRegionSource(s.Entity,s.Geometry,s.Reversed){CornerJoin=(ExactExpressionRegionJoin?)s.CornerJoin}).ToImmutableArray()).ToImmutableArray();
             var result=OffsetExpressionRegions(sources,group.Distance,group.Join switch
             {SketchRegionAuthorJoin.Miter=>ExactExpressionRegionJoin.Miter,SketchRegionAuthorJoin.Round=>ExactExpressionRegionJoin.Round,
                 SketchRegionAuthorJoin.Bevel=>ExactExpressionRegionJoin.Bevel,_=>throw new CadValidationException("Unknown region join.")});

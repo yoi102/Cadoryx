@@ -70,6 +70,7 @@ public static class SketchAssociativeEndpoints
         var pair=constraint switch
         {
             FiniteParametricContactConstraint c=>(c.A,c.B),EndpointTangentConstraint c=>(c.A,c.B),EndpointCurvatureConstraint c=>(c.A,c.B),
+            PointOnCurveConstraint c=>(c.Curve,default),
             _=>(default(SketchEntityId),default(SketchEntityId))
         };
         return sketch.ExpressionCurves.Any(c=>c.Id==pair.Item1||c.Id==pair.Item2);

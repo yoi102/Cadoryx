@@ -24,7 +24,8 @@ public sealed partial class OcctGeometryKernel:IExactSketchExpressionRegions
         foreach(var source in loops.SelectMany(l=>l))
         {
             if(source is null||source.Geometry is null)throw new CadValidationException("A region source needs an owned author identity and exact geometry.");
-            CadGuard.Id(source.Id);source.Geometry.Validate();if(!ids.Add(source.Id))throw new CadValidationException("A region source identity occurs in more than one input slot.");
+            CadGuard.Id(source.Id);source.Geometry.Validate();if(source.CornerJoin is {} corner&&!Enum.IsDefined(corner))throw new CadValidationException("Unknown corner join.");
+            if(!ids.Add(source.Id))throw new CadValidationException("A region source identity occurs in more than one input slot.");
         }
         var frames=loops.Select(loop=>loop.Select(s=>NativeExpressionCurve(PrepareExpression(s.Geometry))).ToArray()).ToArray();
         var input=loops.Select((loop,i)=>SketchExpressionChain2d.CreateOrdered(loop.Select((s,j)=>
@@ -37,7 +38,10 @@ public sealed partial class OcctGeometryKernel:IExactSketchExpressionRegions
             int original=reversed[i]?input[i].Curves.Count-1-j:j;var expected=input[i].Curves[original];if(reversed[i])expected=expected.Reverse();
             if(!SameNativeExpression(expected,classified.Loops[i].Curves[j]))throw new CadValidationException("Region classification changed more than its declared loop direction.");
         }
-        var offset=OffsetClassifiedExpressionRegion(classified,outwardDistance,(SketchExpressionJoin)join);
+        // The corner after native curve j of a reversed loop is the one before that source in its authored order.
+        var corners=loops.Select((loop,i)=>loop.Any(s=>s.CornerJoin is not null)?Enumerable.Range(0,loop.Length).Select(j=>
+            (SketchExpressionJoin)(loop[reversed[i]?(2*loop.Length-2-j)%loop.Length:j].CornerJoin??join)).ToArray():null).ToArray();
+        var offset=OffsetClassifiedExpressionRegion(classified,outwardDistance,(SketchExpressionJoin)join,corners);
         if(offset.Loops.Count!=loops.Length||offset.Region.Loops.Count!=loops.Length)throw new CadValidationException("Region offset changed source loop correspondence.");
         var copied=ImmutableArray.CreateBuilder<ExactExpressionRegionLoop>();double filled=0;
         for(int i=0;i<loops.Length;i++)

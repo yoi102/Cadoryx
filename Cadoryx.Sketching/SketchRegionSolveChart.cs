@@ -82,9 +82,11 @@ internal sealed partial class SketchRegionSolveChart
 
 
     }
-    private static bool ProveGroup(CadSketch sketch,SketchRegionOffsetAuthor group,out bool natural)
+    private static bool ProveGroup(CadSketch sketch,SketchRegionOffsetAuthor group,out bool natural)=>ProveGroup(sketch,group,out natural,0);
+    private static bool ProveGroup(CadSketch sketch,SketchRegionOffsetAuthor group,out bool natural,int depth)
     {
         natural=false;
+        if(depth>=SketchCurveExpressionGeometry.MaximumDepth)return false;
         if(group.Algorithm!=SketchRegionJointAuthors.CurrentAlgorithm)return false;
         for(int i=0;i<group.Loops.Length;i++)
         {
@@ -107,6 +109,14 @@ internal sealed partial class SketchRegionSolveChart
                     EndpointCurvatureConstraint t=>Matches(t.A,t.B,t.Joint,t.Branch),
                     _=>false
                 }));
+                // The offset of a smooth joint is smooth: two neighbouring results of a group whose every joint is proved need no relation.
+                proof=proof||sketch.RegionOffsets.Any(owner=>owner.Id!=group.Id&&!owner.IsFrozen&&owner.Loops.Any(l=>l.Outputs.Length>1&&
+                    Enumerable.Range(0,l.Outputs.Length).Any(o=>
+                    {
+                        var a=l.Outputs[o];var b=l.Outputs[(o+1)%l.Outputs.Length];
+                        return a.Endpoints.End==end&&b.Endpoints.Start==end&&
+                            (a.Curve==joint.PreviousSource&&b.Curve==joint.NextSource||b.Curve==joint.PreviousSource&&a.Curve==joint.NextSource);
+                    }))&&ProveGroup(sketch,owner,out bool ownerNatural,depth+1)&&ownerNatural);
                 if(!proof)return false;
                 natural=true;
                 bool Matches(SketchEntityId a,SketchEntityId b,SketchEntityId point,EndpointTangentBranch branch)

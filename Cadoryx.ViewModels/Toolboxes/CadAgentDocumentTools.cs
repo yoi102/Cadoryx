@@ -307,6 +307,7 @@ internal static class CadAgentDocumentTools
         if(action is "offset_sketch_loop" or "offset_sketch_regions")return await CadSketchOffsetAuthoring.ApplyAsync(document,args,action,cancellationToken);
         if(action is "set_sketch_contact" or "delete_sketch_contact")return await CadSketchContactAuthoring.ApplyAsync(document,args,action,cancellationToken);
         if(action is "set_sketch_curvature" or "delete_sketch_curvature")return await CadSketchCurvatureAuthoring.ApplyAsync(document,args,action,cancellationToken);
+        if(action is "set_relation" or "delete_relation")return await CadSketchRelationAuthoring.ApplyAsync(document,args,action,cancellationToken);
         if(action is "set_sketch_finite_contact" or "delete_sketch_finite_contact")return await CadSketchFiniteContactAuthoring.ApplyAsync(document,args,action,cancellationToken);
         ICadDocumentCommand command;
         Guid? createdId = null;

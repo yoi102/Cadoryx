@@ -3993,4 +3993,88 @@
   <data name="DrawingPrintPaperMissing" xml:space="preserve">
     <value>打印机 {0} 没有这些图纸需要的纸张，无法按原尺寸打印：{1}。纸上的比例可能不对，仍要打印吗？</value>
   </data>
+  <data name="SketchPointOnCurve" xml:space="preserve">
+    <value>点在曲线上</value>
+  </data>
+  <data name="SketchPointLineDistance" xml:space="preserve">
+    <value>点到线距离</value>
+  </data>
+  <data name="SketchCollinear" xml:space="preserve">
+    <value>直线共线</value>
+  </data>
+  <data name="SketchCurveSymmetry" xml:space="preserve">
+    <value>曲线对称</value>
+  </data>
+  <data name="SketchEqualArcLength" xml:space="preserve">
+    <value>弧长相等</value>
+  </data>
+  <data name="SketchEllipseMajorAxis" xml:space="preserve">
+    <value>椭圆长半轴</value>
+  </data>
+  <data name="SketchEllipseMinorAxis" xml:space="preserve">
+    <value>椭圆短半轴</value>
+  </data>
+  <data name="SketchCurvatureRate" xml:space="preserve">
+    <value>端点 G3（曲率变化率）</value>
+  </data>
+  <data name="SketchPointOnCurveHint" xml:space="preserve">
+    <value>选一个点和一条曲线。直线、圆、圆弧、椭圆按整条算；在 Bézier、样条、自由曲线或表达式曲线上，点始终在曲线内部。</value>
+  </data>
+  <data name="SketchPointLineDistanceHint" xml:space="preserve">
+    <value>选一个点和一条直线。点保持在原来那一侧。</value>
+  </data>
+  <data name="SketchConcentricHint" xml:space="preserve">
+    <value>选两个圆或圆弧，或一个点和一条圆弧。</value>
+  </data>
+  <data name="SketchCollinearHint" xml:space="preserve">
+    <value>选两条直线。</value>
+  </data>
+  <data name="SketchCurveSymmetryHint" xml:space="preserve">
+    <value>先选两条同类曲线，再选对称轴直线。</value>
+  </data>
+  <data name="SketchEqualArcLengthHint" xml:space="preserve">
+    <value>选两条圆弧，或一条圆弧和一条直线。</value>
+  </data>
+  <data name="SketchEllipseAxisHint" xml:space="preserve">
+    <value>选一个椭圆，数值是半轴长。</value>
+  </data>
+  <data name="SketchCurvatureRateHint" xml:space="preserve">
+    <value>选两条共端点的曲线，至少一条是 Bézier 或样条。</value>
+  </data>
+  <data name="SketchConflictDetail" xml:space="preserve">
+    <value>这些约束互相矛盾（已证明）：{0}。去掉或修改其中一条。</value>
+  </data>
+  <data name="SketchUnsolvedDetail" xml:space="preserve">
+    <value>从当前位置求不出同时满足这些约束的解（未证明矛盾）：{0}。去掉其中任意一条，其余就能求出。</value>
+  </data>
+  <data name="SketchUnsolvedWideDetail" xml:space="preserve">
+    <value>求不出的约束在这些里面（查找没有做完）：{0}。</value>
+  </data>
+  <data name="SketchRedundantDetail" xml:space="preserve">
+    <value>此处多余但不矛盾：{0}。</value>
+  </data>
+  <data name="SketchRedundantWithDetail" xml:space="preserve">
+    <value>此处多余但不矛盾：{0}（由 {1} 已能得出）。</value>
+  </data>
+  <data name="SketchFreeDetail" xml:space="preserve">
+    <value>还有 {0} 个点或半径能动。</value>
+  </data>
+  <data name="SketchCornerJoinSet" xml:space="preserve">
+    <value>用于选中的角</value>
+  </data>
+  <data name="SketchCornerJoinHint" xml:space="preserve">
+    <value>先选角点、再选连接方式并按此按钮：下一次偏移时这些角用它。</value>
+  </data>
+  <data name="SketchCornerJoinClear" xml:space="preserve">
+    <value>清除逐角设置</value>
+  </data>
+  <data name="OffsetCornerMissing" xml:space="preserve">
+    <value>逐角设置里有的点不是所选闭环的角。</value>
+  </data>
+  <data name="SketchRegionSharedGeometry" xml:space="preserve">
+    <value>区域偏移按“重做精确运算”的路线求解：其中一个偏移直接用了另一个偏移的曲线，无法证明更快的解法。</value>
+  </data>
+  <data name="SketchRegionUnprovedPoints" xml:space="preserve">
+    <value>区域偏移按“重做精确运算”的路线求解：它们之间共用点的方式无法证明更快的解法。</value>
+  </data>
 </root>

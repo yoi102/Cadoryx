@@ -19,7 +19,7 @@ public sealed partial class OcctGeometryKernel
     // avoids a redundant full-range Trim(0,1), which can move a reflected
     // endpoint outside the SDK's strict finite basis by one floating-point ulp.
     // Multi-curve corners retain the SDK's six windows and 20:1 miter bound.
-    private static RegionNativeOffset OffsetClassifiedExpressionRegion(SketchExpressionRegion2d source,double distance,SketchExpressionJoin join)
+    private static RegionNativeOffset OffsetClassifiedExpressionRegion(SketchExpressionRegion2d source,double distance,SketchExpressionJoin join,SketchExpressionJoin[]?[] corners)
     {
         RequireRegionSeparation(source.Loops,"SourceBoundary");
         var loops=new RegionNativeLoop[source.Loops.Count];
@@ -43,7 +43,7 @@ public sealed partial class OcctGeometryKernel
                 }
                 else
                 {
-                    var offset=SketchExpressionOffset2d.CreateClosed(original,outward,join,20,1e-7);
+                    var offset=SketchExpressionOffset2d.CreateClosed(original,outward,join,20,1e-7,corners[i]);
                     boundary=new(offset.Chain,offset.Segments.Select(s=>new RegionNativeSegment(s.Curve,s.Kind,s.SourceIndices.ToArray())).ToArray(),offset.Joints);
                 }
                 loops[i]=new(i,source.Depths[i],outward,boundary);

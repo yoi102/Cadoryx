@@ -94,11 +94,11 @@ public sealed class SketchCanvas:FrameworkElement
             mixedCacheSketch=s;
             mixedCacheIds=SketchMixedLoops.Find(s).Where(loop=>loop.Length>1).SelectMany(loop=>loop).ToHashSet();
         }
-        var conflicts=editor.Report?.ConflictingConstraints.ToHashSet()??[];
+        var conflicts=editor.TroubledConstraints.ToHashSet();
         var targets=s.Constraints.Where(c=>conflicts.Contains(c.Id)).SelectMany(SketchConstraintEditing.Targets).ToHashSet();
-        // Blue while under-constrained, white once fully constrained (black on light sketchers), red for conflicts.
-        var free=editor.ConstraintState==SketchConstraintState.FullyConstrained?Brushes.WhiteSmoke:Brushes.LightSkyBlue;
-        Brush ColorFor(SketchEntityId id)=>targets.Contains(id)?Brushes.OrangeRed:editor.SelectedEntities.Contains(id)?Brushes.Gold:free;
+        // Blue what can still move, white what is fully defined (black on light sketchers), red for conflicts.
+        Brush ColorFor(SketchEntityId id)=>targets.Contains(id)?Brushes.OrangeRed:editor.SelectedEntities.Contains(id)?Brushes.Gold:
+            editor.IsFullyDefined(id)?Brushes.WhiteSmoke:Brushes.LightSkyBlue;
         Pen PenFor(SketchEntityId id,bool construction){var pen=new Pen(ColorFor(id),2);if(construction)pen.DashStyle=DashStyles.Dash;return pen;}
         foreach(var l in s.Lines)dc.DrawLine(PenFor(l.Id,l.IsConstruction),ToScreen(points[l.Start]),ToScreen(points[l.End]));
         foreach(var c in s.Circles)
@@ -167,21 +167,10 @@ public sealed class SketchCanvas:FrameworkElement
         foreach(var p in s.Points)dc.DrawEllipse(ColorFor(p.Id),null,ToScreen(points[p.Id]),editor.SelectedEntities.Contains(p.Id)?5:3.5,editor.SelectedEntities.Contains(p.Id)?5:3.5);
         foreach(var c in s.Constraints.Where(c=>c.IsEnabled))
         {
-            var value=SketchConstraintEditing.Value(c);if(value is null||c is FixPointConstraint)continue;Point anchor;
-            var ids=SketchConstraintEditing.Targets(c);
-            if(c is RadiusConstraint r)
-            {
-                if(s.Circles.FirstOrDefault(x=>x.Id==r.Circle) is {} circle)
-                {var center=points[circle.Center];anchor=ToScreen(new(center.X+circle.Radius,center.Y));}
-                else
-                {
-                    var arc=s.Arcs.Single(x=>x.Id==r.Circle);
-                    anchor=ToScreen(SketchArcGeometry.Through(points[arc.Start],points[arc.Middle],points[arc.End]).At(.5));
-                }
-            }
-            else if(c is LengthConstraint length){var line=s.Lines.Single(l=>l.Id==length.Line);var a=points[line.Start];var b=points[line.End];anchor=ToScreen(new((a.X+b.X)/2,(a.Y+b.Y)/2));}
-            else {var a=points[ids[0]];var b=points[ids[1]];anchor=ToScreen(new((a.X+b.X)/2,(a.Y+b.Y)/2));}
-            string prefix=c switch{RadiusConstraint=>"R ",OffsetXConstraint=>"X ",OffsetYConstraint=>"Y ",_=>""};
+            var value=SketchConstraintEditing.Value(c);
+            if(value is null||SketchRelationAuthoring.DimensionAnchor(s,c,id=>points[id]) is not {} at)continue;
+            var anchor=ToScreen(at);
+            string prefix=c switch{RadiusConstraint=>"R ",OffsetXConstraint=>"X ",OffsetYConstraint=>"Y ",EllipseAxisConstraint {Axis:EllipseAxis.Major}=>"A ",EllipseAxisConstraint=>"B ",_=>""};
             Text(dc,prefix+value.Value.ToString("G6",CultureInfo.CurrentCulture),anchor+new Vector(6,-22),conflicts.Contains(c.Id)?Brushes.OrangeRed:Brushes.LightGreen);
         }
         if(pending is {} first)

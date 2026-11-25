@@ -11,7 +11,7 @@ public static class SketchContactSolutionVerification
     {
         bool curvature=authored.Constraints.OfType<EndpointCurvatureConstraint>().Any(c=>c.IsEnabled);
         if(!curvature&&!authored.Constraints.OfType<EndpointTangentConstraint>().Any(c=>c.IsEnabled)&&
-           !authored.Constraints.OfType<CircularContactConstraint>().Any(c=>c.IsEnabled)&&!authored.Constraints.OfType<FiniteParametricContactConstraint>().Any(c=>c.IsEnabled)&&
+           !authored.Constraints.OfType<CircularContactConstraint>().Any(c=>c.IsEnabled)&&!authored.Constraints.OfType<FiniteParametricContactConstraint>().Any(c=>c.IsEnabled)&&!authored.Constraints.Any(c=>c.IsEnabled&&SketchGeometricRelations.Is(c))&&
            !authored.ExpressionCurves.Any(c=>c.Endpoints is not null))return;
         SketchFiniteParametricContact.RequireUnchangedAuthors(authored,solved);
         if(regionContext is not null)regionContext.ValidateSolved(authored,solved);
@@ -24,6 +24,7 @@ public static class SketchContactSolutionVerification
         SketchCircularContact.RequireSolvedContacts(solved,options.LinearToleranceMm);
         SketchAssociativeEndpoints.RequireSolved(solved,options.LinearToleranceMm);
         SketchEndpointCurvature.RequireSolvedRelations(solved,options.AngularTolerance,options.CurvatureTolerancePerMm);
+        SketchGeometricRelations.RequireSolved(solved,options.AngularTolerance,options.CurvatureTolerancePerMm,options.CurvatureRateTolerancePerMm2);
         SketchFiniteParametricContact.RequireSolvedRelations(solved,options.LinearToleranceMm,options.AngularTolerance,options.CurvatureTolerancePerMm);
     }
 }

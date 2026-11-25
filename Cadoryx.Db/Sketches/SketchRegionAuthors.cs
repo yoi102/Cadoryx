@@ -5,7 +5,11 @@ namespace Cadoryx.Db.Sketches;
 public enum SketchRegionAuthorJoin { Miter,Round,Bevel }
 public enum SketchRegionAuthorRole { Parallel,RoundBridge,BevelBridge }
 public sealed record SketchRegionSourceAuthor(SketchEntityId Entity,SketchExpressionSourceKind Kind,
-    SketchCurveExpressionGeometry Geometry,bool Reversed);
+    SketchCurveExpressionGeometry Geometry,bool Reversed)
+{
+    /// <summary>How the corner at the directed end of this source is connected; the group's join when null. Only on loops of several sources.</summary>
+    public SketchRegionAuthorJoin? CornerJoin {get;init;}
+}
 public sealed record SketchRegionOutputAuthor(SketchEntityId Curve,SketchExpressionEndpoints Endpoints,
     SketchRegionAuthorRole Role,ImmutableArray<int> SourceSlots,int BasisDepth,bool SourceTraversalReversed,
     SketchCurveExpressionGeometry Geometry);
@@ -43,7 +47,7 @@ public static class SketchRegionAuthorModel
         for(int i=0;i<a.Sources.Length;i++)
         {
             var x=a.Sources[i];var y=b.Sources[i];if(x.IsDefault||y.IsDefault||x.Length!=y.Length)return false;
-            for(int j=0;j<x.Length;j++)if(x[j].Entity!=y[j].Entity||x[j].Kind!=y[j].Kind||x[j].Reversed!=y[j].Reversed||!x[j].Geometry.SameValues(y[j].Geometry))return false;
+            for(int j=0;j<x.Length;j++)if(x[j].Entity!=y[j].Entity||x[j].Kind!=y[j].Kind||x[j].CornerJoin!=y[j].CornerJoin||x[j].Reversed!=y[j].Reversed||!x[j].Geometry.SameValues(y[j].Geometry))return false;
             var p=a.Loops[i];var q=b.Loops[i];if(p.Depth!=q.Depth||p.Parent!=q.Parent||p.InputTraversalReversed!=q.InputTraversalReversed||
                 p.Outputs.IsDefault||q.Outputs.IsDefault||p.Outputs.Length!=q.Outputs.Length||!SketchRegionJointAuthors.SameValues(p.Joints,q.Joints))return false;
             for(int j=0;j<p.Outputs.Length;j++)
@@ -78,6 +82,8 @@ public static class SketchRegionAuthorModel
                 {
                     if(source is null||source.Geometry is null)throw new CadValidationException("Missing owned region source.");
                     CadGuard.Id(source.Entity);source.Geometry.Validate();
+                    if(source.CornerJoin is {} corner&&(!Enum.IsDefined(corner)||group.Sources[i].Length==1||group.Algorithm!=SketchRegionJointAuthors.CurrentAlgorithm))
+                        throw new CadValidationException("A corner connection needs a current region author with several sources in its loop.");
                     if(!Enum.IsDefined(source.Kind)||!sourceIds.Add(source.Entity))throw new CadValidationException("Invalid or duplicate region source slot.");
                     if(requireCurrentSources&&!group.IsFrozen)
                     {

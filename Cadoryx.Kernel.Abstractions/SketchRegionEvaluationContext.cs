@@ -106,7 +106,7 @@ public sealed class SketchRegionEvaluationContext
             if(cache.TryGetValue(original.Id,out var entry)&&SameInputs(entry.Input,input))output=entry.Output;
             else
             {
-                var nativeSources=sources.Select(l=>l.Select(s=>new ExactExpressionRegionSource(s.Entity,s.Geometry,s.Reversed)).ToImmutableArray()).ToImmutableArray();
+                var nativeSources=sources.Select(l=>l.Select(s=>new ExactExpressionRegionSource(s.Entity,s.Geometry,s.Reversed){CornerJoin=(ExactExpressionRegionJoin?)s.CornerJoin}).ToImmutableArray()).ToImmutableArray();
                 output=provider.OffsetExpressionRegions(nativeSources,input.Distance,(ExactExpressionRegionJoin)input.Join);
                 cancellationToken.ThrowIfCancellationRequested();NativeEvaluations++;
                 // Cache only after the complete correspondence has been checked.
@@ -148,7 +148,7 @@ public sealed class SketchRegionEvaluationContext
             for(int j=0;j<a.Sources[i].Length;j++)
             {
                 var x=a.Sources[i][j];var y=b.Sources[i][j];
-                if(x.Entity!=y.Entity||x.Kind!=y.Kind||x.Reversed!=y.Reversed||!x.Geometry.SameValues(y.Geometry))return false;
+                if(x.Entity!=y.Entity||x.Kind!=y.Kind||x.Reversed!=y.Reversed||x.CornerJoin!=y.CornerJoin||!x.Geometry.SameValues(y.Geometry))return false;
             }
         }
         return true;

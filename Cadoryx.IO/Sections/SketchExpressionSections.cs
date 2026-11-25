@@ -157,10 +157,10 @@ public static class SketchExpressionSectionStorage
             var contacts=table.Contacts.Select(c=>
             {
                 if(c is null||c.Position is <0 or >=10000||c.Constraint is null||c.Constraint.Kind is not
-                    ("finite-parametric-contact" or "finite-parametric-curvature" or "sliding-parametric-contact" or "endpoint-tangent-curves" or "endpoint-curvature-curves"))
+                    ("finite-parametric-contact" or "finite-parametric-curvature" or "sliding-parametric-contact" or "endpoint-tangent-curves" or "endpoint-curvature-curves" or "point-on-curve"))
                     throw new InvalidDataException("Invalid expression contact record.");
                 var constraint=MessagePackSections.SketchConstraint(c.Constraint.ToConstraint());
-                var pair=constraint switch{FiniteParametricContactConstraint p=>(p.A,p.B),EndpointTangentConstraint p=>(p.A,p.B),EndpointCurvatureConstraint p=>(p.A,p.B),_=>throw new InvalidDataException("Invalid expression relationship.")};
+                var pair=constraint switch{FiniteParametricContactConstraint p=>(p.A,p.B),EndpointTangentConstraint p=>(p.A,p.B),EndpointCurvatureConstraint p=>(p.A,p.B),PointOnCurveConstraint p=>(p.Curve,default),_=>throw new InvalidDataException("Invalid expression relationship.")};
                 if(!ids.Contains(pair.Item1)&&!ids.Contains(pair.Item2))
                     throw new InvalidDataException("Expression contacts require a target in the same owned expression table.");
                 return(c.Position,constraint);
