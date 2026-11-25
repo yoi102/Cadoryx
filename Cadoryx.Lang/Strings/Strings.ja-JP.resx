@@ -4443,4 +4443,241 @@
   <data name="DraftStepsContinuous" xml:space="preserve">
     <value>段を連続させる（段差なし）</value>
   </data>
+  <data name="Vault" xml:space="preserve">
+    <value>バージョン保管庫</value>
+  </data>
+  <data name="VaultOpen" xml:space="preserve">
+    <value>保管庫を開く</value>
+  </data>
+  <data name="VaultCreate" xml:space="preserve">
+    <value>保管庫を作成</value>
+  </data>
+  <data name="VaultRefresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="VaultVerify" xml:space="preserve">
+    <value>検証</value>
+  </data>
+  <data name="VaultAuthor" xml:space="preserve">
+    <value>作成者</value>
+  </data>
+  <data name="VaultComment" xml:space="preserve">
+    <value>コメント / 理由</value>
+  </data>
+  <data name="VaultItems" xml:space="preserve">
+    <value>項目</value>
+  </data>
+  <data name="VaultLocks" xml:space="preserve">
+    <value>チェックアウト一覧</value>
+  </data>
+  <data name="VaultVersions" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="VaultVersion" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="VaultState" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="VaultHolder" xml:space="preserve">
+    <value>チェックアウト者</value>
+  </data>
+  <data name="VaultTime" xml:space="preserve">
+    <value>日時</value>
+  </data>
+  <data name="VaultSize" xml:space="preserve">
+    <value>バイト数</value>
+  </data>
+  <data name="VaultWriter" xml:space="preserve">
+    <value>書き込み版</value>
+  </data>
+  <data name="VaultRelations" xml:space="preserve">
+    <value>関係</value>
+  </data>
+  <data name="VaultRecursive" xml:space="preserve">
+    <value>使用先がさらに使うものも含める</value>
+  </data>
+  <data name="VaultContains" xml:space="preserve">
+    <value>このバージョンの参照先</value>
+  </data>
+  <data name="VaultWhereUsed" xml:space="preserve">
+    <value>参照元</value>
+  </data>
+  <data name="VaultDepth" xml:space="preserve">
+    <value>階層</value>
+  </data>
+  <data name="VaultKind" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="VaultOrigin" xml:space="preserve">
+    <value>記録元</value>
+  </data>
+  <data name="VaultMatch" xml:space="preserve">
+    <value>一致</value>
+  </data>
+  <data name="VaultRelationAdd" xml:space="preserve">
+    <value>関係を宣言</value>
+  </data>
+  <data name="VaultRelationRemove" xml:space="preserve">
+    <value>関係を削除</value>
+  </data>
+  <data name="VaultHistory" xml:space="preserve">
+    <value>履歴</value>
+  </data>
+  <data name="VaultAction" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="VaultProblems" xml:space="preserve">
+    <value>問題</value>
+  </data>
+  <data name="VaultWorkingFile" xml:space="preserve">
+    <value>作業ファイル</value>
+  </data>
+  <data name="VaultOpenFile" xml:space="preserve">
+    <value>Cadoryx で開く</value>
+  </data>
+  <data name="VaultOverwrite" xml:space="preserve">
+    <value>異なるファイルを置き換える</value>
+  </data>
+  <data name="VaultAdd" xml:space="preserve">
+    <value>ファイルを追加</value>
+  </data>
+  <data name="VaultCheckOut" xml:space="preserve">
+    <value>チェックアウト</value>
+  </data>
+  <data name="VaultCheckIn" xml:space="preserve">
+    <value>チェックイン</value>
+  </data>
+  <data name="VaultCancelCheckOut" xml:space="preserve">
+    <value>チェックアウトを取り消す</value>
+  </data>
+  <data name="VaultGet" xml:space="preserve">
+    <value>バージョンを取り出す</value>
+  </data>
+  <data name="VaultRelease" xml:space="preserve">
+    <value>リリース</value>
+  </data>
+  <data name="VaultMakeObsolete" xml:space="preserve">
+    <value>廃止</value>
+  </data>
+  <data name="VaultReleaseLock" xml:space="preserve">
+    <value>他者のチェックアウトを解除</value>
+  </data>
+  <data name="VaultReleaseLockHint" xml:space="preserve">
+    <value>管理操作: コメント欄に理由が必要です。実行者が記録されます。</value>
+  </data>
+  <data name="VaultHint" xml:space="preserve">
+    <value>保管庫のフォルダーを開くか、空のフォルダーに作成してください。</value>
+  </data>
+  <data name="VaultStateInWork" xml:space="preserve">
+    <value>作業中</value>
+  </data>
+  <data name="VaultStateReleased" xml:space="preserve">
+    <value>リリース済み</value>
+  </data>
+  <data name="VaultStateObsolete" xml:space="preserve">
+    <value>廃止</value>
+  </data>
+  <data name="VaultSupersededFormat" xml:space="preserve">
+    <value>バージョン {0} に置き換え済み</value>
+  </data>
+  <data name="VaultKindUses" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="VaultKindDrawingOf" xml:space="preserve">
+    <value>図面の対象</value>
+  </data>
+  <data name="VaultKindExportedFrom" xml:space="preserve">
+    <value>エクスポート元</value>
+  </data>
+  <data name="VaultActionItemAdded" xml:space="preserve">
+    <value>項目を追加</value>
+  </data>
+  <data name="VaultActionVersionAdded" xml:space="preserve">
+    <value>チェックイン</value>
+  </data>
+  <data name="VaultActionCheckedOut" xml:space="preserve">
+    <value>チェックアウト</value>
+  </data>
+  <data name="VaultActionCancelled" xml:space="preserve">
+    <value>チェックアウト取り消し</value>
+  </data>
+  <data name="VaultActionLockReleased" xml:space="preserve">
+    <value>他者がチェックアウトを解除</value>
+  </data>
+  <data name="VaultActionState" xml:space="preserve">
+    <value>状態変更</value>
+  </data>
+  <data name="VaultActionRelationAdded" xml:space="preserve">
+    <value>関係を宣言</value>
+  </data>
+  <data name="VaultActionRelationRemoved" xml:space="preserve">
+    <value>関係を削除</value>
+  </data>
+  <data name="VaultOriginDocument" xml:space="preserve">
+    <value>文書内の記録</value>
+  </data>
+  <data name="VaultOriginDeclared" xml:space="preserve">
+    <value>宣言</value>
+  </data>
+  <data name="VaultVersionFormat" xml:space="preserve">
+    <value>{0}、バージョン {1}</value>
+  </data>
+  <data name="VaultLinkResolved" xml:space="preserve">
+    <value>完全一致</value>
+  </data>
+  <data name="VaultLinkSeveral" xml:space="preserve">
+    <value>同じ内容のバージョンが複数</value>
+  </data>
+  <data name="VaultLinkMissing" xml:space="preserve">
+    <value>同じ内容は保管庫にありません</value>
+  </data>
+  <data name="VaultOpenedFormat" xml:space="preserve">
+    <value>{0} 項目、{1} 件の記録。</value>
+  </data>
+  <data name="VaultDamagedHint" xml:space="preserve">
+    <value>保管庫が破損しています。破損箇所より前の記録だけ読み取れ、変更はできません。</value>
+  </data>
+  <data name="VaultSoundFormat" xml:space="preserve">
+    <value>{0} バージョン、{1} 件の記録、{2} バイトを検証し、破損はありませんでした。</value>
+  </data>
+  <data name="VaultUnsoundFormat" xml:space="preserve">
+    <value>破損が {0} 件見つかりました。</value>
+  </data>
+  <data name="VaultAddedFormat" xml:space="preserve">
+    <value>{0} を追加しました。</value>
+  </data>
+  <data name="VaultCheckedOutFormat" xml:space="preserve">
+    <value>バージョン {0} を {1} にチェックアウトしました。</value>
+  </data>
+  <data name="VaultCheckedInFormat" xml:space="preserve">
+    <value>{1} のバージョン {0} をチェックインしました。</value>
+  </data>
+  <data name="VaultUnsaved" xml:space="preserve">
+    <value>文書に未保存の変更があります。先に保存してください。</value>
+  </data>
+  <data name="VaultCancelledFormat" xml:space="preserve">
+    <value>{0} のチェックアウトを取り消しました。作業ファイルはそのままです。</value>
+  </data>
+  <data name="VaultLockReleasedFormat" xml:space="preserve">
+    <value>{0} のチェックアウトを解除し、記録しました。</value>
+  </data>
+  <data name="VaultGetSameFormat" xml:space="preserve">
+    <value>{0} は既にこのバージョンと同じ内容です。</value>
+  </data>
+  <data name="VaultGotFormat" xml:space="preserve">
+    <value>バージョン {0} を {1} に書き出しました。</value>
+  </data>
+  <data name="VaultStateFormat" xml:space="preserve">
+    <value>{1} のバージョン {0}: {2}。</value>
+  </data>
+  <data name="VaultRelationAdded" xml:space="preserve">
+    <value>関係を宣言しました。</value>
+  </data>
+  <data name="VaultRelationRemoved" xml:space="preserve">
+    <value>関係を削除しました。</value>
+  </data>
+  <data name="VaultFileMissingFormat" xml:space="preserve">
+    <value>{0} は存在しません。</value>
+  </data>
 </root>

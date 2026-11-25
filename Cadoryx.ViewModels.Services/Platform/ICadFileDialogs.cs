@@ -12,4 +12,8 @@ public interface ICadFileDialogs
     Task<IReadOnlyList<SaveDecision>?> ConfirmSaveDocumentsAsync(IReadOnlyList<UnsavedDocument> documents);
     /// <summary>A folder chosen by the user, or null when cancelled.</summary>
     string? ChooseFolder(string title,string? initial=null)=>null;
+    /// <summary>Any existing file, or null when cancelled.</summary>
+    string? OpenAnyFile(string title)=>null;
+    /// <summary>A file name to write to. The caller decides whether an existing file may be replaced.</summary>
+    string? SaveAnyFile(string title,string name)=>null;
 }

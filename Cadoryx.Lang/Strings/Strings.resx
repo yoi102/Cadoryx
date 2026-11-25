@@ -4465,4 +4465,241 @@
   <data name="DraftStepsContinuous" xml:space="preserve">
     <value>Steps continue without ledges</value>
   </data>
+  <data name="Vault" xml:space="preserve">
+    <value>Version vault</value>
+  </data>
+  <data name="VaultOpen" xml:space="preserve">
+    <value>Open vault</value>
+  </data>
+  <data name="VaultCreate" xml:space="preserve">
+    <value>Create vault</value>
+  </data>
+  <data name="VaultRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="VaultVerify" xml:space="preserve">
+    <value>Verify</value>
+  </data>
+  <data name="VaultAuthor" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="VaultComment" xml:space="preserve">
+    <value>Comment / reason</value>
+  </data>
+  <data name="VaultItems" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="VaultLocks" xml:space="preserve">
+    <value>Check-outs</value>
+  </data>
+  <data name="VaultVersions" xml:space="preserve">
+    <value>Versions</value>
+  </data>
+  <data name="VaultVersion" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="VaultState" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="VaultHolder" xml:space="preserve">
+    <value>Checked out by</value>
+  </data>
+  <data name="VaultTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="VaultSize" xml:space="preserve">
+    <value>Bytes</value>
+  </data>
+  <data name="VaultWriter" xml:space="preserve">
+    <value>Written by</value>
+  </data>
+  <data name="VaultRelations" xml:space="preserve">
+    <value>Relations</value>
+  </data>
+  <data name="VaultRecursive" xml:space="preserve">
+    <value>Include what the used versions use</value>
+  </data>
+  <data name="VaultContains" xml:space="preserve">
+    <value>This version links to</value>
+  </data>
+  <data name="VaultWhereUsed" xml:space="preserve">
+    <value>Where used</value>
+  </data>
+  <data name="VaultDepth" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="VaultKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="VaultOrigin" xml:space="preserve">
+    <value>Recorded</value>
+  </data>
+  <data name="VaultMatch" xml:space="preserve">
+    <value>Match</value>
+  </data>
+  <data name="VaultRelationAdd" xml:space="preserve">
+    <value>Declare relation</value>
+  </data>
+  <data name="VaultRelationRemove" xml:space="preserve">
+    <value>Remove relation</value>
+  </data>
+  <data name="VaultHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="VaultAction" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="VaultProblems" xml:space="preserve">
+    <value>Problems</value>
+  </data>
+  <data name="VaultWorkingFile" xml:space="preserve">
+    <value>Working file</value>
+  </data>
+  <data name="VaultOpenFile" xml:space="preserve">
+    <value>Open in Cadoryx</value>
+  </data>
+  <data name="VaultOverwrite" xml:space="preserve">
+    <value>Replace a different file</value>
+  </data>
+  <data name="VaultAdd" xml:space="preserve">
+    <value>Add file</value>
+  </data>
+  <data name="VaultCheckOut" xml:space="preserve">
+    <value>Check out</value>
+  </data>
+  <data name="VaultCheckIn" xml:space="preserve">
+    <value>Check in</value>
+  </data>
+  <data name="VaultCancelCheckOut" xml:space="preserve">
+    <value>Cancel check-out</value>
+  </data>
+  <data name="VaultGet" xml:space="preserve">
+    <value>Get version</value>
+  </data>
+  <data name="VaultRelease" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="VaultMakeObsolete" xml:space="preserve">
+    <value>Make obsolete</value>
+  </data>
+  <data name="VaultReleaseLock" xml:space="preserve">
+    <value>End another's check-out</value>
+  </data>
+  <data name="VaultReleaseLockHint" xml:space="preserve">
+    <value>Administration: needs a reason in the comment field; who did it is recorded.</value>
+  </data>
+  <data name="VaultHint" xml:space="preserve">
+    <value>Open a vault folder, or create one in an empty folder.</value>
+  </data>
+  <data name="VaultStateInWork" xml:space="preserve">
+    <value>In work</value>
+  </data>
+  <data name="VaultStateReleased" xml:space="preserve">
+    <value>Released</value>
+  </data>
+  <data name="VaultStateObsolete" xml:space="preserve">
+    <value>Obsolete</value>
+  </data>
+  <data name="VaultSupersededFormat" xml:space="preserve">
+    <value>superseded by {0}</value>
+  </data>
+  <data name="VaultKindUses" xml:space="preserve">
+    <value>Uses</value>
+  </data>
+  <data name="VaultKindDrawingOf" xml:space="preserve">
+    <value>Drawing of</value>
+  </data>
+  <data name="VaultKindExportedFrom" xml:space="preserve">
+    <value>Exported from</value>
+  </data>
+  <data name="VaultActionItemAdded" xml:space="preserve">
+    <value>Item added</value>
+  </data>
+  <data name="VaultActionVersionAdded" xml:space="preserve">
+    <value>Checked in</value>
+  </data>
+  <data name="VaultActionCheckedOut" xml:space="preserve">
+    <value>Checked out</value>
+  </data>
+  <data name="VaultActionCancelled" xml:space="preserve">
+    <value>Check-out cancelled</value>
+  </data>
+  <data name="VaultActionLockReleased" xml:space="preserve">
+    <value>Check-out ended by another person</value>
+  </data>
+  <data name="VaultActionState" xml:space="preserve">
+    <value>State changed</value>
+  </data>
+  <data name="VaultActionRelationAdded" xml:space="preserve">
+    <value>Relation declared</value>
+  </data>
+  <data name="VaultActionRelationRemoved" xml:space="preserve">
+    <value>Relation removed</value>
+  </data>
+  <data name="VaultOriginDocument" xml:space="preserve">
+    <value>In the document</value>
+  </data>
+  <data name="VaultOriginDeclared" xml:space="preserve">
+    <value>Declared</value>
+  </data>
+  <data name="VaultVersionFormat" xml:space="preserve">
+    <value>{0}, version {1}</value>
+  </data>
+  <data name="VaultLinkResolved" xml:space="preserve">
+    <value>Exact</value>
+  </data>
+  <data name="VaultLinkSeveral" xml:space="preserve">
+    <value>Same bytes in several versions</value>
+  </data>
+  <data name="VaultLinkMissing" xml:space="preserve">
+    <value>Exact bytes not in the vault</value>
+  </data>
+  <data name="VaultOpenedFormat" xml:space="preserve">
+    <value>{0} items, {1} records.</value>
+  </data>
+  <data name="VaultDamagedHint" xml:space="preserve">
+    <value>The vault is damaged; what was recorded before the damage can be read, nothing can be changed.</value>
+  </data>
+  <data name="VaultSoundFormat" xml:space="preserve">
+    <value>Verified {0} versions, {1} records and {2} bytes; no damage found.</value>
+  </data>
+  <data name="VaultUnsoundFormat" xml:space="preserve">
+    <value>Damage found: {0}.</value>
+  </data>
+  <data name="VaultAddedFormat" xml:space="preserve">
+    <value>Added {0}.</value>
+  </data>
+  <data name="VaultCheckedOutFormat" xml:space="preserve">
+    <value>Checked out version {0} to {1}.</value>
+  </data>
+  <data name="VaultCheckedInFormat" xml:space="preserve">
+    <value>Checked in version {0} of {1}.</value>
+  </data>
+  <data name="VaultUnsaved" xml:space="preserve">
+    <value>The document is open with unsaved changes; save it first.</value>
+  </data>
+  <data name="VaultCancelledFormat" xml:space="preserve">
+    <value>The check-out of {0} was cancelled; the working file was left as it is.</value>
+  </data>
+  <data name="VaultLockReleasedFormat" xml:space="preserve">
+    <value>The check-out of {0} was ended and recorded.</value>
+  </data>
+  <data name="VaultGetSameFormat" xml:space="preserve">
+    <value>{0} already holds exactly this version.</value>
+  </data>
+  <data name="VaultGotFormat" xml:space="preserve">
+    <value>Wrote version {0} to {1}.</value>
+  </data>
+  <data name="VaultStateFormat" xml:space="preserve">
+    <value>Version {0} of {1}: {2}.</value>
+  </data>
+  <data name="VaultRelationAdded" xml:space="preserve">
+    <value>Relation declared.</value>
+  </data>
+  <data name="VaultRelationRemoved" xml:space="preserve">
+    <value>Relation removed.</value>
+  </data>
+  <data name="VaultFileMissingFormat" xml:space="preserve">
+    <value>{0} does not exist.</value>
+  </data>
 </root>

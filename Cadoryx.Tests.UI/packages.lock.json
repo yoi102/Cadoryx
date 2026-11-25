@@ -241,6 +241,12 @@
           "Antelcat.I18N.SourceGenerators": "[2.0.0-preview-2, )"
         }
       },
+      "cadoryx.pdm": {
+        "type": "Project",
+        "dependencies": {
+          "Cadoryx.Kernel.Abstractions": "[1.0.0, )"
+        }
+      },
       "cadoryx.rendering": {
         "type": "Project",
         "dependencies": {
@@ -265,6 +271,7 @@
           "Cadoryx.Dwg": "[1.0.0, )",
           "Cadoryx.Editor": "[1.0.0, )",
           "Cadoryx.Lang": "[1.0.0, )",
+          "Cadoryx.Pdm": "[1.0.0, )",
           "Cadoryx.ViewModels.Services": "[1.0.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Dirkster.AvalonDock.Core": "[5.0.1-preview.127, )",

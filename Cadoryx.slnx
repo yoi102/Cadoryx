@@ -8,6 +8,7 @@
     <Project Path="Cadoryx.Rendering/Cadoryx.Rendering.csproj" />
     <Project Path="Cadoryx.IO/Cadoryx.IO.csproj" />
     <Project Path="Cadoryx.Dwg/Cadoryx.Dwg.csproj" />
+    <Project Path="Cadoryx.Pdm/Cadoryx.Pdm.csproj" />
     <Project Path="Cadoryx.Lang/Cadoryx.Lang.csproj" Id="8c410f11-fd41-4788-bcb4-c7694f7c6579" />
   </Folder>
   <Folder Name="/occt/">
