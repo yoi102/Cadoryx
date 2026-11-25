@@ -1,0 +1,123 @@
+<mah:MetroWindow x:Class="Cadoryx.wpf.Views.StaticStudyWindow"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:s="clr-namespace:System;assembly=mscorlib"
+ xmlns:study="clr-namespace:Cadoryx.Db.Analysis;assembly=Cadoryx.Db"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ d:DataContext="{d:DesignInstance Type=vm:StaticStudyViewModel, IsDesignTimeCreatable=False}"
+ Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.StaticStudy}}"
+ Width="1180" Height="820" MinWidth="760" MinHeight="480" WindowStartupLocation="CenterOwner">
+ <mah:MetroWindow.Resources>
+  <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
+ </mah:MetroWindow.Resources>
+ <Grid Margin="12">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="460"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,12,0">
+   <StackPanel>
+    <StackPanel IsEnabled="{Binding CanEdit}">
+     <DockPanel>
+      <Button x:Name="DeleteStudyButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="SaveStudyButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Save}}" Command="{Binding SaveCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="NewStudyButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.New}}" Command="{Binding NewStudyCommand}" Style="{StaticResource EditorButton}"/>
+      <ComboBox x:Name="StudyPicker" ItemsSource="{Binding Studies}" SelectedItem="{Binding SelectedStudy}" DisplayMemberPath="Name" Margin="0,4,8,4"/>
+     </DockPanel>
+     <UniformGrid Columns="2">
+      <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/><TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyMeshSize}}"/>
+      <TextBox x:Name="StudyNameInput" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,8,8"/>
+      <mah:NumericUpDown x:Name="MeshSizeInput" Value="{Binding MeshSize,UpdateSourceTrigger=PropertyChanged}" Minimum="0.0001" Maximum="1000000" Margin="0,4,8,8"/>
+     </UniformGrid>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyBody}}"/>
+     <ComboBox x:Name="StudyBodyPicker" ItemsSource="{Binding Bodies}" SelectedItem="{Binding SelectedBody}" DisplayMemberPath="Label" Margin="0,4,8,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyFaces}}" FontWeight="SemiBold"/>
+     <ListBox x:Name="StudyFaceList" ItemsSource="{Binding Faces}" Height="120" Margin="0,4,8,4" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:StaticStudyFaceViewModel}"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}"/></DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyFixtures}}" FontWeight="SemiBold"/>
+     <DataGrid x:Name="FixtureGrid" ItemsSource="{Binding Fixtures}" SelectedItem="{Binding SelectedFixture}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="96" Margin="0,4,8,0">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Face}}" Binding="{Binding FaceLabel,Mode=OneWay}" IsReadOnly="True" Width="3*"/>
+       <DataGridCheckBoxColumn Header="X" Binding="{Binding X,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+       <DataGridCheckBoxColumn Header="Y" Binding="{Binding Y,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+       <DataGridCheckBoxColumn Header="Z" Binding="{Binding Z,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+      </DataGrid.Columns>
+     </DataGrid>
+     <WrapPanel>
+      <Button x:Name="AddFixtureButton" Content="{I18N {x:Static r:LangKeys.StaticStudyAddFixture}}" Command="{Binding AddFixtureCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="ReselectFixtureButton" Content="{I18N {x:Static r:LangKeys.StaticStudyReselect}}" Command="{Binding ReselectFixtureCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="RemoveFixtureButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveFixtureCommand}" Style="{StaticResource EditorButton}"/>
+     </WrapPanel>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyLoads}}" FontWeight="SemiBold"/>
+     <DataGrid x:Name="LoadGrid" ItemsSource="{Binding Loads}" SelectedItem="{Binding SelectedLoad}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="110" Margin="0,4,8,0">
+      <DataGrid.Columns>
+       <DataGridComboBoxColumn Header="{I18N {x:Static r:LangKeys.StaticStudyKind}}" SelectedValueBinding="{Binding Kind}" SelectedValuePath="Value" DisplayMemberPath="Label" IsReadOnly="True" Width="1.4*">
+        <DataGridComboBoxColumn.ElementStyle><Style TargetType="ComboBox"><Setter Property="ItemsSource" Value="{Binding DataContext.LoadKinds,RelativeSource={RelativeSource AncestorType=DataGrid}}"/></Style></DataGridComboBoxColumn.ElementStyle>
+       </DataGridComboBoxColumn>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Face}}" Binding="{Binding FaceLabel,Mode=OneWay}" IsReadOnly="True" Width="1.6*"/>
+       <DataGridTextColumn Header="X" Binding="{Binding VectorX}" Width="*"/><DataGridTextColumn Header="Y" Binding="{Binding VectorY}" Width="*"/><DataGridTextColumn Header="Z" Binding="{Binding VectorZ}" Width="*"/>
+       <DataGridTextColumn Header="MPa" Binding="{Binding Pressure}" Width="*"/>
+      </DataGrid.Columns>
+     </DataGrid>
+     <WrapPanel>
+      <Button x:Name="AddForceButton" Content="{I18N {x:Static r:LangKeys.StaticStudyForce}}" Command="{Binding AddLoadCommand}" CommandParameter="{x:Static study:StudyLoadKind.Force}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="AddPressureButton" Content="{I18N {x:Static r:LangKeys.StaticStudyPressure}}" Command="{Binding AddLoadCommand}" CommandParameter="{x:Static study:StudyLoadKind.Pressure}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="AddGravityButton" Content="{I18N {x:Static r:LangKeys.StaticStudyGravity}}" Command="{Binding AddLoadCommand}" CommandParameter="{x:Static study:StudyLoadKind.Gravity}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="ReselectLoadButton" Content="{I18N {x:Static r:LangKeys.StaticStudyReselect}}" Command="{Binding ReselectLoadCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="RemoveLoadButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveLoadCommand}" Style="{StaticResource EditorButton}"/>
+     </WrapPanel>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyUnits}}" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,8,4"/>
+    </StackPanel>
+    <ItemsControl x:Name="ProblemList" ItemsSource="{Binding Problems}" Margin="0,4,8,4">
+     <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type s:String}"><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="OrangeRed"/></DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock x:Name="ResultLabelText" Text="{Binding ResultLabel}" TextWrapping="Wrap" Margin="0,0,8,4"/>
+    <TextBlock x:Name="WarningText" Text="{Binding Warnings}" TextWrapping="Wrap" Foreground="OrangeRed" Margin="0,0,8,4"/>
+    <DataGrid x:Name="ValueGrid" ItemsSource="{Binding Values}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="None" Margin="0,4,8,0">
+     <DataGrid.Columns><DataGridTextColumn Binding="{Binding Name}" Width="*"/><DataGridTextColumn Binding="{Binding Value}" Width="1.4*"/></DataGrid.Columns>
+    </DataGrid>
+    <DataGrid x:Name="ConvergenceGrid" ItemsSource="{Binding Convergence}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,8,8,0">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.StaticStudyMeshSize}}" Binding="{Binding Size}" Width="*"/><DataGridTextColumn Header="{I18N {x:Static r:LangKeys.StaticStudyElements}}" Binding="{Binding Elements}" Width="*"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.StaticStudyDisplacement}}" Binding="{Binding Displacement}" Width="*"/><DataGridTextColumn Header="{I18N {x:Static r:LangKeys.StaticStudyVonMises}}" Binding="{Binding Stress}" Width="*"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.StaticStudyEnergy}}" Binding="{Binding Energy}" Width="*"/><DataGridTextColumn Header="{I18N {x:Static r:LangKeys.StaticStudyVolumeError}}" Binding="{Binding VolumeError}" Width="*"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </StackPanel>
+  </ScrollViewer>
+  <Grid Grid.Column="1">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <WrapPanel>
+    <ComboBox x:Name="PlotPicker" ItemsSource="{Binding PlotKinds}" SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding PlotKind}" Width="180" Margin="0,4,8,4"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyDeformation}}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <mah:NumericUpDown x:Name="DeformationInput" Value="{Binding Deformation}" Minimum="0" Maximum="1000000" Width="130" Margin="0,4,8,4"/>
+    <Button x:Name="FitPlotButton" Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Style="{StaticResource EditorButton}"/>
+   </WrapPanel>
+   <Border x:Name="PlotArea" Grid.Row="1" Background="#FF2B3038" ClipToBounds="True" MouseLeftButtonDown="OnPress" MouseLeftButtonUp="OnRelease" MouseMove="OnMove" MouseRightButtonDown="OnPress" MouseRightButtonUp="OnRelease" MouseWheel="OnWheel">
+    <Viewport3D x:Name="PlotView" ClipToBounds="True">
+     <Viewport3D.Camera><OrthographicCamera x:Name="PlotCamera" Width="100" Position="0,0,1000" LookDirection="0,0,-1" UpDirection="0,1,0"/></Viewport3D.Camera>
+     <ModelVisual3D x:Name="PlotLights"><ModelVisual3D.Content><Model3DGroup><AmbientLight Color="#FF8C8C8C"/><DirectionalLight x:Name="PlotLight" Color="#FF8C8C8C" Direction="0,0,-1"/></Model3DGroup></ModelVisual3D.Content></ModelVisual3D>
+     <ModelVisual3D x:Name="PlotModel"/>
+    </Viewport3D>
+   </Border>
+   <DockPanel Grid.Row="2" Margin="0,6,0,0">
+    <TextBlock x:Name="LegendLow" DockPanel.Dock="Left" Text="{Binding LegendMinimum}" Margin="0,0,8,0"/>
+    <TextBlock x:Name="LegendHigh" DockPanel.Dock="Right" Text="{Binding LegendMaximum}" Margin="8,0,0,0"/>
+    <Rectangle x:Name="LegendBar" Height="14"><Rectangle.Style><Style TargetType="Rectangle"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasResult}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Rectangle.Style></Rectangle>
+   </DockPanel>
+  </Grid>
+  <ProgressBar x:Name="StudyProgress" Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding Progress,Mode=OneWay}" Maximum="1" Height="6" Margin="0,8,0,0"/>
+  <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,4,0,0">
+   <WrapPanel DockPanel.Dock="Right">
+    <Button x:Name="RunStudyButton" Content="{I18N {x:Static r:LangKeys.StaticStudyRun}}" Command="{Binding RunCommand}" Style="{StaticResource EditorButton}"/>
+    <Button x:Name="ConvergeButton" Content="{I18N {x:Static r:LangKeys.StaticStudyConverge}}" Command="{Binding ConvergeCommand}" Style="{StaticResource EditorButton}"/>
+    <Button x:Name="StopStudyButton" Content="{I18N {x:Static r:LangKeys.StaticStudyStop}}" Command="{Binding CancelRunCommand}" Style="{StaticResource EditorButton}"/>
+    <Button x:Name="ExportStudyButton" Content="{I18N {x:Static r:LangKeys.StaticStudyExport}}" Command="{Binding ExportCommand}" Style="{StaticResource EditorButton}"/>
+    <Button x:Name="CloseButton" Content="{I18N {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/>
+   </WrapPanel>
+   <TextBlock x:Name="StudyStatus" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+  </DockPanel>
+ </Grid>
+</mah:MetroWindow>

@@ -4282,6 +4282,132 @@
   <data name="MechanismAddLoop" xml:space="preserve">
     <value>Add loop</value>
   </data>
+  <data name="StaticStudy" xml:space="preserve">
+    <value>Static study</value>
+  </data>
+  <data name="StaticStudyMeshSize" xml:space="preserve">
+    <value>Mesh size (mm)</value>
+  </data>
+  <data name="StaticStudyBody" xml:space="preserve">
+    <value>Solid body (in part coordinates)</value>
+  </data>
+  <data name="StaticStudyFaces" xml:space="preserve">
+    <value>Faces (tick them or click the picture)</value>
+  </data>
+  <data name="StaticStudyFixtures" xml:space="preserve">
+    <value>Fixtures: directions held</value>
+  </data>
+  <data name="StaticStudyLoads" xml:space="preserve">
+    <value>Loads</value>
+  </data>
+  <data name="StaticStudyAddFixture" xml:space="preserve">
+    <value>Fix the chosen faces</value>
+  </data>
+  <data name="StaticStudyReselect" xml:space="preserve">
+    <value>Use the chosen faces</value>
+  </data>
+  <data name="StaticStudyKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="StaticStudyForce" xml:space="preserve">
+    <value>Force</value>
+  </data>
+  <data name="StaticStudyPressure" xml:space="preserve">
+    <value>Pressure</value>
+  </data>
+  <data name="StaticStudyGravity" xml:space="preserve">
+    <value>Gravity</value>
+  </data>
+  <data name="StaticStudyUnits" xml:space="preserve">
+    <value>Force: total N on the faces; pressure: MPa, positive pushes on the face; gravity: m/s². Vectors are in part coordinates.</value>
+  </data>
+  <data name="StaticStudyRun" xml:space="preserve">
+    <value>Solve</value>
+  </data>
+  <data name="StaticStudyConverge" xml:space="preserve">
+    <value>Convergence run</value>
+  </data>
+  <data name="StaticStudyStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="StaticStudyExport" xml:space="preserve">
+    <value>Export CSV/VTK…</value>
+  </data>
+  <data name="StaticStudyVonMises" xml:space="preserve">
+    <value>Von Mises stress</value>
+  </data>
+  <data name="StaticStudyDisplacement" xml:space="preserve">
+    <value>Displacement</value>
+  </data>
+  <data name="StaticStudyDeformation" xml:space="preserve">
+    <value>Deformation drawn ×</value>
+  </data>
+  <data name="StaticStudyElements" xml:space="preserve">
+    <value>Elements</value>
+  </data>
+  <data name="StaticStudyVolumeError" xml:space="preserve">
+    <value>Volume error</value>
+  </data>
+  <data name="StaticStudyHint" xml:space="preserve">
+    <value>Choose faces, then add fixtures and loads.</value>
+  </data>
+  <data name="StaticStudyNoBody" xml:space="preserve">
+    <value>Choose a solid body first.</value>
+  </data>
+  <data name="StaticStudyNoFaces" xml:space="preserve">
+    <value>Choose at least one face first.</value>
+  </data>
+  <data name="StaticStudySaved" xml:space="preserve">
+    <value>Study saved.</value>
+  </data>
+  <data name="StaticStudyDeleted" xml:space="preserve">
+    <value>Study deleted.</value>
+  </data>
+  <data name="StaticStudyRunning" xml:space="preserve">
+    <value>Meshing and solving…</value>
+  </data>
+  <data name="StaticStudyCancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="StaticStudyDone" xml:space="preserve">
+    <value>The study is solved. The numbers are approximations.</value>
+  </data>
+  <data name="StaticStudyOutdated" xml:space="preserve">
+    <value>The document or the study changed while it ran; the result is not shown.</value>
+  </data>
+  <data name="StaticStudyConverged" xml:space="preserve">
+    <value>Change between the two finest meshes: displacement {0:P2}, stress {1:P2}, energy {2:P2}.</value>
+  </data>
+  <data name="StaticStudyExported" xml:space="preserve">
+    <value>Written to {0}.</value>
+  </data>
+  <data name="StaticStudyMaxDisplacement" xml:space="preserve">
+    <value>Largest displacement</value>
+  </data>
+  <data name="StaticStudyMaxStress" xml:space="preserve">
+    <value>Largest von Mises stress (nodes)</value>
+  </data>
+  <data name="StaticStudyMaxPointStress" xml:space="preserve">
+    <value>Largest von Mises stress (inside elements)</value>
+  </data>
+  <data name="StaticStudySafety" xml:space="preserve">
+    <value>Smallest safety factor against yield</value>
+  </data>
+  <data name="StaticStudyApplied" xml:space="preserve">
+    <value>Applied force</value>
+  </data>
+  <data name="StaticStudyReaction" xml:space="preserve">
+    <value>Reaction force</value>
+  </data>
+  <data name="StaticStudyBalance" xml:space="preserve">
+    <value>Imbalance of force and moment</value>
+  </data>
+  <data name="StaticStudyEnergy" xml:space="preserve">
+    <value>Strain energy</value>
+  </data>
+  <data name="StaticStudyMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
   <data name="MechanismLoopName" xml:space="preserve">
     <value>Loop</value>
   </data>

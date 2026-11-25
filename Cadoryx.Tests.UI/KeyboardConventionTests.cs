@@ -22,7 +22,7 @@ public sealed class KeyboardConventionTests
         "ExtrusionEditorWindow","FaceFeatureEditorWindow","GuidedEditorWindow","HoleEditorWindow","LocalFeatureWindow",
         "MechanismEditorWindow","ParameterEditorWindow","RepetitionEditorWindow","SheetMetalEditorWindow",
         "SketchNativeProjectionWindow","SketchRegionSourceSelectionWindow","StandardPartWindow","SurfaceEditorWindow",
-        "WeldmentEditorWindow","PdmVaultWindow",
+        "WeldmentEditorWindow","StaticStudyWindow","PdmVaultWindow",
     };
 
     [Theory][MemberData(nameof(EditorWindows))]

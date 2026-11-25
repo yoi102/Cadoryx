@@ -375,6 +375,12 @@
                                 <Button Command="{Binding CamCommand}" AutomationProperties.AutomationId="Cam" ToolTip="{I18N {x:Static r:LangKeys.Cam}}"><md:PackIcon Kind="Drill" Width="20" Height="20"/></Button>
                             </StackPanel>
                         </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.StaticStudy}}">
+                            <StackPanel>
+                                <Button Command="{Binding StaticStudyCommand}" AutomationProperties.AutomationId="StaticStudy" ToolTip="{I18N {x:Static r:LangKeys.StaticStudy}}"><md:PackIcon Kind="ChartBellCurve" Width="20" Height="20"/></Button>
+                            </StackPanel>
+                        </HeaderedContentControl>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

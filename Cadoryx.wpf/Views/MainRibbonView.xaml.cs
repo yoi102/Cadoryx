@@ -15,7 +15,7 @@ public partial class MainRibbonView
         "StartToolCommand","StartSketchFeatureCommand","NewSketchCommand","SurfaceEditCommand","WeldmentCommand",
         "SweepCommand","LoftCommand","SketchOnFaceCommand","ShellCommand","DraftCommand","SolidOffsetCommand","PlanarPushPullCommand",
         "OffsetFacesCommand","DefeatureCommand","ContourFilletCommand","ContourChamferCommand","LocalFeatureCommand",
-        "SheetMetalCommand","StandardPartsCommand","MechanismCommand","CamCommand","EditHolesCommand","EditExtrusionsCommand",
+        "SheetMetalCommand","StandardPartsCommand","MechanismCommand","StaticStudyCommand","CamCommand","EditHolesCommand","EditExtrusionsCommand",
         "EditRepetitionsCommand","EditDatumsCommand","EditAssemblyRepetitionsCommand","EditParametersCommand",
     };
 

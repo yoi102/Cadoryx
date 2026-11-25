@@ -4260,6 +4260,132 @@
   <data name="MechanismAddLoop" xml:space="preserve">
     <value>閉ループを追加</value>
   </data>
+  <data name="StaticStudy" xml:space="preserve">
+    <value>静解析</value>
+  </data>
+  <data name="StaticStudyMeshSize" xml:space="preserve">
+    <value>メッシュサイズ (mm)</value>
+  </data>
+  <data name="StaticStudyBody" xml:space="preserve">
+    <value>ソリッド（部品座標系）</value>
+  </data>
+  <data name="StaticStudyFaces" xml:space="preserve">
+    <value>面（チェックまたは図をクリック）</value>
+  </data>
+  <data name="StaticStudyFixtures" xml:space="preserve">
+    <value>拘束：固定する方向</value>
+  </data>
+  <data name="StaticStudyLoads" xml:space="preserve">
+    <value>荷重</value>
+  </data>
+  <data name="StaticStudyAddFixture" xml:space="preserve">
+    <value>選択した面を固定</value>
+  </data>
+  <data name="StaticStudyReselect" xml:space="preserve">
+    <value>選択した面に変更</value>
+  </data>
+  <data name="StaticStudyKind" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="StaticStudyForce" xml:space="preserve">
+    <value>力</value>
+  </data>
+  <data name="StaticStudyPressure" xml:space="preserve">
+    <value>圧力</value>
+  </data>
+  <data name="StaticStudyGravity" xml:space="preserve">
+    <value>重力</value>
+  </data>
+  <data name="StaticStudyUnits" xml:space="preserve">
+    <value>力：面全体の合力 (N)、圧力：MPa（正は面を押す）、重力：m/s²。ベクトルは部品座標系です。</value>
+  </data>
+  <data name="StaticStudyRun" xml:space="preserve">
+    <value>解析</value>
+  </data>
+  <data name="StaticStudyConverge" xml:space="preserve">
+    <value>収束確認</value>
+  </data>
+  <data name="StaticStudyStop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="StaticStudyExport" xml:space="preserve">
+    <value>CSV/VTK 出力…</value>
+  </data>
+  <data name="StaticStudyVonMises" xml:space="preserve">
+    <value>ミーゼス応力</value>
+  </data>
+  <data name="StaticStudyDisplacement" xml:space="preserve">
+    <value>変位</value>
+  </data>
+  <data name="StaticStudyDeformation" xml:space="preserve">
+    <value>変形倍率</value>
+  </data>
+  <data name="StaticStudyElements" xml:space="preserve">
+    <value>要素数</value>
+  </data>
+  <data name="StaticStudyVolumeError" xml:space="preserve">
+    <value>体積誤差</value>
+  </data>
+  <data name="StaticStudyHint" xml:space="preserve">
+    <value>面を選び、拘束と荷重を追加してください。</value>
+  </data>
+  <data name="StaticStudyNoBody" xml:space="preserve">
+    <value>先にソリッドを選択してください。</value>
+  </data>
+  <data name="StaticStudyNoFaces" xml:space="preserve">
+    <value>先に面を一つ以上選択してください。</value>
+  </data>
+  <data name="StaticStudySaved" xml:space="preserve">
+    <value>解析条件を保存しました。</value>
+  </data>
+  <data name="StaticStudyDeleted" xml:space="preserve">
+    <value>解析条件を削除しました。</value>
+  </data>
+  <data name="StaticStudyRunning" xml:space="preserve">
+    <value>メッシュ生成と解析を実行中…</value>
+  </data>
+  <data name="StaticStudyCancelled" xml:space="preserve">
+    <value>キャンセルしました。</value>
+  </data>
+  <data name="StaticStudyDone" xml:space="preserve">
+    <value>解析が完了しました。結果は数値近似です。</value>
+  </data>
+  <data name="StaticStudyOutdated" xml:space="preserve">
+    <value>実行中に文書または条件が変わったため、結果は表示しません。</value>
+  </data>
+  <data name="StaticStudyConverged" xml:space="preserve">
+    <value>最も細かい二つのメッシュ間の変化：変位 {0:P2}、応力 {1:P2}、ひずみエネルギー {2:P2}。</value>
+  </data>
+  <data name="StaticStudyExported" xml:space="preserve">
+    <value>{0} に書き出しました。</value>
+  </data>
+  <data name="StaticStudyMaxDisplacement" xml:space="preserve">
+    <value>最大変位</value>
+  </data>
+  <data name="StaticStudyMaxStress" xml:space="preserve">
+    <value>最大ミーゼス応力（節点平均）</value>
+  </data>
+  <data name="StaticStudyMaxPointStress" xml:space="preserve">
+    <value>最大ミーゼス応力（要素内）</value>
+  </data>
+  <data name="StaticStudySafety" xml:space="preserve">
+    <value>降伏に対する最小安全率</value>
+  </data>
+  <data name="StaticStudyApplied" xml:space="preserve">
+    <value>作用力の合計</value>
+  </data>
+  <data name="StaticStudyReaction" xml:space="preserve">
+    <value>反力の合計</value>
+  </data>
+  <data name="StaticStudyBalance" xml:space="preserve">
+    <value>力とモーメントの不釣合い</value>
+  </data>
+  <data name="StaticStudyEnergy" xml:space="preserve">
+    <value>ひずみエネルギー</value>
+  </data>
+  <data name="StaticStudyMaterial" xml:space="preserve">
+    <value>材料</value>
+  </data>
   <data name="MechanismLoopName" xml:space="preserve">
     <value>閉ループ</value>
   </data>
