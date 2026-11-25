@@ -100,6 +100,8 @@ public static class ExtendedModelingCapability
     public const string MechanismJoints="cadoryx.mechanism-joints.1";
     public const string MechanismJointsVersion="0.7.18";
     public static bool UsesMechanismJoints(DocumentSnapshot snapshot)=>snapshot.Mechanisms.IsExtended;
+    /// <summary>Written when a material carries engineering properties (see MaterialEngineeringSectionStorage).</summary>
+    public const string MaterialEngineeringVersion="0.7.19";
     /// <summary>Capability declared when an extrusion, shell, offset, scale or split carries topology history (older readers know none for them).</summary>
     public const string ExtendedHistory="cadoryx.extended-topology-history.1";
     public const string ExtendedHistoryVersion="0.7.17";

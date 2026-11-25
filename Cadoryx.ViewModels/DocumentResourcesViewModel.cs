@@ -31,6 +31,9 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool layerLocked;
     [ObservableProperty] private string materialName="";
     [ObservableProperty] private double densityKgPerM3=7850;
+    [ObservableProperty] private double? youngsModulus,poissonRatio,yieldStrength,tensileStrength,thermalExpansion,thermalConductivity,specificHeat;
+    [ObservableProperty] private MaterialLibrary.Entry? selectedLibraryEntry;
+    public IReadOnlyList<MaterialLibrary.Entry> Library=>MaterialLibrary.Entries;
     [ObservableProperty] private string status="";
     [ObservableProperty] private bool isBusy;
     public bool CanEdit=>!disposed&&!IsBusy&&!document.IsDetached&&!document.IsReadOnly&&!document.IsClosingRequested&&!document.Session.IsClosing;
@@ -48,7 +51,26 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
     partial void OnSelectedLayerChanged(CadLayer? value)
     {LayerName=value?.Name??"";LayerArgb=value?.Argb??0xFF86ACC5;LayerVisible=value?.IsVisible??true;LayerLocked=value?.IsLocked??false;OnPropertyChanged(nameof(LayerReferences));}
     partial void OnSelectedMaterialChanged(CadMaterial? value)
-    {MaterialName=value?.Name??"";DensityKgPerM3=value is null?7850:value.DensityKgPerMm3*1e9;MaterialAppearance.Load(value?.Appearance);OnPropertyChanged(nameof(MaterialReferences));}
+    {MaterialName=value?.Name??"";DensityKgPerM3=value is null?7850:value.DensityKgPerMm3*1e9;MaterialAppearance.Load(value?.Appearance);LoadEngineering(value?.Engineering);OnPropertyChanged(nameof(MaterialReferences));}
+    private void LoadEngineering(MaterialEngineering? value)
+    {
+        YoungsModulus=value?.YoungsModulusMPa;PoissonRatio=value?.PoissonRatio;YieldStrength=value?.YieldStrengthMPa;TensileStrength=value?.TensileStrengthMPa;
+        // Expansion is shown per million.
+        ThermalExpansion=value?.ThermalExpansionPerK*1e6;ThermalConductivity=value?.ThermalConductivity;SpecificHeat=value?.SpecificHeat;
+    }
+    private MaterialEngineering? BuildEngineering()
+    {
+        var value=new MaterialEngineering{YoungsModulusMPa=YoungsModulus,PoissonRatio=PoissonRatio,YieldStrengthMPa=YieldStrength,TensileStrengthMPa=TensileStrength,
+            ThermalExpansionPerK=ThermalExpansion/1e6,ThermalConductivity=ThermalConductivity,SpecificHeat=SpecificHeat};
+        return value.IsEmpty?null:value;
+    }
+    /// <summary>Fills the fields with the typical values of the chosen library material; nothing is stored until it is added or applied.</summary>
+    [RelayCommand] private void FillFromLibrary()
+    {
+        if(SelectedLibraryEntry is not {} entry)return;
+        MaterialName=entry.Name;DensityKgPerM3=entry.DensityKgPerM3;LoadEngineering(entry.Engineering);
+        Status=Strings.ResourceManager.GetString("MaterialLibraryTypical",Strings.Culture)??"Typical values; check them against the certificate of the actual material.";
+    }
     private void Refresh()
     {
         var part=SelectedPart?.Id;var layer=SelectedLayer?.Id;var material=SelectedMaterial?.Id;
@@ -89,7 +111,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
     {
         try
         {
-            var value=new CadMaterial(MaterialId.New(),MaterialName.Trim(),DensityKgPerM3/1e9,MaterialAppearance.Build());
+            var value=new CadMaterial(MaterialId.New(),MaterialName.Trim(),DensityKgPerM3/1e9,MaterialAppearance.Build()){Engineering=BuildEngineering()};
             var command=value.Appearance is not null&&MaterialAppearance.PendingTexture is {} texture?
                 (ICadDocumentCommand)new SetMaterialTextureCommand(value,texture.Width,texture.Height,texture.CopyPixels(),add:true):ResourceCommands.AddMaterial(value);
             if(await RunAsync(command))SelectedMaterial=Materials.First(m=>m.Id==value.Id);
@@ -101,7 +123,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
         if(SelectedMaterial is not {} material)return;
         try
         {
-            var value=new CadMaterial(material.Id,MaterialName.Trim(),DensityKgPerM3/1e9,MaterialAppearance.Build());
+            var value=new CadMaterial(material.Id,MaterialName.Trim(),DensityKgPerM3/1e9,MaterialAppearance.Build()){Engineering=BuildEngineering()};
             var command=value.Appearance is not null&&MaterialAppearance.PendingTexture is {} texture?
                 (ICadDocumentCommand)new SetMaterialTextureCommand(value,texture.Width,texture.Height,texture.CopyPixels()):ResourceCommands.UpdateMaterial(value);
             await RunAsync(command);

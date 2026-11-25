@@ -4231,4 +4231,34 @@
   <data name="MechanismDirectionAlongAxis" xml:space="preserve">
     <value>The reference direction must not lie along the axis.</value>
   </data>
+  <data name="MaterialEngineeringProperties" xml:space="preserve">
+    <value>Engineering properties</value>
+  </data>
+  <data name="MaterialLibraryFill" xml:space="preserve">
+    <value>Fill from library</value>
+  </data>
+  <data name="MaterialLibraryTypical" xml:space="preserve">
+    <value>Typical values; check them against the certificate of the actual material.</value>
+  </data>
+  <data name="MaterialYoungsModulus" xml:space="preserve">
+    <value>Young's modulus (MPa)</value>
+  </data>
+  <data name="MaterialPoissonRatio" xml:space="preserve">
+    <value>Poisson's ratio</value>
+  </data>
+  <data name="MaterialYieldStrength" xml:space="preserve">
+    <value>Yield strength (MPa)</value>
+  </data>
+  <data name="MaterialTensileStrength" xml:space="preserve">
+    <value>Tensile strength (MPa)</value>
+  </data>
+  <data name="MaterialThermalExpansion" xml:space="preserve">
+    <value>Thermal expansion (10⁻⁶/K)</value>
+  </data>
+  <data name="MaterialThermalConductivity" xml:space="preserve">
+    <value>Conductivity (W/(m·K))</value>
+  </data>
+  <data name="MaterialSpecificHeat" xml:space="preserve">
+    <value>Specific heat (J/(kg·K))</value>
+  </data>
 </root>

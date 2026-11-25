@@ -4209,4 +4209,34 @@
   <data name="MechanismDirectionAlongAxis" xml:space="preserve">
     <value>参照方向は軸に沿うことができません。</value>
   </data>
+  <data name="MaterialEngineeringProperties" xml:space="preserve">
+    <value>工学特性</value>
+  </data>
+  <data name="MaterialLibraryFill" xml:space="preserve">
+    <value>ライブラリから入力</value>
+  </data>
+  <data name="MaterialLibraryTypical" xml:space="preserve">
+    <value>代表値です。実際の材料証明書で確認してください。</value>
+  </data>
+  <data name="MaterialYoungsModulus" xml:space="preserve">
+    <value>ヤング率 (MPa)</value>
+  </data>
+  <data name="MaterialPoissonRatio" xml:space="preserve">
+    <value>ポアソン比</value>
+  </data>
+  <data name="MaterialYieldStrength" xml:space="preserve">
+    <value>降伏強さ (MPa)</value>
+  </data>
+  <data name="MaterialTensileStrength" xml:space="preserve">
+    <value>引張強さ (MPa)</value>
+  </data>
+  <data name="MaterialThermalExpansion" xml:space="preserve">
+    <value>線膨張係数 (10⁻⁶/K)</value>
+  </data>
+  <data name="MaterialThermalConductivity" xml:space="preserve">
+    <value>熱伝導率 (W/(m·K))</value>
+  </data>
+  <data name="MaterialSpecificHeat" xml:space="preserve">
+    <value>比熱 (J/(kg·K))</value>
+  </data>
 </root>

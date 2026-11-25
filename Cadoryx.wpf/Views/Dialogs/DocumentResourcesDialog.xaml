@@ -49,6 +49,20 @@
       <TextBlock Text="{I18N {x:Static r:LangKeys.DensityKgPerM3}}"/>
       <mah:NumericUpDown x:Name="DensityInput" StringFormat="G15" Value="{Binding DensityKgPerM3,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0.000001" Margin="0,6,0,12"/>
       <TextBlock Text="{I18N {x:Static r:LangKeys.MaterialDensityHint}}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+      <Expander Header="{I18N {x:Static r:LangKeys.MaterialEngineeringProperties}}" Margin="0,0,0,12">
+       <StackPanel Margin="0,8,0,0">
+        <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.MaterialLibraryFill}}" Command="{Binding FillFromLibraryCommand}" Margin="8,0,0,0"/>
+         <ComboBox x:Name="MaterialLibraryPicker" ItemsSource="{Binding Library}" SelectedItem="{Binding SelectedLibraryEntry}" DisplayMemberPath="Name"/></DockPanel>
+        <UniformGrid Columns="2">
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="{I18N {x:Static r:LangKeys.MaterialYoungsModulus}}"/><mah:NumericUpDown x:Name="YoungsModulusInput" StringFormat="G15" Value="{Binding YoungsModulus,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="{I18N {x:Static r:LangKeys.MaterialPoissonRatio}}"/><mah:NumericUpDown x:Name="PoissonRatioInput" StringFormat="G15" Value="{Binding PoissonRatio,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="{I18N {x:Static r:LangKeys.MaterialYieldStrength}}"/><mah:NumericUpDown x:Name="YieldStrengthInput" StringFormat="G15" Value="{Binding YieldStrength,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="{I18N {x:Static r:LangKeys.MaterialTensileStrength}}"/><mah:NumericUpDown x:Name="TensileStrengthInput" StringFormat="G15" Value="{Binding TensileStrength,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="{I18N {x:Static r:LangKeys.MaterialThermalExpansion}}"/><mah:NumericUpDown x:Name="ThermalExpansionInput" StringFormat="G15" Value="{Binding ThermalExpansion,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="{I18N {x:Static r:LangKeys.MaterialThermalConductivity}}"/><mah:NumericUpDown x:Name="ThermalConductivityInput" StringFormat="G15" Value="{Binding ThermalConductivity,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+       <StackPanel Margin="0,0,8,8"><TextBlock Text="{I18N {x:Static r:LangKeys.MaterialSpecificHeat}}"/><mah:NumericUpDown x:Name="SpecificHeatInput" StringFormat="G15" Value="{Binding SpecificHeat,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+       </UniformGrid></StackPanel>
+      </Expander>
       <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ReferenceCount}}"/><TextBlock Text="{Binding MaterialReferences}" Margin="8,0,0,0"/></StackPanel>
       <local:MaterialAppearanceEditor/>
       <Button Content="{I18N {x:Static r:LangKeys.AddMaterial}}" Command="{Binding AddMaterialCommand}" Margin="0,0,0,8"/>

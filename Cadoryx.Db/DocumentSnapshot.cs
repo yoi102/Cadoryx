@@ -211,7 +211,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                 throw new CadValidationException("Local feature must reference its current upstream box.");
         }
         foreach(var (id,l) in Layers){CadGuard.Id(id);CadGuard.Name(l.Name);if(id!=l.Id)throw new CadValidationException("Layer key mismatch.");}
-        foreach(var (id,m) in Materials){CadGuard.Id(id);CadGuard.Name(m.Name);CadGuard.Positive(m.DensityKgPerMm3);m.Appearance?.Validate();if(id!=m.Id)throw new CadValidationException("Material key mismatch.");}
+        foreach(var (id,m) in Materials){CadGuard.Id(id);CadGuard.Name(m.Name);CadGuard.Positive(m.DensityKgPerMm3);m.Appearance?.Validate();m.Engineering?.Validate();if(id!=m.Id)throw new CadValidationException("Material key mismatch.");}
         ValidateDag(Definitions.Keys,id=>Definitions[id] is AssemblyDefinition a?a.Children.Select(x=>x.DefinitionId):[]);
         ValidateDag(Features.Keys,id=>Features[id].Inputs);
         if(validateReviewCache)EngineeringReviewValidation.ValidateBindings(this);

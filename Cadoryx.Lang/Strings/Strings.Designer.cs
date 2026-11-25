@@ -4062,6 +4062,15 @@ namespace Cadoryx.Lang.Strings {
         public static string MechanismLoopFirst => ResourceManager.GetString("MechanismLoopFirst", resourceCulture);
         public static string MechanismLoopSecond => ResourceManager.GetString("MechanismLoopSecond", resourceCulture);
         public static string MechanismAddLoop => ResourceManager.GetString("MechanismAddLoop", resourceCulture);
+        public static string MaterialEngineeringProperties => ResourceManager.GetString("MaterialEngineeringProperties", resourceCulture);
+        public static string MaterialLibraryFill => ResourceManager.GetString("MaterialLibraryFill", resourceCulture);
+        public static string MaterialYoungsModulus => ResourceManager.GetString("MaterialYoungsModulus", resourceCulture);
+        public static string MaterialPoissonRatio => ResourceManager.GetString("MaterialPoissonRatio", resourceCulture);
+        public static string MaterialYieldStrength => ResourceManager.GetString("MaterialYieldStrength", resourceCulture);
+        public static string MaterialTensileStrength => ResourceManager.GetString("MaterialTensileStrength", resourceCulture);
+        public static string MaterialThermalExpansion => ResourceManager.GetString("MaterialThermalExpansion", resourceCulture);
+        public static string MaterialThermalConductivity => ResourceManager.GetString("MaterialThermalConductivity", resourceCulture);
+        public static string MaterialSpecificHeat => ResourceManager.GetString("MaterialSpecificHeat", resourceCulture);
         public static string MidpointHint => ResourceManager.GetString("MidpointHint", resourceCulture);
         public static string MidpointRelation => ResourceManager.GetString("MidpointRelation", resourceCulture);
         public static string OffsetLoop => ResourceManager.GetString("OffsetLoop", resourceCulture);

@@ -268,6 +268,15 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             double topologyMs=0,validityMs=0,boundsMs=0,volumeMs=0,writeMs=0,stageMs=0;
             var doc=DocumentSnapshot.Create(Path.GetFileNameWithoutExtension(path));
             var definitions=doc.Definitions.ToBuilder();var bodies=doc.Bodies.ToBuilder();var features=doc.Features.ToBuilder();
+            var materials=doc.Materials.ToBuilder();var materialIds=new Dictionary<(string,string,double),MaterialId>();
+            MaterialId? ReadMaterial(XdeLabel label)
+            {
+                if(label.Material is not {} m||string.IsNullOrWhiteSpace(m.Name)||!double.IsFinite(m.Density)||m.Density<=0)return null;
+                if(materialIds.TryGetValue((m.Name,m.Description,m.Density),out var known))return known;
+                string name=m.Name.Trim(),unique=name;for(int n=2;materials.Values.Any(v=>string.Equals(v.Name,unique,StringComparison.OrdinalIgnoreCase));n++)unique=$"{name} {n}";
+                var id=MaterialId.New();materials.Add(id,new CadMaterial(id,unique,m.Density/1e6){Engineering=MaterialEngineering.FromDescription(m.Description)});
+                materialIds.Add((m.Name,m.Description,m.Density),id);return id;
+            }
             var mapped=new Dictionary<string,DefinitionId>(StringComparer.Ordinal);var active=new HashSet<string>();
             DefinitionId ReadDefinition(XdeLabel label,int depth)
             {
@@ -310,7 +319,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     var bodyId=BodyId.New();var featureId=FeatureId.New();
                     long colorStart=Stopwatch.GetTimestamp();var color=OverallColor(label);
                     colorMs+=Stopwatch.GetElapsedTime(colorStart).TotalMilliseconds;
-                    var body=new CadBody(bodyId,id,name,geometry,featureId,doc.Layers.Keys.First(),new(color is {} c?OcctGeometryBridge.ToArgb(c):0xFF86ACC5,PreserveSourceStyles:true));
+                    var body=new CadBody(bodyId,id,name,geometry,featureId,doc.Layers.Keys.First(),new(color is {} c?OcctGeometryBridge.ToArgb(c):0xFF86ACC5,PreserveSourceStyles:true),MaterialId:ReadMaterial(label));
                     bodies.Add(bodyId,body);
                     features.Add(featureId,new(featureId,id,"Import",new ImportedRecipe(geometry),[],bodyId,geometry));
                     definitions.Add(id,new PartDefinition(id,name,[bodyId],[featureId]));
@@ -325,7 +334,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             }
             if(roots.Count==0)throw new CadValidationException("The exchange file contains no transferable model.");
             definitions[doc.RootAssemblyId]=new AssemblyDefinition(doc.RootAssemblyId,doc.Name,roots.ToImmutable());
-            doc=doc with {Definitions=definitions.ToImmutable(),Bodies=bodies.ToImmutable(),Features=features.ToImmutable()};
+            doc=doc with {Definitions=definitions.ToImmutable(),Bodies=bodies.ToImmutable(),Features=features.ToImmutable(),Materials=materials.ToImmutable()};
             double transferMs=clock.Elapsed.TotalMilliseconds;clock.Restart();
             doc.Validate();
             foreach(var id in doc.ReferencedAssets())leases.Add(assets.Acquire(id));
@@ -367,7 +376,16 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         using var native=XdeDocument.Create();using var sourceContexts=new ExportStyleContexts(assets);
         using var unstyled=XdeDocument.Create();using var unstyledTransaction=unstyled.BeginTransaction("Inspect body root locations");
         var labels=new Dictionary<DefinitionId,XdeLabel>();var expressionConversions=ImmutableArray.CreateBuilder<CadDiagnostic>();
+        bool stepFile=extension is ".step" or ".stp";
         XdeLabel BodyLabel(CadBody body,string name)
+        {
+            var label=UnmarkedBodyLabel(body,name);
+            // STEP carries a name, a density and a text; the engineering values go into the text. XDE densities are g/cm3.
+            if(stepFile&&body.MaterialId is {} id&&snapshot.Materials.TryGetValue(id,out var material))
+                label.Material=new(material.Name,material.Engineering?.ToDescription()??"",material.DensityKgPerMm3*1e6,"density measure","POSITIVE_RATIO_MEASURE");
+            return label;
+        }
+        XdeLabel UnmarkedBodyLabel(CadBody body,string name)
         {
             if(body.Appearance.PreserveSourceStyles&&!body.Appearance.ByLayer&&body.Geometry.Source is {} source)
             {

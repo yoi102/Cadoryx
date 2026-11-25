@@ -40,13 +40,13 @@ public static class ResourceCommands
     });
     public static ICadDocumentCommand AddMaterial(CadMaterial value) => new MaterialResourceCommand(Strings.AddMaterial, doc =>
     {
-        Unique(value.Name, doc.Materials.Values.Select(m => m.Name)); CadGuard.Positive(value.DensityKgPerMm3); value.Appearance?.Validate();
+        Unique(value.Name, doc.Materials.Values.Select(m => m.Name)); CadGuard.Positive(value.DensityKgPerMm3); value.Appearance?.Validate(); value.Engineering?.Validate();
         return doc with { Materials = doc.Materials.Add(value.Id, value) };
     });
     public static ICadDocumentCommand UpdateMaterial(CadMaterial value) => new MaterialResourceCommand(Strings.EditMaterial, doc =>
     {
         var previous = doc.Materials[value.Id]; Unique(value.Name, doc.Materials.Values.Where(m => m.Id != value.Id).Select(m => m.Name));
-        CadGuard.Positive(value.DensityKgPerMm3); value.Appearance?.Validate();
+        CadGuard.Positive(value.DensityKgPerMm3); value.Appearance?.Validate(); value.Engineering?.Validate();
         return previous == value ? doc : doc with { Materials = doc.Materials.SetItem(value.Id, value) };
     });
     public static ICadDocumentCommand DeleteMaterial(MaterialId id) => new EditDocumentCommand(Strings.DeleteMaterial, doc =>

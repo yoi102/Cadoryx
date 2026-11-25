@@ -80,7 +80,7 @@ public static class CadMaterialAuthoringService
             var all = before.Materials.Values.Where(m => id is null || m.Id.Value == id).OrderBy(m => m.Name).ThenBy(m => m.Id.Value).ToArray();
             return JsonSerializer.Serialize(new { success = true, documentId = before.Id.ToString(), stateId = before.StateId.ToString(),
                 collection, total = all.Length, offset, materials = all.Skip(offset).Take(limit).Select(m => new { id = m.Id.ToString(), m.Name,
-                    densityKgPerM3 = m.DensityKgPerMm3 * 1e9, appearance = m.Appearance }) }, AppearanceJson);
+                    densityKgPerM3 = m.DensityKgPerMm3 * 1e9, appearance = m.Appearance, engineering = m.Engineering }) }, AppearanceJson);
         }
         if (!before.Extensions.IsDefaultOrEmpty || session.IsRolledBack) throw new InvalidOperationException("The document cannot be edited.");
         ICadDocumentCommand command; MaterialId? resultId = null; bool created = false;
@@ -98,7 +98,7 @@ public static class CadMaterialAuthoringService
                 appearance?.Validate();
                 if (appearance?.Texture is { } texture && !before.MaterialTextures().Contains(texture))
                     throw new CadValidationException("Copy a complete texture descriptor from this document, or import pixels explicitly.");
-                var material = new CadMaterial(resultId.Value, RequiredString(args, "name", 200), density / 1e9, appearance);
+                var material = new CadMaterial(resultId.Value, RequiredString(args, "name", 200), density / 1e9, appearance) { Engineering = created ? null : before.Materials[resultId.Value].Engineering };
                 command = created ? ResourceCommands.AddMaterial(material) : ResourceCommands.UpdateMaterial(material); break;
             case "delete":
                 resultId = new(RequiredGuid(args, "id")); command = ResourceCommands.DeleteMaterial(resultId.Value); break;
