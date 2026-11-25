@@ -20,6 +20,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public ParameterBook Parameters {get;init;}=ParameterBook.Empty;
     public DatumBook Datums {get;init;}=DatumBook.Empty;
     public MechanismBook Mechanisms {get;init;}=MechanismBook.Empty;
+    public Cadoryx.Db.Cam.CamBook Cam {get;init;}=Cadoryx.Db.Cam.CamBook.Empty;
     public ConfigurationBook Configurations {get;init;}=ConfigurationBook.Empty;
     public ImmutableDictionary<Guid,AssemblyRepetition> AssemblyPatterns {get;init;}=ImmutableDictionary<Guid,AssemblyRepetition>.Empty;
     public ImmutableDictionary<FeatureId,AssociatedSection> AssociatedSections {get;init;}=ImmutableDictionary<FeatureId,AssociatedSection>.Empty;
@@ -70,6 +71,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
         DatumPlanes.ValidateApplied(this);
         AssemblyRepetitions.ValidateApplied(this);
         (Mechanisms??throw new CadValidationException("Missing mechanism book.")).ValidateStructure(Id);
+        (Cam??throw new CadValidationException("Missing machining data.")).Validate(Id);
         (Configurations??throw new CadValidationException("Missing configuration table.")).Validate(Parameters);
         EngineeringReviewValidation.Validate(this);
         if(DrawingSheets.Count>64)throw new CadValidationException("Too many drawing sheets.");

@@ -1,0 +1,186 @@
+using System.Collections.Immutable;
+using Cadoryx.Db;
+using Cadoryx.Db.Cam;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Editor.Cam;
+using Cadoryx.Kernel.Abstractions;
+using Xunit;
+using static Cadoryx.Tests.Cam.CamOffsetTests;
+
+namespace Cadoryx.Tests.Cam;
+
+/// <summary>Moves, depth passes, coverage and the exported program, without a geometry kernel.</summary>
+public sealed class CamPathTests
+{
+    private static readonly DocumentId Doc=DocumentId.New();
+    private static readonly CamHeights Heights=new(20,12,10,-10,10,0);
+    internal static CamTool Mill(double d=10,int number=1)=>new(Guid.NewGuid(),"Mill",number,CamToolKind.EndMill,d,30,180,8000,600,200);
+    internal static CamTool Drill(double d=6,int number=2)=>new(Guid.NewGuid(),"Drill",number,CamToolKind.Drill,d,60,118,2000,150,120);
+    private static CamFaceReference Face(int index=1)=>new(new ExactTopologySelection(Doc,FeatureId.New(),GeometryRevisionId.New(),new(new string('a',64)),new string('b',64),index,HistoryShapeKind.Face,"data-only"));
+    internal static CamOperation Operation(CamOperationKind kind,CamTool tool)=>new(Guid.NewGuid(),"Op",kind,tool.Id,[Face()],new(CamHeightKind.StockTop),new(CamHeightKind.Geometry));
+
+    [Fact]
+    public void ContourLengthAndPassesAreAnalytic()
+    {
+        var tool=Mill();var op=Operation(CamOperationKind.Contour,tool) with{StepDown=4,Entry=CamEntry.Plunge};
+        var loops=CamOffset.Inward([CamOffset.Reversed(Rectangle(0,0,40,30))],tool.Radius);
+        var path=new CamPathBuilder(op,Heights).Contour(loops).Finish().Build();
+        double around=140+Math.Tau*5;
+        // Passes at 6, 2 and 0; plunges 2 (retract to top) + 10.
+        Assert.Equal([6d,2,0],path.Moves.Where(m=>m.Kind==CamMoveKind.Cut).Select(m=>m.To.Z).Distinct());
+        Assert.Equal(3*around,path.Moves.Where(m=>m.Kind==CamMoveKind.Cut).Sum(m=>m.Length),8);
+        Assert.Equal(12,path.Moves.Where(m=>m.Kind==CamMoveKind.Plunge).Sum(m=>m.Length),9);
+        // Rapids: 20 to 12 down, 0 to 12 and 12 to 20 up.
+        Assert.Equal(28,path.RapidLength,9);
+        Assert.Equal(60*(3*around/600+12d/200+28d/5000),path.Seconds(tool,5000),6);
+        // Climb: the part is on the right, so an outside contour runs clockwise; conventional runs the other way.
+        Assert.True(CamGeometry.Area(path.Moves.Where(m=>m.Kind==CamMoveKind.Cut&&m.To.Z==0).Select(m=>m.Plan))<0);
+        var other=new CamPathBuilder(op with{Climb=false},Heights).Contour(loops).Finish().Build();
+        Assert.True(CamGeometry.Area(other.Moves.Where(m=>m.Kind==CamMoveKind.Cut&&m.To.Z==0).Select(m=>m.Plan))>0);
+        CamPathChecks.Rapids(path,10);
+    }
+
+    [Theory][InlineData(3)][InlineData(30)]
+    public void ARampFollowsTheLoopAtItsAngle(double angle)
+    {
+        var tool=Mill();var op=Operation(CamOperationKind.Contour,tool) with{StepDown=5,Entry=CamEntry.Ramp,RampAngleDegrees=angle};
+        var loops=CamOffset.Inward([Slot(30,9)],tool.Radius);double around=60+Math.Tau*4;
+        var path=new CamPathBuilder(op,Heights).Contour(loops).Finish().Build();
+        var ramps=path.Moves.Where(m=>m.Kind==CamMoveKind.Plunge&&!m.IsVertical).ToArray();
+        Assert.All(ramps,m=>Assert.Equal(Math.Tan(angle*Math.PI/180),(m.From.Z-m.To.Z)/m.Plan.Length,9));
+        Assert.Equal(10/Math.Tan(angle*Math.PI/180),ramps.Sum(m=>m.Plan.Length),8);
+        Assert.Equal(2*around,path.Moves.Where(m=>m.Kind==CamMoveKind.Cut).Sum(m=>m.Length),8);
+        Assert.Equal(0,path.Moves.Min(m=>m.To.Z),12);
+        // The ramp and the upper pass lie over the lowest pass: only that one has to be checked.
+        var cut=Assert.Single(CamPathChecks.Cuts(path));Assert.Equal(0,cut.Z,12);Assert.Equal(around,CamOffset.Length(cut.Path),7);
+        Assert.Throws<CadValidationException>(()=>new CamPathBuilder(op with{RampAngleDegrees=.1},Heights).Contour(CamOffset.Inward([Circle(0,0,5.05)],5)));
+    }
+
+    private static CamPath Pocket(ImmutableArray<CamSegment>[] region,CamOperation op,double distance)
+    {
+        var offsets=new List<ImmutableArray<ImmutableArray<CamSegment>>>();
+        for(int k=0;;k++){var o=CamOffset.Inward(region,distance+k*op.StepOver);if(o.IsEmpty)break;offsets.Add(o);}
+        return new CamPathBuilder(op,Heights).Pocket(offsets).Finish().Build();
+    }
+
+    [Theory][InlineData(0,5.0)][InlineData(1,5.0)][InlineData(2,4.0)][InlineData(3,5.0)]
+    public void APocketIsCoveredExceptWhereTheToolCannotReach(int shape,double stepOver)
+    {
+        ImmutableArray<CamSegment>[] region=shape switch
+        {
+            0=>[Rectangle(0,0,57,43)],1=>[Rectangle(0,0,60,50),Circle(33,24,9,false)],
+            2=>[Polygon((0,0),(20,0),(20,16),(40,16),(40,0),(60,0),(60,30),(40,30),(40,24),(20,24),(20,30),(0,30))],
+            _=>[Polygon((0,0),(70,0),(35,60))]
+        };
+        var tool=Mill();var op=Operation(CamOperationKind.Pocket,tool) with{StepOver=stepOver,StepDown=20,Entry=CamEntry.Plunge};
+        var path=Pocket(region,op,tool.Radius);var cuts=path.Moves.Where(m=>m.Kind==CamMoveKind.Cut).Select(m=>m.Plan).ToArray();
+        // Swept discs on a fine grid: inside the region everything within reach is covered, and nothing outside the region is touched.
+        var first=CamOffset.Inward(region,tool.Radius);double covered=0,reachable=0,cell=.1;
+        var all=region.SelectMany(l=>l).Select(CamGeometry.Bounds).ToArray();
+        for(double x=all.Min(b=>b.MinX)-6+cell/2;x<all.Max(b=>b.MaxX)+6;x+=cell)
+            for(double y=all.Min(b=>b.MinY)-6+cell/2;y<all.Max(b=>b.MaxY)+6;y+=cell)
+            {
+                var p=new Point2d(x,y);
+                double swept=cuts.Min(s=>CamGeometry.Project(s,p).Distance);
+                if(swept<=tool.Radius)covered+=cell*cell;
+                if(swept<tool.Radius-1e-9){Assert.True(Inside(region,p),$"outside at {x} {y}");}
+                // Reachable: in the offset region or within the radius of its boundary.
+                if(Inside(first,p)||first.SelectMany(l=>l).Min(s=>CamGeometry.Project(s,p).Distance)<=tool.Radius-1e-9)
+                {reachable+=cell*cell;Assert.True(swept<=tool.Radius+1e-9,$"uncut at {x} {y}: {swept}");}
+            }
+        double left=CamOffset.Area(region)-covered;
+        double exact=CamService.Unreached(region,first,tool.Radius,default)!.Value;
+        Assert.InRange(left,exact-6,exact+6);
+        if(shape==0)Assert.Equal((4-Math.PI)*25,exact,6);
+        // An equilateral-ish corner leaves r²(cot(a/2) - (pi-a)/2).
+        if(shape==3)
+        {
+            double a=Math.Atan2(60,35),c=Math.PI-2*a;double Corner(double angle)=>25*(1/Math.Tan(angle/2)-(Math.PI-angle)/2);
+            Assert.Equal(2*Corner(a)+Corner(c),exact,1e-4);
+        }
+        CamPathChecks.Rapids(path,10);Assert.NotEmpty(CamPathChecks.Cuts(path));
+    }
+    private static bool Inside(IEnumerable<ImmutableArray<CamSegment>> loops,Point2d p)
+    {
+        double turn=0;
+        foreach(var s in loops.SelectMany(l=>l))
+        {
+            int n=s.IsArc?96:1;
+            for(int i=0;i<n;i++)
+            {
+                var a=s.At((double)i/n);var b=s.At((i+1d)/n);
+                turn+=Math.Atan2((a.X-p.X)*(b.Y-p.Y)-(a.Y-p.Y)*(b.X-p.X),(a.X-p.X)*(b.X-p.X)+(a.Y-p.Y)*(b.Y-p.Y));
+            }
+        }
+        return turn>Math.PI;
+    }
+
+    [Fact]
+    public void PecksReturnOnlyIntoTheDrilledColumn()
+    {
+        var tool=Drill();var op=Operation(CamOperationKind.Drill,tool) with{StepDown=4};
+        var path=new CamPathBuilder(op,Heights).Drill([new(new(5,5),0,-1.8),new(new(15,5),0,-1.8)],10).Finish().Build();
+        // Pecks at 6, 2 and -1.8: each starts half a millimetre above the last depth.
+        Assert.Equal([6d,2,-1.8],path.Moves.Where(m=>m.Kind==CamMoveKind.Plunge).Take(3).Select(m=>m.To.Z));
+        Assert.Equal([12d,6.5,2.5],path.Moves.Where(m=>m.Kind==CamMoveKind.Plunge).Take(3).Select(m=>m.From.Z));
+        CamPathChecks.Rapids(path,10);
+        // The same rapid without the drilled column, a sideways rapid in the stock, and a torn path are refused.
+        var down=new CamMove(CamMoveKind.Rapid,new(0,0,12),new(0,0,5));
+        Assert.Throws<CadValidationException>(()=>CamPathChecks.Rapids(new([down]),10));
+        Assert.Throws<CadValidationException>(()=>CamPathChecks.Rapids(new([new(CamMoveKind.Plunge,new(0,0,12),new(0,0,5)),new(CamMoveKind.Rapid,new(0,0,5),new(3,0,12))]),10));
+        Assert.Throws<CadValidationException>(()=>CamPathChecks.Rapids(new([new(CamMoveKind.Cut,new(0,0,5),new(3,0,5)),new(CamMoveKind.Cut,new(4,0,5),new(5,0,5))]),10));
+        CamPathChecks.Rapids(new([new(CamMoveKind.Plunge,new(0,0,12),new(0,0,5)),new(CamMoveKind.Rapid,new(0,0,5),new(0,0,12))]),10);
+    }
+
+    [Fact]
+    public void TheProgramReadsBackAsThePath()
+    {
+        var mill=Mill();var drill=Drill();var region=new[]{Rectangle(-3.33333,0,57.123456,43.7),Circle(20,20,8.1,false)};
+        var pocket=Operation(CamOperationKind.Pocket,mill) with{StepOver=3.7,StepDown=3.3,RampAngleDegrees=4,Name="Tasche (größe) %1"};
+        var contour=Operation(CamOperationKind.Contour,mill) with{StepDown=6,Entry=CamEntry.Plunge};
+        var holes=Operation(CamOperationKind.Drill,drill) with{StepDown=3};
+        var setup=new CamSetup(Guid.NewGuid(),"Setup",BodyId.New(),RigidTransform3d.Identity,new(1,1,1,0),10,2,[pocket,contour,holes]);
+        CamProgramStep[] steps=
+        [
+            new(pocket,mill,Pocket(region,pocket,mill.Radius)),
+            new(contour,mill,new CamPathBuilder(contour,Heights).Contour(CamOffset.Inward([Circle(1.23456789,2,30,false)],mill.Radius)).Finish().Build()),
+            new(holes,drill,new CamPathBuilder(holes,Heights).Drill([new(new(1d/3,2d/3),1,-1)],10).Finish().Build())
+        ];
+        var text=CamGCode.Write("模型",setup,10,steps);
+        Assert.Equal(text,CamGCode.Write("模型",setup,10,steps));Assert.All(text,c=>Assert.True(c is '\r' or '\n' or (>=' ' and <='~')));
+        var read=CamGCodeReader.Read(text);
+        Assert.Equal([1,2],read.ToolChanges);
+        Assert.Contains(read.Comments,c=>c.StartsWith("NOT VERIFIED: MACHINE LIMITS, FIXTURES",StringComparison.Ordinal));Assert.Contains(read.Comments,c=>c.Contains("REAL CONTROL OR MACHINE"));
+        Assert.Contains("G90 G17 G21",text);
+        for(int i=0;i<steps.Length;i++)
+        {
+            var written=steps[i].Path.Moves;int count=0;var position=Round(written[0].From);
+            foreach(var m in written.SelectMany(CamGCode.Pieces))if(Round(m.To)!=position){count++;position=Round(m.To);}
+            int from=read.Starts[i],to=i+1<steps.Length?read.Starts[i+1]:read.Motions.Count,extra=to-from-count;
+            // Two positioning lines stand before an operation; after a tool change they are not motions between known points.
+            Assert.Equal(i==1?2:0,extra);Assert.All(read.Motions.GetRange(from,extra),m=>Assert.Equal(0,m.Code));
+            Assert.InRange(CamGCodeReader.Compare(read.Motions.GetRange(from+extra,count),written,steps[i].Tool.Feed,steps[i].Tool.PlungeFeed),0,1.6e-4);
+        }
+        Assert.Throws<CadValidationException>(()=>CamGCode.Write("x",setup,10,[]));
+        static Vector3d Round(Vector3d p)=>new(Math.Round(p.X,4,MidpointRounding.AwayFromZero),Math.Round(p.Y,4,MidpointRounding.AwayFromZero),Math.Round(p.Z,4,MidpointRounding.AwayFromZero));
+    }
+
+    [Fact]
+    public void DataIsValidated()
+    {
+        var mill=Mill();var drill=Drill();var op=Operation(CamOperationKind.Contour,mill);
+        var setup=new CamSetup(Guid.NewGuid(),"Setup",BodyId.New(),RigidTransform3d.Identity,new(1,1,1,0),10,2,[op]);
+        new CamBook([mill,drill],[setup]).Validate(Doc);
+        void Bad(CamBook book)=>Assert.Throws<CadValidationException>(()=>book.Validate(Doc));
+        Bad(new([mill with{Diameter=double.NaN}],[setup]));Bad(new([mill with{TipAngleDegrees=118}],[setup]));Bad(new([mill,drill with{TipAngleDegrees=20}],[setup]));Bad(new([mill,drill with{Number=1}],[setup]));
+        Bad(new([drill],[setup]));Bad(new([mill],[setup with{Operations=[op with{Kind=CamOperationKind.Drill}]}]));
+        Bad(new([mill],[setup with{SafeHeight=1}]));Bad(new([mill],[setup with{RetractHeight=double.PositiveInfinity}]));Bad(new([mill],[setup with{Stock=new(-1,0,0,0)}]));
+        Bad(new([mill],[setup with{Operations=[op with{StepDown=0}]}]));Bad(new([mill],[setup with{Operations=[op with{RampAngleDegrees=double.NaN}]}]));Bad(new([mill],[setup with{Operations=[op with{Faces=[]}]}]));
+        Bad(new([mill],[setup with{Operations=[op with{ChordTolerance=0}]}]));Bad(new([mill],[setup with{Operations=[op with{Top=new(CamHeightKind.Face)}]}]));Bad(new([mill],[setup with{Operations=[op,op]}]));
+        Bad(new([mill],[setup with{Operations=[op with{Faces=[Face() with{Face=Face().Face with{DocumentId=DocumentId.New()}}]}]}]));
+        Assert.Throws<CadValidationException>(()=>CamPathBuilder.Levels(0,0,1));Assert.Throws<CadValidationException>(()=>CamPathBuilder.Levels(1,double.NaN,1));
+        Assert.Equal([7.5,5,2.5,0],CamPathBuilder.Levels(10,0,2.5).ToArray());Assert.Equal([1d],CamPathBuilder.Levels(2,1,5).ToArray());
+        Assert.Equal(3/Math.Tan(59*Math.PI/180),drill.TipLength,12);
+    }
+}

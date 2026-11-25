@@ -107,6 +107,8 @@ public static class ExtendedModelingCapability
     /// <summary>Capability declared when picked faces are moved, turned or given a radius.</summary>
     public const string FaceMoves="cadoryx.face-moves.1";
     public const string FaceMovesVersion="0.7.21";
+    /// <summary>Written when the document carries machining setups or tools (see CamSectionStorage).</summary>
+    public const string CamVersion="0.7.22";
     /// <summary>Capability declared for sheet metal flanges with their own bend radii (conical bends).</summary>
     public const string FlangeRadii="cadoryx.sheet-metal-flange-radii.1";
     public static bool UsesFlangeRadii(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is SheetMetalRecipe s&&s.Flanges.Any(x=>x.HasRadii));
