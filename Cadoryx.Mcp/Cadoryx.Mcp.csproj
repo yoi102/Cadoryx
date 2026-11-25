@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>Cadoryx.Mcp</AssemblyName>
     <Platforms>AnyCPU;x64</Platforms>
+    <!-- The self-contained installation restores it for win-x64 in locked mode. -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Cadoryx.Agent\Cadoryx.Agent.csproj" />

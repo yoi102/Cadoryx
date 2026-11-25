@@ -14,8 +14,8 @@ M13 建立可重复的 Windows x64 交付链：锁定 WiX 4.0.6、锁定 NuGet �
 
 ```powershell
 $out = "artifacts/installer-$(Get-Date -Format yyyyMMdd-HHmmss)"
-pwsh -NoProfile -File scripts/build-installer.ps1 -Output $out
-pwsh -NoProfile -File scripts/verify-installer.ps1 -Installer (Join-Path $out 'Cadoryx-0.4.12-win-x64.msi')
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Output $out
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer.ps1 -Installer (Join-Path $out 'Cadoryx-<版本>-win-x64.msi')
 ```
 
 `build-installer.ps1` 会建立新证据目录，不覆盖既有结果；检查 `runtime-baseline.json` 的产品版本、锁定 OcctSharp 包与原生 DLL 哈希，并在 `manifest.json` 中记录每个发布文件的长度与 SHA-256，以及 MSI 哈希。`verify-installer.ps1` 在检测到已经安装 Cadoryx 时拒绝运行，防止替换用户现有安装；成功安装后核对全部文件，在安装目录以不含 `dotnet` 的 PATH 运行桌面冒烟，再卸载并检查快捷方式、卸载登记和已有用户数据。

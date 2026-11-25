@@ -18,6 +18,7 @@ if($cadManifest.signingThumbprint){
     if($cadSignature.SignerCertificate.Thumbprint -ne $cadManifest.signingThumbprint){
         throw 'Installer signer differs from the manifest.'
     }
+    if($cadManifest.timestampService -and !$cadSignature.TimeStamperCertificate){throw 'Installer signature has no timestamp.'}
 }
 function GetCadoryxRegistration {
     foreach($key in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
