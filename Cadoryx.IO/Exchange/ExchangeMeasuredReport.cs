@@ -7,17 +7,57 @@ namespace Cadoryx.IO.Exchange;
 public sealed record ExchangeComparison(string Aspect,string Status,string Note,double? MaximumDifference=null);
 public sealed record ExchangeMeasuredFormat(string Format,string Entry,long Bytes,string Sha256,
     ExchangeModelObservation Reopened,ImmutableArray<CadDiagnostic> ExportDiagnostics,ImmutableArray<CadDiagnostic> ImportDiagnostics,
-    ImmutableArray<ExchangeComparison> Comparisons);
+    ImmutableArray<ExchangeComparison> Comparisons)
+{
+    /// <summary>The length unit the file itself declares.</summary>
+    public string? DeclaredUnit {get;init;}
+}
 public sealed record ExchangeMeasuredReport(int SchemaVersion,string DocumentId,string StateId,DateTimeOffset RecordedUtc,
     string Kernel,string Basis,DeliveryOptions Options,ImmutableArray<string> SourceAssetHashes,ExchangeModelObservation Source,ImmutableArray<ExchangeMeasuredFormat> Formats,
     ImmutableArray<string> NotMeasured)
 {
+    /// <summary>3: PMI, body colours and materials, and the declared unit are compared. Older reports keep the rows of their own schema.</summary>
+    public const int CurrentSchema=3;
     public const string LocalBasis="Cadoryx export and Cadoryx/OCCT re-import; no external CAD result is implied";
-    public static ImmutableArray<ExchangeComparison> Compare(ExchangeModelObservation source,ExchangeModelObservation reopened,string format,CadExportOptions options)
-        =>Compare(source,reopened,format,options,true);
-    internal static ImmutableArray<ExchangeComparison> Compare(ExchangeModelObservation source,ExchangeModelObservation reopened,string format,CadExportOptions options,bool occurrenceSemantics)
+    public static ImmutableArray<ExchangeComparison> Compare(ExchangeModelObservation source,ExchangeModelObservation reopened,string format,CadExportOptions options,string? unit=null)
+        =>Compare(source,reopened,format,options,CurrentSchema,unit);
+    /// <summary>The length unit a STEP or IGES file declares; null when the file does not say it plainly.</summary>
+    public static string? DeclaredUnit(string format,string path)=>format is "STEP" or "IGES"?DeclaredUnit(format,File.ReadLines(path)):null;
+    internal static string? DeclaredUnit(string format,IEnumerable<string> lines)
     {
-        var rows=ImmutableArray.CreateBuilder<ExchangeComparison>();
+        if(format=="STEP")
+        {
+            // LENGTH_UNIT in SI_UNIT(.MILLI.,.METRE.) form, or a conversion based unit by name.
+            foreach(var line in lines)
+                if(line.Contains("LENGTH_UNIT()",StringComparison.Ordinal))
+                {
+                    var si=System.Text.RegularExpressions.Regex.Match(line,@"SI_UNIT\s*\(\s*(\.\w+\.|\$)\s*,\s*\.METRE\.\s*\)");
+                    if(si.Success)return si.Groups[1].Value switch{".MILLI."=>"millimetre",".CENTI."=>"centimetre","$"=>"metre",var prefix=>prefix.Trim('.').ToLowerInvariant()+"metre"};
+                    var named=System.Text.RegularExpressions.Regex.Match(line,@"CONVERSION_BASED_UNIT\s*\(\s*'(\w+)'");
+                    if(named.Success)return named.Groups[1].Value.ToLowerInvariant();
+                }
+            return null;
+        }
+        if(format=="IGES")
+        {
+            // Global parameter 15 is the units name, after 14 comma separated fields (Hollerith strings may hold commas).
+            var text=string.Concat(lines.Where(l=>l.Length>=73&&l[72]=='G').Select(l=>l[..72].TrimEnd()));
+            var fields=new List<string>();int at=0;
+            while(at<text.Length&&fields.Count<15)
+            {
+                int digits=at;while(digits<text.Length&&char.IsAsciiDigit(text[digits]))digits++;
+                if(digits>at&&digits<text.Length&&text[digits]=='H'&&int.TryParse(text[at..digits],out int length)&&digits+1+length<=text.Length)
+                {fields.Add(text.Substring(digits+1,length));at=digits+1+length;}
+                else{int end=text.IndexOfAny([',',';'],at);if(end<0)break;fields.Add(text[at..end].Trim());at=end;}
+                if(at<text.Length&&text[at] is ',' or ';')at++;
+            }
+            return fields.Count==15?fields[14] switch{"MM"=>"millimetre","IN" or "INCH"=>"inch","M"=>"metre","CM"=>"centimetre",""=>null,var other=>other}:null;
+        }
+        return null;
+    }
+    internal static ImmutableArray<ExchangeComparison> Compare(ExchangeModelObservation source,ExchangeModelObservation reopened,string format,CadExportOptions options,int schema,string? unit=null)
+    {
+        bool occurrenceSemantics=schema>=2;var rows=ImmutableArray.CreateBuilder<ExchangeComparison>();
         void Count(string name,bool same,string note)=>rows.Add(new(name,same?"Same":"Different",note));
         double delta=new[]{Math.Abs(source.BoundsMm.Min.X-reopened.BoundsMm.Min.X),Math.Abs(source.BoundsMm.Min.Y-reopened.BoundsMm.Min.Y),
             Math.Abs(source.BoundsMm.Min.Z-reopened.BoundsMm.Min.Z),Math.Abs(source.BoundsMm.Max.X-reopened.BoundsMm.Max.X),
@@ -72,10 +112,23 @@ public sealed record ExchangeMeasuredReport(int SchemaVersion,string DocumentId,
         }
         Count("EffectiveColorPalette",source.EffectiveColorPalette.SequenceEqual(reopened.EffectiveColorPalette),
             "Observed effective RGB palette; matching colors do not prove per-face assignment, transparency or full style retention.");
-        rows.Add(new("PMI","NotMeasured","No source PMI inventory or semantic PMI transfer proof is available."));
-        rows.Add(new("IntrinsicUnitDeclaration",format=="STL"?"Absent":"NotMeasured",
-            format=="STL"?"STL has no intrinsic unit declaration; coordinates are explicitly interpreted as millimeters.":
-                "Reader geometry is in millimeters; unit declaration itself is not parsed by this measurement. Independent inch/meter fixtures are separate evidence."));
+        if(schema<3)
+        {
+            rows.Add(new("PMI","NotMeasured","No source PMI inventory or semantic PMI transfer proof is available."));
+            rows.Add(new("IntrinsicUnitDeclaration",format=="STL"?"Absent":"NotMeasured",
+                format=="STL"?"STL has no intrinsic unit declaration; coordinates are explicitly interpreted as millimeters.":
+                    "Reader geometry is in millimeters; unit declaration itself is not parsed by this measurement. Independent inch/meter fixtures are separate evidence."));
+            return rows.ToImmutable();
+        }
+        // Body by body only when the ordered occurrence graph is the same; nothing is paired by guess.
+        void Bodies(string aspect,bool comparable,bool same,string note)=>rows.Add(new(aspect,!comparable||!sameHierarchy?"NotComparable":same?"Same":"Different",note));
+        Bodies("BodyColors",!source.BodyColors.IsEmpty&&!reopened.BodyColors.IsEmpty,source.BodyColors.SequenceEqual(reopened.BodyColors),"Overall or uniform colour of each body instance in order; a body with several face colours compares as one mark, not face by face.");
+        Bodies("BodyMaterials",!source.BodyMaterials.IsEmpty&&!reopened.BodyMaterials.IsEmpty,source.BodyMaterials.SequenceEqual(reopened.BodyMaterials),"Material name, density and engineering text of each body instance in order.");
+        rows.Add(source.Pmi.IsEmpty&&reopened.Pmi.IsEmpty?new("PMI","Absent","Neither side has semantic PMI."):
+            new("PMI",source.Pmi.SequenceEqual(reopened.Pmi)?"Same":"Different",$"Sorted inventory of semantic dimensions, tolerances and datums: {source.Pmi.Length} authored, {reopened.Pmi.Length} reopened"+
+                (source.Pmi.SequenceEqual(reopened.Pmi)?".":"; missing: "+string.Join("; ",source.Pmi.Except(reopened.Pmi).Take(20))+"; extra: "+string.Join("; ",reopened.Pmi.Except(source.Pmi).Take(20)))));
+        rows.Add(new("IntrinsicUnitDeclaration",format=="STL"?"Absent":unit is null?"NotMeasured":"Declared",format=="STL"?"STL has no intrinsic unit declaration; coordinates are explicitly interpreted as millimeters.":
+            unit is null?"The unit declaration was not read.":"The file declares its length unit: "+unit));
         return rows.ToImmutable();
     }
 }

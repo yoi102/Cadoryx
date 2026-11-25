@@ -73,7 +73,7 @@ public sealed class ExchangeMeasurementTests(Xunit.Abstractions.ITestOutputHelpe
             {
                 Assert.Equal("WithinTolerance",result.Comparisons.Single(c=>c.Aspect=="WorldBoundsMm").Status);
                 Assert.Equal("WithinTolerance",result.Comparisons.Single(c=>c.Aspect=="SurfaceAreaMm2").Status);
-                Assert.Equal("NotMeasured",result.Comparisons.Single(c=>c.Aspect=="PMI").Status);
+                Assert.Equal("Absent",result.Comparisons.Single(c=>c.Aspect=="PMI").Status);
             }
             Assert.Equal(ExchangeMeasuredReport.LocalBasis,report.Basis);Assert.Contains("External CAD reader/writer results",report.NotMeasured);
             Assert.Empty(Directory.GetDirectories(files.Root,".cadoryx-exchange-*"));

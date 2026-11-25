@@ -45,11 +45,11 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
                     var observed=await observer.ObserveExchangeAsync(reopened.Snapshot,assets,false,token);string after=await Hash(file,token);
                     if(before!=after)throw new IOException("The measured exchange file changed during re-import.");
                     measured.Add(new(format,entry,new FileInfo(file).Length,after,observed,exported.Diagnostics,reopened.Diagnostics,
-                        ExchangeMeasuredReport.Compare(source,observed,format,exportOptions)));
+                        ExchangeMeasuredReport.Compare(source,observed,format,exportOptions,ExchangeMeasuredReport.DeclaredUnit(format,file))){DeclaredUnit=ExchangeMeasuredReport.DeclaredUnit(format,file)});
                 }
-                var report=new ExchangeMeasuredReport(2,snapshot.Id.ToString(),snapshot.StateId.ToString(),DateTimeOffset.UtcNow,
+                var report=new ExchangeMeasuredReport(ExchangeMeasuredReport.CurrentSchema,snapshot.Id.ToString(),snapshot.StateId.ToString(),DateTimeOffset.UtcNow,
                     kernel.Version,ExchangeMeasuredReport.LocalBasis,options,[..snapshot.ReferencedAssets().Select(a=>a.Sha256).Distinct().Order()],source,measured.ToImmutable(),
-                    ["External CAD reader/writer results","Per-face color assignment, transparency and full style semantics","Source PMI inventory and semantic PMI preservation",
+                    ["External CAD reader/writer results","Per-face color assignment, transparency and full style semantics","PMI presentation (placement and text) and PMI in other readers",
                      "Complete geometric equivalence or maximum mesh approximation error","Feature history, sketch constraints, drawing sheets and assembly mate transfer"]);
                 await File.WriteAllTextAsync(Path.Combine(work,"report.json"),JsonSerializer.Serialize(report,Json),token);
                 Stage("Archive and verify");string archive=Path.Combine(work,"output.zip");
@@ -85,7 +85,7 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
             report=await JsonSerializer.DeserializeAsync<ExchangeMeasuredReport>(input,Json,token)??throw new InvalidDataException("Empty measurement report.");
         }
         catch(JsonException ex){throw new InvalidDataException("Invalid measurement report JSON.",ex);}
-        if(report.SchemaVersion is not (1 or 2)||report.Basis!=ExchangeMeasuredReport.LocalBasis||string.IsNullOrWhiteSpace(report.Kernel)||report.Options is null||
+        if(report.SchemaVersion is <1 or >ExchangeMeasuredReport.CurrentSchema||report.Basis!=ExchangeMeasuredReport.LocalBasis||string.IsNullOrWhiteSpace(report.Kernel)||report.Options is null||
             !Guid.TryParse(report.DocumentId,out var document)||document==Guid.Empty||!Guid.TryParse(report.StateId,out var state)||state==Guid.Empty||
             report.Formats.IsDefaultOrEmpty||report.Formats.Any(m=>m is null)||
             report.SourceAssetHashes.IsDefaultOrEmpty||report.SourceAssetHashes.Any(h=>!IsHash(h))||
@@ -104,15 +104,21 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
                 measured.ExportDiagnostics.IsDefault||measured.ImportDiagnostics.IsDefault||measured.ExportDiagnostics.Any(d=>d is null)||measured.ImportDiagnostics.Any(d=>d is null)||
                 measured.Comparisons.IsDefaultOrEmpty||measured.Comparisons.Any(c=>c is null)||
                 !measured.Comparisons.SequenceEqual(ExchangeMeasuredReport.Compare(report.Source,measured.Reopened,measured.Format,
-                    new(report.Options.LinearDeflectionMm,report.Options.AngularDeflectionRad,VisibleOnly:report.Options.VisibleOnly),report.SchemaVersion>=2)))
+                    new(report.Options.LinearDeflectionMm,report.Options.AngularDeflectionRad,VisibleOnly:report.Options.VisibleOnly),report.SchemaVersion,measured.DeclaredUnit)))
                 throw new InvalidDataException("Invalid measured comparisons or entry.");
             var payload=zip.GetEntry(measured.Entry)??throw new InvalidDataException("Missing measured exchange file.");
             if(payload.Length!=measured.Bytes)throw new InvalidDataException("Measured exchange size mismatch.");
             await using var input=payload.Open();if(Convert.ToHexStringLower(await SHA256.HashDataAsync(input,token))!=measured.Sha256)
                 throw new InvalidDataException("Measured exchange hash mismatch.");
+            if(report.SchemaVersion>=3&&measured.Format!="STL")
+            {
+                await using var text=payload.Open();using var reader=new StreamReader(text);
+                if(ExchangeMeasuredReport.DeclaredUnit(measured.Format,Lines(reader))!=measured.DeclaredUnit)throw new InvalidDataException("The declared unit differs from the measured file.");
+            }
         }
         return report;
     }
+    private static IEnumerable<string> Lines(StreamReader reader){while(reader.ReadLine() is {} line)yield return line;}
     private static bool IsHash(string? value)=>value is {Length:64}&&value.All(c=>c is >= '0' and <= '9' or >= 'a' and <= 'f');
     private static void ValidateObservation(ExchangeModelObservation? value)
     {
@@ -123,6 +129,8 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
             !CanonicalPalette(value.OverallColorPalette)||!CanonicalPalette(value.SourceStyleColorPalette)||!CanonicalPalette(value.EffectiveColorPalette))
             throw new InvalidDataException("Invalid exchange observation counts.");
         value.BoundsMm.Validate();CadGuard.Finite(value.SurfaceAreaMm2,value.KnownSolidVolumeMm3);
+        if(value.BodyColors.IsDefault||value.BodyMaterials.IsDefault||value.Pmi.IsDefault||value.BodyColors.Length>256||value.BodyMaterials.Length>256||value.Pmi.Length>100000||
+            value.BodyMaterials.Any(m=>m is null)||value.Pmi.Any(m=>m is null))throw new InvalidDataException("Invalid exchange body or PMI observations.");
         if(value.SurfaceAreaMm2<0||value.KnownSolidVolumeMm3<0)throw new InvalidDataException("Invalid exchange mass properties.");
         var groups=new Dictionary<int,ExchangeOccurrenceObservation>();var reuse=new Dictionary<int,int>();
         long bodies=0;

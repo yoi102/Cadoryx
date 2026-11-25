@@ -35,7 +35,7 @@ public interface IGeometryKernel
     Task ExportAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,CancellationToken cancellationToken=default);
     Task<CadExportReport> ExportAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,CadExportOptions options,CancellationToken cancellationToken=default);
 }
-public sealed record CadExportOptions(double LinearDeflectionMm=0.1,double AngularDeflectionRad=0.5,bool BinaryStl=true,bool VisibleOnly=true)
+public sealed record CadExportOptions(double LinearDeflectionMm=0.1,double AngularDeflectionRad=0.5,bool BinaryStl=true,bool VisibleOnly=true,bool IncludePmi=true)
 {
     public void Validate(){CadGuard.Positive(LinearDeflectionMm,AngularDeflectionRad);if(AngularDeflectionRad>Math.PI)throw new CadValidationException("Mesh angle must not exceed PI.");}
 }

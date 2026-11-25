@@ -333,6 +333,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 roots.Add(new(ComponentSlotId.New(),id,definitions[id].Name,OcctGeometryBridge.FromNative(transform)));
             }
             if(roots.Count==0)throw new CadValidationException("The exchange file contains no transferable model.");
+            var pmi=native.GetPmi();
             definitions[doc.RootAssemblyId]=new AssemblyDefinition(doc.RootAssemblyId,doc.Name,roots.ToImmutable());
             doc=doc with {Definitions=definitions.ToImmutable(),Bodies=bodies.ToImmutable(),Features=features.ToImmutable(),Materials=materials.ToImmutable()};
             double transferMs=clock.Elapsed.TotalMilliseconds;clock.Restart();
@@ -346,7 +347,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     validateAndLeaseMs,utc=DateTimeOffset.UtcNow})+Environment.NewLine);}
                 catch(IOException){}catch(UnauthorizedAccessException){}
             var loaded=new LoadedDocument(doc,leases,[new("IMPORT.UNITS","OCCT exchange uses its transferred millimeter geometry; no second unit scale is applied."),
-                new("IMPORT.METADATA","XDE source context is embedded for supported display styles. CAD business projection currently includes definitions, placements, names and overall colors.")]);
+                new("IMPORT.METADATA","XDE source context is embedded for supported display styles. CAD business projection currently includes definitions, placements, names and overall colors."),..pmi.IsEmpty?[]:new[]{new CadDiagnostic("IMPORT.PMI",$"The file carries {pmi.Length} semantic PMI items; they stay with the imported model and are listed here, but are not placed on drawing sheets: "+string.Join("; ",pmi.Take(50)))}]);
             leases.Clear();return loaded;
         }
         finally{foreach(var result in results)result?.Dispose();foreach(var lease in leases)lease?.Dispose();}
@@ -376,10 +377,11 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         using var native=XdeDocument.Create();using var sourceContexts=new ExportStyleContexts(assets);
         using var unstyled=XdeDocument.Create();using var unstyledTransaction=unstyled.BeginTransaction("Inspect body root locations");
         var labels=new Dictionary<DefinitionId,XdeLabel>();var expressionConversions=ImmutableArray.CreateBuilder<CadDiagnostic>();
-        bool stepFile=extension is ".step" or ".stp";
+        bool stepFile=extension is ".step" or ".stp";var bodyLabels=new Dictionary<BodyId,XdeLabel>();
+        var pmiPlan=stepFile&&options.IncludePmi?ExchangePmi.Collect(snapshot):new([],[]);var pmiSkipped=ImmutableArray.CreateBuilder<string>();pmiSkipped.AddRange(pmiPlan.Skipped);ImmutableArray<XdePmi> pmiWritten=[];
         XdeLabel BodyLabel(CadBody body,string name)
         {
-            var label=UnmarkedBodyLabel(body,name);
+            var label=UnmarkedBodyLabel(body,name);bodyLabels[body.Id]=label;
             // STEP carries a name, a density and a text; the engineering values go into the text. XDE densities are g/cm3.
             if(stepFile&&body.MaterialId is {} id&&snapshot.Materials.TryGetValue(id,out var material))
                 label.Material=new(material.Name,material.Engineering?.ToDescription()??"",material.DensityKgPerMm3*1e6,"density measure","POSITIVE_RATIO_MEASURE");
@@ -458,19 +460,33 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         }
         using(var transaction=native.BeginTransaction("Export Cadoryx assembly"))
         {
-            Define(snapshot.RootAssemblyId);transaction.Commit();
+            Define(snapshot.RootAssemblyId);
+            if(!pmiPlan.Items.IsEmpty)pmiWritten=ExchangePmi.Write(native,snapshot,assets,pmiPlan,bodyLabels,pmiSkipped);
+            transaction.Commit();
         }
         unstyledTransaction.Commit();
         string fullPath=Path.GetFullPath(path);string? directory=Path.GetDirectoryName(fullPath);Directory.CreateDirectory(directory!);
         string temp=Path.Combine(directory!,"."+Guid.NewGuid().ToString("N")+Path.GetExtension(path));
         try
         {
-            if(Path.GetExtension(path).ToLowerInvariant() is ".igs" or ".iges")native.WriteIges(temp);else native.WriteStep(temp);
+            if(Path.GetExtension(path).ToLowerInvariant() is ".igs" or ".iges")native.WriteIges(temp);
+            // Semantic PMI needs AP242; without any the usual AP214 is kept.
+            else if(pmiWritten.IsEmpty)native.WriteStep(temp);else 
+            {
+                native.WriteStep(temp,new XdeStepWriteOptions(Schema:XdeStepSchema.Ap242));
+                // What another reader would see must be what the drawings say.
+                using var reread=XdeDocument.ReadStep(temp);var read=reread.GetPmi().Select(p=>p.ToString()).ToArray();var meant=pmiWritten.Select(p=>p.ToString()).Order(StringComparer.Ordinal).ToArray();
+                if(!read.Order(StringComparer.Ordinal).SequenceEqual(meant))
+                    throw new CadValidationException("The STEP file does not read back with the PMI of the drawings (missing: "+string.Join("; ",meant.Except(read).Take(10))+"; extra: "+string.Join("; ",read.Except(meant).Take(10))+"). Export without PMI.");
+            }
             cancellationToken.ThrowIfCancellationRequested();File.Move(temp,fullPath,true);
         }
         finally{if(File.Exists(temp))File.Delete(temp);}
         var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();
         diagnostics.AddRange(expressionConversions);
+        if(!pmiWritten.IsEmpty||pmiSkipped.Count>0)
+            diagnostics.Add(new("EXPORT.PMI",$"AP242 semantic PMI written: {pmiWritten.Length} (dimensions {pmiWritten.Count(p=>p.Kind is not (XdePmiKind.Datum or XdePmiKind.GeometricTolerance))}, tolerances {pmiWritten.Count(p=>p.Kind==XdePmiKind.GeometricTolerance)}, datums {pmiWritten.Count(p=>p.Kind==XdePmiKind.Datum)})."+
+                (pmiSkipped.Count==0?"":" Not written: "+string.Join("; ",pmiSkipped.Take(50))+(pmiSkipped.Count>50?$"; and {pmiSkipped.Count-50} more":""))));
         diagnostics.Add(new("EXPORT.METADATA","Exports definitions, placements, names, overall colors and preserved source subshape colors through exact transformation history. Cadoryx feature history and unsupported source PMI are not transferred."));
         diagnostics.Add(new("EXPORT.PRESENTATION_LIMITS","Source layers, per-face visibility and physical/PBR materials require separate receiver verification. Preserved surface colors do not prove those attributes survived exchange."));
         if(HasThreadIntent(snapshot))diagnostics.Add(ThreadExchangeLoss());

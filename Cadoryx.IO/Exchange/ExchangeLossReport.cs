@@ -14,8 +14,8 @@ public sealed record ExchangeLossReport(int SchemaVersion,string DocumentId,stri
     {
         var rows=new List<ExchangeLossRow>();
         if(options.IncludeStep)rows.Add(new("STEP",
-            ["Generated BRep geometry", "Assembly definitions and placements", "Names", "Overall colors"],
-            ["Cadoryx feature history", "Sketch constraints", "Drawing sheets", "Assembly mates"],
+            ["Generated BRep geometry", "Assembly definitions and placements", "Names", "Overall colors", "Material name and density; engineering properties as text", "Dimensions, tolerances and datums of drawings that belong to one body, as AP242 semantic PMI"],
+            ["Cadoryx feature history", "Sketch constraints", "Drawing sheets", "Assembly mates", "Ordinates, hole callout text, joined fits and annotations between bodies as PMI"],
             ["Supported source subshape colors use exact transformation history; unsupported styles and source PMI are not transferred",
              "Source layers, per-face visibility and physical/PBR materials require separate receiver verification; surface-color success does not prove these attributes survived"]));
         if(options.IncludeIges)rows.Add(new("IGES",

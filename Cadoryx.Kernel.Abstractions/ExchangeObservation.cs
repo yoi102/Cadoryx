@@ -11,7 +11,15 @@ public sealed record ExchangeOccurrenceObservation(int Order,int Depth,string Na
 public sealed record ExchangeModelObservation(int BodyInstances,int PartDefinitions,ImmutableArray<int> PartReuseCounts,
     Bounds3d BoundsMm,double SurfaceAreaMm2,double KnownSolidVolumeMm3,int SolidBodies,int OtherBodies,
     int TopologyFaces,int TopologyEdges,ImmutableArray<uint> OverallColorPalette,ImmutableArray<uint> SourceStyleColorPalette,ImmutableArray<uint> EffectiveColorPalette,
-    ImmutableArray<ExchangeOccurrenceObservation> Occurrences);
+    ImmutableArray<ExchangeOccurrenceObservation> Occurrences)
+{
+    /// <summary>The overall or uniform colour of each body instance in occurrence order.</summary>
+    public ImmutableArray<uint> BodyColors {get;init;}=[];
+    /// <summary>Name and density (kg/m3) of the material of each body instance in occurrence order; empty text for none.</summary>
+    public ImmutableArray<string> BodyMaterials {get;init;}=[];
+    /// <summary>Semantic dimensions, tolerances and datums, sorted.</summary>
+    public ImmutableArray<string> Pmi {get;init;}=[];
+}
 public interface IExchangeObservationService
 {
     Task<ExchangeModelObservation> ObserveExchangeAsync(DocumentSnapshot snapshot,IAssetStore assets,

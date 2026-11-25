@@ -45,6 +45,7 @@ public sealed partial class OcctGeometryKernel:IExchangeObservationService
         var groups=new Dictionary<DefinitionId,int>();var reuse=new Dictionary<DefinitionId,int>();
         var graph=ImmutableArray.CreateBuilder<ExchangeOccurrenceObservation>();
         var colors=new HashSet<uint>();var styles=new HashSet<uint>();var effective=new HashSet<uint>();using var contexts=new ExportStyleContexts(assets);
+        var bodyColors=ImmutableArray.CreateBuilder<uint>();var bodyMaterials=ImmutableArray.CreateBuilder<string>();var pmiSources=new HashSet<AssetId>();var pmi=new List<string>();
         double area=0,volume=0;int count=0,solidBodies=0,otherBodies=0,facesCount=0,edgesCount=0;
         Vector3d? minimum=null,maximum=null;
         foreach(var occurrence in occurrences)
@@ -74,18 +75,27 @@ public sealed partial class OcctGeometryKernel:IExchangeObservationService
                 else otherBodies++;
                 var appearance=occurrence.AppearanceOverride??body.Appearance;
                 uint fallback=appearance.ByLayer?snapshot.Layers[body.LayerId].Argb:appearance.Argb;colors.Add(fallback);bool hasStyle=false;
+                if(body.Geometry.Source is {} imported&&pmiSources.Add(imported.ContextAssetId))pmi.AddRange(contexts.Get(imported).GetPmi().Select(p=>p.ToString()));
+                bodyMaterials.Add(body.MaterialId is {} materialId&&snapshot.Materials.TryGetValue(materialId,out var material)?FormattableString.Invariant($"{material.Name} {Math.Round(material.DensityKgPerMm3*1e9,6)} {material.Engineering?.ToDescription()}"):"");
+                uint? uniform=null;bool several=false;
                 if(occurrence.AppearanceOverride is null&&appearance.PreserveSourceStyles&&!appearance.ByLayer&&body.Geometry.Source is {} source)
                 {
                     var presentation=contexts.Get(source).GetLabel(source.DefinitionEntry).GetPresentationStyles();
-                    try{foreach(var style in presentation)if(style.EffectiveColor is {} color){uint value=OcctGeometryBridge.ToArgb(color);styles.Add(value);effective.Add(value);hasStyle=true;}}
+                    try{foreach(var style in presentation)if(style.EffectiveColor is {} color){uint value=OcctGeometryBridge.ToArgb(color);styles.Add(value);effective.Add(value);hasStyle=true;several|=uniform is {} one&&one!=value;uniform=value;}}
                     finally{foreach(var style in presentation)style.Dispose();}
                 }
                 if(!hasStyle)effective.Add(fallback);
+                // A body with several face colours has none of its own to compare.
+                bodyColors.Add(several?0:uniform??fallback);
             }
         }
         if(count==0)throw new CadValidationException("There is no geometry to measure.");
         CadGuard.Finite(area,volume);var bounds=new Bounds3d(minimum!.Value,maximum!.Value);bounds.Validate();token.ThrowIfCancellationRequested();
         return new(count,reuse.Count,[..reuse.Values.Order()],bounds,area,volume,solidBodies,otherBodies,
-            facesCount,edgesCount,[..colors.Order()],[..styles.Order()],[..effective.Order()],graph.ToImmutable());
+            facesCount,edgesCount,[..colors.Order()],[..styles.Order()],[..effective.Order()],graph.ToImmutable())
+        {
+            BodyColors=bodyColors.ToImmutable(),BodyMaterials=bodyMaterials.ToImmutable(),
+            Pmi=[..pmi.Concat(ExchangePmi.Collect(snapshot).Items.Select(i=>i.Pmi.ToString())).Order(StringComparer.Ordinal)]
+        };
     }
 }
