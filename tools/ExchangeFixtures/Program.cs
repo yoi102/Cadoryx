@@ -1,5 +1,6 @@
 using Cadoryx.NativeFixtures;
-using OcctSharp;
+using Cadoryx.NativeOcct;
+using Cadoryx.NativeOcct.Xde;
 using System.Text.RegularExpressions;
 
 // Maintenance-only source fixture generator, independent of the Cadoryx adapters.

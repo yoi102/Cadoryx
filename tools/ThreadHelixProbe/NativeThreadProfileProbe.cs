@@ -4,7 +4,9 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class NativeThreadProfileProbe
 {
@@ -63,13 +65,11 @@ internal static class NativeThreadProfileProbe
             canceled.Cancel();try{using var tool=NativeMetricThreadTool.Build(6,5,1,1,5,out _,canceled.Token);throw new Exception("Canceled thread accepted.");}
             catch(OperationCanceledException){negatives.Add(new{label="canceled",error="Canceled before native authoring"});}
         }
-        string nativeDir=Path.Combine(AppContext.BaseDirectory,"occt");var names=Directory.GetFiles(nativeDir,"*.dll").Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>names.Contains(m.ModuleName)).ToArray();
-        if(modules.Any(m=>!string.Equals(Path.GetDirectoryName(m.FileName),nativeDir,StringComparison.OrdinalIgnoreCase))||Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Length!=0)
-            throw new InvalidOperationException("Independent consumer loaded foreign payload.");
+        var modules=Cadoryx.Probes.ProbePayload.Native();
+        Cadoryx.Probes.ProbePayload.RequireNoApplication();
         File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures.Count==0,total=rows.Count+failures.Count,
             profile=NativeMetricThreadTool.Profile,runtime=NativeRuntime.Info,results=rows,failures,negatives,
-            nativeModules=modules.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))})},new JsonSerializerOptions{WriteIndented=true}));
+            nativeModules=modules},new JsonSerializerOptions{WriteIndented=true}));
         if(failures.Count!=0)Environment.ExitCode=1;
     }
 }

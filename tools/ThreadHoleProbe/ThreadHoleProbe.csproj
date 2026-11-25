@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><PlatformTarget>x64</PlatformTarget><RuntimeIdentifier>win-x64</RuntimeIdentifier></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <Import Project="../ProbeNative.props" />
   <ItemGroup>
     <Compile Include="../../Cadoryx.Kernel.Occt/NativeHoleInspector.cs" Link="NativeHoleInspector.cs" />
+    <Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" />
   </ItemGroup>
-  <ItemGroup><Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
-  <ItemGroup><ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

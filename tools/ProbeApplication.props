@@ -1,0 +1,25 @@
+<Project>
+  <!-- A probe over the application: the current projects, or with -p:FrozenCadoryx=<absolute directory> the assemblies of a frozen build there. -->
+  <Import Project="$(MSBuildThisFileDirectory)ProbeNative.props" />
+  <Target Name="RequireFrozenApplication" BeforeTargets="ResolveReferences" Condition="'$(FrozenCadoryx)'!='' And !Exists('$(FrozenCadoryx)/Cadoryx.Kernel.Occt.dll')"><Error Text="FrozenCadoryx has no Cadoryx.Kernel.Occt.dll: $(FrozenCadoryx)" /></Target>
+  <ItemGroup Condition="'$(FrozenCadoryx)'==''">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Cadoryx.IO/Cadoryx.IO.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Cadoryx.Editor/Cadoryx.Editor.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Cadoryx.Sketching/Cadoryx.Sketching.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Cadoryx.Kernel.Occt/Cadoryx.Kernel.Occt.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(FrozenCadoryx)'!=''">
+    <Reference Include="Cadoryx.Db"><HintPath>$(FrozenCadoryx)/Cadoryx.Db.dll</HintPath></Reference>
+    <Reference Include="Cadoryx.Commands"><HintPath>$(FrozenCadoryx)/Cadoryx.Commands.dll</HintPath></Reference>
+    <Reference Include="Cadoryx.Editor"><HintPath>$(FrozenCadoryx)/Cadoryx.Editor.dll</HintPath></Reference>
+    <Reference Include="Cadoryx.Kernel.Abstractions"><HintPath>$(FrozenCadoryx)/Cadoryx.Kernel.Abstractions.dll</HintPath></Reference>
+    <Reference Include="Cadoryx.Kernel.Occt"><HintPath>$(FrozenCadoryx)/Cadoryx.Kernel.Occt.dll</HintPath></Reference>
+    <Reference Include="Cadoryx.IO"><HintPath>$(FrozenCadoryx)/Cadoryx.IO.dll</HintPath></Reference>
+    <Reference Include="Cadoryx.Sketching"><HintPath>$(FrozenCadoryx)/Cadoryx.Sketching.dll</HintPath></Reference>
+    <Reference Include="Cadoryx.Lang"><HintPath>$(FrozenCadoryx)/Cadoryx.Lang.dll</HintPath></Reference>
+    <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+    <PackageReference Include="MessagePack" Version="3.1.9" />
+    <PackageReference Include="PDFsharp" Version="6.2.4" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
+  </ItemGroup>
+</Project>

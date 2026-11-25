@@ -4,5 +4,6 @@
     <ProjectReference Include="../../Cadoryx.Sketching/Cadoryx.Sketching.csproj" />
     <ProjectReference Include="../../Cadoryx.IO/Cadoryx.IO.csproj" />
     <None Include="../../licenses/MathNet.Numerics/LICENSE.md" Link="licenses/MathNet.Numerics/LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../ProbePayload.cs" Link="ProbePayload.cs" />
   </ItemGroup>
 </Project>

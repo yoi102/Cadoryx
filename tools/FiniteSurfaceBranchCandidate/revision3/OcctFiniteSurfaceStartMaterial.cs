@@ -1,7 +1,8 @@
+using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Occt;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
-using OcctSharp;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -39,7 +40,7 @@ public sealed partial class OcctGeometryKernel
                 pieces.Add(face.Extrude(direction));
                 foreach(var island in material.Islands)pieces.Add(Build(island.Profile));
                 token.ThrowIfCancellationRequested();
-                var result=pieces.Count==1?pieces[0].Clone():ShapeFactory.CreateCompound(pieces);
+                var result=pieces.Count==1?pieces[0].Clone():CandidateShapes.CreateCompound(pieces);
                 try{RequireClear(result,token);return result;}
                 catch{result.Dispose();throw;}
             }

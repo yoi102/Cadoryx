@@ -1,8 +1,9 @@
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
-using OcctSharp.XdeMetadataWorkspaces;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 // Report geometry in native coordinates without assigning cross-file label or
 // face identities. A perfect material matching is not an assembly mapping.
@@ -127,10 +128,8 @@ internal static class MaterialComparison
 
     private static double? Unit(XdeDocument document)
     {
-        using var metadata = XdeMetadataContext.Bind(document.Projections);
-        var unit = metadata.ReadLengthUnit();
-        if (!unit.HasDeclaredLengthUnit) return null;
-        if (unit.MetersPerUnit is not double scale || !double.IsFinite(scale) || scale <= 0)
+        if (DocumentLengthUnit.Read(document) is not double scale) return null;
+        if (!double.IsFinite(scale) || scale <= 0)
             throw new InvalidDataException("Invalid declared document unit");
         return scale;
     }

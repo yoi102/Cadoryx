@@ -1,9 +1,10 @@
+using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.NativeOcct;
 using System.Text.Json;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Topology;
 
 if(args.Length!=1)throw new ArgumentException("Pass a real STEP or IGES file path.");
 var file=Path.GetFullPath(args[0]);

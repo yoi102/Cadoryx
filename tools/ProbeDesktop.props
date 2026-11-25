@@ -1,0 +1,15 @@
+<Project>
+  <!-- A host over the desktop application: the current Cadoryx.wpf project, or with -p:CandidatePayload=<directory> a frozen WPF build output.
+       Referencing the project also copies Cadoryx.wpf.exe, its deps.json and runtimeconfig.json (the worker the application starts). -->
+  <ItemGroup Condition="'$(CandidatePayload)'==''">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Cadoryx.wpf/Cadoryx.wpf.csproj" Private="$(CopyCandidatePayload)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CandidatePayload)'!=''">
+    <Reference Include="$(CandidatePayload)/*.dll"><Private>$(CopyCandidatePayload)</Private></Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(CandidatePayload)'!='' And '$(CopyCandidatePayload)'=='true'">
+    <Content Include="$(CandidatePayload)/Cadoryx.wpf.exe;$(CandidatePayload)/Cadoryx.wpf.deps.json;$(CandidatePayload)/Cadoryx.wpf.runtimeconfig.json"><Link>%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="$(CandidatePayload)/occt/**/*.*"><Link>occt/%(RecursiveDir)%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="$(CandidatePayload)/**/*.resources.dll"><Link>%(RecursiveDir)%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  </ItemGroup>
+</Project>

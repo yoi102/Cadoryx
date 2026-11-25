@@ -2,7 +2,8 @@ using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
 
 if(args.Length!=1)throw new ArgumentException("Usage: EndpointCurvatureProbe output.json");
 var results=new List<object>();
@@ -59,11 +60,6 @@ using(var edge=SketchModeling.CreateEdge(SketchCurve2d.Bezier([new(0,0),new(2,1)
     {try{edge.EvaluateEdgeDerivatives(parameter);}catch(ArgumentException){rejected++;}}
     if(rejected!=3)throw new InvalidOperationException("Native derivative range guard failed.");results.Add(new{kind="range-guards",rejected});
 }
-string nativeDirectory=Path.Combine(AppContext.BaseDirectory,"occt");
-var names=Directory.GetFiles(nativeDirectory,"*.dll").Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>names.Contains(m.ModuleName)).ToArray();
-if(native.Any(m=>!string.Equals(Path.GetDirectoryName(m.FileName),nativeDirectory,StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Foreign native payload loaded.");
-if(!native.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Native bridge not loaded.");
-var modules=native.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
-File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{passed=true,total=results.Count,runtime=NativeRuntime.Info,nativeModules=modules,results},new JsonSerializerOptions{WriteIndented=true}));
+var native=Cadoryx.Probes.ProbePayload.Native();
+File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{passed=true,total=results.Count,runtime=NativeRuntime.Info,nativeModules=native,results},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Independent endpoint derivative consumer PASS: {results.Count} scenarios.");

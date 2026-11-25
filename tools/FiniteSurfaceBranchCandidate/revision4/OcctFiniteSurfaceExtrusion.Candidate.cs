@@ -1,8 +1,14 @@
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Occt;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -81,7 +87,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             {
                 var starts=shortFaces.Where(f=>FiniteSurfaceIsProfilePlane(f,recipe.Placement,0)).ToArray();
                 if(starts.Length==0)throw new CadValidationException("No complete exact starting profile was found.");
-                using var profile=starts.Length==1?starts[0].Clone():ShapeFactory.CreateCompound(starts);
+                using var profile=starts.Length==1?starts[0].Clone():CandidateShapes.CreateCompound(starts);
                 double area=FiniteSurfaceArea(profile);
                 if(Math.Abs(area-FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume))>Math.Max(1e-7,area*1e-9))
                     throw new CadValidationException($"Starting material faces do not account for the complete exact unit prism, including every hole and island: area={area:R}, volume={FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume):R}, starts={starts.Length}.");

@@ -1,3 +1,5 @@
+using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions.Assets;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -23,7 +25,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf;
 using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
-using OcctSharp;
+using Cadoryx.NativeOcct;
 
 // Private acceptance fixture: actual production MainWindow, status binding,
 // native viewer loss, host Error messages and existing recovery code.
@@ -139,7 +141,7 @@ public static class StartupHook
                 try
                 {
                     if (route == "cleanup-callback-fails") host.Destroying += (_, _) => throw new InvalidOperationException("Owned main shell retirement callback failure");
-                    var owner = (OcctViewer)Field(viewport, "viewer")!;
+                    var owner = (NativeViewer)Field(viewport, "viewer")!;
                     if (loss == "native-owner-disposed") owner.Dispose();else owner.InvalidateGpuResources();
                     Require(viewport.TryObserveRecoverableGraphicsFault(out var observed), "Actual native loss must be observed before paint.");
                     Require(loss == "native-owner-disposed" ? observed.OwnerDisposed : (observed.NativeHealth & ViewerRenderingHealth.PresentationDataLost) != 0, "Unexpected native loss evidence.");

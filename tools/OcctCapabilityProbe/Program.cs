@@ -1,3 +1,4 @@
+using Cadoryx.Rendering.Occt;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
@@ -5,7 +6,13 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Exchange;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 if(args.Length>0&&args[0]=="--multicopy-history-capability")
 {
@@ -267,7 +274,7 @@ Probe("styled-mirror-step-roundtrip",()=>
         }
         document.WriteStep(path);
     }
-    using var exact=ShapeExchange.ReadStep(path);Near(Volume(exact),48);
+    using var exact=NativeShapeExchange.ReadStep(path);Near(Volume(exact),48);
     using var loaded=XdeDocument.ReadStep(path);
     double InstanceVolume(XdeLabel label)
     {if(label.IsAssembly)return label.GetComponents().Sum(c=>InstanceVolume(c.ReferredShape));using var shape=label.Shape;return Volume(shape);}
@@ -294,13 +301,13 @@ Probe("section-face-common",()=>
 });
 Probe("native-dimension-contract",()=>
 {
-    Require(typeof(OcctViewer).GetMethod(nameof(OcctViewer.DisplayLengthDimension),[typeof(ModelPoint),typeof(ModelPoint),typeof(ViewerPlaneEquation),typeof(ViewerDimensionStyle)]) is not null,"Length dimension API missing.");
-    Require(typeof(OcctViewer).GetMethod(nameof(OcctViewer.DisplayAngleDimension),[typeof(ModelPoint),typeof(ModelPoint),typeof(ModelPoint),typeof(ViewerDimensionStyle)]) is not null,"Angle dimension API missing.");
+    Require(typeof(NativeViewer).GetMethod(nameof(NativeViewer.DisplayLengthDimension),[typeof(ViewerXyz),typeof(ViewerXyz),typeof(ViewerPlaneEquation),typeof(ViewerDimensionStyle)]) is not null,"Length dimension API missing.");
+    Require(typeof(NativeViewer).GetMethod(nameof(NativeViewer.DisplayAngleDimension),[typeof(ViewerXyz),typeof(ViewerXyz),typeof(ViewerXyz),typeof(ViewerDimensionStyle)]) is not null,"Angle dimension API missing.");
     return new{families=new[]{"length","angle"},nativePresentationCoveredBy="engineering-review desktop smoke"};
 });
 Probe("viewer-gradient-contract",()=>
 {
-    var method=typeof(OcctViewer).GetMethod(nameof(OcctViewer.SetBackgroundGradient),
+    var method=typeof(NativeViewer).GetMethod(nameof(NativeViewer.SetBackgroundGradient),
         [typeof(ViewerColor),typeof(ViewerColor)]);
     Require(method is not null && method.ReturnType==typeof(void),"The locked Viewer package lacks the two-color gradient API.");
     return new{method=method!.Name,topToBottom=true};
@@ -308,9 +315,9 @@ Probe("viewer-gradient-contract",()=>
 
 Probe("viewer-view-cube-contract",()=>
 {
-    var visible=typeof(OcctViewer).GetMethod(nameof(OcctViewer.SetViewCubeVisible),[typeof(bool)]);
-    var hit=typeof(OcctViewer).GetMethod(nameof(OcctViewer.HitViewCube),[typeof(int),typeof(int)]);
-    var projection=typeof(OcctViewer).GetMethod(nameof(OcctViewer.SetCubeOrientation),[typeof(ViewerCubeOrientation)]);
+    var visible=typeof(NativeViewer).GetMethod(nameof(NativeViewer.SetViewCubeVisible),[typeof(bool)]);
+    var hit=typeof(NativeViewer).GetMethod(nameof(NativeViewer.HitViewCube),[typeof(int),typeof(int)]);
+    var projection=typeof(NativeViewer).GetMethod(nameof(NativeViewer.SetCubeOrientation),[typeof(ViewerCubeOrientation)]);
     Require(visible?.ReturnType==typeof(void)&&hit?.ReturnType==typeof(ViewerCubeOrientation?)&&
         projection?.ReturnType==typeof(void),"The locked Viewer package lacks the view-cube visibility, hit, or orientation contract.");
     Require(Enum.GetValues<ViewerCubeOrientation>().Length==26,"The package does not expose all cube faces, edges, and corners.");
@@ -815,10 +822,11 @@ Probe("copied-native-self-interference",()=>
 Probe("guided-sweep-and-loft-contract",()=>
 {
     using var profileEdge=NativeTopologyFixtures.CreateCircleEdge(new(0,0,0),new(0,0,1),1);using var profile=NativeTopologyFixtures.CreateWire([profileEdge]);
-    using var arcMaker=OcctSharp.OwnedValues.GCMakeArcOfCircle.Create(new Point3d(0,0,0),new Point3d(10-10/Math.Sqrt(2),0,10/Math.Sqrt(2)),new Point3d(10,0,10));
+    using var arcStart=new global::OCCT.gp_Pnt(0,0,0);using var arcMiddle=new global::OCCT.gp_Pnt(10-10/Math.Sqrt(2),0,10/Math.Sqrt(2));using var arcEnd=new global::OCCT.gp_Pnt(10,0,10);
+    using var arcMaker=new global::OCCT.GC_MakeArcOfCircle(arcStart,arcMiddle,arcEnd);
     Require(arcMaker.IsDone(),"Original three-point arc construction failed.");
-    using var trimmedArc=arcMaker.Value() ?? throw new InvalidOperationException("Original arc returned no curve.");
-    using var arcCurve=trimmedArc.AsGeomCurve();
+    using var trimmedArc=arcMaker.Value();Require(!trimmedArc.IsNull(),"Original arc returned no curve.");
+    using var arcCurve=trimmedArc.AsGeom_Curve();
     using var arcEdgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(arcCurve);
     Require(arcEdgeMaker.IsDone(),"Original arc edge construction failed.");
     using var arc=arcEdgeMaker.Edge();using var spine=NativeTopologyFixtures.CreateWire([arc]);
@@ -854,15 +862,17 @@ Probe("prism-directions-and-explicit-planar-limit",()=>
 });
 Probe("parametric-transform-selection",()=>
 {
-    using var document=ParametricDocument.Create();using var box=NativePrimitiveFixtures.CreateBox(2,3,4);
-    var definition=new ParametricFeatureDefinition(Guid.NewGuid(),"Source",ParametricFeatureKind.SourceShape,new Dictionary<string,ParametricParameter>(),[]);
-    document.Add(definition,box);document.Recompute();using var before=document.GetResult(definition.Id);
-    var selection=document.Select(before,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,0);
+    // The retired SDK had a parametric document; the application follows a selection through the native history of the transform instead.
+    using var box=NativePrimitiveFixtures.CreateBox(2,3,4);using var before=TopologySnapshot.Create(box);
+    var selection=before.Topology.First(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Selection;
     using var sourceTransform=NativePlacement.TranslationAndRotation(10,0,0);
-    document.TransformSource(definition.Id,sourceTransform);document.Recompute();
-    using var moved=document.Resolve(selection);Require(moved.Status==ParametricSelectionStatus.Resolved&&moved.Shape!.GetBoundingBox().Minimum.X>9.9,"Transform selection lost provenance.");
-    using var history=document.GetHistory(definition.Id);Require(history.Evolutions.Any(e=>e.Kind==ParametricEvolutionKind.Modified),"Missing transform history.");
-    return new{status=moved.Status.ToString(),evolutions=history.Evolutions.Count};
+    using var transformed=ShapeHistoryModeling.Transform(before,sourceTransform);
+    var rows=transformed.History.Where(h=>h.Source?.TopologyIndex==selection.Index).ToArray();
+    Require(rows.Length==1&&rows[0].Kind==LocalFeatureHistoryKind.Modified,"Missing transform history.");
+    using var moved=TopologySnapshot.Create(transformed.RequireShape());using var face=moved.CopySubshape(moved.Topology[rows[0].ResultTopologyIndex!.Value].Selection);
+    using var original=before.CopySubshape(selection);var old=original.GetBoundingBox();var current=face.GetBoundingBox();
+    Near(current.Minimum.X,old.Minimum.X+10);Near(current.Maximum.Y,old.Maximum.Y);Near(current.Maximum.Z,old.Maximum.Z);
+    return new{status="Modified",evolutions=transformed.History.Count};
 });
 Probe("exchange-brep-step-iges-stl",()=>
 {
@@ -870,8 +880,8 @@ Probe("exchange-brep-step-iges-stl",()=>
     foreach(string format in new[]{"brep","step","iges","stl"})
     {
         string path=Path.Combine(output,"exchange."+format);
-        _=format switch{"brep"=>NativeBrep.Write(box,path),"step"=>ShapeExchange.WriteStep(box,path),"iges"=>NativeShapeExchange.WriteIges(box,path),_=>NativeShapeExchange.WriteStl(box,path)};
-        using var loaded=format switch{"brep"=>NativeBrep.Read(path),"step"=>ShapeExchange.ReadStep(path),"iges"=>NativeShapeExchange.ReadIges(path),_=>NativeShapeExchange.ReadStl(path)};
+        _=format switch{"brep"=>NativeBrep.Write(box,path),"step"=>NativeShapeExchange.WriteStep(box,path),"iges"=>NativeShapeExchange.WriteIges(box,path),_=>NativeShapeExchange.WriteStl(box,path)};
+        using var loaded=format switch{"brep"=>NativeBrep.Read(path),"step"=>NativeShapeExchange.ReadStep(path),"iges"=>NativeShapeExchange.ReadIges(path),_=>NativeShapeExchange.ReadStl(path)};
         Require(loaded.IsValid&&loaded.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)>0,"Unreadable exported geometry.");
         // IGES/STL can return shells; compare bounds, and volume only for solid-preserving formats.
         Near(loaded.GetBoundingBox().SizeX,2,1e-4);if(format is "brep" or "step")Near(Volume(loaded),24);
@@ -940,14 +950,9 @@ Probe("solid-contact-containment-interference",()=>
     using var contained=box.InspectPair(inner);Require(contained.Classification==ModelPairClassification.Contained,"Expected containment.");Near(contained.OverlapVolume,8);
     return new{overlap=pair.OverlapVolume,contained=contained.OverlapVolume};
 });
-string nativeDirectory=Path.Combine(AppContext.BaseDirectory,"occt");
-var nativeNames=Directory.EnumerateFiles(nativeDirectory,"*.dll").Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-var loadedNative=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>nativeNames.Contains(m.ModuleName)).ToArray();
-Require(loadedNative.All(m=>string.Equals(Path.GetDirectoryName(m.FileName),nativeDirectory,StringComparison.OrdinalIgnoreCase)),"A native dependency was loaded outside the consumer output.");
-var modules=loadedNative
-    .Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
-Require(modules.Any(m=>m.name.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)),"Expected native bridge was not loaded from the consumer output.");
-var packageAssemblies=AppDomain.CurrentDomain.GetAssemblies().Where(a=>a.GetName().Name?.StartsWith("OcctSharp",StringComparison.Ordinal)==true)
+var loadedNative=Cadoryx.Probes.ProbePayload.Native();
+var modules=loadedNative;
+var packageAssemblies=AppDomain.CurrentDomain.GetAssemblies().Where(a=>a.GetName().Name?.StartsWith("OCCT.Wrapper",StringComparison.Ordinal)==true)
     .Select(a=>new{name=a.GetName().Name,version=a.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,path=a.Location}).OrderBy(a=>a.name).ToArray();
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures==0,total=results.Count,failures,runtime=NativeRuntime.Info,packageAssemblies,nativeModules=modules,results},new JsonSerializerOptions{WriteIndented=true}));
 Environment.ExitCode=failures==0?0:1;

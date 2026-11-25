@@ -1,8 +1,12 @@
+using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class ManufacturingHoleProbe
 {
@@ -99,8 +103,8 @@ internal static class ManufacturingHoleProbe
             Require(b.Inward&&b.FullDomain&&b.Ends.Count(e=>e.Role=="aperture")==1&&b.Ends.Count(e=>e.Role=="cap")==1&&Math.Abs(b.ShaftLength-6)<1e-6,"Blind bore evidence differs.");
             Require(!result.Single(r=>r.Name=="outer-cylinder").Cylinders.Single().Inward,"Outer cylindrical material was misidentified as a bore.");
             Require(result.Single(r=>r.Name=="counterbore").Cylinders.Count==2&&result.Single(r=>r.Name=="counterbore").Cylinders.All(c=>c.Inward&&c.FullDomain),"Counterbore passage topology unavailable.");
-            string step=Path.ChangeExtension(args[0],".step");ShapeExchange.WriteStep(through.RequireShape(),step);
-            using var imported=ShapeExchange.ReadStep(step);var importedEvidence=Inspect("imported-step-through",imported);result.Add(importedEvidence);
+            string step=Path.ChangeExtension(args[0],".step");NativeShapeExchange.WriteStep(through.RequireShape(),step);
+            using var imported=NativeShapeExchange.ReadStep(step);var importedEvidence=Inspect("imported-step-through",imported);result.Add(importedEvidence);
             Require(importedEvidence.Cylinders.Single() is {Inward:true,FullDomain:true},"Original STEP bore not proved.");
             using var cutter=NativePrimitiveFixtures.CreateCylinder(1,5);using var internalTool=cutter.Translated(5,6,5);
             using var cavity=box.Cut(internalTool);var sealedEvidence=Inspect("sealed-cavity",cavity);result.Add(sealedEvidence);
@@ -112,12 +116,8 @@ internal static class ManufacturingHoleProbe
             var filledEvidence=Inspect("later-filled-hole",filled);result.Add(filledEvidence);Require(!filledEvidence.Cylinders.Any(c=>c.Inward),"Historical hole dimensions survived filled topology.");
             var composition=ManufacturingHoleCompositionProbe.Verify(args[0]);
             var sizes=ManufacturingSizeFeatureProbe.Verify(args[0]);
-            string nativeDirectory=Path.Combine(AppContext.BaseDirectory,"occt");
-            var names=Directory.EnumerateFiles(nativeDirectory,"*.dll").Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var loaded=System.Diagnostics.Process.GetCurrentProcess().Modules.Cast<System.Diagnostics.ProcessModule>().Where(m=>names.Contains(m.ModuleName)).ToArray();
-            Require(loaded.All(m=>string.Equals(Path.GetDirectoryName(m.FileName),nativeDirectory,StringComparison.OrdinalIgnoreCase)),"Native module loaded outside the NuGet consumer output.");
-            Require(loaded.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)),"Native bridge provenance not proved.");
-            var nativeModules=loaded.Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
+            var loaded=Cadoryx.Probes.ProbePayload.Native();
+            var nativeModules=loaded;
             File.WriteAllText(args[0],JsonSerializer.Serialize(new{passed=true,runtime=NativeRuntime.Info,nativeModules,scope="Original inward holes and complete inner/outer cylindrical size walls; distinct contracts, no cross-revision rebinding",results=result,composition,sizes},new JsonSerializerOptions{WriteIndented=true}));return 0;
         }
         catch(Exception error){File.WriteAllText(args[0],JsonSerializer.Serialize(new{passed=false,error=error.ToString(),results=result},new JsonSerializerOptions{WriteIndented=true}));return 1;}

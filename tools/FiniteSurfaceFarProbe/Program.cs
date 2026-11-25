@@ -1,3 +1,4 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
@@ -6,7 +7,10 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 if(args.Length!=2)throw new ArgumentException("Usage: FiniteSurfaceFarProbe frozen-candidate fresh-output");
 string candidate=Path.GetFullPath(args[0]),output=Path.GetFullPath(args[1]);
@@ -15,10 +19,7 @@ Directory.CreateDirectory(output);
 var rows=new List<object>();int failures=0;
 string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
-foreach(var file in Directory.GetFiles(AppContext.BaseDirectory,"OcctSharp*.dll"))
-    Require(Hash(file)==Hash(Path.Combine(candidate,Path.GetFileName(file))),"SDK differs from frozen candidate.");
-foreach(var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory,"occt"),"*.dll"))
-    Require(Hash(file)==Hash(Path.Combine(candidate,"occt",Path.GetFileName(file))),"Native disk payload differs.");
+Cadoryx.Probes.ProbePayload.SameAs(Cadoryx.Probes.ProbePayload.Managed(),candidate);
 foreach(string kind in new[]{"sphere","cylinder"})
 foreach(string pose in new[]{"identity","negative","tilted"})
 foreach(string material in new[]{"plain","hole","island"})
@@ -39,7 +40,7 @@ foreach(string scenario in new[]{"raw-full-near","clip-full-near","clip-full-far
     var placement=new RigidTransform3d(pose=="tilted"?new(10,-3,7):Vector3d.Zero,rotation);
     using var transform=OcctGeometryBridge.ToNative(placement);
     using var inverse=OcctGeometryBridge.ToNative(placement.Inverse());
-    using var localBase=ShapeFactory.CreateBox(10,10,5);using var basis=localBase.Transformed(transform);
+    using var localBase=NativePrimitiveFixtures.CreateBox(10,10,5);using var basis=localBase.Transformed(transform);
     using var localProfile=Profile(kind=="sphere",material);using var profile=localProfile.Transformed(transform);
     var baseFaces=basis.GetFaces();
     try
@@ -60,7 +61,7 @@ foreach(string scenario in new[]{"raw-full-near","clip-full-near","clip-full-far
             // A conservative box contains the full original finite face in X/Y
             // and the chosen half-domain in Z. This is a private Boolean limiter,
             // never a replacement user selection or inferred topology identity.
-            using var localBox=ShapeFactory.CreateBox(16,16,8);
+            using var localBox=NativePrimitiveFixtures.CreateBox(16,16,8);
             using var boxTranslation=OcctGeometryBridge.ToNative(placement*RigidTransform3d.Translate(-3,-3,far?18:10));
             using var box=localBox.Transformed(boxTranslation);
             // TopoDS Clone retains the original TShape. Common may add edge
@@ -142,11 +143,9 @@ foreach(string scenario in new[]{"raw-full-near","clip-full-near","clip-full-far
     }
     finally{foreach(var f in baseFaces)f.Dispose();}
 }
-var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>()
-    .Where(m=>Path.GetDirectoryName(m.FileName)==Path.Combine(AppContext.BaseDirectory,"occt"))
-    .Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Hash(m.FileName)}).ToArray();
-Require(modules.Length==62,"Actual native62 observation missing.");
-foreach(var module in modules)Require(module.sha256==Hash(Path.Combine(candidate,"occt",module.name)),"Loaded native differs.");
+var modules=Cadoryx.Probes.ProbePayload.Native();
+
+Cadoryx.Probes.ProbePayload.SameAs(modules,candidate);
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new
 {planned=90,originalPlainCases=30,actual=rows.Count,failures,passed=failures==0,scope="Native far-domain prerequisite only; no application author/UI/history/storage integration",rows,native=modules},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Far prerequisite90: {rows.Count-failures} passed/{failures} failed; no product completion claim.");
@@ -159,15 +158,15 @@ static Shape Profile(bool circle,string material)
 {
     static Shape Wire(bool round,double radius)
     {
-        if(round){using var edge=ShapeFactory.CreateCircleEdge(new(5,5,5),new(0,0,1),radius);return ShapeFactory.CreateWire([edge]);}
-        return ShapeFactory.CreatePolygonWire([new(5-radius,5-radius,5),new(5+radius,5-radius,5),
+        if(round){using var edge=NativeTopologyFixtures.CreateCircleEdge(new(5,5,5),new(0,0,1),radius);return NativeTopologyFixtures.CreateWire([edge]);}
+        return NativeTopologyFixtures.CreatePolygonWire([new(5-radius,5-radius,5),new(5+radius,5-radius,5),
             new(5+radius,5+radius,5),new(5-radius,5+radius,5)],true);
     }
     using var outer=Wire(circle,2);
-    if(material=="plain")return ShapeFactory.CreatePlanarFace(outer);
-    using var inner=Wire(circle,1);using var outerFace=ShapeFactory.CreatePlanarFace(outer);
-    using var innerFace=ShapeFactory.CreatePlanarFace(inner);using var ring=outerFace.Cut(innerFace);
+    if(material=="plain")return NativeTopologyFixtures.CreatePlanarFace(outer);
+    using var inner=Wire(circle,1);using var outerFace=NativeTopologyFixtures.CreatePlanarFace(outer);
+    using var innerFace=NativeTopologyFixtures.CreatePlanarFace(inner);using var ring=outerFace.Cut(innerFace);
     if(material=="hole")return ring.Clone();
-    using var islandWire=Wire(circle,.5);using var island=ShapeFactory.CreatePlanarFace(islandWire);
-    return ShapeFactory.CreateCompound([ring,island]);
+    using var islandWire=Wire(circle,.5);using var island=NativeTopologyFixtures.CreatePlanarFace(islandWire);
+    return NativeConstructionFixtures.CreateCompound([ring,island]);
 }

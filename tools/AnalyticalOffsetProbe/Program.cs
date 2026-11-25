@@ -1,3 +1,6 @@
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.Editor.Sketches;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text.Json;
@@ -211,7 +214,7 @@ try
 }
 catch(Exception error){Console.Error.WriteLine(error);exit=1;}
 var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Select(m=>m.ModuleName).Order().ToArray();
-if(modules.Any(m=>m.Contains("OcctSharp",StringComparison.OrdinalIgnoreCase)||m.StartsWith("TK",StringComparison.Ordinal)))exit=1;
+if(Cadoryx.Probes.ProbePayload.NativeLoaded())exit=1;
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{recordedAt=DateTimeOffset.UtcNow,
     status=exit==0?"PASS":"FAIL",scope="Pure managed analytical prototype only; no native BRep, production UI/tool/storage or full B17 acceptance claimed.",
     cases,loadedModules=modules},new JsonSerializerOptions{WriteIndented=true}));

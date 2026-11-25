@@ -9,7 +9,7 @@ if (args.Length != 1 || File.Exists(args[0])) throw new ArgumentException("Suppl
 var started = DateTimeOffset.UtcNow;
 var results = new List<object>();
 int passed = 0, failed = 0;
-foreach (var type in new[] { typeof(Cadoryx.Tests.InspectionDocumentIdentityFeedbackTests), typeof(Cadoryx.Tests.AgentCommandCatalogTests), typeof(Cadoryx.Tests.DrawingLegacyViewPathFeedbackTests), typeof(Cadoryx.Tests.DrawingInspectionTypeFeedbackTests) })
+foreach (var type in new[] { typeof(Cadoryx.Tests.InspectionDocumentIdentityFeedbackTests), typeof(Cadoryx.Tests.Agents.AgentCommandCatalogTests), typeof(Cadoryx.Tests.Agents.DrawingLegacyViewPathFeedbackTests), typeof(Cadoryx.Tests.Agents.DrawingInspectionTypeFeedbackTests) })
 {
     foreach (var method in type.GetMethods().OrderBy(m => m.Name, StringComparer.Ordinal))
     {
@@ -42,7 +42,6 @@ Environment.ExitCode = failed == 0 ? 0 : 1;
 
 static void AssertNoNative()
 {
-    using var process = Process.GetCurrentProcess();
-    if (process.Modules.Cast<ProcessModule>().Any(m => m.ModuleName is "OcctSharp.Native.dll" or "TKBRep.dll"))
+    if (Cadoryx.Probes.ProbePayload.NativeLoaded())
         throw new InvalidOperationException("Managed-only feedback probe unexpectedly loaded OCCT.");
 }

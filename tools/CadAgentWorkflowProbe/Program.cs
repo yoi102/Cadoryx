@@ -1,3 +1,5 @@
+using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions.Assets;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -112,7 +114,22 @@ sealed class RecordingChat(IAiChatClient real,string output):IAiChatClient
     public async Task<AiChatCompletion> CompleteAsync(AiChatRequest request,CancellationToken token=default)
     {
         var index=++number;await File.WriteAllTextAsync(Path.Combine(output,$"request-{index:D3}.json"),JsonSerializer.Serialize(request,new JsonSerializerOptions{WriteIndented=true}),token);
+#if RAW_RESPONSES
+        try
+        {
+            var completion=await real.CompleteAsync(request,token);
+            await File.WriteAllTextAsync(Path.Combine(output,$"response-{index:D3}.json"),JsonSerializer.Serialize(completion,new JsonSerializerOptions{WriteIndented=true}),token);
+            return completion;
+        }
+        catch(Exception error)
+        {
+            await File.WriteAllTextAsync(Path.Combine(output,$"response-{index:D3}-failure.json"),
+                JsonSerializer.Serialize(new{type=error.GetType().FullName,message=error.Message}),CancellationToken.None);
+            throw;
+        }
+#else
         var result=await real.CompleteAsync(request,token);await File.WriteAllTextAsync(Path.Combine(output,$"response-{index:D3}.json"),JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}),token);return result;
+#endif
     }
 }
 sealed class WireRecordingHandler(string output):DelegatingHandler(new SocketsHttpHandler())
@@ -126,6 +143,30 @@ sealed class WireRecordingHandler(string output):DelegatingHandler(new SocketsHt
             var body=await request.Content.ReadAsStringAsync(token);
             await File.WriteAllTextAsync(Path.Combine(output,$"wire-request-{++number:D3}.json"),body,token);
         }
+#if RAW_RESPONSES
+        var response=await base.SendAsync(request,token);
+        if(request.Content is not null)
+        {
+            // This fixture handles only its owned synthetic workflow. Header credentials/cookies are excluded; the actual response bytes are kept.
+            var body=await response.Content.ReadAsByteArrayAsync(token);
+            await File.WriteAllBytesAsync(Path.Combine(output,$"wire-response-{number:D3}.json"),body,token);
+            await File.WriteAllTextAsync(Path.Combine(output,$"wire-response-{number:D3}-status.json"),
+                JsonSerializer.Serialize(new{statusCode=(int)response.StatusCode,bodyBytes=body.Length}),token);
+        }
+        if(request.Content is null&&request.Method==HttpMethod.Get&&
+            request.RequestUri?.AbsolutePath.EndsWith("/api/v1/models",StringComparison.Ordinal)==true)
+        {
+            // Observes the capability discovery of the production client; it issues no request and alters no completion payload.
+            int capabilityIndex=Directory.GetFiles(output,"reasoning-capability-*-response.json").Length+1;
+            var body=await response.Content.ReadAsByteArrayAsync(token);
+            await File.WriteAllBytesAsync(Path.Combine(output,$"reasoning-capability-{capabilityIndex:D3}-response.json"),body,token);
+            await File.WriteAllTextAsync(Path.Combine(output,$"reasoning-capability-{capabilityIndex:D3}-status.json"),
+                JsonSerializer.Serialize(new{statusCode=(int)response.StatusCode,bodyBytes=body.Length,
+                    beforeCompletionOrdinal=number+1,method="GET",path=request.RequestUri.AbsolutePath}),token);
+        }
+        return response;
+#else
         return await base.SendAsync(request,token);
+#endif
     }
 }

@@ -1,8 +1,10 @@
+using Cadoryx.NativeOcct.Topology;
 using Cadoryx.NativeOcct;
 using Cadoryx.NativeFixtures;
 using System.Text.Json;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
 
 internal static class NativeThreadBoundaryProbe
 {

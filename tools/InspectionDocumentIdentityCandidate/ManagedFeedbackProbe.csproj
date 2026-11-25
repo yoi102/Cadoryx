@@ -1,18 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The feedback tests run directly against the current ViewModels, or with -p:CandidateTests and -p:CandidateViewModels against a frozen build.
+       The assembly name is the unit test assembly's, whose access to internals the tests need. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>Cadoryx.Tests</AssemblyName>
+    <AssemblyName>Cadoryx.Tests.Unit</AssemblyName>
     <PlatformTarget>x64</PlatformTarget>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CandidateSource Condition="'$(CandidateSource)'==''">$(MSBuildThisFileDirectory)../..</CandidateSource>
   </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="$(CandidateTests)/*.dll" Exclude="$(CandidateTests)/Cadoryx.Tests.dll;$(CandidateTests)/Cadoryx.ViewModels.dll"><Private>true</Private></Reference>
+  <ItemGroup Condition="'$(CandidateTests)'!=''">
+    <Reference Include="$(CandidateTests)/*.dll" Exclude="$(CandidateTests)/Cadoryx.Tests*.dll;$(CandidateTests)/Cadoryx.ViewModels.dll"><Private>true</Private></Reference>
     <Reference Include="$(CandidateViewModels)"><Private>true</Private></Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(CandidateTests)'==''">
+    <ProjectReference Include="../../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
+    <ProjectReference Include="../../Cadoryx.IO/Cadoryx.IO.csproj" />
+    <ProjectReference Include="../../Cadoryx.Kernel.Occt/Cadoryx.Kernel.Occt.csproj" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="InspectionDocumentIdentityFeedbackTests.cs" />
     <Compile Include="Program.cs" />
-    <Compile Include="$(CandidateSource)/Cadoryx.Tests/AgentCommandCatalogTests.cs" />
-    <Compile Include="$(CandidateSource)/Cadoryx.Tests/DrawingLegacyViewPathFeedbackTests.cs" />
-    <Compile Include="$(CandidateSource)/Cadoryx.Tests/DrawingInspectionTypeFeedbackTests.cs" />
+    <Compile Include="../ProbePayload.cs" Link="ProbePayload.cs" />
+    <Compile Include="$(CandidateSource)/Cadoryx.Tests.Shared/*.cs" LinkBase="Shared" />
+    <Compile Include="$(CandidateSource)/Cadoryx.Tests.Unit/Agents/AgentCommandCatalogTests.cs" Link="AgentCommandCatalogTests.cs" />
+    <Compile Include="$(CandidateSource)/Cadoryx.Tests.Unit/Agents/DrawingLegacyViewPathFeedbackTests.cs" Link="DrawingLegacyViewPathFeedbackTests.cs" />
+    <Compile Include="$(CandidateSource)/Cadoryx.Tests.Integration/Agents/DrawingInspectionTypeFeedbackTests.cs" Link="DrawingInspectionTypeFeedbackTests.cs" />
   </ItemGroup>
 </Project>

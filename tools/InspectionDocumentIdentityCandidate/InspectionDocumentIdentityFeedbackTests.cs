@@ -1,3 +1,7 @@
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 using System.Text.Json;
 using Cadoryx.CommandLine;
 using Cadoryx.Db;

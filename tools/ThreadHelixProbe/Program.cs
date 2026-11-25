@@ -3,7 +3,11 @@ using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 if(args.Length==2&&args[1]=="profile"){NativeThreadProfileProbe.Run(args[0]);return;}
 if(args.Length==2&&args[1]=="boundary"){NativeThreadBoundaryProbe.Run(args[0]);return;}
@@ -73,11 +77,9 @@ foreach(int hand in new[]{1,-1})foreach(double length in new[]{3.25,5d})
     }
     catch(Exception e){failures.Add(new{label,error=e.ToString()});Console.WriteLine($"FAIL {label}: {e.Message}");}
 }
-string nativeDir=Path.Combine(AppContext.BaseDirectory,"occt");var names=Directory.GetFiles(nativeDir,"*.dll").Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>names.Contains(m.ModuleName)).ToArray();
-if(modules.Any(m=>!string.Equals(Path.GetDirectoryName(m.FileName),nativeDir,StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Foreign native module.");
-if(Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Length!=0)throw new InvalidOperationException("Application DLL in independent consumer.");
+var modules=Cadoryx.Probes.ProbePayload.Native();
+Cadoryx.Probes.ProbePayload.RequireNoApplication();
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=failures.Count==0,total=rows.Count+failures.Count,runtime=NativeRuntime.Info,
-    results=rows,failures,nativeModules=modules.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))})},new JsonSerializerOptions{WriteIndented=true}));
+    results=rows,failures,nativeModules=modules},new JsonSerializerOptions{WriteIndented=true}));
 if(failures.Count!=0)Environment.ExitCode=1;
 static double Distance(ModelPoint a,ModelPoint b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Y-b.Y,2)+Math.Pow(a.Z-b.Z,2));

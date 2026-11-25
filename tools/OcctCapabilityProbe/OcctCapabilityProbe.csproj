@@ -1,18 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <PlatformTarget>x64</PlatformTarget>
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-  </PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <Import Project="../ProbeNative.props" />
+  <ItemGroup><ProjectReference Include="../../Cadoryx.Rendering.Occt/Cadoryx.Rendering.Occt.csproj" /></ItemGroup>
   <ItemGroup>
     <Compile Include="../../Cadoryx.Kernel.Occt/NativeHoleInspector.cs" Link="NativeHoleInspector.cs" />
     <Compile Include="../../Cadoryx.Kernel.Occt/NativePlanarSizeInspector.cs" Link="NativePlanarSizeInspector.cs" />
-    <Compile Include="../../Cadoryx.Kernel.Occt/BrepDirectionRoundtrip.cs" Link="BrepDirectionRoundtrip.cs" />
-    <None Include="../../Cadoryx.Tests/Fixtures/Exchange/minipc3-spline-pcurve-solid.brep" Link="Fixtures/minipc3-spline-pcurve-solid.brep" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../Cadoryx.Tests/Fixtures/Exchange/minipc3-moment-cancellation-solid.brep" Link="Fixtures/minipc3-moment-cancellation-solid.brep" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../Cadoryx.Tests/Fixtures/Exchange/minipc3-many-faces-solid.brep" Link="Fixtures/minipc3-many-faces-solid.brep" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../Cadoryx.Tests/Fixtures/Exchange/minipc3-difficult-trim-solid.brep" Link="Fixtures/minipc3-difficult-trim-solid.brep" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" />
   </ItemGroup>
-  <ItemGroup><Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
-  <ItemGroup><ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
+  <ItemGroup>
+    <None Include="../../Cadoryx.Tests.Shared/Fixtures/Exchange/minipc3-spline-pcurve-solid.brep" Link="Fixtures/minipc3-spline-pcurve-solid.brep" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Cadoryx.Tests.Shared/Fixtures/Exchange/minipc3-moment-cancellation-solid.brep" Link="Fixtures/minipc3-moment-cancellation-solid.brep" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Cadoryx.Tests.Shared/Fixtures/Exchange/minipc3-many-faces-solid.brep" Link="Fixtures/minipc3-many-faces-solid.brep" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Cadoryx.Tests.Shared/Fixtures/Exchange/minipc3-difficult-trim-solid.brep" Link="Fixtures/minipc3-difficult-trim-solid.brep" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

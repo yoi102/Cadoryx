@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <Reference Include="$(CandidatePayload)/*.dll"><Private>false</Private></Reference>
-  </ItemGroup>
+  <PropertyGroup><CopyCandidatePayload>false</CopyCandidatePayload></PropertyGroup>
+  <Import Project="../../ProbeDesktop.props" />
 </Project>

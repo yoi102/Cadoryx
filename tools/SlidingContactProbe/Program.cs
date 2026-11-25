@@ -1,3 +1,11 @@
+using Cadoryx.Commands.Assemblies;
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.IO.Drawings;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using System.Diagnostics;
@@ -11,19 +19,18 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Sketching;
-using OcctSharp;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Topology;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 if(args.Length!=3)throw new ArgumentException("Usage: SlidingContactProbe frozen-candidate window-prefix output");
 string frozen=Path.GetFullPath(args[0]),evidence=Path.GetFullPath(args[1]),output=Path.GetFullPath(args[2]);Directory.CreateDirectory(output);
-string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 void Progress(string message)=>File.AppendAllText(Path.Combine(output,"progress.log"),$"{DateTimeOffset.Now:O} {message}{Environment.NewLine}");
-foreach(string path in Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll"))
-    Require(Hash(path)==Hash(Path.Combine(frozen,Path.GetFileName(path))),"Frozen application mismatch: "+path);
-foreach(string path in Directory.GetFiles(AppContext.BaseDirectory,"OcctSharp*.dll"))
-    Require(Hash(path)==Hash(Path.Combine(frozen,Path.GetFileName(path))),"Frozen SDK mismatch: "+path);
-var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")),new IsolatedDrawingExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")));
+_=Cadoryx.Probes.ProbePayload.Application(frozen);
+Cadoryx.Probes.ProbePayload.SameAs(Cadoryx.Probes.ProbePayload.Managed(),frozen);
+var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)),new IsolatedDrawingExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)));
 var storage=new CadDocumentStorage(datumResolver:kernel);var rows=new List<object>();
 foreach(var mode in new[]{FiniteContactParameterMode.SolveA,FiniteContactParameterMode.SolveB,FiniteContactParameterMode.SolveBoth})
 foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),("zh-CN",DrawingCaptionLanguage.Chinese),("ja-JP",DrawingCaptionLanguage.Japanese)})
@@ -118,11 +125,10 @@ foreach(string kind in new[]{"Circle","Arc","Ellipse","RationalSpline"})
     }
     Require(assets.Count==0,"Consumer retained assets.");Progress(mode+" "+language+" "+kind+" PASS; zero assets");
 }
-var application=Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Select(path=>new{path,sha256=Hash(path)}).ToArray();Require(application.Length==8,"Expected eight frozen application DLLs.");
-var managed=Directory.GetFiles(AppContext.BaseDirectory,"OcctSharp*.dll").Select(path=>new{path,sha256=Hash(path)}).ToArray();Require(managed.Length==13,"Expected thirteen SDK DLLs.");
-var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>string.Equals(Path.GetDirectoryName(m.FileName),Path.Combine(AppContext.BaseDirectory,"occt"),StringComparison.OrdinalIgnoreCase))
-    .Select(m=>new{path=m.FileName,sha256=Hash(m.FileName)}).ToArray();Require(native.Length==62,"Expected 62 isolated native DLLs.");
-foreach(var module in native)Require(module.sha256==Hash(Path.Combine(frozen,"occt",Path.GetFileName(module.path))),"Native frozen payload differs.");
+var application=Cadoryx.Probes.ProbePayload.Application(frozen);
+var managed=Cadoryx.Probes.ProbePayload.Managed();
+var native=Cadoryx.Probes.ProbePayload.Native();
+Cadoryx.Probes.ProbePayload.SameAs(native,frozen);
 Require(rows.Count==36,"Incomplete automatic consumer cases.");
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=true,frozen,applicationPayload=application,managedPayload=managed,nativeModules=native,rows},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("Frozen sliding G2 consumer PASS: 36 actual window authors, native contact/volume proofs, seed/actual drivers, independent body/drawing graph, nine vector PDFs, invalid/readonly rejection, undo/redo/reopen and zero assets.");

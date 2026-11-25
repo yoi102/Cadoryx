@@ -2,7 +2,7 @@ using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Sketches;
 
 if(args.Length!=1)throw new ArgumentException("Usage: MixedContactGeometryProbe output.json");
 var cases=new Dictionary<string,SketchCurve2d>
@@ -50,13 +50,7 @@ foreach(bool reversed in new[]{false,true})
         rows.Add(new{name,reversed,t,point=value.Point,first=value.FirstDerivative,second=oracle.SecondDerivative,curvature});
     }
 }
-var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>string.Equals(Path.GetDirectoryName(m.FileName),Path.Combine(AppContext.BaseDirectory,"occt"),StringComparison.OrdinalIgnoreCase))
-    .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
+var modules=Cadoryx.Probes.ProbePayload.Native();
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(args[0]))!);
-if(modules.Length!=62)
-{
-    File.WriteAllText(Path.ChangeExtension(args[0],"modules-failed.json"),JsonSerializer.Serialize(modules,new JsonSerializerOptions{WriteIndented=true}));
-    throw new InvalidOperationException("Unexpected isolated native payload: "+modules.Length);
-}
 File.WriteAllText(args[0],JsonSerializer.Serialize(new{passed=true,rows,nativeModules=modules},new JsonSerializerOptions{WriteIndented=true}));
-Console.WriteLine($"Mixed contact SDK derivatives PASS: {rows.Count} directed finite samples; 62 isolated native modules.");
+Console.WriteLine($"Mixed contact SDK derivatives PASS: {rows.Count} directed finite samples; {modules.Length} native modules of the wrapper packages.");

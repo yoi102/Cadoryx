@@ -1,5 +1,6 @@
 using Cadoryx.NativeOcct;
-using OcctSharp;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 using System.Text.Json;
 
 if (args.Length != 1) throw new ArgumentException("Provide a fresh result path.");
@@ -44,12 +45,8 @@ foreach (bool locationOnly in new[] { false, true })
 }
 var trimRows = TrimChecks.Run();
 var limitedRows = LimitedChecks.Run();
-var nativeModules = System.Diagnostics.Process.GetCurrentProcess().Modules
-    .Cast<System.Diagnostics.ProcessModule>()
-    .Where(m => string.Equals(Path.GetDirectoryName(m.FileName), Path.Combine(AppContext.BaseDirectory, "occt"), StringComparison.OrdinalIgnoreCase))
-    .Select(m => new { name = m.ModuleName, path = m.FileName,
-        sha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(m.FileName))) }).ToArray();
-File.WriteAllText(args[0], JsonSerializer.Serialize(new { sdk = "8.0.1-preview.88", rows, locationRows, trimRows, limitedRows,
+var nativeModules=Cadoryx.Probes.ProbePayload.Native();
+File.WriteAllText(args[0], JsonSerializer.Serialize(new { sdk = NativeRuntime.Info.PackageVersion, rows, locationRows, trimRows, limitedRows,
     nativeModules,
     diagnosisOnly = true, productFeatureAccepted = false }, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine("Actual near-uniform surface coefficient observations recorded.");

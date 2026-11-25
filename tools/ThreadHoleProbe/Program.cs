@@ -6,7 +6,9 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 if(args.Length!=1)throw new ArgumentException("Usage: ThreadHoleProbe output.json");
 var results=new List<object>();
@@ -31,23 +33,21 @@ foreach(bool through in new[]{false,true})
     if(proof.Through!=through||proof.Head!=0)throw new InvalidOperationException("Native pilot mode differs.");
     results.Add(new{nominal,pitch,pilot,through,volume,nativeDiameter=proof.Diameter,nativeDepth=proof.Depth,faces=proof.Faces});
 }
-var assemblies=Directory.GetFiles(AppContext.BaseDirectory,"OcctSharp*.dll").Where(p=>!Path.GetFileName(p).Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase))
-    .Select(Assembly.LoadFrom).Distinct().ToArray();
+var assemblies=Cadoryx.Probes.ProbePayload.Managed().Select(p=>Assembly.LoadFrom(p.Path)).Distinct().ToArray();
 var types=assemblies.SelectMany(a=>a.GetExportedTypes()).Distinct().ToArray();
 var shapeAuthors=types.SelectMany(t=>t.GetMethods(BindingFlags.Public|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly))
     .Where(m=>m.ReturnType==typeof(Shape)).ToArray();
-var surfacePcurveAuthors=shapeAuthors.Where(m=>m.GetParameters().Any(p=>p.ParameterType.Name.Contains("Geom2dCurve",StringComparison.Ordinal))&&
-    m.GetParameters().Any(p=>p.ParameterType.Name.Contains("GeomSurface",StringComparison.Ordinal))).Select(m=>m.ToString()).ToArray();
+// The generated wrapper authors an edge from a 2D curve on a surface with a maker constructor rather than with a method returning a shape.
+var surfacePcurveAuthors=types.SelectMany(t=>t.GetConstructors().Cast<MethodBase>().Concat(shapeAuthors.Where(m=>m.DeclaringType==t)))
+    .Where(m=>m.GetParameters().Any(p=>p.ParameterType.Name=="Handle_Geom2d_Curve")&&m.GetParameters().Any(p=>p.ParameterType.Name=="Handle_Geom_Surface"))
+    .Select(m=>m.DeclaringType!.FullName+" "+m).Order().ToArray();
 var bridgeConstructors=typeof(Shape).GetConstructors().Select(c=>c.ToString()).ToArray();
 var prerequisite=new{status=surfacePcurveAuthors.Length==0?"TYPED_PCURVE_EDGE_API_MISSING":"CANDIDATE_REQUIRES_RUNTIME_PROOF",
     ownedShapeAuthorSignatures=shapeAuthors.Select(m=>m.DeclaringType!.FullName+"."+m).Order().ToArray(),surfacePcurveAuthors,publicShapeConstructors=bridgeConstructors,
-    cylinderSurfaceType=types.SingleOrDefault(t=>t.Name=="GeomCylindricalSurface")?.FullName,
-    scope="Inventory of locked public Shape-returning author methods and constructors. Cylinder/2D curves alone do not create an owned topology edge. It does not prove every possible serialization workflow is impossible, nor validate a helical tooth solid."};
-var directory=Path.Combine(AppContext.BaseDirectory,"occt");var names=Directory.GetFiles(directory,"*.dll").Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>names.Contains(m.ModuleName)).ToArray();
-if(native.Any(m=>!string.Equals(Path.GetDirectoryName(m.FileName),directory,StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Foreign native module loaded.");
-if(!native.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Bridge was not loaded.");
-if(Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Length!=0)throw new InvalidOperationException("Application DLL leaked into independent consumer.");
+    cylinderSurfaceType=types.SingleOrDefault(t=>t.Name=="Handle_Geom_CylindricalSurface")?.FullName,
+    scope="Inventory of locked public Shape-returning author methods and constructors. An author that takes a 2D curve and a surface is only a candidate; this does not validate a helical tooth solid."};
+var native=Cadoryx.Probes.ProbePayload.Native();
+Cadoryx.Probes.ProbePayload.RequireNoApplication();
 File.WriteAllText(Path.GetFullPath(args[0]),JsonSerializer.Serialize(new{passed=true,total=results.Count,runtime=NativeRuntime.Info,results,helicalPrerequisite=prerequisite,
-    nativeModules=native.Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))})},new JsonSerializerOptions{WriteIndented=true}));
+    nativeModules=native},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Independent pilot holes PASS: {results.Count}; helical prerequisite {prerequisite.status}.");

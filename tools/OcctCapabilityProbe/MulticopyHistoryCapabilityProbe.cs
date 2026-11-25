@@ -5,7 +5,9 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class MulticopyHistoryCapabilityProbe
 {
@@ -61,8 +63,7 @@ internal static class MulticopyHistoryCapabilityProbe
             using var after=TopologySnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Boolean mutated source.");
             return new{historyRows=operation.History.Count,volume=expected,completeInputs=true,transformOriginStillUnproven=!transformAvailable};
         });
-        var loaded=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
-            .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).OrderBy(m=>m.path).ToArray();
+        var loaded=Cadoryx.Probes.ProbePayload.Native();
         File.WriteAllText(Path.Combine(folder,"result.json"),JsonSerializer.Serialize(new{passed,total=results.Count,results,nativeModules=loaded,
             transformAvailable,compoundAvailable,multicopyHistoryReady=transformAvailable&&compoundAvailable,
             scope="Locked public SDK inventory and exact membership/Boolean prerequisites only; no application or style inheritance completion claim."},new JsonSerializerOptions{WriteIndented=true}));

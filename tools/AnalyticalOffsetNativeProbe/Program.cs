@@ -1,3 +1,7 @@
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using System.Diagnostics;
@@ -8,8 +12,10 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.OffsetPrototype;
-using OcctSharp;
-using OffsetJoin=Cadoryx.Editor.SketchOffsetJoin;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Topology;
+using OffsetJoin=Cadoryx.Editor.Sketches.SketchOffsetJoin;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 if(args.Length!=2)throw new ArgumentException("Usage: AnalyticalOffsetNativeProbe frozen-candidate output");
@@ -17,16 +23,12 @@ if(Process.GetProcessesByName("testhost").Length!=0)throw new InvalidOperationEx
 string frozen=Path.GetFullPath(args[0]),output=Path.GetFullPath(args[1]);
 if(Directory.Exists(output))throw new InvalidOperationException("Evidence already exists.");
 Directory.CreateDirectory(output);
-string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 void Near(double expected,double actual,string message,double tolerance=1e-7)=>Require(double.IsFinite(actual)&&Math.Abs(expected-actual)<=tolerance,
     $"{message}: expected={expected:R}, actual={actual:R}");
 void Progress(string name)=>File.AppendAllText(Path.Combine(output,"progress.log"),$"{DateTimeOffset.Now:O} {name}{Environment.NewLine}");
-var application=Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Select(path=>new{name=Path.GetFileName(path),sha256=Hash(path)}).ToArray();
-foreach(var row in application)Require(row.sha256==Hash(Path.Combine(frozen,row.name)),"Frozen application mismatch: "+row.name);
-var sdk=Directory.GetFiles(AppContext.BaseDirectory,"OcctSharp*.dll").Select(path=>new{name=Path.GetFileName(path),sha256=Hash(path)}).ToArray();
-foreach(var row in sdk)Require(row.sha256==Hash(Path.Combine(frozen,row.name)),"Frozen SDK mismatch: "+row.name);
-Require(sdk.Length==13,"Expected 13 locked SDK managed assemblies.");
+var application=Cadoryx.Probes.ProbePayload.Application(frozen);
+var sdk=Cadoryx.Probes.ProbePayload.Managed();Cadoryx.Probes.ProbePayload.SameAs(sdk,frozen);
 var fixtures=new List<Fixture>();
 SketchDraft New()=>new(CadSketch.Create(DefinitionId.New(),"Native offset foundation",RigidTransform3d.Identity));
 void Polygon(SketchDraft d,params Point2d[] positions)
@@ -145,11 +147,8 @@ foreach(var f in fixtures)
     catch(Exception error)
     {exit=1;rows.Add(new{name=f.Name,outcome="FAIL",error=error.ToString(),assets=assets.Count});}
 }
-var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>()
-    .Where(m=>string.Equals(Path.GetDirectoryName(m.FileName),Path.Combine(AppContext.BaseDirectory,"occt"),StringComparison.OrdinalIgnoreCase))
-    .Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Hash(m.FileName)}).OrderBy(m=>m.name).ToArray();
-if(native.Length!=62)exit=1;
-foreach(var row in native)if(row.sha256!=Hash(Path.Combine(frozen,"occt",row.name)))exit=1;
+var native=Cadoryx.Probes.ProbePayload.Native();
+Cadoryx.Probes.ProbePayload.SameAs(native,frozen);
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{recordedAt=DateTimeOffset.UtcNow,
     status=exit==0?"PASS":"FAIL",scope="Same 111 geometry fixtures now call frozen production loop/region offset; unchanged 1e-10 adaptive inspection directly on original world-coordinate production BRep, independently compared to closed-form/stored/default volumes, with unchanged fingerprint/topology. Full B17 application/window/workflow acceptance remains separate.",
     applicationPayload=application,sdkPayload=sdk,nativePayload=native,rows},new JsonSerializerOptions{WriteIndented=true}));

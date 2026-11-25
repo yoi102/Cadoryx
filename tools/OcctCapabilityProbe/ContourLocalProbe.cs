@@ -1,10 +1,14 @@
+using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class ContourLocalProbe
 {
@@ -84,8 +88,7 @@ internal static class ContourLocalProbe
             using var failed=ContourFilletRecipe.Create(source,[FilletContourProgram.Constant(seed,100)]).Build(source);Require(!failed.Diagnostics.AlgorithmDone||!failed.Diagnostics.ShapeIsValid,"Oversized fillet accepted.");
             bool partialRejected=false;try{failed.RequireShape();}catch(InvalidOperationException){partialRejected=true;}Require(partialRejected,"Partial shape leaked as success.");return new{nonpositiveRejected=true,partialRejected=true};
         });
-        var loaded=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
-            .Select(m=>new{path=m.FileName,sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).OrderBy(m=>m.path).ToArray();
+        var loaded=Cadoryx.Probes.ProbePayload.Native();
         File.WriteAllText(Path.Combine(directory,"result.json"),JsonSerializer.Serialize(new{passed,results,nativeModules=loaded,
             packageVersion=typeof(Shape).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute),false).Cast<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion,
             scope="Locked SDK contour/local finishing prerequisite; native chain discovery, whole-contour laws, analytic constants, exact/self-interference, STEP, seam/conflict/partial rejection. No application/UI completion claim."},new JsonSerializerOptions{WriteIndented=true}));
@@ -95,7 +98,7 @@ internal static class ContourLocalProbe
     private static TopologySelection Select(TopologySnapshot source,global::OCCT.TopAbs_ShapeEnum kind,Func<global::Cadoryx.NativeOcct.ModelBounds,bool> predicate)
     {foreach(var t in source.Topology.Where(t=>t.Kind==kind)){using var shape=source.CopySubshape(t.Selection);if(predicate(shape.GetBoundingBox()))return t.Selection;}throw new InvalidOperationException("Fixture selection missing.");}
     private static void VerifyRoundtrip(LocalFeatureResult result,string directory,string name)
-    {string path=Path.Combine(directory,name+".step");ShapeExchange.WriteStep(result.RequireShape(),path);using var loaded=ShapeExchange.ReadStep(path);Validate(loaded);Near(Volume(loaded),Volume(result.RequireShape()),1e-4);}
+    {string path=Path.Combine(directory,name+".step");NativeShapeExchange.WriteStep(result.RequireShape(),path);using var loaded=NativeShapeExchange.ReadStep(path);Validate(loaded);Near(Volume(loaded),Volume(result.RequireShape()),1e-4);}
     private static void Validate(Shape shape)
     {Require(shape.GetTopologySummary().UniqueCounts.SolidCount==1&&shape.GetValidationReport(true,true).IsValid&&shape.GetSelfInterferenceReport().IsClear,"Result is not one exact clear solid.");}
     private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);

@@ -1,3 +1,6 @@
+using Cadoryx.Commands.Features;
+using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using System.Text.Json;
@@ -7,11 +10,12 @@ using Cadoryx.Editor;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
-namespace Cadoryx.Tests;
+namespace Cadoryx.Tests.Surfaces;
 
 [Collection("ModelAgentNativeGates")]
 public sealed class FiniteSurfaceAnalyticBranchTests

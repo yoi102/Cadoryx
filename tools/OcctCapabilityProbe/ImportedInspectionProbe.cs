@@ -1,7 +1,8 @@
 using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class ImportedInspectionProbe
 {

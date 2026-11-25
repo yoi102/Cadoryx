@@ -1,18 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><IsTestProject>true</IsTestProject><AssemblyName>Cadoryx.Tests</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><PlatformTarget>x64</PlatformTarget></PropertyGroup>
+  <Import Project="../CandidateBuild.props" />
+  <PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><CandidateAbstractions>true</CandidateAbstractions></PropertyGroup>
+  <Import Project="../CandidateTests.targets" />
   <ItemGroup>
-    <Compile Include="../../Cadoryx.Tests/GeneralFiniteSurfaceProductTests.cs" />
-    <Compile Include="../../Cadoryx.Tests/FiniteSurface*.cs" />
-    <Compile Include="../../Cadoryx.Tests/FormatEvolutionTests.cs" />
-    <Compile Include="../../Cadoryx.Tests/StorageTests.cs;../../Cadoryx.Tests/ExchangeFixtureTests.cs" />
-    <Content Include="../../Cadoryx.Tests/Fixtures/**/*"><Link>Fixtures/%(RecursiveDir)%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
-    <Reference Include="$(CandidatePayload)/Cadoryx.Rendering.dll;$(CandidatePayload)/AvalonDock.Mvvm.CommunityToolkit.dll;$(CandidatePayload)/AvalonDock.Mvvm.dll" />
-    <Reference Include="$(CandidatePayload)/Cadoryx.ViewModels.dll;$(CandidatePayload)/Cadoryx.ViewModels.Services.dll;$(CandidatePayload)/Cadoryx.CommandLine.dll;$(CandidatePayload)/Cadoryx.Agent.dll;$(CandidatePayload)/Cadoryx.AI.Contracts.dll;$(CandidatePayload)/CommunityToolkit.Mvvm.dll" />
     <ProjectReference Include="Kernel.csproj" />
-    <Reference Include="$(CandidatePayload)/Cadoryx.Db.dll;$(CandidatePayload)/Cadoryx.Commands.dll;$(CandidatePayload)/Cadoryx.Editor.dll;$(CandidatePayload)/Cadoryx.IO.dll;$(CandidatePayload)/Cadoryx.Sketching.dll;$(CandidatePayload)/Cadoryx.Lang.dll;$(CandidatePayload)/MathNet.Numerics.dll;$(CandidatePayload)/MessagePack.dll;$(CandidatePayload)/MessagePack.Annotations.dll;$(CandidatePayload)/Microsoft.NET.StringTools.dll" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <Compile Include="$(CandidateSource)/Cadoryx.Tests.Integration/Surfaces/GeneralFiniteSurfaceProductTests.cs;$(CandidateSource)/Cadoryx.Tests.Integration/Surfaces/FiniteSurface*.cs" />
+    <Compile Include="$(CandidateSource)/Cadoryx.Tests.Unit/Surfaces/FiniteSurface*.cs;$(CandidateSource)/Cadoryx.Tests.Integration/CadoryxArchive.cs" />
+    <Compile Include="$(CandidateSource)/Cadoryx.Tests.Integration/Storage/FormatEvolutionTests*.cs;$(CandidateSource)/Cadoryx.Tests.Integration/Storage/StorageTests*.cs;$(CandidateSource)/Cadoryx.Tests.Integration/Exchange/ExchangeFixtureTests*.cs" />
   </ItemGroup>
-  <ItemGroup><ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

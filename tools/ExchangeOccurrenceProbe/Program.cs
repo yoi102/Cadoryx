@@ -5,8 +5,9 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using OcctSharp;
-using OcctSharp.XdeMetadataWorkspaces;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 if(args.Length<2)throw new ArgumentException("make new-directory | inspect new-output.json input.xbf|input.step [...] | compare-material new-output.json source returned | material-controls new-output.json new-directory | compare-declared-material new-output.json source returned new-evidence-directory | declared-material-controls new-output.json new-directory | export-step new-output.json source.xbf new-output.step");
 static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
@@ -18,12 +19,8 @@ static double[] Matrix(global::OCCT.TopLoc_Location location)
 }
 static object Observe(XdeDocument document,string path)
 {
-    XdeDocumentLengthUnitSnapshot lengthUnit;
-    using(var metadata=XdeMetadataContext.Bind(document.Projections))
-        lengthUnit=metadata.ReadLengthUnit();
-    Require(lengthUnit.HasDeclaredLengthUnit
-        ? lengthUnit.MetersPerUnit is double scale && double.IsFinite(scale) && scale>0
-        : lengthUnit.MetersPerUnit is null,"Invalid document length-unit snapshot");
+    double? metersPerUnit=DocumentLengthUnit.Read(document);
+    Require(metersPerUnit is not double scale||double.IsFinite(scale)&&scale>0,"Invalid document length-unit snapshot");
     var groups=new Dictionary<string,int>();var graph=new List<object>();var leaves=new List<object>();
     int Group(string entry){if(!groups.TryGetValue(entry,out int group)){group=groups.Count;groups.Add(entry,group);}return group;}
     foreach(var root in document.GetFreeShapes())
@@ -56,7 +53,7 @@ static object Observe(XdeDocument document,string path)
                             {
                                 var measured=new List<object>();
                                 foreach(var styledFace in styledFaces)
-                                {using var located=world.Locate(styledFace);measured.Add(new{bounds=located.GetBoundingBox(),properties=located.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties});}
+                                {using var located=styledFace.Moved(world,false);measured.Add(new{bounds=located.GetBoundingBox(),properties=located.InspectAdaptiveProperties(MassPropertyKind.Area,1e-10).Properties});}
                                 styleMeasurements.Add(new{style.SurfaceColor,style.CurveColor,style.MaterialColor,style.EffectiveColor,measuredFaces=measured});
                             }
                             finally{foreach(var styledFace in styledFaces)styledFace.Dispose();}
@@ -75,26 +72,12 @@ static object Observe(XdeDocument document,string path)
         }
         finally{foreach(var item in occurrences)item.Dispose();}
     }
-    var dimensions=new List<object>();var tolerances=new List<object>();var datums=new List<object>();
-    foreach(var item in document.GetDimensions())
-    {
-        using var copy=item.GetSnapshot();var d=copy.Definition;
-        dimensions.Add(new{copy.Entry,type=d.Type.ToString(),values=d.Values,d.SemanticName,d.Description,d.FirstPoint,d.SecondPoint,
-            copy.FirstShapeEntries,copy.SecondShapeEntries,hasAuxiliaryPath=d.Path is not null,hasPresentation=d.Presentation is not null});
-    }
-    foreach(var item in document.GetGeometricTolerances())
-    {
-        using var copy=item.GetSnapshot();var d=copy.Definition;
-        tolerances.Add(new{copy.Entry,type=d.Type.ToString(),d.Value,d.SemanticName,d.Modifiers,copy.ShapeEntries,copy.DatumEntries,hasPresentation=d.Presentation is not null});
-    }
-    foreach(var item in document.GetDatums())
-    {
-        using var copy=item.GetSnapshot();var d=copy.Definition;
-        datums.Add(new{copy.Entry,d.Name,d.Identification,d.SemanticName,d.IsDatumTarget,copy.ShapeEntries,copy.ToleranceEntries});
-    }
+    // The application's reader gives values, tolerances and datum letters; the retired SDK also gave names, label entries and presentations.
+    object[] Pmi(params XdePmiKind[] kinds)=>document.GetPmi().Where(p=>kinds.Contains(p.Kind)).Select(p=>(object)new{kind=p.Kind.ToString(),p.Value,p.Upper,p.Lower,p.Fit,p.Name,p.DiameterZone,p.MaterialCondition,datums=p.Datums.ToArray()}).ToArray();
+    var dimensions=Pmi(XdePmiKind.Length,XdePmiKind.Angle,XdePmiKind.Radius,XdePmiKind.Diameter,XdePmiKind.Other);var tolerances=Pmi(XdePmiKind.GeometricTolerance);var datums=Pmi(XdePmiKind.Datum);
     return new{path,sha256=Hash(path),graph,leaves,pmi=new{dimensions,tolerances,datums,
         unitStatus="Per-PMI original units not measured; document property is observed independently and does not assign a unit to these values."},
-        documentLengthUnit=new{lengthUnit.HasDeclaredLengthUnit,lengthUnit.MetersPerUnit,
+        documentLengthUnit=new{HasDeclaredLengthUnit=metersPerUnit.HasValue,MetersPerUnit=metersPerUnit,
             basis="Owned XCAF document attribute snapshot; absent attribute remains unknown. This is not an original STEP context declaration or a per-PMI correspondence."},
         basis="Native same-document owned snapshots; per-leg labels/slots are not an exchange identity mapping"};
 }
@@ -125,10 +108,11 @@ if(args[0]=="make")
         {using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(x,y,0,0,0,1,angle);using var location=new global::OCCT.TopLoc_Location(transform);document.AddComponent(parent,definition,location).Name=name;}
         Add(module,part,"Bracket slot",0,0,0);Add(module,pin,"Pin slot",12,0,.2);
         Add(root,module,"Left module",-40,0,.35);Add(root,module,"Right module",50,30,-.6);Add(root,part,"Spare bracket",0,70,1.1);
-        var datum=document.CreateDatum(new XdeDatumDefinition{Name="A",Identification="A",SemanticName="Bracket support",Position=1},[endFaces[0]]);
-        document.CreateDimension(new XdeDimensionDefinition(XCAFDimTolObjectsDimensionType.XCAFDimTolObjects_DimensionType_Location_LinearDistance,[2])
-            {SemanticName="Bracket nominal source length",Description="Between measured x=0/x=2 source planes; unit declaration observed separately",FirstPoint=new(0,1.5,2),SecondPoint=new(2,1.5,2)},[endFaces[0]],[endFaces[2]]);
-        document.CreateGeometricTolerance(new XdeGeomToleranceDefinition{Type=XCAFDimTolObjectsGeomToleranceType.XCAFDimTolObjects_GeomToleranceType_Flatness,Value=.05,SemanticName="Bracket flatness"},[endFaces[0]],[datum]);
+        // Between the measured x=0 and x=2 source planes; the unit declaration is observed separately.
+        using var near=endFaces[0].Shape;using var far=endFaces[2].Shape;
+        document.AddDatum(part.Entry,near,"A");
+        document.AddDimension(part.Entry,near,far,new XdePmi(XdePmiKind.Length,2));
+        document.AddGeometricTolerance(part.Entry,near,new XdePmi(XdePmiKind.GeometricTolerance,.05,Name:"Flatness"),[("A",near,part.Entry)]);
         Require(edit.Commit(),"Source transaction failed");
     }
     string source=Path.Combine(directory,"source.xbf"),step=Path.Combine(directory,"source.step");
@@ -145,7 +129,7 @@ if(args[0]=="make")
         {using var placed=instance.GetLocatedShape();Require(placed.IsValid&&placed.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)==1,"Source instance is not a valid single solid");}
     }
     finally{foreach(var instance in instances)instance.Dispose();}
-    Require(native.GetDimensions().Length==1&&native.GetGeometricTolerances().Length==1&&native.GetDatums().Length==1,"Source persisted PMI inventory changed");
+    var pmi=native.GetPmi();Require(pmi.Count(p=>p.Kind==XdePmiKind.Length)==1&&pmi.Count(p=>p.Kind==XdePmiKind.GeometricTolerance)==1&&pmi.Count(p=>p.Kind==XdePmiKind.Datum)==1,"Source persisted PMI inventory changed");
     var records=new[]{Observe(native,source),Observe(exported,step)};
     Write(Path.Combine(directory,"native-observation.json"),records);
 }
@@ -196,7 +180,6 @@ else if(args[0]=="export-step")
 else throw new ArgumentException("Unknown probe action");
 static void Write(string output,object records)
 {
-    var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
-        .Select(m=>new{path=m.FileName,sha256=Hash(m.FileName)}).OrderBy(m=>m.path).ToArray();
+    var native=Cadoryx.Probes.ProbePayload.Native();
     using var file=new FileStream(output,FileMode.CreateNew,FileAccess.Write);JsonSerializer.Serialize(file,new{runtime=NativeRuntime.Info,nativeModules=native,records},new JsonSerializerOptions{WriteIndented=true,NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals});
 }

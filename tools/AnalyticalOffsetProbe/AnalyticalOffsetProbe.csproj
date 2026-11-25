@@ -1,12 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Managed only: the current projects, or with -p:OffsetFrozenDir (or FrozenCadoryx) the assemblies of a frozen build. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <OffsetFrozenDir Condition="'$(OffsetFrozenDir)' == ''">$(FrozenCadoryx)</OffsetFrozenDir>
   </PropertyGroup>
-  <Target Name="RequireFrozenApplication" BeforeTargets="ResolveReferences" Condition="'$(OffsetFrozenDir)'==''"><Error Text="Pass -p:OffsetFrozenDir=absolute frozen candidate or -p:FrozenCadoryx; this consumer must not rebuild Cadoryx." /></Target>
-  <ItemGroup>
+  <ItemGroup Condition="'$(OffsetFrozenDir)'==''"><ProjectReference Include="../../Cadoryx.Editor/Cadoryx.Editor.csproj" /></ItemGroup>
+  <ItemGroup Condition="'$(OffsetFrozenDir)'!=''">
     <Reference Include="Cadoryx.Db"><HintPath>$(OffsetFrozenDir)/Cadoryx.Db.dll</HintPath></Reference>
     <Reference Include="Cadoryx.Editor"><HintPath>$(OffsetFrozenDir)/Cadoryx.Editor.dll</HintPath></Reference>
     <Reference Include="Cadoryx.Kernel.Abstractions"><HintPath>$(OffsetFrozenDir)/Cadoryx.Kernel.Abstractions.dll</HintPath></Reference>
   </ItemGroup>
+  <ItemGroup><Compile Include="../ProbePayload.cs" Link="ProbePayload.cs" /></ItemGroup>
 </Project>

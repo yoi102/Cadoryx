@@ -3,7 +3,7 @@ using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Drawings;
 
 if(args.Length!=3||args[2] is not ("identity" or "rotate" or "center"))throw new ArgumentException("Usage: ThreadProjectionProbe input.brep output identity|rotate|center");
 string output=Path.GetFullPath(args[1]);Directory.CreateDirectory(output);

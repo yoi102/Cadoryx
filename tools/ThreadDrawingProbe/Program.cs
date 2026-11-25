@@ -1,3 +1,9 @@
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Commands.History;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.IO.Drawings;
+using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Security.Cryptography;
@@ -8,7 +14,7 @@ using Cadoryx.Editor;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Topology;
 
 if(args.Length!=2)throw new ArgumentException("Usage: ThreadDrawingProbe window-evidence output");
 string output=Path.GetFullPath(args[1]);Directory.CreateDirectory(output);var rows=new List<object>();
@@ -43,7 +49,6 @@ foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),
     if(assets.Count!=0)throw new InvalidOperationException("Drawing assets remain.");
 }
 var app=Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Select(p=>new{path=p,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p)))}).ToArray();
-var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)==Path.Combine(AppContext.BaseDirectory,"occt"))
-    .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
+var modules=Cadoryx.Probes.ProbePayload.Native();
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=true,applicationPayload=app,nativeModules=modules,rows},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("Frozen C5 drawing consumer PASS: three languages, native proof, reopened author data, vector PDF and zero assets.");

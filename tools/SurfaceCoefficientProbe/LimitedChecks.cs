@@ -1,6 +1,11 @@
+using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class LimitedChecks
 {
@@ -13,7 +18,7 @@ internal static class LimitedChecks
         foreach (bool fromUntil in new[] { false, true })
         foreach (bool hole in new[] { false, true })
         {
-            using var basis = ShapeFactory.CreateBox(10, 10, 5);
+            using var basis = NativePrimitiveFixtures.CreateBox(10, 10, 5);
             var faces = basis.GetFaces();
             try
             {

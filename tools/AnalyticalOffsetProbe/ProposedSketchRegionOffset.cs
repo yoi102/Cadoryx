@@ -1,6 +1,9 @@
 using System.Collections.Immutable;
 using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
 using Cadoryx.Editor;
+using Cadoryx.Editor.Sketches;
 
 namespace Cadoryx.OffsetPrototype;
 
