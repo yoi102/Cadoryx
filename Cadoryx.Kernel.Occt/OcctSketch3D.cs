@@ -37,7 +37,7 @@ public sealed partial class OcctGeometryKernel
         try
         {
             if(recipe.Curve==Sketch3DCurve.Spline)
-                edges.Add(FreeformAuthoring.InterpolateCurve([..recipe.Points.Select(p=>new ModelPoint(p.X,p.Y,p.Z))],periodic:recipe.Closed));
+                edges.Add(SplineEdge(recipe));
             else
             {
                 var points=recipe.Points;int n=points.Length,segments=recipe.Closed?n:n-1;
@@ -65,6 +65,38 @@ public sealed partial class OcctGeometryKernel
             return maker.Wire();
         }
         finally{foreach(var edge in edges)edge.Dispose();}
+    }
+
+    /// <summary>The interpolating spline, leaving its ends along the constrained axes towards the neighbouring point.</summary>
+    private static Shape SplineEdge(Sketch3DRecipe recipe)
+    {
+        var points=recipe.Points;int n=points.Length;
+        Vector3d? Tangent(int at)
+        {
+            int index=recipe.Constraints.IsDefaultOrEmpty?-1:recipe.Constraints.FirstOrDefault(c=>c.TangentAxis>=0&&c.A==at,new(Sketch3DConstraintKind.Fix,0)).TangentAxis;
+            if(index<0)return null;
+            var chord=at==0?points[1]-points[0]:points[n-1]-points[n-2];
+            double along=index switch{0=>chord.X,1=>chord.Y,_=>chord.Z};
+            if(Math.Abs(along)<=1e-9*Math.Max(1,chord.Length))throw new CadValidationException($"The end tangent at point {at+1} is square to the spline there, so its direction is not defined.");
+            return new Vector3d(index==0?Math.Sign(along):0,index==1?Math.Sign(along):0,index==2?Math.Sign(along):0);
+        }
+        var first=Tangent(0);var last=Tangent(n-1);
+        ModelPoint? P(Vector3d? v)=>v is {} t?new ModelPoint(t.X,t.Y,t.Z):null;
+        var edge=FreeformAuthoring.InterpolateCurve([..points.Select(p=>new ModelPoint(p.X,p.Y,p.Z))],P(first),P(last),periodic:recipe.Closed);
+        if(first is null&&last is null)return edge;
+        try
+        {
+            using var native=global::OCCT.TopoDSFunctions.Edge(edge);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(native);
+            void Check(Vector3d? wanted,double parameter)
+            {
+                if(wanted is not {} w)return;
+                var t=edge.EvaluateEdge(parameter).Tangent;
+                if(new Vector3d(t.X,t.Y,t.Z).Normalized().Dot(w)<1-1e-9)throw new CadValidationException("The spline does not follow its end tangent.");
+            }
+            Check(first,curve.FirstParameter());Check(last,curve.LastParameter());
+            return edge;
+        }
+        catch{edge.Dispose();throw;}
     }
 
     private static Shape LineEdge(Vector3d a,Vector3d b)

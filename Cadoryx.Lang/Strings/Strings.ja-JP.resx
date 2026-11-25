@@ -3801,8 +3801,8 @@
   <data name="ConfigurationExportFolder" xml:space="preserve"><value>ファミリー文書の保存フォルダーを選択</value></data>
   <data name="ConfigurationExportCancelled" xml:space="preserve"><value>書き出しを取り消しました。</value></data>
   <data name="WeldmentRotation" xml:space="preserve"><value>部材軸まわりの断面回転（°）</value></data>
-  <data name="Sketch3DConstraints" xml:space="preserve"><value>拘束（fix 点; length 区間 長さ; x/y/z 区間; angle 区間 区間 度; perp 区間 区間; parallel 区間 区間; coincident 点 点）</value></data>
-  <data name="Sketch3DConstraintError" xml:space="preserve"><value>拘束「{0}」を読み取れません。fix 点、length 区間 長さ、x/y/z 区間、angle 区間 区間 度、perp 区間 区間、parallel 区間 区間、coincident 点 点 を使ってください。</value></data>
+  <data name="Sketch3DConstraints" xml:space="preserve"><value>拘束（fix 点; length 区間 長さ; x/y/z 区間; angle 区間 区間 度; perp 区間 区間; parallel 区間 区間; coincident 点 点; planex/planey/planez 点 座標; distance 点 点 値; equal 区間 区間; online 点 区間; coplanar 区間 区間; tangentx/tangenty/tangentz 端点）</value></data>
+  <data name="Sketch3DConstraintError" xml:space="preserve"><value>拘束「{0}」を読み取れません。fix 点、length 区間 長さ、x/y/z 区間、angle 区間 区間 度、perp 区間 区間、parallel 区間 区間、coincident 点 点、planex/planey/planez 点 座標、distance 点 点 値、equal 区間 区間、online 点 区間、coplanar 区間 区間、tangentx/tangenty/tangentz 端点 を使ってください。</value></data>
   <data name="Sketch3DFullyConstrained" xml:space="preserve"><value>完全拘束です。</value></data>
   <data name="Sketch3DFreeDegrees" xml:space="preserve"><value>残り自由度 {0}。</value></data>
   <data name="DrawingWeldSymbol" xml:space="preserve"><value>溶接記号</value></data>

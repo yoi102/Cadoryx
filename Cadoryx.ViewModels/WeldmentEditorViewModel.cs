@@ -173,9 +173,12 @@ public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
     [
         ("fix",Sketch3DConstraintKind.Fix,1),("length",Sketch3DConstraintKind.Length,1),("x",Sketch3DConstraintKind.AlongX,1),
         ("y",Sketch3DConstraintKind.AlongY,1),("z",Sketch3DConstraintKind.AlongZ,1),("angle",Sketch3DConstraintKind.Angle,2),
-        ("perp",Sketch3DConstraintKind.Perpendicular,2),("parallel",Sketch3DConstraintKind.Parallel,2),("coincident",Sketch3DConstraintKind.Coincident,2)
+        ("perp",Sketch3DConstraintKind.Perpendicular,2),("parallel",Sketch3DConstraintKind.Parallel,2),("coincident",Sketch3DConstraintKind.Coincident,2),
+        ("planex",Sketch3DConstraintKind.PlaneX,1),("planey",Sketch3DConstraintKind.PlaneY,1),("planez",Sketch3DConstraintKind.PlaneZ,1),("distance",Sketch3DConstraintKind.Distance,2),
+        ("equal",Sketch3DConstraintKind.EqualLength,2),("online",Sketch3DConstraintKind.PointOnLine,2),("coplanar",Sketch3DConstraintKind.Coplanar,2),
+        ("tangentx",Sketch3DConstraintKind.TangentX,1),("tangenty",Sketch3DConstraintKind.TangentY,1),("tangentz",Sketch3DConstraintKind.TangentZ,1)
     ];
-    /// <summary>Constraints separated by semicolons: fix P; length S L; x S; y S; z S; angle S T deg; perp S T; parallel S T; coincident P Q.</summary>
+    /// <summary>Constraints separated by semicolons: fix P; length S L; x S; y S; z S; angle S T deg; perp S T; parallel S T; coincident P Q; planex/planey/planez P v; distance P Q v; equal S T; online P S; coplanar S T; tangentx/tangenty/tangentz P (an end of an open spline).</summary>
     public static ImmutableArray<Sketch3DConstraint> ParseConstraints(string text)
     {
         var result=ImmutableArray.CreateBuilder<Sketch3DConstraint>();
@@ -183,11 +186,11 @@ public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
         {
             var parts=item.Split(' ',StringSplitOptions.RemoveEmptyEntries);
             var word=ConstraintWords.FirstOrDefault(w=>string.Equals(w.Word,parts[0],StringComparison.OrdinalIgnoreCase));
-            bool hasValue=word.Kind is Sketch3DConstraintKind.Length or Sketch3DConstraintKind.Angle;
+            bool hasValue=new Sketch3DConstraint(word.Kind,0).HasValue;
             var numbers=parts.Skip(1).Select(p=>double.TryParse(p,NumberStyles.Float,CultureInfo.InvariantCulture,out var v)?v:double.NaN).ToArray();
             if(word.Word is null||numbers.Length!=word.References+(hasValue?1:0)||numbers.Any(double.IsNaN)||numbers.Take(word.References).Any(v=>v!=Math.Floor(v)))
                 throw new CadValidationException(string.Format(CultureInfo.CurrentCulture,L("Sketch3DConstraintError",
-                    "Cannot read constraint \"{0}\"; use fix P, length S L, x S, y S, z S, angle S T deg, perp S T, parallel S T or coincident P Q."),item));
+                    "Cannot read constraint \"{0}\"."),item));
             result.Add(new(word.Kind,(int)numbers[0],word.References==2?(int)numbers[1]:-1,hasValue?numbers[^1]:0));
         }
         return result.ToImmutable();

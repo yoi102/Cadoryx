@@ -3823,8 +3823,8 @@
   <data name="ConfigurationExportFolder" xml:space="preserve"><value>Choose the folder for the family documents</value></data>
   <data name="ConfigurationExportCancelled" xml:space="preserve"><value>Export cancelled.</value></data>
   <data name="WeldmentRotation" xml:space="preserve"><value>Section rotation about the member axis (°)</value></data>
-  <data name="Sketch3DConstraints" xml:space="preserve"><value>Constraints (fix P; length S L; x/y/z S; angle S T deg; perp S T; parallel S T; coincident P Q)</value></data>
-  <data name="Sketch3DConstraintError" xml:space="preserve"><value>Cannot read constraint "{0}"; use fix P, length S L, x S, y S, z S, angle S T deg, perp S T, parallel S T or coincident P Q.</value></data>
+  <data name="Sketch3DConstraints" xml:space="preserve"><value>Constraints (fix P; length S L; x/y/z S; angle S T deg; perp S T; parallel S T; coincident P Q; planex/planey/planez P v; distance P Q v; equal S T; online P S; coplanar S T; tangentx/tangenty/tangentz end)</value></data>
+  <data name="Sketch3DConstraintError" xml:space="preserve"><value>Cannot read constraint "{0}"; use fix P; length S L; x/y/z S; angle S T deg; perp S T; parallel S T; coincident P Q; planex/planey/planez P v; distance P Q v; equal S T; online P S; coplanar S T; tangentx/tangenty/tangentz end.</value></data>
   <data name="Sketch3DFullyConstrained" xml:space="preserve"><value>Fully constrained.</value></data>
   <data name="Sketch3DFreeDegrees" xml:space="preserve"><value>{0} degrees of freedom remain.</value></data>
   <data name="DrawingWeldSymbol" xml:space="preserve"><value>Weld symbol</value></data>

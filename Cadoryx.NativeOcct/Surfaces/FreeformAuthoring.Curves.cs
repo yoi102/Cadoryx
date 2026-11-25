@@ -12,8 +12,8 @@ public static partial class FreeformAuthoring
     {
         ArgumentNullException.ThrowIfNull(points);
         if (points.Count < (periodic ? 3 : 2)) throw new ArgumentOutOfRangeException(nameof(points));
-        if (initialTangent.HasValue != finalTangent.HasValue)
-            throw new ArgumentException("Initial and final tangents must be supplied together.");
+        if (periodic && (initialTangent.HasValue || finalTangent.HasValue))
+            throw new ArgumentException("A periodic curve has no end tangents.");
         SketchModeling.ValidateTolerance(tolerance, nameof(tolerance));
         using var nativePoints = Handle_NCollection_HArray1_gp_Pnt.Create(1, points.Count);
         for (int index = 0; index < points.Count; ++index)
@@ -23,7 +23,24 @@ public static partial class FreeformAuthoring
             nativePoints.SetValue(index + 1, point);
         }
         using var interpolation = new GeomAPI_Interpolate(nativePoints, periodic, tolerance);
-        if (initialTangent is { } initial && finalTangent is { } final)
+        if (initialTangent.HasValue != finalTangent.HasValue)
+        {
+            var only = initialTangent ?? finalTangent!.Value;
+            RequireFinite(only, initialTangent.HasValue ? nameof(initialTangent) : nameof(finalTangent));
+            using var vector = new gp_Vec(only.X, only.Y, only.Z);
+            if (vector.SquareMagnitude() <= gp.Resolution())
+                throw new ArgumentException("Endpoint tangents must be finite and non-zero.");
+            using var vectors = new NCollection_Array1_gp_Vec(1, points.Count);
+            using var flags = Handle_NCollection_HArray1_bool.Create(1, points.Count);
+            int at = initialTangent.HasValue ? 1 : points.Count;
+            for (int index = 1; index <= points.Count; ++index)
+            {
+                vectors.SetValue(index, vector);
+                flags.SetValue(index, index == at);
+            }
+            interpolation.Load(vectors, flags, true);
+        }
+        else if (initialTangent is { } initial && finalTangent is { } final)
         {
             RequireFinite(initial, nameof(initialTangent));
             RequireFinite(final, nameof(finalTangent));

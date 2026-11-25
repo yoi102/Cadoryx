@@ -3801,8 +3801,8 @@
   <data name="ConfigurationExportFolder" xml:space="preserve"><value>选择系列文档的保存文件夹</value></data>
   <data name="ConfigurationExportCancelled" xml:space="preserve"><value>已取消导出。</value></data>
   <data name="WeldmentRotation" xml:space="preserve"><value>截面绕构件轴旋转（°）</value></data>
-  <data name="Sketch3DConstraints" xml:space="preserve"><value>约束（fix 点; length 段 长度; x/y/z 段; angle 段 段 度; perp 段 段; parallel 段 段; coincident 点 点）</value></data>
-  <data name="Sketch3DConstraintError" xml:space="preserve"><value>无法识别约束“{0}”；请使用 fix 点、length 段 长度、x/y/z 段、angle 段 段 度、perp 段 段、parallel 段 段 或 coincident 点 点。</value></data>
+  <data name="Sketch3DConstraints" xml:space="preserve"><value>约束（fix 点; length 段 长度; x/y/z 段; angle 段 段 度; perp 段 段; parallel 段 段; coincident 点 点; planex/planey/planez 点 坐标; distance 点 点 值; equal 段 段; online 点 段; coplanar 段 段; tangentx/tangenty/tangentz 端点）</value></data>
+  <data name="Sketch3DConstraintError" xml:space="preserve"><value>无法识别约束“{0}”；请使用 fix 点; length 段 长度; x/y/z 段; angle 段 段 度; perp 段 段; parallel 段 段; coincident 点 点; planex/planey/planez 点 坐标; distance 点 点 值; equal 段 段; online 点 段; coplanar 段 段; tangentx/tangenty/tangentz 端点。</value></data>
   <data name="Sketch3DFullyConstrained" xml:space="preserve"><value>已完全约束。</value></data>
   <data name="Sketch3DFreeDegrees" xml:space="preserve"><value>剩余 {0} 个自由度。</value></data>
   <data name="DrawingWeldSymbol" xml:space="preserve"><value>焊接符号</value></data>

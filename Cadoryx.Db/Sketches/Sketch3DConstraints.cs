@@ -11,15 +11,31 @@ namespace Cadoryx.Db.Sketches;
 /// <item>Angle: the turn from segment A to segment B is Value degrees (0 = straight on).</item>
 /// <item>Perpendicular/Parallel: segments A and B.</item>
 /// <item>Coincident: points A and B coincide (e.g. to close a loop onto an existing point).</item>
+/// <item>PlaneX/PlaneY/PlaneZ: point A lies in the plane where that coordinate is Value.</item>
+/// <item>Distance: points A and B are Value apart.</item>
+/// <item>EqualLength: segments A and B are equally long.</item>
+/// <item>PointOnLine: point A lies on the line through segment B.</item>
+/// <item>Coplanar: segments A and B lie in one plane.</item>
+/// <item>TangentX/TangentY/TangentZ: an open spline leaves its end point A (the first or the last) along that axis. The points are not moved by it.</item>
 /// </list>
 /// </summary>
-public enum Sketch3DConstraintKind { Fix=0, Length=1, AlongX=2, AlongY=3, AlongZ=4, Angle=5, Perpendicular=6, Parallel=7, Coincident=8 }
+public enum Sketch3DConstraintKind { Fix=0, Length=1, AlongX=2, AlongY=3, AlongZ=4, Angle=5, Perpendicular=6, Parallel=7, Coincident=8,
+    PlaneX=9, PlaneY=10, PlaneZ=11, Distance=12, EqualLength=13, PointOnLine=14, Coplanar=15, TangentX=16, TangentY=17, TangentZ=18 }
 
 public sealed record Sketch3DConstraint(Sketch3DConstraintKind Kind,int A,int B=-1,double Value=0)
 {
-    public bool HasValue=>Kind is Sketch3DConstraintKind.Length or Sketch3DConstraintKind.Angle;
-    public bool UsesSegmentB=>Kind is Sketch3DConstraintKind.Angle or Sketch3DConstraintKind.Perpendicular or Sketch3DConstraintKind.Parallel;
-    public bool UsesPoints=>Kind is Sketch3DConstraintKind.Fix or Sketch3DConstraintKind.Coincident;
+    public bool HasValue=>Kind is Sketch3DConstraintKind.Length or Sketch3DConstraintKind.Angle or Sketch3DConstraintKind.Distance||UsesPlane;
+    public bool UsesPlane=>Kind is Sketch3DConstraintKind.PlaneX or Sketch3DConstraintKind.PlaneY or Sketch3DConstraintKind.PlaneZ;
+    public bool UsesSegmentB=>Kind is Sketch3DConstraintKind.Angle or Sketch3DConstraintKind.Perpendicular or Sketch3DConstraintKind.Parallel or
+        Sketch3DConstraintKind.EqualLength or Sketch3DConstraintKind.PointOnLine or Sketch3DConstraintKind.Coplanar;
+    /// <summary>A is a point (B is one too for the kinds with two points).</summary>
+    public bool UsesPoints=>Kind is Sketch3DConstraintKind.Fix or Sketch3DConstraintKind.Coincident or Sketch3DConstraintKind.Distance or Sketch3DConstraintKind.PointOnLine||UsesPlane||TangentAxis>=0;
+    public bool UsesPointB=>Kind is Sketch3DConstraintKind.Coincident or Sketch3DConstraintKind.Distance;
+    /// <summary>The axis of an end tangent, 0 to 2; -1 for the other kinds.</summary>
+    public int TangentAxis=>Kind is >=Sketch3DConstraintKind.TangentX and <=Sketch3DConstraintKind.TangentZ?Kind-Sketch3DConstraintKind.TangentX:-1;
+    /// <summary>Kinds older readers do not know.</summary>
+    public bool IsExtended=>Kind>=Sketch3DConstraintKind.PlaneX;
+    public override string ToString()=>FormattableString.Invariant($"{Kind} {A+1}{(B<0?"":" "+(B+1))}{(HasValue?FormattableString.Invariant($" {Value:0.######}"):"")}");
 }
 
 /// <summary>Result of solving: the moved points and the degrees of freedom the constraints leave.</summary>
@@ -44,10 +60,10 @@ public static class Sketch3DSolver
             if(c is null||!Enum.IsDefined(c.Kind)||!double.IsFinite(c.Value))throw new CadValidationException("Invalid 3D sketch constraint.");
             int limitA=c.UsesPoints?points:segments;
             if(c.A<0||c.A>=limitA)throw new CadValidationException($"3D sketch constraint {c.Kind} refers to a missing {(c.UsesPoints?"point":"segment")}.");
-            if(c.Kind==Sketch3DConstraintKind.Coincident&&(c.B<0||c.B>=points||c.B==c.A)||c.UsesSegmentB&&(c.B<0||c.B>=segments||c.B==c.A)||
-                !c.UsesSegmentB&&c.Kind!=Sketch3DConstraintKind.Coincident&&c.B!=-1)
+            if(c.UsesPointB&&(c.B<0||c.B>=points||c.B==c.A)||c.UsesSegmentB&&(c.B<0||c.B>=segments||c.B==c.A&&c.Kind!=Sketch3DConstraintKind.PointOnLine)||
+                c.Kind==Sketch3DConstraintKind.PointOnLine&&(c.A==c.B||c.A==(c.B+1)%points)||!c.UsesSegmentB&&!c.UsesPointB&&c.B!=-1)
                 throw new CadValidationException($"3D sketch constraint {c.Kind} has an invalid second reference.");
-            if(c.Kind==Sketch3DConstraintKind.Length&&c.Value is <= 1e-6 or > 1_000_000||c.Kind==Sketch3DConstraintKind.Angle&&c.Value is < 0 or >= 180||
+            if(c.Kind is Sketch3DConstraintKind.Length or Sketch3DConstraintKind.Distance&&c.Value is <= 1e-6 or > 1_000_000||c.UsesPlane&&Math.Abs(c.Value)>1_000_000||c.Kind==Sketch3DConstraintKind.Angle&&c.Value is < 0 or >= 180||
                 !c.HasValue&&c.Value!=0)
                 throw new CadValidationException($"3D sketch constraint {c.Kind} has a value out of range.");
         }
@@ -56,6 +72,32 @@ public static class Sketch3DSolver
     public static Sketch3DSolution Solve(ImmutableArray<Vector3d> authored,bool closed,ImmutableArray<Sketch3DConstraint> constraints,CancellationToken token=default)
     {
         Validate(authored.Length,closed,constraints);
+        var solution=TrySolve(authored,closed,constraints,token,out double remaining);
+        if(solution is not null)return solution;
+        var together=Conflict(authored,closed,constraints,token);
+        throw new CadValidationException(FormattableString.Invariant($"The 3D sketch constraints conflict or cannot be met (remaining error {remaining:g3}).")+
+            (together.IsEmpty?"":" Not met together from here: "+string.Join("; ",together)));
+    }
+    /// <summary>
+    /// A set of constraints that cannot be met together from the authored points, while any of them left out can. Empty when there are too many to
+    /// search. It is found by solving, so it says where the solver fails, not that no solution exists.
+    /// </summary>
+    private static ImmutableArray<Sketch3DConstraint> Conflict(ImmutableArray<Vector3d> authored,bool closed,ImmutableArray<Sketch3DConstraint> constraints,CancellationToken token)
+    {
+        if(constraints.Length>64||authored.Length>64)return [];
+        var clock=System.Diagnostics.Stopwatch.StartNew();var kept=constraints;
+        foreach(var c in constraints)
+        {
+            token.ThrowIfCancellationRequested();
+            if(clock.Elapsed>TimeSpan.FromSeconds(5))return [];
+            var without=kept.Remove(c);
+            if(TrySolve(authored,closed,without,token,out _) is null)kept=without;
+        }
+        return kept;
+    }
+    private static Sketch3DSolution? TrySolve(ImmutableArray<Vector3d> authored,bool closed,ImmutableArray<Sketch3DConstraint> constraints,CancellationToken token,out double remaining)
+    {
+        remaining=0;constraints=constraints.RemoveAll(c=>c.TangentAxis>=0);
         int n=authored.Length,unknowns=3*n;
         var x0=new double[unknowns];for(int i=0;i<n;i++){x0[3*i]=authored[i].X;x0[3*i+1]=authored[i].Y;x0[3*i+2]=authored[i].Z;}
         if(constraints.IsEmpty)return new(authored,unknowns,0,0);
@@ -108,8 +150,8 @@ public static class Sketch3DSolver
             x=trial;r=tr;
         }
         double residual=MaxConstraintResidual(r);
-        if(residual>Math.Max(1e-7,Tolerance*scale)*10)
-            throw new CadValidationException(FormattableString.Invariant($"The 3D sketch constraints conflict or cannot be met (remaining error {residual:g3})."));
+        remaining=residual;
+        if(residual>Math.Max(1e-7,Tolerance*scale)*10)return null;
         var solved=Enumerable.Range(0,n).Select(i=>new Vector3d(x[3*i],x[3*i+1],x[3*i+2])).ToImmutableArray();
         int rank=Rank(Jacobian(x,x0,n,closed,constraints,r),r.Length,unknowns);
         return new(solved,unknowns-rank,residual,iteration);
@@ -136,6 +178,18 @@ public static class Sketch3DSolver
                 case Sketch3DConstraintKind.AlongZ:{var d=Segment(x,c.A,n);r.Add(d.X);r.Add(d.Y);break;}
                 case Sketch3DConstraintKind.Angle:r.Add(Unit(Segment(x,c.A,n)).Dot(Unit(Segment(x,c.B,n)))-Math.Cos(c.Value*Math.PI/180));break;
                 case Sketch3DConstraintKind.Perpendicular:r.Add(Unit(Segment(x,c.A,n)).Dot(Unit(Segment(x,c.B,n))));break;
+                case Sketch3DConstraintKind.PlaneX:r.Add(P(x,c.A).X-c.Value);break;
+                case Sketch3DConstraintKind.PlaneY:r.Add(P(x,c.A).Y-c.Value);break;
+                case Sketch3DConstraintKind.PlaneZ:r.Add(P(x,c.A).Z-c.Value);break;
+                case Sketch3DConstraintKind.Distance:r.Add((P(x,c.A)-P(x,c.B)).Length-c.Value);break;
+                case Sketch3DConstraintKind.EqualLength:r.Add(Segment(x,c.A,n).Length-Segment(x,c.B,n).Length);break;
+                // Millimetres from the line, so that a long line is held as closely as a short one.
+                case Sketch3DConstraintKind.PointOnLine:{var k=(P(x,c.A)-P(x,c.B)).Cross(Unit(Segment(x,c.B,n)));r.Add(k.X);r.Add(k.Y);r.Add(k.Z);break;}
+                case Sketch3DConstraintKind.Coplanar:
+                {
+                    var u=Unit(Segment(x,c.A,n));var v=Unit(Segment(x,c.B,n));var w=P(x,c.B)-P(x,c.A);double length=Math.Max(1,w.Length);
+                    r.Add(u.Cross(v).Dot(w)/length);break;
+                }
                 case Sketch3DConstraintKind.Parallel:{var k=Unit(Segment(x,c.A,n)).Cross(Unit(Segment(x,c.B,n)));r.Add(k.X);r.Add(k.Y);r.Add(k.Z);break;}
             }
         }
@@ -150,7 +204,7 @@ public static class Sketch3DSolver
         var touched=new HashSet<int>();
         foreach(var c in constraints)
         {
-            if(c.UsesPoints){touched.Add(c.A);if(c.B>=0)touched.Add(c.B);}
+            if(c.UsesPoints){touched.Add(c.A);if(c.B>=0)touched.Add(c.B);if(c.UsesSegmentB)touched.Add((c.B+1)%n);}
             else{touched.Add(c.A);touched.Add((c.A+1)%n);if(c.B>=0){touched.Add(c.B);touched.Add((c.B+1)%n);}}
         }
         var probe=(double[])x.Clone();

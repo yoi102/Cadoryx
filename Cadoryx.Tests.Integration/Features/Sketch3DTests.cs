@@ -3,6 +3,7 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.IO;
+using Cadoryx.IO.Sections;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.NativeOcct;
@@ -169,6 +170,71 @@ public sealed class Sketch3DTests
         using var loaded=await new CadDocumentStorage().LoadAsync(path,new MemoryAssetStore());
         var saved=Assert.IsType<Sketch3DRecipe>(loaded.Snapshot.Features.Values.Single().Recipe);
         Assert.Equal(250,saved.Constraints[6].Value);Assert.Equal(RouteConstraints.Length,saved.Constraints.Length);
+    }
+
+    private static Sketch3DConstraint C(Sketch3DConstraintKind kind,int a,int b=-1,double value=0)=>new(kind,a,b,value);
+
+    [Fact]
+    public void FurtherConstraintsAreMet()
+    {
+        ImmutableArray<Vector3d> rough=[new(0,0,0),new(52,3,1),new(47,44,2),new(-3,38,9),new(20,20,30)];
+        var points=Sketch3DSolver.Solve(rough,false,[C(Sketch3DConstraintKind.Fix,0),C(Sketch3DConstraintKind.PlaneZ,1,value:5),C(Sketch3DConstraintKind.PlaneX,2,value:50),
+            C(Sketch3DConstraintKind.PlaneY,3,value:40),C(Sketch3DConstraintKind.Distance,0,4,45),C(Sketch3DConstraintKind.EqualLength,0,2),C(Sketch3DConstraintKind.Coplanar,0,2)]).Points;
+        Assert.Equal(5,points[1].Z,9);Assert.Equal(50,points[2].X,9);Assert.Equal(40,points[3].Y,9);Assert.Equal(45,(points[4]-points[0]).Length,8);
+        Assert.Equal((points[1]-points[0]).Length,(points[3]-points[2]).Length,8);
+        Assert.Equal(0,(points[1]-points[0]).Normalized().Cross((points[3]-points[2]).Normalized()).Dot((points[2]-points[0]).Normalized()),8);
+        // The last point lands on the first segment's line.
+        var online=Sketch3DSolver.Solve(rough,false,[C(Sketch3DConstraintKind.Fix,0),C(Sketch3DConstraintKind.Fix,1),C(Sketch3DConstraintKind.PointOnLine,4,0)]);
+        Assert.Equal(0,(online.Points[4]-rough[0]).Cross((rough[1]-rough[0]).Normalized()).Length,8);Assert.Equal(7,online.FreeDegrees);
+        foreach(var wrong in new[]{C(Sketch3DConstraintKind.PointOnLine,1,0),C(Sketch3DConstraintKind.Distance,1,1,5),C(Sketch3DConstraintKind.Distance,0,1,0),C(Sketch3DConstraintKind.PlaneX,5,value:1),C(Sketch3DConstraintKind.PlaneX,0,1,1),C(Sketch3DConstraintKind.EqualLength,0,0)})
+            Assert.Throws<CadValidationException>(()=>Sketch3DSolver.Validate(5,false,[wrong]));
+        ImmutableArray<Sketch3DConstraint> all=[C(Sketch3DConstraintKind.PlaneX,0,value:-1.5),C(Sketch3DConstraintKind.Distance,0,4,45),C(Sketch3DConstraintKind.EqualLength,0,2),C(Sketch3DConstraintKind.PointOnLine,4,0),C(Sketch3DConstraintKind.Coplanar,0,2),C(Sketch3DConstraintKind.TangentY,0)];
+        var text=WeldmentEditorViewModel.FormatConstraints(all);Assert.Equal("planex 0 -1.5; distance 0 4 45; equal 0 2; online 4 0; coplanar 0 2; tangenty 0",text);
+        Assert.Equal(all.ToArray(),WeldmentEditorViewModel.ParseConstraints(text).ToArray());
+    }
+
+    [Fact]
+    public void AConflictNamesOnlyTheConstraintsInvolved()
+    {
+        var error=Assert.Throws<CadValidationException>(()=>Sketch3DSolver.Solve(Rough,false,[..RouteConstraints,C(Sketch3DConstraintKind.PlaneX,1,value:250)]));
+        Assert.Contains("Fix 1",error.Message);Assert.Contains("AlongX 1",error.Message);Assert.Contains("Length 1 300",error.Message);Assert.Contains("PlaneX 2 250",error.Message);
+        Assert.DoesNotContain("AlongY",error.Message);Assert.DoesNotContain("AlongZ",error.Message);Assert.DoesNotContain("Length 2",error.Message);
+        var pair=Assert.Throws<CadValidationException>(()=>Sketch3DSolver.Solve(Rough,false,[C(Sketch3DConstraintKind.Parallel,0,1),C(Sketch3DConstraintKind.Length,0,value:100),C(Sketch3DConstraintKind.Length,2,value:9),C(Sketch3DConstraintKind.Length,0,value:200)]));
+        Assert.EndsWith("Length 1 100; Length 1 200",pair.Message);
+    }
+
+    [Fact]
+    public async Task ASplineLeavesItsEndsAlongTheirTangentsAndIsStored()
+    {
+        ImmutableArray<Vector3d> points=[new(0,0,0),new(40,30,10),new(90,20,30)];
+        foreach(var tangents in new[]{new[]{C(Sketch3DConstraintKind.TangentX,0)},[C(Sketch3DConstraintKind.TangentZ,2)],[C(Sketch3DConstraintKind.TangentY,0),C(Sketch3DConstraintKind.TangentX,2)]})
+        {
+            await using var session=await Session(new Sketch3DRecipe(points,Sketch3DCurve.Spline){Constraints=[..tangents]});
+            using var shape=OcctGeometryBridge.ReadShape(session.Snapshot.Bodies.Values.Single().Geometry,session.Assets);
+            var edge=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE).Single();using var native=global::OCCT.TopoDSFunctions.Edge(edge);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(native);
+            foreach(var t in tangents)
+            {
+                var v=edge.EvaluateEdge(t.A==0?curve.FirstParameter():curve.LastParameter()).Tangent;var d=new Vector3d(v.X,v.Y,v.Z).Normalized();
+                Assert.Equal(1,Math.Abs(t.TangentAxis switch{0=>d.X,1=>d.Y,_=>d.Z}),9);
+            }
+            edge.Dispose();
+            using var files=new TestFiles();string path=files.PathFor("tangent.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
+            using var loaded=await new CadDocumentStorage().LoadAsync(path,new MemoryAssetStore());
+            Assert.Equal(tangents,Assert.IsType<Sketch3DRecipe>(loaded.Snapshot.Features.Values.Single().Recipe).Constraints.ToArray());
+        }
+        foreach(var bad in new[]{new Sketch3DRecipe(points){Constraints=[C(Sketch3DConstraintKind.TangentX,0)]},new Sketch3DRecipe(points,Sketch3DCurve.Spline){Constraints=[C(Sketch3DConstraintKind.TangentX,1)]},
+            new Sketch3DRecipe(points,Sketch3DCurve.Spline,Closed:true){Constraints=[C(Sketch3DConstraintKind.TangentX,0)]}})Assert.Throws<CadValidationException>(bad.Validate);
+    }
+
+    [Fact]
+    public async Task OnlyNewConstraintKindsDeclareTheirCapability()
+    {
+        foreach(bool extended in new[]{false,true})
+        {
+            await using var session=await Session(new Sketch3DRecipe(Rough){Constraints=extended?[C(Sketch3DConstraintKind.PlaneZ,1,value:3)]:RouteConstraints});
+            using var files=new TestFiles();string path=files.PathFor("c.cadoryx");await session.SaveAsync(new CadDocumentStorage(),path);
+            Assert.Equal(extended,CadoryxArchive.Manifest(path).RequiredCapabilities.Contains(ExtendedModelingCapability.Sketch3DRelations));
+        }
     }
 
     [Fact]

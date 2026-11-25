@@ -30,6 +30,9 @@ public sealed record Sketch3DRecipe(ImmutableArray<Vector3d> Points,Sketch3DCurv
             throw new CadValidationException("A 3D sketch needs 2–1024 points (3 when closed).");
         foreach(var p in Points)p.Validate();
         Sketch3DSolver.Validate(Points.Length,Closed,Constraints);
+        if(!Constraints.IsDefaultOrEmpty&&Constraints.Where(c=>c.TangentAxis>=0).ToArray() is {Length:>0} tangents&&
+            (Curve!=Sketch3DCurve.Spline||Closed||tangents.Any(c=>c.A!=0&&c.A!=Points.Length-1)||tangents.Select(c=>c.A).Distinct().Count()!=tangents.Length))
+            throw new CadValidationException("An end tangent belongs to the first or the last point of an open spline, once for each.");
         if(!double.IsFinite(BendRadius)||BendRadius<0||BendRadius>100_000||BendRadius>0&&Curve!=Sketch3DCurve.Polyline)
             throw new CadValidationException("A bend radius applies to polylines only and must be between 0 and 100000 mm.");
         // Constrained sketches are checked geometrically after solving, on the solved points.
