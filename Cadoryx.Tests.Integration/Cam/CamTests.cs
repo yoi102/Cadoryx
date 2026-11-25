@@ -218,7 +218,7 @@ public sealed class CamTests(ITestOutputHelper output)
     public async Task ReferencesBecomeStaleAndOnlyProvenOnesFollow()
     {
         await using var p=await Block();var features=await p.Features();
-        var top=await CamService.ReferenceAsync(p.Doc,features.Faces.Single(f=>f.FacesUp).Face,Kernel,p.Session.Assets);
+        var top=await CamService.ReferenceAsync(p.Doc,p.Body.Id,features.Faces.Single(f=>f.FacesUp).Face,Kernel,p.Session.Assets);
         Assert.Equal(BoxBoundary.ZMax,top.Origin?.Boundary);
         var op=p.Op(CamOperationKind.Contour,top) with{Bottom=new(CamHeightKind.StockBottom),StepDown=20};
         await p.Session.ExecuteAsync(new SetCamCommand(p.Book(op)));var book=p.Doc.Cam;var setup=book.Setups[0];
@@ -275,7 +275,7 @@ public sealed class CamTests(ITestOutputHelper output)
         await p.Session.SaveAsync(new CadDocumentStorage(),path);
         Assert.DoesNotContain(CamSectionStorage.Capability,CadoryxArchive.Manifest(path).RequiredCapabilities);Assert.NotEqual("0.7.22",CadoryxArchive.Manifest(path).ApplicationVersion);
         using(var old=await new CadDocumentStorage().LoadAsync(path,new MemoryAssetStore()))Assert.True(old.Snapshot.Cam.IsEmpty);
-        var top=await CamService.ReferenceAsync(p.Doc,(await p.Features()).Faces.Single(f=>f.FacesUp&&f.Z>19).Face,Kernel,p.Session.Assets);
+        var top=await CamService.ReferenceAsync(p.Doc,p.Body.Id,(await p.Features()).Faces.Single(f=>f.FacesUp&&f.Z>19).Face,Kernel,p.Session.Assets);
         var op=p.Op(CamOperationKind.Contour,top) with{Bottom=new(CamHeightKind.Face,-.25,top),Chain=null};
         var drawn=p.Op(CamOperationKind.Contour) with{Chain=new(SketchId.New(),Guid.NewGuid(),CamChainKind.Polygon,[SketchEntityId.New(),SketchEntityId.New(),SketchEntityId.New()]),Generated=new(new string('a',64),12.5,3,7)};
         await p.Session.ExecuteAsync(new SetCamCommand(p.Book(op,drawn)));var book=p.Doc.Cam;

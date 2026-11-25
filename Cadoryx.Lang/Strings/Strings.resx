@@ -3736,6 +3736,84 @@
   <data name="MechanismPoseApplied" xml:space="preserve"><value>The pose became the new home position.</value></data>
   <data name="MechanismAxisZero" xml:space="preserve"><value>A joint axis cannot be zero.</value></data>
   <data name="MechanismCamError" xml:space="preserve"><value>Write the cam table as angle:lift pairs separated by semicolons.</value></data>
+  <data name="Cam" xml:space="preserve"><value>Machining (2.5 axis)</value></data>
+  <data name="CamSetups" xml:space="preserve"><value>Setups</value></data>
+  <data name="CamAddSetup" xml:space="preserve"><value>Add setup</value></data>
+  <data name="CamBody" xml:space="preserve"><value>Body</value></data>
+  <data name="CamOrigin" xml:space="preserve"><value>Work origin X, Y, Z in the part (mm)</value></data>
+  <data name="CamAngles" xml:space="preserve"><value>Rotation about X, Y, Z (degrees); Z is the tool axis</value></data>
+  <data name="CamOriginTopCentre" xml:space="preserve"><value>Origin: top centre of the stock</value></data>
+  <data name="CamOriginTopCorner" xml:space="preserve"><value>Origin: top corner of the stock</value></data>
+  <data name="CamStockMargins" xml:space="preserve"><value>Stock margins X, Y, top, bottom (mm)</value></data>
+  <data name="CamHeights" xml:space="preserve"><value>Safe height, retract height above the stock (mm), assumed rapid rate (mm/min)</value></data>
+  <data name="CamTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="CamAddMill" xml:space="preserve"><value>Add end mill</value></data>
+  <data name="CamAddDrillTool" xml:space="preserve"><value>Add drill</value></data>
+  <data name="CamToolNumber" xml:space="preserve"><value>No.</value></data>
+  <data name="CamKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="CamDiameter" xml:space="preserve"><value>Diameter</value></data>
+  <data name="CamFluteLength" xml:space="preserve"><value>Flutes</value></data>
+  <data name="CamTipAngle" xml:space="preserve"><value>Tip angle</value></data>
+  <data name="CamSpindle" xml:space="preserve"><value>rpm</value></data>
+  <data name="CamFeed" xml:space="preserve"><value>Feed</value></data>
+  <data name="CamPlungeFeed" xml:space="preserve"><value>Plunge feed</value></data>
+  <data name="CamOperations" xml:space="preserve"><value>Operations (cut in this order)</value></data>
+  <data name="CamAddContour" xml:space="preserve"><value>Add contour</value></data>
+  <data name="CamAddPocket" xml:space="preserve"><value>Add pocket</value></data>
+  <data name="CamAddDrilling" xml:space="preserve"><value>Add drilling</value></data>
+  <data name="CamMoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="CamTool" xml:space="preserve"><value>Tool</value></data>
+  <data name="CamState" xml:space="preserve"><value>State</value></data>
+  <data name="CamEnabled" xml:space="preserve"><value>On</value></data>
+  <data name="CamGeometry" xml:space="preserve"><value>Face or sketch chain</value></data>
+  <data name="CamHoles" xml:space="preserve"><value>Holes</value></data>
+  <data name="CamAllHoles" xml:space="preserve"><value>All holes of the drill's size</value></data>
+  <data name="CamSide" xml:space="preserve"><value>Side</value></data>
+  <data name="CamInnerBoundaries" xml:space="preserve"><value>Inner boundaries of the face</value></data>
+  <data name="CamTop" xml:space="preserve"><value>Top: reference, offset or value (mm)</value></data>
+  <data name="CamBottom" xml:space="preserve"><value>Bottom: reference, offset or value (mm)</value></data>
+  <data name="CamSteps" xml:space="preserve"><value>Step down, step over (mm)</value></data>
+  <data name="CamClimb" xml:space="preserve"><value>Climb milling</value></data>
+  <data name="CamStock" xml:space="preserve"><value>Stock to leave: side, floor (mm)</value></data>
+  <data name="CamEntryRamp" xml:space="preserve"><value>Entry, ramp angle (degrees)</value></data>
+  <data name="CamChordTolerance" xml:space="preserve"><value>Chord tolerance of curves that are not lines or arcs (mm)</value></data>
+  <data name="CamTipAtBottom" xml:space="preserve"><value>The tip stops at the bottom</value></data>
+  <data name="CamSave" xml:space="preserve"><value>Save</value></data>
+  <data name="CamGenerate" xml:space="preserve"><value>Generate selected</value></data>
+  <data name="CamGenerateAll" xml:space="preserve"><value>Generate all</value></data>
+  <data name="CamUpdateReferences" xml:space="preserve"><value>Update references</value></data>
+  <data name="CamExport" xml:space="preserve"><value>Export G-code</value></data>
+  <data name="CamPreview" xml:space="preserve"><value>Top view of the generated path</value></data>
+  <data name="CamMessages" xml:space="preserve"><value>Messages</value></data>
+  <data name="CamNotVerified" xml:space="preserve"><value>Checked: the tool against the finished part, rapid moves against the stock box. Not checked: machine limits, clamps, holders, cutting data, any real machine.</value></data>
+  <data name="CamEndMill" xml:space="preserve"><value>Flat end mill</value></data>
+  <data name="CamDrill" xml:space="preserve"><value>Drill</value></data>
+  <data name="CamContour" xml:space="preserve"><value>Contour</value></data>
+  <data name="CamPocket" xml:space="preserve"><value>Pocket</value></data>
+  <data name="CamDrilling" xml:space="preserve"><value>Drilling</value></data>
+  <data name="CamOutside" xml:space="preserve"><value>Outside</value></data>
+  <data name="CamInside" xml:space="preserve"><value>Inside</value></data>
+  <data name="CamRamp" xml:space="preserve"><value>Ramp along the path</value></data>
+  <data name="CamPlunge" xml:space="preserve"><value>Vertical plunge</value></data>
+  <data name="CamHeightStockTop" xml:space="preserve"><value>Top of the stock</value></data>
+  <data name="CamHeightStockBottom" xml:space="preserve"><value>Bottom of the stock</value></data>
+  <data name="CamHeightGeometry" xml:space="preserve"><value>Selected face or hole end</value></data>
+  <data name="CamHeightFace" xml:space="preserve"><value>Another face</value></data>
+  <data name="CamHeightValue" xml:space="preserve"><value>Value</value></data>
+  <data name="CamNotGenerated" xml:space="preserve"><value>Not generated</value></data>
+  <data name="CamCurrent" xml:space="preserve"><value>Current</value></data>
+  <data name="CamStale" xml:space="preserve"><value>Stale</value></data>
+  <data name="CamSetupName" xml:space="preserve"><value>Setup</value></data>
+  <data name="CamSaved" xml:space="preserve"><value>Machining data saved.</value></data>
+  <data name="CamGeneratedFormat" xml:space="preserve"><value>{0}: {1:0.#} mm cut, about {2} (without tool changes and acceleration), {3} moves; smallest distance beyond the radius {4}, mesh check {5} triangles within {6} mm.</value></data>
+  <data name="CamExportedFormat" xml:space="preserve"><value>Written: {0}</value></data>
+  <data name="CamRefreshedFormat" xml:space="preserve"><value>{0} references updated, {1} unresolved.</value></data>
+  <data name="CamNoBody" xml:space="preserve"><value>Choose a solid body first.</value></data>
+  <data name="CamStaleReference" xml:space="preserve"><value>(out of date)</value></data>
+  <data name="CamFaceFormat" xml:space="preserve"><value>Face Z {0:0.###} {1}, {2:0.##} mm², X {3:0.##} Y {4:0.##}</value></data>
+  <data name="CamChainFormat" xml:space="preserve"><value>{0}: chain {1} ({2} curves)</value></data>
+  <data name="CamHoleFormat" xml:space="preserve"><value>Ø{0:0.###} X {1:0.###} Y {2:0.###}, Z {3:0.###} … {4:0.###}{5}</value></data>
+  <data name="CamThrough" xml:space="preserve"><value>, through</value></data>
   <data name="StandardHexBolt" xml:space="preserve"><value>Hex bolt (ISO 4017)</value></data>
   <data name="StandardHexNut" xml:space="preserve"><value>Hex nut (ISO 4032)</value></data>
   <data name="StandardWasher" xml:space="preserve"><value>Plain washer (ISO 7089)</value></data>

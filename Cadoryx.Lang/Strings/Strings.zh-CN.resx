@@ -3714,6 +3714,84 @@
   <data name="MechanismPoseApplied" xml:space="preserve"><value>该位姿已成为新的初始位置。</value></data>
   <data name="MechanismAxisZero" xml:space="preserve"><value>运动副轴向不能为零。</value></data>
   <data name="MechanismCamError" xml:space="preserve"><value>请以分号分隔的 角度:升程 填写凸轮表。</value></data>
+  <data name="Cam" xml:space="preserve"><value>加工（2.5 轴）</value></data>
+  <data name="CamSetups" xml:space="preserve"><value>装夹</value></data>
+  <data name="CamAddSetup" xml:space="preserve"><value>添加装夹</value></data>
+  <data name="CamBody" xml:space="preserve"><value>实体</value></data>
+  <data name="CamOrigin" xml:space="preserve"><value>工件原点在零件中的 X、Y、Z（mm）</value></data>
+  <data name="CamAngles" xml:space="preserve"><value>绕 X、Y、Z 的转角（度）；Z 是刀轴</value></data>
+  <data name="CamOriginTopCentre" xml:space="preserve"><value>原点放在毛坯顶面中心</value></data>
+  <data name="CamOriginTopCorner" xml:space="preserve"><value>原点放在毛坯顶面角点</value></data>
+  <data name="CamStockMargins" xml:space="preserve"><value>毛坯余量 X、Y、顶、底（mm）</value></data>
+  <data name="CamHeights" xml:space="preserve"><value>毛坯以上的安全高度、退刀高度（mm），假定的快移速度（mm/min）</value></data>
+  <data name="CamTools" xml:space="preserve"><value>刀具</value></data>
+  <data name="CamAddMill" xml:space="preserve"><value>添加平底铣刀</value></data>
+  <data name="CamAddDrillTool" xml:space="preserve"><value>添加钻头</value></data>
+  <data name="CamToolNumber" xml:space="preserve"><value>刀号</value></data>
+  <data name="CamKind" xml:space="preserve"><value>类型</value></data>
+  <data name="CamDiameter" xml:space="preserve"><value>直径</value></data>
+  <data name="CamFluteLength" xml:space="preserve"><value>刃长</value></data>
+  <data name="CamTipAngle" xml:space="preserve"><value>顶角</value></data>
+  <data name="CamSpindle" xml:space="preserve"><value>转速</value></data>
+  <data name="CamFeed" xml:space="preserve"><value>进给</value></data>
+  <data name="CamPlungeFeed" xml:space="preserve"><value>下刀进给</value></data>
+  <data name="CamOperations" xml:space="preserve"><value>工序（按此顺序加工）</value></data>
+  <data name="CamAddContour" xml:space="preserve"><value>添加轮廓</value></data>
+  <data name="CamAddPocket" xml:space="preserve"><value>添加型腔</value></data>
+  <data name="CamAddDrilling" xml:space="preserve"><value>添加钻孔</value></data>
+  <data name="CamMoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="CamTool" xml:space="preserve"><value>刀具</value></data>
+  <data name="CamState" xml:space="preserve"><value>状态</value></data>
+  <data name="CamEnabled" xml:space="preserve"><value>启用</value></data>
+  <data name="CamGeometry" xml:space="preserve"><value>面或草图链</value></data>
+  <data name="CamHoles" xml:space="preserve"><value>孔</value></data>
+  <data name="CamAllHoles" xml:space="preserve"><value>选中与钻头同径的孔</value></data>
+  <data name="CamSide" xml:space="preserve"><value>侧</value></data>
+  <data name="CamInnerBoundaries" xml:space="preserve"><value>面的内边界</value></data>
+  <data name="CamTop" xml:space="preserve"><value>顶：基准、偏移或数值（mm）</value></data>
+  <data name="CamBottom" xml:space="preserve"><value>底：基准、偏移或数值（mm）</value></data>
+  <data name="CamSteps" xml:space="preserve"><value>每层深度、行距（mm）</value></data>
+  <data name="CamClimb" xml:space="preserve"><value>顺铣</value></data>
+  <data name="CamStock" xml:space="preserve"><value>留量：侧面、底面（mm）</value></data>
+  <data name="CamEntryRamp" xml:space="preserve"><value>下刀方式、斜坡角（度）</value></data>
+  <data name="CamChordTolerance" xml:space="preserve"><value>非直线、圆弧曲线的弦高误差（mm）</value></data>
+  <data name="CamTipAtBottom" xml:space="preserve"><value>以刀尖到底为准</value></data>
+  <data name="CamSave" xml:space="preserve"><value>保存</value></data>
+  <data name="CamGenerate" xml:space="preserve"><value>生成所选工序</value></data>
+  <data name="CamGenerateAll" xml:space="preserve"><value>全部生成</value></data>
+  <data name="CamUpdateReferences" xml:space="preserve"><value>更新引用</value></data>
+  <data name="CamExport" xml:space="preserve"><value>导出 G 代码</value></data>
+  <data name="CamPreview" xml:space="preserve"><value>已生成刀路的俯视图</value></data>
+  <data name="CamMessages" xml:space="preserve"><value>信息</value></data>
+  <data name="CamNotVerified" xml:space="preserve"><value>已检查：刀具不切入成品、快移不穿过毛坯。未检查：机床行程、夹具、刀柄、切削参数、任何真实机床。</value></data>
+  <data name="CamEndMill" xml:space="preserve"><value>平底铣刀</value></data>
+  <data name="CamDrill" xml:space="preserve"><value>钻头</value></data>
+  <data name="CamContour" xml:space="preserve"><value>轮廓</value></data>
+  <data name="CamPocket" xml:space="preserve"><value>型腔</value></data>
+  <data name="CamDrilling" xml:space="preserve"><value>钻孔</value></data>
+  <data name="CamOutside" xml:space="preserve"><value>外侧</value></data>
+  <data name="CamInside" xml:space="preserve"><value>内侧</value></data>
+  <data name="CamRamp" xml:space="preserve"><value>沿刀路斜坡</value></data>
+  <data name="CamPlunge" xml:space="preserve"><value>垂直下刀</value></data>
+  <data name="CamHeightStockTop" xml:space="preserve"><value>毛坯顶</value></data>
+  <data name="CamHeightStockBottom" xml:space="preserve"><value>毛坯底</value></data>
+  <data name="CamHeightGeometry" xml:space="preserve"><value>所选面或孔端</value></data>
+  <data name="CamHeightFace" xml:space="preserve"><value>另一个面</value></data>
+  <data name="CamHeightValue" xml:space="preserve"><value>数值</value></data>
+  <data name="CamNotGenerated" xml:space="preserve"><value>未生成</value></data>
+  <data name="CamCurrent" xml:space="preserve"><value>最新</value></data>
+  <data name="CamStale" xml:space="preserve"><value>已过期</value></data>
+  <data name="CamSetupName" xml:space="preserve"><value>装夹</value></data>
+  <data name="CamSaved" xml:space="preserve"><value>加工数据已保存。</value></data>
+  <data name="CamGeneratedFormat" xml:space="preserve"><value>{0}：切削 {1:0.#} mm，约 {2}（不含换刀和加减速），{3} 段；距成品超出半径的最小值 {4}，网格检查 {5} 个三角形、弦高 {6} mm。</value></data>
+  <data name="CamExportedFormat" xml:space="preserve"><value>已写出：{0}</value></data>
+  <data name="CamRefreshedFormat" xml:space="preserve"><value>更新了 {0} 个引用，{1} 个无法确定。</value></data>
+  <data name="CamNoBody" xml:space="preserve"><value>先选择一个实体。</value></data>
+  <data name="CamStaleReference" xml:space="preserve"><value>（已过期）</value></data>
+  <data name="CamFaceFormat" xml:space="preserve"><value>面 Z {0:0.###} {1}，{2:0.##} mm²，X {3:0.##} Y {4:0.##}</value></data>
+  <data name="CamChainFormat" xml:space="preserve"><value>{0}：链 {1}（{2} 条曲线）</value></data>
+  <data name="CamHoleFormat" xml:space="preserve"><value>Ø{0:0.###} X {1:0.###} Y {2:0.###}，Z {3:0.###} … {4:0.###}{5}</value></data>
+  <data name="CamThrough" xml:space="preserve"><value>，通孔</value></data>
   <data name="StandardHexBolt" xml:space="preserve"><value>六角头螺栓（ISO 4017）</value></data>
   <data name="StandardHexNut" xml:space="preserve"><value>六角螺母（ISO 4032）</value></data>
   <data name="StandardWasher" xml:space="preserve"><value>平垫圈（ISO 7089）</value></data>

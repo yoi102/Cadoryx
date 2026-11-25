@@ -131,5 +131,17 @@ public sealed class EditorWindowTests(HiddenDesktop desktop)
     [Fact]
     public Task Mechanism()=>Show(async ()=>{var d=await Document((Block,"Block"),(new BoxRecipe(5,5,5,RigidTransform3d.Translate(80,0,0)),"Small"));return(new MechanismEditorWindow(new(d,Kernel)),d);});
     [Fact]
+    public Task ToolPathsAreGeneratedAndDrawn()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new CamEditorWindow(new(d,Kernel)),d);},async (window,document)=>
+    {
+        var editor=((CamEditorWindow)window).Editor;
+        foreach(var name in new[]{"AddSetupButton","AddMillButton","AddDrillToolButton"})await Press(Find<Button>(window,name));
+        await Until(()=>editor.Geometries.Count==2,()=>editor.Status);await Press(Find<Button>(window,"AddContourButton"));await HiddenDesktop.Settle();
+        editor.SelectedTool=editor.Tools[0];editor.Tools[0].FluteLength=30;await HiddenDesktop.Settle();
+        await Press(Find<Button>(window,"GenerateButton"));await Until(()=>!editor.IsWorking&&editor.CutData.Length>0,()=>editor.Status);await HiddenDesktop.Settle();
+        Assert.False(Find<System.Windows.Shapes.Path>(window,"CutPath").Data.Bounds.IsEmpty);
+        Assert.Single(document.Session.Snapshot.Cam.Setups.Single().Operations);Assert.NotNull(document.Session.Snapshot.Cam.Setups.Single().Operations[0].Generated);
+        await Press(Find<Button>(window,"AddDrillingButton"));await HiddenDesktop.Settle();await Press(Find<Button>(window,"CloseButton"));await Until(()=>!window.IsLoaded);
+    });
+    [Fact]
     public Task Drawing()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new TechnicalDrawingWindow(d),d);});
 }

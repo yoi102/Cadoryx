@@ -67,8 +67,11 @@ public static class CamService
     {
         var geometry=doc.Bodies.TryGetValue(setup.Body,out var body)?body.Geometry:null;
         var tool=book.Tool(op.ToolId);
+        // Where a face came from says nothing about the path, only the face does.
+        static CamFaceReference Bare(CamFaceReference f)=>f with{Origin=null};
+        static CamHeight Level(CamHeight h)=>h.Face is {} f?h with{Face=Bare(f)}:h;
         var bytes=JsonSerializer.SerializeToUtf8Bytes(new{Algorithm,setup.Body,setup.Frame,setup.Stock,setup.SafeHeight,setup.RetractHeight,geometry?.AssetId,geometry?.Revision,
-            Tool=tool is null?null:tool with{Name="-",Number=1},Operation=op with{Name="-",IsEnabled=true,Generated=null}});
+            Tool=tool is null?null:tool with{Name="-",Number=1},Operation=op with{Name="-",IsEnabled=true,Generated=null,Faces=[..op.Faces.Select(Bare)],Top=Level(op.Top),Bottom=Level(op.Bottom)}});
         return Convert.ToHexStringLower(SHA256.HashData(bytes));
     }
     public static CamOperationState State(DocumentSnapshot doc,CamBook book,CamSetup setup,CamOperation op)=>op.Generated is not {} made?CamOperationState.NotGenerated:
@@ -254,20 +257,25 @@ public static class CamService
         return new(next,updated,unresolved.ToImmutable());
     }
 
-    /// <summary>A face reference with its semantic origin, when exactly one face of a box feature is proven to have become it.</summary>
-    public static async Task<CamFaceReference> ReferenceAsync(DocumentSnapshot doc,ExactTopologySelection face,ICamKernel kernel,IAssetStore assets,CancellationToken token=default)
+    /// <summary>The faces of the body that provably are faces of a box feature, by full topology index; a face claimed twice has no origin.</summary>
+    public static async Task<IReadOnlyDictionary<int,TopologyReference>> OriginsAsync(DocumentSnapshot doc,BodyId body,ICamKernel kernel,IAssetStore assets,CancellationToken token=default)
     {
-        if(!doc.Features.TryGetValue(face.FeatureId,out var target)||doc.Bodies.Values.FirstOrDefault(b=>b.Producer==target.Id) is not {} body)return new(face);
-        var proven=new List<TopologyReference>();
-        foreach(var box in doc.Features.Values.Where(f=>f.Recipe is BoxRecipe&&f.PartId==target.PartId&&!f.IsStale).Take(16))
+        var result=new Dictionary<int,TopologyReference?>();
+        if(!doc.Bodies.TryGetValue(body,out var target))return new Dictionary<int,TopologyReference>();
+        foreach(var box in doc.Features.Values.Where(f=>f.Recipe is BoxRecipe&&f.PartId==target.PartId&&!f.IsStale&&!f.IsSuppressed).OrderBy(f=>f.Id.Value).Take(8))
             foreach(var boundary in Enum.GetValues<BoxBoundary>())
             {
                 token.ThrowIfCancellationRequested();
-                var reference=TopologyReference.Box(doc,box.Id,boundary);
-                if(await kernel.ResolveCamOriginAsync(doc,body.Id,reference,assets,token).ConfigureAwait(false)==face)proven.Add(reference);
+                // The same face of the same box always gets the same identity.
+                var identity=new Guid(SHA256.HashData([..box.Id.Value.ToByteArray(),(byte)boundary]).AsSpan(0,16));
+                var reference=TopologyReference.Box(doc,box.Id,boundary) with{Id=new(identity)};
+                if(await kernel.ResolveCamOriginAsync(doc,body,reference,assets,token).ConfigureAwait(false) is {} face&&!result.TryAdd(face.FullTopologyIndex,reference))result[face.FullTopologyIndex]=null;
             }
-        return new(face,proven.Count==1?proven[0]:null);
+        return result.Where(r=>r.Value is not null).ToDictionary(r=>r.Key,r=>r.Value!);
     }
+    /// <summary>A face reference with its semantic origin, when there is exactly one.</summary>
+    public static async Task<CamFaceReference> ReferenceAsync(DocumentSnapshot doc,BodyId body,ExactTopologySelection face,ICamKernel kernel,IAssetStore assets,CancellationToken token=default)
+        =>new(face,(await OriginsAsync(doc,body,kernel,assets,token).ConfigureAwait(false)).GetValueOrDefault(face.FullTopologyIndex));
 
     /// <summary>Generates every enabled operation of a setup again and writes one program. Any refused operation refuses the whole program.</summary>
     public static async Task<CamProgram> ProgramAsync(DocumentSnapshot doc,CamBook book,Guid setupId,ICamKernel kernel,IExactTopologyResolver references,IAssetStore assets,CancellationToken token=default)

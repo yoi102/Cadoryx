@@ -3714,6 +3714,84 @@
   <data name="MechanismPoseApplied" xml:space="preserve"><value>この姿勢が新しい初期位置になりました。</value></data>
   <data name="MechanismAxisZero" xml:space="preserve"><value>ジョイント軸はゼロにできません。</value></data>
   <data name="MechanismCamError" xml:space="preserve"><value>カム表はセミコロン区切りの 角度:リフト で入力してください。</value></data>
+  <data name="Cam" xml:space="preserve"><value>加工（2.5 軸）</value></data>
+  <data name="CamSetups" xml:space="preserve"><value>セットアップ</value></data>
+  <data name="CamAddSetup" xml:space="preserve"><value>セットアップを追加</value></data>
+  <data name="CamBody" xml:space="preserve"><value>ボディ</value></data>
+  <data name="CamOrigin" xml:space="preserve"><value>部品内のワーク原点 X、Y、Z（mm）</value></data>
+  <data name="CamAngles" xml:space="preserve"><value>X、Y、Z まわりの回転（度）。Z が工具軸</value></data>
+  <data name="CamOriginTopCentre" xml:space="preserve"><value>原点を素材上面の中心へ</value></data>
+  <data name="CamOriginTopCorner" xml:space="preserve"><value>原点を素材上面の角へ</value></data>
+  <data name="CamStockMargins" xml:space="preserve"><value>素材の余裕 X、Y、上、下（mm）</value></data>
+  <data name="CamHeights" xml:space="preserve"><value>素材上の安全高さ、退避高さ（mm）、想定早送り速度（mm/min）</value></data>
+  <data name="CamTools" xml:space="preserve"><value>工具</value></data>
+  <data name="CamAddMill" xml:space="preserve"><value>エンドミルを追加</value></data>
+  <data name="CamAddDrillTool" xml:space="preserve"><value>ドリルを追加</value></data>
+  <data name="CamToolNumber" xml:space="preserve"><value>番号</value></data>
+  <data name="CamKind" xml:space="preserve"><value>種類</value></data>
+  <data name="CamDiameter" xml:space="preserve"><value>直径</value></data>
+  <data name="CamFluteLength" xml:space="preserve"><value>刃長</value></data>
+  <data name="CamTipAngle" xml:space="preserve"><value>先端角</value></data>
+  <data name="CamSpindle" xml:space="preserve"><value>回転数</value></data>
+  <data name="CamFeed" xml:space="preserve"><value>送り</value></data>
+  <data name="CamPlungeFeed" xml:space="preserve"><value>突込み送り</value></data>
+  <data name="CamOperations" xml:space="preserve"><value>工程（この順に加工）</value></data>
+  <data name="CamAddContour" xml:space="preserve"><value>輪郭を追加</value></data>
+  <data name="CamAddPocket" xml:space="preserve"><value>ポケットを追加</value></data>
+  <data name="CamAddDrilling" xml:space="preserve"><value>穴あけを追加</value></data>
+  <data name="CamMoveUp" xml:space="preserve"><value>上へ</value></data>
+  <data name="CamTool" xml:space="preserve"><value>工具</value></data>
+  <data name="CamState" xml:space="preserve"><value>状態</value></data>
+  <data name="CamEnabled" xml:space="preserve"><value>有効</value></data>
+  <data name="CamGeometry" xml:space="preserve"><value>面またはスケッチ輪郭</value></data>
+  <data name="CamHoles" xml:space="preserve"><value>穴</value></data>
+  <data name="CamAllHoles" xml:space="preserve"><value>ドリル径と同じ穴を全選択</value></data>
+  <data name="CamSide" xml:space="preserve"><value>側</value></data>
+  <data name="CamInnerBoundaries" xml:space="preserve"><value>面の内側境界</value></data>
+  <data name="CamTop" xml:space="preserve"><value>上端：基準、オフセットまたは値（mm）</value></data>
+  <data name="CamBottom" xml:space="preserve"><value>下端：基準、オフセットまたは値（mm）</value></data>
+  <data name="CamSteps" xml:space="preserve"><value>切込み、ピッチ（mm）</value></data>
+  <data name="CamClimb" xml:space="preserve"><value>ダウンカット</value></data>
+  <data name="CamStock" xml:space="preserve"><value>残し代：側面、底面（mm）</value></data>
+  <data name="CamEntryRamp" xml:space="preserve"><value>進入、傾斜角（度）</value></data>
+  <data name="CamChordTolerance" xml:space="preserve"><value>直線・円弧以外の弦公差（mm）</value></data>
+  <data name="CamTipAtBottom" xml:space="preserve"><value>先端を下端で止める</value></data>
+  <data name="CamSave" xml:space="preserve"><value>保存</value></data>
+  <data name="CamGenerate" xml:space="preserve"><value>選択工程を生成</value></data>
+  <data name="CamGenerateAll" xml:space="preserve"><value>すべて生成</value></data>
+  <data name="CamUpdateReferences" xml:space="preserve"><value>参照を更新</value></data>
+  <data name="CamExport" xml:space="preserve"><value>G コードを出力</value></data>
+  <data name="CamPreview" xml:space="preserve"><value>生成した工具経路の上面図</value></data>
+  <data name="CamMessages" xml:space="preserve"><value>メッセージ</value></data>
+  <data name="CamNotVerified" xml:space="preserve"><value>確認済み：仕上げ形状への食い込みなし、早送りは素材外。未確認：機械の可動範囲、治具、ホルダー、切削条件、実機。</value></data>
+  <data name="CamEndMill" xml:space="preserve"><value>フラットエンドミル</value></data>
+  <data name="CamDrill" xml:space="preserve"><value>ドリル</value></data>
+  <data name="CamContour" xml:space="preserve"><value>輪郭</value></data>
+  <data name="CamPocket" xml:space="preserve"><value>ポケット</value></data>
+  <data name="CamDrilling" xml:space="preserve"><value>穴あけ</value></data>
+  <data name="CamOutside" xml:space="preserve"><value>外側</value></data>
+  <data name="CamInside" xml:space="preserve"><value>内側</value></data>
+  <data name="CamRamp" xml:space="preserve"><value>経路に沿った傾斜</value></data>
+  <data name="CamPlunge" xml:space="preserve"><value>垂直突込み</value></data>
+  <data name="CamHeightStockTop" xml:space="preserve"><value>素材上面</value></data>
+  <data name="CamHeightStockBottom" xml:space="preserve"><value>素材底面</value></data>
+  <data name="CamHeightGeometry" xml:space="preserve"><value>選択した面または穴端</value></data>
+  <data name="CamHeightFace" xml:space="preserve"><value>別の面</value></data>
+  <data name="CamHeightValue" xml:space="preserve"><value>値</value></data>
+  <data name="CamNotGenerated" xml:space="preserve"><value>未生成</value></data>
+  <data name="CamCurrent" xml:space="preserve"><value>最新</value></data>
+  <data name="CamStale" xml:space="preserve"><value>古い</value></data>
+  <data name="CamSetupName" xml:space="preserve"><value>セットアップ</value></data>
+  <data name="CamSaved" xml:space="preserve"><value>加工データを保存しました。</value></data>
+  <data name="CamGeneratedFormat" xml:space="preserve"><value>{0}：切削 {1:0.#} mm、約 {2}（工具交換と加減速を除く）、{3} 移動；半径を超える最小距離 {4}、メッシュ確認 {5} 三角形、偏差 {6} mm。</value></data>
+  <data name="CamExportedFormat" xml:space="preserve"><value>出力しました：{0}</value></data>
+  <data name="CamRefreshedFormat" xml:space="preserve"><value>参照 {0} 件を更新、{1} 件は未解決。</value></data>
+  <data name="CamNoBody" xml:space="preserve"><value>先にソリッドを選択してください。</value></data>
+  <data name="CamStaleReference" xml:space="preserve"><value>（古い参照）</value></data>
+  <data name="CamFaceFormat" xml:space="preserve"><value>面 Z {0:0.###} {1}、{2:0.##} mm²、X {3:0.##} Y {4:0.##}</value></data>
+  <data name="CamChainFormat" xml:space="preserve"><value>{0}：輪郭 {1}（{2} 曲線）</value></data>
+  <data name="CamHoleFormat" xml:space="preserve"><value>Ø{0:0.###} X {1:0.###} Y {2:0.###}、Z {3:0.###} … {4:0.###}{5}</value></data>
+  <data name="CamThrough" xml:space="preserve"><value>、貫通</value></data>
   <data name="StandardHexBolt" xml:space="preserve"><value>六角ボルト（ISO 4017）</value></data>
   <data name="StandardHexNut" xml:space="preserve"><value>六角ナット（ISO 4032）</value></data>
   <data name="StandardWasher" xml:space="preserve"><value>平座金（ISO 7089）</value></data>

@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
                     var d=inverse.Rotation.Rotate(new(direction.X(),direction.Y(),direction.Z()));
                     if(Math.Sqrt(d.X*d.X+d.Y*d.Y)>CamVertical)continue;
                     // Every candidate replays the original adjacency; more than this is a job for separate setups.
-                    if(++budget>2000)throw new CadValidationException("The body has more than 2000 vertical cylindrical faces.");
+                    if(++budget>500)throw new CadValidationException("The body has more than 500 vertical cylindrical faces.");
                     NativeHoleInspector.CylinderEvidence evidence;
                     try{evidence=NativeHoleInspector.InspectCylinder(shape,index,token);}
                     catch(InvalidOperationException){continue;}
