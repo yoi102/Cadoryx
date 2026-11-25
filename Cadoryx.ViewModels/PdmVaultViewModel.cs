@@ -209,7 +209,7 @@ public partial class PdmVaultViewModel:ObservableObject
     }
     private string Done(string text,IEnumerable<string>? notes=null)
     {
-        Comment="";var list=notes?.ToArray()??[];return list.Length==0?text:text+Environment.NewLine+string.Join(Environment.NewLine,list);
+        Comment="";AllowOverwrite=false;var list=notes?.ToArray()??[];return list.Length==0?text:text+Environment.NewLine+string.Join(Environment.NewLine,list);
     }
 
     public Task OpenAsync(string path)=>RunAsync(async()=>{await UseAsync(await VaultStore.OpenAsync(path,identities));return Opened();});
@@ -264,7 +264,7 @@ public partial class PdmVaultViewModel:ObservableObject
     {
         if(SelectedItem is not {} item)return Status;
         RequireSaved(path);
-        var receipt=await Store.CheckInAsync(item.Id,path,Author,Comment);await ReloadAsync(item.Id,receipt.Version.Number);
+        var receipt=await Store.CheckInAsync(item.Id,path,Author,Comment);workingPaths[item.Id]=path;await ReloadAsync(item.Id,receipt.Version.Number);
         return Done(F("VaultCheckedInFormat","Checked in version {0} of {1}.",receipt.Version.Number,receipt.Item.Name),receipt.Notes);
     });
     // The vault reads the file on disk, not the open document.
@@ -288,7 +288,7 @@ public partial class PdmVaultViewModel:ObservableObject
     {
         if(SelectedItem is not {} item||SelectedVersion is not {} version)return Status;
         RequireSaved(path);
-        var receipt=await Store.GetAsync(item.Id,version.Number,path,AllowOverwrite);
+        var receipt=await Store.GetAsync(item.Id,version.Number,path,AllowOverwrite);AllowOverwrite=false;
         return receipt.AlreadyThere?F("VaultGetSameFormat","{0} already holds exactly this version.",receipt.Path):F("VaultGotFormat","Wrote version {0} to {1}.",version.Number,receipt.Path);
     });
     [RelayCommand(CanExecute=nameof(CanRelease))] private Task ReleaseAsync()=>SetStateAsync(VaultVersionState.Released);

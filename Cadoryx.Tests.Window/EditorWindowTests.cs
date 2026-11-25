@@ -132,4 +132,23 @@ public sealed class EditorWindowTests(HiddenDesktop desktop)
     public Task Mechanism()=>Show(async ()=>{var d=await Document((Block,"Block"),(new BoxRecipe(5,5,5,RigidTransform3d.Translate(80,0,0)),"Small"));return(new MechanismEditorWindow(new(d,Kernel)),d);});
     [Fact]
     public Task Drawing()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new TechnicalDrawingWindow(d),d);});
+    [Fact]
+    public async Task TheVaultIsFilledCheckedOutAndChecked()
+    {
+        using var files=new TestFiles();var model=new PdmVaultViewModel(new CadDocumentStorage(),author:"Ada");var path=files.PathFor("a.txt");File.WriteAllText(path,"one");
+        await Show(async ()=>{var d=await Document();return(new PdmVaultWindow(model),d);},async (window,_)=>
+        {
+            Assert.False(Find<Button>(window,"AddVaultFileButton").IsEnabled);
+            await model.CreateAsync(files.PathFor("vault"));await model.AddAsync(path);await HiddenDesktop.Settle();
+            var items=Find<DataGrid>(window,"VaultItemGrid");Assert.Single(items.Items);Assert.Equal("a.txt",((PdmItemRow)items.SelectedItem).Name);
+            Assert.True(Find<Button>(window,"CheckOutButton").IsEnabled);Assert.False(Find<Button>(window,"CheckInButton").IsEnabled);
+            model.WorkingPath=path;await HiddenDesktop.Settle();await Press(Find<Button>(window,"CheckOutButton"));await Until(()=>!model.IsWorking&&model.Locks.Count==1,()=>model.Status);
+            File.WriteAllText(path,"two");await HiddenDesktop.Settle();await Press(Find<Button>(window,"CheckInButton"));await Until(()=>!model.IsWorking&&model.Versions.Count==2,()=>model.Status);
+            Assert.Equal(2,Find<DataGrid>(window,"VaultVersionGrid").Items.Count);
+            await Press(Find<Button>(window,"ReleaseVersionButton"));await Until(()=>!model.IsWorking&&!model.CanRelease,()=>model.Status);
+            await Press(Find<Button>(window,"VerifyVaultButton"));await Until(()=>!model.IsWorking);Assert.Empty(model.Problems);
+            foreach(var tab in Tree(window).OfType<TabControl>().ToArray())for(int i=0;i<tab.Items.Count;i++){tab.SelectedIndex=i;await HiddenDesktop.Settle();}
+            await Press(Find<Button>(window,"CloseVaultButton"));await Until(()=>!window.IsLoaded);
+        });
+    }
 }
