@@ -65,7 +65,7 @@ public sealed class AssemblyConvergenceTests(ITestOutputHelper output)
         var time=AssemblySolveCommands.Plan(doc,options:new(TimeBudget:TimeSpan.FromTicks(1)));
         Assert.Equal(AssemblySolveFailureReason.TimeBudget,time.Report.FailureReason);Assert.Same(doc,time.Candidate);
         using var canceled=new CancellationTokenSource();canceled.Cancel();Assert.Throws<OperationCanceledException>(()=>AssemblySolveCommands.Plan(doc,canceled.Token));
-        Assert.Throws<ArgumentOutOfRangeException>(()=>AssemblySolveCommands.Plan(doc,options:new(MaxInstances:33)));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>AssemblySolveCommands.Plan(doc,options:new(MaxInstances:65)));
         var satisfied=Pair(Sample(2,Vector3d.Zero),AssemblyConstraintKind.Coincident,0);
         var diagnosticBudget=AssemblySolveCommands.Plan(satisfied,options:new(TimeBudget:TimeSpan.FromTicks(1)));
         Assert.Equal(AssemblySolveFailureReason.TimeBudget,diagnosticBudget.Report.FailureReason);Assert.Same(satisfied,diagnosticBudget.Candidate);
@@ -73,12 +73,37 @@ public sealed class AssemblyConvergenceTests(ITestOutputHelper output)
 
     [Fact] public void InstanceAndRelationLimitsRejectWithoutPartialChanges()
     {
-        var sample=Sample(33,new(.1,.1,0));var doc=Ground(sample.Document,sample.Paths[0]);
-        foreach(var path in sample.Paths.Skip(1))doc=AddPair(doc,sample.Paths[0],path,AssemblyConstraintKind.Coincident,0);
+        // A chain of movable instances is one block; 65 of them exceed it.
+        var sample=Sample(66,new(.1,.1,0));var doc=Ground(sample.Document,sample.Paths[0]);
+        for(int i=1;i<66;i++)doc=AddPair(doc,sample.Paths[i-1],sample.Paths[i],AssemblyConstraintKind.Coincident,0);
         var count=AssemblySolveCommands.Plan(doc);Assert.Equal(AssemblySolveFailureReason.LimitExceeded,count.Report.FailureReason);Assert.Same(doc,count.Candidate);
         sample=Sample(2,new(.1,.1,0));doc=Ground(sample.Document,sample.Paths[0]);
-        for(int i=0;i<128;i++)doc=AddPair(doc,sample.Paths[0],sample.Paths[1],AssemblyConstraintKind.Coincident,0);
+        for(int i=0;i<257;i++)doc=AddPair(doc,sample.Paths[0],sample.Paths[1],AssemblyConstraintKind.Coincident,0);
         var relations=AssemblySolveCommands.Plan(doc);Assert.Equal(AssemblySolveFailureReason.LimitExceeded,relations.Report.FailureReason);Assert.Same(doc,relations.Candidate);
+    }
+
+    [Theory][InlineData(64,1)][InlineData(64,2)]
+    public void TheLargestBlockConverges(int instances,int duplicates)
+    {
+        var sample=Sample(instances+1,new(.1,.1,0));var doc=Ground(sample.Document,sample.Paths[0]);
+        for(int i=1;i<=instances;i++)for(int d=0;d<duplicates;d++)doc=AddPair(doc,sample.Paths[i-1],sample.Paths[i],AssemblyConstraintKind.Coincident,0);
+        var plan=AssemblySolveCommands.Plan(doc);
+        output.WriteLine($"{instances}x{duplicates} chain: {plan.Report.FailureReason}; iterations={plan.Report.Iterations}; elapsedMs={plan.Report.ElapsedMs}");
+        Assert.Equal(AssemblySolveFailureReason.None,plan.Report.FailureReason);Assert.Equal(instances*3,Assert.Single(plan.Report.Components).LocalFreedom);
+        Assert.Equal(duplicates>1?instances*duplicates:0,plan.Report.RedundantRelations.Length);
+    }
+
+    [Fact] public void ManyIndependentInstancesOnOneBaseAreSeparateBlocks()
+    {
+        var sample=Sample(1024,new(.1,.05,0));var doc=Ground(sample.Document,sample.Paths[0]);
+        var occurrences=doc.EnumerateOccurrences().ToDictionary(o=>o.Path);var all=doc.AssemblyConstraints.ToBuilder();
+        foreach(var path in sample.Paths.Skip(1)){var id=AssemblyConstraintId.New();all.Add(id,new(id,"Relation",AssemblyConstraintKind.Coincident,sample.Paths[0],occurrences[sample.Paths[0]].DefinitionId,path,occurrences[path].DefinitionId));}
+        doc=doc with{AssemblyConstraints=all.ToImmutable()};
+        var plan=AssemblySolveCommands.Plan(doc);
+        output.WriteLine($"1024 instances: {plan.Report.FailureReason}; iterations={plan.Report.Iterations}; elapsedMs={plan.Report.ElapsedMs}");
+        Assert.Equal(AssemblySolveFailureReason.None,plan.Report.FailureReason);Assert.Equal(1023*3,Assert.Single(plan.Report.Components).LocalFreedom);
+        Assert.All(plan.Report.Residuals,r=>Assert.Equal(AssemblyConstraintStatus.Satisfied,r.Status));
+        Assert.Equal(AssemblySolveFailureReason.LimitExceeded,AssemblySolveCommands.Plan(doc,options:new(MaxTotalInstances:1000)).Report.FailureReason);
     }
 
     [Fact] public void SupportedSharedDefinitionScaleConvergesWithCompleteLocalEvidence()

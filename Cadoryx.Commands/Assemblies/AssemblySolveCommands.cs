@@ -20,7 +20,7 @@ public sealed record AssemblySolveReport(AssemblySolveStatus Status,
     ImmutableArray<AssemblyConstraintId> Conflicting,
     ImmutableArray<OccurrencePath> UnanchoredRoots,string Explanation)
 {
-    public const string CurrentSolverVersion="cadoryx.assembly.lm-svd.2";
+    public const string CurrentSolverVersion="cadoryx.assembly.block-lm.3";
     public string SolverVersion {get;init;}=CurrentSolverVersion;
     public AssemblySolveFailureReason FailureReason {get;init;}
     public int Iterations {get;init;}

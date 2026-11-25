@@ -14,7 +14,8 @@ internal static class AssemblyNumerics
         for(int row=0;row<rows;row++)for(int col=0;col<cols;col++)augmented[row,col]=jacobian[row,col]/scale[col];
         for(int col=0;col<cols;col++)augmented[rows+col,col]=Math.Sqrt(damping);
         var rhs=Vector<double>.Build.Dense(rows+cols);for(int row=0;row<rows;row++)rhs[row]=-residual[row];
-        var solution=augmented.Svd(true).Solve(rhs);
+        // The damping rows give the matrix full column rank, so a large step uses the much cheaper orthogonal factorization.
+        var solution=cols>60?augmented.QR(MathNet.Numerics.LinearAlgebra.Factorization.QRMethod.Thin).Solve(rhs):augmented.Svd(true).Solve(rhs);
         return Enumerable.Range(0,cols).Select(col=>solution[col]/scale[col]).ToArray();
     }
 
