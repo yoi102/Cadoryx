@@ -4381,4 +4381,22 @@
   <data name="SketchDxfSkipped" xml:space="preserve">
     <value>Left out: {0}.</value>
   </data>
+  <data name="FaceMoveOffset" xml:space="preserve">
+    <value>Along the normals</value>
+  </data>
+  <data name="FaceMoveTranslate" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="FaceMoveRotate" xml:space="preserve">
+    <value>Turn</value>
+  </data>
+  <data name="FaceMoveRadius" xml:space="preserve">
+    <value>New radius</value>
+  </data>
+  <data name="FaceMoveAxis" xml:space="preserve">
+    <value>Point on the axis, axis direction</value>
+  </data>
+  <data name="Radius" xml:space="preserve">
+    <value>Radius</value>
+  </data>
 </root>

@@ -104,6 +104,10 @@ public static class ExtendedModelingCapability
     public const string MaterialEngineeringVersion="0.7.19";
     /// <summary>Written when a sheet carries fits, gaps, centre lines, revisions, axis dimensions or extended weld fields (see DrawingManufacturingSection).</summary>
     public const string DrawingManufacturingVersion="0.7.20";
+    /// <summary>Capability declared when picked faces are moved, turned or given a radius.</summary>
+    public const string FaceMoves="cadoryx.face-moves.1";
+    public const string FaceMovesVersion="0.7.21";
+    public static bool UsesFaceMoves(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is FaceOffsetRecipe {Move:not null});
     /// <summary>Capability declared when an extrusion, shell, offset, scale or split carries topology history (older readers know none for them).</summary>
     public const string ExtendedHistory="cadoryx.extended-topology-history.1";
     public const string ExtendedHistoryVersion="0.7.17";
@@ -139,6 +143,7 @@ public static class ExtendedModelingCapability
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
         Check(PointContacts,UsesPointContacts(snapshot),true);
+        Check(FaceMoves,UsesFaceMoves(snapshot),true);
         Check(MechanismJoints,UsesMechanismJoints(snapshot),true);
         Check(ExtendedHistory,UsesExtendedHistory(snapshot),true);
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);

@@ -4086,6 +4086,8 @@ namespace Cadoryx.Lang.Strings {
         public static string DrawingRevisionTable => ResourceManager.GetString("DrawingRevisionTable", resourceCulture);
         public static string DrawingRevisionHint => ResourceManager.GetString("DrawingRevisionHint", resourceCulture);
         public static string SketchImportDxf => ResourceManager.GetString("SketchImportDxf", resourceCulture);
+        public static string FaceMoveAxis => ResourceManager.GetString("FaceMoveAxis", resourceCulture);
+        public static string Radius => ResourceManager.GetString("Radius", resourceCulture);
         public static string MidpointHint => ResourceManager.GetString("MidpointHint", resourceCulture);
         public static string MidpointRelation => ResourceManager.GetString("MidpointRelation", resourceCulture);
         public static string OffsetLoop => ResourceManager.GetString("OffsetLoop", resourceCulture);

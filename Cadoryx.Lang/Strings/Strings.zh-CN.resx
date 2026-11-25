@@ -4359,4 +4359,22 @@
   <data name="SketchDxfSkipped" xml:space="preserve">
     <value>未导入：{0}。</value>
   </data>
+  <data name="FaceMoveOffset" xml:space="preserve">
+    <value>沿法线偏移</value>
+  </data>
+  <data name="FaceMoveTranslate" xml:space="preserve">
+    <value>平移</value>
+  </data>
+  <data name="FaceMoveRotate" xml:space="preserve">
+    <value>旋转</value>
+  </data>
+  <data name="FaceMoveRadius" xml:space="preserve">
+    <value>改半径</value>
+  </data>
+  <data name="FaceMoveAxis" xml:space="preserve">
+    <value>轴上一点、轴方向</value>
+  </data>
+  <data name="Radius" xml:space="preserve">
+    <value>半径</value>
+  </data>
 </root>

@@ -86,6 +86,7 @@ public sealed partial class OcctGeometryKernel:IFaceEditResolver
     /// </summary>
     private GeometryResult EvaluateFaceOffset(FaceOffsetRecipe recipe,IAssetStore assets,CancellationToken token)
     {
+        if(recipe.Move is not null)return EvaluateFaceMove(recipe,assets,token);
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(shape,token);
         using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,recipe.Faces);var members=shape.GetFaces();
         try

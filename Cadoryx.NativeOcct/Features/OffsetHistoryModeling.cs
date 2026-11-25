@@ -50,6 +50,11 @@ public static class OffsetHistoryModeling
             return result.Publish(Guid.NewGuid(), source.Identity, source.Fingerprint);
         }
         using var shape = algorithm.Shape();
+        if (shape.IsNull())
+        {
+            result.Fail("The OCCT offset left nothing.");
+            return result.Publish(Guid.NewGuid(), source.Identity, source.Fingerprint);
+        }
         result.SetShape(shape);
         result.Done = true;
         using var final = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();

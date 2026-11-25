@@ -6,7 +6,7 @@ using Cadoryx.Db.Features;
 namespace Cadoryx.IO.Sections;
 
 [MessagePackObject]
-public sealed record PackFaceEdit([property:Key(0)] PackExactTopologySelection[] Faces,[property:Key(1)] double? Distance=null,[property:Key(2)] double[]? Normal=null);
+public sealed record PackFaceEdit([property:Key(0)] PackExactTopologySelection[] Faces,[property:Key(1)] double? Distance=null,[property:Key(2)] double[]? Normal=null,[property:Key(3)] double[]? Move=null);
 
 internal static partial class MessagePackSections
 {
@@ -15,7 +15,7 @@ internal static partial class MessagePackSections
     private static PackRecipe PackFaceEditRecipe(DefeatureRecipe value)
     {value.Validate();return new("defeature",[],null,[G(value.Source)],[],0,FaceEdit:new(value.Faces.Select(PackExact).ToArray()));}
     private static PackRecipe PackFaceEditRecipe(FaceOffsetRecipe value)
-    {value.Validate();return new("face-offset",[],null,[G(value.Source)],[],0,FaceEdit:new(value.Faces.Select(PackExact).ToArray(),value.Distance));}
+    {value.Validate();return new("face-offset",[],null,[G(value.Source)],[],0,FaceEdit:new(value.Faces.Select(PackExact).ToArray(),value.Distance,Move:value.Move is {} m?[(int)m.Kind,m.Vector.X,m.Vector.Y,m.Vector.Z,m.Origin.X,m.Origin.Y,m.Origin.Z,m.Direction.X,m.Direction.Y,m.Direction.Z,m.Angle,m.Radius]:null));}
     private static GeometryRecipe ReadFaceEditRecipe(PackRecipe value)
     {
         if(value.Numbers is not {Length:0}||value.Placement is not null||value.Sources is not {Length:1}||value.Profile is not {Length:0}||value.Operation!=0||
@@ -24,13 +24,17 @@ internal static partial class MessagePackSections
             value.Repetition is not null||value.Hole is not null||value.Extrusion is not null||value.Guided is not null||value.FaceFeature is not null||
             value.RevolveAxis is not null||value.HolePattern is not null||value.ExtrusionPattern is not null||value.ContourLocal is not null||
             value.FaceEdit?.Faces is not {Length:>=1 and <=256} faces||faces.Any(f=>f is null))throw new InvalidDataException("Unexpected face-edit companion.");
-        var edit=value.FaceEdit;GeometryRecipe recipe;
+        var edit=value.FaceEdit;GeometryRecipe recipe;if(edit.Move is not null&&value.Kind!="face-offset")throw new InvalidDataException("Unexpected face move payload.");
         if(value.Kind=="planar-push-pull"&&faces.Length==1&&edit.Distance is {} distance&&edit.Normal is {Length:3} normal)
             recipe=new PlanarPushPullRecipe(G(value.Sources[0]),UnpackExact(faces[0]),distance,new(normal[0],normal[1],normal[2]));
         else if(value.Kind=="defeature"&&edit.Distance is null&&edit.Normal is null)
             recipe=new DefeatureRecipe(G(value.Sources[0]),faces.Select(UnpackExact).ToImmutableArray());
         else if(value.Kind=="face-offset"&&edit.Distance is {} offset&&edit.Normal is null)
-            recipe=new FaceOffsetRecipe(G(value.Sources[0]),faces.Select(UnpackExact).ToImmutableArray(),offset);
+            recipe=new FaceOffsetRecipe(G(value.Sources[0]),faces.Select(UnpackExact).ToImmutableArray(),offset){Move=edit.Move switch
+            {
+                null=>null,{Length:12} v when v[0] is 0 or 1 or 2=>new((FaceMoveKind)(int)v[0],new(v[1],v[2],v[3]),new(v[4],v[5],v[6]),new(v[7],v[8],v[9]),v[10],v[11]),
+                _=>throw new InvalidDataException("Invalid face move payload.")
+            }};
         else throw new InvalidDataException("Invalid face-edit family payload.");
         recipe.Validate();return recipe;
     }
