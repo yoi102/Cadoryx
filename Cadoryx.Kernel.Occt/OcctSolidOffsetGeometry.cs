@@ -13,17 +13,28 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateSolidOffset(SolidOffsetRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var input=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var source=CopyOffsetSolid(input,token);
-        using var candidate=source.Offset(recipe.Distance);using var result=CopyOffsetSolid(candidate,token);
+        using var candidate=recipe.SharpCorners?OffsetSolid(source,recipe.Distance,true,[],[],token):source.Offset(recipe.Distance);using var result=CopyOffsetSolid(candidate,token);
         double before=AuthoringMeasure(source,MassPropertyKind.Volume),after=AuthoringMeasure(result,MassPropertyKind.Volume);
         using var common=source.Common(result);double overlap=AuthoringMeasure(common,MassPropertyKind.Volume);
         double tolerance=Math.Max(1e-6,Math.Max(before,after)*1e-7);
         if(Math.Abs(after-before)<=tolerance||Math.Abs(overlap-Math.Min(before,after))>tolerance||
             recipe.Distance>0&&after<=before||recipe.Distance<0&&after>=before)
             throw new CadValidationException("Solid offset did not produce nested material in its authored direction.");
-        token.ThrowIfCancellationRequested();using var stored=OcctGeometryBridge.StoreShape(result,assets);
+        token.ThrowIfCancellationRequested();
+        using var wall=recipe.Hollow?HollowWall(recipe.Distance>0?result:source,recipe.Distance>0?source:result,token):null;
+        using var stored=OcctGeometryBridge.StoreShape(wall??result,assets);
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
             [new("HISTORY.UNSUPPORTED","Solid offset original-to-final topology history is unavailable; select final topology explicitly."),
              new("STYLE.UNSUPPORTED","Body appearance and material are retained; source per-face styles cannot be proven across solid offset.")]);
+    }
+    /// <summary>The outer solid with the inner one as a closed cavity.</summary>
+    private static Shape HollowWall(Shape outer,Shape inner,CancellationToken token)
+    {
+        using var cut=outer.Cut(inner);var wall=CopyOffsetSolid(cut,token);
+        double expected=AuthoringMeasure(outer,MassPropertyKind.Volume)-AuthoringMeasure(inner,MassPropertyKind.Volume);
+        if(Math.Abs(AuthoringMeasure(wall,MassPropertyKind.Volume)-expected)>Math.Max(1e-6,expected*1e-7)||wall.GetTopologySummary().UniqueCounts.ShellCount!=2)
+        {wall.Dispose();throw new CadValidationException("The hollow body is not one wall around one closed cavity.");}
+        return wall;
     }
     private static Shape CopyOffsetSolid(Shape shape,CancellationToken token)
     {

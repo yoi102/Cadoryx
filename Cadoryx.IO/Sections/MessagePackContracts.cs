@@ -193,10 +193,19 @@ public sealed record PackGuidedAuthoring([property:Key(0)] PackSweep? Sweep=null
 public sealed record PackSweep([property:Key(0)] PackRecipe Section,[property:Key(1)] PackTransform Frame,
     [property:Key(2)] PackMixedCurve[] Path,[property:Key(3)] PackTransform PathFrame,
     [property:Key(4)] int Output,[property:Key(5)] int Corner,
-    [property:Key(6)] PackSketchProfileReference? SectionSource=null,[property:Key(7)] PackSketchPathReference? PathSource=null);
+    [property:Key(6)] PackSketchProfileReference? SectionSource=null,[property:Key(7)] PackSketchPathReference? PathSource=null,
+    [property:Key(8)] PackSweepOptions? Options=null);
+[MessagePackObject]
+public sealed record PackSweepOptions([property:Key(0)] int Orientation,[property:Key(1)] double EndScale,[property:Key(2)] double TwistAngle,
+    [property:Key(3)] PackMixedCurve[]? Guide,[property:Key(4)] PackTransform? GuideFrame,[property:Key(5)] PackSketchPathReference? GuideSource,
+    [property:Key(6)] bool GuideScales,[property:Key(7)] PackSweepStation[] Stations);
+[MessagePackObject]
+public sealed record PackSweepStation([property:Key(0)] int AfterEdge,[property:Key(1)] PackRecipe Section,[property:Key(2)] PackTransform Frame,[property:Key(3)] PackSketchProfileReference? Source=null);
+[MessagePackObject]
+public sealed record PackLoftOptions([property:Key(0)] double[]? Start,[property:Key(1)] double[]? End,[property:Key(2)] int Spacing);
 [MessagePackObject]
 public sealed record PackLoft([property:Key(0)] PackTransform[] Stations,[property:Key(1)] PackLoftChannel[] Channels,
-    [property:Key(2)] int Output,[property:Key(3)] bool Ruled);
+    [property:Key(2)] int Output,[property:Key(3)] bool Ruled,[property:Key(4)] PackLoftOptions? Options=null);
 [MessagePackObject]
 public sealed record PackLoftChannel([property:Key(0)] Guid Id,[property:Key(1)] Guid? Parent,[property:Key(2)] PackRecipe[] Profiles,
     [property:Key(3)] PackSketchProfileReference?[]? Sources=null);

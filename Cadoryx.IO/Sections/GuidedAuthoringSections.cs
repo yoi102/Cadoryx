@@ -40,14 +40,43 @@ internal static partial class MessagePackSections
     {
         recipe.Validate();return new("sweep",[],null,[],[],0,Guided:new(new(GuidedProfile(recipe.Section.Profile),T(recipe.Section.Placement),
             recipe.Path.Curves.Select(PackCurve).ToArray(),T(recipe.Path.Placement),(int)recipe.Output,(int)recipe.Corner,
-            recipe.Section.Source is {} source?GuidedSource(source):null,
-            recipe.Path.Source is {} path?new(path.Sketch.Value,path.Revision,path.Edges.Select(e=>e.Entity.Value).ToArray(),path.Edges.Select(e=>e.Reverse).ToArray()):null)));
+            recipe.Section.Source is {} source?GuidedSource(source):null,PathSource(recipe.Path),
+            recipe.Options is {IsDefault:false} o?new((int)o.Orientation,o.EndScale,o.TwistAngle,o.Guide?.Curves.Select(PackCurve).ToArray(),o.Guide is {} guide?T(guide.Placement):null,
+                o.Guide is null?null:PathSource(o.Guide),o.GuideScales,o.Stations.Select(s=>new PackSweepStation(s.AfterEdge,GuidedProfile(s.Section.Profile),T(s.Section.Placement),
+                    s.Section.Source is {} at?GuidedSource(at):null)).ToArray()):null)));
+    }
+    private static PackSketchPathReference? PathSource(SweepPath path)=>path.Source is {} s?
+        new(s.Sketch.Value,s.Revision,s.Edges.Select(e=>e.Entity.Value).ToArray(),s.Edges.Select(e=>e.Reverse).ToArray()):null;
+    private static SketchPathReference? PathSource(PackSketchPathReference? p)
+    {
+        if(p is null)return null;
+        if(p.Entities is not {Length:>=1 and <=256}||p.Reverse is null||p.Reverse.Length!=p.Entities.Length)
+            throw new InvalidDataException("Invalid directed path source payload.");
+        return new(new(p.Sketch),p.Revision,p.Entities.Select((id,i)=>new SketchPathEdge(new(id),p.Reverse[i])).ToImmutableArray());
+    }
+    private static SweepOptions? ReadSweepOptions(PackSweepOptions? o)
+    {
+        if(o is null)return null;
+        if((o.Guide is null)!=(o.GuideFrame is null)||o.Guide is null&&o.GuideSource is not null||o.Guide is {Length:<1 or >256}||o.Stations is not {Length:<=64}||o.Stations.Any(s=>s is null))
+            throw new InvalidDataException("Malformed sweep options.");
+        var options=new SweepOptions{Orientation=(SweepOrientation)o.Orientation,EndScale=o.EndScale,TwistAngle=o.TwistAngle,GuideScales=o.GuideScales,
+            Guide=o.Guide is null?null:new SweepPath(o.Guide.Select(ReadCurve).ToImmutableArray(),T(o.GuideFrame!)){Source=PathSource(o.GuideSource)},
+            Stations=o.Stations.Select(s=>new SweepStation(s.AfterEdge,new(GuidedProfile(s.Section),T(s.Frame)){Source=s.Source is {} at?GuidedSource(at):null})).ToImmutableArray()};
+        return options.IsDefault?throw new InvalidDataException("Empty sweep options."):options;
+    }
+    private static LoftOptions? ReadLoftOptions(PackLoftOptions? o)
+    {
+        if(o is null)return null;
+        if(o.Start is {Length:not 3}||o.End is {Length:not 3})throw new InvalidDataException("Malformed loft options.");
+        var options=new LoftOptions(o.Start is {} a?new(a[0],a[1],a[2]):null,o.End is {} b?new(b[0],b[1],b[2]):null,(LoftSpacing)o.Spacing);
+        return options.IsDefault?throw new InvalidDataException("Empty loft options."):options;
     }
     private static PackRecipe PackGuided(LoftRecipe recipe)
     {
         recipe.Validate();return new("loft",[],null,[],[],0,Guided:new(Loft:new(recipe.Stations.Select(T).ToArray(),
             recipe.Channels.Select(c=>new PackLoftChannel(c.Id,c.Parent,c.Profiles.Select(GuidedProfile).ToArray(),
-                c.Sources.IsEmpty?null:c.Sources.Select(s=>s is null?null:GuidedSource(s)).ToArray())).ToArray(),(int)recipe.Output,recipe.Ruled)));
+                c.Sources.IsEmpty?null:c.Sources.Select(s=>s is null?null:GuidedSource(s)).ToArray())).ToArray(),(int)recipe.Output,recipe.Ruled,
+            recipe.Options is {IsDefault:false} o?new(o.StartPoint is {} a?[a.X,a.Y,a.Z]:null,o.EndPoint is {} b?[b.X,b.Y,b.Z]:null,(int)o.Spacing):null)));
     }
     private static GeometryRecipe ReadGuided(PackRecipe payload)
     {
@@ -59,24 +88,17 @@ internal static partial class MessagePackSections
         if(payload.Kind=="sweep"&&guided.Sweep is {} s&&guided.Loft is null)
         {
             if(s.Path is not {Length:>=1 and <=256})throw new InvalidDataException("Invalid directed sweep path count.");
-            SketchPathReference? pathSource=null;
-            if(s.PathSource is {} p)
-            {
-                if(p.Entities is not {Length:>=1 and <=256}||p.Reverse is null||p.Reverse.Length!=p.Entities.Length)
-                    throw new InvalidDataException("Invalid directed path source payload.");
-                pathSource=new(new(p.Sketch),p.Revision,p.Entities.Select((id,i)=>new SketchPathEdge(new(id),p.Reverse[i])).ToImmutableArray());
-            }
             recipe=new SweepRecipe(new(GuidedProfile(s.Section),T(s.Frame)){Source=s.SectionSource is {} source?GuidedSource(source):null},
-                new(s.Path.Select(ReadCurve).ToImmutableArray(),T(s.PathFrame)){Source=pathSource},(GuidedOutput)s.Output,(SweepCorner)s.Corner);
+                new(s.Path.Select(ReadCurve).ToImmutableArray(),T(s.PathFrame)){Source=PathSource(s.PathSource)},(GuidedOutput)s.Output,(SweepCorner)s.Corner){Options=ReadSweepOptions(s.Options)};
         }
         else if(payload.Kind=="loft"&&guided.Loft is {} l&&guided.Sweep is null)
         {
-            if(l.Stations is not {Length:>=2 and <=128}||l.Channels is not {Length:>=1 and <=64}||
+            if(l.Stations is not {Length:>=1 and <=128}||l.Channels is not {Length:>=1 and <=64}||
                 l.Channels.Any(c=>c is null||c.Profiles is null||c.Profiles.Length!=l.Stations.Length))
                 throw new InvalidDataException("Invalid loft station/correspondence count.");
             recipe=new LoftRecipe(l.Stations.Select(T).ToImmutableArray(),l.Channels.Select(c=>new LoftChannel(c.Id,c.Parent,
                 c.Profiles.Select(GuidedProfile).ToImmutableArray())
-                {Sources=(c.Sources??[]).Select(s=>s is null?null:GuidedSource(s)).ToImmutableArray()}).ToImmutableArray(),(GuidedOutput)l.Output,l.Ruled);
+                {Sources=(c.Sources??[]).Select(s=>s is null?null:GuidedSource(s)).ToImmutableArray()}).ToImmutableArray(),(GuidedOutput)l.Output,l.Ruled){Options=ReadLoftOptions(l.Options)};
         }
         else throw new InvalidDataException("Guided recipe kind and body disagree.");
         recipe.Validate();return recipe;

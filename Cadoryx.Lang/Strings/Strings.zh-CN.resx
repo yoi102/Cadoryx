@@ -4077,4 +4077,61 @@
   <data name="SketchRegionUnprovedPoints" xml:space="preserve">
     <value>区域偏移按“重做精确运算”的路线求解：它们之间共用点的方式无法证明更快的解法。</value>
   </data>
+  <data name="FaceHollow" xml:space="preserve">
+    <value>只留壁（封闭空心体）</value>
+  </data>
+  <data name="FaceSharpCorners" xml:space="preserve">
+    <value>外角保持尖角</value>
+  </data>
+  <data name="FacePicksWalls" xml:space="preserve">
+    <value>拾取的面使用单独壁厚</value>
+  </data>
+  <data name="GuidedOrientation" xml:space="preserve">
+    <value>截面方向</value>
+  </data>
+  <data name="GuidedFollowPath" xml:space="preserve">
+    <value>随路径转动</value>
+  </data>
+  <data name="GuidedKeepParallel" xml:space="preserve">
+    <value>保持平行</value>
+  </data>
+  <data name="GuidedEndScale" xml:space="preserve">
+    <value>末端缩放</value>
+  </data>
+  <data name="GuidedTwist" xml:space="preserve">
+    <value>扭转（°）</value>
+  </data>
+  <data name="GuidedGuide" xml:space="preserve">
+    <value>引导路径（整张草图）</value>
+  </data>
+  <data name="GuidedGuideScales" xml:space="preserve">
+    <value>缩放截面使其始终贴住引导线</value>
+  </data>
+  <data name="GuidedMoreSections" xml:space="preserve">
+    <value>更多截面：放在选中路径边的末端</value>
+  </data>
+  <data name="GuidedStationSection" xml:space="preserve">
+    <value>截面</value>
+  </data>
+  <data name="GuidedSpacing" xml:space="preserve">
+    <value>光滑放样的截面间距</value>
+  </data>
+  <data name="GuidedSpacingChord" xml:space="preserve">
+    <value>按距离</value>
+  </data>
+  <data name="GuidedSpacingCentripetal" xml:space="preserve">
+    <value>向心</value>
+  </data>
+  <data name="GuidedSpacingUniform" xml:space="preserve">
+    <value>均匀</value>
+  </data>
+  <data name="GuidedStartPoint" xml:space="preserve">
+    <value>从一点开始（X、Y、Z）</value>
+  </data>
+  <data name="GuidedEndPoint" xml:space="preserve">
+    <value>收于一点（X、Y、Z）</value>
+  </data>
+  <data name="GuidedGuideOpenChain" xml:space="preserve">
+    <value>引导草图必须是一条开放的曲线链。</value>
+  </data>
 </root>

@@ -7,7 +7,8 @@ namespace Cadoryx.IO.Sections;
 
 [MessagePackObject]
 public sealed record PackFaceFeature([property:Key(0)] PackExactTopologySelection[]? ClosingFaces=null,
-    [property:Key(1)] double Thickness=0,[property:Key(2)] bool Outward=false,[property:Key(3)] PackDraftFaceProgram[]? Programs=null);
+    [property:Key(1)] double Thickness=0,[property:Key(2)] bool Outward=false,[property:Key(3)] PackDraftFaceProgram[]? Programs=null,
+    [property:Key(4)] PackExactTopologySelection[]? WallFaces=null,[property:Key(5)] double[]? WallThicknesses=null,[property:Key(6)] bool SharpCorners=false);
 [MessagePackObject]
 public sealed record PackDraftFaceProgram([property:Key(0)] Guid Id,[property:Key(1)] PackExactTopologySelection Face,
     [property:Key(2)] double Angle,[property:Key(3)] PackTransform Plane,[property:Key(4)] double[] Pull,
@@ -16,7 +17,9 @@ public sealed record PackDraftFaceProgram([property:Key(0)] Guid Id,[property:Ke
 internal static partial class MessagePackSections
 {
     private static PackRecipe PackFaceFeatureRecipe(ShellRecipe recipe)
-    {recipe.Validate();return new("shell",[],null,[G(recipe.Source)],[],0,FaceFeature:new(recipe.ClosingFaces.Select(PackExact).ToArray(),recipe.Thickness,recipe.Outward));}
+    {recipe.Validate();return new("shell",[],null,[G(recipe.Source)],[],0,FaceFeature:new(recipe.ClosingFaces.Select(PackExact).ToArray(),recipe.Thickness,recipe.Outward,
+        WallFaces:recipe.FaceThicknesses.IsEmpty?null:recipe.FaceThicknesses.Select(t=>PackExact(t.Face)).ToArray(),
+        WallThicknesses:recipe.FaceThicknesses.IsEmpty?null:recipe.FaceThicknesses.Select(t=>t.Thickness).ToArray(),SharpCorners:recipe.SharpCorners));}
     private static PackRecipe PackFaceFeatureRecipe(DraftRecipe recipe)
     {
         recipe.Validate();return new("draft",[],null,[G(recipe.Source)],[],0,FaceFeature:new(Programs:recipe.Programs.Select(p=>new PackDraftFaceProgram(p.Id,PackExact(p.Face),p.Angle,T(p.NeutralPlane),
@@ -29,9 +32,12 @@ internal static partial class MessagePackSections
             payload.SplineControls is not null||payload.SplineHoles is not null||payload.Repetition is not null||payload.Hole is not null||payload.Extrusion is not null||payload.Guided is not null)
             throw new InvalidDataException("Unexpected shell/draft companion payload.");
         var value=payload.FaceFeature!;GeometryRecipe recipe;
+        if(value.WallFaces is null!=value.WallThicknesses is null||value.WallFaces is {} w&&(w.Length is <1 or >256||w.Length!=value.WallThicknesses!.Length||w.Any(f=>f is null)))
+            throw new InvalidDataException("Malformed wall thickness table.");
         if(payload.Kind=="shell"&&value.Programs is null&&value.ClosingFaces is {Length:>=1 and <=256} faces&&faces.All(f=>f is not null))
-            recipe=new ShellRecipe(G(payload.Sources[0]),faces.Select(UnpackExact).ToImmutableArray(),value.Thickness,value.Outward);
-        else if(payload.Kind=="draft"&&value.ClosingFaces is null&&value.Thickness==0&&!value.Outward&&value.Programs is {Length:>=1 and <=256} programs&&
+            recipe=new ShellRecipe(G(payload.Sources[0]),faces.Select(UnpackExact).ToImmutableArray(),value.Thickness,value.Outward)
+                {SharpCorners=value.SharpCorners,FaceThicknesses=(value.WallFaces??[]).Select((f,i)=>new ShellFaceThickness(UnpackExact(f),value.WallThicknesses![i])).ToImmutableArray()};
+        else if(payload.Kind=="draft"&&value.ClosingFaces is null&&value.WallFaces is null&&!value.SharpCorners&&value.Thickness==0&&!value.Outward&&value.Programs is {Length:>=1 and <=256} programs&&
             programs.All(p=>p is not null&&p.Face is not null&&p.Plane is not null&&p.Pull is {Length:3}))
             recipe=new DraftRecipe(G(payload.Sources[0]),programs.Select(p=>new DraftFaceProgram(p.Id,UnpackExact(p.Face),p.Angle,T(p.Plane),new(p.Pull[0],p.Pull[1],p.Pull[2]),
                 (FaceDraftPropagation)p.Propagation,p.Datum,p.DatumRevision)).ToImmutableArray());

@@ -4077,4 +4077,61 @@
   <data name="SketchRegionUnprovedPoints" xml:space="preserve">
     <value>領域オフセットは厳密演算の繰り返しで解かれます。点の共有のしかたについて、より速い解法を証明できません。</value>
   </data>
+  <data name="FaceHollow" xml:space="preserve">
+    <value>壁だけを残す（閉じた中空）</value>
+  </data>
+  <data name="FaceSharpCorners" xml:space="preserve">
+    <value>外側の角を尖らせる</value>
+  </data>
+  <data name="FacePicksWalls" xml:space="preserve">
+    <value>選択した面に個別の肉厚を設定</value>
+  </data>
+  <data name="GuidedOrientation" xml:space="preserve">
+    <value>断面の向き</value>
+  </data>
+  <data name="GuidedFollowPath" xml:space="preserve">
+    <value>経路に沿う</value>
+  </data>
+  <data name="GuidedKeepParallel" xml:space="preserve">
+    <value>平行を保つ</value>
+  </data>
+  <data name="GuidedEndScale" xml:space="preserve">
+    <value>終端の倍率</value>
+  </data>
+  <data name="GuidedTwist" xml:space="preserve">
+    <value>ねじり（°）</value>
+  </data>
+  <data name="GuidedGuide" xml:space="preserve">
+    <value>ガイド経路（スケッチ全体）</value>
+  </data>
+  <data name="GuidedGuideScales" xml:space="preserve">
+    <value>断面をガイドに接するよう拡縮</value>
+  </data>
+  <data name="GuidedMoreSections" xml:space="preserve">
+    <value>追加の断面（選択した経路エッジの終端）</value>
+  </data>
+  <data name="GuidedStationSection" xml:space="preserve">
+    <value>断面</value>
+  </data>
+  <data name="GuidedSpacing" xml:space="preserve">
+    <value>滑らかなロフトの断面間隔</value>
+  </data>
+  <data name="GuidedSpacingChord" xml:space="preserve">
+    <value>距離</value>
+  </data>
+  <data name="GuidedSpacingCentripetal" xml:space="preserve">
+    <value>求心</value>
+  </data>
+  <data name="GuidedSpacingUniform" xml:space="preserve">
+    <value>均等</value>
+  </data>
+  <data name="GuidedStartPoint" xml:space="preserve">
+    <value>点から始める（X、Y、Z）</value>
+  </data>
+  <data name="GuidedEndPoint" xml:space="preserve">
+    <value>点で終わる（X、Y、Z）</value>
+  </data>
+  <data name="GuidedGuideOpenChain" xml:space="preserve">
+    <value>ガイドのスケッチは 1 本の開いた曲線列でなければなりません。</value>
+  </data>
 </root>

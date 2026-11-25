@@ -220,11 +220,13 @@ internal static partial class CadModelAuthoring
             case "sweep":
                 recipe=new SweepRecipe(Section(doc,part,args.GetProperty("section"),(old?.Recipe as SweepRecipe)?.Section.Placement),
                     Path(doc,part,args.GetProperty("path"),(old?.Recipe as SweepRecipe)?.Path.Placement),
-                    EnumValue<GuidedOutput>(args,"output",GuidedOutput.Solid),EnumValue<SweepCorner>(args,"corner",SweepCorner.Transformed));break;
+                    EnumValue<GuidedOutput>(args,"output",GuidedOutput.Solid),EnumValue<SweepCorner>(args,"corner",SweepCorner.Transformed)){Options=SweepOptions(doc,part,args,(old?.Recipe as SweepRecipe)?.Options)};break;
             case "loft":recipe=Loft(doc,part,args,old?.Recipe as LoftRecipe);break;
             case "shell":recipe=new ShellRecipe(input!.Result,CadModelJson.Array(args,"faces",1).Select(a=>CadModelJson.Selection(doc,part,a)).ToImmutableArray(),
-                Number(args,"thickness"),CadModelJson.Bool(args,"outward"));break;
-            case "solid_offset":recipe=new SolidOffsetRecipe(input!.Result,Number(args,"distance"));break;
+                Number(args,"thickness"),CadModelJson.Bool(args,"outward")){SharpCorners=CadModelJson.Bool(args,"sharpCorners"),
+                FaceThicknesses=args.TryGetProperty("walls",out _)?CadModelJson.Array(args,"walls",1,256).Select(w=>
+                {RequireFields(w,["face","thickness"]);return new ShellFaceThickness(CadModelJson.Selection(doc,part,w.GetProperty("face")),Number(w,"thickness"));}).ToImmutableArray():[]};break;
+            case "solid_offset":recipe=new SolidOffsetRecipe(input!.Result,Number(args,"distance")){SharpCorners=CadModelJson.Bool(args,"sharpCorners"),Hollow=CadModelJson.Bool(args,"hollow")};break;
             case "defeature":recipe=new DefeatureRecipe(input!.Result,CadModelJson.Array(args,"faces",1,256).Select(a=>CadModelJson.Selection(doc,part,a)).ToImmutableArray());break;
             case "draft":
                 var previous=old?.Recipe as DraftRecipe;
@@ -246,8 +248,8 @@ internal static partial class CadModelAuthoring
         "revolve"=>["section","angle","axis"],"boolean"=>["operation","inputs"],
         "hole"=>["input","plane","position","diameter","through","depth","head","headDiameter","headDepth","headAngle","standard","thread"],
         "repetition" or "hole_pattern" or "extrusion_pattern"=>["input","layout"],
-        "sweep"=>["section","path","output","corner"],"loft"=>["stations","channels","output","ruled"],
-        "contour_local"=>["input","operation","programs"],"solid_offset"=>["input","distance"],"shell"=>["input","faces","thickness","outward"],"draft"=>["input","programs"],
+        "sweep"=>["section","path","output","corner","orientation","endScale","twist","guide","guideScales","moreSections"],"loft"=>["stations","channels","output","ruled","startPoint","endPoint","spacing"],
+        "contour_local"=>["input","operation","programs"],"solid_offset"=>["input","distance","sharpCorners","hollow"],"shell"=>["input","faces","thickness","outward","sharpCorners","walls"],"draft"=>["input","programs"],
         "planar_push_pull"=>["input","face","distance","normal"],"defeature"=>["input","faces"],_=>throw new ArgumentException("Unknown model author type.")
     };
     private static async Task<Authored> ParsePlanarFaceEditAsync(DocumentCommandContext context,DefinitionId part,JsonElement args,CancellationToken token)
@@ -324,7 +326,7 @@ internal static partial class CadModelAuthoring
     }
     private static LoftRecipe Loft(DocumentSnapshot doc,DefinitionId part,JsonElement args,LoftRecipe? old)
     {
-        var stationArgs=CadModelJson.Array(args,"stations",2,128);var stations=stationArgs.Select((s,i)=>Frame(s,old is not null&&i<old.Stations.Length?old.Stations[i]:null)).ToImmutableArray();
+        var stationArgs=CadModelJson.Array(args,"stations",1,128);var stations=stationArgs.Select((s,i)=>Frame(s,old is not null&&i<old.Stations.Length?old.Stations[i]:null)).ToImmutableArray();
         var channels=CadModelJson.Array(args,"channels",1,64).Select(c=>
         {
             RequireFields(c,["id","parent","sections"]);var id=c.TryGetProperty("id",out _)?RequiredGuid(c,"id"):old is null?Guid.NewGuid():throw new ArgumentException("Edited loft channels need explicit IDs.");
@@ -334,6 +336,24 @@ internal static partial class CadModelAuthoring
             return new LoftChannel(id,c.TryGetProperty("parent",out var parent)&&parent.ValueKind!=JsonValueKind.Null?RequiredGuid(c,"parent"):null,sections.Select(s=>s.Profile).ToImmutableArray())
                 {Sources=sections.Select(s=>s.Source).ToImmutableArray()};
         }).ToImmutableArray();
-        return new(stations,channels,EnumValue<GuidedOutput>(args,"output",GuidedOutput.Solid),CadModelJson.Bool(args,"ruled"));
+        return new(stations,channels,EnumValue<GuidedOutput>(args,"output",GuidedOutput.Solid),CadModelJson.Bool(args,"ruled"))
+        {
+            Options=new LoftOptions(args.TryGetProperty("startPoint",out _)?Vector(args,"startPoint"):null,args.TryGetProperty("endPoint",out _)?Vector(args,"endPoint"):null,
+                EnumValue<LoftSpacing>(args,"spacing",LoftSpacing.ChordLength)) is {IsDefault:false} options?options:null
+        };
+    }
+    private static SweepOptions? SweepOptions(DocumentSnapshot doc,DefinitionId part,JsonElement args,SweepOptions? old)
+    {
+        var options=new SweepOptions
+        {
+            Orientation=EnumValue<SweepOrientation>(args,"orientation",SweepOrientation.FollowPath),EndScale=Number(args,"endScale",1),TwistAngle=Number(args,"twist",0),
+            Guide=args.TryGetProperty("guide",out var guide)?Path(doc,part,guide,old?.Guide?.Placement):null,GuideScales=CadModelJson.Bool(args,"guideScales"),
+            Stations=args.TryGetProperty("moreSections",out _)?CadModelJson.Array(args,"moreSections",1,64).Select(s=>
+            {
+                RequireFields(s,["afterEdge","section"]);
+                return new SweepStation(Integer(s,"afterEdge",null,0,255),Section(doc,part,s.GetProperty("section"),null));
+            }).ToImmutableArray():[]
+        };
+        return options.IsDefault?null:options;
     }
 }

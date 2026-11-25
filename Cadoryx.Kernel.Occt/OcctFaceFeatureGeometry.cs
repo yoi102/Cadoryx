@@ -31,13 +31,16 @@ public sealed partial class OcctGeometryKernel
     private GeometryResult EvaluateShell(ShellRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);RequireFaceFeatureSolid(shape,token);
-        using(var map=TopologySnapshot.Create(shape))ConfirmFaceFeatureMap(map,recipe.ClosingFaces);
+        using(var map=TopologySnapshot.Create(shape))ConfirmFaceFeatureMap(map,FaceFeatureRecipes.Faces(recipe));
         var faces=shape.GetFaces();
         try
         {
             var members=faces.ToDictionary(f=>NativeTopologyEditing.FindTopologyIndex(shape,f));
             var closing=recipe.ClosingFaces.Select(f=>members.GetValueOrDefault(f.FullTopologyIndex)??throw new CadValidationException("Closing face is not a native member of its selected source.")).ToArray();
-            using var result=shape.MakeThickSolid(closing,recipe.Outward?recipe.Thickness:-recipe.Thickness);RequireFaceFeatureSolid(result,token);
+            using var result=recipe.FaceThicknesses.IsEmpty&&!recipe.SharpCorners?shape.MakeThickSolid(closing,recipe.Outward?recipe.Thickness:-recipe.Thickness):
+                OffsetSolid(shape,recipe.Outward?recipe.Thickness:-recipe.Thickness,recipe.SharpCorners,closing,recipe.FaceThicknesses.Select(t=>
+                    (members.GetValueOrDefault(t.Face.FullTopologyIndex)??throw new CadValidationException("A wall face is not a native member of its selected source."),recipe.Outward?t.Thickness:-t.Thickness)),token);
+            RequireFaceFeatureSolid(result,token);
             using var common=shape.Common(result);double overlap=AuthoringMeasure(common,MassPropertyKind.Volume),before=AuthoringMeasure(shape,MassPropertyKind.Volume),after=AuthoringMeasure(result,MassPropertyKind.Volume);
             double tolerance=Math.Max(1e-6,before*1e-7);
             if(before-overlap<=tolerance||(!recipe.Outward&&Math.Abs(after-overlap)>tolerance)||(recipe.Outward&&after-overlap<=tolerance))
@@ -46,6 +49,18 @@ public sealed partial class OcctGeometryKernel
             return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED","Shell original-to-final topology history is unavailable; select final topology explicitly.")]);
         }
         finally{foreach(var face in faces)face?.Dispose();}
+    }
+    /// <summary>Offset of a solid, or the wall it leaves behind when some faces are opened; single faces may move by their own distance.</summary>
+    private static Shape OffsetSolid(Shape shape,double distance,bool sharp,IReadOnlyList<Shape> open,IEnumerable<(Shape Face,double Distance)> own,CancellationToken token)
+    {
+        using var offset=new global::OCCT.BRepOffset_MakeOffset();
+        offset.Initialize(shape,distance,1e-7,global::OCCT.BRepOffset_Mode.BRepOffset_Skin,false,false,sharp?global::OCCT.GeomAbs_JoinType.GeomAbs_Intersection:global::OCCT.GeomAbs_JoinType.GeomAbs_Arc,open.Count>0,false);
+        foreach(var f in open){using var face=global::OCCT.TopoDSFunctions.Face(f);offset.AddFace(face);}
+        foreach(var (f,d) in own){using var face=global::OCCT.TopoDSFunctions.Face(f);offset.SetOffsetOnFace(face,d);}
+        token.ThrowIfCancellationRequested();
+        using(var progress=new global::OCCT.Message_ProgressRange()){if(open.Count>0)offset.MakeThickSolid(progress);else offset.MakeOffsetShape(progress);}
+        if(!offset.IsDone())throw new CadValidationException($"The offset cannot be built here (OCCT offset error {offset.Error()}); try a smaller distance.");
+        using var built=offset.Shape();return new Shape(built);
     }
     private GeometryResult EvaluateDraft(DraftRecipe recipe,IAssetStore assets,CancellationToken token)
     {

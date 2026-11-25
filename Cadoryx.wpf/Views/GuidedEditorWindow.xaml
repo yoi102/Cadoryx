@@ -59,6 +59,24 @@
      <ContentControl x:Name="PathFrameEditor" Content="{Binding PathFrame}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding CanSetPathFrame}"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedCorner}}" Margin="0,4,0,0"/>
      <ComboBox x:Name="CornerPicker" ItemsSource="{Binding Corners}" SelectedValue="{Binding Corner}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,10"/>
+     <UniformGrid Columns="3">
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="{I18N {x:Static r:LangKeys.GuidedOrientation}}"/><ComboBox x:Name="OrientationPicker" ItemsSource="{Binding Orientations}" SelectedValue="{Binding Orientation}" SelectedValuePath="Value" DisplayMemberPath="Label"/></StackPanel>
+      <StackPanel Margin="0,0,10,8"><TextBlock Text="{I18N {x:Static r:LangKeys.GuidedEndScale}}"/><mah:NumericUpDown x:Name="EndScaleInput" Value="{Binding EndScale,UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" Maximum="1000" StringFormat="0.######"/></StackPanel>
+      <StackPanel Margin="0,0,0,8"><TextBlock Text="{I18N {x:Static r:LangKeys.GuidedTwist}}"/><mah:NumericUpDown x:Name="TwistInput" Value="{Binding TwistDegrees,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600" StringFormat="0.######"/></StackPanel>
+     </UniformGrid>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedGuide}}"/>
+     <DockPanel Margin="0,4,0,8"><Button DockPanel.Dock="Right" x:Name="ClearGuideButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding ClearGuideCommand}" Style="{StaticResource EditorButton}" Margin="8,0,0,0"/>
+      <ComboBox x:Name="GuidePicker" ItemsSource="{Binding PathSketches}" SelectedItem="{Binding SelectedGuideSketch}" DisplayMemberPath="Label"/></DockPanel>
+     <CheckBox x:Name="GuideScalesCheck" Content="{I18N {x:Static r:LangKeys.GuidedGuideScales}}" IsChecked="{Binding GuideScales}" Margin="0,0,0,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedMoreSections}}" TextWrapping="Wrap"/>
+     <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedAssignmentProfile}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
+     <WrapPanel><Button x:Name="AddSweepStationButton" Content="{I18N {x:Static r:LangKeys.GuidedAddStation}}" Command="{Binding AddSweepStationCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="RemoveSweepStationButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveSweepStationCommand}" Style="{StaticResource EditorButton}"/></WrapPanel>
+     <ListBox x:Name="SweepStationsList" ItemsSource="{Binding SweepStations}" SelectedItem="{Binding SelectedSweepStation}" Height="90" Margin="0,0,0,8" HorizontalContentAlignment="Stretch">
+      <ListBox.ItemTemplate><DataTemplate><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
+       <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap"/><mah:NumericUpDown Grid.Column="1" Value="{Binding AfterEdge,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="255" Interval="1"/>
+      </Grid></DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
     </StackPanel>
     <StackPanel x:Name="LoftPanel">
      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsLoft}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
@@ -88,6 +106,11 @@
      </WrapPanel>
      <ContentControl x:Name="StationFrameEditor" Content="{Binding SelectedStation.Frame}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding SelectedStation.CanSetFrame}"/>
      <CheckBox x:Name="RuledCheckBox" Content="{I18N {x:Static r:LangKeys.GuidedRuled}}" IsChecked="{Binding Ruled}" Margin="0,8,0,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSpacing}}"/><ComboBox x:Name="SpacingPicker" ItemsSource="{Binding Spacings}" SelectedValue="{Binding Spacing}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,8"/>
+     <CheckBox x:Name="StartPointCheck" Content="{I18N {x:Static r:LangKeys.GuidedStartPoint}}" IsChecked="{Binding HasStartPoint}" Margin="0,0,0,4"/>
+     <ContentControl Content="{Binding StartPoint}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding HasStartPoint}"/>
+     <CheckBox x:Name="EndPointCheck" Content="{I18N {x:Static r:LangKeys.GuidedEndPoint}}" IsChecked="{Binding HasEndPoint}" Margin="0,0,0,4"/>
+     <ContentControl Content="{Binding EndPoint}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding HasEndPoint}"/>
     </StackPanel>
    </StackPanel>
   </ScrollViewer>

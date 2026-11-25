@@ -56,7 +56,7 @@ internal static class NativeFeatureHistory
     internal static void Capture(BOPAlgo_BuilderShape algorithm, NativeFeatureInputGraph graph, NativeFeatureResultBuilder result)
         => Capture(graph, result, algorithm.Generated, algorithm.Modified, algorithm.IsDeleted);
 
-    private static void Capture(NativeFeatureInputGraph graph, NativeFeatureResultBuilder result,
+    internal static void Capture(NativeFeatureInputGraph graph, NativeFeatureResultBuilder result,
         Func<TopoDS_Shape, NCollection_List_TopoDS_Shape> generatedShapes,
         Func<TopoDS_Shape, NCollection_List_TopoDS_Shape> modifiedShapes, Func<TopoDS_Shape, bool> isDeleted)
     {

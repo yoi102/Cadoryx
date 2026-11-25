@@ -240,7 +240,7 @@ internal static partial class MessagePackSections
         SweepRecipe sweep=>PackGuided(sweep),
         LoftRecipe loft=>PackGuided(loft),
         ShellRecipe shell=>PackFaceFeatureRecipe(shell),DraftRecipe draft=>PackFaceFeatureRecipe(draft),
-        SolidOffsetRecipe offset=>new("solid-offset",[offset.Distance],null,[G(offset.Source)],[],0),
+        SolidOffsetRecipe offset=>new("solid-offset",[offset.Distance],null,[G(offset.Source)],[],(offset.SharpCorners?1:0)+(offset.Hollow?2:0)),
         SheetMetalRecipe sheet=>PackSheetMetal(sheet),
         SurfaceEditRecipe surface=>new("surface-edit",[surface.Value,surface.Option],null,surface.Inputs.Select(G).ToArray(),[],(int)surface.Operation),
         StructuralMemberRecipe member=>PackStructuralMember(member),

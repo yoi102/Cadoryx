@@ -1,0 +1,100 @@
+using System.Collections.Immutable;
+using System.Collections.ObjectModel;
+using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.Lang.Strings;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Cadoryx.ViewModels;
+
+public sealed partial class GuidedSweepStationViewModel(AuthoringSection section,int afterEdge,string label):ObservableObject
+{
+    public AuthoringSection Section=>section;
+    public string Label=>label;
+    [ObservableProperty] private int afterEdge=afterEdge;
+}
+
+/// <summary>Scale, twist, guide and more sections of a sweep; the points and spacing of a loft.</summary>
+public partial class GuidedEditorViewModel
+{
+    private static string Text(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
+    public IReadOnlyList<GuidedChoice<SweepOrientation>> Orientations {get;}=
+        [new(SweepOrientation.FollowPath,Text("GuidedFollowPath","Follow the path")),new(SweepOrientation.KeepParallel,Text("GuidedKeepParallel","Keep parallel"))];
+    public IReadOnlyList<GuidedChoice<LoftSpacing>> Spacings {get;}=[new(LoftSpacing.ChordLength,Text("GuidedSpacingChord","By distance")),
+        new(LoftSpacing.Centripetal,Text("GuidedSpacingCentripetal","Centripetal")),new(LoftSpacing.Uniform,Text("GuidedSpacingUniform","Uniform"))];
+    public ObservableCollection<GuidedSweepStationViewModel> SweepStations {get;}=[];
+    public GuidedFrameViewModel StartPoint {get;}=new();
+    public GuidedFrameViewModel EndPoint {get;}=new();
+    [ObservableProperty] private SweepOrientation orientation;
+    [ObservableProperty] private double endScale=1,twistDegrees;
+    [ObservableProperty] private GuidedChoice<SketchId>? selectedGuideSketch;
+    [ObservableProperty] private bool guideScales,hasStartPoint,hasEndPoint;
+    [ObservableProperty] private LoftSpacing spacing;
+    [ObservableProperty] private GuidedSweepStationViewModel? selectedSweepStation;
+    private SweepPath? frozenGuide;
+
+    private void LoadSweepOptions(SweepOptions? options)
+    {
+        if(options is null)return;
+        Orientation=options.Orientation;EndScale=options.EndScale;TwistDegrees=options.TwistAngle*180/Math.PI;GuideScales=options.GuideScales;
+        SelectedGuideSketch=PathSketches.FirstOrDefault(p=>p.Value==options.Guide?.Source?.Sketch);frozenGuide=options.Guide;
+        foreach(var s in options.Stations)AddSweepStationRow(new(s.Section,s.AfterEdge,Text("GuidedStationSection","Section")+" "+(SweepStations.Count+1)));
+    }
+    private void LoadLoftOptions(LoftOptions? options)
+    {
+        if(options is null)return;
+        HasStartPoint=options.StartPoint is not null;HasEndPoint=options.EndPoint is not null;Spacing=options.Spacing;
+        if(options.StartPoint is {} a)StartPoint.Load(RigidTransform3d.Translate(a.X,a.Y,a.Z));if(options.EndPoint is {} b)EndPoint.Load(RigidTransform3d.Translate(b.X,b.Y,b.Z));
+    }
+    partial void OnSelectedGuideSketchChanged(GuidedChoice<SketchId>? value){if(!loading)frozenGuide=null;}
+    private void AddSweepStationRow(GuidedSweepStationViewModel row){row.PropertyChanged+=OnRowChanged;SweepStations.Add(row);}
+    /// <summary>The chosen profile becomes a section at the end of the selected path edge (the last one when none is selected).</summary>
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void AddSweepStation()=>Edit(()=>
+    {
+        if(SelectedAssignmentProfile is not {} profile||SelectedPart?.Value!=profile.Part||PathEdges.Count==0)throw new CadValidationException(Strings.GuidedChooseAssignment);
+        int edge=SelectedPathEdge is {} selected?PathEdges.IndexOf(selected):PathEdges.Count-1;
+        var row=new GuidedSweepStationViewModel(profile.Section,edge,profile.Label);AddSweepStationRow(row);SelectedSweepStation=row;
+    });
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveSweepStation()=>Edit(()=>
+    {
+        if(SelectedSweepStation is not {} row)return;
+        row.PropertyChanged-=OnRowChanged;SweepStations.Remove(row);SelectedSweepStation=SweepStations.FirstOrDefault();
+    });
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void ClearGuide()=>Edit(()=>{SelectedGuideSketch=null;frozenGuide=null;GuideScales=false;});
+
+    private SweepOptions? BuildSweepOptions(DefinitionId part,Vector3d near)
+    {
+        var options=new SweepOptions{Orientation=Orientation,EndScale=EndScale,TwistAngle=TwistDegrees*Math.PI/180,GuideScales=GuideScales,
+            Guide=frozenGuide??(SelectedGuideSketch is {} guide?Chain(baseline.Snapshot,guide.Value,part,near):null),
+            Stations=SweepStations.OrderBy(s=>s.AfterEdge).Select(s=>new SweepStation(s.AfterEdge,s.Section)).ToImmutableArray()};
+        return options.IsDefault?null:options;
+    }
+    private LoftOptions? BuildLoftOptions()
+    {
+        var options=new LoftOptions(HasStartPoint?StartPoint.Value.Translation:null,HasEndPoint?EndPoint.Value.Translation:null,Spacing);
+        return options.IsDefault?null:options;
+    }
+    /// <summary>The whole sketch as one open chain, directed away from the end nearest to a point.</summary>
+    public static SweepPath Chain(DocumentSnapshot doc,SketchId id,DefinitionId part,Vector3d near)
+    {
+        var sketch=doc.Sketches[id];
+        var entities=sketch.Lines.Where(e=>!e.IsConstruction).Select(e=>e.Id).Concat(sketch.Arcs.Where(e=>!e.IsConstruction).Select(e=>e.Id)).Concat(sketch.Beziers.Where(e=>!e.IsConstruction).Select(e=>e.Id))
+            .Concat(sketch.Splines.Where(e=>!e.IsConstruction).Select(e=>e.Id)).Concat(sketch.Ellipses.Where(e=>!e.IsConstruction).Select(e=>e.Id)).Concat(sketch.Freeforms.Where(e=>!e.IsConstruction).Select(e=>e.Id))
+            .Concat(sketch.ExpressionCurves.Where(e=>!e.IsConstruction).Select(e=>e.Id)).ToArray();
+        var left=entities.Select(e=>(Id:e,Curve:new SketchPathReference(id,sketch.Revision,[new(e)]).Resolve(doc,part).Curves[0])).ToList();
+        static bool Same(Point2d a,Point2d b)=>double.Hypot(a.X-b.X,a.Y-b.Y)<=1e-7;
+        var ends=left.SelectMany(e=>new[]{e.Curve.Start,e.Curve.End}).ToArray();var open=ends.Where(p=>ends.Count(q=>Same(p,q))==1).ToArray();
+        if(left.Count==0||open.Length!=2||ends.Any(p=>ends.Count(q=>Same(p,q))>2))throw new CadValidationException(Text("GuidedGuideOpenChain","The guide sketch must be one open chain of curves."));
+        double Away(Point2d p)=>(sketch.Plane.Apply(new(p.X,p.Y,0))-near).Length;
+        var at=Away(open[0])<=Away(open[1])?open[0]:open[1];var edges=ImmutableArray.CreateBuilder<SketchPathEdge>();
+        while(left.Count>0)
+        {
+            int next=left.FindIndex(e=>Same(e.Curve.Start,at)||Same(e.Curve.End,at));
+            if(next<0)throw new CadValidationException(Text("GuidedGuideOpenChain","The guide sketch must be one open chain of curves."));
+            bool reverse=!Same(left[next].Curve.Start,at);edges.Add(new(left[next].Id,reverse));at=reverse?left[next].Curve.Start:left[next].Curve.End;left.RemoveAt(next);
+        }
+        return new SketchPathReference(id,sketch.Revision,edges.ToImmutable()).Resolve(doc,part);
+    }
+}

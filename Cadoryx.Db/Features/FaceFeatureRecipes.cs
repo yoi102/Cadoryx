@@ -4,13 +4,20 @@ using Cadoryx.Db.History;
 namespace Cadoryx.Db.Features;
 
 public enum FaceDraftPropagation { SelectedFaceOnly=0, TangentChain=1 }
+/// <summary>A wall of its own thickness behind one face.</summary>
+public sealed record ShellFaceThickness(ExactTopologySelection Face,double Thickness);
 public sealed record ShellRecipe(GeometryAssetRef Source,ImmutableArray<ExactTopologySelection> ClosingFaces,
     double Thickness,bool Outward=false):GeometryRecipe
 {
+    public ImmutableArray<ShellFaceThickness> FaceThicknesses {get;init;}=[];
+    /// <summary>Outside edges of an outward shell meet instead of being rounded.</summary>
+    public bool SharpCorners {get;init;}
     public override IEnumerable<GeometryAssetRef> AssetInputs=>[Source];
     public override void Validate()
     {
-        FaceFeatureRecipes.ValidateSelections(Source,ClosingFaces);CadGuard.Positive(Thickness);
+        if(ClosingFaces.IsDefaultOrEmpty||FaceThicknesses.IsDefault||FaceThicknesses.Any(t=>t is null))throw new CadValidationException("Select distinct faces of one solid source.");
+        FaceFeatureRecipes.ValidateSelections(Source,ClosingFaces.Concat(FaceThicknesses.Select(t=>t.Face)));CadGuard.Positive(Thickness);
+        foreach(var t in FaceThicknesses)if(!double.IsFinite(t.Thickness)||t.Thickness<=1e-6||t.Thickness>100000)throw new CadValidationException("Invalid shell wall thickness.");
         if(Thickness<=1e-6||Thickness>100000)throw new CadValidationException("Invalid shell wall thickness.");
     }
 }
@@ -49,7 +56,7 @@ public sealed record DraftRecipe(GeometryAssetRef Source,ImmutableArray<DraftFac
 public static class FaceFeatureRecipes
 {
     public static IEnumerable<ExactTopologySelection> Faces(GeometryRecipe recipe)=>recipe switch
-    {ShellRecipe r=>r.ClosingFaces,DraftRecipe r=>r.Programs.Select(p=>p.Face),PlanarPushPullRecipe r=>[r.Face],DefeatureRecipe r=>r.Faces,FaceOffsetRecipe r=>r.Faces,_=>[]};
+    {ShellRecipe r=>r.ClosingFaces.Concat(r.FaceThicknesses.Select(t=>t.Face)),DraftRecipe r=>r.Programs.Select(p=>p.Face),PlanarPushPullRecipe r=>[r.Face],DefeatureRecipe r=>r.Faces,FaceOffsetRecipe r=>r.Faces,_=>[]};
     public static GeometryAssetRef Source(GeometryRecipe recipe)=>recipe switch
     {ShellRecipe r=>r.Source,DraftRecipe r=>r.Source,PlanarPushPullRecipe r=>r.Source,DefeatureRecipe r=>r.Source,FaceOffsetRecipe r=>r.Source,_=>throw new CadValidationException("Not a face feature.")};
     internal static void ValidateSelections(GeometryAssetRef source,IEnumerable<ExactTopologySelection> selections)

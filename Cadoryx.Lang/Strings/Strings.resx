@@ -4099,4 +4099,61 @@
   <data name="SketchRegionUnprovedPoints" xml:space="preserve">
     <value>The region offsets are solved by repeating the exact operation: they share points in a way that could not be proved.</value>
   </data>
+  <data name="FaceHollow" xml:space="preserve">
+    <value>Keep only the wall (closed hollow body)</value>
+  </data>
+  <data name="FaceSharpCorners" xml:space="preserve">
+    <value>Sharp outside corners</value>
+  </data>
+  <data name="FacePicksWalls" xml:space="preserve">
+    <value>Picked faces get their own wall thickness</value>
+  </data>
+  <data name="GuidedOrientation" xml:space="preserve">
+    <value>Section orientation</value>
+  </data>
+  <data name="GuidedFollowPath" xml:space="preserve">
+    <value>Follow the path</value>
+  </data>
+  <data name="GuidedKeepParallel" xml:space="preserve">
+    <value>Keep parallel</value>
+  </data>
+  <data name="GuidedEndScale" xml:space="preserve">
+    <value>Scale at the end</value>
+  </data>
+  <data name="GuidedTwist" xml:space="preserve">
+    <value>Twist (°)</value>
+  </data>
+  <data name="GuidedGuide" xml:space="preserve">
+    <value>Guide path (a whole sketch)</value>
+  </data>
+  <data name="GuidedGuideScales" xml:space="preserve">
+    <value>Scale the section so it stays on the guide</value>
+  </data>
+  <data name="GuidedMoreSections" xml:space="preserve">
+    <value>More sections, each at the end of the selected path edge</value>
+  </data>
+  <data name="GuidedStationSection" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="GuidedSpacing" xml:space="preserve">
+    <value>Section spacing of a smooth loft</value>
+  </data>
+  <data name="GuidedSpacingChord" xml:space="preserve">
+    <value>By distance</value>
+  </data>
+  <data name="GuidedSpacingCentripetal" xml:space="preserve">
+    <value>Centripetal</value>
+  </data>
+  <data name="GuidedSpacingUniform" xml:space="preserve">
+    <value>Uniform</value>
+  </data>
+  <data name="GuidedStartPoint" xml:space="preserve">
+    <value>Start in a point (X, Y, Z)</value>
+  </data>
+  <data name="GuidedEndPoint" xml:space="preserve">
+    <value>End in a point (X, Y, Z)</value>
+  </data>
+  <data name="GuidedGuideOpenChain" xml:space="preserve">
+    <value>The guide sketch must be one open chain of curves.</value>
+  </data>
 </root>

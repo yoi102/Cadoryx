@@ -82,14 +82,59 @@ public sealed record AuthoringSection(SketchProfile Profile,RigidTransform3d Pla
     }
 }
 
+public enum SweepOrientation { FollowPath=0, KeepParallel=1 }
+/// <summary>Another section at the end of path edge <paramref name="AfterEdge"/> (0-based).</summary>
+public sealed record SweepStation(int AfterEdge,AuthoringSection Section);
+/// <summary>
+/// How a sweep differs from carrying one fixed section along the path. EndScale grows the section evenly along the path (by its length on
+/// lines and arcs, by its parameter on other curves); TwistAngle turns it evenly along a straight path; a guide turns it towards another path, and
+/// with GuideScales also keeps it touching that path. At most one of these, except that KeepParallel goes with EndScale.
+/// </summary>
+public sealed record SweepOptions
+{
+    public SweepOrientation Orientation {get;init;}
+    public double EndScale {get;init;}=1;
+    public double TwistAngle {get;init;}
+    public SweepPath? Guide {get;init;}
+    public bool GuideScales {get;init;}
+    public ImmutableArray<SweepStation> Stations {get;init;}=[];
+    public bool IsDefault=>Orientation==SweepOrientation.FollowPath&&EndScale==1&&TwistAngle==0&&Guide is null&&!GuideScales&&Stations.IsEmpty;
+    public void Validate(SweepRecipe sweep)
+    {
+        if(!Enum.IsDefined(Orientation)||Stations.IsDefault||Stations.Length>64)throw new CadValidationException("Invalid sweep options.");
+        CadGuard.Positive(EndScale);CadGuard.Finite(TwistAngle);
+        if(EndScale is <1e-3 or >1e3)throw new CadValidationException("The end scale must be between 0.001 and 1000.");
+        if(Math.Abs(TwistAngle)>20*Math.PI)throw new CadValidationException("A sweep twists at most ten turns.");
+        if(GuideScales&&Guide is null)throw new CadValidationException("Choose the guide the section should keep touching.");
+        if((Orientation==SweepOrientation.KeepParallel?1:0)+(TwistAngle!=0?1:0)+(Guide is null?0:1)>1||EndScale!=1&&(TwistAngle!=0||Guide is not null||!Stations.IsEmpty)||
+           !Stations.IsEmpty&&(TwistAngle!=0||Guide is not null))
+            throw new CadValidationException("Choose one of keep parallel, twist, guide and more sections; an end scale goes with keep parallel only.");
+        if(TwistAngle!=0&&sweep.Path.Curves.Length!=1)throw new CadValidationException("A twist needs one straight path.");
+        Guide?.Validate();
+        if(Stations.IsEmpty)return;
+        AuthoringSection.RequireSingleBoundary(sweep.Section.Profile);
+        int previous=-1;
+        foreach(var s in Stations)
+        {
+            if(s is null||s.Section is null||s.AfterEdge<=previous||s.AfterEdge>=sweep.Path.Curves.Length)throw new CadValidationException("Sweep sections follow the path, one at the end of an edge.");
+            s.Section.Validate();AuthoringSection.RequireSingleBoundary(s.Section.Profile);previous=s.AfterEdge;
+        }
+    }
+    public bool SameAs(SweepOptions? other)=>other is not null&&Orientation==other.Orientation&&EndScale==other.EndScale&&TwistAngle==other.TwistAngle&&GuideScales==other.GuideScales&&
+        (Guide is null?other.Guide is null:other.Guide is not null&&Guide.Placement==other.Guide.Placement&&SketchMixedProfile.SameLoop(Guide.Curves,other.Guide.Curves))&&
+        Stations.Length==other.Stations.Length&&Stations.Zip(other.Stations).All(s=>s.First.AfterEdge==s.Second.AfterEdge&&s.First.Section.Placement==s.Second.Section.Placement&&
+            SketchProfileReference.SameProfile(s.First.Section.Profile,s.Second.Section.Profile));
+}
 public sealed record SweepRecipe(AuthoringSection Section,SweepPath Path,GuidedOutput Output=GuidedOutput.Solid,
     SweepCorner Corner=SweepCorner.Transformed) : GeometryRecipe
 {
+    /// <summary>Null for a fixed section that follows the path.</summary>
+    public SweepOptions? Options {get;init;}
     public override void Validate()
     {
         if(Section is null||Path is null||!Enum.IsDefined(Output)||!Enum.IsDefined(Corner))
             throw new CadValidationException("Invalid sweep payload.");
-        Section.Validate();Path.Validate();
+        Section.Validate();Path.Validate();Options?.Validate(this);
         if(Output==GuidedOutput.Sheet)AuthoringSection.RequireSingleBoundary(Section.Profile);
     }
 }
@@ -99,12 +144,19 @@ public sealed record LoftChannel(Guid Id,Guid? Parent,ImmutableArray<SketchProfi
 {
     public ImmutableArray<SketchProfileReference?> Sources {get;init;}=[];
 }
+public enum LoftSpacing { ChordLength=0, Centripetal=1, Uniform=2 }
+/// <summary>Points a loft starts or ends in, and how its smooth surfaces are spaced between sections.</summary>
+public sealed record LoftOptions(Vector3d? StartPoint=null,Vector3d? EndPoint=null,LoftSpacing Spacing=LoftSpacing.ChordLength)
+{
+    public bool IsDefault=>StartPoint is null&&EndPoint is null&&Spacing==LoftSpacing.ChordLength;
+}
 public sealed record LoftRecipe(ImmutableArray<RigidTransform3d> Stations,ImmutableArray<LoftChannel> Channels,
     GuidedOutput Output=GuidedOutput.Solid,bool Ruled=false) : GeometryRecipe
 {
+    public LoftOptions? Options {get;init;}
     public override void Validate()
     {
-        if(!Enum.IsDefined(Output)||Stations.IsDefault||Stations.Length is <2 or >128||Channels.IsDefaultOrEmpty||Channels.Length>64)
+        if(!Enum.IsDefined(Output)||Stations.IsDefault||Stations.Length is <1 or >128||Stations.Length+(Options?.StartPoint is null?0:1)+(Options?.EndPoint is null?0:1)<2||Channels.IsDefaultOrEmpty||Channels.Length>64)
             throw new CadValidationException("Invalid ordered loft sections.");
         foreach(var s in Stations)s.Validate();
         var ids=new HashSet<Guid>();
@@ -137,5 +189,10 @@ public sealed record LoftRecipe(ImmutableArray<RigidTransform3d> Stations,Immuta
                 throw new CadValidationException("Loft section order or normal reverses the authored progression.");
             previous=progress;
         }
+        if(Options is not {} options)return;
+        if(!Enum.IsDefined(options.Spacing)||Ruled&&options.Spacing!=LoftSpacing.ChordLength)throw new CadValidationException("Section spacing belongs to a smooth loft.");
+        if((options.StartPoint is not null||options.EndPoint is not null)&&Channels.Length!=1)throw new CadValidationException("A loft that ends in a point has one boundary.");
+        if(options.StartPoint is {} start){CadGuard.Finite(start.X,start.Y,start.Z);if((start-Stations[0].Translation).Dot(axis)>=-1e-6)throw new CadValidationException("The start point must lie before the first section.");}
+        if(options.EndPoint is {} end){CadGuard.Finite(end.X,end.Y,end.Z);if((end-Stations[0].Translation).Dot(axis)-previous<=1e-6)throw new CadValidationException("The end point must lie beyond the last section.");}
     }
 }

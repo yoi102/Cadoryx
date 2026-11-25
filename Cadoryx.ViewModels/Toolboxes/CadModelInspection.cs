@@ -51,13 +51,23 @@ internal static partial class CadModelAuthoring
             case SweepRecipe s:
                 result["type"]="sweep";Add("section",Section(s.Section.Profile,s.Section.Placement,s.Section.Source));
                 Add("path",s.Path.Source is {} path?new{source=CadModelJson.Write(path)}:new{curves=CadModelJson.Write(s.Path.Curves),frame=CadDatumJson.Frame(s.Path.Placement)});
-                Add("output",s.Output.ToString());Add("corner",s.Corner.ToString());break;
+                Add("output",s.Output.ToString());Add("corner",s.Corner.ToString());
+                if(s.Options is {IsDefault:false} extra)
+                {
+                    if(extra.Orientation!=SweepOrientation.FollowPath)Add("orientation",extra.Orientation.ToString());if(extra.EndScale!=1)Add("endScale",extra.EndScale);if(extra.TwistAngle!=0)Add("twist",extra.TwistAngle);
+                    if(extra.Guide is {} guide)Add("guide",guide.Source is {} guideSource?new{source=CadModelJson.Write(guideSource)}:new{curves=CadModelJson.Write(guide.Curves),frame=CadDatumJson.Frame(guide.Placement)});
+                    if(extra.GuideScales)Add("guideScales",true);
+                    if(!extra.Stations.IsEmpty)Add("moreSections",extra.Stations.Select(x=>new{afterEdge=x.AfterEdge,section=Section(x.Section.Profile,x.Section.Placement,x.Section.Source)}).ToArray());
+                }
+                break;
             case LoftRecipe l:
                 result["type"]="loft";Add("stations",l.Stations.Select(CadDatumJson.Frame).ToArray());
                 Add("channels",l.Channels.Select(c=>new{id=c.Id,parent=c.Parent,sections=c.Profiles.Select((p,i)=>Section(p,l.Stations[i],c.Sources.IsEmpty?null:c.Sources[i])).ToArray()}).ToArray());
-                Add("output",l.Output.ToString());Add("ruled",l.Ruled);break;
-            case ShellRecipe s:result["type"]="shell";Add("input",Input());Add("faces",s.ClosingFaces.Select(CadDatumJson.Selection).ToArray());Add("thickness",s.Thickness);Add("outward",s.Outward);break;
-            case SolidOffsetRecipe o:result["type"]="solid_offset";Add("input",Input());Add("distance",o.Distance);break;
+                Add("output",l.Output.ToString());Add("ruled",l.Ruled);
+                if(l.Options?.StartPoint is {} startPoint)Add("startPoint",CadDatumJson.Vector(startPoint));if(l.Options?.EndPoint is {} endPoint)Add("endPoint",CadDatumJson.Vector(endPoint));
+                if(l.Options is {Spacing:not LoftSpacing.ChordLength} spaced)Add("spacing",spaced.Spacing.ToString());break;
+            case ShellRecipe s:result["type"]="shell";Add("input",Input());Add("faces",s.ClosingFaces.Select(CadDatumJson.Selection).ToArray());Add("thickness",s.Thickness);if(s.SharpCorners)Add("sharpCorners",true);if(!s.FaceThicknesses.IsEmpty)Add("walls",s.FaceThicknesses.Select(t=>new{face=CadDatumJson.Selection(t.Face),thickness=t.Thickness}).ToArray());Add("outward",s.Outward);break;
+            case SolidOffsetRecipe o:result["type"]="solid_offset";Add("input",Input());Add("distance",o.Distance);if(o.SharpCorners)Add("sharpCorners",true);if(o.Hollow)Add("hollow",true);break;
             case PlanarPushPullRecipe p:result["type"]="planar_push_pull";Add("input",Input());Add("face",CadDatumJson.Selection(p.Face));Add("distance",p.Distance);Add("normal",CadDatumJson.Vector(p.OutwardNormal));break;
             case DefeatureRecipe d:result["type"]="defeature";Add("input",Input());Add("faces",d.Faces.Select(CadDatumJson.Selection).ToArray());break;
             case ContourLocalRecipe c:
@@ -97,7 +107,8 @@ internal static partial class CadModelAuthoring
                 foreach(var p in a.Programs.Where(p=>p.Datum is not null))
                 {var replacement=b.Programs.FirstOrDefault(q=>q.Id==p.Id)??throw new ArgumentException("Detach an associated draft program before removing it.");Datum(p.Datum,replacement.Datum);}break;
             case (SweepRecipe a,SweepRecipe b):Profile(a.Section.Source,b.Section.Source);
-                if(a.Path.Source is not null&&b.Path.Source is null)throw new ArgumentException("Use detach_profile before removing a linked sweep path.");break;
+                if(a.Path.Source is not null&&b.Path.Source is null)throw new ArgumentException("Use detach_profile before removing a linked sweep path.");
+                if(a.Options?.Guide?.Source is not null&&b.Options?.Guide is not null&&b.Options.Guide.Source is null)throw new ArgumentException("Use detach_profile before freezing a linked sweep guide.");break;
             case (LoftRecipe a,LoftRecipe b):
                 foreach(var c in a.Channels.Where(c=>c.Sources.Any(s=>s is not null)))
                 {
@@ -116,7 +127,8 @@ internal static partial class CadModelAuthoring
             recipe=recipe switch
             {
                 ExtrudeRecipe or RevolveRecipe=>recipe,
-                SweepRecipe s=>s with{Section=s.Section with{Source=null},Path=s.Path with{Source=null}},
+                SweepRecipe s=>s with{Section=s.Section with{Source=null},Path=s.Path with{Source=null},Options=s.Options is {} o?o with
+                    {Guide=o.Guide is {} g?g with{Source=null}:null,Stations=o.Stations.Select(x=>x with{Section=x.Section with{Source=null}}).ToImmutableArray()}:null},
                 LoftRecipe l=>l with{Channels=l.Channels.Select(c=>c with{Sources=[]}).ToImmutableArray()},
                 _=>throw new ArgumentException("Feature has no profile/path association.")
             };

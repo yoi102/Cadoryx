@@ -86,6 +86,7 @@ public static class ParameterTargets
                 (HoleRecipe r,"HeadDepth") when r.Head==HoleHead.Counterbore=>r.HeadDepth,
                 (HoleRecipe r,"HeadAngle") when r.Head==HoleHead.Countersink=>r.HeadAngle,
                 (ShellRecipe r,"Thickness")=>r.Thickness,
+                (SweepRecipe {Options:{TwistAngle:not 0} o},"Twist")=>o.TwistAngle,(SweepRecipe {Options:{EndScale:not 1} o},"EndScale")=>o.EndScale,
                 (SolidOffsetRecipe r,"Distance")=>r.Distance,
                 (PlanarPushPullRecipe r,"Distance")=>r.Distance,
                 (FaceOffsetRecipe r,"Distance")=>r.Distance,
@@ -97,10 +98,10 @@ public static class ParameterTargets
                 (HistoryChamferRecipe r,"Distance")=>r.Distance,(HistoryChamferRecipe r,"SecondDistance") when r.SecondDistance.HasValue=>r.SecondDistance.Value,
                 _=>throw new CadValidationException("Unsupported parameter feature field.")
             };
-            if(target.Property is "Angle" or "HeadAngle")dimension=ParameterDimension.Angle;
+            if(target.Property is "Angle" or "HeadAngle" or "Twist")dimension=ParameterDimension.Angle;
             if(feature.Recipe is DraftRecipe)dimension=ParameterDimension.Angle;
             if(RoutingParameters.IsAngle(feature.Recipe,target.Property))dimension=ParameterDimension.Angle;
-            if(target.Property=="Count"||feature.Recipe is SheetMetalRecipe&&target.Property=="KFactor")dimension=ParameterDimension.Scalar;
+            if(target.Property is "Count" or "EndScale"||feature.Recipe is SheetMetalRecipe&&target.Property=="KFactor")dimension=ParameterDimension.Scalar;
         }
         else
         {
@@ -153,7 +154,7 @@ public static class ParameterTargets
                 LocalFeatureRecipe r=>new[]{"Size",r.SecondDistance is null?null:"SecondDistance",r.EndRadius is null?null:"EndRadius"}.OfType<string>().ToArray(),
                 HistoryFilletRecipe r=>r.EndRadius is null?["Radius"]:["Radius","EndRadius"],
                 HistoryChamferRecipe r=>r.SecondDistance is null?["Distance"]:["Distance","SecondDistance"],
-                SolidOffsetRecipe or PlanarPushPullRecipe or FaceOffsetRecipe=>["Distance"],ContourLocalRecipe r=>ContourParameterTargets.Properties(r).ToArray(),ShellRecipe=>["Thickness"],DraftRecipe r=>r.Programs.Select(p=>p.AngleProperty).ToArray(),
+                SolidOffsetRecipe or PlanarPushPullRecipe or FaceOffsetRecipe=>["Distance"],ContourLocalRecipe r=>ContourParameterTargets.Properties(r).ToArray(),ShellRecipe=>["Thickness"],SweepRecipe {Options:{TwistAngle:not 0}}=>["Twist"],SweepRecipe {Options:{EndScale:not 1}}=>["EndScale"],DraftRecipe r=>r.Programs.Select(p=>p.AngleProperty).ToArray(),
                 RepetitionRecipe r when r.Kind==RepetitionKind.Linear=>["Count","Spacing"],
                 HolePatternRecipe {Layout:{Kind:RepetitionKind.Linear}}=>["Count","Spacing"],
                 HolePatternRecipe {Layout:{Kind:RepetitionKind.Circular} r}=>r.FullCircle?["Count"]:["Count","Angle"],
@@ -227,6 +228,7 @@ public static class ParameterTargets
             (HoleRecipe r,"HeadDiameter")=>r with{HeadDiameter=value},(HoleRecipe r,"HeadDepth")=>r with{HeadDepth=value},
             (HoleRecipe r,"HeadAngle")=>r with{HeadAngle=value},
             (ShellRecipe r,"Thickness")=>r with{Thickness=value},
+            (SweepRecipe {Options:{} o} r,"Twist")=>r with{Options=o with{TwistAngle=value}},(SweepRecipe {Options:{} o} r,"EndScale")=>r with{Options=o with{EndScale=value}},
             (SolidOffsetRecipe r,"Distance")=>r with{Distance=value},
             (PlanarPushPullRecipe r,"Distance")=>r with{Distance=value},
             (FaceOffsetRecipe r,"Distance")=>r with{Distance=value},

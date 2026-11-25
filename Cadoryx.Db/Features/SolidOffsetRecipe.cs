@@ -3,6 +3,10 @@ namespace Cadoryx.Db.Features;
 /// <summary>Signed metric skin/join offset of one whole source solid; no face selection or guessed history.</summary>
 public sealed record SolidOffsetRecipe(GeometryAssetRef Source,double Distance):GeometryRecipe
 {
+    /// <summary>Outside edges meet instead of being rounded.</summary>
+    public bool SharpCorners {get;init;}
+    /// <summary>Keeps the wall between the source and its offset: a closed hollow body (inwards) or its skin (outwards).</summary>
+    public bool Hollow {get;init;}
     public override IEnumerable<GeometryAssetRef> AssetInputs=>[Source];
     public override void Validate()
     {

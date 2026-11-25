@@ -86,7 +86,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     public ObservableCollection<DraftProgramViewModel> Programs {get;}=[];
     public ObservableCollection<GuidedChoice<Guid>> Datums {get;}=[];
     public IReadOnlyList<GuidedChoice<FaceDraftPropagation>> Propagations {get;}=[new(FaceDraftPropagation.SelectedFaceOnly,Strings.FaceSelectedOnly),new(FaceDraftPropagation.TangentChain,Strings.FaceTangentChain)];
-    public IEnumerable<ExactTopologySelection> Faces=>UsesFaceList?ClosingFaces:Programs.Select(p=>p.Face);
+    public IEnumerable<ExactTopologySelection> Faces=>UsesFaceList?ClosingFaces.Concat(Walls.Select(w=>w.Face)):Programs.Select(p=>p.Face);
     [ObservableProperty] private FaceSourceChoice? selectedSource;
     [ObservableProperty] private ExactTopologySelection? selectedClosingFace;
     [ObservableProperty] private DraftProgramViewModel? selectedProgram;
@@ -115,6 +115,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 var source=doc.Features[existing.Inputs[0]];
                 if(source.IsStale||source.IsSuppressed)throw new CadValidationException(Strings.ReferenceStale);
                 Sources.Add(new(source.Id,source.OutputBodyId,source.PartId,source.Name));SelectedSource=Sources[0];ObjectName=existing.Name;
+                LoadOptions(existing.Recipe);
                 if(existing.Recipe is ShellRecipe shell){Thickness=shell.Thickness;Outward=shell.Outward;foreach(var face in shell.ClosingFaces)ClosingFaces.Add(face);}
                 else if(existing.Recipe is SolidOffsetRecipe offset)OffsetDistance=offset.Distance;
                 else if(existing.Recipe is PlanarPushPullRecipe push){PushPullDistance=push.Distance;ClosingFaces.Add(push.Face);normalFace=push.Face;confirmedNormal=push.OutwardNormal;}
@@ -132,7 +133,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 }
                 ObjectName=Title;Status=Hint;
             }
-            ClosingFaces.CollectionChanged+=(_,_)=>Edited();Programs.CollectionChanged+=(_,_)=>Edited();FillDatums();
+            ClosingFaces.CollectionChanged+=(_,_)=>Edited();Walls.CollectionChanged+=(_,_)=>Edited();Programs.CollectionChanged+=(_,_)=>Edited();FillDatums();
             document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();
         }
         catch{baseline.Dispose();throw;}
@@ -143,7 +144,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
         base.OnPropertyChanged(e);
         if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Faces) or nameof(NeutralDatumLabel) or nameof(PlanarNormalLabel))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
-        if(e.PropertyName is nameof(SelectedProgram) or nameof(SelectedClosingFace) or nameof(SelectedDatum))return;
+        if(e.PropertyName is nameof(SelectedProgram) or nameof(SelectedClosingFace) or nameof(SelectedWall) or nameof(PicksWalls) or nameof(SelectedDatum))return;
         Edited();
     }
     partial void OnSelectedSourceChanged(FaceSourceChoice? value)
@@ -156,14 +157,14 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     {SelectedDatum=Datums.FirstOrDefault(p=>p.Value==value?.Datum);OnPropertyChanged(nameof(NeutralDatumLabel));}
     private void AddProgram(DraftProgramViewModel row){row.PropertyChanged+=OnRowChanged;row.Neutral.Changed+=OnNeutralChanged;Programs.Add(row);}
     private void Unsubscribe(DraftProgramViewModel row){row.PropertyChanged-=OnRowChanged;row.Neutral.Changed-=OnNeutralChanged;}
-    private void ClearRows(){foreach(var row in Programs)Unsubscribe(row);Programs.Clear();ClosingFaces.Clear();SelectedProgram=null;SelectedClosingFace=null;normalFace=null;confirmedNormal=null;OnPropertyChanged(nameof(PlanarNormalLabel));}
+    private void ClearRows(){foreach(var row in Programs)Unsubscribe(row);Programs.Clear();ClosingFaces.Clear();ClearWalls();SelectedProgram=null;SelectedClosingFace=null;normalFace=null;confirmedNormal=null;OnPropertyChanged(nameof(PlanarNormalLabel));}
     private void OnRowChanged(object? sender,PropertyChangedEventArgs e)=>Edited();
     private void OnNeutralChanged(object? sender,EventArgs e)=>Edited();
     private void Edited(){if(loading)return;Invalidate();Notify();}
     private void Notify()
     {
         foreach(var p in new[]{nameof(CanEdit),nameof(CanChooseSource),nameof(CanConfirm),nameof(HasCandidate),nameof(Faces),nameof(NeutralDatumLabel),nameof(PlanarNormalLabel)})OnPropertyChanged(p);
-        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,InspectFaceCommand,RemoveFaceCommand,ClearFacesCommand,ReplaceFaceCommand,LinkDatumCommand,DetachDatumCommand})c.NotifyCanExecuteChanged();
+        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,InspectFaceCommand,RemoveFaceCommand,ClearFacesCommand,ReplaceFaceCommand,RemoveWallCommand,LinkDatumCommand,DetachDatumCommand})c.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();var previous=prepared;prepared=null;document.SetSketchPreview(null);ShowSource();previous?.Dispose();}
     public void ShowSource()
@@ -205,7 +206,8 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
         {
             ValidatePick(face);
             if(Faces.Any(f=>f==face&&(!IsDraft||replacement?.Face!=f)))throw new CadValidationException(Strings.FaceDuplicate);
-            if(UsesFaceList){ClosingFaces.Add(face);SelectedClosingFace=face;}
+            if(TryPickWall(face)){}
+            else if(UsesFaceList){ClosingFaces.Add(face);SelectedClosingFace=face;}
             else if(replacement is {} row){row.ReplaceFace(face);SelectedProgram=row;replacement=null;}
             else{var added=new DraftProgramViewModel(new(Guid.NewGuid(),face,5*Math.PI/180,RigidTransform3d.Identity,new(0,0,1)));AddProgram(added);SelectedProgram=added;}
             Edited();Status=Hint;
@@ -232,7 +234,8 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     {
         var source=SelectedSource??throw new CadValidationException(Strings.FaceChooseSource);var geometry=Snapshot.Features[source.Feature].Result;
         if(IsPushPull&&(ClosingFaces.Count!=1||normalFace!=ClosingFaces[0]||confirmedNormal is null))throw new CadValidationException(Strings.FaceEditNormalPending);
-        GeometryRecipe recipe=IsOffset?new SolidOffsetRecipe(geometry,OffsetDistance):IsShell?new ShellRecipe(geometry,ClosingFaces.ToImmutableArray(),Thickness,Outward):
+        GeometryRecipe recipe=IsOffset?new SolidOffsetRecipe(geometry,OffsetDistance){SharpCorners=SharpCorners,Hollow=Hollow}:
+            IsShell?new ShellRecipe(geometry,ClosingFaces.ToImmutableArray(),Thickness,Outward){SharpCorners=SharpCorners,FaceThicknesses=WallThicknesses}:
             IsPushPull?new PlanarPushPullRecipe(geometry,ClosingFaces[0],PushPullDistance,confirmedNormal!.Value):IsOffsetFaces?new FaceOffsetRecipe(geometry,ClosingFaces.ToImmutableArray(),FaceOffsetDistance):IsDefeature?new DefeatureRecipe(geometry,ClosingFaces.ToImmutableArray()):new DraftRecipe(geometry,Programs.Select(p=>p.Value).ToImmutableArray());
         recipe.Validate();if(!IsOffset&&!FaceFeatureRecipes.HasCurrentSource(Snapshot,recipe))throw new CadValidationException(Strings.FaceReselectHint);return recipe;
     }

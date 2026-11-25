@@ -80,6 +80,11 @@ public static class ExtendedModelingCapability
     public const string SketchRelations="cadoryx.sketch-relations.1";
     public const string SketchRelationsVersion="0.7.15";
     public static bool UsesSketchRelations(DocumentSnapshot snapshot)=>snapshot.Sketches.Values.Any(s=>s.Constraints.Any(SketchGeometricRelations.Is));
+    /// <summary>Capability declared when a sweep, loft, shell or solid offset uses one of its options beyond the first form.</summary>
+    public const string GuidedOptions="cadoryx.guided-options.1";
+    public const string GuidedOptionsVersion="0.7.16";
+    public static bool UsesGuidedOptions(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is SweepRecipe {Options:{IsDefault:false}} or LoftRecipe {Options:{IsDefault:false}} or
+        ShellRecipe {SharpCorners:true} or ShellRecipe {FaceThicknesses.IsEmpty:false} or SolidOffsetRecipe {SharpCorners:true} or SolidOffsetRecipe {Hollow:true});
     public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
     /// <summary>
@@ -111,6 +116,7 @@ public static class ExtendedModelingCapability
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
         Check(PointContacts,UsesPointContacts(snapshot),true);
+        Check(GuidedOptions,UsesGuidedOptions(snapshot),true);
         Check(SketchRelations,UsesSketchRelations(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));

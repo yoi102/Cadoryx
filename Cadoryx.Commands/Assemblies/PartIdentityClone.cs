@@ -40,6 +40,7 @@ internal sealed class PartIdentityClone(DocumentSnapshot document,DefinitionId s
     public ExactTopologySelection Exact(ExactTopologySelection selection)=>selection with{FeatureId=Feature(selection.FeatureId)};
     private ExactDatumGeometry? Exact(ExactDatumGeometry? evidence)=>evidence is null?null:evidence with{Selection=Exact(evidence.Selection)};
     public SketchProfileReference? Profile(SketchProfileReference? profile)=>profile is null?null:profile with{SketchId=Sketch(profile.SketchId)};
+    private SweepPath Path(SweepPath path)=>path with{Source=path.Source is {} source?source with{Sketch=Sketch(source.Sketch)}:null};
     private DatumPlaneSource PlaneSource(DatumPlaneSource s)=>s with
         {Datum=Datum(s.Datum),Point=Datum(s.Point),Feature=s.Feature is {} id?Feature(id):null,Exact=Exact(s.Exact)};
 
@@ -53,10 +54,12 @@ internal sealed class PartIdentityClone(DocumentSnapshot document,DefinitionId s
         ExtrudeRecipe r=>r with{Options=r.Options is {} options?options with
             {Datum=Datum(options.Datum),LimitFace=options.LimitFace is {} face?Exact(face):null,
                 SupportFace=options.SupportFace is {} support?Exact(support):null}:null},
-        ShellRecipe r=>r with{ClosingFaces=r.ClosingFaces.Select(Exact).ToImmutableArray()},
+        ShellRecipe r=>r with{ClosingFaces=r.ClosingFaces.Select(Exact).ToImmutableArray(),
+            FaceThicknesses=r.FaceThicknesses.Select(t=>t with{Face=Exact(t.Face)}).ToImmutableArray()},
         DraftRecipe r=>r with{Programs=r.Programs.Select(p=>p with{Face=Exact(p.Face),Datum=Datum(p.Datum)}).ToImmutableArray()},
         SweepRecipe r=>r with{Section=r.Section with{Source=Profile(r.Section.Source)},
-            Path=r.Path with{Source=r.Path.Source is {} path?path with{Sketch=Sketch(path.Sketch)}:null}},
+            Path=Path(r.Path),Options=r.Options is {} o?o with{Guide=o.Guide is {} guide?Path(guide):null,
+                Stations=o.Stations.Select(s=>s with{Section=s.Section with{Source=Profile(s.Section.Source)}}).ToImmutableArray()}:null},
         LoftRecipe r=>r with{Channels=r.Channels.Select(c=>c with{Sources=c.Sources.Select(Profile).ToImmutableArray()}).ToImmutableArray()},
         _=>recipe
     };

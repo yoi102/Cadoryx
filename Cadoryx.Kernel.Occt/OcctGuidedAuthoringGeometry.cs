@@ -106,30 +106,18 @@ public sealed partial class OcctGeometryKernel
         return edge.Middle is null&&edge.BezierControl is null&&edge.SplineControls.IsEmpty&&
             edge.Ellipse is null&&edge.Freeform is null;
     }
-    private static bool IsPrismSweep(SweepRecipe recipe)=>recipe.Path.Curves.Length==1&&HasLinePrimitive(recipe.Path.Curves[0]);
-    private static bool IsPrismLoftChannel(LoftRecipe recipe,LoftChannel channel)=>recipe.Ruled&&recipe.Stations.Length==2&&
+    private static bool IsPrismSweep(SweepRecipe recipe)=>recipe.Options is null or {IsDefault:true}&&recipe.Path.Curves.Length==1&&HasLinePrimitive(recipe.Path.Curves[0]);
+    private static bool IsPrismLoftChannel(LoftRecipe recipe,LoftChannel channel)=>recipe.Options is null or {IsDefault:true}&&recipe.Ruled&&recipe.Stations.Length==2&&
         recipe.Stations[0].Rotation==recipe.Stations[1].Rotation&&SketchProfileReference.SameProfile(channel.Profiles[0],channel.Profiles[1]);
     private static Shape BuildSweep(SweepRecipe recipe,CancellationToken token,GuidedModelingRecorder? recorder=null)
     {
-        SketchEvaluation first,last;Shape pathWire;
-        if(recipe.Path.Curves.Any(c=>c.Expression is not null))
-        {
-            var expressions=GuidedExpressionChain(recipe.Path.Curves,false);
-            if(expressions.IsClosed)throw new CadValidationException("A sweep expression path must remain open.");
-            first=expressions.Curves[0].Evaluate(0);last=expressions.Curves[^1].Evaluate(1);pathWire=expressions.BuildWire(SketchPlane.XY);
-        }
-        else
-        {
-            var curves=recipe.Path.Curves.Select(DirectedCurve).ToArray();var chain=SketchCurveChain2d.Create(curves,requireClosed:false);
-            if(chain.IsClosed||!chain.Curves.Select((c,i)=>ReferenceEquals(c,curves[i])).All(x=>x))
-                throw new CadValidationException("Native path preparation attempted to change the authored direction/order.");
-            first=curves[0].Evaluate(0);last=curves[^1].Evaluate(1);pathWire=chain.BuildWire(SketchPlane.XY);
-        }
-        var localPath = pathWire;var start=recipe.Path.Placement.Apply(new(first.Point.X,first.Point.Y,0));
+        var options=recipe.Options is {IsDefault:false} chosen?chosen:null;
+        var (localPath,ends)=DirectedPath(recipe.Path);var first=ends[0].Start;var last=ends[^1].End;var start=recipe.Path.Placement.Apply(new(first.Point.X,first.Point.Y,0));
         var tangent=recipe.Path.Placement.Rotation.Rotate(new(first.FirstDerivative.X,first.FirstDerivative.Y,0)).Normalized();
         if((recipe.Section.Placement.Translation-start).Length>1e-6||
             recipe.Section.Placement.Rotation.Rotate(Vector3d.UnitZ).Dot(tangent)<1-1e-7)
             throw new CadValidationException("Place the section origin at the authored path start with its normal in the forward tangent direction.");
+        if(options is not null)RequireSweepStations(recipe,options,ends);
         using var spine=AuthoringPlaced(CopyAuthoringShape(localPath),recipe.Path.Placement);RequireClear(spine,token);
         Vector3d? straightDelta=IsPrismSweep(recipe)?
             recipe.Path.Placement.Rotation.Rotate(new(last.Point.X-first.Point.X,last.Point.Y-first.Point.Y,0)):null;
@@ -141,6 +129,13 @@ public sealed partial class OcctGeometryKernel
                 throw new CadValidationException("A single sweep boundary unexpectedly split into multiple solids.");
             return CopyAuthoringShape(result);
         }
+        using var guide=options?.Guide is {} guidePath?AuthoringPlaced(CopyAuthoringShape(DirectedPath(guidePath).Wire),guidePath.Placement):
+            options is {TwistAngle:not 0}?TwistGuide(recipe,first,last,options.TwistAngle):null;
+        if(guide is not null)RequireClear(guide,token);
+        // A straight guide beside a straight path is an even scale, which is exact; the native contact law is not always.
+        double? evenScale=options?.GuideScales==true?StraightGuideScale(recipe,options.Guide!,start,first,last):null;
+        double endScale=evenScale??options?.EndScale??1;
+        using var preparedGuide=guide is null||evenScale is not null?null:PrepareGuidedWire(guide,token,recorder,"sweep-guide");
         int boundary=0;
         Shape SweepBoundary(SketchProfile p)
         {
@@ -158,18 +153,41 @@ public sealed partial class OcctGeometryKernel
                 recorder?.Record(GuidedModelingOperation.Prism,scope,null,null,[face],solid);return CheckedBoundary(solid);
             }
             using var preparedSection=PrepareGuidedWire(wire,token,recorder,scope+"/section");
-            using var plan=GuidedSweepPlan.Create(preparedSpine!,[new(preparedSection,WithContact:false,WithCorrection:false)],new()
+            var sections=new List<GuidedSweepSection>();var owned=new List<Shape>();
+            try
             {
-                Frame=GuidedSweepFrame.CorrectedFrenet,Transition=(GuidedSweepTransition)recipe.Corner,
+            if(options is {Stations.IsEmpty:false})
+            {
+                var vertices=SpineVertices(preparedSpine!);owned.AddRange(vertices);
+                sections.Add(new(preparedSection,vertices[0]));
+                foreach(var station in options.Stations)
+                {
+                    using var stationWire=SectionWire(station.Section.Profile,station.Section.Placement,token);
+                    var prepared=PrepareGuidedWire(stationWire,token,recorder,$"{scope}/station[{station.AfterEdge}]");owned.Add(prepared);
+                    sections.Add(new(prepared,vertices[station.AfterEdge+1]));
+                }
+            }
+            else sections.Add(new(preparedSection,WithContact:false,WithCorrection:false));
+            var normal=recipe.Section.Placement.Rotation.Rotate(Vector3d.UnitZ);var sectionX=recipe.Section.Placement.Rotation.Rotate(new Vector3d(1,0,0));
+            using var plan=GuidedSweepPlan.Create(preparedSpine!,sections,new()
+            {
+                Frame=preparedGuide is not null?GuidedSweepFrame.AuxiliarySpine:options?.Orientation==SweepOrientation.KeepParallel?GuidedSweepFrame.FixedFrame:GuidedSweepFrame.CorrectedFrenet,
+                FrameOrigin=new(start.X,start.Y,start.Z),FrameDirection=new(normal.X,normal.Y,normal.Z),FrameXDirection=new(sectionX.X,sectionX.Y,sectionX.Z),
+                // Equal parameters on both paths; equal lengths leave an error that grows with the guide (probed).
+                CurvilinearEquivalence=preparedGuide is not null&&options!.GuideScales,Contact=preparedGuide is not null&&options!.GuideScales?GuidedSweepContact.ContactOnBorder:GuidedSweepContact.None,
+                Transition=(GuidedSweepTransition)recipe.Corner,
                 SolidPolicy=recipe.Output==GuidedOutput.Solid?SweepSolidPolicy.RequireSolid:SweepSolidPolicy.Shell,
                 Tolerance3d=GuidedCurveTolerance,ToleranceBoundary=GuidedCurveTolerance
-            });
+            },preparedGuide,endScale!=1?Cadoryx.NativeOcct.Surfaces.ScalarLawDefinition.Linear(new(0,1),1,endScale):null);
             using var built=plan.Build();
             if(built.Diagnostics.ApproximationError is not {} error||!double.IsFinite(error)||error<0||error>1e-7)
                 throw new CadValidationException("Guided sweep exceeded its native surface approximation bound.");
             recorder?.Record(GuidedModelingOperation.Sweep,scope,null,null,[preparedSpine!,preparedSection],built.RequireShape(),built.Diagnostics,
                 plan.Options.Tolerance3d,plan.Options.MaximumSegments,plan.Options.MaximumDegree,plan.Options.ToleranceBoundary,plan.Options.ToleranceAngular,plan.Options);
+            if(options?.GuideScales==true)RequireTouches(built.RequireShape(),guide!,token);
             return CheckedBoundary(built.RequireShape());
+            }
+            finally{foreach(var shape in owned)shape?.Dispose();}
         }
         Shape Region(SketchProfile profile)
         {
@@ -210,6 +228,83 @@ public sealed partial class OcctGeometryKernel
             catch{current?.Dispose();throw;}
         }
         return Region(recipe.Section.Profile);
+    }
+    /// <summary>The wire of a directed path in its own plane, with both ends of every edge.</summary>
+    private static (Shape Wire,(SketchEvaluation Start,SketchEvaluation End)[] Ends) DirectedPath(SweepPath path)
+    {
+        if(path.Curves.Any(c=>c.Expression is not null))
+        {
+            var expressions=GuidedExpressionChain(path.Curves,false);
+            if(expressions.IsClosed)throw new CadValidationException("A sweep expression path must remain open.");
+            return(expressions.BuildWire(SketchPlane.XY),expressions.Curves.Select(c=>(c.Evaluate(0),c.Evaluate(1))).ToArray());
+        }
+        var curves=path.Curves.Select(DirectedCurve).ToArray();var chain=SketchCurveChain2d.Create(curves,requireClosed:false);
+        if(chain.IsClosed||!chain.Curves.Select((c,i)=>ReferenceEquals(c,curves[i])).All(x=>x))
+            throw new CadValidationException("Native path preparation attempted to change the authored direction/order.");
+        return(chain.BuildWire(SketchPlane.XY),curves.Select(c=>(c.Evaluate(0),c.Evaluate(1))).ToArray());
+    }
+    private static void RequireSweepStations(SweepRecipe recipe,SweepOptions options,(SketchEvaluation Start,SketchEvaluation End)[] ends)
+    {
+        if(options.TwistAngle!=0&&!HasLinePrimitive(recipe.Path.Curves[0]))throw new CadValidationException("A twist needs one straight path.");
+        Vector3d Direction(SketchEvaluation e)=>recipe.Path.Placement.Rotation.Rotate(new(e.FirstDerivative.X,e.FirstDerivative.Y,0)).Normalized();
+        foreach(var station in options.Stations)
+        {
+            var end=ends[station.AfterEdge].End;var tangent=Direction(end);
+            if(station.AfterEdge+1<ends.Length&&Direction(ends[station.AfterEdge+1].Start).Dot(tangent)<1-1e-7)
+                throw new CadValidationException("A section inside the path needs the path to be smooth there.");
+            if((station.Section.Placement.Translation-recipe.Path.Placement.Apply(new(end.Point.X,end.Point.Y,0))).Length>1e-6||
+               station.Section.Placement.Rotation.Rotate(Vector3d.UnitZ).Dot(tangent)<1-1e-7)
+                throw new CadValidationException("Place each section origin at its end of the path edge with its normal in the forward tangent direction.");
+        }
+    }
+    /// <summary>A helix around a straight path that turns evenly by the twist (counter-clockwise seen against the travel when positive).</summary>
+    private static Shape TwistGuide(SweepRecipe recipe,SketchEvaluation first,SketchEvaluation last,double angle)
+    {
+        var a=recipe.Path.Placement.Apply(new(first.Point.X,first.Point.Y,0));var b=recipe.Path.Placement.Apply(new(last.Point.X,last.Point.Y,0));
+        double length=(b-a).Length;var direction=(b-a).Normalized();var x=recipe.Section.Placement.Rotation.Rotate(new Vector3d(1,0,0));
+        using var origin=new global::OCCT.gp_Pnt(a.X,a.Y,a.Z);using var axis=new global::OCCT.gp_Dir(direction.X,direction.Y,direction.Z);using var zero=new global::OCCT.gp_Dir(x.X,x.Y,x.Z);
+        using var frame=new global::OCCT.gp_Ax2(origin,axis,zero);using var frame3=new global::OCCT.gp_Ax3(frame);
+        using var cylinder=global::OCCT.Handle_Geom_CylindricalSurface.Create(frame3,length);
+        using var start=new global::OCCT.gp_Pnt2d(0,0);using var slope=new global::OCCT.gp_Dir2d(angle,length);using var line=global::OCCT.Handle_Geom2d_Line.Create(start,slope);
+        using var curve=line.AsGeom2d_Curve();using var surface=cylinder.AsGeom_Surface();
+        using var made=new global::OCCT.BRepBuilderAPI_MakeEdge(curve,surface,0,double.Hypot(angle,length));
+        using var edge=made.Edge();global::OCCT.BRepLib.BuildCurves3d(edge);
+        using var wire=new global::OCCT.BRepBuilderAPI_MakeWire(edge);using var result=wire.Wire();return new Shape(result);
+    }
+    private static double? StraightGuideScale(SweepRecipe recipe,SweepPath guide,Vector3d start,SketchEvaluation first,SketchEvaluation last)
+    {
+        if(recipe.Path.Curves.Length!=1||!HasLinePrimitive(recipe.Path.Curves[0])||guide.Curves.Length!=1||!HasLinePrimitive(guide.Curves[0]))return null;
+        var end=recipe.Path.Placement.Apply(new(last.Point.X,last.Point.Y,0));var (_,ends)=DirectedPath(guide);
+        var a=guide.Placement.Apply(new(ends[0].Start.Point.X,ends[0].Start.Point.Y,0))-start;var b=guide.Placement.Apply(new(ends[0].End.Point.X,ends[0].End.Point.Y,0))-end;
+        var axis=(end-start).Normalized();
+        if(a.Length<=1e-6||b.Length<=1e-6||Math.Abs(a.Dot(axis))>1e-7||Math.Abs(b.Dot(axis))>1e-7||a.Normalized().Dot(b.Normalized())<1-1e-12)return null;
+        return b.Length/a.Length;
+    }
+    private static Shape[] SpineVertices(Shape spine)
+    {
+        using var wire=global::OCCT.TopoDSFunctions.Wire(spine);var result=new List<Shape>();
+        using(var explorer=new global::OCCT.BRepTools_WireExplorer(wire))for(;explorer.More();explorer.Next())result.Add(new Shape(explorer.CurrentVertex()));
+        using var start=new global::OCCT.TopoDS_Vertex();using var end=new global::OCCT.TopoDS_Vertex();global::OCCT.TopExp.Vertices(wire,start,end);
+        result.Add(new Shape(end));return result.ToArray();
+    }
+    private static void RequireTouches(Shape result,Shape guide,CancellationToken token)
+    {
+        var faces=result.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL);var edges=guide.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
+        try
+        {
+            foreach(var shape in edges)
+            {
+                using var edge=global::OCCT.TopoDSFunctions.Edge(shape);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(edge);
+                for(int i=0;i<=16;i++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    using var p=curve.Value(curve.FirstParameter()+(curve.LastParameter()-curve.FirstParameter())*i/16);
+                    using var maker=new global::OCCT.BRepBuilderAPI_MakeVertex(p);using var vertex=new Shape(maker.Vertex());
+                    if(faces.Min(f=>f.DistanceTo(vertex).Distance)>1e-6)throw new CadValidationException("The section does not stay on the guide here; use a guide that starts on the section and spans the whole path.");
+                }
+            }
+        }
+        finally{foreach(var f in faces)f?.Dispose();foreach(var e in edges)e?.Dispose();}
     }
     private static void RequireContained(Shape parent,Shape child,CancellationToken token)
     {
@@ -337,8 +432,12 @@ public sealed partial class OcctGeometryKernel
                     var preparedWires=new List<Shape>();
                     try
                     {
+                        static Shape Vertex(Vector3d p)
+                        {using var at=new global::OCCT.gp_Pnt(p.X,p.Y,p.Z);using var maker=new global::OCCT.BRepBuilderAPI_MakeVertex(at);return new Shape(maker.Vertex());}
+                        if(recipe.Options?.StartPoint is {} startPoint)preparedWires.Add(Vertex(startPoint));
                         for(int i=0;i<wires.Count;i++)preparedWires.Add(PrepareGuidedWire(wires[i],token,recorder,"loft-section",channel.Id,i));
-                        var options=new GuidedLoftOptions{Solid=recipe.Output==GuidedOutput.Solid,
+                        if(recipe.Options?.EndPoint is {} endPoint)preparedWires.Add(Vertex(endPoint));
+                        var options=new GuidedLoftOptions{Parameterization=(LoftParameterization)(recipe.Options?.Spacing??LoftSpacing.ChordLength),Solid=recipe.Output==GuidedOutput.Solid,
                             Ruled=recipe.Ruled,CorrectCompatibility=true,Tolerance=GuidedCurveTolerance};
                         using var result=GuidedLoft.Build(preparedWires,options);
                         var shape=result.RequireShape();RequireOutput(shape,recipe.Output,token);

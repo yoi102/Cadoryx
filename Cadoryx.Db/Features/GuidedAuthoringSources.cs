@@ -47,8 +47,8 @@ public static class GuidedAuthoringSources
     {
         if(recipe is SweepRecipe sweep)
         {
-            if(sweep.Section.Source?.HasUnavailableEntities(doc)==true)return true;
-            if(sweep.Path.Source is {} source)
+            if(sweep.Section.Source?.HasUnavailableEntities(doc)==true||sweep.Options?.Stations.Any(s=>s.Section.Source?.HasUnavailableEntities(doc)==true)==true)return true;
+            foreach(var source in new[]{sweep.Path.Source,sweep.Options?.Guide?.Source}.OfType<SketchPathReference>())
             {
                 if(!doc.Sketches.TryGetValue(source.Sketch,out var sketch))
                     throw new CadValidationException("The sweep path sketch is missing.");
@@ -58,7 +58,7 @@ public static class GuidedAuthoringSources
                     .Concat(sketch.Beziers.Where(c=>!c.IsConstruction).Select(c=>c.Id))
                     .Concat(sketch.Splines.Where(c=>!c.IsConstruction).Select(c=>c.Id)).Concat(sketch.Ellipses.Where(c=>!c.IsConstruction).Select(c=>c.Id)).Concat(sketch.Freeforms.Where(c=>!c.IsConstruction).Select(c=>c.Id))
                     .Concat(sketch.ExpressionCurves.Where(c=>!c.IsConstruction).Select(c=>c.Id)).ToHashSet();
-                return source.Edges.Any(e=>!curves.Contains(e.Entity));
+                if(source.Edges.Any(e=>!curves.Contains(e.Entity)))return true;
             }
         }
         return recipe is LoftRecipe loft&&loft.Channels.SelectMany(c=>c.Sources).OfType<SketchProfileReference>()
@@ -66,7 +66,7 @@ public static class GuidedAuthoringSources
     }
     public static IEnumerable<SketchId> Sketches(GeometryRecipe recipe)=>recipe switch
     {
-        SweepRecipe r=>new[]{r.Section.Source?.SketchId,r.Path.Source?.Sketch}.OfType<SketchId>(),
+        SweepRecipe r=>new[]{r.Section.Source?.SketchId,r.Path.Source?.Sketch,r.Options?.Guide?.Source?.Sketch}.Concat(r.Options?.Stations.Select(s=>s.Section.Source?.SketchId)??[]).OfType<SketchId>(),
         CurvePatternRecipe r=>new[]{r.Path.Source?.Sketch}.OfType<SketchId>(),
         RibRecipe r=>new[]{r.Path.Source?.Sketch}.OfType<SketchId>(),
         LoftRecipe r=>r.Channels.SelectMany(c=>c.Sources).OfType<SketchProfileReference>().Select(s=>s.SketchId),
@@ -84,7 +84,9 @@ public static class GuidedAuthoringSources
     {
         GeometryRecipe result=recipe;
         if(recipe is SweepRecipe sweep)
-            result=sweep with{Section=Resolve(doc,part,sweep.Section),Path=sweep.Path.Source?.Resolve(doc,part,refresh:true)??sweep.Path};
+            result=sweep with{Section=Resolve(doc,part,sweep.Section),Path=sweep.Path.Source?.Resolve(doc,part,refresh:true)??sweep.Path,
+                Options=sweep.Options is {} options?options with{Guide=options.Guide?.Source?.Resolve(doc,part,refresh:true)??options.Guide,
+                    Stations=options.Stations.Select(s=>s with{Section=Resolve(doc,part,s.Section)}).ToImmutableArray()}:null};
         else if(recipe is LoftRecipe loft)
         {
             var stations=loft.Stations.ToArray();var frames=new Dictionary<int,RigidTransform3d>();
@@ -120,10 +122,11 @@ public static class GuidedAuthoringSources
         if(feature.Recipe is SweepRecipe sweep)
         {
             Section(sweep.Section.Profile,sweep.Section.Placement,sweep.Section.Source);
-            if(sweep.Path.Source is {} source)
+            foreach(var s in sweep.Options?.Stations??[])Section(s.Section.Profile,s.Section.Placement,s.Section.Source);
+            foreach(var path in new[]{sweep.Path,sweep.Options?.Guide})if(path?.Source is {} source)
             {
                 var resolved=source.Resolve(doc,feature.PartId);
-                if(!DatumPlanes.SameFrame(sweep.Path.Placement,resolved.Placement)||!SketchMixedProfile.SameLoop(sweep.Path.Curves,resolved.Curves))
+                if(!DatumPlanes.SameFrame(path.Placement,resolved.Placement)||!SketchMixedProfile.SameLoop(path.Curves,resolved.Curves))
                     throw new CadValidationException("Cached sweep path differs from its selected sketch entities.");
             }
         }
