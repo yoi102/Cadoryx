@@ -1,9 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><PlatformTarget>x64</PlatformTarget></PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../../Cadoryx.IO/Cadoryx.IO.csproj" />
-    <ProjectReference Include="../../Cadoryx.Kernel.Occt/Cadoryx.Kernel.Occt.csproj" />
-  </ItemGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath></PropertyGroup>
+  <Import Project="../ProbeApplication.props" />
   <ItemGroup><Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
-  <ItemGroup><ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
 </Project>

@@ -1,3 +1,5 @@
+using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
@@ -9,14 +11,12 @@ using Cadoryx.Db;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 if(args.Length==2&&args[0]=="--settings-only")
 {
     var settings=await new CadDocumentStorage().ReadSettingsAsync(args[1]);
-    using var process=Process.GetCurrentProcess();
-    bool native=process.Modules.Cast<ProcessModule>().Any(m=>m.ModuleName.Contains("OcctSharp.Native",StringComparison.OrdinalIgnoreCase));
+    bool native=Cadoryx.Probes.ProbePayload.NativeLoaded();
     if(native)throw new InvalidOperationException("Settings read initialized the native kernel.");
     Console.WriteLine(JsonSerializer.Serialize(new{settings,nativeKernelLoaded=native}));return;
 }

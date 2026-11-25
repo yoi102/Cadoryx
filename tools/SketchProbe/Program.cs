@@ -1,3 +1,4 @@
+using Cadoryx.Kernel.Abstractions.Assets;
 using System.Diagnostics;
 using System.Text.Json;
 using Cadoryx.IO;
@@ -16,8 +17,7 @@ using(var loaded=await new CadDocumentStorage().LoadAsync(args[0],assets))
         reports.Add(new{sketchId=sketch.Id,status=report.Status.ToString(),report.DegreesOfFreedom,report.Rank,report.VariableCount,report.EquationCount,report.MaxNormalizedResidual});
     }
 }
-using var process=Process.GetCurrentProcess();
-bool nativeKernelLoaded=process.Modules.Cast<ProcessModule>().Any(m=>m.ModuleName.Contains("OcctSharp",StringComparison.OrdinalIgnoreCase));
+bool nativeKernelLoaded=Cadoryx.Probes.ProbePayload.NativeLoaded();
 bool managedProvider=LinearAlgebraControl.Provider is ManagedLinearAlgebraProvider;
 if(nativeKernelLoaded||!managedProvider||assets.Count!=0)throw new InvalidOperationException("Managed consumer isolation or asset release failed.");
 string result=JsonSerializer.Serialize(new{solver=solver.Version,runtime=System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,

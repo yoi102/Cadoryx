@@ -2,7 +2,7 @@ using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Sketches;
 
 if(args.Length!=1)throw new ArgumentException("Usage: SlidingContactGeometryProbe output.json");
 var cases=new Dictionary<string,SketchCurve2d>
@@ -64,12 +64,9 @@ foreach(bool reversed in new[]{false,true})
         rows.Add(new{name,reversed,t,first=new{X=vx,Y=vy},second=new{X=ax,Y=ay},thirdNumericalOracle=new{X=jx,Y=jy},curvatureDerivative,independentCurvatureDerivative=observed});
     }
 }
-var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>()
-    .Where(m=>string.Equals(Path.GetDirectoryName(m.FileName),Path.Combine(AppContext.BaseDirectory,"occt"),StringComparison.OrdinalIgnoreCase))
-    .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
-if(modules.Length!=62)throw new InvalidOperationException("Unexpected isolated native payload: "+modules.Length);
+var modules=Cadoryx.Probes.ProbePayload.Native();
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(args[0]))!);
 File.WriteAllText(args[0],JsonSerializer.Serialize(new{passed=true,
     scope="SDK-only numerical parameter derivative oracle using native edge D1/D2; five-point third derivative checked at two steps, conics independently analytic, curvature derivative independently differenced. No application implementation or exact native D3 API claim.",
     rows,nativeModules=modules},new JsonSerializerOptions{WriteIndented=true}));
-Console.WriteLine($"Sliding contact SDK numerical derivative oracle PASS: {rows.Count} finite directed samples; 62 isolated native modules. Application not implemented.");
+Console.WriteLine($"Sliding contact SDK numerical derivative oracle PASS: {rows.Count} finite directed samples; {modules.Length} native modules of the wrapper packages.");

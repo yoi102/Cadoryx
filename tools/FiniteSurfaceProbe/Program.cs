@@ -1,3 +1,11 @@
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Commands.History;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.IO.Drawings;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
@@ -9,17 +17,16 @@ using Cadoryx.Editor;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 if(args.Length!=3)throw new ArgumentException("Usage: FiniteSurfaceProbe frozen-candidate window-evidence output");
 string frozen=Path.GetFullPath(args[0]),evidence=Path.GetFullPath(args[1]),output=Path.GetFullPath(args[2]);
 Directory.CreateDirectory(output);var rows=new List<object>();
-string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 void Progress(string message)=>File.AppendAllText(Path.Combine(output,"progress.log"),$"{DateTimeOffset.Now:O} {message}{Environment.NewLine}");
-foreach(string path in Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll"))
-    Require(Hash(path)==Hash(Path.Combine(frozen,Path.GetFileName(path))),"Consumer differs from frozen application: "+path);
-var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")),new IsolatedDrawingExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")));
+_=Cadoryx.Probes.ProbePayload.Application(frozen);
+var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)),new IsolatedDrawingExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)));
 var storage=new CadDocumentStorage(datumResolver:kernel);
 foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),("zh-CN",DrawingCaptionLanguage.Chinese),("ja-JP",DrawingCaptionLanguage.Japanese)})
 foreach(string kind in new[]{"plane","sphere","cylinder","cut"})
@@ -60,10 +67,9 @@ foreach(string kind in new[]{"plane","sphere","cylinder","cut"})
     }
     Require(assets.Count==0,"Consumer retained assets");Progress(language+" "+kind+" PASS; zero assets");
 }
-var app=Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Select(p=>new{path=p,sha256=Hash(p)}).ToArray();
-var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)==Path.Combine(AppContext.BaseDirectory,"occt"))
-    .Select(m=>new{path=m.FileName,sha256=Hash(m.FileName)}).ToArray();
-foreach(var module in native)Require(module.sha256==Hash(Path.Combine(frozen,"occt",Path.GetFileName(module.path))),"Native payload differs from frozen candidate");
+var app=Cadoryx.Probes.ProbePayload.Application(frozen);
+var native=Cadoryx.Probes.ProbePayload.Native();
+Cadoryx.Probes.ProbePayload.SameAs(native,frozen);
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=true,frozen,applicationPayload=app,nativeModules=native,rows},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("Frozen finite surface consumer PASS: twelve actual window authors, independent native volume/start/cap areas and original finite coverage, circle drivers/drawings/PDFs, branch/invalid-domain rejection, undo/redo/reopen and zero assets.");
 

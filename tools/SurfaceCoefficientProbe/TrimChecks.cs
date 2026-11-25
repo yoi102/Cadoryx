@@ -1,5 +1,7 @@
 using Cadoryx.NativeOcct;
-using OcctSharp;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class TrimChecks
 {

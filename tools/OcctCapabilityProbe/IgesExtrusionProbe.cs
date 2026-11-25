@@ -3,7 +3,10 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Exchange;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 internal static class IgesExtrusionProbe
 {

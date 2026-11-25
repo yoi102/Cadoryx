@@ -1,3 +1,5 @@
+using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions.Assets;
 using DocumentSnapshot = Cadoryx.Db.DocumentSnapshot;
 using System.Diagnostics;
 using System.IO;
@@ -20,7 +22,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
-using OcctSharp;
+using Cadoryx.NativeOcct;
 
 internal static class Program
 {
@@ -66,10 +68,7 @@ internal static class Program
             var (row, success) = Run(args[0], loss, phase, paneCount, route);
             rows.Add(row);passed &= success;
         }
-        using var process = Process.GetCurrentProcess();
-        var nativeDirectory = Path.Combine(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar), "occt");
-        var native = process.Modules.Cast<ProcessModule>().Where(m => m.FileName is { } path && Path.GetDirectoryName(path) == nativeDirectory)
-            .Select(m => new { name = m.ModuleName, path = m.FileName, sha256 = Hash(m.FileName!) }).ToArray();
+        var native=Cadoryx.Probes.ProbePayload.Native();
         File.WriteAllText(Path.Combine(args[0], "result.json"), JsonSerializer.Serialize(new
         {
             state = passed ? "PASS_OWNED_WPF_AUTO_RECOVERY24_PENDING_INDEPENDENT_AUDIT" : "FAIL_OWNED_WPF_AUTO_RECOVERY24",
@@ -131,7 +130,7 @@ internal static class Program
             }
             if(route == "cleanup-callback-fails")
                 failedHost.Destroying += (_, _) => throw new InvalidOperationException("Owned recovery teardown callback fault");
-            var owner = (OcctViewer)Field(failedViewport, "viewer")!;
+            var owner = (NativeViewer)Field(failedViewport, "viewer")!;
             if(loss == "native-owner-disposed") owner.Dispose();
             else owner.InvalidateGpuResources();
             Require(failedViewport.TryObserveRecoverableGraphicsFault(out var health), "Actual native loss must be observable.");

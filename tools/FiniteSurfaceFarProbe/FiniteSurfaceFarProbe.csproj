@@ -1,14 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
-    <UseWPF>true</UseWPF><RuntimeIdentifier>win-x64</RuntimeIdentifier><PlatformTarget>x64</PlatformTarget>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OutputType>Exe</OutputType><TargetFramework>net11.0-windows</TargetFramework><UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier><PlatformTarget>x64</PlatformTarget>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors><CopyCandidatePayload>true</CopyCandidatePayload>
   </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="$(CandidatePayload)/*.dll"><Private>true</Private></Reference>
-    <Content Include="$(CandidatePayload)/occt/*.*"><Link>occt/%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
-  </ItemGroup>
-  <Target Name="RequireCandidate" BeforeTargets="ResolveReferences">
-    <Error Condition="'$(CandidatePayload)' == '' Or !Exists('$(CandidatePayload)/Cadoryx.Kernel.Occt.dll')" Text="Supply the frozen production WPF CandidatePayload; do not rebuild the application or SDK." />
-  </Target>
+  <Import Project="../ProbeDesktop.props" />
+  <Import Project="../CadRecoveryWindowProbe/Directory.Build.targets" />
+  <ItemGroup><Compile Include="../ProbePayload.cs" Link="ProbePayload.cs" /><Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" /></ItemGroup>
 </Project>

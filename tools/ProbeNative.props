@@ -1,0 +1,6 @@
+<Project>
+  <!-- A console probe over the native helper layer. The wrapper expects its native DLLs next to the executable, so the runtime identifier is win-x64. -->
+  <PropertyGroup><PlatformTarget>x64</PlatformTarget><RuntimeIdentifier>win-x64</RuntimeIdentifier></PropertyGroup>
+  <ItemGroup><ProjectReference Include="$(MSBuildThisFileDirectory)../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="$(MSBuildThisFileDirectory)ProbePayload.cs" Link="ProbePayload.cs" /></ItemGroup>
+</Project>

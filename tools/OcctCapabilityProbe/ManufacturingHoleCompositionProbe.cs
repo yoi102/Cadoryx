@@ -1,8 +1,10 @@
+using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class ManufacturingHoleCompositionProbe
 {
@@ -40,8 +42,8 @@ internal static class ManufacturingHoleCompositionProbe
         Verify("countersink-blind-total-depth",sinkBlind.RequireShape(),false,2,6);
         using var moved=counterBlind.RequireShape().Transformed(31,42,53,0,0,1,(37)*Math.PI/180);
         Verify("placed-counterbore",moved,false,1,6);
-        string step=Path.ChangeExtension(output,"composition.step");ShapeExchange.WriteStep(sinkBlind.RequireShape(),step);
-        using var imported=ShapeExchange.ReadStep(step);Verify("step-countersink",imported,false,2,6);
+        string step=Path.ChangeExtension(output,"composition.step");NativeShapeExchange.WriteStep(sinkBlind.RequireShape(),step);
+        using var imported=NativeShapeExchange.ReadStep(step);Verify("step-countersink",imported,false,2,6);
         void Reject(string name,Shape shape)
         {if(InspectAll(shape,out _).Count!=0)throw new InvalidOperationException(name+": unsupported/removed hole was accepted.");results.Add(new{name,accepted=false});}
         using var cylinder=NativePrimitiveFixtures.CreateCylinder(1,15);Reject("outside-cylinder",cylinder);

@@ -1,0 +1,21 @@
+<Project>
+  <!-- The application's integration tests compiled against a candidate kernel: the original test sources, the candidate kernel, everything else from the payload.
+       The candidate and the payload's kernel share an identity, so the payload's copy must not reach the output. -->
+  <PropertyGroup>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier><CadoryxTestFixtures>true</CadoryxTestFixtures>
+    <AssemblyName>Cadoryx.Tests.Integration</AssemblyName>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../Cadoryx.Tests.Shared/Cadoryx.Tests.Shared.props" />
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" />
+    <Content Include="$(CandidateTests)/Cadoryx.Cli.exe;$(CandidateTests)/Cadoryx.Cli.deps.json;$(CandidateTests)/Cadoryx.Cli.runtimeconfig.json"><Link>%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  </ItemGroup>
+  <Target Name="AddCandidatePayload" AfterTargets="RequireCandidatePayload" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <CandidateAssembly Include="$(CandidateTests)/*.dll" Exclude="$(CandidateTests)/OCCT.Wrapper.*.dll;$(CandidateTests)/TK*.dll;$(CandidateTests)/zlib1.dll;$(CandidateTests)/freetype.dll;$(CandidateTests)/testhost.dll;$(CandidateTests)/xunit*.dll;$(CandidateTests)/Microsoft.TestPlatform.*.dll;$(CandidateTests)/Microsoft.VisualStudio.*.dll;$(CandidateTests)/Newtonsoft.Json.dll;$(CandidateTests)/Cadoryx.Tests.*.dll;$(CandidateTests)/Cadoryx.NativeOcct.dll;$(CandidateTests)/Cadoryx.Kernel.Occt.dll" />
+      <CandidateAssembly Remove="@(CandidateAssembly)" Condition="'$(CandidateAbstractions)'=='true' And '%(Filename)'=='Cadoryx.Kernel.Abstractions'" />
+      <Reference Include="@(CandidateAssembly)"><Private>true</Private></Reference>
+    </ItemGroup>
+  </Target>
+</Project>

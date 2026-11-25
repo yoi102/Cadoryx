@@ -2,7 +2,7 @@ using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class ManufacturingReferenceProbe
 {
@@ -37,7 +37,7 @@ internal static class ManufacturingReferenceProbe
                                 if(!double.IsFinite(a.Point.X+a.Point.Y+a.Point.Z))throw new InvalidOperationException("Nonfinite anchor.");
                                 found=true;break;
                             }
-                            catch(OcctException){ /* A degenerate boundary edge is not an attachment. */ }
+                            catch(Exception error) when(error is GeometryInspectionException||error.Data["OCCT.Native.StandardFailure"] is true){ /* A degenerate boundary edge is not an attachment. */ }
                         }
                         if(!found)throw new InvalidOperationException("Fixture topology has no finite boundary attachment.");
                     }

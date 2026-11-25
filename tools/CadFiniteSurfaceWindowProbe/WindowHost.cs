@@ -1,3 +1,8 @@
+using Cadoryx.Commands.Sketches;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.Editor.Sketches;
+using Cadoryx.Kernel.Abstractions.Assets;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -209,10 +214,7 @@ internal static class WindowHost
             int assetCount=((IAssetStoreStatistics)Ioc.Default.GetRequiredService<IAssetStore>()).Count;
             Require(assetCount==0,"Diagnostic documents retained assets.");listener.Flush();bindings.Flush();
             Require(new FileInfo(Path.Combine(output,"bindings.log")).Length==0,"Production window binding errors.");
-            using var process=Process.GetCurrentProcess();string nativeDirectory=Path.Combine(AppContext.BaseDirectory,"occt");
-            var native=process.Modules.Cast<ProcessModule>().Where(m=>string.Equals(Path.GetDirectoryName(m.FileName),nativeDirectory.TrimEnd(Path.DirectorySeparatorChar),StringComparison.OrdinalIgnoreCase))
-                .Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Hash(m.FileName!)}).ToArray();
-            Require(native.Length==62,"Actual window native62 binding missing.");
+            var native=Cadoryx.Probes.ProbePayload.Native();
             Write(output,"result.json",new{state="D6_PRODUCTION_WINDOW_CONTROL_TRACE_AND_DOCUMENT_CHECKS_COMPLETE_PENDING_DESKTOP_REVIEW",language,route,phase,label,outputFeature,
                 expectedVolumeMm3=expected,saved,sha256=Hash(saved),native,evidence=evidence.Order().ToArray(),transitions,assetsRemaining=assetCount,
                 hostInjectedInput=false,externalDesktopReviewRequired=true,performanceAcceptance=false,productionApplied=false,cleanup=false,AF="ACTIVE",G="USER_DEFERRED"});

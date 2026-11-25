@@ -2,10 +2,13 @@
 // Receive and qualify the generated ShapeValueTransforms bridge first, then
 // stage in a NEW registered physical-G consumer under an exact resource lease.
 // A document unit declaration alone does not prove its BRep coordinate units.
+using Cadoryx.NativeFixtures;
 using System.Security.Cryptography;
-using OcctSharp;
-using OcctSharp.Values;
-using OcctSharp.XdeMetadataWorkspaces;
+using Cadoryx.NativeOcct;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
+using Shape = global::OCCT.TopoDS_Shape;
 
 internal static class DeclaredUnitMaterialComparison
 {
@@ -31,8 +34,8 @@ internal static class DeclaredUnitMaterialComparison
         using var inch = NativePrimitiveFixtures.CreateBox(2 / 25.4, 3 / 25.4, 4 / 25.4);
         using var meter = NativePrimitiveFixtures.CreateBox(.002, .003, .004);
         using var wrongShape = NativePrimitiveFixtures.CreateBox(1, 3, 8);
-        using var shiftedMm = mm.Transformed(ShapeTransform.CreateTranslation(50.8, 0, 0));
-        using var shiftedInch = inch.Transformed(ShapeTransform.CreateTranslation(2, 0, 0));
+        using var shiftedMm = mm.Translated(50.8, 0, 0);
+        using var shiftedInch = inch.Translated(2, 0, 0);
         var results = new List<object>();
         void Check(string name, Shape[] left, double? lu, Shape[] right, double? ru, string expected)
         {
@@ -129,8 +132,7 @@ internal static class DeclaredUnitMaterialComparison
                     originalBytes.Add((source[i], before, prefix));
                     // Scale WORLD coordinates, including translations, about the origin.
                     // Each result independently owns copied geometry; no source/document edit.
-                    var matrix = new Transform3d(scale, 0, 0, 0, 0, scale, 0, 0, 0, 0, scale, 0);
-                    var copy = ShapeValueTransforms.ApplyCopy(source[i], matrix);
+                    var copy = ScaledCopy(source[i], scale);
                     try { destination.Add(copy); }
                     catch { copy.Dispose(); throw; }
                     _ = Volume(copy, false);
@@ -214,11 +216,19 @@ internal static class DeclaredUnitMaterialComparison
         left != right || possible < left ? "Different"
         : measured == left ? "WithinTolerance" : "NotComparable";
 
-    private static Transform3d Identity => new(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0);
+    private static Shape ScaledCopy(Shape source, double scale)
+    {
+        using var origin = new global::OCCT.gp_Pnt(0, 0, 0);
+        using var transform = new global::OCCT.gp_Trsf();
+        transform.SetScale(origin, scale);
+        using var builder = new global::OCCT.BRepBuilderAPI_Transform(source, transform, true, false);
+        if (!builder.IsDone()) throw new InvalidDataException("Independent scaled copy failed");
+        return builder.Shape();
+    }
     private static VolumeMeasurement Difference(Shape left, Shape right)
     {
-        using var privateLeft = ShapeValueTransforms.ApplyCopy(left, Identity);
-        using var privateRight = ShapeValueTransforms.ApplyCopy(right, Identity);
+        using var privateLeft = ScaledCopy(left, 1);
+        using var privateRight = ScaledCopy(right, 1);
         using var difference = privateLeft.Cut(privateRight);
         return ObserveVolume(difference, true);
     }
@@ -240,16 +250,14 @@ internal static class DeclaredUnitMaterialComparison
 
     private static double? ReadUnit(XdeDocument document)
     {
-        using var context = XdeMetadataContext.Bind(document.Projections);
-        var unit = context.ReadLengthUnit();
-        return unit.HasDeclaredLengthUnit ? unit.MetersPerUnit : null;
+        return DocumentLengthUnit.Read(document);
     }
     private static bool IdentityFreeRoots(XdeDocument document)
     {
         foreach (var root in document.GetFreeShapes())
         {
             using var location = root.Location;
-            if (!location.IsIdentity) return false;
+            if (!location.IsIdentity()) return false;
         }
         return true;
     }
@@ -259,7 +267,7 @@ internal static class DeclaredUnitMaterialComparison
     private static byte[] SaveNewBrep(Shape shape, string path)
     {
         if (File.Exists(path)) throw new IOException("Preserve earlier BRep evidence");
-        ShapeExchange.WriteBrep(shape, path);
+        NativeBrep.Write(shape, path);
         byte[] bytes = File.ReadAllBytes(path);
         if (bytes.Length == 0) throw new InvalidDataException("Empty BRep evidence");
         return bytes;
@@ -307,12 +315,12 @@ internal static class DeclaredUnitMaterialComparison
     private static VolumeMeasurement ObserveVolume(Shape shape, bool allowEmpty)
     {
         if (!shape.IsValid) throw new InvalidDataException("Invalid shape");
-        if (shape.CountSubShapes(ShapeKind.Solid) == 0)
+        if (shape.CountSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID) == 0)
         {
             if (allowEmpty && shape.FaceCount == 0) return new(0, 0, 0);
             throw new InvalidDataException("Non-solid shape is not an empty solid difference");
         }
-        var inspection = shape.InspectAdaptiveProperties(InspectionPropertyKind.Volume, 1e-10);
+        var inspection = shape.InspectAdaptiveProperties(MassPropertyKind.Volume, 1e-10);
         double value = inspection.Properties.Mass;
         if (!double.IsFinite(value) || value <= 0) throw new InvalidDataException("Unmeasured solid volume");
         double error = inspection.EstimatedRelativeError, absolute = value * error;

@@ -1,4 +1,4 @@
 <Project>
   <Import Project="../../Directory.Build.props" />
-  <PropertyGroup><BaseIntermediateOutputPath>obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath><MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath><NuGetLockFilePath>$(MSBuildProjectName).packages.lock.json</NuGetLockFilePath></PropertyGroup>
+  <PropertyGroup><BaseIntermediateOutputPath>obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath><MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath><BaseOutputPath>bin/$(MSBuildProjectName)/</BaseOutputPath><NuGetLockFilePath>$(MSBuildProjectName).packages.lock.json</NuGetLockFilePath></PropertyGroup>
 </Project>

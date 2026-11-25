@@ -1,10 +1,12 @@
+using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class SolidOffsetProbe
 {
@@ -24,8 +26,8 @@ internal static class SolidOffsetProbe
                 using var overlap=source.Common(offset);double common=Volume(overlap);
                 Require(Math.Abs(common-Math.Min(original,actual))<=Math.Max(1e-6,original*1e-6),"Offset is not nested in its authored direction.");
                 string brep=Path.Combine(directory,name+".brep"),step=Path.Combine(directory,name+".step");
-                NativeBrep.Write(offset,brep);ShapeExchange.WriteStep(offset,step);
-                using var reopened=ShapeExchange.ReadStep(step);Validate(reopened);
+                NativeBrep.Write(offset,brep);NativeShapeExchange.WriteStep(offset,step);
+                using var reopened=NativeShapeExchange.ReadStep(step);Validate(reopened);
                 Require(Math.Abs(Volume(reopened)-actual)<=Math.Max(1e-6,actual*1e-6),"STEP offset volume differs.");
                 using var after=TopologySnapshot.Create(source);Require(before.Fingerprint==after.Fingerprint,"Source mutated.");
                 results.Add(new{name,passed=true,sourceKind=source.Kind.ToString(),resultKind=offset.Kind.ToString(),distance,original,expected,actual,common,sourceUnchanged=true,step,sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(step))),elapsedMs=clock.ElapsedMilliseconds});
@@ -40,14 +42,13 @@ internal static class SolidOffsetProbe
                 using var source=Create(kind);using var before=TopologySnapshot.Create(source);
                 bool rejected=false;string? diagnostic=null;
                 try{using var candidate=source.Offset(-20);Validate(candidate);}
-                catch(Exception error) when(error is OcctException or InvalidOperationException){rejected=true;diagnostic=error.Message;}
+                catch(Exception error) when(error is InvalidOperationException||error.Data["OCCT.Native.StandardFailure"] is true){rejected=true;diagnostic=error.Message;}
                 using var after=TopologySnapshot.Create(source);Require(rejected&&before.Fingerprint==after.Fingerprint,"Collapsed offset was not rejected with unchanged source.");
                 results.Add(new{name,passed=true,rejected,diagnostic,sourceUnchanged=true});
             }
             catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString()});}
         }
-        var loaded=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
-            .Select(m=>new{path=m.FileName,sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).OrderBy(m=>m.path).ToArray();
+        var loaded=Cadoryx.Probes.ProbePayload.Native();
         File.WriteAllText(Path.Combine(directory,"result.json"),JsonSerializer.Serialize(new{passed,results,nativeModules=loaded,
             packageVersion=typeof(Shape).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute),false).Cast<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion,
             scope="Locked SDK solid skin/join offset; analytic volumes, exact validation, native self-interference, containment, unchanged source, collapse rejection and STEP re-read. Application recipe/UI/history are not implemented by this probe."},new JsonSerializerOptions{WriteIndented=true}));

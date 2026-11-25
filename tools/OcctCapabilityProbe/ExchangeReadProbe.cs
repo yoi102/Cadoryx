@@ -3,7 +3,9 @@ using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Xde;
 
 // Isolated diagnostic: each option set is a separate process. A failed native call
 // leaves its last durable phase, without changing Cadoryx import defaults.

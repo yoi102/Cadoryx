@@ -1,10 +1,13 @@
+using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class PlanarFaceEditingProbe
 {
@@ -73,8 +76,7 @@ internal static class PlanarFaceEditingProbe
             Roundtrip(shape,folder,"owned-full-map");using var again=TopologySnapshot.Create(box);Require(source.Fingerprint==again.Fingerprint,"Owned source mutated.");
             return new{volume=Volume(shape),sourceHistoryRows=rows.Length,fullMapVerified=true,derivedToolArguments=1};
         });
-        var loaded=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
-            .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).OrderBy(m=>m.path).ToArray();
+        var loaded=Cadoryx.Probes.ProbePayload.Native();
         File.WriteAllText(Path.Combine(folder,"result.json"),JsonSerializer.Serialize(new{passed,total=results.Count,results,nativeModules=loaded,
             scope="Locked SDK prerequisite for finite planar face extrusion and defeaturing. No general face move, application, UI or physical-input claim."},new JsonSerializerOptions{WriteIndented=true}));
         Console.WriteLine("PLANAR_FACE_EDITING_PROBE_COMPLETE passed="+passed);return passed?0:1;
@@ -86,6 +88,6 @@ internal static class PlanarFaceEditingProbe
     private static double Volume(Shape shape)=>Math.Abs(shape.InspectAdaptiveVolumeProperties(1e-10).Properties.Mass);
     private static void Near(double value,double expected)=>Require(Math.Abs(value-expected)<1e-4,$"Expected {expected:R}, actual {value:R}.");
     private static void Roundtrip(Shape shape,string folder,string name)
-    {string path=Path.Combine(folder,name+".step"),brep=Path.Combine(folder,name+".brep");NativeBrep.Write(shape,brep);using var independent=NativeBrep.Read(brep);ShapeExchange.WriteStep(independent,path);using var reopened=ShapeExchange.ReadStep(path);Require(reopened.GetValidationReport(true,true).IsValid,"STEP reimport invalid.");Near(Volume(reopened),Volume(shape));}
+    {string path=Path.Combine(folder,name+".step"),brep=Path.Combine(folder,name+".brep");NativeBrep.Write(shape,brep);using var independent=NativeBrep.Read(brep);NativeShapeExchange.WriteStep(independent,path);using var reopened=NativeShapeExchange.ReadStep(path);Require(reopened.GetValidationReport(true,true).IsValid,"STEP reimport invalid.");Near(Volume(reopened),Volume(shape));}
     private static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 }

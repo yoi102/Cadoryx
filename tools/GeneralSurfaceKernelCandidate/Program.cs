@@ -1,10 +1,16 @@
+using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.NativeOcct;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Surfaces;
+using Cadoryx.NativeOcct.Topology;
 using System.Text.Json;
 using Cadoryx.IO;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
@@ -93,8 +99,6 @@ foreach(bool hole in new[]{false,true})
     }
     Require(assets.Count==0,"Session retained assets");
 }
-var nativeModules=System.Diagnostics.Process.GetCurrentProcess().Modules.Cast<System.Diagnostics.ProcessModule>()
-    .Where(m=>string.Equals(Path.GetDirectoryName(m.FileName),Path.Combine(AppContext.BaseDirectory,"occt"),StringComparison.OrdinalIgnoreCase))
-    .Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
+var nativeModules=Cadoryx.Probes.ProbePayload.Native();
 File.WriteAllText(args[0],JsonSerializer.Serialize(new{rows,nativeModules,passed=rows.Count,productCommandPathExecuted=true,desktopAccepted=false,AFComplete=false},new JsonSerializerOptions{WriteIndented=true}));
 static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}

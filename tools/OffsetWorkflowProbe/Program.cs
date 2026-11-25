@@ -1,3 +1,13 @@
+using Cadoryx.Commands.Assemblies;
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Commands.Sketches;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.Db.Sketches;
+using Cadoryx.Editor.Sketches;
+using Cadoryx.IO.Drawings;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.NativeOcct;
 using System.Collections.Immutable;
 using System.Diagnostics;
@@ -11,7 +21,8 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Sketching;
-using OcctSharp;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
 if(args.Length!=3)throw new ArgumentException("Usage: OffsetWorkflowProbe frozen-candidate final-window-prefix output");
@@ -22,12 +33,9 @@ string Hash(string p)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p))
 void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 void Near(double expected,double actual,string message)=>Require(double.IsFinite(actual)&&Math.Abs(expected-actual)<=Math.Max(1e-8,Math.Abs(expected)*1e-8),$"{message}: {expected:R} != {actual:R}");
 void Progress(string value)=>File.AppendAllText(Path.Combine(output,"progress.log"),$"{DateTimeOffset.Now:O} {value}{Environment.NewLine}");
-var application=Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Select(p=>new{name=Path.GetFileName(p),sha256=Hash(p)}).ToArray();
-Require(application.Length==8,"Expected eight frozen application assemblies.");
-foreach(var r in application)Require(r.sha256==Hash(Path.Combine(frozen,r.name)),"Frozen application mismatch: "+r.name);
-var sdk=Directory.GetFiles(AppContext.BaseDirectory,"OcctSharp*.dll").Select(p=>new{name=Path.GetFileName(p),sha256=Hash(p)}).ToArray();
-Require(sdk.Length==13,"Expected 13 SDK assemblies.");foreach(var r in sdk)Require(r.sha256==Hash(Path.Combine(frozen,r.name)),"Frozen SDK mismatch.");
-var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")),new IsolatedDrawingExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")));
+var application=Cadoryx.Probes.ProbePayload.Application(frozen);
+var sdk=Cadoryx.Probes.ProbePayload.Managed();Cadoryx.Probes.ProbePayload.SameAs(sdk,frozen);
+var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)),new IsolatedDrawingExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)));
 var storage=new CadDocumentStorage(datumResolver:kernel);var rows=new List<object>();int failures=0;
 double Rectangle(double w,double h,SketchOffsetJoin join)=>w*h+2*(w+h)+(join==SketchOffsetJoin.Miter?4:join==SketchOffsetJoin.Round?Math.PI:2);
 foreach(var join in Enum.GetValues<SketchOffsetJoin>())
@@ -119,14 +127,13 @@ foreach(string kind in new[]{"Region","Loop"})
     }
     catch(Exception error){failures++;rows.Add(new{name,outcome="FAIL",error=error.ToString(),assets=assets.Count});Progress(name+" FAIL");}
 }
-var native=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>string.Equals(Path.GetDirectoryName(m.FileName),Path.Combine(AppContext.BaseDirectory,"occt"),StringComparison.OrdinalIgnoreCase))
-    .Select(m=>new{name=m.ModuleName,sha256=Hash(m.FileName)}).OrderBy(m=>m.name).ToArray();
-Require(native.Length==62,"Expected 62 actually loaded native modules.");foreach(var r in native)Require(r.sha256==Hash(Path.Combine(frozen,"occt",r.name)),"Frozen native mismatch.");
+var native=Cadoryx.Probes.ProbePayload.Native();
+Cadoryx.Probes.ProbePayload.SameAs(native,frozen);
 Require(rows.Count==18,"Every declared workflow must produce exactly one result.");
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{recordedAt=DateTimeOffset.UtcNow,status=failures==0?"PASS":"FAIL",failures,
     scope="Production window authors, unchanged 1e-10 native volume, result drivers, explicit drawing source reselection, independent author graph, PDF and native reopen. This does not discharge the translated native foundation failures.",
     applicationPayload=application,sdkPayload=sdk,nativePayload=native,rows},new JsonSerializerOptions{WriteIndented=true}));
-Console.WriteLine($"{(failures==0?"PASS":"FAIL")}: {18-failures}/18 actual window workflows; 18 vector PDFs expected; 8 application/13 SDK/62 native modules bound.");return failures==0?0:1;
+Console.WriteLine($"{(failures==0?"PASS":"FAIL")}: {18-failures}/18 actual window workflows; 18 vector PDFs expected; {application.Length} application/{sdk.Length} managed wrapper/{native.Length} native modules bound.");return failures==0?0:1;
 
 void Verify(GeometryAssetRef geometry,IAssetStore assets,double expected,int solids)
 {

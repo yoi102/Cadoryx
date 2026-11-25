@@ -1,0 +1,18 @@
+<Project>
+  <!-- A kernel candidate is compiled from source and combined with application assemblies it must not rebuild.
+       By default the source is this checkout and the assemblies are those of Cadoryx.Tests.Integration (its output holds the whole application except WPF);
+       -p:CandidateSource, -p:CandidatePayload and -p:CandidateTests name a frozen snapshot instead. -->
+  <PropertyGroup>
+    <CandidateSource Condition="'$(CandidateSource)'==''">$(MSBuildThisFileDirectory)..</CandidateSource>
+    <CandidateIsCurrent Condition="'$(CandidatePayload)'==''">true</CandidateIsCurrent>
+    <CandidatePayload Condition="'$(CandidatePayload)'==''">$(MSBuildThisFileDirectory)../Cadoryx.Tests.Integration/bin/$(Configuration)/net11.0</CandidatePayload>
+    <CandidateTests Condition="'$(CandidateTests)'==''">$(CandidatePayload)</CandidateTests>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CandidateIsCurrent)'=='true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Cadoryx.Tests.Integration/Cadoryx.Tests.Integration.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="RequireCandidatePayload" AfterTargets="ResolveProjectReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(CandidatePayload)/Cadoryx.Db.dll') Or !Exists('$(CandidatePayload)/Cadoryx.Kernel.Abstractions.dll')" Text="The candidate payload has no application assemblies: $(CandidatePayload)" />
+  </Target>
+</Project>

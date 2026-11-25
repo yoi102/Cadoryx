@@ -5,11 +5,15 @@ and 36 production main-window status cases. They use a supplied frozen WPF
 payload; they neither compile the application nor consume a second SDK package.
 Their C# files are byte-identical to the previously prepared acceptance sources.
 
+Since 2026-11-25 they target net11.0-windows and, when no CandidatePayload is given,
+reference the current Cadoryx.wpf project instead (`tools/ProbeDesktop.props`). Their
+sources follow the OCCT wrapper and are no longer byte-identical to the first versions.
+
 Build either project with an absolute `CandidatePayload`, for example:
 
 ```powershell
-dotnet publish tools/CadRecoveryWindowProbe/ViewportRecovery/WpfAutoRecoveryConsumer.csproj -c Release --self-contained false -p:CandidatePayload=C:/absolute/frozen/workspace/Cadoryx.wpf/bin/Release/net10.0-windows/win-x64 -o C:/absolute/fresh/recovery24
-dotnet publish tools/CadRecoveryWindowProbe/MainStatusRecovery/MainStatusRecovery.csproj -c Release --self-contained false -p:CandidatePayload=C:/absolute/frozen/workspace/Cadoryx.wpf/bin/Release/net10.0-windows/win-x64 -o C:/absolute/fresh/main-status36
+dotnet publish tools/CadRecoveryWindowProbe/ViewportRecovery/WpfAutoRecoveryConsumer.csproj -c Release --self-contained false -p:CandidatePayload=C:/absolute/frozen/workspace/Cadoryx.wpf/bin/Release/net11.0-windows/win-x64 -o C:/absolute/fresh/recovery24
+dotnet publish tools/CadRecoveryWindowProbe/MainStatusRecovery/MainStatusRecovery.csproj -c Release --self-contained false -p:CandidatePayload=C:/absolute/frozen/workspace/Cadoryx.wpf/bin/Release/net11.0-windows/win-x64 -o C:/absolute/fresh/main-status36
 ```
 
 The viewport executable takes one fresh output directory. The status library is

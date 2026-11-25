@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
@@ -5,7 +6,8 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Topology;
 
 /// <summary>NuGet-only proof of the elementary maps needed for composed drilling history.
 /// This probe does not claim that Cadoryx has integrated the composition contract yet.</summary>
@@ -24,7 +26,7 @@ internal static class ComposedHoleHistoryProbe
                 string name=$"{(imported?"imported":"authored")}-{(sink?"sink":"bore")}-{(through?"through":"blind")}";
                 using var box=NativePrimitiveFixtures.CreateBox(40,30,15);
                 Shape original;
-                if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(box,step);original=ShapeExchange.ReadStep(step);}
+                if(imported){string step=Path.Combine(folder,name+".step");NativeShapeExchange.WriteStep(box,step);original=NativeShapeExchange.ReadStep(step);}
                 else original=box.Clone();
                 using(original)
                 using(var source=TopologySnapshot.Create(original))
@@ -118,11 +120,10 @@ internal static class ComposedHoleHistoryProbe
                         before=witness+".a",after=witness+".b",finalHole=hole});
                 }
             }
-            string moduleRoot=Path.GetFullPath(args[1]);var names=new HashSet<string>(Directory.GetFiles(moduleRoot,"*.dll").Select(Path.GetFileName)!,StringComparer.OrdinalIgnoreCase);
-            var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>names.Contains(m.ModuleName)).ToArray();
-            Require(modules.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)),"Native bridge is not loaded.");
-            foreach(var module in modules)Require(Path.GetDirectoryName(module.FileName)==moduleRoot,"Unexpected native module path.");
-            var nativeModules=modules.Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
+            string moduleRoot=Path.TrimEndingDirectorySeparator(Path.GetFullPath(args[1]));
+            var modules=Cadoryx.Probes.ProbePayload.Native();
+            foreach(var module in modules)Require(string.Equals(Path.GetDirectoryName(module.Path),moduleRoot,StringComparison.OrdinalIgnoreCase),"Unexpected native module path.");
+            var nativeModules=modules;
             File.WriteAllText(path,JsonSerializer.Serialize(new{passed=true,runtime=NativeRuntime.Info,nativeModules,scope="Elementary native history and BRep normalization prerequisite only; application composition is pending",results},new JsonSerializerOptions{WriteIndented=true}));return 0;
         }
         catch(Exception error){File.WriteAllText(path,JsonSerializer.Serialize(new{passed=false,error=error.ToString(),results},new JsonSerializerOptions{WriteIndented=true}));return 1;}

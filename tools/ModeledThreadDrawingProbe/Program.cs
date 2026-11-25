@@ -1,3 +1,10 @@
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Commands.History;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Cadoryx.IO.Drawings;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.NativeOcct;
 using System.Diagnostics;
 using System.Security.Cryptography;
@@ -8,7 +15,7 @@ using Cadoryx.Editor;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Topology;
 
 if(args.Length is not (3 or 4)||args.Length==4&&args[3]!="--brep-only")throw new ArgumentException("Usage: ModeledThreadDrawingProbe frozen-candidate window-evidence output [--brep-only]");
 string frozen=Path.GetFullPath(args[0]),output=Path.GetFullPath(args[2]);Directory.CreateDirectory(output);var rows=new List<object>();
@@ -17,10 +24,10 @@ string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(
 foreach(string path in Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll"))
     if(Hash(path)!=Hash(Path.Combine(frozen,Path.GetFileName(path))))throw new InvalidDataException("Consumer differs from frozen production DLL: "+path);
 #if BOUNDED_NATIVE_DRAWING
-var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")),
-    new IsolatedDrawingExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")));
+var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)),
+    new IsolatedDrawingExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)));
 #else
-var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Path.Combine(frozen,"Cadoryx.wpf.exe")));
+var kernel=new OcctGeometryKernel(new IsolatedMetricThreadExecutor(Cadoryx.Probes.ProbePayload.Worker(frozen)));
 #endif
 var storage=new CadDocumentStorage(datumResolver:kernel);
 foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),("zh-CN",DrawingCaptionLanguage.Chinese),("ja-JP",DrawingCaptionLanguage.Japanese)})
@@ -69,8 +76,7 @@ foreach(var(language,caption) in new[]{("en-US",DrawingCaptionLanguage.English),
     if(assets.Count!=0)throw new InvalidOperationException("Drawing assets remain.");
     Console.WriteLine(language+" modeled tooth/drawing/reopen PASS");
 }
-var app=Directory.GetFiles(AppContext.BaseDirectory,"Cadoryx.*.dll").Select(p=>new{path=p,sha256=Hash(p)}).ToArray();
-var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)==Path.Combine(AppContext.BaseDirectory,"occt"))
-    .Select(m=>new{path=m.FileName,sha256=Hash(m.FileName)}).ToArray();
+var app=Cadoryx.Probes.ProbePayload.Application(frozen);
+var modules=Cadoryx.Probes.ProbePayload.Native();
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=true,frozen,applicationPayload=app,nativeModules=modules,rows},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("Frozen modeled thread consumer PASS: three languages, independent tooth proof, retained author/reopen, vector PDF and zero assets.");

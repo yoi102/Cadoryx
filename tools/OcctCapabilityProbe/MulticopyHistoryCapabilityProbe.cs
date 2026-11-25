@@ -5,7 +5,9 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class MulticopyHistoryCapabilityProbe
 {
@@ -16,13 +18,13 @@ internal static class MulticopyHistoryCapabilityProbe
         void Probe(string name,Func<object> run)
         {try{results.Add(new{name,passed=true,detail=run()});}catch(Exception error){passed=false;results.Add(new{name,passed=false,error=error.ToString()});}}
         var modeling=typeof(BooleanHistoryModeling).Assembly;
-        var historyApi=modeling.GetType("global::Cadoryx.NativeOcct.ShapeHistoryModeling");
-        bool transformAvailable=historyApi?.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Transform"&&m.ReturnType==typeof(LocalFeatureResult))==true;
-        bool compoundAvailable=historyApi?.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Compound"&&m.ReturnType==typeof(LocalFeatureResult))==true;
+        var historyApi=typeof(ShapeHistoryModeling);
+        bool transformAvailable=historyApi.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Transform"&&m.ReturnType==typeof(LocalFeatureResult));
+        bool compoundAvailable=historyApi.GetMethods(BindingFlags.Public|BindingFlags.Static).Any(m=>m.Name=="Compound"&&m.ReturnType==typeof(LocalFeatureResult));
         Probe("locked-public-contract-inventory",()=>new{
             assembly=modeling.FullName,transformAvailable,compoundAvailable,
-            shapeTransformReturn=typeof(Shape).GetMethod("Transformed",[typeof(global::OCCT.gp_Trsf)])!.ReturnType.FullName,
-            compoundReturn=typeof(global::OCCT.TopoDS_Compound).GetMethod("ToShape")!.ReturnType.FullName,
+            shapeTransformReturn=typeof(NativeBrep).GetMethod("Transformed",[typeof(Shape),typeof(global::OCCT.gp_Trsf)])!.ReturnType.FullName,
+            compoundReturn=typeof(global::OCCT.TopoDS_Compound).BaseType!.FullName,
             limitation="Shape-only transforms and compounds do not publish complete source/result correspondence. CopyTransformedDefinition publishes a label, not full topology history."});
         foreach(bool reflected in new[]{false,true})Probe("actual-compound-membership-"+(reflected?"reflection":"rigid"),()=>
         {
@@ -61,8 +63,7 @@ internal static class MulticopyHistoryCapabilityProbe
             using var after=TopologySnapshot.Create(box);Require(source.Fingerprint==after.Fingerprint,"Boolean mutated source.");
             return new{historyRows=operation.History.Count,volume=expected,completeInputs=true,transformOriginStillUnproven=!transformAvailable};
         });
-        var loaded=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)?.EndsWith(Path.DirectorySeparatorChar+"occt",StringComparison.OrdinalIgnoreCase)==true)
-            .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).OrderBy(m=>m.path).ToArray();
+        var loaded=Cadoryx.Probes.ProbePayload.Native();
         File.WriteAllText(Path.Combine(folder,"result.json"),JsonSerializer.Serialize(new{passed,total=results.Count,results,nativeModules=loaded,
             transformAvailable,compoundAvailable,multicopyHistoryReady=transformAvailable&&compoundAvailable,
             scope="Locked public SDK inventory and exact membership/Boolean prerequisites only; no application or style inheritance completion claim."},new JsonSerializerOptions{WriteIndented=true}));

@@ -60,7 +60,7 @@ foreach (string binary in binaries)
         nativeImports.Add(new { assembly = name, module, entryPoint = reader.GetString(import.Name), method = reader.GetString(method.Name) });
     }
     assemblies.Add(new { name, path = binary, sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(binary))), typeCount, memberCount,
-        scope = name == "Cadoryx.Tests" ? "TEST_REFERENCES" : "APPLICATION_AND_INCLUDED_DIAGNOSTIC_REFERENCES" });
+        scope = name.StartsWith("Cadoryx.Tests", StringComparison.Ordinal) ? "TEST_REFERENCES" : "APPLICATION_AND_INCLUDED_DIAGNOSTIC_REFERENCES" });
 }
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 File.WriteAllText(output, JsonSerializer.Serialize(new
@@ -81,7 +81,7 @@ Console.WriteLine($"PASS metadata only: {assemblies.Count} assemblies, {types.Co
 
 sealed class Names(MetadataReader reader) : ISignatureTypeProvider<string, object?>
 {
-    public static bool IsOcct(string name) => name.StartsWith("[OcctSharp]", StringComparison.Ordinal) || name.StartsWith("[OcctSharp.", StringComparison.Ordinal);
+    public static bool IsOcct(string name) => name.StartsWith("[OCCT.Wrapper.", StringComparison.Ordinal);
     public string Type(EntityHandle handle) => handle.Kind switch
     {
         HandleKind.TypeReference => GetTypeFromReference(reader, (TypeReferenceHandle)handle, 0),

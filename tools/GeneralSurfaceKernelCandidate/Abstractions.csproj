@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><AssemblyName>Cadoryx.Kernel.Abstractions</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><BaseIntermediateOutputPath>obj/Abstractions/</BaseIntermediateOutputPath></PropertyGroup>
-  <ItemGroup><AssemblyMetadata Include="OcctWrapperPackageVersion" Value="$(OcctWrapperVersion)" /><Compile Include="../../Cadoryx.Kernel.Abstractions/*.cs" /><Reference Include="$(CandidatePayload)/Cadoryx.Db.dll" /></ItemGroup>
+  <Import Project="../CandidateBuild.props" />
+  <PropertyGroup><AssemblyName>Cadoryx.Kernel.Abstractions</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="OcctWrapperPackageVersion" Value="$(OcctWrapperVersion)" />
+    <Compile Include="$(CandidateSource)/Cadoryx.Kernel.Abstractions/**/*.cs" Exclude="$(CandidateSource)/Cadoryx.Kernel.Abstractions/bin/**/*.cs;$(CandidateSource)/Cadoryx.Kernel.Abstractions/obj/**/*.cs" />
+    <Reference Include="$(CandidatePayload)/Cadoryx.Db.dll" />
+  </ItemGroup>
 </Project>

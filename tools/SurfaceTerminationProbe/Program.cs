@@ -4,7 +4,10 @@ using Shape = global::OCCT.TopoDS_Shape;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using OcctSharp;
+using Cadoryx.NativeOcct.Features;
+using Cadoryx.NativeOcct.Measurement;
+using Cadoryx.NativeOcct.Sketches;
+using Cadoryx.NativeOcct.Surfaces;
 
 if(args.Length!=1)throw new ArgumentException("Usage: SurfaceTerminationProbe output");
 string output=Path.GetFullPath(args[0]);Directory.CreateDirectory(output);var rows=new List<object>();
@@ -64,8 +67,7 @@ try
     }
 }
 finally{foreach(var face in faces)face.Dispose();}
-var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>Path.GetDirectoryName(m.FileName)==Path.Combine(AppContext.BaseDirectory,"occt"))
-    .Select(m=>new{path=m.FileName,sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(m.FileName)))}).ToArray();
+var modules=Cadoryx.Probes.ProbePayload.Native();
 File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=true,scope="Four SDK prerequisite cases; application/UI/history/branch proofs not implemented.",rows,nativeModules=modules},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine("D5 SDK prerequisite PASS: independent planar/sphere/cylinder volumes and actual finite cap coverage; small planar domain remains explicitly unsafe without application rejection.");
 

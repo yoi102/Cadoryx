@@ -1,3 +1,4 @@
+using Cadoryx.NativeOcct.Exchange;
 using Cadoryx.NativeFixtures;
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
@@ -5,7 +6,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Cadoryx.Kernel.Occt;
-using OcctSharp;
+using Cadoryx.NativeOcct.Topology;
 
 internal static class PlanarSizeFeatureProbe
 {
@@ -69,7 +70,7 @@ internal static class PlanarSizeFeatureProbe
                 using var wire=NativeTopologyFixtures.CreatePolygonWire(points,true);using var face=NativeTopologyFixtures.CreatePlanarFace(wire);using var vector=new global::OCCT.gp_Vec(0,0,4);
                 using var prism=face.Extrude(vector);using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(30,-20,10,1,2,3,rotated?.6:0);
                 using var moved=prism.Transformed(transform);Shape shape;string name=$"{profile}-{(rotated?"rotated":"aligned")}-{(imported?"step":"authored")}";
-                if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(moved,step);shape=ShapeExchange.ReadStep(step);}else shape=moved.Clone();
+                if(imported){string step=Path.Combine(folder,name+".step");NativeShapeExchange.WriteStep(moved,step);shape=NativeShapeExchange.ReadStep(step);}else shape=moved.Clone();
                 using(shape)
                 {
                     double c=rotated?Math.Cos(.6):1,s=rotated?Math.Sin(.6):0;
@@ -89,7 +90,7 @@ internal static class PlanarSizeFeatureProbe
             {
                 using var slot=Slot(closed);using var transform=global::Cadoryx.NativeOcct.NativePlacement.TranslationAndRotation(30,-20,10,1,2,3,rotated?.6:0);using var moved=slot.Transformed(transform);
                 string name=$"{(closed?"closed-slot":"open-slot")}-{(rotated?"rotated":"aligned")}-{(imported?"step":"authored")}";
-                Shape shape;if(imported){string step=Path.Combine(folder,name+".step");ShapeExchange.WriteStep(moved,step);shape=ShapeExchange.ReadStep(step);}else shape=moved.Clone();
+                Shape shape;if(imported){string step=Path.Combine(folder,name+".step");NativeShapeExchange.WriteStep(moved,step);shape=NativeShapeExchange.ReadStep(step);}else shape=moved.Clone();
                 using(shape)
                 {
                     var walls=SlotWalls(shape,Rotate(new(1,0,0),rotated));using var before=TopologySnapshot.Create(shape);
@@ -137,11 +138,10 @@ internal static class PlanarSizeFeatureProbe
                 try{NativePlanarSizeInspector.InspectPrism(cylinder,caps[0],caps[1]);}catch(InvalidOperationException){rejected=true;}
                 Require(rejected,"Curved-side geometry escaped the declared polygonal prism contract.");results.Add(new{name="curved-side-outside-first-contract",passed=true,rejected=true});
             }
-            string moduleRoot=Path.GetFullPath(args[1]);var names=Directory.GetFiles(moduleRoot,"*.dll").Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var modules=Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Where(m=>names.Contains(m.ModuleName)).ToArray();
-            Require(modules.Any(m=>m.ModuleName.Equals("OcctSharp.Native.dll",StringComparison.OrdinalIgnoreCase)),"Native bridge is not loaded.");
-            foreach(var module in modules)Require(Path.GetDirectoryName(module.FileName)==moduleRoot,"Unexpected native module path.");
-            var nativeModules=modules.Select(m=>new{name=m.ModuleName,path=m.FileName,sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(m.FileName)))});
+            string moduleRoot=Path.TrimEndingDirectorySeparator(Path.GetFullPath(args[1]));
+            var modules=Cadoryx.Probes.ProbePayload.Native();
+            foreach(var module in modules)Require(string.Equals(Path.GetDirectoryName(module.Path),moduleRoot,StringComparison.OrdinalIgnoreCase),"Unexpected native module path.");
+            var nativeModules=modules;
             File.WriteAllText(path,JsonSerializer.Serialize(new{passed=true,scope="F3h complete polygonal prism external thickness and rectangular internal width prerequisites; application integration remains pending",results,nativeModules},new JsonSerializerOptions{WriteIndented=true}));return 0;
         }
         catch(Exception error){File.WriteAllText(path,JsonSerializer.Serialize(new{passed=false,error=error.ToString(),results},new JsonSerializerOptions{WriteIndented=true}));return 1;}
