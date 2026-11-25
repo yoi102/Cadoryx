@@ -23,6 +23,7 @@ public interface ICamEditorHost
     /// <summary>A path for the program, or nothing when cancelled.</summary>
     string? ChooseProgram(string name);
 }
+public sealed record CamMessage(string Text){public static implicit operator CamMessage(string text)=>new(text);}
 public sealed record CamBodyChoice(BodyId Id,string Label);
 /// <summary>A planar face or a sketch chain an operation can work on.</summary>
 public sealed record CamGeometryChoice(CamFaceReference? Face,CamSketchChain? Chain,string Label);
@@ -126,7 +127,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
     public ObservableCollection<CamGeometryChoice> Geometries {get;}=[];
     public ObservableCollection<CamGeometryChoice> HeightFaces {get;}=[];
     public ObservableCollection<CamHoleChoice> Holes {get;}=[];
-    public ObservableCollection<string> Messages {get;}=[];
+    public ObservableCollection<CamMessage> Messages {get;}=[];
     public IReadOnlyList<ExtrusionChoice<CamSide>> Sides {get;}=[new(CamSide.Outside,Strings.CamOutside),new(CamSide.Inside,Strings.CamInside)];
     public IReadOnlyList<ExtrusionChoice<CamEntry>> Entries {get;}=[new(CamEntry.Ramp,Strings.CamRamp),new(CamEntry.Plunge,Strings.CamPlunge)];
     public IReadOnlyList<ExtrusionChoice<CamHeightKind>> HeightKinds {get;}=[new(CamHeightKind.StockTop,Strings.CamHeightStockTop),new(CamHeightKind.StockBottom,Strings.CamHeightStockBottom),
@@ -384,7 +385,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
         var next=CamService.Record(book,setup.Id,made);
         next=next with{Setups=[..next.Setups.Select(s=>s.Id!=setup.Id?s:s with{Operations=[..s.Operations.Select(o=>refused.Contains(o.Id)?o with{Generated=null}:o)]})]};
         await Store(next,token);await ReadBodyAsync();
-        Status=Messages.FirstOrDefault()??Strings.CamNotVerified;
+        Status=Messages.FirstOrDefault()?.Text??Strings.CamNotVerified;
     });
     private static string Report(CamResult r)=>L(Strings.CamGeneratedFormat,r.Operation.Name,r.Generated.CutLengthMm,TimeSpan.FromSeconds(Math.Round(r.Generated.Seconds)),r.Path.Moves.Length,
         double.IsInfinity(r.Check.SmallestExcessMm)?"—":r.Check.SmallestExcessMm.ToString("0.####",CultureInfo.CurrentCulture),r.Check.MeshTriangles,r.Check.MeshDeflectionMm);

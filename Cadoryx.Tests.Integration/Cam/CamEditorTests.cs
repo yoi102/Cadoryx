@@ -60,8 +60,8 @@ public sealed class CamEditorTests
             Assert.InRange(read.Motions.Min(m=>m.To.X),-2,0);Assert.Equal(-9,read.Motions.Take(read.Starts[1]).Min(m=>m.To.Z),9);
             // A refused operation says why, loses its record and leaves the others.
             editor.SelectedOperation=editor.SelectedSetup.Operations[1];editor.SelectedOperation.Side=CamSide.Inside;await editor.GenerateCommand.ExecuteAsync(null);
-            Assert.Contains(editor.Messages,m=>m.Contains("finished part"));Assert.Equal(Strings.CamNotGenerated,editor.SelectedSetup.Operations[1].StateLabel);Assert.Equal(Strings.CamCurrent,editor.SelectedSetup.Operations[0].StateLabel);
-            await editor.ExportCommand.ExecuteAsync(null);Assert.Contains(editor.Messages,m=>m.Contains("finished part"));
+            Assert.Contains(editor.Messages,m=>m.Text.Contains("finished part"));Assert.Equal(Strings.CamNotGenerated,editor.SelectedSetup.Operations[1].StateLabel);Assert.Equal(Strings.CamCurrent,editor.SelectedSetup.Operations[0].StateLabel);
+            await editor.ExportCommand.ExecuteAsync(null);Assert.Contains(editor.Messages,m=>m.Text.Contains("finished part"));
             // Invalid input is reported and not stored.
             var before=p.Doc;editor.Tools[0].Diameter=-1;await editor.SaveCommand.ExecuteAsync(null);Assert.Same(before,p.Doc);Assert.NotEmpty(editor.Messages);
         }
@@ -79,7 +79,7 @@ public sealed class CamEditorTests
         await p.Session.ExecuteAsync(new AddHoleCommand(p.Body.Id,new(p.Body.Geometry,RigidTransform3d.Translate(0,0,20),new(10,10),6,true,0),"Hole"));
         await editor.ReadBodyAsync();
         Assert.Equal(Strings.CamStale,editor.SelectedOperation!.StateLabel);Assert.Equal(Strings.CamStaleReference,editor.SelectedOperation.Geometry!.Label);Assert.Equal(Strings.CamStaleReference,editor.SelectedSetup!.Body!.Label);
-        await editor.GenerateCommand.ExecuteAsync(null);Assert.Contains(editor.Messages,m=>m.Contains("replaced by a later feature"));
+        await editor.GenerateCommand.ExecuteAsync(null);Assert.Contains(editor.Messages,m=>m.Text.Contains("replaced by a later feature"));
         await editor.UpdateReferencesCommand.ExecuteAsync(null);Assert.Empty(editor.Messages);Assert.Equal(p.Body.Id,p.Doc.Cam.Setups[0].Body);
         Assert.Contains(editor.SelectedOperation!.Geometry!,editor.Geometries);Assert.NotEqual(Strings.CamStaleReference,editor.SelectedOperation.Geometry!.Label);
         await editor.GenerateCommand.ExecuteAsync(null);Assert.Equal(Strings.CamCurrent,editor.SelectedOperation.StateLabel);

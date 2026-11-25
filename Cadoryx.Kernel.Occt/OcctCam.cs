@@ -180,13 +180,14 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         if(classifier is not null&&normal.Z>0)
             for(int i=0;i<loops.Count;i++)
             {
-                token.ThrowIfCancellationRequested();int walls=0,open=0;const double step=1e-3;
+                token.ThrowIfCancellationRequested();// Chords lie up to their tolerance inside the curve, so the probe goes past it.
+                int walls=0,open=0;double step=1e-3+(approximate?chordTolerance:0);
                 foreach(var s in loops[i].Segments)
                     foreach(double t in new[]{.2,.5,.8})
                     {
                         // Just outside the face and just above its plane: material there is a wall.
                         var p=s.At(t);var d=s.Tangent(t);
-                        if(CamInside(classifier,new(p.X+d.Y*step,p.Y-d.X*step,height+step)))walls++;else open++;
+                        if(CamInside(classifier,new(p.X+d.Y*step,p.Y-d.X*step,height+1e-3)))walls++;else open++;
                     }
                 loops[i]=loops[i] with{HasWall=open==0?true:walls==0?false:null};
             }
@@ -341,7 +342,8 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         try
         {
             using var below=face.Common(lower);double total=CamArea(face),a=CamArea(above),b=CamArea(below);
-            if(Math.Abs(a+b-total)>Math.Max(1e-6,total*1e-5))throw new CadValidationException("A face of the part could not be divided at the cutting height; the path cannot be verified.");
+            // A strip below the height thinner than a few micrometres is not resolved as a face; then only the upper part is compared.
+            if(z-box.Min.Z<2e-3?!(a>0&&a<=total*(1+1e-6)):Math.Abs(a+b-total)>Math.Max(1e-6,total*1e-5))throw new CadValidationException("A face of the part could not be divided at the cutting height; the path cannot be verified.");
             return above;
         }
         catch{above?.Dispose();throw;}
@@ -359,6 +361,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         {
             case global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane:{using var plane=surface.Plane();using var axis=plane.Axis();using var d=axis.Direction();return Math.Abs(d.Z())<=CamVertical;}
             case global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder:{using var cylinder=surface.Cylinder();using var axis=cylinder.Axis();using var d=axis.Direction();return Math.Sqrt(d.X()*d.X()+d.Y()*d.Y())<=CamVertical;}
+            case global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion:{using var d=surface.Direction();return Math.Sqrt(d.X()*d.X()+d.Y()*d.Y())<=CamVertical;}
             default:return false;
         }
     }

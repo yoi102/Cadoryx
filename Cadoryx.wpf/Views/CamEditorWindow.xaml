@@ -133,7 +133,7 @@
    </Border>
    <TextBlock Grid.Row="2" Text="{I18N {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold"/>
    <ListBox x:Name="MessageList" Grid.Row="3" ItemsSource="{Binding Messages}" Margin="0,4,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-    <ListBox.ItemTemplate><DataTemplate DataType="{x:Type sys:String}" xmlns:sys="clr-namespace:System;assembly=System.Runtime"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
+    <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:CamMessage}"><TextBlock Text="{Binding Text}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
    </ListBox>
   </Grid>
   <StackPanel Grid.Row="1" Grid.ColumnSpan="5" Margin="0,8,0,4">

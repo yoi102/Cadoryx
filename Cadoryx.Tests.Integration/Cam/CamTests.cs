@@ -192,6 +192,20 @@ public sealed class CamTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public async Task AnEllipticPocketIsMachinedWithinItsTolerance()
+    {
+        await using var p=await Block();var sketch=CadSketch.Create(p.Body.PartId,"Ellipse",RigidTransform3d.Identity);var id=SketchEntityId.New();
+        sketch=sketch with{Ellipses=[new(id,new(new(0,0),new(22,0),new(0,14),0,Math.Tau))]};
+        await p.Cut(SketchProfileBuilder.Mixed(sketch,[id]),8,30,20,12);
+        var floor=await p.Face(f=>f.FacesUp&&Math.Abs(f.Z-12)<1e-9);var clock=System.Diagnostics.Stopwatch.StartNew();
+        var r=await p.Generate(p.Op(CamOperationKind.Pocket,floor) with{ChordTolerance=.02,StepDown=8});
+        output.WriteLine($"{clock.ElapsedMilliseconds} ms, {r.Check.WallFaces} near pieces, {r.Path.Moves.Length} moves, {string.Join("; ",r.Messages)}");
+        Assert.Contains(r.Messages,m=>m.StartsWith("Approximation",StringComparison.Ordinal));
+        // The tool stays clear of the exact wall by the tolerance, and by less than twice that where a chord cuts the curve.
+        Assert.InRange(r.Check.SmallestExcessMm,.02-1e-6,.04);
+    }
+
+    [Fact]
     public async Task HolesAreDrilledAndCheckedWithTheTip()
     {
         await using var p=await Block();
