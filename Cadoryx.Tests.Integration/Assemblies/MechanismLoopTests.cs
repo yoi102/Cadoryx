@@ -97,7 +97,7 @@ public sealed class MechanismLoopTests
     {
         // A crank about Z and a rocker about X, joined by a rod with a ball at each end.
         var (doc,p)=Parts(3);var pin=new Vector3d(10,0,0);var end=new Vector3d(30,15,20);var axis=(end-pin).Normalized();var direction=axis.Cross(Y).Normalized();
-        var crank=Turn(p[0],Vector3d.Zero,Z);var rocker=new MechanismJoint(Guid.NewGuid(),"Rocker",MechanismJointKind.Revolute,p[2],new(30,0,0),X,-3,3){Passive=true};
+        var crank=Turn(p[0],Vector3d.Zero,Z);var rocker=new MechanismJoint(Guid.NewGuid(),"Rocker",MechanismJointKind.Revolute,p[2],new(30,0,5),X,-3,3){Passive=true};
         var rod=new MechanismJoint(Guid.NewGuid(),"Rod",MechanismJointKind.Ball,p[1],pin,axis,-Math.PI,Math.PI){Base=p[0],Direction=direction,
             More=[new(Guid.NewGuid(),-Math.PI,Math.PI,true),new(Guid.NewGuid(),-Math.PI,Math.PI,true)]};
         var book=new MechanismBook([crank,rod,rocker],[]){Loops=[new(Guid.NewGuid(),"Ball",MechanismLoopKind.Ball,p[1],p[2],end,Z)]};
