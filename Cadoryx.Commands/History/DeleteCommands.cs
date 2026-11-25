@@ -40,6 +40,7 @@ public sealed class DeleteFeatureCommand(FeatureId featureId) : ICadDocumentComm
                 Features=next.Features.Remove(featureId),Bodies=next.Bodies.Remove(feature.OutputBodyId),
                 Definitions=next.Definitions.SetItem(part.Id,part with{Features=part.Features.Remove(featureId),Bodies=part.Bodies.Remove(feature.OutputBodyId)})
             };
+            next=Db.History.FeatureBranch.Prune(next);
             DocumentReferences.ThrowIfReferenced(next,feature.Name,featureId,feature.OutputBodyId);
             return staged.WithSnapshot(next.WithNewState());
         }

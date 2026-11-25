@@ -196,7 +196,7 @@ public partial class ModelTreeToolboxView
             menu=new ContextMenu();var array=new MenuItem{Header=Strings.AssemblyPattern};
             array.Click+=(_,_)=>vm.EditAssemblyRepetition(item);menu.Items.Add(array);
         }
-        else if(item.Target is not null)menu=new ContextMenu();
+        else if(item.Target is not null||item.Branch is not null)menu=new ContextMenu();
         if(menu is not null)AddRenameAndDelete(menu,vm,item);
         // The history group row, or a body in a read-only document, has nothing to offer: open no empty menu.
         if(menu is null||menu.Items.Count==0){row.ContextMenu=null;e.Handled=true;return;}
@@ -234,6 +234,14 @@ public partial class ModelTreeToolboxView
         menu.Items.Add(new Separator());
         var earlier=new MenuItem{Header=Strings.MoveFeatureEarlier};earlier.Click+=async (_,_)=>await vm.MoveFeatureAsync(feature,-1);menu.Items.Add(earlier);
         var later=new MenuItem{Header=Strings.MoveFeatureLater};later.Click+=async (_,_)=>await vm.MoveFeatureAsync(feature,1);menu.Items.Add(later);
+        menu.Items.Add(new Separator());
+        var branch=new MenuItem{Header=Strings.ResourceManager.GetString("NameFeatureBranch",Strings.Culture)};branch.Click+=async (_,_)=>await vm.NameBranchAsync(feature);menu.Items.Add(branch);
+        if(vm.BranchesFor(feature) is {Count:>0} branches)
+        {
+            var replay=new MenuItem{Header=Strings.ResourceManager.GetString("ReplayBranchHere",Strings.Culture)};
+            foreach(var b in branches){var item=new MenuItem{Header=b.Name};item.Click+=async (_,_)=>await vm.ReplayBranchAsync(b.Id,feature);replay.Items.Add(item);}
+            menu.Items.Add(replay);
+        }
         return menu;
     }
     private static TreeViewItem? FindTreeRow(DependencyObject source)

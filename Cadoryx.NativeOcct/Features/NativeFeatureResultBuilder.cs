@@ -76,6 +76,8 @@ internal sealed class NativeFeatureResultBuilder(LocalFeatureOperation operation
             var entry = history[index];
             if (entry.Kind == LocalFeatureHistoryKind.Generated && entry.Shape is not null && entry.Shape.ShapeType() == entry.SourceKind &&
                 images.Contains((entry.Argument, entry.Topology))) history[index] = entry with { Kind = LocalFeatureHistoryKind.Modified };
+            // The algorithm calls an edge deleted whenever it keeps no record of it, although the offset may well have one there.
+            if (entry.Kind == LocalFeatureHistoryKind.Deleted && entry.SourceKind != TopAbs_ShapeEnum.TopAbs_FACE) history[index] = entry with { Kind = LocalFeatureHistoryKind.Unmapped };
         }
     }
 

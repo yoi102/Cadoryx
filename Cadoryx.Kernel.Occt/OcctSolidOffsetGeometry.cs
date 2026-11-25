@@ -22,7 +22,7 @@ public sealed partial class OcctGeometryKernel
             recipe.Distance>0&&after<=before||recipe.Distance<0&&after>=before)
             throw new CadValidationException("Solid offset did not produce nested material in its authored direction.");
         token.ThrowIfCancellationRequested();
-        if(!recipe.Hollow&&input.ShapeType()==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)
+        if(!recipe.Hollow)
         {
             using var map=TopologySnapshot.Create(input);
             var traced=OffsetHistoryModeling.Build(map,recipe.Distance,recipe.SharpCorners,[],[]);

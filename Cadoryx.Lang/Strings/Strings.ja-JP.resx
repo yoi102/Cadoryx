@@ -4134,4 +4134,31 @@
   <data name="GuidedGuideOpenChain" xml:space="preserve">
     <value>ガイドのスケッチは 1 本の開いた曲線列でなければなりません。</value>
   </data>
+  <data name="FeatureBranchName" xml:space="preserve">
+    <value>フィーチャ分岐</value>
+  </data>
+  <data name="ReplayFeatureBranch" xml:space="preserve">
+    <value>分岐を再実行</value>
+  </data>
+  <data name="ReplayBranchBlockedFormat" xml:space="preserve">
+    <value>分岐は移動されませんでした。先に次のフィーチャの参照を選び直してください:&#10;{0}</value>
+  </data>
+  <data name="ReplayBranchDoneFormat" xml:space="preserve">
+    <value>分岐「{0}」を再実行しました。</value>
+  </data>
+  <data name="ReplayBranchReselectFormat" xml:space="preserve">
+    <value>分岐を再実行しました。参照を選び直すフィーチャ: {0}</value>
+  </data>
+  <data name="FeatureBranchKindFormat" xml:space="preserve">
+    <value>{0} の分岐、{1} フィーチャ</value>
+  </data>
+  <data name="FeatureBranchNameFormat" xml:space="preserve">
+    <value>{0} 分岐</value>
+  </data>
+  <data name="NameFeatureBranch" xml:space="preserve">
+    <value>ここから分岐に名前を付ける</value>
+  </data>
+  <data name="ReplayBranchHere" xml:space="preserve">
+    <value>この後に分岐を再実行</value>
+  </data>
 </root>

@@ -28,6 +28,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public ImmutableDictionary<SketchId,CadSketch> Sketches {get;init;}=ImmutableDictionary<SketchId,CadSketch>.Empty;
     public ImmutableDictionary<TopologyReferenceId,TopologyReference> TopologyReferences {get;init;}=ImmutableDictionary<TopologyReferenceId,TopologyReference>.Empty;
     public ImmutableDictionary<HistoryQueryId,HistoryQuery> HistoryQueries {get;init;}=ImmutableDictionary<HistoryQueryId,HistoryQuery>.Empty;
+    public ImmutableDictionary<Guid,FeatureBranch> FeatureBranches {get;init;}=ImmutableDictionary<Guid,FeatureBranch>.Empty;
     public ImmutableDictionary<AssemblyConstraintId,AssemblyConstraint> AssemblyConstraints {get;init;}=
         ImmutableDictionary<AssemblyConstraintId,AssemblyConstraint>.Empty;
     public ImmutableDictionary<DefinitionId,ExternalPartLink> ExternalParts {get;init;}=
@@ -100,6 +101,11 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
             query.Validate(Id);
             if(id!=query.Id)throw new CadValidationException("History query key mismatch.");
         }
+        foreach(var (id,branch) in FeatureBranches)
+        {
+            if(branch is null||id!=branch.Id)throw new CadValidationException("Feature branch key mismatch.");branch.Validate(this);
+        }
+        if(FeatureBranches.Count>1000)throw new CadValidationException("Too many feature branches.");
         if(!Extensions.IsDefault)foreach(var extension in Extensions){CadGuard.Name(extension.Kind);extension.PayloadAssetId.Validate();if(extension.SchemaVersion<1)throw new CadValidationException("Invalid extension version.");}
         if(!RetainedAssets.IsDefault)foreach(var asset in RetainedAssets)asset.Validate();
         if(RetainedAssetFormats is not null)foreach(var (id,format) in RetainedAssetFormats){id.Validate();format.Validate();}

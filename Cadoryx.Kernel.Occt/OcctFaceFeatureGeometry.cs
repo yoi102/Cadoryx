@@ -21,6 +21,13 @@ public sealed partial class OcctGeometryKernel
             throw new CadValidationException($"Face or solid offset authoring requires one exact valid solid without native self-interference. Kind={shape.ShapeType()}; solids={topology.UniqueCounts.SolidCount}; exactValid={validation.IsValid}; selfClear={interference.IsClear}; volume={volume:R}.");
         token.ThrowIfCancellationRequested();
     }
+    /// <summary>The one solid of a shape that holds nothing else; booleans leave it inside a compound. Its faces stay members of the shape.</summary>
+    private static Shape OnlySolid(Shape shape,CancellationToken token)
+    {
+        using(CopyOffsetSolid(shape,token)){}
+        using var solids=new global::OCCT.TopExp_Explorer(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,global::OCCT.TopAbs_ShapeEnum.TopAbs_SHAPE);
+        using var current=solids.Current();return new Shape(current);
+    }
     private static void ConfirmFaceFeatureMap(TopologySnapshot map,IEnumerable<ExactTopologySelection> faces)
     {
         foreach(var face in faces)
@@ -30,15 +37,15 @@ public sealed partial class OcctGeometryKernel
     }
     private GeometryResult EvaluateShell(ShellRecipe recipe,IAssetStore assets,CancellationToken token)
     {
-        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);RequireFaceFeatureSolid(shape,token);
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var solid=OnlySolid(shape,token);
         using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,FaceFeatureRecipes.Faces(recipe));
         var faces=shape.GetFaces();
         try
         {
             var members=faces.ToDictionary(f=>NativeTopologyEditing.FindTopologyIndex(shape,f));
             var closing=recipe.ClosingFaces.Select(f=>members.GetValueOrDefault(f.FullTopologyIndex)??throw new CadValidationException("Closing face is not a native member of its selected source.")).ToArray();
-            using var result=recipe.FaceThicknesses.IsEmpty&&!recipe.SharpCorners?shape.MakeThickSolid(closing,recipe.Outward?recipe.Thickness:-recipe.Thickness):
-                OffsetSolid(shape,recipe.Outward?recipe.Thickness:-recipe.Thickness,recipe.SharpCorners,closing,recipe.FaceThicknesses.Select(t=>
+            using var result=recipe.FaceThicknesses.IsEmpty&&!recipe.SharpCorners?solid.MakeThickSolid(closing,recipe.Outward?recipe.Thickness:-recipe.Thickness):
+                OffsetSolid(solid,recipe.Outward?recipe.Thickness:-recipe.Thickness,recipe.SharpCorners,closing,recipe.FaceThicknesses.Select(t=>
                     (members.GetValueOrDefault(t.Face.FullTopologyIndex)??throw new CadValidationException("A wall face is not a native member of its selected source."),recipe.Outward?t.Thickness:-t.Thickness)),token);
             RequireFaceFeatureSolid(result,token);
             using var common=shape.Common(result);double overlap=AuthoringMeasure(common,MassPropertyKind.Volume),before=AuthoringMeasure(shape,MassPropertyKind.Volume),after=AuthoringMeasure(result,MassPropertyKind.Volume);
@@ -84,7 +91,7 @@ public sealed partial class OcctGeometryKernel
     }
     private GeometryResult EvaluateDraft(DraftRecipe recipe,IAssetStore assets,CancellationToken token)
     {
-        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);RequireFaceFeatureSolid(shape,token);using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,recipe.Programs.Select(p=>p.Face));
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var accepted=CopyOffsetSolid(shape,token);using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,recipe.Programs.Select(p=>p.Face));
         var native=FaceDraftRecipe.Create(map,recipe.Programs.Select(p=>
         {
             var origin=p.NeutralPlane.Translation;var normal=p.NeutralPlane.Rotation.Rotate(Vector3d.UnitZ);var pull=p.PullDirection;
@@ -96,7 +103,7 @@ public sealed partial class OcctGeometryKernel
         try
         {
             if(!result.Diagnostics.AlgorithmDone||!result.Diagnostics.ShapeIsValid)throw new CadValidationException("Draft did not complete: "+result.Diagnostics.Message);
-            RequireFaceFeatureSolid(result.RequireShape(),token);return FinishLocal(recipe.Source,map,result,assets,token);
+            using(CopyOffsetSolid(result.RequireShape(),token)){}return FinishLocal(recipe.Source,map,result,assets,token);
         }
         catch{result?.Dispose();throw;}
     }

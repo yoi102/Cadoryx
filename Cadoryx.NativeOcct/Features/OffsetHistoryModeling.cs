@@ -18,7 +18,13 @@ public static class OffsetHistoryModeling
         foreach (var face in open.Concat(own.Select(o => o.Face))) NativeFeatureHistory.Select(source, face, TopAbs_ShapeEnum.TopAbs_FACE);
         using var graph = new NativeFeatureInputGraph([source.Shape]);
         using var algorithm = new BRepOffset_MakeOffset();
-        algorithm.Initialize(graph.At(0), distance, tolerance, BRepOffset_Mode.BRepOffset_Skin, false, false,
+        // A boolean leaves its one solid in a compound; the offset needs the solid itself, whose members stay those of the source.
+        using var wrapped = new TopExp_Explorer(graph.At(0), TopAbs_ShapeEnum.TopAbs_SOLID, TopAbs_ShapeEnum.TopAbs_SHAPE);
+        Require(wrapped.More(), "An offset needs a solid.");
+        using var solid = wrapped.Current();
+        wrapped.Next();
+        Require(!wrapped.More(), "An offset needs exactly one solid.");
+        algorithm.Initialize(solid, distance, tolerance, BRepOffset_Mode.BRepOffset_Skin, false, false,
             sharpCorners ? GeomAbs_JoinType.GeomAbs_Intersection : GeomAbs_JoinType.GeomAbs_Arc, open.Count > 0, false);
         foreach (var selection in open)
         {

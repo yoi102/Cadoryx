@@ -35,7 +35,7 @@ public sealed record DocumentChangeSet(DocumentId DocumentId,DocumentStateId Bef
     public static DocumentChangeSet Between(DocumentSnapshot a,DocumentSnapshot b,long generation) => new(
         b.Id,a.StateId,b.StateId,generation,b.Bodies.Keys.Except(a.Bodies.Keys).ToImmutableArray(),
         a.Bodies.Keys.Except(b.Bodies.Keys).ToImmutableArray(),
-        b.Bodies.Keys.Intersect(a.Bodies.Keys).Where(id=>a.Bodies[id]!=b.Bodies[id]).ToImmutableArray(),!ReferenceEquals(a.Definitions,b.Definitions),
+        b.Bodies.Keys.Intersect(a.Bodies.Keys).Where(id=>a.Bodies[id]!=b.Bodies[id]).ToImmutableArray(),!ReferenceEquals(a.Definitions,b.Definitions)||!ReferenceEquals(a.FeatureBranches,b.FeatureBranches),
         a.Sketches.Keys.Union(b.Sketches.Keys).Where(id=>a.Sketches.GetValueOrDefault(id)!=b.Sketches.GetValueOrDefault(id)).ToImmutableArray(),
         a.TopologyReferences.Keys.Union(b.TopologyReferences.Keys).Where(id=>a.TopologyReferences.GetValueOrDefault(id)!=b.TopologyReferences.GetValueOrDefault(id)).ToImmutableArray());
 }

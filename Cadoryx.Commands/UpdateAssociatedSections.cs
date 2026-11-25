@@ -14,6 +14,7 @@ public static class UpdateAssociatedSections
     {
         var original=await command.PrepareAsync(context,token).ConfigureAwait(false);
         if(command is CommitPreparedDocumentCommand)return original;
+        var pruned=FeatureBranch.Prune(original.Snapshot);if(!ReferenceEquals(pruned,original.Snapshot))original=original.WithSnapshot(pruned);
         PreparedDocumentEdit? reviewed=null,parameterized=null,mirrored=null;
         try
         {

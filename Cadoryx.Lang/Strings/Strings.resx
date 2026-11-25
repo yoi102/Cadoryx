@@ -4156,4 +4156,31 @@
   <data name="GuidedGuideOpenChain" xml:space="preserve">
     <value>The guide sketch must be one open chain of curves.</value>
   </data>
+  <data name="FeatureBranchName" xml:space="preserve">
+    <value>Feature branch</value>
+  </data>
+  <data name="ReplayFeatureBranch" xml:space="preserve">
+    <value>Replay branch</value>
+  </data>
+  <data name="ReplayBranchBlockedFormat" xml:space="preserve">
+    <value>The branch was not moved; these features need their references picked again first:&#10;{0}</value>
+  </data>
+  <data name="ReplayBranchDoneFormat" xml:space="preserve">
+    <value>Replayed branch “{0}”.</value>
+  </data>
+  <data name="ReplayBranchReselectFormat" xml:space="preserve">
+    <value>The branch was replayed; pick references again for: {0}</value>
+  </data>
+  <data name="FeatureBranchKindFormat" xml:space="preserve">
+    <value>Branch of {0}, {1} features</value>
+  </data>
+  <data name="FeatureBranchNameFormat" xml:space="preserve">
+    <value>{0} branch</value>
+  </data>
+  <data name="NameFeatureBranch" xml:space="preserve">
+    <value>Name a branch from here</value>
+  </data>
+  <data name="ReplayBranchHere" xml:space="preserve">
+    <value>Replay a branch after this</value>
+  </data>
 </root>

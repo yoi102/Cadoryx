@@ -4134,4 +4134,31 @@
   <data name="GuidedGuideOpenChain" xml:space="preserve">
     <value>引导草图必须是一条开放的曲线链。</value>
   </data>
+  <data name="FeatureBranchName" xml:space="preserve">
+    <value>特征分支</value>
+  </data>
+  <data name="ReplayFeatureBranch" xml:space="preserve">
+    <value>重放分支</value>
+  </data>
+  <data name="ReplayBranchBlockedFormat" xml:space="preserve">
+    <value>分支没有移动；先要为这些特征重新选择引用：&#10;{0}</value>
+  </data>
+  <data name="ReplayBranchDoneFormat" xml:space="preserve">
+    <value>已重放分支“{0}”。</value>
+  </data>
+  <data name="ReplayBranchReselectFormat" xml:space="preserve">
+    <value>分支已重放；这些特征需要重新选择引用：{0}</value>
+  </data>
+  <data name="FeatureBranchKindFormat" xml:space="preserve">
+    <value>{0} 的分支，{1} 个特征</value>
+  </data>
+  <data name="FeatureBranchNameFormat" xml:space="preserve">
+    <value>{0} 分支</value>
+  </data>
+  <data name="NameFeatureBranch" xml:space="preserve">
+    <value>从此特征命名分支</value>
+  </data>
+  <data name="ReplayBranchHere" xml:space="preserve">
+    <value>把分支重放到此特征之后</value>
+  </data>
 </root>

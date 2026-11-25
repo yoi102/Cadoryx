@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using AvalonDock.Core;
 using Cadoryx.Db;
+using Cadoryx.Db.History;
 using Cadoryx.Commands;
 using Cadoryx.Editor;
 using Cadoryx.Lang.Strings;
@@ -162,7 +163,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
                 .Where(id=>snapshot.Sketches.ContainsKey(id)&&consumed.Add(id)).ToArray());
             if(!part.Features.IsEmpty)
                 yield return new ModelTreeItemViewModel(Strings.FeatureHistory,Strings.FeatureHistory,path:path,
-                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches));
+                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches).Concat(BranchRows(snapshot,part,path)));
             foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==part.Id&&!consumed.Contains(s.Id)).OrderBy(s=>s.Name))
                 yield return new ModelTreeItemViewModel(sketch.Name,Strings.Sketch,path:path,sketch:sketch.Id);
         }
@@ -229,6 +230,45 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
                 loadChildren:used.Length==0?null:()=>used.Select(id=>new ModelTreeItemViewModel(snapshot.Sketches[id].Name,Strings.Sketch,path:path,sketch:id)));
         }
     }
+    /// <summary>The named branches of a part, below its features.</summary>
+    private static IEnumerable<ModelTreeItemViewModel> BranchRows(DocumentSnapshot snapshot,PartDefinition part,OccurrencePath path)=>
+        snapshot.FeatureBranches.Values.Where(b=>b.Part==part.Id).OrderBy(b=>b.Name,StringComparer.CurrentCultureIgnoreCase).Select(b=>
+            new ModelTreeItemViewModel(b.Name,string.Format(Strings.ResourceManager.GetString("FeatureBranchKindFormat",Strings.Culture)??"Branch of {0}, {1} features",
+                snapshot.Features[b.Upstream].Name,b.Features.Length),path:path,part:part.Id){Branch=b.Id});
+    /// <summary>Marks the feature, with everything built on it, as a branch named after it.</summary>
+    public async Task NameBranchAsync(ModelTreeItemViewModel row)
+    {
+        if(document is not {} doc||row.Feature is not {} id)return;
+        try
+        {
+            var snapshot=doc.Session.Snapshot;var feature=snapshot.Features[id];
+            var name=string.Format(Strings.ResourceManager.GetString("FeatureBranchNameFormat",Strings.Culture)??"{0} branch",feature.Name);
+            var used=snapshot.FeatureBranches.Values.Where(b=>b.Part==feature.PartId).Select(b=>b.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var unique=name;for(int n=2;used.Contains(unique);n++)unique=$"{name} {n}";
+            var branch=FeatureBranch.From(snapshot,id,unique);
+            await doc.Session.ExecuteAsync(new SetFeatureBranchCommand(branch.Id,branch));
+        }
+        catch(Exception ex){doc.Report(ex);}
+    }
+    /// <summary>The branches that could be replayed onto a feature: those of its part that neither contain it nor already start there.</summary>
+    public IReadOnlyList<FeatureBranch> BranchesFor(ModelTreeItemViewModel row)
+    {
+        if(document is not {} doc||row.Feature is not {} id||!doc.Session.Snapshot.Features.TryGetValue(id,out var feature))return [];
+        return [..doc.Session.Snapshot.FeatureBranches.Values.Where(b=>b.Part==feature.PartId&&b.Upstream!=id&&!b.Features.Contains(id)).OrderBy(b=>b.Name)];
+    }
+    /// <summary>Replays a branch onto a feature and says which of its features still need a reference picked again.</summary>
+    public async Task ReplayBranchAsync(Guid branch,ModelTreeItemViewModel target)
+    {
+        if(document is not {} doc||target.Feature is not {} id)return;
+        try
+        {
+            var before=doc.Session.Snapshot;await doc.Session.ExecuteAsync(new ReplayFeatureBranchCommand(branch,id));
+            var after=doc.Session.Snapshot;var frozen=ReplayFeatureBranchCommand.NeedsReselection(before,after,branch);
+            doc.ToolStatus=frozen.IsEmpty?string.Format(Strings.ResourceManager.GetString("ReplayBranchDoneFormat",Strings.Culture)??"Replayed \"{0}\".",after.FeatureBranches[branch].Name):
+                string.Format(Strings.ResourceManager.GetString("ReplayBranchReselectFormat",Strings.Culture)??"Replayed; reselect references of: {0}",string.Join(", ",frozen.Select(f=>after.Features[f].Name)));
+        }
+        catch(Exception ex){doc.Report(ex);}
+    }
     public static bool IsRollbackBar(ModelTreeItemViewModel row)=>row.Kind==RollbackBarKind;
 
     /// <summary>
@@ -291,10 +331,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     // Rename and delete from the tree. Rows are bodies, instances, features and sketches; the "feature history"
     // group row has a path but is none of these. Features and bodies cannot be deleted: there is no command for it.
     public static bool IsInstanceRow(ModelTreeItemViewModel row)=>
-        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&row.Kind!=Strings.FeatureHistory&&row.Kind!=RollbackBarKind;
+        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&row.Kind!=Strings.FeatureHistory&&row.Kind!=RollbackBarKind&&row.Branch is null;
     private bool CanChange=>document is {IsReadOnly:false,IsClosingRequested:false};
     public bool CanRename(ModelTreeItemViewModel row)=>CanChange&&CurrentName(row) is not null;
-    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||IsInstanceRow(row));
+    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||row.Branch is not null||IsInstanceRow(row));
     private string? CurrentName(ModelTreeItemViewModel row)
     {
         if(document is null)return null;
@@ -304,6 +344,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             if(row.Target is {} target)return snapshot.Bodies.TryGetValue(target.BodyId,out var body)?body.Name:null;
             if(row.Feature is {} feature)return snapshot.Features.TryGetValue(feature,out var f)?f.Name:null;
             if(row.Sketch is {} sketch)return snapshot.Sketches.TryGetValue(sketch,out var s)?s.Name:null;
+            if(row.Branch is {} branch)return snapshot.FeatureBranches.TryGetValue(branch,out var named)?named.Name:null;
             return IsInstanceRow(row)?OccurrencePlacement.Resolve(snapshot,row.Path!).Slot.Name:null;
         }
         catch(CadValidationException){return null;}
@@ -328,6 +369,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             {Target:{} target}=>DocumentEdits.RenameBody(target.BodyId,name),
             {Feature:{} feature}=>DocumentEdits.RenameFeature(feature,name),
             {Sketch:{} sketch}=>DocumentEdits.RenameSketch(sketch,name),
+            {Branch:{} branch}=>new SetFeatureBranchCommand(branch,doc.Session.Snapshot.FeatureBranches[branch] with{Name=name}),
             _=>AssemblyOccurrenceCommands.RenameOccurrence(row.Path!,name)
         };
         try{await doc.Session.ExecuteAsync(command);}
@@ -342,6 +384,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             {Target:{} target}=>new DeleteBodyCommand(target.BodyId),
             {Feature:{} feature}=>new DeleteFeatureCommand(feature),
             {Sketch:{} sketch}=>new RemoveSketchCommand(sketch),
+            {Branch:{} branch}=>new SetFeatureBranchCommand(branch,null),
             _=>AssemblyOccurrenceCommands.Remove(row.Path!)
         };
         try
@@ -454,6 +497,8 @@ public partial class ModelTreeItemViewModel(string name,string kind,SelectionTar
     public bool IsSuppressed {get;}=isSuppressed;
     public bool IsAfterCursor {get;}=isAfterCursor;
     public SketchId? Sketch {get;}=sketch;
+    /// <summary>A named feature branch row.</summary>
+    public Guid? Branch {get;init;}
     public OccurrencePath? Path {get;}=path??target?.Path;
     public bool CanCheck=>Target is not null;
     public ObservableCollection<ModelTreeItemViewModel> Children {get;}=loadChildren is null?[]:[new("","")];

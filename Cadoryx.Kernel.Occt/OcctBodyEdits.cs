@@ -78,8 +78,8 @@ public sealed partial class OcctGeometryKernel
     private static GeometryResult? EvaluateThinWall(ThinWallRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
-        if(shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return null;
         using var accepted=Create(recipe,assets,token);using var map=TopologySnapshot.Create(shape);
+        if(map.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)return null;
         var traced=OffsetHistoryModeling.Build(map,-recipe.Thickness,false,OcctWallEdits.Caps(map,recipe.Plane,true),[]);
         return SameOffsetResult(traced,accepted,token)?FinishTraced(recipe.Source,map,traced,assets,token):null;
     }
