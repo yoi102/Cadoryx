@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$Installer,
-    [string]$Output
+    [string]$Output,
+    # A folder with a software opengl32.dll, for machines without a graphics driver; it is put beside the program after its files were checked.
+    [string]$SoftwareOpenGl
 )
 $ErrorActionPreference='Stop'
 $cadMsi=(Resolve-Path -LiteralPath $Installer).Path
@@ -53,6 +55,7 @@ try{
         $hash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
         if($hash -ne $file.sha256){throw "Installed file differs: $($file.path)"}
     }
+    if($SoftwareOpenGl){Get-ChildItem -LiteralPath $SoftwareOpenGl -Filter *.dll | Copy-Item -Destination $cadInstall}
     $cadSmoke=Join-Path $cadOutput 'smoke'
     $exe=Join-Path $cadInstall 'Cadoryx.wpf.exe'
     $start=[Diagnostics.ProcessStartInfo]::new($exe)
@@ -87,6 +90,7 @@ try{
 }
 finally{
     if($cadInstalled){
+        if($SoftwareOpenGl){Get-ChildItem -LiteralPath $SoftwareOpenGl -Filter *.dll | ForEach-Object{Remove-Item -LiteralPath (Join-Path $cadInstall $_.Name) -ErrorAction SilentlyContinue}}
         RunMsi @('/x',('"'+$cadMsi+'"')) (Join-Path $cadOutput 'uninstall.log')
         if(Test-Path -LiteralPath (Join-Path $cadInstall 'Cadoryx.wpf.exe')){
             throw 'Uninstall left the executable behind.'

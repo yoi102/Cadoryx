@@ -4,6 +4,7 @@ param(
     [string]$Version,
     [string]$Output,
     [string]$SigningThumbprint,
+    [string]$SigningPfx,
     [string]$TimestampUrl
 )
 $ErrorActionPreference='Stop'
@@ -16,32 +17,15 @@ if($Output){$cadOutput=[IO.Path]::GetFullPath($Output)}else{
     if(!$cadArtifacts -or !($cadArtifacts.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'The artifacts junction is not set up; pass -Output.'}
     $cadOutput=Join-Path $cadArtifacts.FullName ('installer-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 }
-if($TimestampUrl -and !$SigningThumbprint){throw 'A timestamp needs a signature; pass -SigningThumbprint.'}
-if($TimestampUrl -and $TimestampUrl -notmatch '^https?://'){throw 'The timestamp service must be an http or https address.'}
+if($TimestampUrl -and !$SigningThumbprint -and !$SigningPfx){throw 'A timestamp needs a signature; pass -SigningThumbprint or -SigningPfx.'}
 function Relative([string]$base,[string]$path){
     $prefix=$base.TrimEnd('\','/')+'\'
     if(!$path.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){throw "Not below ${base}: $path"}
     return $path.Substring($prefix.Length)
 }
-$cadSigner=$null;$cadSignTool=$null
-if($SigningThumbprint){
-    $cadSigner=Get-Item -LiteralPath ("Cert:\CurrentUser\My\"+$SigningThumbprint) -ErrorAction Stop
-    if(!$cadSigner.HasPrivateKey -or !@($cadSigner.EnhancedKeyUsageList | Where-Object ObjectId -eq '1.3.6.1.5.5.7.3.3').Count){
-        throw 'The selected certificate needs a private key and code-signing usage.'
-    }
-    $cadSignTool=Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Filter signtool.exe -Recurse |
-        Where-Object { $_.FullName -match '\\x64\\signtool.exe$' } | Sort-Object FullName -Descending | Select-Object -First 1
-    if(!$cadSignTool){throw 'Windows SDK x64 signtool.exe is unavailable.'}
-}
-function SignFile([string]$path){
-    $arguments=@('sign','/sha1',$cadSigner.Thumbprint,'/s','My','/fd','SHA256')
-    if($TimestampUrl){$arguments+=@('/tr',$TimestampUrl,'/td','SHA256')}
-    & $cadSignTool.FullName @arguments $path
-    if($LASTEXITCODE -ne 0){throw "Signing failed: $path"}
-    $signature=Get-AuthenticodeSignature -LiteralPath $path
-    if($signature.SignerCertificate.Thumbprint -ne $cadSigner.Thumbprint){throw "The signer does not match the requested certificate: $path"}
-    if($TimestampUrl -and !$signature.TimeStamperCertificate){throw "The signature carries no timestamp: $path"}
-}
+. (Join-Path $PSScriptRoot 'signing.ps1')
+$cadSigner=if($SigningThumbprint -or $SigningPfx){Get-CadoryxSigner -Thumbprint $SigningThumbprint -Pfx $SigningPfx -TimestampUrl $TimestampUrl}else{$null}
+function SignFile([string]$path){Set-CadoryxSignature $cadSigner $path}
 if(Test-Path -LiteralPath $cadOutput){throw 'Choose a new output directory to preserve prior evidence.'}
 if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'MSI version must have three numeric parts.'}
 New-Item -ItemType Directory -Path $cadOutput -Force | Out-Null
