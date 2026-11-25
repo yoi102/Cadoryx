@@ -46,7 +46,7 @@ public sealed class MainWindowAttachmentFailureTests
     public async Task ExtendedModelingCommandsRefreshWhenADocumentOpens()
     {
         await using var f=new Fixture();
-        System.Windows.Input.ICommand[] commands=[f.Main.SurfaceEditCommand,f.Main.SheetMetalCommand,f.Main.WeldmentCommand,f.Main.ConfigurationsCommand,f.Main.MechanismCommand,f.Main.StandardPartsCommand];
+        System.Windows.Input.ICommand[] commands=[f.Main.SurfaceEditCommand,f.Main.SheetMetalCommand,f.Main.WeldmentCommand,f.Main.ConfigurationsCommand,f.Main.MechanismCommand,f.Main.StaticStudyCommand,f.Main.StandardPartsCommand];
         var raised=new HashSet<object>();
         foreach(var command in commands)command.CanExecuteChanged+=(sender,_)=>raised.Add(sender!);
         await New(f.Main);

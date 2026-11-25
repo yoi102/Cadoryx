@@ -59,7 +59,7 @@ public sealed class AnalysisMeshDraft
     private readonly int[] placed;
     public IReadOnlyList<AnalysisPlacement> Placements {get;}
 
-    private AnalysisMeshDraft(AnalysisSurface surface,LinearMesh mesh,SurfaceTree tree,double size)
+    private AnalysisMeshDraft(AnalysisSurface surface,LinearMesh mesh,FaceTrees faceTrees,double size)
     {
         this.surface=surface;this.mesh=mesh;this.size=size;int n=mesh.Points.Count;
         foreach(var t in mesh.Tets)
@@ -98,7 +98,7 @@ public sealed class AnalysisMeshDraft
             foreach(var (p,q) in new[]{(a,b),(b,c),(c,a)})
             {
                 int slot=n+middles[Key(p,q)];if(placed[slot]>=0)continue;
-                var hit=tree.Closest((mesh.Points[p]+mesh.Points[q])/2,k=>surface.TriangleFaces[k]==face);
+                var hit=faceTrees.Closest(face,(mesh.Points[p]+mesh.Points[q])/2);
                 int k6=6*hit.Triangle;var uv=surface.TriangleParameters;double w=1-hit.B-hit.C;
                 Place(slot,new(-1,face,w*uv[k6]+hit.B*uv[k6+2]+hit.C*uv[k6+4],w*uv[k6+1]+hit.B*uv[k6+3]+hit.C*uv[k6+5],hit.Point,scale[slot]));
             }
@@ -110,10 +110,12 @@ public sealed class AnalysisMeshDraft
     public static AnalysisMeshDraft Create(AnalysisSurface surface,AnalysisMeshOptions options,IProgress<double>? progress=null,CancellationToken token=default)
     {
         surface.Validate();options.Validate();
-        var tree=new SurfaceTree(surface.Triangles);
+        var tree=new SurfaceTree(surface.Triangles);var faceTrees=new FaceTrees(surface);
         // Roughly six elements per cube of the wanted size; far too many are refused before any work.
         if(surface.VolumeMm3/Math.Pow(options.SizeMm,3)>options.MaximumElements)
             throw new CadValidationException($"The mesh needs more than {options.MaximumElements} elements: choose a larger mesh size.");
+        // Elements larger than a good part of the body itself cannot follow it.
+        options=options with{SizeMm=Math.Min(options.SizeMm,.4*tree.Diagonal)};
         LinearMesh? best=null;double quality=-1,used=options.SizeMm;MeshShapeException? failure=null;
         int attempt=0;
         // The same few starts in the same order every time; a smaller size is the last resort for a body the wanted size cannot follow.
@@ -124,8 +126,8 @@ public sealed class AnalysisMeshDraft
             try
             {
                 var step=options with{SizeMm=options.SizeMm*factor};
-                var mesh=new TetMesher(surface,tree,step,seed,p=>progress?.Report(Math.Min(1,offset+p*.12)),token).Build();
-                new MeshOptimizer(mesh,surface,token).Run();
+                var mesh=new TetMesher(surface,tree,faceTrees,step,seed,p=>progress?.Report(Math.Min(1,offset+p*.12)),token).Build();
+                new MeshOptimizer(mesh,surface,faceTrees,token).Run();
                 CheckShape(surface,mesh);
                 double q=mesh.Tets.Min(t=>MeshOptimizer.Quality(mesh.Points[t[0]],mesh.Points[t[1]],mesh.Points[t[2]],mesh.Points[t[3]]));
                 if(q>quality){best=mesh;quality=q;used=step.SizeMm;}
@@ -138,7 +140,12 @@ public sealed class AnalysisMeshDraft
         if(quality<=0)throw new CadValidationException("The mesh contains an element without volume: choose another mesh size.");
         if(best.Tets.Count>options.MaximumElements)throw new CadValidationException($"The mesh needs {best.Tets.Count} elements, more than the limit of {options.MaximumElements}: choose a larger mesh size.");
         progress?.Report(.95);
-        return new(surface,best,tree,used);
+        return new(surface,best,faceTrees,used);
+    }
+    private static bool IsStraight(AnalysisEdge e)
+    {
+        var a=e.Points[0];var d=e.Points[^1]-a;double l=d.Length;
+        return l>0&&e.Points.All(p=>(p-a).Cross(d).Length<=1e-9*l*l);
     }
     /// <summary>The boundary triangles must close, cover every face and nothing else, and hold one piece of material.</summary>
     private static void CheckShape(AnalysisSurface surface,LinearMesh mesh)
@@ -153,10 +160,11 @@ public sealed class AnalysisMeshDraft
             if(count!=2){var p=mesh.Points[key.Item1];throw new MeshShapeException(FormattableString.Invariant($"The mesh surface is not closed near ({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###}) mm: choose a smaller mesh size."));}
         for(int f=0;f<areas.Length;f++)
         {
-            double error=Math.Abs(areas[f]/surface.FaceAreas[f]-1);
-            // Straight triangles on a curved face are smaller than the face; the quadratic ones are measured again later.
-            if(!(error<=(surface.Planar[f]?.12:.25)))
-                throw new MeshShapeException($"The mesh does not cover face {surface.FaceIndices[f]} of the body (area off by {error:P1}): choose a smaller mesh size.");
+            double error=areas[f]/surface.FaceAreas[f]-1;
+            // A polygon must come out exactly; straight triangles only roughly follow anything else, the quadratic ones are measured later.
+            bool polygon=surface.Planar[f]&&surface.Edges.All(e=>!e.Faces.Contains(f)||IsStraight(e));
+            if(!(Math.Abs(error)<=(polygon?1e-7:.25)))
+                throw new MeshShapeException($"The mesh does not cover face {surface.FaceIndices[f]} of the body (area off by {error:P2}): choose a smaller mesh size.");
         }
         // One connected body.
         var parent=new int[mesh.Points.Count];for(int i=0;i<parent.Length;i++)parent[i]=i;
@@ -181,22 +189,23 @@ public sealed class AnalysisMeshDraft
             var t=mesh.Tets[e];for(int i=0;i<4;i++)connect[10*e+i]=t[i];
             for(int i=0;i<6;i++)connect[10*e+4+i]=n+middles[Key(t[Middles[i].A],t[Middles[i].B])];
         }
-        // A curved side that folds an element, or a middle point far from its edge, goes back to a straight side.
-        int straightened=0;
+        // Curved sides that fold an element are brought back towards straight ones, in halves and then entirely.
+        var eased=new Dictionary<int,int>();
         for(bool again=true;again;)
         {
             again=false;
             for(int e=0;e<elements;e++)
             {
-                var span=connect.AsSpan(10*e,10);if(QuadraticTetrahedron.SmallestScaledJacobian(nodes,span)>=.2)continue;
+                var span=connect.AsSpan(10*e,10);if(QuadraticTetrahedron.SmallestScaledJacobian(nodes,span)>=.15)continue;
                 for(int i=0;i<6;i++)
                 {
-                    var middle=(nodes[span[Middles[i].A]]+nodes[span[Middles[i].B]])/2;
-                    if((nodes[span[4+i]]-middle).Length<=1e-12*size)continue;
-                    nodes[span[4+i]]=middle;straightened++;again=true;
+                    int node=span[4+i];var middle=(nodes[span[Middles[i].A]]+nodes[span[Middles[i].B]])/2;var bow=nodes[node]-middle;
+                    if(bow.Length<=1e-12*size)continue;
+                    int steps=eased[node]=eased.GetValueOrDefault(node)+1;nodes[node]=steps>3?middle:middle+bow/2;again=true;
                 }
             }
         }
+        int straightened=eased.Count;
         var triangles=new int[6*mesh.Boundary.Count];var faces=new int[mesh.Boundary.Count];var areas=new double[surface.FaceCount];
         for(int k=0;k<mesh.Boundary.Count;k++)
         {

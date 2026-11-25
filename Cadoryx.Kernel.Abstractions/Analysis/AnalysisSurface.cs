@@ -46,6 +46,30 @@ public sealed class AnalysisSurface
     }
 }
 
+/// <summary>One tree per face, made when it is first needed.</summary>
+internal sealed class FaceTrees(AnalysisSurface surface)
+{
+    private readonly SurfaceTree?[] trees=new SurfaceTree?[surface.FaceCount];
+    private int[][]? lists;
+    public IReadOnlyList<int> Triangles(int face)
+    {
+        if(lists is null)
+        {
+            var build=new List<int>[surface.FaceCount];for(int f=0;f<build.Length;f++)build[f]=[];
+            for(int t=0;t<surface.TriangleFaces.Length;t++)build[surface.TriangleFaces[t]].Add(t);
+            lists=[..build.Select(b=>b.ToArray())];
+        }
+        return lists[face];
+    }
+    /// <summary>The closest point of a face, with the triangle of the whole surface it lies on.</summary>
+    public (double Distance,Vector3d Point,int Triangle,double B,double C) Closest(int face,Vector3d p,double limit=double.MaxValue)
+    {
+        var list=Triangles(face);
+        var own=trees[face]??=new([..list.SelectMany(t=>new[]{surface.Triangles[3*t],surface.Triangles[3*t+1],surface.Triangles[3*t+2]})]);
+        var hit=own.Closest(p,limit);return hit with{Triangle=hit.Triangle<0?-1:list[hit.Triangle]};
+    }
+}
+
 /// <summary>Bounding box tree over the triangles of an <see cref="AnalysisSurface"/>.</summary>
 internal sealed class SurfaceTree
 {
@@ -158,8 +182,8 @@ internal sealed class SurfaceTree
             t0=Math.Max(t0,x);t1=Math.Min(t1,y);return t0<=t1;
         }
     }
-    /// <summary>The closest point of the surface, or of the triangles the filter accepts.</summary>
-    public (double Distance,Vector3d Point,int Triangle,double B,double C) Closest(Vector3d p,Func<int,bool>? filter=null,double limit=double.MaxValue)
+    /// <summary>The closest point of the surface; no triangle when it is not nearer than the limit.</summary>
+    public (double Distance,Vector3d Point,int Triangle,double B,double C) Closest(Vector3d p,double limit=double.MaxValue)
     {
         double best=limit==double.MaxValue?limit:limit*limit;int triangle=-1;Vector3d point=p;double bb=0,bc=0;
         Span<int> stack=stackalloc int[64];int top=0;stack[top++]=0;
@@ -170,7 +194,7 @@ internal sealed class SurfaceTree
             {
                 for(int i=start[node];i<start[node]+count[node];i++)
                 {
-                    int t=order[i];if(filter is not null&&!filter(t))continue;
+                    int t=order[i];
                     var q=OnTriangle(p,points[3*t],points[3*t+1],points[3*t+2],out double b,out double c);double d=(q-p).Dot(q-p);
                     if(d<best||d==best&&t<triangle){best=d;triangle=t;point=q;bb=b;bc=c;}
                 }

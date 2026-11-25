@@ -47,6 +47,7 @@ internal sealed class TetMesher
 {
     private readonly AnalysisSurface surface;
     private readonly SurfaceTree tree;
+    private readonly FaceTrees faceTrees;
     private readonly double size,minimum;
     private readonly int limit;
     private readonly ulong seed;
@@ -66,14 +67,18 @@ internal sealed class TetMesher
     private readonly double longest;
     /// <summary>Edges whose faces meet at a narrow angle: points of the faces do not divide them, or they would divide each other for ever.</summary>
     private readonly bool[] narrow;
+    /// <summary>The narrow edges of every face.</summary>
+    private readonly List<int>[] narrowOf;
 
-    public TetMesher(AnalysisSurface surface,SurfaceTree tree,AnalysisMeshOptions options,ulong seed,Action<double>? progress,CancellationToken token)
+    public TetMesher(AnalysisSurface surface,SurfaceTree tree,FaceTrees faceTrees,AnalysisMeshOptions options,ulong seed,Action<double>? progress,CancellationToken token)
     {
-        this.surface=surface;this.tree=tree;size=options.SizeMm;limit=options.MaximumElements;this.seed=seed;this.token=token;this.progress=progress;
-        minimum=Math.Max(size*.004,tree.Diagonal*1e-6);longest=1.05*size;bucketSize=longest;
+        this.surface=surface;this.tree=tree;this.faceTrees=faceTrees;size=options.SizeMm;limit=options.MaximumElements;this.seed=seed;this.token=token;this.progress=progress;
+        minimum=Math.Max(size*.002,tree.Diagonal*1e-6);longest=1.05*size;bucketSize=longest;
         volume=new(tree.Min,tree.Max,size*1e-6,seed);
         for(int i=0;i<DelaunayVolume.Super;i++)sites.Add(new(){Faces=[],Edge=-1,Corner=-1});
-        narrow=[..surface.Edges.Select(IsNarrow)];
+        narrow=[..surface.Edges.Select(IsNarrow)];narrowOf=new List<int>[surface.FaceCount];
+        for(int f=0;f<narrowOf.Length;f++)narrowOf[f]=[];
+        for(int e=0;e<narrow.Length;e++)if(narrow[e])foreach(int f in surface.Edges[e].Faces.Distinct())narrowOf[f].Add(e);
         faceSets=Enumerable.Range(0,surface.FaceCount).Select(f=>new[]{f}).ToArray();cornerRadius=new double[surface.Corners.Length];
     }
 
@@ -94,6 +99,45 @@ internal sealed class TetMesher
 
     // ---- edges
 
+    /// <summary>The direction in which a face leaves one of its edges.</summary>
+    private Vector3d Into(int face,Vector3d m,Vector3d t)
+    {
+        var hit=faceTrees.Closest(face,m);
+        var c=(surface.Triangles[3*hit.Triangle]+surface.Triangles[3*hit.Triangle+1]+surface.Triangles[3*hit.Triangle+2])/3-m;c-=t*t.Dot(c);
+        return c.Length>0?c/c.Length:c;
+    }
+    /// <summary>
+    /// A point near a narrow edge gets a twin on the other face, at the same distance from the edge: a sphere around a point of one face
+    /// that is empty of its own points is then empty of the twins as well, so the two faces do not disturb each other.
+    /// </summary>
+    private void AddTwins(Vector3d p,int face,int depth)
+    {
+        foreach(int e in narrowOf[face])
+        {
+            var points=surface.Edges[e].Points;double best=double.MaxValue;var q=p;var t=Vector3d.Zero;
+            for(int i=1;i<points.Length;i++)
+            {
+                var a=points[i-1];var d=points[i]-a;double l2=d.Dot(d);if(l2<=0)continue;
+                var c=a+d*Math.Clamp((p-a).Dot(d)/l2,0,1);double x=(p-c).Dot(p-c);
+                if(x<best){best=x;q=c;t=d/Math.Sqrt(l2);}
+            }
+            double distance=Math.Sqrt(best);if(distance>3*size||distance<=minimum)continue;
+            var own=Into(face,q,t);
+            foreach(int other in surface.Edges[e].Faces)
+            {
+                if(other==face)continue;
+                var u=Into(other,q,t);if(u.Length==0||distance*(own-u).Length>1.3*size)continue;
+                var hit=faceTrees.Closest(other,q+u*distance,.5*distance);if(hit.Triangle<0||Encroached(hit.Point) is not null)continue;
+                // A twin belongs to the same step, so it may be nearer to older points than a point of its own would be.
+                if(Add(hit.Point,FaceSite(hit.Triangle,hit.B,hit.C),.2*distance)>=0&&depth>0)AddTwins(hit.Point,other,depth-1);
+            }
+        }
+    }
+    private bool AddOnFace(Vector3d p,int triangle,double b,double c,double clearance)
+    {
+        if(Add(p,FaceSite(triangle,b,c),clearance)<0)return false;
+        AddTwins(p,surface.TriangleFaces[triangle],1);return true;
+    }
     private bool IsNarrow(AnalysisEdge edge)
     {
         if(edge.Faces.Length<2)return false;
@@ -103,12 +147,7 @@ internal sealed class TetMesher
             if(i<0||i>=last)continue;
             var a=edge.Points[i];var t=edge.Points[i+1]-a;var m=a+t/2;if(t.Length<=0)continue;
             t/=t.Length;var into=new List<Vector3d>();
-            foreach(int face in edge.Faces)
-            {
-                var hit=tree.Closest(m,k=>surface.TriangleFaces[k]==face);
-                var c=(surface.Triangles[3*hit.Triangle]+surface.Triangles[3*hit.Triangle+1]+surface.Triangles[3*hit.Triangle+2])/3-m;c-=t*t.Dot(c);
-                if(c.Length>0)into.Add(c/c.Length);
-            }
+            foreach(int face in edge.Faces){var c=Into(face,m,t);if(c.Length>0)into.Add(c);}
             for(int j=1;j<into.Count;j++)if(into[0].Dot(into[j])>.25)return true;
         }
         return false;
@@ -272,18 +311,15 @@ internal sealed class TetMesher
     {
         checkSegments=true;
         // A few scattered points per face start the refinement; faces that already have corners need fewer.
-        var byFace=new List<int>[surface.FaceCount];
-        for(int f=0;f<byFace.Length;f++)byFace[f]=[];
-        for(int t=0;t<surface.TriangleFaces.Length;t++)byFace[surface.TriangleFaces[t]].Add(t);
-        for(int f=0;f<byFace.Length;f++)
+        for(int f=0;f<surface.FaceCount;f++)
         {
-            var list=byFace[f];if(list.Count==0)throw new CadValidationException("A face of the body has no triangulation.");
+            var list=faceTrees.Triangles(f);if(list.Count==0)throw new CadValidationException("A face of the body has no triangulation.");
             int wanted=Math.Min(12,list.Count);
             for(int k=0;k<wanted;k++)
             {
                 int t=list[(int)((k+.5)*list.Count/wanted)];var p=(surface.Triangles[3*t]+surface.Triangles[3*t+1]+surface.Triangles[3*t+2])/3;
                 if(Encroached(p) is not null)continue;
-                Add(p,FaceSite(t,1/3.0,1/3.0),.7*size);
+                AddOnFace(p,t,1/3.0,1/3.0,.7*size);
             }
         }
     }
@@ -344,11 +380,12 @@ internal sealed class TetMesher
         var a=volume.Points[ia];var b=volume.Points[ib];var c=volume.Points[ic];
         double shortest=Math.Min((a-b).Dot(a-b),Math.Min((b-c).Dot(b-c),(a-c).Dot(a-c)));
         if(r2>1.6*1.6*shortest)return true;
-        if(!Circle(a,b,c,out var centre,out _,out double flat))return true;
+        if(!Circle(a,b,c,out var centre,out _,out _))return true;
         // The tip of a cone is never smooth; it is not divided for ever.
         if((IsTip(ia)||IsTip(ib)||IsTip(ic))&&r2<.09*size*size)return false;
         var p=Ball(t,facet);var away=p-centre;
-        return away.Dot(away)>.16*.16*flat;
+        // A bulge of a tenth of the shortest side is a turn of about 40 degrees across it.
+        return away.Dot(away)>.01*shortest;
     }
     private bool IsTip(int v)=>sites[v].Corner>=0&&cornerRadius[sites[v].Corner]==0;
     private Vector3d Ball(int t,int facet){int s=6*(4*t+facet);return new(ball[s],ball[s+1],ball[s+2]);}
@@ -365,12 +402,31 @@ internal sealed class TetMesher
             if(!volume.Alive(item.Tet)||volume.Stamp[item.Tet]!=item.Stamp||!IsBad(item.Tet,item.Facet))continue;
             int slot=6*(4*item.Tet+item.Facet);var p=Ball(item.Tet,item.Facet);int triangle=ballTriangle[4*item.Tet+item.Facet];double radius=Math.Sqrt(ball[slot+3]);
             fresh.Clear();
-            if(Encroached(p) is {} list){if(!list.Any(s=>narrow[segments[s].Edge]))foreach(var s in list)Split(s);}
+            if(Encroached(p) is {} list)
+            {
+                if(list.Any(s=>narrow[segments[s].Edge]))Retreat(p,triangle,list);
+                else foreach(var s in list)Split(s);
+            }
             // Points very near the existing ones cannot improve anything.
-            else Add(p,FaceSite(triangle,ball[slot+4],ball[slot+5]),Math.Min(.3*radius,.2*size));
+            else AddOnFace(p,triangle,ball[slot+4],ball[slot+5],Math.Min(.3*radius,.2*size));
             foreach(int t in fresh)Push(t);
         }
     }
+    /// <summary>A point wanted too near a narrow edge is put on the same face at the distance that the edge allows.</summary>
+    private void Retreat(Vector3d p,int triangle,List<(int A,int B)> list)
+    {
+        double length=0;var q=p;
+        foreach(var (a,b) in list)
+        {
+            if(!narrow[segments[(a,b)].Edge])continue;
+            var pa=volume.Points[a];var d=volume.Points[b]-pa;double l=d.Length;
+            if(l>length){length=l;q=pa+d*Math.Clamp((p-pa).Dot(d)/(l*l),.25,.75);}
+        }
+        var away=p-q;if(length==0||away.Length<1e-3*length)return;
+        int face=surface.TriangleFaces[triangle];var hit=faceTrees.Closest(face,q+away*(.6*length/away.Length),.3*length);
+        if(hit.Triangle>=0&&Encroached(hit.Point) is null)AddOnFace(hit.Point,hit.Triangle,hit.B,hit.C,.3*length);
+    }
+
     // ---- inside
 
     /// <summary>Whether the prepared point would destroy a facet that lies on the surface.</summary>
@@ -406,7 +462,7 @@ internal sealed class TetMesher
                     for(int h=0;h<2;h++)
                     {
                         var p=low+new Vector3d(i+.5*h,j+.5*h,k+.5*h)*a;
-                        if(!tree.Contains(p)||tree.Closest(p,null,.5*size).Triangle>=0)continue;
+                        if(!tree.Contains(p)||tree.Closest(p,.5*size).Triangle>=0)continue;
                         AddInside(p,.6*size);
                     }
         }
@@ -415,8 +471,12 @@ internal sealed class TetMesher
     {
         if(volume.IsSuper(t))return false;
         for(int i=0;i<4;i++)if(sites[volume.V[4*t+i]].IsInterior)return true;
-        var c=(volume.Points[volume.V[4*t]]+volume.Points[volume.V[4*t+1]]+volume.Points[volume.V[4*t+2]]+volume.Points[volume.V[4*t+3]])/4;
-        return tree.Contains(c);
+        int v0=volume.V[4*t],v1=volume.V[4*t+1],v2=volume.V[4*t+2],v3=volume.V[4*t+3];
+        // A thin element on one curved face belongs to the side its sphere is centred on; its own centre is too close to the face to tell.
+        foreach(int f in sites[v0].Faces)
+            if(!surface.Planar[f]&&sites[v1].On(f)&&sites[v2].On(f)&&sites[v3].On(f)&&Sphere(volume.Decided(v0),volume.Decided(v1),volume.Decided(v2),volume.Decided(v3),out var centre,out _))
+                return tree.Contains(centre);
+        return tree.Contains((volume.Points[v0]+volume.Points[v1]+volume.Points[v2]+volume.Points[v3])/4);
     }
     internal static bool Sphere(Vector3d a,Vector3d b,Vector3d c,Vector3d d,out Vector3d centre,out double r2)
     {
@@ -447,16 +507,44 @@ internal sealed class TetMesher
 
     // ---- result
 
+    /// <summary>
+    /// Thin elements along a rounded edge may lie on either side of the boundary. They go to the side that leaves fewer boundary
+    /// triangles with corners on different faces.
+    /// </summary>
+    private void Relabel(bool[] label)
+    {
+        bool changed=true;
+        for(int pass=0;pass<20&&changed;pass++)
+        {
+            changed=false;Step();
+            for(int t=0;t<volume.Count;t++)
+            {
+                if(!volume.Alive(t)||volume.IsSuper(t))continue;
+                bool surfaceOnly=true;for(int i=0;i<4&&surfaceOnly;i++)surfaceOnly=!sites[volume.V[4*t+i]].IsInterior;
+                if(!surfaceOnly)continue;
+                int now=0,then=0;
+                for(int i=0;i<4;i++)
+                {
+                    int n=volume.N[4*t+i];bool other=n>=0&&label[n];var f=DelaunayVolume.Facet[i];
+                    if(Common(sites[volume.V[4*t+f[0]]].Faces,sites[volume.V[4*t+f[1]]].Faces,sites[volume.V[4*t+f[2]]].Faces)>=0)continue;
+                    if(other!=label[t])now++;else then++;
+                }
+                if(then<now){label[t]=!label[t];changed=true;}
+            }
+        }
+    }
     private LinearMesh Extract()
     {
         var map=new int[volume.Points.Count];Array.Fill(map,-1);var points=new List<Vector3d>();var kept=new List<MeshSite>();var tets=new List<int[]>();
-        var inside=new List<int>();
+        var inside=new List<int>();var label=new bool[volume.Count];
         for(int t=0;t<volume.Count;t++)
         {
             if((t&1023)==0)Step();
-            if(volume.Alive(t)&&IsInside(t))inside.Add(t);
+            if(volume.Alive(t))label[t]=IsInside(t);
         }
-        if(inside.Count==0)throw new CadValidationException("No elements were found inside the body.");
+        Relabel(label);
+        for(int t=0;t<volume.Count;t++)if(label[t])inside.Add(t);
+        if(inside.Count==0)throw new MeshShapeException("No elements were found inside the body: choose a smaller mesh size.");
         foreach(int t in inside)
         {
             var tet=new int[4];

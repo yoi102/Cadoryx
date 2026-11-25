@@ -4185,6 +4185,132 @@
   <data name="MechanismAddLoop" xml:space="preserve">
     <value>添加闭环</value>
   </data>
+  <data name="StaticStudy" xml:space="preserve">
+    <value>静力分析</value>
+  </data>
+  <data name="StaticStudyMeshSize" xml:space="preserve">
+    <value>网格尺寸（mm）</value>
+  </data>
+  <data name="StaticStudyBody" xml:space="preserve">
+    <value>实体（零件坐标系）</value>
+  </data>
+  <data name="StaticStudyFaces" xml:space="preserve">
+    <value>面（勾选或点击右侧图形）</value>
+  </data>
+  <data name="StaticStudyFixtures" xml:space="preserve">
+    <value>约束：固定的方向</value>
+  </data>
+  <data name="StaticStudyLoads" xml:space="preserve">
+    <value>载荷</value>
+  </data>
+  <data name="StaticStudyAddFixture" xml:space="preserve">
+    <value>固定所选的面</value>
+  </data>
+  <data name="StaticStudyReselect" xml:space="preserve">
+    <value>改用所选的面</value>
+  </data>
+  <data name="StaticStudyKind" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="StaticStudyForce" xml:space="preserve">
+    <value>力</value>
+  </data>
+  <data name="StaticStudyPressure" xml:space="preserve">
+    <value>压力</value>
+  </data>
+  <data name="StaticStudyGravity" xml:space="preserve">
+    <value>重力</value>
+  </data>
+  <data name="StaticStudyUnits" xml:space="preserve">
+    <value>力：作用在所选面上的合力（N）；压力：MPa，正值压向面；重力：m/s²。向量按零件坐标系。</value>
+  </data>
+  <data name="StaticStudyRun" xml:space="preserve">
+    <value>求解</value>
+  </data>
+  <data name="StaticStudyConverge" xml:space="preserve">
+    <value>收敛性检查</value>
+  </data>
+  <data name="StaticStudyStop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="StaticStudyExport" xml:space="preserve">
+    <value>导出 CSV/VTK…</value>
+  </data>
+  <data name="StaticStudyVonMises" xml:space="preserve">
+    <value>von Mises 应力</value>
+  </data>
+  <data name="StaticStudyDisplacement" xml:space="preserve">
+    <value>位移</value>
+  </data>
+  <data name="StaticStudyDeformation" xml:space="preserve">
+    <value>变形放大倍数</value>
+  </data>
+  <data name="StaticStudyElements" xml:space="preserve">
+    <value>单元数</value>
+  </data>
+  <data name="StaticStudyVolumeError" xml:space="preserve">
+    <value>体积误差</value>
+  </data>
+  <data name="StaticStudyHint" xml:space="preserve">
+    <value>选择面，然后添加约束和载荷。</value>
+  </data>
+  <data name="StaticStudyNoBody" xml:space="preserve">
+    <value>请先选择一个实体。</value>
+  </data>
+  <data name="StaticStudyNoFaces" xml:space="preserve">
+    <value>请先至少选择一个面。</value>
+  </data>
+  <data name="StaticStudySaved" xml:space="preserve">
+    <value>已保存分析。</value>
+  </data>
+  <data name="StaticStudyDeleted" xml:space="preserve">
+    <value>已删除分析。</value>
+  </data>
+  <data name="StaticStudyRunning" xml:space="preserve">
+    <value>正在划分网格并求解…</value>
+  </data>
+  <data name="StaticStudyCancelled" xml:space="preserve">
+    <value>已取消。</value>
+  </data>
+  <data name="StaticStudyDone" xml:space="preserve">
+    <value>求解完成。结果是数值近似。</value>
+  </data>
+  <data name="StaticStudyOutdated" xml:space="preserve">
+    <value>运行期间文档或分析已改变，结果不显示。</value>
+  </data>
+  <data name="StaticStudyConverged" xml:space="preserve">
+    <value>最细两级网格之间的变化：位移 {0:P2}，应力 {1:P2}，应变能 {2:P2}。</value>
+  </data>
+  <data name="StaticStudyExported" xml:space="preserve">
+    <value>已写入 {0}。</value>
+  </data>
+  <data name="StaticStudyMaxDisplacement" xml:space="preserve">
+    <value>最大位移</value>
+  </data>
+  <data name="StaticStudyMaxStress" xml:space="preserve">
+    <value>最大 von Mises 应力（节点平均）</value>
+  </data>
+  <data name="StaticStudyMaxPointStress" xml:space="preserve">
+    <value>最大 von Mises 应力（单元内）</value>
+  </data>
+  <data name="StaticStudySafety" xml:space="preserve">
+    <value>对屈服的最小安全系数</value>
+  </data>
+  <data name="StaticStudyApplied" xml:space="preserve">
+    <value>外力合力</value>
+  </data>
+  <data name="StaticStudyReaction" xml:space="preserve">
+    <value>支反力合力</value>
+  </data>
+  <data name="StaticStudyBalance" xml:space="preserve">
+    <value>力与力矩的不平衡量</value>
+  </data>
+  <data name="StaticStudyEnergy" xml:space="preserve">
+    <value>应变能</value>
+  </data>
+  <data name="StaticStudyMaterial" xml:space="preserve">
+    <value>材料</value>
+  </data>
   <data name="MechanismLoopName" xml:space="preserve">
     <value>闭环</value>
   </data>

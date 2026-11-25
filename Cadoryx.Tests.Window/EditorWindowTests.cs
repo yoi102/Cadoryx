@@ -117,6 +117,30 @@ public sealed class EditorWindowTests(HiddenDesktop desktop)
     });
 
     [Fact]
+    public Task AStaticStudyIsDefinedWithThePictureAndSolved()=>Show(async ()=>
+    {
+        var d=await Document();var steel=new CadMaterial(MaterialId.New(),"Steel",7.85e-6){Engineering=new(){YoungsModulusMPa=210000,PoissonRatio=.3,YieldStrengthMPa=355}};
+        await d.Session.ExecuteAsync(ResourceCommands.AddMaterial(steel));await d.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(60,20,10,RigidTransform3d.Identity),"Arm",material:steel.Id));
+        return(new StaticStudyWindow(new(d,Kernel)),d);
+    },async (window,document)=>
+    {
+        var study=((StaticStudyWindow)window).Study;await Until(()=>study.Faces.Count==6,()=>study.Status);await HiddenDesktop.Settle();
+        var model=(System.Windows.Media.Media3D.ModelVisual3D)window.FindName("PlotModel");Assert.Equal(6,((System.Windows.Media.Media3D.Model3DGroup)model.Content).Children.Count);
+        // A click in the middle of the picture hits the body; a second one releases the face again.
+        var view=Find<Viewport3D>(window,"PlotView");var centre=new Point(view.ActualWidth/2,view.ActualHeight/2);var pick=typeof(StaticStudyWindow).GetMethod("Pick",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!;
+        Assert.Equal(true,pick.Invoke(window,[centre]));Assert.Single(study.Faces,f=>f.IsSelected);
+        pick.Invoke(window,[centre]);Assert.DoesNotContain(study.Faces,f=>f.IsSelected);Assert.Equal(false,pick.Invoke(window,[new Point(1,1)]));
+        void Choose(Vector3d normal)=>study.Faces.Single(f=>f.Face.Normal is {} n&&(n-normal).Length<1e-9).IsSelected=true;
+        Choose(new(-1,0,0));await HiddenDesktop.Settle();await Press(Find<Button>(window,"AddFixtureButton"));Choose(new(1,0,0));await Press(Find<Button>(window,"AddForceButton"));
+        Assert.Single(Find<DataGrid>(window,"FixtureGrid").Items);Assert.Single(Find<DataGrid>(window,"LoadGrid").Items);Assert.False(Find<Button>(window,"ExportStudyButton").IsEnabled);
+        await Press(Find<Button>(window,"RunStudyButton"));await Until(()=>study.HasResult,()=>study.Status);await HiddenDesktop.Settle();
+        Assert.Equal(9,Find<DataGrid>(window,"ValueGrid").Items.Count);Assert.True(Find<System.Windows.Shapes.Rectangle>(window,"LegendBar").IsVisible);Assert.Contains("MPa",Find<TextBlock>(window,"LegendHigh").Text);
+        Assert.StartsWith("Numerical approximation",Find<TextBlock>(window,"ResultLabelText").Text);Assert.True(Find<Button>(window,"ExportStudyButton").IsEnabled);
+        await Press(Find<Button>(window,"SaveStudyButton"));Assert.Single(document.Session.Snapshot.StaticStudies);
+        await Press(Find<Button>(window,"CloseButton"));await Until(()=>!window.IsLoaded);
+    });
+
+    [Fact]
     public Task Extrusion()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ExtrusionEditorWindow(new(d,Kernel)),d);});
     [Fact]
     public Task Guided()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new GuidedEditorWindow(new(d,Kernel,GuidedEditorKind.Sweep)),d);});

@@ -10,20 +10,18 @@ internal sealed class MeshOptimizer
     private readonly LinearMesh mesh;
     private readonly AnalysisSurface surface;
     private readonly List<int[]?> tets;
-    private readonly List<int>[] around;
+    private readonly List<List<int>> around;
     private readonly Dictionary<(int,int,int),int> facets=[];
     private readonly CancellationToken token;
     private readonly List<Vector3d> points;
-    private readonly SurfaceTree?[] faceTrees;
-    private readonly int[][] faceTriangles;
+    private readonly FaceTrees faceTrees;
     /// <summary>Counts the changes around every vertex, so that a vertex that could not be improved is not tried again in vain.</summary>
-    private readonly int[] changes,tried;
+    private readonly List<int> changes,tried;
 
-    public MeshOptimizer(LinearMesh mesh,AnalysisSurface surface,CancellationToken token)
+    public MeshOptimizer(LinearMesh mesh,AnalysisSurface surface,FaceTrees faceTrees,CancellationToken token)
     {
-        this.mesh=mesh;this.surface=surface;this.token=token;points=mesh.Points;tets=[..mesh.Tets];
-        around=new List<int>[points.Count];for(int i=0;i<around.Length;i++)around[i]=[];
-        changes=new int[points.Count];tried=new int[points.Count];Array.Fill(tried,-1);faceTrees=new SurfaceTree?[surface.FaceCount];faceTriangles=new int[surface.FaceCount][];
+        this.mesh=mesh;this.surface=surface;this.faceTrees=faceTrees;this.token=token;points=mesh.Points;tets=[..mesh.Tets];
+        around=[..points.Select(_=>new List<int>())];changes=[..points.Select(_=>0)];tried=[..points.Select(_=>-1)];
         for(int t=0;t<tets.Count;t++)Register(t);
     }
     private static (int,int,int) Key(int a,int b,int c)
@@ -46,16 +44,6 @@ internal sealed class MeshOptimizer
         tets[index]=null;
     }
     private void Replace(IReadOnlyList<int> old,List<int[]> added){foreach(int t in old)Remove(t);foreach(var t in added){tets.Add(t);Register(tets.Count-1);}}
-    /// <summary>The closest point of one face, with the triangle of the whole surface it lies on.</summary>
-    private (double Distance,Vector3d Point,int Triangle,double B,double C) OnFace(int face,Vector3d p,double limit=double.MaxValue)
-    {
-        if(faceTrees[face] is not {} own)
-        {
-            var list=new List<int>();for(int t=0;t<surface.TriangleFaces.Length;t++)if(surface.TriangleFaces[t]==face)list.Add(t);
-            faceTriangles[face]=[..list];faceTrees[face]=own=new([..list.SelectMany(t=>new[]{surface.Triangles[3*t],surface.Triangles[3*t+1],surface.Triangles[3*t+2]})]);
-        }
-        var hit=own.Closest(p,null,limit);return hit with{Triangle=hit.Triangle<0?-1:faceTriangles[face][hit.Triangle]};
-    }
     private bool IsBoundary((int,int,int) f)=>facets.GetValueOrDefault(f)==1;
 
     /// <summary>The smallest sine of the six dihedral angles; negative for an inverted element.</summary>
@@ -90,7 +78,40 @@ internal sealed class MeshOptimizer
             changed|=Peel();
             if(!changed)break;
         }
+        SplitCurved();
+        for(int pass=0;pass<3;pass++)
+            for(int t=0;t<tets.Count;t++)
+                if(tets[t] is {} tet&&Quality(tet)<Target)foreach(int v in tet)Move(v);
         Finish();
+    }
+    /// <summary>
+    /// An element with two boundary triangles across a smooth edge would be flat there once its sides are curved; it is divided at
+    /// its centre, so that every new element has one boundary triangle.
+    /// </summary>
+    private void SplitCurved()
+    {
+        int count=tets.Count;Span<int> open=stackalloc int[4];
+        for(int t=0;t<count;t++)
+        {
+            if(tets[t] is not {} tet)continue;
+            int n=0;for(int i=0;i<4;i++){var f=DelaunayVolume.Facet[i];if(IsBoundary(Key(tet[f[0]],tet[f[1]],tet[f[2]])))open[n++]=i;}
+            if(n<2)continue;
+            bool smooth=false;
+            for(int i=0;i<n&&!smooth;i++)
+                for(int j=i+1;j<n&&!smooth;j++)
+                {
+                    // The common edge joins the two vertices that face neither triangle.
+                    int k=0;while(k==open[i]||k==open[j])k++;
+                    int l=6-open[i]-open[j]-k,a=tet[k],b=tet[l];
+                    if(surface.Planar[FaceOf(tet,open[i])]&&surface.Planar[FaceOf(tet,open[j])])continue;
+                    smooth=!mesh.Segments.ContainsKey(Order(a,b))||Outward(tet,open[i]).Dot(Outward(tet,open[j]))>.7;
+                }
+            if(!smooth)continue;
+            int g=points.Count;points.Add((points[tet[0]]+points[tet[1]]+points[tet[2]]+points[tet[3]])/4);mesh.Sites.Add(new(){Faces=[],Edge=-1,Corner=-1});around.Add([]);changes.Add(0);tried.Add(-1);
+            Replace([t],[..DelaunayVolume.Facet.Select(f=>new[]{tet[f[0]],tet[f[1]],tet[f[2]],g})]);
+        }
+        int FaceOf(int[] tet,int i){var f=DelaunayVolume.Facet[i];return mesh.Sites[tet[f[0]]].Faces.FirstOrDefault(x=>mesh.Sites[tet[f[1]]].On(x)&&mesh.Sites[tet[f[2]]].On(x),0);}
+        Vector3d Outward(int[] tet,int i){var f=DelaunayVolume.Facet[i];var a=points[tet[f[0]]];var m=(points[tet[f[2]]]-a).Cross(points[tet[f[1]]]-a);return m/m.Length;}
     }
     private bool Improve(int index,int[] tet)
     {
@@ -282,7 +303,7 @@ internal sealed class MeshOptimizer
                     var p=from+d*step;var s=fromSite;
                     if(fan is not null)
                     {
-                        var hit=OnFace(fromSite.Faces[0],p,2*step);if(hit.Triangle<0)continue;
+                        var hit=faceTrees.Closest(fromSite.Faces[0],p,2*step);if(hit.Triangle<0)continue;
                         p=hit.Point;s.U=Interpolate(hit.Triangle,0,hit.B,hit.C);s.V=Interpolate(hit.Triangle,1,hit.B,hit.C);
                         bool turned=false;
                         foreach(var (a,b,normal) in fan)
@@ -329,7 +350,7 @@ internal sealed class MeshOptimizer
                 if(common.Length==0)
                     throw new MeshShapeException(FormattableString.Invariant($"The mesh does not follow the body near ({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###}) mm: choose a smaller mesh size."));
                 int face=common[0];
-                if(common.Length>1)face=common.OrderBy(x=>Math.Round(OnFace(x,p).Distance,9)).ThenBy(x=>x).First();
+                if(common.Length>1)face=common.OrderBy(x=>Math.Round(faceTrees.Closest(x,p).Distance,9)).ThenBy(x=>x).First();
                 boundary.Add((a,b,c,face));
             }
         mesh.Boundary=boundary;

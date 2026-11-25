@@ -34,6 +34,7 @@ public sealed partial class EditorBindingTests
         {"SurfaceEditorWindow",typeof(SurfaceEditorViewModel)},
         {"SheetMetalEditorWindow",typeof(SheetMetalEditorViewModel)},
         {"MechanismEditorWindow",typeof(MechanismEditorViewModel)},
+        {"StaticStudyWindow",typeof(StaticStudyViewModel)},
         {"StandardPartWindow",typeof(StandardPartViewModel)},
         {"ExtrusionEditorWindow",typeof(ExtrusionEditorViewModel)},
         {"WeldmentEditorWindow",typeof(WeldmentEditorViewModel)},

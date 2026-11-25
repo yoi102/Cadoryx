@@ -26,7 +26,7 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
         var geometry=found.Geometry;using var hold=assets.Acquire(geometry.AssetId);
         return await Run(()=>
         {
-            using var shape=OcctGeometryBridge.ReadShape(geometry,assets);using var solid=OnlySolid(shape,token);using var map=TopologySnapshot.Create(shape);
+            using var shape=OcctGeometryBridge.ReadShape(geometry,assets);RequireAnalysisSolid(shape);using var map=TopologySnapshot.Create(shape);
             using var boundary=new NativeBoundary(shape,0,token);
             return boundary.Faces.Select((f,i)=>
             {
@@ -55,7 +55,7 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
         using var hold=assets.Acquire(geometry.AssetId);
         var surface=await Run(()=>
         {
-            using var shape=OcctGeometryBridge.ReadShape(geometry,assets);using var solid=OnlySolid(shape,token);
+            using var shape=OcctGeometryBridge.ReadShape(geometry,assets);RequireAnalysisSolid(shape);
             using(var map=TopologySnapshot.Create(shape))ConfirmFaceFeatureMap(map,faces);
             using var boundary=new NativeBoundary(shape,options.SizeMm,token);return boundary.Surface(token);
         },token).ConfigureAwait(false);
@@ -66,6 +66,12 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
             using var shape=OcctGeometryBridge.ReadShape(geometry,assets);using var boundary=new NativeBoundary(shape,null,token);return boundary.Evaluate(draft.Placements,token);
         },token).ConfigureAwait(false);
         return await Task.Run(()=>draft.Complete(exact),token).ConfigureAwait(false);
+    }
+
+    private static void RequireAnalysisSolid(Shape shape)
+    {
+        var counts=shape.GetTopologySummary().UniqueCounts;
+        if(counts.SolidCount!=1||!shape.GetValidationReport(true,true).IsValid)throw new CadValidationException("A static study needs one valid solid.");
     }
 
     /// <summary>The faces, edges and vertices of one shape in map order, with a fine triangulation when a mesh size is given.</summary>

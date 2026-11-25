@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Cadoryx.Db.Analysis;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
@@ -29,6 +30,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public ImmutableDictionary<TopologyReferenceId,TopologyReference> TopologyReferences {get;init;}=ImmutableDictionary<TopologyReferenceId,TopologyReference>.Empty;
     public ImmutableDictionary<HistoryQueryId,HistoryQuery> HistoryQueries {get;init;}=ImmutableDictionary<HistoryQueryId,HistoryQuery>.Empty;
     public ImmutableDictionary<Guid,FeatureBranch> FeatureBranches {get;init;}=ImmutableDictionary<Guid,FeatureBranch>.Empty;
+    public ImmutableDictionary<Guid,StaticStudy> StaticStudies {get;init;}=ImmutableDictionary<Guid,StaticStudy>.Empty;
     public ImmutableDictionary<AssemblyConstraintId,AssemblyConstraint> AssemblyConstraints {get;init;}=
         ImmutableDictionary<AssemblyConstraintId,AssemblyConstraint>.Empty;
     public ImmutableDictionary<DefinitionId,ExternalPartLink> ExternalParts {get;init;}=
@@ -106,6 +108,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
             if(branch is null||id!=branch.Id)throw new CadValidationException("Feature branch key mismatch.");branch.Validate(this);
         }
         if(FeatureBranches.Count>1000)throw new CadValidationException("Too many feature branches.");
+        StaticStudy.ValidateAll(StaticStudies,Id);
         if(!Extensions.IsDefault)foreach(var extension in Extensions){CadGuard.Name(extension.Kind);extension.PayloadAssetId.Validate();if(extension.SchemaVersion<1)throw new CadValidationException("Invalid extension version.");}
         if(!RetainedAssets.IsDefault)foreach(var asset in RetainedAssets)asset.Validate();
         if(RetainedAssetFormats is not null)foreach(var (id,format) in RetainedAssetFormats){id.Validate();format.Validate();}
