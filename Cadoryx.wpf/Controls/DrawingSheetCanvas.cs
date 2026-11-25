@@ -31,7 +31,7 @@ public sealed class DrawingSheetCanvas : FrameworkElement
         foreach(var line in page.Lines)
         {
             var pen=new Pen(Brushes.Black,Math.Max(.35,line.WidthMm*PixelsPerMm));
-            if(line.Hidden)pen.DashStyle=DashStyles.Dash;
+            if(line.Hidden)pen.DashStyle=DashStyles.Dash;else if(line.Centre)pen.DashStyle=DashStyles.DashDot;
             pen.Freeze();
             dc.DrawLine(pen,new(line.A.X*PixelsPerMm,line.A.Y*PixelsPerMm),
                 new(line.B.X*PixelsPerMm,line.B.Y*PixelsPerMm));

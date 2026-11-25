@@ -140,7 +140,8 @@ public static class TechnicalDrawingCommands
             {Views=[..sheet.Views.Where(v=>v.Id!=viewId)],Dimensions=[..sheet.Dimensions.Where(d=>d.ViewId!=viewId)],
                 DatumSymbols=[..sheet.DatumSymbols.Where(d=>d.ViewId!=viewId)],
                 ControlFrames=[..sheet.ControlFrames.Where(f=>f.ViewId!=viewId)],Balloons=[..sheet.Balloons.Where(b=>b.ViewId!=viewId)],
-                HoleTables=[..sheet.HoleTables.Where(t=>t.ViewId!=viewId)]})};
+                HoleTables=[..sheet.HoleTables.Where(t=>t.ViewId!=viewId)],WeldSymbols=[..sheet.WeldSymbols.Where(w=>w.ViewId!=viewId)],
+                SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Where(f=>f.ViewId!=viewId)],CentreMarks=[..sheet.CentreMarks.Where(c=>c.ViewId!=viewId)]})};
         });
 
     public static ICadDocumentCommand AddDimension(Guid sheetId,TechnicalDrawingDimension dimension)=>
@@ -174,11 +175,53 @@ public static class TechnicalDrawingCommands
             var sheet=document.DrawingSheets[sheetId];
             var index=sheet.Dimensions.FindIndex(d=>d.Id==dimensionId);
             if(index<0)throw new CadValidationException("Drawing dimension is missing.");
-            var dimension=sheet.Dimensions[index] with{UpperTolerance=upper,LowerTolerance=lower};
+            var dimension=sheet.Dimensions[index] with{UpperTolerance=upper,LowerTolerance=lower,Fit=null};
             dimension.Validate(document.Id);
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with
                 {Dimensions=sheet.Dimensions.SetItem(index,dimension)})};
         });
+
+    /// <summary>An ISO 286 class or fit on a size (null removes it); it replaces plain tolerances.</summary>
+    public static ICadDocumentCommand SetDimensionFit(Guid sheetId,Guid dimensionId,string? fit)=>
+        new EditDocumentCommand("Edit drawing fit",document=>
+        {
+            var sheet=document.DrawingSheets[sheetId];var index=sheet.Dimensions.FindIndex(d=>d.Id==dimensionId);
+            if(index<0)throw new CadValidationException("Drawing dimension is missing.");
+            var dimension=sheet.Dimensions[index];
+            dimension=string.IsNullOrWhiteSpace(fit)?dimension with{Fit=null}:dimension with{Fit=fit.Trim(),UpperTolerance=0,LowerTolerance=0};
+            dimension.Validate(document.Id);
+            return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with{Dimensions=sheet.Dimensions.SetItem(index,dimension)})};
+        });
+
+    /// <summary>Leaves stretches of a view out of the drawing, or (empty) draws all of it again. Its projection and sizes do not change.</summary>
+    public static ICadDocumentCommand SetViewGaps(Guid sheetId,Guid viewId,IReadOnlyList<DrawingViewGap> gaps)=>
+        new EditDocumentCommand("Edit view gaps",document=>
+        {
+            var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
+            if(index<0)throw new CadValidationException("Drawing view is missing.");
+            var next=sheet with{Views=sheet.Views.SetItem(index,sheet.Views[index] with{Gaps=[..gaps]})};next.Validate(document.Id);
+            return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)};
+        });
+
+    /// <summary>The distance between stacked baseline dimensions on paper.</summary>
+    public const double BaselineStepMm=8;
+    /// <summary>
+    /// The next dimension of a baseline or ordinate set: from the same first datum, in the same direction, to another datum. A baseline dimension
+    /// stands one step further out than the set so far; an ordinate stands on the line of the others.
+    /// </summary>
+    public static TechnicalDrawingDimension NextInSet(TechnicalDrawingSheet sheet,TechnicalDrawingDimension member,AssemblyDatumReference second,double along)
+    {
+        if(!DrawingLinearDimensions.IsDirectional(member.Kind))throw new CadValidationException("Choose a horizontal, vertical or ordinate dimension to continue from.");
+        bool alongX=DrawingLinearDimensions.IsAlongX(member.Kind);var set=sheet.Dimensions.Where(d=>d.ViewId==member.ViewId&&d.Kind==member.Kind&&d.First==member.First).ToArray();
+        double Across(TechnicalDrawingDimension d)=>alongX?d.TextPositionMm.Y:d.TextPositionMm.X;
+        double level=Across(member);
+        if(!DrawingLinearDimensions.IsOrdinate(member.Kind))
+        {
+            double centre=alongX?sheet.Views.Single(v=>v.Id==member.ViewId).CenterMm.Y:sheet.Views.Single(v=>v.Id==member.ViewId).CenterMm.X;
+            level=level>=centre?set.Max(Across)+BaselineStepMm:set.Min(Across)-BaselineStepMm;
+        }
+        return new(Guid.NewGuid(),member.ViewId,member.Kind,member.First,second,alongX?new(along,level):new(level,along),0,member.Argb);
+    }
 
     public static ICadDocumentCommand Refresh()=>new EditDocumentCommand("Refresh drawing views",document=>
         document with{DrawingSheets=document.DrawingSheets.ToImmutableDictionary(pair=>pair.Key,pair=>pair.Value with
@@ -281,13 +324,17 @@ public static class TechnicalDrawingCommands
             await DrawingInputs.VerifyDatumAsync(context,dimension.First,view,token).ConfigureAwait(false);
             if(dimension.Second is {} second)
                 await DrawingInputs.VerifyDatumAsync(context,second,view,token).ConfigureAwait(false);
-            var value=DrawingInputs.Measure(document,dimension);
+            var value=DrawingInputs.Measure(document,dimension,sheet);
             // A reselected dimension keeps what it was: a hole callout is proved again on the newly picked wall, a chamfer keeps its length.
             var previous=replace?sheet.Dimensions[index]:null;
             var verified=dimension with{Value=value,StaleReason=null,
                 Hole=dimension.Hole is {} hole?await DrawingInputs.VerifyHoleAsync(context,hole,token).ConfigureAwait(false):
                     previous?.Hole is not null&&dimension.Kind==DrawingMeasureKind.Diameter?await DrawingInputs.HoleAtAsync(context,dimension.First,token).ConfigureAwait(false):null,
                 Chamfer=dimension.Chamfer||previous?.Chamfer==true&&dimension.Kind==DrawingMeasureKind.Angle};
+            // The tolerances stay with the dimension too, when its kind can still have them.
+            if(previous is not null&&dimension is {UpperTolerance:0,LowerTolerance:0,Fit:null})
+                verified=verified with{UpperTolerance=previous.UpperTolerance,LowerTolerance=previous.LowerTolerance,
+                    Fit=previous.Fit is not null&&dimension.Kind is DrawingMeasureKind.Diameter or DrawingMeasureKind.Length or DrawingMeasureKind.Horizontal or DrawingMeasureKind.Vertical?previous.Fit:null};
             var updated=sheet with{Dimensions=replace?sheet.Dimensions.SetItem(index,verified):sheet.Dimensions.Add(verified)};
             updated.Validate(document.Id);
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)}).WithNewState());
@@ -433,8 +480,18 @@ internal static class DrawingInputs
         if(axisA&&axisB&&Math.Abs(u.Dot(v))>1-1e-9)return(between-u*between.Dot(u)).Length;
         return between.Length;
     }
-    public static double Measure(DocumentSnapshot document,TechnicalDrawingDimension dimension)
+    public static double Measure(DocumentSnapshot document,TechnicalDrawingDimension dimension,TechnicalDrawingSheet sheet)
     {
+        if(DrawingLinearDimensions.IsDirectional(dimension.Kind))
+        {
+            var worlds=document.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.WorldTransform);
+            var view=sheet.Views.Single(v=>v.Id==dimension.ViewId);var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
+            var direction=DrawingLinearDimensions.Axis(projection,DrawingLinearDimensions.IsAlongX(dimension.Kind));
+            double At(AssemblyDatumReference datum)=>worlds.TryGetValue(datum.Path,out var world)?DrawingLinearDimensions.Coordinate(datum,world,direction):
+                throw new CadValidationException("Drawing datum instance is missing.");
+            double difference=At(dimension.Second!)-At(dimension.First);
+            return DrawingLinearDimensions.IsOrdinate(dimension.Kind)?difference:Math.Abs(difference);
+        }
         var positions=document.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.WorldTransform);
         var first=dimension.First;
         if(!positions.TryGetValue(first.Path,out var a))throw new CadValidationException("Drawing datum instance is missing.");

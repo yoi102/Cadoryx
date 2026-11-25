@@ -29,7 +29,7 @@ public partial class TechnicalDrawingWindow
     private void InitializeAnnotations()
     {
         AnnotationType.ItemsSource=new[]{new AnnotationChoice(0,Strings.DrawingDatumSymbol),new AnnotationChoice(1,Strings.DrawingControlFrame),new AnnotationChoice(2,Strings.DrawingBalloon),new AnnotationChoice(3,Strings.DrawingWeldSymbol),
-            new AnnotationChoice(4,SurfaceFinishLabel)};
+            new AnnotationChoice(4,SurfaceFinishLabel),new AnnotationChoice(5,CentreLineLabel)};
         AnnotationType.SelectedIndex=0;
         AnnotationType.SelectionChanged+=(_,_)=>ManufacturingDatumPanel.Visibility=AnnotationType.SelectedIndex==0?Visibility.Visible:Visibility.Collapsed;
         AnnotationType.SelectionChanged+=(_,_)=>SurfaceFinishPanel.Visibility=AnnotationType.SelectedIndex==4?Visibility.Visible:Visibility.Collapsed;
@@ -66,7 +66,8 @@ public partial class TechnicalDrawingWindow
             .Concat(sheet.ControlFrames.Select(f=>new AnnotationRow(f.Id,1,f,$"{Strings.ResourceManager.GetString("DrawingChar"+f.Characteristic)} {f.ToleranceMm:G6} mm")))
             .Concat(sheet.Balloons.Select(b=>new AnnotationRow(b.Id,2,b,$"{Strings.DrawingBalloon} {b.ItemNumber} · {b.PartName} × {b.Quantity}")))
             .Concat(sheet.WeldSymbols.Select(w=>new AnnotationRow(w.Id,3,w,$"{Strings.DrawingWeldSymbol} {w.ThroatText} {w.LegText}{(w.AllAround?" ○":"")}")))
-            .Concat(sheet.SurfaceFinishSymbols.Select(s=>new AnnotationRow(s.Id,4,s,$"{SurfaceFinishLabel} {s.RaText}"))).ToArray();
+            .Concat(sheet.SurfaceFinishSymbols.Select(s=>new AnnotationRow(s.Id,4,s,$"{SurfaceFinishLabel} {s.RaText}")))
+            .Concat(sheet.CentreMarks.Select(c=>new AnnotationRow(c.Id,5,c,$"{CentreLineLabel} ⌀{c.Size?.DiameterMm:0.###}"))).ToArray();
         AnnotationList.SelectedItem=AnnotationList.Items.OfType<AnnotationRow>().FirstOrDefault(r=>r.Id==selected);
         ManufacturingStandardRule.Text=sheet?.Standard==DrawingStandard.ASME?Strings.DrawingAsmeSizeRule:Strings.DrawingIsoSizeRule;
     }
@@ -77,7 +78,7 @@ public partial class TechnicalDrawingWindow
         {
             DrawingDatumSymbol d=>(d.ViewId,d.Source,d.PositionMm),DrawingFeatureControlFrame f=>(f.ViewId,f.Source,f.PositionMm),
             DrawingAssemblyBalloon b=>(b.ViewId,b.Source,b.PositionMm),DrawingWeldSymbol w=>(w.ViewId,w.Source,w.PositionMm),
-            DrawingSurfaceFinishSymbol s=>(s.ViewId,s.Source,s.PositionMm),_=>throw new InvalidOperationException()
+            DrawingSurfaceFinishSymbol s=>(s.ViewId,s.Source,s.PositionMm),DrawingCentreMark c=>(c.ViewId,c.Source,new Point2d(0,0)),_=>throw new InvalidOperationException()
         };
         ViewList.SelectedItem=Sheet?.Views.FirstOrDefault(v=>v.Id==view);annotationSource=source;
         annotationGeneration++;pickingOppositeAnnotation=false;
@@ -89,7 +90,7 @@ public partial class TechnicalDrawingWindow
         if(row.Value is DrawingDatumSymbol datum)
         {AnnotationName.Text=datum.Name;ManufacturingDatumType.SelectedItem=ManufacturingDatumType.Items.OfType<ManufacturingDatumChoice>().Single(x=>x.Kind==datum.FeatureType);}
         if(row.Value is DrawingAssemblyBalloon balloon)AnnotationName.Text=balloon.ItemNumber.ToString(CultureInfo.CurrentCulture);
-        if(row.Value is DrawingWeldSymbol weldSymbol)WeldAllAround.IsChecked=weldSymbol.AllAround;
+        if(row.Value is DrawingWeldSymbol weldSymbol){WeldAllAround.IsChecked=weldSymbol.AllAround;ShowWeld(weldSymbol);}
         if(row.Value is DrawingSurfaceFinishSymbol finish){SurfaceRa.Text=finish.RaUm.ToString(CultureInfo.CurrentCulture);SurfaceMaterialRemoval.IsChecked=finish.MaterialRemoval;}
         if(row.Value is DrawingFeatureControlFrame frame)
         {
@@ -149,7 +150,8 @@ public partial class TechnicalDrawingWindow
         if(kind==0)command=DrawingAnnotationCommands.PutDatum(sheet.Id,new DrawingDatumSymbol(id,view.Id,AnnotationName.Text,annotationSource,position)
             {FeatureType=((ManufacturingDatumChoice)ManufacturingDatumType.SelectedItem).Kind,PlanarSizeEvidence=proof},replace);
         else if(kind==2)command=DrawingAnnotationCommands.PutBalloon(sheet.Id,new(id,view.Id,annotationSource,position,int.Parse(AnnotationName.Text,CultureInfo.CurrentCulture)),replace);
-        else if(kind==3)command=DrawingAnnotationCommands.PutWeldSymbol(sheet.Id,new DrawingWeldSymbol(id,view.Id,annotationSource,position,1,WeldAllAround.IsChecked==true),replace);
+        else if(kind==3)command=DrawingAnnotationCommands.PutWeldSymbol(sheet.Id,new DrawingWeldSymbol(id,view.Id,annotationSource,position,ReadWeld() is {Kind:not DrawingWeldKind.Fillet}?Number(WeldSize):1,WeldAllAround.IsChecked==true){Detail=ReadWeld()},replace);
+        else if(kind==5)command=DrawingAnnotationCommands.PutCentreMark(sheet.Id,new DrawingCentreMark(id,view.Id,annotationSource,null){StaleReason="Not measured yet."},replace);
         else if(kind==4)command=DrawingAnnotationCommands.PutSurfaceFinish(sheet.Id,new DrawingSurfaceFinishSymbol(id,view.Id,annotationSource,position,
             Number(SurfaceRa),SurfaceMaterialRemoval.IsChecked==true),replace);
         else

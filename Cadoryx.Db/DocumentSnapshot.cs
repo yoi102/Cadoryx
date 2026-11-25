@@ -53,7 +53,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public IEnumerable<CadTextureRef> MaterialTextures()=>Materials.Values.Select(m=>m.Appearance?.Texture).OfType<CadTextureRef>();
     public IEnumerable<AssetId> DrawingHistoryAssets()=>DrawingSheets.Values.SelectMany(s=>s.DatumSymbols.Select(d=>d.Source)
         .Concat(s.ControlFrames.Select(f=>f.Source)).Concat(s.ControlFrames.SelectMany(f=>f.DatumBindings.Select(b=>b.Source)))
-        .Concat(s.Balloons.Select(b=>b.Source)).Concat(s.WeldSymbols.Select(w=>w.Source)).Concat(s.SurfaceFinishSymbols.Select(f=>f.Source)).Concat(s.HoleTables.SelectMany(t=>t.Rows.Select(r=>r.Evidence.Source))))
+        .Concat(s.Balloons.Select(b=>b.Source)).Concat(s.WeldSymbols.Select(w=>w.Source)).Concat(s.SurfaceFinishSymbols.Select(f=>f.Source)).Concat(s.CentreMarks.Select(m=>m.Source)).Concat(s.HoleTables.SelectMany(t=>t.Rows.Select(r=>r.Evidence.Source))))
         .Where(s=>s.HistoryOrigin is not null).SelectMany(s=>new[]{s.Asset,s.HistoryOrigin!.Asset})
         .Concat(DrawingPlanarReferences().SelectMany(s=>s.HistoryOrigin is {} origin?new[]{s.Asset,origin.Asset}:new[]{s.Asset})).Distinct();
     private IEnumerable<DrawingTopologyReference> DrawingPlanarReferences()=>DrawingSheets.Values.SelectMany(s=>
@@ -296,11 +296,13 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                 foreach(var weld in sheet.WeldSymbols.Where(w=>w.StaleReason is null))
                 {
                     Attachment(weld.ViewId,weld.Source);
+                    if(!weld.IsFillet)continue;
                     if(!Bodies.TryGetValue(weld.Source.BodyId,out var bead)||bead.Producer is not {} producer||!Features.TryGetValue(producer,out var weldFeature)||
                        weldFeature.Recipe is not FilletWeldRecipe recipe||recipe.Leg!=weld.LegMm)
                         throw new CadValidationException("A current weld symbol must annotate a fillet weld bead with the same leg.");
                 }
                 foreach(var finish in sheet.SurfaceFinishSymbols.Where(f=>f.StaleReason is null))Attachment(finish.ViewId,finish.Source);
+                foreach(var mark in sheet.CentreMarks.Where(m=>m.StaleReason is null))Attachment(mark.ViewId,mark.Source);
                 foreach(var balloon in sheet.Balloons.Where(b=>b.StaleReason is null))
                 {
                     Attachment(balloon.ViewId,balloon.Source);

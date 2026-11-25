@@ -6,7 +6,7 @@ namespace Cadoryx.Db.Drawings;
 
 internal static class DrawingHoleTableLayout
 {
-    internal static void Add(TechnicalDrawingSheet sheet,IReadOnlyDictionary<Guid,Point2d> origins,
+    internal static void Add(TechnicalDrawingSheet sheet,IReadOnlyDictionary<Guid,DrawingViewMap> maps,
         ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels)
     {
         string Caption(string en,string zh,string ja)=>sheet.Template?.Language switch
@@ -41,10 +41,10 @@ internal static class DrawingHoleTableLayout
                 {labels.Add(new(new(cell+1,top+5),values[j],2.3,MaxWidthMm:widths[j]-2));cell+=widths[j];}
             }
             var view=sheet.Views.Single(v=>v.Id==table.ViewId);
-            if(!origins.TryGetValue(view.Id,out var origin))continue;
+            if(!maps.TryGetValue(view.Id,out var map))continue;
             var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
             Point2d OnPage(Vector3d world)
-            {var p=DrawingPageLayout.ProjectDatum(projection,world);return new(view.CenterMm.X+(p.X-origin.X)*view.Scale,view.CenterMm.Y-(p.Y-origin.Y)*view.Scale);}
+                =>map.ToPage(DrawingPageLayout.ProjectDatum(projection,world));
             foreach(var row in rows)
             {
                 var source=view.Sources.FirstOrDefault(s=>s.Path.Equals(row.Evidence.Source.Path)&&s.Body==row.Evidence.Source.BodyId);

@@ -4261,4 +4261,115 @@
   <data name="MaterialSpecificHeat" xml:space="preserve">
     <value>Specific heat (J/(kg·K))</value>
   </data>
+  <data name="DrawingPrintScale" xml:space="preserve">
+    <value>Print scale</value>
+  </data>
+  <data name="DrawingPrintOffset" xml:space="preserve">
+    <value>Print offset X; Y (mm)</value>
+  </data>
+  <data name="DrawingPrintFit" xml:space="preserve">
+    <value>Fit to paper</value>
+  </data>
+  <data name="DrawingPrintCutOff" xml:space="preserve">
+    <value>Part of the drawing lies outside the area this printer can print and will be cut off. Print anyway?</value>
+  </data>
+  <data name="DrawingViewGaps" xml:space="preserve">
+    <value>Interrupted view</value>
+  </data>
+  <data name="DrawingViewGapsHint" xml:space="preserve">
+    <value>Projected ranges left out, such as x 20..80; y 5..40. Sizes stay true.</value>
+  </data>
+  <data name="DrawingContinueSet" xml:space="preserve">
+    <value>Add to baseline / ordinate set</value>
+  </data>
+  <data name="DrawingContinueSetHint" xml:space="preserve">
+    <value>Select a horizontal, vertical or ordinate dimension and pick another second datum.</value>
+  </data>
+  <data name="DrawingFit" xml:space="preserve">
+    <value>Fit (ISO 286)</value>
+  </data>
+  <data name="DrawingMeasureHorizontal" xml:space="preserve">
+    <value>Horizontal</value>
+  </data>
+  <data name="DrawingMeasureVertical" xml:space="preserve">
+    <value>Vertical</value>
+  </data>
+  <data name="DrawingMeasureOrdinateX" xml:space="preserve">
+    <value>Ordinate X</value>
+  </data>
+  <data name="DrawingMeasureOrdinateY" xml:space="preserve">
+    <value>Ordinate Y</value>
+  </data>
+  <data name="DrawingWeldKind" xml:space="preserve">
+    <value>Weld kind, side and contour</value>
+  </data>
+  <data name="DrawingWeldField" xml:space="preserve">
+    <value>Field weld</value>
+  </data>
+  <data name="DrawingWeldSizes" xml:space="preserve">
+    <value>Size, n, l, (e)</value>
+  </data>
+  <data name="DrawingWeldTail" xml:space="preserve">
+    <value>Tail (process, reference)</value>
+  </data>
+  <data name="DrawingWeldFillet" xml:space="preserve">
+    <value>Fillet</value>
+  </data>
+  <data name="DrawingWeldSquareButt" xml:space="preserve">
+    <value>Square butt</value>
+  </data>
+  <data name="DrawingWeldVButt" xml:space="preserve">
+    <value>V butt</value>
+  </data>
+  <data name="DrawingWeldBevelButt" xml:space="preserve">
+    <value>Bevel butt</value>
+  </data>
+  <data name="DrawingWeldUButt" xml:space="preserve">
+    <value>U butt</value>
+  </data>
+  <data name="DrawingWeldJButt" xml:space="preserve">
+    <value>J butt</value>
+  </data>
+  <data name="DrawingWeldPlug" xml:space="preserve">
+    <value>Plug</value>
+  </data>
+  <data name="DrawingWeldSpot" xml:space="preserve">
+    <value>Spot</value>
+  </data>
+  <data name="DrawingWeldSeam" xml:space="preserve">
+    <value>Seam</value>
+  </data>
+  <data name="DrawingWeldSideArrow" xml:space="preserve">
+    <value>Arrow side</value>
+  </data>
+  <data name="DrawingWeldSideOther" xml:space="preserve">
+    <value>Other side</value>
+  </data>
+  <data name="DrawingWeldSideBoth" xml:space="preserve">
+    <value>Both sides</value>
+  </data>
+  <data name="DrawingWeldContourNone" xml:space="preserve">
+    <value>No contour</value>
+  </data>
+  <data name="DrawingWeldContourFlat" xml:space="preserve">
+    <value>Flat</value>
+  </data>
+  <data name="DrawingWeldContourConvex" xml:space="preserve">
+    <value>Convex</value>
+  </data>
+  <data name="DrawingWeldContourConcave" xml:space="preserve">
+    <value>Concave</value>
+  </data>
+  <data name="DrawingCentreLine" xml:space="preserve">
+    <value>Centre line</value>
+  </data>
+  <data name="DrawingAutoCentreLines" xml:space="preserve">
+    <value>Centre lines for this view</value>
+  </data>
+  <data name="DrawingRevisionTable" xml:space="preserve">
+    <value>Revision table</value>
+  </data>
+  <data name="DrawingRevisionHint" xml:space="preserve">
+    <value>One row per line: mark | description | date | by</value>
+  </data>
 </root>

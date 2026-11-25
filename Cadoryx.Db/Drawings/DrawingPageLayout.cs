@@ -4,7 +4,7 @@ using Cadoryx.Db.Features;
 
 namespace Cadoryx.Db.Drawings;
 
-public sealed record DrawingPageLine(Point2d A,Point2d B,bool Hidden,double WidthMm);
+public sealed record DrawingPageLine(Point2d A,Point2d B,bool Hidden,double WidthMm,bool Centre=false);
 public sealed record DrawingPageLabel(Point2d Position,string Text,double SizeMm,uint Argb=0xFF202020,double? MaxWidthMm=null);
 public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
     ImmutableArray<DrawingPageLine> Lines,ImmutableArray<DrawingPageLabel> Labels)
@@ -13,7 +13,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
     {
         var lines=ImmutableArray.CreateBuilder<DrawingPageLine>();
         var labels=ImmutableArray.CreateBuilder<DrawingPageLabel>();
-        var viewOrigins=new Dictionary<Guid,Point2d>();
+        var maps=new Dictionary<Guid,DrawingViewMap>();
         void Add(double x1,double y1,double x2,double y2,double width=.18)=>
             lines.Add(new(new(x1,y1),new(x2,y2),false,width));
         if(sheet.Template is {} template)DrawingManufacturingLayout.Add(sheet,template,pageNumber,pageCount,lines,labels);
@@ -33,27 +33,27 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         }
         foreach(var view in sheet.Views)
         {
-            if(view.Strokes.IsDefaultOrEmpty)continue;
-            var all=view.Strokes.SelectMany(s=>s.Points);
-            var minX=all.Min(p=>p.X);var maxX=all.Max(p=>p.X);
-            var minY=all.Min(p=>p.Y);var maxY=all.Max(p=>p.Y);
-            var origin=Origin(view);
-            viewOrigins[view.Id]=origin;
-            Point2d Map(Point2d point)=>new(view.CenterMm.X+(point.X-origin.X)*view.Scale,
-                view.CenterMm.Y-(point.Y-origin.Y)*view.Scale);
+            if(DrawingViewMap.Create(view) is not {} map)continue;
+            maps[view.Id]=map;Point2d Map(Point2d point)=>map.ToPage(point);
+            var origin=view.DetailCenter??default;
+            void Stroke(Point2d a,Point2d b,DrawingStroke stroke)
+            {
+                if(ClipDetail(view,a,b) is not {} segment)return;
+                foreach(var (p,q) in map.Keep(segment.A,segment.B))lines.Add(new(Map(p),Map(q),stroke.Hidden,StrokeWidth(stroke)));
+            }
             foreach(var stroke in view.Strokes)
             {
                 var previous=stroke.Points[0];
                 for(int i=1;i<stroke.Points.Length;i++)
                 {
                     var next=stroke.Points[i];
-                    if(ClipDetail(view,previous,next) is {} segment)
-                        lines.Add(new(Map(segment.A),Map(segment.B),stroke.Hidden,StrokeWidth(stroke)));
+                    Stroke(previous,next,stroke);
                     previous=next;
                 }
-                if(stroke.Closed&&ClipDetail(view,previous,stroke.Points[0]) is {} closing)
-                    lines.Add(new(Map(closing.A),Map(closing.B),stroke.Hidden,StrokeWidth(stroke)));
+                if(stroke.Closed)Stroke(previous,stroke.Points[0],stroke);
             }
+            foreach(var line in map.BreakLines())
+                for(int i=1;i<line.Length;i++)lines.Add(new(line[i-1],line[i],false,.13));
             if(view.Kind==DrawingViewKind.Detail)
             {
                 const int circleSegments=64;
@@ -65,14 +65,14 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                         Map(new(origin.X+radius*Math.Cos(b),origin.Y+radius*Math.Sin(b))),false,.13));
                 }
             }
-            labels.Add(new(new(view.CenterMm.X,Math.Max(10,view.CenterMm.Y+
-                (view.Kind==DrawingViewKind.Detail?view.DetailRadius*2:maxY-minY)*view.Scale/2+4)),
+            labels.Add(new(new(view.CenterMm.X,Math.Max(10,view.CenterMm.Y+map.HeightMm/2+4)),
                 $"{view.Name}  {DrawingScale.Format(view.Scale)}"+(view.StaleReason is null?"":"  [STALE]"),2.6));
         }
         foreach(var dimension in sheet.Dimensions)
         {
             var view=sheet.Views.First(v=>v.Id==dimension.ViewId);
-            if(viewOrigins.TryGetValue(view.Id,out var middle))
+            maps.TryGetValue(view.Id,out var viewMap);
+            if(viewMap is not null&&!DrawingLinearDimensions.IsDirectional(dimension.Kind))
             {
                 void Leader(AssemblyDatumReference datum)
                 {
@@ -81,9 +81,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                     var projection=view.Kind==DrawingViewKind.Detail?
                         sheet.Views.Single(v=>v.Id==view.ParentView):view;
                     var point=ProjectDatum(projection,source.WorldTransform.Apply(datum.LocalPoint));
-                    var position=new Point2d(view.CenterMm.X+(point.X-middle.X)*view.Scale,
-                        view.CenterMm.Y-(point.Y-middle.Y)*view.Scale);
-                    lines.Add(new(position,dimension.TextPositionMm,false,.13));
+                    lines.Add(new(viewMap.ToPage(point),dimension.TextPositionMm,false,.13));
                 }
                 Leader(dimension.First);if(dimension.Second is {} other)Leader(other);
             }
@@ -95,7 +93,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             var prefix=dimension.Kind switch{DrawingMeasureKind.Radius=>"R",DrawingMeasureKind.Diameter=>"⌀",_=>""};
             var conversion=dimension.Kind==DrawingMeasureKind.Angle?1:sheet.Unit switch
             {LengthUnit.Centimeter=>.1,LengthUnit.Meter=>.001,LengthUnit.Inch=>1/25.4,_=>1};
-            var tolerance=dimension.UpperTolerance==0&&dimension.LowerTolerance==0?"":
+            var tolerance=dimension.Fit is {} fit&&dimension.Value>0&&dimension.StaleReason is null?IsoFits.Text(fit,dimension.Value,conversion):dimension.UpperTolerance==0&&dimension.LowerTolerance==0?"":
                 $" +{dimension.UpperTolerance*conversion:0.###}/-{dimension.LowerTolerance*conversion:0.###}";
             var number=prefix+amount.ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+tolerance;
             string text=dimension.Hole is {} hole?DrawingCallouts.Hole(sheet,hole,number)+" ("+value.Trim()+")":
@@ -105,10 +103,15 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                     (legs.AlongOther*conversion).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+(sheet.Unit switch
                     {LengthUnit.Centimeter=>" cm",LengthUnit.Meter=>" m",LengthUnit.Inch=>" in",_=>" mm"})+", "+number+value:
                 number+value;
-            labels.Add(new(dimension.TextPositionMm,text+(dimension.StaleReason is null?"":" [STALE]"),3,dimension.Argb));
+            text+=dimension.StaleReason is null?"":" [STALE]";
+            if(viewMap is not null&&DrawingLinearDimensions.IsDirectional(dimension.Kind))
+                DrawingLinearDimensions.Add(sheet,dimension,view,viewMap,DrawingLinearDimensions.IsOrdinate(dimension.Kind)?number+(dimension.StaleReason is null?"":" [STALE]"):text,
+                    // The zero of a set of ordinates is drawn once.
+                    dimension.Id==sheet.Dimensions.First(d=>d.ViewId==dimension.ViewId&&d.Kind==dimension.Kind&&d.First==dimension.First).Id,lines,labels);
+            else labels.Add(new(dimension.TextPositionMm,text,3,dimension.Argb));
         }
-        DrawingAnnotationLayout.Add(sheet,viewOrigins,lines,labels);
-        DrawingHoleTableLayout.Add(sheet,viewOrigins,lines,labels);
+        DrawingAnnotationLayout.Add(sheet,maps,lines,labels);
+        DrawingHoleTableLayout.Add(sheet,maps,lines,labels);
         return new(sheet.WidthMm,sheet.HeightMm,lines.ToImmutable(),labels.ToImmutable());
     }
     private static (Point2d A,Point2d B)? ClipDetail(TechnicalDrawingView view,Point2d a,Point2d b)
@@ -136,27 +139,16 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         _=>.1
     };
 
-    /// <summary>The projection point a view is centred on: the middle of its strokes (a detail view: its crop centre).</summary>
-    private static Point2d Origin(TechnicalDrawingView view)
-    {
-        if(view.Kind==DrawingViewKind.Detail)return view.DetailCenter!.Value;
-        var all=view.Strokes.SelectMany(s=>s.Points).ToArray();
-        return new((all.Min(p=>p.X)+all.Max(p=>p.X))/2,(all.Min(p=>p.Y)+all.Max(p=>p.Y))/2);
-    }
     /// <summary>A point on the page (mm) in the projection coordinates of a drawn view, as its strokes are placed; null when the
     /// view has nothing drawn.</summary>
     public static Point2d? PageToView(TechnicalDrawingView view,Point2d page)
     {
-        if(view.Strokes.IsDefaultOrEmpty||!(view.Scale>0))return null;
-        var origin=Origin(view);
-        return new(origin.X+(page.X-view.CenterMm.X)/view.Scale,origin.Y-(page.Y-view.CenterMm.Y)/view.Scale);
+        return DrawingViewMap.Create(view)?.ToView(page);
     }
     /// <summary>A projection point of a drawn view on the page (mm); null when the view has nothing drawn.</summary>
     public static Point2d? ViewToPage(TechnicalDrawingView view,Point2d point)
     {
-        if(view.Strokes.IsDefaultOrEmpty||!(view.Scale>0))return null;
-        var origin=Origin(view);
-        return new(view.CenterMm.X+(point.X-origin.X)*view.Scale,view.CenterMm.Y-(point.Y-origin.Y)*view.Scale);
+        return DrawingViewMap.Create(view)?.ToPage(point);
     }
 
     public static Point2d ProjectDatum(TechnicalDrawingView view,Vector3d point)

@@ -29,6 +29,8 @@
    <StackPanel x:Name="OutputActions" DockPanel.Dock="Right" Orientation="Horizontal">
     <Button Content="{I18N {x:Static r:LangKeys.DrawingRefresh}}" Click="RefreshViews" Style="{StaticResource SecondaryAction}" Margin="0,0,8,0"/>
     <Button Content="{I18N {x:Static r:LangKeys.DrawingPdf}}" Click="ExportPdf" Margin="0,0,8,0"/>
+    <ComboBox x:Name="PrintScaleChoice" DisplayMemberPath="Name" Width="120" ToolTip="{I18N {x:Static r:LangKeys.DrawingPrintScale}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPrintScale}}" Margin="0,0,6,0"/>
+    <TextBox x:Name="PrintOffset" Text="0; 0" Width="64" ToolTip="{I18N {x:Static r:LangKeys.DrawingPrintOffset}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPrintOffset}}" Margin="0,0,6,0"/>
     <Button Content="{I18N {x:Static r:LangKeys.DrawingPrint}}" Click="Print" Style="{StaticResource SecondaryAction}"/>
    </StackPanel>
   </DockPanel>
@@ -98,6 +100,14 @@
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingCheckedBy}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="CheckedByText"/>
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingApprovedBy}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ApprovedByText"/>
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingIssueDate}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="IssueDateText"/>
+        </StackPanel>
+       </Expander>
+       <Expander x:Name="RevisionOptions" Header="{I18N {x:Static r:LangKeys.DrawingRevisionTable}}" Margin="0,12,0,0">
+        <StackPanel Margin="8,8,8,10">
+         <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingRevisionHint}}" TextWrapping="Wrap" Opacity="0.72"/>
+         <TextBox x:Name="RevisionRows" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="70" MaxHeight="160" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Margin="0,6,0,0"/>
+         <UniformGrid Columns="2" Margin="0,6,0,0"><TextBox x:Name="RevisionTableX" Text="30" Margin="0,0,4,0" ToolTip="X"/><TextBox x:Name="RevisionTableY" Text="15" ToolTip="Y"/></UniformGrid>
+         <Button x:Name="ApplyRevisionsButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplyRevisions" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
         </StackPanel>
        </Expander>
        <Expander x:Name="TemplateLibraryOptions" Header="{I18N {x:Static r:LangKeys.DrawingTemplateLibrary}}" Margin="0,12,0,0">
@@ -201,6 +211,11 @@
         <TextBox x:Name="ViewY" ToolTip="Y" AutomationProperties.Name="Y" Margin="0,0,4,0"/>
         <TextBox x:Name="ViewScale" ToolTip="{I18N {x:Static r:LangKeys.DrawingScale}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingScale}}"/>
        </UniformGrid>
+       <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingViewGaps}}" Style="{StaticResource FieldLabel}"/>
+       <DockPanel>
+        <Button x:Name="ApplyGapsButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplyGaps" Style="{StaticResource SecondaryAction}" Margin="6,0,0,0"/>
+        <TextBox x:Name="ViewGaps" ToolTip="{I18N {x:Static r:LangKeys.DrawingViewGapsHint}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingViewGaps}}"/>
+       </DockPanel>
        <Button x:Name="EditViewButton" Content="{I18N {x:Static r:LangKeys.DrawingEditView}}" Click="EditView" Margin="0,14,0,0"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingSelectSource}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,16,0,6"/>
        <Button x:Name="ReselectViewSourceButton" Content="{I18N {x:Static r:LangKeys.DrawingReselectSource}}" Click="ReselectView" Style="{StaticResource SecondaryAction}"/>
@@ -221,6 +236,7 @@
        <Button x:Name="PickSecondButton" Content="{I18N {x:Static r:LangKeys.DrawingPickSecond}}" Click="PickSecond" Margin="0,12,0,4"/>
        <TextBlock x:Name="SecondEvidence" Text="—" TextWrapping="Wrap" Opacity="0.72"/>
        <Button x:Name="AddDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingAddDimension}}" Click="AddDimension" Margin="0,16,0,0"/>
+       <Button x:Name="ContinueSetButton" Content="{I18N {x:Static r:LangKeys.DrawingContinueSet}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingContinueSetHint}}" Click="ContinueSet" Style="{StaticResource SecondaryAction}" Margin="0,6,0,0"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.AutoDimensionHoleOrigin}}" Style="{StaticResource FieldLabel}"/>
        <ComboBox x:Name="HoleOriginChoice" DisplayMemberPath="Name" AutomationProperties.AutomationId="DrawingAutoDimensionHoleOrigin"/>
        <Button x:Name="AutoDimensionButton" Content="{I18N {x:Static r:LangKeys.AutoDimension}}" Click="AutoDimension" Margin="0,6,0,0"/>
@@ -240,6 +256,11 @@
           <TextBox x:Name="ToleranceLower" Text="0" ToolTip="Lower" AutomationProperties.Name="Lower tolerance" Margin="4,0,0,0"/>
          </UniformGrid>
          <Button Content="{I18N {x:Static r:LangKeys.DrawingApplyTolerance}}" Click="ApplyTolerance" Style="{StaticResource SecondaryAction}" Margin="0,10,0,0"/>
+         <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingFit}}" Style="{StaticResource FieldLabel}"/>
+         <DockPanel>
+          <Button x:Name="ApplyFitButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplyFit" Style="{StaticResource SecondaryAction}" Margin="6,0,0,0"/>
+          <TextBox x:Name="DimensionFit" ToolTip="H7, g6, H7/g6" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingFit}}"/>
+         </DockPanel>
         </StackPanel>
        </Expander>
        <Button Content="{I18N {x:Static r:LangKeys.DrawingReselectDimension}}" Click="ReselectDimension" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
@@ -266,6 +287,20 @@
        </StackPanel>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingAnnotationName}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="AnnotationName" Text="A"/>
        <CheckBox x:Name="WeldAllAround" Content="{I18N {x:Static r:LangKeys.DrawingWeldAllAround}}" IsChecked="True" Margin="0,6,0,0"/>
+       <StackPanel x:Name="WeldPanel" Visibility="Collapsed">
+        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingWeldKind}}" Style="{StaticResource FieldLabel}"/>
+        <UniformGrid Columns="2">
+         <ComboBox x:Name="WeldKindChoice" DisplayMemberPath="Name" Margin="0,0,4,0"/><ComboBox x:Name="WeldSideChoice" DisplayMemberPath="Name"/>
+         <ComboBox x:Name="WeldContourChoice" DisplayMemberPath="Name" Margin="0,6,4,0"/><CheckBox x:Name="WeldField" Content="{I18N {x:Static r:LangKeys.DrawingWeldField}}" Margin="0,6,0,0"/>
+        </UniformGrid>
+        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingWeldSizes}}" Style="{StaticResource FieldLabel}"/>
+        <UniformGrid Columns="4">
+         <TextBox x:Name="WeldSize" Text="5" ToolTip="{I18N {x:Static r:LangKeys.DrawingWeldSizes}}" Margin="0,0,4,0"/><TextBox x:Name="WeldCount" ToolTip="n" Margin="0,0,4,0"/>
+         <TextBox x:Name="WeldLength" ToolTip="l" Margin="0,0,4,0"/><TextBox x:Name="WeldPitch" ToolTip="(e)"/>
+        </UniformGrid>
+        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingWeldTail}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="WeldTail"/>
+       </StackPanel>
+       <Button x:Name="AutoCentreLinesButton" Content="{I18N {x:Static r:LangKeys.DrawingAutoCentreLines}}" Click="AutoCentreLines" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
        <StackPanel x:Name="SurfaceFinishPanel" Visibility="Collapsed">
         <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingRoughnessRa}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="SurfaceRa" Text="3.2"/>
         <CheckBox x:Name="SurfaceMaterialRemoval" Content="{I18N {x:Static r:LangKeys.DrawingMaterialRemoval}}" IsChecked="True" Margin="0,6,0,0"/>

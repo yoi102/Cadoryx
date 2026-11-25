@@ -182,12 +182,16 @@ internal static class DrawingAnnotationGuard
 /// </summary>
 public sealed record DrawingWeldSymbol(Guid Id,Guid ViewId,DrawingTopologyReference Source,Point2d PositionMm,double LegMm,bool AllAround,string? StaleReason=null)
 {
+    /// <summary>The fields beyond a plain arrow-side fillet; with a kind other than fillet, <see cref="LegMm"/> is the authored size.</summary>
+    public DrawingWeldDetail? Detail {get;init;}
+    public bool IsFillet=>Detail is null or {Kind:DrawingWeldKind.Fillet};
     public double ThroatMm=>LegMm/Math.Sqrt(2);
     public string ThroatText=>FormattableString.Invariant($"a{ThroatMm:0.##}");
     public string LegText=>FormattableString.Invariant($"z{LegMm:0.##}");
     public void Validate(DocumentId document)
     {
         DrawingAnnotationGuard.Common(Id,ViewId,PositionMm,StaleReason);Source.Validate(document);
+        Detail?.Validate();
         if(!double.IsFinite(LegMm)||LegMm is <= 0 or > 1000)throw new CadValidationException("Invalid weld symbol leg.");
     }
 }

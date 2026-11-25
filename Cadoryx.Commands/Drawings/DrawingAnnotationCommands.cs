@@ -20,6 +20,14 @@ public static class DrawingAnnotationCommands
     /// <summary>Attaches an ISO 1302 surface texture symbol (Ra) to a face.</summary>
     public static ICadDocumentCommand PutSurfaceFinish(Guid sheet,DrawingSurfaceFinishSymbol value,bool replace=false)=>
         new PutAnnotationCommand(sheet,value,replace);
+    /// <summary>Attaches a centre line to a complete cylinder; its axis and length are proved by the kernel.</summary>
+    public static ICadDocumentCommand PutCentreMark(Guid sheet,DrawingCentreMark value,bool replace=false)=>new PutAnnotationCommand(sheet,value,replace);
+    /// <summary>The revision table: its rows and its place (null hides it).</summary>
+    public static ICadDocumentCommand SetRevisions(Guid sheetId,IReadOnlyList<DrawingRevision> rows,Point2d? position)=>new EditDocumentCommand("Edit revision table",document=>
+    {
+        var sheet=document.DrawingSheets[sheetId] with{Revisions=[..rows],RevisionTablePositionMm=position};sheet.Validate(document.Id);
+        return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet)};
+    });
     /// <summary>The weld leg of the bead a reference lands on, or an error when it is not a fillet weld.</summary>
     internal static double WeldLeg(DocumentSnapshot document,DrawingTopologyReference source)=>
         document.Bodies.TryGetValue(source.BodyId,out var body)&&body.Producer is {} producer&&document.Features.TryGetValue(producer,out var feature)&&
@@ -30,7 +38,7 @@ public static class DrawingAnnotationCommands
         if(sheet.ControlFrames.Any(f=>f.ReferencedDatumIds.Contains(id)))throw new CadValidationException("Delete dependent control frames before deleting their datum.");
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with
         {DatumSymbols=[..sheet.DatumSymbols.Where(d=>d.Id!=id)],ControlFrames=[..sheet.ControlFrames.Where(f=>f.Id!=id)],Balloons=[..sheet.Balloons.Where(b=>b.Id!=id)],WeldSymbols=[..sheet.WeldSymbols.Where(w=>w.Id!=id)],
-            SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Where(f=>f.Id!=id)]})};
+            SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Where(f=>f.Id!=id)],CentreMarks=[..sheet.CentreMarks.Where(m=>m.Id!=id)]})};
     });
     public static ICadDocumentCommand Move(Guid sheetId,Guid id,Point2d position)=>new EditDocumentCommand("Move manufacturing annotation",document=>
     {
@@ -101,11 +109,11 @@ public static class DrawingAnnotationCommands
             {
                 DrawingDatumSymbol d=>(d.Id,d.ViewId,d.Source),DrawingFeatureControlFrame f=>(f.Id,f.ViewId,f.Source),
                 DrawingAssemblyBalloon b=>(b.Id,b.ViewId,b.Source),DrawingWeldSymbol w=>(w.Id,w.ViewId,w.Source),
-                DrawingSurfaceFinishSymbol s=>(s.Id,s.ViewId,s.Source),_=>throw new NotSupportedException()
+                DrawingSurfaceFinishSymbol s=>(s.Id,s.ViewId,s.Source),DrawingCentreMark c=>(c.Id,c.ViewId,c.Source),_=>throw new NotSupportedException()
             };
             bool exists=value switch{DrawingDatumSymbol=>sheet.DatumSymbols.Any(d=>d.Id==id),
                 DrawingFeatureControlFrame=>sheet.ControlFrames.Any(f=>f.Id==id),DrawingWeldSymbol=>sheet.WeldSymbols.Any(w=>w.Id==id),
-                DrawingSurfaceFinishSymbol=>sheet.SurfaceFinishSymbols.Any(f=>f.Id==id),_=>sheet.Balloons.Any(b=>b.Id==id)};
+                DrawingSurfaceFinishSymbol=>sheet.SurfaceFinishSymbols.Any(f=>f.Id==id),DrawingCentreMark=>sheet.CentreMarks.Any(c=>c.Id==id),_=>sheet.Balloons.Any(b=>b.Id==id)};
             if(exists!=replace)throw new CadValidationException("Annotation identity does not match the requested edit.");
             var view=sheet.Views.SingleOrDefault(v=>v.Id==owner)??throw new CadValidationException("Annotation drawing view is missing.");
             await VerifyAsync(context,view,reference,token).ConfigureAwait(false);
@@ -115,6 +123,7 @@ public static class DrawingAnnotationCommands
                 DrawingFeatureControlFrame {Target:DrawingToleranceTarget.Axis} f=>f with{SizeEvidence=await SizeAsync(context,f.Source,f.SizeEvidence,token).ConfigureAwait(false)},
                 DrawingDatumSymbol {FeatureType:DrawingDatumFeatureType.PlanarSizeMedianPlane} d=>d with{PlanarSizeEvidence=await Planar(d.PlanarSizeEvidence).ConfigureAwait(false)},
                 DrawingFeatureControlFrame {Target:DrawingToleranceTarget.MedianPlane} f=>f with{PlanarSizeEvidence=await Planar(f.PlanarSizeEvidence).ConfigureAwait(false)},
+                DrawingCentreMark c=>c with{Size=await SizeAsync(context,c.Source,c.Size,token).ConfigureAwait(false)},
                 _=>value
             };
             Task<DrawingPlanarSizeEvidence> Planar(DrawingPlanarSizeEvidence? proof)=>proof is not null?
@@ -135,6 +144,7 @@ public static class DrawingAnnotationCommands
                 DrawingWeldSymbol w=>sheet with{WeldSymbols=replace?sheet.WeldSymbols.SetItem(sheet.WeldSymbols.FindIndex(x=>x.Id==id),Weld(w)):sheet.WeldSymbols.Add(Weld(w))},
                 DrawingSurfaceFinishSymbol s=>sheet with{SurfaceFinishSymbols=replace?sheet.SurfaceFinishSymbols.SetItem(sheet.SurfaceFinishSymbols.FindIndex(x=>x.Id==id),s with{StaleReason=null}):
                     sheet.SurfaceFinishSymbols.Add(s with{StaleReason=null})},
+                DrawingCentreMark c=>sheet with{CentreMarks=replace?sheet.CentreMarks.SetItem(sheet.CentreMarks.FindIndex(x=>x.Id==id),c with{StaleReason=null}):sheet.CentreMarks.Add(c with{StaleReason=null})},
                 _=>throw new NotSupportedException()
             };
             if(verified is DrawingDatumSymbol changed&&replace)
@@ -150,7 +160,7 @@ public static class DrawingAnnotationCommands
                 throw new CadValidationException("Reselect stale datum symbols before using them in a control frame.");
             token.ThrowIfCancellationRequested();
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)}).WithNewState());
-            DrawingWeldSymbol Weld(DrawingWeldSymbol w)=>w with{StaleReason=null,LegMm=WeldLeg(document,w.Source)};
+            DrawingWeldSymbol Weld(DrawingWeldSymbol w)=>w with{StaleReason=null,LegMm=w.IsFillet?WeldLeg(document,w.Source):w.LegMm};
             DrawingAssemblyBalloon Balloon(DrawingAssemblyBalloon b)=>b with{StaleReason=null,
                 Quantity=DrawingAssemblyParts.Quantity(document,sheet,b.Source.DefinitionId),PartName=document.Definitions[b.Source.DefinitionId].Name};
         }

@@ -34,6 +34,22 @@ public sealed class DrawingPrintTests
     }
 
     [Fact]
+    public void AChosenScaleOffsetAndFittingPlaceTheSheet()
+    {
+        Assert.Equal((.5,10d,20d,297d,210d),DrawingPrintDocument.Placement(Page(297,210),new(50,false,10,20)));
+        // An A3 sheet fitted into the printable area of upright A4 paper is turned and centred.
+        var options=new DrawingPrintOptions(FitToPaper:true,PaperWidthMm:210,PaperHeightMm:297,PrintableAreaMm:new(5,10,200,277));
+        var (scale,x,y,width,height)=DrawingPrintDocument.Placement(Page(420,297),options);
+        Assert.Equal((297d,210d),(width,height));Assert.Equal(277d/420,scale,9);Assert.Equal(10,x,6);Assert.Equal(5+(200-297*277d/420)/2,y,6);
+        Assert.True(DrawingPrintDocument.FitsPrintableArea(Page(420,297),options));
+        // The frame of a sheet starts 8 mm from its edge: margins of 5 mm print it, margins of 12 mm cut it off.
+        Assert.True(DrawingPrintDocument.FitsPrintableArea(Page(297,210),new(PaperWidthMm:297,PaperHeightMm:210,PrintableAreaMm:new(5,5,287,200))));
+        Assert.False(DrawingPrintDocument.FitsPrintableArea(Page(297,210),new(PaperWidthMm:297,PaperHeightMm:210,PrintableAreaMm:new(12,12,273,186))));
+        Assert.False(DrawingPrintDocument.FitsPrintableArea(Page(297,210),new(OffsetXMm:6,PaperWidthMm:297,PaperHeightMm:210,PrintableAreaMm:new(5,5,287,200))));
+        Assert.True(DrawingPrintDocument.FitsPrintableArea(Page(297,210),new()));
+    }
+
+    [Fact]
     public void EveryPageKeepsItsOwnSizeAndSettingsInTheJob()
     {
         Exception? failure=null;

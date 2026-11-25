@@ -6,7 +6,7 @@ namespace Cadoryx.Db.Drawings;
 
 internal static class DrawingAnnotationLayout
 {
-    internal static void Add(TechnicalDrawingSheet sheet,IReadOnlyDictionary<Guid,Point2d> origins,
+    internal static void Add(TechnicalDrawingSheet sheet,IReadOnlyDictionary<Guid,DrawingViewMap> maps,
         ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels)
     {
         void Line(double x1,double y1,double x2,double y2,double width=.18)=>lines.Add(new(new(x1,y1),new(x2,y2),false,width));
@@ -18,12 +18,12 @@ internal static class DrawingAnnotationLayout
         Point2d? Anchor(Guid viewId,DrawingTopologyReference reference,Vector3d? localPoint=null)
         {
             var view=sheet.Views.Single(v=>v.Id==viewId);
-            if(!origins.TryGetValue(viewId,out var origin))return null;
+            if(!maps.TryGetValue(viewId,out var map))return null;
             var source=view.Sources.FirstOrDefault(s=>s.Path.Equals(reference.Path)&&s.Body==reference.BodyId);
             if(source is null)return null;
             var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
             var point=DrawingPageLayout.ProjectDatum(projection,source.WorldTransform.Apply(localPoint??reference.LocalPoint));
-            return new(view.CenterMm.X+(point.X-origin.X)*view.Scale,view.CenterMm.Y-(point.Y-origin.Y)*view.Scale);
+            return map.ToPage(point);
         }
         void Leader(Guid view,DrawingTopologyReference reference,Point2d end,bool datum=false,Vector3d? localPoint=null)
         {
@@ -119,14 +119,95 @@ internal static class DrawingAnnotationLayout
             labels.Add(new(new(p.X-number.Length*.85,p.Y+1),number,2.8));
             if(balloon.StaleReason is not null)labels.Add(new(new(p.X-4,p.Y-5),"[STALE]",2));
         }
+        void WeldDetail(DrawingWeldSymbol weld,DrawingWeldDetail detail,Point2d knee,double mid,double end)
+        {
+            // ISO 2553 system A: the other side stands on a dashed line; a weld on both sides needs none.
+            double dashed=knee.Y+1.5;
+            if(detail.Side!=DrawingWeldSide.Both)lines.Add(new(new(knee.X,dashed),new(end,dashed),true,.18));
+            void One(double y,double up)
+            {
+                // Symbol coordinates: x from its middle, h upwards from the reference line.
+                void L(double x1,double h1,double x2,double h2)=>Line(mid+x1,y-up*h1,mid+x2,y-up*h2);
+                void Arc(double cx,double ch,double r,double begin,double end2)
+                {for(int i=0;i<12;i++){double a=begin+(end2-begin)*i/12,b=begin+(end2-begin)*(i+1)/12;L(cx+r*Math.Cos(a),ch+r*Math.Sin(a),cx+r*Math.Cos(b),ch+r*Math.Sin(b));}}
+                double top=3.5;
+                switch(detail.Kind)
+                {
+                    case DrawingWeldKind.SquareButt:L(-.7,0,-.7,3.5);L(.7,0,.7,3.5);break;
+                    case DrawingWeldKind.VButt:L(-2,3.5,0,0);L(0,0,2,3.5);break;
+                    case DrawingWeldKind.BevelButt:L(-.5,0,-.5,3.5);L(-.5,0,2,3.5);break;
+                    case DrawingWeldKind.UButt:L(0,0,0,1.5);Arc(0,3.5,2,Math.PI,2*Math.PI);break;
+                    case DrawingWeldKind.JButt:L(-.5,0,-.5,3.5);Arc(-.5,3.5,2,1.5*Math.PI,2*Math.PI);break;
+                    case DrawingWeldKind.Plug:L(-2,0,-2,2.5);L(-2,2.5,2,2.5);L(2,2.5,2,0);top=2.5;break;
+                    case DrawingWeldKind.Spot:Arc(0,1.75,1.75,0,2*Math.PI);break;
+                    case DrawingWeldKind.Seam:Arc(0,1.75,1.75,0,2*Math.PI);L(-2.6,1.25,2.6,1.25);L(-2.6,2.25,2.6,2.25);break;
+                    default:L(0,0,0,3.5);L(0,3.5,3,0);break;
+                }
+                if(detail.Contour==DrawingWeldContour.Flat)L(-2,top+.9,2,top+.9);
+                else if(detail.Contour!=DrawingWeldContour.None)
+                {bool convex=detail.Contour==DrawingWeldContour.Convex;Arc(0,top+(convex?.2:2.2),1.4,convex?.2:Math.PI+.2,convex?Math.PI-.2:2*Math.PI-.2);}
+                double text=up>0?y-1:y+3.2;string size=weld.IsFillet?weld.ThroatText+" "+weld.LegText:FormattableString.Invariant($"{(detail.Kind is DrawingWeldKind.Plug or DrawingWeldKind.Spot or DrawingWeldKind.Seam?"":"s")}{weld.LegMm:0.##}");
+                labels.Add(new(new(mid-3.5-size.Length*1.5,text),size,2.6));
+                if(detail.LengthText.Length>0)labels.Add(new(new(mid+4,text),detail.LengthText,2.6));
+            }
+            if(detail.Side!=DrawingWeldSide.Other)One(knee.Y,1);
+            if(detail.Side==DrawingWeldSide.Other)One(dashed,-1);
+            if(detail.Side==DrawingWeldSide.Both)One(knee.Y,-1);
+            if(detail.FieldWeld){Line(knee.X,knee.Y,knee.X,knee.Y-8);Line(knee.X,knee.Y-8,knee.X+3,knee.Y-6.5);Line(knee.X+3,knee.Y-6.5,knee.X,knee.Y-5);}
+            if(detail.Tail.Length>0)
+            {Line(end,knee.Y,end+3,knee.Y-3);Line(end,knee.Y,end+3,knee.Y+3);labels.Add(new(new(end+4,knee.Y+1),detail.Tail,2.4));}
+        }
+        foreach(var mark in sheet.CentreMarks)
+        {
+            if(mark.Size is not {} size||!maps.TryGetValue(mark.ViewId,out var map))continue;
+            var view=sheet.Views.Single(v=>v.Id==mark.ViewId);
+            if(view.Sources.FirstOrDefault(s=>s.Path.Equals(mark.Source.Path)&&s.Body==mark.Source.BodyId) is not {} source)continue;
+            var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
+            Point2d OnPage(Vector3d local)=>map.ToPage(DrawingPageLayout.ProjectDatum(projection,source.WorldTransform.Apply(local)));
+            void Centre(Point2d a,Point2d b)
+            {if(view.Kind!=DrawingViewKind.Detail||Math.Max(double.Hypot(a.X-view.CenterMm.X,a.Y-view.CenterMm.Y),double.Hypot(b.X-view.CenterMm.X,b.Y-view.CenterMm.Y))<=view.DetailRadius*view.Scale)lines.Add(new(a,b,false,.13,true));}
+            var from=DrawingPageLayout.ProjectDatum(projection,source.WorldTransform.Apply(size.Origin));
+            var to=DrawingPageLayout.ProjectDatum(projection,source.WorldTransform.Apply(size.Origin+size.Direction*size.LengthMm));
+            var p=OnPage(size.Origin);var q=OnPage(size.Origin+size.Direction*size.LengthMm);
+            if(double.Hypot(to.X-from.X,to.Y-from.Y)<1e-6*Math.Max(1,size.LengthMm))
+            {
+                double reach=size.DiameterMm/2*view.Scale+mark.ExtensionMm;
+                Centre(new(p.X-reach,p.Y),new(p.X+reach,p.Y));Centre(new(p.X,p.Y-reach),new(p.X,p.Y+reach));
+            }
+            else
+            {
+                double dx=q.X-p.X,dy=q.Y-p.Y,length=double.Hypot(dx,dy);if(length<1e-9)continue;dx*=mark.ExtensionMm/length;dy*=mark.ExtensionMm/length;
+                Centre(new(p.X-dx,p.Y-dy),new(q.X+dx,q.Y+dy));
+            }
+            if(mark.StaleReason is not null)labels.Add(new(new(p.X+1,p.Y-1),"[STALE]",2));
+        }
+        if(!sheet.Revisions.IsEmpty&&sheet.RevisionTablePositionMm is {} revisions)
+        {
+            string Caption(string en,string zh,string ja)=>sheet.Template?.Language switch
+                {DrawingCaptionLanguage.Chinese=>zh,DrawingCaptionLanguage.Japanese=>ja,_=>en};
+            double[] columns=[0,12,72,92,TechnicalDrawingSheet.RevisionTableWidthMm];double height=sheet.RevisionTableHeightMm;
+            Rect(revisions.X,revisions.Y,TechnicalDrawingSheet.RevisionTableWidthMm,height);
+            foreach(double x in columns[1..4])Line(revisions.X+x,revisions.Y,revisions.X+x,revisions.Y+height);
+            void Row(int row,string[] cells)
+            {
+                double y=revisions.Y+6*row;if(row>0)Line(revisions.X,y,revisions.X+TechnicalDrawingSheet.RevisionTableWidthMm,y);
+                for(int i=0;i<4;i++)labels.Add(new(new(revisions.X+columns[i]+1,y+4.3),cells[i],2.4,MaxWidthMm:columns[i+1]-columns[i]-2));
+            }
+            Row(0,[Caption("Rev","版次","改訂"),Caption("Description","更改内容","変更内容"),Caption("Date","日期","日付"),Caption("By","签名","担当")]);
+            for(int i=0;i<sheet.Revisions.Length;i++){var r=sheet.Revisions[i];Row(i+1,[r.Mark,r.Description,r.Date,r.By]);}
+        }
         foreach(var weld in sheet.WeldSymbols)
         {
             // Arrow line from the bead to the knee, then a 24 mm reference line with the fillet triangle standing on it (ISO 2553).
             var knee=weld.PositionMm;double end=knee.X+24,mid=knee.X+12;
             Leader(weld.ViewId,weld.Source,knee);Line(knee.X,knee.Y,end,knee.Y,.25);
+            if(weld.Detail is {} detail)WeldDetail(weld,detail,knee,mid,end);
+            else
+            {
             Line(mid-2.5,knee.Y,mid,knee.Y-3.5);Line(mid,knee.Y-3.5,mid,knee.Y);
             labels.Add(new(new(mid-3-weld.ThroatText.Length*1.6,knee.Y-1),weld.ThroatText,2.6));
             labels.Add(new(new(mid+1.5,knee.Y-1),weld.LegText,2.6));
+            }
             if(weld.AllAround)Circle(knee.X,knee.Y,1.5);
             if(weld.StaleReason is not null)labels.Add(new(new(knee.X,knee.Y+4),"[STALE]",2));
         }

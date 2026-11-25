@@ -4239,4 +4239,115 @@
   <data name="MaterialSpecificHeat" xml:space="preserve">
     <value>比热容 (J/(kg·K))</value>
   </data>
+  <data name="DrawingPrintScale" xml:space="preserve">
+    <value>打印比例</value>
+  </data>
+  <data name="DrawingPrintOffset" xml:space="preserve">
+    <value>打印偏移 X; Y（毫米）</value>
+  </data>
+  <data name="DrawingPrintFit" xml:space="preserve">
+    <value>适应纸张</value>
+  </data>
+  <data name="DrawingPrintCutOff" xml:space="preserve">
+    <value>图纸有一部分在打印机可打印区域之外，会被裁掉。仍要打印吗？</value>
+  </data>
+  <data name="DrawingViewGaps" xml:space="preserve">
+    <value>断裂</value>
+  </data>
+  <data name="DrawingViewGapsHint" xml:space="preserve">
+    <value>省略的投影范围，例如 x 20..80; y 5..40；尺寸仍是真实值。</value>
+  </data>
+  <data name="DrawingContinueSet" xml:space="preserve">
+    <value>添加到基线/坐标尺寸组</value>
+  </data>
+  <data name="DrawingContinueSetHint" xml:space="preserve">
+    <value>先选中一个水平、垂直或坐标尺寸，再拾取另一个第二基准。</value>
+  </data>
+  <data name="DrawingFit" xml:space="preserve">
+    <value>公差配合 (ISO 286)</value>
+  </data>
+  <data name="DrawingMeasureHorizontal" xml:space="preserve">
+    <value>水平</value>
+  </data>
+  <data name="DrawingMeasureVertical" xml:space="preserve">
+    <value>垂直</value>
+  </data>
+  <data name="DrawingMeasureOrdinateX" xml:space="preserve">
+    <value>坐标 X</value>
+  </data>
+  <data name="DrawingMeasureOrdinateY" xml:space="preserve">
+    <value>坐标 Y</value>
+  </data>
+  <data name="DrawingWeldKind" xml:space="preserve">
+    <value>焊缝类型、侧别、表面形状</value>
+  </data>
+  <data name="DrawingWeldField" xml:space="preserve">
+    <value>现场焊</value>
+  </data>
+  <data name="DrawingWeldSizes" xml:space="preserve">
+    <value>尺寸、数量、长度、间距</value>
+  </data>
+  <data name="DrawingWeldTail" xml:space="preserve">
+    <value>尾部（工艺、标准）</value>
+  </data>
+  <data name="DrawingWeldFillet" xml:space="preserve">
+    <value>角焊</value>
+  </data>
+  <data name="DrawingWeldSquareButt" xml:space="preserve">
+    <value>I 形对接</value>
+  </data>
+  <data name="DrawingWeldVButt" xml:space="preserve">
+    <value>V 形对接</value>
+  </data>
+  <data name="DrawingWeldBevelButt" xml:space="preserve">
+    <value>单边 V 形</value>
+  </data>
+  <data name="DrawingWeldUButt" xml:space="preserve">
+    <value>U 形对接</value>
+  </data>
+  <data name="DrawingWeldJButt" xml:space="preserve">
+    <value>J 形对接</value>
+  </data>
+  <data name="DrawingWeldPlug" xml:space="preserve">
+    <value>塞焊</value>
+  </data>
+  <data name="DrawingWeldSpot" xml:space="preserve">
+    <value>点焊</value>
+  </data>
+  <data name="DrawingWeldSeam" xml:space="preserve">
+    <value>缝焊</value>
+  </data>
+  <data name="DrawingWeldSideArrow" xml:space="preserve">
+    <value>箭头侧</value>
+  </data>
+  <data name="DrawingWeldSideOther" xml:space="preserve">
+    <value>另一侧</value>
+  </data>
+  <data name="DrawingWeldSideBoth" xml:space="preserve">
+    <value>两侧</value>
+  </data>
+  <data name="DrawingWeldContourNone" xml:space="preserve">
+    <value>无表面符号</value>
+  </data>
+  <data name="DrawingWeldContourFlat" xml:space="preserve">
+    <value>平齐</value>
+  </data>
+  <data name="DrawingWeldContourConvex" xml:space="preserve">
+    <value>凸面</value>
+  </data>
+  <data name="DrawingWeldContourConcave" xml:space="preserve">
+    <value>凹面</value>
+  </data>
+  <data name="DrawingCentreLine" xml:space="preserve">
+    <value>中心线</value>
+  </data>
+  <data name="DrawingAutoCentreLines" xml:space="preserve">
+    <value>为此视图添加中心线</value>
+  </data>
+  <data name="DrawingRevisionTable" xml:space="preserve">
+    <value>修订表</value>
+  </data>
+  <data name="DrawingRevisionHint" xml:space="preserve">
+    <value>每行一条：版次 | 更改内容 | 日期 | 签名</value>
+  </data>
 </root>

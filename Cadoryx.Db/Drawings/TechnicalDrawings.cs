@@ -12,7 +12,8 @@ namespace Cadoryx.Db.Drawings;
 /// </summary>
 public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary,BrokenOut }
 public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch }
-public enum DrawingMeasureKind { Length,Angle,Radius,Diameter }
+/// <summary>Horizontal and vertical sizes and ordinates are measured along the axes of their view.</summary>
+public enum DrawingMeasureKind { Length,Angle,Radius,Diameter,Horizontal,Vertical,OrdinateX,OrdinateY }
 public enum DrawingStandard { ISO,GB,ASME }
 
 /// <summary>Persisted 2D geometry is a cache. Source identity, not the polyline order, controls refresh.</summary>
@@ -55,6 +56,8 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
     /// </summary>
     public ImmutableArray<Point2d> BreakBoundary {get;init;}=[];
     public const int MaximumBreakCorners=256;
+    /// <summary>Stretches of the projection left out of the drawing (an interrupted view); sizes are unaffected.</summary>
+    public ImmutableArray<DrawingViewGap> Gaps {get;init;}=[];
 
     /// <summary>Rejects a break polygon that is too small, too large, not finite or crossing itself.</summary>
     public static void ValidateBreakBoundary(IReadOnlyList<Point2d> corners)
@@ -119,6 +122,12 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
 
     public void Validate(DocumentId document)
     {
+        if(Gaps.IsDefault)throw new CadValidationException("Invalid drawing view gaps.");
+        if(!Gaps.IsEmpty)
+        {
+            if(Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)throw new CadValidationException("A detail or pictorial view cannot be interrupted.");
+            DrawingViewGap.Validate(Gaps,Scale);
+        }
         if(BreakBoundary.IsDefault)throw new CadValidationException("Invalid drawing view.");
         if(!BreakBoundary.IsEmpty)
         {
@@ -183,14 +192,22 @@ public sealed record TechnicalDrawingDimension(Guid Id,Guid ViewId,DrawingMeasur
     /// <summary>On the angle of a chamfer to its neighbouring face: also give the chamfer's length along that face ("2 x 45 deg"),
     /// measured on the drawn view.</summary>
     public bool Chamfer {get;init;}
+    /// <summary>An ISO 286 class (H7, g6) or fit (H7/g6) instead of the plain tolerances.</summary>
+    public string? Fit {get;init;}
     public void Validate(DocumentId document)
     {
+        if(Fit is {} fit)
+        {
+            if(Kind is not (DrawingMeasureKind.Diameter or DrawingMeasureKind.Length or DrawingMeasureKind.Horizontal or DrawingMeasureKind.Vertical)||UpperTolerance!=0||LowerTolerance!=0)
+                throw new CadValidationException("A fit belongs to a size without other tolerances.");
+            if(StaleReason is null&&Value>0)IsoFits.Validate(fit,Value);
+        }
         if(Id==Guid.Empty||ViewId==Guid.Empty||!Enum.IsDefined(Kind)||
            !double.IsFinite(TextPositionMm.X)||!double.IsFinite(TextPositionMm.Y)||
-           !double.IsFinite(Value)||Value<0||Value>1e9||
+           !double.IsFinite(Value)||Value<0&&!DrawingLinearDimensions.IsOrdinate(Kind)||Math.Abs(Value)>1e9||
            !double.IsFinite(UpperTolerance)||!double.IsFinite(LowerTolerance)||
            UpperTolerance is <0 or >1e6||LowerTolerance is <0 or >1e6||
-           Kind is DrawingMeasureKind.Length or DrawingMeasureKind.Angle && Second is null||
+           (Kind is DrawingMeasureKind.Length or DrawingMeasureKind.Angle||DrawingLinearDimensions.IsDirectional(Kind))&&Second is null||
            First is null||Kind is DrawingMeasureKind.Radius or DrawingMeasureKind.Diameter && First.RadiusMm<=0||
            // A cone has no single size or point to dimension; a sphere has no direction to measure an angle from.
            First.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace||Second?.Geometry==Cadoryx.Db.Assemblies.AssemblyDatumGeometry.ConeFace||
@@ -223,6 +240,12 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
     public ImmutableArray<DrawingWeldSymbol> WeldSymbols {get;init;}=[];
     public ImmutableArray<DrawingSurfaceFinishSymbol> SurfaceFinishSymbols {get;init;}=[];
     public Point2d? PartsTablePositionMm {get;init;}
+    public ImmutableArray<DrawingCentreMark> CentreMarks {get;init;}=[];
+    public ImmutableArray<DrawingRevision> Revisions {get;init;}=[];
+    /// <summary>Top left of the revision table; shown when there are revisions.</summary>
+    public Point2d? RevisionTablePositionMm {get;init;}
+    public const double RevisionTableWidthMm=120;
+    public double RevisionTableHeightMm=>6*(Revisions.Length+1);
     public static TechnicalDrawingSheet A4Landscape(string name)=>
         new(Guid.NewGuid(),name,297,210,LengthUnit.Millimeter,[],[],name);
 
@@ -284,6 +307,13 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
         foreach(var weld in WeldSymbols){if(weld is null)throw new CadValidationException("Missing weld symbol.");weld.Validate(document);Owner(weld.Id,weld.ViewId);}
         if(SurfaceFinishSymbols.IsDefault||SurfaceFinishSymbols.Length>512)throw new CadValidationException("Invalid surface finish symbol array.");
         foreach(var finish in SurfaceFinishSymbols){if(finish is null)throw new CadValidationException("Missing surface finish symbol.");finish.Validate(document);Owner(finish.Id,finish.ViewId);}
+        if(CentreMarks.IsDefault||CentreMarks.Length>2048)throw new CadValidationException("Invalid centre line array.");
+        foreach(var mark in CentreMarks){if(mark is null)throw new CadValidationException("Missing centre line.");mark.Validate(document);Owner(mark.Id,mark.ViewId);}
+        if(Revisions.IsDefault||Revisions.Length>64)throw new CadValidationException("Invalid revision table.");
+        foreach(var revision in Revisions)(revision??throw new CadValidationException("Missing revision.")).Validate();
+        if(Revisions.Select(r=>r.Mark.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=Revisions.Length)throw new CadValidationException("Revision marks must be unique on a sheet.");
+        if(RevisionTablePositionMm is {} table0&&(!double.IsFinite(table0.X)||!double.IsFinite(table0.Y)||table0.X<0||table0.Y<0||table0.X+RevisionTableWidthMm>WidthMm||table0.Y+RevisionTableHeightMm>HeightMm))
+            throw new CadValidationException("The revision table must fit on the sheet.");
         foreach(var holeTable in HoleTables)
         {
             if(holeTable is null)throw new CadValidationException("Missing hole table.");holeTable.Validate(document);Owner(holeTable.Id,holeTable.ViewId);

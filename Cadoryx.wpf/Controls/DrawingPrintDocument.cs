@@ -15,17 +15,53 @@ public static class DrawingPrintDocument
         (PageMediaSizeName.ISOA3,297,420),(PageMediaSizeName.ISOA4,210,297),(PageMediaSizeName.ISOA5,148,210)
     ];
 
-    public static FixedDocument Create(IEnumerable<DrawingPageLayout> pages,PrintTicket? settings=null)
+    public static FixedDocument Create(IEnumerable<DrawingPageLayout> pages,PrintTicket? settings=null,DrawingPrintOptions? options=null)
     {
         var document=new FixedDocument();
         foreach(var page in pages)
         {
+            if(options is not null&&(options.FitToPaper||options.ScalePercent!=100||options.OffsetXMm!=0||options.OffsetYMm!=0)){document.Pages.Add(Placed(page,settings,options));continue;}
             var fixedPage=new FixedPage{Width=page.WidthMm*DevicePixelsPerMm,Height=page.HeightMm*DevicePixelsPerMm,PrintTicket=TicketFor(page,settings)};
             fixedPage.Children.Add(new DrawingSheetCanvas(page));
             var content=new PageContent();((System.Windows.Markup.IAddChild)content).AddChild(fixedPage);
             document.Pages.Add(content);
         }
         return document;
+    }
+
+    private static PageContent Placed(DrawingPageLayout page,PrintTicket? settings,DrawingPrintOptions options)
+    {
+        var (scale,x,y,width,height)=Placement(page,options);
+        var fixedPage=new FixedPage{Width=width*DevicePixelsPerMm,Height=height*DevicePixelsPerMm};
+        // Fitting keeps the paper of the dialog; a chosen scale keeps the paper of the sheet.
+        fixedPage.PrintTicket=options.FitToPaper?settings?.Clone():TicketFor(page,settings);
+        var canvas=new DrawingSheetCanvas(page){LayoutTransform=new System.Windows.Media.ScaleTransform(scale,scale)};
+        FixedPage.SetLeft(canvas,x*DevicePixelsPerMm);FixedPage.SetTop(canvas,y*DevicePixelsPerMm);
+        fixedPage.Children.Add(canvas);
+        var content=new PageContent();((System.Windows.Markup.IAddChild)content).AddChild(fixedPage);return content;
+    }
+    /// <summary>The scale of a sheet on paper, where its top left corner goes and the paper size, all in millimetres.</summary>
+    public static (double Scale,double XMm,double YMm,double WidthMm,double HeightMm) Placement(DrawingPageLayout page,DrawingPrintOptions options)
+    {
+        if(!options.FitToPaper)
+            return(options.ScalePercent/100,options.OffsetXMm,options.OffsetYMm,page.WidthMm,page.HeightMm);
+        double width=options.PaperWidthMm,height=options.PaperHeightMm;var area=options.PrintableAreaMm??new System.Windows.Rect(0,0,width,height);
+        // The dialog may hold the paper the other way round than the sheet.
+        if(page.WidthMm>page.HeightMm!=width>height){(width,height)=(height,width);area=new(area.Y,area.X,area.Height,area.Width);}
+        double scale=Math.Min(area.Width/page.WidthMm,area.Height/page.HeightMm);
+        return(scale,area.X+(area.Width-page.WidthMm*scale)/2+options.OffsetXMm,area.Y+(area.Height-page.HeightMm*scale)/2+options.OffsetYMm,width,height);
+    }
+    /// <summary>Whether everything drawn on the sheet lies where the printer can print; true when the printer does not say.</summary>
+    public static bool FitsPrintableArea(DrawingPageLayout page,DrawingPrintOptions options)
+    {
+        if(options.PrintableAreaMm is not {} area||page.Lines.IsEmpty)return true;
+        var (scale,x,y,width,height)=Placement(page,options);
+        if(page.WidthMm>page.HeightMm!=options.PaperWidthMm>options.PaperHeightMm)area=new(area.Y,area.X,area.Height,area.Width);
+        // The printable margins are those of the paper, whatever its size.
+        double left=area.X,top=area.Y,paperWidth=page.WidthMm>page.HeightMm==options.PaperWidthMm>options.PaperHeightMm?options.PaperWidthMm:options.PaperHeightMm,
+            paperHeight=options.PaperWidthMm+options.PaperHeightMm-paperWidth,right=paperWidth-area.Right,bottom=paperHeight-area.Bottom;
+        double minX=page.Lines.Min(l=>Math.Min(l.A.X,l.B.X)),maxX=page.Lines.Max(l=>Math.Max(l.A.X,l.B.X)),minY=page.Lines.Min(l=>Math.Min(l.A.Y,l.B.Y)),maxY=page.Lines.Max(l=>Math.Max(l.A.Y,l.B.Y));
+        return x+minX*scale>=left-.01&&y+minY*scale>=top-.01&&x+maxX*scale<=width-right+.01&&y+maxY*scale<=height-bottom+.01;
     }
 
     /// <summary>The print settings of one page: the person's own (copies, colour, two-sided), with the paper, orientation and
@@ -52,3 +88,7 @@ public static class DrawingPrintDocument
             accepted.PageScalingFactor is null or 100;
     }
 }
+
+/// <summary>How sheets go onto paper: a scale with an offset, or fitted and centred in the printable area of the paper in the dialog. Millimetres.</summary>
+public sealed record DrawingPrintOptions(double ScalePercent=100,bool FitToPaper=false,double OffsetXMm=0,double OffsetYMm=0,
+    double PaperWidthMm=210,double PaperHeightMm=297,System.Windows.Rect? PrintableAreaMm=null);

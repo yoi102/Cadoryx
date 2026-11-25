@@ -47,6 +47,7 @@ public partial class TechnicalDrawingWindow
             strings.GetString("DrawingMeasure"+kind)??kind.ToString())).ToArray();MeasureChoice.SelectedIndex=0;
         DatumKindChoice.ItemsSource=new[]{new DatumChoice(TopologyKind.Face,strings.GetString("DrawingDatumFace")??"Face"),
             new DatumChoice(TopologyKind.Edge,strings.GetString("DrawingDatumEdge")??"Edge")};DatumKindChoice.SelectedIndex=0;
+        InitializeManufacturing();
         UnitChoice.ItemsSource=new[]{new UnitChoiceItem(LengthUnit.Millimeter,"mm"),
             new UnitChoiceItem(LengthUnit.Centimeter,"cm"),new UnitChoiceItem(LengthUnit.Meter,"m"),
             new UnitChoiceItem(LengthUnit.Inch,"in")};UnitChoice.DisplayMemberPath="Name";
@@ -98,7 +99,8 @@ public partial class TechnicalDrawingWindow
         SheetList.SelectedItem=sheets.FirstOrDefault(s=>s.Id==sheetId)??sheets.FirstOrDefault();
         if(Sheet is {} sheet)
         {
-            ViewList.ItemsSource=sheet.Views;
+            ShowRevisions(sheet);
+        ViewList.ItemsSource=sheet.Views;
             ViewList.SelectedItem=sheet.Views.FirstOrDefault(v=>v.Id==viewId);
             DimensionList.ItemsSource=sheet.Dimensions;
             DimensionList.SelectedItem=sheet.Dimensions.FirstOrDefault(d=>d.Id==dimensionId);
@@ -188,6 +190,7 @@ public partial class TechnicalDrawingWindow
             DetailY.Text=focus.Y.ToString(CultureInfo.CurrentCulture);
             DetailRadius.Text=view.DetailRadius.ToString(CultureInfo.CurrentCulture);
         }
+        ViewGaps.Text=DrawingViewGap.Format(view.Gaps);
         BreakOutline.Text=string.Join("; ",view.BreakBoundary.Select(p=>FormattableString.Invariant($"{p.X:0.###},{p.Y:0.###}")));
         UpdateActions();
     }
@@ -206,7 +209,7 @@ public partial class TechnicalDrawingWindow
     {
         if(PickSecondButton is null||SecondEvidence is null)return;
         var needsSecond=(MeasureChoice.SelectedItem as MeasureChoiceItem)?.Kind is
-            DrawingMeasureKind.Length or DrawingMeasureKind.Angle;
+            DrawingMeasureKind.Length or DrawingMeasureKind.Angle or >=DrawingMeasureKind.Horizontal;
         PickSecondButton.Visibility=needsSecond?Visibility.Visible:Visibility.Collapsed;
         SecondEvidence.Visibility=PickSecondButton.Visibility;
         if(!needsSecond){second=null;SecondEvidence.Text="—";}
@@ -223,6 +226,7 @@ public partial class TechnicalDrawingWindow
         MeasureChoice.SelectedItem=MeasureChoice.Items.OfType<MeasureChoiceItem>().First(choice=>choice.Kind==dimension.Kind);
         ToleranceUpper.Text=dimension.UpperTolerance.ToString(CultureInfo.CurrentCulture);
         ToleranceLower.Text=dimension.LowerTolerance.ToString(CultureInfo.CurrentCulture);
+        DimensionFit.Text=dimension.Fit??"";
     }
     private string Evidence(AssemblyDatumReference? datum)
     {
@@ -492,7 +496,8 @@ public partial class TechnicalDrawingWindow
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
            snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
-               s.ControlFrames.Any(f=>f.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||
+               s.ControlFrames.Any(f=>f.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
+               s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||
                s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))))
             throw new CadValidationException("Refresh or reselect stale drawing references before delivery.");
     }
@@ -519,14 +524,19 @@ public partial class TechnicalDrawingWindow
             var sheets=snapshot.DrawingSheets.Values.OrderBy(s=>s.Name,StringComparer.Ordinal).ThenBy(s=>s.Id).ToArray();
             var pages=sheets.Select((sheet,index)=>DrawingPageLayout.Create(sheet,index+1,sheets.Length)).ToArray();
             // Ask the printer what it makes of each page before printing: paper it does not have comes out scaled or cut off.
-            var missing=pages.Where(p=>!DrawingPrintDocument.HasPaper(dialog.PrintQueue.MergeAndValidatePrintTicket(dialog.PrintTicket,
+            var print=PrintOptions(dialog);
+            // At a chosen scale the sheet keeps its paper; fitting uses the paper chosen in the dialog.
+            var missing=print.FitToPaper?[]:pages.Where(p=>!DrawingPrintDocument.HasPaper(dialog.PrintQueue.MergeAndValidatePrintTicket(dialog.PrintTicket,
                 DrawingPrintDocument.TicketFor(p,dialog.PrintTicket)).ValidatedPrintTicket,p)).ToArray();
             if(missing.Length>0&&MessageBox.Show(this,string.Format(Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DrawingPrintPaperMissing",Cadoryx.Lang.Strings.Strings.Culture)??
                 "{0} cannot print these sheets on their paper at full size: {1}. The drawing scale may be wrong on paper. Print anyway?",dialog.PrintQueue.Name,
                 string.Join(", ",missing.Select(p=>$"{p.WidthMm:0.#} × {p.HeightMm:0.#} mm").Distinct())),Title,
                 MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;
+            var cut=pages.Where(p=>!DrawingPrintDocument.FitsPrintableArea(p,print)).ToArray();
+            if(cut.Length>0&&MessageBox.Show(this,Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DrawingPrintCutOff",Cadoryx.Lang.Strings.Strings.Culture)??
+                "Part of the drawing lies outside the area this printer can print and will be cut off. Print anyway?",Title,MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return;
             dialog.PrintQueue.CurrentJobSettings.Description=snapshot.Name;
-            System.Printing.PrintQueue.CreateXpsDocumentWriter(dialog.PrintQueue).Write(DrawingPrintDocument.Create(pages,dialog.PrintTicket),dialog.PrintTicket);
+            System.Printing.PrintQueue.CreateXpsDocumentWriter(dialog.PrintQueue).Write(DrawingPrintDocument.Create(pages,dialog.PrintTicket,print),dialog.PrintTicket);
         }
         catch(Exception error){Status.Text=error.Message;}
     }

@@ -72,7 +72,8 @@ public static class DrawingAutoDimensions
             var all=view.Strokes.SelectMany(s=>s.Points).ToArray();
             var origin=new Point2d((all.Min(p=>p.X)+all.Max(p=>p.X))/2,(all.Min(p=>p.Y)+all.Max(p=>p.Y))/2);
             double halfX=(all.Max(p=>p.X)-all.Min(p=>p.X))/2,halfY=(all.Max(p=>p.Y)-all.Min(p=>p.Y))/2;
-            Point2d Page(Point2d p)=>new(view.CenterMm.X+(p.X-origin.X)*view.Scale,view.CenterMm.Y-(p.Y-origin.Y)*view.Scale);
+            var map=DrawingViewMap.Create(view);
+            Point2d Page(Point2d p)=>map!.ToPage(p);
             var added=new List<TechnicalDrawingDimension>();
             bool Exists(AssemblyDatumReference first,AssemblyDatumReference? second)=>sheet.Dimensions.Concat(added).Any(d=>d.ViewId==viewId&&
                 (Same(d.First,first)&&Same(d.Second,second)||Same(d.First,second)&&Same(d.Second,first)));
@@ -181,7 +182,7 @@ public static class DrawingAutoDimensions
                 }
             }
             if(added.Count==0)throw new CadValidationException("Nothing new to dimension in this view.");
-            var dimensions=added.Select(d=>d with{Value=DrawingInputs.Measure(document,d)});
+            var dimensions=added.Select(d=>d with{Value=DrawingInputs.Measure(document,d,sheet)});
             var updated=sheet with{Dimensions=sheet.Dimensions.AddRange(dimensions)};updated.Validate(document.Id);
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)}).WithNewState());
             TechnicalDrawingDimension Dimension(DrawingMeasureKind kind,AssemblyDatumReference first,AssemblyDatumReference? second,Point2d text)=>

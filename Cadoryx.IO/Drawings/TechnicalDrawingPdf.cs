@@ -37,6 +37,7 @@ public static class TechnicalDrawingPdf
             {
                 var pen=new XPen(XColors.Black,XUnit.FromMillimeter(line.WidthMm).Point);
                 if(line.Hidden)pen.DashStyle=XDashStyle.Dash;
+                else if(line.Centre)pen.DashStyle=XDashStyle.DashDot;
                 graphics.DrawLine(pen,Point(line.A),Point(line.B));
             }
             foreach(var label in layout.Labels)

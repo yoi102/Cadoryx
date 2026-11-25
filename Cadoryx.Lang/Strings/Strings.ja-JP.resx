@@ -4239,4 +4239,115 @@
   <data name="MaterialSpecificHeat" xml:space="preserve">
     <value>比熱 (J/(kg·K))</value>
   </data>
+  <data name="DrawingPrintScale" xml:space="preserve">
+    <value>印刷倍率</value>
+  </data>
+  <data name="DrawingPrintOffset" xml:space="preserve">
+    <value>印刷オフセット X; Y (mm)</value>
+  </data>
+  <data name="DrawingPrintFit" xml:space="preserve">
+    <value>用紙に合わせる</value>
+  </data>
+  <data name="DrawingPrintCutOff" xml:space="preserve">
+    <value>図面の一部がプリンターの印刷可能領域の外にあり、切れます。印刷しますか？</value>
+  </data>
+  <data name="DrawingViewGaps" xml:space="preserve">
+    <value>破断（中間部省略）</value>
+  </data>
+  <data name="DrawingViewGapsHint" xml:space="preserve">
+    <value>省略する投影範囲（例 x 20..80; y 5..40）。寸法は実寸のままです。</value>
+  </data>
+  <data name="DrawingContinueSet" xml:space="preserve">
+    <value>並列・座標寸法に追加</value>
+  </data>
+  <data name="DrawingContinueSetHint" xml:space="preserve">
+    <value>水平・垂直・座標寸法を選び、別の第2基準を指定してください。</value>
+  </data>
+  <data name="DrawingFit" xml:space="preserve">
+    <value>はめあい (ISO 286)</value>
+  </data>
+  <data name="DrawingMeasureHorizontal" xml:space="preserve">
+    <value>水平</value>
+  </data>
+  <data name="DrawingMeasureVertical" xml:space="preserve">
+    <value>垂直</value>
+  </data>
+  <data name="DrawingMeasureOrdinateX" xml:space="preserve">
+    <value>座標 X</value>
+  </data>
+  <data name="DrawingMeasureOrdinateY" xml:space="preserve">
+    <value>座標 Y</value>
+  </data>
+  <data name="DrawingWeldKind" xml:space="preserve">
+    <value>溶接の種類・側・表面形状</value>
+  </data>
+  <data name="DrawingWeldField" xml:space="preserve">
+    <value>現場溶接</value>
+  </data>
+  <data name="DrawingWeldSizes" xml:space="preserve">
+    <value>寸法・個数・長さ・間隔</value>
+  </data>
+  <data name="DrawingWeldTail" xml:space="preserve">
+    <value>尾（溶接法・規格）</value>
+  </data>
+  <data name="DrawingWeldFillet" xml:space="preserve">
+    <value>すみ肉</value>
+  </data>
+  <data name="DrawingWeldSquareButt" xml:space="preserve">
+    <value>I形突合せ</value>
+  </data>
+  <data name="DrawingWeldVButt" xml:space="preserve">
+    <value>V形突合せ</value>
+  </data>
+  <data name="DrawingWeldBevelButt" xml:space="preserve">
+    <value>レ形突合せ</value>
+  </data>
+  <data name="DrawingWeldUButt" xml:space="preserve">
+    <value>U形突合せ</value>
+  </data>
+  <data name="DrawingWeldJButt" xml:space="preserve">
+    <value>J形突合せ</value>
+  </data>
+  <data name="DrawingWeldPlug" xml:space="preserve">
+    <value>プラグ</value>
+  </data>
+  <data name="DrawingWeldSpot" xml:space="preserve">
+    <value>スポット</value>
+  </data>
+  <data name="DrawingWeldSeam" xml:space="preserve">
+    <value>シーム</value>
+  </data>
+  <data name="DrawingWeldSideArrow" xml:space="preserve">
+    <value>矢の側</value>
+  </data>
+  <data name="DrawingWeldSideOther" xml:space="preserve">
+    <value>反対側</value>
+  </data>
+  <data name="DrawingWeldSideBoth" xml:space="preserve">
+    <value>両側</value>
+  </data>
+  <data name="DrawingWeldContourNone" xml:space="preserve">
+    <value>表面形状なし</value>
+  </data>
+  <data name="DrawingWeldContourFlat" xml:space="preserve">
+    <value>平ら</value>
+  </data>
+  <data name="DrawingWeldContourConvex" xml:space="preserve">
+    <value>凸</value>
+  </data>
+  <data name="DrawingWeldContourConcave" xml:space="preserve">
+    <value>凹</value>
+  </data>
+  <data name="DrawingCentreLine" xml:space="preserve">
+    <value>中心線</value>
+  </data>
+  <data name="DrawingAutoCentreLines" xml:space="preserve">
+    <value>このビューに中心線を追加</value>
+  </data>
+  <data name="DrawingRevisionTable" xml:space="preserve">
+    <value>改訂表</value>
+  </data>
+  <data name="DrawingRevisionHint" xml:space="preserve">
+    <value>1行に1件: 改訂 | 内容 | 日付 | 担当</value>
+  </data>
 </root>
