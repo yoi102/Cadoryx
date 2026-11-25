@@ -7,13 +7,13 @@ namespace Cadoryx.Kernel.Occt;
 
 public sealed partial class OcctGeometryKernel
 {
+    // Which branches a limit has depends on its surface, so that is decided where the geometry is read: only cylinders and spheres have a far one.
     private static bool SupportsFiniteSurfaceAuthor(ExtrusionOptions options)=>options.FromSurface is null||
-        options.Termination==ExtrusionTermination.FiniteSurface&&options.FromSurface.Branch==ExtrusionSurfaceBranch.Near&&
-        options.SurfaceBranch==ExtrusionSurfaceBranch.Near;
+        options.Termination==ExtrusionTermination.FiniteSurface&&options.SurfaceBranch is not null;
     private static void RequireSupportedFiniteSurfaceAuthor(ExtrusionOptions options)
     {
         if(!SupportsFiniteSurfaceAuthor(options))
-            throw new CadValidationException("A directionally single-valued finite FromUntil author requires explicit Near branches on both limits.");
+            throw new CadValidationException("A finite FromUntil author requires an explicit branch on both limits.");
     }
     private static void ConfirmGeneralFiniteSurface(Shape stop, Vector3d direction, ExtrusionSurfaceBranch? branch)
     {

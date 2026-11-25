@@ -91,7 +91,7 @@ public sealed class FiniteSurfaceFromEditorRetentionTests
         Assert.Equal(0,assets.Count);
     }
     [Fact]
-    public async Task FlatRoundAndCylindricalFacesAreNotOfferedAsAStart()
+    public async Task FlatRoundAndCylindricalFacesAreOfferedAsAStart()
     {
         var assets=new MemoryAssetStore();var held=new List<IAssetLease>();var kernel=new MarkerKernel{SupportsFrom=true};
         try
@@ -109,21 +109,9 @@ public sealed class FiniteSurfaceFromEditorRetentionTests
                             fresh.Surfaces.Add(new(new(until.LimitFace!,until.LimitGeometry!,kind),kind.ToString()));
                         fresh.Surfaces.Add(new(new(from.Selection,from.Geometry,ExtrusionSurfaceKind.General),"Freeform"));
                         fresh.Termination=ExtrusionTermination.FiniteSurface;
-                        Assert.Equal(3,fresh.Surfaces.Count);Assert.Equal("Freeform",Assert.Single(fresh.FromSurfaces).Label);
-                        // One freeform face cannot be both ends.
-                        Assert.False(fresh.ShowStartReference);
-                        fresh.Surfaces.Add(new(new(until.LimitFace!,until.LimitGeometry!,ExtrusionSurfaceKind.Plane),"Plane"));
-                        Assert.Equal(2,fresh.FromSurfaces.Count);Assert.True(fresh.ShowStartReference);
+                        Assert.Equal(3,fresh.Surfaces.Count);Assert.Equal(fresh.Surfaces,fresh.FromSurfaces);Assert.True(fresh.ShowStartReference);
                         fresh.Surfaces.Clear();Assert.Empty(fresh.FromSurfaces);
                     }
-                    // Ending a surface start at a cylinder says why, before the kernel is asked.
-                    await using var editor=new ExtrusionEditorViewModel(document,kernel,id);
-                    Assert.Contains(editor.SelectedFromSurface!,editor.FromSurfaces);
-                    var cylinder=new ExtrusionSurfaceChoice(new(until.LimitFace!,until.LimitGeometry!,ExtrusionSurfaceKind.Cylinder),"Cylinder");
-                    editor.Surfaces.Add(cylinder);editor.SelectedSurface=cylinder;
-                    int before=kernel.Calls;await editor.PreviewCommand.ExecuteAsync(null);
-                    Assert.Contains(Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ExtrusionFromNeedsFreeform",Cadoryx.Lang.Strings.Strings.Culture)!,editor.Status);
-                    Assert.Equal(before,kernel.Calls);Assert.False(editor.CanConfirm);
                 }
                 finally{document.Detach();}
             }

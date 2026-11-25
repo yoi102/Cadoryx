@@ -81,23 +81,20 @@ public sealed class PlanarSpanTests
     }
 
     [Fact]
-    public async Task CurvedEdgesSmallFacesAndOtherSurfacesAreRefused()
+    public async Task SmallFacesAndWrongPlacesAreRefused()
     {
         async Task<string> Refused(TopoDS_Shape from)
         {
             var (session,recipe,target)=await Setup(from,Freeform(12),RigidTransform3d.Identity,ExtrusionOperation.NewBody);await using var _=session;var before=session.Snapshot;
             var error=await Assert.ThrowsAnyAsync<Exception>(()=>Add(session,recipe,target));Assert.Same(before,session.Snapshot);return error.Message;
         }
-        TopoDS_Shape disc;
-        using(var at=new gp_Pnt(5,5,2))using(var up=new gp_Dir(0,0,1))using(var axes=new gp_Ax2(at,up))using(var circle=new gp_Circ(axes,9))
-        {using var edge=new BRepBuilderAPI_MakeEdge(circle);using var wire=new BRepBuilderAPI_MakeWire(edge.Edge());using var maker=new BRepBuilderAPI_MakeFace(wire.Wire(),true);disc=maker.Face();}
-        Assert.Contains("straight edges",await Refused(disc));
         Assert.Contains("whole material profile",await Refused(Polygon((4,4,2),(6,4,2),(6,9,2),(4,9,2))));
-        TopoDS_Shape barrel;
-        using(var at=new gp_Pnt(5,-1,-17))using(var along=new gp_Dir(0,1,0))using(var x=new gp_Dir(0,0,1))using(var axes=new gp_Ax3(at,along,x))using(var cylinder=new gp_Cylinder(axes,20))
-        {using var maker=new BRepBuilderAPI_MakeFace(cylinder,-.4,.4,0,12);barrel=maker.Face();}
-        Assert.Contains("unproven",await Refused(barrel));
         // Behind the sketch plane, or beyond the end, there is nothing to start from.
         await Refused(Tilted(-3,0));await Refused(Tilted(20,0));
+        // Of the surfaces that are neither flat, round nor freeform there is no proof.
+        TopoDS_Shape cone;
+        using(var at=new gp_Pnt(5,5,-20))using(var up=new gp_Dir(0,0,1))using(var axes=new gp_Ax3(at,up))using(var surface=new gp_Cone(axes,.3,2))
+        {using var maker=new BRepBuilderAPI_MakeFace(surface,0,2*Math.PI,0,60);cone=maker.Face();}
+        await Refused(cone);
     }
 }

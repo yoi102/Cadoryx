@@ -91,20 +91,20 @@ public sealed partial class OcctGeometryKernel
                 var x=recipe.Placement.Rotation.Rotate(new Vector3d(1,0,0));var y=recipe.Placement.Rotation.Rotate(new Vector3d(0,1,0));
                 var origin=recipe.Placement.Translation;
                 var plane=new Axis3(new(origin.X,origin.Y,origin.Z),new(normal.X,normal.Y,normal.Z),new(x.X,x.Y,x.Z),new(y.X,y.Y,y.Z));
+                if(OcctAnalyticSpan.Is(from)||OcctAnalyticSpan.Is(until))
+                {
+                    using var material=OcctAnalyticSpan.Material(profile,origin,direction,(from,first.Branch),(until,options.SurfaceBranch!.Value),token);
+                    using var joined=extractNewBody?null:options.Operation==ExtrusionOperation.Fuse?source.Fuse(material):source.Cut(material);
+                    using var analytic=extractNewBody?CopyFiniteSurfaceMaterial(material,token):CopyOffsetSolid(joined!,token);
+                    return FinishFiniteSpan(analytic,[(source,sourceMap),(fromRoot,fromMap),(untilRoot,untilMap)],assets,token);
+                }
+                if(first.Branch!=ExtrusionSurfaceBranch.Near||options.SurfaceBranch!=ExtrusionSurfaceBranch.Near)
+                    throw new CadValidationException("A directionally single-valued finite FromUntil author requires explicit Near branches on both limits.");
                 using var built=FiniteFromUntilNativeCandidate91.Build(source,profile,support,fromPatch??from,untilPatch??until,plane,
                     new(direction.X,direction.Y,direction.Z),options.Operation==ExtrusionOperation.Fuse,token,
                     fromGraph:fromPatch??fromRoot,untilGraph:untilPatch??untilRoot);
                 using var result=extractNewBody?CopyFiniteSurfaceMaterial(built.Material,token):CopyOffsetSolid(built.Result,token);
-                foreach(var item in new[]{(Shape:source,Map:sourceMap),(Shape:fromRoot,Map:fromMap),(Shape:untilRoot,Map:untilMap)})
-                {
-                    using var check=TopologySnapshot.Create(item.Shape);
-                    if(check.Fingerprint!=item.Map.Fingerprint)
-                        throw new CadValidationException("FromUntil construction changed an original source or complete limit graph.");
-                }
-                token.ThrowIfCancellationRequested();using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:true);
-                return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
-                    [new("HISTORY.UNSUPPORTED","Native FromUntil aggregate history does not prove a complete original-to-final map; reselect final topology explicitly."),
-                     new("STYLE.UNSUPPORTED","FromUntil result faces have no proved per-face style correspondence.")]);
+                return FinishFiniteSpan(result,[(source,sourceMap),(fromRoot,fromMap),(untilRoot,untilMap)],assets,token);
             }
             finally{foreach(var face in startFaces)face?.Dispose();}
         }
@@ -114,6 +114,19 @@ public sealed partial class OcctGeometryKernel
         }
     }
 
+    private static GeometryResult FinishFiniteSpan(Shape result,IEnumerable<(Shape Shape,TopologySnapshot Map)> originals,IAssetStore assets,CancellationToken token)
+    {
+        foreach(var item in originals)
+        {
+            using var check=TopologySnapshot.Create(item.Shape);
+            if(check.Fingerprint!=item.Map.Fingerprint)
+                throw new CadValidationException("FromUntil construction changed an original source or complete limit graph.");
+        }
+        token.ThrowIfCancellationRequested();using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:true);
+        return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
+            [new("HISTORY.UNSUPPORTED","Native FromUntil aggregate history does not prove a complete original-to-final map; reselect final topology explicitly."),
+             new("STYLE.UNSUPPORTED","FromUntil result faces have no proved per-face style correspondence.")]);
+    }
     private static void ConfirmOriginalFiniteSpanLimit(Shape originalGraph,Shape exactMember,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -125,24 +138,14 @@ public sealed partial class OcctGeometryKernel
         _=FreeformAuthoring.InspectOriginalFacePCurveRepresentations(exactMember);
     }
 
-    // Planes with straight edges are handled; cylinders, spheres and curved edges still go to the coefficient guards, which refuse them.
+    // Planes, cylinders and spheres are handled (see OcctAnalyticSpan and the plane patch below); other surfaces go to the coefficient guards.
     static partial void TryConfirmOriginalAnalyticSpanLimit(Shape originalGraph,Shape exactMember,
         CancellationToken token,ref bool handled);
     static partial void TryConfirmOriginalAnalyticSpanLimit(Shape originalGraph,Shape exactMember,CancellationToken token,ref bool handled)
     {
-        if(exactMember.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return;
-        RequireStraightEdges(exactMember,token);handled=true;
-    }
-    private static void RequireStraightEdges(Shape face,CancellationToken token)
-    {
-        foreach(var part in face.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
-        using(part)
-        {
-            token.ThrowIfCancellationRequested();
-            using var edge=global::OCCT.TopoDSFunctions.Edge(part);using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(edge);
-            if(curve.GetType()!=global::OCCT.GeomAbs_CurveType.GeomAbs_Line)
-                throw new CadValidationException("A planar From or Until face must be bounded by straight edges; curved edges have no boundary proof.");
-        }
+        token.ThrowIfCancellationRequested();
+        handled=exactMember.GetFaceSurfaceSnapshot().SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere;
     }
 
     /// <summary>
@@ -151,7 +154,7 @@ public sealed partial class OcctGeometryKernel
     /// </summary>
     private static Shape? PlanarSpanPatch(Shape limit)
     {
-        if(limit.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)return null;
+        if(limit.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane||OcctAnalyticSpan.Is(limit))return null;
         using var copier=new global::OCCT.BRepBuilderAPI_Copy(limit);using var copy=copier.Shape();using var face=global::OCCT.TopoDSFunctions.Face(copy);
         double u1=0,u2=0,v1=0,v2=0;global::OCCT.BRepTools.UVBounds(face,ref u1,ref u2,ref v1,ref v2);
         double margin=Math.Max(u2-u1,v2-v1)*1e-6;u1-=margin;u2+=margin;v1-=margin;v2+=margin;
