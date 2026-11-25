@@ -68,6 +68,8 @@ public sealed partial class OcctGeometryKernel
                 builder.UpdateEdge(edge,forward?curve:second,forward?second:curve,replacement,tolerance);
             }
             else builder.UpdateEdge(edge,curve,replacement,tolerance);
+            // The edge forgets the surface that is no longer there.
+            using var none=new global::OCCT.Handle_Geom2d_Curve();builder.UpdateEdge(edge,none,face,tolerance);
         }
         using(var forward=source.Oriented(global::OCCT.TopAbs_Orientation.TopAbs_FORWARD))using(var walk=new global::OCCT.TopoDS_Iterator(forward,true,true))
             for(;walk.More();walk.Next()){using var wire=walk.Value();builder.Add(replacement,wire);}
