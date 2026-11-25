@@ -95,7 +95,7 @@ public sealed partial class XdeDocument
         if (!present) return null;
         using var comment = Handle_TDataStd_Comment.DownCast(found);
         using var text = comment.Get();
-        return text.ToString();
+        return text.ToExtString();
     }
 
     internal void SetComment(string entry, string? value)

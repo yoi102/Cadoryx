@@ -105,7 +105,7 @@ public sealed class PerformanceSampleTests(ITestOutputHelper output)
             await Measure("save",()=>session.SaveAsync(new CadDocumentStorage(),path));output.WriteLine($"saved: {new FileInfo(path).Length/1024/1024} MiB");
             await Measure("open",async ()=>{using var again=await new CadDocumentStorage().LoadAsync(path,new MemoryAssetStore());Assert.Equal(snapshot.Bodies.Count,again.Snapshot.Bodies.Count);});
             var step=files.PathFor("large.step");await Measure("export",async ()=>await Kernel.ExportAsync(session.Snapshot,assets,step,new CadExportOptions()));
-            await Measure("add a body, undo",async ()=>{await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Identity),"Box"));await session.UndoAsync();});
+            var target=session.Snapshot.Definitions.Values.OfType<PartDefinition>().First().Id;await Measure("add a body, undo",async ()=>{await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Identity),"Box",target));await session.UndoAsync();});
             output.WriteLine($"memory: {Process.GetCurrentProcess().PeakWorkingSet64/1024/1024} MiB at most");
         }
         finally{loaded?.Dispose();}

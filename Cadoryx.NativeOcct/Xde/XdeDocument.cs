@@ -249,7 +249,7 @@ public sealed partial class XdeDocument : IDisposable
         if (!present) return null;
         using var name = Handle_TDataStd_Name.DownCast(attribute);
         using var text = name.Get();
-        return text.ToString();
+        return text.ToExtString();
     }
 
     internal void SetName(string entry, string? name)

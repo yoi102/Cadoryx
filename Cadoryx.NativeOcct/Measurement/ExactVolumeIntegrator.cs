@@ -107,7 +107,9 @@ internal static partial class ExactVolumeIntegrator
         using var linearTransform = new gp_Trsf(transform);
         using var zero = new gp_Vec(0, 0, 0);
         linearTransform.SetTranslationPart(zero);
+        var placement = new LinearPlacement(linearTransform);
         double umin = 0, umax = 0, vmin = 0, vmax = 0;
+        var elementary = ElementarySupport.Create(localSurface, linearTransform, scale);
         surface.Bounds(ref umin, ref umax, ref vmin, ref vmax);
         using var basis = Handle_BRepAdaptor_Surface.Create(face, true);
         using var adaptorU = new NCollection_Array1_double(1, basis.NbUIntervals(GeomAbs_Shape.GeomAbs_CN) + 1);
@@ -134,6 +136,32 @@ internal static partial class ExactVolumeIntegrator
             using var du = new gp_Vec();
             using var dv = new gp_Vec();
             bool reversed = face.Orientation() == TopAbs_Orientation.TopAbs_REVERSED;
+            void Native(double u, double v, out double x, out double y, out double z, out double nx, out double ny, out double nz)
+            {
+                // Four native calls per point; the placement (a rotation and a scale) is applied here.
+                localSurface.D1(u, v, point, du, dv);
+                double px = 0, py = 0, pz = 0, ux = 0, uy = 0, uz = 0, wx = 0, wy = 0, wz = 0;
+                point.Coord(ref px, ref py, ref pz); du.Coord(ref ux, ref uy, ref uz); dv.Coord(ref wx, ref wy, ref wz);
+                (px, py, pz) = placement.Apply(px, py, pz); (ux, uy, uz) = placement.Apply(ux, uy, uz); (wx, wy, wz) = placement.Apply(wx, wy, wz);
+                x = px / scale; y = py / scale; z = pz / scale;
+                nx = uy * wz - uz * wy; ny = uz * wx - ux * wz; nz = ux * wy - uy * wx;
+            }
+            void Evaluate(double u, double v, out double x, out double y, out double z, out double nx, out double ny, out double nz)
+            {
+                if (elementary is not null) elementary.Evaluate(u, v, out x, out y, out z, out nx, out ny, out nz);
+                else Native(u, v, out x, out y, out z, out nx, out ny, out nz);
+            }
+            // The managed formulas are used only where they give what the native evaluator gives.
+            if (elementary is not null)
+                for (int sample = 0; sample < 5 && elementary is not null; ++sample)
+                {
+                    double u = umin + (umax - umin) * (.07 + .2 * sample), v = vmin + (vmax - vmin) * (.93 - .21 * sample);
+                    if (!double.IsFinite(u) || !double.IsFinite(v)) { elementary = null; break; }
+                    Native(u, v, out double x, out double y, out double z, out double nx, out double ny, out double nz);
+                    elementary.Evaluate(u, v, out double ex, out double ey, out double ez, out double mx, out double my, out double mz);
+                    double size = Math.Max(1e-300, Math.Abs(nx) + Math.Abs(ny) + Math.Abs(nz));
+                    if (Math.Abs(x - ex) + Math.Abs(y - ey) + Math.Abs(z - ez) > 1e-12 || Math.Abs(nx - mx) + Math.Abs(ny - my) + Math.Abs(nz - mz) > 1e-11 * size) elementary = null;
+                }
             for (int edgeIndex = 0; edgeIndex < boundaryCount; ++edgeIndex)
             {
                 if (natural) surface.Load(false, GeomAbs_IsoType.GeomAbs_IsoU);
@@ -151,8 +179,10 @@ internal static partial class ExactVolumeIntegrator
                     surface.D12d(t, uv, derivative);
                     double u = Math.Clamp(uv.X(), umin, umax), v = Math.Clamp(uv.Y(), vmin, vmax), dy = derivative.Y();
                     if (dy == 0 || u == umin) return default;
-                    using var nativeInnerKnots = surface.GetUKnots(umin, u);
-                    var innerKnots = CopyValues(nativeInnerKnots);
+                    // The native U knots of an elementary surface are its two ends.
+                    List<double> innerKnots;
+                    if (elementary is not null) innerKnots = [umin, u];
+                    else { using var nativeInnerKnots = surface.GetUKnots(umin, u); innerKnots = CopyValues(nativeInnerKnots); }
                     foreach (double value in uKnots)
                         if (value > Math.Min(umin, u) && value < Math.Max(umin, u)) innerKnots.Add(value);
                     SortUnique(innerKnots);
@@ -160,12 +190,9 @@ internal static partial class ExactVolumeIntegrator
 
                     Moments Integrand(double parameter)
                     {
-                        localSurface.D1(parameter, v, point, du, dv);
-                        point.Transform(linearTransform); du.Transform(transform); dv.Transform(transform);
-                        using var normal = du.Crossed(dv);
-                        if (reversed) normal.Reverse();
-                        double x = point.X() / scale, y = point.Y() / scale, z = point.Z() / scale;
-                        double flux = (x * normal.X() + y * normal.Y() + z * normal.Z()) / (scale * scale);
+                        Evaluate(parameter, v, out double x, out double y, out double z, out double nx, out double ny, out double nz);
+                        if (reversed) { nx = -nx; ny = -ny; nz = -nz; }
+                        double flux = (x * nx + y * ny + z * nz) / (scale * scale);
                         Moments sample = default;
                         sample.Value[0] = flux / 3;
                         sample.Value[1] = x * flux / 4; sample.Value[2] = y * flux / 4; sample.Value[3] = z * flux / 4;
@@ -192,6 +219,21 @@ internal static partial class ExactVolumeIntegrator
             }
         }
         finally { foreach (var edge in edges) edge?.Dispose(); }
+    }
+
+    /// <summary>The rotation and scale of a placement whose translation was taken out.</summary>
+    private readonly struct LinearPlacement
+    {
+        private readonly double a, b, c, d, e, f, g, h, i;
+        internal LinearPlacement(gp_Trsf t)
+        {
+            // Value includes the scale factor.
+            a = t.Value(1, 1); b = t.Value(1, 2); c = t.Value(1, 3);
+            d = t.Value(2, 1); e = t.Value(2, 2); f = t.Value(2, 3);
+            g = t.Value(3, 1); h = t.Value(3, 2); i = t.Value(3, 3);
+        }
+        internal (double X, double Y, double Z) Apply(double x, double y, double z)
+            => (a * x + b * y + c * z, d * x + e * y + f * z, g * x + h * y + i * z);
     }
 
     private static List<TopoDS_Edge> BoundaryEdges(TopoDS_Face face)

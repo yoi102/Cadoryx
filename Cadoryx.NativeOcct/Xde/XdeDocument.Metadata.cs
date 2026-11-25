@@ -54,7 +54,7 @@ public sealed partial class XdeDocument
         for (int index = 0; index < result.Length; index++)
         {
             using var text = layers.Value(index + 1);
-            result[index] = text.ToString() ?? string.Empty;
+            result[index] = text.ToExtString() ?? string.Empty;
         }
         return result;
     }

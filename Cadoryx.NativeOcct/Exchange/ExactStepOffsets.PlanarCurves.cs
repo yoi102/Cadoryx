@@ -204,8 +204,10 @@ internal static partial class ExactStepOffsets
                     using var edgeMember = edges.FindKey(edgeIndex);
                     using var edge = TopoDSFunctions.Edge(edgeMember);
                     double first = 0, last = 0, lower = 0, upper = 0;
+                    using (var location = new TopLoc_Location())
+                    using (var untouched = BRep_Tool.Curve(edge, location, ref first, ref last))
+                        if (untouched.IsNull() || !HasOffset(untouched)) continue;
                     using var curve = BRep_Tool.Curve(edge, ref first, ref last);
-                    if (curve.IsNull() || !HasOffset(curve)) continue;
                     using var existing = BRep_Tool.CurveOnSurface(edge, face, ref lower, ref upper);
                     if (existing.IsNull() || first != lower || last != upper || !BRep_Tool.SameRange(edge) || !BRep_Tool.SameParameter(edge))
                         throw new GeometryInspectionException("Exact planar pcurve requires the actual edge-face parameter contract.");
@@ -234,11 +236,13 @@ internal static partial class ExactStepOffsets
         using var main = document.Main();
         using var tool = Handle_XCAFDoc_DocumentTool.ShapeTool(main);
         using var roots = new NCollection_Sequence_TDF_Label();
-        tool.GetFreeShapes(roots);
+        // Every part once and in its own place: the occurrences of an assembly share its edges, and looking at them all would copy their curves each time.
+        tool.GetShapes(roots);
         int repaired = 0;
         for (int index = 1; index <= roots.Length(); index++)
         {
             using var label = roots.Value(index);
+            if (!Handle_XCAFDoc_ShapeTool.IsSimpleShape(label)) continue;
             using var shape = Handle_XCAFDoc_ShapeTool.GetShape(label);
             repaired += CompleteImportedPlanarOffsetPcurves(shape);
         }
