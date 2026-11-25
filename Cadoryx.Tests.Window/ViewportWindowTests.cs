@@ -100,6 +100,17 @@ public sealed partial class EditorWindowTests
             var shell=document.Session.Snapshot.Features.Values.Single(f=>f.Recipe is ShellRecipe);Assert.Equal(40*30*20-36*26*18,shell.Result.VolumeMm3,6);
         });
     }
+    /// <summary>A wrong icon name compiles and only fails when the window opens.</summary>
+    [Fact]
+    public void EveryIconNamedInTheXamlExists()
+    {
+        var root=Path.Combine(Path.GetDirectoryName(SourceFile())!,"..","Cadoryx.wpf");var icons=new System.Text.RegularExpressions.Regex("PackIcon[^>]*?\\bKind=\"(\\w+)\"");
+        var wrong=Directory.GetFiles(root,"*.xaml",SearchOption.AllDirectories).Where(f=>!f.Contains("\\obj\\")&&!f.Contains("\\bin\\")).SelectMany(f=>icons.Matches(File.ReadAllText(f)).Select(m=>(File:Path.GetFileName(f),Kind:m.Groups[1].Value)))
+            .Where(x=>!Enum.TryParse<MaterialDesignThemes.Wpf.PackIconKind>(x.Kind,out _)).ToArray();
+        Assert.Empty(wrong);
+    }
+    private static string SourceFile([System.Runtime.CompilerServices.CallerFilePath] string path="")=>path;
+
     /// <summary>The large assembly named in CADORYX_LARGE_STEP, shown and turned. Software drawing: the times say nothing about a graphics card.</summary>
     [ViewportFact]
     public Task ALargeAssemblyIsShownAndTurned()=>desktop.Run(async ()=>

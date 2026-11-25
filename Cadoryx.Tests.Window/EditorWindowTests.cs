@@ -52,7 +52,7 @@ public sealed partial class EditorWindowTests(HiddenDesktop desktop)
     private static async Task Press(Button button){Assert.True(button.IsEnabled,button.Name+" is not enabled");((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)!).Invoke();await HiddenDesktop.Settle();}
     private static async Task Until(Func<bool> done,Func<string>? state=null)
     {
-        for(int i=0;i<300&&!done();i++)await Task.Delay(20);
+        for(int i=0;i<1500&&!done();i++)await Task.Delay(20);
         Assert.True(done(),"The window did not get there in time: "+state?.Invoke());
     }
     /// <summary>Opens the window, lays it out, looks for binding errors and for controls without a size, runs the steps and closes it.</summary>

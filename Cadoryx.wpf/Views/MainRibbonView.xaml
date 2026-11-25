@@ -372,7 +372,7 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.Cam}}">
                             <StackPanel>
-                                <Button Command="{Binding CamCommand}" AutomationProperties.AutomationId="Cam" ToolTip="{I18N {x:Static r:LangKeys.Cam}}"><md:PackIcon Kind="Drill" Width="20" Height="20"/></Button>
+                                <Button Command="{Binding CamCommand}" AutomationProperties.AutomationId="Cam" ToolTip="{I18N {x:Static r:LangKeys.Cam}}"><md:PackIcon Kind="ScrewMachineFlatTop" Width="20" Height="20"/></Button>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
