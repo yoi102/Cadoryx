@@ -44,6 +44,11 @@ public partial class SketchEditorWindow:MetroWindow
             .Select(p=>new Cadoryx.Db.Features.Point2d(p.X*scale,(baseline-p.Y)*scale)).ToArray()).ToArray();
     }
     private void OnFit(object sender,RoutedEventArgs e)=>Canvas.Fit();
+    private void OnImportDxf(object sender,RoutedEventArgs e)
+    {
+        var dialog=new Microsoft.Win32.OpenFileDialog{Filter="DXF|*.dxf",CheckFileExists=true};
+        if(dialog.ShowDialog(this)==true){Editor.ImportDxf(dialog.FileName);Canvas.Fit();}
+    }
     private void OnDrawingChanged(object? sender,EventArgs e)
     {
         syncing=true;

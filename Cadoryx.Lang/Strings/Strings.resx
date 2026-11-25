@@ -4372,4 +4372,13 @@
   <data name="DrawingRevisionHint" xml:space="preserve">
     <value>One row per line: mark | description | date | by</value>
   </data>
+  <data name="SketchImportDxf" xml:space="preserve">
+    <value>Import DXF</value>
+  </data>
+  <data name="SketchDxfImported" xml:space="preserve">
+    <value>Imported {0} DXF entities ({1}).</value>
+  </data>
+  <data name="SketchDxfSkipped" xml:space="preserve">
+    <value>Left out: {0}.</value>
+  </data>
 </root>

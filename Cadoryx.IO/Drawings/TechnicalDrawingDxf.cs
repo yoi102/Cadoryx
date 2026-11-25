@@ -8,7 +8,7 @@ namespace Cadoryx.IO.Drawings;
 
 /// <summary>
 /// Drawing sheets as an ASCII DXF (R12) in millimetres, from the same page layout the PDF prints: visible lines on
-/// layer VISIBLE, hidden lines dashed on layer HIDDEN, text on layer TEXT. Sheets sit side by side, 20 mm apart.
+/// layer VISIBLE, hidden lines dashed on layer HIDDEN, text on layer TEXT. Dimensions are DIMENSION entities over their drawn blocks. Sheets sit side by side, 20 mm apart.
 /// Line weights and fonts are not carried; non-ASCII text uses DXF \U+XXXX escapes.
 /// </summary>
 public static class TechnicalDrawingDxf
@@ -29,7 +29,7 @@ public static class TechnicalDrawingDxf
     /// <summary>The DXF text of every sheet.</summary>
     public static string Create(DocumentSnapshot snapshot)
     {
-        var dxf=new StringBuilder();
+        var dxf=new StringBuilder();int dimensionNumber=0;
         void G(int code,string value){dxf.Append(code.ToString(CultureInfo.InvariantCulture)).Append("\r\n").Append(value).Append("\r\n");}
         void N(int code,double value)=>G(code,value.ToString("0.######",CultureInfo.InvariantCulture));
         G(0,"SECTION");G(2,"HEADER");G(9,"$ACADVER");G(1,"AC1009");G(0,"ENDSEC");
@@ -43,6 +43,7 @@ public static class TechnicalDrawingDxf
         foreach(var (name,type) in new[]{("VISIBLE","CONTINUOUS"),("HIDDEN","DASHED"),("CENTER","CENTER"),("TEXT","CONTINUOUS")})
         {G(0,"LAYER");G(2,name);G(70,"0");G(62,"7");G(6,type);}
         G(0,"ENDTAB");G(0,"ENDSEC");
+        var main=dxf;var blocks=new StringBuilder();dxf=new StringBuilder();
         G(0,"SECTION");G(2,"ENTITIES");
         var sheets=snapshot.DrawingSheets.Values.OrderBy(s=>s.Name,StringComparer.Ordinal).ThenBy(s=>s.Id).ToArray();
         double offset=0;
@@ -51,13 +52,13 @@ public static class TechnicalDrawingDxf
             var layout=DrawingPageLayout.Create(sheets[index],index+1,sheets.Length);
             // Page coordinates run down from the top; DXF Y runs up.
             (double X,double Y) P(Point2d p)=>(offset+p.X,layout.HeightMm-p.Y);
-            foreach(var line in layout.Lines)
+            void Line(DrawingPageLine line)
             {
                 var (x1,y1)=P(line.A);var (x2,y2)=P(line.B);
                 G(0,"LINE");G(8,line.Hidden?"HIDDEN":line.Centre?"CENTER":"VISIBLE");if(line.Hidden)G(6,"DASHED");else if(line.Centre)G(6,"CENTER");
                 N(10,x1);N(20,y1);N(30,0);N(11,x2);N(21,y2);N(31,0);
             }
-            foreach(var label in layout.Labels.Where(l=>!string.IsNullOrWhiteSpace(l.Text)))
+            void Text(DrawingPageLabel label)
             {
                 var (x,y)=P(label.Position);
                 // The page size is a font size; DXF wants the capital height (about 0.7 of it). A field with a width limit
@@ -66,10 +67,31 @@ public static class TechnicalDrawingDxf
                 if(label.MaxWidthMm is {} width&&height*0.8*characters>width)height=width/(0.8*characters);
                 G(0,"TEXT");G(8,"TEXT");N(10,x);N(20,y);N(30,0);N(40,height);G(1,Escape(label.Text));
             }
+            foreach(var line in layout.Lines.Where(l=>l.Dimension is null))Line(line);
+            foreach(var label in layout.Labels.Where(l=>l.Dimension is null&&!string.IsNullOrWhiteSpace(l.Text)))Text(label);
+            foreach(var dimension in sheets[index].Dimensions)
+            {
+                // A dimension is its drawing in an anonymous block, as R12 has it, with its text spelled out: the sheet is on paper scale.
+                var lines=layout.Lines.Where(l=>l.Dimension==dimension.Id).ToArray();var labels=layout.Labels.Where(l=>l.Dimension==dimension.Id&&!string.IsNullOrWhiteSpace(l.Text)).ToArray();
+                if(lines.Length==0||labels.Length==0){foreach(var line in lines)Line(line);foreach(var label in labels)Text(label);continue;}
+                string block="*D"+(++dimensionNumber).ToString(CultureInfo.InvariantCulture);var entities=dxf;dxf=blocks;
+                G(0,"BLOCK");G(8,"VISIBLE");G(2,block);G(70,"1");N(10,0);N(20,0);N(30,0);G(3,block);
+                foreach(var line in lines)Line(line);foreach(var label in labels)Text(label);
+                G(0,"ENDBLK");dxf=entities;
+                var (tx,ty)=P(labels[0].Position);var (ax,ay)=P(lines[0].A);var (bx,by)=P(lines.Length>1?lines[1].A:lines[0].B);
+                int type=dimension.Kind switch{DrawingMeasureKind.Angle=>2,DrawingMeasureKind.Diameter=>3,DrawingMeasureKind.Radius=>4,DrawingMeasureKind.OrdinateX=>6+64,DrawingMeasureKind.OrdinateY=>6,
+                    DrawingMeasureKind.Length=>1,_=>0};
+                G(0,"DIMENSION");G(8,"VISIBLE");G(2,block);N(10,tx);N(20,ty);N(30,0);N(11,tx);N(21,ty);N(31,0);
+                G(70,type.ToString(CultureInfo.InvariantCulture));G(1,Escape(labels[0].Text));
+                N(13,ax);N(23,ay);N(33,0);N(14,bx);N(24,by);N(34,0);
+                if(type is 2 or 3 or 4){N(15,bx);N(25,by);N(35,0);}
+                if(dimension.Kind==DrawingMeasureKind.Vertical)N(50,90);
+            }
             offset+=layout.WidthMm+20;
         }
         G(0,"ENDSEC");G(0,"EOF");
-        return dxf.ToString();
+        // Blocks come before the entities that use them.
+        return main+"0\r\nSECTION\r\n2\r\nBLOCKS\r\n"+blocks+"0\r\nENDSEC\r\n"+dxf;
     }
 
     // DXF text is one line: other characters than printable ASCII become \U+XXXX (four digits, so characters beyond

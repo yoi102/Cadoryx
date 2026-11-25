@@ -4350,4 +4350,13 @@
   <data name="DrawingRevisionHint" xml:space="preserve">
     <value>1行に1件: 改訂 | 内容 | 日付 | 担当</value>
   </data>
+  <data name="SketchImportDxf" xml:space="preserve">
+    <value>DXF を読み込み</value>
+  </data>
+  <data name="SketchDxfImported" xml:space="preserve">
+    <value>DXF 要素 {0} 個を読み込みました（{1}）。</value>
+  </data>
+  <data name="SketchDxfSkipped" xml:space="preserve">
+    <value>読み込まなかった要素: {0}。</value>
+  </data>
 </root>

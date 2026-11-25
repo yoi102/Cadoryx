@@ -4,8 +4,15 @@ using Cadoryx.Db.Features;
 
 namespace Cadoryx.Db.Drawings;
 
-public sealed record DrawingPageLine(Point2d A,Point2d B,bool Hidden,double WidthMm,bool Centre=false);
-public sealed record DrawingPageLabel(Point2d Position,string Text,double SizeMm,uint Argb=0xFF202020,double? MaxWidthMm=null);
+public sealed record DrawingPageLine(Point2d A,Point2d B,bool Hidden,double WidthMm,bool Centre=false)
+{
+    /// <summary>The dimension the line belongs to.</summary>
+    public Guid? Dimension {get;init;}
+}
+public sealed record DrawingPageLabel(Point2d Position,string Text,double SizeMm,uint Argb=0xFF202020,double? MaxWidthMm=null)
+{
+    public Guid? Dimension {get;init;}
+}
 public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
     ImmutableArray<DrawingPageLine> Lines,ImmutableArray<DrawingPageLabel> Labels)
 {
@@ -70,6 +77,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         }
         foreach(var dimension in sheet.Dimensions)
         {
+            int firstLine=lines.Count,firstLabel=labels.Count;
             var view=sheet.Views.First(v=>v.Id==dimension.ViewId);
             maps.TryGetValue(view.Id,out var viewMap);
             if(viewMap is not null&&!DrawingLinearDimensions.IsDirectional(dimension.Kind))
@@ -109,6 +117,8 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                     // The zero of a set of ordinates is drawn once.
                     dimension.Id==sheet.Dimensions.First(d=>d.ViewId==dimension.ViewId&&d.Kind==dimension.Kind&&d.First==dimension.First).Id,lines,labels);
             else labels.Add(new(dimension.TextPositionMm,text,3,dimension.Argb));
+            for(int i=firstLine;i<lines.Count;i++)lines[i]=lines[i] with{Dimension=dimension.Id};
+            for(int i=firstLabel;i<labels.Count;i++)labels[i]=labels[i] with{Dimension=dimension.Id};
         }
         DrawingAnnotationLayout.Add(sheet,maps,lines,labels);
         DrawingHoleTableLayout.Add(sheet,maps,lines,labels);

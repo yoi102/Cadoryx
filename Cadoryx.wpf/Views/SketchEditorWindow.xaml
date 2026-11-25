@@ -81,6 +81,7 @@
             </StackPanel>
             <mah:NumericUpDown Width="90" Value="{Binding GridStep}" Minimum="0.001" Maximum="100000"/>
             <Button Content="{I18N {x:Static r:LangKeys.FitSketch}}" Click="OnFit" Margin="10,0"/>
+            <Button x:Name="ImportDxfButton" Content="{I18N {x:Static r:LangKeys.SketchImportDxf}}" Click="OnImportDxf" Margin="0,0,10,0"/>
             <Button x:Name="UndoButton" Content="{I18N {x:Static r:LangKeys.Undo}}" Command="{Binding UndoCommand}" Margin="0,0,8,0"/>
             <Button x:Name="RedoButton" Content="{I18N {x:Static r:LangKeys.Redo}}" Command="{Binding RedoCommand}"/>
         </WrapPanel>

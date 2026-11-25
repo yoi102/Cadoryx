@@ -350,6 +350,20 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         pendingDimension=false;pendingCoordinates=false;pendingContactBranch=false;LoadFiniteContactInputs();
         if(Sketch.Constraints.FirstOrDefault(c=>c.Id==SelectedConstraint?.Id) is CircularContactConstraint contact)
         {loadingInputs=true;ContactBranch=contact.Branch;loadingInputs=false;}}
+    /// <summary>Adds the exact geometry of a DXF file to the sketch and says what was left out.</summary>
+    public void ImportDxf(string path)
+    {
+        if(!CanEdit)return;
+        try
+        {
+            if(new FileInfo(path).Length>256L*1024*1024)throw new CadValidationException("The DXF file is too large.");
+            var content=SketchDxfImport.Read(File.ReadAllText(path));int added=0;
+            Mutate(d=>added=SketchDxfImport.Apply(d,content));
+            if(added>0)Status=string.Format(Strings.ResourceManager.GetString("SketchDxfImported",Strings.Culture)??"Imported {0} DXF entities ({1}).",added,content.Unit)+
+                (content.Skipped.IsEmpty?"":" "+string.Format(Strings.ResourceManager.GetString("SketchDxfSkipped",Strings.Culture)??"Left out: {0}.",content.SkippedText));
+        }
+        catch(Exception error) when(error is CadValidationException or IOException or UnauthorizedAccessException){Status=error.Message;}
+    }
     [RelayCommand] private void DeleteEntities()=>Mutate(d=>d.RemoveEntities(SelectedEntities.ToArray()));
     [RelayCommand] private void ToggleConstruction()
     {

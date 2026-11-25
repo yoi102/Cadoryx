@@ -4350,4 +4350,13 @@
   <data name="DrawingRevisionHint" xml:space="preserve">
     <value>每行一条：版次 | 更改内容 | 日期 | 签名</value>
   </data>
+  <data name="SketchImportDxf" xml:space="preserve">
+    <value>导入 DXF</value>
+  </data>
+  <data name="SketchDxfImported" xml:space="preserve">
+    <value>已导入 {0} 个 DXF 图元（{1}）。</value>
+  </data>
+  <data name="SketchDxfSkipped" xml:space="preserve">
+    <value>未导入：{0}。</value>
+  </data>
 </root>
