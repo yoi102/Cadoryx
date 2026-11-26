@@ -43,7 +43,9 @@ public static class DialogKeys
         // Clicking a button (Preview, Confirm, Cancel) is a command, not a changed value.
         window.PreviewMouseUp+=(_,e)=>{if(Ancestor<Button>(e.OriginalSource as DependencyObject) is null)live.Arm();};
         window.Closed+=(_,_)=>live.Stop();
-        window.AddHandler(Selector.SelectionChangedEvent,new RoutedEventHandler((_,_)=>{if(window.IsKeyboardFocusWithin)live.Arm();}),true);
+        // Only a choice made in the list the user is in: a list the view model reloads or a value set in code is not the user's change,
+        // even while the focus is elsewhere in the window (it would start a preview nobody asked for).
+        window.AddHandler(Selector.SelectionChangedEvent,new RoutedEventHandler((_,e)=>{if(e.OriginalSource is Selector{IsKeyboardFocusWithin:true} or ComboBox{IsDropDownOpen:true})live.Arm();}),true);
     }
 
     /// <summary>

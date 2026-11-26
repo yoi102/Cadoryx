@@ -22,6 +22,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Lang.Strings;
 using Cadoryx.Rendering.Occt;
 using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Services.Platform.Settings;
 using Cadoryx.wpf;
 using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
@@ -87,6 +88,9 @@ public static class StartupHook
         Exception? error = null;bool passed = true;
         IAssetStoreStatistics? finalStatistics = null;
         var oldCulture = CultureInfo.CurrentUICulture;
+        var oldDefaultCulture = CultureInfo.DefaultThreadCurrentCulture;
+        var oldDefaultUiCulture = CultureInfo.DefaultThreadCurrentUICulture;
+        var oldResourceCulture = Strings.Culture;
         try
         {
             Require(Directory.Exists(output) && !File.Exists(Path.Combine(output, "result.json")), "Fresh owned output directory required.");
@@ -94,6 +98,7 @@ public static class StartupHook
             var window = (MainWindow)Application.Current.MainWindow;
             var main = (MainWindowViewModel)window.DataContext;
             var services = (IServiceProvider)Field(Application.Current, "_serviceProvider")!;
+            var cultureService = (IApplicationCultureService)services.GetService(typeof(IApplicationCultureService))!;
             var assets = (IAssetStore)services.GetService(typeof(IAssetStore))!;
             Require(assets is MemoryAssetStore, "Only private in-memory assets permitted.");
             var statistics = (IAssetStoreStatistics)assets;
@@ -101,6 +106,13 @@ public static class StartupHook
             var storage = (IDocumentStorage)services.GetService(typeof(IDocumentStorage))!;
             var recovery = services.GetService(typeof(IRecoveryStore))!;
             Require(Path.GetFullPath((string)Field(recovery, "root")!).Equals(Path.Combine(output, "recovery"), StringComparison.OrdinalIgnoreCase), "Actual production private recovery root required; never read user recovery.");
+            // A new document has no file and counts as unsaved, so the startup document is saved privately and closed first; otherwise
+            // the first CloseAllAsync waits for a save prompt nobody answers (the same preparation as MainStatusRecoveryRevision).
+            var initial = main.Documents.ToArray();
+            Require(initial.Length == 1 && initial[0].Session.Snapshot.Bodies.Count == 0 && initial[0].Session.Snapshot.Features.Count == 0 && initial[0].Session.Snapshot.Sketches.Count == 0, "Only the private initial empty document may be prepared.");
+            await initial[0].Session.SaveAsync(storage, Path.Combine(output, "initial-empty.cadoryx"));
+            Require(!initial[0].Session.IsDirty && await main.CloseAllAsync(), "Prepared private initial document must close without a save prompt.");
+            await Wait(() => Hosts() == 0 && statistics.Count == 0 && statistics.SizeBytes == 0);
             var statusView = Children<MainStatusBarView>(window).Single();
             var status = Children<TextBlock>(statusView).Single(block => BindingOperations.GetBinding(block, TextBlock.TextProperty)?.Path.Path == nameof(MainWindowViewModel.StatusText));
             foreach (string culture in Cultures)
@@ -108,11 +120,17 @@ public static class StartupHook
             foreach (string route in Routes)
             foreach (int failedPane in new[] { 0, 1 })
             {
-                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+                // The application's own culture service, as the language menu changes it; the resource lookups below use the same culture.
+                var selectedCulture = CultureInfo.GetCultureInfo(culture);
+                CultureInfo.DefaultThreadCurrentCulture = selectedCulture;
+                CultureInfo.DefaultThreadCurrentUICulture = selectedCulture;
+                cultureService.ChangeCulture(selectedCulture.LCID);
+                main.CurrentCultureLCID = selectedCulture.LCID;
+                Strings.Culture = selectedCulture;
                 string name = culture + "-" + loss + "-" + route + "-" + failedPane;
                 string directory = Path.Combine(output, name);Directory.CreateDirectory(directory);
                 var images = new List<object>();var checks = new List<string>();Exception? failure = null;
-                main.NewCommand.Execute(null);
+                await main.NewCommand.ExecuteAsync(null);
                 var document = main.ActiveDocument!;var session = document.Session;
                 await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20, 10, 5, RigidTransform3d.Identity), "Status recovery seed"));
                 await session.SaveAsync(storage, Path.Combine(directory, "before.cadoryx"));
@@ -157,9 +175,9 @@ public static class StartupHook
                     else
                     {
                         await Wait(() => Counter(pane, "AutomaticGraphicsRecoveryAttempts") == 1 && (route == "recover" ? Counter(pane, "AutomaticGraphicsRecoveryCompleted") == 1 : Field(pane, "host") is null));
-                        string expected = route == "recover" ? Strings.Ready : Strings.ResourceManager.GetString("ViewportRecoveryFailed")!;
+                        string expected = route == "recover" ? Strings.Ready : Strings.ResourceManager.GetString("ViewportRecoveryFailed", selectedCulture)!;
                         Require(main.StatusText == expected && status.Text == expected, "Actual production status binding did not clear or report the localized failure.");
-                        Require(caseTransitions.Any(row => (string)row.GetType().GetProperty("value")!.GetValue(row)! == Strings.ResourceManager.GetString("ViewportRecovering")), "Actual main shell did not report recovery beginning.");
+                        Require(caseTransitions.Any(row => (string)row.GetType().GetProperty("value")!.GetValue(row)! == Strings.ResourceManager.GetString("ViewportRecovering", selectedCulture)), "Actual main shell did not report recovery beginning.");
                         Require(Counter(other, "AutomaticGraphicsRecoveryAttempts") == 0 && ReferenceEquals(Field(other, "host"), otherHost), "Other actual pane restarted or changed owner.");
                         string otherAfter = Path.Combine(directory, "other-after.png");otherViewport.SaveScreenshot(otherAfter);
                         Require(File.ReadAllBytes(otherPng).AsSpan().SequenceEqual(File.ReadAllBytes(otherAfter)), "Other actual full frame changed.");
@@ -207,6 +225,9 @@ public static class StartupHook
         finally
         {
             CultureInfo.CurrentUICulture = oldCulture;
+            CultureInfo.DefaultThreadCurrentCulture = oldDefaultCulture;
+            CultureInfo.DefaultThreadCurrentUICulture = oldDefaultUiCulture;
+            Strings.Culture = oldResourceCulture;
             File.WriteAllText(Path.Combine(output, "result.json"), JsonSerializer.Serialize(new { state = passed && error is null && rows.Count == 36 ? "PASS_ACTUAL_MAIN_STATUS_RECOVERY36_PENDING_INDEPENDENT_AUDIT" : "FAIL_ACTUAL_MAIN_STATUS_RECOVERY36", cases = rows, transitions, planned = 36, actual = rows.Count, failure = error?.ToString(), finalHosts = Hosts(), finalAssets = finalStatistics is null ? null : new { finalStatistics.Count, finalStatistics.SizeBytes }, observationsBeforeFixtureFallback = true, mainShellStatusBar = "ACTUAL_PRODUCTION_BINDING_AND_FINAL_FULL_WPF_SHELL", beginningStatusEvidence = "Property change and bound text observation; no claim that every short recovery message reached physical scanout.", actualAbsentOrInvalidContext = "NOT_RUN", physicalGpuRemoval = false, desktopInputStarted = false }, new JsonSerializerOptions { WriteIndented = true }));
             if (Application.Current.MainWindow is MainWindow window)
                 typeof(MainWindow).GetMethod("CloseAfterSmoke", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, null);
