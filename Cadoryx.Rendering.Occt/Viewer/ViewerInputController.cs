@@ -9,9 +9,31 @@ public sealed class ViewerInputController
     private readonly NativeViewer viewer;
     private ViewerPointerButton? pressedButton;
     private int pressX, pressY, lastX, lastY;
-    private bool dragged, rectangleSelectionEnabled;
+    private bool dragged, rectangleSelectionEnabled, invertOrbitVertical, invertZoom;
+    private double orbitSensitivity = 1;
 
     internal ViewerInputController(NativeViewer viewer) => this.viewer = viewer;
+
+    /// <summary>Multiplies the right-drag orbit angle (0.1 to 5; 1 is half a turn across the view).</summary>
+    public double OrbitSensitivity
+    {
+        get { viewer.EnsureThread(); return orbitSensitivity; }
+        set { if (!double.IsFinite(value) || value < 0.1 || value > 5) throw new ArgumentOutOfRangeException(nameof(value)); viewer.EnsureThread(); orbitSensitivity = value; }
+    }
+
+    /// <summary>Dragging up turns the view the other way round its horizontal axis.</summary>
+    public bool InvertOrbitVertical
+    {
+        get { viewer.EnsureThread(); return invertOrbitVertical; }
+        set { viewer.EnsureThread(); invertOrbitVertical = value; }
+    }
+
+    /// <summary>The wheel zooms the other way.</summary>
+    public bool InvertZoom
+    {
+        get { viewer.EnsureThread(); return invertZoom; }
+        set { viewer.EnsureThread(); invertZoom = value; }
+    }
 
     /// <summary>Enables left-drag rectangle selection; the default retains click-only selection.</summary>
     public bool RectangleSelectionEnabled
@@ -35,7 +57,7 @@ public sealed class ViewerInputController
         viewer.EnsureThread(); ValidateButtons(buttons); ValidateModifiers(modifiers);
         if (pressedButton is not null && (Math.Abs((long)x - pressX) > 2 || Math.Abs((long)y - pressY) > 2)) dragged = true;
         if (pressedButton == ViewerPointerButton.Right && (buttons & ViewerPointerButtons.Right) != 0)
-        { viewer.Rotate(x, y); lastX = x; lastY = y; return false; }
+        { viewer.Rotate(Orbit(x, pressX, orbitSensitivity), Orbit(y, pressY, invertOrbitVertical ? -orbitSensitivity : orbitSensitivity)); lastX = x; lastY = y; return false; }
         if (pressedButton == ViewerPointerButton.Middle && (buttons & ViewerPointerButtons.Middle) != 0)
         { viewer.Pan(x - lastX, lastY - y); lastX = x; lastY = y; return false; }
         lastX = x; lastY = y;
@@ -66,8 +88,12 @@ public sealed class ViewerInputController
         viewer.EnsureThread(); ValidateModifiers(modifiers);
         if (delta == 0) return;
         viewer.MoveTo(x, y);
-        viewer.ZoomAt(x, y, Math.Pow(1.1, delta / 120.0));
+        viewer.ZoomAt(x, y, Math.Pow(1.1, (invertZoom ? -delta : delta) / 120.0));
     }
+
+    // The orbit follows the distance dragged from the press point, so scaling that distance scales the angle.
+    private static int Orbit(int value, int start, double factor) =>
+        (int)Math.Clamp(Math.Round(start + ((long)value - start) * factor), -1_000_000, 1_000_000);
 
     private static ViewerSelectionMode SelectionMode(ViewerModifierKeys modifiers) =>
         (modifiers & ViewerModifierKeys.Control) != 0 ? ViewerSelectionMode.Toggle

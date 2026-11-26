@@ -763,6 +763,28 @@ public sealed partial class OcctViewport : ICadViewport
         viewer.SetViewCubeVisible(visible);
     }
     public void SetViewCubeAppearance(ViewerCubeAppearance appearance)=>viewer.SetViewCubeAppearance(appearance);
+    /// <summary>The small X/Y/Z axes in the lower left corner.</summary>
+    public bool TrihedronVisible {get;private set;}=true;
+    public void SetTrihedronVisible(bool visible)
+    {
+        if(visible==TrihedronVisible)return;
+        if(visible)viewer.ShowTrihedron(ViewerTrihedronPosition.LeftLower,new(0.9,0.9,0.9),0.08);else viewer.HideTrihedron();
+        TrihedronVisible=visible;
+    }
+    /// <summary>The camera keeps its place and direction and only changes between parallel and perspective projection.</summary>
+    public void SetPerspective(bool perspective)
+    {
+        var c=viewer.Rendering.GetCamera();if(c.Perspective==perspective)return;
+        double near=perspective?Math.Max(c.NearPlane,1e-3):c.NearPlane,far=Math.Max(c.FarPlane,near*2+1);
+        viewer.Rendering.SetCamera(c with{Perspective=perspective,NearPlane=near,FarPlane=far,AutoFitDepth=true});
+        RefreshWorkGridScale();RefreshHandlesForCamera();CacheGraphicsState();
+    }
+    /// <summary>Orbit speed and direction and the wheel direction, from the application settings.</summary>
+    public void SetNavigation(double orbitSensitivity,bool invertOrbitVertical,bool invertZoom)
+    {viewer.Input.OrbitSensitivity=Math.Clamp(orbitSensitivity,0.1,5);viewer.Input.InvertOrbitVertical=invertOrbitVertical;viewer.Input.InvertZoom=invertZoom;}
+    public (double OrbitSensitivity,bool InvertOrbitVertical,bool InvertZoom) Navigation=>(viewer.Input.OrbitSensitivity,viewer.Input.InvertOrbitVertical,viewer.Input.InvertZoom);
+    /// <summary>A plain click adds a body to the selection or takes it out again, as Ctrl+click does; Esc clears.</summary>
+    public bool ClickTogglesSelection {get;set;}
     public void PointerExited()
     {
         ResetMeasurementCapture();
@@ -1037,6 +1059,7 @@ public sealed partial class OcctViewport : ICadViewport
         }
         var hit=entries.Where(e=>selected.Contains(e.Value.Presentation)).Select(e=>e.Key).ToHashSet();
         var keys=new HashSet<(OccurrencePath,BodyId)>(highlighted);
+        if(ClickTogglesSelection&&modifiers==0)modifiers=rectangleSelection?1:2; // A window adds what it encloses.
         if((modifiers&2)!=0)keys.SymmetricExceptWith(hit);
         else if((modifiers&4)!=0)keys.ExceptWith(hit);
         else if((modifiers&1)!=0)keys.UnionWith(hit);

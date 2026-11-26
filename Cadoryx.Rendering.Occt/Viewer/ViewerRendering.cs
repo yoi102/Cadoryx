@@ -51,6 +51,10 @@ public sealed class ViewerRendering
 
     // ---- Profile -----------------------------------------------------------------------------
 
+    // Measured 2026-11-27 with wrapper 8.0.1-preview.5 on software OpenGL (MSAA limit 4): a field set on the object that
+    // V3d_View.ChangeRenderingParams() (or Graphic3d_CView's) returns is not seen by View.RenderingParams() afterwards, so
+    // MSAA and the frame-rate counter cannot be switched through it; the settings view does not offer them.
+
     public ViewerRenderProfile GetProfile()
     {
         viewer.EnsureThread();
