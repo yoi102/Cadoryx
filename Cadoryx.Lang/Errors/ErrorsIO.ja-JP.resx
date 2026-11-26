@@ -12,4 +12,2014 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="IO.AbsoluteFilePathRequired" xml:space="preserve">
+    <value>ファイルの絶対パスが必要です。</value>
+  </data>
+  <data name="IO.AbsoluteOutputPathRequired" xml:space="preserve">
+    <value>出力の絶対パスが必要です。</value>
+  </data>
+  <data name="IO.AbsoluteTemplatePathRequired" xml:space="preserve">
+    <value>テンプレートの絶対パスが必要です。</value>
+  </data>
+  <data name="IO.AbsoluteVaultFolderRequired" xml:space="preserve">
+    <value>保管庫フォルダーは絶対パスである必要があります。</value>
+  </data>
+  <data name="IO.AdvancedExtrusionLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマに高度な押し出しがあります。</value>
+  </data>
+  <data name="IO.AlreadyCheckedOutYouSince" xml:space="preserve">
+    <value>{0} は {1:u} から既にあなたがチェックアウトしています。</value>
+  </data>
+  <data name="IO.AnalyticDatumsCannotDeclaredLegacy" xml:space="preserve">
+    <value>旧形式のドキュメント セクションでは解析的基準を宣言できません。</value>
+  </data>
+  <data name="IO.AnalyticalRevolveRecipeLegacyFeatures" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに解析的な回転レシピがあります。</value>
+  </data>
+  <data name="IO.AngularSketchConstraintLegacySketches" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに角度のスケッチ拘束があります。</value>
+  </data>
+  <data name="IO.AppearanceRefersMissingAlreadyDeclared" xml:space="preserve">
+    <value>外観が参照する材質が存在しないか、既に宣言されています。</value>
+  </data>
+  <data name="IO.ArcRadiusRelationLegacySketch" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに円弧の半径関係があります。</value>
+  </data>
+  <data name="IO.ArcSegmentExtrusionCannotContain" xml:space="preserve">
+    <value>円弧セグメントの押し出しに穴や別の操作を含めることはできません。</value>
+  </data>
+  <data name="IO.ArcSegmentLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに円弧セグメントがあります。</value>
+  </data>
+  <data name="IO.ArchiveContainsUnlistedPayloads" xml:space="preserve">
+    <value>アーカイブに一覧にないデータが含まれています。</value>
+  </data>
+  <data name="IO.ArchiveExceedsSizeLimit" xml:space="preserve">
+    <value>アーカイブがサイズの上限を超えています。</value>
+  </data>
+  <data name="IO.AssemblyCannotOwnPartData" xml:space="preserve">
+    <value>アセンブリはパーツ データを持つことができません。</value>
+  </data>
+  <data name="IO.AssetIdentityMismatch" xml:space="preserve">
+    <value>アセットの ID が一致しません。</value>
+  </data>
+  <data name="IO.AssetIntegrityCheckFailed" xml:space="preserve">
+    <value>アセットの整合性チェックに失敗しました：{0}</value>
+  </data>
+  <data name="IO.AssociativeExpressionEndpointsCannotAppear" xml:space="preserve">
+    <value>関連式の端点は旧形式のドキュメント スキーマには含められません。</value>
+  </data>
+  <data name="IO.AttachRegionAuthorsExactlyOnce" xml:space="preserve">
+    <value>領域のユーザー定義データはちょうど 1 回だけ付加する必要があります。</value>
+  </data>
+  <data name="IO.AttachmentHistoryFieldsLegacyDrawings" xml:space="preserve">
+    <value>旧形式の図面では、明示的な空値を含め、アタッチ履歴フィールドは使用できません。</value>
+  </data>
+  <data name="IO.AuthorName1128Characters" xml:space="preserve">
+    <value>作成者名には、制御文字を含まない 1–128 文字が必要です。</value>
+  </data>
+  <data name="IO.AutomaticContactAuthorsCannotAppear" xml:space="preserve">
+    <value>自動接触の設計は旧形式のドキュメント スキーマには含められません。</value>
+  </data>
+  <data name="IO.AutomaticContactAuthorsCannotAppearLegacy" xml:space="preserve">
+    <value>旧形式の固定接触スキーマには、自動接触のユーザー定義データを含めることはできません。</value>
+  </data>
+  <data name="IO.AutomaticContactNeedsExplicitNonfixed" xml:space="preserve">
+    <value>自動接触には明示的な非固定モードが必要です。</value>
+  </data>
+  <data name="IO.BasicSketchRelationLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマに基本的なスケッチ関係があります。</value>
+  </data>
+  <data name="IO.BezierFeatureLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマにベジェ フィーチャーがあります。</value>
+  </data>
+  <data name="IO.BezierLegacySketchesSchema" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマにベジェ曲線があります。</value>
+  </data>
+  <data name="IO.BezierSegmentExtrusionCannotContain" xml:space="preserve">
+    <value>ベジェ セグメントの押し出しに穴や別の操作を含めることはできません。</value>
+  </data>
+  <data name="IO.BoundLocalFeatureMissingBinding" xml:space="preserve">
+    <value>バインドされたローカル フィーチャーにバインドがありません。</value>
+  </data>
+  <data name="IO.CadoryxItemNeedsIdentityDocument" xml:space="preserve">
+    <value>.cadoryx の項目にはドキュメントの ID が必要です。他のファイルには ID がありません。</value>
+  </data>
+  <data name="IO.CapabilityDeclaredButNothingFile" xml:space="preserve">
+    <value>機能 {0} が宣言されていますが、ファイル内で使用されていません。</value>
+  </data>
+  <data name="IO.CheckedOutBySince" xml:space="preserve">
+    <value>{0} は {2:u} から {1} によってチェックアウトされています。</value>
+  </data>
+  <data name="IO.CheckedOutNot" xml:space="preserve">
+    <value>{0} は {2} ではなく {1} によってチェックアウトされています。</value>
+  </data>
+  <data name="IO.CircularHolesLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに円形の穴があります。</value>
+  </data>
+  <data name="IO.CircularSketchProfileLegacyFeatures" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに円形のスケッチ プロファイルがあります。</value>
+  </data>
+  <data name="IO.CommentMost4000CharactersNo" xml:space="preserve">
+    <value>コメントは 4000 文字以内で、制御文字を含めることはできません。</value>
+  </data>
+  <data name="IO.CompleteOccurrenceTablesRequireCapability" xml:space="preserve">
+    <value>完全なインスタンス テーブルには、機能宣言、必須セクション、およびサポートされるジオメトリ/ドキュメントのコンテキストが必要です。</value>
+  </data>
+  <data name="IO.ConfigurationPartitionRequiresConfigurations" xml:space="preserve">
+    <value>コンフィギュレーション パーティションにはコンフィギュレーションが必要です。</value>
+  </data>
+  <data name="IO.ConfigurationsRequireDeclaredCapabilityRequired" xml:space="preserve">
+    <value>コンフィギュレーションには、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.ConflictingFormatProvenanceSameAsset" xml:space="preserve">
+    <value>同じアセットの形式または由来情報が競合しています。</value>
+  </data>
+  <data name="IO.ConflictingGeometryOccurrenceRevision" xml:space="preserve">
+    <value>ジオメトリ インスタンスのリビジョンが競合しています。</value>
+  </data>
+  <data name="IO.ConflictingManufacturingHistoryAssetRole" xml:space="preserve">
+    <value>製造履歴アセットの役割が競合しています。</value>
+  </data>
+  <data name="IO.ConflictingMaterialTextureAssetRole" xml:space="preserve">
+    <value>材質のテクスチャ アセットの役割が競合しています。</value>
+  </data>
+  <data name="IO.ConflictingMetadataOneOccurrenceGeometry" xml:space="preserve">
+    <value>1 つのインスタンス ジオメトリ リビジョンのメタデータが競合しています。</value>
+  </data>
+  <data name="IO.ConflictingNativeAssetRoles" xml:space="preserve">
+    <value>カーネル アセットの役割が競合しています。</value>
+  </data>
+  <data name="IO.ConflictingNativeOccurrenceAssetRole" xml:space="preserve">
+    <value>ネイティブ インスタンスのアセット ロールが競合しています。</value>
+  </data>
+  <data name="IO.ConflictingOccurrenceTableRole" xml:space="preserve">
+    <value>インスタンス テーブルの役割が競合しています。</value>
+  </data>
+  <data name="IO.ConflictingRecordsOneGeometryRevision" xml:space="preserve">
+    <value>1 つのジオメトリ リビジョンに競合するレコードがあります。</value>
+  </data>
+  <data name="IO.ConflictingReferenceTableRole" xml:space="preserve">
+    <value>参照テーブルの役割が競合しています。</value>
+  </data>
+  <data name="IO.ConflictingTextureFormatAssetRole" xml:space="preserve">
+    <value>テクスチャ形式またはアセットの役割が競合しています。</value>
+  </data>
+  <data name="IO.ContourAuthoringLegacyFeatureSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに輪郭の設計データがあります。</value>
+  </data>
+  <data name="IO.CopiedFreeformCurveLegacySketch" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマにコピーされた自由形状曲線があります。</value>
+  </data>
+  <data name="IO.CurrentPresentationEvidenceLegacyFeature" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに現行の表示根拠があります。</value>
+  </data>
+  <data name="IO.CurrentPresentationPolicyLegacyFeature" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに現行の表示ポリシーがあります。</value>
+  </data>
+  <data name="IO.CurveHoledRevolutionRequiresFeatures" xml:space="preserve">
+    <value>曲線または穴付きの回転にはフィーチャー v31 以降が必要です。</value>
+  </data>
+  <data name="IO.CustomWorkPlaneLegacyDocument" xml:space="preserve">
+    <value>旧形式のドキュメント スキーマにカスタム作業平面があります。</value>
+  </data>
+  <data name="IO.CustomWorkPlanePayloadNot" xml:space="preserve">
+    <value>カスタム作業平面のデータが種類と一致しません。</value>
+  </data>
+  <data name="IO.DWGFileHoldsNumberNot" xml:space="preserve">
+    <value>DWG ファイルに有限でない数値が含まれています。</value>
+  </data>
+  <data name="IO.DWGFileReadBackDiffers" xml:space="preserve">
+    <value>読み戻した DWG ファイルが図面と一致しません。</value>
+  </data>
+  <data name="IO.DWGFileReadBackNot" xml:space="preserve">
+    <value>読み戻した DWG ファイルの単位が mm ではありません。</value>
+  </data>
+  <data name="IO.DWGFileTooLarge" xml:space="preserve">
+    <value>DWG ファイルが大きすぎます。</value>
+  </data>
+  <data name="IO.DWGLengthUnitNotSupported" xml:space="preserve">
+    <value>DWG の長さ単位 {0} はサポートされていません。</value>
+  </data>
+  <data name="IO.DWGRadiusRatioPositive" xml:space="preserve">
+    <value>DWG の半径または比率は正の値である必要があります。</value>
+  </data>
+  <data name="IO.DeclaredUnitDiffersMeasuredFile" xml:space="preserve">
+    <value>宣言された単位が測定したファイルと一致しません。</value>
+  </data>
+  <data name="IO.DeferredPayloadMissing" xml:space="preserve">
+    <value>遅延データが見つかりません。</value>
+  </data>
+  <data name="IO.DeliveryFileHashMismatch" xml:space="preserve">
+    <value>納品ファイルのハッシュが一致しません：{0}</value>
+  </data>
+  <data name="IO.DeliveryFileSizeMismatch" xml:space="preserve">
+    <value>納品ファイルのサイズが一致しません。</value>
+  </data>
+  <data name="IO.DifferentFileExistsOutputPath" xml:space="preserve">
+    <value>出力パスに別のファイルが存在します。置き換えは要求されていません。</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataNotMatch" xml:space="preserve">
+    <value>図面の製造データが宣言と一致しません。</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRefersMissing" xml:space="preserve">
+    <value>図面の製造データが存在しない図面シートを参照しています。</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRefersMissingRepeated" xml:space="preserve">
+    <value>図面の製造データが、存在しないか重複しているオブジェクトを参照しています。</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRequiresDeclared" xml:space="preserve">
+    <value>図面の製造データには、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.DrawingManufacturingPartitionRequiresContent" xml:space="preserve">
+    <value>図面の製造パーティションには内容が必要です。</value>
+  </data>
+  <data name="IO.DrawingSurfaceFinishSymbolsRequire" xml:space="preserve">
+    <value>図面の表面性状記号には、明示的な機能宣言が必要です。</value>
+  </data>
+  <data name="IO.DrawingTemplateExceeds128KiB" xml:space="preserve">
+    <value>図面テンプレートが 128 KiB を超えています。</value>
+  </data>
+  <data name="IO.DrawingWeldSymbolsRequireExplicit" xml:space="preserve">
+    <value>図面の溶接記号には、明示的な機能宣言が必要です。</value>
+  </data>
+  <data name="IO.DuplicateDrawingSheetID" xml:space="preserve">
+    <value>図面シート ID が重複しています。</value>
+  </data>
+  <data name="IO.DuplicateDrawingTemplateID" xml:space="preserve">
+    <value>図面テンプレートの ID が重複しています。</value>
+  </data>
+  <data name="IO.DuplicateExpressionContactPosition" xml:space="preserve">
+    <value>式接触の位置が重複しています。</value>
+  </data>
+  <data name="IO.DuplicateExpressionSketchTable" xml:space="preserve">
+    <value>式スケッチ テーブルが重複しています。</value>
+  </data>
+  <data name="IO.DuplicateGeometryRevision" xml:space="preserve">
+    <value>ジオメトリ リビジョンが重複しています。</value>
+  </data>
+  <data name="IO.DuplicateHistoryQueryIdentity" xml:space="preserve">
+    <value>履歴クエリの ID が重複しています。</value>
+  </data>
+  <data name="IO.DuplicateManifestIdentity" xml:space="preserve">
+    <value>マニフェストの ID が重複しています。</value>
+  </data>
+  <data name="IO.DuplicateMissingHistoryFeature" xml:space="preserve">
+    <value>履歴のフィーチャーが重複しているか、見つかりません。</value>
+  </data>
+  <data name="IO.DuplicateSketchRegistryIdentity" xml:space="preserve">
+    <value>スケッチ レジストリの ID が重複しています。</value>
+  </data>
+  <data name="IO.DuplicateTopologyReferenceIdentity" xml:space="preserve">
+    <value>トポロジ参照の ID が重複しています。</value>
+  </data>
+  <data name="IO.DuplicateUnknownFeatureBinding" xml:space="preserve">
+    <value>フィーチャーのバインドが重複しているか不明です。</value>
+  </data>
+  <data name="IO.DwgNotRead" xml:space="preserve">
+    <value>DWG ファイルを読み取れませんでした：{0}</value>
+  </data>
+  <data name="IO.DwgNotReadCompletely" xml:space="preserve">
+    <value>DWG ファイルを完全には読み取れませんでした：{0}</value>
+  </data>
+  <data name="IO.DwgWriterNotWriteEverything" xml:space="preserve">
+    <value>DWG ライターはすべてを書き込めませんでした：{0}</value>
+  </data>
+  <data name="IO.EmptyConfigurationPartition" xml:space="preserve">
+    <value>コンフィギュレーション パーティションが空です。</value>
+  </data>
+  <data name="IO.EmptyDrawingTemplate" xml:space="preserve">
+    <value>図面テンプレートに内容がありません。</value>
+  </data>
+  <data name="IO.EmptyDuplicateMalformedGuidedModeling" xml:space="preserve">
+    <value>ガイド付きモデリング レポートの項目が空、重複、または形式が正しくありません。</value>
+  </data>
+  <data name="IO.EmptyDuplicateMalformedOccurrenceReference" xml:space="preserve">
+    <value>インスタンス参照パーティションが空か、重複しているか、形式が正しくありません。</value>
+  </data>
+  <data name="IO.EmptyDuplicateTrailingMalformedMaterial" xml:space="preserve">
+    <value>材質の外観が空、重複、末尾に余分なデータがある、または形式が正しくありません。</value>
+  </data>
+  <data name="IO.EmptyExchangeReport" xml:space="preserve">
+    <value>交換レポートに内容がありません。</value>
+  </data>
+  <data name="IO.EmptyLoftOptions" xml:space="preserve">
+    <value>ロフト オプションが空です。</value>
+  </data>
+  <data name="IO.EmptyMachiningPartition" xml:space="preserve">
+    <value>加工パーティションが空です。</value>
+  </data>
+  <data name="IO.EmptyManifest" xml:space="preserve">
+    <value>マニフェストに内容がありません。</value>
+  </data>
+  <data name="IO.EmptyMeasurementReport" xml:space="preserve">
+    <value>測定レポートに内容がありません。</value>
+  </data>
+  <data name="IO.EmptyMechanismPartition" xml:space="preserve">
+    <value>メカニズム パーティションが空です。</value>
+  </data>
+  <data name="IO.EmptyRecord" xml:space="preserve">
+    <value>レコードが空です。</value>
+  </data>
+  <data name="IO.EmptySweepOptions" xml:space="preserve">
+    <value>スイープ オプションが空です。</value>
+  </data>
+  <data name="IO.EndpointCurvatureContinuityLegacySketch" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに端点の曲率連続があります。</value>
+  </data>
+  <data name="IO.EndpointRelationsCannotAppearLegacy" xml:space="preserve">
+    <value>旧形式の式接触テーブルに端点の関係を含めることはできません。</value>
+  </data>
+  <data name="IO.EndpointTangencyLegacySketchSchema" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに端点の接線があります。</value>
+  </data>
+  <data name="IO.EngineeringPropertiesReferMissingMaterial" xml:space="preserve">
+    <value>工学特性が存在しない材質を参照しています。</value>
+  </data>
+  <data name="IO.EntryExceedsLimit" xml:space="preserve">
+    <value>エントリが上限を超えています。</value>
+  </data>
+  <data name="IO.EntryExceedsReadLimit" xml:space="preserve">
+    <value>エントリが読み取り上限を超えています。</value>
+  </data>
+  <data name="IO.EntryLengthMismatch" xml:space="preserve">
+    <value>エントリの長さが一致しません。</value>
+  </data>
+  <data name="IO.EntrySha256Mismatch" xml:space="preserve">
+    <value>エントリの SHA-256 が一致しません：{0}</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyFeature" xml:space="preserve">
+    <value>旧形式のフィーチャー境界に厳密なユーザー定義曲線があります。</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyFeatureRecipe" xml:space="preserve">
+    <value>旧形式のフィーチャー レシピに厳密なユーザー定義曲線があります。</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyIsland" xml:space="preserve">
+    <value>旧形式の島に厳密なユーザー定義曲線があります。</value>
+  </data>
+  <data name="IO.ExactAuthorCurvesLegacySketch" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに厳密なユーザー定義曲線があります。</value>
+  </data>
+  <data name="IO.ExactAuthorEndpointsLegacySketch" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに厳密なユーザー定義端点があります。</value>
+  </data>
+  <data name="IO.ExactConicEdgeProjectionLegacy" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに厳密な円錐曲線またはエッジ投影があります。</value>
+  </data>
+  <data name="IO.ExactContourDatumEdgeProjection" xml:space="preserve">
+    <value>厳密な輪郭、基準、エッジ投影、または製造キャッシュが、保存済みのネイティブ アセットと一致しません。</value>
+  </data>
+  <data name="IO.ExactCurveTargetsCannotMasquerade" xml:space="preserve">
+    <value>厳密曲線のターゲットを旧形式のパラメーター スキーマに偽装することはできません。</value>
+  </data>
+  <data name="IO.ExactDatumGeometryDiffersGeometry" xml:space="preserve">
+    <value>厳密な基準のジオメトリがジオメトリ テーブルのレコードと一致しません。</value>
+  </data>
+  <data name="IO.ExactDrawingTemplateMissing" xml:space="preserve">
+    <value>厳密な図面テンプレートが見つかりません。</value>
+  </data>
+  <data name="IO.ExactExpressionAuthorsCannotAppear" xml:space="preserve">
+    <value>厳密な式の設計は旧形式のドキュメント スキーマには含められません。</value>
+  </data>
+  <data name="IO.ExactExpressionContactsCannotAppear" xml:space="preserve">
+    <value>厳密な式による接触は旧形式のドキュメント スキーマには含められません。</value>
+  </data>
+  <data name="IO.ExactExpressionPayloadExceedsBounded" xml:space="preserve">
+    <value>厳密式のデータがバイト上限を超えています。</value>
+  </data>
+  <data name="IO.ExchangeMeasurementRequiresZipOutput" xml:space="preserve">
+    <value>交換測定には .zip 出力が必要です。</value>
+  </data>
+  <data name="IO.ExchangeReportDiffersDeliveryManifest" xml:space="preserve">
+    <value>交換レポートが納品マニフェストと一致しません。</value>
+  </data>
+  <data name="IO.ExchangeReportTooLarge" xml:space="preserve">
+    <value>交換レポートが大きすぎます。</value>
+  </data>
+  <data name="IO.ExpandedAssetExceedsDeclaredLength" xml:space="preserve">
+    <value>展開後のアセットが宣言された長さを超えています。</value>
+  </data>
+  <data name="IO.ExpandedEntryExceedsDeclaredLength" xml:space="preserve">
+    <value>展開後のエントリが宣言された長さを超えています。</value>
+  </data>
+  <data name="IO.ExpandedMixedProfileLegacyFeatures" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに拡張された混在プロファイルがあります。</value>
+  </data>
+  <data name="IO.ExpectedDeliveryExtension" xml:space="preserve">
+    <value>納品ファイルの拡張子は {0} である必要があります</value>
+  </data>
+  <data name="IO.ExpectedOneSource" xml:space="preserve">
+    <value>ソースは 1 つである必要があります。</value>
+  </data>
+  <data name="IO.ExpressionContactBudgetExceeded" xml:space="preserve">
+    <value>式接触の上限を超えました。</value>
+  </data>
+  <data name="IO.ExpressionContactPositionExceedsCombined" xml:space="preserve">
+    <value>式接触の位置が結合された拘束テーブルの範囲を超えています。</value>
+  </data>
+  <data name="IO.ExpressionContactsRequireTargetSame" xml:space="preserve">
+    <value>式接触には、同じ所有元の式テーブル内のターゲットが必要です。</value>
+  </data>
+  <data name="IO.ExpressionControlTableExceedsAuthor" xml:space="preserve">
+    <value>式の制御テーブルがユーザー定義の上限を超えています。</value>
+  </data>
+  <data name="IO.ExpressionEntitySectionExceedsByte" xml:space="preserve">
+    <value>式エンティティ セクションがバイト上限を超えています。</value>
+  </data>
+  <data name="IO.ExpressionEntityTableAttachedExactly" xml:space="preserve">
+    <value>式エンティティ テーブルはちょうど 1 回だけ添付する必要があります。</value>
+  </data>
+  <data name="IO.ExpressionEntityTableBudgetExceeded" xml:space="preserve">
+    <value>式エンティティ テーブルの上限を超えました。</value>
+  </data>
+  <data name="IO.ExpressionLeafCannotContainAnother" xml:space="preserve">
+    <value>式のリーフに別の式の境界を含めることはできません。</value>
+  </data>
+  <data name="IO.ExpressionNodesNeedOneLeaf" xml:space="preserve">
+    <value>式のノードには 1 つのリーフと明示的な先行基底が必要です。循環や未使用の分岐は無効です。</value>
+  </data>
+  <data name="IO.ExpressionProfilesCannotAppearLegacy" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに式プロファイルを含めることはできません。</value>
+  </data>
+  <data name="IO.ExpressionScalarTableExceedsAuthor" xml:space="preserve">
+    <value>式のスカラー テーブルがユーザー定義の上限を超えています。</value>
+  </data>
+  <data name="IO.ExpressionSectionRequiresNonemptyBounded" xml:space="preserve">
+    <value>式セクションには空でない上限付きのスケッチ テーブルが必要です。</value>
+  </data>
+  <data name="IO.ExpressionSketchTableBudgetExceeded" xml:space="preserve">
+    <value>式スケッチ テーブルの上限を超えました。</value>
+  </data>
+  <data name="IO.ExpressionTableNamesMissingSketch" xml:space="preserve">
+    <value>式テーブルが存在しないスケッチ所有者を指定しています。</value>
+  </data>
+  <data name="IO.ExtendedDatumDataLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマに拡張基準データがあります。</value>
+  </data>
+  <data name="IO.ExtendedModelingFeaturesRequireExplicit" xml:space="preserve">
+    <value>拡張モデリング フィーチャーには、明示的な機能宣言が必要です。</value>
+  </data>
+  <data name="IO.ExtensionCollidesCoreSection" xml:space="preserve">
+    <value>拡張がコア セクションと競合しています。</value>
+  </data>
+  <data name="IO.ExtrusionReplayPayloadCannotOccur" xml:space="preserve">
+    <value>フィーチャー v29 以前には押し出しの再生データを含めることはできません。</value>
+  </data>
+  <data name="IO.FaceEditingLegacyFeatureSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに面編集があります。</value>
+  </data>
+  <data name="IO.FeatureBranchPartitionRequiresBranches" xml:space="preserve">
+    <value>フィーチャ分岐パーティションには分岐が必要です。</value>
+  </data>
+  <data name="IO.FeatureBranchesRequireDeclaredCapability" xml:space="preserve">
+    <value>フィーチャ分岐には、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.FeatureSuppressionLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマにフィーチャーの抑制があります。</value>
+  </data>
+  <data name="IO.FileGenerationReportedError" xml:space="preserve">
+    <value>ファイル生成でエラーが報告されました：{0}</value>
+  </data>
+  <data name="IO.FileLargerBytes" xml:space="preserve">
+    <value>ファイルが {0} バイトを超えています。</value>
+  </data>
+  <data name="IO.FileNeedsExtensionItem" xml:space="preserve">
+    <value>ファイルには項目の拡張子が必要です。</value>
+  </data>
+  <data name="IO.FileUsesWithoutDeclaring" xml:space="preserve">
+    <value>ファイルは {0} を宣言せずに使用しています。</value>
+  </data>
+  <data name="IO.FiniteCircularContactLegacySketch" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに有限の円形接触があります。</value>
+  </data>
+  <data name="IO.FiniteParametricContactLegacySketch" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに有限のパラメトリック接触があります。</value>
+  </data>
+  <data name="IO.FiniteSurfaceExtrusionCannotOccur" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに有限サーフェスの押し出しを含めることはできません。</value>
+  </data>
+  <data name="IO.FiniteSurfaceNewBodyAuthor" xml:space="preserve">
+    <value>有限サーフェスの新規ボディ設計には、明示的な機能宣言が必要です。</value>
+  </data>
+  <data name="IO.FixedContactParametersCannotContain" xml:space="preserve">
+    <value>固定接触のパラメーターに、非表示のスライドのユーザー定義データを含めることはできません。</value>
+  </data>
+  <data name="IO.FolderAlreadyHoldsVault" xml:space="preserve">
+    <value>このフォルダーには既に保管庫があります。</value>
+  </data>
+  <data name="IO.FolderHoldsNoCadoryxVault" xml:space="preserve">
+    <value>このフォルダーには Cadoryx 保管庫がありません。</value>
+  </data>
+  <data name="IO.FolderNotHoldCadoryxVault" xml:space="preserve">
+    <value>このフォルダーには Cadoryx 保管庫が含まれていません。</value>
+  </data>
+  <data name="IO.FromUntilReferencesCannotOccurLegacy" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに FromUntil 参照を含めることはできません。</value>
+  </data>
+  <data name="IO.GeometryAssetMissingManifest" xml:space="preserve">
+    <value>マニフェストにジオメトリ アセットがありません。</value>
+  </data>
+  <data name="IO.GuidedAuthoringLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマにガイド付き設計データがあります。</value>
+  </data>
+  <data name="IO.GuidedModelingReportRefersMissing" xml:space="preserve">
+    <value>ガイド付きモデリング レポートが存在しないフィーチャーを参照しています。</value>
+  </data>
+  <data name="IO.GuidedModelingReportsRequireDeclared" xml:space="preserve">
+    <value>ガイド付きモデリング レポートには、宣言された機能、必須セクション、およびサポートされる設計ドキュメントのコンテキストが必要です。</value>
+  </data>
+  <data name="IO.GuidedRecipeKindBodyDisagree" xml:space="preserve">
+    <value>ガイド付きレシピの種類と本体が一致しません。</value>
+  </data>
+  <data name="IO.GuidedSectionPayloadPlainProfile" xml:space="preserve">
+    <value>ガイド付き断面データは単純なプロファイルである必要があります。</value>
+  </data>
+  <data name="IO.HistoryV1CannotContainMultiple" xml:space="preserve">
+    <value>履歴 v1 には複数のソース引数を含めることはできません。</value>
+  </data>
+  <data name="IO.HistoryV2CannotContainComposed" xml:space="preserve">
+    <value>履歴 v2 には合成履歴またはその終端状態を含めることはできません。</value>
+  </data>
+  <data name="IO.HistoryV3CannotContainMulticopy" xml:space="preserve">
+    <value>履歴 v3 には複数コピーの由来情報を含めることはできません。</value>
+  </data>
+  <data name="IO.HoldsDocumentFileDocumentAdd" xml:space="preserve">
+    <value>{0} はドキュメント {1} を保持していますが、このファイルはドキュメント {2} です。別の項目として追加してください。</value>
+  </data>
+  <data name="IO.HoleRecipeLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに穴のレシピがあります。</value>
+  </data>
+  <data name="IO.HoleReplayPayloadCannotOccur" xml:space="preserve">
+    <value>フィーチャー v28 以前には穴の再生データを含めることはできません。</value>
+  </data>
+  <data name="IO.IncompleteRegionOutput" xml:space="preserve">
+    <value>領域の出力が不完全です。</value>
+  </data>
+  <data name="IO.InconsistentObservedDefinitionGroup" xml:space="preserve">
+    <value>観測された定義グループに不整合があります。</value>
+  </data>
+  <data name="IO.InvalidAnalyticalContourLawPayload" xml:space="preserve">
+    <value>解析的な輪郭の法則データが無効です。</value>
+  </data>
+  <data name="IO.InvalidAssemblyArrayTable" xml:space="preserve">
+    <value>アセンブリ パターン テーブルが無効です。</value>
+  </data>
+  <data name="IO.InvalidAssetDescriptor" xml:space="preserve">
+    <value>アセット記述子が無効です。</value>
+  </data>
+  <data name="IO.InvalidAssetLength" xml:space="preserve">
+    <value>アセットの長さが無効です。</value>
+  </data>
+  <data name="IO.InvalidCircularExtrusionOperation" xml:space="preserve">
+    <value>円形押し出し操作が無効です。</value>
+  </data>
+  <data name="IO.InvalidComment" xml:space="preserve">
+    <value>コメントが無効です。</value>
+  </data>
+  <data name="IO.InvalidContactContinuity" xml:space="preserve">
+    <value>接触の連続性が無効です。</value>
+  </data>
+  <data name="IO.InvalidContactDirection" xml:space="preserve">
+    <value>接触方向が無効です。</value>
+  </data>
+  <data name="IO.InvalidContourPayloadKind" xml:space="preserve">
+    <value>輪郭のデータ/種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidCopiedFreeformTables" xml:space="preserve">
+    <value>コピーされた自由形状テーブルが無効です。</value>
+  </data>
+  <data name="IO.InvalidCurrentPointLayout" xml:space="preserve">
+    <value>現行の点レイアウトが無効です。</value>
+  </data>
+  <data name="IO.InvalidDeferredPayloadLength" xml:space="preserve">
+    <value>遅延データの長さが無効です。</value>
+  </data>
+  <data name="IO.InvalidDeliveryArchiveEntriesSize" xml:space="preserve">
+    <value>納品アーカイブのエントリまたはサイズが無効です。</value>
+  </data>
+  <data name="IO.InvalidDeliveryManifest" xml:space="preserve">
+    <value>納品マニフェストが無効です。</value>
+  </data>
+  <data name="IO.InvalidDirectedPathSourcePayload" xml:space="preserve">
+    <value>方向付きパスのソース データが無効です。</value>
+  </data>
+  <data name="IO.InvalidDirectedSweepPathCount" xml:space="preserve">
+    <value>方向付きスイープのパス数が無効です。</value>
+  </data>
+  <data name="IO.InvalidDocumentIdentity" xml:space="preserve">
+    <value>ドキュメント ID が無効です。</value>
+  </data>
+  <data name="IO.InvalidDrawingTemplate" xml:space="preserve">
+    <value>図面テンプレートが無効です。</value>
+  </data>
+  <data name="IO.InvalidExchangeBodyPMIObservations" xml:space="preserve">
+    <value>交換のボディまたは PMI の観測が無効です。</value>
+  </data>
+  <data name="IO.InvalidExchangeGraphObservation" xml:space="preserve">
+    <value>交換のグラフ観測が無効です。</value>
+  </data>
+  <data name="IO.InvalidExchangeMassProperties" xml:space="preserve">
+    <value>交換の質量特性が無効です。</value>
+  </data>
+  <data name="IO.InvalidExchangeMeasurementEntriesSizes" xml:space="preserve">
+    <value>交換測定のエントリまたはサイズが無効です。</value>
+  </data>
+  <data name="IO.InvalidExchangeMeasurementReportIdentity" xml:space="preserve">
+    <value>交換測定レポートの ID または基準が無効です。</value>
+  </data>
+  <data name="IO.InvalidExchangeObservationCounts" xml:space="preserve">
+    <value>交換観測の件数が無効です。</value>
+  </data>
+  <data name="IO.InvalidExchangeOccurrenceDepthBody" xml:space="preserve">
+    <value>交換のインスタンス深さまたはボディ数が無効です。</value>
+  </data>
+  <data name="IO.InvalidExpressionContactRecord" xml:space="preserve">
+    <value>式接触レコードが無効です。</value>
+  </data>
+  <data name="IO.InvalidExpressionContactTargets" xml:space="preserve">
+    <value>式接触のターゲットが無効です。</value>
+  </data>
+  <data name="IO.InvalidExpressionContactValues" xml:space="preserve">
+    <value>式接触の値が無効です。</value>
+  </data>
+  <data name="IO.InvalidExpressionGeometrySchemaNode" xml:space="preserve">
+    <value>式ジオメトリのスキーマまたはノード上限が無効です。</value>
+  </data>
+  <data name="IO.InvalidExpressionNodeCount" xml:space="preserve">
+    <value>式のノード数が無効です。</value>
+  </data>
+  <data name="IO.InvalidExpressionRelationship" xml:space="preserve">
+    <value>式の関係が無効です。</value>
+  </data>
+  <data name="IO.InvalidExternalSource" xml:space="preserve">
+    <value>外部ソースが無効です。</value>
+  </data>
+  <data name="IO.InvalidExtrusionReplayPayloadKind" xml:space="preserve">
+    <value>押し出し再生のデータ/種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidFaceEditFamilyPayload" xml:space="preserve">
+    <value>面編集の種類のデータが無効です。</value>
+  </data>
+  <data name="IO.InvalidFaceEditPayloadKind" xml:space="preserve">
+    <value>面編集のデータ/種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidFaceMovePayload" xml:space="preserve">
+    <value>面移動データが無効です。</value>
+  </data>
+  <data name="IO.InvalidFileOperationOptions" xml:space="preserve">
+    <value>ファイル操作またはオプションが無効です。</value>
+  </data>
+  <data name="IO.InvalidGuidedAuthoringPayloadKind" xml:space="preserve">
+    <value>ガイド付き設計のデータ/種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidGuidedModelingObservationsGenerated" xml:space="preserve">
+    <value>ガイド付きモデリングの観測結果または生成結果のコンテキストが無効です。</value>
+  </data>
+  <data name="IO.InvalidHead" xml:space="preserve">
+    <value>ヘッド ファイルが無効です。</value>
+  </data>
+  <data name="IO.InvalidHistoryChamferLocator" xml:space="preserve">
+    <value>履歴面取りのロケーターが無効です。</value>
+  </data>
+  <data name="IO.InvalidHistoryFilletLocator" xml:space="preserve">
+    <value>履歴フィレットのロケーターが無効です。</value>
+  </data>
+  <data name="IO.InvalidHoleCatalogPayload" xml:space="preserve">
+    <value>穴カタログのデータが無効です。</value>
+  </data>
+  <data name="IO.InvalidHolePayloadKind" xml:space="preserve">
+    <value>穴のデータ/種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidHoleReplayPayloadKind" xml:space="preserve">
+    <value>穴再生のデータ/種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidLegacyExpressionContactSection" xml:space="preserve">
+    <value>旧形式の式接触セクションが無効です。</value>
+  </data>
+  <data name="IO.InvalidLegacyExpressionSection" xml:space="preserve">
+    <value>旧形式の式セクションが無効です。</value>
+  </data>
+  <data name="IO.InvalidLegacyLocalFeatureParameter" xml:space="preserve">
+    <value>旧形式のローカル フィーチャーのパラメーター数が無効です。</value>
+  </data>
+  <data name="IO.InvalidLegacyRegionOwnerTable" xml:space="preserve">
+    <value>旧形式の領域所有者テーブルが無効です。</value>
+  </data>
+  <data name="IO.InvalidLocalFeatureParameters" xml:space="preserve">
+    <value>ローカル フィーチャーのパラメーターが無効です。</value>
+  </data>
+  <data name="IO.InvalidLoftStationCorrespondenceCount" xml:space="preserve">
+    <value>ロフトの断面/対応関係の数が無効です。</value>
+  </data>
+  <data name="IO.InvalidMaterialAppearanceIdentityLength" xml:space="preserve">
+    <value>材質の外観の ID または長さが無効です。</value>
+  </data>
+  <data name="IO.InvalidMeasuredComparisonsEntry" xml:space="preserve">
+    <value>測定の比較またはエントリが無効です。</value>
+  </data>
+  <data name="IO.InvalidMeasurementReportJSON" xml:space="preserve">
+    <value>測定レポートの JSON が無効です。</value>
+  </data>
+  <data name="IO.InvalidMixedProfileExtrusion" xml:space="preserve">
+    <value>混合プロファイルの押し出しが無効です。</value>
+  </data>
+  <data name="IO.InvalidOccurrenceGeometryRevisionSchema" xml:space="preserve">
+    <value>インスタンスのジオメトリ リビジョン/スキーマが無効です。</value>
+  </data>
+  <data name="IO.InvalidOutputExtensionFor" xml:space="preserve">
+    <value>{0} の出力拡張子が無効です。</value>
+  </data>
+  <data name="IO.InvalidOversizedDatumBook" xml:space="preserve">
+    <value>基準集が無効か、大きすぎます。</value>
+  </data>
+  <data name="IO.InvalidParameterBindingShape" xml:space="preserve">
+    <value>パラメーター バインドの構造が無効です。</value>
+  </data>
+  <data name="IO.InvalidParameterRecordShape" xml:space="preserve">
+    <value>パラメーター レコードの構造が無効です。</value>
+  </data>
+  <data name="IO.InvalidParameterTableShape" xml:space="preserve">
+    <value>パラメーター テーブルの構造が無効です。</value>
+  </data>
+  <data name="IO.InvalidParameterTargetShape" xml:space="preserve">
+    <value>パラメーター ターゲットの構造が無効です。</value>
+  </data>
+  <data name="IO.InvalidPathFeatureParameters" xml:space="preserve">
+    <value>パス フィーチャーのパラメーターが無効です。</value>
+  </data>
+  <data name="IO.InvalidPathFeaturePayload" xml:space="preserve">
+    <value>パス フィーチャーのデータが無効です。</value>
+  </data>
+  <data name="IO.InvalidPathFeatureSketchSelection" xml:space="preserve">
+    <value>パス フィーチャーのスケッチ選択が無効です。</value>
+  </data>
+  <data name="IO.InvalidReason" xml:space="preserve">
+    <value>理由が無効です。</value>
+  </data>
+  <data name="IO.InvalidRecipeParameterCount" xml:space="preserve">
+    <value>レシピのパラメーター数が無効です。</value>
+  </data>
+  <data name="IO.InvalidRecipePlacement" xml:space="preserve">
+    <value>レシピの配置が無効です。</value>
+  </data>
+  <data name="IO.InvalidRecoveryMetadata" xml:space="preserve">
+    <value>復元メタデータが無効です。</value>
+  </data>
+  <data name="IO.InvalidRecoveryMetadataIdentityVersion" xml:space="preserve">
+    <value>復元メタデータの ID またはバージョンが無効です。</value>
+  </data>
+  <data name="IO.InvalidRegionOwnerTable" xml:space="preserve">
+    <value>領域所有者テーブルが無効です。</value>
+  </data>
+  <data name="IO.InvalidRegionSketchRegistry" xml:space="preserve">
+    <value>領域のスケッチ レジストリが無効です。</value>
+  </data>
+  <data name="IO.InvalidRepetitionIdentityPayload" xml:space="preserve">
+    <value>コピーの ID データが無効です。</value>
+  </data>
+  <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
+    <value>コピーのデータ/種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidScaleFeature" xml:space="preserve">
+    <value>スケール フィーチャーが無効です。</value>
+  </data>
+  <data name="IO.InvalidSectionDescriptor" xml:space="preserve">
+    <value>セクション記述子が無効です。</value>
+  </data>
+  <data name="IO.InvalidSemanticEdgeBoundaries" xml:space="preserve">
+    <value>セマンティック エッジの境界が無効です。</value>
+  </data>
+  <data name="IO.InvalidSheetMetalFlangeIdentity" xml:space="preserve">
+    <value>板金フランジの ID が無効です。</value>
+  </data>
+  <data name="IO.InvalidShellDraftBodyKind" xml:space="preserve">
+    <value>シェル/抜き勾配のボディまたは種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidShellDraftPayloadKind" xml:space="preserve">
+    <value>シェル/抜き勾配のデータ/種類が無効です。</value>
+  </data>
+  <data name="IO.InvalidSketchAuthorFields" xml:space="preserve">
+    <value>スケッチのユーザー定義フィールドが無効です。</value>
+  </data>
+  <data name="IO.InvalidSketchTableFields" xml:space="preserve">
+    <value>スケッチ テーブルのフィールドが無効です。</value>
+  </data>
+  <data name="IO.InvalidSplineExtrusion" xml:space="preserve">
+    <value>スプラインの押し出しが無効です。</value>
+  </data>
+  <data name="IO.InvalidSplitFeature" xml:space="preserve">
+    <value>分割フィーチャーが無効です。</value>
+  </data>
+  <data name="IO.InvalidV7LocalFeatureParameter" xml:space="preserve">
+    <value>v7 のローカル フィーチャーのパラメーター数が無効です。</value>
+  </data>
+  <data name="IO.InvalidV8BoundFilletParameter" xml:space="preserve">
+    <value>v8 のバインドされたフィレットのパラメーター数が無効です。</value>
+  </data>
+  <data name="IO.IslandExactlyOneBoundary" xml:space="preserve">
+    <value>島には境界がちょうど 1 つ必要です。</value>
+  </data>
+  <data name="IO.IslandKnotsWithoutSplineControls" xml:space="preserve">
+    <value>島のノットにスプライン制御点がありません。</value>
+  </data>
+  <data name="IO.IslandsLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに島があります。</value>
+  </data>
+  <data name="IO.ItemIdentityInvalidAlreadyExists" xml:space="preserve">
+    <value>項目 ID が無効か、既に存在します。</value>
+  </data>
+  <data name="IO.ItemNameNeedsExtensionFile" xml:space="preserve">
+    <value>項目名にはファイルの拡張子が必要です。</value>
+  </data>
+  <data name="IO.ItemNameNotPortableFile" xml:space="preserve">
+    <value>項目名が 1–200 文字の移植可能なファイル名ではありません。</value>
+  </data>
+  <data name="IO.ItemReachedVersionLimit" xml:space="preserve">
+    <value>この項目はバージョンの上限に達しました。</value>
+  </data>
+  <data name="IO.KernelNoNativeExchangeObservation" xml:space="preserve">
+    <value>カーネルにはネイティブ交換観測サービスがありません。</value>
+  </data>
+  <data name="IO.LegacyAssemblyArraySectionContains" xml:space="preserve">
+    <value>旧形式のアセンブリ パターン セクションに、宣言されていないミラー データが含まれています。</value>
+  </data>
+  <data name="IO.LegacyPresentationCannotEmbedUndeclared" xml:space="preserve">
+    <value>旧形式の表示データには、宣言されていない材質の外観を埋め込めません。</value>
+  </data>
+  <data name="IO.LegacyRegionTableCannotCarry" xml:space="preserve">
+    <value>旧形式の領域テーブルには、新しい分岐のセマンティクスを含めることも、既存のソース/出力の上限を超えることもできません。</value>
+  </data>
+  <data name="IO.LegacySectionsCannotManufactureStored" xml:space="preserve">
+    <value>旧形式のセクションでは、保存済みのネイティブ参照の根拠を作成できません。</value>
+  </data>
+  <data name="IO.LocalFeatureLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマにローカル フィーチャーがあります。</value>
+  </data>
+  <data name="IO.MachiningPartitionRequiresToolsSetups" xml:space="preserve">
+    <value>加工パーティションには工具またはセットアップが必要です。</value>
+  </data>
+  <data name="IO.MachiningSetupsRequireDeclaredCapability" xml:space="preserve">
+    <value>加工セットアップには、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.MalformedAdvancedExtrusionPayload" xml:space="preserve">
+    <value>高度な押し出しデータの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedAssemblyArray" xml:space="preserve">
+    <value>アセンブリ パターンの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedAssemblyConstraintPathPoint" xml:space="preserve">
+    <value>アセンブリ拘束のパスまたは点の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedAssemblyDatum" xml:space="preserve">
+    <value>アセンブリ基準の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedBoundedParameterTable" xml:space="preserve">
+    <value>上限付きパラメーター テーブルの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedBreakOutline" xml:space="preserve">
+    <value>破断輪郭の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedConfigurationPartition" xml:space="preserve">
+    <value>コンフィギュレーション パーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedControlFrameDatumSystem" xml:space="preserve">
+    <value>公差記入枠のデータム系の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedCubicKnotVector" xml:space="preserve">
+    <value>3 次ノット ベクトルの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedCurrentHoleEvidence" xml:space="preserve">
+    <value>現在の穴の根拠の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDocumentSections" xml:space="preserve">
+    <value>ドキュメント セクションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDraftSteps" xml:space="preserve">
+    <value>抜き勾配ステップの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingAttachmentPathNested" xml:space="preserve">
+    <value>図面のアタッチ パスまたは入れ子の履歴の起点の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingBook" xml:space="preserve">
+    <value>図面ブックの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingManufacturingPartition" xml:space="preserve">
+    <value>図面の製造パーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingPoint" xml:space="preserve">
+    <value>図面の点の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingSheetArrays" xml:space="preserve">
+    <value>図面シートの配列の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingSourcePath" xml:space="preserve">
+    <value>図面のソース パスの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingStrokePoints" xml:space="preserve">
+    <value>図面のストローク点の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingTemplateLibrary" xml:space="preserve">
+    <value>図面テンプレートライブラリの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingVector" xml:space="preserve">
+    <value>図面のベクトルの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingViewArrays" xml:space="preserve">
+    <value>図面ビューの配列の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedEngineeringReviewTable" xml:space="preserve">
+    <value>エンジニアリング レビュー テーブルの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedExactCurveExpressionPayload" xml:space="preserve">
+    <value>厳密曲線式のデータの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedExactExpressionEntitySection" xml:space="preserve">
+    <value>厳密式エンティティ セクションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedExternalPartTable" xml:space="preserve">
+    <value>外部パーツ テーブルの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedExtrusionReplayHiddenRecipe" xml:space="preserve">
+    <value>押し出しの再生データまたは非表示レシピの付随データの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedFeatureBranchPartition" xml:space="preserve">
+    <value>フィーチャ分岐パーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedFinitePresentationBounds" xml:space="preserve">
+    <value>有限表示範囲の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedGeometryRecord" xml:space="preserve">
+    <value>ジオメトリ レコードの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedGuidedProfileSelection" xml:space="preserve">
+    <value>ガイド付きプロファイル選択の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedHoleReplayHiddenRecipe" xml:space="preserve">
+    <value>穴の再生データまたは非表示レシピの付随データの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedHoleTable" xml:space="preserve">
+    <value>穴一覧の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedInstancePath" xml:space="preserve">
+    <value>インスタンス パスの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedIsland" xml:space="preserve">
+    <value>島の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedIslandPoint" xml:space="preserve">
+    <value>島の点の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedLoftOptions" xml:space="preserve">
+    <value>ロフト オプションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedMachiningPartition" xml:space="preserve">
+    <value>加工パーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedManufacturingAnnotationArrays" xml:space="preserve">
+    <value>製造注記の配列の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedManufacturingSheetTemplate" xml:space="preserve">
+    <value>製造図面シートのテンプレートの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedMaterialEngineeringPartition" xml:space="preserve">
+    <value>材質の工学パーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedMaterialHatchRules" xml:space="preserve">
+    <value>材料のハッチング規則の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedMechanismPartition" xml:space="preserve">
+    <value>メカニズム パーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedMirrorDefinitionMap" xml:space="preserve">
+    <value>ミラー定義マップの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedMixedBoundaryPoint" xml:space="preserve">
+    <value>混合境界点の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedMixedHole" xml:space="preserve">
+    <value>混合穴の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedNestedSketchRegion" xml:space="preserve">
+    <value>入れ子のスケッチ領域の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedOriginalCylindricalSizeProof" xml:space="preserve">
+    <value>元の円筒サイズの証明の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedOriginalFinitePlanarSize" xml:space="preserve">
+    <value>元の有限平面サイズの証明の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedOwnedRegionAuthorSection" xml:space="preserve">
+    <value>所有される領域のユーザー定義セクションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedPolygonHole" xml:space="preserve">
+    <value>多角形の穴の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedPolygonHoleLineReferences" xml:space="preserve">
+    <value>多角形の穴の線参照の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedPolygonHolePoint" xml:space="preserve">
+    <value>多角形の穴の点の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedProfilePoint" xml:space="preserve">
+    <value>プロファイル点の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedRecord" xml:space="preserve">
+    <value>レコードの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedRegionCornerPartition" xml:space="preserve">
+    <value>領域コーナーのパーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedReviewPoint" xml:space="preserve">
+    <value>レビュー ポイントの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedReviewVisibility" xml:space="preserve">
+    <value>レビューの表示状態の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedReviewVisibilityPath" xml:space="preserve">
+    <value>レビューの表示状態のパスの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedRevolutionAxis" xml:space="preserve">
+    <value>回転軸の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedSectionOccurrencePath" xml:space="preserve">
+    <value>断面のインスタンス パスの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedSectionSources" xml:space="preserve">
+    <value>断面のソースの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedSketchConstraintArguments" xml:space="preserve">
+    <value>スケッチ拘束の引数の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedSplineHole" xml:space="preserve">
+    <value>スプライン穴の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedStaticStudyPartition" xml:space="preserve">
+    <value>静解析パーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedSweepOptions" xml:space="preserve">
+    <value>スイープ オプションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedSweepSupportSurface" xml:space="preserve">
+    <value>スイープのサポート サーフェスの形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedThreeDSketchConstraint" xml:space="preserve">
+    <value>3D スケッチ拘束の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedThreeDSketchConstraints" xml:space="preserve">
+    <value>3D スケッチ拘束の一覧の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedWallThicknessTable" xml:space="preserve">
+    <value>肉厚テーブルの形式が正しくありません。</value>
+  </data>
+  <data name="IO.ManifestDocumentIdentityMismatch" xml:space="preserve">
+    <value>マニフェストとドキュメントの ID が一致しません。</value>
+  </data>
+  <data name="IO.ManifestPayloadDiffersDeclaredOptions" xml:space="preserve">
+    <value>マニフェストのデータが宣言されたオプションと一致しません。</value>
+  </data>
+  <data name="IO.ManifestTooLarge" xml:space="preserve">
+    <value>マニフェストが大きすぎます。</value>
+  </data>
+  <data name="IO.MaterialAppearancePartitionRequiresActual" xml:space="preserve">
+    <value>材質の外観パーティションには実際の外観が必要です。</value>
+  </data>
+  <data name="IO.MaterialAppearancesRequireDeclaredCapability" xml:space="preserve">
+    <value>材質の外観には、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.MaterialEngineeringPartitionRequiresProperties" xml:space="preserve">
+    <value>材質の工学パーティションにはプロパティが必要です。</value>
+  </data>
+  <data name="IO.MaterialEngineeringPropertiesRequireDeclared" xml:space="preserve">
+    <value>材料の工学特性には、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.MeasuredExchangeFileChangedDuring" xml:space="preserve">
+    <value>測定した交換ファイルが再インポート中に変更されました。</value>
+  </data>
+  <data name="IO.MeasuredExchangeHashMismatch" xml:space="preserve">
+    <value>測定した交換ファイルのハッシュが一致しません。</value>
+  </data>
+  <data name="IO.MeasuredExchangeSizeMismatch" xml:space="preserve">
+    <value>測定した交換ファイルのサイズが一致しません。</value>
+  </data>
+  <data name="IO.MeasurementFormatsDifferOptions" xml:space="preserve">
+    <value>測定形式がオプションと一致しません。</value>
+  </data>
+  <data name="IO.MeasurementReportTooLarge" xml:space="preserve">
+    <value>測定レポートが大きすぎます。</value>
+  </data>
+  <data name="IO.MechanismPartitionRequiresJointsRelations" xml:space="preserve">
+    <value>メカニズム パーティションにはジョイントまたは関係が必要です。</value>
+  </data>
+  <data name="IO.MechanismsRequireDeclaredCapabilityRequired" xml:space="preserve">
+    <value>メカニズムには、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.MigratedSectionExceedsLimit" xml:space="preserve">
+    <value>移行後のセクションが上限を超えています。</value>
+  </data>
+  <data name="IO.MigratedSectionsExceedTotalLimit" xml:space="preserve">
+    <value>移行後のセクションが合計の上限を超えています。</value>
+  </data>
+  <data name="IO.MissingAssetFormatDescriptor" xml:space="preserve">
+    <value>アセット形式の記述子が見つかりません。</value>
+  </data>
+  <data name="IO.MissingCopiedGuidedModelingReport" xml:space="preserve">
+    <value>コピーされたガイド付きモデリング レポートのデータが見つかりません。</value>
+  </data>
+  <data name="IO.MissingCurrentRepetitionPresentationPolicy" xml:space="preserve">
+    <value>現行のコピー表示ポリシーが見つかりません。</value>
+  </data>
+  <data name="IO.MissingCustomField" xml:space="preserve">
+    <value>カスタム フィールドが見つかりません。</value>
+  </data>
+  <data name="IO.MissingDatumCoordinate" xml:space="preserve">
+    <value>基準座標が見つかりません。</value>
+  </data>
+  <data name="IO.MissingDeliveryFile" xml:space="preserve">
+    <value>納品ファイルが見つかりません。</value>
+  </data>
+  <data name="IO.MissingDeliveryManifest" xml:space="preserve">
+    <value>納品マニフェストが見つかりません。</value>
+  </data>
+  <data name="IO.MissingDocumentSection" xml:space="preserve">
+    <value>ドキュメント セクションが見つかりません。</value>
+  </data>
+  <data name="IO.MissingDrawingBalloon" xml:space="preserve">
+    <value>図面のバルーンが見つかりません。</value>
+  </data>
+  <data name="IO.MissingDrawingDatumSymbol" xml:space="preserve">
+    <value>図面のデータム記号が見つかりません。</value>
+  </data>
+  <data name="IO.MissingDrawingSurfaceFinishSymbol" xml:space="preserve">
+    <value>図面の表面性状記号が見つかりません。</value>
+  </data>
+  <data name="IO.MissingDrawingTemplateEntry" xml:space="preserve">
+    <value>図面テンプレートの項目が見つかりません。</value>
+  </data>
+  <data name="IO.MissingDrawingWeldSymbol" xml:space="preserve">
+    <value>図面の溶接記号が見つかりません。</value>
+  </data>
+  <data name="IO.MissingDrivingTarget" xml:space="preserve">
+    <value>駆動ターゲットが見つかりません。</value>
+  </data>
+  <data name="IO.MissingEllipseGeometry" xml:space="preserve">
+    <value>楕円のジオメトリが見つかりません。</value>
+  </data>
+  <data name="IO.MissingExactDatumAsset" xml:space="preserve">
+    <value>厳密な基準のアセットが見つかりません。</value>
+  </data>
+  <data name="IO.MissingExactDatumXDEContext" xml:space="preserve">
+    <value>厳密な基準の XDE コンテキストが見つかりません。</value>
+  </data>
+  <data name="IO.MissingFreeformGeometry" xml:space="preserve">
+    <value>自由曲線のジオメトリが見つかりません。</value>
+  </data>
+  <data name="IO.MissingGuidedModelingReport" xml:space="preserve">
+    <value>ガイド付きモデリング レポートが見つかりません。</value>
+  </data>
+  <data name="IO.MissingGuidedModelingReportEntries" xml:space="preserve">
+    <value>ガイド付きモデリング レポートの項目が見つかりません。</value>
+  </data>
+  <data name="IO.MissingHatchStyle" xml:space="preserve">
+    <value>ハッチングのスタイルが見つかりません。</value>
+  </data>
+  <data name="IO.MissingHistorySourceTable" xml:space="preserve">
+    <value>履歴のソース テーブルが見つかりません。</value>
+  </data>
+  <data name="IO.MissingHoleRow" xml:space="preserve">
+    <value>穴の行が見つかりません。</value>
+  </data>
+  <data name="IO.MissingLegacyControlFrame" xml:space="preserve">
+    <value>旧形式の公差記入枠が見つかりません。</value>
+  </data>
+  <data name="IO.MissingLegacyDatum" xml:space="preserve">
+    <value>旧形式の基準が見つかりません。</value>
+  </data>
+  <data name="IO.MissingLegacyFrameDatum" xml:space="preserve">
+    <value>旧形式の公差記入枠の基準が見つかりません。</value>
+  </data>
+  <data name="IO.MissingLegacyHoleTables" xml:space="preserve">
+    <value>旧形式の穴一覧が見つかりません。</value>
+  </data>
+  <data name="IO.MissingLegacyManufacturingAnnotations" xml:space="preserve">
+    <value>旧形式の製造注記が見つかりません。</value>
+  </data>
+  <data name="IO.MissingManifest" xml:space="preserve">
+    <value>マニフェストが見つかりません。</value>
+  </data>
+  <data name="IO.MissingManifestTables" xml:space="preserve">
+    <value>マニフェスト テーブルが見つかりません。</value>
+  </data>
+  <data name="IO.MissingManufacturingNote" xml:space="preserve">
+    <value>製造注記が見つかりません。</value>
+  </data>
+  <data name="IO.MissingMaterialAppearance" xml:space="preserve">
+    <value>材質の外観が見つかりません。</value>
+  </data>
+  <data name="IO.MissingMaterialHatchRule" xml:space="preserve">
+    <value>材料のハッチング規則が見つかりません。</value>
+  </data>
+  <data name="IO.MissingMeasuredExchangeFile" xml:space="preserve">
+    <value>測定した交換ファイルが見つかりません。</value>
+  </data>
+  <data name="IO.MissingMeasurementReport" xml:space="preserve">
+    <value>測定レポートが見つかりません。</value>
+  </data>
+  <data name="IO.MissingMigration" xml:space="preserve">
+    <value>{1} からの {0} の移行が見つかりません。</value>
+  </data>
+  <data name="IO.MissingMigrationPathFor" xml:space="preserve">
+    <value>次の移行パスが見つかりません：{0}</value>
+  </data>
+  <data name="IO.MissingNativeProjectionAsset" xml:space="preserve">
+    <value>カーネル投影のアセットが見つかりません。</value>
+  </data>
+  <data name="IO.MissingNativeProjectionXDEContext" xml:space="preserve">
+    <value>カーネル投影の XDE コンテキストが見つかりません。</value>
+  </data>
+  <data name="IO.MissingPresentationConflictIndices" xml:space="preserve">
+    <value>表示の競合インデックスが見つかりません。</value>
+  </data>
+  <data name="IO.MixedBoundaryLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに混在境界があります。</value>
+  </data>
+  <data name="IO.MixedCurvatureContactCannotAppear" xml:space="preserve">
+    <value>旧形式の有限接触スキーマには、混合接触または曲率接触を含めることはできません。</value>
+  </data>
+  <data name="IO.ModeledThreadIntentProfileLegacy" xml:space="preserve">
+    <value>旧形式の記号ねじフィーチャー セクションにモデル化ねじの意図またはプロファイルがあります。</value>
+  </data>
+  <data name="IO.ModeledThreadProofLegacySymbolic" xml:space="preserve">
+    <value>旧形式の記号ねじ図面セクションにモデル化ねじの証明があります。</value>
+  </data>
+  <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
+    <value>マニフェストにカーネル参照テーブルがありません。</value>
+  </data>
+  <data name="IO.NativeReferenceTableMissingManifest2" xml:space="preserve">
+    <value>マニフェストにカーネル参照テーブルがありません。</value>
+  </data>
+  <data name="IO.NativeReferenceTablesRequireDeclared" xml:space="preserve">
+    <value>ネイティブ参照テーブルには、宣言されたリーダー機能が必要です。</value>
+  </data>
+  <data name="IO.NativeReferencesCannotAppearUnder" xml:space="preserve">
+    <value>旧形式のジオメトリ スキーマにカーネル参照を含めることはできません。</value>
+  </data>
+  <data name="IO.NativeSketchProjectionGeometryDiffers" xml:space="preserve">
+    <value>カーネル スケッチ投影のジオメトリがジオメトリ テーブルのレコードと一致しません。</value>
+  </data>
+  <data name="IO.NewCoordinateFieldsLegacyDrawings" xml:space="preserve">
+    <value>旧形式の図面 v8 に新しい座標フィールドがあります。</value>
+  </data>
+  <data name="IO.NewCurrentHoleTablesLegacy" xml:space="preserve">
+    <value>旧形式の図面セクションに新しい現行の穴一覧があります。</value>
+  </data>
+  <data name="IO.NewDrawingFieldsLegacySection" xml:space="preserve">
+    <value>旧形式のセクションに新しい図面フィールドがあります。</value>
+  </data>
+  <data name="IO.NewHatchSettingsLegacyDrawing" xml:space="preserve">
+    <value>旧形式の図面セクションに新しいハッチング設定があります。</value>
+  </data>
+  <data name="IO.NewManufacturingAnnotationsLegacyDrawing" xml:space="preserve">
+    <value>旧形式の図面セクションに新しい製造注記があります。</value>
+  </data>
+  <data name="IO.NewManufacturingTemplateLegacyDrawing" xml:space="preserve">
+    <value>旧形式の図面セクションに新しい製造テンプレートがあります。</value>
+  </data>
+  <data name="IO.NewPlanarSizeEnumValue" xml:space="preserve">
+    <value>旧形式の図面に新しい平面サイズの列挙値があります。</value>
+  </data>
+  <data name="IO.NewSectionHatchFieldsLegacy" xml:space="preserve">
+    <value>旧形式の図面セクションに新しい断面ハッチングのフィールドがあります。</value>
+  </data>
+  <data name="IO.NewTemplateLibrarySheetContent" xml:space="preserve">
+    <value>旧形式の図面セクションに新しいテンプレートライブラリまたは図面シートの内容があります。</value>
+  </data>
+  <data name="IO.NoCompatibleSystemFontAvailable" xml:space="preserve">
+    <value>図面の PDF エクスポートに使用できる互換性のあるシステム フォントがありません。</value>
+  </data>
+  <data name="IO.NoDrawingSheetsExport" xml:space="preserve">
+    <value>エクスポートする図面シートがありません。</value>
+  </data>
+  <data name="IO.NoValidRecoverySnapshot" xml:space="preserve">
+    <value>有効な復元スナップショットがありません。{0}</value>
+  </data>
+  <data name="IO.NoVersion" xml:space="preserve">
+    <value>{0} にはバージョン {1} がありません。</value>
+  </data>
+  <data name="IO.NoncanonicalObservedDefinitionGroups" xml:space="preserve">
+    <value>観測された定義グループが正規形ではありません。</value>
+  </data>
+  <data name="IO.NotChangeSinceVersion" xml:space="preserve">
+    <value>{0} はバージョン {1} 以降変更されていません。</value>
+  </data>
+  <data name="IO.NotCheckedOut" xml:space="preserve">
+    <value>{0} はチェックアウトされていません。</value>
+  </data>
+  <data name="IO.NotReadableCadoryxDocument" xml:space="preserve">
+    <value>{0} は読み取り可能な .cadoryx ドキュメントではありません：{1}</value>
+  </data>
+  <data name="IO.NullCurveExpressionPayload" xml:space="preserve">
+    <value>曲線式のデータが空です。</value>
+  </data>
+  <data name="IO.NullExpressionEntity" xml:space="preserve">
+    <value>式エンティティが空です。</value>
+  </data>
+  <data name="IO.NullExpressionSection" xml:space="preserve">
+    <value>式セクションが空です。</value>
+  </data>
+  <data name="IO.NullExternalPartLink" xml:space="preserve">
+    <value>外部パーツのリンクが空です。</value>
+  </data>
+  <data name="IO.NullJSONSection" xml:space="preserve">
+    <value>JSON セクションが空です。</value>
+  </data>
+  <data name="IO.NullLegacyExpressionEntity" xml:space="preserve">
+    <value>旧形式の式エンティティが空です。</value>
+  </data>
+  <data name="IO.NullLegacyExpressionTable" xml:space="preserve">
+    <value>旧形式の式テーブルが空です。</value>
+  </data>
+  <data name="IO.NullLegacyRegionSection" xml:space="preserve">
+    <value>旧形式の領域セクションが空です。</value>
+  </data>
+  <data name="IO.NullManifest" xml:space="preserve">
+    <value>マニフェストが空です。</value>
+  </data>
+  <data name="IO.NullMessagePackSection" xml:space="preserve">
+    <value>MessagePack セクションが空です。</value>
+  </data>
+  <data name="IO.NullMixedCurve" xml:space="preserve">
+    <value>混合曲線が空です。</value>
+  </data>
+  <data name="IO.NullRecoveryMetadata" xml:space="preserve">
+    <value>復元メタデータが空です。</value>
+  </data>
+  <data name="IO.NullRegionAuthorSection" xml:space="preserve">
+    <value>領域のユーザー定義セクションが空です。</value>
+  </data>
+  <data name="IO.NullRegionSection" xml:space="preserve">
+    <value>領域セクションが空です。</value>
+  </data>
+  <data name="IO.NullRegionSource" xml:space="preserve">
+    <value>領域のソースが空です。</value>
+  </data>
+  <data name="IO.NullSection" xml:space="preserve">
+    <value>セクションが空です。</value>
+  </data>
+  <data name="IO.ObservationGraphSummaryCountsDiffer" xml:space="preserve">
+    <value>観測グラフと集計の件数が一致しません。</value>
+  </data>
+  <data name="IO.OccurrenceDeclarationMissingForeignMixed" xml:space="preserve">
+    <value>インスタンス宣言が見つからないか、外部のものか、独立した旧形式のキャプチャと混在しています。</value>
+  </data>
+  <data name="IO.OccurrencePartitionContainActualGeometry" xml:space="preserve">
+    <value>インスタンス パーティションには実際のジオメトリ宣言が必要です。</value>
+  </data>
+  <data name="IO.OccurrencePartitionNotBelongPrimary" xml:space="preserve">
+    <value>インスタンス パーティションはこのプライマリ ジオメトリに属していません。</value>
+  </data>
+  <data name="IO.OccurrenceTableMissingAssetCatalog" xml:space="preserve">
+    <value>アセット カタログにインスタンス テーブルがありません。</value>
+  </data>
+  <data name="IO.OneContentHashTwoLengths" xml:space="preserve">
+    <value>1 つのコンテンツ ハッシュに 2 つの長さがあります。</value>
+  </data>
+  <data name="IO.OpeningSavingContinuedManufacturingAttachments" xml:space="preserve">
+    <value>継続された製造アタッチメントを開く、または保存するには、元のネイティブ履歴の検証が必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingContourFeaturesRequires" xml:space="preserve">
+    <value>輪郭フィーチャーを開く、または保存するには、厳密な輪郭リゾルバーが必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentCylindricalManufacturing" xml:space="preserve">
+    <value>現在の円筒製造注記を開く、または保存するには、元のサイズ リゾルバーが必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentManufacturingHole" xml:space="preserve">
+    <value>現在の製造用穴一覧を開く、または保存するには、厳密な穴リゾルバーが必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentPlanarManufacturing" xml:space="preserve">
+    <value>現在の平面製造注記を開く、または保存するには、元の 2 面サイズ リゾルバーが必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingExactDatumSources" xml:space="preserve">
+    <value>厳密な基準のソースを開く、または保存するには、解析的ジオメトリ リゾルバーが必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingFaceEditFeatures" xml:space="preserve">
+    <value>面編集フィーチャーを開く、または保存するには、厳密な面リゾルバーが必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingFiniteSurfaceExtrusions" xml:space="preserve">
+    <value>有限サーフェスの押し出しを開く、または保存するには、厳密なネイティブ設計再生の検証が必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingModeledThreadResults" xml:space="preserve">
+    <value>モデル化されたねじの結果を開く、または保存するには、ネイティブ設計再生の検証が必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingNativeSketchProjections" xml:space="preserve">
+    <value>ネイティブ スケッチ投影を開く、または保存するには、厳密なエッジ投影機能が必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingRegionAuthorGroups" xml:space="preserve">
+    <value>領域の設計グループを開く、または保存するには、厳密なネイティブ再生の検証が必要です。</value>
+  </data>
+  <data name="IO.OpeningSavingRepetitionPresentationRequires" xml:space="preserve">
+    <value>コピーの表示を開く、または保存するには、完全なネイティブ再生の検証が必要です。</value>
+  </data>
+  <data name="IO.OutputExistsReplacementNotRequested" xml:space="preserve">
+    <value>出力は既に存在します。置き換えは要求されていません。</value>
+  </data>
+  <data name="IO.OutputPathFolder" xml:space="preserve">
+    <value>出力パスはフォルダーです。</value>
+  </data>
+  <data name="IO.ParameterBindingTableExceedsLimits" xml:space="preserve">
+    <value>パラメーター バインド テーブルが上限を超えています。</value>
+  </data>
+  <data name="IO.ParameterTableExceedsLimits" xml:space="preserve">
+    <value>パラメーター テーブルが上限を超えています。</value>
+  </data>
+  <data name="IO.ParametricEndpointTangencyLegacySketch" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマにパラメトリックな端点の接線があります。</value>
+  </data>
+  <data name="IO.PartCannotOwnAssemblySlots" xml:space="preserve">
+    <value>パーツはアセンブリ スロットを持つことができません。</value>
+  </data>
+  <data name="IO.PeriodicIntervalOutsideBasisDomain" xml:space="preserve">
+    <value>旧形式の曲線スキーマで、周期区間が基底の定義域外にあります。</value>
+  </data>
+  <data name="IO.PlanarSizeFieldsLegacyDrawings" xml:space="preserve">
+    <value>旧形式の図面では、明示的な空値を含め、平面サイズ フィールドは使用できません。</value>
+  </data>
+  <data name="IO.PointOriginLegacySketchSchema" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに点の原点があります。</value>
+  </data>
+  <data name="IO.PointOriginsCannotAppearUnder" xml:space="preserve">
+    <value>点の由来は旧形式のドキュメント スキーマには含められません。</value>
+  </data>
+  <data name="IO.PolygonHolesLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマに多角形の穴があります。</value>
+  </data>
+  <data name="IO.ReasonRequired" xml:space="preserve">
+    <value>理由が必要です。</value>
+  </data>
+  <data name="IO.RecordBelongsAnotherVault" xml:space="preserve">
+    <value>このレコードは別の保管庫に属しています。</value>
+  </data>
+  <data name="IO.RecordExceedsSizeLimit" xml:space="preserve">
+    <value>レコードがサイズの上限を超えています。</value>
+  </data>
+  <data name="IO.RecordNoItem" xml:space="preserve">
+    <value>このレコードには項目がありません。</value>
+  </data>
+  <data name="IO.RecordNoValidAuthorUTC" xml:space="preserve">
+    <value>このレコードには有効な作成者または UTC 時刻がありません。</value>
+  </data>
+  <data name="IO.RecordNotContinueJournal" xml:space="preserve">
+    <value>このレコードはジャーナルの続きではありません。</value>
+  </data>
+  <data name="IO.RecordSha256Mismatch" xml:space="preserve">
+    <value>レコードの SHA-256 が一致しません。</value>
+  </data>
+  <data name="IO.RecordedRegionConnectionAuthorsCannot" xml:space="preserve">
+    <value>記録された領域接続の設計は旧形式のドキュメント スキーマには含められません。</value>
+  </data>
+  <data name="IO.RecoveryMetadataExceedsLimit" xml:space="preserve">
+    <value>復元メタデータが上限を超えています。</value>
+  </data>
+  <data name="IO.RecoveryMetadataNotMatchSnapshot" xml:space="preserve">
+    <value>復元メタデータがスナップショットと一致しません。</value>
+  </data>
+  <data name="IO.RecoveryPathOutsideRoot" xml:space="preserve">
+    <value>復元パスがルートの外にあります。</value>
+  </data>
+  <data name="IO.RecoveryPathsCannotTraverseSymbolic" xml:space="preserve">
+    <value>復元パスはシンボリック リンクやジャンクションを経由できません。</value>
+  </data>
+  <data name="IO.RecoveryPayloadMissing" xml:space="preserve">
+    <value>復元データが見つかりません。</value>
+  </data>
+  <data name="IO.RecoveryRunNoLongerExists" xml:space="preserve">
+    <value>復元の実行はもう存在しません。</value>
+  </data>
+  <data name="IO.RecoverySessionAlreadyClosedRecovered" xml:space="preserve">
+    <value>復元セッションはすでに閉じられたか、復元されています。</value>
+  </data>
+  <data name="IO.RecoverySessionUse" xml:space="preserve">
+    <value>この復元セッションは使用中です。</value>
+  </data>
+  <data name="IO.RecoverySessionUseAnotherCadoryx" xml:space="preserve">
+    <value>この復元セッションは別の Cadoryx プロセスで使用中です。</value>
+  </data>
+  <data name="IO.RefreshReselectStaleDrawingReferences" xml:space="preserve">
+    <value>DXF エクスポートの前に、古くなった図面参照を更新または再選択してください。</value>
+  </data>
+  <data name="IO.RefreshReselectStaleDrawingReferencesBefore" xml:space="preserve">
+    <value>PDF エクスポートの前に、古くなった図面参照を更新または再選択してください。</value>
+  </data>
+  <data name="IO.RefreshReselectStaleDrawingReferencesBeforeDWG" xml:space="preserve">
+    <value>DWG エクスポートの前に、古くなった図面参照を更新または再選択してください。</value>
+  </data>
+  <data name="IO.RegionArrayBudgetExceeded" xml:space="preserve">
+    <value>領域の配列が上限を超えています。</value>
+  </data>
+  <data name="IO.RegionAuthorGroupsCannotAppear" xml:space="preserve">
+    <value>領域の設計グループは旧形式のドキュメント スキーマには含められません。</value>
+  </data>
+  <data name="IO.RegionCornerConnectionsRequireDeclared" xml:space="preserve">
+    <value>領域のコーナー接続には、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.RegionCornerNamesMissingRepeated" xml:space="preserve">
+    <value>領域コーナーが、存在しないか重複したソース スロットを参照しています。</value>
+  </data>
+  <data name="IO.RegionSectionByteBudgetExceeded" xml:space="preserve">
+    <value>領域セクションがバイト数の上限を超えています。</value>
+  </data>
+  <data name="IO.RegionSourceOutputLoopCounts" xml:space="preserve">
+    <value>領域のソースと出力のループ数が一致しません。</value>
+  </data>
+  <data name="IO.RegionSourceOutputTablesExceed" xml:space="preserve">
+    <value>領域のソース テーブルまたは出力テーブルが既存の範囲を超えています。</value>
+  </data>
+  <data name="IO.RegionTableNamesMissingSketch" xml:space="preserve">
+    <value>領域テーブルが存在しないスケッチ所有者を参照しています。</value>
+  </data>
+  <data name="IO.RegionTotalConnectionBudgetExceeded" xml:space="preserve">
+    <value>領域の接続総数が上限を超えています。</value>
+  </data>
+  <data name="IO.RegionTotalOutputBudgetExceeded" xml:space="preserve">
+    <value>領域の出力総数が上限を超えています。</value>
+  </data>
+  <data name="IO.RegionTotalSourceBudgetExceeded" xml:space="preserve">
+    <value>領域のソース総数が上限を超えています。</value>
+  </data>
+  <data name="IO.RelationNotDeclared" xml:space="preserve">
+    <value>この関係は宣言されていません。</value>
+  </data>
+  <data name="IO.RelationQueryExceedsLimit" xml:space="preserve">
+    <value>関係のクエリが上限を超えています。</value>
+  </data>
+  <data name="IO.RelationsNestedDeeper" xml:space="preserve">
+    <value>関係の入れ子が {0} より深くなっています。</value>
+  </data>
+  <data name="IO.RepetitionRecipeLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマにコピーのレシピがあります。</value>
+  </data>
+  <data name="IO.RequiredCapabilitiesUnsupported" xml:space="preserve">
+    <value>必要な機能はサポートされていません。</value>
+  </data>
+  <data name="IO.RequiredSectionUnsupported" xml:space="preserve">
+    <value>必須セクション {0} はサポートされていません。</value>
+  </data>
+  <data name="IO.RetainedAssetsRequireExtensionSection" xml:space="preserve">
+    <value>保持されたアセットには拡張セクションが必要です。</value>
+  </data>
+  <data name="IO.RetainedFormatConflictsGeometryProvenance" xml:space="preserve">
+    <value>保持された形式がジオメトリの由来情報と競合しています。</value>
+  </data>
+  <data name="IO.RevolutionAxisPayloadCannotOccur" xml:space="preserve">
+    <value>フィーチャー v27 以前には回転軸データを含めることはできません。</value>
+  </data>
+  <data name="IO.RevolutionCannotContainAnotherModeling" xml:space="preserve">
+    <value>回転に別のモデリング操作のデータを含めることはできません。</value>
+  </data>
+  <data name="IO.SelectLeastOneExchangeFormat" xml:space="preserve">
+    <value>測定する交換形式を 1 つ以上選択してください。</value>
+  </data>
+  <data name="IO.SheetMetalBendRadiiMissing" xml:space="preserve">
+    <value>板金の曲げ半径がありません。</value>
+  </data>
+  <data name="IO.ShellDraftPayloadLegacyFeature" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマにシェル/抜き勾配データがあります。</value>
+  </data>
+  <data name="IO.SketchPointFieldCountNot" xml:space="preserve">
+    <value>スケッチ点のフィールド数が宣言されたスキーマと一致しません。</value>
+  </data>
+  <data name="IO.SketchPointsExceedTableBudget" xml:space="preserve">
+    <value>スケッチ点がテーブルの上限を超えています。</value>
+  </data>
+  <data name="IO.SketchProjectionLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマにスケッチ投影があります。</value>
+  </data>
+  <data name="IO.SketchRegistryExceedsTableBudget" xml:space="preserve">
+    <value>スケッチ レジストリがテーブルの上限を超えています。</value>
+  </data>
+  <data name="IO.SketchTakesUpDWGEntities" xml:space="preserve">
+    <value>1 つのスケッチに取り込める DWG エンティティは最大 {0} 個です。</value>
+  </data>
+  <data name="IO.SolidOffsetLegacyFeatureSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマにソリッド オフセットがあります。</value>
+  </data>
+  <data name="IO.SourceXDEAssetMissingManifest" xml:space="preserve">
+    <value>マニフェストにソース XDE アセットがありません。</value>
+  </data>
+  <data name="IO.SplineFeatureLegacySchema" xml:space="preserve">
+    <value>旧形式のスキーマにスプライン フィーチャーがあります。</value>
+  </data>
+  <data name="IO.SplineHoleKnotTableDiffers" xml:space="preserve">
+    <value>スプライン穴のノット テーブルがユーザー定義の制御点と一致しません。</value>
+  </data>
+  <data name="IO.SplineHoleLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧形式のフィーチャー スキーマにスプラインの穴があります。</value>
+  </data>
+  <data name="IO.SplineKnotsWithoutControls" xml:space="preserve">
+    <value>スプライン ノットに制御点がありません。</value>
+  </data>
+  <data name="IO.SplineLegacySketchesSchema" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマにスプラインがあります。</value>
+  </data>
+  <data name="IO.StaticStudiesRequireDeclaredCapability" xml:space="preserve">
+    <value>静解析には、宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.StaticStudyPartitionRequiresStudies" xml:space="preserve">
+    <value>静解析パーティションには解析が必要です。</value>
+  </data>
+  <data name="IO.StoredHoleDimensionsOriginalTopology" xml:space="preserve">
+    <value>保存済みの穴寸法または元のトポロジ証明が現在のソリッドと一致しません。</value>
+  </data>
+  <data name="IO.StoredManufacturingAttachmentNoLonger" xml:space="preserve">
+    <value>保存済みの製造アタッチメントには、証明済みの元のネイティブ履歴チェーンが 1 つだけ存在する状態ではなくなりました。</value>
+  </data>
+  <data name="IO.StoredManufacturingSizeDimensionsOriginal" xml:space="preserve">
+    <value>保存済みの製造サイズ寸法または元のリングが現在のソリッドと一致しません。</value>
+  </data>
+  <data name="IO.StoredPlanarWidthEitherFinite" xml:space="preserve">
+    <value>保存済みの平面幅、またはいずれかの元の有限ドメインが現在のソリッドと一致しません。</value>
+  </data>
+  <data name="IO.SymbolicLinksNotSupported" xml:space="preserve">
+    <value>シンボリック リンクはサポートされていません。</value>
+  </data>
+  <data name="IO.TemplateIdentityRequiredOnlyTemplate" xml:space="preserve">
+    <value>テンプレート ID はテンプレートのエクスポートにのみ必要です。</value>
+  </data>
+  <data name="IO.TextureFormatProvenanceDiffersAsset" xml:space="preserve">
+    <value>テクスチャの形式/由来情報がアセット カタログと一致しません。</value>
+  </data>
+  <data name="IO.ThreadHoleProofLegacyDrawing" xml:space="preserve">
+    <value>旧形式の図面セクションにねじ穴の証明があります。</value>
+  </data>
+  <data name="IO.ThreadIntentLegacyFeatureSection" xml:space="preserve">
+    <value>旧形式のフィーチャー セクションにねじの意図があります。</value>
+  </data>
+  <data name="IO.ThreePointArcLegacySketches" xml:space="preserve">
+    <value>旧形式のスケッチ スキーマに 3 点円弧があります。</value>
+  </data>
+  <data name="IO.TitleBlockFieldTooLong" xml:space="preserve">
+    <value>表題欄のフィールドが長すぎて、判読できるように印刷できません。フィールドを短くしてください。</value>
+  </data>
+  <data name="IO.TooManyCircularHoles" xml:space="preserve">
+    <value>円形の穴が多すぎます。</value>
+  </data>
+  <data name="IO.TooManyMixedHoles" xml:space="preserve">
+    <value>混合穴が多すぎます。</value>
+  </data>
+  <data name="IO.TooManyNestedIslands" xml:space="preserve">
+    <value>入れ子の島が多すぎます。</value>
+  </data>
+  <data name="IO.TooManyPolygonHoles" xml:space="preserve">
+    <value>多角形の穴が多すぎます。</value>
+  </data>
+  <data name="IO.TooManySplineControls" xml:space="preserve">
+    <value>スプライン制御点が多すぎます。</value>
+  </data>
+  <data name="IO.TooManySplineHoles" xml:space="preserve">
+    <value>スプライン穴が多すぎます。</value>
+  </data>
+  <data name="IO.TooManySurfaceFinishSymbols" xml:space="preserve">
+    <value>表面性状記号が多すぎます。</value>
+  </data>
+  <data name="IO.TooManyWeldSymbols" xml:space="preserve">
+    <value>溶接記号が多すぎます。</value>
+  </data>
+  <data name="IO.TooManyZIPEntries" xml:space="preserve">
+    <value>ZIP エントリが多すぎます。</value>
+  </data>
+  <data name="IO.TrailingDrawingHistoryPayload" xml:space="preserve">
+    <value>図面の履歴データの末尾に余分なデータがあります。</value>
+  </data>
+  <data name="IO.TrailingExpressionEntitySectionData" xml:space="preserve">
+    <value>式エンティティ セクションの末尾に余分なデータがあります。</value>
+  </data>
+  <data name="IO.TrailingExpressionGeometryData" xml:space="preserve">
+    <value>式ジオメトリの末尾に余分なデータがあります。</value>
+  </data>
+  <data name="IO.TrailingMessagePackSectionData" xml:space="preserve">
+    <value>MessagePack セクションの末尾に余分なデータがあります。</value>
+  </data>
+  <data name="IO.TrailingParameterBytes" xml:space="preserve">
+    <value>パラメーターの末尾に余分なバイトがあります。</value>
+  </data>
+  <data name="IO.TrailingPlanarSizeDrawingPayload" xml:space="preserve">
+    <value>平面サイズの図面データの末尾に余分なデータがあります。</value>
+  </data>
+  <data name="IO.TrailingRegionSectionData" xml:space="preserve">
+    <value>領域セクションの末尾に余分なデータがあります。</value>
+  </data>
+  <data name="IO.TrailingSketchData" xml:space="preserve">
+    <value>スケッチの末尾に余分なデータがあります。</value>
+  </data>
+  <data name="IO.TrailingSketchPointOriginData" xml:space="preserve">
+    <value>スケッチ点の由来データの末尾に余分なデータがあります。</value>
+  </data>
+  <data name="IO.TruncatedEntry" xml:space="preserve">
+    <value>エントリが途中で切れています。</value>
+  </data>
+  <data name="IO.TruncatedRecord" xml:space="preserve">
+    <value>レコードが途中で切れています。</value>
+  </data>
+  <data name="IO.TypedDatumFieldsLegacyDrawings" xml:space="preserve">
+    <value>旧形式の図面では、明示的な空値を含め、型付きの基準フィールドは使用できません。</value>
+  </data>
+  <data name="IO.UnexpectedAuthorSplineHoleKnots" xml:space="preserve">
+    <value>この種類のレシピに予期しないユーザー定義スプライン穴のノットがあります。</value>
+  </data>
+  <data name="IO.UnexpectedAuthorSplineKnotsRecipe" xml:space="preserve">
+    <value>この種類のレシピに予期しないユーザー定義スプライン ノットがあります。</value>
+  </data>
+  <data name="IO.UnexpectedCircularHoles" xml:space="preserve">
+    <value>予期しない円形の穴があります。</value>
+  </data>
+  <data name="IO.UnexpectedContourLawCompanion" xml:space="preserve">
+    <value>予期しない輪郭の法則の付随データがあります。</value>
+  </data>
+  <data name="IO.UnexpectedContourRecipeCompanionPayload" xml:space="preserve">
+    <value>予期しない輪郭のレシピまたは付随データがあります。</value>
+  </data>
+  <data name="IO.UnexpectedExpressionEntitySectionFields" xml:space="preserve">
+    <value>式エンティティ セクションに予期しないフィールドがあります。</value>
+  </data>
+  <data name="IO.UnexpectedFaceEditCompanion" xml:space="preserve">
+    <value>予期しない面編集の付随データがあります。</value>
+  </data>
+  <data name="IO.UnexpectedFaceMovePayload" xml:space="preserve">
+    <value>予期しない面移動データがあります。</value>
+  </data>
+  <data name="IO.UnexpectedFieldsExactExpressionSchema1" xml:space="preserve">
+    <value>厳密式 schema1 に予期しないフィールドがあります。</value>
+  </data>
+  <data name="IO.UnexpectedFilletWeldPayloadCompanion" xml:space="preserve">
+    <value>すみ肉溶接のデータまたは付随データが想定外です。</value>
+  </data>
+  <data name="IO.UnexpectedGuidedAuthoringCompanionPayload" xml:space="preserve">
+    <value>予期しないガイド付き設計の付随データがあります。</value>
+  </data>
+  <data name="IO.UnexpectedIslands" xml:space="preserve">
+    <value>予期しない島があります。</value>
+  </data>
+  <data name="IO.UnexpectedMixedBoundaryCurves" xml:space="preserve">
+    <value>予期しない混合境界曲線があります。</value>
+  </data>
+  <data name="IO.UnexpectedMixedHoles" xml:space="preserve">
+    <value>予期しない混合穴があります。</value>
+  </data>
+  <data name="IO.UnexpectedPipePayloadCompanion" xml:space="preserve">
+    <value>パイプのデータまたは付随データが想定外です。</value>
+  </data>
+  <data name="IO.UnexpectedPolygonHoles" xml:space="preserve">
+    <value>予期しない多角形の穴があります。</value>
+  </data>
+  <data name="IO.UnexpectedRecipeProfile" xml:space="preserve">
+    <value>予期しないレシピ プロファイルがあります。</value>
+  </data>
+  <data name="IO.UnexpectedRecipeSource" xml:space="preserve">
+    <value>予期しないレシピ ソースがあります。</value>
+  </data>
+  <data name="IO.UnexpectedRegionRecordFieldCount" xml:space="preserve">
+    <value>領域レコードのフィールド数が想定外です。</value>
+  </data>
+  <data name="IO.UnexpectedRevisionLegacySketchData" xml:space="preserve">
+    <value>旧形式のスケッチ データに想定外のリビジョンがあります。</value>
+  </data>
+  <data name="IO.UnexpectedRevolutionAxisPayload" xml:space="preserve">
+    <value>予期しない回転軸データがあります。</value>
+  </data>
+  <data name="IO.UnexpectedSectionWrapperParameters" xml:space="preserve">
+    <value>予期しない断面ラッパーのパラメーターがあります。</value>
+  </data>
+  <data name="IO.UnexpectedSheetMetalPayloadCompanion" xml:space="preserve">
+    <value>予期しない板金データまたは付随データがあります。</value>
+  </data>
+  <data name="IO.UnexpectedShellDraftCompanionPayload" xml:space="preserve">
+    <value>予期しないシェル/抜き勾配の付随データがあります。</value>
+  </data>
+  <data name="IO.UnexpectedSketchAssociationLegacyFeatures" xml:space="preserve">
+    <value>旧形式のフィーチャーに予期しないスケッチの関連付けがあります。</value>
+  </data>
+  <data name="IO.UnexpectedSketchPathSelectionRecipe" xml:space="preserve">
+    <value>この種類のレシピに予期しないスケッチ パスの選択があります。</value>
+  </data>
+  <data name="IO.UnexpectedSolidOffsetPayloadCompanion" xml:space="preserve">
+    <value>ソリッド オフセットのデータまたは付随データが想定外です。</value>
+  </data>
+  <data name="IO.UnexpectedSplineControls" xml:space="preserve">
+    <value>予期しないスプライン制御点があります。</value>
+  </data>
+  <data name="IO.UnexpectedSplineHoles" xml:space="preserve">
+    <value>予期しないスプライン穴があります。</value>
+  </data>
+  <data name="IO.UnexpectedStructuralMemberPayloadCompanion" xml:space="preserve">
+    <value>構造部材のデータまたは付随データが想定外です。</value>
+  </data>
+  <data name="IO.UnexpectedSurfaceOperationPayloadCompanion" xml:space="preserve">
+    <value>サーフェス操作のデータまたは付随データが想定外です。</value>
+  </data>
+  <data name="IO.UnexpectedThreeDSketchPayloadCompanion" xml:space="preserve">
+    <value>3D スケッチのデータまたは付随データが想定外です。</value>
+  </data>
+  <data name="IO.UnknownContourLaw" xml:space="preserve">
+    <value>不明な輪郭の法則です。</value>
+  </data>
+  <data name="IO.UnknownDefinition" xml:space="preserve">
+    <value>不明な定義です。</value>
+  </data>
+  <data name="IO.UnknownMetricThreadPilotCatalog" xml:space="preserve">
+    <value>不明なメートルねじ試行カタログです。</value>
+  </data>
+  <data name="IO.UnknownRecord" xml:space="preserve">
+    <value>不明なレコードです。</value>
+  </data>
+  <data name="IO.UnknownRegionConnectionSectionEncoding" xml:space="preserve">
+    <value>領域接続セクションのエンコードまたはバージョンが不明です。</value>
+  </data>
+  <data name="IO.UnknownRegionJSONSchema" xml:space="preserve">
+    <value>領域の JSON スキーマが不明です。</value>
+  </data>
+  <data name="IO.UnknownRegionSectionVersion" xml:space="preserve">
+    <value>領域セクションのバージョンが不明です。</value>
+  </data>
+  <data name="IO.UnknownRelationKind" xml:space="preserve">
+    <value>関係の種類が不明です。</value>
+  </data>
+  <data name="IO.UnknownReportOutput" xml:space="preserve">
+    <value>不明なレポート出力です。</value>
+  </data>
+  <data name="IO.UnknownSketchConstraint" xml:space="preserve">
+    <value>不明なスケッチ拘束：{0}</value>
+  </data>
+  <data name="IO.UnknownSketchPointOrigin" xml:space="preserve">
+    <value>スケッチ点の由来が不明です。</value>
+  </data>
+  <data name="IO.UnreadableRecord" xml:space="preserve">
+    <value>読み取れないレコード：{0}</value>
+  </data>
+  <data name="IO.UnreferencedAssetWithoutExtensionSection" xml:space="preserve">
+    <value>参照されていないアセットに拡張セクションがありません。</value>
+  </data>
+  <data name="IO.UnreferencedGeometryTableRecords" xml:space="preserve">
+    <value>参照されていないジオメトリ テーブルのレコードがあります。</value>
+  </data>
+  <data name="IO.UnreferencedOccurrenceDeclarations" xml:space="preserve">
+    <value>参照されていないインスタンス宣言があります。</value>
+  </data>
+  <data name="IO.UnresolvedGeometryRevision" xml:space="preserve">
+    <value>ジオメトリ リビジョンを解決できません。</value>
+  </data>
+  <data name="IO.UnsafeDuplicateArchivePath" xml:space="preserve">
+    <value>アーカイブ パスが安全でないか、重複しています。</value>
+  </data>
+  <data name="IO.UnsupportedAssetCatalogVersion" xml:space="preserve">
+    <value>このアセット カタログのバージョンはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedCircularContactBranch" xml:space="preserve">
+    <value>円形接触の分岐はサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedConfigurationPartition" xml:space="preserve">
+    <value>このコンフィギュレーション パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedCurveSymmetryPairing" xml:space="preserve">
+    <value>曲線の対称ペアリングはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedDocumentContainer" xml:space="preserve">
+    <value>このドキュメント コンテナーはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedDrawingManufacturingPartition" xml:space="preserve">
+    <value>この図面の製造パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedDrawingTemplateVersion" xml:space="preserve">
+    <value>この図面テンプレートのバージョンはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedEllipseAxis" xml:space="preserve">
+    <value>この楕円軸はサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedEndpointCurvatureBranch" xml:space="preserve">
+    <value>端点の曲率の分岐はサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedEndpointTangentBranch" xml:space="preserve">
+    <value>端点の接線の分岐はサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedExactExpressionGeometrySchema" xml:space="preserve">
+    <value>厳密式ジオメトリのスキーマはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedExpressionEntitySchema" xml:space="preserve">
+    <value>式エンティティのスキーマはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedExternalPartTableVersion" xml:space="preserve">
+    <value>外部パーツ テーブルのバージョン {0} はサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedFeatureBranchPartition" xml:space="preserve">
+    <value>このフィーチャ分岐パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedFeatureRecipe" xml:space="preserve">
+    <value>サポートされていないフィーチャー レシピ：{0}</value>
+  </data>
+  <data name="IO.UnsupportedFiniteContactBranch" xml:space="preserve">
+    <value>有限接触の分岐はサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedGuidedModelingReportSection" xml:space="preserve">
+    <value>このガイド付きモデリング レポート セクションのバージョンまたはエンコードはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedIncompleteExpressionEntitySection" xml:space="preserve">
+    <value>式エンティティ セクションがサポートされていないか、不完全です。</value>
+  </data>
+  <data name="IO.UnsupportedIncompleteExpressionGeometrySchema" xml:space="preserve">
+    <value>式ジオメトリのスキーマがサポートされていないか、不完全です。</value>
+  </data>
+  <data name="IO.UnsupportedLegacyRegionSection" xml:space="preserve">
+    <value>旧形式の領域セクションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedMachiningPartition" xml:space="preserve">
+    <value>この加工パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedMaterialAppearancePartition" xml:space="preserve">
+    <value>この材質の外観パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedMaterialEngineeringPartition" xml:space="preserve">
+    <value>材質の工学パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedMechanismPartition" xml:space="preserve">
+    <value>メカニズム パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedOccurrenceReferencePartition" xml:space="preserve">
+    <value>インスタンス参照パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedRecipeGeometryAttachmentCannot" xml:space="preserve">
+    <value>サポートされていないレシピのジオメトリ アタッチメントです。保存済みのインスタンスのソースは破棄できません。</value>
+  </data>
+  <data name="IO.UnsupportedRegionCornerPartition" xml:space="preserve">
+    <value>領域コーナーのパーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedRegionSection" xml:space="preserve">
+    <value>領域セクションはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedSectionVersion" xml:space="preserve">
+    <value>{0} セクションのバージョン {1} はサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedStaticStudyPartition" xml:space="preserve">
+    <value>静解析パーティションはサポートされていません。</value>
+  </data>
+  <data name="IO.VaultAlreadyItemNamed" xml:space="preserve">
+    <value>保管庫には既に {0} という名前の項目があります。</value>
+  </data>
+  <data name="IO.VaultCreatedEmptyFolder" xml:space="preserve">
+    <value>保管庫は空のフォルダーに作成する必要があります。</value>
+  </data>
+  <data name="IO.VaultDamaged" xml:space="preserve">
+    <value>保管庫が破損しています：{0}</value>
+  </data>
+  <data name="IO.VaultDamagedMore" xml:space="preserve">
+    <value>保管庫が破損しています：{0}（ほか {1} 件）</value>
+  </data>
+  <data name="IO.VaultInUseGaveUp" xml:space="preserve">
+    <value>保管庫は別のプロセスで使用中です。{0:0.#} 秒待機した後、中止しました。</value>
+  </data>
+  <data name="IO.VaultLimitsPositive" xml:space="preserve">
+    <value>保管庫の上限は正の値である必要があります。</value>
+  </data>
+  <data name="IO.VaultNoItem" xml:space="preserve">
+    <value>保管庫に項目 {0} がありません。</value>
+  </data>
+  <data name="IO.VaultReachedItemLimit" xml:space="preserve">
+    <value>保管庫が項目の上限に達しました。</value>
+  </data>
+  <data name="IO.VaultReachedRecordLimit" xml:space="preserve">
+    <value>保管庫がレコードの上限に達しました。</value>
+  </data>
+  <data name="IO.VaultSchemaCapabilitiesVersionNot" xml:space="preserve">
+    <value>保管庫のスキーマ {0} または機能宣言を、このバージョンでは認識できません。</value>
+  </data>
+  <data name="IO.VaultWaitingTimeOutRange" xml:space="preserve">
+    <value>保管庫の待機時間が範囲外です。</value>
+  </data>
+  <data name="IO.VersionCannotGoReleasedVersion" xml:space="preserve">
+    <value>{0} のバージョン {1} は {2} から {3} に変更できません。リリース済みのバージョンは新しいバージョンで置き換えられます。</value>
+  </data>
+  <data name="IO.VersionNewerAlreadyReleased" xml:space="preserve">
+    <value>{0} のバージョン {1} はより新しく、既にリリースされています。</value>
+  </data>
+  <data name="IO.VersionNoValidContent" xml:space="preserve">
+    <value>このバージョンには有効な内容がありません。</value>
+  </data>
+  <data name="IO.VersionNot" xml:space="preserve">
+    <value>{0} のバージョン {1} は {3} ではなく {2} です。</value>
+  </data>
+  <data name="IO.VersionNotLatestOne" xml:space="preserve">
+    <value>{0}：バージョン {1} は最新ではありません。最新は {2} です。</value>
+  </data>
+  <data name="IO.VersionNumbersFollowEachOther" xml:space="preserve">
+    <value>バージョン番号は連続している必要があります。</value>
+  </data>
+  <data name="IO.VersionRelationsFixed" xml:space="preserve">
+    <value>{0} のバージョン {1} は {2} です。その関係は固定されています。</value>
+  </data>
+  <data name="IO.WholeRegionDistanceParameterTargets" xml:space="preserve">
+    <value>領域全体の距離パラメーターの対象は旧形式のドキュメント スキーマには含められません。</value>
+  </data>
+  <data name="IO.WholeRegionParameterTargetsCannot" xml:space="preserve">
+    <value>領域全体のパラメーター ターゲットを schema2 パラメーターに偽装することはできません。</value>
+  </data>
+  <data name="IO.WorkingFilesCannotInsideVault" xml:space="preserve">
+    <value>作業ファイルを保管庫フォルダー内に置くことはできません。</value>
+  </data>
 </root>

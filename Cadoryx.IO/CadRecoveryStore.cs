@@ -130,11 +130,11 @@ public sealed class CadRecoveryStore : IRecoveryStore
     public async Task<RecoveryDocument> OpenAsync(RecoveryKey key, IAssetStore assets, CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
-        var claim = TryClaimRun(key.RunId) ?? throw new IOException("This recovery session is in use by another Cadoryx process.");
+        var claim = TryClaimRun(key.RunId) ?? throw new CadMessage("IO.RecoverySessionUseAnotherCadoryx","This recovery session is in use by another Cadoryx process.").As(t=>new IOException(t));
         try
         {
             var directory = SessionPath(key);
-            if (File.Exists(Path.Combine(directory, "inactive"))) throw new FileNotFoundException("Recovery session was already closed or recovered.");
+            if (File.Exists(Path.Combine(directory, "inactive"))) throw new CadMessage("IO.RecoverySessionAlreadyClosedRecovered","Recovery session was already closed or recovered.").As(t=>new FileNotFoundException(t));
             var diagnostics = new List<CadDiagnostic>();
             var records = ReadRecords(directory, key, diagnostics).OrderByDescending(r => r.Sequence).ThenByDescending(r => r.Revision).ToArray();
             foreach (var record in records)
@@ -145,7 +145,7 @@ public sealed class CadRecoveryStore : IRecoveryStore
                     var model = Path.Combine(directory, record.Revision.ToString("N") + ".cadoryx"); CheckPath(model);
                     var loaded = await Task.Run(() => storage.LoadAsync(model, assets, cancellationToken), cancellationToken).ConfigureAwait(false);
                     if (loaded.Snapshot.Id != record.DocumentId || loaded.Snapshot.StateId != record.StateId || loaded.Snapshot.Name != record.Name)
-                    { loaded.Dispose(); throw new InvalidDataException("Recovery metadata does not match the snapshot."); }
+                    { loaded.Dispose(); throw new CadMessage("IO.RecoveryMetadataNotMatchSnapshot","Recovery metadata does not match the snapshot.").Corrupt(); }
                     if (diagnostics.Count > 0)
                     {
                         var previous = loaded;
@@ -164,7 +164,8 @@ public sealed class CadRecoveryStore : IRecoveryStore
                 }
                 catch (Exception ex) when (Recoverable(ex)) { diagnostics.Add(new("RECOVERY.INVALID", ex.Message)); }
             }
-            throw new InvalidDataException("No valid recovery snapshot is available. " + string.Join("; ", diagnostics.Select(d => d.Message)));
+            string reasons = string.Join("; ", diagnostics.Select(d => d.Message));
+            throw new CadMessage("IO.NoValidRecoverySnapshot", "No valid recovery snapshot is available. " + reasons, reasons).Corrupt();
         }
         finally { claim?.Dispose(); }
     }
@@ -172,7 +173,7 @@ public sealed class CadRecoveryStore : IRecoveryStore
     public async Task DiscardAsync(RecoveryKey key, CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
-        using (var claim = TryClaimRun(key.RunId) ?? throw new IOException("This recovery session is in use."))
+        using (var claim = TryClaimRun(key.RunId) ?? throw new CadMessage("IO.RecoverySessionUse","This recovery session is in use.").As(t=>new IOException(t)))
             await ClearDirectoryAsync(SessionPath(key), cancellationToken).ConfigureAwait(false);
         TryDeleteEmptyRun(key.RunId);
     }
@@ -188,13 +189,13 @@ public sealed class CadRecoveryStore : IRecoveryStore
             {
                 CheckPath(file);
                 if (!Guid.TryParseExact(Path.GetFileNameWithoutExtension(file), "N", out var revision)) continue;
-                if (new FileInfo(file).Length > 65536) throw new InvalidDataException("Recovery metadata exceeds its limit.");
-                var record = JsonSerializer.Deserialize<RecoveryRecord>(File.ReadAllBytes(file), Json) ?? throw new InvalidDataException("Null recovery metadata.");
+                if (new FileInfo(file).Length > 65536) throw new CadMessage("IO.RecoveryMetadataExceedsLimit","Recovery metadata exceeds its limit.").Corrupt();
+                var record = JsonSerializer.Deserialize<RecoveryRecord>(File.ReadAllBytes(file), Json) ?? throw new CadMessage("IO.NullRecoveryMetadata","Null recovery metadata.").Corrupt();
                 if (record.Version != 1 || record.Sequence <= 0 || record.RunId != key.RunId || record.SessionId != key.SessionId || record.Revision != revision)
-                    throw new InvalidDataException("Invalid recovery metadata identity or version.");
+                    throw new CadMessage("IO.InvalidRecoveryMetadataIdentityVersion","Invalid recovery metadata identity or version.").Corrupt();
                 CadGuard.Id(record.DocumentId); CadGuard.Id(record.StateId); CadGuard.Name(record.Name);
-                if (record.OriginalPath?.Length > 32768 || record.CapturedAt == default) throw new InvalidDataException("Invalid recovery metadata.");
-                if (!File.Exists(Path.Combine(directory, revision.ToString("N") + ".cadoryx"))) throw new InvalidDataException("Recovery payload is missing.");
+                if (record.OriginalPath?.Length > 32768 || record.CapturedAt == default) throw new CadMessage("IO.InvalidRecoveryMetadata","Invalid recovery metadata.").Corrupt();
+                if (!File.Exists(Path.Combine(directory, revision.ToString("N") + ".cadoryx"))) throw new CadMessage("IO.RecoveryPayloadMissing","Recovery payload is missing.").Corrupt();
                 records.Add(record);
             }
             catch (Exception ex) when (Recoverable(ex)) { diagnostics.Add(new("RECOVERY.METADATA", ex.Message)); }
@@ -213,7 +214,7 @@ public sealed class CadRecoveryStore : IRecoveryStore
     {
         if (runId == RunId) throw new InvalidOperationException("Cannot claim the current recovery run.");
         var run = RunPath(runId);
-        if (!Directory.Exists(run)) throw new DirectoryNotFoundException("Recovery run no longer exists.");
+        if (!Directory.Exists(run)) throw new CadMessage("IO.RecoveryRunNoLongerExists","Recovery run no longer exists.").As(t=>new DirectoryNotFoundException(t));
         var path = Path.Combine(run, "owner.lock"); CheckPath(path);
         try { return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
         catch (IOException ex) when ((ex.HResult & 0xffff) is 32 or 33) { return null; }
@@ -253,11 +254,11 @@ public sealed class CadRecoveryStore : IRecoveryStore
     {
         var full = Path.GetFullPath(path);
         if (full != root && !full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-            throw new IOException("Recovery path is outside its root.");
+            throw new CadMessage("IO.RecoveryPathOutsideRoot","Recovery path is outside its root.").As(t=>new IOException(t));
         for (string? current = full; current is not null; current = Path.GetDirectoryName(current))
         {
             if ((File.Exists(current) || Directory.Exists(current)) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Recovery paths cannot traverse symbolic links or junctions.");
+                throw new CadMessage("IO.RecoveryPathsCannotTraverseSymbolic","Recovery paths cannot traverse symbolic links or junctions.").As(t=>new IOException(t));
             if (string.Equals(current, root, StringComparison.OrdinalIgnoreCase)) break;
         }
     }

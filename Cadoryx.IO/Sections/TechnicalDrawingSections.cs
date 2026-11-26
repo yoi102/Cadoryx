@@ -55,22 +55,22 @@ internal static partial class MessagePackSections
 {
     private static double[] DrawingPoint(Point2d p)=>[p.X,p.Y];
     private static Point2d DrawingPoint(double[] p)=>p is {Length:2}?new(p[0],p[1]):
-        throw new InvalidDataException("Malformed drawing point.");
+        throw new CadMessage("IO.MalformedDrawingPoint","Malformed drawing point.").Corrupt();
     private static double[] DrawingPoint(Vector3d p)=>[p.X,p.Y,p.Z];
     private static Vector3d DrawingVector(double[] p)=>p is {Length:3}?new(p[0],p[1],p[2]):
-        throw new InvalidDataException("Malformed drawing vector.");
+        throw new CadMessage("IO.MalformedDrawingVector","Malformed drawing vector.").Corrupt();
     private static PackHatchStyle Hatch(DrawingHatchStyle style)=>new(style.AngleDegrees,style.SpacingMm,style.Enabled);
     private static DrawingHatchStyle Hatch(PackHatchStyle style)=>style is not null?
-        new(style.Angle,style.Spacing,style.Enabled):throw new InvalidDataException("Missing hatch style.");
+        new(style.Angle,style.Spacing,style.Enabled):throw new CadMessage("IO.MissingHatchStyle","Missing hatch style.").Corrupt();
     private static DrawingSectionHatching? Hatch(PackSectionHatching? settings)
     {
         if(settings is null)return null;
         if(settings.Materials is null||settings.Materials.Length>256)
-            throw new InvalidDataException("Malformed material hatch rules.");
+            throw new CadMessage("IO.MalformedMaterialHatchRules","Malformed material hatch rules.").Corrupt();
         return new(Hatch(settings.Default),settings.Alternate)
         {Materials=[..settings.Materials.Select(rule=>rule is not null?
             new DrawingMaterialHatch(new(rule.Material),Hatch(rule.Style)):
-            throw new InvalidDataException("Missing material hatch rule."))]};
+            throw new CadMessage("IO.MissingMaterialHatchRule","Missing material hatch rule.").Corrupt())]};
     }
     private static PackSectionHatching? Hatch(DrawingSectionHatching? settings)=>settings is null?null:
         new(Hatch(settings.Default),settings.AlternateSources,
@@ -89,13 +89,13 @@ internal static partial class MessagePackSections
         if(template is null)return null;
         if(template.Margins is not {Length:4}||template.TitleBlock is not {Length:10}||template.TitleBlock.Any(s=>s is null)||
            template.Fields is null||template.Fields.Length>32||template.Notes is null||template.Notes.Length>32)
-            throw new InvalidDataException("Malformed manufacturing sheet template.");
+            throw new CadMessage("IO.MalformedManufacturingSheetTemplate","Malformed manufacturing sheet template.").Corrupt();
         var m=template.Margins;var t=template.TitleBlock;
         return new((DrawingPaperFormat)template.Paper,template.Landscape,(DrawingProjectionMethod)template.Projection,
             (DrawingCaptionLanguage)template.Language,new(m[0],m[1],m[2],m[3]),
             new(t[0],t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8],t[9]))
-        {CustomFields=[..template.Fields.Select(f=>f is not null?new DrawingCustomField(f.Id,f.Caption,f.Value,DrawingPoint(f.Position),f.Width,f.Height):throw new InvalidDataException("Missing custom field."))],
-            Notes=[..template.Notes.Select(n=>n is not null?new DrawingManufacturingNote(n.Id,n.Text,DrawingPoint(n.Position),n.Width):throw new InvalidDataException("Missing manufacturing note."))],
+        {CustomFields=[..template.Fields.Select(f=>f is not null?new DrawingCustomField(f.Id,f.Caption,f.Value,DrawingPoint(f.Position),f.Width,f.Height):throw new CadMessage("IO.MissingCustomField","Missing custom field.").Corrupt())],
+            Notes=[..template.Notes.Select(n=>n is not null?new DrawingManufacturingNote(n.Id,n.Text,DrawingPoint(n.Position),n.Width):throw new CadMessage("IO.MissingManufacturingNote","Missing manufacturing note.").Corrupt())],
             Zones=template.Zones is {} z?new(z.Columns,z.Rows,z.ReverseColumns,z.ReverseRows):null};
     }
 
@@ -125,30 +125,30 @@ internal static partial class MessagePackSections
         if(old.Sheets is null||old.Sheets.Any(s=>s.Standard is not (null or 0)||
             s.Views is null||s.Views.Any(v=>v.DetailCenter is not null||v.DetailRadius!=0||v.BreakBoundary is not null)||
             s.Dimensions is null||s.Dimensions.Any(d=>d.UpperTolerance!=0||d.LowerTolerance!=0||d.Hole is not null||d.Chamfer)))
-            throw new InvalidDataException("New drawing fields in legacy section.");
+            throw new CadMessage("IO.NewDrawingFieldsLegacySection","New drawing fields in legacy section.").Corrupt();
         return Serialize(old);
     }
 
     public static DocumentSnapshot AttachDrawings(ReadOnlyMemory<byte> bytes,DocumentSnapshot document)
     {
         var packed=Read<PackDrawingBook>(bytes);
-        if(packed.Sheets is null||packed.Sheets.Length>64)throw new InvalidDataException("Malformed drawing book.");
+        if(packed.Sheets is null||packed.Sheets.Length>64)throw new CadMessage("IO.MalformedDrawingBook","Malformed drawing book.").Corrupt();
         var sheets=ImmutableDictionary.CreateBuilder<Guid,TechnicalDrawingSheet>();
         foreach(var sheet in packed.Sheets)
         {
             if(sheet.Views is null||sheet.Views.Length>128||sheet.Dimensions is null||sheet.Dimensions.Length>10000)
-                throw new InvalidDataException("Malformed drawing sheet arrays.");
+                throw new CadMessage("IO.MalformedDrawingSheetArrays","Malformed drawing sheet arrays.").Corrupt();
             if(sheet.Datums is null||sheet.Datums.Length>256||sheet.Frames is null||sheet.Frames.Length>512||sheet.Balloons is null||sheet.Balloons.Length>512||sheet.HoleTables is null||sheet.HoleTables.Length>16)
-                throw new InvalidDataException("Malformed manufacturing annotation arrays.");
+                throw new CadMessage("IO.MalformedManufacturingAnnotationArrays","Malformed manufacturing annotation arrays.").Corrupt();
             var views=ImmutableArray.CreateBuilder<TechnicalDrawingView>();
             foreach(var view in sheet.Views)
             {
                 if(view.Sources is null||view.Sources.Length is <1 or >256||view.Strokes is null||view.Strokes.Length>100000)
-                    throw new InvalidDataException("Malformed drawing view arrays.");
+                    throw new CadMessage("IO.MalformedDrawingViewArrays","Malformed drawing view arrays.").Corrupt();
                 var sources=view.Sources.Select(source=>
                 {
                     if(source.Slots is null||source.Slots.Length is <1 or >128)
-                        throw new InvalidDataException("Malformed drawing source path.");
+                        throw new CadMessage("IO.MalformedDrawingSourcePath","Malformed drawing source path.").Corrupt();
                     return new DrawingSource(new(document.Id,source.Slots.Select(id=>new ComponentSlotId(id))),
                         new(source.Body),source.Feature is {} feature?new FeatureId(feature):null,
                         new(source.Revision),new(source.Asset),T(source.Transform));
@@ -156,7 +156,7 @@ internal static partial class MessagePackSections
                 var strokes=view.Strokes.Select(line=>
                 {
                     if(line.Points is null||line.Points.Length is <4 or >8192||line.Points.Length%2!=0)
-                        throw new InvalidDataException("Malformed drawing stroke points.");
+                        throw new CadMessage("IO.MalformedDrawingStrokePoints","Malformed drawing stroke points.").Corrupt();
                     return new DrawingStroke((DrawingLineKind)line.Kind,line.Hidden,
                         [..Enumerable.Range(0,line.Points.Length/2).Select(i=>new Point2d(line.Points[2*i],line.Points[2*i+1]))],
                         line.Closed);
@@ -168,7 +168,7 @@ internal static partial class MessagePackSections
                     {
                         null=>[],
                         {Length:>=6 and <=512} corners when corners.Length%2==0=>[..Enumerable.Range(0,corners.Length/2).Select(i=>new Point2d(corners[2*i],corners[2*i+1]))],
-                        _=>throw new InvalidDataException("Malformed break outline.")
+                        _=>throw new CadMessage("IO.MalformedBreakOutline","Malformed break outline.").Corrupt()
                     }});
             }
             var dimensions=sheet.Dimensions.Select(d=>new TechnicalDrawingDimension(d.Id,d.View,(DrawingMeasureKind)d.Kind,
@@ -180,10 +180,10 @@ internal static partial class MessagePackSections
                     DatumSymbols=[..sheet.Datums.Select(d=>Datum(d,document.Id))],ControlFrames=[..sheet.Frames.Select(f=>Frame(f,document.Id))],
                     Balloons=[..sheet.Balloons.Select(b=>Balloon(b,document.Id))],PartsTablePositionMm=sheet.PartsTable is {} table?DrawingPoint(table):null,
                     HoleTables=[..sheet.HoleTables.Select(t=>HoleTable(t,document.Id))],
-                    WeldSymbols=sheet.WeldSymbols is null?[]:sheet.WeldSymbols.Length>512?throw new InvalidDataException("Too many weld symbols."):[..sheet.WeldSymbols.Select(w=>WeldSymbol(w,document.Id))],
-                    SurfaceFinishSymbols=sheet.SurfaceFinishes is null?[]:sheet.SurfaceFinishes.Length>512?throw new InvalidDataException("Too many surface finish symbols."):
+                    WeldSymbols=sheet.WeldSymbols is null?[]:sheet.WeldSymbols.Length>512?throw new CadMessage("IO.TooManyWeldSymbols","Too many weld symbols.").Corrupt():[..sheet.WeldSymbols.Select(w=>WeldSymbol(w,document.Id))],
+                    SurfaceFinishSymbols=sheet.SurfaceFinishes is null?[]:sheet.SurfaceFinishes.Length>512?throw new CadMessage("IO.TooManySurfaceFinishSymbols","Too many surface finish symbols.").Corrupt():
                         [..sheet.SurfaceFinishes.Select(f=>SurfaceFinish(f,document.Id))]};
-            if(!sheets.TryAdd(value.Id,value))throw new InvalidDataException("Duplicate drawing sheet ID.");
+            if(!sheets.TryAdd(value.Id,value))throw new CadMessage("IO.DuplicateDrawingSheetID","Duplicate drawing sheet ID.").Corrupt();
         }
         return document with{DrawingSheets=sheets.ToImmutable(),DrawingTemplates=Library(packed.Templates)};
     }
@@ -193,7 +193,7 @@ internal static partial class MessagePackSections
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s.Views is null||s.Views.Any(v=>
             v.Strokes is null||v.Strokes.Any(line=>line.Kind is <0 or >4))))
-            throw new InvalidDataException("New section hatch fields in legacy drawing section.");
+            throw new CadMessage("IO.NewSectionHatchFieldsLegacy","New section hatch fields in legacy drawing section.").Corrupt();
         return Serialize(old with{Sheets=old.Sheets.Select(sheet=>sheet with{Views=sheet.Views.Select(view=>
         {
             var parent=sheet.Views.FirstOrDefault(v=>v.Id==view.Parent);
@@ -207,14 +207,14 @@ internal static partial class MessagePackSections
     {
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s.Views is null||s.Views.Any(v=>v.Hatching is not null)))
-            throw new InvalidDataException("New hatch settings in legacy drawing section.");
+            throw new CadMessage("IO.NewHatchSettingsLegacyDrawing","New hatch settings in legacy drawing section.").Corrupt();
         return Serialize(old);
     }
     internal static ReadOnlyMemory<byte> UpgradeManufacturingTemplates(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s.Template is not null))
-            throw new InvalidDataException("New manufacturing template in legacy drawing section.");
+            throw new CadMessage("IO.NewManufacturingTemplateLegacyDrawing","New manufacturing template in legacy drawing section.").Corrupt();
         return Serialize(old);
     }
 }

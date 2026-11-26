@@ -23,7 +23,7 @@ internal static partial class MessagePackSections
         {
             var query=new HistoryQuery(new(item.Id),item.Name,UnpackTopology(item.Source),new(item.Target),item.Version);
             query.Validate(document);
-            if(!result.TryAdd(query.Id,query))throw new InvalidDataException("Duplicate history query identity.");
+            if(!result.TryAdd(query.Id,query))throw new CadMessage("IO.DuplicateHistoryQueryIdentity","Duplicate history query identity.").Corrupt();
         }
         return result.ToImmutable();
     }

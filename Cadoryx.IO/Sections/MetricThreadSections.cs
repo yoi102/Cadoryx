@@ -10,7 +10,7 @@ internal static partial class MessagePackSections
     private static MetricThreadSpec? Thread(PackMetricThread? spec)
     {
         if(spec is null)return null;
-        if(spec.Catalog!=MetricThreadHoles.Catalog)throw new InvalidDataException("Unknown metric thread pilot catalog.");
+        if(spec.Catalog!=MetricThreadHoles.Catalog)throw new CadMessage("IO.UnknownMetricThreadPilotCatalog","Unknown metric thread pilot catalog.").Corrupt();
         var result=new MetricThreadSpec(spec.NominalMm,spec.PitchMm,(ThreadHand)spec.Hand,spec.Through,spec.DepthMm,(ThreadHoleRepresentation)spec.Representation,spec.Profile);
         result.Validate();return result;
     }
@@ -20,7 +20,7 @@ internal static partial class MessagePackSections
         static void RequireLegacy(PackRecipe r)
         {
             if(r.Hole?.Thread is not null||r.HolePattern?.Hole.Thread is not null)
-                throw new InvalidDataException("Thread intent in a legacy feature section.");
+                throw new CadMessage("IO.ThreadIntentLegacyFeatureSection","Thread intent in a legacy feature section.").Corrupt();
             if(r.ExtrusionPattern is {} p)RequireLegacy(p.Template);
             if(r.Guided?.Sweep is {} sweep)RequireLegacy(sweep.Section);
             foreach(var channel in r.Guided?.Loft?.Channels??[])
@@ -39,7 +39,7 @@ internal static partial class MessagePackSections
     {
         var book=Read<PackDrawingBook>(bytes);
         if(book.Sheets.Any(s=>s.HoleTables?.Any(t=>t.Rows.Any(r=>r.Evidence.Thread is not null))==true))
-            throw new InvalidDataException("Thread hole proof in a legacy drawing section.");
+            throw new CadMessage("IO.ThreadHoleProofLegacyDrawing","Thread hole proof in a legacy drawing section.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeModeledThreadFeatures(ReadOnlyMemory<byte> bytes)
@@ -47,7 +47,7 @@ internal static partial class MessagePackSections
         static void LegacyThread(PackMetricThread? t)
         {
             if(t is not null&&(t.Representation!=0||t.Profile is not null))
-                throw new InvalidDataException("Modeled thread intent or profile in a legacy symbolic-thread feature section.");
+                throw new CadMessage("IO.ModeledThreadIntentProfileLegacy","Modeled thread intent or profile in a legacy symbolic-thread feature section.").Corrupt();
         }
         static void Recipe(PackRecipe r)
         {
@@ -71,7 +71,7 @@ internal static partial class MessagePackSections
         var book=Read<PackDrawingBook>(bytes);
         if(book.Sheets.Any(s=>s.HoleTables?.Any(t=>t.Rows.Any(r=>r.Evidence.Thread is {} thread&&
             (thread.Representation!=0||thread.Profile is not null)))==true))
-            throw new InvalidDataException("Modeled thread proof in a legacy symbolic-thread drawing section.");
+            throw new CadMessage("IO.ModeledThreadProofLegacySymbolic","Modeled thread proof in a legacy symbolic-thread drawing section.").Corrupt();
         return bytes;
     }
 }

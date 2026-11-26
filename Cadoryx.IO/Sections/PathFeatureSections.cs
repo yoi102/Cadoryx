@@ -31,12 +31,12 @@ internal static partial class MessagePackSections
            r.SplineHoles is not null||r.Repetition is not null||r.Hole is not null||r.Extrusion is not null||r.Guided is not null||
            r.FaceFeature is not null||r.RevolveAxis is not null||r.HolePattern is not null||r.ExtrusionPattern is not null||
            r.SplineKnots is not null||r.SplineHoleKnots is not null||r.ContourLocal is not null||r.FaceEdit is not null)
-            throw new InvalidDataException("Invalid path feature payload.");
+            throw new CadMessage("IO.InvalidPathFeaturePayload","Invalid path feature payload.").Corrupt();
         SketchPathReference? source=null;
         if(r.PathSource is {} p)
         {
             if(p.Entities is not {Length:>=1 and <=256}||p.Reverse is null||p.Reverse.Length!=p.Entities.Length)
-                throw new InvalidDataException("Invalid path feature sketch selection.");
+                throw new CadMessage("IO.InvalidPathFeatureSketchSelection","Invalid path feature sketch selection.").Corrupt();
             source=new(new(p.Sketch),p.Revision,p.Entities.Select((id,i)=>new SketchPathEdge(new(id),p.Reverse[i])).ToImmutableArray());
         }
         var path=new SweepPath(r.MixedCurves.Select(ReadCurve).ToImmutableArray(),T(r.Placement)){Source=source};
@@ -45,7 +45,7 @@ internal static partial class MessagePackSections
             "curve-pattern" when r.Numbers is [var count,var align and (0 or 1),var fuse and (0 or 1)]&&count==Math.Floor(count)=>
                 new CurvePatternRecipe(G(r.Sources[0]),path,(int)count,align==1,fuse==1),
             "rib" when r.Numbers is [var thickness,var flip and (0 or 1)]=>new RibRecipe(G(r.Sources[0]),path,thickness,flip==1),
-            _=>throw new InvalidDataException("Invalid path feature parameters.")
+            _=>throw new CadMessage("IO.InvalidPathFeatureParameters","Invalid path feature parameters.").Corrupt()
         };
         recipe.Validate();return recipe;
     }

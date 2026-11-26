@@ -20,7 +20,7 @@ public sealed record VaultItem(Guid Id,string Name,ImmutableArray<VaultVersion> 
 {
     public VaultVersion Latest=>Versions[^1];
     public VaultVersion Version(int number)=>number>=1&&number<=Versions.Length?Versions[number-1]:
-        throw new CadValidationException($"{Name} has no version {number}.");
+        throw CadMessage.Failure("IO.NoVersion",$"{Name} has no version {number}.",Name,number);
     /// <summary>The next released version after a released one; null while it is the current release.</summary>
     public int? SupersededBy(int number)=>Version(number).State!=VaultVersionState.Released?null:
         Versions.FirstOrDefault(v=>v.Number>number&&v.State==VaultVersionState.Released)?.Number;
@@ -43,18 +43,34 @@ public sealed record VaultLimits(long MaxFileBytes=2L*1024*1024*1024,int MaxReco
     public void Validate()
     {
         if(MaxFileBytes<=0||MaxRecordBytes<=0||MaxRecords<=0||MaxItems<=0||MaxVersionsPerItem<=0||MaxRelationsPerVersion<=0||MaxLinks<=0)
-            throw new CadValidationException("Vault limits must be positive.");
+            throw CadMessage.Failure("IO.VaultLimitsPositive","Vault limits must be positive.");
     }
 }
 
 /// <summary>Damage found while reading; nothing is repaired and writing is refused.</summary>
-public sealed class VaultDamagedException(IReadOnlyList<VaultIssue> issues) : IOException(
-    "The vault is damaged: "+string.Join(" ",issues.Take(3).Select(i=>i.Message))+(issues.Count>3?$" (and {issues.Count-3} more)":""))
+public sealed class VaultDamagedException : IOException
 {
-    public IReadOnlyList<VaultIssue> Issues { get; }=issues;
+    public VaultDamagedException(IReadOnlyList<VaultIssue> issues):base(Text(issues,out var message))
+    {
+        Issues=issues;message.On(this);
+    }
+    public IReadOnlyList<VaultIssue> Issues { get; }
+    // The issues keep their English text: they are the entries of a verification report, named by their codes.
+    private static string Text(IReadOnlyList<VaultIssue> issues,out CadMessage message)
+    {
+        string first=string.Join(" ",issues.Take(3).Select(i=>i.Message));
+        message=issues.Count>3?new CadMessage("IO.VaultDamagedMore",$"The vault is damaged: {first} (and {issues.Count-3} more)",first,issues.Count-3):
+            new CadMessage("IO.VaultDamaged","The vault is damaged: "+first,first);
+        return message.Text;
+    }
 }
 /// <summary>Another process kept the vault lock for longer than the allowed wait.</summary>
-public sealed class VaultBusyException(TimeSpan waited,Exception? inner) : IOException($"The vault is in use by another process; gave up after {waited.TotalSeconds:0.#} s.",inner);
+public sealed class VaultBusyException : IOException
+{
+    public VaultBusyException(TimeSpan waited,Exception? inner):base(Busy(waited).Text,inner){Busy(waited).On(this);}
+    private static CadMessage Busy(TimeSpan waited)=>
+        new CadMessage("IO.VaultInUseGaveUp",$"The vault is in use by another process; gave up after {waited.TotalSeconds:0.#} s.",waited.TotalSeconds);
+}
 
 /// <summary>The identity a .cadoryx file declared when its bytes were checked in.</summary>
 public sealed record VaultDocument(Guid DocumentId,Guid StateId,string WriterVersion,ImmutableArray<string> Capabilities,
@@ -69,7 +85,7 @@ public sealed record VaultDocument(Guid DocumentId,Guid StateId,string WriterVer
         CadGuard.Id(new DocumentId(DocumentId));CadGuard.Id(new DocumentStateId(StateId));
         if(string.IsNullOrWhiteSpace(WriterVersion)||WriterVersion.Length>64||Capabilities.IsDefault||Capabilities.Length>4096||
             Capabilities.Any(c=>string.IsNullOrWhiteSpace(c)||c.Length>256)||ExternalSources.IsDefault||ExternalSources.Length>4096)
-            throw new CadValidationException("Invalid document identity.");
+            throw CadMessage.Failure("IO.InvalidDocumentIdentity","Invalid document identity.");
         foreach(var source in ExternalSources)source.Validate();
     }
 }
@@ -79,7 +95,7 @@ public sealed record VaultDocumentSource(Guid DocumentId,Guid StateId,string Sha
     internal void Validate()
     {
         if(DocumentId==Guid.Empty||StateId==Guid.Empty||!VaultText.IsHash(Sha256)||FileName is null||FileName.Length>260||Parts is <1 or >4096)
-            throw new CadValidationException("Invalid external source.");
+            throw CadMessage.Failure("IO.InvalidExternalSource","Invalid external source.");
     }
 }
 
@@ -88,14 +104,14 @@ internal static class VaultText
     public static string Author(string? value)
     {
         value=value?.Trim()??"";
-        if(value.Length is 0 or >128||value.Any(char.IsControl))throw new CadValidationException("An author name of 1–128 characters without control characters is required.");
+        if(value.Length is 0 or >128||value.Any(char.IsControl))throw CadMessage.Failure("IO.AuthorName1128Characters","An author name of 1–128 characters without control characters is required.");
         return value;
     }
     public static string Comment(string? value,bool required=false)
     {
         value=value?.Trim()??"";
-        if(value.Length>4000||value.Any(c=>char.IsControl(c)&&c is not ('\n' or '\r' or '\t')))throw new CadValidationException("A comment has at most 4000 characters and no control characters.");
-        if(required&&value.Length==0)throw new CadValidationException("A reason is required.");
+        if(value.Length>4000||value.Any(c=>char.IsControl(c)&&c is not ('\n' or '\r' or '\t')))throw CadMessage.Failure("IO.CommentMost4000CharactersNo","A comment has at most 4000 characters and no control characters.");
+        if(required&&value.Length==0)throw CadMessage.Failure("IO.ReasonRequired","A reason is required.");
         return value;
     }
     private static readonly char[] Forbidden=['<','>',':','"','/','\\','|','?','*'];
@@ -106,7 +122,7 @@ internal static class VaultText
         var stem=value.Split('.')[0].TrimEnd().ToUpperInvariant();
         if(value.Length is 0 or >200||value!=value.Trim()||value.EndsWith('.')||value.IndexOfAny(Forbidden)>=0||value.Any(char.IsControl)||
             stem is "CON" or "PRN" or "AUX" or "NUL" or ""||stem.Length==4&&(stem.StartsWith("COM",StringComparison.Ordinal)||stem.StartsWith("LPT",StringComparison.Ordinal))&&char.IsAsciiDigit(stem[3]))
-            throw new CadValidationException("The item name is not a portable file name of 1–200 characters.");
+            throw CadMessage.Failure("IO.ItemNameNotPortableFile","The item name is not a portable file name of 1–200 characters.");
         return value;
     }
     public static bool IsHash(string? value)=>value is {Length:64}&&value.All(c=>c is >='0' and <='9' or >='a' and <='f');

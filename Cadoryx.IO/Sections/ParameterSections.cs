@@ -24,7 +24,7 @@ internal static partial class MessagePackSections
         var book=Read<PackParameters>(bytes);
         var targets=book.Parameters.Select(p=>p.Reference).Concat(book.Bindings.Select(b=>b.Target)).OfType<PackParameterTarget>();
         if(targets.Any(t=>t.Kind>3||t.Curve is not null||t.Index is not null))
-            throw new InvalidDataException("Exact curve targets cannot masquerade as the legacy parameter schema.");
+            throw new CadMessage("IO.ExactCurveTargetsCannotMasquerade","Exact curve targets cannot masquerade as the legacy parameter schema.").Corrupt();
         return bytes.ToArray();
     }
     internal static bool HasRegionParameterTargets(ReadOnlyMemory<byte> bytes)
@@ -32,33 +32,33 @@ internal static partial class MessagePackSections
         try
         {
             var reader=new MessagePackReader(bytes);bool region=false;
-            if(reader.ReadArrayHeader()!=2)throw new InvalidDataException("Invalid parameter table shape.");
-            int parameters=reader.ReadArrayHeader();if(parameters>256)throw new InvalidDataException("Parameter table exceeds limits.");
+            if(reader.ReadArrayHeader()!=2)throw new CadMessage("IO.InvalidParameterTableShape","Invalid parameter table shape.").Corrupt();
+            int parameters=reader.ReadArrayHeader();if(parameters>256)throw new CadMessage("IO.ParameterTableExceedsLimits","Parameter table exceeds limits.").Corrupt();
             for(int i=0;i<parameters;i++)
             {
-                if(reader.ReadArrayHeader()!=5)throw new InvalidDataException("Invalid parameter record shape.");
+                if(reader.ReadArrayHeader()!=5)throw new CadMessage("IO.InvalidParameterRecordShape","Invalid parameter record shape.").Corrupt();
                 for(int k=0;k<4;k++)reader.Skip();region|=TargetShape(ref reader,true);
             }
-            int bindings=reader.ReadArrayHeader();if(bindings>1024)throw new InvalidDataException("Parameter binding table exceeds limits.");
+            int bindings=reader.ReadArrayHeader();if(bindings>1024)throw new CadMessage("IO.ParameterBindingTableExceedsLimits","Parameter binding table exceeds limits.").Corrupt();
             for(int i=0;i<bindings;i++)
             {
-                if(reader.ReadArrayHeader()!=3)throw new InvalidDataException("Invalid parameter binding shape.");
+                if(reader.ReadArrayHeader()!=3)throw new CadMessage("IO.InvalidParameterBindingShape","Invalid parameter binding shape.").Corrupt();
                 reader.Skip();reader.Skip();region|=TargetShape(ref reader,false);
             }
-            if(!reader.End)throw new InvalidDataException("Trailing parameter bytes.");return region;
+            if(!reader.End)throw new CadMessage("IO.TrailingParameterBytes","Trailing parameter bytes.").Corrupt();return region;
         }
         catch(Exception ex) when(ex is MessagePackSerializationException or System.IO.EndOfStreamException or OverflowException)
-        {throw new InvalidDataException("Malformed bounded parameter table.",ex);}
+        {throw new CadMessage("IO.MalformedBoundedParameterTable","Malformed bounded parameter table.").Corrupt(ex);}
         static bool TargetShape(ref MessagePackReader reader,bool nullable)
         {
-            if(reader.TryReadNil())return nullable?false:throw new InvalidDataException("Missing driving target.");
-            int fields=reader.ReadArrayHeader();if(fields is not (4 or 6))throw new InvalidDataException("Invalid parameter target shape.");
+            if(reader.TryReadNil())return nullable?false:throw new CadMessage("IO.MissingDrivingTarget","Missing driving target.").Corrupt();
+            int fields=reader.ReadArrayHeader();if(fields is not (4 or 6))throw new CadMessage("IO.InvalidParameterTargetShape","Invalid parameter target shape.").Corrupt();
             int kind=reader.ReadInt32();for(int k=1;k<fields;k++)reader.Skip();return kind>=5;
         }
     }
     internal static byte[] UpgradeRegionParameters(ReadOnlyMemory<byte> bytes)
     {
-        if(HasRegionParameterTargets(bytes))throw new InvalidDataException("Whole-region parameter targets cannot masquerade as schema2 parameters.");
+        if(HasRegionParameterTargets(bytes))throw new CadMessage("IO.WholeRegionParameterTargetsCannot","Whole-region parameter targets cannot masquerade as schema2 parameters.").Corrupt();
         return bytes.ToArray();
     }
     public static byte[] EncodeParameters(ParameterBook book)=>Serialize(new PackParameters(
@@ -67,7 +67,7 @@ internal static partial class MessagePackSections
     public static ParameterBook DecodeParameters(ReadOnlyMemory<byte> bytes)
     {
         _=HasRegionParameterTargets(bytes);var book=Read<PackParameters>(bytes);
-        if(book.Parameters.Length>256||book.Bindings.Length>1024)throw new InvalidDataException("Parameter table exceeds limits.");
+        if(book.Parameters.Length>256||book.Bindings.Length>1024)throw new CadMessage("IO.ParameterTableExceedsLimits","Parameter table exceeds limits.").Corrupt();
         return new(book.Parameters.Select(p=>new CadParameter(p.Id,p.Name,(ParameterDimension)p.Dimension,p.Expression,p.Reference is {} target?Target(target):null)).ToImmutableArray(),
             book.Bindings.Select(b=>new ParameterBinding(b.Id,b.Parameter,Target(b.Target))).ToImmutableArray());
     }

@@ -24,19 +24,19 @@ internal static partial class MessagePackSections
         static bool Integral(double x)=>double.IsFinite(x)&&x==Math.Floor(x)&&Math.Abs(x)<=int.MaxValue;
         if(value.Numbers is not {Length:>=6} n||!OnlyCoreFields(value)||value.Sources is not {Length:0}||!Integral(n[0])||n[4] is not (0 or 1)||
             !Integral(n[5])||n[5] is < 2 or > StructuralMemberRecipe.MaxPoints||n.Length!=6+3*(int)n[5]&&n.Length!=7+3*(int)n[5])
-            throw new InvalidDataException("Unexpected structural member payload or companion.");
+            throw new CadMessage("IO.UnexpectedStructuralMemberPayloadCompanion","Unexpected structural member payload or companion.").Corrupt();
         var path=Enumerable.Range(0,(int)n[5]).Select(i=>new Vector3d(n[6+3*i],n[7+3*i],n[8+3*i])).ToImmutableArray();
         var recipe=new StructuralMemberRecipe((StructuralProfileKind)(int)n[0],n[1],n[2],n[3],path,n[4]==1){RotationDegrees=n.Length==7+3*(int)n[5]?n[^1]:0};
-        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error);}
+        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error).Keeping(error);}
         return recipe;
     }
 
     private static FilletWeldRecipe ReadFilletWeld(PackRecipe value)
     {
         if(value.Numbers is not {Length:1}||!OnlyCoreFields(value)||value.Sources is not {Length:2})
-            throw new InvalidDataException("Unexpected fillet weld payload or companion.");
+            throw new CadMessage("IO.UnexpectedFilletWeldPayloadCompanion","Unexpected fillet weld payload or companion.").Corrupt();
         var recipe=new FilletWeldRecipe(value.Sources.Select(G).ToImmutableArray(),value.Numbers[0]);
-        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error);}
+        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error).Keeping(error);}
         return recipe;
     }
 }
@@ -49,27 +49,27 @@ internal static partial class MessagePackSections
         static bool Integral(double x)=>double.IsFinite(x)&&x==Math.Floor(x)&&Math.Abs(x)<=int.MaxValue;
         if(value.Numbers is not {Length:>=4} n||!OnlyCoreFields(value)||value.Sources is not {Length:0}||!Integral(n[0])||n[2] is not (0 or 1)||
             !Integral(n[3])||n[3] is < 2 or > Sketch3DRecipe.MaxPoints||n.Length<4+3*(int)n[3])
-            throw new InvalidDataException("Unexpected 3D sketch payload or companion.");
+            throw new CadMessage("IO.UnexpectedThreeDSketchPayloadCompanion","Unexpected 3D sketch payload or companion.").Corrupt();
         int tail=4+3*(int)n[3];var constraints=ImmutableArray.CreateBuilder<Sketch3DConstraint>();
         if(n.Length>tail)
         {
-            if(!Integral(n[tail])||n[tail] is < 1 or > Sketch3DSolver.MaxConstraints||n.Length!=tail+1+4*(int)n[tail])throw new InvalidDataException("Malformed 3D sketch constraints.");
+            if(!Integral(n[tail])||n[tail] is < 1 or > Sketch3DSolver.MaxConstraints||n.Length!=tail+1+4*(int)n[tail])throw new CadMessage("IO.MalformedThreeDSketchConstraints","Malformed 3D sketch constraints.").Corrupt();
             for(int i=tail+1;i<n.Length;i+=4)
             {
-                if(!Integral(n[i])||!Integral(n[i+1])||!Integral(n[i+2]))throw new InvalidDataException("Malformed 3D sketch constraint.");
+                if(!Integral(n[i])||!Integral(n[i+1])||!Integral(n[i+2]))throw new CadMessage("IO.MalformedThreeDSketchConstraint","Malformed 3D sketch constraint.").Corrupt();
                 constraints.Add(new((Sketch3DConstraintKind)(int)n[i],(int)n[i+1],(int)n[i+2],n[i+3]));
             }
         }
         var recipe=new Sketch3DRecipe([..Enumerable.Range(0,(int)n[3]).Select(i=>new Vector3d(n[4+3*i],n[5+3*i],n[6+3*i]))],(Sketch3DCurve)(int)n[0],n[1],n[2]==1)
             {Constraints=constraints.ToImmutable()};
-        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error);}
+        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error).Keeping(error);}
         return recipe;
     }
     private static PipeRecipe ReadPipe(PackRecipe value)
     {
-        if(value.Numbers is not {Length:2}||!OnlyCoreFields(value)||value.Sources is not {Length:1})throw new InvalidDataException("Unexpected pipe payload or companion.");
+        if(value.Numbers is not {Length:2}||!OnlyCoreFields(value)||value.Sources is not {Length:1})throw new CadMessage("IO.UnexpectedPipePayloadCompanion","Unexpected pipe payload or companion.").Corrupt();
         var recipe=new PipeRecipe(G(value.Sources[0]),value.Numbers[0],value.Numbers[1]);
-        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error);}
+        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error).Keeping(error);}
         return recipe;
     }
 }

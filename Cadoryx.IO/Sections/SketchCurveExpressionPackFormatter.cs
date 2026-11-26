@@ -1,5 +1,6 @@
 using MessagePack;
 using MessagePack.Formatters;
+using Cadoryx.Db;
 
 namespace Cadoryx.IO.Sections;
 
@@ -10,7 +11,7 @@ public sealed class SketchCurveExpressionPackFormatter:IMessagePackFormatter<Pac
     {
         if(value is null){writer.WriteNil();return;}
         if(value.SchemaVersion!=SketchCurveExpressionStorage.SchemaVersion||value.Nodes is not {Length:>=1 and <=64})
-            throw new MessagePackSerializationException("Invalid expression geometry schema or node budget.");
+            throw new CadMessage("IO.InvalidExpressionGeometrySchemaNode","Invalid expression geometry schema or node budget.").As(t=>new MessagePackSerializationException(t));
         writer.WriteArrayHeader(2);writer.Write(value.SchemaVersion);writer.WriteArrayHeader(value.Nodes.Length);
         var formatter=options.Resolver.GetFormatterWithVerify<PackSketchExpressionNode>();
         foreach(var node in value.Nodes)formatter.Serialize(ref writer,node,options);

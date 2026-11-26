@@ -24,7 +24,7 @@ internal static partial class MessagePackSections
         if(!r.Kind.StartsWith("extrude",StringComparison.Ordinal)||r.Operation!=0||r.Numbers.Length==0||
             r.Sources.Length!=(e.Operation==(int)ExtrusionOperation.NewBody?0:1)+(e.Face is null?0:1)+(e.From is null?0:1)||
             e.From is {SchemaVersion:not 1}||e.BackwardTermination is (int)ExtrusionTermination.Distance)
-            throw new InvalidDataException("Malformed advanced extrusion payload.");
+            throw new CadMessage("IO.MalformedAdvancedExtrusionPayload","Malformed advanced extrusion payload.").Corrupt();
         var numbers=r.Numbers.ToArray();numbers[0]=r.Numbers[0]==0?1:r.Numbers[0];
         var legacy=(ExtrudeRecipe)R(r with{Numbers=numbers,Sources=[],Extrusion=null});
         var options=new ExtrusionOptions((ExtrusionSide)e.Side,e.Backward,(ExtrusionOperation)e.Operation,
@@ -40,7 +40,7 @@ internal static partial class MessagePackSections
     internal static ReadOnlyMemory<byte> UpgradeAdvancedExtrusion(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.Recipe.Extrusion is not null))
-            throw new InvalidDataException("Advanced extrusion in legacy schema.");
+            throw new CadMessage("IO.AdvancedExtrusionLegacySchema","Advanced extrusion in legacy schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeFiniteSurfaceExtrusion(ReadOnlyMemory<byte> bytes)
@@ -50,7 +50,7 @@ internal static partial class MessagePackSections
             r.Guided?.Sweep is {} s&&Nested(s.Section)||r.Guided?.Loft is {} l&&l.Channels.Any(c=>c.Profiles.Any(Nested));
         if(Read<PackFeaturesV3>(bytes).Features.Any(f=>Has(f.Recipe.Extrusion)||f.Recipe.ExtrusionPattern is {} p&&Nested(p.Template)||
             f.Recipe.Guided?.Sweep is {} s&&Nested(s.Section)||f.Recipe.Guided?.Loft is {} l&&l.Channels.Any(c=>c.Profiles.Any(Nested))))
-            throw new InvalidDataException("Finite surface extrusion cannot occur in legacy feature schema.");
+            throw new CadMessage("IO.FiniteSurfaceExtrusionCannotOccur","Finite surface extrusion cannot occur in legacy feature schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeFiniteSurfaceSpan(ReadOnlyMemory<byte> bytes)
@@ -65,7 +65,7 @@ internal static partial class MessagePackSections
             if(r.Extrusion?.From is not null||r.ExtrusionPattern is {} p&&Has(p.Template)||
                 r.Guided?.Sweep is {} s&&Has(s.Section)||
                 r.Guided?.Loft is {} l&&l.Channels.Any(c=>c.Profiles.Any(Has)))
-                throw new InvalidDataException("FromUntil references cannot occur in a legacy feature schema.");
+                throw new CadMessage("IO.FromUntilReferencesCannotOccurLegacy","FromUntil references cannot occur in a legacy feature schema.").Corrupt();
         }
         return bytes;
     }

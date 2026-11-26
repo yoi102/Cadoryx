@@ -63,13 +63,13 @@ internal static partial class MessagePackSections
     private static GeometryAssetRef AttachReferenceFormat(GeometryAssetRef geometry,IReadOnlyDictionary<AssetId,AssetFormat> formats)
     {
         if(geometry.SerializedReferences is not {} references)return geometry;
-        if(!formats.TryGetValue(references.TableAssetId,out var format))throw new InvalidDataException("Native reference table missing from manifest.");
+        if(!formats.TryGetValue(references.TableAssetId,out var format))throw new CadMessage("IO.NativeReferenceTableMissingManifest","Native reference table missing from manifest.").Corrupt();
         AssetFormatPolicy.RequireReferenceTable(format);return geometry with{SerializedReferences=references with{Format=format}};
     }
     internal static ReadOnlyMemory<byte> UpgradeGeometryReferences(ReadOnlyMemory<byte> bytes)
     {
         var table=Read<PackGeometryTable>(bytes);
-        if(table.Items.Any(g=>g.SerializedReferences is not null))throw new InvalidDataException("Native references cannot appear under legacy geometry schema.");
+        if(table.Items.Any(g=>g.SerializedReferences is not null))throw new CadMessage("IO.NativeReferencesCannotAppearUnder","Native references cannot appear under legacy geometry schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeGeometryPresentationBounds(ReadOnlyMemory<byte> bytes)
@@ -81,7 +81,7 @@ internal static partial class MessagePackSections
     }
     internal static ReadOnlyMemory<byte> UpgradeLocalFeatures(ReadOnlyMemory<byte> bytes)
     {
-        if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.Recipe.Kind=="local-box-edge"))throw new InvalidDataException("Local feature in legacy schema.");
+        if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.Recipe.Kind=="local-box-edge"))throw new CadMessage("IO.LocalFeatureLegacySchema","Local feature in legacy schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeLocalChamferTwoDistances(ReadOnlyMemory<byte> bytes)
@@ -90,7 +90,7 @@ internal static partial class MessagePackSections
         return Serialize(old with{Features=old.Features.Select(f=>
         {
             if(f.Recipe.Kind!="local-box-edge")return f;
-            if(f.Recipe.Numbers.Length!=6)throw new InvalidDataException("Invalid legacy local feature parameter count.");
+            if(f.Recipe.Numbers.Length!=6)throw new CadMessage("IO.InvalidLegacyLocalFeatureParameter","Invalid legacy local feature parameter count.").Corrupt();
             return f with{Recipe=f.Recipe with{Numbers=[..f.Recipe.Numbers,0]}};
         }).ToArray()});
     }
@@ -100,7 +100,7 @@ internal static partial class MessagePackSections
         return Serialize(old with{Features=old.Features.Select(f=>
         {
             if(f.Recipe.Kind!="local-box-edge")return f;
-            if(f.Recipe.Numbers.Length!=7)throw new InvalidDataException("Invalid v7 local feature parameter count.");
+            if(f.Recipe.Numbers.Length!=7)throw new CadMessage("IO.InvalidV7LocalFeatureParameter","Invalid v7 local feature parameter count.").Corrupt();
             return f with{Recipe=f.Recipe with{Numbers=[..f.Recipe.Numbers,0,0]}};
         }).ToArray()});
     }
@@ -110,7 +110,7 @@ internal static partial class MessagePackSections
         return Serialize(old with{Features=old.Features.Select(f=>
         {
             if(f.Recipe.Kind!="history-edge-fillet")return f;
-            if(f.Recipe.Numbers.Length!=2)throw new InvalidDataException("Invalid v8 bound fillet parameter count.");
+            if(f.Recipe.Numbers.Length!=2)throw new CadMessage("IO.InvalidV8BoundFilletParameter","Invalid v8 bound fillet parameter count.").Corrupt();
             return f with{Recipe=f.Recipe with{Numbers=[..f.Recipe.Numbers,0]}};
         }).ToArray()});
     }
@@ -127,7 +127,7 @@ internal static partial class MessagePackSections
         return roles;
         void Add(AssetId id,string role)
         {
-            if(roles.TryGetValue(id,out var existing)&&existing!=role)throw new InvalidDataException("Conflicting native asset roles.");
+            if(roles.TryGetValue(id,out var existing)&&existing!=role)throw new CadMessage("IO.ConflictingNativeAssetRoles","Conflicting native asset roles.").Corrupt();
             roles[id]=role;
         }
     }
@@ -140,7 +140,7 @@ internal static partial class MessagePackSections
         {
             geometry.Validate();
             if(table.TryGetValue(geometry.Revision,out var previous)&&previous!=geometry)
-                throw new InvalidDataException("Conflicting records for one geometry revision.");
+                throw new CadMessage("IO.ConflictingRecordsOneGeometryRevision","Conflicting records for one geometry revision.").Corrupt();
             table[geometry.Revision]=geometry;return geometry.Revision.Value;
         }
         var bodies=structure.Bodies.Select(b=>new PackBodyV3(b.Id.Value,b.PartId.Value,b.Name,Reference(b.Geometry),
@@ -179,24 +179,24 @@ internal static partial class MessagePackSections
             var geometry=G(item);
             if(geometry.SerializedReferences is {} references)
             {
-                if(!formats.TryGetValue(references.TableAssetId,out var referenceFormat))throw new InvalidDataException("Native reference table is missing from the manifest.");
+                if(!formats.TryGetValue(references.TableAssetId,out var referenceFormat))throw new CadMessage("IO.NativeReferenceTableMissingManifest2","Native reference table is missing from the manifest.").Corrupt();
                 AssetFormatPolicy.RequireReferenceTable(referenceFormat);
                 geometry=geometry with{SerializedReferences=references with{Format=referenceFormat}};
             }
-            if(!formats.TryGetValue(geometry.AssetId,out var format))throw new InvalidDataException("Geometry asset is missing from the manifest.");
+            if(!formats.TryGetValue(geometry.AssetId,out var format))throw new CadMessage("IO.GeometryAssetMissingManifest","Geometry asset is missing from the manifest.").Corrupt();
             XdeSourceRef? source=geometry.Source;
             if(source is not null)
             {
-                if(!formats.TryGetValue(source.ContextAssetId,out var sourceFormat))throw new InvalidDataException("Source XDE asset is missing from the manifest.");
+                if(!formats.TryGetValue(source.ContextAssetId,out var sourceFormat))throw new CadMessage("IO.SourceXDEAssetMissingManifest","Source XDE asset is missing from the manifest.").Corrupt();
                 AssetFormatPolicy.RequireXde(sourceFormat);source=source with{Format=sourceFormat};
             }
             AssetFormatPolicy.RequireBRep(format);geometry=geometry with{Format=format,Source=source};geometry.Validate();
-            if(!table.TryAdd(item.Revision,geometry))throw new InvalidDataException("Duplicate geometry revision.");
+            if(!table.TryAdd(item.Revision,geometry))throw new CadMessage("IO.DuplicateGeometryRevision","Duplicate geometry revision.").Corrupt();
         }
         var used=new HashSet<Guid>();
         GeometryAssetRef Resolve(Guid id)
         {
-            if(!table.TryGetValue(id,out var geometry))throw new InvalidDataException("Unresolved geometry revision.");
+            if(!table.TryGetValue(id,out var geometry))throw new CadMessage("IO.UnresolvedGeometryRevision","Unresolved geometry revision.").Corrupt();
             used.Add(id);return geometry;
         }
         var s=Read<PackStructureV3>(sections["structure"].Bytes);
@@ -206,7 +206,7 @@ internal static partial class MessagePackSections
         if(f.Features.Any(v=>v.SketchSource?.PolygonHoles?.Any(h=>h is null)==true||
             v.SketchSource?.MixedHoles?.Any(h=>h is null)==true||
             v.SketchSource?.IslandPolygons?.Any(h=>h is null)==true||v.SketchSource?.IslandMixed?.Any(h=>h is null)==true))
-            throw new InvalidDataException("Malformed polygon hole line references.");
+            throw new CadMessage("IO.MalformedPolygonHoleLineReferences","Malformed polygon hole line references.").Corrupt();
         var features=f.Features.Select(v=>
         {
             var r=v.Recipe;
@@ -258,85 +258,85 @@ internal static partial class MessagePackSections
                 IsStale=v.IsStale,IsSuppressed=v.IsSuppressed,
                 RepetitionPresentation=v.RepetitionPresentation is {} proof?new(proof.SourceFingerprint,proof.ResultFingerprint,proof.SourceTopologyCount,
                     proof.ResultTopologyCount,proof.StyledSourceSlots,proof.CopiedResultSlots,proof.SharedResultSlots,proof.CompleteHistory,
-                    (proof.Conflicts??throw new InvalidDataException("Missing presentation conflict indices.")).ToImmutableArray()):null};
+                    (proof.Conflicts??throw new CadMessage("IO.MissingPresentationConflictIndices","Missing presentation conflict indices.").Corrupt()).ToImmutableArray()):null};
         }).ToImmutableArray();
         if(sections.TryGetValue("datums",out var datums))
             foreach(var inline in PackedDatumGeometries(datums.Bytes))
-            {var referenced=Resolve(inline.Revision);if(G(G(referenced))!=G(inline))throw new InvalidDataException("Exact datum geometry differs from its geometry table record.");}
+            {var referenced=Resolve(inline.Revision);if(G(G(referenced))!=G(inline))throw new CadMessage("IO.ExactDatumGeometryDiffersGeometry","Exact datum geometry differs from its geometry table record.").Corrupt();}
         if(sections.TryGetValue("sketches",out var sketches))
             foreach(var inline in Read<PackSketches>(sketches.Bytes).Sketches.SelectMany(s=>(s.NativeProjections??[]).Select(p=>p.Source)))
-            {var referenced=Resolve(inline.Revision);if(G(G(referenced))!=G(inline))throw new InvalidDataException("Native sketch projection geometry differs from its geometry table record.");}
-        if(used.Count!=table.Count)throw new InvalidDataException("Unreferenced geometry table records.");
+            {var referenced=Resolve(inline.Revision);if(G(G(referenced))!=G(inline))throw new CadMessage("IO.NativeSketchProjectionGeometryDiffers","Native sketch projection geometry differs from its geometry table record.").Corrupt();}
+        if(used.Count!=table.Count)throw new CadMessage("IO.UnreferencedGeometryTableRecords","Unreferenced geometry table records.").Corrupt();
         return(new(s.Definitions.Select(D).ToImmutableArray(),bodies),new(features));
     }
 
     internal static ReadOnlyMemory<byte> UpgradeSketchFeatureReferences(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.SketchSource is not null))
-            throw new InvalidDataException("Unexpected sketch association in legacy features.");
+            throw new CadMessage("IO.UnexpectedSketchAssociationLegacyFeatures","Unexpected sketch association in legacy features.").Corrupt();
         return bytes; // V4 adds optional Key(9); absence explicitly means a frozen recipe.
     }
     internal static ReadOnlyMemory<byte> UpgradeFeatureSuppression(ReadOnlyMemory<byte> bytes)
     {
         var features=Read<PackFeaturesV3>(bytes);
         if(features.Features is null||features.Features.Any(f=>f.IsSuppressed))
-            throw new InvalidDataException("Feature suppression in legacy schema.");
+            throw new CadMessage("IO.FeatureSuppressionLegacySchema","Feature suppression in legacy schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeAnalyticalRevolve(ReadOnlyMemory<byte> bytes)
     {
         var features=Read<PackFeaturesV3>(bytes);
         if(features.Features is null||features.Features.Any(f=>f.Recipe.Kind is "revolve-circle" or "revolve-arc" or "revolve-mixed"))
-            throw new InvalidDataException("Analytical revolve recipe in legacy features schema.");
+            throw new CadMessage("IO.AnalyticalRevolveRecipeLegacyFeatures","Analytical revolve recipe in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeRepetition(ReadOnlyMemory<byte> bytes)
     {
         var features=Read<PackFeaturesV3>(bytes);
         if(features.Features is null||features.Features.Any(f=>f.Recipe.Kind=="repetition"||f.Recipe.Repetition is not null))
-            throw new InvalidDataException("Repetition recipe in legacy features schema.");
+            throw new CadMessage("IO.RepetitionRecipeLegacyFeaturesSchema","Repetition recipe in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeHoles(ReadOnlyMemory<byte> bytes)
     {
         var features=Read<PackFeaturesV3>(bytes);
         if(features.Features is null||features.Features.Any(f=>f.Recipe.Kind=="hole"||f.Recipe.Hole is not null))
-            throw new InvalidDataException("Hole recipe in legacy features schema.");
+            throw new CadMessage("IO.HoleRecipeLegacyFeaturesSchema","Hole recipe in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeCircularSketchProfiles(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.Kind=="extrude-circle"||f.SketchSource?.Circle is not null))
-            throw new InvalidDataException("Circular sketch profile in legacy features schema.");
+            throw new CadMessage("IO.CircularSketchProfileLegacyFeatures","Circular sketch profile in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeCircularHoles(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.Holes is not null||f.SketchSource?.Holes is not null))
-            throw new InvalidDataException("Circular holes in legacy features schema.");
+            throw new CadMessage("IO.CircularHolesLegacyFeaturesSchema","Circular holes in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradePolygonHoles(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.PolygonHoles is not null||f.SketchSource?.PolygonHoles is not null))
-            throw new InvalidDataException("Polygon holes in legacy features schema.");
+            throw new CadMessage("IO.PolygonHolesLegacyFeaturesSchema","Polygon holes in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeArcSegmentFeatures(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.Kind=="extrude-arc"||f.SketchSource?.Arc is not null))
-            throw new InvalidDataException("Arc segment in legacy features schema.");
+            throw new CadMessage("IO.ArcSegmentLegacyFeaturesSchema","Arc segment in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeMixedCurveFeatures(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.Kind=="extrude-mixed"||f.Recipe.MixedCurves is not null||f.SketchSource?.MixedBoundary is not null))
-            throw new InvalidDataException("Mixed boundary in legacy features schema.");
+            throw new CadMessage("IO.MixedBoundaryLegacyFeaturesSchema","Mixed boundary in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeExpandedMixedFeatures(ReadOnlyMemory<byte> bytes)
@@ -344,7 +344,7 @@ internal static partial class MessagePackSections
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.MixedHoles is not null||f.SketchSource?.MixedHoles is not null||
             f.Recipe.MixedCurves?.Count(c=>c.Middle is not null)>1))
-            throw new InvalidDataException("Expanded mixed profile in legacy features schema.");
+            throw new CadMessage("IO.ExpandedMixedProfileLegacyFeatures","Expanded mixed profile in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeIslandFeatures(ReadOnlyMemory<byte> bytes)
@@ -352,21 +352,21 @@ internal static partial class MessagePackSections
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.Islands is not null||f.SketchSource?.IslandCircles is not null||
             f.SketchSource?.IslandPolygons is not null||f.SketchSource?.IslandMixed is not null))
-            throw new InvalidDataException("Islands in legacy features schema.");
+            throw new CadMessage("IO.IslandsLegacyFeaturesSchema","Islands in legacy features schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeBezierFeatures(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.Kind=="extrude-bezier"||f.SketchSource?.Bezier is not null))
-            throw new InvalidDataException("Bezier feature in legacy schema.");
+            throw new CadMessage("IO.BezierFeatureLegacySchema","Bezier feature in legacy schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSplineFeatures(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackFeaturesV3>(bytes);
         if(old.Features.Any(f=>f.Recipe.Kind=="extrude-spline"||f.Recipe.SplineControls is not null||f.SketchSource?.Spline is not null))
-            throw new InvalidDataException("Spline feature in legacy schema.");
+            throw new CadMessage("IO.SplineFeatureLegacySchema","Spline feature in legacy schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSplineHoleFeatures(ReadOnlyMemory<byte> bytes)
@@ -381,7 +381,7 @@ internal static partial class MessagePackSections
             f.Recipe.MixedCurves?.Any(NewCurve)==true||
             f.Recipe.MixedHoles?.Any(h=>h.Any(NewCurve))==true||
             f.Recipe.Islands?.Any(NewIsland)==true))
-            throw new InvalidDataException("Spline hole in legacy features schema.");
+            throw new CadMessage("IO.SplineHoleLegacyFeaturesSchema","Spline hole in legacy features schema.").Corrupt();
         return Serialize(old);
     }
     private static PackSketchRegionReference PackRegion(SketchRegionReference r)=>new(r.CircleId?.Value,
@@ -392,7 +392,7 @@ internal static partial class MessagePackSections
     private static SketchRegionReference UnpackRegion(PackSketchRegionReference? r,int depth)
     {
         if(r is null||depth>12||r.Polygon is {Length:>256}||r.Mixed is {Length:>256}||
-           r.Children is {Length:>64})throw new InvalidDataException("Malformed nested sketch region.");
+           r.Children is {Length:>64})throw new CadMessage("IO.MalformedNestedSketchRegion","Malformed nested sketch region.").Corrupt();
         return new(r.Circle is {} c?new SketchEntityId(c):null,
             r.Polygon is null?[]:r.Polygon.Select(id=>new SketchEntityId(id)).ToImmutableArray(),
             r.Mixed is null?[]:r.Mixed.Select(id=>new SketchEntityId(id)).ToImmutableArray(),

@@ -32,12 +32,12 @@ internal static partial class MessagePackSections
     private static PackReviewInstance[] ReviewKeys(IEnumerable<ReviewInstance> keys)=>keys.Select(k=>new PackReviewInstance(k.Path.Slots.Select(s=>s.Value).ToArray(),k.BodyId.Value)).ToArray();
     private static ImmutableArray<ReviewInstance> ReviewKeys(PackReviewInstance[] keys,DocumentId doc)
     {
-        if(keys is null||keys.Length>100000)throw new InvalidDataException("Malformed review visibility.");
+        if(keys is null||keys.Length>100000)throw new CadMessage("IO.MalformedReviewVisibility","Malformed review visibility.").Corrupt();
         return [..keys.Select(k=>k.Path is {Length:>0 and <=128}?new ReviewInstance(new(doc,k.Path.Select(p=>new ComponentSlotId(p))),new(k.Body)):
-            throw new InvalidDataException("Malformed review visibility path."))];
+            throw new CadMessage("IO.MalformedReviewVisibilityPath","Malformed review visibility path.").Corrupt())];
     }
     private static double[] ReviewPoint(Vector3d p)=>[p.X,p.Y,p.Z];
-    private static Vector3d ReviewPoint(double[] p)=>p is {Length:3}?new(p[0],p[1],p[2]):throw new InvalidDataException("Malformed review point.");
+    private static Vector3d ReviewPoint(double[] p)=>p is {Length:3}?new(p[0],p[1],p[2]):throw new CadMessage("IO.MalformedReviewPoint","Malformed review point.").Corrupt();
     public static byte[] EncodeEngineeringReview(DocumentSnapshot doc)=>Serialize(new PackEngineeringReview(
         doc.AssociatedSections.Values.OrderBy(s=>s.FeatureId.Value).Select(s=>new PackAssociatedSection(s.FeatureId.Value,
             ReviewPoint(s.Normal),s.OffsetMm,(int)s.Output,s.Sources.Select(x=>new PackSectionSource(x.Path.Slots.Select(p=>p.Value).ToArray(),
@@ -50,15 +50,15 @@ internal static partial class MessagePackSections
     {
         var packed=Read<PackEngineeringReview>(bytes);
         if(packed.Sections is null||packed.Dimensions is null||packed.Sections.Length>1024||packed.Dimensions.Length>10000||packed.Bookmarks is null||packed.Bookmarks.Length>128)
-            throw new InvalidDataException("Malformed engineering review table.");
+            throw new CadMessage("IO.MalformedEngineeringReviewTable","Malformed engineering review table.").Corrupt();
         return doc with{
             ReviewBookmarks=packed.Bookmarks.Select(b=>new ReviewBookmark(b.Id,b.Name,ReviewCam(b.Primary),b.Secondary is {} c?ReviewCam(c):null,
                 b.Split,b.Section,b.Axis,b.Offset,b.Reverse,b.Thickness,ReviewKeys(b.Hidden,doc.Id),b.Isolated is {} keys?ReviewKeys(keys,doc.Id):null)).ToImmutableDictionary(b=>b.Id),
             AssociatedSections=packed.Sections.Select(s=>{
-                if(s.Sources is null||s.Sources.Length is <1 or >256)throw new InvalidDataException("Malformed section sources.");
+                if(s.Sources is null||s.Sources.Length is <1 or >256)throw new CadMessage("IO.MalformedSectionSources","Malformed section sources.").Corrupt();
                 return new AssociatedSection(new(s.Feature),ReviewPoint(s.Normal),s.Offset,(SectionOutput)s.Output,
                     [..s.Sources.Select(x=>{
-                        if(x.Path is null||x.Path.Length is <1 or >128)throw new InvalidDataException("Malformed section occurrence path.");
+                        if(x.Path is null||x.Path.Length is <1 or >128)throw new CadMessage("IO.MalformedSectionOccurrencePath","Malformed section occurrence path.").Corrupt();
                         return new SectionSource(new(doc.Id,x.Path.Select(p=>new ComponentSlotId(p))),new(x.Body),
                             x.Feature is {} f?new FeatureId(f):null,new(x.Revision),new(x.Asset),T(x.Transform));})],s.StaleReason);
             }).ToImmutableDictionary(s=>s.FeatureId),

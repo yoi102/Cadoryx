@@ -39,8 +39,8 @@ internal static partial class MessagePackSections
     private static T Read<T>(ReadOnlyMemory<byte> bytes) where T:class
     {
         var reader=new MessagePackReader(bytes);
-        var result=MessagePackSerializer.Deserialize<T>(ref reader,Options)??throw new InvalidDataException("Null MessagePack section.");
-        if(!reader.End)throw new InvalidDataException("Trailing MessagePack section data.");
+        var result=MessagePackSerializer.Deserialize<T>(ref reader,Options)??throw new CadMessage("IO.NullMessagePackSection","Null MessagePack section.").Corrupt();
+        if(!reader.End)throw new CadMessage("IO.TrailingMessagePackSectionData","Trailing MessagePack section data.").Corrupt();
         return result;
     }
     private static PackDocument Doc(DocumentSection d)=>new(d.Id.Value,d.StateId.Value,d.Name,d.RootAssemblyId.Value,
@@ -56,7 +56,7 @@ internal static partial class MessagePackSections
     {
         if(d.WorkPlaneKind==(int)DocumentWorkPlaneKind.Custom&&d.CustomWorkPlane is null ||
            d.WorkPlaneKind!=(int)DocumentWorkPlaneKind.Custom&&d.CustomWorkPlane is not null)
-            throw new InvalidDataException("Custom work plane payload does not match its kind.");
+            throw new CadMessage("IO.CustomWorkPlanePayloadNot","Custom work plane payload does not match its kind.").Corrupt();
         var custom=d.CustomWorkPlane is {} transform?T(transform):RigidTransform3d.Identity;
         return new(new(d.Id),new(d.StateId),d.Name,new(d.Root),
         new DocumentSettings((LengthUnit)d.Unit,d.Decimals,d.LinearTolerance,d.AngularTolerance)
@@ -87,7 +87,7 @@ internal static partial class MessagePackSections
     private static AssemblyDatumReference D(PackAssemblyDatum d,DocumentId document)
     {
         if(d.Slots is null||d.Slots.Length>128||d.Point is not {Length:3}||d.Axis is not {Length:3})
-            throw new InvalidDataException("Malformed assembly datum.");
+            throw new CadMessage("IO.MalformedAssemblyDatum","Malformed assembly datum.").Corrupt();
         return new(new(document,d.Slots.Select(s=>new ComponentSlotId(s))),new(d.Definition),new(d.Body),
             d.Feature is {} f?new FeatureId(f):null,new(d.Revision),new(d.Asset),d.Fingerprint,d.Index,
             (AssemblyDatumGeometry)d.Geometry,new(d.Point[0],d.Point[1],d.Point[2]),
@@ -98,7 +98,7 @@ internal static partial class MessagePackSections
         if(c.PrimarySlots is null||c.PrimaryPoint is not {Length:3}||c.SecondaryPoint is not {Length:3}||
            c.PrimarySlots.Length>128||c.SecondarySlots?.Length>128||
            c.PrimaryAxis is not null and not {Length:3}||c.SecondaryAxis is not null and not {Length:3})
-            throw new InvalidDataException("Malformed assembly constraint path or point.");
+            throw new CadMessage("IO.MalformedAssemblyConstraintPathPoint","Malformed assembly constraint path or point.").Corrupt();
         return new(new(c.Id),c.Name,
         (AssemblyConstraintKind)c.Kind,new(document,c.PrimarySlots.Select(id=>new ComponentSlotId(id))),new(c.PrimaryDefinition),
         c.SecondarySlots is {} slots?new OccurrencePath(document,slots.Select(id=>new ComponentSlotId(id))):null,
@@ -122,14 +122,14 @@ internal static partial class MessagePackSections
     {
         var old=Read<PackDocument>(bytes);
         if((old.AssemblyConstraints??[]).Any(c=>c.PrimaryDatum is not null||c.SecondaryDatum is not null))
-            throw new InvalidDataException("Analytic datums cannot be declared by a legacy document section.");
+            throw new CadMessage("IO.AnalyticDatumsCannotDeclaredLegacy","Analytic datums cannot be declared by a legacy document section.").Corrupt();
         return Serialize(old);
     }
     public static byte[] UpgradeCustomDocumentWorkPlane(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackDocument>(bytes);
         if(old.CustomWorkPlane is not null||old.WorkPlaneKind==(int)DocumentWorkPlaneKind.Custom)
-            throw new InvalidDataException("Custom work plane in legacy document schema.");
+            throw new CadMessage("IO.CustomWorkPlaneLegacyDocument","Custom work plane in legacy document schema.").Corrupt();
         return Serialize(old with { CustomWorkPlane=null });
     }
     public static byte[] UpgradeDocumentAssemblyAxes(ReadOnlyMemory<byte> bytes)
@@ -174,16 +174,16 @@ internal static partial class MessagePackSections
     {
         AssemblyDefinition a=>new(a.Id.Value,a.Name,true,[],[],a.Children.Select(S).ToArray()),
         PartDefinition p=>new(p.Id.Value,p.Name,false,p.Bodies.Select(x=>x.Value).ToArray(),p.Features.Select(x=>x.Value).ToArray(),[]),
-        _=>throw new InvalidDataException("Unknown definition.")
+        _=>throw new CadMessage("IO.UnknownDefinition","Unknown definition.").Corrupt()
     };
     private static CadDefinition D(PackDefinition d)
     {
         if(d.Assembly)
         {
-            if(d.Bodies.Length>0||d.Features.Length>0)throw new InvalidDataException("Assembly cannot own part data.");
+            if(d.Bodies.Length>0||d.Features.Length>0)throw new CadMessage("IO.AssemblyCannotOwnPartData","Assembly cannot own part data.").Corrupt();
             return new AssemblyDefinition(new(d.Id),d.Name,d.Children.Select(S).ToImmutableArray());
         }
-        if(d.Children.Length>0)throw new InvalidDataException("Part cannot own assembly slots.");
+        if(d.Children.Length>0)throw new CadMessage("IO.PartCannotOwnAssemblySlots","Part cannot own assembly slots.").Corrupt();
         return new PartDefinition(new(d.Id),d.Name,d.Bodies.Select(x=>new BodyId(x)).ToImmutableArray(),d.Features.Select(x=>new FeatureId(x)).ToImmutableArray());
     }
     private static PackSlot S(ComponentSlot s)=>new(s.Id.Value,s.DefinitionId.Value,s.Name,T(s.LocalTransform),s.IsVisible,s.AppearanceOverride is {} a?A(a):null);
@@ -204,7 +204,7 @@ internal static partial class MessagePackSections
         if(value is null)return null;
         if((value.Min is null)!=(value.Max is null)||
             (value.Min is not null&&(value.Min.Length!=3||value.Max!.Length!=3)))
-            throw new InvalidDataException("Malformed finite presentation bounds.");
+            throw new CadMessage("IO.MalformedFinitePresentationBounds","Malformed finite presentation bounds.").Corrupt();
         Bounds3d? finite=null;
         if(value.Min is {} min)
         {
@@ -216,7 +216,7 @@ internal static partial class MessagePackSections
     }
     private static GeometryAssetRef G(PackGeometry g)
     {
-        if(g.Min.Length!=3||g.Max.Length!=3||(g.ContextHash is null)!=(g.Entry is null))throw new InvalidDataException("Malformed geometry record.");
+        if(g.Min.Length!=3||g.Max.Length!=3||(g.ContextHash is null)!=(g.Entry is null))throw new CadMessage("IO.MalformedGeometryRecord","Malformed geometry record.").Corrupt();
         return new(new(g.Hash),new(g.Revision),(BodyKind)g.Kind,new(new(g.Min[0],g.Min[1],g.Min[2]),new(g.Max[0],g.Max[1],g.Max[2])),g.Volume,
             g.ContextHash is {} hash?new XdeSourceRef(new(hash),g.Entry!):null,
             SerializedReferences:g.SerializedReferences is {} references?new(new(references.TableHash),references.SchemaVersion):null,
@@ -231,7 +231,7 @@ internal static partial class MessagePackSections
         f.OutputMetadata is {} m?new(m.Name,new(m.Layer),A(m.Appearance),m.Visible,m.Material is {} material?new MaterialId(material):null):null);
     private static SideDraftRecipe ReadSideDraft(PackRecipe r)
     {
-        if(r.Numbers.Length!=1&&(r.Numbers.Length<4||r.Numbers.Length%2!=0||r.Numbers[1] is not (0 or 1)))throw new InvalidDataException("Malformed draft steps.");
+        if(r.Numbers.Length!=1&&(r.Numbers.Length<4||r.Numbers.Length%2!=0||r.Numbers[1] is not (0 or 1)))throw new CadMessage("IO.MalformedDraftSteps","Malformed draft steps.").Corrupt();
         return new(G(r.Sources[0]),T(r.Placement!),r.Numbers[0])
         {
             Continuous=r.Numbers.Length>1&&r.Numbers[1]==1,
@@ -299,9 +299,9 @@ internal static partial class MessagePackSections
     };
     private static GeometryRecipe R(PackRecipe r)
     {
-        if((r.Kind is "planar-push-pull" or "defeature" or "face-offset")!=(r.FaceEdit is not null))throw new InvalidDataException("Invalid face-edit payload/kind.");
+        if((r.Kind is "planar-push-pull" or "defeature" or "face-offset")!=(r.FaceEdit is not null))throw new CadMessage("IO.InvalidFaceEditPayloadKind","Invalid face-edit payload/kind.").Corrupt();
         if(r.FaceEdit is not null)return ReadFaceEditRecipe(r);
-        if((r.Kind=="contour-local")!=(r.ContourLocal is not null))throw new InvalidDataException("Invalid contour payload/kind.");
+        if((r.Kind=="contour-local")!=(r.ContourLocal is not null))throw new CadMessage("IO.InvalidContourPayloadKind","Invalid contour payload/kind.").Corrupt();
         if(r.ContourLocal is not null)return ReadContourRecipe(r);
         if(r.Kind=="solid-offset")return ReadSolidOffsetRecipe(r);
         if(r.Kind=="surface-edit")return ReadSurfaceEditRecipe(r);
@@ -311,27 +311,27 @@ internal static partial class MessagePackSections
         if(r.Kind=="pipe")return ReadPipe(r);
         if(r.Kind=="sheet-metal")return ReadSheetMetalRecipe(r);
         if(IsPathFeature(r.Kind))return ReadPathFeature(r);
-        if(r.PathSource is not null)throw new InvalidDataException("Unexpected sketch path selection on this recipe kind.");
+        if(r.PathSource is not null)throw new CadMessage("IO.UnexpectedSketchPathSelectionRecipe","Unexpected sketch path selection on this recipe kind.").Corrupt();
         if(r.SplineKnots is not null&&r.Kind is not ("extrude-spline" or "revolve-spline"))
-            throw new InvalidDataException("Unexpected author spline knots on this recipe kind.");
+            throw new CadMessage("IO.UnexpectedAuthorSplineKnotsRecipe","Unexpected author spline knots on this recipe kind.").Corrupt();
         if(r.SplineHoleKnots is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline" or
             "revolve" or "revolve-circle" or "revolve-mixed" or "revolve-spline"))
-            throw new InvalidDataException("Unexpected author spline hole knots on this recipe kind.");
+            throw new CadMessage("IO.UnexpectedAuthorSplineHoleKnots","Unexpected author spline hole knots on this recipe kind.").Corrupt();
         if(r.SplineKnots is not null&&r.SplineControls is null)
-            throw new InvalidDataException("Spline knots without controls.");
+            throw new CadMessage("IO.SplineKnotsWithoutControls","Spline knots without controls.").Corrupt();
         CheckHoleKnots(r.SplineHoles,r.SplineHoleKnots);
         if((r.Kind=="revolve"||r.Kind.StartsWith("revolve-",StringComparison.Ordinal))&&
             (r.Operation!=0||r.Extrusion is not null||r.Guided is not null||r.FaceFeature is not null))
-            throw new InvalidDataException("Revolution cannot contain another modeling operation's payload.");
-        if((r.Kind=="extrusion-pattern")!=(r.ExtrusionPattern is not null))throw new InvalidDataException("Invalid extrusion replay payload/kind.");
+            throw new CadMessage("IO.RevolutionCannotContainAnotherModeling","Revolution cannot contain another modeling operation's payload.").Corrupt();
+        if((r.Kind=="extrusion-pattern")!=(r.ExtrusionPattern is not null))throw new CadMessage("IO.InvalidExtrusionReplayPayloadKind","Invalid extrusion replay payload/kind.").Corrupt();
         if(r.ExtrusionPattern is not null)return ReadExtrusionPatternRecipe(r);
-        if((r.Kind=="hole-pattern")!=(r.HolePattern is not null))throw new InvalidDataException("Invalid hole replay payload/kind.");
+        if((r.Kind=="hole-pattern")!=(r.HolePattern is not null))throw new CadMessage("IO.InvalidHoleReplayPayloadKind","Invalid hole replay payload/kind.").Corrupt();
         if(r.HolePattern is not null)return ReadHolePatternRecipe(r);
         if(r.RevolveAxis is {} axis)
         {
             if(r.Kind is not ("revolve" or "revolve-circle" or "revolve-arc" or "revolve-mixed" or "revolve-bezier" or "revolve-spline"))
-                throw new InvalidDataException("Unexpected revolution axis payload.");
-            if(axis.Point is not {Length:3}||axis.Direction is not {Length:3})throw new InvalidDataException("Malformed revolution axis.");
+                throw new CadMessage("IO.UnexpectedRevolutionAxisPayload","Unexpected revolution axis payload.").Corrupt();
+            if(axis.Point is not {Length:3}||axis.Direction is not {Length:3})throw new CadMessage("IO.MalformedRevolutionAxis","Malformed revolution axis.").Corrupt();
             var reference=new RevolveAxisReference(new(axis.Point[0],axis.Point[1],axis.Point[2]),
                 new(axis.Direction[0],axis.Direction[1],axis.Direction[2]),axis.Datum,axis.DatumRevision);
             reference.Validate();
@@ -340,13 +340,13 @@ internal static partial class MessagePackSections
             var revolution=new RevolveRecipe(profile.Profile,profile.Distance,profile.Placement){Axis=reference};
             revolution.Validate();return revolution;
         }
-        if((r.Kind is "shell" or "draft")!=(r.FaceFeature is not null))throw new InvalidDataException("Invalid shell/draft payload/kind.");
+        if((r.Kind is "shell" or "draft")!=(r.FaceFeature is not null))throw new CadMessage("IO.InvalidShellDraftPayloadKind","Invalid shell/draft payload/kind.").Corrupt();
         if(r.FaceFeature is not null)return ReadFaceFeatureRecipe(r);
-        if((r.Kind is "sweep" or "loft")!=(r.Guided is not null))throw new InvalidDataException("Invalid guided authoring payload/kind.");
+        if((r.Kind is "sweep" or "loft")!=(r.Guided is not null))throw new CadMessage("IO.InvalidGuidedAuthoringPayloadKind","Invalid guided authoring payload/kind.").Corrupt();
         if(r.Guided is not null)return ReadGuided(r);
         if(r.Extrusion is not null)return ReadAdvancedExtrusion(r);
-        if((r.Kind=="repetition")!=(r.Repetition is not null))throw new InvalidDataException("Invalid repetition payload/kind.");
-        if((r.Kind=="hole")!=(r.Hole is not null))throw new InvalidDataException("Invalid hole payload/kind.");
+        if((r.Kind=="repetition")!=(r.Repetition is not null))throw new CadMessage("IO.InvalidRepetitionPayloadKind","Invalid repetition payload/kind.").Corrupt();
+        if((r.Kind=="hole")!=(r.Hole is not null))throw new CadMessage("IO.InvalidHolePayloadKind","Invalid hole payload/kind.").Corrupt();
         if(r.Kind is "revolve" or "revolve-circle" or "revolve-arc" or "revolve-mixed" or "revolve-bezier" or "revolve-spline")
         {
             var extrusion=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..]});
@@ -354,27 +354,27 @@ internal static partial class MessagePackSections
             revolution.Validate();return revolution;
         }
         int numbers=r.Kind switch{"scale"=>4,"split"=>1,"side-draft"=>1,"thin-wall"=>1,"thicken"=>1,"local-box-edge"=>9,"history-edge-fillet"=>3,"history-edge-chamfer"=>4,"extrude-circle"=>4,"extrude-arc" or "extrude-bezier"=>7,"cylinder"=>2,"box"=>3,"sphere"=>1,"cone"=>3,"torus"=>2,"wedge"=>4,"extrude" or "extrude-mixed" or "extrude-spline" or "revolve"=>1,_=>0};
-        if(r.Numbers.Length!=numbers&&r.Kind!="side-draft")throw new InvalidDataException("Invalid recipe parameter count.");
+        if(r.Numbers.Length!=numbers&&r.Kind!="side-draft")throw new CadMessage("IO.InvalidRecipeParameterCount","Invalid recipe parameter count.").Corrupt();
         bool placed=r.Kind is "split" or "side-draft" or "thin-wall" or "local-box-edge" or "box" or "cylinder" or "sphere" or "cone" or "torus" or "wedge" or "transform" or "repetition" or "hole" or "extrude" or "extrude-circle" or "extrude-arc" or "extrude-bezier" or "extrude-spline" or "extrude-mixed" or "revolve";
-        if(placed!=(r.Placement is not null))throw new InvalidDataException("Invalid recipe placement.");
-        if(r.Kind is "scale" or "split" or "side-draft" or "thin-wall" or "thicken" or "local-box-edge" or "history-edge-fillet" or "history-edge-chamfer" or "import" or "transform" or "repetition" or "hole"){if(r.Sources.Length!=1)throw new InvalidDataException("Expected one source.");}
-        else if(r.Kind!="boolean"&&r.Sources.Length!=0)throw new InvalidDataException("Unexpected recipe source.");
-        if(r.Kind is not ("extrude" or "revolve")&&r.Profile.Length!=0)throw new InvalidDataException("Unexpected recipe profile.");
-        if(r.Holes is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new InvalidDataException("Unexpected circular holes.");
-        if(r.PolygonHoles is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new InvalidDataException("Unexpected polygon holes.");
-        if(r.MixedCurves is not null&&r.Kind!="extrude-mixed")throw new InvalidDataException("Unexpected mixed boundary curves.");
-        if(r.MixedHoles is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new InvalidDataException("Unexpected mixed holes.");
-        if(r.Islands is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new InvalidDataException("Unexpected islands.");
-        if(r.SplineControls is not null&&r.Kind!="extrude-spline")throw new InvalidDataException("Unexpected spline controls.");
-        if(r.SplineHoles is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new InvalidDataException("Unexpected spline holes.");
+        if(placed!=(r.Placement is not null))throw new CadMessage("IO.InvalidRecipePlacement","Invalid recipe placement.").Corrupt();
+        if(r.Kind is "scale" or "split" or "side-draft" or "thin-wall" or "thicken" or "local-box-edge" or "history-edge-fillet" or "history-edge-chamfer" or "import" or "transform" or "repetition" or "hole"){if(r.Sources.Length!=1)throw new CadMessage("IO.ExpectedOneSource","Expected one source.").Corrupt();}
+        else if(r.Kind!="boolean"&&r.Sources.Length!=0)throw new CadMessage("IO.UnexpectedRecipeSource","Unexpected recipe source.").Corrupt();
+        if(r.Kind is not ("extrude" or "revolve")&&r.Profile.Length!=0)throw new CadMessage("IO.UnexpectedRecipeProfile","Unexpected recipe profile.").Corrupt();
+        if(r.Holes is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new CadMessage("IO.UnexpectedCircularHoles","Unexpected circular holes.").Corrupt();
+        if(r.PolygonHoles is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new CadMessage("IO.UnexpectedPolygonHoles","Unexpected polygon holes.").Corrupt();
+        if(r.MixedCurves is not null&&r.Kind!="extrude-mixed")throw new CadMessage("IO.UnexpectedMixedBoundaryCurves","Unexpected mixed boundary curves.").Corrupt();
+        if(r.MixedHoles is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new CadMessage("IO.UnexpectedMixedHoles","Unexpected mixed holes.").Corrupt();
+        if(r.Islands is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new CadMessage("IO.UnexpectedIslands","Unexpected islands.").Corrupt();
+        if(r.SplineControls is not null&&r.Kind!="extrude-spline")throw new CadMessage("IO.UnexpectedSplineControls","Unexpected spline controls.").Corrupt();
+        if(r.SplineHoles is not null&&r.Kind is not ("extrude" or "extrude-circle" or "extrude-mixed" or "extrude-spline"))throw new CadMessage("IO.UnexpectedSplineHoles","Unexpected spline holes.").Corrupt();
         ImmutableArray<CircularSketchRegion> Holes()=>r.Holes is null?[]:r.Holes.Length<=64?
-            r.Holes.Select(h=>new CircularSketchRegion(new(h.X,h.Y),h.Radius)).ToImmutableArray():throw new InvalidDataException("Too many circular holes.");
+            r.Holes.Select(h=>new CircularSketchRegion(new(h.X,h.Y),h.Radius)).ToImmutableArray():throw new CadMessage("IO.TooManyCircularHoles","Too many circular holes.").Corrupt();
         ImmutableArray<ImmutableArray<Point2d>> PolygonHoles()=>r.PolygonHoles is null?[]:r.PolygonHoles.Length<=64?
             r.PolygonHoles.Select(h=>h is {Vertices:{Length:>=3 and <=10000}}?
-                h.Vertices.Select(p=>p is {Length:2}?new Point2d(p[0],p[1]):throw new InvalidDataException("Malformed polygon hole point.")).ToImmutableArray():
-                throw new InvalidDataException("Malformed polygon hole.")).ToImmutableArray():
-            throw new InvalidDataException("Too many polygon holes.");
-        SketchProfile Profile()=>new(r.Profile.Select(p=>p.Length==2?new Point2d(p[0],p[1]):throw new InvalidDataException("Malformed profile point.")).ToImmutableArray(),null,Holes(),PolygonHoles())
+                h.Vertices.Select(p=>p is {Length:2}?new Point2d(p[0],p[1]):throw new CadMessage("IO.MalformedPolygonHolePoint","Malformed polygon hole point.").Corrupt()).ToImmutableArray():
+                throw new CadMessage("IO.MalformedPolygonHole","Malformed polygon hole.").Corrupt()).ToImmutableArray():
+            throw new CadMessage("IO.TooManyPolygonHoles","Too many polygon holes.").Corrupt();
+        SketchProfile Profile()=>new(r.Profile.Select(p=>p.Length==2?new Point2d(p[0],p[1]):throw new CadMessage("IO.MalformedProfilePoint","Malformed profile point.").Corrupt()).ToImmutableArray(),null,Holes(),PolygonHoles())
             {MixedHoles=ReadMixedHoles(r.MixedHoles),SplineHoles=ReadSplineHoles(r.SplineHoles,r.SplineHoleKnots),Islands=ReadIslands(r.Islands)};
         return r.Kind switch
         {
@@ -389,8 +389,8 @@ internal static partial class MessagePackSections
             "wedge"=>new WedgeRecipe(r.Numbers[0],r.Numbers[1],r.Numbers[2],r.Numbers[3],T(r.Placement!)),
             "import"=>new ImportedRecipe(G(r.Sources[0])),
             "transform"=>new TransformRecipe(G(r.Sources[0]),T(r.Placement!)),
-            "scale"=>r.Numbers.Length==4?new ScaleRecipe(G(r.Sources[0]),r.Numbers[0],new(r.Numbers[1],r.Numbers[2],r.Numbers[3])):throw new InvalidDataException("Invalid scale feature."),
-            "split"=>r.Numbers.Length==1&&r.Numbers[0] is 0 or 1?new SplitRecipe(G(r.Sources[0]),T(r.Placement!),r.Numbers[0]==1):throw new InvalidDataException("Invalid split feature."),
+            "scale"=>r.Numbers.Length==4?new ScaleRecipe(G(r.Sources[0]),r.Numbers[0],new(r.Numbers[1],r.Numbers[2],r.Numbers[3])):throw new CadMessage("IO.InvalidScaleFeature","Invalid scale feature.").Corrupt(),
+            "split"=>r.Numbers.Length==1&&r.Numbers[0] is 0 or 1?new SplitRecipe(G(r.Sources[0]),T(r.Placement!),r.Numbers[0]==1):throw new CadMessage("IO.InvalidSplitFeature","Invalid split feature.").Corrupt(),
             "side-draft"=>ReadSideDraft(r),
             "thin-wall"=>new ThinWallRecipe(G(r.Sources[0]),T(r.Placement!),r.Numbers[0]),
             "thicken"=>new ThickenRecipe(G(r.Sources[0]),r.Numbers[0]),
@@ -404,23 +404,23 @@ internal static partial class MessagePackSections
             "extrude-spline"=>SplineExtrude(r),
             "extrude-mixed"=>MixedExtrude(r),
             "revolve"=>new RevolveRecipe(Profile(),r.Numbers[0],T(r.Placement!)),
-            _=>throw new NotSupportedException("Unsupported feature recipe: "+r.Kind)
+            _=>throw new CadMessage("IO.UnsupportedFeatureRecipe","Unsupported feature recipe: "+r.Kind,r.Kind).Unsupported()
         };
     }
     private static RepetitionRecipe ReadRepetition(PackRecipe r)
     {
         var p=r.Repetition!;
-        if(p.CopyIds is null||p.CopyIds.Length>256||r.Operation!=0)throw new InvalidDataException("Invalid repetition identity payload.");
+        if(p.CopyIds is null||p.CopyIds.Length>256||r.Operation!=0)throw new CadMessage("IO.InvalidRepetitionIdentityPayload","Invalid repetition identity payload.").Corrupt();
         var result=new RepetitionRecipe(G(r.Sources[0]),(RepetitionKind)p.Kind,T(r.Placement!),p.Count,p.Step,
             p.CopyIds.ToImmutableArray(),(RepetitionOutput)p.Output,p.IncludeSource,p.FullCircle,p.Datum,p.DatumRevision,
-            (RepetitionStylePolicy)(p.StylePolicy??throw new InvalidDataException("Missing current repetition presentation policy.")));
+            (RepetitionStylePolicy)(p.StylePolicy??throw new CadMessage("IO.MissingCurrentRepetitionPresentationPolicy","Missing current repetition presentation policy.").Corrupt()));
         result.Validate();return result;
     }
     private static HoleRecipe ReadHole(PackRecipe r)
     {
         var h=r.Hole!;
         if(r.Operation!=0||(h.NominalMm is null)!=(h.Fit is null)||(h.NominalMm is null)!=(h.Catalog is null)||
-            h.Catalog is not null&&h.Catalog!=MetricClearanceHoles.Catalog)throw new InvalidDataException("Invalid hole catalog payload.");
+            h.Catalog is not null&&h.Catalog!=MetricClearanceHoles.Catalog)throw new CadMessage("IO.InvalidHoleCatalogPayload","Invalid hole catalog payload.").Corrupt();
         var result=new HoleRecipe(G(r.Sources[0]),T(r.Placement!),new(h.U,h.V),h.Diameter,h.Through,h.Depth,(HoleHead)h.Head,
             h.HeadDiameter,h.HeadDepth,h.HeadAngle,h.NominalMm is {} nominal?new(nominal,(ClearanceFit)h.Fit!.Value):null,h.Datum,h.DatumRevision,Thread(h.Thread));
         result.Validate();return result;
@@ -436,7 +436,7 @@ internal static partial class MessagePackSections
     private static ExtrudeRecipe ArcExtrude(PackRecipe r)
     {
         if(r.Operation!=0||r.Holes is not null||r.PolygonHoles is not null)
-            throw new InvalidDataException("Arc segment extrusion cannot contain holes or another operation.");
+            throw new CadMessage("IO.ArcSegmentExtrusionCannotContain","Arc segment extrusion cannot contain holes or another operation.").Corrupt();
         var n=r.Numbers;
         var profile=new SketchProfile([]){Arc=new(new(n[1],n[2]),new(n[3],n[4]),new(n[5],n[6]))};
         var recipe=new ExtrudeRecipe(profile,n[0],T(r.Placement!));recipe.Validate();return recipe;
@@ -445,7 +445,7 @@ internal static partial class MessagePackSections
     {
         if(r.Operation!=0||r.Holes is not null||r.PolygonHoles is not null||r.MixedCurves is not null||
             r.MixedHoles is not null||r.Islands is not null)
-            throw new InvalidDataException("Bezier segment extrusion cannot contain holes or another operation.");
+            throw new CadMessage("IO.BezierSegmentExtrusionCannotContain","Bezier segment extrusion cannot contain holes or another operation.").Corrupt();
         var n=r.Numbers;
         var profile=new SketchProfile([]){Bezier=new(new(n[1],n[2]),new(n[3],n[4]),new(n[5],n[6]))};
         var recipe=new ExtrudeRecipe(profile,n[0],T(r.Placement!));recipe.Validate();return recipe;
@@ -453,7 +453,7 @@ internal static partial class MessagePackSections
     private static ExtrudeRecipe SplineExtrude(PackRecipe r)
     {
         if(r.Operation!=0||r.MixedCurves is not null||r.SplineControls is not {Length:>=4 and <=CubicSplineDefinition.MaximumControls})
-            throw new InvalidDataException("Invalid spline extrusion.");
+            throw new CadMessage("IO.InvalidSplineExtrusion","Invalid spline extrusion.").Corrupt();
         var controls=r.SplineControls.Select(ReadMixedPoint).ToImmutableArray();
         var profile=new SketchProfile([],null,ReadCircularHoles(r.Holes),ReadPolygonHoles(r.PolygonHoles))
             {Spline=new(controls){Knots=ReadKnots(r.SplineKnots)},MixedHoles=ReadMixedHoles(r.MixedHoles),SplineHoles=ReadSplineHoles(r.SplineHoles,r.SplineHoleKnots),Islands=ReadIslands(r.Islands)};
@@ -463,7 +463,7 @@ internal static partial class MessagePackSections
     private static ExtrudeRecipe MixedExtrude(PackRecipe r)
     {
         if(r.Operation!=0||r.MixedCurves is not {Length:>=1 and <=256})
-            throw new InvalidDataException("Invalid mixed profile extrusion.");
+            throw new CadMessage("IO.InvalidMixedProfileExtrusion","Invalid mixed profile extrusion.").Corrupt();
         var curves=r.MixedCurves.Select(ReadCurve).ToImmutableArray();
         var profile=new SketchProfile([],null,ReadCircularHoles(r.Holes),ReadPolygonHoles(r.PolygonHoles))
             {BoundaryCurves=curves,MixedHoles=ReadMixedHoles(r.MixedHoles),SplineHoles=ReadSplineHoles(r.SplineHoles,r.SplineHoleKnots),Islands=ReadIslands(r.Islands)};
@@ -482,18 +482,18 @@ internal static partial class MessagePackSections
         CheckHoleKnots(holes,knots);
         return holes is null?[]:holes.Length<=64?holes.Select((h,index)=>h is {Length:>=4 and <=CubicSplineDefinition.MaximumControls}?
             new CubicSplineRegion(h.Select(ReadMixedPoint).ToImmutableArray()){Knots=ReadKnots(knots?[index])}:
-            throw new InvalidDataException("Malformed spline hole.")).ToImmutableArray():
-            throw new InvalidDataException("Too many spline holes.");
+            throw new CadMessage("IO.MalformedSplineHole","Malformed spline hole.").Corrupt()).ToImmutableArray():
+            throw new CadMessage("IO.TooManySplineHoles","Too many spline holes.").Corrupt();
     }
     private static void CheckHoleKnots(double[][][]? controls,PackSplineKnots?[]? knots)
     {
         if(knots is not null&&(controls is null||controls.Length!=knots.Length))
-            throw new InvalidDataException("Spline hole knot table differs from its authored controls.");
+            throw new CadMessage("IO.SplineHoleKnotTableDiffers","Spline hole knot table differs from its authored controls.").Corrupt();
     }
     private static PackSplineKnots? PackKnots(CubicSplineKnotVector? knots)=>knots is null?null:new(knots.Knots.ToArray(),knots.Multiplicities.ToArray());
     private static CubicSplineKnotVector? ReadKnots(PackSplineKnots? knots)=>knots is null?null:
         knots.Knots is {Length:>=2 and <=CubicSplineDefinition.MaximumControls}&&knots.Multiplicities is not null&&knots.Knots.Length==knots.Multiplicities.Length?
-        new(knots.Knots.ToImmutableArray(),knots.Multiplicities.ToImmutableArray()):throw new InvalidDataException("Malformed cubic knot vector.");
+        new(knots.Knots.ToImmutableArray(),knots.Multiplicities.ToImmutableArray()):throw new CadMessage("IO.MalformedCubicKnotVector","Malformed cubic knot vector.").Corrupt();
     private static PackSplineKnots?[]? PackHoleKnots(ImmutableArray<CubicSplineRegion> holes)=>holes.Any(h=>h.Knots is not null)?holes.Select(h=>PackKnots(h.Knots)).ToArray():null;
     private static PackIsland[]? I(SketchProfile p)=>p.Islands.IsDefaultOrEmpty?null:p.Islands.Select(PackIslandRegion).ToArray();
     private static PackIsland PackIslandRegion(SketchIslandRegion i)=>new(
@@ -507,16 +507,16 @@ internal static partial class MessagePackSections
         i.SplineHoles.IsDefaultOrEmpty?null:i.SplineHoles.Select(h=>h.Controls.Select(p=>new[]{p.X,p.Y}).ToArray()).ToArray(),
         i.Islands.IsDefaultOrEmpty?null:i.Islands.Select(PackIslandRegion).ToArray(),PackKnots(i.Spline?.Knots),PackHoleKnots(i.SplineHoles));
     private static Point2d ReadMixedPoint(double[]? values)=>values is {Length:2}?new(values[0],values[1]):
-        throw new InvalidDataException("Malformed mixed boundary point.");
-    private static SketchBoundaryCurve ReadCurve(PackMixedCurve? c)=>c is null?throw new InvalidDataException("Null mixed curve."):
+        throw new CadMessage("IO.MalformedMixedBoundaryPoint","Malformed mixed boundary point.").Corrupt();
+    private static SketchBoundaryCurve ReadCurve(PackMixedCurve? c)=>c is null?throw new CadMessage("IO.NullMixedCurve","Null mixed curve.").Corrupt():
         new(ReadMixedPoint(c.Start),ReadMixedPoint(c.End),c.Middle is null?null:ReadMixedPoint(c.Middle))
         {BezierControl=c.BezierControl is null?null:ReadMixedPoint(c.BezierControl),
          SplineControls=c.SplineControls is null?[]:c.SplineControls.Length<=CubicSplineDefinition.MaximumControls?
-            c.SplineControls.Select(ReadMixedPoint).ToImmutableArray():throw new InvalidDataException("Too many spline controls."),
+            c.SplineControls.Select(ReadMixedPoint).ToImmutableArray():throw new CadMessage("IO.TooManySplineControls","Too many spline controls.").Corrupt(),
          SplineKnots=ReadKnots(c.SplineKnots),Ellipse=ReadEllipse(c.Ellipse),Freeform=ReadFreeform(c.Freeform),Expression=c.Expression is {} expression?ReadExpression(expression):null};
     private static ImmutableArray<ImmutableArray<SketchBoundaryCurve>> ReadMixedHoles(PackMixedCurve[][]? holes)=>holes is null?[]:
         holes.Length<=64?holes.Select(h=>h is {Length:>=1 and <=256}?h.Select(ReadCurve).ToImmutableArray():
-            throw new InvalidDataException("Malformed mixed hole.")).ToImmutableArray():throw new InvalidDataException("Too many mixed holes.");
+            throw new CadMessage("IO.MalformedMixedHole","Malformed mixed hole.").Corrupt()).ToImmutableArray():throw new CadMessage("IO.TooManyMixedHoles","Too many mixed holes.").Corrupt();
     private static ImmutableArray<SketchIslandRegion> ReadIslands(PackIsland[]? islands)
     {
         int count=0;return ReadIslands(islands,0,ref count);
@@ -525,20 +525,20 @@ internal static partial class MessagePackSections
     {
         if(islands is null)return [];
         if(islands.Length>64||depth>12||count+islands.Length>64)
-            throw new InvalidDataException("Too many nested islands.");
+            throw new CadMessage("IO.TooManyNestedIslands","Too many nested islands.").Corrupt();
         count+=islands.Length;
         var result=ImmutableArray.CreateBuilder<SketchIslandRegion>(islands.Length);
         foreach(var i in islands)
         {
-            if(i is null||i.Points is null)throw new InvalidDataException("Malformed island.");
+            if(i is null||i.Points is null)throw new CadMessage("IO.MalformedIsland","Malformed island.").Corrupt();
             var points=i.Points.Select(p=>p is {Length:2}?new Point2d(p[0],p[1]):
-                throw new InvalidDataException("Malformed island point.")).ToImmutableArray();
+                throw new CadMessage("IO.MalformedIslandPoint","Malformed island point.").Corrupt()).ToImmutableArray();
             var curves=i.MixedCurves is null?ImmutableArray<SketchBoundaryCurve>.Empty:
                 i.MixedCurves.Select(ReadCurve).ToImmutableArray();
-            if(i.SplineControls is null&&i.SplineKnots is not null)throw new InvalidDataException("Island knots without spline controls.");
+            if(i.SplineControls is null&&i.SplineKnots is not null)throw new CadMessage("IO.IslandKnotsWithoutSplineControls","Island knots without spline controls.").Corrupt();
             var spline=i.SplineControls is null?null:new CubicSplineRegion(i.SplineControls.Select(ReadMixedPoint).ToImmutableArray()){Knots=ReadKnots(i.SplineKnots)};
             if((i.Circle is not null?1:0)+(points.IsEmpty?0:1)+(curves.IsEmpty?0:1)+(spline is null?0:1)!=1)
-                throw new InvalidDataException("Island must have exactly one boundary.");
+                throw new CadMessage("IO.IslandExactlyOneBoundary","Island must have exactly one boundary.").Corrupt();
             result.Add(new SketchIslandRegion(points,i.Circle is {} c?new(new(c.X,c.Y),c.Radius):null,curves)
             {Spline=spline,Holes=ReadCircularHoles(i.Holes),PolygonHoles=ReadPolygonHoles(i.PolygonHoles),
              MixedHoles=ReadMixedHoles(i.MixedHoles),SplineHoles=ReadSplineHoles(i.SplineHoles,i.SplineHoleKnots),
@@ -548,11 +548,11 @@ internal static partial class MessagePackSections
     }
     private static ImmutableArray<CircularSketchRegion> ReadCircularHoles(PackCircularHole[]? holes)=>holes is null?[]:
         holes.Length<=64?holes.Select(h=>new CircularSketchRegion(new(h.X,h.Y),h.Radius)).ToImmutableArray():
-            throw new InvalidDataException("Too many circular holes.");
+            throw new CadMessage("IO.TooManyCircularHoles","Too many circular holes.").Corrupt();
     private static ImmutableArray<ImmutableArray<Point2d>> ReadPolygonHoles(PackPolygonHole[]? holes)=>holes is null?[]:
         holes.Length<=64?holes.Select(h=>h is {Vertices:{Length:>=3 and <=10000}}?
-            h.Vertices.Select(p=>p is {Length:2}?new Point2d(p[0],p[1]):throw new InvalidDataException("Malformed polygon hole point.")).ToImmutableArray():
-            throw new InvalidDataException("Malformed polygon hole.")).ToImmutableArray():throw new InvalidDataException("Too many polygon holes.");
+            h.Vertices.Select(p=>p is {Length:2}?new Point2d(p[0],p[1]):throw new CadMessage("IO.MalformedPolygonHolePoint","Malformed polygon hole point.").Corrupt()).ToImmutableArray():
+            throw new CadMessage("IO.MalformedPolygonHole","Malformed polygon hole.").Corrupt()).ToImmutableArray():throw new CadMessage("IO.TooManyPolygonHoles","Too many polygon holes.").Corrupt();
     private static PackCircularHole[]? H(SketchProfile profile)=>profile.Holes.IsDefaultOrEmpty?null:
         profile.Holes.Select(h=>new PackCircularHole(h.Center.X,h.Center.Y,h.Radius)).ToArray();
     private static PackPolygonHole[]? P(SketchProfile profile)=>profile.PolygonHoles.IsDefaultOrEmpty?null:
@@ -560,17 +560,17 @@ internal static partial class MessagePackSections
     private static ExtrudeRecipe CircularExtrude(PackRecipe r,ImmutableArray<CircularSketchRegion> holes,
         ImmutableArray<ImmutableArray<Point2d>> polygonHoles)
     {
-        if(r.Operation!=0)throw new InvalidDataException("Invalid circular extrusion operation.");
+        if(r.Operation!=0)throw new CadMessage("IO.InvalidCircularExtrusionOperation","Invalid circular extrusion operation.").Corrupt();
         var result=new ExtrudeRecipe(SketchProfile.FromCircle(new(r.Numbers[1],r.Numbers[2]),r.Numbers[3]) with
             {Holes=holes,PolygonHoles=polygonHoles,MixedHoles=ReadMixedHoles(r.MixedHoles),SplineHoles=ReadSplineHoles(r.SplineHoles,r.SplineHoleKnots),Islands=ReadIslands(r.Islands)},r.Numbers[0],T(r.Placement!));
         result.Validate();return result;
     }
     private static LocalFeatureRecipe Local(PackRecipe r)
     {
-        if(r.Numbers.Skip(4).Take(2).Any(n=>!double.IsFinite(n)||n!=Math.Truncate(n)||n<0||n>5))throw new InvalidDataException("Invalid semantic edge boundaries.");
+        if(r.Numbers.Skip(4).Take(2).Any(n=>!double.IsFinite(n)||n!=Math.Truncate(n)||n<0||n>5))throw new CadMessage("IO.InvalidSemanticEdgeBoundaries","Invalid semantic edge boundaries.").Corrupt();
         if(!double.IsFinite(r.Numbers[6])||r.Numbers[6]<0||!double.IsFinite(r.Numbers[7])||r.Numbers[7]!=Math.Truncate(r.Numbers[7])||
             r.Numbers[7]<0||r.Numbers[7]>0xfff||!double.IsFinite(r.Numbers[8])||r.Numbers[8]<0)
-            throw new InvalidDataException("Invalid local feature parameters.");
+            throw new CadMessage("IO.InvalidLocalFeatureParameters","Invalid local feature parameters.").Corrupt();
         var second=r.Numbers[6]>0?r.Numbers[6]:(double?)null;
         var end=r.Numbers[8]>0?r.Numbers[8]:(double?)null;
         var result=new LocalFeatureRecipe(G(r.Sources[0]),new(r.Numbers[0],r.Numbers[1],r.Numbers[2],T(r.Placement!)),(BoxBoundary)r.Numbers[4],(BoxBoundary)r.Numbers[5],(LocalFeatureOperation)r.Operation,r.Numbers[3],second,(int)r.Numbers[7],end);result.Validate();return result;
@@ -579,14 +579,14 @@ internal static partial class MessagePackSections
     {
         if(!double.IsFinite(r.Numbers[1])||r.Numbers[1]!=Math.Truncate(r.Numbers[1])||r.Operation!=0||
             !double.IsFinite(r.Numbers[2])||r.Numbers[2]<0)
-            throw new InvalidDataException("Invalid history fillet locator.");
+            throw new CadMessage("IO.InvalidHistoryFilletLocator","Invalid history fillet locator.").Corrupt();
         var result=new HistoryFilletRecipe(G(r.Sources[0]),checked((int)r.Numbers[1]),r.Numbers[0],r.Numbers[2]>0?r.Numbers[2]:null);result.Validate();return result;
     }
     private static HistoryChamferRecipe HistoryChamfer(PackRecipe r)
     {
         if(r.Operation!=0||r.Numbers.Skip(1).Take(2).Any(n=>!double.IsFinite(n)||n!=Math.Truncate(n)||n<0||n>100000)||
             !double.IsFinite(r.Numbers[3])||r.Numbers[3]<0)
-            throw new InvalidDataException("Invalid history chamfer locator.");
+            throw new CadMessage("IO.InvalidHistoryChamferLocator","Invalid history chamfer locator.").Corrupt();
         var result=new HistoryChamferRecipe(G(r.Sources[0]),checked((int)r.Numbers[1]),checked((int)r.Numbers[2]),
             r.Numbers[0],r.Numbers[3]>0?r.Numbers[3]:null);result.Validate();return result;
     }

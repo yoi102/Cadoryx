@@ -26,8 +26,8 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
             return await new ExchangeMeasurementService(kernel).WriteAsync(snapshot,assets,path,options,overwrite,progress,token).ConfigureAwait(false);
         options.Validate();token.ThrowIfCancellationRequested();
         path=Path.GetFullPath(path);var ext=options.Output switch{DeliveryOutput.Package=>".zip",DeliveryOutput.BomCsv=>".csv",_=>".html"};
-        if(!Path.GetExtension(path).Equals(ext,StringComparison.OrdinalIgnoreCase))throw new CadValidationException("Expected delivery extension "+ext);
-        if(!overwrite&&File.Exists(path))throw new IOException("Output exists; replacement was not requested.");
+        if(!Path.GetExtension(path).Equals(ext,StringComparison.OrdinalIgnoreCase))throw CadMessage.Failure("IO.ExpectedDeliveryExtension","Expected delivery extension "+ext,ext);
+        if(!overwrite&&File.Exists(path))throw new CadMessage("IO.OutputExistsReplacementNotRequested","Output exists; replacement was not requested.").As(t=>new IOException(t));
         var leases=new List<IAssetLease>();
         string? work=null;
         try
@@ -98,28 +98,28 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
         var allowed=new HashSet<string>(StringComparer.Ordinal){"manifest.json","model.cadoryx","bom.csv","bom.json","review.html","model.step","model.iges","model.stl","exchange-loss.json"};
         if(zip.Entries.Count is <5 or >9||zip.Entries.Select(e=>e.FullName).Distinct(StringComparer.Ordinal).Count()!=zip.Entries.Count||
             zip.Entries.Any(e=>!allowed.Contains(e.FullName)||e.Length<0||e.Length>8L*1024*1024*1024)||zip.Entries.Sum(e=>e.Length)>16L*1024*1024*1024)
-            throw new InvalidDataException("Invalid delivery archive entries or size.");
-        var manifestEntry=zip.GetEntry("manifest.json")??throw new InvalidDataException("Missing delivery manifest.");
-        if(manifestEntry.Length>1024*1024)throw new InvalidDataException("Manifest too large.");
+            throw new CadMessage("IO.InvalidDeliveryArchiveEntriesSize","Invalid delivery archive entries or size.").Corrupt();
+        var manifestEntry=zip.GetEntry("manifest.json")??throw new CadMessage("IO.MissingDeliveryManifest","Missing delivery manifest.").Corrupt();
+        if(manifestEntry.Length>1024*1024)throw new CadMessage("IO.ManifestTooLarge","Manifest too large.").Corrupt();
         DeliveryManifest manifest;
-        await using(var input=manifestEntry.Open())manifest=await JsonSerializer.DeserializeAsync<DeliveryManifest>(input,Json,token)??throw new InvalidDataException("Empty manifest.");
+        await using(var input=manifestEntry.Open())manifest=await JsonSerializer.DeserializeAsync<DeliveryManifest>(input,Json,token)??throw new CadMessage("IO.EmptyManifest","Empty manifest.").Corrupt();
         if(manifest.SchemaVersion is not (1 or 2)||manifest.Options is null||manifest.Files is null||manifest.Diagnostics is null||
             !Guid.TryParse(manifest.DocumentId,out var docId)||docId==Guid.Empty||!Guid.TryParse(manifest.StateId,out var stateId)||stateId==Guid.Empty||
             manifest.Files.Length!=zip.Entries.Count-1||manifest.Files.Any(f=>f is null)||manifest.Files.Select(f=>f.Name).Distinct(StringComparer.Ordinal).Count()!=manifest.Files.Length)
-            throw new InvalidDataException("Invalid delivery manifest.");
+            throw new CadMessage("IO.InvalidDeliveryManifest","Invalid delivery manifest.").Corrupt();
         manifest.Options.Validate();
         var expected=new HashSet<string>(StringComparer.Ordinal){"model.cadoryx","bom.csv","bom.json","review.html"};
         if(manifest.SchemaVersion==2)expected.Add("exchange-loss.json");
         if(manifest.Options.IncludeStep)expected.Add("model.step");if(manifest.Options.IncludeIges)expected.Add("model.iges");if(manifest.Options.IncludeStl)expected.Add("model.stl");
-        if(manifest.Options.Output!=DeliveryOutput.Package||!expected.SetEquals(manifest.Files.Select(f=>f.Name)))throw new InvalidDataException("Manifest payload differs from declared options.");
+        if(manifest.Options.Output!=DeliveryOutput.Package||!expected.SetEquals(manifest.Files.Select(f=>f.Name)))throw new CadMessage("IO.ManifestPayloadDiffersDeclaredOptions","Manifest payload differs from declared options.").Corrupt();
         if(manifest.SchemaVersion==2)
         {
             var reportEntry=zip.GetEntry("exchange-loss.json")!;
-            if(reportEntry.Length>65536)throw new InvalidDataException("Exchange report is too large.");
+            if(reportEntry.Length>65536)throw new CadMessage("IO.ExchangeReportTooLarge","Exchange report is too large.").Corrupt();
             ExchangeLossReport report;
             await using(var input=reportEntry.Open())
                 report=await JsonSerializer.DeserializeAsync<ExchangeLossReport>(input,Json,token)??
-                    throw new InvalidDataException("Empty exchange report.");
+                    throw new CadMessage("IO.EmptyExchangeReport","Empty exchange report.").Corrupt();
             var formats=new HashSet<string>(StringComparer.Ordinal);
             if(manifest.Options.IncludeStep)formats.Add("STEP");
             if(manifest.Options.IncludeIges)formats.Add("IGES");
@@ -127,14 +127,14 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
             if(report.SchemaVersion!=1||report.DocumentId!=manifest.DocumentId||report.StateId!=manifest.StateId||
                report.Formats is null||report.Formats.Any(f=>f is null||f.Preserved is null||f.Lost is null||f.Conditional is null)||
                !formats.SetEquals(report.Formats.Select(f=>f.Format)))
-                throw new InvalidDataException("Exchange report differs from delivery manifest.");
+                throw new CadMessage("IO.ExchangeReportDiffersDeliveryManifest","Exchange report differs from delivery manifest.").Corrupt();
         }
         foreach(var file in manifest.Files)
         {
-            token.ThrowIfCancellationRequested();var entry=zip.GetEntry(file.Name)??throw new InvalidDataException("Missing delivery file.");
-            if(entry.Length!=file.Bytes)throw new InvalidDataException("Delivery file size mismatch.");
+            token.ThrowIfCancellationRequested();var entry=zip.GetEntry(file.Name)??throw new CadMessage("IO.MissingDeliveryFile","Missing delivery file.").Corrupt();
+            if(entry.Length!=file.Bytes)throw new CadMessage("IO.DeliveryFileSizeMismatch","Delivery file size mismatch.").Corrupt();
             await using var stream=entry.Open();
-            if(!StringComparer.Ordinal.Equals(Convert.ToHexStringLower(await SHA256.HashDataAsync(stream,token)),file.Sha256))throw new InvalidDataException("Delivery file hash mismatch: "+file.Name);
+            if(!StringComparer.Ordinal.Equals(Convert.ToHexStringLower(await SHA256.HashDataAsync(stream,token)),file.Sha256))throw new CadMessage("IO.DeliveryFileHashMismatch","Delivery file hash mismatch: "+file.Name,file.Name).Corrupt();
         }
         return manifest;
     }

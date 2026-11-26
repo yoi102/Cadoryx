@@ -15,7 +15,7 @@ public static class MechanismSectionStorage
     public static SectionFormat Format {get;}=new(Kind,1,"json");
     public static byte[] Encode(DocumentSnapshot snapshot)
     {
-        if(snapshot.Mechanisms.IsEmpty)throw new InvalidDataException("Mechanism partition requires joints or relations.");
+        if(snapshot.Mechanisms.IsEmpty)throw new CadMessage("IO.MechanismPartitionRequiresJointsRelations","Mechanism partition requires joints or relations.").Corrupt();
         snapshot.Mechanisms.ValidateStructure(snapshot.Id);
         var book=snapshot.Mechanisms;
         var data=new MechanismData(book.Joints.Select(j=>new JointData(j.Id,j.Name,j.Kind,j.Path.Slots.Select(s=>s.Value).ToArray(),j.Origin,j.Axis,j.Min,j.Max,
@@ -26,17 +26,17 @@ public static class MechanismSectionStorage
     }
     public static MechanismBook Read(ReadOnlyMemory<byte> bytes,string encoding,int version,DocumentId document)
     {
-        if(version!=1||encoding!="json")throw new NotSupportedException("Unsupported mechanism partition.");
+        if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedMechanismPartition","Unsupported mechanism partition.").Unsupported();
         var data=JsonSerializer.Deserialize<MechanismData>(bytes.Span,CadJson.Options);
         if(data?.Joints is null||data.Relations is null||data.Joints.Any(j=>j?.Slots is null)||data.Relations.Any(r=>r?.Cam is null)||
             data.Joints.Any(j=>j.More is {} more&&(more.Length==0||more.Any(c=>c is null)))||data.Loops is {Length:0}||data.Loops?.Any(l=>l?.First is null)==true)
-            throw new InvalidDataException("Malformed mechanism partition.");
+            throw new CadMessage("IO.MalformedMechanismPartition","Malformed mechanism partition.").Corrupt();
         OccurrencePath Path(Guid[] slots)=>new(document,slots.Select(s=>new ComponentSlotId(s)).ToImmutableArray());
         var book=new MechanismBook(data.Joints.Select(j=>new MechanismJoint(j.Id,j.Name,j.Kind,Path(j.Slots),j.Origin,j.Axis,j.Min,j.Max)
             {Base=j.Base is {} carrier?Path(carrier):null,Passive=j.Passive,Pitch=j.Pitch,Direction=j.Direction,More=[..(j.More??[]).Select(c=>new MechanismCoordinate(c.Id,c.Min,c.Max,c.Passive))]}).ToImmutableArray(),
             data.Relations.Select(r=>new MechanismRelation(r.Id,r.Name,r.Kind,r.Driver,r.Follower,r.Ratio,[..r.Cam])).ToImmutableArray())
             {Loops=[..(data.Loops??[]).Select(l=>new MechanismLoop(l.Id,l.Name,l.Kind,Path(l.First),l.Second is {} second?Path(second):null,l.Origin,l.Axis))]};
-        if(book.IsEmpty)throw new InvalidDataException("Empty mechanism partition.");
+        if(book.IsEmpty)throw new CadMessage("IO.EmptyMechanismPartition","Empty mechanism partition.").Corrupt();
         book.ValidateStructure(document);return book;
     }
 }
@@ -158,8 +158,8 @@ public static class ExtendedModelingCapability
         void Check(string capability,bool uses,bool usesNewContent)
         {
             bool has=declared.Contains(capability);
-            if(has&&!uses)throw new InvalidDataException($"The capability {capability} is declared but nothing in the file uses it.");
-            if(uses&&!has&&(!legacy||usesNewContent))throw new InvalidDataException($"The file uses {capability} without declaring it.");
+            if(has&&!uses)throw new CadMessage("IO.CapabilityDeclaredButNothingFile",$"The capability {capability} is declared but nothing in the file uses it.",capability).Corrupt();
+            if(uses&&!has&&(!legacy||usesNewContent))throw new CadMessage("IO.FileUsesWithoutDeclaring",$"The file uses {capability} without declaring it.",capability).Corrupt();
         }
         Check(BodyFeatures,UsesBodyFeatures(snapshot),false);
         Check(TangentMates,UsesTangentMates(snapshot),

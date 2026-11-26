@@ -30,10 +30,10 @@ internal static partial class MessagePackSections
         if(payload.Numbers is not {Length:0}||payload.Placement is not null||payload.Sources is not {Length:1}||payload.Profile is not {Length:0}||payload.Operation!=0||
             payload.Holes is not null||payload.PolygonHoles is not null||payload.MixedCurves is not null||payload.MixedHoles is not null||payload.Islands is not null||
             payload.SplineControls is not null||payload.SplineHoles is not null||payload.Repetition is not null||payload.Hole is not null||payload.Extrusion is not null||payload.Guided is not null)
-            throw new InvalidDataException("Unexpected shell/draft companion payload.");
+            throw new CadMessage("IO.UnexpectedShellDraftCompanionPayload","Unexpected shell/draft companion payload.").Corrupt();
         var value=payload.FaceFeature!;GeometryRecipe recipe;
         if(value.WallFaces is null!=value.WallThicknesses is null||value.WallFaces is {} w&&(w.Length is <1 or >256||w.Length!=value.WallThicknesses!.Length||w.Any(f=>f is null)))
-            throw new InvalidDataException("Malformed wall thickness table.");
+            throw new CadMessage("IO.MalformedWallThicknessTable","Malformed wall thickness table.").Corrupt();
         if(payload.Kind=="shell"&&value.Programs is null&&value.ClosingFaces is {Length:>=1 and <=256} faces&&faces.All(f=>f is not null))
             recipe=new ShellRecipe(G(payload.Sources[0]),faces.Select(UnpackExact).ToImmutableArray(),value.Thickness,value.Outward)
                 {SharpCorners=value.SharpCorners,FaceThicknesses=(value.WallFaces??[]).Select((f,i)=>new ShellFaceThickness(UnpackExact(f),value.WallThicknesses![i])).ToImmutableArray()};
@@ -41,13 +41,13 @@ internal static partial class MessagePackSections
             programs.All(p=>p is not null&&p.Face is not null&&p.Plane is not null&&p.Pull is {Length:3}))
             recipe=new DraftRecipe(G(payload.Sources[0]),programs.Select(p=>new DraftFaceProgram(p.Id,UnpackExact(p.Face),p.Angle,T(p.Plane),new(p.Pull[0],p.Pull[1],p.Pull[2]),
                 (FaceDraftPropagation)p.Propagation,p.Datum,p.DatumRevision)).ToImmutableArray());
-        else throw new InvalidDataException("Invalid shell/draft body or kind.");
+        else throw new CadMessage("IO.InvalidShellDraftBodyKind","Invalid shell/draft body or kind.").Corrupt();
         recipe.Validate();return recipe;
     }
     internal static ReadOnlyMemory<byte> UpgradeFaceFeatures(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.Recipe.FaceFeature is not null||f.Recipe.Kind is "shell" or "draft"))
-            throw new InvalidDataException("Shell/draft payload in legacy feature schema.");
+            throw new CadMessage("IO.ShellDraftPayloadLegacyFeature","Shell/draft payload in legacy feature schema.").Corrupt();
         return bytes;
     }
 }

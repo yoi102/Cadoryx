@@ -13,7 +13,7 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
 {
     public async Task<DrawingTemplateDefinition> ReadDrawingTemplateAsync(string path,CancellationToken token=default)
     {
-        if(string.IsNullOrWhiteSpace(path)||path.Length>4096||!Path.IsPathFullyQualified(path))throw new CadValidationException("An absolute template path is required.");
+        if(string.IsNullOrWhiteSpace(path)||path.Length>4096||!Path.IsPathFullyQualified(path))throw CadMessage.Failure("IO.AbsoluteTemplatePathRequired","An absolute template path is required.");
         token.ThrowIfCancellationRequested();var entry=await Task.Run(()=>DrawingTemplateFile.Read(path),token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();return entry;
     }
@@ -22,9 +22,9 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
     {
         token.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(request.Path) || request.Path.Length > 4096 || !Path.IsPathFullyQualified(request.Path))
-            throw new CadValidationException("An absolute output path is required.");
+            throw CadMessage.Failure("IO.AbsoluteOutputPathRequired","An absolute output path is required.");
         var path = Path.GetFullPath(request.Path); var ext = Path.GetExtension(path).ToLowerInvariant();
-        if((request.Kind=="template_export")!=(request.TemplateId is not null))throw new CadValidationException("Template identity is required only for template export.");
+        if((request.Kind=="template_export")!=(request.TemplateId is not null))throw CadMessage.Failure("IO.TemplateIdentityRequiredOnlyTemplate","Template identity is required only for template export.");
         var expected = request.Kind switch
         {
             "save" when request.Export is null && request.Delivery is null => new[] { ".cadoryx" },
@@ -35,13 +35,13 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
             {
                 DeliveryOutput.Package or DeliveryOutput.ExchangeAudit => [".zip"],
                 DeliveryOutput.BomCsv => [".csv"], DeliveryOutput.ReviewHtml => [".html"],
-                _ => throw new CadValidationException("Unknown report output.")
+                _ => throw CadMessage.Failure("IO.UnknownReportOutput","Unknown report output.")
             },
-            _ => throw new CadValidationException("Invalid file operation or options.")
+            _ => throw CadMessage.Failure("IO.InvalidFileOperationOptions","Invalid file operation or options.")
         };
-        if (!expected.Contains(ext)) throw new CadValidationException("Invalid output extension for " + request.Kind + ".");
+        if (!expected.Contains(ext)) throw CadMessage.Failure("IO.InvalidOutputExtensionFor", "Invalid output extension for " + request.Kind + ".", request.Kind);
         request.Export?.Validate(); request.Delivery?.Validate(); snapshot.Validate();
-        if (!request.Overwrite && File.Exists(path)) throw new IOException("Output exists; replacement was not requested.");
+        if (!request.Overwrite && File.Exists(path)) throw new CadMessage("IO.OutputExistsReplacementNotRequested","Output exists; replacement was not requested.").As(t=>new IOException(t));
         using var lease = new DocumentAssetLease(snapshot, assets);
         var directory = Path.GetDirectoryName(path)!; Directory.CreateDirectory(directory);
         // Preserve the selected extension for native exporters. Only the final move publishes an output.
@@ -55,7 +55,7 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
             {await Task.Run(()=>TechnicalDrawingPdf.Write(snapshot,temp),token).ConfigureAwait(false);format="DrawingPDF";}
             else if(request.Kind=="template_export")
             {
-                var entry=snapshot.DrawingTemplates.GetValueOrDefault(request.TemplateId!.Value)??throw new CadValidationException("Exact drawing template is missing.");
+                var entry=snapshot.DrawingTemplates.GetValueOrDefault(request.TemplateId!.Value)??throw CadMessage.Failure("IO.ExactDrawingTemplateMissing","Exact drawing template is missing.");
                 await Task.Run(()=>DrawingTemplateFile.Write(entry,temp),token).ConfigureAwait(false);format="DrawingTemplateV1";
             }
             else if (request.Kind == "export")
@@ -68,8 +68,11 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
                 var result = await delivery.WriteAsync(snapshot, assets, temp, request.Delivery!, token: token).ConfigureAwait(false);
                 diagnostics = result.Diagnostics; format = request.Delivery!.Output.ToString();
             }
-            if (diagnostics.Any(d => d.IsError)) throw new CadValidationException("File generation reported an error: " +
-                string.Join("; ", diagnostics.Where(d => d.IsError).Select(d => d.Message)));
+            if (diagnostics.Any(d => d.IsError))
+            {
+                string errors = string.Join("; ", diagnostics.Where(d => d.IsError).Select(d => d.Message));
+                throw CadMessage.Failure("IO.FileGenerationReportedError", "File generation reported an error: " + errors, errors);
+            }
             long bytes; string hash;
             await using (var stream = File.OpenRead(temp))
             { bytes = stream.Length; hash = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, token).ConfigureAwait(false)); }

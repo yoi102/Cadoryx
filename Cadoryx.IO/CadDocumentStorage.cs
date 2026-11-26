@@ -119,7 +119,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                 if(!snapshot.Extensions.IsDefault)
                     foreach(var extension in snapshot.Extensions)
                     {
-                        if(KnownSections.Contains(extension.Kind))throw new InvalidDataException("Extension collides with a core section.");
+                        if(KnownSections.Contains(extension.Kind))throw new CadMessage("IO.ExtensionCollidesCoreSection","Extension collides with a core section.").Corrupt();
                         using var lease=assets.Acquire(extension.PayloadAssetId);var bytes=lease.Content;
                         string entry="extensions/"+sections.Count+".bin";await WriteEntry(zip,entry,bytes,token);
                         sections.Add(new(extension.Kind,entry,extension.SchemaVersion,false,bytes.Length,Hash(bytes.Span),extension.Encoding));
@@ -152,104 +152,104 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
         var sectionValues=new Dictionary<string,(SectionEntry Entry,byte[] Bytes)>(StringComparer.Ordinal);
         foreach(var section in manifest.Sections)
         {
-            if(!KnownSections.Contains(section.Kind)&&section.Required)throw new NotSupportedException($"Required section {section.Kind} is unsupported.");
+            if(!KnownSections.Contains(section.Kind)&&section.Required)throw new CadMessage("IO.RequiredSectionUnsupported",$"Required section {section.Kind} is unsupported.",section.Kind).Unsupported();
             sectionValues.Add(section.Kind,(section,await ReadVerified(entries,section.Path,section.Length,section.Sha256,limits.MaxJsonBytes,cancellationToken).ConfigureAwait(false)));
         }
         if(sectionValues.TryGetValue("sketches",out var sketchSection)&&sketchSection.Entry.Encoding=="messagepack"&&
            MessagePackSections.HasSlidingContact(sketchSection.Bytes)&&
            (!sectionValues.TryGetValue("document",out var authorDocument)||authorDocument.Entry.SchemaVersion<52))
-            throw new InvalidDataException("Automatic contact authors cannot appear under a legacy document schema.");
+            throw new CadMessage("IO.AutomaticContactAuthorsCannotAppear","Automatic contact authors cannot appear under a legacy document schema.").Corrupt();
         if(sectionValues.ContainsKey("sketch-expressions")&&
            (!sectionValues.TryGetValue("document",out var expressionDocument)||expressionDocument.Entry.SchemaVersion<53))
-            throw new InvalidDataException("Exact expression authors cannot appear under a legacy document schema.");
+            throw new CadMessage("IO.ExactExpressionAuthorsCannotAppear","Exact expression authors cannot appear under a legacy document schema.").Corrupt();
         if(sectionValues.TryGetValue("sketch-expressions",out var expressionSection)&&
            (!sectionValues.TryGetValue("document",out var contactDocument)||contactDocument.Entry.SchemaVersion<55)&&
            SketchExpressionSectionStorage.HasContacts(expressionSection.Bytes,expressionSection.Entry.Encoding,expressionSection.Entry.SchemaVersion))
-            throw new InvalidDataException("Exact expression contacts cannot appear under a legacy document schema.");
+            throw new CadMessage("IO.ExactExpressionContactsCannotAppear","Exact expression contacts cannot appear under a legacy document schema.").Corrupt();
         if(sectionValues.TryGetValue("sketch-expressions",out var endpointSection)&&
            (!sectionValues.TryGetValue("document",out var endpointDocument)||endpointDocument.Entry.SchemaVersion<56)&&
            SketchExpressionSectionStorage.HasEndpoints(endpointSection.Bytes,endpointSection.Entry.Encoding,endpointSection.Entry.SchemaVersion))
-            throw new InvalidDataException("Associative expression endpoints cannot appear under a legacy document schema.");
+            throw new CadMessage("IO.AssociativeExpressionEndpointsCannotAppear","Associative expression endpoints cannot appear under a legacy document schema.").Corrupt();
         if(sectionValues.TryGetValue("sketches",out var originSection)&&originSection.Entry.SchemaVersion>=22&&
            (!sectionValues.TryGetValue("document",out var originDocument)||originDocument.Entry.SchemaVersion<57))
-            throw new InvalidDataException("Point origins cannot appear under a legacy document schema.");
+            throw new CadMessage("IO.PointOriginsCannotAppearUnder","Point origins cannot appear under a legacy document schema.").Corrupt();
         if(sectionValues.ContainsKey("sketch-regions")&&
            (!sectionValues.TryGetValue("document",out var regionDocument)||regionDocument.Entry.SchemaVersion<58))
-            throw new InvalidDataException("Region author groups cannot appear under a legacy document schema.");
+            throw new CadMessage("IO.RegionAuthorGroupsCannotAppear","Region author groups cannot appear under a legacy document schema.").Corrupt();
         if(sectionValues.TryGetValue("sketch-regions",out var connectionSection)&&
            (!sectionValues.TryGetValue("document",out var connectionDocument)||connectionDocument.Entry.SchemaVersion<60)&&
            SketchRegionSectionStorage.HasRecordedConnections(connectionSection.Bytes,connectionSection.Entry.Encoding,connectionSection.Entry.SchemaVersion))
-            throw new InvalidDataException("Recorded region connection authors cannot appear under a legacy document schema.");
+            throw new CadMessage("IO.RecordedRegionConnectionAuthorsCannot","Recorded region connection authors cannot appear under a legacy document schema.").Corrupt();
         if(sectionValues.TryGetValue("parameters",out var regionParameters)&&
            (!sectionValues.TryGetValue("document",out var parameterDocument)||parameterDocument.Entry.SchemaVersion<59)&&
            Malformed(()=>MessagePackSections.HasRegionParameterTargets(regionParameters.Bytes)))
-            throw new InvalidDataException("Whole-region distance parameter targets cannot appear under a legacy document schema.");
+            throw new CadMessage("IO.WholeRegionDistanceParameterTargets","Whole-region distance parameter targets cannot appear under a legacy document schema.").Corrupt();
         bool declaresGuidedReports=manifest.RequiredCapabilities.Contains(GuidedModelingReportStorage.Capability);
         bool includesGuidedReports=sectionValues.TryGetValue(GuidedModelingReportStorage.Kind,out var guidedReports);
         if(declaresGuidedReports!=includesGuidedReports||includesGuidedReports&&
             (!guidedReports.Entry.Required||!sectionValues.TryGetValue("document",out var reportDocument)||reportDocument.Entry.SchemaVersion<60))
-            throw new InvalidDataException("Guided modeling reports require their declared capability, required section and supported author-document context.");
+            throw new CadMessage("IO.GuidedModelingReportsRequireDeclared","Guided modeling reports require their declared capability, required section and supported author-document context.").Corrupt();
         bool hasReferenceDeclarations=sectionValues.TryGetValue("geometry",out var referenceGeometry)&&referenceGeometry.Entry.SchemaVersion>=2&&
             Malformed(()=>MessagePackSections.HasGeometryReferences(referenceGeometry.Bytes));
         if(hasReferenceDeclarations&&!manifest.RequiredCapabilities.Contains("cadoryx.native-reference-tables.1"))
-            throw new InvalidDataException("Native reference tables require their declared reader capability.");
+            throw new CadMessage("IO.NativeReferenceTablesRequireDeclared","Native reference tables require their declared reader capability.").Corrupt();
         bool declaresOccurrences=manifest.RequiredCapabilities.Contains(OccurrenceReferenceSectionStorage.Capability);
         bool includesOccurrences=sectionValues.TryGetValue(OccurrenceReferenceSectionStorage.Kind,out var occurrenceSection);
         if(declaresOccurrences!=includesOccurrences||includesOccurrences&&(!occurrenceSection.Entry.Required||
             !sectionValues.TryGetValue("document",out var occurrenceDocument)||occurrenceDocument.Entry.SchemaVersion<60||referenceGeometry.Entry is null||referenceGeometry.Entry.SchemaVersion<2))
-            throw new InvalidDataException("Complete occurrence tables require their capability, required section and supported geometry/document context.");
+            throw new CadMessage("IO.CompleteOccurrenceTablesRequireCapability","Complete occurrence tables require their capability, required section and supported geometry/document context.").Corrupt();
         var occurrenceDeclarations=includesOccurrences?Malformed(()=>OccurrenceReferenceSectionStorage.Read(occurrenceSection.Bytes,occurrenceSection.Entry.Encoding,occurrenceSection.Entry.SchemaVersion)):[];
         bool declaresMaterials=manifest.RequiredCapabilities.Contains(MaterialAppearanceSectionStorage.Capability);
         bool includesMaterials=sectionValues.TryGetValue(MaterialAppearanceSectionStorage.Kind,out var materialSection);
         if(declaresMaterials!=includesMaterials||includesMaterials&&!materialSection.Entry.Required)
-            throw new InvalidDataException("Material appearances require their declared capability and required section.");
+            throw new CadMessage("IO.MaterialAppearancesRequireDeclaredCapability","Material appearances require their declared capability and required section.").Corrupt();
         bool declaresMechanisms=manifest.RequiredCapabilities.Contains(MechanismSectionStorage.Capability);
         bool includesMechanisms=sectionValues.TryGetValue(MechanismSectionStorage.Kind,out var mechanismSection);
         if(declaresMechanisms!=includesMechanisms||includesMechanisms&&!mechanismSection.Entry.Required)
-            throw new InvalidDataException("Mechanisms require their declared capability and required section.");
+            throw new CadMessage("IO.MechanismsRequireDeclaredCapabilityRequired","Mechanisms require their declared capability and required section.").Corrupt();
         bool includesEngineering=sectionValues.TryGetValue(MaterialEngineeringSectionStorage.Kind,out var engineeringSection);
         if(manifest.RequiredCapabilities.Contains(MaterialEngineeringSectionStorage.Capability)!=includesEngineering||includesEngineering&&!engineeringSection.Entry.Required)
-            throw new InvalidDataException("Material engineering properties require their declared capability and required section.");
+            throw new CadMessage("IO.MaterialEngineeringPropertiesRequireDeclared","Material engineering properties require their declared capability and required section.").Corrupt();
         bool includesDrawingDetails=sectionValues.TryGetValue(DrawingManufacturingSection.Kind,out var drawingDetailSection);
         if(manifest.RequiredCapabilities.Contains(DrawingManufacturingSection.Capability)!=includesDrawingDetails||includesDrawingDetails&&!drawingDetailSection.Entry.Required)
-            throw new InvalidDataException("Drawing manufacturing data requires its declared capability and required section.");
+            throw new CadMessage("IO.DrawingManufacturingDataRequiresDeclared","Drawing manufacturing data requires its declared capability and required section.").Corrupt();
         bool includesCam=sectionValues.TryGetValue(CamSectionStorage.Kind,out var camSection);
         if(manifest.RequiredCapabilities.Contains(CamSectionStorage.Capability)!=includesCam||includesCam&&!camSection.Entry.Required)
-            throw new InvalidDataException("Machining setups require their declared capability and required section.");
+            throw new CadMessage("IO.MachiningSetupsRequireDeclaredCapability","Machining setups require their declared capability and required section.").Corrupt();
         bool includesBranches=sectionValues.TryGetValue(FeatureBranchSectionStorage.Kind,out var branchSection);
         if(manifest.RequiredCapabilities.Contains(FeatureBranchSectionStorage.Capability)!=includesBranches||includesBranches&&!branchSection.Entry.Required)
-            throw new InvalidDataException("Feature branches require their declared capability and required section.");
+            throw new CadMessage("IO.FeatureBranchesRequireDeclaredCapability","Feature branches require their declared capability and required section.").Corrupt();
         bool includesStudies=sectionValues.TryGetValue(StaticStudySectionStorage.Kind,out var studySection);
         if(manifest.RequiredCapabilities.Contains(StaticStudySectionStorage.Capability)!=includesStudies||includesStudies&&!studySection.Entry.Required)
-            throw new InvalidDataException("Static studies require their declared capability and required section.");
+            throw new CadMessage("IO.StaticStudiesRequireDeclaredCapability","Static studies require their declared capability and required section.").Corrupt();
         bool includesCorners=sectionValues.TryGetValue(SketchRegionCornerSection.Kind,out var cornerSection);
         if(manifest.RequiredCapabilities.Contains(SketchRegionCornerSection.Capability)!=includesCorners||includesCorners&&!cornerSection.Entry.Required)
-            throw new InvalidDataException("Region corner connections require their declared capability and required section.");
+            throw new CadMessage("IO.RegionCornerConnectionsRequireDeclared","Region corner connections require their declared capability and required section.").Corrupt();
         bool declaresConfigurations=manifest.RequiredCapabilities.Contains(ConfigurationSectionStorage.Capability);
         bool includesConfigurations=sectionValues.TryGetValue(ConfigurationSectionStorage.Kind,out var configurationSection);
         if(declaresConfigurations!=includesConfigurations||includesConfigurations&&!configurationSection.Entry.Required)
-            throw new InvalidDataException("Configurations require their declared capability and required section.");
+            throw new CadMessage("IO.ConfigurationsRequireDeclaredCapabilityRequired","Configurations require their declared capability and required section.").Corrupt();
         var materialDeclarations=includesMaterials?Malformed(()=>MaterialAppearanceSectionStorage.Read(materialSection.Bytes,materialSection.Entry.Encoding,materialSection.Entry.SchemaVersion)):[];
         var core=Migrate(sectionValues.Values.Where(v=>CadSectionMigrationRegistry.CurrentFormats.ContainsKey(v.Entry.Kind)).Select(v=>Payload(v.Entry,v.Bytes)),CadSectionMigrationRegistry.CurrentFormats,cancellationToken);
         if(Malformed(()=>MessagePackSections.HasGeometryReferences(core["geometry"].Bytes))&&
             (!hasReferenceDeclarations||!manifest.RequiredCapabilities.Contains("cadoryx.native-reference-tables.1")))
-            throw new InvalidDataException("Legacy sections cannot manufacture stored native reference evidence.");
+            throw new CadMessage("IO.LegacySectionsCannotManufactureStored","Legacy sections cannot manufacture stored native reference evidence.").Corrupt();
         var document=Decode<DocumentSection>(core["document"]);var presentation=Decode<PresentationSection>(core["presentation"]);
-        if(document.Id!=manifest.DocumentId||document.StateId!=manifest.StateId)throw new InvalidDataException("Manifest/document identity mismatch.");
+        if(document.Id!=manifest.DocumentId||document.StateId!=manifest.StateId)throw new CadMessage("IO.ManifestDocumentIdentityMismatch","Manifest/document identity mismatch.").Corrupt();
         var drawings=Malformed(()=>MessagePackSections.AttachDrawings(core["drawings"].Bytes,DocumentSnapshot.Create("Reading drawing assets") with{Id=document.Id}));
         if(includesDrawingDetails)drawings=drawings with{DrawingSheets=Malformed(()=>DrawingManufacturingSection.Attach(drawingDetailSection.Bytes,drawingDetailSection.Entry.Encoding,drawingDetailSection.Entry.SchemaVersion,drawings.DrawingSheets))};
-        if(DrawingManufacturingSection.Uses(drawings)!=includesDrawingDetails)throw new InvalidDataException("Drawing manufacturing data does not match its declaration.");
+        if(DrawingManufacturingSection.Uses(drawings)!=includesDrawingDetails)throw new CadMessage("IO.DrawingManufacturingDataNotMatch","Drawing manufacturing data does not match its declaration.").Corrupt();
         var roles=new Dictionary<AssetId,string>(Malformed(()=>MessagePackSections.RequiredAssetRoles(core["geometry"])));
         if(includesMaterials)Malformed(()=>{MaterialAppearanceSectionStorage.AddAssetRoles(materialDeclarations,roles);return true;});
         if(includesOccurrences)Malformed(()=>{OccurrenceReferenceSectionStorage.AddAssetRoles(occurrenceDeclarations,core["geometry"].Bytes,roles);return true;});
         foreach(var id in drawings.DrawingHistoryAssets())
         {
             id.Validate();
-            if(roles.TryGetValue(id,out var role)&&role!=AssetFormat.BRepMediaType)throw new InvalidDataException("Conflicting manufacturing history asset role.");
+            if(roles.TryGetValue(id,out var role)&&role!=AssetFormat.BRepMediaType)throw new CadMessage("IO.ConflictingManufacturingHistoryAssetRole","Conflicting manufacturing history asset role.").Corrupt();
             roles[id]=AssetFormat.BRepMediaType;
         }
         bool hasExtensions=sectionValues.Keys.Any(k=>!KnownSections.Contains(k));
-        if(!hasExtensions&&manifest.Assets.Any(a=>!roles.ContainsKey(a.Id)))throw new InvalidDataException("Unreferenced asset without an extension section.");
+        if(!hasExtensions&&manifest.Assets.Any(a=>!roles.ContainsKey(a.Id)))throw new CadMessage("IO.UnreferencedAssetWithoutExtensionSection","Unreferenced asset without an extension section.").Corrupt();
         var leases=new List<IAssetLease>();
         var formats=new Dictionary<AssetId,AssetFormat>();
         try
@@ -260,7 +260,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                 {
                     AssetFormatPolicy.RequireRole(knownFormat,knownRole);
                     if(asset.Length<=0||asset.Length>limits.MaxAssetBytes||entries[asset.Path].Length!=asset.Length)
-                        throw new InvalidDataException("Invalid deferred payload length.");
+                        throw new CadMessage("IO.InvalidDeferredPayloadLength","Invalid deferred payload length.").Corrupt();
                     cancellationToken.ThrowIfCancellationRequested();
                     var backing=(IAssetFileLease)assets.Acquire(archive.Id);
                     try
@@ -268,7 +268,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                         var deferredLease=((IDeferredAssetStore)assets).StageDeferred(asset.Id,asset.Length,()=>
                         {
                             using var ownedStream=backing.OpenRead();using var ownedZip=new ZipArchive(ownedStream,ZipArchiveMode.Read);
-                            var ownedEntry=ownedZip.GetEntry(asset.Path)??throw new InvalidDataException("Deferred payload missing.");
+                            var ownedEntry=ownedZip.GetEntry(asset.Path)??throw new CadMessage("IO.DeferredPayloadMissing","Deferred payload missing.").Corrupt();
                             var bytes=ReadVerified(new(StringComparer.OrdinalIgnoreCase){{asset.Path,ownedEntry}},asset.Path,asset.Length,asset.Sha256,limits.MaxAssetBytes,CancellationToken.None).GetAwaiter().GetResult();
                             AssetFormatPolicy.VerifyPayload(knownFormat,bytes);return bytes;
                         },backing);
@@ -287,7 +287,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                 }
                 formats.Add(asset.Id,format);
                 var lease=assets.Stage(bytes);leases.Add(lease);
-                if(lease.Id!=asset.Id)throw new InvalidDataException("Asset identity mismatch.");
+                if(lease.Id!=asset.Id)throw new CadMessage("IO.AssetIdentityMismatch","Asset identity mismatch.").Corrupt();
             }
             var (structure,features)=Join(core,formats);
             var extensions=ImmutableArray.CreateBuilder<PreservedSection>();
@@ -318,11 +318,11 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
             if(includesMechanisms)snapshot=snapshot with{Mechanisms=Malformed(()=>MechanismSectionStorage.Read(mechanismSection.Bytes,mechanismSection.Entry.Encoding,mechanismSection.Entry.SchemaVersion,snapshot.Id))};
             if(includesConfigurations)snapshot=snapshot with{Configurations=Malformed(()=>ConfigurationSectionStorage.Read(configurationSection.Bytes,configurationSection.Entry.Encoding,configurationSection.Entry.SchemaVersion,snapshot.Parameters))};
             if(ExtendedModelingCapability.Uses(snapshot)&&!manifest.RequiredCapabilities.Contains(ExtendedModelingCapability.Name))
-                throw new InvalidDataException("Extended modeling features require their explicit capability declaration.");
+                throw new CadMessage("IO.ExtendedModelingFeaturesRequireExplicit","Extended modeling features require their explicit capability declaration.").Corrupt();
             if(drawings.DrawingSheets.Values.Any(s=>!s.WeldSymbols.IsEmpty)!=manifest.RequiredCapabilities.Contains(ExtendedModelingCapability.WeldSymbols))
-                throw new InvalidDataException("Drawing weld symbols require their explicit capability declaration.");
+                throw new CadMessage("IO.DrawingWeldSymbolsRequireExplicit","Drawing weld symbols require their explicit capability declaration.").Corrupt();
             if(drawings.DrawingSheets.Values.Any(s=>!s.SurfaceFinishSymbols.IsEmpty)!=manifest.RequiredCapabilities.Contains(ExtendedModelingCapability.SurfaceFinishSymbols))
-                throw new InvalidDataException("Drawing surface finish symbols require their explicit capability declaration.");
+                throw new CadMessage("IO.DrawingSurfaceFinishSymbolsRequire","Drawing surface finish symbols require their explicit capability declaration.").Corrupt();
             if(includesEngineering)snapshot=snapshot with{Materials=Malformed(()=>MaterialEngineeringSectionStorage.Attach(engineeringSection.Bytes,engineeringSection.Entry.Encoding,engineeringSection.Entry.SchemaVersion,snapshot.Materials))};
             if(includesMaterials)snapshot=snapshot with{Materials=Malformed(()=>MaterialAppearanceSectionStorage.Attach(materialDeclarations,snapshot.Materials,formats,assets))};
             if(includesGuidedReports)snapshot=snapshot with{Features=Malformed(()=>GuidedModelingReportStorage.Attach(guidedReports.Bytes,guidedReports.Entry.Encoding,guidedReports.Entry.SchemaVersion,snapshot.Features))};
@@ -332,7 +332,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
             if(includesOccurrences)snapshot=Malformed(()=>OccurrenceReferenceSectionStorage.Attach(snapshot,occurrenceDeclarations,formats));
             if(snapshot.Features.Values.Any(f=>f.Recipe is ExtrudeRecipe {Options:{Termination:ExtrusionTermination.FiniteSurface,Operation:ExtrusionOperation.NewBody}})&&
                 !manifest.RequiredCapabilities.Contains(FiniteSurfaceNewBodyCapability))
-                throw new InvalidDataException("Finite surface new-body author requires its explicit capability declaration.");
+                throw new CadMessage("IO.FiniteSurfaceNewBodyAuthor","Finite surface new-body author requires its explicit capability declaration.").Corrupt();
             Malformed(()=>{snapshot.Validate();return true;});using var verify=new DocumentAssetLease(snapshot,assets);
             foreach(var geometry in snapshot.ReferencedGeometry().DistinctBy(g=>g.Revision))
             {
@@ -353,7 +353,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                 await ConfirmDrawingPlanarSizesAsync(snapshot,assets,cancellationToken).ConfigureAwait(false);
                 await ConfirmDrawingHistoryAsync(snapshot,assets,cancellationToken).ConfigureAwait(false);
             }
-            catch(CadValidationException ex){throw new InvalidDataException("Exact contour, datum, edge projection or manufacturing cache differs from its stored native asset.",ex);}
+            catch(CadValidationException ex){throw new CadMessage("IO.ExactContourDatumEdgeProjection","Exact contour, datum, edge projection or manufacturing cache differs from its stored native asset.").Corrupt(ex);}
             var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();
             if(snapshot.Features.Values.Any(f=>f.Recipe is SweepRecipe or LoftRecipe&&f.GuidedModelingReport is null))
                 diagnostics.Add(new("IO.GUIDED_REPORT_UNKNOWN","One or more stored guided results have no per-result native modeling observations. Current SDK controls are not substituted for their unknown historical modeling errors."));
@@ -373,7 +373,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
         {
             token.ThrowIfCancellationRequested();
             var verifier=regionVerifier??datumResolver as ISketchExpressionRegionVerifier??
-                throw new NotSupportedException("Opening or saving region author groups requires exact native replay verification.");
+                throw new CadMessage("IO.OpeningSavingRegionAuthorGroups","Opening or saving region author groups requires exact native replay verification.").Unsupported();
             verifier.ConfirmExpressionRegions(sketch,token);
         }
     }
@@ -382,7 +382,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
         var features=snapshot.Features.Values.Where(f=>f.Recipe is ExtrudeRecipe {Options.Termination:ExtrusionTermination.FiniteSurface}).ToArray();
         if(features.Length==0)return;
         var resolver=surfaceExtrusionResolver??datumResolver as IFiniteSurfaceExtrusionResolver??
-            throw new NotSupportedException("Opening or saving finite surface extrusions requires exact native author replay verification.");
+            throw new CadMessage("IO.OpeningSavingFiniteSurfaceExtrusions","Opening or saving finite surface extrusions requires exact native author replay verification.").Unsupported();
         foreach(var feature in features)await resolver.ConfirmFiniteSurfaceExtrusionAsync((ExtrudeRecipe)feature.Recipe,feature.Result,assets,token).ConfigureAwait(false);
     }
     private async Task ConfirmModeledThreadsAsync(DocumentSnapshot snapshot,IAssetStore assets,CancellationToken token)
@@ -392,21 +392,21 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                 HolePatternRecipe {Template.Thread.Representation:ThreadHoleRepresentation.Modeled})).ToArray();
         if(features.Length==0)return;
         var resolver=threadVerifier??datumResolver as IMetricThreadVerifier??holeResolver as IMetricThreadVerifier??
-            throw new NotSupportedException("Opening or saving modeled thread results requires native author replay verification.");
+            throw new CadMessage("IO.OpeningSavingModeledThreadResults","Opening or saving modeled thread results requires native author replay verification.").Unsupported();
         foreach(var feature in features)await resolver.ConfirmModeledThreadAsync(feature.Recipe,feature.Result,assets,token).ConfigureAwait(false);
     }
     private async Task ConfirmFaceEditsAsync(DocumentSnapshot snapshot,IAssetStore assets,CancellationToken token)
     {
         var recipes=snapshot.Features.Values.Select(f=>f.Recipe).Where(r=>r is PlanarPushPullRecipe or DefeatureRecipe).ToArray();
         if(recipes.Length==0)return;
-        var resolver=faceEditResolver??datumResolver as IFaceEditResolver??throw new NotSupportedException("Opening or saving face-edit features requires an exact face resolver.");
+        var resolver=faceEditResolver??datumResolver as IFaceEditResolver??throw new CadMessage("IO.OpeningSavingFaceEditFeatures","Opening or saving face-edit features requires an exact face resolver.").Unsupported();
         foreach(var recipe in recipes)await resolver.ConfirmFaceEditRecipeAsync(recipe,assets,token).ConfigureAwait(false);
     }
     private async Task ConfirmContoursAsync(DocumentSnapshot snapshot,IAssetStore assets,CancellationToken token)
     {
         var recipes=snapshot.Features.Values.Select(f=>f.Recipe).OfType<ContourLocalRecipe>().ToArray();
         if(recipes.Length==0)return;
-        var resolver=contourResolver??datumResolver as IContourLocalResolver??throw new NotSupportedException("Opening or saving contour features requires an exact contour resolver.");
+        var resolver=contourResolver??datumResolver as IContourLocalResolver??throw new CadMessage("IO.OpeningSavingContourFeaturesRequires","Opening or saving contour features requires an exact contour resolver.").Unsupported();
         // Frozen and suppressed recipes still bind their retained historical source, never today's indices.
         foreach(var recipe in recipes)await resolver.ConfirmContourRecipeAsync(recipe,assets,token).ConfigureAwait(false);
     }
@@ -415,7 +415,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
         var projections=snapshot.Sketches.Values.SelectMany(s=>s.NativeProjections.Select(p=>(Sketch:s,Projection:p))).ToArray();
         if(projections.Length>0)
         {
-            var projector=edgeProjector??datumResolver as ISketchEdgeProjector??throw new NotSupportedException("Opening or saving native sketch projections requires an exact edge projector.");
+            var projector=edgeProjector??datumResolver as ISketchEdgeProjector??throw new CadMessage("IO.OpeningSavingNativeSketchProjections","Opening or saving native sketch projections requires an exact edge projector.").Unsupported();
             foreach(var (sketch,p) in projections)
             {
                 token.ThrowIfCancellationRequested();ExactSketchCurve curve;
@@ -433,7 +433,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
             }
         }
         var evidence=DatumConstructions.ExactSources(snapshot.Datums).ToArray();if(evidence.Length==0)return;
-        if(datumResolver is null)throw new NotSupportedException("Opening or saving exact datum sources requires an analytic geometry resolver.");
+        if(datumResolver is null)throw new CadMessage("IO.OpeningSavingExactDatumSources","Opening or saving exact datum sources requires an analytic geometry resolver.").Unsupported();
         foreach(var source in evidence)await datumResolver.ConfirmDatumGeometryAsync(source,assets,token).ConfigureAwait(false);
     }
     private async Task ConfirmHoleTablesAsync(DocumentSnapshot snapshot,IAssetStore assets,CancellationToken token)
@@ -444,12 +444,12 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
             .Concat(s.Dimensions.Where(d=>d.StaleReason is null).Select(d=>d.Hole).OfType<DrawingHoleEvidence>())).ToArray();
         if(current.Length==0)return;
         var resolver=holeResolver??datumResolver as IDrawingHoleResolver??
-            throw new NotSupportedException("Opening or saving current manufacturing hole tables requires an exact hole resolver.");
+            throw new CadMessage("IO.OpeningSavingCurrentManufacturingHole","Opening or saving current manufacturing hole tables requires an exact hole resolver.").Unsupported();
         foreach(var evidence in current)
         {
             token.ThrowIfCancellationRequested();
             var actual=await resolver.ResolveDrawingHoleAsync(snapshot,evidence.Source,assets,token).ConfigureAwait(false);
-            if(!evidence.SameProof(actual))throw new CadValidationException("Stored hole dimensions or original topology proof differ from the current solid.");
+            if(!evidence.SameProof(actual))throw CadMessage.Failure("IO.StoredHoleDimensionsOriginalTopology","Stored hole dimensions or original topology proof differ from the current solid.");
         }
     }
     private async Task ConfirmDrawingSizesAsync(DocumentSnapshot snapshot,IAssetStore assets,CancellationToken token)
@@ -458,12 +458,12 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
             .Concat(s.ControlFrames.Where(f=>f.StaleReason is null).Select(f=>f.SizeEvidence))).OfType<DrawingCylinderSizeEvidence>().ToArray();
         if(current.Length==0)return;
         var resolver=sizeResolver??datumResolver as IDrawingSizeResolver??holeResolver as IDrawingSizeResolver??
-            throw new NotSupportedException("Opening or saving current cylindrical manufacturing annotations requires an original size resolver.");
+            throw new CadMessage("IO.OpeningSavingCurrentCylindricalManufacturing","Opening or saving current cylindrical manufacturing annotations requires an original size resolver.").Unsupported();
         foreach(var evidence in current)
         {
             token.ThrowIfCancellationRequested();
             var actual=await resolver.ResolveDrawingCylinderSizeAsync(snapshot,evidence.Source,assets,token).ConfigureAwait(false);
-            if(!evidence.SameProof(actual))throw new CadValidationException("Stored manufacturing size dimensions or original rings differ from the current solid.");
+            if(!evidence.SameProof(actual))throw CadMessage.Failure("IO.StoredManufacturingSizeDimensionsOriginal","Stored manufacturing size dimensions or original rings differ from the current solid.");
         }
     }
     private async Task ConfirmDrawingPlanarSizesAsync(DocumentSnapshot snapshot,IAssetStore assets,CancellationToken token)
@@ -472,12 +472,12 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
             .Concat(s.ControlFrames.Where(f=>f.StaleReason is null).Select(f=>f.PlanarSizeEvidence))).OfType<DrawingPlanarSizeEvidence>().ToArray();
         if(current.Length==0)return;
         var resolver=planarSizeResolver??datumResolver as IDrawingPlanarSizeResolver??sizeResolver as IDrawingPlanarSizeResolver??holeResolver as IDrawingPlanarSizeResolver??
-            throw new NotSupportedException("Opening or saving current planar manufacturing annotations requires an original two-face size resolver.");
+            throw new CadMessage("IO.OpeningSavingCurrentPlanarManufacturing","Opening or saving current planar manufacturing annotations requires an original two-face size resolver.").Unsupported();
         foreach(var evidence in current)
         {
             token.ThrowIfCancellationRequested();
             var actual=await resolver.ResolveDrawingPlanarSizeAsync(snapshot,evidence.Source,evidence.OppositeSource,evidence.Internal,assets,token).ConfigureAwait(false);
-            if(!evidence.SameProof(actual))throw new CadValidationException("Stored planar width or either finite original domain differs from the current solid.");
+            if(!evidence.SameProof(actual))throw CadMessage.Failure("IO.StoredPlanarWidthEitherFinite","Stored planar width or either finite original domain differs from the current solid.");
         }
     }
     private async Task ConfirmRepetitionPresentationAsync(DocumentSnapshot snapshot,IAssetStore assets,CancellationToken token)
@@ -485,7 +485,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
         var features=snapshot.Features.Values.Where(f=>f.RepetitionPresentation is not null).ToArray();
         if(features.Length==0)return;
         var resolver=repetitionVerifier??datumResolver as IRepetitionPresentationVerifier??
-            throw new NotSupportedException("Opening or saving repetition presentation requires complete native replay verification.");
+            throw new CadMessage("IO.OpeningSavingRepetitionPresentationRequires","Opening or saving repetition presentation requires complete native replay verification.").Unsupported();
         foreach(var feature in features)
         {
             token.ThrowIfCancellationRequested();
@@ -505,21 +505,21 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
             .Where(p=>p.Source.HistoryOrigin is not null).Select(p=>(Sheet:s,Reference:p))).ToArray();
         if(current.Length==0)return;
         var resolver=drawingHistoryResolver??datumResolver as IDrawingTopologyHistoryResolver??holeResolver as IDrawingTopologyHistoryResolver??sizeResolver as IDrawingTopologyHistoryResolver??
-            throw new NotSupportedException("Opening or saving continued manufacturing attachments requires original native history verification.");
+            throw new CadMessage("IO.OpeningSavingContinuedManufacturingAttachments","Opening or saving continued manufacturing attachments requires original native history verification.").Unsupported();
         foreach(var (sheet,reference) in current)
         {
             token.ThrowIfCancellationRequested();
             var source=reference.Source;var target=sheet.Views.Single(v=>v.Id==reference.ViewId).Sources.Single(s=>s.Path.Equals(source.Path)&&s.Body==source.BodyId);
             var result=await resolver.ResolveDrawingHistoryAsync(snapshot,source.HistoryOrigin!,target,assets,token).ConfigureAwait(false);
             if(result.History.Status!=HistoryResolutionStatus.Resolved||result.Current!=source with{HistoryOrigin=null})
-                throw new CadValidationException("Stored manufacturing attachment no longer has one proven original native history chain.");
+                throw CadMessage.Failure("IO.StoredManufacturingAttachmentNoLonger","Stored manufacturing attachment no longer has one proven original native history chain.");
         }
     }
     public async Task<DocumentSettings> ReadSettingsAsync(string path,CancellationToken cancellationToken=default)
     {
         using var stream=File.OpenRead(path);using var zip=new ZipArchive(stream,ZipArchiveMode.Read);
         var entries=ValidateEntries(zip);var manifest=await ManifestAsync(entries,cancellationToken).ConfigureAwait(false);
-        var section=manifest.Sections.SingleOrDefault(x=>x.Kind=="document")??throw new InvalidDataException("Missing document section.");
+        var section=manifest.Sections.SingleOrDefault(x=>x.Kind=="document")??throw new CadMessage("IO.MissingDocumentSection","Missing document section.").Corrupt();
         var bytes=await ReadVerified(entries,section.Path,section.Length,section.Sha256,limits.MaxJsonBytes,cancellationToken).ConfigureAwait(false);
         var targets=new Dictionary<string,SectionFormat>{{"document",CadSectionMigrationRegistry.CurrentFormats["document"]}};
         var migrated=Migrate([Payload(section,bytes)],targets,cancellationToken);
@@ -535,79 +535,79 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
     {
         try{return read();}
         catch(Exception ex) when(ex is MessagePack.MessagePackSerializationException or NullReferenceException or ArgumentException or JsonException)
-        {throw new InvalidDataException("Malformed document sections.",ex);}
+        {throw new CadMessage("IO.MalformedDocumentSections","Malformed document sections.").Corrupt(ex);}
     }
     private Dictionary<string,ZipArchiveEntry> ValidateEntries(ZipArchive zip)
     {
-        if(zip.Entries.Count>limits.MaxEntries)throw new InvalidDataException("Too many ZIP entries.");
+        if(zip.Entries.Count>limits.MaxEntries)throw new CadMessage("IO.TooManyZIPEntries","Too many ZIP entries.").Corrupt();
         var result=new Dictionary<string,ZipArchiveEntry>(StringComparer.OrdinalIgnoreCase);long total=0;
         foreach(var entry in zip.Entries)
         {
             var name=entry.FullName;
             if(string.IsNullOrWhiteSpace(name)||name.StartsWith('/')||name.Contains('\\')||name.Contains(':')||
                 name.Split('/').Any(x=>x is "" or "." or "..")||!result.TryAdd(name,entry))
-                throw new InvalidDataException("Unsafe or duplicate archive path.");
+                throw new CadMessage("IO.UnsafeDuplicateArchivePath","Unsafe or duplicate archive path.").Corrupt();
             // Unix symlink file mode.
-            if(((entry.ExternalAttributes>>16)&0xF000)==0xA000)throw new InvalidDataException("Symbolic links are not supported.");
-            if(entry.Length<0||entry.Length>limits.MaxAssetBytes)throw new InvalidDataException("Entry exceeds limit.");
-            total=checked(total+entry.Length);if(total>limits.MaxTotalBytes)throw new InvalidDataException("Archive exceeds size limit.");
+            if(((entry.ExternalAttributes>>16)&0xF000)==0xA000)throw new CadMessage("IO.SymbolicLinksNotSupported","Symbolic links are not supported.").Corrupt();
+            if(entry.Length<0||entry.Length>limits.MaxAssetBytes)throw new CadMessage("IO.EntryExceedsLimit","Entry exceeds limit.").Corrupt();
+            total=checked(total+entry.Length);if(total>limits.MaxTotalBytes)throw new CadMessage("IO.ArchiveExceedsSizeLimit","Archive exceeds size limit.").Corrupt();
         }
         return result;
     }
     private async Task<CadManifest> ManifestAsync(Dictionary<string,ZipArchiveEntry> entries,CancellationToken token)
     {
-        if(!entries.TryGetValue("manifest.json",out var entry))throw new InvalidDataException("Missing manifest.");
+        if(!entries.TryGetValue("manifest.json",out var entry))throw new CadMessage("IO.MissingManifest","Missing manifest.").Corrupt();
         var bytes=await ReadBounded(entry,limits.MaxManifestBytes,token).ConfigureAwait(false);
-        var manifest=JsonSerializer.Deserialize<CadManifest>(bytes,CadJson.Options)??throw new InvalidDataException("Null manifest.");
-        if(manifest.Format!="Cadoryx"||manifest.ContainerVersion!=1)throw new NotSupportedException("Unsupported document container.");
+        var manifest=JsonSerializer.Deserialize<CadManifest>(bytes,CadJson.Options)??throw new CadMessage("IO.NullManifest","Null manifest.").Corrupt();
+        if(manifest.Format!="Cadoryx"||manifest.ContainerVersion!=1)throw new CadMessage("IO.UnsupportedDocumentContainer","Unsupported document container.").Unsupported();
         CadGuard.Id(manifest.DocumentId);CadGuard.Id(manifest.StateId);
-        if(manifest.AssetCatalogVersion is <0 or >1)throw new NotSupportedException("Unsupported asset catalog version.");
-        if(manifest.RequiredCapabilities.IsDefault||manifest.RequiredCapabilities.Except(CurrentCapabilities).Any())throw new NotSupportedException("Required capabilities are unsupported.");
-        if(manifest.Sections.IsDefault||manifest.Assets.IsDefault)throw new InvalidDataException("Missing manifest tables.");
+        if(manifest.AssetCatalogVersion is <0 or >1)throw new CadMessage("IO.UnsupportedAssetCatalogVersion","Unsupported asset catalog version.").Unsupported();
+        if(manifest.RequiredCapabilities.IsDefault||manifest.RequiredCapabilities.Except(CurrentCapabilities).Any())throw new CadMessage("IO.RequiredCapabilitiesUnsupported","Required capabilities are unsupported.").Unsupported();
+        if(manifest.Sections.IsDefault||manifest.Assets.IsDefault)throw new CadMessage("IO.MissingManifestTables","Missing manifest tables.").Corrupt();
         if(manifest.Sections.Select(x=>x.Kind).Distinct().Count()!=manifest.Sections.Length||
-            manifest.Assets.Select(x=>x.Id).Distinct().Count()!=manifest.Assets.Length)throw new InvalidDataException("Duplicate manifest identity.");
+            manifest.Assets.Select(x=>x.Id).Distinct().Count()!=manifest.Assets.Length)throw new CadMessage("IO.DuplicateManifestIdentity","Duplicate manifest identity.").Corrupt();
         var paths=new HashSet<string>(StringComparer.OrdinalIgnoreCase){"manifest.json"};
         foreach(var section in manifest.Sections)
         {
-            if(section.SchemaVersion<1||string.IsNullOrWhiteSpace(section.Kind)||!paths.Add(section.Path)||!entries.ContainsKey(section.Path))throw new InvalidDataException("Invalid section descriptor.");
+            if(section.SchemaVersion<1||string.IsNullOrWhiteSpace(section.Kind)||!paths.Add(section.Path)||!entries.ContainsKey(section.Path))throw new CadMessage("IO.InvalidSectionDescriptor","Invalid section descriptor.").Corrupt();
         }
         foreach(var asset in manifest.Assets)
         {
-            if(manifest.AssetCatalogVersion==1&&asset.Format is null)throw new InvalidDataException("Missing asset format descriptor.");
+            if(manifest.AssetCatalogVersion==1&&asset.Format is null)throw new CadMessage("IO.MissingAssetFormatDescriptor","Missing asset format descriptor.").Corrupt();
             asset.Format?.Validate();
-            asset.Id.Validate();if(asset.Id.Sha256!=asset.Sha256||!paths.Add(asset.Path)||!entries.ContainsKey(asset.Path))throw new InvalidDataException("Invalid asset descriptor.");
+            asset.Id.Validate();if(asset.Id.Sha256!=asset.Sha256||!paths.Add(asset.Path)||!entries.ContainsKey(asset.Path))throw new CadMessage("IO.InvalidAssetDescriptor","Invalid asset descriptor.").Corrupt();
         }
-        if(paths.Count!=entries.Count)throw new InvalidDataException("Archive contains unlisted payloads.");
+        if(paths.Count!=entries.Count)throw new CadMessage("IO.ArchiveContainsUnlistedPayloads","Archive contains unlisted payloads.").Corrupt();
         return manifest;
     }
     private static async Task<byte[]> ReadVerified(Dictionary<string,ZipArchiveEntry> entries,string path,long length,string hash,long limit,CancellationToken token)
     {
-        if(!entries.TryGetValue(path,out var entry)||entry.Length!=length)throw new InvalidDataException("Entry length mismatch.");
+        if(!entries.TryGetValue(path,out var entry)||entry.Length!=length)throw new CadMessage("IO.EntryLengthMismatch","Entry length mismatch.").Corrupt();
         var bytes=await ReadBounded(entry,limit,token).ConfigureAwait(false);
-        if(Hash(bytes)!=hash)throw new InvalidDataException("Entry SHA-256 mismatch: "+path);
+        if(Hash(bytes)!=hash)throw new CadMessage("IO.EntrySha256Mismatch","Entry SHA-256 mismatch: "+path,path).Corrupt();
         return bytes;
     }
     private static async Task<byte[]> ReadBounded(ZipArchiveEntry entry,long limit,CancellationToken token)
     {
-        if(entry.Length>limit||entry.Length>int.MaxValue)throw new InvalidDataException("Entry exceeds read limit.");
+        if(entry.Length>limit||entry.Length>int.MaxValue)throw new CadMessage("IO.EntryExceedsReadLimit","Entry exceeds read limit.").Corrupt();
         using var source=entry.Open();var bytes=new byte[(int)entry.Length];
         try{await source.ReadExactlyAsync(bytes,token).ConfigureAwait(false);}
-        catch(EndOfStreamException ex){throw new InvalidDataException("Truncated entry.",ex);}
-        if(await source.ReadAsync(new byte[1],token).ConfigureAwait(false)!=0)throw new InvalidDataException("Expanded entry exceeds declared length.");
+        catch(EndOfStreamException ex){throw new CadMessage("IO.TruncatedEntry","Truncated entry.").Corrupt(ex);}
+        if(await source.ReadAsync(new byte[1],token).ConfigureAwait(false)!=0)throw new CadMessage("IO.ExpandedEntryExceedsDeclaredLength","Expanded entry exceeds declared length.").Corrupt();
         return bytes;
     }
     private static async Task VerifyStream(Dictionary<string,ZipArchiveEntry> entries,string path,long length,string expected,long limit,CancellationToken token)
     {
-        if(length<0||length>limit||!entries.TryGetValue(path,out var entry)||entry.Length!=length)throw new InvalidDataException("Invalid asset length.");
+        if(length<0||length>limit||!entries.TryGetValue(path,out var entry)||entry.Length!=length)throw new CadMessage("IO.InvalidAssetLength","Invalid asset length.").Corrupt();
         using var source=entry.Open();using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer=System.Buffers.ArrayPool<byte>.Shared.Rent(65536);long total=0;
         try
         {
             int count;while((count=await source.ReadAsync(buffer,token).ConfigureAwait(false))!=0)
             {
-                total+=count;if(total>length)throw new InvalidDataException("Expanded asset exceeds declared length.");hash.AppendData(buffer,0,count);
+                total+=count;if(total>length)throw new CadMessage("IO.ExpandedAssetExceedsDeclaredLength","Expanded asset exceeds declared length.").Corrupt();hash.AppendData(buffer,0,count);
             }
-            if(total!=length||Convert.ToHexStringLower(hash.GetHashAndReset())!=expected)throw new InvalidDataException("Asset integrity check failed: "+path);
+            if(total!=length||Convert.ToHexStringLower(hash.GetHashAndReset())!=expected)throw new CadMessage("IO.AssetIntegrityCheckFailed","Asset integrity check failed: "+path,path).Corrupt();
         }
         finally{System.Buffers.ArrayPool<byte>.Shared.Return(buffer);}
     }

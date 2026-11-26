@@ -35,7 +35,7 @@ internal static partial class MessagePackSections
                     {
                         if(reader.TryReadNil()){writer.WriteNil();continue;}
                         int fields=reader.ReadArrayHeader(),oldLength=key==11?6:11;
-                        if(!trim&&fields>oldLength)throw new InvalidDataException("Typed datum fields in legacy drawings, including explicit nil, are not allowed.");
+                        if(!trim&&fields>oldLength)throw new CadMessage("IO.TypedDatumFieldsLegacyDrawings","Typed datum fields in legacy drawings, including explicit nil, are not allowed.").Corrupt();
                         int written=trim?Math.Min(fields,oldLength):fields;writer.WriteArrayHeader(written);
                         for(int field=0;field<fields;field++)
                         {if(field<written)writer.WriteRaw(reader.ReadRaw());else reader.Skip();}
@@ -50,14 +50,14 @@ internal static partial class MessagePackSections
         VisitLegacyDrawingAnnotations(bytes);
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s is null||s.Datums is null||s.Frames is null))
-            throw new InvalidDataException("Missing legacy manufacturing annotations.");
+            throw new CadMessage("IO.MissingLegacyManufacturingAnnotations","Missing legacy manufacturing annotations.").Corrupt();
         var next=old with{Sheets=old.Sheets.Select(s=>s with
         {
-            Datums=s.Datums!.Select(d=>d is not null?d with{FeatureType=0,Size=null}:throw new InvalidDataException("Missing legacy datum.")).ToArray(),
+            Datums=s.Datums!.Select(d=>d is not null?d with{FeatureType=0,Size=null}:throw new CadMessage("IO.MissingLegacyDatum","Missing legacy datum.").Corrupt()).ToArray(),
             Frames=s.Frames!.Select(f=>
             {
-                if(f is null||f.Datums is null)throw new InvalidDataException("Missing legacy control frame.");
-                var bindings=f.Datums.Select(id=>s.Datums!.SingleOrDefault(d=>d.Id==id)??throw new InvalidDataException("Missing legacy frame datum.")).ToArray();
+                if(f is null||f.Datums is null)throw new CadMessage("IO.MissingLegacyControlFrame","Missing legacy control frame.").Corrupt();
+                var bindings=f.Datums.Select(id=>s.Datums!.SingleOrDefault(d=>d.Id==id)??throw new CadMessage("IO.MissingLegacyFrameDatum","Missing legacy frame datum.").Corrupt()).ToArray();
                 // No native size proof existed in v9. Preserve authors, never manufacture proof from a cylinder classification.
                 string? stale=f.Stale;
                 if(f.Target==(int)DrawingToleranceTarget.Axis||

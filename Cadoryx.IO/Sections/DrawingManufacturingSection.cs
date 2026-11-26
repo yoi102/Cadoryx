@@ -25,26 +25,26 @@ public static class DrawingManufacturingSection
             [..s.Dimensions.Where(d=>d.Fit is not null).Select(d=>new FitData(d.Id,d.Fit!))],
             [..s.WeldSymbols.Where(w=>w.Detail is not null).Select(w=>new WeldData(w.Id,w.Detail!))],
             [..s.CentreMarks],[..s.Revisions],s.RevisionTablePositionMm)).ToArray();
-        if(rows.Length==0)throw new InvalidDataException("Drawing manufacturing partition requires content.");
+        if(rows.Length==0)throw new CadMessage("IO.DrawingManufacturingPartitionRequiresContent","Drawing manufacturing partition requires content.").Corrupt();
         return JsonSerializer.SerializeToUtf8Bytes(new ManufacturingData(rows),Json);
     }
     public static ImmutableDictionary<Guid,TechnicalDrawingSheet> Attach(ReadOnlyMemory<byte> bytes,string encoding,int version,ImmutableDictionary<Guid,TechnicalDrawingSheet> sheets)
     {
-        if(version!=1||encoding!="json")throw new NotSupportedException("Unsupported drawing manufacturing partition.");
+        if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedDrawingManufacturingPartition","Unsupported drawing manufacturing partition.").Unsupported();
         var data=JsonSerializer.Deserialize<ManufacturingData>(bytes.Span,Json);
         if(data?.Sheets is not {Length:>0} rows||rows.Any(r=>r?.Gaps is null||r.Fits is null||r.Welds is null||r.CentreMarks is null||r.Revisions is null||
             r.Gaps.Any(g=>g?.Gaps is not {Length:>0})||r.Fits.Any(x=>x?.Fit is null)||r.Welds.Any(w=>w?.Detail is null))||rows.Select(r=>r.Sheet).Distinct().Count()!=rows.Length)
-            throw new InvalidDataException("Malformed drawing manufacturing partition.");
+            throw new CadMessage("IO.MalformedDrawingManufacturingPartition","Malformed drawing manufacturing partition.").Corrupt();
         foreach(var row in rows)
         {
-            if(!sheets.TryGetValue(row.Sheet,out var sheet))throw new InvalidDataException("Drawing manufacturing data refers to a missing sheet.");
+            if(!sheets.TryGetValue(row.Sheet,out var sheet))throw new CadMessage("IO.DrawingManufacturingDataRefersMissing","Drawing manufacturing data refers to a missing sheet.").Corrupt();
             ImmutableArray<T> Join<T>(ImmutableArray<T> items,Func<T,Guid> id,IEnumerable<(Guid Id,Func<T,T> Change)> changes)
             {
                 var seen=new HashSet<Guid>();
                 foreach(var (key,change) in changes)
                 {
                     int index=-1;for(int i=0;i<items.Length;i++)if(id(items[i])==key){index=i;break;}
-                    if(index<0||!seen.Add(key))throw new InvalidDataException("Drawing manufacturing data refers to a missing or repeated object.");
+                    if(index<0||!seen.Add(key))throw new CadMessage("IO.DrawingManufacturingDataRefersMissingRepeated","Drawing manufacturing data refers to a missing or repeated object.").Corrupt();
                     items=items.SetItem(index,change(items[index]));
                 }
                 return items;
@@ -65,7 +65,7 @@ public static class DrawingManufacturingSection
         public override OccurrencePath Read(ref Utf8JsonReader reader,Type type,JsonSerializerOptions options)
         {
             var data=JsonSerializer.Deserialize<PathData>(ref reader,CadJson.Options);
-            return data?.Slots is {Length:>0} slots?new(new DocumentId(data.Document),slots.Select(s=>new ComponentSlotId(s))):throw new JsonException("Malformed instance path.");
+            return data?.Slots is {Length:>0} slots?new(new DocumentId(data.Document),slots.Select(s=>new ComponentSlotId(s))):throw new CadMessage("IO.MalformedInstancePath","Malformed instance path.").As(t=>new JsonException(t));
         }
         public override void Write(Utf8JsonWriter writer,OccurrencePath value,JsonSerializerOptions options)=>
             JsonSerializer.Serialize(writer,new PathData(value.DocumentId.Value,[..value.Slots.Select(s=>s.Value)]),CadJson.Options);

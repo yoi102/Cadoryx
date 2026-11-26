@@ -20,7 +20,7 @@ internal static class AssetCatalog
                 geometryIds.Add(references.TableAssetId);
                 using var lease=assets.Acquire(references.TableAssetId);var format=references.Format??AssetFormatPolicy.Inspect(lease.Content.Span);
                 AssetFormatPolicy.RequireReferenceTable(format);
-                if(metadata.TryGetValue(references.TableAssetId,out var old)&&old!=format)throw new InvalidDataException("Conflicting reference-table role.");
+                if(metadata.TryGetValue(references.TableAssetId,out var old)&&old!=format)throw new CadMessage("IO.ConflictingReferenceTableRole","Conflicting reference-table role.").Corrupt();
                 metadata[references.TableAssetId]=format;
                 SerializedReferenceAssetPolicy.VerifyGeometry(geometry,assets);
             }
@@ -29,7 +29,7 @@ internal static class AssetCatalog
                 geometryIds.Add(occurrences.TableAssetId);
                 using var lease=assets.Acquire(occurrences.TableAssetId);var format=occurrences.Format??AssetFormatPolicy.Inspect(lease.Content.Span);
                 AssetFormatPolicy.RequireOccurrenceTable(format);
-                if(metadata.TryGetValue(occurrences.TableAssetId,out var old)&&old!=format)throw new InvalidDataException("Conflicting occurrence-table role.");
+                if(metadata.TryGetValue(occurrences.TableAssetId,out var old)&&old!=format)throw new CadMessage("IO.ConflictingOccurrenceTableRole","Conflicting occurrence-table role.").Corrupt();
                 metadata[occurrences.TableAssetId]=format;SerializedOccurrenceAssetPolicy.VerifyGeometry(geometry,assets);
             }
         }
@@ -37,7 +37,7 @@ internal static class AssetCatalog
         {
             token.ThrowIfCancellationRequested();texture.Validate();
             using var lease=assets.Acquire(texture.AssetId);CadTexturePayload.Verify(texture,lease.Content.Span);
-            if(metadata.TryGetValue(texture.AssetId,out var old)&&old!=texture.Format)throw new InvalidDataException("Conflicting texture format or asset role.");
+            if(metadata.TryGetValue(texture.AssetId,out var old)&&old!=texture.Format)throw new CadMessage("IO.ConflictingTextureFormatAssetRole","Conflicting texture format or asset role.").Corrupt();
             metadata[texture.AssetId]=texture.Format;geometryIds.Add(texture.AssetId);
         }
         foreach(var id in snapshot.DrawingHistoryAssets())if(!metadata.ContainsKey(id))Add(id,null,false);
@@ -46,7 +46,7 @@ internal static class AssetCatalog
             geometryIds.Add(id);
             if(supplied is null){using var lease=assets.Acquire(id);supplied=AssetFormatPolicy.Inspect(lease.Content.Span);}
             if(xde)AssetFormatPolicy.RequireXde(supplied);else AssetFormatPolicy.RequireBRep(supplied);
-            if(metadata.TryGetValue(id,out var old)&&old!=supplied)throw new InvalidDataException("Conflicting format/provenance for the same asset.");
+            if(metadata.TryGetValue(id,out var old)&&old!=supplied)throw new CadMessage("IO.ConflictingFormatProvenanceSameAsset","Conflicting format/provenance for the same asset.").Corrupt();
             metadata[id]=supplied;
         }
         var extensions=snapshot.Extensions.IsDefault?[]:snapshot.Extensions.Select(e=>e.PayloadAssetId).ToHashSet();
@@ -55,11 +55,11 @@ internal static class AssetCatalog
         {
             token.ThrowIfCancellationRequested();
             if(extensions.Contains(id)&&!geometryIds.Contains(id)&&(snapshot.RetainedAssets.IsDefault||!snapshot.RetainedAssets.Contains(id)))continue;
-            if(extensions.Count==0&&!geometryIds.Contains(id))throw new InvalidDataException("Retained assets require an extension section.");
+            if(extensions.Count==0&&!geometryIds.Contains(id))throw new CadMessage("IO.RetainedAssetsRequireExtensionSection","Retained assets require an extension section.").Corrupt();
             using var lease=assets.Acquire(id);
             var format=metadata.GetValueOrDefault(id)??snapshot.RetainedAssetFormats?.GetValueOrDefault(id)??AssetFormat.Opaque;
             if(snapshot.RetainedAssetFormats?.TryGetValue(id,out var retained)==true&&retained!=format)
-                throw new InvalidDataException("Retained format conflicts with geometry provenance.");
+                throw new CadMessage("IO.RetainedFormatConflictsGeometryProvenance","Retained format conflicts with geometry provenance.").Corrupt();
             // Unknown extension payloads are copied, not decoded, even when they declare a future OCCT format.
             if(geometryIds.Contains(id))AssetFormatPolicy.VerifyPayload(format,lease.Content.Span);
             else format.Validate();

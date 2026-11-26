@@ -14,20 +14,20 @@ public static class DrawingTemplateFile
     public static DrawingTemplateDefinition Read(string path)
     {
         using var stream=File.OpenRead(path);
-        if(stream.Length>128*1024)throw new InvalidDataException("Drawing template exceeds 128 KiB.");
+        if(stream.Length>128*1024)throw new CadMessage("IO.DrawingTemplateExceeds128KiB","Drawing template exceeds 128 KiB.").Corrupt();
         try
         {
-            var envelope=JsonSerializer.Deserialize<Envelope>(stream,Options)??throw new InvalidDataException("Empty drawing template.");
-            if(envelope.Version!=1||envelope.Template is null)throw new InvalidDataException("Unsupported drawing template version.");
+            var envelope=JsonSerializer.Deserialize<Envelope>(stream,Options)??throw new CadMessage("IO.EmptyDrawingTemplate","Empty drawing template.").Corrupt();
+            if(envelope.Version!=1||envelope.Template is null)throw new CadMessage("IO.UnsupportedDrawingTemplateVersion","Unsupported drawing template version.").Corrupt();
             envelope.Template.Validate();return envelope.Template;
         }
         catch(Exception error) when(error is JsonException or CadValidationException or ArgumentException)
-        {throw new InvalidDataException("Invalid drawing template.",error);}
+        {throw new CadMessage("IO.InvalidDrawingTemplate","Invalid drawing template.").Corrupt(error);}
     }
     public static void Write(DrawingTemplateDefinition entry,string path)
     {
         entry.Validate();var bytes=JsonSerializer.SerializeToUtf8Bytes(new Envelope(1,entry),Options);
-        if(bytes.Length>128*1024)throw new InvalidDataException("Drawing template exceeds 128 KiB.");
+        if(bytes.Length>128*1024)throw new CadMessage("IO.DrawingTemplateExceeds128KiB","Drawing template exceeds 128 KiB.").Corrupt();
         var full=Path.GetFullPath(path);var temporary=full+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{File.WriteAllBytes(temporary,bytes);File.Move(temporary,full,true);}
         finally{if(File.Exists(temporary))File.Delete(temporary);}

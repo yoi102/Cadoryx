@@ -13,19 +13,19 @@ public static class MaterialEngineeringSectionStorage
     public static byte[] Encode(IEnumerable<CadMaterial> materials)
     {
         var rows=materials.Where(m=>m.Engineering is not null).OrderBy(m=>m.Id.Value).Select(m=>new MaterialEngineeringData(m.Id.Value,m.Engineering!)).ToArray();
-        if(rows.Length==0)throw new InvalidDataException("Material engineering partition requires properties.");
+        if(rows.Length==0)throw new CadMessage("IO.MaterialEngineeringPartitionRequiresProperties","Material engineering partition requires properties.").Corrupt();
         return JsonSerializer.SerializeToUtf8Bytes(new MaterialEngineeringTable(rows),CadJson.Options);
     }
     public static ImmutableDictionary<MaterialId,CadMaterial> Attach(ReadOnlyMemory<byte> bytes,string encoding,int version,ImmutableDictionary<MaterialId,CadMaterial> materials)
     {
-        if(version!=1||encoding!="json")throw new NotSupportedException("Unsupported material engineering partition.");
+        if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedMaterialEngineeringPartition","Unsupported material engineering partition.").Unsupported();
         var data=JsonSerializer.Deserialize<MaterialEngineeringTable>(bytes.Span,CadJson.Options);
         if(data?.Materials is not {Length:>0} rows||rows.Any(r=>r?.Engineering is null)||rows.Select(r=>r.Material).Distinct().Count()!=rows.Length)
-            throw new InvalidDataException("Malformed material engineering partition.");
+            throw new CadMessage("IO.MalformedMaterialEngineeringPartition","Malformed material engineering partition.").Corrupt();
         foreach(var row in rows)
         {
             row.Engineering.Validate();
-            if(!materials.TryGetValue(new(row.Material),out var material))throw new InvalidDataException("Engineering properties refer to a missing material.");
+            if(!materials.TryGetValue(new(row.Material),out var material))throw new CadMessage("IO.EngineeringPropertiesReferMissingMaterial","Engineering properties refer to a missing material.").Corrupt();
             materials=materials.SetItem(material.Id,material with{Engineering=row.Engineering});
         }
         return materials;

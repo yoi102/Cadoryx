@@ -24,12 +24,12 @@ public static class VaultRelations
         var result=new List<VaultLink>();var seen=new HashSet<VaultVersionRef>{start};var level=new List<VaultVersionRef>{start};
         for(int depth=1;level.Count>0;depth++)
         {
-            if(depth>MaxDepth)throw new CadValidationException($"The relations are nested deeper than {MaxDepth}.");
+            if(depth>MaxDepth)throw CadMessage.Failure("IO.RelationsNestedDeeper",$"The relations are nested deeper than {MaxDepth}.",MaxDepth);
             var following=new List<VaultVersionRef>();
             foreach(var at in level)
                 foreach(var link in links(at))
                 {
-                    if(result.Count>=vault.Limits.MaxLinks)throw new CadValidationException("The relation query exceeds its limit.");
+                    if(result.Count>=vault.Limits.MaxLinks)throw CadMessage.Failure("IO.RelationQueryExceedsLimit","The relation query exceeds its limit.");
                     result.Add(link with{Depth=depth});
                     if(recursive&&link.Kind==VaultRelationKind.Uses&&next(link) is {} to&&seen.Add(to))following.Add(to);
                 }

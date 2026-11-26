@@ -19,10 +19,10 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
         bool overwrite=false,IProgress<DeliveryProgress>? progress=null,CancellationToken token=default)
     {
         options.Validate();snapshot.Validate();token.ThrowIfCancellationRequested();
-        if(options.Output!=DeliveryOutput.ExchangeAudit||Formats(options).Length==0)throw new CadValidationException("Select at least one exchange format for measurement.");
-        if(kernel is not IExchangeObservationService observer)throw new CadValidationException("The kernel has no native exchange observation service.");
-        path=Path.GetFullPath(path);if(!Path.GetExtension(path).Equals(".zip",StringComparison.OrdinalIgnoreCase))throw new CadValidationException("Exchange measurement requires a .zip output.");
-        if(!overwrite&&File.Exists(path))throw new IOException("Output exists; replacement was not requested.");
+        if(options.Output!=DeliveryOutput.ExchangeAudit||Formats(options).Length==0)throw CadMessage.Failure("IO.SelectLeastOneExchangeFormat","Select at least one exchange format for measurement.");
+        if(kernel is not IExchangeObservationService observer)throw CadMessage.Failure("IO.KernelNoNativeExchangeObservation","The kernel has no native exchange observation service.");
+        path=Path.GetFullPath(path);if(!Path.GetExtension(path).Equals(".zip",StringComparison.OrdinalIgnoreCase))throw CadMessage.Failure("IO.ExchangeMeasurementRequiresZipOutput","Exchange measurement requires a .zip output.");
+        if(!overwrite&&File.Exists(path))throw new CadMessage("IO.OutputExistsReplacementNotRequested","Output exists; replacement was not requested.").As(t=>new IOException(t));
         var leases=new List<IAssetLease>();string? work=null;
         try
         {
@@ -43,7 +43,7 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
                     string before=await Hash(file,token);Stage("Re-import "+format);
                     using var reopened=await kernel.ImportAsync(file,assets,token);
                     var observed=await observer.ObserveExchangeAsync(reopened.Snapshot,assets,false,token);string after=await Hash(file,token);
-                    if(before!=after)throw new IOException("The measured exchange file changed during re-import.");
+                    if(before!=after)throw new CadMessage("IO.MeasuredExchangeFileChangedDuring","The measured exchange file changed during re-import.").As(t=>new IOException(t));
                     measured.Add(new(format,entry,new FileInfo(file).Length,after,observed,exported.Diagnostics,reopened.Diagnostics,
                         ExchangeMeasuredReport.Compare(source,observed,format,exportOptions,ExchangeMeasuredReport.DeclaredUnit(format,file))){DeclaredUnit=ExchangeMeasuredReport.DeclaredUnit(format,file)});
                 }
@@ -75,28 +75,28 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
         var allowed=new HashSet<string>(StringComparer.Ordinal){"report.json","export.step","export.iges","export.stl"};
         if(zip.Entries.Count is <2 or >4||zip.Entries.Select(e=>e.FullName).Distinct(StringComparer.Ordinal).Count()!=zip.Entries.Count||
             zip.Entries.Any(e=>!allowed.Contains(e.FullName)||e.Length<0||e.Length>8L*1024*1024*1024)||zip.Entries.Sum(e=>e.Length)>16L*1024*1024*1024)
-            throw new InvalidDataException("Invalid exchange measurement entries or sizes.");
-        var entry=zip.GetEntry("report.json")??throw new InvalidDataException("Missing measurement report.");
-        if(entry.Length>4*1024*1024)throw new InvalidDataException("Measurement report is too large.");
+            throw new CadMessage("IO.InvalidExchangeMeasurementEntriesSizes","Invalid exchange measurement entries or sizes.").Corrupt();
+        var entry=zip.GetEntry("report.json")??throw new CadMessage("IO.MissingMeasurementReport","Missing measurement report.").Corrupt();
+        if(entry.Length>4*1024*1024)throw new CadMessage("IO.MeasurementReportTooLarge","Measurement report is too large.").Corrupt();
         ExchangeMeasuredReport report;
         try
         {
             await using var input=entry.Open();
-            report=await JsonSerializer.DeserializeAsync<ExchangeMeasuredReport>(input,Json,token)??throw new InvalidDataException("Empty measurement report.");
+            report=await JsonSerializer.DeserializeAsync<ExchangeMeasuredReport>(input,Json,token)??throw new CadMessage("IO.EmptyMeasurementReport","Empty measurement report.").Corrupt();
         }
-        catch(JsonException ex){throw new InvalidDataException("Invalid measurement report JSON.",ex);}
+        catch(JsonException ex){throw new CadMessage("IO.InvalidMeasurementReportJSON","Invalid measurement report JSON.").Corrupt(ex);}
         if(report.SchemaVersion is <1 or >ExchangeMeasuredReport.CurrentSchema||report.Basis!=ExchangeMeasuredReport.LocalBasis||string.IsNullOrWhiteSpace(report.Kernel)||report.Options is null||
             !Guid.TryParse(report.DocumentId,out var document)||document==Guid.Empty||!Guid.TryParse(report.StateId,out var state)||state==Guid.Empty||
             report.Formats.IsDefaultOrEmpty||report.Formats.Any(m=>m is null)||
             report.SourceAssetHashes.IsDefaultOrEmpty||report.SourceAssetHashes.Any(h=>!IsHash(h))||
             !report.SourceAssetHashes.SequenceEqual(report.SourceAssetHashes.Distinct().Order())||
             report.NotMeasured.IsDefaultOrEmpty||report.NotMeasured.Any(string.IsNullOrWhiteSpace))
-            throw new InvalidDataException("Invalid exchange measurement report identity or basis.");
+            throw new CadMessage("IO.InvalidExchangeMeasurementReportIdentity","Invalid exchange measurement report identity or basis.").Corrupt();
         report.Options.Validate();ValidateObservation(report.Source);
         var expected=Formats(report.Options);
         if(report.Options.Output!=DeliveryOutput.ExchangeAudit||report.Formats.Length!=expected.Length||
             !report.Formats.Select(m=>m.Format).Order().SequenceEqual(expected.Order())||zip.Entries.Count!=report.Formats.Length+1)
-            throw new InvalidDataException("Measurement formats differ from options.");
+            throw new CadMessage("IO.MeasurementFormatsDifferOptions","Measurement formats differ from options.").Corrupt();
         foreach(var measured in report.Formats)
         {
             token.ThrowIfCancellationRequested();ValidateObservation(measured.Reopened);
@@ -105,15 +105,15 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
                 measured.Comparisons.IsDefaultOrEmpty||measured.Comparisons.Any(c=>c is null)||
                 !measured.Comparisons.SequenceEqual(ExchangeMeasuredReport.Compare(report.Source,measured.Reopened,measured.Format,
                     new(report.Options.LinearDeflectionMm,report.Options.AngularDeflectionRad,VisibleOnly:report.Options.VisibleOnly),report.SchemaVersion,measured.DeclaredUnit)))
-                throw new InvalidDataException("Invalid measured comparisons or entry.");
-            var payload=zip.GetEntry(measured.Entry)??throw new InvalidDataException("Missing measured exchange file.");
-            if(payload.Length!=measured.Bytes)throw new InvalidDataException("Measured exchange size mismatch.");
+                throw new CadMessage("IO.InvalidMeasuredComparisonsEntry","Invalid measured comparisons or entry.").Corrupt();
+            var payload=zip.GetEntry(measured.Entry)??throw new CadMessage("IO.MissingMeasuredExchangeFile","Missing measured exchange file.").Corrupt();
+            if(payload.Length!=measured.Bytes)throw new CadMessage("IO.MeasuredExchangeSizeMismatch","Measured exchange size mismatch.").Corrupt();
             await using var input=payload.Open();if(Convert.ToHexStringLower(await SHA256.HashDataAsync(input,token))!=measured.Sha256)
-                throw new InvalidDataException("Measured exchange hash mismatch.");
+                throw new CadMessage("IO.MeasuredExchangeHashMismatch","Measured exchange hash mismatch.").Corrupt();
             if(report.SchemaVersion>=3&&measured.Format!="STL")
             {
                 await using var text=payload.Open();using var reader=new StreamReader(text);
-                if(ExchangeMeasuredReport.DeclaredUnit(measured.Format,Lines(reader))!=measured.DeclaredUnit)throw new InvalidDataException("The declared unit differs from the measured file.");
+                if(ExchangeMeasuredReport.DeclaredUnit(measured.Format,Lines(reader))!=measured.DeclaredUnit)throw new CadMessage("IO.DeclaredUnitDiffersMeasuredFile","The declared unit differs from the measured file.").Corrupt();
             }
         }
         return report;
@@ -127,35 +127,35 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
             value.PartReuseCounts.IsDefaultOrEmpty||value.PartReuseCounts.Length!=value.PartDefinitions||value.PartReuseCounts.Any(n=>n<1)||
             value.Occurrences.IsDefaultOrEmpty||value.Occurrences.Length>4096||value.OverallColorPalette.IsDefaultOrEmpty||value.SourceStyleColorPalette.IsDefault||value.EffectiveColorPalette.IsDefaultOrEmpty||
             !CanonicalPalette(value.OverallColorPalette)||!CanonicalPalette(value.SourceStyleColorPalette)||!CanonicalPalette(value.EffectiveColorPalette))
-            throw new InvalidDataException("Invalid exchange observation counts.");
+            throw new CadMessage("IO.InvalidExchangeObservationCounts","Invalid exchange observation counts.").Corrupt();
         value.BoundsMm.Validate();CadGuard.Finite(value.SurfaceAreaMm2,value.KnownSolidVolumeMm3);
         if(value.BodyColors.IsDefault||value.BodyMaterials.IsDefault||value.Pmi.IsDefault||value.BodyColors.Length>256||value.BodyMaterials.Length>256||value.Pmi.Length>100000||
-            value.BodyMaterials.Any(m=>m is null)||value.Pmi.Any(m=>m is null))throw new InvalidDataException("Invalid exchange body or PMI observations.");
-        if(value.SurfaceAreaMm2<0||value.KnownSolidVolumeMm3<0)throw new InvalidDataException("Invalid exchange mass properties.");
+            value.BodyMaterials.Any(m=>m is null)||value.Pmi.Any(m=>m is null))throw new CadMessage("IO.InvalidExchangeBodyPMIObservations","Invalid exchange body or PMI observations.").Corrupt();
+        if(value.SurfaceAreaMm2<0||value.KnownSolidVolumeMm3<0)throw new CadMessage("IO.InvalidExchangeMassProperties","Invalid exchange mass properties.").Corrupt();
         var groups=new Dictionary<int,ExchangeOccurrenceObservation>();var reuse=new Dictionary<int,int>();
         long bodies=0;
         for(int i=0;i<value.Occurrences.Length;i++)
         {
             var item=value.Occurrences[i];if(item is null||item.Order!=i||item.Depth is <1 or >128||item.DefinitionGroup<0||item.BodyCount is <0 or >256||
-                string.IsNullOrWhiteSpace(item.Name)||string.IsNullOrWhiteSpace(item.DefinitionName))throw new InvalidDataException("Invalid exchange graph observation.");
+                string.IsNullOrWhiteSpace(item.Name)||string.IsNullOrWhiteSpace(item.DefinitionName))throw new CadMessage("IO.InvalidExchangeGraphObservation","Invalid exchange graph observation.").Corrupt();
             item.WorldTransform.Validate();
             if((i==0&&item.Depth!=1)||(i>0&&item.Depth>value.Occurrences[i-1].Depth+1)||
-                (item.Assembly?item.BodyCount!=0:item.BodyCount<1))throw new InvalidDataException("Invalid exchange occurrence depth or body count.");
+                (item.Assembly?item.BodyCount!=0:item.BodyCount<1))throw new CadMessage("IO.InvalidExchangeOccurrenceDepthBody","Invalid exchange occurrence depth or body count.").Corrupt();
             if(groups.TryGetValue(item.DefinitionGroup,out var definition))
             {
                 if(definition.DefinitionName!=item.DefinitionName||definition.Assembly!=item.Assembly||definition.BodyCount!=item.BodyCount)
-                    throw new InvalidDataException("Inconsistent observed definition group.");
+                    throw new CadMessage("IO.InconsistentObservedDefinitionGroup","Inconsistent observed definition group.").Corrupt();
             }
             else
             {
-                if(item.DefinitionGroup!=groups.Count)throw new InvalidDataException("Noncanonical observed definition groups.");
+                if(item.DefinitionGroup!=groups.Count)throw new CadMessage("IO.NoncanonicalObservedDefinitionGroups","Noncanonical observed definition groups.").Corrupt();
                 groups.Add(item.DefinitionGroup,item);
             }
             bodies+=item.BodyCount;
             if(!item.Assembly)reuse[item.DefinitionGroup]=reuse.GetValueOrDefault(item.DefinitionGroup)+1;
         }
         if(bodies!=value.BodyInstances||reuse.Count!=value.PartDefinitions||!value.PartReuseCounts.SequenceEqual(reuse.Values.Order()))
-            throw new InvalidDataException("Observation graph and summary counts differ.");
+            throw new CadMessage("IO.ObservationGraphSummaryCountsDiffer","Observation graph and summary counts differ.").Corrupt();
     }
     private static bool CanonicalPalette(ImmutableArray<uint> palette)=>palette.SequenceEqual(palette.Distinct().Order());
 }

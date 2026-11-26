@@ -42,7 +42,7 @@ internal static partial class MessagePackSections
         SmoothContourRadius r=>new("smooth",[r.First,r.Last,r.FirstDerivative,r.LastDerivative]),
         SampledContourRadius r=>new("sampled",[],Samples:r.Samples.Select(s=>new PackContourSample(s.Id,s.Parameter,s.Radius)).ToArray()),
         SplineContourRadius r=>new("spline",[],Poles:r.Poles.Select(s=>new PackContourPole(s.Id,s.Radius)).ToArray(),Knots:r.Knots.ToArray(),Multiplicities:r.Multiplicities.ToArray(),Degree:r.Degree),
-        _=>throw new InvalidDataException("Unknown contour law.")
+        _=>throw new CadMessage("IO.UnknownContourLaw","Unknown contour law.").Corrupt()
     };
     private static ContourRadiusLaw ReadContourLaw(PackContourRadius r)
     {
@@ -53,7 +53,7 @@ internal static partial class MessagePackSections
                 ("constant",{Length:1})=>new ConstantContourRadius(r.Numbers[0]),
                 ("linear",{Length:2})=>new LinearContourRadius(r.Numbers[0],r.Numbers[1]),
                 ("smooth",{Length:4})=>new SmoothContourRadius(r.Numbers[0],r.Numbers[1],r.Numbers[2],r.Numbers[3]),
-                _=>throw new InvalidDataException("Invalid analytical contour law payload.")
+                _=>throw new CadMessage("IO.InvalidAnalyticalContourLawPayload","Invalid analytical contour law payload.").Corrupt()
             };
         else if(r.Kind=="sampled"&&r.Numbers is {Length:0}&&r.Samples is {Length:>=2 and <=256} samples&&samples.All(s=>s is not null)&&
             r.Poles is null&&r.Knots is null&&r.Multiplicities is null&&r.Degree is null)
@@ -61,7 +61,7 @@ internal static partial class MessagePackSections
         else if(r.Kind=="spline"&&r.Numbers is {Length:0}&&r.Samples is null&&r.Poles is {Length:>=2 and <=256} poles&&poles.All(p=>p is not null)&&
             r.Knots is {Length:>=2 and <=256} knots&&r.Multiplicities is {Length:>=2 and <=256} mults&&r.Degree is {} degree)
             law=new SplineContourRadius(poles.Select(p=>new ContourRadiusPole(p.Id,p.Radius)).ToImmutableArray(),knots.ToImmutableArray(),mults.ToImmutableArray(),degree);
-        else throw new InvalidDataException("Unexpected contour law companion.");
+        else throw new CadMessage("IO.UnexpectedContourLawCompanion","Unexpected contour law companion.").Corrupt();
         law.Validate();return law;
     }
     private static ContourLocalRecipe ReadContourRecipe(PackRecipe r)
@@ -73,7 +73,7 @@ internal static partial class MessagePackSections
             r.HolePattern is not null||r.ExtrusionPattern is not null||r.SplineKnots is not null||r.SplineHoleKnots is not null||
             r.ContourLocal?.Programs is not {Length:>=1 and <=256} programs||programs.Any(p=>p is null||p.Seed is null||p.Chain is null||
                 p.Chain.Members is not {Length:>=1 and <=4096}||p.Chain.Members.Any(m=>m is null)))
-            throw new InvalidDataException("Unexpected contour recipe or companion payload.");
+            throw new CadMessage("IO.UnexpectedContourRecipeCompanionPayload","Unexpected contour recipe or companion payload.").Corrupt();
         var recipe=new ContourLocalRecipe(G(r.Sources[0]),(LocalFeatureOperation)r.Operation,programs.Select(p=>new ContourLocalProgram(p.Id,UnpackExact(p.Seed),
             new(p.Chain.Members.Select(m=>new ContourChainMember(m.Edge,m.FirstVertex,m.LastVertex,m.FirstParameter,m.LastParameter)).ToImmutableArray(),
                 p.Chain.FirstVertex,p.Chain.LastVertex,p.Chain.Closed,p.Chain.ClosedAndTangent,p.Chain.Length),
@@ -90,7 +90,7 @@ internal static partial class MessagePackSections
             f.Recipe.ExtrusionPattern is {} pattern&&ContainsContour(pattern.Template)||
             f.Recipe.Guided?.Sweep is {} sweep&&ContainsContour(sweep.Section)||
             f.Recipe.Guided?.Loft is {} loft&&loft.Channels.Any(c=>c.Profiles.Any(ContainsContour))))
-            throw new InvalidDataException("Contour authoring in legacy feature schema.");
+            throw new CadMessage("IO.ContourAuthoringLegacyFeatureSchema","Contour authoring in legacy feature schema.").Corrupt();
         return bytes;
     }
 }

@@ -38,7 +38,7 @@ public sealed record PackWorkPlaneDatum([property:Key(0)] Guid Datum,[property:K
 internal static partial class MessagePackSections
 {
     private static PackDatumVector DV(Vector3d p)=>new(p.X,p.Y,p.Z);
-    private static Vector3d DV(PackDatumVector p)=>p is null?throw new InvalidDataException("Missing datum coordinate."):new(p.X,p.Y,p.Z);
+    private static Vector3d DV(PackDatumVector p)=>p is null?throw new CadMessage("IO.MissingDatumCoordinate","Missing datum coordinate.").Corrupt():new(p.X,p.Y,p.Z);
     private static PackExactDatum DE(ExactDatumGeometry p)=>new(PackExact(p.Selection),G(p.Source),(int)p.Kind,DV(p.Point),DV(p.Direction),p.Radius);
     private static ExactDatumGeometry DE(PackExactDatum p)=>new(UnpackExact(p.Selection),G(p.Source),(ExactDatumKind)p.Kind,DV(p.Point),DV(p.Direction),p.Radius);
     private static PackDatumSource DS(DatumPlaneSource s)=>new((int)s.Kind,(int)s.Basis,s.Datum,s.Feature?.Value,s.Boundary is {} b?(int)b:null,s.Exact is {} e?DE(e):null,s.AuthoredFrame is {} a?T(a):null,s.Point);
@@ -56,13 +56,13 @@ internal static partial class MessagePackSections
     {
         var book=Read<PackDatumBook>(bytes);
         if(book.Planes is null||book.SketchBindings is null||book.Planes.Length+(book.Axes?.Length??0)+(book.Points?.Length??0)>256||book.SketchBindings.Length>4096||book.WorkPlane?.Slots is {Length:>128})
-            throw new InvalidDataException("Invalid or oversized datum book.");
+            throw new CadMessage("IO.InvalidOversizedDatumBook","Invalid or oversized datum book.").Corrupt();
         ExactDatumGeometry? Evidence(ExactDatumGeometry? e)
         {
             if(e is null||formats is null)return e;
-            if(!formats.TryGetValue(e.Source.AssetId,out var format))throw new InvalidDataException("Missing exact datum asset.");
+            if(!formats.TryGetValue(e.Source.AssetId,out var format))throw new CadMessage("IO.MissingExactDatumAsset","Missing exact datum asset.").Corrupt();
             var source=e.Source.Source;
-            if(source is not null){if(!formats.TryGetValue(source.ContextAssetId,out var context))throw new InvalidDataException("Missing exact datum XDE context.");source=source with{Format=context};}
+            if(source is not null){if(!formats.TryGetValue(source.ContextAssetId,out var context))throw new CadMessage("IO.MissingExactDatumXDEContext","Missing exact datum XDE context.").Corrupt();source=source with{Format=context};}
             return e with{Source=AttachReferenceFormat(e.Source with{Format=format,Source=source},formats)};
         }
         DatumPlaneSource Source(PackDatumSource s){var value=DS(s);return value with{Exact=Evidence(value.Exact)};}
@@ -86,7 +86,7 @@ internal static partial class MessagePackSections
         var b=Read<PackDatumBook>(bytes);
         static bool Extended(PackDatumSource s)=>s.Kind>2||s.Exact is not null||s.Authored is not null||s.Point is not null;
         if(b.Axes is not null||b.Points is not null||b.Planes is null||b.Planes.Any(p=>p.Stale||p.HingeAxis is not null||Extended(p.Primary)||p.Secondary is {} s&&Extended(s)))
-            throw new InvalidDataException("Extended datum data in legacy schema.");
+            throw new CadMessage("IO.ExtendedDatumDataLegacySchema","Extended datum data in legacy schema.").Corrupt();
         return bytes;
     }
 }

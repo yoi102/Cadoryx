@@ -23,7 +23,7 @@ internal static partial class MessagePackSections
     private static AssemblyMirrorDefinition Mirror(PackAssemblyMirrorDefinition m)
     {
         if(m is null||m.Bodies is null||m.Slots is null||m.Bodies.Length>100000||m.Slots.Length>100000||
-            m.Bodies.Any(b=>b is null)||m.Slots.Any(s=>s is null))throw new InvalidDataException("Malformed mirror definition map.");
+            m.Bodies.Any(b=>b is null)||m.Slots.Any(s=>s is null))throw new CadMessage("IO.MalformedMirrorDefinitionMap","Malformed mirror definition map.").Corrupt();
         return new(new(m.Source),new(m.Target),m.Bodies.Select(b=>new AssemblyMirrorBody(new(b.Source),new(b.Target),new(b.SourceAsset),new(b.SourceRevision),new(b.ResultAsset),new(b.ResultRevision))).ToImmutableArray(),
             m.Slots.Select(s=>new AssemblyMirrorSlot(new(s.Source),new(s.Target))).ToImmutableArray());
     }
@@ -31,7 +31,7 @@ internal static partial class MessagePackSections
     {
         var pack=Read<PackAssemblyPatterns>(bytes);
         if(pack.Patterns is null||pack.Patterns.Any(p=>p is null||p.Mirrors is not null||(RepetitionKind)p.Kind==RepetitionKind.Mirror))
-            throw new InvalidDataException("Legacy assembly array section contains undeclared mirror data.");
+            throw new CadMessage("IO.LegacyAssemblyArraySectionContains","Legacy assembly array section contains undeclared mirror data.").Corrupt();
         return Serialize(pack with{Patterns=pack.Patterns.Select(p=>p with{Mirrors=[]}).ToArray()});
     }
 }

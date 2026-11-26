@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Cadoryx.Db;
 
 namespace Cadoryx.Pdm;
 
@@ -61,13 +62,13 @@ internal static class VaultRecords
     public static (T Value,string Hash) Decode<T>(byte[] bytes)
     {
         int prefix=Opening.Length+64+Middle.Length;
-        if(bytes.Length<=prefix+2||bytes[^1]!=(byte)'}')throw new InvalidDataException("Truncated record.");
+        if(bytes.Length<=prefix+2||bytes[^1]!=(byte)'}')throw new CadMessage("IO.TruncatedRecord","Truncated record.").Corrupt();
         var head=Encoding.ASCII.GetString(bytes,0,prefix);var hash=head.Substring(Opening.Length,64);
-        if(head!=Opening+hash+Middle||!VaultText.IsHash(hash))throw new InvalidDataException("Malformed record.");
+        if(head!=Opening+hash+Middle||!VaultText.IsHash(hash))throw new CadMessage("IO.MalformedRecord","Malformed record.").Corrupt();
         var body=bytes.AsSpan(prefix,bytes.Length-prefix-1);
-        if(Convert.ToHexStringLower(SHA256.HashData(body))!=hash)throw new InvalidDataException("Record SHA-256 mismatch.");
-        try{return (JsonSerializer.Deserialize<T>(body,Json)??throw new InvalidDataException("Empty record."),hash);}
+        if(Convert.ToHexStringLower(SHA256.HashData(body))!=hash)throw new CadMessage("IO.RecordSha256Mismatch","Record SHA-256 mismatch.").Corrupt();
+        try{return (JsonSerializer.Deserialize<T>(body,Json)??throw new CadMessage("IO.EmptyRecord","Empty record.").Corrupt(),hash);}
         catch(Exception e) when(e is JsonException or NotSupportedException or ArgumentException)
-        {throw new InvalidDataException("Unreadable record: "+e.Message,e);}
+        {throw new CadMessage("IO.UnreadableRecord","Unreadable record: "+e.Message,e.Message).Corrupt(e);}
     }
 }

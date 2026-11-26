@@ -40,8 +40,8 @@ internal static partial class MessagePackSections
         foreach(var h in Read<PackHistories>(bytes).Histories)
         {
             var id=new FeatureId(h.Feature);
-            if(!seen.Add(id)||!result.TryGetValue(id,out var feature))throw new InvalidDataException("Duplicate or missing history feature.");
-            if(h.AdditionalSources is null)throw new InvalidDataException("Missing history source table.");
+            if(!seen.Add(id)||!result.TryGetValue(id,out var feature))throw new CadMessage("IO.DuplicateMissingHistoryFeature","Duplicate or missing history feature.").Corrupt();
+            if(h.AdditionalSources is null)throw new CadMessage("IO.MissingHistorySourceTable","Missing history source table.").Corrupt();
             var history=new TopologyHistory(new(h.SourceRevision),new(h.SourceAsset),new(h.ResultRevision),new(h.ResultAsset),h.Adapter,
                 h.SourceFingerprint,h.ResultFingerprint,h.SourceCount,h.ResultCount,h.Entries.Select(e=>new TopologyHistoryEntry(e.Source,
                     (HistoryShapeKind)e.SourceKind,(TopologyEvolution)e.Evolution,e.Result,e.ResultKind is {} k?(HistoryShapeKind)k:null,e.SourceArgument,e.CopyId,e.PathAmbiguous)).ToImmutableArray(),h.Version)
@@ -54,14 +54,14 @@ internal static partial class MessagePackSections
     {
         var old=Read<PackHistories>(bytes);
         if(old.Histories.Any(h=>h.Version!=1||h.AdditionalSources is {Length:>0}||h.Entries.Any(e=>e.SourceArgument!=0||e.Evolution is <0 or >4||e.CopyId is not null||e.PathAmbiguous)))
-            throw new InvalidDataException("History v1 cannot contain multiple source arguments.");
+            throw new CadMessage("IO.HistoryV1CannotContainMultiple","History v1 cannot contain multiple source arguments.").Corrupt();
         return Serialize(new PackHistories(old.Histories.Select(h=>h with{AdditionalSources=[]}).ToArray()));
     }
     internal static byte[] UpgradeComposedHistory(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackHistories>(bytes);
         if(old.Histories.Any(h=>h.Version is not (1 or 2)||h.Entries.Any(e=>e.Evolution is <0 or >4||e.CopyId is not null||e.PathAmbiguous)))
-            throw new InvalidDataException("History v2 cannot contain composed history or its terminal states.");
+            throw new CadMessage("IO.HistoryV2CannotContainComposed","History v2 cannot contain composed history or its terminal states.").Corrupt();
         // Preserve the native witnesses and their original adapters. Migrating the
         // section envelope does not authorize rewriting any old algorithm evidence.
         return bytes.ToArray();
@@ -70,7 +70,7 @@ internal static partial class MessagePackSections
     {
         var old=Read<PackHistories>(bytes);
         if(old.Histories.Any(h=>h.Version is not (1 or 2 or 3)||h.Entries.Any(e=>e.CopyId is not null||e.PathAmbiguous)))
-            throw new InvalidDataException("History v3 cannot contain multicopy provenance.");
+            throw new CadMessage("IO.HistoryV3CannotContainMulticopy","History v3 cannot contain multicopy provenance.").Corrupt();
         return bytes.ToArray();
     }
 }
