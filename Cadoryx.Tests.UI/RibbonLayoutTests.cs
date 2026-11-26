@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using Xunit;
@@ -5,43 +6,70 @@ using Xunit;
 namespace Cadoryx.Tests;
 
 /// <summary>
-/// Static layout checks of the ribbon XAML. A ribbon group's content row is 62 px high, which fits two 20 px
-/// icon buttons, so a group must lay its buttons out in at most two rows or later buttons are clipped away.
+/// Static layout checks of the ribbon XAML. A ribbon group's content row is 62 px high: it fits two small 28 px icon buttons over each other
+/// (each with a 1 px margin) or one large 58 px button with its name under the icon. Since the regrouping of 2026-11-27 a group lays large and
+/// small buttons side by side in a horizontal panel with inner panels, so the height of every nested panel is checked, not only the group's own.
 /// </summary>
 public sealed class RibbonLayoutTests
 {
-    private const int MaxRows=2;
+    private const double ContentRow=62,Small=28+2,Large=58+2;
     private static readonly XNamespace Presentation="http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+    private static readonly XNamespace Xaml="http://schemas.microsoft.com/winfx/2006/xaml";
 
     private static XDocument Ribbon([CallerFilePath] string source="")=>
         XDocument.Load(Path.Combine(Path.GetDirectoryName(source)!,"..","Cadoryx.wpf","Views","MainRibbonView.xaml"));
 
-    private static IEnumerable<(string Header,XElement Panel)> Groups()=>
-        Ribbon().Descendants(Presentation+"HeaderedContentControl")
+    private static IEnumerable<(string Header,XElement Panel)> Groups(XContainer root)=>
+        root.Descendants(Presentation+"HeaderedContentControl")
             .Where(g=>((string?)g.Attribute("Style")??"").Contains("RibbonGroup",StringComparison.Ordinal))
-            .Select(g=>((string?)g.Attribute("Header")??"?",g.Elements().First(e=>!e.Name.LocalName.Contains('.'))));
+            .Select(g=>((string?)g.Attribute("Header")??"?",Content(g)));
+    private static XElement Content(XElement element)=>element.Elements().First(e=>!e.Name.LocalName.Contains('.'));
+
+    private static bool IsControl(XElement e)=>e.Name.LocalName is "Button" or "ToggleButton" or "CheckBox" or "RadioButton";
+    private static string Style(XElement e)=>(string?)e.Attribute("Style")??"";
+    private static bool IsLarge(XElement e)=>Style(e).Contains("RibbonLargeButton",StringComparison.Ordinal)||Style(e).Contains("RibbonModeToggle",StringComparison.Ordinal);
+
+    /// <summary>The height an element takes in its panel, margins included; <paramref name="problems"/> gets the panels that cannot show all their buttons.</summary>
+    private static double Height(XElement e,string header,List<string> problems)
+    {
+        if(IsControl(e))
+            return (string?)e.Attribute("Height") is {} h?double.Parse(h,CultureInfo.InvariantCulture)+2:IsLarge(e)?Large:Small;
+        var children=e.Elements().Where(c=>!c.Name.LocalName.Contains('.')).ToList();
+        switch(e.Name.LocalName)
+        {
+            case "StackPanel" when (string?)e.Attribute("Orientation")=="Horizontal":
+                return children.Count==0?0:children.Max(c=>Height(c,header,problems));
+            case "StackPanel":
+                return children.Sum(c=>Height(c,header,problems));
+            case "UniformGrid":
+                int rows=(int?)e.Attribute("Rows")??0,columns=(int?)e.Attribute("Columns")??0;
+                if(rows==0||columns==0){problems.Add($"{header}: a UniformGrid without Rows and Columns");return 0;}
+                if(children.Count>rows*columns)problems.Add($"{header}: {children.Count} buttons in a {rows}x{columns} grid");
+                return rows*children.Select(c=>Height(c,header,problems)).DefaultIfEmpty(0).Max();
+            case "WrapPanel":
+                problems.Add($"{header}: a WrapPanel moves its buttons out of the row");return 0;
+            default:
+                return (string?)e.Attribute("Height") is {} height?double.Parse(height,CultureInfo.InvariantCulture):0;
+        }
+    }
 
     [Fact]
     public void EveryRibbonGroupShowsAllOfItsButtons()
     {
-        var clipped=new List<string>();
-        foreach(var (header,panel) in Groups())
-        {
-            int buttons=panel.Elements().Count(e=>e.Name.LocalName is "Button" or "ToggleButton");
-            int capacity=panel.Name.LocalName switch
-            {
-                "StackPanel" when (string?)panel.Attribute("Orientation")=="Horizontal"=>int.MaxValue,
-                "StackPanel"=>MaxRows,
-                "UniformGrid"=>Rows(panel)*((int?)panel.Attribute("Columns") is {} c?c:int.MaxValue/MaxRows),
-                "WrapPanel"=>int.MaxValue,
-                _=>int.MaxValue
-            };
-            if(panel.Name.LocalName=="UniformGrid"&&Rows(panel)>MaxRows||buttons>capacity)clipped.Add($"{header}: {buttons} buttons in {panel.Name.LocalName}");
-        }
-        Assert.Empty(clipped);
+        var problems=new List<string>();
+        foreach(var (header,panel) in Groups(Ribbon()))
+            if(Height(panel,header,problems) is var height&&height>ContentRow)problems.Add($"{header}: {height} px in the {ContentRow} px row");
+        Assert.Empty(problems);
     }
 
-    private static int Rows(XElement grid)=>(int?)grid.Attribute("Rows") is {} rows?rows:MaxRows;
+    /// <summary>Large buttons are only laid out side by side: in a vertical panel or a grid a second one would leave the row.</summary>
+    [Fact]
+    public void LargeButtonsStandSideBySide()
+    {
+        var misplaced=Ribbon().Descendants().Where(e=>IsControl(e)&&IsLarge(e)&&e.Parent is {} p&&
+            !(p.Name.LocalName=="StackPanel"&&(string?)p.Attribute("Orientation")=="Horizontal")).Select(e=>(string?)e.Attribute("Command")).ToList();
+        Assert.Empty(misplaced);
+    }
 
     [Theory]
     [InlineData("SurfaceSew")][InlineData("SurfaceTrim")][InlineData("SurfaceExtend")][InlineData("SurfaceFill")][InlineData("SurfaceRepair")]
@@ -52,5 +80,109 @@ public sealed class RibbonLayoutTests
             (string?)b.Attribute(XName.Get("AutomationProperties.AutomationId"))==automationId);
         Assert.NotNull(button);
         Assert.False(string.IsNullOrEmpty((string?)button.Attribute("Command")));
+    }
+
+    private static string Key(XElement control)=>((string?)control.Attribute("Command")??"Click:"+(string?)control.Attribute(XName.Get("AutomationProperties.AutomationId")))+
+        ((string?)control.Attribute("CommandParameter") is {} p?" "+p:"");
+    private static string Bound(string command,string? parameter)=>"{Binding "+command+"}"+(parameter is null?"":" "+parameter);
+
+    /// <summary>Every command the ribbon offered before the regrouping of 2026-11-27 is still on it, besides the clipboard commands it added then.</summary>
+    [Fact]
+    public void NoRibbonCommandWasLostInTheRegrouping()
+    {
+        string[] commands=
+        [
+            "NewCommand","OpenFileCommand","SaveCommand","SaveAsCommand","ExportCommand","DeliveryCommand","OpenTechnicalDrawingCommand","UndoCommand","RedoCommand",
+            "ManageResourcesCommand","OpenDocumentSettingsCommand","EditParametersCommand","ConfigurationsCommand","EditDatumsCommand","EditRepetitionsCommand",
+            "EditAssemblyRepetitionsCommand","EditHolesCommand","EditExtrusionsCommand","SweepCommand","ShellCommand","DraftCommand","SolidOffsetCommand",
+            "PlanarPushPullCommand","DefeatureCommand","OffsetFacesCommand","ContourFilletCommand","ContourChamferCommand","LoftCommand",
+            "SurfaceEditCommand Sew","SurfaceEditCommand Trim","SurfaceEditCommand Extend","SurfaceEditCommand Fill","SurfaceEditCommand Repair","SurfaceEditCommand Unfold",
+            "SheetMetalCommand","WeldmentCommand Member","WeldmentCommand FilletWeld","WeldmentCommand Sketch3D","WeldmentCommand Pipe",
+            "MechanismCommand","StandardPartsCommand","CamCommand","StaticStudyCommand",
+            "StartToolCommand Box","StartToolCommand Cylinder","StartToolCommand Sphere","StartToolCommand Cone","StartToolCommand Torus","StartToolCommand Wedge",
+            "StartToolCommand Extrude","StartToolCommand Revolve","LocalFeatureCommand","HistoryQueryCommand",
+            "NewSketchCommand","SketchOnFaceCommand","ActiveDocument.StartViewportSketchCommand Line","ActiveDocument.StartViewportSketchCommand Arc",
+            "ActiveDocument.StartViewportSketchCommand Circle","ActiveDocument.StartViewportSketchCommand Rectangle","ActiveDocument.StartViewportSketchCommand Ellipse",
+            "ActiveDocument.StartViewportSketchCommand Spline","EditSketchCommand","DeleteSketchCommand","StartSketchFeatureCommand Extrude","StartSketchFeatureCommand Revolve",
+            "ActiveDocument.Review.FocusCommand","FitViewCommand","SetViewCommand Front","SetViewCommand Top","SetViewCommand Right","SetViewCommand Axonometric",
+            "SetViewCommand Back","SetViewCommand Bottom","SetViewCommand Left","SetDisplayCommand Shaded","SetDisplayCommand Wireframe","SetDisplayCommand XRay",
+            "ActiveDocument.Review.ToggleViewportSectionCommand","ShowReviewCommand",
+            "CopyBodiesCommand","PasteBodiesCommand","SelectAllCommand",
+        ];
+        var offered=Ribbon().Descendants().Where(IsControl).Select(Key).ToHashSet();
+        var missing=commands.Select(c=>c.Split(' ') is var p?Bound(p[0],p.Length>1?p[1]:null):"").Except(offered).ToList();
+        Assert.Empty(missing);
+        Assert.Contains("Click:ViewMeasureButton",offered);
+    }
+
+    /// <summary>Two commands never look the same: each shows its own icon (2026-11-27: sweep, contour fillet and sketch arc had all shown a curve).</summary>
+    [Fact]
+    public void EveryRibbonCommandHasItsOwnIcon()
+    {
+        var icons=Ribbon().Descendants().Where(IsControl).Select(c=>(Key:Key(c),
+                Icon:c.Descendants().FirstOrDefault(i=>i.Name.LocalName=="PackIcon")?.Attribute("Kind")?.Value??(string?)c.Attribute("ContentTemplate")))
+            .Where(x=>x.Icon is not null).ToList();
+        Assert.True(icons.Count>=80,$"{icons.Count} ribbon controls with an icon");
+        var shared=icons.GroupBy(x=>x.Icon).Where(g=>g.Select(x=>x.Key).Distinct().Count()>1).Select(g=>g.Key+": "+string.Join(", ",g.Select(x=>x.Key))).ToList();
+        Assert.Empty(shared);
+    }
+
+    /// <summary>The commands used most show their name under a large icon; the others are small icons that say their name in a localized tooltip.</summary>
+    [Theory]
+    [InlineData("StartToolCommand","Box")][InlineData("StartToolCommand","Cylinder")][InlineData("StartToolCommand","Sphere")][InlineData("StartToolCommand","Cone")]
+    [InlineData("StartToolCommand","Torus")][InlineData("StartToolCommand","Wedge")][InlineData("StartToolCommand","Extrude")][InlineData("StartToolCommand","Revolve")]
+    [InlineData("SweepCommand",null)][InlineData("LoftCommand",null)][InlineData("EditHolesCommand",null)][InlineData("EditRepetitionsCommand",null)]
+    [InlineData("LocalFeatureCommand",null)][InlineData("ShellCommand",null)][InlineData("NewSketchCommand",null)][InlineData("SketchOnFaceCommand",null)]
+    [InlineData("StartSketchFeatureCommand","Extrude")][InlineData("StartSketchFeatureCommand","Revolve")][InlineData("EditDatumsCommand",null)]
+    [InlineData("MechanismCommand",null)][InlineData("StaticStudyCommand",null)][InlineData("CamCommand",null)][InlineData("PasteBodiesCommand",null)]
+    [InlineData("EditParametersCommand",null)][InlineData("ConfigurationsCommand",null)]
+    [InlineData("SetDisplayCommand","Shaded")][InlineData("SetDisplayCommand","Wireframe")][InlineData("SetDisplayCommand","XRay")]
+    public void TheMostUsedCommandsShowTheirName(string command,string? parameter)
+    {
+        var control=Assert.Single(Ribbon().Descendants().Where(IsControl),c=>Key(c)==Bound(command,parameter));
+        Assert.True(IsLarge(control),Key(control)+" is not a large button");
+        var label=Assert.Single(control.Descendants(Presentation+"TextBlock"));
+        Assert.StartsWith("{I18N {x:Static r:LangKeys.",(string?)label.Attribute("Text"));
+        Assert.StartsWith("{I18N {x:Static r:LangKeys.",(string?)control.Attribute("ToolTip"));
+    }
+
+    [Fact]
+    public void EveryRibbonButtonSaysItsNameInTheInterfaceLanguage()
+    {
+        var unnamed=Ribbon().Descendants().Where(IsControl).Where(c=>(string?)c.Attribute("ToolTip") is not {} tip||
+            !(tip.StartsWith("{I18N {x:Static r:LangKeys.",StringComparison.Ordinal)||tip.StartsWith("{Binding ",StringComparison.Ordinal)&&tip.EndsWith("Title}",StringComparison.Ordinal)))
+            .Select(Key).ToList();
+        Assert.Empty(unnamed);
+    }
+
+    /// <summary>Home holds the file, the history, the clipboard and the document; modeling the features; analysis and manufacturing the mechanism, the study and the machining.</summary>
+    [Theory]
+    [InlineData("HomeTab","NewCommand")][InlineData("HomeTab","ExportCommand")][InlineData("HomeTab","UndoCommand")][InlineData("HomeTab","PasteBodiesCommand")]
+    [InlineData("HomeTab","EditParametersCommand")][InlineData("HomeTab","ConfigurationsCommand")][InlineData("HomeTab","OpenDocumentSettingsCommand")][InlineData("HomeTab","ManageResourcesCommand")]
+    [InlineData("ModelingTab","StartToolCommand")][InlineData("ModelingTab","SweepCommand")][InlineData("ModelingTab","LoftCommand")][InlineData("ModelingTab","EditHolesCommand")]
+    [InlineData("ModelingTab","EditRepetitionsCommand")][InlineData("ModelingTab","ShellCommand")][InlineData("ModelingTab","DraftCommand")][InlineData("ModelingTab","ContourFilletCommand")]
+    [InlineData("ModelingTab","LocalFeatureCommand")][InlineData("ModelingTab","PlanarPushPullCommand")][InlineData("ModelingTab","EditDatumsCommand")][InlineData("ModelingTab","SurfaceEditCommand")]
+    [InlineData("ModelingTab","SheetMetalCommand")][InlineData("ModelingTab","WeldmentCommand")][InlineData("ModelingTab","StandardPartsCommand")][InlineData("ModelingTab","EditAssemblyRepetitionsCommand")]
+    [InlineData("SketchTab","NewSketchCommand")][InlineData("SketchTab","StartSketchFeatureCommand")]
+    [InlineData("AnalysisTab","MechanismCommand")][InlineData("AnalysisTab","StaticStudyCommand")][InlineData("AnalysisTab","CamCommand")]
+    [InlineData("ViewTab","SetDisplayCommand")][InlineData("ViewTab","SetViewCommand")]
+    public void EachTabHoldsItsCommands(string tab,string command)
+    {
+        var controls=Ribbon().Descendants().Where(c=>IsControl(c)&&(string?)c.Attribute("Command")=="{Binding "+command+"}").ToList();
+        Assert.NotEmpty(controls);
+        Assert.All(controls,c=>Assert.Equal(tab,(string?)c.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name")));
+    }
+
+    /// <summary>The display modes are toggles: the one of the active document's mode is checked, and a click sets its mode.</summary>
+    [Theory][InlineData("Shaded")][InlineData("Wireframe")][InlineData("XRay")]
+    public void EachDisplayModeIsAToggleThatShowsTheCurrentMode(string mode)
+    {
+        var ribbon=Ribbon();
+        Assert.DoesNotContain(ribbon.Descendants(Presentation+"Button"),b=>(string?)b.Attribute("Command")=="{Binding SetDisplayCommand}");
+        var toggle=Assert.Single(ribbon.Descendants(Presentation+"CheckBox"),c=>Key(c)==Bound("SetDisplayCommand",mode));
+        Assert.Contains("RibbonModeToggle",Style(toggle));
+        var isChecked=(string?)toggle.Attribute("IsChecked")??"";
+        Assert.StartsWith("{Binding ActiveDocument.CurrentDisplayMode,Mode=OneWay,",isChecked);
+        Assert.Contains("EnumToBooleanConverter",isChecked);Assert.Contains("ConverterParameter="+mode+",",isChecked);
     }
 }

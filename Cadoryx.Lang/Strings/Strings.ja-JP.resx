@@ -5241,4 +5241,27 @@
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
     <value>履歴が戻されています。パネルで寸法を設定し「プレビューを計算」でここに挿入するか、末尾に戻ってからビューポートで描いてください。</value>
   </data>
+  <!-- Ribbon regrouping 2026-11-27: tab, group and button labels. -->
+  <data name="RibbonAnalysisManufacturing" xml:space="preserve"><value>解析と製造</value></data>
+  <data name="RibbonClipboard" xml:space="preserve"><value>クリップボード</value></data>
+  <data name="RibbonDocument" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="RibbonHolesPatterns" xml:space="preserve"><value>穴とパターン</value></data>
+  <data name="RibbonDressUp" xml:space="preserve"><value>ドレスアップ フィーチャー</value></data>
+  <data name="RibbonDirectEditing" xml:space="preserve"><value>ダイレクト編集</value></data>
+  <data name="RibbonDatums" xml:space="preserve"><value>データム</value></data>
+  <data name="RibbonAssembly" xml:space="preserve"><value>アセンブリ</value></data>
+  <data name="RibbonDraw" xml:space="preserve"><value>作図</value></data>
+  <data name="RibbonSimulation" xml:space="preserve"><value>シミュレーション</value></data>
+  <data name="RibbonManufacturing" xml:space="preserve"><value>製造</value></data>
+  <data name="RibbonPaste" xml:space="preserve"><value>貼り付け</value></data>
+  <data name="RibbonPasteBodies" xml:space="preserve"><value>コピーしたボディを貼り付け</value></data>
+  <data name="RibbonCopyBodies" xml:space="preserve"><value>選択したボディをコピー</value></data>
+  <data name="RibbonSelectAll" xml:space="preserve"><value>すべてのボディを選択</value></data>
+  <data name="RibbonParameters" xml:space="preserve"><value>パラメーター</value></data>
+  <data name="RibbonConfigurations" xml:space="preserve"><value>コンフィギュレーション</value></data>
+  <data name="RibbonHole" xml:space="preserve"><value>穴</value></data>
+  <data name="RibbonPattern" xml:space="preserve"><value>パターン</value></data>
+  <data name="RibbonFilletChamfer" xml:space="preserve"><value>フィレット/面取り</value></data>
+  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>エッジのフィレットまたは面取り</value></data>
+  <data name="RibbonCamLabel" xml:space="preserve"><value>2.5 軸加工</value></data>
 </root>
