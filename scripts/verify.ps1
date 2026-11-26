@@ -28,7 +28,7 @@ try {
         $cadStart.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
         $cadStart.Arguments = '--smoke "' + $cadSmoke + '"'
         $cadStart.EnvironmentVariables['PATH'] = "$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
-        @($cadStart.EnvironmentVariables.Keys) | Where-Object { $_ -match '^(CSF_|CASROOT|OCCT|OCCTSHARP)' } | ForEach-Object { $cadStart.EnvironmentVariables.Remove($_) }
+        @($cadStart.EnvironmentVariables.Keys) | Where-Object { $_ -match '^(CSF_|CASROOT|OCCT)' } | ForEach-Object { $cadStart.EnvironmentVariables.Remove($_) }
         $cadRun = [System.Diagnostics.Process]::Start($cadStart)
         try {
             if (!$cadRun.WaitForExit(240000)) { $cadRun.Kill(); throw 'Desktop smoke timed out.' }

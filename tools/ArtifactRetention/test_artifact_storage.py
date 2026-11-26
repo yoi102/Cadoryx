@@ -163,25 +163,6 @@ class StorageTests(unittest.TestCase):
             require_artifact_storage(root)
         self.assertFalse((root / "artifacts").exists())
 
-    def test_four_actual_acceptance_entries_stop_under_manual_lock(self):
-        root, cache = self.fixture(initialize=False)
-        lock = root / ".local/artifact-retention/manual-cleanup.lock"
-        lock.parent.mkdir(parents=True)
-        lock.write_text("fixture", encoding="utf-8")
-        final = root / "tools/FinalCadAcceptance"
-        final.mkdir()
-        entries = ("prepare.py", "freeze.py", "prepare-recovery-discovery.py", "receive-sdk91.py")
-        for name in (*entries, "sdk_package_evidence.py"):
-            shutil.copyfile(TOOLS.parent / "FinalCadAcceptance" / name, final / name)
-        for name in entries:
-            with self.subTest(entry=name):
-                process = subprocess.run([sys.executable, "-B", str(final / name)],
-                                         capture_output=True, text=True, cwd=root)
-                self.assertNotEqual(0, process.returncode)
-                self.assertIn("manual cleanup is active", process.stderr)
-                self.assertFalse(cache.exists())
-                self.assertFalse((root / "artifacts").exists())
-
     def link(self, alias: Path, target: Path):
         # All arguments come from this test's isolated Temp fixture, never production.
         self.assertTrue(alias.is_relative_to(FIXTURES) and target.is_relative_to(FIXTURES))

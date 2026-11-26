@@ -101,9 +101,6 @@ try{
  $lock=Join-Path $f.Repo '.local/artifact-retention/manual-cleanup.lock';Set-Content -LiteralPath $lock -Value 'fixture manual cleanup'
  Reject {& $f.Manage -Mode Start -RunId 'blocked'} 'manual cleanup' 'Manual cleanup blocks new run'
  Reject {& $f.Manage -Mode Apply -PlanPath $plan.PlanPath -PlanSha256 $plan.Sha256} 'manual cleanup' 'Manual cleanup blocks apply'
- $legacy=Join-Path $PSScriptRoot 'Remove-SupersededNativeOutputs.ps1'
- Copy-Item -LiteralPath $legacy -Destination (Split-Path $f.Manage)
- Reject {& (Join-Path (Split-Path $f.Manage) 'Remove-SupersededNativeOutputs.ps1') -Mode Plan -PlanPath 'artifacts/never-created.json'} 'manual cleanup' 'Manual guard also blocks legacy native scanner'
  . (Join-Path $PSScriptRoot '../CurrentCadCandidate/require-current-return.ps1')
  Reject {Assert-CurrentSdkNativeReturn -TaskRoot $f.Repo} 'manually removing artifacts' 'Manual guard blocks CAD heavy-work entry'
  Remove-Item -LiteralPath $lock

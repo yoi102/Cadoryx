@@ -430,9 +430,6 @@
   <data name="NoSelection" xml:space="preserve">
     <value>No selection</value>
   </data>
-  <data name="OcctSharp3dCad" xml:space="preserve">
-    <value>OCCT Sharp 3D CAD</value>
-  </data>
   <data name="OnlyVisibleObjects" xml:space="preserve">
     <value>Only visible objects</value>
   </data>

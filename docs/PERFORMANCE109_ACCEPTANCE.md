@@ -1,6 +1,6 @@
 # 当前55项目的固定性能复验
 
-`tools/FullAppRegression/performance.py`适配当前完整父回归与原模型实际终态，
+当时的复验脚本（现已从仓库删除）适配当前完整父回归与原模型实际终态，
 使用已编译的Release生产程序，不重新编译、不访问旧artifacts。
 来源和模型在G盘inputs/persistent；仅程序副本放在登记build，日志、报告和完整图像独立保留。
 

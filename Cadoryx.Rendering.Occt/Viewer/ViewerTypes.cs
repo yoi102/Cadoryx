@@ -1,7 +1,6 @@
 namespace Cadoryx.Rendering.Occt;
 
-// Application-owned viewer value contracts. They replace the retired OcctSharp
-// viewer DTOs; every native operation is performed on OCCT.CSharp.Wrapper types.
+// Application-owned viewer value contracts; every native operation is performed on OCCT.CSharp.Wrapper types.
 
 public readonly record struct ViewerXyz(double X, double Y, double Z)
 {

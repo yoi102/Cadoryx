@@ -4,7 +4,7 @@
 
 根新源码已加入有能力确认的推理截断恢复：[两配置各47项及原40保留](../capability-evidence/diagnostics/f5-reasoning-recovery/verification.json)通过；原失败请求仅增加reasoning_effort=none后实际40 token给出合法contract，未执行工具。恢复仅占原一次额度，在受影响用户轮内保持直接响应，下轮恢复默认；8192上下文/1024输出/16工具轮/4分钟保持。新源码完整回归及实际八轮尚未运行，不能用旧21通过替代。
 
-[独立单位writer时段](../artifacts/d8-authored-unit-sdk-grant1/grant.json)已授予OcctSharp会话，仅以已接收source-preparation2在qualified91上生成/验证/本地打包，不混整体迁移、不公开发布。返回前根停止编译、原生、模型、窗口及性能作业，只做源码/只读工作；当前应用包仍91。解析From27项另已准备源码，未编译/运行。
+[独立单位writer时段](../artifacts/d8-authored-unit-sdk-grant1/grant.json)已授予SDK会话，仅以已接收source-preparation2在qualified91上生成/验证/本地打包，不混整体迁移、不公开发布。返回前根停止编译、原生、模型、窗口及性能作业，只做源码/只读工作；当前应用包仍91。解析From27项另已准备源码，未编译/运行。
 
 阶段提交已完成；artifacts约293.8GiB，已保留必要原包并拟定净释放7.83GiB清单。批量及单一旧obj删除均被自动审批以blocked by policy拒绝，实际未删除。仅原严格STEP24与G延期，清理仍待可执行方式；下方保留各历史时点，不作为新源码通过声明。
 
@@ -30,7 +30,7 @@
 
 2026-10-15 当前补充：[精确local90已独立接收](../artifacts/d8-sdk90-reception1/sdk-reception.json)，Main/Cold与Release/Debug完整Generator462/Runtime2464、14包和公共消费者均已核对，当前时段已归还。应用[区间系数22项两配置](../artifacts/d8-boundary-coefficient-draft1/qualification4/verification.json)保留原10测试体，按固定OCCT8.0.1的gp_Pnt分派传播原始Form/Scale/H/translation误差，未用舍入后的Value12重建；支持大局部值配小尺度，抵消误差超预算仍拒绝。
 
-[应用读取器真实10项两配置](../artifacts/d8-reader90-qualification3/verification.json)已通过：真实Bezier/BSpline有理/非有理、反向/平移及实际Line边界，逐出现的原始局部系数、完整basis/权重、原参数区间和世界变换误差绑定，逐例实际native62与精确包匹配，源图不变及释放后的快照检查通过。此处仍是隔离读取器验证；源码位于tools/GeneralSurfaceKernelCandidate/drafts，尚未替换生产Until路径，不能代替完整有限trim材料、文档/历史/FromUntil/自由曲面起始或实际UI验收。第一、二次测试夹具编译失败均保留，第三次正确使用生成器提供的CopiedCollections公开API，无新增P/Invoke或手写SDK输出。以下旧90未接收、getter未验证等按历史阅读。
+[应用读取器真实10项两配置](../artifacts/d8-reader90-qualification3/verification.json)已通过：真实Bezier/BSpline有理/非有理、反向/平移及实际Line边界，逐出现的原始局部系数、完整basis/权重、原参数区间和世界变换误差绑定，逐例实际native62与精确包匹配，源图不变及释放后的快照检查通过。此处仍是隔离读取器验证；源码草稿后来已从仓库删除；当时尚未替换生产Until路径，不能代替完整有限trim材料、文档/历史/FromUntil/自由曲面起始或实际UI验收。第一、二次测试夹具编译失败均保留，第三次正确使用生成器提供的CopiedCollections公开API，无新增P/Invoke或手写SDK输出。以下旧90未接收、getter未验证等按历史阅读。
 
 本批继续 A–F 的一般终止曲面与自由曲面起始范围。**Bezier/BSpline 单值有限终止面已接入开发产品；完整 FromUntil、自由曲面起始及界面验收尚未完成。** 开发增量不替代整个 D 批的完成条件，以下按当前实际进展与历史记录分别阅读。
 
@@ -38,7 +38,7 @@
 
 2026-10-15验收续：第13候选[两配置完整7216/7216](../capability-evidence/diagnostics/af-final87/candidate13-full-verification.json)均已终态通过，包含外层原始surface/pcurve预检前移后的实际载荷，只有原严格STEP24未执行。原模型跨文档8/8通过、工程图2/8后截断失败。当前恢复24/主壳36/材质82运行均通过，恢复196整图及材质346整图适用性审阅完成；这些证据不验证尚未实现的FromUntil/自由起始、Source7原始局部数值API或完整D6产品窗口矩阵。下方Debug进行中等表述保留为历史。
 
-2026-10-15最新：原始surface/pcurve检查、dense系数快照和完整方向投影owner已由OcctSharp生成器实现，根已[独立接收精确本地89](../artifacts/d8-sdk89-reception1/sdk-reception.json)。SDK四组Main/Cold×Release/Debug各Generator457/Runtime2444、公共包177/81及精确包sample均有实际证据；SDK通过不等于应用验收。根新增两份真正Bezier/BSpline支持面加Geom_Line边界的夹具及产品生命周期测试，两配置原319加2共321通过。[外层预检前移](../artifacts/d8-root89-outer-guard1/source-review.json)后，第13候选已冻结1509来源/54项目，两配置build0/实际7240发现、325专项各通过和actual62核对；[完整Release7216已实际通过并审计](../capability-evidence/diagnostics/af-final87/candidate13-full-release-verification.json)、Debug7216正在原协调器串行运行，原STEP24单独未执行，不能用此前321载荷替代本次完整验收。旧88、旧candidate11/12、旧未生成/未资格文字均按各自当时来源阅读；FromUntil、自由起始、完整历史与UI仍待完成，G/清理暂缓。
+2026-10-15最新：原始surface/pcurve检查、dense系数快照和完整方向投影owner已由SDK生成器实现，根已[独立接收精确本地89](../artifacts/d8-sdk89-reception1/sdk-reception.json)。SDK四组Main/Cold×Release/Debug各Generator457/Runtime2444、公共包177/81及精确包sample均有实际证据；SDK通过不等于应用验收。根新增两份真正Bezier/BSpline支持面加Geom_Line边界的夹具及产品生命周期测试，两配置原319加2共321通过。[外层预检前移](../artifacts/d8-root89-outer-guard1/source-review.json)后，第13候选已冻结1509来源/54项目，两配置build0/实际7240发现、325专项各通过和actual62核对；[完整Release7216已实际通过并审计](../capability-evidence/diagnostics/af-final87/candidate13-full-release-verification.json)、Debug7216正在原协调器串行运行，原STEP24单独未执行，不能用此前321载荷替代本次完整验收。旧88、旧candidate11/12、旧未生成/未资格文字均按各自当时来源阅读；FromUntil、自由起始、完整历史与UI仍待完成，G/清理暂缓。
 
 后续整域投影的[逐系数及位置误差草稿](../artifacts/d8-boundary-coefficient-draft1/qualification2/verification.json)已完成独立两配置各10项验证，原6测试body逐字节保留，原收据保留。正有理权重和完整相同basis使逐pole误差成为整个原参数区间的凸组合界；采用向外舍入区间检查完整degree/knots、原参数范围和实际dense weights，传播局部系数经3×4仿射位置的误差，并保留Line的原非单位参数区间。反例包括端点相同而内部pole错误、结点区间改写、近均匀权重丢失、周期/非正权重、切向投影、排除代表值的伪区间及大数抵消导致精度未证明。每配置20次实际进程观察均为0个OCCT载荷模块，项目无SDK或产品引用。草稿尚未接入产品，真实原curve/local-location/world-copy绑定、完整trim/材料覆盖及FromUntil作者均未证明；不能把数学10项算入当前候选7240或A–F完成。
 
@@ -80,7 +80,7 @@
 
 最新[四个实际变换/Location案例](../artifacts/d8-coefficient-retention-probe-3/verification.json)通过：Bezier/BSpline分别使用旋转平移和仅设置TopLoc_Location，GetSurfaceDefinition极点与原生Evaluate均匹配预期变换，源指纹保持。当前四项极点误差和求值误差均为0，原1e-7守卫保持；这是指定变换路径证据，不能推断所有变换、实际CAD成员身份或完整trim成立。原1 ULP权重丢失仍复现，原来源副本/构建/结果哈希保留；SDK13/native62仅磁盘核对，不冒充该短进程模块观测。
 
-新增实际系数诊断：[独立消费者](../tools/SurfaceCoefficientProbe/Program.cs)以精确本地88创建3×3 Bezier，一项权重为`Math.BitIncrement(1d)`时读取返回空权重；差值1e-15、1e-13、1e-8则完整保留。[原结果](../artifacts/d8-coefficient-retention-probe-1/result.json)和构建日志保留，磁盘SDK13/native62逐字节匹配候选11；尚未单独记录该短进程的实际模块，不将磁盘匹配当加载证据。原生构造规范化与托管`info.Rational==0`丢弃已复制weights仍需区分，不能据此宣称某一层已确定根因。精确案例已交现有OcctSharp任务优先静态定位、按生成器修正及本地包资格，不公开发布；原生/窗口/模型/性能时段仍由Cadoryx持有。此前13项原生正例未覆盖这个系数边界，不能替代新诊断。
+新增实际系数诊断：[独立消费者](../tools/SurfaceCoefficientProbe/Program.cs)以精确本地88创建3×3 Bezier，一项权重为`Math.BitIncrement(1d)`时读取返回空权重；差值1e-15、1e-13、1e-8则完整保留。[原结果](../artifacts/d8-coefficient-retention-probe-1/result.json)和构建日志保留，磁盘SDK13/native62逐字节匹配候选11；尚未单独记录该短进程的实际模块，不将磁盘匹配当加载证据。原生构造规范化与托管`info.Rational==0`丢弃已复制weights仍需区分，不能据此宣称某一层已确定根因。精确案例已交现有SDK任务优先静态定位、按生成器修正及本地包资格，不公开发布；原生/窗口/模型/性能时段仍由Cadoryx持有。此前13项原生正例未覆盖这个系数边界，不能替代新诊断。
 
 最新[原生读取器两配置验收](../capability-evidence/diagnostics/af-final87/candidate11-surface-reader13-verification1.json)已实际各13/13通过，绑定候选11完整/模型/恢复终态和精确SDK88；重新编译原6份来源与锁文件，实际加载62原生模块的路径及字节均独立核对。12种Bezier/BSpline、有理/非有理、三轴夹具完整系数与源指纹保持，释放后owned数据可用，独立张量求值与原生求值在原1e-7内一致；实际折返反例拒绝单值证明。这是读取器验收，完整有限trim覆盖、实际文档/成员/计划方向绑定、Until/FromUntil构造和产品历史/持久化/UI仍未完成。以下“原生读取器未执行”均是历史状态。
 

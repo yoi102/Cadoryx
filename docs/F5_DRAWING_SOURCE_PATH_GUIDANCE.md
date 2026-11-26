@@ -20,7 +20,7 @@
 
 [恢复补丁](../capability-evidence/AF_PENDING_DRAWING_SOURCE_PATH_FEEDBACK.patch)保存两份应用改动和两份新增测试。先应用原source1068补丁、SDK31字节依赖补丁及身份清单补丁，再应用本补丁；独立副本已实际重放并核对全部1070来源哈希。NuGet feed保持指向相同私有14包的根相对表示，生产未应用。
 
-[原提供方构建核验](../capability-evidence/AF_PENDING_DRAWING_SOURCE_PATH_PROVIDER_BUILD_VERIFICATION.json)使用原3份C#提示、流程和断言，未替换模型。程序的16份应用程序集、13份SDK托管程序集、62份原生文件和14份锁定包均对应当前候选；这是编译及磁盘载荷证据。实际提供方复验还没有开始，实际运行时的原生路径/hash仍需捕获。
+原提供方构建核验使用原3份C#提示、流程和断言，未替换模型。程序的16份应用程序集、13份SDK托管程序集、62份原生文件和14份锁定包均对应当前候选；这是编译及磁盘载荷证据。实际提供方复验还没有开始，实际运行时的原生路径/hash仍需捕获。
 
 ## 尚未完成
 

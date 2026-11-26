@@ -4,7 +4,7 @@
 
 ## 锁定包已经证明的能力
 
-独立 `tools/OcctCapabilityProbe/Verify.ps1`：40/40、62 DLL 与实际 NuGet 一致，消费 `8.0.1-preview.28.cadoryx.modeling.mirror.2`。证据 `artifacts/occt-capability-20261001-201557`、日志 `artifacts/d2-guided-capability.log`，其后全局有效性反例联合证据 `artifacts/occt-capability-20261001-202648` / `artifacts/d2-global-validation-boundary.log`。
+当时的独立能力探针：40/40、62 DLL 与实际 NuGet 一致。证据 `artifacts/occt-capability-20261001-201557`、日志 `artifacts/d2-guided-capability.log`，其后全局有效性反例联合证据 `artifacts/occt-capability-20261001-202648` / `artifacts/d2-global-validation-boundary.log`。
 
 新增 `guided-sweep-and-loft-contract` 使用 `GuidedSweepPlan` / `GuidedLoft`：半径 1 的截面沿半径 10 的四分之一弧扫掠，原生体积 5π²；直角折线、RightCorner 过渡，体积 20π；两个有序方形截面的直纹实体放样 140/3，另验证明确开放的表面放样。实际检查 `AlgorithmDone`、`ShapeIsValid`、`RequireShape()`，不把存在返回对象当作成功。现有简单 `CreatePipe` / `CreateLoft` 正例保留。
 

@@ -408,9 +408,6 @@
   <data name="NoSelection" xml:space="preserve">
     <value>未选择</value>
   </data>
-  <data name="OcctSharp3dCad" xml:space="preserve">
-    <value>OCCT Sharp 三维 CAD</value>
-  </data>
   <data name="OnlyVisibleObjects" xml:space="preserve">
     <value>仅可见对象</value>
   </data>

@@ -121,7 +121,7 @@ public sealed class FormatEvolutionTests
         }
         var storage=new CadDocumentStorage();Assert.Equal(LengthUnit.Millimeter,(await storage.ReadSettingsAsync(path)).DisplayUnit);
         var assets=new MemoryAssetStore();await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,assets));Assert.Equal(0,assets.Count);
-        Assert.DoesNotContain(typeof(CadDocumentStorage).Assembly.GetReferencedAssemblies(),a=>a.Name=="OcctSharp");
+        Assert.DoesNotContain(typeof(CadDocumentStorage).Assembly.GetReferencedAssemblies(),a=>a.Name!.StartsWith("OCCT",StringComparison.OrdinalIgnoreCase));
     }
 
     [Theory][InlineData(false)][InlineData(true)]

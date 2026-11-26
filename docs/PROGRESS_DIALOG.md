@@ -35,7 +35,7 @@ await ReadAsync(cancellation.Token);
 
 ## STEP 取消速度
 
-仅传递 `CancellationToken` 无法打断当前 OcctSharp 的 `XdeDocument.ReadExchange`。上游 OCCT 8.0.1 的 `STEPCAFControl_Reader.ReadFile` 本身没有 progress/cancel 参数，因而只新增 C# 参数不能解决解析阶段的等待。本次保持锁定 NuGet 不变。
+仅传递 `CancellationToken` 无法打断当时原生绑定的 `XdeDocument.ReadExchange`。上游 OCCT 8.0.1 的 `STEPCAFControl_Reader.ReadFile` 本身没有 progress/cancel 参数，因而只新增 C# 参数不能解决解析阶段的等待。本次保持锁定 NuGet 不变。
 
 桌面 `IExchangeImportService` 由 `IsolatedExchangeImporter` 实现：
 

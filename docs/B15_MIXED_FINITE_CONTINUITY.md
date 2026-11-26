@@ -23,6 +23,6 @@ document51 / sketches20，features42 / drawings14 / history4 不变；solver `ca
 | 冻结载荷 | 17共享应用/2WPF/13SDK托管/62原生/14不可变包一致；八消费者应用DLL、三语言1314键及两卫星资源DLL一致；`artifacts/b15-verification-1.json` |
 | 最终完整回归 | 2563/2563 PASS、37m14s、退出0；`artifacts/b15-full-1/results.trx`及`artifacts/b15-final-regression-1.json`绑定原final-build-1测试DLL SHA，5分钟hang预算不变；不替代B16新源码验收 |
 
-此前失败保留：原 SDK 探针错取 `SketchEvaluation.SecondDerivative` 编译失败，二阶导数由已有真实原生 edge API 提供；探针路径前缀误把四个 `OcctSharp*.dll` 托管程序集算作原生目录，第二轮保留实际模块清单，精确目录比较后仍要求62原生DLL并通过。应用 build1 有变量同名编译错误、build3 的新集成测试缺通知命名空间，均修复后 build5 零警告/错误；未把旧测试 DLL 结果冒充修复后新测试通过。消费者首轮误写几何引用类型编译失败，修正为 GeometryAssetRef 后独立构建并运行通过。
+此前失败保留：原 SDK 探针错取 `SketchEvaluation.SecondDerivative` 编译失败，二阶导数由已有真实原生 edge API 提供；探针路径前缀误把四个原生绑定托管程序集算作原生目录，第二轮保留实际模块清单，精确目录比较后仍要求62原生DLL并通过。应用 build1 有变量同名编译错误、build3 的新集成测试缺通知命名空间，均修复后 build5 零警告/错误；未把旧测试 DLL 结果冒充修复后新测试通过。消费者首轮误写几何引用类型编译失败，修正为 GeometryAssetRef 后独立构建并运行通过。
 
 当前冻结最终全量已经收取，历史结果继续保留。第一候选65专项/213联合、十二窗口/消费者及七组既有窗口均通过，但8张中/日limits图的英文错误提示保留为问题；第二候选已修复并重验全部本地门禁。focused3不支持`/BlameHang`而未运行测试的CLI错误保留，focused4使用受支持的五分钟hang参数。接续[B16参数自动求解](B16_SLIDING_CONTACT_PARAMETERS_PLAN.md)，其导数/区间基础192项已验，自动作者/求解及完整验收继续；偏移连接、A性能/真实输入、D更多曲面/起始面/新实体、E曲面编辑/缺失历史、F制造规则/外部元数据/供应商失败仍继续。

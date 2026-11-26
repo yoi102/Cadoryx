@@ -1,6 +1,6 @@
 # F5：工程图修改动作的对象类型反馈
 
-2026-10-13，开发源码1079，使用公开OcctSharp Preview.85，无新SDK API。
+2026-10-13，开发源码1079，使用当时的公开原生包 Preview.85，无新SDK API。
 
 1077实际工程图失败中，模型在已经创建Top视图后试图将建模feature ID交给`cad_drawing delete`。缺type时只得到“Missing drawing object type”，填type=feature后反而得到“Exact sheetId owner is required”，然后继续添加错误owner/path。错误类型本应先被明确拒绝；本次修正这条生产反馈路径，不据此证明全部模型失败的根因。
 

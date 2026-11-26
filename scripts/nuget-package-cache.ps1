@@ -70,25 +70,3 @@ function Get-CadoryxLockedPackageArchive {
     return $cadFound[0]
 }
 
-# The publisher freezes this after testing its own runtime. Consumers compare
-# the entire native closure, including dependencies, rather than only the bridge.
-function Get-CadoryxPublisherNativeManifest {
-    param(
-        [Parameter(Mandatory)][string]$ManifestPath,
-        [Parameter(Mandatory)][string]$Version,
-        [Parameter(Mandatory)][string]$ExpectedBridgeSha256
-    )
-    if($ExpectedBridgeSha256 -notmatch '^[0-9A-Fa-f]{64}$'){throw 'Publisher-tested bridge SHA256 required'}
-    $cadManifest=Get-Content -LiteralPath $ManifestPath -Raw|ConvertFrom-Json
-    if($cadManifest.packageVersion -cne $Version -or $cadManifest.platform -cne 'windows' -or $cadManifest.architecture -cne 'x64' -or !$cadManifest.nativeAbi -or !$cadManifest.bridgeVersion){throw 'Exact publisher-tested Windows x64 runtime manifest required'}
-    $cadNative=@{}
-    foreach($cadFile in @($cadManifest.files|Where-Object path -CLike 'occt/*.dll')){
-        $cadNameMatch=[regex]::Match([string]$cadFile.path,'^occt/([A-Za-z0-9_.-]+\.dll)$')
-        if(!$cadNameMatch.Success -or $cadFile.sha256 -cnotmatch '^[0-9A-F]{64}$' -or [long]$cadFile.size -le 0){throw 'Publisher native manifest has an invalid file path, size or SHA256'}
-        $cadName=$cadNameMatch.Groups[1].Value
-        if($cadNative.ContainsKey($cadName)){throw 'Publisher native manifest has duplicate DLL names'}
-        $cadNative[$cadName]=$cadFile.sha256
-    }
-    if(!$cadNative.Count -or !$cadNative.ContainsKey('OcctSharp.Native.dll') -or $cadNative['OcctSharp.Native.dll'] -cne $ExpectedBridgeSha256.ToUpperInvariant()){throw 'Publisher manifest bridge differs from its independently tested SHA256'}
-    return [pscustomobject]@{manifest=$cadManifest;native=$cadNative;path=[IO.Path]::GetFullPath($ManifestPath);sha256=(Get-FileHash -LiteralPath $ManifestPath).Hash}
-}

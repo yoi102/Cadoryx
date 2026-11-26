@@ -117,7 +117,7 @@ Ctrl+Z 默认撤销模型编辑，Alt+Left 等视图历史功能可另设快捷�
 ## 2. 文档命令两阶段执行
 
 ```csharp
-// DTO、Snapshot、Result 均不暴露 OcctSharp 或 WPF 类型。
+// DTO、Snapshot、Result 均不暴露原生绑定（OCCT.Wrapper）或 WPF 类型。
 public interface ICadDocumentCommand
 {
     string Name { get; }

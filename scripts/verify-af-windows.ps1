@@ -49,7 +49,7 @@ foreach($cadGate in $cadGates){
     if($cadGate -eq 'a4-cancel'){$cadStart.ArgumentList.Add((Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Drawing/modeled-m6-left-blind.brep'))}
     $cadStart.Environment['CADORYX_SMOKE_BUTTON_INPUT']='automation-invoke'
     $cadStart.Environment['PATH']="$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
-    @($cadStart.Environment.Keys)|Where-Object {$_ -match '^(CSF_|CASROOT|OCCT|OCCTSHARP)'}|ForEach-Object {$cadStart.Environment.Remove($_)|Out-Null}
+    @($cadStart.Environment.Keys)|Where-Object {$_ -match '^(CSF_|CASROOT|OCCT)'}|ForEach-Object {$cadStart.Environment.Remove($_)|Out-Null}
     $cadRun=$null;$cadStdout=$null;$cadStderr=$null
     try{
         $cadRun=[Diagnostics.Process]::Start($cadStart)

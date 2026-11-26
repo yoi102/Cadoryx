@@ -27,7 +27,6 @@
 
 ```powershell
 ./scripts/verify.ps1 -PublishSmoke -WindowSmoke -SketchSmoke -RecoverySmoke
-./tools/OcctCapabilityProbe/Verify.ps1 -OutputDirectory artifacts/m6-final-capability
 ./scripts/verify-m6-benchmark.ps1 -Executable <发布目录>/Cadoryx.wpf.exe `
   -InputFiles C:/Users/yoiri/Downloads/11WiFi.step,C:/Users/yoiri/Downloads/MiniPC3.step `
   -Cycles 20 -Output artifacts/m6-final-benchmark

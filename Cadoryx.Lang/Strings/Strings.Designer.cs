@@ -2397,15 +2397,6 @@ namespace Cadoryx.Lang.Strings {
         }
         
         /// <summary>
-        ///   查找类似 OCCT Sharp 3D CAD 的本地化字符串。
-        /// </summary>
-        public static string OcctSharp3dCad {
-            get {
-                return ResourceManager.GetString("OcctSharp3dCad", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 OK 的本地化字符串。
         /// </summary>
         public static string Ok {

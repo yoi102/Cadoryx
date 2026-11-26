@@ -27,4 +27,4 @@ M9 在既有草图关联特征上扩展三类闭环编辑：直线、三点圆�
 
 `scripts/verify.ps1 -PublishSmoke -WindowSmoke -SketchSmoke -RecoverySmoke` 最终运行通过锁定还原、Release 0 警告／错误、563/563 测试、独立 CLI、发布版桌面／窗口／草图／30 秒进程终止恢复四组冒烟。发布与四组证据时间戳 `20260927-130127`；四份 WPF 绑定日志均为 0 字节。窗口冒烟包含自由平面设置、原生拾取与网格截图；草图冒烟包含真实鼠标半径手柄拖动。定向测试覆盖自由平面坐标与保存、样条孔原生体积和 STEP/IGES/STL、混合样条关联往返、三层孔岛体积、自动识别与提交、草图重算／撤销及旧文件迁移。
 
-`artifacts/m9-capability-final/package-audit.json` 独立消费锁定的 `OcctSharp` / `OcctSharp.Native.win-x64` NuGet，33/33 场景通过，62/62 原生 DLL 与包载荷 SHA-256 一致。M9 复用现有曲线链、B 样条建面和布尔接口，未发现需迁移 OcctSharp 的能力缺口。三语言资源均为 564 个键，`git diff --check` 通过。物理混合 DPI、RDP、长运行和自由曲线全解析交点不在上述本机证据中。
+`artifacts/m9-capability-final/package-audit.json` 独立消费当时锁定的原生托管/原生 NuGet 包，33/33 场景通过，62/62 原生 DLL 与包载荷 SHA-256 一致。M9 复用现有曲线链、B 样条建面和布尔接口，未发现需修改原生包的能力缺口。三语言资源均为 564 个键，`git diff --check` 通过。物理混合 DPI、RDP、长运行和自由曲线全解析交点不在上述本机证据中。

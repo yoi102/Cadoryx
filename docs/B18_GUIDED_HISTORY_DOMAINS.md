@@ -4,7 +4,7 @@
 
 ## 已实现的原生关系
 
-私有来源位于 `OcctSharp/artifacts/cadoryx-b18/source-gh-1/OcctSharp`，版本 `8.0.1-preview.31.cadoryx.curve-inspection.24`、ABI 1.83、桥 0.91.0。主 SDK 工作区以及已冻结 SDK22/23 来源保持不变。
+私有 SDK24 来源与主 SDK 工作区以及已冻结 SDK22/23 来源分开，后者保持不变。
 
 `InputGraph` 在实际 copier 和运行副本存活时保留各参数的拓扑图。History 新增内部 `TopoDS_Shape` 来源值，原有公开 History 16 字节布局及枚举不变。副本源地址通过这个实际身份的原生成员查询形成；不由旧索引、相同坐标或数量推导。
 
@@ -24,7 +24,7 @@
 
 ## 实际验证
 
-[完整独立审计](../../OcctSharp/OcctSharp/artifacts/cadoryx-b18/source-gh-1/history-domains-sdk24-verification-1.json)绑定 1016 来源、13 托管模块和实际加载的 62 原生库。
+完整独立审计绑定 1016 来源、13 托管模块和实际加载的 62 原生库。
 
 - 原生/托管 Release、真实 Debug 构建均 0 警告/0 错误；完整运行各 1210/1210、0 失败/0 跳过。逐名保留原 1166 项及新增 44 项。
 - 新 44 项包含扫掠 16、偏移准备 16、兼容放样 8，以及布局、模拟无最终结果、共享来源拒绝和 C ABI 缺失/越界四项。

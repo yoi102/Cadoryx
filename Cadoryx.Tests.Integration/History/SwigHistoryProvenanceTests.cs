@@ -12,22 +12,18 @@ public sealed class SwigHistoryProvenanceTests
     public void CurrentTopologySelectionsRetainTheOriginalFullMapAdapter()
     {
         Assert.True(OcctGeometryKernel.IsTopologySelectionAdapter(OcctGeometryKernel.HistoryAdapterVersion));
-        Assert.True(OcctGeometryKernel.IsTopologySelectionAdapter("OcctSharp 8.0.1-preview.28.cadoryx.h2b2.2 / full-topology-brep-axis-v2"));
-        Assert.False(OcctGeometryKernel.IsTopologySelectionAdapter(OcctGeometryKernel.LegacyHistoryAdapterVersion));
-        Assert.False(OcctGeometryKernel.IsTopologySelectionAdapter(OcctGeometryKernel.PreviousAxisHistoryAdapterVersion));
         Assert.False(OcctGeometryKernel.IsTopologySelectionAdapter("future-adapter"));
     }
 
     [Theory]
-    [InlineData(OcctGeometryKernel.HistoryAdapterVersion, "OcctSharp 8.0.1-preview.28.cadoryx.h2b2.2 / full-topology-brep-axis-v2", 1)]
-    [InlineData(OcctGeometryKernel.BooleanHistoryAdapterVersion, "OcctSharp 8.0.1-preview.28.cadoryx.h2b2.2 / boolean-full-topology-brep-axis-v1", 2)]
-    [InlineData(OcctGeometryKernel.DefeatureHistoryAdapterVersion, "OcctSharp SDK30 / full-topology-brep-defeature-v1", 1)]
-    [InlineData(OcctGeometryKernel.ComposedHoleHistoryAdapterVersion, "OcctSharp 8.0.1-preview.31.cadoryx.curve-inspection.6 / composed-drilling-history-v1", 3)]
-    [InlineData(OcctGeometryKernel.RepetitionHistoryAdapterVersion, "OcctSharp 8.0.1-preview.31.cadoryx.curve-inspection.10 / multicopy-native-history-v1", 4)]
-    [InlineData(OcctGeometryKernel.RepetitionHistoryAdapterVersion, "OcctSharp 8.0.1-preview.31.cadoryx.curve-inspection.9 / multicopy-native-history-v1", 4)]
-    public void LegacyReplayRequiresIdenticalSourcesFingerprintsCountsAndNativeRows(string current, string legacy, int schema)
+    [InlineData(OcctGeometryKernel.HistoryAdapterVersion, 1)]
+    [InlineData(OcctGeometryKernel.BooleanHistoryAdapterVersion, 2)]
+    [InlineData(OcctGeometryKernel.DefeatureHistoryAdapterVersion, 1)]
+    [InlineData(OcctGeometryKernel.ComposedHoleHistoryAdapterVersion, 3)]
+    [InlineData(OcctGeometryKernel.RepetitionHistoryAdapterVersion, 4)]
+    public void ReplayRequiresIdenticalSourcesFingerprintsCountsAndNativeRows(string current, int schema)
     {
-        var expected = History(legacy, schema);
+        var expected = History(current, schema);
         var actual = expected with { AdapterVersion = current };
         expected.Validate();
         actual.Validate();

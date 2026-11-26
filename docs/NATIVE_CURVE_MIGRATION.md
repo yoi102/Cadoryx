@@ -23,8 +23,8 @@ AsGeomCurve、MakeEdge、Edge；原坐标及后续工作流、体积断言和容
 - 55个锁文件与冻结构建完全一致，保留登记已Complete/Passed，显式fresh heavy0归还资源。
   qualification SHA-256为 `0089C92DBFAA484910EC7FB2BB6559CBA9614CC60EF2848E4DC040EA67DC2EB7`。
 
-恢复入口为 `tools/NativeCurveMigration/resume_debug.py`。
-`finish_recovery.py` 已完成55程序集元数据审计、资源归还和保留登记，
+当时的恢复入口脚本已从仓库删除，不能再运行。
+其收尾脚本当时已完成55程序集元数据审计、资源归还和保留登记，
 未重跑已通过的Release或重新编译。SDK已接收此检查点并进入独立105退役验证。
 
 完整应用/A–F、桌面、真实模型及公开发布均 **NOT RUN**。

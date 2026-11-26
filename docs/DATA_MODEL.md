@@ -253,7 +253,7 @@ M4-S1 实现 `DocumentSnapshot.Sketches`、稳定 SketchEntityId/SketchConstrain
 
 求解结果独立为 `SketchSolveReport`：UnderConstrained / FullyConstrained / Inconsistent / DidNotConverge / InvalidInput / LimitExceeded，包含局部自由度/秩、冗余/冲突约束 ID、解坐标和残差。仅前两种状态可提交；失败时解和自由度/秩为空。冗余约束单独报告，不等同于无解。读取文件不重新求解，UI 不能把尚未求解的坐标直接显示为“完全约束”。
 
-OcctSharp 提供几何曲线和建模能力，约束求解由独立 `ISketchConstraintSolver` 承担。M4-S1 已采用 MathNet.Numerics 5.0.0（MIT）的托管 SVD，Cadoryx 实现解析约束方程和阻尼迭代。DOF/冗余是局部线性化诊断；非线性未收敛不能声称无解。它不代表完整约束草图已经交付。
+原生层（OCCT.Wrapper）提供几何曲线和建模能力，约束求解由独立 `ISketchConstraintSolver` 承担。M4-S1 已采用 MathNet.Numerics 5.0.0（MIT）的托管 SVD，Cadoryx 实现解析约束方程和阻尼迭代。DOF/冗余是局部线性化诊断；非线性未收敛不能声称无解。它不代表完整约束草图已经交付。
 
 草图生成轮廓要验证闭合、重复、零长和自交；M4-S1 提取单个直线闭环的冻结 SketchProfile，M4-S2 的 SketchProfileReference 以 SketchId/Revision/有序线 ID 持续关联同一闭环。孔洞方向/嵌套与曲线区域留待后续，不能把任意线条集合直接视为可拉伸面。
 

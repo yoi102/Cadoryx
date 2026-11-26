@@ -12,7 +12,7 @@ solver20 尝试在最终原生重放时同步生成坐标，但原 306 只通过
 
 solver21 改为收紧优化前提：每个未冻结区域的全部来源、每个未冻结表达式的直接来源，都必须是能够证明全部作者点明确唯一固定的原始曲线。活动生成端点、表达式来源、部分固定或无法证明的来源，保留原完整耦合求解。这是保守的适用范围，不新增曲线族支持。
 
-只有 [两个来源的可读差异](../capability-evidence/AF_PENDING_SOLVER21_COMPLETE_AUTHOR_REVIEW.diff)：求解器版本与完整来源守卫。最终 Refresh、ValidateSolved、全部残差/分支、关联端点、完整 Jacobian、rank/DOF 保持；没有加入最终生成坐标同步，没有改变测试、1e-7 公差、256 变量 / 512 方程 / 80 迭代预算、作者身份或 STEP 导出守卫，也没有新增 OcctSharp 封装或修改公共上游。
+只有 [两个来源的可读差异](../capability-evidence/AF_PENDING_SOLVER21_COMPLETE_AUTHOR_REVIEW.diff)：求解器版本与完整来源守卫。最终 Refresh、ValidateSolved、全部残差/分支、关联端点、完整 Jacobian、rank/DOF 保持；没有加入最终生成坐标同步，没有改变测试、1e-7 公差、256 变量 / 512 方程 / 80 迭代预算、作者身份或 STEP 导出守卫，也没有新增原生封装或修改公共上游。
 
 ## 实际验证
 

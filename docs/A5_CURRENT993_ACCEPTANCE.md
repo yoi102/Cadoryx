@@ -42,7 +42,6 @@
 - [完整Debug日志](../artifacts/b18-app-sdk25-debug-full5802-1.log)
 - [当前性能/窗口脚本准备](../artifacts/a5-current993-acceptance-preparation-1.json)
 - [窗口独立核对脚本准备](../artifacts/a5-current993-window-audit-preparation-1.json)
-- [SDK25材质组件准备](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/material-current993-sdk25-1/preparation-1.json)
 - [材质运行/核对脚本准备](../artifacts/a5-current993-material-runner-preparation-1.json)
 - [当前性能独立审计](../artifacts/a5-current993-performance-verification-1.json)
 - [当前材质21项/76图独立审计](../artifacts/a5-current993-material-verification-1.json)

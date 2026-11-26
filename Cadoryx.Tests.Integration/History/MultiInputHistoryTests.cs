@@ -21,6 +21,7 @@ namespace Cadoryx.Tests.History;
 /// not native Boolean correspondence. The ordinary kernel still fails closed.</summary>
 public sealed class MultiInputHistoryTests
 {
+    /// <summary>Migration keeps the stored evidence and geometry, but the retired adapter that wrote it is not trusted for tracing.</summary>
     [Fact] public async Task FrozenAxisHistoryMigratesWithoutChangingEvidenceOrGeometry()
     {
         string path=Path.Combine(AppContext.BaseDirectory,"Fixtures","Storage","m4t1h2a-history.cadoryx");
@@ -30,13 +31,15 @@ public sealed class MultiInputHistoryTests
         {
             Assert.Contains(loaded.Diagnostics,d=>d.Code=="IO.MIGRATED");
             var local=loaded.Snapshot.Features.Values.Single(f=>f.TopologyHistory is not null);var h=local.TopologyHistory!;
-            Assert.Equal(1,h.SchemaVersion);Assert.Empty(h.AdditionalSources);Assert.Equal(OcctGeometryKernel.PreviousAxisHistoryAdapterVersion,h.AdapterVersion);
+            Assert.Equal(1,h.SchemaVersion);Assert.Empty(h.AdditionalSources);Assert.NotEqual(OcctGeometryKernel.HistoryAdapterVersion,h.AdapterVersion);
             var reference=TopologyReference.Box(loaded.Snapshot,local.Inputs[0],BoxBoundary.YMin);
-            var expected=await kernel.TraceAsync(loaded.Snapshot,reference,local.Id,assets);Assert.Equal(HistoryResolutionStatus.Resolved,expected.Status);
+            var expected=await kernel.TraceAsync(loaded.Snapshot,reference,local.Id,assets);
+            Assert.Equal(HistoryResolutionStatus.Unsupported,expected.Status);Assert.Equal("HISTORY.UNVERIFIED_ADAPTER",expected.Diagnostic);
             string current=files.PathFor("migrated.cadoryx");await storage.SaveAsync(loaded.Snapshot,assets,current);
             using var reopened=await storage.LoadAsync(current,assets);
             Assert.Equal(loaded.Snapshot.Id,reopened.Snapshot.Id);Assert.Equal(loaded.Snapshot.StateId,reopened.Snapshot.StateId);
             Assert.Equal(local.Result,reopened.Snapshot.Features[local.Id].Result);
+            Assert.Equal(h.AdapterVersion,reopened.Snapshot.Features[local.Id].TopologyHistory!.AdapterVersion);
             Assert.Equal(h.Entries.ToArray(),reopened.Snapshot.Features[local.Id].TopologyHistory!.Entries.ToArray());
             Assert.Equal(expected,await kernel.TraceAsync(reopened.Snapshot,reference,local.Id,assets));
         }

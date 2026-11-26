@@ -28,7 +28,7 @@
 - `RibbonNavigationSmokeRunner` 使用发布版真实 HWND 消息，通过缩放中间帧、无首帧跳变、重定向/滚轮打断、右键按下/松开、抖动、拖回原点、捕获丢失、Esc、菜单命令和副视口路由；另通过窗口/ViewCube/浮动重建回归。专项记录 `artifacts/smoke-20260926-215744/ribbon-navigation-result.txt`。
 - 已查看四页 Ribbon 和右键菜单截图，文件为同目录 `ribbon-view.png`、`ribbon-tab-0.png` 至 `ribbon-tab-2.png` 及 `viewport-context-menu.png`。三语言各 511 键、资源访问器与 XAML 引用一致，`git diff --check` 通过。
 
-本轮未重复草图物理输入或强制终止恢复专项；混合 DPI/RDP 和人工长时间操作仍未验收。不涉及存储协议及 OcctSharp 包升级。
+本轮未重复草图物理输入或强制终止恢复专项；混合 DPI/RDP 和人工长时间操作仍未验收。不涉及存储协议及原生包升级。
 
 2026-09-29 曾短暂采用右键平移、Ctrl＋右键旋转。原有 619/619 自动测试和 `artifacts/window-nav-menu-final` 只验证了当时的输入方案；现已恢复中键平移、右键旋转，并将圆盘改由反引号键按住显示。后续修复与回归见[视口鼠标建模](VIEWPORT_CONSTRUCTION.md)。
 

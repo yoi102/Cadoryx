@@ -1,4 +1,4 @@
-# Source1081 与本地 OcctSharp 86 的应用验收
+# Source1081 与本地原生包 86 的应用验收
 
 2026-10-14，接续status252。A–F继续，尚未全部完成；原24项严格STEP失败按用户授权延期，G和清理暂缓。动态进程状态以实际观察和终态收据为准。
 
@@ -13,11 +13,11 @@ status253终态更新：[两配置6830](../capability-evidence/diagnostics/af108
 - 完整solution的Release、Debug编译均零警告、零错误。两配置实际发现同一6830项测试。
 - 应用与测试输出的13个SDK托管DLL、62个原生DLL匹配独立接收的86包。模型探针16个共享应用程序集与候选WPF逐字节一致。
 - D6窗口宿主两配置编译通过，19个生产程序集、worker及其配置、SDK13/native62和语言资源匹配候选。原宿主源码、36个精确夹具、六状态及30/300秒条件保持；没有开始桌面输入。
-- [A5恢复宿主构建与身份](../capability-evidence/diagnostics/af1081-local86/recovery-build-verification.json)：原24视口恢复程序和36主壳状态栏hook的C#全文保持，两配置四次publish退出0且没有记录警告/错误。当前生产19/worker/语言及SDK13/native62匹配，30/900秒和原48保存文件、52/144整图条件保持；实际运行与整图审阅待完成。
-- 恢复程序已保存为[可重建工具](../tools/CadRecoveryWindowProbe/README.md)，不再只依赖旧隔离目录中的C#源码。[工具发布与身份核对](../capability-evidence/diagnostics/af1081-local86/durable-recovery-verification.json)确认两项目/两配置四次publish退出0、原C#全文相同、当前应用及SDK载荷匹配。[审计准备](../capability-evidence/diagnostics/af1081-local86/recovery-auditors-preparation.json)保留原24/36完整运行断言正文，只更新真实候选身份与终态标签；尚未执行恢复运行或审计。
+- A5恢复宿主构建与身份：原24视口恢复程序和36主壳状态栏hook的C#全文保持，两配置四次publish退出0且没有记录警告/错误。当前生产19/worker/语言及SDK13/native62匹配，30/900秒和原48保存文件、52/144整图条件保持；实际运行与整图审阅待完成。
+- 恢复程序已保存为[可重建工具](../tools/CadRecoveryWindowProbe/README.md)，不再只依赖旧隔离目录中的C#源码。工具发布与身份核对确认两项目/两配置四次publish退出0、原C#全文相同、当前应用及SDK载荷匹配。[审计准备](../capability-evidence/diagnostics/af1081-local86/recovery-auditors-preparation.json)保留原24/36完整运行断言正文，只更新真实候选身份与终态标签；尚未执行恢复运行或审计。
 - [Release完整回归终态](../capability-evidence/diagnostics/af1081-local86/release-full-verification.json)已独立核对：实际6830，6806通过、原24严格STEP失败、零跳过；原6652名称及新178完整保留，没有新增失败。实际加载62个原生模块的路径与哈希匹配候选。原Debug作业已实际中断并缺TRX/exit，[中断核验](../capability-evidence/diagnostics/af1081-local86/debug-interruption-verification.json)保留旧日志和冻结载荷；只重跑缺终态Debug，输出`full6830-debug-2`。实际协调50296/dotnet47124/testhost15932及native62已核对，尚未完整终态。
 - [用户延期名单](../capability-evidence/diagnostics/af1081-local86/step24-user-deferral.json)精确列出24个参数化用例，与历史两配置失败逐项一致。它们保留失败结果和严格断言，不豁免其他交换用例；不等待其修复即可推进其他A–F。
-- [Far90前提两配置编译/载荷冻结](../capability-evidence/diagnostics/af1081-local86/far90-build-verification.json)已通过，原30项名称、完整孔和递归岛、生产体积/面积预算保持。72正例及18反例仍未运行，不代表产品Far算法已实现。
+- Far90前提两配置编译/载荷冻结已通过，原30项名称、完整孔和递归岛、生产体积/面积预算保持。72正例及18反例仍未运行，不代表产品Far算法已实现。
 
 ## 接续顺序
 
@@ -27,7 +27,7 @@ status253终态更新：[两配置6830](../capability-evidence/diagnostics/af108
 4. 当前原生工作结束后做D6、材质和恢复真实窗口；开始键鼠验收前通知用户，只操作任务窗口。
 5. 依据实际验收结果决定是否把86依赖、锁及运行时身份接入生产；合适检查点提交推送。开发期本地包不冒充公开包。
 
-OcctSharp现有会话继续CR–DA生成器迁移；Cadoryx发现确需新API时提供具体接口和原断言，优先插入对应批次。当前Cadoryx持有原生验收时段，两侧不并发原生消费者或窗口。性能开始前明确通知SDK暂停占CPU的生成/托管编译，不把重叠运行的样本称为同条件性能证据。
+当时Cadoryx持有原生验收时段，两侧不并发原生消费者或窗口。性能开始前明确通知SDK暂停占CPU的生成/托管编译，不把重叠运行的样本称为同条件性能证据。
 
 2026-10-14调度更新：SDK另外请求CX25材质/CY8色标的约30分钟原生资格时段。模型运行器已加入显式交接等待；请求本身不算交还。只有Far90两配置实际终态、模型尚未启动、协调进程身份准确和原生消费者实际空闲时，[交还检查器](../capability-evidence/diagnostics/af1081-local86/grant-sdk-transition.ps1)才记录可交还边界，再由根向现有SDK会话明确发送。SDK明确交回后记录返回收据并重新检查冻结来源、模型载荷及真实空闲，继续原模型。当前SDK86及原提示/断言/预算没有改变。
 

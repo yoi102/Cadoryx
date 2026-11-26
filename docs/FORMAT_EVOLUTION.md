@@ -2,7 +2,7 @@
 
 2026-10-07 当前连接作者格式为 writer **0.7.8**、document **60**、`sketch-regions` **JSON2 / MessagePack3**，仍18分区。完整有向连接表、旧算法空表语义、严格固定中间格式迁移、SameValues/独立原生replay、C1守卫与来源重选已接入；当前完整Release4129/4129和两配置相关2402/2402通过，同构建三语言窗口及通用窗口/圆盘已验。相切动态求解仍待接入，正式求解器保持lm-svd.14。详见[当前连接语义、迁移和证据](B18_REGION_CONNECTION_BRANCHES.md)。本页后续数字保留各自历史阶段背景。
 
-实施与验证日期：2026-09-12。当前存储使用 MessagePack 3.1.8、OcctSharp 8.0.1-preview.26、OCCT 8.0.1。本阶段完成资产格式目录、跨编码/跨节迁移、固定旧文件兼容和存储测量；完整 M3 的文件系统故障矩阵仍未完成。
+实施与验证日期：2026-09-12。当时存储使用 MessagePack 3.1.8、OCCT 8.0.1。本阶段完成资产格式目录、跨编码/跨节迁移、固定旧文件兼容和存储测量；完整 M3 的文件系统故障矩阵仍未完成。
 
 M4-S1 后续更新：当前格式已在此基线上增加 sketches v1，将 document 提升为 v3，写出六节和 applicationVersion=0.3.0。本文以下协议与性能数字保留为 M3-V 的历史验收记录；当前草图迁移和证据见 [SKETCH_FOUNDATION](SKETCH_FOUNDATION.md)。
 
@@ -32,7 +32,7 @@ MessagePack 使用显式数字 Key、配方白名单、UntrustedData、深度 12
 | encoding | brep-ascii | binxcaf |
 | formatVersion | 3 | 12 |
 | kernel / kernelVersion | OCCT / 8.0.1 | OCCT / 8.0.1 |
-| writer / writerVersion | OcctSharp / 8.0.1-preview.26 | OcctSharp / 8.0.1-preview.26 |
+| writer / writerVersion | 当时的原生绑定名 / 包版本 | 当时的原生绑定名 / 包版本 |
 
 领域中的格式跟随 `GeometryAssetRef.Format` 和 `XdeSourceRef.Format`；资产仓只保存内容寻址的字节和租约。这样同时打开两个文件时，同一 AssetId 的旧来源不会被另一个文件覆盖。保存时若同一内容引用了互相冲突的描述，会报错而非任选其一。
 
@@ -106,7 +106,7 @@ features     v1/json → v2/messagepack ─┴→ 联合提取几何表 ──�
 
 分配是 `GC.GetTotalAllocatedBytes` 的过程增量中位数，包含测量开销；进程私有内存每 10 ms 采样并取最大值，不是精确瞬时峰值。绝对峰值包含此前几何构造、原生分配器和未回收托管堆，不能当作文件的独占常驻内存。分配约为原始资产两倍，指向读入缓冲区 + Stage 拷贝；下一步应评估资产接管/流式或磁盘存储，而不是提前扩大并行 worker。
 
-单独 `--settings-only` 进程读取该 BRep 文件，`settings-only.json` 记录 `nativeKernelLoaded=false`。IO 程序集也没有 OcctSharp 引用；设置读取不依赖 native 初始化。
+单独 `--settings-only` 进程读取该 BRep 文件，`settings-only.json` 记录 `nativeKernelLoaded=false`。IO 程序集也没有原生绑定引用；设置读取不依赖 native 初始化。
 
 ## 后续范围
 

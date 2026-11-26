@@ -155,7 +155,7 @@ public sealed partial class XdeDocument
     }
 
     /// <summary>
-    /// Original OcctSharp_ExactStepXdeWriteScope: the complete document is relocated into a private
+    /// Exact STEP XDE write scope: the complete document is relocated into a private
     /// application, stored and reloaded so its geometry owns independent TShapes, the private offset
     /// curves get their writable transfer skeleton, the transfer runs with every shape-process operation
     /// disabled, and the STEP graph is then completed with the exact offset curves (no fitting).

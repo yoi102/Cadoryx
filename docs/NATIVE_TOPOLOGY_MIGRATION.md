@@ -35,11 +35,11 @@ Debug 和最终元数据验收仍待执行。
 交付顺序：
 
 1. SDK102.3 双侧验证、14包与干净消费者通过，明确归还资源。
-2. `tools/NativeTopologyMigration/qualify_app.py receive` 使用明确的 identity 和
+2. 当时的应用接收入口（现已从仓库删除）使用明确的 identity 和
    resource-return SHA 独立核对14包、13托管/62原生载荷和精确依赖，复制到应用独立 feed。
 3. `prepare` 冻结工具/源码证据、建立无桌面应用范围，然后更新精确版本/feed。
    用 ArtifactRetention 的 `Start -DirectPhysical -Pinned` 登记独立 G build。
-4. 共享 `tools/NativePrimitiveMigration/run.py validation1` 使用经 SHA 核对的
+4. 当时共享的原生基元迁移运行入口（现已删除）使用经 SHA 核对的
    `CADORYX_PRIMITIVE_REQUAL_CONFIG` 运行55项目 Release/Debug 编译。
    原708项必须逐名、逐数量保留；新受影响类必须额外执行，禁止用总数抵消遗漏。
    第二轮先单独运行圆柱边界的原生标志语义回归，再进入完整受影响范围。

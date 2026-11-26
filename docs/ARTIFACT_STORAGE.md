@@ -4,7 +4,7 @@
 
 ## 位置与职责
 
-`artifact-storage.json` 指定物理根 **G:\proCache\Cadoryx**，仓库 artifacts 通过目录联接指向它，旧脚本路径保持可用。不要在 G 不可用时创建 C 盘替代目录。OcctSharp 独立管理其 G:\proCache\OcctSharp 下的 checkout 缓存，不与 Cadoryx 共用输出。不同 checkout 也不能共用同一物理缓存，标记验证仓库绝对路径。
+`artifact-storage.json` 指定物理根 **G:\proCache\Cadoryx**，仓库 artifacts 通过目录联接指向它，旧脚本路径保持可用。不要在 G 不可用时创建 C 盘替代目录。不同 checkout 也不能共用同一物理缓存，标记验证仓库绝对路径。
 
 新编译输出统一登记为 `runs/<id>/build`，只放可重建的 bin/obj/临时发布输出。永久需要的源码、模型、本地 NuGet 包和验收证据分开保留，不进入可删 build；清理记录、回执和证据在被 Git 忽略的 `.local` 中，受跟踪文档另存结论。需要备份的文件不能把“被忽略”当作“已备份”。具体命令和目录表见 [固定工具说明](../tools/ArtifactRetention/README.md)。
 
@@ -31,7 +31,7 @@
 
 验收Python脚本另有联接适配：先验证手动锁及准确存储，再把物理G路径转为稳定的仓库 `artifacts/...` 引用，避免 `.resolve()` 后相对C仓库计算路径失败。准备/冻结、恢复发现和local91接收四入口已接入，10项纯工具隔离测试通过；没有运行当前CAD验收或接收新包。
 
-现增加[完整候选直读入口](../tools/FinalCadAcceptance/DIRECT_PHYSICAL.md)：`af-current-001` 已在G盘冻结当前源码、从受跟踪历史清单恢复50+4项目范围，并核对14个精确91包与原三份模型源码。Plan和输入Verify已通过，尚未据此宣称构建/发现/全量通过。Python直读模式不检查旧alias，手动锁下仍需directPhysicalWorkAllowed=true；普通旧入口及自动清理保持锁定。实际编译/发现/回归必须另有绑定本run及阶段的SDK显式返还，旧reader窄授权不能复用。
+当时增加的完整候选直读入口（其工具目录已从仓库删除）：`af-current-001` 已在G盘冻结当前源码、从受跟踪历史清单恢复50+4项目范围，并核对14个精确91包与原三份模型源码。Plan和输入Verify已通过，尚未据此宣称构建/发现/全量通过。Python直读模式不检查旧alias，手动锁下仍需directPhysicalWorkAllowed=true；普通旧入口及自动清理保持锁定。实际编译/发现/回归必须另有绑定本run及阶段的SDK显式返还，旧reader窄授权不能复用。
 
 手动删除量未知，不能把文件消失全部记成工具清理成功。历史可独立核对的根批次1–2是124目录/7688文件/13,508,526,272逻辑字节（12.58GiB）；SDK先前核对是4554文件/1,300,192,841逻辑字节。根后续批次在停止前的额外量未独立汇总；SDK扩大清理阶段未执行Apply。307.147GiB是清理前扫描快照，不是当前占用。历史回执和旧拒绝可从Git历史查阅，不能伪造被手动删除的原始载荷。
 
@@ -41,7 +41,7 @@
 
 1. 用户明确结束手动删除后，核对所有消费者空闲。检查手动锁说明，记录恢复检查结果后才移除该锁；删除超时或 G 盘暂不可用不能自动解除它。
 2. 确认真实 G 盘挂载可用。自行核对并处理原 artifacts 普通入口；初始化工具只接受入口不存在或正确联接。依次执行 Initialize 的 Plan/Apply/Verify，不迁移或覆盖未知数据。若初始化失败，停止，不用 C 盘兜底。
-3. 当前开发依赖 **OcctSharp 8.0.1-preview.91 / ABI1.123 / bridge0.138.0**，不是尚未合格的92。已从全局缓存恢复全部14包，逐包SHA512与已提交锁文件一致，nuspec身份一致，原生桥SHA256与runtime-baseline一致。持久feed为 `.local/nuget/occtsharp`，NuGet.Config已切换；回执保存在feed，未访问旧feed。可用 `Restore-LocalOcctFeed.ps1` 重新核对恢复，不能静默切换公共包。
+3. 当前原生依赖为 **OCCT.Wrapper 8.0.1-preview.5**（`Directory.Build.props` 的 `OcctWrapperVersion`）。`NuGet.Config` 只把 `OCCT.Wrapper.*` 映射到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`，其余包来自 nuget.org；以各项目锁文件为准，不能静默切换包源。
 4. 已从官方10.0发布元数据恢复固定 **10.0.401**，安装包SHA512核对后解压至 `G:\proCache\Cadoryx\persistent\toolchains\dotnet10-401\runtime`，实际版本及dotnet.exe哈希已记录。`Resolve-FinalStableDotnet -DirectPhysical` 只读取此受控位置，检查所有权/版本/可执行文件哈希；不依赖旧artifacts工具链，不替换为preview。
 5. 盘点grant/return、候选冻结清单、原生/API清单、模型、探针、TRX和截图。部分门禁脚本原先就在 artifacts，不能因为记录缺失就跳过互斥/资格条件；需重新建立可信的持久协调记录和当前工作脚本。
 6. 重新登记当前候选，建立可重放的源码及输入清单，恢复构建，再分别执行完整回归及剩余真实模型/窗口/性能验收。旧候选21测试结果只证明其历史冻结来源；候选22此前仅完成两配置54项目构建及发现，没有完整回归资格。不得声称已自动恢复其二进制或验收载荷。

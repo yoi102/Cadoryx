@@ -5,7 +5,7 @@
 ## 六个有界阶段
 
 1. **S3a — 圆区域身份**：`SketchProfileBuilder.Circle` 根据稳定圆 ID 从当前草图提取中心/半径；构造圆不能作为边界。多条直线闭环仍按既有 `SketchLoops` 识别，不把同坐标、相交或嵌套的其它元素隐式合并。
-2. **S3b — 精确原生拉伸**：`SketchProfile` 显式区分多边形与圆。OcctSharp 已有 `ShapeFactory.CreateCircleEdge`、`CreateWire`、`CreatePlanarFace`，无需上游迁移；内核从圆面拉伸并沿草图平面放置。圆区域旋转暂不提供，验证明确拒绝。
+2. **S3b — 精确原生拉伸**：`SketchProfile` 显式区分多边形与圆。当时的原生包已有 `ShapeFactory.CreateCircleEdge`、`CreateWire`、`CreatePlanarFace`，无需上游迁移；内核从圆面拉伸并沿草图平面放置。圆区域旋转暂不提供，验证明确拒绝。
 3. **S3c — 关联更新**：`SketchProfileReference` 在原有有序线 ID 外添加互斥的圆 ID；解析核对草图、修订、零件及非构造状态，缓存比较中心和半径。上游草图半径或圆心改变后，重建根特征及其后继；失败不发布部分结果。
 4. **S3d — 编辑入口**：建模面板“草图拉伸”的来源列表列出非构造圆，旋转来源仍只列出直线区域。草图编辑器的半径输入同步改动该圆的驱动半径约束；选中的线/圆/点可切换构造状态，并沿用本窗口草稿撤销/重做。
 5. **S3e — 文件协议**：写出器 `0.4.17`，`features` v11。`extrude-circle` 白名单配方保存距离、中心与半径，引用 DTO 在既有键后增加 `Circle`；v10→v11 显式拒绝旧版本伪装的新圆字段/配方，旧文件其余字段和身份按原样迁移。

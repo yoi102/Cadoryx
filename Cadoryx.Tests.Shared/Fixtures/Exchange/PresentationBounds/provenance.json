@@ -3,12 +3,10 @@
   "files": [
     {
       "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\app-source\\shifted-plane.brep",
-      "source": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-generated-repair-execution5\\main-bounds-pcb1\\bounds-result\\shifted-plane-input.brep",
       "sha256": "B2E2292FC12D6651F7CEC7A8DC4C7ED325646464C186B38177D252198037A6A4"
     },
     {
       "path": "G:\\proCache\\Cadoryx\\persistent\\sdk-pcb94-001\\app-source\\bounded-plane.brep",
-      "source": "G:\\proCache\\OcctSharp\\persistent\\analytic-owner-direct-g-001\\analytic-sdk93-1\\pcb-generated-repair-execution5\\main-bounds-pcb1\\bounds-result\\bounded-plane-input.brep",
       "sha256": "677757547E7FF1F9D099C09BD4C4F7A5F85D4B8AA4CFADB5738C8BCC7835C48D"
     }
   ]

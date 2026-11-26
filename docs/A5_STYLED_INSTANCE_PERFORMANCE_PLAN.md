@@ -74,7 +74,7 @@
 
 新候选固定MiniPC3 **两fresh进程／各20次双视口direct生命周期测量已启动**，session46611、首轮PID18280；实际62原生DLL已绑定，尚无首轮完整结果。随后串行执行两轮正式生产Open，原1800/900秒期限、4964实例／1185几何和来源、严格完整PNG及原公差/预算不变。**6.482s目标尚未证明达成；不得将本次2928或旧7.226/7.039s当作新性能结果。**
 
-另已从冻结14私有共享呈现头建立隔离选择连接缓存原型，独立MSVC /Zs /W4 /WX编译通过；生产SDK/包/应用没有采用原型，运行和性能NOT RUN。旧 `.13` 正式Open Display约占已计时工作的49%，只提示待测方向，未证明选择是瓶颈；GetConnected缺失/返回原对象时完整回退，不能丢实体。接着完成新基准和该原型的精确选择/失效/生命周期验证；更完整材质/图形失败和真实输入继续。见[新版完整回归](../artifacts/a5-full-verification-6.json)、[新版基准准备](../artifacts/a5-benchmarks14-preparation-1.json)及[隔离原型编译边界](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/selection-cache-prototype-2.json)。
+另已从冻结14私有共享呈现头建立隔离选择连接缓存原型，独立MSVC /Zs /W4 /WX编译通过；生产SDK/包/应用没有采用原型，运行和性能NOT RUN。旧 `.13` 正式Open Display约占已计时工作的49%，只提示待测方向，未证明选择是瓶颈；GetConnected缺失/返回原对象时完整回退，不能丢实体。接着完成新基准和该原型的精确选择/失效/生命周期验证；更完整材质/图形失败和真实输入继续。见[新版完整回归](../artifacts/a5-full-verification-6.json)及[新版基准准备](../artifacts/a5-benchmarks14-preparation-1.json)。
 
 ## 此前过程记录（历史状态）
 
@@ -84,7 +84,7 @@
 
 正式应用新冻结9：**Release零警告/零错误；852源码/436载荷、17共享应用/13 SDK/62原生绑定**，相对冻结8仅依赖属性及五个锁文件变化，生产代码不变。同候选真实一般WPF窗口PASS、bindings为空及实际62原生绑定，原240秒期限和12停靠/关闭循环保持。来源/精确面边/双视口/框选反馈 **39/39 PASS**，只更新SDK身份守卫及叙述，原39行为断言保持；60完整480×320 PNG与旧已审帧按名称和完整哈希逐字节相同，资源归零。
 
-**新 `.14` 冻结9完整2928项 `a5-full-6` 仍在运行，终态尚未收取**；已捕获实际62测试进程原生DLL，现场进程44860/38596仍存活。旧 `.13` 的2928 PASS不代替新结果。新候选固定模型direct/正式Open为NOT RUN；6.482s目标仍未达、更完整材质/图形失败和真实输入继续。SDK来源56、同源码Release/实际Debug789、Generator205/50头/41086导出/4152转发器既有证据保持。见[包与消费者78](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/package-consumer-verification-5.json)、[正式应用与专项39](../artifacts/a5-application-verification-3.json)及[完整回归现场进程](../artifacts/a5-full-6-live-1.json)。
+**新 `.14` 冻结9完整2928项 `a5-full-6` 仍在运行，终态尚未收取**；已捕获实际62测试进程原生DLL，现场进程44860/38596仍存活。旧 `.13` 的2928 PASS不代替新结果。新候选固定模型direct/正式Open为NOT RUN；6.482s目标仍未达、更完整材质/图形失败和真实输入继续。SDK来源56、同源码Release/实际Debug789、Generator205/50头/41086导出/4152转发器既有证据保持。见[正式应用与专项39](../artifacts/a5-application-verification-3.json)及[完整回归现场进程](../artifacts/a5-full-6-live-1.json)。
 
 ## 此前过程记录（历史状态）
 
@@ -92,17 +92,17 @@
 
 隔离 `.14` 新SDK冻结8有966源码输入：相对正式 `.13` 仅两个原有输入改动、三个新增，184原生成输入逐字节不变。来源专项 **56/56**、同源码 Release/实际Debug各 **789/789**（用例逐项一致，完整保留此前786/762）、Generator **205/205**、50私有头文件独立编译、Release/Debug **41,086同名导出**（相对 `.13` 零增删）及4152转发器检查通过；两配置实际62原生DLL绑定，61依赖各自不变。六槽18种坏编码原子拒绝及六个删除文件生命周期保持。有效DDS DXT1首次显示前删文件/释放文档及来源caller后，完整RGBA帧与PNG精确相等；128/132字节截断DDS创建/刷新拒绝，旧选中帧和实例保持且恢复通过。首压缩专项54/56（2 FAIL）保留；仅原生校验阻止压缩读取失败后宽松CPU解码回退，失败/通过测试源码及测试DLL逐字节相同，未放宽断言。
 
-**尚待：不可变 `.14` 包、全断言独立NuGet消费者、正式Cadoryx接入和对应回归；新应用冻结8固定模型基准、6.482s性能目标、更完整材质/图形失败及真实输入。** 旧冻结5完整7.226/7.039s仍未达目标，不能用本轮纹理回归宣布性能完成。见[SDK本地门禁](../artifacts/a5-sdk-texture-validation-verification-1.json)、[压缩纹理完整回归](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/texture-validation-compressed-full-verification-1.json)及[实际Debug](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/texture-validation-debug-verification-1.json)。
+**尚待：不可变 `.14` 包、全断言独立NuGet消费者、正式Cadoryx接入和对应回归；新应用冻结8固定模型基准、6.482s性能目标、更完整材质/图形失败及真实输入。** 旧冻结5完整7.226/7.039s仍未达目标，不能用本轮纹理回归宣布性能完成。见[SDK本地门禁](../artifacts/a5-sdk-texture-validation-verification-1.json)。
 
 ## 此前过程记录（历史状态）
 
 2026-10-06 A5最新已收终态及纹理修复：**正式应用冻结8完整2928/2928 PASS，0失败/0跳过**，与已验B17全部用例一致，852源码/436载荷及测试进程实际62原生DLL绑定；反馈39/60完整PNG/同冻结WPF证据保持。随后独立`.13`六槽纹理消费者实跑 **57/75 PASS、18 FAIL**：全部原51和六个删除文件生命周期通过；六槽三种损坏的非空编码均被创建/刷新接受。基础颜色、发光、遮蔽和普通diffuse十二次刷新改变旧画面；另外两槽在当前配置画面相同，但也错误接受，不能据此称安全。另一视口/原选中实例保持，恢复有效数据可恢复画面。13实际SDK/62实际原生、14包/缓存/锁和全部失败观测绑定，旧证据未改。
 
-新隔离 **`.14` SDK** 在发布样式前验证detach后的编码，逐源去重，保留压缩图像读取路径，不修改原始BRep/身份/公差。Release原生编译及托管0警告/0错误通过；来源 **53/53** 包含原29和新增24，全量 **786/786** 包含原762，均零失败/跳过，两个运行实际62原生DLL与新冻结6匹配。18反例现在创建/刷新拒绝，旧画面/选择/另一视口和恢复均通过。965源码仅props/ViewerSources.cpp两处既有改动、两个新文件；184原生成输入逐字节相同，61原生依赖不变。首托管分析器FAIL及冻结脚本分类错误保留；新分析器修正不改断言，核对脚本纠正profile中每槽都变画面的错误假设，原57/75未改。**实际Debug、压缩纹理正例、50头文件/导出/Generator、不可变`.14`包及消费者/正式应用接入仍待验证；应用仍正式`.13`，新修复尚未接入。** 新冻结8固定模型基准NOT RUN，6.482s性能及更完整图形失败/真实输入继续。**最新已验仍A4/B17/C5/D5/E4/F5g，A5及A–F未完成，G暂缓。** 见[应用完整回归](../artifacts/a5-full-verification-5.json)、[18反例证据](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/package-consumer-negative-verification-2.json)及[SDK修复完整回归](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/texture-validation-full-verification-1.json)。
+新隔离 **`.14` SDK** 在发布样式前验证detach后的编码，逐源去重，保留压缩图像读取路径，不修改原始BRep/身份/公差。Release原生编译及托管0警告/0错误通过；来源 **53/53** 包含原29和新增24，全量 **786/786** 包含原762，均零失败/跳过，两个运行实际62原生DLL与新冻结6匹配。18反例现在创建/刷新拒绝，旧画面/选择/另一视口和恢复均通过。965源码仅props/ViewerSources.cpp两处既有改动、两个新文件；184原生成输入逐字节相同，61原生依赖不变。首托管分析器FAIL及冻结脚本分类错误保留；新分析器修正不改断言，核对脚本纠正profile中每槽都变画面的错误假设，原57/75未改。**实际Debug、压缩纹理正例、50头文件/导出/Generator、不可变`.14`包及消费者/正式应用接入仍待验证；应用仍正式`.13`，新修复尚未接入。** 新冻结8固定模型基准NOT RUN，6.482s性能及更完整图形失败/真实输入继续。**最新已验仍A4/B17/C5/D5/E4/F5g，A5及A–F未完成，G暂缓。** 见[应用完整回归](../artifacts/a5-full-verification-5.json)。
 
 2026-10-06 A5六槽纹理矩阵已编译、运行未执行：保留原51独立NuGet消费者全部断言及20项原精度检查，新增五个PBR槽/普通diffuse槽各三类损坏的非空编码反例，以及六个首次显示前删除文件/caller释放的生命周期场景，共 **75项计划检查，编译PASS，运行NOT RUN**。公开glTF导出先确认实际导入了对应槽，再检查创建/刷新拒绝、原画面/选择/另一视口及恢复。14不可变包/新独立缓存/锁文件SHA512、发布13SDK/62原生载荷和原BRep夹具核对；尚无新消费者实际加载/运行结果，不能据编译称75通过。SDK及正式包未改。当前源码只保证复制非空编码，是否拒绝损坏图像是待执行的反例，不提前宣称缺陷已实测。
 
-**新应用冻结8全量a5-full-5仍在运行，终态未收取**；纹理消费者将在本轮完整回归结束并核对后串行执行。既有反馈39/同冻结WPF通过及旧冻结6完整2928保持各自证据；6.482s性能、新冻结8基准、完整材质/图形失败和真实输入继续。**最新已验仍A4/B17/C5/D5/E4/F5g，A5及A–F未完成，G暂缓。** 见[新纹理消费者构建证据](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/package-consumer-build-verification-1.json)。
+**新应用冻结8全量a5-full-5仍在运行，终态未收取**；纹理消费者将在本轮完整回归结束并核对后串行执行。既有反馈39/同冻结WPF通过及旧冻结6完整2928保持各自证据；6.482s性能、新冻结8基准、完整材质/图形失败和真实输入继续。**最新已验仍A4/B17/C5/D5/E4/F5g，A5及A–F未完成，G暂缓。**
 
 2026-10-06 A5框选反馈继续：冻结6完整回归 **2928/2928 PASS，0失败/0跳过**，与已验B17全部用例一致；随后修饰键、取消、混合按键、零宽高及迟到释放 **24/24 PASS**。新应用冻结8接入拖动矩形轮廓和清理：正反向/透视视图、四边真实像素、11种相机/场景/输入模式转换、32次空场景连续更新，连同原24项共 **39/39 PASS**；两个实例及原始精确面/边路径保持，caller/双视口关闭后资产归零。852源码/436载荷、17共享应用/13SDK/62原生绑定；SDK和原生未改。60完整PNG覆盖10张新帧直接查看及5张旧帧完整哈希复用。同冻结真实WPF一般窗口PASS，bindings为空，实际62原生DLL绑定，原240秒期限、捕获/迟到释放及12浮动/停靠/关闭周期保持。
 
@@ -165,7 +165,7 @@ SDK `.11` 的手写 `Visualization/Presentations.cpp` 对每次 XDE Display 创�
 
 raw connected上的 `context.SetColor` 没有可见效果，run3的旧FAIL保持。新实验让目标实例连接到自己拥有的 `AIS_ColoredShape` 样式来源，保持同一个 `AIS_ConnectedInteractive` owner和native copied拓扑；重新建立独立drawer，保留夹具自身颜色/透明度/宽度/隐藏属性，不借用可变drawer。整体/面/边在三个刚体变换上的九组合均检查改色前后选中owner、重新计算选择后的检测/选择、精确拓扑/位姿、caller释放和隐藏/移除。这里验证的是夹具一般颜色覆盖；完整真实XDE材料/通道及来源修订后的variant失效重建仍未验。
 
-build6冻结源码、62个原生载荷及19实际加载DLL与B17 `.11` 冻结生产候选绑定，生产候选未改变。run3/run4共26张PNG由七张实际直接查看的不同帧覆盖，其余逐字节相同；单实例变蓝、其他实例保色、线框、独立高亮、来源重算和caller释放均已审阅。证据见 `artifacts/a5-native-verification-1.json`、`artifacts/a5-native-verification-2.json`；原始C++/冻结build/run均在上游 `OcctSharp/artifacts/cadoryx-a5/native-connected-1`。
+build6冻结源码、62个原生载荷及19实际加载DLL与B17 `.11` 冻结生产候选绑定，生产候选未改变。run3/run4共26张PNG由七张实际直接查看的不同帧覆盖，其余逐字节相同；单实例变蓝、其他实例保色、线框、独立高亮、来源重算和caller释放均已审阅。证据见 `artifacts/a5-native-verification-1.json`、`artifacts/a5-native-verification-2.json`。
 
 首轮提出的真实XDE与variant来源更新门禁已在下一节执行；高层注册/应用及性能仍待验。首轮9/9与旧失败证据保留，B17第七冻结2928全量已通过。重型原生消费者/WPF/完整测试继续串行，G暂缓。
 
@@ -193,7 +193,7 @@ build8/run5 使用从冻结私有 `.11` 原样提取的样式函数进行独立p
 ## 高层来源快照与注册适配第一轮（2026-10-06）
 
 已从B17最终950项 `.11` 源码及冻结打包/许可输入建立隔离候选
-`OcctSharp/artifacts/cadoryx-a5/sdk-source-1/OcctSharp`，未混入当前上游Preview.34/AJ。
+（位于原生绑定仓库的独立目录），未混入当时上游Preview.34/AJ。
 新增 `ViewerSource`、`OcctViewer.CreateSource(Shape/XdeLabel)`、
 `Display(ViewerSource,GpTrsf,ViewerSourceIdentity?)` 和 `ClearSources()`。
 ABI1.76/bridge0.84.0仅属新 `.12` 候选，应用及B17生产载荷仍为 `.11`。

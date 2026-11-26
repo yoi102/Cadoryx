@@ -135,7 +135,7 @@ public sealed class HistoryChainTests
         Assert.Equal(HistoryResolutionStatus.Resolved,final.Result.Status);Assert.True(final.IsCurrent(snapshot));Assert.Equal(0,assets.Count);
     }
     [Theory][InlineData("m4t1h1-history.cadoryx")][InlineData("m4t1h2a-history.cadoryx")]
-    public async Task FrozenLocalAdaptersCanFeedVerifiedCurrentBooleanHistory(string fixture)
+    public async Task FrozenLocalHistoryFromARetiredAdapterStopsACurrentBooleanChain(string fixture)
     {
         var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var storage=new CadDocumentStorage();
         using(var loaded=await storage.LoadAsync(Path.Combine(AppContext.BaseDirectory,"Fixtures","Storage",fixture),assets))
@@ -147,7 +147,7 @@ public sealed class HistoryChainTests
             await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Fuse,[side.OutputBodyId,local.OutputBodyId]));
             var last=session.Snapshot.Features.Values.Single(f=>f.Recipe is BooleanRecipe);
             var result=await kernel.TraceAsync(session.Snapshot,TopologyReference.Box(session.Snapshot,local.Inputs[0],BoxBoundary.YMin),last.Id,assets);
-            Resolved(result,2,last.Result);
+            Assert.Equal(HistoryResolutionStatus.Unsupported,result.Status);Assert.Equal("HISTORY.UNVERIFIED_ADAPTER",result.Diagnostic);
         }
         Assert.Equal(0,assets.Count);
     }

@@ -13,7 +13,7 @@ $cadStart.ArgumentList.Add('--b11-native-projection-smoke')
 $cadStart.ArgumentList.Add($cadOutput)
 $cadStart.Environment['CADORYX_SMOKE_BUTTON_INPUT']='automation-invoke'
 $cadStart.Environment['PATH']="$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
-@($cadStart.Environment.Keys)|Where-Object {$_ -match '^(CSF_|CASROOT|OCCT|OCCTSHARP)'}|ForEach-Object {$cadStart.Environment.Remove($_)|Out-Null}
+@($cadStart.Environment.Keys)|Where-Object {$_ -match '^(CSF_|CASROOT|OCCT)'}|ForEach-Object {$cadStart.Environment.Remove($_)|Out-Null}
 $cadRun=[Diagnostics.Process]::Start($cadStart)
 try {
     $cadDeadline=[DateTimeOffset]::UtcNow.AddMinutes(6)

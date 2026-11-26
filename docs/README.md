@@ -16,8 +16,6 @@
 | [数据结构](DATA_MODEL.md) | 文档、零件、装配、几何、特征、草图、拓扑引用 |
 | [命令与存储](COMMANDS_AND_STORAGE.md) | 事务、撤销、异步提交、增量更新、`.cadoryx` 格式 |
 | [命令行与 AI Agent](COMMAND_AND_AGENT.md) | 活动文档命令、建模语法、LM Studio/Codex 助手及停靠面板 |
-| [OcctSharp 接入](OCCT_INTEGRATION.md) | 已核实的 API、包版本、所有权、视口限制 |
-| [OcctSharp 能力核查](OCCT_CAPABILITY_AUDIT.md) | 当前 NuGet 是否足够、独立消费场景、62 DLL 核对、应用接入与后续迁移边界 |
 | [历史诊断查询](HISTORY_QUERIES.md) | H2-C1 MetroWindow、源/目标查询、异步状态、九节文件迁移 |
 | [跨特征边绑定](HISTORY_FEATURE_BINDINGS.md) | H2-C2 精确目标确认、圆角、过期传播、显式重选与十节文件协议 |
 | [局部结果精确拓扑](EXACT_LOCAL_TOPOLOGY.md) | B2d1–d4 生成边/面拾取、结果倒角、精确绑定和冻结重选 |
@@ -95,7 +93,7 @@ M6 功能收尾及真实大型模型的本机证据见 [M6_COMPLETION.md](M6_COM
 
 H2-B3 已扩展为唯一有界多步链诊断，逐段核对所有输入，报告路径歧义、拆分／共享目标及停止位置；H2-C1 增加可保存的诊断查询和 MetroWindow，见 [历史诊断查询](HISTORY_QUERIES.md)。H2-C2 可在重新分析并确认精确边目标后创建跨特征圆角，过期后必须显式重选，见 [跨特征绑定](HISTORY_FEATURE_BINDINGS.md)。H2-B2 的真实内核接口和本地 NuGet 见 [布尔历史](BOOLEAN_HISTORY.md)，history v2 协议保持兼容，见 [多输入历史](MULTI_INPUT_HISTORY.md)。
 
-H2-A 已补充旋转坐标系的限定舍入处理和旧历史适配器兼容。其当时的布尔接口缺口与阶段证据保留在 [旋转历史与布尔门禁](HISTORY_ROTATION.md)。
+H2-A 当时补充了旋转坐标系的限定舍入处理和旧历史适配器兼容；这些旧原生绑定时期的适配器现在不再被接受，追踪返回 HISTORY.UNVERIFIED_ADAPTER，重算特征后按当前适配器重写历史。其当时的布尔接口缺口与阶段证据保留在 [旋转历史与布尔门禁](HISTORY_ROTATION.md)。
 
 M4-T1-H1 建立局部算法历史证据、八节存储和诊断解析，其当时的限制与验证记录见 [算法历史](TOPOLOGY_HISTORY.md)；旋转、布尔和多步诊断的当前范围以上述 H2 文档为准。
 
@@ -114,7 +112,7 @@ M4-T1 已实现 Box 六面/十二边语义引用与持久化；M4-T2 接通 Metr
 
 ## 构建与验证
 
-需要 Windows x64、.NET 10 SDK 和可用 OpenGL 桌面环境。当前应用锁定私有包 `8.0.1-preview.31.cadoryx.curve-inspection.26`；[NuGet.Config](../NuGet.Config) 指向相邻 OcctSharp 中保留的 SDK26 私有包目录，具体版本以[Directory.Build.props](../Directory.Build.props)和项目 lock 文件为准。移植时需要提供同版本托管与原生包。H2-B2 的历史构建说明见[接入目录](../integrations/occtsharp-boolean-history/README.md)。
+需要 Windows x64、.NET 10 SDK 和可用 OpenGL 桌面环境。当前应用使用 OCCT.Wrapper 包（`OcctWrapperVersion`，现为 `8.0.1-preview.5`）；[NuGet.Config](../NuGet.Config) 把 `OCCT.Wrapper.*` 指向本地源 `G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`，具体版本以[Directory.Build.props](../Directory.Build.props)和项目 lock 文件为准。移植时需要提供同版本的包。
 
 ```powershell
 dotnet build Cadoryx.slnx -c Release

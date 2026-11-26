@@ -60,7 +60,7 @@ if($Mode -ceq 'Plan'){
  return
 }
 if(Test-Path -LiteralPath (Join-Path $taskRoot '.local/artifact-retention/manual-cleanup.lock')){throw 'Manual deletion is in progress; initialization is deferred'}
-$jobs=@(Get-CimInstance Win32_Process|Where-Object {$_.Name -match '^(dotnet|testhost|MSBuild|VBCSCompiler|Cadoryx.*|OcctSharp.*)\.exe$'})
+$jobs=@(Get-CimInstance Win32_Process|Where-Object {$_.Name -match '^(dotnet|testhost|MSBuild|VBCSCompiler|Cadoryx.*)\.exe$'})
 if($jobs.Count){throw 'Storage initialization requires idle build/application consumers'}
 # Never move, unlink or replace an existing artifacts entry, including an empty directory.
 Assert-CadoryxOrdinaryAncestors $storage.Cache

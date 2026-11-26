@@ -34,7 +34,7 @@ SDK前提 `artifacts/e3-contour-sdk-2`：10/10、62包内/实际加载DLL匹配�
 
 最终冻结 `artifacts/publish/e3-contour-20261004-3` 的E3/D4/D3/C1/D2/desktop/drawing **七窗口PASS**，七份绑定日志空、关闭资产归零；`e3-contour-windows-3-summary.json`。最新27份PNG中的15张中/英/日布局和4张独立native预览直接逐张检查，余下8张native与已看图逐字节相同，见 `e3-contour-images-3.json`。WPF布局截图不含独立HWND原生像素，两类图分别检查；样条下半页显示完整控制点/结点及按钮。
 
-`e3-contour-full-1/results.trx` **2126/2126**，0失败/跳过，11m16s。全方案Release0/0后，最终仅WPF表头样式修改，`e3-contour-wpf-build-3.log`同为0/0。`e3-contour-candidate-audit-3.json`证明17个共享生产应用DLL在全量测试/冻结/窗口哈希一致，两个WPF DLL独立绑定最新窗口；13个OcctSharp托管DLL在SDK消费者/测试/冻结一致，62个原生DLL与SDK包审计一致。三语言各1258非空键、43个Contour键且集合一致，相关本地文档链接及diff检查通过。
+`e3-contour-full-1/results.trx` **2126/2126**，0失败/跳过，11m16s。全方案Release0/0后，最终仅WPF表头样式修改，`e3-contour-wpf-build-3.log`同为0/0。`e3-contour-candidate-audit-3.json`证明17个共享生产应用DLL在全量测试/冻结/窗口哈希一致，两个WPF DLL独立绑定最新窗口；13个原生绑定托管DLL在SDK消费者/测试/冻结一致，62个原生DLL与SDK包审计一致。三语言各1258非空键、43个Contour键且集合一致，相关本地文档链接及diff检查通过。
 
 物理键鼠、外部CAD以及真实供应商轮廓长会话没有在此批宣称通过。进一步[有限平面区域推拉/删除面修补](E4_PLANAR_FACE_EDITING_PLAN.md)、缺失算法历史及其余A–F继续；G仍暂缓。
 

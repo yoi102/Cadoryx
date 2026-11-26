@@ -10,11 +10,11 @@
 
 1. WPF 负责 Windows 窗口和输入；CommunityToolkit.Mvvm 负责界面状态；AvalonDock 负责停靠与文档标签。
 2. `CadDocument` 是业务聚合根。业务元数据、装配结构、建模意图由 Cadoryx 管理；不可变几何资产保存精确结果。两者共同构成文档的持久状态。
-3. OcctSharp 是几何内核与 OCCT Viewer 的唯一接入路径，使用 NuGet。Cadoryx 不链接旁边 OcctSharp 工程、不复制生成绑定、不自行新增 OCCT P/Invoke。
+3. OCCT.Wrapper（SWIG 绑定，命名空间 `OCCT`）是几何内核与 OCCT Viewer 的唯一接入路径，使用 NuGet，由 `Cadoryx.NativeOcct` 引用。Cadoryx 不复制生成绑定、不自行新增 OCCT P/Invoke。
 4. 零件定义与装配实例分离；相同零件的多个实例共享几何，通过实例路径区分。
 5. 文档命令与编辑器命令分离；预览和鼠标移动不写正式文档历史。
-6. 核心层使用自己的双精度数值、强类型 ID 和不可变快照，不引用 WPF、AvalonDock、OcctSharp 或原生句柄。
-7. 不建立两套都能独立修改的特征图 / 撤销栈。OcctSharp 的 OCAF/XDE/ParametricDocument 是适配器内部的交换或计算上下文，Cadoryx 控制业务提交和用户历史。
+6. 核心层使用自己的双精度数值、强类型 ID 和不可变快照，不引用 WPF、AvalonDock、原生绑定或原生句柄。
+7. 不建立两套都能独立修改的特征图 / 撤销栈。OCCT 的 OCAF/XDE 是适配器内部的交换或计算上下文，Cadoryx 控制业务提交和用户历史。
 8. 只在能力已验证后启用对应 UI；存在原始绑定不等于已有可交付的交互建模功能。
 
 本轮采用单进程、模块化桌面应用。插件化、远程服务、协同编辑和 CAD 图纸工程化分别在出现真实需求后设计。
@@ -28,7 +28,7 @@
 | Cadoryx | 21 个项目，分为客户端、核心、Agent 与测试；保留 WPF、主题/语言/设置与停靠布局 | 组合根注册内核、资产仓、草图求解器、命令行及 AI 连接，每文档显式持有会话 |
 | Cadoryx | 文件/历史命令路由到活动文档，树/属性由快照投影，HwndHost 承载真实 OCCT Viewer | 已跑通基础建模、交换、存储与多文档生命周期 |
 | Direct2dCad | Db、Commands、Editor、ChangeTracking、Rendering、IO 等层；独立文档/编辑器命令；分节版本化存储 | 借鉴职责和交互流程，不照搬 2D Entity 继承体系 |
-| OcctSharp | .NET 10、Windows x64；Shape/XDE/Viewer/Parametric 友好 API；模块包与门面包 | 使用适配器封装并明确所有权和线程边界 |
+| OCCT.Wrapper | .NET、Windows x64；OCCT 类的 SWIG 绑定（命名空间 `OCCT`），分模块包 | 使用适配器封装并明确所有权和线程边界 |
 
 当前 Cadoryx 目录已有 Git 仓库；两个参考仓库作为接入和布局依据，不建立源码项目依赖。
 
@@ -41,7 +41,7 @@
 | `Cadoryx.Db` | ID、数值、文档快照、定义/实例、体、资产引用、领域验证 | BCL |
 | `Cadoryx.Sketching` | 草图约束方程、托管求解、局部自由度/冗余/冲突报告与预算 | Db、MathNet.Numerics |
 | `Cadoryx.Kernel.Abstractions` | 几何计算、交换、结果资产、能力与诊断契约 | Db |
-| `Cadoryx.Kernel.Occt` | OcctSharp NuGet、Shape/XDE 适配、几何资产、数值与单位转换 | Kernel.Abstractions、Db、OcctSharp |
+| `Cadoryx.Kernel.Occt` | Shape/XDE 适配、几何资产、数值与单位转换 | Kernel.Abstractions、Db、NativeOcct |
 | `Cadoryx.Commands` | 文档命令、准备/提交、草图候选求解、撤销记录和批量策略 | Db、Kernel.Abstractions、Sketching |
 | `Cadoryx.Editor` | 每文档会话、选中集、工具状态机、预览、任务协调、编辑器命令 | Commands、Db、Kernel.Abstractions、Rendering |
 | `Cadoryx.Rendering` | 场景差量、相机/选取/宿主能力契约，无 UI 类型 | Db |
@@ -79,8 +79,8 @@ flowchart TD
     RO --> R
     RO --> KO
     KO --> K
-    KO --> O[OcctSharp NuGet]
-    O --> N[OcctSharp.Native.win-x64 与 OCCT]
+    KO --> O[Cadoryx.NativeOcct]
+    O --> N[OCCT.Wrapper NuGet 与 OCCT]
 ```
 
 箭头表示编译依赖。内核适配器向上返回纯数据和资产引用；UI 不从程序集依赖之外“顺便”取得 `Shape` 或 `XdeLabel`。
@@ -170,6 +170,6 @@ M4-T1：Db 保存版本化语义引用；Kernel.Abstractions 的 ITopologyResolv
 
 M4-T2 通过独立 MetroWindow 承载局部建模视口，避免依赖主窗口选择副本的 native 身份。Viewer 只发出语义值，工作队列重新加载精确源图并解析唯一边；局部特征配方参加现有依赖图与事务。详见 [局部建模](LOCAL_FEATURES.md)。
 
-H2-B3 的历史诊断分为纯托管路径规划和原生证据解析。Kernel.Abstractions 的 `TopologyHistoryPaths` 在不可变依赖图上计算唯一有界路径，不依赖 WPF 或 OcctSharp；Kernel.Occt 在既有串行队列逐段验证全部操作数和结果，延续同一原生地图的精确槽位。路径分支、证据缺失或拆分／合并都会停止，不能跨过失败段。三个地图以内的逐段作用域控制原生资源生命周期，取消和异常也释放资源。
+H2-B3 的历史诊断分为纯托管路径规划和原生证据解析。Kernel.Abstractions 的 `TopologyHistoryPaths` 在不可变依赖图上计算唯一有界路径，不依赖 WPF 或原生绑定；Kernel.Occt 在既有串行队列逐段验证全部操作数和结果，延续同一原生地图的精确槽位。路径分支、证据缺失或拆分／合并都会停止，不能跨过失败段。三个地图以内的逐段作用域控制原生资源生命周期，取消和异常也释放资源。
 
 Editor 的 `TopologyHistoryInspection` 以 DocumentId／StateId 标识诊断时的快照，保护异步界面结果。路径和结果是查询数据，不产生文档事务，也不进入存储节；现有 Commands 重算、撤销和 IO 恢复负责保存权威配方、精确资产和算法证据。详细预算与状态见 [多步历史](HISTORY_CHAINS.md)。

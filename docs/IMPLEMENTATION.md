@@ -2,17 +2,17 @@
 
 当前总览和未完成清单见[进度汇总](STATUS.md)；下方带日期/旧写出版本的 H2、M2、M4 段落保留阶段历史，不代表 2026-09-27 的当前能力或包版本。
 
-2026-09-23 M2-V5 给视口鼠标 Extrude／Revolve 增加实时 OCCT 半透明形体：冻结轮廓与关联草图共用现有配方解析，按约 40 ms 更新；点击后仍由隔离内核生成正式预览，确认前不提交或分配文档资产。锁定 NuGet 的独立消费探针已验证轮廓面拉伸／旋转，见 [视口鼠标建模](VIEWPORT_CONSTRUCTION.md)和[能力核查](OCCT_CAPABILITY_AUDIT.md)。
+2026-09-23 M2-V5 给视口鼠标 Extrude／Revolve 增加实时 OCCT 半透明形体：冻结轮廓与关联草图共用现有配方解析，按约 40 ms 更新；点击后仍由隔离内核生成正式预览，确认前不提交或分配文档资产。当时锁定 NuGet 的独立消费探针已验证轮廓面拉伸／旋转，见 [视口鼠标建模](VIEWPORT_CONSTRUCTION.md)。
 
 2026-09-23 H2-C1 增加 `HistoryQuery` 不可变诊断定义、命令、独立 MessagePack 节和统一风格窗口，见 [历史诊断查询](HISTORY_QUERIES.md)；H2-C2 加入跨特征精确边绑定、圆角、过期传播与显式重选，当时写出 0.4.7，见 [跨特征绑定](HISTORY_FEATURE_BINDINGS.md)。以下 H2-B2/B1 记录保留当时的版本与能力边界。
 
 M2-V1 增加 XY 工作网格与鼠标创建：视口相机射线定位起点，Box/Cylinder 通过底面与高度点击更新半透明原生预览，Extrude/Revolve 通过移动确定距离／角度。当前 Box/Cylinder 第三次点击在隔离计算成功后自动提交；Extrude/Revolve 仍进入隔离候选并等待确认。网格现为文档设置，底部状态栏编辑并随 document v8 保存；见 [视口鼠标建模](VIEWPORT_CONSTRUCTION.md)。
 
-H2-B2：OcctSharp.BooleanHistoryModeling 提供同次布尔逐源关系，Cadoryx 经复制及 BRep 重载校验后发布证据，直接 Box → 布尔后继可诊断追踪。消费本地包 `8.0.1-preview.28.cadoryx.h2b2.2`，文件写出版本 0.4.5，history v2 不变；见 [布尔历史](BOOLEAN_HISTORY.md)。以下保留先前阶段背景。
+H2-B2：当时的原生绑定提供同次布尔逐源关系，Cadoryx 经复制及 BRep 重载校验后发布证据，直接 Box → 布尔后继可诊断追踪。文件写出版本 0.4.5，history v2 不变；那时写入的历史现在以 HISTORY.UNVERIFIED_ADAPTER 拒绝追踪，重算特征后按当前适配器重写；见 [布尔历史](BOOLEAN_HISTORY.md)。以下保留先前阶段背景。
 
 H2-B1 当时：TopologyHistory 支持多输入参数，BooleanCommand 原子接收内核证据，history 文件节升级为 v2，应用写出版本 0.4.4。当时真实 Boolean 历史尚未接入生产解析；H2-B2 后已接入。该阶段协议、迁移和测试边界见 [MULTI_INPUT_HISTORY](MULTI_INPUT_HISTORY.md)。
 
-M4-T1-H2-A 在同一存储写读链上增加 BrepDirectionRoundtrip 的限定单位轴舍入校验，写出 axis-v2 历史并保留旧 v1 可读；未通过的模型仍无映射。旋转重算／旧文件和真实布尔拆分能力边界见 [HISTORY_ROTATION](HISTORY_ROTATION.md)。八节协议及 NuGet 版本不变。
+M4-T1-H2-A 在同一存储写读链上增加 BrepDirectionRoundtrip 的限定单位轴舍入校验，当时写出 axis-v2 历史并保留旧 v1 可读（这两种旧原生绑定时期的历史现在追踪时以 HISTORY.UNVERIFIED_ADAPTER 拒绝，重算特征后按当前适配器重写）；未通过的模型仍无映射。旋转重算／旧文件和真实布尔拆分能力边界见 [HISTORY_ROTATION](HISTORY_ROTATION.md)。八节协议及 NuGet 版本不变。
 
 M4-T1-H1 新增 Db/TopologyHistory、Kernel.Occt/OcctLocalHistory 与 OcctHistoryResolver、Editor/TopologyHistoryInspection 和 IO/HistorySections。局部算法在同次调用捕获证据，严格校验 BRep 重载对应后才开放诊断解析；不通过者仍建模但不提供映射。八节持久化和后续门禁见 [算法历史](TOPOLOGY_HISTORY.md)。
 
@@ -24,7 +24,7 @@ M4-T1-H1 新增 Db/TopologyHistory、Kernel.Occt/OcctLocalHistory 与 OcctHistor
 |---|---|---|
 | Db | Identity、Geometry、Model、Features、Sketches、DocumentSnapshot、OccurrencePlacement、EngineeringReview、BillOfMaterials | 强类型 ID、双精度刚体变换、不可变业务图、草图/装配/审阅数据、实例路径与派生 BOM |
 | Kernel.Abstractions | Assets、KernelContracts、RecoveryContracts、Delivery | 内容寻址资产、引用租约、几何/交换/存储、恢复与交付契约 |
-| Kernel.Occt | OcctGeometryKernel、OcctGeometryBridge | 固定 OcctSharp NuGet、全局串行原生任务、BRep/XDE 适配 |
+| Kernel.Occt | OcctGeometryKernel、OcctGeometryBridge | 经 Cadoryx.NativeOcct 使用 OCCT.Wrapper、全局串行原生任务、BRep/XDE 适配 |
 | Sketching | ManagedSketchConstraintSolver、SketchEquationSystem、SketchSolveContracts | 13 种约束、解析导数/阻尼 SVD、局部 DOF、冗余/冲突与预算；纯托管 |
 | Commands | DocumentCommands、RecomputeCommand、ResourceCommands、SketchCommands | 候选状态、归属与锁定检查、基础建模/布尔、属性与资源修改、位姿、依赖闭包重算、草图求解后提交 |
 | Editor | DocumentSession、Workspace、Selection、SketchDraft、DocumentRecoveryService | Dispatcher 提交、代际检查、精确历史、草稿几何/历史、保存点、恢复协调和关闭排空 |
@@ -56,7 +56,7 @@ M4-T1-H1 新增 Db/TopologyHistory、Kernel.Occt/OcctLocalHistory 与 OcctHistor
 - 当前 containerVersion=1、assetCatalogVersion=1、applicationVersion=0.7.0；features v20、document v20、structure v3、presentation/history/feature-bindings v2、sketches v6、geometry/topology/history-queries/external-parts/engineering-review/drawings v1，均为 MessagePack。document v16→v17 引入工程审阅；桌面存储延迟解压几何，首次使用前验证 payload，保存仍全量验证，见 [M6 收尾](M6_COMPLETION.md)。旧四节 v1/json → v2/messagepack → 提取共享 geometry 表；document v2 → v3 建立空 sketches 表；再迁移 sketches v1→v2、v2→v3 和 features v3→v4，明确草图修订与可选特征引用；document v3→v4 初始化 topology v1，document v4→v5 初始化 history v1，再经 history v1→v2 明确来源参数表；document v5→v6 初始化空 history-queries v1，v6→v7 初始化空 feature-bindings v1，v7→v8 补入默认文档网格；v8→v10 补默认天空渐变，v9→v10 保留单色两端，v10→v11 补默认原点坐标轴，v11→v12 补默认 XY 工作平面及零偏移；features v5→v6 保留原字节并使旧记录的过期位默认为 false，v6→v7 对旧六数字局部配方补第七项 0，v7→v8 补附加边掩码与终点半径 0，v8→v9 为旧绑定圆角补恒定半径模式，v9→v10 保留配方并开放绑定倒角，v10→v11 增加显式单圆关联拉伸，v11→v12 增加明确选择的完整圆孔，v12→v13 增加多边形孔，v13→v14 增加三点圆弧拉伸，v14→v15 增加单圆弧混合闭环，v15→v16 增加多圆弧及曲线孔，v16→v17 增加单层岛屿，v17→v18 增加二次 Bézier 区域；feature-bindings v1→v2 补精确边/面槽位；sketches v2→v3 增加切线与角度约束白名单，v3→v4 保存三点圆弧实体，v4→v5 保存二次 Bézier 实体。
 - document v12→v13 在现有文档节内增加装配关系表，旧文件获得空表；v13→v14 为关系追加两个可选局部轴字段。features v18→v19 与 sketches v5→v6 增加受限三次 B 样条区域和草图实体。详细范围见 [M5 装配关系](M5_ASSEMBLY_RELATIONS.md)、[M5 轴关系](M5_AXIS_RELATIONS.md)与[三次 B 样条](CUBIC_SPLINE_AND_FILE_FAULTS.md)。
 - M9 的 document v17→v18 保存自由工作平面刚体变换；features v19→v20 保存混合 Bézier／样条段、样条孔及递归孔岛引用。旧格式显式迁移且拒绝新字段伪装旧版本；见 [M9 草图区域](M9_SKETCH_REGIONS.md)。
-- AssetFormat 记录媒体类型、编码/格式版本、内核及写出库版本，跟随不可变几何引用。当前锁定包为 OCCT 8.0.1 / OcctSharp 8.0.1-preview.28.cadoryx.topology.1；旧文件缺失的生产者版本保持未知。实际依赖的原生资产先校验描述与文件头，再进入内核。
+- AssetFormat 记录媒体类型、编码/格式版本、内核及写出库版本，跟随不可变几何引用。旧文件缺失的生产者版本保持未知。实际依赖的原生资产先校验描述与文件头，再进入内核。
 - Key 与枚举数字是文件协议，不能重新编号或复用。配方有显式白名单。新增字段需要缺省语义或迁移；未知未来必需功能拒绝加载。
 - 未知可选节逐字节保留，同时文档只读；避免业务修改后悄悄写回不理解的引用。
 - ZIP 默认总解压上限 1 GiB、单资产 256 MiB、单结构节 32 MiB、清单 8 MiB、20 万条目。迁移输出也检查每节和总容量。还检查路径、重复名、声明长度与 SHA-256；这些限额属于当前可配置策略。
@@ -115,7 +115,7 @@ M3-V 在 `-WindowSmoke` 中新增三个固定旧文件的 MainWindow 打开、�
 
 M10 已实现有界闭环机械配合、真实拓扑基准提取和显式跨文档依赖预览；通用跨重算拓扑命名仍未实现；多视口混合 DPI/RDP、长时间运行尚未取得环境证据。M8 让 88 MB 样本约 1.26 秒出现首个非空视口画面，但内核/存储加载仍约 55 秒、完整场景提交仍约 9.70 秒；后续实体尺寸手柄通过单独发布版窗口冒烟。M9 已完成受限混合样条闭环、样条孔及多层孔岛，不等于任意自由样条拓扑。M11 已实现关联二维工程图的图纸、真实 BRep 隐线投影、尺寸和 PDF/打印；完整 PMI、标准制图模板、外部材料库与纹理/PBR 材质仍未提供。按功能缺口与验收缺口分别整理在[进度汇总](STATUS.md)，M10 装配的实现与验收见[M10 装配](M10_ASSEMBLY.md)，M11 实际范围见[M11 工程图](M11_TECHNICAL_DRAWINGS.md)。
 
-M12 的当前实现增加 `OccurrenceDrag` 的父局部位移换算和约束保护、`OcctViewportOccurrenceHandles` 的原生移动／旋转操纵器及受限等比缩放、Revolve 角度候选手柄，以及 `CADORYX_IMPORT_PROFILE` 分段诊断。操纵器显示由本地 OcctSharp 的 Topmost 层、固定屏幕尺寸与模式部件重算支持；变换提交仍走文档命令。导入复用 `GetTopologySummary().IsValid`，避免对同一 BRep 再运行一遍有效性检查；会话级磁盘缓存不再对每个暂存资产强制刷盘。XDE 继承颜色仍走原有源样式显示，不能为了场景提交数字破坏颜色。当前性能、测试及环境边界以 [M12 交互与性能](M12_INTERACTION_AND_PERFORMANCE.md) 为准；上段 M8 数字是当时的历史结果。
+M12 的当前实现增加 `OccurrenceDrag` 的父局部位移换算和约束保护、`OcctViewportOccurrenceHandles` 的原生移动／旋转操纵器及受限等比缩放、Revolve 角度候选手柄，以及 `CADORYX_IMPORT_PROFILE` 分段诊断。操纵器显示由原生 Viewer 的 Topmost 层、固定屏幕尺寸与模式部件重算支持；变换提交仍走文档命令。导入复用 `GetTopologySummary().IsValid`，避免对同一 BRep 再运行一遍有效性检查；会话级磁盘缓存不再对每个暂存资产强制刷盘。XDE 继承颜色仍走原有源样式显示，不能为了场景提交数字破坏颜色。当前性能、测试及环境边界以 [M12 交互与性能](M12_INTERACTION_AND_PERFORMANCE.md) 为准；上段 M8 数字是当时的历史结果。
 
 验证是在当前 Windows 机器和本地包基线上完成；独立发布目录使用已安装的 .NET 10 Desktop Runtime。尚未在全新 Windows 虚拟机、混合 DPI、多 GPU/远程桌面或长时间运行条件下验收，也未制作安装器或发布 NuGet。
 
@@ -133,7 +133,7 @@ M6 七项续阶段现已加入精确测量/距离、显示剖切、隔离聚焦�
 
 M7 工程交付的领域派生数据在 Cadoryx.Db/BillOfMaterials.cs，平台无关服务契约在 Cadoryx.Kernel.Abstractions/Delivery.cs，报告和 ZIP 实现在 Cadoryx.IO。桌面和 CLI 共用服务，源文档十二节及保存点保持不变。具体协议与验收见 [M7_ENGINEERING_DELIVERY.md](M7_ENGINEERING_DELIVERY.md)。
 
-M8 的大场景分批提交由 `OcctViewport` 管理当前批次及原生资源，`ViewportPane` 在 WPF 调度器间隙处理取消/替换并把进度写到状态栏。`SceneEnvelope.FitVisible` 使用各实例已放置包围角点预设相机，避免局部首帧后突然跳到全场景。未更改持久化节、文档脏状态或 OcctSharp 包；范围与真实样本结果见 [M8_LARGE_MODEL_INTERACTION.md](M8_LARGE_MODEL_INTERACTION.md)。
+M8 的大场景分批提交由 `OcctViewport` 管理当前批次及原生资源，`ViewportPane` 在 WPF 调度器间隙处理取消/替换并把进度写到状态栏。`SceneEnvelope.FitVisible` 使用各实例已放置包围角点预设相机，避免局部首帧后突然跳到全场景。未更改持久化节、文档脏状态或原生包；范围与真实样本结果见 [M8_LARGE_MODEL_INTERACTION.md](M8_LARGE_MODEL_INTERACTION.md)。
 
 M8 后续实体尺寸手柄以 `SolidDimensionHandles` 描述已有 Box/Cylinder/Extrude 特征在实例世界坐标下的编辑点与轴；`OcctViewport` 显示原生橙色标记并把鼠标位移投影为候选参数，`CadDocumentViewModel` 继续通过原有预览/确认事务重算。此项没有新增文件字段，发布版窗口验收状态见 [实体手柄](M8_SOLID_HANDLES.md)。
 2026-11-21 第三批（3a 节例外）：

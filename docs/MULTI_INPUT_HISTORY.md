@@ -2,7 +2,7 @@
 
 H2-B2 更新：生产布尔逐源接口已通过本地 NuGet 接入，见 [真实布尔历史](BOOLEAN_HISTORY.md)。以下保留 H2-B1 的协议设计及当时尚缺上游接口的阶段证据。
 
-2026-09-13。此批完成 Cadoryx 侧的多输入历史结构、歧义归约、命令提交和 MessagePack 演进。生产 OcctSharp 仍为 preview.26；没有用合成关系替代真实布尔历史。布尔逐源内核接口及多步传播仍是 H2-B 的后续门禁。
+2026-09-13。此批完成 Cadoryx 侧的多输入历史结构、歧义归约、命令提交和 MessagePack 演进。生产原生包当时仍为 preview.26；没有用合成关系替代真实布尔历史。布尔逐源内核接口及多步传播仍是 H2-B 的后续门禁。
 
 ## 领域与输入身份
 
@@ -36,15 +36,15 @@ BooleanCommand 现在与局部建模一致，将 GeometryResult.TopologyHistory 
 
 history v1 → v2 迁移为旧证据添加空 AdditionalSources，既有项的 SourceArgument 为 0，不运行几何算法。拒绝把多输入地图或非零参数关系伪装在 v1 节中。document v4 引入历史的旧迁移输出冻结为 history v1，再显式迁移到 v2，避免随 CurrentFormats 跳版本。
 
-冻结 `m4t1h2a-history.cadoryx`，来源 `artifacts/smoke-20260913-104928/history-Fillet.cadoryx`，SHA-256 为 `cc4722b54c3a96dc9fbd65f9bd470c24ab2fd785d66e89f89dc856240da17528`。测试验证迁移保留轴校验版本、原修订／状态／资产和每条关系，并在真实 BRep 上重新解析。此前九份文件保留原字节。
+冻结 `m4t1h2a-history.cadoryx`，来源 `artifacts/smoke-20260913-104928/history-Fillet.cadoryx`，SHA-256 为 `cc4722b54c3a96dc9fbd65f9bd470c24ab2fd785d66e89f89dc856240da17528`。H2-B1 当时测试验证迁移保留轴校验版本、原修订／状态／资产和每条关系，并在真实 BRep 上重新解析。此前九份文件保留原字节。原生层现已改为 OCCT.Wrapper；该夹具改为验证拒绝：文件仍能打开、迁移，但其旧原生绑定时期的适配器版本不再被接受，存储历史追踪返回 HISTORY.UNVERIFIED_ADAPTER，直到特征重算并以当前适配器重写历史。
 
 ## 核心能力边界
 
 MultiInputHistoryTests 的合并、输入重排和多输入保存使用明确标记的合成证据，几何本身仍由真实内核生成。这些测试证明协议和生命周期，不能证明实际 Boolean 原生关系。普通 OcctGeometryKernel 对 BooleanRecipe 仍不给出历史；即使文件携带测试适配器的完整地图，生产 TraceAsync 仍返回 Unsupported。
 
-本轮额外检查了 OcctSharp 的 PartitionResult：它提供 InputIndex 和源 TopologyIndex，但 CopyHistoryShape／CopyOutput 均由 RegionStorage 独立深复制；RegionHistoryReference 没有最终输出的 full topology index。因此仍不能把几何副本拼成可信的输出原图定位器。preview.27／28 在本地包目录中存在，但这不等于其具备所需接口，也没有因此修改当前消费版本。
+本轮额外检查了当时原生绑定的 PartitionResult：它提供 InputIndex 和源 TopologyIndex，但 CopyHistoryShape／CopyOutput 均由 RegionStorage 独立深复制；RegionHistoryReference 没有最终输出的 full topology index。因此仍不能把几何副本拼成可信的输出原图定位器。preview.27／28 在本地包目录中存在，但这不等于其具备所需接口，也没有因此修改当前消费版本。
 
-下一步应在 OcctSharp 完成同次 Boolean 构建中的逐源索引与最终图索引契约、真实拆分／合并／删除／未改变与所有权测试，生成独立本地测试 NuGet 后再接入。接口最低要求及既有能力证据见 [HISTORY_ROTATION](HISTORY_ROTATION.md)。本批不开放多步用户引用、自动重绑定或连续局部建模。
+下一步应在原生绑定中完成同次 Boolean 构建中的逐源索引与最终图索引契约、真实拆分／合并／删除／未改变与所有权测试，生成独立本地测试 NuGet 后再接入。接口最低要求及既有能力证据见 [HISTORY_ROTATION](HISTORY_ROTATION.md)。本批不开放多步用户引用、自动重绑定或连续局部建模。
 
 ## 本轮验证
 

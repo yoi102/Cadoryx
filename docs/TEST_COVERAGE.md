@@ -4,7 +4,7 @@
 
 ## 复现方法与统计口径
 
-在仓库根目录、Windows x64 和固定的 .NET 10 SDK / OcctSharp 本地包环境中运行：
+在仓库根目录、Windows x64 和固定的 .NET 10 SDK / OCCT.Wrapper 本地包环境中运行：
 
 ```powershell
 pwsh -NoProfile -File scripts/coverage.ps1

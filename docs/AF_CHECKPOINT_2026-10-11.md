@@ -20,7 +20,7 @@ status196。用户要求在合适位置停止、做一次本地提交，并清�
 | SDK29生成器封装 | 两配置生成器各218=原207+11；两次标准入口生成一致；原175输出逐字节保持，新增3支持胶水；四个OCCT8.0.1头文件哈希钉定，无StableIds或声明覆盖信用增加 | 原生CMake编译器探测长路径失败，尚未编译产品C++；托管SDK、各1358、14包和公开消费者：NOT RUN |
 | source1059 / SDK29，WPF恢复 | 恢复源码及语法检查；24场景真实WPF消费者源码和runner已准备 | SDK29前置失败后未restore/build/run；实际上下文缺失/无效、物理GPU移除和主壳状态栏仍NOT RUN |
 
-对应证据：[1056窗口与完整图](../artifacts/af-merged-window-images-1-verification.json)、[1056性能](../artifacts/af-merged-performance-verification-2.json)、[1057两配置完整6448](../artifacts/f5-inspection-role-feedback-draft-1/full6448-both-1-verification.json)、[原模型跨文档PASS](../artifacts/f5-inspection-role-feedback-draft-1/lmstudio-workspace-1-verification.json)、[工程图FAIL](../artifacts/f5-inspection-role-feedback-draft-1/lmstudio-drawing-1-verification.json)、[1058构建/专项独立核验](../artifacts/f5-native-read-navigation-draft-2/build-focused-both-1-verification.json)、[SDK29生成审计](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5-render-health-generated-29-draft-2/generation-build-1-verification.json)、[SDK29原生失败](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5-render-health-generated-29-draft-2/native-managed-build-1-exit.json)及[WPF24前置拒绝](../artifacts/a5-sdk29-wpf-recovery-consumer-draft-1/build-runtime-1-exit.json)。
+对应证据：[1056窗口与完整图](../artifacts/af-merged-window-images-1-verification.json)、[1056性能](../artifacts/af-merged-performance-verification-2.json)、[1057两配置完整6448](../artifacts/f5-inspection-role-feedback-draft-1/full6448-both-1-verification.json)、[原模型跨文档PASS](../artifacts/f5-inspection-role-feedback-draft-1/lmstudio-workspace-1-verification.json)、[工程图FAIL](../artifacts/f5-inspection-role-feedback-draft-1/lmstudio-drawing-1-verification.json)、[1058构建/专项独立核验](../artifacts/f5-native-read-navigation-draft-2/build-focused-both-1-verification.json)及[WPF24前置拒绝](../artifacts/a5-sdk29-wpf-recovery-consumer-draft-1/build-runtime-1-exit.json)。
 
 工程图失败的实际native查询有45项，CylinderFace在index38；HTTP保留前20项，原结果已经含`contextPage.nextRequest`与`omittedGeometryReads`的offset38提示，模型未读取。不能归因为原生未返回或缺续页元数据。1058只把导航放在长items前，并区分上下文`hasMore`与原查询`queryHasMore`；不自动查询重放或猜测身份，原6000/2400字符、16工具轮、8192上下文保持。
 
@@ -28,7 +28,7 @@ status196。用户要求在合适位置停止、做一次本地提交，并清�
 
 ## 文档与缓存整理
 
-当前状态、规划和跟踪页保持暂停终态。历史过程快照已由[Git历史索引](history/README.md)提供固定版本链接，工作目录不再重复保留33份全文；原失败和真实验收材料继续保留。清理限定于本仓库，没有修改OcctSharp工作区或全局NuGet缓存。
+当前状态、规划和跟踪页保持暂停终态。历史过程快照已由[Git历史索引](history/README.md)提供固定版本链接，工作目录不再重复保留33份全文；原失败和真实验收材料继续保留。清理限定于本仓库，没有修改原生绑定工作区或全局NuGet缓存。
 
 前两轮清理累计删除 **532个缓存目录、28,682个文件，约3.18 GiB**，当时保留了三个被证据引用的`bin`目录和103个中间目录；详见[首轮清单](../artifacts/checkpoint-cleanup-executed-1.json)和[推送后清单](../artifacts/post-push-cleanup-executed-2.json)。应用提交`6926892`已推送到`origin/master`。
 
@@ -36,7 +36,7 @@ status196。用户要求在合适位置停止、做一次本地提交，并清�
 
 随后按用户要求清理整个仓库的磁盘占用：清理前 **193.46 GiB**，删除 **207,747份旧编译文件、178.96 GiB**，复核时剩余 **14.61 GiB**，无删除失败。主要删除历史发布输出、旧`bin`/`obj`、测试程序副本和原生探针编译产物。当前生产`bin`、source1000运行候选、source1056最新工作区及运行候选、source1057/1058/1059待续目录、全部源码、私有包、模型、截图、JSON/TRX、日志与故障转储继续保留。旧验收清单中的历史二进制路径可能已不存在，重放旧版本前须重新编译；历史通过/失败结果不因此改写。
 
-[执行清单](../artifacts/storage-cleanup-20261011-executed.json)与[独立复核](../artifacts/storage-cleanup-20261011-verification.json)记录了范围和结果：180,110份保留文件均存在且大小/修改时间未变，生产1000份源码SHA-256一致，147份私有/工具包归档仍在。未修改OcctSharp或全局NuGet，也未重跑产品测试。磁盘清理的两份大清单已有压缩副本；自动审批拦截了删除未压缩原本的补充操作，约103 MiB原本仍保留。
+[执行清单](../artifacts/storage-cleanup-20261011-executed.json)与[独立复核](../artifacts/storage-cleanup-20261011-verification.json)记录了范围和结果：180,110份保留文件均存在且大小/修改时间未变，生产1000份源码SHA-256一致，147份私有/工具包归档仍在。未修改原生绑定工作区或全局NuGet，也未重跑产品测试。磁盘清理的两份大清单已有压缩副本；自动审批拦截了删除未压缩原本的补充操作，约103 MiB原本仍保留。
 
 ## 恢复时的顺序
 

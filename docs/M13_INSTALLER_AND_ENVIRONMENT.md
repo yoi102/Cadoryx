@@ -2,7 +2,7 @@
 
 ## 范围与结果
 
-M13 建立可重复的 Windows x64 交付链：锁定 WiX 4.0.6、锁定 NuGet 还原、自包含 .NET/WPF 发布、单文件 MSI、逐文件 SHA-256 清单、安装目录启动冒烟，以及安装／卸载和用户数据保留检查。安装包包含配对的 OcctSharp 托管与原生程序集、原生依赖、MessagePack 和第三方许可证。构建仍需本地锁定的 OcctSharp NuGet 源；安装与运行不需要该源码仓库或另装 .NET Desktop Runtime。
+M13 建立可重复的 Windows x64 交付链：锁定 WiX 4.0.6、锁定 NuGet 还原、自包含 .NET/WPF 发布、单文件 MSI、逐文件 SHA-256 清单、安装目录启动冒烟，以及安装／卸载和用户数据保留检查。安装包包含配对的原生层托管与原生程序集、原生依赖、MessagePack 和第三方许可证。构建需要锁定原生包所在的 NuGet 源；安装与运行不需要原生层源码或另装 .NET Desktop Runtime。
 
 安装器为当前用户创建 `%LOCALAPPDATA%\Programs\Cadoryx`、开始菜单快捷方式和 Windows 卸载登记。用户文档与设置不存放在程序目录，卸载只移除安装组件。WiX 组件 ID 由相对路径稳定生成，MSI 固定 UpgradeCode，后续相同产品的大版本升级有确定身份；不得改变这些标识来绕过升级测试。
 
@@ -18,7 +18,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer.ps1 -Installer (Join-Path $out 'Cadoryx-<版本>-win-x64.msi')
 ```
 
-`build-installer.ps1` 会建立新证据目录，不覆盖既有结果；检查 `runtime-baseline.json` 的产品版本、锁定 OcctSharp 包与原生 DLL 哈希，并在 `manifest.json` 中记录每个发布文件的长度与 SHA-256，以及 MSI 哈希。`verify-installer.ps1` 在检测到已经安装 Cadoryx 时拒绝运行，防止替换用户现有安装；成功安装后核对全部文件，在安装目录以不含 `dotnet` 的 PATH 运行桌面冒烟，再卸载并检查快捷方式、卸载登记和已有用户数据。
+`build-installer.ps1` 会建立新证据目录，不覆盖既有结果；检查 `runtime-baseline.json` 的产品版本、锁定原生包与原生 DLL 哈希，并在 `manifest.json` 中记录每个发布文件的长度与 SHA-256，以及 MSI 哈希。`verify-installer.ps1` 在检测到已经安装 Cadoryx 时拒绝运行，防止替换用户现有安装；成功安装后核对全部文件，在安装目录以不含 `dotnet` 的 PATH 运行桌面冒烟，再卸载并检查快捷方式、卸载登记和已有用户数据。
 
 ## 2026-09-28 本机证据
 

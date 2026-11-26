@@ -16,7 +16,6 @@
 - `G:\proCache\Cadoryx\runs\af-fullapp109-001`：原7572通过/1失败候选；失败来源和回放依赖尚在保留。
 - `G:\proCache\Cadoryx\runs\af-native-construction109-001`：当前109.2已验收编译基线，仍用于程序集核对和后续消费者。
 - `G:\proCache\Cadoryx\persistent`、`G:\proCache\Cadoryx\inputs`、仓库 `.local`：源码、包、模型、工具链、回放输入和失败/测试证据，不能按缓存一并删除。
-- OcctSharp 的目录范围由其[手动删除清单](../../OcctSharp/docs/CACHE_DELETION_HANDOFF.md)记录。本次没有重新核对该仓库的目录存在性和大小。
 - 原仓库 `artifacts` 的手动清理锁保持，本记录没有访问或检查该入口。
 
 ## 旧 build 待删复核队列
@@ -87,5 +86,3 @@
 完整逐条保护原因在 [JSON清单](../capability-evidence/diagnostics/artifact-retention/manual-delete-ledger.json) 的 `protected` 中，包括全部Active/Pinned、每类最新四个和最近通过候选。登记Active并不等于已经核实实际进程还在运行，不能自行当作废弃目录。
 
 便于复制路径的纯文本：[MANUAL_DELETE_CANDIDATES.txt](MANUAL_DELETE_CANDIDATES.txt)。它和本表是同一份待复核队列，未授权自动删除。
-
-更新方式：`python -B tools/ArtifactRetention/Write-ManualDeleteLedger.py`。此入口只读取登记和已有本地回执，不调用Plan/Verify/Apply，不解除手动锁，也没有删除功能。

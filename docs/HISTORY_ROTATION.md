@@ -2,7 +2,7 @@
 
 H2-B2 已通过本地 NuGet 补齐真实布尔逐源映射，见 [布尔历史](BOOLEAN_HISTORY.md)。以下保留 H2-A 阶段协议与当时的上游接口缺口；H2-B1 文件协议见 [多输入历史](MULTI_INPUT_HISTORY.md)。
 
-2026-09-13。本批完成 H2 的旋转表示校验子项，继续使用 OcctSharp 8.0.1-preview.26。H2 的真实合并映射、布尔逐源映射和多步传播尚未完成，不将这些能力记为已开放。
+2026-09-13。本批完成 H2 的旋转表示校验子项，继续使用当时的原生包 8.0.1-preview.26。H2 的真实合并映射、布尔逐源映射和多步传播尚未完成，不将这些能力记为已开放。
 
 ## 原因和实现
 
@@ -19,7 +19,9 @@ H1 对每个 full topology 槽位的子形状做 BRep 写读规范化，再比�
 
 这个函数不是通用几何相等判定，不能拿两份任意模型调用它进行拓扑重绑定。它只在来源、算法和逐槽对应已限定的 BRep 写读链中使用。源／结果资产 hash、持久化 RepairSnapshot 指纹及解析时修订检查仍完全精确。
 
-新证据的 AdapterVersion 为 `OcctSharp 8.0.1-preview.26 / full-topology-brep-axis-v2`。索引空间仍是 full topology map；Db SchemaVersion 1 和八节协议不变。解析器同时接受旧 `full-topology-brep-v1`，保存旧文件不改写其来源版本。只有显式重算产生新版本证据；撤销恢复旧证据。
+当时新证据的 AdapterVersion 以原生包版本 8.0.1-preview.26 加 `full-topology-brep-axis-v2` 标识。索引空间仍是 full topology map；Db SchemaVersion 1 和八节协议不变。当时解析器同时接受旧 `full-topology-brep-v1`，保存旧文件不改写其来源版本。只有显式重算产生新版本证据；撤销恢复旧证据。
+
+当前状态：原生层已改为 OCCT.Wrapper，上述两种旧原生绑定时期的适配器版本均不再被接受。旧文件仍可打开，但存储的拓扑历史追踪返回 HISTORY.UNVERIFIED_ADAPTER，重算该特征后以当前适配器重写历史。
 
 ## 本批证明的范围
 
@@ -29,7 +31,7 @@ H1 对每个 full topology 槽位的子形状做 BRep 写读规范化，再比�
 
 反向测试包含：原点或半径只改变一个很小的可表示数仍拒绝，方向差异 `1e-12` 拒绝，非单位向量、NaN、未知版本、未知节、样条载荷和拓扑数量变化拒绝。
 
-冻结 H1 文件 `Cadoryx.Tests.Shared/Fixtures/Storage/m4t1h1-history.cadoryx`，来源 `artifacts/smoke-20260913-102750/history-Fillet.cadoryx`，SHA-256：`b007b5576dac2622911eeac9e224278795be605494bccc6d7014842048f4dad7`。真实旧版本证据可直接读取／解析、保存重开，显式重算升级适配器版本，撤销恢复原快照。此前八份样本不重新生成。
+冻结 H1 文件 `Cadoryx.Tests.Shared/Fixtures/Storage/m4t1h1-history.cadoryx`，来源 `artifacts/smoke-20260913-102750/history-Fillet.cadoryx`，SHA-256：`b007b5576dac2622911eeac9e224278795be605494bccc6d7014842048f4dad7`。H2-A 当时该真实旧版本证据可直接读取／解析、保存重开，显式重算升级适配器版本，撤销恢复原快照。此前八份样本不重新生成。现在该夹具用于验证拒绝：文件仍能打开，存储历史返回 HISTORY.UNVERIFIED_ADAPTER，直到特征重算。
 
 ## 布尔能力核查与 H2-B
 

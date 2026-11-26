@@ -14,7 +14,7 @@
 
 消费新不可变本地依赖 `8.0.1-preview.28.cadoryx.modeling.sweep.1`，未覆盖旧 mirror.1／mirror.2。锁定包探针 **41/41**，全部 **62 DLL** 与 NuGet 相符：`artifacts/occt-capability-20261001-204643`，日志 `artifacts/d2-native-consumer.log`。实际 bridge SHA256：`A3B60FFA1C7E55F6200F61894B601796AADAF2681D98802D209D27974C1560AD`。
 
-上游新增复制式 Shape.GetSelfInterferenceReport；Release 原生／托管构建、4,117 forwarders、专项 **10/10**、完整 Runtime **609/609**、相对 mirror.2 **1 个新增导出／0 移除**、两个隔离 facade／直接模块消费者及两套 62-DLL 哈希核查通过。证据在 OcctSharp 内层 `artifacts/cadoryx-d2-*`；Debug 原生与上游完整交付门禁 NOT RUN，不与本地依赖验证混淆。
+上游新增复制式 Shape.GetSelfInterferenceReport；Release 原生／托管构建、4,117 forwarders、专项 **10/10**、完整 Runtime **609/609**、相对 mirror.2 **1 个新增导出／0 移除**、两个隔离 facade／直接模块消费者及两套 62-DLL 哈希核查通过。Debug 原生与上游完整交付门禁 NOT RUN，不与本地依赖验证混淆。
 
 [专项测试](../Cadoryx.Tests.Integration/Features/GuidedAuthoringTests.cs) **31/31**：直管／弯管／合法直角管、Bézier／样条路径、实体与表面面积／体积、方圆过渡／多站、孔岛和通道重排、填充截面交叉／断链／分支／反向／大截面干涉拒绝、预览／取消／失败无泄漏、单步撤销重做、来源尺寸／多个草图／基准驱动与原子回退、保存重开／旧版夹带／畸形字段、STEP 原生往返。TRX `artifacts/d2-core-tests/d2-hardened.trx`。完整 Cadoryx 回归905/905、Release零警告/错误；既有桌面及C1–C4/D1/图纸/PDF同版回归PASS（20261001-211128），七份绑定日志空、资产归零。新增最终边面精确绑定/修改后失效专项也通过（含在31项中）；真实桌面指针未验证。
 

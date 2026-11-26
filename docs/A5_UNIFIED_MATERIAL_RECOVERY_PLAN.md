@@ -31,7 +31,7 @@ F5/Renderer 修复候选完整 Release、Debug 各 5,998 项通过，零失败�
 
 SDK27 首次 Release 原生和13托管模块通过；完整测试项目因阻塞 Task 写法被 xUnit1031 拒绝。新副本只将该检查改为显式专用线程并 Join，保持创建/使用/释放 viewer 的原线程及全部断言，不禁用分析器。Release 原生源码完全相同，使用冻结的已有产物；实际 Debug 构建继续。后续30/1346两配置、本地14包和公开旧42/28/32+新10完整画面消费均另验；原失败和包准备期间的已有LICENSE断言失败保留。
 
-2026-10-11 status177：SDK27完整两配置和公开消费已通过；详见[公开审计](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5-initial-display-27-draft-1/public-consumer-6-verification.json)与[40图](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5-initial-display-27-draft-1/public-images-1-verification.json)。统一SDK26材质82/346图全部通过，见[图像与运行](../artifacts/a5-unified-material82-consumer-1/images-1-verification.json)。这些证据不证明新SDK27应用的原6482ms性能或真实物理GPU恢复。
+2026-10-11 status177：SDK27完整两配置和公开消费已通过。统一SDK26材质82/346图全部通过，见[图像与运行](../artifacts/a5-unified-material82-consumer-1/images-1-verification.json)。这些证据不证明新SDK27应用的原6482ms性能或真实物理GPU恢复。
 
 2026-10-11 status178：新SDK27统一候选两配置构建/实际6122发现及各802相关已通过。原6122完整两配置和当前SDK27应用门禁仍须取得独立终态；其后继续[实时表达式生成点链270待验场景](B18_LIVE_EXPRESSION_POINT_COUPLING_PLAN.md)。本批八文件语法已验，不把源码准备计为B18完成。
 
@@ -45,12 +45,12 @@ SDK27 首次 Release 原生和13托管模块通过；完整测试项目因阻塞
 
 2026-10-11 status183：见[当前合并验收](AF_MERGED_LIVEPOINT_DRAWING_DENSITY_PLAN.md)。两配置6422发现及各350联合通过，完整6422运行中；C1实际窗口未运行，Bonsai工程图/多文档最新两项FAIL已独立保留。SDK28原生健康状态8文件/12测试为未编译草稿，WPF自动恢复尚未完成。生产1000/SDK26和正式子批进度保持，G暂缓。
 
-## status191 OcctSharp 生成器承接
+## status191 原生绑定生成器承接
 
-用户明确提醒新封装必须考虑代码生成器。SDK28的手工桥接、全部测试和公共消费者作为冻结候选保留；它们不能证明生成器可以重建封装。SDK28加恢复的旧应用构建入口没有启动。新[SDK29准备](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5-render-health-generated-29-draft-1/preparation-1.json)复制原1031来源后移除三份手工底层文件，增加生成器、模板/契约及11条规则测试，共1034来源。原175生成文件及原全部测试逐字节保持；三份新生成输出还不存在，不能记为生成已通过。
+用户明确提醒新封装必须考虑代码生成器。SDK28的手工桥接、全部测试和公共消费者作为冻结候选保留；它们不能证明生成器可以重建封装。SDK28加恢复的旧应用构建入口没有启动。新SDK29准备复制原1031来源后移除三份手工底层文件，增加生成器、模板/契约及11条规则测试，共1034来源。原175生成文件及原全部测试逐字节保持；三份新生成输出还不存在，不能记为生成已通过。
 
 `ViewerSupportWorkflowEmitter`由标准generate入口调用，配置显式选择`render-health-v1`，四份OCCT 8.0.1头文件逐字节哈希校验。未知/重复规则、版本或头文件变化会在写出前拒绝；不公开借用的图形上下文、驱动或结构管理器。模板生成C ABI头/实现和当前NativeMethods调用，保留原interop程序集和高层门面的线程/ABI/未知标志检查。支持胶水生成不增加已迁移OCCT声明StableId；现有Manual/Emitted覆盖统计不能因此提高。
 
-[四文件语法](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5-render-health-generated-29-draft-1/syntax-1-verification.json)通过仅证明解析。已启动的[串行入口](../artifacts/run-sdk29-viewer-generation-after-full-1.ps1)等待当前F5完整两配置6448独立通过，之后才编译生成器、运行两配置规则/原套件及实际两次生成。原175文件、StableId、完整manifest/coverage/diagnostics/closure和模板溯源必须保持或具有准确的3文件增量。实际原生/托管两配置构建、导出/API无增减、1358语义/生命周期、公用消费者及WPF上下文故障矩阵继续，不将生成成功当作编译或运行通过。
+四文件语法通过仅证明解析。已启动的[串行入口](../artifacts/run-sdk29-viewer-generation-after-full-1.ps1)等待当前F5完整两配置6448独立通过，之后才编译生成器、运行两配置规则/原套件及实际两次生成。原175文件、StableId、完整manifest/coverage/diagnostics/closure和模板溯源必须保持或具有准确的3文件增量。实际原生/托管两配置构建、导出/API无增减、1358语义/生命周期、公用消费者及WPF上下文故障矩阵继续，不将生成成功当作编译或运行通过。
 
 A–F继续；生产1000/SDK26及正式A4/B17/C5/D5/E4/F5g保持，G用户暂缓。桌面输入未开始，开始前提示保持。

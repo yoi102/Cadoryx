@@ -31,7 +31,6 @@ WPF / .NET 11 桌面 3D CAD，使用 OCCT.Wrapper（OCCT.CSharp.Wrapper）NuGet 
 - [历史诊断查询与 MetroWindow](docs/HISTORY_QUERIES.md)
 - [跨特征边绑定与显式重选](docs/HISTORY_FEATURE_BINDINGS.md)
 - [工作网格与视口鼠标建模](docs/VIEWPORT_CONSTRUCTION.md)
-- [旧 OcctSharp NuGet 能力核查（历史）](docs/OCCT_CAPABILITY_AUDIT.md)
 
 ```powershell
 dotnet build Cadoryx.slnx -c Release
@@ -39,7 +38,7 @@ dotnet test Cadoryx.slnx -c Release
 dotnet run --project Cadoryx.wpf -c Release
 ```
 
-环境与本地 NuGet 源配置见文档入口。当前锁定本地 OCCT.Wrapper 包（版本见 Directory.Build.props）；早先 OcctSharp 版本的本机发布版、真实模型和自包含 MSI 的本机安装/卸载验收已通过，当前版本没有重新做，全新机器及公开发布仍未验收。
+环境与本地 NuGet 源配置见文档入口。当前锁定本地 OCCT.Wrapper 包（版本见 Directory.Build.props）；早先原生绑定版本的本机发布版、真实模型和自包含 MSI 的本机安装/卸载验收已通过，当前版本没有重新做，全新机器及公开发布仍未验收。
 
 [M6 功能收尾与实测](docs/M6_COMPLETION.md)：关联截面/封口、工程标注、审阅视图、按需 ZIP 与 XDE 上下文复用；534 项测试和真实 STEP 双视口基准通过，环境验收边界见文档。
 

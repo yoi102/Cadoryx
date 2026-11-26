@@ -31,7 +31,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 2026-11-26：签名部分移到 `scripts/signing.ps1`，加了 `-SigningPfx`（密码从 `CADORYX_PFX_PASSWORD` 读，不出现在我们的命令行里）。`scripts/test-signing.ps1` 在本机
 实际跑通：临时生成的代码签名证书（PFX）加本机 RFC 3161 时间戳服务，签名者和时间戳都核对，改一个字节报 `HashMismatch`；不动任何证书存储，不联外网。
-证书是自签的，所以 Windows 不信任（`UnknownError`），这里只证明流程。证书存储（`-SigningThumbprint`）和真实时间戳服务仍没有运行过。
+证书是自签的，所以 Windows 不信任（`UnknownError`），这里只证明流程。证书存储（`-SigningThumbprint`）仍没有运行过。
+
+2026-11-26 用公共时间戳服务（`test-signing.ps1 -TimestampUrl http://timestamp.digicert.com`，只发出签名的哈希）给 0.7.22 MSI 的副本签名：
+时间戳证书由 DigiCert Trusted G4 TimeStamping RSA4096 SHA256 2025 CA1 签发，链到 Windows 信任的 DigiCert Trusted Root G4；改一个字节报 `HashMismatch`。
+代码签名证书仍是自签的，正式证书只能由用户提供。结果在 `.local/evidence/signing-public-tsa-20261126/result.txt`。
 
 ## 许可清单
 

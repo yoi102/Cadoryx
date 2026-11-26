@@ -12,7 +12,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Fi
 
 ## 做了什么
 
-- `using OcctSharp` 换成 `Cadoryx.NativeOcct.*` 和 `OCCT.Wrapper` 的类型；应用代码搬过命名空间的，补上新的 `using`。没有改应用代码。
+- 旧原生绑定的 `using` 换成 `Cadoryx.NativeOcct.*` 和 `OCCT.Wrapper` 的类型；应用代码搬过命名空间的，补上新的 `using`。没有改应用代码。
 - 原来要求 `-p:FrozenCadoryx` / `-p:CandidatePayload` / `-p:CandidateTests` 的项目，现在不传时引用当前应用项目（`tools/ProbeNative.props`、
   `ProbeApplication.props`、`ProbeDesktop.props`、`CandidateBuild.props`、`CandidateTests.targets`）；传了仍用冻结的程序集
   （本次没有冻结产物，这条路径没有验证）。
@@ -77,7 +77,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Fi
 | `ModeledThreadDrawingProbe` | 通过 | 没有运行：输入见注 1 |
 | `MulticopyExchangeProbe` | 通过 | `rotated-colors.step` 和上面生成的 `source.xbf` 成功 |
 | `MulticopyHistoryProbe` | 通过 | 16 项全部通过（2026-11-26，名称缺陷修复后）|
-| `OcctApiUsageAudit` | 通过 | 20 个程序集，518 个类型、2409 个成员。识别对象从 OcctSharp 改为 OCCT.Wrapper |
+| `OcctApiUsageAudit` | 通过 | 20 个程序集，518 个类型、2409 个成员。识别对象从旧原生绑定改为 OCCT.Wrapper |
 | `OcctCapabilityProbe` | 通过 | 主运行全部通过（2026-11-26，名称缺陷修复后）；另外 11 个模式此前全部通过。见注 3 |
 | `OffsetWorkflowProbe` | 通过 | 没有运行：输入见注 1 |
 | `SketchProbe` | 通过 | `m4s1-sketches.cadoryx` 通过 |
@@ -113,12 +113,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Fi
   与 README 记录的第 1 版失败数相同；另外 72 项是 `FiniteSurfaceFromProductTests` 48 项和 `GeneralFiniteSurfaceProductTests` 24 项。
   第 2 版失败 144 项（解析分支 72 项加同样的 72 项）；第 4 版解析分支和其余 99 项共 243 项全部通过，只剩同样的 72 项。
 - `GeneralSurfaceKernelCandidate`：其内容早已进入应用，Abstractions/Kernel 就是当前源码的另一次编译，Consumer/Tests 用它代替应用的内核。
-  `drafts/` 41 个历史草稿不属于任何项目，仍写着 OcctSharp，没有动。
+  原来的 `drafts/` 历史草稿不属于任何项目，写的是旧原生绑定，2026-11-26 已删除。
 
 ## 没有做的
 
 - `tools` 里的 `.ps1` / `.py` 流程脚本没有改：大多写死已删除的 artifacts 路径、旧包和 net10.0 输出路径，本机也没有 Python。
+  其中针对旧原生绑定 SDK 的脚本 2026-11-26 已删除，不能再运行。
   `scripts/benchmark-storage.ps1` 和 `scripts/verify-sketch.ps1` 用的输出路径保持有效（两个脚本本身没有运行）。
-- `CadMaterialRendererProbe/*.cs.txt`、`FinalCadAcceptance/drafts`、`GeneralSurfaceKernelCandidate/drafts`、`NativeCappingAdapter` 的补丁和
-  `integrations/occtsharp-boolean-history` 是历史材料，不编译，没有动。
+- 原来的 `CadMaterialRendererProbe/Original82.cs.txt`、`FinalCadAcceptance/drafts`、`GeneralSurfaceKernelCandidate/drafts`、`NativeCappingAdapter`
+  和 `integrations/` 下的旧布尔历史接入材料不编译，写的是旧原生绑定，2026-11-26 已删除。
 - 没有开任何窗口，没有启动 `Cadoryx.wpf.exe`。

@@ -14,9 +14,7 @@ namespace Cadoryx.Kernel.Occt;
 public sealed partial class OcctGeometryKernel
 {
     public const string RepetitionHistoryAdapterVersion="OCCT.CSharp.Wrapper 8.0.1-preview.2 / multicopy-native-history-v1";
-    private const string OcctSharpRepetitionHistoryAdapterVersion="OcctSharp 8.0.1-preview.31.cadoryx.curve-inspection.10 / multicopy-native-history-v1";
-    private const string LegacyRepetitionHistoryAdapterVersion="OcctSharp 8.0.1-preview.31.cadoryx.curve-inspection.9 / multicopy-native-history-v1";
-    private static bool IsRepetitionHistoryAdapter(string value)=>value is RepetitionHistoryAdapterVersion or OcctSharpRepetitionHistoryAdapterVersion or LegacyRepetitionHistoryAdapterVersion;
+    private static bool IsRepetitionHistoryAdapter(string value)=>value==RepetitionHistoryAdapterVersion;
 
     private sealed class RepetitionWitness(TopologySnapshot map,ImmutableArray<TopologyHistoryEntry> entries):IDisposable
     {

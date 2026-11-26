@@ -2,7 +2,7 @@
 
 2026-10-18 新工具与外部往返检查点：`ExchangeOccurrenceProbe`已接入`compare-declared-material`、`declared-material-controls`和`export-step`，继承仓库精确SDK96.3；保留原材料比较和原模板字节。新独立G盘任务双配置均零警告/错误，实际5原材料+15声明单位控制、3个真实XBF对照及四尺度XBF→STEP五world实例条件材料匹配通过，见[工具验证](../capability-evidence/diagnostics/af-final87/f4-declared-document96-verification.json)。随后四个明确新作者样本实际经离屏FreeCAD1.1.3/OCCT7.8.1 LinkGroup往返，36命令退出0；两配置各对作者XBF/写出STEP→返回STEP共16段条件材料比较均5/5匹配，见[外部实测](../capability-evidence/diagnostics/af-final87/f4-four-unit-external96-verification.json)。返回PMI尺寸/公差/基准各1→0，真实丢失保留；不证明任意源物理单位、逐面身份或完整互操作。首轮001脚本计数异常在native前中止，已登记Failed，修正后另建002，不覆盖失败。两个新通过run已按窄范围Complete，清理Plan仍在手动锁处扫描前拒绝，0删除。
 
-SDK后续[Ray17维护输入](../capability-evidence/diagnostics/af-final87/sdk-ray-maintained-source-reception.json)和[活动剖切22维护输入](../capability-evidence/diagnostics/af-final87/sdk-clip-state-source-reception.json)已独立接收，均只有源码资格，未生成/编译/运行或新包。全部根重作业终态及fresh消费者0后，007已正式返还，SDK持新Ray+liveClip执行范围；根仅source/light，应用依赖仍96.3。用户状态栏改动保持，桌面未操作，A–F未完成。
+SDK后续Ray17维护输入和活动剖切22维护输入已独立接收，均只有源码资格，未生成/编译/运行或新包。全部根重作业终态及fresh消费者0后，007已正式返还，SDK持新Ray+liveClip执行范围；根仅source/light，应用依赖仍96.3。用户状态栏改动保持，桌面未操作，A–F未完成。
 
 
 2026-10-18 当前96.3终态：[独立完整检查点](../capability-evidence/diagnostics/af-final87/native96-full-pcb-f4-checkpoint.json)已核对54项目双配置零警告/错误，Release/Debug完整适用回归各 **7536/7536**、零失败/跳过，原7538发现完整保留并新增22项；仅原精确24项延期。TRX定义/执行/入口/storage、实际62模块、13托管及应用/测试共享载荷均核对。原始PCB四号文件在96.3下无窗口导入、保存重开通过：143源定义/30零件/95展开实例，应用144定义，逐实例名称/源entry/world矩阵及全部重开场景值保持，资产0。F4三消费者双配置构建及每配置5原材料、15声明单位几何、4匹配分类、3数值控制通过；四个明确新作者尺度各11场景快照、每快照5个世界BRep逐字节保持，撤销/重做/XBF通过。这些不证明真实画面、声明与几何的物理单位对应、旧unknown文件恢复或外部完整互操作。三个run已按各自窄范围Complete Passed；**A–F仍未完成**。旧方程/启停API隐式Redraw缺口仍在，SDK继续source/light，根持007；未操作桌面或旧artifacts。清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除。用户状态栏改动保持。
@@ -11,7 +11,7 @@ SDK后续[Ray17维护输入](../capability-evidence/diagnostics/af-final87/sdk-r
 
 2026-10-18 当前接续：[96后续源码记录](../capability-evidence/diagnostics/af-final87/current96-followup-source-readiness.json)已冻结3个NuGet-only消费者源码，精确绑定已接收96.3，所需SetLengthUnit/ShapeValueTransforms签名在认证元数据中确认。两份既有模板及原Program/MaterialComparison/项目源逐字节保持；15几何/4匹配/3数值控制、显式单位事务均未编译/运行，执行器要求当前应用双配置完整终态及新的实际空闲。历史原unknown源尚未找到于保留G输入；若重新make，必须明确标为新夹具，不能伪装成旧字节恢复或改写旧unknown/PMI损失。声明与物理单位对应、外部往返及完整F4仍未证明；以下为此前各时点记录。
 
-2026-10-16 [联合Main/Cold源码独立接收](../capability-evidence/diagnostics/af-final87/sdk-unit-shape-copy-main-cold-source-reception.json)已核对3713份canonical archive来源与u7/u8全部7448实际文件，3724/3724清单相同，两既有overlay及7原Runtime/4新增测试来源逐字节保持，无额外文件或联接。本次只接收源码，没有生成/编译/原生/Runtime/新包或生产切换资格；身份仍UNASSIGNED。旧u5/u6及冻结93重叠核对仍保留其原收据范围。先完成Provider005原模型复验，再另立联合SDK完整范围，F4消费者实际运行仍在后面。
+2026-10-16 联合Main/Cold源码独立接收已核对3713份canonical archive来源与u7/u8全部7448实际文件，3724/3724清单相同，两既有overlay及7原Runtime/4新增测试来源逐字节保持，无额外文件或联接。本次只接收源码，没有生成/编译/原生/Runtime/新包或生产切换资格；身份仍UNASSIGNED。旧u5/u6及冻结93重叠核对仍保留其原收据范围。先完成Provider005原模型复验，再另立联合SDK完整范围，F4消费者实际运行仍在后面。
 
 2026-10-16 [消费者第二版源码复核](../capability-evidence/diagnostics/af-final87/f4-declared-unit-material-source2-verification.json)根据SDK只读审查修正四处：每次、每个方向的Cut都使用两份新的独立几何副本，归一化基线不进入Boolean，源与基线BRep均前后核对；自由根非identity直接NotComparable，不猜绝对world位置；实际相对/绝对收敛估计保留，未收敛或跨阈值为NotComparable，估计不当作几何误差严谨上界；新copy加入持有列表失败即释放。增加反序配对控制至15个几何控制，另有4个匹配分类/3个数值筛查检查，**均NOT RUN**；placed-free-root和nested真实文档控制也未跑。新源码仅G盘冻结后语法零诊断，原001冻结初稿及审查发现保留，原`MaterialComparison.cs`字节保持。当前源码资格不是新API、数值或F4通过。
 
@@ -21,19 +21,19 @@ SDK后续[Ray17维护输入](../capability-evidence/diagnostics/af-final87/sdk-r
 
 2026-10-16 [G盘单位检查入口验收](../capability-evidence/diagnostics/af-final87/f4-unit-syntax-direct-entry-verification.json)已完成独立登记的Python工具范围：十项测试、三份原始单位声明、三次拒绝覆盖及五个入口保护全部通过。`verify_unit_syntax.py`现只转发到`direct_unit_syntax.py`，必须显式指定新登记的run ID，默认只Plan；五份输入冻结到G盘，输出和临时目录也在G盘，日志/收据单独保留。没有访问旧artifacts，也没有编译、原生或外部CAD执行。这是当前005冻结之后的工具修订，不属于005的.NET回归资格。固定清理Plan仍被手动锁在扫描前拒绝，没有删除。重放用法见[工具说明](../tools/ExchangeOccurrenceProbe/README.md)。
 
-2026-10-16 [整实体缩放API只读核对](../capability-evidence/diagnostics/af-final87/sdk-uniform-scale-api-source-review.json)独立核对exact91十三包的DLL字节及离线PE结果：53034个公开方法、零签名解码错误，未加载SDK/原生程序集。已有`Transform3dOperations.SetScale`数值操作和`BRepToolsTrsfModification`构造器，但没有找到已资格、可控制的值/factor到whole-solid变换闭合路径；旧history/XDE拒绝scale的契约保持，Viewer返回的变换不当作单位工厂。九份冻结/接收源pin均保持；当前工作区五份原字节相同、四份仅CRLF/LF不同，首个raw断言失败和双套摘要另存，不把换行等价说成字节相同。
+2026-10-16 整实体缩放API只读核对独立核对exact91十三包的DLL字节及离线PE结果：53034个公开方法、零签名解码错误，未加载SDK/原生程序集。已有`Transform3dOperations.SetScale`数值操作和`BRepToolsTrsfModification`构造器，但没有找到已资格、可控制的值/factor到whole-solid变换闭合路径；旧history/XDE拒绝scale的契约保持，Viewer返回的变换不当作单位工厂。九份冻结/接收源pin均保持；当前工作区五份原字节相同、四份仅CRLF/LF不同，首个raw断言失败和双套摘要另存，不把换行等价说成字节相同。
 
-[新的维护源码范围](../capability-evidence/diagnostics/af-final87/sdk-shape-value-transform-source-scope.json)已交给SDK会话：在生成器contract/emitter/templates/facade/tests新增Modeling支持桥`ShapeValueTransforms.ApplyCopy(Shape, Values.Transform3d)`，复用受检96字节值投影和已有CO构造，显式copyGeom=true/copyMesh=false，独立所有权及失败原子发布。**当前只授权维护源码，不授权AST/生成/编译/运行/打包或应用切换**；原完整unit范围不变。后续实际单位/整实体、原BRep与mesh保持、生命周期、错误、API/ABI、Main/Cold双配置及14本地包/公开消费者仍须通过，新F4还须实际证明坐标单位后再在canonical mm做双向差集。原unknown夹具和1e-7原生坐标材料门禁保持，源码计划不算新API交付或F4完成。
+新的维护源码范围已交给SDK会话：在生成器contract/emitter/templates/facade/tests新增Modeling支持桥`ShapeValueTransforms.ApplyCopy(Shape, Values.Transform3d)`，复用受检96字节值投影和已有CO构造，显式copyGeom=true/copyMesh=false，独立所有权及失败原子发布。**当前只授权维护源码，不授权AST/生成/编译/运行/打包或应用切换**；原完整unit范围不变。后续实际单位/整实体、原BRep与mesh保持、生命周期、错误、API/ABI、Main/Cold双配置及14本地包/公开消费者仍须通过，新F4还须实际证明坐标单位后再在canonical mm做双向差集。原unknown夹具和1e-7原生坐标材料门禁保持，源码计划不算新API交付或F4完成。
 
 2026-10-16 [STEP单位观察器冲突修复](../capability-evidence/diagnostics/af-final87/f4-step-unit-observer-conflict-verification.json)先实际复现五个错误分类：同一长度实体混用SI/换算构造器、重复构造器，或重复/带参数的`LENGTH_UNIT`，原实现均可能输出确定比例。现将这些输入保留为unknown且不输出`metersPerUnit`；Python十方法全部通过，原八方法/断言和三份合法mm/inch/meter输入逐字节保持，新增两方法覆盖五个负例。红灯日志保留。此修订只涉及声明观察工具，不证明物理单位、PMI或几何对应；当前005冻结的旧工具源码及正在运行的完整回归不包含此修订，不能用其.NET结果代替这次Python验证。
 
 [独立G盘重放](../capability-evidence/diagnostics/af-final87/f4-step-unit-observer-g-replay-verification.json)另在实际登记后冻结before/after各五份源码及STEP输入，从两个G盘源码根分别运行：旧解析器仍exit1/五负例，修复版本exit0/十方法通过。该Python工具范围登记Completed Passed，九个重放引用及G输入独立保留；其build没有编译输出。固定清理Plan在手动锁处扫描前拒绝，未Verify/Apply或删除；当前005原生回归继续运行，未借此记录宣布F4完成。
 
-2026-10-16 [显式单位消费者模板](../capability-evidence/diagnostics/af-final87/f4-explicit-unit-consumer-source-verification.json)已补为受跟踪的`tools/ExchangeOccurrenceProbe/AuthoredUnitFixture.cs.txt`，仅语法检查通过，当前91/冻结93不能编译它，尚未创建新SDK消费者。计划对新夹具独立运行四个明确scale，覆盖unknown原文件SHA保持、缺失/已有单位的中止、父事务要求、精确double位模式、undo/redo、六类非法值保留父有效工作以及XBF重开；每次11个快照各检查五个世界实例BRep字节、七出现及2/3共享分区，原单项PMI数量保持。SDK会话只读复核未发现公共API/owner/事务契约不匹配，仍不代替编译/native资格。Windows默认Roslyn加载冲突及反射PSObject参数两次解析器设置失败另保留；最终固定401 Roslyn5.9隔离ALC语法零诊断，没有编译或加载OCCT。外部单位对应、逐面身份、PMI语义与完整交换等价仍未证明。
+2026-10-16 显式单位消费者模板曾作为受跟踪的夹具源码加入（该文件现已删除），仅语法检查通过，当前91/冻结93不能编译它，尚未创建新SDK消费者。计划对新夹具独立运行四个明确scale，覆盖unknown原文件SHA保持、缺失/已有单位的中止、父事务要求、精确double位模式、undo/redo、六类非法值保留父有效工作以及XBF重开；每次11个快照各检查五个世界实例BRep字节、七出现及2/3共享分区，原单项PMI数量保持。SDK会话只读复核未发现公共API/owner/事务契约不匹配，仍不代替编译/native资格。Windows默认Roslyn加载冲突及反射PSObject参数两次解析器设置失败另保留；最终固定401 Roslyn5.9隔离ALC语法零诊断，没有编译或加载OCCT。外部单位对应、逐面身份、PMI语义与完整交换等价仍未证明。
 
-2026-10-16 [当前生成器单位写入源码接收](../capability-evidence/diagnostics/af-final87/sdk-current-unit-source-review.json)已保留SDK六个维护/测试输入并独立核对：原21 operations、63 supports逐项保持，只新增第64个精确setter依赖；native/managed模板保留完整原文本前缀，四个reader输入与真实93快照字节相同。新增接口复用已有owner/domain及父作者命令的Atomic，仅写文档根单位属性，不缩放几何或设置全局单位。四份OCCT原始源码已固定；根未独立比较安装header，生成器执行、构建、Runtime/native、完整Main/Cold和新14包/消费者均NOT RUN，候选版本尚未分配。原92失败、93缺setter及BSpline owner门禁分别保留，源码接收不替代F4显式单位实测。
+2026-10-16 当前生成器单位写入源码接收已保留SDK六个维护/测试输入并独立核对：原21 operations、63 supports逐项保持，只新增第64个精确setter依赖；native/managed模板保留完整原文本前缀，四个reader输入与真实93快照字节相同。新增接口复用已有owner/domain及父作者命令的Atomic，仅写文档根单位属性，不缩放几何或设置全局单位。四份OCCT原始源码已固定；根未独立比较安装header，生成器执行、构建、Runtime/native、完整Main/Cold和新14包/消费者均NOT RUN，候选版本尚未分配。原92失败、93缺setter及BSpline owner门禁分别保留，源码接收不替代F4显式单位实测。
 
-2026-10-16 新[Preview.93实包单位缺口复核](../capability-evidence/diagnostics/af-final87/sdk93-unit-api-gap-review.json)：根独立核对冻结14包摘要、13个托管包入口与反射程序集字节，以及native包84个DLL目录项和bridge摘要。实际`XdeMetadataContext`公开9个实例方法，含`ReadLengthUnit()`，没有`SetLengthUnit(double)`；反射进程未加载OCCT/bridge。84不是应用当前91的62，不混作加载证明；根未重算84个native入口全部摘要或重跑PE导出审计。93没有已有文档单位setter资格，92的部分Release/失败不能转给93。SDK会话已接手准备生成器输入及独立资格，当前仅source/light，不能与根当前003全量并行重作业。生产仍91，显式单位消费者未运行，原unknown/PMI损失保持，不计F4完成。旧artifacts草稿不读取、不假定仍存在；后续须在G盘重新冻结受控源码和模型。
+2026-10-16 新Preview.93实包单位缺口复核：根独立核对冻结14包摘要、13个托管包入口与反射程序集字节，以及native包84个DLL目录项和bridge摘要。实际`XdeMetadataContext`公开9个实例方法，含`ReadLengthUnit()`，没有`SetLengthUnit(double)`；反射进程未加载OCCT/bridge。84不是应用当前91的62，不混作加载证明；根未重算84个native入口全部摘要或重跑PE导出审计。93没有已有文档单位setter资格，92的部分Release/失败不能转给93。SDK会话已接手准备生成器输入及独立资格，当前仅source/light，不能与根当前003全量并行重作业。生产仍91，显式单位消费者未运行，原unknown/PMI损失保持，不计F4完成。旧artifacts草稿不读取、不假定仍存在；后续须在G盘重新冻结受控源码和模型。
 
 2026-10-16 实际材料检查已[独立审计](../capability-evidence/diagnostics/f4-material91/verification.json)：精确local91两配置构建无警告/错误，各5项控制通过；源XBF→写出STEP、写出STEP→FreeCAD返回、源XBF→返回三段各5个叶实例均找到一对一双向材料匹配，体积差绝对容差1e-7，actual62/managed13逐一匹配。改名重排可通过，等体积平移、等体积改形、重复实例数量不同都拒绝。**这是原生坐标的实体材料多重集证据**，源XCAF单位仍unknown、返回PMI各1→0、原层级变化保持；不证明持久身份、物理单位、面色或完整交换等价。下方“源码未编译”是先前时点记录。
 
@@ -43,7 +43,7 @@ SDK后续[Ray17维护输入](../capability-evidence/diagnostics/af-final87/sdk-r
 
 2026-10-15 实际 FreeCAD LinkGroup 往返已完成并[审计](../artifacts/f4-occurrence-external90-2/roundtrip-verification2.json)。修复采样脚本对 App::Link 错用 getGlobalPlacement：按 FreeCAD Assembly 的真实 Parents/root.getPlacementOf 路径记录全部位置，多个父路径不猜选。旧 external90-1 失败原样保留。精确本地90 Source→FreeCAD→Returned 三段均退出0；外部有2个Part::Feature、2个App::LinkGroup、2个App::Link。原生写出前后层级/共享/层和PMI数量一致，位置在原容差内；经FreeCAD返回后有序层级改变，PMI维度/公差/基准从各1变为各0。节点、面及物理单位对应仍未证明，不能据此声明完整交换等价或F4/A–F完成。
 
-2026-10-15 精确90独立消费者续接：[源码准备](../artifacts/f4-occurrence-external90-1/source-preparation.json)保留根Program/项目逐字节，通过每次restore/publish必传的全局属性 `-p:OcctSharpVersion=8.0.1-preview.90` 消费已独立接收的14包；目前尚未编译，锁与13托管/62原生产物仍须实核，不能把项目内88的默认值当作实际消费版本。根生产仍local89，未混改根依赖。
+2026-10-15 精确90独立消费者续接：[源码准备](../artifacts/f4-occurrence-external90-1/source-preparation.json)保留根Program/项目逐字节，通过每次restore/publish必传的包版本全局属性（8.0.1-preview.90）消费已独立接收的14包；目前尚未编译，锁与13托管/62原生产物仍须实核，不能把项目内88的默认值当作实际消费版本。根生产仍local89，未混改根依赖。
 
 [串行队列](../artifacts/af-sdk90-continuation3.json)在当前完整回归、原模型、有限域诊断及第4版reader终态后才编译消费者，随后执行Source、External（显式LinkGroup）及Returned并生成实测报告。External使用安装的FreeCAD1.1 Python及QT离屏模式，不控制键鼠；报告仍区分真实丢失、不可比较和几何/身份等价，不预先宣称选项解决PMI或共享语义。以下旧88结果及之前仅语法准备的状态保留其历史范围。
 

@@ -122,7 +122,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
                         composed?IsComposedHoleHistoryAdapter(history.AdapterVersion):
                         feature.Recipe is DefeatureRecipe?IsDefeatureHistoryAdapter(history.AdapterVersion):
                         feature.Recipe is BooleanRecipe?IsBooleanHistoryAdapter(history.AdapterVersion):
-                        IsTopologySelectionAdapter(history.AdapterVersion)||history.AdapterVersion==PreviousAxisHistoryAdapterVersion||history.AdapterVersion==LegacyHistoryAdapterVersion;
+                        IsTopologySelectionAdapter(history.AdapterVersion);
                     if(!adapterVerified)return Stop(HistoryResolutionStatus.Unsupported,"UNVERIFIED_ADAPTER");
                     entries+=history.Entries.Length;
                     mapCount+=1+history.ArgumentCount-(previous is null?0:1);

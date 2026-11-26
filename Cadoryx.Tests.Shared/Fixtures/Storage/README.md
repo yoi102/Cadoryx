@@ -1,8 +1,8 @@
 # 固定旧版 Cadoryx 文件
 
-H2-B1 冻结 `m4t1h2a-history.cadoryx`：来自 `artifacts/smoke-20260913-104928/history-Fillet.cadoryx`，SHA-256 `cc4722b54c3a96dc9fbd65f9bd470c24ab2fd785d66e89f89dc856240da17528`。MultiInputHistoryTests 验证 history v1→v2 迁移保留 axis-v2 来源、旧字段、状态与几何，重载解析一致；此前九份样本保持不变。
+H2-B1 冻结 `m4t1h2a-history.cadoryx`：来自 `artifacts/smoke-20260913-104928/history-Fillet.cadoryx`，SHA-256 `cc4722b54c3a96dc9fbd65f9bd470c24ab2fd785d66e89f89dc856240da17528`。MultiInputHistoryTests 验证 history v1→v2 迁移保留 axis-v2 来源、旧字段、状态与几何；该历史由已退役的旧原生适配器写出，追踪返回 HISTORY.UNVERIFIED_ADAPTER，保存重开后结果相同。此前九份样本保持不变。
 
-H2-A 冻结 `m4t1h1-history.cadoryx`：`artifacts/smoke-20260913-102750/history-Fillet.cadoryx`，SHA-256 `b007b5576dac2622911eeac9e224278795be605494bccc6d7014842048f4dad7`。旧 full-topology-brep-v1 证据的读取、原样保存、解析与显式重算升级由 TopologyHistoryTests 验证。此前八份样本保持字节不变。
+H2-A 冻结 `m4t1h1-history.cadoryx`：`artifacts/smoke-20260913-102750/history-Fillet.cadoryx`，SHA-256 `b007b5576dac2622911eeac9e224278795be605494bccc6d7014842048f4dad7`。TopologyHistoryTests 验证：旧 full-topology-brep-v1 证据可读取并原样保存，但由已退役的旧原生适配器写出，追踪返回 HISTORY.UNVERIFIED_ADAPTER；显式重算后以当前适配器重写历史并可解析，撤销恢复原快照。此前八份样本保持字节不变。
 
 M4-T1-H1 冻结 `m4t2-local.cadoryx`，来自写出器升级前的 `artifacts/smoke-20260912-230828/local-feature.cadoryx`，七节、document v4。SHA-256：`c5b9347bae6e5b46e7d4109781503c221617758846c4ba211f33f3c0e53cbe02`。验证迁移仅添加空历史、显式重算才产生历史，原有七份样本不变。当前八节协议见 [算法历史](../../../docs/TOPOLOGY_HISTORY.md)。
 

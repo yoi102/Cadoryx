@@ -49,25 +49,25 @@ tFar  = tc + sqrt(clearance/a)
 
 ## SDK 源码与消费边界
 
-既有 OcctSharp 会话已保存生成器源码检查点 `3c9aece`，实现独立的 `OriginalAnalyticContexts.Capture(originalGraph,exactFaceMember)` 和原始typed descriptor，不与unit92混合。契约保留原始成员/几何/表示身份、方向、UV/trim/periodic、原轴中心半径及真实stored位置/Datum链；取得owner不以选中Circle/Ellipse边界先通过投影为前提。[源码检查记录](../capability-evidence/diagnostics/af-final87/analytic-graph-source-checkpoint.json)固定了所读SDK提交和6个输入blob；未接收新包或宣布该API已资格通过。
+当时的原生 SDK 已保存生成器源码检查点 `3c9aece`，实现独立的 `OriginalAnalyticContexts.Capture(originalGraph,exactFaceMember)` 和原始typed descriptor，不与unit92混合。契约保留原始成员/几何/表示身份、方向、UV/trim/periodic、原轴中心半径及真实stored位置/Datum链；取得owner不以选中Circle/Ellipse边界先通过投影为前提。源码检查记录固定了所读SDK提交和6个输入blob；未接收新包或宣布该API已资格通过。
 
-`tools/GeneralSurfaceKernelCandidate/drafts/OriginalAnalyticContextProofReader.cs` 已按该会话首版契约写出转换源码：从精确owner取descriptor/ledger，核对选中成员，转入原始Form区间变换，并保留完整来源描述。**该草稿不在local91生产构建中，也没有加入新SDK PackageReference或使用反射/PInvoke替代缺失API。** SDK首版源码尚未资格通过，契约还需冻结后核对。
+当时按该首版契约写过转换草稿（候选草稿目录现已从仓库删除）：从精确owner取descriptor/ledger，核对选中成员，转入原始Form区间变换，并保留完整来源描述。**该草稿不在local91生产构建中，也没有加入新SDK PackageReference或使用反射/PInvoke替代缺失API。** SDK首版源码尚未资格通过，契约还需冻结后核对。
 
 SDK随后保存 `c0aa37a` 的完整原始boundary owner生成器输入，以及 `fa8c7b2` 的真实Line/Conic投影核心。后者以原始参数构造degree1 BSpline或真实Geom_Ellipse，显式保留 `t=u-phase`，没有拟合、ProjLib、圆化或暗改参数范围。根已独立核对冻结输入、终态TRX、原测试名称/次数、原生结果/审计哈希、编译配置及保留运行库输入：Generator两配置各467/467、原465完整保留；原生核心两配置各18/18，Decimal各9条记录、6项篡改拒绝。原始失败保留，不能将重试通过改写为首次成功。
 
-核心证据为 `G:\proCache\OcctSharp\persistent\analytic-owner-direct-g-001\harmonic-core-1\validation.json`，SHA256 `ED376389EE79578C1ACABB2A2128C9147CA4113006BD601E5F26B07EE0AC284F`。其实际内核来自外部combined OCCT SDK，Release为/O2、Debug为/Od和Debug库，生产bridge没有加载。**这不是完整SDK原生owner/ABI/API/包/消费者资格，也不是vcpkg最终可还原证明**。未接收新包，应用现有 `Project` / `ProjectInContext` 限制保持。
+核心证据为 SDK 在 G 盘持久目录下的 `analytic-owner-direct-g-001\harmonic-core-1\validation.json`，SHA256 `ED376389EE79578C1ACABB2A2128C9147CA4113006BD601E5F26B07EE0AC284F`。其实际内核来自外部combined OCCT SDK，Release为/O2、Debug为/Od和Debug库，生产bridge没有加载。**这不是完整SDK原生owner/ABI/API/包/消费者资格，也不是vcpkg最终可还原证明**。未接收新包，应用现有 `Project` / `ProjectInContext` 限制保持。
 
 应用接入要求另行绑定实际投影getter、phase、原始/native区间、exactMapped端点包络和全域参数/图像误差；现有同原参数系数证明不能直接把canonical ellipse的native参数当u。归一化方向门槛仍按实际normal/direction坐标证明，不能以gp_Dir数学上绝对单位的假设放宽1e-6阈值。这些反馈已交给SDK会话，实际owner发布/复制/释放与完整材料/求值舍入证明仍待完成。
 
 未在根持久输入中找到额外完整qualified91 SDK源码冻结。根保留14包、运行库与应用源码，不是原2893输入的SDK冻结；维护Git树同样不能冒称原冻结。后续冻结明确的新隔离维护来源并重新完整资格，与现存91包比较API/ABI/PE和行为，不伪造旧SHA一致性。SDK仍持有独占重作业lane，根不并发启动编译、原生、窗口或性能任务。
 
-后续SDK已提供候选 `OriginalAnalyticBoundaryContext.Project` / `OriginalAnalyticBoundaryProjection` 的具体记录签名，保留SourceOccurrenceIndex、源身份、实际椭圆getters、Phase、原始/native区间及全域误差。`drafts/OriginalProjectedConicProofReader.cs` 按该接口读取同一owner的记录，以调用方请求的投影frame独立校验，另有实际Cylinder及foreign owner拒绝测试草稿。新reader和该原生测试仍排除在local91构建之外，仅通过语法检查；待合格SDK包做真实消费者编译和native运行。SDK曾显式短时归还lane供上述29项数学检查，根结束并核对零作业后已明确交回，没有与SDK重作业并发。
+后续SDK已提供候选 `OriginalAnalyticBoundaryContext.Project` / `OriginalAnalyticBoundaryProjection` 的具体记录签名，保留SourceOccurrenceIndex、源身份、实际椭圆getters、Phase、原始/native区间及全域误差。当时的 Conic 读取草稿按该接口读取同一owner的记录，以调用方请求的投影frame独立校验，另有实际Cylinder及foreign owner拒绝测试草稿。新reader和该原生测试仍排除在local91构建之外，仅通过语法检查；待合格SDK包做真实消费者编译和native运行。SDK曾显式短时归还lane供上述29项数学检查，根结束并核对零作业后已明确交回，没有与SDK重作业并发。
 
-`drafts/OriginalProjectedLineProofReader.cs` 补齐同一候选接口的直线消费：绑定原始line/trim/combined位置与投影owner；原始位置对world-line参数的缩放观测不被误作投影参数。实际复制原生曲线后读取完整degree1非有理BSpline的两pole、两knot、重数与权重，逐位核对owner getter及原始有限区间；独立检查全区间非零速度，再复用完整仿射系数投影证明。Cylinder测试草稿现在要求2条Line及2条Conic全部通过，未知类型不能continue丢行。**本轮只解析该reader及测试源码，零语法错误；未编译或调用新owner，也没有生产接入或新增通过计数。** SDK仍在独占vcpkg实际恢复阶段，根不并发重作业。
+当时的 Line 读取草稿补齐同一候选接口的直线消费：绑定原始line/trim/combined位置与投影owner；原始位置对world-line参数的缩放观测不被误作投影参数。实际复制原生曲线后读取完整degree1非有理BSpline的两pole、两knot、重数与权重，逐位核对owner getter及原始有限区间；独立检查全区间非零速度，再复用完整仿射系数投影证明。Cylinder测试草稿现在要求2条Line及2条Conic全部通过，未知类型不能continue丢行。**本轮只解析该reader及测试源码，零语法错误；未编译或调用新owner，也没有生产接入或新增通过计数。** SDK仍在独占vcpkg实际恢复阶段，根不并发重作业。
 
 最终建边还要用现有 `GetEdgeCurveSnapshot` 检查实际BRep范围/方向，不能把传给 `ModelingBuilders.Edge` 的NativeFirst/Last当成最终范围证据。周期曲线可能被建边器规整；尚未证明的周期移位不能暗中接受。以上reader不替代该门禁或完整outer/hole/material验证。
 
-后续SDK执行了真实source-linked friend消费者。attempt1首次编译发现本草稿误写 `CurveGeometryType.BSpline`，已改为SDK实际既有的 `BSplineCurve`；未给SDK添加别名或shim，原失败保留。fresh attempt2采用指定TestSDK17.14.1/xunit2.9.3/runner3.1.5，Release/Debug各 **3/3**：两项根reader原生测试（捕获/释放，以及完整Cylinder2Line+2Conic和foreign owner拒绝）加独立载荷身份测试。根独立核对7份实际源码、2份数学基底、各13新SDK托管DLL、完整84原生DLL和实际84模块路径/哈希，以及两份原始TRX和退出码；见[消费者预检证据](../capability-evidence/diagnostics/af-final87/sdk93-reader-precheck-verification.json)。这不是完整生产Kernel重建或应用接入。209份preparation输入中208份保持不变；唯一变化是SDK在测试结束后部署清理保护策略，新增6个protectedGroups。根重新核对原策略重建字节、变更后冻结字节、唯一JSON差异及原preparation SHA，已解释该非编译配置变化，未把209份写成全部未变；精确消费manifest与原preparation保持原样。
+后续SDK执行了真实source-linked friend消费者。attempt1首次编译发现本草稿误写 `CurveGeometryType.BSpline`，已改为SDK实际既有的 `BSplineCurve`；未给SDK添加别名或shim，原失败保留。fresh attempt2采用指定TestSDK17.14.1/xunit2.9.3/runner3.1.5，Release/Debug各 **3/3**：两项根reader原生测试（捕获/释放，以及完整Cylinder2Line+2Conic和foreign owner拒绝）加独立载荷身份测试。根独立核对7份实际源码、2份数学基底、各13新SDK托管DLL、完整84原生DLL和实际84模块路径/哈希，以及两份原始TRX和退出码。这不是完整生产Kernel重建或应用接入。209份preparation输入中208份保持不变；唯一变化是SDK在测试结束后部署清理保护策略，新增6个protectedGroups。根重新核对原策略重建字节、变更后冻结字节、唯一JSON差异及原preparation SHA，已解释该非编译配置变化，未把209份写成全部未变；精确消费manifest与原preparation保持原样。
 
 ## 实际有限边和完整投影环域
 
@@ -91,29 +91,29 @@ SDK请求的两份exact general Line夹具已在tracked测试输入及G冻结快
 
 SDK报告Main完整Release Runtime为2473执行、2454通过、19失败、零跳过；19项记录为 `BatchAUDesktopCapture.CaptureFrame` 的 `0x887A0027` DXGI Acquire超时；原日志未记录成功帧数，不能断言发生于首帧或一定为锁屏原因。原失败/原用例和预算保留，桌面状态确认后重验；尚未计为完整Runtime通过，也不属于用户延期的STEP24。SDK继续Cold及无桌面检查，应用保持91，等待完整SDK资格、最终14包及显式资源返还。
 
-随后两项原CY变体按原断言/预算做了[定向取帧诊断](../capability-evidence/diagnostics/af-final87/sdk93-cy-first-acquire-diagnostic.json)：共5项，3份原生身份/buffer控制通过、2项CY失败、0跳过，退出1。根独立核对TRX/Acquire JSONL：两个CY均在session1的attempt1超时，成功取得和完成帧数均0，故仅本轮明确首次无帧；不能据此改写原19项阶段。本轮没有缓存图像可用，缓存协议没有替代像素验收。Default桌面、visible且未cloaked窗口及attached DISPLAY1只描述抽样软件状态，不证明物理亮屏或根因；84实际模块与保留完整清单及磁盘逐一匹配。相同条件下停止重复窗口，不运行完整矩阵；SDK继续独立的无桌面输入工具准备，完整资格仍未通过。
+随后两项原CY变体按原断言/预算做了定向取帧诊断：共5项，3份原生身份/buffer控制通过、2项CY失败、0跳过，退出1。根独立核对TRX/Acquire JSONL：两个CY均在session1的attempt1超时，成功取得和完成帧数均0，故仅本轮明确首次无帧；不能据此改写原19项阶段。本轮没有缓存图像可用，缓存协议没有替代像素验收。Default桌面、visible且未cloaked窗口及attached DISPLAY1只描述抽样软件状态，不证明物理亮屏或根因；84实际模块与保留完整清单及磁盘逐一匹配。相同条件下停止重复窗口，不运行完整矩阵；SDK继续独立的无桌面输入工具准备，完整资格仍未通过。
 
-[SDK新组件复核](../capability-evidence/diagnostics/af-final87/sdk-bspline-native-codec-components-review.json)已由根核对：完整父体加实际生成增量、namespace-only隔离及所有包装/断言方法体保留，固定401两配置各32/32（原28+新4），真实参数化12组Theory的displayName与原方法、定义/执行/entry/codeBase/storage/程序集摘要耦合。首轮不完整父类/包重名及extern alias生成引用失败均保留。R/D实际affine/speed C++编译/链接/运行均零警告/错误；根重跑冻结exact Fraction/Cox/Bernstein数学审计，每配置8组getter、**合计34** closed leaves，真实C0错误span亦拒绝。97项selected-provider只是输入清单，未证明实际装载；真实C ABI→托管owner、whole-BSpline owner/lifetime、原命名空间产品构建及完整SDK93仍未通过。原From27与cap关联没有重验，应用仍91；根当前003全量运行期间SDK仅源码/轻元数据。
+SDK新组件复核已由根核对：完整父体加实际生成增量、namespace-only隔离及所有包装/断言方法体保留，固定401两配置各32/32（原28+新4），真实参数化12组Theory的displayName与原方法、定义/执行/entry/codeBase/storage/程序集摘要耦合。首轮不完整父类/包重名及extern alias生成引用失败均保留。R/D实际affine/speed C++编译/链接/运行均零警告/错误；根重跑冻结exact Fraction/Cox/Bernstein数学审计，每配置8组getter、**合计34** closed leaves，真实C0错误span亦拒绝。97项selected-provider只是输入清单，未证明实际装载；真实C ABI→托管owner、whole-BSpline owner/lifetime、原命名空间产品构建及完整SDK93仍未通过。原From27与cap关联没有重验，应用仍91；根当前003全量运行期间SDK仅源码/轻元数据。
 
 ## 尚未完成的接入及验收
 
-[实际端盖清点](../capability-evidence/diagnostics/af-final87/actual-cap-inventory-verification.json)已执行冻结source3，根独立核对218输入（212源/副本、6明确新写配置）、每配置453份记录、原3用例TRX/退出码及完整15managed/actual84。Release/Debug各3/3仅是诊断通过：Cylinder、Sphere各10结果面、四原输入均未变，捕获拒绝0、投影拒绝各7；原解析From27未重放，端盖关联仍UNPROVED。
+实际端盖清点已执行冻结source3，根独立核对218输入（212源/副本、6明确新写配置）、每配置453份记录、原3用例TRX/退出码及完整15managed/actual84。Release/Debug各3/3仅是诊断通过：Cylinder、Sphere各10结果面、四原输入均未变，捕获拒绝0、投影拒绝各7；原解析From27未重放，端盖关联仍UNPROVED。
 
 Cylinder结果face8的两边真实适配为BSplineCurve/native6，owner行是一outer一hole、参数0..1、方向0/1，非seam/degenerate；当前Project整体报Unsupported original curve family。其他侧面发生Line/Conic塌缩，不能一并放开，也不能凭surface同族就证明Until cap。新增需求仅针对已观察6族，没有盲扩Bezier5或其他族。
 
 既有SDK会话正按生成器维护输入准备显式`CaptureWithBSplineCoefficients`、原始`GetOriginalBSplineCoefficients(index)`及独立`ProjectWithBSplines`协议。名称属于源码方案，尚不可供生产使用。旧Capture/Project、Line/Conic API/wire和8192-word边界保持，新大载荷独立有界。在Copy/Transform前读取原degree、dense poles/Weight(i)、knots/mults、IsRational/periodic/closed、basis/trim/有限range及原Form位置链，再用独立clone原生getter逐位复核；不以IsRational推断丢掉weights。投影绑定同一owner全部occurrence、参数映射/误差及实际native getter，不拟合、采样、圆化或丢行，塌缩仍整体拒绝。BRep重载后不复用旧ID猜成员，不加应用PInvoke或手改生成输出。
 
-SDK后续固定401[管理组合器专项](../capability-evidence/diagnostics/af-final87/bspline-managed-component-verification.json)已由根独立核对：Release/Debug编译零警告/错误、各12/12（新增4/父组件8），真实TRX名称、testId/executionId/definition/entry与实际测试程序集路径/SHA耦合。源码归档3594输入中3592逐字节匹配，2份恢复后的packages.lock仅序列化换行/BOM不同，规范化文本和依赖JSON相同、实际字节另行保留；13份既有维护输入与3个raw资源pin也已核对。四项新测试执行的是组合器和文本锚点/资源拒绝逻辑，**不是生成出的codec、托管包装层或C++ getter的编译/执行**，没有提供新原生API或Sdk93完整资格。独立投影、实际clone/错误/速度/生命周期及原From27仍待实现和实测；应用继续精确91。
+SDK后续固定401管理组合器专项已由根独立核对：Release/Debug编译零警告/错误、各12/12（新增4/父组件8），真实TRX名称、testId/executionId/definition/entry与实际测试程序集路径/SHA耦合。源码归档3594输入中3592逐字节匹配，2份恢复后的packages.lock仅序列化换行/BOM不同，规范化文本和依赖JSON相同、实际字节另行保留；13份既有维护输入与3个raw资源pin也已核对。四项新测试执行的是组合器和文本锚点/资源拒绝逻辑，**不是生成出的codec、托管包装层或C++ getter的编译/执行**，没有提供新原生API或Sdk93完整资格。独立投影、实际clone/错误/速度/生命周期及原From27仍待实现和实测；应用继续精确91。
 
-后续冻结`261012a`的[七类Generator20专项](../capability-evidence/diagnostics/af-final87/sdk-bspline-managed20-verification.json)已由根独立核对：固定401两配置各20/20，编译零警告/错误；3644引用及真实TRX名称/次数/testId/executionId/definition/entry/codeBase与程序集摘要匹配。3621归档来源中3619字节相同，两份lock仅BOM/换行变化、规范化文本和依赖JSON相同并另保留实际字节。首轮managed3因31个NuGet本地化资源路径过长在复制阶段失败，未执行20测试；managed4缩短缓存路径后才通过，原失败保留。仍不是生成出的codec或新C++/API资格，SDK在限定组件窗口继续。
+后续冻结`261012a`的七类Generator20专项已由根独立核对：固定401两配置各20/20，编译零警告/错误；3644引用及真实TRX名称/次数/testId/executionId/definition/entry/codeBase与程序集摘要匹配。3621归档来源中3619字节相同，两份lock仅BOM/换行变化、规范化文本和依赖JSON相同并另保留实际字节。首轮managed3因31个NuGet本地化资源路径过长在复制阶段失败，未执行20测试；managed4缩短缓存路径后才通过，原失败保留。仍不是生成出的codec或新C++/API资格，SDK在限定组件窗口继续。
 
-[源码栈复核](../capability-evidence/diagnostics/af-final87/sdk-bspline-source-stack-review.json)另核对affine/speed/whole-owner三份冻结回执的106来源副本与16证据摘要。完整owner保留旧Line/Conic分派、独立8拟议导出及所有原occurrence；塌缩或未证明行整体拒绝。闭knot-span速度证据只涉及实际getter系数的数学曲线，包含C0两侧，排除native evaluator舍入、C1、注入性和材料覆盖。当前codec只核对schema/分区及报告数值，并不独立重算叶片界或核对叶区间属于声明span；真实原生回执还须getter-based数值与period/span覆盖审计，已通知SDK。应用原解析From27与cap关联仍未证明，不能据此删除守卫。
+源码栈复核另核对affine/speed/whole-owner三份冻结回执的106来源副本与16证据摘要。完整owner保留旧Line/Conic分派、独立8拟议导出及所有原occurrence；塌缩或未证明行整体拒绝。闭knot-span速度证据只涉及实际getter系数的数学曲线，包含C0两侧，排除native evaluator舍入、C1、注入性和材料覆盖。当前codec只核对schema/分区及报告数值，并不独立重算叶片界或核对叶区间属于声明span；真实原生回执还须getter-based数值与period/span覆盖审计，已通知SDK。应用原解析From27与cap关联仍未证明，不能据此删除守卫。
 
 - 独立G快照af-direct-001已使用local91、稳定SDK10.0.402完成Release测试项目及依赖编译，零警告/错误；数学专项实际36/36通过，零失败/跳过。这些不是原解析27生命周期或原严格STEP延期24项。覆盖完整区域、Near/Far、反向方向、原始Form/尺度、轴向圆柱、相切/平行/奇异、不确定矩阵、局部通过但整体交叉、端盖错分支、sqrt二进制极值、闭合端点误导、投影退化及参数相位变化。
 - 5个相关C#文件已用PowerShell实际加载的Roslyn做纯语法解析，零语法错误；没有创建Compilation、语义绑定或执行代码。首次显式加载另一个SDK的Roslyn遇到程序集身份冲突，已记录并改用宿主已加载的解析器，不能把该检查写成.NET10构建或测试通过。
 - 本轮变更的5个文件另做了新一轮纯语法解析；初轮新增测试的 `from with` 被解析为查询表达式，已改名后重新解析零错误。源码哈希、未运行项目及精确有理数参考记录见[本轮源码检查点](../capability-evidence/diagnostics/af-final87/analytic-domain-boundary-source-checkpoint.json)。
 - 生产 `OcctFiniteSpanExtrusion` / `FiniteFromUntilNativeCandidate91` 已增加可选私有partial接缝和具备完整职责的限制面策略。local91没有解析策略实现，编译器移除可选调用，原系数取得、注入性、顺序、原生构造、整块材料/端盖和输入不变检查继续执行。未来策略必须提供完整来源检查、投影、顺序和端盖分支证明，不能以默认空实现绕过。原生材料仍只有原FromUntil构造路径，不能宣称解析From27已修复通过。
-- 同一Release402快照完成现有From/Until和通用曲面142/142回归，零失败/跳过；48个产品场景含36个成功生命周期与12个原子拒绝。实际testhost62原生模块路径/哈希及输出managed13均已逐包核对，完整证据/重放输入在持久目录，见[检查摘要](../capability-evidence/diagnostics/artifact-retention/direct-g-verification.json)。这只证明当前通用路径的补充回归，不代验未来解析策略或固定401两配置全量。
+- 同一Release402快照完成现有From/Until和通用曲面142/142回归，零失败/跳过；48个产品场景含36个成功生命周期与12个原子拒绝。实际testhost62原生模块路径/哈希及输出managed13均已逐包核对，完整证据/重放输入在持久目录。这只证明当前通用路径的补充回归，不代验未来解析策略或固定401两配置全量。
 - SDK消费草稿增加原始analytic+boundary owner读取、原conic完整occurrence/trim/位置参数观测绑定，以及真实Cylinder owner的未来原生测试源码；均未加入local91构建。新增7文件已纯语法解析零错误；该检查不证明未来API语义或原生资格。
 - 还需独立接收合格的原始owner API、本地NuGet及精确运行库；接入完整有限trim投影、所有洞/岛的材料覆盖、原生FromUntil、端盖所属分支、输入不变性和文档生命周期。数学Far支持不等于当前命令的Far已开放。
 - 原27夹具、原窗口矩阵、完整回归、原预算模型和性能验收仍须恢复后执行。手动删除可能移除其原始载荷，不能仅按旧回执重造同SHA或冒称已原样恢复。
@@ -130,7 +130,7 @@ A–F范围不变，只有原严格STEP精确24项和G延期；本页源码检�
 根已重核当前合格14个包和全部13份托管载荷字节；三种拟议准确方法名
 `CaptureWithBSplineCoefficients`、`GetOriginalBSplineCoefficients`、`ProjectWithBSplines`
 均不在这13份托管DLL的UTF8名称中。这排除准确名称的声明，**不排除不同名称的等价API**；
-仅凭XML文档缺项不能判断API缺失，等价能力及最小生成器交付已请OcctSharp会话核对。
+仅凭XML文档缺项不能判断API缺失。
 
 接入仍须证明原始degree/poles/全部weights/knots/multiplicities、周期/闭合/range、
 真实Form/位置链，以及全部occurrence、参数映射、分支、孔岛与材料覆盖。

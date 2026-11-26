@@ -154,7 +154,7 @@ function Validate-Plan {
 function Assert-Idle {
  if(Test-Path -LiteralPath (Join-Path $taskStateRoot 'manual-cleanup.lock')){throw 'User manual cleanup is active; stop between folders'}
  $null=Assert-CadoryxArtifactStorage $taskRoot -DirectPhysical:$DirectPhysical
- $jobs=@(Get-CimInstance Win32_Process|Where-Object {$_.Name -match '^(dotnet|testhost|MSBuild|VBCSCompiler|Cadoryx.*|OcctSharp.*)\.exe$'})
+ $jobs=@(Get-CimInstance Win32_Process|Where-Object {$_.Name -match '^(dotnet|testhost|MSBuild|VBCSCompiler|Cadoryx.*)\.exe$'})
  if($jobs.Count){throw 'Build/native/application consumers are running'}
 }
 function Apply-Plan {

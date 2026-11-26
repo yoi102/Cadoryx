@@ -17,7 +17,7 @@ flowchart LR
     C --> D
 ```
 
-`Cadoryx.Sketching` 是第 15 个解决方案项目，只引用 Db 和 MathNet.Numerics，不引用 WPF、OcctSharp 或内核适配器。接口为 `ISketchConstraintSolver`，默认实现 `ManagedSketchConstraintSolver`，版本标识 `cadoryx.sketch.lm-svd.1`。WPF 组合根已注册接口，其他前端也可独立使用。
+`Cadoryx.Sketching` 是第 15 个解决方案项目，只引用 Db 和 MathNet.Numerics，不引用 WPF、原生绑定或内核适配器。接口为 `ISketchConstraintSolver`，默认实现 `ManagedSketchConstraintSolver`，版本标识 `cadoryx.sketch.lm-svd.1`。WPF 组合根已注册接口，其他前端也可独立使用。
 
 MathNet 是数值运算库，约束模型、方程、迭代和诊断由 Cadoryx 实现。选用纯托管稠密 SVD，适合当前有明确上限的小草图，尚未接入大型稀疏求解或商业 CAD 求解器。NuGet 版本固定 `[5.0.0]`，直接/传递依赖锁文件已更新。
 
@@ -114,7 +114,7 @@ sketches 节使用显式数字 Key DTO，序列化所有点、线、圆、约束
 
 发布版诊断通过实际 WPF 会话运行求解、尺寸修改、撤销/重做、失败回滚、保存/重开，并生成 60×30×10 mm 的 OCCT 拉伸体（18,000 mm³）。这验证组合根/命令/显示链路，尚不是草图编辑 UI 验收。原有三格式导出、12 轮浮动/重停靠继续回归；真实进程强制终止后的恢复额外逐项核对草图身份、坐标及完整派生约束字段。
 
-最终证据路径和通过结果见 [ROADMAP](ROADMAP.md)。独立 `tools/SketchProbe` 只引用 IO 与 Sketching，载入真实保存文件、重算草图、检查 managed provider、未加载 OcctSharp 和资产归零。许可证/DLL 随发布输出检查；测试不等同于全新 Windows 环境或大草图性能承诺。
+最终证据路径和通过结果见 [ROADMAP](ROADMAP.md)。独立 `tools/SketchProbe` 只引用 IO 与 Sketching，载入真实保存文件、重算草图、检查 managed provider、未加载原生绑定和资产归零。许可证/DLL 随发布输出检查；测试不等同于全新 Windows 环境或大草图性能承诺。
 
 ## 下一阶段 M4-S2
 

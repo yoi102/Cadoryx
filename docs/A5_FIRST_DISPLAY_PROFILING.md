@@ -87,7 +87,7 @@ SDK16已采用提前网格条件并去掉全部诊断代码，源码967/生成18
 
 证据：[原路径诊断](../artifacts/a5-profile-verification-1.json)、[提前网格诊断](../artifacts/a5-profile-verification-2.json)、[候选应用39及60帧](../artifacts/a5-profile-viewport-verification-2.json)、[正式15性能](../artifacts/a5-direct-verification-3.json)。
 
-正式接入证据：[SDK16](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/sdk-early-mesh-gates-verification-1.json)、[包78](../../OcctSharp/OcctSharp/artifacts/cadoryx-a5/package-consumer-verification-7.json)、[应用39/WPF](../artifacts/a5-application-verification-5.json)、[全量2928](../artifacts/a5-full-verification-8.json)。
+正式接入证据：[应用39/WPF](../artifacts/a5-application-verification-5.json)、[全量2928](../artifacts/a5-full-verification-8.json)。
 
 冷再生成准备发现169/175历史生成输出差异，详见[当前状态](STATUS.md)。提前网格诊断和正式完整回归均不证明冷生成完整性。
 

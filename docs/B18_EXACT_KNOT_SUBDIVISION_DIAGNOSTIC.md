@@ -8,7 +8,7 @@
 
 重数3共6组的原冻结读取程序返回0、`STRICT_VALID=1`及`MAX_DELTA=0`。追加完整形体检查确认读取结果为0 solid / 0 face / 0 edge / 0 vertex，原读取循环没有遍历任何面；空compound的valid不等于模型完整。这六个“通过”全部拒绝，原结果保留，不能称STEP问题已解决。
 
-新检查程序仅调用原版OCCT读取器，并补充原始实体、面、边、点数量、非空几何、24边使用及原1e-7门槛；没有修改原冻结程序、OCCT读取实现、作者或应用导出守卫。[独立审计](../capability-evidence/AF_PENDING_SDK31_EXACT_KNOT_SUBDIVISION_REJECTIONS.json)绑定14份原writer/reader终态、14份完整范围复查、实际模块路径与执行时哈希、原生成writer源码及失败记录。Debug使用真正Debug toolkit。
+新检查程序仅调用原版OCCT读取器，并补充原始实体、面、边、点数量、非空几何、24边使用及原1e-7门槛；没有修改原冻结程序、OCCT读取实现、作者或应用导出守卫。独立审计绑定14份原writer/reader终态、14份完整范围复查、实际模块路径与执行时哈希、原生成writer源码及失败记录。Debug使用真正Debug toolkit。
 
 首次C++构建的过时日志方法警告保留，后续只换为已有`what()`及增加失败前模块记录，两配置均无该警告。首次汇总审计只取stock reader的模块清单，遗漏writer加载的三个Debug二进制工具包；只补入原冻结writer清单后通过，不改运行结果或断言。
 

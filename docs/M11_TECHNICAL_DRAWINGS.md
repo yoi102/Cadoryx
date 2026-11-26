@@ -16,7 +16,7 @@
 
 `DocumentSnapshot.DrawingSheets` 中的 `TechnicalDrawingSheet`、`TechnicalDrawingView`、`TechnicalDrawingDimension` 保留稳定 ID。`DrawingSource` 绑定实例路径、Body、生产 Feature、几何修订、资产及世界位姿。尺寸复用 `AssemblyDatumReference` 的资产、指纹、拓扑种类及解析数据。视图折线和尺寸值是已提交缓存；来源发生变化时，会话在同一次编辑中重算并与 Undo/Redo 一起提交。来源丢失或投影失败时保留先前折线并标记过期，尺寸值保留旧值且标记过期；保存/重开仍显示诊断，PDF/打印拒绝过期内容。
 
-原生文档新增独立 MessagePack `drawings` v1 节，`document` v20。v19→v20 显式生成空图纸节；当前 v20 缺节或伪装旧版本不会被默默当作有效文件。未知可选扩展节仍按原有只读保留策略处理。OcctSharp 锁定包 `8.0.1-preview.28.cadoryx.assembly.partner.1` 已有精确 HLR、剖切、2D 折线复制和所需解析基准接口；M11 无需修改上游包。
+原生文档新增独立 MessagePack `drawings` v1 节，`document` v20。v19→v20 显式生成空图纸节；当前 v20 缺节或伪装旧版本不会被默默当作有效文件。未知可选扩展节仍按原有只读保留策略处理。当时锁定的原生包已有精确 HLR、剖切、2D 折线复制和所需解析基准接口；M11 无需修改上游包。
 
 ## 本机验收与边界
 

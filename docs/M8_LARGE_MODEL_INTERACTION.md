@@ -23,7 +23,6 @@ STEP 内核导入仍是独立工作进程，MiniPC3 的约 55 s 导入成本没�
 
 ```powershell
 ./scripts/verify.ps1 -PublishSmoke -WindowSmoke -SketchSmoke -RecoverySmoke
-./tools/OcctCapabilityProbe/Verify.ps1 -OutputDirectory artifacts/m8-capability-check
 & ./scripts/verify-m6-benchmark.ps1 `
   -Executable './artifacts/publish/<发布目录>/Cadoryx.wpf.exe' `
   -InputFiles @('C:/Users/yoiri/Downloads/11WiFi.step','C:/Users/yoiri/Downloads/MiniPC3.step') `
@@ -33,7 +32,7 @@ STEP 内核导入仍是独立工作进程，MiniPC3 的约 55 s 导入成本没�
 ## 本机联合验收（2026-09-27）
 
 - `artifacts/m8-final-verify.log`：锁定还原、Release 0 警告/错误、559/559 测试、独立 CLI、发布版桌面/窗口/草图/生产强制终止恢复四组冒烟通过。新增桌面冒烟在真实窗口中确认首批原生调用前有 `0/1000` 进度、批次之间处理输入，以及中途切回原场景后原生对象清理。五份 WPF 绑定日志均为空；发布及冒烟目录时间戳 `20260927-115658`。
-- `artifacts/m8-capability-final`：锁定 `OcctSharp` 与 `OcctSharp.Native.win-x64` 包独立消费 33/33 场景、62/62 原生 DLL 与 NuGet 载荷一致。包已有不自动刷新的 Display 和所需相机接口，本轮不迁移上游。
+- `artifacts/m8-capability-final`：当时锁定的原生包独立消费 33/33 场景、62/62 原生 DLL 与 NuGet 载荷一致。包已有不自动刷新的 Display 和所需相机接口，本轮不迁移上游。
 - `artifacts/m8-final-benchmark-20/report.json`：小精确零件、1000 次重复装配、`11WiFi.step` 和 `MiniPC3.step` 各完成 20 轮双视口清空/重建/尺寸变化；原文件哈希前后一致、全部清空后原生对象归零、关闭后资产归零。截图、逐轮 JSONL、硬件信息和 `bindings.log` 一同保留。输入优先级回调 P95 只衡量批次之间的队列服务，并非任意时刻的物理鼠标延迟。
 
 | 样本 | 可见实例 | 内核/存储加载 ms | 首次非空提交 ms | 完整提交 ms | 转动提交 P95 ms |

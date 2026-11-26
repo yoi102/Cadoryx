@@ -73,7 +73,7 @@ pwsh -NoProfile -File scripts/verify.ps1 -PublishSmoke -WindowSmoke -SketchSmoke
 ```
 
 - PASS：锁定还原、Release 构建 0 警告/错误；499/499 测试，0 失败/跳过。本批新增 24 项用例，覆盖世界位姿/最小距离、片体无体积、请求限额/取消/陈旧选择、磁盘去重/完整性/并发/历史存储/释放、剖切平面、精确实例过滤/聚焦、CLI 三格式往返检查/输出保护/基准报告。日志 `artifacts/m6-seven-acceptance-v5.log`。
-- PASS：独立固定 NuGet 消费者 29/29；62 个原生 DLL 哈希与 nupkg 一致，实际载入路径来自发布目录。日志 `artifacts/m6-seven-capability-final.log`，证据 `artifacts/m6-seven-capability-final`。面积检查使用包所支持的面/壳输入，因此在应用适配层逐面累加；本批不需修改或迁移 OcctSharp。
+- PASS：独立固定 NuGet 消费者 29/29；62 个原生 DLL 哈希与 nupkg 一致，实际载入路径来自发布目录。日志 `artifacts/m6-seven-capability-final.log`，证据 `artifacts/m6-seven-capability-final`。面积检查使用包所支持的面/壳输入，因此在应用适配层逐面累加；本批不需修改原生包。
 - PASS：独立 CLI 发布目录（受限 PATH），检查 JSON、STEP/IGES/STL 导出、覆盖保护、STEP 重新导入、磁盘/内存两种模式各两轮基准。证据 `artifacts/cli-20260926-205842`。报告样本为 3,694 字节固定 box 文件，仅证明报告与流程，不证明真实大型装配性能。
 - PASS：最终发布目录 `artifacts/publish/20260926-205849`；常规、窗口、草图、恢复四组证据分别位于 `artifacts/smoke-20260926-205849`、`artifacts/window-smoke-20260926-205849`、`artifacts/sketch-editor-smoke-20260926-205849`、`artifacts/recovery-smoke-20260926-205849`，全部 result.txt 为 PASS；五份绑定日志均 0 字节。
 - PASS：新增真实窗口审阅检查见常规证据内 `review-tools-result.txt`：精确测量绑定、双原生相机独立、实例隔离/聚焦、半空间/薄层像素变化、清除剖切、关闭/重开第二视口相机连续性、文档状态不变。已查看 `review-section.png` 和 `review-slab.png`，薄层显示两实体的侧面切片，不冒充封口几何。

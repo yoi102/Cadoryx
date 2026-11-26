@@ -19,7 +19,7 @@ function Invoke-CadCli([string[]]$Arguments,[int]$Expected=0) {
     $cadStart.RedirectStandardError=$true
     $cadStart.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
     $cadStart.Environment['PATH']="$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
-    @($cadStart.Environment.Keys) | Where-Object {$_ -match '^(CSF_|CASROOT|OCCT|OCCTSHARP)'} | ForEach-Object {$cadStart.Environment.Remove($_) | Out-Null}
+    @($cadStart.Environment.Keys) | Where-Object {$_ -match '^(CSF_|CASROOT|OCCT)'} | ForEach-Object {$cadStart.Environment.Remove($_) | Out-Null}
     foreach($cadArgument in $Arguments){$cadStart.ArgumentList.Add($cadArgument)}
     $cadRun=[Diagnostics.Process]::Start($cadStart)
     $cadStdout=$cadRun.StandardOutput.ReadToEndAsync()

@@ -4,7 +4,7 @@
 
 ## 来源与复现
 
-本项目自行构造的解析几何，无第三方模型。维护工具 `tools/ExchangeFixtures` 直接消费 OcctSharp 8.0.1-preview.26，不引用 Cadoryx 项目。OCCT 先生成毫米 BRep/装配和交换语法，再对源文本修改单位声明及面样式。它们是固定的合成源样本，**不能作为独立 CAD 厂商互操作认证**。
+本项目自行构造的解析几何，无第三方模型。维护工具 `tools/ExchangeFixtures` 使用 OCCT.Wrapper，不引用 Cadoryx 项目。OCCT 先生成毫米 BRep/装配和交换语法，再对源文本修改单位声明及面样式。它们是固定的合成源样本，**不能作为独立 CAD 厂商互操作认证**。
 
 ```powershell
 dotnet run --project tools/ExchangeFixtures -c Release -- Cadoryx.Tests/Fixtures/Exchange

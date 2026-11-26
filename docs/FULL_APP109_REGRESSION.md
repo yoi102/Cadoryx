@@ -5,7 +5,7 @@ SDK109.2 的两配置主程序及55项目构建、各946项受影响测试已独
 新入口重核原1771份编译输入、55锁、两配置各55程序集及精确14包，
 将测试运行目录复制到新登记的 G 盘 build，不重复编译未变动的产品源码。
 
-入口为 `tools/FullAppRegression/run.py`。`af-fullapp109-001` 已按 DirectPhysical/Pinned 登记；
+当时的入口脚本已从仓库删除。`af-fullapp109-001` 已按 DirectPhysical/Pinned 登记；
 运行目录在 `G:\proCache\Cadoryx\runs\af-fullapp109-001\build`，
 源码、包引用、发现、日志、TRX和模块观察保留于
 `G:\proCache\Cadoryx\persistent\af-fullapp109-001`，不访问旧 artifacts。

@@ -1,7 +1,9 @@
 # Runs the signing and timestamping of build-installer.ps1 on one file with certificates made for this run: a code-signing certificate in a PFX file and a
 # timestamp authority that answers on localhost. Nothing is added to any certificate store and no service outside this machine is asked. Needs openssl and
 # the Windows SDK. The signature is not trusted by Windows (nobody issued the certificates); what is checked is who signed and that a timestamp is there.
-param([Parameter(Mandatory=$true)][string]$File,[Parameter(Mandatory=$true)][string]$Output)
+# -TimestampUrl asks that public RFC 3161 service instead of the local one: only the hash of the signature leaves this machine. Its timestamp certificate
+# must then chain to a root Windows trusts.
+param([Parameter(Mandatory=$true)][string]$File,[Parameter(Mandatory=$true)][string]$Output,[string]$TimestampUrl)
 $ErrorActionPreference='Stop'
 $openssl=(Get-Command openssl -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 if(!$openssl){foreach($p in 'C:\Program Files\Git\usr\bin\openssl.exe','C:\Program Files\Git\mingw64\bin\openssl.exe','C:\Program Files\Git\ucrt64\bin\openssl.exe'){if(Test-Path -LiteralPath $p){$openssl=$p;break}}}
@@ -50,6 +52,7 @@ try{
     foreach($kind in 'code','stamp'){OpenSsl @('req','-x509','-newkey','rsa:2048','-nodes','-days','2','-config','openssl.cnf','-extensions',$kind,'-keyout',"$kind.key",'-out',"$kind.pem")}
     OpenSsl @('pkcs12','-export','-inkey','code.key','-in','code.pem','-out','code.pfx','-passout',"pass:$password")
     Set-Content -LiteralPath (Join-Path $work 'serial') -Value '01' -Encoding ascii
+    if($TimestampUrl){$stampUrl=$TimestampUrl}else{
     $probe=New-Object Net.Sockets.TcpListener([Net.IPAddress]::Loopback,0);$probe.Start();$port=$probe.LocalEndpoint.Port;$probe.Stop()
     $server=Start-Job -ArgumentList $work,$openssl,$port -ScriptBlock {
         param($work,$openssl,$port)
@@ -64,20 +67,27 @@ try{
             $context.Response.OutputStream.Write($bytes,0,$bytes.Length);$context.Response.Close()
         }
     }
+    $stampUrl="http://localhost:$port/"}
     try{
-        Start-Sleep -Seconds 2
+        if(!$TimestampUrl){Start-Sleep -Seconds 2}
         . (Join-Path $PSScriptRoot 'signing.ps1')
         $env:CADORYX_PFX_PASSWORD=$password
-        $signer=Get-CadoryxSigner -Pfx (Join-Path $work 'code.pfx') -TimestampUrl "http://localhost:$port/"
+        $signer=Get-CadoryxSigner -Pfx (Join-Path $work 'code.pfx') -TimestampUrl $stampUrl
         Set-CadoryxSignature $signer $target
     }
-    finally{Remove-Item Env:CADORYX_PFX_PASSWORD -ErrorAction SilentlyContinue;Stop-Job $server;Remove-Job $server -Force}
+    finally{Remove-Item Env:CADORYX_PFX_PASSWORD -ErrorAction SilentlyContinue;if(!$TimestampUrl){Stop-Job $server;Remove-Job $server -Force}}
     $signature=Get-AuthenticodeSignature -LiteralPath $target
     # A changed byte has to be noticed.
     $broken=Join-Path $work ('changed-'+[IO.Path]::GetFileName($File));$bytes=[IO.File]::ReadAllBytes($target);$bytes[2048]=$bytes[2048] -bxor 1;[IO.File]::WriteAllBytes($broken,$bytes)
     $changed=(Get-AuthenticodeSignature -LiteralPath $broken).Status
     if($changed -ne 'HashMismatch'){throw "A changed file is not reported: $changed"}
-    Set-Content -LiteralPath (Join-Path $work 'result.txt') -Value ("PASS: signed by "+$signature.SignerCertificate.Thumbprint+", timestamped by "+$signature.TimeStamperCertificate.Thumbprint+", status "+$signature.Status+", changed file "+$changed)
+    $stampTrust='local, not trusted'
+    if($TimestampUrl){
+        $chain=New-Object Security.Cryptography.X509Certificates.X509Chain
+        if(!$chain.Build($signature.TimeStamperCertificate)){throw ('The public timestamp certificate does not chain to a trusted root: '+(($chain.ChainStatus|ForEach-Object{$_.StatusInformation.Trim()}) -join '; '))}
+        $stampTrust='public, trusted chain to '+$chain.ChainElements[$chain.ChainElements.Count-1].Certificate.Subject+', issued by '+$signature.TimeStamperCertificate.Issuer
+    }
+    Set-Content -LiteralPath (Join-Path $work 'result.txt') -Value ("PASS: signed by "+$signature.SignerCertificate.Thumbprint+", timestamped by "+$signature.TimeStamperCertificate.Thumbprint+" ("+$stampTrust+"), status "+$signature.Status+", changed file "+$changed)
     Get-Content -LiteralPath (Join-Path $work 'result.txt')
 }
 finally{Pop-Location;foreach($secret in 'code.key','stamp.key','code.pfx'){Remove-Item -LiteralPath (Join-Path $work $secret) -ErrorAction SilentlyContinue}}

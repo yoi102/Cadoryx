@@ -60,7 +60,8 @@ public sealed class TopologyHistoryTests
         }
         Assert.Equal(0,assets.Count);
     }
-    [Fact] public async Task FrozenH1HistoryRetainsItsOriginalAdapterAndResolves()
+    /// <summary>The frozen file was written by a retired adapter. Its history is no longer trusted: tracing refuses until the feature is recomputed.</summary>
+    [Fact] public async Task FrozenH1HistoryFromARetiredAdapterIsRefusedUntilRecomputed()
     {
         string path=Path.Combine(AppContext.BaseDirectory,"Fixtures","Storage","m4t1h1-history.cadoryx");
         Assert.Equal("b007b5576dac2622911eeac9e224278795be605494bccc6d7014842048f4dad7",Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path))));
@@ -68,14 +69,16 @@ public sealed class TopologyHistoryTests
         using(var loaded=await storage.LoadAsync(path,assets))
         {
             var local=loaded.Snapshot.Features.Values.Single(f=>f.TopologyHistory is not null);
-            Assert.Equal(OcctGeometryKernel.LegacyHistoryAdapterVersion,local.TopologyHistory!.AdapterVersion);
+            Assert.NotEqual(OcctGeometryKernel.HistoryAdapterVersion,local.TopologyHistory!.AdapterVersion);
             var reference=TopologyReference.Box(loaded.Snapshot,local.Inputs[0],BoxBoundary.YMin);
-            var old=await kernel.TraceAsync(loaded.Snapshot,reference,local.Id,assets);Assert.Equal(HistoryResolutionStatus.Resolved,old.Status);
+            var old=await kernel.TraceAsync(loaded.Snapshot,reference,local.Id,assets);
+            Assert.Equal(HistoryResolutionStatus.Unsupported,old.Status);Assert.Equal("HISTORY.UNVERIFIED_ADAPTER",old.Diagnostic);
             string saved=files.PathFor("h1.cadoryx");await storage.SaveAsync(loaded.Snapshot,assets,saved);
             using var reopened=await storage.LoadAsync(saved,assets);Assert.Equal(old,await kernel.TraceAsync(reopened.Snapshot,reference,local.Id,assets));
             await using var session=new CadDocumentSession(loaded.Snapshot,assets,kernel,new InlineSessionDispatcher());
             await session.ExecuteAsync(new RecomputeCommand(local.Id,local.Recipe));
             Assert.Equal(OcctGeometryKernel.HistoryAdapterVersion,session.Snapshot.Features[local.Id].TopologyHistory!.AdapterVersion);
+            Assert.Equal(HistoryResolutionStatus.Resolved,(await kernel.TraceAsync(session.Snapshot,reference,local.Id,assets)).Status);
             await session.UndoAsync();Assert.Same(loaded.Snapshot,session.Snapshot);
         }
         Assert.Equal(0,assets.Count);

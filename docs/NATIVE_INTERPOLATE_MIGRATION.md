@@ -15,7 +15,7 @@ StdFail_NotDone/OcctFailure。应用不增加补偿性组合封装。
 - qualification `5443F5D6`；独立接收 `617F3DD5` 重核原始日志、TRX、
   源码、110 主程序集、两套 13/62 DLL、锁文件和资源归还。新范围开始前要求 fresh0。
 - 持久证据：`G:\proCache\Cadoryx\persistent\native-interpolate106-001`；
-  入口 `tools/NativeInterpolateMigration/receive_app.py` 可复核，不启动原生测试。
+  当时的复核入口已从仓库删除。
 - retention Complete/Passed 已实际运行；清理 Plan 被手动锁阻止在扫描前。
   Verify/Apply NOT RUN，删除 0，旧 artifacts 未访问。
 

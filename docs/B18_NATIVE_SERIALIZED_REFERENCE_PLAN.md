@@ -14,9 +14,9 @@
 2026-10-08 当前应用已接SDK25，993来源/5802清单，新增46两配置通过，相关657正在运行无终态；实际资产保存/表租约/旧格式/工作器与尚未关闭的原生身份组合见[应用接入记录](B18_APP_SERIALIZED_REFERENCES.md)。当前993全量/窗口/性能门禁尚未运行；以下保留各冻结批次当时状态。
 
 
-2026-10-08 保存桥独立SDK25已完成[实际两配置完整1257、生成器207、14私有包和严格锁包公开42历史+28保存场景验收](../../OcctSharp/OcctSharp/artifacts/cadoryx-b18/source-sr-1/serialized-references-sdk25-verification-1.json)，接口/限制及已保留FAIL见[SDK25验收文档](B18_SERIALIZED_REFERENCE_SDK25_DRAFT.md)。该阶段只证明实际在进程Capture的原生成员/写引用与当前同图解码成员；文件Open的原来源仍未知，完整出现路径/历史材料/第三复制/跨作者未证明。应用仍990/SDK22，尚未接新保存桥。下一批进入应用真实资产保存/一次同图解码及独立证明分区，保留旧文件无证据语义，再验证当前结果显式选择/保存重开与逐阶段历史组合。以下探针和原计划保留当时状态。
+2026-10-08 保存桥独立SDK25已完成实际两配置完整1257、生成器207、14私有包和严格锁包公开42历史+28保存场景验收。该阶段只证明实际在进程Capture的原生成员/写引用与当前同图解码成员；文件Open的原来源仍未知，完整出现路径/历史材料/第三复制/跨作者未证明。应用仍990/SDK22，尚未接新保存桥。下一批进入应用真实资产保存/一次同图解码及独立证明分区，保留旧文件无证据语义，再验证当前结果显式选择/保存重开与逐阶段历史组合。以下探针和原计划保留当时状态。
 
-2026-10-08：SDK24 实际来源/最终目标成员阶段[已通过独立验收](B18_GUIDED_HISTORY_DOMAINS.md)。原生机制探针现已在真实 Release/Debug 通过[独立审计](../../OcctSharp/OcctSharp/artifacts/cadoryx-b18/source-gh-1/OcctSharp/artifacts/serialized-ref-probe-1/probe-verification-3.json)：七种图、每配置278个成员及278个反向引用，原形状/副本/编码器释放后同图解码、原生成员查询、普通BRep读取兼容及独立解码身份拒绝成立。每配置实际加载16个相同配置OCCT模块，与SDK24已验目录绑定，不计作62库完整SDK消费者。SDK保存桥接口、字节/令牌错误守卫及应用集成仍未实现；应用仍990/SDK22。
+2026-10-08：SDK24 实际来源/最终目标成员阶段[已通过独立验收](B18_GUIDED_HISTORY_DOMAINS.md)。原生机制探针现已在真实 Release/Debug 通过独立审计：七种图、每配置278个成员及278个反向引用，原形状/副本/编码器释放后同图解码、原生成员查询、普通BRep读取兼容及独立解码身份拒绝成立。每配置实际加载16个相同配置OCCT模块，与SDK24已验目录绑定，不计作62库完整SDK消费者。SDK保存桥接口、字节/令牌错误守卫及应用集成仍未实现；应用仍990/SDK22。
 
 ## 必须证明的关系
 
@@ -26,7 +26,7 @@ OCCT 8.0.1 的 `BRepTools_ShapeSet` 保存形状、几何和位置表；`TopTool
 
 ## 本次原生机制验证
 
-[探针来源](../../OcctSharp/OcctSharp/artifacts/cadoryx-b18/source-gh-1/OcctSharp/artifacts/serialized-ref-probe-1/main.cpp)与 SDK24 来源分开，直接连接相同 OCCT SDK，不改变 SDK24 或应用依赖。必须串行执行真实 Release/Debug，并捕获实际加载模块绑定到对应已验原生目录；直接 OCCT 探针的加载子集不冒充 SDK 完整 62 库证据。
+探针来源与 SDK24 来源分开，直接连接相同 OCCT SDK，不改变 SDK24 或应用依赖。必须串行执行真实 Release/Debug，并捕获实际加载模块绑定到对应已验原生目录；直接 OCCT 探针的加载子集不冒充 SDK 完整 62 库证据。
 
 已运行七种原生图：普通 Box、反向根、倾斜/平移根、共享 TShape/反向出现及嵌套位置 Compound、Bézier wire、实体 pipe 和兼容 loft。
 
@@ -40,7 +40,7 @@ OCCT 8.0.1 的 `BRepTools_ShapeSet` 保存形状、几何和位置表；`TopTool
 
 ## 后续 SDK 与应用要求
 
-已从已验SDK24建立[SDK25独立来源容器](../../OcctSharp/OcctSharp/artifacts/cadoryx-b18/source-sr-1/preparation.json)，原1016来源逐字节复制、SDK24保持；当前已形成[1020来源/47待运行场景的接口草稿](../../OcctSharp/OcctSharp/artifacts/cadoryx-b18/source-sr-1/serialized-reference-draft-freeze-1.json)，候选ABI1.84/桥0.92.0/包25，尚未编译、生成新forwarders或运行SDK/消费者，未接入应用。实现和边界见[SDK25草稿接口](B18_SERIALIZED_REFERENCE_SDK25_DRAFT.md)。先收取当前应用Debug5756终态，原生编译/测试继续串行；草稿和预计1257清单不计通过。
+已从已验SDK24建立SDK25独立来源容器，原1016来源逐字节复制、SDK24保持；当前已形成1020来源/47待运行场景的接口草稿，候选ABI1.84/桥0.92.0/包25，尚未编译、生成新forwarders或运行SDK/消费者，未接入应用。先收取当前应用Debug5756终态，原生编译/测试继续串行；草稿和预计1257清单不计通过。
 
 下一批按下列依赖落实，预计范围属于准备计划，不增加已通过测试数量：
 

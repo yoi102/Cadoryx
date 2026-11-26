@@ -38,7 +38,7 @@ SDK26 完整表限制512行、depth64、每份64 MiB。原草图256/512/80/depth
 4. 接入实际独立工作器与当前解码显式选择消费者，验证工作器结果与直接原生结果一致、失败后所有租约归零。
 5. 原5802逐名保留，新增场景分列；相关与完整Release/Debug、当前候选窗口/性能/材质/故障/原模型供应商流程按原条件验收。完整历史、材料、第三复制和跨作者组合随后继续，不把本接入阶段当作B18或A–F全部完成。
 
-证据：[SDK26独立验收](../../OcctSharp/OcctSharp/artifacts/cadoryx-b18/source-occurrence-1/occurrences-sdk26-verification-1.json)、[SDK26接口边界](B18_OCCURRENCE_REFERENCE_SDK26_DRAFT.md)、[SDK25应用契约](B18_APP_SERIALIZED_REFERENCES.md)、[当前993窗口验收](A5_CURRENT993_ACCEPTANCE.md)。
+证据：[SDK25应用契约](B18_APP_SERIALIZED_REFERENCES.md)、[当前993窗口验收](A5_CURRENT993_ACCEPTANCE.md)。
 
 当前证据：[997构建/锁包/清单](../artifacts/b18-app-sdk26-build-2-verification.json)、[Release58](../artifacts/b18-app-sdk26-release-focused58-1-verification.json)、[Debug58](../artifacts/b18-app-sdk26-debug-focused58-1-verification.json)、[Release728](../artifacts/b18-app-sdk26-release-related728-1-verification.json)、[Debug728](../artifacts/b18-app-sdk26-debug-related728-1-verification.json)。
 

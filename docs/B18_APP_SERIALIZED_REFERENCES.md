@@ -1,6 +1,6 @@
 # B18：应用同图引用资产与保存重开
 
-2026-10-08，应用已从 SDK22 接到独立验收的 SDK25。当前为 **993 来源、5802 个发现用例**；原 5756 及原测试源码保留，新 46 项。Release/Debug 构建均零警告、零错误，21 份锁文件、包内 13 托管库与 62 原生库核对见[构建与清单审计](../artifacts/b18-app-sdk25-build-2-verification.json)。应用 Debug 使用包内 Release 原生库；SDK 真实 Debug1257 的证据仍在[独立 SDK25 验收](B18_SERIALIZED_REFERENCE_SDK25_DRAFT.md)。
+2026-10-08，应用已从 SDK22 接到独立验收的 SDK25。当前为 **993 来源、5802 个发现用例**；原 5756 及原测试源码保留，新 46 项。Release/Debug 构建均零警告、零错误，21 份锁文件、包内 13 托管库与 62 原生库核对见[构建与清单审计](../artifacts/b18-app-sdk25-build-2-verification.json)。应用 Debug 使用包内 Release 原生库；SDK 真实 Debug1257 的证据仍在独立 SDK25 验收。
 
 首保存候选新增专项：[Release46](../artifacts/b18-app-sdk25-release-new46-2-verification.json)、[Debug46](../artifacts/b18-app-sdk25-debug-new46-1-verification.json)均通过，零失败、零跳过，实际加载 62 库与已验 SDK25 包逐哈希绑定。首相关657为656通过/1失败：旧预览明确要求1资产，新保存表导致2资产。原断言保持；已拆分文档保留与临时预览路径，修后[当前Release670](../artifacts/b18-app-sdk25-release-related670-2-verification.json)和[当前Debug670](../artifacts/b18-app-sdk25-debug-related670-1-verification.json)全部通过，零失败/跳过；[应用接入阶段审计](../artifacts/b18-app-sdk25-app-integration-1-verification.json)已完成。当前[Release完整5802/5802](../artifacts/b18-app-sdk25-release-full5802-1-verification.json)已经独立审计通过，零失败/跳过，50.2656分钟；[完整Debug5802](../artifacts/b18-app-sdk25-debug-full5802-1-verification.json)也已独立通过，零失败/跳过。当前[性能](../artifacts/a5-current993-performance-verification-1.json)、[材质组件21/76](../artifacts/a5-current993-material-verification-1.json)及[晚期导入DLL两故障](../artifacts/a5-current993-late-import-fault-verification-2.json)通过；通用前两轮FAIL、第三夹具待空闲，圆盘专项及生产引用窗口仍待验。990/SDK22 的旧完整回归与圆盘像素验收不能代替当前版本。
 
@@ -41,7 +41,7 @@ geometry v1 升级为 v2 时保持 BRep/ID/修订和缺引用表的状态；旧�
 | 1 | 相关670及完整5802两配置已通过；当前性能/材质组件/晚期导入DLL两故障已验。通用/圆盘和生产引用窗口待验，应用材质创作/完整进程内渲染/GPU故障仍分列。 |
 | 2 | 把当前解码成员与局部特征、工程图显式选择的证明契约组合；独立 Repair 复制仍要有真实原生对应，不能用相等索引或指纹替代。 |
 | 3 | 接入已验 SDK23/24 实际复制参数域、来源/最终目标成员报告，逐阶段组合准备、兼容、MakeSolid、材料和第三复制。 |
-| 4 | 独立[出现路径机制](B18_OCCURRENCE_REFERENCE_MECHANISM.md)两配置各955路径及[SDK26完整当前解码路径](B18_OCCURRENCE_REFERENCE_SDK26_DRAFT.md)已验；应用仍993/SDK25。按[独立分区接入决定](B18_APP_OCCURRENCE_INTEGRATION_PLAN.md)继续保存/租约/工作器和显式消费者，不把独立Capture的两个BRep按哈希强行绑定。保存前来源持续性以及跨作者 C1 对应仍需要独立证据；缺失、共享、多路径、split/merge 保守拒绝并要求重选。 |
+| 4 | 独立[出现路径机制](B18_OCCURRENCE_REFERENCE_MECHANISM.md)两配置各955路径及SDK26完整当前解码路径已验；应用仍993/SDK25。按[独立分区接入决定](B18_APP_OCCURRENCE_INTEGRATION_PLAN.md)继续保存/租约/工作器和显式消费者，不把独立Capture的两个BRep按哈希强行绑定。保存前来源持续性以及跨作者 C1 对应仍需要独立证据；缺失、共享、多路径、split/merge 保守拒绝并要求重选。 |
 | 5 | 原供应商 `prism-ml/bonsai-27b` 工程图第三轮 FAIL 和其余 A–F 门禁继续，不改原模型/提示/16轮预算。 |
 
 完整恶意 OCCT 解析的进程资源隔离未证明。正式里程碑保持 **A4/B17/C5/D5/E4/F5g**；A–F ACTIVE，G USER_DEFERRED。

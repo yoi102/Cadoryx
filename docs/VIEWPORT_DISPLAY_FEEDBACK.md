@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-X射线后续004实际验证已完成：[新证据](../capability-evidence/diagnostics/af-final87/direct-xray94-readability-verification.json)包含两配置54项目零警告/错误、各531专项及原526保留，1714源中只有外观文件改变。窗口002对保存的四产品PCB实际观察更清楚的板体/孔边和选择高亮，聚焦视口后Escape清除选择、切回着色恢复原色。4张完整JPEG已解码查看；未进行与ODA视觉比对，也不代替用户最终质量认可。55根装配输入的54空产品仍未修复；SDK已取得单独七进程stock-only诊断资源，根不并行构建或运行原生作业。
+X射线后续004实际验证已完成：新证据包含两配置54项目零警告/错误、各531专项及原526保留，1714源中只有外观文件改变。窗口002对保存的四产品PCB实际观察更清楚的板体/孔边和选择高亮，聚焦视口后Escape清除选择、切回着色恢复原色。4张完整JPEG已解码查看；未进行与ODA视觉比对，也不代替用户最终质量认可。55根装配输入的54空产品仍未修复；SDK已取得单独七进程stock-only诊断资源，根不并行构建或运行原生作业。
 
 用户后续反馈：当前X射线透明度过高、难以辨认，此视觉质量未验收；另一个输入 `C:\Users\yoiri\Downloads\ArduinoUnoRev3PCB (2).step`（6,336,037字节，SHA256 `F6D751B50DF58CE316AE4C7624678F17AA89621D42CFB495373ADBEB5A6330C5`）截图显示55实例但仅板体可见，正在独立诊断。它与下文四产品原文件不同，原文件通过不覆盖该装配输入；不得据此宣布STEP零部件问题全部修复。
 
@@ -10,7 +10,7 @@ X射线后续004实际验证已完成：[新证据](../capability-evidence/diagn
 
 X射线源码已将默认不透明度由`.22`提高到`.6`，选中由`.45`到`.82`，底色由`(.45,.65,.8)`加深为`(.32,.5,.66)`；双面透明和源样式恢复路径保持。新004两配置构建中，实际画面须重新检查，旧531通过不能代替这个新源码的验收。
 
-2026-10-17：开发SDK94已接入，原始PCB在当前003实际窗口显示正常，并完成保存/关闭/重开。Release/Debug各531专项通过；完整回归及完整SDK交付未完成。下述窗口结论只覆盖本次原文件、当前视角与操作，不能代替完整材质/透明排序矩阵或宣称与ODA一致。[证据](../capability-evidence/diagnostics/af-final87/direct-pcb94-app-checkpoint-verification.json)。
+2026-10-17：开发SDK94已接入，原始PCB在当前003实际窗口显示正常，并完成保存/关闭/重开。Release/Debug各531专项通过；完整回归及完整SDK交付未完成。下述窗口结论只覆盖本次原文件、当前视角与操作，不能代替完整材质/透明排序矩阵或宣称与ODA一致。证据。
 
 本轮新增反馈优先级：PCB STEP 正常打开后视口空白及重复错误，其次是 X-Ray 显示模式与打开文件筛选重复。A–F 仍未全部完成；正常显示故障不属于用户暂缓的原 24 项严格 STEP 测试。
 
@@ -41,7 +41,7 @@ X射线源码已将默认不透明度由`.22`提高到`.6`，选中由`.45`到`.
 
 ## 原文件的实际原生诊断
 
-[独立接收结果](../capability-evidence/diagnostics/af-final87/direct-pcb-mesh-diagnostic-reception-verification.json)：诊断程序自然退出0，实际通过原生62模块的路径/哈希核对，未观察到Windhawk模块。真实Preview.91公开读取入口完成ReadStep及BinXCAF保存/关闭/重开；private mesh helper为当前维护源码，未证明它与历史91源码逐字节一致，也没有执行公共viewer Compute/窗口画面验收。
+独立接收结果：诊断程序自然退出0，实际通过原生62模块的路径/哈希核对，未观察到Windhawk模块。真实Preview.91公开读取入口完成ReadStep及BinXCAF保存/关闭/重开；private mesh helper为当前维护源码，未证明它与历史91源码逐字节一致，也没有执行公共viewer Compute/窗口画面验收。
 
 实际OCCT读取产生966个面（与静态STEP计数963区分）：Board360、TopElectric195、BottomElectric121、TopSilk290。四个独立网格路径均得到961个有网格面/93,049个三角形；TopElectric缺1、BottomElectric缺1、TopSilk缺3。串行/并行结果相同，普通factory均IsDone=true，后三者status=4（IMeshData_Failure）。5个缺失面均为无边的平面，UV范围为两向±2e100，报告面积8e100；其BRepCheck有效不代表存在有限显示区域。没有证据把故障归因于并行竞争。维护helper在三个薄面产品上抛出截图同文错误，原厂Tessellate阶段不抛此错误，但仍没有这5个网格。
 
@@ -51,27 +51,27 @@ X射线源码已将默认不透明度由`.22`提高到`.6`，选中由`.45`到`.
 
 ### 原生修复的实际结果
 
-2026-10-17 接续：[execution5 独立接收](../capability-evidence/diagnostics/af-final87/sdk-pcb-execution5-verification.json)已核对新原生 bridge `21952F7C`。原 27 项托管专项全部通过（保留上一轮失败及原名称/次数）；原生复制 14、单位 8、网格策略 9、公开范围 6 和原 PCB 四产品均通过各自执行与实际模块检查。Generator Release/Debug 各 516/516；所有物理托管模块、facade 和 solution 的 Release 编译退出 0。新精度分支保留 checked96 校验，仅精确均匀对角矩阵使用 OCCT SetScale/SetTranslationPart，四项 stock 对照通过。
+2026-10-17 接续：execution5 独立接收已核对新原生 bridge `21952F7C`。原 27 项托管专项全部通过（保留上一轮失败及原名称/次数）；原生复制 14、单位 8、网格策略 9、公开范围 6 和原 PCB 四产品均通过各自执行与实际模块检查。Generator Release/Debug 各 516/516；所有物理托管模块、facade 和 solution 的 Release 编译退出 0。新精度分支保留 checked96 校验，仅精确均匀对角矩阵使用 OCCT SetScale/SetTranslationPart，四项 stock 对照通过。
 
 此结果是相关 Main 无窗口资格，完整 Runtime/Debug/Cold、独立包消费者与原 PCB 应用窗口仍未完成。已从原始归档与受审生成器修复重建新的两份 3747 文件来源，预留开发身份 `8.0.1-preview.94.cadoryx.pcb.1` / ABI 1.126 / bridge 0.141.0，Release 原生/全部托管模块/facade/solution 构建已通过，Generator 双配置各516/516，原27托管及原生复制14/范围6/原PCB功能执行正常；14个新包已生成且字节和闭合依赖已核对，公开API对91为+398/-0、原生导出+20/-0。但新进程均观察到 Windhawk DLL：dotnet 和独立 apphost 两个消费者被严格环境条件拒绝。此前功能退出0不等于当前干净环境资格通过；失败与注入路径均保留。已询问用户能否临时停止并在验收后恢复Windhawk；未执行服务改动，未接收新包为可切换依赖，应用仍 Preview.91。接收工具新增显式开发包入口，必须核对受固定摘要保护的接收回执、14 包/托管13/原生62、运行时及锁文件；7 项新边界测试、原 12 项包检查工具测试通过。C# 消费者状态标签的兼容调整尚待新应用构建。旧 artifacts 未访问，Plan 在手动锁处拒绝，未删除。
 
-[原PCB公开读取与当前helper](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-runtime-verification.json)已在旧91、新生成bridge两独立进程中通过。4个产品966面保持，961个有限面生成93049个三角形；5个缺网格面逐一证明是exact Geom_Plane、无wire/edge/vertex、原始及face UV两向±2e100。helper无异常，所需有限部分cache fresh、第二次不重网格；原BRep、Free标志、样式、位置和物理bounds保持。新公开API返回有限显示范围，原三薄层±1e100物理bounds不改写。
+原PCB公开读取与当前helper已在旧91、新生成bridge两独立进程中通过。4个产品966面保持，961个有限面生成93049个三角形；5个缺网格面逐一证明是exact Geom_Plane、无wire/edge/vertex、原始及face UV两向±2e100。helper无异常，所需有限部分cache fresh、第二次不重网格；原BRep、Free标志、样式、位置和物理bounds保持。新公开API返回有限显示范围，原三薄层±1e100物理bounds不改写。
 
 [9项策略](../capability-evidence/diagnostics/af-final87/sdk-pcb-native-policy9-verification.json)和[公开C ABI 6类用例](../capability-evidence/diagnostics/af-final87/sdk-presentation-bounds-native6-verification.json)均实际通过，后者独立PID29436有自身before/after真实62模块采样。原生Release库实际链接成功，41570 exports，保留两条上游弃用警告；不是零warning的原生构建。完整managed/Debug/Cold、包和公开viewer/window仍未完成。
 
 托管编译首次发现原copy模板缺`#nullable enable`并保留失败；维护模板修复的22项工具/source检查通过，新来源重新生成/编译，不能把这些源码检查记成托管已通过。SDK持续scope004允许在原unit/copy+PCB范围内连续处理必要生成器修复，每次新来源先固定manifest、保留旧失败；原完整门禁和测试断言保持。应用仍91，原PCB实际窗口未重验。
 
-[修正后的完整Generator双配置](../capability-evidence/diagnostics/af-final87/sdk-pcb-generator-both516-verification.json)已实际通过：各516/516、零失败/跳过、零编译警告/错误。根独立核对原516名称/次数、全部TRX定义/执行/入口和实际测试DLL，以及两份冻结的469项Generator与测试源码。该阶段已完成，不代表正常生成、原生9/6、PCB画面或完整SDK资格通过；SDK继续执行这些门禁。
+修正后的完整Generator双配置已实际通过：各516/516、零失败/跳过、零编译警告/错误。根独立核对原516名称/次数、全部TRX定义/执行/入口和实际测试DLL，以及两份冻结的469项Generator与测试源码。该阶段已完成，不代表正常生成、原生9/6、PCB画面或完整SDK资格通过；SDK继续执行这些门禁。
 
 [首轮实际Generator失败](../capability-evidence/diagnostics/af-final87/sdk-pcb-generator-first-failure-verification.json)已独立验证：Release编译零警告/错误，516项中514通过、2失败，原先模板哈希未同步被严格保护拒绝；Debug/AST/native尚未运行。失败来源和TRX保留。[维护契约最小修复](../capability-evidence/diagnostics/af-final87/sdk-pcb-template-admission-source-verification.json)只更新owned mesh那一行的模板摘要，历史来源摘要与原516项测试源码保持；13项freezer加6项源码/facade检查通过。新scope003使用新pf2来源，重新执行完整516两配置后再推进，不修改原失败来源。
 
-[新版修复源码独立接收](../capability-evidence/diagnostics/af-final87/sdk-pcb-free-flag-source-reception-verification.json)核对3736份归档，按原完整unit/copy基线重建3746份候选来源，原419份清单内生成文件、profile和reader保持。15项源码工具测试通过。网格检查已改用located/oriented形状值列表，避免`TopoDS_Builder::Add`修改共享`Free`标志；原7项原生策略保留，新增共享状态/位置和自由边缓存2项反例。这里记录的是源码接收，9项原生策略、6类bounds C ABI、3项managed bounds及原完整unit/copy交付仍须实际执行。新scope002已明确交给SDK独占重作业；不启动可见窗口/输入，准备好后先提示用户。生产未切包。
+新版修复源码独立接收核对3736份归档，按原完整unit/copy基线重建3746份候选来源，原419份清单内生成文件、profile和reader保持。15项源码工具测试通过。网格检查已改用located/oriented形状值列表，避免`TopoDS_Builder::Add`修改共享`Free`标志；原7项原生策略保留，新增共享状态/位置和自由边缓存2项反例。这里记录的是源码接收，9项原生策略、6类bounds C ABI、3项managed bounds及原完整unit/copy交付仍须实际执行。新scope002已明确交给SDK独占重作业；不启动可见窗口/输入，准备好后先提示用户。生产未切包。
 
 当前[004检查点](../capability-evidence/diagnostics/af-final87/direct-viewport004-checkpoint-verification.json)的1708源码和14个精确local91包已独立核对；全部54项目Release/Debug编译零警告/错误，各7506项发现保留原7496，各526项专项通过、零失败/跳过，保留原437。004新增的X-Ray命令测试及7项有限范围/相机/存储测试已执行；不是全量、模型、窗口或PCB显示验收。001/002/003均以源码检查范围完成后被后续来源替代，没有借用004结果声称它们执行了构建。
 
 后续按以下顺序记录实际结果：
 
-1. PCB 原生诊断得到每个真实产品的面数、缺网格面、三角形数、`IsDone`、`GetStatusFlags` 与精确抽样参数；必要时另跑逐面诊断，保留第一次失败。修复走 OcctSharp 维护的生成器模板与正常资格流程。
+1. PCB 原生诊断得到每个真实产品的面数、缺网格面、三角形数、`IsDone`、`GetStatusFlags` 与精确抽样参数；必要时另跑逐面诊断，保留第一次失败。修复走原生绑定的生成器模板与正常资格流程。
 2. 新应用候选编译与命令测试；运行 X-Ray → Wireframe → X-Ray → Shaded，确认文档快照/历史未改变、事件和显示状态一致、非法模式拒绝。
 3. 实际窗口用原 PCB 文件打开；核对四产品可见性、正常着色/线框、内部结构、首帧显示以及无重复失败弹窗。若有真实局部网格损失，必须明确显示损失，不能算完整模型通过。
 4. X-Ray 检查已有材质、前后面、贴图与透明度恢复；覆盖来源面颜色/隐藏面、选择/取消选择、新场景、渐进加载、分屏与图形恢复。需要查看真实渲染结果，命令测试不能代替。

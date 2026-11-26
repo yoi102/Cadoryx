@@ -2,7 +2,7 @@ using OCCT;
 
 namespace Cadoryx.NativeOcct.BoundaryProjection;
 
-// Managed port of the retired OcctSharp DirectionalBoundaryProjections (D8 native fragments
+// Managed DirectionalBoundaryProjections (derived from the D8 native fragments
 // d8_complete_boundary / d8_context / d8_original_local_values / d8_exact_line_projection).
 // All geometry is read through OCCT.CSharp.Wrapper; every original guard of the native
 // implementation that inspects the original graph is kept. The native SDK additionally

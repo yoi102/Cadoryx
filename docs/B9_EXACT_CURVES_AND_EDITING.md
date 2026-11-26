@@ -26,7 +26,7 @@
 
 | 边界 | 结果及位置 |
 |---|---|
-| 上游真实 Release / Debug | 分别 671/671 PASS；每套 62 DLL 与测试目录逐个哈希匹配，bridge hashes 不同；隔离目录 `OcctSharp/artifacts/cadoryx-b9/isolated-source-1` |
+| 上游真实 Release / Debug | 分别 671/671 PASS；每套 62 DLL 与测试目录逐个哈希匹配，bridge hashes 不同 |
 | 独立锁定 NuGet 消费者 | `.2` 48/48 PASS，62 DLL、加载路径及 package identity：`artifacts/occt-capability-b9-2/package-audit.json` |
 | 首批作者专项 | 57/57 PASS：`artifacts/b9-authoring-3.log` |
 | 编辑/来源联合 | 67/67 PASS：`artifacts/b9-integration-2.log`；递归存储、控制数、重复结点及旧关联规则修正后 22/22 PASS：`artifacts/b9-integration-3.log` |

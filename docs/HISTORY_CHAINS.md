@@ -2,7 +2,7 @@
 
 本阶段把 `ITopologyHistoryResolver.TraceAsync` 扩展到 Box 语义面／边经局部与布尔特征组成的唯一后继链。典型路径为 Box → 圆角 → Cut → Fuse，也支持在不同段切换到不同输入参数。返回值只用于诊断，没有新增自动重绑定、跨特征持久引用或用生成面继续建模的入口。
 
-继续使用本地 NuGet `8.0.1-preview.28.cadoryx.h2b2.2`，本阶段没有修改 OcctSharp 或增加原生 ABI。存储写出版本 0.4.5、八节 MessagePack 和 history v2 保持不变；诊断路径每次从当前不可变文档重新计算，不保存临时索引或原生句柄。
+本阶段没有修改原生绑定或增加原生 ABI。存储写出版本 0.4.5、八节 MessagePack 和 history v2 保持不变；诊断路径每次从当前不可变文档重新计算，不保存临时索引或原生句柄。
 
 ## 路径规划
 
@@ -76,7 +76,7 @@
 
 发布桥 SHA256 与 H2-B2 的最终 .2 Release 证据相同：`F719823BBB12CB19650656993217744C59FEEF54903E57951877D28605DB8F00`，本次核对记录为 `artifacts/h2b3-publish-audit.json`。十份固定存储文件、依赖锁及 IO 文件均无改动；138 个 README/docs 本地 Markdown 链接和 diff 检查通过，记录为 `artifacts/h2b3-docs-fixtures.json`。
 
-本轮未重跑 OcctSharp 完整 Generator/Runtime、原生 ABI/导出全审计、签名或公开 NuGet 发布，也未运行草图物理鼠标、全新 Windows、混合 DPI/RDP、长期资源及真实大模型性能门禁。使用本机 .NET Desktop Runtime 的发布检查不能代替这些验收。
+本轮未重跑原生 ABI/导出全审计，也未运行草图物理鼠标、全新 Windows、混合 DPI/RDP、长期资源及真实大模型性能门禁。使用本机 .NET Desktop Runtime 的发布检查不能代替这些验收。
 
 ## 后续边界
 
