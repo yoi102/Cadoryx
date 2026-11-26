@@ -12,4 +12,667 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Db.ActiveConfigurationMissing" xml:space="preserve">
+    <value>The active configuration is missing.</value>
+  </data>
+  <data name="Db.AnalyticAxisRequiresCylinderCone" xml:space="preserve">
+    <value>An analytic axis requires a cylinder, cone or circular edge.</value>
+  </data>
+  <data name="Db.AnchorFollowsProjectionExactNumeric" xml:space="preserve">
+    <value>This anchor follows a projection or an exact numeric curve; select an authored dimension.</value>
+  </data>
+  <data name="Db.AngularDatumHingeLieSource" xml:space="preserve">
+    <value>Angular datum hinge must lie in its source plane.</value>
+  </data>
+  <data name="Db.ArrayCountIntegerBetween2" xml:space="preserve">
+    <value>Array count must be an integer between 2 and 256.</value>
+  </data>
+  <data name="Db.AssemblyArrayParameterIdentityMissing" xml:space="preserve">
+    <value>Assembly array parameter identity is missing.</value>
+  </data>
+  <data name="Db.AssemblyConstraintKeyMismatch" xml:space="preserve">
+    <value>Assembly constraint key mismatch.</value>
+  </data>
+  <data name="Db.AssemblyDepthExceeds128" xml:space="preserve">
+    <value>Assembly depth exceeds 128.</value>
+  </data>
+  <data name="Db.AssetIdNotSha256" xml:space="preserve">
+    <value>Asset ID must be a lowercase SHA-256.</value>
+  </data>
+  <data name="Db.AuthoredPlaneDirectionParallelNormal" xml:space="preserve">
+    <value>Authored in-plane direction is parallel to the normal.</value>
+  </data>
+  <data name="Db.AuthoredPlaneNormalNotDefine" xml:space="preserve">
+    <value>Authored plane normal does not define a side of its exact source.</value>
+  </data>
+  <data name="Db.AutomaticallySolvedContactParameterRead" xml:space="preserve">
+    <value>An automatically solved contact parameter is read-only; bind its explicit seed or interval instead.</value>
+  </data>
+  <data name="Db.AxisPlaneIntersectionParallelCoincident" xml:space="preserve">
+    <value>Axis/plane intersection is parallel or coincident; no unique point.</value>
+  </data>
+  <data name="Db.BindingDimensionMismatch" xml:space="preserve">
+    <value>Binding dimension mismatch: {0}.</value>
+  </data>
+  <data name="Db.BoltLength21000Mm" xml:space="preserve">
+    <value>Bolt length must be 2 to 1000 mm.</value>
+  </data>
+  <data name="Db.BoundLocalFeatureDiffersTarget" xml:space="preserve">
+    <value>Bound local feature differs from its target.</value>
+  </data>
+  <data name="Db.BoundLocalFeatureNoConfirmed" xml:space="preserve">
+    <value>Bound local feature has no confirmed binding.</value>
+  </data>
+  <data name="Db.BoundLocalFeatureSupportFace" xml:space="preserve">
+    <value>Bound local feature support face differs from its recipe.</value>
+  </data>
+  <data name="Db.CenterRequiresExplicitlySelectedAnalytic" xml:space="preserve">
+    <value>Center requires an explicitly selected analytic circular edge.</value>
+  </data>
+  <data name="Db.ChangedDatumSourceExplicitlyFrozen" xml:space="preserve">
+    <value>Changed datum source must be explicitly frozen.</value>
+  </data>
+  <data name="Db.ChooseStandardPartKind" xml:space="preserve">
+    <value>Choose a standard part kind.</value>
+  </data>
+  <data name="Db.ConfigurationEmptyExpression" xml:space="preserve">
+    <value>Configuration {0} has an empty expression.</value>
+  </data>
+  <data name="Db.ConfigurationIdsUnique" xml:space="preserve">
+    <value>Configuration ids must be unique.</value>
+  </data>
+  <data name="Db.ConfigurationNamesUnique" xml:space="preserve">
+    <value>Configuration names must be unique.</value>
+  </data>
+  <data name="Db.ConfigurationNeedsRecomputedDocument" xml:space="preserve">
+    <value>Each configuration needs its recomputed document.</value>
+  </data>
+  <data name="Db.ConfigurationRefersMissingParameter" xml:space="preserve">
+    <value>Configuration {0} refers to a missing parameter.</value>
+  </data>
+  <data name="Db.ConfigurationSetsParameterTwice" xml:space="preserve">
+    <value>Configuration {0} sets a parameter twice.</value>
+  </data>
+  <data name="Db.CoordinatesFinite" xml:space="preserve">
+    <value>Coordinates must be finite.</value>
+  </data>
+  <data name="Db.CurrentControlFrameConsumesStale" xml:space="preserve">
+    <value>Current control frame consumes a stale datum.</value>
+  </data>
+  <data name="Db.CurrentDrawingDimensionStaleDatum" xml:space="preserve">
+    <value>Current drawing dimension has a stale datum.</value>
+  </data>
+  <data name="Db.CurrentDrawingViewMismatchedSource" xml:space="preserve">
+    <value>Current drawing view has a mismatched source.</value>
+  </data>
+  <data name="Db.CurrentHoleTableStaleForeign" xml:space="preserve">
+    <value>Current hole table has a stale or foreign coordinate occurrence.</value>
+  </data>
+  <data name="Db.CurrentManufacturingAnnotationLostImmutable" xml:space="preserve">
+    <value>Current manufacturing annotation lost its immutable authored origin.</value>
+  </data>
+  <data name="Db.CurrentManufacturingAnnotationStaleForeign" xml:space="preserve">
+    <value>Current manufacturing annotation has a stale or foreign attachment.</value>
+  </data>
+  <data name="Db.CurrentPartsTableCacheDiffers" xml:space="preserve">
+    <value>Current parts table cache differs from its explicit definition or occurrences.</value>
+  </data>
+  <data name="Db.CurrentWeldSymbolAnnotateFillet" xml:space="preserve">
+    <value>A current weld symbol must annotate a fillet weld bead with the same leg.</value>
+  </data>
+  <data name="Db.CustomPlaneOriginStayWithin" xml:space="preserve">
+    <value>Custom plane origin must stay within ±1,000,000 mm.</value>
+  </data>
+  <data name="Db.CyclicDependency" xml:space="preserve">
+    <value>Cyclic dependency.</value>
+  </data>
+  <data name="Db.DatumAxisCacheStale" xml:space="preserve">
+    <value>Datum axis cache is stale.</value>
+  </data>
+  <data name="Db.DatumCoordinatesExceedMillionMm" xml:space="preserve">
+    <value>Datum coordinates exceed one million mm.</value>
+  </data>
+  <data name="Db.DatumKeyOwnerIdentityName" xml:space="preserve">
+    <value>Datum key, owner, identity or name is invalid/duplicated.</value>
+  </data>
+  <data name="Db.DatumOffsetMidpointAngleContract" xml:space="preserve">
+    <value>Datum offset, midpoint or angle contract is invalid.</value>
+  </data>
+  <data name="Db.DatumPlaneCacheStale" xml:space="preserve">
+    <value>Datum plane cache is stale.</value>
+  </data>
+  <data name="Db.DatumPointCacheStale" xml:space="preserve">
+    <value>Datum point cache is stale.</value>
+  </data>
+  <data name="Db.DatumReferenceWrongTypeMissing" xml:space="preserve">
+    <value>Datum reference has the wrong type, is missing or belongs to another part.</value>
+  </data>
+  <data name="Db.DatumSourceMissingBelongsAnother" xml:space="preserve">
+    <value>Datum source is missing or belongs to another part. Reselect or detach explicitly.</value>
+  </data>
+  <data name="Db.DatumSourceUnavailable" xml:space="preserve">
+    <value>Datum source changed or is suppressed. Reselect or detach explicitly.</value>
+  </data>
+  <data name="Db.DefinitionKeyMismatch" xml:space="preserve">
+    <value>Definition key mismatch.</value>
+  </data>
+  <data name="Db.DetachAssociatedSectionBeforeUsing" xml:space="preserve">
+    <value>Detach the associated section before using its result as a modeling or section input.</value>
+  </data>
+  <data name="Db.DimensionKeyMismatch" xml:space="preserve">
+    <value>Dimension key mismatch.</value>
+  </data>
+  <data name="Db.DimensionPointsWithin1e9Mm" xml:space="preserve">
+    <value>Dimension points must be within 1e9 mm of the origin.</value>
+  </data>
+  <data name="Db.DimensionRequiresDistinctPointsValid" xml:space="preserve">
+    <value>Dimension requires distinct points, a valid plane and a finite flyout; angle rays must not be collinear.</value>
+  </data>
+  <data name="Db.DimensionsPositive" xml:space="preserve">
+    <value>Dimensions must be positive.</value>
+  </data>
+  <data name="Db.DocumentBackgroundColorsOpaque" xml:space="preserve">
+    <value>Document background colors must be opaque.</value>
+  </data>
+  <data name="Db.DocumentRequiresLayer" xml:space="preserve">
+    <value>A document requires a layer.</value>
+  </data>
+  <data name="Db.DrawingHatchRuleReferencesMissing" xml:space="preserve">
+    <value>Drawing hatch rule references a missing material.</value>
+  </data>
+  <data name="Db.DrawingSheetKeyMismatch" xml:space="preserve">
+    <value>Drawing sheet key mismatch.</value>
+  </data>
+  <data name="Db.DrivenDimensionDiffersParameterEdit" xml:space="preserve">
+    <value>A driven dimension differs from its parameter; edit the parameter or detach the binding.</value>
+  </data>
+  <data name="Db.EmptyIdentityInvalid" xml:space="preserve">
+    <value>An empty identity is invalid.</value>
+  </data>
+  <data name="Db.ExactDatumSourceForeignMissing" xml:space="preserve">
+    <value>Exact datum source is foreign, missing or belongs to another part.</value>
+  </data>
+  <data name="Db.ExpandedOccurrenceLimitExceeded" xml:space="preserve">
+    <value>Expanded occurrence limit exceeded.</value>
+  </data>
+  <data name="Db.ExpectedAssemblyArrayParameter" xml:space="preserve">
+    <value>Expected assembly array parameter.</value>
+  </data>
+  <data name="Db.ExpectedDatumParameter" xml:space="preserve">
+    <value>Expected datum parameter.</value>
+  </data>
+  <data name="Db.ExpectedValueBetweenZero" xml:space="preserve">
+    <value>Expected a value between zero and one.</value>
+  </data>
+  <data name="Db.ExplicitlySelectedWorkplaneOccurrenceMissing" xml:space="preserve">
+    <value>The explicitly selected workplane occurrence is missing or has changed ownership.</value>
+  </data>
+  <data name="Db.ExpressionContain12048Characters" xml:space="preserve">
+    <value>Expression must contain 1–2048 characters.</value>
+  </data>
+  <data name="Db.ExpressionTooManyTokens" xml:space="preserve">
+    <value>Expression has too many tokens.</value>
+  </data>
+  <data name="Db.ExternalPartFrozenPartSnapshot" xml:space="preserve">
+    <value>External part must be a frozen part snapshot.</value>
+  </data>
+  <data name="Db.FeatureBranchKeyMismatch" xml:space="preserve">
+    <value>Feature branch key mismatch.</value>
+  </data>
+  <data name="Db.FixedAssemblyInstanceCannotMove" xml:space="preserve">
+    <value>A fixed assembly instance cannot move until its constraint is disabled or removed.</value>
+  </data>
+  <data name="Db.FrozenAxisCacheDiffersRetained" xml:space="preserve">
+    <value>Frozen axis cache differs from its retained source evidence.</value>
+  </data>
+  <data name="Db.FrozenPlaneCacheDiffersRetained" xml:space="preserve">
+    <value>Frozen plane cache differs from its retained source evidence.</value>
+  </data>
+  <data name="Db.FrozenPointCacheDiffersRetained" xml:space="preserve">
+    <value>Frozen point cache differs from its retained source evidence.</value>
+  </data>
+  <data name="Db.GraphDepthExceeds128" xml:space="preserve">
+    <value>Graph depth exceeds 128.</value>
+  </data>
+  <data name="Db.GridSpacingBetween01" xml:space="preserve">
+    <value>Grid spacing must be between 0.1 and 1000 mm.</value>
+  </data>
+  <data name="Db.HistoryOperandOrderDiffersUpstream" xml:space="preserve">
+    <value>History operand order differs from its upstream features.</value>
+  </data>
+  <data name="Db.HistoryQueryKeyMismatch" xml:space="preserve">
+    <value>History query key mismatch.</value>
+  </data>
+  <data name="Db.HoleTableCoordinateCacheDiffers" xml:space="preserve">
+    <value>Hole table coordinate cache differs from current instance placements.</value>
+  </data>
+  <data name="Db.IndependentNativeReferenceCapturesCannot" xml:space="preserve">
+    <value>Independent native reference captures cannot share one declared BRep.</value>
+  </data>
+  <data name="Db.InvalidAssetFormatIdentity" xml:space="preserve">
+    <value>Invalid asset format identity.</value>
+  </data>
+  <data name="Db.InvalidAssetProvenance" xml:space="preserve">
+    <value>Invalid asset provenance.</value>
+  </data>
+  <data name="Db.InvalidAssociatedSection" xml:space="preserve">
+    <value>Invalid associated section.</value>
+  </data>
+  <data name="Db.InvalidBodyOwnership" xml:space="preserve">
+    <value>Invalid body ownership.</value>
+  </data>
+  <data name="Db.InvalidBodyReferences" xml:space="preserve">
+    <value>Invalid body references.</value>
+  </data>
+  <data name="Db.InvalidConfiguration" xml:space="preserve">
+    <value>Invalid configuration.</value>
+  </data>
+  <data name="Db.InvalidConfigurationTable" xml:space="preserve">
+    <value>Invalid configuration table.</value>
+  </data>
+  <data name="Db.InvalidDatumAxisConstructionHidden" xml:space="preserve">
+    <value>Invalid datum axis construction or hidden companion.</value>
+  </data>
+  <data name="Db.InvalidDatumIdentityEvaluatedRevisions" xml:space="preserve">
+    <value>Invalid datum identity or evaluated revisions.</value>
+  </data>
+  <data name="Db.InvalidDatumPlaneIdentityKind" xml:space="preserve">
+    <value>Invalid datum plane identity or kind.</value>
+  </data>
+  <data name="Db.InvalidDatumPlaneSourceIdentity" xml:space="preserve">
+    <value>Invalid datum plane source identity.</value>
+  </data>
+  <data name="Db.InvalidDatumPointConstructionHidden" xml:space="preserve">
+    <value>Invalid datum point construction or hidden companion.</value>
+  </data>
+  <data name="Db.InvalidDimensionIdentityKind" xml:space="preserve">
+    <value>Invalid dimension identity or kind.</value>
+  </data>
+  <data name="Db.InvalidDocumentUnits" xml:space="preserve">
+    <value>Invalid document units.</value>
+  </data>
+  <data name="Db.InvalidDuplicateDrivingBindingReference" xml:space="preserve">
+    <value>Invalid/duplicate driving binding or reference parameter used as a driver.</value>
+  </data>
+  <data name="Db.InvalidDuplicateParameterNameIdentity" xml:space="preserve">
+    <value>Invalid or duplicate parameter name/identity.</value>
+  </data>
+  <data name="Db.InvalidDuplicatedAssemblySlot" xml:space="preserve">
+    <value>Invalid or duplicated assembly slot.</value>
+  </data>
+  <data name="Db.InvalidExactAnalyticDatumEvidence" xml:space="preserve">
+    <value>Invalid exact analytic datum evidence.</value>
+  </data>
+  <data name="Db.InvalidExtensionVersion" xml:space="preserve">
+    <value>Invalid extension version.</value>
+  </data>
+  <data name="Db.InvalidFeature" xml:space="preserve">
+    <value>Invalid feature.</value>
+  </data>
+  <data name="Db.InvalidFeatureDependency" xml:space="preserve">
+    <value>Invalid feature dependency.</value>
+  </data>
+  <data name="Db.InvalidFeatureOwnership" xml:space="preserve">
+    <value>Invalid feature ownership.</value>
+  </data>
+  <data name="Db.InvalidGeometryMetadata" xml:space="preserve">
+    <value>Invalid geometry metadata.</value>
+  </data>
+  <data name="Db.InvalidMaterialAppearance" xml:space="preserve">
+    <value>Invalid material appearance.</value>
+  </data>
+  <data name="Db.InvalidMaterialProperty" xml:space="preserve">
+    <value>Invalid material property {0}.</value>
+  </data>
+  <data name="Db.InvalidMaterialRefractionEmission" xml:space="preserve">
+    <value>Invalid material refraction or emission.</value>
+  </data>
+  <data name="Db.InvalidOversizedDatumBook" xml:space="preserve">
+    <value>Invalid or oversized datum book.</value>
+  </data>
+  <data name="Db.InvalidParameterTargetIdentity" xml:space="preserve">
+    <value>Invalid parameter target identity.</value>
+  </data>
+  <data name="Db.InvalidRetainedOutputMetadata" xml:space="preserve">
+    <value>Invalid retained output metadata.</value>
+  </data>
+  <data name="Db.InvalidReviewBookmark" xml:space="preserve">
+    <value>Invalid review bookmark.</value>
+  </data>
+  <data name="Db.InvalidReviewVisibilityPath" xml:space="preserve">
+    <value>Invalid review visibility path.</value>
+  </data>
+  <data name="Db.InvalidSavedCamera" xml:space="preserve">
+    <value>Invalid saved camera.</value>
+  </data>
+  <data name="Db.InvalidSectionSourceIdentity" xml:space="preserve">
+    <value>Invalid section source identity.</value>
+  </data>
+  <data name="Db.InvalidSemanticBoxBoundary" xml:space="preserve">
+    <value>Invalid semantic Box boundary.</value>
+  </data>
+  <data name="Db.InvalidSketchOwnership" xml:space="preserve">
+    <value>Invalid sketch ownership.</value>
+  </data>
+  <data name="Db.InvalidTemplateLibraryIdentity" xml:space="preserve">
+    <value>Invalid template library identity.</value>
+  </data>
+  <data name="Db.InvalidTextureMapping" xml:space="preserve">
+    <value>Invalid texture mapping.</value>
+  </data>
+  <data name="Db.InvalidTopologyReferenceOwnership" xml:space="preserve">
+    <value>Invalid topology reference ownership.</value>
+  </data>
+  <data name="Db.InvalidWorkPlane" xml:space="preserve">
+    <value>Invalid work plane.</value>
+  </data>
+  <data name="Db.InvalidXDESourceEntry" xml:space="preserve">
+    <value>Invalid XDE source entry.</value>
+  </data>
+  <data name="Db.InvertedBounds" xml:space="preserve">
+    <value>Inverted bounds.</value>
+  </data>
+  <data name="Db.LayerKeyMismatch" xml:space="preserve">
+    <value>Layer key mismatch.</value>
+  </data>
+  <data name="Db.LocalFeatureReferenceCurrentUpstream" xml:space="preserve">
+    <value>Local feature must reference its current upstream box.</value>
+  </data>
+  <data name="Db.MalformedTextureEnvelope" xml:space="preserve">
+    <value>Malformed texture envelope.</value>
+  </data>
+  <data name="Db.MaterialColorUsesOpaqueRGB" xml:space="preserve">
+    <value>Material color uses opaque RGB; use Alpha for opacity.</value>
+  </data>
+  <data name="Db.MaterialEngineeringPropertiesNeedLeast" xml:space="preserve">
+    <value>Material engineering properties need at least one value.</value>
+  </data>
+  <data name="Db.MaterialKeyMismatch" xml:space="preserve">
+    <value>Material key mismatch.</value>
+  </data>
+  <data name="Db.MidplaneSourcesParallelAntiparallel" xml:space="preserve">
+    <value>Midplane sources must be parallel or antiparallel.</value>
+  </data>
+  <data name="Db.MissingConfigurationTable" xml:space="preserve">
+    <value>Missing configuration table.</value>
+  </data>
+  <data name="Db.MissingDatum" xml:space="preserve">
+    <value>Missing datum.</value>
+  </data>
+  <data name="Db.MissingDocumentGridSettings" xml:space="preserve">
+    <value>Missing document grid settings.</value>
+  </data>
+  <data name="Db.MissingDocumentOriginSettings" xml:space="preserve">
+    <value>Missing document origin settings.</value>
+  </data>
+  <data name="Db.MissingDocumentWorkPlane" xml:space="preserve">
+    <value>Missing document work plane.</value>
+  </data>
+  <data name="Db.MissingMachiningData" xml:space="preserve">
+    <value>Missing machining data.</value>
+  </data>
+  <data name="Db.MissingMechanismBook" xml:space="preserve">
+    <value>Missing mechanism book.</value>
+  </data>
+  <data name="Db.MissingRootAssembly" xml:space="preserve">
+    <value>Missing root assembly.</value>
+  </data>
+  <data name="Db.ModelDependencyCycle" xml:space="preserve">
+    <value>Model dependency cycle: {0}</value>
+  </data>
+  <data name="Db.ModelDependencyDepthExceeds128" xml:space="preserve">
+    <value>Model dependency depth exceeds 128.</value>
+  </data>
+  <data name="Db.ModelDependencySourceMissing" xml:space="preserve">
+    <value>Model dependency source is missing.</value>
+  </data>
+  <data name="Db.Module0150Mm" xml:space="preserve">
+    <value>Module must be 0.1 to 50 mm and the face width positive.</value>
+  </data>
+  <data name="Db.NameContain1512Characters" xml:space="preserve">
+    <value>Name must contain 1–512 characters.</value>
+  </data>
+  <data name="Db.NamedAxisMissingForeign" xml:space="preserve">
+    <value>Named axis is missing or foreign.</value>
+  </data>
+  <data name="Db.NamedPlaneMissingForeign" xml:space="preserve">
+    <value>Named plane is missing or foreign.</value>
+  </data>
+  <data name="Db.NamedPointMissingForeign" xml:space="preserve">
+    <value>Named point is missing or foreign.</value>
+  </data>
+  <data name="Db.NativeSketchProjectionBelongsDifferent" xml:space="preserve">
+    <value>Native sketch projection belongs to a different document or part.</value>
+  </data>
+  <data name="Db.OriginAxesStyleSizeInvalid" xml:space="preserve">
+    <value>Origin axes style or size is invalid (1–1000 mm).</value>
+  </data>
+  <data name="Db.OrphanBodyFeature" xml:space="preserve">
+    <value>Orphan body or feature.</value>
+  </data>
+  <data name="Db.ParameterConstraintMissingDisabled" xml:space="preserve">
+    <value>Parameter constraint is missing or disabled.</value>
+  </data>
+  <data name="Db.ParameterCycle" xml:space="preserve">
+    <value>Parameter cycle: {0}</value>
+  </data>
+  <data name="Db.ParameterDatumHiddenConstraint" xml:space="preserve">
+    <value>Parameter datum has a hidden constraint.</value>
+  </data>
+  <data name="Db.ParameterDatumIdentityNumericField" xml:space="preserve">
+    <value>Parameter datum identity or numeric field is invalid.</value>
+  </data>
+  <data name="Db.ParameterDependencyDepthExceeds64" xml:space="preserve">
+    <value>Parameter dependency depth exceeds 64.</value>
+  </data>
+  <data name="Db.ParameterDimensionValueMismatch" xml:space="preserve">
+    <value>Parameter dimension or value mismatch: {0}.</value>
+  </data>
+  <data name="Db.ParameterFeatureIdentityMissing" xml:space="preserve">
+    <value>Parameter feature identity is missing.</value>
+  </data>
+  <data name="Db.ParameterSketchIdentityMissing" xml:space="preserve">
+    <value>Parameter sketch identity is missing.</value>
+  </data>
+  <data name="Db.ParameterUnknownDependency" xml:space="preserve">
+    <value>Parameter {0}: unknown dependency {1}.</value>
+  </data>
+  <data name="Db.PlaneDatumRequired" xml:space="preserve">
+    <value>A plane datum is required.</value>
+  </data>
+  <data name="Db.PlaneIntersectionParallelCoincidentThere" xml:space="preserve">
+    <value>Plane intersection is parallel or coincident; there is no unique axis.</value>
+  </data>
+  <data name="Db.ProjectedDimensionsCannotDrivenParameters" xml:space="preserve">
+    <value>Projected dimensions cannot be driven by parameters; detach the projection first.</value>
+  </data>
+  <data name="Db.RackNeeds11000Teeth" xml:space="preserve">
+    <value>A rack needs 1 to 1000 teeth.</value>
+  </data>
+  <data name="Db.ReferenceParameterCannotExpression" xml:space="preserve">
+    <value>Reference parameter {0} cannot have an expression.</value>
+  </data>
+  <data name="Db.ReviewTableExceedsLimit" xml:space="preserve">
+    <value>Review table exceeds its limit.</value>
+  </data>
+  <data name="Db.RotationUnitQuaternion" xml:space="preserve">
+    <value>Rotation must be a unit quaternion.</value>
+  </data>
+  <data name="Db.SectionCachePlacementStale" xml:space="preserve">
+    <value>Section cache placement is stale.</value>
+  </data>
+  <data name="Db.SectionCacheSourceIdentityStale" xml:space="preserve">
+    <value>Section cache source identity is stale.</value>
+  </data>
+  <data name="Db.SectionCacheStaleStateDisagree" xml:space="preserve">
+    <value>Section cache and stale state disagree.</value>
+  </data>
+  <data name="Db.SelectedSourceNotAnalyticPlane" xml:space="preserve">
+    <value>Selected source is not an analytic plane.</value>
+  </data>
+  <data name="Db.SemanticFaceRequiresCurrentAuthored" xml:space="preserve">
+    <value>Semantic face requires the current authored Box feature in the same part. Reselect or detach explicitly.</value>
+  </data>
+  <data name="Db.SketchDatumBindingInvalidIdentity" xml:space="preserve">
+    <value>Sketch datum binding has invalid identity or ownership.</value>
+  </data>
+  <data name="Db.SketchDatumCacheStale" xml:space="preserve">
+    <value>Sketch datum cache is stale.</value>
+  </data>
+  <data name="Db.SpurGearNeeds8200" xml:space="preserve">
+    <value>A spur gear needs 8 to 200 teeth and a bore well inside its root circle.</value>
+  </data>
+  <data name="Db.StaleFeatureCannotRetainTopology" xml:space="preserve">
+    <value>A stale feature cannot retain topology history.</value>
+  </data>
+  <data name="Db.SuppressedFeatureNoActiveBody" xml:space="preserve">
+    <value>A suppressed feature must have no active body.</value>
+  </data>
+  <data name="Db.TeethWouldPointedUseMore" xml:space="preserve">
+    <value>The teeth would be pointed; use more teeth.</value>
+  </data>
+  <data name="Db.TemplateLibraryNamesUniqueIgnoring" xml:space="preserve">
+    <value>Template library names must be unique, ignoring case and outer spaces.</value>
+  </data>
+  <data name="Db.TemporaryHistoryViewCannotSaved" xml:space="preserve">
+    <value>A temporary history view cannot be saved, exported or committed.</value>
+  </data>
+  <data name="Db.TextureDescriptorDiffersOwnedPixels" xml:space="preserve">
+    <value>Texture descriptor differs from its owned pixels.</value>
+  </data>
+  <data name="Db.TextureDimensionsExceedSupportedPixel" xml:space="preserve">
+    <value>Texture dimensions exceed the supported pixel budget.</value>
+  </data>
+  <data name="Db.TexturePayloadLengthMismatch" xml:space="preserve">
+    <value>Texture payload length mismatch.</value>
+  </data>
+  <data name="Db.TexturePixelsNotMatchTheir" xml:space="preserve">
+    <value>Texture pixels do not match their dimensions.</value>
+  </data>
+  <data name="Db.TexturePlaneCoefficientsWithin1000000" xml:space="preserve">
+    <value>Texture plane coefficients must be within -1000000 and 1000000.</value>
+  </data>
+  <data name="Db.TexturePlaneRequiresDirection" xml:space="preserve">
+    <value>Texture plane requires a direction.</value>
+  </data>
+  <data name="Db.TexturePlanesIndependentWithinNative" xml:space="preserve">
+    <value>Texture planes must be independent within the native renderer range.</value>
+  </data>
+  <data name="Db.TextureScaleBetween0000001" xml:space="preserve">
+    <value>Texture scale must be between 0.000001 and 1000000; negative scales are unsupported.</value>
+  </data>
+  <data name="Db.TextureTranslationRotationExceedsRenderer" xml:space="preserve">
+    <value>Texture translation or rotation exceeds the renderer range.</value>
+  </data>
+  <data name="Db.ThreePlaneIntersectionSingularNo" xml:space="preserve">
+    <value>Three-plane intersection is singular; no unique point.</value>
+  </data>
+  <data name="Db.TooManyAssemblyConstraints" xml:space="preserve">
+    <value>Too many assembly constraints.</value>
+  </data>
+  <data name="Db.TooManyDrawingSheets" xml:space="preserve">
+    <value>Too many drawing sheets.</value>
+  </data>
+  <data name="Db.TooManyDrawingTemplates" xml:space="preserve">
+    <value>Too many drawing templates.</value>
+  </data>
+  <data name="Db.TooManyExternalPartLinks" xml:space="preserve">
+    <value>Too many external part links.</value>
+  </data>
+  <data name="Db.TooManyFeatureBranches" xml:space="preserve">
+    <value>Too many feature branches.</value>
+  </data>
+  <data name="Db.TooManyReviewBookmarks" xml:space="preserve">
+    <value>Too many review bookmarks.</value>
+  </data>
+  <data name="Db.ToothCountTooHighPressure" xml:space="preserve">
+    <value>The tooth count is too high for this pressure angle; the root gap closes.</value>
+  </data>
+  <data name="Db.TopologyOutputIdentityMismatch" xml:space="preserve">
+    <value>Topology output identity mismatch.</value>
+  </data>
+  <data name="Db.TwoPointAxisRequiresDistinct" xml:space="preserve">
+    <value>Two-point axis requires distinct points.</value>
+  </data>
+  <data name="Db.UnexpectedCurveIdentityParameterTarget" xml:space="preserve">
+    <value>Unexpected curve identity on a parameter target.</value>
+  </data>
+  <data name="Db.UnexpectedFeatureTopologyBinding" xml:space="preserve">
+    <value>Unexpected feature topology binding.</value>
+  </data>
+  <data name="Db.UninitializedChildren" xml:space="preserve">
+    <value>Uninitialized children.</value>
+  </data>
+  <data name="Db.UninitializedOversizedParameterTable" xml:space="preserve">
+    <value>Uninitialized or oversized parameter table.</value>
+  </data>
+  <data name="Db.UninitializedPart" xml:space="preserve">
+    <value>Uninitialized part.</value>
+  </data>
+  <data name="Db.UnknownCoordinateField" xml:space="preserve">
+    <value>Unknown coordinate field.</value>
+  </data>
+  <data name="Db.UnknownDatumAxisConstruction" xml:space="preserve">
+    <value>Unknown datum axis construction.</value>
+  </data>
+  <data name="Db.UnknownDatumPlaneKind" xml:space="preserve">
+    <value>Unknown datum plane kind.</value>
+  </data>
+  <data name="Db.UnknownDatumPointConstruction" xml:space="preserve">
+    <value>Unknown datum point construction.</value>
+  </data>
+  <data name="Db.UnknownDefinitionType" xml:space="preserve">
+    <value>Unknown definition type.</value>
+  </data>
+  <data name="Db.UnknownMetricSizeUse" xml:space="preserve">
+    <value>Unknown metric size '{0}'. Use one of {1}.</value>
+  </data>
+  <data name="Db.UnknownParameter" xml:space="preserve">
+    <value>Unknown parameter: {0}.</value>
+  </data>
+  <data name="Db.UnknownParameterDimension" xml:space="preserve">
+    <value>Unknown parameter dimension.</value>
+  </data>
+  <data name="Db.UnsupportedAssemblyArrayField" xml:space="preserve">
+    <value>Unsupported assembly array field.</value>
+  </data>
+  <data name="Db.UnsupportedMaterialTextureSchema" xml:space="preserve">
+    <value>Unsupported material texture schema.</value>
+  </data>
+  <data name="Db.UnsupportedParameterFeatureField" xml:space="preserve">
+    <value>Unsupported parameter feature field.</value>
+  </data>
+  <data name="Db.UnsupportedParameterField" xml:space="preserve">
+    <value>Unsupported parameter field.</value>
+  </data>
+  <data name="Db.UnsupportedParameterSketchDimension" xml:space="preserve">
+    <value>Unsupported parameter sketch dimension.</value>
+  </data>
+  <data name="Db.UnsupportedSerializedGeometryOccurrenceSchema" xml:space="preserve">
+    <value>Unsupported serialized geometry occurrence schema.</value>
+  </data>
+  <data name="Db.UnsupportedSerializedGeometryReferenceSchema" xml:space="preserve">
+    <value>Unsupported serialized geometry reference schema.</value>
+  </data>
+  <data name="Db.UnsupportedTextureMediaTypeEncoding" xml:space="preserve">
+    <value>Unsupported texture media type, encoding or version.</value>
+  </data>
+  <data name="Db.VersionRequiresIdentifiedProducer" xml:space="preserve">
+    <value>Version requires an identified producer.</value>
+  </data>
+  <data name="Db.WorkPlaneAnglesWithin3600" xml:space="preserve">
+    <value>Work plane angles must be within ±3600 degrees.</value>
+  </data>
+  <data name="Db.WorkPlaneOffsetInvalid1" xml:space="preserve">
+    <value>Work plane or offset is invalid (±1,000,000 mm).</value>
+  </data>
+  <data name="Db.WorkplaneDatumCacheStale" xml:space="preserve">
+    <value>Workplane datum cache is stale.</value>
+  </data>
+  <data name="Db.WorkplaneDatumMissing" xml:space="preserve">
+    <value>Workplane datum is missing.</value>
+  </data>
+  <data name="Db.YieldStrengthCannotExceedTensile" xml:space="preserve">
+    <value>The yield strength cannot exceed the tensile strength.</value>
+  </data>
 </root>

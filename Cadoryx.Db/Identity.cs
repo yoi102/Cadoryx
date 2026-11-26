@@ -78,15 +78,15 @@ public readonly record struct AssetId(string Sha256)
     public void Validate()
     {
         if (Sha256 is null || Sha256.Length != 64 || Sha256.Any(c => !char.IsAsciiHexDigitLower(c)))
-            throw new ArgumentException("Asset ID must be a lowercase SHA-256.");
+            throw new CadMessage("Db.AssetIdNotSha256","Asset ID must be a lowercase SHA-256.").On(new ArgumentException("Asset ID must be a lowercase SHA-256."));
     }
     public override string ToString() => Sha256;
 }
 public sealed class CadValidationException(string message) : ArgumentException(message);
 public static class CadGuard
 {
-    public static void Id(ICadId id) { if (id.Value == Guid.Empty) throw new CadValidationException("An empty identity is invalid."); }
-    public static void Name(string name) { if (string.IsNullOrWhiteSpace(name) || name.Length > 512) throw new CadValidationException("Name must contain 1–512 characters."); }
-    public static void Finite(params double[] values) { if (values.Any(v => !double.IsFinite(v))) throw new CadValidationException("Coordinates must be finite."); }
-    public static void Positive(params double[] values) { Finite(values); if (values.Any(v => v <= 0)) throw new CadValidationException("Dimensions must be positive."); }
+    public static void Id(ICadId id) { if (id.Value == Guid.Empty) throw CadMessage.Failure("Db.EmptyIdentityInvalid","An empty identity is invalid."); }
+    public static void Name(string name) { if (string.IsNullOrWhiteSpace(name) || name.Length > 512) throw CadMessage.Failure("Db.NameContain1512Characters","Name must contain 1–512 characters."); }
+    public static void Finite(params double[] values) { if (values.Any(v => !double.IsFinite(v))) throw CadMessage.Failure("Db.CoordinatesFinite","Coordinates must be finite."); }
+    public static void Positive(params double[] values) { Finite(values); if (values.Any(v => v <= 0)) throw CadMessage.Failure("Db.DimensionsPositive","Dimensions must be positive."); }
 }

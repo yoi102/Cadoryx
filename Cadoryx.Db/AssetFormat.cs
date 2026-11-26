@@ -13,10 +13,10 @@ public sealed record AssetFormat(string MediaType,string Encoding,int FormatVers
     {
         if(string.IsNullOrWhiteSpace(MediaType)||!MediaType.Contains('/')||MediaType.Length>128||
             string.IsNullOrWhiteSpace(Encoding)||Encoding.Length>64||FormatVersion<1)
-            throw new CadValidationException("Invalid asset format identity.");
+            throw CadMessage.Failure("Db.InvalidAssetFormatIdentity","Invalid asset format identity.");
         foreach(var value in new[]{Kernel,KernelVersion,Writer,WriterVersion})
-            if(value is not null&&(string.IsNullOrWhiteSpace(value)||value.Length>128))throw new CadValidationException("Invalid asset provenance.");
+            if(value is not null&&(string.IsNullOrWhiteSpace(value)||value.Length>128))throw CadMessage.Failure("Db.InvalidAssetProvenance","Invalid asset provenance.");
         if(KernelVersion is not null&&Kernel is null||WriterVersion is not null&&Writer is null)
-            throw new CadValidationException("Version requires an identified producer.");
+            throw CadMessage.Failure("Db.VersionRequiresIdentifiedProducer","Version requires an identified producer.");
     }
 }

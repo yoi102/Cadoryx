@@ -26,10 +26,10 @@ public sealed record MaterialEngineering
         {
             if(value is not {} v)continue;
             bool valid=double.IsFinite(v)&&key switch{"nu"=>v is >-1 and <.5,"alpha_1_K"=>Math.Abs(v)<1,_=>v>0&&v<1e9};
-            if(!valid)throw new CadValidationException($"Invalid material property {key}.");
+            if(!valid)throw CadMessage.Failure("Db.InvalidMaterialProperty",$"Invalid material property {key}.",key);
         }
-        if(IsEmpty)throw new CadValidationException("Material engineering properties need at least one value.");
-        if(YieldStrengthMPa>TensileStrengthMPa)throw new CadValidationException("The yield strength cannot exceed the tensile strength.");
+        if(IsEmpty)throw CadMessage.Failure("Db.MaterialEngineeringPropertiesNeedLeast","Material engineering properties need at least one value.");
+        if(YieldStrengthMPa>TensileStrengthMPa)throw CadMessage.Failure("Db.YieldStrengthCannotExceedTensile","The yield strength cannot exceed the tensile strength.");
     }
 
     private const string Prefix="Cadoryx material: ";

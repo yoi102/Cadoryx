@@ -22,7 +22,7 @@ public readonly record struct Quaterniond(double X, double Y, double Z, double W
     public void Validate()
     {
         CadGuard.Finite(X,Y,Z,W);
-        if (Math.Abs(X*X+Y*Y+Z*Z+W*W-1) > 1e-10) throw new CadValidationException("Rotation must be a unit quaternion.");
+        if (Math.Abs(X*X+Y*Y+Z*Z+W*W-1) > 1e-10) throw CadMessage.Failure("Db.RotationUnitQuaternion","Rotation must be a unit quaternion.");
     }
     public static Quaterniond FromAxisAngle(Vector3d axis, double angle)
     {
@@ -35,7 +35,7 @@ public readonly record struct Quaterniond(double X, double Y, double Z, double W
     {
         CadGuard.Finite(x,y,z);
         if(Math.Abs(x)>3600||Math.Abs(y)>3600||Math.Abs(z)>3600)
-            throw new CadValidationException("Work plane angles must be within ±3600 degrees.");
+            throw CadMessage.Failure("Db.WorkPlaneAnglesWithin3600","Work plane angles must be within ±3600 degrees.");
         const double radians=Math.PI/180;
         return FromAxisAngle(new(0,0,1),z*radians)*
             FromAxisAngle(new(0,1,0),y*radians)*FromAxisAngle(new(1,0,0),x*radians);
@@ -71,7 +71,7 @@ public readonly record struct RigidTransform3d(Vector3d Translation, Quaterniond
 }
 public readonly record struct Bounds3d(Vector3d Min, Vector3d Max)
 {
-    public void Validate() { Min.Validate(); Max.Validate(); if(Min.X>Max.X || Min.Y>Max.Y || Min.Z>Max.Z) throw new CadValidationException("Inverted bounds."); }
+    public void Validate() { Min.Validate(); Max.Validate(); if(Min.X>Max.X || Min.Y>Max.Y || Min.Z>Max.Z) throw CadMessage.Failure("Db.InvertedBounds","Inverted bounds."); }
 }
 public enum LengthUnit { Millimeter=0, Centimeter=1, Meter=2, Inch=3 }
 public sealed record DocumentGridSettings(bool Visible = true, double SpacingMm = 10, bool Snap = false)
@@ -79,7 +79,7 @@ public sealed record DocumentGridSettings(bool Visible = true, double SpacingMm 
     public void Validate()
     {
         if (!double.IsFinite(SpacingMm) || SpacingMm is < 0.1 or > 1000)
-            throw new CadValidationException("Grid spacing must be between 0.1 and 1000 mm.");
+            throw CadMessage.Failure("Db.GridSpacingBetween01","Grid spacing must be between 0.1 and 1000 mm.");
     }
 }
 public enum DocumentWorkPlaneKind { XY = 0, XZ = 1, YZ = 2, Custom = 3 }
@@ -90,11 +90,11 @@ public sealed record DocumentWorkPlaneSettings(DocumentWorkPlaneKind Kind = Docu
     public void Validate()
     {
         if (!Enum.IsDefined(Kind) || !double.IsFinite(OffsetMm) || Math.Abs(OffsetMm) > 1_000_000)
-            throw new CadValidationException("Work plane or offset is invalid (±1,000,000 mm).");
+            throw CadMessage.Failure("Db.WorkPlaneOffsetInvalid1","Work plane or offset is invalid (±1,000,000 mm).");
         CustomOrigin.Validate();CustomRotation.Validate();
         if (Kind==DocumentWorkPlaneKind.Custom &&
             (Math.Abs(CustomOrigin.X)>1_000_000||Math.Abs(CustomOrigin.Y)>1_000_000||Math.Abs(CustomOrigin.Z)>1_000_000))
-            throw new CadValidationException("Custom plane origin must stay within ±1,000,000 mm.");
+            throw CadMessage.Failure("Db.CustomPlaneOriginStayWithin","Custom plane origin must stay within ±1,000,000 mm.");
     }
     public Quaterniond Rotation => Kind switch
     {
@@ -102,7 +102,7 @@ public sealed record DocumentWorkPlaneSettings(DocumentWorkPlaneKind Kind = Docu
         DocumentWorkPlaneKind.XZ => Quaterniond.FromAxisAngle(new(1,0,0),-Math.PI/2),
         DocumentWorkPlaneKind.YZ => new(0.5,0.5,0.5,0.5),
         DocumentWorkPlaneKind.Custom => CustomRotation,
-        _ => throw new CadValidationException("Invalid work plane.")
+        _ => throw CadMessage.Failure("Db.InvalidWorkPlane","Invalid work plane.")
     };
     public Vector3d Normal => Rotation.Rotate(Vector3d.UnitZ);
     public Vector3d Origin => (Kind==DocumentWorkPlaneKind.Custom?CustomOrigin:Vector3d.Zero)+Normal*OffsetMm;
@@ -115,7 +115,7 @@ public sealed record DocumentOriginSettings(bool Visible = true, DocumentOriginS
     public void Validate()
     {
         if (!Enum.IsDefined(Style) || !double.IsFinite(SizeMm) || SizeMm is < 1 or > 1000)
-            throw new CadValidationException("Origin axes style or size is invalid (1–1000 mm).");
+            throw CadMessage.Failure("Db.OriginAxesStyleSizeInvalid","Origin axes style or size is invalid (1–1000 mm).");
     }
 }
 public sealed record DocumentSettings(LengthUnit DisplayUnit = LengthUnit.Millimeter, int DecimalPlaces = 3, double LinearToleranceMm = 1e-7, double AngularToleranceRad = 1e-9)
@@ -129,14 +129,14 @@ public sealed record DocumentSettings(LengthUnit DisplayUnit = LengthUnit.Millim
     public uint BackgroundBottomArgb { get; init; } = DefaultBackgroundBottomArgb;
     public void Validate()
     {
-        if(!Enum.IsDefined(DisplayUnit) || DecimalPlaces is < 0 or > 12) throw new CadValidationException("Invalid document units.");
+        if(!Enum.IsDefined(DisplayUnit) || DecimalPlaces is < 0 or > 12) throw CadMessage.Failure("Db.InvalidDocumentUnits","Invalid document units.");
         CadGuard.Positive(LinearToleranceMm,AngularToleranceRad);
-        (Grid ?? throw new CadValidationException("Missing document grid settings.")).Validate();
-        (WorkPlane ?? throw new CadValidationException("Missing document work plane.")).Validate();
-        (Origin ?? throw new CadValidationException("Missing document origin settings.")).Validate();
+        (Grid ?? throw CadMessage.Failure("Db.MissingDocumentGridSettings","Missing document grid settings.")).Validate();
+        (WorkPlane ?? throw CadMessage.Failure("Db.MissingDocumentWorkPlane","Missing document work plane.")).Validate();
+        (Origin ?? throw CadMessage.Failure("Db.MissingDocumentOriginSettings","Missing document origin settings.")).Validate();
         if ((BackgroundTopArgb & 0xFF000000u) != 0xFF000000u ||
             (BackgroundBottomArgb & 0xFF000000u) != 0xFF000000u)
-            throw new CadValidationException("Document background colors must be opaque.");
+            throw CadMessage.Failure("Db.DocumentBackgroundColorsOpaque","Document background colors must be opaque.");
     }
     public static double MillimetersPerUnit(LengthUnit unit) => unit switch
     {
