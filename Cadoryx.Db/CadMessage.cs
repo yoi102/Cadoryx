@@ -12,4 +12,6 @@ public sealed record CadMessage(string Key,string Text,params object[] Arguments
     /// <summary>A refusal with this message: <see cref="Exception.Message"/> is the English text.</summary>
     public CadValidationException Failure(){var error=new CadValidationException(Text);error.Data[DataKey]=this;return error;}
     public static CadValidationException Failure(string key,string text,params object[] arguments)=>new CadMessage(key,text,arguments).Failure();
+    /// <summary>Attaches this message to an exception of another type, which keeps its type (callers may catch it by type) and its English text.</summary>
+    public TException On<TException>(TException error) where TException:Exception{error.Data[DataKey]=this;return error;}
 }
