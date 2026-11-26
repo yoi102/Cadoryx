@@ -257,7 +257,7 @@
     <value>Always on top</value>
   </data>
   <data name="AngularDeviation" xml:space="preserve">
-    <value>Angular deviation</value>
+    <value>Angular deviation (°)</value>
   </data>
   <data name="ApplicationSettingsApplied" xml:space="preserve">
     <value>Application settings applied.</value>
@@ -401,7 +401,7 @@
     <value>Layer locked</value>
   </data>
   <data name="LinearDeviation" xml:space="preserve">
-    <value>Linear deviation</value>
+    <value>Linear deviation (mm)</value>
   </data>
   <data name="Material" xml:space="preserve">
     <value>Material</value>
@@ -461,7 +461,7 @@
     <value>Revolve</value>
   </data>
   <data name="PositionXYZ" xml:space="preserve">
-    <value>Position (X, Y, Z)</value>
+    <value>Position X, Y, Z (mm)</value>
   </data>
   <data name="PreviewReadyStatus" xml:space="preserve">
     <value>Preview ready.</value>
@@ -515,13 +515,13 @@
     <value>Single selection</value>
   </data>
   <data name="SizeXRadius" xml:space="preserve">
-    <value>Size X / radius</value>
+    <value>Size X / radius (mm)</value>
   </data>
   <data name="SizeY" xml:space="preserve">
     <value>Size Y</value>
   </data>
   <data name="SizeZDistance" xml:space="preserve">
-    <value>Size Z / distance</value>
+    <value>Size Z / distance (mm)</value>
   </data>
   <data name="StepFilter" xml:space="preserve">
     <value>STEP files (*.step;*.stp)|*.step;*.stp|All files (*.*)|*.*</value>
@@ -3645,15 +3645,15 @@
   <data name="Cone" xml:space="preserve"><value>Cone</value></data>
   <data name="Torus" xml:space="preserve"><value>Torus</value></data>
   <data name="Wedge" xml:space="preserve"><value>Wedge</value></data>
-  <data name="PrimitiveWidth" xml:space="preserve"><value>Width X</value></data>
-  <data name="PrimitiveDepth" xml:space="preserve"><value>Depth Y</value></data>
-  <data name="PrimitiveHeight" xml:space="preserve"><value>Height Z</value></data>
-  <data name="PrimitiveRadius" xml:space="preserve"><value>Radius</value></data>
-  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>Bottom radius</value></data>
-  <data name="PrimitiveTopRadius" xml:space="preserve"><value>Top radius (0 = apex)</value></data>
-  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>Major radius</value></data>
-  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>Tube radius</value></data>
-  <data name="PrimitiveTopWidth" xml:space="preserve"><value>Top width (0 = ridge)</value></data>
+  <data name="PrimitiveWidth" xml:space="preserve"><value>Width X (mm)</value></data>
+  <data name="PrimitiveDepth" xml:space="preserve"><value>Depth Y (mm)</value></data>
+  <data name="PrimitiveHeight" xml:space="preserve"><value>Height Z (mm)</value></data>
+  <data name="PrimitiveRadius" xml:space="preserve"><value>Radius (mm)</value></data>
+  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>Bottom radius (mm)</value></data>
+  <data name="PrimitiveTopRadius" xml:space="preserve"><value>Top radius (mm, 0 = apex)</value></data>
+  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>Major radius (mm)</value></data>
+  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>Tube radius (mm)</value></data>
+  <data name="PrimitiveTopWidth" xml:space="preserve"><value>Top width (mm, 0 = ridge)</value></data>
   <data name="ExtrusionUpToNext" xml:space="preserve"><value>Up to next</value></data>
   <data name="ExtrusionUpToVertex" xml:space="preserve"><value>Up to vertex</value></data>
   <data name="ExtrusionVertexPoint" xml:space="preserve"><value>Vertex point (part coordinates)</value></data>
@@ -4926,5 +4926,125 @@
   </data>
   <data name="VaultFileMissingFormat" xml:space="preserve">
     <value>{0} does not exist.</value>
+  </data>
+  <data name="MessageLevelInformation" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="MessageLevelWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="MessageLevelError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="TerminalKindInfo" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="TerminalKindAction" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="TerminalKindError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="TerminalKindWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="TerminalKindInput" xml:space="preserve">
+    <value>Input</value>
+  </data>
+  <data name="TerminalKindOutput" xml:space="preserve">
+    <value>Output</value>
+  </data>
+  <data name="TerminalRepeatFormat" xml:space="preserve">
+    <value>Repeat: {0}</value>
+  </data>
+  <data name="TerminalToolActiveFormat" xml:space="preserve">
+    <value>Tool active: {0}</value>
+  </data>
+  <data name="TerminalViewFormat" xml:space="preserve">
+    <value>View: {0}</value>
+  </data>
+  <data name="TerminalFitView" xml:space="preserve">
+    <value>Fit view</value>
+  </data>
+  <data name="TerminalHelpHint" xml:space="preserve">
+    <value>Type HELP to see available commands.</value>
+  </data>
+  <data name="NoActiveDocument" xml:space="preserve">
+    <value>No active document.</value>
+  </data>
+  <data name="ActiveDocumentFormat" xml:space="preserve">
+    <value>Active document: {0}</value>
+  </data>
+  <data name="AiStatusThinking" xml:space="preserve">
+    <value>Thinking…</value>
+  </data>
+  <data name="AiStatusError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="AiStatusStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="AiStatusLoadingModels" xml:space="preserve">
+    <value>Loading models…</value>
+  </data>
+  <data name="AiModelCountFormat" xml:space="preserve">
+    <value>{0} models</value>
+  </data>
+  <data name="AiStatusConfiguredFormat" xml:space="preserve">
+    <value>{0} configured</value>
+  </data>
+  <data name="AiSelectLmStudioModel" xml:space="preserve">
+    <value>Select an LM Studio model first.</value>
+  </data>
+  <data name="AiWelcome" xml:space="preserve">
+    <value>Configure a provider, then ask about the active CAD document. Type HELP in the command panel to see the available CAD actions.</value>
+  </data>
+  <data name="AiConnectionChanged" xml:space="preserve">
+    <value>AI connection changed; a new conversation has started.</value>
+  </data>
+  <data name="AiNoText" xml:space="preserve">
+    <value>The model returned no text.</value>
+  </data>
+  <data name="AiContextReduced" xml:space="preserve">
+    <value>The conversation was shortened to fit the model&apos;s context window.</value>
+  </data>
+  <data name="AiRoleUser" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="AiRoleAssistant" xml:space="preserve">
+    <value>Assistant</value>
+  </data>
+  <data name="AiRoleSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="AiRoleTool" xml:space="preserve">
+    <value>Tool</value>
+  </data>
+  <data name="AiRoleError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="AiRemoveAttachment" xml:space="preserve">
+    <value>Remove attachment</value>
+  </data>
+  <data name="DefaultPartNameFormat" xml:space="preserve">
+    <value>Part {0}</value>
+  </data>
+  <data name="ScaleFactorMustBePositive" xml:space="preserve">
+    <value>The scale factor must be greater than 0.</value>
+  </data>
+  <data name="ThicknessMustBePositive" xml:space="preserve">
+    <value>The thickness must be greater than 0.</value>
+  </data>
+  <data name="CopyCountAtLeastTwo" xml:space="preserve">
+    <value>There must be at least 2 copies.</value>
+  </data>
+  <data name="ScaleCenterAxisFormat" xml:space="preserve">
+    <value>Centre {0} (mm)</value>
+  </data>
+  <data name="ViewportDrawingReadOnly" xml:space="preserve">
+    <value>This document is read-only: new bodies cannot be drawn in it.</value>
+  </data>
+  <data name="ViewportDrawingRolledBack" xml:space="preserve">
+    <value>The history is rolled back: set the sizes in the panel and use Calculate preview to insert here, or return to the end to draw in the viewport.</value>
   </data>
 </root>

@@ -235,7 +235,7 @@
     <value>常に手前に表示</value>
   </data>
   <data name="AngularDeviation" xml:space="preserve">
-    <value>角度偏差</value>
+    <value>角度偏差 (°)</value>
   </data>
   <data name="ApplicationSettingsApplied" xml:space="preserve">
     <value>アプリケーション設定を適用しました。</value>
@@ -379,7 +379,7 @@
     <value>画層をロック</value>
   </data>
   <data name="LinearDeviation" xml:space="preserve">
-    <value>線形偏差</value>
+    <value>線形偏差 (mm)</value>
   </data>
   <data name="Material" xml:space="preserve">
     <value>マテリアル</value>
@@ -439,7 +439,7 @@
     <value>回転</value>
   </data>
   <data name="PositionXYZ" xml:space="preserve">
-    <value>位置 (X、Y、Z)</value>
+    <value>位置 X、Y、Z (mm)</value>
   </data>
   <data name="PreviewReadyStatus" xml:space="preserve">
     <value>プレビュー準備完了。</value>
@@ -493,13 +493,13 @@
     <value>単一選択</value>
   </data>
   <data name="SizeXRadius" xml:space="preserve">
-    <value>サイズ X / 半径</value>
+    <value>サイズ X / 半径 (mm)</value>
   </data>
   <data name="SizeY" xml:space="preserve">
     <value>サイズ Y</value>
   </data>
   <data name="SizeZDistance" xml:space="preserve">
-    <value>サイズ Z / 距離</value>
+    <value>サイズ Z / 距離 (mm)</value>
   </data>
   <data name="StepFilter" xml:space="preserve">
     <value>STEP ファイル (*.step;*.stp)|*.step;*.stp|すべてのファイル (*.*)|*.*</value>
@@ -3623,15 +3623,15 @@
   <data name="Cone" xml:space="preserve"><value>円錐</value></data>
   <data name="Torus" xml:space="preserve"><value>トーラス</value></data>
   <data name="Wedge" xml:space="preserve"><value>くさび</value></data>
-  <data name="PrimitiveWidth" xml:space="preserve"><value>幅 X</value></data>
-  <data name="PrimitiveDepth" xml:space="preserve"><value>奥行き Y</value></data>
-  <data name="PrimitiveHeight" xml:space="preserve"><value>高さ Z</value></data>
-  <data name="PrimitiveRadius" xml:space="preserve"><value>半径</value></data>
-  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>底面半径</value></data>
-  <data name="PrimitiveTopRadius" xml:space="preserve"><value>上面半径（0 = 頂点）</value></data>
-  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>主半径</value></data>
-  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>管半径</value></data>
-  <data name="PrimitiveTopWidth" xml:space="preserve"><value>上面幅（0 = 稜線）</value></data>
+  <data name="PrimitiveWidth" xml:space="preserve"><value>幅 X (mm)</value></data>
+  <data name="PrimitiveDepth" xml:space="preserve"><value>奥行き Y (mm)</value></data>
+  <data name="PrimitiveHeight" xml:space="preserve"><value>高さ Z (mm)</value></data>
+  <data name="PrimitiveRadius" xml:space="preserve"><value>半径 (mm)</value></data>
+  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>底面半径 (mm)</value></data>
+  <data name="PrimitiveTopRadius" xml:space="preserve"><value>上面半径（mm、0 = 頂点）</value></data>
+  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>主半径 (mm)</value></data>
+  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>管半径 (mm)</value></data>
+  <data name="PrimitiveTopWidth" xml:space="preserve"><value>上面幅（mm、0 = 稜線）</value></data>
   <data name="ExtrusionUpToNext" xml:space="preserve"><value>次の面まで</value></data>
   <data name="ExtrusionUpToVertex" xml:space="preserve"><value>頂点まで</value></data>
   <data name="ExtrusionVertexPoint" xml:space="preserve"><value>頂点位置（部品座標）</value></data>
@@ -4904,5 +4904,125 @@
   </data>
   <data name="VaultFileMissingFormat" xml:space="preserve">
     <value>{0} は存在しません。</value>
+  </data>
+  <data name="MessageLevelInformation" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="MessageLevelWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="MessageLevelError" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="TerminalKindInfo" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="TerminalKindAction" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="TerminalKindError" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="TerminalKindWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="TerminalKindInput" xml:space="preserve">
+    <value>入力</value>
+  </data>
+  <data name="TerminalKindOutput" xml:space="preserve">
+    <value>出力</value>
+  </data>
+  <data name="TerminalRepeatFormat" xml:space="preserve">
+    <value>繰り返し: {0}</value>
+  </data>
+  <data name="TerminalToolActiveFormat" xml:space="preserve">
+    <value>使用中のツール: {0}</value>
+  </data>
+  <data name="TerminalViewFormat" xml:space="preserve">
+    <value>ビュー: {0}</value>
+  </data>
+  <data name="TerminalFitView" xml:space="preserve">
+    <value>全体表示</value>
+  </data>
+  <data name="TerminalHelpHint" xml:space="preserve">
+    <value>HELP と入力すると使えるコマンドが表示されます。</value>
+  </data>
+  <data name="NoActiveDocument" xml:space="preserve">
+    <value>アクティブなドキュメントはありません。</value>
+  </data>
+  <data name="ActiveDocumentFormat" xml:space="preserve">
+    <value>アクティブなドキュメント: {0}</value>
+  </data>
+  <data name="AiStatusThinking" xml:space="preserve">
+    <value>考え中…</value>
+  </data>
+  <data name="AiStatusError" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="AiStatusStopped" xml:space="preserve">
+    <value>停止しました</value>
+  </data>
+  <data name="AiStatusLoadingModels" xml:space="preserve">
+    <value>モデルを読み込んでいます…</value>
+  </data>
+  <data name="AiModelCountFormat" xml:space="preserve">
+    <value>{0} 個のモデル</value>
+  </data>
+  <data name="AiStatusConfiguredFormat" xml:space="preserve">
+    <value>{0} を設定しました</value>
+  </data>
+  <data name="AiSelectLmStudioModel" xml:space="preserve">
+    <value>先に LM Studio のモデルを選んでください。</value>
+  </data>
+  <data name="AiWelcome" xml:space="preserve">
+    <value>プロバイダーを設定してから、アクティブな CAD ドキュメントについて質問してください。コマンド パネルで HELP と入力すると、使える CAD 操作が表示されます。</value>
+  </data>
+  <data name="AiConnectionChanged" xml:space="preserve">
+    <value>AI の接続が変わったため、新しい会話を始めました。</value>
+  </data>
+  <data name="AiNoText" xml:space="preserve">
+    <value>モデルはテキストを返しませんでした。</value>
+  </data>
+  <data name="AiContextReduced" xml:space="preserve">
+    <value>モデルのコンテキスト ウィンドウに収まるよう会話を短くしました。</value>
+  </data>
+  <data name="AiRoleUser" xml:space="preserve">
+    <value>あなた</value>
+  </data>
+  <data name="AiRoleAssistant" xml:space="preserve">
+    <value>アシスタント</value>
+  </data>
+  <data name="AiRoleSystem" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="AiRoleTool" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="AiRoleError" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="AiRemoveAttachment" xml:space="preserve">
+    <value>添付ファイルを外す</value>
+  </data>
+  <data name="DefaultPartNameFormat" xml:space="preserve">
+    <value>部品 {0}</value>
+  </data>
+  <data name="ScaleFactorMustBePositive" xml:space="preserve">
+    <value>拡大縮小率は 0 より大きくしてください。</value>
+  </data>
+  <data name="ThicknessMustBePositive" xml:space="preserve">
+    <value>厚さは 0 より大きくしてください。</value>
+  </data>
+  <data name="CopyCountAtLeastTwo" xml:space="preserve">
+    <value>数は 2 以上にしてください。</value>
+  </data>
+  <data name="ScaleCenterAxisFormat" xml:space="preserve">
+    <value>中心 {0} (mm)</value>
+  </data>
+  <data name="ViewportDrawingReadOnly" xml:space="preserve">
+    <value>このドキュメントは読み取り専用のため、新しいボディを描けません。</value>
+  </data>
+  <data name="ViewportDrawingRolledBack" xml:space="preserve">
+    <value>履歴が戻されています。パネルで寸法を設定し「プレビューを計算」でここに挿入するか、末尾に戻ってからビューポートで描いてください。</value>
   </data>
 </root>

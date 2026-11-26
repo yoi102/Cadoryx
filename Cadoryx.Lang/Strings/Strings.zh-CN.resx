@@ -235,7 +235,7 @@
     <value>窗口置顶</value>
   </data>
   <data name="AngularDeviation" xml:space="preserve">
-    <value>角度偏差</value>
+    <value>角度偏差（°）</value>
   </data>
   <data name="ApplicationSettingsApplied" xml:space="preserve">
     <value>应用设置已应用。</value>
@@ -379,7 +379,7 @@
     <value>图层已锁定</value>
   </data>
   <data name="LinearDeviation" xml:space="preserve">
-    <value>线性偏差</value>
+    <value>线性偏差（mm）</value>
   </data>
   <data name="Material" xml:space="preserve">
     <value>材质</value>
@@ -439,7 +439,7 @@
     <value>旋转</value>
   </data>
   <data name="PositionXYZ" xml:space="preserve">
-    <value>位置（X、Y、Z）</value>
+    <value>位置 X、Y、Z（mm）</value>
   </data>
   <data name="PreviewReadyStatus" xml:space="preserve">
     <value>预览就绪。</value>
@@ -493,13 +493,13 @@
     <value>单选</value>
   </data>
   <data name="SizeXRadius" xml:space="preserve">
-    <value>尺寸 X / 半径</value>
+    <value>尺寸 X / 半径（mm）</value>
   </data>
   <data name="SizeY" xml:space="preserve">
     <value>尺寸 Y</value>
   </data>
   <data name="SizeZDistance" xml:space="preserve">
-    <value>尺寸 Z / 距离</value>
+    <value>尺寸 Z / 距离（mm）</value>
   </data>
   <data name="StepFilter" xml:space="preserve">
     <value>STEP 文件 (*.step;*.stp)|*.step;*.stp|所有文件 (*.*)|*.*</value>
@@ -3623,15 +3623,15 @@
   <data name="Cone" xml:space="preserve"><value>圆锥</value></data>
   <data name="Torus" xml:space="preserve"><value>圆环</value></data>
   <data name="Wedge" xml:space="preserve"><value>楔形</value></data>
-  <data name="PrimitiveWidth" xml:space="preserve"><value>宽度 X</value></data>
-  <data name="PrimitiveDepth" xml:space="preserve"><value>深度 Y</value></data>
-  <data name="PrimitiveHeight" xml:space="preserve"><value>高度 Z</value></data>
-  <data name="PrimitiveRadius" xml:space="preserve"><value>半径</value></data>
-  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>底面半径</value></data>
-  <data name="PrimitiveTopRadius" xml:space="preserve"><value>顶面半径（0 = 尖顶）</value></data>
-  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>主半径</value></data>
-  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>管半径</value></data>
-  <data name="PrimitiveTopWidth" xml:space="preserve"><value>顶面宽度（0 = 棱线）</value></data>
+  <data name="PrimitiveWidth" xml:space="preserve"><value>宽度 X（mm）</value></data>
+  <data name="PrimitiveDepth" xml:space="preserve"><value>深度 Y（mm）</value></data>
+  <data name="PrimitiveHeight" xml:space="preserve"><value>高度 Z（mm）</value></data>
+  <data name="PrimitiveRadius" xml:space="preserve"><value>半径（mm）</value></data>
+  <data name="PrimitiveBottomRadius" xml:space="preserve"><value>底面半径（mm）</value></data>
+  <data name="PrimitiveTopRadius" xml:space="preserve"><value>顶面半径（mm，0 = 尖顶）</value></data>
+  <data name="PrimitiveMajorRadius" xml:space="preserve"><value>主半径（mm）</value></data>
+  <data name="PrimitiveTubeRadius" xml:space="preserve"><value>管半径（mm）</value></data>
+  <data name="PrimitiveTopWidth" xml:space="preserve"><value>顶面宽度（mm，0 = 棱线）</value></data>
   <data name="ExtrusionUpToNext" xml:space="preserve"><value>到下一面</value></data>
   <data name="ExtrusionUpToVertex" xml:space="preserve"><value>到顶点</value></data>
   <data name="ExtrusionVertexPoint" xml:space="preserve"><value>顶点位置（零件坐标）</value></data>
@@ -4904,5 +4904,125 @@
   </data>
   <data name="VaultFileMissingFormat" xml:space="preserve">
     <value>{0} 不存在。</value>
+  </data>
+  <data name="MessageLevelInformation" xml:space="preserve">
+    <value>信息</value>
+  </data>
+  <data name="MessageLevelWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="MessageLevelError" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="TerminalKindInfo" xml:space="preserve">
+    <value>信息</value>
+  </data>
+  <data name="TerminalKindAction" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="TerminalKindError" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="TerminalKindWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="TerminalKindInput" xml:space="preserve">
+    <value>输入</value>
+  </data>
+  <data name="TerminalKindOutput" xml:space="preserve">
+    <value>输出</value>
+  </data>
+  <data name="TerminalRepeatFormat" xml:space="preserve">
+    <value>重复：{0}</value>
+  </data>
+  <data name="TerminalToolActiveFormat" xml:space="preserve">
+    <value>当前工具：{0}</value>
+  </data>
+  <data name="TerminalViewFormat" xml:space="preserve">
+    <value>视图：{0}</value>
+  </data>
+  <data name="TerminalFitView" xml:space="preserve">
+    <value>适应窗口</value>
+  </data>
+  <data name="TerminalHelpHint" xml:space="preserve">
+    <value>输入 HELP 查看可用命令。</value>
+  </data>
+  <data name="NoActiveDocument" xml:space="preserve">
+    <value>没有活动文档。</value>
+  </data>
+  <data name="ActiveDocumentFormat" xml:space="preserve">
+    <value>活动文档：{0}</value>
+  </data>
+  <data name="AiStatusThinking" xml:space="preserve">
+    <value>思考中…</value>
+  </data>
+  <data name="AiStatusError" xml:space="preserve">
+    <value>出错</value>
+  </data>
+  <data name="AiStatusStopped" xml:space="preserve">
+    <value>已停止</value>
+  </data>
+  <data name="AiStatusLoadingModels" xml:space="preserve">
+    <value>正在加载模型…</value>
+  </data>
+  <data name="AiModelCountFormat" xml:space="preserve">
+    <value>{0} 个模型</value>
+  </data>
+  <data name="AiStatusConfiguredFormat" xml:space="preserve">
+    <value>{0} 已配置</value>
+  </data>
+  <data name="AiSelectLmStudioModel" xml:space="preserve">
+    <value>请先选择一个 LM Studio 模型。</value>
+  </data>
+  <data name="AiWelcome" xml:space="preserve">
+    <value>先配置 AI 提供方，然后就当前的 CAD 文档提问。在命令面板中输入 HELP 可查看可用的 CAD 操作。</value>
+  </data>
+  <data name="AiConnectionChanged" xml:space="preserve">
+    <value>AI 连接已更改，已开始新的对话。</value>
+  </data>
+  <data name="AiNoText" xml:space="preserve">
+    <value>模型没有返回文字。</value>
+  </data>
+  <data name="AiContextReduced" xml:space="preserve">
+    <value>对话已缩短，以适应模型的上下文窗口。</value>
+  </data>
+  <data name="AiRoleUser" xml:space="preserve">
+    <value>你</value>
+  </data>
+  <data name="AiRoleAssistant" xml:space="preserve">
+    <value>助手</value>
+  </data>
+  <data name="AiRoleSystem" xml:space="preserve">
+    <value>系统</value>
+  </data>
+  <data name="AiRoleTool" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="AiRoleError" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="AiRemoveAttachment" xml:space="preserve">
+    <value>移除附件</value>
+  </data>
+  <data name="DefaultPartNameFormat" xml:space="preserve">
+    <value>零件 {0}</value>
+  </data>
+  <data name="ScaleFactorMustBePositive" xml:space="preserve">
+    <value>缩放比例必须大于 0。</value>
+  </data>
+  <data name="ThicknessMustBePositive" xml:space="preserve">
+    <value>厚度必须大于 0。</value>
+  </data>
+  <data name="CopyCountAtLeastTwo" xml:space="preserve">
+    <value>数量至少为 2。</value>
+  </data>
+  <data name="ScaleCenterAxisFormat" xml:space="preserve">
+    <value>中心 {0}（mm）</value>
+  </data>
+  <data name="ViewportDrawingReadOnly" xml:space="preserve">
+    <value>此文档为只读，不能在其中绘制新实体。</value>
+  </data>
+  <data name="ViewportDrawingRolledBack" xml:space="preserve">
+    <value>历史已回退：请在面板中设置尺寸并用“计算预览”插入到此处，或返回历史末端后在视口中绘制。</value>
   </data>
 </root>
