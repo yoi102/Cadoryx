@@ -15,7 +15,7 @@ public sealed class KeyboardConventionTests
     private static string WpfPath(string relative,[CallerFilePath] string source="")=>
         Path.Combine(Path.GetDirectoryName(source)!,"..","Cadoryx.wpf",relative);
 
-    // SketchEditorWindow handles Esc itself: it first cancels the gesture in progress, then the editor.
+    // SketchEditorWindow handles Esc itself: the gesture, then the drawing tool, then the selection; it never closes the editor.
     public static TheoryData<string> EditorWindows=>new()
     {
         "AssemblyRepetitionEditorWindow","CamEditorWindow","ConfigurationEditorWindow","ContourLocalEditorWindow","DatumEditorWindow",

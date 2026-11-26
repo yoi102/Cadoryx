@@ -8,6 +8,9 @@
              xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:ModelingToolboxViewModel}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="12">
             <TextBlock Text="{I18N {x:Static r:LangKeys.ModelingParameters}}"
@@ -175,14 +178,16 @@
                         <Button x:Name="UseLocalRevolveAxisButton" Content="{I18N {x:Static r:LangKeys.RevolveLocalAxis}}" Command="{Binding Document.UseLocalRevolveAxisCommand}" Margin="0,0,4,0" />
                         <Button x:Name="DetachRevolveAxisButton" Content="{I18N {x:Static r:LangKeys.DatumDetach}}" Command="{Binding Document.DetachRevolveAxisCommand}" IsEnabled="{Binding Document.CanDetachRevolveAxis}" />
                     </WrapPanel>
+                    <!-- The angle belongs to the revolve only; the primitives have no such value. -->
+                    <TextBlock Text="{I18N {x:Static r:LangKeys.RotationAngle}}" Margin="0,4,0,0" />
+                    <mah:NumericUpDown x:Name="RevolveAngleInput" Value="{Binding Document.AngleDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                       Minimum="0.01"
+                                       Maximum="360"
+                                       Margin="0,2,0,0" />
                 </StackPanel>
-                <TextBlock Text="{I18N {x:Static r:LangKeys.RotationAngle}}" />
-                <mah:NumericUpDown x:Name="RevolveAngleInput" Value="{Binding Document.AngleDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                   Minimum="0.01"
-                                   Maximum="360"
-                                   Margin="0,2,0,8" />
 
                 <Expander IsEnabled="{Binding Document.CanEditProfilePoints}" Header="{I18N {x:Static r:LangKeys.ExtrudeRevolveProfile}}"
+                          Visibility="{Binding Document.IsProfileTool, Converter={StaticResource BooleanToVisibilityConverter}}"
                           Margin="0,0,0,8">
                     <StackPanel Margin="8,8,8,10">
                         <TextBlock Text="{I18N {x:Static r:LangKeys.ProfileInstruction}}"

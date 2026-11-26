@@ -76,7 +76,8 @@ public sealed class CadoryxGeneralSettings
 {
     public CadNotificationAnchor NotificationAnchor { get; set; } = CadNotificationAnchor.ApplicationWindow;
     public bool IsDarkTheme { get; set; } = true;
-    public int CultureLcid { get; set; } = 1033;
+    /// <summary>The interface language; a new installation starts in the system language when it is one of the three offered.</summary>
+    public int CultureLcid { get; set; } = SystemCultureLcid();
     public uint PrimaryColor { get; set; } = 0xFF3F51B5;
     public uint SecondaryColor { get; set; } = 0xFF03A9F4;
     /// <summary>Lets external AI agents operate the open documents through the Cadoryx MCP server (current Windows user only).</summary>
@@ -88,6 +89,15 @@ public sealed class CadoryxGeneralSettings
     /// <summary>Bearer token HTTP clients must send; generated on first use, regenerated only on request.</summary>
     public string McpHttpToken { get; set; } = "";
 
+    /// <summary>Chinese (2052) or Japanese (1041) when Windows shows that language, English (1033) otherwise.</summary>
+    public static int SystemCultureLcid() => SystemCultureLcid(System.Globalization.CultureInfo.InstalledUICulture);
+    public static int SystemCultureLcid(System.Globalization.CultureInfo culture) => culture.TwoLetterISOLanguageName switch
+    {
+        "zh" => 2052,
+        "ja" => 1041,
+        _ => 1033
+    };
+
     public static string NewMcpToken() =>
         Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
@@ -95,7 +105,7 @@ public sealed class CadoryxGeneralSettings
     {
         if (!Enum.IsDefined(NotificationAnchor))NotificationAnchor=CadNotificationAnchor.ApplicationWindow;
         if (CultureLcid is not (1033 or 1041 or 2052))
-            CultureLcid = 1033;
+            CultureLcid = SystemCultureLcid();
         if (McpHttpPort is < 1024 or > 65535)
             McpHttpPort = DefaultMcpHttpPort;
         McpHttpToken = McpHttpToken?.Trim() ?? "";

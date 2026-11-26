@@ -12,6 +12,7 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform;
+using Cadoryx.ViewModels.Services.Platform.Settings;
 using Cadoryx.wpf;
 using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
@@ -236,5 +237,49 @@ public sealed partial class EditorWindowTests
             try{Directory.Delete(root,true);}catch(IOException){}
         }
         Assert.Equal(before,Own());
+    }
+
+    /// <summary>
+    /// The saved language is applied before the main window is made, so the whole window is in that language. Before
+    /// 2026-11-26 the window was built in the system language and switched afterwards: panel titles and messages stayed
+    /// in one language while the ribbon and the parameter panel showed the other.
+    /// </summary>
+    [ViewportFact]
+    public async Task TheMainWindowIsInTheSavedLanguageOnlyEvenWhenWindowsUsesAnother()
+    {
+        var root=Directory.CreateTempSubdirectory("cadoryx-user-").FullName;
+        Environment.SetEnvironmentVariable("CADORYX_USER_DATA",root);Environment.SetEnvironmentVariable("CADORYX_ASSET_STORE","memory");
+        try
+        {
+            await desktop.Run(async ()=>
+            {
+                Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();Ioc.Default.ConfigureServices(provider);
+                var culture=provider.GetRequiredService<IApplicationCultureService>();
+                culture.ChangeCulture(1033); // Windows in English, as on the machine where this was found.
+                var store=provider.GetRequiredService<IApplicationSettingsStore>();var saved=store.Load();saved.General.CultureLcid=2052;store.Save(saved);
+                App.ApplySavedCulture(provider);
+                var window=provider.GetRequiredService<MainWindow>();var main=(MainWindowViewModel)window.DataContext;
+                try
+                {
+                    window.ShowActivated=false;window.Width=1400;window.Height=900;window.Show();await Until(()=>main.ActiveDocument is not null);await HiddenDesktop.Settle(200);
+                    var texts=Tree(window).OfType<TextBlock>().Where(t=>t.IsVisible).Select(t=>t.Text).Where(t=>t.Length>0).ToHashSet();
+                    texts.UnionWith(Tree(window).OfType<ContentControl>().Where(c=>c.IsVisible).Select(c=>c.Content as string).OfType<string>());
+                    foreach(var english in new[]{"Home","Modeling parameters","Draw in viewport","Creation target","Session history","Messages"})
+                        Assert.DoesNotContain(english,texts);
+                    Assert.Contains("建模参数",texts);Assert.Contains("主页",texts);
+                    // The revolve angle and the profile belong to the profile tools only; a box has neither.
+                    var angle=Tree(window).OfType<FrameworkElement>().Single(e=>e.Name=="RevolveAngleInput");
+                    main.ActiveDocument!.StartTool("Box");await HiddenDesktop.Settle(50);Assert.False(angle.IsVisible);
+                    main.ActiveDocument.StartTool("Revolve");await HiddenDesktop.Settle(50);Assert.True(angle.IsVisible);
+                    main.ActiveDocument.CancelViewportConstruction();
+                }
+                finally{window.CloseAfterSmoke();await HiddenDesktop.Settle(100);culture.ChangeCulture(1033);}
+            });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("CADORYX_USER_DATA",null);Environment.SetEnvironmentVariable("CADORYX_ASSET_STORE",null);
+            try{Directory.Delete(root,true);}catch(IOException){}
+        }
     }
 }

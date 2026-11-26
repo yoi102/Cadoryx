@@ -42,6 +42,17 @@ public partial class App : Application
 
         _serviceProvider = services.BuildServiceProvider();
         Ioc.Default.ConfigureServices(_serviceProvider);
+        ApplySavedCulture(_serviceProvider);
+    }
+
+    /// <summary>
+    /// Switches to the saved interface language before any window, panel or message is made. Done later (as the main
+    /// view model does), the parts made first keep the startup language and the window shows two languages at once.
+    /// </summary>
+    public static void ApplySavedCulture(IServiceProvider provider)
+    {
+        var settings = provider.GetRequiredService<IApplicationSettingsStore>().Load();
+        provider.GetRequiredService<IApplicationCultureService>().ChangeCulture(settings.General.CultureLcid);
     }
     protected override void OnStartup(StartupEventArgs e)
     {

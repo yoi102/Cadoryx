@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using Cadoryx.ViewModels;
 using MahApps.Metro.Controls;
 
@@ -64,11 +65,30 @@ public partial class SketchEditorWindow:MetroWindow
     }
     private async void OnKey(object sender,KeyEventArgs e)
     {
-        if(e.Key==Key.Escape){if(!Canvas.CancelGesture())Editor.CancelCommand.Execute(null);e.Handled=true;}
+        // An open drop-down and a multi-line box keep their own Esc and Enter.
+        if(e.Key is Key.Escape or Key.Enter&&OwnsKeys(Keyboard.FocusedElement as DependencyObject))return;
+        // Esc steps back one level: the gesture, then the drawing tool, then the selection. It never discards the
+        // sketch; that is the Cancel button (before 2026-11-26 a second Esc closed the editor and lost the draft).
+        if(e.Key==Key.Escape)
+        {
+            if(!Canvas.CancelGesture())
+            {
+                if(Editor.Tool!="Select")Editor.Tool="Select";
+                else Editor.Select(null);
+            }
+            e.Handled=true;
+        }
         else if(e.Key==Key.Enter&&Editor.CanEdit){await Editor.PreviewCommand.ExecuteAsync(null);e.Handled=true;}
         else if((Keyboard.Modifiers&ModifierKeys.Control)!=0&&Keyboard.FocusedElement is not TextBox)
         {if(e.Key==Key.Z){Editor.UndoCommand.Execute(null);e.Handled=true;}if(e.Key==Key.Y){Editor.RedoCommand.Execute(null);e.Handled=true;}}
         else if(e.Key==Key.Delete&&Keyboard.FocusedElement==Canvas){Editor.DeleteEntitiesCommand.Execute(null);e.Handled=true;}
+    }
+    internal static bool OwnsKeys(DependencyObject? focused)
+    {
+        if(focused is TextBox{AcceptsReturn:true})return true;
+        for(var node=focused;node is not null;node=node is Visual?VisualTreeHelper.GetParent(node):LogicalTreeHelper.GetParent(node))
+            if(node is ComboBox{IsDropDownOpen:true})return true;
+        return false;
     }
     private void OnCloseRequested(object? sender,EventArgs e){if(!closing)Close();}
     private async void OnClosing(object? sender,CancelEventArgs e)
