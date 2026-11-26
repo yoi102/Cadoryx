@@ -77,6 +77,18 @@ public sealed class GeneralSpanTests
     }
     /// <summary>A cubic in the plane y = −10 that goes up and to the right, turns back and goes on: three lines along Z over the middle meet it three times.</summary>
     private static TopoDS_Shape Fold()=>Swept(Spline(new(0,-10,4),new(12,-10,6),new(-2,-10,8),new(10,-10,10)));
+    /// <summary>A fold like the one above as a polynomial Bézier surface of degree 3 × 1; the larger <paramref name="over"/>, the deeper the fold around x = 5.</summary>
+    private static TopoDS_Shape FoldBezier(double over=2)
+    {
+        var x=new[]{0d,10+over,-over,10};var z=new[]{4d,6,8,10};
+        return FreeformAuthoring.CreateSurfaceFace(FreeformSurfaceDefinition.Bezier(4,2,Enumerable.Range(0,4).SelectMany(i=>new ModelPoint[]{new(x[i],-10,z[i]),new(x[i],20,z[i])})));
+    }
+    /// <summary>A round plane of radius 9 around (5, 5, z): a plane with a curved edge, which sends the pair to the analytic path.</summary>
+    private static TopoDS_Shape Disc(double z)
+    {
+        using var at=new gp_Pnt(5,5,z);using var up=new gp_Dir(0,0,1);using var axes=new gp_Ax2(at,up);using var circle=new gp_Circ(axes,9);
+        using var edge=new BRepBuilderAPI_MakeEdge(circle);using var wire=new BRepBuilderAPI_MakeWire(edge.Edge());using var maker=new BRepBuilderAPI_MakeFace(wire.Wire(),true);return maker.Face();
+    }
     /// <summary>The rational quadratic B-spline circle of radius 4 around (5, ·, 10) in the XZ plane, swept along Y as a degree 2 × 1 NURBS.</summary>
     private static FreeformSurfaceDefinition Nurbs(SurfaceParameterBounds? bounds=null)
     {
@@ -232,5 +244,16 @@ public sealed class GeneralSpanTests
         await Refused(FlatTorus(-10),Plane(20),profile:Annulus);
         // OCCT cannot check a surface of extrusion of a Bézier curve for self-interference (the check aborts); it is refused, not assumed clear.
         Assert.Contains("could not complete the self-interference check",await Refused(Swept(Edge(Trough(1,-10))),Plane(20)));
+    }
+
+    [Theory][InlineData(.3,false)][InlineData(.6,false)][InlineData(1d,false)][InlineData(2d,false)][InlineData(.3,true)][InlineData(.6,true)][InlineData(1d,true)][InlineData(2d,true)]
+    public async Task AFoldOfAPolynomialFreeformOnTheAnalyticPathIsRefusedAsAFold(double over,bool until)
+    {
+        // A polynomial Bézier near side (From or Until) with a curved-edge plane takes the existing analytic path: the face as it lies in the column. Its
+        // fold layers are closer than the √area = 3.46 mm prism whose self-interference check was the only fold guard there. Before the one-piece check was
+        // added these were refused only by accident (the volume difference identity or a failed Boolean), never as a fold; now they are refused as folds.
+        var (session,recipe,target)=await AnalyticSpanTests.Setup(until?Disc(2):FoldBezier(over),until?FoldBezier(over):Disc(14),RigidTransform3d.Identity,ExtrusionOperation.NewBody);await using var _=session;
+        var before=session.Snapshot;var error=await Assert.ThrowsAnyAsync<Exception>(()=>AnalyticSpanTests.Add(session,recipe,target));
+        Assert.Contains("folds back",error.Message);Assert.Same(before,session.Snapshot);
     }
 }
