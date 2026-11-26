@@ -238,40 +238,40 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             !double.IsFinite(TargetAngleRad)||TargetAngleRad<0||TargetAngleRad>Math.PI||
             Kind!=AssemblyConstraintKind.AngleAxes&&TargetAngleRad!=0&&Contact is not (TangentContact.ConeCone or
                 TangentContact.PointCone or TangentContact.ConePoint or TangentContact.ConeTorus or TangentContact.TorusCone))
-            throw new CadValidationException("Invalid assembly constraint.");
+            throw CadMessage.Failure("Db.InvalidAssemblyConstraint","Invalid assembly constraint.");
         if(Kind==AssemblyConstraintKind.Fixed)
         {
             if(FixedWorld is not {} world||SecondaryPath is not null||SecondaryDefinitionId is not null||TargetDistanceMm!=0)
-                throw new CadValidationException("Fixed constraint requires one instance and a world pose.");
+                throw CadMessage.Failure("Db.FixedConstraintRequiresInstanceWorld","Fixed constraint requires one instance and a world pose.");
             world.Validate();
         }
         else if(SecondaryPath is null||SecondaryDefinitionId is not {} secondary||
                 SecondaryPath.DocumentId!=document||SecondaryPath.Slots.IsEmpty||SecondaryPath.Slots.Length>128||
                 PrimaryPath.Equals(SecondaryPath)||
                 FixedWorld is not null||Kind is not (AssemblyConstraintKind.Distance or AssemblyConstraintKind.Tangent)&&TargetDistanceMm!=0)
-            throw new CadValidationException("Pair constraint requires two distinct instance paths.");
+            throw CadMessage.Failure("Db.PairConstraintRequiresTwoDistinct","Pair constraint requires two distinct instance paths.");
         else CadGuard.Id(secondary);
         if(Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
             AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate or AssemblyConstraintKind.Tangent)
         {
             if(PrimaryLocalAxis.Length<1e-10||SecondaryLocalAxis.Length<1e-10||
                Math.Abs(PrimaryLocalAxis.Length-1)>1e-8||Math.Abs(SecondaryLocalAxis.Length-1)>1e-8)
-                throw new CadValidationException("Assembly axes must be unit directions.");
+                throw CadMessage.Failure("Db.AssemblyAxesUnitDirections","Assembly axes must be unit directions.");
         }
         else if(PrimaryLocalAxis!=Vector3d.Zero||SecondaryLocalAxis!=Vector3d.Zero)
-            throw new CadValidationException("Point relations cannot contain axis directions.");
+            throw CadMessage.Failure("Db.PointRelationsCannotContainAxis","Point relations cannot contain axis directions.");
         foreach(var reference in new[]{PrimaryTopology,SecondaryTopology}.OfType<TopologyReference>())
         {
             reference.Validate();
             if(reference.DocumentId!=document||reference.Policy!=TopologyRebindPolicy.ExactRevision)
-                throw new CadValidationException("Assembly topology provenance must be exact and local.");
+                throw CadMessage.Failure("Db.AssemblyTopologyProvenanceExactLocal","Assembly topology provenance must be exact and local.");
         }
         if(Kind==AssemblyConstraintKind.Fixed&&SecondaryTopology is not null)
-            throw new CadValidationException("Fixed constraint has no second topology anchor.");
+            throw CadMessage.Failure("Db.FixedConstraintNoSecondTopology","Fixed constraint has no second topology anchor.");
         if(Kind==AssemblyConstraintKind.Fixed&&(PrimaryDatum is not null||SecondaryDatum is not null)||
            PrimaryDatum is not null&&PrimaryTopology is not null||
            SecondaryDatum is not null&&SecondaryTopology is not null)
-            throw new CadValidationException("Assembly datum and legacy topology anchors cannot overlap.");
+            throw CadMessage.Failure("Db.AssemblyDatumLegacyTopologyAnchors","Assembly datum and legacy topology anchors cannot overlap.");
         if(Kind==AssemblyConstraintKind.PlanarMate&&
             (PrimaryDatum is {} planeA&&planeA.Geometry!=AssemblyDatumGeometry.PlaneFace||
              SecondaryDatum is {} planeB&&planeB.Geometry!=AssemblyDatumGeometry.PlaneFace)||
@@ -281,14 +281,14 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
            Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or AssemblyConstraintKind.AngleAxes&&
             (PrimaryDatum?.Geometry==AssemblyDatumGeometry.SphereFace||SecondaryDatum?.Geometry==AssemblyDatumGeometry.SphereFace)||
            Kind==AssemblyConstraintKind.Tangent&&PrimaryDatum is not null&&Contact is null)
-            throw new CadValidationException("The selected analytic datum kind does not match the relation.");
+            throw CadMessage.Failure("Db.SelectedAnalyticDatumKindNot","The selected analytic datum kind does not match the relation.");
         foreach(var datum in new[]{PrimaryDatum,SecondaryDatum}.OfType<AssemblyDatumReference>())datum.Validate(document);
         if(PrimaryDatum is {} first&&(!first.Path.Equals(PrimaryPath)||first.DefinitionId!=PrimaryDefinitionId||
             first.LocalPoint!=PrimaryLocalPoint||PrimaryLocalAxis!=Vector3d.Zero&&first.LocalAxis!=PrimaryLocalAxis)||
            SecondaryDatum is {} secondDatum&&(!secondDatum.Path.Equals(SecondaryPath)||
             secondDatum.DefinitionId!=SecondaryDefinitionId||secondDatum.LocalPoint!=SecondaryLocalPoint||
             SecondaryLocalAxis!=Vector3d.Zero&&secondDatum.LocalAxis!=SecondaryLocalAxis))
-            throw new CadValidationException("Assembly datum does not match its relation endpoint.");
+            throw CadMessage.Failure("Db.AssemblyDatumNotMatchRelation","Assembly datum does not match its relation endpoint.");
         if(Contact is {} touching)ValidateTangentTarget(touching);
     }
 
@@ -299,47 +299,47 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
         if(AssemblyPointContact.Covers(contact,TargetDistanceMm))
         {
             if(!AssemblyPointContact.Admissible(contact,TargetDistanceMm,TargetAngleRad,PrimaryDatum!,SecondaryDatum!))
-                throw new CadValidationException(contact is TangentContact.AxisTorus or TangentContact.TorusAxis?
-                    "A ring leans on a cylinder at the sum of the radii from outside, or their difference inside a bore.":
-                    "The round faces touch at the sum of their radii from outside or the difference from inside only.");
+                throw contact is TangentContact.AxisTorus or TangentContact.TorusAxis?
+                    CadMessage.Failure("Db.RingOnCylinderRadii","A ring leans on a cylinder at the sum of the radii from outside, or their difference inside a bore."):
+                    CadMessage.Failure("Db.RoundFacesTouchRadii","The round faces touch at the sum of their radii from outside or the difference from inside only.");
             return;
         }
         switch(contact)
         {
             case TangentContact.PlaneCone:
-                if(TargetDistanceMm!=0)throw new CadValidationException("A cone lies on a plane with its apex on it: no distance.");
+                if(TargetDistanceMm!=0)throw CadMessage.Failure("Db.ConeLiesPlaneApexNo","A cone lies on a plane with its apex on it: no distance.");
                 break;
             case TangentContact.AxisCone or TangentContact.ConeAxis:
             {
                 var (cylinder,cone)=contact==TangentContact.AxisCone?(PrimaryDatum!,SecondaryDatum!):(SecondaryDatum!,PrimaryDatum!);
                 double lean=ConeLean(cone);
                 if(!Near(TargetDistanceMm,cylinder.RadiusMm+lean)&&!(ConeFitsInside(cylinder,cone)&&Near(TargetDistanceMm,cylinder.RadiusMm-lean)))
-                    throw new CadValidationException("A cone touches a cylinder from outside or from inside its bore only.");
+                    throw CadMessage.Failure("Db.ConeTouchesCylinderOutsideInside","A cone touches a cylinder from outside or from inside its bore only.");
                 break;
             }
             case TangentContact.ConeCone:
             {
                 double a=PrimaryDatum!.HalfAngleRad,b=SecondaryDatum!.HalfAngleRad;
                 if(TargetDistanceMm!=0||!Near(TargetAngleRad,a+b)&&!(Math.Abs(a-b)>1e-6&&Near(TargetAngleRad,Math.Abs(a-b))))
-                    throw new CadValidationException("Two cones touch with their axes the sum or the difference of their half-angles apart.");
+                    throw CadMessage.Failure("Db.TwoConesTouchTheirAxes","Two cones touch with their axes the sum or the difference of their half-angles apart.");
                 break;
             }
             case TangentContact.PlaneTorus:
                 if(!Near(TargetDistanceMm,SecondaryDatum!.MinorRadiusMm)&&!Near(TargetDistanceMm,SecondaryDatum.RadiusMm+SecondaryDatum.MinorRadiusMm))
-                    throw new CadValidationException("A torus rests on a plane lying flat or standing on its edge only.");
+                    throw CadMessage.Failure("Db.TorusRestsPlaneLyingFlat","A torus rests on a plane lying flat or standing on its edge only.");
                 break;
             case TangentContact.AxisTorus or TangentContact.TorusAxis:
             {
                 // Seated (no distance; a ring leaning on the side keeps one and is checked above).
                 var (cylinder,ring)=contact==TangentContact.AxisTorus?(PrimaryDatum!,SecondaryDatum!):(SecondaryDatum!,PrimaryDatum!);
                 if(!RingFits(cylinder,ring))
-                    throw new CadValidationException("The ring does not fit the cylinder: its inner or outer radius must equal the cylinder radius.");
+                    throw CadMessage.Failure("Db.RingNotFitCylinderInner","The ring does not fit the cylinder: its inner or outer radius must equal the cylinder radius.");
                 break;
             }
             default:
                 if(TargetDistanceMm<0||TargetDistanceMm==0&&!(contact is TangentContact.AxisPoint or TangentContact.PointAxis&&
                     PrimaryDatum is {} seatA&&SecondaryDatum is {} seatB&&Math.Abs(seatA.RadiusMm-seatB.RadiusMm)<=1e-9))
-                    throw new CadValidationException("The selected analytic datum kind does not match the relation.");
+                    throw CadMessage.Failure("Db.SelectedAnalyticDatumKindNot","The selected analytic datum kind does not match the relation.");
                 break;
         }
     }

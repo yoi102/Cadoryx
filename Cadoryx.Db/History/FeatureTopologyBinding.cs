@@ -12,7 +12,7 @@ public sealed record ExactTopologySelection(DocumentId DocumentId,FeatureId Feat
         CadGuard.Id(DocumentId);CadGuard.Id(FeatureId);CadGuard.Id(Revision);Asset.Validate();CadGuard.Name(AdapterVersion);
         if(SchemaVersion!=1||Fingerprint is not {Length:64}||!Fingerprint.All(Uri.IsHexDigit)||
             FullTopologyIndex is <0 or >100000||Kind is not (HistoryShapeKind.Edge or HistoryShapeKind.Face))
-            throw new CadValidationException("Invalid exact topology selection.");
+            throw CadMessage.Failure("Db.InvalidExactTopologySelection","Invalid exact topology selection.");
     }
 }
 
@@ -25,13 +25,13 @@ public sealed record FeatureTopologyBinding(TopologyReference? Origin,FeatureId 
     {
         CadGuard.Id(TargetFeatureId);CadGuard.Id(TargetRevision);TargetAsset.Validate();CadGuard.Name(AdapterVersion);
         if(SchemaVersion is not (1 or 2)||FullTopologyIndex is <0 or >100000)
-            throw new CadValidationException("Invalid feature topology binding.");
+            throw CadMessage.Failure("Db.InvalidFeatureTopologyBinding","Invalid feature topology binding.");
         if(Origin is {} origin)
         {
             origin.Validate();
             if(origin.DocumentId!=document||origin.Policy!=TopologyRebindPolicy.Semantic||origin.Kind!=TopologyKind.Edge||
                 origin.FeatureId==TargetFeatureId||ExactEdge is not null||(SchemaVersion==1&&SupportFace is not null))
-                throw new CadValidationException("Invalid semantic feature binding.");
+                throw CadMessage.Failure("Db.InvalidSemanticFeatureBinding","Invalid semantic feature binding.");
         }
         else if(ExactEdge is {} edge)
         {
@@ -39,16 +39,16 @@ public sealed record FeatureTopologyBinding(TopologyReference? Origin,FeatureId 
             if(SchemaVersion!=2||edge.DocumentId!=document||edge.FeatureId!=TargetFeatureId||
                 edge.Revision!=TargetRevision||edge.Asset!=TargetAsset||edge.FullTopologyIndex!=FullTopologyIndex||
                 edge.AdapterVersion!=AdapterVersion||edge.Kind!=HistoryShapeKind.Edge)
-                throw new CadValidationException("Invalid exact feature binding.");
+                throw CadMessage.Failure("Db.InvalidExactFeatureBinding","Invalid exact feature binding.");
         }
-        else throw new CadValidationException("Feature binding has no selected edge.");
+        else throw CadMessage.Failure("Db.FeatureBindingNoSelectedEdge","Feature binding has no selected edge.");
         if(SupportFace is {} face)
         {
             face.Validate();
             if(face.DocumentId!=document||face.FeatureId!=TargetFeatureId||face.Revision!=TargetRevision||
                 face.Asset!=TargetAsset||face.Kind!=HistoryShapeKind.Face||face.AdapterVersion!=AdapterVersion||
                 Origin is null&&face.Fingerprint!=ExactEdge!.Fingerprint)
-                throw new CadValidationException("Invalid chamfer support face.");
+                throw CadMessage.Failure("Db.InvalidChamferSupportFace","Invalid chamfer support face.");
         }
     }
 }
@@ -61,7 +61,7 @@ public sealed record HistoryFilletRecipe(GeometryAssetRef Source,int FullTopolog
     {
         Source.Validate();CadGuard.Positive(Radius);
         if(EndRadius is {} end)CadGuard.Positive(end);
-        if(FullTopologyIndex is <0 or >100000)throw new CadValidationException("Invalid bound edge index.");
+        if(FullTopologyIndex is <0 or >100000)throw CadMessage.Failure("Db.InvalidBoundEdgeIndex","Invalid bound edge index.");
     }
 }
 
@@ -75,6 +75,6 @@ public sealed record HistoryChamferRecipe(GeometryAssetRef Source,int FullTopolo
         Source.Validate();CadGuard.Positive(Distance);
         if(SecondDistance is {} second)CadGuard.Positive(second);
         if(FullTopologyIndex is <0 or >100000||SupportFaceIndex is <0 or >100000)
-            throw new CadValidationException("Invalid bound chamfer selection.");
+            throw CadMessage.Failure("Db.InvalidBoundChamferSelection","Invalid bound chamfer selection.");
     }
 }
