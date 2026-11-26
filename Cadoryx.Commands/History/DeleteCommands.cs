@@ -20,14 +20,14 @@ public sealed class DeleteFeatureCommand(FeatureId featureId) : ICadDocumentComm
     {
         cancellationToken.ThrowIfCancellationRequested();
         var doc=context.Snapshot;
-        if(!doc.Features.TryGetValue(featureId,out var feature))throw new CadValidationException("Feature no longer exists.");
+        if(!doc.Features.TryGetValue(featureId,out var feature))throw CadMessage.Failure("Commands.FeatureLongerExists","Feature no longer exists.");
         var dependencies=DatumPlanes.FeatureDependencies(doc);
         var dependents=((PartDefinition)doc.Definitions[feature.PartId]).Features.Where(id=>id!=featureId&&dependencies[id].Contains(featureId))
             .Select(id=>$"\"{doc.Features[id].Name}\"").ToArray();
         if(dependents.Length>0)
-            throw new CadValidationException($"\"{feature.Name}\" is used by {string.Join(", ",dependents)}. Delete or edit those features first.");
+            throw CadMessage.Failure("Commands.FeatureUsedBy",$"\"{feature.Name}\" is used by {string.Join(", ",dependents)}. Delete or edit those features first.",feature.Name,string.Join(", ",dependents));
         if(doc.AssociatedSections.ContainsKey(featureId))
-            throw new CadValidationException("Detach the associated section before deleting its feature.");
+            throw CadMessage.Failure("Commands.DetachAssociatedSectionDeleting","Detach the associated section before deleting its feature.");
 
         var staged=feature.IsSuppressed?new PreparedDocumentEdit(doc):await FeatureRecompute.PrepareAsync(
             context with{Snapshot=doc with{Features=doc.Features.SetItem(featureId,feature with{IsSuppressed=true})}},
@@ -60,14 +60,14 @@ public sealed class DeleteBodyCommand(BodyId bodyId) : ICadDocumentCommand
     {
         cancellationToken.ThrowIfCancellationRequested();
         var doc=context.Snapshot;
-        if(!doc.Bodies.TryGetValue(bodyId,out var body))throw new CadValidationException("Body no longer exists.");
+        if(!doc.Bodies.TryGetValue(bodyId,out var body))throw CadMessage.Failure("Commands.BodyLongerExists","Body no longer exists.");
         if(doc.Layers[body.LayerId].IsLocked)throw new CadValidationException(Strings.LayerLocked);
-        if(doc.ExternalParts.ContainsKey(body.PartId))throw new CadValidationException("Detach the external part before editing its geometry.");
+        if(doc.ExternalParts.ContainsKey(body.PartId))throw CadMessage.Failure("Commands.DetachExternalPartEditing","Detach the external part before editing its geometry.");
         if(body.Producer is {} producer)
         {
             var feature=doc.Features[producer];
             if(feature.Inputs.Length>0)
-                throw new CadValidationException($"\"{body.Name}\" is the result of \"{feature.Name}\" and earlier features. Delete features from the history instead.");
+                throw CadMessage.Failure("Commands.BodyIsFeatureResult",$"\"{body.Name}\" is the result of \"{feature.Name}\" and earlier features. Delete features from the history instead.",body.Name,feature.Name);
             return new DeleteFeatureCommand(producer).PrepareAsync(context,cancellationToken);
         }
         var part=(PartDefinition)doc.Definitions[body.PartId];
@@ -84,7 +84,7 @@ public sealed class DeleteBodiesCommand(IEnumerable<BodyId> bodies) : ICadDocume
     public string Name=>Strings.ResourceManager.GetString("DeleteBody",Strings.Culture)??"Delete body";
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
-        if(ids.Length==0)throw new CadValidationException("Select the bodies to delete.");
+        if(ids.Length==0)throw CadMessage.Failure("Commands.SelectBodiesDelete","Select the bodies to delete.");
         var steps=new List<PreparedDocumentEdit>();
         try
         {
@@ -108,7 +108,7 @@ internal static class DocumentReferences
     internal static void ThrowIfReferenced(DocumentSnapshot doc,string name,FeatureId? feature,BodyId? body)
     {
         if(Find(doc,feature,body) is {} where)
-            throw new CadValidationException($"\"{name}\" is still referenced by {where}. Remove that reference first.");
+            throw CadMessage.Failure("Commands.StillReferencedBy",$"\"{name}\" is still referenced by {where}. Remove that reference first.",name,where);
     }
 
     /// <summary>The top-level part of the document (e.g. "Datums", "DrawingSheets") that names the feature or body, or null.</summary>

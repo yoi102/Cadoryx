@@ -12,4 +12,1792 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Commands.AdjustmentWouldBreakAnother" xml:space="preserve">
+    <value>此调整会破坏另一个已满足的装配关系。</value>
+  </data>
+  <data name="Commands.AdvancedExtrusionOptionsRequired" xml:space="preserve">
+    <value>需要高级拉伸选项。</value>
+  </data>
+  <data name="Commands.AlreadyBuildsOn" xml:space="preserve">
+    <value>它已经基于“{0}”构建。</value>
+  </data>
+  <data name="Commands.AmbiguousTangentIntersectionProvide" xml:space="preserve">
+    <value>不明确的相切交点无法给出有限的隐式参数导数。</value>
+  </data>
+  <data name="Commands.AnnotationDrawingViewMissing" xml:space="preserve">
+    <value>标注所在的工程图视图不存在。</value>
+  </data>
+  <data name="Commands.AnnotationIdentityMatchRequested" xml:space="preserve">
+    <value>标注标识与请求的编辑不匹配。</value>
+  </data>
+  <data name="Commands.ArrayEditChangeOwner" xml:space="preserve">
+    <value>阵列编辑不能更改其所有者、来源或布局类型。</value>
+  </data>
+  <data name="Commands.AssemblyAngleBetween0" xml:space="preserve">
+    <value>装配角度必须在 0° 到 180° 之间。</value>
+  </data>
+  <data name="Commands.AssemblyArrayConflictsEnabled" xml:space="preserve">
+    <value>装配阵列与已启用的约束“{0}”冲突：{1}</value>
+  </data>
+  <data name="Commands.AssemblyArrayLongerExists" xml:space="preserve">
+    <value>装配阵列已不存在。</value>
+  </data>
+  <data name="Commands.AssemblyDefinitionsMadeIndependent" xml:space="preserve">
+    <value>此处只能使装配体定义独立。</value>
+  </data>
+  <data name="Commands.AssemblyIDUse" xml:space="preserve">
+    <value>装配体 ID 已被使用。</value>
+  </data>
+  <data name="Commands.AttachWeldSymbolsFillet" xml:space="preserve">
+    <value>请将焊缝符号附着到角焊缝上。</value>
+  </data>
+  <data name="Commands.AttachmentDiffersOriginalBRep" xml:space="preserve">
+    <value>附着对象与原始 BRep 依据不一致。</value>
+  </data>
+  <data name="Commands.AttachmentHistoryCannotSelectTarget" xml:space="preserve">
+    <value>制造附着历史无法选择目标：{0}</value>
+  </data>
+  <data name="Commands.AttachmentHistoryStopped" xml:space="preserve">
+    <value>制造附着历史中断：{0}</value>
+  </data>
+  <data name="Commands.AttachmentStaleBelongCurrent" xml:space="preserve">
+    <value>附着对象已过期或不属于当前工程图视图。</value>
+  </data>
+  <data name="Commands.AuthoringInspectionUnavailable" xml:space="preserve">
+    <value>当前环境下无法检查设计数据。</value>
+  </data>
+  <data name="Commands.AutoDimensionWorksFront" xml:space="preserve">
+    <value>自动标注尺寸适用于主视图、俯视图、侧视图、剖视图、辅助视图和局部剖视图。</value>
+  </data>
+  <data name="Commands.AutomaticCentreLinesFlat" xml:space="preserve">
+    <value>自动中心线用于平面视图；局部视图请使用手动选取的中心线。</value>
+  </data>
+  <data name="Commands.BodyIsFeatureResult" xml:space="preserve">
+    <value>“{0}”是“{1}”及其之前特征的结果。请改为在历史中删除特征。</value>
+  </data>
+  <data name="Commands.BodyLongerExists" xml:space="preserve">
+    <value>实体已不存在。</value>
+  </data>
+  <data name="Commands.BodyNotHeld" xml:space="preserve">
+    <value>实体未被固定：它可以自由地{0}。</value>
+  </data>
+  <data name="Commands.BooleanOperandsBelongSame" xml:space="preserve">
+    <value>布尔运算对象必须属于同一零件；请先编辑零件定义。</value>
+  </data>
+  <data name="Commands.BottomOperationBelowTop" xml:space="preserve">
+    <value>工序的底部不低于其顶部。</value>
+  </data>
+  <data name="Commands.BoundLocalFeatureDependency" xml:space="preserve">
+    <value>已绑定的局部特征的依赖已更改。</value>
+  </data>
+  <data name="Commands.BoundLocalFeatureSelection" xml:space="preserve">
+    <value>已绑定的局部特征没有选择。</value>
+  </data>
+  <data name="Commands.BoundaryLoopClosed" xml:space="preserve">
+    <value>边界环未闭合。</value>
+  </data>
+  <data name="Commands.BoundaryLoopEmpty" xml:space="preserve">
+    <value>边界环为空。</value>
+  </data>
+  <data name="Commands.BoundaryPiecesUseLarger" xml:space="preserve">
+    <value>边界超过 {0} 段；请使用更大的弦高误差。</value>
+  </data>
+  <data name="Commands.BoundaryTurnsBackItself" xml:space="preserve">
+    <value>边界在某一点处折返；这样的尖点无法偏移。</value>
+  </data>
+  <data name="Commands.BoxEdgesSupported" xml:space="preserve">
+    <value>仅支持长方体的边。</value>
+  </data>
+  <data name="Commands.BranchNameInUse" xml:space="preserve">
+    <value>此零件已有名为“{0}”的分支。</value>
+  </data>
+  <data name="Commands.BranchedComponentOffsetLoop" xml:space="preserve">
+    <value>有分叉的组件不能作为环偏移。</value>
+  </data>
+  <data name="Commands.BridgeEndpointRetainCurrent" xml:space="preserve">
+    <value>过渡端点必须保留当前来源端点的参数。</value>
+  </data>
+  <data name="Commands.BrokenOutViewBreak" xml:space="preserve">
+    <value>只有局部剖视图才有剖切轮廓。</value>
+  </data>
+  <data name="Commands.BuiltOnThisBranch" xml:space="preserve">
+    <value>“{0}”是基于此分支构建的。</value>
+  </data>
+  <data name="Commands.ChamferRequiresSelectedSupport" xml:space="preserve">
+    <value>倒角需要选择一个支撑面。</value>
+  </data>
+  <data name="Commands.ChangeFreezeDetachRemove" xml:space="preserve">
+    <value>请明确更改、冻结、解除关联或删除完整的区域组。</value>
+  </data>
+  <data name="Commands.ChangingDatumTypeRequires" xml:space="preserve">
+    <value>更改基准类型需要新的标识。</value>
+  </data>
+  <data name="Commands.ChangingExtrusionOperationRequires" xml:space="preserve">
+    <value>更改拉伸操作需要新的特征标识。</value>
+  </data>
+  <data name="Commands.ChangingFeatureKindRequires" xml:space="preserve">
+    <value>更改特征类型需要新的标识。</value>
+  </data>
+  <data name="Commands.ChangingRepetitionKindSurviving" xml:space="preserve">
+    <value>更改重复类型或保留副本的标识需要新的特征。</value>
+  </data>
+  <data name="Commands.ChangingSketchOwnershipRequires" xml:space="preserve">
+    <value>更改草图的归属需要明确的移动操作。</value>
+  </data>
+  <data name="Commands.ChooseAddOrCut" xml:space="preserve">
+    <value>请选择添加或切除。</value>
+  </data>
+  <data name="Commands.ChooseAnotherFeatureSame" xml:space="preserve">
+    <value>请选择同一零件中位于该分支之外的另一个特征。</value>
+  </data>
+  <data name="Commands.ChooseAssemblyParent" xml:space="preserve">
+    <value>请选择一个装配体作为父项。</value>
+  </data>
+  <data name="Commands.ChooseCurrentExactSolid" xml:space="preserve">
+    <value>请为所有轮廓程序选择当前的精确实体输出。</value>
+  </data>
+  <data name="Commands.ChooseHorizontalVerticalOrdinate" xml:space="preserve">
+    <value>请选择一个水平、竖直或坐标尺寸作为继续的起点。</value>
+  </data>
+  <data name="Commands.ChooseLinearStepCircular" xml:space="preserve">
+    <value>请选择线性步距或圆周中心。</value>
+  </data>
+  <data name="Commands.ChooseTwoDifferentBodies" xml:space="preserve">
+    <value>请选择两个不同的实体进行焊接。</value>
+  </data>
+  <data name="Commands.ClickCloserEndpointExtend" xml:space="preserve">
+    <value>请在更靠近要延伸的端点处单击。</value>
+  </data>
+  <data name="Commands.ClickCurveNearEndpoint" xml:space="preserve">
+    <value>请在要延伸的端点附近单击曲线。</value>
+  </data>
+  <data name="Commands.ClickFiniteArcTrim" xml:space="preserve">
+    <value>请单击要修剪的有限圆弧。</value>
+  </data>
+  <data name="Commands.ClickInsideIntervalRemove" xml:space="preserve">
+    <value>请在要删除的区间内单击，并远离交点。</value>
+  </data>
+  <data name="Commands.ClickInsideSegmentRemove" xml:space="preserve">
+    <value>请在要删除的线段内单击，并远离交点。</value>
+  </data>
+  <data name="Commands.ClosedExpressionEndpointExtend" xml:space="preserve">
+    <value>闭合表达式没有可延伸的端点。</value>
+  </data>
+  <data name="Commands.CoincidentDistancePairsSupported" xml:space="preserve">
+    <value>仅支持重合和距离配对。</value>
+  </data>
+  <data name="Commands.CollinearBoundariesAmbiguousSelect" xml:space="preserve">
+    <value>共线的边界不明确；请分别选择或编辑它们。</value>
+  </data>
+  <data name="Commands.CommandCancelled" xml:space="preserve">
+    <value>命令已取消。</value>
+  </data>
+  <data name="Commands.CommandEmptyOrTooLong" xml:space="preserve">
+    <value>命令为空或过长。</value>
+  </data>
+  <data name="Commands.CommandRequiresObject" xml:space="preserve">
+    <value>{0} 需要一个对象。</value>
+  </data>
+  <data name="Commands.ConcentricNeedsTwoCircles" xml:space="preserve">
+    <value>同心需要两个圆。</value>
+  </data>
+  <data name="Commands.ConfigurationLongerExists" xml:space="preserve">
+    <value>该配置已不存在。</value>
+  </data>
+  <data name="Commands.ConfirmedEdgeChangedAnalyze" xml:space="preserve">
+    <value>已确认的边已更改；请重新分析并确认。</value>
+  </data>
+  <data name="Commands.ConstraintDoesNotExist" xml:space="preserve">
+    <value>约束不存在。</value>
+  </data>
+  <data name="Commands.ConstraintIDUse" xml:space="preserve">
+    <value>约束 ID 已被使用。</value>
+  </data>
+  <data name="Commands.ContactParameterFiniteLocal" xml:space="preserve">
+    <value>接触参数没有有限的局部坐标。</value>
+  </data>
+  <data name="Commands.ContactSeedSolutionStrictly" xml:space="preserve">
+    <value>接触的初始值或解必须严格位于其允许区间内。</value>
+  </data>
+  <data name="Commands.ContextCannotCreateCones" xml:space="preserve">
+    <value>此命令环境无法创建圆锥。</value>
+  </data>
+  <data name="Commands.ContextCannotCreateSpheres" xml:space="preserve">
+    <value>此命令环境无法创建球体。</value>
+  </data>
+  <data name="Commands.ContextCannotCreateTori" xml:space="preserve">
+    <value>此命令环境无法创建圆环。</value>
+  </data>
+  <data name="Commands.ContextCannotCreateWedges" xml:space="preserve">
+    <value>此命令环境无法创建楔体。</value>
+  </data>
+  <data name="Commands.ContourEditingRetainsExact" xml:space="preserve">
+    <value>轮廓编辑会保留其精确的完整来源标识。请明确重新选择已更改的来源。</value>
+  </data>
+  <data name="Commands.ContourSourceLayerLocked" xml:space="preserve">
+    <value>轮廓来源所在的图层已锁定，或必须先解除其外部零件的关联。</value>
+  </data>
+  <data name="Commands.ConvergenceNeedsTwoMeshes" xml:space="preserve">
+    <value>收敛性检查需要两个网格。</value>
+  </data>
+  <data name="Commands.CoordinateOccurrenceLongerBelongs" xml:space="preserve">
+    <value>坐标实例已不属于当前工程图视图。</value>
+  </data>
+  <data name="Commands.CopiedGeometryDamagedCopy" xml:space="preserve">
+    <value>复制的几何已损坏；请重新复制实体。</value>
+  </data>
+  <data name="Commands.CopyBodiesPasting" xml:space="preserve">
+    <value>粘贴前请先复制实体。</value>
+  </data>
+  <data name="Commands.CopyCompleteTextureDescriptor" xml:space="preserve">
+    <value>请从此文档复制完整的纹理描述，或明确导入像素。</value>
+  </data>
+  <data name="Commands.CornerEndpointsExplicitOffset" xml:space="preserve">
+    <value>拐角端点不在明确的偏移圆上。</value>
+  </data>
+  <data name="Commands.CornerProvenDirectedCircular" xml:space="preserve">
+    <value>拐角没有经过证明的有向圆弧过渡。</value>
+  </data>
+  <data name="Commands.CurrentKernelSupportFinite" xml:space="preserve">
+    <value>当前内核不支持有限的 FromUntil 设计。</value>
+  </data>
+  <data name="Commands.CurrentKernelSupportFiniteFromUntil" xml:space="preserve">
+    <value>当前内核不支持有限的 FromUntil 设计；未评估任何终止条件选择或几何。</value>
+  </data>
+  <data name="Commands.CurveParametersIncrease" xml:space="preserve">
+    <value>曲线参数必须递增。</value>
+  </data>
+  <data name="Commands.DXFFileENTITIESSection" xml:space="preserve">
+    <value>DXF 文件没有 ENTITIES 段。</value>
+  </data>
+  <data name="Commands.DXFFileNumber" xml:space="preserve">
+    <value>DXF 文件中的“{0}”不是数字。</value>
+  </data>
+  <data name="Commands.DXFFileTooLarge" xml:space="preserve">
+    <value>DXF 文件过大。</value>
+  </data>
+  <data name="Commands.DXFLengthUnitSupported" xml:space="preserve">
+    <value>不支持 DXF 长度单位 {0}。</value>
+  </data>
+  <data name="Commands.DXFRadiusRatioPositive" xml:space="preserve">
+    <value>DXF 中的半径或比率必须为正。</value>
+  </data>
+  <data name="Commands.DatumAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑基准。</value>
+  </data>
+  <data name="Commands.DatumAxisOwnershipChange" xml:space="preserve">
+    <value>基准轴的归属不能更改。</value>
+  </data>
+  <data name="Commands.DatumOwnershipChangeCreate" xml:space="preserve">
+    <value>基准的归属不能更改。请明确创建新基准。</value>
+  </data>
+  <data name="Commands.DatumPointOwnershipChange" xml:space="preserve">
+    <value>基准点的归属不能更改。</value>
+  </data>
+  <data name="Commands.DeleteControlFramesConsume" xml:space="preserve">
+    <value>请先删除使用此视图上基准的公差框格。</value>
+  </data>
+  <data name="Commands.DeleteDependentControlFrames" xml:space="preserve">
+    <value>删除基准前，请先删除依赖它的公差框格。</value>
+  </data>
+  <data name="Commands.DeleteDependentViews" xml:space="preserve">
+    <value>请先删除依赖的视图。</value>
+  </data>
+  <data name="Commands.DetachArrayParameterBindings" xml:space="preserve">
+    <value>删除布局前，请先解除阵列的参数绑定和引用。</value>
+  </data>
+  <data name="Commands.DetachAssociatedSectionChanging" xml:space="preserve">
+    <value>更改其几何前，请先解除关联截面的关联。</value>
+  </data>
+  <data name="Commands.DetachAssociatedSectionConsuming" xml:space="preserve">
+    <value>使用其实体前，请先解除关联截面的关联。</value>
+  </data>
+  <data name="Commands.DetachAssociatedSectionDeleting" xml:space="preserve">
+    <value>删除其特征前，请先解除关联截面的关联。</value>
+  </data>
+  <data name="Commands.DetachAssociatedSectionSuppressing" xml:space="preserve">
+    <value>抑制其特征前，请先解除关联截面的关联。</value>
+  </data>
+  <data name="Commands.DetachCompleteRegionEditing" xml:space="preserve">
+    <value>编辑其中一个输出段前，请先解除整个区域的关联。</value>
+  </data>
+  <data name="Commands.DetachCompleteRegionEditingIndividual" xml:space="preserve">
+    <value>编辑单个输出段前，请先解除整个区域的关联。</value>
+  </data>
+  <data name="Commands.DetachExternalPartEditing" xml:space="preserve">
+    <value>编辑其几何前，请先解除外部零件的关联。</value>
+  </data>
+  <data name="Commands.DetachExternalPartModeling" xml:space="preserve">
+    <value>建模前请先解除外部零件的关联。</value>
+  </data>
+  <data name="Commands.DetachParameterDrivingBindings" xml:space="preserve">
+    <value>删除此参数前，请先解除其驱动绑定。</value>
+  </data>
+  <data name="Commands.DetachProjectedGeometryEditing" xml:space="preserve">
+    <value>编辑投影几何前，请先解除其关联。</value>
+  </data>
+  <data name="Commands.DetachProjectedGeometryFirst" xml:space="preserve">
+    <value>编辑投影几何前，请先解除其关联。</value>
+  </data>
+  <data name="Commands.DetachProjectionEditingAuthor" xml:space="preserve">
+    <value>编辑其设计曲线前，请先解除投影的关联。</value>
+  </data>
+  <data name="Commands.DetachSourceSectionCreating" xml:space="preserve">
+    <value>创建其他关联前，请先解除来源截面的关联。</value>
+  </data>
+  <data name="Commands.DetachedExpressionNeedsExplicit" xml:space="preserve">
+    <value>已解除关联的表达式需要明确选择来源。</value>
+  </data>
+  <data name="Commands.DetailSectionSourceMissing" xml:space="preserve">
+    <value>局部剖视的来源不存在或已过期。</value>
+  </data>
+  <data name="Commands.DetailViewsRequireCurrent" xml:space="preserve">
+    <value>局部视图需要一个当前的基础投影视图。</value>
+  </data>
+  <data name="Commands.DifferentialSourceArcChanged" xml:space="preserve">
+    <value>微分来源圆弧改变了其设计分支。</value>
+  </data>
+  <data name="Commands.DifferentialSourceCircleInvalid" xml:space="preserve">
+    <value>微分来源圆的半径无效。</value>
+  </data>
+  <data name="Commands.DifferentialSourceLineDegenerates" xml:space="preserve">
+    <value>微分来源直线退化。</value>
+  </data>
+  <data name="Commands.DifferentialSourceLongerContains" xml:space="preserve">
+    <value>微分来源已不包含有限的内核设计区间。</value>
+  </data>
+  <data name="Commands.DimensionDatumBelongDrawing" xml:space="preserve">
+    <value>尺寸基准不属于其工程图视图。</value>
+  </data>
+  <data name="Commands.DimensionDrivenNamedParameter" xml:space="preserve">
+    <value>此尺寸由命名参数驱动。请编辑该参数或先解除其绑定。</value>
+  </data>
+  <data name="Commands.DistanceDirectionUndefinedPlace" xml:space="preserve">
+    <value>距离方向未定义；请先将实例分开放置。</value>
+  </data>
+  <data name="Commands.DistanceTargetFiniteNonnegative" xml:space="preserve">
+    <value>目标距离必须是有限的非负值。</value>
+  </data>
+  <data name="Commands.DocumentCannotBeEdited" xml:space="preserve">
+    <value>此文档不能编辑。</value>
+  </data>
+  <data name="Commands.DocumentChangedPreviewPrepare" xml:space="preserve">
+    <value>预览后文档已更改。请在确认前重新生成预览。</value>
+  </data>
+  <data name="Commands.DocumentChangedWhilePreparing" xml:space="preserve">
+    <value>准备此操作期间文档已更改。</value>
+  </data>
+  <data name="Commands.DocumentClosing" xml:space="preserve">
+    <value>文档正在关闭。</value>
+  </data>
+  <data name="Commands.DocumentLinkItself" xml:space="preserve">
+    <value>文档不能链接其自身。</value>
+  </data>
+  <data name="Commands.DraftNeutralPlaneChanged" xml:space="preserve">
+    <value>来源重新计算后，拔模中性面已更改。</value>
+  </data>
+  <data name="Commands.DraftNeutralPlaneDriven" xml:space="preserve">
+    <value>拔模中性面由基准驱动；请先编辑该基准或明确解除关联。</value>
+  </data>
+  <data name="Commands.DrawingAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑工程图。</value>
+  </data>
+  <data name="Commands.DrawingDatumInstanceMissing" xml:space="preserve">
+    <value>工程图基准实例不存在。</value>
+  </data>
+  <data name="Commands.DrawingDatumMissing" xml:space="preserve">
+    <value>工程图基准不存在。</value>
+  </data>
+  <data name="Commands.DrawingDimensionDatumDiffers" xml:space="preserve">
+    <value>工程图尺寸基准与原始 BRep 不一致。</value>
+  </data>
+  <data name="Commands.DrawingDimensionIdentityMatch" xml:space="preserve">
+    <value>工程图尺寸标识与编辑不匹配。</value>
+  </data>
+  <data name="Commands.DrawingDimensionMissing" xml:space="preserve">
+    <value>工程图尺寸不存在。</value>
+  </data>
+  <data name="Commands.DrawingSheetIDExists" xml:space="preserve">
+    <value>图纸 ID 已存在。</value>
+  </data>
+  <data name="Commands.DrawingSheetMissing" xml:space="preserve">
+    <value>图纸不存在。</value>
+  </data>
+  <data name="Commands.DrawingSourceBelongsAnother" xml:space="preserve">
+    <value>工程图来源属于其他文档。</value>
+  </data>
+  <data name="Commands.DrawingSourceModelGeometry" xml:space="preserve">
+    <value>工程图来源没有模型几何。</value>
+  </data>
+  <data name="Commands.DrawingTemplateMissing" xml:space="preserve">
+    <value>工程图模板不存在。</value>
+  </data>
+  <data name="Commands.DrawingViewIDExists" xml:space="preserve">
+    <value>工程图视图 ID 已存在。</value>
+  </data>
+  <data name="Commands.DrawingViewMissing" xml:space="preserve">
+    <value>工程图视图不存在。</value>
+  </data>
+  <data name="Commands.DrawingViewSupportsMost" xml:space="preserve">
+    <value>一个工程图视图最多支持 256 个实体实例。</value>
+  </data>
+  <data name="Commands.DrillLargerThanHole" xml:space="preserve">
+    <value>{0:0.###} mm 的钻头大于 {1:0.###} mm 的孔。</value>
+  </data>
+  <data name="Commands.DuplicateArgument" xml:space="preserve">
+    <value>重复的参数：{0}</value>
+  </data>
+  <data name="Commands.DuplicateAuthorField" xml:space="preserve">
+    <value>重复的设计字段：{0}</value>
+  </data>
+  <data name="Commands.DxfNothingUsable" xml:space="preserve">
+    <value>DXF 文件中没有草图可以精确接受的内容。</value>
+  </data>
+  <data name="Commands.DxfNothingUsableLeftOut" xml:space="preserve">
+    <value>DXF 文件中没有草图可以精确接受的内容。已略去：{0}</value>
+  </data>
+  <data name="Commands.EdgeChainsPicked" xml:space="preserve">
+    <value>必须重新选取它的边链。</value>
+  </data>
+  <data name="Commands.EdgeFollowed" xml:space="preserve">
+    <value>无法追踪它的边（{0}）。</value>
+  </data>
+  <data name="Commands.EdgeHistoryNotUniquelyVerified" xml:space="preserve">
+    <value>边历史未能唯一验证：{0}</value>
+  </data>
+  <data name="Commands.EdgeProjectionDifferentSketch" xml:space="preserve">
+    <value>边投影的草图所有者或平面不同。</value>
+  </data>
+  <data name="Commands.EditDetachDrivenExtrusion" xml:space="preserve">
+    <value>请先编辑或解除被驱动的拉伸终止基准的关联。</value>
+  </data>
+  <data name="Commands.EditDetachDrivenRevolution" xml:space="preserve">
+    <value>请先编辑或解除被驱动的旋转轴的关联。</value>
+  </data>
+  <data name="Commands.EditExtrusionSeedChanging" xml:space="preserve">
+    <value>请编辑原始拉伸；更改重放来源、类型或保留的标识需要新的特征。</value>
+  </data>
+  <data name="Commands.EditSeedHoleChanging" xml:space="preserve">
+    <value>请编辑原始孔；更改重放来源、类型或保留的标识需要新的特征。</value>
+  </data>
+  <data name="Commands.EditingRetainFreeformFamily" xml:space="preserve">
+    <value>编辑必须保留自由曲线的类型。</value>
+  </data>
+  <data name="Commands.ElementMeshFoldedChoose" xml:space="preserve">
+    <value>网格中有单元发生折叠：请选择其他网格尺寸。</value>
+  </data>
+  <data name="Commands.EnableMaterialAppearanceAssigning" xml:space="preserve">
+    <value>指定纹理前，请先启用材料外观。</value>
+  </data>
+  <data name="Commands.EnabledOperationExport" xml:space="preserve">
+    <value>没有已启用的工序可导出。</value>
+  </data>
+  <data name="Commands.EndOnLineDirection" xml:space="preserve">
+    <value>终点位于直线的方向上；请改用直线。</value>
+  </data>
+  <data name="Commands.EnoughDistinctIntersectionsTrim" xml:space="preserve">
+    <value>没有足够的不同交点来修剪此曲线。</value>
+  </data>
+  <data name="Commands.EnterCommand" xml:space="preserve">
+    <value>请输入命令。输入 HELP 查看命令列表。</value>
+  </data>
+  <data name="Commands.EquationsFitMemoryChoose" xml:space="preserve">
+    <value>方程组超出内存容量：请选择更大的网格尺寸。</value>
+  </data>
+  <data name="Commands.EquationsWereSolvedRelative" xml:space="preserve">
+    <value>方程未能求解：{1} 次迭代后相对残差为 {0:E2}。请选择其他网格尺寸或检查约束。</value>
+  </data>
+  <data name="Commands.ExactBindingIDMissing" xml:space="preserve">
+    <value>精确的绑定 ID 不存在。请重新检查 parameter_bindings。</value>
+  </data>
+  <data name="Commands.ExactExpressionDifferentialOverflow" xml:space="preserve">
+    <value>精确表达式微分溢出或奇异。</value>
+  </data>
+  <data name="Commands.ExactInstancePathLonger" xml:space="preserve">
+    <value>精确的实例路径已不存在。</value>
+  </data>
+  <data name="Commands.ExactMirrorChangedSource" xml:space="preserve">
+    <value>精确镜像改变了来源的几何类型。</value>
+  </data>
+  <data name="Commands.ExactParameterIDMissing" xml:space="preserve">
+    <value>精确的参数 ID 不存在。请重新检查参数。</value>
+  </data>
+  <data name="Commands.ExistingLinkedExtrusionRevolution" xml:space="preserve">
+    <value>只有现有的已链接拉伸或旋转才能更改草图来源。</value>
+  </data>
+  <data name="Commands.ExistingNonRootDefinition" xml:space="preserve">
+    <value>只能重命名现有的非根定义。</value>
+  </data>
+  <data name="Commands.ExpectedExactGuid" xml:space="preserve">
+    <value>需要一个非空的精确 GUID，请从检查结果中复制。</value>
+  </data>
+  <data name="Commands.ExpectedExplicitParallelSource" xml:space="preserve">
+    <value>需要一个明确的平行来源。</value>
+  </data>
+  <data name="Commands.ExpectedMaterialRequestObject" xml:space="preserve">
+    <value>需要一个在输入大小上限内的材料请求对象。</value>
+  </data>
+  <data name="Commands.ExpectedObject" xml:space="preserve">
+    <value>需要一个对象。</value>
+  </data>
+  <data name="Commands.ExplicitFieldReplacementRequired" xml:space="preserve">
+    <value>需要明确替换字段。</value>
+  </data>
+  <data name="Commands.ExplicitNoteReplacementRequired" xml:space="preserve">
+    <value>需要明确替换注释。</value>
+  </data>
+  <data name="Commands.ExplicitRegionLoopExceeds" xml:space="preserve">
+    <value>明确的区域环超出现有的 256 条曲线上限。</value>
+  </data>
+  <data name="Commands.ExplicitRegionTraversalClose" xml:space="preserve">
+    <value>明确的区域遍历没有在其原始点标识处闭合。</value>
+  </data>
+  <data name="Commands.ExplicitRegionTraversalRepeats" xml:space="preserve">
+    <value>明确的区域遍历重复了某个来源设计。</value>
+  </data>
+  <data name="Commands.ExplicitRegionTraversalUnique" xml:space="preserve">
+    <value>明确的区域遍历没有唯一的下一个来源设计。</value>
+  </data>
+  <data name="Commands.ExplicitSourceMappingChanged" xml:space="preserve">
+    <value>明确的来源映射改变了完整输出环的数量。</value>
+  </data>
+  <data name="Commands.ExplicitlyIdentifyEveryOld" xml:space="preserve">
+    <value>请明确指定每个旧来源环和槽位；不要推断部分对应关系。</value>
+  </data>
+  <data name="Commands.ExplicitlyReselectChangedDatum" xml:space="preserve">
+    <value>确认此框格前，请明确重新选择已更改的基准体系。</value>
+  </data>
+  <data name="Commands.ExplicitlySelectExistingTemplate" xml:space="preserve">
+    <value>请明确选择要替换的现有模板，或以新 ID 保存。</value>
+  </data>
+  <data name="Commands.ExplicitlySelectNativeProjection" xml:space="preserve">
+    <value>请明确选择要替换的内核投影。</value>
+  </data>
+  <data name="Commands.ExplicitlySelectVerifyBoth" xml:space="preserve">
+    <value>请明确选择并验证两个原始平面尺寸面。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialDegenerateTangent" xml:space="preserve">
+    <value>表达式微分的切线退化。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialOffsetSingular" xml:space="preserve">
+    <value>表达式微分的偏移存在奇异的来源切线。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialSingularRational" xml:space="preserve">
+    <value>表达式微分的有理分母奇异。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialSourceCycle" xml:space="preserve">
+    <value>表达式微分的来源存在循环或超出设计深度。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialTaylorOrder" xml:space="preserve">
+    <value>表达式微分的泰勒阶数超出 64 个设计节点的上限。</value>
+  </data>
+  <data name="Commands.ExternalDependencyDepthExceeds" xml:space="preserve">
+    <value>外部依赖深度超过 32。</value>
+  </data>
+  <data name="Commands.ExternalDependencyIdentityAmbiguous" xml:space="preserve">
+    <value>外部依赖标识不明确或无效。</value>
+  </data>
+  <data name="Commands.ExternalDependencyPreviewExceeds" xml:space="preserve">
+    <value>外部依赖预览超过 4096 个链接。</value>
+  </data>
+  <data name="Commands.ExternalDocumentDependencyCycle" xml:space="preserve">
+    <value>外部文档存在依赖循环；链接或刷新未提交。</value>
+  </data>
+  <data name="Commands.ExternalPartDependDocument" xml:space="preserve">
+    <value>外部零件不能依赖其所在的文档。</value>
+  </data>
+  <data name="Commands.ExternalPartTargetSlot" xml:space="preserve">
+    <value>外部零件的目标或槽位标识无效。</value>
+  </data>
+  <data name="Commands.ExternalSourceChangedWhileLoading" xml:space="preserve">
+    <value>加载期间外部来源已更改。</value>
+  </data>
+  <data name="Commands.ExternalSourceDocumentPart" xml:space="preserve">
+    <value>外部来源文档或零件的标识已更改。</value>
+  </data>
+  <data name="Commands.ExternalSourceMissing" xml:space="preserve">
+    <value>外部零件来源不存在。</value>
+  </data>
+  <data name="Commands.ExternalSourcePathUnresolved" xml:space="preserve">
+    <value>无法解析外部来源路径。</value>
+  </data>
+  <data name="Commands.ExtrusionLimitChangedSource" xml:space="preserve">
+    <value>来源重新计算后，拉伸终止条件已更改。</value>
+  </data>
+  <data name="Commands.ExtrusionReplayLayoutChanged" xml:space="preserve">
+    <value>来源重新计算后，拉伸重放布局已更改。</value>
+  </data>
+  <data name="Commands.ExtrusionReplayTargetLocked" xml:space="preserve">
+    <value>拉伸重放目标已锁定或为外部链接。</value>
+  </data>
+  <data name="Commands.ExtrusionSeedRecipeChanged" xml:space="preserve">
+    <value>原始拉伸的定义已更改；请明确选择其当前定义。</value>
+  </data>
+  <data name="Commands.ExtrusionTargetLockedExternally" xml:space="preserve">
+    <value>拉伸目标已锁定或为外部链接。</value>
+  </data>
+  <data name="Commands.FaceBelongCurrentGeometry" xml:space="preserve">
+    <value>面 #{0} 不属于该实体的当前几何；请重新选择。</value>
+  </data>
+  <data name="Commands.FaceFeatureSourceChanged" xml:space="preserve">
+    <value>面特征的来源已更改。请明确重新选择其面。</value>
+  </data>
+  <data name="Commands.FaceHasNoElements" xml:space="preserve">
+    <value>面 #{0} 没有单元。</value>
+  </data>
+  <data name="Commands.FaceInnerBoundary" xml:space="preserve">
+    <value>该面没有内边界。</value>
+  </data>
+  <data name="Commands.FaceNotPocketFloor" xml:space="preserve">
+    <value>该面的外边界上方没有侧壁；它不是型腔底面。</value>
+  </data>
+  <data name="Commands.FeatureBranchLongerExists" xml:space="preserve">
+    <value>特征分支已不存在。</value>
+  </data>
+  <data name="Commands.FeatureLongerExists" xml:space="preserve">
+    <value>特征已不存在。</value>
+  </data>
+  <data name="Commands.FeatureUsedBy" xml:space="preserve">
+    <value>“{0}”被 {1} 使用。请先删除或编辑这些特征。</value>
+  </data>
+  <data name="Commands.FileContractsUnavailable" xml:space="preserve">
+    <value>当前环境下无法查看文件约定。</value>
+  </data>
+  <data name="Commands.FileOutputUnavailable" xml:space="preserve">
+    <value>当前环境下无法输出文件。</value>
+  </data>
+  <data name="Commands.FilletUseSupportFace" xml:space="preserve">
+    <value>圆角不使用支撑面或第二距离。</value>
+  </data>
+  <data name="Commands.FiniteBoundaryMeetsExtension" xml:space="preserve">
+    <value>没有有限边界与此延伸相交。</value>
+  </data>
+  <data name="Commands.FiniteContactAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑有限接触。</value>
+  </data>
+  <data name="Commands.FiniteFromUntilAuthoringRequires" xml:space="preserve">
+    <value>有限的 FromUntil 设计需要现有的所属零件和两个终止条件。</value>
+  </data>
+  <data name="Commands.FiniteStraightLineBoundary" xml:space="preserve">
+    <value>没有有限的直线边界与延伸射线相交。</value>
+  </data>
+  <data name="Commands.FixedRelationAcceptsInstance" xml:space="preserve">
+    <value>固定关系只接受一个实例。</value>
+  </data>
+  <data name="Commands.FixedRelationPointPair" xml:space="preserve">
+    <value>固定关系没有点对。</value>
+  </data>
+  <data name="Commands.FixedRelationSecondAnchor" xml:space="preserve">
+    <value>固定关系没有第二个锚点。</value>
+  </data>
+  <data name="Commands.ForeignInstancePath" xml:space="preserve">
+    <value>实例路径来自其他文档。</value>
+  </data>
+  <data name="Commands.FreeRotation" xml:space="preserve">
+    <value>绕 ({0}, {1}, {2}) 经过 ({3}, {4}, {5}) mm 旋转</value>
+  </data>
+  <data name="Commands.FreeTranslation" xml:space="preserve">
+    <value>沿 ({0}, {1}, {2}) 平移</value>
+  </data>
+  <data name="Commands.FullCircleEndpointExtend" xml:space="preserve">
+    <value>整圆没有可延伸的端点。</value>
+  </data>
+  <data name="Commands.FurtherCompleteCylindersMark" xml:space="preserve">
+    <value>此视图中没有更多可标记的完整圆柱。</value>
+  </data>
+  <data name="Commands.GeneratedInstancePoseDefinition" xml:space="preserve">
+    <value>生成的实例位姿或定义由其阵列控制。编辑前请先解除布局关联。</value>
+  </data>
+  <data name="Commands.GeneratedOperationExport" xml:space="preserve">
+    <value>没有已生成的工序可导出。</value>
+  </data>
+  <data name="Commands.GeometryKernelVerifyAssembly" xml:space="preserve">
+    <value>几何内核无法验证装配 BRep 基准。</value>
+  </data>
+  <data name="Commands.HatchMaterialMissing" xml:space="preserve">
+    <value>剖面线材料不存在。</value>
+  </data>
+  <data name="Commands.HatchRuleReferencesMissing" xml:space="preserve">
+    <value>剖面线规则引用了不存在的材料。</value>
+  </data>
+  <data name="Commands.HeightTakenHorizontalPlanar" xml:space="preserve">
+    <value>高度必须取自水平的平面。</value>
+  </data>
+  <data name="Commands.HistoryEditingUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑历史。</value>
+  </data>
+  <data name="Commands.HistoryQueryDoesNotExist" xml:space="preserve">
+    <value>历史查询不存在。</value>
+  </data>
+  <data name="Commands.HoleCalloutChangedReselect" xml:space="preserve">
+    <value>引线标注所指的孔已更改；请重新选择。</value>
+  </data>
+  <data name="Commands.HoleCoordinateDatumStale" xml:space="preserve">
+    <value>孔坐标基准已过期；请重新选择或明确解除关联：{0}</value>
+  </data>
+  <data name="Commands.HoleDeeperThanDrillFlutes" xml:space="preserve">
+    <value>孔需要 {0:0.###} mm 的钻削深度；钻头的刃长为 {1:0.###} mm。</value>
+  </data>
+  <data name="Commands.HoleDimensionsTopologyProof" xml:space="preserve">
+    <value>孔尺寸或拓扑依据与原始的当前实体不一致。</value>
+  </data>
+  <data name="Commands.HoleDimensionsTopologyProofChanged" xml:space="preserve">
+    <value>孔尺寸或拓扑依据已更改，但没有精确的附着过渡。</value>
+  </data>
+  <data name="Commands.HoleEndsAboveTop" xml:space="preserve">
+    <value>有孔的终点高于工序的顶部。</value>
+  </data>
+  <data name="Commands.HoleFrameChangedSource" xml:space="preserve">
+    <value>来源重新计算后，孔坐标系已更改。</value>
+  </data>
+  <data name="Commands.HoleFrameDrivenDatum" xml:space="preserve">
+    <value>孔坐标系由基准驱动；请先编辑该基准或明确解除关联。</value>
+  </data>
+  <data name="Commands.HolePositionReferenceFlat" xml:space="preserve">
+    <value>孔位置参考必须是沿视图主方向侧视为一条边的平面。</value>
+  </data>
+  <data name="Commands.HoleReplayLayoutChanged" xml:space="preserve">
+    <value>来源重新计算后，孔重放布局已更改。</value>
+  </data>
+  <data name="Commands.HoleReplayTargetLocked" xml:space="preserve">
+    <value>孔重放目标已锁定或为外部链接。</value>
+  </data>
+  <data name="Commands.HoleSeedRecipeChanged" xml:space="preserve">
+    <value>原始孔的定义已更改；请明确选择其当前定义。</value>
+  </data>
+  <data name="Commands.HoleTableCoordinateOccurrence" xml:space="preserve">
+    <value>孔表的坐标实例必须属于其当前视图。</value>
+  </data>
+  <data name="Commands.HoleTableIdentityDiffers" xml:space="preserve">
+    <value>孔表标识与请求的编辑不同。</value>
+  </data>
+  <data name="Commands.HoleTableMissing" xml:space="preserve">
+    <value>孔表不存在。</value>
+  </data>
+  <data name="Commands.HoleTableRowMissing" xml:space="preserve">
+    <value>孔表行不存在。</value>
+  </data>
+  <data name="Commands.HoleTableViewMissing" xml:space="preserve">
+    <value>孔表所在的视图不存在。</value>
+  </data>
+  <data name="Commands.IncompleteExpressionDifferentialSource" xml:space="preserve">
+    <value>表达式微分的来源路径不完整。</value>
+  </data>
+  <data name="Commands.IndependentRepetitionHistoryForeign" xml:space="preserve">
+    <value>独立的重复历史中包含来自其他上下文的副本路径。</value>
+  </data>
+  <data name="Commands.InnerBoundaryFloorNeither" xml:space="preserve">
+    <value>底面的某个内边界既不是岛屿也不是开口。</value>
+  </data>
+  <data name="Commands.InnerCornerUniqueFinite" xml:space="preserve">
+    <value>内拐角没有唯一的有限解析交点。</value>
+  </data>
+  <data name="Commands.InstanceDefinitionMissing" xml:space="preserve">
+    <value>实例的定义不存在。</value>
+  </data>
+  <data name="Commands.InstanceIDUse" xml:space="preserve">
+    <value>实例 ID 已被使用。</value>
+  </data>
+  <data name="Commands.InstanceLongerExists" xml:space="preserve">
+    <value>实例已不存在。</value>
+  </data>
+  <data name="Commands.InstanceMovedInsideItself" xml:space="preserve">
+    <value>实例不能移动到其自身内部。</value>
+  </data>
+  <data name="Commands.InstancePathBelongsAnother" xml:space="preserve">
+    <value>实例路径属于其他文档或为根。</value>
+  </data>
+  <data name="Commands.InstancePathBelongsAnotherDocument" xml:space="preserve">
+    <value>实例路径属于其他文档。</value>
+  </data>
+  <data name="Commands.InstancePathLongerExists" xml:space="preserve">
+    <value>实例路径已不存在。</value>
+  </data>
+  <data name="Commands.IntermediateExpressionDifferentialOffset" xml:space="preserve">
+    <value>中间的表达式微分偏移使其来源切线折叠或反向。</value>
+  </data>
+  <data name="Commands.IntersectionMultipleEndpointIdentities" xml:space="preserve">
+    <value>交点具有多个端点标识。</value>
+  </data>
+  <data name="Commands.IntersectionMultipleEndpointIdentitiesMerge" xml:space="preserve">
+    <value>交点具有多个端点标识；请先合并或明确选择它们。</value>
+  </data>
+  <data name="Commands.IntersectionSensitivitiesRequireSame" xml:space="preserve">
+    <value>交点灵敏度需要同一个经过证明的内核交点。</value>
+  </data>
+  <data name="Commands.IntersectionSensitivityExceedsExisting" xml:space="preserve">
+    <value>交点灵敏度超出现有变量上限或坐标不匹配。</value>
+  </data>
+  <data name="Commands.IntersectionSensitivitySingularNative" xml:space="preserve">
+    <value>交点灵敏度存在奇异的内核切线。</value>
+  </data>
+  <data name="Commands.InvalidDatumSyntax" xml:space="preserve">
+    <value>DATUM 语法无效。请输入 HELP DATUM。精确标识请查看 DATUMS 和 DATUM_BINDINGS。</value>
+  </data>
+  <data name="Commands.InvalidDrawingViewPlacement" xml:space="preserve">
+    <value>工程图视图位置无效。</value>
+  </data>
+  <data name="Commands.InvalidDrawingViewScale" xml:space="preserve">
+    <value>工程图视图比例无效。</value>
+  </data>
+  <data name="Commands.InvalidExactCurveIndex" xml:space="preserve">
+    <value>精确曲线索引无效。</value>
+  </data>
+  <data name="Commands.InvalidField" xml:space="preserve">
+    <value>{0} 无效。</value>
+  </data>
+  <data name="Commands.InvalidHistorySyntax" xml:space="preserve">
+    <value>HISTORY 语法无效。请输入 HELP HISTORY；特征 ID 和版本来自 TIMELINE。</value>
+  </data>
+  <data name="Commands.InvalidMeasurementInstancePath" xml:space="preserve">
+    <value>测量的实例路径无效。</value>
+  </data>
+  <data name="Commands.InvalidMeasurementPath" xml:space="preserve">
+    <value>测量路径无效。</value>
+  </data>
+  <data name="Commands.InvalidMovementGridSpacing" xml:space="preserve">
+    <value>移动网格间距无效。</value>
+  </data>
+  <data name="Commands.InvalidParamSyntax" xml:space="preserve">
+    <value>PARAM 语法无效。请输入 HELP PARAM；含空格的表达式需要加引号。</value>
+  </data>
+  <data name="Commands.InvalidSectionHatchOwner" xml:space="preserve">
+    <value>剖面线的所有者或材料无效。</value>
+  </data>
+  <data name="Commands.JoinedParts" xml:space="preserve">
+    <value>{0}{2}{1}</value>
+  </data>
+  <data name="Commands.KernelVerifyExactExtrusion" xml:space="preserve">
+    <value>内核无法验证精确的拉伸终止面。</value>
+  </data>
+  <data name="Commands.KindFeatureMovedAnother" xml:space="preserve">
+    <value>此类特征不能移到其他来源上。</value>
+  </data>
+  <data name="Commands.LayerLocked" xml:space="preserve">
+    <value>图层已锁定。</value>
+  </data>
+  <data name="Commands.LegacyAxisAnnotationRequires" xml:space="preserve">
+    <value>旧版轴标注需要明确重新选择原始尺寸。</value>
+  </data>
+  <data name="Commands.LineDXFFileGroup" xml:space="preserve">
+    <value>DXF 文件的第 {0} 行不是组码。</value>
+  </data>
+  <data name="Commands.LineInteriorStraightLine" xml:space="preserve">
+    <value>该直线内部没有可用于修剪的直线交点。</value>
+  </data>
+  <data name="Commands.LinkedInstancePathsExceed" xml:space="preserve">
+    <value>链接的实例路径超过了文档的实例数量上限。</value>
+  </data>
+  <data name="Commands.LiveEquationSourceChanged" xml:space="preserve">
+    <value>实时方程的来源改变了其精确的设计类型。</value>
+  </data>
+  <data name="Commands.LiveNaturalAuthorLost" xml:space="preserve">
+    <value>实时自然设计失去了其声明的完整来源基底。</value>
+  </data>
+  <data name="Commands.LiveNaturalEquationAuthors" xml:space="preserve">
+    <value>实时自然方程设计需要完整的原始有限操作区间。</value>
+  </data>
+  <data name="Commands.LivePointCouplingExceeds" xml:space="preserve">
+    <value>实时点耦合超出现有设计深度或包含循环。</value>
+  </data>
+  <data name="Commands.LocalAuthorsRequireSolve" xml:space="preserve">
+    <value>局部设计需要本次求解的精确自然组证明。</value>
+  </data>
+  <data name="Commands.LocalFeatureRequiresBox" xml:space="preserve">
+    <value>局部特征需要长方体来源。</value>
+  </data>
+  <data name="Commands.LocalPartChangedDetach" xml:space="preserve">
+    <value>本地零件已更改；刷新前请解除关联或恢复它。</value>
+  </data>
+  <data name="Commands.LoopOffsetCollapsesCircular" xml:space="preserve">
+    <value>环偏移使某个圆弧半径收缩为零。</value>
+  </data>
+  <data name="Commands.LoopOffsetDistanceNonzero" xml:space="preserve">
+    <value>环偏移距离不能为零。</value>
+  </data>
+  <data name="Commands.MachiningOperationDoesNotExist" xml:space="preserve">
+    <value>该加工工序不存在。</value>
+  </data>
+  <data name="Commands.MachiningSetupDoesNotExist" xml:space="preserve">
+    <value>该加工装夹不存在。</value>
+  </data>
+  <data name="Commands.MakeSharedParentAssembly" xml:space="preserve">
+    <value>调整此实例前，请先使共享的父装配体独立。</value>
+  </data>
+  <data name="Commands.MakeSharedParentAssemblyIndependent" xml:space="preserve">
+    <value>请先使共享的父装配体独立。</value>
+  </data>
+  <data name="Commands.ManufacturingAnnotationMissing" xml:space="preserve">
+    <value>制造标注不存在。</value>
+  </data>
+  <data name="Commands.ManufacturingAttachmentRequiresExplicit" xml:space="preserve">
+    <value>制造附着需要一个明确且可到达的工程图来源；未替换任何目标。</value>
+  </data>
+  <data name="Commands.MaterialAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑材料。</value>
+  </data>
+  <data name="Commands.MaterialDensityUnderflow" xml:space="preserve">
+    <value>材料密度下溢。</value>
+  </data>
+  <data name="Commands.MaterialRequestTooDeep" xml:space="preserve">
+    <value>材料请求超出其嵌套层数上限。</value>
+  </data>
+  <data name="Commands.MaterialRequestTooLarge" xml:space="preserve">
+    <value>材料请求超出其输入大小上限。</value>
+  </data>
+  <data name="Commands.MaterialValuesUsedStatic" xml:space="preserve">
+    <value>这些材料参数不能用于静态分析。</value>
+  </data>
+  <data name="Commands.MeasurementInstanceLongerExists" xml:space="preserve">
+    <value>测量的实例已不存在。</value>
+  </data>
+  <data name="Commands.MeasurementSelectionStaleBelongs" xml:space="preserve">
+    <value>测量选择已过期或属于其他零件。</value>
+  </data>
+  <data name="Commands.MedianPlaneRequiresExplicit" xml:space="preserve">
+    <value>中心平面需要明确重新选择原始的两面尺寸。</value>
+  </data>
+  <data name="Commands.MeshSizeLeftOut" xml:space="preserve">
+    <value>网格尺寸 {0:0.####} mm 的单元数不多于上一个尺寸，已略去。</value>
+  </data>
+  <data name="Commands.MeshSizeReason" xml:space="preserve">
+    <value>网格尺寸 {0:0.####} mm：{1}</value>
+  </data>
+  <data name="Commands.MirrorDefinitionsControlledSource" xml:space="preserve">
+    <value>镜像定义由其来源控制。编辑派生定义前，请先解除镜像关联。</value>
+  </data>
+  <data name="Commands.MirrorHierarchyContainsDefinition" xml:space="preserve">
+    <value>镜像层级中存在定义循环。</value>
+  </data>
+  <data name="Commands.MirrorHierarchyExceedsDefinition" xml:space="preserve">
+    <value>镜像层级超出其定义数量或深度限制。</value>
+  </data>
+  <data name="Commands.MirrorIdentityCloneExceeds" xml:space="preserve">
+    <value>镜像标识复制超出其路径或深度限制。</value>
+  </data>
+  <data name="Commands.MirrorIdentityCloneExceedsDocument" xml:space="preserve">
+    <value>镜像标识复制超过了文档的实例数量上限。</value>
+  </data>
+  <data name="Commands.MirrorOutputIdentitiesChanged" xml:space="preserve">
+    <value>布局编辑不能更改镜像输出的标识。</value>
+  </data>
+  <data name="Commands.MirrorSourceDefinitionMissing" xml:space="preserve">
+    <value>镜像的来源定义不存在。</value>
+  </data>
+  <data name="Commands.MirrorSourceStaleActive" xml:space="preserve">
+    <value>镜像来源有一个已过期的活动实体。请先解决其设计输入。</value>
+  </data>
+  <data name="Commands.MissingAuthorInput" xml:space="preserve">
+    <value>缺少设计输入。</value>
+  </data>
+  <data name="Commands.MissingClosingQuote" xml:space="preserve">
+    <value>缺少右引号。</value>
+  </data>
+  <data name="Commands.MissingMaterialAppearance" xml:space="preserve">
+    <value>缺少材料外观。</value>
+  </data>
+  <data name="Commands.MissingOptions" xml:space="preserve">
+    <value>缺少选项。</value>
+  </data>
+  <data name="Commands.MissingOrInvalidField" xml:space="preserve">
+    <value>{0} 缺失或无效。</value>
+  </data>
+  <data name="Commands.MixedEquationDependencyProof" xml:space="preserve">
+    <value>混合方程依赖证明超出原始设计深度或包含循环。</value>
+  </data>
+  <data name="Commands.ModelAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑模型。</value>
+  </data>
+  <data name="Commands.ModelContractsUnavailable" xml:space="preserve">
+    <value>当前环境下无法查看模型约定。</value>
+  </data>
+  <data name="Commands.MovingContactParametersStrictly" xml:space="preserve">
+    <value>移动的接触参数必须严格位于 (0,1) 内。</value>
+  </data>
+  <data name="Commands.MovingInstanceContainsReference" xml:space="preserve">
+    <value>移动的实例包含参考实例。</value>
+  </data>
+  <data name="Commands.NamedReason" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="Commands.NewArrayOutputIdentities" xml:space="preserve">
+    <value>新的阵列输出标识已被使用。</value>
+  </data>
+  <data name="Commands.NewBodyConsumeTarget" xml:space="preserve">
+    <value>新实体不能使用目标。</value>
+  </data>
+  <data name="Commands.NewDatumBoundSketch" xml:space="preserve">
+    <value>新的基准绑定草图需要明确的所有者和当前的局部坐标系。</value>
+  </data>
+  <data name="Commands.NewMirrorAdoptExisting" xml:space="preserve">
+    <value>新镜像不能接管现有的派生定义。</value>
+  </data>
+  <data name="Commands.NoActiveDocument" xml:space="preserve">
+    <value>没有活动文档。</value>
+  </data>
+  <data name="Commands.NoCurrentResultToBuildOn" xml:space="preserve">
+    <value>“{0}”没有可供构建的当前结果。</value>
+  </data>
+  <data name="Commands.NoFeatureBuildsOnUpstream" xml:space="preserve">
+    <value>“{0}”中已没有基于“{1}”构建的特征。</value>
+  </data>
+  <data name="Commands.NoInteractiveConstruction" xml:space="preserve">
+    <value>没有正在进行的交互式构建。</value>
+  </data>
+  <data name="Commands.NothingNewDimensionView" xml:space="preserve">
+    <value>此视图中没有新的可标注尺寸的对象。</value>
+  </data>
+  <data name="Commands.NothingToRedo" xml:space="preserve">
+    <value>没有可重做的操作。</value>
+  </data>
+  <data name="Commands.NothingToUndo" xml:space="preserve">
+    <value>没有可撤销的操作。</value>
+  </data>
+  <data name="Commands.OffsetArcCollapsesReverses" xml:space="preserve">
+    <value>偏移的圆弧收缩、反向或变成整圆。</value>
+  </data>
+  <data name="Commands.OffsetBoundaryCloseMachined" xml:space="preserve">
+    <value>此边界的偏移无法闭合；无法用此刀具尺寸加工。</value>
+  </data>
+  <data name="Commands.OffsetBoundaryCouldConfirmed" xml:space="preserve">
+    <value>无法确认此边界的偏移（有一段离边界过近）。</value>
+  </data>
+  <data name="Commands.OffsetCollapsesRadius" xml:space="preserve">
+    <value>偏移使半径收缩为零。</value>
+  </data>
+  <data name="Commands.OffsetCompleteRegionDetach" xml:space="preserve">
+    <value>请偏移整个区域，或在偏移单个输出段前先解除其关联。</value>
+  </data>
+  <data name="Commands.OffsetCornerDirectionSingular" xml:space="preserve">
+    <value>偏移的拐角方向奇异。</value>
+  </data>
+  <data name="Commands.OffsetCornerExceeds20" xml:space="preserve">
+    <value>偏移的拐角超过 20:1 的尖角限制。</value>
+  </data>
+  <data name="Commands.OffsetCornerUniqueAnalytical" xml:space="preserve">
+    <value>偏移的拐角没有唯一的解析连接。</value>
+  </data>
+  <data name="Commands.OffsetDistanceNegative" xml:space="preserve">
+    <value>偏移距离不能为负。</value>
+  </data>
+  <data name="Commands.OffsetDistanceNonzero" xml:space="preserve">
+    <value>偏移距离不能为零。</value>
+  </data>
+  <data name="Commands.OffsetLineCollapsesReverses" xml:space="preserve">
+    <value>偏移的直线收缩或反向。</value>
+  </data>
+  <data name="Commands.OffsetReversesLoopCrosses" xml:space="preserve">
+    <value>偏移使环反向或越过了收缩点。</value>
+  </data>
+  <data name="Commands.OneAuthorRepresentation" xml:space="preserve">
+    <value>请只提供一种设计表示。</value>
+  </data>
+  <data name="Commands.OneOptionsRepresentation" xml:space="preserve">
+    <value>请只提供一种选项表示。</value>
+  </data>
+  <data name="Commands.OpenPocketNotMachined" xml:space="preserve">
+    <value>底面的外边界只有部分有侧壁（开放型腔）；此版本只加工封闭型腔。</value>
+  </data>
+  <data name="Commands.OperationDeeperThanFlutes" xml:space="preserve">
+    <value>该工序深 {0:0.###} mm（每层 {1:0.###} mm）；刀具的刃长为 {2:0.###} mm。</value>
+  </data>
+  <data name="Commands.OperationProducedMoves" xml:space="preserve">
+    <value>该工序没有生成任何移动。</value>
+  </data>
+  <data name="Commands.OtherExpressionsDependParameter" xml:space="preserve">
+    <value>其他表达式依赖此参数。删除前请先编辑它们。</value>
+  </data>
+  <data name="Commands.OutputLayerLocked" xml:space="preserve">
+    <value>输出图层已锁定。</value>
+  </data>
+  <data name="Commands.PairRelationRequiresSecond" xml:space="preserve">
+    <value>配对关系需要第二个实例。</value>
+  </data>
+  <data name="Commands.ParameterDimensionKinds" xml:space="preserve">
+    <value>量纲必须是 SCALAR、LENGTH 或 ANGLE。</value>
+  </data>
+  <data name="Commands.ParameterEditingUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑参数。</value>
+  </data>
+  <data name="Commands.ParameterIdentityExists" xml:space="preserve">
+    <value>参数标识已存在。</value>
+  </data>
+  <data name="Commands.PartBindingTargetBelongs" xml:space="preserve">
+    <value>零件绑定的目标属于另一个零件。</value>
+  </data>
+  <data name="Commands.PartBodyRefersOutside" xml:space="preserve">
+    <value>零件实体引用了其自身设计图之外的对象。</value>
+  </data>
+  <data name="Commands.PartDatumRefersOutside" xml:space="preserve">
+    <value>零件基准引用了其自身设计图之外的对象。</value>
+  </data>
+  <data name="Commands.PartExternallyLinked" xml:space="preserve">
+    <value>零件不是外部链接的。</value>
+  </data>
+  <data name="Commands.PartFeatureDependsAnother" xml:space="preserve">
+    <value>零件特征依赖于另一个零件。</value>
+  </data>
+  <data name="Commands.PartFeatureRefersOutside" xml:space="preserve">
+    <value>零件特征引用了其自身设计图之外的对象。</value>
+  </data>
+  <data name="Commands.PartSketchRefersOutside" xml:space="preserve">
+    <value>零件草图引用了其自身设计图之外的对象。</value>
+  </data>
+  <data name="Commands.PartUsedInstance" xml:space="preserve">
+    <value>该零件已只被一个实例使用。</value>
+  </data>
+  <data name="Commands.PathBodyLongerExists" xml:space="preserve">
+    <value>路径实体已不存在。</value>
+  </data>
+  <data name="Commands.PathCrossesPart" xml:space="preserve">
+    <value>路径穿过了零件。</value>
+  </data>
+  <data name="Commands.PathCrossesPartDefinition" xml:space="preserve">
+    <value>路径穿过了零件定义。</value>
+  </data>
+  <data name="Commands.PathDifferentCuttingPieces" xml:space="preserve">
+    <value>路径包含超过 {0} 个不同的切削段，无法验证；请使用更大的行距或弦高误差。</value>
+  </data>
+  <data name="Commands.PathExternalPart" xml:space="preserve">
+    <value>路径位于外部零件中。</value>
+  </data>
+  <data name="Commands.PeriodicTrimRemovesWhole" xml:space="preserve">
+    <value>周期修剪会删除整条曲线。</value>
+  </data>
+  <data name="Commands.PickCornerAwayCentre" xml:space="preserve">
+    <value>请选取一个远离中心的角点。</value>
+  </data>
+  <data name="Commands.PickEndPointDifferent" xml:space="preserve">
+    <value>请选取一个与起点方向不同的终点。</value>
+  </data>
+  <data name="Commands.PickHolePositionReference" xml:space="preserve">
+    <value>请为每个方向选取一个孔位置参考。</value>
+  </data>
+  <data name="Commands.PickLineMirrorAcross" xml:space="preserve">
+    <value>请选取一条镜像所用的直线。</value>
+  </data>
+  <data name="Commands.PickLineSplit" xml:space="preserve">
+    <value>请选取要拆分的直线。</value>
+  </data>
+  <data name="Commands.PickPointInsideLine" xml:space="preserve">
+    <value>请在直线内部选取一点以拆分它。</value>
+  </data>
+  <data name="Commands.PickStartPointAway" xml:space="preserve">
+    <value>请选取一个远离中心的起点。</value>
+  </data>
+  <data name="Commands.PickTwoDifferentCentres" xml:space="preserve">
+    <value>请为槽口选取两个不同的中心。</value>
+  </data>
+  <data name="Commands.PickTwoDifferentPoints" xml:space="preserve">
+    <value>请为第一条边选取两个不同的点。</value>
+  </data>
+  <data name="Commands.PickedBRepDatumStale" xml:space="preserve">
+    <value>所选的 BRep 基准已过期；请重新选择。</value>
+  </data>
+  <data name="Commands.PicksEdgesBoxName" xml:space="preserve">
+    <value>它按名称选取长方体的边，因此只能跟随长方体。</value>
+  </data>
+  <data name="Commands.PlanarWidthEitherOriginal" xml:space="preserve">
+    <value>平面宽度或任一原始有限区域与当前实体不一致。</value>
+  </data>
+  <data name="Commands.PlaneIntersectSelectedGeometry" xml:space="preserve">
+    <value>该平面与所选几何不相交。</value>
+  </data>
+  <data name="Commands.PlungeCuttingPath" xml:space="preserve">
+    <value>下刀点不在切削路径上。</value>
+  </data>
+  <data name="Commands.PointCouplingProofExceeded" xml:space="preserve">
+    <value>点耦合证明超出原始深度或包含来源循环。</value>
+  </data>
+  <data name="Commands.PointLeftInsideCurve" xml:space="preserve">
+    <value>该点离开了曲线的内部区间。</value>
+  </data>
+  <data name="Commands.Polygon364Sides" xml:space="preserve">
+    <value>多边形的边数为 3 到 64。</value>
+  </data>
+  <data name="Commands.ProvedFullNaturalParallel" xml:space="preserve">
+    <value>只有经过证明的完整自然平行设计才能为实时方程派生。</value>
+  </data>
+  <data name="Commands.QuotedNameReason" xml:space="preserve">
+    <value>“{0}”：{1}</value>
+  </data>
+  <data name="Commands.RampWouldGoRound" xml:space="preserve">
+    <value>斜坡下刀会绕进入环超过 {0} 圈；请使用更大的斜坡角或改为垂直下刀。</value>
+  </data>
+  <data name="Commands.RapidMoveArc" xml:space="preserve">
+    <value>快速移动不能是圆弧。</value>
+  </data>
+  <data name="Commands.RapidMoveWouldPass" xml:space="preserve">
+    <value>快速移动会穿过毛坯。</value>
+  </data>
+  <data name="Commands.ReactionsBalanceLoadsForce" xml:space="preserve">
+    <value>反力与载荷不平衡（力 {0:E2}，力矩 {1:E2}）；结果未被采用。</value>
+  </data>
+  <data name="Commands.RectangleNeedsWidth" xml:space="preserve">
+    <value>矩形需要宽度。</value>
+  </data>
+  <data name="Commands.RectangleNeedsWidthHeight" xml:space="preserve">
+    <value>矩形需要宽度和高度。</value>
+  </data>
+  <data name="Commands.ReferencedDatumAuthorSelection" xml:space="preserve">
+    <value>被引用基准的用户选择已更改；请明确确认公差框格。</value>
+  </data>
+  <data name="Commands.RefreshRepairLowerLevel" xml:space="preserve">
+    <value>请先刷新或修复下层的来源依赖。</value>
+  </data>
+  <data name="Commands.RefreshViewFirst" xml:space="preserve">
+    <value>请先刷新视图。</value>
+  </data>
+  <data name="Commands.RegionAuthoringRequiresExact" xml:space="preserve">
+    <value>区域设计需要精确、完整的重放验证。</value>
+  </data>
+  <data name="Commands.RegionBridgeLostTwo" xml:space="preserve">
+    <value>区域过渡失去了其声明的两个相邻平行设计。</value>
+  </data>
+  <data name="Commands.RegionDifferentialDiffersCurrent" xml:space="preserve">
+    <value>区域微分与当前完整的内核输出不一致。</value>
+  </data>
+  <data name="Commands.RegionGeneratedEndpointsDriven" xml:space="preserve">
+    <value>区域生成的端点由整个组驱动。</value>
+  </data>
+  <data name="Commands.RegionSeedMissingConstruction" xml:space="preserve">
+    <value>区域原始对象不存在、仅为构造几何或缺少明确的端点标识。</value>
+  </data>
+  <data name="Commands.RegionSeedsRequireClosed" xml:space="preserve">
+    <value>区域原始对象需要一条由明确端点标识组成、每点连接两段的闭合链；请添加用户定义的闭合边或解决分叉。</value>
+  </data>
+  <data name="Commands.RegionUseResultReplacement" xml:space="preserve">
+    <value>区域不能将其自身结果用作替换来源。</value>
+  </data>
+  <data name="Commands.RelationAdjustedPointPair" xml:space="preserve">
+    <value>此关系无法用点对工具调整。</value>
+  </data>
+  <data name="Commands.RelationAxisPair" xml:space="preserve">
+    <value>此关系没有轴对。</value>
+  </data>
+  <data name="Commands.RelationNeedsDifferentEntities" xml:space="preserve">
+    <value>此关系需要 {0} 个不同的图元。</value>
+  </data>
+  <data name="Commands.RelocatedSourceBytesDiffer" xml:space="preserve">
+    <value>重新定位的来源文件内容与固定的版本不同。</value>
+  </data>
+  <data name="Commands.RelocatedSourceIdentityVersion" xml:space="preserve">
+    <value>重新定位的来源标识或版本不同。</value>
+  </data>
+  <data name="Commands.RemoveLineRelationsBeforeSplit" xml:space="preserve">
+    <value>拆分前，请先删除该直线自身的几何关系和尺寸。</value>
+  </data>
+  <data name="Commands.RepeatsSeedFeature" xml:space="preserve">
+    <value>它重复了自身的原始特征。</value>
+  </data>
+  <data name="Commands.RepetitionFrameChangedSource" xml:space="preserve">
+    <value>来源重新计算后，重复坐标系已更改。</value>
+  </data>
+  <data name="Commands.RepetitionFrameDrivenDatum" xml:space="preserve">
+    <value>重复坐标系由基准驱动；请先编辑该基准或明确解除关联。</value>
+  </data>
+  <data name="Commands.ReplacementAuthorsProveDeclared" xml:space="preserve">
+    <value>替换设计无法证明所声明的完整有向环。</value>
+  </data>
+  <data name="Commands.ReplacementDefinitionMissing" xml:space="preserve">
+    <value>替换定义不存在。</value>
+  </data>
+  <data name="Commands.ReplacementSourceIdentitiesComplete" xml:space="preserve">
+    <value>替换来源标识必须完整、唯一，并在原始来源数量上限之内。</value>
+  </data>
+  <data name="Commands.ReplacementSourcesExceedExisting" xml:space="preserve">
+    <value>替换来源超出现有的设计深度上限。</value>
+  </data>
+  <data name="Commands.ReplacementSourcesIntroduceAuthor" xml:space="preserve">
+    <value>替换来源引入了设计循环。</value>
+  </data>
+  <data name="Commands.ReplayLayoutDatumDriven" xml:space="preserve">
+    <value>重放布局由基准驱动；请先编辑该基准或明确解除关联。</value>
+  </data>
+  <data name="Commands.ReselectAgainstCurrentGeometry" xml:space="preserve">
+    <value>请基于当前几何版本重新选择。</value>
+  </data>
+  <data name="Commands.ReselectBRepDatumChanging" xml:space="preserve">
+    <value>更改几何锚点前，请重新选择 BRep 基准。</value>
+  </data>
+  <data name="Commands.ReselectBRepDatumChangingGeometric" xml:space="preserve">
+    <value>更改几何轴前，请重新选择 BRep 基准。</value>
+  </data>
+  <data name="Commands.ReselectCurrentContoursSame" xml:space="preserve">
+    <value>请在同一来源特征上重新选择当前轮廓。</value>
+  </data>
+  <data name="Commands.ReselectParentProjectionDetail" xml:space="preserve">
+    <value>请重新选择局部视图的父投影视图。</value>
+  </data>
+  <data name="Commands.ReselectRequiredEdgeSupport" xml:space="preserve">
+    <value>请重新选择所需的边和支撑面。</value>
+  </data>
+  <data name="Commands.ReselectStaleAssemblyPaths" xml:space="preserve">
+    <value>调整前，请重新选择已过期的装配路径。</value>
+  </data>
+  <data name="Commands.ReselectStaleDatumSymbols" xml:space="preserve">
+    <value>在公差框格中使用已过期的基准符号前，请重新选择它们。</value>
+  </data>
+  <data name="Commands.ReselectTopologyAnchorsRetargeting" xml:space="preserve">
+    <value>重新指定此约束的目标前，请重新选择拓扑锚点。</value>
+  </data>
+  <data name="Commands.ReselectionChangesCurveFamily" xml:space="preserve">
+    <value>重新选择会更改曲线族；请创建新的投影图元。</value>
+  </data>
+  <data name="Commands.ReselectionChangesCurveType" xml:space="preserve">
+    <value>重新选择会更改曲线类型；请创建新的投影图元。</value>
+  </data>
+  <data name="Commands.ReselectionKeepBothExact" xml:space="preserve">
+    <value>重新选择必须保留两个精确的实例标识。</value>
+  </data>
+  <data name="Commands.ReselectionRetainFaceFeature" xml:space="preserve">
+    <value>重新选择必须保留面特征类型和来源标识。</value>
+  </data>
+  <data name="Commands.RestoreSuppressedFeatureChain" xml:space="preserve">
+    <value>编辑参数前，请先恢复已抑制的特征链。</value>
+  </data>
+  <data name="Commands.ResultsWrittenCsvVtk" xml:space="preserve">
+    <value>结果保存为 .csv 或 .vtk 文件。</value>
+  </data>
+  <data name="Commands.ResumeDetachFrozenExpression" xml:space="preserve">
+    <value>编辑前，请先恢复或解除已冻结表达式的关联。</value>
+  </data>
+  <data name="Commands.RevolutionAxisChangedSource" xml:space="preserve">
+    <value>来源重新计算后，旋转轴已更改。</value>
+  </data>
+  <data name="Commands.RoundBridgeAngleProven" xml:space="preserve">
+    <value>圆角过渡的角度没有经过证明的当前内核分支。</value>
+  </data>
+  <data name="Commands.RoundBridgeRadiusDiffers" xml:space="preserve">
+    <value>圆角过渡的半径与整个区域的距离不同。</value>
+  </data>
+  <data name="Commands.RoundRegionBridgeLost" xml:space="preserve">
+    <value>圆角区域过渡失去了其精确的圆设计。</value>
+  </data>
+  <data name="Commands.SaveDXFFileASCII" xml:space="preserve">
+    <value>请将 DXF 文件另存为 ASCII 格式；不读取二进制 DXF。</value>
+  </data>
+  <data name="Commands.SectionLayerLocked" xml:space="preserve">
+    <value>截面图层已锁定。</value>
+  </data>
+  <data name="Commands.SelectAxisPart" xml:space="preserve">
+    <value>请选择轴所在的零件。</value>
+  </data>
+  <data name="Commands.SelectBaseSectionView" xml:space="preserve">
+    <value>请选择基础剖视图以编辑其剖面线规则。</value>
+  </data>
+  <data name="Commands.SelectBodiesDelete" xml:space="preserve">
+    <value>请选择要删除的实体。</value>
+  </data>
+  <data name="Commands.SelectBodyAddCut" xml:space="preserve">
+    <value>请选择要添加到或从中切除的实体。</value>
+  </data>
+  <data name="Commands.SelectBoundFilletFeature" xml:space="preserve">
+    <value>请选择一个已绑定的圆角特征。</value>
+  </data>
+  <data name="Commands.SelectCompleteRegionAuthor" xml:space="preserve">
+    <value>请选择一个完整的区域设计组。</value>
+  </data>
+  <data name="Commands.SelectCurrentDisplayedOutput" xml:space="preserve">
+    <value>请选择用户定义的原始拉伸当前显示的输出。</value>
+  </data>
+  <data name="Commands.SelectCurrentDisplayedOutputAuthored" xml:space="preserve">
+    <value>请选择用户定义的原始孔当前显示的输出。</value>
+  </data>
+  <data name="Commands.SelectCurrentDisplayedOutputFace" xml:space="preserve">
+    <value>请选择面特征来源当前显示的输出。</value>
+  </data>
+  <data name="Commands.SelectCurrentEdgeHistory" xml:space="preserve">
+    <value>请在同一零件中选择一条当前的边历史路径。</value>
+  </data>
+  <data name="Commands.SelectCurrentExactOutput" xml:space="preserve">
+    <value>请选择拉伸目标的当前精确输出。</value>
+  </data>
+  <data name="Commands.SelectCurrentExactOutputEach" xml:space="preserve">
+    <value>请选择每个来源特征的当前精确输出。</value>
+  </data>
+  <data name="Commands.SelectCurrentExactOutputPath" xml:space="preserve">
+    <value>请选择路径特征的当前精确输出。</value>
+  </data>
+  <data name="Commands.SelectCurrentExactOutputSource" xml:space="preserve">
+    <value>请选择来源特征的当前精确输出。</value>
+  </data>
+  <data name="Commands.SelectCurrentUnlockedUniquely" xml:space="preserve">
+    <value>请选择一个当前的、未锁定且只有唯一实例的基本体。</value>
+  </data>
+  <data name="Commands.SelectDifferentSketchSame" xml:space="preserve">
+    <value>请选择同一零件中的另一个草图。</value>
+  </data>
+  <data name="Commands.SelectDistinctInputBodies" xml:space="preserve">
+    <value>请选择互不相同的输入实体。</value>
+  </data>
+  <data name="Commands.SelectEdge" xml:space="preserve">
+    <value>请选择一条边。</value>
+  </data>
+  <data name="Commands.SelectEdgeCurrentBox" xml:space="preserve">
+    <value>请选择当前长方体输出的一条边。</value>
+  </data>
+  <data name="Commands.SelectEdgeIsolatedClosed" xml:space="preserve">
+    <value>请选择一个孤立、闭合的解析环中的一条边。</value>
+  </data>
+  <data name="Commands.SelectExactArraySource" xml:space="preserve">
+    <value>请在独立的父装配体下选择精确的阵列来源。</value>
+  </data>
+  <data name="Commands.SelectExactEllipse" xml:space="preserve">
+    <value>请选择一个精确的椭圆。</value>
+  </data>
+  <data name="Commands.SelectExactExpressionEntity" xml:space="preserve">
+    <value>请选择一个精确的表达式图元。</value>
+  </data>
+  <data name="Commands.SelectExactFreeformCurve" xml:space="preserve">
+    <value>请选择一条精确的自由曲线。</value>
+  </data>
+  <data name="Commands.SelectExactlyOneBody" xml:space="preserve">
+    <value>请只选择一个实体。</value>
+  </data>
+  <data name="Commands.SelectExistingOwningPart" xml:space="preserve">
+    <value>请为两个有限终止条件选择现有的所属零件。</value>
+  </data>
+  <data name="Commands.SelectExistingSketchGeometry" xml:space="preserve">
+    <value>请选择现有的草图几何。</value>
+  </data>
+  <data name="Commands.SelectExpressionAuthorProvenance" xml:space="preserve">
+    <value>请选择一个具有设计来源的表达式。</value>
+  </data>
+  <data name="Commands.SelectFiniteCubicSpline" xml:space="preserve">
+    <value>请选择一条有限的三次样条。</value>
+  </data>
+  <data name="Commands.SelectFiniteQuadraticBezier" xml:space="preserve">
+    <value>请选择一条有限的二次 Bézier 曲线。</value>
+  </data>
+  <data name="Commands.SelectLeastTwoBodies" xml:space="preserve">
+    <value>请至少选择两个实体。</value>
+  </data>
+  <data name="Commands.SelectLinesCirclesArcs" xml:space="preserve">
+    <value>请选择要镜像的直线、圆或圆弧，然后选择镜像线。</value>
+  </data>
+  <data name="Commands.SelectLinesCirclesArcsPattern" xml:space="preserve">
+    <value>请选择要阵列的直线、圆或圆弧。</value>
+  </data>
+  <data name="Commands.SelectNonemptySourcePart" xml:space="preserve">
+    <value>请明确选择一个非空的来源零件。</value>
+  </data>
+  <data name="Commands.SelectParentProjectionDetail" xml:space="preserve">
+    <value>请为局部视图选择一个父投影视图。</value>
+  </data>
+  <data name="Commands.SelectPointAndCurve" xml:space="preserve">
+    <value>请选择一个点和一条曲线。</value>
+  </data>
+  <data name="Commands.SelectPointAndLine" xml:space="preserve">
+    <value>请选择一个点和一条直线。</value>
+  </data>
+  <data name="Commands.SelectProjectedEntity" xml:space="preserve">
+    <value>请选择一个投影图元。</value>
+  </data>
+  <data name="Commands.SelectSheetThenTrimmingTool" xml:space="preserve">
+    <value>请先选择片体，再选择一个实体修剪工具。</value>
+  </data>
+  <data name="Commands.SelectSketchPart" xml:space="preserve">
+    <value>请选择草图所在的零件。</value>
+  </data>
+  <data name="Commands.SelectSolidThenReplacementSheet" xml:space="preserve">
+    <value>请先选择实体，再选择替换用的片体。</value>
+  </data>
+  <data name="Commands.SelectStaleBoundLocal" xml:space="preserve">
+    <value>请选择一个已过期的绑定局部特征及其当前的上游输出。</value>
+  </data>
+  <data name="Commands.SelectStraightSketchLine" xml:space="preserve">
+    <value>请选择一条草图直线。</value>
+  </data>
+  <data name="Commands.SelectThrough256Explicit" xml:space="preserve">
+    <value>请选择 1 到 256 个明确的区域原始设计。</value>
+  </data>
+  <data name="Commands.SelectTwoCurvesSame" xml:space="preserve">
+    <value>请选择两条同类曲线，然后选择轴线。</value>
+  </data>
+  <data name="Commands.SelectWholeRegionAuthor" xml:space="preserve">
+    <value>请选择一个完整的区域设计组。</value>
+  </data>
+  <data name="Commands.SelectedBodyExternalPart" xml:space="preserve">
+    <value>所选实体位于外部零件中。</value>
+  </data>
+  <data name="Commands.SelectedBodyLockedLayer" xml:space="preserve">
+    <value>所选实体位于已锁定的图层上。</value>
+  </data>
+  <data name="Commands.SelectedBodyLockedLayerExternal" xml:space="preserve">
+    <value>所选实体位于已锁定的图层上或外部零件中。</value>
+  </data>
+  <data name="Commands.SelectedBodyLongerExists" xml:space="preserve">
+    <value>所选实体已不存在。</value>
+  </data>
+  <data name="Commands.SelectedEndpointIdentitiesMatch" xml:space="preserve">
+    <value>所选端点标识必须与用户定义的控制点一致。</value>
+  </data>
+  <data name="Commands.SelectedExtrusionFaceStale" xml:space="preserve">
+    <value>所选的拉伸面已过期。编辑前请明确重新选择当前面。</value>
+  </data>
+  <data name="Commands.SelectedFaceCompleteVertical" xml:space="preserve">
+    <value>所选面不是该实体上完整的竖直圆柱孔。</value>
+  </data>
+  <data name="Commands.SelectedInstancePart" xml:space="preserve">
+    <value>所选实例不是零件。</value>
+  </data>
+  <data name="Commands.SelectedRegionsExceedExisting" xml:space="preserve">
+    <value>所选区域超出现有的环数或曲线总数上限。</value>
+  </data>
+  <data name="Commands.SeveralPickedFacesBecame" xml:space="preserve">
+    <value>多个选取的面变成了一个面。</value>
+  </data>
+  <data name="Commands.ShapeCannotBeFollowed" xml:space="preserve">
+    <value>无法追踪{0} #{1}（{2}）。</value>
+  </data>
+  <data name="Commands.ShapeEdge" xml:space="preserve">
+    <value>边</value>
+  </data>
+  <data name="Commands.ShapeFace" xml:space="preserve">
+    <value>面</value>
+  </data>
+  <data name="Commands.SharedAssemblyMadeIndependent" xml:space="preserve">
+    <value>编辑其子项前，必须先使共享的装配体独立。</value>
+  </data>
+  <data name="Commands.SharedParentAssemblyMade" xml:space="preserve">
+    <value>更新其阵列前，必须先使共享的父装配体独立。</value>
+  </data>
+  <data name="Commands.SharedParentMadeIndependent" xml:space="preserve">
+    <value>编辑此实例前，必须先使共享的父项独立。</value>
+  </data>
+  <data name="Commands.SheetContentMissing" xml:space="preserve">
+    <value>图纸内容不存在。</value>
+  </data>
+  <data name="Commands.SheetContentRequiresManufacturing" xml:space="preserve">
+    <value>图纸内容需要制造图框。</value>
+  </data>
+  <data name="Commands.SingleRelationAdjustmentDid" xml:space="preserve">
+    <value>单关系调整未能满足所选关系。</value>
+  </data>
+  <data name="Commands.SizeDimensionsOriginalTopology" xml:space="preserve">
+    <value>尺寸或原始拓扑依据与当前实体不一致。</value>
+  </data>
+  <data name="Commands.SketchBelongExistingPart" xml:space="preserve">
+    <value>草图必须属于一个现有零件。</value>
+  </data>
+  <data name="Commands.SketchChangedReopenEditing" xml:space="preserve">
+    <value>草图已更改；编辑前请重新打开。</value>
+  </data>
+  <data name="Commands.SketchChangedSourceReselection" xml:space="preserve">
+    <value>准备来源重新选择后，草图已更改。</value>
+  </data>
+  <data name="Commands.SketchContactAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑草图接触。</value>
+  </data>
+  <data name="Commands.SketchCurvatureAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑草图曲率。</value>
+  </data>
+  <data name="Commands.SketchFeatureTargetBody" xml:space="preserve">
+    <value>草图特征和目标实体必须位于同一零件中。</value>
+  </data>
+  <data name="Commands.SketchLongerExists" xml:space="preserve">
+    <value>草图已不存在。</value>
+  </data>
+  <data name="Commands.SketchOffsetUnavailable" xml:space="preserve">
+    <value>当前环境下无法偏移草图。</value>
+  </data>
+  <data name="Commands.SketchPattern2256" xml:space="preserve">
+    <value>草图阵列的副本数为 2 到 256 个。</value>
+  </data>
+  <data name="Commands.SketchPlaneDrivenDatum" xml:space="preserve">
+    <value>草图平面由基准驱动。请编辑该基准，或先明确解除关联。</value>
+  </data>
+  <data name="Commands.SketchPlaneDrivenDatumEdit" xml:space="preserve">
+    <value>草图平面由基准驱动。请先编辑或解除其基准的关联。</value>
+  </data>
+  <data name="Commands.SketchReferencedFeatureProjection" xml:space="preserve">
+    <value>此草图被特征或投影引用，不能删除。</value>
+  </data>
+  <data name="Commands.SketchRelationAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法编辑草图几何关系。</value>
+  </data>
+  <data name="Commands.SketchScaleExceedsPrecision" xml:space="preserve">
+    <value>草图尺度超出支持的数值精度。</value>
+  </data>
+  <data name="Commands.SketchTakesDXFEntities" xml:space="preserve">
+    <value>一个草图最多接受 {0} 个 DXF 图元。</value>
+  </data>
+  <data name="Commands.SlotNeedsPositiveWidth" xml:space="preserve">
+    <value>槽口需要正的宽度。</value>
+  </data>
+  <data name="Commands.SlotNotInAssembly" xml:space="preserve">
+    <value>槽位不在此装配体中。</value>
+  </data>
+  <data name="Commands.SolidBodiesWelded" xml:space="preserve">
+    <value>只有实体可以焊接。</value>
+  </data>
+  <data name="Commands.SolidOffsetEditingRetains" xml:space="preserve">
+    <value>实体偏移编辑会保留其精确的完整来源标识。请重新检查当前来源。</value>
+  </data>
+  <data name="Commands.SolveExplicitAuthorEndpoints" xml:space="preserve">
+    <value>选择区域边界前，请先求解明确的设计端点。</value>
+  </data>
+  <data name="Commands.SourceBytesChangedWithout" xml:space="preserve">
+    <value>来源文件内容已更改，但文档状态没有更新。</value>
+  </data>
+  <data name="Commands.SourceChangedDuringInspection" xml:space="preserve">
+    <value>检查依赖期间来源已更改。</value>
+  </data>
+  <data name="Commands.SourceLayerLocked" xml:space="preserve">
+    <value>来源图层已锁定。</value>
+  </data>
+  <data name="Commands.SourceLayerLockedExternal" xml:space="preserve">
+    <value>来源图层已锁定，或必须先解除其外部零件的关联。</value>
+  </data>
+  <data name="Commands.SourceMappingChangedOutput" xml:space="preserve">
+    <value>来源映射改变了输出角色或数量；请创建新的完整对应关系。</value>
+  </data>
+  <data name="Commands.StaleFeatureExplicitlyReselected" xml:space="preserve">
+    <value>建模前必须明确重新选择已过期的特征。</value>
+  </data>
+  <data name="Commands.StaleFeatureUsedLocal" xml:space="preserve">
+    <value>已过期的特征不能用于局部建模。</value>
+  </data>
+  <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
+    <value>独立的区域来源必须闭合；其轮廓的闭合弦不是用户定义的来源。</value>
+  </data>
+  <data name="Commands.StartTangentArcEnd" xml:space="preserve">
+    <value>请从直线的端点开始绘制相切圆弧。</value>
+  </data>
+  <data name="Commands.StaticStudyLongerExists" xml:space="preserve">
+    <value>该静态分析已不存在。</value>
+  </data>
+  <data name="Commands.StaticStudyNeedsExisting" xml:space="preserve">
+    <value>静态分析需要一个现有的实体。</value>
+  </data>
+  <data name="Commands.StepDownGives5000" xml:space="preserve">
+    <value>每层深度导致超过 5000 层。</value>
+  </data>
+  <data name="Commands.StepOverGives2000" xml:space="preserve">
+    <value>行距导致超过 2000 条偏移路径。</value>
+  </data>
+  <data name="Commands.StepOverPocketExceed" xml:space="preserve">
+    <value>型腔的行距不能超过刀具半径；更大的行距会在路径之间留下材料。</value>
+  </data>
+  <data name="Commands.StiffnessMatrixPositiveMaterial" xml:space="preserve">
+    <value>刚度矩阵不是正定的：材料参数或网格不可用。</value>
+  </data>
+  <data name="Commands.StillReferencedBy" xml:space="preserve">
+    <value>“{0}”仍被 {1} 引用。请先移除该引用。</value>
+  </data>
+  <data name="Commands.StoredAssemblyDatumDiffers" xml:space="preserve">
+    <value>存储的装配基准与其原始 BRep 不一致；请重新选择。</value>
+  </data>
+  <data name="Commands.StraightLinesCircularArcs" xml:space="preserve">
+    <value>只有直线和圆弧可以偏移。</value>
+  </data>
+  <data name="Commands.SupplyMaterialIdExplicitly" xml:space="preserve">
+    <value>请明确提供 materialId；null 表示清除。</value>
+  </data>
+  <data name="Commands.SupportFaceBelongSame" xml:space="preserve">
+    <value>支撑面必须属于同一个精确 BRep。</value>
+  </data>
+  <data name="Commands.SurfaceLimitsPicked" xml:space="preserve">
+    <value>必须重新选取它的曲面边界。</value>
+  </data>
+  <data name="Commands.SurfaceOperationInputsBelong" xml:space="preserve">
+    <value>曲面操作的输入必须属于同一零件。</value>
+  </data>
+  <data name="Commands.SurvivingArraySlotIdentities" xml:space="preserve">
+    <value>必须保留仍然存在的阵列槽位标识。</value>
+  </data>
+  <data name="Commands.TargetCompanion" xml:space="preserve">
+    <value>目标伴随项多余或缺失。请从 TARGETS 复制完整的设计字段。</value>
+  </data>
+  <data name="Commands.TargetCurrentWritableAuthor" xml:space="preserve">
+    <value>目标不是当前可写的设计字段。请重新检查 parameter_targets。</value>
+  </data>
+  <data name="Commands.TargetDriverDetachBinding" xml:space="preserve">
+    <value>目标已有驱动。请先解除其绑定。</value>
+  </data>
+  <data name="Commands.TargetFeatureCurrentBody" xml:space="preserve">
+    <value>目标特征没有当前的实体输出。</value>
+  </data>
+  <data name="Commands.TargetInstanceAssembly" xml:space="preserve">
+    <value>目标实例不是装配体。</value>
+  </data>
+  <data name="Commands.TheDrawingViewMissing" xml:space="preserve">
+    <value>该工程图视图不存在。</value>
+  </data>
+  <data name="Commands.ToolFitRegionOffset" xml:space="preserve">
+    <value>刀具无法进入该区域（其偏移消失）；请使用更小的刀具。</value>
+  </data>
+  <data name="Commands.ToolPathContinuous" xml:space="preserve">
+    <value>刀具路径不连续。</value>
+  </data>
+  <data name="Commands.ToolPathMovesUse" xml:space="preserve">
+    <value>刀具路径超过 {0} 个移动；请使用更大的步距或弦高误差。</value>
+  </data>
+  <data name="Commands.ToolWouldGouge" xml:space="preserve">
+    <value>刀具会切入成品零件，或检查未能完成：{0}</value>
+  </data>
+  <data name="Commands.TopOperationAboveRetract" xml:space="preserve">
+    <value>工序的顶部高于退刀高度。</value>
+  </data>
+  <data name="Commands.TopOperationBelowUpper" xml:space="preserve">
+    <value>工序的顶部低于某个孔的上端。</value>
+  </data>
+  <data name="Commands.TopologyReferenceDoesNotExist" xml:space="preserve">
+    <value>拓扑引用不存在。</value>
+  </data>
+  <data name="Commands.UnknownCommand" xml:space="preserve">
+    <value>未知命令：{0}</value>
+  </data>
+  <data name="Commands.UnknownCommandTypeHelp" xml:space="preserve">
+    <value>未知命令：{0}。请输入 HELP。</value>
+  </data>
+  <data name="Commands.UnknownMaterialAction" xml:space="preserve">
+    <value>未知的材料操作。</value>
+  </data>
+  <data name="Commands.UnknownMaterialInspectionCollection" xml:space="preserve">
+    <value>未知的材料检查集合。</value>
+  </data>
+  <data name="Commands.UnknownOrDuplicateArgument" xml:space="preserve">
+    <value>未知或重复的参数：{0}。</value>
+  </data>
+  <data name="Commands.UnknownSectionOutput" xml:space="preserve">
+    <value>未知的截面输出。</value>
+  </data>
+  <data name="Commands.UnknownTargetKind" xml:space="preserve">
+    <value>未知的目标类型。请查看 TARGETS。</value>
+  </data>
+  <data name="Commands.UnlockedDestinationLayer" xml:space="preserve">
+    <value>没有未锁定的目标图层。</value>
+  </data>
+  <data name="Commands.UnsupportedExtensionReadOnly" xml:space="preserve">
+    <value>此文档包含不支持的扩展数据，为只读。</value>
+  </data>
+  <data name="Commands.UnsupportedMirrorSourceDefinition" xml:space="preserve">
+    <value>不支持的镜像来源定义。</value>
+  </data>
+  <data name="Commands.UpdateDrawingViewDimensioning" xml:space="preserve">
+    <value>标注尺寸前，请先更新工程图视图。</value>
+  </data>
+  <data name="Commands.Usage" xml:space="preserve">
+    <value>用法：{0}</value>
+  </data>
+  <data name="Commands.UsageGrid" xml:space="preserve">
+    <value>用法：{0}（间距 0.1–1000 mm）</value>
+  </data>
+  <data name="Commands.UsagePage" xml:space="preserve">
+    <value>用法：{0} [offset limit]（offset 为 0–100000，limit 为 1–50）</value>
+  </data>
+  <data name="Commands.WeldedBodiesBelongSame" xml:space="preserve">
+    <value>焊接的实体必须属于同一零件。</value>
+  </data>
+  <data name="Commands.WholeRegionReselectionUnavailable" xml:space="preserve">
+    <value>当前环境下无法重新选择整个区域的来源。</value>
+  </data>
+  <data name="Commands.WorkplaneDrivenDatumEdit" xml:space="preserve">
+    <value>工作平面由基准驱动。请编辑该基准，或先明确解除关联。</value>
+  </data>
+  <data name="Commands.WorkspaceAuthoringUnavailable" xml:space="preserve">
+    <value>当前环境下无法管理工作区。</value>
+  </data>
 </root>

@@ -20,16 +20,16 @@ public sealed class AddFilletWeldCommand(BodyId first,BodyId second,double leg,s
     {
         CadGuard.Name(name);
         var doc=context.Snapshot;
-        if(first==second)throw new CadValidationException("Choose two different bodies to weld.");
-        var bodies=new[]{first,second}.Select(id=>doc.Bodies.TryGetValue(id,out var body)?body:throw new CadValidationException("A selected body no longer exists.")).ToArray();
-        if(bodies[0].PartId!=bodies[1].PartId)throw new CadValidationException("Welded bodies must belong to the same part.");
+        if(first==second)throw CadMessage.Failure("Commands.ChooseTwoDifferentBodies","Choose two different bodies to weld.");
+        var bodies=new[]{first,second}.Select(id=>doc.Bodies.TryGetValue(id,out var body)?body:throw CadMessage.Failure("Commands.SelectedBodyLongerExists","A selected body no longer exists.")).ToArray();
+        if(bodies[0].PartId!=bodies[1].PartId)throw CadMessage.Failure("Commands.WeldedBodiesBelongSame","Welded bodies must belong to the same part.");
         var producers=new List<FeatureId>();
         foreach(var body in bodies)
         {
             if(body.Producer is not {} producer||!doc.Features.TryGetValue(producer,out var feature)||feature.IsStale||feature.IsSuppressed||feature.Result!=body.Geometry)
-                throw new CadValidationException("Select the current exact output of each source feature.");
-            if(body.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Only solid bodies can be welded.");
-            if(doc.ExternalParts.ContainsKey(body.PartId))throw new CadValidationException("A selected body is in an external part.");
+                throw CadMessage.Failure("Commands.SelectCurrentExactOutputEach","Select the current exact output of each source feature.");
+            if(body.Geometry.Kind!=BodyKind.Solid)throw CadMessage.Failure("Commands.SolidBodiesWelded","Only solid bodies can be welded.");
+            if(doc.ExternalParts.ContainsKey(body.PartId))throw CadMessage.Failure("Commands.SelectedBodyExternalPart","A selected body is in an external part.");
             producers.Add(producer);
         }
         var recipe=new FilletWeldRecipe([bodies[0].Geometry,bodies[1].Geometry],leg);recipe.Validate();
@@ -57,10 +57,10 @@ public sealed class AddPipeCommand(BodyId path,double outerDiameter,double wall,
     {
         CadGuard.Name(name);
         var doc=context.Snapshot;
-        if(!doc.Bodies.TryGetValue(path,out var body))throw new CadValidationException("The path body no longer exists.");
+        if(!doc.Bodies.TryGetValue(path,out var body))throw CadMessage.Failure("Commands.PathBodyLongerExists","The path body no longer exists.");
         if(body.Producer is not {} producer||!doc.Features.TryGetValue(producer,out var source)||source.IsStale||source.IsSuppressed||source.Result!=body.Geometry)
-            throw new CadValidationException("Select the current exact output of the path feature.");
-        if(doc.ExternalParts.ContainsKey(body.PartId))throw new CadValidationException("The path is in an external part.");
+            throw CadMessage.Failure("Commands.SelectCurrentExactOutputPath","Select the current exact output of the path feature.");
+        if(doc.ExternalParts.ContainsKey(body.PartId))throw CadMessage.Failure("Commands.PathExternalPart","The path is in an external part.");
         var recipe=new PipeRecipe(body.Geometry,outerDiameter,wall);recipe.Validate();
         var result=await context.Kernel.EvaluateForDocumentAsync(recipe,context.Assets,token).ConfigureAwait(false);
         try

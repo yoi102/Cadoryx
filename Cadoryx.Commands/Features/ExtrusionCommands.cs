@@ -13,18 +13,18 @@ public sealed class AddExtrusionCommand(ExtrudeRecipe recipe,string name,Definit
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         var doc=context.Snapshot;CadGuard.Name(name);recipe.Validate();
-        var options=recipe.Options??throw new CadValidationException("Advanced extrusion options are required.");
+        var options=recipe.Options??throw CadMessage.Failure("Commands.AdvancedExtrusionOptionsRequired","Advanced extrusion options are required.");
         if(options.FromSurface is not null)token.ThrowIfCancellationRequested();
         if(options.FromSurface is not null&&!context.Kernel.Supports(recipe))
-            throw new CadValidationException("The current kernel does not support a finite FromUntil author; no limit selection or geometry was evaluated.");
+            throw CadMessage.Failure("Commands.CurrentKernelSupportFiniteFromUntil","The current kernel does not support a finite FromUntil author; no limit selection or geometry was evaluated.");
         if(options.Operation==ExtrusionOperation.NewBody)
         {
-            if(targetBody is not null)throw new CadValidationException("A new body cannot consume a target.");
+            if(targetBody is not null)throw CadMessage.Failure("Commands.NewBodyConsumeTarget","A new body cannot consume a target.");
             if(options.SurfaceSpan is {} span)
             {
                 var owners=doc.Definitions.Values.OfType<PartDefinition>().ToArray();
                 var owner=partId??(owners.Length==1?owners[0].Id:
-                    throw new CadValidationException("Select the existing owning part for both finite limits."));
+                    throw CadMessage.Failure("Commands.SelectExistingOwningPart","Select the existing owning part for both finite limits."));
                 span.ValidateApplied(doc,owner);
             }
             var current=recipe with{Options=options.Refresh(doc,partId??doc.Definitions.Values.OfType<PartDefinition>().SingleOrDefault()?.Id??default)};
@@ -35,9 +35,9 @@ public sealed class AddExtrusionCommand(ExtrudeRecipe recipe,string name,Definit
         if(targetBody is not {} bodyId||!doc.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} sourceId||
             !doc.Features.TryGetValue(sourceId,out var source)||source.IsStale||source.IsSuppressed||source.Result!=options.Source||
             partId is {} requested&&requested!=body.PartId)
-            throw new CadValidationException("Select the current exact output of the extrusion target.");
+            throw CadMessage.Failure("Commands.SelectCurrentExactOutput","Select the current exact output of the extrusion target.");
         if(doc.Layers[body.LayerId].IsLocked||doc.ExternalParts.ContainsKey(body.PartId))
-            throw new CadValidationException("Extrusion target is locked or externally linked.");
+            throw CadMessage.Failure("Commands.ExtrusionTargetLockedExternally","Extrusion target is locked or externally linked.");
         var effective=recipe with{Options=options.Refresh(doc,body.PartId)};
         if(sketchSource is not null)effective=(ExtrudeRecipe)sketchSource.Resolve(doc,body.PartId,effective);
         effective.Validate();
@@ -61,5 +61,5 @@ public sealed class AddExtrusionCommand(ExtrudeRecipe recipe,string name,Definit
     }
     internal static Task ConfirmLimitAsync(DocumentCommandContext context,ExactTopologySelection selection,CancellationToken token)=>
         context.Kernel is Cadoryx.Kernel.Abstractions.Topology.IExactTopologyResolver resolver?resolver.ConfirmAsync(context.Snapshot,selection,context.Assets,token):
-        throw new CadValidationException("The kernel cannot verify an exact extrusion limit face.");
+        throw CadMessage.Failure("Commands.KernelVerifyExactExtrusion","The kernel cannot verify an exact extrusion limit face.");
 }

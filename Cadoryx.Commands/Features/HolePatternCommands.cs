@@ -11,11 +11,11 @@ public sealed class AddHolePatternCommand(BodyId bodyId,HolePatternRecipe recipe
     {
         var document=context.Snapshot;CadGuard.Name(name);recipe.Validate();
         if(!document.Bodies.TryGetValue(bodyId,out var body)||body.Producer!=recipe.Seed||body.Geometry!=recipe.Source)
-            throw new CadValidationException("Select the current displayed output of the authored seed hole.");
+            throw CadMessage.Failure("Commands.SelectCurrentDisplayedOutputAuthored","Select the current displayed output of the authored seed hole.");
         if(document.Layers[body.LayerId].IsLocked||document.ExternalParts.ContainsKey(body.PartId))
-            throw new CadValidationException("Hole replay target is locked or externally linked.");
+            throw CadMessage.Failure("Commands.HoleReplayTargetLocked","Hole replay target is locked or externally linked.");
         var current=recipe.Refresh(document,body.PartId);
-        if(current.Template!=recipe.Template)throw new CadValidationException("Hole seed recipe changed; select its current recipe explicitly.");
+        if(current.Template!=recipe.Template)throw CadMessage.Failure("Commands.HoleSeedRecipeChanged","Hole seed recipe changed; select its current recipe explicitly.");
         var seed=document.Features[recipe.Seed];var part=(PartDefinition)document.Definitions[body.PartId];
         var id=FeatureId.New();var output=BodyId.New();var feature=new FeatureDefinition(id,body.PartId,name,current,[recipe.Seed],output,seed.Result);
         DatumPlanes.Order(document with{Features=document.Features.Add(id,feature)});

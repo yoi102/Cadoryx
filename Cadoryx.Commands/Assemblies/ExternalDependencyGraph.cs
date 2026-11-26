@@ -31,12 +31,12 @@ public static class ExternalDependencyGraph
         async Task Visit(DocumentSnapshot document,string? path,int depth)
         {
             token.ThrowIfCancellationRequested();
-            if(depth>32)throw new CadValidationException("External dependency depth exceeds 32.");
+            if(depth>32)throw CadMessage.Failure("Commands.ExternalDependencyDepthExceeds","External dependency depth exceeds 32.");
             if(!active.Add(document.Id))return;
             foreach(var link in document.ExternalParts.Values.OrderBy(l=>l.TargetPartId.Value))
             {
                 token.ThrowIfCancellationRequested();
-                if(entries.Count>=4096)throw new CadValidationException("External dependency preview exceeds 4096 links.");
+                if(entries.Count>=4096)throw CadMessage.Failure("Commands.ExternalDependencyPreviewExceeds","External dependency preview exceeds 4096 links.");
                 string? full=null;
                 ExternalDependencyState state;string explanation;
                 try { full=ExternalPartCommands.Resolve(link,path); }
@@ -60,7 +60,7 @@ public static class ExternalDependencyGraph
                         {
                             loaded=await storage.LoadAsync(full,assets,token).ConfigureAwait(false);
                             if(ExternalPartCommands.Hash(full)!=hash)
-                                throw new IOException("Source changed during dependency inspection.");
+                                throw new CadMessage("Commands.SourceChangedDuringInspection","Source changed during dependency inspection.").On(new IOException("Source changed during dependency inspection."));
                             var source=loaded.Snapshot;
                             if(source.Id!=link.SourceDocumentId||
                                source.Definitions.GetValueOrDefault(link.SourcePartId) is not PartDefinition)
@@ -95,14 +95,14 @@ public static class ExternalDependencyGraph
     internal static async Task<ExternalDependencyPreview> RequireAcyclicAsync(DocumentSnapshot source,string sourcePath,
         IDocumentStorage storage,IAssetStore assets,DocumentId target,CancellationToken token)
     {
-        if(source.Id==target)throw new CadValidationException("An external part cannot depend on its own document.");
+        if(source.Id==target)throw CadMessage.Failure("Commands.ExternalPartDependDocument","An external part cannot depend on its own document.");
         var preview=await PreviewAsync(source,sourcePath,storage,assets,token).ConfigureAwait(false);
         if(preview.Entries.Any(e=>e.Source==target||e.State==ExternalDependencyState.Cycle))
-            throw new CadValidationException("External document dependency cycle; link or refresh was not committed.");
+            throw CadMessage.Failure("Commands.ExternalDocumentDependencyCycle","External document dependency cycle; link or refresh was not committed.");
         if(preview.Entries.Any(e=>e.State is ExternalDependencyState.IdentityConflict or ExternalDependencyState.Invalid))
-            throw new CadValidationException("External dependency identity is ambiguous or invalid.");
+            throw CadMessage.Failure("Commands.ExternalDependencyIdentityAmbiguous","External dependency identity is ambiguous or invalid.");
         if(preview.Entries.Any(e=>e.State!=ExternalDependencyState.Current))
-            throw new CadValidationException("Refresh or repair lower-level source dependencies first.");
+            throw CadMessage.Failure("Commands.RefreshRepairLowerLevel","Refresh or repair lower-level source dependencies first.");
         return preview;
     }
 }

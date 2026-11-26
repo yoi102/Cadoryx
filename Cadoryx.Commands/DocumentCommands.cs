@@ -51,7 +51,7 @@ public sealed class AddBodyCommand(GeometryRecipe recipe,string name,DefinitionI
         var target=targetPart is {} selected?initial.Definitions.GetValueOrDefault(selected) as PartDefinition:parts.SingleOrDefault();
         if(targetPart is not null&&target is null)throw new CadValidationException(Strings.SelectTargetPart);
         if(target is not null&&initial.ExternalParts.ContainsKey(target.Id))
-            throw new CadValidationException("Detach the external part before editing its geometry.");
+            throw CadMessage.Failure("Commands.DetachExternalPartEditing","Detach the external part before editing its geometry.");
         var layer=targetLayer??initial.Layers.Values.OrderBy(l=>l.IsLocked).ThenBy(l=>l.Id.Value).First().Id;
         if(!initial.Layers.TryGetValue(layer,out var destination))throw new CadValidationException(Strings.SelectLayer);
         if(destination.IsLocked)throw new CadValidationException(Strings.LayerLocked);
@@ -60,18 +60,18 @@ public sealed class AddBodyCommand(GeometryRecipe recipe,string name,DefinitionI
         {
             cancellationToken.ThrowIfCancellationRequested();
             if(!context.Kernel.Supports(spanRecipe))
-                throw new CadValidationException("The current kernel does not support a finite FromUntil author.");
+                throw CadMessage.Failure("Commands.CurrentKernelSupportFinite","The current kernel does not support a finite FromUntil author.");
             if(target is null||spanRecipe.Options!.SurfaceSpan is not {} span)
-                throw new CadValidationException("Finite FromUntil authoring requires an existing owning part and both limits.");
+                throw CadMessage.Failure("Commands.FiniteFromUntilAuthoringRequires","Finite FromUntil authoring requires an existing owning part and both limits.");
             span.ValidateApplied(initial,target.Id);
         }
-        var effective=sketchSource is null?recipe:sketchSource.Resolve(initial,target?.Id??throw new CadValidationException("Select the sketch's part."),recipe);
+        var effective=sketchSource is null?recipe:sketchSource.Resolve(initial,target?.Id??throw CadMessage.Failure("Commands.SelectSketchPart","Select the sketch's part."),recipe);
         foreach(var id in GuidedAuthoringSources.Sketches(effective).Concat(sketchSource is {} selectedProfile?[selectedProfile.SketchId]:[]).Distinct())
             await SketchNativeProjectionCommands.ConfirmAsync(context,initial.Sketches[id],cancellationToken).ConfigureAwait(false);
         if(effective is RevolveRecipe {Axis:{Datum:not null}} revolve)
         {
             await DatumRecompute.ConfirmAsync(context,initial,cancellationToken).ConfigureAwait(false);
-            effective=revolve.Refresh(initial,target?.Id??throw new CadValidationException("Select the axis's part."));
+            effective=revolve.Refresh(initial,target?.Id??throw CadMessage.Failure("Commands.SelectAxisPart","Select the axis's part."));
         }
         var result=await context.Kernel.EvaluateForDocumentAsync(effective,context.Assets,cancellationToken).ConfigureAwait(false);
         try
@@ -107,12 +107,12 @@ public sealed class BooleanCommand(BooleanOperation operation,IEnumerable<BodyId
     };
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
-        if(ids.Length<2)throw new CadValidationException("Select at least two bodies.");
+        if(ids.Length<2)throw CadMessage.Failure("Commands.SelectLeastTwoBodies","Select at least two bodies.");
         var doc=context.Snapshot;var inputs=ids.Select(id=>doc.Bodies[id]).ToArray();
         if(inputs.Any(b=>b.Producer is {} producer&&doc.Features[producer].IsStale))
-            throw new CadValidationException("A stale feature must be explicitly reselected before modeling.");
-        if(inputs.Select(x=>x.PartId).Distinct().Count()!=1)throw new CadValidationException("Boolean operands must belong to the same part; edit the part definition first.");
-        if(inputs.Any(x=>doc.Layers[x.LayerId].IsLocked))throw new CadValidationException("A selected body is on a locked layer.");
+            throw CadMessage.Failure("Commands.StaleFeatureExplicitlyReselected","A stale feature must be explicitly reselected before modeling.");
+        if(inputs.Select(x=>x.PartId).Distinct().Count()!=1)throw CadMessage.Failure("Commands.BooleanOperandsBelongSame","Boolean operands must belong to the same part; edit the part definition first.");
+        if(inputs.Any(x=>doc.Layers[x.LayerId].IsLocked))throw CadMessage.Failure("Commands.SelectedBodyLockedLayer","A selected body is on a locked layer.");
         var recipe=new BooleanRecipe(operation,inputs.Select(x=>x.Geometry).ToImmutableArray());
         var result=await context.Kernel.EvaluateForDocumentAsync(recipe,context.Assets,cancellationToken).ConfigureAwait(false);
         try
@@ -162,13 +162,13 @@ public static class DocumentEdits
     public static ICadDocumentCommand RenameFeature(FeatureId id,string name)=>new EditDocumentCommand(Strings.Rename,doc=>
     {
         CadGuard.Name(name);
-        if(!doc.Features.TryGetValue(id,out var feature))throw new CadValidationException("Feature no longer exists.");
+        if(!doc.Features.TryGetValue(id,out var feature))throw CadMessage.Failure("Commands.FeatureLongerExists","Feature no longer exists.");
         return feature.Name==name?doc:doc with{Features=doc.Features.SetItem(id,feature with{Name=name})};
     });
     public static ICadDocumentCommand RenameSketch(SketchId id,string name)=>new EditDocumentCommand(Strings.Rename,doc=>
     {
         CadGuard.Name(name);
-        if(!doc.Sketches.TryGetValue(id,out var sketch))throw new CadValidationException("Sketch no longer exists.");
+        if(!doc.Sketches.TryGetValue(id,out var sketch))throw CadMessage.Failure("Commands.SketchLongerExists","Sketch no longer exists.");
         return sketch.Name==name?doc:doc with{Sketches=doc.Sketches.SetItem(id,sketch with{Name=name})};
     });
     public static ICadDocumentCommand SetAppearance(BodyId id,CadAppearance appearance)=>new EditDocumentCommand(Strings.SetAppearance,doc=>
@@ -204,13 +204,13 @@ public static class DocumentEdits
     public static ICadDocumentCommand MoveSlot(DefinitionId owner,ComponentSlotId id,RigidTransform3d placement)=>new EditDocumentCommand(Strings.MoveInstance,doc=>
     {
         placement.Validate();var a=(AssemblyDefinition)doc.Definitions[owner];var index=a.Children.FindIndex(x=>x.Id==id);
-        if(index<0)throw new CadValidationException("Slot not in this assembly.");
+        if(index<0)throw CadMessage.Failure("Commands.SlotNotInAssembly","Slot not in this assembly.");
         if(a.Children[index].LocalTransform==placement)return doc;
         return doc with {Definitions=doc.Definitions.SetItem(owner,a with {Children=a.Children.SetItem(index,a.Children[index] with {LocalTransform=placement})})};
     });
     private static CadBody EditableBody(DocumentSnapshot doc,BodyId id)
     {
-        var b=doc.Bodies[id];if(doc.Layers[b.LayerId].IsLocked)throw new CadValidationException("Layer is locked.");return b;
+        var b=doc.Bodies[id];if(doc.Layers[b.LayerId].IsLocked)throw CadMessage.Failure("Commands.LayerLocked","Layer is locked.");return b;
     }
 }
 internal static class ArrayExtensions

@@ -42,9 +42,9 @@ public static class UpdateAssociatedSections
                 token.ThrowIfCancellationRequested();
                 var feature=next.Features[section.FeatureId];
                 if(!next.Bodies.TryGetValue(feature.OutputBodyId,out var output))
-                    throw new CadValidationException("Detach the associated section before consuming its body.");
+                    throw CadMessage.Failure("Commands.DetachAssociatedSectionConsuming","Detach the associated section before consuming its body.");
                 if(context.Snapshot.AssociatedSections.TryGetValue(feature.Id,out var oldSection)&&context.Snapshot.Features.TryGetValue(feature.Id,out var old)&&
-                    old.Result!=feature.Result&&oldSection==section)throw new CadValidationException("Detach the associated section before changing its geometry.");
+                    old.Result!=feature.Result&&oldSection==section)throw CadMessage.Failure("Commands.DetachAssociatedSectionChanging","Detach the associated section before changing its geometry.");
                 var inputs=new List<GeometryInstance>();string? reason=null;
                 foreach(var source in section.Sources)
                 {
@@ -102,7 +102,7 @@ public sealed class EditAssociatedSectionCommand(FeatureId id,Vector3d normal,do
     {
         cancellationToken.ThrowIfCancellationRequested();var doc=context.Snapshot;var section=doc.AssociatedSections[id];
         var f=doc.Features[id];
-        if(doc.Bodies.TryGetValue(f.OutputBodyId,out var body)&&doc.Layers[body.LayerId].IsLocked)throw new CadValidationException("Section layer is locked.");
+        if(doc.Bodies.TryGetValue(f.OutputBodyId,out var body)&&doc.Layers[body.LayerId].IsLocked)throw CadMessage.Failure("Commands.SectionLayerLocked","Section layer is locked.");
         new CuttingPlane(normal,offset).Validate();
         return Task.FromResult(new PreparedDocumentEdit((doc with{
             AssociatedSections=detach?doc.AssociatedSections.Remove(id):doc.AssociatedSections.SetItem(id,section with{Normal=normal,OffsetMm=offset,Output=output,StaleReason="Refresh requested"}),

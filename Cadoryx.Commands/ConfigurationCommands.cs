@@ -24,7 +24,7 @@ public sealed class ActivateConfigurationCommand(Guid configuration,ISketchConst
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         var book=context.Snapshot.Configurations;
-        var row=book.Configurations.FirstOrDefault(c=>c.Id==configuration)??throw new CadValidationException("The configuration no longer exists.");
+        var row=book.Configurations.FirstOrDefault(c=>c.Id==configuration)??throw CadMessage.Failure("Commands.ConfigurationLongerExists","The configuration no longer exists.");
         var next=context.Snapshot with{Parameters=ConfigurationBook.Apply(context.Snapshot.Parameters,row),Configurations=book with{Active=row.Id}};
         return ParameterRecompute.PrepareAsync(context,next,token,true,solver);
     }

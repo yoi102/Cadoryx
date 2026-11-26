@@ -59,7 +59,7 @@ public static class BodyEditCommands
     /// </summary>
     public static ICadDocumentCommand EditFeature(DocumentSnapshot doc,FeatureId id,GeometryRecipe updated)
     {
-        var feature=doc.Features.TryGetValue(id,out var found)?found:throw new CadValidationException("Feature no longer exists.");
+        var feature=doc.Features.TryGetValue(id,out var found)?found:throw CadMessage.Failure("Commands.FeatureLongerExists","Feature no longer exists.");
         if(feature.Recipe is SplitRecipe old&&updated is SplitRecipe split&&doc.Features.Values.FirstOrDefault(other=>other.Id!=id&&
             other.Recipe is SplitRecipe {} side&&side.Plane==old.Plane&&side.KeepPositive!=old.KeepPositive&&other.Inputs.SequenceEqual(feature.Inputs)) is {} sibling)
             return new ChainedCommand(new RecomputeCommand(id,split),(_,after)=>
@@ -81,10 +81,10 @@ internal sealed class BodyFeatureCommand(string name,BodyId bodyId,bool consume,
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         var doc=context.Snapshot;
-        if(!doc.Bodies.TryGetValue(bodyId,out var body))throw new CadValidationException("Body no longer exists.");
+        if(!doc.Bodies.TryGetValue(bodyId,out var body))throw CadMessage.Failure("Commands.BodyLongerExists","Body no longer exists.");
         if(doc.Layers[body.LayerId].IsLocked)throw new CadValidationException(Strings.LayerLocked);
-        if(doc.ExternalParts.ContainsKey(body.PartId))throw new CadValidationException("Detach the external part before editing its geometry.");
-        if(body.Producer is {} producer&&doc.Features[producer].IsStale)throw new CadValidationException("A stale feature must be explicitly reselected before modeling.");
+        if(doc.ExternalParts.ContainsKey(body.PartId))throw CadMessage.Failure("Commands.DetachExternalPartEditing","Detach the external part before editing its geometry.");
+        if(body.Producer is {} producer&&doc.Features[producer].IsStale)throw CadMessage.Failure("Commands.StaleFeatureExplicitlyReselected","A stale feature must be explicitly reselected before modeling.");
         var made=withDocument?.Invoke(body,doc)??recipes(body);foreach(var recipe in made)recipe.Validate();
         var results=new List<IDisposable>();
         try
@@ -123,14 +123,14 @@ public sealed class SketchFeatureBooleanCommand(ICadDocumentCommand create,Boole
     public string Name=>create.Name;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
-        if(operation==BooleanOperation.Common)throw new CadValidationException("Choose add or cut.");
-        if(!context.Snapshot.Bodies.ContainsKey(target))throw new CadValidationException("Select the body to add to or cut from.");
+        if(operation==BooleanOperation.Common)throw CadMessage.Failure("Commands.ChooseAddOrCut","Choose add or cut.");
+        if(!context.Snapshot.Bodies.ContainsKey(target))throw CadMessage.Failure("Commands.SelectBodyAddCut","Select the body to add to or cut from.");
         var created=await create.PrepareAsync(context,cancellationToken).ConfigureAwait(false);
         try
         {
             var tool=created.Snapshot.Bodies.Keys.Except(context.Snapshot.Bodies.Keys).Single();
             if(created.Snapshot.Bodies[tool].PartId!=created.Snapshot.Bodies[target].PartId)
-                throw new CadValidationException("The sketch feature and the target body must be in the same part.");
+                throw CadMessage.Failure("Commands.SketchFeatureTargetBody","The sketch feature and the target body must be in the same part.");
             var combined=await new BooleanCommand(operation,[target,tool]).PrepareAsync(context with{Snapshot=created.Snapshot},cancellationToken).ConfigureAwait(false);
             return PreparedDocumentEdit.Combine(combined.Snapshot,[created,combined]);
         }

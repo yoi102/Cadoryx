@@ -12,7 +12,7 @@ public sealed class CommitPreparedDocumentCommand(DocumentSnapshot snapshot,long
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if(context.Generation!=generation||snapshot.Id!=context.Snapshot.Id)throw new CadValidationException("The document changed after preview. Prepare a new preview before confirming.");
+        if(context.Generation!=generation||snapshot.Id!=context.Snapshot.Id)throw CadMessage.Failure("Commands.DocumentChangedPreviewPrepare","The document changed after preview. Prepare a new preview before confirming.");
         snapshot.Validate();return Task.FromResult(new PreparedDocumentEdit(snapshot));
     }
 }

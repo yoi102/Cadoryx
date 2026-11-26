@@ -23,7 +23,7 @@ public sealed class UpsertSketchCommand(CadSketch candidate,ISketchConstraintSol
         {SketchPointUsage.ValidateDrivenEdit(previous,candidate);SketchExpressionEntities.ValidateDrivenEdit(previous,candidate);}
         candidate=SketchExpressionCommands.Refresh(context,SketchGeometricRelations.ApplyEllipseAxes(candidate),cancellationToken);candidate.Validate();
         if(document.Datums.SketchBindings.ContainsKey(candidate.Id)&&!DatumPlanes.SameFrame(candidate.Plane,document.Sketches[candidate.Id].Plane))
-            throw new CadValidationException("Sketch plane is driven by a datum. Edit or detach its datum first.");
+            throw CadMessage.Failure("Commands.SketchPlaneDrivenDatumEdit","Sketch plane is driven by a datum. Edit or detach its datum first.");
         var profileUpdates=SketchCornerProfileUpdate.Build(document,candidate,cornerReplacements?.ToArray()??[],updateProfiles?.ToArray()??[]);
         if(!document.Definitions.ContainsKey(candidate.PartId)&&newPartName is not null)
         {
@@ -31,10 +31,10 @@ public sealed class UpsertSketchCommand(CadSketch candidate,ISketchConstraintSol
             document=addition.Snapshot;
         }
         if(!document.Definitions.TryGetValue(candidate.PartId,out var part)||part is not PartDefinition)
-            throw new CadValidationException("A sketch must belong to an existing part.");
+            throw CadMessage.Failure("Commands.SketchBelongExistingPart","A sketch must belong to an existing part.");
         if(document.Sketches.TryGetValue(candidate.Id,out var old)&&old.PartId!=candidate.PartId)
-            throw new CadValidationException("Changing sketch ownership requires an explicit move operation.");
-        if(old is not null&&old.Revision!=candidate.Revision)throw new CadValidationException("The sketch changed; reopen it before editing.");
+            throw CadMessage.Failure("Commands.ChangingSketchOwnershipRequires","Changing sketch ownership requires an explicit move operation.");
+        if(old is not null&&old.Revision!=candidate.Revision)throw CadMessage.Failure("Commands.SketchChangedReopenEditing","The sketch changed; reopen it before editing.");
         if(old is not null)
         {
             SketchProjectionGeometry.ValidateDrivenEdit(old,candidate);
@@ -57,7 +57,7 @@ public sealed class UpsertSketchCommand(CadSketch candidate,ISketchConstraintSol
         if(datum is {} datumId)
         {
             if(old is not null||!document.Datums.Planes.TryGetValue(datumId,out var plane)||plane.IsStale||plane.PartId!=solved.PartId||!DatumPlanes.SameFrame(plane.Frame,solved.Plane))
-                throw new CadValidationException("A new datum-bound sketch requires its explicit owner and current local frame.");
+                throw CadMessage.Failure("Commands.NewDatumBoundSketch","A new datum-bound sketch requires its explicit owner and current local frame.");
             changed=changed with{Datums=changed.Datums with{SketchBindings=changed.Datums.SketchBindings.Add(solved.Id,new(solved.Id,datumId,plane.Revision))}};
         }
         var affected=new HashSet<SketchId>{solved.Id};
@@ -93,9 +93,9 @@ public sealed class RemoveSketchCommand(SketchId id) : ICadDocumentCommand
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if(!context.Snapshot.Sketches.ContainsKey(id))throw new CadValidationException("Sketch no longer exists.");
+        if(!context.Snapshot.Sketches.ContainsKey(id))throw CadMessage.Failure("Commands.SketchLongerExists","Sketch no longer exists.");
         if(context.Snapshot.Features.Values.Any(f=>GuidedAuthoringSources.Sketches(f).Contains(id))||context.Snapshot.Sketches.Values.Any(s=>s.Projections.Any(p=>p.SourceSketch==id)))
-            throw new CadValidationException("This sketch is referenced by a feature or projection and cannot be removed.");
+            throw CadMessage.Failure("Commands.SketchReferencedFeatureProjection","This sketch is referenced by a feature or projection and cannot be removed.");
         return Task.FromResult(new PreparedDocumentEdit((context.Snapshot with{Sketches=context.Snapshot.Sketches.Remove(id)}).WithNewState()));
     }
 }

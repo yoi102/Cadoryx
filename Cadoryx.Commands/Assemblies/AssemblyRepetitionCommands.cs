@@ -12,19 +12,19 @@ public static class AssemblyRepetitionCommands
     {
         pattern.Validate();var placement=OccurrencePlacement.Resolve(doc,source);
         if(!placement.CanMoveIndependently||placement.OwnerId!=pattern.Owner||placement.Slot.Id!=pattern.Source)
-            throw new CadValidationException("Select the exact array source under an independent parent assembly.");
+            throw CadMessage.Failure("Commands.SelectExactArraySource","Select the exact array source under an independent parent assembly.");
         if(doc.AssemblyPatterns.TryGetValue(pattern.Id,out var old))
         {
             if(old.Owner!=pattern.Owner||old.Source!=pattern.Source||old.Kind!=pattern.Kind)
-                throw new CadValidationException("An array edit cannot change its owner, source or layout kind.");
-            if(!old.Mirrors.SequenceEqual(pattern.Mirrors))throw new CadValidationException("Mirror output identities cannot be changed by a layout edit.");
+                throw CadMessage.Failure("Commands.ArrayEditChangeOwner","An array edit cannot change its owner, source or layout kind.");
+            if(!old.Mirrors.SequenceEqual(pattern.Mirrors))throw CadMessage.Failure("Commands.MirrorOutputIdentitiesChanged","Mirror output identities cannot be changed by a layout edit.");
             if(!old.CopySlots.Take(Math.Min(old.CopySlots.Length,pattern.CopySlots.Length)).SequenceEqual(pattern.CopySlots.Take(old.CopySlots.Length)))
-                throw new CadValidationException("Surviving array slot identities must be retained.");
+                throw CadMessage.Failure("Commands.SurvivingArraySlotIdentities","Surviving array slot identities must be retained.");
         }
-        else if(!pattern.Mirrors.IsEmpty)throw new CadValidationException("A new mirror cannot adopt existing derived definitions.");
+        else if(!pattern.Mirrors.IsEmpty)throw CadMessage.Failure("Commands.NewMirrorAdoptExisting","A new mirror cannot adopt existing derived definitions.");
         if(pattern.CopySlots.Except(old?.CopySlots??[]).Any(id=>doc.Definitions.Values.OfType<AssemblyDefinition>().Any(a=>a.Children.Any(s=>s.Id==id))||
             doc.AssemblyConstraints.Values.Any(c=>c.PrimaryPath.Slots.Contains(id)||c.SecondaryPath?.Slots.Contains(id)==true)))
-            throw new CadValidationException("New array output identities are already in use.");
+            throw CadMessage.Failure("Commands.NewArrayOutputIdentities","New array output identities are already in use.");
         var removed=old is null?[]:old.CopySlots.Except(pattern.CopySlots).ToArray();
         var owner=(AssemblyDefinition)doc.Definitions[pattern.Owner];
         return doc with{AssemblyPatterns=doc.AssemblyPatterns.SetItem(pattern.Id,pattern),
@@ -32,10 +32,10 @@ public static class AssemblyRepetitionCommands
     });
     public static ICadDocumentCommand Detach(Guid id)=>new EditDocumentCommand("Detach assembly array",doc=>
     {
-        if(!doc.AssemblyPatterns.ContainsKey(id))throw new CadValidationException("Assembly array no longer exists.");
+        if(!doc.AssemblyPatterns.ContainsKey(id))throw CadMessage.Failure("Commands.AssemblyArrayLongerExists","Assembly array no longer exists.");
         if(doc.Parameters.Parameters.Any(p=>p.Reference?.Kind==ParameterTargetKind.AssemblyPattern&&p.Reference.Owner==id)||
             doc.Parameters.Bindings.Any(b=>b.Target.Kind==ParameterTargetKind.AssemblyPattern&&b.Target.Owner==id))
-            throw new CadValidationException("Detach array parameter bindings and references before removing its layout.");
+            throw CadMessage.Failure("Commands.DetachArrayParameterBindings","Detach array parameter bindings and references before removing its layout.");
         return doc with{AssemblyPatterns=doc.AssemblyPatterns.Remove(id)};
     });
 }
@@ -65,7 +65,7 @@ public static class AssemblyRepetitionUpdate
                     bool unchanged=current is not null&&current.DefinitionId==original.DefinitionId&&DatumPlanes.SameFrame(current.LocalTransform,original.LocalTransform);
                     bool applied=current is not null&&current.DefinitionId==outputDefinition&&DatumPlanes.SameFrame(current.LocalTransform,refreshed.Placement(refreshed.CopySlots.IndexOf(id)+1,seed.LocalTransform));
                     if(!unchanged&&!applied)
-                        throw new CadValidationException("Generated instance pose or definition is controlled by its array. Detach the layout before editing it.");
+                        throw CadMessage.Failure("Commands.GeneratedInstancePoseDefinition","Generated instance pose or definition is controlled by its array. Detach the layout before editing it.");
                     if(!unchanged)changedSlots.Add(id);
                 }
                 foreach(var id in old.CopySlots.Except(pattern.CopySlots))changedSlots.Add(id);
@@ -87,7 +87,7 @@ public static class AssemblyRepetitionUpdate
                 }
             }
             if(changed&&owner.Id!=next.RootAssemblyId&&next.EnumerateOccurrences().Count(o=>o.DefinitionId==owner.Id)>1)
-                throw new CadValidationException("Shared parent assembly must be made independent before updating its array.");
+                throw CadMessage.Failure("Commands.SharedParentAssemblyMade","Shared parent assembly must be made independent before updating its array.");
             next=next with{AssemblyPatterns=next.AssemblyPatterns.SetItem(pattern.Id,refreshed),
                 Definitions=changed?next.Definitions.SetItem(owner.Id,owner with{Children=children.ToImmutable()}):next.Definitions};
         }
@@ -100,7 +100,7 @@ public static class AssemblyRepetitionUpdate
             {
                 token.ThrowIfCancellationRequested();var evaluation=constraint.Evaluate(next,occurrences);
                 if(evaluation.Status is AssemblyConstraintStatus.Unsatisfied or AssemblyConstraintStatus.MissingInstance or AssemblyConstraintStatus.DefinitionChanged)
-                    throw new CadValidationException($"Assembly array conflicts with enabled constraint '{constraint.Name}': {evaluation.Explanation}");
+                    throw CadMessage.Failure("Commands.AssemblyArrayConflictsEnabled",$"Assembly array conflicts with enabled constraint '{constraint.Name}': {evaluation.Explanation}",constraint.Name,evaluation.Explanation);
             }
         }
         return next;

@@ -43,10 +43,10 @@ public static class DrawingAutoDimensions
         {
             var document=context.Snapshot;
             if(!document.DrawingSheets.TryGetValue(sheetId,out var sheet)||sheet.Views.SingleOrDefault(v=>v.Id==viewId) is not {} view)
-                throw new CadValidationException("The drawing view is missing.");
-            if(view.StaleReason is not null||view.Strokes.IsDefaultOrEmpty)throw new CadValidationException("Update the drawing view before dimensioning it.");
+                throw CadMessage.Failure("Commands.TheDrawingViewMissing","The drawing view is missing.");
+            if(view.StaleReason is not null||view.Strokes.IsDefaultOrEmpty)throw CadMessage.Failure("Commands.UpdateDrawingViewDimensioning","Update the drawing view before dimensioning it.");
             if(view.Kind is DrawingViewKind.Isometric or DrawingViewKind.Detail)
-                throw new CadValidationException("Auto-dimension works on front, top, side, section, auxiliary and broken-out views.");
+                throw CadMessage.Failure("Commands.AutoDimensionWorksFront","Auto-dimension works on front, top, side, section, auxiliary and broken-out views.");
             var datums=context.Kernel as IDatumGeometryResolver??throw new NotSupportedException("Datum source inspection unavailable.");
             var resolver=context.Kernel as IAssemblyDatumResolver??throw new NotSupportedException("Analytic datum resolver unavailable.");
             var direction=Direction(view);
@@ -104,10 +104,10 @@ public static class DrawingAutoDimensions
             foreach(var reference in references)
             {
                 var group=main.FirstOrDefault(g=>g.Any(f=>SameFace(f.Datum,reference)))??
-                    throw new CadValidationException("A hole position reference must be a flat face seen edge-on along a main direction of the view.");
+                    throw CadMessage.Failure("Commands.HolePositionReferenceFlat","A hole position reference must be a flat face seen edge-on along a main direction of the view.");
                 if(chosen.TryGetValue(group,out var already)&&SameFace(already.Datum,reference))continue; // The same face picked twice.
                 if(!chosen.TryAdd(group,group.First(f=>SameFace(f.Datum,reference))))
-                    throw new CadValidationException("Pick one hole position reference for each direction.");
+                    throw CadMessage.Failure("Commands.PickHolePositionReference","Pick one hole position reference for each direction.");
             }
             foreach(var group in main)
             {
@@ -181,7 +181,7 @@ public static class DrawingAutoDimensions
                     added.Add(Dimension(DrawingMeasureKind.Length,reference.Datum,face.Datum,Page(text)));
                 }
             }
-            if(added.Count==0)throw new CadValidationException("Nothing new to dimension in this view.");
+            if(added.Count==0)throw CadMessage.Failure("Commands.NothingNewDimensionView","Nothing new to dimension in this view.");
             var dimensions=added.Select(d=>d with{Value=DrawingInputs.Measure(document,d,sheet)});
             var updated=sheet with{Dimensions=sheet.Dimensions.AddRange(dimensions)};updated.Validate(document.Id);
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)}).WithNewState());

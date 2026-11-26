@@ -14,7 +14,7 @@ public static class TechnicalDrawingCommands
         new EditDocumentCommand("Create drawing sheet",document=>
         {
             sheet.Validate(document.Id);
-            if(document.DrawingSheets.ContainsKey(sheet.Id))throw new CadValidationException("Drawing sheet ID already exists.");
+            if(document.DrawingSheets.ContainsKey(sheet.Id))throw CadMessage.Failure("Commands.DrawingSheetIDExists","Drawing sheet ID already exists.");
             return document with{DrawingSheets=document.DrawingSheets.Add(sheet.Id,sheet)};
         });
 
@@ -43,11 +43,11 @@ public static class TechnicalDrawingCommands
         new EditDocumentCommand("Edit drawing view",document=>
         {
             var sheet=document.DrawingSheets[sheetId];int index=sheet.Views.FindIndex(v=>v.Id==viewId);
-            if(index<0)throw new CadValidationException("Drawing view is missing.");
+            if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
             var old=sheet.Views[index];
             if(!double.IsFinite(scale)||scale is <.0001 or >10000||
                !double.IsFinite(centerMm.X)||!double.IsFinite(centerMm.Y))
-                throw new CadValidationException("Invalid drawing view placement.");
+                throw CadMessage.Failure("Commands.InvalidDrawingViewPlacement","Invalid drawing view placement.");
             var views=sheet.Views.ToBuilder();
             views[index]=old with{CenterMm=centerMm,Scale=scale,
                 StaleReason=old.Kind==DrawingViewKind.Section&&scale!=old.Scale?"Refresh requested":old.StaleReason};
@@ -79,9 +79,9 @@ public static class TechnicalDrawingCommands
         new EditDocumentCommand("Edit broken-out outline",document=>
         {
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
-            if(index<0)throw new CadValidationException("Drawing view is missing.");
+            if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
             var old=sheet.Views[index];
-            if(old.Kind!=DrawingViewKind.BrokenOut)throw new CadValidationException("Only a broken-out view has a break outline.");
+            if(old.Kind!=DrawingViewKind.BrokenOut)throw CadMessage.Failure("Commands.BrokenOutViewBreak","Only a broken-out view has a break outline.");
             TechnicalDrawingView next;
             if(outline is {Count:>0})
             {
@@ -100,14 +100,14 @@ public static class TechnicalDrawingCommands
         new EditDocumentCommand("Edit drawing view author",document=>
         {
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
-            if(index<0)throw new CadValidationException("Drawing view is missing.");
+            if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
             var old=sheet.Views[index];var next=old with{Name=name,CenterMm=centerMm,Scale=scale,SectionNormal=sectionNormal,
                 SectionOffsetMm=sectionOffsetMm,DetailCenter=detailCenter,DetailRadius=detailRadius,Hatching=hatching};
             // A polygon break outline fixes the extent it stores in the circle fields.
             if(!old.BreakBoundary.IsEmpty)next=next with{DetailCenter=old.DetailCenter,DetailRadius=old.DetailRadius};
             next.Validate(document.Id);
             if(hatching is not null&&hatching.Materials.Any(rule=>!document.Materials.ContainsKey(rule.Material)))
-                throw new CadValidationException("Hatch material is missing.");
+                throw CadMessage.Failure("Commands.HatchMaterialMissing","Hatch material is missing.");
             if(next==old)return document;
             bool projectionChanged=scale!=old.Scale&&old.Kind==DrawingViewKind.Section||sectionNormal!=old.SectionNormal||
                 sectionOffsetMm!=old.SectionOffsetMm||hatching!=old.Hatching||
@@ -132,10 +132,10 @@ public static class TechnicalDrawingCommands
         new EditDocumentCommand("Delete drawing view",document=>
         {
             var sheet=document.DrawingSheets[sheetId];
-            if(sheet.Views.Any(v=>v.ParentView==viewId))throw new CadValidationException("Delete dependent views first.");
+            if(sheet.Views.Any(v=>v.ParentView==viewId))throw CadMessage.Failure("Commands.DeleteDependentViews","Delete dependent views first.");
             var removedDatums=sheet.DatumSymbols.Where(d=>d.ViewId==viewId).Select(d=>d.Id).ToHashSet();
             if(sheet.ControlFrames.Any(f=>f.ViewId!=viewId&&f.ReferencedDatumIds.Any(removedDatums.Contains)))
-                throw new CadValidationException("Delete control frames that consume datums on this view first.");
+                throw CadMessage.Failure("Commands.DeleteControlFramesConsume","Delete control frames that consume datums on this view first.");
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with
             {Views=[..sheet.Views.Where(v=>v.Id!=viewId)],Dimensions=[..sheet.Dimensions.Where(d=>d.ViewId!=viewId)],
                 DatumSymbols=[..sheet.DatumSymbols.Where(d=>d.ViewId!=viewId)],
@@ -163,7 +163,7 @@ public static class TechnicalDrawingCommands
         {
             var sheet=document.DrawingSheets[sheetId];
             var index=sheet.Dimensions.FindIndex(d=>d.Id==dimensionId);
-            if(index<0)throw new CadValidationException("Drawing dimension is missing.");
+            if(index<0)throw CadMessage.Failure("Commands.DrawingDimensionMissing","Drawing dimension is missing.");
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with
                 {Dimensions=sheet.Dimensions.SetItem(index,sheet.Dimensions[index] with
                     {TextPositionMm=textPosition,Argb=argb??sheet.Dimensions[index].Argb})})};
@@ -174,7 +174,7 @@ public static class TechnicalDrawingCommands
         {
             var sheet=document.DrawingSheets[sheetId];
             var index=sheet.Dimensions.FindIndex(d=>d.Id==dimensionId);
-            if(index<0)throw new CadValidationException("Drawing dimension is missing.");
+            if(index<0)throw CadMessage.Failure("Commands.DrawingDimensionMissing","Drawing dimension is missing.");
             var dimension=sheet.Dimensions[index] with{UpperTolerance=upper,LowerTolerance=lower,Fit=null};
             dimension.Validate(document.Id);
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with
@@ -186,7 +186,7 @@ public static class TechnicalDrawingCommands
         new EditDocumentCommand("Edit drawing fit",document=>
         {
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Dimensions.FindIndex(d=>d.Id==dimensionId);
-            if(index<0)throw new CadValidationException("Drawing dimension is missing.");
+            if(index<0)throw CadMessage.Failure("Commands.DrawingDimensionMissing","Drawing dimension is missing.");
             var dimension=sheet.Dimensions[index];
             dimension=string.IsNullOrWhiteSpace(fit)?dimension with{Fit=null}:dimension with{Fit=fit.Trim(),UpperTolerance=0,LowerTolerance=0};
             dimension.Validate(document.Id);
@@ -198,7 +198,7 @@ public static class TechnicalDrawingCommands
         new EditDocumentCommand("Edit view gaps",document=>
         {
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
-            if(index<0)throw new CadValidationException("Drawing view is missing.");
+            if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
             var next=sheet with{Views=sheet.Views.SetItem(index,sheet.Views[index] with{Gaps=[..gaps]})};next.Validate(document.Id);
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)};
         });
@@ -211,7 +211,7 @@ public static class TechnicalDrawingCommands
     /// </summary>
     public static TechnicalDrawingDimension NextInSet(TechnicalDrawingSheet sheet,TechnicalDrawingDimension member,AssemblyDatumReference second,double along)
     {
-        if(!DrawingLinearDimensions.IsDirectional(member.Kind))throw new CadValidationException("Choose a horizontal, vertical or ordinate dimension to continue from.");
+        if(!DrawingLinearDimensions.IsDirectional(member.Kind))throw CadMessage.Failure("Commands.ChooseHorizontalVerticalOrdinate","Choose a horizontal, vertical or ordinate dimension to continue from.");
         bool alongX=DrawingLinearDimensions.IsAlongX(member.Kind);var set=sheet.Dimensions.Where(d=>d.ViewId==member.ViewId&&d.Kind==member.Kind&&d.First==member.First).ToArray();
         double Across(TechnicalDrawingDimension d)=>alongX?d.TextPositionMm.Y:d.TextPositionMm.X;
         double level=Across(member);
@@ -232,10 +232,10 @@ public static class TechnicalDrawingCommands
         {
             settings.Validate();
             if(settings.Materials.Any(rule=>!document.Materials.ContainsKey(rule.Material)))
-                throw new CadValidationException("A hatch rule references a missing material.");
+                throw CadMessage.Failure("Commands.HatchRuleReferencesMissing","A hatch rule references a missing material.");
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
             if(index<0||sheet.Views[index].Kind!=DrawingViewKind.Section)
-                throw new CadValidationException("Select the base section view to edit its hatch rules.");
+                throw CadMessage.Failure("Commands.SelectBaseSectionView","Select the base section view to edit its hatch rules.");
             var view=sheet.Views[index] with{Hatching=settings,StaleReason="Refresh requested"};
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,
                 sheet with{Views=sheet.Views.SetItem(index,view)})};
@@ -248,10 +248,10 @@ public static class TechnicalDrawingCommands
         {
             var doc=context.Snapshot;var sheet=doc.DrawingSheets[sheetId];
             var index=sheet.Views.FindIndex(v=>v.Id==viewId);
-            if(index<0)throw new CadValidationException("Drawing view is missing.");
+            if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
             var existing=sheet.Views[index];var inputs=DrawingInputs.Capture(doc,path);
             if(existing.Kind==DrawingViewKind.Detail)
-                throw new CadValidationException("Reselect the parent projection of a detail view.");
+                throw CadMessage.Failure("Commands.ReselectParentProjectionDetail","Reselect the parent projection of a detail view.");
             var projection=await DrawingInputs.ProjectAsync(context,doc,inputs,existing,existing.Scale,token).ConfigureAwait(false);
             var view=existing with{Sources=[..inputs.Select(i=>DrawingInputs.Source(doc,i))],
                 Strokes=projection.Strokes,StaleReason=null};
@@ -270,20 +270,20 @@ public static class TechnicalDrawingCommands
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];
-            if(sheet.Views.Any(v=>v.Id==viewId))throw new CadValidationException("Drawing view ID already exists.");
+            if(sheet.Views.Any(v=>v.Id==viewId))throw CadMessage.Failure("Commands.DrawingViewIDExists","Drawing view ID already exists.");
             if(hatching is not null)
             {
                 hatching.Validate();
                 if(kind is not (DrawingViewKind.Section or DrawingViewKind.BrokenOut)||hatching.Materials.Any(rule=>!document.Materials.ContainsKey(rule.Material)))
-                    throw new CadValidationException("Invalid section hatch owner or material.");
+                    throw CadMessage.Failure("Commands.InvalidSectionHatchOwner","Invalid section hatch owner or material.");
             }
             TechnicalDrawingView view;
             if(kind==DrawingViewKind.Detail)
             {
                 var parent=sheet.Views.SingleOrDefault(v=>v.Id==parentView)??
-                    throw new CadValidationException("Select a parent projection for the detail view.");
+                    throw CadMessage.Failure("Commands.SelectParentProjectionDetail","Select a parent projection for the detail view.");
                 if(parent.Kind==DrawingViewKind.Detail||parent.StaleReason is not null)
-                    throw new CadValidationException("Detail views require a current base projection.");
+                    throw CadMessage.Failure("Commands.DetailViewsRequireCurrent","Detail views require a current base projection.");
                 var detailStrokes=await DrawingInputs.DetailStrokesAsync(context,document,parent,scale,token).ConfigureAwait(false);
                 view=new(viewId,name,kind,parentView,center,scale,parent.Sources,detailStrokes,null)
                     {DetailCenter=detailCenter,DetailRadius=detailRadius};
@@ -292,13 +292,13 @@ public static class TechnicalDrawingCommands
             {
                 var inputs=DrawingInputs.Capture(document,sourcePath);
                 if(!double.IsFinite(scale)||scale is <.0001 or >10000)
-                    throw new CadValidationException("Invalid drawing view scale.");
+                    throw CadMessage.Failure("Commands.InvalidDrawingViewScale","Invalid drawing view scale.");
                 view=new(viewId,name,kind,parentView,center,scale,
                     [..inputs.Select(i=>DrawingInputs.Source(document,i))],[],null,normal,offset){Hatching=hatching};
                 if(kind==DrawingViewKind.BrokenOut)view=view with{DetailCenter=detailCenter,DetailRadius=detailRadius};
                 if(breakBoundary is {Count:>0})
                 {
-                    if(kind!=DrawingViewKind.BrokenOut)throw new CadValidationException("Only a broken-out view has a break outline.");
+                    if(kind!=DrawingViewKind.BrokenOut)throw CadMessage.Failure("Commands.BrokenOutViewBreak","Only a broken-out view has a break outline.");
                     TechnicalDrawingView.ValidateBreakBoundary(breakBoundary);var (focus,reach)=TechnicalDrawingView.BreakExtent(breakBoundary);
                     view=view with{BreakBoundary=[..breakBoundary],DetailCenter=focus,DetailRadius=reach};
                 }
@@ -320,7 +320,7 @@ public static class TechnicalDrawingCommands
             dimension.Validate(document.Id);
             var view=sheet.Views.Single(v=>v.Id==dimension.ViewId);
             var index=sheet.Dimensions.FindIndex(d=>d.Id==dimension.Id);
-            if(replace?index<0:index>=0)throw new CadValidationException("Drawing dimension identity does not match the edit.");
+            if(replace?index<0:index>=0)throw CadMessage.Failure("Commands.DrawingDimensionIdentityMatch","Drawing dimension identity does not match the edit.");
             await DrawingInputs.VerifyDatumAsync(context,dimension.First,view,token).ConfigureAwait(false);
             if(dimension.Second is {} second)
                 await DrawingInputs.VerifyDatumAsync(context,second,view,token).ConfigureAwait(false);
@@ -374,13 +374,13 @@ internal static class DrawingInputs
         DocumentSnapshot document,TechnicalDrawingView parent,double scale,CancellationToken token)
     {
         if(!double.IsFinite(scale)||scale is <.0001 or >10000)
-            throw new CadValidationException("Invalid drawing view scale.");
+            throw CadMessage.Failure("Commands.InvalidDrawingViewScale","Invalid drawing view scale.");
         if(parent.Kind!=DrawingViewKind.Section)return parent.Strokes;
         var inputs=new List<GeometryInstance>();
         foreach(var source in parent.Sources)
         {
             if(!Resolve(document,source,out var input)||input is null)
-                throw new CadValidationException("A detail section source is missing or stale.");
+                throw CadMessage.Failure("Commands.DetailSectionSourceMissing","A detail section source is missing or stale.");
             inputs.Add(input);
         }
         var kernel=context.Kernel as ITechnicalDrawingKernel??throw new NotSupportedException("Drawing kernel unavailable.");
@@ -391,7 +391,7 @@ internal static class DrawingInputs
 
     public static ImmutableArray<GeometryInstance> Capture(DocumentSnapshot document,OccurrencePath? path)
     {
-        if(path is not null&&path.DocumentId!=document.Id)throw new CadValidationException("Drawing source belongs to another document.");
+        if(path is not null&&path.DocumentId!=document.Id)throw CadMessage.Failure("Commands.DrawingSourceBelongsAnother","Drawing source belongs to another document.");
         var inputs=ImmutableArray.CreateBuilder<GeometryInstance>();
         foreach(var occurrence in document.EnumerateOccurrences())
         {
@@ -401,10 +401,10 @@ internal static class DrawingInputs
             {
                 var body=document.Bodies[id];if(body.Geometry.Kind==BodyKind.Empty||body.Producer is {} producer&&document.Features[producer].IsStale)continue;
                 inputs.Add(new(occurrence.Path,id,body.Geometry,occurrence.WorldTransform));
-                if(inputs.Count>256)throw new CadValidationException("A drawing view supports at most 256 body instances.");
+                if(inputs.Count>256)throw CadMessage.Failure("Commands.DrawingViewSupportsMost","A drawing view supports at most 256 body instances.");
             }
         }
-        if(inputs.Count==0)throw new CadValidationException("Drawing source has no model geometry.");
+        if(inputs.Count==0)throw CadMessage.Failure("Commands.DrawingSourceModelGeometry","Drawing source has no model geometry.");
         GeometryInstanceGuard.Validate(document,inputs.ToArray());return inputs.ToImmutable();
     }
 
@@ -426,11 +426,11 @@ internal static class DrawingInputs
         TechnicalDrawingView view,CancellationToken token)
     {
         if(!view.Sources.Any(s=>s.Path.Equals(datum.Path)&&s.Body==datum.BodyId))
-            throw new CadValidationException("Dimension datum does not belong to its drawing view.");
+            throw CadMessage.Failure("Commands.DimensionDatumBelongDrawing","Dimension datum does not belong to its drawing view.");
         var resolver=context.Kernel as IAssemblyDatumResolver??throw new NotSupportedException("Analytic datum resolver unavailable.");
         var actual=await resolver.ResolveAssemblyDatumAsync(context.Snapshot,datum.Path,datum.BodyId,
             datum.FullTopologyIndex,datum.Fingerprint,context.Assets,token).ConfigureAwait(false);
-        if(actual!=datum)throw new CadValidationException("Drawing dimension datum differs from the original BRep.");
+        if(actual!=datum)throw CadMessage.Failure("Commands.DrawingDimensionDatumDiffers","Drawing dimension datum differs from the original BRep.");
     }
 
     /// <summary>The hole of a hole callout proved again on the current solid: the same hole wall and sizes, with the current
@@ -440,7 +440,7 @@ internal static class DrawingInputs
         var resolver=context.Kernel as IDrawingHoleResolver??throw new NotSupportedException("Current manufacturing hole inspection unavailable.");
         var actual=await resolver.ResolveDrawingHoleAsync(context.Snapshot,hole.Source,context.Assets,token).ConfigureAwait(false);
         if(!hole.SameProof(actual with{SpecificationSource=hole.SpecificationSource,AuthoredFeature=hole.AuthoredFeature,Standard=hole.Standard,Thread=hole.Thread}))
-            throw new CadValidationException("The hole of the callout changed; reselect it.");
+            throw CadMessage.Failure("Commands.HoleCalloutChangedReselect","The hole of the callout changed; reselect it.");
         return hole.SameProof(actual)?hole:actual;
     }
 
@@ -488,13 +488,13 @@ internal static class DrawingInputs
             var view=sheet.Views.Single(v=>v.Id==dimension.ViewId);var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
             var direction=DrawingLinearDimensions.Axis(projection,DrawingLinearDimensions.IsAlongX(dimension.Kind));
             double At(AssemblyDatumReference datum)=>worlds.TryGetValue(datum.Path,out var world)?DrawingLinearDimensions.Coordinate(datum,world,direction):
-                throw new CadValidationException("Drawing datum instance is missing.");
+                throw CadMessage.Failure("Commands.DrawingDatumInstanceMissing","Drawing datum instance is missing.");
             double difference=At(dimension.Second!)-At(dimension.First);
             return DrawingLinearDimensions.IsOrdinate(dimension.Kind)?difference:Math.Abs(difference);
         }
         var positions=document.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.WorldTransform);
         var first=dimension.First;
-        if(!positions.TryGetValue(first.Path,out var a))throw new CadValidationException("Drawing datum instance is missing.");
+        if(!positions.TryGetValue(first.Path,out var a))throw CadMessage.Failure("Commands.DrawingDatumInstanceMissing","Drawing datum instance is missing.");
         return dimension.Kind switch
         {
             DrawingMeasureKind.Radius=>first.RadiusMm,

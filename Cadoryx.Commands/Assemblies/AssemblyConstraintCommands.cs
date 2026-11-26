@@ -11,7 +11,7 @@ public static class AssemblyConstraintCommands
         new EditDocumentCommand("Fix assembly instance",document=>
     {
         CadGuard.Id(id);CadGuard.Name(name);
-        if(document.AssemblyConstraints.ContainsKey(id))throw new CadValidationException("Constraint ID is already in use.");
+        if(document.AssemblyConstraints.ContainsKey(id))throw CadMessage.Failure("Commands.ConstraintIDUse","Constraint ID is already in use.");
         var occurrence=Resolve(document,path);
         var constraint=new AssemblyConstraint(id,name,AssemblyConstraintKind.Fixed,path,occurrence.DefinitionId,
             FixedWorld:occurrence.WorldTransform);
@@ -23,9 +23,9 @@ public static class AssemblyConstraintCommands
         double targetDistanceMm)=>new EditDocumentCommand("Add assembly relation",document=>
     {
         CadGuard.Id(id);CadGuard.Name(name);primaryLocalPoint.Validate();secondaryLocalPoint.Validate();
-        if(document.AssemblyConstraints.ContainsKey(id))throw new CadValidationException("Constraint ID is already in use.");
+        if(document.AssemblyConstraints.ContainsKey(id))throw CadMessage.Failure("Commands.ConstraintIDUse","Constraint ID is already in use.");
         if(kind is not (AssemblyConstraintKind.Coincident or AssemblyConstraintKind.Distance))
-            throw new CadValidationException("Only coincident and distance pairs are supported.");
+            throw CadMessage.Failure("Commands.CoincidentDistancePairsSupported","Only coincident and distance pairs are supported.");
         var a=Resolve(document,primary);var b=Resolve(document,secondary);
         var constraint=new AssemblyConstraint(id,name,kind,primary,a.DefinitionId,secondary,b.DefinitionId,
             primaryLocalPoint,secondaryLocalPoint,targetDistanceMm);
@@ -35,7 +35,7 @@ public static class AssemblyConstraintCommands
 
     public static ICadDocumentCommand Remove(AssemblyConstraintId id)=>new EditDocumentCommand("Remove assembly relation",document=>
         document.AssemblyConstraints.ContainsKey(id)?document with
-            {AssemblyConstraints=document.AssemblyConstraints.Remove(id)}:throw new CadValidationException("Constraint does not exist."));
+            {AssemblyConstraints=document.AssemblyConstraints.Remove(id)}:throw CadMessage.Failure("Commands.ConstraintDoesNotExist","Constraint does not exist."));
 
     /// <summary>Creates a relation between two independently picked analytic BRep datums.</summary>
     public static ICadDocumentCommand AddDatumPair(AssemblyConstraintId id,string name,AssemblyConstraintKind kind,
@@ -48,7 +48,7 @@ public static class AssemblyConstraintCommands
         var a=Resolve(document,primary.Path);var b=Resolve(document,secondary.Path);
         if(!primary.IsCurrent(document,primary.Path,a.DefinitionId)||
            !secondary.IsCurrent(document,secondary.Path,b.DefinitionId))
-            throw new CadValidationException("A picked BRep datum is stale; reselect it.");
+            throw CadMessage.Failure("Commands.PickedBRepDatumStale","A picked BRep datum is stale; reselect it.");
         bool axis=kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
             AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate or AssemblyConstraintKind.Tangent;
         var relation=new AssemblyConstraint(id,name,kind,primary.Path,a.DefinitionId,
@@ -83,7 +83,7 @@ public static class AssemblyConstraintCommands
            !original.SecondaryPath!.Equals(secondary.Path)||
            original.PrimaryDefinitionId!=primary.DefinitionId||
            original.SecondaryDefinitionId!=secondary.DefinitionId)
-            throw new CadValidationException("Reselection must keep both exact instance identities.");
+            throw CadMessage.Failure("Commands.ReselectionKeepBothExact","Reselection must keep both exact instance identities.");
         bool axis=original.Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
             AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate or AssemblyConstraintKind.Tangent;
         var (distance,angle)=original.Kind==AssemblyConstraintKind.Tangent?TangentAgain(document,original,primary,secondary):
@@ -104,7 +104,7 @@ public static class AssemblyConstraintCommands
         new EditDocumentCommand("Add assembly datum relation",document=>
     {
         CadGuard.Id(id);CadGuard.Name(name);
-        if(document.AssemblyConstraints.ContainsKey(id))throw new CadValidationException("Constraint ID is already in use.");
+        if(document.AssemblyConstraints.ContainsKey(id))throw CadMessage.Failure("Commands.ConstraintIDUse","Constraint ID is already in use.");
         if(kind is not (AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
             AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate))
             throw new CadValidationException("Unsupported datum relation kind.");
@@ -121,9 +121,9 @@ public static class AssemblyConstraintCommands
         new EditDocumentCommand("Change assembly anchors",document=>
     {
         var constraint=Get(document,id);
-        if(constraint.Kind==AssemblyConstraintKind.Fixed)throw new CadValidationException("Fixed relation has no point pair.");
+        if(constraint.Kind==AssemblyConstraintKind.Fixed)throw CadMessage.Failure("Commands.FixedRelationPointPair","Fixed relation has no point pair.");
         if(constraint.PrimaryDatum is not null||constraint.SecondaryDatum is not null)
-            throw new CadValidationException("Reselect the BRep datum before changing geometric anchors.");
+            throw CadMessage.Failure("Commands.ReselectBRepDatumChanging","Reselect the BRep datum before changing geometric anchors.");
         primaryPoint.Validate();secondaryPoint.Validate();
         var updated=constraint with{PrimaryLocalPoint=primaryPoint,SecondaryLocalPoint=secondaryPoint};
         updated.Validate(document.Id);
@@ -136,9 +136,9 @@ public static class AssemblyConstraintCommands
         var constraint=Get(document,id);
         if(constraint.Kind is not (AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
             AssemblyConstraintKind.AngleAxes or AssemblyConstraintKind.PlanarMate))
-            throw new CadValidationException("This relation has no axis pair.");
+            throw CadMessage.Failure("Commands.RelationAxisPair","This relation has no axis pair.");
         if(constraint.PrimaryDatum is not null||constraint.SecondaryDatum is not null)
-            throw new CadValidationException("Reselect the BRep datum before changing geometric axes.");
+            throw CadMessage.Failure("Commands.ReselectBRepDatumChangingGeometric","Reselect the BRep datum before changing geometric axes.");
         var updated=constraint with{PrimaryLocalAxis=primaryAxis.Normalized(),
             SecondaryLocalAxis=secondaryAxis.Normalized()};
         updated.Validate(document.Id);
@@ -151,7 +151,7 @@ public static class AssemblyConstraintCommands
         var constraint=Get(document,id);
         if(constraint.Kind!=AssemblyConstraintKind.AngleAxes||!double.IsFinite(angleRad)||
            angleRad<0||angleRad>Math.PI)
-            throw new CadValidationException("Assembly angle must be between 0 and 180 degrees.");
+            throw CadMessage.Failure("Commands.AssemblyAngleBetween0","Assembly angle must be between 0 and 180 degrees.");
         var updated=constraint with{TargetAngleRad=angleRad};
         return document with{AssemblyConstraints=document.AssemblyConstraints.SetItem(id,updated)};
     });
@@ -169,7 +169,7 @@ public static class AssemblyConstraintCommands
     {
         var constraint=Get(document,id);
         if(constraint.Kind!=AssemblyConstraintKind.Distance||!double.IsFinite(distanceMm)||distanceMm<0)
-            throw new CadValidationException("Distance target must be finite and nonnegative.");
+            throw CadMessage.Failure("Commands.DistanceTargetFiniteNonnegative","Distance target must be finite and nonnegative.");
         return constraint.TargetDistanceMm==distanceMm?document:document with
             {AssemblyConstraints=document.AssemblyConstraints.SetItem(id,constraint with{TargetDistanceMm=distanceMm})};
     });
@@ -181,17 +181,17 @@ public static class AssemblyConstraintCommands
         var constraint=Get(document,id);
         if(constraint.PrimaryTopology is not null||constraint.SecondaryTopology is not null||
            constraint.PrimaryDatum is not null||constraint.SecondaryDatum is not null)
-            throw new CadValidationException("Reselect topology anchors before retargeting this constraint.");
+            throw CadMessage.Failure("Commands.ReselectTopologyAnchorsRetargeting","Reselect topology anchors before retargeting this constraint.");
         var a=Resolve(document,primary);
         AssemblyConstraint updated;
         if(constraint.Kind==AssemblyConstraintKind.Fixed)
         {
-            if(secondary is not null)throw new CadValidationException("Fixed relation accepts one instance.");
+            if(secondary is not null)throw CadMessage.Failure("Commands.FixedRelationAcceptsInstance","Fixed relation accepts one instance.");
             updated=constraint with{PrimaryPath=primary,PrimaryDefinitionId=a.DefinitionId,FixedWorld=a.WorldTransform};
         }
         else
         {
-            if(secondary is null)throw new CadValidationException("Pair relation requires a second instance.");
+            if(secondary is null)throw CadMessage.Failure("Commands.PairRelationRequiresSecond","Pair relation requires a second instance.");
             var b=Resolve(document,secondary);
             updated=constraint with{PrimaryPath=primary,PrimaryDefinitionId=a.DefinitionId,
                 SecondaryPath=secondary,SecondaryDefinitionId=b.DefinitionId};
@@ -205,7 +205,7 @@ public static class AssemblyConstraintCommands
     {
         var constraint=Get(document,id);
         if(!primary&&constraint.Kind==AssemblyConstraintKind.Fixed)
-            throw new CadValidationException("Fixed relation has no second anchor.");
+            throw CadMessage.Failure("Commands.FixedRelationSecondAnchor","Fixed relation has no second anchor.");
         var updated=primary?constraint with{PrimaryTopology=reference}:constraint with{SecondaryTopology=reference};
         updated.Validate(document.Id);
         return document with{AssemblyConstraints=document.AssemblyConstraints.SetItem(id,updated)};
@@ -221,19 +221,19 @@ public static class AssemblyConstraintCommands
         var relation=Get(document,id);
         if(!relation.IsEnabled||relation.Kind==AssemblyConstraintKind.Fixed||
            relation.PrimaryTopology is not null||relation.SecondaryTopology is not null)
-            throw new CadValidationException("This relation cannot be adjusted by the point-pair tool.");
+            throw CadMessage.Failure("Commands.RelationAdjustedPointPair","This relation cannot be adjusted by the point-pair tool.");
         if(relation.Evaluate(document).Status is AssemblyConstraintStatus.MissingInstance or
             AssemblyConstraintStatus.DefinitionChanged or AssemblyConstraintStatus.TopologyStale)
-            throw new CadValidationException("Reselect stale assembly paths before adjusting.");
+            throw CadMessage.Failure("Commands.ReselectStaleAssemblyPaths","Reselect stale assembly paths before adjusting.");
         var a=Resolve(document,relation.PrimaryPath);
         var second=relation.SecondaryPath!;
         var b=Resolve(document,second);
         if(second.Slots.Length<=relation.PrimaryPath.Slots.Length&&
            relation.PrimaryPath.Slots.Take(second.Slots.Length).SequenceEqual(second.Slots))
-            throw new CadValidationException("The moving instance contains the reference instance.");
+            throw CadMessage.Failure("Commands.MovingInstanceContainsReference","The moving instance contains the reference instance.");
         var placement=OccurrencePlacement.Resolve(document,second);
         if(!placement.CanMoveIndependently)
-            throw new CadValidationException("Make the shared parent assembly independent before adjusting this instance.");
+            throw CadMessage.Failure("Commands.MakeSharedParentAssembly","Make the shared parent assembly independent before adjusting this instance.");
         var anchorA=a.WorldTransform.Apply(relation.PrimaryLocalPoint);
         var anchorB=b.WorldTransform.Apply(relation.SecondaryLocalPoint);
         RigidTransform3d nextWorld;
@@ -413,7 +413,7 @@ public static class AssemblyConstraintCommands
             else
             {
                 if(direction.Length<=1e-10)
-                    throw new CadValidationException("Distance direction is undefined; place the instances apart first.");
+                    throw CadMessage.Failure("Commands.DistanceDirectionUndefinedPlace","Distance direction is undefined; place the instances apart first.");
                 target=anchorA+direction/direction.Length*relation.TargetDistanceMm;
             }
             nextWorld=b.WorldTransform with{Translation=b.WorldTransform.Translation+target-anchorB};
@@ -426,11 +426,11 @@ public static class AssemblyConstraintCommands
         var candidate=document with{Definitions=document.Definitions.SetItem(owner.Id,owner with
             {Children=owner.Children.SetItem(index,placement.Slot with{LocalTransform=local})})};
         if(relation.Evaluate(candidate).Status!=AssemblyConstraintStatus.Satisfied)
-            throw new CadValidationException("Single-relation adjustment did not satisfy the selected relation.");
+            throw CadMessage.Failure("Commands.SingleRelationAdjustmentDid","Single-relation adjustment did not satisfy the selected relation.");
         foreach(var other in document.AssemblyConstraints.Values.Where(c=>c.Id!=id&&c.IsEnabled))
             if(other.Evaluate(document).Status==AssemblyConstraintStatus.Satisfied&&
                other.Evaluate(candidate).Status==AssemblyConstraintStatus.Unsatisfied)
-                throw new CadValidationException("Adjustment would break another satisfied assembly relation.");
+                throw CadMessage.Failure("Commands.AdjustmentWouldBreakAnother","Adjustment would break another satisfied assembly relation.");
         return candidate;
     }
 
@@ -557,13 +557,13 @@ public static class AssemblyConstraintCommands
 
     private static AssemblyConstraint Get(DocumentSnapshot document,AssemblyConstraintId id)=>
         document.AssemblyConstraints.TryGetValue(id,out var constraint)?constraint:
-            throw new CadValidationException("Constraint does not exist.");
+            throw CadMessage.Failure("Commands.ConstraintDoesNotExist","Constraint does not exist.");
 
     private static CadOccurrence Resolve(DocumentSnapshot document,OccurrencePath path)
     {
         if(path.DocumentId!=document.Id||path.Slots.IsEmpty)
-            throw new CadValidationException("Instance path belongs to another document or is root.");
+            throw CadMessage.Failure("Commands.InstancePathBelongsAnother","Instance path belongs to another document or is root.");
         return document.EnumerateOccurrences().SingleOrDefault(o=>o.Path.Equals(path))??
-            throw new CadValidationException("Exact instance path no longer exists.");
+            throw CadMessage.Failure("Commands.ExactInstancePathLonger","Exact instance path no longer exists.");
     }
 }

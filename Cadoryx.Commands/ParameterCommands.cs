@@ -44,7 +44,7 @@ public static class ParameterRecompute
             {
                 if(!next.Parameters.Bindings.Contains(binding))continue;
                 double before=ParameterTargets.Read(context.Snapshot,binding.Target).Value,after=ParameterTargets.Read(next,binding.Target).Value;
-                if(before!=after)throw new CadValidationException("This dimension is driven by a named parameter. Edit the parameter or detach its binding first.");
+                if(before!=after)throw CadMessage.Failure("Commands.DimensionDrivenNamedParameter","This dimension is driven by a named parameter. Edit the parameter or detach its binding first.");
             }
         }
         var values=ParameterGraph.Evaluate(next,token);var roots=new HashSet<FeatureId>();var sketches=new HashSet<SketchId>();
@@ -159,28 +159,28 @@ public static class ParameterRecompute
                 if(f.Recipe is HoleRecipe hole&&!f.IsStale&&!f.IsSuppressed)
                 {
                     var current=hole.Refresh(refreshed,f.PartId);
-                    if(!DatumPlanes.SameFrame(current.Frame,hole.Frame))throw new CadValidationException("Hole frame changed after source recompute.");
+                    if(!DatumPlanes.SameFrame(current.Frame,hole.Frame))throw CadMessage.Failure("Commands.HoleFrameChangedSource","Hole frame changed after source recompute.");
                     if(current.DatumRevision!=hole.DatumRevision)refreshed=refreshed with{Features=refreshed.Features.SetItem(f.Id,f with{Recipe=current})};
                 }
             foreach(var f in refreshed.Features.Values)
                 if(f.Recipe is RepetitionRecipe repetition&&!f.IsStale&&!f.IsSuppressed)
                 {
                     var current=repetition.Refresh(refreshed,f.PartId);
-                    if(!DatumPlanes.SameFrame(current.Frame,repetition.Frame))throw new CadValidationException("Repetition frame changed after source recompute.");
+                    if(!DatumPlanes.SameFrame(current.Frame,repetition.Frame))throw CadMessage.Failure("Commands.RepetitionFrameChangedSource","Repetition frame changed after source recompute.");
                     if(current.DatumRevision!=repetition.DatumRevision)refreshed=refreshed with{Features=refreshed.Features.SetItem(f.Id,f with{Recipe=current})};
                 }
             foreach(var f in refreshed.Features.Values)
                 if(f.Recipe is HolePatternRecipe pattern&&!f.IsStale&&!f.IsSuppressed)
                 {
                     var current=pattern.Refresh(refreshed,f.PartId);
-                    if(!DatumPlanes.SameFrame(current.Layout.Frame,pattern.Layout.Frame))throw new CadValidationException("Hole replay layout changed after source recompute.");
+                    if(!DatumPlanes.SameFrame(current.Layout.Frame,pattern.Layout.Frame))throw CadMessage.Failure("Commands.HoleReplayLayoutChanged","Hole replay layout changed after source recompute.");
                     if(current.Layout.DatumRevision!=pattern.Layout.DatumRevision)refreshed=refreshed with{Features=refreshed.Features.SetItem(f.Id,f with{Recipe=current})};
                 }
             foreach(var f in refreshed.Features.Values)
                 if(f.Recipe is ExtrusionPatternRecipe extrusionPattern&&!f.IsStale&&!f.IsSuppressed)
                 {
                     var current=extrusionPattern.Refresh(refreshed,f.PartId);
-                    if(!DatumPlanes.SameFrame(current.Layout.Frame,extrusionPattern.Layout.Frame))throw new CadValidationException("Extrusion replay layout changed after source recompute.");
+                    if(!DatumPlanes.SameFrame(current.Layout.Frame,extrusionPattern.Layout.Frame))throw CadMessage.Failure("Commands.ExtrusionReplayLayoutChanged","Extrusion replay layout changed after source recompute.");
                     if(current.Layout.DatumRevision!=extrusionPattern.Layout.DatumRevision)refreshed=refreshed with{Features=refreshed.Features.SetItem(f.Id,f with{Recipe=current})};
                 }
             foreach(var f in refreshed.Features.Values)
@@ -188,14 +188,14 @@ public static class ParameterRecompute
                 {
                     var current=options.Refresh(refreshed,f.PartId);
                     if(current.LimitPlane is {} a&&options.LimitPlane is {} b&&!DatumPlanes.SameFrame(a,b))
-                        throw new CadValidationException("Extrusion limit changed after source recompute.");
+                        throw CadMessage.Failure("Commands.ExtrusionLimitChangedSource","Extrusion limit changed after source recompute.");
                     if(current!=options)refreshed=refreshed with{Features=refreshed.Features.SetItem(f.Id,f with{Recipe=extrusion with{Options=current}})};
                 }
             foreach(var f in refreshed.Features.Values)
                 if(f.Recipe is RevolveRecipe {Axis:{Datum:not null} axis} revolve&&!f.IsStale&&!f.IsSuppressed)
                 {
                     var current=revolve.Refresh(refreshed,f.PartId);
-                    if(!axis.SameLineValues(current.Axis!))throw new CadValidationException("Revolution axis changed after source recompute.");
+                    if(!axis.SameLineValues(current.Axis!))throw CadMessage.Failure("Commands.RevolutionAxisChangedSource","Revolution axis changed after source recompute.");
                     if(current.Axis!=axis)refreshed=refreshed with{Features=refreshed.Features.SetItem(f.Id,f with{Recipe=current})};
                 }
             foreach(var f in refreshed.Features.Values)
@@ -203,7 +203,7 @@ public static class ParameterRecompute
                 {
                     var current=draft.Refresh(refreshed,f.PartId);
                     if(draft.Programs.Zip(current.Programs).Any(p=>!DatumPlanes.SameFrame(p.First.NeutralPlane,p.Second.NeutralPlane)))
-                        throw new CadValidationException("Draft neutral plane changed after source recompute.");
+                        throw CadMessage.Failure("Commands.DraftNeutralPlaneChanged","Draft neutral plane changed after source recompute.");
                     if(!current.Programs.SequenceEqual(draft.Programs))refreshed=refreshed with{Features=refreshed.Features.SetItem(f.Id,f with{Recipe=current})};
                 }
             return new(refreshed,[edit]);

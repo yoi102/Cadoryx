@@ -17,13 +17,13 @@ internal static class UpdateDrawingAnnotations
                 DrawingCylinderSizeEvidence? proof=size;
                 if(requireSize)
                 {
-                    if(size is null)throw new CadValidationException("Legacy axis annotation requires explicit original size reselection.");
+                    if(size is null)throw CadMessage.Failure("Commands.LegacyAxisAnnotationRequires","Legacy axis annotation requires explicit original size reselection.");
                     proof=await DrawingAnnotationCommands.SizeAsync(context,current,current==source?size:null,token).ConfigureAwait(false);
                 }
                 DrawingPlanarSizeEvidence? planarProof=planar;
                 if(requirePlanar)
                 {
-                    if(planar is null)throw new CadValidationException("A median plane requires explicit original two-face size reselection.");
+                    if(planar is null)throw CadMessage.Failure("Commands.MedianPlaneRequiresExplicit","A median plane requires explicit original two-face size reselection.");
                     var view=sheet.Views.Single(v=>v.Id==viewId);
                     var opposite=await DrawingAttachmentContinuation.ResolveAsync(context,view,planar.OppositeSource,token).ConfigureAwait(false);
                     planarProof=await DrawingAnnotationCommands.PlanarSizeAsync(context,view,current,opposite,planar.Internal,
@@ -57,7 +57,7 @@ internal static class UpdateDrawingAnnotations
                     if(bindings.Length!=frame.DatumBindings.Length||bindings.Where((b,j)=>b.Id!=frame.DatumBindings[j].Id||
                         b.FeatureType!=frame.DatumBindings[j].FeatureType||b.Source.AuthorSelection()!=frame.DatumBindings[j].Source.AuthorSelection()||
                         b.OppositeSource?.AuthorSelection()!=frame.DatumBindings[j].OppositeSource?.AuthorSelection()).Any())
-                        throw new CadValidationException("A referenced datum author selection changed; explicitly confirm the control frame.");
+                        throw CadMessage.Failure("Commands.ReferencedDatumAuthorSelection","A referenced datum author selection changed; explicitly confirm the control frame.");
                     if(!bindings.SequenceEqual(frame.DatumBindings))refreshed=refreshed with{DatumBindings=bindings};
                     DrawingManufacturingRules.Validate(currentSheet,refreshed with{StaleReason=null});
                 }

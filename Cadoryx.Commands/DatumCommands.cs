@@ -25,21 +25,21 @@ internal static class DatumRecompute
     {
         foreach(var old in before.Datums.Planes.Values)
             if(after.Datums.Planes.TryGetValue(old.Id,out var plane)&&plane.PartId!=old.PartId)
-                throw new CadValidationException("Datum ownership cannot change. Create a new datum explicitly.");
+                throw CadMessage.Failure("Commands.DatumOwnershipChangeCreate","Datum ownership cannot change. Create a new datum explicitly.");
         foreach(var old in before.Datums.Axes.Values)
-            if(after.Datums.Axes.TryGetValue(old.Id,out var axis)&&axis.PartId!=old.PartId)throw new CadValidationException("Datum axis ownership cannot change.");
+            if(after.Datums.Axes.TryGetValue(old.Id,out var axis)&&axis.PartId!=old.PartId)throw CadMessage.Failure("Commands.DatumAxisOwnershipChange","Datum axis ownership cannot change.");
         foreach(var old in before.Datums.Points.Values)
-            if(after.Datums.Points.TryGetValue(old.Id,out var point)&&point.PartId!=old.PartId)throw new CadValidationException("Datum point ownership cannot change.");
+            if(after.Datums.Points.TryGetValue(old.Id,out var point)&&point.PartId!=old.PartId)throw CadMessage.Failure("Commands.DatumPointOwnershipChange","Datum point ownership cannot change.");
         if(before.Datums.Planes.Keys.Any(id=>after.Datums.Axes.ContainsKey(id)||after.Datums.Points.ContainsKey(id))||
             before.Datums.Axes.Keys.Any(id=>after.Datums.Planes.ContainsKey(id)||after.Datums.Points.ContainsKey(id))||
             before.Datums.Points.Keys.Any(id=>after.Datums.Planes.ContainsKey(id)||after.Datums.Axes.ContainsKey(id)))
-            throw new CadValidationException("Changing datum type requires a new identity.");
+            throw CadMessage.Failure("Commands.ChangingDatumTypeRequires","Changing datum type requires a new identity.");
         foreach(var old in before.Datums.SketchBindings.Values)
             if(after.Datums.SketchBindings.TryGetValue(old.Sketch,out var binding)&&binding==old&&
                 after.Sketches.TryGetValue(old.Sketch,out var sketch)&&!DatumPlanes.SameFrame(sketch.Plane,before.Sketches[old.Sketch].Plane))
-                throw new CadValidationException("Sketch plane is driven by a datum. Edit the datum or explicitly detach first.");
+                throw CadMessage.Failure("Commands.SketchPlaneDrivenDatum","Sketch plane is driven by a datum. Edit the datum or explicitly detach first.");
         if(before.Datums.WorkPlane is {} wp&&after.Datums.WorkPlane==wp&&after.Settings.WorkPlane!=before.Settings.WorkPlane)
-            throw new CadValidationException("Workplane is driven by a datum. Edit the datum or explicitly detach first.");
+            throw CadMessage.Failure("Commands.WorkplaneDrivenDatumEdit","Workplane is driven by a datum. Edit the datum or explicitly detach first.");
     }
     public static DocumentSnapshot Refresh(DocumentSnapshot doc,HashSet<SketchId> changed)
     {

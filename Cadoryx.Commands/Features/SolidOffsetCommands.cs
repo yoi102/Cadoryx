@@ -13,9 +13,9 @@ public sealed class AddSolidOffsetCommand(BodyId bodyId,SolidOffsetRecipe recipe
         var doc=context.Snapshot;CadGuard.Name(name);recipe.Validate();
         if(!doc.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} sourceId||
             !doc.Features.TryGetValue(sourceId,out var source)||source.IsStale||source.IsSuppressed||source.Result!=recipe.Source)
-            throw new CadValidationException("Select the current exact output of a source feature.");
+            throw CadMessage.Failure("Commands.SelectCurrentExactOutputSource","Select the current exact output of a source feature.");
         if(doc.Layers[body.LayerId].IsLocked||doc.ExternalParts.ContainsKey(body.PartId))
-            throw new CadValidationException("The source layer is locked or its external part must be detached.");
+            throw CadMessage.Failure("Commands.SourceLayerLockedExternal","The source layer is locked or its external part must be detached.");
         var id=FeatureId.New();var output=BodyId.New();var part=(PartDefinition)doc.Definitions[body.PartId];
         var staged=new FeatureDefinition(id,body.PartId,name,recipe,[sourceId],output,source.Result);
         DatumPlanes.Order(doc with{Features=doc.Features.Add(id,staged)});

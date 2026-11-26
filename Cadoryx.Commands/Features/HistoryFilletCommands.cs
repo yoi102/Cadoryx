@@ -16,13 +16,13 @@ internal static class FeatureBindingGuard
         if(context.Kernel is not IExactTopologyResolver resolver)throw new NotSupportedException("Kernel has no exact topology resolver.");
         var doc=context.Snapshot;
         await resolver.ConfirmAsync(doc,edge,context.Assets,token).ConfigureAwait(false);
-        if(edge.Kind!=HistoryShapeKind.Edge)throw new CadValidationException("Select an edge.");
+        if(edge.Kind!=HistoryShapeKind.Edge)throw CadMessage.Failure("Commands.SelectEdge","Select an edge.");
         if(supportFace is not null)
         {
             await resolver.ConfirmAsync(doc,supportFace,context.Assets,token).ConfigureAwait(false);
             if(supportFace.Kind!=HistoryShapeKind.Face||supportFace.FeatureId!=edge.FeatureId||
                 supportFace.Revision!=edge.Revision||supportFace.Asset!=edge.Asset||supportFace.Fingerprint!=edge.Fingerprint)
-                throw new CadValidationException("Support face must belong to the same exact BRep.");
+                throw CadMessage.Failure("Commands.SupportFaceBelongSame","Support face must belong to the same exact BRep.");
         }
         var binding=new FeatureTopologyBinding(null,edge.FeatureId,edge.Revision,edge.Asset,edge.FullTopologyIndex,
             edge.AdapterVersion,2){ExactEdge=edge,SupportFace=supportFace};
@@ -43,14 +43,14 @@ internal static class FeatureBindingGuard
         if(origin.DocumentId!=doc.Id||origin.Kind!=TopologyKind.Edge||origin.Policy!=TopologyRebindPolicy.Semantic||
             !doc.Features.TryGetValue(origin.FeatureId,out var source)||!doc.Features.TryGetValue(targetId,out var target)||
             source.PartId!=target.PartId||source.Id==target.Id||target.IsStale||target.Result.Kind==BodyKind.Empty)
-            throw new CadValidationException("Select a current edge history path in the same part.");
+            throw CadMessage.Failure("Commands.SelectCurrentEdgeHistory","Select a current edge history path in the same part.");
         if(context.Kernel is not ITopologyHistoryResolver resolver)throw new NotSupportedException("Kernel has no history resolver.");
         var result=await resolver.TraceAsync(doc,origin,targetId,context.Assets,token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if(result.Status!=HistoryResolutionStatus.Resolved||result.Target is not {Kind:HistoryShapeKind.Edge} locator||
             locator.Revision!=target.Result.Revision||locator.Asset!=target.Result.AssetId)
-            throw new CadValidationException("Edge history is not uniquely verified: "+result.Diagnostic);
-        if(expected!=locator)throw new CadValidationException("Confirmed edge changed; analyze and confirm again.");
+            throw CadMessage.Failure("Commands.EdgeHistoryNotUniquelyVerified","Edge history is not uniquely verified: "+result.Diagnostic,result.Diagnostic);
+        if(expected!=locator)throw CadMessage.Failure("Commands.ConfirmedEdgeChangedAnalyze","Confirmed edge changed; analyze and confirm again.");
         var binding=new FeatureTopologyBinding(origin,targetId,locator.Revision,locator.Asset,locator.FullTopologyIndex,locator.AdapterVersion);
         binding.Validate(doc.Id);return (binding,locator);
     }
@@ -63,7 +63,7 @@ internal static class BoundLocalCreation
     {
         var doc=context.Snapshot;var target=binding.TargetFeatureId;var producer=doc.Features[target];
         if(!doc.Bodies.TryGetValue(producer.OutputBodyId,out var source)||source.Producer!=target)
-            throw new CadValidationException("Target feature has no current body output.");
+            throw CadMessage.Failure("Commands.TargetFeatureCurrentBody","Target feature has no current body output.");
         if(doc.Layers[source.LayerId].IsLocked)throw new CadValidationException(Strings.LayerLocked);
         var result=await context.Kernel.EvaluateAsync(recipe,context.Assets,token).ConfigureAwait(false);
         try
@@ -104,9 +104,9 @@ public sealed class ExactLocalFeatureCommand(ExactTopologySelection edge,LocalFe
         if(!Enum.IsDefined(operation))throw new CadValidationException("Invalid local operation.");
         CadGuard.Positive(size);
         if(operation==LocalFeatureOperation.Fillet&&(supportFace is not null||secondDistance is not null))
-            throw new CadValidationException("A fillet does not use a support face or second distance.");
+            throw CadMessage.Failure("Commands.FilletUseSupportFace","A fillet does not use a support face or second distance.");
         if(operation==LocalFeatureOperation.Chamfer&&(supportFace is null||endRadius is not null))
-            throw new CadValidationException("A chamfer requires a selected support face.");
+            throw CadMessage.Failure("Commands.ChamferRequiresSelectedSupport","A chamfer requires a selected support face.");
         var binding=await FeatureBindingGuard.ConfirmExactAsync(context,edge,supportFace,token).ConfigureAwait(false);
         var source=context.Snapshot.Features[edge.FeatureId].Result;
         GeometryRecipe recipe=operation==LocalFeatureOperation.Fillet
@@ -138,7 +138,7 @@ public sealed class RebindHistoryFilletCommand(FeatureId consumer,TopologyRefere
     {
         var doc=context.Snapshot;
         if(!doc.Features.TryGetValue(consumer,out var feature)||feature.Recipe is not HistoryFilletRecipe old||feature.TopologyBinding is not {} previous)
-            throw new CadValidationException("Select a bound fillet feature.");
+            throw CadMessage.Failure("Commands.SelectBoundFilletFeature","Select a bound fillet feature.");
         var target=previous.TargetFeatureId;
         var (binding,locator)=await FeatureBindingGuard.ConfirmAsync(context,origin,target,confirmedTarget,token);
         var recipe=old with{Source=doc.Features[target].Result,FullTopologyIndex=locator.FullTopologyIndex};
@@ -159,9 +159,9 @@ public sealed class RebindExactLocalFeatureCommand(FeatureId consumer,ExactTopol
         if(!doc.Features.TryGetValue(consumer,out var feature)||!feature.IsStale||
             feature.Recipe is not (HistoryFilletRecipe or HistoryChamferRecipe)||feature.TopologyBinding is not {} previous||
             previous.TargetFeatureId!=edge.FeatureId)
-            throw new CadValidationException("Select a stale bound local feature and its current upstream output.");
+            throw CadMessage.Failure("Commands.SelectStaleBoundLocal","Select a stale bound local feature and its current upstream output.");
         if(feature.Recipe is HistoryChamferRecipe&&supportFace is null||feature.Recipe is HistoryFilletRecipe&&supportFace is not null)
-            throw new CadValidationException("Reselect the required edge and support face.");
+            throw CadMessage.Failure("Commands.ReselectRequiredEdgeSupport","Reselect the required edge and support face.");
         var binding=await FeatureBindingGuard.ConfirmExactAsync(context,edge,supportFace,token).ConfigureAwait(false);
         var source=doc.Features[edge.FeatureId].Result;
         GeometryRecipe recipe=feature.Recipe switch
