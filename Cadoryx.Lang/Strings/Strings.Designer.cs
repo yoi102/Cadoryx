@@ -5446,5 +5446,22 @@ namespace Cadoryx.Lang.Strings {
         public static string ScaleCenterAxisFormat => ResourceManager.GetString("ScaleCenterAxisFormat", resourceCulture)!;
         public static string ViewportDrawingReadOnly => ResourceManager.GetString("ViewportDrawingReadOnly", resourceCulture)!;
         public static string ViewportDrawingRolledBack => ResourceManager.GetString("ViewportDrawingRolledBack", resourceCulture)!;
+        public static string PickReplaceFaceHint => ResourceManager.GetString("PickReplaceFaceHint", resourceCulture)!;
+        public static string PickFixedFaceHint => ResourceManager.GetString("PickFixedFaceHint", resourceCulture)!;
+        public static string PickBoundaryHint => ResourceManager.GetString("PickBoundaryHint", resourceCulture)!;
+        public static string PickControlPointHint => ResourceManager.GetString("PickControlPointHint", resourceCulture)!;
+        public static string PickFaceControlPointHint => ResourceManager.GetString("PickFaceControlPointHint", resourceCulture)!;
+        public static string PickNotPlanarFace => ResourceManager.GetString("PickNotPlanarFace", resourceCulture)!;
+        public static string PickNotFreeBoundary => ResourceManager.GetString("PickNotFreeBoundary", resourceCulture)!;
+        public static string PickUnavailableFormat => ResourceManager.GetString("PickUnavailableFormat", resourceCulture)!;
+        public static string PickUnsupported => ResourceManager.GetString("PickUnsupported", resourceCulture)!;
+        public static string ControlPointPositionFormat => ResourceManager.GetString("ControlPointPositionFormat", resourceCulture)!;
+        public static string ControlPointOutOfRangeFormat => ResourceManager.GetString("ControlPointOutOfRangeFormat", resourceCulture)!;
+        public static string ControlPointTooManyFormat => ResourceManager.GetString("ControlPointTooManyFormat", resourceCulture)!;
+        public static string ControlPointBorderFormat => ResourceManager.GetString("ControlPointBorderFormat", resourceCulture)!;
+        public static string SheetMetalPickHint => ResourceManager.GetString("SheetMetalPickHint", resourceCulture)!;
+        public static string SheetMetalPickNotOutline => ResourceManager.GetString("SheetMetalPickNotOutline", resourceCulture)!;
+        public static string GuidedSupportPickHint => ResourceManager.GetString("GuidedSupportPickHint", resourceCulture)!;
+        public static string GuidedSupportPickNotCopyable => ResourceManager.GetString("GuidedSupportPickNotCopyable", resourceCulture)!;
     }
 }

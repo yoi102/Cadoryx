@@ -7,13 +7,16 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:SheetMetalEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.SheetMetal}}"
- Width="680" Height="760" MinWidth="520" MinHeight="560" WindowStartupLocation="Manual" Left="40" Top="100">
+ Width="1240" Height="780" MinWidth="980" MinHeight="580" WindowStartupLocation="Manual" Left="40" Top="100">
  <mah:MetroWindow.Resources>
   <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
  </mah:MetroWindow.Resources>
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="640"/></Grid.ColumnDefinitions>
+  <!-- The base plate alone: a side edge picked here is the outline edge of a flange. -->
+  <Border x:Name="ViewportContainer" Grid.RowSpan="2" Margin="0,0,14,0"/>
+  <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
    <StackPanel IsEnabled="{Binding CanEdit}">
     <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/>
     <TextBox x:Name="SheetNameInput" Text="{Binding ObjectName,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
@@ -35,6 +38,7 @@
     <CheckBox x:Name="SheetFlatCheck" Content="{I18N {x:Static r:LangKeys.SheetMetalFlat}}" IsChecked="{Binding Flat}" Margin="0,0,0,8"/>
     <CheckBox x:Name="SheetCloseCornersCheck" Content="{I18N {x:Static r:LangKeys.SheetMetalCloseCorners}}" IsChecked="{Binding CloseCorners}" Margin="0,0,0,8"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalFlanges}}"/>
+    <TextBlock x:Name="FlangePickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,2,0,0"/>
     <DataGrid x:Name="SheetFlangeGrid" ItemsSource="{Binding Flanges}" SelectedItem="{Binding SelectedFlange}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="170" Margin="0,4,0,4">
      <!-- The headers are words in every language (起点让位, Start radius): a narrow padding and widths by content keep them readable at the default width. -->
      <DataGrid.ColumnHeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}"><Setter Property="Padding" Value="4,4,2,4"/></Style></DataGrid.ColumnHeaderStyle>
@@ -56,8 +60,8 @@
     <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalBendTable}}"/>
    </StackPanel>
   </ScrollViewer>
-  <TextBox x:Name="SheetBendTable" Grid.Row="1" Text="{Binding BendTable,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="160" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
-  <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
-  <WrapPanel Grid.Row="3" HorizontalAlignment="Right"><Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
+  <TextBox x:Name="SheetBendTable" Grid.Row="1" Grid.Column="1" Text="{Binding BendTable,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="160" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
+  <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+  <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" HorizontalAlignment="Right"><Button x:Name="FitViewButton" Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Style="{StaticResource EditorButton}"/><Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
  </Grid>
 </mah:MetroWindow>

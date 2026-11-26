@@ -5241,4 +5241,21 @@
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
     <value>履歴が戻されています。パネルで寸法を設定し「プレビューを計算」でここに挿入するか、末尾に戻ってからビューポートで描いてください。</value>
   </data>
+  <data name="PickReplaceFaceHint" xml:space="preserve"><value>置き換える面をビューでクリックします。もう一度クリックすると −1（シートに最も近い面）に戻ります。</value></data>
+  <data name="PickFixedFaceHint" xml:space="preserve"><value>固定する平面をビューでクリックします。</value></data>
+  <data name="PickBoundaryHint" xml:space="preserve"><value>埋める自由境界のエッジをビューでクリックします。</value></data>
+  <data name="PickControlPointHint" xml:space="preserve"><value>ビューで制御点（青い点）をクリックします。選んだ点はオレンジ色になります。</value></data>
+  <data name="PickFaceControlPointHint" xml:space="preserve"><value>面を 1 つ選んでから、その内側の制御点（青い点）をビューでクリックします。選んだ点はオレンジ色になります。</value></data>
+  <data name="PickNotPlanarFace" xml:space="preserve"><value>選んだ面は平面ではありません。固定面は平面である必要があります。</value></data>
+  <data name="PickNotFreeBoundary" xml:space="preserve"><value>選んだエッジはシートの閉じた自由境界上にありません。</value></data>
+  <data name="PickUnavailableFormat" xml:space="preserve"><value>ビューで選択できません: {0}</value></data>
+  <data name="PickUnsupported" xml:space="preserve"><value>このジオメトリ カーネルは選択に番号を付けられません。</value></data>
+  <data name="ControlPointPositionFormat" xml:space="preserve"><value>制御点 {0}: {3} × {4} グリッドの行 {1}、列 {2}（0 から）。</value></data>
+  <data name="ControlPointOutOfRangeFormat" xml:space="preserve"><value>この面の制御点は {0} × {1} 個です。0 から {2} を選んでください。</value></data>
+  <data name="ControlPointTooManyFormat" xml:space="preserve"><value>この面の制御点は {0} 個あり、多すぎて表示できません。番号を入力してください。</value></data>
+  <data name="ControlPointBorderFormat" xml:space="preserve"><value>制御点 {0} は面の境界上にあります。内側の点を選んでください。</value></data>
+  <data name="SheetMetalPickHint" xml:space="preserve"><value>ビューでベースの側面エッジをクリックします。フランジのない辺には追加され、フランジのある辺はそのフランジが選択されます。</value></data>
+  <data name="SheetMetalPickNotOutline" xml:space="preserve"><value>選んだエッジは外形の辺ではありません。</value></data>
+  <data name="GuidedSupportPickHint" xml:space="preserve"><value>または、選んだボディのビューで面をクリックします。</value></data>
+  <data name="GuidedSupportPickNotCopyable" xml:space="preserve"><value>選んだ面には正確な B スプライン形式がなく、コピーできません。</value></data>
 </root>

@@ -18,6 +18,7 @@ public partial class FaceFeatureEditorWindow:MetroWindow
     {
         Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Host=new(editor.Assets);ViewportContainer.Child=Host;
         Host.Ready+=OnReady;Host.Error+=OnError;Editor.SceneChanged+=OnScene;Editor.CloseRequested+=OnClose;Closing+=OnClosing;
+        AttachControlPoints();
     }
     private void OnReady(object? sender,EventArgs e)
     {Host.Viewport!.LocalTopologySelected+=OnPick;Refresh();Host.Viewport.FitAll();}

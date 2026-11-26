@@ -12,7 +12,7 @@ public partial class GuidedEditorWindow:MetroWindow
     public GuidedEditorViewModel Editor {get;}
     private bool closing,closeReady;
     public GuidedEditorWindow(GuidedEditorViewModel editor)
-    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;editor.CloseRequested+=OnClose;Closing+=OnClosing;}
+    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;editor.CloseRequested+=OnClose;Closing+=OnClosing;AttachViewport();}
     private void OnClose(object? sender,EventArgs e){if(!closing)Close();}
     private async void OnClosing(object? sender,CancelEventArgs e)
     {

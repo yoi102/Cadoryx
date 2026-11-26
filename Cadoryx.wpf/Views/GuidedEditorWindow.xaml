@@ -5,7 +5,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:GuidedEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{Binding Title}"
- Width="900" Height="900" MinWidth="720" MinHeight="450" WindowStartupLocation="CenterOwner">
+ Width="1320" Height="900" MinWidth="1080" MinHeight="450" WindowStartupLocation="CenterOwner">
  <mah:MetroWindow.Resources>
   <DataTemplate x:Key="FrameTemplate" DataType="{x:Type vm:GuidedFrameViewModel}">
    <UniformGrid Columns="3">
@@ -44,6 +44,10 @@
     <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/>
    </StackPanel>
   </StackPanel>
+  <!-- The chosen support body alone: the face a freeform support copies is picked here. -->
+  <Border x:Name="ViewportContainer" DockPanel.Dock="Right" Width="420" Margin="14,0,0,0">
+   <Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding IsSweep}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
+  </Border>
   <ScrollViewer x:Name="EditorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <StackPanel IsEnabled="{Binding CanEdit}">
     <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedHint}}" TextWrapping="Wrap" Margin="0,0,0,12"/>
@@ -102,6 +106,7 @@
       <ComboBox x:Name="SupportBodyPicker" ItemsSource="{Binding SupportBodies}" SelectedItem="{Binding SelectedSupportBody}" DisplayMemberPath="Label"/></DockPanel>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSupportFace}}"/>
      <ComboBox x:Name="SupportFacePicker" ItemsSource="{Binding SupportFaces}" SelectedItem="{Binding SelectedSupportFace}" DisplayMemberPath="Label" Margin="0,4,0,4"/>
+     <TextBlock x:Name="SupportFacePickHint" Text="{Binding SupportPickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,4"/>
      <TextBlock x:Name="SupportSurfaceText" Text="{Binding SupportSurfaceLabel}" TextWrapping="Wrap" Margin="0,0,0,8"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedMoreSections}}" TextWrapping="Wrap"/>
      <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedAssignmentProfile}" DisplayMemberPath="Label" Margin="0,4,0,8"/>

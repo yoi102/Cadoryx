@@ -7,13 +7,16 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:SurfaceEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.RibbonSurfaces}}"
- Width="460" Height="680" MinWidth="380" MinHeight="480" WindowStartupLocation="Manual" Left="40" Top="120">
+ Width="1100" Height="720" MinWidth="860" MinHeight="520" WindowStartupLocation="Manual" Left="40" Top="120">
  <mah:MetroWindow.Resources>
   <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
  </mah:MetroWindow.Resources>
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="420"/></Grid.ColumnDefinitions>
+  <!-- The chosen body alone: its faces, free boundary edges or control points are picked here and become the numbers below. -->
+  <Border x:Name="ViewportContainer" Grid.RowSpan="2" Margin="0,0,14,0"/>
+  <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
    <StackPanel IsEnabled="{Binding CanEdit}">
     <ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding Operation}" Margin="0,0,0,8"/>
     <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,10"/>
@@ -43,6 +46,7 @@
       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsReplaceFace}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceReplaceFaceIndex}}"/>
       <mah:NumericUpDown x:Name="ReplaceFaceIndexInput" Value="{Binding ReplaceFaceIndex,UpdateSourceTrigger=PropertyChanged}" Minimum="-1" Maximum="4095" NumericInputMode="Numbers" Margin="0,4,0,8"/>
+      <TextBlock x:Name="ReplaceFacePickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8"/>
      </StackPanel>
     </StackPanel>
     <StackPanel>
@@ -64,6 +68,7 @@
      <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsFill}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
      <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceBoundaryIndex}}"/>
      <mah:NumericUpDown x:Name="BoundaryIndexInput" Value="{Binding BoundaryIndex,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1023" NumericInputMode="Numbers" Margin="0,4,0,8"/>
+     <TextBlock x:Name="BoundaryPickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceContinuity}}"/>
      <ComboBox x:Name="FillContinuityPicker" ItemsSource="{Binding Continuities}" SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding FillContinuity}" Margin="0,4,0,8"/>
     </StackPanel>
@@ -73,18 +78,21 @@
      <mah:NumericUpDown x:Name="UnfoldKFactorInput" Value="{Binding UnfoldKFactor,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01" Margin="0,4,0,8"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalFixedFace}}"/>
      <mah:NumericUpDown x:Name="UnfoldFixedFaceInput" Value="{Binding UnfoldFixedFace,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1023" NumericInputMode="Numbers" Margin="0,4,0,8"/>
+     <TextBlock x:Name="FixedFacePickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8"/>
     </StackPanel>
     <StackPanel>
      <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsDeform}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
      <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceDeformPole}}"/>
      <mah:NumericUpDown x:Name="DeformPoleInput" Value="{Binding DeformPole,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1048575" NumericInputMode="Numbers" Margin="0,4,0,8"/>
+     <TextBlock x:Name="ControlPointPickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,4"/>
+     <TextBlock x:Name="ControlPointPosition" Text="{Binding ControlPointLabel}" TextWrapping="Wrap" Margin="0,0,0,8"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceDeformDistance}}"/>
      <mah:NumericUpDown x:Name="DeformDistanceInput" Value="{Binding DeformDistance,UpdateSourceTrigger=PropertyChanged}" Minimum="-100000" Maximum="100000" StringFormat="0.###" Margin="0,4,0,8"/>
     </StackPanel>
    </StackPanel>
   </ScrollViewer>
-  <TextBox x:Name="SurfaceReport" Grid.Row="1" Text="{Binding Report,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="60" Margin="0,8,0,0"/>
-  <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
-  <WrapPanel Grid.Row="3" HorizontalAlignment="Right"><Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
+  <TextBox x:Name="SurfaceReport" Grid.Row="1" Grid.Column="1" Text="{Binding Report,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="60" Margin="0,8,0,0"/>
+  <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+  <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" HorizontalAlignment="Right"><Button x:Name="FitViewButton" Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Style="{StaticResource EditorButton}"/><Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
  </Grid>
 </mah:MetroWindow>

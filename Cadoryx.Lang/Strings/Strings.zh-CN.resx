@@ -5241,4 +5241,21 @@
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
     <value>历史已回退：请在面板中设置尺寸并用“计算预览”插入到此处，或返回历史末端后在视口中绘制。</value>
   </data>
+  <data name="PickReplaceFaceHint" xml:space="preserve"><value>在视图中单击要替换的面；再次单击则改回 −1（离曲面最近的面）。</value></data>
+  <data name="PickFixedFaceHint" xml:space="preserve"><value>在视图中单击保持不动的平面。</value></data>
+  <data name="PickBoundaryHint" xml:space="preserve"><value>在视图中单击要填充的自由边界上的一条边。</value></data>
+  <data name="PickControlPointHint" xml:space="preserve"><value>在视图中单击一个控制点（蓝色圆点）；选中的控制点为橙色。</value></data>
+  <data name="PickFaceControlPointHint" xml:space="preserve"><value>先选取一个面，再在视图中单击它内部的一个控制点（蓝色圆点）；选中的控制点为橙色。</value></data>
+  <data name="PickNotPlanarFace" xml:space="preserve"><value>所选面不是平面：固定面必须是平面。</value></data>
+  <data name="PickNotFreeBoundary" xml:space="preserve"><value>所选边不在曲面的闭合自由边界上。</value></data>
+  <data name="PickUnavailableFormat" xml:space="preserve"><value>无法在视图中拾取：{0}</value></data>
+  <data name="PickUnsupported" xml:space="preserve"><value>当前几何内核无法为拾取编号。</value></data>
+  <data name="ControlPointPositionFormat" xml:space="preserve"><value>控制点 {0}：{3} × {4} 网格的行 {1}、列 {2}（从 0 起）。</value></data>
+  <data name="ControlPointOutOfRangeFormat" xml:space="preserve"><value>该面有 {0} × {1} 个控制点：请选择 0 到 {2}。</value></data>
+  <data name="ControlPointTooManyFormat" xml:space="preserve"><value>该面有 {0} 个控制点，过多无法显示：请输入编号。</value></data>
+  <data name="ControlPointBorderFormat" xml:space="preserve"><value>控制点 {0} 位于面的边界上：请选择内部的控制点。</value></data>
+  <data name="SheetMetalPickHint" xml:space="preserve"><value>在视图中单击基板的侧边：没有法兰的边会添加法兰，已有法兰的边则选中该法兰。</value></data>
+  <data name="SheetMetalPickNotOutline" xml:space="preserve"><value>所选边不是轮廓的一条边。</value></data>
+  <data name="GuidedSupportPickHint" xml:space="preserve"><value>或在所选实体的视图中单击该面。</value></data>
+  <data name="GuidedSupportPickNotCopyable" xml:space="preserve"><value>所选面没有精确的 B 样条形式，无法复制。</value></data>
 </root>

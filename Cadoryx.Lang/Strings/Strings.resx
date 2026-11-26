@@ -5263,4 +5263,21 @@
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
     <value>The history is rolled back: set the sizes in the panel and use Calculate preview to insert here, or return to the end to draw in the viewport.</value>
   </data>
+  <data name="PickReplaceFaceHint" xml:space="preserve"><value>Click the face to replace in the view; click it again for −1 (the face nearest to the sheet).</value></data>
+  <data name="PickFixedFaceHint" xml:space="preserve"><value>Click the planar face that stays in place in the view.</value></data>
+  <data name="PickBoundaryHint" xml:space="preserve"><value>Click an edge of the free boundary to fill in the view.</value></data>
+  <data name="PickControlPointHint" xml:space="preserve"><value>Click a control point (a blue dot) in the view; the chosen one is orange.</value></data>
+  <data name="PickFaceControlPointHint" xml:space="preserve"><value>Pick one face, then click one of its inner control points (blue dots) in the view; the chosen one is orange.</value></data>
+  <data name="PickNotPlanarFace" xml:space="preserve"><value>The picked face is not planar: the fixed face must be a planar face.</value></data>
+  <data name="PickNotFreeBoundary" xml:space="preserve"><value>The picked edge is not on a closed free boundary of the sheet.</value></data>
+  <data name="PickUnavailableFormat" xml:space="preserve"><value>Picking in the view is not available: {0}</value></data>
+  <data name="PickUnsupported" xml:space="preserve"><value>this geometry kernel cannot number picks.</value></data>
+  <data name="ControlPointPositionFormat" xml:space="preserve"><value>Control point {0}: row {1}, column {2} of the {3} × {4} grid (counted from 0).</value></data>
+  <data name="ControlPointOutOfRangeFormat" xml:space="preserve"><value>The face has {0} × {1} control points: choose 0 to {2}.</value></data>
+  <data name="ControlPointTooManyFormat" xml:space="preserve"><value>The face has {0} control points, too many to show: type the number.</value></data>
+  <data name="ControlPointBorderFormat" xml:space="preserve"><value>Control point {0} lies on the border of the face: pick an inner one.</value></data>
+  <data name="SheetMetalPickHint" xml:space="preserve"><value>Click a side edge of the base in the view: an edge without a flange gets one, an edge with a flange selects it.</value></data>
+  <data name="SheetMetalPickNotOutline" xml:space="preserve"><value>The picked edge is not a side of the outline.</value></data>
+  <data name="GuidedSupportPickHint" xml:space="preserve"><value>Or click the face in the view of the chosen body.</value></data>
+  <data name="GuidedSupportPickNotCopyable" xml:space="preserve"><value>The picked face has no exact B-spline form and cannot be copied.</value></data>
 </root>

@@ -183,7 +183,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanConfirm) or nameof(CanSetSectionFrame) or nameof(CanSetPathFrame) or nameof(AssignmentDescription) or nameof(SupportSurfaceLabel))return;
+        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanConfirm) or nameof(CanSetSectionFrame) or nameof(CanSetPathFrame) or nameof(AssignmentDescription) or nameof(SupportSurfaceLabel)||IsPickNotification(e.PropertyName))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         Edited();
     }
@@ -333,7 +333,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;Invalidate();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
+        disposed=true;StopPicks();Invalidate();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
         SectionFrame.Changed-=OnChildChanged;PathFrame.Changed-=OnChildChanged;
         foreach(var row in PathEdges)row.PropertyChanged-=OnRowChanged;foreach(var row in Stations)row.PropertyChanged-=OnRowChanged;
         try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}

@@ -21,7 +21,7 @@ public partial class FaceFeatureEditorViewModel
     public bool IsMoveRotate=>IsOffsetFaces&&MoveKind==FaceMoveKind.Rotate;
     public bool IsMoveRadius=>IsOffsetFaces&&MoveKind==FaceMoveKind.Radius;
     partial void OnMoveKindChanged(FaceMoveKind? value)
-    {foreach(var name in new[]{nameof(IsMoveOffset),nameof(IsMoveTranslate),nameof(IsMoveRotate),nameof(IsMoveRadius),nameof(IsMoveControlPoint)})OnPropertyChanged(name);}
+    {foreach(var name in new[]{nameof(IsMoveOffset),nameof(IsMoveTranslate),nameof(IsMoveRotate),nameof(IsMoveRadius),nameof(IsMoveControlPoint)})OnPropertyChanged(name);LoadControlPoints();}
     private void LoadMove(FaceMove? move)
     {
         if(move is null)return;
