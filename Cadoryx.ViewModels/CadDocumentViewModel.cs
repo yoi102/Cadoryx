@@ -42,6 +42,11 @@ public partial class CadDocumentViewModel : ObservableDocument
     private Quaterniond placementRotation=Quaterniond.Identity;
     private Vector3d constructionAnchor;
     private Vector3d constructionHeightBase;
+    // Where the target part sits in the world while drawing. Points come from the world work plane; the recipe is in the
+    // part's own coordinates, so they are taken through the inverse of this before they become the position.
+    private RigidTransform3d constructionOccurrence=RigidTransform3d.Identity;
+    /// <summary>The world placement of the part being drawn into; the viewport draws the construction ghost with it.</summary>
+    public RigidTransform3d ConstructionOccurrenceTransform=>constructionOccurrence;
     private int constructionStage,constructionBaseY,constructionStartX;
     private double constructionScale=1;
     public bool GridVisible => Session.Snapshot.Settings.Grid.Visible;
@@ -345,7 +350,8 @@ public partial class CadDocumentViewModel : ObservableDocument
         {
             if(!click)return(null,false);
             constructionAnchor=point;constructionBaseY=y;constructionStartX=x;constructionScale=pixelsPerMm;constructionStage=1;
-            if(!UseLinkedSketch){PositionX=point.X;PositionY=point.Y;PositionZ=point.Z;placementRotation=WorkPlaneSettings.Rotation;}
+            constructionOccurrence=TargetOccurrenceTransform();
+            if(!UseLinkedSketch){SetConstructionPosition(point);placementRotation=constructionOccurrence.Rotation.Inverse()*WorkPlaneSettings.Rotation;}
             return(null,false);
         }
         if(constructionStage==1&&primitive)
@@ -357,13 +363,13 @@ public partial class CadDocumentViewModel : ObservableDocument
             if(rectangular)
             {
                 var corner=WorkPlaneSettings.ToWorld(Math.Min(local.X,anchor.X),Math.Min(local.Y,anchor.Y));
-                PositionX=corner.X;PositionY=corner.Y;PositionZ=corner.Z;
+                SetConstructionPosition(corner);constructionHeightBase=corner;
                 SizeX=Math.Max(0.001,Math.Abs(dx));SizeY=Math.Max(0.001,Math.Abs(dy));
                 if(ToolKind=="Wedge")SizeW=Math.Clamp(SizeW,0,SizeX);
             }
             else
             {
-                PositionX=constructionAnchor.X;PositionY=constructionAnchor.Y;PositionZ=constructionAnchor.Z;SizeX=radius;
+                SetConstructionPosition(constructionAnchor);constructionHeightBase=constructionAnchor;SizeX=radius;
                 if(ToolKind=="Cone"&&!(SizeY>=0&&SizeY<SizeX))SizeY=0;
                 if(ToolKind=="Torus")SizeY=Math.Max(0.0005,SizeX/4);
             }
@@ -372,7 +378,6 @@ public partial class CadDocumentViewModel : ObservableDocument
             if(click&&valid)
             {
                 constructionStage=2;constructionBaseY=y;constructionScale=pixelsPerMm;
-                constructionHeightBase=new(PositionX,PositionY,PositionZ);
             }
             return(Recipe(),false);
         }
@@ -388,10 +393,30 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(SnapToGrid)signedHeight=Math.Round(signedHeight/GridSpacingMm)*GridSpacingMm;
         SizeZ=Math.Max(0.001,Math.Abs(signedHeight));
         var origin=constructionHeightBase+WorkPlaneSettings.Normal*Math.Min(0,signedHeight);
-        PositionX=origin.X;PositionY=origin.Y;PositionZ=origin.Z;
+        SetConstructionPosition(origin);
         var ghost=Recipe();
         if(click&&Math.Abs(signedHeight)>0.001){constructionStage=0;IsViewportConstructing=false;return(null,true);}
         return(ghost,false);
+    }
+    private void SetConstructionPosition(Vector3d world)
+    {
+        var local=constructionOccurrence.Inverse().Apply(world);
+        PositionX=local.X;PositionY=local.Y;PositionZ=local.Z;
+    }
+    // The occurrence of the target part the user drew on: the selected one, otherwise the part's only occurrence.
+    // A part shown more than once with nothing selected keeps its own coordinates (there is no single placement).
+    private RigidTransform3d TargetOccurrenceTransform()
+    {
+        if(SelectedTargetPart is not {} part)return RigidTransform3d.Identity;
+        var snapshot=Session.Snapshot;
+        try
+        {
+            if(Selection.Occurrence is {} path&&snapshot.EnumerateOccurrences().FirstOrDefault(o=>o.Path.Equals(path)) is {} chosen&&chosen.DefinitionId==part)
+                return chosen.WorldTransform;
+            var matches=snapshot.EnumerateOccurrences().Where(o=>o.DefinitionId==part).Take(2).ToArray();
+            return matches.Length==1?matches[0].WorldTransform:RigidTransform3d.Identity;
+        }
+        catch(CadValidationException){return RigidTransform3d.Identity;}
     }
     private GeometryRecipe? TryProfileConstructionGhost()
     {

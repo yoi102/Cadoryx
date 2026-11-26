@@ -184,4 +184,49 @@ public sealed class ToolSessionTests
         }
         finally{await vm.StopToolsAsync();vm.Detach();}
     }
+
+    /// <summary>
+    /// A primitive drawn with the mouse into a part that was moved and turned ends where it was drawn. Before
+    /// 2026-11-26 the world point became the position in the part&apos;s own coordinates, so the finished body jumped by
+    /// the part&apos;s placement when the last click ended the drawing.
+    /// </summary>
+    [Theory]
+    [InlineData("Cylinder")]
+    [InlineData("Box")]
+    public async Task AMouseDrawnPrimitiveInAMovedPartEndsWhereItWasDrawn(string tool)
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Moved part"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20,10,5,RigidTransform3d.Identity),"Base"));
+        var occurrence=Assert.Single(session.Snapshot.EnumerateOccurrences());
+        var placed=new RigidTransform3d(new(100,20,0),Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.PI/2));
+        await session.ExecuteAsync(DocumentEdits.MoveOccurrence(occurrence.Path,placed));
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            var item=vm.Scene.Items.Single();vm.Selection.Replace([new SelectionTarget(item.Path,item.BodyId,item.Geometry.Revision)]);
+            vm.StartTool(tool);
+            var plane=vm.WorkPlaneSettings;
+            var anchor=plane.ToWorld(110,30);var corner=plane.ToWorld(116,38);
+            vm.ConstructionPointer(anchor,100,100,2,true);
+            vm.ConstructionPointer(corner,120,120,2,true);
+            var ghost=Assert.IsAssignableFrom<GeometryRecipe>(vm.ConstructionPointer(corner,120,100,2,false).Ghost);
+            Assert.True(vm.ConstructionPointer(corner,120,100,2,true).PreviewNow);
+            await vm.PreviewCommand.ExecuteAsync(null);await vm.ConfirmCommand.ExecuteAsync(null);
+
+            var world=session.Snapshot.EnumerateOccurrences().Single().WorldTransform;
+            Assert.Equal(placed,world);
+            var body=session.Snapshot.Bodies.Values.Single(b=>b.Name==tool);
+            var recipe=session.Snapshot.Features[body.Producer!.Value].Recipe;
+            var placement=world*PrimitiveRecipes.Placement(recipe);
+            // The drawn base: the circle centre or the box corner nearest the origin, on the work plane, standing on +Z.
+            var expected=tool=="Cylinder"?anchor:plane.ToWorld(110,30);
+            Assert.True((placement.Translation-expected).Length<1e-9,$"{tool} ended at {placement.Translation}, drawn at {expected}");
+            Assert.True((placement.Rotation.Rotate(Vector3d.UnitZ)-plane.Normal).Length<1e-9);
+            // What was shown while drawing is what was made: the ghost is drawn with the part placement.
+            Assert.Equal(world,vm.ConstructionOccurrenceTransform);
+            Assert.True(((world*PrimitiveRecipes.Placement(ghost)).Translation-expected).Length<1e-9);
+        }
+        finally{await vm.StopToolsAsync();vm.Detach();}
+    }
 }

@@ -750,7 +750,7 @@ public partial class ViewportPane
             var update=vm.ConstructionPointer(point,sample.X,sample.Y,viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings),sample.Click);
             if(sample.Click||Environment.TickCount64-lastGhostTick>=40)
             {
-                viewport.SetConstructionGhost(update.Ghost);
+                viewport.SetConstructionGhost(update.Ghost,vm.ConstructionOccurrenceTransform);
                 // A click starts the next construction stage; its first move must not inherit this frame's throttle.
                 lastGhostTick=sample.Click?0:Environment.TickCount64;
             }
