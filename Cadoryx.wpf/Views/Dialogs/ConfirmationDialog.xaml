@@ -5,7 +5,7 @@
              xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
              xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
-             Height="150"
+             MinHeight="150"
              Width="480">
     <Grid Margin="24"
           RowDefinitions="auto auto">

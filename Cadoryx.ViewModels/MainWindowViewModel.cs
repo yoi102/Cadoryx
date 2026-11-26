@@ -439,17 +439,17 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task MechanismAsync()
     {
         if(ActiveDocument is not {} doc||mechanismEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new MechanismEditorViewModel(doc,kernel);await mechanismEditor.ShowAsync(editor);});
+        await RunAsync(async()=>{await using var editor=new MechanismEditorViewModel(doc,kernel,_dialogService);await mechanismEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task CamAsync()
     {
         if(ActiveDocument is not {} doc||camEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new CamEditorViewModel(doc,kernel,camEditor.ChooseProgram);await camEditor.ShowAsync(editor);});
+        await RunAsync(async()=>{await using var editor=new CamEditorViewModel(doc,kernel,camEditor.ChooseProgram,_dialogService);await camEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task StaticStudyAsync()
     {
         if(ActiveDocument is not {} doc||staticStudy is not {} host)return;
-        await RunAsync(async()=>{await using var study=new StaticStudyViewModel(doc,kernel,host.ChooseResultFile);await host.ShowAsync(study);});
+        await RunAsync(async()=>{await using var study=new StaticStudyViewModel(doc,kernel,host.ChooseResultFile,_dialogService);await host.ShowAsync(study);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task StandardPartsAsync()
     {
@@ -466,7 +466,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task ConfigurationsAsync()
     {
         if(ActiveDocument is not {} doc||configurationEditor is null)return;
-        await RunAsync(()=>configurationEditor.ShowAsync(new ConfigurationEditorViewModel(doc,kernel,storage,title=>files.ChooseFolder(title))));
+        await RunAsync(()=>configurationEditor.ShowAsync(new ConfigurationEditorViewModel(doc,kernel,storage,title=>files.ChooseFolder(title),_dialogService)));
     }
     private async void OnWeldmentEditRequested(object? sender,FeatureId id)
     {

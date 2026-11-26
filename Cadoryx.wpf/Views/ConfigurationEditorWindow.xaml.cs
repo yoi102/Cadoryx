@@ -10,7 +10,7 @@ public partial class ConfigurationEditorWindow:MetroWindow
     public ConfigurationEditorViewModel Editor {get;}
     public ConfigurationEditorWindow(ConfigurationEditorViewModel editor)
     {
-        Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Editor.CloseRequested+=OnClose;Closed+=(_,_)=>Editor.CloseRequested-=OnClose;
+        Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);ClosePrompt.Attach(this,editor);DataContext=editor;Editor.CloseRequested+=OnClose;Closed+=(_,_)=>Editor.CloseRequested-=OnClose;
     }
     private void OnClose(object? sender,EventArgs e)=>Close();
 }

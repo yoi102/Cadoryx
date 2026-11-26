@@ -5446,5 +5446,10 @@ namespace Cadoryx.Lang.Strings {
         public static string ScaleCenterAxisFormat => ResourceManager.GetString("ScaleCenterAxisFormat", resourceCulture)!;
         public static string ViewportDrawingReadOnly => ResourceManager.GetString("ViewportDrawingReadOnly", resourceCulture)!;
         public static string ViewportDrawingRolledBack => ResourceManager.GetString("ViewportDrawingRolledBack", resourceCulture)!;
+        public static string EditorUnsavedChangesFormat => ResourceManager.GetString("EditorUnsavedChangesFormat", resourceCulture)!;
+        public static string VaultReleaseConfirmFormat => ResourceManager.GetString("VaultReleaseConfirmFormat", resourceCulture)!;
+        public static string VaultObsoleteConfirmFormat => ResourceManager.GetString("VaultObsoleteConfirmFormat", resourceCulture)!;
+        public static string StaticStudyBodyChangeConfirmFormat => ResourceManager.GetString("StaticStudyBodyChangeConfirmFormat", resourceCulture)!;
+        public static string StaticStudyChangeBody => ResourceManager.GetString("StaticStudyChangeBody", resourceCulture)!;
     }
 }

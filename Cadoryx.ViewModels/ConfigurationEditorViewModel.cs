@@ -6,6 +6,7 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Lang.Strings;
+using Cadoryx.ViewModels.Services.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -33,14 +34,17 @@ public sealed partial class ConfigurationRowViewModel:ObservableObject
 /// Part family table: each row is a configuration that sets document parameters. Save stores the table; Activate stores it and
 /// recomputes the model with the selected row; Export writes one document per configuration without changing this one.
 /// </summary>
-public partial class ConfigurationEditorViewModel:ObservableObject
+public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChangesEditor
 {
     private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
     private readonly CadDocumentViewModel document;
     private readonly IGeometryKernel kernel;
     private readonly IDocumentStorage storage;
     private readonly Func<string,string?>? chooseFolder;
+    private readonly IDialogService? dialogs;
     private readonly IReadOnlyList<CadParameter> parameters;
+    /// <summary>The rows as they were read from or stored in the document.</summary>
+    private ParameterConfiguration[] saved;
     public ObservableCollection<ConfigurationRowViewModel> Rows {get;}=[];
     [ObservableProperty] private ConfigurationRowViewModel? selectedRow;
     [ObservableProperty] private string status="";
@@ -52,15 +56,33 @@ public partial class ConfigurationEditorViewModel:ObservableObject
     public bool CanEdit=>!IsWorking&&HasParameters;
     public bool CanUseRow=>CanEdit&&SelectedRow is not null;
 
-    public ConfigurationEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,IDocumentStorage storage,Func<string,string?>? chooseFolder=null)
+    public ConfigurationEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,IDocumentStorage storage,Func<string,string?>? chooseFolder=null,IDialogService? dialogs=null)
     {
-        this.document=document;this.kernel=kernel;this.storage=storage;this.chooseFolder=chooseFolder;
+        this.document=document;this.kernel=kernel;this.storage=storage;this.chooseFolder=chooseFolder;this.dialogs=dialogs;
         var snapshot=document.Session.Snapshot;parameters=snapshot.Parameters.Parameters;
         foreach(var configuration in snapshot.Configurations.Configurations)Rows.Add(Row(configuration,snapshot.Configurations.Active==configuration.Id));
         SelectedRow=Rows.FirstOrDefault(r=>r.IsActive)??Rows.FirstOrDefault();
         Status=HasParameters?L("ConfigurationHint","Each row is a configuration; empty values keep the parameter's current expression."):
             L("ConfigurationNeedsParameters","Add document parameters first; configurations set their values.");
+        saved=Edited();
     }
+    public string DialogIdentifier {get;set;}=ViewServiceIdentifiers.RootDialogHost;
+    private ParameterConfiguration[] Edited()=>[..Rows.Select(r=>r.Value)];
+    /// <summary>Whether the table differs from the one the document holds: rows, names or values.</summary>
+    public bool HasUnsavedChanges
+    {
+        get
+        {
+            var now=Edited();
+            return now.Length!=saved.Length||now.Zip(saved).Any(p=>p.First.Id!=p.Second.Id||p.First.Name!=p.Second.Name||!p.First.Values.SequenceEqual(p.Second.Values));
+        }
+    }
+    public bool NeedsCloseQuestion=>dialogs is not null&&HasUnsavedChanges;
+    public Task<bool> ConfirmCloseAsync()=>!NeedsCloseQuestion?Task.FromResult(true):EditorQuestions.ConfirmCloseAsync(dialogs,DialogIdentifier,L("Configurations","Configurations"),async()=>
+    {
+        if(!CanEdit)return false;
+        await SaveAsync();return !HasUnsavedChanges;
+    });
     private ConfigurationRowViewModel Row(ParameterConfiguration configuration,bool active)
     {
         var row=new ConfigurationRowViewModel{Id=configuration.Id,Name=configuration.Name,IsActive=active};
@@ -97,7 +119,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task SaveAsync()
     {
         IsWorking=true;
-        try{await document.Session.ExecuteAsync(new SetConfigurationsCommand(BuildBook()));Status=L("ConfigurationSaved","Configuration table saved.");}
+        try{var edited=Edited();await document.Session.ExecuteAsync(new SetConfigurationsCommand(BuildBook()));saved=edited;Status=L("ConfigurationSaved","Configuration table saved.");}
         catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
         finally{IsWorking=false;}
     }
@@ -106,8 +128,9 @@ public partial class ConfigurationEditorViewModel:ObservableObject
         if(SelectedRow is not {} row)return;IsWorking=true;
         try
         {
-            var book=BuildBook();
+            var book=BuildBook();var edited=Edited();
             if(book!=document.Session.Snapshot.Configurations)await document.Session.ExecuteAsync(new SetConfigurationsCommand(book));
+            saved=edited;
             await document.Session.ExecuteAsync(new ActivateConfigurationCommand(row.Id));
             foreach(var r in Rows)r.IsActive=r.Id==row.Id;
             Status=string.Format(CultureInfo.CurrentCulture,L("ConfigurationActivated","{0} is active."),row.Name);

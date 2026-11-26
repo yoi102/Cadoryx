@@ -1,6 +1,7 @@
 using System.Windows;
 using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels;
+using Cadoryx.wpf.Controls;
 using MahApps.Metro.Controls;
 
 namespace Cadoryx.wpf.Views;
@@ -9,7 +10,7 @@ public partial class CamEditorWindow:MetroWindow
 {
     public CamEditorViewModel Editor {get;}
     public CamEditorWindow(CamEditorViewModel editor)
-    {Editor=editor;InitializeComponent();DataContext=editor;Editor.CloseRequested+=OnClose;Loaded+=OnLoaded;Closed+=OnClosed;}
+    {Editor=editor;InitializeComponent();ClosePrompt.Attach(this,editor);DataContext=editor;Editor.CloseRequested+=OnClose;Loaded+=OnLoaded;Closed+=OnClosed;}
     private async void OnLoaded(object sender,RoutedEventArgs e)=>await Editor.ReadBodyAsync();
     private void OnClose(object? sender,EventArgs e)=>Close();
     private async void OnClosed(object? sender,EventArgs e){Editor.CloseRequested-=OnClose;await Editor.DisposeAsync();}

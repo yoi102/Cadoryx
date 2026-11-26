@@ -10,7 +10,7 @@ public partial class MechanismEditorWindow:MetroWindow
 {
     public MechanismEditorViewModel Editor {get;}
     public MechanismEditorWindow(MechanismEditorViewModel editor)
-    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Editor.CloseRequested+=OnClose;Closed+=OnClosed;}
+    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);ClosePrompt.Attach(this,editor);DataContext=editor;Editor.CloseRequested+=OnClose;Closed+=OnClosed;}
     private void OnClose(object? sender,EventArgs e)=>Close();
     private async void OnClosed(object? sender,EventArgs e){Editor.CloseRequested-=OnClose;await Editor.DisposeAsync();}
 }
