@@ -40,14 +40,14 @@ public sealed partial class CadSectionMigrationRegistry
     }
     public T Read<T>(string kind,int version,int currentVersion,ReadOnlyMemory<byte> bytes)
     {
-        if(version<1||version>currentVersion)throw new NotSupportedException($"Unsupported {kind} section version {version}.");
+        if(version<1||version>currentVersion)throw new CadMessage("IO.UnsupportedSectionVersion",$"Unsupported {kind} section version {version}.",kind,version).Unsupported();
         using var json=JsonDocument.Parse(bytes,new JsonDocumentOptions{MaxDepth=128});
         var value=json.RootElement.Clone();
         while(version<currentVersion)
         {
-            if(!migrations.TryGetValue((kind,version),out var migrate))throw new NotSupportedException($"Missing {kind} migration from {version}.");
+            if(!migrations.TryGetValue((kind,version),out var migrate))throw new CadMessage("IO.MissingMigration",$"Missing {kind} migration from {version}.",kind,version).Unsupported();
             value=migrate(value).Clone();version++;
         }
-        return value.Deserialize<T>(CadJson.Options)??throw new InvalidDataException("Null section.");
+        return value.Deserialize<T>(CadJson.Options)??throw new CadMessage("IO.NullSection","Null section.").Corrupt();
     }
 }

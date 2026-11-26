@@ -48,7 +48,7 @@ internal static class GeometryReferenceAttachment
             ScaleRecipe r=>r with{Source=map(r.Source)},SplitRecipe r=>r with{Source=map(r.Source)},SideDraftRecipe r=>r with{Source=map(r.Source)},
             ThinWallRecipe r=>r with{Source=map(r.Source)},ThickenRecipe r=>r with{Source=map(r.Source)},
             CurvePatternRecipe r=>r with{Source=map(r.Source)},RibRecipe r=>r with{Source=map(r.Source)},
-            _=>throw new InvalidDataException("Unsupported recipe geometry attachment; cannot discard a stored occurrence source.")
+            _=>throw new CadMessage("IO.UnsupportedRecipeGeometryAttachmentCannot","Unsupported recipe geometry attachment; cannot discard a stored occurrence source.").Corrupt()
         };
     }
 }

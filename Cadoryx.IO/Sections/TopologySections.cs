@@ -30,7 +30,7 @@ internal static partial class MessagePackSections
         {
             var reference=UnpackTopology(r);
             reference.Validate();
-            if(result.ContainsKey(reference.Id))throw new InvalidDataException("Duplicate topology reference identity.");
+            if(result.ContainsKey(reference.Id))throw new CadMessage("IO.DuplicateTopologyReferenceIdentity","Duplicate topology reference identity.").Corrupt();
             result.Add(reference.Id,reference);
         }
         return result.ToImmutable();

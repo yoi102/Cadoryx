@@ -32,7 +32,7 @@ public static class SketchCurveExpressionStorage
         CheckSize(JsonSerializer.SerializeToUtf8Bytes(MessagePackSections.PackExpression(expression),CadJson.Options));
     public static SketchCurveExpressionGeometry DecodeJson(ReadOnlyMemory<byte> bytes)=>Decode(()=>
         MessagePackSections.ReadExpression(JsonSerializer.Deserialize<PackSketchCurveExpression>(CheckSize(bytes).Span,CadJson.Options)??
-            throw new InvalidDataException("Null curve expression payload.")));
+            throw new CadMessage("IO.NullCurveExpressionPayload","Null curve expression payload.").Corrupt()));
     public static byte[] EncodeMessagePack(SketchCurveExpressionGeometry expression)=>
         CheckSize(MessagePackSections.EncodeExpression(expression));
     public static SketchCurveExpressionGeometry DecodeMessagePack(ReadOnlyMemory<byte> bytes)=>Decode(()=>
@@ -43,23 +43,23 @@ public static class SketchCurveExpressionStorage
     {
         try{return decode();}
         catch(Exception error) when(error is CadValidationException or ArgumentException or JsonException or MessagePackSerializationException or NullReferenceException)
-        {throw new InvalidDataException("Malformed exact curve expression payload.",error);}
+        {throw new CadMessage("IO.MalformedExactCurveExpressionPayload","Malformed exact curve expression payload.").Corrupt(error);}
     }
     private static byte[] CheckSize(byte[] bytes){CheckSize((ReadOnlyMemory<byte>)bytes);return bytes;}
     private static ReadOnlyMemory<byte> CheckSize(ReadOnlyMemory<byte> bytes)=>bytes.Length is >0 and <=MaximumBytes?bytes:
-        throw new InvalidDataException("Exact expression payload exceeds its bounded byte contract.");
+        throw new CadMessage("IO.ExactExpressionPayloadExceedsBounded","Exact expression payload exceeds its bounded byte contract.").Corrupt();
     private static void Record(ref MessagePackReader reader,int fields)
-    {if(reader.ReadArrayHeader()!=fields)throw new InvalidDataException("Unexpected fields in exact expression schema1.");}
+    {if(reader.ReadArrayHeader()!=fields)throw new CadMessage("IO.UnexpectedFieldsExactExpressionSchema1","Unexpected fields in exact expression schema1.").Corrupt();}
     private static void Point(ref MessagePackReader reader)
     {Record(ref reader,2);reader.ReadDouble();reader.ReadDouble();}
     private static void PointTable(ref MessagePackReader reader,int maximum)
     {
-        int count=reader.ReadArrayHeader();if(count>maximum)throw new InvalidDataException("Expression control table exceeds its author budget.");
+        int count=reader.ReadArrayHeader();if(count>maximum)throw new CadMessage("IO.ExpressionControlTableExceedsAuthor","Expression control table exceeds its author budget.").Corrupt();
         for(int i=0;i<count;i++)Point(ref reader);
     }
     private static void Scalars(ref MessagePackReader reader,int maximum,bool integers=false)
     {
-        int count=reader.ReadArrayHeader();if(count>maximum)throw new InvalidDataException("Expression scalar table exceeds its author budget.");
+        int count=reader.ReadArrayHeader();if(count>maximum)throw new CadMessage("IO.ExpressionScalarTableExceedsAuthor","Expression scalar table exceeds its author budget.").Corrupt();
         for(int i=0;i<count;i++){if(integers)reader.ReadInt32();else reader.ReadDouble();}
     }
     private static void Primitive(ref MessagePackReader reader)
@@ -79,13 +79,13 @@ public static class SketchCurveExpressionStorage
     private static void CheckMessagePackShape(ReadOnlyMemory<byte> bytes)
     {
         var reader=new MessagePackReader(bytes);CheckMessagePackValue(ref reader);
-        if(!reader.End)throw new InvalidDataException("Trailing expression geometry data.");
+        if(!reader.End)throw new CadMessage("IO.TrailingExpressionGeometryData","Trailing expression geometry data.").Corrupt();
     }
     internal static void CheckMessagePackValue(ref MessagePackReader reader)
     {
         Record(ref reader,2);
-        if(reader.ReadInt32()!=SchemaVersion)throw new InvalidDataException("Unsupported exact expression geometry schema.");
-        int nodes=reader.ReadArrayHeader();if(nodes is <1 or >SketchCurveExpressionGeometry.MaximumDepth)throw new InvalidDataException("Invalid expression node count.");
+        if(reader.ReadInt32()!=SchemaVersion)throw new CadMessage("IO.UnsupportedExactExpressionGeometrySchema","Unsupported exact expression geometry schema.").Corrupt();
+        int nodes=reader.ReadArrayHeader();if(nodes is <1 or >SketchCurveExpressionGeometry.MaximumDepth)throw new CadMessage("IO.InvalidExpressionNodeCount","Invalid expression node count.").Corrupt();
         for(int i=0;i<nodes;i++)
         {Record(ref reader,7);reader.ReadInt32();reader.ReadInt32();Primitive(ref reader);reader.ReadDouble();reader.ReadDouble();reader.ReadDouble();reader.ReadBoolean();}
     }
@@ -95,7 +95,7 @@ internal static partial class MessagePackSections
 {
     private static PackSketchExpressionPrimitive PackExpressionPrimitive(SketchBoundaryCurve c)
     {
-        if(c.Expression is not null)throw new InvalidDataException("An expression leaf cannot contain another expression boundary.");
+        if(c.Expression is not null)throw new CadMessage("IO.ExpressionLeafCannotContainAnother","An expression leaf cannot contain another expression boundary.").Corrupt();
         var p=PackCurve(c);return new(p.Start,p.End,p.Middle,p.BezierControl,p.SplineControls,p.SplineKnots,p.Ellipse,p.Freeform);
     }
     private static SketchBoundaryCurve ReadExpressionPrimitive(PackSketchExpressionPrimitive p)=>
@@ -109,12 +109,12 @@ internal static partial class MessagePackSections
     internal static SketchCurveExpressionGeometry ReadExpression(PackSketchCurveExpression value)
     {
         if(value.SchemaVersion!=SketchCurveExpressionStorage.SchemaVersion||value.Nodes is not {Length:>=1 and <=SketchCurveExpressionGeometry.MaximumDepth})
-            throw new InvalidDataException("Unsupported or incomplete expression geometry schema.");
+            throw new CadMessage("IO.UnsupportedIncompleteExpressionGeometrySchema","Unsupported or incomplete expression geometry schema.").Corrupt();
         SketchCurveExpressionGeometry? result=null;
         for(int i=0;i<value.Nodes.Length;i++)
         {
             var node=value.Nodes[i];if(node is null||node.BasisIndex!=i-1||i==0&&node.Kind!=(int)SketchCurveExpressionKind.Primitive||i>0&&node.Kind==(int)SketchCurveExpressionKind.Primitive)
-                throw new InvalidDataException("Expression nodes need one leaf and an explicit preceding basis; cycles and unused branches are invalid.");
+                throw new CadMessage("IO.ExpressionNodesNeedOneLeaf","Expression nodes need one leaf and an explicit preceding basis; cycles and unused branches are invalid.").Corrupt();
             result=new((SketchCurveExpressionKind)node.Kind,node.Primitive is null?null:ReadExpressionPrimitive(node.Primitive),result,
                 node.SignedOffset,node.FirstParameter,node.LastParameter,node.Reversed);
         }

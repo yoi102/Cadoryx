@@ -29,16 +29,16 @@ internal static partial class MessagePackSections
             value.SplineControls is not null||value.SplineHoles is not null||value.SplineKnots is not null||value.SplineHoleKnots is not null||
             value.Repetition is not null||value.Hole is not null||value.Extrusion is not null||value.Guided is not null||value.FaceFeature is not null||
             value.RevolveAxis is not null||value.HolePattern is not null||value.ExtrusionPattern is not null)
-            throw new InvalidDataException("Unexpected sheet metal payload or companion.");
+            throw new CadMessage("IO.UnexpectedSheetMetalPayloadCompanion","Unexpected sheet metal payload or companion.").Corrupt();
         var flanges=ImmutableArray.CreateBuilder<SheetMetalFlange>();
         for(int i=4;i<numbers.Length;i+=stride)
         {
-            if(!Integral(numbers[i])||!Integral(numbers[i+3]))throw new InvalidDataException("Invalid sheet metal flange identity.");
+            if(!Integral(numbers[i])||!Integral(numbers[i+3]))throw new CadMessage("IO.InvalidSheetMetalFlangeIdentity","Invalid sheet metal flange identity.").Corrupt();
             flanges.Add(new((int)numbers[i],numbers[i+1],numbers[i+2],(SheetMetalBendDirection)(int)numbers[i+3],
                 stride>=6?numbers[i+4]:0,stride>=6?numbers[i+5]:0)
                 {StartRadius=stride==8&&numbers[i+6]!=-1?numbers[i+6]:null,EndRadius=stride==8&&numbers[i+7]!=-1?numbers[i+7]:null});
         }
-        if(stride==8&&flanges.All(f=>!f.HasRadii))throw new InvalidDataException("Sheet metal bend radii are missing.");
+        if(stride==8&&flanges.All(f=>!f.HasRadii))throw new CadMessage("IO.SheetMetalBendRadiiMissing","Sheet metal bend radii are missing.").Corrupt();
         var recipe=new SheetMetalRecipe(value.Profile.Select(p=>new Point2d(p[0],p[1])).ToImmutableArray(),numbers[0],numbers[1],numbers[2],
             flanges.ToImmutable(),T(value.Placement),((int)numbers[3]&1)==1)
         {
@@ -47,7 +47,7 @@ internal static partial class MessagePackSections
             RoundCutouts=value.Holes is null?[]:value.Holes.Select(h=>new CircularSketchRegion(new(h.X,h.Y),h.Radius)).ToImmutableArray(),
             Cutouts=value.PolygonHoles is null?[]:value.PolygonHoles.Select(h=>h.Vertices.Select(p=>new Point2d(p[0],p[1])).ToImmutableArray()).ToImmutableArray()
         };
-        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error);}
+        try{recipe.Validate();}catch(CadValidationException error){throw new InvalidDataException(error.Message,error).Keeping(error);}
         return recipe;
     }
 }

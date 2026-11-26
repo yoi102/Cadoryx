@@ -17,7 +17,7 @@ internal static partial class MessagePackSections
     {
         if(s.Lines is null||s.PolygonHoles?.Any(h=>h is null)==true||s.MixedHoles?.Any(h=>h is null)==true||
             s.IslandPolygons?.Any(h=>h is null)==true||s.IslandMixed?.Any(h=>h is null)==true)
-            throw new InvalidDataException("Malformed guided profile selection.");
+            throw new CadMessage("IO.MalformedGuidedProfileSelection","Malformed guided profile selection.").Corrupt();
         ImmutableArray<SketchEntityId> Ids(Guid[]? values)=>(values??[]).Select(id=>new SketchEntityId(id)).ToImmutableArray();
         ImmutableArray<ImmutableArray<SketchEntityId>> Groups(Guid[][]? values)=>(values??[]).Select(Ids).ToImmutableArray();
         return new(new(s.Sketch),s.Revision,Ids(s.Lines),s.Circle is {} c?new SketchEntityId(c):null,Ids(s.Holes),Groups(s.PolygonHoles))
@@ -31,9 +31,9 @@ internal static partial class MessagePackSections
     {
         if(payload is null||!payload.Kind.StartsWith("extrude",StringComparison.Ordinal)||payload.Guided is not null||
             payload.Extrusion is not null||payload.Repetition is not null||payload.Hole is not null||payload.Sources.Length!=0)
-            throw new InvalidDataException("A guided section payload must be a plain profile.");
+            throw new CadMessage("IO.GuidedSectionPayloadPlainProfile","A guided section payload must be a plain profile.").Corrupt();
         if(R(payload) is not ExtrudeRecipe {Distance:1,Placement:var frame} recipe||frame!=RigidTransform3d.Identity)
-            throw new InvalidDataException("Unexpected section wrapper parameters.");
+            throw new CadMessage("IO.UnexpectedSectionWrapperParameters","Unexpected section wrapper parameters.").Corrupt();
         recipe.Profile.Validate();return recipe.Profile;
     }
     private static PackRecipe PackGuided(SweepRecipe recipe)
@@ -52,7 +52,7 @@ internal static partial class MessagePackSections
     {
         if(p is null)return null;
         if(p.Entities is not {Length:>=1 and <=256}||p.Reverse is null||p.Reverse.Length!=p.Entities.Length)
-            throw new InvalidDataException("Invalid directed path source payload.");
+            throw new CadMessage("IO.InvalidDirectedPathSourcePayload","Invalid directed path source payload.").Corrupt();
         return new(new(p.Sketch),p.Revision,p.Entities.Select((id,i)=>new SketchPathEdge(new(id),p.Reverse[i])).ToImmutableArray());
     }
     private static PackSweepSupport PackSupport(SweepSupport support)=>new((int)support.Kind,T(support.Frame),support.Radius,support.HalfAngle,
@@ -62,7 +62,7 @@ internal static partial class MessagePackSections
     {
         if(support.Surface is not {} s)return new((SweepSupportKind)support.Kind,T(support.Frame),support.Radius,support.HalfAngle);
         if(s.UKnots is null||s.VKnots is null||s.UMultiplicities is null||s.VMultiplicities is null||s.Poles is not {Length:>0}||s.Poles.Length%3!=0||
-           s.Poles.Length>3*SweepSupportSurface.MaximumPoles||s.Weights is {Length:0})throw new InvalidDataException("Malformed sweep support surface.");
+           s.Poles.Length>3*SweepSupportSurface.MaximumPoles||s.Weights is {Length:0})throw new CadMessage("IO.MalformedSweepSupportSurface","Malformed sweep support surface.").Corrupt();
         return new((SweepSupportKind)support.Kind,T(support.Frame),support.Radius,support.HalfAngle)
         {
             Surface=new(s.UDegree,s.VDegree,[..s.UKnots],[..s.UMultiplicities],[..s.VKnots],[..s.VMultiplicities],s.UCount,
@@ -73,24 +73,24 @@ internal static partial class MessagePackSections
     {
         if(o is null)return null;
         if((o.Guide is null)!=(o.GuideFrame is null)||o.Guide is null&&o.GuideSource is not null||o.Guide is {Length:<1 or >256}||o.Stations is not {Length:<=64}||o.Stations.Any(s=>s is null))
-            throw new InvalidDataException("Malformed sweep options.");
+            throw new CadMessage("IO.MalformedSweepOptions","Malformed sweep options.").Corrupt();
         var options=new SweepOptions{Orientation=(SweepOrientation)o.Orientation,EndScale=o.EndScale,TwistAngle=o.TwistAngle,GuideScales=o.GuideScales,
             Guide=o.Guide is null?null:new SweepPath(o.Guide.Select(ReadCurve).ToImmutableArray(),T(o.GuideFrame!)){Source=PathSource(o.GuideSource)},
             Stations=o.Stations.Select(s=>new SweepStation(s.AfterEdge,new(GuidedProfile(s.Section),T(s.Frame)){Source=s.Source is {} at?GuidedSource(at):null})).ToImmutableArray(),
             Support=o.Support is {} support?ReadSupport(support):null};
-        return options.IsDefault?throw new InvalidDataException("Empty sweep options."):options;
+        return options.IsDefault?throw new CadMessage("IO.EmptySweepOptions","Empty sweep options.").Corrupt():options;
     }
     private static LoftOptions? ReadLoftOptions(PackLoftOptions? o)
     {
         if(o is null)return null;
         if(o.Start is {Length:not 3}||o.End is {Length:not 3}||o.StartTangent is {Length:not 3}||o.EndTangent is {Length:not 3}||o.Guides is {Length:<1 or >64}||
-            o.Guides?.Any(g=>g is null||g.Curves is not {Length:>=1 and <=256}||g.Frame is null)==true)throw new InvalidDataException("Malformed loft options.");
+            o.Guides?.Any(g=>g is null||g.Curves is not {Length:>=1 and <=256}||g.Frame is null)==true)throw new CadMessage("IO.MalformedLoftOptions","Malformed loft options.").Corrupt();
         var options=new LoftOptions(o.Start is {} a?new(a[0],a[1],a[2]):null,o.End is {} b?new(b[0],b[1],b[2]):null,(LoftSpacing)o.Spacing)
         {
             StartTangent=o.StartTangent is {} s?new(s[0],s[1],s[2]):null,EndTangent=o.EndTangent is {} e?new(e[0],e[1],e[2]):null,Continuity=(LoftContinuity)o.Continuity,
             Guides=(o.Guides??[]).Select(g=>new SweepPath(g.Curves.Select(ReadCurve).ToImmutableArray(),T(g.Frame)){Source=PathSource(g.Source)}).ToImmutableArray()
         };
-        return options.IsDefault?throw new InvalidDataException("Empty loft options."):options;
+        return options.IsDefault?throw new CadMessage("IO.EmptyLoftOptions","Empty loft options.").Corrupt():options;
     }
     private static PackRecipe PackGuided(LoftRecipe recipe)
     {
@@ -106,11 +106,11 @@ internal static partial class MessagePackSections
         if(payload.Numbers.Length!=0||payload.Placement is not null||payload.Sources.Length!=0||payload.Profile.Length!=0||payload.Operation!=0||
             payload.Holes is not null||payload.PolygonHoles is not null||payload.MixedCurves is not null||payload.MixedHoles is not null||
             payload.Islands is not null||payload.SplineControls is not null||payload.SplineHoles is not null||payload.Repetition is not null||payload.Hole is not null||payload.Extrusion is not null)
-            throw new InvalidDataException("Unexpected guided authoring companion payload.");
+            throw new CadMessage("IO.UnexpectedGuidedAuthoringCompanionPayload","Unexpected guided authoring companion payload.").Corrupt();
         var guided=payload.Guided!;GeometryRecipe recipe;
         if(payload.Kind=="sweep"&&guided.Sweep is {} s&&guided.Loft is null)
         {
-            if(s.Path is not {Length:>=1 and <=256})throw new InvalidDataException("Invalid directed sweep path count.");
+            if(s.Path is not {Length:>=1 and <=256})throw new CadMessage("IO.InvalidDirectedSweepPathCount","Invalid directed sweep path count.").Corrupt();
             recipe=new SweepRecipe(new(GuidedProfile(s.Section),T(s.Frame)){Source=s.SectionSource is {} source?GuidedSource(source):null},
                 new(s.Path.Select(ReadCurve).ToImmutableArray(),T(s.PathFrame)){Source=PathSource(s.PathSource)},(GuidedOutput)s.Output,(SweepCorner)s.Corner){Options=ReadSweepOptions(s.Options)};
         }
@@ -118,18 +118,18 @@ internal static partial class MessagePackSections
         {
             if(l.Stations is not {Length:>=1 and <=128}||l.Channels is not {Length:>=1 and <=64}||
                 l.Channels.Any(c=>c is null||c.Profiles is null||c.Profiles.Length!=l.Stations.Length))
-                throw new InvalidDataException("Invalid loft station/correspondence count.");
+                throw new CadMessage("IO.InvalidLoftStationCorrespondenceCount","Invalid loft station/correspondence count.").Corrupt();
             recipe=new LoftRecipe(l.Stations.Select(T).ToImmutableArray(),l.Channels.Select(c=>new LoftChannel(c.Id,c.Parent,
                 c.Profiles.Select(GuidedProfile).ToImmutableArray())
                 {Sources=(c.Sources??[]).Select(s=>s is null?null:GuidedSource(s)).ToImmutableArray()}).ToImmutableArray(),(GuidedOutput)l.Output,l.Ruled){Options=ReadLoftOptions(l.Options)};
         }
-        else throw new InvalidDataException("Guided recipe kind and body disagree.");
+        else throw new CadMessage("IO.GuidedRecipeKindBodyDisagree","Guided recipe kind and body disagree.").Corrupt();
         recipe.Validate();return recipe;
     }
     internal static ReadOnlyMemory<byte> UpgradeGuidedAuthoring(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.Recipe.Guided is not null||f.Recipe.Kind is "sweep" or "loft"))
-            throw new InvalidDataException("Guided authoring in legacy schema.");
+            throw new CadMessage("IO.GuidedAuthoringLegacySchema","Guided authoring in legacy schema.").Corrupt();
         return bytes;
     }
 }

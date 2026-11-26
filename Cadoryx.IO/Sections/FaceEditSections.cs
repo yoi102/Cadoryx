@@ -23,8 +23,8 @@ internal static partial class MessagePackSections
             value.SplineControls is not null||value.SplineHoles is not null||value.SplineKnots is not null||value.SplineHoleKnots is not null||
             value.Repetition is not null||value.Hole is not null||value.Extrusion is not null||value.Guided is not null||value.FaceFeature is not null||
             value.RevolveAxis is not null||value.HolePattern is not null||value.ExtrusionPattern is not null||value.ContourLocal is not null||
-            value.FaceEdit?.Faces is not {Length:>=1 and <=256} faces||faces.Any(f=>f is null))throw new InvalidDataException("Unexpected face-edit companion.");
-        var edit=value.FaceEdit;GeometryRecipe recipe;if(edit.Move is not null&&value.Kind!="face-offset")throw new InvalidDataException("Unexpected face move payload.");
+            value.FaceEdit?.Faces is not {Length:>=1 and <=256} faces||faces.Any(f=>f is null))throw new CadMessage("IO.UnexpectedFaceEditCompanion","Unexpected face-edit companion.").Corrupt();
+        var edit=value.FaceEdit;GeometryRecipe recipe;if(edit.Move is not null&&value.Kind!="face-offset")throw new CadMessage("IO.UnexpectedFaceMovePayload","Unexpected face move payload.").Corrupt();
         if(value.Kind=="planar-push-pull"&&faces.Length==1&&edit.Distance is {} distance&&edit.Normal is {Length:3} normal)
             recipe=new PlanarPushPullRecipe(G(value.Sources[0]),UnpackExact(faces[0]),distance,new(normal[0],normal[1],normal[2]));
         else if(value.Kind=="defeature"&&edit.Distance is null&&edit.Normal is null)
@@ -34,9 +34,9 @@ internal static partial class MessagePackSections
             {
                 null=>null,{Length:12} v when v[0] is 0 or 1 or 2=>new((FaceMoveKind)(int)v[0],new(v[1],v[2],v[3]),new(v[4],v[5],v[6]),new(v[7],v[8],v[9]),v[10],v[11]),
                 {Length:13} v when v[0]==3&&v[12]==Math.Floor(v[12])&&v[12] is >=0 and <1_000_000=>new(FaceMoveKind.ControlPoint,new(v[1],v[2],v[3]),new(v[4],v[5],v[6]),new(v[7],v[8],v[9]),v[10],v[11],(int)v[12]),
-                _=>throw new InvalidDataException("Invalid face move payload.")
+                _=>throw new CadMessage("IO.InvalidFaceMovePayload","Invalid face move payload.").Corrupt()
             }};
-        else throw new InvalidDataException("Invalid face-edit family payload.");
+        else throw new CadMessage("IO.InvalidFaceEditFamilyPayload","Invalid face-edit family payload.").Corrupt();
         recipe.Validate();return recipe;
     }
     internal static ReadOnlyMemory<byte> UpgradeFaceEditFeatures(ReadOnlyMemory<byte> bytes)
@@ -46,7 +46,7 @@ internal static partial class MessagePackSections
             r.Guided?.Loft is {} loft&&loft.Channels.Any(c=>c.Profiles.Any(Contains));
         if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.Recipe.FaceEdit is not null||f.Recipe.Kind is "planar-push-pull" or "defeature"||
             f.Recipe.ExtrusionPattern is {} pattern&&Contains(pattern.Template)||f.Recipe.Guided?.Sweep is {} sweep&&Contains(sweep.Section)||
-            f.Recipe.Guided?.Loft is {} loft&&loft.Channels.Any(c=>c.Profiles.Any(Contains))))throw new InvalidDataException("Face editing in legacy feature schema.");
+            f.Recipe.Guided?.Loft is {} loft&&loft.Channels.Any(c=>c.Profiles.Any(Contains))))throw new CadMessage("IO.FaceEditingLegacyFeatureSchema","Face editing in legacy feature schema.").Corrupt();
         return bytes;
     }
 }

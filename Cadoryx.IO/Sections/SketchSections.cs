@@ -57,7 +57,7 @@ internal static partial class MessagePackSections
     {
         RequireSketchPointFields(bytes,4);
         var legacy=Read<PackSketches>(bytes);
-        if(legacy.Sketches.Any(s=>s.Revision!=Guid.Empty))throw new InvalidDataException("Unexpected revision in legacy sketch data.");
+        if(legacy.Sketches.Any(s=>s.Revision!=Guid.Empty))throw new CadMessage("IO.UnexpectedRevisionLegacySketchData","Unexpected revision in legacy sketch data.").Corrupt();
         // Stable baseline on every load of the same legacy document; subsequent edits receive fresh revisions.
         return SerializeLegacySketches(new PackSketches(legacy.Sketches.Select(s=>s with{Revision=s.Id}).ToArray()));
     }
@@ -65,61 +65,61 @@ internal static partial class MessagePackSections
     {
         var old=Read<PackSketches>(bytes);
         if(old.Sketches.Any(s=>s.Constraints.Any(c=>c.Kind is "tangent-line-circle" or "angle-lines")))
-            throw new InvalidDataException("Angular sketch constraint in legacy sketches schema.");
+            throw new CadMessage("IO.AngularSketchConstraintLegacySketches","Angular sketch constraint in legacy sketches schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchArcs(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackSketches>(bytes);
-        if(old.Sketches.Any(s=>s.Arcs is not null))throw new InvalidDataException("Three-point arc in legacy sketches schema.");
+        if(old.Sketches.Any(s=>s.Arcs is not null))throw new CadMessage("IO.ThreePointArcLegacySketches","Three-point arc in legacy sketches schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchBeziers(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackSketches>(bytes);
-        if(old.Sketches.Any(s=>s.Beziers is not null))throw new InvalidDataException("Bezier in legacy sketches schema.");
+        if(old.Sketches.Any(s=>s.Beziers is not null))throw new CadMessage("IO.BezierLegacySketchesSchema","Bezier in legacy sketches schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchSplines(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackSketches>(bytes);
-        if(old.Sketches.Any(s=>s.Splines is not null))throw new InvalidDataException("Spline in legacy sketches schema.");
+        if(old.Sketches.Any(s=>s.Splines is not null))throw new CadMessage("IO.SplineLegacySketchesSchema","Spline in legacy sketches schema.").Corrupt();
         return bytes;
     }
 
     internal static ReadOnlyMemory<byte> UpgradeSketchProjections(ReadOnlyMemory<byte> bytes)
     {
-        if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Projections is not null))throw new InvalidDataException("Sketch projection in legacy schema.");
+        if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Projections is not null))throw new CadMessage("IO.SketchProjectionLegacySchema","Sketch projection in legacy schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchBasicRelations(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Constraints.Any(c=>c.Kind is "midpoint-point-line" or "symmetric-points-line")))
-            throw new InvalidDataException("Basic sketch relation in legacy schema.");
+            throw new CadMessage("IO.BasicSketchRelationLegacySchema","Basic sketch relation in legacy schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchEndpointTangency(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Constraints.Any(c=>c.Kind=="endpoint-tangent-curves")))
-            throw new InvalidDataException("Endpoint tangency in legacy sketch schema.");
+            throw new CadMessage("IO.EndpointTangencyLegacySketchSchema","Endpoint tangency in legacy sketch schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchCircularContact(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Constraints.Any(c=>c.Kind=="circular-contact")))
-            throw new InvalidDataException("Finite circular contact in legacy sketch schema.");
+            throw new CadMessage("IO.FiniteCircularContactLegacySketch","Finite circular contact in legacy sketch schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchEndpointCurvature(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Constraints.Any(c=>c.Kind=="endpoint-curvature-curves")))
-            throw new InvalidDataException("Endpoint curvature continuity in legacy sketch schema.");
+            throw new CadMessage("IO.EndpointCurvatureContinuityLegacySketch","Endpoint curvature continuity in legacy sketch schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchFiniteContact(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Constraints.Any(c=>c.Kind=="finite-parametric-contact")))
-            throw new InvalidDataException("Finite parametric contact in legacy sketch schema.");
+            throw new CadMessage("IO.FiniteParametricContactLegacySketch","Finite parametric contact in legacy sketch schema.").Corrupt();
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchMixedFiniteContinuity(ReadOnlyMemory<byte> bytes)
@@ -128,13 +128,13 @@ internal static partial class MessagePackSections
         {
             var allowed=sketch.Lines.Select(c=>c.Id).Concat((sketch.Beziers??[]).Select(c=>c.Id)).Concat((sketch.Splines??[]).Select(c=>c.Id)).ToHashSet();
             if(sketch.Constraints.Any(c=>c.Kind=="finite-parametric-curvature"||c.Kind=="finite-parametric-contact"&&c.Targets.Any(id=>!allowed.Contains(id))))
-                throw new InvalidDataException("Mixed or curvature contact cannot appear in the legacy finite-contact schema.");
+                throw new CadMessage("IO.MixedCurvatureContactCannotAppear","Mixed or curvature contact cannot appear in the legacy finite-contact schema.").Corrupt();
         }
         return bytes;
     }
     internal static ReadOnlyMemory<byte> UpgradeSketchSlidingContact(ReadOnlyMemory<byte> bytes)
     {
-        if(HasSlidingContact(bytes))throw new InvalidDataException("Automatic contact authors cannot appear in the legacy fixed-contact schema.");
+        if(HasSlidingContact(bytes))throw new CadMessage("IO.AutomaticContactAuthorsCannotAppearLegacy","Automatic contact authors cannot appear in the legacy fixed-contact schema.").Corrupt();
         return bytes;
     }
     internal static bool HasSlidingContact(ReadOnlyMemory<byte> bytes)=>Read<PackSketches>(bytes).Sketches
@@ -145,7 +145,7 @@ internal static partial class MessagePackSections
         {
             var parametric=(sketch.Beziers??[]).Select(b=>b.Id).Concat((sketch.Splines??[]).Select(s=>s.Id)).ToHashSet();
             if(sketch.Constraints.Any(c=>c.Kind=="endpoint-tangent-curves"&&c.Targets.Take(2).Any(parametric.Contains)))
-                throw new InvalidDataException("Parametric endpoint tangency in legacy sketch schema.");
+                throw new CadMessage("IO.ParametricEndpointTangencyLegacySketch","Parametric endpoint tangency in legacy sketch schema.").Corrupt();
         }
         return bytes;
     }
@@ -155,7 +155,7 @@ internal static partial class MessagePackSections
         {
             var arcs=(sketch.Arcs??[]).Select(a=>a.Id).ToHashSet();
             if(sketch.Constraints.Any(c=>c.Kind is "radius" or "equal-radius"&&c.Targets.Any(arcs.Contains)))
-                throw new InvalidDataException("Arc radius relation in legacy sketch schema.");
+                throw new CadMessage("IO.ArcRadiusRelationLegacySketch","Arc radius relation in legacy sketch schema.").Corrupt();
         }
         return bytes;
     }
@@ -164,11 +164,11 @@ internal static partial class MessagePackSections
         GeometryAssetRef NativeSource(PackGeometry packed)
         {
             var geometry=G(packed);if(formats is null)return geometry;
-            if(!formats.TryGetValue(geometry.AssetId,out var format))throw new InvalidDataException("Missing native projection asset.");
+            if(!formats.TryGetValue(geometry.AssetId,out var format))throw new CadMessage("IO.MissingNativeProjectionAsset","Missing native projection asset.").Corrupt();
             AssetFormatPolicy.RequireBRep(format);var context=geometry.Source;
             if(context is not null)
             {
-                if(!formats.TryGetValue(context.ContextAssetId,out var contextFormat))throw new InvalidDataException("Missing native projection XDE context.");
+                if(!formats.TryGetValue(context.ContextAssetId,out var contextFormat))throw new CadMessage("IO.MissingNativeProjectionXDEContext","Missing native projection XDE context.").Corrupt();
                 AssetFormatPolicy.RequireXde(contextFormat);context=context with{Format=contextFormat};
             }
             return AttachReferenceFormat(geometry with{Format=format,Source=context},formats);
@@ -186,8 +186,8 @@ internal static partial class MessagePackSections
                     Beziers=s.Beziers is null?[]:s.Beziers.Select(b=>new SketchBezier(new(b.Id),new(b.Start),new(b.Control),new(b.End),b.Construction)).ToImmutableArray(),
                     Splines=s.Splines is null?[]:s.Splines.Select(b=>new SketchSpline(new(b.Id),b.Controls.Select(id=>new SketchEntityId(id)).ToImmutableArray(),b.Construction){Knots=ReadKnots(b.Knots)}).ToImmutableArray(),
                     Projections=s.Projections is null?[]:s.Projections.Select(p=>new SketchProjection(new(p.SourceSketch),new(p.SourceEntity),p.SourceRevision,new(p.TargetEntity),p.Anchors.Select(id=>new SketchConstraintId(id)).ToImmutableArray())).ToImmutableArray(),
-                    Freeforms=s.Freeforms is null?[]:s.Freeforms.Select(e=>new SketchFreeform(new(e.Id),ReadFreeform(e.Geometry)??throw new InvalidDataException("Missing freeform geometry."),e.Construction){Endpoints=ReadEndpoints(e.Endpoints)}).ToImmutableArray(),
-                    Ellipses=s.Ellipses is null?[]:s.Ellipses.Select(e=>new SketchEllipse(new(e.Id),ReadEllipse(e.Geometry)??throw new InvalidDataException("Missing ellipse geometry."),e.Construction){Endpoints=ReadEndpoints(e.Endpoints)}).ToImmutableArray(),
+                    Freeforms=s.Freeforms is null?[]:s.Freeforms.Select(e=>new SketchFreeform(new(e.Id),ReadFreeform(e.Geometry)??throw new CadMessage("IO.MissingFreeformGeometry","Missing freeform geometry.").Corrupt(),e.Construction){Endpoints=ReadEndpoints(e.Endpoints)}).ToImmutableArray(),
+                    Ellipses=s.Ellipses is null?[]:s.Ellipses.Select(e=>new SketchEllipse(new(e.Id),ReadEllipse(e.Geometry)??throw new CadMessage("IO.MissingEllipseGeometry","Missing ellipse geometry.").Corrupt(),e.Construction){Endpoints=ReadEndpoints(e.Endpoints)}).ToImmutableArray(),
                     NativeProjections=s.NativeProjections is null?[]:s.NativeProjections.Select(p=>new SketchNativeProjection(new(p.TargetEntity),UnpackExact(p.Selection),NativeSource(p.Source),T(p.Plane),p.Anchors.Select(id=>new SketchConstraintId(id)).ToImmutableArray())).ToImmutableArray()};
             sketch.Validate();result.Add(sketch.Id,sketch);
         }
@@ -235,9 +235,9 @@ internal static partial class MessagePackSections
             "sliding-parametric-contact"=>(2,11),
             "point-on-curve"=>(2,c.Values.Length==1?1:0),"point-line-distance"=>(2,1),"concentric" or "collinear" or "equal-arc-length"=>(2,0),
             "symmetric-curves"=>(3,1),"ellipse-axis"=>(1,2),"endpoint-curvature-rate"=>(3,0),
-            _=>throw new NotSupportedException("Unknown sketch constraint: "+c.Kind)
+            _=>throw new CadMessage("IO.UnknownSketchConstraint","Unknown sketch constraint: "+c.Kind,c.Kind).Unsupported()
         };
-        if(c.Targets.Length!=targets||c.Values.Length!=values)throw new InvalidDataException("Malformed sketch constraint arguments.");
+        if(c.Targets.Length!=targets||c.Values.Length!=values)throw new CadMessage("IO.MalformedSketchConstraintArguments","Malformed sketch constraint arguments.").Corrupt();
         var id=new SketchConstraintId(c.Id);var a=new SketchEntityId(c.Targets[0]);var b=targets==2?new SketchEntityId(c.Targets[1]):default;
         double value=values>0?c.Values[0]:0;bool enabled=c.Enabled;
         return c.Kind switch
@@ -251,39 +251,39 @@ internal static partial class MessagePackSections
             "midpoint-point-line"=>new MidpointConstraint(id,a,new(c.Targets[1]),enabled),
             "symmetric-points-line"=>new SymmetryConstraint(id,a,new(c.Targets[1]),new(c.Targets[2]),enabled),
             "endpoint-tangent-curves"=>new EndpointTangentConstraint(id,a,new(c.Targets[1]),new(c.Targets[2]),
-                value==1?EndpointTangentBranch.Opposed:throw new InvalidDataException("Unsupported endpoint tangent branch."),enabled),
+                value==1?EndpointTangentBranch.Opposed:throw new CadMessage("IO.UnsupportedEndpointTangentBranch","Unsupported endpoint tangent branch.").Corrupt(),enabled),
             "endpoint-curvature-curves"=>new EndpointCurvatureConstraint(id,a,new(c.Targets[1]),new(c.Targets[2]),
-                value==1?EndpointTangentBranch.Opposed:throw new InvalidDataException("Unsupported endpoint curvature branch."),enabled),
+                value==1?EndpointTangentBranch.Opposed:throw new CadMessage("IO.UnsupportedEndpointCurvatureBranch","Unsupported endpoint curvature branch.").Corrupt(),enabled),
             "finite-parametric-contact" or "finite-parametric-curvature"=>new FiniteParametricContactConstraint(id,a,b,value,c.Values[1],c.Values[2] switch
                 {1=>FiniteContactTangentBranch.SameDirection,2=>FiniteContactTangentBranch.OppositeDirection,
-                    _=>throw new InvalidDataException("Unsupported finite contact branch.")},enabled)
+                    _=>throw new CadMessage("IO.UnsupportedFiniteContactBranch","Unsupported finite contact branch.").Corrupt()},enabled)
                 {Continuity=c.Kind=="finite-parametric-curvature"?FiniteContactContinuity.Curvature:FiniteContactContinuity.Tangent},
             "sliding-parametric-contact"=>Sliding(),
             "circular-contact"=>new CircularContactConstraint(id,a,b,value switch
                 {1=>CircularContactBranch.LineLeft,2=>CircularContactBranch.LineRight,3=>CircularContactBranch.External,
-                    4=>CircularContactBranch.AContainsB,5=>CircularContactBranch.BContainsA,_=>throw new InvalidDataException("Unsupported circular contact branch.")},enabled),
+                    4=>CircularContactBranch.AContainsB,5=>CircularContactBranch.BContainsA,_=>throw new CadMessage("IO.UnsupportedCircularContactBranch","Unsupported circular contact branch.").Corrupt()},enabled),
             "point-on-curve"=>new PointOnCurveConstraint(id,a,b,values==1?value:null,enabled),
             "point-line-distance"=>new PointLineDistanceConstraint(id,a,b,value,enabled),
             "concentric"=>new ConcentricConstraint(id,a,b,enabled),"collinear"=>new CollinearConstraint(id,a,b,enabled),
             "symmetric-curves"=>new CurveSymmetryConstraint(id,a,new(c.Targets[1]),new(c.Targets[2]),
-                value switch{0=>false,1=>true,_=>throw new InvalidDataException("Unsupported curve symmetry pairing.")},enabled),
+                value switch{0=>false,1=>true,_=>throw new CadMessage("IO.UnsupportedCurveSymmetryPairing","Unsupported curve symmetry pairing.").Corrupt()},enabled),
             "equal-arc-length"=>new EqualArcLengthConstraint(id,a,b,enabled),
             "ellipse-axis"=>new EllipseAxisConstraint(id,a,value switch
-                {1=>EllipseAxis.Major,2=>EllipseAxis.Minor,_=>throw new InvalidDataException("Unsupported ellipse axis.")},c.Values[1],enabled),
+                {1=>EllipseAxis.Major,2=>EllipseAxis.Minor,_=>throw new CadMessage("IO.UnsupportedEllipseAxis","Unsupported ellipse axis.").Corrupt()},c.Values[1],enabled),
             "endpoint-curvature-rate"=>new EndpointCurvatureRateConstraint(id,a,new(c.Targets[1]),new(c.Targets[2]),enabled),
             _=>throw new NotSupportedException(c.Kind)
         };
         FiniteParametricContactConstraint Sliding()
         {
             var mode=c.Values[4] switch{2=>FiniteContactParameterMode.SolveA,3=>FiniteContactParameterMode.SolveB,4=>FiniteContactParameterMode.SolveBoth,
-                _=>throw new InvalidDataException("An automatic contact needs an explicit nonfixed mode.")};
+                _=>throw new CadMessage("IO.AutomaticContactNeedsExplicitNonfixed","An automatic contact needs an explicit nonfixed mode.").Corrupt()};
             var relation=new FiniteParametricContactConstraint(id,a,b,value,c.Values[1],c.Values[2] switch
-            {1=>FiniteContactTangentBranch.SameDirection,2=>FiniteContactTangentBranch.OppositeDirection,_=>throw new InvalidDataException("Invalid contact direction.")},enabled)
-            {ParameterMode=mode,Continuity=c.Values[3] switch{1=>FiniteContactContinuity.Tangent,2=>FiniteContactContinuity.Curvature,_=>throw new InvalidDataException("Invalid contact continuity.")},
+            {1=>FiniteContactTangentBranch.SameDirection,2=>FiniteContactTangentBranch.OppositeDirection,_=>throw new CadMessage("IO.InvalidContactDirection","Invalid contact direction.").Corrupt()},enabled)
+            {ParameterMode=mode,Continuity=c.Values[3] switch{1=>FiniteContactContinuity.Tangent,2=>FiniteContactContinuity.Curvature,_=>throw new CadMessage("IO.InvalidContactContinuity","Invalid contact continuity.").Corrupt()},
              SlidingA=mode is FiniteContactParameterMode.SolveA or FiniteContactParameterMode.SolveBoth?new(c.Values[5],c.Values[6],c.Values[7]):null,
              SlidingB=mode is FiniteContactParameterMode.SolveB or FiniteContactParameterMode.SolveBoth?new(c.Values[8],c.Values[9],c.Values[10]):null};
             if(!relation.SolvesA&&c.Values.Skip(5).Take(3).Any(v=>v!=0)||!relation.SolvesB&&c.Values.Skip(8).Take(3).Any(v=>v!=0))
-                throw new InvalidDataException("Fixed contact parameters cannot contain hidden sliding authors.");
+                throw new CadMessage("IO.FixedContactParametersCannotContain","Fixed contact parameters cannot contain hidden sliding authors.").Corrupt();
             return relation;
         }
     }

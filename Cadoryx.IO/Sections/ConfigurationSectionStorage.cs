@@ -11,7 +11,7 @@ public static class ConfigurationSectionStorage
     public static SectionFormat Format {get;}=new(Kind,1,"json");
     public static byte[] Encode(DocumentSnapshot snapshot)
     {
-        if(snapshot.Configurations.IsEmpty)throw new InvalidDataException("Configuration partition requires configurations.");
+        if(snapshot.Configurations.IsEmpty)throw new CadMessage("IO.ConfigurationPartitionRequiresConfigurations","Configuration partition requires configurations.").Corrupt();
         snapshot.Configurations.Validate(snapshot.Parameters);
         var book=snapshot.Configurations;
         var data=new ConfigurationTableData(book.Configurations.Select(c=>new ConfigurationData(c.Id,c.Name,c.Values.Select(v=>new ConfigurationValueData(v.Parameter,v.Expression)).ToArray())).ToArray(),book.Active);
@@ -19,12 +19,12 @@ public static class ConfigurationSectionStorage
     }
     public static ConfigurationBook Read(ReadOnlyMemory<byte> bytes,string encoding,int version,ParameterBook parameters)
     {
-        if(version!=1||encoding!="json")throw new NotSupportedException("Unsupported configuration partition.");
+        if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedConfigurationPartition","Unsupported configuration partition.").Unsupported();
         var data=JsonSerializer.Deserialize<ConfigurationTableData>(bytes.Span,CadJson.Options);
         if(data?.Configurations is null||data.Configurations.Any(c=>c?.Values is null||c.Name is null||c.Values.Any(v=>v?.Expression is null)))
-            throw new InvalidDataException("Malformed configuration partition.");
+            throw new CadMessage("IO.MalformedConfigurationPartition","Malformed configuration partition.").Corrupt();
         var book=new ConfigurationBook([..data.Configurations.Select(c=>new ParameterConfiguration(c.Id,c.Name,[..c.Values.Select(v=>new ConfigurationValue(v.Parameter,v.Expression))]))],data.Active);
-        if(book.IsEmpty)throw new InvalidDataException("Empty configuration partition.");
+        if(book.IsEmpty)throw new CadMessage("IO.EmptyConfigurationPartition","Empty configuration partition.").Corrupt();
         book.Validate(parameters);return book;
     }
 }

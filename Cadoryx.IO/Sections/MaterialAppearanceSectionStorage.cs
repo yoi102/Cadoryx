@@ -27,23 +27,23 @@ public static class MaterialAppearanceSectionStorage
             m.Appearance!.Validate();
             return new PackMaterialAppearanceEntry(m.Id.Value, JsonSerializer.SerializeToUtf8Bytes(m.Appearance, CadJson.Options));
         }).ToArray();
-        if (entries.Length == 0) throw new InvalidDataException("Material appearance partition requires actual appearances.");
+        if (entries.Length == 0) throw new CadMessage("IO.MaterialAppearancePartitionRequiresActual","Material appearance partition requires actual appearances.").Corrupt();
         return MessagePackSerializer.Serialize(new PackMaterialAppearances(entries), Options);
     }
     public static MaterialAppearanceEntry[] Read(ReadOnlyMemory<byte> bytes, string encoding, int version)
     {
-        if (version != 1 || encoding != "messagepack") throw new NotSupportedException("Unsupported material appearance partition.");
+        if (version != 1 || encoding != "messagepack") throw new CadMessage("IO.UnsupportedMaterialAppearancePartition","Unsupported material appearance partition.").Unsupported();
         var reader = new MessagePackReader(bytes);
         var data = MessagePackSerializer.Deserialize<PackMaterialAppearances>(ref reader, Options);
         if (!reader.End || data?.Entries is not { Length: > 0 } || data.Entries.Any(e => e is null || e.AppearanceJson is null) ||
             data.Entries.Select(e => e.Material).Distinct().Count() != data.Entries.Length)
-            throw new InvalidDataException("Empty, duplicate, trailing or malformed material appearances.");
+            throw new CadMessage("IO.EmptyDuplicateTrailingMalformedMaterial","Empty, duplicate, trailing or malformed material appearances.").Corrupt();
         return data.Entries.Select(e =>
         {
             if (e.Material == Guid.Empty || e.AppearanceJson.Length is < 2 or > 65536)
-                throw new InvalidDataException("Invalid material appearance identity or length.");
+                throw new CadMessage("IO.InvalidMaterialAppearanceIdentityLength","Invalid material appearance identity or length.").Corrupt();
             var value = JsonSerializer.Deserialize<CadMaterialAppearance>(e.AppearanceJson, CadJson.Options)
-                ?? throw new InvalidDataException("Missing material appearance.");
+                ?? throw new CadMessage("IO.MissingMaterialAppearance","Missing material appearance.").Corrupt();
             value.Validate(); return new MaterialAppearanceEntry(new(e.Material), value);
         }).ToArray();
     }
@@ -53,7 +53,7 @@ public static class MaterialAppearanceSectionStorage
         {
             texture.Validate();
             if (roles.TryGetValue(texture.AssetId, out var role) && role != CadTexturePayload.MediaType)
-                throw new InvalidDataException("Conflicting material texture asset role.");
+                throw new CadMessage("IO.ConflictingMaterialTextureAssetRole","Conflicting material texture asset role.").Corrupt();
             roles[texture.AssetId] = CadTexturePayload.MediaType;
         }
     }
@@ -63,11 +63,11 @@ public static class MaterialAppearanceSectionStorage
         foreach (var entry in entries)
         {
             if (!materials.TryGetValue(entry.Material, out var material) || material.Appearance is not null)
-                throw new InvalidDataException("Appearance refers to a missing or already declared material.");
+                throw new CadMessage("IO.AppearanceRefersMissingAlreadyDeclared","Appearance refers to a missing or already declared material.").Corrupt();
             if (entry.Appearance.Texture is { } texture)
             {
                 if (!formats.TryGetValue(texture.AssetId, out var format) || format != texture.Format)
-                    throw new InvalidDataException("Texture format/provenance differs from the asset catalog.");
+                    throw new CadMessage("IO.TextureFormatProvenanceDiffersAsset","Texture format/provenance differs from the asset catalog.").Corrupt();
                 using var lease = assets.Acquire(texture.AssetId);
                 CadTexturePayload.Verify(texture, lease.Content.Span);
             }

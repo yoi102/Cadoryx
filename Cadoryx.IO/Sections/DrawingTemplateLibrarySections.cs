@@ -19,14 +19,14 @@ internal static partial class MessagePackSections
 {
     private static ImmutableDictionary<Guid,DrawingTemplateDefinition> Library(PackDrawingTemplateEntry[]? entries)
     {
-        if(entries is null||entries.Length>64)throw new InvalidDataException("Malformed drawing template library.");
+        if(entries is null||entries.Length>64)throw new CadMessage("IO.MalformedDrawingTemplateLibrary","Malformed drawing template library.").Corrupt();
         var library=ImmutableDictionary.CreateBuilder<Guid,DrawingTemplateDefinition>();
         foreach(var t in entries)
         {
-            if(t is null||t.Template is null)throw new InvalidDataException("Missing drawing template entry.");
+            if(t is null||t.Template is null)throw new CadMessage("IO.MissingDrawingTemplateEntry","Missing drawing template entry.").Corrupt();
             var entry=new DrawingTemplateDefinition(t.Id,t.Name,t.Width,t.Height,(LengthUnit)t.Unit,(DrawingStandard)t.Standard,
                 t.Title,t.Author,Template(t.Template)!);
-            if(!library.TryAdd(t.Id,entry))throw new InvalidDataException("Duplicate drawing template ID.");
+            if(!library.TryAdd(t.Id,entry))throw new CadMessage("IO.DuplicateDrawingTemplateID","Duplicate drawing template ID.").Corrupt();
         }
         return library.ToImmutable();
     }
@@ -36,7 +36,7 @@ internal static partial class MessagePackSections
         var old=Read<PackDrawingBook>(bytes);
         if(old.Templates is not null||old.Sheets is null||old.Sheets.Any(s=>s is null||s.Template is {} t&&
             (t.Fields is not null||t.Notes is not null||t.Zones is not null)))
-            throw new InvalidDataException("New template library or sheet content in legacy drawing section.");
+            throw new CadMessage("IO.NewTemplateLibrarySheetContent","New template library or sheet content in legacy drawing section.").Corrupt();
         return SerializeLegacyDrawingBook(old with{Templates=[],Sheets=old.Sheets.Select(s=>s with
             {Template=s.Template is {} t?t with{Fields=[],Notes=[]}:null}).ToArray()});
     }

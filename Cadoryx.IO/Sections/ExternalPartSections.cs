@@ -27,10 +27,10 @@ internal static partial class MessagePackSections
     {
         var packed=Read<PackExternalParts>(bytes);
         if(packed.Links is null||packed.Links.Length>4096)
-            throw new InvalidDataException("Malformed external part table.");
+            throw new CadMessage("IO.MalformedExternalPartTable","Malformed external part table.").Corrupt();
         return packed.Links.Select(link=>
         {
-            if(link is null)throw new InvalidDataException("Null external part link.");
+            if(link is null)throw new CadMessage("IO.NullExternalPartLink","Null external part link.").Corrupt();
             return new ExternalPartLink(new(link.TargetPart),new(link.SourceDocument),new(link.SourcePart),
                 new(link.SourceState),link.SourceSha256,link.SourcePath,link.AbsolutePathHint,
                 link.LocalFingerprint);

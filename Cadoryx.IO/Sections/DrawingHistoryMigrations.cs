@@ -1,5 +1,6 @@
 using System.Buffers;
 using MessagePack;
+using Cadoryx.Db;
 
 namespace Cadoryx.IO.Sections;
 
@@ -12,7 +13,7 @@ internal static partial class MessagePackSections
     {
         var buffer=new ArrayBufferWriter<byte>();var writer=new MessagePackWriter(buffer);var reader=new MessagePackReader(bytes);
         VisitDrawingHistoryNode(ref reader,ref writer,DrawingHistoryNode.Book,false,trim);
-        if(!reader.End)throw new InvalidDataException("Trailing drawing history payload.");
+        if(!reader.End)throw new CadMessage("IO.TrailingDrawingHistoryPayload","Trailing drawing history payload.").Corrupt();
         writer.Flush();return buffer.WrittenMemory.ToArray();
     }
     private static void VisitDrawingHistoryNode(ref MessagePackReader reader,ref MessagePackWriter writer,
@@ -28,7 +29,7 @@ internal static partial class MessagePackSections
             return;
         }
         if(node==DrawingHistoryNode.Attachment&&count>14&&!trim)
-            throw new InvalidDataException("Attachment history fields in legacy drawings, including explicit nil, are not allowed.");
+            throw new CadMessage("IO.AttachmentHistoryFieldsLegacyDrawings","Attachment history fields in legacy drawings, including explicit nil, are not allowed.").Corrupt();
         int written=node==DrawingHistoryNode.Attachment&&trim?Math.Min(count,14):count;
         writer.WriteArrayHeader(written);
         for(int key=0;key<count;key++)

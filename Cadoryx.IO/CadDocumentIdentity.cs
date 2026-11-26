@@ -18,17 +18,17 @@ public sealed partial class CadDocumentStorage:IDocumentIdentityReader
         var external=ImmutableArray<DocumentExternalSource>.Empty;
         foreach(var section in manifest.Sections)
         {
-            if(!KnownSections.Contains(section.Kind)&&section.Required)throw new NotSupportedException($"Required section {section.Kind} is unsupported.");
+            if(!KnownSections.Contains(section.Kind)&&section.Required)throw new CadMessage("IO.RequiredSectionUnsupported",$"Required section {section.Kind} is unsupported.",section.Kind).Unsupported();
             var bytes=await ReadVerified(entries,section.Path,section.Length,section.Sha256,limits.MaxJsonBytes,cancellationToken).ConfigureAwait(false);
             if(section.Kind=="document"&&Payload(section,bytes).Format==CadSectionMigrationRegistry.CurrentFormats["document"])
             {
                 var document=Decode<DocumentSection>(Payload(section,bytes));
-                if(document.Id!=manifest.DocumentId||document.StateId!=manifest.StateId)throw new InvalidDataException("Manifest/document identity mismatch.");
+                if(document.Id!=manifest.DocumentId||document.StateId!=manifest.StateId)throw new CadMessage("IO.ManifestDocumentIdentityMismatch","Manifest/document identity mismatch.").Corrupt();
             }
             if(section.Kind=="external-parts")
             {
                 if(Payload(section,bytes).Format!=CadSectionMigrationRegistry.CurrentFormats["external-parts"])
-                    throw new NotSupportedException($"Unsupported external part table version {section.SchemaVersion}.");
+                    throw new CadMessage("IO.UnsupportedExternalPartTableVersion",$"Unsupported external part table version {section.SchemaVersion}.",section.SchemaVersion).Unsupported();
                 external=Sources(Malformed(()=>MessagePackSections.DecodeExternalParts(bytes)).Values);
             }
         }

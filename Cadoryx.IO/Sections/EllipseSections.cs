@@ -26,7 +26,7 @@ internal static partial class MessagePackSections
     }
     internal static ReadOnlyMemory<byte> UpgradeEllipseSketches(ReadOnlyMemory<byte> bytes)
     {
-        if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Ellipses is not null||s.NativeProjections is not null))throw new InvalidDataException("Exact conic or edge projection in legacy sketch schema.");
+        if(Read<PackSketches>(bytes).Sketches.Any(s=>s.Ellipses is not null||s.NativeProjections is not null))throw new CadMessage("IO.ExactConicEdgeProjectionLegacy","Exact conic or edge projection in legacy sketch schema.").Corrupt();
         return bytes;
     }
 }

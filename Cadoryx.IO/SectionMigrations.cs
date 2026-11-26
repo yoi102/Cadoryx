@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using Cadoryx.IO.Sections;
+using Cadoryx.Db;
 
 namespace Cadoryx.IO;
 
@@ -34,7 +35,7 @@ public sealed partial class CadSectionMigrationRegistry
                     "features"=>Json<FeaturesSection>(input[k]),"presentation"=>Json<PresentationSection>(input[k]),_=>throw new NotSupportedException(k)
                 };
                 if(dto is PresentationSection presentation&&presentation.Materials.Any(m=>m.Appearance is not null))
-                    throw new InvalidDataException("Legacy presentation cannot embed undeclared material appearances.");
+                    throw new CadMessage("IO.LegacyPresentationCannotEmbedUndeclared","Legacy presentation cannot embed undeclared material appearances.").Corrupt();
                 return [new(new(k,2,"messagepack"),MessagePackSections.Encode(k,dto))];
             });
         }
@@ -366,7 +367,7 @@ public sealed partial class CadSectionMigrationRegistry
         RegisterStep("local-box-edge-recipes",[new("features",4,"messagepack")],[new("features",6,"messagepack")],input=>
             [new(new("features",6,"messagepack"),MessagePackSections.UpgradeLocalFeatures(input["features"].Bytes))]);
     }
-    private static T Json<T>(SectionPayload input)=>JsonSerializer.Deserialize<T>(input.Bytes.Span,CadJson.Options)??throw new InvalidDataException("Null JSON section.");
+    private static T Json<T>(SectionPayload input)=>JsonSerializer.Deserialize<T>(input.Bytes.Span,CadJson.Options)??throw new CadMessage("IO.NullJSONSection","Null JSON section.").Corrupt();
 
     public void RegisterStep(string name,IEnumerable<SectionFormat> inputs,IEnumerable<SectionFormat> outputs,
         Func<IReadOnlyDictionary<string,SectionPayload>,IReadOnlyList<SectionPayload>> migrate)
@@ -400,7 +401,11 @@ public sealed partial class CadSectionMigrationRegistry
             if(targets.All(t=>values.TryGetValue(t.Key,out var value)&&value.Format==t.Value))return values;
             if(iteration==MaximumMigrationSteps)break;
             var applicable=rules.Where(m=>m.Inputs.All(f=>values.TryGetValue(f.Kind,out var p)&&p.Format==f)).ToArray();
-            if(applicable.Length==0)throw new NotSupportedException("Missing migration path for: "+string.Join(", ",targets.Values.Where(t=>!values.TryGetValue(t.Kind,out var p)||p.Format!=t)));
+            if(applicable.Length==0)
+            {
+                string missing=string.Join(", ",targets.Values.Where(t=>!values.TryGetValue(t.Kind,out var p)||p.Format!=t));
+                throw new CadMessage("IO.MissingMigrationPathFor","Missing migration path for: "+missing,missing).Unsupported();
+            }
             var rule=applicable[0];
             if(rule.Outputs.Any(f=>values.ContainsKey(f.Kind)&&!rule.Inputs.Any(i=>i.Kind==f.Kind)))
                 throw new InvalidDataException("Migration output collides with an existing section.");
@@ -418,8 +423,8 @@ public sealed partial class CadSectionMigrationRegistry
             long total=0;
             foreach(var p in payloads)
             {
-                if(p.Bytes.Length>maxSectionBytes)throw new InvalidDataException("Migrated section exceeds its limit.");
-                total=checked(total+p.Bytes.Length);if(total>maxTotalBytes)throw new InvalidDataException("Migrated sections exceed their total limit.");
+                if(p.Bytes.Length>maxSectionBytes)throw new CadMessage("IO.MigratedSectionExceedsLimit","Migrated section exceeds its limit.").Corrupt();
+                total=checked(total+p.Bytes.Length);if(total>maxTotalBytes)throw new CadMessage("IO.MigratedSectionsExceedTotalLimit","Migrated sections exceed their total limit.").Corrupt();
             }
         }
     }

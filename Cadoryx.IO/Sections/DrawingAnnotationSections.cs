@@ -54,7 +54,7 @@ internal static partial class MessagePackSections
         source.EdgeParameter,DrawingPoint(source.LocalPoint),source.SchemaVersion,source.HistoryOrigin is {} origin?Attachment(origin):null);
     private static DrawingTopologyReference Attachment(PackDrawingAttachment source,DocumentId document)
     {
-        if(source is null||source.Slots is not {Length:>=1 and <=128}||source.HistoryOrigin?.HistoryOrigin is not null)throw new InvalidDataException("Malformed drawing attachment path or nested history origin.");
+        if(source is null||source.Slots is not {Length:>=1 and <=128}||source.HistoryOrigin?.HistoryOrigin is not null)throw new CadMessage("IO.MalformedDrawingAttachmentPathNested","Malformed drawing attachment path or nested history origin.").Corrupt();
         return new(new(document,source.Slots.Select(s=>new ComponentSlotId(s))),new(source.Definition),new(source.Body),
             source.Feature is {} feature?new FeatureId(feature):null,new(source.Revision),new(source.Asset),source.Fingerprint,
             source.Index,(TopologyKind)source.Kind,(DrawingAttachmentGeometry)source.Geometry,source.Boundary,
@@ -64,7 +64,7 @@ internal static partial class MessagePackSections
         s.DiameterMm,s.LengthMm,s.Internal,s.ProvenFaceIndices.ToArray(),s.RingEdgeIndices.ToArray());
     private static DrawingCylinderSizeEvidence Size(PackDrawingSizeEvidence s,DocumentId document)
     {
-        if(s.Faces is not {Length:3}||s.Rings is not {Length:>=2 and <=32})throw new InvalidDataException("Malformed original cylindrical size proof.");
+        if(s.Faces is not {Length:3}||s.Rings is not {Length:>=2 and <=32})throw new CadMessage("IO.MalformedOriginalCylindricalSizeProof","Malformed original cylindrical size proof.").Corrupt();
         return new(Attachment(s.Source,document),DrawingVector(s.Origin),DrawingVector(s.Direction),s.Diameter,s.Length,s.Internal)
             {ProvenFaceIndices=[..s.Faces],RingEdgeIndices=[..s.Rings]};
     }
@@ -75,7 +75,7 @@ internal static partial class MessagePackSections
     {
         if(s.Faces is not {Length:>=5 and <=66}||s.FirstEdges is not {Length:>=3 and <=64}||s.SecondEdges is not {Length:>=3 and <=64}||
             s.ConnectingEdges is not {Length:>=3 and <=64}||s.PrismCaps is not {Length:2}||s.PrismBoundaryEdges is not {Length:>=6 and <=128})
-            throw new InvalidDataException("Malformed original finite planar size proof.");
+            throw new CadMessage("IO.MalformedOriginalFinitePlanarSize","Malformed original finite planar size proof.").Corrupt();
         return new(Attachment(s.Source,document),Attachment(s.OppositeSource,document),DrawingVector(s.Origin),DrawingVector(s.Direction),s.Width,s.Internal)
             {ProvenFaceIndices=[..s.Faces],FirstBoundaryEdgeIndices=[..s.FirstEdges],SecondBoundaryEdgeIndices=[..s.SecondEdges],
              ConnectingEdgeIndices=[..s.ConnectingEdges],PrismCapFaceIndices=[..s.PrismCaps],PrismBoundaryEdgeIndices=[..s.PrismBoundaryEdges]};
@@ -85,7 +85,7 @@ internal static partial class MessagePackSections
     private static DrawingDatumSymbol Datum(PackDrawingDatumSymbol d,DocumentId document)=>d is not null?
         new(d.Id,d.View,d.Name,Attachment(d.Source,document),DrawingPoint(d.Position),d.Stale)
             {FeatureType=(DrawingDatumFeatureType)d.FeatureType,SizeEvidence=d.Size is {} size?Size(size,document):null,
-             PlanarSizeEvidence=d.PlanarSize is {} planar?PlanarSize(planar,document):null}:throw new InvalidDataException("Missing drawing datum symbol.");
+             PlanarSizeEvidence=d.PlanarSize is {} planar?PlanarSize(planar,document):null}:throw new CadMessage("IO.MissingDrawingDatumSymbol","Missing drawing datum symbol.").Corrupt();
     private static PackDrawingControlFrame Frame(DrawingFeatureControlFrame f)=>new(f.Id,f.ViewId,Attachment(f.Source),DrawingPoint(f.PositionMm),
         (int)f.Characteristic,f.ToleranceMm,(int)f.Target,f.DiameterZone,(int)f.MaterialCondition,f.Datums.ToArray(),f.StaleReason,
         f.DatumSystem.Select(g=>new PackDrawingDatumGroup(g.References.Select(r=>new PackDrawingDatumReference(r.Id,(int)r.BoundaryCondition)).ToArray())).ToArray(),
@@ -95,7 +95,7 @@ internal static partial class MessagePackSections
     {
         if(f is null||f.Datums is null||f.Datums.Length>3||f.DatumSystem is null||f.DatumSystem.Length>3||
             f.DatumSystem.Any(g=>g is null||g.References is not {Length:>=1 and <=3}||g.References.Any(r=>r is null))||
-            f.DatumBindings is null||f.DatumBindings.Length>9||f.DatumBindings.Any(b=>b is null))throw new InvalidDataException("Malformed control frame datum system.");
+            f.DatumBindings is null||f.DatumBindings.Length>9||f.DatumBindings.Any(b=>b is null))throw new CadMessage("IO.MalformedControlFrameDatumSystem","Malformed control frame datum system.").Corrupt();
         return new(f.Id,f.View,Attachment(f.Source,document),DrawingPoint(f.Position),(DrawingGeometricCharacteristic)f.Characteristic,
             f.Tolerance,(DrawingToleranceTarget)f.Target,f.Diameter,(DrawingMaterialCondition)f.Condition,f.Stale){Datums=[..f.Datums],
             DatumSystem=[..f.DatumSystem.Select(g=>new DrawingDatumGroup([..g.References.Select(r=>new DrawingDatumReference(r.Id,(DrawingMaterialCondition)r.Condition))]))],
@@ -106,18 +106,18 @@ internal static partial class MessagePackSections
     private static PackDrawingBalloon Balloon(DrawingAssemblyBalloon b)=>new(b.Id,b.ViewId,Attachment(b.Source),DrawingPoint(b.PositionMm),b.ItemNumber,b.Quantity,b.PartName,b.StaleReason);
     private static DrawingAssemblyBalloon Balloon(PackDrawingBalloon b,DocumentId document)=>b is not null?
         new(b.Id,b.View,Attachment(b.Source,document),DrawingPoint(b.Position),b.Number,b.Stale){Quantity=b.Quantity,PartName=b.Name}:
-        throw new InvalidDataException("Missing drawing balloon.");
+        throw new CadMessage("IO.MissingDrawingBalloon","Missing drawing balloon.").Corrupt();
     private static PackDrawingWeldSymbol WeldSymbol(DrawingWeldSymbol w)=>new(w.Id,w.ViewId,Attachment(w.Source),DrawingPoint(w.PositionMm),w.LegMm,w.AllAround,w.StaleReason);
     private static DrawingWeldSymbol WeldSymbol(PackDrawingWeldSymbol w,DocumentId document)=>w is not null?
-        new(w.Id,w.View,Attachment(w.Source,document),DrawingPoint(w.Position),w.Leg,w.AllAround,w.Stale):throw new InvalidDataException("Missing drawing weld symbol.");
+        new(w.Id,w.View,Attachment(w.Source,document),DrawingPoint(w.Position),w.Leg,w.AllAround,w.Stale):throw new CadMessage("IO.MissingDrawingWeldSymbol","Missing drawing weld symbol.").Corrupt();
     private static PackDrawingSurfaceFinish SurfaceFinish(DrawingSurfaceFinishSymbol s)=>new(s.Id,s.ViewId,Attachment(s.Source),DrawingPoint(s.PositionMm),s.RaUm,s.MaterialRemoval,s.StaleReason);
     private static DrawingSurfaceFinishSymbol SurfaceFinish(PackDrawingSurfaceFinish s,DocumentId document)=>s is not null?
-        new(s.Id,s.View,Attachment(s.Source,document),DrawingPoint(s.Position),s.Ra,s.MaterialRemoval,s.Stale):throw new InvalidDataException("Missing drawing surface finish symbol.");
+        new(s.Id,s.View,Attachment(s.Source,document),DrawingPoint(s.Position),s.Ra,s.MaterialRemoval,s.Stale):throw new CadMessage("IO.MissingDrawingSurfaceFinishSymbol","Missing drawing surface finish symbol.").Corrupt();
     internal static ReadOnlyMemory<byte> UpgradeDrawingAnnotations(ReadOnlyMemory<byte> bytes)
     {
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s is null||s.Datums is not null||s.Frames is not null||s.Balloons is not null||s.PartsTable is not null))
-            throw new InvalidDataException("New manufacturing annotations in legacy drawing section.");
+            throw new CadMessage("IO.NewManufacturingAnnotationsLegacyDrawing","New manufacturing annotations in legacy drawing section.").Corrupt();
         return SerializeLegacyDrawingBook(old with{Sheets=old.Sheets.Select(s=>s with{Datums=[],Frames=[],Balloons=[]}).ToArray()});
     }
 }

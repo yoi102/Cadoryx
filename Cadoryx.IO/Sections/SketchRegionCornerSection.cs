@@ -15,14 +15,14 @@ public static class SketchRegionCornerSection
         g.Sources.SelectMany((l,i)=>l.Select((source,j)=>(source.CornerJoin,j)).Where(c=>c.CornerJoin is not null).Select(c=>new CornerData(s.Id.Value,g.Id,i,c.j,c.CornerJoin!.Value))))).ToArray(),CadJson.Options);
     public static ImmutableDictionary<SketchId,CadSketch> Attach(ReadOnlyMemory<byte> bytes,string encoding,int version,ImmutableDictionary<SketchId,CadSketch> sketches)
     {
-        if(version!=1||encoding!="json")throw new NotSupportedException("Unsupported region corner partition.");
+        if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedRegionCornerPartition","Unsupported region corner partition.").Unsupported();
         var data=JsonSerializer.Deserialize<CornerData[]>(bytes.Span,CadJson.Options);
-        if(data is not {Length:>0 and <=40960}||data.Any(c=>c is null||!Enum.IsDefined(c.Join)))throw new InvalidDataException("Malformed region corner partition.");
+        if(data is not {Length:>0 and <=40960}||data.Any(c=>c is null||!Enum.IsDefined(c.Join)))throw new CadMessage("IO.MalformedRegionCornerPartition","Malformed region corner partition.").Corrupt();
         foreach(var corner in data)
         {
             if(!sketches.TryGetValue(new(corner.Sketch),out var sketch)||sketch.RegionOffsets.SingleOrDefault(g=>g.Id==corner.Group) is not {} group||
                corner.Loop<0||corner.Loop>=group.Sources.Length||corner.Slot<0||corner.Slot>=group.Sources[corner.Loop].Length||group.Sources[corner.Loop][corner.Slot].CornerJoin is not null)
-                throw new InvalidDataException("A region corner names a missing or repeated source slot.");
+                throw new CadMessage("IO.RegionCornerNamesMissingRepeated","A region corner names a missing or repeated source slot.").Corrupt();
             var loop=group.Sources[corner.Loop];
             var changed=group with{Sources=group.Sources.SetItem(corner.Loop,loop.SetItem(corner.Slot,loop[corner.Slot] with{CornerJoin=corner.Join}))};
             sketches=sketches.SetItem(sketch.Id,sketch with{RegionOffsets=sketch.RegionOffsets.Replace(group,changed)});

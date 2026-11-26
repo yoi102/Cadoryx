@@ -18,7 +18,7 @@ internal static partial class MessagePackSections
     {
         if(Read<PackSketches>(bytes).Sketches.Any(s=>(s.Ellipses??[]).Any(e=>e.Endpoints is not null)||
             (s.Freeforms??[]).Any(e=>e.Endpoints is not null)))
-            throw new InvalidDataException("Exact author endpoints in legacy sketch schema.");
+            throw new CadMessage("IO.ExactAuthorEndpointsLegacySketch","Exact author endpoints in legacy sketch schema.").Corrupt();
         return bytes;
     }
 }

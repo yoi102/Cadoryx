@@ -23,10 +23,10 @@ internal static partial class MessagePackSections
     public static ImmutableDictionary<Guid,AssemblyRepetition> DecodeAssemblyPatterns(ReadOnlyMemory<byte> bytes)
     {
         var pack=Read<PackAssemblyPatterns>(bytes);
-        if(pack.Patterns is null||pack.Patterns.Length>1024)throw new InvalidDataException("Invalid assembly array table.");
+        if(pack.Patterns is null||pack.Patterns.Length>1024)throw new CadMessage("IO.InvalidAssemblyArrayTable","Invalid assembly array table.").Corrupt();
         return pack.Patterns.Select(p=>
         {
-            if(p is null||p.Frame is null||p.Copies is null||p.Copies.Length>255||p.Mirrors is null||p.Mirrors.Length>4096)throw new InvalidDataException("Malformed assembly array.");
+            if(p is null||p.Frame is null||p.Copies is null||p.Copies.Length>255||p.Mirrors is null||p.Mirrors.Length>4096)throw new CadMessage("IO.MalformedAssemblyArray","Malformed assembly array.").Corrupt();
             var pattern=new AssemblyRepetition(p.Id,new(p.Owner),new(p.Source),p.Name,(RepetitionKind)p.Kind,T(p.Frame),p.Count,p.Step,
                 p.Copies.Select(s=>new ComponentSlotId(s)).ToImmutableArray(),p.FullCircle,p.Datum,p.DatumRevision)
                 {Mirrors=p.Mirrors.Select(Mirror).ToImmutableArray()};

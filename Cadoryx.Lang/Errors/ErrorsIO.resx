@@ -12,4 +12,1621 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="IO.AdvancedExtrusionLegacySchema" xml:space="preserve">
+    <value>Advanced extrusion in legacy schema.</value>
+  </data>
+  <data name="IO.AnalyticDatumsCannotDeclaredLegacy" xml:space="preserve">
+    <value>Analytic datums cannot be declared by a legacy document section.</value>
+  </data>
+  <data name="IO.AnalyticalRevolveRecipeLegacyFeatures" xml:space="preserve">
+    <value>Analytical revolve recipe in legacy features schema.</value>
+  </data>
+  <data name="IO.AngularSketchConstraintLegacySketches" xml:space="preserve">
+    <value>Angular sketch constraint in legacy sketches schema.</value>
+  </data>
+  <data name="IO.AppearanceRefersMissingAlreadyDeclared" xml:space="preserve">
+    <value>Appearance refers to a missing or already declared material.</value>
+  </data>
+  <data name="IO.ArcRadiusRelationLegacySketch" xml:space="preserve">
+    <value>Arc radius relation in legacy sketch schema.</value>
+  </data>
+  <data name="IO.ArcSegmentExtrusionCannotContain" xml:space="preserve">
+    <value>Arc segment extrusion cannot contain holes or another operation.</value>
+  </data>
+  <data name="IO.ArcSegmentLegacyFeaturesSchema" xml:space="preserve">
+    <value>Arc segment in legacy features schema.</value>
+  </data>
+  <data name="IO.ArchiveContainsUnlistedPayloads" xml:space="preserve">
+    <value>Archive contains unlisted payloads.</value>
+  </data>
+  <data name="IO.ArchiveExceedsSizeLimit" xml:space="preserve">
+    <value>Archive exceeds size limit.</value>
+  </data>
+  <data name="IO.AssemblyCannotOwnPartData" xml:space="preserve">
+    <value>Assembly cannot own part data.</value>
+  </data>
+  <data name="IO.AssetIdentityMismatch" xml:space="preserve">
+    <value>Asset identity mismatch.</value>
+  </data>
+  <data name="IO.AssetIntegrityCheckFailed" xml:space="preserve">
+    <value>Asset integrity check failed: {0}</value>
+  </data>
+  <data name="IO.AssociativeExpressionEndpointsCannotAppear" xml:space="preserve">
+    <value>Associative expression endpoints cannot appear under a legacy document schema.</value>
+  </data>
+  <data name="IO.AttachRegionAuthorsExactlyOnce" xml:space="preserve">
+    <value>Attach region authors exactly once.</value>
+  </data>
+  <data name="IO.AttachmentHistoryFieldsLegacyDrawings" xml:space="preserve">
+    <value>Attachment history fields in legacy drawings, including explicit nil, are not allowed.</value>
+  </data>
+  <data name="IO.AutomaticContactAuthorsCannotAppear" xml:space="preserve">
+    <value>Automatic contact authors cannot appear under a legacy document schema.</value>
+  </data>
+  <data name="IO.AutomaticContactAuthorsCannotAppearLegacy" xml:space="preserve">
+    <value>Automatic contact authors cannot appear in the legacy fixed-contact schema.</value>
+  </data>
+  <data name="IO.AutomaticContactNeedsExplicitNonfixed" xml:space="preserve">
+    <value>An automatic contact needs an explicit nonfixed mode.</value>
+  </data>
+  <data name="IO.BasicSketchRelationLegacySchema" xml:space="preserve">
+    <value>Basic sketch relation in legacy schema.</value>
+  </data>
+  <data name="IO.BezierFeatureLegacySchema" xml:space="preserve">
+    <value>Bezier feature in legacy schema.</value>
+  </data>
+  <data name="IO.BezierLegacySketchesSchema" xml:space="preserve">
+    <value>Bezier in legacy sketches schema.</value>
+  </data>
+  <data name="IO.BezierSegmentExtrusionCannotContain" xml:space="preserve">
+    <value>Bezier segment extrusion cannot contain holes or another operation.</value>
+  </data>
+  <data name="IO.BoundLocalFeatureMissingBinding" xml:space="preserve">
+    <value>Bound local feature is missing its binding.</value>
+  </data>
+  <data name="IO.CapabilityDeclaredButNothingFile" xml:space="preserve">
+    <value>The capability {0} is declared but nothing in the file uses it.</value>
+  </data>
+  <data name="IO.CircularHolesLegacyFeaturesSchema" xml:space="preserve">
+    <value>Circular holes in legacy features schema.</value>
+  </data>
+  <data name="IO.CircularSketchProfileLegacyFeatures" xml:space="preserve">
+    <value>Circular sketch profile in legacy features schema.</value>
+  </data>
+  <data name="IO.CompleteOccurrenceTablesRequireCapability" xml:space="preserve">
+    <value>Complete occurrence tables require their capability, required section and supported geometry/document context.</value>
+  </data>
+  <data name="IO.ConfigurationPartitionRequiresConfigurations" xml:space="preserve">
+    <value>Configuration partition requires configurations.</value>
+  </data>
+  <data name="IO.ConfigurationsRequireDeclaredCapabilityRequired" xml:space="preserve">
+    <value>Configurations require their declared capability and required section.</value>
+  </data>
+  <data name="IO.ConflictingFormatProvenanceSameAsset" xml:space="preserve">
+    <value>Conflicting format/provenance for the same asset.</value>
+  </data>
+  <data name="IO.ConflictingGeometryOccurrenceRevision" xml:space="preserve">
+    <value>Conflicting geometry occurrence revision.</value>
+  </data>
+  <data name="IO.ConflictingManufacturingHistoryAssetRole" xml:space="preserve">
+    <value>Conflicting manufacturing history asset role.</value>
+  </data>
+  <data name="IO.ConflictingMaterialTextureAssetRole" xml:space="preserve">
+    <value>Conflicting material texture asset role.</value>
+  </data>
+  <data name="IO.ConflictingMetadataOneOccurrenceGeometry" xml:space="preserve">
+    <value>Conflicting metadata for one occurrence geometry revision.</value>
+  </data>
+  <data name="IO.ConflictingNativeAssetRoles" xml:space="preserve">
+    <value>Conflicting native asset roles.</value>
+  </data>
+  <data name="IO.ConflictingNativeOccurrenceAssetRole" xml:space="preserve">
+    <value>Conflicting native occurrence asset role.</value>
+  </data>
+  <data name="IO.ConflictingOccurrenceTableRole" xml:space="preserve">
+    <value>Conflicting occurrence-table role.</value>
+  </data>
+  <data name="IO.ConflictingRecordsOneGeometryRevision" xml:space="preserve">
+    <value>Conflicting records for one geometry revision.</value>
+  </data>
+  <data name="IO.ConflictingReferenceTableRole" xml:space="preserve">
+    <value>Conflicting reference-table role.</value>
+  </data>
+  <data name="IO.ConflictingTextureFormatAssetRole" xml:space="preserve">
+    <value>Conflicting texture format or asset role.</value>
+  </data>
+  <data name="IO.ContourAuthoringLegacyFeatureSchema" xml:space="preserve">
+    <value>Contour authoring in legacy feature schema.</value>
+  </data>
+  <data name="IO.CopiedFreeformCurveLegacySketch" xml:space="preserve">
+    <value>Copied freeform curve in legacy sketch schema.</value>
+  </data>
+  <data name="IO.CurrentPresentationEvidenceLegacyFeature" xml:space="preserve">
+    <value>Current presentation evidence in legacy feature schema.</value>
+  </data>
+  <data name="IO.CurrentPresentationPolicyLegacyFeature" xml:space="preserve">
+    <value>Current presentation policy in legacy feature schema.</value>
+  </data>
+  <data name="IO.CurveHoledRevolutionRequiresFeatures" xml:space="preserve">
+    <value>Curve or holed revolution requires features v31 or later.</value>
+  </data>
+  <data name="IO.CustomWorkPlaneLegacyDocument" xml:space="preserve">
+    <value>Custom work plane in legacy document schema.</value>
+  </data>
+  <data name="IO.CustomWorkPlanePayloadNot" xml:space="preserve">
+    <value>Custom work plane payload does not match its kind.</value>
+  </data>
+  <data name="IO.DeferredPayloadMissing" xml:space="preserve">
+    <value>Deferred payload missing.</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataNotMatch" xml:space="preserve">
+    <value>Drawing manufacturing data does not match its declaration.</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRefersMissing" xml:space="preserve">
+    <value>Drawing manufacturing data refers to a missing sheet.</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRefersMissingRepeated" xml:space="preserve">
+    <value>Drawing manufacturing data refers to a missing or repeated object.</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRequiresDeclared" xml:space="preserve">
+    <value>Drawing manufacturing data requires its declared capability and required section.</value>
+  </data>
+  <data name="IO.DrawingManufacturingPartitionRequiresContent" xml:space="preserve">
+    <value>Drawing manufacturing partition requires content.</value>
+  </data>
+  <data name="IO.DrawingSurfaceFinishSymbolsRequire" xml:space="preserve">
+    <value>Drawing surface finish symbols require their explicit capability declaration.</value>
+  </data>
+  <data name="IO.DrawingWeldSymbolsRequireExplicit" xml:space="preserve">
+    <value>Drawing weld symbols require their explicit capability declaration.</value>
+  </data>
+  <data name="IO.DuplicateDrawingSheetID" xml:space="preserve">
+    <value>Duplicate drawing sheet ID.</value>
+  </data>
+  <data name="IO.DuplicateDrawingTemplateID" xml:space="preserve">
+    <value>Duplicate drawing template ID.</value>
+  </data>
+  <data name="IO.DuplicateExpressionContactPosition" xml:space="preserve">
+    <value>Duplicate expression contact position.</value>
+  </data>
+  <data name="IO.DuplicateExpressionSketchTable" xml:space="preserve">
+    <value>Duplicate expression sketch table.</value>
+  </data>
+  <data name="IO.DuplicateGeometryRevision" xml:space="preserve">
+    <value>Duplicate geometry revision.</value>
+  </data>
+  <data name="IO.DuplicateHistoryQueryIdentity" xml:space="preserve">
+    <value>Duplicate history query identity.</value>
+  </data>
+  <data name="IO.DuplicateManifestIdentity" xml:space="preserve">
+    <value>Duplicate manifest identity.</value>
+  </data>
+  <data name="IO.DuplicateMissingHistoryFeature" xml:space="preserve">
+    <value>Duplicate or missing history feature.</value>
+  </data>
+  <data name="IO.DuplicateSketchRegistryIdentity" xml:space="preserve">
+    <value>Duplicate sketch registry identity.</value>
+  </data>
+  <data name="IO.DuplicateTopologyReferenceIdentity" xml:space="preserve">
+    <value>Duplicate topology reference identity.</value>
+  </data>
+  <data name="IO.DuplicateUnknownFeatureBinding" xml:space="preserve">
+    <value>Duplicate or unknown feature binding.</value>
+  </data>
+  <data name="IO.EmptyConfigurationPartition" xml:space="preserve">
+    <value>Empty configuration partition.</value>
+  </data>
+  <data name="IO.EmptyDuplicateMalformedGuidedModeling" xml:space="preserve">
+    <value>Empty, duplicate or malformed guided modeling report entries.</value>
+  </data>
+  <data name="IO.EmptyDuplicateMalformedOccurrenceReference" xml:space="preserve">
+    <value>Empty, duplicate or malformed occurrence reference partition.</value>
+  </data>
+  <data name="IO.EmptyDuplicateTrailingMalformedMaterial" xml:space="preserve">
+    <value>Empty, duplicate, trailing or malformed material appearances.</value>
+  </data>
+  <data name="IO.EmptyLoftOptions" xml:space="preserve">
+    <value>Empty loft options.</value>
+  </data>
+  <data name="IO.EmptyMachiningPartition" xml:space="preserve">
+    <value>Empty machining partition.</value>
+  </data>
+  <data name="IO.EmptyMechanismPartition" xml:space="preserve">
+    <value>Empty mechanism partition.</value>
+  </data>
+  <data name="IO.EmptySweepOptions" xml:space="preserve">
+    <value>Empty sweep options.</value>
+  </data>
+  <data name="IO.EndpointCurvatureContinuityLegacySketch" xml:space="preserve">
+    <value>Endpoint curvature continuity in legacy sketch schema.</value>
+  </data>
+  <data name="IO.EndpointRelationsCannotAppearLegacy" xml:space="preserve">
+    <value>Endpoint relations cannot appear in a legacy expression-contact table.</value>
+  </data>
+  <data name="IO.EndpointTangencyLegacySketchSchema" xml:space="preserve">
+    <value>Endpoint tangency in legacy sketch schema.</value>
+  </data>
+  <data name="IO.EngineeringPropertiesReferMissingMaterial" xml:space="preserve">
+    <value>Engineering properties refer to a missing material.</value>
+  </data>
+  <data name="IO.EntryExceedsLimit" xml:space="preserve">
+    <value>Entry exceeds limit.</value>
+  </data>
+  <data name="IO.EntryExceedsReadLimit" xml:space="preserve">
+    <value>Entry exceeds read limit.</value>
+  </data>
+  <data name="IO.EntryLengthMismatch" xml:space="preserve">
+    <value>Entry length mismatch.</value>
+  </data>
+  <data name="IO.EntrySha256Mismatch" xml:space="preserve">
+    <value>Entry SHA-256 mismatch: {0}</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyFeature" xml:space="preserve">
+    <value>Exact author curve in legacy feature boundary.</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyFeatureRecipe" xml:space="preserve">
+    <value>Exact author curve in legacy feature recipe.</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyIsland" xml:space="preserve">
+    <value>Exact author curve in legacy island.</value>
+  </data>
+  <data name="IO.ExactAuthorCurvesLegacySketch" xml:space="preserve">
+    <value>Exact author curves in legacy sketch schema.</value>
+  </data>
+  <data name="IO.ExactAuthorEndpointsLegacySketch" xml:space="preserve">
+    <value>Exact author endpoints in legacy sketch schema.</value>
+  </data>
+  <data name="IO.ExactConicEdgeProjectionLegacy" xml:space="preserve">
+    <value>Exact conic or edge projection in legacy sketch schema.</value>
+  </data>
+  <data name="IO.ExactContourDatumEdgeProjection" xml:space="preserve">
+    <value>Exact contour, datum, edge projection or manufacturing cache differs from its stored native asset.</value>
+  </data>
+  <data name="IO.ExactCurveTargetsCannotMasquerade" xml:space="preserve">
+    <value>Exact curve targets cannot masquerade as the legacy parameter schema.</value>
+  </data>
+  <data name="IO.ExactDatumGeometryDiffersGeometry" xml:space="preserve">
+    <value>Exact datum geometry differs from its geometry table record.</value>
+  </data>
+  <data name="IO.ExactExpressionAuthorsCannotAppear" xml:space="preserve">
+    <value>Exact expression authors cannot appear under a legacy document schema.</value>
+  </data>
+  <data name="IO.ExactExpressionContactsCannotAppear" xml:space="preserve">
+    <value>Exact expression contacts cannot appear under a legacy document schema.</value>
+  </data>
+  <data name="IO.ExactExpressionPayloadExceedsBounded" xml:space="preserve">
+    <value>Exact expression payload exceeds its bounded byte contract.</value>
+  </data>
+  <data name="IO.ExpandedAssetExceedsDeclaredLength" xml:space="preserve">
+    <value>Expanded asset exceeds declared length.</value>
+  </data>
+  <data name="IO.ExpandedEntryExceedsDeclaredLength" xml:space="preserve">
+    <value>Expanded entry exceeds declared length.</value>
+  </data>
+  <data name="IO.ExpandedMixedProfileLegacyFeatures" xml:space="preserve">
+    <value>Expanded mixed profile in legacy features schema.</value>
+  </data>
+  <data name="IO.ExpectedOneSource" xml:space="preserve">
+    <value>Expected one source.</value>
+  </data>
+  <data name="IO.ExpressionContactBudgetExceeded" xml:space="preserve">
+    <value>Expression contact budget exceeded.</value>
+  </data>
+  <data name="IO.ExpressionContactPositionExceedsCombined" xml:space="preserve">
+    <value>Expression contact position exceeds the combined constraint table.</value>
+  </data>
+  <data name="IO.ExpressionContactsRequireTargetSame" xml:space="preserve">
+    <value>Expression contacts require a target in the same owned expression table.</value>
+  </data>
+  <data name="IO.ExpressionControlTableExceedsAuthor" xml:space="preserve">
+    <value>Expression control table exceeds its author budget.</value>
+  </data>
+  <data name="IO.ExpressionEntitySectionExceedsByte" xml:space="preserve">
+    <value>Expression entity section exceeds its byte budget.</value>
+  </data>
+  <data name="IO.ExpressionEntityTableAttachedExactly" xml:space="preserve">
+    <value>Expression entity table must be attached exactly once.</value>
+  </data>
+  <data name="IO.ExpressionEntityTableBudgetExceeded" xml:space="preserve">
+    <value>Expression entity table budget exceeded.</value>
+  </data>
+  <data name="IO.ExpressionLeafCannotContainAnother" xml:space="preserve">
+    <value>An expression leaf cannot contain another expression boundary.</value>
+  </data>
+  <data name="IO.ExpressionNodesNeedOneLeaf" xml:space="preserve">
+    <value>Expression nodes need one leaf and an explicit preceding basis; cycles and unused branches are invalid.</value>
+  </data>
+  <data name="IO.ExpressionProfilesCannotAppearLegacy" xml:space="preserve">
+    <value>Expression profiles cannot appear in a legacy feature schema.</value>
+  </data>
+  <data name="IO.ExpressionScalarTableExceedsAuthor" xml:space="preserve">
+    <value>Expression scalar table exceeds its author budget.</value>
+  </data>
+  <data name="IO.ExpressionSectionRequiresNonemptyBounded" xml:space="preserve">
+    <value>Expression section requires nonempty bounded sketch tables.</value>
+  </data>
+  <data name="IO.ExpressionSketchTableBudgetExceeded" xml:space="preserve">
+    <value>Expression sketch table budget exceeded.</value>
+  </data>
+  <data name="IO.ExpressionTableNamesMissingSketch" xml:space="preserve">
+    <value>Expression table names a missing sketch owner.</value>
+  </data>
+  <data name="IO.ExtendedDatumDataLegacySchema" xml:space="preserve">
+    <value>Extended datum data in legacy schema.</value>
+  </data>
+  <data name="IO.ExtendedModelingFeaturesRequireExplicit" xml:space="preserve">
+    <value>Extended modeling features require their explicit capability declaration.</value>
+  </data>
+  <data name="IO.ExtensionCollidesCoreSection" xml:space="preserve">
+    <value>Extension collides with a core section.</value>
+  </data>
+  <data name="IO.ExtrusionReplayPayloadCannotOccur" xml:space="preserve">
+    <value>Extrusion replay payload cannot occur in features v29 or earlier.</value>
+  </data>
+  <data name="IO.FaceEditingLegacyFeatureSchema" xml:space="preserve">
+    <value>Face editing in legacy feature schema.</value>
+  </data>
+  <data name="IO.FeatureBranchPartitionRequiresBranches" xml:space="preserve">
+    <value>Feature branch partition requires branches.</value>
+  </data>
+  <data name="IO.FeatureBranchesRequireDeclaredCapability" xml:space="preserve">
+    <value>Feature branches require their declared capability and required section.</value>
+  </data>
+  <data name="IO.FeatureSuppressionLegacySchema" xml:space="preserve">
+    <value>Feature suppression in legacy schema.</value>
+  </data>
+  <data name="IO.FileUsesWithoutDeclaring" xml:space="preserve">
+    <value>The file uses {0} without declaring it.</value>
+  </data>
+  <data name="IO.FiniteCircularContactLegacySketch" xml:space="preserve">
+    <value>Finite circular contact in legacy sketch schema.</value>
+  </data>
+  <data name="IO.FiniteParametricContactLegacySketch" xml:space="preserve">
+    <value>Finite parametric contact in legacy sketch schema.</value>
+  </data>
+  <data name="IO.FiniteSurfaceExtrusionCannotOccur" xml:space="preserve">
+    <value>Finite surface extrusion cannot occur in legacy feature schema.</value>
+  </data>
+  <data name="IO.FiniteSurfaceNewBodyAuthor" xml:space="preserve">
+    <value>Finite surface new-body author requires its explicit capability declaration.</value>
+  </data>
+  <data name="IO.FixedContactParametersCannotContain" xml:space="preserve">
+    <value>Fixed contact parameters cannot contain hidden sliding authors.</value>
+  </data>
+  <data name="IO.FromUntilReferencesCannotOccurLegacy" xml:space="preserve">
+    <value>FromUntil references cannot occur in a legacy feature schema.</value>
+  </data>
+  <data name="IO.GeometryAssetMissingManifest" xml:space="preserve">
+    <value>Geometry asset is missing from the manifest.</value>
+  </data>
+  <data name="IO.GuidedAuthoringLegacySchema" xml:space="preserve">
+    <value>Guided authoring in legacy schema.</value>
+  </data>
+  <data name="IO.GuidedModelingReportRefersMissing" xml:space="preserve">
+    <value>A guided modeling report refers to a missing feature.</value>
+  </data>
+  <data name="IO.GuidedModelingReportsRequireDeclared" xml:space="preserve">
+    <value>Guided modeling reports require their declared capability, required section and supported author-document context.</value>
+  </data>
+  <data name="IO.GuidedRecipeKindBodyDisagree" xml:space="preserve">
+    <value>Guided recipe kind and body disagree.</value>
+  </data>
+  <data name="IO.GuidedSectionPayloadPlainProfile" xml:space="preserve">
+    <value>A guided section payload must be a plain profile.</value>
+  </data>
+  <data name="IO.HistoryV1CannotContainMultiple" xml:space="preserve">
+    <value>History v1 cannot contain multiple source arguments.</value>
+  </data>
+  <data name="IO.HistoryV2CannotContainComposed" xml:space="preserve">
+    <value>History v2 cannot contain composed history or its terminal states.</value>
+  </data>
+  <data name="IO.HistoryV3CannotContainMulticopy" xml:space="preserve">
+    <value>History v3 cannot contain multicopy provenance.</value>
+  </data>
+  <data name="IO.HoleRecipeLegacyFeaturesSchema" xml:space="preserve">
+    <value>Hole recipe in legacy features schema.</value>
+  </data>
+  <data name="IO.HoleReplayPayloadCannotOccur" xml:space="preserve">
+    <value>Hole replay payload cannot occur in features v28 or earlier.</value>
+  </data>
+  <data name="IO.IncompleteRegionOutput" xml:space="preserve">
+    <value>Incomplete region output.</value>
+  </data>
+  <data name="IO.InvalidAnalyticalContourLawPayload" xml:space="preserve">
+    <value>Invalid analytical contour law payload.</value>
+  </data>
+  <data name="IO.InvalidAssemblyArrayTable" xml:space="preserve">
+    <value>Invalid assembly array table.</value>
+  </data>
+  <data name="IO.InvalidAssetDescriptor" xml:space="preserve">
+    <value>Invalid asset descriptor.</value>
+  </data>
+  <data name="IO.InvalidAssetLength" xml:space="preserve">
+    <value>Invalid asset length.</value>
+  </data>
+  <data name="IO.InvalidCircularExtrusionOperation" xml:space="preserve">
+    <value>Invalid circular extrusion operation.</value>
+  </data>
+  <data name="IO.InvalidContactContinuity" xml:space="preserve">
+    <value>Invalid contact continuity.</value>
+  </data>
+  <data name="IO.InvalidContactDirection" xml:space="preserve">
+    <value>Invalid contact direction.</value>
+  </data>
+  <data name="IO.InvalidContourPayloadKind" xml:space="preserve">
+    <value>Invalid contour payload/kind.</value>
+  </data>
+  <data name="IO.InvalidCopiedFreeformTables" xml:space="preserve">
+    <value>Invalid copied freeform tables.</value>
+  </data>
+  <data name="IO.InvalidCurrentPointLayout" xml:space="preserve">
+    <value>Invalid current point layout.</value>
+  </data>
+  <data name="IO.InvalidDeferredPayloadLength" xml:space="preserve">
+    <value>Invalid deferred payload length.</value>
+  </data>
+  <data name="IO.InvalidDirectedPathSourcePayload" xml:space="preserve">
+    <value>Invalid directed path source payload.</value>
+  </data>
+  <data name="IO.InvalidDirectedSweepPathCount" xml:space="preserve">
+    <value>Invalid directed sweep path count.</value>
+  </data>
+  <data name="IO.InvalidExpressionContactRecord" xml:space="preserve">
+    <value>Invalid expression contact record.</value>
+  </data>
+  <data name="IO.InvalidExpressionContactTargets" xml:space="preserve">
+    <value>Invalid expression contact targets.</value>
+  </data>
+  <data name="IO.InvalidExpressionContactValues" xml:space="preserve">
+    <value>Invalid expression contact values.</value>
+  </data>
+  <data name="IO.InvalidExpressionGeometrySchemaNode" xml:space="preserve">
+    <value>Invalid expression geometry schema or node budget.</value>
+  </data>
+  <data name="IO.InvalidExpressionNodeCount" xml:space="preserve">
+    <value>Invalid expression node count.</value>
+  </data>
+  <data name="IO.InvalidExpressionRelationship" xml:space="preserve">
+    <value>Invalid expression relationship.</value>
+  </data>
+  <data name="IO.InvalidExtrusionReplayPayloadKind" xml:space="preserve">
+    <value>Invalid extrusion replay payload/kind.</value>
+  </data>
+  <data name="IO.InvalidFaceEditFamilyPayload" xml:space="preserve">
+    <value>Invalid face-edit family payload.</value>
+  </data>
+  <data name="IO.InvalidFaceEditPayloadKind" xml:space="preserve">
+    <value>Invalid face-edit payload/kind.</value>
+  </data>
+  <data name="IO.InvalidFaceMovePayload" xml:space="preserve">
+    <value>Invalid face move payload.</value>
+  </data>
+  <data name="IO.InvalidGuidedAuthoringPayloadKind" xml:space="preserve">
+    <value>Invalid guided authoring payload/kind.</value>
+  </data>
+  <data name="IO.InvalidGuidedModelingObservationsGenerated" xml:space="preserve">
+    <value>Invalid guided modeling observations or generated-result context.</value>
+  </data>
+  <data name="IO.InvalidHistoryChamferLocator" xml:space="preserve">
+    <value>Invalid history chamfer locator.</value>
+  </data>
+  <data name="IO.InvalidHistoryFilletLocator" xml:space="preserve">
+    <value>Invalid history fillet locator.</value>
+  </data>
+  <data name="IO.InvalidHoleCatalogPayload" xml:space="preserve">
+    <value>Invalid hole catalog payload.</value>
+  </data>
+  <data name="IO.InvalidHolePayloadKind" xml:space="preserve">
+    <value>Invalid hole payload/kind.</value>
+  </data>
+  <data name="IO.InvalidHoleReplayPayloadKind" xml:space="preserve">
+    <value>Invalid hole replay payload/kind.</value>
+  </data>
+  <data name="IO.InvalidLegacyExpressionContactSection" xml:space="preserve">
+    <value>Invalid legacy expression contact section.</value>
+  </data>
+  <data name="IO.InvalidLegacyExpressionSection" xml:space="preserve">
+    <value>Invalid legacy expression section.</value>
+  </data>
+  <data name="IO.InvalidLegacyLocalFeatureParameter" xml:space="preserve">
+    <value>Invalid legacy local feature parameter count.</value>
+  </data>
+  <data name="IO.InvalidLegacyRegionOwnerTable" xml:space="preserve">
+    <value>Invalid legacy region owner table.</value>
+  </data>
+  <data name="IO.InvalidLocalFeatureParameters" xml:space="preserve">
+    <value>Invalid local feature parameters.</value>
+  </data>
+  <data name="IO.InvalidLoftStationCorrespondenceCount" xml:space="preserve">
+    <value>Invalid loft station/correspondence count.</value>
+  </data>
+  <data name="IO.InvalidMaterialAppearanceIdentityLength" xml:space="preserve">
+    <value>Invalid material appearance identity or length.</value>
+  </data>
+  <data name="IO.InvalidMixedProfileExtrusion" xml:space="preserve">
+    <value>Invalid mixed profile extrusion.</value>
+  </data>
+  <data name="IO.InvalidOccurrenceGeometryRevisionSchema" xml:space="preserve">
+    <value>Invalid occurrence geometry revision/schema.</value>
+  </data>
+  <data name="IO.InvalidOversizedDatumBook" xml:space="preserve">
+    <value>Invalid or oversized datum book.</value>
+  </data>
+  <data name="IO.InvalidParameterBindingShape" xml:space="preserve">
+    <value>Invalid parameter binding shape.</value>
+  </data>
+  <data name="IO.InvalidParameterRecordShape" xml:space="preserve">
+    <value>Invalid parameter record shape.</value>
+  </data>
+  <data name="IO.InvalidParameterTableShape" xml:space="preserve">
+    <value>Invalid parameter table shape.</value>
+  </data>
+  <data name="IO.InvalidParameterTargetShape" xml:space="preserve">
+    <value>Invalid parameter target shape.</value>
+  </data>
+  <data name="IO.InvalidPathFeatureParameters" xml:space="preserve">
+    <value>Invalid path feature parameters.</value>
+  </data>
+  <data name="IO.InvalidPathFeaturePayload" xml:space="preserve">
+    <value>Invalid path feature payload.</value>
+  </data>
+  <data name="IO.InvalidPathFeatureSketchSelection" xml:space="preserve">
+    <value>Invalid path feature sketch selection.</value>
+  </data>
+  <data name="IO.InvalidRecipeParameterCount" xml:space="preserve">
+    <value>Invalid recipe parameter count.</value>
+  </data>
+  <data name="IO.InvalidRecipePlacement" xml:space="preserve">
+    <value>Invalid recipe placement.</value>
+  </data>
+  <data name="IO.InvalidRecoveryMetadata" xml:space="preserve">
+    <value>Invalid recovery metadata.</value>
+  </data>
+  <data name="IO.InvalidRecoveryMetadataIdentityVersion" xml:space="preserve">
+    <value>Invalid recovery metadata identity or version.</value>
+  </data>
+  <data name="IO.InvalidRegionOwnerTable" xml:space="preserve">
+    <value>Invalid region owner table.</value>
+  </data>
+  <data name="IO.InvalidRegionSketchRegistry" xml:space="preserve">
+    <value>Invalid region sketch registry.</value>
+  </data>
+  <data name="IO.InvalidRepetitionIdentityPayload" xml:space="preserve">
+    <value>Invalid repetition identity payload.</value>
+  </data>
+  <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
+    <value>Invalid repetition payload/kind.</value>
+  </data>
+  <data name="IO.InvalidScaleFeature" xml:space="preserve">
+    <value>Invalid scale feature.</value>
+  </data>
+  <data name="IO.InvalidSectionDescriptor" xml:space="preserve">
+    <value>Invalid section descriptor.</value>
+  </data>
+  <data name="IO.InvalidSemanticEdgeBoundaries" xml:space="preserve">
+    <value>Invalid semantic edge boundaries.</value>
+  </data>
+  <data name="IO.InvalidSheetMetalFlangeIdentity" xml:space="preserve">
+    <value>Invalid sheet metal flange identity.</value>
+  </data>
+  <data name="IO.InvalidShellDraftBodyKind" xml:space="preserve">
+    <value>Invalid shell/draft body or kind.</value>
+  </data>
+  <data name="IO.InvalidShellDraftPayloadKind" xml:space="preserve">
+    <value>Invalid shell/draft payload/kind.</value>
+  </data>
+  <data name="IO.InvalidSketchAuthorFields" xml:space="preserve">
+    <value>Invalid sketch author fields.</value>
+  </data>
+  <data name="IO.InvalidSketchTableFields" xml:space="preserve">
+    <value>Invalid sketch table fields.</value>
+  </data>
+  <data name="IO.InvalidSplineExtrusion" xml:space="preserve">
+    <value>Invalid spline extrusion.</value>
+  </data>
+  <data name="IO.InvalidSplitFeature" xml:space="preserve">
+    <value>Invalid split feature.</value>
+  </data>
+  <data name="IO.InvalidV7LocalFeatureParameter" xml:space="preserve">
+    <value>Invalid v7 local feature parameter count.</value>
+  </data>
+  <data name="IO.InvalidV8BoundFilletParameter" xml:space="preserve">
+    <value>Invalid v8 bound fillet parameter count.</value>
+  </data>
+  <data name="IO.IslandExactlyOneBoundary" xml:space="preserve">
+    <value>Island must have exactly one boundary.</value>
+  </data>
+  <data name="IO.IslandKnotsWithoutSplineControls" xml:space="preserve">
+    <value>Island knots without spline controls.</value>
+  </data>
+  <data name="IO.IslandsLegacyFeaturesSchema" xml:space="preserve">
+    <value>Islands in legacy features schema.</value>
+  </data>
+  <data name="IO.LegacyAssemblyArraySectionContains" xml:space="preserve">
+    <value>Legacy assembly array section contains undeclared mirror data.</value>
+  </data>
+  <data name="IO.LegacyPresentationCannotEmbedUndeclared" xml:space="preserve">
+    <value>Legacy presentation cannot embed undeclared material appearances.</value>
+  </data>
+  <data name="IO.LegacyRegionTableCannotCarry" xml:space="preserve">
+    <value>Legacy region table cannot carry new branch semantics or exceed existing source/output budgets.</value>
+  </data>
+  <data name="IO.LegacySectionsCannotManufactureStored" xml:space="preserve">
+    <value>Legacy sections cannot manufacture stored native reference evidence.</value>
+  </data>
+  <data name="IO.LocalFeatureLegacySchema" xml:space="preserve">
+    <value>Local feature in legacy schema.</value>
+  </data>
+  <data name="IO.MachiningPartitionRequiresToolsSetups" xml:space="preserve">
+    <value>Machining partition requires tools or setups.</value>
+  </data>
+  <data name="IO.MachiningSetupsRequireDeclaredCapability" xml:space="preserve">
+    <value>Machining setups require their declared capability and required section.</value>
+  </data>
+  <data name="IO.MalformedAdvancedExtrusionPayload" xml:space="preserve">
+    <value>Malformed advanced extrusion payload.</value>
+  </data>
+  <data name="IO.MalformedAssemblyArray" xml:space="preserve">
+    <value>Malformed assembly array.</value>
+  </data>
+  <data name="IO.MalformedAssemblyConstraintPathPoint" xml:space="preserve">
+    <value>Malformed assembly constraint path or point.</value>
+  </data>
+  <data name="IO.MalformedAssemblyDatum" xml:space="preserve">
+    <value>Malformed assembly datum.</value>
+  </data>
+  <data name="IO.MalformedBoundedParameterTable" xml:space="preserve">
+    <value>Malformed bounded parameter table.</value>
+  </data>
+  <data name="IO.MalformedBreakOutline" xml:space="preserve">
+    <value>Malformed break outline.</value>
+  </data>
+  <data name="IO.MalformedConfigurationPartition" xml:space="preserve">
+    <value>Malformed configuration partition.</value>
+  </data>
+  <data name="IO.MalformedControlFrameDatumSystem" xml:space="preserve">
+    <value>Malformed control frame datum system.</value>
+  </data>
+  <data name="IO.MalformedCubicKnotVector" xml:space="preserve">
+    <value>Malformed cubic knot vector.</value>
+  </data>
+  <data name="IO.MalformedCurrentHoleEvidence" xml:space="preserve">
+    <value>Malformed current hole evidence.</value>
+  </data>
+  <data name="IO.MalformedDocumentSections" xml:space="preserve">
+    <value>Malformed document sections.</value>
+  </data>
+  <data name="IO.MalformedDraftSteps" xml:space="preserve">
+    <value>Malformed draft steps.</value>
+  </data>
+  <data name="IO.MalformedDrawingAttachmentPathNested" xml:space="preserve">
+    <value>Malformed drawing attachment path or nested history origin.</value>
+  </data>
+  <data name="IO.MalformedDrawingBook" xml:space="preserve">
+    <value>Malformed drawing book.</value>
+  </data>
+  <data name="IO.MalformedDrawingManufacturingPartition" xml:space="preserve">
+    <value>Malformed drawing manufacturing partition.</value>
+  </data>
+  <data name="IO.MalformedDrawingPoint" xml:space="preserve">
+    <value>Malformed drawing point.</value>
+  </data>
+  <data name="IO.MalformedDrawingSheetArrays" xml:space="preserve">
+    <value>Malformed drawing sheet arrays.</value>
+  </data>
+  <data name="IO.MalformedDrawingSourcePath" xml:space="preserve">
+    <value>Malformed drawing source path.</value>
+  </data>
+  <data name="IO.MalformedDrawingStrokePoints" xml:space="preserve">
+    <value>Malformed drawing stroke points.</value>
+  </data>
+  <data name="IO.MalformedDrawingTemplateLibrary" xml:space="preserve">
+    <value>Malformed drawing template library.</value>
+  </data>
+  <data name="IO.MalformedDrawingVector" xml:space="preserve">
+    <value>Malformed drawing vector.</value>
+  </data>
+  <data name="IO.MalformedDrawingViewArrays" xml:space="preserve">
+    <value>Malformed drawing view arrays.</value>
+  </data>
+  <data name="IO.MalformedEngineeringReviewTable" xml:space="preserve">
+    <value>Malformed engineering review table.</value>
+  </data>
+  <data name="IO.MalformedExactCurveExpressionPayload" xml:space="preserve">
+    <value>Malformed exact curve expression payload.</value>
+  </data>
+  <data name="IO.MalformedExactExpressionEntitySection" xml:space="preserve">
+    <value>Malformed exact expression entity section.</value>
+  </data>
+  <data name="IO.MalformedExternalPartTable" xml:space="preserve">
+    <value>Malformed external part table.</value>
+  </data>
+  <data name="IO.MalformedExtrusionReplayHiddenRecipe" xml:space="preserve">
+    <value>Malformed extrusion replay or hidden recipe companion.</value>
+  </data>
+  <data name="IO.MalformedFeatureBranchPartition" xml:space="preserve">
+    <value>Malformed feature branch partition.</value>
+  </data>
+  <data name="IO.MalformedFinitePresentationBounds" xml:space="preserve">
+    <value>Malformed finite presentation bounds.</value>
+  </data>
+  <data name="IO.MalformedGeometryRecord" xml:space="preserve">
+    <value>Malformed geometry record.</value>
+  </data>
+  <data name="IO.MalformedGuidedProfileSelection" xml:space="preserve">
+    <value>Malformed guided profile selection.</value>
+  </data>
+  <data name="IO.MalformedHoleReplayHiddenRecipe" xml:space="preserve">
+    <value>Malformed hole replay or hidden recipe companion.</value>
+  </data>
+  <data name="IO.MalformedHoleTable" xml:space="preserve">
+    <value>Malformed hole table.</value>
+  </data>
+  <data name="IO.MalformedInstancePath" xml:space="preserve">
+    <value>Malformed instance path.</value>
+  </data>
+  <data name="IO.MalformedIsland" xml:space="preserve">
+    <value>Malformed island.</value>
+  </data>
+  <data name="IO.MalformedIslandPoint" xml:space="preserve">
+    <value>Malformed island point.</value>
+  </data>
+  <data name="IO.MalformedLoftOptions" xml:space="preserve">
+    <value>Malformed loft options.</value>
+  </data>
+  <data name="IO.MalformedMachiningPartition" xml:space="preserve">
+    <value>Malformed machining partition.</value>
+  </data>
+  <data name="IO.MalformedManufacturingAnnotationArrays" xml:space="preserve">
+    <value>Malformed manufacturing annotation arrays.</value>
+  </data>
+  <data name="IO.MalformedManufacturingSheetTemplate" xml:space="preserve">
+    <value>Malformed manufacturing sheet template.</value>
+  </data>
+  <data name="IO.MalformedMaterialEngineeringPartition" xml:space="preserve">
+    <value>Malformed material engineering partition.</value>
+  </data>
+  <data name="IO.MalformedMaterialHatchRules" xml:space="preserve">
+    <value>Malformed material hatch rules.</value>
+  </data>
+  <data name="IO.MalformedMechanismPartition" xml:space="preserve">
+    <value>Malformed mechanism partition.</value>
+  </data>
+  <data name="IO.MalformedMirrorDefinitionMap" xml:space="preserve">
+    <value>Malformed mirror definition map.</value>
+  </data>
+  <data name="IO.MalformedMixedBoundaryPoint" xml:space="preserve">
+    <value>Malformed mixed boundary point.</value>
+  </data>
+  <data name="IO.MalformedMixedHole" xml:space="preserve">
+    <value>Malformed mixed hole.</value>
+  </data>
+  <data name="IO.MalformedNestedSketchRegion" xml:space="preserve">
+    <value>Malformed nested sketch region.</value>
+  </data>
+  <data name="IO.MalformedOriginalCylindricalSizeProof" xml:space="preserve">
+    <value>Malformed original cylindrical size proof.</value>
+  </data>
+  <data name="IO.MalformedOriginalFinitePlanarSize" xml:space="preserve">
+    <value>Malformed original finite planar size proof.</value>
+  </data>
+  <data name="IO.MalformedOwnedRegionAuthorSection" xml:space="preserve">
+    <value>Malformed owned region author section.</value>
+  </data>
+  <data name="IO.MalformedPolygonHole" xml:space="preserve">
+    <value>Malformed polygon hole.</value>
+  </data>
+  <data name="IO.MalformedPolygonHoleLineReferences" xml:space="preserve">
+    <value>Malformed polygon hole line references.</value>
+  </data>
+  <data name="IO.MalformedPolygonHolePoint" xml:space="preserve">
+    <value>Malformed polygon hole point.</value>
+  </data>
+  <data name="IO.MalformedProfilePoint" xml:space="preserve">
+    <value>Malformed profile point.</value>
+  </data>
+  <data name="IO.MalformedRegionCornerPartition" xml:space="preserve">
+    <value>Malformed region corner partition.</value>
+  </data>
+  <data name="IO.MalformedReviewPoint" xml:space="preserve">
+    <value>Malformed review point.</value>
+  </data>
+  <data name="IO.MalformedReviewVisibility" xml:space="preserve">
+    <value>Malformed review visibility.</value>
+  </data>
+  <data name="IO.MalformedReviewVisibilityPath" xml:space="preserve">
+    <value>Malformed review visibility path.</value>
+  </data>
+  <data name="IO.MalformedRevolutionAxis" xml:space="preserve">
+    <value>Malformed revolution axis.</value>
+  </data>
+  <data name="IO.MalformedSectionOccurrencePath" xml:space="preserve">
+    <value>Malformed section occurrence path.</value>
+  </data>
+  <data name="IO.MalformedSectionSources" xml:space="preserve">
+    <value>Malformed section sources.</value>
+  </data>
+  <data name="IO.MalformedSketchConstraintArguments" xml:space="preserve">
+    <value>Malformed sketch constraint arguments.</value>
+  </data>
+  <data name="IO.MalformedSplineHole" xml:space="preserve">
+    <value>Malformed spline hole.</value>
+  </data>
+  <data name="IO.MalformedStaticStudyPartition" xml:space="preserve">
+    <value>Malformed static study partition.</value>
+  </data>
+  <data name="IO.MalformedSweepOptions" xml:space="preserve">
+    <value>Malformed sweep options.</value>
+  </data>
+  <data name="IO.MalformedSweepSupportSurface" xml:space="preserve">
+    <value>Malformed sweep support surface.</value>
+  </data>
+  <data name="IO.MalformedThreeDSketchConstraint" xml:space="preserve">
+    <value>Malformed 3D sketch constraint.</value>
+  </data>
+  <data name="IO.MalformedThreeDSketchConstraints" xml:space="preserve">
+    <value>Malformed 3D sketch constraints.</value>
+  </data>
+  <data name="IO.MalformedWallThicknessTable" xml:space="preserve">
+    <value>Malformed wall thickness table.</value>
+  </data>
+  <data name="IO.ManifestDocumentIdentityMismatch" xml:space="preserve">
+    <value>Manifest/document identity mismatch.</value>
+  </data>
+  <data name="IO.MaterialAppearancePartitionRequiresActual" xml:space="preserve">
+    <value>Material appearance partition requires actual appearances.</value>
+  </data>
+  <data name="IO.MaterialAppearancesRequireDeclaredCapability" xml:space="preserve">
+    <value>Material appearances require their declared capability and required section.</value>
+  </data>
+  <data name="IO.MaterialEngineeringPartitionRequiresProperties" xml:space="preserve">
+    <value>Material engineering partition requires properties.</value>
+  </data>
+  <data name="IO.MaterialEngineeringPropertiesRequireDeclared" xml:space="preserve">
+    <value>Material engineering properties require their declared capability and required section.</value>
+  </data>
+  <data name="IO.MechanismPartitionRequiresJointsRelations" xml:space="preserve">
+    <value>Mechanism partition requires joints or relations.</value>
+  </data>
+  <data name="IO.MechanismsRequireDeclaredCapabilityRequired" xml:space="preserve">
+    <value>Mechanisms require their declared capability and required section.</value>
+  </data>
+  <data name="IO.MigratedSectionExceedsLimit" xml:space="preserve">
+    <value>Migrated section exceeds its limit.</value>
+  </data>
+  <data name="IO.MigratedSectionsExceedTotalLimit" xml:space="preserve">
+    <value>Migrated sections exceed their total limit.</value>
+  </data>
+  <data name="IO.MissingAssetFormatDescriptor" xml:space="preserve">
+    <value>Missing asset format descriptor.</value>
+  </data>
+  <data name="IO.MissingCopiedGuidedModelingReport" xml:space="preserve">
+    <value>Missing copied guided modeling report data.</value>
+  </data>
+  <data name="IO.MissingCurrentRepetitionPresentationPolicy" xml:space="preserve">
+    <value>Missing current repetition presentation policy.</value>
+  </data>
+  <data name="IO.MissingCustomField" xml:space="preserve">
+    <value>Missing custom field.</value>
+  </data>
+  <data name="IO.MissingDatumCoordinate" xml:space="preserve">
+    <value>Missing datum coordinate.</value>
+  </data>
+  <data name="IO.MissingDocumentSection" xml:space="preserve">
+    <value>Missing document section.</value>
+  </data>
+  <data name="IO.MissingDrawingBalloon" xml:space="preserve">
+    <value>Missing drawing balloon.</value>
+  </data>
+  <data name="IO.MissingDrawingDatumSymbol" xml:space="preserve">
+    <value>Missing drawing datum symbol.</value>
+  </data>
+  <data name="IO.MissingDrawingSurfaceFinishSymbol" xml:space="preserve">
+    <value>Missing drawing surface finish symbol.</value>
+  </data>
+  <data name="IO.MissingDrawingTemplateEntry" xml:space="preserve">
+    <value>Missing drawing template entry.</value>
+  </data>
+  <data name="IO.MissingDrawingWeldSymbol" xml:space="preserve">
+    <value>Missing drawing weld symbol.</value>
+  </data>
+  <data name="IO.MissingDrivingTarget" xml:space="preserve">
+    <value>Missing driving target.</value>
+  </data>
+  <data name="IO.MissingEllipseGeometry" xml:space="preserve">
+    <value>Missing ellipse geometry.</value>
+  </data>
+  <data name="IO.MissingExactDatumAsset" xml:space="preserve">
+    <value>Missing exact datum asset.</value>
+  </data>
+  <data name="IO.MissingExactDatumXDEContext" xml:space="preserve">
+    <value>Missing exact datum XDE context.</value>
+  </data>
+  <data name="IO.MissingFreeformGeometry" xml:space="preserve">
+    <value>Missing freeform geometry.</value>
+  </data>
+  <data name="IO.MissingGuidedModelingReport" xml:space="preserve">
+    <value>Missing guided modeling report.</value>
+  </data>
+  <data name="IO.MissingGuidedModelingReportEntries" xml:space="preserve">
+    <value>Missing guided modeling report entries.</value>
+  </data>
+  <data name="IO.MissingHatchStyle" xml:space="preserve">
+    <value>Missing hatch style.</value>
+  </data>
+  <data name="IO.MissingHistorySourceTable" xml:space="preserve">
+    <value>Missing history source table.</value>
+  </data>
+  <data name="IO.MissingHoleRow" xml:space="preserve">
+    <value>Missing hole row.</value>
+  </data>
+  <data name="IO.MissingLegacyControlFrame" xml:space="preserve">
+    <value>Missing legacy control frame.</value>
+  </data>
+  <data name="IO.MissingLegacyDatum" xml:space="preserve">
+    <value>Missing legacy datum.</value>
+  </data>
+  <data name="IO.MissingLegacyFrameDatum" xml:space="preserve">
+    <value>Missing legacy frame datum.</value>
+  </data>
+  <data name="IO.MissingLegacyHoleTables" xml:space="preserve">
+    <value>Missing legacy hole tables.</value>
+  </data>
+  <data name="IO.MissingLegacyManufacturingAnnotations" xml:space="preserve">
+    <value>Missing legacy manufacturing annotations.</value>
+  </data>
+  <data name="IO.MissingManifest" xml:space="preserve">
+    <value>Missing manifest.</value>
+  </data>
+  <data name="IO.MissingManifestTables" xml:space="preserve">
+    <value>Missing manifest tables.</value>
+  </data>
+  <data name="IO.MissingManufacturingNote" xml:space="preserve">
+    <value>Missing manufacturing note.</value>
+  </data>
+  <data name="IO.MissingMaterialAppearance" xml:space="preserve">
+    <value>Missing material appearance.</value>
+  </data>
+  <data name="IO.MissingMaterialHatchRule" xml:space="preserve">
+    <value>Missing material hatch rule.</value>
+  </data>
+  <data name="IO.MissingMigration" xml:space="preserve">
+    <value>Missing {0} migration from {1}.</value>
+  </data>
+  <data name="IO.MissingMigrationPathFor" xml:space="preserve">
+    <value>Missing migration path for: {0}</value>
+  </data>
+  <data name="IO.MissingNativeProjectionAsset" xml:space="preserve">
+    <value>Missing native projection asset.</value>
+  </data>
+  <data name="IO.MissingNativeProjectionXDEContext" xml:space="preserve">
+    <value>Missing native projection XDE context.</value>
+  </data>
+  <data name="IO.MissingPresentationConflictIndices" xml:space="preserve">
+    <value>Missing presentation conflict indices.</value>
+  </data>
+  <data name="IO.MixedBoundaryLegacyFeaturesSchema" xml:space="preserve">
+    <value>Mixed boundary in legacy features schema.</value>
+  </data>
+  <data name="IO.MixedCurvatureContactCannotAppear" xml:space="preserve">
+    <value>Mixed or curvature contact cannot appear in the legacy finite-contact schema.</value>
+  </data>
+  <data name="IO.ModeledThreadIntentProfileLegacy" xml:space="preserve">
+    <value>Modeled thread intent or profile in a legacy symbolic-thread feature section.</value>
+  </data>
+  <data name="IO.ModeledThreadProofLegacySymbolic" xml:space="preserve">
+    <value>Modeled thread proof in a legacy symbolic-thread drawing section.</value>
+  </data>
+  <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
+    <value>Native reference table missing from manifest.</value>
+  </data>
+  <data name="IO.NativeReferenceTableMissingManifest2" xml:space="preserve">
+    <value>Native reference table is missing from the manifest.</value>
+  </data>
+  <data name="IO.NativeReferenceTablesRequireDeclared" xml:space="preserve">
+    <value>Native reference tables require their declared reader capability.</value>
+  </data>
+  <data name="IO.NativeReferencesCannotAppearUnder" xml:space="preserve">
+    <value>Native references cannot appear under legacy geometry schema.</value>
+  </data>
+  <data name="IO.NativeSketchProjectionGeometryDiffers" xml:space="preserve">
+    <value>Native sketch projection geometry differs from its geometry table record.</value>
+  </data>
+  <data name="IO.NewCoordinateFieldsLegacyDrawings" xml:space="preserve">
+    <value>New coordinate fields in legacy drawings v8.</value>
+  </data>
+  <data name="IO.NewCurrentHoleTablesLegacy" xml:space="preserve">
+    <value>New current hole tables in a legacy drawing section.</value>
+  </data>
+  <data name="IO.NewDrawingFieldsLegacySection" xml:space="preserve">
+    <value>New drawing fields in legacy section.</value>
+  </data>
+  <data name="IO.NewHatchSettingsLegacyDrawing" xml:space="preserve">
+    <value>New hatch settings in legacy drawing section.</value>
+  </data>
+  <data name="IO.NewManufacturingAnnotationsLegacyDrawing" xml:space="preserve">
+    <value>New manufacturing annotations in legacy drawing section.</value>
+  </data>
+  <data name="IO.NewManufacturingTemplateLegacyDrawing" xml:space="preserve">
+    <value>New manufacturing template in legacy drawing section.</value>
+  </data>
+  <data name="IO.NewPlanarSizeEnumValue" xml:space="preserve">
+    <value>New planar size enum value in legacy drawings.</value>
+  </data>
+  <data name="IO.NewSectionHatchFieldsLegacy" xml:space="preserve">
+    <value>New section hatch fields in legacy drawing section.</value>
+  </data>
+  <data name="IO.NewTemplateLibrarySheetContent" xml:space="preserve">
+    <value>New template library or sheet content in legacy drawing section.</value>
+  </data>
+  <data name="IO.NoValidRecoverySnapshot" xml:space="preserve">
+    <value>No valid recovery snapshot is available. {0}</value>
+  </data>
+  <data name="IO.NullCurveExpressionPayload" xml:space="preserve">
+    <value>Null curve expression payload.</value>
+  </data>
+  <data name="IO.NullExpressionEntity" xml:space="preserve">
+    <value>Null expression entity.</value>
+  </data>
+  <data name="IO.NullExpressionSection" xml:space="preserve">
+    <value>Null expression section.</value>
+  </data>
+  <data name="IO.NullExternalPartLink" xml:space="preserve">
+    <value>Null external part link.</value>
+  </data>
+  <data name="IO.NullJSONSection" xml:space="preserve">
+    <value>Null JSON section.</value>
+  </data>
+  <data name="IO.NullLegacyExpressionEntity" xml:space="preserve">
+    <value>Null legacy expression entity.</value>
+  </data>
+  <data name="IO.NullLegacyExpressionTable" xml:space="preserve">
+    <value>Null legacy expression table.</value>
+  </data>
+  <data name="IO.NullLegacyRegionSection" xml:space="preserve">
+    <value>Null legacy region section.</value>
+  </data>
+  <data name="IO.NullManifest" xml:space="preserve">
+    <value>Null manifest.</value>
+  </data>
+  <data name="IO.NullMessagePackSection" xml:space="preserve">
+    <value>Null MessagePack section.</value>
+  </data>
+  <data name="IO.NullMixedCurve" xml:space="preserve">
+    <value>Null mixed curve.</value>
+  </data>
+  <data name="IO.NullRecoveryMetadata" xml:space="preserve">
+    <value>Null recovery metadata.</value>
+  </data>
+  <data name="IO.NullRegionAuthorSection" xml:space="preserve">
+    <value>Null region author section.</value>
+  </data>
+  <data name="IO.NullRegionSection" xml:space="preserve">
+    <value>Null region section.</value>
+  </data>
+  <data name="IO.NullRegionSource" xml:space="preserve">
+    <value>Null region source.</value>
+  </data>
+  <data name="IO.NullSection" xml:space="preserve">
+    <value>Null section.</value>
+  </data>
+  <data name="IO.OccurrenceDeclarationMissingForeignMixed" xml:space="preserve">
+    <value>Occurrence declaration is missing, foreign or mixed with an independent legacy capture.</value>
+  </data>
+  <data name="IO.OccurrencePartitionContainActualGeometry" xml:space="preserve">
+    <value>An occurrence partition must contain actual geometry declarations.</value>
+  </data>
+  <data name="IO.OccurrencePartitionNotBelongPrimary" xml:space="preserve">
+    <value>Occurrence partition does not belong to this primary geometry.</value>
+  </data>
+  <data name="IO.OccurrenceTableMissingAssetCatalog" xml:space="preserve">
+    <value>Occurrence table missing from asset catalog.</value>
+  </data>
+  <data name="IO.OpeningSavingContinuedManufacturingAttachments" xml:space="preserve">
+    <value>Opening or saving continued manufacturing attachments requires original native history verification.</value>
+  </data>
+  <data name="IO.OpeningSavingContourFeaturesRequires" xml:space="preserve">
+    <value>Opening or saving contour features requires an exact contour resolver.</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentCylindricalManufacturing" xml:space="preserve">
+    <value>Opening or saving current cylindrical manufacturing annotations requires an original size resolver.</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentManufacturingHole" xml:space="preserve">
+    <value>Opening or saving current manufacturing hole tables requires an exact hole resolver.</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentPlanarManufacturing" xml:space="preserve">
+    <value>Opening or saving current planar manufacturing annotations requires an original two-face size resolver.</value>
+  </data>
+  <data name="IO.OpeningSavingExactDatumSources" xml:space="preserve">
+    <value>Opening or saving exact datum sources requires an analytic geometry resolver.</value>
+  </data>
+  <data name="IO.OpeningSavingFaceEditFeatures" xml:space="preserve">
+    <value>Opening or saving face-edit features requires an exact face resolver.</value>
+  </data>
+  <data name="IO.OpeningSavingFiniteSurfaceExtrusions" xml:space="preserve">
+    <value>Opening or saving finite surface extrusions requires exact native author replay verification.</value>
+  </data>
+  <data name="IO.OpeningSavingModeledThreadResults" xml:space="preserve">
+    <value>Opening or saving modeled thread results requires native author replay verification.</value>
+  </data>
+  <data name="IO.OpeningSavingNativeSketchProjections" xml:space="preserve">
+    <value>Opening or saving native sketch projections requires an exact edge projector.</value>
+  </data>
+  <data name="IO.OpeningSavingRegionAuthorGroups" xml:space="preserve">
+    <value>Opening or saving region author groups requires exact native replay verification.</value>
+  </data>
+  <data name="IO.OpeningSavingRepetitionPresentationRequires" xml:space="preserve">
+    <value>Opening or saving repetition presentation requires complete native replay verification.</value>
+  </data>
+  <data name="IO.ParameterBindingTableExceedsLimits" xml:space="preserve">
+    <value>Parameter binding table exceeds limits.</value>
+  </data>
+  <data name="IO.ParameterTableExceedsLimits" xml:space="preserve">
+    <value>Parameter table exceeds limits.</value>
+  </data>
+  <data name="IO.ParametricEndpointTangencyLegacySketch" xml:space="preserve">
+    <value>Parametric endpoint tangency in legacy sketch schema.</value>
+  </data>
+  <data name="IO.PartCannotOwnAssemblySlots" xml:space="preserve">
+    <value>Part cannot own assembly slots.</value>
+  </data>
+  <data name="IO.PeriodicIntervalOutsideBasisDomain" xml:space="preserve">
+    <value>Periodic interval outside its basis domain in legacy curve schema.</value>
+  </data>
+  <data name="IO.PlanarSizeFieldsLegacyDrawings" xml:space="preserve">
+    <value>Planar size fields in legacy drawings, including explicit nil, are not allowed.</value>
+  </data>
+  <data name="IO.PointOriginLegacySketchSchema" xml:space="preserve">
+    <value>Point origin in legacy sketch schema.</value>
+  </data>
+  <data name="IO.PointOriginsCannotAppearUnder" xml:space="preserve">
+    <value>Point origins cannot appear under a legacy document schema.</value>
+  </data>
+  <data name="IO.PolygonHolesLegacyFeaturesSchema" xml:space="preserve">
+    <value>Polygon holes in legacy features schema.</value>
+  </data>
+  <data name="IO.RecordedRegionConnectionAuthorsCannot" xml:space="preserve">
+    <value>Recorded region connection authors cannot appear under a legacy document schema.</value>
+  </data>
+  <data name="IO.RecoveryMetadataExceedsLimit" xml:space="preserve">
+    <value>Recovery metadata exceeds its limit.</value>
+  </data>
+  <data name="IO.RecoveryMetadataNotMatchSnapshot" xml:space="preserve">
+    <value>Recovery metadata does not match the snapshot.</value>
+  </data>
+  <data name="IO.RecoveryPathOutsideRoot" xml:space="preserve">
+    <value>Recovery path is outside its root.</value>
+  </data>
+  <data name="IO.RecoveryPathsCannotTraverseSymbolic" xml:space="preserve">
+    <value>Recovery paths cannot traverse symbolic links or junctions.</value>
+  </data>
+  <data name="IO.RecoveryPayloadMissing" xml:space="preserve">
+    <value>Recovery payload is missing.</value>
+  </data>
+  <data name="IO.RecoveryRunNoLongerExists" xml:space="preserve">
+    <value>Recovery run no longer exists.</value>
+  </data>
+  <data name="IO.RecoverySessionAlreadyClosedRecovered" xml:space="preserve">
+    <value>Recovery session was already closed or recovered.</value>
+  </data>
+  <data name="IO.RecoverySessionUse" xml:space="preserve">
+    <value>This recovery session is in use.</value>
+  </data>
+  <data name="IO.RecoverySessionUseAnotherCadoryx" xml:space="preserve">
+    <value>This recovery session is in use by another Cadoryx process.</value>
+  </data>
+  <data name="IO.RegionArrayBudgetExceeded" xml:space="preserve">
+    <value>Region array budget exceeded.</value>
+  </data>
+  <data name="IO.RegionAuthorGroupsCannotAppear" xml:space="preserve">
+    <value>Region author groups cannot appear under a legacy document schema.</value>
+  </data>
+  <data name="IO.RegionCornerConnectionsRequireDeclared" xml:space="preserve">
+    <value>Region corner connections require their declared capability and required section.</value>
+  </data>
+  <data name="IO.RegionCornerNamesMissingRepeated" xml:space="preserve">
+    <value>A region corner names a missing or repeated source slot.</value>
+  </data>
+  <data name="IO.RegionSectionByteBudgetExceeded" xml:space="preserve">
+    <value>Region section byte budget exceeded.</value>
+  </data>
+  <data name="IO.RegionSourceOutputLoopCounts" xml:space="preserve">
+    <value>Region source/output loop counts differ.</value>
+  </data>
+  <data name="IO.RegionSourceOutputTablesExceed" xml:space="preserve">
+    <value>Region source or output tables exceed their existing bounds.</value>
+  </data>
+  <data name="IO.RegionTableNamesMissingSketch" xml:space="preserve">
+    <value>Region table names a missing sketch owner.</value>
+  </data>
+  <data name="IO.RegionTotalConnectionBudgetExceeded" xml:space="preserve">
+    <value>Region total connection budget exceeded.</value>
+  </data>
+  <data name="IO.RegionTotalOutputBudgetExceeded" xml:space="preserve">
+    <value>Region total output budget exceeded.</value>
+  </data>
+  <data name="IO.RegionTotalSourceBudgetExceeded" xml:space="preserve">
+    <value>Region total source budget exceeded.</value>
+  </data>
+  <data name="IO.RepetitionRecipeLegacyFeaturesSchema" xml:space="preserve">
+    <value>Repetition recipe in legacy features schema.</value>
+  </data>
+  <data name="IO.RequiredCapabilitiesUnsupported" xml:space="preserve">
+    <value>Required capabilities are unsupported.</value>
+  </data>
+  <data name="IO.RequiredSectionUnsupported" xml:space="preserve">
+    <value>Required section {0} is unsupported.</value>
+  </data>
+  <data name="IO.RetainedAssetsRequireExtensionSection" xml:space="preserve">
+    <value>Retained assets require an extension section.</value>
+  </data>
+  <data name="IO.RetainedFormatConflictsGeometryProvenance" xml:space="preserve">
+    <value>Retained format conflicts with geometry provenance.</value>
+  </data>
+  <data name="IO.RevolutionAxisPayloadCannotOccur" xml:space="preserve">
+    <value>A revolution axis payload cannot occur in features v27 or earlier.</value>
+  </data>
+  <data name="IO.RevolutionCannotContainAnotherModeling" xml:space="preserve">
+    <value>Revolution cannot contain another modeling operation's payload.</value>
+  </data>
+  <data name="IO.SheetMetalBendRadiiMissing" xml:space="preserve">
+    <value>Sheet metal bend radii are missing.</value>
+  </data>
+  <data name="IO.ShellDraftPayloadLegacyFeature" xml:space="preserve">
+    <value>Shell/draft payload in legacy feature schema.</value>
+  </data>
+  <data name="IO.SketchPointFieldCountNot" xml:space="preserve">
+    <value>Sketch point field count does not match its declared schema.</value>
+  </data>
+  <data name="IO.SketchPointsExceedTableBudget" xml:space="preserve">
+    <value>Sketch points exceed their table budget.</value>
+  </data>
+  <data name="IO.SketchProjectionLegacySchema" xml:space="preserve">
+    <value>Sketch projection in legacy schema.</value>
+  </data>
+  <data name="IO.SketchRegistryExceedsTableBudget" xml:space="preserve">
+    <value>Sketch registry exceeds its table budget.</value>
+  </data>
+  <data name="IO.SolidOffsetLegacyFeatureSchema" xml:space="preserve">
+    <value>Solid offset in legacy feature schema.</value>
+  </data>
+  <data name="IO.SourceXDEAssetMissingManifest" xml:space="preserve">
+    <value>Source XDE asset is missing from the manifest.</value>
+  </data>
+  <data name="IO.SplineFeatureLegacySchema" xml:space="preserve">
+    <value>Spline feature in legacy schema.</value>
+  </data>
+  <data name="IO.SplineHoleKnotTableDiffers" xml:space="preserve">
+    <value>Spline hole knot table differs from its authored controls.</value>
+  </data>
+  <data name="IO.SplineHoleLegacyFeaturesSchema" xml:space="preserve">
+    <value>Spline hole in legacy features schema.</value>
+  </data>
+  <data name="IO.SplineKnotsWithoutControls" xml:space="preserve">
+    <value>Spline knots without controls.</value>
+  </data>
+  <data name="IO.SplineLegacySketchesSchema" xml:space="preserve">
+    <value>Spline in legacy sketches schema.</value>
+  </data>
+  <data name="IO.StaticStudiesRequireDeclaredCapability" xml:space="preserve">
+    <value>Static studies require their declared capability and required section.</value>
+  </data>
+  <data name="IO.StaticStudyPartitionRequiresStudies" xml:space="preserve">
+    <value>Static study partition requires studies.</value>
+  </data>
+  <data name="IO.StoredHoleDimensionsOriginalTopology" xml:space="preserve">
+    <value>Stored hole dimensions or original topology proof differ from the current solid.</value>
+  </data>
+  <data name="IO.StoredManufacturingAttachmentNoLonger" xml:space="preserve">
+    <value>Stored manufacturing attachment no longer has one proven original native history chain.</value>
+  </data>
+  <data name="IO.StoredManufacturingSizeDimensionsOriginal" xml:space="preserve">
+    <value>Stored manufacturing size dimensions or original rings differ from the current solid.</value>
+  </data>
+  <data name="IO.StoredPlanarWidthEitherFinite" xml:space="preserve">
+    <value>Stored planar width or either finite original domain differs from the current solid.</value>
+  </data>
+  <data name="IO.SymbolicLinksNotSupported" xml:space="preserve">
+    <value>Symbolic links are not supported.</value>
+  </data>
+  <data name="IO.TextureFormatProvenanceDiffersAsset" xml:space="preserve">
+    <value>Texture format/provenance differs from the asset catalog.</value>
+  </data>
+  <data name="IO.ThreadHoleProofLegacyDrawing" xml:space="preserve">
+    <value>Thread hole proof in a legacy drawing section.</value>
+  </data>
+  <data name="IO.ThreadIntentLegacyFeatureSection" xml:space="preserve">
+    <value>Thread intent in a legacy feature section.</value>
+  </data>
+  <data name="IO.ThreePointArcLegacySketches" xml:space="preserve">
+    <value>Three-point arc in legacy sketches schema.</value>
+  </data>
+  <data name="IO.TooManyCircularHoles" xml:space="preserve">
+    <value>Too many circular holes.</value>
+  </data>
+  <data name="IO.TooManyMixedHoles" xml:space="preserve">
+    <value>Too many mixed holes.</value>
+  </data>
+  <data name="IO.TooManyNestedIslands" xml:space="preserve">
+    <value>Too many nested islands.</value>
+  </data>
+  <data name="IO.TooManyPolygonHoles" xml:space="preserve">
+    <value>Too many polygon holes.</value>
+  </data>
+  <data name="IO.TooManySplineControls" xml:space="preserve">
+    <value>Too many spline controls.</value>
+  </data>
+  <data name="IO.TooManySplineHoles" xml:space="preserve">
+    <value>Too many spline holes.</value>
+  </data>
+  <data name="IO.TooManySurfaceFinishSymbols" xml:space="preserve">
+    <value>Too many surface finish symbols.</value>
+  </data>
+  <data name="IO.TooManyWeldSymbols" xml:space="preserve">
+    <value>Too many weld symbols.</value>
+  </data>
+  <data name="IO.TooManyZIPEntries" xml:space="preserve">
+    <value>Too many ZIP entries.</value>
+  </data>
+  <data name="IO.TrailingDrawingHistoryPayload" xml:space="preserve">
+    <value>Trailing drawing history payload.</value>
+  </data>
+  <data name="IO.TrailingExpressionEntitySectionData" xml:space="preserve">
+    <value>Trailing expression entity section data.</value>
+  </data>
+  <data name="IO.TrailingExpressionGeometryData" xml:space="preserve">
+    <value>Trailing expression geometry data.</value>
+  </data>
+  <data name="IO.TrailingMessagePackSectionData" xml:space="preserve">
+    <value>Trailing MessagePack section data.</value>
+  </data>
+  <data name="IO.TrailingParameterBytes" xml:space="preserve">
+    <value>Trailing parameter bytes.</value>
+  </data>
+  <data name="IO.TrailingPlanarSizeDrawingPayload" xml:space="preserve">
+    <value>Trailing planar size drawing payload.</value>
+  </data>
+  <data name="IO.TrailingRegionSectionData" xml:space="preserve">
+    <value>Trailing region section data.</value>
+  </data>
+  <data name="IO.TrailingSketchData" xml:space="preserve">
+    <value>Trailing sketch data.</value>
+  </data>
+  <data name="IO.TrailingSketchPointOriginData" xml:space="preserve">
+    <value>Trailing sketch point-origin data.</value>
+  </data>
+  <data name="IO.TruncatedEntry" xml:space="preserve">
+    <value>Truncated entry.</value>
+  </data>
+  <data name="IO.TypedDatumFieldsLegacyDrawings" xml:space="preserve">
+    <value>Typed datum fields in legacy drawings, including explicit nil, are not allowed.</value>
+  </data>
+  <data name="IO.UnexpectedAuthorSplineHoleKnots" xml:space="preserve">
+    <value>Unexpected author spline hole knots on this recipe kind.</value>
+  </data>
+  <data name="IO.UnexpectedAuthorSplineKnotsRecipe" xml:space="preserve">
+    <value>Unexpected author spline knots on this recipe kind.</value>
+  </data>
+  <data name="IO.UnexpectedCircularHoles" xml:space="preserve">
+    <value>Unexpected circular holes.</value>
+  </data>
+  <data name="IO.UnexpectedContourLawCompanion" xml:space="preserve">
+    <value>Unexpected contour law companion.</value>
+  </data>
+  <data name="IO.UnexpectedContourRecipeCompanionPayload" xml:space="preserve">
+    <value>Unexpected contour recipe or companion payload.</value>
+  </data>
+  <data name="IO.UnexpectedExpressionEntitySectionFields" xml:space="preserve">
+    <value>Unexpected expression entity section fields.</value>
+  </data>
+  <data name="IO.UnexpectedFaceEditCompanion" xml:space="preserve">
+    <value>Unexpected face-edit companion.</value>
+  </data>
+  <data name="IO.UnexpectedFaceMovePayload" xml:space="preserve">
+    <value>Unexpected face move payload.</value>
+  </data>
+  <data name="IO.UnexpectedFieldsExactExpressionSchema1" xml:space="preserve">
+    <value>Unexpected fields in exact expression schema1.</value>
+  </data>
+  <data name="IO.UnexpectedFilletWeldPayloadCompanion" xml:space="preserve">
+    <value>Unexpected fillet weld payload or companion.</value>
+  </data>
+  <data name="IO.UnexpectedGuidedAuthoringCompanionPayload" xml:space="preserve">
+    <value>Unexpected guided authoring companion payload.</value>
+  </data>
+  <data name="IO.UnexpectedIslands" xml:space="preserve">
+    <value>Unexpected islands.</value>
+  </data>
+  <data name="IO.UnexpectedMixedBoundaryCurves" xml:space="preserve">
+    <value>Unexpected mixed boundary curves.</value>
+  </data>
+  <data name="IO.UnexpectedMixedHoles" xml:space="preserve">
+    <value>Unexpected mixed holes.</value>
+  </data>
+  <data name="IO.UnexpectedPipePayloadCompanion" xml:space="preserve">
+    <value>Unexpected pipe payload or companion.</value>
+  </data>
+  <data name="IO.UnexpectedPolygonHoles" xml:space="preserve">
+    <value>Unexpected polygon holes.</value>
+  </data>
+  <data name="IO.UnexpectedRecipeProfile" xml:space="preserve">
+    <value>Unexpected recipe profile.</value>
+  </data>
+  <data name="IO.UnexpectedRecipeSource" xml:space="preserve">
+    <value>Unexpected recipe source.</value>
+  </data>
+  <data name="IO.UnexpectedRegionRecordFieldCount" xml:space="preserve">
+    <value>Unexpected region record field count.</value>
+  </data>
+  <data name="IO.UnexpectedRevisionLegacySketchData" xml:space="preserve">
+    <value>Unexpected revision in legacy sketch data.</value>
+  </data>
+  <data name="IO.UnexpectedRevolutionAxisPayload" xml:space="preserve">
+    <value>Unexpected revolution axis payload.</value>
+  </data>
+  <data name="IO.UnexpectedSectionWrapperParameters" xml:space="preserve">
+    <value>Unexpected section wrapper parameters.</value>
+  </data>
+  <data name="IO.UnexpectedSheetMetalPayloadCompanion" xml:space="preserve">
+    <value>Unexpected sheet metal payload or companion.</value>
+  </data>
+  <data name="IO.UnexpectedShellDraftCompanionPayload" xml:space="preserve">
+    <value>Unexpected shell/draft companion payload.</value>
+  </data>
+  <data name="IO.UnexpectedSketchAssociationLegacyFeatures" xml:space="preserve">
+    <value>Unexpected sketch association in legacy features.</value>
+  </data>
+  <data name="IO.UnexpectedSketchPathSelectionRecipe" xml:space="preserve">
+    <value>Unexpected sketch path selection on this recipe kind.</value>
+  </data>
+  <data name="IO.UnexpectedSolidOffsetPayloadCompanion" xml:space="preserve">
+    <value>Unexpected solid offset payload or companion.</value>
+  </data>
+  <data name="IO.UnexpectedSplineControls" xml:space="preserve">
+    <value>Unexpected spline controls.</value>
+  </data>
+  <data name="IO.UnexpectedSplineHoles" xml:space="preserve">
+    <value>Unexpected spline holes.</value>
+  </data>
+  <data name="IO.UnexpectedStructuralMemberPayloadCompanion" xml:space="preserve">
+    <value>Unexpected structural member payload or companion.</value>
+  </data>
+  <data name="IO.UnexpectedSurfaceOperationPayloadCompanion" xml:space="preserve">
+    <value>Unexpected surface operation payload or companion.</value>
+  </data>
+  <data name="IO.UnexpectedThreeDSketchPayloadCompanion" xml:space="preserve">
+    <value>Unexpected 3D sketch payload or companion.</value>
+  </data>
+  <data name="IO.UnknownContourLaw" xml:space="preserve">
+    <value>Unknown contour law.</value>
+  </data>
+  <data name="IO.UnknownDefinition" xml:space="preserve">
+    <value>Unknown definition.</value>
+  </data>
+  <data name="IO.UnknownMetricThreadPilotCatalog" xml:space="preserve">
+    <value>Unknown metric thread pilot catalog.</value>
+  </data>
+  <data name="IO.UnknownRegionConnectionSectionEncoding" xml:space="preserve">
+    <value>Unknown region connection section encoding or version.</value>
+  </data>
+  <data name="IO.UnknownRegionJSONSchema" xml:space="preserve">
+    <value>Unknown region JSON schema.</value>
+  </data>
+  <data name="IO.UnknownRegionSectionVersion" xml:space="preserve">
+    <value>Unknown region section version.</value>
+  </data>
+  <data name="IO.UnknownSketchConstraint" xml:space="preserve">
+    <value>Unknown sketch constraint: {0}</value>
+  </data>
+  <data name="IO.UnknownSketchPointOrigin" xml:space="preserve">
+    <value>Unknown sketch point origin.</value>
+  </data>
+  <data name="IO.UnreferencedAssetWithoutExtensionSection" xml:space="preserve">
+    <value>Unreferenced asset without an extension section.</value>
+  </data>
+  <data name="IO.UnreferencedGeometryTableRecords" xml:space="preserve">
+    <value>Unreferenced geometry table records.</value>
+  </data>
+  <data name="IO.UnreferencedOccurrenceDeclarations" xml:space="preserve">
+    <value>Unreferenced occurrence declarations.</value>
+  </data>
+  <data name="IO.UnresolvedGeometryRevision" xml:space="preserve">
+    <value>Unresolved geometry revision.</value>
+  </data>
+  <data name="IO.UnsafeDuplicateArchivePath" xml:space="preserve">
+    <value>Unsafe or duplicate archive path.</value>
+  </data>
+  <data name="IO.UnsupportedAssetCatalogVersion" xml:space="preserve">
+    <value>Unsupported asset catalog version.</value>
+  </data>
+  <data name="IO.UnsupportedCircularContactBranch" xml:space="preserve">
+    <value>Unsupported circular contact branch.</value>
+  </data>
+  <data name="IO.UnsupportedConfigurationPartition" xml:space="preserve">
+    <value>Unsupported configuration partition.</value>
+  </data>
+  <data name="IO.UnsupportedCurveSymmetryPairing" xml:space="preserve">
+    <value>Unsupported curve symmetry pairing.</value>
+  </data>
+  <data name="IO.UnsupportedDocumentContainer" xml:space="preserve">
+    <value>Unsupported document container.</value>
+  </data>
+  <data name="IO.UnsupportedDrawingManufacturingPartition" xml:space="preserve">
+    <value>Unsupported drawing manufacturing partition.</value>
+  </data>
+  <data name="IO.UnsupportedEllipseAxis" xml:space="preserve">
+    <value>Unsupported ellipse axis.</value>
+  </data>
+  <data name="IO.UnsupportedEndpointCurvatureBranch" xml:space="preserve">
+    <value>Unsupported endpoint curvature branch.</value>
+  </data>
+  <data name="IO.UnsupportedEndpointTangentBranch" xml:space="preserve">
+    <value>Unsupported endpoint tangent branch.</value>
+  </data>
+  <data name="IO.UnsupportedExactExpressionGeometrySchema" xml:space="preserve">
+    <value>Unsupported exact expression geometry schema.</value>
+  </data>
+  <data name="IO.UnsupportedExpressionEntitySchema" xml:space="preserve">
+    <value>Unsupported expression entity schema.</value>
+  </data>
+  <data name="IO.UnsupportedExternalPartTableVersion" xml:space="preserve">
+    <value>Unsupported external part table version {0}.</value>
+  </data>
+  <data name="IO.UnsupportedFeatureBranchPartition" xml:space="preserve">
+    <value>Unsupported feature branch partition.</value>
+  </data>
+  <data name="IO.UnsupportedFeatureRecipe" xml:space="preserve">
+    <value>Unsupported feature recipe: {0}</value>
+  </data>
+  <data name="IO.UnsupportedFiniteContactBranch" xml:space="preserve">
+    <value>Unsupported finite contact branch.</value>
+  </data>
+  <data name="IO.UnsupportedGuidedModelingReportSection" xml:space="preserve">
+    <value>Unsupported guided modeling report section version or encoding.</value>
+  </data>
+  <data name="IO.UnsupportedIncompleteExpressionEntitySection" xml:space="preserve">
+    <value>Unsupported or incomplete expression entity section.</value>
+  </data>
+  <data name="IO.UnsupportedIncompleteExpressionGeometrySchema" xml:space="preserve">
+    <value>Unsupported or incomplete expression geometry schema.</value>
+  </data>
+  <data name="IO.UnsupportedLegacyRegionSection" xml:space="preserve">
+    <value>Unsupported legacy region section.</value>
+  </data>
+  <data name="IO.UnsupportedMachiningPartition" xml:space="preserve">
+    <value>Unsupported machining partition.</value>
+  </data>
+  <data name="IO.UnsupportedMaterialAppearancePartition" xml:space="preserve">
+    <value>Unsupported material appearance partition.</value>
+  </data>
+  <data name="IO.UnsupportedMaterialEngineeringPartition" xml:space="preserve">
+    <value>Unsupported material engineering partition.</value>
+  </data>
+  <data name="IO.UnsupportedMechanismPartition" xml:space="preserve">
+    <value>Unsupported mechanism partition.</value>
+  </data>
+  <data name="IO.UnsupportedOccurrenceReferencePartition" xml:space="preserve">
+    <value>Unsupported occurrence reference partition.</value>
+  </data>
+  <data name="IO.UnsupportedRecipeGeometryAttachmentCannot" xml:space="preserve">
+    <value>Unsupported recipe geometry attachment; cannot discard a stored occurrence source.</value>
+  </data>
+  <data name="IO.UnsupportedRegionCornerPartition" xml:space="preserve">
+    <value>Unsupported region corner partition.</value>
+  </data>
+  <data name="IO.UnsupportedRegionSection" xml:space="preserve">
+    <value>Unsupported region section.</value>
+  </data>
+  <data name="IO.UnsupportedSectionVersion" xml:space="preserve">
+    <value>Unsupported {0} section version {1}.</value>
+  </data>
+  <data name="IO.UnsupportedStaticStudyPartition" xml:space="preserve">
+    <value>Unsupported static study partition.</value>
+  </data>
+  <data name="IO.WholeRegionDistanceParameterTargets" xml:space="preserve">
+    <value>Whole-region distance parameter targets cannot appear under a legacy document schema.</value>
+  </data>
+  <data name="IO.WholeRegionParameterTargetsCannot" xml:space="preserve">
+    <value>Whole-region parameter targets cannot masquerade as schema2 parameters.</value>
+  </data>
 </root>

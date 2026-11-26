@@ -22,7 +22,7 @@ internal static partial class MessagePackSections
             recipe.MixedCurves is not null||recipe.MixedHoles is not null||recipe.Islands is not null||recipe.SplineControls is not null||recipe.SplineHoles is not null||
             template.ExtrusionPattern is not null||template.HolePattern is not null||template.Repetition is not null||template.Hole is not null||
             template.Guided is not null||template.FaceFeature is not null||template.RevolveAxis is not null)
-            throw new InvalidDataException("Malformed extrusion replay or hidden recipe companion.");
+            throw new CadMessage("IO.MalformedExtrusionReplayHiddenRecipe","Malformed extrusion replay or hidden recipe companion.").Corrupt();
         var layout=ReadRepetition(new("repetition",[],recipe.Placement,[recipe.Sources[0]],[],0,Repetition:p.Layout));
         var extrusion=(ExtrudeRecipe)R(template with{Sources=recipe.Sources.Skip(1).ToArray()});
         var result=new ExtrusionPatternRecipe(new(p.Seed),extrusion,layout);result.Validate();return result;
@@ -30,7 +30,7 @@ internal static partial class MessagePackSections
     internal static ReadOnlyMemory<byte> UpgradeExtrusionPatterns(ReadOnlyMemory<byte> bytes)
     {
         if(Read<PackFeaturesV3>(bytes).Features.Any(f=>f.Recipe.ExtrusionPattern is not null||f.Recipe.Kind=="extrusion-pattern"))
-            throw new InvalidDataException("Extrusion replay payload cannot occur in features v29 or earlier.");
+            throw new CadMessage("IO.ExtrusionReplayPayloadCannotOccur","Extrusion replay payload cannot occur in features v29 or earlier.").Corrupt();
         return bytes;
     }
 }

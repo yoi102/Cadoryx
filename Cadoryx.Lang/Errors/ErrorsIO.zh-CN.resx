@@ -12,4 +12,1621 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="IO.AdvancedExtrusionLegacySchema" xml:space="preserve">
+    <value>旧版架构中存在高级拉伸。</value>
+  </data>
+  <data name="IO.AnalyticDatumsCannotDeclaredLegacy" xml:space="preserve">
+    <value>旧版文档节不能声明解析基准。</value>
+  </data>
+  <data name="IO.AnalyticalRevolveRecipeLegacyFeatures" xml:space="preserve">
+    <value>旧版特征架构中存在解析旋转配方。</value>
+  </data>
+  <data name="IO.AngularSketchConstraintLegacySketches" xml:space="preserve">
+    <value>旧版草图架构中出现角度草图约束。</value>
+  </data>
+  <data name="IO.AppearanceRefersMissingAlreadyDeclared" xml:space="preserve">
+    <value>外观引用的材质不存在或已声明。</value>
+  </data>
+  <data name="IO.ArcRadiusRelationLegacySketch" xml:space="preserve">
+    <value>旧版草图架构中出现圆弧半径关系。</value>
+  </data>
+  <data name="IO.ArcSegmentExtrusionCannotContain" xml:space="preserve">
+    <value>圆弧段拉伸不能包含孔或其他操作。</value>
+  </data>
+  <data name="IO.ArcSegmentLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧版特征架构中存在圆弧段。</value>
+  </data>
+  <data name="IO.ArchiveContainsUnlistedPayloads" xml:space="preserve">
+    <value>归档包含未列出的数据。</value>
+  </data>
+  <data name="IO.ArchiveExceedsSizeLimit" xml:space="preserve">
+    <value>归档超出大小上限。</value>
+  </data>
+  <data name="IO.AssemblyCannotOwnPartData" xml:space="preserve">
+    <value>装配不能拥有零件数据。</value>
+  </data>
+  <data name="IO.AssetIdentityMismatch" xml:space="preserve">
+    <value>资源标识不匹配。</value>
+  </data>
+  <data name="IO.AssetIntegrityCheckFailed" xml:space="preserve">
+    <value>资源完整性检查失败：{0}</value>
+  </data>
+  <data name="IO.AssociativeExpressionEndpointsCannotAppear" xml:space="preserve">
+    <value>关联表达式端点不能出现在旧版文档架构中。</value>
+  </data>
+  <data name="IO.AttachRegionAuthorsExactlyOnce" xml:space="preserve">
+    <value>区域用户定义数据必须恰好附加一次。</value>
+  </data>
+  <data name="IO.AttachmentHistoryFieldsLegacyDrawings" xml:space="preserve">
+    <value>旧版图纸中不允许出现附着历史字段（包括显式空值）。</value>
+  </data>
+  <data name="IO.AutomaticContactAuthorsCannotAppear" xml:space="preserve">
+    <value>自动接触设计不能出现在旧版文档架构中。</value>
+  </data>
+  <data name="IO.AutomaticContactAuthorsCannotAppearLegacy" xml:space="preserve">
+    <value>旧版固定接触架构中不能出现自动接触的用户定义数据。</value>
+  </data>
+  <data name="IO.AutomaticContactNeedsExplicitNonfixed" xml:space="preserve">
+    <value>自动接触需要明确的非固定模式。</value>
+  </data>
+  <data name="IO.BasicSketchRelationLegacySchema" xml:space="preserve">
+    <value>旧版架构中出现基本草图关系。</value>
+  </data>
+  <data name="IO.BezierFeatureLegacySchema" xml:space="preserve">
+    <value>旧版架构中存在 Bézier 特征。</value>
+  </data>
+  <data name="IO.BezierLegacySketchesSchema" xml:space="preserve">
+    <value>旧版草图架构中出现 Bézier 曲线。</value>
+  </data>
+  <data name="IO.BezierSegmentExtrusionCannotContain" xml:space="preserve">
+    <value>Bézier 段拉伸不能包含孔或其他操作。</value>
+  </data>
+  <data name="IO.BoundLocalFeatureMissingBinding" xml:space="preserve">
+    <value>已绑定的局部特征缺少其绑定。</value>
+  </data>
+  <data name="IO.CapabilityDeclaredButNothingFile" xml:space="preserve">
+    <value>已声明能力 {0}，但文件中没有任何内容使用它。</value>
+  </data>
+  <data name="IO.CircularHolesLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧版特征架构中存在圆孔。</value>
+  </data>
+  <data name="IO.CircularSketchProfileLegacyFeatures" xml:space="preserve">
+    <value>旧版特征架构中存在圆形草图轮廓。</value>
+  </data>
+  <data name="IO.CompleteOccurrenceTablesRequireCapability" xml:space="preserve">
+    <value>完整实例表需要其能力声明、必需节以及受支持的几何/文档上下文。</value>
+  </data>
+  <data name="IO.ConfigurationPartitionRequiresConfigurations" xml:space="preserve">
+    <value>配置分区需要配置。</value>
+  </data>
+  <data name="IO.ConfigurationsRequireDeclaredCapabilityRequired" xml:space="preserve">
+    <value>配置需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.ConflictingFormatProvenanceSameAsset" xml:space="preserve">
+    <value>同一资源的格式或来源信息冲突。</value>
+  </data>
+  <data name="IO.ConflictingGeometryOccurrenceRevision" xml:space="preserve">
+    <value>几何实例修订冲突。</value>
+  </data>
+  <data name="IO.ConflictingManufacturingHistoryAssetRole" xml:space="preserve">
+    <value>制造历史资源角色冲突。</value>
+  </data>
+  <data name="IO.ConflictingMaterialTextureAssetRole" xml:space="preserve">
+    <value>材质纹理资源角色冲突。</value>
+  </data>
+  <data name="IO.ConflictingMetadataOneOccurrenceGeometry" xml:space="preserve">
+    <value>同一实例几何修订的元数据冲突。</value>
+  </data>
+  <data name="IO.ConflictingNativeAssetRoles" xml:space="preserve">
+    <value>内核资源角色冲突。</value>
+  </data>
+  <data name="IO.ConflictingNativeOccurrenceAssetRole" xml:space="preserve">
+    <value>内核实例资源角色冲突。</value>
+  </data>
+  <data name="IO.ConflictingOccurrenceTableRole" xml:space="preserve">
+    <value>实例表角色冲突。</value>
+  </data>
+  <data name="IO.ConflictingRecordsOneGeometryRevision" xml:space="preserve">
+    <value>同一几何修订存在冲突的记录。</value>
+  </data>
+  <data name="IO.ConflictingReferenceTableRole" xml:space="preserve">
+    <value>引用表角色冲突。</value>
+  </data>
+  <data name="IO.ConflictingTextureFormatAssetRole" xml:space="preserve">
+    <value>纹理格式或资源角色冲突。</value>
+  </data>
+  <data name="IO.ContourAuthoringLegacyFeatureSchema" xml:space="preserve">
+    <value>旧版特征架构中存在轮廓设计数据。</value>
+  </data>
+  <data name="IO.CopiedFreeformCurveLegacySketch" xml:space="preserve">
+    <value>旧版草图架构中存在复制的自由形状曲线。</value>
+  </data>
+  <data name="IO.CurrentPresentationEvidenceLegacyFeature" xml:space="preserve">
+    <value>旧版特征架构中出现当前显示依据。</value>
+  </data>
+  <data name="IO.CurrentPresentationPolicyLegacyFeature" xml:space="preserve">
+    <value>旧版特征架构中出现当前显示策略。</value>
+  </data>
+  <data name="IO.CurveHoledRevolutionRequiresFeatures" xml:space="preserve">
+    <value>曲线旋转或带孔旋转需要特征 v31 或更高版本。</value>
+  </data>
+  <data name="IO.CustomWorkPlaneLegacyDocument" xml:space="preserve">
+    <value>旧版文档架构中出现自定义工作平面。</value>
+  </data>
+  <data name="IO.CustomWorkPlanePayloadNot" xml:space="preserve">
+    <value>自定义工作平面数据与其类型不匹配。</value>
+  </data>
+  <data name="IO.DeferredPayloadMissing" xml:space="preserve">
+    <value>缺少延迟数据。</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataNotMatch" xml:space="preserve">
+    <value>图纸制造数据与其声明不匹配。</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRefersMissing" xml:space="preserve">
+    <value>图纸制造数据引用了不存在的图纸。</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRefersMissingRepeated" xml:space="preserve">
+    <value>图纸制造数据引用了不存在或重复的对象。</value>
+  </data>
+  <data name="IO.DrawingManufacturingDataRequiresDeclared" xml:space="preserve">
+    <value>图纸制造数据需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.DrawingManufacturingPartitionRequiresContent" xml:space="preserve">
+    <value>图纸制造分区需要内容。</value>
+  </data>
+  <data name="IO.DrawingSurfaceFinishSymbolsRequire" xml:space="preserve">
+    <value>图纸表面粗糙度符号需要显式能力声明。</value>
+  </data>
+  <data name="IO.DrawingWeldSymbolsRequireExplicit" xml:space="preserve">
+    <value>图纸焊接符号需要显式能力声明。</value>
+  </data>
+  <data name="IO.DuplicateDrawingSheetID" xml:space="preserve">
+    <value>图纸 ID 重复。</value>
+  </data>
+  <data name="IO.DuplicateDrawingTemplateID" xml:space="preserve">
+    <value>图纸模板 ID 重复。</value>
+  </data>
+  <data name="IO.DuplicateExpressionContactPosition" xml:space="preserve">
+    <value>表达式接触位置重复。</value>
+  </data>
+  <data name="IO.DuplicateExpressionSketchTable" xml:space="preserve">
+    <value>表达式草图表重复。</value>
+  </data>
+  <data name="IO.DuplicateGeometryRevision" xml:space="preserve">
+    <value>几何修订重复。</value>
+  </data>
+  <data name="IO.DuplicateHistoryQueryIdentity" xml:space="preserve">
+    <value>历史查询标识重复。</value>
+  </data>
+  <data name="IO.DuplicateManifestIdentity" xml:space="preserve">
+    <value>清单标识重复。</value>
+  </data>
+  <data name="IO.DuplicateMissingHistoryFeature" xml:space="preserve">
+    <value>历史特征重复或缺失。</value>
+  </data>
+  <data name="IO.DuplicateSketchRegistryIdentity" xml:space="preserve">
+    <value>草图注册表标识重复。</value>
+  </data>
+  <data name="IO.DuplicateTopologyReferenceIdentity" xml:space="preserve">
+    <value>拓扑引用标识重复。</value>
+  </data>
+  <data name="IO.DuplicateUnknownFeatureBinding" xml:space="preserve">
+    <value>特征绑定重复或未知。</value>
+  </data>
+  <data name="IO.EmptyConfigurationPartition" xml:space="preserve">
+    <value>配置分区为空。</value>
+  </data>
+  <data name="IO.EmptyDuplicateMalformedGuidedModeling" xml:space="preserve">
+    <value>引导建模报告条目为空、重复或格式错误。</value>
+  </data>
+  <data name="IO.EmptyDuplicateMalformedOccurrenceReference" xml:space="preserve">
+    <value>实例引用分区为空、重复或格式错误。</value>
+  </data>
+  <data name="IO.EmptyDuplicateTrailingMalformedMaterial" xml:space="preserve">
+    <value>材质外观为空、重复、末尾有多余数据或格式错误。</value>
+  </data>
+  <data name="IO.EmptyLoftOptions" xml:space="preserve">
+    <value>放样选项为空。</value>
+  </data>
+  <data name="IO.EmptyMachiningPartition" xml:space="preserve">
+    <value>加工分区为空。</value>
+  </data>
+  <data name="IO.EmptyMechanismPartition" xml:space="preserve">
+    <value>机构分区为空。</value>
+  </data>
+  <data name="IO.EmptySweepOptions" xml:space="preserve">
+    <value>扫掠选项为空。</value>
+  </data>
+  <data name="IO.EndpointCurvatureContinuityLegacySketch" xml:space="preserve">
+    <value>旧版草图架构中出现端点曲率连续。</value>
+  </data>
+  <data name="IO.EndpointRelationsCannotAppearLegacy" xml:space="preserve">
+    <value>旧版表达式接触表中不能出现端点关系。</value>
+  </data>
+  <data name="IO.EndpointTangencyLegacySketchSchema" xml:space="preserve">
+    <value>旧版草图架构中出现端点相切。</value>
+  </data>
+  <data name="IO.EngineeringPropertiesReferMissingMaterial" xml:space="preserve">
+    <value>工程属性引用了不存在的材质。</value>
+  </data>
+  <data name="IO.EntryExceedsLimit" xml:space="preserve">
+    <value>条目超出上限。</value>
+  </data>
+  <data name="IO.EntryExceedsReadLimit" xml:space="preserve">
+    <value>条目超出读取上限。</value>
+  </data>
+  <data name="IO.EntryLengthMismatch" xml:space="preserve">
+    <value>条目长度不匹配。</value>
+  </data>
+  <data name="IO.EntrySha256Mismatch" xml:space="preserve">
+    <value>条目 SHA-256 不匹配：{0}</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyFeature" xml:space="preserve">
+    <value>旧版特征边界中存在精确的用户定义曲线。</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyFeatureRecipe" xml:space="preserve">
+    <value>旧版特征配方中存在精确的用户定义曲线。</value>
+  </data>
+  <data name="IO.ExactAuthorCurveLegacyIsland" xml:space="preserve">
+    <value>旧版岛中存在精确的用户定义曲线。</value>
+  </data>
+  <data name="IO.ExactAuthorCurvesLegacySketch" xml:space="preserve">
+    <value>旧版草图架构中存在精确的用户定义曲线。</value>
+  </data>
+  <data name="IO.ExactAuthorEndpointsLegacySketch" xml:space="preserve">
+    <value>旧版草图架构中存在精确的用户定义端点。</value>
+  </data>
+  <data name="IO.ExactConicEdgeProjectionLegacy" xml:space="preserve">
+    <value>旧版草图架构中存在精确圆锥曲线或边投影。</value>
+  </data>
+  <data name="IO.ExactContourDatumEdgeProjection" xml:space="preserve">
+    <value>精确轮廓、基准、边投影或制造缓存与其存储的内核资源不一致。</value>
+  </data>
+  <data name="IO.ExactCurveTargetsCannotMasquerade" xml:space="preserve">
+    <value>精确曲线目标不能伪装成旧版参数架构。</value>
+  </data>
+  <data name="IO.ExactDatumGeometryDiffersGeometry" xml:space="preserve">
+    <value>精确基准几何与其几何表记录不一致。</value>
+  </data>
+  <data name="IO.ExactExpressionAuthorsCannotAppear" xml:space="preserve">
+    <value>精确表达式设计不能出现在旧版文档架构中。</value>
+  </data>
+  <data name="IO.ExactExpressionContactsCannotAppear" xml:space="preserve">
+    <value>精确表达式接触不能出现在旧版文档架构中。</value>
+  </data>
+  <data name="IO.ExactExpressionPayloadExceedsBounded" xml:space="preserve">
+    <value>精确表达式数据超出其字节上限。</value>
+  </data>
+  <data name="IO.ExpandedAssetExceedsDeclaredLength" xml:space="preserve">
+    <value>解压后的资源超出声明的长度。</value>
+  </data>
+  <data name="IO.ExpandedEntryExceedsDeclaredLength" xml:space="preserve">
+    <value>解压后的条目超出声明的长度。</value>
+  </data>
+  <data name="IO.ExpandedMixedProfileLegacyFeatures" xml:space="preserve">
+    <value>旧版特征架构中存在扩展的混合轮廓。</value>
+  </data>
+  <data name="IO.ExpectedOneSource" xml:space="preserve">
+    <value>应只有一个来源。</value>
+  </data>
+  <data name="IO.ExpressionContactBudgetExceeded" xml:space="preserve">
+    <value>超出表达式接触上限。</value>
+  </data>
+  <data name="IO.ExpressionContactPositionExceedsCombined" xml:space="preserve">
+    <value>表达式接触位置超出合并约束表的范围。</value>
+  </data>
+  <data name="IO.ExpressionContactsRequireTargetSame" xml:space="preserve">
+    <value>表达式接触需要同一所属表达式表中的目标。</value>
+  </data>
+  <data name="IO.ExpressionControlTableExceedsAuthor" xml:space="preserve">
+    <value>表达式控制表超出用户定义上限。</value>
+  </data>
+  <data name="IO.ExpressionEntitySectionExceedsByte" xml:space="preserve">
+    <value>表达式实体节超出其字节上限。</value>
+  </data>
+  <data name="IO.ExpressionEntityTableAttachedExactly" xml:space="preserve">
+    <value>表达式实体表必须恰好附加一次。</value>
+  </data>
+  <data name="IO.ExpressionEntityTableBudgetExceeded" xml:space="preserve">
+    <value>超出表达式实体表上限。</value>
+  </data>
+  <data name="IO.ExpressionLeafCannotContainAnother" xml:space="preserve">
+    <value>表达式叶节点不能包含其他表达式边界。</value>
+  </data>
+  <data name="IO.ExpressionNodesNeedOneLeaf" xml:space="preserve">
+    <value>表达式节点需要一个叶节点和明确的前置基；循环和未使用的分支无效。</value>
+  </data>
+  <data name="IO.ExpressionProfilesCannotAppearLegacy" xml:space="preserve">
+    <value>旧版特征架构中不能出现表达式轮廓。</value>
+  </data>
+  <data name="IO.ExpressionScalarTableExceedsAuthor" xml:space="preserve">
+    <value>表达式标量表超出用户定义上限。</value>
+  </data>
+  <data name="IO.ExpressionSectionRequiresNonemptyBounded" xml:space="preserve">
+    <value>表达式节需要非空且有上限的草图表。</value>
+  </data>
+  <data name="IO.ExpressionSketchTableBudgetExceeded" xml:space="preserve">
+    <value>超出表达式草图表上限。</value>
+  </data>
+  <data name="IO.ExpressionTableNamesMissingSketch" xml:space="preserve">
+    <value>表达式表指定的草图所有者不存在。</value>
+  </data>
+  <data name="IO.ExtendedDatumDataLegacySchema" xml:space="preserve">
+    <value>旧版架构中存在扩展基准数据。</value>
+  </data>
+  <data name="IO.ExtendedModelingFeaturesRequireExplicit" xml:space="preserve">
+    <value>扩展建模特征需要显式能力声明。</value>
+  </data>
+  <data name="IO.ExtensionCollidesCoreSection" xml:space="preserve">
+    <value>扩展与核心节冲突。</value>
+  </data>
+  <data name="IO.ExtrusionReplayPayloadCannotOccur" xml:space="preserve">
+    <value>特征 v29 及更早版本中不能出现拉伸重放数据。</value>
+  </data>
+  <data name="IO.FaceEditingLegacyFeatureSchema" xml:space="preserve">
+    <value>旧版特征架构中存在面编辑。</value>
+  </data>
+  <data name="IO.FeatureBranchPartitionRequiresBranches" xml:space="preserve">
+    <value>特征分支分区需要分支。</value>
+  </data>
+  <data name="IO.FeatureBranchesRequireDeclaredCapability" xml:space="preserve">
+    <value>特征分支需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.FeatureSuppressionLegacySchema" xml:space="preserve">
+    <value>旧版架构中存在特征抑制。</value>
+  </data>
+  <data name="IO.FileUsesWithoutDeclaring" xml:space="preserve">
+    <value>文件使用了 {0}，但未声明。</value>
+  </data>
+  <data name="IO.FiniteCircularContactLegacySketch" xml:space="preserve">
+    <value>旧版草图架构中出现有限圆形接触。</value>
+  </data>
+  <data name="IO.FiniteParametricContactLegacySketch" xml:space="preserve">
+    <value>旧版草图架构中出现有限参数接触。</value>
+  </data>
+  <data name="IO.FiniteSurfaceExtrusionCannotOccur" xml:space="preserve">
+    <value>旧版特征架构中不能出现有限曲面拉伸。</value>
+  </data>
+  <data name="IO.FiniteSurfaceNewBodyAuthor" xml:space="preserve">
+    <value>有限曲面新建实体设计需要显式能力声明。</value>
+  </data>
+  <data name="IO.FixedContactParametersCannotContain" xml:space="preserve">
+    <value>固定接触参数不能包含隐藏的滑动用户定义数据。</value>
+  </data>
+  <data name="IO.FromUntilReferencesCannotOccurLegacy" xml:space="preserve">
+    <value>旧版特征架构中不能出现 FromUntil 引用。</value>
+  </data>
+  <data name="IO.GeometryAssetMissingManifest" xml:space="preserve">
+    <value>清单中缺少几何资源。</value>
+  </data>
+  <data name="IO.GuidedAuthoringLegacySchema" xml:space="preserve">
+    <value>旧版架构中存在引导设计数据。</value>
+  </data>
+  <data name="IO.GuidedModelingReportRefersMissing" xml:space="preserve">
+    <value>引导建模报告引用了不存在的特征。</value>
+  </data>
+  <data name="IO.GuidedModelingReportsRequireDeclared" xml:space="preserve">
+    <value>引导建模报告需要其声明的能力、必需节以及受支持的设计文档上下文。</value>
+  </data>
+  <data name="IO.GuidedRecipeKindBodyDisagree" xml:space="preserve">
+    <value>引导配方的类型与主体不一致。</value>
+  </data>
+  <data name="IO.GuidedSectionPayloadPlainProfile" xml:space="preserve">
+    <value>引导截面数据必须是普通轮廓。</value>
+  </data>
+  <data name="IO.HistoryV1CannotContainMultiple" xml:space="preserve">
+    <value>历史 v1 不能包含多个源参数。</value>
+  </data>
+  <data name="IO.HistoryV2CannotContainComposed" xml:space="preserve">
+    <value>历史 v2 不能包含组合历史或其终止状态。</value>
+  </data>
+  <data name="IO.HistoryV3CannotContainMulticopy" xml:space="preserve">
+    <value>历史 v3 不能包含多副本来源信息。</value>
+  </data>
+  <data name="IO.HoleRecipeLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧版特征架构中存在孔配方。</value>
+  </data>
+  <data name="IO.HoleReplayPayloadCannotOccur" xml:space="preserve">
+    <value>特征 v28 及更早版本中不能出现孔重放数据。</value>
+  </data>
+  <data name="IO.IncompleteRegionOutput" xml:space="preserve">
+    <value>区域输出不完整。</value>
+  </data>
+  <data name="IO.InvalidAnalyticalContourLawPayload" xml:space="preserve">
+    <value>解析轮廓规律数据无效。</value>
+  </data>
+  <data name="IO.InvalidAssemblyArrayTable" xml:space="preserve">
+    <value>装配阵列表无效。</value>
+  </data>
+  <data name="IO.InvalidAssetDescriptor" xml:space="preserve">
+    <value>资源描述符无效。</value>
+  </data>
+  <data name="IO.InvalidAssetLength" xml:space="preserve">
+    <value>资源长度无效。</value>
+  </data>
+  <data name="IO.InvalidCircularExtrusionOperation" xml:space="preserve">
+    <value>圆形拉伸操作无效。</value>
+  </data>
+  <data name="IO.InvalidContactContinuity" xml:space="preserve">
+    <value>接触连续性无效。</value>
+  </data>
+  <data name="IO.InvalidContactDirection" xml:space="preserve">
+    <value>接触方向无效。</value>
+  </data>
+  <data name="IO.InvalidContourPayloadKind" xml:space="preserve">
+    <value>轮廓数据/类型无效。</value>
+  </data>
+  <data name="IO.InvalidCopiedFreeformTables" xml:space="preserve">
+    <value>复制的自由形状表无效。</value>
+  </data>
+  <data name="IO.InvalidCurrentPointLayout" xml:space="preserve">
+    <value>当前点布局无效。</value>
+  </data>
+  <data name="IO.InvalidDeferredPayloadLength" xml:space="preserve">
+    <value>延迟数据长度无效。</value>
+  </data>
+  <data name="IO.InvalidDirectedPathSourcePayload" xml:space="preserve">
+    <value>有向路径源数据无效。</value>
+  </data>
+  <data name="IO.InvalidDirectedSweepPathCount" xml:space="preserve">
+    <value>有向扫掠路径数量无效。</value>
+  </data>
+  <data name="IO.InvalidExpressionContactRecord" xml:space="preserve">
+    <value>表达式接触记录无效。</value>
+  </data>
+  <data name="IO.InvalidExpressionContactTargets" xml:space="preserve">
+    <value>表达式接触目标无效。</value>
+  </data>
+  <data name="IO.InvalidExpressionContactValues" xml:space="preserve">
+    <value>表达式接触值无效。</value>
+  </data>
+  <data name="IO.InvalidExpressionGeometrySchemaNode" xml:space="preserve">
+    <value>表达式几何架构或节点上限无效。</value>
+  </data>
+  <data name="IO.InvalidExpressionNodeCount" xml:space="preserve">
+    <value>表达式节点数量无效。</value>
+  </data>
+  <data name="IO.InvalidExpressionRelationship" xml:space="preserve">
+    <value>表达式关系无效。</value>
+  </data>
+  <data name="IO.InvalidExtrusionReplayPayloadKind" xml:space="preserve">
+    <value>拉伸重放数据/类型无效。</value>
+  </data>
+  <data name="IO.InvalidFaceEditFamilyPayload" xml:space="preserve">
+    <value>面编辑类别数据无效。</value>
+  </data>
+  <data name="IO.InvalidFaceEditPayloadKind" xml:space="preserve">
+    <value>面编辑数据/类型无效。</value>
+  </data>
+  <data name="IO.InvalidFaceMovePayload" xml:space="preserve">
+    <value>面移动数据无效。</value>
+  </data>
+  <data name="IO.InvalidGuidedAuthoringPayloadKind" xml:space="preserve">
+    <value>引导设计数据/类型无效。</value>
+  </data>
+  <data name="IO.InvalidGuidedModelingObservationsGenerated" xml:space="preserve">
+    <value>引导建模观测结果或生成结果上下文无效。</value>
+  </data>
+  <data name="IO.InvalidHistoryChamferLocator" xml:space="preserve">
+    <value>历史倒角定位器无效。</value>
+  </data>
+  <data name="IO.InvalidHistoryFilletLocator" xml:space="preserve">
+    <value>历史圆角定位器无效。</value>
+  </data>
+  <data name="IO.InvalidHoleCatalogPayload" xml:space="preserve">
+    <value>孔目录数据无效。</value>
+  </data>
+  <data name="IO.InvalidHolePayloadKind" xml:space="preserve">
+    <value>孔数据/类型无效。</value>
+  </data>
+  <data name="IO.InvalidHoleReplayPayloadKind" xml:space="preserve">
+    <value>孔重放数据/类型无效。</value>
+  </data>
+  <data name="IO.InvalidLegacyExpressionContactSection" xml:space="preserve">
+    <value>旧版表达式接触节无效。</value>
+  </data>
+  <data name="IO.InvalidLegacyExpressionSection" xml:space="preserve">
+    <value>旧版表达式节无效。</value>
+  </data>
+  <data name="IO.InvalidLegacyLocalFeatureParameter" xml:space="preserve">
+    <value>旧版局部特征参数数量无效。</value>
+  </data>
+  <data name="IO.InvalidLegacyRegionOwnerTable" xml:space="preserve">
+    <value>旧版区域所有者表无效。</value>
+  </data>
+  <data name="IO.InvalidLocalFeatureParameters" xml:space="preserve">
+    <value>局部特征参数无效。</value>
+  </data>
+  <data name="IO.InvalidLoftStationCorrespondenceCount" xml:space="preserve">
+    <value>放样截面/对应关系数量无效。</value>
+  </data>
+  <data name="IO.InvalidMaterialAppearanceIdentityLength" xml:space="preserve">
+    <value>材质外观标识或长度无效。</value>
+  </data>
+  <data name="IO.InvalidMixedProfileExtrusion" xml:space="preserve">
+    <value>混合轮廓拉伸无效。</value>
+  </data>
+  <data name="IO.InvalidOccurrenceGeometryRevisionSchema" xml:space="preserve">
+    <value>实例几何修订/架构无效。</value>
+  </data>
+  <data name="IO.InvalidOversizedDatumBook" xml:space="preserve">
+    <value>基准集无效或过大。</value>
+  </data>
+  <data name="IO.InvalidParameterBindingShape" xml:space="preserve">
+    <value>参数绑定结构无效。</value>
+  </data>
+  <data name="IO.InvalidParameterRecordShape" xml:space="preserve">
+    <value>参数记录结构无效。</value>
+  </data>
+  <data name="IO.InvalidParameterTableShape" xml:space="preserve">
+    <value>参数表结构无效。</value>
+  </data>
+  <data name="IO.InvalidParameterTargetShape" xml:space="preserve">
+    <value>参数目标结构无效。</value>
+  </data>
+  <data name="IO.InvalidPathFeatureParameters" xml:space="preserve">
+    <value>路径特征参数无效。</value>
+  </data>
+  <data name="IO.InvalidPathFeaturePayload" xml:space="preserve">
+    <value>路径特征数据无效。</value>
+  </data>
+  <data name="IO.InvalidPathFeatureSketchSelection" xml:space="preserve">
+    <value>路径特征草图选择无效。</value>
+  </data>
+  <data name="IO.InvalidRecipeParameterCount" xml:space="preserve">
+    <value>配方参数数量无效。</value>
+  </data>
+  <data name="IO.InvalidRecipePlacement" xml:space="preserve">
+    <value>配方放置位置无效。</value>
+  </data>
+  <data name="IO.InvalidRecoveryMetadata" xml:space="preserve">
+    <value>恢复元数据无效。</value>
+  </data>
+  <data name="IO.InvalidRecoveryMetadataIdentityVersion" xml:space="preserve">
+    <value>恢复元数据标识或版本无效。</value>
+  </data>
+  <data name="IO.InvalidRegionOwnerTable" xml:space="preserve">
+    <value>区域所有者表无效。</value>
+  </data>
+  <data name="IO.InvalidRegionSketchRegistry" xml:space="preserve">
+    <value>区域草图注册表无效。</value>
+  </data>
+  <data name="IO.InvalidRepetitionIdentityPayload" xml:space="preserve">
+    <value>镜像/阵列标识数据无效。</value>
+  </data>
+  <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
+    <value>镜像/阵列数据/类型无效。</value>
+  </data>
+  <data name="IO.InvalidScaleFeature" xml:space="preserve">
+    <value>缩放特征无效。</value>
+  </data>
+  <data name="IO.InvalidSectionDescriptor" xml:space="preserve">
+    <value>节描述符无效。</value>
+  </data>
+  <data name="IO.InvalidSemanticEdgeBoundaries" xml:space="preserve">
+    <value>语义边的边界无效。</value>
+  </data>
+  <data name="IO.InvalidSheetMetalFlangeIdentity" xml:space="preserve">
+    <value>钣金法兰标识无效。</value>
+  </data>
+  <data name="IO.InvalidShellDraftBodyKind" xml:space="preserve">
+    <value>抽壳/拔模实体或类型无效。</value>
+  </data>
+  <data name="IO.InvalidShellDraftPayloadKind" xml:space="preserve">
+    <value>抽壳/拔模数据/类型无效。</value>
+  </data>
+  <data name="IO.InvalidSketchAuthorFields" xml:space="preserve">
+    <value>草图的用户定义字段无效。</value>
+  </data>
+  <data name="IO.InvalidSketchTableFields" xml:space="preserve">
+    <value>草图表字段无效。</value>
+  </data>
+  <data name="IO.InvalidSplineExtrusion" xml:space="preserve">
+    <value>样条拉伸无效。</value>
+  </data>
+  <data name="IO.InvalidSplitFeature" xml:space="preserve">
+    <value>分割特征无效。</value>
+  </data>
+  <data name="IO.InvalidV7LocalFeatureParameter" xml:space="preserve">
+    <value>v7 局部特征参数数量无效。</value>
+  </data>
+  <data name="IO.InvalidV8BoundFilletParameter" xml:space="preserve">
+    <value>v8 绑定圆角参数数量无效。</value>
+  </data>
+  <data name="IO.IslandExactlyOneBoundary" xml:space="preserve">
+    <value>岛必须恰好有一个边界。</value>
+  </data>
+  <data name="IO.IslandKnotsWithoutSplineControls" xml:space="preserve">
+    <value>岛结点缺少样条控制点。</value>
+  </data>
+  <data name="IO.IslandsLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧版特征架构中存在岛。</value>
+  </data>
+  <data name="IO.LegacyAssemblyArraySectionContains" xml:space="preserve">
+    <value>旧版装配阵列节包含未声明的镜像数据。</value>
+  </data>
+  <data name="IO.LegacyPresentationCannotEmbedUndeclared" xml:space="preserve">
+    <value>旧版显示数据不能嵌入未声明的材质外观。</value>
+  </data>
+  <data name="IO.LegacyRegionTableCannotCarry" xml:space="preserve">
+    <value>旧版区域表不能包含新的分支语义，也不能超出现有的源/输出上限。</value>
+  </data>
+  <data name="IO.LegacySectionsCannotManufactureStored" xml:space="preserve">
+    <value>旧版节不能生成已存储的内核引用依据。</value>
+  </data>
+  <data name="IO.LocalFeatureLegacySchema" xml:space="preserve">
+    <value>旧版架构中存在局部特征。</value>
+  </data>
+  <data name="IO.MachiningPartitionRequiresToolsSetups" xml:space="preserve">
+    <value>加工分区需要刀具或装夹。</value>
+  </data>
+  <data name="IO.MachiningSetupsRequireDeclaredCapability" xml:space="preserve">
+    <value>加工装夹需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.MalformedAdvancedExtrusionPayload" xml:space="preserve">
+    <value>高级拉伸数据格式错误。</value>
+  </data>
+  <data name="IO.MalformedAssemblyArray" xml:space="preserve">
+    <value>装配阵列格式错误。</value>
+  </data>
+  <data name="IO.MalformedAssemblyConstraintPathPoint" xml:space="preserve">
+    <value>装配约束路径或点格式错误。</value>
+  </data>
+  <data name="IO.MalformedAssemblyDatum" xml:space="preserve">
+    <value>装配基准格式错误。</value>
+  </data>
+  <data name="IO.MalformedBoundedParameterTable" xml:space="preserve">
+    <value>有上限的参数表格式错误。</value>
+  </data>
+  <data name="IO.MalformedBreakOutline" xml:space="preserve">
+    <value>断开轮廓格式错误。</value>
+  </data>
+  <data name="IO.MalformedConfigurationPartition" xml:space="preserve">
+    <value>配置分区格式错误。</value>
+  </data>
+  <data name="IO.MalformedControlFrameDatumSystem" xml:space="preserve">
+    <value>公差框格基准体系格式错误。</value>
+  </data>
+  <data name="IO.MalformedCubicKnotVector" xml:space="preserve">
+    <value>三次结点向量格式错误。</value>
+  </data>
+  <data name="IO.MalformedCurrentHoleEvidence" xml:space="preserve">
+    <value>当前孔依据格式错误。</value>
+  </data>
+  <data name="IO.MalformedDocumentSections" xml:space="preserve">
+    <value>文档节格式错误。</value>
+  </data>
+  <data name="IO.MalformedDraftSteps" xml:space="preserve">
+    <value>拔模步骤格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingAttachmentPathNested" xml:space="preserve">
+    <value>图纸附着路径或嵌套历史来源格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingBook" xml:space="preserve">
+    <value>图纸册格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingManufacturingPartition" xml:space="preserve">
+    <value>图纸制造分区格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingPoint" xml:space="preserve">
+    <value>图纸点格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingSheetArrays" xml:space="preserve">
+    <value>图纸数组格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingSourcePath" xml:space="preserve">
+    <value>图纸源路径格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingStrokePoints" xml:space="preserve">
+    <value>图纸笔画点格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingTemplateLibrary" xml:space="preserve">
+    <value>图纸模板库格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingVector" xml:space="preserve">
+    <value>图纸向量格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingViewArrays" xml:space="preserve">
+    <value>图纸视图数组格式错误。</value>
+  </data>
+  <data name="IO.MalformedEngineeringReviewTable" xml:space="preserve">
+    <value>工程审阅表格式错误。</value>
+  </data>
+  <data name="IO.MalformedExactCurveExpressionPayload" xml:space="preserve">
+    <value>精确曲线表达式数据格式错误。</value>
+  </data>
+  <data name="IO.MalformedExactExpressionEntitySection" xml:space="preserve">
+    <value>精确表达式实体节格式错误。</value>
+  </data>
+  <data name="IO.MalformedExternalPartTable" xml:space="preserve">
+    <value>外部零件表格式错误。</value>
+  </data>
+  <data name="IO.MalformedExtrusionReplayHiddenRecipe" xml:space="preserve">
+    <value>拉伸重放数据或隐藏配方伴随数据格式错误。</value>
+  </data>
+  <data name="IO.MalformedFeatureBranchPartition" xml:space="preserve">
+    <value>特征分支分区格式错误。</value>
+  </data>
+  <data name="IO.MalformedFinitePresentationBounds" xml:space="preserve">
+    <value>有限显示范围格式错误。</value>
+  </data>
+  <data name="IO.MalformedGeometryRecord" xml:space="preserve">
+    <value>几何记录格式错误。</value>
+  </data>
+  <data name="IO.MalformedGuidedProfileSelection" xml:space="preserve">
+    <value>引导轮廓选择格式错误。</value>
+  </data>
+  <data name="IO.MalformedHoleReplayHiddenRecipe" xml:space="preserve">
+    <value>孔重放数据或隐藏配方伴随数据格式错误。</value>
+  </data>
+  <data name="IO.MalformedHoleTable" xml:space="preserve">
+    <value>孔表格式错误。</value>
+  </data>
+  <data name="IO.MalformedInstancePath" xml:space="preserve">
+    <value>实例路径格式错误。</value>
+  </data>
+  <data name="IO.MalformedIsland" xml:space="preserve">
+    <value>岛格式错误。</value>
+  </data>
+  <data name="IO.MalformedIslandPoint" xml:space="preserve">
+    <value>岛的点格式错误。</value>
+  </data>
+  <data name="IO.MalformedLoftOptions" xml:space="preserve">
+    <value>放样选项格式错误。</value>
+  </data>
+  <data name="IO.MalformedMachiningPartition" xml:space="preserve">
+    <value>加工分区格式错误。</value>
+  </data>
+  <data name="IO.MalformedManufacturingAnnotationArrays" xml:space="preserve">
+    <value>制造标注数组格式错误。</value>
+  </data>
+  <data name="IO.MalformedManufacturingSheetTemplate" xml:space="preserve">
+    <value>制造图纸模板格式错误。</value>
+  </data>
+  <data name="IO.MalformedMaterialEngineeringPartition" xml:space="preserve">
+    <value>材质工程属性分区格式错误。</value>
+  </data>
+  <data name="IO.MalformedMaterialHatchRules" xml:space="preserve">
+    <value>材质剖面线规则格式错误。</value>
+  </data>
+  <data name="IO.MalformedMechanismPartition" xml:space="preserve">
+    <value>机构分区格式错误。</value>
+  </data>
+  <data name="IO.MalformedMirrorDefinitionMap" xml:space="preserve">
+    <value>镜像定义映射格式错误。</value>
+  </data>
+  <data name="IO.MalformedMixedBoundaryPoint" xml:space="preserve">
+    <value>混合边界点格式错误。</value>
+  </data>
+  <data name="IO.MalformedMixedHole" xml:space="preserve">
+    <value>混合孔格式错误。</value>
+  </data>
+  <data name="IO.MalformedNestedSketchRegion" xml:space="preserve">
+    <value>嵌套草图区域格式错误。</value>
+  </data>
+  <data name="IO.MalformedOriginalCylindricalSizeProof" xml:space="preserve">
+    <value>原始圆柱尺寸证明格式错误。</value>
+  </data>
+  <data name="IO.MalformedOriginalFinitePlanarSize" xml:space="preserve">
+    <value>原始有限平面尺寸证明格式错误。</value>
+  </data>
+  <data name="IO.MalformedOwnedRegionAuthorSection" xml:space="preserve">
+    <value>所属区域的用户定义节格式错误。</value>
+  </data>
+  <data name="IO.MalformedPolygonHole" xml:space="preserve">
+    <value>多边形孔格式错误。</value>
+  </data>
+  <data name="IO.MalformedPolygonHoleLineReferences" xml:space="preserve">
+    <value>多边形孔的线引用格式错误。</value>
+  </data>
+  <data name="IO.MalformedPolygonHolePoint" xml:space="preserve">
+    <value>多边形孔的点格式错误。</value>
+  </data>
+  <data name="IO.MalformedProfilePoint" xml:space="preserve">
+    <value>轮廓点格式错误。</value>
+  </data>
+  <data name="IO.MalformedRegionCornerPartition" xml:space="preserve">
+    <value>区域角点分区格式错误。</value>
+  </data>
+  <data name="IO.MalformedReviewPoint" xml:space="preserve">
+    <value>审阅点格式错误。</value>
+  </data>
+  <data name="IO.MalformedReviewVisibility" xml:space="preserve">
+    <value>审阅可见性格式错误。</value>
+  </data>
+  <data name="IO.MalformedReviewVisibilityPath" xml:space="preserve">
+    <value>审阅可见性路径格式错误。</value>
+  </data>
+  <data name="IO.MalformedRevolutionAxis" xml:space="preserve">
+    <value>旋转轴格式错误。</value>
+  </data>
+  <data name="IO.MalformedSectionOccurrencePath" xml:space="preserve">
+    <value>剖切实例路径格式错误。</value>
+  </data>
+  <data name="IO.MalformedSectionSources" xml:space="preserve">
+    <value>剖切源格式错误。</value>
+  </data>
+  <data name="IO.MalformedSketchConstraintArguments" xml:space="preserve">
+    <value>草图约束参数格式错误。</value>
+  </data>
+  <data name="IO.MalformedSplineHole" xml:space="preserve">
+    <value>样条孔格式错误。</value>
+  </data>
+  <data name="IO.MalformedStaticStudyPartition" xml:space="preserve">
+    <value>静力分析分区格式错误。</value>
+  </data>
+  <data name="IO.MalformedSweepOptions" xml:space="preserve">
+    <value>扫掠选项格式错误。</value>
+  </data>
+  <data name="IO.MalformedSweepSupportSurface" xml:space="preserve">
+    <value>扫掠支撑曲面格式错误。</value>
+  </data>
+  <data name="IO.MalformedThreeDSketchConstraint" xml:space="preserve">
+    <value>3D 草图约束格式错误。</value>
+  </data>
+  <data name="IO.MalformedThreeDSketchConstraints" xml:space="preserve">
+    <value>3D 草图约束列表格式错误。</value>
+  </data>
+  <data name="IO.MalformedWallThicknessTable" xml:space="preserve">
+    <value>壁厚表格式错误。</value>
+  </data>
+  <data name="IO.ManifestDocumentIdentityMismatch" xml:space="preserve">
+    <value>清单与文档标识不匹配。</value>
+  </data>
+  <data name="IO.MaterialAppearancePartitionRequiresActual" xml:space="preserve">
+    <value>材质外观分区需要实际的外观。</value>
+  </data>
+  <data name="IO.MaterialAppearancesRequireDeclaredCapability" xml:space="preserve">
+    <value>材质外观需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.MaterialEngineeringPartitionRequiresProperties" xml:space="preserve">
+    <value>材质工程属性分区需要属性。</value>
+  </data>
+  <data name="IO.MaterialEngineeringPropertiesRequireDeclared" xml:space="preserve">
+    <value>材质工程属性需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.MechanismPartitionRequiresJointsRelations" xml:space="preserve">
+    <value>机构分区需要关节或关系。</value>
+  </data>
+  <data name="IO.MechanismsRequireDeclaredCapabilityRequired" xml:space="preserve">
+    <value>机构需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.MigratedSectionExceedsLimit" xml:space="preserve">
+    <value>迁移后的节超出其上限。</value>
+  </data>
+  <data name="IO.MigratedSectionsExceedTotalLimit" xml:space="preserve">
+    <value>迁移后的节超出总上限。</value>
+  </data>
+  <data name="IO.MissingAssetFormatDescriptor" xml:space="preserve">
+    <value>缺少资源格式描述符。</value>
+  </data>
+  <data name="IO.MissingCopiedGuidedModelingReport" xml:space="preserve">
+    <value>缺少复制的引导建模报告数据。</value>
+  </data>
+  <data name="IO.MissingCurrentRepetitionPresentationPolicy" xml:space="preserve">
+    <value>缺少当前的镜像/阵列显示策略。</value>
+  </data>
+  <data name="IO.MissingCustomField" xml:space="preserve">
+    <value>缺少自定义字段。</value>
+  </data>
+  <data name="IO.MissingDatumCoordinate" xml:space="preserve">
+    <value>缺少基准坐标。</value>
+  </data>
+  <data name="IO.MissingDocumentSection" xml:space="preserve">
+    <value>缺少文档节。</value>
+  </data>
+  <data name="IO.MissingDrawingBalloon" xml:space="preserve">
+    <value>缺少图纸序号。</value>
+  </data>
+  <data name="IO.MissingDrawingDatumSymbol" xml:space="preserve">
+    <value>缺少图纸基准符号。</value>
+  </data>
+  <data name="IO.MissingDrawingSurfaceFinishSymbol" xml:space="preserve">
+    <value>缺少图纸表面粗糙度符号。</value>
+  </data>
+  <data name="IO.MissingDrawingTemplateEntry" xml:space="preserve">
+    <value>缺少图纸模板条目。</value>
+  </data>
+  <data name="IO.MissingDrawingWeldSymbol" xml:space="preserve">
+    <value>缺少图纸焊接符号。</value>
+  </data>
+  <data name="IO.MissingDrivingTarget" xml:space="preserve">
+    <value>缺少驱动目标。</value>
+  </data>
+  <data name="IO.MissingEllipseGeometry" xml:space="preserve">
+    <value>缺少椭圆几何。</value>
+  </data>
+  <data name="IO.MissingExactDatumAsset" xml:space="preserve">
+    <value>缺少精确基准资源。</value>
+  </data>
+  <data name="IO.MissingExactDatumXDEContext" xml:space="preserve">
+    <value>缺少精确基准的 XDE 上下文。</value>
+  </data>
+  <data name="IO.MissingFreeformGeometry" xml:space="preserve">
+    <value>缺少自由曲线几何。</value>
+  </data>
+  <data name="IO.MissingGuidedModelingReport" xml:space="preserve">
+    <value>缺少引导建模报告。</value>
+  </data>
+  <data name="IO.MissingGuidedModelingReportEntries" xml:space="preserve">
+    <value>缺少引导建模报告条目。</value>
+  </data>
+  <data name="IO.MissingHatchStyle" xml:space="preserve">
+    <value>缺少剖面线样式。</value>
+  </data>
+  <data name="IO.MissingHistorySourceTable" xml:space="preserve">
+    <value>缺少历史源表。</value>
+  </data>
+  <data name="IO.MissingHoleRow" xml:space="preserve">
+    <value>缺少孔行。</value>
+  </data>
+  <data name="IO.MissingLegacyControlFrame" xml:space="preserve">
+    <value>缺少旧版公差框格。</value>
+  </data>
+  <data name="IO.MissingLegacyDatum" xml:space="preserve">
+    <value>缺少旧版基准。</value>
+  </data>
+  <data name="IO.MissingLegacyFrameDatum" xml:space="preserve">
+    <value>缺少旧版框格基准。</value>
+  </data>
+  <data name="IO.MissingLegacyHoleTables" xml:space="preserve">
+    <value>缺少旧版孔表。</value>
+  </data>
+  <data name="IO.MissingLegacyManufacturingAnnotations" xml:space="preserve">
+    <value>缺少旧版制造标注。</value>
+  </data>
+  <data name="IO.MissingManifest" xml:space="preserve">
+    <value>缺少清单。</value>
+  </data>
+  <data name="IO.MissingManifestTables" xml:space="preserve">
+    <value>缺少清单表。</value>
+  </data>
+  <data name="IO.MissingManufacturingNote" xml:space="preserve">
+    <value>缺少制造注释。</value>
+  </data>
+  <data name="IO.MissingMaterialAppearance" xml:space="preserve">
+    <value>缺少材质外观。</value>
+  </data>
+  <data name="IO.MissingMaterialHatchRule" xml:space="preserve">
+    <value>缺少材质剖面线规则。</value>
+  </data>
+  <data name="IO.MissingMigration" xml:space="preserve">
+    <value>缺少 {0} 节从版本 {1} 起的迁移。</value>
+  </data>
+  <data name="IO.MissingMigrationPathFor" xml:space="preserve">
+    <value>缺少以下对象的迁移路径：{0}</value>
+  </data>
+  <data name="IO.MissingNativeProjectionAsset" xml:space="preserve">
+    <value>缺少内核投影资源。</value>
+  </data>
+  <data name="IO.MissingNativeProjectionXDEContext" xml:space="preserve">
+    <value>缺少内核投影的 XDE 上下文。</value>
+  </data>
+  <data name="IO.MissingPresentationConflictIndices" xml:space="preserve">
+    <value>缺少显示冲突索引。</value>
+  </data>
+  <data name="IO.MixedBoundaryLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧版特征架构中存在混合边界。</value>
+  </data>
+  <data name="IO.MixedCurvatureContactCannotAppear" xml:space="preserve">
+    <value>旧版有限接触架构中不能出现混合接触或曲率接触。</value>
+  </data>
+  <data name="IO.ModeledThreadIntentProfileLegacy" xml:space="preserve">
+    <value>旧版符号螺纹特征节中出现建模螺纹意图或轮廓。</value>
+  </data>
+  <data name="IO.ModeledThreadProofLegacySymbolic" xml:space="preserve">
+    <value>旧版符号螺纹图纸节中出现建模螺纹证明。</value>
+  </data>
+  <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
+    <value>清单中缺少内核引用表。</value>
+  </data>
+  <data name="IO.NativeReferenceTableMissingManifest2" xml:space="preserve">
+    <value>清单中缺少内核引用表。</value>
+  </data>
+  <data name="IO.NativeReferenceTablesRequireDeclared" xml:space="preserve">
+    <value>内核引用表需要其声明的读取器能力。</value>
+  </data>
+  <data name="IO.NativeReferencesCannotAppearUnder" xml:space="preserve">
+    <value>旧版几何架构中不能出现内核引用。</value>
+  </data>
+  <data name="IO.NativeSketchProjectionGeometryDiffers" xml:space="preserve">
+    <value>内核草图投影几何与其几何表记录不一致。</value>
+  </data>
+  <data name="IO.NewCoordinateFieldsLegacyDrawings" xml:space="preserve">
+    <value>旧版图纸 v8 中存在新的坐标字段。</value>
+  </data>
+  <data name="IO.NewCurrentHoleTablesLegacy" xml:space="preserve">
+    <value>旧版图纸节中存在新的当前孔表。</value>
+  </data>
+  <data name="IO.NewDrawingFieldsLegacySection" xml:space="preserve">
+    <value>旧版节中出现新的图纸字段。</value>
+  </data>
+  <data name="IO.NewHatchSettingsLegacyDrawing" xml:space="preserve">
+    <value>旧版图纸节中出现新的剖面线设置。</value>
+  </data>
+  <data name="IO.NewManufacturingAnnotationsLegacyDrawing" xml:space="preserve">
+    <value>旧版图纸节中存在新的制造标注。</value>
+  </data>
+  <data name="IO.NewManufacturingTemplateLegacyDrawing" xml:space="preserve">
+    <value>旧版图纸节中出现新的制造模板。</value>
+  </data>
+  <data name="IO.NewPlanarSizeEnumValue" xml:space="preserve">
+    <value>旧版图纸中存在新的平面尺寸枚举值。</value>
+  </data>
+  <data name="IO.NewSectionHatchFieldsLegacy" xml:space="preserve">
+    <value>旧版图纸节中出现新的剖视剖面线字段。</value>
+  </data>
+  <data name="IO.NewTemplateLibrarySheetContent" xml:space="preserve">
+    <value>旧版图纸节中存在新的模板库或图纸内容。</value>
+  </data>
+  <data name="IO.NoValidRecoverySnapshot" xml:space="preserve">
+    <value>没有可用的有效恢复快照。{0}</value>
+  </data>
+  <data name="IO.NullCurveExpressionPayload" xml:space="preserve">
+    <value>曲线表达式数据为空。</value>
+  </data>
+  <data name="IO.NullExpressionEntity" xml:space="preserve">
+    <value>表达式实体为空。</value>
+  </data>
+  <data name="IO.NullExpressionSection" xml:space="preserve">
+    <value>表达式节为空。</value>
+  </data>
+  <data name="IO.NullExternalPartLink" xml:space="preserve">
+    <value>外部零件链接为空。</value>
+  </data>
+  <data name="IO.NullJSONSection" xml:space="preserve">
+    <value>JSON 节为空。</value>
+  </data>
+  <data name="IO.NullLegacyExpressionEntity" xml:space="preserve">
+    <value>旧版表达式实体为空。</value>
+  </data>
+  <data name="IO.NullLegacyExpressionTable" xml:space="preserve">
+    <value>旧版表达式表为空。</value>
+  </data>
+  <data name="IO.NullLegacyRegionSection" xml:space="preserve">
+    <value>旧版区域节为空。</value>
+  </data>
+  <data name="IO.NullManifest" xml:space="preserve">
+    <value>清单为空。</value>
+  </data>
+  <data name="IO.NullMessagePackSection" xml:space="preserve">
+    <value>MessagePack 节为空。</value>
+  </data>
+  <data name="IO.NullMixedCurve" xml:space="preserve">
+    <value>混合曲线为空。</value>
+  </data>
+  <data name="IO.NullRecoveryMetadata" xml:space="preserve">
+    <value>恢复元数据为空。</value>
+  </data>
+  <data name="IO.NullRegionAuthorSection" xml:space="preserve">
+    <value>区域用户定义节为空。</value>
+  </data>
+  <data name="IO.NullRegionSection" xml:space="preserve">
+    <value>区域节为空。</value>
+  </data>
+  <data name="IO.NullRegionSource" xml:space="preserve">
+    <value>区域源为空。</value>
+  </data>
+  <data name="IO.NullSection" xml:space="preserve">
+    <value>节为空。</value>
+  </data>
+  <data name="IO.OccurrenceDeclarationMissingForeignMixed" xml:space="preserve">
+    <value>实例声明缺失、来自外部，或与独立的旧版捕获混用。</value>
+  </data>
+  <data name="IO.OccurrencePartitionContainActualGeometry" xml:space="preserve">
+    <value>实例分区必须包含实际的几何声明。</value>
+  </data>
+  <data name="IO.OccurrencePartitionNotBelongPrimary" xml:space="preserve">
+    <value>实例分区不属于此主几何。</value>
+  </data>
+  <data name="IO.OccurrenceTableMissingAssetCatalog" xml:space="preserve">
+    <value>资源目录中缺少实例表。</value>
+  </data>
+  <data name="IO.OpeningSavingContinuedManufacturingAttachments" xml:space="preserve">
+    <value>打开或保存延续的制造附着需要原始内核历史验证。</value>
+  </data>
+  <data name="IO.OpeningSavingContourFeaturesRequires" xml:space="preserve">
+    <value>打开或保存轮廓特征需要精确的轮廓解析器。</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentCylindricalManufacturing" xml:space="preserve">
+    <value>打开或保存当前圆柱制造标注需要原始尺寸解析器。</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentManufacturingHole" xml:space="preserve">
+    <value>打开或保存当前制造孔表需要精确的孔解析器。</value>
+  </data>
+  <data name="IO.OpeningSavingCurrentPlanarManufacturing" xml:space="preserve">
+    <value>打开或保存当前平面制造标注需要原始双面尺寸解析器。</value>
+  </data>
+  <data name="IO.OpeningSavingExactDatumSources" xml:space="preserve">
+    <value>打开或保存精确基准来源需要解析几何解析器。</value>
+  </data>
+  <data name="IO.OpeningSavingFaceEditFeatures" xml:space="preserve">
+    <value>打开或保存面编辑特征需要精确的面解析器。</value>
+  </data>
+  <data name="IO.OpeningSavingFiniteSurfaceExtrusions" xml:space="preserve">
+    <value>打开或保存有限曲面拉伸需要精确的内核设计重放验证。</value>
+  </data>
+  <data name="IO.OpeningSavingModeledThreadResults" xml:space="preserve">
+    <value>打开或保存建模螺纹结果需要内核设计重放验证。</value>
+  </data>
+  <data name="IO.OpeningSavingNativeSketchProjections" xml:space="preserve">
+    <value>打开或保存内核草图投影需要精确的边投影器。</value>
+  </data>
+  <data name="IO.OpeningSavingRegionAuthorGroups" xml:space="preserve">
+    <value>打开或保存区域设计组需要精确的内核重放验证。</value>
+  </data>
+  <data name="IO.OpeningSavingRepetitionPresentationRequires" xml:space="preserve">
+    <value>打开或保存镜像/阵列显示需要完整的内核重放验证。</value>
+  </data>
+  <data name="IO.ParameterBindingTableExceedsLimits" xml:space="preserve">
+    <value>参数绑定表超出上限。</value>
+  </data>
+  <data name="IO.ParameterTableExceedsLimits" xml:space="preserve">
+    <value>参数表超出上限。</value>
+  </data>
+  <data name="IO.ParametricEndpointTangencyLegacySketch" xml:space="preserve">
+    <value>旧版草图架构中出现参数端点相切。</value>
+  </data>
+  <data name="IO.PartCannotOwnAssemblySlots" xml:space="preserve">
+    <value>零件不能拥有装配槽位。</value>
+  </data>
+  <data name="IO.PeriodicIntervalOutsideBasisDomain" xml:space="preserve">
+    <value>旧版曲线架构中周期区间超出其基函数定义域。</value>
+  </data>
+  <data name="IO.PlanarSizeFieldsLegacyDrawings" xml:space="preserve">
+    <value>旧版图纸中不允许出现平面尺寸字段（包括显式空值）。</value>
+  </data>
+  <data name="IO.PointOriginLegacySketchSchema" xml:space="preserve">
+    <value>旧版草图架构中出现点来源。</value>
+  </data>
+  <data name="IO.PointOriginsCannotAppearUnder" xml:space="preserve">
+    <value>点来源不能出现在旧版文档架构中。</value>
+  </data>
+  <data name="IO.PolygonHolesLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧版特征架构中存在多边形孔。</value>
+  </data>
+  <data name="IO.RecordedRegionConnectionAuthorsCannot" xml:space="preserve">
+    <value>已记录的区域连接设计不能出现在旧版文档架构中。</value>
+  </data>
+  <data name="IO.RecoveryMetadataExceedsLimit" xml:space="preserve">
+    <value>恢复元数据超出上限。</value>
+  </data>
+  <data name="IO.RecoveryMetadataNotMatchSnapshot" xml:space="preserve">
+    <value>恢复元数据与快照不匹配。</value>
+  </data>
+  <data name="IO.RecoveryPathOutsideRoot" xml:space="preserve">
+    <value>恢复路径位于其根目录之外。</value>
+  </data>
+  <data name="IO.RecoveryPathsCannotTraverseSymbolic" xml:space="preserve">
+    <value>恢复路径不能经过符号链接或联接。</value>
+  </data>
+  <data name="IO.RecoveryPayloadMissing" xml:space="preserve">
+    <value>缺少恢复数据。</value>
+  </data>
+  <data name="IO.RecoveryRunNoLongerExists" xml:space="preserve">
+    <value>恢复运行已不存在。</value>
+  </data>
+  <data name="IO.RecoverySessionAlreadyClosedRecovered" xml:space="preserve">
+    <value>恢复会话已关闭或已恢复。</value>
+  </data>
+  <data name="IO.RecoverySessionUse" xml:space="preserve">
+    <value>此恢复会话正在使用中。</value>
+  </data>
+  <data name="IO.RecoverySessionUseAnotherCadoryx" xml:space="preserve">
+    <value>此恢复会话正被另一个 Cadoryx 进程使用。</value>
+  </data>
+  <data name="IO.RegionArrayBudgetExceeded" xml:space="preserve">
+    <value>区域数组超出上限。</value>
+  </data>
+  <data name="IO.RegionAuthorGroupsCannotAppear" xml:space="preserve">
+    <value>区域设计组不能出现在旧版文档架构中。</value>
+  </data>
+  <data name="IO.RegionCornerConnectionsRequireDeclared" xml:space="preserve">
+    <value>区域角连接需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.RegionCornerNamesMissingRepeated" xml:space="preserve">
+    <value>区域角点引用了不存在或重复的源槽位。</value>
+  </data>
+  <data name="IO.RegionSectionByteBudgetExceeded" xml:space="preserve">
+    <value>区域节超出字节上限。</value>
+  </data>
+  <data name="IO.RegionSourceOutputLoopCounts" xml:space="preserve">
+    <value>区域源与输出的环数不一致。</value>
+  </data>
+  <data name="IO.RegionSourceOutputTablesExceed" xml:space="preserve">
+    <value>区域源表或输出表超出其现有范围。</value>
+  </data>
+  <data name="IO.RegionTableNamesMissingSketch" xml:space="preserve">
+    <value>区域表引用了不存在的草图所有者。</value>
+  </data>
+  <data name="IO.RegionTotalConnectionBudgetExceeded" xml:space="preserve">
+    <value>区域连接总数超出上限。</value>
+  </data>
+  <data name="IO.RegionTotalOutputBudgetExceeded" xml:space="preserve">
+    <value>区域输出总数超出上限。</value>
+  </data>
+  <data name="IO.RegionTotalSourceBudgetExceeded" xml:space="preserve">
+    <value>区域源总数超出上限。</value>
+  </data>
+  <data name="IO.RepetitionRecipeLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧版特征架构中存在镜像/阵列配方。</value>
+  </data>
+  <data name="IO.RequiredCapabilitiesUnsupported" xml:space="preserve">
+    <value>不支持所需的能力。</value>
+  </data>
+  <data name="IO.RequiredSectionUnsupported" xml:space="preserve">
+    <value>不支持必需节 {0}。</value>
+  </data>
+  <data name="IO.RetainedAssetsRequireExtensionSection" xml:space="preserve">
+    <value>保留的资源需要扩展节。</value>
+  </data>
+  <data name="IO.RetainedFormatConflictsGeometryProvenance" xml:space="preserve">
+    <value>保留的格式与几何来源信息冲突。</value>
+  </data>
+  <data name="IO.RevolutionAxisPayloadCannotOccur" xml:space="preserve">
+    <value>特征 v27 或更早版本中不能出现旋转轴数据。</value>
+  </data>
+  <data name="IO.RevolutionCannotContainAnotherModeling" xml:space="preserve">
+    <value>旋转不能包含其他建模操作的数据。</value>
+  </data>
+  <data name="IO.SheetMetalBendRadiiMissing" xml:space="preserve">
+    <value>缺少钣金折弯半径。</value>
+  </data>
+  <data name="IO.ShellDraftPayloadLegacyFeature" xml:space="preserve">
+    <value>旧版特征架构中存在抽壳/拔模数据。</value>
+  </data>
+  <data name="IO.SketchPointFieldCountNot" xml:space="preserve">
+    <value>草图点的字段数与其声明的架构不匹配。</value>
+  </data>
+  <data name="IO.SketchPointsExceedTableBudget" xml:space="preserve">
+    <value>草图点超出其表上限。</value>
+  </data>
+  <data name="IO.SketchProjectionLegacySchema" xml:space="preserve">
+    <value>旧版架构中出现草图投影。</value>
+  </data>
+  <data name="IO.SketchRegistryExceedsTableBudget" xml:space="preserve">
+    <value>草图注册表超出其表上限。</value>
+  </data>
+  <data name="IO.SolidOffsetLegacyFeatureSchema" xml:space="preserve">
+    <value>旧版特征架构中出现实体偏移。</value>
+  </data>
+  <data name="IO.SourceXDEAssetMissingManifest" xml:space="preserve">
+    <value>清单中缺少源 XDE 资源。</value>
+  </data>
+  <data name="IO.SplineFeatureLegacySchema" xml:space="preserve">
+    <value>旧版架构中存在样条特征。</value>
+  </data>
+  <data name="IO.SplineHoleKnotTableDiffers" xml:space="preserve">
+    <value>样条孔结点表与其用户定义的控制点不一致。</value>
+  </data>
+  <data name="IO.SplineHoleLegacyFeaturesSchema" xml:space="preserve">
+    <value>旧版特征架构中存在样条孔。</value>
+  </data>
+  <data name="IO.SplineKnotsWithoutControls" xml:space="preserve">
+    <value>样条结点缺少控制点。</value>
+  </data>
+  <data name="IO.SplineLegacySketchesSchema" xml:space="preserve">
+    <value>旧版草图架构中出现样条。</value>
+  </data>
+  <data name="IO.StaticStudiesRequireDeclaredCapability" xml:space="preserve">
+    <value>静力分析需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.StaticStudyPartitionRequiresStudies" xml:space="preserve">
+    <value>静力分析分区必须包含分析。</value>
+  </data>
+  <data name="IO.StoredHoleDimensionsOriginalTopology" xml:space="preserve">
+    <value>存储的孔尺寸或原始拓扑证明与当前实体不一致。</value>
+  </data>
+  <data name="IO.StoredManufacturingAttachmentNoLonger" xml:space="preserve">
+    <value>存储的制造附着不再具有唯一一条已证明的原始内核历史链。</value>
+  </data>
+  <data name="IO.StoredManufacturingSizeDimensionsOriginal" xml:space="preserve">
+    <value>存储的制造尺寸或原始环与当前实体不一致。</value>
+  </data>
+  <data name="IO.StoredPlanarWidthEitherFinite" xml:space="preserve">
+    <value>存储的平面宽度或任一有限原始域与当前实体不一致。</value>
+  </data>
+  <data name="IO.SymbolicLinksNotSupported" xml:space="preserve">
+    <value>不支持符号链接。</value>
+  </data>
+  <data name="IO.TextureFormatProvenanceDiffersAsset" xml:space="preserve">
+    <value>纹理格式/来源信息与资源目录不一致。</value>
+  </data>
+  <data name="IO.ThreadHoleProofLegacyDrawing" xml:space="preserve">
+    <value>旧版图纸节中出现螺纹孔证明。</value>
+  </data>
+  <data name="IO.ThreadIntentLegacyFeatureSection" xml:space="preserve">
+    <value>旧版特征节中出现螺纹意图。</value>
+  </data>
+  <data name="IO.ThreePointArcLegacySketches" xml:space="preserve">
+    <value>旧版草图架构中出现三点圆弧。</value>
+  </data>
+  <data name="IO.TooManyCircularHoles" xml:space="preserve">
+    <value>圆孔过多。</value>
+  </data>
+  <data name="IO.TooManyMixedHoles" xml:space="preserve">
+    <value>混合孔过多。</value>
+  </data>
+  <data name="IO.TooManyNestedIslands" xml:space="preserve">
+    <value>嵌套岛过多。</value>
+  </data>
+  <data name="IO.TooManyPolygonHoles" xml:space="preserve">
+    <value>多边形孔过多。</value>
+  </data>
+  <data name="IO.TooManySplineControls" xml:space="preserve">
+    <value>样条控制点过多。</value>
+  </data>
+  <data name="IO.TooManySplineHoles" xml:space="preserve">
+    <value>样条孔过多。</value>
+  </data>
+  <data name="IO.TooManySurfaceFinishSymbols" xml:space="preserve">
+    <value>表面粗糙度符号过多。</value>
+  </data>
+  <data name="IO.TooManyWeldSymbols" xml:space="preserve">
+    <value>焊接符号过多。</value>
+  </data>
+  <data name="IO.TooManyZIPEntries" xml:space="preserve">
+    <value>ZIP 条目过多。</value>
+  </data>
+  <data name="IO.TrailingDrawingHistoryPayload" xml:space="preserve">
+    <value>图纸历史数据末尾有多余数据。</value>
+  </data>
+  <data name="IO.TrailingExpressionEntitySectionData" xml:space="preserve">
+    <value>表达式实体节末尾有多余数据。</value>
+  </data>
+  <data name="IO.TrailingExpressionGeometryData" xml:space="preserve">
+    <value>表达式几何末尾有多余数据。</value>
+  </data>
+  <data name="IO.TrailingMessagePackSectionData" xml:space="preserve">
+    <value>MessagePack 节末尾有多余数据。</value>
+  </data>
+  <data name="IO.TrailingParameterBytes" xml:space="preserve">
+    <value>参数末尾有多余字节。</value>
+  </data>
+  <data name="IO.TrailingPlanarSizeDrawingPayload" xml:space="preserve">
+    <value>平面尺寸图纸数据末尾有多余数据。</value>
+  </data>
+  <data name="IO.TrailingRegionSectionData" xml:space="preserve">
+    <value>区域节末尾有多余数据。</value>
+  </data>
+  <data name="IO.TrailingSketchData" xml:space="preserve">
+    <value>草图末尾有多余数据。</value>
+  </data>
+  <data name="IO.TrailingSketchPointOriginData" xml:space="preserve">
+    <value>草图点来源数据末尾有多余数据。</value>
+  </data>
+  <data name="IO.TruncatedEntry" xml:space="preserve">
+    <value>条目被截断。</value>
+  </data>
+  <data name="IO.TypedDatumFieldsLegacyDrawings" xml:space="preserve">
+    <value>旧版图纸中不允许出现类型化基准字段（包括显式空值）。</value>
+  </data>
+  <data name="IO.UnexpectedAuthorSplineHoleKnots" xml:space="preserve">
+    <value>此类配方不应包含用户定义的样条孔结点。</value>
+  </data>
+  <data name="IO.UnexpectedAuthorSplineKnotsRecipe" xml:space="preserve">
+    <value>此类配方不应包含用户定义的样条结点。</value>
+  </data>
+  <data name="IO.UnexpectedCircularHoles" xml:space="preserve">
+    <value>意外的圆孔。</value>
+  </data>
+  <data name="IO.UnexpectedContourLawCompanion" xml:space="preserve">
+    <value>意外的轮廓规律伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedContourRecipeCompanionPayload" xml:space="preserve">
+    <value>意外的轮廓配方或伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedExpressionEntitySectionFields" xml:space="preserve">
+    <value>表达式实体节中存在意外字段。</value>
+  </data>
+  <data name="IO.UnexpectedFaceEditCompanion" xml:space="preserve">
+    <value>意外的面编辑伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedFaceMovePayload" xml:space="preserve">
+    <value>意外的面移动数据。</value>
+  </data>
+  <data name="IO.UnexpectedFieldsExactExpressionSchema1" xml:space="preserve">
+    <value>精确表达式 schema1 中存在意外字段。</value>
+  </data>
+  <data name="IO.UnexpectedFilletWeldPayloadCompanion" xml:space="preserve">
+    <value>意外的角焊缝数据或伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedGuidedAuthoringCompanionPayload" xml:space="preserve">
+    <value>意外的引导设计伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedIslands" xml:space="preserve">
+    <value>意外的岛。</value>
+  </data>
+  <data name="IO.UnexpectedMixedBoundaryCurves" xml:space="preserve">
+    <value>意外的混合边界曲线。</value>
+  </data>
+  <data name="IO.UnexpectedMixedHoles" xml:space="preserve">
+    <value>意外的混合孔。</value>
+  </data>
+  <data name="IO.UnexpectedPipePayloadCompanion" xml:space="preserve">
+    <value>意外的管道数据或伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedPolygonHoles" xml:space="preserve">
+    <value>意外的多边形孔。</value>
+  </data>
+  <data name="IO.UnexpectedRecipeProfile" xml:space="preserve">
+    <value>意外的配方轮廓。</value>
+  </data>
+  <data name="IO.UnexpectedRecipeSource" xml:space="preserve">
+    <value>意外的配方源。</value>
+  </data>
+  <data name="IO.UnexpectedRegionRecordFieldCount" xml:space="preserve">
+    <value>区域记录的字段数不符合预期。</value>
+  </data>
+  <data name="IO.UnexpectedRevisionLegacySketchData" xml:space="preserve">
+    <value>旧版草图数据中出现意外的修订。</value>
+  </data>
+  <data name="IO.UnexpectedRevolutionAxisPayload" xml:space="preserve">
+    <value>意外的旋转轴数据。</value>
+  </data>
+  <data name="IO.UnexpectedSectionWrapperParameters" xml:space="preserve">
+    <value>意外的截面包装参数。</value>
+  </data>
+  <data name="IO.UnexpectedSheetMetalPayloadCompanion" xml:space="preserve">
+    <value>意外的钣金数据或伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedShellDraftCompanionPayload" xml:space="preserve">
+    <value>意外的抽壳/拔模伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedSketchAssociationLegacyFeatures" xml:space="preserve">
+    <value>旧版特征中存在意外的草图关联。</value>
+  </data>
+  <data name="IO.UnexpectedSketchPathSelectionRecipe" xml:space="preserve">
+    <value>此类配方不应包含草图路径选择。</value>
+  </data>
+  <data name="IO.UnexpectedSolidOffsetPayloadCompanion" xml:space="preserve">
+    <value>意外的实体偏移数据或伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedSplineControls" xml:space="preserve">
+    <value>意外的样条控制点。</value>
+  </data>
+  <data name="IO.UnexpectedSplineHoles" xml:space="preserve">
+    <value>意外的样条孔。</value>
+  </data>
+  <data name="IO.UnexpectedStructuralMemberPayloadCompanion" xml:space="preserve">
+    <value>意外的结构构件数据或伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedSurfaceOperationPayloadCompanion" xml:space="preserve">
+    <value>意外的曲面操作数据或伴随数据。</value>
+  </data>
+  <data name="IO.UnexpectedThreeDSketchPayloadCompanion" xml:space="preserve">
+    <value>意外的 3D 草图数据或伴随数据。</value>
+  </data>
+  <data name="IO.UnknownContourLaw" xml:space="preserve">
+    <value>未知的轮廓规律。</value>
+  </data>
+  <data name="IO.UnknownDefinition" xml:space="preserve">
+    <value>未知的定义。</value>
+  </data>
+  <data name="IO.UnknownMetricThreadPilotCatalog" xml:space="preserve">
+    <value>未知的公制螺纹底孔目录。</value>
+  </data>
+  <data name="IO.UnknownRegionConnectionSectionEncoding" xml:space="preserve">
+    <value>未知的区域连接节编码或版本。</value>
+  </data>
+  <data name="IO.UnknownRegionJSONSchema" xml:space="preserve">
+    <value>未知的区域 JSON 架构。</value>
+  </data>
+  <data name="IO.UnknownRegionSectionVersion" xml:space="preserve">
+    <value>未知的区域节版本。</value>
+  </data>
+  <data name="IO.UnknownSketchConstraint" xml:space="preserve">
+    <value>未知的草图约束：{0}</value>
+  </data>
+  <data name="IO.UnknownSketchPointOrigin" xml:space="preserve">
+    <value>未知的草图点来源。</value>
+  </data>
+  <data name="IO.UnreferencedAssetWithoutExtensionSection" xml:space="preserve">
+    <value>存在未被引用且没有扩展节的资源。</value>
+  </data>
+  <data name="IO.UnreferencedGeometryTableRecords" xml:space="preserve">
+    <value>存在未被引用的几何表记录。</value>
+  </data>
+  <data name="IO.UnreferencedOccurrenceDeclarations" xml:space="preserve">
+    <value>存在未被引用的实例声明。</value>
+  </data>
+  <data name="IO.UnresolvedGeometryRevision" xml:space="preserve">
+    <value>无法解析几何修订。</value>
+  </data>
+  <data name="IO.UnsafeDuplicateArchivePath" xml:space="preserve">
+    <value>归档路径不安全或重复。</value>
+  </data>
+  <data name="IO.UnsupportedAssetCatalogVersion" xml:space="preserve">
+    <value>不支持该资源目录版本。</value>
+  </data>
+  <data name="IO.UnsupportedCircularContactBranch" xml:space="preserve">
+    <value>不支持的圆形接触分支。</value>
+  </data>
+  <data name="IO.UnsupportedConfigurationPartition" xml:space="preserve">
+    <value>不支持的配置分区。</value>
+  </data>
+  <data name="IO.UnsupportedCurveSymmetryPairing" xml:space="preserve">
+    <value>不支持的曲线对称配对。</value>
+  </data>
+  <data name="IO.UnsupportedDocumentContainer" xml:space="preserve">
+    <value>不支持该文档容器。</value>
+  </data>
+  <data name="IO.UnsupportedDrawingManufacturingPartition" xml:space="preserve">
+    <value>不支持的图纸制造分区。</value>
+  </data>
+  <data name="IO.UnsupportedEllipseAxis" xml:space="preserve">
+    <value>不支持的椭圆轴。</value>
+  </data>
+  <data name="IO.UnsupportedEndpointCurvatureBranch" xml:space="preserve">
+    <value>不支持的端点曲率分支。</value>
+  </data>
+  <data name="IO.UnsupportedEndpointTangentBranch" xml:space="preserve">
+    <value>不支持的端点相切分支。</value>
+  </data>
+  <data name="IO.UnsupportedExactExpressionGeometrySchema" xml:space="preserve">
+    <value>不支持的精确表达式几何架构。</value>
+  </data>
+  <data name="IO.UnsupportedExpressionEntitySchema" xml:space="preserve">
+    <value>不支持的表达式实体架构。</value>
+  </data>
+  <data name="IO.UnsupportedExternalPartTableVersion" xml:space="preserve">
+    <value>不支持外部零件表版本 {0}。</value>
+  </data>
+  <data name="IO.UnsupportedFeatureBranchPartition" xml:space="preserve">
+    <value>不支持的特征分支分区。</value>
+  </data>
+  <data name="IO.UnsupportedFeatureRecipe" xml:space="preserve">
+    <value>不支持的特征配方：{0}</value>
+  </data>
+  <data name="IO.UnsupportedFiniteContactBranch" xml:space="preserve">
+    <value>不支持的有限接触分支。</value>
+  </data>
+  <data name="IO.UnsupportedGuidedModelingReportSection" xml:space="preserve">
+    <value>不支持该引导建模报告节的版本或编码。</value>
+  </data>
+  <data name="IO.UnsupportedIncompleteExpressionEntitySection" xml:space="preserve">
+    <value>表达式实体节不受支持或不完整。</value>
+  </data>
+  <data name="IO.UnsupportedIncompleteExpressionGeometrySchema" xml:space="preserve">
+    <value>表达式几何架构不受支持或不完整。</value>
+  </data>
+  <data name="IO.UnsupportedLegacyRegionSection" xml:space="preserve">
+    <value>不支持的旧版区域节。</value>
+  </data>
+  <data name="IO.UnsupportedMachiningPartition" xml:space="preserve">
+    <value>不支持的加工分区。</value>
+  </data>
+  <data name="IO.UnsupportedMaterialAppearancePartition" xml:space="preserve">
+    <value>不支持的材质外观分区。</value>
+  </data>
+  <data name="IO.UnsupportedMaterialEngineeringPartition" xml:space="preserve">
+    <value>不支持的材质工程属性分区。</value>
+  </data>
+  <data name="IO.UnsupportedMechanismPartition" xml:space="preserve">
+    <value>不支持的机构分区。</value>
+  </data>
+  <data name="IO.UnsupportedOccurrenceReferencePartition" xml:space="preserve">
+    <value>不支持的实例引用分区。</value>
+  </data>
+  <data name="IO.UnsupportedRecipeGeometryAttachmentCannot" xml:space="preserve">
+    <value>不支持的配方几何附着；不能丢弃已存储的实例来源。</value>
+  </data>
+  <data name="IO.UnsupportedRegionCornerPartition" xml:space="preserve">
+    <value>不支持的区域角点分区。</value>
+  </data>
+  <data name="IO.UnsupportedRegionSection" xml:space="preserve">
+    <value>不支持的区域节。</value>
+  </data>
+  <data name="IO.UnsupportedSectionVersion" xml:space="preserve">
+    <value>不支持 {0} 节版本 {1}。</value>
+  </data>
+  <data name="IO.UnsupportedStaticStudyPartition" xml:space="preserve">
+    <value>不支持的静力分析分区。</value>
+  </data>
+  <data name="IO.WholeRegionDistanceParameterTargets" xml:space="preserve">
+    <value>整区域距离参数目标不能出现在旧版文档架构中。</value>
+  </data>
+  <data name="IO.WholeRegionParameterTargetsCannot" xml:space="preserve">
+    <value>整区域参数目标不能伪装成 schema2 参数。</value>
+  </data>
 </root>

@@ -35,23 +35,23 @@ public static class GuidedModelingReportStorage
     public static ImmutableDictionary<FeatureId,FeatureDefinition> Attach(ReadOnlyMemory<byte> bytes,string encoding,int version,
         ImmutableDictionary<FeatureId,FeatureDefinition> features)
     {
-        if(version!=1||encoding is not ("messagepack" or "json"))throw new NotSupportedException("Unsupported guided modeling report section version or encoding.");
+        if(version!=1||encoding is not ("messagepack" or "json"))throw new CadMessage("IO.UnsupportedGuidedModelingReportSection","Unsupported guided modeling report section version or encoding.").Unsupported();
         GuidedModelingReportEntry[] entries;
-        if(encoding=="json")entries=JsonSerializer.Deserialize<GuidedModelingReportEntry[]>(bytes.Span,CadJson.Options)??throw new InvalidDataException("Missing guided modeling report entries.");
+        if(encoding=="json")entries=JsonSerializer.Deserialize<GuidedModelingReportEntry[]>(bytes.Span,CadJson.Options)??throw new CadMessage("IO.MissingGuidedModelingReportEntries","Missing guided modeling report entries.").Corrupt();
         else
         {
             var packed=MessagePackSerializer.Deserialize<PackGuidedModelingReports>(bytes,Pack);
-            if(packed.Entries is null||packed.Entries.Any(e=>e is null||e.ReportJson is null))throw new InvalidDataException("Missing copied guided modeling report data.");
+            if(packed.Entries is null||packed.Entries.Any(e=>e is null||e.ReportJson is null))throw new CadMessage("IO.MissingCopiedGuidedModelingReport","Missing copied guided modeling report data.").Corrupt();
             entries=packed.Entries.Select(e=>new GuidedModelingReportEntry(new(e.Feature),
-                JsonSerializer.Deserialize<GuidedModelingReport>(e.ReportJson,CadJson.Options)??throw new InvalidDataException("Missing guided modeling report."))).ToArray();
+                JsonSerializer.Deserialize<GuidedModelingReport>(e.ReportJson,CadJson.Options)??throw new CadMessage("IO.MissingGuidedModelingReport","Missing guided modeling report.").Corrupt())).ToArray();
         }
         if(entries.Length==0||entries.Any(e=>e is null||e.Feature.Value==Guid.Empty||e.Report is null)||entries.Select(e=>e.Feature).Distinct().Count()!=entries.Length)
-            throw new InvalidDataException("Empty, duplicate or malformed guided modeling report entries.");
+            throw new CadMessage("IO.EmptyDuplicateMalformedGuidedModeling","Empty, duplicate or malformed guided modeling report entries.").Corrupt();
         foreach(var entry in entries)
         {
-            if(!features.TryGetValue(entry.Feature,out var feature))throw new InvalidDataException("A guided modeling report refers to a missing feature.");
+            if(!features.TryGetValue(entry.Feature,out var feature))throw new CadMessage("IO.GuidedModelingReportRefersMissing","A guided modeling report refers to a missing feature.").Corrupt();
             try{entry.Report.ValidateFor(feature.Result);}
-            catch(CadValidationException error){throw new InvalidDataException("Invalid guided modeling observations or generated-result context.",error);}
+            catch(CadValidationException error){throw new CadMessage("IO.InvalidGuidedModelingObservationsGenerated","Invalid guided modeling observations or generated-result context.").Corrupt(error);}
             features=features.SetItem(feature.Id,feature with{GuidedModelingReport=entry.Report});
         }
         return features;

@@ -29,7 +29,7 @@ internal static partial class MessagePackSections
     {
         if(e is null||e.Faces is not {Length:>=3 and <=4096}||
             e.Thread?.Representation!=(int)ThreadHoleRepresentation.Modeled&&e.Faces.Length>8||e.Standard is not null&&e.Standard.Length!=2)
-            throw new InvalidDataException("Malformed current hole evidence.");
+            throw new CadMessage("IO.MalformedCurrentHoleEvidence","Malformed current hole evidence.").Corrupt();
         return new(Attachment(e.Source,document),DrawingVector(e.Entry),DrawingVector(e.Direction),e.Diameter,e.Through,e.Depth,
             (HoleHead)e.Head,e.HeadDiameter,e.HeadDepth,e.HeadAngle,(DrawingHoleSpecificationSource)e.Specification,
             e.Author is {} author?new FeatureId(author):null,e.Standard is {} s?new(s[0],(ClearanceFit)s[1]):null,Thread(e.Thread)){ProvenFaceIndices=[..e.Faces]};
@@ -40,18 +40,18 @@ internal static partial class MessagePackSections
     private static DrawingHoleTable HoleTable(PackDrawingHoleTable t,DocumentId document)
     {
         if(t is null||t.Slots is not {Length:>=1 and <=128}||t.Rows is null||t.Rows.Length>32||t.CoordinateRevisions is null)
-            throw new InvalidDataException("Malformed hole table.");
+            throw new CadMessage("IO.MalformedHoleTable","Malformed hole table.").Corrupt();
         return new(t.Id,t.View,t.Name,new(document,t.Slots.Select(s=>new ComponentSlotId(s))),new(t.Definition),T(t.Frame),DrawingPoint(t.Position))
         {StaleReason=t.Stale,CoordinateBinding=t.Coordinates is {} c?new(c.Plane,c.Origin,c.XAxis,c.ReverseX):null,
             CoordinateRevisions=[..t.CoordinateRevisions],Rows=[..t.Rows.Select(r=>r is not null?
-            new DrawingHoleRow(r.Id,r.Number,Hole(r.Evidence,document),DrawingPoint(r.Coordinates),r.Stale):throw new InvalidDataException("Missing hole row."))]};
+            new DrawingHoleRow(r.Id,r.Number,Hole(r.Evidence,document),DrawingPoint(r.Coordinates),r.Stale):throw new CadMessage("IO.MissingHoleRow","Missing hole row.").Corrupt())]};
     }
     internal static ReadOnlyMemory<byte> UpgradeDrawingHoleTables(ReadOnlyMemory<byte> bytes)
     {
         VisitLegacyDrawingAnnotations(bytes);
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s is null||s.HoleTables is not null))
-            throw new InvalidDataException("New current hole tables in a legacy drawing section.");
+            throw new CadMessage("IO.NewCurrentHoleTablesLegacy","New current hole tables in a legacy drawing section.").Corrupt();
         return SerializeLegacyDrawingBook(old with{Sheets=old.Sheets.Select(s=>s with{HoleTables=[]}).ToArray()});
     }
     internal static ReadOnlyMemory<byte> UpgradeDrawingHoleCoordinates(ReadOnlyMemory<byte> bytes)
@@ -59,7 +59,7 @@ internal static partial class MessagePackSections
         VisitLegacyDrawingAnnotations(bytes);
         var old=Read<PackDrawingBook>(bytes);
         if(old.Sheets is null||old.Sheets.Any(s=>s is null||s.HoleTables is null||s.HoleTables.Any(t=>t is null)))
-            throw new InvalidDataException("Missing legacy hole tables.");
+            throw new CadMessage("IO.MissingLegacyHoleTables","Missing legacy hole tables.").Corrupt();
         // Inspect array length as well as values: even explicit nil at a new numeric key is not a v8 field.
         var reader=new MessagePackReader(bytes);reader.ReadArrayHeader();int sheets=reader.ReadArrayHeader();
         for(int s=0;s<sheets;s++)
@@ -71,7 +71,7 @@ internal static partial class MessagePackSections
                 int tables=reader.ReadArrayHeader();
                 for(int t=0;t<tables;t++)
                 {
-                    int count=reader.ReadArrayHeader();if(count>9)throw new InvalidDataException("New coordinate fields in legacy drawings v8.");
+                    int count=reader.ReadArrayHeader();if(count>9)throw new CadMessage("IO.NewCoordinateFieldsLegacyDrawings","New coordinate fields in legacy drawings v8.").Corrupt();
                     for(int k=0;k<count;k++)reader.Skip();
                 }
             }

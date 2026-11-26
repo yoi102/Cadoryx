@@ -13,7 +13,7 @@ public static class StaticStudySectionStorage
     public static SectionFormat Format {get;}=new(Kind,1,"json");
     public static byte[] Encode(DocumentSnapshot snapshot)
     {
-        if(snapshot.StaticStudies.IsEmpty)throw new InvalidDataException("Static study partition requires studies.");
+        if(snapshot.StaticStudies.IsEmpty)throw new CadMessage("IO.StaticStudyPartitionRequiresStudies","Static study partition requires studies.").Corrupt();
         return JsonSerializer.SerializeToUtf8Bytes(new StaticStudiesData([..snapshot.StaticStudies.Values.OrderBy(s=>s.Id).Select(s=>new StaticStudyData(s.Id,s.Name,s.Body.Value,s.MeshSizeMm,
             [..s.Fixtures.Select(f=>new StudyFixtureData(f.Id,f.X,f.Y,f.Z,Faces(f.Faces)))],
             [..s.Loads.Select(l=>new StudyLoadData(l.Id,(int)l.Kind,l.Vector.X,l.Vector.Y,l.Vector.Z,l.PressureMPa,Faces(l.Faces)))]))]),CadJson.Options);
@@ -22,11 +22,11 @@ public static class StaticStudySectionStorage
         [..faces.Select(f=>new StudyFaceData(f.FeatureId.Value,f.Revision.Value,f.Asset.Sha256,f.Fingerprint,f.FullTopologyIndex,f.AdapterVersion))];
     public static ImmutableDictionary<Guid,StaticStudy> Read(ReadOnlyMemory<byte> bytes,string encoding,int version,DocumentId document)
     {
-        if(version!=1||encoding!="json")throw new NotSupportedException("Unsupported static study partition.");
+        if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedStaticStudyPartition","Unsupported static study partition.").Unsupported();
         var data=JsonSerializer.Deserialize<StaticStudiesData>(bytes.Span,CadJson.Options);
         if(data?.Studies is not {Length:>0 and <=StaticStudy.MaximumStudies} rows||rows.Any(s=>s?.Name is null||s.Fixtures is null||s.Loads is null||
             s.Fixtures.Any(f=>f?.Faces is null||f.Faces.Any(Bad))||s.Loads.Any(l=>l?.Faces is null||l.Faces.Any(Bad)))||rows.Select(s=>s.Id).Distinct().Count()!=rows.Length)
-            throw new InvalidDataException("Malformed static study partition.");
+            throw new CadMessage("IO.MalformedStaticStudyPartition","Malformed static study partition.").Corrupt();
         var result=rows.Select(s=>new StaticStudy(s.Id,s.Name,new(s.Body),
             [..s.Fixtures.Select(f=>new StudyFixture(f.Id,Selections(f.Faces),f.X,f.Y,f.Z))],
             [..s.Loads.Select(l=>new StudyLoad(l.Id,(StudyLoadKind)l.Kind,Selections(l.Faces),new(l.VectorX,l.VectorY,l.VectorZ),l.PressureMPa))],s.MeshSizeMm)).ToImmutableDictionary(s=>s.Id);

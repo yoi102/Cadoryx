@@ -27,23 +27,23 @@ public static partial class SketchRegionSectionStorage
     });
     private static byte[] UpgradeLegacyJson(ReadOnlyMemory<byte> bytes)
         =>UpgradeLegacy(JsonSerializer.Deserialize<LegacyPackSketchRegionSection>(Check(bytes).Span,CadJson.Options)??
-            throw new InvalidDataException("Null legacy region section."),1);
+            throw new CadMessage("IO.NullLegacyRegionSection","Null legacy region section.").Corrupt(),1);
 
     private static byte[] UpgradeLegacy(LegacyPackSketchRegionSection value,int version)
     {
         if(value.Version!=version||value.Sketches is null||value.Sketches.Length>10000)
-            throw new InvalidDataException("Unsupported legacy region section.");
+            throw new CadMessage("IO.UnsupportedLegacyRegionSection","Unsupported legacy region section.").Corrupt();
         var owners=new HashSet<Guid>();
         foreach(var table in value.Sketches)
         {
             if(table is null||table.Sketch==Guid.Empty||!owners.Add(table.Sketch)||table.Groups is not {Length:>0 and <=10000})
-                throw new InvalidDataException("Invalid legacy region owner table.");
+                throw new CadMessage("IO.InvalidLegacyRegionOwnerTable","Invalid legacy region owner table.").Corrupt();
             foreach(var group in table.Groups)
                 if(group is null||group.Algorithm!=SketchRegionJointAuthors.LegacyAlgorithm||group.Sources is not {Length:>0 and <=64}||
                     group.Sources.Any(l=>l is not {Length:>0 and <=256})||group.Sources.Sum(l=>l.Length)>4096||
                     group.Loops is null||group.Loops.Length!=group.Sources.Length||group.Loops.Any(l=>l is null||l.Outputs is not {Length:>0 and <=256})||
                     group.Loops.Sum(l=>l.Outputs.Length)>4096)
-                    throw new InvalidDataException("Legacy region table cannot carry new branch semantics or exceed existing source/output budgets.");
+                    throw new CadMessage("IO.LegacyRegionTableCannotCarry","Legacy region table cannot carry new branch semantics or exceed existing source/output budgets.").Corrupt();
         }
         // The old creating operation recorded no connection branch. Keep its
         // algorithm and all author values; an empty table means unrecorded,
@@ -62,8 +62,8 @@ public static partial class SketchRegionSectionStorage
         if(encoding=="messagepack"&&version==SchemaVersion)
         {CheckShape(Check(bytes));section=MessagePackSerializer.Deserialize<PackSketchRegionSection>(bytes,Options);ValidateTables(section);}
         else if(encoding=="json"&&version==JsonSchemaVersion)
-        {section=JsonSerializer.Deserialize<PackSketchRegionSection>(Check(bytes).Span,CadJson.Options)??throw new InvalidDataException("Null region section.");ValidateTables(section,JsonSchemaVersion);}
-        else throw new InvalidDataException("Unknown region connection section encoding or version.");
+        {section=JsonSerializer.Deserialize<PackSketchRegionSection>(Check(bytes).Span,CadJson.Options)??throw new CadMessage("IO.NullRegionSection","Null region section.").Corrupt();ValidateTables(section,JsonSchemaVersion);}
+        else throw new CadMessage("IO.UnknownRegionConnectionSectionEncoding","Unknown region connection section encoding or version.").Corrupt();
         return section.Sketches.Any(t=>t.Groups.Any(g=>g.Algorithm!=SketchRegionJointAuthors.LegacyAlgorithm||g.Loops.Any(l=>l.Joints.Length!=0)));
     });
 }

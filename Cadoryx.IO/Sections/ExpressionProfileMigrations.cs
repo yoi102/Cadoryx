@@ -7,7 +7,7 @@ internal static partial class MessagePackSections
     internal static ReadOnlyMemory<byte> UpgradeExpressionProfileFeatures(ReadOnlyMemory<byte> bytes)
     {
         void Curves(PackMixedCurve[]? curves)
-        {if((curves??[]).Any(c=>c.Expression is not null))throw new InvalidDataException("Expression profiles cannot appear in a legacy feature schema.");}
+        {if((curves??[]).Any(c=>c.Expression is not null))throw new CadMessage("IO.ExpressionProfilesCannotAppearLegacy","Expression profiles cannot appear in a legacy feature schema.").Corrupt();}
         void Island(PackIsland island)
         {
             Curves(island.MixedCurves);foreach(var hole in island.MixedHoles??[])Curves(hole);

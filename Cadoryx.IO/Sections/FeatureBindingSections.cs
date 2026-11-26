@@ -49,14 +49,14 @@ internal static partial class MessagePackSections
         {
             var id=new FeatureId(item.Feature);
             if(!seen.Add(id)||!result.TryGetValue(id,out var feature)||feature.Recipe is not (HistoryFilletRecipe or HistoryChamferRecipe))
-                throw new InvalidDataException("Duplicate or unknown feature binding.");
+                throw new CadMessage("IO.DuplicateUnknownFeatureBinding","Duplicate or unknown feature binding.").Corrupt();
             var binding=new FeatureTopologyBinding(item.Origin is {} origin?UnpackTopology(origin):null,new(item.Target),new(item.Revision),new(item.Asset),
                 item.Index,item.Adapter,item.Version)
                 {ExactEdge=item.ExactEdge is {} edge?UnpackExact(edge):null,SupportFace=item.SupportFace is {} face?UnpackExact(face):null};
             binding.Validate(document);result[id]=feature with{TopologyBinding=binding};
         }
         if(result.Values.Any(f=>f.Recipe is HistoryFilletRecipe or HistoryChamferRecipe&&f.TopologyBinding is null))
-            throw new InvalidDataException("Bound local feature is missing its binding.");
+            throw new CadMessage("IO.BoundLocalFeatureMissingBinding","Bound local feature is missing its binding.").Corrupt();
         return result.ToImmutable();
     }
     private static PackExactTopologySelection PackExact(ExactTopologySelection s)=>new(s.DocumentId.Value,s.FeatureId.Value,
