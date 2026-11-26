@@ -10,20 +10,27 @@ namespace Cadoryx.NativeOcct.Features;
 public sealed class HistoryStep : IDisposable
 {
     private readonly List<IDisposable> owned = [];
-    private readonly Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>> modified;
-    private readonly Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>> generated;
-    private readonly Func<TopoDS_Shape, bool> deleted;
+    /// <summary>The images of a member (new wrappers the caller disposes) and whether the step removed it; one pass, so a chain costs its length.</summary>
+    private readonly Func<TopoDS_Shape, (List<TopoDS_Shape> Images, bool Deleted)> trace;
+    private readonly Func<TopoDS_Shape, List<TopoDS_Shape>> generated;
 
-    private HistoryStep(Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>> modified, Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>>? generated,
-        Func<TopoDS_Shape, bool>? deleted)
+    private HistoryStep(Func<TopoDS_Shape, (List<TopoDS_Shape> Images, bool Deleted)> trace, Func<TopoDS_Shape, List<TopoDS_Shape>>? generated)
     {
-        this.modified = modified;
+        this.trace = trace;
         this.generated = generated ?? (_ => []);
-        this.deleted = deleted ?? (_ => false);
     }
 
+    /// <summary>A step of records: the modified members, or the member itself when it is neither modified nor deleted.</summary>
+    private static HistoryStep Recorded(Func<TopoDS_Shape, List<TopoDS_Shape>> modified, Func<TopoDS_Shape, List<TopoDS_Shape>>? generated,
+        Func<TopoDS_Shape, bool>? deleted) => new(s =>
+        {
+            var images = modified(s);
+            if (images.Count > 0) return (images, false);
+            return deleted?.Invoke(s) == true ? (images, true) : ([new TopoDS_Shape(s)], false);
+        }, generated);
+
     /// <summary>Every member stays itself.</summary>
-    public static HistoryStep Identity() => new(_ => [], null, null);
+    public static HistoryStep Identity() => Recorded(_ => [], null, null);
 
     /// <summary>The records of an OCCT algorithm (Booleans, splitter, prism, draft, transformation, copy, filling).</summary>
     /// <remarks>Only members of <paramref name="inputs"/> are asked about: an algorithm may call a shape it never saw deleted, and such a shape
@@ -32,7 +39,7 @@ public sealed class HistoryStep : IDisposable
     {
         ArgumentNullException.ThrowIfNull(algorithm);
         var known = Known(inputs);
-        var step = new HistoryStep(s => known.Contains(s) ? Members(algorithm.Modified(s)) : [], s => known.Contains(s) ? Members(algorithm.Generated(s)) : [],
+        var step = Recorded(s => known.Contains(s) ? Members(algorithm.Modified(s)) : [], s => known.Contains(s) ? Members(algorithm.Generated(s)) : [],
             s => known.Contains(s) && algorithm.IsDeleted(s));
         step.owned.Add(known);
         return step;
@@ -43,7 +50,7 @@ public sealed class HistoryStep : IDisposable
     {
         ArgumentNullException.ThrowIfNull(history);
         var known = Known(inputs);
-        var step = new HistoryStep(s => known.Contains(s) ? Members(history.Modified(s)) : [], s => known.Contains(s) ? Members(history.Generated(s)) : [],
+        var step = Recorded(s => known.Contains(s) ? Members(history.Modified(s)) : [], s => known.Contains(s) ? Members(history.Generated(s)) : [],
             s => known.Contains(s) && history.IsRemoved(s));
         step.owned.Add(known);
         return step;
@@ -62,10 +69,10 @@ public sealed class HistoryStep : IDisposable
     /// A replacement the caller makes itself and knows exactly (a face rebuilt from its own surface, a piece built for one source face):
     /// the members listed are what <paramref name="replace"/> returns; every other member of the input has no record of its own.
     /// </summary>
-    public static HistoryStep Replacing(Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>> replace, Func<TopoDS_Shape, bool>? deleted = null)
+    public static HistoryStep Replacing(Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>> replace)
     {
         ArgumentNullException.ThrowIfNull(replace);
-        return new(replace, null, deleted);
+        return Recorded(s => [.. replace(s)], null, null);
     }
 
     /// <summary>Only the members of <paramref name="kept"/> go on (the pieces chosen after a split); every other member is deleted.</summary>
@@ -74,7 +81,7 @@ public sealed class HistoryStep : IDisposable
         ArgumentNullException.ThrowIfNull(kept);
         var members = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
         TopExp.MapShapes(kept, members);
-        var step = new HistoryStep(_ => [], null, s => !members.Contains(s));
+        var step = Recorded(_ => [], null, s => !members.Contains(s));
         step.owned.Add(members);
         return step;
     }
@@ -84,19 +91,25 @@ public sealed class HistoryStep : IDisposable
     {
         ArgumentNullException.ThrowIfNull(next);
         var first = this;
-        var chained = new HistoryStep(s => Through(first.Images(s), next.Images),
-            s =>
+        var chained = new HistoryStep(s =>
             {
-                var result = Through(first.generated(s), next.Images);
-                result.AddRange(Through(first.Images(s), next.generated));
-                return result;
+                var (images, deleted) = first.trace(s);
+                var result = new List<TopoDS_Shape>();
+                bool removed = images.Count > 0;
+                foreach (var image in images)
+                    using (image)
+                    {
+                        var (later, gone) = next.trace(image);
+                        result.AddRange(later);
+                        removed &= gone;
+                    }
+                return (result, deleted || removed);
             },
             s =>
             {
-                if (first.deleted(s)) return true;
-                var images = first.Images(s);
-                try { return images.Count > 0 && images.All(next.deleted); }
-                finally { foreach (var image in images) image.Dispose(); }
+                var result = Through(first.generated(s), next.Images);
+                result.AddRange(Through(first.trace(s).Images, next.generated));
+                return result;
             });
         chained.owned.Add(first);
         chained.owned.Add(next);
@@ -109,23 +122,36 @@ public sealed class HistoryStep : IDisposable
         ArgumentNullException.ThrowIfNull(pieces);
         if (pieces.Count == 0) throw new ArgumentException("Expected at least one branch.", nameof(pieces));
         var branches = pieces.ToArray();
-        var union = new HistoryStep(s => branches.SelectMany(b => b.Images(s)).ToList(), s => branches.SelectMany(b => b.generated(s)).ToList(),
-            s => branches.All(b => b.deleted(s)));
+        var union = new HistoryStep(s =>
+            {
+                var result = new List<TopoDS_Shape>();
+                bool deleted = true;
+                foreach (var branch in branches)
+                {
+                    var (images, gone) = branch.trace(s);
+                    result.AddRange(images);
+                    deleted &= gone;
+                }
+                return (result, deleted);
+            },
+            s => branches.SelectMany(b => b.generated(s)).ToList());
         union.owned.AddRange(branches);
         return union;
     }
 
     /// <summary>The members <paramref name="source"/> became: its modified images, or itself when the step neither modified nor deleted it.</summary>
-    public IReadOnlyList<TopoDS_Shape> Images(TopoDS_Shape source)
+    public IReadOnlyList<TopoDS_Shape> Images(TopoDS_Shape source) => trace(source).Images;
+
+    private bool Deleted(TopoDS_Shape source)
     {
-        var images = modified(source);
-        if (images.Count > 0 || deleted(source)) return images;
-        return [new TopoDS_Shape(source)];
+        var (images, deleted) = trace(source);
+        foreach (var image in images) image.Dispose();
+        return deleted;
     }
 
     /// <summary>The result with these records, for <see cref="MappedHistoryModeling"/>; it owns this step, so the algorithms the records come from
     /// must be owned by the step (<see cref="Owns"/>).</summary>
-    public MappedShape Map(TopoDS_Shape result) => new MappedShape(result, Images, generated, deleted).Owns(this);
+    public MappedShape Map(TopoDS_Shape result) => new MappedShape(result, Images, s => generated(s), Deleted).Owns(this);
 
     /// <summary>Keeps <paramref name="items"/> (the algorithms whose records this step reads) until the step is disposed.</summary>
     public HistoryStep Owns(params IDisposable[] items)
