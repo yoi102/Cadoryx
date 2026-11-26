@@ -238,4 +238,7 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 | 偶发失败的单元测试 | 找到原因并修复：`CodexAppServerClient` 取消一轮时，没有同步上下文的调用方（线程池、MCP、命令行）里，被取消的 `turn/start` 等待会在 `Cancel()` 内部同步继续，`RunAsync` 退出时把还没执行的取消回调注销掉，`turn/interrupt` 不发出，Codex 那边的这一轮继续运行。xUnit 有同步上下文，所以原测试只偶尔失败（本轮 10 次完整运行失败 1 次，超时在等中断那一步）。改为取消导致退出时补发一次中断（只发一次）。新测试 `CancellingWithoutASynchronizationContextStillSendsExactlyOneInterrupt` 修复前第一次就失败，修复后通过；修复后完整单元测试 5 次 1062 全过 |
 | 写成文字的工具调用 | Qwen 系列本地模型有时把工具调用写成 `<tool_call><function=…>` 文字，LM Studio 不转成结构化调用，应用把它当成最终回答，这一轮就停了（11-26 Bonsai 探针最后一轮就是这样）。现在回答完全由完整的、指名所给工具的块组成时才转成调用，参数按工具的参数类型转换；任何一处不完整、名字不在所给工具里、或夹着普通文字，就仍是普通回答，不执行。只给最终回答的一轮里出现这种块，和结构化调用一样拒绝。`LmStudioTextToolCallTests` 14 个 |
 | 沙盒 | 用户批准 UAC 后重启了容器相关三个服务，重新注册了沙盒应用，仍报 0x80070490。原因：沙盒基础镜像不存在（管理员权限下 `C:\ProgramData\Microsoft\Windows\Containers\BaseImages` 为空），沙盒服务收到启动请求 0.1 秒内返回“找不到元素”。重建需要重启电脑，等用户决定 |
+| 智能体探针（Qwen） | 换用 LM Studio `qwen/qwen3.8-27b`（Q4_K_M，17.7 GB）。本机显卡 16 GB 放不下，部分层在 CPU 上，一个 6902 token 的请求要 221 秒。上下文 32768 时第一轮超过 10 分钟被探针中止；改 8192、每轮 60 分钟（探针新加 `--turn-minutes`，默认仍 3/4 分钟）后，默认场景前 3 轮完成且探针检查通过（拉伸体积 8 mm³、改距离后 12 mm³），第 4 轮（撤销重做）时 LM Studio 在 16:33 重启、模型被卸载，请求返回“Model unloaded”，探针失败——不是模型或应用的结果。workspace 场景刚开始、drawing 场景没跑，用户要求停下。证据在 `.local/evidence/agent-probe-qwen-20261126` |
 | 远程桌面 | 用户决定不做 |
+
+用户随后要重启电脑。重启后要做：`wsb start` 看沙盒基础镜像是否已由容器服务重建；不行再关掉、打开“Windows 沙盒”功能（各需一次重启）。智能体探针三个场景要重跑（默认场景从头跑）。
