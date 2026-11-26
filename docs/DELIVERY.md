@@ -38,6 +38,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
   - 一次失误：测试工具的“打开应用”从开始菜单另起了一个**没有临时用户目录**的实例，它在约 4 秒内重写了用户的 `toolbox-layout.json`，
     并留下一个空的资源缓存目录（`AssetCache\assets-v2-ff508…`），随即被结束；`application-settings.json` 没有变。
   - 测完卸载，卸载干净。
+- 同日用户退出了 PixPin（它占着 F2，那个置顶窗口也是它），再装同一个 MSI 到同一位置，用新的临时用户目录补测（`.local/evidence/installer-20261126-002/desktop3`）：
+  - 按钮建盒体后，在模型树选中按 F2，名字进入编辑并全选，输入 `Base` 回车，树里成为“Base [Part 1]”，命令记录“Rename instance”；
+    再按 F2 用微软拼音逐键输入 `dizuo`，候选窗在编辑框下方，空格上屏、回车，成为“底座 [Part 1]”。
+  - 旋转和平移：测试工具只能拖左键，改用 Win32 `mouse_event` 发真实的右键、中键按下与移动。右键拖动视角旋转（视图方块跟着转，松开不弹右键菜单）；
+    中键拖动平移，模型跟着光标移动约 400×200 像素，视图方块朝向不变。
+  - 恢复：改名后约 30 秒写出恢复快照，强制结束再启动，弹出恢复对话框（1 个文档、2 个快照）；点“恢复副本”，新标签里是盒体，树里是“底座 [Part 1]”，
+    提示“已恢复为未保存的副本”。
+  - 测完强制结束、卸载，安装目录删除；用户的 `toolbox-layout.json`、`application-settings.json` 和资源缓存这次都没有变化。
 
 ## 签名与时间戳
 
