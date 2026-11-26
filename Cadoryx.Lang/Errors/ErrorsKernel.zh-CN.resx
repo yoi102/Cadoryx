@@ -12,4 +12,64 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Kernel.BridgeUndeclaredParallelPrefix" xml:space="preserve"><value>桥接不能继承未声明的平行源前缀。</value></data>
+  <data name="Kernel.ClampedSplineEndpointsMismatch" xml:space="preserve"><value>夹持样条的端点必须与其控制点一致。</value></data>
+  <data name="Kernel.CurveNeedsOneRepresentation" xml:space="preserve"><value>一条曲线必须恰好有一种几何表示。</value></data>
+  <data name="Kernel.DeferredEquationNeedsActiveGroup" xml:space="preserve"><value>延迟方程元数据需要其当前完整的活动组。</value></data>
+  <data name="Kernel.DeliveryNeedsExchangeFormat" xml:space="preserve"><value>请至少选择一种用于测量的交换格式。</value></data>
+  <data name="Kernel.DerivedEquationsLostOutputIds" xml:space="preserve"><value>派生方程必须保留每个精确拥有的输出 ID。</value></data>
+  <data name="Kernel.DerivedEquationsNeedNaturalGroups" xml:space="preserve"><value>派生局部方程需要其精确的活动自然组。</value></data>
+  <data name="Kernel.DrawingTemplateImportUnavailable" xml:space="preserve"><value>工程图模板导入不可用。</value></data>
+  <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>边投影的标识与其精确资源不一致。</value></data>
+  <data name="Kernel.EllipseEndpointsDiffer" xml:space="preserve"><value>椭圆的端点与其有限区间不一致。</value></data>
+  <data name="Kernel.ExpressionEndpointsDiffer" xml:space="preserve"><value>表达式曲线的端点与其精确有限区间不一致。</value></data>
+  <data name="Kernel.FreeformEndpointsDiffer" xml:space="preserve"><value>自由曲线的端点与其有限区间不一致。</value></data>
+  <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>组合的原生历史超出了其条目预算。</value></data>
+  <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>组合的原生历史超出了其阶段预算。</value></data>
+  <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>缺少一个原生历史阶段。</value></data>
+  <data name="Kernel.HistoryStagesNotShared" xml:space="preserve"><value>原生历史阶段没有共享同一个不可变的中间结果。</value></data>
+  <data name="Kernel.InvalidCircularInterval" xml:space="preserve"><value>圆弧曲线区间无效。</value></data>
+  <data name="Kernel.InvalidQuadraticCurve" xml:space="preserve"><value>二次曲线定义无效。</value></data>
+  <data name="Kernel.MeshAngleExceedsPi" xml:space="preserve"><value>网格角度不得超过 PI。</value></data>
+  <data name="Kernel.MeshBadlyShapedElements" xml:space="preserve"><value>网格中包含形状不良的单元（最小角 {0:0.##}°）：请选择其他网格尺寸。</value></data>
+  <data name="Kernel.MeshBodyBoundaryFailed" xml:space="preserve"><value>无法对实体边界划分网格。</value></data>
+  <data name="Kernel.MeshBoundaryPointOffSurface" xml:space="preserve"><value>实体边界上的一个点不在其自身曲面上：无法对该实体划分网格。</value></data>
+  <data name="Kernel.MeshCornersTooClose" xml:space="preserve"><value>实体的两个角点相距太近，无法划分网格。</value></data>
+  <data name="Kernel.MeshDiffersFromBody" xml:space="preserve"><value>网格与实体相差过大（体积 {0:P3}，面积 {1:P3}，最差的面 {2:P2}）：请选择更小的网格尺寸。</value></data>
+  <data name="Kernel.MeshDoesNotCoverFace" xml:space="preserve"><value>网格未覆盖实体的面 {0}（面积偏差 {1:P2}）：请选择更小的网格尺寸。</value></data>
+  <data name="Kernel.MeshDoesNotFollowBody" xml:space="preserve"><value>网格在 ({0:0.###}, {1:0.###}, {2:0.###}) mm 附近未贴合实体：请选择更小的网格尺寸。</value></data>
+  <data name="Kernel.MeshElementLimit" xml:space="preserve"><value>最多允许 {0} 个单元。</value></data>
+  <data name="Kernel.MeshElementWithoutVolume" xml:space="preserve"><value>网格中包含没有体积的单元：请选择其他网格尺寸。</value></data>
+  <data name="Kernel.MeshFaceNoTriangulation" xml:space="preserve"><value>实体的一个面没有三角剖分。</value></data>
+  <data name="Kernel.MeshFallsApart" xml:space="preserve"><value>网格分裂成多个部分：请选择更小的网格尺寸。</value></data>
+  <data name="Kernel.MeshNeedsTooManyElements" xml:space="preserve"><value>网格需要超过 {0} 个单元：请选择更大的网格尺寸。</value></data>
+  <data name="Kernel.MeshNeedsTooManyElementsDetails" xml:space="preserve"><value>网格需要超过 {0} 个单元：请选择更大的网格尺寸，或删除实体上的细小特征。</value></data>
+  <data name="Kernel.MeshNoElementsInside" xml:space="preserve"><value>在实体内部未找到任何单元：请选择更小的网格尺寸。</value></data>
+  <data name="Kernel.MeshSizeNotPositive" xml:space="preserve"><value>网格尺寸必须是以 mm 为单位的正数。</value></data>
+  <data name="Kernel.MeshSurfaceNotClosed" xml:space="preserve"><value>网格表面在 ({0:0.###}, {1:0.###}, {2:0.###}) mm 附近不封闭：请选择更小的网格尺寸。</value></data>
+  <data name="Kernel.MeshTooManyElements" xml:space="preserve"><value>网格需要 {0} 个单元，超过上限 {1}：请选择更大的网格尺寸。</value></data>
+  <data name="Kernel.OutputCorrespondenceUnproved" xml:space="preserve"><value>输出类型和原始源槽位无法证明完整的作者对应关系。</value></data>
+  <data name="Kernel.ParallelOutputTraversalUnknown" xml:space="preserve"><value>平行输出的源遍历方式未知，或有限操作前缀不完整。</value></data>
+  <data name="Kernel.ParallelPrefixMissing" xml:space="preserve"><value>缺少平行前缀。</value></data>
+  <data name="Kernel.ProviderChangedParallelOperation" xml:space="preserve"><value>提供者改变了平行操作的距离或方向。</value></data>
+  <data name="Kernel.ProviderChangedSourceIdentity" xml:space="preserve"><value>提供者改变了已声明源的标识、类型或遍历方式。</value></data>
+  <data name="Kernel.ProviderReplacedParallelSource" xml:space="preserve"><value>提供者替换了平行源的值。</value></data>
+  <data name="Kernel.RegionConnectionBranchChanged" xml:space="preserve"><value>区域创建操作的连接分支已改变；请明确重新选择完整的组。</value></data>
+  <data name="Kernel.RegionConnectionBranchUnknown" xml:space="preserve"><value>未知的创建操作区域连接分支。</value></data>
+  <data name="Kernel.RegionConnectionTableMissing" xml:space="preserve"><value>缺少完整的创建操作区域连接见证表。</value></data>
+  <data name="Kernel.RegionConnectionWitnessMissing" xml:space="preserve"><value>缺少所拥有的区域连接见证。</value></data>
+  <data name="Kernel.RegionEndpointProvidersDisagree" xml:space="preserve"><value>整区域生成的端点提供者不一致。</value></data>
+  <data name="Kernel.RegionLoopChanged" xml:space="preserve"><value>区域闭环方向、包含关系或输出数量已改变；请保留上一个有效组并重新选择。</value></data>
+  <data name="Kernel.RegionProviderChangedSource" xml:space="preserve"><value>整区域提供者改变了其源/闭环数量或所设定的距离。</value></data>
+  <data name="Kernel.RegionSourceSlotsChanged" xml:space="preserve"><value>区域源槽位已改变；请明确重新选择。</value></data>
+  <data name="Kernel.ResumeFrozenRegionGroup" xml:space="preserve"><value>请恢复或明确重新选择冻结的整区域组。</value></data>
+  <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>检查输入已与此文档实例及其几何不一致。</value></data>
+  <data name="Kernel.SectionPlaneInvalid" xml:space="preserve"><value>截面法向必须是单位向量，且偏移必须是 ±1e9 mm 以内的有限值。</value></data>
+  <data name="Kernel.SegmentZeroLength" xml:space="preserve"><value>线段长度不能为零。</value></data>
+  <data name="Kernel.SolverChangedRegionIntent" xml:space="preserve"><value>求解器改变了完整的区域意图、对应关系或派生值。</value></data>
+  <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>样条结点需要控制点。</value></data>
+  <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>暂存的区域距离需要其当前未冻结的组和一个有限的非零值。</value></data>
+  <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>精确边界的控制点未初始化。</value></data>
+  <data name="Kernel.UnknownDeliveryOutput" xml:space="preserve"><value>未知的交付输出。</value></data>
+  <data name="Kernel.WholeRegionSourceChangedFamily" xml:space="preserve"><value>整区域的源已改变类型；请明确重新选择。</value></data>
 </root>

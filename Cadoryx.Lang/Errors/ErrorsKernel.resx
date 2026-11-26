@@ -12,4 +12,64 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Kernel.BridgeUndeclaredParallelPrefix" xml:space="preserve"><value>A bridge cannot inherit an undeclared parallel source prefix.</value></data>
+  <data name="Kernel.ClampedSplineEndpointsMismatch" xml:space="preserve"><value>Clamped spline endpoints must match its controls.</value></data>
+  <data name="Kernel.CurveNeedsOneRepresentation" xml:space="preserve"><value>A curve must have exactly one geometry representation.</value></data>
+  <data name="Kernel.DeferredEquationNeedsActiveGroup" xml:space="preserve"><value>Deferred equation metadata needs its current complete active group.</value></data>
+  <data name="Kernel.DeliveryNeedsExchangeFormat" xml:space="preserve"><value>Select at least one exchange format for measurement.</value></data>
+  <data name="Kernel.DerivedEquationsLostOutputIds" xml:space="preserve"><value>Derived equations must retain every exact owned output ID.</value></data>
+  <data name="Kernel.DerivedEquationsNeedNaturalGroups" xml:space="preserve"><value>Derived local equations need their exact active natural groups.</value></data>
+  <data name="Kernel.DrawingTemplateImportUnavailable" xml:space="preserve"><value>Drawing template import is unavailable.</value></data>
+  <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>Edge projection identity differs from its exact asset.</value></data>
+  <data name="Kernel.EllipseEndpointsDiffer" xml:space="preserve"><value>Ellipse endpoints differ from its finite interval.</value></data>
+  <data name="Kernel.ExpressionEndpointsDiffer" xml:space="preserve"><value>Expression endpoints differ from its exact finite interval.</value></data>
+  <data name="Kernel.FreeformEndpointsDiffer" xml:space="preserve"><value>Freeform endpoints differ from its finite interval.</value></data>
+  <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>Composed native history exceeds its entry budget.</value></data>
+  <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>Composed native history exceeds its stage budget.</value></data>
+  <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>A native history stage is missing.</value></data>
+  <data name="Kernel.HistoryStagesNotShared" xml:space="preserve"><value>Native history stages do not share the same immutable intermediate result.</value></data>
+  <data name="Kernel.InvalidCircularInterval" xml:space="preserve"><value>Invalid circular curve interval.</value></data>
+  <data name="Kernel.InvalidQuadraticCurve" xml:space="preserve"><value>Invalid quadratic curve definition.</value></data>
+  <data name="Kernel.MeshAngleExceedsPi" xml:space="preserve"><value>Mesh angle must not exceed PI.</value></data>
+  <data name="Kernel.MeshBadlyShapedElements" xml:space="preserve"><value>The mesh contains badly shaped elements (smallest angle {0:0.##}°): choose another mesh size.</value></data>
+  <data name="Kernel.MeshBodyBoundaryFailed" xml:space="preserve"><value>The body boundary cannot be meshed.</value></data>
+  <data name="Kernel.MeshBoundaryPointOffSurface" xml:space="preserve"><value>A point of the body boundary does not lie on its own surface: the body cannot be meshed.</value></data>
+  <data name="Kernel.MeshCornersTooClose" xml:space="preserve"><value>Two corners of the body are too close together to be meshed.</value></data>
+  <data name="Kernel.MeshDiffersFromBody" xml:space="preserve"><value>The mesh differs too much from the body (volume {0:P3}, area {1:P3}, worst face {2:P2}): choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshDoesNotCoverFace" xml:space="preserve"><value>The mesh does not cover face {0} of the body (area off by {1:P2}): choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshDoesNotFollowBody" xml:space="preserve"><value>The mesh does not follow the body near ({0:0.###}, {1:0.###}, {2:0.###}) mm: choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshElementLimit" xml:space="preserve"><value>At most {0} elements are allowed.</value></data>
+  <data name="Kernel.MeshElementWithoutVolume" xml:space="preserve"><value>The mesh contains an element without volume: choose another mesh size.</value></data>
+  <data name="Kernel.MeshFaceNoTriangulation" xml:space="preserve"><value>A face of the body has no triangulation.</value></data>
+  <data name="Kernel.MeshFallsApart" xml:space="preserve"><value>The mesh falls apart into pieces: choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshNeedsTooManyElements" xml:space="preserve"><value>The mesh needs more than {0} elements: choose a larger mesh size.</value></data>
+  <data name="Kernel.MeshNeedsTooManyElementsDetails" xml:space="preserve"><value>The mesh needs more than {0} elements: choose a larger mesh size, or remove small details from the body.</value></data>
+  <data name="Kernel.MeshNoElementsInside" xml:space="preserve"><value>No elements were found inside the body: choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshSizeNotPositive" xml:space="preserve"><value>The mesh size must be a positive number of millimetres.</value></data>
+  <data name="Kernel.MeshSurfaceNotClosed" xml:space="preserve"><value>The mesh surface is not closed near ({0:0.###}, {1:0.###}, {2:0.###}) mm: choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshTooManyElements" xml:space="preserve"><value>The mesh needs {0} elements, more than the limit of {1}: choose a larger mesh size.</value></data>
+  <data name="Kernel.OutputCorrespondenceUnproved" xml:space="preserve"><value>Output kind and original source slots do not prove a complete author correspondence.</value></data>
+  <data name="Kernel.ParallelOutputTraversalUnknown" xml:space="preserve"><value>Parallel output has unknown source traversal or incomplete finite operation prefix.</value></data>
+  <data name="Kernel.ParallelPrefixMissing" xml:space="preserve"><value>Missing parallel prefix.</value></data>
+  <data name="Kernel.ProviderChangedParallelOperation" xml:space="preserve"><value>Provider changed the parallel operation distance or direction.</value></data>
+  <data name="Kernel.ProviderChangedSourceIdentity" xml:space="preserve"><value>Provider changed a declared source identity, family or traversal.</value></data>
+  <data name="Kernel.ProviderReplacedParallelSource" xml:space="preserve"><value>Provider replaced a parallel source value.</value></data>
+  <data name="Kernel.RegionConnectionBranchChanged" xml:space="preserve"><value>Region creating-operation connection branch changed; explicitly reselect the complete group.</value></data>
+  <data name="Kernel.RegionConnectionBranchUnknown" xml:space="preserve"><value>Unknown creating-operation region connection branch.</value></data>
+  <data name="Kernel.RegionConnectionTableMissing" xml:space="preserve"><value>Missing complete creating-operation region connection witness table.</value></data>
+  <data name="Kernel.RegionConnectionWitnessMissing" xml:space="preserve"><value>Missing owned region connection witness.</value></data>
+  <data name="Kernel.RegionEndpointProvidersDisagree" xml:space="preserve"><value>Whole-region generated endpoint providers disagree.</value></data>
+  <data name="Kernel.RegionLoopChanged" xml:space="preserve"><value>Region loop direction, containment or output count changed; keep the last valid group and reselect.</value></data>
+  <data name="Kernel.RegionProviderChangedSource" xml:space="preserve"><value>Whole-region provider changed its source/loop count or authored distance.</value></data>
+  <data name="Kernel.RegionSourceSlotsChanged" xml:space="preserve"><value>Region source slots changed; explicitly reselect them.</value></data>
+  <data name="Kernel.ResumeFrozenRegionGroup" xml:space="preserve"><value>Resume or explicitly reselect the frozen whole region group.</value></data>
+  <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>Review input no longer matches this document instance and geometry.</value></data>
+  <data name="Kernel.SectionPlaneInvalid" xml:space="preserve"><value>Section normal must be a unit vector and offset must be finite within ±1e9 mm.</value></data>
+  <data name="Kernel.SegmentZeroLength" xml:space="preserve"><value>A segment must have nonzero length.</value></data>
+  <data name="Kernel.SolverChangedRegionIntent" xml:space="preserve"><value>Solver changed complete region intent, correspondence or derived values.</value></data>
+  <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>Spline knots require controls.</value></data>
+  <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>A staged region distance needs its current unfrozen group and a finite nonzero value.</value></data>
+  <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>Uninitialized exact boundary controls.</value></data>
+  <data name="Kernel.UnknownDeliveryOutput" xml:space="preserve"><value>Unknown delivery output.</value></data>
+  <data name="Kernel.WholeRegionSourceChangedFamily" xml:space="preserve"><value>Whole-region source changed family; explicitly reselect it.</value></data>
 </root>

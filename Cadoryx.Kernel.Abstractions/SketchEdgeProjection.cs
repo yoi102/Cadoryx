@@ -12,7 +12,7 @@ public sealed record ExactSketchEdgeProjection(DefinitionId Part,ExactTopologySe
     {
         CadGuard.Id(Part);Selection.Validate();Source.Validate();TargetPlane.Validate();Curve.Validate();
         if(Selection.Kind!=HistoryShapeKind.Edge||Selection.Asset!=Source.AssetId||Selection.Revision!=Source.Revision)
-            throw new CadValidationException("Edge projection identity differs from its exact asset.");
+            throw CadMessage.Failure("Kernel.EdgeProjectionIdentityDiffers","Edge projection identity differs from its exact asset.");
     }
 }
 public interface ISketchEdgeProjector

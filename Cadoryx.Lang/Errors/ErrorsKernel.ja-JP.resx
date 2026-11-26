@@ -12,4 +12,64 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Kernel.BridgeUndeclaredParallelPrefix" xml:space="preserve"><value>ブリッジは宣言されていない平行ソースの接頭部を継承できません。</value></data>
+  <data name="Kernel.ClampedSplineEndpointsMismatch" xml:space="preserve"><value>クランプ スプラインの端点は制御点と一致しなければなりません。</value></data>
+  <data name="Kernel.CurveNeedsOneRepresentation" xml:space="preserve"><value>曲線にはちょうど 1 つの形状表現が必要です。</value></data>
+  <data name="Kernel.DeferredEquationNeedsActiveGroup" xml:space="preserve"><value>遅延方程式のメタデータには現在の完全なアクティブグループが必要です。</value></data>
+  <data name="Kernel.DeliveryNeedsExchangeFormat" xml:space="preserve"><value>測定用の交換形式を少なくとも 1 つ選択してください。</value></data>
+  <data name="Kernel.DerivedEquationsLostOutputIds" xml:space="preserve"><value>派生方程式は所有する正確な出力 ID をすべて保持しなければなりません。</value></data>
+  <data name="Kernel.DerivedEquationsNeedNaturalGroups" xml:space="preserve"><value>派生ローカル方程式には正確なアクティブ自然グループが必要です。</value></data>
+  <data name="Kernel.DrawingTemplateImportUnavailable" xml:space="preserve"><value>図面テンプレートのインポートは利用できません。</value></data>
+  <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>エッジ投影の識別子が正確なアセットと一致しません。</value></data>
+  <data name="Kernel.EllipseEndpointsDiffer" xml:space="preserve"><value>楕円の端点が有限区間と一致しません。</value></data>
+  <data name="Kernel.ExpressionEndpointsDiffer" xml:space="preserve"><value>式曲線の端点が正確な有限区間と一致しません。</value></data>
+  <data name="Kernel.FreeformEndpointsDiffer" xml:space="preserve"><value>自由曲線の端点が有限区間と一致しません。</value></data>
+  <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>合成したネイティブ履歴がエントリ数の上限を超えています。</value></data>
+  <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>合成したネイティブ履歴が段階数の上限を超えています。</value></data>
+  <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>ネイティブ履歴の段階が欠けています。</value></data>
+  <data name="Kernel.HistoryStagesNotShared" xml:space="preserve"><value>ネイティブ履歴の各段階が同じ不変の中間結果を共有していません。</value></data>
+  <data name="Kernel.InvalidCircularInterval" xml:space="preserve"><value>円弧曲線の区間が無効です。</value></data>
+  <data name="Kernel.InvalidQuadraticCurve" xml:space="preserve"><value>二次曲線の定義が無効です。</value></data>
+  <data name="Kernel.MeshAngleExceedsPi" xml:space="preserve"><value>メッシュ角度は PI を超えてはなりません。</value></data>
+  <data name="Kernel.MeshBadlyShapedElements" xml:space="preserve"><value>メッシュに形状の悪い要素があります（最小角 {0:0.##}°）。別のメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshBodyBoundaryFailed" xml:space="preserve"><value>ボディ境界をメッシュ化できません。</value></data>
+  <data name="Kernel.MeshBoundaryPointOffSurface" xml:space="preserve"><value>ボディ境界上の点が自身のサーフェス上にありません。このボディはメッシュ化できません。</value></data>
+  <data name="Kernel.MeshCornersTooClose" xml:space="preserve"><value>ボディの 2 つの角が近すぎてメッシュ化できません。</value></data>
+  <data name="Kernel.MeshDiffersFromBody" xml:space="preserve"><value>メッシュとボディの差が大きすぎます（体積 {0:P3}、面積 {1:P3}、最悪の面 {2:P2}）。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshDoesNotCoverFace" xml:space="preserve"><value>メッシュがボディの面 {0} を覆っていません（面積の差 {1:P2}）。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshDoesNotFollowBody" xml:space="preserve"><value>メッシュが ({0:0.###}, {1:0.###}, {2:0.###}) mm 付近でボディに沿っていません。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshElementLimit" xml:space="preserve"><value>要素数は最大 {0} 個までです。</value></data>
+  <data name="Kernel.MeshElementWithoutVolume" xml:space="preserve"><value>メッシュに体積のない要素があります。別のメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshFaceNoTriangulation" xml:space="preserve"><value>ボディの面に三角形分割がありません。</value></data>
+  <data name="Kernel.MeshFallsApart" xml:space="preserve"><value>メッシュが複数の部分に分かれています。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshNeedsTooManyElements" xml:space="preserve"><value>メッシュに {0} 個を超える要素が必要です。より大きなメッシュサイズを選んでください。</value></data>
+  <data name="Kernel.MeshNeedsTooManyElementsDetails" xml:space="preserve"><value>メッシュには {0} 個を超える要素が必要です。より大きいメッシュサイズを選択するか、ボディの細かい形状を削除してください。</value></data>
+  <data name="Kernel.MeshNoElementsInside" xml:space="preserve"><value>ボディ内部に要素が見つかりません。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshSizeNotPositive" xml:space="preserve"><value>メッシュサイズは mm 単位の正の数値でなければなりません。</value></data>
+  <data name="Kernel.MeshSurfaceNotClosed" xml:space="preserve"><value>メッシュ表面が ({0:0.###}, {1:0.###}, {2:0.###}) mm 付近で閉じていません。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshTooManyElements" xml:space="preserve"><value>メッシュには {0} 個の要素が必要で、上限 {1} を超えています。より大きいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.OutputCorrespondenceUnproved" xml:space="preserve"><value>出力の種類と元のソーススロットでは、作成者との完全な対応を証明できません。</value></data>
+  <data name="Kernel.ParallelOutputTraversalUnknown" xml:space="preserve"><value>平行出力のソース走査が不明か、有限操作の接頭部が不完全です。</value></data>
+  <data name="Kernel.ParallelPrefixMissing" xml:space="preserve"><value>平行接頭部がありません。</value></data>
+  <data name="Kernel.ProviderChangedParallelOperation" xml:space="preserve"><value>提供元が平行操作の距離または方向を変更しました。</value></data>
+  <data name="Kernel.ProviderChangedSourceIdentity" xml:space="preserve"><value>提供元が宣言済みソースの識別子、種類または走査を変更しました。</value></data>
+  <data name="Kernel.ProviderReplacedParallelSource" xml:space="preserve"><value>提供元が平行ソースの値を置き換えました。</value></data>
+  <data name="Kernel.RegionConnectionBranchChanged" xml:space="preserve"><value>領域作成操作の接続分岐が変わりました。グループ全体を明示的に再選択してください。</value></data>
+  <data name="Kernel.RegionConnectionBranchUnknown" xml:space="preserve"><value>作成操作の領域接続分岐が不明です。</value></data>
+  <data name="Kernel.RegionConnectionTableMissing" xml:space="preserve"><value>作成操作の領域接続を示す完全な証跡表がありません。</value></data>
+  <data name="Kernel.RegionConnectionWitnessMissing" xml:space="preserve"><value>所有する領域接続の証跡がありません。</value></data>
+  <data name="Kernel.RegionEndpointProvidersDisagree" xml:space="preserve"><value>領域全体で生成された端点の提供元が一致しません。</value></data>
+  <data name="Kernel.RegionLoopChanged" xml:space="preserve"><value>領域ループの向き、包含関係または出力数が変わりました。最後の有効なグループを保持して再選択してください。</value></data>
+  <data name="Kernel.RegionProviderChangedSource" xml:space="preserve"><value>領域全体の提供元がソース／ループ数または指定距離を変更しました。</value></data>
+  <data name="Kernel.RegionSourceSlotsChanged" xml:space="preserve"><value>領域のソーススロットが変わりました。明示的に再選択してください。</value></data>
+  <data name="Kernel.ResumeFrozenRegionGroup" xml:space="preserve"><value>固定された領域全体のグループを再開するか、明示的に再選択してください。</value></data>
+  <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>レビュー入力がこのドキュメントのインスタンスと形状に一致しなくなりました。</value></data>
+  <data name="Kernel.SectionPlaneInvalid" xml:space="preserve"><value>断面の法線は単位ベクトルで、オフセットは ±1e9 mm 以内の有限値でなければなりません。</value></data>
+  <data name="Kernel.SegmentZeroLength" xml:space="preserve"><value>線分の長さは 0 にできません。</value></data>
+  <data name="Kernel.SolverChangedRegionIntent" xml:space="preserve"><value>ソルバーが領域全体の意図、対応関係または派生値を変更しました。</value></data>
+  <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>スプラインのノットには制御点が必要です。</value></data>
+  <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>段階的な領域距離には、現在の固定されていないグループと有限の 0 以外の値が必要です。</value></data>
+  <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>正確な境界の制御点が初期化されていません。</value></data>
+  <data name="Kernel.UnknownDeliveryOutput" xml:space="preserve"><value>不明な納品出力です。</value></data>
+  <data name="Kernel.WholeRegionSourceChangedFamily" xml:space="preserve"><value>領域全体のソースの種類が変わりました。明示的に再選択してください。</value></data>
 </root>

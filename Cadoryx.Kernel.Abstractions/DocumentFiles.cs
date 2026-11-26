@@ -13,7 +13,7 @@ public sealed record DocumentFileReceipt(string Kind, string Path, string Format
 public interface IDocumentFileService
 {
     Task<DrawingTemplateDefinition> ReadDrawingTemplateAsync(string path,CancellationToken token=default)=>
-        throw new NotSupportedException("Drawing template import is unavailable.");
+        throw new CadMessage("Kernel.DrawingTemplateImportUnavailable","Drawing template import is unavailable.").On(new NotSupportedException("Drawing template import is unavailable."));
     Task<DocumentFileReceipt> WriteAsync(DocumentSnapshot snapshot, IAssetStore assets,
         DocumentFileRequest request, CancellationToken token = default);
 }

@@ -10,7 +10,7 @@ public sealed record CuttingPlane(Vector3d Normal,double OffsetMm)
     {
         Normal.Validate();
         if(Math.Abs(Normal.Length-1)>1e-10||!double.IsFinite(OffsetMm)||Math.Abs(OffsetMm)>1e9)
-            throw new CadValidationException("Section normal must be a unit vector and offset must be finite within ±1e9 mm.");
+            throw CadMessage.Failure("Kernel.SectionPlaneInvalid","Section normal must be a unit vector and offset must be finite within ±1e9 mm.");
     }
 }
 public enum BodyPairRelation { Separated,Touching,Contained,Interfering }
@@ -37,7 +37,7 @@ public static class GeometryInstanceGuard
                 !snapshot.Bodies.TryGetValue(input.BodyId,out var body)||body.PartId!=occurrence.DefinitionId||
                 body.Geometry!=input.Geometry||occurrence.WorldTransform!=input.WorldTransform||
                 body.Producer is {} producer&&snapshot.Features[producer].IsStale)
-                throw new CadValidationException("Review input no longer matches this document instance and geometry.");
+                throw CadMessage.Failure("Kernel.ReviewInputStale","Review input no longer matches this document instance and geometry.");
         }
     }
 }

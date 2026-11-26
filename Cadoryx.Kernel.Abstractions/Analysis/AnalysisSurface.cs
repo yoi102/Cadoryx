@@ -38,11 +38,11 @@ public sealed class AnalysisSurface
         if(n is <4 or >MaximumTriangles||Triangles.Length!=3*n||TriangleParameters.Length!=6*n||FaceCount<1||FaceAreas.Length!=FaceCount||FaceIndices.Length!=FaceCount||
             Corners.Length!=CornerFaces.Length||TriangleFaces.Any(f=>f<0||f>=FaceCount)||!double.IsFinite(VolumeMm3)||VolumeMm3<=0||FaceAreas.Any(a=>!double.IsFinite(a)||a<=0)||
             Triangles.Any(p=>!double.IsFinite(p.X+p.Y+p.Z)))
-            throw new CadValidationException("The body boundary cannot be meshed.");
+            throw CadMessage.Failure("Kernel.MeshBodyBoundaryFailed","The body boundary cannot be meshed.");
         foreach(var e in Edges)
             if(e.Points.Length<2||e.Points.Length!=e.Parameters.Length||e.Start<0||e.Start>=Corners.Length||e.End<0||e.End>=Corners.Length||e.Faces.IsDefaultOrEmpty||
                 e.Faces.Any(f=>f<0||f>=FaceCount)||e.Points.Any(p=>!double.IsFinite(p.X+p.Y+p.Z))||e.Parameters.Any(t=>!double.IsFinite(t)))
-                throw new CadValidationException("The body boundary cannot be meshed.");
+                throw CadMessage.Failure("Kernel.MeshBodyBoundaryFailed","The body boundary cannot be meshed.");
     }
 }
 

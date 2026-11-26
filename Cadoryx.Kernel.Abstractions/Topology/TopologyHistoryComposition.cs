@@ -13,18 +13,18 @@ public static class TopologyHistoryComposition
     public static TopologyHistory Compose(IReadOnlyList<TopologyHistory> stages,string adapter,CancellationToken token=default)
     {
         token.ThrowIfCancellationRequested();CadGuard.Name(adapter);
-        if(stages.Count is <2 or >MaximumStages)throw new CadValidationException("Composed native history exceeds its stage budget.");
+        if(stages.Count is <2 or >MaximumStages)throw CadMessage.Failure("Kernel.HistoryStageBudgetExceeded","Composed native history exceeds its stage budget.");
         long total=0;var indices=new List<Index>(stages.Count);
         for(int i=0;i<stages.Count;i++)
         {
-            token.ThrowIfCancellationRequested();var stage=stages[i]??throw new CadValidationException("A native history stage is missing.");stage.Validate();
-            total+=stage.Entries.Length;if(total>MaximumEntries)throw new CadValidationException("Composed native history exceeds its entry budget.");
+            token.ThrowIfCancellationRequested();var stage=stages[i]??throw CadMessage.Failure("Kernel.HistoryStageMissing","A native history stage is missing.");stage.Validate();
+            total+=stage.Entries.Length;if(total>MaximumEntries)throw CadMessage.Failure("Kernel.HistoryEntryBudgetExceeded","Composed native history exceeds its entry budget.");
             if(i>0)
             {
                 var previous=stages[i-1];
                 if(previous.ResultRevision!=stage.SourceRevision||previous.ResultAsset!=stage.SourceAsset||
                     previous.ResultFingerprint!=stage.SourceFingerprint||previous.ResultCount!=stage.SourceCount)
-                    throw new CadValidationException("Native history stages do not share the same immutable intermediate result.");
+                    throw CadMessage.Failure("Kernel.HistoryStagesNotShared","Native history stages do not share the same immutable intermediate result.");
             }
             indices.Add(new(stage));
         }
