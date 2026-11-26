@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Threading;
 using Cadoryx.ViewModels;
+using Cadoryx.wpf.Controls;
 using MahApps.Metro.Controls;
 
 namespace Cadoryx.wpf.Views;
@@ -11,7 +12,7 @@ public partial class AssemblyRepetitionEditorWindow:MetroWindow
     public AssemblyRepetitionEditorViewModel Editor {get;}
     private bool closing,closeReady;
     public AssemblyRepetitionEditorWindow(AssemblyRepetitionEditorViewModel editor)
-    {Editor=editor;InitializeComponent();DataContext=editor;editor.CloseRequested+=OnClose;Closing+=OnClosing;}
+    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;editor.CloseRequested+=OnClose;Closing+=OnClosing;}
     private void OnClose(object? sender,EventArgs e){if(!closing)Close();}
     private async void OnClosing(object? sender,CancelEventArgs e)
     {

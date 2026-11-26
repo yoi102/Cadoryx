@@ -16,7 +16,7 @@ public partial class ContourLocalEditorWindow:MetroWindow
     private bool closing,closeReady;
     public ContourLocalEditorWindow(ContourLocalEditorViewModel editor)
     {
-        Editor=editor;InitializeComponent();Height=Math.Min(Height,SystemParameters.WorkArea.Height-32);DataContext=editor;
+        Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;
         Host=new(editor.Assets);ViewportContainer.Child=Host;Host.Ready+=OnReady;Host.Error+=OnError;
         Editor.SceneChanged+=OnScene;Editor.CloseRequested+=OnClose;Closing+=OnClosing;
     }

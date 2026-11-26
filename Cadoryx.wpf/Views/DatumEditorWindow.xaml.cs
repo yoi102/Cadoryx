@@ -15,7 +15,7 @@ public partial class DatumEditorWindow:MetroWindow
     public OcctViewportHost Host {get;}
     private bool closing,closeReady;
     public DatumEditorWindow(DatumEditorViewModel editor)
-    {Editor=editor;InitializeComponent();Height=Math.Min(Height,SystemParameters.WorkArea.Height-32);DataContext=editor;Host=new(editor.Assets);ViewportContainer.Child=Host;Host.Ready+=OnReady;Host.Error+=OnError;editor.SceneChanged+=OnScene;editor.CloseRequested+=OnClose;Closing+=OnClosing;}
+    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Host=new(editor.Assets);ViewportContainer.Child=Host;Host.Ready+=OnReady;Host.Error+=OnError;editor.SceneChanged+=OnScene;editor.CloseRequested+=OnClose;Closing+=OnClosing;}
     private void OnReady(object? sender,EventArgs e){Host.Viewport!.LocalTopologySelected+=OnPick;Refresh();Host.Viewport.FitAll();}
     private async void OnPick(object? sender,Cadoryx.Rendering.Occt.LocalTopologyPick pick)
     {if(Editor.CanPickNative&&pick.Exact is {} selection){await Editor.PickExactAsync(selection);Refresh();}}

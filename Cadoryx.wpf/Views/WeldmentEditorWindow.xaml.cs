@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using Cadoryx.ViewModels;
+using Cadoryx.wpf.Controls;
 using MahApps.Metro.Controls;
 
 namespace Cadoryx.wpf.Views;
@@ -11,7 +12,7 @@ public partial class WeldmentEditorWindow:MetroWindow
     private bool closing,closeReady;
     public WeldmentEditorWindow(WeldmentEditorViewModel editor)
     {
-        Editor=editor;InitializeComponent();DataContext=editor;Editor.CloseRequested+=OnClose;Closing+=OnClosing;
+        Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Editor.CloseRequested+=OnClose;Closing+=OnClosing;
     }
     private void OnClose(object? sender,EventArgs e)=>Close();
     private async void OnClosing(object? sender,CancelEventArgs e)
