@@ -812,8 +812,115 @@
     <value>Document changed. Close and reopen this window.</value>
   </data>
   <data name="LocalFeatureScope" xml:space="preserve">
-    <value>Edits the shared box definition. One edge per feature; further operations on the result are not yet supported.</value>
+    <value>On a box source the feature edits the shared box definition and can take several edges. On the result of an earlier feature (a chained source) pick one exact edge; further local features can be added on that result.</value>
   </data>
+  <data name="ParamFieldRadius" xml:space="preserve"><value>Radius</value></data>
+  <data name="ParamFieldHeight" xml:space="preserve"><value>Height</value></data>
+  <data name="ParamFieldBottomRadius" xml:space="preserve"><value>Bottom radius</value></data>
+  <data name="ParamFieldTopRadius" xml:space="preserve"><value>Top radius</value></data>
+  <data name="ParamFieldMajorRadius" xml:space="preserve"><value>Major radius</value></data>
+  <data name="ParamFieldMinorRadius" xml:space="preserve"><value>Tube radius</value></data>
+  <data name="ParamFieldTopX" xml:space="preserve"><value>Top width X</value></data>
+  <data name="ParamFieldDistance" xml:space="preserve"><value>Distance</value></data>
+  <data name="ParamFieldBackward" xml:space="preserve"><value>Backward distance</value></data>
+  <data name="ParamFieldAngle" xml:space="preserve"><value>Angle</value></data>
+  <data name="ParamFieldCount" xml:space="preserve"><value>Count</value></data>
+  <data name="ParamFieldSpacing" xml:space="preserve"><value>Spacing</value></data>
+  <data name="ParamFieldDiameter" xml:space="preserve"><value>Diameter</value></data>
+  <data name="ParamFieldDepth" xml:space="preserve"><value>Depth</value></data>
+  <data name="ParamFieldThreadDepth" xml:space="preserve"><value>Thread depth</value></data>
+  <data name="ParamFieldU" xml:space="preserve"><value>Position U</value></data>
+  <data name="ParamFieldV" xml:space="preserve"><value>Position V</value></data>
+  <data name="ParamFieldHeadDiameter" xml:space="preserve"><value>Head diameter</value></data>
+  <data name="ParamFieldHeadDepth" xml:space="preserve"><value>Counterbore depth</value></data>
+  <data name="ParamFieldHeadAngle" xml:space="preserve"><value>Countersink angle</value></data>
+  <data name="ParamFieldThickness" xml:space="preserve"><value>Thickness</value></data>
+  <data name="ParamFieldTwist" xml:space="preserve"><value>Twist</value></data>
+  <data name="ParamFieldEndScale" xml:space="preserve"><value>End scale</value></data>
+  <data name="ParamFieldSize" xml:space="preserve"><value>Radius / distance</value></data>
+  <data name="ParamFieldSecondDistance" xml:space="preserve"><value>Second distance</value></data>
+  <data name="ParamFieldStartRadius" xml:space="preserve"><value>Start radius</value></data>
+  <data name="ParamFieldEndRadius" xml:space="preserve"><value>End radius</value></data>
+  <data name="ParamFieldOffset" xml:space="preserve"><value>Offset</value></data>
+  <data name="ParamFieldValue" xml:space="preserve"><value>Value</value></data>
+  <data name="ParamFieldBendRadius" xml:space="preserve"><value>Bend radius</value></data>
+  <data name="ParamFieldKFactor" xml:space="preserve"><value>K-factor</value></data>
+  <data name="ParamFieldLength" xml:space="preserve"><value>Length</value></data>
+  <data name="ParamFieldStartInset" xml:space="preserve"><value>Start inset</value></data>
+  <data name="ParamFieldEndInset" xml:space="preserve"><value>End inset</value></data>
+  <data name="ParamFieldWidth" xml:space="preserve"><value>Width</value></data>
+  <data name="ParamFieldWall" xml:space="preserve"><value>Wall thickness</value></data>
+  <data name="ParamFieldRotation" xml:space="preserve"><value>Rotation</value></data>
+  <data name="ParamFieldOuterDiameter" xml:space="preserve"><value>Outer diameter</value></data>
+  <data name="ParamFieldLeg" xml:space="preserve"><value>Leg length</value></data>
+  <data name="ParamFieldFirstDerivative" xml:space="preserve"><value>Start derivative</value></data>
+  <data name="ParamFieldLastDerivative" xml:space="preserve"><value>End derivative</value></data>
+  <data name="ParamFieldParameterFormat" xml:space="preserve"><value>Parameter {0}</value></data>
+  <data name="ParamFieldSeedFormat" xml:space="preserve"><value>Start value {0}</value></data>
+  <data name="ParamFieldLowerFormat" xml:space="preserve"><value>Lower bound {0}</value></data>
+  <data name="ParamFieldUpperFormat" xml:space="preserve"><value>Upper bound {0}</value></data>
+  <data name="ParamFieldFlangeFormat" xml:space="preserve"><value>Flange {0} · {1}</value></data>
+  <data name="ParamFieldConstraintFormat" xml:space="preserve"><value>Constraint {0}</value></data>
+  <data name="ParamFieldDraftFormat" xml:space="preserve"><value>Draft angle {0}</value></data>
+  <data name="ParamFieldContourFormat" xml:space="preserve"><value>Contour {0} · {1}</value></data>
+  <data name="ParamFieldSampleFormat" xml:space="preserve"><value>Sample {0} radius</value></data>
+  <data name="ParamFieldPoleFormat" xml:space="preserve"><value>Control point {0} radius</value></data>
+  <data name="ParameterApplyFirstFormat" xml:space="preserve"><value>The edited row is not applied yet: click “{0}” first, then preview.</value></data>
+  <data name="DatumApplyFirstFormat" xml:space="preserve"><value>The edited datum is not applied yet: click “{0}” first, then preview.</value></data>
+  <data name="DatumOwnershipFixed" xml:space="preserve"><value>A datum stays in its part. Create a new datum for another part.</value></data>
+  <data name="DatumBoxMinFormat" xml:space="preserve"><value>{0} min face</value></data>
+  <data name="DatumBoxMaxFormat" xml:space="preserve"><value>{0} max face</value></data>
+  <data name="DatumSourceExactFace" xml:space="preserve"><value>Picked face</value></data>
+  <data name="DatumSourceAxisNormal" xml:space="preserve"><value>Normal to an axis</value></data>
+  <data name="DatumWorkPlaneOccurrence" xml:space="preserve"><value>Instance for the work plane</value></data>
+  <data name="DatumNormalAxisLabel" xml:space="preserve"><value>Normal axis</value></data>
+  <data name="DatumNormalPointLabel" xml:space="preserve"><value>Point on the plane (optional)</value></data>
+  <data name="LocalFeatureOtherOutput" xml:space="preserve"><value>The picked edge belongs to another result; pick on the current result.</value></data>
+  <data name="LocalFeatureSelectEdgeFirst" xml:space="preserve"><value>Select an edge first.</value></data>
+  <data name="LocalFeatureReselectEdge" xml:space="preserve"><value>Reselect an edge on the current upstream result.</value></data>
+  <data name="LocalFeatureUnsupportedEdit" xml:space="preserve"><value>This local feature cannot be edited with these settings.</value></data>
+  <data name="LocalFeatureChainedOneEdge" xml:space="preserve"><value>On the result of an earlier feature use one edge; two distances apply only to chamfers and an end radius only to fillets.</value></data>
+  <data name="LocalFeatureSelectSupport" xml:space="preserve"><value>Select the chamfer support face on this result.</value></data>
+  <data name="LocalFeatureHistoryUnverifiedFormat" xml:space="preserve"><value>The edge history is not uniquely verified: {0}</value></data>
+  <data name="LocalFeatureEditedStale" xml:space="preserve"><value>The edited feature became out of date.</value></data>
+  <data name="LocalFeatureErrorFormat" xml:space="preserve"><value>Local feature failed: {0}</value></data>
+  <data name="ExtrusionFeatureLabel" xml:space="preserve"><value>Extrusion to edit</value></data>
+  <data name="ExtrusionTargetBody" xml:space="preserve"><value>Target body</value></data>
+  <data name="ExtrusionLinkedNeedsProfile" xml:space="preserve"><value>Choose a replacement profile for the linked extrusion.</value></data>
+  <data name="ExtrusionSupportOnTarget" xml:space="preserve"><value>Choose a planar support face on the target body.</value></data>
+  <data name="AssemblyPatternDatumMissing" xml:space="preserve"><value>The datum of this assembly array is no longer available.</value></data>
+  <data name="MechanismJointName" xml:space="preserve"><value>Joint</value></data>
+  <data name="MechanismRelationName" xml:space="preserve"><value>Relation</value></data>
+  <data name="MechanismOriginX" xml:space="preserve"><value>Origin X (mm)</value></data>
+  <data name="MechanismOriginY" xml:space="preserve"><value>Origin Y (mm)</value></data>
+  <data name="MechanismOriginZ" xml:space="preserve"><value>Origin Z (mm)</value></data>
+  <data name="MechanismAxisX" xml:space="preserve"><value>Axis X</value></data>
+  <data name="MechanismAxisY" xml:space="preserve"><value>Axis Y</value></data>
+  <data name="MechanismAxisZ" xml:space="preserve"><value>Axis Z</value></data>
+  <data name="MechanismDirectionX" xml:space="preserve"><value>Reference X</value></data>
+  <data name="MechanismDirectionY" xml:space="preserve"><value>Reference Y</value></data>
+  <data name="MechanismDirectionZ" xml:space="preserve"><value>Reference Z</value></data>
+  <data name="MechanismUnit" xml:space="preserve"><value>Unit</value></data>
+  <data name="MechanismNoInterference" xml:space="preserve"><value>The kernel cannot check interference.</value></data>
+  <data name="SurfaceTrimTool" xml:space="preserve"><value>Trimming tool (solid or sheet)</value></data>
+  <data name="SurfaceReplacementSheet" xml:space="preserve"><value>Replacement sheet</value></data>
+  <data name="GuidedSectionPlacement" xml:space="preserve"><value>Section placement after detaching</value></data>
+  <data name="GuidedPathPlacement" xml:space="preserve"><value>Path placement after detaching</value></data>
+  <data name="GuidedSupportPlacement" xml:space="preserve"><value>Support placement</value></data>
+  <data name="GuidedSupportUnsupported" xml:space="preserve"><value>The kernel cannot copy faces as supports.</value></data>
+  <data name="SurfaceKindPlane" xml:space="preserve"><value>Plane</value></data>
+  <data name="SurfaceKindCylinder" xml:space="preserve"><value>Cylinder</value></data>
+  <data name="SurfaceKindCone" xml:space="preserve"><value>Cone</value></data>
+  <data name="SurfaceKindSphere" xml:space="preserve"><value>Sphere</value></data>
+  <data name="SurfaceKindTorus" xml:space="preserve"><value>Torus</value></data>
+  <data name="SurfaceKindBSpline" xml:space="preserve"><value>B-spline surface</value></data>
+  <data name="SurfaceKindBezier" xml:space="preserve"><value>Bézier surface</value></data>
+  <data name="SurfaceKindExtrusion" xml:space="preserve"><value>Extruded surface</value></data>
+  <data name="SurfaceKindRevolution" xml:space="preserve"><value>Revolved surface</value></data>
+  <data name="SurfaceKindOffset" xml:space="preserve"><value>Offset surface</value></data>
+  <data name="SurfaceKindTrimmed" xml:space="preserve"><value>Trimmed surface</value></data>
+  <data name="GridSecondStepZero" xml:space="preserve"><value>The second direction spacing must not be zero.</value></data>
+  <data name="GridSecondCountRange" xml:space="preserve"><value>Second direction count: 1 (single row) or 2–256.</value></data>
   <data name="InspectReference" xml:space="preserve">
     <value>Check reference</value>
   </data>
@@ -2294,7 +2401,7 @@
     <value>Thickness (mm)</value>
   </data>
   <data name="GridSecondCount" xml:space="preserve">
-    <value>Second direction count (grid)</value>
+    <value>Second direction count (grid; 1 = single row)</value>
   </data>
   <data name="GridSecondStep" xml:space="preserve">
     <value>Second direction spacing (mm)</value>

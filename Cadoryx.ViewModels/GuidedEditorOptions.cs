@@ -80,14 +80,22 @@ public partial class GuidedEditorViewModel
         try
         {
             if(SelectedSupportBody is not {} choice||!baseline.Snapshot.Bodies.TryGetValue(choice.Value,out var body))throw new CadValidationException(Text("GuidedSupportChooseBody","Choose the body to copy a face from."));
-            if(kernel is not Cadoryx.Kernel.Abstractions.ISweepSupportReader reader)throw new NotSupportedException("The kernel cannot copy faces as supports.");
+            if(kernel is not Cadoryx.Kernel.Abstractions.ISweepSupportReader reader)throw new NotSupportedException(Strings.GuidedSupportUnsupported);
             foreach(var face in await reader.ReadSupportFacesAsync(body.Geometry,document.Session.Assets))
-                SupportFaces.Add(new(face.Surface,$"{Strings.Face} #{face.Face} · {face.Kind} · {face.Surface.UCount}×{face.Surface.VCount}"));
-            Status=SupportFaces.Count==0?Text("GuidedSupportNoFaces","The body has no face with an exact B-spline form."):Strings.GuidedHint;
+                SupportFaces.Add(new(face.Surface,$"{Strings.Face} #{face.Face} · {SurfaceKindLabel(face.Kind)} · {face.Surface.UCount}×{face.Surface.VCount}"));
+            Status=SupportFaces.Count==0?Text("GuidedSupportNoFaces","The body has no face with an exact B-spline form."):"";
         }
         catch(Exception e)when(e is CadValidationException or NotSupportedException or InvalidOperationException){Status=string.Format(Strings.ParameterError,e.Message);}
     }
 
+    /// <summary>The kind of a copied face in words; the kernel names it after its surface class (Plane, BSplineSurface, …).</summary>
+    public static string SurfaceKindLabel(string kind)=>kind switch
+    {
+        "Plane"=>Strings.SurfaceKindPlane,"CylindricalSurface"=>Strings.SurfaceKindCylinder,"ConicalSurface"=>Strings.SurfaceKindCone,
+        "SphericalSurface"=>Strings.SurfaceKindSphere,"ToroidalSurface"=>Strings.SurfaceKindTorus,"BSplineSurface"=>Strings.SurfaceKindBSpline,
+        "BezierSurface"=>Strings.SurfaceKindBezier,"SurfaceOfLinearExtrusion"=>Strings.SurfaceKindExtrusion,"SurfaceOfRevolution"=>Strings.SurfaceKindRevolution,
+        "OffsetSurface"=>Strings.SurfaceKindOffset,"RectangularTrimmedSurface"=>Strings.SurfaceKindTrimmed,_=>kind
+    };
     private void LoadSweepOptions(SweepOptions? options)
     {
         if(options is null)return;

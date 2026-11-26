@@ -3,6 +3,9 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:dk="clr-namespace:Cadoryx.wpf.Controls"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ d:DataContext="{d:DesignInstance Type=vm:RepetitionEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.Repetition}}"
  Width="820" Height="800" MinWidth="700" MinHeight="650" WindowStartupLocation="CenterOwner">
  <Grid Margin="18">
@@ -33,7 +36,7 @@
     <TextBlock Text="{Binding PresentationSummary}" TextWrapping="Wrap" Margin="0,0,0,10"/>
     <UniformGrid Columns="2">
      <StackPanel Margin="0,0,12,10"><TextBlock Text="{Binding CountLabel}" TextWrapping="Wrap"/>
-      <mah:NumericUpDown x:Name="CountInput" Value="{Binding Count}" Minimum="1" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding IsArray}" Margin="0,4,0,0"/>
+      <mah:NumericUpDown x:Name="CountInput" Value="{Binding Count}" Minimum="{Binding CountMinimum}" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding IsArray}" Margin="0,4,0,0"/>
      </StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="{Binding StepLabel}"/>
       <mah:NumericUpDown x:Name="StepInput" Value="{Binding Step}" IsEnabled="{Binding CanSetStep}" Margin="0,4,0,0"/>
@@ -42,10 +45,10 @@
     <!-- Linear grid: a second direction at right angles (count 1 = a single row). -->
     <UniformGrid Columns="2" Margin="0,0,0,8">
      <StackPanel Margin="0,0,10,0"><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondCount}}"/>
-      <mah:NumericUpDown x:Name="SecondCountInput" Value="{Binding SecondCount}" Minimum="1" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding IsArray}" Margin="0,4,0,0"/>
+      <mah:NumericUpDown x:Name="SecondCountInput" Value="{Binding SecondCount}" Minimum="1" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding CanSetSecondDirection}" Margin="0,4,0,0"/>
      </StackPanel>
      <StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondStep}}"/>
-      <mah:NumericUpDown x:Name="SecondStepInput" Value="{Binding SecondStep}" IsEnabled="{Binding IsArray}" Margin="0,4,0,0"/>
+      <mah:NumericUpDown x:Name="SecondStepInput" Value="{Binding SecondStep}" IsEnabled="{Binding CanSetSecondDirection}" Margin="0,4,0,0"/>
      </StackPanel>
     </UniformGrid>
     <CheckBox x:Name="IncludeSourceInput" Content="{Binding IncludeSourceLabel}" IsChecked="{Binding IncludeSource}" IsEnabled="{Binding CanSetIncludeSource}" Margin="0,0,0,8"/>

@@ -26,6 +26,8 @@ public sealed partial class MechanismCoordinateViewModel(MechanismJointViewModel
     [ObservableProperty] private double min=rotary?-360:-100,max=rotary?360:100;
     [ObservableProperty] private bool passive;
     public double Scale=>rotary?Math.PI/180:1;
+    /// <summary>The unit of the limits and of a study range on this coordinate.</summary>
+    public string Unit=>rotary?"°":"mm";
     public string Label=>joint.Coordinates.Count>1?$"{joint.Name} [{joint.Coordinates.IndexOf(this)+1}]":joint.Label;
     public MechanismCoordinate Value=>new(id,Min*Scale,Max*Scale,Passive);
     internal void Renamed()=>OnPropertyChanged(nameof(Label));
@@ -35,14 +37,14 @@ public sealed partial class MechanismJointViewModel:ObservableObject
 {
     public Guid Id {get;init;}=Guid.NewGuid();
     public required OccurrencePath Path {get;init;}
-    [ObservableProperty] private string name="Joint";
+    [ObservableProperty] private string name=Strings.MechanismJointName;
     [ObservableProperty] private MechanismJointKind kind;
     /// <summary>The instance the joint is carried by; none for the assembly itself.</summary>
     [ObservableProperty] private MechanismOccurrenceChoice? carrier;
     [ObservableProperty] private double originX,originY,originZ,axisX,axisY,axisZ=1,directionX=1,directionY,directionZ,pitch=1;
     public ObservableCollection<MechanismCoordinateViewModel> Coordinates {get;}=[];
     public MechanismJointViewModel()=>MatchCoordinates();
-    public string Label=>$"{Name} ({Kind})";
+    public string Label=>$"{Name} ({MechanismEditorViewModel.KindLabel(Kind)})";
     public bool IsScrew=>Kind==MechanismJointKind.Screw;
     public bool HasDirection=>Kind is MechanismJointKind.Planar or MechanismJointKind.Ball;
     public event EventHandler? CoordinatesChanged;
@@ -90,7 +92,7 @@ public sealed partial class MechanismJointViewModel:ObservableObject
 public sealed partial class MechanismLoopViewModel:ObservableObject
 {
     public Guid Id {get;init;}=Guid.NewGuid();
-    [ObservableProperty] private string name="Loop";
+    [ObservableProperty] private string name=Strings.ResourceManager.GetString("MechanismLoopName",Strings.Culture)??"Loop";
     [ObservableProperty] private MechanismLoopKind kind;
     [ObservableProperty] private MechanismOccurrenceChoice? first,second;
     [ObservableProperty] private double originX,originY,originZ,axisX,axisY,axisZ=1;
@@ -109,7 +111,7 @@ public sealed partial class MechanismLoopViewModel:ObservableObject
 public sealed partial class MechanismRelationViewModel:ObservableObject
 {
     public Guid Id {get;init;}=Guid.NewGuid();
-    [ObservableProperty] private string name="Relation";
+    [ObservableProperty] private string name=Strings.MechanismRelationName;
     [ObservableProperty] private MechanismRelationKind kind;
     [ObservableProperty] private MechanismCoordinateViewModel? driver,follower;
     [ObservableProperty] private double ratio=-1;
@@ -117,7 +119,7 @@ public sealed partial class MechanismRelationViewModel:ObservableObject
     [ObservableProperty] private string cam="0:0; 90:10; 180:10; 270:0";
     public MechanismRelation Value=>new(Id,Name.Trim(),Kind,Driver?.Id??Guid.Empty,Follower?.Id??Guid.Empty,Kind==MechanismRelationKind.Cam?1:Ratio,
         Kind==MechanismRelationKind.Cam?ParseCam(Cam):[]);
-    public static ImmutableArray<CamPoint> ParseCam(string text)=>[..text.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).Select(pair=>
+    public static ImmutableArray<CamPoint> ParseCam(string text)=>[..CoordinateText.Normalize(text).Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).Select(pair=>
     {
         var parts=pair.Split(':',StringSplitOptions.TrimEntries);
         if(parts.Length!=2||!double.TryParse(parts[0],NumberStyles.Float,CultureInfo.InvariantCulture,out var a)||!double.TryParse(parts[1],NumberStyles.Float,CultureInfo.InvariantCulture,out var l))
@@ -168,6 +170,22 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
     public event EventHandler? CloseRequested;
     public bool CanEdit=>!disposed&&!IsWorking&&!document.IsReadOnly;
     public bool HasStudy=>study is not null;
+    /// <summary>Degrees for a turning driver, millimetres for a sliding one.</summary>
+    public string StudyUnit=>StudyDriver?.Unit??"°";
+    public static string KindLabel(MechanismJointKind kind)=>kind switch
+    {
+        MechanismJointKind.Revolute=>L("MechanismRevolute","Revolute"),MechanismJointKind.Slider=>L("MechanismSlider","Slider"),
+        MechanismJointKind.Cylindrical=>L("MechanismCylindrical","Cylindrical"),MechanismJointKind.Screw=>L("MechanismScrew","Screw"),
+        MechanismJointKind.Planar=>L("MechanismPlanar","Planar"),MechanismJointKind.Ball=>L("MechanismBall","Ball"),_=>kind.ToString()
+    };
+    private static (double From,double To) StudyRange(bool rotary)=>rotary?(0,360):(0,100);
+    /// <summary>The default range follows the driver: a full turn for an angle, 100 mm for a travel; a range the user typed is kept.</summary>
+    partial void OnStudyDriverChanged(MechanismCoordinateViewModel? oldValue,MechanismCoordinateViewModel? newValue)
+    {
+        bool before=oldValue?.IsRotary??true;
+        if(newValue is not null&&newValue.IsRotary!=before&&(StudyFrom,StudyTo)==StudyRange(before))(StudyFrom,StudyTo)=StudyRange(newValue.IsRotary);
+        OnPropertyChanged(nameof(StudyUnit));
+    }
 
     public MechanismEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel)
     {
@@ -258,7 +276,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
         {
             var book=Book();var snapshot=document.Session.Snapshot with{Mechanisms=book};book.Validate(snapshot);
             double scale=driver.Scale;
-            if(CheckCollisions&&kernel is not IGeometryReviewKernel)throw new NotSupportedException("The kernel cannot check interference.");
+            if(CheckCollisions&&kernel is not IGeometryReviewKernel)throw new NotSupportedException(Strings.MechanismNoInterference);
             var result=await MechanismSimulation.RunAsync(snapshot,(kernel as IGeometryReviewKernel)!,document.Session.Assets,driver.Id,StudyFrom*scale,StudyTo*scale,StudySteps,CheckCollisions,cancel.Token);
             if(disposed||cancel.IsCancellationRequested)return;
             study=result;OnPropertyChanged(nameof(HasStudy));FrameCount=result.Frames.Length-1;

@@ -36,9 +36,11 @@
     <CheckBox x:Name="SheetCloseCornersCheck" Content="{I18N {x:Static r:LangKeys.SheetMetalCloseCorners}}" IsChecked="{Binding CloseCorners}" Margin="0,0,0,8"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalFlanges}}"/>
     <DataGrid x:Name="SheetFlangeGrid" ItemsSource="{Binding Flanges}" SelectedItem="{Binding SelectedFlange}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="170" Margin="0,4,0,4">
+     <!-- The headers are words in every language (起点让位, Start radius): a narrow padding and widths by content keep them readable at the default width. -->
+     <DataGrid.ColumnHeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}"><Setter Property="Padding" Value="4,4,2,4"/></Style></DataGrid.ColumnHeaderStyle>
      <DataGrid.Columns>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEdge}}" Binding="{Binding Edge,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalLength}}" Binding="{Binding Length,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEdge}}" Binding="{Binding Edge,UpdateSourceTrigger=PropertyChanged}" Width="0.6*"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalLength}}" Binding="{Binding Length,UpdateSourceTrigger=PropertyChanged}" Width="0.8*"/>
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalAngle}}" Binding="{Binding AngleDegrees,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalStartInset}}" Binding="{Binding StartInset,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEndInset}}" Binding="{Binding EndInset,UpdateSourceTrigger=PropertyChanged}" Width="*"/>

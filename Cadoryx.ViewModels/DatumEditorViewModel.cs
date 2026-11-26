@@ -49,11 +49,13 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private double value;
     [ObservableProperty] private bool isWorking;
     [ObservableProperty] private bool isStale;
-    [ObservableProperty] private string status=Strings.DatumHint;
+    [ObservableProperty] private string status="";
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
     public bool CanConfirm=>CanEdit&&prepared is not null;
     public bool IsMidplane=>Kind==DatumPlaneKind.Midplane;
     public bool IsAngle=>Kind==DatumPlaneKind.Angle;
+    /// <summary>A midplane lies halfway between its two sources: the offset or angle value is not used.</summary>
+    public bool CanSetValue=>!IsMidplane;
     public string AssociationSummary=>string.Join("; ",associations.SketchBindings.Values.Select(b=>
         (baseline.Snapshot.Sketches.GetValueOrDefault(b.Sketch)?.Name??b.Sketch.ToString())+" → "+(Planes.FirstOrDefault(p=>p.Plane.Id==b.Datum)?.Name??b.Datum.ToString()))
         .Concat(associations.WorkPlane is {} w?[Strings.DocumentWorkPlane+" → "+(Planes.FirstOrDefault(p=>p.Plane.Id==w.Datum)?.Name??w.Datum.ToString())]:[]));
@@ -65,6 +67,11 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
     private double PlaneValue=>IsMidplane?0:originalPlaneValue??(IsAngle?Value*Math.PI/180:Value);
     public event EventHandler? CloseRequested;
     public static string KindLabel(DatumPlaneKind kind)=>kind switch{DatumPlaneKind.Offset=>Strings.DatumOffset,DatumPlaneKind.Midplane=>Strings.DatumMidplane,_=>Strings.DatumAngle};
+    internal static string SourceKindLabel(DatumSourceKind kind)=>kind switch{DatumSourceKind.ExactFace=>Strings.DatumSourceExactFace,DatumSourceKind.AxisNormal=>Strings.DatumSourceAxisNormal,DatumSourceKind.Independent=>Strings.DatumIndependent,_=>kind.ToString()};
+    internal static string BoxFaceLabel(BoxBoundary boundary)=>string.Format(System.Globalization.CultureInfo.CurrentCulture,
+        boundary is BoxBoundary.XMin or BoxBoundary.YMin or BoxBoundary.ZMin?Strings.DatumBoxMinFormat:Strings.DatumBoxMaxFormat,boundary.ToString()[..1]);
+    /// <summary>Preview uses only applied rows: name the apply button of the row that still has edits.</summary>
+    private string PendingApplyMessage()=>string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.DatumApplyFirstFormat,HasConstructionInput?Strings.DatumApplyRecipe:Strings.DatumApply);
     public DatumEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel)
     {
         this.document=document;this.kernel=kernel;baseline=document.Session.Capture();generation=document.Session.Generation;associations=baseline.Snapshot.Datums;
@@ -84,14 +91,14 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
         {
             foreach(var p in Planes.Where(p=>p.Plane.PartId==part.Id))Sources.Add(new(DatumPlaneSource.Named(p.Plane.Id),p.Name));
             foreach(var source in Planes.Where(p=>p.Plane.PartId==part.Id).SelectMany(p=>new[]{p.Plane.Primary,p.Plane.Secondary}).OfType<DatumPlaneSource>().Where(s=>s.Kind>DatumSourceKind.BoxFace).Distinct())
-                Sources.Add(new(source,source.Exact is {} exact?Evidence(exact):source.Kind.ToString()));
+                Sources.Add(new(source,source.Exact is {} exact?Evidence(exact):SourceKindLabel(source.Kind)));
             foreach(var f in baseline.Snapshot.Features.Values.Where(f=>f.PartId==part.Id&&f.Recipe is BoxRecipe&&!f.IsStale&&!f.IsSuppressed))
-                foreach(var b in Enum.GetValues<BoxBoundary>())Sources.Add(new(DatumPlaneSource.Box(f.Id,b),f.Name+" · "+b));
+                foreach(var b in Enum.GetValues<BoxBoundary>())Sources.Add(new(DatumPlaneSource.Box(f.Id,b),f.Name+" · "+BoxFaceLabel(b)));
             foreach(var s in baseline.Snapshot.Sketches.Values.Where(s=>s.PartId==part.Id).OrderBy(s=>s.Name))Sketches.Add(new(s.Id,s.Name));
             foreach(var o in baseline.Snapshot.EnumerateOccurrences().Where(o=>o.DefinitionId==part.Id))Occurrences.Add(new(o.Path,OccurrenceLabel(o.Path)));
         }
         foreach(var source in new[]{first,second}.OfType<DatumPlaneSource>().Where(s=>s.Kind>DatumSourceKind.BoxFace&&!Sources.Any(c=>c.Source==s)))
-            Sources.Add(new(source,source.Exact is {} exact?Evidence(exact):source.Kind.ToString()));
+            Sources.Add(new(source,source.Exact is {} exact?Evidence(exact):SourceKindLabel(source.Kind)));
         Primary=Sources.FirstOrDefault(s=>s.Source==first)??Sources.FirstOrDefault();Secondary=Sources.FirstOrDefault(s=>s.Source==second)??Sources.LastOrDefault();
         Sketch=Sketches.FirstOrDefault();Occurrence=Occurrences.FirstOrDefault();
         RefreshConstructionSources();
@@ -115,7 +122,7 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
             AngularAxis=OptionalAxes.FirstOrDefault(a=>a.Id==value.Plane.HingeAxis)??OptionalAxes[0];PlaneSourceFrame.Load(value.Plane.Primary.AuthoredFrame??value.Plane.Frame);pickedPlane=value.Plane.Primary.Exact;originalPlaneValue=value.Plane.Value;NotifyConstruction();}
         finally{loading=false;}
     }
-    partial void OnKindChanged(DatumPlaneKind value){OnPropertyChanged(nameof(IsMidplane));OnPropertyChanged(nameof(IsAngle));if(!loading){originalPlaneValue=null;Invalidate();}}
+    partial void OnKindChanged(DatumPlaneKind value){OnPropertyChanged(nameof(IsMidplane));OnPropertyChanged(nameof(IsAngle));OnPropertyChanged(nameof(CanSetValue));if(!loading){originalPlaneValue=null;Invalidate();}}
     partial void OnHingeChanged(DatumHinge value){if(!loading)Invalidate();}
     partial void OnPrimaryChanged(DatumSourceChoice? value){if(!loading)Invalidate();}
     partial void OnSecondaryChanged(DatumSourceChoice? value){if(!loading)Invalidate();}
@@ -134,7 +141,7 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
             if(Part is null||Primary is null||IsMidplane&&Secondary is null)throw new CadValidationException(Strings.DatumSelect);
             var p=new CadDatumPlane(SelectedPlane?.Plane.Id??Guid.NewGuid(),Part.Id,PlaneName.Trim(),Kind,Primary.Source,IsMidplane?Secondary!.Source:null,
                 PlaneValue,IsAngle?Hinge:DatumHinge.U){HingeAxis=IsAngle?AngularAxis?.Id:null};p.Validate();
-            if(SelectedPlane is {} old){if(old.Plane.PartId!=p.PartId)throw new CadValidationException("Datum ownership cannot change. Create a new datum explicitly.");p=p with{Frame=old.Plane.Frame,SourceRevisions=old.Plane.SourceRevisions,Revision=old.Plane.Revision};}
+            if(SelectedPlane is {} old){if(old.Plane.PartId!=p.PartId)throw new CadValidationException(Strings.DatumOwnershipFixed);p=p with{Frame=old.Plane.Frame,SourceRevisions=old.Plane.SourceRevisions,Revision=old.Plane.Revision};}
             Invalidate();if(SelectedPlane is {} row)Planes.Remove(row);var next=new DatumPlaneRow(p);Planes.Add(next);RefreshSources();SelectedPlane=next;Status=Strings.DatumHint;
         }
         catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
@@ -160,7 +167,7 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
         Invalidate();if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
-        if(HasPendingInput){Status=Strings.DatumHint;return;}IsWorking=true;Status=Strings.ParameterEvaluating;var cancel=new CancellationTokenSource();cancellation=cancel;
+        if(HasPendingInput){Status=PendingApplyMessage();return;}IsWorking=true;Status=Strings.ParameterEvaluating;var cancel=new CancellationTokenSource();cancellation=cancel;
         try
         {
             var edit=await UpdateAssociatedSections.PrepareCommandAsync(new SetDatumsCommand(Book),new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);

@@ -141,7 +141,7 @@ public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
     public static ImmutableArray<Vector3d> ParsePath(string text)
     {
         var points=ImmutableArray.CreateBuilder<Vector3d>();
-        foreach(var item in text.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        foreach(var item in CoordinateText.Normalize(text).Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
         {
             var values=item.Split(',',StringSplitOptions.TrimEntries)
                 .Select(v=>double.TryParse(v,NumberStyles.Float,CultureInfo.InvariantCulture,out var x)?x:double.NaN).ToArray();
@@ -182,7 +182,7 @@ public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
     public static ImmutableArray<Sketch3DConstraint> ParseConstraints(string text)
     {
         var result=ImmutableArray.CreateBuilder<Sketch3DConstraint>();
-        foreach(var item in text.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        foreach(var item in CoordinateText.Normalize(text).Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
         {
             var parts=item.Split(' ',StringSplitOptions.RemoveEmptyEntries);
             var word=ConstraintWords.FirstOrDefault(w=>string.Equals(w.Word,parts[0],StringComparison.OrdinalIgnoreCase));

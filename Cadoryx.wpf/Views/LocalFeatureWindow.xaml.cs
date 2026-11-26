@@ -14,7 +14,7 @@ public partial class LocalFeatureWindow:MetroWindow
     private bool closing,closeReady;
     public LocalFeatureWindow(LocalFeatureViewModel editor)
     {
-        Editor=editor;InitializeComponent();DataContext=editor;Host=new(editor.Assets);ViewportContainer.Child=Host;
+        Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Host=new(editor.Assets);ViewportContainer.Child=Host;
         Host.Ready+=OnReady;Host.Error+=OnError;Editor.SceneChanged+=OnScene;Editor.CloseRequested+=OnClose;Closing+=OnClosing;
     }
     private void OnReady(object? sender,EventArgs e)

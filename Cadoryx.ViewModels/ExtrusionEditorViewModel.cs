@@ -36,7 +36,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     public IReadOnlyList<ExtrusionChoice<BodyId>> Targets {get;}
     public IReadOnlyList<ExtrusionChoice<FeatureId?>> Features {get;}
     public IReadOnlyList<ExtrusionChoice<DefinitionId?>> Parts {get;}
-    public IReadOnlyList<ExtrusionChoice<Guid?>> Datums {get;}
+    public IReadOnlyList<ExtrusionChoice<Guid?>> Datums {get;private set;}=[];
     public ObservableCollection<ExtrusionProfileChoice> Profiles {get;}=[];
     public ObservableCollection<ExtrusionFaceChoice> Faces {get;}=[];
     public ObservableCollection<ExtrusionSurfaceChoice> Surfaces {get;}=[];
@@ -73,7 +73,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private double startX,startY,startZ,startRx,startRy,startRz;
     [ObservableProperty] private double limitX,limitY,limitZ=20,limitRx,limitRy,limitRz;
     [ObservableProperty] private bool isWorking,isStale;
-    [ObservableProperty] private string status=Strings.ExtrusionHint;
+    [ObservableProperty] private string status="";
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
     public bool CanConfirm=>CanEdit&&prepared is not null;
     public bool IsNew=>SelectedFeature?.Value is null;
@@ -142,7 +142,6 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
             Targets=doc.Bodies.Values.Where(b=>b.Producer is {} p&&!doc.Features[p].IsStale&&!doc.Features[p].IsSuppressed).Select(b=>new ExtrusionChoice<BodyId>(b.Id,doc.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
             Features=[new(null,Strings.ExtrusionNew),..doc.Features.Values.Where(f=>f.Recipe is ExtrudeRecipe&&!f.IsSuppressed).Select(f=>new ExtrusionChoice<FeatureId?>(f.Id,doc.Definitions[f.PartId].Name+" · "+f.Name))];
             Parts=[new(null,Strings.SelectTargetPart),..doc.Definitions.Values.OfType<PartDefinition>().Select(p=>new ExtrusionChoice<DefinitionId?>(p.Id,p.Name))];
-            Datums=[new(null,Strings.HoleManualFrame),..doc.Datums.Planes.Values.Select(p=>new ExtrusionChoice<Guid?>(p.Id,doc.Definitions[p.PartId].Name+" · "+p.Name))];
             Profiles.Add(new(null,Strings.ExtrusionProfile));foreach(var p in document.SketchProfiles)Profiles.Add(new(p.Source,p.Label));
             // The advanced editor can open while the main tool is a primitive or another part is active.
             // Its replacement choices must come from the captured author graph, not that tool's filtered list.
@@ -165,7 +164,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
             }
             seedProfile=initial.Source is {} source?new(source,doc.Sketches[source.SketchId].Name):Profiles[0];
             if(!Profiles.Contains(seedProfile))Profiles.Add(seedProfile);
-            SelectedPart=Parts.FirstOrDefault(p=>p.Value==document.SelectedTargetPart)??Parts[0];SelectedDatum=Datums[0];SelectedTarget=Targets.FirstOrDefault();
+            RefreshDatums();SelectedPart=Parts.FirstOrDefault(p=>p.Value==document.SelectedTargetPart)??Parts[0];SelectedDatum=Datums[0];SelectedTarget=Targets.FirstOrDefault();
             SelectedProfile=seedProfile;
             SelectedFeature=Features.FirstOrDefault(f=>f.Value==feature)??Features[0];
             document.InvalidatePreview();document.Session.Changed+=OnChanged;document.Detaching+=OnDetached;
@@ -187,7 +186,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
             }
             else SelectedProfile=seedProfile;
             SetStart(r.Placement);if(o.LimitPlane is {} plane)SetLimit(plane);
-            SelectedDatum=Datums.Single(d=>d.Value==o.Datum);SelectedFace=o.LimitFace is {} face?new(new(face,o.LimitGeometry!),Strings.ExtrusionFace+" #"+face.FullTopologyIndex):null;
+            RefreshDatums(o.Datum);SelectedDatum=Datums.Single(d=>d.Value==o.Datum);SelectedFace=o.LimitFace is {} face?new(new(face,o.LimitGeometry!),Strings.ExtrusionFace+" #"+face.FullTopologyIndex):null;
             if(SelectedFace is {} chosen&&!Faces.Contains(chosen))Faces.Add(chosen);
             SurfaceBranch=o.SurfaceBranch??ExtrusionSurfaceBranch.Near;
             SelectedSurface=o.Termination==ExtrusionTermination.FiniteSurface&&o.LimitFace is {} stop?
@@ -203,12 +202,25 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
         }
         finally{loading=false;Invalidate();Notify();}
     }
+    /// <summary>The datum planes of the part the extrusion goes into, without the stale ones; a datum that is already chosen stays listed.</summary>
+    private void RefreshDatums(Guid? keep=null)
+    {
+        var doc=baseline.Snapshot;var selected=keep??SelectedDatum?.Value;
+        DefinitionId? part=SelectedFeature?.Value is {} id?doc.Features[id].PartId:
+            Operation!=ExtrusionOperation.NewBody&&SelectedTarget?.Value is {} body&&doc.Bodies.TryGetValue(body,out var target)?target.PartId:SelectedPart?.Value;
+        ExtrusionChoice<Guid?>[] next=[new(null,Strings.HoleManualFrame),..doc.Datums.Planes.Values.Where(p=>(part is null||p.PartId==part)&&(!p.IsStale||p.Id==selected))
+            .Select(p=>new ExtrusionChoice<Guid?>(p.Id,doc.Definitions[p.PartId].Name+" · "+p.Name))];
+        if(Datums.SequenceEqual(next))return;
+        Datums=next;OnPropertyChanged(nameof(Datums));
+        SelectedDatum=Datums.FirstOrDefault(d=>d.Value==selected)??Datums[0];
+    }
     private void SetStart(RigidTransform3d frame){StartX=frame.Translation.X;StartY=frame.Translation.Y;StartZ=frame.Translation.Z;var a=frame.Rotation.ToEulerDegrees();StartRx=a.X;StartRy=a.Y;StartRz=a.Z;}
     private void SetLimit(RigidTransform3d frame){LimitX=frame.Translation.X;LimitY=frame.Translation.Y;LimitZ=frame.Translation.Z;var a=frame.Rotation.ToEulerDegrees();LimitRx=a.X;LimitRy=a.Y;LimitRz=a.Z;}
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
         if(e.PropertyName is nameof(CanEdit) or nameof(CanConfirm) or nameof(IsNew) or nameof(CanChooseTarget) or nameof(CanChooseSupport) or nameof(CanChooseProfile) or nameof(CanSetDistance) or nameof(CanSetBackward) or nameof(IsTwoSided) or nameof(CanSetBackwardVertex) or nameof(CanSetStart) or nameof(CanSetLimit) or nameof(ShowStartReference) or nameof(SourceDescription) or nameof(Status))return;
+        if(e.PropertyName is nameof(SelectedPart) or nameof(SelectedTarget) or nameof(Operation))RefreshDatums();
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         if(!loading)Invalidate();Notify();
     }
@@ -235,7 +247,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
         {
             var selected=SelectedSurface?.Limit??throw new CadValidationException(Strings.ExtrusionSelectLimit);
             face=new(selected.Selection,selected.Geometry);
-            if(Operation!=ExtrusionOperation.NewBody&&SelectedSupport?.Limit.Geometry!=source)throw new CadValidationException(Strings.ExtrusionSurfaceSupport);
+            if(Operation!=ExtrusionOperation.NewBody&&SelectedSupport?.Limit.Geometry!=source)throw new CadValidationException(Strings.ExtrusionSupportOnTarget);
         }
         var plane=Termination==ExtrusionTermination.Plane?datum?.Frame??new RigidTransform3d(new(LimitX,LimitY,LimitZ),Quaterniond.FromEulerDegrees(LimitRx,LimitRy,LimitRz)):
             Termination==ExtrusionTermination.Vertex?RigidTransform3d.Translate(LimitX,LimitY,LimitZ):(RigidTransform3d?)null;
@@ -253,7 +265,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
             FromSurface:from,BackwardTermination:IsTwoSided?BackwardTermination:ExtrusionTermination.Distance,
             BackwardLimit:CanSetBackwardVertex?RigidTransform3d.Translate(BackwardX,BackwardY,BackwardZ):null));
         if(edit?.SketchSource is not null&&SelectedProfile?.Source is null)
-            throw new CadValidationException("Select an explicit replacement profile for the linked extrusion.");
+            throw new CadValidationException(Strings.ExtrusionLinkedNeedsProfile);
         return edit is null?new AddExtrusionCommand(recipe,ObjectName.Trim(),part,target?.Id,SelectedProfile?.Source):
             new RecomputeCommand(edit.Id,recipe,edit.SketchSource is not null?SelectedProfile?.Source:null);
     }
@@ -318,7 +330,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
                 previewFeature.IsStale&&previewFeature.Recipe is ExtrudeRecipe{Options.FromSurface:not null}?
                 Strings.ExtrusionFromUnverifiedPreview:Strings.ParameterPreviewReady;
         }
-        catch(OperationCanceledException){if(!IsStale)Status=Strings.ExtrusionHint;}
+        catch(OperationCanceledException){if(!IsStale)Status="";}
         catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }

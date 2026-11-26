@@ -1,5 +1,6 @@
 using System.Windows;
 using Cadoryx.ViewModels;
+using Cadoryx.wpf.Controls;
 using MahApps.Metro.Controls;
 
 namespace Cadoryx.wpf.Views;
@@ -9,7 +10,7 @@ public partial class ConfigurationEditorWindow:MetroWindow
     public ConfigurationEditorViewModel Editor {get;}
     public ConfigurationEditorWindow(ConfigurationEditorViewModel editor)
     {
-        Editor=editor;InitializeComponent();DataContext=editor;Editor.CloseRequested+=OnClose;Closed+=(_,_)=>Editor.CloseRequested-=OnClose;
+        Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Editor.CloseRequested+=OnClose;Closed+=(_,_)=>Editor.CloseRequested-=OnClose;
     }
     private void OnClose(object? sender,EventArgs e)=>Close();
 }

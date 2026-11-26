@@ -35,7 +35,9 @@ public partial class AssemblyRepetitionEditorViewModel:ObservableObject,IAsyncDi
     [ObservableProperty] private double step=20;
     [ObservableProperty] private bool fullCircle,isWorking,isStale;
     [ObservableProperty] private double originX,originY,originZ,rotationX,rotationY,rotationZ;
-    [ObservableProperty] private string status=Strings.AssemblyPatternHint;
+    [ObservableProperty] private string status="";
+    /// <summary>The count and spacing or angle in use before a switch to mirror, which has neither; they come back on the switch to an array.</summary>
+    private (int Count,double Step)? beforeMirror;
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
     public bool CanConfirm=>CanEdit&&prepared is not null;
     public bool IsNew=>SelectedLayout?.Id is null;
@@ -95,7 +97,7 @@ public partial class AssemblyRepetitionEditorViewModel:ObservableObject,IAsyncDi
                 Step=loaded.Kind==RepetitionKind.Circular?loaded.Step*180/Math.PI:loaded.Step;FullCircle=loaded.FullCircle;
                 OriginX=loaded.Frame.Translation.X;OriginY=loaded.Frame.Translation.Y;OriginZ=loaded.Frame.Translation.Z;
                 var angles=loaded.Frame.Rotation.ToEulerDegrees();RotationX=angles.X;RotationY=angles.Y;RotationZ=angles.Z;
-                SelectedDatum=Datums.FirstOrDefault(d=>d.Datum==loaded.Datum)??throw new CadValidationException("Assembly array datum is unavailable.");
+                SelectedDatum=Datums.FirstOrDefault(d=>d.Datum==loaded.Datum)??throw new CadValidationException(Strings.AssemblyPatternDatumMissing);
                 loadedFrame=(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ);loadedStep=Step;
             }
             else{ObjectName=Strings.AssemblyPattern;Kind=RepetitionKind.Linear;Count=3;Step=20;FullCircle=false;OriginX=OriginY=OriginZ=RotationX=RotationY=RotationZ=0;RefreshDatums();}
@@ -104,7 +106,20 @@ public partial class AssemblyRepetitionEditorViewModel:ObservableObject,IAsyncDi
     }
     partial void OnSelectedDatumChanged(RepetitionDatumChoice? value){if(!loading)Invalidate();OnPropertyChanged(nameof(CanSetFrame));}
     partial void OnObjectNameChanged(string value){if(!loading)Invalidate();}
-    partial void OnKindChanged(RepetitionKind value){if(!loading){if(value==RepetitionKind.Mirror){Count=2;Step=0;FullCircle=false;}Invalidate();}Notify();}
+    partial void OnKindChanged(RepetitionKind oldValue,RepetitionKind newValue)
+    {
+        if(!loading)
+        {
+            if(newValue==RepetitionKind.Mirror){beforeMirror??=(Count,Step);Count=2;Step=0;FullCircle=false;}
+            else if(oldValue==RepetitionKind.Mirror)
+            {
+                var (count,step)=beforeMirror??(3,0);beforeMirror=null;
+                Count=count<2?3:count;Step=step!=0?step:newValue==RepetitionKind.Circular?30:20;
+            }
+            Invalidate();
+        }
+        Notify();
+    }
     partial void OnCountChanged(int value){if(!loading)Invalidate();}
     partial void OnStepChanged(double value){if(!loading)Invalidate();}
     partial void OnFullCircleChanged(bool value){if(!loading)Invalidate();Notify();}
@@ -144,7 +159,7 @@ public partial class AssemblyRepetitionEditorViewModel:ObservableObject,IAsyncDi
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
             prepared=edit;Status=detach?Strings.AssemblyPatternDetachReady:Strings.ParameterPreviewReady;
         }
-        catch(OperationCanceledException){if(!IsStale)Status=Strings.AssemblyPatternHint;}
+        catch(OperationCanceledException){if(!IsStale)Status="";}
         catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }

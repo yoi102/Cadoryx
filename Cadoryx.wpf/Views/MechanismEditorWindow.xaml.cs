@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using Cadoryx.ViewModels;
+using Cadoryx.wpf.Controls;
 using MahApps.Metro.Controls;
 
 namespace Cadoryx.wpf.Views;
@@ -9,7 +10,7 @@ public partial class MechanismEditorWindow:MetroWindow
 {
     public MechanismEditorViewModel Editor {get;}
     public MechanismEditorWindow(MechanismEditorViewModel editor)
-    {Editor=editor;InitializeComponent();DataContext=editor;Editor.CloseRequested+=OnClose;Closed+=OnClosed;}
+    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Editor.CloseRequested+=OnClose;Closed+=OnClosed;}
     private void OnClose(object? sender,EventArgs e)=>Close();
     private async void OnClosed(object? sender,EventArgs e){Editor.CloseRequested-=OnClose;await Editor.DisposeAsync();}
 }

@@ -72,7 +72,7 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
                     baseline.Snapshot.Datums.Axes.GetValueOrDefault(target.Owner)?.Name??baseline.Snapshot.Datums.Points[target.Owner].Name:
                 target.Kind==ParameterTargetKind.Feature?baseline.Snapshot.Features[new(target.Owner)].Name:
                 baseline.Snapshot.Sketches[new(target.Owner)].Name+" · "+(baseline.Snapshot.Sketches[new(target.Owner)].Constraints.Select((c,i)=>(c,i)).Single(v=>v.c.Id.Value==target.Constraint).i+1);
-            string field=target.Kind==ParameterTargetKind.SketchRegion?Strings.OffsetDistance:target.Kind==ParameterTargetKind.ExactSketchCurve?CurveField(target):target.Property;
+            string field=target.Kind==ParameterTargetKind.SketchRegion?Strings.OffsetDistance:target.Kind==ParameterTargetKind.ExactSketchCurve?CurveField(target):ParameterFieldLabels.Label(baseline.Snapshot,target);
             return new ParameterTargetChoice(target,target.Kind==ParameterTargetKind.ExactSketchCurve?
                 $"{field} ({DimensionLabel(dimension)}) · {owner}":$"{owner} · {field} ({DimensionLabel(dimension)})",dimension);
         }).ToArray();
@@ -161,7 +161,7 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
         Invalidate();if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
-        if(HasPendingInput){Status=Strings.ParameterDraftHint;return;}
+        if(HasPendingInput){Status=string.Format(Strings.ParameterApplyFirstFormat,Strings.ParameterApply);return;}
         IsWorking=true;Status=Strings.ParameterEvaluating;var cancel=new CancellationTokenSource();cancellation=cancel;
         try
         {
@@ -169,7 +169,7 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
             if(cancel.IsCancellationRequested||disposed||IsStale||document.Session.Generation!=generation){edit.Dispose();return;}
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
             prepared=edit;var values=ParameterGraph.Evaluate(edit.Snapshot);
-            foreach(var row in Parameters){var value=values[row.Parameter.Id];row.Value=value.Value.ToString("G12",System.Globalization.CultureInfo.CurrentCulture)+(row.Parameter.Dimension switch{ParameterDimension.Length=>" mm",ParameterDimension.Angle=>" rad",_=>""});}
+            foreach(var row in Parameters){var value=values[row.Parameter.Id];row.Value=ParameterFieldLabels.Value(value.Value,row.Parameter.Dimension);}
             Status=Strings.ParameterPreviewReady;
         }
         catch(OperationCanceledException){if(!IsStale)Status=Strings.ParameterDraftHint;}

@@ -58,7 +58,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private bool replayExtrusion;
     [ObservableProperty] private double originX,originY,originZ,rotationX,rotationY,rotationZ;
     [ObservableProperty] private bool isWorking,isStale;
-    [ObservableProperty] private string status=Strings.RepetitionHint;
+    [ObservableProperty] private string status="";
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
     public bool CanConfirm=>CanEdit&&prepared is not null;
     public bool IsNew=>SelectedFeature?.Feature is null;
@@ -85,6 +85,10 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     public bool IsCircular=>Kind==RepetitionKind.Circular;
     public bool CanSetStep=>!IsMirror&&(!IsCircular||!FullCircle);
     public bool CanSetFrame=>SelectedDatum?.Datum is null;
+    /// <summary>The second (grid) direction is only built for a new linear repetition of a body; the other modes ignore it.</summary>
+    public bool CanSetSecondDirection=>IsNew&&Kind==RepetitionKind.Linear&&!ReplayHole&&!ReplayExtrusion;
+    /// <summary>An array has at least two positions; a mirror may keep only the reflected copy.</summary>
+    public int CountMinimum=>IsMirror?1:2;
     public string StepLabel=>IsCircular?Strings.RepetitionAngle:Strings.RepetitionSpacing;
     public string CountLabel=>IsMirror?Strings.RepetitionMirrorCount:Strings.RepetitionCount;
     public string IncludeSourceLabel=>ReplayHole||ReplayExtrusion?Strings.RepetitionIncludeSeed:Strings.RepetitionIncludeSource;
@@ -114,10 +118,21 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
                 IncludeSource=r.IncludeSource;FullCircle=r.FullCircle;copyIds=r.CopyIds;SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
                 OriginX=r.Frame.Translation.X;OriginY=r.Frame.Translation.Y;OriginZ=r.Frame.Translation.Z;var e=r.Frame.Rotation.ToEulerDegrees();RotationX=e.X;RotationY=e.Y;RotationZ=e.Z;
                 loadedFrameInputs=(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ);
+                (SecondCount,SecondStep)=SecondDirection(f)??(1,SecondStep);
             }
-            else{copyIds=[];loadedLayout=null;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=Sources.FirstOrDefault();}
+            else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=Sources.FirstOrDefault();}
         }
         finally{loading=false;Invalidate();Notify();}
+    }
+    /// <summary>The second direction of a grid made by this editor: the linear repetition of this result, at right angles in the same frame, named after it.</summary>
+    private (int Count,double Step)? SecondDirection(FeatureDefinition row)
+    {
+        if(row.Recipe is not RepetitionRecipe {Kind:RepetitionKind.Linear} first)return null;
+        var columns=first.Frame.Rotation*Quaterniond.FromAxisAngle(new(0,0,1),Math.PI/2);
+        var second=baseline.Snapshot.Features.Values.FirstOrDefault(f=>f.Inputs.Length==1&&f.Inputs[0]==row.Id&&f.Name==row.Name+" 2"&&
+            f.Recipe is RepetitionRecipe {Kind:RepetitionKind.Linear,Datum:null} r&&(r.Frame.Translation-first.Frame.Translation).Length<1e-9&&
+            Math.Abs(Math.Abs(r.Frame.Rotation.X*columns.X+r.Frame.Rotation.Y*columns.Y+r.Frame.Rotation.Z*columns.Z+r.Frame.Rotation.W*columns.W)-1)<1e-6);
+        return second?.Recipe is RepetitionRecipe grid?(grid.Count,grid.Step):null;
     }
     partial void OnKindChanged(RepetitionKind value)
     {if(!loading&&IsNew){copyIds=[];if(value==RepetitionKind.Mirror)Count=IncludeSource?2:1;else if(Count<2)Count=3;}}
@@ -135,7 +150,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     }
     private void Notify()
     {
-        foreach(string name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChangeKind),nameof(CanSetIncludeSource),nameof(CanChooseSource),nameof(CanSetReplay),nameof(CanSetOutput),nameof(Hint),nameof(IsMirror),nameof(IsArray),nameof(IsCircular),nameof(CanSetStep),nameof(CanSetFrame),nameof(StepLabel),nameof(SourceDescription)})OnPropertyChanged(name);
+        foreach(string name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChangeKind),nameof(CanSetIncludeSource),nameof(CanChooseSource),nameof(CanSetReplay),nameof(CanSetOutput),nameof(Hint),nameof(IsMirror),nameof(IsArray),nameof(IsCircular),nameof(CanSetStep),nameof(CanSetFrame),nameof(CanSetSecondDirection),nameof(CountMinimum),nameof(StepLabel),nameof(SourceDescription)})OnPropertyChanged(name);
         OnPropertyChanged(nameof(CountLabel));OnPropertyChanged(nameof(IncludeSourceLabel));
         OnPropertyChanged(nameof(CanSetStylePolicy));OnPropertyChanged(nameof(PresentationSummary));
         PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
@@ -150,7 +165,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         var geometry=edit is null?source!.Geometry:doc.Features[edit.Inputs.Single()].Result;var part=edit?.PartId??source!.PartId;
         var datum=SelectedDatum?.Datum;
         int actualCount=IsMirror?(IncludeSource?2:1):Count;
-        if(actualCount<1||actualCount>256)throw new CadValidationException(Strings.RepetitionCount);
+        if(actualCount<CountMinimum||actualCount>256)throw new CadValidationException(Strings.RepetitionCount);
         var identities=Enumerable.Range(0,actualCount).Select(i=>i<copyIds.Length?copyIds[i]:Guid.NewGuid()).ToImmutableArray();
         var frame=datum is {} did?DatumConstructions.InputFrame(doc,part,did,!IsMirror):
             loadedLayout is not null&&loadedFrameInputs==(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ)?loadedLayout.Frame:
@@ -176,7 +191,8 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         if(edit is null&&Kind==RepetitionKind.Linear&&SecondCount>1)
         {
             // A grid: the row, then a second linear repetition of the row at right angles in the same frame.
-            if(SecondCount>256||Math.Abs(SecondStep)<1e-7)throw new CadValidationException(Strings.RepetitionCount);
+            if(SecondCount>256)throw new CadValidationException(Strings.GridSecondCountRange);
+            if(Math.Abs(SecondStep)<1e-7)throw new CadValidationException(Strings.GridSecondStepZero);
             // The second direction is fixed in the frame; on a datum the rows would follow it and the columns would not.
             if(recipe.Datum is not null)throw new CadValidationException(Strings.ResourceManager.GetString("GridNeedsFrame",Strings.Culture)??
                 "A grid uses the origin and rotation inputs; clear the datum to make one.");
@@ -203,7 +219,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
             prepared=edit;Status=Strings.ParameterPreviewReady;
         }
-        catch(OperationCanceledException){if(!IsStale)Status=Strings.RepetitionHint;}
+        catch(OperationCanceledException){if(!IsStale)Status="";}
         catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message.Contains("STYLES.CONFLICT",StringComparison.Ordinal)?Strings.RepetitionStyleConflict:
             ex.Message.StartsWith("STYLES.",StringComparison.Ordinal)?Strings.RepetitionStyleUnsupported:ex.Message);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}

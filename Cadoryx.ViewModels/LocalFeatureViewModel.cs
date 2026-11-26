@@ -194,14 +194,14 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
         exact.Validate();
         var source=Snapshot.Features[IsReselecting?Snapshot.Features[editingFeature!.Value].Inputs[0]:SelectedBox!.FeatureId];
         if(exact.DocumentId!=Snapshot.Id||exact.FeatureId!=source.Id||exact.Revision!=source.Result.Revision||
-            exact.Asset!=source.Result.AssetId){RejectPick("Exact selection belongs to another output.");return;}
+            exact.Asset!=source.Result.AssetId){RejectPick(Strings.LocalFeatureOtherOutput);return;}
         if(exact.Kind==HistoryShapeKind.Face&&Operation==LocalFeatureOperation.Chamfer&&
             (exactEdge is not null||Selection?.Kind==TopologyKind.Edge))
         {
             supportFace=exact;OnPropertyChanged(nameof(SupportFace));OnPropertyChanged(nameof(SupportFaceLabel));
             Invalidate();Status=SupportFaceLabel;return;
         }
-        if(exact.Kind!=HistoryShapeKind.Edge){RejectPick("Select an edge first.");return;}
+        if(exact.Kind!=HistoryShapeKind.Edge){RejectPick(Strings.LocalFeatureSelectEdgeFirst);return;}
         Selection=null;exactEdge=exact;supportFace=null;
         OnPropertyChanged(nameof(ExactEdge));OnPropertyChanged(nameof(SupportFace));OnPropertyChanged(nameof(SupportFaceLabel));
         Invalidate();Notify();Status=Strings.Selected+" "+PrimaryEdgeLabel;
@@ -223,6 +223,8 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
         if(sender is LocalEdgeChoice choice&&choice.IsPrimary){choice.IsSelected=true;return;}
         Invalidate();
     }
+    /// <summary>A failure keeps its detail but is shown in a sentence of the interface language.</summary>
+    internal static string ErrorText(Exception ex)=>string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.LocalFeatureErrorFormat,ex.Message);
     public void RejectPick(string message)
     {
         Selection=null;exactEdge=null;supportFace=null;
@@ -286,7 +288,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
         if(SelectedReference is not {} item)return;
         IsWorking=true;
         try{var result=await ((ITopologyResolver)kernel).ResolveAsync(Snapshot,item.Reference,Assets);if(!IsStale&&!disposed)Status=TopologyStatusText(result.Status);}
-        catch(Exception ex){Status=ex.Message;}
+        catch(Exception ex){Status=ErrorText(ex);}
         finally{IsWorking=false;}
     }
     [RelayCommand(CanExecute=nameof(CanPreview))] private async Task PreviewAsync()
@@ -297,7 +299,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
             ICadDocumentCommand command;
             if(IsReselecting)
             {
-                if(exactEdge is null)throw new CadValidationException("Reselect an edge on the current upstream result.");
+                if(exactEdge is null)throw new CadValidationException(Strings.LocalFeatureReselectEdge);
                 command=new RebindExactLocalFeatureCommand(editingFeature!.Value,exactEdge,supportFace,Size,
                     EffectiveSecondDistance(),EffectiveEndRadius());
             }
@@ -307,23 +309,23 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
                     LocalFeatureRecipe local=>new RecomputeCommand(id,local with{Operation=Operation,Size=Size,SecondDistance=EffectiveSecondDistance(),AdditionalEdges=AdditionalEdges,EndRadius=EffectiveEndRadius()}),
                     HistoryFilletRecipe bound when Operation==LocalFeatureOperation.Fillet=>new RecomputeCommand(id,bound with{Radius=Size,EndRadius=EffectiveEndRadius()}),
                     HistoryChamferRecipe chamfer when Operation==LocalFeatureOperation.Chamfer=>new RecomputeCommand(id,chamfer with{Distance=Size,SecondDistance=EffectiveSecondDistance()}),
-                    _=>throw new CadValidationException("Unsupported local feature edit.")
+                    _=>throw new CadValidationException(Strings.LocalFeatureUnsupportedEdit)
                 };
             else if(IsChainedSource)
             {
                 if(AdditionalEdges!=0||Operation==LocalFeatureOperation.Fillet&&UseTwoDistances||
                     Operation==LocalFeatureOperation.Chamfer&&UseEndRadius)
-                    throw new CadValidationException("Invalid bound local feature parameters.");
+                    throw new CadValidationException(Strings.LocalFeatureChainedOneEdge);
                 var target=SelectedBox!.FeatureId;
                 if(Operation==LocalFeatureOperation.Chamfer&&supportFace is null)
-                    throw new CadValidationException("Select the chamfer support face on this result.");
+                    throw new CadValidationException(Strings.LocalFeatureSelectSupport);
                 if(exactEdge is {} picked)
                     command=new ExactLocalFeatureCommand(picked,Operation,Size,supportFace,EffectiveSecondDistance(),EffectiveEndRadius());
                 else
                 {
                     var traced=await ((ITopologyHistoryResolver)kernel).TraceAsync(Snapshot,Selection!,target,Assets,cancel.Token);
                     if(traced.Status!=HistoryResolutionStatus.Resolved||traced.Target is not {Kind:HistoryShapeKind.Edge} exact)
-                        throw new CadValidationException("Edge history is not uniquely verified: "+traced.Diagnostic);
+                        throw new CadValidationException(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.LocalFeatureHistoryUnverifiedFormat,traced.Diagnostic));
                     command=Operation==LocalFeatureOperation.Fillet
                         ?new HistoryFilletCommand(Selection!,target,Size,exact,EffectiveEndRadius())
                         :new HistoryChamferCommand(Selection!,target,exact,supportFace!,Size,EffectiveSecondDistance());
@@ -336,7 +338,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
             {
                 result.Snapshot.Validate();
                 var edited=editingFeature is {} target?result.Snapshot.Features[target]:null;
-                if(edited?.IsStale==true)throw new CadValidationException("The edited feature became stale.");
+                if(edited?.IsStale==true)throw new CadValidationException(Strings.LocalFeatureEditedStale);
                 var body=edited is null?result.Snapshot.Bodies.Values.Single(b=>!Snapshot.Bodies.ContainsKey(b.Id)):null;
                 var outputId=edited?.OutputBodyId??body!.Id;
                 var geometry=edited?.Result??body!.Geometry;
@@ -347,7 +349,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
             SceneChanged?.Invoke(this,EventArgs.Empty);Status=Strings.PreviewReadyStatus;
         }
         catch(OperationCanceledException){Status=Strings.LocalFeaturePick;}
-        catch(Exception ex){Status=ex.Message;}
+        catch(Exception ex){Status=ErrorText(ex);}
         finally{cancellation=null;IsWorking=false;}
     }
     private double? EffectiveSecondDistance()=>IsChamfer&&UseTwoDistances?SecondDistance:null;
@@ -356,7 +358,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
     {
         if(prepared is null)return;IsWorking=true;committing=true;
         try{await session.ExecuteAsync(new Commit(prepared.Snapshot,generation));CloseRequested?.Invoke(this,EventArgs.Empty);}
-        catch(Exception ex){IsStale=true;Invalidate();Status=ex.Message;}
+        catch(Exception ex){IsStale=true;Invalidate();Status=ErrorText(ex);}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand(CanExecute=nameof(CanSaveReference))] private async Task SaveReferenceAsync()
@@ -368,7 +370,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
             // Run through a generation-guarded command: reselect is an explicit document edit.
             await session.ExecuteAsync(new Register(Selection,generation));CloseRequested?.Invoke(this,EventArgs.Empty);
         }
-        catch(Exception ex){Status=ex.Message;}
+        catch(Exception ex){Status=ErrorText(ex);}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}

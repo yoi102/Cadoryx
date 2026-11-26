@@ -3,9 +3,12 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:dk="clr-namespace:Cadoryx.wpf.Controls"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ d:DataContext="{d:DesignInstance Type=vm:DatumEditorViewModel, IsDesignTimeCreatable=False}"
  xmlns:views="clr-namespace:Cadoryx.wpf.Views"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.DatumToolsTitle}}"
- Width="1580" Height="900" MinWidth="1180" MinHeight="720" WindowStartupLocation="CenterOwner">
+ Width="1580" Height="900" MinWidth="1180" MinHeight="560" WindowStartupLocation="CenterOwner">
  <Grid Margin="16">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <TextBlock Text="{I18N {x:Static r:LangKeys.DatumToolsHint}}" TextWrapping="Wrap" Margin="0,0,0,12"/>
@@ -33,13 +36,14 @@
      <ComboBox ItemsSource="{Binding Parts}" SelectedItem="{Binding Part}" DisplayMemberPath="Label"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}" Margin="0,8,0,3"/>
      <TextBox x:Name="PlaneNameInput" Text="{Binding PlaneName, UpdateSourceTrigger=PropertyChanged}"/>
-     <ComboBox ItemsSource="{Binding Kinds}" SelectedValue="{Binding Kind}" SelectedValuePath="Kind" DisplayMemberPath="Label" Margin="0,8,0,0"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.DatumKind}}" Margin="0,8,0,3"/>
+     <ComboBox x:Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValue="{Binding Kind}" SelectedValuePath="Kind" DisplayMemberPath="Label"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.DatumPrimary}}" Margin="0,8,0,3"/>
      <ComboBox x:Name="PrimarySource" ItemsSource="{Binding Sources}" SelectedItem="{Binding Primary}" DisplayMemberPath="Label"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.DatumSecondary}}" Margin="0,8,0,3"/>
      <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Secondary}" DisplayMemberPath="Label" IsEnabled="{Binding IsMidplane}"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.DatumValue}}" Margin="0,8,0,3"/>
-     <mah:NumericUpDown x:Name="ValueInput" Value="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
+     <mah:NumericUpDown x:Name="ValueInput" Value="{Binding Value, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanSetValue}" Minimum="-1000000" Maximum="1000000"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.DatumHinge}}" Margin="0,8,0,3"/>
      <ComboBox ItemsSource="{Binding Hinges}" SelectedItem="{Binding Hinge}" IsEnabled="{Binding IsAngle}"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.DatumAngularAxis}}" Margin="0,8,0,3"/>
@@ -56,7 +60,8 @@
       <Button x:Name="BindSketchButton" Content="{I18N {x:Static r:LangKeys.DatumBindSketch}}" Command="{Binding BindSketchCommand}" Margin="0,0,8,4"/>
       <Button Content="{I18N {x:Static r:LangKeys.DatumDetachSketch}}" Command="{Binding DetachSketchCommand}" Margin="0,0,0,4"/>
      </WrapPanel>
-     <ComboBox ItemsSource="{Binding Occurrences}" SelectedItem="{Binding Occurrence}" DisplayMemberPath="Label"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.DatumWorkPlaneOccurrence}}" Margin="0,0,0,3"/>
+     <ComboBox x:Name="OccurrencePicker" ItemsSource="{Binding Occurrences}" SelectedItem="{Binding Occurrence}" DisplayMemberPath="Label"/>
      <Button x:Name="BindWorkPlaneButton" Content="{I18N {x:Static r:LangKeys.DatumBindWorkPlane}}" Command="{Binding BindWorkPlaneCommand}" Margin="0,8,0,4" HorizontalAlignment="Left"/>
      <Button Content="{I18N {x:Static r:LangKeys.DatumDetachWorkPlane}}" Command="{Binding DetachWorkPlaneCommand}" Margin="0,4,0,6" HorizontalAlignment="Left"/>
     </StackPanel>
@@ -83,20 +88,22 @@
       <TextBlock Text="{Binding PlaneEvidence}" TextWrapping="Wrap"/>
       <TextBlock Text="{I18N {x:Static r:LangKeys.PlaneOrigin}}" Margin="0,6,0,3"/>
       <UniformGrid Columns="3">
-       <mah:NumericUpDown Value="{Binding PlaneSourceFrame.X,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-       <mah:NumericUpDown Value="{Binding PlaneSourceFrame.Y,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-       <mah:NumericUpDown Value="{Binding PlaneSourceFrame.Z,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="X"/><mah:NumericUpDown Value="{Binding PlaneSourceFrame.X,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="Y"/><mah:NumericUpDown Value="{Binding PlaneSourceFrame.Y,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="Z"/><mah:NumericUpDown Value="{Binding PlaneSourceFrame.Z,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
       </UniformGrid>
       <TextBlock Text="{I18N {x:Static r:LangKeys.DatumFrameRotation}}" Margin="0,6,0,3"/>
       <UniformGrid Columns="3">
-       <mah:NumericUpDown Value="{Binding PlaneSourceFrame.Rx,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600"/>
-       <mah:NumericUpDown Value="{Binding PlaneSourceFrame.Ry,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600"/>
-       <mah:NumericUpDown Value="{Binding PlaneSourceFrame.Rz,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600"/>
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="RX"/><mah:NumericUpDown Value="{Binding PlaneSourceFrame.Rx,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="RY"/><mah:NumericUpDown Value="{Binding PlaneSourceFrame.Ry,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600"/></StackPanel>
+       <StackPanel Margin="0,0,6,0"><TextBlock Text="RZ"/><mah:NumericUpDown Value="{Binding PlaneSourceFrame.Rz,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600"/></StackPanel>
       </UniformGrid>
       <Button x:Name="UsePickedPlaneButton" Content="{I18N {x:Static r:LangKeys.DatumUseFace}}" Command="{Binding UsePickedPlaneCommand}" Margin="0,8,0,4"/>
       <Button Content="{I18N {x:Static r:LangKeys.DatumUseIndependent}}" Command="{Binding UseIndependentPlaneCommand}" Margin="0,4,0,4"/>
-      <ComboBox ItemsSource="{Binding AxisReferences}" SelectedItem="{Binding NormalAxis}" DisplayMemberPath="Label" Margin="0,8,0,4"/>
-      <ComboBox ItemsSource="{Binding OptionalPoints}" SelectedItem="{Binding NormalPoint}" DisplayMemberPath="Label" Margin="0,4,0,4"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.DatumNormalAxisLabel}}" Margin="0,8,0,3"/>
+      <ComboBox x:Name="NormalAxisPicker" ItemsSource="{Binding AxisReferences}" SelectedItem="{Binding NormalAxis}" DisplayMemberPath="Label" Margin="0,0,0,4"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.DatumNormalPointLabel}}" Margin="0,4,0,3"/>
+      <ComboBox x:Name="NormalPointPicker" ItemsSource="{Binding OptionalPoints}" SelectedItem="{Binding NormalPoint}" DisplayMemberPath="Label" Margin="0,0,0,4"/>
       <Button x:Name="UseAxisNormalButton" Content="{I18N {x:Static r:LangKeys.DatumUseAxisNormal}}" Command="{Binding UseAxisNormalCommand}" Margin="0,4,0,4"/>
      </StackPanel>
     </ScrollViewer>
