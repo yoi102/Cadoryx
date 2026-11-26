@@ -16,13 +16,13 @@ public sealed class SetFeatureBranchCommand(Guid id,FeatureBranch? branch):ICadD
         cancellationToken.ThrowIfCancellationRequested();var doc=context.Snapshot;
         if(branch is null)
         {
-            if(!doc.FeatureBranches.ContainsKey(id))throw new CadValidationException("Feature branch no longer exists.");
+            if(!doc.FeatureBranches.ContainsKey(id))throw CadMessage.Failure("Commands.FeatureBranchLongerExists","Feature branch no longer exists.");
             return Task.FromResult(new PreparedDocumentEdit((doc with{FeatureBranches=doc.FeatureBranches.Remove(id)}).WithNewState()));
         }
         branch.Validate(doc);
         if(branch.Id!=id)throw new CadValidationException("Feature branch identity mismatch.");
         if(doc.FeatureBranches.Values.Any(b=>b.Id!=id&&b.Part==branch.Part&&string.Equals(b.Name.Trim(),branch.Name.Trim(),StringComparison.OrdinalIgnoreCase)))
-            throw new CadValidationException($"This part already has a branch named \"{branch.Name}\".");
+            throw CadMessage.Failure("Commands.BranchNameInUse",$"This part already has a branch named \"{branch.Name}\".",branch.Name);
         return Task.FromResult(new PreparedDocumentEdit((doc with{FeatureBranches=doc.FeatureBranches.SetItem(id,branch)}).WithNewState()));
     }
 }
@@ -38,31 +38,35 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         var doc=context.Snapshot;
-        var branch=doc.FeatureBranches.GetValueOrDefault(branchId)??throw new CadValidationException("Feature branch no longer exists.");
+        var branch=doc.FeatureBranches.GetValueOrDefault(branchId)??throw CadMessage.Failure("Commands.FeatureBranchLongerExists","Feature branch no longer exists.");
         branch.Validate(doc);
-        var destination=doc.Features.GetValueOrDefault(target)??throw new CadValidationException("Feature no longer exists.");
+        var destination=doc.Features.GetValueOrDefault(target)??throw CadMessage.Failure("Commands.FeatureLongerExists","Feature no longer exists.");
         var part=(PartDefinition)doc.Definitions[branch.Part];
-        if(doc.ExternalParts.ContainsKey(part.Id))throw new CadValidationException("Detach the external part before editing its geometry.");
+        if(doc.ExternalParts.ContainsKey(part.Id))throw CadMessage.Failure("Commands.DetachExternalPartEditing","Detach the external part before editing its geometry.");
         if(destination.PartId!=branch.Part||target==branch.Upstream||branch.Features.Contains(target))
-            throw new CadValidationException("Choose another feature of the same part, outside the branch.");
+            throw CadMessage.Failure("Commands.ChooseAnotherFeatureSame","Choose another feature of the same part, outside the branch.");
         if(destination.IsStale||destination.IsSuppressed||destination.Result.Kind==BodyKind.Empty)
-            throw new CadValidationException($"\"{destination.Name}\" has no current result to build on.");
+            throw CadMessage.Failure("Commands.NoCurrentResultToBuildOn",$"\"{destination.Name}\" has no current result to build on.",destination.Name);
         // Everything the target needs must stay independent of the branch.
         var dependencies=DatumPlanes.FeatureDependencies(doc);var needed=new HashSet<FeatureId>{target};var queue=new Queue<FeatureId>(needed);
         while(queue.TryDequeue(out var id))foreach(var d in dependencies[id])if(needed.Add(d))queue.Enqueue(d);
-        if(branch.Features.Any(needed.Contains))throw new CadValidationException($"\"{destination.Name}\" is built on this branch.");
+        if(branch.Features.Any(needed.Contains))throw CadMessage.Failure("Commands.BuiltOnThisBranch",$"\"{destination.Name}\" is built on this branch.",destination.Name);
         var heads=part.Features.Where(id=>branch.Features.Contains(id)&&doc.Features[id].Inputs.Contains(branch.Upstream)).ToArray();
-        if(heads.Length==0)throw new CadValidationException($"No feature of \"{branch.Name}\" builds on \"{doc.Features[branch.Upstream].Name}\" any more.");
-        var blocked=new List<string>();var staged=doc;
+        if(heads.Length==0)throw CadMessage.Failure("Commands.NoFeatureBuildsOnUpstream",$"No feature of \"{branch.Name}\" builds on \"{doc.Features[branch.Upstream].Name}\" any more.",branch.Name,doc.Features[branch.Upstream].Name);
+        var blocked=new List<CadMessage>();var staged=doc;
         foreach(var id in heads)
         {
             token.ThrowIfCancellationRequested();var feature=doc.Features[id];
             try{staged=staged with{Features=staged.Features.SetItem(id,await MoveAsync(context,feature,branch.Upstream,destination,token).ConfigureAwait(false))};}
-            catch(CadValidationException error){blocked.Add($"\"{feature.Name}\": {error.Message}");}
+            catch(CadValidationException error){blocked.Add(new CadMessage("Commands.QuotedNameReason",$"\"{feature.Name}\": {error.Message}",feature.Name,CommandMessages.Reason(error)));}
         }
         if(blocked.Count>0)
-            throw new CadValidationException(string.Format(Strings.ResourceManager.GetString("ReplayBranchBlockedFormat",Strings.Culture)??
-                "The branch was not moved; these features need their references reselected first:\n{0}",string.Join("\n",blocked)));
+        {
+            // The interface text of the refusal, with one translated line per feature.
+            var lines=CommandMessages.Join(blocked,"\n");
+            throw new CadMessage("ReplayBranchBlockedFormat",string.Format(Strings.ResourceManager.GetString("ReplayBranchBlockedFormat",Strings.Culture)??
+                "The branch was not moved; these features need their references reselected first:\n{0}",lines.Text),lines).Failure();
+        }
         // The members keep their order and follow their new upstream.
         var members=branch.Features.ToHashSet();var rest=part.Features.Where(id=>!members.Contains(id)).ToList();
         int at=Math.Max(rest.IndexOf(target)+1,rest.FindLastIndex(id=>branch.Features.Any(m=>DependsOn(dependencies,m,id)))+1);
@@ -84,21 +88,21 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
 
     private static async Task<FeatureDefinition> MoveAsync(DocumentCommandContext context,FeatureDefinition feature,FeatureId from,FeatureDefinition to,CancellationToken token)
     {
-        if(feature.Inputs.Contains(to.Id))throw new CadValidationException($"it already builds on \"{to.Name}\".");
+        if(feature.Inputs.Contains(to.Id))throw CadMessage.Failure("Commands.AlreadyBuildsOn",$"it already builds on \"{to.Name}\".",to.Name);
         async Task<ExactTopologySelection> Follow(ExactTopologySelection old)
         {
             if(old.FeatureId!=from)return old;
             if(context.Kernel is not IExactTopologyHistoryResolver resolver)throw new NotSupportedException("Kernel has no exact history resolver.");
             var traced=await resolver.TraceExactAsync(context.Snapshot,old,to.Id,context.Assets,token).ConfigureAwait(false);
             if(traced.Status!=HistoryResolutionStatus.Resolved||traced.Target is not {} at||to.TopologyHistory is not {} history)
-                throw new CadValidationException($"{(old.Kind==HistoryShapeKind.Face?"face":"edge")} #{old.FullTopologyIndex} cannot be followed ({traced.Diagnostic}).");
+                throw CadMessage.Failure("Commands.ShapeCannotBeFollowed",$"{(old.Kind==HistoryShapeKind.Face?"face":"edge")} #{old.FullTopologyIndex} cannot be followed ({traced.Diagnostic}).",old.Kind==HistoryShapeKind.Face?new CadMessage("Commands.ShapeFace","face"):new CadMessage("Commands.ShapeEdge","edge"),old.FullTopologyIndex,traced.Diagnostic);
             return new(old.DocumentId,to.Id,at.Revision,at.Asset,history.ResultFingerprint,at.FullTopologyIndex,old.Kind,old.AdapterVersion);
         }
         async Task<ImmutableArray<ExactTopologySelection>> FollowAll(IEnumerable<ExactTopologySelection> old)
         {
             var moved=ImmutableArray.CreateBuilder<ExactTopologySelection>();
             foreach(var s in old)moved.Add(await Follow(s).ConfigureAwait(false));
-            if(moved.Distinct().Count()!=moved.Count)throw new CadValidationException("several picked faces became one.");
+            if(moved.Distinct().Count()!=moved.Count)throw CadMessage.Failure("Commands.SeveralPickedFacesBecame","several picked faces became one.");
             return moved.ToImmutable();
         }
         var recipe=feature.Recipe;var binding=feature.TopologyBinding;var result=to.Result;
@@ -124,7 +128,7 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
                 {
                     if(context.Kernel is not ITopologyHistoryResolver resolver)throw new NotSupportedException("Kernel has no history resolver.");
                     var traced=await resolver.TraceAsync(context.Snapshot,binding.Origin!,to.Id,context.Assets,token).ConfigureAwait(false);
-                    if(traced.Status!=HistoryResolutionStatus.Resolved||traced.Target is not {} at)throw new CadValidationException($"its edge cannot be followed ({traced.Diagnostic}).");
+                    if(traced.Status!=HistoryResolutionStatus.Resolved||traced.Target is not {} at)throw CadMessage.Failure("Commands.EdgeFollowed",$"its edge cannot be followed ({traced.Diagnostic}).",traced.Diagnostic);
                     binding=binding with{TargetFeatureId=to.Id,TargetRevision=at.Revision,TargetAsset=at.Asset,FullTopologyIndex=at.FullTopologyIndex,
                         SupportFace=binding.SupportFace is {} face?await Follow(face).ConfigureAwait(false):null};
                 }
@@ -136,17 +140,17 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
                 };
                 break;
             case ExtrudeRecipe {Options:{} options} extrude:
-                if(options.FromSurface is not null||options.SupportFace is not null)throw new CadValidationException("its surface limits must be picked again.");
+                if(options.FromSurface is not null||options.SupportFace is not null)throw CadMessage.Failure("Commands.SurfaceLimitsPicked","its surface limits must be picked again.");
                 recipe=extrude with{Options=options with{Source=options.Source is null?null:result,
                     LimitFace=options.LimitFace is {} limit?await Follow(limit).ConfigureAwait(false):null,
                     LimitGeometry=options.LimitFace is {} current&&current.FeatureId==from?result:options.LimitGeometry}};break;
             // These read their source from the feature they consume when they are recomputed.
             case BooleanRecipe or SurfaceEditRecipe or TransformRecipe or SolidOffsetRecipe or ScaleRecipe or SplitRecipe or SideDraftRecipe or ThinWallRecipe or ThickenRecipe or
                 CurvePatternRecipe or RibRecipe or RepetitionRecipe or HoleRecipe:break;
-            case LocalFeatureRecipe:throw new CadValidationException("it picks edges of a box by name, so it can only follow a box.");
-            case ContourLocalRecipe:throw new CadValidationException("its edge chains must be picked again.");
-            case HolePatternRecipe or ExtrusionPatternRecipe:throw new CadValidationException("it repeats its own seed feature.");
-            default:throw new CadValidationException("this kind of feature cannot be moved to another source.");
+            case LocalFeatureRecipe:throw CadMessage.Failure("Commands.PicksEdgesBoxName","it picks edges of a box by name, so it can only follow a box.");
+            case ContourLocalRecipe:throw CadMessage.Failure("Commands.EdgeChainsPicked","its edge chains must be picked again.");
+            case HolePatternRecipe or ExtrusionPatternRecipe:throw CadMessage.Failure("Commands.RepeatsSeedFeature","it repeats its own seed feature.");
+            default:throw CadMessage.Failure("Commands.KindFeatureMovedAnother","this kind of feature cannot be moved to another source.");
         }
         return feature with{Recipe=recipe,TopologyBinding=binding,Inputs=[..feature.Inputs.Select(i=>i==from?to.Id:i)],TopologyHistory=null};
     }

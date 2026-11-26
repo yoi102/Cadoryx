@@ -31,21 +31,21 @@ public static partial class SketchDxfImport
 
     public static SketchDxfContent Read(string text)
     {
-        if(text.StartsWith("AutoCAD Binary DXF",StringComparison.Ordinal))throw new CadValidationException("Save the DXF file as ASCII; binary DXF is not read.");
-        var lines=text.Split('\n');if(lines.Length>20_000_000)throw new CadValidationException("The DXF file is too large.");
+        if(text.StartsWith("AutoCAD Binary DXF",StringComparison.Ordinal))throw CadMessage.Failure("Commands.SaveDXFFileASCII","Save the DXF file as ASCII; binary DXF is not read.");
+        var lines=text.Split('\n');if(lines.Length>20_000_000)throw CadMessage.Failure("Commands.DXFFileTooLarge","The DXF file is too large.");
         var pairs=new List<(int Code,string Value)>(lines.Length/2);
         for(int i=0;i+1<lines.Length;i+=2)
         {
             if(!int.TryParse(lines[i].AsSpan().Trim(),NumberStyles.Integer,CultureInfo.InvariantCulture,out int code))
             {
                 if(lines[i].AsSpan().Trim().IsEmpty&&i+2>=lines.Length)break;
-                throw new CadValidationException($"Line {i+1} of the DXF file is not a group code.");
+                throw CadMessage.Failure("Commands.LineDXFFileGroup",$"Line {i+1} of the DXF file is not a group code.",i+1);
             }
             pairs.Add((code,lines[i+1].TrimEnd('\r')));
         }
         var (unit,factor)=Units(pairs);
         var entities=ImmutableArray.CreateBuilder<SketchDxfEntity>();var skipped=new SortedDictionary<string,int>(StringComparer.Ordinal);
-        int at=pairs.FindIndex(p=>p is (2,"ENTITIES"));if(at<0)throw new CadValidationException("The DXF file has no ENTITIES section.");
+        int at=pairs.FindIndex(p=>p is (2,"ENTITIES"));if(at<0)throw CadMessage.Failure("Commands.DXFFileENTITIESSection","The DXF file has no ENTITIES section.");
         at++;
         List<(int Code,string Value)> Next()
         {
@@ -101,7 +101,7 @@ public static partial class SketchDxfImport
                 case "SPLINE":Spline(group);break;
                 default:Skip(type);break;
             }
-            if(entities.Count>MaximumEntities)throw new CadValidationException($"A sketch takes up to {MaximumEntities} DXF entities.");
+            if(entities.Count>MaximumEntities)throw CadMessage.Failure("Commands.SketchTakesDXFEntities",$"A sketch takes up to {MaximumEntities} DXF entities.",MaximumEntities);
         }
         return new(entities.ToImmutable(),[..skipped.Select(s=>(s.Key,s.Value))],unit);
 
@@ -135,7 +135,8 @@ public static partial class SketchDxfImport
     /// <summary>Adds the content to a sketch; line and arc ends that meet within 1e-6 mm share a point.</summary>
     public static int Apply(SketchDraft draft,SketchDxfContent content,bool construction=false)
     {
-        if(content.Entities.IsEmpty)throw new CadValidationException("The DXF file holds nothing a sketch can take exactly."+(content.Skipped.IsEmpty?"":" Left out: "+content.SkippedText));
+        if(content.Entities.IsEmpty)throw content.Skipped.IsEmpty?CadMessage.Failure("Commands.DxfNothingUsable","The DXF file holds nothing a sketch can take exactly."):
+            CadMessage.Failure("Commands.DxfNothingUsableLeftOut","The DXF file holds nothing a sketch can take exactly. Left out: "+content.SkippedText,content.SkippedText);
         draft.Change(s=>
         {
             var points=s.Points.ToBuilder();var lines=s.Lines.ToBuilder();var arcs=s.Arcs.ToBuilder();var circles=s.Circles.ToBuilder();
@@ -170,12 +171,12 @@ public static partial class SketchDxfImport
         int at=pairs.FindIndex(p=>p.Code==9&&p.Value.Trim()=="$INSUNITS");
         int code=at>=0&&at+1<pairs.Count&&int.TryParse(pairs[at+1].Value,NumberStyles.Integer,CultureInfo.InvariantCulture,out int c)?c:0;
         return code switch{1=>("in",25.4),2=>("ft",304.8),4=>("mm",1),5=>("cm",10),6=>("m",1000),13=>("µm",.001),14=>("dm",100),0=>("mm (not stated)",1),
-            _=>throw new CadValidationException($"The DXF length unit {code} is not supported.")};
+            _=>throw CadMessage.Failure("Commands.DXFLengthUnitSupported",$"The DXF length unit {code} is not supported.",code)};
     }
     private static bool Has(List<(int Code,string Value)> g,int code)=>g.Any(p=>p.Code==code);
-    private static double Parse(string value)=>double.TryParse(value,NumberStyles.Float,CultureInfo.InvariantCulture,out double v)&&double.IsFinite(v)?v:throw new CadValidationException($"\"{value.Trim()}\" in the DXF file is not a number.");
+    private static double Parse(string value)=>double.TryParse(value,NumberStyles.Float,CultureInfo.InvariantCulture,out double v)&&double.IsFinite(v)?v:throw CadMessage.Failure("Commands.DXFFileNumber",$"\"{value.Trim()}\" in the DXF file is not a number.",value.Trim());
     private static double Number(List<(int Code,string Value)> g,int code){foreach(var p in g)if(p.Code==code)return Parse(p.Value);return 0;}
-    private static double Positive(List<(int Code,string Value)> g,int code){double v=Number(g,code);return v>0?v:throw new CadValidationException("A DXF radius or ratio must be positive.");}
+    private static double Positive(List<(int Code,string Value)> g,int code){double v=Number(g,code);return v>0?v:throw CadMessage.Failure("Commands.DXFRadiusRatioPositive","A DXF radius or ratio must be positive.");}
     private static int Integer(List<(int Code,string Value)> g,int code){foreach(var p in g)if(p.Code==code)return int.TryParse(p.Value.Trim(),NumberStyles.Integer,CultureInfo.InvariantCulture,out int v)?v:0;return 0;}
     private static Point2d Point(List<(int Code,string Value)> g,int code,double factor)=>new(Number(g,code)*factor,Number(g,code+10)*factor);
     // Entities in another plane or at a height are not sketch geometry. A missing extrusion direction is +Z.

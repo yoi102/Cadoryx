@@ -13,9 +13,9 @@ public sealed class AddRepetitionCommand(BodyId bodyId,RepetitionRecipe recipe,s
         var doc=context.Snapshot;CadGuard.Name(name);
         if(!doc.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} sourceId||
             !doc.Features.TryGetValue(sourceId,out var source)||source.IsStale||source.IsSuppressed||source.Result!=recipe.Source)
-            throw new CadValidationException("Select the current exact output of a source feature.");
-        if(doc.Layers[body.LayerId].IsLocked)throw new CadValidationException("Source layer is locked.");
-        if(doc.ExternalParts.ContainsKey(body.PartId))throw new CadValidationException("Detach the external part before modeling.");
+            throw CadMessage.Failure("Commands.SelectCurrentExactOutputSource","Select the current exact output of a source feature.");
+        if(doc.Layers[body.LayerId].IsLocked)throw CadMessage.Failure("Commands.SourceLayerLocked","Source layer is locked.");
+        if(doc.ExternalParts.ContainsKey(body.PartId))throw CadMessage.Failure("Commands.DetachExternalPartModeling","Detach the external part before modeling.");
         var current=recipe.Refresh(doc,body.PartId);current.Validate();
         var id=FeatureId.New();var output=BodyId.New();var part=(PartDefinition)doc.Definitions[body.PartId];
         // Check the joint model graph before allocating native topology.

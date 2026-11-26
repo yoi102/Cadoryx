@@ -15,7 +15,7 @@ public sealed class SetMaterialTextureCommand : ICadDocumentCommand
     public SetMaterialTextureCommand(CadMaterial material, int width, int height, ReadOnlySpan<byte> rgba, bool add = false)
     {
         ArgumentNullException.ThrowIfNull(material);
-        if (material.Appearance is null) throw new CadValidationException("Enable material appearance before assigning a texture.");
+        if (material.Appearance is null) throw CadMessage.Failure("Commands.EnableMaterialAppearanceAssigning","Enable material appearance before assigning a texture.");
         material.Appearance.Validate(); this.material = material; this.width = width; this.height = height; this.add = add;
         envelope = CadTexturePayload.Encode(width, height, rgba);
     }

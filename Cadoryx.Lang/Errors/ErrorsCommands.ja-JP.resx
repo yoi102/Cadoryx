@@ -12,4 +12,1792 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Commands.AdjustmentWouldBreakAnother" xml:space="preserve">
+    <value>この調整により、満たされている別のアセンブリ関係が崩れます。</value>
+  </data>
+  <data name="Commands.AdvancedExtrusionOptionsRequired" xml:space="preserve">
+    <value>押し出しの詳細オプションが必要です。</value>
+  </data>
+  <data name="Commands.AlreadyBuildsOn" xml:space="preserve">
+    <value>すでに「{0}」の上に構築されています。</value>
+  </data>
+  <data name="Commands.AmbiguousTangentIntersectionProvide" xml:space="preserve">
+    <value>あいまいな接する交点からは、有限の陰的パラメーター導関数を得られません。</value>
+  </data>
+  <data name="Commands.AnnotationDrawingViewMissing" xml:space="preserve">
+    <value>注記の図面ビューが見つかりません。</value>
+  </data>
+  <data name="Commands.AnnotationIdentityMatchRequested" xml:space="preserve">
+    <value>注記の ID が要求された編集と一致しません。</value>
+  </data>
+  <data name="Commands.ArrayEditChangeOwner" xml:space="preserve">
+    <value>配列の編集では、所有者、参照元、レイアウトの種類を変更できません。</value>
+  </data>
+  <data name="Commands.AssemblyAngleBetween0" xml:space="preserve">
+    <value>アセンブリの角度は 0°～180° である必要があります。</value>
+  </data>
+  <data name="Commands.AssemblyArrayConflictsEnabled" xml:space="preserve">
+    <value>アセンブリ配列が有効な拘束「{0}」と競合しています：{1}</value>
+  </data>
+  <data name="Commands.AssemblyArrayLongerExists" xml:space="preserve">
+    <value>アセンブリ配列はもう存在しません。</value>
+  </data>
+  <data name="Commands.AssemblyDefinitionsMadeIndependent" xml:space="preserve">
+    <value>ここで独立させられるのはアセンブリ定義だけです。</value>
+  </data>
+  <data name="Commands.AssemblyIDUse" xml:space="preserve">
+    <value>アセンブリ ID はすでに使用されています。</value>
+  </data>
+  <data name="Commands.AttachWeldSymbolsFillet" xml:space="preserve">
+    <value>溶接記号はすみ肉溶接ビードに付けてください。</value>
+  </data>
+  <data name="Commands.AttachmentDiffersOriginalBRep" xml:space="preserve">
+    <value>関連付け先が元の BRep の根拠と一致しません。</value>
+  </data>
+  <data name="Commands.AttachmentHistoryCannotSelectTarget" xml:space="preserve">
+    <value>製造の関連付けの履歴で対象を選択できません：{0}</value>
+  </data>
+  <data name="Commands.AttachmentHistoryStopped" xml:space="preserve">
+    <value>製造の関連付けの履歴が途切れました：{0}</value>
+  </data>
+  <data name="Commands.AttachmentStaleBelongCurrent" xml:space="preserve">
+    <value>関連付け先が古くなっているか、現在の図面ビューに属していません。</value>
+  </data>
+  <data name="Commands.AuthoringInspectionUnavailable" xml:space="preserve">
+    <value>この環境では設計データを確認できません。</value>
+  </data>
+  <data name="Commands.AutoDimensionWorksFront" xml:space="preserve">
+    <value>自動寸法は正面図、平面図、側面図、断面図、補助投影図、部分断面図で使用できます。</value>
+  </data>
+  <data name="Commands.AutomaticCentreLinesFlat" xml:space="preserve">
+    <value>自動中心線は平面ビュー用です。詳細ビューでは選択した中心線を使用します。</value>
+  </data>
+  <data name="Commands.BodyIsFeatureResult" xml:space="preserve">
+    <value>「{0}」は「{1}」とそれ以前のフィーチャーの結果です。代わりに履歴からフィーチャーを削除してください。</value>
+  </data>
+  <data name="Commands.BodyLongerExists" xml:space="preserve">
+    <value>ボディはもう存在しません。</value>
+  </data>
+  <data name="Commands.BodyNotHeld" xml:space="preserve">
+    <value>ボディが拘束されていません。次の動きが自由です：{0}。</value>
+  </data>
+  <data name="Commands.BooleanOperandsBelongSame" xml:space="preserve">
+    <value>ブール演算の対象は同じパーツに属している必要があります。先にパーツ定義を編集してください。</value>
+  </data>
+  <data name="Commands.BottomOperationBelowTop" xml:space="preserve">
+    <value>工程の底が上面より下にありません。</value>
+  </data>
+  <data name="Commands.BoundLocalFeatureDependency" xml:space="preserve">
+    <value>バインドされたローカル フィーチャーの依存関係が変更されました。</value>
+  </data>
+  <data name="Commands.BoundLocalFeatureSelection" xml:space="preserve">
+    <value>バインドされたローカル フィーチャーに選択がありません。</value>
+  </data>
+  <data name="Commands.BoundaryLoopClosed" xml:space="preserve">
+    <value>境界ループが閉じていません。</value>
+  </data>
+  <data name="Commands.BoundaryLoopEmpty" xml:space="preserve">
+    <value>境界ループが空です。</value>
+  </data>
+  <data name="Commands.BoundaryPiecesUseLarger" xml:space="preserve">
+    <value>境界が {0} 個を超える区間からなります。より大きな弦公差を使用してください。</value>
+  </data>
+  <data name="Commands.BoundaryTurnsBackItself" xml:space="preserve">
+    <value>境界がある点で折り返しています。このような尖点はオフセットできません。</value>
+  </data>
+  <data name="Commands.BoxEdgesSupported" xml:space="preserve">
+    <value>直方体のエッジのみサポートされています。</value>
+  </data>
+  <data name="Commands.BranchNameInUse" xml:space="preserve">
+    <value>このパーツには「{0}」という名前のブランチがすでにあります。</value>
+  </data>
+  <data name="Commands.BranchedComponentOffsetLoop" xml:space="preserve">
+    <value>分岐のある要素はループとしてオフセットできません。</value>
+  </data>
+  <data name="Commands.BridgeEndpointRetainCurrent" xml:space="preserve">
+    <value>つなぎの端点は、現在の参照元の端点パラメーターを保持する必要があります。</value>
+  </data>
+  <data name="Commands.BrokenOutViewBreak" xml:space="preserve">
+    <value>破断線を持つのは部分断面図だけです。</value>
+  </data>
+  <data name="Commands.BuiltOnThisBranch" xml:space="preserve">
+    <value>「{0}」はこのブランチの上に構築されています。</value>
+  </data>
+  <data name="Commands.ChamferRequiresSelectedSupport" xml:space="preserve">
+    <value>面取りには選択したサポート面が必要です。</value>
+  </data>
+  <data name="Commands.ChangeFreezeDetachRemove" xml:space="preserve">
+    <value>領域グループ全体を明示的に変更、固定、関連解除、または削除してください。</value>
+  </data>
+  <data name="Commands.ChangingDatumTypeRequires" xml:space="preserve">
+    <value>基準の種類を変更するには新しい ID が必要です。</value>
+  </data>
+  <data name="Commands.ChangingExtrusionOperationRequires" xml:space="preserve">
+    <value>押し出し操作を変更するには新しいフィーチャー ID が必要です。</value>
+  </data>
+  <data name="Commands.ChangingFeatureKindRequires" xml:space="preserve">
+    <value>フィーチャーの種類を変更するには新しい ID が必要です。</value>
+  </data>
+  <data name="Commands.ChangingRepetitionKindSurviving" xml:space="preserve">
+    <value>繰り返しの種類や残すコピーの ID を変更するには新しいフィーチャーが必要です。</value>
+  </data>
+  <data name="Commands.ChangingSketchOwnershipRequires" xml:space="preserve">
+    <value>スケッチの所有者を変更するには明示的な移動操作が必要です。</value>
+  </data>
+  <data name="Commands.ChooseAddOrCut" xml:space="preserve">
+    <value>追加か切り取りかを選択してください。</value>
+  </data>
+  <data name="Commands.ChooseAnotherFeatureSame" xml:space="preserve">
+    <value>同じパーツ内で、ブランチの外にある別のフィーチャーを選択してください。</value>
+  </data>
+  <data name="Commands.ChooseAssemblyParent" xml:space="preserve">
+    <value>親としてアセンブリを選択してください。</value>
+  </data>
+  <data name="Commands.ChooseCurrentExactSolid" xml:space="preserve">
+    <value>すべての輪郭プログラムに対して、現在の厳密なソリッド出力を選択してください。</value>
+  </data>
+  <data name="Commands.ChooseHorizontalVerticalOrdinate" xml:space="preserve">
+    <value>続けて記入する元の水平、垂直、または座標寸法を選択してください。</value>
+  </data>
+  <data name="Commands.ChooseLinearStepCircular" xml:space="preserve">
+    <value>直線方向のステップか円形の中心を選択してください。</value>
+  </data>
+  <data name="Commands.ChooseTwoDifferentBodies" xml:space="preserve">
+    <value>溶接する 2 つの異なるボディを選択してください。</value>
+  </data>
+  <data name="Commands.ClickCloserEndpointExtend" xml:space="preserve">
+    <value>延長する端点にもっと近い位置をクリックしてください。</value>
+  </data>
+  <data name="Commands.ClickCurveNearEndpoint" xml:space="preserve">
+    <value>延長する端点の近くで曲線上をクリックしてください。</value>
+  </data>
+  <data name="Commands.ClickFiniteArcTrim" xml:space="preserve">
+    <value>トリムする有限の円弧上をクリックしてください。</value>
+  </data>
+  <data name="Commands.ClickInsideIntervalRemove" xml:space="preserve">
+    <value>削除する区間の内側で、交点から離れた位置をクリックしてください。</value>
+  </data>
+  <data name="Commands.ClickInsideSegmentRemove" xml:space="preserve">
+    <value>削除する線分の内側で、交点から離れた位置をクリックしてください。</value>
+  </data>
+  <data name="Commands.ClosedExpressionEndpointExtend" xml:space="preserve">
+    <value>閉じた式には延長する端点がありません。</value>
+  </data>
+  <data name="Commands.CoincidentDistancePairsSupported" xml:space="preserve">
+    <value>一致と距離のペアのみサポートされています。</value>
+  </data>
+  <data name="Commands.CollinearBoundariesAmbiguousSelect" xml:space="preserve">
+    <value>同一直線上の境界はあいまいです。個別に選択するか編集してください。</value>
+  </data>
+  <data name="Commands.CommandCancelled" xml:space="preserve">
+    <value>コマンドはキャンセルされました。</value>
+  </data>
+  <data name="Commands.CommandEmptyOrTooLong" xml:space="preserve">
+    <value>コマンドが空か、長すぎます。</value>
+  </data>
+  <data name="Commands.CommandRequiresObject" xml:space="preserve">
+    <value>{0} にはオブジェクトが必要です。</value>
+  </data>
+  <data name="Commands.ConcentricNeedsTwoCircles" xml:space="preserve">
+    <value>同心には 2 つの円が必要です。</value>
+  </data>
+  <data name="Commands.ConfigurationLongerExists" xml:space="preserve">
+    <value>このコンフィギュレーションはもう存在しません。</value>
+  </data>
+  <data name="Commands.ConfirmedEdgeChangedAnalyze" xml:space="preserve">
+    <value>確定したエッジが変更されました。もう一度解析して確定してください。</value>
+  </data>
+  <data name="Commands.ConstraintDoesNotExist" xml:space="preserve">
+    <value>拘束が存在しません。</value>
+  </data>
+  <data name="Commands.ConstraintIDUse" xml:space="preserve">
+    <value>拘束 ID はすでに使用されています。</value>
+  </data>
+  <data name="Commands.ContactParameterFiniteLocal" xml:space="preserve">
+    <value>接触パラメーターに有限のローカル座標がありません。</value>
+  </data>
+  <data name="Commands.ContactSeedSolutionStrictly" xml:space="preserve">
+    <value>接触の初期値または解は、許容区間の内側に厳密に収まっている必要があります。</value>
+  </data>
+  <data name="Commands.ContextCannotCreateCones" xml:space="preserve">
+    <value>このコマンド環境では円錐を作成できません。</value>
+  </data>
+  <data name="Commands.ContextCannotCreateSpheres" xml:space="preserve">
+    <value>このコマンド環境では球を作成できません。</value>
+  </data>
+  <data name="Commands.ContextCannotCreateTori" xml:space="preserve">
+    <value>このコマンド環境ではトーラスを作成できません。</value>
+  </data>
+  <data name="Commands.ContextCannotCreateWedges" xml:space="preserve">
+    <value>このコマンド環境ではくさびを作成できません。</value>
+  </data>
+  <data name="Commands.ContourEditingRetainsExact" xml:space="preserve">
+    <value>輪郭の編集では、厳密な参照元全体の ID が保持されます。変更された参照元を明示的に再選択してください。</value>
+  </data>
+  <data name="Commands.ContourSourceLayerLocked" xml:space="preserve">
+    <value>輪郭の参照元の画層がロックされているか、外部パーツの関連を解除する必要があります。</value>
+  </data>
+  <data name="Commands.ConvergenceNeedsTwoMeshes" xml:space="preserve">
+    <value>収束確認には 2 つのメッシュが必要です。</value>
+  </data>
+  <data name="Commands.CoordinateOccurrenceLongerBelongs" xml:space="preserve">
+    <value>座標インスタンスはもう現在の図面ビューに属していません。</value>
+  </data>
+  <data name="Commands.CopiedGeometryDamagedCopy" xml:space="preserve">
+    <value>コピーしたジオメトリが破損しています。ボディをもう一度コピーしてください。</value>
+  </data>
+  <data name="Commands.CopyBodiesPasting" xml:space="preserve">
+    <value>貼り付ける前にボディをコピーしてください。</value>
+  </data>
+  <data name="Commands.CopyCompleteTextureDescriptor" xml:space="preserve">
+    <value>このドキュメントから完全なテクスチャ記述子をコピーするか、ピクセルを明示的に読み込んでください。</value>
+  </data>
+  <data name="Commands.CornerEndpointsExplicitOffset" xml:space="preserve">
+    <value>角の端点が明示的なオフセット円上にありません。</value>
+  </data>
+  <data name="Commands.CornerProvenDirectedCircular" xml:space="preserve">
+    <value>角に、証明された向き付きの円弧のつなぎがありません。</value>
+  </data>
+  <data name="Commands.CurrentKernelSupportFinite" xml:space="preserve">
+    <value>現在のカーネルは有限の FromUntil 設計をサポートしていません。</value>
+  </data>
+  <data name="Commands.CurrentKernelSupportFiniteFromUntil" xml:space="preserve">
+    <value>現在のカーネルは有限の FromUntil 設計をサポートしていません。終了条件の選択もジオメトリも評価されていません。</value>
+  </data>
+  <data name="Commands.CurveParametersIncrease" xml:space="preserve">
+    <value>曲線パラメーターは増加する必要があります。</value>
+  </data>
+  <data name="Commands.DXFFileENTITIESSection" xml:space="preserve">
+    <value>DXF ファイルに ENTITIES セクションがありません。</value>
+  </data>
+  <data name="Commands.DXFFileNumber" xml:space="preserve">
+    <value>DXF ファイル内の「{0}」は数値ではありません。</value>
+  </data>
+  <data name="Commands.DXFFileTooLarge" xml:space="preserve">
+    <value>DXF ファイルが大きすぎます。</value>
+  </data>
+  <data name="Commands.DXFLengthUnitSupported" xml:space="preserve">
+    <value>DXF の長さ単位 {0} はサポートされていません。</value>
+  </data>
+  <data name="Commands.DXFRadiusRatioPositive" xml:space="preserve">
+    <value>DXF の半径または比率は正である必要があります。</value>
+  </data>
+  <data name="Commands.DatumAuthoringUnavailable" xml:space="preserve">
+    <value>この環境では基準を編集できません。</value>
+  </data>
+  <data name="Commands.DatumAxisOwnershipChange" xml:space="preserve">
+    <value>基準軸の所有者は変更できません。</value>
+  </data>
+  <data name="Commands.DatumOwnershipChangeCreate" xml:space="preserve">
+    <value>基準の所有者は変更できません。新しい基準を明示的に作成してください。</value>
+  </data>
+  <data name="Commands.DatumPointOwnershipChange" xml:space="preserve">
+    <value>基準点の所有者は変更できません。</value>
+  </data>
+  <data name="Commands.DeleteControlFramesConsume" xml:space="preserve">
+    <value>先に、このビューのデータムを使用している公差記入枠を削除してください。</value>
+  </data>
+  <data name="Commands.DeleteDependentControlFrames" xml:space="preserve">
+    <value>データムを削除する前に、それに依存する公差記入枠を削除してください。</value>
+  </data>
+  <data name="Commands.DeleteDependentViews" xml:space="preserve">
+    <value>先に依存するビューを削除してください。</value>
+  </data>
+  <data name="Commands.DetachArrayParameterBindings" xml:space="preserve">
+    <value>レイアウトを削除する前に、配列のパラメーター バインドと参照を解除してください。</value>
+  </data>
+  <data name="Commands.DetachAssociatedSectionChanging" xml:space="preserve">
+    <value>ジオメトリを変更する前に、関連付けられた断面の関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachAssociatedSectionConsuming" xml:space="preserve">
+    <value>ボディを取り込む前に、関連付けられた断面の関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachAssociatedSectionDeleting" xml:space="preserve">
+    <value>フィーチャーを削除する前に、関連付けられた断面の関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachAssociatedSectionSuppressing" xml:space="preserve">
+    <value>フィーチャーを抑制する前に、関連付けられた断面の関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachCompleteRegionEditing" xml:space="preserve">
+    <value>出力セグメントの 1 つを編集する前に、領域全体の関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachCompleteRegionEditingIndividual" xml:space="preserve">
+    <value>個々の出力セグメントを編集する前に、領域全体の関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachExternalPartEditing" xml:space="preserve">
+    <value>ジオメトリを編集する前に、外部パーツの関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachExternalPartModeling" xml:space="preserve">
+    <value>モデリングの前に外部パーツの関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachParameterDrivingBindings" xml:space="preserve">
+    <value>このパラメーターを削除する前に、駆動しているバインドを解除してください。</value>
+  </data>
+  <data name="Commands.DetachProjectedGeometryEditing" xml:space="preserve">
+    <value>投影ジオメトリを編集する前に関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachProjectedGeometryFirst" xml:space="preserve">
+    <value>投影ジオメトリを編集する前に関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachProjectionEditingAuthor" xml:space="preserve">
+    <value>設計曲線を編集する前に投影の関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachSourceSectionCreating" xml:space="preserve">
+    <value>別の関連付けを作成する前に、参照元の断面の関連を解除してください。</value>
+  </data>
+  <data name="Commands.DetachedExpressionNeedsExplicit" xml:space="preserve">
+    <value>関連を解除した式には参照元の明示的な選択が必要です。</value>
+  </data>
+  <data name="Commands.DetailSectionSourceMissing" xml:space="preserve">
+    <value>詳細断面の参照元が見つからないか、古くなっています。</value>
+  </data>
+  <data name="Commands.DetailViewsRequireCurrent" xml:space="preserve">
+    <value>詳細ビューには現在の基本投影ビューが必要です。</value>
+  </data>
+  <data name="Commands.DifferentialSourceArcChanged" xml:space="preserve">
+    <value>微分の参照元の円弧の設計分岐が変わりました。</value>
+  </data>
+  <data name="Commands.DifferentialSourceCircleInvalid" xml:space="preserve">
+    <value>微分の参照元の円の半径が無効です。</value>
+  </data>
+  <data name="Commands.DifferentialSourceLineDegenerates" xml:space="preserve">
+    <value>微分の参照元の直線が退化しています。</value>
+  </data>
+  <data name="Commands.DifferentialSourceLongerContains" xml:space="preserve">
+    <value>微分の参照元に、有限のカーネル設計区間がもう含まれていません。</value>
+  </data>
+  <data name="Commands.DimensionDatumBelongDrawing" xml:space="preserve">
+    <value>寸法の基準が図面ビューに属していません。</value>
+  </data>
+  <data name="Commands.DimensionDrivenNamedParameter" xml:space="preserve">
+    <value>この寸法は名前付きパラメーターによって駆動されています。パラメーターを編集するか、先にバインドを解除してください。</value>
+  </data>
+  <data name="Commands.DistanceDirectionUndefinedPlace" xml:space="preserve">
+    <value>距離の方向が定まりません。先にインスタンスを離して配置してください。</value>
+  </data>
+  <data name="Commands.DistanceTargetFiniteNonnegative" xml:space="preserve">
+    <value>目標距離は有限かつ 0 以上である必要があります。</value>
+  </data>
+  <data name="Commands.DocumentCannotBeEdited" xml:space="preserve">
+    <value>このドキュメントは編集できません。</value>
+  </data>
+  <data name="Commands.DocumentChangedPreviewPrepare" xml:space="preserve">
+    <value>プレビュー後にドキュメントが変更されました。確定する前に新しいプレビューを作成してください。</value>
+  </data>
+  <data name="Commands.DocumentChangedWhilePreparing" xml:space="preserve">
+    <value>この操作の準備中にドキュメントが変更されました。</value>
+  </data>
+  <data name="Commands.DocumentClosing" xml:space="preserve">
+    <value>ドキュメントを閉じています。</value>
+  </data>
+  <data name="Commands.DocumentLinkItself" xml:space="preserve">
+    <value>ドキュメントは自身をリンクできません。</value>
+  </data>
+  <data name="Commands.DraftNeutralPlaneChanged" xml:space="preserve">
+    <value>参照元の再計算後に抜き勾配の中立面が変わりました。</value>
+  </data>
+  <data name="Commands.DraftNeutralPlaneDriven" xml:space="preserve">
+    <value>抜き勾配の中立面は基準によって駆動されています。先に基準を編集するか、明示的に関連を解除してください。</value>
+  </data>
+  <data name="Commands.DrawingAuthoringUnavailable" xml:space="preserve">
+    <value>この環境では図面を編集できません。</value>
+  </data>
+  <data name="Commands.DrawingDatumInstanceMissing" xml:space="preserve">
+    <value>図面のデータムのインスタンスが見つかりません。</value>
+  </data>
+  <data name="Commands.DrawingDatumMissing" xml:space="preserve">
+    <value>図面のデータムが見つかりません。</value>
+  </data>
+  <data name="Commands.DrawingDimensionDatumDiffers" xml:space="preserve">
+    <value>図面の寸法の基準が元の BRep と一致しません。</value>
+  </data>
+  <data name="Commands.DrawingDimensionIdentityMatch" xml:space="preserve">
+    <value>図面の寸法の ID が編集と一致しません。</value>
+  </data>
+  <data name="Commands.DrawingDimensionMissing" xml:space="preserve">
+    <value>図面の寸法が見つかりません。</value>
+  </data>
+  <data name="Commands.DrawingSheetIDExists" xml:space="preserve">
+    <value>図面シート ID はすでに存在します。</value>
+  </data>
+  <data name="Commands.DrawingSheetMissing" xml:space="preserve">
+    <value>図面シートが見つかりません。</value>
+  </data>
+  <data name="Commands.DrawingSourceBelongsAnother" xml:space="preserve">
+    <value>図面の参照元が別のドキュメントのものです。</value>
+  </data>
+  <data name="Commands.DrawingSourceModelGeometry" xml:space="preserve">
+    <value>図面の参照元にモデルのジオメトリがありません。</value>
+  </data>
+  <data name="Commands.DrawingTemplateMissing" xml:space="preserve">
+    <value>図面テンプレートが見つかりません。</value>
+  </data>
+  <data name="Commands.DrawingViewIDExists" xml:space="preserve">
+    <value>図面ビュー ID はすでに存在します。</value>
+  </data>
+  <data name="Commands.DrawingViewMissing" xml:space="preserve">
+    <value>図面ビューが見つかりません。</value>
+  </data>
+  <data name="Commands.DrawingViewSupportsMost" xml:space="preserve">
+    <value>1 つの図面ビューで扱えるボディ インスタンスは最大 256 個です。</value>
+  </data>
+  <data name="Commands.DrillLargerThanHole" xml:space="preserve">
+    <value>{0:0.###} mm のドリルが {1:0.###} mm の穴より大きいです。</value>
+  </data>
+  <data name="Commands.DuplicateArgument" xml:space="preserve">
+    <value>重複した引数：{0}</value>
+  </data>
+  <data name="Commands.DuplicateAuthorField" xml:space="preserve">
+    <value>重複した設計フィールド：{0}</value>
+  </data>
+  <data name="Commands.DxfNothingUsable" xml:space="preserve">
+    <value>DXF ファイルに、スケッチに厳密に取り込める内容がありません。</value>
+  </data>
+  <data name="Commands.DxfNothingUsableLeftOut" xml:space="preserve">
+    <value>DXF ファイルに、スケッチに厳密に取り込める内容がありません。除外したもの：{0}</value>
+  </data>
+  <data name="Commands.EdgeChainsPicked" xml:space="preserve">
+    <value>エッジ チェーンを選択し直す必要があります。</value>
+  </data>
+  <data name="Commands.EdgeFollowed" xml:space="preserve">
+    <value>エッジを追跡できません（{0}）。</value>
+  </data>
+  <data name="Commands.EdgeHistoryNotUniquelyVerified" xml:space="preserve">
+    <value>エッジ履歴を一意に検証できません：{0}</value>
+  </data>
+  <data name="Commands.EdgeProjectionDifferentSketch" xml:space="preserve">
+    <value>エッジ投影のスケッチ所有者または平面が異なります。</value>
+  </data>
+  <data name="Commands.EditDetachDrivenExtrusion" xml:space="preserve">
+    <value>先に、駆動されている押し出しの終了基準を編集するか関連を解除してください。</value>
+  </data>
+  <data name="Commands.EditDetachDrivenRevolution" xml:space="preserve">
+    <value>先に、駆動されている回転軸を編集するか関連を解除してください。</value>
+  </data>
+  <data name="Commands.EditExtrusionSeedChanging" xml:space="preserve">
+    <value>元押し出しを編集してください。再生の参照元、種類、残す ID を変更するには新しいフィーチャーが必要です。</value>
+  </data>
+  <data name="Commands.EditSeedHoleChanging" xml:space="preserve">
+    <value>元の穴を編集してください。再生の参照元、種類、残す ID を変更するには新しいフィーチャーが必要です。</value>
+  </data>
+  <data name="Commands.EditingRetainFreeformFamily" xml:space="preserve">
+    <value>編集では自由曲線の種類を保持する必要があります。</value>
+  </data>
+  <data name="Commands.ElementMeshFoldedChoose" xml:space="preserve">
+    <value>メッシュの要素が折れ重なっています。別のメッシュサイズを選んでください。</value>
+  </data>
+  <data name="Commands.EnableMaterialAppearanceAssigning" xml:space="preserve">
+    <value>テクスチャを割り当てる前に材料の外観を有効にしてください。</value>
+  </data>
+  <data name="Commands.EnabledOperationExport" xml:space="preserve">
+    <value>書き出す有効な工程がありません。</value>
+  </data>
+  <data name="Commands.EndOnLineDirection" xml:space="preserve">
+    <value>終点が直線の方向上にあります。代わりに直線を使用してください。</value>
+  </data>
+  <data name="Commands.EnoughDistinctIntersectionsTrim" xml:space="preserve">
+    <value>この曲線をトリムするのに十分な異なる交点がありません。</value>
+  </data>
+  <data name="Commands.EnterCommand" xml:space="preserve">
+    <value>コマンドを入力してください。HELP と入力すると一覧を表示します。</value>
+  </data>
+  <data name="Commands.EquationsFitMemoryChoose" xml:space="preserve">
+    <value>方程式がメモリに収まりません。より大きなメッシュサイズを選んでください。</value>
+  </data>
+  <data name="Commands.EquationsWereSolvedRelative" xml:space="preserve">
+    <value>方程式を解けませんでした。{1} 回の反復後の相対残差は {0:E2} です。別のメッシュサイズを選ぶか、拘束条件を確認してください。</value>
+  </data>
+  <data name="Commands.ExactBindingIDMissing" xml:space="preserve">
+    <value>厳密なバインド ID が見つかりません。parameter_bindings をもう一度確認してください。</value>
+  </data>
+  <data name="Commands.ExactExpressionDifferentialOverflow" xml:space="preserve">
+    <value>厳密な式の微分がオーバーフローしたか、特異です。</value>
+  </data>
+  <data name="Commands.ExactInstancePathLonger" xml:space="preserve">
+    <value>厳密なインスタンス パスはもう存在しません。</value>
+  </data>
+  <data name="Commands.ExactMirrorChangedSource" xml:space="preserve">
+    <value>厳密なミラーにより参照元のジオメトリの種類が変わりました。</value>
+  </data>
+  <data name="Commands.ExactParameterIDMissing" xml:space="preserve">
+    <value>厳密なパラメーター ID が見つかりません。パラメーターをもう一度確認してください。</value>
+  </data>
+  <data name="Commands.ExistingLinkedExtrusionRevolution" xml:space="preserve">
+    <value>スケッチの参照元を変更できるのは、既存のリンクされた押し出しまたは回転だけです。</value>
+  </data>
+  <data name="Commands.ExistingNonRootDefinition" xml:space="preserve">
+    <value>名前を変更できるのは、既存のルート以外の定義だけです。</value>
+  </data>
+  <data name="Commands.ExpectedExactGuid" xml:space="preserve">
+    <value>空でない厳密な GUID が必要です。確認結果からコピーしてください。</value>
+  </data>
+  <data name="Commands.ExpectedExplicitParallelSource" xml:space="preserve">
+    <value>明示的な平行の参照元が必要です。</value>
+  </data>
+  <data name="Commands.ExpectedMaterialRequestObject" xml:space="preserve">
+    <value>入力サイズの上限内の材料要求オブジェクトが必要です。</value>
+  </data>
+  <data name="Commands.ExpectedObject" xml:space="preserve">
+    <value>オブジェクトが必要です。</value>
+  </data>
+  <data name="Commands.ExplicitFieldReplacementRequired" xml:space="preserve">
+    <value>フィールドの明示的な置き換えが必要です。</value>
+  </data>
+  <data name="Commands.ExplicitNoteReplacementRequired" xml:space="preserve">
+    <value>注記の明示的な置き換えが必要です。</value>
+  </data>
+  <data name="Commands.ExplicitRegionLoopExceeds" xml:space="preserve">
+    <value>明示的な領域ループが既存の 256 曲線の上限を超えています。</value>
+  </data>
+  <data name="Commands.ExplicitRegionTraversalClose" xml:space="preserve">
+    <value>明示的な領域のたどりが元の点 ID で閉じていません。</value>
+  </data>
+  <data name="Commands.ExplicitRegionTraversalRepeats" xml:space="preserve">
+    <value>明示的な領域のたどりで参照元の設計が重複しています。</value>
+  </data>
+  <data name="Commands.ExplicitRegionTraversalUnique" xml:space="preserve">
+    <value>明示的な領域のたどりで、次の参照元の設計が一意に決まりません。</value>
+  </data>
+  <data name="Commands.ExplicitSourceMappingChanged" xml:space="preserve">
+    <value>明示的な参照元の対応付けにより、完全な出力ループの数が変わりました。</value>
+  </data>
+  <data name="Commands.ExplicitlyIdentifyEveryOld" xml:space="preserve">
+    <value>古い参照元のループとスロットをすべて明示的に指定してください。部分的な対応を推測しないでください。</value>
+  </data>
+  <data name="Commands.ExplicitlyReselectChangedDatum" xml:space="preserve">
+    <value>この記入枠を確定する前に、変更されたデータム系を明示的に再選択してください。</value>
+  </data>
+  <data name="Commands.ExplicitlySelectExistingTemplate" xml:space="preserve">
+    <value>置き換える既存のテンプレートを明示的に選択するか、新しい ID で保存してください。</value>
+  </data>
+  <data name="Commands.ExplicitlySelectNativeProjection" xml:space="preserve">
+    <value>置き換えるカーネル投影を明示的に選択してください。</value>
+  </data>
+  <data name="Commands.ExplicitlySelectVerifyBoth" xml:space="preserve">
+    <value>元の平面サイズの面を両方とも明示的に選択して検証してください。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialDegenerateTangent" xml:space="preserve">
+    <value>式の微分の接線が退化しています。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialOffsetSingular" xml:space="preserve">
+    <value>式の微分のオフセットで参照元の接線が特異です。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialSingularRational" xml:space="preserve">
+    <value>式の微分の有理分母が特異です。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialSourceCycle" xml:space="preserve">
+    <value>式の微分の参照元が循環しているか、設計の深さを超えています。</value>
+  </data>
+  <data name="Commands.ExpressionDifferentialTaylorOrder" xml:space="preserve">
+    <value>式の微分のテイラー次数が設計ノード 64 個の上限を超えています。</value>
+  </data>
+  <data name="Commands.ExternalDependencyDepthExceeds" xml:space="preserve">
+    <value>外部依存関係の深さが 32 を超えています。</value>
+  </data>
+  <data name="Commands.ExternalDependencyIdentityAmbiguous" xml:space="preserve">
+    <value>外部依存関係の ID があいまいか、無効です。</value>
+  </data>
+  <data name="Commands.ExternalDependencyPreviewExceeds" xml:space="preserve">
+    <value>外部依存関係のプレビューが 4096 リンクを超えています。</value>
+  </data>
+  <data name="Commands.ExternalDocumentDependencyCycle" xml:space="preserve">
+    <value>外部ドキュメントの依存関係が循環しています。リンクまたは更新は確定されませんでした。</value>
+  </data>
+  <data name="Commands.ExternalPartDependDocument" xml:space="preserve">
+    <value>外部パーツは自身のドキュメントに依存できません。</value>
+  </data>
+  <data name="Commands.ExternalPartTargetSlot" xml:space="preserve">
+    <value>外部パーツの対象またはスロットの ID が無効です。</value>
+  </data>
+  <data name="Commands.ExternalSourceChangedWhileLoading" xml:space="preserve">
+    <value>読み込み中に外部参照元が変更されました。</value>
+  </data>
+  <data name="Commands.ExternalSourceDocumentPart" xml:space="preserve">
+    <value>外部参照元のドキュメントまたはパーツの ID が変更されました。</value>
+  </data>
+  <data name="Commands.ExternalSourceMissing" xml:space="preserve">
+    <value>外部パーツの参照元が見つかりません。</value>
+  </data>
+  <data name="Commands.ExternalSourcePathUnresolved" xml:space="preserve">
+    <value>外部参照元のパスを解決できません。</value>
+  </data>
+  <data name="Commands.ExtrusionLimitChangedSource" xml:space="preserve">
+    <value>参照元の再計算後に押し出しの終了条件が変わりました。</value>
+  </data>
+  <data name="Commands.ExtrusionReplayLayoutChanged" xml:space="preserve">
+    <value>参照元の再計算後に押し出しの再生レイアウトが変わりました。</value>
+  </data>
+  <data name="Commands.ExtrusionReplayTargetLocked" xml:space="preserve">
+    <value>押し出しの再生対象がロックされているか、外部リンクされています。</value>
+  </data>
+  <data name="Commands.ExtrusionSeedRecipeChanged" xml:space="preserve">
+    <value>元押し出しのレシピが変更されました。現在のレシピを明示的に選択してください。</value>
+  </data>
+  <data name="Commands.ExtrusionTargetLockedExternally" xml:space="preserve">
+    <value>押し出し対象がロックされているか、外部リンクされています。</value>
+  </data>
+  <data name="Commands.FaceBelongCurrentGeometry" xml:space="preserve">
+    <value>面 #{0} はボディの現在のジオメトリに属していません。もう一度選択してください。</value>
+  </data>
+  <data name="Commands.FaceFeatureSourceChanged" xml:space="preserve">
+    <value>面フィーチャーの参照元が変更されました。面を明示的に再選択してください。</value>
+  </data>
+  <data name="Commands.FaceHasNoElements" xml:space="preserve">
+    <value>面 #{0} に要素がありません。</value>
+  </data>
+  <data name="Commands.FaceInnerBoundary" xml:space="preserve">
+    <value>この面には内側の境界がありません。</value>
+  </data>
+  <data name="Commands.FaceNotPocketFloor" xml:space="preserve">
+    <value>この面の外側の境界の上に壁がありません。ポケットの底面ではありません。</value>
+  </data>
+  <data name="Commands.FeatureBranchLongerExists" xml:space="preserve">
+    <value>フィーチャーのブランチはもう存在しません。</value>
+  </data>
+  <data name="Commands.FeatureLongerExists" xml:space="preserve">
+    <value>フィーチャーはもう存在しません。</value>
+  </data>
+  <data name="Commands.FeatureUsedBy" xml:space="preserve">
+    <value>「{0}」は {1} で使用されています。先にそれらのフィーチャーを削除または編集してください。</value>
+  </data>
+  <data name="Commands.FileContractsUnavailable" xml:space="preserve">
+    <value>この環境ではファイルの規約を確認できません。</value>
+  </data>
+  <data name="Commands.FileOutputUnavailable" xml:space="preserve">
+    <value>この環境ではファイルを出力できません。</value>
+  </data>
+  <data name="Commands.FilletUseSupportFace" xml:space="preserve">
+    <value>フィレットではサポート面や 2 つ目の距離は使用しません。</value>
+  </data>
+  <data name="Commands.FiniteBoundaryMeetsExtension" xml:space="preserve">
+    <value>この延長と交わる有限の境界がありません。</value>
+  </data>
+  <data name="Commands.FiniteContactAuthoringUnavailable" xml:space="preserve">
+    <value>この環境では有限の接触を編集できません。</value>
+  </data>
+  <data name="Commands.FiniteFromUntilAuthoringRequires" xml:space="preserve">
+    <value>有限の FromUntil 設計には、既存の所有パーツと両方の終了条件が必要です。</value>
+  </data>
+  <data name="Commands.FiniteStraightLineBoundary" xml:space="preserve">
+    <value>延長方向の半直線と交わる有限の直線境界がありません。</value>
+  </data>
+  <data name="Commands.FixedRelationAcceptsInstance" xml:space="preserve">
+    <value>固定関係に指定できるインスタンスは 1 つだけです。</value>
+  </data>
+  <data name="Commands.FixedRelationPointPair" xml:space="preserve">
+    <value>固定関係には点のペアがありません。</value>
+  </data>
+  <data name="Commands.FixedRelationSecondAnchor" xml:space="preserve">
+    <value>固定関係には 2 つ目のアンカーがありません。</value>
+  </data>
+  <data name="Commands.ForeignInstancePath" xml:space="preserve">
+    <value>インスタンス パスが別のドキュメントのものです。</value>
+  </data>
+  <data name="Commands.FreeRotation" xml:space="preserve">
+    <value>({3}, {4}, {5}) mm を通る ({0}, {1}, {2}) 軸まわりの回転</value>
+  </data>
+  <data name="Commands.FreeTranslation" xml:space="preserve">
+    <value>({0}, {1}, {2}) 方向への平行移動</value>
+  </data>
+  <data name="Commands.FullCircleEndpointExtend" xml:space="preserve">
+    <value>完全な円には延長する端点がありません。</value>
+  </data>
+  <data name="Commands.FurtherCompleteCylindersMark" xml:space="preserve">
+    <value>このビューには、ほかに印を付ける完全な円柱がありません。</value>
+  </data>
+  <data name="Commands.GeneratedInstancePoseDefinition" xml:space="preserve">
+    <value>生成されたインスタンスの姿勢または定義は配列によって制御されています。編集する前にレイアウトの関連を解除してください。</value>
+  </data>
+  <data name="Commands.GeneratedOperationExport" xml:space="preserve">
+    <value>書き出す生成済みの工程がありません。</value>
+  </data>
+  <data name="Commands.GeometryKernelVerifyAssembly" xml:space="preserve">
+    <value>ジオメトリ カーネルではアセンブリの BRep 基準を検証できません。</value>
+  </data>
+  <data name="Commands.HatchMaterialMissing" xml:space="preserve">
+    <value>ハッチングの材料が見つかりません。</value>
+  </data>
+  <data name="Commands.HatchRuleReferencesMissing" xml:space="preserve">
+    <value>ハッチング ルールが存在しない材料を参照しています。</value>
+  </data>
+  <data name="Commands.HeightTakenHorizontalPlanar" xml:space="preserve">
+    <value>高さは水平な平面から取る必要があります。</value>
+  </data>
+  <data name="Commands.HistoryEditingUnavailable" xml:space="preserve">
+    <value>この環境では履歴を編集できません。</value>
+  </data>
+  <data name="Commands.HistoryQueryDoesNotExist" xml:space="preserve">
+    <value>履歴クエリが存在しません。</value>
+  </data>
+  <data name="Commands.HoleCalloutChangedReselect" xml:space="preserve">
+    <value>引出し注記の穴が変更されました。再選択してください。</value>
+  </data>
+  <data name="Commands.HoleCoordinateDatumStale" xml:space="preserve">
+    <value>穴の座標基準が古くなっています。再選択するか、明示的に関連を解除してください：{0}</value>
+  </data>
+  <data name="Commands.HoleDeeperThanDrillFlutes" xml:space="preserve">
+    <value>穴には {0:0.###} mm の穴あけ深さが必要ですが、ドリルの刃長は {1:0.###} mm です。</value>
+  </data>
+  <data name="Commands.HoleDimensionsTopologyProof" xml:space="preserve">
+    <value>穴の寸法またはトポロジの根拠が、元の現在のソリッドと一致しません。</value>
+  </data>
+  <data name="Commands.HoleDimensionsTopologyProofChanged" xml:space="preserve">
+    <value>穴の寸法またはトポロジの根拠が、厳密な関連付けの移行なしに変更されました。</value>
+  </data>
+  <data name="Commands.HoleEndsAboveTop" xml:space="preserve">
+    <value>工程の上面より上で終わる穴があります。</value>
+  </data>
+  <data name="Commands.HoleFrameChangedSource" xml:space="preserve">
+    <value>参照元の再計算後に穴の座標系が変わりました。</value>
+  </data>
+  <data name="Commands.HoleFrameDrivenDatum" xml:space="preserve">
+    <value>穴の座標系は基準によって駆動されています。先に基準を編集するか、明示的に関連を解除してください。</value>
+  </data>
+  <data name="Commands.HolePositionReferenceFlat" xml:space="preserve">
+    <value>穴位置の参照は、ビューの主方向から見て線として見える平面である必要があります。</value>
+  </data>
+  <data name="Commands.HoleReplayLayoutChanged" xml:space="preserve">
+    <value>参照元の再計算後に穴の再生レイアウトが変わりました。</value>
+  </data>
+  <data name="Commands.HoleReplayTargetLocked" xml:space="preserve">
+    <value>穴の再生対象がロックされているか、外部リンクされています。</value>
+  </data>
+  <data name="Commands.HoleSeedRecipeChanged" xml:space="preserve">
+    <value>元の穴のレシピが変更されました。現在のレシピを明示的に選択してください。</value>
+  </data>
+  <data name="Commands.HoleTableCoordinateOccurrence" xml:space="preserve">
+    <value>穴一覧の座標インスタンスは現在のビューに属している必要があります。</value>
+  </data>
+  <data name="Commands.HoleTableIdentityDiffers" xml:space="preserve">
+    <value>穴一覧の ID が要求された編集と異なります。</value>
+  </data>
+  <data name="Commands.HoleTableMissing" xml:space="preserve">
+    <value>穴一覧が見つかりません。</value>
+  </data>
+  <data name="Commands.HoleTableRowMissing" xml:space="preserve">
+    <value>穴一覧の行が見つかりません。</value>
+  </data>
+  <data name="Commands.HoleTableViewMissing" xml:space="preserve">
+    <value>穴一覧のビューが見つかりません。</value>
+  </data>
+  <data name="Commands.IncompleteExpressionDifferentialSource" xml:space="preserve">
+    <value>式の微分の参照元パスが不完全です。</value>
+  </data>
+  <data name="Commands.IndependentRepetitionHistoryForeign" xml:space="preserve">
+    <value>独立した繰り返し履歴に、別のコンテキストのコピー パスがあります。</value>
+  </data>
+  <data name="Commands.InnerBoundaryFloorNeither" xml:space="preserve">
+    <value>底面の内側の境界に、島でも開口でもないものがあります。</value>
+  </data>
+  <data name="Commands.InnerCornerUniqueFinite" xml:space="preserve">
+    <value>内側の角に一意の有限な解析的交点がありません。</value>
+  </data>
+  <data name="Commands.InstanceDefinitionMissing" xml:space="preserve">
+    <value>インスタンスの定義が見つかりません。</value>
+  </data>
+  <data name="Commands.InstanceIDUse" xml:space="preserve">
+    <value>インスタンス ID はすでに使用されています。</value>
+  </data>
+  <data name="Commands.InstanceLongerExists" xml:space="preserve">
+    <value>インスタンスはもう存在しません。</value>
+  </data>
+  <data name="Commands.InstanceMovedInsideItself" xml:space="preserve">
+    <value>インスタンスをそれ自身の中に移動することはできません。</value>
+  </data>
+  <data name="Commands.InstancePathBelongsAnother" xml:space="preserve">
+    <value>インスタンス パスが別のドキュメントのものか、ルートです。</value>
+  </data>
+  <data name="Commands.InstancePathBelongsAnotherDocument" xml:space="preserve">
+    <value>インスタンス パスが別のドキュメントのものです。</value>
+  </data>
+  <data name="Commands.InstancePathLongerExists" xml:space="preserve">
+    <value>インスタンス パスはもう存在しません。</value>
+  </data>
+  <data name="Commands.IntermediateExpressionDifferentialOffset" xml:space="preserve">
+    <value>途中の式の微分のオフセットで、参照元の接線が折れ返るか反転します。</value>
+  </data>
+  <data name="Commands.IntersectionMultipleEndpointIdentities" xml:space="preserve">
+    <value>交点に複数の端点 ID があります。</value>
+  </data>
+  <data name="Commands.IntersectionMultipleEndpointIdentitiesMerge" xml:space="preserve">
+    <value>交点に複数の端点 ID があります。先にそれらを結合するか、明示的に選択してください。</value>
+  </data>
+  <data name="Commands.IntersectionSensitivitiesRequireSame" xml:space="preserve">
+    <value>交点の感度には、証明された同じカーネル交点が必要です。</value>
+  </data>
+  <data name="Commands.IntersectionSensitivityExceedsExisting" xml:space="preserve">
+    <value>交点の感度が既存の変数の上限を超えているか、座標が一致しません。</value>
+  </data>
+  <data name="Commands.IntersectionSensitivitySingularNative" xml:space="preserve">
+    <value>交点の感度でカーネルの接線が特異です。</value>
+  </data>
+  <data name="Commands.InvalidDatumSyntax" xml:space="preserve">
+    <value>DATUM の構文が無効です。HELP DATUM と入力してください。厳密な ID は DATUMS と DATUM_BINDINGS で確認してください。</value>
+  </data>
+  <data name="Commands.InvalidDrawingViewPlacement" xml:space="preserve">
+    <value>図面ビューの配置が無効です。</value>
+  </data>
+  <data name="Commands.InvalidDrawingViewScale" xml:space="preserve">
+    <value>図面ビューの尺度が無効です。</value>
+  </data>
+  <data name="Commands.InvalidExactCurveIndex" xml:space="preserve">
+    <value>厳密な曲線インデックスが無効です。</value>
+  </data>
+  <data name="Commands.InvalidField" xml:space="preserve">
+    <value>{0} が無効です。</value>
+  </data>
+  <data name="Commands.InvalidHistorySyntax" xml:space="preserve">
+    <value>HISTORY の構文が無効です。HELP HISTORY と入力してください。フィーチャー ID とリビジョンは TIMELINE で確認できます。</value>
+  </data>
+  <data name="Commands.InvalidMeasurementInstancePath" xml:space="preserve">
+    <value>測定のインスタンス パスが無効です。</value>
+  </data>
+  <data name="Commands.InvalidMeasurementPath" xml:space="preserve">
+    <value>測定のパスが無効です。</value>
+  </data>
+  <data name="Commands.InvalidMovementGridSpacing" xml:space="preserve">
+    <value>移動グリッドの間隔が無効です。</value>
+  </data>
+  <data name="Commands.InvalidParamSyntax" xml:space="preserve">
+    <value>PARAM の構文が無効です。HELP PARAM と入力してください。空白を含む式は引用符で囲む必要があります。</value>
+  </data>
+  <data name="Commands.InvalidSectionHatchOwner" xml:space="preserve">
+    <value>断面ハッチングの所有者または材料が無効です。</value>
+  </data>
+  <data name="Commands.JoinedParts" xml:space="preserve">
+    <value>{0}{2}{1}</value>
+  </data>
+  <data name="Commands.KernelVerifyExactExtrusion" xml:space="preserve">
+    <value>カーネルでは厳密な押し出しの終了面を検証できません。</value>
+  </data>
+  <data name="Commands.KindFeatureMovedAnother" xml:space="preserve">
+    <value>この種類のフィーチャーは別の参照元に移動できません。</value>
+  </data>
+  <data name="Commands.LayerLocked" xml:space="preserve">
+    <value>画層はロックされています。</value>
+  </data>
+  <data name="Commands.LegacyAxisAnnotationRequires" xml:space="preserve">
+    <value>旧形式の軸の注記には、元のサイズの明示的な再選択が必要です。</value>
+  </data>
+  <data name="Commands.LineDXFFileGroup" xml:space="preserve">
+    <value>DXF ファイルの {0} 行目がグループ コードではありません。</value>
+  </data>
+  <data name="Commands.LineInteriorStraightLine" xml:space="preserve">
+    <value>この直線の内部に、トリムに使える直線との交点がありません。</value>
+  </data>
+  <data name="Commands.LinkedInstancePathsExceed" xml:space="preserve">
+    <value>リンクされたインスタンス パスがドキュメントのインスタンス数の上限を超えています。</value>
+  </data>
+  <data name="Commands.LiveEquationSourceChanged" xml:space="preserve">
+    <value>ライブの方程式の参照元の厳密な設計の種類が変わりました。</value>
+  </data>
+  <data name="Commands.LiveNaturalAuthorLost" xml:space="preserve">
+    <value>ライブの自然設計が、宣言された完全な参照元の基底を失いました。</value>
+  </data>
+  <data name="Commands.LiveNaturalEquationAuthors" xml:space="preserve">
+    <value>ライブの自然方程式の設計には、元の完全な有限操作区間が必要です。</value>
+  </data>
+  <data name="Commands.LivePointCouplingExceeds" xml:space="preserve">
+    <value>ライブの点の連成が既存の設計の深さを超えているか、循環を含んでいます。</value>
+  </data>
+  <data name="Commands.LocalAuthorsRequireSolve" xml:space="preserve">
+    <value>ローカルの設計には、この求解の厳密な自然グループの証明が必要です。</value>
+  </data>
+  <data name="Commands.LocalFeatureRequiresBox" xml:space="preserve">
+    <value>ローカル フィーチャーには直方体の参照元が必要です。</value>
+  </data>
+  <data name="Commands.LocalPartChangedDetach" xml:space="preserve">
+    <value>ローカル パーツが変更されています。更新する前に関連を解除するか、元に戻してください。</value>
+  </data>
+  <data name="Commands.LoopOffsetCollapsesCircular" xml:space="preserve">
+    <value>ループのオフセットにより円弧の半径がつぶれます。</value>
+  </data>
+  <data name="Commands.LoopOffsetDistanceNonzero" xml:space="preserve">
+    <value>ループのオフセット距離は 0 以外である必要があります。</value>
+  </data>
+  <data name="Commands.MachiningOperationDoesNotExist" xml:space="preserve">
+    <value>この加工工程は存在しません。</value>
+  </data>
+  <data name="Commands.MachiningSetupDoesNotExist" xml:space="preserve">
+    <value>この加工セットアップは存在しません。</value>
+  </data>
+  <data name="Commands.MakeSharedParentAssembly" xml:space="preserve">
+    <value>このインスタンスを調整する前に、共有されている親アセンブリを独立させてください。</value>
+  </data>
+  <data name="Commands.MakeSharedParentAssemblyIndependent" xml:space="preserve">
+    <value>先に、共有されている親アセンブリを独立させてください。</value>
+  </data>
+  <data name="Commands.ManufacturingAnnotationMissing" xml:space="preserve">
+    <value>製造注記が見つかりません。</value>
+  </data>
+  <data name="Commands.ManufacturingAttachmentRequiresExplicit" xml:space="preserve">
+    <value>製造の関連付けには、到達可能な明示的な図面の参照元が 1 つ必要です。対象の置き換えは行われていません。</value>
+  </data>
+  <data name="Commands.MaterialAuthoringUnavailable" xml:space="preserve">
+    <value>この環境では材料を編集できません。</value>
+  </data>
+  <data name="Commands.MaterialDensityUnderflow" xml:space="preserve">
+    <value>材料の密度がアンダーフローしました。</value>
+  </data>
+  <data name="Commands.MaterialRequestTooDeep" xml:space="preserve">
+    <value>材料の要求が入れ子の深さの上限を超えています。</value>
+  </data>
+  <data name="Commands.MaterialRequestTooLarge" xml:space="preserve">
+    <value>材料の要求が入力サイズの上限を超えています。</value>
+  </data>
+  <data name="Commands.MaterialValuesUsedStatic" xml:space="preserve">
+    <value>この材料の値は静解析に使用できません。</value>
+  </data>
+  <data name="Commands.MeasurementInstanceLongerExists" xml:space="preserve">
+    <value>測定のインスタンスはもう存在しません。</value>
+  </data>
+  <data name="Commands.MeasurementSelectionStaleBelongs" xml:space="preserve">
+    <value>測定の選択が古くなっているか、別のパーツに属しています。</value>
+  </data>
+  <data name="Commands.MedianPlaneRequiresExplicit" xml:space="preserve">
+    <value>中心平面には、元の 2 面サイズの明示的な再選択が必要です。</value>
+  </data>
+  <data name="Commands.MeshSizeLeftOut" xml:space="preserve">
+    <value>メッシュサイズ {0:0.####} mm は前のサイズより要素が増えないため、除外しました。</value>
+  </data>
+  <data name="Commands.MeshSizeReason" xml:space="preserve">
+    <value>メッシュサイズ {0:0.####} mm：{1}</value>
+  </data>
+  <data name="Commands.MirrorDefinitionsControlledSource" xml:space="preserve">
+    <value>ミラーの定義は参照元によって制御されています。派生定義を編集する前にミラーの関連を解除してください。</value>
+  </data>
+  <data name="Commands.MirrorHierarchyContainsDefinition" xml:space="preserve">
+    <value>ミラーの階層に定義の循環があります。</value>
+  </data>
+  <data name="Commands.MirrorHierarchyExceedsDefinition" xml:space="preserve">
+    <value>ミラーの階層が定義数または深さの上限を超えています。</value>
+  </data>
+  <data name="Commands.MirrorIdentityCloneExceeds" xml:space="preserve">
+    <value>ミラー ID の複製がパスまたは深さの上限を超えています。</value>
+  </data>
+  <data name="Commands.MirrorIdentityCloneExceedsDocument" xml:space="preserve">
+    <value>ミラー ID の複製がドキュメントのインスタンス数の上限を超えています。</value>
+  </data>
+  <data name="Commands.MirrorOutputIdentitiesChanged" xml:space="preserve">
+    <value>レイアウトの編集ではミラー出力の ID を変更できません。</value>
+  </data>
+  <data name="Commands.MirrorSourceDefinitionMissing" xml:space="preserve">
+    <value>ミラーの参照元の定義が見つかりません。</value>
+  </data>
+  <data name="Commands.MirrorSourceStaleActive" xml:space="preserve">
+    <value>ミラーの参照元に古くなったアクティブ ボディがあります。先に設計入力を解決してください。</value>
+  </data>
+  <data name="Commands.MissingAuthorInput" xml:space="preserve">
+    <value>設計の入力がありません。</value>
+  </data>
+  <data name="Commands.MissingClosingQuote" xml:space="preserve">
+    <value>閉じる引用符がありません。</value>
+  </data>
+  <data name="Commands.MissingMaterialAppearance" xml:space="preserve">
+    <value>材料の外観がありません。</value>
+  </data>
+  <data name="Commands.MissingOptions" xml:space="preserve">
+    <value>オプションがありません。</value>
+  </data>
+  <data name="Commands.MissingOrInvalidField" xml:space="preserve">
+    <value>{0} がないか、無効です。</value>
+  </data>
+  <data name="Commands.MixedEquationDependencyProof" xml:space="preserve">
+    <value>混合方程式の依存関係の証明が元の設計の深さを超えたか、循環を含んでいます。</value>
+  </data>
+  <data name="Commands.ModelAuthoringUnavailable" xml:space="preserve">
+    <value>この環境ではモデルを編集できません。</value>
+  </data>
+  <data name="Commands.ModelContractsUnavailable" xml:space="preserve">
+    <value>この環境ではモデルの規約を確認できません。</value>
+  </data>
+  <data name="Commands.MovingContactParametersStrictly" xml:space="preserve">
+    <value>移動する接触パラメーターは (0,1) の内側に厳密に収まっている必要があります。</value>
+  </data>
+  <data name="Commands.MovingInstanceContainsReference" xml:space="preserve">
+    <value>移動するインスタンスに参照インスタンスが含まれています。</value>
+  </data>
+  <data name="Commands.NamedReason" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="Commands.NewArrayOutputIdentities" xml:space="preserve">
+    <value>新しい配列出力の ID はすでに使用されています。</value>
+  </data>
+  <data name="Commands.NewBodyConsumeTarget" xml:space="preserve">
+    <value>新しいボディは対象を取り込めません。</value>
+  </data>
+  <data name="Commands.NewDatumBoundSketch" xml:space="preserve">
+    <value>基準にバインドされた新しいスケッチには、明示的な所有者と現在のローカル座標系が必要です。</value>
+  </data>
+  <data name="Commands.NewMirrorAdoptExisting" xml:space="preserve">
+    <value>新しいミラーは既存の派生定義を引き継げません。</value>
+  </data>
+  <data name="Commands.NoActiveDocument" xml:space="preserve">
+    <value>アクティブなドキュメントがありません。</value>
+  </data>
+  <data name="Commands.NoCurrentResultToBuildOn" xml:space="preserve">
+    <value>「{0}」には、上に構築できる現在の結果がありません。</value>
+  </data>
+  <data name="Commands.NoFeatureBuildsOnUpstream" xml:space="preserve">
+    <value>「{0}」には、もう「{1}」の上に構築されたフィーチャーがありません。</value>
+  </data>
+  <data name="Commands.NoInteractiveConstruction" xml:space="preserve">
+    <value>実行中の対話的な作成はありません。</value>
+  </data>
+  <data name="Commands.NothingNewDimensionView" xml:space="preserve">
+    <value>このビューには新たに寸法を記入するものがありません。</value>
+  </data>
+  <data name="Commands.NothingToRedo" xml:space="preserve">
+    <value>やり直す操作がありません。</value>
+  </data>
+  <data name="Commands.NothingToUndo" xml:space="preserve">
+    <value>元に戻す操作がありません。</value>
+  </data>
+  <data name="Commands.OffsetArcCollapsesReverses" xml:space="preserve">
+    <value>オフセットした円弧がつぶれるか、反転するか、完全な円になります。</value>
+  </data>
+  <data name="Commands.OffsetBoundaryCloseMachined" xml:space="preserve">
+    <value>この境界のオフセットが閉じません。この工具サイズでは加工できません。</value>
+  </data>
+  <data name="Commands.OffsetBoundaryCouldConfirmed" xml:space="preserve">
+    <value>この境界のオフセットを確認できませんでした（境界に近づきすぎる区間があります）。</value>
+  </data>
+  <data name="Commands.OffsetCollapsesRadius" xml:space="preserve">
+    <value>オフセットにより半径がつぶれます。</value>
+  </data>
+  <data name="Commands.OffsetCompleteRegionDetach" xml:space="preserve">
+    <value>領域全体をオフセットするか、個々の出力セグメントをオフセットする前に関連を解除してください。</value>
+  </data>
+  <data name="Commands.OffsetCornerDirectionSingular" xml:space="preserve">
+    <value>オフセットの角の方向が特異です。</value>
+  </data>
+  <data name="Commands.OffsetCornerExceeds20" xml:space="preserve">
+    <value>オフセットの角が 20:1 のマイター上限を超えています。</value>
+  </data>
+  <data name="Commands.OffsetCornerUniqueAnalytical" xml:space="preserve">
+    <value>オフセットの角に一意の解析的な接続がありません。</value>
+  </data>
+  <data name="Commands.OffsetDistanceNegative" xml:space="preserve">
+    <value>オフセット距離を負にすることはできません。</value>
+  </data>
+  <data name="Commands.OffsetDistanceNonzero" xml:space="preserve">
+    <value>オフセット距離は 0 以外である必要があります。</value>
+  </data>
+  <data name="Commands.OffsetLineCollapsesReverses" xml:space="preserve">
+    <value>オフセットした直線がつぶれるか、反転します。</value>
+  </data>
+  <data name="Commands.OffsetReversesLoopCrosses" xml:space="preserve">
+    <value>オフセットによりループが反転するか、つぶれる箇所を越えます。</value>
+  </data>
+  <data name="Commands.OneAuthorRepresentation" xml:space="preserve">
+    <value>設計の表現は 1 つだけ指定してください。</value>
+  </data>
+  <data name="Commands.OneOptionsRepresentation" xml:space="preserve">
+    <value>オプションの表現は 1 つだけ指定してください。</value>
+  </data>
+  <data name="Commands.OpenPocketNotMachined" xml:space="preserve">
+    <value>底面の外側の境界は一部しか壁で囲まれていません（開いたポケット）。このバージョンでは閉じたポケットのみ加工できます。</value>
+  </data>
+  <data name="Commands.OperationDeeperThanFlutes" xml:space="preserve">
+    <value>この工程の深さは {0:0.###} mm（切込み {1:0.###} mm）ですが、工具の刃長は {2:0.###} mm です。</value>
+  </data>
+  <data name="Commands.OperationProducedMoves" xml:space="preserve">
+    <value>この工程では移動が生成されませんでした。</value>
+  </data>
+  <data name="Commands.OtherExpressionsDependParameter" xml:space="preserve">
+    <value>ほかの式がこのパラメーターに依存しています。削除する前にそれらを編集してください。</value>
+  </data>
+  <data name="Commands.OutputLayerLocked" xml:space="preserve">
+    <value>出力先の画層はロックされています。</value>
+  </data>
+  <data name="Commands.PairRelationRequiresSecond" xml:space="preserve">
+    <value>ペア関係には 2 つ目のインスタンスが必要です。</value>
+  </data>
+  <data name="Commands.ParameterDimensionKinds" xml:space="preserve">
+    <value>次元は SCALAR、LENGTH、ANGLE のいずれかである必要があります。</value>
+  </data>
+  <data name="Commands.ParameterEditingUnavailable" xml:space="preserve">
+    <value>この環境ではパラメーターを編集できません。</value>
+  </data>
+  <data name="Commands.ParameterIdentityExists" xml:space="preserve">
+    <value>パラメーター ID はすでに存在します。</value>
+  </data>
+  <data name="Commands.PartBindingTargetBelongs" xml:space="preserve">
+    <value>パーツのバインド対象が別のパーツに属しています。</value>
+  </data>
+  <data name="Commands.PartBodyRefersOutside" xml:space="preserve">
+    <value>パーツのボディが自身の設計グラフの外部を参照しています。</value>
+  </data>
+  <data name="Commands.PartDatumRefersOutside" xml:space="preserve">
+    <value>パーツの基準が自身の設計グラフの外部を参照しています。</value>
+  </data>
+  <data name="Commands.PartExternallyLinked" xml:space="preserve">
+    <value>パーツは外部リンクされていません。</value>
+  </data>
+  <data name="Commands.PartFeatureDependsAnother" xml:space="preserve">
+    <value>パーツのフィーチャーが別のパーツに依存しています。</value>
+  </data>
+  <data name="Commands.PartFeatureRefersOutside" xml:space="preserve">
+    <value>パーツのフィーチャーが自身の設計グラフの外部を参照しています。</value>
+  </data>
+  <data name="Commands.PartSketchRefersOutside" xml:space="preserve">
+    <value>パーツのスケッチが自身の設計グラフの外部を参照しています。</value>
+  </data>
+  <data name="Commands.PartUsedInstance" xml:space="preserve">
+    <value>このパーツはすでに 1 つのインスタンスでのみ使用されています。</value>
+  </data>
+  <data name="Commands.PathBodyLongerExists" xml:space="preserve">
+    <value>パスのボディはもう存在しません。</value>
+  </data>
+  <data name="Commands.PathCrossesPart" xml:space="preserve">
+    <value>パスがパーツをまたいでいます。</value>
+  </data>
+  <data name="Commands.PathCrossesPartDefinition" xml:space="preserve">
+    <value>パスがパーツ定義をまたいでいます。</value>
+  </data>
+  <data name="Commands.PathDifferentCuttingPieces" xml:space="preserve">
+    <value>経路に {0} 個を超える異なる切削区間があるため検証できません。より大きなピッチまたは弦公差を使用してください。</value>
+  </data>
+  <data name="Commands.PathExternalPart" xml:space="preserve">
+    <value>パスが外部パーツにあります。</value>
+  </data>
+  <data name="Commands.PeriodicTrimRemovesWhole" xml:space="preserve">
+    <value>周期的なトリムで曲線全体が削除されます。</value>
+  </data>
+  <data name="Commands.PickCornerAwayCentre" xml:space="preserve">
+    <value>中心から離れた角を指定してください。</value>
+  </data>
+  <data name="Commands.PickEndPointDifferent" xml:space="preserve">
+    <value>始点とは異なる方向に終点を指定してください。</value>
+  </data>
+  <data name="Commands.PickHolePositionReference" xml:space="preserve">
+    <value>方向ごとに穴位置の参照を 1 つ選択してください。</value>
+  </data>
+  <data name="Commands.PickLineMirrorAcross" xml:space="preserve">
+    <value>ミラーの基準にする直線を指定してください。</value>
+  </data>
+  <data name="Commands.PickLineSplit" xml:space="preserve">
+    <value>分割する直線を指定してください。</value>
+  </data>
+  <data name="Commands.PickPointInsideLine" xml:space="preserve">
+    <value>直線を分割するには、直線の内側の点を指定してください。</value>
+  </data>
+  <data name="Commands.PickStartPointAway" xml:space="preserve">
+    <value>中心から離れた始点を指定してください。</value>
+  </data>
+  <data name="Commands.PickTwoDifferentCentres" xml:space="preserve">
+    <value>長穴に 2 つの異なる中心を指定してください。</value>
+  </data>
+  <data name="Commands.PickTwoDifferentPoints" xml:space="preserve">
+    <value>最初の辺に 2 つの異なる点を指定してください。</value>
+  </data>
+  <data name="Commands.PickedBRepDatumStale" xml:space="preserve">
+    <value>選択した BRep 基準が古くなっています。再選択してください。</value>
+  </data>
+  <data name="Commands.PicksEdgesBoxName" xml:space="preserve">
+    <value>直方体のエッジを名前で選択しているため、直方体にしか追従できません。</value>
+  </data>
+  <data name="Commands.PlanarWidthEitherOriginal" xml:space="preserve">
+    <value>平面の幅、またはいずれかの元の有限領域が現在のソリッドと一致しません。</value>
+  </data>
+  <data name="Commands.PlaneIntersectSelectedGeometry" xml:space="preserve">
+    <value>平面が選択したジオメトリと交差しません。</value>
+  </data>
+  <data name="Commands.PlungeCuttingPath" xml:space="preserve">
+    <value>突込みが切削経路上にありません。</value>
+  </data>
+  <data name="Commands.PointCouplingProofExceeded" xml:space="preserve">
+    <value>点の連成の証明が元の深さを超えたか、参照元の循環を含んでいます。</value>
+  </data>
+  <data name="Commands.PointLeftInsideCurve" xml:space="preserve">
+    <value>点が曲線の内部の区間から外れました。</value>
+  </data>
+  <data name="Commands.Polygon364Sides" xml:space="preserve">
+    <value>多角形の辺の数は 3～64 です。</value>
+  </data>
+  <data name="Commands.ProvedFullNaturalParallel" xml:space="preserve">
+    <value>ライブの方程式に派生できるのは、証明された完全な自然平行の設計だけです。</value>
+  </data>
+  <data name="Commands.QuotedNameReason" xml:space="preserve">
+    <value>「{0}」：{1}</value>
+  </data>
+  <data name="Commands.RampWouldGoRound" xml:space="preserve">
+    <value>傾斜進入で進入ループを {0} 周より多く回ることになります。傾斜角を大きくするか、突込み進入を使用してください。</value>
+  </data>
+  <data name="Commands.RapidMoveArc" xml:space="preserve">
+    <value>早送りを円弧にすることはできません。</value>
+  </data>
+  <data name="Commands.RapidMoveWouldPass" xml:space="preserve">
+    <value>早送りが素材を通過してしまいます。</value>
+  </data>
+  <data name="Commands.ReactionsBalanceLoadsForce" xml:space="preserve">
+    <value>反力が荷重とつり合っていません（力 {0:E2}、モーメント {1:E2}）。結果は使用されません。</value>
+  </data>
+  <data name="Commands.RectangleNeedsWidth" xml:space="preserve">
+    <value>長方形には幅が必要です。</value>
+  </data>
+  <data name="Commands.RectangleNeedsWidthHeight" xml:space="preserve">
+    <value>長方形には幅と高さが必要です。</value>
+  </data>
+  <data name="Commands.ReferencedDatumAuthorSelection" xml:space="preserve">
+    <value>参照されているデータムのユーザー選択が変更されました。公差記入枠を明示的に確定してください。</value>
+  </data>
+  <data name="Commands.RefreshRepairLowerLevel" xml:space="preserve">
+    <value>先に下位の参照元の依存関係を更新または修復してください。</value>
+  </data>
+  <data name="Commands.RefreshViewFirst" xml:space="preserve">
+    <value>先にビューを更新してください。</value>
+  </data>
+  <data name="Commands.RegionAuthoringRequiresExact" xml:space="preserve">
+    <value>領域の設計には、厳密で完全な再生の検証が必要です。</value>
+  </data>
+  <data name="Commands.RegionBridgeLostTwo" xml:space="preserve">
+    <value>領域のつなぎが、宣言された 2 つの隣接する平行な設計を失いました。</value>
+  </data>
+  <data name="Commands.RegionDifferentialDiffersCurrent" xml:space="preserve">
+    <value>領域の微分が、現在の完全なカーネル出力と一致しません。</value>
+  </data>
+  <data name="Commands.RegionGeneratedEndpointsDriven" xml:space="preserve">
+    <value>領域から生成された端点はグループ全体によって駆動されています。</value>
+  </data>
+  <data name="Commands.RegionSeedMissingConstruction" xml:space="preserve">
+    <value>領域の元要素が見つからないか、補助ジオメトリのみか、明示的な端点 ID がありません。</value>
+  </data>
+  <data name="Commands.RegionSeedsRequireClosed" xml:space="preserve">
+    <value>領域の元要素には、明示的な端点 ID からなる、各点に 2 本ずつ接続した閉じたチェーンが 1 つ必要です。ユーザー定義の閉じるエッジを追加するか、分岐を解消してください。</value>
+  </data>
+  <data name="Commands.RegionUseResultReplacement" xml:space="preserve">
+    <value>領域は自身の結果を置き換え先の参照元として使用できません。</value>
+  </data>
+  <data name="Commands.RelationAdjustedPointPair" xml:space="preserve">
+    <value>この関係は点ペア ツールでは調整できません。</value>
+  </data>
+  <data name="Commands.RelationAxisPair" xml:space="preserve">
+    <value>この関係には軸のペアがありません。</value>
+  </data>
+  <data name="Commands.RelationNeedsDifferentEntities" xml:space="preserve">
+    <value>この関係には {0} 個の異なる要素が必要です。</value>
+  </data>
+  <data name="Commands.RelocatedSourceBytesDiffer" xml:space="preserve">
+    <value>再配置された参照元のファイル内容が固定されたバージョンと異なります。</value>
+  </data>
+  <data name="Commands.RelocatedSourceIdentityVersion" xml:space="preserve">
+    <value>再配置された参照元の ID またはバージョンが異なります。</value>
+  </data>
+  <data name="Commands.RemoveLineRelationsBeforeSplit" xml:space="preserve">
+    <value>分割する前に、その直線自身の関係と寸法を削除してください。</value>
+  </data>
+  <data name="Commands.RepeatsSeedFeature" xml:space="preserve">
+    <value>自身の元フィーチャーを繰り返しています。</value>
+  </data>
+  <data name="Commands.RepetitionFrameChangedSource" xml:space="preserve">
+    <value>参照元の再計算後に繰り返しの座標系が変わりました。</value>
+  </data>
+  <data name="Commands.RepetitionFrameDrivenDatum" xml:space="preserve">
+    <value>繰り返しの座標系は基準によって駆動されています。先に基準を編集するか、明示的に関連を解除してください。</value>
+  </data>
+  <data name="Commands.ReplacementAuthorsProveDeclared" xml:space="preserve">
+    <value>置き換え先の設計では、宣言された完全な向き付きループを証明できません。</value>
+  </data>
+  <data name="Commands.ReplacementDefinitionMissing" xml:space="preserve">
+    <value>置き換え先の定義が見つかりません。</value>
+  </data>
+  <data name="Commands.ReplacementSourceIdentitiesComplete" xml:space="preserve">
+    <value>置き換え先の参照元 ID は、完全かつ一意で、元の参照元数の上限内である必要があります。</value>
+  </data>
+  <data name="Commands.ReplacementSourcesExceedExisting" xml:space="preserve">
+    <value>置き換え先の参照元が既存の設計の深さの上限を超えています。</value>
+  </data>
+  <data name="Commands.ReplacementSourcesIntroduceAuthor" xml:space="preserve">
+    <value>置き換え先の参照元により設計の循環が生じます。</value>
+  </data>
+  <data name="Commands.ReplayLayoutDatumDriven" xml:space="preserve">
+    <value>再生のレイアウトは基準によって駆動されています。先に基準を編集するか、明示的に関連を解除してください。</value>
+  </data>
+  <data name="Commands.ReselectAgainstCurrentGeometry" xml:space="preserve">
+    <value>現在のジオメトリのリビジョンに対して再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectBRepDatumChanging" xml:space="preserve">
+    <value>幾何アンカーを変更する前に BRep 基準を再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectBRepDatumChangingGeometric" xml:space="preserve">
+    <value>幾何軸を変更する前に BRep 基準を再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectCurrentContoursSame" xml:space="preserve">
+    <value>同じ参照元フィーチャー上で現在の輪郭を再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectParentProjectionDetail" xml:space="preserve">
+    <value>詳細ビューの親投影ビューを再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectRequiredEdgeSupport" xml:space="preserve">
+    <value>必要なエッジとサポート面を再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectStaleAssemblyPaths" xml:space="preserve">
+    <value>調整する前に、古くなったアセンブリ パスを再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectStaleDatumSymbols" xml:space="preserve">
+    <value>公差記入枠で使用する前に、古くなったデータム記号を再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectTopologyAnchorsRetargeting" xml:space="preserve">
+    <value>この拘束の対象を変更する前にトポロジ アンカーを再選択してください。</value>
+  </data>
+  <data name="Commands.ReselectionChangesCurveFamily" xml:space="preserve">
+    <value>再選択により曲線のファミリーが変わります。新しい投影要素を作成してください。</value>
+  </data>
+  <data name="Commands.ReselectionChangesCurveType" xml:space="preserve">
+    <value>再選択により曲線の種類が変わります。新しい投影要素を作成してください。</value>
+  </data>
+  <data name="Commands.ReselectionKeepBothExact" xml:space="preserve">
+    <value>再選択では、両方の厳密なインスタンス ID を保持する必要があります。</value>
+  </data>
+  <data name="Commands.ReselectionRetainFaceFeature" xml:space="preserve">
+    <value>再選択では、面フィーチャーの種類と参照元の ID を保持する必要があります。</value>
+  </data>
+  <data name="Commands.RestoreSuppressedFeatureChain" xml:space="preserve">
+    <value>パラメーターを編集する前に、抑制されたフィーチャー チェーンを復元してください。</value>
+  </data>
+  <data name="Commands.ResultsWrittenCsvVtk" xml:space="preserve">
+    <value>結果は .csv または .vtk として書き出されます。</value>
+  </data>
+  <data name="Commands.ResumeDetachFrozenExpression" xml:space="preserve">
+    <value>編集する前に、固定された式を再開するか関連を解除してください。</value>
+  </data>
+  <data name="Commands.RevolutionAxisChangedSource" xml:space="preserve">
+    <value>参照元の再計算後に回転軸が変わりました。</value>
+  </data>
+  <data name="Commands.RoundBridgeAngleProven" xml:space="preserve">
+    <value>丸いつなぎの角度に、証明された現在のカーネル分岐がありません。</value>
+  </data>
+  <data name="Commands.RoundBridgeRadiusDiffers" xml:space="preserve">
+    <value>丸いつなぎの半径が領域全体の距離と異なります。</value>
+  </data>
+  <data name="Commands.RoundRegionBridgeLost" xml:space="preserve">
+    <value>丸い領域のつなぎが厳密な円の設計を失いました。</value>
+  </data>
+  <data name="Commands.SaveDXFFileASCII" xml:space="preserve">
+    <value>DXF ファイルを ASCII 形式で保存してください。バイナリ DXF は読み込めません。</value>
+  </data>
+  <data name="Commands.SectionLayerLocked" xml:space="preserve">
+    <value>断面の画層はロックされています。</value>
+  </data>
+  <data name="Commands.SelectAxisPart" xml:space="preserve">
+    <value>軸のパーツを選択してください。</value>
+  </data>
+  <data name="Commands.SelectBaseSectionView" xml:space="preserve">
+    <value>ハッチング ルールを編集するには基本の断面ビューを選択してください。</value>
+  </data>
+  <data name="Commands.SelectBodiesDelete" xml:space="preserve">
+    <value>削除するボディを選択してください。</value>
+  </data>
+  <data name="Commands.SelectBodyAddCut" xml:space="preserve">
+    <value>追加先または切り取り元のボディを選択してください。</value>
+  </data>
+  <data name="Commands.SelectBoundFilletFeature" xml:space="preserve">
+    <value>バインドされたフィレット フィーチャーを選択してください。</value>
+  </data>
+  <data name="Commands.SelectCompleteRegionAuthor" xml:space="preserve">
+    <value>完全な領域の設計グループを選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentDisplayedOutput" xml:space="preserve">
+    <value>ユーザー定義の元押し出しの、現在表示されている出力を選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentDisplayedOutputAuthored" xml:space="preserve">
+    <value>ユーザー定義の元の穴の、現在表示されている出力を選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentDisplayedOutputFace" xml:space="preserve">
+    <value>面フィーチャーの参照元の、現在表示されている出力を選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentEdgeHistory" xml:space="preserve">
+    <value>同じパーツ内で現在のエッジ履歴パスを選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentExactOutput" xml:space="preserve">
+    <value>押し出し対象の現在の厳密な出力を選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentExactOutputEach" xml:space="preserve">
+    <value>各参照元フィーチャーの現在の厳密な出力を選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentExactOutputPath" xml:space="preserve">
+    <value>パス フィーチャーの現在の厳密な出力を選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentExactOutputSource" xml:space="preserve">
+    <value>参照元フィーチャーの現在の厳密な出力を選択してください。</value>
+  </data>
+  <data name="Commands.SelectCurrentUnlockedUniquely" xml:space="preserve">
+    <value>現在の、ロックされていない、インスタンスが 1 つだけのプリミティブ ボディを選択してください。</value>
+  </data>
+  <data name="Commands.SelectDifferentSketchSame" xml:space="preserve">
+    <value>同じパーツ内の別のスケッチを選択してください。</value>
+  </data>
+  <data name="Commands.SelectDistinctInputBodies" xml:space="preserve">
+    <value>異なる入力ボディを選択してください。</value>
+  </data>
+  <data name="Commands.SelectEdge" xml:space="preserve">
+    <value>エッジを選択してください。</value>
+  </data>
+  <data name="Commands.SelectEdgeCurrentBox" xml:space="preserve">
+    <value>現在の直方体出力のエッジを選択してください。</value>
+  </data>
+  <data name="Commands.SelectEdgeIsolatedClosed" xml:space="preserve">
+    <value>独立した閉じた解析ループ内のエッジを選択してください。</value>
+  </data>
+  <data name="Commands.SelectExactArraySource" xml:space="preserve">
+    <value>独立した親アセンブリの下で、厳密な配列の参照元を選択してください。</value>
+  </data>
+  <data name="Commands.SelectExactEllipse" xml:space="preserve">
+    <value>厳密な楕円を選択してください。</value>
+  </data>
+  <data name="Commands.SelectExactExpressionEntity" xml:space="preserve">
+    <value>厳密な式の要素を選択してください。</value>
+  </data>
+  <data name="Commands.SelectExactFreeformCurve" xml:space="preserve">
+    <value>厳密な自由曲線を選択してください。</value>
+  </data>
+  <data name="Commands.SelectExactlyOneBody" xml:space="preserve">
+    <value>ボディを 1 つだけ選択してください。</value>
+  </data>
+  <data name="Commands.SelectExistingOwningPart" xml:space="preserve">
+    <value>両方の有限の終了条件に対して、既存の所有パーツを選択してください。</value>
+  </data>
+  <data name="Commands.SelectExistingSketchGeometry" xml:space="preserve">
+    <value>既存のスケッチ ジオメトリを選択してください。</value>
+  </data>
+  <data name="Commands.SelectExpressionAuthorProvenance" xml:space="preserve">
+    <value>設計の由来を持つ式を選択してください。</value>
+  </data>
+  <data name="Commands.SelectFiniteCubicSpline" xml:space="preserve">
+    <value>有限の 3 次スプラインを 1 本選択してください。</value>
+  </data>
+  <data name="Commands.SelectFiniteQuadraticBezier" xml:space="preserve">
+    <value>有限の 2 次ベジェ曲線を 1 本選択してください。</value>
+  </data>
+  <data name="Commands.SelectLeastTwoBodies" xml:space="preserve">
+    <value>ボディを 2 つ以上選択してください。</value>
+  </data>
+  <data name="Commands.SelectLinesCirclesArcs" xml:space="preserve">
+    <value>ミラーする直線、円、円弧を選択してから、ミラー線を選択してください。</value>
+  </data>
+  <data name="Commands.SelectLinesCirclesArcsPattern" xml:space="preserve">
+    <value>パターン化する直線、円、円弧を選択してください。</value>
+  </data>
+  <data name="Commands.SelectNonemptySourcePart" xml:space="preserve">
+    <value>空でない参照元パーツを 1 つ明示的に選択してください。</value>
+  </data>
+  <data name="Commands.SelectParentProjectionDetail" xml:space="preserve">
+    <value>詳細ビューの親投影ビューを選択してください。</value>
+  </data>
+  <data name="Commands.SelectPointAndCurve" xml:space="preserve">
+    <value>点を 1 つと曲線を 1 本選択してください。</value>
+  </data>
+  <data name="Commands.SelectPointAndLine" xml:space="preserve">
+    <value>点を 1 つと直線を 1 本選択してください。</value>
+  </data>
+  <data name="Commands.SelectProjectedEntity" xml:space="preserve">
+    <value>投影要素を選択してください。</value>
+  </data>
+  <data name="Commands.SelectSheetThenTrimmingTool" xml:space="preserve">
+    <value>先にシートを選択し、次にトリムに使うソリッドを 1 つ選択してください。</value>
+  </data>
+  <data name="Commands.SelectSketchPart" xml:space="preserve">
+    <value>スケッチのパーツを選択してください。</value>
+  </data>
+  <data name="Commands.SelectSolidThenReplacementSheet" xml:space="preserve">
+    <value>先にソリッドを選択し、次に置き換え用のシートを選択してください。</value>
+  </data>
+  <data name="Commands.SelectStaleBoundLocal" xml:space="preserve">
+    <value>古くなったバインド済みのローカル フィーチャーと、その現在の上流の出力を選択してください。</value>
+  </data>
+  <data name="Commands.SelectStraightSketchLine" xml:space="preserve">
+    <value>スケッチの直線を選択してください。</value>
+  </data>
+  <data name="Commands.SelectThrough256Explicit" xml:space="preserve">
+    <value>明示的な領域の元設計を 1～256 個選択してください。</value>
+  </data>
+  <data name="Commands.SelectTwoCurvesSame" xml:space="preserve">
+    <value>同じ種類の曲線を 2 本選択してから、軸線を選択してください。</value>
+  </data>
+  <data name="Commands.SelectWholeRegionAuthor" xml:space="preserve">
+    <value>領域全体の設計グループを選択してください。</value>
+  </data>
+  <data name="Commands.SelectedBodyExternalPart" xml:space="preserve">
+    <value>選択したボディが外部パーツにあります。</value>
+  </data>
+  <data name="Commands.SelectedBodyLockedLayer" xml:space="preserve">
+    <value>選択したボディがロックされた画層にあります。</value>
+  </data>
+  <data name="Commands.SelectedBodyLockedLayerExternal" xml:space="preserve">
+    <value>選択したボディがロックされた画層または外部パーツにあります。</value>
+  </data>
+  <data name="Commands.SelectedBodyLongerExists" xml:space="preserve">
+    <value>選択したボディはもう存在しません。</value>
+  </data>
+  <data name="Commands.SelectedEndpointIdentitiesMatch" xml:space="preserve">
+    <value>選択した端点 ID はユーザー定義の制御点と一致する必要があります。</value>
+  </data>
+  <data name="Commands.SelectedExtrusionFaceStale" xml:space="preserve">
+    <value>選択した押し出し面が古くなっています。編集する前に現在の面を明示的に再選択してください。</value>
+  </data>
+  <data name="Commands.SelectedFaceCompleteVertical" xml:space="preserve">
+    <value>選択した面は、ボディの完全な垂直円筒穴ではありません。</value>
+  </data>
+  <data name="Commands.SelectedInstancePart" xml:space="preserve">
+    <value>選択したインスタンスはパーツではありません。</value>
+  </data>
+  <data name="Commands.SelectedRegionsExceedExisting" xml:space="preserve">
+    <value>選択した領域が既存のループ数または曲線総数の上限を超えています。</value>
+  </data>
+  <data name="Commands.SeveralPickedFacesBecame" xml:space="preserve">
+    <value>選択した複数の面が 1 つの面になりました。</value>
+  </data>
+  <data name="Commands.ShapeCannotBeFollowed" xml:space="preserve">
+    <value>{0} #{1} を追跡できません（{2}）。</value>
+  </data>
+  <data name="Commands.ShapeEdge" xml:space="preserve">
+    <value>エッジ</value>
+  </data>
+  <data name="Commands.ShapeFace" xml:space="preserve">
+    <value>面</value>
+  </data>
+  <data name="Commands.SharedAssemblyMadeIndependent" xml:space="preserve">
+    <value>子を編集する前に、共有されているアセンブリを独立させる必要があります。</value>
+  </data>
+  <data name="Commands.SharedParentAssemblyMade" xml:space="preserve">
+    <value>配列を更新する前に、共有されている親アセンブリを独立させる必要があります。</value>
+  </data>
+  <data name="Commands.SharedParentMadeIndependent" xml:space="preserve">
+    <value>このインスタンスを編集する前に、共有されている親を独立させる必要があります。</value>
+  </data>
+  <data name="Commands.SheetContentMissing" xml:space="preserve">
+    <value>シートの内容が見つかりません。</value>
+  </data>
+  <data name="Commands.SheetContentRequiresManufacturing" xml:space="preserve">
+    <value>シートの内容には製造図枠が必要です。</value>
+  </data>
+  <data name="Commands.SingleRelationAdjustmentDid" xml:space="preserve">
+    <value>単一関係の調整では、選択した関係を満たせませんでした。</value>
+  </data>
+  <data name="Commands.SizeDimensionsOriginalTopology" xml:space="preserve">
+    <value>サイズ寸法または元のトポロジの根拠が現在のソリッドと一致しません。</value>
+  </data>
+  <data name="Commands.SketchBelongExistingPart" xml:space="preserve">
+    <value>スケッチは既存のパーツに属している必要があります。</value>
+  </data>
+  <data name="Commands.SketchChangedReopenEditing" xml:space="preserve">
+    <value>スケッチが変更されました。編集する前に開き直してください。</value>
+  </data>
+  <data name="Commands.SketchChangedSourceReselection" xml:space="preserve">
+    <value>参照元の再選択を準備した後にスケッチが変更されました。</value>
+  </data>
+  <data name="Commands.SketchContactAuthoringUnavailable" xml:space="preserve">
+    <value>この環境ではスケッチの接触を編集できません。</value>
+  </data>
+  <data name="Commands.SketchCurvatureAuthoringUnavailable" xml:space="preserve">
+    <value>この環境ではスケッチの曲率を編集できません。</value>
+  </data>
+  <data name="Commands.SketchFeatureTargetBody" xml:space="preserve">
+    <value>スケッチ フィーチャーと対象ボディは同じパーツにある必要があります。</value>
+  </data>
+  <data name="Commands.SketchLongerExists" xml:space="preserve">
+    <value>スケッチはもう存在しません。</value>
+  </data>
+  <data name="Commands.SketchOffsetUnavailable" xml:space="preserve">
+    <value>この環境ではスケッチをオフセットできません。</value>
+  </data>
+  <data name="Commands.SketchPattern2256" xml:space="preserve">
+    <value>スケッチ パターンのコピー数は 2～256 です。</value>
+  </data>
+  <data name="Commands.SketchPlaneDrivenDatum" xml:space="preserve">
+    <value>スケッチ平面は基準によって駆動されています。基準を編集するか、先に明示的に関連を解除してください。</value>
+  </data>
+  <data name="Commands.SketchPlaneDrivenDatumEdit" xml:space="preserve">
+    <value>スケッチ平面は基準によって駆動されています。先に基準を編集するか、関連を解除してください。</value>
+  </data>
+  <data name="Commands.SketchReferencedFeatureProjection" xml:space="preserve">
+    <value>このスケッチはフィーチャーまたは投影から参照されているため、削除できません。</value>
+  </data>
+  <data name="Commands.SketchRelationAuthoringUnavailable" xml:space="preserve">
+    <value>この環境ではスケッチの幾何関係を編集できません。</value>
+  </data>
+  <data name="Commands.SketchScaleExceedsPrecision" xml:space="preserve">
+    <value>スケッチの規模がサポートされる数値精度を超えています。</value>
+  </data>
+  <data name="Commands.SketchTakesDXFEntities" xml:space="preserve">
+    <value>1 つのスケッチに取り込める DXF エンティティは最大 {0} 個です。</value>
+  </data>
+  <data name="Commands.SlotNeedsPositiveWidth" xml:space="preserve">
+    <value>長穴には正の幅が必要です。</value>
+  </data>
+  <data name="Commands.SlotNotInAssembly" xml:space="preserve">
+    <value>スロットがこのアセンブリにありません。</value>
+  </data>
+  <data name="Commands.SolidBodiesWelded" xml:space="preserve">
+    <value>溶接できるのはソリッド ボディだけです。</value>
+  </data>
+  <data name="Commands.SolidOffsetEditingRetains" xml:space="preserve">
+    <value>ソリッド オフセットの編集では、厳密な参照元全体の ID が保持されます。現在の参照元をもう一度確認してください。</value>
+  </data>
+  <data name="Commands.SolveExplicitAuthorEndpoints" xml:space="preserve">
+    <value>領域の境界を選択する前に、明示的な設計の端点を求解してください。</value>
+  </data>
+  <data name="Commands.SourceBytesChangedWithout" xml:space="preserve">
+    <value>参照元のファイル内容が、新しいドキュメント状態なしに変更されました。</value>
+  </data>
+  <data name="Commands.SourceChangedDuringInspection" xml:space="preserve">
+    <value>依存関係の確認中に参照元が変更されました。</value>
+  </data>
+  <data name="Commands.SourceLayerLocked" xml:space="preserve">
+    <value>参照元の画層はロックされています。</value>
+  </data>
+  <data name="Commands.SourceLayerLockedExternal" xml:space="preserve">
+    <value>参照元の画層がロックされているか、外部パーツの関連を解除する必要があります。</value>
+  </data>
+  <data name="Commands.SourceMappingChangedOutput" xml:space="preserve">
+    <value>参照元の対応付けにより出力の役割または数が変わりました。新しい完全な対応を作成してください。</value>
+  </data>
+  <data name="Commands.StaleFeatureExplicitlyReselected" xml:space="preserve">
+    <value>モデリングの前に、古くなったフィーチャーを明示的に再選択する必要があります。</value>
+  </data>
+  <data name="Commands.StaleFeatureUsedLocal" xml:space="preserve">
+    <value>古くなったフィーチャーはローカル モデリングに使用できません。</value>
+  </data>
+  <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
+    <value>単独の領域の参照元は閉じている必要があります。プロファイルを閉じる弦はユーザー定義の参照元ではありません。</value>
+  </data>
+  <data name="Commands.StartTangentArcEnd" xml:space="preserve">
+    <value>接線円弧は直線の端点から始めてください。</value>
+  </data>
+  <data name="Commands.StaticStudyLongerExists" xml:space="preserve">
+    <value>この静解析はもう存在しません。</value>
+  </data>
+  <data name="Commands.StaticStudyNeedsExisting" xml:space="preserve">
+    <value>静解析には既存のソリッド ボディが必要です。</value>
+  </data>
+  <data name="Commands.StepDownGives5000" xml:space="preserve">
+    <value>切込みにより 5000 パスを超えます。</value>
+  </data>
+  <data name="Commands.StepOverGives2000" xml:space="preserve">
+    <value>ピッチにより 2000 本を超えるオフセット経路になります。</value>
+  </data>
+  <data name="Commands.StepOverPocketExceed" xml:space="preserve">
+    <value>ポケットのピッチは工具半径を超えてはなりません。それより大きいと経路の間に材料が残ることがあります。</value>
+  </data>
+  <data name="Commands.StiffnessMatrixPositiveMaterial" xml:space="preserve">
+    <value>剛性行列が正定値ではありません。材料の値またはメッシュを使用できません。</value>
+  </data>
+  <data name="Commands.StillReferencedBy" xml:space="preserve">
+    <value>「{0}」はまだ {1} から参照されています。先にその参照を削除してください。</value>
+  </data>
+  <data name="Commands.StoredAssemblyDatumDiffers" xml:space="preserve">
+    <value>保存されたアセンブリ基準が元の BRep と一致しません。再選択してください。</value>
+  </data>
+  <data name="Commands.StraightLinesCircularArcs" xml:space="preserve">
+    <value>オフセットできるのは直線と円弧だけです。</value>
+  </data>
+  <data name="Commands.SupplyMaterialIdExplicitly" xml:space="preserve">
+    <value>materialId を明示的に指定してください。null を指定すると解除されます。</value>
+  </data>
+  <data name="Commands.SupportFaceBelongSame" xml:space="preserve">
+    <value>サポート面は同じ厳密な BRep に属している必要があります。</value>
+  </data>
+  <data name="Commands.SurfaceLimitsPicked" xml:space="preserve">
+    <value>サーフェスの境界を選択し直す必要があります。</value>
+  </data>
+  <data name="Commands.SurfaceOperationInputsBelong" xml:space="preserve">
+    <value>サーフェス操作の入力は同じパーツに属している必要があります。</value>
+  </data>
+  <data name="Commands.SurvivingArraySlotIdentities" xml:space="preserve">
+    <value>残っている配列スロットの ID は保持する必要があります。</value>
+  </data>
+  <data name="Commands.TargetCompanion" xml:space="preserve">
+    <value>対象の付随項目が余分か、不足しています。TARGETS から完全な設計フィールドをコピーしてください。</value>
+  </data>
+  <data name="Commands.TargetCurrentWritableAuthor" xml:space="preserve">
+    <value>対象は現在書き込み可能な設計フィールドではありません。parameter_targets をもう一度確認してください。</value>
+  </data>
+  <data name="Commands.TargetDriverDetachBinding" xml:space="preserve">
+    <value>対象にはすでに駆動元があります。先にバインドを解除してください。</value>
+  </data>
+  <data name="Commands.TargetFeatureCurrentBody" xml:space="preserve">
+    <value>対象フィーチャーに現在のボディ出力がありません。</value>
+  </data>
+  <data name="Commands.TargetInstanceAssembly" xml:space="preserve">
+    <value>対象のインスタンスはアセンブリではありません。</value>
+  </data>
+  <data name="Commands.TheDrawingViewMissing" xml:space="preserve">
+    <value>その図面ビューが見つかりません。</value>
+  </data>
+  <data name="Commands.ToolFitRegionOffset" xml:space="preserve">
+    <value>工具が領域に入りません（オフセットが消失します）。より小さな工具を使用してください。</value>
+  </data>
+  <data name="Commands.ToolPathContinuous" xml:space="preserve">
+    <value>工具経路が連続していません。</value>
+  </data>
+  <data name="Commands.ToolPathMovesUse" xml:space="preserve">
+    <value>工具経路の移動が {0} 個を超えています。より大きなステップまたは弦公差を使用してください。</value>
+  </data>
+  <data name="Commands.ToolWouldGouge" xml:space="preserve">
+    <value>工具が仕上がり形状に食い込むか、チェックを完了できませんでした：{0}</value>
+  </data>
+  <data name="Commands.TopOperationAboveRetract" xml:space="preserve">
+    <value>工程の上面が退避高さより上にあります。</value>
+  </data>
+  <data name="Commands.TopOperationBelowUpper" xml:space="preserve">
+    <value>工程の上面が穴の上端より下にあります。</value>
+  </data>
+  <data name="Commands.TopologyReferenceDoesNotExist" xml:space="preserve">
+    <value>トポロジ参照が存在しません。</value>
+  </data>
+  <data name="Commands.UnknownCommand" xml:space="preserve">
+    <value>不明なコマンド：{0}</value>
+  </data>
+  <data name="Commands.UnknownCommandTypeHelp" xml:space="preserve">
+    <value>不明なコマンド：{0}。HELP と入力してください。</value>
+  </data>
+  <data name="Commands.UnknownMaterialAction" xml:space="preserve">
+    <value>不明な材料の操作です。</value>
+  </data>
+  <data name="Commands.UnknownMaterialInspectionCollection" xml:space="preserve">
+    <value>不明な材料の確認対象です。</value>
+  </data>
+  <data name="Commands.UnknownOrDuplicateArgument" xml:space="preserve">
+    <value>不明または重複した引数です：{0}。</value>
+  </data>
+  <data name="Commands.UnknownSectionOutput" xml:space="preserve">
+    <value>不明な断面出力です。</value>
+  </data>
+  <data name="Commands.UnknownTargetKind" xml:space="preserve">
+    <value>不明な対象の種類です。TARGETS を確認してください。</value>
+  </data>
+  <data name="Commands.UnlockedDestinationLayer" xml:space="preserve">
+    <value>ロックされていない出力先の画層がありません。</value>
+  </data>
+  <data name="Commands.UnsupportedExtensionReadOnly" xml:space="preserve">
+    <value>このドキュメントにはサポートされていない拡張データが含まれているため、読み取り専用です。</value>
+  </data>
+  <data name="Commands.UnsupportedMirrorSourceDefinition" xml:space="preserve">
+    <value>サポートされていないミラーの参照元定義です。</value>
+  </data>
+  <data name="Commands.UpdateDrawingViewDimensioning" xml:space="preserve">
+    <value>寸法を記入する前に図面ビューを更新してください。</value>
+  </data>
+  <data name="Commands.Usage" xml:space="preserve">
+    <value>使い方：{0}</value>
+  </data>
+  <data name="Commands.UsageGrid" xml:space="preserve">
+    <value>使い方：{0}（間隔 0.1–1000 mm）</value>
+  </data>
+  <data name="Commands.UsagePage" xml:space="preserve">
+    <value>使い方：{0} [offset limit]（offset は 0–100000、limit は 1–50）</value>
+  </data>
+  <data name="Commands.WeldedBodiesBelongSame" xml:space="preserve">
+    <value>溶接するボディは同じパーツに属している必要があります。</value>
+  </data>
+  <data name="Commands.WholeRegionReselectionUnavailable" xml:space="preserve">
+    <value>この環境では領域全体の参照元を再選択できません。</value>
+  </data>
+  <data name="Commands.WorkplaneDrivenDatumEdit" xml:space="preserve">
+    <value>作業平面は基準によって駆動されています。基準を編集するか、先に明示的に関連を解除してください。</value>
+  </data>
+  <data name="Commands.WorkspaceAuthoringUnavailable" xml:space="preserve">
+    <value>この環境ではワークスペースを操作できません。</value>
+  </data>
 </root>

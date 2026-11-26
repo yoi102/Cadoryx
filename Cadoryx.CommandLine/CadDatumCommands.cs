@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Cadoryx.Db;
 
 namespace Cadoryx.CommandLine;
 
@@ -20,7 +21,7 @@ public sealed partial class CadCommandLineService
                 json=JsonSerializer.Serialize(new{action=args[0].ToLowerInvariant(),datumId=ExactId(args[1]),datumRevision=ExactId(args[2]),path=args[3]});
             else if(args.Length>=3&&args[0].Equals("SOURCES",StringComparison.OrdinalIgnoreCase)&&TryPage(args[3..],out var offset,out var limit))
                 json=JsonSerializer.Serialize(new{action="inspect_sources",featureId=ExactId(args[1]),revision=ExactId(args[2]),offset,limit});
-            else throw new ArgumentException("Invalid DATUM syntax. Type HELP DATUM. Read DATUMS and DATUM_BINDINGS for exact identities.");
+            else throw new CadMessage("Commands.InvalidDatumSyntax","Invalid DATUM syntax. Type HELP DATUM. Read DATUMS and DATUM_BINDINGS for exact identities.").On(new ArgumentException("Invalid DATUM syntax. Type HELP DATUM. Read DATUMS and DATUM_BINDINGS for exact identities."));
             return await context!.EditDatumAsync(json,token);
         });
 }

@@ -58,7 +58,7 @@ public static class SketchRegionOffsetAuthoring
         candidate.Validate();SketchAssociativeEndpoints.RequireSolved(candidate);
         // The independent verifier replays the operation and checks every role,
         // value and source slot, including providers supplied by another caller.
-        if(kernel is not ISketchExpressionRegionVerifier verifier)throw new CadValidationException("Region authoring requires exact complete replay verification.");
+        if(kernel is not ISketchExpressionRegionVerifier verifier)throw CadMessage.Failure("Commands.RegionAuthoringRequiresExact","Region authoring requires exact complete replay verification.");
         verifier.ConfirmExpressionRegions(candidate);return new(candidate,group.Id);
     }
 }

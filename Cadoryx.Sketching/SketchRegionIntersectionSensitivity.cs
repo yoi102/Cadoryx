@@ -14,17 +14,17 @@ public static class SketchRegionIntersectionSensitivity
     public static SketchRegionParameterSensitivity Differentiate(SketchRegionCurveSensitivity first,SketchRegionCurveSensitivity second)
     {
         if(first.PositionGradient.IsDefault||second.PositionGradient.IsDefault||first.PositionGradient.Length!=second.PositionGradient.Length||
-            first.PositionGradient.Length>256)throw new CadValidationException("Intersection sensitivity exceeds the existing variable budget or has mismatched coordinates.");
+            first.PositionGradient.Length>256)throw CadMessage.Failure("Commands.IntersectionSensitivityExceedsExisting","Intersection sensitivity exceeds the existing variable budget or has mismatched coordinates.");
         CadGuard.Finite(first.Position.X,first.Position.Y,second.Position.X,second.Position.Y,
             first.NativeDerivative.X,first.NativeDerivative.Y,second.NativeDerivative.X,second.NativeDerivative.Y);
         if(double.Hypot(first.Position.X-second.Position.X,first.Position.Y-second.Position.Y)>1e-7)
-            throw new CadValidationException("Intersection sensitivities require the same proven native intersection point.");
+            throw CadMessage.Failure("Commands.IntersectionSensitivitiesRequireSame","Intersection sensitivities require the same proven native intersection point.");
         double a=double.Hypot(first.NativeDerivative.X,first.NativeDerivative.Y),b=double.Hypot(second.NativeDerivative.X,second.NativeDerivative.Y);
         if(!double.IsFinite(a)||!double.IsFinite(b)||a<=1e-15||b<=1e-15)
-            throw new CadValidationException("Intersection sensitivity has a singular native tangent.");
+            throw CadMessage.Failure("Commands.IntersectionSensitivitySingularNative","Intersection sensitivity has a singular native tangent.");
         double ax=first.NativeDerivative.X/a,ay=first.NativeDerivative.Y/a,bx=second.NativeDerivative.X/b,by=second.NativeDerivative.Y/b;
         double determinant=ay*bx-ax*by;
-        if(Math.Abs(determinant)<=1e-9)throw new CadValidationException("An ambiguous tangent intersection cannot provide finite implicit parameter derivatives.");
+        if(Math.Abs(determinant)<=1e-9)throw CadMessage.Failure("Commands.AmbiguousTangentIntersectionProvide","An ambiguous tangent intersection cannot provide finite implicit parameter derivatives.");
         var u=ImmutableArray.CreateBuilder<double>(first.PositionGradient.Length);var v=ImmutableArray.CreateBuilder<double>(u.Capacity);
         for(int i=0;i<first.PositionGradient.Length;i++)
         {

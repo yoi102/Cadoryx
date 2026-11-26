@@ -21,9 +21,9 @@ public sealed class MakePartIndependentCommand(OccurrencePath path) : ICadDocume
         var document=context.Snapshot;
         var selected=OccurrencePlacement.Resolve(document,path);
         if(document.Definitions[selected.Slot.DefinitionId] is not PartDefinition source)
-            throw new CadValidationException("Selected instance is not a part.");
+            throw CadMessage.Failure("Commands.SelectedInstancePart","Selected instance is not a part.");
         if(document.EnumerateOccurrences().Count(o=>o.DefinitionId==source.Id)<=1)
-            throw new CadValidationException("Part is already used by only one instance.");
+            throw CadMessage.Failure("Commands.PartUsedInstance","Part is already used by only one instance.");
 
         var counts=document.EnumerateOccurrences().GroupBy(o=>o.DefinitionId).ToDictionary(g=>g.Key,g=>g.Count());
         var definitions=document.Definitions;
@@ -77,12 +77,12 @@ public sealed class MakePartIndependentCommand(OccurrencePath path) : ICadDocume
             cancellationToken.ThrowIfCancellationRequested();
             var feature=document.Features[oldId];
             if(feature.Inputs.Any(input=>!featureIds.ContainsKey(input)))
-                throw new CadValidationException("Part feature depends on another part.");
+                throw CadMessage.Failure("Commands.PartFeatureDependsAnother","Part feature depends on another part.");
             FeatureTopologyBinding? binding=null;
             if(feature.TopologyBinding is {} oldBinding)
             {
                 if(!featureIds.TryGetValue(oldBinding.TargetFeatureId,out var target))
-                    throw new CadValidationException("Part binding target belongs to another part.");
+                    throw CadMessage.Failure("Commands.PartBindingTargetBelongs","Part binding target belongs to another part.");
                 TopologyReference? origin=null;
                 if(oldBinding.Origin is {} oldOrigin)
                     origin=referenceIds.TryGetValue(oldOrigin.Id,out var mapped)?mapped:identity.Reference(oldOrigin);
@@ -95,7 +95,7 @@ public sealed class MakePartIndependentCommand(OccurrencePath path) : ICadDocume
             {
                 var copies=oldLayout.CopyIds.Zip(newLayout.CopyIds).ToDictionary(pair=>pair.First,pair=>pair.Second);
                 history=history with{Entries=history.Entries.Select(e=>e with{CopyId=e.CopyId is {} id&&copies.TryGetValue(id,out var replacement)?replacement:
-                    throw new CadValidationException("Independent repetition history has a foreign copy path.")}).ToImmutableArray()};
+                    throw CadMessage.Failure("Commands.IndependentRepetitionHistoryForeign","Independent repetition history has a foreign copy path.")}).ToImmutableArray()};
             }
             features=features.Add(featureIds[oldId],feature with{Id=featureIds[oldId],PartId=partId,
                 Inputs=feature.Inputs.Select(id=>featureIds[id]).ToImmutableArray(),

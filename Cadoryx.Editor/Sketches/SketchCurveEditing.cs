@@ -14,36 +14,36 @@ public static class SketchCurveEditing
         var cuts=Cuts(s,id,curve).Where(v=>curve.Closed||v>epsilon&&v<1-epsilon).Order().ToArray();
         var unique=new List<double>();foreach(double v in cuts)if(unique.Count==0||v-unique[^1]>epsilon)unique.Add(v);
         if(curve.Closed&&unique.Count>1&&unique[0]+1-unique[^1]<=epsilon)unique.RemoveAt(unique.Count-1);
-        if(unique.Count<(curve.Closed?2:1))throw new CadValidationException("Not enough distinct intersections to trim this curve.");
-        if(unique.Any(v=>Math.Abs(v-t)<=epsilon))throw new CadValidationException("Click inside the interval to remove, away from an intersection.");
+        if(unique.Count<(curve.Closed?2:1))throw CadMessage.Failure("Commands.EnoughDistinctIntersectionsTrim","Not enough distinct intersections to trim this curve.");
+        if(unique.Any(v=>Math.Abs(v-t)<=epsilon))throw CadMessage.Failure("Commands.ClickInsideIntervalRemove","Click inside the interval to remove, away from an intersection.");
         double left=unique.Where(v=>v<t).DefaultIfEmpty(curve.Closed?unique[^1]-1:0).Max();
         double right=unique.Where(v=>v>t).DefaultIfEmpty(curve.Closed?unique[0]+1:1).Min();
         if(curve.Closed)return Replace(s,id,curve,[(right,left+1)],false);
-        if(t>1+epsilon)throw new CadValidationException("Click on the finite arc to trim.");
+        if(t>1+epsilon)throw CadMessage.Failure("Commands.ClickFiniteArcTrim","Click on the finite arc to trim.");
         var pieces=new List<(double,double)>();if(left>epsilon)pieces.Add((0,left));if(right<1-epsilon)pieces.Add((right,1));
         return Replace(s,id,curve,pieces,pieces.Count==1);
     }
     public static CadSketch Extend(CadSketch s,SketchEntityId id,Point2d click)
     {
         EnsureEditable(s,id);CadGuard.Finite(click.X,click.Y);var curve=SketchAnalyticalCurve.From(s,id);
-        if(curve.Closed)throw new CadValidationException("A full circle has no endpoint to extend.");
+        if(curve.Closed)throw CadMessage.Failure("Commands.FullCircleEndpointExtend","A full circle has no endpoint to extend.");
         double epsilon=SketchAnalyticalCurve.Tolerance/curve.Length,t=curve.Parameter(click);
-        if(Math.Abs(t-.5)<=epsilon||curve.Arc is not null&&t>1+epsilon)throw new CadValidationException("Click on the curve near the endpoint to extend.");
+        if(Math.Abs(t-.5)<=epsilon||curve.Arc is not null&&t>1+epsilon)throw CadMessage.Failure("Commands.ClickCurveNearEndpoint","Click on the curve near the endpoint to extend.");
         bool start=t<.5;double period=curve.Arc is {} arc?Math.Tau/Math.Abs(arc.SweepAngle):double.PositiveInfinity;
         var cuts=Cuts(s,id,curve).Select(v=>start&&curve.Arc is not null?v-period:v)
             .Where(v=>start?v < -epsilon&&v>1-period+epsilon:v>1+epsilon&&v<period-epsilon).ToArray();
-        if(cuts.Length==0)throw new CadValidationException("No finite boundary meets this extension.");
+        if(cuts.Length==0)throw CadMessage.Failure("Commands.FiniteBoundaryMeetsExtension","No finite boundary meets this extension.");
         double cut=start?cuts.Max():cuts.Min();
         return Replace(s,id,curve,[(start?cut:0,start?1:cut)],true);
     }
     public static CadSketch Offset(CadSketch s,SketchEntityId id,double distance)
     {
-        CadGuard.Finite(distance);if(Math.Abs(distance)<=SketchAnalyticalCurve.Tolerance)throw new CadValidationException("Offset distance must be nonzero.");
+        CadGuard.Finite(distance);if(Math.Abs(distance)<=SketchAnalyticalCurve.Tolerance)throw CadMessage.Failure("Commands.OffsetDistanceNonzero","Offset distance must be nonzero.");
         var curve=SketchAnalyticalCurve.From(s,id);var d=new SketchDraft(s);
         bool construction=s.Lines.Any(l=>l.Id==id&&l.IsConstruction)||s.Circles.Any(c=>c.Id==id&&c.IsConstruction)||s.Arcs.Any(a=>a.Id==id&&a.IsConstruction);
         if(curve.Arc is {} arc)
         {
-            double radius=arc.Radius+distance;if(radius<=SketchAnalyticalCurve.Tolerance)throw new CadValidationException("Offset collapses the radius.");
+            double radius=arc.Radius+distance;if(radius<=SketchAnalyticalCurve.Tolerance)throw CadMessage.Failure("Commands.OffsetCollapsesRadius","Offset collapses the radius.");
             var shifted=arc with{Radius=radius};
             if(curve.Closed)d.Change(v=>
             {
@@ -65,7 +65,7 @@ public static class SketchCurveEditing
     }
     private static void EnsureEditable(CadSketch s,SketchEntityId id)
     {
-        if(s.Projections.Any(p=>p.TargetEntity==id))throw new CadValidationException("Detach the projected geometry before editing it.");
+        if(s.Projections.Any(p=>p.TargetEntity==id))throw CadMessage.Failure("Commands.DetachProjectedGeometryEditing","Detach the projected geometry before editing it.");
     }
     private static CadSketch Replace(CadSketch s,SketchEntityId id,SketchAnalyticalCurve curve,IReadOnlyList<(double Start,double End)> intervals,bool retain)
     {
@@ -82,7 +82,7 @@ public static class SketchCurveEditing
             if(!middle&&!curve.Closed&&t==1)return line?.End??arc!.End;
             var position=curve.At(t);
             var matches=middle?[]:points.Where(p=>boundaryEnds.Contains(p.Id)&&double.Hypot(p.Position.X-position.X,p.Position.Y-position.Y)<=SketchAnalyticalCurve.Tolerance).ToArray();
-            if(matches.Length>1)throw new CadValidationException("Intersection has multiple endpoint identities.");
+            if(matches.Length>1)throw CadMessage.Failure("Commands.IntersectionMultipleEndpointIdentities","Intersection has multiple endpoint identities.");
             if(matches.Length==1)return matches[0].Id;
             var result=SketchEntityId.New();points=points.Add(new(result,position){Origin=SketchPointOrigin.CurveGenerated});return result;
         }

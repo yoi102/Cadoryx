@@ -16,70 +16,70 @@ public sealed class RecomputeCommand(FeatureId featureId,GeometryRecipe recipe,S
     {
         var doc=context.Snapshot;var original=doc.Features[featureId];
         if(FeatureSuppression.Blocked(doc).Contains(featureId))
-            throw new CadValidationException("Restore the suppressed feature chain before editing its parameters.");
-        if(original.Recipe.GetType()!=recipe.GetType())throw new CadValidationException("Changing feature kind requires a new identity.");
+            throw CadMessage.Failure("Commands.RestoreSuppressedFeatureChain","Restore the suppressed feature chain before editing its parameters.");
+        if(original.Recipe.GetType()!=recipe.GetType())throw CadMessage.Failure("Commands.ChangingFeatureKindRequires","Changing feature kind requires a new identity.");
         if(recipe is SolidOffsetRecipe offset&&(original.Inputs.Length!=1||offset.Source!=doc.Features[original.Inputs[0]].Result))
-            throw new CadValidationException("Solid offset editing retains its exact whole source identity. Inspect the current source again.");
+            throw CadMessage.Failure("Commands.SolidOffsetEditingRetains","Solid offset editing retains its exact whole source identity. Inspect the current source again.");
         if(recipe is ContourLocalRecipe contour)
         {
             contour.Validate();
             if(original.Inputs.Length!=1||contour.Programs[0].Seed.FeatureId!=original.Inputs[0]||contour.Source!=doc.Features[original.Inputs[0]].Result)
-                throw new CadValidationException("Contour editing retains its exact whole source identity. Reselect a changed source explicitly.");
+                throw CadMessage.Failure("Commands.ContourEditingRetainsExact","Contour editing retains its exact whole source identity. Reselect a changed source explicitly.");
         }
         if(recipe is RevolveRecipe {Axis:{Datum:not null} axis})
         {
             var expected=axis.Refresh(doc,original.PartId);
             if(expected.DatumRevision!=axis.DatumRevision||!axis.SameLineValues(expected))
-                throw new CadValidationException("Edit or detach the driven revolution axis first.");
+                throw CadMessage.Failure("Commands.EditDetachDrivenRevolution","Edit or detach the driven revolution axis first.");
         }
         if(original.Recipe is ExtrudeRecipe previousExtrusion&&recipe is ExtrudeRecipe changedExtrusion)
         {
             if(changedExtrusion.Options is {} selectedOptions&&!selectedOptions.HasCurrentFace(doc))
-                throw new CadValidationException("The selected extrusion face is stale. Reselect the current face explicitly before editing.");
+                throw CadMessage.Failure("Commands.SelectedExtrusionFaceStale","The selected extrusion face is stale. Reselect the current face explicitly before editing.");
             if((previousExtrusion.Options?.Operation??ExtrusionOperation.NewBody)!=(changedExtrusion.Options?.Operation??ExtrusionOperation.NewBody))
-                throw new CadValidationException("Changing extrusion operation requires a new feature identity.");
+                throw CadMessage.Failure("Commands.ChangingExtrusionOperationRequires","Changing extrusion operation requires a new feature identity.");
             if(previousExtrusion.Options is {Datum:not null} oldOptions&&changedExtrusion.Options is {} changedOptions&&oldOptions.Datum==changedOptions.Datum&&
                 oldOptions.LimitPlane is {} a&&changedOptions.LimitPlane is {} b&&!DatumPlanes.SameFrame(a,b))
-                throw new CadValidationException("Edit or detach the driven extrusion limit datum first.");
+                throw CadMessage.Failure("Commands.EditDetachDrivenExtrusion","Edit or detach the driven extrusion limit datum first.");
         }
         if(original.Recipe is HoleRecipe oldHole&&recipe is HoleRecipe hole&&oldHole.Datum is not null&&
             oldHole.Datum==hole.Datum&&!DatumPlanes.SameFrame(oldHole.Frame,hole.Frame))
-            throw new CadValidationException("Hole frame is driven by a datum; edit or explicitly detach its datum first.");
+            throw CadMessage.Failure("Commands.HoleFrameDrivenDatum","Hole frame is driven by a datum; edit or explicitly detach its datum first.");
         if(original.Recipe is RepetitionRecipe previous&&recipe is RepetitionRecipe repetition)
         {
             repetition.Validate();
             if(previous.Kind!=repetition.Kind||previous.IncludeSource!=repetition.IncludeSource||
                 !previous.CopyIds.Take(Math.Min(previous.Count,repetition.Count)).SequenceEqual(repetition.CopyIds.Take(Math.Min(previous.Count,repetition.Count))))
-                throw new CadValidationException("Changing repetition kind or surviving copy identity requires a new feature.");
+                throw CadMessage.Failure("Commands.ChangingRepetitionKindSurviving","Changing repetition kind or surviving copy identity requires a new feature.");
             if(previous.Datum is not null&&previous.Datum==repetition.Datum&&!DatumPlanes.SameFrame(previous.Frame,repetition.Frame))
-                throw new CadValidationException("Repetition frame is driven by a datum; edit or explicitly detach its datum first.");
+                throw CadMessage.Failure("Commands.RepetitionFrameDrivenDatum","Repetition frame is driven by a datum; edit or explicitly detach its datum first.");
         }
         if(original.Recipe is HolePatternRecipe oldPattern&&recipe is HolePatternRecipe pattern)
         {
             pattern.Validate();var oldLayout=oldPattern.Layout;var current=pattern.Layout;
             if(oldPattern.Seed!=pattern.Seed||oldPattern.Template!=pattern.Template||oldLayout.Kind!=current.Kind||oldLayout.IncludeSource!=current.IncludeSource||
                 !oldLayout.CopyIds.Take(Math.Min(oldLayout.Count,current.Count)).SequenceEqual(current.CopyIds.Take(Math.Min(oldLayout.Count,current.Count))))
-                throw new CadValidationException("Edit the seed hole; changing replay source, kind or surviving identity requires a new feature.");
+                throw CadMessage.Failure("Commands.EditSeedHoleChanging","Edit the seed hole; changing replay source, kind or surviving identity requires a new feature.");
             if(oldLayout.Datum is not null&&oldLayout.Datum==current.Datum&&!DatumPlanes.SameFrame(oldLayout.Frame,current.Frame))
-                throw new CadValidationException("Replay layout is datum-driven; edit or explicitly detach the datum first.");
+                throw CadMessage.Failure("Commands.ReplayLayoutDatumDriven","Replay layout is datum-driven; edit or explicitly detach the datum first.");
         }
         if(original.Recipe is ExtrusionPatternRecipe oldExtrusionPattern&&recipe is ExtrusionPatternRecipe extrusionPattern)
         {
             extrusionPattern.Validate();var before=oldExtrusionPattern.Layout;var after=extrusionPattern.Layout;
             if(oldExtrusionPattern.Seed!=extrusionPattern.Seed||!oldExtrusionPattern.SameTemplate(extrusionPattern.Template)||before.Kind!=after.Kind||before.IncludeSource!=after.IncludeSource||
                 !before.CopyIds.Take(Math.Min(before.Count,after.Count)).SequenceEqual(after.CopyIds.Take(Math.Min(before.Count,after.Count))))
-                throw new CadValidationException("Edit the extrusion seed; changing replay source, kind or surviving identity requires a new feature.");
+                throw CadMessage.Failure("Commands.EditExtrusionSeedChanging","Edit the extrusion seed; changing replay source, kind or surviving identity requires a new feature.");
             if(before.Datum is not null&&before.Datum==after.Datum&&!DatumPlanes.SameFrame(before.Frame,after.Frame))
-                throw new CadValidationException("Replay layout is datum-driven; edit or explicitly detach the datum first.");
+                throw CadMessage.Failure("Commands.ReplayLayoutDatumDriven","Replay layout is datum-driven; edit or explicitly detach the datum first.");
         }
         if(original.Recipe is DraftRecipe oldDraft&&recipe is DraftRecipe changedDraft)
             foreach(var p in changedDraft.Programs)
                 if(oldDraft.Programs.FirstOrDefault(o=>o.Id==p.Id) is {Datum:not null} earlier&&earlier.Datum==p.Datum&&!DatumPlanes.SameFrame(earlier.NeutralPlane,p.NeutralPlane))
-                    throw new CadValidationException("Draft neutral plane is driven by a datum; edit or explicitly detach its datum first.");
+                    throw CadMessage.Failure("Commands.DraftNeutralPlaneDriven","Draft neutral plane is driven by a datum; edit or explicitly detach its datum first.");
         if(replacementSketchSource is not null)
         {
             if(original.SketchSource is null||recipe is not (ExtrudeRecipe or RevolveRecipe))
-                throw new CadValidationException("Only an existing linked extrusion or revolution can change sketch source.");
+                throw CadMessage.Failure("Commands.ExistingLinkedExtrusionRevolution","Only an existing linked extrusion or revolution can change sketch source.");
             replacementSketchSource.Resolve(doc,original.PartId,recipe);
         }
         return FeatureRecompute.PrepareAsync(context,[featureId],new Dictionary<FeatureId,GeometryRecipe>{{featureId,recipe}},cancellationToken,
@@ -94,7 +94,7 @@ public sealed class SetFeatureSuppressionCommand(FeatureId featureId,bool suppre
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         if(!context.Snapshot.Features.TryGetValue(featureId,out var feature))
-            throw new CadValidationException("Feature no longer exists.");
+            throw CadMessage.Failure("Commands.FeatureLongerExists","Feature no longer exists.");
         if(feature.IsSuppressed==suppressed)
             return Task.FromResult(new PreparedDocumentEdit(context.Snapshot,[]));
         var staged=context.Snapshot with
@@ -121,7 +121,7 @@ internal static class FeatureRecompute
         bool added;
         do {added=false;foreach(var f in doc.Features.Values)if(dependencies[f.Id].Any(pending.Contains))added|=pending.Add(f.Id);}while(added);
         if(pending.Any(id=>doc.Features[id].IsSuppressed&&doc.AssociatedSections.ContainsKey(id)))
-            throw new CadValidationException("Detach the associated section before suppressing its feature.");
+            throw CadMessage.Failure("Commands.DetachAssociatedSectionSuppressing","Detach the associated section before suppressing its feature.");
         if(pending.Any(id=>doc.Bodies.TryGetValue(doc.Features[id].OutputBodyId,out var body)?doc.Layers[body.LayerId].IsLocked:
             doc.Features[id].OutputMetadata is {} metadata&&doc.Layers[metadata.Layer].IsLocked))
             throw new CadValidationException(Strings.LayerLocked);
@@ -208,11 +208,11 @@ internal static class FeatureRecompute
                     if(extrusionOptions.SupportFace is {} support)await AddExtrusionCommand.ConfirmLimitAsync(context with{Snapshot=doc},support,cancellationToken);
                 }
                 if(current is LocalFeatureRecipe local&&f.Inputs.Length==1)
-                    current=local with{Source=doc.Features[f.Inputs[0]].Result,Box=doc.Features[f.Inputs[0]].Recipe as BoxRecipe??throw new CadValidationException("Local feature requires a box source.")};
+                    current=local with{Source=doc.Features[f.Inputs[0]].Result,Box=doc.Features[f.Inputs[0]].Recipe as BoxRecipe??throw CadMessage.Failure("Commands.LocalFeatureRequiresBox","Local feature requires a box source.")};
                 if(current is HistoryFilletRecipe or HistoryChamferRecipe)
                 {
-                    var binding=f.TopologyBinding??throw new CadValidationException("Bound local feature has no selection.");
-                    if(f.Inputs.Length!=1||f.Inputs[0]!=binding.TargetFeatureId)throw new CadValidationException("Bound local feature dependency changed.");
+                    var binding=f.TopologyBinding??throw CadMessage.Failure("Commands.BoundLocalFeatureSelection","Bound local feature has no selection.");
+                    if(f.Inputs.Length!=1||f.Inputs[0]!=binding.TargetFeatureId)throw CadMessage.Failure("Commands.BoundLocalFeatureDependency","Bound local feature dependency changed.");
                     var upstream=doc.Features[binding.TargetFeatureId];
                     if(upstream.Result.Revision!=binding.TargetRevision||upstream.Result.AssetId!=binding.TargetAsset)
                     {Freeze();continue;}

@@ -20,7 +20,7 @@ public sealed record CopiedBody(GeometryRecipe Recipe,string Name,LayerId Layer,
     /// </summary>
     public static CopiedBody From(DocumentSnapshot doc,BodyId id,IAssetStore? assets=null)
     {
-        if(!doc.Bodies.TryGetValue(id,out var body))throw new CadValidationException("Body no longer exists.");
+        if(!doc.Bodies.TryGetValue(id,out var body))throw CadMessage.Failure("Commands.BodyLongerExists","Body no longer exists.");
         var recipe=body.Producer is {} producer&&doc.Features.TryGetValue(producer,out var feature)&&!feature.IsStale&&
             PrimitiveRecipes.IsPrimitive(feature.Recipe)?feature.Recipe:new TransformRecipe(body.Geometry,RigidTransform3d.Identity);
         var bytes=new Dictionary<AssetId,byte[]>();
@@ -37,7 +37,7 @@ public sealed class PasteBodiesCommand(IReadOnlyList<CopiedBody> bodies,Definiti
     public string Name=>Strings.ResourceManager.GetString("PasteBodies",Strings.Culture)??"Paste bodies";
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
-        if(bodies.Count==0)throw new CadValidationException("Copy bodies before pasting.");
+        if(bodies.Count==0)throw CadMessage.Failure("Commands.CopyBodiesPasting","Copy bodies before pasting.");
         var steps=new List<PreparedDocumentEdit>();var staged=new List<IDisposable>();
         try
         {
@@ -46,7 +46,7 @@ public sealed class PasteBodiesCommand(IReadOnlyList<CopiedBody> bodies,Definiti
             foreach(var (id,content) in bodies.SelectMany(b=>b.Assets).DistinctBy(p=>p.Key))
             {
                 var lease=context.Assets.Stage(content);staged.Add(lease);
-                if(lease.Id!=id)throw new CadValidationException("Copied geometry is damaged; copy the bodies again.");
+                if(lease.Id!=id)throw CadMessage.Failure("Commands.CopiedGeometryDamagedCopy","Copied geometry is damaged; copy the bodies again.");
             }
             var current=context;
             foreach(var copied in bodies)

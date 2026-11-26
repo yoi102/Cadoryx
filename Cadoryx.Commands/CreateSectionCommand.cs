@@ -13,17 +13,17 @@ public sealed class CreateSectionCommand(IReadOnlyList<GeometryInstance> inputs,
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         CadGuard.Name(name);plane.Validate();var doc=context.Snapshot;GeometryInstanceGuard.Validate(doc,instances);
-        var layer=doc.Layers.Values.FirstOrDefault(l=>!l.IsLocked)??throw new CadValidationException("No unlocked destination layer.");
+        var layer=doc.Layers.Values.FirstOrDefault(l=>!l.IsLocked)??throw CadMessage.Failure("Commands.UnlockedDestinationLayer","No unlocked destination layer.");
         if(context.Kernel is not IGeometryReviewKernel review)throw new NotSupportedException("Section kernel is unavailable.");
-        if(!Enum.IsDefined(outputKind))throw new CadValidationException("Unknown section output.");
+        if(!Enum.IsDefined(outputKind))throw CadMessage.Failure("Commands.UnknownSectionOutput","Unknown section output.");
         if(associative&&instances.Any(i=>doc.Bodies[i.BodyId].Producer is {} p&&doc.AssociatedSections.ContainsKey(p)))
-            throw new CadValidationException("Detach the source section before creating another association.");
+            throw CadMessage.Failure("Commands.DetachSourceSectionCreating","Detach the source section before creating another association.");
         var result=await (outputKind==SectionOutput.Faces?review.SectionFacesAsync(instances,plane,context.Assets,cancellationToken):
             review.SectionAsync(instances,plane,context.Assets,cancellationToken)).ConfigureAwait(false);
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if(result.Geometry.Kind==BodyKind.Empty)throw new CadValidationException("The plane does not intersect the selected geometry.");
+            if(result.Geometry.Kind==BodyKind.Empty)throw CadMessage.Failure("Commands.PlaneIntersectSelectedGeometry","The plane does not intersect the selected geometry.");
             var part=DefinitionId.New();var body=BodyId.New();var feature=FeatureId.New();
             var root=(AssemblyDefinition)doc.Definitions[doc.RootAssemblyId];
             var output=new CadBody(body,part,name,result.Geometry,feature,layer.Id,new(0xFFFFC247));

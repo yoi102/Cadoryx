@@ -28,8 +28,8 @@ public sealed class MovePrimitiveBodyCommand(OccurrencePath path,BodyId bodyId,G
     {
         var snapshot=context.Snapshot;worldDelta.Validate();
         if(!CanMove(snapshot,path,bodyId)||snapshot.Bodies[bodyId].Geometry.Revision!=revision)
-            throw new CadValidationException("Select a current, unlocked, uniquely instanced primitive body.");
-        if(snapSpacing is {} spacing&&(!double.IsFinite(spacing)||spacing<=0))throw new CadValidationException("Invalid movement grid spacing.");
+            throw CadMessage.Failure("Commands.SelectCurrentUnlockedUniquely","Select a current, unlocked, uniquely instanced primitive body.");
+        if(snapSpacing is {} spacing&&(!double.IsFinite(spacing)||spacing<=0))throw CadMessage.Failure("Commands.InvalidMovementGridSpacing","Invalid movement grid spacing.");
         var body=snapshot.Bodies[bodyId];var feature=snapshot.Features[body.Producer!.Value];
         var world=snapshot.EnumerateOccurrences().Single(item=>item.Path.Equals(path)).WorldTransform;
         var localDelta=world.Inverse()*worldDelta*world;

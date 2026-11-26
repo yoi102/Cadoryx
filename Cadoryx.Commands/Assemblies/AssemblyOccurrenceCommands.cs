@@ -14,10 +14,10 @@ public static class AssemblyOccurrenceCommands
         string name,RigidTransform3d local)=>new EditDocumentCommand(Label("CreateSiblingAssembly","Create assembly"),document=>
     {
         CadGuard.Id(definitionId);CadGuard.Id(slotId);CadGuard.Name(name);local.Validate();
-        if(document.Definitions.ContainsKey(definitionId))throw new CadValidationException("Assembly ID is already in use.");
+        if(document.Definitions.ContainsKey(definitionId))throw CadMessage.Failure("Commands.AssemblyIDUse","Assembly ID is already in use.");
         var owner=Owner(document,parent);
         if(SlotIdReserved(document,slotId))
-            throw new CadValidationException("Instance ID is already in use.");
+            throw CadMessage.Failure("Commands.InstanceIDUse","Instance ID is already in use.");
         var created=new AssemblyDefinition(definitionId,name,[]);
         return document with{Definitions=document.Definitions.Add(definitionId,created).SetItem(owner.Id,
             owner with{Children=owner.Children.Add(new(slotId,definitionId,name,local))})};
@@ -27,16 +27,16 @@ public static class AssemblyOccurrenceCommands
         string name,RigidTransform3d local)=>new EditDocumentCommand(Label("InsertInstance","Insert instance"),document=>
     {
         CadGuard.Id(slotId);CadGuard.Name(name);local.Validate();
-        if(!document.Definitions.ContainsKey(definition))throw new CadValidationException("Instance definition is missing.");
+        if(!document.Definitions.ContainsKey(definition))throw CadMessage.Failure("Commands.InstanceDefinitionMissing","Instance definition is missing.");
         var owner=Owner(document,parent);
         if(SlotIdReserved(document,slotId))
-            throw new CadValidationException("Instance ID is already in use.");
+            throw CadMessage.Failure("Commands.InstanceIDUse","Instance ID is already in use.");
         return WithOwner(document,owner with{Children=owner.Children.Add(new(slotId,definition,name,local))});
     });
 
     public static ICadDocumentCommand Replace(OccurrencePath path,DefinitionId definition)=>new EditDocumentCommand(Label("ReplaceInstance","Replace instance"),document=>
     {
-        if(!document.Definitions.ContainsKey(definition))throw new CadValidationException("Replacement definition is missing.");
+        if(!document.Definitions.ContainsKey(definition))throw CadMessage.Failure("Commands.ReplacementDefinitionMissing","Replacement definition is missing.");
         var (owner,slot,index)=Slot(document,path);
         return slot.DefinitionId==definition?document:WithOwner(document,owner with
             {Children=owner.Children.SetItem(index,slot with{DefinitionId=definition})});
@@ -53,7 +53,7 @@ public static class AssemblyOccurrenceCommands
     {
         if(path.DocumentId!=destination.DocumentId||destination.Slots.Length>=path.Slots.Length&&
            destination.Slots.Take(path.Slots.Length).SequenceEqual(path.Slots))
-            throw new CadValidationException("An instance cannot be moved inside itself.");
+            throw CadMessage.Failure("Commands.InstanceMovedInsideItself","An instance cannot be moved inside itself.");
         var (sourceOwner,slot,index)=Slot(document,path);
         var targetOwner=Owner(document,destination);
         if(sourceOwner.Id==targetOwner.Id)return document;
@@ -88,20 +88,20 @@ public static class AssemblyOccurrenceCommands
     {
         CadGuard.Name(name);
         if(id==document.RootAssemblyId||!document.Definitions.TryGetValue(id,out var definition))
-            throw new CadValidationException("Only an existing non-root definition can be renamed.");
+            throw CadMessage.Failure("Commands.ExistingNonRootDefinition","Only an existing non-root definition can be renamed.");
         return definition.Name==name?document:document with
             {Definitions=document.Definitions.SetItem(id,definition with{Name=name})};
     });
 
     private static AssemblyDefinition Owner(DocumentSnapshot document,OccurrencePath path)
     {
-        if(path.DocumentId!=document.Id)throw new CadValidationException("Instance path belongs to another document.");
+        if(path.DocumentId!=document.Id)throw CadMessage.Failure("Commands.InstancePathBelongsAnotherDocument","Instance path belongs to another document.");
         if(path.Slots.IsEmpty)return (AssemblyDefinition)document.Definitions[document.RootAssemblyId];
         var occurrence=OccurrencePlacement.Resolve(document,path);
         if(document.Definitions[occurrence.Slot.DefinitionId] is not AssemblyDefinition assembly)
-            throw new CadValidationException("Target instance is not an assembly.");
+            throw CadMessage.Failure("Commands.TargetInstanceAssembly","Target instance is not an assembly.");
         if(document.EnumerateOccurrences().Count(o=>o.DefinitionId==assembly.Id)>1)
-            throw new CadValidationException("Shared assembly must be made independent before editing its children.");
+            throw CadMessage.Failure("Commands.SharedAssemblyMadeIndependent","Shared assembly must be made independent before editing its children.");
         return assembly;
     }
 
@@ -109,7 +109,7 @@ public static class AssemblyOccurrenceCommands
     {
         var placement=OccurrencePlacement.Resolve(document,path);
         if(!placement.CanMoveIndependently)
-            throw new CadValidationException("Shared parent must be made independent before editing this instance.");
+            throw CadMessage.Failure("Commands.SharedParentMadeIndependent","Shared parent must be made independent before editing this instance.");
         var owner=(AssemblyDefinition)document.Definitions[placement.OwnerId];
         int index=owner.Children.FindIndex(s=>s.Id==placement.Slot.Id);
         return (owner,placement.Slot,index);
@@ -117,14 +117,14 @@ public static class AssemblyOccurrenceCommands
 
     private static RigidTransform3d World(DocumentSnapshot document,OccurrencePath path)
     {
-        if(path.DocumentId!=document.Id)throw new CadValidationException("Instance path belongs to another document.");
+        if(path.DocumentId!=document.Id)throw CadMessage.Failure("Commands.InstancePathBelongsAnotherDocument","Instance path belongs to another document.");
         if(path.Slots.IsEmpty)return RigidTransform3d.Identity;
         var owner=document.RootAssemblyId;var world=RigidTransform3d.Identity;
         foreach(var id in path.Slots)
         {
             if(document.Definitions[owner] is not AssemblyDefinition assembly)
-                throw new CadValidationException("Path crosses a part definition.");
-            var slot=assembly.Children.SingleOrDefault(s=>s.Id==id)??throw new CadValidationException("Instance path no longer exists.");
+                throw CadMessage.Failure("Commands.PathCrossesPartDefinition","Path crosses a part definition.");
+            var slot=assembly.Children.SingleOrDefault(s=>s.Id==id)??throw CadMessage.Failure("Commands.InstancePathLongerExists","Instance path no longer exists.");
             world*=slot.LocalTransform;owner=slot.DefinitionId;
         }
         return world;
@@ -143,7 +143,7 @@ public static class AssemblyOccurrenceCommands
             var document=context.Snapshot;
             var selected=OccurrencePlacement.Resolve(document,path);
             if(document.Definitions[selected.Slot.DefinitionId] is not AssemblyDefinition)
-                throw new CadValidationException("Only assembly definitions can be made independent here.");
+                throw CadMessage.Failure("Commands.AssemblyDefinitionsMadeIndependent","Only assembly definitions can be made independent here.");
             var counts=document.EnumerateOccurrences().GroupBy(o=>o.DefinitionId).ToDictionary(g=>g.Key,g=>g.Count());
             var definitions=document.Definitions;
             var remap=new OccurrenceIdentityRemap(document,path);

@@ -13,7 +13,11 @@ public sealed class InlineSessionDispatcher : ISessionDispatcher
 {
     public Task InvokeAsync(Action action){action();return Task.CompletedTask;}
 }
-public sealed class StaleDocumentException() : InvalidOperationException("The document changed while this operation was being prepared.");
+public sealed class StaleDocumentException : InvalidOperationException
+{
+    private const string Text="The document changed while this operation was being prepared.";
+    public StaleDocumentException():base(Text){new CadMessage("Commands.DocumentChangedWhilePreparing",Text).On(this);}
+}
 public sealed record CadDocumentCommandActivity(string Verb,string Name,string DocumentName);
 
 public sealed class DocumentCapture(DocumentSnapshot snapshot,DocumentAssetLease lease,bool isDirty=false,string? filePath=null) : IDisposable
@@ -105,7 +109,7 @@ public sealed class CadDocumentSession : IAsyncDisposable
         lock(gate)
         {
             linked.Token.ThrowIfCancellationRequested();expectation?.Validate(snapshot);
-            ThrowIfClosing();if(!snapshot.Extensions.IsDefaultOrEmpty)throw new NotSupportedException("This document contains unsupported extension data and is read-only.");
+            ThrowIfClosing();if(!snapshot.Extensions.IsDefaultOrEmpty)throw new CadMessage("Commands.UnsupportedExtensionReadOnly","This document contains unsupported extension data and is read-only.").On(new NotSupportedException("This document contains unsupported extension data and is read-only."));
             if(featureCursor is not null&&(command is not IFeatureCursorCommand cursorCommand||cursorCommand.Cursor!=featureCursor))
                 throw new CadValidationException(Cadoryx.Lang.Strings.Strings.HistoryEditRequiresEnd);
             inputLease=new(snapshot,Assets);

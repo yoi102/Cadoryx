@@ -79,7 +79,7 @@ internal static class SketchContactDifferentials
         int requiredOrder,bool includeCurvature,SketchRegionSolveChart? regionChart)
     {
         if(requiredOrder>1&&(!double.IsFinite(parameter.Value)||parameter.Value<=0||parameter.Value>=1))
-            throw new CadValidationException("Moving contact parameters must be strictly inside (0,1).");
+            throw CadMessage.Failure("Commands.MovingContactParametersStrictly","Moving contact parameters must be strictly inside (0,1).");
         if(sketch.ExpressionCurves.Any(c=>c.Id==curve))
             return SketchExpressionDifferentials.EvaluateRegionContact(sketch,curve,parameter,x,points,radii,origin,scale,requiredOrder,includeCurvature,regionChart);
         Scalar C(double value)=>Scalar.Constant(value,x.Length);

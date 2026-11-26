@@ -10,11 +10,11 @@ public sealed class AddExtrusionPatternCommand(BodyId bodyId,ExtrusionPatternRec
     {
         var document=context.Snapshot;CadGuard.Name(name);recipe.Validate();
         if(!document.Bodies.TryGetValue(bodyId,out var body)||body.Producer!=recipe.Seed||body.Geometry!=recipe.Source)
-            throw new CadValidationException("Select the current displayed output of the authored extrusion seed.");
+            throw CadMessage.Failure("Commands.SelectCurrentDisplayedOutput","Select the current displayed output of the authored extrusion seed.");
         if(document.Layers[body.LayerId].IsLocked||document.ExternalParts.ContainsKey(body.PartId))
-            throw new CadValidationException("Extrusion replay target is locked or externally linked.");
+            throw CadMessage.Failure("Commands.ExtrusionReplayTargetLocked","Extrusion replay target is locked or externally linked.");
         var current=recipe.Refresh(document,body.PartId);
-        if(!recipe.SameTemplate(current.Template))throw new CadValidationException("Extrusion seed recipe changed; select its current recipe explicitly.");
+        if(!recipe.SameTemplate(current.Template))throw CadMessage.Failure("Commands.ExtrusionSeedRecipeChanged","Extrusion seed recipe changed; select its current recipe explicitly.");
         var seed=document.Features[recipe.Seed];var part=(PartDefinition)document.Definitions[body.PartId];
         var id=FeatureId.New();var output=BodyId.New();var feature=new FeatureDefinition(id,body.PartId,name,current,[recipe.Seed],output,seed.Result);
         DatumPlanes.Order(document with{Features=document.Features.Add(id,feature)});

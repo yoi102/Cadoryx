@@ -28,7 +28,7 @@ public static class CamGCode
 
     public static string Write(string documentName,CamSetup setup,double stockTop,IReadOnlyList<CamProgramStep> steps)
     {
-        if(steps.Count==0)throw new CadValidationException("There is no generated operation to export.");
+        if(steps.Count==0)throw CadMessage.Failure("Commands.GeneratedOperationExport","There is no generated operation to export.");
         var text=new StringBuilder();
         void Line(string s)=>text.Append(s).Append("\r\n");
         Line("%");

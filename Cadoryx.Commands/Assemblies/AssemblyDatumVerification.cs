@@ -12,7 +12,7 @@ internal static class AssemblyDatumVerification
         var distinct=datums.Distinct().ToArray();
         if(distinct.Length==0)return;
         if(context.Kernel is not IAssemblyDatumResolver resolver)
-            throw new CadValidationException("The geometry kernel cannot verify assembly BRep datums.");
+            throw CadMessage.Failure("Commands.GeometryKernelVerifyAssembly","The geometry kernel cannot verify assembly BRep datums.");
         foreach(var stored in distinct)
         {
             token.ThrowIfCancellationRequested();
@@ -25,7 +25,7 @@ internal static class AssemblyDatumVerification
                stored.LocalAxis.Dot(fresh.LocalAxis)<1-1e-8||
                Math.Abs(stored.RadiusMm-fresh.RadiusMm)>1e-6||Math.Abs(stored.HalfAngleRad-fresh.HalfAngleRad)>1e-9||
                Math.Abs(stored.MinorRadiusMm-fresh.MinorRadiusMm)>1e-6)
-                throw new CadValidationException("Stored assembly datum differs from its original BRep; reselect it.");
+                throw CadMessage.Failure("Commands.StoredAssemblyDatumDiffers","Stored assembly datum differs from its original BRep; reselect it.");
         }
     }
 }

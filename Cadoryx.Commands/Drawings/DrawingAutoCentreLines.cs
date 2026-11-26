@@ -20,9 +20,9 @@ public static class DrawingAutoCentreLines
         public string Name=>"Add centre lines";
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
-            var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];var view=sheet.Views.SingleOrDefault(v=>v.Id==viewId)??throw new CadValidationException("Drawing view is missing.");
-            if(view.StaleReason is not null)throw new CadValidationException("Refresh the view first.");
-            if(view.Kind is DrawingViewKind.Isometric or DrawingViewKind.Detail)throw new CadValidationException("Automatic centre lines are for flat views; a detail view takes picked ones.");
+            var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];var view=sheet.Views.SingleOrDefault(v=>v.Id==viewId)??throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
+            if(view.StaleReason is not null)throw CadMessage.Failure("Commands.RefreshViewFirst","Refresh the view first.");
+            if(view.Kind is DrawingViewKind.Isometric or DrawingViewKind.Detail)throw CadMessage.Failure("Commands.AutomaticCentreLinesFlat","Automatic centre lines are for flat views; a detail view takes picked ones.");
             var datums=context.Kernel as IDatumGeometryResolver??throw new NotSupportedException("The kernel cannot list faces.");
             var topology=context.Kernel as IDrawingTopologyResolver??throw new NotSupportedException("Exact drawing attachment resolver unavailable.");
             var sizes=context.Kernel as IDrawingSizeResolver??throw new NotSupportedException("Original cylindrical size resolver unavailable.");
@@ -70,7 +70,7 @@ public static class DrawingAutoCentreLines
                     }
                 }
             }
-            if(added.Count==0)throw new CadValidationException("No further complete cylinders to mark in this view.");
+            if(added.Count==0)throw CadMessage.Failure("Commands.FurtherCompleteCylindersMark","No further complete cylinders to mark in this view.");
             var next=sheet with{CentreMarks=sheet.CentreMarks.AddRange(added.Select(a=>a.Mark))};next.Validate(document.Id);
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)}).WithNewState());
         }

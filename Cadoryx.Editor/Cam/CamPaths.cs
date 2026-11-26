@@ -33,14 +33,14 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
     private readonly ImmutableArray<CamMove>.Builder moves=ImmutableArray.CreateBuilder<CamMove>();
     private Vector3d position;private bool started;
 
-    public CamPath Build()=>moves.Count==0?throw new CadValidationException("The operation produced no moves."):new(moves.ToImmutable());
+    public CamPath Build()=>moves.Count==0?throw CadMessage.Failure("Commands.OperationProducedMoves","The operation produced no moves."):new(moves.ToImmutable());
 
     /// <summary>Equal passes of the step down; the last one ends exactly at the bottom.</summary>
     public static ImmutableArray<double> Levels(double top,double bottom,double step)
     {
-        if(!(top-bottom>1e-9))throw new CadValidationException("The bottom of the operation is not below its top.");
+        if(!(top-bottom>1e-9))throw CadMessage.Failure("Commands.BottomOperationBelowTop","The bottom of the operation is not below its top.");
         double count=Math.Ceiling((top-bottom)/step-1e-9);
-        if(count>5000)throw new CadValidationException("The step down gives more than 5000 passes.");
+        if(count>5000)throw CadMessage.Failure("Commands.StepDownGives5000","The step down gives more than 5000 passes.");
         return [..Enumerable.Range(1,Math.Max(1,(int)count)).Select(k=>k>=count?bottom:top-k*step)];
     }
 
@@ -52,7 +52,7 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
         {
             CadGuard.Finite(z);
             if(z<top-1e-9&&z>bottom+1e-9&&levels.All(l=>Math.Abs(l-z)>1e-9))levels.Add(z);
-            if(levels.Count>5000)throw new CadValidationException("The step down gives more than 5000 passes.");
+            if(levels.Count>5000)throw CadMessage.Failure("Commands.StepDownGives5000","The step down gives more than 5000 passes.");
         }
         return [..levels.OrderByDescending(z=>z)];
     }
@@ -81,7 +81,7 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
     /// <summary>The same with the offset loops of each level (an island stands only at the levels below its top), from the top down.</summary>
     public CamPathBuilder Pocket(IReadOnlyList<(double Level,IReadOnlyList<ImmutableArray<ImmutableArray<CamSegment>>> Offsets)> passes,CancellationToken token=default)
     {
-        if(passes.Count==0)throw new CadValidationException("The operation produced no moves.");
+        if(passes.Count==0)throw CadMessage.Failure("Commands.OperationProducedMoves","The operation produced no moves.");
         for(int i=0;i<passes.Count;i++)
             if(!(passes[i].Level<(i==0?heights.Top:passes[i-1].Level))||passes[i].Level<heights.Bottom-1e-9||passes[i].Offsets.Count==0)throw new CadValidationException("Invalid pocket passes.");
         double above=heights.Top;var cache=new Dictionary<object,ImmutableArray<CamSegment>[][]>(ReferenceEqualityComparer.Instance);
@@ -121,7 +121,7 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
         {
             Approach(s.At,false);
             double top=Math.Min(topZ,heights.Retract);
-            if(!(top-s.TipZ>1e-9))throw new CadValidationException("A hole ends above the top of the operation.");
+            if(!(top-s.TipZ>1e-9))throw CadMessage.Failure("Commands.HoleEndsAboveTop","A hole ends above the top of the operation.");
             if(operation.StepDown<=0)Add(CamMoveKind.Plunge,new(s.At.X,s.At.Y,s.TipZ));
             else
             {
@@ -159,7 +159,7 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
         if(position.Z>from)Add(CamMoveKind.Plunge,new(start.X,start.Y,from));
         if(operation.Entry==CamEntry.Plunge){Add(CamMoveKind.Plunge,new(start.X,start.Y,level));return loop;}
         double tangent=Math.Tan(operation.RampAngleDegrees*Math.PI/180),need=(from-level)/tangent,length=CamOffset.Length(loop);
-        if(need/length>MaxRampTurns)throw new CadValidationException($"The ramp would go round the entry loop more than {MaxRampTurns} times; use a larger ramp angle or a plunge entry.");
+        if(need/length>MaxRampTurns)throw CadMessage.Failure("Commands.RampWouldGoRound",$"The ramp would go round the entry loop more than {MaxRampTurns} times; use a larger ramp angle or a plunge entry.",MaxRampTurns);
         double done=0;int index=0;
         while(true)
         {
@@ -176,14 +176,14 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
     private void CutLoop(ImmutableArray<CamSegment> loop,double z){foreach(var s in loop)Follow(CamMoveKind.Cut,s,z);}
     private void Follow(CamMoveKind kind,CamSegment s,double z)
     {
-        if(CamGeometry.Distance(new(position.X,position.Y),s.Start)>1e-5)throw new CadValidationException("The tool path is not continuous.");
+        if(CamGeometry.Distance(new(position.X,position.Y),s.Start)>1e-5)throw CadMessage.Failure("Commands.ToolPathContinuous","The tool path is not continuous.");
         Add(kind,new(s.End.X,s.End.Y,z),s.Center,s.Sweep);
     }
     private void Add(CamMoveKind kind,Vector3d to,Point2d center=default,double sweep=0)
     {
         to.Validate();
         if(to==position&&sweep==0)return;
-        if(moves.Count>=MaxMoves)throw new CadValidationException($"The tool path has more than {MaxMoves} moves; use a larger step or chord tolerance.");
+        if(moves.Count>=MaxMoves)throw CadMessage.Failure("Commands.ToolPathMovesUse",$"The tool path has more than {MaxMoves} moves; use a larger step or chord tolerance.",MaxMoves);
         moves.Add(new(kind,position,to,center,sweep));position=to;
     }
 }
@@ -200,16 +200,16 @@ public static class CamPathChecks
         for(int i=0;i<path.Moves.Length;i++)
         {
             var m=path.Moves[i];m.From.Validate();m.To.Validate();
-            if(i>0&&m.From!=path.Moves[i-1].To)throw new CadValidationException("The tool path is not continuous.");
+            if(i>0&&m.From!=path.Moves[i-1].To)throw CadMessage.Failure("Commands.ToolPathContinuous","The tool path is not continuous.");
             if(m.Kind!=CamMoveKind.Rapid)
             {
                 foreach(var p in new[]{m.From,m.To})reached[Key(p)]=Math.Min(p.Z,reached.GetValueOrDefault(Key(p),double.PositiveInfinity));
                 continue;
             }
-            if(m.Sweep!=0)throw new CadValidationException("A rapid move cannot be an arc.");
+            if(m.Sweep!=0)throw CadMessage.Failure("Commands.RapidMoveArc","A rapid move cannot be an arc.");
             if(m.LowestZ>=stockTop+1e-9)continue;
             if(m.IsVertical&&(m.To.Z>m.From.Z||reached.GetValueOrDefault(Key(m.To),double.PositiveInfinity)<=m.To.Z))continue;
-            throw new CadValidationException("A rapid move would pass through the stock.");
+            throw CadMessage.Failure("Commands.RapidMoveWouldPass","A rapid move would pass through the stock.");
         }
     }
 
@@ -233,12 +233,12 @@ public static class CamPathChecks
             var box=CamGeometry.Bounds(s);
             if(Covered(s,kept.Where(k=>k.Z<=z&&k.Box.MinX<=box.MaxX+1e-6&&k.Box.MaxX>=box.MinX-1e-6&&k.Box.MinY<=box.MaxY+1e-6&&k.Box.MaxY>=box.MinY-1e-6).Select(k=>k.Segment)))continue;
             kept.Add((s,z,box));
-            if(kept.Count>MaxCuts)throw new CadValidationException($"The path has more than {MaxCuts} different cutting pieces and cannot be verified; use a larger step over or chord tolerance.");
+            if(kept.Count>MaxCuts)throw CadMessage.Failure("Commands.PathDifferentCuttingPieces",$"The path has more than {MaxCuts} different cutting pieces and cannot be verified; use a larger step over or chord tolerance.",MaxCuts);
         }
         foreach(var m in path.Moves.Where(m=>m.Kind!=CamMoveKind.Rapid&&m.IsVertical))
         {
             var p=new Point2d(m.To.X,m.To.Y);
-            if(!kept.Any(k=>k.Z<=m.LowestZ+1e-9&&CamGeometry.Project(k.Segment,p).Distance<=1e-5))throw new CadValidationException("A plunge is not on the cutting path.");
+            if(!kept.Any(k=>k.Z<=m.LowestZ+1e-9&&CamGeometry.Project(k.Segment,p).Distance<=1e-5))throw CadMessage.Failure("Commands.PlungeCuttingPath","A plunge is not on the cutting path.");
         }
         return [..kept.GroupBy(k=>k.Z).OrderBy(g=>g.Key).Select(g=>new CamCut(g.Key,[..g.Select(k=>k.Segment)]))];
     }

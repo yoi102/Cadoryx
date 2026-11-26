@@ -12,8 +12,8 @@ public sealed class AddContourLocalCommand(BodyId bodyId,ContourLocalRecipe reci
     {
         var doc=context.Snapshot;CadGuard.Name(name);recipe.Validate();
         if(!doc.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} sourceId||!recipe.HasCurrentSource(doc)||recipe.Programs[0].Seed.FeatureId!=sourceId)
-            throw new CadValidationException("Choose the current exact solid output for all contour programs.");
-        if(doc.Layers[body.LayerId].IsLocked||doc.ExternalParts.ContainsKey(body.PartId))throw new CadValidationException("The contour source layer is locked or its external part must be detached.");
+            throw CadMessage.Failure("Commands.ChooseCurrentExactSolid","Choose the current exact solid output for all contour programs.");
+        if(doc.Layers[body.LayerId].IsLocked||doc.ExternalParts.ContainsKey(body.PartId))throw CadMessage.Failure("Commands.ContourSourceLayerLocked","The contour source layer is locked or its external part must be detached.");
         var source=doc.Features[sourceId];var part=(PartDefinition)doc.Definitions[body.PartId];var id=FeatureId.New();var output=BodyId.New();
         var result=await context.Kernel.EvaluateAsync(recipe,context.Assets,token).ConfigureAwait(false);
         try
@@ -34,7 +34,7 @@ public sealed class ReselectContourLocalCommand(FeatureId id,ContourLocalRecipe 
         recipe.Validate();var doc=context.Snapshot;
         if(!doc.Features.TryGetValue(id,out var feature)||feature.Recipe is not ContourLocalRecipe previous||feature.Inputs.Length!=1||
             recipe.Operation!=previous.Operation||recipe.Programs[0].Seed.FeatureId!=feature.Inputs[0]||!recipe.HasCurrentSource(doc))
-            throw new CadValidationException("Reselect current contours on the same source feature.");
+            throw CadMessage.Failure("Commands.ReselectCurrentContoursSame","Reselect current contours on the same source feature.");
         return FeatureRecompute.PrepareAsync(context,[id],new Dictionary<FeatureId,GeometryRecipe>{{id,recipe}},token);
     }
 }

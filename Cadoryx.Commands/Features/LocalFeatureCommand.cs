@@ -13,11 +13,11 @@ public sealed class LocalFeatureCommand(TopologyReference edge,LocalFeatureOpera
         edge.Validate();var doc=context.Snapshot;
         if(edge.Kind!=TopologyKind.Edge||edge.SecondBoundary is null||edge.DocumentId!=doc.Id||
             !doc.Bodies.TryGetValue(edge.OutputBodyId,out var source)||source.Producer!=edge.FeatureId||source.Geometry.Revision!=edge.OriginRevision)
-            throw new CadValidationException("Select an edge of the current box output.");
-        if(doc.Layers[source.LayerId].IsLocked)throw new CadValidationException("Output layer is locked.");
+            throw CadMessage.Failure("Commands.SelectEdgeCurrentBox","Select an edge of the current box output.");
+        if(doc.Layers[source.LayerId].IsLocked)throw CadMessage.Failure("Commands.OutputLayerLocked","Output layer is locked.");
         var producer=doc.Features[edge.FeatureId];
-        if(producer.IsStale)throw new CadValidationException("A stale feature cannot be used for local modeling.");
-        if(producer.Recipe is not BoxRecipe box)throw new CadValidationException("Only box edges are supported.");
+        if(producer.IsStale)throw CadMessage.Failure("Commands.StaleFeatureUsedLocal","A stale feature cannot be used for local modeling.");
+        if(producer.Recipe is not BoxRecipe box)throw CadMessage.Failure("Commands.BoxEdgesSupported","Only box edges are supported.");
         var recipe=new LocalFeatureRecipe(source.Geometry,box,edge.Boundary,edge.SecondBoundary.Value,operation,size,secondDistance,additionalEdges,endRadius);recipe.Validate();
         var result=await context.Kernel.EvaluateAsync(recipe,context.Assets,token).ConfigureAwait(false);
         try

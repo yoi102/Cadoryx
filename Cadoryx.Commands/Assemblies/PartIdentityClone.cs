@@ -19,14 +19,14 @@ internal sealed class PartIdentityClone(DocumentSnapshot document,DefinitionId s
     private readonly Dictionary<TopologyReferenceId,TopologyReference> references=[];
 
     public Guid Datum(Guid id)=>datums.TryGetValue(id,out var mapped)?mapped:
-        throw new CadValidationException("Part datum refers outside its own authoring graph.");
+        throw CadMessage.Failure("Commands.PartDatumRefersOutside","Part datum refers outside its own authoring graph.");
     private Guid? Datum(Guid? id)=>id is {} value?Datum(value):null;
     public FeatureId Feature(FeatureId id)=>features.TryGetValue(id,out var mapped)?mapped:
-        throw new CadValidationException("Part feature refers outside its own authoring graph.");
+        throw CadMessage.Failure("Commands.PartFeatureRefersOutside","Part feature refers outside its own authoring graph.");
     public SketchId Sketch(SketchId id)=>sketches.TryGetValue(id,out var mapped)?mapped:
-        throw new CadValidationException("Part sketch refers outside its own authoring graph.");
+        throw CadMessage.Failure("Commands.PartSketchRefersOutside","Part sketch refers outside its own authoring graph.");
     public BodyId Body(BodyId id)=>bodies.TryGetValue(id,out var mapped)?mapped:
-        throw new CadValidationException("Part body refers outside its own authoring graph.");
+        throw CadMessage.Failure("Commands.PartBodyRefersOutside","Part body refers outside its own authoring graph.");
     public FeatureId ExistingFeature(FeatureId id)=>features.GetValueOrDefault(id,id);
     public BodyId ExistingBody(BodyId id)=>bodies.GetValueOrDefault(id,id);
     public DefinitionId ExistingPart(DefinitionId id)=>id==source?target:id;
@@ -118,7 +118,7 @@ internal sealed class OccurrenceIdentityRemap(DocumentSnapshot document,Occurren
                     foreach(var id in pattern.CopySlots)
                     {
                         var alias=new OccurrencePath(path.DocumentId,path.Slots.SetItem(depth-1,id));
-                        if(paths.Add(alias)){if(paths.Count>100000)throw new CadValidationException("Linked instance paths exceed the document occurrence limit.");queue.Enqueue(alias);}
+                        if(paths.Add(alias)){if(paths.Count>100000)throw CadMessage.Failure("Commands.LinkedInstancePathsExceed","Linked instance paths exceed the document occurrence limit.");queue.Enqueue(alias);}
                     }
             }
         return paths;
@@ -246,7 +246,7 @@ internal sealed class OccurrenceIdentityRemap(DocumentSnapshot document,Occurren
         var currentLinks=pattern.Mirrors.ToDictionary(m=>m.Source);
         void Visit(OccurrencePath path,OccurrencePath output,DefinitionId id,int depth)
         {
-            if(depth>128||paths.Count>=100000)throw new CadValidationException("Mirror identity clone exceeds its path or depth limit.");
+            if(depth>128||paths.Count>=100000)throw CadMessage.Failure("Commands.MirrorIdentityCloneExceeds","Mirror identity clone exceeds its path or depth limit.");
             paths.Add((path,output,id));
             if(document.Definitions[id] is AssemblyDefinition assembly)
                 foreach(var slot in assembly.Children)
@@ -324,7 +324,7 @@ internal sealed class OccurrenceIdentityRemap(DocumentSnapshot document,Occurren
         var byTarget=pattern.Mirrors.ToDictionary(m=>m.Target);int paths=0;
         void Record(OccurrencePath path,DefinitionId id)
         {
-            if(++paths>100000)throw new CadValidationException("Mirror identity clone exceeds the document occurrence limit.");
+            if(++paths>100000)throw CadMessage.Failure("Commands.MirrorIdentityCloneExceedsDocument","Mirror identity clone exceeds the document occurrence limit.");
             var link=byTarget[id];mirrorDefinitions.Add((path,id),definitions[id]);
             foreach(var body in link.Bodies)mirrorBodies.Add((path,body.Target),bodies[body.Target]);
             if(document.Definitions[id] is AssemblyDefinition assembly)

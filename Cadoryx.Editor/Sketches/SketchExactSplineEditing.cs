@@ -34,8 +34,8 @@ public static class SketchExactSplineEditing
     public static CubicSplineDefinition Definition(CadSketch sketch,SketchEntityId id)
     {
         sketch.Validate();
-        if(sketch.Projections.Any(p=>p.TargetEntity==id))throw new CadValidationException("Detach the projection before editing its author curve.");
-        var spline=sketch.Splines.SingleOrDefault(s=>s.Id==id)??throw new CadValidationException("Select one finite cubic spline.");
+        if(sketch.Projections.Any(p=>p.TargetEntity==id))throw CadMessage.Failure("Commands.DetachProjectionEditingAuthor","Detach the projection before editing its author curve.");
+        var spline=sketch.Splines.SingleOrDefault(s=>s.Id==id)??throw CadMessage.Failure("Commands.SelectFiniteCubicSpline","Select one finite cubic spline.");
         var points=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         var definition=CubicSplineKnotVector.Definition(spline.Controls.Select(p=>points[p]).ToImmutableArray(),spline.Knots);
         definition.Validate();return definition;

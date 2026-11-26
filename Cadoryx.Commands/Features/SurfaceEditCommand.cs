@@ -20,19 +20,19 @@ public sealed class SurfaceEditCommand(SurfaceEditOperation operation,IEnumerabl
     {
         CadGuard.Name(name);
         var doc=context.Snapshot;
-        if(ids.Length==0||ids.Distinct().Count()!=ids.Length)throw new CadValidationException("Select distinct input bodies.");
+        if(ids.Length==0||ids.Distinct().Count()!=ids.Length)throw CadMessage.Failure("Commands.SelectDistinctInputBodies","Select distinct input bodies.");
         if(ids.Length!=SurfaceEditRecipe.InputCount(operation,ids.Length))
-            throw new CadValidationException(operation==SurfaceEditOperation.Trim?"Select the sheet first and then one solid trimming tool.":
-                operation==SurfaceEditOperation.ReplaceFace?"Select the solid first and then the replacement sheet.":"Select exactly one body.");
-        var bodies=ids.Select(id=>doc.Bodies.TryGetValue(id,out var body)?body:throw new CadValidationException("A selected body no longer exists.")).ToArray();
-        if(bodies.Select(b=>b.PartId).Distinct().Count()!=1)throw new CadValidationException("Surface operation inputs must belong to the same part.");
+            throw operation==SurfaceEditOperation.Trim?CadMessage.Failure("Commands.SelectSheetThenTrimmingTool","Select the sheet first and then one solid trimming tool."):
+                operation==SurfaceEditOperation.ReplaceFace?CadMessage.Failure("Commands.SelectSolidThenReplacementSheet","Select the solid first and then the replacement sheet."):CadMessage.Failure("Commands.SelectExactlyOneBody","Select exactly one body.");
+        var bodies=ids.Select(id=>doc.Bodies.TryGetValue(id,out var body)?body:throw CadMessage.Failure("Commands.SelectedBodyLongerExists","A selected body no longer exists.")).ToArray();
+        if(bodies.Select(b=>b.PartId).Distinct().Count()!=1)throw CadMessage.Failure("Commands.SurfaceOperationInputsBelong","Surface operation inputs must belong to the same part.");
         var producers=new List<FeatureId>();
         foreach(var body in bodies)
         {
             if(body.Producer is not {} producer||!doc.Features.TryGetValue(producer,out var feature)||feature.IsStale||feature.IsSuppressed||feature.Result!=body.Geometry)
-                throw new CadValidationException("Select the current exact output of each source feature.");
+                throw CadMessage.Failure("Commands.SelectCurrentExactOutputEach","Select the current exact output of each source feature.");
             if(doc.Layers[body.LayerId].IsLocked||doc.ExternalParts.ContainsKey(body.PartId))
-                throw new CadValidationException("A selected body is on a locked layer or in an external part.");
+                throw CadMessage.Failure("Commands.SelectedBodyLockedLayerExternal","A selected body is on a locked layer or in an external part.");
             producers.Add(producer);
         }
         var recipe=new SurfaceEditRecipe(operation,bodies.Select(b=>b.Geometry).ToImmutableArray(),value,option);recipe.Validate();

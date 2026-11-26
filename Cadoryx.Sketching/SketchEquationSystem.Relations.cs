@@ -85,7 +85,7 @@ internal sealed partial class SketchEquationSystem
                     return [(Norm(new(u,v))-1)*(size/tolerance)];
                 }
                 var entry=contactParameters[(c.Id,true)];
-                if(!entry.Bounds.TryEvaluate(x[entry.Index],entry.Index,x.Length,out var parameter))throw new CadValidationException("The point left the inside of the curve.");
+                if(!entry.Bounds.TryEvaluate(x[entry.Index],entry.Index,x.Length,out var parameter))throw CadMessage.Failure("Commands.PointLeftInsideCurve","The point left the inside of the curve.");
                 var at=SketchContactDifferentials.EvaluateParameterWithChart(EvaluationSketch(x),c.Curve,parameter,x,pointIndices,radiusIndices,origin,scale,FiniteContactContinuity.Tangent,regionChart).Position;
                 return [(p.X-at.X)/tolerance,(p.Y-at.Y)/tolerance];
             }

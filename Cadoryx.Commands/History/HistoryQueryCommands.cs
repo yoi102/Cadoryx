@@ -23,7 +23,7 @@ public sealed class RemoveHistoryQueryCommand(HistoryQueryId id) : ICadDocumentC
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if(!context.Snapshot.HistoryQueries.ContainsKey(id))throw new CadValidationException("History query does not exist.");
+        if(!context.Snapshot.HistoryQueries.ContainsKey(id))throw CadMessage.Failure("Commands.HistoryQueryDoesNotExist","History query does not exist.");
         return Task.FromResult(new PreparedDocumentEdit((context.Snapshot with
         {HistoryQueries=context.Snapshot.HistoryQueries.Remove(id)}).WithNewState()));
     }

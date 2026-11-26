@@ -23,12 +23,12 @@ public static class ExternalPartCommands
 
     public static ICadDocumentCommand Detach(DefinitionId partId)=>new EditDocumentCommand("Detach external part",document=>
         document.ExternalParts.ContainsKey(partId)?document with{ExternalParts=document.ExternalParts.Remove(partId)}:
-            throw new CadValidationException("Part is not externally linked."));
+            throw CadMessage.Failure("Commands.PartExternallyLinked","Part is not externally linked."));
 
     public static ExternalPartStatus Check(DocumentSnapshot document,DefinitionId id,string? targetDocumentPath=null)
     {
         var link=document.ExternalParts.TryGetValue(id,out var value)?value:
-            throw new CadValidationException("Part is not externally linked.");
+            throw CadMessage.Failure("Commands.PartExternallyLinked","Part is not externally linked.");
         if(document.Definitions[id] is not PartDefinition part||
            ExternalPartLink.Fingerprint(document,part)!=link.LocalFingerprint)return ExternalPartStatus.LocalChanged;
         string source;
@@ -47,7 +47,7 @@ public static class ExternalPartCommands
             if(File.Exists(relative))return relative;
         }
         return link.AbsolutePathHint is {} hint?Path.GetFullPath(hint):
-            throw new FileNotFoundException("External source path cannot be resolved.");
+            throw new CadMessage("Commands.ExternalSourcePathUnresolved","External source path cannot be resolved.").On(new FileNotFoundException("External source path cannot be resolved."));
     }
 
     internal static string Hash(string path)
@@ -63,7 +63,7 @@ public static class ExternalPartCommands
         var parts=source.Definitions.Values.OfType<PartDefinition>().ToArray();
         var part=id is {} selected?parts.SingleOrDefault(p=>p.Id==selected):parts.Length==1?parts[0]:null;
         if(part is null||part.Bodies.IsEmpty)
-            throw new CadValidationException("Select one nonempty source part explicitly.");
+            throw CadMessage.Failure("Commands.SelectNonemptySourcePart","Select one nonempty source part explicitly.");
         return part;
     }
 
@@ -100,16 +100,16 @@ public static class ExternalPartCommands
             if(parent.DocumentId!=target.Id||target.Definitions.ContainsKey(targetPartId)||
                target.Definitions.Values.OfType<AssemblyDefinition>().Any(a=>a.Children.Any(s=>s.Id==slotId))||
                target.AssemblyConstraints.Values.Any(c=>c.PrimaryPath.Slots.Contains(slotId)||c.SecondaryPath?.Slots.Contains(slotId)==true))
-                throw new CadValidationException("External part target or slot identity is invalid.");
+                throw CadMessage.Failure("Commands.ExternalPartTargetSlot","External part target or slot identity is invalid.");
             AssemblyDefinition owner;
             if(parent.Slots.IsEmpty)owner=(AssemblyDefinition)target.Definitions[target.RootAssemblyId];
             else
             {
                 var resolved=OccurrencePlacement.Resolve(target,parent);
                 owner=target.Definitions[resolved.Slot.DefinitionId] as AssemblyDefinition??
-                    throw new CadValidationException("Choose an assembly as the parent.");
+                    throw CadMessage.Failure("Commands.ChooseAssemblyParent","Choose an assembly as the parent.");
                 if(target.EnumerateOccurrences().Count(o=>o.DefinitionId==owner.Id)>1)
-                    throw new CadValidationException("Make the shared parent assembly independent first.");
+                    throw CadMessage.Failure("Commands.MakeSharedParentAssemblyIndependent","Make the shared parent assembly independent first.");
             }
             string full=Path.GetFullPath(sourcePath);
             string hash=Hash(full);
@@ -118,8 +118,8 @@ public static class ExternalPartCommands
             {
                 loaded=await storage.LoadAsync(full,context.Assets,cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
-                if(Hash(full)!=hash)throw new IOException("External source changed while loading.");
-                if(loaded.Snapshot.Id==target.Id)throw new CadValidationException("A document cannot link itself.");
+                if(Hash(full)!=hash)throw new CadMessage("Commands.ExternalSourceChangedWhileLoading","External source changed while loading.").On(new IOException("External source changed while loading."));
+                if(loaded.Snapshot.Id==target.Id)throw CadMessage.Failure("Commands.DocumentLinkItself","A document cannot link itself.");
                 await ExternalDependencyGraph.RequireAcyclicAsync(loaded.Snapshot,full,storage,context.Assets,
                     target.Id,cancellationToken).ConfigureAwait(false);
                 var sourcePart=SelectPart(loaded.Snapshot,sourcePartId);
@@ -144,11 +144,11 @@ public static class ExternalPartCommands
             var target=context.Snapshot;
             if(!target.ExternalParts.TryGetValue(targetPartId,out var link)||
                target.Definitions[targetPartId] is not PartDefinition current)
-                throw new CadValidationException("Part is not externally linked.");
+                throw CadMessage.Failure("Commands.PartExternallyLinked","Part is not externally linked.");
             if(ExternalPartLink.Fingerprint(target,current)!=link.LocalFingerprint)
-                throw new CadValidationException("Local part changed; detach or restore it before refreshing.");
+                throw CadMessage.Failure("Commands.LocalPartChangedDetach","Local part changed; detach or restore it before refreshing.");
             var full=Resolve(link,targetDocumentPath);
-            if(!File.Exists(full))throw new FileNotFoundException("External part source is missing.",full);
+            if(!File.Exists(full))throw new CadMessage("Commands.ExternalSourceMissing","External part source is missing.").On(new FileNotFoundException("External part source is missing.",full));
             var hash=Hash(full);
             if(hash==link.SourceSha256)return new PreparedDocumentEdit(target);
             LoadedDocument? loaded=null;
@@ -156,15 +156,15 @@ public static class ExternalPartCommands
             {
                 loaded=await storage.LoadAsync(full,context.Assets,cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
-                if(Hash(full)!=hash)throw new IOException("External source changed while loading.");
+                if(Hash(full)!=hash)throw new CadMessage("Commands.ExternalSourceChangedWhileLoading","External source changed while loading.").On(new IOException("External source changed while loading."));
                 if(loaded.Snapshot.Id!=link.SourceDocumentId||
                    !loaded.Snapshot.Definitions.TryGetValue(link.SourcePartId,out var definition)||
                    definition is not PartDefinition sourcePart)
-                    throw new CadValidationException("External source document or part identity changed.");
+                    throw CadMessage.Failure("Commands.ExternalSourceDocumentPart","External source document or part identity changed.");
                 await ExternalDependencyGraph.RequireAcyclicAsync(loaded.Snapshot,full,storage,context.Assets,
                     target.Id,cancellationToken).ConfigureAwait(false);
                 if(loaded.Snapshot.StateId==link.SourceStateId)
-                    throw new CadValidationException("Source bytes changed without a new document state.");
+                    throw CadMessage.Failure("Commands.SourceBytesChangedWithout","Source bytes changed without a new document state.");
                 var (part,bodies)=Freeze(target,loaded.Snapshot,sourcePart,current.Id,current.Name);
                 var candidate=target with{Definitions=target.Definitions.SetItem(current.Id,part),
                     Bodies=target.Bodies.RemoveRange(current.Bodies).AddRange(bodies)};
@@ -185,16 +185,16 @@ public static class ExternalPartCommands
         {
             var target=context.Snapshot;
             if(!target.ExternalParts.TryGetValue(targetPartId,out var link))
-                throw new CadValidationException("Part is not externally linked.");
+                throw CadMessage.Failure("Commands.PartExternallyLinked","Part is not externally linked.");
             var full=Path.GetFullPath(newPath);var hash=Hash(full);
             if(hash!=link.SourceSha256)
-                throw new CadValidationException("Relocated source bytes differ from the pinned version.");
+                throw CadMessage.Failure("Commands.RelocatedSourceBytesDiffer","Relocated source bytes differ from the pinned version.");
             using var loaded=await storage.LoadAsync(full,context.Assets,token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             if(Hash(full)!=hash||loaded.Snapshot.Id!=link.SourceDocumentId||
                loaded.Snapshot.StateId!=link.SourceStateId||
                loaded.Snapshot.Definitions.GetValueOrDefault(link.SourcePartId) is not PartDefinition)
-                throw new CadValidationException("Relocated source identity or version differs.");
+                throw CadMessage.Failure("Commands.RelocatedSourceIdentityVersion","Relocated source identity or version differs.");
             var updated=link with{SourcePath=SourceHint(full,targetDocumentPath),AbsolutePathHint=full};
             return new PreparedDocumentEdit(target with
             {ExternalParts=target.ExternalParts.SetItem(targetPartId,updated),StateId=DocumentStateId.New()});

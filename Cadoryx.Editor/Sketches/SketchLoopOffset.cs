@@ -27,7 +27,7 @@ public static class SketchLoopOffset
     {
         if(!Enum.IsDefined(join)||corners.Values.Any(c=>!Enum.IsDefined(c)))throw new CadValidationException("Unknown offset join.");
         sketch.Validate();CadGuard.Finite(distance);
-        if(Math.Abs(distance)<=Tolerance)throw new CadValidationException("Loop offset distance must be nonzero.");
+        if(Math.Abs(distance)<=Tolerance)throw CadMessage.Failure("Commands.LoopOffsetDistanceNonzero","Loop offset distance must be nonzero.");
         if(sketch.Circles.Any(c=>c.Id==selected&&!c.IsConstruction))
         {
             if(corners.Count>0)throw CornerMissing();
@@ -36,10 +36,10 @@ public static class SketchLoopOffset
             return new(circular,new(CircleId:created.Id));
         }
         var loops=SketchLoops.Find(sketch).Concat(SketchMixedLoops.Find(sketch)).Where(loop=>loop.Contains(selected)).ToArray();
-        if(loops.Length!=1)throw new CadValidationException("Select an edge in one isolated, closed analytical loop.");
+        if(loops.Length!=1)throw CadMessage.Failure("Commands.SelectEdgeIsolatedClosed","Select an edge in one isolated, closed analytical loop.");
         var ids=loops[0];
         if(ids.Any(id=>!sketch.Lines.Any(l=>l.Id==id)&&!sketch.Arcs.Any(a=>a.Id==id)))
-            throw new CadValidationException("Only straight lines and circular arcs may be offset.");
+            throw CadMessage.Failure("Commands.StraightLinesCircularArcs","Only straight lines and circular arcs may be offset.");
         var endpoints=sketch.Lines.Where(l=>ids.Contains(l.Id)).SelectMany(l=>new[]{l.Start,l.End})
             .Concat(sketch.Arcs.Where(a=>ids.Contains(a.Id)).SelectMany(a=>new[]{a.Start,a.End})).ToHashSet();
         if(sketch.Lines.Where(l=>!l.IsConstruction&&!ids.Contains(l.Id)).Any(l=>endpoints.Contains(l.Start)||endpoints.Contains(l.End))||
@@ -48,7 +48,7 @@ public static class SketchLoopOffset
             sketch.Splines.Where(s=>!s.IsConstruction).Any(s=>endpoints.Contains(s.Controls[0])||endpoints.Contains(s.Controls[^1]))||
             sketch.Ellipses.Where(e=>!e.IsConstruction&&e.Endpoints is not null).Any(e=>endpoints.Contains(e.Endpoints!.Start)||endpoints.Contains(e.Endpoints.End))||
             sketch.Freeforms.Where(e=>!e.IsConstruction&&e.Endpoints is not null).Any(e=>endpoints.Contains(e.Endpoints!.Start)||endpoints.Contains(e.Endpoints.End)))
-            throw new CadValidationException("A branched component cannot be offset as a loop.");
+            throw CadMessage.Failure("Commands.BranchedComponentOffsetLoop","A branched component cannot be offset as a loop.");
         if(corners.Keys.Any(p=>!endpoints.Contains(p)))throw CornerMissing();
         var profile=ids.All(id=>sketch.Lines.Any(l=>l.Id==id))?SketchProfileBuilder.Polygon(sketch,ids):SketchProfileBuilder.Mixed(sketch,ids);
         var boundary=profile.BoundaryCurves.IsEmpty?SketchMixedProfile.Polygon(profile.Points):profile.BoundaryCurves;
@@ -71,7 +71,7 @@ public static class SketchLoopOffset
         var candidate=curves.Any(c=>c.Middle is not null)?new SketchProfile([]){BoundaryCurves=curves}:new SketchProfile(curves.Select(c=>c.Start).ToImmutableArray());
         candidate.Validate();double newArea=Area(curves);
         if(area*newArea<=0||(Math.Abs(newArea)-Math.Abs(area))*distance<=0)
-            throw new CadValidationException("Offset reverses the loop or crosses a collapse.");
+            throw CadMessage.Failure("Commands.OffsetReversesLoopCrosses","Offset reverses the loop or crosses a collapse.");
         var points=sketch.Points;var lines=sketch.Lines;var arcs=sketch.Arcs;
         var vertices=curves.Select(c=>new SketchPoint(SketchEntityId.New(),c.Start){Origin=SketchPointOrigin.CurveGenerated}).ToArray();points=points.AddRange(vertices);
         var authored=ImmutableArray.CreateBuilder<SketchEntityId>();
@@ -102,31 +102,31 @@ public static class SketchLoopOffset
             if(candidates.Length==0||candidates.Length>1&&Math.Abs(
                 Distance(candidates[0],a.End)+Distance(candidates[0],b.Start)-
                 Distance(candidates[1],a.End)-Distance(candidates[1],b.Start))<=Tolerance)
-                throw new CadValidationException("Offset corner has no unique analytical join.");
+                throw CadMessage.Failure("Commands.OffsetCornerUniqueAnalytical","Offset corner has no unique analytical join.");
             var point=candidates[0];
             if(Distance(point,originalB.Start)>20*Math.Abs(left)+Tolerance)
-                throw new CadValidationException("Offset corner exceeds the 20:1 miter limit.");
+                throw CadMessage.Failure("Commands.OffsetCornerExceeds20","Offset corner exceeds the 20:1 miter limit.");
             return new(point,point);
         }
         var ta=Tangent(originalA,true);var tb=Tangent(originalB,false);
         double turn=Math.Atan2(ta.X*tb.Y-ta.Y*tb.X,ta.X*tb.X+ta.Y*tb.Y);
         if(Math.Abs(Math.PI-Math.Abs(turn))<=1e-10||Math.Abs(turn)<=1e-10)
-            throw new CadValidationException("Offset corner direction is singular.");
+            throw CadMessage.Failure("Commands.OffsetCornerDirectionSingular","Offset corner direction is singular.");
         if(left*turn<0)
         {
             if(join==SketchOffsetJoin.Bevel)return new(a.End,b.Start,new(a.End,b.Start));
             var center=originalB.Start;double radius=Math.Abs(left);
             if(Distance(center,originalA.End)>Tolerance||Math.Abs(Distance(center,a.End)-radius)>Tolerance||
                 Math.Abs(Distance(center,b.Start)-radius)>Tolerance)
-                throw new CadValidationException("Corner endpoints are not on the explicit offset circle.");
+                throw CadMessage.Failure("Commands.CornerEndpointsExplicitOffset","Corner endpoints are not on the explicit offset circle.");
             var arc=new SketchArcGeometry(center,radius,Math.Atan2(a.End.Y-center.Y,a.End.X-center.X),turn);
-            if(Distance(arc.At(1),b.Start)>Tolerance)throw new CadValidationException("Corner has no proven directed circular bridge.");
+            if(Distance(arc.At(1),b.Start)>Tolerance)throw CadMessage.Failure("Commands.CornerProvenDirectedCircular","Corner has no proven directed circular bridge.");
             return new(a.End,b.Start,new(a.End,b.Start,arc.At(.5)));
         }
         var hits=new List<Point2d>();
         foreach(var p in Supports(a,b).Where(p=>a.Contains(p)&&b.Contains(p)))
             if(!hits.Any(old=>Distance(old,p)<=Tolerance))hits.Add(p);
-        if(hits.Count!=1)throw new CadValidationException("Inner corner has no unique finite analytical intersection.");
+        if(hits.Count!=1)throw CadMessage.Failure("Commands.InnerCornerUniqueFinite","Inner corner has no unique finite analytical intersection.");
         return new(hits[0],hits[0]);
     }
     private static SketchBoundaryCurve Trim(SketchAnalyticalCurve c,Point2d start,Point2d end)
@@ -137,11 +137,11 @@ public static class SketchLoopOffset
             double de=SignedAngle(Math.Atan2(end.Y-arc.Center.Y,end.X-arc.Center.X)-arc.StartAngle-arc.SweepAngle);
             double sweep=arc.SweepAngle+de-ds;
             if(sweep*arc.SweepAngle<=0||Math.Abs(sweep)>=Math.Tau-1e-9||Math.Abs(sweep)*arc.Radius<=Tolerance)
-                throw new CadValidationException("Offset arc collapses, reverses or becomes a full circle.");
+                throw CadMessage.Failure("Commands.OffsetArcCollapsesReverses","Offset arc collapses, reverses or becomes a full circle.");
             return new(start,end,(arc with{StartAngle=arc.StartAngle+ds,SweepAngle=sweep}).At(.5));
         }
         if((end.X-start.X)*(c.End.X-c.Start.X)+(end.Y-start.Y)*(c.End.Y-c.Start.Y)<=Tolerance*c.Length)
-            throw new CadValidationException("Offset line collapses or reverses.");
+            throw CadMessage.Failure("Commands.OffsetLineCollapsesReverses","Offset line collapses or reverses.");
         return new(start,end);
     }
     internal static double Area(IEnumerable<SketchBoundaryCurve> curves)
@@ -169,7 +169,7 @@ public static class SketchLoopOffset
         if(c.Arc is {} arc)
         {
             double radius=arc.Radius-Math.Sign(arc.SweepAngle)*left;
-            if(radius<=Tolerance)throw new CadValidationException("Loop offset collapses a circular radius.");
+            if(radius<=Tolerance)throw CadMessage.Failure("Commands.LoopOffsetCollapsesCircular","Loop offset collapses a circular radius.");
             var shifted=arc with{Radius=radius};return new(shifted.At(0),shifted.At(1),shifted);
         }
         double dx=-(c.End.Y-c.Start.Y)*left/c.Length,dy=(c.End.X-c.Start.X)*left/c.Length;

@@ -9,7 +9,7 @@ internal sealed partial class SketchExpressionDifferentials
 {
     private Vector[] Jet(Node node,Scalar u,int order,bool upper)
     {
-        if(order>67)throw new CadValidationException("Expression differential Taylor order exceeds the author64-node bound.");
+        if(order>67)throw CadMessage.Failure("Commands.ExpressionDifferentialTaylorOrder","Expression differential Taylor order exceeds the author64-node bound.");
         if(node.Primitive is {} primitive)return primitive(u,order,upper);
         var basis=node.Basis!;if(node.Kind==SketchCurveExpressionKind.Continuation)return Jet(basis,u,order,upper);
         var value=Jet(basis,u,Math.Max(2,order+1),upper);
@@ -19,7 +19,7 @@ internal sealed partial class SketchExpressionDifferentials
         var inverse=Enumerable.Range(0,order+1).Select(_=>C(0)).ToArray();
         for(int k=0;k<=order;k++)for(int j=0;j<=k;j++)square[k]+=velocity[j].X*velocity[k-j].X+velocity[j].Y*velocity[k-j].Y;
         speed[0]=Scalar.Sqrt(square[0]);Finite(speed[0]);
-        if(speed[0].Value<=0)throw new CadValidationException("Expression differential offset has a singular source tangent.");
+        if(speed[0].Value<=0)throw CadMessage.Failure("Commands.ExpressionDifferentialOffsetSingular","Expression differential offset has a singular source tangent.");
         inverse[0]=C(1)/speed[0];
         for(int k=1;k<=order;k++)
         {
@@ -29,7 +29,7 @@ internal sealed partial class SketchExpressionDifferentials
         double distance=node.Distance*(basis.Reversed?-1:1);
         var curvature=(value[1].X*value[2].Y-value[1].Y*value[2].X)*2/(speed[0]*speed[0]*speed[0]);
         var tangentialScale=curvature*distance+1;Finite(tangentialScale);
-        if(tangentialScale.Value<=0)throw new CadValidationException("An intermediate expression differential offset folds or reverses its source tangent.");
+        if(tangentialScale.Value<=0)throw CadMessage.Failure("Commands.IntermediateExpressionDifferentialOffset","An intermediate expression differential offset folds or reverses its source tangent.");
         var result=new Vector[order+1];
         for(int k=0;k<=order;k++)
         {
@@ -82,7 +82,7 @@ internal sealed partial class SketchExpressionDifferentials
             }
             homogeneous=values[^1];
         }
-        Finite(homogeneous[0].W);if(homogeneous[0].W.Value<=0)throw new CadValidationException("Expression differential has a singular rational denominator.");
+        Finite(homogeneous[0].W);if(homogeneous[0].W.Value<=0)throw CadMessage.Failure("Commands.ExpressionDifferentialSingularRational","Expression differential has a singular rational denominator.");
         var result=new Vector[order+1];
         for(int k=0;k<=order;k++)
         {

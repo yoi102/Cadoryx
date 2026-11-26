@@ -1,4 +1,5 @@
 using System.Globalization;
+using Cadoryx.Db;
 
 namespace Cadoryx.CommandLine;
 
@@ -19,7 +20,7 @@ public sealed partial class CadCommandLineService
                 request = new("rollback", PartId: ExactId(args[1]), Position: position);
             else if (args.Length is >= 3 and <= 1026 && args[0].Equals("REORDER", StringComparison.OrdinalIgnoreCase))
                 request = new("reorder", PartId: ExactId(args[1]), Order: args[2..].Select(ExactId).ToArray());
-            else throw new ArgumentException("Invalid HISTORY syntax. Type HELP HISTORY; feature IDs and revisions come from TIMELINE.");
+            else throw new CadMessage("Commands.InvalidHistorySyntax", "Invalid HISTORY syntax. Type HELP HISTORY; feature IDs and revisions come from TIMELINE.").On(new ArgumentException("Invalid HISTORY syntax. Type HELP HISTORY; feature IDs and revisions come from TIMELINE."));
             return await context!.EditTimelineAsync(request, token);
         });
 }

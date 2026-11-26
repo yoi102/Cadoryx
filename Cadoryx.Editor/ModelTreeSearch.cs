@@ -38,14 +38,14 @@ public static class ModelTreeSearch
 
     public static DefinitionId ResolveDefinition(DocumentSnapshot snapshot,OccurrencePath path)
     {
-        if(path.DocumentId!=snapshot.Id)throw new CadValidationException("Foreign instance path.");
+        if(path.DocumentId!=snapshot.Id)throw CadMessage.Failure("Commands.ForeignInstancePath","Foreign instance path.");
         var id=snapshot.RootAssemblyId;
         foreach(var slotId in path.Slots)
         {
             if(snapshot.Definitions[id] is not AssemblyDefinition assembly)
-                throw new CadValidationException("Path crosses a part.");
+                throw CadMessage.Failure("Commands.PathCrossesPart","Path crosses a part.");
             id=(assembly.Children.SingleOrDefault(s=>s.Id==slotId)
-                ??throw new CadValidationException("Instance no longer exists.")).DefinitionId;
+                ??throw CadMessage.Failure("Commands.InstanceLongerExists","Instance no longer exists.")).DefinitionId;
         }
         return id;
     }

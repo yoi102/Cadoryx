@@ -23,7 +23,7 @@ internal sealed partial class SketchExpressionDifferentials
         var before=loop.Outputs[previous];var after=loop.Outputs[next];
         if(before.Role!=SketchRegionAuthorRole.Parallel||after.Role!=SketchRegionAuthorRole.Parallel||
             !output.SourceSlots.SequenceEqual(new[]{before.SourceSlots[0],after.SourceSlots[0]}))
-            throw new CadValidationException("Region bridge lost its two declared adjacent parallel authors.");
+            throw CadMessage.Failure("Commands.RegionBridgeLostTwo","Region bridge lost its two declared adjacent parallel authors.");
         var a=Jet(Parallel(before),Bound(previous,false),0,false)[0];
         var b=Jet(Parallel(after),Bound(next,true),0,false)[0];
         if(output.Role==SketchRegionAuthorRole.BevelBridge)
@@ -34,17 +34,17 @@ internal sealed partial class SketchExpressionDifferentials
         var source=Author(group.Sources[loopIndex][before.SourceSlots[0]].Entity);
         var sourceEnd=before.Geometry.Reversed?source.First:source.Last;
         var center=Jet(source,sourceEnd,0,sourceEnd.Value==source.Last.Value)[0];
-        var ellipse=geometry.Primitive?.Ellipse??throw new CadValidationException("Round region bridge lost its exact circular author.");
+        var ellipse=geometry.Primitive?.Ellipse??throw CadMessage.Failure("Commands.RoundRegionBridgeLost","Round region bridge lost its exact circular author.");
         RequirePoint(center,ellipse.Center);double r2=group.Distance*group.Distance;
         var cosine=new Vector(C(ellipse.Cosine.X),C(ellipse.Cosine.Y));var sine=new Vector(C(ellipse.Sine.X),C(ellipse.Sine.Y));
         if(Math.Abs(ellipse.Cosine.X*ellipse.Cosine.X+ellipse.Cosine.Y*ellipse.Cosine.Y-r2)>1e-9||
             Math.Abs(ellipse.Sine.X*ellipse.Sine.X+ellipse.Sine.Y*ellipse.Sine.Y-r2)>1e-9)
-            throw new CadValidationException("Round bridge radius differs from the whole-region distance.");
+            throw CadMessage.Failure("Commands.RoundBridgeRadiusDiffers","Round bridge radius differs from the whole-region distance.");
         Scalar Angle(Vector point,double target)
         {
             var v=point-center;var x=(v.X*cosine.X+v.Y*cosine.Y)/r2;var y=(v.X*sine.X+v.Y*sine.Y)/r2;
             var angle=Scalar.Atan2(y,x);double branch=Math.Round((target-angle.Value)/Math.Tau);
-            if(Math.Abs(angle.Value+branch*Math.Tau-target)>1e-8)throw new CadValidationException("Round bridge angle has no proven current native branch.");
+            if(Math.Abs(angle.Value+branch*Math.Tau-target)>1e-8)throw CadMessage.Failure("Commands.RoundBridgeAngleProven","Round bridge angle has no proven current native branch.");
             return WithValue(angle,target);
         }
         var from=Angle(a,geometry.Reversed?geometry.LastParameter:geometry.FirstParameter);
@@ -54,7 +54,7 @@ internal sealed partial class SketchExpressionDifferentials
 
         Node Parallel(SketchRegionOutputAuthor o)
         {
-            if(o.Role!=SketchRegionAuthorRole.Parallel||o.SourceSlots.Length!=1)throw new CadValidationException("Expected an explicit parallel source.");
+            if(o.Role!=SketchRegionAuthorRole.Parallel||o.SourceSlots.Length!=1)throw CadMessage.Failure("Commands.ExpectedExplicitParallelSource","Expected an explicit parallel source.");
             var basis=Author(group.Sources[loopIndex][o.SourceSlots[0]].Entity);
             var operation=o.BasisDepth==2?o.Geometry.Basis!:o.Geometry;
             var result=new Node(SketchCurveExpressionKind.Offset,basis.First,basis.Last,o.Geometry.Reversed,operation.SignedOffset,basis,null);
@@ -83,7 +83,7 @@ internal sealed partial class SketchExpressionDifferentials
                 var sourceNode=Author(group.Sources[loopIndex][current.SourceSlots[0]].Entity);
                 var natural=start?(g.Reversed?sourceNode.Last:sourceNode.First):(g.Reversed?sourceNode.First:sourceNode.Last);
                 if(Math.Abs(u-natural.Value)>1e-8*Math.Max(1,Math.Abs(u)))
-                    throw new CadValidationException("A bridge endpoint must retain the current source endpoint parameter.");
+                    throw CadMessage.Failure("Commands.BridgeEndpointRetainCurrent","A bridge endpoint must retain the current source endpoint parameter.");
                 return WithValue(natural,u);
             }
             var h=other.Geometry;double v=start?(h.Reversed?h.FirstParameter:h.LastParameter):(h.Reversed?h.LastParameter:h.FirstParameter);
@@ -99,6 +99,6 @@ internal sealed partial class SketchExpressionDifferentials
     private void RequirePoint(Vector actual,Point2d expected)
     {
         if(double.Hypot(actual.X.Value-(expected.X-origin.X),actual.Y.Value-(expected.Y-origin.Y))>1e-7)
-            throw new CadValidationException("Region differential differs from the current complete native output.");
+            throw CadMessage.Failure("Commands.RegionDifferentialDiffersCurrent","Region differential differs from the current complete native output.");
     }
 }

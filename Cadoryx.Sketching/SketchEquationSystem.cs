@@ -83,7 +83,7 @@ internal sealed partial class SketchEquationSystem
                 Math.Abs(e.Geometry.Center.Y-origin.Y)+Math.Abs(e.Geometry.Cosine.Y)+Math.Abs(e.Geometry.Sine.Y))))
             .Concat(sketch.Freeforms.SelectMany(e=>e.Geometry.Poles).Select(p=>Math.Max(Math.Abs(p.X-origin.X),Math.Abs(p.Y-origin.Y))))
             .Concat(sketch.Constraints.Select(Size)).DefaultIfEmpty(1).Max());
-        if(!double.IsFinite(scale)||scale/options.LinearToleranceMm>1e12)throw new NotSupportedException("Sketch scale exceeds supported numerical precision.");
+        if(!double.IsFinite(scale)||scale/options.LinearToleranceMm>1e12)throw new CadMessage("Commands.SketchScaleExceedsPrecision","Sketch scale exceeds supported numerical precision.").On(new NotSupportedException("Sketch scale exceeds supported numerical precision."));
         var initial=new List<double>();
         foreach(var p in sketch.Points.OrderBy(p=>p.Id.Value))
         {pointIndices.Add(p.Id,initial.Count);initial.Add((p.Position.X-origin.X)/scale);initial.Add((p.Position.Y-origin.Y)/scale);}

@@ -12,7 +12,7 @@ internal static class FaceFeatureCommandGuard
     internal static async Task ConfirmAsync(DocumentCommandContext context,GeometryRecipe recipe,CancellationToken token)
     {
         recipe.Validate();
-        if(!FaceFeatureRecipes.HasCurrentSource(context.Snapshot,recipe))throw new CadValidationException("Face feature source changed. Reselect its faces explicitly.");
+        if(!FaceFeatureRecipes.HasCurrentSource(context.Snapshot,recipe))throw CadMessage.Failure("Commands.FaceFeatureSourceChanged","Face feature source changed. Reselect its faces explicitly.");
         if(context.Kernel is not IExactTopologyResolver resolver)throw new NotSupportedException("Kernel has no exact topology resolver.");
         foreach(var face in FaceFeatureRecipes.Faces(recipe))await resolver.ConfirmAsync(context.Snapshot,face,context.Assets,token).ConfigureAwait(false);
         if(recipe is PlanarPushPullRecipe or DefeatureRecipe)
@@ -31,8 +31,8 @@ public sealed class AddFaceFeatureCommand(BodyId bodyId,GeometryRecipe recipe,st
         recipe.Validate();
         var doc=context.Snapshot;CadGuard.Name(name);
         if(!doc.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} sourceId||FaceFeatureRecipes.Faces(recipe).First().FeatureId!=sourceId)
-            throw new CadValidationException("Select the current displayed output of the face feature source.");
-        if(doc.Layers[body.LayerId].IsLocked||doc.ExternalParts.ContainsKey(body.PartId))throw new CadValidationException("The source layer is locked or its external part must be detached.");
+            throw CadMessage.Failure("Commands.SelectCurrentDisplayedOutputFace","Select the current displayed output of the face feature source.");
+        if(doc.Layers[body.LayerId].IsLocked||doc.ExternalParts.ContainsKey(body.PartId))throw CadMessage.Failure("Commands.SourceLayerLockedExternal","The source layer is locked or its external part must be detached.");
         var current=recipe is DraftRecipe draft?draft.Refresh(doc,body.PartId):recipe;await FaceFeatureCommandGuard.ConfirmAsync(context,current,token);
         var source=doc.Features[sourceId];var id=FeatureId.New();var output=BodyId.New();var part=(PartDefinition)doc.Definitions[body.PartId];
         var staged=new FeatureDefinition(id,body.PartId,name,current,[sourceId],output,source.Result);DatumPlanes.Order(doc with{Features=doc.Features.Add(id,staged)});
@@ -57,7 +57,7 @@ public sealed class ReselectFaceFeatureCommand(FeatureId id,GeometryRecipe recip
         var old=context.Snapshot.Features[id];
         recipe.Validate();
         if(old.Recipe is not (ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe)||old.Recipe.GetType()!=recipe.GetType()||old.Inputs.Length!=1||
-            FaceFeatureRecipes.Faces(recipe).First().FeatureId!=old.Inputs[0])throw new CadValidationException("Reselection must retain face feature kind and source identity.");
+            FaceFeatureRecipes.Faces(recipe).First().FeatureId!=old.Inputs[0])throw CadMessage.Failure("Commands.ReselectionRetainFaceFeature","Reselection must retain face feature kind and source identity.");
         await FaceFeatureCommandGuard.ConfirmAsync(context,recipe,token);
         return await new RecomputeCommand(id,recipe).PrepareAsync(context,token).ConfigureAwait(false);
     }

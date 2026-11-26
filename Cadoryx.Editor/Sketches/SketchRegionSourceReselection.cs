@@ -21,19 +21,19 @@ public static class SketchRegionSourceReselection
     {
         token.ThrowIfCancellationRequested();
         sketch.Validate();var original=sketch.RegionOffsets.SingleOrDefault(g=>g.Id==id)??
-            throw new CadValidationException("Select a complete region author group.");
+            throw CadMessage.Failure("Commands.SelectCompleteRegionAuthor","Select a complete region author group.");
         if(slots.IsDefault||slots.Length!=original.Sources.Length||slots.Where((l,i)=>l.IsDefault||l.Length!=original.Sources[i].Length).Any())
-            throw new CadValidationException("Explicitly identify every old source loop and slot; do not infer a partial correspondence.");
+            throw CadMessage.Failure("Commands.ExplicitlyIdentifyEveryOld","Explicitly identify every old source loop and slot; do not infer a partial correspondence.");
         var ids=slots.SelectMany(l=>l).ToArray();
         if(ids.Length>4096||ids.Any(v=>v.Value==Guid.Empty)||ids.Distinct().Count()!=ids.Length)
-            throw new CadValidationException("Replacement source identities must be complete, unique and within the original source budget.");
+            throw CadMessage.Failure("Commands.ReplacementSourceIdentitiesComplete","Replacement source identities must be complete, unique and within the original source budget.");
         var owned=original.Loops.SelectMany(l=>l.Outputs).Select(o=>o.Curve).ToHashSet();
-        if(ids.Any(owned.Contains))throw new CadValidationException("A region cannot use its own result as replacement source.");
+        if(ids.Any(owned.Contains))throw CadMessage.Failure("Commands.RegionUseResultReplacement","A region cannot use its own result as replacement source.");
         // One declared seed per loop must reconstruct exactly the complete ordered
         // slot map. Endpoint branches and undeclared additional authors are refused.
         var inputs=SketchExpressionRegionSelection.Select(sketch,slots.Select(l=>l[0]));
         if(inputs.Length!=slots.Length||inputs.Where((l,i)=>!l.Select(v=>v.Id).SequenceEqual(slots[i])).Any())
-            throw new CadValidationException("Replacement authors do not prove the declared complete directed loops.");
+            throw CadMessage.Failure("Commands.ReplacementAuthorsProveDeclared","Replacement authors do not prove the declared complete directed loops.");
         var sources=inputs.Select((l,i)=>l.Select((v,j)=>
         {
             var author=SketchExpressionEntities.Author(sketch,v.Id);
@@ -48,14 +48,14 @@ public static class SketchRegionSourceReselection
         // Retain output IDs only after every loop, role, slot and containment
         // is proved against the explicitly supplied new authors.
         if(computed.Loops.IsDefault||computed.Loops.Length!=intent.Loops.Length)
-            throw new CadValidationException("Explicit source mapping changed the complete output loop count.");
+            throw CadMessage.Failure("Commands.ExplicitSourceMappingChanged","Explicit source mapping changed the complete output loop count.");
         // Direction changes are explicit source edits. Retain IDs only at the
         // same declared role/slot, never by coordinates or native topology.
         var loops=intent.Loops.Select((loop,i)=>
         {
             var actual=computed.Loops[i];
             if(actual.Segments.IsDefault||actual.Segments.Length!=loop.Outputs.Length)
-                throw new CadValidationException("Source mapping changed output roles or count; create a new complete correspondence.");
+                throw CadMessage.Failure("Commands.SourceMappingChangedOutput","Source mapping changed output roles or count; create a new complete correspondence.");
             return loop with{InputTraversalReversed=actual.InputTraversalReversed,
                 Joints=SketchRegionJointCorrespondence.Copy(actual.Joints),
                 Outputs=loop.Outputs.Select((output,j)=>output with{SourceTraversalReversed=actual.Segments[j].SourceTraversalReversed}).ToImmutableArray()};
@@ -79,8 +79,8 @@ public static class SketchRegionSourceReselection
         }
         void Visit((bool Group,Guid Id) node,int depth)
         {
-            if(depth>64)throw new CadValidationException("Replacement sources exceed the existing author depth budget.");
-            if(!active.Add(node))throw new CadValidationException("Replacement sources introduce an author cycle.");
+            if(depth>64)throw CadMessage.Failure("Commands.ReplacementSourcesExceedExisting","Replacement sources exceed the existing author depth budget.");
+            if(!active.Add(node))throw CadMessage.Failure("Commands.ReplacementSourcesIntroduceAuthor","Replacement sources introduce an author cycle.");
             try
             {
                 if(visited.Contains(node))return;

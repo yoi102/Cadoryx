@@ -27,13 +27,13 @@ internal static class DrawingAttachmentContinuation
                 var plan=TopologyHistoryPaths.Plan(context.Snapshot,source,target.Feature!.Value,token);
                 if(plan.Failure is null)candidates.Add(target);
                 else if(plan.Failure.Status is HistoryResolutionStatus.Ambiguous or HistoryResolutionStatus.LimitExceeded or HistoryResolutionStatus.WrongContext)
-                    throw new CadValidationException("Manufacturing attachment history cannot select a target: "+plan.Failure.Diagnostic);
+                    throw CadMessage.Failure("Commands.AttachmentHistoryCannotSelectTarget","Manufacturing attachment history cannot select a target: "+plan.Failure.Diagnostic,plan.Failure.Diagnostic);
             }
-            if(candidates.Count!=1)throw new CadValidationException("Manufacturing attachment requires one explicit reachable drawing source; no target was substituted.");
+            if(candidates.Count!=1)throw CadMessage.Failure("Commands.ManufacturingAttachmentRequiresExplicit","Manufacturing attachment requires one explicit reachable drawing source; no target was substituted.");
             var resolver=context.Kernel as IDrawingTopologyHistoryResolver??throw new NotSupportedException("Manufacturing attachment history resolver unavailable.");
             var result=await resolver.ResolveDrawingHistoryAsync(context.Snapshot,author,candidates[0],context.Assets,token).ConfigureAwait(false);
             if(result.History.Status!=HistoryResolutionStatus.Resolved||result.Current is not {} current)
-                throw new CadValidationException("Manufacturing attachment history stopped: "+result.History.Diagnostic);
+                throw CadMessage.Failure("Commands.AttachmentHistoryStopped","Manufacturing attachment history stopped: "+result.History.Diagnostic,result.History.Diagnostic);
             return current with{HistoryOrigin=author};
         }
     }
