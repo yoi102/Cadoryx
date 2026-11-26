@@ -211,7 +211,7 @@ internal static class LocalFeatureSmokeRunner
         },DispatcherPriority.ApplicationIdle);
         await open();await completion.Task;
     }
-    private static async Task Idle(){await System.Windows.Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(130);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(130);}
     private static void Check(bool value,string message){if(!value)throw new InvalidOperationException("Local feature: "+message);}
     private static void Save(FrameworkElement element,string path)
     {element.UpdateLayout();var bitmap=new RenderTargetBitmap((int)element.ActualWidth,(int)element.ActualHeight,96,96,PixelFormats.Pbgra32);bitmap.Render(element);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bitmap));using var file=File.Create(path);png.Save(file);}

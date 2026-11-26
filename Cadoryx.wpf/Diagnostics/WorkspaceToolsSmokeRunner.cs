@@ -78,7 +78,7 @@ internal static class WorkspaceToolsSmokeRunner
         await File.WriteAllTextAsync(Path.Combine(output,"workspace-tools-result.txt"),
             "PASS: model search input/results/locate bindings, preserving multi-selection while revealing, measurement rows, session history budget controls.");
     }
-    private static async Task Idle(){await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(100);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(100);}
     private static T? Find<T>(DependencyObject root) where T:DependencyObject
     {
         if(root is T match)return match;

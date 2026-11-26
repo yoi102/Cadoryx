@@ -177,7 +177,7 @@ internal static class NotificationSmokeRunner
         int settled=0;
         for(int i=0;i<40;i++)
         {
-            await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+            await SmokeIdle.Wait();
             try{CheckApplicationPosition(host,main);if(++settled==3)return;}
             catch(InvalidOperationException){settled=0;}
             await Task.Delay(50);
@@ -191,6 +191,6 @@ internal static class NotificationSmokeRunner
         var bitmap=new RenderTargetBitmap((int)Math.Ceiling(view.ActualWidth),(int)Math.Ceiling(view.ActualHeight),96,96,PixelFormats.Pbgra32);bitmap.Render(view);
         var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));using var file=File.Create(path);encoder.Save(file);
     }
-    private static async Task Idle(){await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(100);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(100);}
     private static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 }

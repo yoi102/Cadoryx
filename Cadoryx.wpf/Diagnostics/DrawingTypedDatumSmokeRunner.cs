@@ -213,7 +213,7 @@ internal static class DrawingTypedDatumSmokeRunner
             bitmap.Render(drawing);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));using var file=File.Create(Path.Combine(output,name+".png"));encoder.Save(file);
         }
     }
-    private static async Task Idle()=>await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0)=>await SmokeIdle.WaitAt(file,line);
     private static async Task Wait(Func<bool> predicate,int seconds=60,Func<string>? details=null)
     {
         var clock=Stopwatch.StartNew();

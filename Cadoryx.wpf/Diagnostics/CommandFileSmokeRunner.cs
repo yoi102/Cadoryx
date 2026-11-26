@@ -73,7 +73,7 @@ internal static partial class CommandAndAgentSmokeRunner
             var button=Find<Button>(view,b=>ReferenceEquals(b.Command,model.ExecuteCommand))??throw new InvalidOperationException("Actual terminal Execute button is missing.");
             if(!button.IsEnabled)throw new InvalidOperationException("Actual terminal Execute button is disabled.");var peer=UIElementAutomationPeer.CreatePeerForElement(button)??new ButtonAutomationPeer(button);
             var invoke=peer.GetPattern(PatternInterface.Invoke) as IInvokeProvider??throw new InvalidOperationException("Execute has no Invoke provider.");var count=model.Entries.Count;
-            invoke.Invoke();await Idle();await (model.ExecuteCommand.ExecutionTask??throw new InvalidOperationException("Terminal execution did not start.")).WaitAsync(TimeSpan.FromSeconds(60));await Idle();
+            invoke.Invoke();await SmokeIdle.Wait("terminal command "+command);await (model.ExecuteCommand.ExecutionTask??throw new InvalidOperationException("Terminal execution did not start.")).WaitAsync(TimeSpan.FromSeconds(60));await Idle();
             var added=model.Entries.Skip(count).ToArray();if(added.Any(e=>e.Kind=="Error"))throw new InvalidOperationException("Terminal file command failed: "+string.Join("; ",added.Select(e=>e.Text)));
             if(!json)return default;using var parsed=JsonDocument.Parse(added.LastOrDefault(e=>e.Kind=="Output")?.Text??throw new InvalidOperationException("Terminal file command has no output."));return parsed.RootElement.Clone();
         }

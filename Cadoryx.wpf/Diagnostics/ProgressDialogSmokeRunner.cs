@@ -100,7 +100,7 @@ internal static class ProgressDialogSmokeRunner
         while(!done()){if(timer.Elapsed.TotalSeconds>5)throw new TimeoutException("Progress UI did not settle.");await Idle();}
         await Idle();
     }
-    private static async Task Idle(){await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(60);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(60);}
     private static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
     private static T? Find<T>(DependencyObject root) where T:DependencyObject
     {

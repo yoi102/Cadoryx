@@ -1220,7 +1220,7 @@ internal static class WindowSmokeRunner
             if(FindStatusBar(VisualTreeHelper.GetChild(root,i)) is {} found)return found;
         return null;
     }
-    private static async Task Idle(){await System.Windows.Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(150);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(150);}
     private static void Check(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
     [DllImport("user32.dll")]private static extern nint SendMessage(nint window,uint message,nuint w,nint l);
     [DllImport("user32.dll")][return:MarshalAs(UnmanagedType.Bool)]private static extern bool PostMessage(nint window,uint message,nuint w,nint l);

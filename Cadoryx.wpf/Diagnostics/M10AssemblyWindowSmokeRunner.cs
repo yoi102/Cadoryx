@@ -111,5 +111,5 @@ internal static class M10AssemblyWindowSmokeRunner
             if(Find<T>(VisualTreeHelper.GetChild(parent,i)) is {} match)return match;
         return null;
     }
-    private static async Task Idle()=>await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0)=>await SmokeIdle.WaitAt(file,line);
 }

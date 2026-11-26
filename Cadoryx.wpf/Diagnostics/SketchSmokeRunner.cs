@@ -39,7 +39,7 @@ internal static class SketchSmokeRunner
         var profile=SketchProfileBuilder.Polygon(solved,solved.Lines.Select(l=>l.Id));
         await session.ExecuteAsync(new AddBodyCommand(new ExtrudeRecipe(profile,10,solved.Plane),"Solved sketch extrusion",part));
         var body=session.Snapshot.Bodies.Values.Single(b=>b.PartId==part);Check(Math.Abs(body.Geometry.VolumeMm3-18000)<1e-4,"Native extrusion volume");
-        await System.Windows.Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(150);
+        await SmokeIdle.Wait();await Task.Delay(150);
         var host=Find<OcctViewportHost>(window)??throw new InvalidOperationException("Sketch result viewport missing");
         host.Viewport!.FitAll();host.Viewport.SaveScreenshot(Path.Combine(output,"sketch-extrusion.png"));
         string path=Path.Combine(output,"sketches.cadoryx");await session.SaveAsync(storage,path);

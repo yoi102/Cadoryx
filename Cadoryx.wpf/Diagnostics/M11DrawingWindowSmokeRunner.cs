@@ -332,7 +332,7 @@ internal static class M11DrawingWindowSmokeRunner
         var drawing=Application.Current.Windows.OfType<TechnicalDrawingWindow>().FirstOrDefault();
         throw new TimeoutException($"Drawing command did not commit within 30 seconds; calculating={drawing?.IsCalculating}, status={drawing?.Status.Text}.");
     }
-    private static async Task Idle()=>await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0)=>await SmokeIdle.WaitAt(file,line);
     private static T? Find<T>(DependencyObject parent) where T:DependencyObject
     {
         if(parent is T found)return found;

@@ -113,9 +113,9 @@ internal static partial class CommandAndAgentSmokeRunner
         await File.WriteAllTextAsync(Path.Combine(output, "command-agent-result.txt"),
             "PASS: command toolbox dispatch, AI toolbox docking, active-document context, no provider request.");
     }
-    private static async Task Idle()
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0)
     {
-        await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        await SmokeIdle.WaitAt(file,line);
         await Task.Delay(100);
     }
     private static async Task CheckExecutionCancel(MainWindow window,CadDocumentViewModel document,IServiceProvider services,string output,int cultureLcid)

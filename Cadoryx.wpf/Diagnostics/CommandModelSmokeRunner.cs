@@ -71,7 +71,7 @@ internal static partial class CommandAndAgentSmokeRunner
             var input=Find<TextBox>(view)??throw new InvalidOperationException("Actual terminal TextBox missing.");input.SetCurrentValue(TextBox.TextProperty,command);input.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
             var button=Find<Button>(view,b=>ReferenceEquals(b.Command,model.ExecuteCommand))??throw new InvalidOperationException("Actual terminal Execute button missing.");
             if(!button.IsEnabled)throw new InvalidOperationException("Actual terminal Execute button disabled.");var peer=UIElementAutomationPeer.CreatePeerForElement(button)??new ButtonAutomationPeer(button);
-            if(peer.GetPattern(PatternInterface.Invoke) is not IInvokeProvider invoke)throw new InvalidOperationException("Execute has no Invoke provider.");var count=model.Entries.Count;invoke.Invoke();await Idle();
+            if(peer.GetPattern(PatternInterface.Invoke) is not IInvokeProvider invoke)throw new InvalidOperationException("Execute has no Invoke provider.");var count=model.Entries.Count;invoke.Invoke();await SmokeIdle.Wait("terminal command "+command);
             await (model.ExecuteCommand.ExecutionTask??throw new InvalidOperationException("Terminal execution did not start.")).WaitAsync(TimeSpan.FromSeconds(30));await Idle();var added=model.Entries.Skip(count).ToArray();
             if(added.Any(e=>e.Kind=="Error"))throw new InvalidOperationException("Terminal model command failed: "+string.Join("; ",added.Select(e=>e.Text)));
             return added.LastOrDefault(e=>e.Kind=="Output")?.Text??throw new InvalidOperationException("Terminal model command had no output.");

@@ -137,6 +137,6 @@ internal static class DrawingCancellationSmokeRunner
     }
     private static async Task Wait(Func<bool> ready,TimeSpan budget)
     {var watch=Stopwatch.StartNew();while(!ready()){Check(watch.Elapsed<budget,"Drawing cancellation deadline exceeded");await Task.Delay(25);}await Idle();}
-    private static Task Idle()=>Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle).Task;
+    private static Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0)=>SmokeIdle.WaitAt(file,line);
     private static void Check(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 }

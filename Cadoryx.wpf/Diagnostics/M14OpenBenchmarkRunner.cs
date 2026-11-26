@@ -36,7 +36,7 @@ internal static class M14OpenBenchmarkRunner
             void Stage(string value)=>File.WriteAllText(Path.Combine(output,"progress.txt"),value);
             var vm=(MainWindowViewModel)window.DataContext;
             Stage("waiting for workspace");
-            await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+            await SmokeIdle.Wait();
             Stage("closing initial document");
             foreach(var initial in vm.Documents)
                 await initial.Session.SaveAsync(services.GetRequiredService<IDocumentStorage>(),Path.Combine(output,"initial.cadoryx"));
@@ -74,7 +74,7 @@ internal static class M14OpenBenchmarkRunner
             await File.WriteAllTextAsync(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
             await doc.Session.SaveAsync(services.GetRequiredService<IDocumentStorage>(),Path.Combine(output,"opened.cadoryx"));
             if(!await vm.CloseAllAsync())throw new InvalidOperationException("Could not close imported document.");
-            await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+            await SmokeIdle.Wait();
             if(stats.Count!=0||OcctViewportHost.LiveCount!=0)
                 throw new InvalidOperationException($"Import leaked {stats.Count} assets or {OcctViewportHost.LiveCount} viewports.");
             await File.WriteAllTextAsync(Path.Combine(output,"result.txt"),"PASS: production OpenPathAsync, isolated worker, full native scene, screenshot and resource release.");

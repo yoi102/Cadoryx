@@ -596,7 +596,7 @@ internal static class SketchEditorSmokeRunner
         if(SendInput((uint)inputs.Length,inputs,Marshal.SizeOf<NativeInput>())!=(uint)inputs.Length)
             throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"Cannot send desktop mouse input for sketch validation.");
     }
-    internal static async Task Idle(){await System.Windows.Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(70);}
+    internal static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(70);}
     internal static void Save(FrameworkElement element,string path)
     {element.UpdateLayout();var image=new RenderTargetBitmap((int)element.ActualWidth,(int)element.ActualHeight,96,96,PixelFormats.Pbgra32);image.Render(element);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(image));using var file=File.Create(path);png.Save(file);}
     private static void Check(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}

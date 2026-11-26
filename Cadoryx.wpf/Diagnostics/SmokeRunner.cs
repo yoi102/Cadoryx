@@ -104,7 +104,7 @@ internal static class SmokeRunner
         }
         finally{PresentationTraceSources.DataBindingSource.Listeners.Remove(listener);}
     }
-    private static async Task Idle(){await System.Windows.Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(150);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(150);}
     private static T? Find<T>(DependencyObject root) where T:DependencyObject
     {
         if(root is T found)return found;

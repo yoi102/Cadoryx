@@ -275,7 +275,7 @@ internal static class ResourceSmokeRunner
     }
     private static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
     private static AssemblyConstraint AssertSingleRelation(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Single();
-    private static async Task Idle(){await System.Windows.Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(100);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(100);}
     private static void Capture(FrameworkElement window,string path)
     {
         var bitmap=new RenderTargetBitmap((int)window.ActualWidth,(int)window.ActualHeight,96,96,PixelFormats.Pbgra32);bitmap.Render(window);

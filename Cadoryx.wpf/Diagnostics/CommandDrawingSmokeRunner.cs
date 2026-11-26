@@ -89,7 +89,7 @@ internal static partial class CommandAndAgentSmokeRunner
             var input=Find<TextBox>(view)??throw new InvalidOperationException("Terminal input missing.");input.SetCurrentValue(TextBox.TextProperty,command);input.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
             var button=Find<Button>(view,b=>ReferenceEquals(b.Command,model.ExecuteCommand))??throw new InvalidOperationException("Terminal Execute missing.");
             var peer=UIElementAutomationPeer.CreatePeerForElement(button)??new ButtonAutomationPeer(button);var invoke=peer.GetPattern(PatternInterface.Invoke) as IInvokeProvider??throw new InvalidOperationException("Terminal Invoke unavailable.");
-            var count=model.Entries.Count;invoke.Invoke();await Idle();await (model.ExecuteCommand.ExecutionTask??throw new InvalidOperationException("Terminal command did not start.")).WaitAsync(TimeSpan.FromSeconds(60));await Idle();
+            var count=model.Entries.Count;invoke.Invoke();await SmokeIdle.Wait("terminal command "+command);await (model.ExecuteCommand.ExecutionTask??throw new InvalidOperationException("Terminal command did not start.")).WaitAsync(TimeSpan.FromSeconds(60));await Idle();
             var added=model.Entries.Skip(count).ToArray();if(added.Any(e=>e.Kind=="Error"))throw new InvalidOperationException("Drawing terminal failed: "+string.Join("; ",added.Select(e=>e.Text)));
             if(!json)return default;using var parsed=JsonDocument.Parse(added.LastOrDefault(e=>e.Kind=="Output")?.Text??throw new InvalidOperationException("Drawing receipt missing."));
             if(!parsed.RootElement.GetProperty("success").GetBoolean())throw new InvalidOperationException("Drawing receipt failed.");return parsed.RootElement.Clone();

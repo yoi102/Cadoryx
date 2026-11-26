@@ -44,7 +44,7 @@ internal static class EngineeringReviewSmokeRunner
         await File.WriteAllTextAsync(Path.Combine(output,"engineering-review-result.txt"),"PASS: solid/plane filled section, persistent source association, native length/angle in both viewports, edit/hide/undo/disposal, independent-camera bookmark capture/restore, MessagePack roundtrip.");
     }
     private static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
-    private static async Task Idle(){await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(140);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(140);}
     internal static IEnumerable<T> Find<T>(DependencyObject root) where T:DependencyObject
     {
         if(root is T item)yield return item;

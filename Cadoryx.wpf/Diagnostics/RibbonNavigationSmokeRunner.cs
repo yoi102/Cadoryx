@@ -102,7 +102,7 @@ internal static class RibbonNavigationSmokeRunner
         while(panes.Any(p=>p.IsCameraAnimationActive)&&clock.ElapsedMilliseconds<3000)await Task.Delay(16);
         Require(!panes.Any(p=>p.IsCameraAnimationActive),"Camera animation did not finish within 3 s");
     }
-    private static async Task Idle(){await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(100);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(100);}
     private static void Capture(FrameworkElement element,string path)
     {
         var bitmap=new RenderTargetBitmap((int)element.ActualWidth,(int)element.ActualHeight,96,96,PixelFormats.Pbgra32);bitmap.Render(element);

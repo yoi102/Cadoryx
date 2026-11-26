@@ -67,7 +67,7 @@ internal static class ReviewToolsSmokeRunner
             "PASS: exact distance/property command binding; two independent native cameras; shared exact-instance isolation/focus; half-space and slab rendering; clip reset; dual-view disable/reopen camera continuity; no document mutation.");
     }
     private static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
-    private static async Task Idle(){await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(140);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(140);}
     private static IEnumerable<T> Find<T>(DependencyObject root) where T:DependencyObject
     {
         if(root is T item)yield return item;

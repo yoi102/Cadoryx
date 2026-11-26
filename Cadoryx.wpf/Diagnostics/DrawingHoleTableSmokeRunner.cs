@@ -187,7 +187,7 @@ internal static class DrawingHoleTableSmokeRunner
             bitmap.Render(drawing);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));using var file=File.Create(Path.Combine(output,name+".png"));encoder.Save(file);
         }
     }
-    private static async Task Idle()=>await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0)=>await SmokeIdle.WaitAt(file,line);
     private static async Task Wait(Func<bool> predicate)
     {for(int i=0;i<200;i++){await Idle();if(predicate())return;await Task.Delay(25);}throw new TimeoutException("Hole table command did not commit.");}
 }

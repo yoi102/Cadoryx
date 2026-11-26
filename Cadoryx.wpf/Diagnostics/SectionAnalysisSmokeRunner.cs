@@ -55,7 +55,7 @@ internal static class SectionAnalysisSmokeRunner
         await File.WriteAllTextAsync(Path.Combine(output,"section-analysis-result.txt"),"PASS: native volume interference, UI command bindings and exact pair locate, section geometry creation in independent part, document reload, STEP/IGES curve export, wire viewport screenshot, atomic undo/redo, original state restored.");
     }
     private static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
-    private static async Task Idle(){await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(120);}
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0){await SmokeIdle.WaitAt(file,line);await Task.Delay(120);}
     private static T? Find<T>(DependencyObject root) where T:DependencyObject
     {
         if(root is T item)return item;

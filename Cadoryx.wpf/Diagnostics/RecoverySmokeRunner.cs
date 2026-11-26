@@ -357,8 +357,8 @@ internal static class RecoverySmokeRunner
     }
     private static async Task<string> HashFile(string path) => Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path)));
     private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
-    private static async Task Idle()
-    { await System.Windows.Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); await Task.Delay(200); }
+    private static async Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0)
+    { await SmokeIdle.WaitAt(file,line); await Task.Delay(200); }
     private static void SaveVisual(FrameworkElement window, string path)
     {
         var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32); bitmap.Render(window);
