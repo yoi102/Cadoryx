@@ -9,7 +9,7 @@ public sealed record DrawingHatchStyle(double AngleDegrees=45,double SpacingMm=2
     {
         if(!double.IsFinite(AngleDegrees)||AngleDegrees is <0 or >=180||
            !double.IsFinite(SpacingMm)||SpacingMm is <.1 or >100)
-            throw new CadValidationException("Hatch angle must be 0 to less than 180 degrees, and paper spacing 0.1 to 100 mm.");
+            throw CadMessage.Failure("Db.HatchAngle0Less180","Hatch angle must be 0 to less than 180 degrees, and paper spacing 0.1 to 100 mm.");
     }
 }
 
@@ -23,12 +23,12 @@ public sealed record DrawingSectionHatching(DrawingHatchStyle Default,bool Alter
     public void Validate()
     {
         if(Default is null||Materials.IsDefault||Materials.Length>256)
-            throw new CadValidationException("Invalid section hatch settings.");
+            throw CadMessage.Failure("Db.InvalidSectionHatchSettings","Invalid section hatch settings.");
         Default.Validate();var ids=new HashSet<MaterialId>();
         foreach(var rule in Materials)
         {
             if(rule is null||rule.Style is null||!ids.Add(rule.Material))
-                throw new CadValidationException("Duplicate or missing material hatch rule.");
+                throw CadMessage.Failure("Db.DuplicateMissingMaterialHatchRule","Duplicate or missing material hatch rule.");
             CadGuard.Id(rule.Material);rule.Style.Validate();
         }
     }

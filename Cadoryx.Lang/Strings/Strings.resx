@@ -5263,6 +5263,47 @@
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
     <value>The history is rolled back: set the sizes in the panel and use Calculate preview to insert here, or return to the end to draw in the viewport.</value>
   </data>
+  <!-- Ribbon regrouping 2026-11-27: tab, group and button labels. -->
+  <data name="RibbonAnalysisManufacturing" xml:space="preserve"><value>Analysis &amp; Manufacturing</value></data>
+  <data name="RibbonClipboard" xml:space="preserve"><value>Clipboard</value></data>
+  <data name="RibbonDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="RibbonHolesPatterns" xml:space="preserve"><value>Holes &amp; patterns</value></data>
+  <data name="RibbonDressUp" xml:space="preserve"><value>Dress-up features</value></data>
+  <data name="RibbonDirectEditing" xml:space="preserve"><value>Direct editing</value></data>
+  <data name="RibbonDatums" xml:space="preserve"><value>Datums</value></data>
+  <data name="RibbonAssembly" xml:space="preserve"><value>Assembly</value></data>
+  <data name="RibbonDraw" xml:space="preserve"><value>Draw</value></data>
+  <data name="RibbonSimulation" xml:space="preserve"><value>Simulation</value></data>
+  <data name="RibbonManufacturing" xml:space="preserve"><value>Manufacturing</value></data>
+  <data name="RibbonPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="RibbonPasteBodies" xml:space="preserve"><value>Paste copied bodies</value></data>
+  <data name="RibbonCopyBodies" xml:space="preserve"><value>Copy selected bodies</value></data>
+  <data name="RibbonSelectAll" xml:space="preserve"><value>Select all bodies</value></data>
+  <data name="RibbonParameters" xml:space="preserve"><value>Parameters</value></data>
+  <data name="RibbonConfigurations" xml:space="preserve"><value>Configurations</value></data>
+  <data name="RibbonHole" xml:space="preserve"><value>Hole</value></data>
+  <data name="RibbonPattern" xml:space="preserve"><value>Pattern</value></data>
+  <data name="RibbonFilletChamfer" xml:space="preserve"><value>Fillet / chamfer</value></data>
+  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>Fillet or chamfer edges</value></data>
+  <data name="RibbonCamLabel" xml:space="preserve"><value>2.5-axis CAM</value></data>
+  <data name="EditorUnsavedChangesFormat" xml:space="preserve">
+    <value>{0} has changes that are not saved. Save them before closing?</value>
+  </data>
+  <data name="VaultReleaseConfirmFormat" xml:space="preserve">
+    <value>Release version {0} of {1}? A released version cannot be put back in work; this cannot be undone.</value>
+  </data>
+  <data name="VaultObsoleteConfirmFormat" xml:space="preserve">
+    <value>Make version {0} of {1} obsolete? An obsolete version stays obsolete; this cannot be undone.</value>
+  </data>
+  <data name="StaticStudyBodyChangeConfirmFormat" xml:space="preserve">
+    <value>Another body removes the {0} fixtures and {1} loads of this study. Change the body?</value>
+  </data>
+  <data name="StaticStudyChangeBody" xml:space="preserve">
+    <value>Change body</value>
+  </data>
+  <data name="EditorOpenBlocked" xml:space="preserve">
+    <value>An editor window is open. Finish or close it before changing the document.</value>
+  </data>
   <data name="PickReplaceFaceHint" xml:space="preserve"><value>Click the face to replace in the view; click it again for −1 (the face nearest to the sheet).</value></data>
   <data name="PickFixedFaceHint" xml:space="preserve"><value>Click the planar face that stays in place in the view.</value></data>
   <data name="PickBoundaryHint" xml:space="preserve"><value>Click an edge of the free boundary to fill in the view.</value></data>

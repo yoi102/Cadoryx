@@ -31,7 +31,7 @@ public sealed record SketchCurveExpressionGeometry(SketchCurveExpressionKind Kin
     {
         Validate();
         if(!double.IsFinite(firstNormalized)||!double.IsFinite(lastNormalized)||firstNormalized<0||lastNormalized>1||firstNormalized>=lastNormalized)
-            throw new CadValidationException("An expression trim needs an increasing directed interval in [0,1].");
+            throw CadMessage.Failure("Db.ExpressionTrimNeedsIncreasingDirected","An expression trim needs an increasing directed interval in [0,1].");
         // Exact endpoint selections retain the authored finite bounds. Subtracting
         // the span from LastParameter can round below FirstParameter.
         double first=Reversed?(lastNormalized==1?FirstParameter:LastParameter-lastNormalized*ParameterSpan):
@@ -43,7 +43,7 @@ public sealed record SketchCurveExpressionGeometry(SketchCurveExpressionKind Kin
     public SketchCurveExpressionGeometry ContinueNativeRange(double first,double last)
     {
         Validate();
-        if(first>FirstParameter||last<LastParameter)throw new CadValidationException("Continuation must include the existing finite interval.");
+        if(first>FirstParameter||last<LastParameter)throw CadMessage.Failure("Db.ContinuationIncludeExistingFiniteInterval","Continuation must include the existing finite interval.");
         var value=new SketchCurveExpressionGeometry(SketchCurveExpressionKind.Continuation,null,this,0,first,last,Reversed);
         value.Validate();return value;
     }
@@ -52,27 +52,27 @@ public sealed record SketchCurveExpressionGeometry(SketchCurveExpressionKind Kin
         var seen=new HashSet<SketchCurveExpressionGeometry>(ReferenceEqualityComparer.Instance);
         for(var node=this;node is not null;node=node.Basis)
         {
-            if(!seen.Add(node)||seen.Count>MaximumDepth)throw new CadValidationException("Expression basis cycles or exceeds the 64-node bound.");
+            if(!seen.Add(node)||seen.Count>MaximumDepth)throw CadMessage.Failure("Db.ExpressionBasisCyclesExceeds64","Expression basis cycles or exceeds the 64-node bound.");
             CadGuard.Finite(node.FirstParameter,node.LastParameter,node.SignedOffset);
             if(node.FirstParameter>=node.LastParameter||!double.IsFinite(node.ParameterSpan))
-                throw new CadValidationException("An expression needs a finite increasing native interval.");
+                throw CadMessage.Failure("Db.ExpressionNeedsFiniteIncreasingNative","An expression needs a finite increasing native interval.");
             if(node.Kind==SketchCurveExpressionKind.Primitive)
             {
                 if(node.Primitive is null||node.Basis is not null||node.SignedOffset!=0)
-                    throw new CadValidationException("An expression primitive must contain one complete author definition.");
+                    throw CadMessage.Failure("Db.ExpressionPrimitiveContainCompleteAuthor","An expression primitive must contain one complete author definition.");
                 var(first,last,_)=SketchExpressionTaylor.PrimitiveDomain(node.Primitive);
                 if(node.FirstParameter<first||node.LastParameter>last)
-                    throw new CadValidationException("A primitive interval lies outside its copied finite definition.");
+                    throw CadMessage.Failure("Db.PrimitiveIntervalLiesOutsideCopied","A primitive interval lies outside its copied finite definition.");
             }
             else if(node.Kind is SketchCurveExpressionKind.Offset or SketchCurveExpressionKind.Continuation)
             {
                 if(node.Primitive is not null||node.Basis is null||node.Kind==SketchCurveExpressionKind.Continuation&&node.SignedOffset!=0)
-                    throw new CadValidationException("An expression operation needs exactly one complete basis.");
+                    throw CadMessage.Failure("Db.ExpressionOperationNeedsExactlyComplete","An expression operation needs exactly one complete basis.");
                 if(node.Kind==SketchCurveExpressionKind.Offset&&
                     (node.FirstParameter<node.Basis.FirstParameter||node.LastParameter>node.Basis.LastParameter))
-                    throw new CadValidationException("An offset cannot evaluate outside its finite basis; explicitly continue first.");
+                    throw CadMessage.Failure("Db.OffsetCannotEvaluateOutsideFinite","An offset cannot evaluate outside its finite basis; explicitly continue first.");
             }
-            else throw new CadValidationException("Unknown exact curve expression kind.");
+            else throw CadMessage.Failure("Db.UnknownExactCurveExpressionKind","Unknown exact curve expression kind.");
         }
     }
     public bool SameValues(SketchCurveExpressionGeometry other)
@@ -92,7 +92,7 @@ public sealed record SketchCurveExpressionGeometry(SketchCurveExpressionKind Kin
     {
         Validate();
         if(!double.IsFinite(normalizedParameter)||normalizedParameter<0||normalizedParameter>1)
-            throw new CadValidationException("Curve parameter must lie in [0,1].");
+            throw CadMessage.Failure("Db.CurveParameterLie01","Curve parameter must lie in [0,1].");
         double native=normalizedParameter==0?(Reversed?LastParameter:FirstParameter):
             normalizedParameter==1?(Reversed?FirstParameter:LastParameter):
             FirstParameter+ParameterSpan*(Reversed?1-normalizedParameter:normalizedParameter);
@@ -111,7 +111,7 @@ public sealed record SketchCurveExpressionGeometry(SketchCurveExpressionKind Kin
     {
         Validate();
         if(order is <1 or >3||!double.IsFinite(normalizedParameter)||normalizedParameter<=0||normalizedParameter>=1)
-            throw new CadValidationException("Continuity needs an interior directed parameter and derivative order from one to three.");
+            throw CadMessage.Failure("Db.ContinuityNeedsInteriorDirectedParameter","Continuity needs an interior directed parameter and derivative order from one to three.");
         double native=FirstParameter+ParameterSpan*(Reversed?1-normalizedParameter:normalizedParameter);
         int required=order;var node=this;
         while(node.Basis is {} basis){if(node.Kind==SketchCurveExpressionKind.Offset)required++;node=basis;}
@@ -131,7 +131,7 @@ public sealed record SketchCurveExpressionGeometry(SketchCurveExpressionKind Kin
             if(freeform.Periodic&&i==0)distance=Math.Min(distance,Math.Abs(u-freeform.Knots[^1]));
             if(distance/ParameterSpan<=1e-12&&freeform.Degree-freeform.Multiplicities[i]<required)
             {
-                var error=new CadValidationException("Expression derivative is ambiguous at the source knot or periodic seam.");
+                var error=CadMessage.Failure("Db.ExpressionDerivativeAmbiguousSourceKnot","Expression derivative is ambiguous at the source knot or periodic seam.");
                 error.Data["SketchContact.Message"]="SlidingContactDerivativeAmbiguous";throw error;
             }
         }

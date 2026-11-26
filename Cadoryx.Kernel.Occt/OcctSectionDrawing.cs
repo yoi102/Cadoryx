@@ -77,14 +77,14 @@ public sealed partial class OcctGeometryKernel
                     construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
                     using var region=material.Common(plane);
                     if(region.GetTopologySummary().UniqueCounts.FaceCount==0)continue;
-                    if(!NativeBrep.IsValid(region))throw new CadValidationException("Section material region has invalid topology.");
+                    if(!NativeBrep.IsValid(region))throw CadMessage.Failure("Kernel.SectionRegionInvalidTopology","Section material region has invalid topology.");
                     double angle=pattern.AngleDegrees*Math.PI/180;
                     double dx=Math.Cos(angle),dy=Math.Sin(angle),nx=-dy,ny=dx;
                     double minQ=points.Min(p=>p.X*nx+p.Y*ny),maxQ=points.Max(p=>p.X*nx+p.Y*ny);
                     double minT=points.Min(p=>p.X*dx+p.Y*dy)-margin,maxT=points.Max(p=>p.X*dx+p.Y*dy)+margin;
                     double first=Math.Ceiling(minQ/spacing),last=Math.Floor(maxQ/spacing);
                     if(!double.IsFinite(first)||!double.IsFinite(last)||last-first+1>4096)
-                        throw new CadValidationException("Section hatching exceeds 4096 lines per solid.");
+                        throw CadMessage.Failure("Kernel.SectionHatchingTooManyLines","Section hatching exceeds 4096 lines per solid.");
                     var hatchLines=new List<Shape>();
                     try
                     {
@@ -117,8 +117,8 @@ public sealed partial class OcctGeometryKernel
                         foreach(var line in TechnicalDrawing.CopyPolylines(clipped,2))
                         {
                             token.ThrowIfCancellationRequested();
-                            if(strokes.Count>=100000)throw new CadValidationException("Section hatching exceeds its stroke budget.");
-                            if(line.Points.Count!=2)throw new CadValidationException("Section hatch clipping did not return straight edges.");
+                            if(strokes.Count>=100000)throw CadMessage.Failure("Kernel.SectionHatchingStrokeBudget","Section hatching exceeds its stroke budget.");
+                            if(line.Points.Count!=2)throw CadMessage.Failure("Kernel.SectionHatchClippingNotStraight","Section hatch clipping did not return straight edges.");
                             strokes.Add(new(DrawingLineKind.SectionHatch,false,[..line.Points.Select(p=>
                                 new Point2d(new Vector3d(p.X,p.Y,p.Z).Dot(u),new Vector3d(p.X,p.Y,p.Z).Dot(v)))]));
                         }
@@ -129,7 +129,7 @@ public sealed partial class OcctGeometryKernel
             }
             var contour=Project(sections,projection,token);
             if(contour.Strokes.Length+strokes.Count>100000)
-                throw new CadValidationException("Section projection exceeds its combined stroke budget.");
+                throw CadMessage.Failure("Kernel.SectionProjectionStrokeBudget","Section projection exceeds its combined stroke budget.");
             return contour with{Strokes=contour.Strokes.AddRange(strokes)};
         }
         finally{foreach(var section in sections)section?.Dispose();}

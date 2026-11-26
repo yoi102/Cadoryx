@@ -13,21 +13,21 @@ public sealed partial class OcctGeometryKernel
     private static void RequireSupportedFiniteSurfaceAuthor(ExtrusionOptions options)
     {
         if(!SupportsFiniteSurfaceAuthor(options))
-            throw new CadValidationException("A finite FromUntil author requires an explicit branch on both limits.");
+            throw CadMessage.Failure("Kernel.FromUntilNeedsBothBranches","A finite FromUntil author requires an explicit branch on both limits.");
     }
     private static void ConfirmGeneralFiniteSurface(Shape stop, Vector3d direction, ExtrusionSurfaceBranch? branch)
     {
         if(branch!=ExtrusionSurfaceBranch.Near)
-            throw new CadValidationException("A certified single-valued general surface requires the Near branch.");
+            throw CadMessage.Failure("Kernel.SingleValuedSurfaceNeedsNear","A certified single-valued general surface requires the Near branch.");
         var data=SurfaceDataReader.ReadNative(stop,new(direction.X,direction.Y,direction.Z));
         var evaluator=NativeSurfaceEvaluatorProof91.Certify(stop,new(direction.X,direction.Y,direction.Z));
         if(!evaluator.Projection.IsProved)
-            throw new CadValidationException("General surface directional injectivity is unproved: "+evaluator.Projection.Basis.Reason+" "+
-                evaluator.Projection.Rational?.Reason+" "+evaluator.Projection.Polynomial?.Reason);
+            throw CadMessage.Failure("Kernel.GeneralSurfaceInjectivityUnproved","General surface directional injectivity is unproved: "+evaluator.Projection.Basis.Reason+" "+
+                evaluator.Projection.Rational?.Reason+" "+evaluator.Projection.Polynomial?.Reason,evaluator.Projection.Basis.Reason,evaluator.Projection.Rational?.Reason??"",evaluator.Projection.Polynomial?.Reason??"");
         if(!data.EveryBoundaryDefinitionExact||data.HasAmbiguousUvArea||
             data.Boundaries.Count(loop=>loop.IsOuter)!=1||
             data.Boundaries.Any(loop=>loop.Segments.Count==0||loop.Segments.Any(segment=>segment.IsSeam||segment.IsDegenerate)))
-            throw new CadValidationException("General surface needs every exact finite trim boundary without ambiguous area, seams or degeneracy.");
+            throw CadMessage.Failure("Kernel.GeneralSurfaceTrimBoundaries","General surface needs every exact finite trim boundary without ambiguous area, seams or degeneracy.");
         // This is only a precondition. The caller still checks complete starting
         // material, original finite cap coverage, every result boundary, source
         // fingerprints and native validity before any document commit.

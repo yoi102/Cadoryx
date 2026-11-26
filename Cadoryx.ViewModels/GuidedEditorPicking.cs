@@ -54,7 +54,7 @@ public partial class GuidedEditorViewModel
         catch(OperationCanceledException){return;}
         // Whatever stops the reading only stops picking; the numbers can still be typed.
         catch(Exception e)
-        {if(!cancel.IsCancellationRequested)supportProblem=e.Message;}
+        {if(!cancel.IsCancellationRequested)supportProblem=CadMessageText.Of(e);}
         finally{if(ReferenceEquals(supportLoad,cancel))supportLoad=null;cancel.Dispose();}
         if(!disposed&&!cancel.IsCancellationRequested)NotifyPicks();
     }

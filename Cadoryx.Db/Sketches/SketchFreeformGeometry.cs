@@ -17,42 +17,42 @@ public sealed record SketchFreeformGeometry(SketchFreeformKind Kind,ImmutableArr
         if(Kind is not (SketchFreeformKind.Bezier or SketchFreeformKind.BSpline)||Poles.IsDefault||
            Poles.Length is <2 or >MaximumPoles||Weights.IsDefault||Knots.IsDefault||Multiplicities.IsDefault||
            Degree is <1 or >25||Weights.Length!=0&&Weights.Length!=Poles.Length)
-            throw new CadValidationException("Invalid copied freeform curve tables.");
+            throw CadMessage.Failure("Db.InvalidCopiedFreeformCurveTables","Invalid copied freeform curve tables.");
         foreach(var pole in Poles)CadGuard.Finite(pole.X,pole.Y);
         foreach(double weight in Weights)CadGuard.Positive(weight);
         CadGuard.Finite(FirstParameter,LastParameter);
         if(FirstParameter>=LastParameter||!double.IsFinite(LastParameter-FirstParameter))
-            throw new CadValidationException("A freeform curve needs a finite increasing native interval.");
+            throw CadMessage.Failure("Db.FreeformCurveNeedsFiniteIncreasing","A freeform curve needs a finite increasing native interval.");
         if(Kind==SketchFreeformKind.Bezier)
         {
             if(Periodic||Poles.Length!=Degree+1||!Knots.IsEmpty||!Multiplicities.IsEmpty||FirstParameter<0||LastParameter>1)
-                throw new CadValidationException("Invalid Bezier degree or interval.");
+                throw CadMessage.Failure("Db.InvalidBezierDegreeInterval","Invalid Bezier degree or interval.");
         }
         else
         {
             if(Knots.Length<2||Knots.Length>MaximumPoles+26||Knots.Length!=Multiplicities.Length)
-                throw new CadValidationException("Invalid freeform knot tables.");
+                throw CadMessage.Failure("Db.InvalidFreeformKnotTables","Invalid freeform knot tables.");
             long total=0;
             for(int i=0;i<Knots.Length;i++)
             {
                 int maximum=!Periodic&&(i==0||i==Knots.Length-1)?Degree+1:Degree;
                 if(!double.IsFinite(Knots[i])||i>0&&Knots[i]<=Knots[i-1]||Multiplicities[i]<1||Multiplicities[i]>maximum)
-                    throw new CadValidationException("Freeform knots must increase with valid multiplicities.");
+                    throw CadMessage.Failure("Db.FreeformKnotsIncreaseValidMultiplicities","Freeform knots must increase with valid multiplicities.");
                 total+=Multiplicities[i];
             }
             if((Periodic?total-Multiplicities[0]:total-Degree-1)!=Poles.Length||
                Periodic&&Multiplicities[0]!=Multiplicities[^1]||!double.IsFinite(Knots[^1]-Knots[0]))
-                throw new CadValidationException("Freeform knot multiplicities do not match the poles.");
+                throw CadMessage.Failure("Db.FreeformKnotMultiplicitiesNotMatch","Freeform knot multiplicities do not match the poles.");
             var full=Knots.Zip(Multiplicities).SelectMany(k=>Enumerable.Repeat(k.First,k.Second)).ToArray();
             double first=Periodic?Knots[0]:full[Degree],last=Periodic?Knots[^1]:full[Poles.Length];
             double period=last-first;
             if(first>=last||!Periodic&&(FirstParameter<first||LastParameter>last)||Periodic&&
                ((LastParameter-FirstParameter)/period>1+1e-12||Math.Abs((FirstParameter-first)/period)>MaximumPeriodShift||
                 Math.Abs((LastParameter-first)/period)>MaximumPeriodShift+1))
-                throw new CadValidationException("Freeform interval lies outside its supported native domain.");
+                throw CadMessage.Failure("Db.FreeformIntervalLiesOutsideSupported","Freeform interval lies outside its supported native domain.");
         }
         if(Poles.All(p=>double.Hypot(p.X-Poles[0].X,p.Y-Poles[0].Y)<=1e-12))
-            throw new CadValidationException("A projected freeform curve cannot collapse to a point.");
+            throw CadMessage.Failure("Db.ProjectedFreeformCurveCannotCollapse","A projected freeform curve cannot collapse to a point.");
     }
     public SketchFreeformGeometry Reverse()=>this with{Reversed=!Reversed};
     public SketchFreeformGeometry Project(RigidTransform3d transform)
@@ -85,7 +85,7 @@ public sealed record SketchFreeformGeometry(SketchFreeformKind Kind,ImmutableArr
     {
         Validate();
         if(!double.IsFinite(normalizedParameter)||normalizedParameter<0||normalizedParameter>1)
-            throw new CadValidationException("Curve parameter must lie in [0,1].");
+            throw CadMessage.Failure("Db.CurveParameterLie01","Curve parameter must lie in [0,1].");
         double u=FirstParameter+(LastParameter-FirstParameter)*(Reversed?1-normalizedParameter:normalizedParameter);
         if(Periodic)
         {
@@ -157,7 +157,7 @@ public sealed record SketchFreeformGeometry(SketchFreeformKind Kind,ImmutableArr
     public void RequireDerivativeContinuity(double normalizedParameter,int order)
     {
         Validate();if(order is <1 or >3||!double.IsFinite(normalizedParameter)||normalizedParameter<=0||normalizedParameter>=1)
-            throw new CadValidationException("An explicit interior parameter and derivative order from one to three are required.");
+            throw CadMessage.Failure("Db.ExplicitInteriorParameterDerivativeOrder","An explicit interior parameter and derivative order from one to three are required.");
         if(Kind!=SketchFreeformKind.BSpline)return;
         double range=LastParameter-FirstParameter,u=FirstParameter+range*(Reversed?1-normalizedParameter:normalizedParameter);
         if(Periodic){double period=Knots[^1]-Knots[0];u=Knots[0]+((u-Knots[0])%period+period)%period;}
@@ -168,7 +168,7 @@ public sealed record SketchFreeformGeometry(SketchFreeformKind Kind,ImmutableArr
             if(Periodic&&i==0)distance=Math.Min(distance,Math.Abs(u-Knots[^1]));
             if(distance/range<=1e-12&&Degree-Multiplicities[i]<order)
             {
-                var error=new CadValidationException("Contact derivative is not continuous at this knot or periodic seam; choose an unambiguous finite parameter.");
+                var error=CadMessage.Failure("Db.ContactDerivativeNotContinuousKnot","Contact derivative is not continuous at this knot or periodic seam; choose an unambiguous finite parameter.");
                 error.Data["SketchContact.Message"]="SlidingContactDerivativeAmbiguous";throw error;
             }
         }

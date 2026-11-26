@@ -10,6 +10,7 @@ using Cadoryx.Editor.Analysis;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Analysis;
 using Cadoryx.Lang.Strings;
+using Cadoryx.ViewModels.Services.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -65,13 +66,14 @@ public sealed partial class StaticLoadViewModel(Guid id,ImmutableArray<ExactTopo
 public sealed record StaticStudyPlot(Vector3d[] Points,int[] Triangles,int[] TriangleFaces,double[]? Values,double Minimum,double Maximum,string Unit);
 
 /// <summary>Defines, runs and shows linear static studies of the document. Results live in this session only.</summary>
-public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposable
+public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposable,IUnsavedChangesEditor
 {
     private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     private static readonly StaticStudyCache Cache=new();
     private readonly CadDocumentViewModel document;
     private readonly IGeometryKernel kernel;
     private readonly Func<string,string?>? chooseFile;
+    private readonly IDialogService? dialogs;
     private CancellationTokenSource? cancellation;
     private bool disposed,loading;
     private Guid id=Guid.NewGuid();
@@ -110,11 +112,30 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
     public event EventHandler? CloseRequested;
     public event EventHandler? PlotChanged;
 
-    public StaticStudyViewModel(CadDocumentViewModel document,IGeometryKernel kernel,Func<string,string?>? chooseFile=null)
+    public StaticStudyViewModel(CadDocumentViewModel document,IGeometryKernel kernel,Func<string,string?>? chooseFile=null,IDialogService? dialogs=null)
     {
-        this.document=document;this.kernel=kernel;this.chooseFile=chooseFile;
+        this.document=document;this.kernel=kernel;this.chooseFile=chooseFile;this.dialogs=dialogs;
         Reload(null);document.Session.Changed+=OnDocumentChanged;
     }
+    public string DialogIdentifier {get;set;}=ViewServiceIdentifiers.RootDialogHost;
+    /// <summary>
+    /// Whether the study differs from the one stored under its identity; a study that was never saved is worth keeping once it has a fixture or a load.
+    /// </summary>
+    public bool HasUnsavedChanges
+    {
+        get
+        {
+            if(disposed)return false;
+            if(!Snapshot.StaticStudies.TryGetValue(id,out var stored))return Fixtures.Count>0||Loads.Count>0;
+            try{return !Build().Equals(stored);}catch(CadValidationException){return true;}
+        }
+    }
+    public bool NeedsCloseQuestion=>dialogs is not null&&HasUnsavedChanges;
+    public Task<bool> ConfirmCloseAsync()=>!NeedsCloseQuestion?Task.FromResult(true):EditorQuestions.ConfirmCloseAsync(dialogs,DialogIdentifier,Name.Trim() is {Length:>0} named?named:L("StaticStudy","Static study"),async()=>
+    {
+        if(!CanEdit)return false;
+        await SaveAsync();return !HasUnsavedChanges;
+    });
     private DocumentSnapshot Snapshot=>document.Session.Snapshot;
     /// <summary>Lists the faces of the chosen body; the window calls it when it opens.</summary>
     public Task InitializeAsync()=>LoadFacesAsync();
@@ -169,9 +190,23 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         loading=true;try{Show(study);}finally{loading=false;}
         Refresh();_=LoadFacesAsync();
     }
-    partial void OnSelectedBodyChanged(StaticStudyBodyChoice? value)
+    partial void OnSelectedBodyChanged(StaticStudyBodyChoice? oldValue,StaticStudyBodyChoice? newValue)
     {
         if(loading)return;
+        // Fixtures and loads hold faces of the body; another body takes them away, so that is asked first.
+        if(Fixtures.Count+Loads.Count>0&&dialogs is not null){_=ConfirmBodyChangeAsync(oldValue,newValue);return;}
+        UseBody(newValue);
+    }
+    private async Task ConfirmBodyChangeAsync(StaticStudyBodyChoice? previous,StaticStudyBodyChoice? next)
+    {
+        bool change=await EditorQuestions.ConfirmAsync(dialogs,DialogIdentifier,
+            string.Format(Strings.Culture,Strings.StaticStudyBodyChangeConfirmFormat,Fixtures.Count,Loads.Count),Strings.StaticStudyChangeBody);
+        if(disposed)return;
+        if(!change){loading=true;try{SelectedBody=previous;}finally{loading=false;}return;}
+        if(SelectedBody==next)UseBody(next);
+    }
+    private void UseBody(StaticStudyBodyChoice? value)
+    {
         Fixtures.Clear();Loads.Clear();if(value is not null&&Snapshot.Bodies.TryGetValue(value.Body,out var body))MeshSize=SuggestedSize(body);
         Refresh();_=LoadFacesAsync();
     }

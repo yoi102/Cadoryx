@@ -61,6 +61,26 @@ public sealed class PdmVaultViewModelTests
         vm.SelectedLink=vm.ContainsLinks.Single();await vm.RemoveRelationCommand.ExecuteAsync(null);Assert.Empty(vm.ContainsLinks);
     }
 
+    /// <summary>Before 2026-11-27 a click on Release or Make obsolete changed the state at once, and the store has no way back.</summary>
+    [Fact] public async Task ReleaseAndObsolescenceAreConfirmedFirst()
+    {
+        using var f=new VaultFixture();await f.CreateAsync();var dialogs=new TestDialogService();
+        var vm=new PdmVaultViewModel(f.Documents,author:"Ada",dialogs:dialogs){DialogIdentifier="Vault window"};
+        await vm.OpenAsync(f.Root);await vm.AddAsync(f.Text("a.txt","1"));int records=vm.History.Count;
+        await vm.ReleaseCommand.ExecuteAsync(null);
+        var asked=Assert.Single(dialogs.Questions);Assert.Contains("a.txt",asked.Message);Assert.Contains("1",asked.Message);Assert.Equal("Vault window",asked.Host);Assert.False(string.IsNullOrEmpty(asked.Accept));
+        Assert.Equal(VaultVersionState.InWork,vm.SelectedVersion!.Version.State);Assert.Equal(records,vm.History.Count);
+
+        dialogs.ConfirmReply=_=>Task.FromResult(true);
+        await vm.ReleaseCommand.ExecuteAsync(null);Assert.Equal(2,dialogs.Questions.Count);Assert.Equal(VaultVersionState.Released,vm.SelectedVersion!.Version.State);
+
+        dialogs.ConfirmReply=_=>Task.FromResult(false);
+        await vm.MakeObsoleteCommand.ExecuteAsync(null);Assert.Equal(3,dialogs.Questions.Count);Assert.NotEqual(dialogs.Questions[1].Message,dialogs.Questions[2].Message);
+        Assert.Equal(VaultVersionState.Released,vm.SelectedVersion!.Version.State);
+        dialogs.ConfirmReply=_=>Task.FromResult(true);
+        await vm.MakeObsoleteCommand.ExecuteAsync(null);Assert.Equal(VaultVersionState.Obsolete,vm.SelectedVersion!.Version.State);
+    }
+
     [Fact] public async Task EndingAnothersCheckOutNeedsAReason()
     {
         using var f=new VaultFixture();var store=await f.CreateAsync();var id=(await store.AddAsync(f.Text("a.txt","1"),"Ada")).Item.Id;await store.CheckOutAsync(id,"Ada");

@@ -9,7 +9,7 @@ public static class CadMessageText
 {
     public static string Of(CadMessage message)
     {
-        if(Strings.ResourceManager.GetString(message.Key,Strings.Culture) is not {} format)return message.Text;
+        if((Strings.ResourceManager.GetString(message.Key,Strings.Culture)??Cadoryx.Lang.Errors.ErrorTexts.Format(message.Key,Strings.Culture)) is not {} format)return message.Text;
         return string.Format(CultureInfo.CurrentCulture,format,message.Arguments.Select(Argument).ToArray());
     }
     /// <summary>The message a refusal carries, translated, or else its own text.</summary>

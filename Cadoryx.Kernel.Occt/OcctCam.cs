@@ -30,20 +30,20 @@ public sealed partial class OcctGeometryKernel:ICamKernel
     {
         frame.Validate();using var transform=OcctGeometryBridge.ToNative(frame.Inverse());
         using var placed=new global::OCCT.BRepBuilderAPI_Transform(shape,transform,true,false);
-        if(!placed.IsDone())throw new CadValidationException("The body could not be placed in the setup.");
+        if(!placed.IsDone())throw CadMessage.Failure("Kernel.CamBodyPlacementFailed","The body could not be placed in the setup.");
         return placed.Shape();
     }
     private static (CadBody Body,FeatureDefinition Producer) CamBody(DocumentSnapshot snapshot,BodyId id)
     {
         if(!snapshot.Bodies.TryGetValue(id,out var body)||body.Producer is not {} producer||!snapshot.Features.TryGetValue(producer,out var feature)||feature.Result.Revision!=body.Geometry.Revision||feature.Result.AssetId!=body.Geometry.AssetId)
-            throw new CadValidationException("The machined body has no current producing feature.");
-        if(body.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("The machined body must be one solid.");
+            throw CadMessage.Failure("Kernel.CamBodyNoProducingFeature","The machined body has no current producing feature.");
+        if(body.Geometry.Kind!=BodyKind.Solid)throw CadMessage.Failure("Kernel.CamBodyMustBeOneSolid","The machined body must be one solid.");
         return(body,feature);
     }
     private static Bounds3d CamBounds(Shape shape)
     {
         using var box=new global::OCCT.Bnd_Box();global::OCCT.BRepBndLib.AddOptimal(shape,box,false,false);box.SetGap(0);
-        if(box.IsVoid()||box.IsOpen())throw new CadValidationException("The body has no finite bounds.");
+        if(box.IsVoid()||box.IsOpen())throw CadMessage.Failure("Kernel.CamBodyNoFiniteBounds","The body has no finite bounds.");
         double a=0,b=0,c=0,d=0,e=0,f=0;box.Get(ref a,ref b,ref c,ref d,ref e,ref f);return new(new(a,b,c),new(d,e,f));
     }
 
@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
                     var d=inverse.Rotation.Rotate(new(direction.X(),direction.Y(),direction.Z()));
                     if(Math.Sqrt(d.X*d.X+d.Y*d.Y)>CamVertical)continue;
                     // Every candidate replays the original adjacency; more than this is a job for separate setups.
-                    if(++budget>500)throw new CadValidationException("The body has more than 500 vertical cylindrical faces.");
+                    if(++budget>500)throw CadMessage.Failure("Kernel.CamTooManyVerticalCylinders","The body has more than 500 vertical cylindrical faces.");
                     NativeHoleInspector.CylinderEvidence evidence;
                     try{evidence=NativeHoleInspector.InspectCylinder(shape,index,token);}
                     catch(InvalidOperationException){continue;}
@@ -98,7 +98,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         return Run(()=>
         {
             using var shape=OcctGeometryBridge.ReadShape(source.Geometry,assets);using var map=TopologySnapshot.Create(shape);
-            if(fullTopologyIndex<0||fullTopologyIndex>=map.Topology.Count||map.Topology[fullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)throw new CadValidationException("The body has no such face.");
+            if(fullTopologyIndex<0||fullTopologyIndex>=map.Topology.Count||map.Topology[fullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)throw CadMessage.Failure("Kernel.CamBodyNoSuchFace","The body has no such face.");
             return new ExactTopologySelection(snapshot.Id,producer.Id,producer.Result.Revision,producer.Result.AssetId,map.Fingerprint,fullTopologyIndex,HistoryShapeKind.Face,HistoryAdapterVersion);
         },token);
     }
@@ -135,7 +135,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
     public Task<CamBoundary> CamFaceBoundaryAsync(DocumentSnapshot snapshot,BodyId body,ExactTopologySelection face,RigidTransform3d frame,double chordTolerance,IAssetStore assets,CancellationToken token=default)
     {
         var (source,producer)=CamBody(snapshot,body);CadGuard.Positive(chordTolerance);
-        if(face.FeatureId!=producer.Id||face.Revision!=source.Geometry.Revision||face.Asset!=source.Geometry.AssetId)throw new CadValidationException("Exact topology selection is stale; pick it again.");
+        if(face.FeatureId!=producer.Id||face.Revision!=source.Geometry.Revision||face.Asset!=source.Geometry.AssetId)throw CadMessage.Failure("Kernel.CamTopologySelectionStale","Exact topology selection is stale; pick it again.");
         return Run(()=>
         {
             using var shape=OcctGeometryBridge.ReadShape(source.Geometry,assets);using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,[face]);
@@ -153,14 +153,14 @@ public sealed partial class OcctGeometryKernel:ICamKernel
     {
         using var placed=CamPlaced(source,frame);using var face=global::OCCT.TopoDSFunctions.Face(placed);
         var surface=placed.GetFaceSurfaceSnapshot();
-        if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)throw new CadValidationException("The boundary must belong to a planar face.");
+        if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)throw CadMessage.Failure("Kernel.CamBoundaryNotOnPlanarFace","The boundary must belong to a planar face.");
         var middle=placed.EvaluateFace((surface.FirstUParameter+surface.LastUParameter)/2,(surface.FirstVParameter+surface.LastVParameter)/2);
         var normal=new Vector3d(middle.Normal.X,middle.Normal.Y,middle.Normal.Z).Normalized();double height=middle.Point.Z;
-        if(Math.Sqrt(normal.X*normal.X+normal.Y*normal.Y)>CamVertical)throw new CadValidationException("The face or sketch plane is not perpendicular to the tool axis.");
+        if(Math.Sqrt(normal.X*normal.X+normal.Y*normal.Y)>CamVertical)throw CadMessage.Failure("Kernel.CamPlaneNotPerpendicularToTool","The face or sketch plane is not perpendicular to the tool axis.");
         bool approximate=false;double error=0;int pieces=0;
         var loops=ImmutableArray.CreateBuilder<CamBoundaryLoop>();
         using var outer=global::OCCT.BRepTools.OuterWire(face);
-        if(outer.IsNull())throw new CadValidationException("The face has no outer boundary.");
+        if(outer.IsNull())throw CadMessage.Failure("Kernel.CamFaceNoOuterBoundary","The face has no outer boundary.");
         using var wires=new global::OCCT.TopExp_Explorer(face,global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);var kept=new List<global::OCCT.TopoDS_Wire>();
         try
         {
@@ -173,12 +173,12 @@ public sealed partial class OcctGeometryKernel:ICamKernel
                     {
                         token.ThrowIfCancellationRequested();using var edge=traversal.Current();
                         edges.Add(CamEdge(edge,height,chordTolerance,ref approximate,ref error));
-                        if((pieces+=edges[^1].Count)>CamMaxBoundaryPieces)throw new CadValidationException("The boundary needs too many pieces; use a larger chord tolerance.");
+                        if((pieces+=edges[^1].Count)>CamMaxBoundaryPieces)throw CadMessage.Failure("Kernel.CamBoundaryTooManyPieces","The boundary needs too many pieces; use a larger chord tolerance.");
                     }
-                using(var children=new global::OCCT.TopoDS_Iterator(wire)){int n=0;for(;children.More();children.Next())n++;if(n!=edges.Count||n==0)throw new CadValidationException("The boundary of the face could not be read completely.");}
+                using(var children=new global::OCCT.TopoDS_Iterator(wire)){int n=0;for(;children.More();children.Next())n++;if(n!=edges.Count||n==0)throw CadMessage.Failure("Kernel.CamFaceBoundaryUnreadable","The boundary of the face could not be read completely.");}
                 loops.Add(CamLoop(edges,isOuter));
             }
-            if(loops.Count(l=>l.IsOuter)!=1)throw new CadValidationException("The face needs exactly one outer boundary.");
+            if(loops.Count(l=>l.IsOuter)!=1)throw CadMessage.Failure("Kernel.CamFaceNeedsOneOuterBoundary","The face needs exactly one outer boundary.");
             if(classifier is not null&&normal.Z>0)
                 for(int i=0;i<loops.Count;i++)
                 {
@@ -212,13 +212,13 @@ public sealed partial class OcctGeometryKernel:ICamKernel
     /// <summary>One edge in the parameter direction of its curve: a line, an arc, or a polyline within the chord tolerance.</summary>
     private static List<CamSegment> CamEdge(global::OCCT.TopoDS_Edge edge,double height,double chordTolerance,ref bool approximate,ref double error)
     {
-        if(global::OCCT.BRep_Tool.Degenerated(edge))throw new CadValidationException("The boundary contains a degenerate edge.");
+        if(global::OCCT.BRep_Tool.Degenerated(edge))throw CadMessage.Failure("Kernel.CamBoundaryDegenerateEdge","The boundary contains a degenerate edge.");
         using var curve=global::OCCT.Handle_BRepAdaptor_Curve.Create(edge);double first=curve.FirstParameter(),last=curve.LastParameter();
-        if(!double.IsFinite(first)||!double.IsFinite(last)||last-first<=0)throw new CadValidationException("The boundary contains an unbounded edge.");
+        if(!double.IsFinite(first)||!double.IsFinite(last)||last-first<=0)throw CadMessage.Failure("Kernel.CamBoundaryUnboundedEdge","The boundary contains an unbounded edge.");
         Point2d At(double u)
         {
             using var p=curve.Value(u);
-            if(Math.Abs(p.Z()-height)>1e-6)throw new CadValidationException("A boundary edge leaves the plane of the face.");
+            if(Math.Abs(p.Z()-height)>1e-6)throw CadMessage.Failure("Kernel.CamBoundaryEdgeLeavesPlane","A boundary edge leaves the plane of the face.");
             return new(p.X(),p.Y());
         }
         switch(curve.GetType())
@@ -227,7 +227,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
             case global::OCCT.GeomAbs_CurveType.GeomAbs_Circle:
             {
                 using var circle=curve.Circle();using var center=circle.Location();using var axis=circle.Axis();using var direction=axis.Direction();
-                if(Math.Abs(Math.Abs(direction.Z())-1)>1e-9)throw new CadValidationException("A boundary circle is not in the plane of the face.");
+                if(Math.Abs(Math.Abs(direction.Z())-1)>1e-9)throw CadMessage.Failure("Kernel.CamBoundaryCircleNotInPlane","A boundary circle is not in the plane of the face.");
                 double sweep=Math.Sign(direction.Z())*Math.Min(last-first,Math.Tau);bool full=Math.Tau-Math.Abs(sweep)<1e-9;var start=At(first);
                 _=At((first+last)/2);
                 return [new(start,full?start:At(last),new(center.X(),center.Y()),full?Math.Sign(sweep)*Math.Tau:sweep)];
@@ -240,14 +240,14 @@ public sealed partial class OcctGeometryKernel:ICamKernel
             var points=Enumerable.Range(0,n+1).Select(i=>At(first+(last-first)*i/n)).ToArray();double worst=0;
             for(int i=0;i<n&&worst<=chordTolerance*.8;i++)
             {
-                if(CamGeometry.Distance(points[i],points[i+1])<=1e-9)throw new CadValidationException("A boundary curve has a stationary point.");
+                if(CamGeometry.Distance(points[i],points[i+1])<=1e-9)throw CadMessage.Failure("Kernel.CamBoundaryCurveStationaryPoint","A boundary curve has a stationary point.");
                 var chord=new CamSegment(points[i],points[i+1]);
                 foreach(double t in new[]{.125,.25,.5,.75,.875})worst=Math.Max(worst,CamGeometry.Project(chord,At(first+(last-first)*(i+t)/n)).Distance);
             }
             if(worst>chordTolerance*.8)continue;
             error=Math.Max(error,worst);return [..Enumerable.Range(0,n).Select(i=>new CamSegment(points[i],points[i+1]))];
         }
-        throw new CadValidationException("A boundary curve could not be approximated within the chord tolerance.");
+        throw CadMessage.Failure("Kernel.CamBoundaryCurveNotApproximated","A boundary curve could not be approximated within the chord tolerance.");
     }
     /// <summary>Joins ordered edges into one closed loop with the face on its left.</summary>
     private static CamBoundaryLoop CamLoop(List<List<CamSegment>> edges,bool isOuter)
@@ -268,11 +268,11 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         for(int i=0;i<loop.Count;i++)
         {
             var start=loop[(i+1)%loop.Count].Start;
-            if(CamGeometry.Distance(loop[i].End,start)>gap)throw new CadValidationException("The boundary of the face is not closed.");
+            if(CamGeometry.Distance(loop[i].End,start)>gap)throw CadMessage.Failure("Kernel.CamFaceBoundaryNotClosed","The boundary of the face is not closed.");
             if(loop[i].End!=start&&!(loop.Count==1))loop[i]=loop[i] with{End=start};
         }
         double area=CamGeometry.Area(loop);
-        if(Math.Abs(area)<=1e-9)throw new CadValidationException("A boundary loop encloses nothing.");
+        if(Math.Abs(area)<=1e-9)throw CadMessage.Failure("Kernel.CamBoundaryLoopEmpty","A boundary loop encloses nothing.");
         if(area>0!=isOuter)loop=Reverse(loop);
         return new([..loop],isOuter,null);
     }
@@ -285,8 +285,8 @@ public sealed partial class OcctGeometryKernel:ICamKernel
     public Task<CamGougeReport> CheckCamGougeAsync(CamGougeRequest request,IAssetStore assets,CancellationToken token=default)
     {
         request.Body.Validate();request.Frame.Validate();CadGuard.Positive(request.ToolRadius);
-        if(request.Body.Kind!=BodyKind.Solid)throw new CadValidationException("The machined body must be one solid.");
-        if(request.Cuts.IsDefault||request.Strokes.IsDefault||request.Cuts.IsEmpty&&request.Strokes.IsEmpty)throw new CadValidationException("There is nothing to check.");
+        if(request.Body.Kind!=BodyKind.Solid)throw CadMessage.Failure("Kernel.CamBodyMustBeOneSolid","The machined body must be one solid.");
+        if(request.Cuts.IsDefault||request.Strokes.IsDefault||request.Cuts.IsEmpty&&request.Strokes.IsEmpty)throw CadMessage.Failure("Kernel.CamNothingToCheck","There is nothing to check.");
         return Run(()=>
         {
             using var source=OcctGeometryBridge.ReadShape(request.Body,assets);using var body=CamPlaced(source,request.Frame);var bounds=CamBounds(body);
@@ -324,7 +324,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
                 double z=cut.Z+CamAxialTolerance,top=bounds.Max.Z+1;
                 if(near.IsEmpty||z>=bounds.Max.Z-1e-9)continue;
                 walls+=near.Length;
-                if(walls>CamMaxNear)throw new CadValidationException($"More than {CamMaxNear} pieces of the path run along the part and cannot all be measured exactly; use a larger chord tolerance or fewer loops.");
+                if(walls>CamMaxNear)throw CadMessage.Failure("Kernel.CamPathTooManyPiecesAlongPart",$"More than {CamMaxNear} pieces of the path run along the part and cannot all be measured exactly; use a larger chord tolerance or fewer loops.",CamMaxNear);
                 double distance=CamDistance(near,z,top-z,body,bounds,request.ToolRadius+2*CamNear,token);excess=Math.Min(excess,distance-request.ToolRadius);
                 if(!(distance>=request.ToolRadius-CamRadialTolerance))
                     return Fail(string.Create(CultureInfo.InvariantCulture,$"at Z{cut.Z:0.###} the tool comes within {distance:0.####} mm of the part; its radius is {request.ToolRadius:0.####} mm."));
@@ -358,7 +358,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         {
             using var below=face.Common(lower);double total=CamArea(face),a=CamArea(above),b=CamArea(below);
             // A strip below the height thinner than a few micrometres is not resolved as a face; then only the upper part is compared.
-            if(z-box.Min.Z<2e-3?!(a>0&&a<=total*(1+1e-6)):Math.Abs(a+b-total)>Math.Max(1e-6,total*1e-5))throw new CadValidationException("A face of the part could not be divided at the cutting height; the path cannot be verified.");
+            if(z-box.Min.Z<2e-3?!(a>0&&a<=total*(1+1e-6)):Math.Abs(a+b-total)>Math.Max(1e-6,total*1e-5))throw CadMessage.Failure("Kernel.CamFaceNotDividedAtHeight","A face of the part could not be divided at the cutting height; the path cannot be verified.");
             return above;
         }
         catch{above?.Dispose();throw;}
@@ -376,7 +376,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
     private static (double? Top,double Open) CamColumn(global::OCCT.TopoDS_Wire wire,double floor,Shape body,Bounds3d bounds)
     {
         using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,true);
-        if(!maker.IsDone())throw new CadValidationException("The outline of an island could not be read as a face.");
+        if(!maker.IsDone())throw CadMessage.Failure("Kernel.CamIslandOutlineNotFace","The outline of an island could not be read as a face.");
         using var made=maker.Face();var s=made.GetFaceSurfaceSnapshot();
         // The face looks up, so that the prism is the column itself and not the rest of space.
         bool down=made.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2).Normal.Z<0;
@@ -385,7 +385,7 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         using var common=body.Common(column);double volume=CamVolume(common);
         if(!(volume>1e-9))return(null,0);
         double top=CamBounds(common).Max.Z,full=CamArea(face)*(top-floor);
-        if(!(volume<=full*(1+1e-7)+1e-9))throw new CadValidationException("The body over an island could not be measured.");
+        if(!(volume<=full*(1+1e-7)+1e-9))throw CadMessage.Failure("Kernel.CamIslandBodyNotMeasured","The body over an island could not be measured.");
         return(top,Math.Max(0,full-volume));
     }
     private static bool CamIsVertical(Shape shape)
@@ -432,14 +432,14 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         {
             using var p=new global::OCCT.gp_Pnt(s.Start.X,s.Start.Y,z);using var q=new global::OCCT.gp_Pnt(s.End.X,s.End.Y,z);
             using var line=new global::OCCT.BRepBuilderAPI_MakeEdge(p,q);
-            if(!line.IsDone())throw new CadValidationException("A cutting move is too short to verify.");
+            if(!line.IsDone())throw CadMessage.Failure("Kernel.CamCuttingMoveTooShort","A cutting move is too short to verify.");
             return line.Edge();
         }
         double r=s.Radius;
         using var center=new global::OCCT.gp_Pnt(s.Center.X,s.Center.Y,z);using var axis=new global::OCCT.gp_Dir(0,0,Math.Sign(s.Sweep));
         using var x=new global::OCCT.gp_Dir((s.Start.X-s.Center.X)/r,(s.Start.Y-s.Center.Y)/r,0);using var frame=new global::OCCT.gp_Ax2(center,axis,x);using var circle=new global::OCCT.gp_Circ(frame,r);
         using var arc=new global::OCCT.BRepBuilderAPI_MakeEdge(circle,0,Math.Min(Math.Abs(s.Sweep),Math.Tau));
-        if(!arc.IsDone())throw new CadValidationException("A cutting move is too short to verify.");
+        if(!arc.IsDone())throw CadMessage.Failure("Kernel.CamCuttingMoveTooShort","A cutting move is too short to verify.");
         return arc.Edge();
     }
     private static List<CamTriangle> CamMesh(Shape body,CancellationToken token)
@@ -452,12 +452,12 @@ public sealed partial class OcctGeometryKernel:ICamKernel
             token.ThrowIfCancellationRequested();
             using var current=faces.Current();using var face=global::OCCT.TopoDSFunctions.Face(current);using var location=new global::OCCT.TopLoc_Location();
             using var mesh=global::OCCT.BRep_Tool.Triangulation(face,location);
-            if(mesh.IsNull())throw new CadValidationException("A face of the body could not be triangulated; the path cannot be verified.");
+            if(mesh.IsNull())throw CadMessage.Failure("Kernel.CamFaceNotTriangulated","A face of the body could not be triangulated; the path cannot be verified.");
             using var transform=location.Transformation();
             var nodes=new Vector3d[mesh.NbNodes()+1];
             for(int i=1;i<nodes.Length;i++){using var p=mesh.Node(i);using var q=p.Transformed(transform);nodes[i]=new(q.X(),q.Y(),q.Z());}
             int count=mesh.NbTriangles();
-            if(result.Count+count>CamMaxTriangles)throw new CadValidationException("The body is too detailed for the check of the tool path.");
+            if(result.Count+count>CamMaxTriangles)throw CadMessage.Failure("Kernel.CamBodyTooDetailed","The body is too detailed for the check of the tool path.");
             for(int i=1;i<=count;i++)
             {
                 using var t=mesh.Triangle(i);result.Add(new(nodes[t.Value(1)],nodes[t.Value(2)],nodes[t.Value(3)]));

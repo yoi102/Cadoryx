@@ -25,12 +25,12 @@ public sealed partial class OcctGeometryKernel
     /// </summary>
     private static MappedShape ReplaceFaceMapped(Shape solid,Shape replacement,int faceIndex,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
-        if(Count(solid,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Replace face needs one solid as the first body.");
+        if(Count(solid,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.ReplaceFaceNeedsSolid","Replace face needs one solid as the first body.");
         if(Count(replacement,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0||Count(replacement,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)
-            throw new CadValidationException("The replacement must be a sheet (surface body).");
+            throw CadMessage.Failure("Kernel.ReplacementMustBeSheet","The replacement must be a sheet (surface body).");
         using var adjacency=solid.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         int count=adjacency.Ancestors.Count;
-        if(faceIndex>=count)throw new CadValidationException($"The solid has {count} faces; choose 0 to {count-1}, or −1 for the face nearest to the replacement.");
+        if(faceIndex>=count)throw CadMessage.Failure("Kernel.ReplaceFaceIndexRange",$"The solid has {count} faces; choose 0 to {count-1}, or −1 for the face nearest to the replacement.",count,count-1);
         int chosen=faceIndex;
         if(chosen<0)
         {
@@ -57,11 +57,11 @@ public sealed partial class OcctGeometryKernel
                     if(alignment[f]>=top-0.05&&double.IsFinite(distances[f])&&distances[f]<nearest-1e-9){nearest=distances[f];chosen=f;}
             }
             finally{foreach(var sheetFace in sheetFaces)sheetFace.Dispose();}
-            if(chosen<0)throw new CadValidationException("No face of the solid is near the replacement surface.");
+            if(chosen<0)throw CadMessage.Failure("Kernel.NoFaceNearReplacement","No face of the solid is near the replacement surface.");
         }
         var face=adjacency.Ancestors[chosen];
         var center=SurfaceModeling.Evaluate(face,new(0.5,0.5),normalized:true);
-        var normal=center.Normal is {} n?V(n).Normalized():throw new CadValidationException("The face has no normal.");
+        var normal=center.Normal is {} n?V(n).Normalized():throw CadMessage.Failure("Kernel.FaceHasNoNormal","The face has no normal.");
         var box=solid.GetBoundingBox();var other=replacement.GetBoundingBox();
         double reach=2*Math.Sqrt(Math.Pow(Math.Max(box.Maximum.X,other.Maximum.X)-Math.Min(box.Minimum.X,other.Minimum.X),2)+
             Math.Pow(Math.Max(box.Maximum.Y,other.Maximum.Y)-Math.Min(box.Minimum.Y,other.Minimum.Y),2)+
@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel
             var pieces=split.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
             try
             {
-                if(pieces.Length<2)throw new CadValidationException("The replacement surface does not cut across the face; extend it so it covers the whole face.");
+                if(pieces.Length<2)throw CadMessage.Failure("Kernel.ReplacementDoesNotCrossFace","The replacement surface does not cut across the face; extend it so it covers the whole face.");
                 var kept=new List<Shape>();int removed=0;
                 foreach(var piece in pieces)
                 {
@@ -92,10 +92,10 @@ public sealed partial class OcctGeometryKernel
                         var hit=hits.MinBy(h=>h.Distance);if(hit.Distance>=best)continue;
                         best=hit.Distance;side=(p.X-hit.Point.X)*normal.X+(p.Y-hit.Point.Y)*normal.Y+(p.Z-hit.Point.Z)*normal.Z;
                     }
-                    if(!double.IsFinite(best))throw new CadValidationException("A piece of the solid cannot be located against the replacement surface.");
+                    if(!double.IsFinite(best))throw CadMessage.Failure("Kernel.SolidPieceNotLocated","A piece of the solid cannot be located against the replacement surface.");
                     if(side<0)kept.Add(piece);else removed++;
                 }
-                if(kept.Count==0||removed==0)throw new CadValidationException("Replacing the face would remove the whole solid or nothing; check the replacement surface.");
+                if(kept.Count==0||removed==0)throw CadMessage.Failure("Kernel.ReplaceRemovesAllOrNothing","Replacing the face would remove the whole solid or nothing; check the replacement surface.");
                 using(var builder=new global::OCCT.BRep_Builder())using(var compound=new global::OCCT.TopoDS_Compound())
                 {builder.MakeCompound(compound);foreach(var piece in kept)builder.Add(compound,piece);history=history.Then(HistoryStep.Keeping(compound));}
                 var result=kept[0].Clone();
@@ -103,7 +103,7 @@ public sealed partial class OcctGeometryKernel
                 {
                     foreach(var piece in kept.Skip(1)){var fused=NativeHistoryOperations.Boolean(TopologyBooleanOperation.Fuse,result,piece,out var fusing);history=history.Then(fusing);result.Dispose();result=fused;}
                     var unified=NativeHistoryOperations.Unify(result,true,true,out var unifying);history=history.Then(unifying);result.Dispose();result=unified;
-                    if(Count(result,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Replacing the face would split the solid into several pieces.");
+                    if(Count(result,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.ReplaceSplitsSolid","Replacing the face would split the solid into several pieces.");
                     double before=solid.InspectVolumeProperties().Mass,after=result.InspectVolumeProperties().Mass;
                     diagnostics.Add(new("SURFACE.REPLACE",FormattableString.Invariant($"Replaced face {chosen} by the sheet surface; volume {before:0.###} → {after:0.###} mm³.")));
                     var traced=history.Map(result);history=null;return traced;

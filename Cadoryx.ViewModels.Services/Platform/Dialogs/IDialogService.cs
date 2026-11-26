@@ -30,6 +30,14 @@ public interface IDialogService
     Task<bool> ShowExitConfirmation(
         string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost);
 
+    /// <summary>Asks whether the changes of an editor are saved before it closes: Save, Discard (close without them) or Cancel (stay open).</summary>
+    Task<SaveDecision> ConfirmSaveChangesAsync(string message,
+        string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost);
+
+    /// <summary>Asks before a step that cannot be undone; true when the user takes it with <paramref name="acceptLabel"/>.</summary>
+    Task<bool> ConfirmAsync(string message, string acceptLabel,
+        string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost);
+
     void ShowApplicationSettingsDialog(
         CadoryxApplicationSettings settings,
         Action<CadoryxApplicationSettings> applySettings);

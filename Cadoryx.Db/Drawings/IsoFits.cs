@@ -38,7 +38,7 @@ public static class IsoFits
     public static IsoDeviations Deviations(string code,double nominalMm)
     {
         var (letter,grade)=Parse(code);
-        if(!double.IsFinite(nominalMm)||nominalMm<=0||nominalMm>500)throw new CadValidationException($"{code}: the tables cover nominal sizes up to 500 mm.");
+        if(!double.IsFinite(nominalMm)||nominalMm<=0||nominalMm>500)throw CadMessage.Failure("Db.TablesCoverNominalSizesUp",$"{code}: the tables cover nominal sizes up to 500 mm.",code);
         int range=Range(nominalMm),it=Grade(grade,range);bool hole=char.IsUpper(letter[0]);string key=letter.ToLowerInvariant();
         if(key=="js")return new(-it/2000d,it/2000d);
         int Shaft()=>key switch
@@ -58,7 +58,7 @@ public static class IsoFits
         {
             if(key=="n")upper=nominalMm<=3?-4:0;
             else if(key=="m"&&nominalMm>3)upper=-basic;
-            else throw new CadValidationException($"{code} is not tabulated for this size.");
+            else throw CadMessage.Failure("Db.NotTabulatedSize",$"{code} is not tabulated for this size.",code);
         }
         else upper=-basic+(adjusted?it-(grade==5?IT4(range):Grade(grade-1,range)):0);
         // The one tabulated exception to the rule.
@@ -73,16 +73,16 @@ public static class IsoFits
         string letter=code[..digits];string key=letter.ToLowerInvariant();
         bool known=(Shafts.ContainsKey(key)||key is "r" or "s" or "js")&&(letter==key||letter==key.ToUpperInvariant());
         if(!known||!int.TryParse(code[digits..],NumberStyles.None,CultureInfo.InvariantCulture,out int grade)||grade is <5 or >12||code[digits]=='0')
-            throw new CadValidationException($"Unknown tolerance class \"{code}\"; use classes d to s or D to S, js or JS, with grades 5 to 12, such as H7, g6 or H7/g6.");
+            throw CadMessage.Failure("Db.UnknownToleranceClassUseClasses",$"Unknown tolerance class \"{code}\"; use classes d to s or D to S, js or JS, with grades 5 to 12, such as H7, g6 or H7/g6.",code);
         return (letter,grade);
     }
     /// <summary>One class, or a hole and a shaft class joined as H7/g6.</summary>
     public static void Validate(string fit,double nominalMm)
     {
         var parts=fit.Split('/');
-        if(parts.Length is <1 or >2||parts.Any(p=>p.Length is <2 or >5))throw new CadValidationException($"Unknown fit \"{fit}\".");
+        if(parts.Length is <1 or >2||parts.Any(p=>p.Length is <2 or >5))throw CadMessage.Failure("Db.UnknownFit",$"Unknown fit \"{fit}\".",fit);
         foreach(var p in parts)_=Deviations(p,nominalMm);
-        if(parts.Length==2&&!(char.IsUpper(parts[0][0])&&char.IsLower(parts[1][0])))throw new CadValidationException("A fit names the hole class first, then the shaft class.");
+        if(parts.Length==2&&!(char.IsUpper(parts[0][0])&&char.IsLower(parts[1][0])))throw CadMessage.Failure("Db.FitNamesHoleClassFirst","A fit names the hole class first, then the shaft class.");
     }
     /// <summary>The fit as written after a size: a single class with its limit deviations in the sheet's unit, or the joined classes.</summary>
     public static string Text(string fit,double nominalMm,double unit)

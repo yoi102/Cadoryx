@@ -30,7 +30,7 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
     }
     private sealed record Request(int Contract,GeometryRecipe Recipe,AssetId[] Assets,GeometryAssetRef? Current=null,DrawingTopologyReference? Selected=null,AssetId[]? ReferenceAssets=null);
     private sealed record Response(int Contract,string Kernel,GeometryAssetRef? Geometry=null,TopologyHistory? History=null,
-        ImmutableArray<CadDiagnostic> Diagnostics=default,DrawingHoleEvidence? Proof=null,string? Error=null,bool Validation=false);
+        ImmutableArray<CadDiagnostic> Diagnostics=default,DrawingHoleEvidence? Proof=null,string? Error=null,bool Validation=false,WorkerRefusal? Refusal=null);
     public async Task<GeometryResult> EvaluateAsync(GeometryRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         RequireRecipe(recipe);using var result=await ExecuteAsync(recipe,null,null,assets,token).ConfigureAwait(false);
@@ -60,7 +60,7 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
         recipe.Validate();
         if(recipe is not HoleRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled} and
             not HolePatternRecipe {Template.Thread.Representation:ThreadHoleRepresentation.Modeled})
-            throw new CadValidationException("Native thread worker only accepts a modeled hole or its authored replay.");
+            throw CadMessage.Failure("Kernel.ThreadWorkerModeledHoleOnly","Native thread worker only accepts a modeled hole or its authored replay.");
     }
     private sealed class Result(Response response,string directory):IDisposable
     {
@@ -82,7 +82,7 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
             {
                 token.ThrowIfCancellationRequested();id.Validate();using var hold=assets.Acquire(id);
                 if(hold.Length>MaximumAssetBytes||(total+=hold.Length)>2*MaximumAssetBytes)
-                    throw new CadValidationException("Native thread input exceeds the bounded asset transfer budget.");
+                    throw CadMessage.Failure("Kernel.ThreadInputExceedsTransferBudget","Native thread input exceeds the bounded asset transfer budget.");
                 await File.WriteAllBytesAsync(Path.Combine(directory,id.Sha256+".brep"),hold.Content.ToArray(),token).ConfigureAwait(false);
             }
             await File.WriteAllTextAsync(Path.Combine(directory,"request.json"),JsonSerializer.Serialize(new Request(Contract,recipe,inputs,current,selected,references),Json),token).ConfigureAwait(false);
@@ -99,14 +99,14 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(budget);
             try{await process.WaitForExitAsync(deadline.Token).ConfigureAwait(false);}
             catch(OperationCanceledException) when(!token.IsCancellationRequested)
-            {throw new CadValidationException($"Native thread work exceeded {budget.TotalSeconds:0} seconds. Reduce its length/count or use symbolic representation; no document change was committed.");}
+            {throw CadMessage.Failure("Kernel.ThreadWorkTimedOut",$"Native thread work exceeded {budget.TotalSeconds:0} seconds. Reduce its length/count or use symbolic representation; no document change was committed.",budget.TotalSeconds);}
             await drain.ConfigureAwait(false);token.ThrowIfCancellationRequested();
             var response=JsonSerializer.Deserialize<Response>(await ReadBoundedAsync(Path.Combine(directory,"response.json"),MaximumJsonBytes,token).ConfigureAwait(false),Json)
                 ??throw new InvalidDataException("Native thread worker returned no response.");
             if(response.Contract!=Contract||response.Kernel!=new OcctGeometryKernel().Version)throw new InvalidDataException("Native thread worker contract or kernel version differs.");
             if(process.ExitCode!=0||response.Error is not null)
             {
-                if(response.Validation)throw new CadValidationException(response.Error??"Native thread validation failed.");
+                if(response.Validation)throw WorkerRefusal.Failure(response.Refusal,response.Error??"Native thread validation failed.");
                 throw new IOException(response.Error??$"Native thread worker exited ({process.ExitCode}).");
             }
             returned=true;return new(response,directory);
@@ -166,7 +166,7 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
         catch(Exception error)
         {
             await File.WriteAllTextAsync(Path.Combine(directory,"response.json"),JsonSerializer.Serialize(new Response(Contract,kernel.Version,
-                Diagnostics:[],Error:error.Message,Validation:error is CadValidationException),Json));return 1;
+                Diagnostics:[],Error:error.Message,Validation:error is CadValidationException,Refusal:WorkerRefusal.Of(error)),Json));return 1;
         }
         finally{foreach(var hold in holds)hold.Dispose();}
     }

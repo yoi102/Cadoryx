@@ -23,5 +23,5 @@ public partial class GuidedEditorWindow:MetroWindow
 public sealed class GuidedEditorHost:IGuidedEditorHost
 {
     public Task ShowAsync(GuidedEditorViewModel editor)
-    {new GuidedEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new GuidedEditorWindow(editor));
 }

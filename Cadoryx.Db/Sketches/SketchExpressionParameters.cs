@@ -19,9 +19,9 @@ public static class SketchExpressionParameters
     {
         if(target.Property!="OffsetDistance"||target.Index is not {} depth||depth<0||depth>=SketchCurveExpressionGeometry.MaximumDepth||
             curve.Source is {IsFrozen:true}||curve.Source is {} source&&depth>=source.BasisDepth)
-            throw new CadValidationException("Expression distance requires an explicit mutable author operation path.");
-        var node=curve.Geometry;for(int i=0;i<depth;i++)node=node.Basis??throw new CadValidationException("Missing expression distance operation.");
-        if(node.Kind!=SketchCurveExpressionKind.Offset)throw new CadValidationException("The selected expression operation is not an offset.");
+            throw CadMessage.Failure("Db.ExpressionDistanceRequiresExplicitMutable","Expression distance requires an explicit mutable author operation path.");
+        var node=curve.Geometry;for(int i=0;i<depth;i++)node=node.Basis??throw CadMessage.Failure("Db.MissingExpressionDistanceOperation","Missing expression distance operation.");
+        if(node.Kind!=SketchCurveExpressionKind.Offset)throw CadMessage.Failure("Db.SelectedExpressionOperationNotOffset","The selected expression operation is not an offset.");
         return node;
     }
     public static ParameterQuantity Read(SketchExpressionCurve curve,ParameterTarget target)=>
@@ -37,12 +37,12 @@ public static class SketchExpressionParameters
     {
         _=Node(before,target);_=Node(after,target);
         if(before.Source?.Entity!=after.Source?.Entity||before.Source?.Kind!=after.Source?.Kind||before.Source?.BasisDepth!=after.Source?.BasisDepth)
-            throw new CadValidationException("Detach distance parameter targets before changing expression provenance.");
+            throw CadMessage.Failure("Db.DetachDistanceParameterTargetsBefore","Detach distance parameter targets before changing expression provenance.");
         var a=before.Geometry;var b=after.Geometry;
         while(true)
         {
             if(a.Kind!=b.Kind||a.Reversed!=b.Reversed||a.FirstParameter!=b.FirstParameter||a.LastParameter!=b.LastParameter||
-                (a.Basis is null)!=(b.Basis is null))throw new CadValidationException("Detach distance parameter targets before changing author operation paths, native ranges or direction.");
+                (a.Basis is null)!=(b.Basis is null))throw CadMessage.Failure("Db.DetachDistanceParameterTargetsBeforeChanging","Detach distance parameter targets before changing author operation paths, native ranges or direction.");
             if(a.Basis is null)return;a=a.Basis;b=b.Basis!;
         }
     }

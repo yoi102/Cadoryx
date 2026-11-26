@@ -8,8 +8,8 @@ public sealed record AnalysisMeshOptions(double SizeMm,int MaximumElements=Analy
     public const int ElementLimit=120_000;
     public void Validate()
     {
-        if(!double.IsFinite(SizeMm)||SizeMm<=0||SizeMm>1e6)throw new CadValidationException("The mesh size must be a positive number of millimetres.");
-        if(MaximumElements is <1 or >ElementLimit)throw new CadValidationException($"At most {ElementLimit} elements are allowed.");
+        if(!double.IsFinite(SizeMm)||SizeMm<=0||SizeMm>1e6)throw CadMessage.Failure("Kernel.MeshSizeNotPositive","The mesh size must be a positive number of millimetres.");
+        if(MaximumElements is <1 or >ElementLimit)throw CadMessage.Failure("Kernel.MeshElementLimit",$"At most {ElementLimit} elements are allowed.",ElementLimit);
     }
 }
 
@@ -94,7 +94,7 @@ internal sealed class TetMesher
     {
         token.ThrowIfCancellationRequested();
         if(volume.Points.Count>limit/2+1000||volume.Count>20L*limit)
-            throw new CadValidationException($"The mesh needs more than {limit} elements: choose a larger mesh size, or remove small details from the body.");
+            throw CadMessage.Failure("Kernel.MeshNeedsTooManyElementsDetails",$"The mesh needs more than {limit} elements: choose a larger mesh size, or remove small details from the body.",limit);
     }
 
     // ---- edges
@@ -182,7 +182,7 @@ internal sealed class TetMesher
             corner[c]=-1;
             if(surface.CornerFaces[c].Length==0)continue;
             corner[c]=Add(surface.Corners[c],new(){Faces=[..surface.CornerFaces[c]],Edge=-1,Corner=c});
-            if(corner[c]<0)throw new CadValidationException("Two corners of the body are too close together to be meshed.");
+            if(corner[c]<0)throw CadMessage.Failure("Kernel.MeshCornersTooClose","Two corners of the body are too close together to be meshed.");
         }
         for(int e=0;e<surface.Edges.Length;e++)
         {
@@ -313,7 +313,7 @@ internal sealed class TetMesher
         // A few scattered points per face start the refinement; faces that already have corners need fewer.
         for(int f=0;f<surface.FaceCount;f++)
         {
-            var list=faceTrees.Triangles(f);if(list.Count==0)throw new CadValidationException("A face of the body has no triangulation.");
+            var list=faceTrees.Triangles(f);if(list.Count==0)throw CadMessage.Failure("Kernel.MeshFaceNoTriangulation","A face of the body has no triangulation.");
             int wanted=Math.Min(12,list.Count);
             for(int k=0;k<wanted;k++)
             {
@@ -451,7 +451,7 @@ internal sealed class TetMesher
     {
         double a=1.1*size;var extent=tree.Max-tree.Min;
         long nx=(long)Math.Floor(extent.X/a),ny=(long)Math.Floor(extent.Y/a),nz=(long)Math.Floor(extent.Z/a);
-        if((nx+1)*(ny+1)*(nz+1)>8L*limit)throw new CadValidationException($"The mesh needs more than {limit} elements: choose a larger mesh size.");
+        if((nx+1)*(ny+1)*(nz+1)>8L*limit)throw CadMessage.Failure("Kernel.MeshNeedsTooManyElements",$"The mesh needs more than {limit} elements: choose a larger mesh size.",limit);
         // Centred in the box, so that a symmetric body gets a symmetric lattice; runs through the thinnest direction last.
         var low=tree.Min+(extent-new Vector3d(nx*a,ny*a,nz*a))/2;
         for(long i=0;i<=nx;i++)
@@ -544,7 +544,7 @@ internal sealed class TetMesher
         }
         Relabel(label);
         for(int t=0;t<volume.Count;t++)if(label[t])inside.Add(t);
-        if(inside.Count==0)throw new MeshShapeException("No elements were found inside the body: choose a smaller mesh size.");
+        if(inside.Count==0)throw new CadMessage("Kernel.MeshNoElementsInside","No elements were found inside the body: choose a smaller mesh size.").On(new MeshShapeException("No elements were found inside the body: choose a smaller mesh size."));
         foreach(int t in inside)
         {
             var tet=new int[4];

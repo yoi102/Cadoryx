@@ -15,6 +15,7 @@ internal sealed partial class CadCommandContext(CadDocumentViewModel document, D
     public void ValidateInvocation()
     {
         if (document.IsDetached || document.IsClosingRequested) throw new InvalidOperationException("The active document is closing or detached.");
+        if (document.IsLockedByEditor) throw new InvalidOperationException(Cadoryx.Lang.Strings.Strings.EditorOpenBlocked);
         expectation.Validate(document.Session.Snapshot);
     }
     private void EnsureEditable()

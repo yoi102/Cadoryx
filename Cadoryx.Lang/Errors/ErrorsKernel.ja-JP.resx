@@ -1,0 +1,772 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Kernel.AnalyticBranchRequired" xml:space="preserve"><value>解析分岐を明示的に指定する必要があります。</value></data>
+  <data name="Kernel.AnalyticStopDegenerateDerivatives" xml:space="preserve"><value>解析停止面の導関数が縮退しています。</value></data>
+  <data name="Kernel.AnalyticStopDegenerateRadius" xml:space="preserve"><value>解析停止面の半径が縮退しています。</value></data>
+  <data name="Kernel.AnalyticStopDegenerateUV" xml:space="preserve"><value>解析停止面の UV 領域が縮退しています。</value></data>
+  <data name="Kernel.AssemblyBodyNotInDefinition" xml:space="preserve"><value>選択したボディはこのインスタンスの定義にありません。</value></data>
+  <data name="Kernel.AssemblyBRepMapChanged" xml:space="preserve"><value>選択した BRep の対応が変わりました。面またはエッジを再選択してください。</value></data>
+  <data name="Kernel.AssemblyInstancePathGone" xml:space="preserve"><value>選択したインスタンスのパスはもう存在しません。</value></data>
+  <data name="Kernel.AttachmentDiffersFromBRep" xml:space="preserve"><value>アタッチ先が元の BRep の根拠と異なります。</value></data>
+  <data name="Kernel.AttachmentHistoryChainUnproven" xml:space="preserve"><value>製造アタッチ先に、証明された元の履歴チェーンが 1 本だけ存在しなくなりました：{0}</value></data>
+  <data name="Kernel.AttachmentNoFiniteBoundary" xml:space="preserve"><value>選択したトポロジに有限で縮退していない境界のアタッチ先がありません。</value></data>
+  <data name="Kernel.AttachmentOccurrenceMissing" xml:space="preserve"><value>アタッチ先のインスタンスが見つかりません。</value></data>
+  <data name="Kernel.BackwardVertexBehindProfile" xml:space="preserve"><value>逆方向の頂点がプロファイルの後ろにあるか、遠すぎます。</value></data>
+  <data name="Kernel.BendFacesNotRotation" xml:space="preserve"><value>曲げの面同士が、その軸まわりの回転で対応していません。</value></data>
+  <data name="Kernel.BendJoinsMoreThanTwoFaces" xml:space="preserve"><value>曲げが 3 つ以上の平面をつないでいます。</value></data>
+  <data name="Kernel.BendNotEndingOnTangentFace" xml:space="preserve"><value>曲げが接する平面で終わっていません。</value></data>
+  <data name="Kernel.BendTighterThanThickness" xml:space="preserve"><value>曲げが板厚よりきつくなっています。</value></data>
+  <data name="Kernel.BodiesNoWeldableEdge" xml:space="preserve"><value>ボディ同士が、溶接できる開いたコーナーを持つ直線または円形のエッジに沿って接していません。</value></data>
+  <data name="Kernel.BodyCouldNotBeCopied" xml:space="preserve"><value>ボディをコピーできませんでした。</value></data>
+  <data name="Kernel.BodyNoMeasurableVolume" xml:space="preserve"><value>ボディに測定可能な体積がありません。</value></data>
+  <data name="Kernel.BodyScaleFailed" xml:space="preserve"><value>ボディを拡大縮小できませんでした。</value></data>
+  <data name="Kernel.BodySplitByPlaneFailed" xml:space="preserve"><value>この平面でボディを分割できませんでした。</value></data>
+  <data name="Kernel.BooleanHistoryMissingSourceSlot" xml:space="preserve"><value>ネイティブのブーリアン演算履歴にソースのトポロジスロットが欠落しています。</value></data>
+  <data name="Kernel.BooleanHistoryRelationUnknown" xml:space="preserve"><value>不明なネイティブのブーリアン演算の関係です。</value></data>
+  <data name="Kernel.BooleanHistorySourceLocatorInvalid" xml:space="preserve"><value>ネイティブのブーリアン演算のソース位置指定子が無効です。</value></data>
+  <data name="Kernel.BooleanHistoryTargetLocatorInvalid" xml:space="preserve"><value>ネイティブのブーリアン演算のターゲット位置指定子が無効です。</value></data>
+  <data name="Kernel.BoundChamferEdgeMissing" xml:space="preserve"><value>関連付けられた面取りのエッジまたはサポート面がありません。</value></data>
+  <data name="Kernel.BoundEdgeNotInTarget" xml:space="preserve"><value>関連付けられたエッジが正確な対象 BRep にありません。</value></data>
+  <data name="Kernel.BranchDomainDegenerate" xml:space="preserve"><value>正確な分岐領域の境界が縮退しています。</value></data>
+  <data name="Kernel.BranchHasNoMaterial" xml:space="preserve"><value>元の有限面には、明示的に選択した解析分岐上の材料がありません。</value></data>
+  <data name="Kernel.BridgeNeedsAdjacentSlots" xml:space="preserve"><value>ブリッジには、明示的に隣接する 2 つのソーススロットが必要です。</value></data>
+  <data name="Kernel.BridgeUndeclaredParallelPrefix" xml:space="preserve"><value>ブリッジは宣言されていない平行ソースの接頭部を継承できません。</value></data>
+  <data name="Kernel.BrokenOutHatchPatternsInvalid" xml:space="preserve"><value>ソースに揃えた断面ハッチングのパターンが無効です。</value></data>
+  <data name="Kernel.BrokenOutNeedsDepthAndCircle" xml:space="preserve"><value>部分断面図には有限の深さと破断円が必要です。</value></data>
+  <data name="Kernel.BrokenOutNeedsUnitDirection" xml:space="preserve"><value>部分断面図には単位長さの視線方向が必要です。</value></data>
+  <data name="Kernel.BrokenOutOutlineNotFlat" xml:space="preserve"><value>破断輪郭が平らな面になりません。</value></data>
+  <data name="Kernel.BrokenOutStrokeBudgetExceeded" xml:space="preserve"><value>部分断面の投影がストローク数の上限を超えています。</value></data>
+  <data name="Kernel.CamBodyMustBeOneSolid" xml:space="preserve"><value>加工対象のボディは 1 つのソリッドである必要があります。</value></data>
+  <data name="Kernel.CamBodyNoFiniteBounds" xml:space="preserve"><value>ボディに有限の範囲がありません。</value></data>
+  <data name="Kernel.CamBodyNoProducingFeature" xml:space="preserve"><value>加工対象のボディに現在それを生成するフィーチャーがありません。</value></data>
+  <data name="Kernel.CamBodyNoSuchFace" xml:space="preserve"><value>ボディにその面がありません。</value></data>
+  <data name="Kernel.CamBodyPlacementFailed" xml:space="preserve"><value>ボディをセットアップに配置できませんでした。</value></data>
+  <data name="Kernel.CamBodyTooDetailed" xml:space="preserve"><value>ボディが詳細すぎて工具経路を確認できません。</value></data>
+  <data name="Kernel.CamBoundaryCircleNotInPlane" xml:space="preserve"><value>境界の円が面の平面上にありません。</value></data>
+  <data name="Kernel.CamBoundaryCurveNotApproximated" xml:space="preserve"><value>境界曲線を弦公差内で近似できませんでした。</value></data>
+  <data name="Kernel.CamBoundaryCurveStationaryPoint" xml:space="preserve"><value>境界曲線に停留点があります。</value></data>
+  <data name="Kernel.CamBoundaryDegenerateEdge" xml:space="preserve"><value>境界に縮退したエッジが含まれています。</value></data>
+  <data name="Kernel.CamBoundaryEdgeLeavesPlane" xml:space="preserve"><value>境界エッジが面の平面から外れています。</value></data>
+  <data name="Kernel.CamBoundaryLoopEmpty" xml:space="preserve"><value>境界ループが何も囲んでいません。</value></data>
+  <data name="Kernel.CamBoundaryNotOnPlanarFace" xml:space="preserve"><value>境界は平面の面に属している必要があります。</value></data>
+  <data name="Kernel.CamBoundaryTooManyPieces" xml:space="preserve"><value>境界に必要な分割数が多すぎます。より大きい弦公差を使用してください。</value></data>
+  <data name="Kernel.CamBoundaryUnboundedEdge" xml:space="preserve"><value>境界に無限のエッジが含まれています。</value></data>
+  <data name="Kernel.CamCuttingMoveTooShort" xml:space="preserve"><value>切削移動が短すぎて検証できません。</value></data>
+  <data name="Kernel.CamFaceBoundaryNotClosed" xml:space="preserve"><value>面の境界が閉じていません。</value></data>
+  <data name="Kernel.CamFaceBoundaryUnreadable" xml:space="preserve"><value>面の境界を完全に読み取れませんでした。</value></data>
+  <data name="Kernel.CamFaceNeedsOneOuterBoundary" xml:space="preserve"><value>面には外側の境界がちょうど 1 つ必要です。</value></data>
+  <data name="Kernel.CamFaceNoOuterBoundary" xml:space="preserve"><value>面に外側の境界がありません。</value></data>
+  <data name="Kernel.CamFaceNotDividedAtHeight" xml:space="preserve"><value>部品の面を切削高さで分割できませんでした。パスを検証できません。</value></data>
+  <data name="Kernel.CamFaceNotTriangulated" xml:space="preserve"><value>ボディの面を三角形分割できませんでした。パスを検証できません。</value></data>
+  <data name="Kernel.CamIslandBodyNotMeasured" xml:space="preserve"><value>アイランド上のボディを測定できませんでした。</value></data>
+  <data name="Kernel.CamIslandOutlineNotFace" xml:space="preserve"><value>アイランドの輪郭を面として読み取れませんでした。</value></data>
+  <data name="Kernel.CamNothingToCheck" xml:space="preserve"><value>確認するものがありません。</value></data>
+  <data name="Kernel.CamPathTooManyPiecesAlongPart" xml:space="preserve"><value>パスのうち部品に沿って進む部分が {0} を超え、すべてを正確に測定できません。より大きい弦公差を使用するか、ループを減らしてください。</value></data>
+  <data name="Kernel.CamPlaneNotPerpendicularToTool" xml:space="preserve"><value>面またはスケッチ平面が工具軸に垂直ではありません。</value></data>
+  <data name="Kernel.CamTooManyVerticalCylinders" xml:space="preserve"><value>ボディに垂直な円筒面が 500 を超えてあります。</value></data>
+  <data name="Kernel.CamTopologySelectionStale" xml:space="preserve"><value>正確なトポロジ選択が古くなっています。もう一度選択してください。</value></data>
+  <data name="Kernel.ChamferSupportFaceMissing" xml:space="preserve"><value>面取りのサポート面が見つからないか、あいまいです。</value></data>
+  <data name="Kernel.ChannelNeedsOneSectionBoundary" xml:space="preserve"><value>チャネルには断面境界がちょうど 1 つ必要です。</value></data>
+  <data name="Kernel.CircularDatumDegenerate" xml:space="preserve"><value>円形データムが縮退しているか短すぎて、中心を特定できません。</value></data>
+  <data name="Kernel.CircularDatumRadiusInvalid" xml:space="preserve"><value>円形データムの半径が無効です。</value></data>
+  <data name="Kernel.CircularOffsetZeroRadius" xml:space="preserve"><value>円形のオフセットが半径ゼロの消失点を越えています。</value></data>
+  <data name="Kernel.ClampedSplineEndpointsMismatch" xml:space="preserve"><value>クランプ スプラインの端点は制御点と一致しなければなりません。</value></data>
+  <data name="Kernel.ClosingFaceNotInSource" xml:space="preserve"><value>閉じる面が選択したソースのネイティブなメンバーではありません。</value></data>
+  <data name="Kernel.ConicalBendNotSquare" xml:space="preserve"><value>円錐曲げの端が曲げ線に対して直角になっていません。</value></data>
+  <data name="Kernel.ConnectionLostSourceEndpoints" xml:space="preserve"><value>自然接続またはブリッジ接続で、宣言された有向ソースの端点が失われました。</value></data>
+  <data name="Kernel.ConnectionMustKeepPrimitive" xml:space="preserve"><value>接続は明示的なプリミティブ定義を保持する必要があります。</value></data>
+  <data name="Kernel.ConnectionNeedsParallelOutputs" xml:space="preserve"><value>接続には、隣接する各ソースごとに宣言された完全な平行出力が 1 つ必要です。</value></data>
+  <data name="Kernel.ConnectionPrimitiveUnknown" xml:space="preserve"><value>不明な正確な接続プリミティブです。</value></data>
+  <data name="Kernel.ConnectionWitnessAdjacencyChanged" xml:space="preserve"><value>領域接続の証跡で、有向ソースの隣接関係が変化しました。</value></data>
+  <data name="Kernel.ConnectionWitnessDiffersFromOutput" xml:space="preserve"><value>接続の証跡が、コピーした平行出力の範囲と一致しません。</value></data>
+  <data name="Kernel.ConnectionWitnessesIncomplete" xml:space="preserve"><value>領域接続の証跡が、元のコーナーの集合全体をカバーしていません。</value></data>
+  <data name="Kernel.ContactToleranceRange" xml:space="preserve"><value>接触公差は 0 より大きく 1 mm 以下である必要があります。</value></data>
+  <data name="Kernel.ContourAssignmentIncomplete" xml:space="preserve"><value>ネイティブの輪郭の割り当てが完全でないか、一意ではありません。</value></data>
+  <data name="Kernel.ContourChooseOperationAndEdge" xml:space="preserve"><value>輪郭操作と正確なエッジを選択してください。</value></data>
+  <data name="Kernel.ContourDiffersFromReviewedEvidence" xml:space="preserve"><value>ネイティブの輪郭のメンバー、順序、方向が確認済みの根拠と異なります。再検出し、明示的に再選択してください。</value></data>
+  <data name="Kernel.ContourFilletNoSupportFace" xml:space="preserve"><value>フィレットの検出ではサポート面を使用しません。</value></data>
+  <data name="Kernel.ContourNativeDiscoveryFailed" xml:space="preserve"><value>ネイティブの輪郭検出に失敗しました：{0}</value></data>
+  <data name="Kernel.ContourOrdinalsIncomplete" xml:space="preserve"><value>ネイティブの輪郭番号が完全でないか、有界ではありません。</value></data>
+  <data name="Kernel.ContourRadiusLawUnknown" xml:space="preserve"><value>不明な輪郭半径の法則です。</value></data>
+  <data name="Kernel.ContourRestoreSuppressedSource" xml:space="preserve"><value>まず抑制された輪郭のソースを復元してください。</value></data>
+  <data name="Kernel.ContourSelectionDiffersFromSource" xml:space="preserve"><value>輪郭の選択が正確なネイティブのソースと異なります。明示的に再選択してください。</value></data>
+  <data name="Kernel.ContourSupportFaceSameSource" xml:space="preserve"><value>同じ正確なソース上のサポート面を選択してください。</value></data>
+  <data name="Kernel.ControlPointNotProjectable" xml:space="preserve"><value>制御点をサーフェスに投影できません。</value></data>
+  <data name="Kernel.ControlPointOneFace" xml:space="preserve"><value>制御点は 1 つの面に属します。その面だけを選択してください。</value></data>
+  <data name="Kernel.ControlPointOnFaceBorder" xml:space="preserve"><value>制御点 {0} は {1}×{2} 面の境界上にあります。動かすと隣接面のエッジが動きます。</value></data>
+  <data name="Kernel.CopiedCurveIntervalMissing" xml:space="preserve"><value>コピーしたネイティブ曲線の区間がありません。</value></data>
+  <data name="Kernel.CopiedFilledRegionAreaDiffers" xml:space="preserve"><value>コピーした塗りつぶし領域の面積がネイティブの結果と一致しません。</value></data>
+  <data name="Kernel.CopiedRegionBoundaryAreaDiffers" xml:space="preserve"><value>コピーした領域の境界がネイティブの面積と一致しません：面={0:R}、輪郭={1:R}。</value></data>
+  <data name="Kernel.CopiedRegionFaceInvalid" xml:space="preserve"><value>コピーした領域の面の形状が無効か、自己干渉があります。</value></data>
+  <data name="Kernel.CopiedRegionSegmentChanged" xml:space="preserve"><value>コピーした領域セグメントの正確な有限形状が変化しました。</value></data>
+  <data name="Kernel.CornerJoinUnknown" xml:space="preserve"><value>不明なコーナーの結合方法です。</value></data>
+  <data name="Kernel.CurvedFlangePastArcCentre" xml:space="preserve"><value>曲線エッジ {0} のフランジが円弧の中心を越えています。半径を大きくするかフランジを短くしてください。</value></data>
+  <data name="Kernel.CurveFamilyUnsupported" xml:space="preserve"><value>サポートされていない正確な曲線の種類です。不明なネイティブエッジはサンプリングされません。</value></data>
+  <data name="Kernel.CurveNeedsOneRepresentation" xml:space="preserve"><value>曲線にはちょうど 1 つの形状表現が必要です。</value></data>
+  <data name="Kernel.CurveParameterOutOfRange" xml:space="preserve"><value>曲線パラメーターは [0,1] の範囲内である必要があります。</value></data>
+  <data name="Kernel.CyclicSourceAssembly" xml:space="preserve"><value>ソースのアセンブリに循環があります。</value></data>
+  <data name="Kernel.DatumConeNoTaper" xml:space="preserve"><value>円錐面に測定可能なテーパーがありません。</value></data>
+  <data name="Kernel.DatumCrossSectionsInconsistent" xml:space="preserve"><value>解析的な断面がネイティブのサーフェスの種類と一致しません。</value></data>
+  <data name="Kernel.DatumCylinderAngleAmbiguous" xml:space="preserve"><value>円筒面の角度範囲があいまいです。</value></data>
+  <data name="Kernel.DatumEdgeNotAnalyticCircle" xml:space="preserve"><value>選択したエッジは縮退していない解析的な円ではありません。</value></data>
+  <data name="Kernel.DatumOnlyAnalyticCircle" xml:space="preserve"><value>データムにできるのは、縮退していない解析的な円形エッジのみです。</value></data>
+  <data name="Kernel.DatumOnlyAnalyticFaces" xml:space="preserve"><value>アセンブリのデータムにできるのは、解析的な平面、円筒面、球面、円錐面、トーラス面のみです。</value></data>
+  <data name="Kernel.DatumRoundFaceAngleAmbiguous" xml:space="preserve"><value>回転面の角度範囲があいまいです。</value></data>
+  <data name="Kernel.DatumRoundFaceTooShort" xml:space="preserve"><value>回転面が短すぎて、軸を特定できません。</value></data>
+  <data name="Kernel.DatumSelectAnalyticPlaneOrCircle" xml:space="preserve"><value>正確な解析的な平面、円筒、円錐、または円形エッジを選択してください。</value></data>
+  <data name="Kernel.DatumSelectFaceOrCircularEdge" xml:space="preserve"><value>平面、円筒面、球面、円錐面、トーラス面、または円形エッジを選択してください。</value></data>
+  <data name="Kernel.DatumSelectionAssetMismatch" xml:space="preserve"><value>データムの選択とアセットの識別が異なるか、アダプターがサポートされていません。</value></data>
+  <data name="Kernel.DatumSelectionBRepChanged" xml:space="preserve"><value>正確なデータムの選択が元の BRep と一致しなくなりました。</value></data>
+  <data name="Kernel.DatumSourceChangedInspectRevision" xml:space="preserve"><value>正確なデータムのソースが変更されました。現在のフィーチャーのリビジョンを確認してください。</value></data>
+  <data name="Kernel.DatumSourceChangedSelectCurrent" xml:space="preserve"><value>正確なデータムのソースが変更されました。現在の面またはエッジを明示的に選択してください。</value></data>
+  <data name="Kernel.DatumSourcePageBudgetInvalid" xml:space="preserve"><value>データムのソースのページ上限が無効です。</value></data>
+  <data name="Kernel.DatumSourceTopologyBudgetExceeded" xml:space="preserve"><value>ソースが正確なトポロジインデックスの上限を超えています。</value></data>
+  <data name="Kernel.DatumStoredValuesDiffer" xml:space="preserve"><value>保存されている解析的なデータムの値が正確なネイティブのアセットと異なります。</value></data>
+  <data name="Kernel.DatumSurfaceDegenerateDomain" xml:space="preserve"><value>解析サーフェスの角度領域または軸方向領域が縮退しています。</value></data>
+  <data name="Kernel.DatumSurfaceNoFiniteBounds" xml:space="preserve"><value>選択した解析サーフェスに有限のパラメーター範囲がありません。</value></data>
+  <data name="Kernel.DatumSurfaceNoUniqueAxis" xml:space="preserve"><value>解析サーフェスに一意の軸方向がありません。</value></data>
+  <data name="Kernel.DatumTorusNoMajorRadius" xml:space="preserve"><value>トーラス面に測定可能な大半径がありません。</value></data>
+  <data name="Kernel.DatumTorusTooNarrow" xml:space="preserve"><value>トーラス面が細すぎて、軸とチューブを特定できません。</value></data>
+  <data name="Kernel.DefeatureDeletionNotSourceFace" xml:space="preserve"><value>フィーチャー除去の削除の証拠が正確なソース面ではありません。</value></data>
+  <data name="Kernel.DefeatureDeletionUnconfirmed" xml:space="preserve"><value>フィーチャー除去の履歴で、明示的な削除セット全体が確認されませんでした。</value></data>
+  <data name="Kernel.DefeatureHistoryIncomplete" xml:space="preserve"><value>フィーチャー除去の履歴が、すべてのソースの面、エッジ、頂点を説明していません。</value></data>
+  <data name="Kernel.DefeatureNeedsOneOperand" xml:space="preserve"><value>フィーチャー除去には正確なソースのオペランドが 1 つ必要です。</value></data>
+  <data name="Kernel.DefeatureProvenanceUnverified" xml:space="preserve"><value>フィーチャー除去の履歴の由来が検証されていません。</value></data>
+  <data name="Kernel.DefeatureSourceHistoryInvalid" xml:space="preserve"><value>フィーチャー除去の完全なサブシェイプのソース履歴が無効です。</value></data>
+  <data name="Kernel.DeferredEquationNeedsActiveGroup" xml:space="preserve"><value>遅延方程式のメタデータには現在の完全なアクティブグループが必要です。</value></data>
+  <data name="Kernel.DeformNeedsOneFace" xml:space="preserve"><value>変形には面が 1 つだけのシートが必要です。</value></data>
+  <data name="Kernel.DeformNeedsSheet" xml:space="preserve"><value>変形で編集するのは開いたシートで、ソリッドではありません。</value></data>
+  <data name="Kernel.DeformNeedsUntrimmedFace" xml:space="preserve"><value>変形にはトリムされていない面が必要です。トリムは失われます。</value></data>
+  <data name="Kernel.DeliveryNeedsExchangeFormat" xml:space="preserve"><value>測定用の交換形式を少なくとも 1 つ選択してください。</value></data>
+  <data name="Kernel.DerivedEquationsLostOutputIds" xml:space="preserve"><value>派生方程式は所有する正確な出力 ID をすべて保持しなければなりません。</value></data>
+  <data name="Kernel.DerivedEquationsNeedNaturalGroups" xml:space="preserve"><value>派生ローカル方程式には正確なアクティブ自然グループが必要です。</value></data>
+  <data name="Kernel.DevelopedConicalBendNotClosed" xml:space="preserve"><value>展開した円錐曲げが閉じていません。</value></data>
+  <data name="Kernel.DraftAngleNotApplicable" xml:space="preserve"><value>この抜き勾配をすべての側面に適用できません。より小さい角度を試してください。</value></data>
+  <data name="Kernel.DraftBuildFailed" xml:space="preserve"><value>抜き勾配を作成できませんでした。より小さい角度を試してください。</value></data>
+  <data name="Kernel.DraftIncomplete" xml:space="preserve"><value>抜き勾配が完了しませんでした：{0}</value></data>
+  <data name="Kernel.DraftNoSideFaces" xml:space="preserve"><value>ボディに抜き勾配を付ける側面がありません。</value></data>
+  <data name="Kernel.DraftPreflightFailed" xml:space="preserve"><value>抜き勾配の事前チェックに失敗しました：{0}</value></data>
+  <data name="Kernel.DraftStepInvalidPiece" xml:space="preserve"><value>抜き勾配の段から無効な部分ができました。より小さい角度を試してください。</value></data>
+  <data name="Kernel.DraftStepOutsideBody" xml:space="preserve"><value>抜き勾配の段がボディの外にあります。</value></data>
+  <data name="Kernel.DraftStepsNotJoined" xml:space="preserve"><value>抜き勾配の段が 1 つのソリッドに結合されません。より小さい角度を試してください。</value></data>
+  <data name="Kernel.DraftStepSplitsBody" xml:space="preserve"><value>抜き勾配の段がボディを分離した複数の部分に切断しています。</value></data>
+  <data name="Kernel.DrawingAttachmentBodyMissing" xml:space="preserve"><value>図面のアタッチ先のボディが見つかりません。</value></data>
+  <data name="Kernel.DrawingAttachmentBodyStale" xml:space="preserve"><value>図面のアタッチ先のボディが見つからないか、古くなっています。</value></data>
+  <data name="Kernel.DrawingAttachmentBRepChanged" xml:space="preserve"><value>元の BRep が変更されました。アタッチ先を明示的に再選択してください。</value></data>
+  <data name="Kernel.DrawingAttachmentOccurrenceMissing" xml:space="preserve"><value>図面のアタッチ先のインスタンスが見つかりません。</value></data>
+  <data name="Kernel.DrawingHoleSelectShaftOrThread" xml:space="preserve"><value>現在の元の穴の軸壁、または直接作成したねじ山の面を選択してください。</value></data>
+  <data name="Kernel.DrawingInputExceedsTransferBudget" xml:space="preserve"><value>ネイティブ図面の入力が、アセット転送量の上限を超えています。</value></data>
+  <data name="Kernel.DrawingProjectionInvalid" xml:space="preserve"><value>図面の投影が無効です。</value></data>
+  <data name="Kernel.DrawingProjectionNonFinitePoint" xml:space="preserve"><value>図面の投影に有限でない点が含まれています。</value></data>
+  <data name="Kernel.DrawingProjectionPolylineBudget" xml:space="preserve"><value>図面の投影がポリライン数の上限を超えています。</value></data>
+  <data name="Kernel.DrawingProjectionUnsupported" xml:space="preserve"><value>サポートされていない図面の投影です。</value></data>
+  <data name="Kernel.DrawingRequestExceedsJsonBudget" xml:space="preserve"><value>図面作成リクエストが JSON 転送量の上限を超えています。</value></data>
+  <data name="Kernel.DrawingSelectCylindricalSizeWall" xml:space="preserve"><value>現在の元の円筒寸法の壁を選択してください。</value></data>
+  <data name="Kernel.DrawingSelectExactFaceOrEdge" xml:space="preserve"><value>正確な面またはエッジを選択してください。</value></data>
+  <data name="Kernel.DrawingSelectTwoPlanarSizeFaces" xml:space="preserve"><value>1 つのソリッド上で、異なる 2 つの現在の元の平面寸法面を選択してください。</value></data>
+  <data name="Kernel.DrawingSourceMissingOrChanged" xml:space="preserve"><value>正確な図面のソースが見つからないか、他の文書のものか、変更されています。</value></data>
+  <data name="Kernel.DrawingSourcePageBudgetInvalid" xml:space="preserve"><value>図面のソースのページ上限が無効です。</value></data>
+  <data name="Kernel.DrawingSourceTopologyBudgetExceeded" xml:space="preserve"><value>図面のソースがトポロジインデックスの上限を超えています。</value></data>
+  <data name="Kernel.DrawingTemplateImportUnavailable" xml:space="preserve"><value>図面テンプレートのインポートは利用できません。</value></data>
+  <data name="Kernel.DrawingTraceFromAuthoredAttachment" xml:space="preserve"><value>派生スロットではなく、作成時の変更不可のアタッチ先からたどってください。</value></data>
+  <data name="Kernel.DrawingWorkerInstanceCount" xml:space="preserve"><value>図面ワーカーには 1 ～ 256 個のソースインスタンスが必要です。</value></data>
+  <data name="Kernel.DrawingWorkTimedOut" xml:space="preserve"><value>ネイティブ図面の処理が {0:0} 秒を超えました。ソースの範囲を小さくしてください。図面の変更は確定されていません。</value></data>
+  <data name="Kernel.DuplicateReviewInstance" xml:space="preserve"><value>レビューのインスタンスが重複しています。</value></data>
+  <data name="Kernel.EdgeProjectionAdapterUnsupported" xml:space="preserve"><value>サポートされていないエッジ投影アダプターです。</value></data>
+  <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>エッジ投影の識別子が正確なアセットと一致しません。</value></data>
+  <data name="Kernel.EdgeSelectionNoLongerMatchesBRep" xml:space="preserve"><value>正確なエッジ選択が BRep と一致しなくなりました。</value></data>
+  <data name="Kernel.EllipseEndpointsDiffer" xml:space="preserve"><value>楕円の端点が有限区間と一致しません。</value></data>
+  <data name="Kernel.EmptyGeometryCannotReview" xml:space="preserve"><value>空の形状はレビューできません。</value></data>
+  <data name="Kernel.EndTangentSquareToSpline" xml:space="preserve"><value>点 {0} の端点接線がその位置でスプラインに直交しているため、方向が定まりません。</value></data>
+  <data name="Kernel.ExactCurveOperationRejected" xml:space="preserve"><value>正確な曲線操作が拒否されました：{0}</value></data>
+  <data name="Kernel.ExactExpressionWrongConsumer" xml:space="preserve"><value>正確な式は、その式用の処理を使用する必要があります。</value></data>
+  <data name="Kernel.ExactRegionExpressionCount" xml:space="preserve"><value>正確な領域には、順序付きの有限な式が 1 ～ 256 個必要です。</value></data>
+  <data name="Kernel.ExchangeBoundsNoWitness" xml:space="preserve"><value>交換用の境界ボックスに、一貫したネイティブの外側平面距離の根拠がありません：axis={0}, side={1}, plane={2:R}, distance={3:R}, coordinate={4:R}, residual={5:R}, witness=({6:R},{7:R},{8:R}), box=({9:R},{10:R},{11:R})-({12:R},{13:R},{14:R}), solutions={15}。</value></data>
+  <data name="Kernel.ExchangeFileNoModel" xml:space="preserve"><value>交換ファイルに転送できるモデルがありません。</value></data>
+  <data name="Kernel.ExchangeMeasurementFaceBudget" xml:space="preserve"><value>交換の測定が面数の上限を超えました。</value></data>
+  <data name="Kernel.ExchangeMeasurementInvalidTopology" xml:space="preserve"><value>交換の測定には有効なネイティブのトポロジが必要です。</value></data>
+  <data name="Kernel.ExchangeMeasurementLimits" xml:space="preserve"><value>交換の測定は、ボディのインスタンス 256 個、オカレンス 4096 個までに制限されています。</value></data>
+  <data name="Kernel.ExchangeNoGeometry" xml:space="preserve"><value>測定する形状がありません。</value></data>
+  <data name="Kernel.ExchangePartInvalidBRep" xml:space="preserve"><value>交換部品「{0}」（{1}）が正確な BRep 検証に失敗しました：{2}</value></data>
+  <data name="Kernel.ExpectedFiniteSurfaceExtrusion" xml:space="preserve"><value>有限サーフェス押し出しのレシピが必要です。</value></data>
+  <data name="Kernel.ExpectedIndependentFiniteExtrusion" xml:space="preserve"><value>独立した有限サーフェス押し出しが必要です。</value></data>
+  <data name="Kernel.ExportFormatsSupported" xml:space="preserve"><value>エクスポートは STEP、IGES、STL、OBJ、3MF に対応しています。</value></data>
+  <data name="Kernel.ExpressionBoundaryCurveCount" xml:space="preserve"><value>式の境界には、明示的に順序付けた曲線が 1～256 本必要です。</value></data>
+  <data name="Kernel.ExpressionEndpointsDiffer" xml:space="preserve"><value>式曲線の端点が正確な有限区間と一致しません。</value></data>
+  <data name="Kernel.ExpressionExchangeConsistency" xml:space="preserve"><value>正確な式の交換が、変更されていない 1e-7 の形状整合性チェックに失敗しました。</value></data>
+  <data name="Kernel.ExpressionExchangeRegionCount" xml:space="preserve"><value>正確な式の交換で材料領域の数が変わりました。</value></data>
+  <data name="Kernel.ExpressionExportNoCircleLine" xml:space="preserve"><value>この式プロファイルには、証明された正確な円/直線による交換表現がありません。正確なオフセットを保持するには Cadoryx 形式で保存してください。このエクスポートでは曲線を近似しません。</value></data>
+  <data name="Kernel.ExpressionExportNoStepOffset" xml:space="preserve"><value>この式プロファイルには、STEP に書き込める正確なネイティブのオフセット曲線がありません。正確なオフセットを保持するには Cadoryx 形式で保存してください。このエクスポートでは曲線を近似しません。</value></data>
+  <data name="Kernel.ExpressionPreparationChangedOrder" xml:space="preserve"><value>式の前処理で作成時の順序または方向が変わりました。</value></data>
+  <data name="Kernel.ExpressionRegionInvalidGeometry" xml:space="preserve"><value>正確な式の領域の形状が無効か、自己干渉があります。</value></data>
+  <data name="Kernel.ExpressionRegionNoArea" xml:space="preserve"><value>正確な式の領域に正の面積がありません。</value></data>
+  <data name="Kernel.ExpressionRegularityNotCertified" xml:space="preserve"><value>正確な式の正則性が証明されていません：{0}</value></data>
+  <data name="Kernel.ExpressionRevolutionOutsideHalfPlane" xml:space="preserve"><value>正確な式による回転境界が、その径方向の半平面の外側にあります。</value></data>
+  <data name="Kernel.ExpressionTouchesRevolutionAxis" xml:space="preserve"><value>正確な式は、内部で回転軸に接したり交差したりできません。</value></data>
+  <data name="Kernel.ExtendFaceEdgeInsideDomain" xml:space="preserve"><value>面 {0} の UV 領域内にエッジがあります。自由境界の延長には、トリムされていない面が必要です。</value></data>
+  <data name="Kernel.ExtendFaceTrimmed" xml:space="preserve"><value>面 {0} はトリムされています。自由境界の延長には、4 本のアイソラインで囲まれた面が必要です。</value></data>
+  <data name="Kernel.ExtendNeedsOpenSheet" xml:space="preserve"><value>延長には、ソリッドではなく開いたシートが必要です。</value></data>
+  <data name="Kernel.ExtendNeedsSheetWithFaces" xml:space="preserve"><value>延長には面のあるシートが必要です。</value></data>
+  <data name="Kernel.ExtendNeedsSingleFaceSheet" xml:space="preserve"><value>延長には、面がちょうど 1 つのシートが必要です。</value></data>
+  <data name="Kernel.ExtendTooManyFaces" xml:space="preserve"><value>延長できるのは面が 256 個以下のシートだけです。</value></data>
+  <data name="Kernel.ExtrusionDidNotChangeTarget" xml:space="preserve"><value>押し出しでターゲットの材料が変化しませんでした。</value></data>
+  <data name="Kernel.ExtrusionDirectionParallelLimit" xml:space="preserve"><value>押し出し方向が制限平面と平行です。</value></data>
+  <data name="Kernel.ExtrusionExtentOutOfBounds" xml:space="preserve"><value>押し出し範囲がサポートされている範囲外です。</value></data>
+  <data name="Kernel.ExtrusionFaceNoFiniteDomain" xml:space="preserve"><value>選択した面に有限のパラメーター領域がありません。</value></data>
+  <data name="Kernel.ExtrusionInvalidSolidGeometry" xml:space="preserve"><value>押し出しで有効なソリッド形状が生成されませんでした。</value></data>
+  <data name="Kernel.ExtrusionLimitBehindProfile" xml:space="preserve"><value>制限平面がプロファイルの後ろにあるか、遠すぎます。</value></data>
+  <data name="Kernel.ExtrusionLimitFaceChanged" xml:space="preserve"><value>選択した制限面が変更されました。明示的に再選択してください。</value></data>
+  <data name="Kernel.ExtrusionLimitFacesTooMany" xml:space="preserve"><value>制限面の数が多すぎます。モデリング対象の部品を分離してください。</value></data>
+  <data name="Kernel.ExtrusionLimitMustBePlanar" xml:space="preserve"><value>制限は平面の面である必要があります。</value></data>
+  <data name="Kernel.ExtrusionLimitPrecedesProfile" xml:space="preserve"><value>制限平面が開始プロファイルと交差しているか、その手前にあります。</value></data>
+  <data name="Kernel.ExtrusionMustLeaveOneTarget" xml:space="preserve"><value>押し出しの結果はターゲットのソリッドちょうど 1 つである必要があります。</value></data>
+  <data name="Kernel.ExtrusionMustLeaveValidSolid" xml:space="preserve"><value>押し出しの結果は有効なソリッドの材料である必要があります。</value></data>
+  <data name="Kernel.ExtrusionParallelToStopAxis" xml:space="preserve"><value>押し出し方向が円柱停止面の軸と平行です。</value></data>
+  <data name="Kernel.ExtrusionSelectOneTarget" xml:space="preserve"><value>押し出しのターゲットとしてソリッドをちょうど 1 つ選択してください。</value></data>
+  <data name="Kernel.FaceAlreadyHasRadius" xml:space="preserve"><value>面はすでにこの半径です。</value></data>
+  <data name="Kernel.FaceCannotExtendFreeSides" xml:space="preserve"><value>面 {0} は自由な辺の側に延長できません。</value></data>
+  <data name="Kernel.FaceCannotExtendOnSides" xml:space="preserve"><value>この面のサーフェスは、選択した辺の側に延長できません。</value></data>
+  <data name="Kernel.FaceCannotTurnThisFar" xml:space="preserve"><value>ここでは面をこれほど回転できません。{0}</value></data>
+  <data name="Kernel.FaceClosesOnItself" xml:space="preserve"><value>面がそれ自体で閉じているため、エッジが制御点と一緒に動いてしまいます。</value></data>
+  <data name="Kernel.FaceControlPointIndexRange" xml:space="preserve"><value>面には {0}×{1} 個の制御点があります。0 から {2} を選んでください。</value></data>
+  <data name="Kernel.FaceCoversNoBranchMaterial" xml:space="preserve"><value>元の有限面が選択した分岐の材料をまったく覆っていません。</value></data>
+  <data name="Kernel.FaceEdgeNoParameterCurve" xml:space="preserve"><value>面のエッジの 1 つにパラメータ曲線がありません。</value></data>
+  <data name="Kernel.FaceEditRecipeExpected" xml:space="preserve"><value>面編集のレシピが必要です。</value></data>
+  <data name="Kernel.FaceEditRestoreSource" xml:space="preserve"><value>面を選択する前にソースを復元してください。</value></data>
+  <data name="Kernel.FaceEditSelectPlanarFace" xml:space="preserve"><value>正確な平面の面を選択してください。</value></data>
+  <data name="Kernel.FaceHasNoNormal" xml:space="preserve"><value>面に法線がありません。</value></data>
+  <data name="Kernel.FaceHasNoSurface" xml:space="preserve"><value>この面にはサーフェスがありません。</value></data>
+  <data name="Kernel.FaceIsTrimmed" xml:space="preserve"><value>面がトリムされているため、エッジが制御点と一緒に動いてしまいます。</value></data>
+  <data name="Kernel.FaceLacksMovedPole" xml:space="preserve"><value>面に移動した制御点が含まれていません。</value></data>
+  <data name="Kernel.FaceNoFiniteParameterRange" xml:space="preserve"><value>この面には有限のパラメーター範囲がありません。</value></data>
+  <data name="Kernel.FaceNotConvertibleToBSpline" xml:space="preserve"><value>面を B スプラインに変換できませんでした。</value></data>
+  <data name="Kernel.FaceNotExactBSpline" xml:space="preserve"><value>この面は B スプラインとして正確に表せませんでした。</value></data>
+  <data name="Kernel.FaceNotUniqueNativeMember" xml:space="preserve"><value>面が正確なソースのネイティブで一意のメンバーではありません。</value></data>
+  <data name="Kernel.FaceNotWritableAsBSpline" xml:space="preserve"><value>この面は B スプラインとして表せません。</value></data>
+  <data name="Kernel.FaceOffsetFailed" xml:space="preserve"><value>ここでは面を {0:0.###} mm オフセットできません（OCCT オフセットエラー {1}）。より小さい距離を試してください。</value></data>
+  <data name="Kernel.FaceOffsetNoChange" xml:space="preserve"><value>面のオフセットで作成時の方向に材料が変化しませんでした。</value></data>
+  <data name="Kernel.FaceOffsetNotOneSolid" xml:space="preserve"><value>面のオフセット後、1 つのソリッドになりませんでした。</value></data>
+  <data name="Kernel.FaceRemovalHistoryUnconfirmed" xml:space="preserve"><value>ネイティブの完全なサブシェイプ履歴で、選択したすべての面の削除が確認できませんでした。部分的な結果や変化のない結果は拒否されます。</value></data>
+  <data name="Kernel.FaceRemovalMutatedSource" xml:space="preserve"><value>ネイティブの面削除が元の表現を変更しました。</value></data>
+  <data name="Kernel.FaceRemovalNoChange" xml:space="preserve"><value>面の削除で検証済みの形状変化が生じませんでした。</value></data>
+  <data name="Kernel.FaceTooComplexForSupport" xml:space="preserve"><value>この面は複雑すぎて支持面としてコピーできません。</value></data>
+  <data name="Kernel.FillBoundaryOutOfRange" xml:space="preserve"><value>このシートには閉じた自由境界が {0} 個あります。0 ～ {1} から選んでください。</value></data>
+  <data name="Kernel.FillNeedsOpenSheet" xml:space="preserve"><value>塗りつぶしには、ソリッドではなく開いたシートが必要です。</value></data>
+  <data name="Kernel.FillTangencyNotMet" xml:space="preserve"><value>塗りつぶしがここでシートとの接線連続を満たせません（角度誤差 {0:0.#}°）。G0 を使うか、傾斜の緩い境界にしてください。</value></data>
+  <data name="Kernel.FillTooManyFreeEdges" xml:space="preserve"><value>シートの自由エッジが多すぎて塗りつぶせません。</value></data>
+  <data name="Kernel.FiniteStopAlternateEvaluator" xml:space="preserve"><value>元の有限停止面が代替のサーフェス評価器を使用しています。</value></data>
+  <data name="Kernel.FiniteStopNotAhead" xml:space="preserve"><value>選択した有限停止面は、モデリング範囲内で開始平面より完全に前方になければなりません。</value></data>
+  <data name="Kernel.FiniteStopPartialCap" xml:space="preserve"><value>元の有限停止面がネイティブの終端キャップを部分的にしか覆っていません。</value></data>
+  <data name="Kernel.FiniteSurfaceExtrusionNoChange" xml:space="preserve"><value>有限サーフェス押し出しで、指定した操作の入れ子材料が変化しませんでした。</value></data>
+  <data name="Kernel.FiniteSurfaceFamilyUnproved" xml:space="preserve"><value>選択した有限サーフェスの種類には、完全な方向領域の証明がありません。</value></data>
+  <data name="Kernel.FiniteSurfaceInventoryTooLarge" xml:space="preserve"><value>有限サーフェスの一覧が大きすぎます。モデリング部品を分離してください。</value></data>
+  <data name="Kernel.FiniteSurfaceReplayDiffers" xml:space="preserve"><value>保存された有限サーフェスの結果が、正確な再実行の結果と異なります。</value></data>
+  <data name="Kernel.FixedProfileIslandOneHole" xml:space="preserve"><value>固定プロファイルのアイランドは、厳密に 1 つの穴だけに属する必要があります。</value></data>
+  <data name="Kernel.FlangesCollide" xml:space="preserve"><value>フランジ同士またはベースと干渉しています（体積 {0:0.###} 対 {1:0.###} mm³）。逃げを追加するかフランジを短くしてください。</value></data>
+  <data name="Kernel.FlatPatternFallsApart" xml:space="preserve"><value>展開形状が複数の部分に分かれています。</value></data>
+  <data name="Kernel.FlatPatternOverlaps" xml:space="preserve"><value>展開形状が自己重複しています（{1:0.###} mm² のうち {0:0.###}）。部品に逃げを追加してください。</value></data>
+  <data name="Kernel.FreeBoundaryNotFilled" xml:space="preserve"><value>自由境界を塗りつぶせませんでした。</value></data>
+  <data name="Kernel.FreeEdgeMustBoundOneFace" xml:space="preserve"><value>自由境界のエッジは、ちょうど 1 つのシート面の境界である必要があります。</value></data>
+  <data name="Kernel.FreeEdgeNoSupportingFace" xml:space="preserve"><value>自由境界のエッジに、接線塗りつぶし用の支持面がありません。</value></data>
+  <data name="Kernel.FreeformEndpointsDiffer" xml:space="preserve"><value>自由曲線の端点が有限区間と一致しません。</value></data>
+  <data name="Kernel.FreeformRevolutionOutsideHalfPlane" xml:space="preserve"><value>コピーした自由曲線の回転境界が、宣言された径方向の半平面の外側にあります。</value></data>
+  <data name="Kernel.FreeformTouchesRevolutionAxis" xml:space="preserve"><value>コピーした自由曲線の境界は、内部で回転軸に接したり交差したりできません。</value></data>
+  <data name="Kernel.FromUntilAlternateEvaluator" xml:space="preserve"><value>元の開始/終了サーフェスの 1 つが代替評価器を使用しています。</value></data>
+  <data name="Kernel.FromUntilChangedSource" xml:space="preserve"><value>開始/終了の構築により、元のソースまたは完全な限界グラフが変更されました。</value></data>
+  <data name="Kernel.FromUntilLimitCheckIncomplete" xml:space="preserve"><value>OCCT は元の有限な開始／終了の限界の自己干渉チェックを完了できませんでした。この限界は拒否されます。</value></data>
+  <data name="Kernel.FromUntilLimitInvalid" xml:space="preserve"><value>元の有限の開始/終了限界が無効か、自己干渉しています。</value></data>
+  <data name="Kernel.FromUntilNeedsBothBranches" xml:space="preserve"><value>有限の開始/終了押し出しには、両方の限界で分岐を明示的に選ぶ必要があります。</value></data>
+  <data name="Kernel.FromUntilNeedsNearBranches" xml:space="preserve"><value>方向に一価な有限の開始/終了押し出しには、両方の限界で近い側の分岐を明示的に選ぶ必要があります。</value></data>
+  <data name="Kernel.FromUntilNoStartProfile" xml:space="preserve"><value>開始/終了の完全な開始材料プロファイルがありません。</value></data>
+  <data name="Kernel.FromUntilProfileNotPlanar" xml:space="preserve"><value>開始/終了の完全なプロファイルは、正確な平面サポート上になければなりません。</value></data>
+  <data name="Kernel.FromUntilProofRejectedLimits" xml:space="preserve"><value>有限の開始/終了の材料証明が選択した限界を拒否しました：{0}</value></data>
+  <data name="Kernel.FromUntilStartOmitsHole" xml:space="preserve"><value>開始/終了の開始材料に、指定した穴またはアイランドが含まれていません。</value></data>
+  <data name="Kernel.GeneralSurfaceInjectivityUnproved" xml:space="preserve"><value>一般サーフェスの方向の単射性が証明されていません：{0} {1} {2}</value></data>
+  <data name="Kernel.GeneralSurfaceTrimBoundaries" xml:space="preserve"><value>一般サーフェスには、あいまいな面積、シーム、縮退のない、すべての正確な有限トリム境界が必要です。</value></data>
+  <data name="Kernel.GuidedAuthoringInvalidBRep" xml:space="preserve"><value>ガイド付きモデリングで無効な BRep が生成されました。</value></data>
+  <data name="Kernel.GuidedAuthoringSelfInterference" xml:space="preserve"><value>ガイド付きモデリングにネイティブの自己干渉または未分類の不具合があります。</value></data>
+  <data name="Kernel.GuidedBoundaryCurveBudget" xml:space="preserve"><value>ガイド式の境界が曲線数の上限を超えています。</value></data>
+  <data name="Kernel.GuidedCanonicalizationChangedOrder" xml:space="preserve"><value>ガイドの正規化により、指定された順序が変わりました。</value></data>
+  <data name="Kernel.GuidedCircleNonpositiveRadius" xml:space="preserve"><value>正規化されたガイド円の半径が正ではありません。</value></data>
+  <data name="Kernel.GuidedCurveApproximationBound" xml:space="preserve"><value>ガイド曲線の準備が宣言された近似の上限を満たしませんでした。</value></data>
+  <data name="Kernel.GuidedHoleNotContained" xml:space="preserve"><value>ガイド付きの穴/アイランドが、指定したボリューム全体で内側に収まっていません。</value></data>
+  <data name="Kernel.GuidedLoftLeavesGuide" xml:space="preserve"><value>ガイド付きロフトのサーフェスがガイドから 1e-7 mm を超えて離れています。</value></data>
+  <data name="Kernel.GuidedLoftLeavesSectionAngle" xml:space="preserve"><value>ガイド付きロフトのサーフェスが、端の接線から {0:G3} rad ずれて断面を離れています。</value></data>
+  <data name="Kernel.GuidedLoftSurfaceNotExact" xml:space="preserve"><value>ガイド付きロフトのサーフェスを正確に表現できませんでした。</value></data>
+  <data name="Kernel.GuidedOccurrenceNeedsSweepLoft" xml:space="preserve"><value>完全なガイド付きインスタンスのモデリングには、スイープまたはロフトのレシピが必要です。</value></data>
+  <data name="Kernel.GuidedOutputKindMismatch" xml:space="preserve"><value>ガイド付きモデリングの出力が、明示的に要求したソリッドまたはシートと異なります。</value></data>
+  <data name="Kernel.GuidedReportNeedsEvaluation" xml:space="preserve"><value>ガイド付きモデリングのレポートには、実際のスイープまたはロフトの評価が必要です。</value></data>
+  <data name="Kernel.GuidedSweepApproximationExceeded" xml:space="preserve"><value>ガイド付きスイープがネイティブのサーフェス近似の上限を超えました（推定 {0:G3} mm、許容 1e-7 mm）。</value></data>
+  <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>合成したネイティブ履歴がエントリ数の上限を超えています。</value></data>
+  <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>合成したネイティブ履歴が段階数の上限を超えています。</value></data>
+  <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>ネイティブ履歴の段階が欠けています。</value></data>
+  <data name="Kernel.HistoryStagesNotShared" xml:space="preserve"><value>ネイティブ履歴の各段階が同じ不変の中間結果を共有していません。</value></data>
+  <data name="Kernel.HoleAdjacencyBudgetExceeded" xml:space="preserve"><value>製造穴の隣接関係の上限を超えました。</value></data>
+  <data name="Kernel.HoleAdjacencyLostFace" xml:space="preserve"><value>隣接関係で元の面の識別子が失われました。</value></data>
+  <data name="Kernel.HoleAmbiguousEdgeVertex" xml:space="preserve"><value>元のエッジ／頂点の識別子があいまいです。</value></data>
+  <data name="Kernel.HoleAmbiguousFace" xml:space="preserve"><value>元の面の識別子があいまいです。</value></data>
+  <data name="Kernel.HoleAmbiguousShoulder" xml:space="preserve"><value>座の段の隣接関係があいまいです。</value></data>
+  <data name="Kernel.HoleBottomUnproved" xml:space="preserve"><value>穴の底が証明されていません。</value></data>
+  <data name="Kernel.HoleBoundaryBudgetUnsupported" xml:space="preserve"><value>サポートされていない円筒／円錐境界の上限です。</value></data>
+  <data name="Kernel.HoleBoundaryNeedsOneFace" xml:space="preserve"><value>円形境界には、別個の隣接面がちょうど 1 つ必要です。</value></data>
+  <data name="Kernel.HoleBoundaryNotFullTurn" xml:space="preserve"><value>円形境界が 1 周全体を覆っていません。</value></data>
+  <data name="Kernel.HoleBrokenAdjacency" xml:space="preserve"><value>元のエッジ／面の隣接関係が壊れています。</value></data>
+  <data name="Kernel.HoleClosedCavity" xml:space="preserve"><value>閉じた空洞やサポートされていない遷移は製造穴ではありません。</value></data>
+  <data name="Kernel.HoleConicalRecessRadiusDiffers" xml:space="preserve"><value>円錐の座の半径が元の共有エッジで異なります。</value></data>
+  <data name="Kernel.HoleCounterboreLacksShoulder" xml:space="preserve"><value>座ぐりに元の段のエッジがありません。</value></data>
+  <data name="Kernel.HoleCylinderRadiusInconsistent" xml:space="preserve"><value>円筒の半径が一致しません。</value></data>
+  <data name="Kernel.HoleDegenerateCircularBoundary" xml:space="preserve"><value>円形境界が縮退しています。</value></data>
+  <data name="Kernel.HoleHeadNotCoaxial" xml:space="preserve"><value>正確に共有する段の位置で、頭部と穴本体が同軸ではありません。</value></data>
+  <data name="Kernel.HoleIncomplete" xml:space="preserve"><value>穴が完了しませんでした。入口、方向、止まり穴の深さを確認してください。</value></data>
+  <data name="Kernel.HoleInspectionChangedBRep" xml:space="preserve"><value>穴検査で BRep が変わりました。</value></data>
+  <data name="Kernel.HoleInspectionNeedsOneSolid" xml:space="preserve"><value>製造検査には、有効で正の向きのソリッドがちょうど 1 つ必要です。</value></data>
+  <data name="Kernel.HoleInvalidBoreRadius" xml:space="preserve"><value>穴の半径が無効です。</value></data>
+  <data name="Kernel.HoleInvalidCircularBoundary" xml:space="preserve"><value>解析的な円形境界が無効です。</value></data>
+  <data name="Kernel.HoleInvalidDepth" xml:space="preserve"><value>穴全体の深さが無効です。</value></data>
+  <data name="Kernel.HoleInvalidWallDepth" xml:space="preserve"><value>壁の有限な深さが無効です。</value></data>
+  <data name="Kernel.HoleMultipleRecesses" xml:space="preserve"><value>複数の座には別途サポートされた穴の定義が必要です。</value></data>
+  <data name="Kernel.HoleMustLeaveExactlyOneSolid" xml:space="preserve"><value>穴の加工後はちょうど 1 つのソリッドが残る必要があります。</value></data>
+  <data name="Kernel.HoleMustLeaveOneSolid" xml:space="preserve"><value>穴の結果は 1 つの有効なソリッドである必要があります。</value></data>
+  <data name="Kernel.HoleNeedsOneSolid" xml:space="preserve"><value>穴にはちょうど 1 つのソリッドの対象が必要です。</value></data>
+  <data name="Kernel.HoleNoUniqueCenterProjection" xml:space="preserve"><value>平面境界の中心の投影が一意ではありません。</value></data>
+  <data name="Kernel.HoleOpenSideNotSeam" xml:space="preserve"><value>開いた側の線は周期的な継ぎ目として扱えません。</value></data>
+  <data name="Kernel.HolePartiallyCutWall" xml:space="preserve"><value>一部が切り取られた壁では完全な製造穴になりません。</value></data>
+  <data name="Kernel.HoleRecessLacksShaftEdge" xml:space="preserve"><value>円錐の座に穴本体と正確に共有するエッジがありません。</value></data>
+  <data name="Kernel.HoleRecessNeedsPlanarAperture" xml:space="preserve"><value>座は証明済みの有界な平面開口に開いていなければなりません。</value></data>
+  <data name="Kernel.HoleRecessOverlapsShaft" xml:space="preserve"><value>座が穴本体の内部と重なっています。</value></data>
+  <data name="Kernel.HoleRemovedNothing" xml:space="preserve"><value>穴が材料を除去しなかったか、対象を壊しました。</value></data>
+  <data name="Kernel.HoleRingEdgeLostTopology" xml:space="preserve"><value>リングエッジが元のトポロジー識別子を失いました。</value></data>
+  <data name="Kernel.HoleRingEdgeNoVertex" xml:space="preserve"><value>リングエッジに元の頂点との隣接がありません。</value></data>
+  <data name="Kernel.HoleRingGapOrOverlap" xml:space="preserve"><value>円形リングに隙間または重なった円弧があります。</value></data>
+  <data name="Kernel.HoleRingNotClosedChain" xml:space="preserve"><value>円形リングの端点が元の閉じたチェーンになっていません。</value></data>
+  <data name="Kernel.HoleRingOpenOrBranched" xml:space="preserve"><value>円形リングの端点が開いているか分岐しています。</value></data>
+  <data name="Kernel.HoleRingPiecesDiffer" xml:space="preserve"><value>円形リングの各部分で平面または半径が異なります。</value></data>
+  <data name="Kernel.HoleSelectCompleteBore" xml:space="preserve"><value>完全な円筒の穴の壁を選択してください。</value></data>
+  <data name="Kernel.HoleSelectShaftNotCounterbore" xml:space="preserve"><value>座ぐりの壁ではなく、小さい方の円筒の穴本体を選択してください。</value></data>
+  <data name="Kernel.HoleSelectShaftNotRecess" xml:space="preserve"><value>円錐の座ではなく、円筒の穴本体を選択してください。</value></data>
+  <data name="Kernel.HoleSizeInspectionChangedBRep" xml:space="preserve"><value>サイズ検査で BRep が変わりました。</value></data>
+  <data name="Kernel.HoleSizeRingIdentitiesInvalid" xml:space="preserve"><value>サイズリングの識別子が無効です。</value></data>
+  <data name="Kernel.HoleSizeWallNeedsNeighbors" xml:space="preserve"><value>有限サイズの壁には、元の端の隣接面が 2 つ別々に必要です。</value></data>
+  <data name="Kernel.HoleSurfaceIsOuterMaterial" xml:space="preserve"><value>選択したサーフェスは外側の材料で、内向きの穴の壁ではありません。</value></data>
+  <data name="Kernel.HoleTopologyBudgetExceeded" xml:space="preserve"><value>穴検査のトポロジー上限を超えました。</value></data>
+  <data name="Kernel.HoleUnsupportedPlanarBoundary" xml:space="preserve"><value>サポートされていない平面の円形境界です。</value></data>
+  <data name="Kernel.HoleWallCentersNotCoaxial" xml:space="preserve"><value>壁の中心が 1 本の正確な軸上にありません。</value></data>
+  <data name="Kernel.HoleWallNeedsTwoEnds" xml:space="preserve"><value>壁には完全な円形の端が 2 つ必要です。</value></data>
+  <data name="Kernel.HoleWallNotInSolid" xml:space="preserve"><value>選択した円筒壁が元のソリッドにありません。</value></data>
+  <data name="Kernel.HoleWallOrientationInconsistent" xml:space="preserve"><value>円筒／円錐の壁の向きが一致しません。</value></data>
+  <data name="Kernel.HollowBodyNotOneWall" xml:space="preserve"><value>中空ボディが、1 つの閉じた空洞を囲む 1 枚の壁になっていません。</value></data>
+  <data name="Kernel.ImportGraphExceedsLimits" xml:space="preserve"><value>インポートのグラフが上限を超えています。</value></data>
+  <data name="Kernel.IndependentMaterialLooseTopology" xml:space="preserve"><value>独立した有限サーフェスの材料に、完全なソリッドの外側で重複または遊離したトポロジがあります。</value></data>
+  <data name="Kernel.IndependentMaterialNotSolids" xml:space="preserve"><value>独立した有限サーフェスの材料は、互いに干渉しない完全で正確なソリッドで構成される必要があります。</value></data>
+  <data name="Kernel.InnerSectionNeedsSmoothPath" xml:space="preserve"><value>パスの途中にある断面には、その位置でパスが滑らかである必要があります。</value></data>
+  <data name="Kernel.InspectionInstanceCount" xml:space="preserve"><value>正確な検査には 1～256 個のボディインスタンスを選択してください。</value></data>
+  <data name="Kernel.InterferenceNeedsSolidBodies" xml:space="preserve"><value>干渉チェックにはソリッドボディが必要です。シート、メッシュ、およびソリッドに単独の面やエッジが混在するボディはサポートされていません。</value></data>
+  <data name="Kernel.InvalidCircularInterval" xml:space="preserve"><value>円弧曲線の区間が無効です。</value></data>
+  <data name="Kernel.InvalidGeometryNoCaptureFallback" xml:space="preserve"><value>無効な形状をインスタンス取得の代替として保持することはできません。</value></data>
+  <data name="Kernel.InvalidNativeHistoryResult" xml:space="preserve"><value>ネイティブ履歴の結果が無効です。</value></data>
+  <data name="Kernel.InvalidNativeHistorySource" xml:space="preserve"><value>ネイティブ履歴のソースが無効です。</value></data>
+  <data name="Kernel.InvalidNativeHistorySourceTopology" xml:space="preserve"><value>ネイティブ履歴のソーストポロジが無効です。</value></data>
+  <data name="Kernel.InvalidQuadraticCurve" xml:space="preserve"><value>二次曲線の定義が無効です。</value></data>
+  <data name="Kernel.LocalEdgeMissing" xml:space="preserve"><value>ローカルエッジが見つからないか、あいまいです。選択し直してください。</value></data>
+  <data name="Kernel.LoftChannelSplitIntoSolids" xml:space="preserve"><value>単一のロフトチャネルが予期せず複数のソリッドに分かれました。</value></data>
+  <data name="Kernel.LoftCurveChangedAsBSpline" xml:space="preserve"><value>ロフト曲線が B スプラインに変換すると変化しました。</value></data>
+  <data name="Kernel.LoftCurvesNoCommonKnots" xml:space="preserve"><value>ロフト曲線を共通のノットで表現できません。</value></data>
+  <data name="Kernel.LoftEndTangentLengthsMismatch" xml:space="preserve"><value>端の接線の長さがロフトのガイドの速度と大きく異なるため、ガイドに正確に沿えません。</value></data>
+  <data name="Kernel.LoftGuideContradictsEndTangent" xml:space="preserve"><value>ロフトのガイドが最後の断面に到達する向きが終了接線から {0:G3} rad ずれています。ガイドと端の接線が矛盾しています。</value></data>
+  <data name="Kernel.LoftGuideContradictsStartTangent" xml:space="preserve"><value>ロフトのガイドが最初の断面を離れる向きが開始接線から {0:G3} rad ずれています。ガイドと端の接線が矛盾しています。</value></data>
+  <data name="Kernel.LoftGuideCornerToCorner" xml:space="preserve"><value>ロフトのガイドは、最初の断面の角から最後の断面の同じ角まで伸びる必要があります。</value></data>
+  <data name="Kernel.LoftGuideMissesCorner" xml:space="preserve"><value>ロフトのガイドが断面 {0} の角から {1:G3} mm ずれています。すべての断面を 1e-7 mm 以内で通過する必要があります。</value></data>
+  <data name="Kernel.LoftGuideNoCurve" xml:space="preserve"><value>ロフトのガイドに曲線がありません。</value></data>
+  <data name="Kernel.LoftGuideNotExactWithTangent" xml:space="preserve"><value>端の接線を満たしたままロフトのガイドを正確に表現できませんでした。</value></data>
+  <data name="Kernel.LoftGuideSectionOrder" xml:space="preserve"><value>ロフトのガイドは断面を順番どおりに通過する必要があります。</value></data>
+  <data name="Kernel.LoftGuidesNonPositiveWeight" xml:space="preserve"><value>ロフトのガイドから、重みが正でないサーフェスができました。</value></data>
+  <data name="Kernel.LoftGuidesShareCorner" xml:space="preserve"><value>2 本のロフトのガイドが同じ角から始まっています。</value></data>
+  <data name="Kernel.LoftGuidesTooComplex" xml:space="preserve"><value>ロフトのガイドが複雑すぎます。</value></data>
+  <data name="Kernel.LoftGuideTooComplexForTangents" xml:space="preserve"><value>ロフトのガイドが複雑すぎて、端の接線に正確に従えません。</value></data>
+  <data name="Kernel.LoftMatchingEdgesArcShape" xml:space="preserve"><value>対応する断面エッジは正確に結合できるよう、同じ形状の円弧（等しい中心角）である必要があります。</value></data>
+  <data name="Kernel.LoftSectionBoundaryNotJoined" xml:space="preserve"><value>ロフト断面の境界を結合できませんでした。</value></data>
+  <data name="Kernel.LoftSectionEdgeChangedAsBSpline" xml:space="preserve"><value>断面のエッジが B スプラインに変換すると変化しました。</value></data>
+  <data name="Kernel.LoftSectionEdgeNoCurve" xml:space="preserve"><value>断面のエッジに曲線がありません。</value></data>
+  <data name="Kernel.LoftSectionEdgeNotBSpline" xml:space="preserve"><value>断面のエッジを B スプラインとして表現できません。</value></data>
+  <data name="Kernel.LoftSectionEdgeUnclamped" xml:space="preserve"><value>断面のエッジがクランプされていない B スプラインです。</value></data>
+  <data name="Kernel.LoftSectionNotClosedChain" xml:space="preserve"><value>ロフト断面が 1 つの閉じたチェーンではありません。</value></data>
+  <data name="Kernel.LoftSectionNotPlanar" xml:space="preserve"><value>ロフト断面が平面ではありません。</value></data>
+  <data name="Kernel.LoftSectionsEdgeCountDiffer" xml:space="preserve"><value>このロフトの断面には同じ数のエッジが必要です。</value></data>
+  <data name="Kernel.LoftSurfacesNotClosed" xml:space="preserve"><value>ロフトのサーフェスがソリッドを閉じていません。</value></data>
+  <data name="Kernel.LoftSurfacesNotJoined" xml:space="preserve"><value>ロフトのサーフェスを結合できませんでした。</value></data>
+  <data name="Kernel.LoftTwoSectionsNeedTangent" xml:space="preserve"><value>2 つの断面間のロフトには端の接線が必要です。ない場合は線織面になります。</value></data>
+  <data name="Kernel.MassPropertiesNeedSolid" xml:space="preserve"><value>質量特性にはソリッドボディが必要です。</value></data>
+  <data name="Kernel.MemberPiecesOverlap" xml:space="preserve"><value>部材の各部分が重なっています（{0:0.###} 対 {1:0.###} mm³）。この断面に対してパスの曲がりがきつすぎます。</value></data>
+  <data name="Kernel.MeshAngleExceedsPi" xml:space="preserve"><value>メッシュ角度は PI を超えてはなりません。</value></data>
+  <data name="Kernel.MeshBadlyShapedElements" xml:space="preserve"><value>メッシュに形状の悪い要素があります（最小角 {0:0.##}°）。別のメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshBodyBoundaryFailed" xml:space="preserve"><value>ボディ境界をメッシュ化できません。</value></data>
+  <data name="Kernel.MeshBoundaryPointOffSurface" xml:space="preserve"><value>ボディ境界上の点が自身のサーフェス上にありません。このボディはメッシュ化できません。</value></data>
+  <data name="Kernel.MeshCornersTooClose" xml:space="preserve"><value>ボディの 2 つの角が近すぎてメッシュ化できません。</value></data>
+  <data name="Kernel.MeshDiffersFromBody" xml:space="preserve"><value>メッシュとボディの差が大きすぎます（体積 {0:P3}、面積 {1:P3}、最悪の面 {2:P2}）。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshDoesNotCoverFace" xml:space="preserve"><value>メッシュがボディの面 {0} を覆っていません（面積の差 {1:P2}）。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshDoesNotFollowBody" xml:space="preserve"><value>メッシュが ({0:0.###}, {1:0.###}, {2:0.###}) mm 付近でボディに沿っていません。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshElementLimit" xml:space="preserve"><value>要素数は最大 {0} 個までです。</value></data>
+  <data name="Kernel.MeshElementWithoutVolume" xml:space="preserve"><value>メッシュに体積のない要素があります。別のメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshFaceNoTriangulation" xml:space="preserve"><value>ボディの面に三角形分割がありません。</value></data>
+  <data name="Kernel.MeshFallsApart" xml:space="preserve"><value>メッシュが複数の部分に分かれています。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshNeedsTooManyElements" xml:space="preserve"><value>メッシュに {0} 個を超える要素が必要です。より大きなメッシュサイズを選んでください。</value></data>
+  <data name="Kernel.MeshNeedsTooManyElementsDetails" xml:space="preserve"><value>メッシュには {0} 個を超える要素が必要です。より大きいメッシュサイズを選択するか、ボディの細かい形状を削除してください。</value></data>
+  <data name="Kernel.MeshNoElementsInside" xml:space="preserve"><value>ボディ内部に要素が見つかりません。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshSizeNotPositive" xml:space="preserve"><value>メッシュサイズは mm 単位の正の数値でなければなりません。</value></data>
+  <data name="Kernel.MeshSurfaceNotClosed" xml:space="preserve"><value>メッシュ表面が ({0:0.###}, {1:0.###}, {2:0.###}) mm 付近で閉じていません。より小さいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.MeshTooLargeToExport" xml:space="preserve"><value>メッシュが大きすぎてエクスポートできません。</value></data>
+  <data name="Kernel.MeshTooManyElements" xml:space="preserve"><value>メッシュには {0} 個の要素が必要で、上限 {1} を超えています。より大きいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.ModeledThreadBRepDiffersFromReplay" xml:space="preserve"><value>保存されたモデル化ねじの BRep が、ネイティブ作成の完全な再実行結果と一致しません。サンプリングや最も近いトポロジーによる一致は受け付けません。</value></data>
+  <data name="Kernel.MovedBossFootChanges" xml:space="preserve"><value>移動したボスは、ボディの面への立ち方が変わってしまいます。</value></data>
+  <data name="Kernel.MovedBossRunsIntoBody" xml:space="preserve"><value>移動したボスがボディに食い込みます。</value></data>
+  <data name="Kernel.MovedFacesMisplaced" xml:space="preserve"><value>移動後の面が指定した位置にありません。隣接面にとって変更が大きすぎます。</value></data>
+  <data name="Kernel.MovedPocketLeavesBody" xml:space="preserve"><value>移動したポケットがボディからはみ出すか、別の開口に食い込みます。</value></data>
+  <data name="Kernel.MovedPocketOpeningChanges" xml:space="preserve"><value>移動したポケットは、ボディの面への開き方が変わってしまいます。</value></data>
+  <data name="Kernel.MovedPoleChangesFaces" xml:space="preserve"><value>移動した制御点によりボディの面が変わります。</value></data>
+  <data name="Kernel.MovedPoleInvalidBody" xml:space="preserve"><value>移動した制御点によりボディが無効になるか、自己交差します。{0}</value></data>
+  <data name="Kernel.NativeBoundaryUncovered" xml:space="preserve"><value>ネイティブの境界の 1 つが、指定した角柱の側面/開始面でもなく、元の有限停止面で完全に覆われてもいません：area={0:R}, uncovered={1:R}, budget={2:R}, surface={3}.</value></data>
+  <data name="Kernel.NativeChangedOutsideProfile" xml:space="preserve"><value>ネイティブ処理が、指定した方向プロファイル全体の外側の材料を変更しました。</value></data>
+  <data name="Kernel.NativeConicEdgeExceedsRevolution" xml:space="preserve"><value>ネイティブ円錐曲線エッジが 1 周を超えています。</value></data>
+  <data name="Kernel.NativeEdgeIntervalInvalid" xml:space="preserve"><value>ネイティブエッジの区間が無効、または有界ではありません。</value></data>
+  <data name="Kernel.NativeExtrusionLostStartDomain" xml:space="preserve"><value>ネイティブの押し出しで完全な開始材料領域が保持されませんでした。</value></data>
+  <data name="Kernel.NativeFaceRemovalIncomplete" xml:space="preserve"><value>ネイティブの面削除が完了しませんでした：{0}</value></data>
+  <data name="Kernel.NativeFiniteSurfaceExtrusionFailed" xml:space="preserve"><value>ネイティブの有限サーフェス押し出しに失敗しました：{0}</value></data>
+  <data name="Kernel.NativeHistoryReplayUnavailable" xml:space="preserve"><value>このレシピではネイティブ履歴の再実行を使用できません。</value></data>
+  <data name="Kernel.NativeHoleDiffers" xml:space="preserve"><value>ネイティブの穴の除去が、指定した入口、方向、深さと異なります。</value></data>
+  <data name="Kernel.NeighbourFacesCannotExtend" xml:space="preserve"><value>隣接面を延長して移動後の面と交わらせることができません。より小さい変更を試してください。</value></data>
+  <data name="Kernel.NoExactStartProfile" xml:space="preserve"><value>完全で正確な開始プロファイルが見つかりませんでした。</value></data>
+  <data name="Kernel.NoFaceMovesInDirection" xml:space="preserve"><value>この方向に移動する面はありません。</value></data>
+  <data name="Kernel.NoFaceNearReplacement" xml:space="preserve"><value>置換サーフェスの近くにソリッドの面がありません。</value></data>
+  <data name="Kernel.NoFaceSideOnFreeBoundary" xml:space="preserve"><value>シートの自由境界上に完全に乗っている面の辺がありません。</value></data>
+  <data name="Kernel.NoGeometryToExport" xml:space="preserve"><value>エクスポートする形状がありません。</value></data>
+  <data name="Kernel.NoStoredOccurrenceGraph" xml:space="preserve"><value>保存された完全な現在のインスタンスグラフがありません。現在の形状を明示的に選択してください。</value></data>
+  <data name="Kernel.NoStoredReferenceEvidence" xml:space="preserve"><value>保存されたネイティブ参照の証拠がありません。現在のグラフを明示的に選択してください。</value></data>
+  <data name="Kernel.NoTerminalCapProved" xml:space="preserve"><value>元の有限停止面上で完全なネイティブ終端キャップを証明できませんでした。</value></data>
+  <data name="Kernel.OcctInvalidTopology" xml:space="preserve"><value>OCCT が無効なトポロジを生成しました。</value></data>
+  <data name="Kernel.OccurrenceSelectionStale" xml:space="preserve"><value>インスタンスの選択が別のドキュメントのものか、古くなっています。現在のボディを明示的に選択してください。</value></data>
+  <data name="Kernel.OffsetAreaCollapse" xml:space="preserve"><value>単一の閉じたオフセットが面積の消失点を越えるか、面積が単調ではありません。</value></data>
+  <data name="Kernel.OffsetCannotBuild" xml:space="preserve"><value>ここではオフセットを作成できません（OCCT オフセットエラー {0}）。より小さい距離を試してください。</value></data>
+  <data name="Kernel.OffsetFilledComponentInvalid" xml:space="preserve"><value>実際に塗りつぶしたネイティブのコンポーネントの形状が無効か、自己干渉があります。</value></data>
+  <data name="Kernel.OffsetNeedsValidSolid" xml:space="preserve"><value>面またはソリッドのオフセットには、ネイティブの自己干渉がない正確で有効なソリッドが 1 つ必要です。Kind={0}; solids={1}; exactValid={2}; selfClear={3}; volume={4:R}.</value></data>
+  <data name="Kernel.OffsetRegularityNotCertified" xml:space="preserve"><value>単一の閉じたオフセットの正則性が証明されていません：{0}</value></data>
+  <data name="Kernel.OffsetSurfaceNoExactBSpline" xml:space="preserve"><value>正確な等価形状のないオフセットサーフェスには、正確な B スプライン形式がありません。</value></data>
+  <data name="Kernel.OnlySplineFacesHavePoles" xml:space="preserve"><value>移動できる制御点を持つのはベジェ面と B スプライン面だけです。</value></data>
+  <data name="Kernel.OutputCorrespondenceUnproved" xml:space="preserve"><value>出力の種類と元のソーススロットでは、作成者との完全な対応を証明できません。</value></data>
+  <data name="Kernel.ParallelOutputLostPrefix" xml:space="preserve"><value>平行出力で、宣言されたソースの接頭部分が完全には保たれていません。</value></data>
+  <data name="Kernel.ParallelOutputTraversalUnknown" xml:space="preserve"><value>平行出力のソース走査が不明か、有限操作の接頭部が不完全です。</value></data>
+  <data name="Kernel.ParallelPrefixMissing" xml:space="preserve"><value>平行接頭部がありません。</value></data>
+  <data name="Kernel.ParallelSegmentNeedsOneSource" xml:space="preserve"><value>平行セグメントにはソースがちょうど 1 つ必要です。</value></data>
+  <data name="Kernel.PathAroundSupportSurface" xml:space="preserve"><value>パスが支持サーフェスを一周しています。</value></data>
+  <data name="Kernel.PathCrossesSupportSeam" xml:space="preserve"><value>パスが支持サーフェスの継ぎ目を横切っているか、その周りを一周しています。</value></data>
+  <data name="Kernel.PathLeavesSupportSurface" xml:space="preserve"><value>パスが支持サーフェスから {0:G3} mm 離れています。1e-7 mm 以内でサーフェス上にある必要があります。</value></data>
+  <data name="Kernel.PathNotOnSupportSurface" xml:space="preserve"><value>パスが支持サーフェス上にありません。</value></data>
+  <data name="Kernel.PathPassesUndefinedNormal" xml:space="preserve"><value>パスが、法線が定義されない支持サーフェス上の点を通っています。</value></data>
+  <data name="Kernel.PathPreparationChangedOrder" xml:space="preserve"><value>ネイティブのパス準備が指定した方向/順序を変更しようとしました。</value></data>
+  <data name="Kernel.PathTooCloseToSupportAxis" xml:space="preserve"><value>パスが支持サーフェスの軸に近すぎます。</value></data>
+  <data name="Kernel.PatternCurveNoLength" xml:space="preserve"><value>パターン曲線に長さがありません。</value></data>
+  <data name="Kernel.PeriodicSegmentationChanged" xml:space="preserve"><value>ネイティブの周期分割により、要求した有限区間または曲線の種類が変わりました。</value></data>
+  <data name="Kernel.PickedFacesBoundBothSides" xml:space="preserve"><value>選択した面は両側に材料があるため、1 つのフィーチャーとして移動できません。</value></data>
+  <data name="Kernel.PickedFacesNotWholeFeature" xml:space="preserve"><value>選択した面は、取り除ける完全なポケットまたはボスではありません：{0}</value></data>
+  <data name="Kernel.PickedTopologyNotFace" xml:space="preserve"><value>選択したトポロジは面ではありません。</value></data>
+  <data name="Kernel.PipeNotFollowingPath" xml:space="preserve"><value>パイプがパスにきれいに沿っていません（{0:0.###} 対 {1:0.###} mm³）。パスの曲がりがパイプ半径よりきつくなっています。</value></data>
+  <data name="Kernel.PipeNotOneSolid" xml:space="preserve"><value>パイプが 1 つのソリッドになっていません。</value></data>
+  <data name="Kernel.PipePathNotSingleWire" xml:space="preserve"><value>パイプのパスは 1 本のワイヤーである必要があります。</value></data>
+  <data name="Kernel.PlanarFaceEdgeNoPCurve" xml:space="preserve"><value>平面の面のエッジの 1 つにパラメータ曲線がありません。</value></data>
+  <data name="Kernel.PlanarFaceInvalidOnPatch" xml:space="preserve"><value>平面の面がそのパッチ上で無効です。</value></data>
+  <data name="Kernel.PlanarFaceNormalDiffers" xml:space="preserve"><value>平面の面の法線が確認済みのネイティブの方向と異なります。明示的に再選択してください。</value></data>
+  <data name="Kernel.PlaneNotBilinearPatch" xml:space="preserve"><value>この平面は双線形パッチとして表せません。</value></data>
+  <data name="Kernel.ProjectedCurveDiffersFromEdge" xml:space="preserve"><value>保存された投影曲線が、正確なネイティブエッジと一致しません。</value></data>
+  <data name="Kernel.ProjectionExceedsJsonBudget" xml:space="preserve"><value>ネイティブ投影が JSON 転送量の上限を超えています。</value></data>
+  <data name="Kernel.ProjectionNoGeometry" xml:space="preserve"><value>投影に表示または非表示の形状がありません。</value></data>
+  <data name="Kernel.ProviderChangedParallelOperation" xml:space="preserve"><value>提供元が平行操作の距離または方向を変更しました。</value></data>
+  <data name="Kernel.ProviderChangedSourceIdentity" xml:space="preserve"><value>提供元が宣言済みソースの識別子、種類または走査を変更しました。</value></data>
+  <data name="Kernel.ProviderReplacedParallelSource" xml:space="preserve"><value>提供元が平行ソースの値を置き換えました。</value></data>
+  <data name="Kernel.PushPullMutatedSource" xml:space="preserve"><value>ネイティブの面の押し出しがソースの表現を変更しました。</value></data>
+  <data name="Kernel.PushPullNeedsPlaneFace" xml:space="preserve"><value>有限の平面押し出しには平面の面が必要です。曲面には専用の操作を使用してください。</value></data>
+  <data name="Kernel.PushPullNoChangeOrDisconnected" xml:space="preserve"><value>面の押し出しで作成時の方向に材料が変化しなかったか、分離した材料が返されました。</value></data>
+  <data name="Kernel.RadiusOnlyCylinderSphere" xml:space="preserve"><value>半径を変更できるのは円柱面と球面だけです。</value></data>
+  <data name="Kernel.RegionBoundariesNotAuthoredChain" xml:space="preserve"><value>正確な領域の境界は、作成時の閉じたチェーンを構成する必要があります。</value></data>
+  <data name="Kernel.RegionClassificationChanged" xml:space="preserve"><value>領域の分類が、宣言されたループの向き以外にも変化しました。</value></data>
+  <data name="Kernel.RegionComparisonNeedsClosedChain" xml:space="preserve"><value>正確な領域の比較には、閉じた有向チェーンが必要です。</value></data>
+  <data name="Kernel.RegionComparisonOneOuterWire" xml:space="preserve"><value>領域の比較では、領域ごとに外側のワイヤーが 1 本必要です。</value></data>
+  <data name="Kernel.RegionConnectionBranchChanged" xml:space="preserve"><value>領域作成操作の接続分岐が変わりました。グループ全体を明示的に再選択してください。</value></data>
+  <data name="Kernel.RegionConnectionBranchDiffersFromReplay" xml:space="preserve"><value>保存された領域作成操作の接続分岐またはソースパラメーターが、正確な再実行結果と一致しません。</value></data>
+  <data name="Kernel.RegionConnectionBranchUnknown" xml:space="preserve"><value>作成操作の領域接続分岐が不明です。</value></data>
+  <data name="Kernel.RegionConnectionTableMissing" xml:space="preserve"><value>作成操作の領域接続を示す完全な証跡表がありません。</value></data>
+  <data name="Kernel.RegionConnectionWitnessMissing" xml:space="preserve"><value>所有する領域接続の証跡がありません。</value></data>
+  <data name="Kernel.RegionContainmentDiffersFromReplay" xml:space="preserve"><value>保存された領域の包含関係または出力の対応関係が、正確な再実行結果と一致しません。</value></data>
+  <data name="Kernel.RegionEdgeCountDirected" xml:space="preserve"><value>領域には、明示的に向きを付けたエッジが 1～256 本必要です。</value></data>
+  <data name="Kernel.RegionEdgeCountOrdered" xml:space="preserve"><value>領域には、明示的に順序付けた有限のエッジが 1～256 本必要です。</value></data>
+  <data name="Kernel.RegionEndpointProvidersDisagree" xml:space="preserve"><value>領域全体で生成された端点の提供元が一致しません。</value></data>
+  <data name="Kernel.RegionInvalidOrSelfInterfering" xml:space="preserve"><value>正確な領域の形状が無効か、自己干渉があります。</value></data>
+  <data name="Kernel.RegionJoinUnknown" xml:space="preserve"><value>不明な領域の結合方法です。</value></data>
+  <data name="Kernel.RegionLoopChanged" xml:space="preserve"><value>領域ループの向き、包含関係または出力数が変わりました。最後の有効なグループを保持して再選択してください。</value></data>
+  <data name="Kernel.RegionNativeReorderedBoundary" xml:space="preserve"><value>ネイティブの前処理が作成時の境界の並べ替えまたは反転を試みました。</value></data>
+  <data name="Kernel.RegionNestingTooDeep" xml:space="preserve"><value>領域の入れ子が 12 階層を超えています。</value></data>
+  <data name="Kernel.RegionNoPositiveArea" xml:space="preserve"><value>正確な領域に正の面積がありません。</value></data>
+  <data name="Kernel.RegionOffsetContainmentChanged" xml:space="preserve"><value>領域オフセットによって明示的なソースの包含ツリーが変化しました。</value></data>
+  <data name="Kernel.RegionOffsetExceedsResourceBounds" xml:space="preserve"><value>領域オフセットが既存のループ/曲線のリソース上限を超えています。</value></data>
+  <data name="Kernel.RegionOffsetLoopCorrespondenceChanged" xml:space="preserve"><value>領域オフセットによってソースループの対応関係が変化しました。</value></data>
+  <data name="Kernel.RegionOffsetNeedsDistanceAndJoin" xml:space="preserve"><value>領域オフセットには、0 以外の有限な距離と明示的な結合方法が必要です。</value></data>
+  <data name="Kernel.RegionOffsetRejected" xml:space="preserve"><value>正確な領域オフセットが拒否されました：{0}</value></data>
+  <data name="Kernel.RegionOffsetUnknownSegmentCorrespondence" xml:space="preserve"><value>領域オフセットに、不明なソースセグメントの対応関係が含まれています。</value></data>
+  <data name="Kernel.RegionOutputValueDiffersFromReplay" xml:space="preserve"><value>保存された領域の出力値またはソースの役割が、正確な再実行結果と一致しません。</value></data>
+  <data name="Kernel.RegionPreparationChangedOrder" xml:space="preserve"><value>正確な領域の準備で、作成時の順序または向きが変化しました。</value></data>
+  <data name="Kernel.RegionProviderChangedSource" xml:space="preserve"><value>領域全体の提供元がソース／ループ数または指定距離を変更しました。</value></data>
+  <data name="Kernel.RegionResultExceedsCurveCount" xml:space="preserve"><value>領域の結果が既存の境界曲線の数を超えています。</value></data>
+  <data name="Kernel.RegionSourceInSeveralSlots" xml:space="preserve"><value>領域ソースの識別子が複数の入力スロットにあります。</value></data>
+  <data name="Kernel.RegionSourceNeedsIdentity" xml:space="preserve"><value>領域ソースには、所有する作成元の識別子と正確な形状が必要です。</value></data>
+  <data name="Kernel.RegionSourceSlotsChanged" xml:space="preserve"><value>領域のソーススロットが変わりました。明示的に再選択してください。</value></data>
+  <data name="Kernel.RemovingFacesChangesNothing" xml:space="preserve"><value>選択した面を取り除いても何も変わりません。</value></data>
+  <data name="Kernel.RepairCouldNotMakeValid" xml:space="preserve"><value>この精度では修復で形状を有効にできませんでした。</value></data>
+  <data name="Kernel.RepeatedGeometryInvalidValidationProperties" xml:space="preserve"><value>繰り返した形状に無効なソース検証プロパティが残っています。</value></data>
+  <data name="Kernel.RepetitionHistoryDiffersFromReplay" xml:space="preserve"><value>保存された繰り返し履歴が、ネイティブの完全な再実行結果と一致しません。</value></data>
+  <data name="Kernel.RepetitionHistoryMissingSourceSlot" xml:space="preserve"><value>ネイティブ繰り返し履歴でソーススロットが欠落しています。</value></data>
+  <data name="Kernel.RepetitionHistoryRelationUnknown" xml:space="preserve"><value>不明な繰り返し履歴の関係です。</value></data>
+  <data name="Kernel.RepetitionPresentationEvidenceMissing" xml:space="preserve"><value>繰り返し外観の根拠がありません。</value></data>
+  <data name="Kernel.RepetitionPresentationReportDiffersFromReplay" xml:space="preserve"><value>保存された繰り返し外観レポートが、ネイティブの完全な再実行結果と一致しません。</value></data>
+  <data name="Kernel.RepetitionResultDiffersFromReplay" xml:space="preserve"><value>保存された繰り返し結果が、ネイティブの完全な再実行結果と一致しません。</value></data>
+  <data name="Kernel.RepetitionSourceLocatorInvalid" xml:space="preserve"><value>ネイティブ繰り返しのソースロケーターが無効です。</value></data>
+  <data name="Kernel.RepetitionSubshapePresentationDiffers" xml:space="preserve"><value>保存された繰り返しサブシェイプの外観がネイティブの再実行結果と一致しないか、無効なソース検証属性が残っています。</value></data>
+  <data name="Kernel.RepetitionTargetLocatorInvalid" xml:space="preserve"><value>ネイティブ繰り返しのターゲットロケーターが無効です。</value></data>
+  <data name="Kernel.RepetitionUnaccountedIntermediateSource" xml:space="preserve"><value>繰り返しの合成に、扱われていない中間ソースがあります。</value></data>
+  <data name="Kernel.ReplaceFaceIndexRange" xml:space="preserve"><value>ソリッドには {0} 個の面があります。0 から {1} を選ぶか、置換サーフェスに最も近い面には −1 を選んでください。</value></data>
+  <data name="Kernel.ReplaceFaceNeedsSolid" xml:space="preserve"><value>面の置換では、最初のボディが 1 つのソリッドである必要があります。</value></data>
+  <data name="Kernel.ReplacementDoesNotCrossFace" xml:space="preserve"><value>置換サーフェスが面を横切っていません。面全体を覆うように延長してください。</value></data>
+  <data name="Kernel.ReplacementMustBeSheet" xml:space="preserve"><value>置換先はシート（サーフェスボディ）である必要があります。</value></data>
+  <data name="Kernel.ReplaceRemovesAllOrNothing" xml:space="preserve"><value>面を置換するとソリッド全体が削除されるか、何も削除されません。置換サーフェスを確認してください。</value></data>
+  <data name="Kernel.ReplaceSplitsSolid" xml:space="preserve"><value>面を置換するとソリッドが複数に分かれます。</value></data>
+  <data name="Kernel.ReplayPresentationContextMissing" xml:space="preserve"><value>再実行の外観コンテキストがありません。</value></data>
+  <data name="Kernel.ReselectStaleBindingsBeforeExport" xml:space="preserve"><value>エクスポートの前に、古くなったフィーチャーの関連付けを選択し直してください。</value></data>
+  <data name="Kernel.ResumeFrozenRegionGroup" xml:space="preserve"><value>固定された領域全体のグループを再開するか、明示的に再選択してください。</value></data>
+  <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>レビュー入力がこのドキュメントのインスタンスと形状に一致しなくなりました。</value></data>
+  <data name="Kernel.ReviewInstanceCount" xml:space="preserve"><value>ボディインスタンスを {0}～{1} 個選択してください。</value></data>
+  <data name="Kernel.RevolutionBoundaryNotOneSolid" xml:space="preserve"><value>1 つの回転境界からはちょうど 1 つのソリッドを生成する必要があります。</value></data>
+  <data name="Kernel.RevolutionInvalidGeometry" xml:space="preserve"><value>回転で無効な、または自己干渉する正確な形状が生成されました。</value></data>
+  <data name="Kernel.RevolutionMustMakeSolids" xml:space="preserve"><value>回転では有効なソリッドの材料領域を生成する必要があります。</value></data>
+  <data name="Kernel.RibLinesMustRunOutsideBody" xml:space="preserve"><value>リブの線はボディの外側を通り、ボディがリブ側にある必要があります。向きを反転するか線を移動してください。</value></data>
+  <data name="Kernel.RibLinesNoLength" xml:space="preserve"><value>リブの線に長さがありません。</value></data>
+  <data name="Kernel.RibLinesSelfCrossing" xml:space="preserve"><value>リブの線が自己交差しています。1 本の単純な連続線として描いてください。</value></data>
+  <data name="Kernel.RibNotClosedByBody" xml:space="preserve"><value>ボディがその側でリブを閉じていません。向きを反転するか、線をボディまで延長してください。</value></data>
+  <data name="Kernel.ScaledPlacementsMustBeBaked" xml:space="preserve"><value>インポートの前に、拡縮またはミラーを含むアセンブリ配置を確定する必要があります。</value></data>
+  <data name="Kernel.SectionChildOutsideParent" xml:space="preserve"><value>断面の子境界は、選択した親境界の厳密に内側になければなりません。</value></data>
+  <data name="Kernel.SectionFacesNeedClosedSolid" xml:space="preserve"><value>断面の面には 1 つの閉じたソリッドボディが必要です。</value></data>
+  <data name="Kernel.SectionHatchClippingNotStraight" xml:space="preserve"><value>断面ハッチングのクリッピングで直線のエッジが得られませんでした。</value></data>
+  <data name="Kernel.SectionHatchingStrokeBudget" xml:space="preserve"><value>断面のハッチングがストローク数の上限を超えています。</value></data>
+  <data name="Kernel.SectionHatchingTooManyLines" xml:space="preserve"><value>断面のハッチングがソリッドあたり 4096 本を超えています。</value></data>
+  <data name="Kernel.SectionHatchSpacingInvalid" xml:space="preserve"><value>断面ハッチングの間隔は有限な正の数である必要があります。</value></data>
+  <data name="Kernel.SectionHolesOverlap" xml:space="preserve"><value>断面の穴同士が接触または重なっています。</value></data>
+  <data name="Kernel.SectionIslandsOverlap" xml:space="preserve"><value>断面のアイランド同士が接触または重なっています。</value></data>
+  <data name="Kernel.SectionLeavesGuide" xml:space="preserve"><value>断面がここでガイドに沿っていません。断面から始まりパス全体にわたるガイドを使用してください。</value></data>
+  <data name="Kernel.SectionLosesSupportAngle" xml:space="preserve"><value>断面がここで支持サーフェスに対する角度を保てません。</value></data>
+  <data name="Kernel.SectionNormalNotUnit" xml:space="preserve"><value>断面の法線は単位長さである必要があります。</value></data>
+  <data name="Kernel.SectionOriginAtPathStart" xml:space="preserve"><value>断面の原点を指定したパスの始点に置き、法線を前方の接線方向に向けてください。</value></data>
+  <data name="Kernel.SectionOriginsAtPathEnds" xml:space="preserve"><value>各断面の原点をパスエッジの対応する端に置き、法線を前方の接線方向に向けてください。</value></data>
+  <data name="Kernel.SectionPlaneInvalid" xml:space="preserve"><value>断面の法線は単位ベクトルで、オフセットは ±1e9 mm 以内の有限値でなければなりません。</value></data>
+  <data name="Kernel.SectionProjectionNeedsPlane" xml:space="preserve"><value>断面投影には切断平面が必要です。</value></data>
+  <data name="Kernel.SectionProjectionStrokeBudget" xml:space="preserve"><value>断面投影がストローク数の合計上限を超えています。</value></data>
+  <data name="Kernel.SectionRegionInvalidTopology" xml:space="preserve"><value>断面の材料領域のトポロジーが無効です。</value></data>
+  <data name="Kernel.SegmentZeroLength" xml:space="preserve"><value>線分の長さは 0 にできません。</value></data>
+  <data name="Kernel.SelectCurrentNativeEdgeInPart" xml:space="preserve"><value>スケッチが属する部品で、現在のネイティブエッジを選択してください。</value></data>
+  <data name="Kernel.SelectProvenThreadFace" xml:space="preserve"><value>ネイティブで証明されたねじ山の面か残っている下穴の壁を選択してください。無関係な面は選択できません。</value></data>
+  <data name="Kernel.SewingInputNeedsFaces" xml:space="preserve"><value>縫合の各入力には面が必要です。</value></data>
+  <data name="Kernel.SewingNotOneClosedShell" xml:space="preserve"><value>ソリッドには閉じたシェルが 1 つ必要です。縫合の結果、シェルが {0} 個、自由エッジが {1} 本残りました。</value></data>
+  <data name="Kernel.SewingProducedNoShape" xml:space="preserve"><value>縫合で形状が生成されませんでした。</value></data>
+  <data name="Kernel.SewnShellNotClosable" xml:space="preserve"><value>縫合したシェルを閉じてソリッドにできませんでした。</value></data>
+  <data name="Kernel.SewnSolidNoVolume" xml:space="preserve"><value>縫合したソリッドに体積がありません。</value></data>
+  <data name="Kernel.SheetEdgeNoCurveOnFace" xml:space="preserve"><value>シートのエッジに、その面上の曲線がありません。</value></data>
+  <data name="Kernel.SheetMetalNotOneSolid" xml:space="preserve"><value>板金から 1 つの連結したソリッドが生成されませんでした。</value></data>
+  <data name="Kernel.ShellDirectionMismatch" xml:space="preserve"><value>シェルが元の材料を除去しなかったか、指定したオフセット方向と異なります。</value></data>
+  <data name="Kernel.SingleBranchChooseNear" xml:space="preserve"><value>この方向に一価なサーフェスには分岐が 1 つしかありません。「近い側」を選んでください。</value></data>
+  <data name="Kernel.SingleValuedSurfaceNeedsNear" xml:space="preserve"><value>認証済みの一価な一般サーフェスには「近い側」の分岐が必要です。</value></data>
+  <data name="Kernel.SizeAreasContradictPrism" xml:space="preserve"><value>端面全体の面積またはソリッドの体積が元の角柱の境界と矛盾します。</value></data>
+  <data name="Kernel.SizeCapBoundaryNotOnPlane" xml:space="preserve"><value>端面の境界が選択した元の平面に属していません。</value></data>
+  <data name="Kernel.SizeCapBudgetsInconsistent" xml:space="preserve"><value>角柱の端面で元の境界の上限が一致しません。</value></data>
+  <data name="Kernel.SizeCapsOutsideAdjacency" xml:space="preserve"><value>選択した端面が元の隣接関係の外にあります。</value></data>
+  <data name="Kernel.SizeConnectingEdgeMisclassified" xml:space="preserve"><value>接続エッジの分類が誤っています。</value></data>
+  <data name="Kernel.SizeConnectingEdgeOutsideCaps" xml:space="preserve"><value>接続エッジの端点が選択した端面の外にあります。</value></data>
+  <data name="Kernel.SizeDegeneratePrismEdge" xml:space="preserve"><value>角柱のエッジが縮退しています。</value></data>
+  <data name="Kernel.SizeExtrusionSurfaceBasis" xml:space="preserve"><value>押し出しサーフェスには、正確な線形の基底と線形の母線が 1 つずつ必要です。</value></data>
+  <data name="Kernel.SizeFacesNoThickness" xml:space="preserve"><value>サイズの面の間に正の有限な材料の厚さがありません。</value></data>
+  <data name="Kernel.SizeFacesNotOpposite" xml:space="preserve"><value>サイズの面は外向き法線が逆向きでなければなりません。</value></data>
+  <data name="Kernel.SizeIdentityNotUnique" xml:space="preserve"><value>元の面／エッジの識別子が一意ではありません。</value></data>
+  <data name="Kernel.SizeInspectionChangedOriginalBRep" xml:space="preserve"><value>サイズ検査で元の BRep が変わりました。</value></data>
+  <data name="Kernel.SizeNeedsOneSolid" xml:space="preserve"><value>有効な正の向きのソリッドが 1 つ必要です。</value></data>
+  <data name="Kernel.SizePlaneNoOutwardNormal" xml:space="preserve"><value>平面に単位外向き法線がありません。</value></data>
+  <data name="Kernel.SizePlaneRequired" xml:space="preserve"><value>有限で縮退していない元の平面が必要です：{0}、U={1:R}..{2:R}、V={3:R}..{4:R}。</value></data>
+  <data name="Kernel.SizePrismBoundaryNotCovered" xml:space="preserve"><value>有限な角柱の境界全体が覆われていません。</value></data>
+  <data name="Kernel.SizePrismBoundaryOpen" xml:space="preserve"><value>角柱の境界が開いているか分岐しています。</value></data>
+  <data name="Kernel.SizePrismBudgetExceeded" xml:space="preserve"><value>多角柱の根拠の上限を超えました。</value></data>
+  <data name="Kernel.SizePrismSideJoinsCaps" xml:space="preserve"><value>角柱の各側面は、選択した 2 つの有限な端面とそれぞれちょうど 1 回接していなければなりません。</value></data>
+  <data name="Kernel.SizeSelectTwoFaces" xml:space="preserve"><value>異なる元の面を 2 つ選択してください。</value></data>
+  <data name="Kernel.SizeSideEdgeNotTranslated" xml:space="preserve"><value>元の側面エッジが、平行移動で一致する端面の位置を結んでいません。</value></data>
+  <data name="Kernel.SizeStraightBoundariesOnly" xml:space="preserve"><value>この規約は有限の直線の多角形境界だけを受け付けます。</value></data>
+  <data name="Kernel.SizeTaperedWall" xml:space="preserve"><value>テーパーや段のある壁では角柱の厚さが一定であることを証明できません。</value></data>
+  <data name="Kernel.Sketch3DEdgesNotConnected" xml:space="preserve"><value>3D スケッチのエッジが 1 本の連続したパスになっていません。</value></data>
+  <data name="Kernel.Sketch3DNoWire" xml:space="preserve"><value>3D スケッチからワイヤーが生成されませんでした。</value></data>
+  <data name="Kernel.Sketch3DWireLengthDiffers" xml:space="preserve"><value>3D スケッチのワイヤー長 {0:0.######} が定義 {1:0.######} と異なります。</value></data>
+  <data name="Kernel.SolidOffsetExtraTopology" xml:space="preserve"><value>ソリッドオフセットのソースに、唯一のソリッド以外のトポロジーが含まれています。SourceUnique={0}、childUnique={1}、sourceOccurrences={2}、childOccurrences={3}。</value></data>
+  <data name="Kernel.SolidOffsetNeedsSingleSolid" xml:space="preserve"><value>ソリッドオフセットには、単一の正確なソリッドが必要です（複合体に包まれていてもかまいません）。</value></data>
+  <data name="Kernel.SolidOffsetNotNested" xml:space="preserve"><value>ソリッドオフセットで、作成方向に入れ子の材料が生成されませんでした。</value></data>
+  <data name="Kernel.SolidPieceNotLocated" xml:space="preserve"><value>ソリッドの一部を置換サーフェスに対して位置決めできません。</value></data>
+  <data name="Kernel.SolverChangedRegionIntent" xml:space="preserve"><value>ソルバーが領域全体の意図、対応関係または派生値を変更しました。</value></data>
+  <data name="Kernel.SpanColumnNotSplit" xml:space="preserve"><value>{0}サーフェスで材料の柱を分割できませんでした。</value></data>
+  <data name="Kernel.SpanColumnTooManyFaces" xml:space="preserve"><value>{0}サーフェスが材料の柱を多すぎる面に分割します。</value></data>
+  <data name="Kernel.SpanColumnTooManyPieces" xml:space="preserve"><value>{0}サーフェスが材料の柱を多すぎる部分に分割します。</value></data>
+  <data name="Kernel.SpanCylinderAlongDirection" xml:space="preserve"><value>{0}円筒が押し出し方向に沿っています。</value></data>
+  <data name="Kernel.SpanDirectionTangentToSurface" xml:space="preserve"><value>プロファイル上で押し出し方向が {0}サーフェスに接しています。プロファイルの一部では 1 回、残りでは 2 回交わります。</value></data>
+  <data name="Kernel.SpanFromNotBeforeUntil" xml:space="preserve"><value>プロファイル全体にわたって、開始サーフェスは終了サーフェスより完全に手前になければなりません。</value></data>
+  <data name="Kernel.SpanFromNotInFront" xml:space="preserve"><value>開始サーフェスがプロファイル平面の前方にありません。</value></data>
+  <data name="Kernel.SpanMaterialInvalid" xml:space="preserve"><value>2 つのサーフェスの間の材料が無効です。</value></data>
+  <data name="Kernel.SpanProfileNoArea" xml:space="preserve"><value>プロファイルに面積がありません。</value></data>
+  <data name="Kernel.SpanRoleFrom" xml:space="preserve"><value>開始</value></data>
+  <data name="Kernel.SpanRoleUntil" xml:space="preserve"><value>終了</value></data>
+  <data name="Kernel.SpanSurfaceDoesNotSeparate" xml:space="preserve"><value>{0}サーフェスがプロファイルと材料の柱の奥端を分けていません。</value></data>
+  <data name="Kernel.SpanSurfaceEndsInsideColumn" xml:space="preserve"><value>{0}サーフェスが柱の内部で終わっており、この分岐で材料のプロファイル全体を覆っていません。</value></data>
+  <data name="Kernel.SpanSurfaceFoldsBack" xml:space="preserve"><value>{0}サーフェスがプロファイル上で押し出し方向に沿って折り返しています。</value></data>
+  <data name="Kernel.SpanSurfaceFoldsBackPieces" xml:space="preserve"><value>{0}サーフェスがプロファイル上で押し出し方向に沿って折り返しています。方向に沿った直線が、そこに至るまでに材料と複数の部分で交わります（{1:R} mm³）。</value></data>
+  <data name="Kernel.SpanSurfaceMeetsProfileTwice" xml:space="preserve"><value>{0}サーフェスがプロファイルと 2 回以上交わります（{2:R} mm² のうち {1:R}）。</value></data>
+  <data name="Kernel.SpanSurfaceMetMoreThanTwice" xml:space="preserve"><value>プロファイル上で押し出し方向に沿って {0}サーフェスと 3 回以上交わるため、手前側も奥側も決まりません。</value></data>
+  <data name="Kernel.SpanSurfaceMetOnceNearBranch" xml:space="preserve"><value>{0}サーフェスとは 1 回しか交わりません。手前の分岐を選択してください。</value></data>
+  <data name="Kernel.SpanSurfaceMetOnceOverProfile" xml:space="preserve"><value>プロファイル上で {0}サーフェスとは 1 回しか交わりません。手前の分岐を選択してください。</value></data>
+  <data name="Kernel.SpanSurfaceMissedByLine" xml:space="preserve"><value>{0}サーフェスがこの分岐で材料のプロファイル全体を覆っていません。方向に沿った直線がそれと交わりません。</value></data>
+  <data name="Kernel.SpanSurfaceMissesProfile" xml:space="preserve"><value>{0}サーフェスがこの分岐でプロファイルと交わりません。</value></data>
+  <data name="Kernel.SpanSurfaceOnColumnBoundary" xml:space="preserve"><value>{0}サーフェスが材料の柱の境界上にあります。</value></data>
+  <data name="Kernel.SpanSurfaceUndercoversProfile" xml:space="preserve"><value>{0}サーフェスがこの分岐で材料のプロファイル全体を覆っていません（{2:R} mm² のうち {1:R}）。</value></data>
+  <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>スプラインのノットには制御点が必要です。</value></data>
+  <data name="Kernel.SplineNotFollowingEndTangent" xml:space="preserve"><value>スプラインが端点の接線に沿っていません。</value></data>
+  <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>段階的な領域距離には、現在の固定されていないグループと有限の 0 以外の値が必要です。</value></data>
+  <data name="Kernel.StartFacesMissPrism" xml:space="preserve"><value>開始材料の面が、すべての穴とアイランドを含む完全で正確な単位角柱を説明していません：area={0:R}, volume={1:R}, starts={2}.</value></data>
+  <data name="Kernel.StartProfileMustPrecedeEntry" xml:space="preserve"><value>完全な開始プロファイルは解析サーフェスへの入口より手前になければなりません。横断する開始や内部からの開始には別の分岐規約が必要です。</value></data>
+  <data name="Kernel.StartProfileNotOnSupport" xml:space="preserve"><value>完全な開始プロファイルは、正確な平面サポート面上になければなりません。</value></data>
+  <data name="Kernel.SteppedDraftNeedsOneSolid" xml:space="preserve"><value>段付き抜き勾配には 1 つのソリッドが必要です。</value></data>
+  <data name="Kernel.SteppedDraftNeedsStraightSides" xml:space="preserve"><value>段付き抜き勾配には、抜き方向に沿ってまっすぐ伸びる側面が必要です。</value></data>
+  <data name="Kernel.SteppedDraftUprightAfterLean" xml:space="preserve"><value>連続した段付き抜き勾配では、傾斜の後に垂直へ戻せません。段に小さな角度を付けるか、棚を使用してください。</value></data>
+  <data name="Kernel.StepPmiReadBackMismatch" xml:space="preserve"><value>STEP ファイルを読み戻すと図面の PMI と一致しません（不足：{0}、余分：{1}）。PMI なしでエクスポートしてください。</value></data>
+  <data name="Kernel.StlNoGeometry" xml:space="preserve"><value>STL に形状が含まれていません。</value></data>
+  <data name="Kernel.StoredPresentationContextMissing" xml:space="preserve"><value>保存された外観コンテキストがありません。</value></data>
+  <data name="Kernel.StoredReferenceNotInRoot" xml:space="preserve"><value>保存された参照は、このデコード済みルートの実際のメンバーではありません。</value></data>
+  <data name="Kernel.StructuralMemberNotOneSolid" xml:space="preserve"><value>構造部材から 1 つの連結したソリッドが生成されませんでした。</value></data>
+  <data name="Kernel.StudyBodyTooComplex" xml:space="preserve"><value>このボディは面とエッジが多すぎて静解析できません。</value></data>
+  <data name="Kernel.StudyBodyTooManyFaces" xml:space="preserve"><value>このボディの面が {0} 個を超えています。</value></data>
+  <data name="Kernel.StudyBoundaryNotTriangulated" xml:space="preserve"><value>ボディ境界を三角形分割できませんでした。</value></data>
+  <data name="Kernel.StudyBoundaryTooFine" xml:space="preserve"><value>このメッシュサイズではボディ境界の分割が細かくなりすぎます。より大きいメッシュサイズを選択してください。</value></data>
+  <data name="Kernel.StudyEdgeNoEndPoints" xml:space="preserve"><value>エッジ {0} に端点がありません。</value></data>
+  <data name="Kernel.StudyEdgeNotAtVertices" xml:space="preserve"><value>エッジ {0} が頂点で終わっていません。</value></data>
+  <data name="Kernel.StudyFaceNotTriangulated" xml:space="preserve"><value>面 {0} を三角形分割できませんでした。</value></data>
+  <data name="Kernel.StudyFaceSourceDiffers" xml:space="preserve"><value>選択した面が正確なネイティブのソース対応と一致しません。明示的に再選択してください。</value></data>
+  <data name="Kernel.StudyNeedsCurrentSolid" xml:space="preserve"><value>静解析には現在のソリッドボディが必要です。</value></data>
+  <data name="Kernel.StudyNeedsOneSolidBody" xml:space="preserve"><value>静解析にはソリッドボディが 1 つ必要です。</value></data>
+  <data name="Kernel.StudyNeedsOneValidSolid" xml:space="preserve"><value>静解析には有効なソリッドが 1 つ必要です。</value></data>
+  <data name="Kernel.StylesContainerBoundariesNotBijective" xml:space="preserve"><value>STYLES.CONTAINER：ネイティブコンテナーの境界が一対一に対応していません。</value></data>
+  <data name="Kernel.StylesContainerBoundaryPathsChanged" xml:space="preserve"><value>STYLES.CONTAINER：割り当てられたコンテナーに、分割・結合・削除された、または未証明のネイティブ境界パスがあります。ボディ全体の外観を明示的に選択してください。</value></data>
+  <data name="Kernel.StylesContainerContributorsConflict" xml:space="preserve"><value>STYLES.CONFLICT：ネイティブコンテナー全体の寄与元の外観に互換性がありません。</value></data>
+  <data name="Kernel.StylesContainerNoBoundaryMembership" xml:space="preserve"><value>STYLES.CONTAINER：割り当てられたコンテナーに、ネイティブ境界の完全なメンバー構成がありません。</value></data>
+  <data name="Kernel.StylesContainerProofBudgetExceeded" xml:space="preserve"><value>STYLES.CONTAINER：ネイティブコンテナーの完全なメンバー構成が外観証明の上限を超えています。ボディ全体の外観を明示的に選択してください。</value></data>
+  <data name="Kernel.StylesContributorsConflictAtSlots" xml:space="preserve"><value>STYLES.CONFLICT：結果スロット {0} で、異なるネイティブ寄与元の外観に互換性がありません。ボディ全体の外観を明示的に選択してください。</value></data>
+  <data name="Kernel.StylesHistoryUnavailable" xml:space="preserve"><value>STYLES.HISTORY：完全なネイティブ履歴を取得できません。ボディ全体の外観を明示的に選択してください。</value></data>
+  <data name="Kernel.StylesInvalidContributor" xml:space="preserve"><value>STYLES.HISTORY：ネイティブ外観の寄与元が無効です。</value></data>
+  <data name="Kernel.StylesNoUniqueResultContainer" xml:space="preserve"><value>STYLES.CONTAINER：一意で完全なネイティブ結果コンテナーがありません。ボディ全体の外観を明示的に選択してください。</value></data>
+  <data name="Kernel.StylesRepetitionNeedsSimpleXde" xml:space="preserve"><value>STYLES.SOURCE：繰り返しには単純な XDE 定義が必要です。</value></data>
+  <data name="Kernel.StylesResultXdeMembershipDiffers" xml:space="preserve"><value>STYLES.RESULT：結果の XDE メンバー構成が、保存されたネイティブ結果と一致しません。</value></data>
+  <data name="Kernel.StylesRoundtripAssignmentLost" xml:space="preserve"><value>STYLES.ROUNDTRIP：証明済みの結果外観の割り当てが、ネイティブ保存後に保持されませんでした。</value></data>
+  <data name="Kernel.StylesRoundtripGeometryChanged" xml:space="preserve"><value>STYLES.ROUNDTRIP：ネイティブ保存の過程で結果の形状またはルート外観が変化しました。</value></data>
+  <data name="Kernel.StylesSourceMapsIncompatible" xml:space="preserve"><value>STYLES.SOURCE：インポートしたソースコンテキストと正確な BRep のネイティブマップに互換性がありません。</value></data>
+  <data name="Kernel.StylesSourceNotSimpleDefinition" xml:space="preserve"><value>STYLES.SOURCE：インポートしたソースコンテキストは単純な定義である必要があります。</value></data>
+  <data name="Kernel.StylesSubshapeNoCorrespondence" xml:space="preserve"><value>STYLES.HISTORY：割り当てられたソースのサブシェイプにネイティブ外観の対応関係がありません。</value></data>
+  <data name="Kernel.StylesXdeSourceMapMismatch" xml:space="preserve"><value>STYLES.SOURCE：XDE 定義と保存されたソース BRep の完全なネイティブマップが一致しません。</value></data>
+  <data name="Kernel.SupportMissesStartProfile" xml:space="preserve"><value>正確な有限サポートが開始材料プロファイル全体を覆っていません。</value></data>
+  <data name="Kernel.SupportSurfaceNoNormalOnPath" xml:space="preserve"><value>支持サーフェスにパス上の法線がありません。</value></data>
+  <data name="Kernel.SurfaceControlPointIndexRange" xml:space="preserve"><value>サーフェスには {0}×{1} 個の制御点があります。0 から {2} を選んでください。</value></data>
+  <data name="Kernel.SurfaceExtrusionChangedSource" xml:space="preserve"><value>ネイティブのサーフェス押し出しが正確なソース表現を変更しました。</value></data>
+  <data name="Kernel.SurfaceExtrusionChangedStop" xml:space="preserve"><value>ネイティブのサーフェス押し出しが元の有限停止面の表現を変更しました。</value></data>
+  <data name="Kernel.SurfaceNoNormalThere" xml:space="preserve"><value>サーフェスのその位置に法線がありません。</value></data>
+  <data name="Kernel.SurfaceOperationLeftNoFaces" xml:space="preserve"><value>サーフェス操作の結果、面が残りませんでした。</value></data>
+  <data name="Kernel.SurfaceOperationUnsupported" xml:space="preserve"><value>サポートされていないサーフェス操作です。</value></data>
+  <data name="Kernel.SweepExpressionPathOpen" xml:space="preserve"><value>スイープの式パスは開いたままである必要があります。</value></data>
+  <data name="Kernel.SweepSplitIntoSolids" xml:space="preserve"><value>単一のスイープ境界が予期せず複数のソリッドに分かれました。</value></data>
+  <data name="Kernel.TerminalCapBranchMismatch" xml:space="preserve"><value>ネイティブの終端キャップが明示的に選択した解析の入口/出口分岐と異なるか、方向の接線接触を含んでいます。</value></data>
+  <data name="Kernel.ThickenFailed" xml:space="preserve"><value>サーフェスを {0:0.###} mm 厚み付けできません（OCCT オフセットエラー {1}）。</value></data>
+  <data name="Kernel.ThickenSelfIntersects" xml:space="preserve"><value>ここで {0:0.###} mm 厚み付けすると自己交差したソリッドになります。より小さい厚さか反対側を試してください。</value></data>
+  <data name="Kernel.ThinWallNeedsSolid" xml:space="preserve"><value>薄肉にはソリッドボディが必要です。</value></data>
+  <data name="Kernel.ThinWallNoEndFaces" xml:space="preserve"><value>ボディに薄肉化のために開口できる端面がありません。</value></data>
+  <data name="Kernel.ThinWallTooThick" xml:space="preserve"><value>このプロファイルには肉厚が厚すぎます。より薄い肉厚を試してください。</value></data>
+  <data name="Kernel.ThreadAttachmentDiffers" xml:space="preserve"><value>選択したネイティブのねじの関連付けが、元のインデックス付き BRep と異なります。</value></data>
+  <data name="Kernel.ThreadCutterInvalid" xml:space="preserve"><value>切り取ったねじ工具がソリッドの妥当性検査または 1e-5 mm のトポロジー公差の上限を満たしていません。</value></data>
+  <data name="Kernel.ThreadCutterSelfInterference" xml:space="preserve"><value>切り取ったねじ工具に自己干渉または未解決のネイティブ解析エラーがあります。</value></data>
+  <data name="Kernel.ThreadDrawingNeedsBooleanHistory" xml:space="preserve"><value>モデル化したねじの図面には、下穴からねじ山までの完全なネイティブのブーリアン演算履歴が必要です。</value></data>
+  <data name="Kernel.ThreadEnvelopePitchRange" xml:space="preserve"><value>モデル化したねじの軸方向範囲は 1～64 ピッチである必要があります。より長い穴や短い穴には記号表現を使用してください。</value></data>
+  <data name="Kernel.ThreadInputExceedsTransferBudget" xml:space="preserve"><value>ネイティブねじの入力が、アセット転送量の上限を超えています。</value></data>
+  <data name="Kernel.ThreadInternalDimensionsInvalid" xml:space="preserve"><value>モデル化した内ねじには、有限で正の寸法、1～64 ピッチの長さ、明示的なねじの向きが必要です。</value></data>
+  <data name="Kernel.ThreadNeedsOnePilotProof" xml:space="preserve"><value>モデル化したねじには、独立して測定された完全な下穴が 1 つ必要です。証明がない場合や複数ある場合は拒否されます。</value></data>
+  <data name="Kernel.ThreadPilotRemovalDiffers" xml:space="preserve"><value>モデル化したねじの下穴の除去が、有限の前方カッターと異なります。</value></data>
+  <data name="Kernel.ThreadPilotUnsupported" xml:space="preserve"><value>選択した下穴は、巻きが重ならない有界の基本ねじ山形状をサポートしていません。</value></data>
+  <data name="Kernel.ThreadProofNeedsSelectedAsset" xml:space="preserve"><value>ネイティブのねじ証明には、正確に選択した現在のアセットとモデル化の作成元が必要です。</value></data>
+  <data name="Kernel.ThreadRemovalVolumeDiffers" xml:space="preserve"><value>モデル化したねじの除去量 {0:R} mm³ が、独立した正確なカッターとの交差体積 {1:R} mm³ と異なります。</value></data>
+  <data name="Kernel.ThreadSweepNoApproximationEvidence" xml:space="preserve"><value>ネイティブのねじスイープに許容できる近似誤差の根拠がありません。</value></data>
+  <data name="Kernel.ThreadSweepNotOneSolid" xml:space="preserve"><value>ネイティブのねじスイープは有効なソリッド 1 つでなければなりません。</value></data>
+  <data name="Kernel.ThreadTargetVerificationFailed" xml:space="preserve"><value>モデル化したねじの対象がソリッドまたは自己干渉の検証に失敗しました。</value></data>
+  <data name="Kernel.ThreadVerificationNeedsHole" xml:space="preserve"><value>モデル化したねじの検証には、直接のねじ穴またはその穴の再実行が必要です。</value></data>
+  <data name="Kernel.ThreadWorkerModeledHoleOnly" xml:space="preserve"><value>ネイティブねじワーカーが受け付けるのは、モデル化した穴またはその作成の再実行だけです。</value></data>
+  <data name="Kernel.ThreadWorkTimedOut" xml:space="preserve"><value>ネイティブねじの処理が {0:0} 秒を超えました。長さ/数を減らすか、記号表現を使ってください。ドキュメントの変更は確定されていません。</value></data>
+  <data name="Kernel.ToothSolidReplayDiffers" xml:space="preserve"><value>現在のねじ山ソリッドが、完全なネイティブの再実行結果と異なります。近似によるトポロジの照合は受け付けません。</value></data>
+  <data name="Kernel.TopologySelectionMismatch" xml:space="preserve"><value>正確なトポロジの選択がこの BRep と一致しなくなりました。</value></data>
+  <data name="Kernel.TrimmedPieceNoInteriorSample" xml:space="preserve"><value>トリムした部分に内部のサンプル点がありません。</value></data>
+  <data name="Kernel.TrimmedPieceOnTrimmingSheet" xml:space="preserve"><value>トリムした部分がトリム用シート上にあるため、どちら側か判断できません。</value></data>
+  <data name="Kernel.TrimNeedsSheetFirst" xml:space="preserve"><value>トリムの最初の入力はシート ボディである必要があります。</value></data>
+  <data name="Kernel.TrimRemovedWholeSheet" xml:space="preserve"><value>トリムでシート全体が削除されました。</value></data>
+  <data name="Kernel.TrimSheetDoesNotCrossSheet" xml:space="preserve"><value>トリム用シートがシートと交差していません。</value></data>
+  <data name="Kernel.TrimToolDoesNotCrossSheet" xml:space="preserve"><value>トリムツールがシートと交差していません。</value></data>
+  <data name="Kernel.TrimToolMustBeSolidOrSheet" xml:space="preserve"><value>トリムツールはソリッドまたはシート ボディである必要があります。</value></data>
+  <data name="Kernel.TrimTooManyFaces" xml:space="preserve"><value>トリムで生成された面が多すぎます。</value></data>
+  <data name="Kernel.TwistNeedsStraightPath" xml:space="preserve"><value>ねじりには直線のパスが 1 本必要です。</value></data>
+  <data name="Kernel.UnconnectedRegionNeedsIsland" xml:space="preserve"><value>つながっていない材料領域は、明示的な島として作成する必要があります。</value></data>
+  <data name="Kernel.UnfoldFixedFaceOutOfRange" xml:space="preserve"><value>このボディには平面が {0} 個あります。固定面を 0 ～ {1} から選んでください。</value></data>
+  <data name="Kernel.UnfoldNeedsOneSheetMetalSolid" xml:space="preserve"><value>展開には板金ボディが 1 つ必要です。</value></data>
+  <data name="Kernel.UnfoldNoOppositeFace" xml:space="preserve"><value>固定面の反対側に面がないため、このボディには板厚がありません。</value></data>
+  <data name="Kernel.UnfoldNotUniformSheet" xml:space="preserve"><value>この面から見ると、このボディは平面と円筒または円錐の曲げからなる均一な {0:0.###} mm の板ではありません（体積 {1:0.###} 対 {2:0.###} mm³）。</value></data>
+  <data name="Kernel.UnfoldTooManyFaces" xml:space="preserve"><value>展開できるのは面が 4096 個以下のボディだけです。</value></data>
+  <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>正確な境界の制御点が初期化されていません。</value></data>
+  <data name="Kernel.UnknownDeliveryOutput" xml:space="preserve"><value>不明な納品出力です。</value></data>
+  <data name="Kernel.UnknownNativePairClass" xml:space="preserve"><value>不明なネイティブのペア分類です。</value></data>
+  <data name="Kernel.UnsupportedHistorySubshapeKind" xml:space="preserve"><value>サポートされていない履歴のサブシェイプの種類です。</value></data>
+  <data name="Kernel.UnsupportedLocalHistoryProvenance" xml:space="preserve"><value>サポートされていないローカル履歴の由来です。</value></data>
+  <data name="Kernel.UnsupportedThreadProfile" xml:space="preserve"><value>サポートされていないモデル化ねじのプロファイルです。</value></data>
+  <data name="Kernel.UpToNextNoTargetFace" xml:space="preserve"><value>「次の面まで」でプロファイルの前方にターゲットの面が見つかりませんでした。</value></data>
+  <data name="Kernel.UpToNextNoTargetMaterial" xml:space="preserve"><value>「次の面まで」で押し出し方向にターゲットの材料が見つかりませんでした。</value></data>
+  <data name="Kernel.UseExpressionChain" xml:space="preserve"><value>式パスには式チェーンを使用してください。</value></data>
+  <data name="Kernel.VertexBehindProfile" xml:space="preserve"><value>頂点がプロファイルの後ろにあるか、遠すぎます。</value></data>
+  <data name="Kernel.WallFaceNotInSource" xml:space="preserve"><value>壁面の 1 つが選択したソースのネイティブなメンバーではありません。</value></data>
+  <data name="Kernel.WeldBeadNotSolid" xml:space="preserve"><value>溶接ビードがソリッドではありません。</value></data>
+  <data name="Kernel.WholeRegionAuthorDiffersFromReplay" xml:space="preserve"><value>保存された領域全体の作成内容が、正確な再実行結果と一致しません。</value></data>
+  <data name="Kernel.WholeRegionSourceChangedFamily" xml:space="preserve"><value>領域全体のソースの種類が変わりました。明示的に再選択してください。</value></data>
+  <data name="Kernel.WidthBudgetExceeded" xml:space="preserve"><value>内側の幅の根拠の上限を超えました。</value></data>
+  <data name="Kernel.WidthGapOnMaterialSide" xml:space="preserve"><value>隙間全体とされる範囲が端面領域の材料側にあります。</value></data>
+  <data name="Kernel.WidthInspectionChangedBRep" xml:space="preserve"><value>内側の幅の検査で元の BRep が変わりました。</value></data>
+  <data name="Kernel.WidthMaterialEntersGap" xml:space="preserve"><value>材料の境界が溝の隙間全体とされる範囲に入り込んでいます。</value></data>
+  <data name="Kernel.WidthNeedsOneSolid" xml:space="preserve"><value>内側の幅には有効で有界なソリッドが 1 つ必要です。</value></data>
+  <data name="Kernel.WidthNeedsRectangularWalls" xml:space="preserve"><value>この内側の幅の規約には完全な長方形の壁が 2 つ必要です。</value></data>
+  <data name="Kernel.WidthNeedsUniquePrismDomain" xml:space="preserve"><value>選択した壁には一意で完全な角柱の領域が 1 つ必要です。</value></data>
+  <data name="Kernel.WidthNoCommonCapEdge" xml:space="preserve"><value>選択した壁のそれぞれに完全な共通の端面エッジが 1 本ずつありません。</value></data>
+  <data name="Kernel.WidthNoCommonPrismBoundaries" xml:space="preserve"><value>これらの壁には完全な共通の角柱境界がありません。</value></data>
+  <data name="Kernel.WidthNoInternalGap" xml:space="preserve"><value>選択した壁の間に正の内側の隙間がありません。</value></data>
+  <data name="Kernel.WidthSelectTwoSlotWalls" xml:space="preserve"><value>異なる元の溝の壁を 2 つ選択してください。</value></data>
+  <data name="Kernel.WidthSlotCapNotPerpendicular" xml:space="preserve"><value>溝の端面エッジが 2 つの領域方向に垂直ではありません。</value></data>
+  <data name="Kernel.WidthSlotDomainsNotTranslated" xml:space="preserve"><value>2 つの完全な溝の壁の領域が平行移動で一致しません。</value></data>
+  <data name="Kernel.WidthSlotNeedsStraightEdges" xml:space="preserve"><value>溝の領域には正確な直線の境界エッジが必要です。</value></data>
+  <data name="Kernel.WidthSlotWallNoLength" xml:space="preserve"><value>溝の壁に有限な共通の長さがありません。</value></data>
+  <data name="Kernel.WidthSlotWallsNotOpposite" xml:space="preserve"><value>溝の壁は外向き法線が逆向きでなければなりません。</value></data>
+  <data name="Kernel.XdeRootDiffersFromReplay" xml:space="preserve"><value>保存された XDE ルートの形状/外観がネイティブの再実行結果と一致しません。</value></data>
+</root>

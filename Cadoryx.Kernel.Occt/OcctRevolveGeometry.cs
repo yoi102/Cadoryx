@@ -26,10 +26,10 @@ public sealed partial class OcctGeometryKernel
                     new(point.X+bound*direction.X,point.Z+bound*direction.Z)));
                 var hits=expression.InspectIntersections(axisCurve);
                 if(hits.HasOverlappingIntervals||hits.Endpoints.Any(h=>h.FirstNormalizedParameter>1e-10&&h.FirstNormalizedParameter<1-1e-10))
-                    throw new CadValidationException("An exact expression cannot touch or cross the revolution axis internally.");
+                    throw CadMessage.Failure("Kernel.ExpressionTouchesRevolutionAxis","An exact expression cannot touch or cross the revolution axis internally.");
                 var middle=expression.Evaluate(.5).Point;
                 if(radialSign*Radius(new(middle.X,middle.Y))<=1e-7)
-                    throw new CadValidationException("The exact expression revolution boundary lies outside its radial half-plane.");
+                    throw CadMessage.Failure("Kernel.ExpressionRevolutionOutsideHalfPlane","The exact expression revolution boundary lies outside its radial half-plane.");
             }
             foreach(var edge in profile.BoundaryCurves.Where(c=>c.Freeform is not null))
             {
@@ -39,10 +39,10 @@ public sealed partial class OcctGeometryKernel
                 var curve=OcctFreeformSketchGeometry.Create(g);
                 var hits=SketchModeling.InspectIntersections(curve,axisCurve);
                 if(hits.HasOverlappingIntervals||hits.Endpoints.Any(h=>h.FirstNormalizedParameter>1e-10&&h.FirstNormalizedParameter<1-1e-10))
-                    throw new CadValidationException("A copied freeform boundary cannot touch or cross the revolution axis internally.");
+                    throw CadMessage.Failure("Kernel.FreeformTouchesRevolutionAxis","A copied freeform boundary cannot touch or cross the revolution axis internally.");
                 // Exact intersections prove this finite continuous curve stays on one side. Classify that side once.
                 if(radialSign*Radius(g.At(.5))<=1e-7)
-                    throw new CadValidationException("The copied freeform revolution boundary lies outside its declared radial half-plane.");
+                    throw CadMessage.Failure("Kernel.FreeformRevolutionOutsideHalfPlane","The copied freeform revolution boundary lies outside its declared radial half-plane.");
             }
         }
         using var axis=global::Cadoryx.NativeOcct.NativePlacement.Axis(point.X,point.Y,point.Z,direction.X,direction.Y,direction.Z);
@@ -56,7 +56,7 @@ public sealed partial class OcctGeometryKernel
             {
                 RequireOutput(result,GuidedOutput.Solid,token);
                 if(result.GetTopologySummary().UniqueCounts.SolidCount!=1)
-                    throw new CadValidationException("One revolution boundary must produce exactly one solid.");
+                    throw CadMessage.Failure("Kernel.RevolutionBoundaryNotOneSolid","One revolution boundary must produce exactly one solid.");
                 return result;
             }
             catch{result?.Dispose();throw;}
@@ -74,7 +74,7 @@ public sealed partial class OcctGeometryKernel
                     var next=current.Cut(hole);current?.Dispose();current=next;RequireOutput(current,GuidedOutput.Solid,token);
                 }
                 if(current.GetTopologySummary().UniqueCounts.SolidCount!=1)
-                    throw new CadValidationException("An unconnected material region must be authored as an explicit island.");
+                    throw CadMessage.Failure("Kernel.UnconnectedRegionNeedsIsland","An unconnected material region must be authored as an explicit island.");
                 if(profile.Islands.IsEmpty)return current;
                 var children=new List<Shape>();
                 try

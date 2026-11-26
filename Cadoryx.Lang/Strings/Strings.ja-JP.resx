@@ -5241,6 +5241,47 @@
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
     <value>履歴が戻されています。パネルで寸法を設定し「プレビューを計算」でここに挿入するか、末尾に戻ってからビューポートで描いてください。</value>
   </data>
+  <!-- Ribbon regrouping 2026-11-27: tab, group and button labels. -->
+  <data name="RibbonAnalysisManufacturing" xml:space="preserve"><value>解析と製造</value></data>
+  <data name="RibbonClipboard" xml:space="preserve"><value>クリップボード</value></data>
+  <data name="RibbonDocument" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="RibbonHolesPatterns" xml:space="preserve"><value>穴とパターン</value></data>
+  <data name="RibbonDressUp" xml:space="preserve"><value>ドレスアップ フィーチャー</value></data>
+  <data name="RibbonDirectEditing" xml:space="preserve"><value>ダイレクト編集</value></data>
+  <data name="RibbonDatums" xml:space="preserve"><value>データム</value></data>
+  <data name="RibbonAssembly" xml:space="preserve"><value>アセンブリ</value></data>
+  <data name="RibbonDraw" xml:space="preserve"><value>作図</value></data>
+  <data name="RibbonSimulation" xml:space="preserve"><value>シミュレーション</value></data>
+  <data name="RibbonManufacturing" xml:space="preserve"><value>製造</value></data>
+  <data name="RibbonPaste" xml:space="preserve"><value>貼り付け</value></data>
+  <data name="RibbonPasteBodies" xml:space="preserve"><value>コピーしたボディを貼り付け</value></data>
+  <data name="RibbonCopyBodies" xml:space="preserve"><value>選択したボディをコピー</value></data>
+  <data name="RibbonSelectAll" xml:space="preserve"><value>すべてのボディを選択</value></data>
+  <data name="RibbonParameters" xml:space="preserve"><value>パラメーター</value></data>
+  <data name="RibbonConfigurations" xml:space="preserve"><value>コンフィギュレーション</value></data>
+  <data name="RibbonHole" xml:space="preserve"><value>穴</value></data>
+  <data name="RibbonPattern" xml:space="preserve"><value>パターン</value></data>
+  <data name="RibbonFilletChamfer" xml:space="preserve"><value>フィレット/面取り</value></data>
+  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>エッジのフィレットまたは面取り</value></data>
+  <data name="RibbonCamLabel" xml:space="preserve"><value>2.5 軸加工</value></data>
+  <data name="EditorUnsavedChangesFormat" xml:space="preserve">
+    <value>「{0}」に保存されていない変更があります。閉じる前に保存しますか？</value>
+  </data>
+  <data name="VaultReleaseConfirmFormat" xml:space="preserve">
+    <value>{1} のバージョン {0} をリリースしますか？リリースしたバージョンは作業中に戻せません。この操作は元に戻せません。</value>
+  </data>
+  <data name="VaultObsoleteConfirmFormat" xml:space="preserve">
+    <value>{1} のバージョン {0} を廃止しますか？廃止したバージョンは元に戻りません。この操作は元に戻せません。</value>
+  </data>
+  <data name="StaticStudyBodyChangeConfirmFormat" xml:space="preserve">
+    <value>別のボディにすると、このスタディの拘束 {0} 個と荷重 {1} 個が削除されます。ボディを変更しますか？</value>
+  </data>
+  <data name="StaticStudyChangeBody" xml:space="preserve">
+    <value>ボディを変更</value>
+  </data>
+  <data name="EditorOpenBlocked" xml:space="preserve">
+    <value>エディター ウィンドウが開いています。ドキュメントを変更する前に、そこで完了するか閉じてください。</value>
+  </data>
   <data name="PickReplaceFaceHint" xml:space="preserve"><value>置き換える面をビューでクリックします。もう一度クリックすると −1（シートに最も近い面）に戻ります。</value></data>
   <data name="PickFixedFaceHint" xml:space="preserve"><value>固定する平面をビューでクリックします。</value></data>
   <data name="PickBoundaryHint" xml:space="preserve"><value>埋める自由境界のエッジをビューでクリックします。</value></data>

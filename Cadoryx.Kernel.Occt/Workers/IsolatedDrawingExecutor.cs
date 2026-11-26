@@ -24,13 +24,13 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
     }
     private sealed record Request(int Contract,GeometryInstance[] Instances,AssetId[] Assets,DrawingViewKind Kind,
         Vector3d? SectionNormal,double SectionOffsetMm,double HatchSpacingMm,SectionHatchPattern[]? Patterns,AssetId[]? ReferenceAssets=null);
-    private sealed record Response(int Contract,string Kernel,DrawingProjectionResult? Projection=null,string? Error=null,bool Validation=false);
+    private sealed record Response(int Contract,string Kernel,DrawingProjectionResult? Projection=null,string? Error=null,bool Validation=false,WorkerRefusal? Refusal=null);
     public async Task<DrawingProjectionResult> ProjectAsync(IReadOnlyList<GeometryInstance> instances,DrawingViewKind kind,
         Vector3d? sectionNormal,double sectionOffsetMm,IAssetStore assets,CancellationToken token=default,
         double sectionHatchSpacingMm=2.5,IReadOnlyList<SectionHatchPattern>? sectionHatchPatterns=null)
     {
         token.ThrowIfCancellationRequested();var inputs=instances.ToArray();
-        if(inputs.Length is <1 or >256)throw new CadValidationException("Drawing worker requires one to 256 source instances.");
+        if(inputs.Length is <1 or >256)throw CadMessage.Failure("Kernel.DrawingWorkerInstanceCount","Drawing worker requires one to 256 source instances.");
         foreach(var input in inputs){input.Geometry.Validate();input.WorldTransform.Validate();}
         AssetId[] ids=[..inputs.Select(i=>i.Geometry.AssetId).Distinct()];
         AssetId[] references=[..inputs.SelectMany(i=>i.Geometry.BoundaryAssets().Skip(1)).Distinct()];
@@ -44,11 +44,11 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
             {
                 token.ThrowIfCancellationRequested();using var hold=assets.Acquire(id);
                 if(hold.Length>MaximumAssetBytes||(total+=hold.Length)>2*MaximumAssetBytes)
-                    throw new CadValidationException("Native drawing input exceeds the bounded asset transfer budget.");
+                    throw CadMessage.Failure("Kernel.DrawingInputExceedsTransferBudget","Native drawing input exceeds the bounded asset transfer budget.");
                 await File.WriteAllBytesAsync(Path.Combine(directory,id.Sha256+".brep"),hold.Content.ToArray(),token).ConfigureAwait(false);
             }
             var json=JsonSerializer.SerializeToUtf8Bytes(request,Json);
-            if(json.LongLength>MaximumJsonBytes)throw new CadValidationException("Drawing author request exceeds its JSON transfer budget.");
+            if(json.LongLength>MaximumJsonBytes)throw CadMessage.Failure("Kernel.DrawingRequestExceedsJsonBudget","Drawing author request exceeds its JSON transfer budget.");
             await File.WriteAllBytesAsync(Path.Combine(directory,"request.json"),json,token).ConfigureAwait(false);
             var start=new ProcessStartInfo(executable){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,
                 WorkingDirectory=directory,RedirectStandardOutput=true,RedirectStandardError=true};
@@ -62,14 +62,14 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(budget);
             try{await process.WaitForExitAsync(deadline.Token).ConfigureAwait(false);}
             catch(OperationCanceledException) when(!token.IsCancellationRequested)
-            {throw new CadValidationException($"Native drawing work exceeded {budget.TotalSeconds:0} seconds. Reduce its source scope; no drawing change was committed.");}
+            {throw CadMessage.Failure("Kernel.DrawingWorkTimedOut",$"Native drawing work exceeded {budget.TotalSeconds:0} seconds. Reduce its source scope; no drawing change was committed.",budget.TotalSeconds);}
             await drain.ConfigureAwait(false);token.ThrowIfCancellationRequested();
             var response=JsonSerializer.Deserialize<Response>(await ReadBounded(Path.Combine(directory,"response.json"),MaximumJsonBytes,token).ConfigureAwait(false),Json)
                 ??throw new InvalidDataException("Native drawing worker returned no response.");
             if(response.Contract!=Contract||response.Kernel!=new OcctGeometryKernel().Version)throw new InvalidDataException("Native drawing worker contract or kernel version differs.");
             if(process.ExitCode!=0||response.Error is not null)
             {
-                if(response.Validation)throw new CadValidationException(response.Error??"Native drawing validation failed.");
+                if(response.Validation)throw WorkerRefusal.Failure(response.Refusal,response.Error??"Native drawing validation failed.");
                 throw new IOException(response.Error??$"Native drawing worker exited ({process.ExitCode}).");
             }
             var result=response.Projection??throw new InvalidDataException("Native drawing worker omitted its projection.");
@@ -113,13 +113,13 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
             var projection=await kernel.ProjectAsync(request.Instances,request.Kind,request.SectionNormal,request.SectionOffsetMm,assets,
                 sectionHatchSpacingMm:request.HatchSpacingMm,sectionHatchPatterns:request.Patterns);
             ValidateResult(projection);var json=JsonSerializer.SerializeToUtf8Bytes(new Response(Contract,kernel.Version,projection),Json);
-            if(json.LongLength>MaximumJsonBytes)throw new CadValidationException("Native projection exceeds its JSON transfer budget.");
+            if(json.LongLength>MaximumJsonBytes)throw CadMessage.Failure("Kernel.ProjectionExceedsJsonBudget","Native projection exceeds its JSON transfer budget.");
             await File.WriteAllBytesAsync(Path.Combine(directory,"response.json"),json);return 0;
         }
         catch(Exception error)
         {
             await File.WriteAllTextAsync(Path.Combine(directory,"response.json"),JsonSerializer.Serialize(new Response(Contract,kernel.Version,
-                Error:error.Message,Validation:error is CadValidationException),Json));return 1;
+                Error:error.Message,Validation:error is CadValidationException,Refusal:WorkerRefusal.Of(error)),Json));return 1;
         }
         finally{foreach(var hold in holds)hold.Dispose();}
     }

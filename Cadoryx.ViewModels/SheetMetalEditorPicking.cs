@@ -108,7 +108,7 @@ public partial class SheetMetalEditorViewModel
         catch(OperationCanceledException){built?.Dispose();return;}
         // Whatever stops the reading only stops picking; the numbers can still be typed.
         catch(Exception e)
-        {problem=e.Message;built?.Dispose();built=null;edges=null;}
+        {problem=CadMessageText.Of(e);built?.Dispose();built=null;edges=null;}
         finally{if(ReferenceEquals(plateLoad,cancel))plateLoad=null;cancel.Dispose();}
         if(cancel.IsCancellationRequested||disposed){built?.Dispose();return;}
         var previous=basePlate;basePlate=built;basePlateRecipe=built is null?null:recipe;plateEdges=edges;pickProblem=problem;

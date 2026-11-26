@@ -57,16 +57,16 @@ public static class SketchMixedProfile
         ImmutableArray<ImmutableArray<SketchBoundaryCurve>> holes)
     {
         if(outer.Concat(holes.SelectMany(h=>h)).Any(c=>c.Ellipse is not null||c.Freeform is not null||c.Expression is not null))
-            throw new CadValidationException("Validate copied conic/freeform holes with the exact native region service.");
+            throw CadMessage.Failure("Db.ValidateCopiedConicFreeformHoles","Validate copied conic/freeform holes with the exact native region service.");
         foreach(var hole in holes)
         {
             if(Touch(outer,hole)||!Contains(outer,InteriorProbe(hole)))
-                throw new CadValidationException("A hole must be strictly inside the outer boundary.");
+                throw CadMessage.Failure("Db.HoleStrictlyInsideOuterBoundary","A hole must be strictly inside the outer boundary.");
         }
         for(int i=0;i<holes.Length;i++)for(int j=i+1;j<holes.Length;j++)
             if(Touch(holes[i],holes[j])||Contains(holes[i],InteriorProbe(holes[j]))||
                 Contains(holes[j],InteriorProbe(holes[i])))
-                throw new CadValidationException("Holes touch, overlap or nest.");
+                throw CadMessage.Failure("Db.HolesTouchOverlapNest","Holes touch, overlap or nest.");
     }
 
     /// <summary>One bounded nesting level: every island is strictly inside exactly one hole.</summary>
@@ -74,17 +74,17 @@ public static class SketchMixedProfile
         ImmutableArray<ImmutableArray<SketchBoundaryCurve>> islands)
     {
         if(holes.Concat(islands).SelectMany(h=>h).Any(c=>c.Ellipse is not null||c.Freeform is not null||c.Expression is not null))
-            throw new CadValidationException("Validate copied conic/freeform islands with the exact native region service.");
+            throw CadMessage.Failure("Db.ValidateCopiedConicFreeformIslands","Validate copied conic/freeform islands with the exact native region service.");
         foreach(var island in islands)
         {
             int parents=holes.Count(h=>!Touch(h,island)&&Contains(h,InteriorProbe(island)));
             if(parents!=1||holes.Any(h=>Touch(h,island)))
-                throw new CadValidationException("An island must be strictly inside one hole.");
+                throw CadMessage.Failure("Db.IslandStrictlyInsideHole","An island must be strictly inside one hole.");
         }
         for(int i=0;i<islands.Length;i++)for(int j=i+1;j<islands.Length;j++)
             if(Touch(islands[i],islands[j])||Contains(islands[i],InteriorProbe(islands[j]))||
                 Contains(islands[j],InteriorProbe(islands[i])))
-                throw new CadValidationException("Islands touch, overlap or nest.");
+                throw CadMessage.Failure("Db.IslandsTouchOverlapNest","Islands touch, overlap or nest.");
     }
 
     private static Point2d InteriorProbe(ImmutableArray<SketchBoundaryCurve> curves)
@@ -98,9 +98,9 @@ public static class SketchMixedProfile
     private static bool Touch(ImmutableArray<SketchBoundaryCurve> a,ImmutableArray<SketchBoundaryCurve> b)=>
         a.Any(first=>b.Any(second=>Intersections(first,second).Any()));
     public static bool Touches(ImmutableArray<SketchBoundaryCurve> a,ImmutableArray<SketchBoundaryCurve> b)=>
-        a.Concat(b).Any(c=>c.Ellipse is not null||c.Freeform is not null||c.Expression is not null)?throw new CadValidationException("Classify copied curves with the exact native region service."):Touch(a,b);
+        a.Concat(b).Any(c=>c.Ellipse is not null||c.Freeform is not null||c.Expression is not null)?throw CadMessage.Failure("Db.ClassifyCopiedCurvesExactNative","Classify copied curves with the exact native region service."):Touch(a,b);
     public static bool StrictlyContains(ImmutableArray<SketchBoundaryCurve> outer,ImmutableArray<SketchBoundaryCurve> inner)=>
-        outer.Concat(inner).Any(c=>c.Ellipse is not null||c.Freeform is not null||c.Expression is not null)?throw new CadValidationException("Classify copied curves with the exact native region service."):
+        outer.Concat(inner).Any(c=>c.Ellipse is not null||c.Freeform is not null||c.Expression is not null)?throw CadMessage.Failure("Db.ClassifyCopiedCurvesExactNative","Classify copied curves with the exact native region service."):
         !Touch(outer,inner)&&Contains(outer,InteriorProbe(inner));
 
     private static bool Contains(ImmutableArray<SketchBoundaryCurve> boundary,Point2d point)
@@ -145,53 +145,53 @@ public static class SketchMixedProfile
     public static void Validate(ImmutableArray<SketchBoundaryCurve> curves)
     {
         if(curves.IsDefault||curves.Length is <1 or >256||curves.Length<3&&!curves.Any(c=>c.Ellipse is not null||c.Freeform is not null||c.Expression is not null)||!curves.Any(c=>c.Middle is not null||HasFree(c)||c.Ellipse is not null||c.Freeform is not null||c.Expression is not null))
-            throw new CadValidationException("A mixed profile requires a curved edge and three boundary curves.");
+            throw CadMessage.Failure("Db.MixedProfileRequiresCurvedEdge","A mixed profile requires a curved edge and three boundary curves.");
         for(int i=0;i<curves.Length;i++)
         {
             var curve=curves[i];var next=curves[(i+1)%curves.Length];
             CadGuard.Finite(curve.Start.X,curve.Start.Y,curve.End.X,curve.End.Y);
-            if(curve.SplineControls.IsDefault)throw new CadValidationException("Uninitialized boundary spline controls.");
+            if(curve.SplineControls.IsDefault)throw CadMessage.Failure("Db.UninitializedBoundarySplineControls","Uninitialized boundary spline controls.");
             if(curve.Expression is {} expression)
             {
                 expression.Validate();
                 if(curve.Freeform is not null||curve.Ellipse is not null||curve.Middle is not null||curve.BezierControl is not null||!curve.SplineControls.IsEmpty||curve.SplineKnots is not null||
                     Distance(curve.Start,expression.At(0))>Tolerance||Distance(curve.End,expression.At(1))>Tolerance)
-                    throw new CadValidationException("Invalid owned expression boundary.");
+                    throw CadMessage.Failure("Db.InvalidOwnedExpressionBoundary","Invalid owned expression boundary.");
             }
             if(curve.Freeform is {} freeform)
             {
                 freeform.Validate();
                 if(curve.Ellipse is not null||curve.Middle is not null||curve.BezierControl is not null||!curve.SplineControls.IsEmpty||curve.SplineKnots is not null||
                    Distance(curve.Start,freeform.At(0))>Tolerance||Distance(curve.End,freeform.At(1))>Tolerance)
-                    throw new CadValidationException("Invalid copied freeform boundary.");
+                    throw CadMessage.Failure("Db.InvalidCopiedFreeformBoundary","Invalid copied freeform boundary.");
             }
             if(curve.Ellipse is {} ellipse)
             {
                 ellipse.Validate();
                 if(curve.Middle is not null||curve.BezierControl is not null||!curve.SplineControls.IsEmpty||
                     Distance(curve.Start,ellipse.At(0))>Tolerance||Distance(curve.End,ellipse.At(1))>Tolerance)
-                    throw new CadValidationException("Invalid exact ellipse boundary.");
+                    throw CadMessage.Failure("Db.InvalidExactEllipseBoundary","Invalid exact ellipse boundary.");
             }
             if(curve.SplineControls.IsDefault||curve.SplineKnots is not null&&curve.SplineControls.IsEmpty||
                (curve.Middle is not null&&(curve.BezierControl is not null||!curve.SplineControls.IsEmpty))||
                (curve.BezierControl is not null&&!curve.SplineControls.IsEmpty))
-                throw new CadValidationException("A mixed edge must have exactly one curve representation.");
+                throw CadMessage.Failure("Db.MixedEdgeExactlyCurveRepresentation","A mixed edge must have exactly one curve representation.");
             if(curve.BezierControl is {} control)SketchBezierGeometry.Validate(curve.Start,control,curve.End);
             if(!curve.SplineControls.IsEmpty)
             {
                 SketchSplineGeometry.Validate(curve.SplineControls,curve.SplineKnots);
                 if(Distance(curve.Start,curve.SplineControls[0])>Tolerance||
                    Distance(curve.End,curve.SplineControls[^1])>Tolerance)
-                    throw new CadValidationException("Spline controls do not match the mixed edge endpoints.");
+                    throw CadMessage.Failure("Db.SplineControlsNotMatchMixed","Spline controls do not match the mixed edge endpoints.");
             }
             if(curve.Middle is {} middle)
             {
                 _=SketchArcGeometry.Through(curve.Start,middle,curve.End);
             }
             else if(!HasFree(curve)&&curve.Ellipse is null&&curve.Freeform is null&&curve.Expression is null&&Distance(curve.Start,curve.End)<=Tolerance)
-                throw new CadValidationException("Mixed profile contains a zero-length line.");
+                throw CadMessage.Failure("Db.MixedProfileContainsZeroLength","Mixed profile contains a zero-length line.");
             if(Distance(curve.End,next.Start)>Tolerance)
-                throw new CadValidationException("Mixed boundary curves do not form a closed chain.");
+                throw CadMessage.Failure("Db.MixedBoundaryCurvesNotForm","Mixed boundary curves do not form a closed chain.");
         }
         // New author curves are checked as exact BRep regions by the kernel.
         // A display tessellation cannot prove their topology or area.
@@ -214,7 +214,7 @@ public static class SketchMixedProfile
             }
         }
         if(!double.IsFinite(area)||Math.Abs(area)<=Tolerance*Tolerance)
-            throw new CadValidationException("Mixed profile has no enclosed area.");
+            throw CadMessage.Failure("Db.MixedProfileNoEnclosedArea","Mixed profile has no enclosed area.");
         for(int i=0;i<curves.Length;i++)for(int j=i+1;j<curves.Length;j++)
         {
             var first=curves[i];var second=curves[j];
@@ -222,7 +222,7 @@ public static class SketchMixedProfile
             var shared=j==i+1?first.End:curves[0].Start;
             var hits=Intersections(first,second).ToArray();
             if(hits.Any(hit=>!adjacent||Distance(hit,shared)>Tolerance))
-                throw new CadValidationException("Mixed profile intersects or touches itself.");
+                throw CadMessage.Failure("Db.MixedProfileIntersectsTouchesItself","Mixed profile intersects or touches itself.");
         }
     }
 

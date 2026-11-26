@@ -26,10 +26,10 @@ public partial class SurfaceEditorWindow
     private async void OnTopologyPicked(object? sender,LocalTopologyPick pick)
     {
         try{if(pick.Exact is {} exact)await Editor.PickAsync(exact);else Editor.RejectPick(Strings.AmbiguousSelection);}
-        catch(Exception error){Editor.RejectPick(error.Message);}
+        catch(Exception error){Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(error));}
     }
     private void OnControlPointPicked(object? sender,int index)=>Editor.PickControlPoint(index);
-    private void OnViewportError(object? sender,Exception e)=>Editor.RejectPick(e.Message);
+    private void OnViewportError(object? sender,Exception e)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(e));
     private void OnPickScene(object? sender,EventArgs e)=>RefreshScene();
     private void OnPicks(object? sender,EventArgs e)=>RefreshPicks();
     private void RefreshScene()

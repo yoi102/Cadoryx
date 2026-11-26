@@ -15,7 +15,7 @@ public sealed record ExternalPartLink(DefinitionId TargetPartId,DocumentId Sourc
         if(!Hash(SourceSha256)||!Hash(LocalFingerprint)||string.IsNullOrWhiteSpace(SourcePath)||
            SourcePath.Length>4096||SourcePath.IndexOf('\0')>=0||
            AbsolutePathHint is {Length:>4096}||AbsolutePathHint?.IndexOf('\0')>=0)
-            throw new CadValidationException("Invalid external part source metadata.");
+            throw CadMessage.Failure("Db.InvalidExternalPartSourceMetadata","Invalid external part source metadata.");
     }
     private static bool Hash(string? value)=>value is {Length:64}&&value.All(Uri.IsHexDigit);
 

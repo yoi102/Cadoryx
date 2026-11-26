@@ -23,9 +23,9 @@ public partial class SheetMetalEditorWindow
     private async void OnTopologyPicked(object? sender,LocalTopologyPick pick)
     {
         try{if(pick.Exact is {} exact)await Editor.PickAsync(exact);else Editor.RejectPick(Strings.AmbiguousSelection);}
-        catch(Exception error){Editor.RejectPick(error.Message);}
+        catch(Exception error){Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(error));}
     }
-    private void OnViewportError(object? sender,Exception e)=>Editor.RejectPick(e.Message);
+    private void OnViewportError(object? sender,Exception e)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(e));
     private void OnPickScene(object? sender,EventArgs e)=>RefreshScene();
     private void OnPicks(object? sender,EventArgs e)=>RefreshPicks();
     private void RefreshScene()

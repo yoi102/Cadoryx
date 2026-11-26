@@ -12,6 +12,7 @@ using Cadoryx.Editor.Cam;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Topology;
 using Cadoryx.Lang.Strings;
+using Cadoryx.ViewModels.Services.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -113,11 +114,14 @@ public sealed partial class CamSetupRow:ObservableObject
 }
 
 /// <summary>Setups, tools and operations of 2.5-axis machining: editing, generation with verification, a top view and the G-code program.</summary>
-public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
+public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsavedChangesEditor
 {
     private readonly CadDocumentViewModel document;
     private readonly IGeometryKernel kernel;
     private readonly Func<string,string?>? chooseProgram;
+    private readonly IDialogService? dialogs;
+    /// <summary>The edited data as it was read from or stored in the document; null when that data did not make a book.</summary>
+    private CamBook? saved;
     private readonly Dictionary<Guid,CamResult> results=[];
     private CancellationTokenSource? cancellation;
     private bool disposed,loading;
@@ -147,11 +151,20 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
     public bool HasSetup=>SelectedSetup is not null;
     public bool HasOperation=>SelectedOperation is not null;
 
-    public CamEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,Func<string,string?>? chooseProgram=null)
+    public CamEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,Func<string,string?>? chooseProgram=null,IDialogService? dialogs=null)
     {
-        this.document=document;this.kernel=kernel;this.chooseProgram=chooseProgram;
+        this.document=document;this.kernel=kernel;this.chooseProgram=chooseProgram;this.dialogs=dialogs;
         Reload(document.Session.Snapshot.Cam);document.Session.Changed+=OnDocumentChanged;
     }
+    public string DialogIdentifier {get;set;}=ViewServiceIdentifiers.RootDialogHost;
+    private CamBook? Edited(){try{return Book();}catch(CadValidationException){return null;}}
+    /// <summary>Whether the setups, tools or operations differ from what the document holds (nothing is stored before Save or Generate).</summary>
+    public bool HasUnsavedChanges=>!disposed&&!Equals(Edited(),saved);
+    public bool NeedsCloseQuestion=>dialogs is not null&&HasUnsavedChanges;
+    public Task<bool> ConfirmCloseAsync()=>!NeedsCloseQuestion?Task.FromResult(true):EditorQuestions.ConfirmCloseAsync(dialogs,DialogIdentifier,Strings.Cam,async()=>
+    {
+        await SaveAsync();return !HasUnsavedChanges;
+    });
     private static string L(string text,params object?[] values)=>string.Format(CultureInfo.CurrentCulture,text,values);
     partial void OnIsWorkingChanged(bool value)=>OnPropertyChanged(nameof(CanEdit));
 
@@ -181,7 +194,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
             SelectedTool=Tools.FirstOrDefault();
         }
         finally{loading=false;}
-        UpdateStates();
+        saved=Edited();UpdateStates();
     }
     private CamOperationRow Row(CamOperation o)
     {
@@ -276,6 +289,8 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
             }
             catch(Exception e) when(e is not OperationCanceledException){if(run==reading)Status=L(Strings.ParameterError,e.Message);}
         if(run!=reading||disposed)return;
+        // The references are put back as the listed choices, which can differ in what they remember; an unchanged editor stays unchanged.
+        bool unchanged=!HasUnsavedChanges;
         loading=true;
         try
         {
@@ -296,6 +311,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
             }
         }
         finally{loading=false;}
+        if(unchanged)saved=Edited();
         ListHoles();ShowPath();
     }
     private void ListHoles()

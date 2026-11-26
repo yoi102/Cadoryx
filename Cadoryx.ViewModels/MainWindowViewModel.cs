@@ -64,6 +64,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IConfigurationEditorHost? configurationEditor;
     private readonly IMechanismEditorHost? mechanismEditor;
     private readonly ICamEditorHost? camEditor;
+    private readonly IEditorWindows? editorWindows;
     private readonly IStandardPartHost? standardParts;
     private readonly IStaticStudyHost? staticStudy;
     private readonly ILocalFeatureHost localFeatureHost;
@@ -75,7 +76,7 @@ public partial class MainWindowViewModel : ObservableObject
     public void InitializeWorkspaceTools()
     {
         workspaceAuthoring ??= new(workspace, Documents, () => ActiveDocument, Attach,
-            doc => ActiveDocument = doc, () => !IsBusy && !IsOpening && !IsShuttingDown && closingDocuments.Count == 0,
+            doc => ActiveDocument = doc, () => !IsBusy && !IsEditorOpen && !IsOpening && !IsShuttingDown && closingDocuments.Count == 0,
             assets, storage, importer);
         CommandLine.BindWorkspace(workspaceAuthoring);
         AiAssistant.BindWorkspace(workspaceAuthoring);
@@ -94,7 +95,7 @@ public partial class MainWindowViewModel : ObservableObject
     IDocumentStorage storage, ICadFileDialogs files, ICadMessageLog log, ICadNotificationService notifications,
     DocumentRecoveryService recovery, IRecoveryStore recoveryStore, IRecoveryDialogService recoveryDialog, IDocumentResourcesDialogService resourcesDialog,
     ISketchEditorHost sketchEditor,Cadoryx.Sketching.ISketchConstraintSolver sketchSolver,ILocalFeatureHost localFeatureHost,IHistoryQueryHost historyQueryHost,IDocumentSettingsHost documentSettingsHost,
-    IDocumentDeliveryService delivery,IDeliveryHost deliveryHost,IParameterEditorHost? parameterEditor=null,IDatumEditorHost? datumEditor=null,IRepetitionEditorHost? repetitionEditor=null,IHoleEditorHost? holeEditor=null,IExtrusionEditorHost? extrusionEditor=null,IGuidedEditorHost? guidedEditor=null,IFaceFeatureEditorHost? faceFeatureEditor=null,IAssemblyRepetitionEditorHost? assemblyRepetitionEditor=null,IDocumentFileService? documentFiles=null,IContourLocalEditorHost? contourLocalEditor=null,IMaterialTextureImportService? materialTextureImports=null,ISurfaceEditorHost? surfaceEditor=null,ISheetMetalEditorHost? sheetMetalEditor=null,IMechanismEditorHost? mechanismEditor=null,IStandardPartHost? standardParts=null,IWeldmentEditorHost? weldmentEditor=null,IConfigurationEditorHost? configurationEditor=null,IStaticStudyHost? staticStudy=null,ICamEditorHost? camEditor=null
+    IDocumentDeliveryService delivery,IDeliveryHost deliveryHost,IParameterEditorHost? parameterEditor=null,IDatumEditorHost? datumEditor=null,IRepetitionEditorHost? repetitionEditor=null,IHoleEditorHost? holeEditor=null,IExtrusionEditorHost? extrusionEditor=null,IGuidedEditorHost? guidedEditor=null,IFaceFeatureEditorHost? faceFeatureEditor=null,IAssemblyRepetitionEditorHost? assemblyRepetitionEditor=null,IDocumentFileService? documentFiles=null,IContourLocalEditorHost? contourLocalEditor=null,IMaterialTextureImportService? materialTextureImports=null,ISurfaceEditorHost? surfaceEditor=null,ISheetMetalEditorHost? sheetMetalEditor=null,IMechanismEditorHost? mechanismEditor=null,IStandardPartHost? standardParts=null,IWeldmentEditorHost? weldmentEditor=null,IConfigurationEditorHost? configurationEditor=null,IStaticStudyHost? staticStudy=null,ICamEditorHost? camEditor=null,IEditorWindows? editorWindows=null
     )
     {
         this._dockLayoutService = dockLayoutService;
@@ -120,7 +121,7 @@ public partial class MainWindowViewModel : ObservableObject
         this.assemblyRepetitionEditor=assemblyRepetitionEditor;
         this.holeEditor=holeEditor;this.extrusionEditor=extrusionEditor;
         this.guidedEditor=guidedEditor;this.faceFeatureEditor=faceFeatureEditor;
-        this.contourLocalEditor=contourLocalEditor;this.surfaceEditor=surfaceEditor;this.sheetMetalEditor=sheetMetalEditor;this.mechanismEditor=mechanismEditor;this.standardParts=standardParts;this.weldmentEditor=weldmentEditor;this.configurationEditor=configurationEditor;this.staticStudy=staticStudy;this.camEditor=camEditor;
+        this.contourLocalEditor=contourLocalEditor;this.surfaceEditor=surfaceEditor;this.sheetMetalEditor=sheetMetalEditor;this.mechanismEditor=mechanismEditor;this.standardParts=standardParts;this.weldmentEditor=weldmentEditor;this.configurationEditor=configurationEditor;this.staticStudy=staticStudy;this.camEditor=camEditor;this.editorWindows=editorWindows;
         _applicationSettings = applicationSettingsStore.Load();
 
         ApplySettingsToServices(_applicationSettings);
@@ -231,12 +232,12 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute=nameof(CanOpenFile))]
     private async Task OpenFileAsync()
     {
-        if(IsShuttingDown)return;var path=files.OpenDocument();if(path is null)return;
+        if(IsShuttingDown||RefuseWhileEditing())return;var path=files.OpenDocument();if(path is null)return;
         await OpenPathAsync(path);
     }
     public async Task OpenPathAsync(string path)
     {
-        if(!CanStartOperation()||IsOpening)return;
+        if(RefuseWhileEditing()||!CanStartOperation()||IsOpening)return;
         if(Path.GetExtension(path).Equals(".cadoryx",StringComparison.OrdinalIgnoreCase))
         {await OpenNativePathAsync(path);return;}
         IsOpening=true;
@@ -252,7 +253,7 @@ public partial class MainWindowViewModel : ObservableObject
             {
                 using var loaded=await Task.Run(()=>importer.ImportAsync(path,assets,cancellation),cancellation);
                 // Let foreground edits/close prompts finish before activating the new document.
-                while(IsBusy||closingDocuments.Count>0)await Task.Delay(50,cancellation);
+                while(IsBusy||IsEditorOpen||closingDocuments.Count>0)await Task.Delay(50,cancellation);
                 cancellation.ThrowIfCancellationRequested();
                 if(IsShuttingDown)throw new OperationCanceledException(cancellation);
                 await AttachOwnedAsync(workspace.Attach(loaded.Snapshot));
@@ -298,7 +299,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task ExportAsync()
     {
-        if(ActiveDocument is not {} doc)return;
+        if(ActiveDocument is not {} doc||RefuseWhileEditing())return;
         if(doc.Session.IsRolledBack){doc.Report(new CadValidationException(Strings.HistoryExportRequiresEnd));return;}
         var request=await files.ExportDocumentAsync(doc.Session.Snapshot.Name);if(request is null)return;
         await RunAsync(async()=>
@@ -335,6 +336,11 @@ public partial class MainWindowViewModel : ObservableObject
     }
     [RelayCommand] private async Task StartToolAsync(string kind)
     {
+        if(RefuseWhileEditing())return;
+        await StartToolCoreAsync(kind);
+    }
+    private async Task StartToolCoreAsync(string kind)
+    {
         if(ActiveDocument is null)await NewAsync();
         ActiveDocument?.StartTool(kind);
         if(ActiveDocument?.IsViewportConstructing==true)CommandLine.RecordAction(string.Format(Strings.TerminalToolActiveFormat,CadDocumentViewModel.ToolName(kind)));
@@ -359,124 +365,124 @@ public partial class MainWindowViewModel : ObservableObject
         if(datum is not null)part=datum.PartId;
         var sketch=Cadoryx.Db.Sketches.CadSketch.Create(part,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),
             datum?.Frame??new Cadoryx.Db.RigidTransform3d(workPlane.Origin,workPlane.Rotation));
-        await RunAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum?.Id);await sketchEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum?.Id);await sketchEditor.ShowAsync(editor);});
     }
     /// <summary>Sketch on face: pick a planar face; a datum plane is made on it and the sketch opens there.</summary>
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SketchOnFaceAsync()
     {
-        if(ActiveDocument is not {} doc||doc.IsReadOnly)return;
+        if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
         if(await doc.PickSketchFaceAsync() is not {} id||doc.IsDetached||!doc.Session.Snapshot.Datums.Planes.TryGetValue(id,out var datum))return;
         var withDatum=doc.Session.Snapshot.StateId;
         var sketch=Cadoryx.Db.Sketches.CadSketch.Create(datum.PartId,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),datum.Frame);
-        await RunAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id);await sketchEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id);await sketchEditor.ShowAsync(editor);});
         // Cancelling the sketch also takes back the face plane made for it, as if the command never ran.
         if(!doc.IsDetached&&doc.Session.Snapshot.StateId==withDatum&&doc.Session.CanUndo)await RunAsync(()=>doc.Session.UndoAsync());
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditParametersAsync()
     {
         if(ActiveDocument is not {} doc||parameterEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new ParameterEditorViewModel(doc,kernel);await parameterEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new ParameterEditorViewModel(doc,kernel);await parameterEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditDatumsAsync()
     {
         if(ActiveDocument is not {} doc||datumEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new DatumEditorViewModel(doc,kernel);await datumEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new DatumEditorViewModel(doc,kernel);await datumEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditRepetitionsAsync()
     {
         if(ActiveDocument is not {} doc||repetitionEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new RepetitionEditorViewModel(doc,kernel);await repetitionEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new RepetitionEditorViewModel(doc,kernel);await repetitionEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditAssemblyRepetitionsAsync()
     {
         if(ActiveDocument is not {} doc||assemblyRepetitionEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new AssemblyRepetitionEditorViewModel(doc,kernel,doc.Selection.Occurrence);await assemblyRepetitionEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new AssemblyRepetitionEditorViewModel(doc,kernel,doc.Selection.Occurrence);await assemblyRepetitionEditor.ShowAsync(editor);});
     }
     private async void OnAssemblyRepetitionEditRequested(object? sender,Cadoryx.Db.OccurrencePath source)
     {
         if(sender is not CadDocumentViewModel doc||assemblyRepetitionEditor is null||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc))return;
-        await RunAsync(async()=>{await using var editor=new AssemblyRepetitionEditorViewModel(doc,kernel,source);await assemblyRepetitionEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new AssemblyRepetitionEditorViewModel(doc,kernel,source);await assemblyRepetitionEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task LocalFeatureAsync()
     {
-        if(ActiveDocument is not {} doc||doc.IsReadOnly)return;
-        await RunAsync(async()=>{await using var editor=new LocalFeatureViewModel(doc.Session,kernel);await localFeatureHost.ShowAsync(editor);});
+        if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
+        await RunEditorAsync(async()=>{await using var editor=new LocalFeatureViewModel(doc.Session,kernel);await localFeatureHost.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditHolesAsync()
     {
         if(ActiveDocument is not {} doc||holeEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new HoleEditorViewModel(doc,kernel);await holeEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new HoleEditorViewModel(doc,kernel);await holeEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditExtrusionsAsync()
     {
         if(ActiveDocument is not {} doc||extrusionEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new ExtrusionEditorViewModel(doc,kernel);await extrusionEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new ExtrusionEditorViewModel(doc,kernel);await extrusionEditor.ShowAsync(editor);});
     }
     private async void OnExtrusionEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||extrusionEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new ExtrusionEditorViewModel(doc,kernel,id);await extrusionEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new ExtrusionEditorViewModel(doc,kernel,id);await extrusionEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SweepAsync()=>await OpenGuidedAsync(GuidedEditorKind.Sweep);
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task LoftAsync()=>await OpenGuidedAsync(GuidedEditorKind.Loft);
     private async Task OpenGuidedAsync(GuidedEditorKind kind)
     {
         if(ActiveDocument is not {} doc||guidedEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new GuidedEditorViewModel(doc,kernel,kind);await guidedEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new GuidedEditorViewModel(doc,kernel,kind);await guidedEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SurfaceEditAsync(string? operation)
     {
         if(ActiveDocument is not {} doc||surfaceEditor is null)return;
         var kind=Enum.TryParse<SurfaceEditOperation>(operation,true,out var parsed)?parsed:SurfaceEditOperation.Sew;
-        await RunAsync(async()=>{await using var editor=new SurfaceEditorViewModel(doc,kernel,kind);await surfaceEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SurfaceEditorViewModel(doc,kernel,kind);await surfaceEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SheetMetalAsync()
     {
         if(ActiveDocument is null)await NewAsync();
         if(ActiveDocument is not {} doc||sheetMetalEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new SheetMetalEditorViewModel(doc,kernel);await sheetMetalEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SheetMetalEditorViewModel(doc,kernel);await sheetMetalEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task MechanismAsync()
     {
         if(ActiveDocument is not {} doc||mechanismEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new MechanismEditorViewModel(doc,kernel);await mechanismEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new MechanismEditorViewModel(doc,kernel,_dialogService);await mechanismEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task CamAsync()
     {
         if(ActiveDocument is not {} doc||camEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new CamEditorViewModel(doc,kernel,camEditor.ChooseProgram);await camEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new CamEditorViewModel(doc,kernel,camEditor.ChooseProgram,_dialogService);await camEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task StaticStudyAsync()
     {
         if(ActiveDocument is not {} doc||staticStudy is not {} host)return;
-        await RunAsync(async()=>{await using var study=new StaticStudyViewModel(doc,kernel,host.ChooseResultFile);await host.ShowAsync(study);});
+        await RunEditorAsync(async()=>{await using var study=new StaticStudyViewModel(doc,kernel,host.ChooseResultFile,_dialogService);await host.ShowAsync(study);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task StandardPartsAsync()
     {
         if(ActiveDocument is not {} doc||standardParts is null)return;
-        await RunAsync(()=>standardParts.ShowAsync(new StandardPartViewModel(doc)));
+        await RunEditorAsync(()=>standardParts.ShowAsync(new StandardPartViewModel(doc)));
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task WeldmentAsync(string? mode)
     {
         if(ActiveDocument is null)await NewAsync();
         if(ActiveDocument is not {} doc||weldmentEditor is null)return;
         var kind=Enum.TryParse<WeldmentMode>(mode,true,out var parsed)?parsed:WeldmentMode.Member;
-        await RunAsync(async()=>{await using var editor=new WeldmentEditorViewModel(doc,kernel,kind);await weldmentEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new WeldmentEditorViewModel(doc,kernel,kind);await weldmentEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task ConfigurationsAsync()
     {
         if(ActiveDocument is not {} doc||configurationEditor is null)return;
-        await RunAsync(()=>configurationEditor.ShowAsync(new ConfigurationEditorViewModel(doc,kernel,storage,title=>files.ChooseFolder(title))));
+        await RunEditorAsync(()=>configurationEditor.ShowAsync(new ConfigurationEditorViewModel(doc,kernel,storage,title=>files.ChooseFolder(title),_dialogService)));
     }
     private async void OnWeldmentEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||weldmentEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new WeldmentEditorViewModel(doc,kernel,feature:id);await weldmentEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new WeldmentEditorViewModel(doc,kernel,feature:id);await weldmentEditor.ShowAsync(editor);});
     }
     private async void OnSheetMetalEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||sheetMetalEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new SheetMetalEditorViewModel(doc,kernel,id);await sheetMetalEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SheetMetalEditorViewModel(doc,kernel,id);await sheetMetalEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task ShellAsync()=>await OpenFaceFeatureAsync(FaceFeatureKind.Shell);
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task DraftAsync()=>await OpenFaceFeatureAsync(FaceFeatureKind.Draft);
@@ -489,63 +495,63 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task OpenContourAsync(LocalFeatureOperation operation)
     {
         if(ActiveDocument is not {} doc||contourLocalEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new ContourLocalEditorViewModel(doc,kernel,operation);await contourLocalEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new ContourLocalEditorViewModel(doc,kernel,operation);await contourLocalEditor.ShowAsync(editor);});
     }
     private async void OnContourLocalEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||contourLocalEditor is null)return;
         var operation=((ContourLocalRecipe)doc.Session.Snapshot.Features[id].Recipe).Operation;
-        await RunAsync(async()=>{await using var editor=new ContourLocalEditorViewModel(doc,kernel,operation,id);await contourLocalEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new ContourLocalEditorViewModel(doc,kernel,operation,id);await contourLocalEditor.ShowAsync(editor);});
     }
     private async Task OpenFaceFeatureAsync(FaceFeatureKind kind)
     {
         if(ActiveDocument is not {} doc||faceFeatureEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new FaceFeatureEditorViewModel(doc,kernel,kind);await faceFeatureEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new FaceFeatureEditorViewModel(doc,kernel,kind);await faceFeatureEditor.ShowAsync(editor);});
     }
     private async void OnFaceFeatureEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||faceFeatureEditor is null)return;
         var kind=doc.Session.Snapshot.Features[id].Recipe switch{ShellRecipe=>FaceFeatureKind.Shell,DraftRecipe=>FaceFeatureKind.Draft,SolidOffsetRecipe=>FaceFeatureKind.SolidOffset,PlanarPushPullRecipe=>FaceFeatureKind.PlanarPushPull,DefeatureRecipe=>FaceFeatureKind.Defeature,FaceOffsetRecipe=>FaceFeatureKind.OffsetFaces,_=>throw new CadValidationException(Strings.UnsupportedFeatureEdit)};
-        await RunAsync(async()=>{await using var editor=new FaceFeatureEditorViewModel(doc,kernel,kind,id);await faceFeatureEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new FaceFeatureEditorViewModel(doc,kernel,kind,id);await faceFeatureEditor.ShowAsync(editor);});
     }
     private async void OnGuidedEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||guidedEditor is null)return;
         var kind=doc.Session.Snapshot.Features[id].Recipe is SweepRecipe?GuidedEditorKind.Sweep:GuidedEditorKind.Loft;
-        await RunAsync(async()=>{await using var editor=new GuidedEditorViewModel(doc,kernel,kind,id);await guidedEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new GuidedEditorViewModel(doc,kernel,kind,id);await guidedEditor.ShowAsync(editor);});
     }
     private async void OnHoleEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||holeEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new HoleEditorViewModel(doc,kernel,id);await holeEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new HoleEditorViewModel(doc,kernel,id);await holeEditor.ShowAsync(editor);});
     }
     private async void OnLocalFeatureEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc))return;
-        await RunAsync(async()=>{await using var editor=new LocalFeatureViewModel(doc.Session,kernel,id);await localFeatureHost.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new LocalFeatureViewModel(doc.Session,kernel,id);await localFeatureHost.ShowAsync(editor);});
     }
     private async void OnRepetitionEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||repetitionEditor is null)return;
-        await RunAsync(async()=>{await using var editor=new RepetitionEditorViewModel(doc,kernel,id);await repetitionEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new RepetitionEditorViewModel(doc,kernel,id);await repetitionEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task HistoryQueryAsync()
     {
-        if(ActiveDocument is not {} doc)return;
-        await RunAsync(async()=>{await using var editor=new HistoryQueryViewModel(doc.Session,kernel);await historyQueryHost.ShowAsync(editor);});
+        if(ActiveDocument is not {} doc||RefuseWhileEditing())return;
+        await RunEditorAsync(async()=>{await using var editor=new HistoryQueryViewModel(doc.Session,kernel);await historyQueryHost.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task EditSketchAsync()
     {
-        if(ActiveDocument is not {} doc||doc.IsReadOnly)return;
+        if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
         if(doc.SelectedSketchId is not {} id||!doc.Session.Snapshot.Sketches.TryGetValue(id,out var sketch)){StatusText=Strings.PickSketch;return;}
-        await RunAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,false);await sketchEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,false);await sketchEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task DeleteSketchAsync()
     {
         if(ActiveDocument is not {} doc||doc.SelectedSketchId is not {} id){StatusText=Strings.PickSketch;return;}
         await RunAsync(()=>doc.Session.ExecuteAsync(new Cadoryx.Commands.Sketches.RemoveSketchCommand(id)));
     }
-    [RelayCommand(CanExecute=nameof(CanUseDocument))] private void StartSketchFeature(string kind)=>ActiveDocument?.StartSketchFeature(kind);
+    [RelayCommand(CanExecute=nameof(CanUseDocument))] private void StartSketchFeature(string kind){if(!RefuseWhileEditing())ActiveDocument?.StartSketchFeature(kind);}
     partial void OnActiveDocumentChanged(CadDocumentViewModel? value)
     {
         workspaceAuthoring?.NotifyChanged();
@@ -582,6 +588,7 @@ public partial class MainWindowViewModel : ObservableObject
         var previousActive=ActiveDocument;
         var doc=new CadDocumentViewModel(session,kernel,log,storage,files,documentFiles);
         doc.Review.HighlightWhileHover=_applicationSettings.Interaction.EnablePreselection;
+        doc.IsLockedByEditor=IsEditorOpen;doc.EditRefused+=OnEditRefused;
         doc.Activated+=OnDocumentActivated;doc.CloseRequested+=OnDocumentCloseRequested;doc.LocalFeatureEditRequested+=OnLocalFeatureEditRequested;doc.RepetitionEditRequested+=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested+=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested+=OnHoleEditRequested;doc.ExtrusionEditRequested+=OnExtrusionEditRequested;doc.GuidedEditRequested+=OnGuidedEditRequested;doc.FaceFeatureEditRequested+=OnFaceFeatureEditRequested;doc.SheetMetalEditRequested+=OnSheetMetalEditRequested;doc.WeldmentEditRequested+=OnWeldmentEditRequested;doc.ContourLocalEditRequested+=OnContourLocalEditRequested;
         session.StatusChanged+=OnDocumentStatus;
         try{Documents.Add(doc);_dockLayoutService.OpenDocument(doc);ActiveDocument=doc;doc.IsActive=true;}
@@ -592,7 +599,7 @@ public partial class MainWindowViewModel : ObservableObject
             finally
             {
                 doc.Detach();doc.Activated-=OnDocumentActivated;doc.CloseRequested-=OnDocumentCloseRequested;doc.LocalFeatureEditRequested-=OnLocalFeatureEditRequested;doc.RepetitionEditRequested-=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested-=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested-=OnHoleEditRequested;doc.ExtrusionEditRequested-=OnExtrusionEditRequested;doc.GuidedEditRequested-=OnGuidedEditRequested;doc.FaceFeatureEditRequested-=OnFaceFeatureEditRequested;doc.SheetMetalEditRequested-=OnSheetMetalEditRequested;doc.WeldmentEditRequested-=OnWeldmentEditRequested;doc.ContourLocalEditRequested-=OnContourLocalEditRequested;
-                session.StatusChanged-=OnDocumentStatus;Documents.Remove(doc);
+                session.StatusChanged-=OnDocumentStatus;doc.EditRefused-=OnEditRefused;Documents.Remove(doc);
                 if(ReferenceEquals(ActiveDocument,doc))ActiveDocument=previousActive is null||Documents.Contains(previousActive)&&!previousActive.IsDetached?
                     previousActive:Documents.LastOrDefault();
             }
@@ -607,10 +614,14 @@ public partial class MainWindowViewModel : ObservableObject
         try{return Attach(candidate);}
         catch{await workspace.CloseAsync(candidate);throw;}
     }
-    private void OnDocumentActivated(object? sender,EventArgs e)=>ActiveDocument=(CadDocumentViewModel)sender!;
+    private void OnDocumentActivated(object? sender,EventArgs e)
+    {
+        // A refused switch puts the dock back on the document the editor works on.
+        if(!ActivateDocument((CadDocumentViewModel)sender!)&&ActiveDocument is {} kept)_dockLayoutService.ActiveDockable=kept;
+    }
     private async void OnDocumentCloseRequested(object? sender,EventArgs e)
     {
-        if(sender is not CadDocumentViewModel doc||IsShuttingDown||IsBusy||!closingDocuments.Add(doc))return;
+        if(sender is not CadDocumentViewModel doc||IsShuttingDown||IsBusy||RefuseWhileEditing()||!closingDocuments.Add(doc))return;
         doc.IsClosingRequested=true;
         RefreshCommandState();
         try{if(await CanCloseAsync(doc))await CloseDocumentAsync(doc);}catch(Exception ex){Report(ex);}finally{doc.IsClosingRequested=false;closingDocuments.Remove(doc);RefreshCommandState();}
@@ -625,13 +636,16 @@ public partial class MainWindowViewModel : ObservableObject
     {
         doc.PermitClose();_dockLayoutService.CloseDocument(doc);doc.Detach();
         doc.Activated-=OnDocumentActivated;doc.CloseRequested-=OnDocumentCloseRequested;doc.LocalFeatureEditRequested-=OnLocalFeatureEditRequested;doc.RepetitionEditRequested-=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested-=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested-=OnHoleEditRequested;doc.ExtrusionEditRequested-=OnExtrusionEditRequested;doc.GuidedEditRequested-=OnGuidedEditRequested;doc.FaceFeatureEditRequested-=OnFaceFeatureEditRequested;doc.SheetMetalEditRequested-=OnSheetMetalEditRequested;doc.WeldmentEditRequested-=OnWeldmentEditRequested;doc.ContourLocalEditRequested-=OnContourLocalEditRequested;
-        doc.Session.StatusChanged-=OnDocumentStatus;
+        doc.Session.StatusChanged-=OnDocumentStatus;doc.EditRefused-=OnEditRefused;
         await workspace.CloseAsync(doc.Session);Documents.Remove(doc);
         if(ReferenceEquals(ActiveDocument,doc))ActiveDocument=Documents.LastOrDefault();
         if(ActiveDocument is {} next)next.IsActive=true;
     }
     public async Task<bool> CloseAllAsync(bool confirmExit=false)
     {
+        if(IsBusy||IsShuttingDown||closingDocuments.Count>0)return false;
+        // An open editor is closed first, as if its own Close was pressed: it may ask about its changes, and Cancel keeps everything open.
+        if(!await CloseEditorAsync())return false;
         if(IsBusy||IsShuttingDown||closingDocuments.Count>0)return false;
         IsShuttingDown=true;
         foreach(var doc in Documents)doc.IsClosingRequested=true;
@@ -665,18 +679,67 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private async Task RunAsync(Func<Task> action)
     {
-        if(IsShuttingDown||IsBusy)return;IsBusy=true;
+        if(RefuseWhileEditing()||IsShuttingDown||IsBusy)return;IsBusy=true;
         try{await action();}catch(OperationCanceledException){StatusText=Strings.CanceledStatus;}catch(Exception ex){Report(ex);}finally{IsBusy=false;}
+    }
+    /// <summary>
+    /// Whether an editor window is open beside the main window. It is modeless, so the viewport stays live for turning, zooming, panning, the
+    /// standard views, display modes, section and measure review and selection; everything that would change the document is refused meanwhile.
+    /// </summary>
+    [ObservableProperty] private bool isEditorOpen;
+    private Task? editorTask;
+    partial void OnIsEditorOpenChanged(bool value)
+    {
+        foreach(var doc in Documents)doc.IsLockedByEditor=value;
+        RefreshCommandState();
+    }
+    /// <summary>
+    /// Opens one editor window and waits until it closes. Only one is open at a time; the document it edits stays active and unchanged by
+    /// anything else until then.
+    /// </summary>
+    private async Task RunEditorAsync(Func<Task> show)
+    {
+        if(RefuseWhileEditing()||IsShuttingDown||IsBusy)return;
+        var task=ShowEditorAsync(show);editorTask=task;
+        await task;
+    }
+    private async Task ShowEditorAsync(Func<Task> show)
+    {
+        IsEditorOpen=true;
+        try{await show();}catch(OperationCanceledException){StatusText=Strings.CanceledStatus;}catch(Exception ex){Report(ex);}finally{IsEditorOpen=false;}
+    }
+    /// <summary>True, after saying so in the status bar and bringing the editor to the front, while an editor window is open.</summary>
+    public bool RefuseWhileEditing()
+    {
+        if(!IsEditorOpen)return false;
+        StatusText=Strings.EditorOpenBlocked;editorWindows?.Focus();
+        return true;
+    }
+    private void OnEditRefused(object? sender,EventArgs e)=>RefuseWhileEditing();
+    /// <summary>Closes the open editor through its own close (and its questions) and waits until it is gone; false when it stays open.</summary>
+    private async Task<bool> CloseEditorAsync()
+    {
+        if(!IsEditorOpen)return true;
+        if(editorWindows is null||!await editorWindows.CloseAsync())return false;
+        if(editorTask is {} pending)await pending;
+        return !IsEditorOpen;
+    }
+    /// <summary>Makes <paramref name="doc"/> the active document, unless an editor holds the active one; false when refused.</summary>
+    public bool ActivateDocument(CadDocumentViewModel doc)
+    {
+        if(ReferenceEquals(ActiveDocument,doc))return true;
+        if(RefuseWhileEditing())return false;
+        ActiveDocument=doc;return true;
     }
     public void Report(Exception ex){StatusText=ex.Message;log.Add(ex.Message,CadMessageLevel.Error,"Workspace");}
     public void ReportRecoveryFailure(Exception ex)
     {log.Add(string.Format(Strings.RecoveryWriteFailed,ex.Message),CadMessageLevel.Warning,"Recovery");}
     [RelayCommand(CanExecute=nameof(CanStartOperation))]
-    private async Task OpenRecoveryAsync()=>await recoveryDialog.ShowAsync();
+    private async Task OpenRecoveryAsync(){if(!RefuseWhileEditing())await recoveryDialog.ShowAsync();}
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
     private async Task ManageResourcesAsync()
     {
-        if(ActiveDocument is not {} doc)return;
+        if(ActiveDocument is not {} doc||RefuseWhileEditing())return;
         using var model=new DocumentResourcesViewModel(doc,materialTextureImports);await resourcesDialog.ShowAsync(model);
     }
     public async Task CheckForRecoveryAsync()
@@ -691,7 +754,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     public async Task<bool> RestoreRecoveryAsync(RecoveryKey key)
     {
-        if(!CanStartOperation())return false;IsBusy=true;
+        if(RefuseWhileEditing()||!CanStartOperation())return false;IsBusy=true;
         CadDocumentSession? candidate=null;bool attached=false;
         try
         {

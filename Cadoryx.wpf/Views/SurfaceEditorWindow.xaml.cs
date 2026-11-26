@@ -26,5 +26,5 @@ public partial class SurfaceEditorWindow:MetroWindow
 public sealed class SurfaceEditorHost:ISurfaceEditorHost
 {
     public Task ShowAsync(SurfaceEditorViewModel editor)
-    {new SurfaceEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new SurfaceEditorWindow(editor));
 }

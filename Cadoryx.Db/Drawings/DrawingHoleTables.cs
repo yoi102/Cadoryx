@@ -30,10 +30,10 @@ public sealed record DrawingHoleEvidence(DrawingTopologyReference Source,Vector3
             Head==HoleHead.Counterbore&&HeadAngle!=0||Head==HoleHead.Countersink&&HeadAngle is <=0 or >=Math.PI||
             (SpecificationSource==DrawingHoleSpecificationSource.CurrentAuthoredHole)!=(AuthoredFeature is not null)||
             (Standard is not null||Thread is not null)&&AuthoredFeature is null)
-            throw new CadValidationException("Invalid current manufacturing hole evidence.");
-        if(AuthoredFeature is {} feature){CadGuard.Id(feature);if(Source.FeatureId!=feature)throw new CadValidationException("Hole specification requires the current producing feature.");}
+            throw CadMessage.Failure("Db.InvalidCurrentManufacturingHoleEvidence","Invalid current manufacturing hole evidence.");
+        if(AuthoredFeature is {} feature){CadGuard.Id(feature);if(Source.FeatureId!=feature)throw CadMessage.Failure("Db.HoleSpecificationRequiresCurrentProducing","Hole specification requires the current producing feature.");}
         if(Standard is {} standard&&Math.Abs(DiameterMm-MetricClearanceHoles.Diameter(standard))>1e-6)
-            throw new CadValidationException("Clearance specification differs from the current hole diameter.");
+            throw CadMessage.Failure("Db.ClearanceSpecificationDiffersCurrentHole","Clearance specification differs from the current hole diameter.");
         // Through holes have a measured solid depth; the author's through depth is always zero.
         Thread?.ValidateForHole(DiameterMm,Through,Through?0:DepthMm,Head,Standard,1e-6);
     }
@@ -49,7 +49,7 @@ public sealed record DrawingHoleRow(Guid Id,int Number,DrawingHoleEvidence Evide
     {
         if(Id==Guid.Empty||Number is <1 or >9999||!double.IsFinite(CoordinatesMm.X)||!double.IsFinite(CoordinatesMm.Y)||
             Math.Abs(CoordinatesMm.X)>1e9||Math.Abs(CoordinatesMm.Y)>1e9||StaleReason is {Length:>2048})
-            throw new CadValidationException("Invalid manufacturing hole row.");
+            throw CadMessage.Failure("Db.InvalidManufacturingHoleRow","Invalid manufacturing hole row.");
         Evidence.Validate(document);
     }
 }
@@ -67,33 +67,33 @@ public sealed record DrawingHoleTable(Guid Id,Guid ViewId,string Name,Occurrence
         if(Id==Guid.Empty||ViewId==Guid.Empty||Name is not {Length:>=1 and <=32}||Name.Any(char.IsControl)||
             CoordinatePath is null||CoordinatePath.DocumentId!=document||CoordinatePath.Slots.Length is <1 or >128||
             !double.IsFinite(PositionMm.X)||!double.IsFinite(PositionMm.Y)||Rows.IsDefault||Rows.Length>32||
-            StaleReason is {Length:>2048})throw new CadValidationException("Invalid manufacturing hole table.");
+            StaleReason is {Length:>2048})throw CadMessage.Failure("Db.InvalidManufacturingHoleTable","Invalid manufacturing hole table.");
         CadGuard.Id(CoordinateDefinition);LocalFrame.Validate();
         CoordinateBinding?.Validate();
         if(CoordinateRevisions.IsDefault||CoordinateRevisions.Any(r=>r==Guid.Empty)||
             CoordinateRevisions.Length!=(CoordinateBinding is {} binding?1+(binding.OriginPoint is null?0:1)+(binding.XAxis is null?0:1):0))
-            throw new CadValidationException("Invalid hole coordinate revision cache.");
-        foreach(var row in Rows){if(row is null)throw new CadValidationException("Missing hole row.");row.Validate(document);}
+            throw CadMessage.Failure("Db.InvalidHoleCoordinateRevisionCache","Invalid hole coordinate revision cache.");
+        foreach(var row in Rows){if(row is null)throw CadMessage.Failure("Db.MissingHoleRow","Missing hole row.");row.Validate(document);}
         if(Rows.Select(r=>r.Id).Distinct().Count()!=Rows.Length||Rows.Select(r=>r.Number).Distinct().Count()!=Rows.Length||
             Rows.Select(r=>(r.Evidence.Source.Path,r.Evidence.Source.BodyId,r.Evidence.Source.FullTopologyIndex)).Distinct().Count()!=Rows.Length)
-            throw new CadValidationException("Hole row IDs, numbers and selected original walls must be unique in a table.");
+            throw CadMessage.Failure("Db.HoleRowIDsNumbersSelected","Hole row IDs, numbers and selected original walls must be unique in a table.");
     }
     public Point2d Coordinates(DocumentSnapshot document,DrawingHoleEvidence evidence)
     {
         var occurrences=document.EnumerateOccurrences().ToDictionary(o=>o.Path);
         if(!occurrences.TryGetValue(CoordinatePath,out var basis)||basis.DefinitionId!=CoordinateDefinition||
             !occurrences.TryGetValue(evidence.Source.Path,out var source)||source.DefinitionId!=evidence.Source.DefinitionId)
-            throw new CadValidationException("Hole table coordinate occurrence is missing or changed.");
+            throw CadMessage.Failure("Db.HoleTableCoordinateOccurrenceMissing","Hole table coordinate occurrence is missing or changed.");
         var frame=basis.WorldTransform*(CoordinateBinding?.Resolve(document,CoordinateDefinition).Frame??LocalFrame);
         var direction=frame.Rotation.Inverse().Rotate(source.WorldTransform.Rotation.Rotate(evidence.Direction));
-        if(Math.Abs(direction.Z)<1-1e-8)throw new CadValidationException("Hole axis must be parallel to the explicit table Z axis.");
+        if(Math.Abs(direction.Z)<1-1e-8)throw CadMessage.Failure("Db.HoleAxisParallelExplicitTable","Hole axis must be parallel to the explicit table Z axis.");
         var point=frame.Inverse().Apply(source.WorldTransform.Apply(evidence.Entry));
         return new(point.X,point.Y);
     }
     public DrawingHoleTable RefreshCoordinates(DocumentSnapshot document)
     {
         if(!document.EnumerateOccurrences().Any(o=>o.Path.Equals(CoordinatePath)&&o.DefinitionId==CoordinateDefinition))
-            throw new CadValidationException("Hole coordinate occurrence is missing or changed.");
+            throw CadMessage.Failure("Db.HoleCoordinateOccurrenceMissingChanged","Hole coordinate occurrence is missing or changed.");
         if(CoordinateBinding is null)return CoordinateRevisions.IsEmpty?this:this with{CoordinateRevisions=[]};
         var(frame,revisions)=CoordinateBinding.Resolve(document,CoordinateDefinition);
         if(LocalFrame==frame&&CoordinateRevisions.SequenceEqual(revisions))return this;
@@ -103,6 +103,6 @@ public sealed record DrawingHoleTable(Guid Id,Guid ViewId,string Name,Occurrence
     {
         var actual=RefreshCoordinates(document);
         if(actual.LocalFrame!=LocalFrame||!actual.CoordinateRevisions.SequenceEqual(CoordinateRevisions))
-            throw new CadValidationException("Hole coordinate cache differs from its current named datums.");
+            throw CadMessage.Failure("Db.HoleCoordinateCacheDiffersCurrent","Hole coordinate cache differs from its current named datums.");
     }
 }

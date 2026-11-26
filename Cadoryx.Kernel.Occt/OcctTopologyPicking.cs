@@ -26,7 +26,7 @@ public sealed partial class OcctGeometryKernel:ITopologyPickReader
             using var shape=OcctGeometryBridge.ReadShape(body,assets);using var map=TopologySnapshot.Create(shape);
             if(numbering==PickNumbering.FreeBoundariesByLength)
             {
-                if(Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Fill needs an open sheet, not a solid.");
+                if(Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw CadMessage.Failure("Kernel.FillNeedsOpenSheet","Fill needs an open sheet, not a solid.");
                 var members=new List<int[]>();var wires=FreeBoundaryWires(shape,members);
                 try
                 {
@@ -40,13 +40,13 @@ public sealed partial class OcctGeometryKernel:ITopologyPickReader
                 return new PickNumbers(map.Fingerprint,HistoryAdapterVersion,HistoryShapeKind.Face,
                     [..map.Topology.Where(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE).Select(t=>ImmutableArray.Create(t.Selection.Index))]);
             if(Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)
-                throw new CadValidationException(numbering==PickNumbering.SolidFaces?"Replace face needs one solid as the first body.":"Unfold needs one solid sheet-metal body.");
+                throw numbering==PickNumbering.SolidFaces?CadMessage.Failure("Kernel.ReplaceFaceNeedsSolid","Replace face needs one solid as the first body."):CadMessage.Failure("Kernel.UnfoldNeedsOneSheetMetalSolid","Unfold needs one solid sheet-metal body.");
             using var adjacency=shape.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             int count=adjacency.Ancestors.Count;
             var faces=Enumerable.Range(0,count);
             if(numbering==PickNumbering.PlanarFacesByArea)
             {
-                if(count>4096)throw new CadValidationException("Unfold supports bodies of at most 4096 faces.");
+                if(count>4096)throw CadMessage.Failure("Kernel.UnfoldTooManyFaces","Unfold supports bodies of at most 4096 faces.");
                 // As the unfold ranks its fixed face: the planar faces, largest area first, then in face order.
                 var areas=new double[count];var planar=new bool[count];
                 for(int f=0;f<count;f++)
@@ -68,11 +68,11 @@ public sealed partial class OcctGeometryKernel:ITopologyPickReader
         FreeformSurfaceDefinition definition;
         if(face is not {} index)
         {
-            if(Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Deform edits an open sheet, not a solid.");
+            if(Count(shape,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw CadMessage.Failure("Kernel.DeformNeedsSheet","Deform edits an open sheet, not a solid.");
             var faces=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
             try
             {
-                if(faces.Length!=1)throw new CadValidationException("Deform needs a sheet with exactly one face.");
+                if(faces.Length!=1)throw CadMessage.Failure("Kernel.DeformNeedsOneFace","Deform needs a sheet with exactly one face.");
                 definition=DeformDefinition(faces[0]);
             }
             finally{foreach(var member in faces)member.Dispose();}
@@ -80,11 +80,11 @@ public sealed partial class OcctGeometryKernel:ITopologyPickReader
         else
         {
             using var members=new global::OCCT.NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();global::OCCT.TopExp.MapShapes(shape,members);
-            if(index<0||index>=members.Extent())throw new CadValidationException("The picked topology is not a face.");
+            if(index<0||index>=members.Extent())throw CadMessage.Failure("Kernel.PickedTopologyNotFace","The picked topology is not a face.");
             using var member=members.FindKey(index+1);
-            if(member.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)throw new CadValidationException("The picked topology is not a face.");
+            if(member.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)throw CadMessage.Failure("Kernel.PickedTopologyNotFace","The picked topology is not a face.");
             try{definition=FreeformAuthoring.GetSurfaceDefinition(member);}
-            catch(ArgumentException){throw new CadValidationException("Only Bézier and B-spline faces have control points to move.");}
+            catch(ArgumentException){throw CadMessage.Failure("Kernel.OnlySplineFacesHavePoles","Only Bézier and B-spline faces have control points to move.");}
         }
         return new ControlPointGrid(definition.UPoleCount,definition.VPoleCount,[..definition.Poles.Select(p=>new Vector3d(p.X,p.Y,p.Z))]);
     },token);

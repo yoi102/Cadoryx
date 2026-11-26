@@ -30,7 +30,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                         global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane=>ExtrusionSurfaceKind.Plane,_=>ExtrusionSurfaceKind.General};
                     result.Add(new(new(snapshot.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,
                         HistoryShapeKind.Face,HistoryAdapterVersion),feature.Result,kind));
-                    if(result.Count>10000)throw new CadValidationException("Finite surface inventory is too large; isolate the modeling part.");
+                    if(result.Count>10000)throw CadMessage.Failure("Kernel.FiniteSurfaceInventoryTooLarge","Finite surface inventory is too large; isolate the modeling part.");
                 }
             }
             return result;
@@ -38,7 +38,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
     public Task ConfirmFiniteSurfaceExtrusionAsync(ExtrudeRecipe recipe,GeometryAssetRef result,IAssetStore assets,CancellationToken token=default)
     {
         recipe.Validate();result.Validate();
-        if(recipe.Options?.Termination!=ExtrusionTermination.FiniteSurface)throw new CadValidationException("Expected a finite surface extrusion recipe.");
+        if(recipe.Options?.Termination!=ExtrusionTermination.FiniteSurface)throw CadMessage.Failure("Kernel.ExpectedFiniteSurfaceExtrusion","Expected a finite surface extrusion recipe.");
         RequireSupportedFiniteSurfaceAuthor(recipe.Options);
         return Run(()=>
         {
@@ -54,7 +54,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             double tolerance=Math.Max(1e-6,expectedVolume*1e-9);
             if(Math.Abs(actualVolume-expectedVolume)>tolerance||Math.Abs(FiniteSurfaceMeasure(intersection,MassPropertyKind.Volume)-expectedVolume)>tolerance||
                 expected.GetTopologySummary().UniqueCounts!=actual.GetTopologySummary().UniqueCounts)
-                throw new CadValidationException("Stored finite surface result differs from its exact author replay.");
+                throw CadMessage.Failure("Kernel.FiniteSurfaceReplayDiffers","Stored finite surface result differs from its exact author replay.");
             return true;
         },token);
     }
@@ -75,7 +75,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             var surface=stop.GetFaceSurfaceSnapshot();
             bool general=surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_BezierSurface or global::OCCT.GeomAbs_SurfaceType.GeomAbs_BSplineSurface;
             if(!general&&surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder))
-                throw new CadValidationException("The selected finite surface family has no complete directional domain proof.");
+                throw CadMessage.Failure("Kernel.FiniteSurfaceFamilyUnproved","The selected finite surface family has no complete directional domain proof.");
             // GetFaces retains the original TShape; the type-only BRepAdaptor
             // snapshot above does not copy geometry. Inspect that retained face
             // before the stop map or any frame transform can copy its geometry.
@@ -83,14 +83,14 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             {
                 var original=FreeformAuthoring.InspectOriginalSurfaceRepresentation(stop);
                 if(original.HasAlternateEvaluator)
-                    throw new CadValidationException("The original finite stop uses an alternate surface evaluator.");
+                    throw CadMessage.Failure("Kernel.FiniteStopAlternateEvaluator","The original finite stop uses an alternate surface evaluator.");
                 _=FreeformAuthoring.InspectOriginalFacePCurveRepresentations(stop);
             }
             using var stopMap=TopologySnapshot.Create(stopSource);
             ConfirmFaceFeatureMap(stopMap,[options.LimitFace!]);
             var normal=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ);
             if(Math.Abs(NativePlanarNormal(support).Dot(normal))<1-1e-10)
-                throw new CadValidationException("The complete starting profile must lie in the exact planar support face.");
+                throw CadMessage.Failure("Kernel.StartProfileNotOnSupport","The complete starting profile must lie in the exact planar support face.");
             var direction=normal*(options.Side==ExtrusionSide.Negative?-1:1);
             var frame=new RigidTransform3d(recipe.Placement.Translation,NormalRotation(direction));
             // Extract every material face, including holes and recursive islands, from
@@ -101,7 +101,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             try
             {
                 var starts=shortFaces.Where(f=>FiniteSurfaceIsProfilePlane(f,recipe.Placement,0)).ToArray();
-                if(starts.Length==0)throw new CadValidationException("No complete exact starting profile was found.");
+                if(starts.Length==0)throw CadMessage.Failure("Kernel.NoExactStartProfile","No complete exact starting profile was found.");
                 Shape construction108_1Result;
                 if(starts.Length==1)construction108_1Result=starts[0].Clone();
                 else
@@ -124,27 +124,27 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 var profile = construction108_1Result;
                 double area=FiniteSurfaceArea(profile);
                 if(Math.Abs(area-FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume))>Math.Max(1e-7,area*1e-9))
-                    throw new CadValidationException($"Starting material faces do not account for the complete exact unit prism, including every hole and island: area={area:R}, volume={FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume):R}, starts={starts.Length}.");
+                    throw CadMessage.Failure("Kernel.StartFacesMissPrism",$"Starting material faces do not account for the complete exact unit prism, including every hole and island: area={area:R}, volume={FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume):R}, starts={starts.Length}.",area,FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume),starts.Length);
                 using var onSupport=profile.Common(support);
                 if(area<=1e-8||Math.Abs(FiniteSurfaceArea(onSupport)-area)>Math.Max(1e-7,area*1e-9))
-                    throw new CadValidationException("The exact finite support does not cover the entire starting material profile.");
+                    throw CadMessage.Failure("Kernel.SupportMissesStartProfile","The exact finite support does not cover the entire starting material profile.");
                 var limitBounds=SurfaceFrameBounds(stop,frame);
                 if(limitBounds.Min.Z<=1e-6||limitBounds.Max.Z>1_000_000)
-                    throw new CadValidationException("The selected finite stop must be entirely ahead of the starting plane within modeling bounds.");
+                    throw CadMessage.Failure("Kernel.FiniteStopNotAhead","The selected finite stop must be entirely ahead of the starting plane within modeling bounds.");
                 if(general)ConfirmGeneralFiniteSurface(stop,direction,options.SurfaceBranch);
                 var branch=general?null:FiniteSurfaceAnalyticBranch(stop,surface.SurfaceType,direction);
                 if(branch is {} startProof)
                 {
                     var startRange=SurfaceFrameBounds(profile,startProof.Frame);
                     if(startRange.Max.Z>=-startProof.Radius-1e-6)
-                        throw new CadValidationException("The complete starting profile must precede the analytic surface entry; crossing and inside starts need a separate branch contract.");
+                        throw CadMessage.Failure("Kernel.StartProfileMustPrecedeEntry","The complete starting profile must precede the analytic surface entry; crossing and inside starts need a separate branch contract.");
                 }
                 else if(options.SurfaceBranch!=ExtrusionSurfaceBranch.Near)
-                    throw new CadValidationException("This directionally single-valued surface has exactly one branch; choose Near.");
+                    throw CadMessage.Failure("Kernel.SingleBranchChooseNear","This directionally single-valued surface has exactly one branch; choose Near.");
                 // Keep the original finite face as author identity and coverage
                 // evidence; use only its private exact half-domain for construction.
                 using var effectiveStop=CopyFiniteSurfaceBranchDomain(stop,branch,
-                    options.SurfaceBranch??throw new CadValidationException("An explicit analytic branch is required."),token);
+                    options.SurfaceBranch??throw CadMessage.Failure("Kernel.AnalyticBranchRequired","An explicit analytic branch is required."),token);
                 using var coverageSnapshot=TopologySnapshot.Create(stop);
                 using var coverageStop=coverageSnapshot.CopyShape();
                 token.ThrowIfCancellationRequested();
@@ -155,24 +155,24 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                 },until:effectiveStop);
                 using var built=plan.Build();
                 if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.ShapeIsValid)
-                    throw new CadValidationException("Native finite surface extrusion failed: "+built.Diagnostics.Message);
+                    throw CadMessage.Failure("Kernel.NativeFiniteSurfaceExtrusionFailed","Native finite surface extrusion failed: "+built.Diagnostics.Message,built.Diagnostics.Message);
                 using var result=CopyOffsetSolid(built.RequireShape(),token);
                 double before=FiniteSurfaceMeasure(source,MassPropertyKind.Volume),after=FiniteSurfaceMeasure(result,MassPropertyKind.Volume);
                 double volumeTolerance=Math.Max(1e-6,before*1e-9);
                 using var nested=source.Common(result);
                 if(Math.Abs(FiniteSurfaceMeasure(nested,MassPropertyKind.Volume)-Math.Min(before,after))>volumeTolerance||
                     (options.Operation==ExtrusionOperation.Fuse?after-before:before-after)<=volumeTolerance)
-                    throw new CadValidationException("Finite surface extrusion did not change nested material in the authored operation.");
+                    throw CadMessage.Failure("Kernel.FiniteSurfaceExtrusionNoChange","Finite surface extrusion did not change nested material in the authored operation.");
                 using var delta=options.Operation==ExtrusionOperation.Fuse?result.Cut(source):source.Cut(result);
                 double length=limitBounds.Max.Z+Math.Max(1,limitBounds.Max.Z*.01);
                 using var vector=new global::OCCT.gp_Vec(direction.X*length,direction.Y*length,direction.Z*length);
                 using var envelope=profile.Extrude(vector);
                 using var outside=delta.Cut(envelope);
                 if(FiniteSurfaceMeasure(outside,MassPropertyKind.Volume)>volumeTolerance)
-                    throw new CadValidationException("Native changed material outside the complete authored directional profile.");
+                    throw CadMessage.Failure("Kernel.NativeChangedOutsideProfile","Native changed material outside the complete authored directional profile.");
                 using var completeStart=profile.Common(delta);
                 if(Math.Abs(FiniteSurfaceArea(completeStart)-area)>Math.Max(1e-7,area*1e-9))
-                    throw new CadValidationException("Native extrusion did not preserve the complete starting material domain.");
+                    throw CadMessage.Failure("Kernel.NativeExtrusionLostStartDomain","Native extrusion did not preserve the complete starting material domain.");
                 var envelopeFaces=envelope.GetFaces();var deltaFaces=delta.GetFaces();
                 try
                 {
@@ -185,26 +185,26 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
                         double tolerance=Math.Max(1e-7,faceArea*1e-9);
                         double uncovered=FiniteSurfaceUncoveredBoundary(face,permitted,tolerance,token);
                         if(uncovered>tolerance)
-                            throw new CadValidationException($"A native boundary is neither an authored prism side/start nor completely covered by the original finite stop face: area={faceArea:R}, uncovered={uncovered:R}, budget={tolerance:R}, surface={face.GetFaceSurfaceSnapshot().SurfaceType}.");
+                            throw CadMessage.Failure("Kernel.NativeBoundaryUncovered",$"A native boundary is neither an authored prism side/start nor completely covered by the original finite stop face: area={faceArea:R}, uncovered={uncovered:R}, budget={tolerance:R}, surface={face.GetFaceSurfaceSnapshot().SurfaceType}.",faceArea,uncovered,tolerance,face.GetFaceSurfaceSnapshot().SurfaceType);
                         using var cap=face.Common(coverageStop);double covered=FiniteSurfaceArea(cap);
                         if(covered<=tolerance)continue;
                         if(Math.Abs(covered-faceArea)>tolerance)
-                            throw new CadValidationException("The original finite stop only partially covers a native terminal cap.");
+                            throw CadMessage.Failure("Kernel.FiniteStopPartialCap","The original finite stop only partially covers a native terminal cap.");
                         if(branch is {} capProof)
                         {
                             var bounds=SurfaceFrameBounds(face,capProof.Frame);
                             if(options.SurfaceBranch==ExtrusionSurfaceBranch.Near?bounds.Max.Z>=-1e-6:bounds.Min.Z<=1e-6)
-                                throw new CadValidationException("Native terminal cap differs from the explicitly selected analytic entry/exit branch or contains a directional tangency.");
+                                throw CadMessage.Failure("Kernel.TerminalCapBranchMismatch","Native terminal cap differs from the explicitly selected analytic entry/exit branch or contains a directional tangency.");
                         }
                         capArea+=covered;
                     }
-                    if(capArea<=1e-8)throw new CadValidationException("No complete native terminal cap was proved on the original finite stop.");
+                    if(capArea<=1e-8)throw CadMessage.Failure("Kernel.NoTerminalCapProved","No complete native terminal cap was proved on the original finite stop.");
                 }
                 finally{foreach(var face in envelopeFaces)face?.Dispose();foreach(var face in deltaFaces)face?.Dispose();}
                 using(var check=TopologySnapshot.Create(source))if(check.Fingerprint!=sourceMap.Fingerprint)
-                    throw new CadValidationException("Native surface extrusion changed its exact source representation.");
+                    throw CadMessage.Failure("Kernel.SurfaceExtrusionChangedSource","Native surface extrusion changed its exact source representation.");
                 using(var check=TopologySnapshot.Create(stopSource))if(check.Fingerprint!=stopMap.Fingerprint)
-                    throw new CadValidationException("Native surface extrusion changed its original finite stop representation.");
+                    throw CadMessage.Failure("Kernel.SurfaceExtrusionChangedStop","Native surface extrusion changed its original finite stop representation.");
                 token.ThrowIfCancellationRequested();using var material=extractNewBody?CopyFiniteSurfaceMaterial(delta,token):null;
                 using var stored=OcctGeometryBridge.StoreShape(material??result,assets,adaptiveVolume:true);
                 return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
@@ -227,7 +227,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             domain.FirstVParameter,domain.LastVParameter);
         if(domain.LastUParameter-domain.FirstUParameter<=1e-8||
             domain.LastVParameter-domain.FirstVParameter<=1e-8)
-            throw new CadValidationException("The analytic stop has a degenerate UV domain.");
+            throw CadMessage.Failure("Kernel.AnalyticStopDegenerateUV","The analytic stop has a degenerate UV domain.");
         var at=face.EvaluateFaceDerivatives(
             domain.FirstUParameter+(domain.LastUParameter-domain.FirstUParameter)*.5,
             domain.FirstVParameter+(domain.LastVParameter-domain.FirstVParameter)*.5);
@@ -235,16 +235,16 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
         var du=new Vector3d(at.UDerivative.X,at.UDerivative.Y,at.UDerivative.Z);
         var dv=new Vector3d(at.VDerivative.X,at.VDerivative.Y,at.VDerivative.Z);
         double radius=kind==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere?dv.Length:du.Length;
-        if(!double.IsFinite(radius)||radius<=1e-6)throw new CadValidationException("The analytic stop has a degenerate radius.");
+        if(!double.IsFinite(radius)||radius<=1e-6)throw CadMessage.Failure("Kernel.AnalyticStopDegenerateRadius","The analytic stop has a degenerate radius.");
         var radial=du.Cross(dv);
-        if(radial.Length<=1e-8)throw new CadValidationException("The analytic stop has degenerate derivatives.");
+        if(radial.Length<=1e-8)throw CadMessage.Failure("Kernel.AnalyticStopDegenerateDerivatives","The analytic stop has degenerate derivatives.");
         var center=point-radial.Normalized()*radius;
         var projection=direction;
         if(kind==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder)
         {
             var axis=dv.Normalized();
             projection=direction-axis*axis.Dot(direction);
-            if(projection.Length<=1e-8)throw new CadValidationException("The extrusion direction is parallel to the cylindrical stop axis.");
+            if(projection.Length<=1e-8)throw CadMessage.Failure("Kernel.ExtrusionParallelToStopAxis","The extrusion direction is parallel to the cylindrical stop axis.");
             projection=projection.Normalized();
         }
         return new(new(center,NormalRotation(projection)),radius);

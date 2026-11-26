@@ -58,9 +58,12 @@ public partial class PdmVaultViewModel:ObservableObject
     private VaultSnapshot? snapshot;
     private bool refreshing;
 
-    public PdmVaultViewModel(IDocumentIdentityReader identities,ICadFileDialogs? files=null,Func<string,bool>? hasUnsavedChanges=null,string? author=null)
+    private readonly IDialogService? dialogs;
+    /// <summary>The dialog host of the vault window; the questions before a release or an obsolescence are asked there.</summary>
+    public string DialogIdentifier {get;set;}=ViewServiceIdentifiers.RootDialogHost;
+    public PdmVaultViewModel(IDocumentIdentityReader identities,ICadFileDialogs? files=null,Func<string,bool>? hasUnsavedChanges=null,string? author=null,IDialogService? dialogs=null)
     {
-        this.identities=identities;this.files=files;this.hasUnsavedChanges=hasUnsavedChanges;this.author=author??Environment.UserName;
+        this.identities=identities;this.files=files;this.hasUnsavedChanges=hasUnsavedChanges;this.author=author??Environment.UserName;this.dialogs=dialogs;
         status=L("VaultHint","Open a vault folder, or create one in an empty folder.");
     }
     public ObservableCollection<PdmItemRow> Items {get;}=[];
@@ -299,7 +302,17 @@ public partial class PdmVaultViewModel:ObservableObject
     });
     [RelayCommand(CanExecute=nameof(CanRelease))] private Task ReleaseAsync()=>SetStateAsync(VaultVersionState.Released);
     [RelayCommand(CanExecute=nameof(CanMakeObsolete))] private Task MakeObsoleteAsync()=>SetStateAsync(VaultVersionState.Obsolete);
-    private Task SetStateAsync(VaultVersionState state)=>RunAsync(async()=>
+    /// <summary>Release and obsolescence are one way: the store has no step back, so the user confirms first.</summary>
+    private async Task SetStateAsync(VaultVersionState state)
+    {
+        if(IsWorking||SelectedItem is not {} item||SelectedVersion is not {} version)return;
+        var message=string.Format(CultureInfo.CurrentCulture,state==VaultVersionState.Released?Strings.VaultReleaseConfirmFormat:Strings.VaultObsoleteConfirmFormat,version.Number,item.Name);
+        if(!await EditorQuestions.ConfirmAsync(dialogs,DialogIdentifier,message,state==VaultVersionState.Released?L("VaultRelease","Release"):L("VaultMakeObsolete","Make obsolete")))return;
+        // The selection may have moved while the question was open; the state goes to the version that was asked about.
+        if(SelectedItem?.Id!=item.Id||SelectedVersion?.Number!=version.Number)return;
+        await ChangeStateAsync(state);
+    }
+    private Task ChangeStateAsync(VaultVersionState state)=>RunAsync(async()=>
     {
         var receipt=await Store.SetStateAsync(SelectedItem!.Id,SelectedVersion!.Number,state,Author,Comment);await ReloadAsync(receipt.Item.Id,receipt.Version.Number);
         return Done(F("VaultStateFormat","Version {0} of {1}: {2}.",receipt.Version.Number,receipt.Item.Name,StateName(state)),receipt.Notes);

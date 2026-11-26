@@ -26,5 +26,5 @@ public partial class SheetMetalEditorWindow:MetroWindow
 public sealed class SheetMetalEditorHost:ISheetMetalEditorHost
 {
     public Task ShowAsync(SheetMetalEditorViewModel editor)
-    {new SheetMetalEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new SheetMetalEditorWindow(editor));
 }

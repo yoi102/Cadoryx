@@ -19,12 +19,12 @@ internal static class RevolveProfileValidation
         {
             var values=Extrema(p,Signed).ToArray();
             if(values.Min() < -Clearance||child&&values.Min()<=Clearance)
-                throw new CadValidationException("Revolution regions must remain in one radial half-plane; holes and islands must stay strictly away from the axis.");
+                throw CadMessage.Failure("Db.RevolutionRegionsRemainRadialHalf","Revolution regions must remain in one radial half-plane; holes and islands must stay strictly away from the axis.");
             foreach(var edge in Edges(p))
                 if(InteriorExtrema(edge,Signed).Any(v=>v<=Clearance))
-                    throw new CadValidationException("A curved boundary cannot touch or cross the revolution axis internally.");
+                    throw CadMessage.Failure("Db.CurvedBoundaryCannotTouchCross","A curved boundary cannot touch or cross the revolution axis internally.");
             if(p.Circle is not null&&values.Min()<=Clearance)
-                throw new CadValidationException("A revolved circle must stay strictly away from the axis.");
+                throw CadMessage.Failure("Db.RevolvedCircleStayStrictlyAway","A revolved circle must stay strictly away from the axis.");
             foreach(var h in p.Holes)Region(SketchProfile.FromCircle(h.Center,h.Radius),true);
             foreach(var h in p.PolygonHoles)Region(new(h),true);
             foreach(var h in p.MixedHoles)Region(new([]){BoundaryCurves=h},true);

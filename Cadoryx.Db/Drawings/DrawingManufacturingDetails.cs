@@ -10,7 +10,7 @@ public sealed record DrawingRevision(string Mark,string Description,string Date,
         static void Text(string? value,int length,bool required)
         {
             if(value is null||value.Length>length||value.Any(char.IsControl)||required&&string.IsNullOrWhiteSpace(value))
-                throw new CadValidationException("A revision needs a mark (up to 8 characters) and one line of description (80), date (16) and name (28).");
+                throw CadMessage.Failure("Db.RevisionNeedsMarkUp8","A revision needs a mark (up to 8 characters) and one line of description (80), date (16) and name (28).");
         }
         Text(Mark,8,true);Text(Description,80,true);Text(Date,16,false);Text(By,28,false);
     }
@@ -21,7 +21,7 @@ public sealed record DrawingRevision(string Mark,string Description,string Date,
         foreach(var line in (text??"").Split('\n',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
         {
             var cells=line.Split('|',StringSplitOptions.TrimEntries);
-            if(cells.Length is <2 or >4)throw new CadValidationException("Write one revision per line: mark | description | date | by.");
+            if(cells.Length is <2 or >4)throw CadMessage.Failure("Db.WriteRevisionLineMarkDescription","Write one revision per line: mark | description | date | by.");
             rows.Add(new(cells[0],cells[1],cells.ElementAtOrDefault(2)??"",cells.ElementAtOrDefault(3)??""));
         }
         return rows.ToImmutable();
@@ -39,8 +39,8 @@ public sealed record DrawingCentreMark(Guid Id,Guid ViewId,DrawingTopologyRefere
     {
         DrawingAnnotationGuard.Common(Id,ViewId,new(0,0),StaleReason);Source.Validate(document);
         if(Source.Geometry!=DrawingAttachmentGeometry.CylinderFace||StaleReason is null&&Size is null||!double.IsFinite(ExtensionMm)||ExtensionMm is <0 or >50)
-            throw new CadValidationException("A centre line needs a complete cylinder and an extension up to 50 mm.");
-        if(Size is {} size){size.Validate(document);if(size.Source!=Source)throw new CadValidationException("Centre line evidence has a different attachment.");}
+            throw CadMessage.Failure("Db.CentreLineNeedsCompleteCylinder","A centre line needs a complete cylinder and an extension up to 50 mm.");
+        if(Size is {} size){size.Validate(document);if(size.Source!=Source)throw CadMessage.Failure("Db.CentreLineEvidenceDifferentAttachment","Centre line evidence has a different attachment.");}
     }
 }
 
@@ -56,9 +56,9 @@ public sealed record DrawingWeldDetail(DrawingWeldKind Kind=DrawingWeldKind.Fill
     {
         static bool Size(double? v)=>v is null||double.IsFinite(v.Value)&&v is >0 and <=100000;
         if(!Enum.IsDefined(Kind)||!Enum.IsDefined(Side)||!Enum.IsDefined(Contour)||Count is <1 or >9999||!Size(LengthMm)||!Size(PitchMm)||
-            Tail is null||Tail.Length>40||Tail.Any(char.IsControl))throw new CadValidationException("Invalid weld symbol fields.");
+            Tail is null||Tail.Length>40||Tail.Any(char.IsControl))throw CadMessage.Failure("Db.InvalidWeldSymbolFields","Invalid weld symbol fields.");
         if((Count is not null||PitchMm is not null)&&LengthMm is null||PitchMm is not null&&Count is null)
-            throw new CadValidationException("An intermittent weld gives the number, the length and the gap between welds.");
+            throw CadMessage.Failure("Db.IntermittentWeldGivesNumberLength","An intermittent weld gives the number, the length and the gap between welds.");
     }
     /// <summary>n × l (e), l, or nothing.</summary>
     public string LengthText=>LengthMm is not {} length?"":(Count is {} count?FormattableString.Invariant($"{count}×"):"")+FormattableString.Invariant($"{length:0.##}")+

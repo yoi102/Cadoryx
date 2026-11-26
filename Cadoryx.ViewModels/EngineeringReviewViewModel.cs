@@ -55,7 +55,7 @@ public partial class DocumentReviewViewModel
     }
     private async Task ReviewEditAsync(ICadDocumentCommand command)
     {
-        if(disposed||IsReviewBusy||document.IsReadOnly)return;
+        if(disposed||IsReviewBusy||document.IsReadOnly||document.RefuseEdit())return;
         using var cancel=new CancellationTokenSource();analysisCancellation=cancel;IsReviewBusy=true;
         try{await document.Session.ExecuteAsync(command,cancel.Token);}
         catch(OperationCanceledException){ReviewStatus=R("ExactCancelled");}

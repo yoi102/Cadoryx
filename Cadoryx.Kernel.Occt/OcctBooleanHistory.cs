@@ -57,7 +57,7 @@ public sealed partial class OcctGeometryKernel
                 if(h.Source is not {} s||s.PlanId!=operation.PlanId||s.ArgumentIndex<0||s.ArgumentIndex>=sources.Count||
                     s.TopologyIndex<0||s.TopologyIndex>=sources[s.ArgumentIndex].Topology.Count||
                     sources[s.ArgumentIndex].Topology[s.TopologyIndex].Kind!=s.Kind)
-                    throw new CadValidationException("Invalid native Boolean source locator.");
+                    throw CadMessage.Failure("Kernel.BooleanHistorySourceLocatorInvalid","Invalid native Boolean source locator.");
                 var evolution=h.Kind switch
                 {
                     LocalFeatureHistoryKind.Unchanged=>TopologyEvolution.Unchanged,
@@ -65,10 +65,10 @@ public sealed partial class OcctGeometryKernel
                     LocalFeatureHistoryKind.Generated=>TopologyEvolution.Generated,
                     LocalFeatureHistoryKind.Deleted=>TopologyEvolution.Deleted,
                     LocalFeatureHistoryKind.Unmapped=>TopologyEvolution.Unmapped,
-                    _=>throw new CadValidationException("Unknown native Boolean relation.")
+                    _=>throw CadMessage.Failure("Kernel.BooleanHistoryRelationUnknown","Unknown native Boolean relation.")
                 };
                 var target=h.ResultTopologyIndex;
-                if(target is {} index&&(index<0||index>=result.Topology.Count))throw new CadValidationException("Invalid native Boolean target locator.");
+                if(target is {} index&&(index<0||index>=result.Topology.Count))throw CadMessage.Failure("Kernel.BooleanHistoryTargetLocatorInvalid","Invalid native Boolean target locator.");
                 if(target is null&&evolution is TopologyEvolution.Unchanged or TopologyEvolution.Modified or TopologyEvolution.Generated)
                     evolution=TopologyEvolution.Unmapped;
                 entries.Add(new(s.TopologyIndex,HistoryKind(s.Kind),evolution,target,
@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel
             for(int argument=0;argument<sources.Count;argument++)
                 foreach(var t in sources[argument].Topology.Where(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX))
                     if(!entries.Any(e=>e.SourceArgument==argument&&e.SourceIndex==t.Selection.Index))
-                        throw new CadValidationException("Native Boolean history omitted a source topology slot.");
+                        throw CadMessage.Failure("Kernel.BooleanHistoryMissingSourceSlot","Native Boolean history omitted a source topology slot.");
             if(entries.Count>100000)return WithoutHistory("Boolean history exceeds the document evidence budget.");
             var first=inputs[0];
             var history=new TopologyHistory(first.Revision,first.AssetId,stored.Geometry.Revision,stored.Geometry.AssetId,

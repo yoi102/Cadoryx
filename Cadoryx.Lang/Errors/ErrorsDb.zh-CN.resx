@@ -1,0 +1,3231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Db.ActiveConfigurationMissing" xml:space="preserve">
+    <value>当前配置不存在。</value>
+  </data>
+  <data name="Db.AnalyticAxisRequiresCylinderCone" xml:space="preserve">
+    <value>解析轴需要圆柱面、圆锥面或圆形边。</value>
+  </data>
+  <data name="Db.AnchorFollowsProjectionExactNumeric" xml:space="preserve">
+    <value>此锚点跟随投影或精确数值曲线；请选择用户定义的尺寸。</value>
+  </data>
+  <data name="Db.AngleDimensionGivesChamferLength" xml:space="preserve">
+    <value>只有角度尺寸才能给出倒角长度。</value>
+  </data>
+  <data name="Db.AngleDimensionLieStrictlyBetween" xml:space="preserve">
+    <value>角度尺寸必须严格介于 0° 到 180° 之间。</value>
+  </data>
+  <data name="Db.AngularDatumHingeLieSource" xml:space="preserve">
+    <value>角度基准的旋转轴必须位于其来源平面内。</value>
+  </data>
+  <data name="Db.ArcCurvatureUsesExactThree" xml:space="preserve">
+    <value>圆弧曲率使用其精确的三点圆。</value>
+  </data>
+  <data name="Db.ArcSegmentProfileCannotPolygon" xml:space="preserve">
+    <value>圆弧段轮廓不能包含多边形顶点或孔。</value>
+  </data>
+  <data name="Db.ArrayCountIncludesSourceBetween" xml:space="preserve">
+    <value>阵列数量包含来源，必须在 2 到 256 之间。</value>
+  </data>
+  <data name="Db.ArrayCountIntegerBetween2" xml:space="preserve">
+    <value>阵列数量必须是 2 到 256 之间的整数。</value>
+  </data>
+  <data name="Db.AssemblyArrayCountIncludeSource" xml:space="preserve">
+    <value>装配阵列数量必须包含来源，且在 2 到 256 之间。</value>
+  </data>
+  <data name="Db.AssemblyArrayDatumCacheStale" xml:space="preserve">
+    <value>装配阵列基准缓存已过期。</value>
+  </data>
+  <data name="Db.AssemblyArrayOutputSlotDiffers" xml:space="preserve">
+    <value>装配阵列输出槽位与其设计的布局不一致。编辑生成的位姿或定义前，请先解除关联。</value>
+  </data>
+  <data name="Db.AssemblyArrayOwnerSourceSlot" xml:space="preserve">
+    <value>装配阵列的所有者或来源槽位不存在。请先解除布局关联，再删除其来源。</value>
+  </data>
+  <data name="Db.AssemblyArrayParameterIdentityMissing" xml:space="preserve">
+    <value>装配阵列参数标识不存在。</value>
+  </data>
+  <data name="Db.AssemblyArrayPlacementIndexOutside" xml:space="preserve">
+    <value>装配阵列放置索引超出布局范围。</value>
+  </data>
+  <data name="Db.AssemblyArraySlotsSourceOwnership" xml:space="preserve">
+    <value>装配阵列槽位或来源所有权存在重叠。</value>
+  </data>
+  <data name="Db.AssemblyArraySpacingGenerateDistinct" xml:space="preserve">
+    <value>装配阵列间距必须在其范围内生成互不相同的位置。</value>
+  </data>
+  <data name="Db.AssemblyAxesUnitDirections" xml:space="preserve">
+    <value>装配轴必须是单位方向。</value>
+  </data>
+  <data name="Db.AssemblyConstraintKeyMismatch" xml:space="preserve">
+    <value>装配约束键不匹配。</value>
+  </data>
+  <data name="Db.AssemblyDatumDirectionUnitLength" xml:space="preserve">
+    <value>装配基准方向必须为单位长度。</value>
+  </data>
+  <data name="Db.AssemblyDatumLegacyTopologyAnchors" xml:space="preserve">
+    <value>装配基准与旧版拓扑锚点不能重叠。</value>
+  </data>
+  <data name="Db.AssemblyDatumNotMatchRelation" xml:space="preserve">
+    <value>装配基准与其关系端点不匹配。</value>
+  </data>
+  <data name="Db.AssemblyDepthExceeds128" xml:space="preserve">
+    <value>装配层级超过 128。</value>
+  </data>
+  <data name="Db.AssemblyItemNumbersIdentifyExplicit" xml:space="preserve">
+    <value>装配项目编号必须对应唯一的明确定义；每个视图中每个实例只能有一个序号。</value>
+  </data>
+  <data name="Db.AssemblyMirrorOwnDerivedDefinitions" xml:space="preserve">
+    <value>只有装配镜像才能拥有派生定义。</value>
+  </data>
+  <data name="Db.AssemblyMirrorReflectedInstanceNo" xml:space="preserve">
+    <value>装配镜像只有一个反射实例，且没有阵列间距。</value>
+  </data>
+  <data name="Db.AssemblyTopologyProvenanceExactLocal" xml:space="preserve">
+    <value>装配拓扑来源必须精确且为本地。</value>
+  </data>
+  <data name="Db.AssetIdNotSha256" xml:space="preserve">
+    <value>资源 ID 必须是小写的 SHA-256。</value>
+  </data>
+  <data name="Db.AuthoredPlaneDirectionParallelNormal" xml:space="preserve">
+    <value>用户定义的面内方向与法向平行。</value>
+  </data>
+  <data name="Db.AuthoredPlaneNormalNotDefine" xml:space="preserve">
+    <value>用户定义的平面法向无法确定其精确来源的哪一侧。</value>
+  </data>
+  <data name="Db.AutomaticContactParametersRequireExplicit" xml:space="preserve">
+    <value>自动接触参数需要显式的初始值/边界；固定参数不能包含隐藏的滑动设计。</value>
+  </data>
+  <data name="Db.AutomaticallySolvedContactParameterRead" xml:space="preserve">
+    <value>自动求解的接触参数为只读；请改为绑定其明确的初始值或区间。</value>
+  </data>
+  <data name="Db.AuxiliaryViewNeedsUnitDirection" xml:space="preserve">
+    <value>辅助视图或局部剖视图需要单位观察方向。</value>
+  </data>
+  <data name="Db.AuxiliaryViewNotCutModel" xml:space="preserve">
+    <value>辅助视图不剖切模型。</value>
+  </data>
+  <data name="Db.AxisEllipseAlreadyDimension" xml:space="preserve">
+    <value>椭圆的这条轴已有尺寸。</value>
+  </data>
+  <data name="Db.AxisPlaneIntersectionParallelCoincident" xml:space="preserve">
+    <value>轴与平面平行或重合，无法得到唯一的点。</value>
+  </data>
+  <data name="Db.AxisTargetRequiresExactCylindrical" xml:space="preserve">
+    <value>轴线目标需要一个精确的圆柱面。</value>
+  </data>
+  <data name="Db.AxisToleranceRequiresCompleteOriginal" xml:space="preserve">
+    <value>轴线公差需要完整的原始圆柱尺寸依据。</value>
+  </data>
+  <data name="Db.BOMMassOverflow" xml:space="preserve">
+    <value>BOM 质量溢出。</value>
+  </data>
+  <data name="Db.BOMTotalsOverflow" xml:space="preserve">
+    <value>BOM 合计溢出。</value>
+  </data>
+  <data name="Db.BallJointLimitsCannotKept" xml:space="preserve">
+    <value>球副“{0}”带有限位，无法在新的初始位置下保留。</value>
+  </data>
+  <data name="Db.BaseOutlineEnclosesNoArea" xml:space="preserve">
+    <value>基础轮廓未围成任何面积。</value>
+  </data>
+  <data name="Db.BaseOutlineZeroLengthEdge" xml:space="preserve">
+    <value>基础轮廓中有长度为零的边。</value>
+  </data>
+  <data name="Db.BaseSectionViewOwnsHatch" xml:space="preserve">
+    <value>只有基础剖切视图才拥有剖面线设置。</value>
+  </data>
+  <data name="Db.BendRadiusAppliesPolylinesBetween" xml:space="preserve">
+    <value>折弯半径仅适用于多段线，且必须在 0 到 100000 mm 之间。</value>
+  </data>
+  <data name="Db.BendRadiusTooLargeSegment" xml:space="preserve">
+    <value>折弯半径对于段 {0} 过大。</value>
+  </data>
+  <data name="Db.BezierEndpointsDiffer" xml:space="preserve">
+    <value>Bézier 端点必须不同。</value>
+  </data>
+  <data name="Db.BezierRegionNeedsDistinctEndpoints" xml:space="preserve">
+    <value>Bézier 区域需要互不相同的端点和一个不共线的控制点。</value>
+  </data>
+  <data name="Db.BezierSegmentProfileCannotAnother" xml:space="preserve">
+    <value>Bézier 段轮廓不能包含其他边界或孔。</value>
+  </data>
+  <data name="Db.BindingDimensionMismatch" xml:space="preserve">
+    <value>绑定的量纲不匹配：{0}。</value>
+  </data>
+  <data name="Db.BoltLength21000Mm" xml:space="preserve">
+    <value>螺栓长度必须为 2 mm 到 1000 mm。</value>
+  </data>
+  <data name="Db.BooleanRequiresTwoMoreInputs" xml:space="preserve">
+    <value>布尔运算需要两个或更多输入。</value>
+  </data>
+  <data name="Db.BoundLocalFeatureDiffersTarget" xml:space="preserve">
+    <value>已绑定的局部特征与其目标不一致。</value>
+  </data>
+  <data name="Db.BoundLocalFeatureNoConfirmed" xml:space="preserve">
+    <value>已绑定的局部特征没有确认的绑定。</value>
+  </data>
+  <data name="Db.BoundLocalFeatureSupportFace" xml:space="preserve">
+    <value>已绑定的局部特征的支撑面与其配方不一致。</value>
+  </data>
+  <data name="Db.BoundaryLinesNotFormOrdered" xml:space="preserve">
+    <value>边界直线未形成有序的闭合环。</value>
+  </data>
+  <data name="Db.BoxSemanticsRequireBoxFeature" xml:space="preserve">
+    <value>长方体语义需要长方体特征。</value>
+  </data>
+  <data name="Db.BreakOutlineCrossesItself" xml:space="preserve">
+    <value>断裂边界自相交。</value>
+  </data>
+  <data name="Db.BreakOutlineEnclosesNoArea" xml:space="preserve">
+    <value>断裂边界未包围任何区域。</value>
+  </data>
+  <data name="Db.BreakOutlineNeeds3256" xml:space="preserve">
+    <value>断裂边界需要 3 到 256 个有限角点。</value>
+  </data>
+  <data name="Db.BreakOutlineRepeatsCorner" xml:space="preserve">
+    <value>断裂边界存在重复的角点。</value>
+  </data>
+  <data name="Db.BridgeNeedsTwoDeclaredAdjacent" xml:space="preserve">
+    <value>桥接需要两个已声明的相邻来源槽位及其精确的图元定义。</value>
+  </data>
+  <data name="Db.BrokenOutViewBreakOutline" xml:space="preserve">
+    <value>只有局部剖视图才有断裂边界。</value>
+  </data>
+  <data name="Db.CachedFeatureProfileDiffersSketch" xml:space="preserve">
+    <value>缓存的特征轮廓与其草图不一致。</value>
+  </data>
+  <data name="Db.CachedSweepPathDiffersSelected" xml:space="preserve">
+    <value>缓存的扫掠路径与所选草图图元不一致。</value>
+  </data>
+  <data name="Db.CamRelationCarriesLiftTable" xml:space="preserve">
+    <value>只有凸轮关系才带有升程表。</value>
+  </data>
+  <data name="Db.CenterRequiresExplicitlySelectedAnalytic" xml:space="preserve">
+    <value>中心点需要明确选择的解析圆形边。</value>
+  </data>
+  <data name="Db.CentreLineEvidenceDifferentAttachment" xml:space="preserve">
+    <value>中心线依据的附着对象不同。</value>
+  </data>
+  <data name="Db.CentreLineNeedsCompleteCylinder" xml:space="preserve">
+    <value>中心线需要完整的圆柱面，且延伸长度不超过 50 mm。</value>
+  </data>
+  <data name="Db.ChamferDistanceTooLarge" xml:space="preserve">
+    <value>倒角距离过大。</value>
+  </data>
+  <data name="Db.ChamferRequiresExactSupportFace" xml:space="preserve">
+    <value>倒角需要精确的支撑面和距离。</value>
+  </data>
+  <data name="Db.ChamferSupportFaceBelongExact" xml:space="preserve">
+    <value>倒角支撑面必须属于该精确来源。</value>
+  </data>
+  <data name="Db.ChangedDatumSourceExplicitlyFrozen" xml:space="preserve">
+    <value>已更改的基准来源必须明确冻结。</value>
+  </data>
+  <data name="Db.CharacteristicNotSupportPlanarSize" xml:space="preserve">
+    <value>此公差特性不支持平面尺寸的中心平面目标。</value>
+  </data>
+  <data name="Db.CharacteristicRequiresSurfaceTarget" xml:space="preserve">
+    <value>此公差特性需要表面目标。</value>
+  </data>
+  <data name="Db.Choose110000FiniteSweep" xml:space="preserve">
+    <value>请选择 1 到 10000 个有限的扫掠步数。</value>
+  </data>
+  <data name="Db.ChooseDrivingJointNotDriven" xml:space="preserve">
+    <value>请选择一个驱动运动副（不由关系驱动、也不由闭环求解）。</value>
+  </data>
+  <data name="Db.ChooseExactEdgeSeed" xml:space="preserve">
+    <value>请选择一条精确的来源边。</value>
+  </data>
+  <data name="Db.ChooseGuideSectionShouldKeep" xml:space="preserve">
+    <value>请选择截面应保持接触的引导线。</value>
+  </data>
+  <data name="Db.ChooseKeepParallelTwistGuide" xml:space="preserve">
+    <value>请在保持平行、扭转、引导线、支撑面和多截面中选择一种；末端缩放只能与保持平行一起使用。</value>
+  </data>
+  <data name="Db.ChooseStandardPartKind" xml:space="preserve">
+    <value>请选择标准件类型。</value>
+  </data>
+  <data name="Db.ChooseSurfaceOperationInputBodies" xml:space="preserve">
+    <value>请选择曲面操作及其输入实体。</value>
+  </data>
+  <data name="Db.CircleArcProjectionRequiresParallel" xml:space="preserve">
+    <value>圆和圆弧的投影需要平行平面；不支持投影为椭圆。</value>
+  </data>
+  <data name="Db.CirclesNoDirection" xml:space="preserve">
+    <value>圆没有方向。</value>
+  </data>
+  <data name="Db.CircularArcTangentsRequireThree" xml:space="preserve">
+    <value>圆弧切线需要三点分支。</value>
+  </data>
+  <data name="Db.CircularHoleStrictlyInsideOuter" xml:space="preserve">
+    <value>圆形孔必须严格位于外圆内部。</value>
+  </data>
+  <data name="Db.CircularHoleStrictlyInsidePolygon" xml:space="preserve">
+    <value>圆形孔必须严格位于多边形内部。</value>
+  </data>
+  <data name="Db.CircularHolesTouchOverlap" xml:space="preserve">
+    <value>圆形孔相互接触或重叠。</value>
+  </data>
+  <data name="Db.CircularProfileCannotContainPolygon" xml:space="preserve">
+    <value>圆形轮廓不能包含多边形顶点。</value>
+  </data>
+  <data name="Db.CircularSpacingProduceDistinctCopies" xml:space="preserve">
+    <value>圆周间距必须在一圈内生成互不重合的副本；如需完整的环形，请使用整圆分布。</value>
+  </data>
+  <data name="Db.ClassifyCopiedCurvesExactNative" xml:space="preserve">
+    <value>请使用内核的精确区域服务对复制的曲线进行分类。</value>
+  </data>
+  <data name="Db.ClearanceDiameterDiffersCatalogDetach" xml:space="preserve">
+    <value>过孔直径与目录值不一致。如需编辑自定义直径，请解除与标准的关联。</value>
+  </data>
+  <data name="Db.ClearanceSpecificationDiffersCurrentHole" xml:space="preserve">
+    <value>间隙孔规格与当前孔直径不一致。</value>
+  </data>
+  <data name="Db.CoincidentBoundariesAmbiguous" xml:space="preserve">
+    <value>重合的边界存在歧义。</value>
+  </data>
+  <data name="Db.CoincidentCircularBoundariesAmbiguous" xml:space="preserve">
+    <value>重合的圆形边界存在歧义。</value>
+  </data>
+  <data name="Db.CollinearRequiresTwoDifferentLines" xml:space="preserve">
+    <value>共线需要两条不同的直线。</value>
+  </data>
+  <data name="Db.CombinedAuthoredStructuralConstraintTable" xml:space="preserve">
+    <value>用户定义约束与结构约束的合并表超出上限。</value>
+  </data>
+  <data name="Db.CommonAxisDatumProofMissing" xml:space="preserve">
+    <value>缺少公共轴线基准证明。</value>
+  </data>
+  <data name="Db.CommonCylindricalDatumAxesCoaxial" xml:space="preserve">
+    <value>在当前支持范围内，公共圆柱基准轴线必须同轴。</value>
+  </data>
+  <data name="Db.CommonMedianPlaneProofMissing" xml:space="preserve">
+    <value>缺少公共中心平面证明。</value>
+  </data>
+  <data name="Db.CommonSizeMedianPlanesCoplanar" xml:space="preserve">
+    <value>在当前支持范围内，公共尺寸中心平面必须共面。</value>
+  </data>
+  <data name="Db.ConcentricRequiresCirclesArcsPoint" xml:space="preserve">
+    <value>同心需要圆、圆弧或点。</value>
+  </data>
+  <data name="Db.ConcentricRequiresTwoDifferentCentres" xml:space="preserve">
+    <value>同心需要两个不同的圆心。</value>
+  </data>
+  <data name="Db.ConeLiesPlaneApexNo" xml:space="preserve">
+    <value>圆锥贴合平面时其顶点位于该平面上：无法设置距离。</value>
+  </data>
+  <data name="Db.ConeRadiiDifferUseCylinder" xml:space="preserve">
+    <value>圆锥的两个半径必须不同；半径相等时请使用圆柱。</value>
+  </data>
+  <data name="Db.ConeRadiiFiniteNonNegative" xml:space="preserve">
+    <value>圆锥半径必须为有限的非负值。</value>
+  </data>
+  <data name="Db.ConeTouchesCylinderOutsideInside" xml:space="preserve">
+    <value>圆锥只能从外侧或从孔内侧与圆柱接触。</value>
+  </data>
+  <data name="Db.ConfigurationEmptyExpression" xml:space="preserve">
+    <value>配置 {0} 包含空表达式。</value>
+  </data>
+  <data name="Db.ConfigurationIdsUnique" xml:space="preserve">
+    <value>配置 ID 必须唯一。</value>
+  </data>
+  <data name="Db.ConfigurationNamesUnique" xml:space="preserve">
+    <value>配置名称必须唯一。</value>
+  </data>
+  <data name="Db.ConfigurationNeedsRecomputedDocument" xml:space="preserve">
+    <value>每个配置都需要其重新计算后的文档。</value>
+  </data>
+  <data name="Db.ConfigurationRefersMissingParameter" xml:space="preserve">
+    <value>配置 {0} 引用了不存在的参数。</value>
+  </data>
+  <data name="Db.ConfigurationSetsParameterTwice" xml:space="preserve">
+    <value>配置 {0} 重复设置了同一参数。</value>
+  </data>
+  <data name="Db.ConicalBendReachesLess" xml:space="preserve">
+    <value>此锥形折弯的角度小于 {0:0.###}°。</value>
+  </data>
+  <data name="Db.Consecutive3DSketchPointsCoincide" xml:space="preserve">
+    <value>相邻的 3D 草图点重合。</value>
+  </data>
+  <data name="Db.Constrained3DSketchesSupportMost" xml:space="preserve">
+    <value>带约束的 3D 草图最多支持 256 个点。</value>
+  </data>
+  <data name="Db.ConstraintRequiresCircle" xml:space="preserve">
+    <value>约束需要一个圆。</value>
+  </data>
+  <data name="Db.ConstraintRequiresDistinctTargets" xml:space="preserve">
+    <value>约束需要不同的目标。</value>
+  </data>
+  <data name="Db.ConstraintRequiresLine" xml:space="preserve">
+    <value>约束需要一条直线。</value>
+  </data>
+  <data name="Db.ContactDerivativeNotContinuousKnot" xml:space="preserve">
+    <value>接触导数在此结点或周期接缝处不连续；请选择一个明确的有限参数。</value>
+  </data>
+  <data name="Db.ContactMultipleInternalKnotRequires" xml:space="preserve">
+    <value>在多重内部结点处接触需要显式的单侧导数；请选择无歧义的内部参数。</value>
+  </data>
+  <data name="Db.ContactRequiresCircleThreePoint" xml:space="preserve">
+    <value>接触需要圆或三点圆弧。</value>
+  </data>
+  <data name="Db.ContactSeedActualParameterStrictly" xml:space="preserve">
+    <value>接触初始参数和实际参数必须严格位于显式允许的区间内。</value>
+  </data>
+  <data name="Db.ContactSolverChangedConstraintAuthor" xml:space="preserve">
+    <value>接触求解器更改了约束设计表。</value>
+  </data>
+  <data name="Db.ContactSolverChangedConstraintIdentity" xml:space="preserve">
+    <value>接触求解器更改了约束标识。</value>
+  </data>
+  <data name="Db.ContactSolverChangedFixedParameter" xml:space="preserve">
+    <value>接触求解器更改了固定参数、分支、模式、初始值、区间或约束设计。</value>
+  </data>
+  <data name="Db.ContinuationIncludeExistingFiniteInterval" xml:space="preserve">
+    <value>延续部分必须包含现有的有限区间。</value>
+  </data>
+  <data name="Db.ContinuityNeedsInteriorDirectedParameter" xml:space="preserve">
+    <value>连续性需要一个内部有向参数，且导数阶数为 1 到 3。</value>
+  </data>
+  <data name="Db.ContourFeatureInputForeignStale" xml:space="preserve">
+    <value>轮廓特征输入来自其他上下文或已过期。</value>
+  </data>
+  <data name="Db.ContourProgramAuthoredRadiusField" xml:space="preserve">
+    <value>轮廓程序或用户定义的半径字段缺失。请重新检查参数。</value>
+  </data>
+  <data name="Db.ContourProgramRequiresStableIdentity" xml:space="preserve">
+    <value>轮廓程序需要稳定的标识和精确依据。</value>
+  </data>
+  <data name="Db.ContourProgramsOverlapExceedChain" xml:space="preserve">
+    <value>轮廓程序相互重叠或超出链上限。</value>
+  </data>
+  <data name="Db.ContourProgramsShareExactSource" xml:space="preserve">
+    <value>轮廓程序必须共用同一个精确来源。</value>
+  </data>
+  <data name="Db.ContourRadiiBetween0000001" xml:space="preserve">
+    <value>轮廓半径必须介于 0.000001 到 100000 mm 之间。</value>
+  </data>
+  <data name="Db.ContourTakesSketchChainThen" xml:space="preserve">
+    <value>只有轮廓加工可使用草图链，且此时不能指定面。</value>
+  </data>
+  <data name="Db.ControlFrameDatumFeatureBindings" xml:space="preserve">
+    <value>公差框格的基准要素绑定与其有序引用不一致。</value>
+  </data>
+  <data name="Db.ControlFrameReferencesMissingDatum" xml:space="preserve">
+    <value>公差框格引用了不存在的基准 ID。</value>
+  </data>
+  <data name="Db.ControlFrameSizeEvidenceDifferent" xml:space="preserve">
+    <value>公差框格尺寸依据的附着对象不同。</value>
+  </data>
+  <data name="Db.ControlledFeatureCannotReferenceItself" xml:space="preserve">
+    <value>被控要素不能将自身引用为基准。</value>
+  </data>
+  <data name="Db.CoordinatesFinite" xml:space="preserve">
+    <value>坐标必须是有限值。</value>
+  </data>
+  <data name="Db.CopiedNativeDegreeDiffersRecorded" xml:space="preserve">
+    <value>复制的内核次数与记录的调用控制参数不一致。</value>
+  </data>
+  <data name="Db.CopiedNativeOptionsNotValid" xml:space="preserve">
+    <value>复制的内核选项不是有效的 JSON 数据。</value>
+  </data>
+  <data name="Db.CopiedNativeSegmentCountDiffers" xml:space="preserve">
+    <value>复制的内核段数与记录的调用控制参数不一致。</value>
+  </data>
+  <data name="Db.CopiedNativeSweepTolerancesDiffer" xml:space="preserve">
+    <value>复制的内核扫掠公差与记录的调用控制参数不一致。</value>
+  </data>
+  <data name="Db.CopiedNativeToleranceDiffersRecorded" xml:space="preserve">
+    <value>复制的内核公差与记录的调用控制参数不一致。</value>
+  </data>
+  <data name="Db.CornerConnectionNeedsCurrentRegion" xml:space="preserve">
+    <value>角连接需要一个当前的区域定义，且其环中有多个来源。</value>
+  </data>
+  <data name="Db.CubicAuthorKnotNotProve" xml:space="preserve">
+    <value>三次设计结点无法保证三阶导数连续；请选择无歧义的内部参数。</value>
+  </data>
+  <data name="Db.CubicCurveNeeds41024" xml:space="preserve">
+    <value>三次曲线需要 4 到 1024 个控制点。</value>
+  </data>
+  <data name="Db.CubicEndpointKnotsMultiplicityFour" xml:space="preserve">
+    <value>三次曲线端点结点的重数必须为 4。</value>
+  </data>
+  <data name="Db.CubicSplineRegionNeeds4" xml:space="preserve">
+    <value>三次样条区域需要 4 到 16 个控制点。</value>
+  </data>
+  <data name="Db.CurrentControlFrameConsumesStale" xml:space="preserve">
+    <value>当前公差框格使用了已过期的基准。</value>
+  </data>
+  <data name="Db.CurrentDrawingDimensionStaleDatum" xml:space="preserve">
+    <value>当前工程图尺寸引用了已过期的基准。</value>
+  </data>
+  <data name="Db.CurrentDrawingViewMismatchedSource" xml:space="preserve">
+    <value>当前工程图视图的来源不匹配。</value>
+  </data>
+  <data name="Db.CurrentHoleTableStaleForeign" xml:space="preserve">
+    <value>当前孔表的坐标实例已过期或不属于本文档。</value>
+  </data>
+  <data name="Db.CurrentManufacturingAnnotationLostImmutable" xml:space="preserve">
+    <value>当前制造标注丢失了其不可变的用户定义来源。</value>
+  </data>
+  <data name="Db.CurrentManufacturingAnnotationStaleForeign" xml:space="preserve">
+    <value>当前制造标注的附着对象已过期或不属于本文档。</value>
+  </data>
+  <data name="Db.CurrentPartsTableCacheDiffers" xml:space="preserve">
+    <value>当前明细表缓存与其明确定义或实例不一致。</value>
+  </data>
+  <data name="Db.CurrentWeldSymbolAnnotateFillet" xml:space="preserve">
+    <value>当前焊缝符号必须标注焊脚相同的角焊缝。</value>
+  </data>
+  <data name="Db.CurvatureContinuityRequiresExactlyShared" xml:space="preserve">
+    <value>曲率连续需要恰好一个共享端点 ID。</value>
+  </data>
+  <data name="Db.CurvatureContinuityRequiresUniqueShared" xml:space="preserve">
+    <value>曲率连续需要唯一的共享端点和平滑分支。</value>
+  </data>
+  <data name="Db.CurvatureJointArcEndpoint" xml:space="preserve">
+    <value>曲率连接点必须是圆弧端点。</value>
+  </data>
+  <data name="Db.CurvatureJointEndpoint" xml:space="preserve">
+    <value>曲率连接点必须是端点。</value>
+  </data>
+  <data name="Db.CurveCannotCollapsePoint" xml:space="preserve">
+    <value>曲线不能退化为一个点。</value>
+  </data>
+  <data name="Db.CurveParameterLie01" xml:space="preserve">
+    <value>曲线参数必须位于 [0,1] 内。</value>
+  </data>
+  <data name="Db.CurvePattern2256Copies" xml:space="preserve">
+    <value>曲线阵列的副本数为 2 到 256 个。</value>
+  </data>
+  <data name="Db.CurvePatternFollowsLinesArcs" xml:space="preserve">
+    <value>曲线阵列可沿直线、圆弧和样条分布，不支持表达式曲线。</value>
+  </data>
+  <data name="Db.CurvePatternNeedsSketchCurve" xml:space="preserve">
+    <value>曲线阵列需要一条草图曲线。</value>
+  </data>
+  <data name="Db.CurvedBoundaryCannotTouchCross" xml:space="preserve">
+    <value>曲线边界不能在内部接触或穿过旋转轴。</value>
+  </data>
+  <data name="Db.CurvesShareAllTheirPoints" xml:space="preserve">
+    <value>两条曲线的所有点都重合。</value>
+  </data>
+  <data name="Db.CurvesShareExactlyEndpointID" xml:space="preserve">
+    <value>曲线必须恰好共享一个端点 ID。坐标重合不会合并标识。</value>
+  </data>
+  <data name="Db.CurvesSharePointNotOwn" xml:space="preserve">
+    <value>两条曲线共享一个不是其自身镜像的点；请配对另一端。</value>
+  </data>
+  <data name="Db.CustomFieldsNotesNotOverlap" xml:space="preserve">
+    <value>自定义字段和注释不得相互重叠，也不得与标题栏和投影符号重叠。</value>
+  </data>
+  <data name="Db.CustomFieldsRequirePrintableCaption" xml:space="preserve">
+    <value>自定义字段需要可打印的标题（48 个字符）和值（128 个字符）。</value>
+  </data>
+  <data name="Db.CustomPaperNoPredefinedDimensions" xml:space="preserve">
+    <value>自定义纸张没有预定义尺寸。</value>
+  </data>
+  <data name="Db.CustomPlaneOriginStayWithin" xml:space="preserve">
+    <value>自定义平面原点必须在 ±1,000,000 mm 以内。</value>
+  </data>
+  <data name="Db.CyclicDependency" xml:space="preserve">
+    <value>存在循环依赖。</value>
+  </data>
+  <data name="Db.CylindricalDatumAxisRequiresComplete" xml:space="preserve">
+    <value>圆柱基准轴线需要完整的原始尺寸依据。</value>
+  </data>
+  <data name="Db.DatumAxisCacheStale" xml:space="preserve">
+    <value>基准轴缓存已过期。</value>
+  </data>
+  <data name="Db.DatumCannotRepeatedWithinAcross" xml:space="preserve">
+    <value>同一基准不能在优先级组内或组间重复。</value>
+  </data>
+  <data name="Db.DatumCoordinatesExceedMillionMm" xml:space="preserve">
+    <value>基准坐标超过一百万 mm。</value>
+  </data>
+  <data name="Db.DatumKeyOwnerIdentityName" xml:space="preserve">
+    <value>基准的键、所有者、标识或名称无效或重复。</value>
+  </data>
+  <data name="Db.DatumLabelsUniqueSheet" xml:space="preserve">
+    <value>同一图纸上的基准标签必须唯一。</value>
+  </data>
+  <data name="Db.DatumLabelsUseThreeUppercase" xml:space="preserve">
+    <value>基准标签使用 1 到 3 个大写字母，不含 I、O 和 Q。</value>
+  </data>
+  <data name="Db.DatumOffsetMidpointAngleContract" xml:space="preserve">
+    <value>基准偏移、中点或角度约定无效。</value>
+  </data>
+  <data name="Db.DatumPlaneCacheStale" xml:space="preserve">
+    <value>基准平面缓存已过期。</value>
+  </data>
+  <data name="Db.DatumPointCacheStale" xml:space="preserve">
+    <value>基准点缓存已过期。</value>
+  </data>
+  <data name="Db.DatumPrecedenceGroupRequiresThree" xml:space="preserve">
+    <value>基准优先级组需要 1 到 3 个类型化引用。</value>
+  </data>
+  <data name="Db.DatumReferenceWrongTypeMissing" xml:space="preserve">
+    <value>基准引用类型错误、不存在或属于其他零件。</value>
+  </data>
+  <data name="Db.DatumSizeEvidenceDifferentAttachment" xml:space="preserve">
+    <value>基准尺寸依据的附着对象不同。</value>
+  </data>
+  <data name="Db.DatumSourceMissingBelongsAnother" xml:space="preserve">
+    <value>基准来源不存在或属于其他零件。请重新选择或明确解除关联。</value>
+  </data>
+  <data name="Db.DatumSourceUnavailable" xml:space="preserve">
+    <value>基准来源已更改或已抑制。请重新选择或明确解除关联。</value>
+  </data>
+  <data name="Db.DatumSystemBelongSamePart" xml:space="preserve">
+    <value>基准体系必须与其被控要素属于同一零件实例。</value>
+  </data>
+  <data name="Db.DatumSystemTextTooLong" xml:space="preserve">
+    <value>基准体系文本过长。</value>
+  </data>
+  <data name="Db.DefinitionKeyMismatch" xml:space="preserve">
+    <value>定义键不匹配。</value>
+  </data>
+  <data name="Db.DegenerateEllipseAxes" xml:space="preserve">
+    <value>椭圆轴退化。</value>
+  </data>
+  <data name="Db.DegenerateEndpointDerivative" xml:space="preserve">
+    <value>端点导数退化。</value>
+  </data>
+  <data name="Db.DegenerateExpressionEndpointTangent" xml:space="preserve">
+    <value>表达式端点切线退化。</value>
+  </data>
+  <data name="Db.DegenerateSketchLine" xml:space="preserve">
+    <value>草图直线退化。</value>
+  </data>
+  <data name="Db.DetachAssociatedSectionBeforeUsing" xml:space="preserve">
+    <value>将关联剖切的结果用作建模或剖切输入前，请先解除其关联。</value>
+  </data>
+  <data name="Db.DetachContourParameterTargetsBefore" xml:space="preserve">
+    <value>删除特征前，请先解除轮廓参数目标的关联。</value>
+  </data>
+  <data name="Db.DetachContourParameterTargetsBeforeChanging" xml:space="preserve">
+    <value>更改半径规律类型前，请先解除轮廓参数目标的关联。</value>
+  </data>
+  <data name="Db.DetachDistanceDriverBeforeFreezing" xml:space="preserve">
+    <value>冻结其完整区域组之前，请先解除距离驱动的关联。</value>
+  </data>
+  <data name="Db.DetachDistanceParameterTargetsBefore" xml:space="preserve">
+    <value>更改表达式来源记录前，请先解除距离参数目标的关联。</value>
+  </data>
+  <data name="Db.DetachDistanceParameterTargetsBeforeChanging" xml:space="preserve">
+    <value>更改设计操作路径、内核范围或方向前，请先解除距离参数目标的关联。</value>
+  </data>
+  <data name="Db.DetachExactCurveParameterTargets" xml:space="preserve">
+    <value>更改曲线族、表结构或方向前，请先解除精确曲线参数目标的关联。</value>
+  </data>
+  <data name="Db.DetachExpressionBeforeChangingCopied" xml:space="preserve">
+    <value>更改复制的基底或冻结的设计值前，请先解除表达式关联。</value>
+  </data>
+  <data name="Db.DetachExpressionDistanceTargetsBefore" xml:space="preserve">
+    <value>删除曲线前，请先解除表达式距离目标的关联。</value>
+  </data>
+  <data name="Db.DetachNativeProjectionBeforeEditing" xml:space="preserve">
+    <value>编辑其圆锥曲线之前，请先解除内核投影的关联。</value>
+  </data>
+  <data name="Db.DetachNativeProjectionBeforeEditingCoordinates" xml:space="preserve">
+    <value>编辑其坐标之前，请先解除内核投影的关联。</value>
+  </data>
+  <data name="Db.DetachProjectedConicBeforeEditing" xml:space="preserve">
+    <value>编辑其定义之前，请先解除投影圆锥曲线的关联。</value>
+  </data>
+  <data name="Db.DetachProjectedGeometryBeforeEditing" xml:space="preserve">
+    <value>编辑其坐标之前，请先解除投影几何的关联。</value>
+  </data>
+  <data name="Db.DetachProjectedGeometryBeforeEditingRadius" xml:space="preserve">
+    <value>编辑其半径之前，请先解除投影几何的关联。</value>
+  </data>
+  <data name="Db.DetachProjectionBeforeDrivingExact" xml:space="preserve">
+    <value>驱动精确曲线定义前，请先解除投影关联。</value>
+  </data>
+  <data name="Db.DetachRegionDistanceTargetsBefore" xml:space="preserve">
+    <value>更改整个定义对应关系之前，请先解除区域距离目标的关联。</value>
+  </data>
+  <data name="Db.DetachRegionDistanceTargetsBeforeReselecting" xml:space="preserve">
+    <value>重新选择其来源定义之前，请先解除区域距离目标的关联。</value>
+  </data>
+  <data name="Db.DetailPictorialViewCannotInterrupted" xml:space="preserve">
+    <value>局部视图或轴测视图不能断裂。</value>
+  </data>
+  <data name="Db.DetailViewNeedsParentFinite" xml:space="preserve">
+    <value>局部视图需要父视图和有限的裁剪圆。</value>
+  </data>
+  <data name="Db.DetailViewShareParentProjection" xml:space="preserve">
+    <value>局部视图必须与父视图共用投影来源。</value>
+  </data>
+  <data name="Db.DetailViewsMayCropCircle" xml:space="preserve">
+    <value>只有局部视图可以有裁剪圆。</value>
+  </data>
+  <data name="Db.DiameterZoneRequiresSupportedCylindrical" xml:space="preserve">
+    <value>直径公差带需要受支持的圆柱轴线公差。</value>
+  </data>
+  <data name="Db.DifferentDatumLabelsCannotRepeat" xml:space="preserve">
+    <value>在一个基准体系中，不同的基准标签不能重复使用尺寸要素的任一原始面。</value>
+  </data>
+  <data name="Db.DimensionDiagnosticTooLong" xml:space="preserve">
+    <value>尺寸诊断信息过长。</value>
+  </data>
+  <data name="Db.DimensionKeyMismatch" xml:space="preserve">
+    <value>尺寸键不匹配。</value>
+  </data>
+  <data name="Db.DimensionPointsWithin1e9Mm" xml:space="preserve">
+    <value>尺寸点与原点的距离必须在 1e9 mm 以内。</value>
+  </data>
+  <data name="Db.DimensionRequiresDistinctPointsValid" xml:space="preserve">
+    <value>尺寸需要不同的点、有效的平面和有限的引出长度；角度的两条射线不能共线。</value>
+  </data>
+  <data name="Db.DimensionsPositive" xml:space="preserve">
+    <value>尺寸必须为正值。</value>
+  </data>
+  <data name="Db.DirectionsArcsNeedOtherPairing" xml:space="preserve">
+    <value>按圆弧的方向，需要以另一种方式配对其端点。</value>
+  </data>
+  <data name="Db.DocumentBackgroundColorsOpaque" xml:space="preserve">
+    <value>文档背景色必须不透明。</value>
+  </data>
+  <data name="Db.DocumentHoldsMostStaticStudies" xml:space="preserve">
+    <value>一个文档最多包含 {0} 个静态分析。</value>
+  </data>
+  <data name="Db.DocumentRequiresLayer" xml:space="preserve">
+    <value>文档至少需要一个图层。</value>
+  </data>
+  <data name="Db.DraftAngleBetween090" xml:space="preserve">
+    <value>拔模角度必须介于 0° 到 90° 之间，且不能为零。</value>
+  </data>
+  <data name="Db.DraftAngleExceedKernelNo" xml:space="preserve">
+    <value>拔模角度必须大于内核的无效操作阈值且小于 90°；请选择非零的拔模方向。</value>
+  </data>
+  <data name="Db.DraftNeedsDistinctBoundedFace" xml:space="preserve">
+    <value>拔模需要数量有限且互不相同的面程序。</value>
+  </data>
+  <data name="Db.DraftNeutralDatumMissingBelongs" xml:space="preserve">
+    <value>拔模中性基准不存在或属于其他零件。</value>
+  </data>
+  <data name="Db.DraftNeutralPlaneDatumCache" xml:space="preserve">
+    <value>拔模中性面基准的缓存已过期。</value>
+  </data>
+  <data name="Db.DraftProgramNeedsExplicitFace" xml:space="preserve">
+    <value>拔模程序需要明确指定的面。</value>
+  </data>
+  <data name="Db.DraftStepsRiseAboveNeutral" xml:space="preserve">
+    <value>拔模阶梯必须依次高于中性面，且角度小于 90°。</value>
+  </data>
+  <data name="Db.DrawPatternCurve" xml:space="preserve">
+    <value>请在草图中绘制阵列曲线。</value>
+  </data>
+  <data name="Db.DrawRibLines" xml:space="preserve">
+    <value>请在草图中绘制筋的直线。</value>
+  </data>
+  <data name="Db.DrawingAuthorTooLong" xml:space="preserve">
+    <value>工程图作者名称过长。</value>
+  </data>
+  <data name="Db.DrawingDiagnosticTooLong" xml:space="preserve">
+    <value>工程图诊断信息过长。</value>
+  </data>
+  <data name="Db.DrawingFrameMargins5100" xml:space="preserve">
+    <value>图框边距必须为 5 到 100 mm。</value>
+  </data>
+  <data name="Db.DrawingHatchRuleReferencesMissing" xml:space="preserve">
+    <value>工程图剖面线规则引用了不存在的材料。</value>
+  </data>
+  <data name="Db.DrawingParentViewMissing" xml:space="preserve">
+    <value>工程图父视图不存在。</value>
+  </data>
+  <data name="Db.DrawingSheetKeyMismatch" xml:space="preserve">
+    <value>图纸键不匹配。</value>
+  </data>
+  <data name="Db.DrawingViewHierarchyCyclic" xml:space="preserve">
+    <value>工程图视图层级存在循环。</value>
+  </data>
+  <data name="Db.DrivenDimensionDiffersParameterEdit" xml:space="preserve">
+    <value>从动尺寸与其参数不一致；请编辑参数或解除绑定。</value>
+  </data>
+  <data name="Db.DrivenRelationSoCannotPassive" xml:space="preserve">
+    <value>“{0}”由关系驱动，因此不能作为从动坐标。</value>
+  </data>
+  <data name="Db.DuplicateDrawingSource" xml:space="preserve">
+    <value>工程图来源重复。</value>
+  </data>
+  <data name="Db.DuplicateDrawingViewID" xml:space="preserve">
+    <value>工程图视图 ID 重复。</value>
+  </data>
+  <data name="Db.DuplicateExpressionEntityID" xml:space="preserve">
+    <value>表达式实体 ID 重复。</value>
+  </data>
+  <data name="Db.DuplicateMachiningSetup" xml:space="preserve">
+    <value>加工装夹重复。</value>
+  </data>
+  <data name="Db.DuplicateManufacturingHoleRowID" xml:space="preserve">
+    <value>制造孔表行 ID 重复。</value>
+  </data>
+  <data name="Db.DuplicateMechanismJoint" xml:space="preserve">
+    <value>机构运动副重复。</value>
+  </data>
+  <data name="Db.DuplicateMechanismLoop" xml:space="preserve">
+    <value>机构闭环重复。</value>
+  </data>
+  <data name="Db.DuplicateMissingMaterialHatchRule" xml:space="preserve">
+    <value>材料剖面线规则重复或缺失。</value>
+  </data>
+  <data name="Db.DuplicateSketchConstraintID" xml:space="preserve">
+    <value>草图约束 ID 重复。</value>
+  </data>
+  <data name="Db.DuplicateSketchEntityID" xml:space="preserve">
+    <value>草图实体 ID 重复。</value>
+  </data>
+  <data name="Db.EdgeRequiresTwoOrderedBoundaries" xml:space="preserve">
+    <value>边需要位于不同轴上的两个有序边界。</value>
+  </data>
+  <data name="Db.EllipseCircleAxesCannotTold" xml:space="preserve">
+    <value>该椭圆是圆，无法区分其轴。</value>
+  </data>
+  <data name="Db.EllipseDiffersAxisDimension" xml:space="preserve">
+    <value>椭圆与其轴尺寸不一致。</value>
+  </data>
+  <data name="Db.EllipseDimensionedDriveAxisDimension" xml:space="preserve">
+    <value>该椭圆已标注尺寸；请改为驱动其轴尺寸。</value>
+  </data>
+  <data name="Db.EllipseFieldCannotTableIndex" xml:space="preserve">
+    <value>椭圆字段不能带有表索引。</value>
+  </data>
+  <data name="Db.EllipseProjectionCollapsesExceedsSize" xml:space="preserve">
+    <value>椭圆投影退化或超出其大小上限。</value>
+  </data>
+  <data name="Db.EmptyIdentityInvalid" xml:space="preserve">
+    <value>空标识无效。</value>
+  </data>
+  <data name="Db.EndAxisBelongBothCurves" xml:space="preserve">
+    <value>位于轴上的端点必须同时属于两条曲线。</value>
+  </data>
+  <data name="Db.EndPointLieBeyondLast" xml:space="preserve">
+    <value>终点必须位于最后一个截面之后。</value>
+  </data>
+  <data name="Db.EndScaleBetween0001" xml:space="preserve">
+    <value>末端缩放比例必须介于 0.001 到 1000 之间。</value>
+  </data>
+  <data name="Db.EndTangentBelongsFirstLast" xml:space="preserve">
+    <value>端点切线只能属于开放样条的第一个或最后一个点，且每端各一次。</value>
+  </data>
+  <data name="Db.EndTangentPointsForwardOut" xml:space="preserve">
+    <value>端部切线必须从其截面向前指出。</value>
+  </data>
+  <data name="Db.EndTangentsContinuityGuidesNeed" xml:space="preserve">
+    <value>端部相切、连续性和引导线需要在至少两个截面之间进行平滑放样。</value>
+  </data>
+  <data name="Db.EndpointTangencyRequiresUniqueShared" xml:space="preserve">
+    <value>端点相切需要唯一的共享端点和平滑分支。</value>
+  </data>
+  <data name="Db.EndpointTangencySupportsLinesArcs" xml:space="preserve">
+    <value>端点相切支持直线、圆弧、二次 Bézier 和夹持三次样条。</value>
+  </data>
+  <data name="Db.EndpointTangentControlMore1e" xml:space="preserve">
+    <value>端点切线控制点与连接点的距离必须大于 1e-7 mm。</value>
+  </data>
+  <data name="Db.EqualArcLengthRequiresTwo" xml:space="preserve">
+    <value>等弧长需要两个圆弧，或一个圆弧和一条直线。</value>
+  </data>
+  <data name="Db.ExactAuthorContinuationSingularRational" xml:space="preserve">
+    <value>精确的设计延续存在奇异的有理分母。</value>
+  </data>
+  <data name="Db.ExactCurveParameterIdentityMissing" xml:space="preserve">
+    <value>精确曲线参数标识缺失或格式错误。</value>
+  </data>
+  <data name="Db.ExactCurveParameterTableIndex" xml:space="preserve">
+    <value>精确曲线参数的表索引缺失或超出其用户定义表。</value>
+  </data>
+  <data name="Db.ExactDatumSourceForeignMissing" xml:space="preserve">
+    <value>精确基准来源不属于本文档、不存在或属于其他零件。</value>
+  </data>
+  <data name="Db.ExactExpressionBoundariesRequireAssociative" xml:space="preserve">
+    <value>精确表达式边界需要关联端点。</value>
+  </data>
+  <data name="Db.ExactOffsetSingularBasisTangent" xml:space="preserve">
+    <value>精确偏移的基底切线奇异。</value>
+  </data>
+  <data name="Db.ExistingPointOriginCannotReinterpreted" xml:space="preserve">
+    <value>编辑不能重新解释现有点的来源。</value>
+  </data>
+  <data name="Db.ExpandedOccurrenceLimitExceeded" xml:space="preserve">
+    <value>展开后的实例数超出上限。</value>
+  </data>
+  <data name="Db.ExpectedAssemblyArrayParameter" xml:space="preserve">
+    <value>此处应为装配阵列参数。</value>
+  </data>
+  <data name="Db.ExpectedDatumParameter" xml:space="preserve">
+    <value>此处应为基准参数。</value>
+  </data>
+  <data name="Db.ExpectedValueBetweenZero" xml:space="preserve">
+    <value>值应在 0 到 1 之间。</value>
+  </data>
+  <data name="Db.ExplicitInteriorParameterDerivativeOrder" xml:space="preserve">
+    <value>需要明确的内部参数，以及 1 到 3 的导数阶数。</value>
+  </data>
+  <data name="Db.ExplicitSurfaceRequiresCompleteFinite" xml:space="preserve">
+    <value>显式指定 From 曲面时，需要完整的有限 Until 曲面定义。</value>
+  </data>
+  <data name="Db.ExplicitlyIdentifiedExactCurveMissing" xml:space="preserve">
+    <value>明确标识的精确曲线不存在。</value>
+  </data>
+  <data name="Db.ExplicitlyIdentifiedExpressionSourceMissing" xml:space="preserve">
+    <value>明确标识的表达式来源不存在。</value>
+  </data>
+  <data name="Db.ExplicitlySelectedPathCurveMissing" xml:space="preserve">
+    <value>显式选择的路径曲线缺失、仅为构造几何或不受支持。</value>
+  </data>
+  <data name="Db.ExplicitlySelectedPointMatchExpression" xml:space="preserve">
+    <value>明确选择的点必须与表达式端点一致。</value>
+  </data>
+  <data name="Db.ExplicitlySelectedWorkplaneOccurrenceMissing" xml:space="preserve">
+    <value>明确选择的工作平面实例不存在或其归属已改变。</value>
+  </data>
+  <data name="Db.ExpressionAuthorDependenciesContainCycle" xml:space="preserve">
+    <value>表达式设计依赖中存在循环。</value>
+  </data>
+  <data name="Db.ExpressionBasisCyclesExceeds64" xml:space="preserve">
+    <value>表达式基底存在循环或超出 64 个节点的上限。</value>
+  </data>
+  <data name="Db.ExpressionContain12048Characters" xml:space="preserve">
+    <value>表达式必须为 1–2048 个字符。</value>
+  </data>
+  <data name="Db.ExpressionDerivativeAmbiguousSourceKnot" xml:space="preserve">
+    <value>表达式导数在来源结点或周期接缝处存在歧义。</value>
+  </data>
+  <data name="Db.ExpressionDerivativeOrderExceeds64" xml:space="preserve">
+    <value>表达式导数阶数超出其 64 个节点的资源上限。</value>
+  </data>
+  <data name="Db.ExpressionDistanceRequiresExplicitMutable" xml:space="preserve">
+    <value>表达式距离需要显式的可修改设计操作路径。</value>
+  </data>
+  <data name="Db.ExpressionEllipseEndpointsDifferCopied" xml:space="preserve">
+    <value>表达式椭圆端点与复制的设计区间不一致。</value>
+  </data>
+  <data name="Db.ExpressionEndpointIdentitiesMissing" xml:space="preserve">
+    <value>表达式端点标识缺失。</value>
+  </data>
+  <data name="Db.ExpressionEndpointsAlreadyExist" xml:space="preserve">
+    <value>表达式端点已存在。</value>
+  </data>
+  <data name="Db.ExpressionEndpointsNeedDistinctExisting" xml:space="preserve">
+    <value>表达式端点需要互不相同的现有点标识，以及唯一的结构方程标识。</value>
+  </data>
+  <data name="Db.ExpressionFreeformEndpointsDifferCopied" xml:space="preserve">
+    <value>表达式自由曲线端点与复制的设计区间不一致。</value>
+  </data>
+  <data name="Db.ExpressionLeafNeedsCompletePrimitive" xml:space="preserve">
+    <value>表达式叶节点需要完整的基元，而不能是嵌入的表达式边界。</value>
+  </data>
+  <data name="Db.ExpressionNeedsFiniteIncreasingNative" xml:space="preserve">
+    <value>表达式需要有限且递增的内核区间。</value>
+  </data>
+  <data name="Db.ExpressionOperationNeedsExactlyComplete" xml:space="preserve">
+    <value>表达式操作需要恰好一个完整的基底。</value>
+  </data>
+  <data name="Db.ExpressionPathRetainExactInterval" xml:space="preserve">
+    <value>表达式路径必须保留其精确区间，且端点切线非零。</value>
+  </data>
+  <data name="Db.ExpressionPrimitiveContainCompleteAuthor" xml:space="preserve">
+    <value>表达式基元必须包含一个完整的用户定义。</value>
+  </data>
+  <data name="Db.ExpressionPrimitiveNeedsExactlyCurve" xml:space="preserve">
+    <value>表达式基元需要恰好一种曲线表示。</value>
+  </data>
+  <data name="Db.ExpressionProvenanceNameDistinctSource" xml:space="preserve">
+    <value>表达式来源记录必须指明一个不同的来源，并保留其精确复制的基底。</value>
+  </data>
+  <data name="Db.ExpressionSegmentNeedsNonzeroLength" xml:space="preserve">
+    <value>表达式段的长度必须非零。</value>
+  </data>
+  <data name="Db.ExpressionSourceChangedFamilyExplicitly" xml:space="preserve">
+    <value>表达式来源的曲线族已更改；请显式重新选择。</value>
+  </data>
+  <data name="Db.ExpressionSourceMissingAuthorPoint" xml:space="preserve">
+    <value>表达式来源缺少设计点。</value>
+  </data>
+  <data name="Db.ExpressionSourceNeedsExplicitOperation" xml:space="preserve">
+    <value>表达式来源需要一条显式操作路径，且不得超出设计上限。</value>
+  </data>
+  <data name="Db.ExpressionSourcePathIncomplete" xml:space="preserve">
+    <value>表达式来源路径不完整。</value>
+  </data>
+  <data name="Db.ExpressionSplineEndpointsDifferAuthor" xml:space="preserve">
+    <value>表达式样条端点与其设计控制点不一致。</value>
+  </data>
+  <data name="Db.ExpressionTooManyTokens" xml:space="preserve">
+    <value>表达式包含的记号过多。</value>
+  </data>
+  <data name="Db.ExpressionTrimNeedsIncreasingDirected" xml:space="preserve">
+    <value>表达式修剪需要 [0,1] 内递增的有向区间。</value>
+  </data>
+  <data name="Db.ExternalPartFrozenPartSnapshot" xml:space="preserve">
+    <value>外部零件必须是冻结的零件快照。</value>
+  </data>
+  <data name="Db.ExtrusionDistanceOutsideBounds" xml:space="preserve">
+    <value>拉伸距离超出范围。</value>
+  </data>
+  <data name="Db.ExtrusionLimitDatumCacheStale" xml:space="preserve">
+    <value>拉伸终止基准的缓存已过期。</value>
+  </data>
+  <data name="Db.ExtrusionLimitDatumMissingBelongs" xml:space="preserve">
+    <value>拉伸终止基准不存在或属于其他零件。</value>
+  </data>
+  <data name="Db.ExtrusionLimitFaceStaleAnother" xml:space="preserve">
+    <value>拉伸终止面已过期或位于其他上下文中。请明确重新选择。</value>
+  </data>
+  <data name="Db.ExtrusionReplayRequiresAuthoredAdd" xml:space="preserve">
+    <value>拉伸重放需要在同一实体上执行用户定义的添加/去除材料操作。</value>
+  </data>
+  <data name="Db.ExtrusionReplayRequiresExactAuthored" xml:space="preserve">
+    <value>拉伸重放需要同一零件中精确的用户定义原始拉伸。</value>
+  </data>
+  <data name="Db.ExtrusionReplaySeedIdentityOwnership" xml:space="preserve">
+    <value>拉伸重放的原始特征标识或所属关系与其依赖不一致。</value>
+  </data>
+  <data name="Db.ExtrusionReplayTemplateDiffersExact" xml:space="preserve">
+    <value>拉伸重放模板与当前精确的原始特征配方不一致。</value>
+  </data>
+  <data name="Db.ExtrusionRevolutionReferenceSketchProfile" xml:space="preserve">
+    <value>只有拉伸和旋转可以引用草图轮廓。</value>
+  </data>
+  <data name="Db.ExtrusionStartingSupportStaleBelongs" xml:space="preserve">
+    <value>拉伸起始支撑已过期或属于另一个精确目标。请明确重新选择。</value>
+  </data>
+  <data name="Db.ExtrusionTargetDependencyDiffersOperation" xml:space="preserve">
+    <value>拉伸目标依赖与其操作不一致。</value>
+  </data>
+  <data name="Db.ExtrusionTargetIdentityNotCurrent" xml:space="preserve">
+    <value>拉伸目标标识不是最新的。</value>
+  </data>
+  <data name="Db.FaceFeatureSourceForeignStale" xml:space="preserve">
+    <value>面特征来源来自其他上下文或已过期。</value>
+  </data>
+  <data name="Db.FaceListedTwice" xml:space="preserve">
+    <value>某个面被列出了两次。</value>
+  </data>
+  <data name="Db.FaceMoveCarriesValuesOwn" xml:space="preserve">
+    <value>面移动只能包含其自身类型的数值。</value>
+  </data>
+  <data name="Db.FaceMoveNeedsDistanceAngle" xml:space="preserve">
+    <value>面移动需要一个距离、绕单位轴不超过 180° 的角度，或一个正半径。</value>
+  </data>
+  <data name="Db.FaceMoveNoOffsetDistance" xml:space="preserve">
+    <value>面移动没有偏移距离。</value>
+  </data>
+  <data name="Db.FaceOffsetRequiresSignedDistance" xml:space="preserve">
+    <value>面偏移需要大于 0.000001 mm 的有符号距离。</value>
+  </data>
+  <data name="Db.FeatureBindingNoSelectedEdge" xml:space="preserve">
+    <value>特征绑定没有选中的边。</value>
+  </data>
+  <data name="Db.FeatureBranchKeyMismatch" xml:space="preserve">
+    <value>特征分支键不匹配。</value>
+  </data>
+  <data name="Db.FeatureBranchNameFeaturesOwn" xml:space="preserve">
+    <value>特征分支只能指定其所属零件中的特征。</value>
+  </data>
+  <data name="Db.FeatureNoLongerExists" xml:space="preserve">
+    <value>特征已不存在。</value>
+  </data>
+  <data name="Db.FeatureReferencesOutdatedSketchRevision" xml:space="preserve">
+    <value>该特征引用了过时的草图版本。</value>
+  </data>
+  <data name="Db.FilletRequiresCompleteRadiusLaw" xml:space="preserve">
+    <value>圆角只能使用其完整的半径规律。</value>
+  </data>
+  <data name="Db.FilletWeldJoinsExactlyTwo" xml:space="preserve">
+    <value>角焊缝必须恰好连接两个不同的实体。</value>
+  </data>
+  <data name="Db.FiniteConicPathMatchInterval" xml:space="preserve">
+    <value>有限圆锥曲线路径必须与其区间一致，并保持开放。</value>
+  </data>
+  <data name="Db.FiniteContactDerivativeExceed1e" xml:space="preserve">
+    <value>有限接触导数必须大于每单位归一化参数 1e-7 mm。</value>
+  </data>
+  <data name="Db.FiniteFromUntilAuthorReferencesIncomplete" xml:space="preserve">
+    <value>有限 FromUntil 定义的参考不完整。</value>
+  </data>
+  <data name="Db.FiniteFromUntilReferencesRequireDocument" xml:space="preserve">
+    <value>有限 FromUntil 参考需要同一文档、互不相同的有向限制以及受支持的定义格式。</value>
+  </data>
+  <data name="Db.FiniteFromUntilReferencesRequireExisting" xml:space="preserve">
+    <value>有限 FromUntil 参考需要一个存在的所属零件。</value>
+  </data>
+  <data name="Db.FiniteParametricContactSupportsLines" xml:space="preserve">
+    <value>有限参数接触支持直线、二次 Bézier 和夹持的非有理三次用户定义样条。</value>
+  </data>
+  <data name="Db.FiniteSurfaceReferenceRequiresExact" xml:space="preserve">
+    <value>有限曲面参考需要一个精确面、其原始几何/版本以及明确的分支。</value>
+  </data>
+  <data name="Db.FitBelongsSizeWithoutOther" xml:space="preserve">
+    <value>配合只能用于不含其他公差的尺寸。</value>
+  </data>
+  <data name="Db.FitNamesHoleClassFirst" xml:space="preserve">
+    <value>配合代号先写孔的公差带，再写轴的公差带。</value>
+  </data>
+  <data name="Db.FixedAssemblyInstanceCannotMove" xml:space="preserve">
+    <value>固定的装配实例在其约束被禁用或删除之前不能移动。</value>
+  </data>
+  <data name="Db.FixedConstraintNoSecondTopology" xml:space="preserve">
+    <value>固定约束没有第二个拓扑锚点。</value>
+  </data>
+  <data name="Db.FixedConstraintRequiresInstanceWorld" xml:space="preserve">
+    <value>固定约束需要一个实例和一个世界位姿。</value>
+  </data>
+  <data name="Db.FlangeCurvedEdgeTakesBend" xml:space="preserve">
+    <value>曲边上的法兰使用零件的折弯半径。</value>
+  </data>
+  <data name="Db.FlangeInsetsLeaveNoneEdge" xml:space="preserve">
+    <value>法兰的内缩使其所在边不剩任何部分。</value>
+  </data>
+  <data name="Db.FlangeInvalidBendRadius" xml:space="preserve">
+    <value>法兰的折弯半径无效。</value>
+  </data>
+  <data name="Db.FlangeInvalidEdgeLengthAngle" xml:space="preserve">
+    <value>法兰的边、长度、角度、方向或内缩无效。</value>
+  </data>
+  <data name="Db.FormTolerancesExcludeDatumsOrientation" xml:space="preserve">
+    <value>形状公差不使用基准；方向、位置和跳动公差需要基准。</value>
+  </data>
+  <data name="Db.FrameLeaveLeast18072" xml:space="preserve">
+    <value>图框必须为标题栏和图形留出至少 180 × 72 mm 的空间。</value>
+  </data>
+  <data name="Db.FrameZonesRequire132" xml:space="preserve">
+    <value>图框分区需要 1–32 列和 1–26 行，每个分区至少 20 mm。</value>
+  </data>
+  <data name="Db.FreeformCurveNeedsFiniteIncreasing" xml:space="preserve">
+    <value>自由曲线需要有限且递增的内核区间。</value>
+  </data>
+  <data name="Db.FreeformIntervalLiesOutsideSupported" xml:space="preserve">
+    <value>自由曲线区间超出了内核支持的定义域。</value>
+  </data>
+  <data name="Db.FreeformKnotMultiplicitiesNotMatch" xml:space="preserve">
+    <value>自由曲线的结点重数与控制点不匹配。</value>
+  </data>
+  <data name="Db.FreeformKnotsIncreaseValidMultiplicities" xml:space="preserve">
+    <value>自由曲线的结点必须递增，且重数有效。</value>
+  </data>
+  <data name="Db.FreeformPathMatchIntervalNonzero" xml:space="preserve">
+    <value>自由形状路径必须与其区间一致，且端点切线非零。</value>
+  </data>
+  <data name="Db.FreeformSupportCopiedSurfaceWithout" xml:space="preserve">
+    <value>自由形状支撑是复制的曲面，不带半径或角度。</value>
+  </data>
+  <data name="Db.FrozenAxisCacheDiffersRetained" xml:space="preserve">
+    <value>冻结的轴缓存与其保留的来源依据不一致。</value>
+  </data>
+  <data name="Db.FrozenPlaneCacheDiffersRetained" xml:space="preserve">
+    <value>冻结的平面缓存与其保留的来源依据不一致。</value>
+  </data>
+  <data name="Db.FrozenPointCacheDiffersRetained" xml:space="preserve">
+    <value>冻结的点缓存与其保留的来源依据不一致。</value>
+  </data>
+  <data name="Db.FrozenRegionAuthorsNeedExplicit" xml:space="preserve">
+    <value>冻结的区域定义需要明确的原因，并保留其最后一个有效的精确值。</value>
+  </data>
+  <data name="Db.FrozenRevolutionAxisCacheDiffers" xml:space="preserve">
+    <value>冻结的旋转轴缓存与保留的基准几何不一致。</value>
+  </data>
+  <data name="Db.G3RequiresBezierSplineLeast" xml:space="preserve">
+    <value>G3 要求至少一侧为 Bézier 或样条。</value>
+  </data>
+  <data name="Db.G3RequiresExactlySharedEndpoint" xml:space="preserve">
+    <value>G3 需要恰好一个共享端点。</value>
+  </data>
+  <data name="Db.G3SupportsLinesArcsQuadratic" xml:space="preserve">
+    <value>G3 支持直线、圆弧、二次 Bézier 和端点固定的三次样条。</value>
+  </data>
+  <data name="Db.GapLongerMmDrawn" xml:space="preserve">
+    <value>断裂间隙必须大于其绘制宽度 {0:0} mm。</value>
+  </data>
+  <data name="Db.GapsViewNotOverlapTouch" xml:space="preserve">
+    <value>视图的断裂间隙不得重叠或相接。</value>
+  </data>
+  <data name="Db.GraphDepthExceeds128" xml:space="preserve">
+    <value>图的层级超过 128。</value>
+  </data>
+  <data name="Db.GridSpacingBetween01" xml:space="preserve">
+    <value>栅格间距必须在 0.1 mm 到 1000 mm 之间。</value>
+  </data>
+  <data name="Db.GuidedModelingAuthorSnapshotDiffers" xml:space="preserve">
+    <value>引导建模的设计快照与其记录的哈希不一致。</value>
+  </data>
+  <data name="Db.GuidedModelingReportNoActual" xml:space="preserve">
+    <value>引导建模报告中没有实际生成结果的阶段。</value>
+  </data>
+  <data name="Db.GuidedSourceReferencesBelongRecipe" xml:space="preserve">
+    <value>引导来源引用属于特征定义；特征实体输入必须为空。</value>
+  </data>
+  <data name="Db.GuidedSourceSketchMissingBelongs" xml:space="preserve">
+    <value>引导来源草图缺失或属于其他零件。</value>
+  </data>
+  <data name="Db.HatchAngle0Less180" xml:space="preserve">
+    <value>剖面线角度必须大于等于 0° 且小于 180°，图纸上的间距必须为 0.1 到 100 mm。</value>
+  </data>
+  <data name="Db.HatchedDetailBelongSectionView" xml:space="preserve">
+    <value>带剖面线的局部视图必须属于剖切视图。</value>
+  </data>
+  <data name="Db.HistoryAccountEverySourceArgument" xml:space="preserve">
+    <value>历史必须涵盖每个来源参数。</value>
+  </data>
+  <data name="Db.HistoryOperandOrderDiffersUpstream" xml:space="preserve">
+    <value>历史操作数顺序与其上游特征不一致。</value>
+  </data>
+  <data name="Db.HistoryQueryKeyMismatch" xml:space="preserve">
+    <value>历史查询键不匹配。</value>
+  </data>
+  <data name="Db.HoleAxisParallelExplicitTable" xml:space="preserve">
+    <value>孔轴线必须与孔表显式指定的 Z 轴平行。</value>
+  </data>
+  <data name="Db.HoleCalloutBelongsDiameterSame" xml:space="preserve">
+    <value>孔标注必须属于同一孔壁的直径尺寸。</value>
+  </data>
+  <data name="Db.HoleCoordinateCacheDiffersCurrent" xml:space="preserve">
+    <value>孔坐标缓存与当前命名基准不一致。</value>
+  </data>
+  <data name="Db.HoleCoordinateOccurrenceMissingChanged" xml:space="preserve">
+    <value>孔坐标实例缺失或已更改。</value>
+  </data>
+  <data name="Db.HoleCoordinateOriginLieSelected" xml:space="preserve">
+    <value>孔坐标原点必须位于所选基准平面内。</value>
+  </data>
+  <data name="Db.HoleCoordinateXDirectionParallel" xml:space="preserve">
+    <value>孔坐标 X 方向必须与所选基准平面平行。</value>
+  </data>
+  <data name="Db.HoleDatumCacheStale" xml:space="preserve">
+    <value>孔基准缓存已过期。</value>
+  </data>
+  <data name="Db.HoleDatumMissingBelongsAnother" xml:space="preserve">
+    <value>孔基准缺失或属于其他零件。请重新选择或显式解除关联。</value>
+  </data>
+  <data name="Db.HoleReplayIndexExceedsAuthored" xml:space="preserve">
+    <value>孔重放索引超出了设计的布局。</value>
+  </data>
+  <data name="Db.HoleReplayModifiesSolidTarget" xml:space="preserve">
+    <value>孔重放只修改一个实体目标，不能生成复合副本。</value>
+  </data>
+  <data name="Db.HoleReplayRequiresAuthoredHole" xml:space="preserve">
+    <value>孔重放需要同一零件中用户定义的原始孔。</value>
+  </data>
+  <data name="Db.HoleReplaySeedIdentityOwnership" xml:space="preserve">
+    <value>孔重放原始孔的标识或归属与其依赖项不一致。</value>
+  </data>
+  <data name="Db.HoleReplayTemplateDiffersExact" xml:space="preserve">
+    <value>孔重放模板与当前原始孔的精确定义不一致。</value>
+  </data>
+  <data name="Db.HoleRowIDsNumbersSelected" xml:space="preserve">
+    <value>孔表中的行 ID、编号和所选原始孔壁必须唯一。</value>
+  </data>
+  <data name="Db.HoleSourceFeatureIdentityNot" xml:space="preserve">
+    <value>孔来源特征的标识不是最新的。</value>
+  </data>
+  <data name="Db.HoleSpecificationRequiresCurrentProducing" xml:space="preserve">
+    <value>孔规格需要当前生成该孔的特征。</value>
+  </data>
+  <data name="Db.HoleStrictlyInsideOuterBoundary" xml:space="preserve">
+    <value>孔必须严格位于外边界内部。</value>
+  </data>
+  <data name="Db.HoleTableCoordinateCacheDiffers" xml:space="preserve">
+    <value>孔表坐标缓存与当前实例位置不一致。</value>
+  </data>
+  <data name="Db.HoleTableCoordinateOccurrenceMissing" xml:space="preserve">
+    <value>孔表坐标实例缺失或已更改。</value>
+  </data>
+  <data name="Db.HoleTableFitInsideFrame" xml:space="preserve">
+    <value>孔表必须位于图框内，且在标题栏保留区域之外。</value>
+  </data>
+  <data name="Db.HoleTablesNotOverlapOther" xml:space="preserve">
+    <value>孔表不得与其他表格、自定义字段或制造注释重叠。</value>
+  </data>
+  <data name="Db.HolesTouchOverlapNest" xml:space="preserve">
+    <value>孔之间相接、重叠或嵌套。</value>
+  </data>
+  <data name="Db.IncompleteOriginalFinitePlanarSize" xml:space="preserve">
+    <value>原始有限平面尺寸的边界证明不完整。</value>
+  </data>
+  <data name="Db.IncompleteOwnedRegionLoopOutput" xml:space="preserve">
+    <value>所属的区域环或输出不完整。</value>
+  </data>
+  <data name="Db.IncompleteRegionSourcePrefix" xml:space="preserve">
+    <value>区域来源前缀不完整。</value>
+  </data>
+  <data name="Db.InconsistentTopologyHistoryKind" xml:space="preserve">
+    <value>拓扑历史类型不一致。</value>
+  </data>
+  <data name="Db.IndependentNativeReferenceCapturesCannot" xml:space="preserve">
+    <value>相互独立的内核引用捕获不能共用同一个声明的 BRep。</value>
+  </data>
+  <data name="Db.InitializeFaceOffsetCollection" xml:space="preserve">
+    <value>请初始化面偏移集合。</value>
+  </data>
+  <data name="Db.InitializeFaceRemovalCollection" xml:space="preserve">
+    <value>请初始化面删除集合。</value>
+  </data>
+  <data name="Db.InstanceCarriesMostMechanismJoint" xml:space="preserve">
+    <value>每个实例最多承载一个机构运动副。</value>
+  </data>
+  <data name="Db.InstancePathNoLongerExists" xml:space="preserve">
+    <value>实例路径已不存在。</value>
+  </data>
+  <data name="Db.IntermittentWeldGivesNumberLength" xml:space="preserve">
+    <value>断续焊缝需给出焊缝数量、长度以及焊缝间距。</value>
+  </data>
+  <data name="Db.Invalid3DSketchConstraint" xml:space="preserve">
+    <value>3D 草图约束无效。</value>
+  </data>
+  <data name="Db.InvalidAdditionalBoxEdges" xml:space="preserve">
+    <value>附加的长方体边无效。</value>
+  </data>
+  <data name="Db.InvalidAssemblyArrayIdentityLayout" xml:space="preserve">
+    <value>装配阵列的标识、布局或槽位数量无效。</value>
+  </data>
+  <data name="Db.InvalidAssemblyArrayKeyGenerated" xml:space="preserve">
+    <value>装配阵列键或生成的来源槽位无效。</value>
+  </data>
+  <data name="Db.InvalidAssemblyConstraint" xml:space="preserve">
+    <value>装配约束无效。</value>
+  </data>
+  <data name="Db.InvalidAssemblyDatumEvidence" xml:space="preserve">
+    <value>装配基准依据无效。</value>
+  </data>
+  <data name="Db.InvalidAssemblyItemNumberQuantity" xml:space="preserve">
+    <value>装配项目编号、数量或零件名称无效。</value>
+  </data>
+  <data name="Db.InvalidAssetFormatIdentity" xml:space="preserve">
+    <value>资源格式标识无效。</value>
+  </data>
+  <data name="Db.InvalidAssetProvenance" xml:space="preserve">
+    <value>资源来源信息无效。</value>
+  </data>
+  <data name="Db.InvalidAssociatedSection" xml:space="preserve">
+    <value>关联剖切无效。</value>
+  </data>
+  <data name="Db.InvalidBezierDegreeInterval" xml:space="preserve">
+    <value>Bézier 次数或区间无效。</value>
+  </data>
+  <data name="Db.InvalidBodyOwnership" xml:space="preserve">
+    <value>实体归属无效。</value>
+  </data>
+  <data name="Db.InvalidBodyReferences" xml:space="preserve">
+    <value>实体引用无效。</value>
+  </data>
+  <data name="Db.InvalidBoundChamferSelection" xml:space="preserve">
+    <value>绑定的倒角选择无效。</value>
+  </data>
+  <data name="Db.InvalidBoundEdgeIndex" xml:space="preserve">
+    <value>绑定边索引无效。</value>
+  </data>
+  <data name="Db.InvalidBoundedContourSplineLaw" xml:space="preserve">
+    <value>有界轮廓样条规律的维度或标识无效。</value>
+  </data>
+  <data name="Db.InvalidBoxEdge" xml:space="preserve">
+    <value>长方体边无效。</value>
+  </data>
+  <data name="Db.InvalidCentreLineArray" xml:space="preserve">
+    <value>中心线数组无效。</value>
+  </data>
+  <data name="Db.InvalidChamferSupportFace" xml:space="preserve">
+    <value>倒角支撑面无效。</value>
+  </data>
+  <data name="Db.InvalidCommonMetricCoarseThread" xml:space="preserve">
+    <value>常用公制粗牙螺纹规格无效。</value>
+  </data>
+  <data name="Db.InvalidConfiguration" xml:space="preserve">
+    <value>配置无效。</value>
+  </data>
+  <data name="Db.InvalidConfigurationTable" xml:space="preserve">
+    <value>配置表无效。</value>
+  </data>
+  <data name="Db.InvalidContourEdgeVertexLocator" xml:space="preserve">
+    <value>轮廓边/顶点定位器无效。</value>
+  </data>
+  <data name="Db.InvalidContourOperation" xml:space="preserve">
+    <value>轮廓操作无效。</value>
+  </data>
+  <data name="Db.InvalidCopiedFreeformBoundary" xml:space="preserve">
+    <value>复制的自由曲线边界无效。</value>
+  </data>
+  <data name="Db.InvalidCopiedFreeformCurveTables" xml:space="preserve">
+    <value>复制的自由曲线表无效。</value>
+  </data>
+  <data name="Db.InvalidCopiedNativeOptionObject" xml:space="preserve">
+    <value>复制的内核选项对象无效。</value>
+  </data>
+  <data name="Db.InvalidCopiedSupportSurfaceTables" xml:space="preserve">
+    <value>复制的支撑曲面表无效。</value>
+  </data>
+  <data name="Db.InvalidCounterboreCountersinkDimensionsBlind" xml:space="preserve">
+    <value>沉头孔/埋头孔尺寸或盲孔剩余深度无效。</value>
+  </data>
+  <data name="Db.InvalidCubicCurveTables" xml:space="preserve">
+    <value>三次曲线数据表无效。</value>
+  </data>
+  <data name="Db.InvalidCurrentManufacturingHoleEvidence" xml:space="preserve">
+    <value>当前制造孔的依据无效。</value>
+  </data>
+  <data name="Db.InvalidDatumAxisConstructionHidden" xml:space="preserve">
+    <value>基准轴构造或隐藏的伴随对象无效。</value>
+  </data>
+  <data name="Db.InvalidDatumFeatureBindingType" xml:space="preserve">
+    <value>基准要素绑定类型或第二尺寸面无效。</value>
+  </data>
+  <data name="Db.InvalidDatumIdentityEvaluatedRevisions" xml:space="preserve">
+    <value>基准标识或已求值的修订号无效。</value>
+  </data>
+  <data name="Db.InvalidDatumPlaneIdentityKind" xml:space="preserve">
+    <value>基准平面标识或类型无效。</value>
+  </data>
+  <data name="Db.InvalidDatumPlaneSourceIdentity" xml:space="preserve">
+    <value>基准平面来源标识无效。</value>
+  </data>
+  <data name="Db.InvalidDatumPointConstructionHidden" xml:space="preserve">
+    <value>基准点构造或隐藏的伴随对象无效。</value>
+  </data>
+  <data name="Db.InvalidDimensionIdentityKind" xml:space="preserve">
+    <value>尺寸标识或类型无效。</value>
+  </data>
+  <data name="Db.InvalidDocumentUnits" xml:space="preserve">
+    <value>文档单位无效。</value>
+  </data>
+  <data name="Db.InvalidDraftFaceProgramIdentity" xml:space="preserve">
+    <value>拔模面程序的标识或延伸方式无效。</value>
+  </data>
+  <data name="Db.InvalidDraftSteps" xml:space="preserve">
+    <value>拔模阶梯无效。</value>
+  </data>
+  <data name="Db.InvalidDrawingDimension" xml:space="preserve">
+    <value>工程图尺寸无效。</value>
+  </data>
+  <data name="Db.InvalidDrawingDimensionOwner" xml:space="preserve">
+    <value>工程图尺寸的所属对象无效。</value>
+  </data>
+  <data name="Db.InvalidDrawingOccurrencePath" xml:space="preserve">
+    <value>工程图实例路径无效。</value>
+  </data>
+  <data name="Db.InvalidDrawingPolyline" xml:space="preserve">
+    <value>工程图多段线无效。</value>
+  </data>
+  <data name="Db.InvalidDrawingScale" xml:space="preserve">
+    <value>工程图比例无效。</value>
+  </data>
+  <data name="Db.InvalidDrawingSheet" xml:space="preserve">
+    <value>图纸无效。</value>
+  </data>
+  <data name="Db.InvalidDrawingView" xml:space="preserve">
+    <value>工程图视图无效。</value>
+  </data>
+  <data name="Db.InvalidDrawingViewGaps" xml:space="preserve">
+    <value>工程图视图的断裂间隙无效。</value>
+  </data>
+  <data name="Db.InvalidDuplicateDrivingBindingReference" xml:space="preserve">
+    <value>驱动绑定无效或重复，或参考参数被用作驱动。</value>
+  </data>
+  <data name="Db.InvalidDuplicateNativeSketchProjections" xml:space="preserve">
+    <value>内核草图投影无效或重复。</value>
+  </data>
+  <data name="Db.InvalidDuplicateParameterNameIdentity" xml:space="preserve">
+    <value>参数名称或标识无效或重复。</value>
+  </data>
+  <data name="Db.InvalidDuplicateRegionAuthorIdentity" xml:space="preserve">
+    <value>区域定义的标识或连接无效或重复。</value>
+  </data>
+  <data name="Db.InvalidDuplicateRegionSourceSlot" xml:space="preserve">
+    <value>区域来源槽位无效或重复。</value>
+  </data>
+  <data name="Db.InvalidDuplicatedAssemblySlot" xml:space="preserve">
+    <value>装配槽位无效或重复。</value>
+  </data>
+  <data name="Db.InvalidExactAnalyticDatumEvidence" xml:space="preserve">
+    <value>精确解析基准依据无效。</value>
+  </data>
+  <data name="Db.InvalidExactDrawingAttachment" xml:space="preserve">
+    <value>精确工程图附着无效。</value>
+  </data>
+  <data name="Db.InvalidExactEllipseBoundary" xml:space="preserve">
+    <value>精确椭圆边界无效。</value>
+  </data>
+  <data name="Db.InvalidExactFeatureBinding" xml:space="preserve">
+    <value>特征精确绑定无效。</value>
+  </data>
+  <data name="Db.InvalidExactNativeProjectionSource" xml:space="preserve">
+    <value>内核精确投影的来源无效。</value>
+  </data>
+  <data name="Db.InvalidExactTopologySelection" xml:space="preserve">
+    <value>精确拓扑选择无效。</value>
+  </data>
+  <data name="Db.InvalidExplicitRegionContainmentTree" xml:space="preserve">
+    <value>显式区域包含树或输出边界的数量上限无效。</value>
+  </data>
+  <data name="Db.InvalidExpressionEntityTable" xml:space="preserve">
+    <value>表达式实体表无效。</value>
+  </data>
+  <data name="Db.InvalidExtensionVersion" xml:space="preserve">
+    <value>扩展版本无效。</value>
+  </data>
+  <data name="Db.InvalidExternalPartSourceMetadata" xml:space="preserve">
+    <value>外部零件来源元数据无效。</value>
+  </data>
+  <data name="Db.InvalidExtrusionDirectionOperationTermination" xml:space="preserve">
+    <value>拉伸方向、操作、终止条件或参考数据无效。</value>
+  </data>
+  <data name="Db.InvalidFeature" xml:space="preserve">
+    <value>特征无效。</value>
+  </data>
+  <data name="Db.InvalidFeatureBranch" xml:space="preserve">
+    <value>特征分支无效。</value>
+  </data>
+  <data name="Db.InvalidFeatureControlFrame" xml:space="preserve">
+    <value>几何公差框格无效。</value>
+  </data>
+  <data name="Db.InvalidFeatureDependency" xml:space="preserve">
+    <value>特征依赖无效。</value>
+  </data>
+  <data name="Db.InvalidFeatureOwnership" xml:space="preserve">
+    <value>特征归属无效。</value>
+  </data>
+  <data name="Db.InvalidFeatureTopologyBinding" xml:space="preserve">
+    <value>特征拓扑绑定无效。</value>
+  </data>
+  <data name="Db.InvalidFiniteEllipseInterval" xml:space="preserve">
+    <value>有限椭圆区间无效。</value>
+  </data>
+  <data name="Db.InvalidFreeformKnotTables" xml:space="preserve">
+    <value>自由曲线结点表无效。</value>
+  </data>
+  <data name="Db.InvalidGeometryMetadata" xml:space="preserve">
+    <value>几何元数据无效。</value>
+  </data>
+  <data name="Db.InvalidGuidedModelingReportGenerated" xml:space="preserve">
+    <value>引导建模报告或生成结果的上下文无效。</value>
+  </data>
+  <data name="Db.InvalidGuidedModelingStageIdentity" xml:space="preserve">
+    <value>引导建模阶段的标识、哈希或复制的消息无效。</value>
+  </data>
+  <data name="Db.InvalidHistoryArgumentIndex" xml:space="preserve">
+    <value>历史参数索引无效。</value>
+  </data>
+  <data name="Db.InvalidHistoryQueryContract" xml:space="preserve">
+    <value>历史查询约定无效。</value>
+  </data>
+  <data name="Db.InvalidHistorySource" xml:space="preserve">
+    <value>历史来源无效。</value>
+  </data>
+  <data name="Db.InvalidHoleCoordinateDatumIdentities" xml:space="preserve">
+    <value>孔坐标基准标识无效。</value>
+  </data>
+  <data name="Db.InvalidHoleCoordinateRevisionCache" xml:space="preserve">
+    <value>孔坐标版本缓存无效。</value>
+  </data>
+  <data name="Db.InvalidHoleDimensionsLocationIdentity" xml:space="preserve">
+    <value>孔的尺寸、位置或标识无效。</value>
+  </data>
+  <data name="Db.InvalidInstancePath" xml:space="preserve">
+    <value>实例路径无效。</value>
+  </data>
+  <data name="Db.InvalidLocalEdgeOperation" xml:space="preserve">
+    <value>局部边操作无效。</value>
+  </data>
+  <data name="Db.InvalidLoftOptions" xml:space="preserve">
+    <value>放样选项无效。</value>
+  </data>
+  <data name="Db.InvalidMachiningData" xml:space="preserve">
+    <value>加工数据无效。</value>
+  </data>
+  <data name="Db.InvalidMachiningHeight" xml:space="preserve">
+    <value>加工高度无效。</value>
+  </data>
+  <data name="Db.InvalidMachiningOperation" xml:space="preserve">
+    <value>加工操作无效。</value>
+  </data>
+  <data name="Db.InvalidMachiningOperations" xml:space="preserve">
+    <value>加工操作无效。</value>
+  </data>
+  <data name="Db.InvalidMachiningSketchChain" xml:space="preserve">
+    <value>加工草图链无效。</value>
+  </data>
+  <data name="Db.InvalidManufacturingAnnotationArrays" xml:space="preserve">
+    <value>制造标注数组无效。</value>
+  </data>
+  <data name="Db.InvalidManufacturingAnnotationIdentityPlacement" xml:space="preserve">
+    <value>制造标注的标识或位置无效。</value>
+  </data>
+  <data name="Db.InvalidManufacturingAnnotationOwnerDuplicate" xml:space="preserve">
+    <value>制造标注的所属对象无效或 ID 重复。</value>
+  </data>
+  <data name="Db.InvalidManufacturingAttachmentHistoryOrigin" xml:space="preserve">
+    <value>制造附着的历史来源无效。</value>
+  </data>
+  <data name="Db.InvalidManufacturingDrawingTemplate" xml:space="preserve">
+    <value>制造工程图模板无效。</value>
+  </data>
+  <data name="Db.InvalidManufacturingHoleRow" xml:space="preserve">
+    <value>制造孔表行无效。</value>
+  </data>
+  <data name="Db.InvalidManufacturingHoleTable" xml:space="preserve">
+    <value>制造孔表无效。</value>
+  </data>
+  <data name="Db.InvalidMaterialAppearance" xml:space="preserve">
+    <value>材料外观无效。</value>
+  </data>
+  <data name="Db.InvalidMaterialProperty" xml:space="preserve">
+    <value>材料属性 {0} 无效。</value>
+  </data>
+  <data name="Db.InvalidMaterialRefractionEmission" xml:space="preserve">
+    <value>材料折射或自发光无效。</value>
+  </data>
+  <data name="Db.InvalidMechanismCollections" xml:space="preserve">
+    <value>机构集合无效。</value>
+  </data>
+  <data name="Db.InvalidMechanismLoops" xml:space="preserve">
+    <value>机构闭环无效。</value>
+  </data>
+  <data name="Db.InvalidMirrorDefinitionIdentityMap" xml:space="preserve">
+    <value>镜像定义标识映射无效。</value>
+  </data>
+  <data name="Db.InvalidMultiplyOwnedOutputCorrespondence" xml:space="preserve">
+    <value>输出对应关系无效或被多处拥有。</value>
+  </data>
+  <data name="Db.InvalidNativeContourMembershipEvidence" xml:space="preserve">
+    <value>内核轮廓成员依据无效。</value>
+  </data>
+  <data name="Db.InvalidNativeContourParameterInterval" xml:space="preserve">
+    <value>内核轮廓参数区间无效。</value>
+  </data>
+  <data name="Db.InvalidNormalizedRadiusSample" xml:space="preserve">
+    <value>归一化半径采样点无效。</value>
+  </data>
+  <data name="Db.InvalidOrderedLoftSections" xml:space="preserve">
+    <value>有序放样截面无效。</value>
+  </data>
+  <data name="Db.InvalidOriginalCylindricalSizeFeature" xml:space="preserve">
+    <value>原始圆柱尺寸要素的依据无效。</value>
+  </data>
+  <data name="Db.InvalidOversizedDatumBook" xml:space="preserve">
+    <value>基准表无效或过大。</value>
+  </data>
+  <data name="Db.InvalidOwnedExpressionBoundary" xml:space="preserve">
+    <value>自有的表达式边界无效。</value>
+  </data>
+  <data name="Db.InvalidParameterTargetIdentity" xml:space="preserve">
+    <value>参数目标标识无效。</value>
+  </data>
+  <data name="Db.InvalidProjectionAnchors" xml:space="preserve">
+    <value>投影锚点无效。</value>
+  </data>
+  <data name="Db.InvalidProjectionSourceRevision" xml:space="preserve">
+    <value>投影来源或版本无效。</value>
+  </data>
+  <data name="Db.InvalidRecordGeneratedToolPath" xml:space="preserve">
+    <value>已生成刀具路径的记录无效。</value>
+  </data>
+  <data name="Db.InvalidRecordedNativeApproximationControls" xml:space="preserve">
+    <value>记录的内核近似控制参数无效。</value>
+  </data>
+  <data name="Db.InvalidRepetitionKindCountIdentity" xml:space="preserve">
+    <value>重复的类型、数量或标识无效。</value>
+  </data>
+  <data name="Db.InvalidRetainedOutputMetadata" xml:space="preserve">
+    <value>保留的输出元数据无效。</value>
+  </data>
+  <data name="Db.InvalidReviewBookmark" xml:space="preserve">
+    <value>审阅书签无效。</value>
+  </data>
+  <data name="Db.InvalidReviewVisibilityPath" xml:space="preserve">
+    <value>审阅可见性路径无效。</value>
+  </data>
+  <data name="Db.InvalidRevisionTable" xml:space="preserve">
+    <value>版本表无效。</value>
+  </data>
+  <data name="Db.InvalidRevolutionAxisDirectionDatum" xml:space="preserve">
+    <value>旋转轴方向或基准标识无效。</value>
+  </data>
+  <data name="Db.InvalidSavedCamera" xml:space="preserve">
+    <value>保存的相机无效。</value>
+  </data>
+  <data name="Db.InvalidSectionHatchSettings" xml:space="preserve">
+    <value>剖切剖面线设置无效。</value>
+  </data>
+  <data name="Db.InvalidSectionSourceIdentity" xml:space="preserve">
+    <value>剖切来源标识无效。</value>
+  </data>
+  <data name="Db.InvalidSemanticBoxBoundary" xml:space="preserve">
+    <value>语义 Box 边界无效。</value>
+  </data>
+  <data name="Db.InvalidSemanticFeatureBinding" xml:space="preserve">
+    <value>特征语义绑定无效。</value>
+  </data>
+  <data name="Db.InvalidShellWallThickness" xml:space="preserve">
+    <value>抽壳壁厚无效。</value>
+  </data>
+  <data name="Db.InvalidSketchOwnership" xml:space="preserve">
+    <value>草图归属无效。</value>
+  </data>
+  <data name="Db.InvalidSketchProfileReference" xml:space="preserve">
+    <value>草图轮廓引用无效。</value>
+  </data>
+  <data name="Db.InvalidSketchProjections" xml:space="preserve">
+    <value>草图投影无效。</value>
+  </data>
+  <data name="Db.InvalidSplineControlCount" xml:space="preserve">
+    <value>样条控制点数无效。</value>
+  </data>
+  <data name="Db.InvalidStaleRepetitionPresentationEvidence" xml:space="preserve">
+    <value>重复显示依据无效或已过期。</value>
+  </data>
+  <data name="Db.InvalidStaticStudy" xml:space="preserve">
+    <value>静态分析无效。</value>
+  </data>
+  <data name="Db.InvalidStudyFace" xml:space="preserve">
+    <value>分析面无效。</value>
+  </data>
+  <data name="Db.InvalidStudyFixture" xml:space="preserve">
+    <value>分析约束无效。</value>
+  </data>
+  <data name="Db.InvalidStudyLoad" xml:space="preserve">
+    <value>分析载荷无效。</value>
+  </data>
+  <data name="Db.InvalidSupportSurfaceKnots" xml:space="preserve">
+    <value>支撑曲面结点无效。</value>
+  </data>
+  <data name="Db.InvalidSurfaceFinishSymbolArray" xml:space="preserve">
+    <value>表面粗糙度符号数组无效。</value>
+  </data>
+  <data name="Db.InvalidSweepOptions" xml:space="preserve">
+    <value>扫掠选项无效。</value>
+  </data>
+  <data name="Db.InvalidSweepPayload" xml:space="preserve">
+    <value>扫掠数据无效。</value>
+  </data>
+  <data name="Db.InvalidSweepSupportSurface" xml:space="preserve">
+    <value>扫掠支撑曲面无效。</value>
+  </data>
+  <data name="Db.InvalidTemplateLibraryIdentity" xml:space="preserve">
+    <value>模板库标识无效。</value>
+  </data>
+  <data name="Db.InvalidTextureMapping" xml:space="preserve">
+    <value>纹理映射无效。</value>
+  </data>
+  <data name="Db.InvalidThreePointArcRadius" xml:space="preserve">
+    <value>三点圆弧半径无效。</value>
+  </data>
+  <data name="Db.InvalidThreePointArcSweep" xml:space="preserve">
+    <value>三点圆弧的扫掠角无效。</value>
+  </data>
+  <data name="Db.InvalidTopologyHistoryContract" xml:space="preserve">
+    <value>拓扑历史约定无效。</value>
+  </data>
+  <data name="Db.InvalidTopologyHistoryEntry" xml:space="preserve">
+    <value>拓扑历史条目无效。</value>
+  </data>
+  <data name="Db.InvalidTopologyReferenceOwnership" xml:space="preserve">
+    <value>拓扑引用的归属无效。</value>
+  </data>
+  <data name="Db.InvalidWeldSymbolArray" xml:space="preserve">
+    <value>焊缝符号数组无效。</value>
+  </data>
+  <data name="Db.InvalidWeldSymbolFields" xml:space="preserve">
+    <value>焊缝符号字段无效。</value>
+  </data>
+  <data name="Db.InvalidWeldSymbolLeg" xml:space="preserve">
+    <value>焊缝符号的焊脚无效。</value>
+  </data>
+  <data name="Db.InvalidWorkPlane" xml:space="preserve">
+    <value>工作平面无效。</value>
+  </data>
+  <data name="Db.InvalidXDESourceEntry" xml:space="preserve">
+    <value>XDE 来源条目无效。</value>
+  </data>
+  <data name="Db.InvertedBounds" xml:space="preserve">
+    <value>边界范围颠倒。</value>
+  </data>
+  <data name="Db.IslandStrictlyInsideHole" xml:space="preserve">
+    <value>岛必须严格位于某一个孔内部。</value>
+  </data>
+  <data name="Db.IslandsTouchOverlapNest" xml:space="preserve">
+    <value>岛之间相接、重叠或嵌套。</value>
+  </data>
+  <data name="Db.IssueDateUseYyyyMM" xml:space="preserve">
+    <value>发布日期必须使用 yyyy-MM-dd 格式。</value>
+  </data>
+  <data name="Db.JointInvalidCarrier" xml:space="preserve">
+    <value>运动副“{0}”的承载件无效。</value>
+  </data>
+  <data name="Db.JointLeavesLimitsOutside" xml:space="preserve">
+    <value>运动副“{0}”超出其限位（{1:0.###} 不在 [{2:0.###}, {3:0.###}] 内）。</value>
+  </data>
+  <data name="Db.JointMovesSharedSubAssembly" xml:space="preserve">
+    <value>运动副“{0}”会移动共享的子装配实例；请先将其设为唯一。</value>
+  </data>
+  <data name="Db.JointRefersMissingInstance" xml:space="preserve">
+    <value>运动副“{0}”引用了不存在的实例。</value>
+  </data>
+  <data name="Db.JointWouldCarryItself" xml:space="preserve">
+    <value>运动副“{0}”将承载其自身。</value>
+  </data>
+  <data name="Db.KnotMultiplicitiesNotMatchCubic" xml:space="preserve">
+    <value>结点重数与三次控制点数量不匹配。</value>
+  </data>
+  <data name="Db.KnotsIncreaseContinuousCubicMultiplicities" xml:space="preserve">
+    <value>结点必须递增，且重数须满足三次连续性。</value>
+  </data>
+  <data name="Db.LayerKeyMismatch" xml:space="preserve">
+    <value>图层键不匹配。</value>
+  </data>
+  <data name="Db.LegacyRegionSemanticsCannotCarry" xml:space="preserve">
+    <value>旧版区域语义不能包含臆造的创建操作连接。</value>
+  </data>
+  <data name="Db.LibraryEntryRequiresManufacturingFrame" xml:space="preserve">
+    <value>库条目需要一个制造图框。</value>
+  </data>
+  <data name="Db.LinearSpacingNonzeroWithinMillion" xml:space="preserve">
+    <value>线性间距必须非零，且不超过一百万 mm。</value>
+  </data>
+  <data name="Db.LinkedBoundariesLoftStationDifferent" xml:space="preserve">
+    <value>同一放样站点上的关联边界位于不同的草图平面。</value>
+  </data>
+  <data name="Db.LinkedExpressionBasisDiffersCurrent" xml:space="preserve">
+    <value>链接的表达式基底与其当前设计不一致；发布前请刷新整个候选。</value>
+  </data>
+  <data name="Db.LinkedExpressionSourceWasRemoved" xml:space="preserve">
+    <value>链接的表达式来源已被删除；请先显式冻结或解除关联。</value>
+  </data>
+  <data name="Db.LocalFeatureReferenceCurrentUpstream" xml:space="preserve">
+    <value>局部特征必须引用其当前的上游 Box。</value>
+  </data>
+  <data name="Db.LoftChannelParentMissingCyclic" xml:space="preserve">
+    <value>放样通道的父级缺失、存在循环或层级过深。</value>
+  </data>
+  <data name="Db.LoftCorrespondenceChannelContainsBoundary" xml:space="preserve">
+    <value>每个放样对应通道只包含一个边界；请将孔定义为明确的子通道。</value>
+  </data>
+  <data name="Db.LoftCorrespondenceIdentityStationCount" xml:space="preserve">
+    <value>放样对应关系的标识或站点数不一致。</value>
+  </data>
+  <data name="Db.LoftEndsPointBoundary" xml:space="preserve">
+    <value>终止于一点的放样只能有一个边界。</value>
+  </data>
+  <data name="Db.LoftGuideLineArcEllipse" xml:space="preserve">
+    <value>放样引导线必须是一条直线、圆弧、椭圆、Bézier 曲线或样条。</value>
+  </data>
+  <data name="Db.LoftGuidesRunThroughSections" xml:space="preserve">
+    <value>放样引导线须穿过同一边界的各个截面，并使用标准连续性。</value>
+  </data>
+  <data name="Db.LoftNeedsRootBoundarySheet" xml:space="preserve">
+    <value>放样需要一个根边界；片体输出需要单一通道。</value>
+  </data>
+  <data name="Db.LoftSectionOrderNormalReverses" xml:space="preserve">
+    <value>放样截面的顺序或法向与设计的推进方向相反。</value>
+  </data>
+  <data name="Db.LoopNeedsPassiveCoordinatesSolve" xml:space="preserve">
+    <value>闭环需要从动坐标才能求解。</value>
+  </data>
+  <data name="Db.MachiningFaceReferenceNeedsPicked" xml:space="preserve">
+    <value>加工面参考需要其拾取的面。</value>
+  </data>
+  <data name="Db.MachiningOperationNeedsIdentity" xml:space="preserve">
+    <value>加工操作需要标识。</value>
+  </data>
+  <data name="Db.MachiningReferenceFaceDocument" xml:space="preserve">
+    <value>加工参考必须是本文档中的面。</value>
+  </data>
+  <data name="Db.MachiningSetupNeedsIdentity" xml:space="preserve">
+    <value>加工装夹需要标识。</value>
+  </data>
+  <data name="Db.MajorAxisStayLongerMinor" xml:space="preserve">
+    <value>长轴必须始终长于短轴。</value>
+  </data>
+  <data name="Db.MalformedTextureEnvelope" xml:space="preserve">
+    <value>纹理封装格式错误。</value>
+  </data>
+  <data name="Db.ManufacturingNotesRequireUp20" xml:space="preserve">
+    <value>制造注释最多 20 行文本。</value>
+  </data>
+  <data name="Db.ManufacturingTitleLimited96Printable" xml:space="preserve">
+    <value>制造标题最多 96 个可打印字符，作者最多 28 个。</value>
+  </data>
+  <data name="Db.MaterialBoundaryModifiersRequireComplete" xml:space="preserve">
+    <value>实体边界修饰符需要完整的尺寸基准轴线或中心平面。</value>
+  </data>
+  <data name="Db.MaterialColorUsesOpaqueRGB" xml:space="preserve">
+    <value>材料颜色使用不透明 RGB；透明度请用 Alpha 设置。</value>
+  </data>
+  <data name="Db.MaterialConditionsRequireSupportedComplete" xml:space="preserve">
+    <value>实体条件需要受支持的完整尺寸轴线或中心平面，以及相应的公差带。</value>
+  </data>
+  <data name="Db.MaterialEngineeringPropertiesNeedLeast" xml:space="preserve">
+    <value>材料工程属性至少需要一个值。</value>
+  </data>
+  <data name="Db.MaterialKeyMismatch" xml:space="preserve">
+    <value>材料键不匹配。</value>
+  </data>
+  <data name="Db.MechanismAxisUnitDirection" xml:space="preserve">
+    <value>机构轴必须是单位方向。</value>
+  </data>
+  <data name="Db.MechanismCoordinateNoLongerExists" xml:space="preserve">
+    <value>机构坐标已不存在。</value>
+  </data>
+  <data name="Db.MechanismJointCoordinatesNotFit" xml:space="preserve">
+    <value>机构运动副坐标与其类型不符。</value>
+  </data>
+  <data name="Db.MechanismJointLimitsInvalid" xml:space="preserve">
+    <value>机构运动副限位无效。</value>
+  </data>
+  <data name="Db.MechanismJointNeedsIdentityKind" xml:space="preserve">
+    <value>机构运动副需要标识、类型和具体的实例路径。</value>
+  </data>
+  <data name="Db.MechanismJointRefersMissingInstance" xml:space="preserve">
+    <value>机构运动副“{0}”引用了不存在的实例。</value>
+  </data>
+  <data name="Db.MechanismLoopJoinsTwoDifferent" xml:space="preserve">
+    <value>机构闭环需连接两个不同的实例，或一个实例与装配。</value>
+  </data>
+  <data name="Db.MechanismLoopRefersMissingInstance" xml:space="preserve">
+    <value>机构闭环“{0}”引用了不存在的实例。</value>
+  </data>
+  <data name="Db.MechanismLoopsDeadPoint" xml:space="preserve">
+    <value>机构闭环无法越过 {0} 继续跟随：已到死点或可达范围的终点。</value>
+  </data>
+  <data name="Db.MechanismLoopsNotClosedAtStart" xml:space="preserve">
+    <value>机构闭环在起始位置未闭合。</value>
+  </data>
+  <data name="Db.MechanismLoopsUndetermined" xml:space="preserve">
+    <value>闭环在此处无法确定从动坐标：从动坐标过多，或此处为死点。</value>
+  </data>
+  <data name="Db.MechanismNeedsTooManySteps" xml:space="preserve">
+    <value>机构跟随其闭环所需的步数过多。</value>
+  </data>
+  <data name="Db.MechanismRelationNeedsTwoExisting" xml:space="preserve">
+    <value>机构关系需要两个已存在且不同的运动副，且每个从动件只能被驱动一次。</value>
+  </data>
+  <data name="Db.MechanismRelationNotFitJoint" xml:space="preserve">
+    <value>机构关系“{0}”与其运动副类型或参数不符。</value>
+  </data>
+  <data name="Db.MechanismRelationsFormCycle" xml:space="preserve">
+    <value>机构关系形成了循环。</value>
+  </data>
+  <data name="Db.MedianPlaneProofDifferentFirst" xml:space="preserve">
+    <value>中心平面证明的第一个附着对象不同。</value>
+  </data>
+  <data name="Db.MedianPlaneTargetRequiresComplete" xml:space="preserve">
+    <value>中心平面目标需要完整的双面平面尺寸证明。</value>
+  </data>
+  <data name="Db.MidplaneSourcesParallelAntiparallel" xml:space="preserve">
+    <value>中间平面的来源必须同向或反向平行。</value>
+  </data>
+  <data name="Db.MidpointTargetDifferLineEndpoints" xml:space="preserve">
+    <value>中点目标必须不同于直线端点。</value>
+  </data>
+  <data name="Db.MirrorAssemblyHierarchyDiffersSource" xml:space="preserve">
+    <value>镜像装配层级与其来源槽位不一致。</value>
+  </data>
+  <data name="Db.MirrorAxisLine" xml:space="preserve">
+    <value>镜像轴必须是直线。</value>
+  </data>
+  <data name="Db.MirrorChildPlacementPropertiesDiffer" xml:space="preserve">
+    <value>镜像子项的放置或属性与其来源不同。</value>
+  </data>
+  <data name="Db.MirrorDefinitionNameDiffersSource" xml:space="preserve">
+    <value>镜像定义名称与其来源不同。</value>
+  </data>
+  <data name="Db.MirrorDefinitionsOverlapUninitializedMaps" xml:space="preserve">
+    <value>镜像定义存在重叠或映射未初始化。</value>
+  </data>
+  <data name="Db.MirrorDerivedDefinitionsOwnedMultiple" xml:space="preserve">
+    <value>镜像派生定义被多个布局拥有。</value>
+  </data>
+  <data name="Db.MirrorGeometryCacheSourceProperties" xml:space="preserve">
+    <value>镜像几何缓存或来源属性已过期。</value>
+  </data>
+  <data name="Db.MirrorHierarchyExceedsDefinitionDepth" xml:space="preserve">
+    <value>镜像层级超出其定义数量或深度限制。</value>
+  </data>
+  <data name="Db.MirrorHierarchyExceedsDepthLimit" xml:space="preserve">
+    <value>镜像层级超出深度限制。</value>
+  </data>
+  <data name="Db.MirrorHierarchyUnmappedSourceDefinition" xml:space="preserve">
+    <value>镜像层级中有未映射的来源定义。</value>
+  </data>
+  <data name="Db.MirrorIdentityMapContainsUnrelated" xml:space="preserve">
+    <value>镜像标识映射包含无关的定义。</value>
+  </data>
+  <data name="Db.MirrorLayoutDependenciesContainCycle" xml:space="preserve">
+    <value>镜像布局依赖存在循环或超出深度限制。</value>
+  </data>
+  <data name="Db.MirrorPartOutputMapDiffers" xml:space="preserve">
+    <value>镜像零件输出映射与其有效来源实体不一致。</value>
+  </data>
+  <data name="Db.MirrorProducesReflectedCopyOptionally" xml:space="preserve">
+    <value>镜像生成一个反射副本，并可选择保留来源。</value>
+  </data>
+  <data name="Db.MirrorRootSourceNoDerived" xml:space="preserve">
+    <value>镜像根来源没有派生定义。</value>
+  </data>
+  <data name="Db.MirrorSourceDefinitionMissing" xml:space="preserve">
+    <value>镜像来源定义不存在。</value>
+  </data>
+  <data name="Db.MirrorSourceDefinitionNoExact" xml:space="preserve">
+    <value>镜像来源定义没有精确的派生定义。</value>
+  </data>
+  <data name="Db.MissingBalloon" xml:space="preserve">
+    <value>缺少序号。</value>
+  </data>
+  <data name="Db.MissingCentreLine" xml:space="preserve">
+    <value>缺少中心线。</value>
+  </data>
+  <data name="Db.MissingConfigurationTable" xml:space="preserve">
+    <value>缺少配置表。</value>
+  </data>
+  <data name="Db.MissingConstructionBezierBoundary" xml:space="preserve">
+    <value>Bézier 边界不存在或为构造几何。</value>
+  </data>
+  <data name="Db.MissingConstructionBoundaryArc" xml:space="preserve">
+    <value>边界圆弧不存在或为构造几何。</value>
+  </data>
+  <data name="Db.MissingConstructionBoundaryCircle" xml:space="preserve">
+    <value>边界圆不存在或为构造几何。</value>
+  </data>
+  <data name="Db.MissingConstructionBoundaryLine" xml:space="preserve">
+    <value>边界直线不存在或为构造几何。</value>
+  </data>
+  <data name="Db.MissingConstructionSplineBoundary" xml:space="preserve">
+    <value>样条边界不存在或为构造几何。</value>
+  </data>
+  <data name="Db.MissingControlFrame" xml:space="preserve">
+    <value>缺少公差框格。</value>
+  </data>
+  <data name="Db.MissingDatum" xml:space="preserve">
+    <value>基准不存在。</value>
+  </data>
+  <data name="Db.MissingDatumSymbol" xml:space="preserve">
+    <value>缺少基准符号。</value>
+  </data>
+  <data name="Db.MissingDocumentGridSettings" xml:space="preserve">
+    <value>缺少文档栅格设置。</value>
+  </data>
+  <data name="Db.MissingDocumentOriginSettings" xml:space="preserve">
+    <value>缺少文档原点设置。</value>
+  </data>
+  <data name="Db.MissingDocumentWorkPlane" xml:space="preserve">
+    <value>缺少文档工作平面。</value>
+  </data>
+  <data name="Db.MissingExpressionDistanceOperation" xml:space="preserve">
+    <value>表达式距离操作不存在。</value>
+  </data>
+  <data name="Db.MissingHoleRow" xml:space="preserve">
+    <value>缺少孔表行。</value>
+  </data>
+  <data name="Db.MissingHoleTable" xml:space="preserve">
+    <value>缺少孔表。</value>
+  </data>
+  <data name="Db.MissingMachiningData" xml:space="preserve">
+    <value>缺少加工数据。</value>
+  </data>
+  <data name="Db.MissingMachiningHeight" xml:space="preserve">
+    <value>缺少加工高度。</value>
+  </data>
+  <data name="Db.MissingMechanismBook" xml:space="preserve">
+    <value>缺少机构表。</value>
+  </data>
+  <data name="Db.MissingObservedGuidedModelingRuntime" xml:space="preserve">
+    <value>缺少观测到的引导建模运行时版本。</value>
+  </data>
+  <data name="Db.MissingOwnedRegionAuthor" xml:space="preserve">
+    <value>缺少所属的区域定义。</value>
+  </data>
+  <data name="Db.MissingOwnedRegionOutput" xml:space="preserve">
+    <value>缺少所属的区域输出。</value>
+  </data>
+  <data name="Db.MissingOwnedRegionSource" xml:space="preserve">
+    <value>缺少所属的区域来源。</value>
+  </data>
+  <data name="Db.MissingProjectionSource" xml:space="preserve">
+    <value>缺少投影来源。</value>
+  </data>
+  <data name="Db.MissingRegionConnectionAuthor" xml:space="preserve">
+    <value>缺少区域连接定义。</value>
+  </data>
+  <data name="Db.MissingRevision" xml:space="preserve">
+    <value>缺少版本。</value>
+  </data>
+  <data name="Db.MissingRootAssembly" xml:space="preserve">
+    <value>缺少根装配。</value>
+  </data>
+  <data name="Db.MissingSketchPoint" xml:space="preserve">
+    <value>草图点不存在。</value>
+  </data>
+  <data name="Db.MissingSketchRevision" xml:space="preserve">
+    <value>草图版本缺失。</value>
+  </data>
+  <data name="Db.MissingStock" xml:space="preserve">
+    <value>缺少毛坯。</value>
+  </data>
+  <data name="Db.MissingSurfaceFinishSymbol" xml:space="preserve">
+    <value>缺少表面粗糙度符号。</value>
+  </data>
+  <data name="Db.MissingSweepCurve" xml:space="preserve">
+    <value>缺少扫掠曲线。</value>
+  </data>
+  <data name="Db.MissingWeldSymbol" xml:space="preserve">
+    <value>缺少焊缝符号。</value>
+  </data>
+  <data name="Db.MixedBoundaryCurvesNotForm" xml:space="preserve">
+    <value>混合边界曲线未构成封闭链。</value>
+  </data>
+  <data name="Db.MixedCurvesNotFormOrdered" xml:space="preserve">
+    <value>混合曲线未形成有序的闭合环。</value>
+  </data>
+  <data name="Db.MixedEdgeExactlyCurveRepresentation" xml:space="preserve">
+    <value>混合边必须恰好有一种曲线表示。</value>
+  </data>
+  <data name="Db.MixedProfileCannotAlsoContain" xml:space="preserve">
+    <value>混合轮廓不能再包含另一个外边界。</value>
+  </data>
+  <data name="Db.MixedProfileContainsZeroLength" xml:space="preserve">
+    <value>混合轮廓包含长度为零的直线。</value>
+  </data>
+  <data name="Db.MixedProfileIntersectsTouchesItself" xml:space="preserve">
+    <value>混合轮廓自相交或自接触。</value>
+  </data>
+  <data name="Db.MixedProfileNoEnclosedArea" xml:space="preserve">
+    <value>混合轮廓没有封闭面积。</value>
+  </data>
+  <data name="Db.MixedProfileReferencesMissingConstruction" xml:space="preserve">
+    <value>混合轮廓引用了不存在的几何或构造几何。</value>
+  </data>
+  <data name="Db.MixedProfileRequiresCurvedEdge" xml:space="preserve">
+    <value>混合轮廓需要一条曲线边和三条边界曲线。</value>
+  </data>
+  <data name="Db.MixedProfileRequiresDistinctOrdered" xml:space="preserve">
+    <value>混合轮廓需要互不相同且有序的曲线。</value>
+  </data>
+  <data name="Db.MixedProfileRequiresNonConstruction" xml:space="preserve">
+    <value>混合轮廓需要一条非构造几何的曲线边。</value>
+  </data>
+  <data name="Db.MixedSurfaceSizeAxisCommon" xml:space="preserve">
+    <value>不支持表面与尺寸轴线混合的公共基准。</value>
+  </data>
+  <data name="Db.ModelDependencyCycle" xml:space="preserve">
+    <value>模型依赖循环：{0}</value>
+  </data>
+  <data name="Db.ModelDependencyDepthExceeds128" xml:space="preserve">
+    <value>模型依赖层级超过 128。</value>
+  </data>
+  <data name="Db.ModelDependencySourceMissing" xml:space="preserve">
+    <value>模型依赖的来源不存在。</value>
+  </data>
+  <data name="Db.Module0150Mm" xml:space="preserve">
+    <value>模数必须为 0.1 mm 到 50 mm，且齿宽必须为正值。</value>
+  </data>
+  <data name="Db.MostThreeDatumPrecedenceGroups" xml:space="preserve">
+    <value>最多支持三个基准优先级组。</value>
+  </data>
+  <data name="Db.NameContain1512Characters" xml:space="preserve">
+    <value>名称必须为 1–512 个字符。</value>
+  </data>
+  <data name="Db.NamedAxisMissingForeign" xml:space="preserve">
+    <value>指定的轴不存在或不属于本文档。</value>
+  </data>
+  <data name="Db.NamedPlaneMissingForeign" xml:space="preserve">
+    <value>指定的平面不存在或不属于本文档。</value>
+  </data>
+  <data name="Db.NamedPointMissingForeign" xml:space="preserve">
+    <value>指定的点不存在或不属于本文档。</value>
+  </data>
+  <data name="Db.NativeApproximationErrorEstimateCannot" xml:space="preserve">
+    <value>内核近似误差估计值不能为负。</value>
+  </data>
+  <data name="Db.NativeProjectionAnchorsCannotEdited" xml:space="preserve">
+    <value>内核投影的锚点不能编辑或禁用。</value>
+  </data>
+  <data name="Db.NativeProjectionCoordinatesSourceDriven" xml:space="preserve">
+    <value>内核投影的坐标由来源驱动。</value>
+  </data>
+  <data name="Db.NativeProjectionRetainExactDefinition" xml:space="preserve">
+    <value>内核投影必须保留其精确定义和坐标锚点。</value>
+  </data>
+  <data name="Db.NativeSketchProjectionBelongsDifferent" xml:space="preserve">
+    <value>内核草图投影属于其他文档或零件。</value>
+  </data>
+  <data name="Db.NaturalBridgedRegionConnectionRetain" xml:space="preserve">
+    <value>自然或桥接的区域连接必须保留其有向的完整来源端点。</value>
+  </data>
+  <data name="Db.NestedRegionNeedsExactlyClosed" xml:space="preserve">
+    <value>嵌套区域必须恰好有一条封闭边界。</value>
+  </data>
+  <data name="Db.NestedRegionsCannotCombinedLegacy" xml:space="preserve">
+    <value>嵌套区域不能与旧版的扁平孔选择组合使用。</value>
+  </data>
+  <data name="Db.NestedRegionsReuseBoundaryEntity" xml:space="preserve">
+    <value>嵌套区域重复使用了同一边界图元。</value>
+  </data>
+  <data name="Db.NestedSketchRegionLimitExceeded" xml:space="preserve">
+    <value>超出嵌套草图区域的数量上限。</value>
+  </data>
+  <data name="Db.NestedSketchRegionLimitMissing" xml:space="preserve">
+    <value>嵌套草图区域超出上限或缺少字段。</value>
+  </data>
+  <data name="Db.NoStepDraftAngle" xml:space="preserve">
+    <value>没有任何阶梯设置了拔模角度。</value>
+  </data>
+  <data name="Db.NonConstructionExpressionNeedsExplicit" xml:space="preserve">
+    <value>非构造几何的表达式需要显式的关联端点。</value>
+  </data>
+  <data name="Db.NotContinueExactlyEarlierFeature" xml:space="preserve">
+    <value>“{0}”并非恰好接续一个较早的特征，因此无法从此处开始分支。</value>
+  </data>
+  <data name="Db.NotFaceFeature" xml:space="preserve">
+    <value>不是面特征。</value>
+  </data>
+  <data name="Db.NotTabulatedSize" xml:space="preserve">
+    <value>{0} 在此尺寸下没有表列数据。</value>
+  </data>
+  <data name="Db.NotesSupport20Lines96" xml:space="preserve">
+    <value>注释最多支持 20 行、每行 96 个可打印字符。请使用换行排列文本。</value>
+  </data>
+  <data name="Db.NullDrawingSource" xml:space="preserve">
+    <value>工程图来源为空。</value>
+  </data>
+  <data name="Db.NullHistorySource" xml:space="preserve">
+    <value>历史来源为空。</value>
+  </data>
+  <data name="Db.NullMechanismLoop" xml:space="preserve">
+    <value>机构闭环为空。</value>
+  </data>
+  <data name="Db.OffsetCannotEvaluateOutsideFinite" xml:space="preserve">
+    <value>偏移不能在其有限基底之外求值；请先显式延续。</value>
+  </data>
+  <data name="Db.OperationNoNativeGuidedApproximation" xml:space="preserve">
+    <value>此操作没有内核引导近似报告。</value>
+  </data>
+  <data name="Db.OriginAxesStyleSizeInvalid" xml:space="preserve">
+    <value>原点坐标轴的样式或大小无效（1–1000 mm）。</value>
+  </data>
+  <data name="Db.OrphanBodyFeature" xml:space="preserve">
+    <value>存在孤立的实体或特征。</value>
+  </data>
+  <data name="Db.OutlineEdgeCarriesMostFlange" xml:space="preserve">
+    <value>每条轮廓边最多只能有一个法兰。</value>
+  </data>
+  <data name="Db.PairConstraintRequiresTwoDistinct" xml:space="preserve">
+    <value>成对约束需要两个不同的实例路径。</value>
+  </data>
+  <data name="Db.ParallelOutputNeedsExplicitComplete" xml:space="preserve">
+    <value>平行输出需要一个显式的完整来源前缀。</value>
+  </data>
+  <data name="Db.ParallelRegionOutputDifferentDistance" xml:space="preserve">
+    <value>平行区域输出的距离或方向与其声明的操作不同。</value>
+  </data>
+  <data name="Db.ParameterConstraintMissingDisabled" xml:space="preserve">
+    <value>参数约束不存在或已禁用。</value>
+  </data>
+  <data name="Db.ParameterCycle" xml:space="preserve">
+    <value>参数循环：{0}</value>
+  </data>
+  <data name="Db.ParameterDatumHiddenConstraint" xml:space="preserve">
+    <value>参数基准带有隐藏约束。</value>
+  </data>
+  <data name="Db.ParameterDatumIdentityNumericField" xml:space="preserve">
+    <value>参数基准的标识或数值字段无效。</value>
+  </data>
+  <data name="Db.ParameterDependencyDepthExceeds64" xml:space="preserve">
+    <value>参数依赖层级超过 64。</value>
+  </data>
+  <data name="Db.ParameterDimensionValueMismatch" xml:space="preserve">
+    <value>参数量纲或数值不匹配：{0}。</value>
+  </data>
+  <data name="Db.ParameterFeatureIdentityMissing" xml:space="preserve">
+    <value>参数特征标识不存在。</value>
+  </data>
+  <data name="Db.ParameterSketchIdentityMissing" xml:space="preserve">
+    <value>参数草图标识不存在。</value>
+  </data>
+  <data name="Db.ParameterUnknownDependency" xml:space="preserve">
+    <value>参数 {0}：未知的依赖项 {1}。</value>
+  </data>
+  <data name="Db.ParametricCurveTakesParameter" xml:space="preserve">
+    <value>只有参数曲线才能指定参数。</value>
+  </data>
+  <data name="Db.PartsTableFitPhysicalSheet" xml:space="preserve">
+    <value>明细表必须能放入实际图纸内。</value>
+  </data>
+  <data name="Db.PassiveCoordinatesNeedLoopDetermines" xml:space="preserve">
+    <value>从动坐标需要一个能确定它们的闭环。</value>
+  </data>
+  <data name="Db.PathBezierNeedsDistinctEndpoints" xml:space="preserve">
+    <value>路径 Bézier 需要互不相同的端点和非零的端点切线。</value>
+  </data>
+  <data name="Db.PathCrossesPartDefinition" xml:space="preserve">
+    <value>路径穿过了零件定义。</value>
+  </data>
+  <data name="Db.PathEdgeNeedsCurveDefinition" xml:space="preserve">
+    <value>路径边需要一个曲线定义。</value>
+  </data>
+  <data name="Db.PathOrderDirectionGapChoose" xml:space="preserve">
+    <value>路径顺序/方向存在间隙。请明确选择有向链。</value>
+  </data>
+  <data name="Db.PathSplineEndpointsDifferControls" xml:space="preserve">
+    <value>路径样条的端点与其控制点不一致。</value>
+  </data>
+  <data name="Db.PathSplineNeedsDistinctEndpoints" xml:space="preserve">
+    <value>路径样条需要互不相同的端点和非零的端点切线。</value>
+  </data>
+  <data name="Db.PickedFaceNoSinglePosition" xml:space="preserve">
+    <value>所选面在此方向上没有唯一位置：请选择与该方向垂直的平面、横跨该方向的圆柱面或圆。</value>
+  </data>
+  <data name="Db.PipeDiameterWallThicknessOut" xml:space="preserve">
+    <value>管道直径或壁厚超出范围。</value>
+  </data>
+  <data name="Db.PipeFollowsWireBodySuch" xml:space="preserve">
+    <value>管道需沿线体（如 3D 草图）创建。</value>
+  </data>
+  <data name="Db.PlanarBallJointNeedsReference" xml:space="preserve">
+    <value>平面副或球副需要一个垂直于其轴的参考方向。</value>
+  </data>
+  <data name="Db.PlanarFacePushPullRequires" xml:space="preserve">
+    <value>平面推拉需要大于 0.000001 mm 的有符号距离和内核给出的单位外法向。</value>
+  </data>
+  <data name="Db.PlanarSizeRequiresTwoDistinct" xml:space="preserve">
+    <value>平面尺寸需要同一当前实体上两个不同的精确面，以及有限的正宽度。</value>
+  </data>
+  <data name="Db.PlaneDatumRequired" xml:space="preserve">
+    <value>需要一个基准平面。</value>
+  </data>
+  <data name="Db.PlaneIntersectionParallelCoincidentThere" xml:space="preserve">
+    <value>平面相交为平行或重合，无法得到唯一的轴。</value>
+  </data>
+  <data name="Db.PointAlreadyDefinesCurve" xml:space="preserve">
+    <value>该点已用于定义此曲线。</value>
+  </data>
+  <data name="Db.PointArcCannotCentre" xml:space="preserve">
+    <value>圆弧上的点不能作为其圆心。</value>
+  </data>
+  <data name="Db.PointContactNeedsSphereCylinder" xml:space="preserve">
+    <value>点接触需要球面、圆柱面、圆锥面或圆环面。</value>
+  </data>
+  <data name="Db.PointCurveNeedsParameterStrictly" xml:space="preserve">
+    <value>曲线上的点需要一个严格位于曲线内部的参数；在端点处请使用重合。</value>
+  </data>
+  <data name="Db.PointEndLine" xml:space="preserve">
+    <value>该点是此直线的端点。</value>
+  </data>
+  <data name="Db.PointRelationsCannotContainAxis" xml:space="preserve">
+    <value>点关系不能包含轴方向。</value>
+  </data>
+  <data name="Db.PolygonCircularHolesTouchOverlap" xml:space="preserve">
+    <value>多边形孔与圆形孔相互接触或重叠。</value>
+  </data>
+  <data name="Db.PolygonHoleStrictlyInsideOuter" xml:space="preserve">
+    <value>多边形孔必须严格位于外圆内部。</value>
+  </data>
+  <data name="Db.PolygonHoleStrictlyInsideOuterPolygon" xml:space="preserve">
+    <value>多边形孔必须严格位于外多边形内部。</value>
+  </data>
+  <data name="Db.PolygonHoleTouchesOuterBoundary" xml:space="preserve">
+    <value>多边形孔与外边界接触。</value>
+  </data>
+  <data name="Db.PolygonHolesTouchOverlap" xml:space="preserve">
+    <value>多边形孔相互接触或重叠。</value>
+  </data>
+  <data name="Db.PolygonRequiresDistinctBoundaryLines" xml:space="preserve">
+    <value>多边形需要互不相同的边界直线。</value>
+  </data>
+  <data name="Db.Polyline3DTurnsBackOnItself" xml:space="preserve">
+    <value>3D 多段线发生回折。</value>
+  </data>
+  <data name="Db.PolynomialExtensionAmount04" xml:space="preserve">
+    <value>多项式延伸量必须在 (0,4] 内。</value>
+  </data>
+  <data name="Db.PrimaryEdgeDuplicated" xml:space="preserve">
+    <value>主边重复。</value>
+  </data>
+  <data name="Db.PrimitiveIntervalLiesOutsideCopied" xml:space="preserve">
+    <value>基元区间超出其复制的有限定义。</value>
+  </data>
+  <data name="Db.ProfileAreaZero" xml:space="preserve">
+    <value>轮廓面积为零。</value>
+  </data>
+  <data name="Db.ProfileContainsZeroLengthEdge" xml:space="preserve">
+    <value>轮廓包含长度为零的边。</value>
+  </data>
+  <data name="Db.ProfileRequiresLeastThreeVertices" xml:space="preserve">
+    <value>轮廓至少需要三个顶点。</value>
+  </data>
+  <data name="Db.ProfileSelfIntersectsTouchesItself" xml:space="preserve">
+    <value>轮廓自相交或与自身接触。</value>
+  </data>
+  <data name="Db.ProfileSketchMissingBelongsAnother" xml:space="preserve">
+    <value>轮廓草图不存在或属于其他零件。</value>
+  </data>
+  <data name="Db.ProfileSourceSketchMissing" xml:space="preserve">
+    <value>轮廓的来源草图不存在。</value>
+  </data>
+  <data name="Db.ProfileTooManyHoles" xml:space="preserve">
+    <value>轮廓的孔过多。</value>
+  </data>
+  <data name="Db.ProfileTooManyIslands" xml:space="preserve">
+    <value>轮廓的岛过多。</value>
+  </data>
+  <data name="Db.ProjectedConicCacheDiffersSource" xml:space="preserve">
+    <value>投影的圆锥曲线缓存与其来源不一致。</value>
+  </data>
+  <data name="Db.ProjectedCoordinatesDrivenTheirSource" xml:space="preserve">
+    <value>投影坐标由其来源驱动；编辑前请先解除关联。</value>
+  </data>
+  <data name="Db.ProjectedDimensionsCannotDrivenParameters" xml:space="preserve">
+    <value>投影尺寸不能由参数驱动；请先解除投影关联。</value>
+  </data>
+  <data name="Db.ProjectedEllipseFollowsSourceDetach" xml:space="preserve">
+    <value>投影椭圆跟随其来源；请先解除关联，再标注尺寸。</value>
+  </data>
+  <data name="Db.ProjectedFreeformCacheDiffersSource" xml:space="preserve">
+    <value>投影的自由曲线缓存与其来源不一致。</value>
+  </data>
+  <data name="Db.ProjectedFreeformCurveCannotCollapse" xml:space="preserve">
+    <value>投影的自由曲线不能退化为一个点。</value>
+  </data>
+  <data name="Db.ProjectedFreeformSourceChangedFamily" xml:space="preserve">
+    <value>投影的自由曲线来源已改变类型；请明确重新选择。</value>
+  </data>
+  <data name="Db.ProjectedFreeformSourceChangedFamily2" xml:space="preserve">
+    <value>投影的自由曲线来源已改变类型。</value>
+  </data>
+  <data name="Db.ProjectedRadiusDrivenSource" xml:space="preserve">
+    <value>投影半径由其来源驱动。</value>
+  </data>
+  <data name="Db.ProjectedSourceMissingForeignSelf" xml:space="preserve">
+    <value>投影来源不存在、来自外部或引用自身。</value>
+  </data>
+  <data name="Db.ProjectionAnchorsCannotEditedDisabled" xml:space="preserve">
+    <value>投影锚点不能编辑或禁用。</value>
+  </data>
+  <data name="Db.ProjectionCacheDiffersSource" xml:space="preserve">
+    <value>投影缓存与其来源不一致。</value>
+  </data>
+  <data name="Db.ProjectionDependenciesCyclicExceed64" xml:space="preserve">
+    <value>投影依赖存在循环或超过 64 层。</value>
+  </data>
+  <data name="Db.ProjectionDependenciesExceed64Levels" xml:space="preserve">
+    <value>投影依赖超过 64 层。</value>
+  </data>
+  <data name="Db.ProjectionRadiusCacheDiffersSource" xml:space="preserve">
+    <value>投影半径缓存与其来源不一致。</value>
+  </data>
+  <data name="Db.ProjectionRequiresExistingLineCircle" xml:space="preserve">
+    <value>投影需要一条现有的直线、圆、圆弧或精确椭圆。</value>
+  </data>
+  <data name="Db.ProjectionSourceRevisionStale" xml:space="preserve">
+    <value>投影来源的版本已过期。</value>
+  </data>
+  <data name="Db.ProjectionSourceTypeChangedReselect" xml:space="preserve">
+    <value>投影来源的类型已改变；请明确重新选择。</value>
+  </data>
+  <data name="Db.RackNeeds11000Teeth" xml:space="preserve">
+    <value>齿条需要 1 到 1000 个齿。</value>
+  </data>
+  <data name="Db.RadiusConicalBendMayChange" xml:space="preserve">
+    <value>锥形折弯的半径变化不能超过其边的长度。</value>
+  </data>
+  <data name="Db.RadiusConstraintRequiresCircleArc" xml:space="preserve">
+    <value>半径约束需要圆或圆弧。</value>
+  </data>
+  <data name="Db.RadiusSampleRequiresStableIdentity" xml:space="preserve">
+    <value>半径采样点需要稳定的标识。</value>
+  </data>
+  <data name="Db.RadiusSplinesClampedPositiveNormalized" xml:space="preserve">
+    <value>半径样条必须为夹持型、取值为正，并在 [0,1] 上归一化。</value>
+  </data>
+  <data name="Db.RecordedCurvePreparationLacksBounded" xml:space="preserve">
+    <value>记录的曲线预处理缺少有界的内核估计值。</value>
+  </data>
+  <data name="Db.RecordedGuidedNativeCallAccepted" xml:space="preserve">
+    <value>记录的引导内核调用必须已被接受并保留其控制参数。</value>
+  </data>
+  <data name="Db.RecordedSweepLacksAcceptedNative" xml:space="preserve">
+    <value>记录的扫掠缺少已接受的内核曲面估计值。</value>
+  </data>
+  <data name="Db.ReferenceParameterCannotExpression" xml:space="preserve">
+    <value>参考参数 {0} 不能带有表达式。</value>
+  </data>
+  <data name="Db.ReferencedDatumFeatureChangedExplicitly" xml:space="preserve">
+    <value>引用的基准要素已更改；请明确确认该公差框格。</value>
+  </data>
+  <data name="Db.RefreshCompleteGroupBeforePublishing" xml:space="preserve">
+    <value>发布已更改的来源之前，请先刷新整个组。</value>
+  </data>
+  <data name="Db.RegionAuthorExceedsExistingSource" xml:space="preserve">
+    <value>区域定义超出了现有来源环/曲线的数量上限。</value>
+  </data>
+  <data name="Db.RegionBridgeDiffersDeclaredConnection" xml:space="preserve">
+    <value>区域桥接与其声明的连接分支不一致。</value>
+  </data>
+  <data name="Db.RegionConnectionLostOriginalSource" xml:space="preserve">
+    <value>区域连接丢失了其原始来源标识、邻接关系或有向遍历。</value>
+  </data>
+  <data name="Db.RegionConnectionNotMatchComplete" xml:space="preserve">
+    <value>区域连接与其完整输出的邻接关系不匹配。</value>
+  </data>
+  <data name="Db.RegionConnectionParameterDiffersComplete" xml:space="preserve">
+    <value>区域连接参数与其完整平行输出的边界值不一致。</value>
+  </data>
+  <data name="Db.RegionConnectionRequiresCompleteParallel" xml:space="preserve">
+    <value>区域连接要求每个原始来源有一个完整的平行输出。</value>
+  </data>
+  <data name="Db.RegionConnectionsCoverExactlyDeclared" xml:space="preserve">
+    <value>区域连接必须恰好覆盖已声明的原始角集合。</value>
+  </data>
+  <data name="Db.RegionDistanceTargetContainmentOutput" xml:space="preserve">
+    <value>区域距离目标的包含关系或输出数量已更改。</value>
+  </data>
+  <data name="Db.RegionDistanceTargetOutputRole" xml:space="preserve">
+    <value>区域距离目标的输出角色或标识已更改。</value>
+  </data>
+  <data name="Db.RegionDistanceTargetSourceSlots" xml:space="preserve">
+    <value>区域距离目标的来源槽位已更改。</value>
+  </data>
+  <data name="Db.RegionExpressionSourceAuthorDepth" xml:space="preserve">
+    <value>区域/表达式来源的定义深度超出了未变更的定义上限。</value>
+  </data>
+  <data name="Db.RegionExpressionSourceDependenciesContain" xml:space="preserve">
+    <value>区域/表达式来源的依赖中存在自循环或跨组循环（包括结构点提供者）。</value>
+  </data>
+  <data name="Db.RegionNeighboursRequireExplicitlyShared" xml:space="preserve">
+    <value>相邻区域需要一个显式共享的生成端点标识。</value>
+  </data>
+  <data name="Db.RegionOutputAuthorMissing" xml:space="preserve">
+    <value>区域输出的定义不存在。</value>
+  </data>
+  <data name="Db.RegionOutputExceedsExistingTotal" xml:space="preserve">
+    <value>区域输出超出了现有曲线总数上限。</value>
+  </data>
+  <data name="Db.RegionOutputLostOriginalFull" xml:space="preserve">
+    <value>区域输出丢失了其原始的完整来源值。</value>
+  </data>
+  <data name="Db.RegionOutputsRequireExplicitlyGenerated" xml:space="preserve">
+    <value>区域输出需要显式生成的端点标识。</value>
+  </data>
+  <data name="Db.RegionOwnsCompleteOutputAuthor" xml:space="preserve">
+    <value>区域拥有完整的输出定义值和结构端点标识。</value>
+  </data>
+  <data name="Db.RelationRequiresLine" xml:space="preserve">
+    <value>该关系需要一条直线。</value>
+  </data>
+  <data name="Db.RepetitionCountExceedsBounds" xml:space="preserve">
+    <value>重复数量超出范围。</value>
+  </data>
+  <data name="Db.RepetitionDatumCacheStale" xml:space="preserve">
+    <value>重复的基准缓存已过期。</value>
+  </data>
+  <data name="Db.RepetitionHistoryAccountExactAuthored" xml:space="preserve">
+    <value>重复历史必须涵盖设计的精确副本标识和每个来源槽位。</value>
+  </data>
+  <data name="Db.RepetitionRequiresExactCurrentSource" xml:space="preserve">
+    <value>重复需要来源特征精确的当前结果。</value>
+  </data>
+  <data name="Db.ReviewTableExceedsLimit" xml:space="preserve">
+    <value>审阅表超出上限。</value>
+  </data>
+  <data name="Db.RevisionMarksUniqueSheet" xml:space="preserve">
+    <value>同一图纸上的版本标记必须唯一。</value>
+  </data>
+  <data name="Db.RevisionNeedsMarkUp8" xml:space="preserve">
+    <value>版本需要一个标记（最多 8 个字符），以及各一行的说明（80）、日期（16）和姓名（28）。</value>
+  </data>
+  <data name="Db.RevisionTableFitSheet" xml:space="preserve">
+    <value>版本表必须能放入图纸内。</value>
+  </data>
+  <data name="Db.RevolutionAxisCacheStale" xml:space="preserve">
+    <value>旋转轴缓存已过期。</value>
+  </data>
+  <data name="Db.RevolutionAxisLieProfileXZ" xml:space="preserve">
+    <value>旋转轴必须位于轮廓的 XZ 子午面内。</value>
+  </data>
+  <data name="Db.RevolutionExceedsFullTurn" xml:space="preserve">
+    <value>旋转角度超过一整圈。</value>
+  </data>
+  <data name="Db.RevolutionRegionsRemainRadialHalf" xml:space="preserve">
+    <value>旋转区域必须位于同一径向半平面内；孔和岛必须与轴线保持严格分离。</value>
+  </data>
+  <data name="Db.RevolvedCircleStayStrictlyAway" xml:space="preserve">
+    <value>旋转的圆必须与轴线保持严格分离。</value>
+  </data>
+  <data name="Db.RibDrawnStraightSketchLines" xml:space="preserve">
+    <value>筋应使用草图直线绘制。</value>
+  </data>
+  <data name="Db.RibLinesJoinEndEnd" xml:space="preserve">
+    <value>筋的直线必须首尾相连。</value>
+  </data>
+  <data name="Db.RibNeedsSketchLines" xml:space="preserve">
+    <value>筋需要草图直线。</value>
+  </data>
+  <data name="Db.RibThicknessPositive" xml:space="preserve">
+    <value>筋的厚度必须为正。</value>
+  </data>
+  <data name="Db.RingNotFitCylinderInner" xml:space="preserve">
+    <value>圆环与圆柱不匹配：其内半径或外半径必须等于圆柱半径。</value>
+  </data>
+  <data name="Db.RingOnCylinderRadii" xml:space="preserve">
+    <value>圆环从外侧靠在圆柱上时距离为两半径之和，在孔内时为两半径之差。</value>
+  </data>
+  <data name="Db.RotationUnitQuaternion" xml:space="preserve">
+    <value>旋转必须是单位四元数。</value>
+  </data>
+  <data name="Db.RoughnessRaBetween01000" xml:space="preserve">
+    <value>粗糙度 Ra 必须在 0 到 1000 µm 之间。</value>
+  </data>
+  <data name="Db.RoundFacesTouchRadii" xml:space="preserve">
+    <value>两个圆面只能从外侧以半径之和接触，或从内侧以半径之差接触。</value>
+  </data>
+  <data name="Db.RunoutRequiresCompleteCylindricalDatum" xml:space="preserve">
+    <value>在当前支持范围内，跳动公差需要完整的圆柱基准轴线。</value>
+  </data>
+  <data name="Db.SKETCHEXPRESSIONENDPOINTOUTPUT" xml:space="preserve">
+    <value>表达式端点的输出位置与曲线不一致。</value>
+  </data>
+  <data name="Db.SampledRadiusLawRequires2" xml:space="preserve">
+    <value>采样半径规律需要 2–256 个互不相同的采样点。</value>
+  </data>
+  <data name="Db.SamplesStrictlyIncreaseOverFull" xml:space="preserve">
+    <value>采样点必须在整个归一化轮廓 [0,1] 上严格递增。</value>
+  </data>
+  <data name="Db.ScaleCentreFinite" xml:space="preserve">
+    <value>缩放中心必须为有限值。</value>
+  </data>
+  <data name="Db.ScaleFactorPositiveMost1" xml:space="preserve">
+    <value>缩放系数必须为正，且不大于 1,000,000。</value>
+  </data>
+  <data name="Db.ScrewJointScrewJointPitch" xml:space="preserve">
+    <value>只有螺旋副才有螺距，且螺旋副必须有螺距。</value>
+  </data>
+  <data name="Db.SecondChamferDistanceTooLarge" xml:space="preserve">
+    <value>第二倒角距离过大。</value>
+  </data>
+  <data name="Db.SecondDistanceValidChamfer" xml:space="preserve">
+    <value>第二距离仅适用于倒角。</value>
+  </data>
+  <data name="Db.SectionAuxiliaryViewsMayDirection" xml:space="preserve">
+    <value>只有剖切视图和辅助视图可以指定方向。</value>
+  </data>
+  <data name="Db.SectionCachePlacementStale" xml:space="preserve">
+    <value>剖切缓存的位置已过期。</value>
+  </data>
+  <data name="Db.SectionCacheSourceIdentityStale" xml:space="preserve">
+    <value>剖切缓存的来源标识已过期。</value>
+  </data>
+  <data name="Db.SectionCacheStaleStateDisagree" xml:space="preserve">
+    <value>剖切缓存与过期状态不一致。</value>
+  </data>
+  <data name="Db.SectionHatchVisibleStraightSegment" xml:space="preserve">
+    <value>剖面线必须是一条可见的直线段。</value>
+  </data>
+  <data name="Db.SectionHatchingNeedsSectionView" xml:space="preserve">
+    <value>剖面线需要剖切视图或其局部视图。</value>
+  </data>
+  <data name="Db.SectionRotationBetween360360" xml:space="preserve">
+    <value>截面旋转角度必须在 −360° 到 360° 之间。</value>
+  </data>
+  <data name="Db.SectionSizesOutRangeKind" xml:space="preserve">
+    <value>截面尺寸超出该类型的范围。</value>
+  </data>
+  <data name="Db.SectionSpacingBelongsSmoothLoft" xml:space="preserve">
+    <value>截面间距仅适用于平滑放样。</value>
+  </data>
+  <data name="Db.SectionViewNeedsUnitNormal" xml:space="preserve">
+    <value>剖切视图需要单位剖切法向。</value>
+  </data>
+  <data name="Db.SelectBoundedDistinctContourPrograms" xml:space="preserve">
+    <value>请在同一实体上选择数量有限且互不相同的轮廓程序。</value>
+  </data>
+  <data name="Db.SelectDistinctFacesSolidSource" xml:space="preserve">
+    <value>请选择同一实体来源上互不相同的面。</value>
+  </data>
+  <data name="Db.SelectExactConic" xml:space="preserve">
+    <value>请选择一条精确圆锥曲线。</value>
+  </data>
+  <data name="Db.SelectExactEllipse" xml:space="preserve">
+    <value>请选择一个精确椭圆。</value>
+  </data>
+  <data name="Db.SelectExactExpression" xml:space="preserve">
+    <value>请选择精确表达式。</value>
+  </data>
+  <data name="Db.SelectExpressionEndpoint" xml:space="preserve">
+    <value>请选择表达式端点。</value>
+  </data>
+  <data name="Db.SelectManufacturingFrameBeforeSaving" xml:space="preserve">
+    <value>保存模板前请选择制造图框。</value>
+  </data>
+  <data name="Db.SelectNonConstructionEllipseBoundary" xml:space="preserve">
+    <value>请选择非构造几何的椭圆边界。</value>
+  </data>
+  <data name="Db.SelectNonConstructionExpressionBoundary" xml:space="preserve">
+    <value>请选择非构造几何的表达式边界。</value>
+  </data>
+  <data name="Db.SelectNonConstructionFreeformBoundary" xml:space="preserve">
+    <value>请选择非构造几何的自由曲线边界。</value>
+  </data>
+  <data name="Db.SelectParametricCurve" xml:space="preserve">
+    <value>请选择一条参数曲线。</value>
+  </data>
+  <data name="Db.SelectPointCurve" xml:space="preserve">
+    <value>请选择一个点和一条曲线。</value>
+  </data>
+  <data name="Db.SelectPointLine" xml:space="preserve">
+    <value>请选择一个点和一条直线。</value>
+  </data>
+  <data name="Db.SelectStraightLineCircleCircular" xml:space="preserve">
+    <value>请选择直线、圆或圆弧。</value>
+  </data>
+  <data name="Db.SelectTwoDistinctAuthorCurves" xml:space="preserve">
+    <value>请选择两条不同的用户定义曲线，并指定显式的相切分支。</value>
+  </data>
+  <data name="Db.SelectTwoDistinctCurves" xml:space="preserve">
+    <value>请选择两条不同的曲线。</value>
+  </data>
+  <data name="Db.SelectTwoDistinctCurvesIncluding" xml:space="preserve">
+    <value>请选择两条不同的曲线，其中至少一条不是直线。</value>
+  </data>
+  <data name="Db.SelectedAnalyticDatumKindNot" xml:space="preserve">
+    <value>所选解析基准的类型与关系不匹配。</value>
+  </data>
+  <data name="Db.SelectedExpressionOperationNotOffset" xml:space="preserve">
+    <value>所选表达式操作不是偏移。</value>
+  </data>
+  <data name="Db.SelectedFacesNotShareExact" xml:space="preserve">
+    <value>所选面的精确来源标识、版本和指纹不一致。</value>
+  </data>
+  <data name="Db.SelectedSourceNotAnalyticPlane" xml:space="preserve">
+    <value>所选来源不是解析平面。</value>
+  </data>
+  <data name="Db.SelectedSurfaceNotSupportForm" xml:space="preserve">
+    <value>所选表面不支持此形状公差特性。</value>
+  </data>
+  <data name="Db.SemanticFaceRequiresCurrentAuthored" xml:space="preserve">
+    <value>语义面需要同一零件中当前的用户定义 Box 特征。请重新选择或明确解除关联。</value>
+  </data>
+  <data name="Db.SheetContentIDsUniquePhysical" xml:space="preserve">
+    <value>图纸内容 ID 必须唯一，且其物理边界必须位于图框内。</value>
+  </data>
+  <data name="Db.SheetDimensionsDifferSelectedPaper" xml:space="preserve">
+    <value>图纸尺寸与所选纸张幅面不一致。如需自定义尺寸，请选择“自定义”。</value>
+  </data>
+  <data name="Db.SheetMetalAllowsMost64" xml:space="preserve">
+    <value>钣金最多允许 64 个切口。</value>
+  </data>
+  <data name="Db.SheetMetalCutOutLists" xml:space="preserve">
+    <value>缺少钣金切口列表。</value>
+  </data>
+  <data name="Db.SheetMetalCutOutMore" xml:space="preserve">
+    <value>钣金切口的点数超过 256 个。</value>
+  </data>
+  <data name="Db.SheetMetalEdgeBulgesFinite" xml:space="preserve">
+    <value>钣金边的凸度必须为每条边一个有限值，且最多为半圆。</value>
+  </data>
+  <data name="Db.SheetMetalNeeds3256" xml:space="preserve">
+    <value>钣金需要 3–256 个点的基础轮廓，且最多 64 个法兰。</value>
+  </data>
+  <data name="Db.SheetSupportsUp32Custom" xml:space="preserve">
+    <value>一张图纸最多支持 32 个自定义字段和 32 条制造注释。</value>
+  </data>
+  <data name="Db.SheetThicknessInnerBendRadius" xml:space="preserve">
+    <value>板厚、折弯内半径或 K 因子超出范围。</value>
+  </data>
+  <data name="Db.SizeMedianPlaneRequiresTwo" xml:space="preserve">
+    <value>尺寸中心平面需要两个完整的原始平面面域。</value>
+  </data>
+  <data name="Db.Sketch3DConstraintInvalidSecond" xml:space="preserve">
+    <value>3D 草图约束 {0} 的第二个参照无效。</value>
+  </data>
+  <data name="Db.Sketch3DConstraintMissingPoint" xml:space="preserve">
+    <value>3D 草图约束 {0} 引用了不存在的点。</value>
+  </data>
+  <data name="Db.Sketch3DConstraintMissingSegment" xml:space="preserve">
+    <value>3D 草图约束 {0} 引用了不存在的段。</value>
+  </data>
+  <data name="Db.Sketch3DConstraintValueOutOfRange" xml:space="preserve">
+    <value>3D 草图约束 {0} 的值超出范围。</value>
+  </data>
+  <data name="Db.Sketch3DConstraintsUnmet" xml:space="preserve">
+    <value>3D 草图约束相互冲突或无法满足（剩余误差 {0:g3}）。</value>
+  </data>
+  <data name="Db.Sketch3DConstraintsUnmetTogether" xml:space="preserve">
+    <value>3D 草图约束相互冲突或无法满足（剩余误差 {0:g3}）。从此处起无法同时满足：{1}</value>
+  </data>
+  <data name="Db.Sketch3DPointCount" xml:space="preserve">
+    <value>3D 草图需要 2–1024 个点（闭合时至少 3 个）。</value>
+  </data>
+  <data name="Db.SketchCurvesFormChainWithout" xml:space="preserve">
+    <value>草图曲线必须构成一条无分支的链。</value>
+  </data>
+  <data name="Db.SketchCurvesFormChainWithoutGaps" xml:space="preserve">
+    <value>草图曲线必须构成一条无间隙的链。</value>
+  </data>
+  <data name="Db.SketchDatumBindingInvalidIdentity" xml:space="preserve">
+    <value>草图基准绑定的标识或归属无效。</value>
+  </data>
+  <data name="Db.SketchDatumCacheStale" xml:space="preserve">
+    <value>草图基准缓存已过期。</value>
+  </data>
+  <data name="Db.SketchTableLimitExceeded" xml:space="preserve">
+    <value>超出草图表上限。</value>
+  </data>
+  <data name="Db.SolidOffsetRequiresSolidSigned" xml:space="preserve">
+    <value>实体偏移需要一个实体，以及绝对值在 0.000001 到 100000 mm 之间的带符号距离。</value>
+  </data>
+  <data name="Db.SolidOffsetSourceForeignStale" xml:space="preserve">
+    <value>实体偏移的来源属于其他零件或已过期。</value>
+  </data>
+  <data name="Db.SolverChangedCompleteRegionAuthor" xml:space="preserve">
+    <value>求解器更改了完整区域的设计意图或派生值。</value>
+  </data>
+  <data name="Db.SolverChangedExpressionIdentityAuthor" xml:space="preserve">
+    <value>求解器更改了表达式标识、设计操作或来源依据。</value>
+  </data>
+  <data name="Db.SolverChangedPointIdentityConstruction" xml:space="preserve">
+    <value>求解器更改了点的标识、构造状态或设计来源。</value>
+  </data>
+  <data name="Db.SplineControlsAdvanceAlongStay" xml:space="preserve">
+    <value>样条控制点必须沿闭合弦向前推进，并与其保持距离。</value>
+  </data>
+  <data name="Db.SplineControlsNotMatchMixed" xml:space="preserve">
+    <value>样条控制点与混合边的端点不匹配。</value>
+  </data>
+  <data name="Db.SplineControlsStaySideChord" xml:space="preserve">
+    <value>样条控制点必须位于弦的同一侧。</value>
+  </data>
+  <data name="Db.SplineEndpointsDiffer" xml:space="preserve">
+    <value>样条的两个端点必须不同。</value>
+  </data>
+  <data name="Db.SplineNeedsDistinctControlPoint" xml:space="preserve">
+    <value>样条需要互不相同的控制点标识。</value>
+  </data>
+  <data name="Db.SplineParameterFinite" xml:space="preserve">
+    <value>样条参数必须是有限值。</value>
+  </data>
+  <data name="Db.SplineSegmentProfileCannotAnother" xml:space="preserve">
+    <value>样条段轮廓不能包含其他边界或孔。</value>
+  </data>
+  <data name="Db.SpurGearNeeds8200" xml:space="preserve">
+    <value>直齿轮需要 8 到 200 个齿，且孔径须明显小于齿根圆。</value>
+  </data>
+  <data name="Db.StaleFeatureCannotRetainTopology" xml:space="preserve">
+    <value>已过期的特征不能保留拓扑历史。</value>
+  </data>
+  <data name="Db.StartPointLieBeforeFirst" xml:space="preserve">
+    <value>起点必须位于第一个截面之前。</value>
+  </data>
+  <data name="Db.StaticStudyKeyMismatch" xml:space="preserve">
+    <value>静态分析键不匹配。</value>
+  </data>
+  <data name="Db.StaticStudyNamesUniqueIgnoring" xml:space="preserve">
+    <value>静态分析名称必须唯一（不区分大小写，忽略首尾空格）。</value>
+  </data>
+  <data name="Db.StructuralMemberNeedsSectionKind" xml:space="preserve">
+    <value>结构构件需要截面类型和 2–256 个点的路径（闭合路径至少 3 个点）。</value>
+  </data>
+  <data name="Db.StructuralMemberPathTurnsBack" xml:space="preserve">
+    <value>结构构件路径自身折返。</value>
+  </data>
+  <data name="Db.StructuralMemberPathZeroLength" xml:space="preserve">
+    <value>结构构件路径中有长度为零的段。</value>
+  </data>
+  <data name="Db.StudyAppliedFacesOwnDocument" xml:space="preserve">
+    <value>分析只能应用于其所属文档中的面。</value>
+  </data>
+  <data name="Db.StudyItemsNeedTheirOwn" xml:space="preserve">
+    <value>分析项需要各自的标识。</value>
+  </data>
+  <data name="Db.SupportSurfaceKnotMultiplicitiesNot" xml:space="preserve">
+    <value>支撑曲面结点重数与控制点不匹配。</value>
+  </data>
+  <data name="Db.SupportSurfaceKnotsIncreaseValid" xml:space="preserve">
+    <value>支撑曲面结点必须递增，且重数有效。</value>
+  </data>
+  <data name="Db.SuppressedFeatureNoActiveBody" xml:space="preserve">
+    <value>已抑制的特征不能有活动实体。</value>
+  </data>
+  <data name="Db.SurfaceBelongsAnotherExactDocument" xml:space="preserve">
+    <value>From 曲面属于另一个精确的文档/零件上下文。</value>
+  </data>
+  <data name="Db.SurfaceOperationParametersOutsideTheir" xml:space="preserve">
+    <value>曲面操作参数超出允许范围。</value>
+  </data>
+  <data name="Db.SurfaceOperationValueFinite" xml:space="preserve">
+    <value>曲面操作的值必须为有限值。</value>
+  </data>
+  <data name="Db.SurfaceOperationWrongNumberDistinct" xml:space="preserve">
+    <value>曲面操作的不同输入数量不正确。</value>
+  </data>
+  <data name="Db.SurfaceStaleSuppressedBelongsAnother" xml:space="preserve">
+    <value>From 曲面已过期、已抑制，或属于另一个精确文档/零件的输出。请明确重新选择。</value>
+  </data>
+  <data name="Db.SweepContractRequiresOpenPath" xml:space="preserve">
+    <value>此扫掠约定需要开放路径。</value>
+  </data>
+  <data name="Db.SweepNeedsBoundedOpenPath" xml:space="preserve">
+    <value>扫掠需要一条有界的开放路径。</value>
+  </data>
+  <data name="Db.SweepPathIdentityRevisionDirected" xml:space="preserve">
+    <value>扫掠路径的标识、版本或有向边选择无效。</value>
+  </data>
+  <data name="Db.SweepPathSketchMissing" xml:space="preserve">
+    <value>扫掠路径草图缺失。</value>
+  </data>
+  <data name="Db.SweepPathStaleNativeProjection" xml:space="preserve">
+    <value>扫掠路径的内核投影来源已过期。</value>
+  </data>
+  <data name="Db.SweepSectionsFollowPathEnd" xml:space="preserve">
+    <value>扫掠截面沿路径分布，每个截面位于一条边的端点处。</value>
+  </data>
+  <data name="Db.SweepTwistsMostTenTurns" xml:space="preserve">
+    <value>扫掠最多扭转十圈。</value>
+  </data>
+  <data name="Db.SymmetricPointsDifferAxisEndpoints" xml:space="preserve">
+    <value>对称点必须不同于对称轴端点。</value>
+  </data>
+  <data name="Db.SymmetricSplinesNeedSameControl" xml:space="preserve">
+    <value>对称的样条需要相同的控制点数和结点。</value>
+  </data>
+  <data name="Db.SymmetryRequiresTwoDifferentCurves" xml:space="preserve">
+    <value>对称需要两条不同的曲线和一条轴。</value>
+  </data>
+  <data name="Db.SymmetryRequiresTwoLinesCircles" xml:space="preserve">
+    <value>对称需要两条同类的直线、圆、圆弧、Bézier 或样条。</value>
+  </data>
+  <data name="Db.TablesCoverNominalSizesUp" xml:space="preserve">
+    <value>{0}：公差表仅涵盖 500 mm 以内的公称尺寸。</value>
+  </data>
+  <data name="Db.TangencyJointCurveEndpoint" xml:space="preserve">
+    <value>相切连接点必须是曲线端点。</value>
+  </data>
+  <data name="Db.TangentContactCannotDefineCut" xml:space="preserve">
+    <value>相切接触不能定义切割或延伸。</value>
+  </data>
+  <data name="Db.TeethWouldPointedUseMore" xml:space="preserve">
+    <value>齿顶将变尖；请增加齿数。</value>
+  </data>
+  <data name="Db.TemplateLibraryNamesUniqueIgnoring" xml:space="preserve">
+    <value>模板库名称必须唯一（不区分大小写，忽略首尾空格）。</value>
+  </data>
+  <data name="Db.TemplateNamesRequire164" xml:space="preserve">
+    <value>模板名称需要 1 到 64 个可打印字符。</value>
+  </data>
+  <data name="Db.TemporaryHistoryViewCannotSaved" xml:space="preserve">
+    <value>临时历史视图不能保存、导出或提交。</value>
+  </data>
+  <data name="Db.TextureDescriptorDiffersOwnedPixels" xml:space="preserve">
+    <value>纹理描述与其所含像素不一致。</value>
+  </data>
+  <data name="Db.TextureDimensionsExceedSupportedPixel" xml:space="preserve">
+    <value>纹理尺寸超出支持的像素上限。</value>
+  </data>
+  <data name="Db.TexturePayloadLengthMismatch" xml:space="preserve">
+    <value>纹理数据长度不匹配。</value>
+  </data>
+  <data name="Db.TexturePixelsNotMatchTheir" xml:space="preserve">
+    <value>纹理像素与其尺寸不符。</value>
+  </data>
+  <data name="Db.TexturePlaneCoefficientsWithin1000000" xml:space="preserve">
+    <value>纹理平面系数必须在 -1000000 到 1000000 之间。</value>
+  </data>
+  <data name="Db.TexturePlaneRequiresDirection" xml:space="preserve">
+    <value>纹理平面需要一个方向。</value>
+  </data>
+  <data name="Db.TexturePlanesIndependentWithinNative" xml:space="preserve">
+    <value>纹理平面必须在内核渲染器范围内相互独立。</value>
+  </data>
+  <data name="Db.TextureScaleBetween0000001" xml:space="preserve">
+    <value>纹理缩放必须在 0.000001 到 1000000 之间；不支持负缩放。</value>
+  </data>
+  <data name="Db.TextureTranslationRotationExceedsRenderer" xml:space="preserve">
+    <value>纹理平移或旋转超出渲染器范围。</value>
+  </data>
+  <data name="Db.ThicknessNonZero" xml:space="preserve">
+    <value>厚度不能为零。</value>
+  </data>
+  <data name="Db.ThreadIntentRequiresExplicitPlain" xml:space="preserve">
+    <value>螺纹需要显式的普通底孔、匹配的贯通方式以及足够的钻孔深度。</value>
+  </data>
+  <data name="Db.ThreePlaneIntersectionSingularNo" xml:space="preserve">
+    <value>三平面相交为奇异情况，无法得到唯一的点。</value>
+  </data>
+  <data name="Db.ThreePointArcNeedsDistinct" xml:space="preserve">
+    <value>三点圆弧需要互不相同且不共线的点。</value>
+  </data>
+  <data name="Db.TitleBlockFieldExceedsCell" xml:space="preserve">
+    <value>标题栏字段超出其单元格容量（编号和小字段 28、版本 12、单位 48 个字符）。</value>
+  </data>
+  <data name="Db.TitleBlockFieldsContainMost" xml:space="preserve">
+    <value>标题栏字段最多包含 128 个可打印字符。</value>
+  </data>
+  <data name="Db.TooMany3DSketchConstraints" xml:space="preserve">
+    <value>3D 草图约束过多。</value>
+  </data>
+  <data name="Db.TooManyAssemblyArrays" xml:space="preserve">
+    <value>装配阵列过多。</value>
+  </data>
+  <data name="Db.TooManyAssemblyConstraints" xml:space="preserve">
+    <value>装配约束过多。</value>
+  </data>
+  <data name="Db.TooManyDrawingSheets" xml:space="preserve">
+    <value>图纸过多。</value>
+  </data>
+  <data name="Db.TooManyDrawingTemplates" xml:space="preserve">
+    <value>工程图模板过多。</value>
+  </data>
+  <data name="Db.TooManyExternalPartLinks" xml:space="preserve">
+    <value>外部零件链接过多。</value>
+  </data>
+  <data name="Db.TooManyFeatureBranches" xml:space="preserve">
+    <value>特征分支过多。</value>
+  </data>
+  <data name="Db.TooManyPassiveCoordinates" xml:space="preserve">
+    <value>从动坐标过多。</value>
+  </data>
+  <data name="Db.TooManyReviewBookmarks" xml:space="preserve">
+    <value>审阅书签过多。</value>
+  </data>
+  <data name="Db.ToolNeedsIdentityKind" xml:space="preserve">
+    <value>刀具需要标识和类型。</value>
+  </data>
+  <data name="Db.ToothCountTooHighPressure" xml:space="preserve">
+    <value>对于此压力角，齿数过多，齿根间隙将闭合。</value>
+  </data>
+  <data name="Db.TopologyHistoryBelongsDifferentGeometry" xml:space="preserve">
+    <value>拓扑历史属于其他几何。</value>
+  </data>
+  <data name="Db.TopologyHistoryInputCountDiffers" xml:space="preserve">
+    <value>拓扑历史输入数量与特征依赖不一致。</value>
+  </data>
+  <data name="Db.TopologyHistoryInputOrderGeometry" xml:space="preserve">
+    <value>拓扑历史输入顺序或几何不匹配。</value>
+  </data>
+  <data name="Db.TopologyOutputIdentityMismatch" xml:space="preserve">
+    <value>拓扑输出标识不匹配。</value>
+  </data>
+  <data name="Db.TorusRestsPlaneLyingFlat" xml:space="preserve">
+    <value>圆环只能平放或侧立在平面上。</value>
+  </data>
+  <data name="Db.TorusTubeRadiusSmallerMajor" xml:space="preserve">
+    <value>圆环的管半径必须小于其主半径。</value>
+  </data>
+  <data name="Db.TrimParametersIncrease" xml:space="preserve">
+    <value>修剪参数必须递增。</value>
+  </data>
+  <data name="Db.TwistNeedsStraightPath" xml:space="preserve">
+    <value>扭转需要一条直线路径。</value>
+  </data>
+  <data name="Db.TwoConesTouchTheirAxes" xml:space="preserve">
+    <value>两个圆锥接触时，其轴线夹角等于两半角之和或之差。</value>
+  </data>
+  <data name="Db.TwoPointAxisRequiresDistinct" xml:space="preserve">
+    <value>两点轴需要两个不同的点。</value>
+  </data>
+  <data name="Db.UnexpectedCurveIdentityParameterTarget" xml:space="preserve">
+    <value>参数目标上出现了意外的曲线标识。</value>
+  </data>
+  <data name="Db.UnexpectedFeatureTopologyBinding" xml:space="preserve">
+    <value>意外的特征拓扑绑定。</value>
+  </data>
+  <data name="Db.UninitializedBoundarySplineControls" xml:space="preserve">
+    <value>边界样条的控制点未初始化。</value>
+  </data>
+  <data name="Db.UninitializedChildren" xml:space="preserve">
+    <value>子项未初始化。</value>
+  </data>
+  <data name="Db.UninitializedCubicKnots" xml:space="preserve">
+    <value>三次结点未初始化。</value>
+  </data>
+  <data name="Db.UninitializedOversizedParameterTable" xml:space="preserve">
+    <value>参数表未初始化或过大。</value>
+  </data>
+  <data name="Db.UninitializedOversizedRegionAuthorTable" xml:space="preserve">
+    <value>区域定义表未初始化或过大。</value>
+  </data>
+  <data name="Db.UninitializedPart" xml:space="preserve">
+    <value>零件未初始化。</value>
+  </data>
+  <data name="Db.UninitializedPathSpline" xml:space="preserve">
+    <value>路径样条未初始化。</value>
+  </data>
+  <data name="Db.UninitializedProfileBoundaryHolesIslands" xml:space="preserve">
+    <value>轮廓边界、孔或岛未初始化。</value>
+  </data>
+  <data name="Db.UninitializedRegionConnectionAuthorTable" xml:space="preserve">
+    <value>区域连接定义表未初始化。</value>
+  </data>
+  <data name="Db.UninitializedSketchTables" xml:space="preserve">
+    <value>草图数据表未初始化。</value>
+  </data>
+  <data name="Db.UnknownCompleteRegionAuthor" xml:space="preserve">
+    <value>未知的完整区域定义。</value>
+  </data>
+  <data name="Db.UnknownCoordinateField" xml:space="preserve">
+    <value>未知的坐标字段。</value>
+  </data>
+  <data name="Db.UnknownDatumAxisConstruction" xml:space="preserve">
+    <value>未知的基准轴构造方式。</value>
+  </data>
+  <data name="Db.UnknownDatumPlaneKind" xml:space="preserve">
+    <value>未知的基准平面类型。</value>
+  </data>
+  <data name="Db.UnknownDatumPointConstruction" xml:space="preserve">
+    <value>未知的基准点构造方式。</value>
+  </data>
+  <data name="Db.UnknownDatumReference" xml:space="preserve">
+    <value>未知的基准引用：{0}</value>
+  </data>
+  <data name="Db.UnknownDefinitionType" xml:space="preserve">
+    <value>未知的定义类型。</value>
+  </data>
+  <data name="Db.UnknownExactCurveExpressionKind" xml:space="preserve">
+    <value>未知的精确曲线表达式类型。</value>
+  </data>
+  <data name="Db.UnknownFit" xml:space="preserve">
+    <value>未知的配合“{0}”。</value>
+  </data>
+  <data name="Db.UnknownMetricSizeUse" xml:space="preserve">
+    <value>未知的公制规格“{0}”。请使用以下之一：{1}。</value>
+  </data>
+  <data name="Db.UnknownParameter" xml:space="preserve">
+    <value>未知的参数：{0}。</value>
+  </data>
+  <data name="Db.UnknownParameterDimension" xml:space="preserve">
+    <value>未知的参数量纲。</value>
+  </data>
+  <data name="Db.UnknownSketchPointOrigin" xml:space="preserve">
+    <value>草图点来源未知。</value>
+  </data>
+  <data name="Db.UnknownToleranceClassUseClasses" xml:space="preserve">
+    <value>未知的公差带“{0}”；请使用基本偏差 d 到 s 或 D 到 S、js 或 JS，公差等级 5 到 12，例如 H7、g6 或 H7/g6。</value>
+  </data>
+  <data name="Db.UnsupportedAssemblyArrayField" xml:space="preserve">
+    <value>不支持的装配阵列字段。</value>
+  </data>
+  <data name="Db.UnsupportedBodyPlacement" xml:space="preserve">
+    <value>不支持该实体放置方式。</value>
+  </data>
+  <data name="Db.UnsupportedCommonMetricClearanceDesignation" xml:space="preserve">
+    <value>不支持该常用公制过孔规格。</value>
+  </data>
+  <data name="Db.UnsupportedCommonMetricCoarseThread" xml:space="preserve">
+    <value>不支持该常用公制粗牙螺纹尺寸。</value>
+  </data>
+  <data name="Db.UnsupportedContourField" xml:space="preserve">
+    <value>不支持的轮廓字段。</value>
+  </data>
+  <data name="Db.UnsupportedEllipseParameterField" xml:space="preserve">
+    <value>不支持的椭圆参数字段。</value>
+  </data>
+  <data name="Db.UnsupportedFreeformParameterField" xml:space="preserve">
+    <value>不支持的自由曲线参数字段。</value>
+  </data>
+  <data name="Db.UnsupportedFreeformParameterFieldUnexpected" xml:space="preserve">
+    <value>不支持的自由曲线参数字段或意外的表索引。</value>
+  </data>
+  <data name="Db.UnsupportedMaterialTextureSchema" xml:space="preserve">
+    <value>不支持的材料纹理架构。</value>
+  </data>
+  <data name="Db.UnsupportedParameterFeatureField" xml:space="preserve">
+    <value>不支持的参数特征字段。</value>
+  </data>
+  <data name="Db.UnsupportedParameterField" xml:space="preserve">
+    <value>不支持的参数字段。</value>
+  </data>
+  <data name="Db.UnsupportedParameterSketchDimension" xml:space="preserve">
+    <value>不支持的参数草图尺寸。</value>
+  </data>
+  <data name="Db.UnsupportedRegionAuthorAlgorithm" xml:space="preserve">
+    <value>不支持的区域定义算法。</value>
+  </data>
+  <data name="Db.UnsupportedSerializedGeometryOccurrenceSchema" xml:space="preserve">
+    <value>不支持的序列化几何实例架构。</value>
+  </data>
+  <data name="Db.UnsupportedSerializedGeometryReferenceSchema" xml:space="preserve">
+    <value>不支持的序列化几何引用架构。</value>
+  </data>
+  <data name="Db.UnsupportedSketchConstraint" xml:space="preserve">
+    <value>不支持的草图约束。</value>
+  </data>
+  <data name="Db.UnsupportedTextureMediaTypeEncoding" xml:space="preserve">
+    <value>不支持的纹理媒体类型、编码或版本。</value>
+  </data>
+  <data name="Db.UnsupportedTopologyReferenceContract" xml:space="preserve">
+    <value>不支持的拓扑引用约定。</value>
+  </data>
+  <data name="Db.UntilSurfaceStaleSuppressedBelongs" xml:space="preserve">
+    <value>Until 曲面已过期、已抑制，或属于另一个精确文档/零件的输出。请明确重新选择。</value>
+  </data>
+  <data name="Db.UseOrderedDatumSystemMost" xml:space="preserve">
+    <value>请使用一个有序基准体系，最多包含三个优先级组。</value>
+  </data>
+  <data name="Db.ValidateCopiedConicFreeformHoles" xml:space="preserve">
+    <value>请使用内核的精确区域服务验证复制的圆锥曲线/自由曲线孔。</value>
+  </data>
+  <data name="Db.ValidateCopiedConicFreeformIslands" xml:space="preserve">
+    <value>请使用内核的精确区域服务验证复制的圆锥曲线/自由曲线岛。</value>
+  </data>
+  <data name="Db.VariableRadiusRequiresFilletEdge" xml:space="preserve">
+    <value>可变半径需要一条圆角边。</value>
+  </data>
+  <data name="Db.VersionRequiresIdentifiedProducer" xml:space="preserve">
+    <value>版本需要可识别的生成者。</value>
+  </data>
+  <data name="Db.ViewMost16Gaps" xml:space="preserve">
+    <value>一个视图最多有 16 个断裂间隙。</value>
+  </data>
+  <data name="Db.WallThicknessPositive" xml:space="preserve">
+    <value>壁厚必须为正。</value>
+  </data>
+  <data name="Db.WedgeTopLengthFiniteNon" xml:space="preserve">
+    <value>楔体顶部长度必须为有限的非负值。</value>
+  </data>
+  <data name="Db.WeldLegBetween0001" xml:space="preserve">
+    <value>焊脚尺寸必须在 0.001 到 1000 mm 之间。</value>
+  </data>
+  <data name="Db.WholeRegionParameterGroupMissing" xml:space="preserve">
+    <value>整区域参数的组不存在。</value>
+  </data>
+  <data name="Db.WholeRegionParameterNeedsExplicit" xml:space="preserve">
+    <value>整区域参数需要明确的草图/组标识和距离字段。</value>
+  </data>
+  <data name="Db.WorkPlaneAnglesWithin3600" xml:space="preserve">
+    <value>工作平面角度必须在 ±3600° 以内。</value>
+  </data>
+  <data name="Db.WorkPlaneOffsetInvalid1" xml:space="preserve">
+    <value>工作平面或偏移无效（±1,000,000 mm）。</value>
+  </data>
+  <data name="Db.WorkplaneDatumCacheStale" xml:space="preserve">
+    <value>工作平面基准缓存已过期。</value>
+  </data>
+  <data name="Db.WorkplaneDatumMissing" xml:space="preserve">
+    <value>工作平面基准不存在。</value>
+  </data>
+  <data name="Db.WriteBreakOutlineXY" xml:space="preserve">
+    <value>请按 x,y; x,y; x,y 的格式输入断裂边界。</value>
+  </data>
+  <data name="Db.WriteGapsX2080" xml:space="preserve">
+    <value>请按 x 20..80; y 5..40 的格式输入断裂间隙。</value>
+  </data>
+  <data name="Db.WriteRevisionLineMarkDescription" xml:space="preserve">
+    <value>每行写一个版本：标记 | 说明 | 日期 | 修改人。</value>
+  </data>
+  <data name="Db.YieldStrengthCannotExceedTensile" xml:space="preserve">
+    <value>屈服强度不能超过抗拉强度。</value>
+  </data>
+  <data name="Db.ZeroLengthPathEdge" xml:space="preserve">
+    <value>路径边长度为零。</value>
+  </data>
+</root>

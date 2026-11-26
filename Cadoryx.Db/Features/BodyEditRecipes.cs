@@ -8,8 +8,8 @@ public sealed record ScaleRecipe(GeometryAssetRef Source,double Factor,Vector3d 
     public override void Validate()
     {
         Source.Validate();
-        if(!double.IsFinite(Factor)||Factor<=1e-6||Factor>1e6)throw new CadValidationException("The scale factor must be positive and at most 1,000,000.");
-        if(!double.IsFinite(Center.X)||!double.IsFinite(Center.Y)||!double.IsFinite(Center.Z))throw new CadValidationException("The scale centre must be finite.");
+        if(!double.IsFinite(Factor)||Factor<=1e-6||Factor>1e6)throw CadMessage.Failure("Db.ScaleFactorPositiveMost1","The scale factor must be positive and at most 1,000,000.");
+        if(!double.IsFinite(Center.X)||!double.IsFinite(Center.Y)||!double.IsFinite(Center.Z))throw CadMessage.Failure("Db.ScaleCentreFinite","The scale centre must be finite.");
     }
 }
 
@@ -41,17 +41,17 @@ public sealed record SideDraftRecipe(GeometryAssetRef Source,RigidTransform3d Ne
     public override void Validate()
     {
         Source.Validate();NeutralPlane.Validate();
-        if(Steps.IsDefault||Steps.Length>64||Continuous&&Steps.IsEmpty)throw new CadValidationException("Invalid draft steps.");
+        if(Steps.IsDefault||Steps.Length>64||Continuous&&Steps.IsEmpty)throw CadMessage.Failure("Db.InvalidDraftSteps","Invalid draft steps.");
         double height=0;
         foreach(var step in Steps)
         {
             if(step is null||!double.IsFinite(step.Height)||step.Height-height<=1e-6||!double.IsFinite(step.AngleRadians)||Math.Abs(step.AngleRadians)>=Math.PI/2-1e-6)
-                throw new CadValidationException("Draft steps rise above the neutral plane one after another, with angles below 90°.");
+                throw CadMessage.Failure("Db.DraftStepsRiseAboveNeutral","Draft steps rise above the neutral plane one after another, with angles below 90°.");
             height=step.Height;
         }
-        if(!Steps.IsEmpty&&Math.Abs(AngleRadians)<1e-9&&Steps.All(s=>Math.Abs(s.AngleRadians)<1e-9))throw new CadValidationException("No step has a draft angle.");
+        if(!Steps.IsEmpty&&Math.Abs(AngleRadians)<1e-9&&Steps.All(s=>Math.Abs(s.AngleRadians)<1e-9))throw CadMessage.Failure("Db.NoStepDraftAngle","No step has a draft angle.");
         if(!double.IsFinite(AngleRadians)||Math.Abs(AngleRadians)<1e-9&&Steps.IsEmpty||Math.Abs(AngleRadians)>=Math.PI/2-1e-6)
-            throw new CadValidationException("The draft angle must be between 0° and 90°, not zero.");
+            throw CadMessage.Failure("Db.DraftAngleBetween090","The draft angle must be between 0° and 90°, not zero.");
     }
 }
 
@@ -62,7 +62,7 @@ public sealed record ThinWallRecipe(GeometryAssetRef Source,RigidTransform3d Pla
     public override void Validate()
     {
         Source.Validate();Plane.Validate();
-        if(!double.IsFinite(Thickness)||Thickness<=0||Thickness>1e5)throw new CadValidationException("The wall thickness must be positive.");
+        if(!double.IsFinite(Thickness)||Thickness<=0||Thickness>1e5)throw CadMessage.Failure("Db.WallThicknessPositive","The wall thickness must be positive.");
     }
 }
 
@@ -73,6 +73,6 @@ public sealed record ThickenRecipe(GeometryAssetRef Source,double Thickness) : G
     public override void Validate()
     {
         Source.Validate();
-        if(!double.IsFinite(Thickness)||Math.Abs(Thickness)<1e-6||Math.Abs(Thickness)>1e5)throw new CadValidationException("The thickness must be non-zero.");
+        if(!double.IsFinite(Thickness)||Math.Abs(Thickness)<1e-6||Math.Abs(Thickness)>1e5)throw CadMessage.Failure("Db.ThicknessNonZero","The thickness must be non-zero.");
     }
 }

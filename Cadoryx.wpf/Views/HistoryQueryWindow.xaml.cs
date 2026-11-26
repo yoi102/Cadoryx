@@ -29,5 +29,5 @@ public partial class HistoryQueryWindow : MetroWindow
 public sealed class HistoryQueryHost : IHistoryQueryHost
 {
     public Task ShowAsync(HistoryQueryViewModel editor)
-    {new HistoryQueryWindow(editor){Owner=System.Windows.Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new HistoryQueryWindow(editor));
 }

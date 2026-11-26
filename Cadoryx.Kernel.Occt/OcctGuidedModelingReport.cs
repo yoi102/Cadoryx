@@ -52,7 +52,7 @@ public sealed partial class OcctGeometryKernel
     /// <summary>Explicit new complete-path authoring contract; legacy retained member tables keep their original meaning.</summary>
     public Task<GeometryResult> EvaluateGuidedForDocumentWithOccurrencesAsync(GeometryRecipe recipe,IAssetStore assets,CancellationToken token=default)
     {
-        recipe.Validate();if(recipe is not (SweepRecipe or LoftRecipe))throw new CadValidationException("Complete guided occurrence authoring requires a sweep or loft recipe.");
+        recipe.Validate();if(recipe is not (SweepRecipe or LoftRecipe))throw CadMessage.Failure("Kernel.GuidedOccurrenceNeedsSweepLoft","Complete guided occurrence authoring requires a sweep or loft recipe.");
         return Run(()=>EvaluateGuidedWithReport(recipe,assets,token,false,true),token);
     }
     private GeometryResult EvaluateGuidedWithReport(GeometryRecipe recipe,IAssetStore assets,CancellationToken token,bool retainReferences,bool retainOccurrences=false,bool preferOccurrences=false)
@@ -62,7 +62,7 @@ public sealed partial class OcctGeometryKernel
         {
             SweepRecipe sweep=>BuildSweep(sweep,token,recorder),
             LoftRecipe loft=>BuildLoft(loft,token,recorder),
-            _=>throw new CadValidationException("A guided modeling report requires an actual sweep or loft evaluation.")
+            _=>throw CadMessage.Failure("Kernel.GuidedReportNeedsEvaluation","A guided modeling report requires an actual sweep or loft evaluation.")
         };
         token.ThrowIfCancellationRequested();using var stored=preferOccurrences?OcctGeometryBridge.StoreShapeWithPreferredOccurrences(shape,assets,token):retainOccurrences?OcctGeometryBridge.StoreShapeWithOccurrences(shape,assets,token):retainReferences?StoreGuidedReferences(shape,assets,token):OcctGeometryBridge.StoreShape(shape,assets);
         var report=recorder.Complete(stored.Geometry,Version);

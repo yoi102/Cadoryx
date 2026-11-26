@@ -97,7 +97,7 @@ public partial class SurfaceEditorViewModel
         catch(OperationCanceledException){return;}
         // Whatever stops the reading only stops picking; the numbers can still be typed.
         catch(Exception e)
-        {if(!cancel.IsCancellationRequested)pickProblem=e.Message;}
+        {if(!cancel.IsCancellationRequested)pickProblem=CadMessageText.Of(e);}
         finally{if(ReferenceEquals(pickLoad,cancel))pickLoad=null;cancel.Dispose();}
         if(!disposed)NotifyPicks();
     }

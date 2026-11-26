@@ -142,7 +142,7 @@ public static class AssemblyPointContact
         AssemblyDatumGeometry.CylinderFace=>new(CoreKind.Line,point,axis,0,0),
         AssemblyDatumGeometry.TorusFace=>new(CoreKind.Circle,point,axis,datum.RadiusMm,0),
         AssemblyDatumGeometry.ConeFace=>new(CoreKind.Cone,point,axis,0,datum.HalfAngleRad),
-        _=>throw new CadValidationException("A point contact needs a sphere, cylinder, cone or torus.")
+        _=>throw CadMessage.Failure("Db.PointContactNeedsSphereCylinder","A point contact needs a sphere, cylinder, cone or torus.")
     };
 
     /// <summary>The least (or greatest) measure from the other core over the element (a point, or every point of a circle), the

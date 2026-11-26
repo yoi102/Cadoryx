@@ -111,38 +111,38 @@ public sealed record SheetMetalRecipe(ImmutableArray<Point2d> Profile,double Thi
     {
         Placement.Validate();
         if(Profile.IsDefault||Profile.Length is < 3 or > 256||Flanges.IsDefault||Flanges.Length>MaxFlanges)
-            throw new CadValidationException("Sheet metal needs a 3–256 point base outline and at most 64 flanges.");
+            throw CadMessage.Failure("Db.SheetMetalNeeds3256","Sheet metal needs a 3–256 point base outline and at most 64 flanges.");
         foreach(var p in Profile)CadGuard.Finite(p.X,p.Y);
         if(!double.IsFinite(Thickness)||Thickness is <= 1e-4 or > 1000||!double.IsFinite(BendRadius)||BendRadius is < 0 or > 10000||
             !double.IsFinite(KFactor)||KFactor is < 0 or > 1)
-            throw new CadValidationException("Sheet thickness, inner bend radius or K-factor is out of range.");
+            throw CadMessage.Failure("Db.SheetThicknessInnerBendRadius","Sheet thickness, inner bend radius or K-factor is out of range.");
         if(Bulges.IsDefault||!Bulges.IsEmpty&&Bulges.Length!=Profile.Length||Bulges.Any(b=>!double.IsFinite(b)||Math.Abs(b)>1))
-            throw new CadValidationException("Sheet metal edge bulges must be one finite value per edge, at most a half circle.");
-        if(Math.Abs(OutlineSignedArea)<=1e-9)throw new CadValidationException("The base outline encloses no area.");
+            throw CadMessage.Failure("Db.SheetMetalEdgeBulgesFinite","Sheet metal edge bulges must be one finite value per edge, at most a half circle.");
+        if(Math.Abs(OutlineSignedArea)<=1e-9)throw CadMessage.Failure("Db.BaseOutlineEnclosesNoArea","The base outline encloses no area.");
         for(int i=0;i<Profile.Length;i++)
-            if(ChordLength(i)<=1e-6)throw new CadValidationException("The base outline has a zero-length edge.");
-        if(Flanges.Select(f=>f.Edge).Distinct().Count()!=Flanges.Length)throw new CadValidationException("Each outline edge carries at most one flange.");
+            if(ChordLength(i)<=1e-6)throw CadMessage.Failure("Db.BaseOutlineZeroLengthEdge","The base outline has a zero-length edge.");
+        if(Flanges.Select(f=>f.Edge).Distinct().Count()!=Flanges.Length)throw CadMessage.Failure("Db.OutlineEdgeCarriesMostFlange","Each outline edge carries at most one flange.");
         foreach(var flange in Flanges)
         {
             if(flange is null||flange.Edge<0||flange.Edge>=Profile.Length||!Enum.IsDefined(flange.Direction)||
                 !double.IsFinite(flange.Length)||flange.Length is <= 1e-6 or > 100_000||
                 !double.IsFinite(flange.AngleDegrees)||flange.AngleDegrees is <= 0 or > 180||
                 !double.IsFinite(flange.StartInset)||!double.IsFinite(flange.EndInset)||flange.StartInset<0||flange.EndInset<0)
-                throw new CadValidationException("A flange has an invalid edge, length, angle, direction or inset.");
-            if(FlangeSpan(flange)<=1e-6)throw new CadValidationException("A flange's insets leave none of its edge.");
+                throw CadMessage.Failure("Db.FlangeInvalidEdgeLengthAngle","A flange has an invalid edge, length, angle, direction or inset.");
+            if(FlangeSpan(flange)<=1e-6)throw CadMessage.Failure("Db.FlangeInsetsLeaveNoneEdge","A flange's insets leave none of its edge.");
             if(!flange.HasRadii)continue;
             foreach(double radius in new[]{flange.StartRadius??0,flange.EndRadius??0})
-                if(!double.IsFinite(radius)||radius is < 0 or > 10000)throw new CadValidationException("A flange has an invalid bend radius.");
-            if(Bulge(flange.Edge)!=0)throw new CadValidationException("A flange on a curved edge takes the bend radius of the part.");
+                if(!double.IsFinite(radius)||radius is < 0 or > 10000)throw CadMessage.Failure("Db.FlangeInvalidBendRadius","A flange has an invalid bend radius.");
+            if(Bulge(flange.Edge)!=0)throw CadMessage.Failure("Db.FlangeCurvedEdgeTakesBend","A flange on a curved edge takes the bend radius of the part.");
             var bend=Bend(flange);
-            if(Math.Abs(bend.Slope)>1)throw new CadValidationException("The radius of a conical bend may change by at most the length of its edge.");
-            if(!bend.Reaches)throw new CadValidationException(FormattableString.Invariant($"This conical bend reaches less than {180-2*Math.Abs(bend.Tilt)*180/Math.PI:0.###}°."));
+            if(Math.Abs(bend.Slope)>1)throw CadMessage.Failure("Db.RadiusConicalBendMayChange","The radius of a conical bend may change by at most the length of its edge.");
+            if(!bend.Reaches)throw CadMessage.Failure("Db.ConicalBendReachesLess",FormattableString.Invariant($"This conical bend reaches less than {180-2*Math.Abs(bend.Tilt)*180/Math.PI:0.###}°."),180-2*Math.Abs(bend.Tilt)*180/Math.PI);
         }
-        if(Cutouts.IsDefault||RoundCutouts.IsDefault)throw new CadValidationException("Sheet metal cut-out lists are missing.");
+        if(Cutouts.IsDefault||RoundCutouts.IsDefault)throw CadMessage.Failure("Db.SheetMetalCutOutLists","Sheet metal cut-out lists are missing.");
         if(HasCutouts||HasArcs)
         {
-            if(Cutouts.Length+RoundCutouts.Length>64)throw new CadValidationException("Sheet metal allows at most 64 cut-outs.");
-            if(Cutouts.Any(c=>c.Length>256))throw new CadValidationException("A sheet metal cut-out has more than 256 points.");
+            if(Cutouts.Length+RoundCutouts.Length>64)throw CadMessage.Failure("Db.SheetMetalAllowsMost64","Sheet metal allows at most 64 cut-outs.");
+            if(Cutouts.Any(c=>c.Length>256))throw CadMessage.Failure("Db.SheetMetalCutOutMore","A sheet metal cut-out has more than 256 points.");
             BaseProfile.Validate();
         }
     }

@@ -15,7 +15,7 @@ public sealed partial class OcctGeometryKernel
         recipe.Validate();var options=recipe.Options!;
         RequireSupportedFiniteSurfaceAuthor(options);
         if(options.Operation!=ExtrusionOperation.NewBody||options.Termination!=ExtrusionTermination.FiniteSurface)
-            throw new CadValidationException("Expected an independent finite surface extrusion.");
+            throw CadMessage.Failure("Kernel.ExpectedIndependentFiniteExtrusion","Expected an independent finite surface extrusion.");
         // The existing native Until builder needs a base and a member support.
         // Use one private exact box strictly behind the authored starting plane.
         // Only its proved added material becomes the independent output. Native
@@ -48,7 +48,7 @@ public sealed partial class OcctGeometryKernel
         if(shape.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPOUND||summary.UniqueCounts.SolidCount<1||
             summary.UniqueCounts.SolidCount!=summary.OccurrenceCounts.SolidCount||summary.UniqueCounts.CompSolidCount!=0||
             !shape.GetValidationReport(true,true).IsValid||!shape.GetSelfInterferenceReport().IsClear)
-            throw new CadValidationException("Independent finite surface material must contain complete noninterfering exact solids.");
+            throw CadMessage.Failure("Kernel.IndependentMaterialNotSolids","Independent finite surface material must contain complete noninterfering exact solids.");
         var solids=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         try
         {
@@ -70,7 +70,7 @@ public sealed partial class OcctGeometryKernel
             var cover=covered.GetTopologySummary();
             if(summary.UniqueCounts with{CompoundCount=0}!=cover.UniqueCounts with{CompoundCount=0}||
                 summary.OccurrenceCounts with{CompoundCount=0}!=cover.OccurrenceCounts with{CompoundCount=0})
-                throw new CadValidationException("Independent finite surface material has repeated or loose topology outside its complete solids.");
+                throw CadMessage.Failure("Kernel.IndependentMaterialLooseTopology","Independent finite surface material has repeated or loose topology outside its complete solids.");
             return shape.Clone();
         }
         finally{foreach(var solid in solids)solid?.Dispose();}

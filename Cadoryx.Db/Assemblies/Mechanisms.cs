@@ -47,21 +47,21 @@ public sealed record MechanismJoint(Guid Id,string Name,MechanismJointKind Kind,
     public void Validate(DocumentId document)
     {
         if(Id==Guid.Empty||!Enum.IsDefined(Kind)||Path is null||Path.DocumentId!=document||Path.Slots.IsEmpty)
-            throw new CadValidationException("A mechanism joint needs an identity, a kind and a concrete instance path.");
+            throw CadMessage.Failure("Db.MechanismJointNeedsIdentityKind","A mechanism joint needs an identity, a kind and a concrete instance path.");
         CadGuard.Name(Name);Origin.Validate();Axis.Validate();
-        if(Math.Abs(Axis.Length-1)>1e-8)throw new CadValidationException("A mechanism axis must be a unit direction.");
-        if(Base is not null&&(Base.DocumentId!=document||Base.Slots.IsEmpty||Base.Equals(Path)))throw new CadValidationException($"Joint '{Name}' has an invalid carrier.");
-        if(!double.IsFinite(Pitch)||(Kind==MechanismJointKind.Screw)!=(Pitch!=0)||Math.Abs(Pitch)>1e5)throw new CadValidationException("A screw joint, and only a screw joint, has a pitch.");
+        if(Math.Abs(Axis.Length-1)>1e-8)throw CadMessage.Failure("Db.MechanismAxisUnitDirection","A mechanism axis must be a unit direction.");
+        if(Base is not null&&(Base.DocumentId!=document||Base.Slots.IsEmpty||Base.Equals(Path)))throw CadMessage.Failure("Db.JointInvalidCarrier",$"Joint '{Name}' has an invalid carrier.",Name);
+        if(!double.IsFinite(Pitch)||(Kind==MechanismJointKind.Screw)!=(Pitch!=0)||Math.Abs(Pitch)>1e5)throw CadMessage.Failure("Db.ScrewJointScrewJointPitch","A screw joint, and only a screw joint, has a pitch.");
         bool directed=Kind is MechanismJointKind.Planar or MechanismJointKind.Ball;
         if((Direction is not null)!=directed||Direction is {} d&&(Math.Abs(d.Length-1)>1e-8||Math.Abs(d.Dot(Axis))>1e-8))
-            throw new CadValidationException("A planar or ball joint needs a reference direction normal to its axis.");
+            throw CadMessage.Failure("Db.PlanarBallJointNeedsReference","A planar or ball joint needs a reference direction normal to its axis.");
         var rotary=Rotary(Kind);
         if(More.IsDefault||More.Length!=rotary.Length-1||More.Any(c=>c is null||c.Id==Guid.Empty||c.Id==Id)||More.Select(c=>c.Id).Distinct().Count()!=More.Length)
-            throw new CadValidationException("Mechanism joint coordinates do not fit its kind.");
+            throw CadMessage.Failure("Db.MechanismJointCoordinatesNotFit","Mechanism joint coordinates do not fit its kind.");
         foreach(var (c,angle) in Coordinates.Zip(rotary))
         {
             double bound=angle?64*Math.PI:1e6;
-            if(!double.IsFinite(c.Min)||!double.IsFinite(c.Max)||c.Min>c.Max||c.Min< -bound||c.Max>bound)throw new CadValidationException("Mechanism joint limits are invalid.");
+            if(!double.IsFinite(c.Min)||!double.IsFinite(c.Max)||c.Min>c.Max||c.Min< -bound||c.Max>bound)throw CadMessage.Failure("Db.MechanismJointLimitsInvalid","Mechanism joint limits are invalid.");
         }
     }
     /// <summary>Assembly-space motion of the joint itself, for its coordinate values in order.</summary>
@@ -128,23 +128,23 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
     {var paths=document.EnumerateOccurrences().Select(o=>o.Path).ToHashSet();return Joints.Where(j=>!paths.Contains(j.Path)||j.Base is not null&&!paths.Contains(j.Base));}
     private void Validate(DocumentId document,HashSet<OccurrencePath>? occurrences)
     {
-        if(Joints.IsDefault||Relations.IsDefault||Joints.Length>256||Relations.Length>256)throw new CadValidationException("Invalid mechanism collections.");
+        if(Joints.IsDefault||Relations.IsDefault||Joints.Length>256||Relations.Length>256)throw CadMessage.Failure("Db.InvalidMechanismCollections","Invalid mechanism collections.");
         var coordinates=new HashSet<Guid>();
         foreach(var joint in Joints)
         {
             joint.Validate(document);
-            if(joint.Coordinates.Any(c=>!coordinates.Add(c.Id)))throw new CadValidationException("Duplicate mechanism joint.");
+            if(joint.Coordinates.Any(c=>!coordinates.Add(c.Id)))throw CadMessage.Failure("Db.DuplicateMechanismJoint","Duplicate mechanism joint.");
             if(occurrences is not null&&(!occurrences.Contains(joint.Path)||joint.Base is not null&&!occurrences.Contains(joint.Base)))
-                throw new CadValidationException($"Mechanism joint '{joint.Name}' refers to a missing instance.");
+                throw CadMessage.Failure("Db.MechanismJointRefersMissingInstance",$"Mechanism joint '{joint.Name}' refers to a missing instance.",joint.Name);
         }
-        if(Joints.Select(j=>j.Path).Distinct().Count()!=Joints.Length)throw new CadValidationException("Each instance carries at most one mechanism joint.");
+        if(Joints.Select(j=>j.Path).Distinct().Count()!=Joints.Length)throw CadMessage.Failure("Db.InstanceCarriesMostMechanismJoint","Each instance carries at most one mechanism joint.");
         foreach(var joint in Joints)
         {
             // A carrier must not be moved by the joint it carries, directly or through other joints.
             var seen=new HashSet<OccurrencePath>();var queue=new Queue<OccurrencePath>(Carriers(joint));
             while(queue.TryDequeue(out var path))
             {
-                if(path.Equals(joint.Path)||IsInside(path,joint.Path))throw new CadValidationException($"Joint '{joint.Name}' would carry itself.");
+                if(path.Equals(joint.Path)||IsInside(path,joint.Path))throw CadMessage.Failure("Db.JointWouldCarryItself",$"Joint '{joint.Name}' would carry itself.",joint.Name);
                 if(!seen.Add(path))continue;
                 foreach(var other in Joints.Where(j=>j.Path.Equals(path)))foreach(var c in Carriers(other))queue.Enqueue(c);
             }
@@ -155,7 +155,7 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
             if(relation.Id==Guid.Empty||!ids.Add(relation.Id)||!Enum.IsDefined(relation.Kind)||!coordinates.Contains(relation.Driver)||
                 !coordinates.Contains(relation.Follower)||relation.Driver==relation.Follower||!followers.Add(relation.Follower)||
                 !double.IsFinite(relation.Ratio))
-                throw new CadValidationException("A mechanism relation needs two existing, distinct joints and drives a follower only once.");
+                throw CadMessage.Failure("Db.MechanismRelationNeedsTwoExisting","A mechanism relation needs two existing, distinct joints and drives a follower only once.");
             CadGuard.Name(relation.Name);bool driver=IsRotary(relation.Driver),follower=IsRotary(relation.Follower);
             bool valid=relation.Kind switch
             {
@@ -165,8 +165,8 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
                     relation.Cam.All(p=>p is not null&&double.IsFinite(p.AngleDegrees)&&p.AngleDegrees is >= 0 and < 360&&double.IsFinite(p.Lift)&&Math.Abs(p.Lift)<=1e5)&&
                     relation.Cam.Select(p=>p.AngleDegrees).Distinct().Count()==relation.Cam.Length
             };
-            if(!valid)throw new CadValidationException($"Mechanism relation '{relation.Name}' does not fit its joint kinds or parameters.");
-            if(relation.Kind!=MechanismRelationKind.Cam&&!relation.Cam.IsEmpty)throw new CadValidationException("Only a cam relation carries a lift table.");
+            if(!valid)throw CadMessage.Failure("Db.MechanismRelationNotFitJoint",$"Mechanism relation '{relation.Name}' does not fit its joint kinds or parameters.",relation.Name);
+            if(relation.Kind!=MechanismRelationKind.Cam&&!relation.Cam.IsEmpty)throw CadMessage.Failure("Db.CamRelationCarriesLiftTable","Only a cam relation carries a lift table.");
         }
         ValidateLoops(document,occurrences);
         _=Order();
@@ -183,7 +183,7 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
             int index=0;
             foreach(var c in joint.Coordinates){if(c.Id==coordinate)return MechanismJoint.Rotary(joint.Kind)[index];index++;}
         }
-        throw new CadValidationException("Mechanism coordinate no longer exists.");
+        throw CadMessage.Failure("Db.MechanismCoordinateNoLongerExists","Mechanism coordinate no longer exists.");
     }
     /// <summary>The joint's name, with the number of the coordinate when it has several.</summary>
     public string Label(Guid coordinate)
@@ -200,7 +200,7 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
         while(pending.Count>0)
         {
             var ready=pending.Where(r=>known.Contains(r.Driver)).ToArray();
-            if(ready.Length==0)throw new CadValidationException("Mechanism relations form a cycle.");
+            if(ready.Length==0)throw CadMessage.Failure("Db.MechanismRelationsFormCycle","Mechanism relations form a cycle.");
             foreach(var r in ready){ordered.Add(r);known.Add(r.Follower);pending.Remove(r);}
         }
         return ordered;
@@ -222,7 +222,7 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
         {
             double value=values[c.Id];
             if(!double.IsFinite(value)||value<c.Min-1e-9||value>c.Max+1e-9)
-                throw new CadValidationException($"Joint '{Label(c.Id)}' leaves its limits ({value:0.###} outside [{c.Min:0.###}, {c.Max:0.###}]).");
+                throw CadMessage.Failure("Db.JointLeavesLimitsOutside",$"Joint '{Label(c.Id)}' leaves its limits ({value:0.###} outside [{c.Min:0.###}, {c.Max:0.###}]).",Label(c.Id),value,c.Min,c.Max);
         }
         return values.ToImmutableDictionary();
     }
@@ -257,9 +257,9 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
         foreach(var joint in Joints.OrderBy(j=>j.Path.Slots.Length))
         {
             token.ThrowIfCancellationRequested();
-            if(!occurrences.TryGetValue(joint.Path,out var occurrence))throw new CadValidationException($"Joint '{joint.Name}' refers to a missing instance.");
+            if(!occurrences.TryGetValue(joint.Path,out var occurrence))throw CadMessage.Failure("Db.JointRefersMissingInstance",$"Joint '{joint.Name}' refers to a missing instance.",joint.Name);
             var placement=OccurrencePlacement.Resolve(doc,joint.Path);
-            if(!placement.CanMoveIndependently)throw new CadValidationException($"Joint '{joint.Name}' moves a shared sub-assembly instance; make it unique first.");
+            if(!placement.CanMoveIndependently)throw CadMessage.Failure("Db.JointMovesSharedSubAssembly",$"Joint '{joint.Name}' moves a shared sub-assembly instance; make it unique first.",joint.Name);
             var parentPath=new OccurrencePath(joint.Path.DocumentId,joint.Path.Slots.RemoveAt(joint.Path.Slots.Length-1));
             var parentMotion=parentPath.Slots.IsEmpty?RigidTransform3d.Identity:
                 Motions(values,[parentPath]).GetValueOrDefault(parentPath,RigidTransform3d.Identity);
@@ -281,7 +281,7 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
             if(j.Kind==MechanismJointKind.Ball)
             {
                 if(j.Coordinates.Any(c=>values[c.Id]!=0)&&j.Coordinates.Any(c=>c.Min>-Math.PI||c.Max<Math.PI))
-                    throw new CadValidationException($"Ball joint '{j.Name}' has limits, which cannot be kept from a new home position.");
+                    throw CadMessage.Failure("Db.BallJointLimitsCannotKept",$"Ball joint '{j.Name}' has limits, which cannot be kept from a new home position.",j.Name);
                 return j with{Origin=carrier.Apply(j.Origin),Axis=carrier.Rotation.Rotate(j.Axis),Direction=carrier.Rotation.Rotate(j.Direction!.Value)};
             }
             // A planar turn is about the place the travel has reached; the other kinds commute with themselves.
@@ -300,8 +300,8 @@ public sealed partial record MechanismBook(ImmutableArray<MechanismJoint> Joints
     public ImmutableArray<MechanismFrame> Sweep(DocumentSnapshot document,Guid driver,double from,double to,int steps,IReadOnlyDictionary<Guid,double>? others=null)
     {
         Validate(document);
-        if(Drivers.All(j=>j.Id!=driver))throw new CadValidationException("Choose a driving joint (one not driven by a relation or solved by a loop).");
-        if(steps is < 1 or > 10000||!double.IsFinite(from)||!double.IsFinite(to))throw new CadValidationException("Choose 1 to 10000 finite sweep steps.");
+        if(Drivers.All(j=>j.Id!=driver))throw CadMessage.Failure("Db.ChooseDrivingJointNotDriven","Choose a driving joint (one not driven by a relation or solved by a loop).");
+        if(steps is < 1 or > 10000||!double.IsFinite(from)||!double.IsFinite(to))throw CadMessage.Failure("Db.Choose110000FiniteSweep","Choose 1 to 10000 finite sweep steps.");
         var paths=document.EnumerateOccurrences().Select(o=>o.Path).ToArray();
         var frames=ImmutableArray.CreateBuilder<MechanismFrame>(steps+1);ImmutableDictionary<Guid,double>? previous=null;
         for(int i=0;i<=steps;i++)

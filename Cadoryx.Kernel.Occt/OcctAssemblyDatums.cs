@@ -17,18 +17,18 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
     {
         token.ThrowIfCancellationRequested();
         var occurrence=document.EnumerateOccurrences().SingleOrDefault(o=>o.Path.Equals(path))??
-            throw new CadValidationException("The selected instance path no longer exists.");
+            throw CadMessage.Failure("Kernel.AssemblyInstancePathGone","The selected instance path no longer exists.");
         if(document.Definitions[occurrence.DefinitionId] is not PartDefinition part||
            !part.Bodies.Contains(bodyId)||!document.Bodies.TryGetValue(bodyId,out var body))
-            throw new CadValidationException("The selected body is not in this instance definition.");
+            throw CadMessage.Failure("Kernel.AssemblyBodyNotInDefinition","The selected body is not in this instance definition.");
         var geometry=body.Geometry;
         using var shape=OcctGeometryBridge.ReadShape(geometry,assets);
         using var map=TopologySnapshot.Create(shape);
         if(map.Fingerprint!=fingerprint||fullTopologyIndex<0||fullTopologyIndex>=map.Topology.Count)
-            throw new CadValidationException("The picked BRep map changed; reselect the face or edge.");
+            throw CadMessage.Failure("Kernel.AssemblyBRepMapChanged","The picked BRep map changed; reselect the face or edge.");
         var kind=map.Topology[fullTopologyIndex].Kind;
         if(kind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
-            throw new CadValidationException("Select a plane, cylindrical, spherical, conical or toroidal face or a circular edge.");
+            throw CadMessage.Failure("Kernel.DatumSelectFaceOrCircularEdge","Select a plane, cylindrical, spherical, conical or toroidal face or a circular edge.");
         using var subshape=map.CopySubshape(map.Select(fullTopologyIndex));
         AssemblyDatumGeometry datumKind;Vector3d point,axis;double radius=0,halfAngle=0,minor=0;
         if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
@@ -36,7 +36,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
             var surface=subshape.GetFaceSurfaceSnapshot();
             if(surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or
                global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Torus))
-                throw new CadValidationException("Only analytic planar, cylindrical, spherical, conical or toroidal faces can be assembly datums.");
+                throw CadMessage.Failure("Kernel.DatumOnlyAnalyticFaces","Only analytic planar, cylindrical, spherical, conical or toroidal faces can be assembly datums.");
             var u=Mid(surface.FirstUParameter,surface.LastUParameter);
             var v=Mid(surface.FirstVParameter,surface.LastVParameter);
             if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Torus)
@@ -45,7 +45,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
                 // running round) gives the tube centre and the minor radius. The centre is the tube centre's foot on the axis.
                 double uSpan=surface.LastUParameter-surface.FirstUParameter,vSpan=surface.LastVParameter-surface.FirstVParameter;
                 if(!double.IsFinite(uSpan)||!double.IsFinite(vSpan)||uSpan<0.1||vSpan<0.1)
-                    throw new CadValidationException("Toroidal face is too narrow to identify its axis and tube.");
+                    throw CadMessage.Failure("Kernel.DatumTorusTooNarrow","Toroidal face is too narrow to identify its axis and tube.");
                 var (ringCentre,ringAxis,_)=Circle(P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.2,v).Point),
                     P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.5,v).Point),
                     P(subshape.EvaluateFace(surface.FirstUParameter+uSpan*0.8,v).Point));
@@ -54,7 +54,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
                     P(subshape.EvaluateFace(u,surface.FirstVParameter+vSpan*0.8).Point));
                 point=ringCentre+ringAxis*(tube-ringCentre).Dot(ringAxis);axis=ringAxis;
                 radius=(tube-point).Length;minor=tubeRadius;
-                if(radius<1e-6)throw new CadValidationException("Toroidal face has no measurable major radius.");
+                if(radius<1e-6)throw CadMessage.Failure("Kernel.DatumTorusNoMajorRadius","Toroidal face has no measurable major radius.");
                 datumKind=AssemblyDatumGeometry.TorusFace;
             }
             else if(surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
@@ -63,7 +63,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
                 // centre and radius or the cone apex and half-angle.
                 if(!double.IsFinite(surface.FirstUParameter)||!double.IsFinite(surface.LastUParameter)||
                    surface.LastUParameter-surface.FirstUParameter<0.1)
-                    throw new CadValidationException("Round face has an ambiguous angular range.");
+                    throw CadMessage.Failure("Kernel.DatumRoundFaceAngleAmbiguous","Round face has an ambiguous angular range.");
                 double uSpan=surface.LastUParameter-surface.FirstUParameter,vSpan=surface.LastVParameter-surface.FirstVParameter;
                 (Vector3d Center,Vector3d Axis,double Radius) Ring(double at)
                 {
@@ -74,7 +74,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
                 }
                 var (c1,ringAxis,r1)=Ring(0.25);var (c2,_,r2)=Ring(0.75);
                 double d=(c2-c1).Length;
-                if(!double.IsFinite(d)||d<1e-7)throw new CadValidationException("Round face is too short to identify its axis.");
+                if(!double.IsFinite(d)||d<1e-7)throw CadMessage.Failure("Kernel.DatumRoundFaceTooShort","Round face is too short to identify its axis.");
                 var along=(c2-c1)/d;
                 if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere)
                 {
@@ -85,7 +85,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
                 }
                 else
                 {
-                    if(Math.Abs(r2-r1)<1e-9*Math.Max(1,d))throw new CadValidationException("Conical face has no measurable taper.");
+                    if(Math.Abs(r2-r1)<1e-9*Math.Max(1,d))throw CadMessage.Failure("Kernel.DatumConeNoTaper","Conical face has no measurable taper.");
                     // The axis points from the apex into the opening, where the radius grows.
                     if(r2<r1){along=along*-1;(c1,c2,r1,r2)=(c2,c1,r2,r1);}
                     halfAngle=Math.Atan((r2-r1)/d);
@@ -103,7 +103,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
             {
                 if(!double.IsFinite(surface.FirstUParameter)||!double.IsFinite(surface.LastUParameter)||
                    surface.LastUParameter-surface.FirstUParameter<0.1)
-                    throw new CadValidationException("Cylindrical face has an ambiguous angular range.");
+                    throw CadMessage.Failure("Kernel.DatumCylinderAngleAmbiguous","Cylindrical face has an ambiguous angular range.");
                 double span=surface.LastUParameter-surface.FirstUParameter;
                 var p=P(subshape.EvaluateFace(surface.FirstUParameter+span*0.2,v).Point);
                 var q=P(subshape.EvaluateFace(surface.FirstUParameter+span*0.5,v).Point);
@@ -120,7 +120,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
             var curve=subshape.GetEdgeCurveSnapshot();
             if(curve.CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Circle||!double.IsFinite(curve.FirstParameter)||
                !double.IsFinite(curve.LastParameter)||curve.LastParameter-curve.FirstParameter<0.1)
-                throw new CadValidationException("Only a nondegenerate analytic circular edge is a datum.");
+                throw CadMessage.Failure("Kernel.DatumOnlyAnalyticCircle","Only a nondegenerate analytic circular edge is a datum.");
             var span=curve.LastParameter-curve.FirstParameter;
             (point,axis,radius)=Circle(
                 P(subshape.EvaluateEdge(curve.FirstParameter+span*0.2).Point),
@@ -137,7 +137,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
     private static double Mid(double a,double b)
     {
         if(!double.IsFinite(a)||!double.IsFinite(b)||b<a)
-            throw new CadValidationException("The selected analytic surface has no finite parameter bounds.");
+            throw CadMessage.Failure("Kernel.DatumSurfaceNoFiniteBounds","The selected analytic surface has no finite parameter bounds.");
         return a+(b-a)*0.5;
     }
     private static Vector3d P(ModelPoint p)=>new(p.X,p.Y,p.Z);
@@ -145,11 +145,11 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
     {
         var a=q-p;var b=r-p;var cross=a.Cross(b);double squared=cross.Dot(cross);
         if(!double.IsFinite(squared)||squared<1e-14)
-            throw new CadValidationException("Circular datum is degenerate or too short to identify its center.");
+            throw CadMessage.Failure("Kernel.CircularDatumDegenerate","Circular datum is degenerate or too short to identify its center.");
         var center=p+(b.Cross(cross)*a.Dot(a)+cross.Cross(a)*b.Dot(b))/(2*squared);
         var radius=(p-center).Length;
         if(!double.IsFinite(radius)||radius<1e-6||radius>1e9)
-            throw new CadValidationException("Circular datum radius is invalid.");
+            throw CadMessage.Failure("Kernel.CircularDatumRadiusInvalid","Circular datum radius is invalid.");
         return(center,cross.Normalized(),radius);
     }
 }

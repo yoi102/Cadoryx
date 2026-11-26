@@ -117,15 +117,15 @@ public sealed partial class OcctGeometryKernel
             token.ThrowIfCancellationRequested();
             if(row.Source is not {} s||s.PlanId!=operation.PlanId||s.ArgumentIndex<0||s.ArgumentIndex>=sources.Count||
                 s.TopologyIndex<0||s.TopologyIndex>=sources[s.ArgumentIndex].Topology.Count||sources[s.ArgumentIndex].Topology[s.TopologyIndex].Kind!=s.Kind)
-                throw new CadValidationException("Invalid native repetition source locator.");
+                throw CadMessage.Failure("Kernel.RepetitionSourceLocatorInvalid","Invalid native repetition source locator.");
             var evolution=row.Kind switch
             {
                 LocalFeatureHistoryKind.Unchanged=>TopologyEvolution.Unchanged,LocalFeatureHistoryKind.Modified=>TopologyEvolution.Modified,
                 LocalFeatureHistoryKind.Generated=>TopologyEvolution.Generated,LocalFeatureHistoryKind.Deleted=>TopologyEvolution.Deleted,
-                LocalFeatureHistoryKind.Unmapped=>TopologyEvolution.Unmapped,_=>throw new CadValidationException("Unknown repetition history relation.")
+                LocalFeatureHistoryKind.Unmapped=>TopologyEvolution.Unmapped,_=>throw CadMessage.Failure("Kernel.RepetitionHistoryRelationUnknown","Unknown repetition history relation.")
             };
             if(row.ResultTopologyIndex is {} index&&(index<0||index>=result.Topology.Count||row.Shape is null||result.Topology[index].Kind!=row.Shape.Kind))
-                throw new CadValidationException("Invalid native repetition target locator.");
+                throw CadMessage.Failure("Kernel.RepetitionTargetLocatorInvalid","Invalid native repetition target locator.");
             if(row.ResultTopologyIndex is null&&evolution is TopologyEvolution.Unchanged or TopologyEvolution.Modified or TopologyEvolution.Generated)
                 evolution=TopologyEvolution.Unmapped;
             entries.Add(new(s.TopologyIndex,HistoryKind(s.Kind),evolution,row.ResultTopologyIndex,
@@ -134,7 +134,7 @@ public sealed partial class OcctGeometryKernel
         var covered=entries.Select(e=>(e.SourceArgument,e.SourceIndex)).ToHashSet();
         for(int a=0;a<sources.Count;a++)
             if(sources[a].Topology.Any(t=>t.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX&&!covered.Contains((a,t.Selection.Index))))
-                throw new CadValidationException("Native repetition history omitted a source slot.");
+                throw CadMessage.Failure("Kernel.RepetitionHistoryMissingSourceSlot","Native repetition history omitted a source slot.");
         return entries.Distinct().ToImmutableArray();
     }
 
@@ -156,7 +156,7 @@ public sealed partial class OcctGeometryKernel
                 token.ThrowIfCancellationRequested();
                 if(origin.ResultIndex is not {} old){output.Add(origin);continue;}
                 var next=bySource[(a,old)].ToArray();
-                if(next.Length==0)throw new CadValidationException("Repetition composition has an unaccounted intermediate source.");
+                if(next.Length==0)throw CadMessage.Failure("Kernel.RepetitionUnaccountedIntermediateSource","Repetition composition has an unaccounted intermediate source.");
                 bool split=next.Where(e=>e.Evolution is TopologyEvolution.Unchanged or TopologyEvolution.Modified&&e.ResultKind==origin.ResultKind)
                     .Select(e=>e.ResultIndex).Distinct().Take(2).Count()>1;
                 foreach(var successor in next)

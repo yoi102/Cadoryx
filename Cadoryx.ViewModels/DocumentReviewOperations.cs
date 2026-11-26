@@ -39,7 +39,7 @@ public partial class DocumentReviewViewModel
     [RelayCommand] private void CancelReviewOperation()=>analysisCancellation?.Cancel();
     [RelayCommand] public async Task CreateSectionAsync()
     {
-        if(disposed||IsReviewBusy||document.IsReadOnly)return;
+        if(disposed||IsReviewBusy||document.IsReadOnly||document.RefuseEdit())return;
         using var cancel=new CancellationTokenSource();analysisCancellation=cancel;IsReviewBusy=true;
         try
         {

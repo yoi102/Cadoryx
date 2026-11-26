@@ -18,7 +18,7 @@ public sealed partial class OcctGeometryKernel
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         using var source=TopologySnapshot.Create(shape);
         if(source.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)
-            throw new CadValidationException("A hole requires exactly one solid target.");
+            throw CadMessage.Failure("Kernel.HoleNeedsOneSolid","A hole requires exactly one solid target.");
         var point=recipe.Frame.Apply(new(recipe.Position.X,recipe.Position.Y,0));
         var direction=recipe.Frame.Rotation.Rotate(new(0,0,-1));
         var drillingRotation=recipe.Frame.Rotation*Quaterniond.FromAxisAngle(new(1,0,0),Math.PI);
@@ -29,14 +29,14 @@ public sealed partial class OcctGeometryKernel
                 new(point.X,point.Y,point.Z),new(direction.X,direction.Y,direction.Z),radius,Last:depth));
             try
             {
-                if(!operation.Diagnostics.AlgorithmDone)throw new CadValidationException("Hole did not complete. Check entry, direction and blind depth.");
+                if(!operation.Diagnostics.AlgorithmDone)throw CadMessage.Failure("Kernel.HoleIncomplete","Hole did not complete. Check entry, direction and blind depth.");
                 var result=operation.RequireShape();
                 using var check=TopologySnapshot.Create(result);
-                if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("A hole must leave exactly one solid.");
+                if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.HoleMustLeaveExactlyOneSolid","A hole must leave exactly one solid.");
                 using var targetShape=target.CopyShape();
                 double before=targetShape.InspectVolumeProperties().Mass,after=result.InspectVolumeProperties().Mass;
                 if(!double.IsFinite(after)||after<=1e-9||before-after<=Math.Max(1e-9,before*1e-12))
-                    throw new CadValidationException("Hole did not remove material or destroyed its target.");
+                    throw CadMessage.Failure("Kernel.HoleRemovedNothing","Hole did not remove material or destroyed its target.");
                 // Native through modes can cut the full axis even behind the origin. Independently prove
                 // the actual removed volume equals a finite cutter in the authored drilling direction.
                 // Bounds only enclose this cutter; they never infer blind depth, bottom faces or identity.
@@ -52,7 +52,7 @@ public sealed partial class OcctGeometryKernel
                 using var transform=OcctGeometryBridge.ToNative(new(point,drillingRotation));using var cutter=cylinder.Transformed(transform);
                 using var common=targetShape.Common(cutter);double expected=Math.Abs(common.InspectVolumeProperties().Mass);
                 if(expected<=1e-9||Math.Abs(before-after-expected)>Math.Max(1e-6,expected*1e-7))
-                    throw new CadValidationException("Native hole removal differs from the authored entry, direction or depth.");
+                    throw CadMessage.Failure("Kernel.NativeHoleDiffers","Native hole removal differs from the authored entry, direction or depth.");
                 return operation;
             }
             catch{operation?.Dispose();throw;}

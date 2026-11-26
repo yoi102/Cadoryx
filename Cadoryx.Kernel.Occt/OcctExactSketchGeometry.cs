@@ -15,7 +15,7 @@ public sealed partial class OcctGeometryKernel : IExactSketchGeometry
     private static SketchCurve2d NativeExactCurve(ExactSketchCurve curve)
     {
         curve.Validate();
-        if(curve.Expression is not null)throw new CadValidationException("An exact expression must use its expression consumer.");
+        if(curve.Expression is not null)throw CadMessage.Failure("Kernel.ExactExpressionWrongConsumer","An exact expression must use its expression consumer.");
         if(curve.Freeform is {} freeform)return OcctFreeformSketchGeometry.Create(freeform);
         if(curve.Ellipse is {} ellipse)
         {
@@ -31,7 +31,7 @@ public sealed partial class OcctGeometryKernel : IExactSketchGeometry
     }
     private static ExactSketchEvaluation CopiedEvaluation(SketchCurve2d curve,double parameter)
     {
-        if(!double.IsFinite(parameter)||parameter<0||parameter>1)throw new CadValidationException("Curve parameter must lie in [0,1].");
+        if(!double.IsFinite(parameter)||parameter<0||parameter>1)throw CadMessage.Failure("Kernel.CurveParameterOutOfRange","Curve parameter must lie in [0,1].");
         var value=curve.Evaluate(parameter);double domain=curve.LastParameter-curve.FirstParameter;
         var derivative=new Point2d(value.FirstDerivative.X*domain,value.FirstDerivative.Y*domain);
         CadGuard.Finite(value.Point.X,value.Point.Y,derivative.X,derivative.Y);
@@ -78,22 +78,22 @@ public sealed partial class OcctGeometryKernel : IExactSketchGeometry
     public ExactRegionInspection InspectRegion(ImmutableArray<ExactSketchCurve> directedBoundary)=>ExactGuard(()=>
     {
         if(directedBoundary.IsDefault||directedBoundary.Length is <1 or >256)
-            throw new CadValidationException("A region needs 1 to 256 explicitly ordered finite edges.");
+            throw CadMessage.Failure("Kernel.RegionEdgeCountOrdered","A region needs 1 to 256 explicitly ordered finite edges.");
         for(int i=0;i<directedBoundary.Length;i++)
         {
             var a=directedBoundary[i].End;var b=directedBoundary[(i+1)%directedBoundary.Length].Start;
-            if(double.Hypot(a.X-b.X,a.Y-b.Y)>1e-7)throw new CadValidationException("Exact region boundaries must form the authored closed chain.");
+            if(double.Hypot(a.X-b.X,a.Y-b.Y)>1e-7)throw CadMessage.Failure("Kernel.RegionBoundariesNotAuthoredChain","Exact region boundaries must form the authored closed chain.");
         }
         if(directedBoundary.Any(c=>c.Expression is not null))return InspectExpressionRegion(directedBoundary.Select(OwnedExpression).ToImmutableArray());
         var curves=directedBoundary.Select(NativeExactCurve).ToArray();
         var chain=SketchCurveChain2d.Create(curves,true);
         if(chain.Curves.Count!=curves.Length||!chain.Curves.Select((curve,i)=>ReferenceEquals(curve,curves[i])).All(same=>same))
-            throw new CadValidationException("Native preparation tried to reorder or reverse an authored boundary.");
+            throw CadMessage.Failure("Kernel.RegionNativeReorderedBoundary","Native preparation tried to reorder or reverse an authored boundary.");
         using var face=SketchProfile2d.Create(chain).CreateFace(SketchPlane.XY);
         if(!face.GetValidationReport(true,true).IsValid||!face.GetSelfInterferenceReport().IsClear)
-            throw new CadValidationException("The exact region has invalid geometry or self-interference.");
+            throw CadMessage.Failure("Kernel.RegionInvalidOrSelfInterfering","The exact region has invalid geometry or self-interference.");
         double area=Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass);
-        if(!double.IsFinite(area)||area<=1e-12)throw new CadValidationException("The exact region has no positive area.");
+        if(!double.IsFinite(area)||area<=1e-12)throw CadMessage.Failure("Kernel.RegionNoPositiveArea","The exact region has no positive area.");
         return new ExactRegionInspection(area,face.GetTopologySummary().UniqueCounts.EdgeCount);
     });
     private static T ExactGuard<T>(Func<T> operation)
@@ -101,6 +101,6 @@ public sealed partial class OcctGeometryKernel : IExactSketchGeometry
         try{return operation();}
         catch(CadValidationException){throw;}
         catch(Exception error) when(error is ArgumentException or InvalidOperationException || error.Data["OCCT.Native.StandardFailure"] is true)
-        {throw new CadValidationException("Exact curve operation rejected: "+error.Message);}
+        {throw CadMessage.Failure("Kernel.ExactCurveOperationRejected","Exact curve operation rejected: "+error.Message,error.Data[CadMessage.DataKey] as CadMessage??(object)error.Message);}
     }
 }

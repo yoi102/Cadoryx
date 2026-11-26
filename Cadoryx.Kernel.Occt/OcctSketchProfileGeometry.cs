@@ -44,7 +44,7 @@ public static class OcctSketchProfileGeometry
             }).ToArray();
             var chain=SketchCurveChain2d.Create(curves,requireClosed:true);
             if(chain.Curves.Count!=curves.Length||!chain.Curves.Select((c,i)=>ReferenceEquals(c,curves[i])).All(same=>same))
-                throw new CadValidationException("Exact region preparation changed the authored order or direction.");
+                throw CadMessage.Failure("Kernel.RegionPreparationChangedOrder","Exact region preparation changed the authored order or direction.");
             return SketchProfile2d.Create(chain).CreateFace(SketchPlane.XY);
         }
         if(profile.Arc is {} segment)

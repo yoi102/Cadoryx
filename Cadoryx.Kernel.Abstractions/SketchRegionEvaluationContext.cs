@@ -33,7 +33,7 @@ public sealed class SketchRegionEvaluationContext
         ArgumentNullException.ThrowIfNull(deferredGroups);
         foreach(var id in deferredGroups)
             if(sketch.RegionOffsets.SingleOrDefault(g=>g.Id==id) is not {IsFrozen:false})
-                throw new CadValidationException("Deferred equation metadata needs its current complete active group.");
+                throw CadMessage.Failure("Kernel.DeferredEquationNeedsActiveGroup","Deferred equation metadata needs its current complete active group.");
         return RefreshCore(sketch,cancellationToken,false,false,null,deferredGroups);
     }
 
@@ -48,7 +48,7 @@ public sealed class SketchRegionEvaluationContext
         ArgumentNullException.ThrowIfNull(deferredGroups);ArgumentNullException.ThrowIfNull(derive);
         foreach(var id in deferredGroups)
             if(sketch.RegionOffsets.SingleOrDefault(g=>g.Id==id) is not {IsFrozen:false})
-                throw new CadValidationException("Derived local equations need their exact active natural groups.");
+                throw CadMessage.Failure("Kernel.DerivedEquationsNeedNaturalGroups","Derived local equations need their exact active natural groups.");
         return RefreshCore(sketch,token,false,false,null,deferredGroups,derive);
     }
 
@@ -62,7 +62,7 @@ public sealed class SketchRegionEvaluationContext
             {
                 cancellationToken.ThrowIfCancellationRequested();CadGuard.Finite(value);
                 if(Math.Abs(value)<=1e-7||sketch.RegionOffsets.SingleOrDefault(g=>g.Id==id) is not {IsFrozen:false})
-                    throw new CadValidationException("A staged region distance needs its current unfrozen group and a finite nonzero value.");
+                    throw CadMessage.Failure("Kernel.StagedRegionDistanceInvalid","A staged region distance needs its current unfrozen group and a finite nonzero value.");
             }
         if(sketch.RegionOffsets.IsEmpty)return SketchExpressionEntities.Refresh(sketch);
         var order=SketchRegionAuthorModel.OrderForRefresh(sketch);var candidate=sketch;
@@ -88,7 +88,7 @@ public sealed class SketchRegionEvaluationContext
                     var values=derive(candidate,original.Id);
                     var ownedOutputIds=original.Loops.SelectMany(l=>l.Outputs).Select(o=>o.Curve).ToHashSet();
                     if(values.Count!=ownedOutputIds.Count||!ownedOutputIds.SetEquals(values.Keys))
-                        throw new CadValidationException("Derived equations must retain every exact owned output ID.");
+                        throw CadMessage.Failure("Kernel.DerivedEquationsLostOutputIds","Derived equations must retain every exact owned output ID.");
                     foreach(var value in values.Values)value.Validate();
                     candidate=candidate with{ExpressionCurves=candidate.ExpressionCurves.Select(c=>values.TryGetValue(c.Id,out var geometry)?c with{Geometry=geometry}:c).ToImmutableArray()};
                 }
@@ -98,7 +98,7 @@ public sealed class SketchRegionEvaluationContext
             {
                 var author=SketchExpressionEntities.Author(candidate,s.Entity);
                 if(author.Kind!=s.Kind||!SketchExpressionEntities.SameFamily(s.Geometry,author.Geometry))
-                    throw new CadValidationException("Whole-region source changed family; explicitly reselect it.");
+                    throw CadMessage.Failure("Kernel.WholeRegionSourceChangedFamily","Whole-region source changed family; explicitly reselect it.");
                 return s with{Geometry=author.Geometry};
             }).ToImmutableArray()).ToImmutableArray();
             var intent=distanceOverrides is not null&&distanceOverrides.TryGetValue(original.Id,out double distance)?original with{Distance=distance}:original;
@@ -130,7 +130,7 @@ public sealed class SketchRegionEvaluationContext
     {
         var expected=Refresh(authored with{Points=solved.Points,Circles=solved.Circles},cancellationToken,verify:false);
         if(!SketchRegionAuthorModel.SameTable(expected,solved)||!SketchExpressionEntities.SameTable(expected,solved))
-            throw new CadValidationException("Solver changed complete region intent, correspondence or derived values.");
+            throw CadMessage.Failure("Kernel.SolverChangedRegionIntent","Solver changed complete region intent, correspondence or derived values.");
         solved.Validate();verifier.ConfirmExpressionRegions(solved,cancellationToken);
     }
 
@@ -166,7 +166,7 @@ public sealed class SketchRegionEvaluationContext
         void Add(SketchEntityId id,Point2d value)
         {
             if(positions.TryGetValue(id,out var prior)&&double.Hypot(prior.X-value.X,prior.Y-value.Y)>1e-7)
-                throw new CadValidationException("Whole-region generated endpoint providers disagree.");
+                throw CadMessage.Failure("Kernel.RegionEndpointProvidersDisagree","Whole-region generated endpoint providers disagree.");
             positions.TryAdd(id,value);
         }
     }

@@ -18,7 +18,7 @@ public sealed partial class OcctGeometryKernel
         recipe.Validate();
         using var shape=StructuralMemberShape(recipe,token);
         using var stored=OcctGeometryBridge.StoreShape(shape,assets);
-        if(stored.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("The structural member did not produce one connected solid.");
+        if(stored.Geometry.Kind!=BodyKind.Solid)throw CadMessage.Failure("Kernel.StructuralMemberNotOneSolid","The structural member did not produce one connected solid.");
         var segments=recipe.Segments();
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
             [new("WELDMENT.MEMBER",FormattableString.Invariant(
@@ -68,7 +68,7 @@ public sealed partial class OcctGeometryKernel
                 // Mitred pieces only touch, so the member volume is exactly section area × centre-line length.
                 double expected=recipe.SectionArea*recipe.Length,actual=result.InspectVolumeProperties().Mass;
                 if(Math.Abs(actual-expected)>Math.Max(1e-6,expected*1e-6))
-                    throw new CadValidationException($"Member pieces overlap ({actual:0.###} vs {expected:0.###} mm³); the path is too tight for this section.");
+                    throw CadMessage.Failure("Kernel.MemberPiecesOverlap",$"Member pieces overlap ({actual:0.###} vs {expected:0.###} mm³); the path is too tight for this section.",actual,expected);
                 return result;
             }
             catch{result.Dispose();throw;}
@@ -123,13 +123,13 @@ public sealed partial class OcctGeometryKernel
         var beads=FilletWeldBeads(a,b,recipe.Leg,out double run,out bool allAround,out int skipped,token);
         try
         {
-            if(beads.Count==0)throw new CadValidationException("The bodies do not meet along a straight or circular edge with an open corner to weld.");
+            if(beads.Count==0)throw CadMessage.Failure("Kernel.BodiesNoWeldableEdge","The bodies do not meet along a straight or circular edge with an open corner to weld.");
             var result=beads[0].Clone();
             try
             {
                 foreach(var bead in beads.Skip(1)){var fused=result.Fuse(bead);result.Dispose();result=fused;}
                 using var stored=OcctGeometryBridge.StoreShape(result,assets);
-                if(stored.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound))throw new CadValidationException("The weld bead is not solid.");
+                if(stored.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound))throw CadMessage.Failure("Kernel.WeldBeadNotSolid","The weld bead is not solid.");
                 var symbol=recipe.Symbol(allAround);
                 return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
                     [new("WELD.FILLET",string.Create(System.Globalization.CultureInfo.InvariantCulture,

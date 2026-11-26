@@ -13,21 +13,21 @@ public sealed record SweepPath(ImmutableArray<SketchBoundaryCurve> Curves,RigidT
     public void Validate()
     {
         Placement.Validate();
-        if(Curves.IsDefaultOrEmpty||Curves.Length>256)throw new CadValidationException("A sweep needs one bounded open path.");
+        if(Curves.IsDefaultOrEmpty||Curves.Length>256)throw CadMessage.Failure("Db.SweepNeedsBoundedOpenPath","A sweep needs one bounded open path.");
         for(int i=0;i<Curves.Length;i++)
         {
-            var c=Curves[i]??throw new CadValidationException("Missing sweep curve.");
+            var c=Curves[i]??throw CadMessage.Failure("Db.MissingSweepCurve","Missing sweep curve.");
             CadGuard.Finite(c.Start.X,c.Start.Y,c.End.X,c.End.Y);
-            if(c.SplineControls.IsDefault||c.SplineKnots is not null&&c.SplineControls.IsEmpty)throw new CadValidationException("Uninitialized path spline.");
+            if(c.SplineControls.IsDefault||c.SplineKnots is not null&&c.SplineControls.IsEmpty)throw CadMessage.Failure("Db.UninitializedPathSpline","Uninitialized path spline.");
             if((c.Middle is null?0:1)+(c.BezierControl is null?0:1)+(c.SplineControls.IsEmpty?0:1)+(c.Ellipse is null?0:1)+(c.Freeform is null?0:1)+(c.Expression is null?0:1)>1)
-                throw new CadValidationException("A path edge needs one curve definition.");
+                throw CadMessage.Failure("Db.PathEdgeNeedsCurveDefinition","A path edge needs one curve definition.");
             if(c.Expression is {} expression)
             {
                 expression.Validate();
                 if(Distance(c.Start,expression.At(0))>1e-7||Distance(c.End,expression.At(1))>1e-7||Distance(c.Start,c.End)<=1e-7||
                     double.Hypot(expression.Evaluate(0).First.X,expression.Evaluate(0).First.Y)<=1e-10||
                     double.Hypot(expression.Evaluate(1).First.X,expression.Evaluate(1).First.Y)<=1e-10)
-                    throw new CadValidationException("An expression path must retain its exact interval and nonzero endpoint tangents.");
+                    throw CadMessage.Failure("Db.ExpressionPathRetainExactInterval","An expression path must retain its exact interval and nonzero endpoint tangents.");
             }
             else if(c.Freeform is {} freeform)
             {
@@ -35,20 +35,20 @@ public sealed record SweepPath(ImmutableArray<SketchBoundaryCurve> Curves,RigidT
                 if(Distance(c.Start,freeform.At(0))>1e-7||Distance(c.End,freeform.At(1))>1e-7||Distance(c.Start,c.End)<=1e-7||
                    double.Hypot(freeform.Evaluate(0).Derivative.X,freeform.Evaluate(0).Derivative.Y)<=1e-10||
                    double.Hypot(freeform.Evaluate(1).Derivative.X,freeform.Evaluate(1).Derivative.Y)<=1e-10)
-                    throw new CadValidationException("A freeform path must match its interval and have nonzero endpoint tangents.");
+                    throw CadMessage.Failure("Db.FreeformPathMatchIntervalNonzero","A freeform path must match its interval and have nonzero endpoint tangents.");
             }
             else if(c.Ellipse is {} ellipse)
             {
                 ellipse.Validate();
                 if(Distance(c.Start,ellipse.At(0))>1e-7||Distance(c.End,ellipse.At(1))>1e-7||Distance(c.Start,c.End)<=1e-7)
-                    throw new CadValidationException("A finite conic path must match its interval and remain open.");
+                    throw CadMessage.Failure("Db.FiniteConicPathMatchInterval","A finite conic path must match its interval and remain open.");
             }
             else if(c.Middle is {} m)_=SketchArcGeometry.Through(c.Start,m,c.End);
             else if(c.BezierControl is {} b)
             {
                 CadGuard.Finite(b.X,b.Y);
                 if(Distance(c.Start,c.End)<=1e-7||Distance(c.Start,b)<=1e-7||Distance(b,c.End)<=1e-7)
-                    throw new CadValidationException("A path Bezier needs distinct endpoints and nonzero endpoint tangents.");
+                    throw CadMessage.Failure("Db.PathBezierNeedsDistinctEndpoints","A path Bezier needs distinct endpoints and nonzero endpoint tangents.");
             }
             else if(!c.SplineControls.IsEmpty)
             {
@@ -56,16 +56,16 @@ public sealed record SweepPath(ImmutableArray<SketchBoundaryCurve> Curves,RigidT
                 foreach(var p in c.SplineControls)CadGuard.Finite(p.X,p.Y);
                 if(Distance(c.Start,c.End)<=1e-7||Distance(c.SplineControls[0],c.SplineControls[1])<=1e-7||
                     Distance(c.SplineControls[^2],c.SplineControls[^1])<=1e-7)
-                    throw new CadValidationException("A path spline needs distinct endpoints and nonzero endpoint tangents.");
+                    throw CadMessage.Failure("Db.PathSplineNeedsDistinctEndpoints","A path spline needs distinct endpoints and nonzero endpoint tangents.");
                 if(c.SplineControls[0]!=c.Start||c.SplineControls[^1]!=c.End)
-                    throw new CadValidationException("Path spline endpoints differ from its controls.");
+                    throw CadMessage.Failure("Db.PathSplineEndpointsDifferControls","Path spline endpoints differ from its controls.");
             }
-            else if(Distance(c.Start,c.End)<=1e-7)throw new CadValidationException("Zero length path edge.");
+            else if(Distance(c.Start,c.End)<=1e-7)throw CadMessage.Failure("Db.ZeroLengthPathEdge","Zero length path edge.");
             if(i>0&&Distance(Curves[i-1].End,c.Start)>1e-7)
-                throw new CadValidationException("Path order/direction has a gap. Choose the directed chain explicitly.");
+                throw CadMessage.Failure("Db.PathOrderDirectionGapChoose","Path order/direction has a gap. Choose the directed chain explicitly.");
         }
         if(Distance(Curves[0].Start,Curves[^1].End)<=1e-7)
-            throw new CadValidationException("This sweep contract requires an open path.");
+            throw CadMessage.Failure("Db.SweepContractRequiresOpenPath","This sweep contract requires an open path.");
     }
     private static double Distance(Point2d a,Point2d b)=>double.Hypot(a.X-b.X,a.Y-b.Y);
 }
@@ -78,7 +78,7 @@ public sealed record AuthoringSection(SketchProfile Profile,RigidTransform3d Pla
     {
         p.Validate();
         if(!p.Holes.IsEmpty||!p.PolygonHoles.IsEmpty||!p.MixedHoles.IsEmpty||!p.SplineHoles.IsEmpty||!p.Islands.IsEmpty)
-            throw new CadValidationException("Each loft correspondence channel contains one boundary; author holes as explicit child channels.");
+            throw CadMessage.Failure("Db.LoftCorrespondenceChannelContainsBoundary","Each loft correspondence channel contains one boundary; author holes as explicit child channels.");
     }
 }
 
@@ -100,19 +100,19 @@ public sealed record SweepSupportSurface(int UDegree,int VDegree,ImmutableArray<
     {
         if(UKnots.IsDefault||VKnots.IsDefault||UMultiplicities.IsDefault||VMultiplicities.IsDefault||Poles.IsDefault||Weights.IsDefault||
            UDegree is <1 or >25||VDegree is <1 or >25||UCount<2||Poles.Length>MaximumPoles||Poles.Length%UCount!=0||VCount<2||!Weights.IsEmpty&&Weights.Length!=Poles.Length)
-            throw new CadValidationException("Invalid copied support surface tables.");
+            throw CadMessage.Failure("Db.InvalidCopiedSupportSurfaceTables","Invalid copied support surface tables.");
         static void Knots(ImmutableArray<double> knots,ImmutableArray<int> multiplicities,int degree,int count)
         {
-            if(knots.Length<2||knots.Length!=multiplicities.Length)throw new CadValidationException("Invalid support surface knots.");
+            if(knots.Length<2||knots.Length!=multiplicities.Length)throw CadMessage.Failure("Db.InvalidSupportSurfaceKnots","Invalid support surface knots.");
             long total=0;
             for(int i=0;i<knots.Length;i++)
             {
                 CadGuard.Finite(knots[i]);
                 if(i>0&&knots[i]<=knots[i-1]||multiplicities[i]<1||multiplicities[i]>(i==0||i==knots.Length-1?degree+1:degree))
-                    throw new CadValidationException("Support surface knots must increase with valid multiplicities.");
+                    throw CadMessage.Failure("Db.SupportSurfaceKnotsIncreaseValid","Support surface knots must increase with valid multiplicities.");
                 total+=multiplicities[i];
             }
-            if(total!=count+degree+1)throw new CadValidationException("Support surface knot multiplicities do not match the poles.");
+            if(total!=count+degree+1)throw CadMessage.Failure("Db.SupportSurfaceKnotMultiplicitiesNot","Support surface knot multiplicities do not match the poles.");
         }
         Knots(UKnots,UMultiplicities,UDegree,UCount);Knots(VKnots,VMultiplicities,VDegree,VCount);
         foreach(var p in Poles)CadGuard.Finite(p.X,p.Y,p.Z);foreach(var w in Weights)CadGuard.Positive(w);
@@ -133,14 +133,14 @@ public sealed record SweepSupport(SweepSupportKind Kind,RigidTransform3d Frame,d
     public void Validate()
     {
         Frame.Validate();
-        if(!Enum.IsDefined(Kind))throw new CadValidationException("Invalid sweep support surface.");
+        if(!Enum.IsDefined(Kind))throw CadMessage.Failure("Db.InvalidSweepSupportSurface","Invalid sweep support surface.");
         if(Kind==SweepSupportKind.Freeform)
         {
-            if(Surface is null||Radius!=0||HalfAngle!=0)throw new CadValidationException("A freeform support is a copied surface without radius or angle.");
+            if(Surface is null||Radius!=0||HalfAngle!=0)throw CadMessage.Failure("Db.FreeformSupportCopiedSurfaceWithout","A freeform support is a copied surface without radius or angle.");
             Surface.Validate();return;
         }
         CadGuard.Positive(Radius);CadGuard.Finite(HalfAngle);
-        if(Surface is not null||(Kind==SweepSupportKind.Cone)!=(HalfAngle!=0)||Math.Abs(HalfAngle)>=Math.PI/2-1e-6)throw new CadValidationException("Invalid sweep support surface.");
+        if(Surface is not null||(Kind==SweepSupportKind.Cone)!=(HalfAngle!=0)||Math.Abs(HalfAngle)>=Math.PI/2-1e-6)throw CadMessage.Failure("Db.InvalidSweepSupportSurface","Invalid sweep support surface.");
     }
     /// <summary>The distance to the surface (signed, outward), and its outward normal. Analytic surfaces only.</summary>
     public (double Distance,Vector3d Normal) At(Vector3d point)
@@ -171,23 +171,23 @@ public sealed record SweepOptions
     public bool IsDefault=>Orientation==SweepOrientation.FollowPath&&EndScale==1&&TwistAngle==0&&Guide is null&&!GuideScales&&Stations.IsEmpty&&Support is null;
     public void Validate(SweepRecipe sweep)
     {
-        if(!Enum.IsDefined(Orientation)||Stations.IsDefault||Stations.Length>64)throw new CadValidationException("Invalid sweep options.");
+        if(!Enum.IsDefined(Orientation)||Stations.IsDefault||Stations.Length>64)throw CadMessage.Failure("Db.InvalidSweepOptions","Invalid sweep options.");
         CadGuard.Positive(EndScale);CadGuard.Finite(TwistAngle);
-        if(EndScale is <1e-3 or >1e3)throw new CadValidationException("The end scale must be between 0.001 and 1000.");
-        if(Math.Abs(TwistAngle)>20*Math.PI)throw new CadValidationException("A sweep twists at most ten turns.");
-        if(GuideScales&&Guide is null)throw new CadValidationException("Choose the guide the section should keep touching.");
+        if(EndScale is <1e-3 or >1e3)throw CadMessage.Failure("Db.EndScaleBetween0001","The end scale must be between 0.001 and 1000.");
+        if(Math.Abs(TwistAngle)>20*Math.PI)throw CadMessage.Failure("Db.SweepTwistsMostTenTurns","A sweep twists at most ten turns.");
+        if(GuideScales&&Guide is null)throw CadMessage.Failure("Db.ChooseGuideSectionShouldKeep","Choose the guide the section should keep touching.");
         if((Orientation==SweepOrientation.KeepParallel?1:0)+(TwistAngle!=0?1:0)+(Guide is null?0:1)+(Support is null?0:1)>1||EndScale!=1&&(TwistAngle!=0||Guide is not null||Support is not null||!Stations.IsEmpty)||
            !Stations.IsEmpty&&(TwistAngle!=0||Guide is not null||Support is not null))
-            throw new CadValidationException("Choose one of keep parallel, twist, guide, support and more sections; an end scale goes with keep parallel only.");
+            throw CadMessage.Failure("Db.ChooseKeepParallelTwistGuide","Choose one of keep parallel, twist, guide, support and more sections; an end scale goes with keep parallel only.");
         Support?.Validate();
-        if(TwistAngle!=0&&sweep.Path.Curves.Length!=1)throw new CadValidationException("A twist needs one straight path.");
+        if(TwistAngle!=0&&sweep.Path.Curves.Length!=1)throw CadMessage.Failure("Db.TwistNeedsStraightPath","A twist needs one straight path.");
         Guide?.Validate();
         if(Stations.IsEmpty)return;
         AuthoringSection.RequireSingleBoundary(sweep.Section.Profile);
         int previous=-1;
         foreach(var s in Stations)
         {
-            if(s is null||s.Section is null||s.AfterEdge<=previous||s.AfterEdge>=sweep.Path.Curves.Length)throw new CadValidationException("Sweep sections follow the path, one at the end of an edge.");
+            if(s is null||s.Section is null||s.AfterEdge<=previous||s.AfterEdge>=sweep.Path.Curves.Length)throw CadMessage.Failure("Db.SweepSectionsFollowPathEnd","Sweep sections follow the path, one at the end of an edge.");
             s.Section.Validate();AuthoringSection.RequireSingleBoundary(s.Section.Profile);previous=s.AfterEdge;
         }
     }
@@ -204,7 +204,7 @@ public sealed record SweepRecipe(AuthoringSection Section,SweepPath Path,GuidedO
     public override void Validate()
     {
         if(Section is null||Path is null||!Enum.IsDefined(Output)||!Enum.IsDefined(Corner))
-            throw new CadValidationException("Invalid sweep payload.");
+            throw CadMessage.Failure("Db.InvalidSweepPayload","Invalid sweep payload.");
         Section.Validate();Path.Validate();Options?.Validate(this);
         if(Output==GuidedOutput.Sheet)AuthoringSection.RequireSingleBoundary(Section.Profile);
     }
@@ -238,20 +238,20 @@ public sealed record LoftOptions(Vector3d? StartPoint=null,Vector3d? EndPoint=nu
     public override int GetHashCode()=>HashCode.Combine(StartPoint,EndPoint,Spacing,StartTangent,EndTangent,Continuity,Guides.Length);
     internal void Validate(LoftRecipe loft)
     {
-        if(!Enum.IsDefined(Continuity)||Guides.IsDefault||Guides.Length>64||Guides.Any(g=>g is null))throw new CadValidationException("Invalid loft options.");
+        if(!Enum.IsDefined(Continuity)||Guides.IsDefault||Guides.Length>64||Guides.Any(g=>g is null))throw CadMessage.Failure("Db.InvalidLoftOptions","Invalid loft options.");
         if(!IsExact)return;
         if(loft.Ruled||StartPoint is not null||EndPoint is not null||loft.Stations.Length<2)
-            throw new CadValidationException("End tangents, continuity and guides need a smooth loft between at least two sections.");
+            throw CadMessage.Failure("Db.EndTangentsContinuityGuidesNeed","End tangents, continuity and guides need a smooth loft between at least two sections.");
         foreach(var tangent in new[]{StartTangent,EndTangent})
-            if(tangent is {} t){CadGuard.Finite(t.X,t.Y,t.Z);if(t.Z<=1e-6||t.Length>1e6)throw new CadValidationException("An end tangent points forward out of its section.");}
+            if(tangent is {} t){CadGuard.Finite(t.X,t.Y,t.Z);if(t.Z<=1e-6||t.Length>1e6)throw CadMessage.Failure("Db.EndTangentPointsForwardOut","An end tangent points forward out of its section.");}
         if(Guides.IsEmpty)return;
         // Between sections the guided surfaces are joined edge to edge (G0); a continuity choice cannot be kept there.
         if(Continuity!=LoftContinuity.Default||loft.Channels.Length!=1)
-            throw new CadValidationException("Loft guides run through the sections of one boundary, with the standard continuity.");
+            throw CadMessage.Failure("Db.LoftGuidesRunThroughSections","Loft guides run through the sections of one boundary, with the standard continuity.");
         foreach(var g in Guides)
         {
             g.Validate();
-            if(g.Curves.Length!=1||g.Curves[0].Expression is not null)throw new CadValidationException("A loft guide is one line, arc, ellipse, Bézier or spline.");
+            if(g.Curves.Length!=1||g.Curves[0].Expression is not null)throw CadMessage.Failure("Db.LoftGuideLineArcEllipse","A loft guide is one line, arc, ellipse, Bézier or spline.");
         }
     }
 }
@@ -264,18 +264,18 @@ public sealed record LoftRecipe(ImmutableArray<RigidTransform3d> Stations,Immuta
     public override void Validate()
     {
         if(!Enum.IsDefined(Output)||Stations.IsDefault||Stations.Length is <1 or >128||Stations.Length+(Options?.StartPoint is null?0:1)+(Options?.EndPoint is null?0:1)<2||Channels.IsDefaultOrEmpty||Channels.Length>64)
-            throw new CadValidationException("Invalid ordered loft sections.");
+            throw CadMessage.Failure("Db.InvalidOrderedLoftSections","Invalid ordered loft sections.");
         foreach(var s in Stations)s.Validate();
         var ids=new HashSet<Guid>();
         foreach(var c in Channels)
         {
             if(c is null||c.Id==Guid.Empty||c.Parent==Guid.Empty||c.Parent==c.Id||!ids.Add(c.Id)||c.Profiles.IsDefault||c.Profiles.Length!=Stations.Length||
                 c.Sources.IsDefault||!c.Sources.IsEmpty&&c.Sources.Length!=Stations.Length)
-                throw new CadValidationException("Loft correspondence identity or station count differs.");
+                throw CadMessage.Failure("Db.LoftCorrespondenceIdentityStationCount","Loft correspondence identity or station count differs.");
             foreach(var profile in c.Profiles)AuthoringSection.RequireSingleBoundary(profile);
         }
         if(Channels.Count(c=>c.Parent is null)!=1||Output==GuidedOutput.Sheet&&Channels.Length!=1)
-            throw new CadValidationException("Loft needs one root boundary; sheet output needs a single channel.");
+            throw CadMessage.Failure("Db.LoftNeedsRootBoundarySheet","Loft needs one root boundary; sheet output needs a single channel.");
         var map=Channels.ToDictionary(c=>c.Id);
         foreach(var c in Channels)
         {
@@ -283,7 +283,7 @@ public sealed record LoftRecipe(ImmutableArray<RigidTransform3d> Stations,Immuta
             while(parent is {} p)
             {
                 if(!map.TryGetValue(p,out var next)||!seen.Add(p)||seen.Count>12)
-                    throw new CadValidationException("Loft channel parent is missing, cyclic or too deep.");
+                    throw CadMessage.Failure("Db.LoftChannelParentMissingCyclic","Loft channel parent is missing, cyclic or too deep.");
                 parent=next.Parent;
             }
         }
@@ -293,14 +293,14 @@ public sealed record LoftRecipe(ImmutableArray<RigidTransform3d> Stations,Immuta
         {
             double progress=(Stations[i].Translation-Stations[0].Translation).Dot(axis);
             if(progress-previous<=1e-6||Stations[i].Rotation.Rotate(Vector3d.UnitZ).Dot(axis)<=1e-7)
-                throw new CadValidationException("Loft section order or normal reverses the authored progression.");
+                throw CadMessage.Failure("Db.LoftSectionOrderNormalReverses","Loft section order or normal reverses the authored progression.");
             previous=progress;
         }
         if(Options is not {} options)return;
         options.Validate(this);
-        if(!Enum.IsDefined(options.Spacing)||Ruled&&options.Spacing!=LoftSpacing.ChordLength)throw new CadValidationException("Section spacing belongs to a smooth loft.");
-        if((options.StartPoint is not null||options.EndPoint is not null)&&Channels.Length!=1)throw new CadValidationException("A loft that ends in a point has one boundary.");
-        if(options.StartPoint is {} start){CadGuard.Finite(start.X,start.Y,start.Z);if((start-Stations[0].Translation).Dot(axis)>=-1e-6)throw new CadValidationException("The start point must lie before the first section.");}
-        if(options.EndPoint is {} end){CadGuard.Finite(end.X,end.Y,end.Z);if((end-Stations[0].Translation).Dot(axis)-previous<=1e-6)throw new CadValidationException("The end point must lie beyond the last section.");}
+        if(!Enum.IsDefined(options.Spacing)||Ruled&&options.Spacing!=LoftSpacing.ChordLength)throw CadMessage.Failure("Db.SectionSpacingBelongsSmoothLoft","Section spacing belongs to a smooth loft.");
+        if((options.StartPoint is not null||options.EndPoint is not null)&&Channels.Length!=1)throw CadMessage.Failure("Db.LoftEndsPointBoundary","A loft that ends in a point has one boundary.");
+        if(options.StartPoint is {} start){CadGuard.Finite(start.X,start.Y,start.Z);if((start-Stations[0].Translation).Dot(axis)>=-1e-6)throw CadMessage.Failure("Db.StartPointLieBeforeFirst","The start point must lie before the first section.");}
+        if(options.EndPoint is {} end){CadGuard.Finite(end.X,end.Y,end.Z);if((end-Stations[0].Translation).Dot(axis)-previous<=1e-6)throw CadMessage.Failure("Db.EndPointLieBeyondLast","The end point must lie beyond the last section.");}
     }
 }

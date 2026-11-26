@@ -14,7 +14,7 @@ public sealed partial class OcctGeometryKernel
 {
     private static SketchCurve2d DirectedCurve(SketchBoundaryCurve edge)
     {
-        if(edge.Expression is not null)throw new CadValidationException("Use the expression chain for an expression path.");
+        if(edge.Expression is not null)throw CadMessage.Failure("Kernel.UseExpressionChain","Use the expression chain for an expression path.");
         if(edge.Freeform is {} freeform)return OcctFreeformSketchGeometry.Create(freeform);
         if(edge.Ellipse is {} ellipse)
         {
@@ -47,7 +47,7 @@ public sealed partial class OcctGeometryKernel
         // display samples. The source recipe and original topology stay intact.
         using var prepared=GuidedSweepPlan.PrepareOffsetCurves(source,GuidedCurveTolerance,64,11);
         if(prepared.Diagnostics.ApproximationError is not {} error||!double.IsFinite(error)||error<0||error>GuidedCurveTolerance)
-            throw new CadValidationException("Guided curve preparation did not meet its declared approximation bound.");
+            throw CadMessage.Failure("Kernel.GuidedCurveApproximationBound","Guided curve preparation did not meet its declared approximation bound.");
         var wire=prepared.RequireShape();RequireClear(wire,token);
         recorder?.Record(GuidedModelingOperation.CurvePreparation,scope,channel,station,[source],wire,prepared.Diagnostics,GuidedCurveTolerance,64,11,
             nativeOptions:new{Tolerance=GuidedCurveTolerance,MaximumSegments=64,MaximumDegree=11});
@@ -63,9 +63,9 @@ public sealed partial class OcctGeometryKernel
     {
         token.ThrowIfCancellationRequested();
         if(!shape.GetValidationReport(geometryChecks:true,exact:true).IsValid)
-            throw new CadValidationException("Guided authoring produced an invalid BRep.");
+            throw CadMessage.Failure("Kernel.GuidedAuthoringInvalidBRep","Guided authoring produced an invalid BRep.");
         if(!shape.GetSelfInterferenceReport().IsClear)
-            throw new CadValidationException("Guided authoring has native self-interference or an unclassified fault.");
+            throw CadMessage.Failure("Kernel.GuidedAuthoringSelfInterference","Guided authoring has native self-interference or an unclassified fault.");
         token.ThrowIfCancellationRequested();
     }
     private static void RequireOutput(Shape shape,GuidedOutput output,CancellationToken token)
@@ -73,7 +73,7 @@ public sealed partial class OcctGeometryKernel
         RequireClear(shape,token);var counts=shape.GetTopologySummary().UniqueCounts;
         if(output==GuidedOutput.Solid?(counts.SolidCount<1||AuthoringMeasure(shape,MassPropertyKind.Volume)<=1e-9):
             (counts.SolidCount!=0||counts.FaceCount==0||AuthoringMeasure(shape,MassPropertyKind.Area)<=1e-9))
-            throw new CadValidationException("Guided authoring output differs from the explicitly requested solid or sheet.");
+            throw CadMessage.Failure("Kernel.GuidedOutputKindMismatch","Guided authoring output differs from the explicitly requested solid or sheet.");
     }
     private static Shape SectionWire(SketchProfile profile,RigidTransform3d frame,CancellationToken token)
     {
@@ -84,7 +84,7 @@ public sealed partial class OcctGeometryKernel
         var wires=face.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);
         try
         {
-            if(wires.Length!=1)throw new CadValidationException("A channel requires exactly one section boundary.");
+            if(wires.Length!=1)throw CadMessage.Failure("Kernel.ChannelNeedsOneSectionBoundary","A channel requires exactly one section boundary.");
             using var transform=OcctGeometryBridge.ToNative(frame);return wires[0].Transformed(transform);
         }
         finally{foreach(var wire in wires)wire?.Dispose();}
@@ -116,7 +116,7 @@ public sealed partial class OcctGeometryKernel
         var tangent=recipe.Path.Placement.Rotation.Rotate(new(first.FirstDerivative.X,first.FirstDerivative.Y,0)).Normalized();
         if((recipe.Section.Placement.Translation-start).Length>1e-6||
             recipe.Section.Placement.Rotation.Rotate(Vector3d.UnitZ).Dot(tangent)<1-1e-7)
-            throw new CadValidationException("Place the section origin at the authored path start with its normal in the forward tangent direction.");
+            throw CadMessage.Failure("Kernel.SectionOriginAtPathStart","Place the section origin at the authored path start with its normal in the forward tangent direction.");
         if(options is not null)RequireSweepStations(recipe,options,ends);
         using var spine=AuthoringPlaced(CopyAuthoringShape(localPath),recipe.Path.Placement);RequireClear(spine,token);
         Vector3d? straightDelta=IsPrismSweep(recipe)?
@@ -126,7 +126,7 @@ public sealed partial class OcctGeometryKernel
         {
             RequireOutput(result,recipe.Output,token);
             if(recipe.Output==GuidedOutput.Solid&&result.GetTopologySummary().UniqueCounts.SolidCount!=1)
-                throw new CadValidationException("A single sweep boundary unexpectedly split into multiple solids.");
+                throw CadMessage.Failure("Kernel.SweepSplitIntoSolids","A single sweep boundary unexpectedly split into multiple solids.");
             return CopyAuthoringShape(result);
         }
         using var guide=options?.Guide is {} guidePath?AuthoringPlaced(CopyAuthoringShape(DirectedPath(guidePath).Wire),guidePath.Placement):
@@ -184,7 +184,7 @@ public sealed partial class OcctGeometryKernel
             },supportFace??preparedGuide,endScale!=1?Cadoryx.NativeOcct.Surfaces.ScalarLawDefinition.Linear(new(0,1),1,endScale):null);
             using var built=plan.Build();
             if(built.Diagnostics.ApproximationError is not {} error||!double.IsFinite(error)||error<0||error>1e-7)
-                throw new CadValidationException(FormattableString.Invariant($"Guided sweep exceeded its native surface approximation bound (estimated {built.Diagnostics.ApproximationError:G3} mm, allowed 1e-7 mm)."));
+                throw CadMessage.Failure("Kernel.GuidedSweepApproximationExceeded",FormattableString.Invariant($"Guided sweep exceeded its native surface approximation bound (estimated {built.Diagnostics.ApproximationError:G3} mm, allowed 1e-7 mm)."),(object?)built.Diagnostics.ApproximationError??"");
             recorder?.Record(GuidedModelingOperation.Sweep,scope,null,null,[preparedSpine!,preparedSection],built.RequireShape(),built.Diagnostics,
                 plan.Options.Tolerance3d,plan.Options.MaximumSegments,plan.Options.MaximumDegree,plan.Options.ToleranceBoundary,plan.Options.ToleranceAngular,plan.Options);
             if(options?.Support is {} on)OcctSweepSupport.Confirm(built.RequireShape(),preparedSpine!,wire,on,token);
@@ -239,26 +239,26 @@ public sealed partial class OcctGeometryKernel
         if(path.Curves.Any(c=>c.Expression is not null))
         {
             var expressions=GuidedExpressionChain(path.Curves,false);
-            if(expressions.IsClosed)throw new CadValidationException("A sweep expression path must remain open.");
+            if(expressions.IsClosed)throw CadMessage.Failure("Kernel.SweepExpressionPathOpen","A sweep expression path must remain open.");
             return(expressions.BuildWire(SketchPlane.XY),expressions.Curves.Select(c=>(c.Evaluate(0),c.Evaluate(1))).ToArray());
         }
         var curves=path.Curves.Select(DirectedCurve).ToArray();var chain=SketchCurveChain2d.Create(curves,requireClosed:false);
         if(chain.IsClosed||!chain.Curves.Select((c,i)=>ReferenceEquals(c,curves[i])).All(x=>x))
-            throw new CadValidationException("Native path preparation attempted to change the authored direction/order.");
+            throw CadMessage.Failure("Kernel.PathPreparationChangedOrder","Native path preparation attempted to change the authored direction/order.");
         return(chain.BuildWire(SketchPlane.XY),curves.Select(c=>(c.Evaluate(0),c.Evaluate(1))).ToArray());
     }
     private static void RequireSweepStations(SweepRecipe recipe,SweepOptions options,(SketchEvaluation Start,SketchEvaluation End)[] ends)
     {
-        if(options.TwistAngle!=0&&!HasLinePrimitive(recipe.Path.Curves[0]))throw new CadValidationException("A twist needs one straight path.");
+        if(options.TwistAngle!=0&&!HasLinePrimitive(recipe.Path.Curves[0]))throw CadMessage.Failure("Kernel.TwistNeedsStraightPath","A twist needs one straight path.");
         Vector3d Direction(SketchEvaluation e)=>recipe.Path.Placement.Rotation.Rotate(new(e.FirstDerivative.X,e.FirstDerivative.Y,0)).Normalized();
         foreach(var station in options.Stations)
         {
             var end=ends[station.AfterEdge].End;var tangent=Direction(end);
             if(station.AfterEdge+1<ends.Length&&Direction(ends[station.AfterEdge+1].Start).Dot(tangent)<1-1e-7)
-                throw new CadValidationException("A section inside the path needs the path to be smooth there.");
+                throw CadMessage.Failure("Kernel.InnerSectionNeedsSmoothPath","A section inside the path needs the path to be smooth there.");
             if((station.Section.Placement.Translation-recipe.Path.Placement.Apply(new(end.Point.X,end.Point.Y,0))).Length>1e-6||
                station.Section.Placement.Rotation.Rotate(Vector3d.UnitZ).Dot(tangent)<1-1e-7)
-                throw new CadValidationException("Place each section origin at its end of the path edge with its normal in the forward tangent direction.");
+                throw CadMessage.Failure("Kernel.SectionOriginsAtPathEnds","Place each section origin at its end of the path edge with its normal in the forward tangent direction.");
         }
     }
     /// <summary>A helix around a straight path that turns evenly by the twist (counter-clockwise seen against the travel when positive).</summary>
@@ -304,7 +304,7 @@ public sealed partial class OcctGeometryKernel
                     token.ThrowIfCancellationRequested();
                     using var p=curve.Value(curve.FirstParameter()+(curve.LastParameter()-curve.FirstParameter())*i/16);
                     using var maker=new global::OCCT.BRepBuilderAPI_MakeVertex(p);using var vertex=new Shape(maker.Vertex());
-                    if(faces.Min(f=>f.DistanceTo(vertex).Distance)>1e-6)throw new CadValidationException("The section does not stay on the guide here; use a guide that starts on the section and spans the whole path.");
+                    if(faces.Min(f=>f.DistanceTo(vertex).Distance)>1e-6)throw CadMessage.Failure("Kernel.SectionLeavesGuide","The section does not stay on the guide here; use a guide that starts on the section and spans the whole path.");
                 }
             }
         }
@@ -316,7 +316,7 @@ public sealed partial class OcctGeometryKernel
         double childVolume=AuthoringMeasure(child,MassPropertyKind.Volume);
         double commonVolume=AuthoringMeasure(common,MassPropertyKind.Volume);
         if(childVolume<=1e-9||Math.Abs(childVolume-commonVolume)>Math.Max(1e-6,childVolume*1e-7))
-            throw new CadValidationException("A guided hole/island is not contained along the entire authored volume.");
+            throw CadMessage.Failure("Kernel.GuidedHoleNotContained","A guided hole/island is not contained along the entire authored volume.");
     }
     private static void ValidatePlanarRegion(SketchProfile root,IReadOnlyList<SketchProfile> holes,IReadOnlyList<SketchProfile> islands,CancellationToken token)
     {
@@ -334,7 +334,7 @@ public sealed partial class OcctGeometryKernel
                 double area=AuthoringMeasure(faces[child],MassPropertyKind.Area);
                 if(wires[parent].DistanceTo(wires[child]).Distance<=1e-7||
                     Math.Abs(AuthoringMeasure(common,MassPropertyKind.Area)-area)>Math.Max(1e-7,area*1e-8))
-                    throw new CadValidationException("A section child must be strictly inside its author-selected parent boundary.");
+                    throw CadMessage.Failure("Kernel.SectionChildOutsideParent","A section child must be strictly inside its author-selected parent boundary.");
             }
             for(int i=1;i<=holes.Count;i++)
             {
@@ -343,7 +343,7 @@ public sealed partial class OcctGeometryKernel
                 {
                     using var common=faces[i].Common(faces[j]);
                     if(wires[i].DistanceTo(wires[j]).Distance<=1e-7||AuthoringMeasure(common,MassPropertyKind.Area)>1e-8)
-                        throw new CadValidationException("Section holes touch or overlap.");
+                        throw CadMessage.Failure("Kernel.SectionHolesOverlap","Section holes touch or overlap.");
                 }
             }
             for(int i=holes.Count+1;i<faces.Count;i++)
@@ -352,7 +352,7 @@ public sealed partial class OcctGeometryKernel
                 {
                     using var common=faces[i].Common(faces[j]);
                     if(wires[i].DistanceTo(wires[j]).Distance<=1e-7||AuthoringMeasure(common,MassPropertyKind.Area)>1e-8)
-                        throw new CadValidationException("Section islands touch or overlap.");
+                        throw CadMessage.Failure("Kernel.SectionIslandsOverlap","Section islands touch or overlap.");
                 }
                 int parents=0;
                 for(int j=1;j<=holes.Count;j++)
@@ -360,7 +360,7 @@ public sealed partial class OcctGeometryKernel
                     using var common=faces[j].Common(faces[i]);double area=AuthoringMeasure(faces[i],MassPropertyKind.Area);
                     if(wires[j].DistanceTo(wires[i]).Distance>1e-7&&Math.Abs(AuthoringMeasure(common,MassPropertyKind.Area)-area)<Math.Max(1e-7,area*1e-8))parents++;
                 }
-                if(parents!=1)throw new CadValidationException("A fixed-profile island must belong strictly to exactly one hole.");
+                if(parents!=1)throw CadMessage.Failure("Kernel.FixedProfileIslandOneHole","A fixed-profile island must belong strictly to exactly one hole.");
             }
         }
         finally{foreach(var face in faces)face?.Dispose();foreach(var wire in wires)wire?.Dispose();}
@@ -429,7 +429,7 @@ public sealed partial class OcctGeometryKernel
                             AuthoringPlaced(OcctSketchProfileGeometry.CreateFace(channel.Profiles[0],false,canonicalExpressions:true),recipe.Stations[0]):null;
                         using var prism=(face??wires[0]).Extrude(direction);RequireOutput(prism,recipe.Output,token);
                         if(recipe.Output==GuidedOutput.Solid&&prism.GetTopologySummary().UniqueCounts.SolidCount!=1)
-                            throw new CadValidationException("A single loft channel unexpectedly split into multiple solids.");
+                            throw CadMessage.Failure("Kernel.LoftChannelSplitIntoSolids","A single loft channel unexpectedly split into multiple solids.");
                         recorder?.Record(GuidedModelingOperation.Prism,"loft-channel",channel.Id,null,[face??wires[0]],prism);
                         built.Add(channel.Id,CopyAuthoringShape(prism));continue;
                     }
@@ -440,7 +440,7 @@ public sealed partial class OcctGeometryKernel
                         {
                             using var written=OcctExactLoft.Build(recipe,wires,guides,token);RequireOutput(written,recipe.Output,token);
                             if(recipe.Output==GuidedOutput.Solid&&written.GetTopologySummary().UniqueCounts.SolidCount!=1)
-                                throw new CadValidationException("A single loft channel unexpectedly split into multiple solids.");
+                                throw CadMessage.Failure("Kernel.LoftChannelSplitIntoSolids","A single loft channel unexpectedly split into multiple solids.");
                             recorder?.Record(GuidedModelingOperation.ExactLoft,"loft-channel",channel.Id,null,[..wires,..guides],written);
                             built.Add(channel.Id,CopyAuthoringShape(written));continue;
                         }
@@ -459,7 +459,7 @@ public sealed partial class OcctGeometryKernel
                         using var result=GuidedLoft.Build(preparedWires,options);
                         var shape=result.RequireShape();RequireOutput(shape,recipe.Output,token);
                         if(recipe.Output==GuidedOutput.Solid&&shape.GetTopologySummary().UniqueCounts.SolidCount!=1)
-                            throw new CadValidationException("A single loft channel unexpectedly split into multiple solids.");
+                            throw CadMessage.Failure("Kernel.LoftChannelSplitIntoSolids","A single loft channel unexpectedly split into multiple solids.");
                         recorder?.Record(GuidedModelingOperation.Loft,"loft-channel",channel.Id,null,preparedWires,shape,result.Diagnostics,
                             options.Tolerance,degree:options.MaximumDegree,nativeOptions:options);
                         built.Add(channel.Id,CopyAuthoringShape(shape));

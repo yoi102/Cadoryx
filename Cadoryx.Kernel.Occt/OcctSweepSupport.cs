@@ -61,18 +61,18 @@ internal static class OcctSweepSupport
     public static (string Kind,SweepSupportSurface Surface) Copy(Shape source)
     {
         using var face=global::OCCT.TopoDSFunctions.Face(source);using var surface=global::OCCT.BRep_Tool.Surface(face);
-        if(surface.IsNull())throw new CadValidationException("The face has no surface.");
+        if(surface.IsNull())throw CadMessage.Failure("Kernel.FaceHasNoSurface","The face has no surface.");
         double u1=0,u2=0,v1=0,v2=0;global::OCCT.BRepTools.UVBounds(face,ref u1,ref u2,ref v1,ref v2);
-        if(!double.IsFinite(u1)||!double.IsFinite(u2)||!double.IsFinite(v1)||!double.IsFinite(v2)||u1>=u2||v1>=v2)throw new CadValidationException("The face has no finite parameter range.");
+        if(!double.IsFinite(u1)||!double.IsFinite(u2)||!double.IsFinite(v1)||!double.IsFinite(v2)||u1>=u2||v1>=v2)throw CadMessage.Failure("Kernel.FaceNoFiniteParameterRange","The face has no finite parameter range.");
         using var type=surface.DynamicType();string kind=type.Name().Replace("Geom_","",StringComparison.Ordinal);
         using(var offset=global::OCCT.Handle_Geom_OffsetSurface.DownCast(surface))if(!offset.IsNull())
-        {using var equivalent=offset.Surface();if(equivalent.IsNull())throw new CadValidationException("An offset surface without an exact equivalent has no exact B-spline form.");}
+        {using var equivalent=offset.Surface();if(equivalent.IsNull())throw CadMessage.Failure("Kernel.OffsetSurfaceNoExactBSpline","An offset surface without an exact equivalent has no exact B-spline form.");}
         using var trimmed=global::OCCT.Handle_Geom_RectangularTrimmedSurface.Create(surface,u1,u2,v1,v2);using var general=trimmed.AsGeom_Surface();
         using var spline=global::OCCT.GeomConvert.SurfaceToBSplineSurface(general);
-        if(spline.IsNull())throw new CadValidationException("The face cannot be written as a B-spline.");
+        if(spline.IsNull())throw CadMessage.Failure("Kernel.FaceNotWritableAsBSpline","The face cannot be written as a B-spline.");
         if(spline.IsUPeriodic())spline.SetUNotPeriodic();if(spline.IsVPeriodic())spline.SetVNotPeriodic();
         int rows=spline.NbUPoles(),columns=spline.NbVPoles();
-        if((long)rows*columns>SweepSupportSurface.MaximumPoles||spline.UDegree()>25||spline.VDegree()>25)throw new CadValidationException("The face is too complex to copy as a support.");
+        if((long)rows*columns>SweepSupportSurface.MaximumPoles||spline.UDegree()>25||spline.VDegree()>25)throw CadMessage.Failure("Kernel.FaceTooComplexForSupport","The face is too complex to copy as a support.");
         var poles=ImmutableArray.CreateBuilder<Vector3d>(rows*columns);var weights=ImmutableArray.CreateBuilder<double>(rows*columns);bool rational=spline.IsURational()||spline.IsVRational();
         for(int i=1;i<=rows;i++)for(int j=1;j<=columns;j++){using var p=spline.Pole(i,j);poles.Add(new(p.X(),p.Y(),p.Z()));weights.Add(spline.Weight(i,j));}
         var copy=new SweepSupportSurface(spline.UDegree(),spline.VDegree(),Enumerable.Range(1,spline.NbUKnots()).Select(spline.UKnot).ToImmutableArray(),
@@ -85,10 +85,10 @@ internal static class OcctSweepSupport
         for(int i=0;i<=8;i++)for(int j=0;j<=8;j++)
         {
             using var p=surface.Value(u1+(u2-u1)*(i+.13)/8.3,v1+(v2-v1)*(j+.29)/8.4);var point=new Vector3d(p.X(),p.Y(),p.Z());size=Math.Max(size,point.Length);
-            if(!(check.At(point).Distance<=1e-8+1e-10*size))throw new CadValidationException("The face was not written exactly as a B-spline.");
+            if(!(check.At(point).Distance<=1e-8+1e-10*size))throw CadMessage.Failure("Kernel.FaceNotExactBSpline","The face was not written exactly as a B-spline.");
             using var q=spline.Value(check.U1+(check.U2-check.U1)*(i+.31)/8.6,check.V1+(check.V2-check.V1)*(j+.17)/8.5);
             using var projection=new global::OCCT.GeomAPI_ProjectPointOnSurf(q,surface,u1-(u2-u1)*.01,u2+(u2-u1)*.01,v1-(v2-v1)*.01,v2+(v2-v1)*.01,1e-12);
-            if(projection.NbPoints()==0||!(projection.LowerDistance()<=1e-8+1e-10*size))throw new CadValidationException("The face was not written exactly as a B-spline.");
+            if(projection.NbPoints()==0||!(projection.LowerDistance()<=1e-8+1e-10*size))throw CadMessage.Failure("Kernel.FaceNotExactBSpline","The face was not written exactly as a B-spline.");
         }
         return(kind,copy);
     }
@@ -102,7 +102,7 @@ internal static class OcctSweepSupport
         foreach(var (point,tangent) in samples)
         {
             var (distance,normal)=support.At(point);
-            if(Math.Abs(distance)>1e-7||Math.Abs(normal.Dot(tangent))>1e-6)throw new CadValidationException("The path does not lie on the support surface.");
+            if(Math.Abs(distance)>1e-7||Math.Abs(normal.Dot(tangent))>1e-6)throw CadMessage.Failure("Kernel.PathNotOnSupportSurface","The path does not lie on the support surface.");
         }
         token.ThrowIfCancellationRequested();
         // The seam goes to the middle of the widest gap around the axis, so that the path does not cross it.
@@ -113,8 +113,8 @@ internal static class OcctSweepSupport
             double gap=i+1<angles.Length?angles[i+1]-angles[i]:angles[0]+2*Math.PI-angles[^1];
             if(gap>widest){widest=gap;seam=angles[i]+gap/2;}
         }
-        if(widest<.15)throw new CadValidationException("The path goes all the way around the support surface.");
-        if(local.Any(p=>double.Hypot(p.X,p.Y)<1e-3*support.Radius))throw new CadValidationException("The path passes too close to the axis of the support surface.");
+        if(widest<.15)throw CadMessage.Failure("Kernel.PathAroundSupportSurface","The path goes all the way around the support surface.");
+        if(local.Any(p=>double.Hypot(p.X,p.Y)<1e-3*support.Radius))throw CadMessage.Failure("Kernel.PathTooCloseToSupportAxis","The path passes too close to the axis of the support surface.");
         var frame=support.Frame;var x=frame.Rotation.Rotate(new Vector3d(Math.Cos(seam),Math.Sin(seam),0));var z=frame.Rotation.Rotate(Vector3d.UnitZ);
         using var origin=new global::OCCT.gp_Pnt(frame.Translation.X,frame.Translation.Y,frame.Translation.Z);using var axis=new global::OCCT.gp_Dir(z.X,z.Y,z.Z);using var zero=new global::OCCT.gp_Dir(x.X,x.Y,x.Z);
         using var axes=new global::OCCT.gp_Ax3(origin,axis,zero);double low=local.Min(p=>p.Z),high=local.Max(p=>p.Z),margin=(high-low)*.25+support.Radius*.25;
@@ -145,11 +145,11 @@ internal static class OcctSweepSupport
             foreach(var (point,tangent) in samples)
             {
                 token.ThrowIfCancellationRequested();var (distance,u,v,normal)=surface.At(point);
-                if(!(distance<=1e-7))throw new CadValidationException(FormattableString.Invariant($"The path leaves the support surface by {(double.IsFinite(distance)?distance:double.NaN):G3} mm; it must lie on it within 1e-7 mm."));
-                if(normal is not {} n)throw new CadValidationException("The path passes a point of the support surface where its normal is not defined.");
-                if(Math.Abs(n.Dot(tangent))>1e-6)throw new CadValidationException("The path does not lie on the support surface.");
+                if(!(distance<=1e-7))throw CadMessage.Failure("Kernel.PathLeavesSupportSurface",FormattableString.Invariant($"The path leaves the support surface by {(double.IsFinite(distance)?distance:double.NaN):G3} mm; it must lie on it within 1e-7 mm."),(double.IsFinite(distance)?distance:double.NaN));
+                if(normal is not {} n)throw CadMessage.Failure("Kernel.PathPassesUndefinedNormal","The path passes a point of the support surface where its normal is not defined.");
+                if(Math.Abs(n.Dot(tangent))>1e-6)throw CadMessage.Failure("Kernel.PathNotOnSupportSurface","The path does not lie on the support surface.");
                 if(previous is {} last&&(Math.Abs(u-last.U)>.25*(surface.U2-surface.U1)||Math.Abs(v-last.V)>.25*(surface.V2-surface.V1)))
-                    throw new CadValidationException("The path crosses the seam of the support surface or goes around it.");
+                    throw CadMessage.Failure("Kernel.PathCrossesSupportSeam","The path crosses the seam of the support surface or goes around it.");
                 previous=(u,v);
             }
             return face;
@@ -160,7 +160,7 @@ internal static class OcctSweepSupport
     public static void Confirm(Shape result,Shape spine,Shape section,SweepSupport support,CancellationToken token)
     {
         using var face=support.Kind==SweepSupportKind.Freeform?Freeform.Face(support):null;using var surface=face is null?null:new Freeform(face);
-        Vector3d Normal(Vector3d p)=>surface is null?support.At(p).Normal:surface.At(p).Normal??throw new CadValidationException("The support surface has no normal on the path.");
+        Vector3d Normal(Vector3d p)=>surface is null?support.At(p).Normal:surface.At(p).Normal??throw CadMessage.Failure("Kernel.SupportSurfaceNoNormalOnPath","The support surface has no normal on the path.");
         var samples=Along(spine,surface is null?12:32).ToArray();var (start,direction)=samples[0];var n=Normal(start);var b=direction.Cross(n);
         var vertices=section.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX);var faces=result.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SHELL);
         try
@@ -173,7 +173,7 @@ internal static class OcctSweepSupport
                 {
                     token.ThrowIfCancellationRequested();var (point,tangent)=samples[i];var normal=normals[i];var q=point+normal*x+tangent.Cross(normal)*y;
                     using var at=new global::OCCT.gp_Pnt(q.X,q.Y,q.Z);using var maker=new global::OCCT.BRepBuilderAPI_MakeVertex(at);using var probe=new Shape(maker.Vertex());
-                    if(faces.Min(f=>f.DistanceTo(probe).Distance)>1e-6)throw new CadValidationException("The section does not keep its angle to the support surface here.");
+                    if(faces.Min(f=>f.DistanceTo(probe).Distance)>1e-6)throw CadMessage.Failure("Kernel.SectionLosesSupportAngle","The section does not keep its angle to the support surface here.");
                 }
             }
         }

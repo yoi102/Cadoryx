@@ -31,14 +31,14 @@ public sealed record DrawingTopologyReference(OccurrencePath Path,DefinitionId D
            Fingerprint is not {Length:64}||!Fingerprint.All(Uri.IsHexDigit)||!double.IsFinite(EdgeParameter)||
            (Kind==TopologyKind.Face?BoundaryEdgeIndex is <0 or >100000:BoundaryEdgeIndex!=-1)||
            (Kind==TopologyKind.Face)!=(Geometry is DrawingAttachmentGeometry.GeneralFace or DrawingAttachmentGeometry.PlaneFace or DrawingAttachmentGeometry.CylinderFace))
-            throw new CadValidationException("Invalid exact drawing attachment.");
+            throw CadMessage.Failure("Db.InvalidExactDrawingAttachment","Invalid exact drawing attachment.");
         CadGuard.Id(DefinitionId);CadGuard.Id(BodyId);CadGuard.Id(Revision);Asset.Validate();LocalPoint.Validate();
         if(FeatureId is {} feature)CadGuard.Id(feature);
         if(HistoryOrigin is {} origin)
         {
             if(origin.HistoryOrigin is not null||origin.FeatureId is null||FeatureId is null||origin.FeatureId==FeatureId||
                !origin.Path.Equals(Path)||origin.DefinitionId!=DefinitionId||origin.Kind!=Kind)
-                throw new CadValidationException("Invalid manufacturing attachment history origin.");
+                throw CadMessage.Failure("Db.InvalidManufacturingAttachmentHistoryOrigin","Invalid manufacturing attachment history origin.");
             origin.Validate(document);
         }
     }
@@ -63,15 +63,15 @@ public sealed record DrawingDatumSymbol(Guid Id,Guid ViewId,string Name,DrawingT
         if(!Enum.IsDefined(FeatureType)||FeatureType==DrawingDatumFeatureType.Surface&&SizeEvidence is not null||
             FeatureType==DrawingDatumFeatureType.CylinderSizeAxis&&(Source.Geometry!=DrawingAttachmentGeometry.CylinderFace||
                 StaleReason is null&&SizeEvidence is null))
-            throw new CadValidationException("A cylindrical datum axis requires complete original size evidence.");
-        if(SizeEvidence is {} evidence){evidence.Validate(document);if(evidence.Source!=Source)throw new CadValidationException("Datum size evidence has a different attachment.");}
+            throw CadMessage.Failure("Db.CylindricalDatumAxisRequiresComplete","A cylindrical datum axis requires complete original size evidence.");
+        if(SizeEvidence is {} evidence){evidence.Validate(document);if(evidence.Source!=Source)throw CadMessage.Failure("Db.DatumSizeEvidenceDifferentAttachment","Datum size evidence has a different attachment.");}
         if(FeatureType!=DrawingDatumFeatureType.PlanarSizeMedianPlane&&PlanarSizeEvidence is not null||
             FeatureType==DrawingDatumFeatureType.PlanarSizeMedianPlane&&(SizeEvidence is not null||StaleReason is null&&PlanarSizeEvidence is null))
-            throw new CadValidationException("A size median plane requires two complete original planar face domains.");
-        if(PlanarSizeEvidence is {} planar){planar.Validate(document);if(planar.Source!=Source)throw new CadValidationException("Median-plane proof has a different first attachment.");}
+            throw CadMessage.Failure("Db.SizeMedianPlaneRequiresTwo","A size median plane requires two complete original planar face domains.");
+        if(PlanarSizeEvidence is {} planar){planar.Validate(document);if(planar.Source!=Source)throw CadMessage.Failure("Db.MedianPlaneProofDifferentFirst","Median-plane proof has a different first attachment.");}
         // I, O and Q are excluded to avoid confusion with numbers; labels are explicit, stable IDs are dependencies.
         if(Name is not {Length:>=1 and <=3}||Name.Any(c=>c is <'A' or >'Z'||c is 'I' or 'O' or 'Q'))
-            throw new CadValidationException("Datum labels use one to three uppercase letters, excluding I, O and Q.");
+            throw CadMessage.Failure("Db.DatumLabelsUseThreeUppercase","Datum labels use one to three uppercase letters, excluding I, O and Q.");
     }
 }
 public sealed record DrawingFeatureControlFrame(Guid Id,Guid ViewId,DrawingTopologyReference Source,
@@ -93,51 +93,51 @@ public sealed record DrawingFeatureControlFrame(Guid Id,Guid ViewId,DrawingTopol
         if(!Enum.IsDefined(Characteristic)||!Enum.IsDefined(Target)||!Enum.IsDefined(MaterialCondition)||
            !double.IsFinite(ToleranceMm)||ToleranceMm is <=0 or >1e6||Datums.IsDefault||Datums.Length>3||
            Datums.Any(id=>id==Guid.Empty)||Datums.Distinct().Count()!=Datums.Length)
-            throw new CadValidationException("Invalid feature control frame.");
+            throw CadMessage.Failure("Db.InvalidFeatureControlFrame","Invalid feature control frame.");
         if(DatumSystem.IsDefault||!DatumSystem.IsEmpty&&!Datums.IsEmpty||DatumSystem.Length>3||
-            DatumSystem.Any(g=>g is null))throw new CadValidationException("Use one ordered datum system with at most three precedence groups.");
+            DatumSystem.Any(g=>g is null))throw CadMessage.Failure("Db.UseOrderedDatumSystemMost","Use one ordered datum system with at most three precedence groups.");
         foreach(var group in DatumSystem)group.Validate();
         var references=ReferencedDatumIds.ToArray();
-        if(references.Distinct().Count()!=references.Length)throw new CadValidationException("A datum cannot be repeated within or across precedence groups.");
+        if(references.Distinct().Count()!=references.Length)throw CadMessage.Failure("Db.DatumCannotRepeatedWithinAcross","A datum cannot be repeated within or across precedence groups.");
         if(DatumBindings.IsDefault||DatumBindings.Length>9||DatumBindings.Any(b=>b is null)||
             (StaleReason is null||!DatumBindings.IsEmpty)&&!DatumBindings.Select(b=>b.Id).SequenceEqual(references))
-            throw new CadValidationException("Control frame datum feature bindings differ from its ordered references.");
+            throw CadMessage.Failure("Db.ControlFrameDatumFeatureBindings","Control frame datum feature bindings differ from its ordered references.");
         foreach(var binding in DatumBindings)
         {
             binding.Source.Validate(document);binding.OppositeSource?.Validate(document);
             if(!Enum.IsDefined(binding.FeatureType)||(binding.FeatureType==DrawingDatumFeatureType.PlanarSizeMedianPlane)!=(binding.OppositeSource is not null))
-                throw new CadValidationException("Invalid datum feature binding type or second size face.");
+                throw CadMessage.Failure("Db.InvalidDatumFeatureBindingType","Invalid datum feature binding type or second size face.");
         }
         if(Target==DrawingToleranceTarget.Surface&&SizeEvidence is not null||Target==DrawingToleranceTarget.Axis&&StaleReason is null&&SizeEvidence is null)
-            throw new CadValidationException("An axis tolerance requires complete original cylindrical size evidence.");
-        if(SizeEvidence is {} evidence){evidence.Validate(document);if(evidence.Source!=Source)throw new CadValidationException("Control frame size evidence has a different attachment.");}
+            throw CadMessage.Failure("Db.AxisToleranceRequiresCompleteOriginal","An axis tolerance requires complete original cylindrical size evidence.");
+        if(SizeEvidence is {} evidence){evidence.Validate(document);if(evidence.Source!=Source)throw CadMessage.Failure("Db.ControlFrameSizeEvidenceDifferent","Control frame size evidence has a different attachment.");}
         if(Target!=DrawingToleranceTarget.MedianPlane&&PlanarSizeEvidence is not null||
             Target==DrawingToleranceTarget.MedianPlane&&(SizeEvidence is not null||StaleReason is null&&PlanarSizeEvidence is null))
-            throw new CadValidationException("A median-plane target requires a complete two-face planar size proof.");
-        if(PlanarSizeEvidence is {} planar){planar.Validate(document);if(planar.Source!=Source)throw new CadValidationException("Median-plane proof has a different first attachment.");}
+            throw CadMessage.Failure("Db.MedianPlaneTargetRequiresComplete","A median-plane target requires a complete two-face planar size proof.");
+        if(PlanarSizeEvidence is {} planar){planar.Validate(document);if(planar.Source!=Source)throw CadMessage.Failure("Db.MedianPlaneProofDifferentFirst","Median-plane proof has a different first attachment.");}
         bool form=Characteristic is DrawingGeometricCharacteristic.Straightness or DrawingGeometricCharacteristic.Flatness or
             DrawingGeometricCharacteristic.Circularity or DrawingGeometricCharacteristic.Cylindricity;
         bool referenceRequired=Characteristic is DrawingGeometricCharacteristic.Parallelism or DrawingGeometricCharacteristic.Perpendicularity or
             DrawingGeometricCharacteristic.Angularity or DrawingGeometricCharacteristic.Position or DrawingGeometricCharacteristic.CircularRunout or DrawingGeometricCharacteristic.TotalRunout;
         if(form&&references.Length!=0||referenceRequired&&references.Length==0)
-            throw new CadValidationException("Form tolerances exclude datums; orientation, position and runout require datums.");
+            throw CadMessage.Failure("Db.FormTolerancesExcludeDatumsOrientation","Form tolerances exclude datums; orientation, position and runout require datums.");
         if(Target==DrawingToleranceTarget.Axis&&Source.Geometry!=DrawingAttachmentGeometry.CylinderFace)
-            throw new CadValidationException("An axis target requires an exact cylindrical face.");
+            throw CadMessage.Failure("Db.AxisTargetRequiresExactCylindrical","An axis target requires an exact cylindrical face.");
         if(Target==DrawingToleranceTarget.Axis&&Characteristic is not (DrawingGeometricCharacteristic.Straightness or
             DrawingGeometricCharacteristic.Parallelism or DrawingGeometricCharacteristic.Perpendicularity or DrawingGeometricCharacteristic.Angularity or DrawingGeometricCharacteristic.Position))
-            throw new CadValidationException("This characteristic requires a surface target.");
+            throw CadMessage.Failure("Db.CharacteristicRequiresSurfaceTarget","This characteristic requires a surface target.");
         if(Target==DrawingToleranceTarget.MedianPlane&&Characteristic is not (DrawingGeometricCharacteristic.Flatness or
             DrawingGeometricCharacteristic.Parallelism or DrawingGeometricCharacteristic.Perpendicularity or DrawingGeometricCharacteristic.Angularity or DrawingGeometricCharacteristic.Position))
-            throw new CadValidationException("This characteristic does not support a planar size median-plane target.");
+            throw CadMessage.Failure("Db.CharacteristicNotSupportPlanarSize","This characteristic does not support a planar size median-plane target.");
         if(DiameterZone&&(Target!=DrawingToleranceTarget.Axis||Characteristic is not (DrawingGeometricCharacteristic.Straightness or
             DrawingGeometricCharacteristic.Parallelism or DrawingGeometricCharacteristic.Perpendicularity or DrawingGeometricCharacteristic.Angularity or DrawingGeometricCharacteristic.Position)))
-            throw new CadValidationException("A diameter zone requires a supported cylindrical axis tolerance.");
+            throw CadMessage.Failure("Db.DiameterZoneRequiresSupportedCylindrical","A diameter zone requires a supported cylindrical axis tolerance.");
         if(MaterialCondition!=DrawingMaterialCondition.None&&!(Target==DrawingToleranceTarget.Axis&&DiameterZone&&
             Characteristic is DrawingGeometricCharacteristic.Straightness or DrawingGeometricCharacteristic.Parallelism or
             DrawingGeometricCharacteristic.Perpendicularity or DrawingGeometricCharacteristic.Angularity or DrawingGeometricCharacteristic.Position||
             Target==DrawingToleranceTarget.MedianPlane&&!DiameterZone&&Characteristic is DrawingGeometricCharacteristic.Flatness or
             DrawingGeometricCharacteristic.Parallelism or DrawingGeometricCharacteristic.Perpendicularity or DrawingGeometricCharacteristic.Angularity or DrawingGeometricCharacteristic.Position))
-            throw new CadValidationException("Material conditions require a supported complete size axis or median plane and its appropriate zone.");
+            throw CadMessage.Failure("Db.MaterialConditionsRequireSupportedComplete","Material conditions require a supported complete size axis or median plane and its appropriate zone.");
     }
 }
 
@@ -151,7 +151,7 @@ public sealed record DrawingAssemblyBalloon(Guid Id,Guid ViewId,DrawingTopologyR
     {
         DrawingAnnotationGuard.Common(Id,ViewId,PositionMm,StaleReason);Source.Validate(document);
         if(ItemNumber is <1 or >9999||Quantity is <1 or >100000||string.IsNullOrWhiteSpace(PartName)||PartName.Length>128||PartName.Any(char.IsControl))
-            throw new CadValidationException("Invalid assembly item number, quantity or part name.");
+            throw CadMessage.Failure("Db.InvalidAssemblyItemNumberQuantity","Invalid assembly item number, quantity or part name.");
     }
 }
 
@@ -171,7 +171,7 @@ internal static class DrawingAnnotationGuard
     {
         if(id==Guid.Empty||view==Guid.Empty||!double.IsFinite(position.X)||!double.IsFinite(position.Y)||
            Math.Abs(position.X)>1e6||Math.Abs(position.Y)>1e6||stale is {Length:>2048})
-            throw new CadValidationException("Invalid manufacturing annotation identity or placement.");
+            throw CadMessage.Failure("Db.InvalidManufacturingAnnotationIdentityPlacement","Invalid manufacturing annotation identity or placement.");
     }
 }
 
@@ -192,7 +192,7 @@ public sealed record DrawingWeldSymbol(Guid Id,Guid ViewId,DrawingTopologyRefere
     {
         DrawingAnnotationGuard.Common(Id,ViewId,PositionMm,StaleReason);Source.Validate(document);
         Detail?.Validate();
-        if(!double.IsFinite(LegMm)||LegMm is <= 0 or > 1000)throw new CadValidationException("Invalid weld symbol leg.");
+        if(!double.IsFinite(LegMm)||LegMm is <= 0 or > 1000)throw CadMessage.Failure("Db.InvalidWeldSymbolLeg","Invalid weld symbol leg.");
     }
 }
 
@@ -206,6 +206,6 @@ public sealed record DrawingSurfaceFinishSymbol(Guid Id,Guid ViewId,DrawingTopol
     public void Validate(DocumentId document)
     {
         DrawingAnnotationGuard.Common(Id,ViewId,PositionMm,StaleReason);Source.Validate(document);
-        if(!double.IsFinite(RaUm)||RaUm is <= 0 or > 1000)throw new CadValidationException("The roughness Ra must be between 0 and 1000 µm.");
+        if(!double.IsFinite(RaUm)||RaUm is <= 0 or > 1000)throw CadMessage.Failure("Db.RoughnessRaBetween01000","The roughness Ra must be between 0 and 1000 µm.");
     }
 }

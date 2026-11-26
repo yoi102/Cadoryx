@@ -5241,6 +5241,47 @@
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
     <value>历史已回退：请在面板中设置尺寸并用“计算预览”插入到此处，或返回历史末端后在视口中绘制。</value>
   </data>
+  <!-- Ribbon regrouping 2026-11-27: tab, group and button labels. -->
+  <data name="RibbonAnalysisManufacturing" xml:space="preserve"><value>分析与制造</value></data>
+  <data name="RibbonClipboard" xml:space="preserve"><value>剪贴板</value></data>
+  <data name="RibbonDocument" xml:space="preserve"><value>文档</value></data>
+  <data name="RibbonHolesPatterns" xml:space="preserve"><value>孔与阵列</value></data>
+  <data name="RibbonDressUp" xml:space="preserve"><value>细节特征</value></data>
+  <data name="RibbonDirectEditing" xml:space="preserve"><value>直接编辑</value></data>
+  <data name="RibbonDatums" xml:space="preserve"><value>基准</value></data>
+  <data name="RibbonAssembly" xml:space="preserve"><value>装配</value></data>
+  <data name="RibbonDraw" xml:space="preserve"><value>绘制</value></data>
+  <data name="RibbonSimulation" xml:space="preserve"><value>仿真</value></data>
+  <data name="RibbonManufacturing" xml:space="preserve"><value>制造</value></data>
+  <data name="RibbonPaste" xml:space="preserve"><value>粘贴</value></data>
+  <data name="RibbonPasteBodies" xml:space="preserve"><value>粘贴已复制的实体</value></data>
+  <data name="RibbonCopyBodies" xml:space="preserve"><value>复制所选实体</value></data>
+  <data name="RibbonSelectAll" xml:space="preserve"><value>选择全部实体</value></data>
+  <data name="RibbonParameters" xml:space="preserve"><value>参数</value></data>
+  <data name="RibbonConfigurations" xml:space="preserve"><value>配置</value></data>
+  <data name="RibbonHole" xml:space="preserve"><value>孔</value></data>
+  <data name="RibbonPattern" xml:space="preserve"><value>阵列</value></data>
+  <data name="RibbonFilletChamfer" xml:space="preserve"><value>圆角/倒角</value></data>
+  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>边线圆角或倒角</value></data>
+  <data name="RibbonCamLabel" xml:space="preserve"><value>2.5 轴加工</value></data>
+  <data name="EditorUnsavedChangesFormat" xml:space="preserve">
+    <value>“{0}”有未保存的更改。关闭前要保存吗？</value>
+  </data>
+  <data name="VaultReleaseConfirmFormat" xml:space="preserve">
+    <value>要发布 {1} 的版本 {0} 吗？发布后不能再回到工作中，此操作无法撤销。</value>
+  </data>
+  <data name="VaultObsoleteConfirmFormat" xml:space="preserve">
+    <value>要将 {1} 的版本 {0} 作废吗？作废后不能恢复，此操作无法撤销。</value>
+  </data>
+  <data name="StaticStudyBodyChangeConfirmFormat" xml:space="preserve">
+    <value>更换实体会删除此算例的 {0} 个约束和 {1} 个载荷。要更换实体吗？</value>
+  </data>
+  <data name="StaticStudyChangeBody" xml:space="preserve">
+    <value>更换实体</value>
+  </data>
+  <data name="EditorOpenBlocked" xml:space="preserve">
+    <value>编辑器窗口已打开。请先在其中完成或关闭它，再修改文档。</value>
+  </data>
   <data name="PickReplaceFaceHint" xml:space="preserve"><value>在视图中单击要替换的面；再次单击则改回 −1（离曲面最近的面）。</value></data>
   <data name="PickFixedFaceHint" xml:space="preserve"><value>在视图中单击保持不动的平面。</value></data>
   <data name="PickBoundaryHint" xml:space="preserve"><value>在视图中单击要填充的自由边界上的一条边。</value></data>

@@ -19,7 +19,7 @@ public sealed record DrawingCylinderSizeEvidence(DrawingTopologyReference Source
             ProvenFaceIndices.Distinct().Count()!=3||!ProvenFaceIndices.Contains(Source.FullTopologyIndex)||
             RingEdgeIndices.IsDefault||RingEdgeIndices.Length is <2 or >32||RingEdgeIndices.Any(i=>i is <0 or >100000)||
             RingEdgeIndices.Distinct().Count()!=RingEdgeIndices.Length||RingEdgeIndices.Intersect(ProvenFaceIndices).Any())
-            throw new CadValidationException("Invalid original cylindrical size feature evidence.");
+            throw CadMessage.Failure("Db.InvalidOriginalCylindricalSizeFeature","Invalid original cylindrical size feature evidence.");
     }
     public bool SameProof(DrawingCylinderSizeEvidence other)=>Source==other.Source&&Origin==other.Origin&&Direction==other.Direction&&
         DiameterMm==other.DiameterMm&&LengthMm==other.LengthMm&&Internal==other.Internal&&

@@ -23,5 +23,5 @@ public partial class RepetitionEditorWindow:MetroWindow
 public sealed class RepetitionEditorHost:IRepetitionEditorHost
 {
     public Task ShowAsync(RepetitionEditorViewModel editor)
-    {new RepetitionEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new RepetitionEditorWindow(editor));
 }

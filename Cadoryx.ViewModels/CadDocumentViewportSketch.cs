@@ -70,7 +70,7 @@ public partial class CadDocumentViewModel
     /// sketching it only switches the shape (a spline being drawn is kept first).</summary>
     [RelayCommand] public void StartViewportSketch(string? shape=null)
     {
-        if(IsReadOnly||IsClosingRequested)return;
+        if(RefuseEdit()||IsReadOnly||IsClosingRequested)return;
         var chosen=Enum.TryParse<ViewportSketchShape>(shape,true,out var parsed)?parsed:ViewportSketchShape.Line;
         if(!IsViewportSketching)
         {

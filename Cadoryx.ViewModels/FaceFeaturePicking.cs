@@ -46,7 +46,7 @@ public partial class FaceFeatureEditorViewModel
         catch(OperationCanceledException){return;}
         // Whatever stops the reading only stops picking; the numbers can still be typed.
         catch(Exception e)
-        {if(!cancel.IsCancellationRequested)faceGridProblem=e.Message;}
+        {if(!cancel.IsCancellationRequested)faceGridProblem=CadMessageText.Of(e);}
         finally{if(ReferenceEquals(faceGridLoad,cancel))faceGridLoad=null;cancel.Dispose();}
         if(!disposed&&!cancel.IsCancellationRequested)NotifyControlPoints();
     }

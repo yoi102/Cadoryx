@@ -10,9 +10,9 @@ public sealed record DeliveryOptions(DeliveryOutput Output=DeliveryOutput.Packag
 {
     public void Validate()
     {
-        if(!Enum.IsDefined(Output))throw new CadValidationException("Unknown delivery output.");
+        if(!Enum.IsDefined(Output))throw CadMessage.Failure("Kernel.UnknownDeliveryOutput","Unknown delivery output.");
         if(Output==DeliveryOutput.ExchangeAudit&&!IncludeStep&&!IncludeIges&&!IncludeStl)
-            throw new CadValidationException("Select at least one exchange format for measurement.");
+            throw CadMessage.Failure("Kernel.DeliveryNeedsExchangeFormat","Select at least one exchange format for measurement.");
         new CadExportOptions(LinearDeflectionMm,AngularDeflectionRad).Validate();
     }
 }

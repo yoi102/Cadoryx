@@ -39,7 +39,7 @@ public sealed partial class OcctGeometryKernel
     {
         using var reader=new BinaryReader(File.OpenRead(path));
         reader.ReadBytes(80);uint count=reader.ReadUInt32();
-        if(count>50_000_000)throw new CadValidationException("The mesh is too large to export.");
+        if(count>50_000_000)throw CadMessage.Failure("Kernel.MeshTooLargeToExport","The mesh is too large to export.");
         var vertices=new List<(float,float,float)>();var index=new Dictionary<(float,float,float),int>();var triangles=new List<(int,int,int)>((int)count);
         int Vertex(){var v=(reader.ReadSingle(),reader.ReadSingle(),reader.ReadSingle());if(!index.TryGetValue(v,out var i)){i=vertices.Count;vertices.Add(v);index[v]=i;}return i;}
         for(uint t=0;t<count;t++)
