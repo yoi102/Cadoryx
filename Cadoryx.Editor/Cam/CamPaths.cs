@@ -44,6 +44,19 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
         return [..Enumerable.Range(1,Math.Max(1,(int)count)).Select(k=>k>=count?bottom:top-k*step)];
     }
 
+    /// <summary>The equal passes, and every one of these heights strictly between top and bottom as a pass of its own; from the top down.</summary>
+    public static ImmutableArray<double> Levels(double top,double bottom,double step,IEnumerable<double> extra)
+    {
+        var levels=Levels(top,bottom,step).ToList();
+        foreach(double z in extra)
+        {
+            CadGuard.Finite(z);
+            if(z<top-1e-9&&z>bottom+1e-9&&levels.All(l=>Math.Abs(l-z)>1e-9))levels.Add(z);
+            if(levels.Count>5000)throw new CadValidationException("The step down gives more than 5000 passes.");
+        }
+        return [..levels.OrderByDescending(z=>z)];
+    }
+
     /// <summary>Every loop is cut at every level; consecutive levels continue without retracting.</summary>
     public CamPathBuilder Contour(IEnumerable<ImmutableArray<CamSegment>> loops)
     {
@@ -64,11 +77,17 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
     /// <summary>Offset loops by depth (the first entry is next to the wall), cut from the inside out, level by level.
     /// The way from a loop to the nearest point of the next one out never leaves the cleared region.</summary>
     public CamPathBuilder Pocket(IReadOnlyList<ImmutableArray<ImmutableArray<CamSegment>>> offsets,CancellationToken token=default)
+        =>Pocket([..Levels(heights.Top,heights.Bottom,operation.StepDown).Select(l=>(l,offsets))],token);
+    /// <summary>The same with the offset loops of each level (an island stands only at the levels below its top), from the top down.</summary>
+    public CamPathBuilder Pocket(IReadOnlyList<(double Level,IReadOnlyList<ImmutableArray<ImmutableArray<CamSegment>>> Offsets)> passes,CancellationToken token=default)
     {
-        var levels=Levels(heights.Top,heights.Bottom,operation.StepDown);double above=heights.Top;
-        var directed=offsets.Select(o=>o.Select(l=>operation.Climb?l:CamOffset.Reversed(l)).ToArray()).ToArray();
-        foreach(double level in levels)
+        if(passes.Count==0)throw new CadValidationException("The operation produced no moves.");
+        for(int i=0;i<passes.Count;i++)
+            if(!(passes[i].Level<(i==0?heights.Top:passes[i-1].Level))||passes[i].Level<heights.Bottom-1e-9||passes[i].Offsets.Count==0)throw new CadValidationException("Invalid pocket passes.");
+        double above=heights.Top;var cache=new Dictionary<object,ImmutableArray<CamSegment>[][]>(ReferenceEqualityComparer.Instance);
+        foreach(var (level,offsets) in passes)
         {
+            if(!cache.TryGetValue(offsets,out var directed))cache[offsets]=directed=[..offsets.Select(o=>o.Select(l=>operation.Climb?l:CamOffset.Reversed(l)).ToArray())];
             var done=directed.Select(d=>new bool[d.Length]).ToArray();
             for(int depth=directed.Length-1;depth>=0;depth--)
                 for(int i=0;i<directed[depth].Length;i++)

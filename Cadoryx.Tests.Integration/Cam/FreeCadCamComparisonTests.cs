@@ -56,14 +56,14 @@ public sealed class FreeCadCamComparisonTests(ITestOutputHelper output)
         Assert.Equal(0,r.GetProperty("sloped").GetInt32());
         // Nothing of the finished part is removed (the tool touches the walls exactly: only the boolean tolerance is left).
         Assert.True(Number("gougeVolume")<=1e-3,"gouge");
-        // What stays: the four corners the tool radius cannot reach, as our program reports them, over the 8 mm of the pocket,
-        // and the stock above the island (Z17 to Z20), which this version does not remove.
-        double corners=(4-Math.PI)*9*8,island=Math.PI*9*3;
+        // What stays: only the four corners the tool radius cannot reach, as our program reports them, over the 8 mm of the pocket.
+        // Until 2026-11-26 the stock above the island (Z17 to Z20, 84.823 mm³) stayed as well; the pocket now cuts over the island down to its top.
+        double corners=(4-Math.PI)*9*8;
         Assert.Contains(program.Results[0].Messages,m=>m.Contains(((4-Math.PI)*9).ToString("0.###",CultureInfo.InvariantCulture),StringComparison.Ordinal));
         var rest=r.GetProperty("rest").EnumerateArray().Select(x=>(Volume:x.GetProperty("volume").GetDouble(),Bottom:x.GetProperty("min")[2].GetDouble())).ToArray();
-        Assert.Equal(corners,rest.Where(x=>x.Bottom<12+1e-6).Sum(x=>x.Volume),3);Assert.Equal(island,rest.Where(x=>x.Bottom>17-1e-6).Sum(x=>x.Volume),3);
-        Assert.Equal(corners+island,Number("restVolume"),3);
-        Assert.Equal(Number("targetVolume")-corners-island,Number("removedVolume"),3);
+        Assert.Equal(corners,rest.Where(x=>x.Bottom<12+1e-6).Sum(x=>x.Volume),3);Assert.True(rest.Where(x=>x.Bottom>=12+1e-6).Sum(x=>x.Volume)<=1e-3,"stock above the island");
+        Assert.Equal(corners,Number("restVolume"),3);
+        Assert.Equal(Number("targetVolume")-corners,Number("removedVolume"),3);
     }
 
     private static string Repository()

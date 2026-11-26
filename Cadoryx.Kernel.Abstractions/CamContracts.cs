@@ -42,7 +42,10 @@ public readonly record struct CamSegment(Point2d Start,Point2d End,Point2d Cente
 
 /// <summary>One closed boundary loop of a horizontal face or sketch region, the region on its left.
 /// Walls: material stands above the region just outside the loop; null when the pieces of the loop disagree.</summary>
-public sealed record CamBoundaryLoop(ImmutableArray<CamSegment> Segments,bool IsOuter,bool? HasWall);
+/// <param name="Top">For an inner loop with a wall (an island) of a face of the body: the highest point of the body over the region inside the loop; otherwise null.</param>
+/// <param name="OpenBelowTop">For such an island: the volume inside its outline, between the face and <paramref name="Top"/>, that is not body
+/// (zero for a straight prism; over lower steps or slopes otherwise), in mm³.</param>
+public sealed record CamBoundaryLoop(ImmutableArray<CamSegment> Segments,bool IsOuter,bool? HasWall,double? Top=null,double OpenBelowTop=0);
 /// <summary>The measured chord error is the largest deviation found at sample points of curves replaced by polylines; zero for lines and arcs only.</summary>
 public sealed record CamBoundary(double Z,ImmutableArray<CamBoundaryLoop> Loops,bool IsApproximate,double MeasuredChordError);
 public sealed record CamPlanarFace(ExactTopologySelection Face,double Z,bool FacesUp,double AreaMm2,Point2d Center);

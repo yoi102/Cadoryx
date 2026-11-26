@@ -21,8 +21,11 @@ public sealed record CamProgram(string GCode,ImmutableArray<CamResult> Results,I
 /// <summary>Generation, staleness and export of machining operations. Tool paths are derived: they are never stored, only the input they were made from.</summary>
 public static class CamService
 {
-    private const string Algorithm="cadoryx-cam-1";
+    // 2: pockets are cut over islands above their tops (2026-11-26); records of version 1 are stale.
+    private const string Algorithm="cadoryx-cam-2";
     public const double StepOverSlack=1e-9;
+    /// <summary>An island stands at a level when its top is higher than the level by more than this (mm).</summary>
+    public const double IslandTolerance=1e-9;
 
     /// <summary>Why the operation cannot be generated from the current document; empty when every reference is current.</summary>
     public static ImmutableArray<string> Problems(DocumentSnapshot doc,CamSetup setup,CamOperation op)
@@ -143,23 +146,51 @@ public static class CamService
             double distance=tool.Radius+op.StockSide+(boundary.IsApproximate?op.ChordTolerance:0);
             if(boundary.IsApproximate)
                 messages.Add(string.Create(CultureInfo.InvariantCulture,$"Approximation: curves that are neither lines nor arcs are polylines within {op.ChordTolerance:0.####} mm (measured {boundary.MeasuredChordError:0.######} mm at sample points); {op.ChordTolerance:0.####} mm of extra stock is left."));
-            var region=Region(op,boundary);shown=[..region.SelectMany(l=>l)];
+            var region=Region(op,boundary);
+            // An island stands at the levels below its top only: at its top and above, the pocket is cut over it.
+            var islands=op.Kind==CamOperationKind.Pocket?boundary.Loops.Where(l=>!l.IsOuter&&l.HasWall==true).ToArray():[];
+            ImmutableArray<CamSegment>[] Standing(double level)=>[boundary.Loops.Single(l=>l.IsOuter).Segments,..islands.Where(i=>i.Top is not {} t||t>level+IslandTolerance).Select(i=>i.Segments)];
+            if(op.Kind==CamOperationKind.Pocket)region=[..Standing(heights.Bottom)];
+            shown=[..region.SelectMany(l=>l)];
             var first=CamOffset.Inward(region,distance,token);
             if(first.IsEmpty)throw new CadValidationException("The tool does not fit into the region (its offset vanishes); use a smaller tool.");
             if(op.Kind==CamOperationKind.Contour)path=new CamPathBuilder(op,heights).Contour(first).Finish().Build();
             else
             {
                 if(op.StepOver>tool.Radius+StepOverSlack)throw new CadValidationException("The step over of a pocket must not exceed the tool radius; larger steps can leave material between the paths.");
-                var offsets=new List<ImmutableArray<ImmutableArray<CamSegment>>>{first};
-                while(true)
+                List<ImmutableArray<ImmutableArray<CamSegment>>> Offsets(ImmutableArray<CamSegment>[] area)
                 {
-                    token.ThrowIfCancellationRequested();
-                    var next=CamOffset.Inward(region,distance+offsets.Count*op.StepOver,token);
-                    if(next.IsEmpty)break;
-                    offsets.Add(next);
-                    if(offsets.Count>2000)throw new CadValidationException("The step over gives more than 2000 offset paths.");
+                    var offsets=new List<ImmutableArray<ImmutableArray<CamSegment>>>();
+                    while(true)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        var next=CamOffset.Inward(area,distance+offsets.Count*op.StepOver,token);
+                        if(next.IsEmpty)break;
+                        offsets.Add(next);
+                        if(offsets.Count>2000)throw new CadValidationException("The step over gives more than 2000 offset paths.");
+                    }
+                    if(offsets.Count==0)throw new CadValidationException("The tool does not fit into the region (its offset vanishes); use a smaller tool.");
+                    return offsets;
                 }
-                path=new CamPathBuilder(op,heights).Pocket(offsets,token).Finish().Build();
+                // Every island top inside the operation is a level of its own, so that the stock over the island is cut flush with it.
+                var levels=CamPathBuilder.Levels(heights.Top,heights.Bottom,op.StepDown,islands.Where(i=>i.Top is not null).Select(i=>i.Top!.Value));
+                var byIslands=new Dictionary<string,IReadOnlyList<ImmutableArray<ImmutableArray<CamSegment>>>>(StringComparer.Ordinal);
+                var passes=new List<(double Level,IReadOnlyList<ImmutableArray<ImmutableArray<CamSegment>>> Offsets)>();
+                foreach(double level in levels)
+                {
+                    var standing=Enumerable.Range(0,islands.Length).Where(i=>islands[i].Top is not {} t||t>level+IslandTolerance).ToArray();
+                    string key=string.Join(",",standing);
+                    if(!byIslands.TryGetValue(key,out var offsets))byIslands[key]=offsets=Offsets(Standing(level));
+                    passes.Add((level,offsets));
+                }
+                path=new CamPathBuilder(op,heights).Pocket(passes,token).Finish().Build();
+                // Over the lower steps or slopes of an island that is not a straight prism its outline still stands: say how much stock that can leave.
+                foreach(var island in islands)
+                {
+                    if(island.Top is not {} top||top<=heights.Bottom+IslandTolerance||island.OpenBelowTop<=1e-3)continue;
+                    var boxes=island.Segments.Select(CamGeometry.Bounds).ToArray();var at=(MinX:boxes.Min(b=>b.MinX),MinY:boxes.Min(b=>b.MinY));
+                    messages.Add(string.Create(CultureInfo.InvariantCulture,$"The island near X{at.MinX:0.###} Y{at.MinY:0.###} is not a straight prism up to its top at Z{top:0.####}: up to {island.OpenBelowTop:0.###} mm³ of stock over its lower steps or slopes inside its outline is left; machine it with another operation."));
+                }
             }
             if(Unreached(region,first,distance,token) is {} left)
             {
