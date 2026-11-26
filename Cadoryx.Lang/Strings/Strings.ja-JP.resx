@@ -3761,6 +3761,9 @@
   <data name="CamPreview" xml:space="preserve"><value>生成した工具経路の上面図</value></data>
   <data name="CamMessages" xml:space="preserve"><value>メッセージ</value></data>
   <data name="CamNotVerified" xml:space="preserve"><value>確認済み：仕上げ形状への食い込みなし、早送りは素材外。未確認：機械の可動範囲、治具、ホルダー、切削条件、実機。</value></data>
+  <data name="SketchPlaneDocument" xml:space="preserve"><value>ドキュメントの作業平面</value></data>
+  <data name="SketchGridStep" xml:space="preserve"><value>グリッド（mm）</value></data>
+  <data name="SketchGridStepHint" xml:space="preserve"><value>スナップ用グリッドの間隔（mm）</value></data>
   <data name="CamEndMill" xml:space="preserve"><value>フラットエンドミル</value></data>
   <data name="CamDrill" xml:space="preserve"><value>ドリル</value></data>
   <data name="CamContour" xml:space="preserve"><value>輪郭</value></data>

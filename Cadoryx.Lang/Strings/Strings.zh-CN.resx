@@ -3761,6 +3761,9 @@
   <data name="CamPreview" xml:space="preserve"><value>已生成刀路的俯视图</value></data>
   <data name="CamMessages" xml:space="preserve"><value>信息</value></data>
   <data name="CamNotVerified" xml:space="preserve"><value>已检查：刀具不切入成品、快移不穿过毛坯。未检查：机床行程、夹具、刀柄、切削参数、任何真实机床。</value></data>
+  <data name="SketchPlaneDocument" xml:space="preserve"><value>文档工作平面</value></data>
+  <data name="SketchGridStep" xml:space="preserve"><value>网格（mm）</value></data>
+  <data name="SketchGridStepHint" xml:space="preserve"><value>捕捉网格的间距（mm）</value></data>
   <data name="CamEndMill" xml:space="preserve"><value>平底铣刀</value></data>
   <data name="CamDrill" xml:space="preserve"><value>钻头</value></data>
   <data name="CamContour" xml:space="preserve"><value>轮廓</value></data>

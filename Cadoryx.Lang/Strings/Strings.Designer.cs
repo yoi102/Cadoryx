@@ -4107,6 +4107,9 @@ namespace Cadoryx.Lang.Strings {
         public static string CamPreview => ResourceManager.GetString("CamPreview", resourceCulture);
         public static string CamMessages => ResourceManager.GetString("CamMessages", resourceCulture);
         public static string CamNotVerified => ResourceManager.GetString("CamNotVerified", resourceCulture);
+        public static string SketchPlaneDocument => ResourceManager.GetString("SketchPlaneDocument", resourceCulture);
+        public static string SketchGridStep => ResourceManager.GetString("SketchGridStep", resourceCulture);
+        public static string SketchGridStepHint => ResourceManager.GetString("SketchGridStepHint", resourceCulture);
         public static string CamEndMill => ResourceManager.GetString("CamEndMill", resourceCulture);
         public static string CamDrill => ResourceManager.GetString("CamDrill", resourceCulture);
         public static string CamContour => ResourceManager.GetString("CamContour", resourceCulture);
