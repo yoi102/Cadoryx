@@ -48,6 +48,10 @@ public sealed partial class EditorBindingTests
         {"DocumentReviewView",typeof(DocumentReviewViewModel)},
         {"Toolboxes/PropertiesToolboxView",typeof(PropertiesToolboxViewModel)},
         {"Toolboxes/ReviewToolboxView",typeof(ReviewToolboxViewModel)},
+        {"Toolboxes/MessagesToolboxView",typeof(MessagesToolboxViewModel)},
+        {"Toolboxes/CommandLineToolboxView",typeof(CommandLineToolboxViewModel)},
+        {"Toolboxes/AiAssistantToolboxView",typeof(AiAssistantToolboxViewModel)},
+        {"Settings/ApplicationSettingsView",typeof(Cadoryx.ViewModels.Settings.ApplicationSettingsViewModel)},
     };
 
     [Theory][MemberData(nameof(Views))]

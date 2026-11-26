@@ -147,6 +147,7 @@ public sealed class CadoryxViewportSettings
     }
 }
 
+/// <summary>Window is kept for settings files that have it; it reads as Single, since a window drag selects in every mode.</summary>
 public enum CadoryxSelectionMode
 {
     Single,
@@ -164,7 +165,7 @@ public sealed class CadoryxInteractionSettings
 
     internal void Normalize()
     {
-        if (!Enum.IsDefined(SelectionMode))
+        if (SelectionMode is not CadoryxSelectionMode.Multiple)
             SelectionMode = CadoryxSelectionMode.Single;
         if (double.IsNaN(OrbitSensitivity) || double.IsInfinity(OrbitSensitivity))
             OrbitSensitivity = 1.0;

@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:dk="clr-namespace:Cadoryx.wpf.Controls"
+             xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -679,7 +680,8 @@
                                     <StackPanel><md:PackIcon Kind="CubeScan" Width="20" Height="20" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.SectionView}}" FontSize="11" Margin="0,3,0,0" /></StackPanel>
                                 </Button>
-                                <Button Click="OnMeasureMenuClicked" Width="80" Height="58"
+                                <!-- No Command, so the implicit style would disable it: it is enabled while a document is open and opens its menu on click. -->
+                                <Button Click="OnMeasureMenuClicked" Width="80" Height="58" IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
                                         AutomationProperties.AutomationId="ViewMeasureButton" ToolTip="{I18N {x:Static r:LangKeys.ViewportMeasurementHint}}">
                                     <Button.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}">

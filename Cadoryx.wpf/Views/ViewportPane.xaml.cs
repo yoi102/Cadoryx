@@ -101,7 +101,7 @@ public partial class ViewportPane
     {
         if(!ReferenceEquals(sender,host)||host?.Viewport is not {} viewport||document is not {} vm)return;
         AttachRadialWindowHook();
-        if(!Guard(()=>{viewport.SetDisplayMode(vm.CurrentDisplayMode);if(IsSecondary&&SavedCamera is null)viewport.SetProjection(CadProjection.Top);if(SavedCamera is {} c)viewport.RestoreCamera(c);viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);viewport.SetConstructionMode(vm.IsViewportConstructing);viewport.SetSection(vm.Review.Section);viewport.SetViewCubeAppearance(ViewCubeAppearance());viewport.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene),SavedCamera is null);}))return;
+        if(!Guard(()=>{viewport.SetDisplayMode(vm.CurrentDisplayMode);if(IsSecondary&&SavedCamera is null)viewport.SetProjection(CadProjection.Top);if(SavedCamera is {} c)viewport.RestoreCamera(c);viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);viewport.SetConstructionMode(vm.IsViewportConstructing);viewport.SetSection(vm.Review.Section);viewport.SetViewCubeAppearance(ViewCubeAppearance());viewport.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);ApplyViewerSettings(viewport);if(!IsSecondary&&SavedCamera is null)ApplyDefaultProjection(viewport);ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene),SavedCamera is null);}))return;
         OnSelection(this,EventArgs.Empty);
         viewport.SelectionChanged+=OnNativeSelection;
         viewport.SectionOffsetRequested+=OnSectionOffset;
@@ -374,8 +374,7 @@ public partial class ViewportPane
                      "SelectionFace"=>document.Review.SelectionLevel==CadSelectionLevel.Face,
                      "SelectionEdge"=>document.Review.SelectionLevel==CadSelectionLevel.Edge,
                      _=>document.Review.SelectionLevel!=CadSelectionLevel.Entity};
-                    item.IsEnabled=!document.Review.HasViewportReview&&!document.IsViewportConstructing&&
-                        !document.IsDrawingDatumPickPending&&document.EditingFeature is null;
+                    item.IsEnabled=document.CanChangeSelectionLevel; // The status bar buttons use the same condition.
                 }
                 UpdateSelectionChecks(item);
             }
@@ -384,7 +383,6 @@ public partial class ViewportPane
         foreach(var menu in ReviewMenu.Items.OfType<MenuItem>())
         {
             if(menu.Tag is not string key||!key.StartsWith("Gizmo",StringComparison.Ordinal))continue;
-            menu.Header=Strings.ResourceManager.GetString(key,Strings.Culture)??key;
             menu.IsChecked=host.Viewport?.GizmoMode==(key switch
             {
                 "GizmoScale"=>OccurrenceGizmoMode.Scale,
@@ -657,9 +655,26 @@ public partial class ViewportPane
     private void OnApplicationSettingsChanged(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(MainWindowViewModel.ApplicationSettings))
-            Guard(()=>{host?.Viewport?.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);if(host is not null)host.RadialMenuEnabled=main?.ApplicationSettings.RadialMenu.IsEnabled??true;radialMenu.Close();});
+            Guard(()=>{host?.Viewport?.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);if(host?.Viewport is {} viewport){ApplyViewerSettings(viewport);viewport.Redraw();}if(host is not null)host.RadialMenuEnabled=main?.ApplicationSettings.RadialMenu.IsEnabled??true;radialMenu.Close();});
         else if(e.PropertyName==nameof(MainWindowViewModel.CurrentCultureLCID))
             Guard(()=>host?.Viewport?.SetViewCubeAppearance(ViewCubeAppearance()));
+    }
+    // The viewport and interaction settings of the application that the viewer itself carries out.
+    private void ApplyViewerSettings(OcctViewport viewport)
+    {
+        if(main?.ApplicationSettings is not {} settings)return;
+        viewport.SetTrihedronVisible(settings.Viewport.ShowAxes);
+        viewport.SetNavigation(settings.Interaction.OrbitSensitivity,settings.Interaction.InvertOrbitVerticalAxis,settings.Interaction.InvertZoom);
+        viewport.ClickTogglesSelection=settings.Interaction.SelectionMode==CadoryxSelectionMode.Multiple;
+    }
+    // A new view starts in the default projection: axonometric, the front view, or axonometric seen in perspective.
+    private void ApplyDefaultProjection(OcctViewport viewport)
+    {
+        switch(main?.ApplicationSettings.Viewport.Projection)
+        {
+            case CadoryxProjection.Orthographic:viewport.SetProjection(CadProjection.Front);break;
+            case CadoryxProjection.Perspective:viewport.SetPerspective(true);break;
+        }
     }
     private ViewerCubeAppearance ViewCubeAppearance()
     {
@@ -944,6 +959,9 @@ public partial class ViewportPane
             Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
+        // Enter with a calculated preview keeps it, as the Confirm button does; starting the tool again would throw it away.
+        if(shortcut.Key==0x0D&&shortcut.Modifiers==0&&document is {HasPreview:true} previewed)
+        {if(previewed.ConfirmCommand.CanExecute(null))_=previewed.ConfirmCommand.ExecuteAsync(null);return;}
         // Space or Enter repeats the last ribbon tool (SolidWorks uses Enter).
         if(shortcut.Key is 0x20 or 0x0D&&shortcut.Modifiers==0){if(main?.RepeatLastCommandCommand.CanExecute(null)==true)main.RepeatLastCommandCommand.Execute(null);return;}
         // Run the main window's own key binding, so the viewport answers exactly the shortcuts the window and its menu show.

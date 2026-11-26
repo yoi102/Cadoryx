@@ -78,6 +78,41 @@ public partial class CadDocumentViewModel : ObservableDocument
         "Box" or "Wedge" or "Cylinder" or "Cone"=>Label("PrimitiveHeight","Height Z"),"Extrude"=>Label("SizeZDistance","Distance"),_=>null
     };
     public string? SizeWLabel=>ToolKind=="Wedge"?Label("PrimitiveTopWidth","Top width (0 = ridge)"):null;
+    /// <summary>Only a cone may have a zero second size (its top radius); a box depth or a torus tube must stay positive.</summary>
+    public double SizeYMinimum=>ToolKind=="Cone"?0:0.001;
+    /// <summary>The tool's name in the interface language, also the default name of what it makes.</summary>
+    public static string ToolName(string kind)=>Strings.ResourceManager.GetString(kind switch{"Extrude"=>"PolygonExtrude","Revolve"=>"PolygonRevolve",_=>kind},Strings.Culture)??kind;
+    /// <summary>The tools drawn in the viewport: the primitives and the profile tools.</summary>
+    public static bool IsDrawingKind(string kind)=>IsPrimitiveKind(kind)||kind is "Extrude" or "Revolve";
+    // Each primitive starts from sizes of its own instead of the previous tool's numbers (a box width is no cylinder radius).
+    private static (double X,double Y,double Z,double W)? DefaultSizes(string kind)=>kind switch
+    {
+        "Box"=>(40,30,20,double.NaN),"Cylinder"=>(15,double.NaN,40,double.NaN),"Sphere"=>(20,double.NaN,double.NaN,double.NaN),
+        "Cone"=>(20,0,40,double.NaN),"Torus"=>(30,8,double.NaN,double.NaN),"Wedge"=>(40,30,20,0),_=>null
+    }; // NaN: a size the tool does not use keeps its value (the extrusion distance is the Z size).
+    private string automaticObjectName=ToolName("Box");
+    /// <summary>A name the user typed is theirs; the automatic one follows the tool and the language.</summary>
+    private void SetAutomaticObjectName(){ObjectName=automaticObjectName=ToolName(ToolKind);}
+    private bool HasAutomaticObjectName=>string.IsNullOrWhiteSpace(ObjectName)||ObjectName==automaticObjectName;
+    /// <summary>The selection level (body, face, edge) can change now; measuring, sectioning, drawing, a datum pick and feature editing keep it.</summary>
+    public bool CanChangeSelectionLevel=>!Review.HasViewportReview&&!IsViewportConstructing&&!IsDrawingDatumPickPending&&EditingFeature is null;
+    private void OnReviewPropertyChanged(object? sender,PropertyChangedEventArgs e)
+    {if(e.PropertyName is null or nameof(DocumentReviewViewModel.HasViewportReview))OnPropertyChanged(nameof(CanChangeSelectionLevel));}
+    private static readonly string[] StatusKeys=["ToolStatusHint","ViewportDrawingHint","ViewportProfileDrawingHint","CalculatingPreview","PreviewReadyStatus",
+        "EmptyPreviewStatus","CommittedStatus","CanceledStatus","HistoryCursorHint","LinkedSketchHint","PickProfile","EditingFeatureStatus","HistoryEditRequiresEnd",
+        "UnsupportedFeatureEdit","ViewportPlaneUnavailable","ViewportDrawingReadOnly","ViewportDrawingRolledBack"];
+    /// <summary>After a language change: the labels, the automatic object name and a status text that came from the resources.</summary>
+    public void RefreshLanguage()
+    {
+        RefreshScaleSummaryLanguage();
+        foreach(var name in new[]{nameof(ViewportDrawingLabel),nameof(ViewportDrawingHint),nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(ProfileInputHint),nameof(TargetPartHint)})
+            OnPropertyChanged(name);
+        // Renaming drops a pending preview, so a name waiting in one keeps the language it was made in.
+        if(EditingFeature is null&&!IsWorking&&!HasPreview&&HasAutomaticObjectName)SetAutomaticObjectName();
+        foreach(var key in StatusKeys)
+            foreach(var culture in new[]{System.Globalization.CultureInfo.InvariantCulture,System.Globalization.CultureInfo.GetCultureInfo("zh-CN"),System.Globalization.CultureInfo.GetCultureInfo("ja-JP")})
+                if(Strings.ResourceManager.GetString(key,culture) is {} old&&old==ToolStatus){ToolStatus=Strings.ResourceManager.GetString(key,Strings.Culture)??old;return;}
+    }
     public bool HasSizeX=>IsPrimitiveKind(ToolKind);
     public bool HasSizeY=>SizeYLabel is not null;
     public bool HasSizeZ=>SizeZLabel is not null;
@@ -148,7 +183,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(kind is not (TopologyKind.Face or TopologyKind.Edge))
             throw new ArgumentOutOfRangeException(nameof(kind));
         CancelDrawingDatumPick();
-        drawingDatumPickPending=true;drawingTopologyPick=exactTopology;
+        drawingDatumPickPending=true;drawingTopologyPick=exactTopology;OnPropertyChanged(nameof(CanChangeSelectionLevel));
         drawingPickCancellation=new();
         DrawingDatumPickRequested?.Invoke(this,kind);
     }
@@ -156,7 +191,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         bool active=drawingDatumPickPending||drawingPickCancellation is not null;
         drawingPickGeneration++;drawingPickCancellation?.Cancel();drawingPickCancellation?.Dispose();drawingPickCancellation=null;
-        drawingDatumPickPending=false;
+        drawingDatumPickPending=false;OnPropertyChanged(nameof(CanChangeSelectionLevel));
         if(active)DrawingDatumPickRequested?.Invoke(this,null);
     }
     public async Task ReceiveDrawingDatumPickAsync(OccurrencePath path,BodyId body,int index,string fingerprint)
@@ -164,7 +199,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(!drawingDatumPickPending||IsDetached)return;
         long generation=drawingPickGeneration;bool topology=drawingTopologyPick;
         var token=drawingPickCancellation?.Token??CancellationToken.None;
-        drawingDatumPickPending=false;
+        drawingDatumPickPending=false;OnPropertyChanged(nameof(CanChangeSelectionLevel));
         try
         {
             using var capture=Session.Capture();var current=capture.Snapshot;
@@ -269,7 +304,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public ObservableCollection<ProfilePointViewModel> ProfilePoints {get;}=[new(0,0),new(30,0),new(30,20),new(0,20)];
     [ObservableProperty] private string toolKind="Box";
     [ObservableProperty] private bool isViewportConstructing;
-    [ObservableProperty] private string objectName="Box";
+    [ObservableProperty] private string objectName=ToolName("Box");
     [ObservableProperty] private double sizeX=40;
     [ObservableProperty] private double sizeY=30;
     [ObservableProperty] private double sizeZ=20;
@@ -296,7 +331,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         Session=session;History=new(this);observedSnapshot=session.Snapshot;scaleReport=DocumentScaleReport.Measure(session.Snapshot,session.Assets);
         this.kernel=kernel;this.log=log;
-        Review=new(this,kernel);
+        Review=new(this,kernel);Review.PropertyChanged+=OnReviewPropertyChanged;
         ExternalPartStorage=externalPartStorage;ExternalPartFiles=externalPartFiles;
         FileService=fileService;
         Id="document."+Guid.NewGuid().ToString("N");Context=this;
@@ -326,14 +361,16 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         preservedCurveProfile=null;originalRevolveAngle=null;independentRevolveAxis=null;SelectedRevolveAxis=null;RefreshRevolveAxes();OnPropertyChanged(nameof(CanEditProfilePoints));
         if(ProfilePoints.Count<3){ProfilePoints.Clear();foreach(var p in new[]{new Point2d(0,0),new(30,0),new(30,20),new(0,20)})ProfilePoints.Add(new(p.X,p.Y));}
-        IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;UseLinkedSketch=false;SelectedSketchProfile=null;placementRotation=Quaterniond.Identity;ToolKind=kind;ObjectName=kind;ToolStatus=Strings.ToolStatusHint;
+        IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;UseLinkedSketch=false;SelectedSketchProfile=null;placementRotation=Quaterniond.Identity;ToolKind=kind;SetAutomaticObjectName();ToolStatus=Strings.ToolStatusHint;
         if(Selection.Items.FirstOrDefault() is {} selection)SelectedTargetPart=Session.Snapshot.Bodies[selection.BodyId].PartId;
         else if(Selection.Occurrence is {} path&&Session.Snapshot.Definitions[OccurrencePlacement.Resolve(Session.Snapshot,path).Slot.DefinitionId] is PartDefinition part)SelectedTargetPart=part.Id;
         BeginViewportConstruction();
     }
     [RelayCommand] public void BeginViewportConstruction()
     {
-        if(IsReadOnly||EditingFeature is not null||!(IsPrimitiveKind(ToolKind)||ToolKind is "Extrude" or "Revolve"))return;
+        if(IsReadOnly&&IsDrawingKind(ToolKind))
+        {ToolStatus=Strings.ResourceManager.GetString(Session.Snapshot.Extensions.IsDefaultOrEmpty?"ViewportDrawingRolledBack":"ViewportDrawingReadOnly",Strings.Culture)!;return;}
+        if(IsReadOnly||EditingFeature is not null||!IsDrawingKind(ToolKind))return;
         InvalidatePreview();constructionStage=0;IsViewportConstructing=true;
         ToolStatus=ViewportDrawingHint;
     }
@@ -577,7 +614,14 @@ public partial class CadDocumentViewModel : ObservableDocument
         new AddBodyCommand(recipe,ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null),recipe));
     partial void OnUseLinkedSketchChanged(bool value){InvalidatePreview();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ProfileInputHint));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));}
-    partial void OnToolKindChanged(string value){foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));RefreshSketchProfiles();}
+    partial void OnToolKindChanged(string value){foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));OnPropertyChanged(nameof(SizeYMinimum));
+        // A new tool for a new object (not while a feature is reopened with its own numbers): its default sizes, and its name unless the user typed one.
+        if(EditingFeature is null)
+        {
+            if(DefaultSizes(value) is {} d){if(double.IsFinite(d.X))SizeX=d.X;if(double.IsFinite(d.Y))SizeY=d.Y;if(double.IsFinite(d.Z))SizeZ=d.Z;if(double.IsFinite(d.W))SizeW=d.W;}
+            if(HasAutomaticObjectName)SetAutomaticObjectName();
+        }
+        RefreshSketchProfiles();}
     partial void OnSelectedSketchProfileChanged(SketchProfileChoice? value){autoNestedSource=null;AutoNestStatus=string.Empty;RefreshHoleChoices();InvalidatePreview();OnPropertyChanged(nameof(CanChooseSketchHoles));}
     partial void OnSelectedTargetPartChanged(DefinitionId? value){if(!refreshingTargets){RefreshSketchProfiles();RefreshRevolveAxes();}}
     private void RefreshSketchProfiles()
@@ -940,7 +984,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             try{((EventHandler)observer)(this,EventArgs.Empty);}catch(Exception ex){Report(ex);}
         Detaching=null;
         InvalidatePreview();Session.Changed-=OnDocumentChanged;Session.StatusChanged-=OnSessionStatus;Session.ObserverFailed-=OnObserverFailed;
-        PropertyChanged-=OnPropertiesChanged;foreach(var p in ProfilePoints)p.PropertyChanged-=OnProfilePointChanged;
+        PropertyChanged-=OnPropertiesChanged;Review.PropertyChanged-=OnReviewPropertyChanged;foreach(var p in ProfilePoints)p.PropertyChanged-=OnProfilePointChanged;
         Placement.Dispose();AssemblyConstraints.Dispose();History.Dispose();Review.Dispose();
     }
     public void Report(Exception error)
@@ -995,6 +1039,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     private void OnPropertiesChanged(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(IsActive)&&IsActive)Activated?.Invoke(this,EventArgs.Empty);
+        if(e.PropertyName is nameof(IsViewportConstructing) or nameof(EditingFeature))OnPropertyChanged(nameof(CanChangeSelectionLevel));
         if(e.PropertyName is nameof(ToolKind) or nameof(ObjectName) or nameof(SizeX) or nameof(SizeY) or nameof(SizeZ) or nameof(SizeW) or nameof(PositionX) or nameof(PositionY) or nameof(PositionZ) or nameof(AngleDegrees))
             InvalidatePreview();
         if(!refreshingTargets&&e.PropertyName is nameof(SelectedTargetPart) or nameof(SelectedCreationLayer) or nameof(SelectedCreationMaterial))InvalidatePreview();

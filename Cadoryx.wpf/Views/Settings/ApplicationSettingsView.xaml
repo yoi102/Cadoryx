@@ -125,11 +125,7 @@
                                                    Minimum="1" Maximum="180" Interval="1"
                                                    Margin="0,4,0,14" Width="220"
                                                    HorizontalAlignment="Left" />
-                                <CheckBox Content="{I18N {x:Static r:LangKeys.ShowFramesPerSecond}}"
-                                          IsChecked="{Binding ShowFramesPerSecond}"
-                                          Margin="0,0,0,10" />
-                                <CheckBox Content="{I18N {x:Static r:LangKeys.Antialiasing}}"
-                                          IsChecked="{Binding IsAntialiasingEnabled}" />
+                                <!-- The frame-rate counter and anti-aliasing are not offered: the viewer cannot switch them (see ViewerRendering). -->
                             </StackPanel>
                         </ScrollViewer>
                     </DataTemplate>

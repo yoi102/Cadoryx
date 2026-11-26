@@ -22,8 +22,8 @@
    <MenuItem Header="{I18N {x:Static r:LangKeys.HighlightWhileHover}}" IsCheckable="True" IsChecked="{Binding HighlightWhileHover,Mode=TwoWay}"
              AutomationProperties.AutomationId="ViewportHighlightWhileHover"/>
    <Separator/>
-   <MenuItem Header="Move" Tag="GizmoMove" IsCheckable="True" Click="OnGizmoModeClicked"/>
-   <MenuItem Header="Scale" Tag="GizmoScale" IsCheckable="True" Click="OnGizmoModeClicked"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoMove}}" Tag="GizmoMove" IsCheckable="True" Click="OnGizmoModeClicked"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoScale}}" Tag="GizmoScale" IsCheckable="True" Click="OnGizmoModeClicked"/>
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewIsolate}}" Command="{Binding IsolateCommand}"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHide}}" Command="{Binding HideCommand}"/>

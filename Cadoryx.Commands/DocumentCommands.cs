@@ -80,7 +80,8 @@ public sealed class AddBodyCommand(GeometryRecipe recipe,string name,DefinitionI
             var part=target;
             if(part is null)
             {
-                part=new(DefinitionId.New(),"Part 1",[],[]);
+                // The first part takes its name in the interface language, like the documents and sketches.
+                part=new(DefinitionId.New(),string.Format(Strings.DefaultPartNameFormat,1),[],[]);
                 var root=(AssemblyDefinition)doc.Definitions[doc.RootAssemblyId];
                 doc=doc with {Definitions=doc.Definitions.Add(part.Id,part).SetItem(root.Id,root with {Children=root.Children.Add(new(ComponentSlotId.New(),part.Id,part.Name,RigidTransform3d.Identity))})};
             }

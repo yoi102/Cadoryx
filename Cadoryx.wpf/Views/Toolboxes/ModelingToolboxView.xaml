@@ -13,9 +13,7 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="12">
-            <TextBlock Text="{I18N {x:Static r:LangKeys.ModelingParameters}}"
-                       FontSize="18"
-                       Margin="0,0,0,10" />
+            <!-- The dock header already names the panel ("Modeling parameters"); no second heading here. -->
 
             <StackPanel>
                 <StackPanel.Style>
@@ -142,7 +140,7 @@
                     <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeY}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
                     <TextBlock Text="{Binding Document.SizeYLabel}" />
                     <mah:NumericUpDown x:Name="ModelingSizeYInput" Value="{Binding Document.SizeY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       Minimum="0" Margin="0,2,0,8" />
+                                       Minimum="{Binding Document.SizeYMinimum}" Margin="0,2,0,8" />
                 </StackPanel>
                 <StackPanel>
                     <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeZ}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>

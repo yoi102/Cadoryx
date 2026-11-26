@@ -16,7 +16,6 @@ using Cadoryx.ViewModels.Services.Platform.Settings;
 using Cadoryx.wpf;
 using Cadoryx.wpf.Controls;
 using Cadoryx.wpf.Views;
-using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
@@ -204,7 +203,7 @@ public sealed partial class EditorWindowTests
         {
             await desktop.Run(async ()=>
             {
-                Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();Ioc.Default.ConfigureServices(provider);
+                Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();
                 Exception? thrown=null;void Unhandled(object s,System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e){thrown??=e.Exception;e.Handled=true;}
                 Application.Current.DispatcherUnhandledException+=Unhandled;
                 var window=provider.GetRequiredService<MainWindow>();var main=(MainWindowViewModel)window.DataContext;
@@ -253,7 +252,7 @@ public sealed partial class EditorWindowTests
         {
             await desktop.Run(async ()=>
             {
-                Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();Ioc.Default.ConfigureServices(provider);
+                Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();
                 var culture=provider.GetRequiredService<IApplicationCultureService>();
                 culture.ChangeCulture(1033); // Windows in English, as on the machine where this was found.
                 var store=provider.GetRequiredService<IApplicationSettingsStore>();var saved=store.Load();saved.General.CultureLcid=2052;store.Save(saved);

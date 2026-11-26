@@ -140,7 +140,7 @@
                 </StackPanel>
                 <Rectangle Style="{StaticResource StatusDivider}" />
                 <!-- Selection filter: whole bodies, faces or edges (also in the viewport menu). -->
-                <StackPanel x:Name="SelectionLevelInputs" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel x:Name="SelectionLevelInputs" Orientation="Horizontal" VerticalAlignment="Center" IsEnabled="{Binding ActiveDocument.CanChangeSelectionLevel, FallbackValue=False}">
                     <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionEntity}}"
                                  IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Entity}">
                         <md:PackIcon Kind="CubeOutline" Width="16" Height="16" />

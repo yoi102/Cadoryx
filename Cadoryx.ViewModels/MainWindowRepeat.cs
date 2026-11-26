@@ -23,7 +23,7 @@ public partial class MainWindowViewModel
     {
         if(lastCommand is not {} last||!last.Command.CanExecute(last.Parameter))return;
         last.Command.Execute(last.Parameter);
-        CommandLine.RecordAction("Repeat: "+last.Name);
+        CommandLine.RecordAction(string.Format(Cadoryx.Lang.Strings.Strings.TerminalRepeatFormat,last.Name));
     }
     private bool CanRepeatLastCommand()=>lastCommand is {} last&&last.Command.CanExecute(last.Parameter);
 }

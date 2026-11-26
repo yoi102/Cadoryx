@@ -204,16 +204,18 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         CurrentCultureLCID = lcid;
         _cultureSettingService.ChangeCulture(lcid);
-        OnPropertyChanged(nameof(HistoryQueryTitle));
-        OnPropertyChanged(nameof(GridVisibleLabel));
-        OnPropertyChanged(nameof(GridSpacingLabel));
-        OnPropertyChanged(nameof(GridSnapLabel));
-        OnPropertyChanged(nameof(GridDisplayHint));
-        ActiveDocument?.RefreshScaleSummaryLanguage();
-        ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();
-        OnPropertyChanged(nameof(DocumentSettingsTitle));
+        RefreshLanguage();
         _applicationSettings.General.CultureLcid = lcid;
         _applicationSettingsStore.Save(_applicationSettings);
+    }
+    /// <summary>Texts made in code follow a language change: every open document, the panels and their titles.</summary>
+    private void RefreshLanguage()
+    {
+        foreach(var name in new[]{nameof(HistoryQueryTitle),nameof(GridVisibleLabel),nameof(GridSpacingLabel),nameof(GridSnapLabel),nameof(GridDisplayHint),nameof(DocumentSettingsTitle)})
+            OnPropertyChanged(name);
+        foreach(var doc in Documents)doc.RefreshLanguage();
+        ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();
+        Modeling.RefreshLanguage();Messages.RefreshLanguage();CommandLine.RefreshLanguage();AiAssistant.RefreshLanguage();
     }
 
     [RelayCommand]
@@ -320,7 +322,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void FitView()
     {
         if(ActiveDocument is not {} doc)return;
-        doc.FitView();CommandLine.RecordAction("Fit view");
+        doc.FitView();CommandLine.RecordAction(Strings.TerminalFitView);
     }
 
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
@@ -328,13 +330,16 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if(ActiveDocument is not {} doc)return;
         doc.SetView(viewName switch{"Front"=>CadProjection.Front,"Top"=>CadProjection.Top,"Right"=>CadProjection.Right,"Back"=>CadProjection.Back,"Bottom"=>CadProjection.Bottom,"Left"=>CadProjection.Left,_=>CadProjection.Axonometric});
-        CommandLine.RecordAction($"View: {viewName}");
+        string view=Strings.ResourceManager.GetString(viewName is "Back" or "Bottom" or "Left"?"View"+viewName:viewName,Strings.Culture)??viewName;
+        CommandLine.RecordAction(string.Format(Strings.TerminalViewFormat,view));
     }
     [RelayCommand] private async Task StartToolAsync(string kind)
     {
         if(ActiveDocument is null)await NewAsync();
         ActiveDocument?.StartTool(kind);
-        if(ActiveDocument?.IsViewportConstructing==true)CommandLine.RecordAction($"Tool active: {kind}");
+        if(ActiveDocument?.IsViewportConstructing==true)CommandLine.RecordAction(string.Format(Strings.TerminalToolActiveFormat,CadDocumentViewModel.ToolName(kind)));
+        // A read-only document does not start drawing; say why instead of doing nothing.
+        else if(ActiveDocument is {IsReadOnly:true} doc&&CadDocumentViewModel.IsDrawingKind(kind))StatusText=doc.ToolStatus;
     }
     [RelayCommand] private void SetDisplay(string mode)
     {
@@ -576,6 +581,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         var previousActive=ActiveDocument;
         var doc=new CadDocumentViewModel(session,kernel,log,storage,files,documentFiles);
+        doc.Review.HighlightWhileHover=_applicationSettings.Interaction.EnablePreselection;
         doc.Activated+=OnDocumentActivated;doc.CloseRequested+=OnDocumentCloseRequested;doc.LocalFeatureEditRequested+=OnLocalFeatureEditRequested;doc.RepetitionEditRequested+=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested+=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested+=OnHoleEditRequested;doc.ExtrusionEditRequested+=OnExtrusionEditRequested;doc.GuidedEditRequested+=OnGuidedEditRequested;doc.FaceFeatureEditRequested+=OnFaceFeatureEditRequested;doc.SheetMetalEditRequested+=OnSheetMetalEditRequested;doc.WeldmentEditRequested+=OnWeldmentEditRequested;doc.ContourLocalEditRequested+=OnContourLocalEditRequested;
         session.StatusChanged+=OnDocumentStatus;
         try{Documents.Add(doc);_dockLayoutService.OpenDocument(doc);ActiveDocument=doc;doc.IsActive=true;}
@@ -725,11 +731,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void ApplyApplicationSettings(CadoryxApplicationSettings settings)
     {
+        bool preselection = _applicationSettings.Interaction.EnablePreselection;
         _applicationSettings.CopyFrom(settings);
         ApplySettingsToServices(_applicationSettings);
         UpdateMcpService();
         CurrentCultureLCID = _applicationSettings.General.CultureLcid;
-        OnPropertyChanged(nameof(HistoryQueryTitle));
+        RefreshLanguage();
+        // Hover highlighting is the default of every view; a change applies to the open documents too.
+        if (preselection != _applicationSettings.Interaction.EnablePreselection)
+            foreach (var doc in Documents) doc.Review.HighlightWhileHover = _applicationSettings.Interaction.EnablePreselection;
         IsDarkTheme = _applicationSettings.General.IsDarkTheme;
         OnPropertyChanged(nameof(ApplicationSettings));
         StatusText = Strings.ApplicationSettingsApplied;

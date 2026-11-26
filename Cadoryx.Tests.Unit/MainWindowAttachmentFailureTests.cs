@@ -22,7 +22,7 @@ using Cadoryx.Db.Features;
 
 namespace Cadoryx.Tests;
 
-public sealed class MainWindowAttachmentFailureTests
+public sealed partial class MainWindowAttachmentFailureTests
 {
     [Theory]
     [InlineData(1)]
@@ -232,7 +232,7 @@ public sealed class MainWindowAttachmentFailureTests
         private readonly CadDocumentStorage storage = new();
         private readonly Dictionary<Type, object> anchorables;
         private readonly AiAssistantToolboxViewModel assistant;
-        internal Fixture()
+        internal Fixture(CadoryxApplicationSettings? settings = null)
         {
             Workspace = new(Kernel, Assets, new InlineSessionDispatcher());
             var icons = new Icons(); var commands = new CadCommandLineService();
@@ -300,7 +300,7 @@ public sealed class MainWindowAttachmentFailureTests
             });
             Main = new(dock, null!,
                 Proxy<IApplicationCultureService>((_, _) => null), Proxy<IApplicationThemeService>((_, _) => null),
-                Proxy<IApplicationSettingsStore>((m, _) => m.Name == "Load" ? new CadoryxApplicationSettings() : null),
+                Proxy<IApplicationSettingsStore>((m, _) => m.Name == "Load" ? settings ?? new CadoryxApplicationSettings() : null),
                 dialogs, Workspace, Kernel, Assets, importer, storage, fileDialogs, Log, notifications,
                 new DocumentRecoveryService(Unused<IRecoveryStore>()), Unused<IRecoveryStore>(), Unused<IRecoveryDialogService>(),
                 Unused<IDocumentResourcesDialogService>(), Unused<ISketchEditorHost>(), null!, Unused<ILocalFeatureHost>(),

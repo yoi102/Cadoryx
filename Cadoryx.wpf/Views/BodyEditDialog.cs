@@ -71,7 +71,8 @@ internal static class BodyEditDialog
             {
                 var s=current as ScaleRecipe;
                 Row("factor",T("ScaleFactor","Scale factor"),F(s?.Factor??1));
-                Row("cx","X (mm)",F(s?.Center.X??0));Row("cy","Y (mm)",F(s?.Center.Y??0));Row("cz","Z (mm)",F(s?.Center.Z??0));
+                string Center(string axis)=>string.Format(T("ScaleCenterAxisFormat","Centre {0} (mm)"),axis);
+                Row("cx",Center("X"),F(s?.Center.X??0));Row("cy",Center("Y"),F(s?.Center.Y??0));Row("cz",Center("Z"),F(s?.Center.Z??0));
                 break;
             }
             case "Thicken":
@@ -145,6 +146,7 @@ internal static class BodyEditDialog
                     "Rib"=>new RibBodyRequest(Sketch(),N("t"),flip!.IsChecked==true),
                     _=>new SplitBodyRequest(Plane(plane!.SelectedIndex,N("offset"))),
                 };
+                if(Invalid(result) is {} message){result=null;error.Text=message;return;}
                 window.DialogResult=true;
             }
             catch(FormatException ex){error.Text=string.Format(T("InvalidNumberFormat","\"{0}\" is not a number."),ex.Message);}
@@ -154,6 +156,15 @@ internal static class BodyEditDialog
         return window.ShowDialog()==true?result:null;
     }
 
+    /// <summary>Why the numbers cannot make the feature (a scale or a thickness of 0 or less, fewer than two copies), or null.</summary>
+    internal static string? Invalid(BodyEditRequest request)=>request switch
+    {
+        ScaleBodyRequest {Factor:<=0}=>T("ScaleFactorMustBePositive","The scale factor must be greater than 0."),
+        ThickenBodyRequest {Thickness:<=0} or ThinWallBodyRequest {Thickness:<=0} or RibBodyRequest {Thickness:<=0}=>
+            T("ThicknessMustBePositive","The thickness must be greater than 0."),
+        CurvePatternBodyRequest {Count:<2}=>T("CopyCountAtLeastTwo","There must be at least 2 copies."),
+        _=>null
+    };
     private static RigidTransform3d Delta(double x,double y,double z,int axis,double degrees)
     {
         var rotation=Quaterniond.FromAxisAngle(axis switch{0=>new Vector3d(1,0,0),1=>new Vector3d(0,1,0),_=>new Vector3d(0,0,1)},degrees*Math.PI/180);

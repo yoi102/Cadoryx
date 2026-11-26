@@ -230,11 +230,11 @@ public partial class InteractionApplicationSettingsViewModel : ApplicationSettin
     public InteractionApplicationSettingsViewModel(CadoryxInteractionSettings settings)
         : base(Strings.Interaction)
     {
+        // Window selection is not offered: a left drag over empty space selects with a window in every mode.
         SelectionModeOptions =
         [
             new(CadoryxSelectionMode.Single, Strings.SingleSelection),
-            new(CadoryxSelectionMode.Multiple, Strings.MultipleSelection),
-            new(CadoryxSelectionMode.Window, Strings.WindowSelection)
+            new(CadoryxSelectionMode.Multiple, Strings.MultipleSelection)
         ];
         Load(settings);
     }
@@ -267,7 +267,7 @@ public partial class InteractionApplicationSettingsViewModel : ApplicationSettin
 
     private void Load(CadoryxInteractionSettings settings)
     {
-        SelectedSelectionMode = SelectionModeOptions.First(option => option.Mode == settings.SelectionMode);
+        SelectedSelectionMode = SelectionModeOptions.FirstOrDefault(option => option.Mode == settings.SelectionMode) ?? SelectionModeOptions[0];
         EnablePreselection = settings.EnablePreselection;
         InvertOrbitVerticalAxis = settings.InvertOrbitVerticalAxis;
         InvertZoom = settings.InvertZoom;

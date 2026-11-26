@@ -31,7 +31,7 @@ internal static partial class CommandAndAgentSmokeRunner
         if (!workspace.CommandLine.Entries.Any(x => x.Kind == "Output" && x.Text.Contains(document.Session.Snapshot.Name)))
             throw new InvalidOperationException("Command toolbox did not route STATUS to the active document.");
         workspace.FitViewCommand.Execute(null);
-        if (!workspace.CommandLine.Entries.Any(x => x.Kind == "Action" && x.Text == "Fit view"))
+        if (!workspace.CommandLine.Entries.Any(x => x.Kind == "Action" && x.Text == Cadoryx.Lang.Strings.Strings.TerminalFitView))
             throw new InvalidOperationException("Ribbon view command was not printed in the terminal.");
         workspace.CommandLine.CommandText = "LAYERS";
         await workspace.CommandLine.ExecuteCommand.ExecuteAsync(null);

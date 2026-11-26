@@ -13,14 +13,14 @@
   <CheckBox x:Name="VisibleCheck" Content="{I18N {x:Static r:LangKeys.OnlyVisibleObjects}}" IsChecked="True" Margin="0,0,0,16"/>
   <StackPanel x:Name="StlSettings">
    <TextBlock Text="{I18N {x:Static r:LangKeys.LinearDeviation}}"/>
-   <mah:NumericUpDown x:Name="LinearInput" Minimum="0.0001" Maximum="1000" Value="0.1" Interval="0.05" Margin="0,4,0,12"/>
+   <mah:NumericUpDown x:Name="LinearInput" Minimum="0.0001" Maximum="1000" Value="0.1" Interval="0.05" StringFormat="0.####" Margin="0,4,0,12"/>
    <TextBlock Text="{I18N {x:Static r:LangKeys.AngularDeviation}}"/>
-   <mah:NumericUpDown x:Name="AngleInput" Minimum="0.01" Maximum="180" Value="28.64789" Margin="0,4,0,12"/>
+   <mah:NumericUpDown x:Name="AngleInput" Minimum="0.01" Maximum="180" Value="30" Interval="5" StringFormat="0.##" Margin="0,4,0,12"/>
    <CheckBox x:Name="BinaryCheck" Content="{I18N {x:Static r:LangKeys.BinaryStl}}" IsChecked="True" Margin="0,0,0,16"/>
   </StackPanel>
   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
    <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" IsCancel="True" Command="{x:Static md:DialogHost.CloseDialogCommand}" CommandParameter="{x:Static sys:Boolean.FalseString}" Margin="0,0,8,0"/>
-   <Button Content="{I18N {x:Static r:LangKeys.Export}}" Click="ExportClicked"/>
+   <Button x:Name="ExportButton" Content="{I18N {x:Static r:LangKeys.Export}}" IsDefault="True" Click="ExportClicked"/>
   </StackPanel>
  </StackPanel>
 </UserControl>
