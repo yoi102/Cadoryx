@@ -8,5 +8,5 @@
     <ProjectReference Include="../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
   </ItemGroup>
   <!-- The app is an exe; its dependency-free controls are compiled in here to be tested on an unshown tree. -->
-  <ItemGroup><Compile Include="../Cadoryx.wpf/Controls/DialogKeys.cs" Link="Linked/DialogKeys.cs" /><Compile Include="../Cadoryx.wpf/Controls/CommandPalette.cs" Link="Linked/CommandPalette.cs" /><Compile Include="../Cadoryx.wpf/Controls/TextSafeKeyGesture.cs" Link="Linked/TextSafeKeyGesture.cs" /><Compile Include="../Cadoryx.wpf/Controls/DrawingSheetCanvas.cs" Link="Linked/DrawingSheetCanvas.cs" /><Compile Include="../Cadoryx.wpf/Controls/DrawingPrintDocument.cs" Link="Linked/DrawingPrintDocument.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../Cadoryx.wpf/Controls/DialogKeys.cs" Link="Linked/DialogKeys.cs" /><Compile Include="../Cadoryx.wpf/Controls/CommandPalette.cs" Link="Linked/CommandPalette.cs" /><Compile Include="../Cadoryx.wpf/Controls/TextSafeKeyGesture.cs" Link="Linked/TextSafeKeyGesture.cs" /><Compile Include="../Cadoryx.wpf/Controls/DrawingSheetCanvas.cs" Link="Linked/DrawingSheetCanvas.cs" /><Compile Include="../Cadoryx.wpf/Controls/DrawingPrintDocument.cs" Link="Linked/DrawingPrintDocument.cs" /><Compile Include="../Cadoryx.wpf/Controls/WindowFit.cs" Link="Linked/WindowFit.cs" /></ItemGroup>
 </Project>
