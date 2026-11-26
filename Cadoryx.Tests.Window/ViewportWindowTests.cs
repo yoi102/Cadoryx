@@ -159,6 +159,8 @@ public sealed partial class EditorWindowTests
                     var host=await Ready(window);await Until(()=>host.Viewport!.VisibleBodyCount==1);host.Viewport!.FitAll();await HiddenDesktop.Settle(50);
                     var (w,h)=Size(host);await Click(host,w/2,h/2);await Until(()=>document.Selection.Items.Length==1,()=>"Nothing was selected.");
                     Assert.NotEmpty(main.ModelTree.Items);
+                    // Clicking and teardown must not make the review menu: made during shutdown it threw and ended the process.
+                    Assert.All(Tree(window).OfType<ViewportPane>(),p=>Assert.False(p.ReviewMenuCreated));
                     await document.Session.UndoAsync();await Until(()=>host.Viewport.VisibleBodyCount==0);await document.Session.RedoAsync();await Until(()=>host.Viewport.VisibleBodyCount==1);
                     // A second document gets a viewport of its own; switching back shows the first again.
                     main.NewCommand.Execute(null);await Until(()=>main.Documents.Count==2&&main.ActiveDocument!=document);await HiddenDesktop.Settle(100);
@@ -170,7 +172,7 @@ public sealed partial class EditorWindowTests
                     Assert.True(await main.CloseAllAsync());
                 }
                 finally{window.CloseAfterSmoke();await HiddenDesktop.Settle(100);Application.Current.DispatcherUnhandledException-=Unhandled;}
-                Assert.Null(thrown);Assert.Equal(0,OcctViewportHost.LiveCount);
+                Assert.Null(thrown);Assert.Equal(0,OcctViewportHost.LiveCount);Assert.All(Tree(window).OfType<ViewportPane>(),p=>Assert.False(p.ReviewMenuCreated));
             });
         }
         finally

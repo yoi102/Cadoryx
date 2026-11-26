@@ -149,8 +149,8 @@ public partial class ViewportPane
         if(viewport is not null)Retire(()=>
             disposedOwner=viewport.TryObserveRecoverableGraphicsFault(out var observation)&&observation.OwnerDisposed);
         Retire(CancelSceneLoad);Retire(DetachRadialWindowHook);
-        Retire(()=>ReviewMenu.IsOpen=false);Retire(radialMenu.Close);
-        Retire(()=>ReviewMenu.DataContext=null);Retire(StopCameraAnimation);
+        Retire(CloseReviewMenu);Retire(radialMenu.Close);
+        Retire(()=>{if(reviewMenu is {} menu)menu.DataContext=null;});Retire(StopCameraAnimation);
         if(main is {} previousMain){main=null;Retire(()=>previousMain.PropertyChanged-=OnApplicationSettingsChanged);}
         if(vm is not null)
         {
@@ -244,7 +244,7 @@ public partial class ViewportPane
     private void OnDocumentDetaching(object? sender,EventArgs e)=>Detach();
     private void OnCaptureCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v)SavedCamera=v.CaptureCamera();});
     private void OnRestoreCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v&&SavedCamera is {} c){StopCameraAnimation();v.RestoreCamera(c);v.Redraw();}});
-    private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();ReviewMenu.IsOpen=false;radialMenu.Close();StopCameraAnimation();Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
+    private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();CloseReviewMenu();radialMenu.Close();StopCameraAnimation();Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
     private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.Scene));OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnPreview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnFit(object? sender,EventArgs e){if(IsActive)Guard(()=>{if(host?.Viewport is {} viewport)StartCameraAnimation(viewport.CaptureFitTarget());});}
@@ -348,7 +348,15 @@ public partial class ViewportPane
     }
     private void OnFocus(object? sender,Bounds3d bounds){if(IsActive)Guard(()=>{if(host?.Viewport is {} viewport)StartCameraAnimation(viewport.CaptureFocusTarget(bounds));});}
     private void ActivatePane(){if(document is {} vm)vm.Review.ActivePane=IsSecondary?1:0;}
-    internal ContextMenu ReviewMenu=>(ContextMenu)Resources["ReviewContextMenu"];
+    private ContextMenu? reviewMenu;
+    /// <summary>The review menu, made from the resources the first time it is needed.</summary>
+    internal ContextMenu ReviewMenu=>reviewMenu??=(ContextMenu)Resources["ReviewContextMenu"];
+    /// <summary>
+    /// Teardown only closes a menu that exists. Asking for it there would make it, and while the application shuts down with a 3D view open that throws
+    /// and ends the process.
+    /// </summary>
+    internal bool ReviewMenuCreated=>reviewMenu is not null;
+    private void CloseReviewMenu(){if(reviewMenu is {} menu)menu.IsOpen=false;}
     private void OnContextMenu(object? sender,Point screenPoint)
     {
         if(document is null||host is null||!IsLoaded)return;
@@ -540,7 +548,7 @@ public partial class ViewportPane
     private void OnRadialStarted(object? sender,RadialPointerEventArgs e)
     {
         if(document is null||host is null||main is null||!IsLoaded)return;
-        ActivatePane();ReviewMenu.IsOpen=false;
+        ActivatePane();CloseReviewMenu();
         // A new radial gesture freezes the current view just like native
         // navigation. A preceding projection can still have queued frames.
         StopCameraAnimation();
