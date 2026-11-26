@@ -9,7 +9,7 @@ public static class OccurrenceGizmoMath
     public static GeometryRecipe ScalePrimitive(GeometryRecipe recipe,double factor)
     {
         if(!double.IsFinite(factor)||factor is < 0.01 or > 100)
-            throw new CadValidationException("Scale must be between 0.01 and 100.");
+            throw CadMessage.Failure("Ui.ScaleRange","Scale must be between 0.01 and 100.");
         GeometryRecipe scaled=recipe switch
         {
             BoxRecipe box=>box with
@@ -36,7 +36,7 @@ public static class OccurrenceGizmoMath
                 X=wedge.X*factor,Y=wedge.Y*factor,Z=wedge.Z*factor,TopX=wedge.TopX*factor,
                 Placement=Recenter(wedge.Placement,new(wedge.X,wedge.Y,wedge.Z),factor)
             },
-            _=>throw new CadValidationException("Scaling requires a primitive feature.")
+            _=>throw CadMessage.Failure("Ui.ScalingNeedsPrimitive","Scaling requires a primitive feature.")
         };
         scaled.Validate();return scaled;
     }
@@ -48,9 +48,9 @@ public static class OccurrenceGizmoMath
     public static (RigidTransform3d Rigid,double Scale) Decompose(double[] matrix)
     {
         if(matrix is not {Length:12}||matrix.Any(x=>!double.IsFinite(x)))
-            throw new CadValidationException("Manipulator transform is invalid.");
+            throw CadMessage.Failure("Ui.ManipulatorTransformInvalid","Manipulator transform is invalid.");
         double scale=Math.Sqrt(matrix[0]*matrix[0]+matrix[4]*matrix[4]+matrix[8]*matrix[8]);
-        if(scale is < 0.001 or > 1000)throw new CadValidationException("Manipulator scale is out of range.");
+        if(scale is < 0.001 or > 1000)throw CadMessage.Failure("Ui.ManipulatorScaleOutOfRange","Manipulator scale is out of range.");
         double a=matrix[0]/scale,b=matrix[1]/scale,c=matrix[2]/scale;
         double d=matrix[4]/scale,e=matrix[5]/scale,f=matrix[6]/scale;
         double g=matrix[8]/scale,h=matrix[9]/scale,i=matrix[10]/scale;
@@ -58,7 +58,7 @@ public static class OccurrenceGizmoMath
             Math.Abs(c*c+f*f+i*i-1)>1e-3||Math.Abs(a*b+d*e+g*h)>1e-3||
             Math.Abs(a*c+d*f+g*i)>1e-3||Math.Abs(b*c+e*f+h*i)>1e-3||
             a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)<0.999)
-            throw new CadValidationException("Manipulator produced a non-rigid or mirrored transform.");
+            throw CadMessage.Failure("Ui.ManipulatorNonRigid","Manipulator produced a non-rigid or mirrored transform.");
         double x,y,z,w;
         double trace=a+e+i;
         if(trace>0)

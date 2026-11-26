@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Cadoryx.AI.Contracts;
+using Cadoryx.Db;
 
 namespace Cadoryx.AI.LmStudio;
 
@@ -42,7 +43,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
     {
         ArgumentNullException.ThrowIfNull(request);
         if (string.IsNullOrWhiteSpace(request.Model))
-            throw new InvalidOperationException("Select an LM Studio model before sending a message.");
+            throw new CadMessage("Ui.SelectLmStudioModel","Select an LM Studio model before sending a message.").On(new InvalidOperationException("Select an LM Studio model before sending a message."));
 
         var directRecovery = request.PreferDirectResponseForRecovery && request.Tools.Count > 0 &&
             await SupportsDisabledReasoningAsync(request.Endpoint, request.Model, cancellationToken).ConfigureAwait(false);
@@ -75,7 +76,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             !choices[0].TryGetProperty("message", out var message) ||
             message.ValueKind != JsonValueKind.Object)
         {
-            throw new InvalidOperationException("LM Studio returned a response without an assistant message.");
+            throw new CadMessage("Ui.LmStudioNoAssistantMessage","LM Studio returned a response without an assistant message.").On(new InvalidOperationException("LM Studio returned a response without an assistant message."));
         }
 
         // A token-limited response can contain an apparently complete first call
@@ -83,10 +84,11 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         if (choices[0].TryGetProperty("finish_reason", out var finish) &&
             finish.ValueKind == JsonValueKind.String && finish.GetString() == "length")
         {
-            throw new AiResponseTruncatedException(
-                "LM Studio reached a token limit before completing the response. " +
-                "No tool calls from this incomplete response were accepted.",
-                ReasoningDominatedBudget(root, request.MaxOutputTokens));
+            const string truncated = "LM Studio reached a token limit before completing the response. " +
+                "No tool calls from this incomplete response were accepted.";
+            throw new CadMessage("Ui.LmStudioTokenLimit", truncated).On(new AiResponseTruncatedException(
+                truncated,
+                ReasoningDominatedBudget(root, request.MaxOutputTokens)));
         }
 
         var content = message.TryGetProperty("content", out var contentElement) &&
@@ -100,7 +102,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             content = null;
         }
         if (request.FinalResponseOnly && toolCalls.Count > 0)
-            throw new InvalidOperationException("LM Studio requested tools in a final response-only round. No tool calls were accepted.");
+            throw new CadMessage("Ui.LmStudioToolsInFinalRound","LM Studio requested tools in a final response-only round. No tool calls were accepted.").On(new InvalidOperationException("LM Studio requested tools in a final response-only round. No tool calls were accepted."));
         if (finish.ValueKind == JsonValueKind.String && finish.GetString() == "tool_calls" && toolCalls.Count == 0)
             throw InvalidToolCalls();
         var model = root.TryGetProperty("model", out var modelElement)
@@ -268,7 +270,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         if (!Uri.TryCreate($"{normalized}/{relativePath}", UriKind.Absolute, out var uri) ||
             uri.Scheme is not ("http" or "https"))
         {
-            throw new ArgumentException("LM Studio endpoint must be an absolute HTTP or HTTPS URL.", nameof(endpoint));
+            throw new CadMessage("Ui.LmStudioEndpointInvalid","LM Studio endpoint must be an absolute HTTP or HTTPS URL.").On(new ArgumentException("LM Studio endpoint must be an absolute HTTP or HTTPS URL.", nameof(endpoint)));
         }
 
         return uri;
@@ -284,18 +286,20 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         var detail = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (IsContextWindowExceeded(detail))
         {
-            throw new AiContextWindowExceededException(
-                $"LM Studio context window is too small. {detail}".Trim(),
+            var small = $"LM Studio context window is too small. {detail}".Trim();
+            throw new CadMessage("Ui.LmStudioContextTooSmall", small, detail).On(new AiContextWindowExceededException(
+                small,
                 response.StatusCode,
                 ReadTokenCount(detail, "n_prompt_tokens"),
-                ReadTokenCount(detail, "n_ctx"));
+                ReadTokenCount(detail, "n_ctx")));
         }
         if (detail.Length > 800)
             detail = detail[..800];
-        throw new HttpRequestException(
-            $"LM Studio returned {(int)response.StatusCode} ({response.ReasonPhrase}). {detail}".Trim(),
+        var failed = $"LM Studio returned {(int)response.StatusCode} ({response.ReasonPhrase}). {detail}".Trim();
+        throw new CadMessage("Ui.LmStudioHttpError", failed, (int)response.StatusCode, response.ReasonPhrase ?? "", detail).On(new HttpRequestException(
+            failed,
             null,
-            response.StatusCode);
+            response.StatusCode));
     }
 
     private static bool IsContextWindowExceeded(string detail) =>

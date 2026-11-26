@@ -7,6 +7,6 @@ public sealed record SectionCapAppearance(SectionFill Fill=SectionFill.Solid,uin
     public void Validate()
     {
         if(!Enum.IsDefined(Fill)||!Enum.IsDefined(Hatch)||(Argb&0xFF000000u)!=0xFF000000u)
-            throw new CadValidationException("Invalid section fill, hatch or opaque color.");
+            throw CadMessage.Failure("Ui.InvalidSectionCapColors","Invalid section fill, hatch or opaque color.");
     }
 }

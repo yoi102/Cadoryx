@@ -4,6 +4,9 @@
     "net11.0": {
       "cadoryx.ai.contracts": {
         "type": "Project"
+      },
+      "cadoryx.db": {
+        "type": "Project"
       }
     }
   }

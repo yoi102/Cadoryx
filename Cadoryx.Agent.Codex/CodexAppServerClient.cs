@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using Cadoryx.Agent;
 using Cadoryx.AI.Contracts;
+using Cadoryx.Db;
 
 namespace Cadoryx.Agent.Codex;
 
@@ -77,7 +78,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             reportEvent,
             SynchronizationContext.Current);
         if (Interlocked.CompareExchange(ref _activeTurn, active, null) is not null)
-            throw new InvalidOperationException("A Codex turn is already running.");
+            throw new CadMessage("Ui.CodexTurnRunning","A Codex turn is already running.").On(new InvalidOperationException("A Codex turn is already running."));
 
         var interruptRequested = 0;
         void RequestInterrupt()
@@ -432,7 +433,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             !thread.TryGetProperty("id", out var id) ||
             string.IsNullOrWhiteSpace(id.GetString()))
         {
-            throw new InvalidOperationException("Codex app-server did not return a thread id.");
+            throw new CadMessage("Ui.CodexNoThreadId","Codex app-server did not return a thread id.").On(new InvalidOperationException("Codex app-server did not return a thread id."));
         }
 
         _threadId = id.GetString();
@@ -449,7 +450,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         var completion = new TaskCompletionSource<JsonElement>(
             TaskCreationOptions.RunContinuationsAsynchronously);
         if (!_pendingRequests.TryAdd(id, completion))
-            throw new InvalidOperationException("Unable to register Codex app-server request.");
+            throw new CadMessage("Ui.CodexRequestNotRegistered","Unable to register Codex app-server request.").On(new InvalidOperationException("Unable to register Codex app-server request."));
 
         try
         {
@@ -471,7 +472,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
     private async Task WriteMessageAsync(object message, CancellationToken cancellationToken)
     {
         var transport = _transport ??
-                        throw new InvalidOperationException("Codex app-server is not connected.");
+                        throw new CadMessage("Ui.CodexNotConnected","Codex app-server is not connected.").On(new InvalidOperationException("Codex app-server is not connected."));
         var json = JsonSerializer.Serialize(message, JsonOptions);
         await _writeGate.WaitAsync(cancellationToken);
         try
@@ -510,8 +511,9 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
                     await HandleNotificationAsync(method.GetString(), message);
             }
 
-            throw new InvalidOperationException(
-                $"Codex app-server closed its output stream. {transport.GetErrorSummary()}".Trim());
+            var summary = transport.GetErrorSummary();
+            var closed = $"Codex app-server closed its output stream. {summary}".Trim();
+            throw new CadMessage("Ui.CodexOutputClosed", closed, summary).On(new InvalidOperationException(closed));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -532,7 +534,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             var detail = error.TryGetProperty("message", out var errorMessage)
                 ? errorMessage.GetString()
                 : error.GetRawText();
-            completion.TrySetException(new InvalidOperationException($"Codex app-server: {detail}"));
+            completion.TrySetException(new CadMessage("Ui.CodexServerError",$"Codex app-server: {detail}",detail ?? "").On(new InvalidOperationException($"Codex app-server: {detail}")));
             return;
         }
 
@@ -665,7 +667,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             ? errorElement.GetRawText()
             : status ?? "unknown error";
         active.Completion.TrySetException(
-            new InvalidOperationException($"Codex turn ended with status '{status}': {error}"));
+            new CadMessage("Ui.CodexTurnEnded",$"Codex turn ended with status '{status}': {error}",status ?? "",error).On(new InvalidOperationException($"Codex turn ended with status '{status}': {error}")));
     }
 
     private async Task InterruptTurnAsync(string threadId)
@@ -730,7 +732,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         _connectionKey = null;
         _threadId = null;
         _threadKey = null;
-        FailPendingRequests(new InvalidOperationException("Codex app-server connection was reset."));
+        FailPendingRequests(new CadMessage("Ui.CodexConnectionReset","Codex app-server connection was reset.").On(new InvalidOperationException("Codex app-server connection was reset.")));
     }
 
     private void FailPendingRequests(Exception exception)

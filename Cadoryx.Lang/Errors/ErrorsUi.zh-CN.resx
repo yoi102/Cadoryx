@@ -18,8 +18,23 @@
   <data name="Ui.ActiveDocumentNotEditable" xml:space="preserve">
     <value>无法编辑活动文档。</value>
   </data>
+  <data name="Ui.AgentNoToolset" xml:space="preserve">
+    <value>模型请求了工具，但没有可用的代理工具集。</value>
+  </data>
+  <data name="Ui.AgentRequestTooLargeForContext" xml:space="preserve">
+    <value>代理请求无法放入所配置的上下文窗口。</value>
+  </data>
+  <data name="Ui.AgentToolRoundsExceeded" xml:space="preserve">
+    <value>模型超出了代理工具调用的最大轮数。</value>
+  </data>
+  <data name="Ui.AgentToolRoundsExceededFinal" xml:space="preserve">
+    <value>模型超出了代理工具调用的最大轮数；最后的仅响应轮次中的调用均未执行。</value>
+  </data>
   <data name="Ui.AnalyticDatumResolverUnavailable" xml:space="preserve">
     <value>解析基准解析器不可用。</value>
+  </data>
+  <data name="Ui.AngleVertexDiffers" xml:space="preserve">
+    <value>角的顶点必须与两个端点都不同。</value>
   </data>
   <data name="Ui.AssemblyDatumKernelMissing" xml:space="preserve">
     <value>当前几何内核无法求取装配的解析基准。</value>
@@ -33,11 +48,50 @@
   <data name="Ui.BodySelectionChangedDuringManipulation" xml:space="preserve">
     <value>拖动操作期间实体选择已更改。</value>
   </data>
+  <data name="Ui.ChoosePointOrPlaneMeasurement" xml:space="preserve">
+    <value>请选择点测量或平面测量。</value>
+  </data>
   <data name="Ui.ChooseSupportedModelingTool" xml:space="preserve">
     <value>请选择受支持的建模工具。</value>
   </data>
   <data name="Ui.CloseEdgePickerFirst" xml:space="preserve">
     <value>请先关闭现有的边拾取器。</value>
+  </data>
+  <data name="Ui.CodexConnectionReset" xml:space="preserve">
+    <value>与 Codex app-server 的连接已重置。</value>
+  </data>
+  <data name="Ui.CodexExecutableMissing" xml:space="preserve">
+    <value>找不到 Codex 程序：{0}</value>
+  </data>
+  <data name="Ui.CodexExecutableNotFound" xml:space="preserve">
+    <value>找不到 Codex 程序“{0}”。请安装 Codex CLI 或设置其程序路径。</value>
+  </data>
+  <data name="Ui.CodexNoThreadId" xml:space="preserve">
+    <value>Codex app-server 未返回线程 ID。</value>
+  </data>
+  <data name="Ui.CodexNotConnected" xml:space="preserve">
+    <value>Codex app-server 未连接。</value>
+  </data>
+  <data name="Ui.CodexOutputClosed" xml:space="preserve">
+    <value>Codex app-server 关闭了输出流。{0}</value>
+  </data>
+  <data name="Ui.CodexRequestNotRegistered" xml:space="preserve">
+    <value>无法登记 Codex app-server 请求。</value>
+  </data>
+  <data name="Ui.CodexServerError" xml:space="preserve">
+    <value>Codex app-server：{0}</value>
+  </data>
+  <data name="Ui.CodexStartFailed" xml:space="preserve">
+    <value>无法启动 Codex app-server 进程。</value>
+  </data>
+  <data name="Ui.CodexTurnEnded" xml:space="preserve">
+    <value>Codex 轮次以状态“{0}”结束：{1}</value>
+  </data>
+  <data name="Ui.CodexTurnRunning" xml:space="preserve">
+    <value>已有一个 Codex 轮次正在运行。</value>
+  </data>
+  <data name="Ui.CodexWriteFailed" xml:space="preserve">
+    <value>无法写入 Codex app-server（退出代码：{0}）。{1}</value>
   </data>
   <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
     <value>基准请求超出了输入上限。</value>
@@ -69,6 +123,9 @@
   <data name="Ui.ExchangeReaderStartFailed" xml:space="preserve">
     <value>无法启动交换文件读取进程。</value>
   </data>
+  <data name="Ui.FeatureNoDimensionHandles" xml:space="preserve">
+    <value>此特征没有实体尺寸手柄。</value>
+  </data>
   <data name="Ui.FiniteContactRequestTooLarge" xml:space="preserve">
     <value>有限接触请求超出了输入上限。</value>
   </data>
@@ -80,6 +137,12 @@
   </data>
   <data name="Ui.InvalidHandleDimension" xml:space="preserve">
     <value>手柄尺寸无效。</value>
+  </data>
+  <data name="Ui.InvalidSectionCapColors" xml:space="preserve">
+    <value>剖面填充色、剖面线颜色或不透明颜色无效。</value>
+  </data>
+  <data name="Ui.InvalidSectionPlaneOrSlab" xml:space="preserve">
+    <value>剖切平面或薄层厚度无效。</value>
   </data>
   <data name="Ui.KernelCannotClassifyRegions" xml:space="preserve">
     <value>当前内核无法对这些精确区域进行分类。</value>
@@ -96,6 +159,36 @@
   <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
     <value>内核不支持历史诊断。</value>
   </data>
+  <data name="Ui.LmStudioContextTooSmall" xml:space="preserve">
+    <value>LM Studio 的上下文窗口太小。{0}</value>
+  </data>
+  <data name="Ui.LmStudioEndpointInvalid" xml:space="preserve">
+    <value>LM Studio 地址必须是绝对的 HTTP 或 HTTPS URL。</value>
+  </data>
+  <data name="Ui.LmStudioHttpError" xml:space="preserve">
+    <value>LM Studio 返回了 {0}（{1}）。{2}</value>
+  </data>
+  <data name="Ui.LmStudioNoAssistantMessage" xml:space="preserve">
+    <value>LM Studio 返回的响应中没有助手消息。</value>
+  </data>
+  <data name="Ui.LmStudioTokenLimit" xml:space="preserve">
+    <value>LM Studio 在完成响应前达到了令牌上限；未接受此不完整响应中的任何工具调用。</value>
+  </data>
+  <data name="Ui.LmStudioToolsInFinalRound" xml:space="preserve">
+    <value>LM Studio 在最后的仅响应轮次中请求了工具；未接受任何工具调用。</value>
+  </data>
+  <data name="Ui.ManipulatorNonRigid" xml:space="preserve">
+    <value>操纵器产生了非刚性或镜像的变换。</value>
+  </data>
+  <data name="Ui.ManipulatorScaleOutOfRange" xml:space="preserve">
+    <value>操纵器的缩放超出范围。</value>
+  </data>
+  <data name="Ui.ManipulatorTransformInvalid" xml:space="preserve">
+    <value>操纵器的变换无效。</value>
+  </data>
+  <data name="Ui.MeasurementNeedsAllPicks" xml:space="preserve">
+    <value>测量需要按顺序完成全部拾取。</value>
+  </data>
   <data name="Ui.ModelRequestTooLarge" xml:space="preserve">
     <value>模型请求超出了输入上限。</value>
   </data>
@@ -104,6 +197,15 @@
   </data>
   <data name="Ui.NoVaultOpen" xml:space="preserve">
     <value>没有打开的版本库。</value>
+  </data>
+  <data name="Ui.NoVisibleOccurrenceGeometry" xml:space="preserve">
+    <value>没有可见的实例几何。</value>
+  </data>
+  <data name="Ui.OccurrenceNoScaling" xml:space="preserve">
+    <value>此实例不支持缩放。</value>
+  </data>
+  <data name="Ui.OneSectionPlanePerAxis" xml:space="preserve">
+    <value>每个 X/Y/Z 轴最多使用一个剖切平面。</value>
   </data>
   <data name="Ui.PastedImageTooLarge" xml:space="preserve">
     <value>粘贴的图像超过 8 MB。</value>
@@ -126,8 +228,23 @@
   <data name="Ui.RegionsTouchSelectBoundaries" xml:space="preserve">
     <value>草图区域相互接触或相交，请明确选择边界。</value>
   </data>
+  <data name="Ui.ScaleRange" xml:space="preserve">
+    <value>缩放比例必须在 0.01 到 100 之间。</value>
+  </data>
   <data name="Ui.ScalingNeedsBoxOrCylinder" xml:space="preserve">
     <value>缩放需要唯一的一个长方体或圆柱体特征。</value>
+  </data>
+  <data name="Ui.ScalingNeedsPrimitive" xml:space="preserve">
+    <value>缩放需要基本体特征。</value>
+  </data>
+  <data name="Ui.SceneHasNoVisibleBodies" xml:space="preserve">
+    <value>场景中没有可见的实体。</value>
+  </data>
+  <data name="Ui.SectionCappingAspectIncomplete" xml:space="preserve">
+    <value>更改前需要完整的剖面封盖外观。</value>
+  </data>
+  <data name="Ui.SectionClippingNeedsRecovery" xml:space="preserve">
+    <value>剖切状态需要先恢复视口。</value>
   </data>
   <data name="Ui.SelectCurrentLocalFeature" xml:space="preserve">
     <value>请选择要编辑的当前局部特征输出。</value>
@@ -137,6 +254,9 @@
   </data>
   <data name="Ui.SelectDisplayUnit" xml:space="preserve">
     <value>请选择显示单位。</value>
+  </data>
+  <data name="Ui.SelectLmStudioModel" xml:space="preserve">
+    <value>发送消息前请先选择一个 LM Studio 模型。</value>
   </data>
   <data name="Ui.SelectOriginStyle" xml:space="preserve">
     <value>请选择原点样式。</value>
@@ -149,6 +269,9 @@
   </data>
   <data name="Ui.SelectSheetContentToReplace" xml:space="preserve">
     <value>请选择要替换的图纸内容。</value>
+  </data>
+  <data name="Ui.SelectTwoPlanarFaces" xml:space="preserve">
+    <value>请选择两个平面。</value>
   </data>
   <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
     <value>请选择视图和精确的关联对象。</value>

@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Cadoryx.AI.Contracts\Cadoryx.AI.Contracts.csproj" />
+    <ProjectReference Include="..\Cadoryx.Db\Cadoryx.Db.csproj" />
   </ItemGroup>
 
   <ItemGroup>

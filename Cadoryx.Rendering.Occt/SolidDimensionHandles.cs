@@ -17,7 +17,7 @@ public static class SolidDimensionHandles
             BoxRecipe b=>b.Placement,CylinderRecipe c=>c.Placement,ExtrudeRecipe e=>e.Placement,
             SphereRecipe s=>s.Placement,ConeRecipe k=>k.Placement,TorusRecipe t=>t.Placement,WedgeRecipe w=>w.Placement,
             RevolveRecipe r=>r.Placement,
-            _=>throw new NotSupportedException("This feature has no solid dimension handles.")
+            _=>throw new CadMessage("Ui.FeatureNoDimensionHandles","This feature has no solid dimension handles.").On(new NotSupportedException("This feature has no solid dimension handles."))
         };
         var world=occurrence*placement;
         SolidDimensionHandle At(SolidDimension dimension,Vector3d local,Vector3d axis,double value)=>

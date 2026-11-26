@@ -18,8 +18,23 @@
   <data name="Ui.ActiveDocumentNotEditable" xml:space="preserve">
     <value>アクティブなドキュメントは編集できません。</value>
   </data>
+  <data name="Ui.AgentNoToolset" xml:space="preserve">
+    <value>モデルがツールを要求しましたが、使用できるエージェント ツールセットがありません。</value>
+  </data>
+  <data name="Ui.AgentRequestTooLargeForContext" xml:space="preserve">
+    <value>エージェントの要求が、設定されたコンテキスト ウィンドウに収まりません。</value>
+  </data>
+  <data name="Ui.AgentToolRoundsExceeded" xml:space="preserve">
+    <value>モデルがエージェント ツールの最大ラウンド数を超えました。</value>
+  </data>
+  <data name="Ui.AgentToolRoundsExceededFinal" xml:space="preserve">
+    <value>モデルがエージェント ツールの最大ラウンド数を超えました。最後の応答専用ラウンドの呼び出しは実行されていません。</value>
+  </data>
   <data name="Ui.AnalyticDatumResolverUnavailable" xml:space="preserve">
     <value>解析的基準リゾルバーは使用できません。</value>
+  </data>
+  <data name="Ui.AngleVertexDiffers" xml:space="preserve">
+    <value>角の頂点は両方の端点と異なる必要があります。</value>
   </data>
   <data name="Ui.AssemblyDatumKernelMissing" xml:space="preserve">
     <value>現在の幾何カーネルでは、アセンブリの解析的な基準を求められません。</value>
@@ -33,11 +48,50 @@
   <data name="Ui.BodySelectionChangedDuringManipulation" xml:space="preserve">
     <value>操作中にボディの選択が変更されました。</value>
   </data>
+  <data name="Ui.ChoosePointOrPlaneMeasurement" xml:space="preserve">
+    <value>点または平面の測定を選択してください。</value>
+  </data>
   <data name="Ui.ChooseSupportedModelingTool" xml:space="preserve">
     <value>サポートされているモデリング ツールを選択してください。</value>
   </data>
   <data name="Ui.CloseEdgePickerFirst" xml:space="preserve">
     <value>先に既存のエッジ ピッカーを閉じてください。</value>
+  </data>
+  <data name="Ui.CodexConnectionReset" xml:space="preserve">
+    <value>Codex app-server との接続がリセットされました。</value>
+  </data>
+  <data name="Ui.CodexExecutableMissing" xml:space="preserve">
+    <value>Codex 実行ファイルが見つかりません: {0}</value>
+  </data>
+  <data name="Ui.CodexExecutableNotFound" xml:space="preserve">
+    <value>Codex 実行ファイル「{0}」が見つかりません。Codex CLI をインストールするか、実行ファイルのパスを設定してください。</value>
+  </data>
+  <data name="Ui.CodexNoThreadId" xml:space="preserve">
+    <value>Codex app-server がスレッド ID を返しませんでした。</value>
+  </data>
+  <data name="Ui.CodexNotConnected" xml:space="preserve">
+    <value>Codex app-server に接続されていません。</value>
+  </data>
+  <data name="Ui.CodexOutputClosed" xml:space="preserve">
+    <value>Codex app-server が出力ストリームを閉じました。{0}</value>
+  </data>
+  <data name="Ui.CodexRequestNotRegistered" xml:space="preserve">
+    <value>Codex app-server の要求を登録できません。</value>
+  </data>
+  <data name="Ui.CodexServerError" xml:space="preserve">
+    <value>Codex app-server: {0}</value>
+  </data>
+  <data name="Ui.CodexStartFailed" xml:space="preserve">
+    <value>Codex app-server のプロセスを開始できません。</value>
+  </data>
+  <data name="Ui.CodexTurnEnded" xml:space="preserve">
+    <value>Codex のターンが状態「{0}」で終了しました: {1}</value>
+  </data>
+  <data name="Ui.CodexTurnRunning" xml:space="preserve">
+    <value>Codex のターンはすでに実行中です。</value>
+  </data>
+  <data name="Ui.CodexWriteFailed" xml:space="preserve">
+    <value>Codex app-server に書き込めません (終了コード: {0})。{1}</value>
   </data>
   <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
     <value>基準の要求が入力の上限を超えています。</value>
@@ -69,6 +123,9 @@
   <data name="Ui.ExchangeReaderStartFailed" xml:space="preserve">
     <value>交換ファイルの読み取りプロセスを開始できませんでした。</value>
   </data>
+  <data name="Ui.FeatureNoDimensionHandles" xml:space="preserve">
+    <value>このフィーチャーにはソリッドの寸法ハンドルがありません。</value>
+  </data>
   <data name="Ui.FiniteContactRequestTooLarge" xml:space="preserve">
     <value>有限接触の要求が入力の上限を超えています。</value>
   </data>
@@ -80,6 +137,12 @@
   </data>
   <data name="Ui.InvalidHandleDimension" xml:space="preserve">
     <value>ハンドルの寸法が無効です。</value>
+  </data>
+  <data name="Ui.InvalidSectionCapColors" xml:space="preserve">
+    <value>断面の塗りつぶし、ハッチング、または不透明の色が無効です。</value>
+  </data>
+  <data name="Ui.InvalidSectionPlaneOrSlab" xml:space="preserve">
+    <value>断面の平面またはスラブの厚さが無効です。</value>
   </data>
   <data name="Ui.KernelCannotClassifyRegions" xml:space="preserve">
     <value>現在のカーネルでは、これらの正確な領域を分類できません。</value>
@@ -96,6 +159,36 @@
   <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
     <value>カーネルは履歴の診断をサポートしていません。</value>
   </data>
+  <data name="Ui.LmStudioContextTooSmall" xml:space="preserve">
+    <value>LM Studio のコンテキスト ウィンドウが小さすぎます。{0}</value>
+  </data>
+  <data name="Ui.LmStudioEndpointInvalid" xml:space="preserve">
+    <value>LM Studio エンドポイントは絶対 HTTP または HTTPS URL にしてください。</value>
+  </data>
+  <data name="Ui.LmStudioHttpError" xml:space="preserve">
+    <value>LM Studio が {0} ({1}) を返しました。{2}</value>
+  </data>
+  <data name="Ui.LmStudioNoAssistantMessage" xml:space="preserve">
+    <value>LM Studio の応答にアシスタントのメッセージがありません。</value>
+  </data>
+  <data name="Ui.LmStudioTokenLimit" xml:space="preserve">
+    <value>LM Studio が応答を完了する前にトークンの上限に達しました。この不完全な応答のツール呼び出しは受け付けていません。</value>
+  </data>
+  <data name="Ui.LmStudioToolsInFinalRound" xml:space="preserve">
+    <value>LM Studio が最後の応答専用ラウンドでツールを要求しました。ツールの呼び出しは受け付けていません。</value>
+  </data>
+  <data name="Ui.ManipulatorNonRigid" xml:space="preserve">
+    <value>マニピュレーターが剛体でない変換または鏡像の変換を生成しました。</value>
+  </data>
+  <data name="Ui.ManipulatorScaleOutOfRange" xml:space="preserve">
+    <value>マニピュレーターの尺度が範囲外です。</value>
+  </data>
+  <data name="Ui.ManipulatorTransformInvalid" xml:space="preserve">
+    <value>マニピュレーターの変換が無効です。</value>
+  </data>
+  <data name="Ui.MeasurementNeedsAllPicks" xml:space="preserve">
+    <value>測定には、順序どおりのすべての選択が必要です。</value>
+  </data>
   <data name="Ui.ModelRequestTooLarge" xml:space="preserve">
     <value>モデルの要求が入力の上限を超えています。</value>
   </data>
@@ -104,6 +197,15 @@
   </data>
   <data name="Ui.NoVaultOpen" xml:space="preserve">
     <value>開いている保管庫がありません。</value>
+  </data>
+  <data name="Ui.NoVisibleOccurrenceGeometry" xml:space="preserve">
+    <value>表示されているインスタンスの形状がありません。</value>
+  </data>
+  <data name="Ui.OccurrenceNoScaling" xml:space="preserve">
+    <value>このインスタンスは拡大縮小に対応していません。</value>
+  </data>
+  <data name="Ui.OneSectionPlanePerAxis" xml:space="preserve">
+    <value>断面の平面は X/Y/Z の各軸に 1 つまでです。</value>
   </data>
   <data name="Ui.PastedImageTooLarge" xml:space="preserve">
     <value>貼り付けた画像が 8 MB を超えています。</value>
@@ -126,8 +228,23 @@
   <data name="Ui.RegionsTouchSelectBoundaries" xml:space="preserve">
     <value>スケッチ領域が接しているか交差しています。境界を明示的に選択してください。</value>
   </data>
+  <data name="Ui.ScaleRange" xml:space="preserve">
+    <value>尺度は 0.01 から 100 の間にしてください。</value>
+  </data>
   <data name="Ui.ScalingNeedsBoxOrCylinder" xml:space="preserve">
     <value>拡大縮小には、一意の直方体または円柱のフィーチャーが 1 つ必要です。</value>
+  </data>
+  <data name="Ui.ScalingNeedsPrimitive" xml:space="preserve">
+    <value>拡大縮小にはプリミティブ フィーチャーが必要です。</value>
+  </data>
+  <data name="Ui.SceneHasNoVisibleBodies" xml:space="preserve">
+    <value>シーンに表示されているボディがありません。</value>
+  </data>
+  <data name="Ui.SectionCappingAspectIncomplete" xml:space="preserve">
+    <value>変更する前に、断面キャップの完全な外観が必要です。</value>
+  </data>
+  <data name="Ui.SectionClippingNeedsRecovery" xml:space="preserve">
+    <value>断面クリッピングの状態にはビューポートの復旧が必要です。</value>
   </data>
   <data name="Ui.SelectCurrentLocalFeature" xml:space="preserve">
     <value>編集する現在のローカル フィーチャー出力を選択してください。</value>
@@ -137,6 +254,9 @@
   </data>
   <data name="Ui.SelectDisplayUnit" xml:space="preserve">
     <value>表示単位を選択してください。</value>
+  </data>
+  <data name="Ui.SelectLmStudioModel" xml:space="preserve">
+    <value>メッセージを送信する前に LM Studio のモデルを選んでください。</value>
   </data>
   <data name="Ui.SelectOriginStyle" xml:space="preserve">
     <value>原点のスタイルを選択してください。</value>
@@ -149,6 +269,9 @@
   </data>
   <data name="Ui.SelectSheetContentToReplace" xml:space="preserve">
     <value>置き換えるシートの内容を選択してください。</value>
+  </data>
+  <data name="Ui.SelectTwoPlanarFaces" xml:space="preserve">
+    <value>平面を 2 つ選択してください。</value>
   </data>
   <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
     <value>ビューと正確な関連付け先を選択してください。</value>

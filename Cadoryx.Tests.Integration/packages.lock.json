@@ -234,7 +234,8 @@
       "cadoryx.agent": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.AI.Contracts": "[1.0.0, )"
+          "Cadoryx.AI.Contracts": "[1.0.0, )",
+          "Cadoryx.Db": "[1.0.0, )"
         }
       },
       "cadoryx.agent.codex": {
@@ -250,7 +251,8 @@
       "cadoryx.ai.lmstudio": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.AI.Contracts": "[1.0.0, )"
+          "Cadoryx.AI.Contracts": "[1.0.0, )",
+          "Cadoryx.Db": "[1.0.0, )"
         }
       },
       "cadoryx.cli": {

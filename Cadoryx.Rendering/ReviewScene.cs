@@ -35,7 +35,7 @@ public sealed record SectionView(bool Enabled=false,SectionAxis Axis=SectionAxis
     {
         if(!Enum.IsDefined(Axis)||!double.IsFinite(OffsetMm)||Math.Abs(OffsetMm)>1e9||
             SlabThicknessMm is {} t&&(!double.IsFinite(t)||t<=0||t>1e9))
-            throw new CadValidationException("Invalid section plane or slab thickness.");
+            throw CadMessage.Failure("Ui.InvalidSectionPlaneOrSlab","Invalid section plane or slab thickness.");
         Cap?.Validate();
     }
     public IReadOnlyList<(Vector3d Normal,double D)> Planes()
@@ -78,7 +78,7 @@ public static class SceneEnvelope
     /// <summary>Uses each placed body corner, avoiding a second inflation from the scene's world AABB.</summary>
     public static CadCamera FitVisible(CadCamera camera,IReadOnlyCollection<SceneItem> items)
     {
-        if(Measure(items) is not {} bounds)throw new ArgumentException("The scene has no visible bodies.",nameof(items));
+        if(Measure(items) is not {} bounds)throw new CadMessage("Ui.SceneHasNoVisibleBodies","The scene has no visible bodies.").On(new ArgumentException("The scene has no visible bodies.",nameof(items)));
         return FitVisible(camera,bounds,items.SelectMany(item=>PresentationBounds(item) is {} b
             ?Corners(b).Select(item.WorldTransform.Apply):Enumerable.Empty<Vector3d>()));
     }

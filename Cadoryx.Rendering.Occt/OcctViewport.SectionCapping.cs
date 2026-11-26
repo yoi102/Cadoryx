@@ -51,7 +51,7 @@ public sealed partial class OcctViewport
             try
             {
                 captured = backup.CappingAspect();
-                if (captured.IsNull()) throw new CadValidationException("A complete section capping aspect is required before changing it.");
+                if (captured.IsNull()) throw CadMessage.Failure("Ui.SectionCappingAspectIncomplete","A complete section capping aspect is required before changing it.");
                 enabled = backup.IsCapping();
                 aspect = captured;
             }

@@ -18,8 +18,23 @@
   <data name="Ui.ActiveDocumentNotEditable" xml:space="preserve">
     <value>The active document cannot be edited.</value>
   </data>
+  <data name="Ui.AgentNoToolset" xml:space="preserve">
+    <value>The model requested tools, but no agent toolset is available.</value>
+  </data>
+  <data name="Ui.AgentRequestTooLargeForContext" xml:space="preserve">
+    <value>The agent request could not fit in the configured context window.</value>
+  </data>
+  <data name="Ui.AgentToolRoundsExceeded" xml:space="preserve">
+    <value>The model exceeded the maximum number of agent tool rounds.</value>
+  </data>
+  <data name="Ui.AgentToolRoundsExceededFinal" xml:space="preserve">
+    <value>The model exceeded the maximum number of agent tool rounds. No calls from the final response-only round were executed.</value>
+  </data>
   <data name="Ui.AnalyticDatumResolverUnavailable" xml:space="preserve">
     <value>Analytic datum resolver unavailable.</value>
+  </data>
+  <data name="Ui.AngleVertexDiffers" xml:space="preserve">
+    <value>The angle vertex must differ from both endpoints.</value>
   </data>
   <data name="Ui.AssemblyDatumKernelMissing" xml:space="preserve">
     <value>The active geometry kernel cannot resolve analytic assembly datums.</value>
@@ -33,11 +48,50 @@
   <data name="Ui.BodySelectionChangedDuringManipulation" xml:space="preserve">
     <value>Body selection changed during manipulation.</value>
   </data>
+  <data name="Ui.ChoosePointOrPlaneMeasurement" xml:space="preserve">
+    <value>Choose a point or plane measurement.</value>
+  </data>
   <data name="Ui.ChooseSupportedModelingTool" xml:space="preserve">
     <value>Choose a supported modeling tool.</value>
   </data>
   <data name="Ui.CloseEdgePickerFirst" xml:space="preserve">
     <value>Close the existing edge picker first.</value>
+  </data>
+  <data name="Ui.CodexConnectionReset" xml:space="preserve">
+    <value>Codex app-server connection was reset.</value>
+  </data>
+  <data name="Ui.CodexExecutableMissing" xml:space="preserve">
+    <value>Codex executable was not found: {0}</value>
+  </data>
+  <data name="Ui.CodexExecutableNotFound" xml:space="preserve">
+    <value>Codex executable '{0}' was not found. Install Codex CLI or set its executable path.</value>
+  </data>
+  <data name="Ui.CodexNoThreadId" xml:space="preserve">
+    <value>Codex app-server did not return a thread id.</value>
+  </data>
+  <data name="Ui.CodexNotConnected" xml:space="preserve">
+    <value>Codex app-server is not connected.</value>
+  </data>
+  <data name="Ui.CodexOutputClosed" xml:space="preserve">
+    <value>Codex app-server closed its output stream. {0}</value>
+  </data>
+  <data name="Ui.CodexRequestNotRegistered" xml:space="preserve">
+    <value>Unable to register Codex app-server request.</value>
+  </data>
+  <data name="Ui.CodexServerError" xml:space="preserve">
+    <value>Codex app-server: {0}</value>
+  </data>
+  <data name="Ui.CodexStartFailed" xml:space="preserve">
+    <value>Unable to start the Codex app-server process.</value>
+  </data>
+  <data name="Ui.CodexTurnEnded" xml:space="preserve">
+    <value>Codex turn ended with status '{0}': {1}</value>
+  </data>
+  <data name="Ui.CodexTurnRunning" xml:space="preserve">
+    <value>A Codex turn is already running.</value>
+  </data>
+  <data name="Ui.CodexWriteFailed" xml:space="preserve">
+    <value>Unable to write to Codex app-server (exit code: {0}). {1}</value>
   </data>
   <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
     <value>Datum request exceeds its input budget.</value>
@@ -69,6 +123,9 @@
   <data name="Ui.ExchangeReaderStartFailed" xml:space="preserve">
     <value>Could not start exchange reader.</value>
   </data>
+  <data name="Ui.FeatureNoDimensionHandles" xml:space="preserve">
+    <value>This feature has no solid dimension handles.</value>
+  </data>
   <data name="Ui.FiniteContactRequestTooLarge" xml:space="preserve">
     <value>Finite contact request exceeds its input budget.</value>
   </data>
@@ -80,6 +137,12 @@
   </data>
   <data name="Ui.InvalidHandleDimension" xml:space="preserve">
     <value>Invalid handle dimension.</value>
+  </data>
+  <data name="Ui.InvalidSectionCapColors" xml:space="preserve">
+    <value>Invalid section fill, hatch or opaque color.</value>
+  </data>
+  <data name="Ui.InvalidSectionPlaneOrSlab" xml:space="preserve">
+    <value>Invalid section plane or slab thickness.</value>
   </data>
   <data name="Ui.KernelCannotClassifyRegions" xml:space="preserve">
     <value>The current kernel cannot classify these exact regions.</value>
@@ -96,6 +159,36 @@
   <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
     <value>Kernel does not support history diagnostics.</value>
   </data>
+  <data name="Ui.LmStudioContextTooSmall" xml:space="preserve">
+    <value>LM Studio context window is too small. {0}</value>
+  </data>
+  <data name="Ui.LmStudioEndpointInvalid" xml:space="preserve">
+    <value>LM Studio endpoint must be an absolute HTTP or HTTPS URL.</value>
+  </data>
+  <data name="Ui.LmStudioHttpError" xml:space="preserve">
+    <value>LM Studio returned {0} ({1}). {2}</value>
+  </data>
+  <data name="Ui.LmStudioNoAssistantMessage" xml:space="preserve">
+    <value>LM Studio returned a response without an assistant message.</value>
+  </data>
+  <data name="Ui.LmStudioTokenLimit" xml:space="preserve">
+    <value>LM Studio reached a token limit before completing the response. No tool calls from this incomplete response were accepted.</value>
+  </data>
+  <data name="Ui.LmStudioToolsInFinalRound" xml:space="preserve">
+    <value>LM Studio requested tools in a final response-only round. No tool calls were accepted.</value>
+  </data>
+  <data name="Ui.ManipulatorNonRigid" xml:space="preserve">
+    <value>Manipulator produced a non-rigid or mirrored transform.</value>
+  </data>
+  <data name="Ui.ManipulatorScaleOutOfRange" xml:space="preserve">
+    <value>Manipulator scale is out of range.</value>
+  </data>
+  <data name="Ui.ManipulatorTransformInvalid" xml:space="preserve">
+    <value>Manipulator transform is invalid.</value>
+  </data>
+  <data name="Ui.MeasurementNeedsAllPicks" xml:space="preserve">
+    <value>Measurement needs the complete ordered pick sequence.</value>
+  </data>
   <data name="Ui.ModelRequestTooLarge" xml:space="preserve">
     <value>Model request exceeds its input budget.</value>
   </data>
@@ -104,6 +197,15 @@
   </data>
   <data name="Ui.NoVaultOpen" xml:space="preserve">
     <value>No vault is open.</value>
+  </data>
+  <data name="Ui.NoVisibleOccurrenceGeometry" xml:space="preserve">
+    <value>No visible occurrence geometry.</value>
+  </data>
+  <data name="Ui.OccurrenceNoScaling" xml:space="preserve">
+    <value>This occurrence does not support scaling.</value>
+  </data>
+  <data name="Ui.OneSectionPlanePerAxis" xml:space="preserve">
+    <value>Use at most one section plane per X/Y/Z axis.</value>
   </data>
   <data name="Ui.PastedImageTooLarge" xml:space="preserve">
     <value>Pasted image exceeds 8 MB.</value>
@@ -126,8 +228,23 @@
   <data name="Ui.RegionsTouchSelectBoundaries" xml:space="preserve">
     <value>Sketch regions touch or cross; select boundaries explicitly.</value>
   </data>
+  <data name="Ui.ScaleRange" xml:space="preserve">
+    <value>Scale must be between 0.01 and 100.</value>
+  </data>
   <data name="Ui.ScalingNeedsBoxOrCylinder" xml:space="preserve">
     <value>Scaling requires one unique Box or Cylinder feature.</value>
+  </data>
+  <data name="Ui.ScalingNeedsPrimitive" xml:space="preserve">
+    <value>Scaling requires a primitive feature.</value>
+  </data>
+  <data name="Ui.SceneHasNoVisibleBodies" xml:space="preserve">
+    <value>The scene has no visible bodies.</value>
+  </data>
+  <data name="Ui.SectionCappingAspectIncomplete" xml:space="preserve">
+    <value>A complete section capping aspect is required before changing it.</value>
+  </data>
+  <data name="Ui.SectionClippingNeedsRecovery" xml:space="preserve">
+    <value>Section clipping state requires viewport recovery.</value>
   </data>
   <data name="Ui.SelectCurrentLocalFeature" xml:space="preserve">
     <value>Select a current local feature output to edit.</value>
@@ -137,6 +254,9 @@
   </data>
   <data name="Ui.SelectDisplayUnit" xml:space="preserve">
     <value>Select a display unit.</value>
+  </data>
+  <data name="Ui.SelectLmStudioModel" xml:space="preserve">
+    <value>Select an LM Studio model before sending a message.</value>
   </data>
   <data name="Ui.SelectOriginStyle" xml:space="preserve">
     <value>Select an origin style.</value>
@@ -149,6 +269,9 @@
   </data>
   <data name="Ui.SelectSheetContentToReplace" xml:space="preserve">
     <value>Select sheet content to replace.</value>
+  </data>
+  <data name="Ui.SelectTwoPlanarFaces" xml:space="preserve">
+    <value>Select two planar faces.</value>
   </data>
   <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
     <value>Select a view and exact attachment.</value>

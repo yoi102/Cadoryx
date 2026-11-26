@@ -5,10 +5,14 @@
       "cadoryx.agent": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.AI.Contracts": "[1.0.0, )"
+          "Cadoryx.AI.Contracts": "[1.0.0, )",
+          "Cadoryx.Db": "[1.0.0, )"
         }
       },
       "cadoryx.ai.contracts": {
+        "type": "Project"
+      },
+      "cadoryx.db": {
         "type": "Project"
       }
     },

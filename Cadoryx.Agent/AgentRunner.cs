@@ -1,4 +1,5 @@
 using Cadoryx.AI.Contracts;
+using Cadoryx.Db;
 
 namespace Cadoryx.Agent;
 
@@ -68,7 +69,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
             contextWindowTokens = completion.ContextWindowTokens;
 
             if (finalResponseOnly && completion.Completion.ToolCalls.Count > 0)
-                throw new InvalidOperationException("The model exceeded the maximum number of agent tool rounds. No calls from the final response-only round were executed.");
+                throw new CadMessage("Ui.AgentToolRoundsExceededFinal","The model exceeded the maximum number of agent tool rounds. No calls from the final response-only round were executed.").On(new InvalidOperationException("The model exceeded the maximum number of agent tool rounds. No calls from the final response-only round were executed."));
 
             request.Conversation.AddAssistant(completion.Completion);
             if (!IsEmptyOrControlOnly(completion.Completion.Content))
@@ -97,7 +98,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
             }
 
             if (request.Toolset is null)
-                throw new InvalidOperationException("The model requested tools, but no agent toolset is available.");
+                throw new CadMessage("Ui.AgentNoToolset","The model requested tools, but no agent toolset is available.").On(new InvalidOperationException("The model requested tools, but no agent toolset is available."));
 
             foreach (var toolCall in completion.Completion.ToolCalls)
             {
@@ -114,7 +115,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
             executedToolBatch = true;
         }
 
-        throw new InvalidOperationException("The model exceeded the maximum number of agent tool rounds.");
+        throw new CadMessage("Ui.AgentToolRoundsExceeded","The model exceeded the maximum number of agent tool rounds.").On(new InvalidOperationException("The model exceeded the maximum number of agent tool rounds."));
     }
 
     private static bool IsEmptyOrControlOnly([System.Diagnostics.CodeAnalysis.NotNullWhen(false)] string? content)
@@ -184,7 +185,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
             }
         }
 
-        throw new InvalidOperationException("The agent request could not fit in the configured context window.");
+        throw new CadMessage("Ui.AgentRequestTooLargeForContext","The agent request could not fit in the configured context window.").On(new InvalidOperationException("The agent request could not fit in the configured context window."));
     }
 
     private static void Validate(AgentRunRequest request)

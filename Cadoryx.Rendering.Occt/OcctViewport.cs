@@ -71,9 +71,9 @@ public sealed partial class OcctViewport : ICadViewport
     public void SetSections(IReadOnlyList<SectionView> sections,SectionView active,bool showPlanes)
     {
         if(sectionClipRecoveryRequired)
-            throw new CadValidationException("Section clipping state requires viewport recovery.");
+            throw CadMessage.Failure("Ui.SectionClippingNeedsRecovery","Section clipping state requires viewport recovery.");
         if(sections.Count>3||sections.Select(section=>section.Axis).Distinct().Count()!=sections.Count)
-            throw new CadValidationException("Use at most one section plane per X/Y/Z axis.");
+            throw CadMessage.Failure("Ui.OneSectionPlanePerAxis","Use at most one section plane per X/Y/Z axis.");
         active.Validate();
         var desired=sections.SelectMany(section=>section.Planes().Select(plane=>
             (Equation:new ViewerPlaneEquation(plane.Normal.X,plane.Normal.Y,plane.Normal.Z,plane.D),Cap:SectionCapping(section)))).ToArray();

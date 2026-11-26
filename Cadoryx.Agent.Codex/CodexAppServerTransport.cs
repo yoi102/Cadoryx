@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Cadoryx.Db;
 
 namespace Cadoryx.Agent.Codex;
 
@@ -35,7 +36,7 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
         var executable = ResolveExecutable(options.ExecutablePath);
         var startInfo = CreateStartInfo(executable, NormalizeServiceTier(options.ServiceTier));
         _process = Process.Start(startInfo) ??
-                   throw new InvalidOperationException("Unable to start the Codex app-server process.");
+                   throw new CadMessage("Ui.CodexStartFailed","Unable to start the Codex app-server process.").On(new InvalidOperationException("Unable to start the Codex app-server process."));
         _errorPump = PumpErrorsAsync(_process.StandardError);
     }
 
@@ -58,10 +59,8 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
 
             var details = GetErrorSummary();
             var exitCode = _process.HasExited ? _process.ExitCode.ToString() : "running";
-            throw new InvalidOperationException(
-                $"Unable to write to Codex app-server (exit code: {exitCode}). " +
-                details,
-                exception);
+            var unwritable = $"Unable to write to Codex app-server (exit code: {exitCode}). " + details;
+            throw new CadMessage("Ui.CodexWriteFailed", unwritable, exitCode, details).On(new InvalidOperationException(unwritable, exception));
         }
     }
 
@@ -163,7 +162,7 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
         if (Path.IsPathFullyQualified(value))
         {
             if (!File.Exists(value))
-                throw new FileNotFoundException($"Codex executable was not found: {value}", value);
+                throw new CadMessage("Ui.CodexExecutableMissing",$"Codex executable was not found: {value}",value).On(new FileNotFoundException($"Codex executable was not found: {value}", value));
             return value;
         }
 
@@ -181,8 +180,8 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
             }
         }
 
-        throw new FileNotFoundException(
-            $"Codex executable '{value}' was not found. Install Codex CLI or set its executable path.");
+        throw new CadMessage("Ui.CodexExecutableNotFound", $"Codex executable '{value}' was not found. Install Codex CLI or set its executable path.", value)
+            .On(new FileNotFoundException($"Codex executable '{value}' was not found. Install Codex CLI or set its executable path."));
     }
 
     private static string NormalizeServiceTier(string value) =>

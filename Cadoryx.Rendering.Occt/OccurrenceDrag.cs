@@ -29,7 +29,7 @@ public static class OccurrenceDrag
 
     public static Vector3d Center(IEnumerable<SceneItem> items)
     {
-        var bounds=SceneEnvelope.Measure(items)??throw new ArgumentException("No visible occurrence geometry.",nameof(items));
+        var bounds=SceneEnvelope.Measure(items)??throw new CadMessage("Ui.NoVisibleOccurrenceGeometry","No visible occurrence geometry.").On(new ArgumentException("No visible occurrence geometry.",nameof(items)));
         return (bounds.Min+bounds.Max)/2;
     }
 }

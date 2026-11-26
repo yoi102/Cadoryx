@@ -37,7 +37,7 @@ public sealed partial class OcctViewport
     {
         if(!Enum.IsDefined(mode))throw new ArgumentOutOfRangeException(nameof(mode));
         if(mode==OccurrenceGizmoMode.Scale&&handleOccurrence is not null&&!occurrenceAllowScale)
-            throw new InvalidOperationException("This occurrence does not support scaling.");
+            throw new CadMessage("Ui.OccurrenceNoScaling","This occurrence does not support scaling.").On(new InvalidOperationException("This occurrence does not support scaling."));
         GizmoMode=mode;
         if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation);
     }
