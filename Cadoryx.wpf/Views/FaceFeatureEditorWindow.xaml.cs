@@ -47,5 +47,5 @@ public partial class FaceFeatureEditorWindow:MetroWindow
 public sealed class FaceFeatureEditorHost:IFaceFeatureEditorHost
 {
     public Task ShowAsync(FaceFeatureEditorViewModel editor)
-    {new FaceFeatureEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new FaceFeatureEditorWindow(editor));
 }

@@ -117,11 +117,11 @@ public partial class StaticStudyWindow:MetroWindow
 public sealed class StaticStudyHost:IStaticStudyHost
 {
     public Task ShowAsync(StaticStudyViewModel study)
-    {new StaticStudyWindow(study){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new StaticStudyWindow(study));
     public string? ChooseResultFile(string name)
     {
         var safe=string.Concat(name.Select(c=>Path.GetInvalidFileNameChars().Contains(c)?'_':c));
         var dialog=new SaveFileDialog{FileName=safe,DefaultExt=".csv",Filter="CSV|*.csv|VTK|*.vtk",AddExtension=true};
-        return dialog.ShowDialog(Application.Current.MainWindow)==true?dialog.FileName:null;
+        return dialog.ShowDialog(EditorWindows.Current??Application.Current.MainWindow)==true?dialog.FileName:null;
     }
 }

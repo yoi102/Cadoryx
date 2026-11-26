@@ -8,7 +8,8 @@ public sealed class CadFileDialogs:ICadFileDialogs
 {
     private readonly DialogService dialogs;
     public CadFileDialogs(DialogService dialogs)=>this.dialogs=dialogs??throw new ArgumentNullException(nameof(dialogs));
-    private static Window Owner=>System.Windows.Application.Current.MainWindow;
+    // A file chosen for an open editor belongs to the editor window, which stays above the main window.
+    private static Window Owner=>Cadoryx.wpf.Views.EditorWindows.Current??System.Windows.Application.Current.MainWindow;
     public string? OpenDocument()
     {
         var dialog=new OpenFileDialog{Title=Strings.OpenCadDocumentTitle,Filter=Strings.CadoryxDocumentsFilter,CheckFileExists=true};

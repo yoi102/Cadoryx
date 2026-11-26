@@ -17,5 +17,5 @@ public partial class ConfigurationEditorWindow:MetroWindow
 public sealed class ConfigurationEditorHost:IConfigurationEditorHost
 {
     public Task ShowAsync(ConfigurationEditorViewModel editor)
-    {new ConfigurationEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new ConfigurationEditorWindow(editor));
 }

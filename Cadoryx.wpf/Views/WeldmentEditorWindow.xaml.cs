@@ -25,5 +25,5 @@ public partial class WeldmentEditorWindow:MetroWindow
 public sealed class WeldmentEditorHost:IWeldmentEditorHost
 {
     public Task ShowAsync(WeldmentEditorViewModel editor)
-    {new WeldmentEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new WeldmentEditorWindow(editor));
 }

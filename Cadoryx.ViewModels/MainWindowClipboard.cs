@@ -30,7 +30,7 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute=nameof(CanPasteBodies))]
     private async Task PasteBodiesAsync()
     {
-        if(ActiveDocument is not {} doc||copiedBodies.Count==0)return;
+        if(ActiveDocument is not {} doc||copiedBodies.Count==0||RefuseWhileEditing())return;
         var before=doc.Session.Snapshot.Bodies.Keys.ToHashSet();
         try
         {

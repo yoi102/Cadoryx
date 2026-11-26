@@ -5256,4 +5256,7 @@
   <data name="StaticStudyChangeBody" xml:space="preserve">
     <value>更换实体</value>
   </data>
+  <data name="EditorOpenBlocked" xml:space="preserve">
+    <value>编辑器窗口已打开。请先在其中完成或关闭它，再修改文档。</value>
+  </data>
 </root>

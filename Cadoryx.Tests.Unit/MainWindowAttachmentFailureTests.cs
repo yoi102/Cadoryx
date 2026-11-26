@@ -232,7 +232,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         private readonly CadDocumentStorage storage = new();
         private readonly Dictionary<Type, object> anchorables;
         private readonly AiAssistantToolboxViewModel assistant;
-        internal Fixture(CadoryxApplicationSettings? settings = null)
+        internal Fixture(CadoryxApplicationSettings? settings = null, IParameterEditorHost? parameters = null, IEditorWindows? editors = null)
         {
             Workspace = new(Kernel, Assets, new InlineSessionDispatcher());
             var icons = new Icons(); var commands = new CadCommandLineService();
@@ -304,7 +304,7 @@ public sealed partial class MainWindowAttachmentFailureTests
                 dialogs, Workspace, Kernel, Assets, importer, storage, fileDialogs, Log, notifications,
                 new DocumentRecoveryService(Unused<IRecoveryStore>()), Unused<IRecoveryStore>(), Unused<IRecoveryDialogService>(),
                 Unused<IDocumentResourcesDialogService>(), Unused<ISketchEditorHost>(), null!, Unused<ILocalFeatureHost>(),
-                Unused<IHistoryQueryHost>(), Unused<IDocumentSettingsHost>(), Unused<IDocumentDeliveryService>(), Unused<IDeliveryHost>());
+                Unused<IHistoryQueryHost>(), Unused<IDocumentSettingsHost>(), Unused<IDocumentDeliveryService>(), Unused<IDeliveryHost>(), parameterEditor: parameters, editorWindows: editors);
             Main.Documents.CollectionChanged += (_, change) =>
             {
                 if (change.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add && FailNext == "collection")

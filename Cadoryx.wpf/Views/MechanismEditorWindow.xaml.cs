@@ -17,7 +17,7 @@ public partial class MechanismEditorWindow:MetroWindow
 public sealed class MechanismEditorHost:IMechanismEditorHost
 {
     public Task ShowAsync(MechanismEditorViewModel editor)
-    {new MechanismEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new MechanismEditorWindow(editor));
 }
 public partial class StandardPartWindow:MetroWindow
 {
@@ -26,5 +26,5 @@ public partial class StandardPartWindow:MetroWindow
 public sealed class StandardPartHost:IStandardPartHost
 {
     public Task ShowAsync(StandardPartViewModel library)
-    {new StandardPartWindow(library){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new StandardPartWindow(library));
 }

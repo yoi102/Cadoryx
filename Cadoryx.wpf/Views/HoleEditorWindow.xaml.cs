@@ -23,5 +23,5 @@ public partial class HoleEditorWindow:MetroWindow
 public sealed class HoleEditorHost:IHoleEditorHost
 {
     public Task ShowAsync(HoleEditorViewModel editor)
-    {new HoleEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new HoleEditorWindow(editor));
 }

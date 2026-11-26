@@ -5256,4 +5256,7 @@
   <data name="StaticStudyChangeBody" xml:space="preserve">
     <value>ボディを変更</value>
   </data>
+  <data name="EditorOpenBlocked" xml:space="preserve">
+    <value>エディター ウィンドウが開いています。ドキュメントを変更する前に、そこで完了するか閉じてください。</value>
+  </data>
 </root>

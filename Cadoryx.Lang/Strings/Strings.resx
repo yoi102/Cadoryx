@@ -5278,4 +5278,7 @@
   <data name="StaticStudyChangeBody" xml:space="preserve">
     <value>Change body</value>
   </data>
+  <data name="EditorOpenBlocked" xml:space="preserve">
+    <value>An editor window is open. Finish or close it before changing the document.</value>
+  </data>
 </root>
