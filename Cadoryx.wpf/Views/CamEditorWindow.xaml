@@ -15,7 +15,8 @@
  </mah:MetroWindow.Resources>
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="400"/></Grid.ColumnDefinitions>
+  <!-- Shares of the width with a least width each, so that at the least window width every column keeps room for its controls. -->
+  <Grid.ColumnDefinitions><ColumnDefinition Width="32*" MinWidth="230"/><ColumnDefinition Width="12"/><ColumnDefinition Width="47*" MinWidth="230"/><ColumnDefinition Width="12"/><ColumnDefinition Width="40*" MinWidth="200"/></Grid.ColumnDefinitions>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
    <StackPanel IsEnabled="{Binding CanEdit}">
     <TextBlock Text="{I18N {x:Static r:LangKeys.CamSetups}}" FontWeight="SemiBold"/>
@@ -28,7 +29,7 @@
      <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/><TextBox x:Name="SetupNameInput" Text="{Binding SelectedSetup.Name,UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,4"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamBody}}"/><ComboBox x:Name="BodyPicker" ItemsSource="{Binding Bodies}" SelectedItem="{Binding SelectedSetup.Body}" DisplayMemberPath="Label" Margin="0,2,0,4"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamOrigin}}" TextWrapping="Wrap"/>
-     <UniformGrid Columns="3"><mah:NumericUpDown x:Name="OriginXInput" Value="{Binding SelectedSetup.OriginX}" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="OriginYInput" Value="{Binding SelectedSetup.OriginY}" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="OriginZInput" Value="{Binding SelectedSetup.OriginZ}" Style="{StaticResource EditorNumber}"/></UniformGrid>
+     <UniformGrid Columns="3"><mah:NumericUpDown x:Name="OriginXInput" Value="{Binding SelectedSetup.OriginX}" Minimum="-1000000" Maximum="1000000" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="OriginYInput" Value="{Binding SelectedSetup.OriginY}" Minimum="-1000000" Maximum="1000000" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="OriginZInput" Value="{Binding SelectedSetup.OriginZ}" Minimum="-1000000" Maximum="1000000" Style="{StaticResource EditorNumber}"/></UniformGrid>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamAngles}}" TextWrapping="Wrap"/>
      <UniformGrid Columns="3"><mah:NumericUpDown x:Name="AngleXInput" Value="{Binding SelectedSetup.AngleX}" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="AngleYInput" Value="{Binding SelectedSetup.AngleY}" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="AngleZInput" Value="{Binding SelectedSetup.AngleZ}" Style="{StaticResource EditorNumber}"/></UniformGrid>
      <WrapPanel>
@@ -36,12 +37,18 @@
       <Button x:Name="OriginCornerButton" Content="{I18N {x:Static r:LangKeys.CamOriginTopCorner}}" Command="{Binding PlaceOriginCommand}" CommandParameter="Corner" Style="{StaticResource EditorButton}"/>
      </WrapPanel>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamStockMargins}}" TextWrapping="Wrap"/>
-     <UniformGrid Columns="4"><mah:NumericUpDown x:Name="MarginXInput" Value="{Binding SelectedSetup.MarginX}" Minimum="0" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="MarginYInput" Value="{Binding SelectedSetup.MarginY}" Minimum="0" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="MarginTopInput" Value="{Binding SelectedSetup.MarginTop}" Minimum="0" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="MarginBottomInput" Value="{Binding SelectedSetup.MarginBottom}" Minimum="0" Style="{StaticResource EditorNumber}"/></UniformGrid>
+     <UniformGrid Columns="4"><mah:NumericUpDown x:Name="MarginXInput" Value="{Binding SelectedSetup.MarginX}" Minimum="0" Maximum="10000" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="MarginYInput" Value="{Binding SelectedSetup.MarginY}" Minimum="0" Maximum="10000" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="MarginTopInput" Value="{Binding SelectedSetup.MarginTop}" Minimum="0" Maximum="10000" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="MarginBottomInput" Value="{Binding SelectedSetup.MarginBottom}" Minimum="0" Maximum="10000" Style="{StaticResource EditorNumber}"/></UniformGrid>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamHeights}}" TextWrapping="Wrap"/>
-     <UniformGrid Columns="3"><mah:NumericUpDown x:Name="SafeHeightInput" Value="{Binding SelectedSetup.SafeHeight}" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="RetractHeightInput" Value="{Binding SelectedSetup.RetractHeight}" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="RapidRateInput" Value="{Binding SelectedSetup.RapidRate}" Style="{StaticResource EditorNumber}"/></UniformGrid>
+     <UniformGrid Columns="3"><mah:NumericUpDown x:Name="SafeHeightInput" Value="{Binding SelectedSetup.SafeHeight}" Minimum="0.1" Maximum="10000" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="RetractHeightInput" Value="{Binding SelectedSetup.RetractHeight}" Minimum="0.1" Maximum="10000" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="RapidRateInput" Value="{Binding SelectedSetup.RapidRate}" Minimum="0.001" Maximum="1000000" Style="{StaticResource EditorNumber}"/></UniformGrid>
     </StackPanel>
     <TextBlock Text="{I18N {x:Static r:LangKeys.CamTools}}" FontWeight="SemiBold" Margin="0,8,0,0"/>
-    <DataGrid x:Name="ToolGrid" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="190" Margin="0,4,0,0">
+    <!-- The tool buttons above the table: below it they were cut off at the bottom of the column at the usual window size. -->
+    <WrapPanel>
+     <Button x:Name="AddMillButton" Content="{I18N {x:Static r:LangKeys.CamAddMill}}" Command="{Binding AddMillCommand}" Style="{StaticResource EditorButton}"/>
+     <Button x:Name="AddDrillToolButton" Content="{I18N {x:Static r:LangKeys.CamAddDrillTool}}" Command="{Binding AddDrillToolCommand}" Style="{StaticResource EditorButton}"/>
+     <Button x:Name="RemoveToolButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveToolCommand}" Style="{StaticResource EditorButton}"/>
+    </WrapPanel>
+    <DataGrid x:Name="ToolGrid" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Height="170" Margin="0,4,0,0">
      <DataGrid.Columns>
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.CamToolNumber}}" Binding="{Binding Number}"/>
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" MinWidth="80"/>
@@ -54,11 +61,6 @@
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.CamPlungeFeed}}" Binding="{Binding PlungeFeed}"/>
      </DataGrid.Columns>
     </DataGrid>
-    <WrapPanel>
-     <Button x:Name="AddMillButton" Content="{I18N {x:Static r:LangKeys.CamAddMill}}" Command="{Binding AddMillCommand}" Style="{StaticResource EditorButton}"/>
-     <Button x:Name="AddDrillToolButton" Content="{I18N {x:Static r:LangKeys.CamAddDrillTool}}" Command="{Binding AddDrillToolCommand}" Style="{StaticResource EditorButton}"/>
-     <Button x:Name="RemoveToolButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveToolCommand}" Style="{StaticResource EditorButton}"/>
-    </WrapPanel>
    </StackPanel>
   </ScrollViewer>
   <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
@@ -98,21 +100,27 @@
       <CheckBox x:Name="InnerBoundariesBox" Content="{I18N {x:Static r:LangKeys.CamInnerBoundaries}}" IsChecked="{Binding SelectedOperation.InnerBoundaries}" Margin="0,2,0,4"/>
      </StackPanel>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamTop}}" TextWrapping="Wrap"/>
-     <UniformGrid Columns="2"><ComboBox x:Name="TopKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Top.Kind}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,2,6,2"/><mah:NumericUpDown x:Name="TopOffsetInput" Value="{Binding SelectedOperation.Top.Offset}" Style="{StaticResource EditorNumber}"/></UniformGrid>
+     <UniformGrid Columns="2"><ComboBox x:Name="TopKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Top.Kind}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,2,6,2"/><mah:NumericUpDown x:Name="TopOffsetInput" Value="{Binding SelectedOperation.Top.Offset}" Minimum="-100000" Maximum="100000" Style="{StaticResource EditorNumber}"/></UniformGrid>
      <ComboBox x:Name="TopFacePicker" ItemsSource="{Binding HeightFaces}" SelectedItem="{Binding SelectedOperation.Top.Face}" DisplayMemberPath="Label" Visibility="{Binding SelectedOperation.Top.NeedsFace,Converter={StaticResource Shown},FallbackValue=Collapsed}" Margin="0,2,0,4"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamBottom}}" TextWrapping="Wrap"/>
-     <UniformGrid Columns="2"><ComboBox x:Name="BottomKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Bottom.Kind}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,2,6,2"/><mah:NumericUpDown x:Name="BottomOffsetInput" Value="{Binding SelectedOperation.Bottom.Offset}" Style="{StaticResource EditorNumber}"/></UniformGrid>
+     <UniformGrid Columns="2"><ComboBox x:Name="BottomKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Bottom.Kind}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,2,6,2"/><mah:NumericUpDown x:Name="BottomOffsetInput" Value="{Binding SelectedOperation.Bottom.Offset}" Minimum="-100000" Maximum="100000" Style="{StaticResource EditorNumber}"/></UniformGrid>
      <ComboBox x:Name="BottomFacePicker" ItemsSource="{Binding HeightFaces}" SelectedItem="{Binding SelectedOperation.Bottom.Face}" DisplayMemberPath="Label" Visibility="{Binding SelectedOperation.Bottom.NeedsFace,Converter={StaticResource Shown},FallbackValue=Collapsed}" Margin="0,2,0,4"/>
-     <TextBlock Text="{I18N {x:Static r:LangKeys.CamSteps}}" TextWrapping="Wrap"/>
-     <UniformGrid Columns="2"><mah:NumericUpDown x:Name="StepDownInput" Value="{Binding SelectedOperation.StepDown}" Minimum="0" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="StepOverInput" Value="{Binding SelectedOperation.StepOver}" Minimum="0" Visibility="{Binding SelectedOperation.IsPocket,Converter={StaticResource Shown},FallbackValue=Collapsed}" Style="{StaticResource EditorNumber}"/></UniformGrid>
+     <!-- Only what the kind of operation uses: a contour has no step over, a drill pecks instead of stepping down. -->
+     <TextBlock x:Name="StepsLabel" Text="{I18N {x:Static r:LangKeys.CamSteps}}" TextWrapping="Wrap" Visibility="{Binding SelectedOperation.IsPocket,Converter={StaticResource Shown},FallbackValue=Collapsed}"/>
+     <TextBlock x:Name="StepDownLabel" Text="{I18N {x:Static r:LangKeys.CamStepDown}}" TextWrapping="Wrap" Visibility="{Binding SelectedOperation.IsContour,Converter={StaticResource Shown},FallbackValue=Collapsed}"/>
+     <TextBlock x:Name="PeckDepthLabel" Text="{I18N {x:Static r:LangKeys.CamPeckDepth}}" TextWrapping="Wrap" Visibility="{Binding SelectedOperation.IsDrilling,Converter={StaticResource Shown},FallbackValue=Collapsed}"/>
+     <UniformGrid Columns="2"><mah:NumericUpDown x:Name="StepDownInput" Value="{Binding SelectedOperation.StepDown}" Minimum="0" Maximum="1000" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="StepOverInput" Value="{Binding SelectedOperation.StepOver}" Minimum="0.001" Maximum="1000" Visibility="{Binding SelectedOperation.IsPocket,Converter={StaticResource Shown},FallbackValue=Collapsed}" Style="{StaticResource EditorNumber}"/></UniformGrid>
      <StackPanel Visibility="{Binding SelectedOperation.IsMilling,Converter={StaticResource Shown},FallbackValue=Collapsed}">
       <CheckBox x:Name="ClimbBox" Content="{I18N {x:Static r:LangKeys.CamClimb}}" IsChecked="{Binding SelectedOperation.Climb}" Margin="0,2,0,4"/>
       <TextBlock Text="{I18N {x:Static r:LangKeys.CamStock}}" TextWrapping="Wrap"/>
-      <UniformGrid Columns="2"><mah:NumericUpDown x:Name="StockSideInput" Value="{Binding SelectedOperation.StockSide}" Minimum="0" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="StockFloorInput" Value="{Binding SelectedOperation.StockFloor}" Minimum="0" Style="{StaticResource EditorNumber}"/></UniformGrid>
-      <TextBlock Text="{I18N {x:Static r:LangKeys.CamEntryRamp}}" TextWrapping="Wrap"/>
-      <UniformGrid Columns="2"><ComboBox x:Name="EntryPicker" ItemsSource="{Binding Entries}" SelectedValue="{Binding SelectedOperation.Entry}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,2,6,2"/><mah:NumericUpDown x:Name="RampAngleInput" Value="{Binding SelectedOperation.RampAngle}" Style="{StaticResource EditorNumber}"/></UniformGrid>
+      <UniformGrid Columns="2"><mah:NumericUpDown x:Name="StockSideInput" Value="{Binding SelectedOperation.StockSide}" Minimum="0" Maximum="100" Style="{StaticResource EditorNumber}"/><mah:NumericUpDown x:Name="StockFloorInput" Value="{Binding SelectedOperation.StockFloor}" Minimum="0" Maximum="100" Style="{StaticResource EditorNumber}"/></UniformGrid>
+      <TextBlock x:Name="EntryRampLabel" Text="{I18N {x:Static r:LangKeys.CamEntryRamp}}" TextWrapping="Wrap" Visibility="{Binding SelectedOperation.UsesRamp,Converter={StaticResource Shown},FallbackValue=Collapsed}"/>
+      <TextBlock x:Name="EntryLabel" Text="{I18N {x:Static r:LangKeys.CamEntry}}" TextWrapping="Wrap">
+       <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding SelectedOperation.UsesRamp,FallbackValue=False}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+      </TextBlock>
+      <UniformGrid Columns="2"><ComboBox x:Name="EntryPicker" ItemsSource="{Binding Entries}" SelectedValue="{Binding SelectedOperation.Entry}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,2,6,2"/><mah:NumericUpDown x:Name="RampAngleInput" Value="{Binding SelectedOperation.RampAngle}" Minimum="0.1" Maximum="45" Visibility="{Binding SelectedOperation.UsesRamp,Converter={StaticResource Shown},FallbackValue=Collapsed}" Style="{StaticResource EditorNumber}"/></UniformGrid>
       <TextBlock Text="{I18N {x:Static r:LangKeys.CamChordTolerance}}" TextWrapping="Wrap"/>
-      <mah:NumericUpDown x:Name="ChordToleranceInput" Value="{Binding SelectedOperation.ChordTolerance}" Style="{StaticResource EditorNumber}"/>
+      <mah:NumericUpDown x:Name="ChordToleranceInput" Value="{Binding SelectedOperation.ChordTolerance}" Minimum="0.0005" Maximum="1" Style="{StaticResource EditorNumber}"/>
      </StackPanel>
     </StackPanel>
    </StackPanel>

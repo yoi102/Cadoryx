@@ -3726,12 +3726,12 @@
   <data name="CamAddDrillTool" xml:space="preserve"><value>添加钻头</value></data>
   <data name="CamToolNumber" xml:space="preserve"><value>刀号</value></data>
   <data name="CamKind" xml:space="preserve"><value>类型</value></data>
-  <data name="CamDiameter" xml:space="preserve"><value>直径</value></data>
-  <data name="CamFluteLength" xml:space="preserve"><value>刃长</value></data>
-  <data name="CamTipAngle" xml:space="preserve"><value>顶角</value></data>
-  <data name="CamSpindle" xml:space="preserve"><value>转速</value></data>
-  <data name="CamFeed" xml:space="preserve"><value>进给</value></data>
-  <data name="CamPlungeFeed" xml:space="preserve"><value>下刀进给</value></data>
+  <data name="CamDiameter" xml:space="preserve"><value>直径（mm）</value></data>
+  <data name="CamFluteLength" xml:space="preserve"><value>刃长（mm）</value></data>
+  <data name="CamTipAngle" xml:space="preserve"><value>顶角（°）</value></data>
+  <data name="CamSpindle" xml:space="preserve"><value>转速（rpm）</value></data>
+  <data name="CamFeed" xml:space="preserve"><value>进给（mm/min）</value></data>
+  <data name="CamPlungeFeed" xml:space="preserve"><value>下刀进给（mm/min）</value></data>
   <data name="CamOperations" xml:space="preserve"><value>工序（按此顺序加工）</value></data>
   <data name="CamAddContour" xml:space="preserve"><value>添加轮廓</value></data>
   <data name="CamAddPocket" xml:space="preserve"><value>添加型腔</value></data>
@@ -3764,6 +3764,112 @@
   <data name="SketchPlaneDocument" xml:space="preserve"><value>文档工作平面</value></data>
   <data name="SketchGridStep" xml:space="preserve"><value>网格（mm）</value></data>
   <data name="SketchGridStepHint" xml:space="preserve"><value>捕捉网格的间距（mm）</value></data>
+  <data name="CadListSeparator" xml:space="preserve"><value>、</value></data>
+  <data name="CadItemProblemFormat" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="StudyProblemBodyMissing" xml:space="preserve"><value>分析所用的实体已不存在。</value></data>
+  <data name="StudyProblemNotSolid" xml:space="preserve"><value>该实体不是单一实体。</value></data>
+  <data name="StudyProblemExternal" xml:space="preserve"><value>该实体在本文档中没有特征（例如外部零件）：请在它自己的文档中分析。</value></data>
+  <data name="StudyProblemNotUpToDate" xml:space="preserve"><value>该实体不是最新状态：请先重新计算模型。</value></data>
+  <data name="StudyProblemNoMaterial" xml:space="preserve"><value>该实体没有指定材料。</value></data>
+  <data name="StudyProblemMaterialMissingFormat" xml:space="preserve"><value>材料“{0}”缺少{1}。</value></data>
+  <data name="StudyMaterialYoungsModulus" xml:space="preserve"><value>弹性模量</value></data>
+  <data name="StudyMaterialPoissonRatio" xml:space="preserve"><value>泊松比</value></data>
+  <data name="StudyMaterialYieldStrength" xml:space="preserve"><value>屈服强度</value></data>
+  <data name="StudyMaterialDensity" xml:space="preserve"><value>密度</value></data>
+  <data name="StudyProblemPoissonFormat" xml:space="preserve"><value>泊松比 {0} 超出 0 到 0.495 的范围：这些单元无法表示它。</value></data>
+  <data name="StudyProblemNoFixture" xml:space="preserve"><value>没有固定任何面。</value></data>
+  <data name="StudyProblemNoLoad" xml:space="preserve"><value>没有载荷。</value></data>
+  <data name="StudyProblemFixtureFaceStaleFormat" xml:space="preserve"><value>约束 {0}：面 #{1} 属于实体的早先状态，请重新选择。</value></data>
+  <data name="StudyProblemLoadFaceStaleFormat" xml:space="preserve"><value>载荷 {0}：面 #{1} 属于实体的早先状态，请重新选择。</value></data>
+  <data name="StudyFixtureDirection" xml:space="preserve"><value>约束至少要固定一个方向。</value></data>
+  <data name="StudyFaceCountFormat" xml:space="preserve"><value>请选择 1 到 {0} 个面。</value></data>
+  <data name="StudyMeshSizeRange" xml:space="preserve"><value>网格尺寸必须在 0.0001 到 1e6 mm 之间。</value></data>
+  <data name="StudyNameLength" xml:space="preserve"><value>分析名称须为 1 到 512 个字符。</value></data>
+  <data name="StudyForceRange" xml:space="preserve"><value>力的向量不能为零，且不超过 1e12 N。</value></data>
+  <data name="StudyPressureRange" xml:space="preserve"><value>压力不能为零，且绝对值不超过 1e7 MPa。</value></data>
+  <data name="StudyGravityRange" xml:space="preserve"><value>重力加速度不能为零，且不超过 1e6 m/s²，并且不选择面。</value></data>
+  <data name="AnalysisMeshTooManyElementsFormat" xml:space="preserve"><value>网格需要超过 {0} 个单元：请选择更大的网格尺寸。</value></data>
+  <data name="AnalysisMeshFailed" xml:space="preserve"><value>无法以此尺寸为该实体划分网格。</value></data>
+  <data name="StaticStudyLoadX" xml:space="preserve"><value>X&#xA;（N, m/s²）</value></data>
+  <data name="StaticStudyLoadY" xml:space="preserve"><value>Y&#xA;（N, m/s²）</value></data>
+  <data name="StaticStudyLoadZ" xml:space="preserve"><value>Z&#xA;（N, m/s²）</value></data>
+  <data name="StaticStudyLoadPressure" xml:space="preserve"><value>压力&#xA;（MPa）</value></data>
+  <data name="StaticStudySurfacePlane" xml:space="preserve"><value>平面</value></data>
+  <data name="StaticStudySurfaceCylinder" xml:space="preserve"><value>圆柱面</value></data>
+  <data name="StaticStudySurfaceCone" xml:space="preserve"><value>圆锥面</value></data>
+  <data name="StaticStudySurfaceSphere" xml:space="preserve"><value>球面</value></data>
+  <data name="StaticStudySurfaceTorus" xml:space="preserve"><value>圆环面</value></data>
+  <data name="StaticStudySurfaceBezierSurface" xml:space="preserve"><value>贝塞尔曲面</value></data>
+  <data name="StaticStudySurfaceBSplineSurface" xml:space="preserve"><value>B 样条曲面</value></data>
+  <data name="StaticStudySurfaceSurfaceOfRevolution" xml:space="preserve"><value>旋转曲面</value></data>
+  <data name="StaticStudySurfaceSurfaceOfExtrusion" xml:space="preserve"><value>拉伸曲面</value></data>
+  <data name="StaticStudySurfaceOffsetSurface" xml:space="preserve"><value>偏移曲面</value></data>
+  <data name="StaticStudySurfaceOtherSurface" xml:space="preserve"><value>其他曲面</value></data>
+  <data name="CamProblemBodyReplaced" xml:space="preserve"><value>被加工的实体已被后续特征替换，请更新引用。</value></data>
+  <data name="CamProblemBodyMissing" xml:space="preserve"><value>被加工的实体已不存在。</value></data>
+  <data name="CamProblemNotSolid" xml:space="preserve"><value>被加工的实体不是单一实体。</value></data>
+  <data name="CamProblemFeatureStale" xml:space="preserve"><value>生成该实体的特征缺失或不是最新状态。</value></data>
+  <data name="CamProblemFaceStaleFormat" xml:space="preserve"><value>面 {0} 属于实体的旧版本，请重新选择或更新引用。</value></data>
+  <data name="CamProblemTopFaceStale" xml:space="preserve"><value>顶部高度所取的面属于实体的旧版本。</value></data>
+  <data name="CamProblemBottomFaceStale" xml:space="preserve"><value>底部高度所取的面属于实体的旧版本。</value></data>
+  <data name="CamProblemSketchMissing" xml:space="preserve"><value>轮廓所用的草图已不存在。</value></data>
+  <data name="CamProblemSketchOtherPart" xml:space="preserve"><value>轮廓所用的草图属于另一个零件。</value></data>
+  <data name="CamProblemSketchChanged" xml:space="preserve"><value>轮廓所用的草图已更改，请重新选择草图链或更新引用。</value></data>
+  <data name="CamToolNameLength" xml:space="preserve"><value>刀具名称须为 1 到 80 个字符。</value></data>
+  <data name="CamToolNumberRange" xml:space="preserve"><value>刀具号必须在 1 到 999 之间。</value></data>
+  <data name="CamToolDiameterRange" xml:space="preserve"><value>直径必须在 0.05 到 200 mm 之间。</value></data>
+  <data name="CamToolFluteLengthRange" xml:space="preserve"><value>刃长必须大于 0 且不超过 1000 mm。</value></data>
+  <data name="CamToolSpindleRange" xml:space="preserve"><value>主轴转速必须大于 0 且不超过 200000 rpm。</value></data>
+  <data name="CamToolFeedRange" xml:space="preserve"><value>进给必须大于 0 且不超过 100000 mm/min。</value></data>
+  <data name="CamToolPlungeFeedRange" xml:space="preserve"><value>下刀进给必须大于 0 且不超过 100000 mm/min。</value></data>
+  <data name="CamToolTipAngleRange" xml:space="preserve"><value>平底铣刀的顶角为 180 度；钻头的顶角须在 60 到 170 度之间。</value></data>
+  <data name="CamToolNumbersUnique" xml:space="preserve"><value>刀具号不能重复。</value></data>
+  <data name="CamOperationNoTool" xml:space="preserve"><value>工序需要刀具。</value></data>
+  <data name="CamOperationNameLength" xml:space="preserve"><value>工序名称须为 1 到 80 个字符。</value></data>
+  <data name="CamOperationGeometryRequired" xml:space="preserve"><value>轮廓或型腔需要一个面（或草图链）；钻孔至少需要一个孔。</value></data>
+  <data name="CamStepDownRange" xml:space="preserve"><value>每层深度必须在 0.001 到 1000 mm 之间（不啄钻的钻孔为 0）。</value></data>
+  <data name="CamPeckDepthMinimum" xml:space="preserve"><value>啄钻深度至少为 0.01 mm。</value></data>
+  <data name="CamStepOverRange" xml:space="preserve"><value>行距必须在 0.001 到 1000 mm 之间。</value></data>
+  <data name="CamStockToLeaveRange" xml:space="preserve"><value>余量必须在 0 到 100 mm 之间。</value></data>
+  <data name="CamRampAngleRange" xml:space="preserve"><value>斜坡角必须在 0.1 到 45 度之间。</value></data>
+  <data name="CamChordToleranceRange" xml:space="preserve"><value>弦高误差必须在 0.0005 到 1 mm 之间。</value></data>
+  <data name="CamHeightRange" xml:space="preserve"><value>高度偏移须在 ±100000 mm 以内。</value></data>
+  <data name="CamHeightFaceRequired" xml:space="preserve"><value>请选择用于确定高度的面。</value></data>
+  <data name="CamStockMarginRange" xml:space="preserve"><value>毛坯余量必须在 0 到 10000 mm 之间。</value></data>
+  <data name="CamSetupNameLength" xml:space="preserve"><value>装夹名称须为 1 到 80 个字符。</value></data>
+  <data name="CamRapidRateRange" xml:space="preserve"><value>快移速度必须大于 0 且不超过 1000000 mm/min。</value></data>
+  <data name="CamOriginRange" xml:space="preserve"><value>工件原点须在 ±1,000,000 mm 以内。</value></data>
+  <data name="CamRetractRange" xml:space="preserve"><value>退刀高度必须至少高出毛坯 0.1 mm，且不高于安全高度。</value></data>
+  <data name="CamSafeHeightRange" xml:space="preserve"><value>安全高度不得高出毛坯 10000 mm 以上。</value></data>
+  <data name="CamOperationToolMissing" xml:space="preserve"><value>某个工序使用的刀具不在刀具表中。</value></data>
+  <data name="CamToolKindMismatch" xml:space="preserve"><value>钻孔需要钻头；轮廓和型腔需要立铣刀。</value></data>
+  <data name="CamKernelNoToolPaths" xml:space="preserve"><value>当前几何内核无法生成刀具路径。</value></data>
+  <data name="CamToolInUseFormat" xml:space="preserve"><value>{0} 正被 {1} 使用，请先为这些工序选择其他刀具。</value></data>
+  <data name="CamNoMatchingToolFormat" xml:space="preserve"><value>刀具表中没有“{0}”类刀具：请添加一把，并将其选为“{1}”的刀具。</value></data>
+  <data name="CamOperationToolMissingFormat" xml:space="preserve"><value>“{0}”没有刀具：请从刀具表中选择一把。</value></data>
+  <data name="CamStepDown" xml:space="preserve"><value>每层深度（mm）</value></data>
+  <data name="CamPeckDepth" xml:space="preserve"><value>啄钻深度（mm，0 = 一次钻到底）</value></data>
+  <data name="CamEntry" xml:space="preserve"><value>下刀方式</value></data>
+  <data name="DrawingNumberInvalid" xml:space="preserve"><value>请输入有效的数字。</value></data>
+  <data name="DrawingNumberInvalidFormat" xml:space="preserve"><value>{0}：请输入有效的数字。</value></data>
+  <data name="DrawingScaleInvalidFormat" xml:space="preserve"><value>{0}：请输入正数或 1:2 这样的比例。</value></data>
+  <data name="DrawingColorInvalid" xml:space="preserve"><value>请输入八位十六进制 ARGB 颜色值。</value></data>
+  <data name="DrawingParentViewRequired" xml:space="preserve"><value>请选择父视图。</value></data>
+  <data name="DrawingZoneCountsWhole" xml:space="preserve"><value>分区数必须是 1 到 32 的整数。</value></data>
+  <data name="DrawingFieldX" xml:space="preserve"><value>X（mm）</value></data>
+  <data name="DrawingFieldY" xml:space="preserve"><value>Y（mm）</value></data>
+  <data name="DrawingFieldWidth" xml:space="preserve"><value>宽度（mm）</value></data>
+  <data name="DrawingFieldHeight" xml:space="preserve"><value>栏位高度（mm）</value></data>
+  <data name="DrawingZoneColumns" xml:space="preserve"><value>列数</value></data>
+  <data name="DrawingZoneRows" xml:space="preserve"><value>行数</value></data>
+  <data name="DrawingDetailRadius" xml:space="preserve"><value>半径（mm）</value></data>
+  <data name="DrawingToleranceUpper" xml:space="preserve"><value>上公差</value></data>
+  <data name="DrawingToleranceLower" xml:space="preserve"><value>下公差</value></data>
+  <data name="DrawingScaleHint" xml:space="preserve"><value>比例：可输入数字（0.5）或比值（1:2）</value></data>
+  <data name="VaultTargetObsoleteFormat" xml:space="preserve"><value>{0} 的版本 {1} 已作废。</value></data>
+  <data name="VaultRelationExists" xml:space="preserve"><value>该关系已声明。</value></data>
+  <data name="VaultRelationLimit" xml:space="preserve"><value>该版本的关系数量已达上限。</value></data>
+  <data name="VaultRelationCycle" xml:space="preserve"><value>该关系会形成循环。</value></data>
   <data name="CamEndMill" xml:space="preserve"><value>平底铣刀</value></data>
   <data name="CamDrill" xml:space="preserve"><value>钻头</value></data>
   <data name="CamContour" xml:space="preserve"><value>轮廓</value></data>
@@ -4714,7 +4820,7 @@
     <value>时间</value>
   </data>
   <data name="VaultSize" xml:space="preserve">
-    <value>字节数</value>
+    <value>大小</value>
   </data>
   <data name="VaultWriter" xml:space="preserve">
     <value>写入版本</value>

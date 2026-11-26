@@ -74,6 +74,9 @@ public sealed partial class CamOperationRow:ObservableObject
     [ObservableProperty] private bool innerBoundaries,climb=true,tipAtBottom;
     [ObservableProperty] private double stepDown=2,stepOver=2,stockSide,stockFloor,rampAngle=3,chordTolerance=.01;
     [ObservableProperty] private CamEntry entry;
+    /// <summary>The ramp angle applies only to a ramped entry.</summary>
+    public bool UsesRamp=>Entry==CamEntry.Ramp;
+    partial void OnEntryChanged(CamEntry value)=>OnPropertyChanged(nameof(UsesRamp));
     [ObservableProperty] private string stateLabel="";
     public CamHeightRow Top {get;}=new(){Kind=CamHeightKind.StockTop};
     public CamHeightRow Bottom {get;}=new(){Kind=CamHeightKind.Geometry};
@@ -85,7 +88,7 @@ public sealed partial class CamOperationRow:ObservableObject
     public bool IsPocket=>Kind==CamOperationKind.Pocket;
     public bool IsDrilling=>Kind==CamOperationKind.Drill;
     public bool IsMilling=>!IsDrilling;
-    public CamOperation Value=>new(Id,Name.Trim(),Kind,Tool?.Id??throw new CadValidationException("The operation needs a tool."),
+    public CamOperation Value=>new(Id,Name.Trim(),Kind,Tool?.Id??throw new CadValidationException(Strings.CamOperationNoTool),
         IsDrilling?Holes:Geometry?.Face is {} face?[face]:[],Top.Value,Bottom.Value)
     {
         Chain=IsContour?Geometry?.Chain:null,Side=Side,InnerBoundaries=InnerBoundaries,StepDown=StepDown,StepOver=StepOver,Climb=Climb,StockSide=StockSide,StockFloor=StockFloor,Entry=Entry,RampAngleDegrees=RampAngle,
@@ -135,7 +138,8 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private CamSetupRow? selectedSetup;
     [ObservableProperty] private CamToolRow? selectedTool;
     [ObservableProperty] private CamOperationRow? selectedOperation;
-    [ObservableProperty] private string status=Strings.CamNotVerified;
+    // What was checked and what not is said once, under the status line of the window.
+    [ObservableProperty] private string status="";
     [ObservableProperty] private bool isWorking;
     [ObservableProperty] private string stockData="",boundaryData="",rapidData="",plungeData="",cutData="";
     public event EventHandler? CloseRequested;
@@ -190,6 +194,25 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
     }
     /// <summary>The edited data; nothing is stored in the document before Save or Generate.</summary>
     public CamBook Book()=>new([..Tools.Select(t=>t.Value)],[..Setups.Select(s=>s.Value)]);
+    /// <summary>The edited data, checked tool by tool, operation by operation and setup by setup, so that a refusal names the one that is wrong and its value.</summary>
+    public CamBook CheckedBook()
+    {
+        var id=document.Session.Snapshot.Id;
+        static CadValidationException Named(string item,Exception error)=>new(L(Strings.CadItemProblemFormat,item,CadMessageText.Of(error)));
+        foreach(var t in Tools)try{t.Value.Validate();}catch(CadValidationException e){throw Named(t.Label,e);}
+        if(Tools.GroupBy(t=>t.Number).FirstOrDefault(g=>g.Count()>1) is {} twice)throw Named(twice.First().Label,CadMessage.Failure("CamToolNumbersUnique","Tool numbers must be unique."));
+        foreach(var s in Setups)
+        {
+            foreach(var o in s.Operations)
+            {
+                if(o.Tool is not {} tool||!Tools.Contains(tool))throw new CadValidationException(L(Strings.CamOperationToolMissingFormat,o.Name));
+                if(tool.IsDrill!=o.IsDrilling)throw Named(o.Name,CadMessage.Failure("CamToolKindMismatch","Drilling needs a drill; contours and pockets need an end mill."));
+                try{o.Value.Validate(id);}catch(CadValidationException e){throw Named(o.Name,e);}
+            }
+            try{s.Value.Validate(id);}catch(CadValidationException e){throw Named(s.Name,e);}
+        }
+        return Book();
+    }
 
     private void UpdateStates()
     {
@@ -304,6 +327,9 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
     [RelayCommand] private void RemoveTool()
     {
         if(!CanEdit||SelectedTool is not {} tool)return;
+        // An operation keeps its tool: a tool in use is not taken away, or nothing of the setup could be saved any more.
+        var users=Setups.SelectMany(s=>s.Operations).Where(o=>o.Tool==tool).Select(o=>o.Name).ToArray();
+        if(users.Length>0){Status=L(Strings.CamToolInUseFormat,tool.Label,string.Join(Strings.CadListSeparator,users));return;}
         Tools.Remove(tool);SelectedTool=Tools.FirstOrDefault();
     }
     [RelayCommand] private void AddContour()=>AddOperation(CamOperationKind.Contour);
@@ -318,6 +344,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
         if(kind==CamOperationKind.Contour)op.Bottom.Kind=CamHeightKind.StockBottom;
         if(kind!=CamOperationKind.Drill)op.Geometry=Geometries.FirstOrDefault(g=>g.Face is {} f&&features?.Faces.FirstOrDefault(x=>x.Face==f.Face) is {FacesUp:true} face&&(kind==CamOperationKind.Contour||face.Z<features.Bounds.Max.Z-1e-6));
         setup.Operations.Add(op);SelectedOperation=op;
+        if(op.Tool is null)Status=L(Strings.CamNoMatchingToolFormat,kind==CamOperationKind.Drill?Strings.CamDrill:Strings.CamEndMill,op.Name);
     }
     [RelayCommand] private void RemoveOperation()
     {
@@ -352,7 +379,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
         IsWorking=true;Messages.Clear();var cancel=new CancellationTokenSource();cancellation=cancel;
         try{await action(cancel.Token);}
         catch(OperationCanceledException){}
-        catch(Exception e){Status=L(Strings.ParameterError,e.Message);Messages.Add(e.Message);}
+        catch(Exception e){var text=CadMessageText.Of(e);Status=L(Strings.ParameterError,text);Messages.Add(text);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;UpdateStates();}
     }
     private async Task Store(CamBook book,CancellationToken token)
@@ -360,14 +387,14 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
         if(!book.Equals(document.Session.Snapshot.Cam))await document.Session.ExecuteAsync(new SetCamCommand(book,Strings.Cam),token);
         Reload(book);
     }
-    private (ICamKernel Kernel,IExactTopologyResolver References) Native()=>kernel is ICamKernel cam&&kernel is IExactTopologyResolver references?(cam,references):throw new NotSupportedException("The kernel cannot generate tool paths.");
-    [RelayCommand] private Task SaveAsync()=>Work(async token=>{await Store(Book(),token);await ReadBodyAsync();Status=Strings.CamSaved;});
+    private (ICamKernel Kernel,IExactTopologyResolver References) Native()=>kernel is ICamKernel cam&&kernel is IExactTopologyResolver references?(cam,references):throw new NotSupportedException(Strings.CamKernelNoToolPaths);
+    [RelayCommand] private Task SaveAsync()=>Work(async token=>{await Store(CheckedBook(),token);await ReadBodyAsync();Status=Strings.CamSaved;});
     [RelayCommand] private Task GenerateAsync()=>SelectedOperation is {} op?GenerateAsync([op.Id]):Task.CompletedTask;
     [RelayCommand] private Task GenerateAllAsync()=>SelectedSetup is {} s?GenerateAsync([..s.Operations.Where(o=>o.IsEnabled).Select(o=>o.Id)]):Task.CompletedTask;
     private Task GenerateAsync(ImmutableArray<Guid> operations)=>Work(async token=>
     {
         if(SelectedSetup is not {} setup)return;
-        var (cam,references)=Native();var book=Book();var snapshot=document.Session.Snapshot;var made=new List<CamResult>();
+        var (cam,references)=Native();var book=CheckedBook();var snapshot=document.Session.Snapshot;var made=new List<CamResult>();
         foreach(var id in operations)
         {
             var name=setup.Operations.First(o=>o.Id==id).Name;
@@ -377,7 +404,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
                 made.Add(r);results[id]=r;Messages.Add(Report(r));
                 foreach(var m in r.Messages)Messages.Add(name+": "+m);
             }
-            catch(CadValidationException e){results.Remove(id);Messages.Add(name+": "+e.Message);}
+            catch(CadValidationException e){results.Remove(id);Messages.Add(L(Strings.CadItemProblemFormat,name,CadMessageText.Of(e)));}
             if(disposed)return;
         }
         // The edited data and the generation records are one undo step; a refused operation keeps no record.
@@ -385,7 +412,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
         var next=CamService.Record(book,setup.Id,made);
         next=next with{Setups=[..next.Setups.Select(s=>s.Id!=setup.Id?s:s with{Operations=[..s.Operations.Select(o=>refused.Contains(o.Id)?o with{Generated=null}:o)]})]};
         await Store(next,token);await ReadBodyAsync();
-        Status=Messages.FirstOrDefault()?.Text??Strings.CamNotVerified;
+        Status=Messages.FirstOrDefault()?.Text??"";
     });
     private static string Report(CamResult r)=>L(Strings.CamGeneratedFormat,r.Operation.Name,r.Generated.CutLengthMm,TimeSpan.FromSeconds(Math.Round(r.Generated.Seconds)),r.Path.Moves.Length,
         double.IsInfinity(r.Check.SmallestExcessMm)?"—":r.Check.SmallestExcessMm.ToString("0.####",CultureInfo.CurrentCulture),r.Check.MeshTriangles,r.Check.MeshDeflectionMm);
@@ -393,7 +420,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
     {
         if(SelectedSetup is not {} setup)return;
         var (cam,_)=Native();
-        var refreshed=await CamService.RefreshAsync(document.Session.Snapshot,Book(),setup.Id,cam,document.Session.Assets,token);
+        var refreshed=await CamService.RefreshAsync(document.Session.Snapshot,CheckedBook(),setup.Id,cam,document.Session.Assets,token);
         await Store(refreshed.Book,token);await ReadBodyAsync();
         foreach(var u in refreshed.Unresolved)Messages.Add(u);
         Status=L(Strings.CamRefreshedFormat,refreshed.Updated,refreshed.Unresolved.Length);
@@ -401,7 +428,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable
     [RelayCommand] private Task ExportAsync()=>Work(async token=>
     {
         if(SelectedSetup is not {} setup)return;
-        var (cam,references)=Native();var book=Book();
+        var (cam,references)=Native();var book=CheckedBook();
         var program=await CamService.ProgramAsync(document.Session.Snapshot,book,setup.Id,cam,references,document.Session.Assets,token);
         foreach(var m in program.Messages)Messages.Add(m);
         foreach(var r in program.Results)results[r.Operation.Id]=r;
