@@ -100,7 +100,8 @@ internal static class OcctAnalyticSpan
     }
     /// <summary>
     /// The part of a limit over the profile on the named side; it has to cover the profile exactly once. The near side of a freeform face that meets the
-    /// profile more than once is taken from the split column instead (what is met first); whether that happened is returned with the part.
+    /// profile more than once is taken from the split column instead (what is met first); whether that happened is returned with the part. Every freeform
+    /// part also has to meet each line of the column in one piece (see <see cref="Below"/>), so a fold is refused whichever way the part was taken.
     /// </summary>
     private static (Shape Part,bool Splits) Part(Shape limit,ExtrusionSurfaceBranch branch,Column column,Vector3d direction,double area,string role,CancellationToken token)
     {
@@ -118,6 +119,9 @@ internal static class OcctAnalyticSpan
             }
             if(Math.Abs(covered-area)>budget)
                 throw new CadValidationException(covered<area?$"The {role} surface does not cover the whole material profile on this branch ({covered:R} of {area:R} mm²).":$"The {role} surface meets the profile more than once ({covered:R} of {area:R} mm²).");
+            // The covering above is signed and the prism check below misses folds shallower than its height: a freeform part taken as it lies in the
+            // column must also pass the one-piece equality of the split route. Only the check is added; the material is still built as before.
+            if(!splits&&Freeform(limit))using(Below(column,part,direction,area,role,token)){}
             using var solid=Extruded(part,direction*Math.Max(1,Math.Sqrt(area)));
             if(!solid.GetValidationReport(true,true).IsValid||!solid.GetSelfInterferenceReport().IsClear)throw new CadValidationException($"The {role} surface folds back along the extrusion direction over the profile.");
             return(Clone(part),splits);
