@@ -13,37 +13,37 @@ public sealed record ExactSketchCurve(Point2d Start,Point2d End,SketchArcGeometr
     {
         CadGuard.Finite(Start.X,Start.Y,End.X,End.Y);
         if((Arc is null?0:1)+(Bezier is null?0:1)+(Spline is null?0:1)+(Ellipse is null?0:1)+(Freeform is null?0:1)+(Expression is null?0:1)>1)
-            throw new CadValidationException("A curve must have exactly one geometry representation.");
+            throw CadMessage.Failure("Kernel.CurveNeedsOneRepresentation","A curve must have exactly one geometry representation.");
         if(Expression is {} expression)
         {
             expression.Validate();
             if(double.Hypot(expression.At(0).X-Start.X,expression.At(0).Y-Start.Y)>1e-7||double.Hypot(expression.At(1).X-End.X,expression.At(1).Y-End.Y)>1e-7)
-                throw new CadValidationException("Expression endpoints differ from its exact finite interval.");
+                throw CadMessage.Failure("Kernel.ExpressionEndpointsDiffer","Expression endpoints differ from its exact finite interval.");
         }
         else if(Freeform is {} freeform)
         {
             freeform.Validate();
             if(double.Hypot(freeform.At(0).X-Start.X,freeform.At(0).Y-Start.Y)>1e-7||
                double.Hypot(freeform.At(1).X-End.X,freeform.At(1).Y-End.Y)>1e-7)
-                throw new CadValidationException("Freeform endpoints differ from its finite interval.");
+                throw CadMessage.Failure("Kernel.FreeformEndpointsDiffer","Freeform endpoints differ from its finite interval.");
         }
         else if(Ellipse is {} ellipse)
         {
             ellipse.Validate();
             if(double.Hypot(ellipse.At(0).X-Start.X,ellipse.At(0).Y-Start.Y)>1e-7||
                double.Hypot(ellipse.At(1).X-End.X,ellipse.At(1).Y-End.Y)>1e-7)
-                throw new CadValidationException("Ellipse endpoints differ from its finite interval.");
+                throw CadMessage.Failure("Kernel.EllipseEndpointsDiffer","Ellipse endpoints differ from its finite interval.");
         }
         else if(Spline is {} spline)
         {
             spline.Validate();if(spline.Controls[0]!=Start||spline.Controls[^1]!=End)
-                throw new CadValidationException("Clamped spline endpoints must match its controls.");
+                throw CadMessage.Failure("Kernel.ClampedSplineEndpointsMismatch","Clamped spline endpoints must match its controls.");
         }
         else if(Bezier is {} bezier)
         {
             CadGuard.Finite(bezier.Control.X,bezier.Control.Y);
             if(bezier.Start!=Start||bezier.End!=End||Start==End&&Start==bezier.Control)
-                throw new CadValidationException("Invalid quadratic curve definition.");
+                throw CadMessage.Failure("Kernel.InvalidQuadraticCurve","Invalid quadratic curve definition.");
         }
         else if(Arc is {} arc)
         {
@@ -51,20 +51,20 @@ public sealed record ExactSketchCurve(Point2d Start,Point2d End,SketchArcGeometr
             if(Math.Abs(arc.SweepAngle)<=1e-12||Math.Abs(arc.SweepAngle)>Math.Tau+1e-12||
                double.Hypot(arc.At(0).X-Start.X,arc.At(0).Y-Start.Y)>1e-7||
                double.Hypot(arc.At(1).X-End.X,arc.At(1).Y-End.Y)>1e-7)
-                throw new CadValidationException("Invalid circular curve interval.");
+                throw CadMessage.Failure("Kernel.InvalidCircularInterval","Invalid circular curve interval.");
         }
         else if(double.Hypot(End.X-Start.X,End.Y-Start.Y)<=1e-7)
-            throw new CadValidationException("A segment must have nonzero length.");
+            throw CadMessage.Failure("Kernel.SegmentZeroLength","A segment must have nonzero length.");
     }
     public static ExactSketchCurve Cubic(CubicSplineDefinition curve)=>new(curve.Controls[0],curve.Controls[^1],Spline:curve);
     public static ExactSketchCurve FromBoundary(SketchBoundaryCurve edge)
     {
-        if(edge.SplineControls.IsDefault)throw new CadValidationException("Uninitialized exact boundary controls.");
+        if(edge.SplineControls.IsDefault)throw CadMessage.Failure("Kernel.UninitializedBoundaryControls","Uninitialized exact boundary controls.");
         var result=new ExactSketchCurve(edge.Start,edge.End,
             edge.Middle is {} middle?SketchArcGeometry.Through(edge.Start,middle,edge.End):null,
             edge.BezierControl is {} control?new(edge.Start,control,edge.End):null,
             edge.SplineControls.IsEmpty?null:edge.SplineDefinition,edge.Ellipse,edge.Freeform,edge.Expression);
-        if(edge.SplineKnots is not null&&edge.SplineControls.IsEmpty)throw new CadValidationException("Spline knots require controls.");
+        if(edge.SplineKnots is not null&&edge.SplineControls.IsEmpty)throw CadMessage.Failure("Kernel.SplineKnotsNeedControls","Spline knots require controls.");
         result.Validate();return result;
     }
 }

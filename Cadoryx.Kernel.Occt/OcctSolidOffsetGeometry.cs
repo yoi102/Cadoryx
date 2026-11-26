@@ -20,7 +20,7 @@ public sealed partial class OcctGeometryKernel
         double tolerance=Math.Max(1e-6,Math.Max(before,after)*1e-7);
         if(Math.Abs(after-before)<=tolerance||Math.Abs(overlap-Math.Min(before,after))>tolerance||
             recipe.Distance>0&&after<=before||recipe.Distance<0&&after>=before)
-            throw new CadValidationException("Solid offset did not produce nested material in its authored direction.");
+            throw CadMessage.Failure("Kernel.SolidOffsetNotNested","Solid offset did not produce nested material in its authored direction.");
         token.ThrowIfCancellationRequested();
         if(!recipe.Hollow)
         {
@@ -41,7 +41,7 @@ public sealed partial class OcctGeometryKernel
         using var cut=outer.Cut(inner);var wall=CopyOffsetSolid(cut,token);
         double expected=AuthoringMeasure(outer,MassPropertyKind.Volume)-AuthoringMeasure(inner,MassPropertyKind.Volume);
         if(Math.Abs(AuthoringMeasure(wall,MassPropertyKind.Volume)-expected)>Math.Max(1e-6,expected*1e-7)||wall.GetTopologySummary().UniqueCounts.ShellCount!=2)
-        {wall.Dispose();throw new CadValidationException("The hollow body is not one wall around one closed cavity.");}
+        {wall.Dispose();throw CadMessage.Failure("Kernel.HollowBodyNotOneWall","The hollow body is not one wall around one closed cavity.");}
         return wall;
     }
     private static Shape CopyOffsetSolid(Shape shape,CancellationToken token)
@@ -51,7 +51,7 @@ public sealed partial class OcctGeometryKernel
         var summary=shape.GetTopologySummary();
         if(shape.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPOUND||summary.UniqueCounts.SolidCount!=1||summary.OccurrenceCounts.SolidCount!=1||
             summary.UniqueCounts.CompSolidCount!=0||!shape.GetValidationReport(true,true).IsValid||!shape.GetSelfInterferenceReport().IsClear)
-            throw new CadValidationException("Solid offset requires a single exact solid, optionally inside compound wrappers.");
+            throw CadMessage.Failure("Kernel.SolidOffsetNeedsSingleSolid","Solid offset requires a single exact solid, optionally inside compound wrappers.");
         using var map=TopologySnapshot.Create(shape);var member=map.Topology.Single(p=>p.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         var solid=map.CopySubshape(member.Selection);
         try
@@ -62,7 +62,7 @@ public sealed partial class OcctGeometryKernel
             // This rejects loose faces/edges/vertices and repeated members instead of silently discarding them.
             if(summary.UniqueCounts with{CompoundCount=0}!=child.UniqueCounts with{CompoundCount=0}||
                 summary.OccurrenceCounts with{CompoundCount=0,SolidCount=0}!=child.OccurrenceCounts with{CompoundCount=0,SolidCount=0})
-                throw new CadValidationException($"Solid offset source contains topology outside its sole solid. SourceUnique={summary.UniqueCounts}; childUnique={child.UniqueCounts}; sourceOccurrences={summary.OccurrenceCounts}; childOccurrences={child.OccurrenceCounts}.");
+                throw CadMessage.Failure("Kernel.SolidOffsetExtraTopology",$"Solid offset source contains topology outside its sole solid. SourceUnique={summary.UniqueCounts}; childUnique={child.UniqueCounts}; sourceOccurrences={summary.OccurrenceCounts}; childOccurrences={child.OccurrenceCounts}.",summary.UniqueCounts,child.UniqueCounts,summary.OccurrenceCounts,child.OccurrenceCounts);
             RequireFaceFeatureSolid(solid,token);return solid;
         }
         catch{solid?.Dispose();throw;}

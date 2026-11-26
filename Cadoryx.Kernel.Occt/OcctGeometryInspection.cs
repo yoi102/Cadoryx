@@ -14,7 +14,7 @@ public sealed partial class OcctGeometryKernel : IGeometryInspector
     {
         // Copy inputs before queuing; the caller holds a snapshot asset lease until completion.
         var inputs=instances.ToArray();
-        if(inputs.Length is < 1 or > 256)throw new CadValidationException("Select between 1 and 256 body instances for exact inspection.");
+        if(inputs.Length is < 1 or > 256)throw CadMessage.Failure("Kernel.InspectionInstanceCount","Select between 1 and 256 body instances for exact inspection.");
         foreach(var item in inputs){item.Geometry.Validate();item.WorldTransform.Validate();}
         return Run(()=>
         {

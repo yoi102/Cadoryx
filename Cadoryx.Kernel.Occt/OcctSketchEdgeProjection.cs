@@ -22,7 +22,7 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
            !document.Definitions.TryGetValue(part,out var owner)||owner is not PartDefinition||
            !document.Features.TryGetValue(selection.FeatureId,out var feature)||feature.PartId!=part||feature.IsStale||feature.IsSuppressed||
            feature.Result.AssetId!=selection.Asset||feature.Result.Revision!=selection.Revision)
-            throw new CadValidationException("Select a current native edge in the sketch's owning part.");
+            throw CadMessage.Failure("Kernel.SelectCurrentNativeEdgeInPart","Select a current native edge in the sketch's owning part.");
         using var hold=assets.Acquire(feature.Result.AssetId);
         return await Run(()=>CopyEdgeProjection(part,selection,feature.Result,targetPlane,assets,token),token).ConfigureAwait(false);
     }
@@ -42,7 +42,7 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
                     Math.Abs(a.StartAngle-b.StartAngle)<=1e-10&&Math.Abs(a.SweepAngle-b.SweepAngle)<=1e-10&&evidence.Curve.Freeform is null;
             else same&=actual.Curve.Ellipse is null&&evidence.Curve.Ellipse is null&&evidence.Curve.Arc is null&&
                 evidence.Curve.Spline is null&&evidence.Curve.Bezier is null&&evidence.Curve.Freeform is null;
-            if(!same)throw new CadValidationException("Stored projected curve differs from its exact native edge.");
+            if(!same)throw CadMessage.Failure("Kernel.ProjectedCurveDiffersFromEdge","Stored projected curve differs from its exact native edge.");
             return true;
         },token).ConfigureAwait(false);
     }
@@ -50,22 +50,22 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
         GeometryAssetRef source,RigidTransform3d plane,IAssetStore assets,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if(!IsTopologySelectionAdapter(selection.AdapterVersion))throw new CadValidationException("Unsupported edge projection adapter.");
+        if(!IsTopologySelectionAdapter(selection.AdapterVersion))throw CadMessage.Failure("Kernel.EdgeProjectionAdapterUnsupported","Unsupported edge projection adapter.");
         using var shape=OcctGeometryBridge.ReadShape(source,assets);using var map=TopologySnapshot.Create(shape);
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
            map.Topology[selection.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)
-            throw new CadValidationException("Exact edge selection no longer matches its BRep.");
+            throw CadMessage.Failure("Kernel.EdgeSelectionNoLongerMatchesBRep","Exact edge selection no longer matches its BRep.");
         using var edge=map.CopySubshape(map.Select(selection.FullTopologyIndex));var info=edge.GetEdgeCurveSnapshot();
         double start=info.FirstParameter,sweep=info.LastParameter-start;
         if(!double.IsFinite(start)||!double.IsFinite(sweep)||sweep<=1e-12)
-            throw new CadValidationException("Native edge has an invalid or unbounded interval.");
+            throw CadMessage.Failure("Kernel.NativeEdgeIntervalInvalid","Native edge has an invalid or unbounded interval.");
         var inverse=plane.Inverse();
         Point2d Point(ModelPoint p){var value=inverse.Apply(new(p.X,p.Y,p.Z));return new(value.X,value.Y);}
         ExactSketchCurve curve;
         if(info.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line)curve=new(Point(info.StartPoint),Point(info.EndPoint));
         else if(info.CurveType is global::OCCT.GeomAbs_CurveType.GeomAbs_Circle or global::OCCT.GeomAbs_CurveType.GeomAbs_Ellipse)
         {
-            if(sweep>Math.Tau+1e-10)throw new CadValidationException("Native conic edge exceeds one revolution.");
+            if(sweep>Math.Tau+1e-10)throw CadMessage.Failure("Kernel.NativeConicEdgeExceedsRevolution","Native conic edge exceeds one revolution.");
             // These are exact coefficients of a proven analytical conic, not a fit to sampled points.
             var value=edge.EvaluateEdgeDerivatives(start);var center=new Vector3d(value.Point.X+value.SecondDerivative.X,
                 value.Point.Y+value.SecondDerivative.Y,value.Point.Z+value.SecondDerivative.Z);
@@ -79,13 +79,13 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
         else if(info.CurveType is global::OCCT.GeomAbs_CurveType.GeomAbs_BezierCurve or global::OCCT.GeomAbs_CurveType.GeomAbs_BSplineCurve)
         {
             var definition=FreeformAuthoring.GetCurveDefinition(edge);
-            var interval=definition.ParameterRange??throw new CadValidationException("Missing copied native curve interval.");
+            var interval=definition.ParameterRange??throw CadMessage.Failure("Kernel.CopiedCurveIntervalMissing","Missing copied native curve interval.");
             var freeform=new SketchFreeformGeometry((SketchFreeformKind)definition.Kind,definition.Poles.Select(Point).ToImmutableArray(),
                 definition.Weights.ToImmutableArray(),definition.Knots.ToImmutableArray(),definition.Multiplicities.ToImmutableArray(),
                 definition.Degree,definition.Periodic,interval.First,interval.Last);
             curve=new(freeform.At(0),freeform.At(1),Freeform:freeform);
         }
-        else throw new CadValidationException("Unsupported exact curve family; unknown native edges are not sampled.");
+        else throw CadMessage.Failure("Kernel.CurveFamilyUnsupported","Unsupported exact curve family; unknown native edges are not sampled.");
         var result=new ExactSketchEdgeProjection(part,selection,source,plane,curve);result.Validate();return result;
     }
 }

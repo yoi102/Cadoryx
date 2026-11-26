@@ -111,7 +111,7 @@ public sealed partial class OcctGeometryKernel : IExactSketchExpressionGeometry
         var inspection=InspectExpressionRegularity(expression);
         if(!inspection.IsCertified)
         {
-            var error=new CadValidationException("Exact expression regularity was not certified: "+inspection.Diagnostic);
+            var error=CadMessage.Failure("Kernel.ExpressionRegularityNotCertified","Exact expression regularity was not certified: "+inspection.Diagnostic,inspection.Diagnostic);
             error.Data["Expression.NodeIndex"]=inspection.ExpressionNodeIndex;
             error.Data["Expression.FirstParameter"]=inspection.FirstParameter;error.Data["Expression.LastParameter"]=inspection.LastParameter;
             error.Data["Expression.Regularity"]=inspection.State.ToString();throw error;
@@ -153,14 +153,14 @@ public sealed partial class OcctGeometryKernel : IExactSketchExpressionGeometry
     });
     public ExactRegionInspection InspectExpressionRegion(ImmutableArray<SketchCurveExpressionGeometry> directedBoundary)=>ExactGuard(()=>
     {
-        if(directedBoundary.IsDefault||directedBoundary.Length is <1 or >256)throw new CadValidationException("An exact region needs 1 to 256 ordered finite expressions.");
+        if(directedBoundary.IsDefault||directedBoundary.Length is <1 or >256)throw CadMessage.Failure("Kernel.ExactRegionExpressionCount","An exact region needs 1 to 256 ordered finite expressions.");
         var expressions=directedBoundary.Select(c=>NativeExpressionCurve(PrepareExpression(c)).Curve).ToArray();
         var chain=SketchExpressionChain2d.CreateOrdered(expressions,true);
         using var face=SketchExpressionProfile2d.Create(chain).CreateFace(SketchPlane.XY);
         if(!face.GetValidationReport(true,true).IsValid||!face.GetSelfInterferenceReport().IsClear)
-            throw new CadValidationException("The exact expression region has invalid geometry or self-interference.");
+            throw CadMessage.Failure("Kernel.ExpressionRegionInvalidGeometry","The exact expression region has invalid geometry or self-interference.");
         double area=Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass);
-        if(!double.IsFinite(area)||area<=1e-12)throw new CadValidationException("The exact expression region has no positive area.");
+        if(!double.IsFinite(area)||area<=1e-12)throw CadMessage.Failure("Kernel.ExpressionRegionNoArea","The exact expression region has no positive area.");
         return new ExactRegionInspection(area,face.GetTopologySummary().UniqueCounts.EdgeCount);
     });
     public GeometryResult CreateExpressionEdge(SketchCurveExpressionGeometry expression,RigidTransform3d plane,IAssetStore assets)=>ExactGuard(()=>

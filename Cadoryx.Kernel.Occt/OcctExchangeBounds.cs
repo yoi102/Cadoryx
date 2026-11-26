@@ -43,9 +43,9 @@ public sealed partial class OcctGeometryKernel
                 Math.Abs(Math.Abs(level-witness[axis])-distance.Distance)>tolerance||
                 (side==0?witness[axis]<=level:witness[axis]>=level)||
                 new[]{u,v}.Any(i=>witness[i]<=min[i]-margin+tolerance||witness[i]>=max[i]+margin-tolerance))
-                throw new CadValidationException($"Exchange bounds lack a consistent native outboard-plane distance witness: axis={axis}, side={side}, " +
+                throw CadMessage.Failure("Kernel.ExchangeBoundsNoWitness",$"Exchange bounds lack a consistent native outboard-plane distance witness: axis={axis}, side={side}, " +
                     $"plane={level:R}, distance={distance.Distance:R}, coordinate={witness[axis]:R}, residual={Math.Abs(Math.Abs(level-witness[axis])-distance.Distance):R}, " +
-                    $"witness=({witness[0]:R},{witness[1]:R},{witness[2]:R}), box=({min[0]:R},{min[1]:R},{min[2]:R})-({max[0]:R},{max[1]:R},{max[2]:R}), solutions={distance.SolutionCount}.");
+                    $"witness=({witness[0]:R},{witness[1]:R},{witness[2]:R}), box=({min[0]:R},{min[1]:R},{min[2]:R})-({max[0]:R},{max[1]:R},{max[2]:R}), solutions={distance.SolutionCount}.",axis,side,level,distance.Distance,witness[axis],Math.Abs(Math.Abs(level-witness[axis])-distance.Distance),witness[0],witness[1],witness[2],min[0],min[1],min[2],max[0],max[1],max[2],distance.SolutionCount);
             supports[axis+side*3]=witness[axis];
         }
         var result=new Bounds3d(new(supports[0],supports[1],supports[2]),new(supports[3],supports[4],supports[5]));result.Validate();

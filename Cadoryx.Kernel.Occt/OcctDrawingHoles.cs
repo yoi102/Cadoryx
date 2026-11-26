@@ -20,7 +20,7 @@ public sealed partial class OcctGeometryKernel:IDrawingHoleResolver
         bool modeled=shaft.FeatureId is {} feature&&document.Features[feature].Recipe is HoleRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled};
         if(!shaft.IsCurrent(document)||shaft.Kind!=TopologyKind.Face||
             (modeled?shaft.Geometry is not (DrawingAttachmentGeometry.CylinderFace or DrawingAttachmentGeometry.GeneralFace):shaft.Geometry!=DrawingAttachmentGeometry.CylinderFace))
-            throw new CadValidationException("Select a current original shaft wall or a directly authored thread tooth face.");
+            throw CadMessage.Failure("Kernel.DrawingHoleSelectShaftOrThread","Select a current original shaft wall or a directly authored thread tooth face.");
         using var hold=assets.Acquire(shaft.Asset);
         await ConfirmDrawingAttachmentAsync(document,shaft,assets,token).ConfigureAwait(false);
         return await Run(()=>
@@ -34,7 +34,7 @@ public sealed partial class OcctGeometryKernel:IDrawingHoleResolver
             using var shape=OcctGeometryBridge.ReadShape(document.Bodies[shaft.BodyId].Geometry,assets);
             NativeHoleInspector.Evidence proof;
             try{proof=NativeHoleInspector.Inspect(shape,shaft.FullTopologyIndex,token);}
-            catch(InvalidOperationException error){throw new CadValidationException(error.Message);}
+            catch(InvalidOperationException error){throw (error.Data[CadMessage.DataKey] as CadMessage)?.Failure()??new CadValidationException(error.Message);}
             static Vector3d P(NativeHoleInspector.Point p)=>new(p.X,p.Y,p.Z);
             var result=new DrawingHoleEvidence(shaft,P(proof.Entry),P(proof.Direction),proof.Diameter,proof.Through,
                 proof.Depth,(HoleHead)proof.Head,proof.HeadDiameter,proof.HeadDepth,proof.HeadAngle){ProvenFaceIndices=[..proof.Faces]};

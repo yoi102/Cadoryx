@@ -29,7 +29,7 @@ public sealed partial class OcctGeometryKernel
             !Equals(operation.Source,source.Identity)||operation.SourceFingerprint!=source.Fingerprint||
             evidence.DeletedFaces.IsDefaultOrEmpty||evidence.DeletedFaces.Length>256||
             evidence.DeletedFaces.Distinct().Count()!=evidence.DeletedFaces.Length)
-            throw new CadValidationException("Unverified defeature history provenance.");
+            throw CadMessage.Failure("Kernel.DefeatureProvenanceUnverified","Unverified defeature history provenance.");
         var tracked=source.Topology.Where(slot=>slot.Kind is global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE or global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX)
             .ToDictionary(slot=>slot.Selection.Index);
         var covered=new HashSet<int>();
@@ -37,17 +37,17 @@ public sealed partial class OcctGeometryKernel
         {
             if(row.Source is not {} origin||origin.PlanId!=operation.PlanId||origin.ArgumentIndex!=0||
                 !tracked.TryGetValue(origin.TopologyIndex,out var slot)||origin.Kind!=slot.Kind)
-                throw new CadValidationException("Invalid defeature full-subshape source history.");
+                throw CadMessage.Failure("Kernel.DefeatureSourceHistoryInvalid","Invalid defeature full-subshape source history.");
             covered.Add(origin.TopologyIndex);
         }
-        if(!covered.SetEquals(tracked.Keys))throw new CadValidationException("Defeature history does not account for every source face, edge and vertex.");
+        if(!covered.SetEquals(tracked.Keys))throw CadMessage.Failure("Kernel.DefeatureHistoryIncomplete","Defeature history does not account for every source face, edge and vertex.");
         foreach(var index in evidence.DeletedFaces)
         {
             if(!tracked.TryGetValue(index,out var slot)||slot.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
-                throw new CadValidationException("Defeature deletion evidence is not an exact source face.");
+                throw CadMessage.Failure("Kernel.DefeatureDeletionNotSourceFace","Defeature deletion evidence is not an exact source face.");
             var rows=operation.History.Where(row=>row.Source!.Value.TopologyIndex==index).ToArray();
             if(rows.Length==0||rows.Any(row=>row.Kind!=LocalFeatureHistoryKind.Deleted||row.Shape is not null||row.ResultTopologyIndex is not null))
-                throw new CadValidationException("Defeature history did not confirm the complete explicit deletion set.");
+                throw CadMessage.Failure("Kernel.DefeatureDeletionUnconfirmed","Defeature history did not confirm the complete explicit deletion set.");
         }
     }
 
@@ -58,7 +58,7 @@ public sealed partial class OcctGeometryKernel
         var selected=local.Edges().Select(pair=>
         {
             var edges=FindSemantic(source,local.Box,TopologyKind.Edge,pair.First,pair.Second);
-            if(edges.Length!=1)throw new CadValidationException("Local edge is missing or ambiguous. Reselect it.");
+            if(edges.Length!=1)throw CadMessage.Failure("Kernel.LocalEdgeMissing","Local edge is missing or ambiguous. Reselect it.");
             return(pair.First,Index:edges[0]);
         }).ToArray();
         LocalFeatureResult Build()
@@ -70,7 +70,7 @@ public sealed partial class OcctGeometryKernel
             var chamfers=selected.Select(edge=>
             {
                 var faces=FindSemantic(source,local.Box,TopologyKind.Face,edge.First,null);
-                if(faces.Length!=1)throw new CadValidationException("Chamfer support face is missing or ambiguous.");
+                if(faces.Length!=1)throw CadMessage.Failure("Kernel.ChamferSupportFaceMissing","Chamfer support face is missing or ambiguous.");
                 return local.SecondDistance is {} second
                     ?new ChamferContourProgram(source.Select(edge.Index),source.Select(faces[0]),ChamferDimensions.TwoDistances,local.Size,second)
                     :new ChamferContourProgram(source.Select(edge.Index),source.Select(faces[0]),ChamferDimensions.Symmetric,local.Size);
@@ -85,7 +85,7 @@ public sealed partial class OcctGeometryKernel
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         using var source=TopologySnapshot.Create(shape);
         if(recipe.FullTopologyIndex>=source.Topology.Count||source.Topology[recipe.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)
-            throw new CadValidationException("Bound edge is not present in the exact target BRep.");
+            throw CadMessage.Failure("Kernel.BoundEdgeNotInTarget","Bound edge is not present in the exact target BRep.");
         var edge=source.Select(recipe.FullTopologyIndex);
         var program=recipe.EndRadius is {} end
             ?FilletContourProgram.FromLaw(edge,ScalarLawDefinition.Linear(new(0,1),recipe.Radius,end))
@@ -100,7 +100,7 @@ public sealed partial class OcctGeometryKernel
         using var source=TopologySnapshot.Create(shape);
         if(recipe.FullTopologyIndex>=source.Topology.Count||source.Topology[recipe.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE||
             recipe.SupportFaceIndex>=source.Topology.Count||source.Topology[recipe.SupportFaceIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
-            throw new CadValidationException("Bound chamfer edge or support face is missing.");
+            throw CadMessage.Failure("Kernel.BoundChamferEdgeMissing","Bound chamfer edge or support face is missing.");
         var edge=source.Select(recipe.FullTopologyIndex);
         var face=source.Select(recipe.SupportFaceIndex);
         var program=recipe.SecondDistance is {} second
@@ -123,7 +123,7 @@ public sealed partial class OcctGeometryKernel
         token.ThrowIfCancellationRequested();
         if(defeatureEvidence is not null)
         {
-            if(derivedTools is not null)throw new CadValidationException("Defeaturing must have one exact source operand.");
+            if(derivedTools is not null)throw CadMessage.Failure("Kernel.DefeatureNeedsOneOperand","Defeaturing must have one exact source operand.");
             ConfirmDefeatureHistoryEvidence(source,operation,defeatureEvidence);
         }
         ImmutableArray<CadDiagnostic> styleDiagnostics=defeatureEvidence is null?[..diagnostics]:
@@ -149,7 +149,7 @@ public sealed partial class OcctGeometryKernel
             if(!BrepDirectionRoundtrip.Matches(CanonicalBrep(a),CanonicalBrep(b)))return WithoutHistory($"Topology locator {t.Selection.Index} ({t.Kind}) could not be verified after BRep axis normalization; automatic history propagation is disabled.");
         }
         if(operation.Diagnostics.HasComposedHistory&&defeatureEvidence is null||!operation.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution))
-            throw new CadValidationException("Unsupported local history provenance.");
+            throw CadMessage.Failure("Kernel.UnsupportedLocalHistoryProvenance","Unsupported local history provenance.");
         var entries=ImmutableArray.CreateBuilder<TopologyHistoryEntry>();
         foreach(var h in operation.History)
         {
@@ -161,11 +161,11 @@ public sealed partial class OcctGeometryKernel
             };
             if(evolution is null)continue;
             if(h.Source is not {} s||s.PlanId!=operation.PlanId||s.ArgumentIndex<0||s.ArgumentIndex>(derivedTools?.Count??0))
-                throw new CadValidationException("Invalid native history source.");
+                throw CadMessage.Failure("Kernel.InvalidNativeHistorySource","Invalid native history source.");
             var origin=s.ArgumentIndex==0?source:derivedTools![s.ArgumentIndex-1];
-            if(s.TopologyIndex<0||s.TopologyIndex>=origin.Topology.Count||origin.Topology[s.TopologyIndex].Kind!=s.Kind)throw new CadValidationException("Invalid native history source topology.");
+            if(s.TopologyIndex<0||s.TopologyIndex>=origin.Topology.Count||origin.Topology[s.TopologyIndex].Kind!=s.Kind)throw CadMessage.Failure("Kernel.InvalidNativeHistorySourceTopology","Invalid native history source topology.");
             var target=h.ResultTopologyIndex;
-            if(target is {} index&&(index<0||index>=result.Topology.Count))throw new CadValidationException("Invalid native history result.");
+            if(target is {} index&&(index<0||index>=result.Topology.Count))throw CadMessage.Failure("Kernel.InvalidNativeHistoryResult","Invalid native history result.");
             // A face-derived prism is reproducible author data, not another feature dependency.
             // Validate its native provenance, then retain only the real document source mapping.
             if(s.ArgumentIndex!=0)continue;
@@ -192,7 +192,7 @@ public sealed partial class OcctGeometryKernel
         using var normalized=NativeBrep.Read(path);NativeBrep.Write(normalized,path);return System.Text.Encoding.UTF8.GetString(KernelFiles.Read(path));
     }
     private static HistoryShapeKind HistoryKind(global::OCCT.TopAbs_ShapeEnum kind)=>kind switch
-    {global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE=>HistoryShapeKind.Face,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE=>HistoryShapeKind.Edge,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX=>HistoryShapeKind.Vertex,_=>throw new CadValidationException("Unsupported history subshape kind.")};
+    {global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE=>HistoryShapeKind.Face,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE=>HistoryShapeKind.Edge,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX=>HistoryShapeKind.Vertex,_=>throw CadMessage.Failure("Kernel.UnsupportedHistorySubshapeKind","Unsupported history subshape kind.")};
     private static int[] FindSemantic(TopologySnapshot snapshot,BoxRecipe box,TopologyKind kind,BoxBoundary first,BoxBoundary? second)
         =>snapshot.Topology.Where(t=>
         {

@@ -25,7 +25,7 @@ public sealed partial class OcctGeometryKernel
         selected.Validate(selected.Path.DocumentId);currentGeometry.Validate();
         if(currentGeometry.AssetId!=selected.Asset||currentGeometry.Revision!=selected.Revision||
             recipe.Thread?.Representation!=ThreadHoleRepresentation.Modeled)
-            throw new CadValidationException("Native thread proof requires the exact selected current asset and modeled author.");
+            throw CadMessage.Failure("Kernel.ThreadProofNeedsSelectedAsset","Native thread proof requires the exact selected current asset and modeled author.");
         using var pilot=EvaluateModeledThreadPilot(recipe,assets,token);
         using var pilotShape=OcctGeometryBridge.ReadShape(pilot.Geometry,assets);
         using var pilotMap=TopologySnapshot.Create(pilotShape);
@@ -47,10 +47,10 @@ public sealed partial class OcctGeometryKernel
             }
             catch(InvalidOperationException){/* An unrelated cylinder is not this independently proved pilot. */}
         }
-        if(candidates.Count!=1)throw new CadValidationException("Modeled thread requires one independently measured complete pilot. Missing or multiple proofs are rejected.");
+        if(candidates.Count!=1)throw CadMessage.Failure("Kernel.ThreadNeedsOnePilotProof","Modeled thread requires one independently measured complete pilot. Missing or multiple proofs are rejected.");
         var measured=candidates[0];
         using var cut=EvaluateModeledThreadCut(recipe,pilot.Geometry,assets,token);
-        var history=cut.TopologyHistory??throw new CadValidationException("Modeled thread drawing requires the complete native pilot-to-tooth Boolean history.");
+        var history=cut.TopologyHistory??throw CadMessage.Failure("Kernel.ThreadDrawingNeedsBooleanHistory","Modeled thread drawing requires the complete native pilot-to-tooth Boolean history.");
         history.Validate();
         using var replay=OcctGeometryBridge.ReadShape(cut.Geometry,assets);
         using var current=OcctGeometryBridge.ReadShape(currentGeometry,assets);
@@ -58,16 +58,16 @@ public sealed partial class OcctGeometryKernel
         if(currentMap.Fingerprint!=selected.Fingerprint||selected.FullTopologyIndex>=currentMap.Topology.Count||
             BuildDrawingAttachment(selected.Path.DocumentId,selected.Path,selected.DefinitionId,selected.BodyId,selected.FeatureId,
                 currentGeometry,currentMap,selected.FullTopologyIndex,token)!=selected with{HistoryOrigin=null})
-            throw new CadValidationException("Selected native thread attachment differs from the original indexed BRep.");
+            throw CadMessage.Failure("Kernel.ThreadAttachmentDiffers","Selected native thread attachment differs from the original indexed BRep.");
         if(!BrepDirectionRoundtrip.Matches(CanonicalBrep(replay),CanonicalBrep(current))||
             !VerifyHistoryRoundtrip(replayMap,currentMap,token))
-            throw new CadValidationException("Current tooth solid differs from complete native author replay. No approximate topology matching is accepted.");
+            throw CadMessage.Failure("Kernel.ToothSolidReplayDiffers","Current tooth solid differs from complete native author replay. No approximate topology matching is accepted.");
         int[] shaftFaces=history.Entries.Where(e=>e.SourceArgument==0&&e.SourceIndex==measured.ShaftFace&&
             e.ResultKind==HistoryShapeKind.Face&&e.ResultIndex.HasValue).Select(e=>e.ResultIndex!.Value).Distinct().ToArray();
         int[] toothFaces=history.Entries.Where(e=>e.SourceArgument==1&&e.SourceKind==HistoryShapeKind.Face&&
             e.ResultKind==HistoryShapeKind.Face&&e.ResultIndex.HasValue).Select(e=>e.ResultIndex!.Value).Distinct().ToArray();
         if(shaftFaces.Length==0||toothFaces.Length==0||!shaftFaces.Concat(toothFaces).Contains(selected.FullTopologyIndex))
-            throw new CadValidationException("Select a native-proven thread tooth face or surviving pilot wall, not an unrelated face.");
+            throw CadMessage.Failure("Kernel.SelectProvenThreadFace","Select a native-proven thread tooth face or surviving pilot wall, not an unrelated face.");
         int[] proven=history.Entries.Where(e=>e.ResultKind==HistoryShapeKind.Face&&e.ResultIndex.HasValue&&
             (e.SourceArgument==0&&measured.Faces.Contains(e.SourceIndex)||e.SourceArgument==1&&e.SourceKind==HistoryShapeKind.Face))
             .Select(e=>e.ResultIndex!.Value).Distinct().Order().ToArray();

@@ -14,14 +14,14 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
         IAssetStore assets,int offset,int limit,CancellationToken token=default)
     {
         token.ThrowIfCancellationRequested();
-        if(offset is <0 or >100000||limit is <1 or >50)throw new CadValidationException("Invalid datum source page budget.");
+        if(offset is <0 or >100000||limit is <1 or >50)throw CadMessage.Failure("Kernel.DatumSourcePageBudgetInvalid","Invalid datum source page budget.");
         if(!document.Features.TryGetValue(id,out var feature)||feature.IsStale||feature.IsSuppressed||feature.Result.Revision!=revision)
-            throw new CadValidationException("Exact datum source changed. Inspect its current feature revision.");
+            throw CadMessage.Failure("Kernel.DatumSourceChangedInspectRevision","Exact datum source changed. Inspect its current feature revision.");
         using var hold=assets.Acquire(feature.Result.AssetId);
         return await Run(()=>
         {
             using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
-            if(map.Topology.Count>100001)throw new CadValidationException("Source exceeds the exact topology index budget.");
+            if(map.Topology.Count>100001)throw CadMessage.Failure("Kernel.DatumSourceTopologyBudgetExceeded","Source exceeds the exact topology index budget.");
             var items=new List<DatumSourceSlot>();
             foreach(var entry in map.Topology.Skip(offset).Take(limit))
             {
@@ -41,7 +41,7 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
         selection.Validate();
         if(selection.DocumentId!=document.Id||!document.Features.TryGetValue(selection.FeatureId,out var feature)||feature.IsStale||feature.IsSuppressed||
             feature.Result.Revision!=selection.Revision||feature.Result.AssetId!=selection.Asset)
-            throw new CadValidationException("Exact datum source changed. Select its current face or edge explicitly.");
+            throw CadMessage.Failure("Kernel.DatumSourceChangedSelectCurrent","Exact datum source changed. Select its current face or edge explicitly.");
         using var hold=assets.Acquire(feature.Result.AssetId);
         return await Run(()=>ExtractDatumGeometry(selection,feature.Result,assets,token),token).ConfigureAwait(false);
     }
@@ -53,7 +53,7 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
             var actual=ExtractDatumGeometry(evidence.Selection,evidence.Source,assets,token);
             if(actual.Kind!=evidence.Kind||(actual.Point-evidence.Point).Length>1e-8||
                 (actual.Direction-evidence.Direction).Length>1e-10||Math.Abs(actual.Radius-evidence.Radius)>1e-8)
-                throw new CadValidationException("Stored analytic datum values differ from the exact native asset.");
+                throw CadMessage.Failure("Kernel.DatumStoredValuesDiffer","Stored analytic datum values differ from the exact native asset.");
             return true;
         },token).ConfigureAwait(false);
     }
@@ -61,7 +61,7 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
     {
         token.ThrowIfCancellationRequested();selection.Validate();source.Validate();
         if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||!IsTopologySelectionAdapter(selection.AdapterVersion))
-            throw new CadValidationException("Datum selection and asset identity differ or the adapter is unsupported.");
+            throw CadMessage.Failure("Kernel.DatumSelectionAssetMismatch","Datum selection and asset identity differ or the adapter is unsupported.");
         using var shape=OcctGeometryBridge.ReadShape(source,assets);using var map=TopologySnapshot.Create(shape);
         return ExtractDatumGeometry(selection,source,map,token);
     }
@@ -69,10 +69,10 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
     {
         token.ThrowIfCancellationRequested();selection.Validate();source.Validate();
         if(selection.Asset!=source.AssetId||selection.Revision!=source.Revision||!IsTopologySelectionAdapter(selection.AdapterVersion))
-            throw new CadValidationException("Datum selection and asset identity differ or the adapter is unsupported.");
+            throw CadMessage.Failure("Kernel.DatumSelectionAssetMismatch","Datum selection and asset identity differ or the adapter is unsupported.");
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
             map.Topology[selection.FullTopologyIndex].Kind!=(selection.Kind==HistoryShapeKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))
-            throw new CadValidationException("Exact datum selection no longer matches its original BRep.");
+            throw CadMessage.Failure("Kernel.DatumSelectionBRepChanged","Exact datum selection no longer matches its original BRep.");
         using var subshape=map.CopySubshape(map.Select(selection.FullTopologyIndex));
         ExactDatumKind kind;Vector3d point,direction;double radius=0;
         if(selection.Kind==HistoryShapeKind.Face)
@@ -83,24 +83,24 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
             else if(surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
             {
                 double uspan=surface.LastUParameter-surface.FirstUParameter,vspan=surface.LastVParameter-surface.FirstVParameter;
-                if(uspan<0.1||vspan<1e-7)throw new CadValidationException("Analytic surface has a degenerate angular or axial domain.");
+                if(uspan<0.1||vspan<1e-7)throw CadMessage.Failure("Kernel.DatumSurfaceDegenerateDomain","Analytic surface has a degenerate angular or axial domain.");
                 (Vector3d Center,Vector3d Axis,double Radius) Section(double at)=>Circle(
                     P(subshape.EvaluateFace(surface.FirstUParameter+uspan*.2,at).Point),
                     P(subshape.EvaluateFace(surface.FirstUParameter+uspan*.5,at).Point),
                     P(subshape.EvaluateFace(surface.FirstUParameter+uspan*.8,at).Point));
                 var first=Section(surface.FirstVParameter+vspan*.25);var second=Section(surface.FirstVParameter+vspan*.75);
-                if((second.Center-first.Center).Length<1e-7)throw new CadValidationException("Analytic surface has no unique axial direction.");
+                if((second.Center-first.Center).Length<1e-7)throw CadMessage.Failure("Kernel.DatumSurfaceNoUniqueAxis","Analytic surface has no unique axial direction.");
                 direction=(second.Center-first.Center).Normalized();point=first.Center;radius=first.Radius;
                 if(Math.Abs(Math.Abs(direction.Dot(first.Axis))-1)>1e-8||Math.Abs(Math.Abs(direction.Dot(second.Axis))-1)>1e-8)
-                    throw new CadValidationException("Analytic cross-sections are inconsistent with their native surface type.");
+                    throw CadMessage.Failure("Kernel.DatumCrossSectionsInconsistent","Analytic cross-sections are inconsistent with their native surface type.");
                 kind=surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder?ExactDatumKind.Cylinder:ExactDatumKind.Cone;
             }
-            else throw new CadValidationException("Select an exact analytic plane, cylinder, cone or circular edge.");
+            else throw CadMessage.Failure("Kernel.DatumSelectAnalyticPlaneOrCircle","Select an exact analytic plane, cylinder, cone or circular edge.");
         }
         else
         {
             var curve=subshape.GetEdgeCurveSnapshot();_=Mid(curve.FirstParameter,curve.LastParameter);double span=curve.LastParameter-curve.FirstParameter;
-            if(curve.CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Circle||span<.1)throw new CadValidationException("The selected edge is not a nondegenerate analytic circle.");
+            if(curve.CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Circle||span<.1)throw CadMessage.Failure("Kernel.DatumEdgeNotAnalyticCircle","The selected edge is not a nondegenerate analytic circle.");
             (point,direction,radius)=Circle(P(subshape.EvaluateEdge(curve.FirstParameter+span*.2).Point),P(subshape.EvaluateEdge(curve.FirstParameter+span*.5).Point),P(subshape.EvaluateEdge(curve.FirstParameter+span*.8).Point));kind=ExactDatumKind.Circle;
         }
         token.ThrowIfCancellationRequested();var result=new ExactDatumGeometry(selection,source,kind,point,direction,radius);result.Validate();return result;

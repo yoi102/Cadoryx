@@ -19,12 +19,12 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
         if(selection.DocumentId!=snapshot.Id||!snapshot.Features.TryGetValue(selection.FeatureId,out var feature)||
             feature.IsStale||feature.Result.Revision!=selection.Revision||feature.Result.AssetId!=selection.Asset||
             !IsTopologySelectionAdapter(selection.AdapterVersion))
-            throw new CadValidationException("Exact topology selection is stale; pick it again.");
+            throw CadMessage.Failure("Kernel.CamTopologySelectionStale","Exact topology selection is stale; pick it again.");
         using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);
         using var map=TopologySnapshot.Create(shape);
         if(map.Fingerprint!=selection.Fingerprint||selection.FullTopologyIndex>=map.Topology.Count||
             map.Topology[selection.FullTopologyIndex].Kind!=(selection.Kind==HistoryShapeKind.Edge?global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE))
-            throw new CadValidationException("Exact topology selection no longer matches this BRep.");
+            throw CadMessage.Failure("Kernel.TopologySelectionMismatch","Exact topology selection no longer matches this BRep.");
         return true;
     },cancellationToken);
 
@@ -235,7 +235,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
             CurvePatternRecipe pattern=>EvaluateCurvePattern(pattern,assets,token),
             ThickenRecipe thicken=>EvaluateThicken(thicken,assets,token),
             SurfaceEditRecipe surface=>EvaluateSurfaceEdit(surface,assets,token),
-            _=>throw new CadValidationException("Native history replay is unavailable for this recipe.")
+            _=>throw CadMessage.Failure("Kernel.NativeHistoryReplayUnavailable","Native history replay is unavailable for this recipe.")
         };
         return SameNativeHistoryReplay(replay?.TopologyHistory,expected);
     }

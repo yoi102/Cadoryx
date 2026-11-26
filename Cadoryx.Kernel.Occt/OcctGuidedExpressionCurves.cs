@@ -39,18 +39,18 @@ public sealed partial class OcctGeometryKernel
         }
         foreach(var node in nodes.Skip(1))if(node.Kind==Cadoryx.Db.Sketches.SketchCurveExpressionKind.Offset)
             radius+=node.SignedOffset*orientation*(node.Basis!.Reversed?-1:1);
-        if(radius<=0)throw new CadValidationException("A canonical guided circle has nonpositive radius.");
+        if(radius<=0)throw CadMessage.Failure("Kernel.GuidedCircleNonpositiveRadius","A canonical guided circle has nonpositive radius.");
         double start=orientation*(expression.Reversed?expression.LastParameter:expression.FirstParameter)+phase;
         double sweep=orientation*expression.ParameterSpan*(expression.Reversed?-1:1);
         return SketchCurve2d.CircularArc(new(center.X,center.Y),radius,start,sweep);
     }
     private static SketchExpressionChain2d GuidedExpressionChain(IReadOnlyList<SketchBoundaryCurve> boundary,bool closed)
     {
-        if(boundary.Count is <1 or >256)throw new CadValidationException("A guided expression boundary exceeds the author curve budget.");
+        if(boundary.Count is <1 or >256)throw CadMessage.Failure("Kernel.GuidedBoundaryCurveBudget","A guided expression boundary exceeds the author curve budget.");
         var curves=boundary.Select(c=>c.Expression is {} expression?GuidedExpression(expression):SketchCurveExpression2d.FromCurve(DirectedCurve(c))).ToArray();
         var chain=SketchExpressionChain2d.CreateOrdered(curves,closed);
         if(chain.Curves.Count!=curves.Length||!chain.Curves.Select((c,i)=>ReferenceEquals(c,curves[i])).All(same=>same))
-            throw new CadValidationException("Guided canonicalization changed the supplied author order.");
+            throw CadMessage.Failure("Kernel.GuidedCanonicalizationChangedOrder","Guided canonicalization changed the supplied author order.");
         return chain;
     }
 }

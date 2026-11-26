@@ -23,10 +23,10 @@ public sealed partial class OcctGeometryKernel
 
     private static Shape Unfold(Shape body,double kFactor,int baseRank,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
-        if(Count(body,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Unfold needs one solid sheet-metal body.");
+        if(Count(body,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.UnfoldNeedsOneSheetMetalSolid","Unfold needs one solid sheet-metal body.");
         using var adjacency=body.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         int count=adjacency.Ancestors.Count;
-        if(count>4096)throw new CadValidationException("Unfold supports bodies of at most 4096 faces.");
+        if(count>4096)throw CadMessage.Failure("Kernel.UnfoldTooManyFaces","Unfold supports bodies of at most 4096 faces.");
         var faces=new UnfoldFace[count];
         for(int f=0;f<count;f++)
         {
@@ -54,7 +54,7 @@ public sealed partial class OcctGeometryKernel
         var edgesOf=Enumerable.Range(0,count).Select(_=>new List<int>()).ToArray();
         for(int i=0;i<adjacency.Items.Count;i++)foreach(int f in adjacency.GetAncestorIndices(i).Span)edgesOf[f].Add(i);
         var planes=Enumerable.Range(0,count).Where(f=>faces[f].Kind==UnfoldFaceKind.Plane).OrderByDescending(f=>faces[f].Area).ThenBy(f=>f).ToArray();
-        if(baseRank>=planes.Length)throw new CadValidationException($"The body has {planes.Length} planar faces; choose a fixed face from 0 to {Math.Max(0,planes.Length-1)}.");
+        if(baseRank>=planes.Length)throw CadMessage.Failure("Kernel.UnfoldFixedFaceOutOfRange",$"The body has {planes.Length} planar faces; choose a fixed face from 0 to {Math.Max(0,planes.Length-1)}.",planes.Length,Math.Max(0,planes.Length-1));
         int fixedFace=planes[baseRank];
         var (thickness,opposite)=Thickness(adjacency,faces,fixedFace);
         double volume=body.InspectVolumeProperties().Mass;
@@ -81,7 +81,7 @@ public sealed partial class OcctGeometryKernel
             using var query=new global::OCCT.BRepExtrema_DistShapeShape(adjacency.Ancestors[fixedFace],adjacency.Ancestors[f]);
             if(query.IsDone()&&query.NbSolution()>0&&Math.Abs(query.Value()-d)<=1e-6*Math.Max(1,d)){best=d;opposite=f;}
         }
-        if(opposite<0)throw new CadValidationException("No face lies opposite the fixed face, so the body has no sheet thickness.");
+        if(opposite<0)throw CadMessage.Failure("Kernel.UnfoldNoOppositeFace","No face lies opposite the fixed face, so the body has no sheet thickness.");
         return (best,opposite);
     }
 
@@ -121,10 +121,10 @@ public sealed partial class OcctGeometryKernel
                         var o2=adjacency.GetAncestorIndices(e2);if(o2.Length!=2)continue;
                         int c=o2.Span[0]==b?o2.Span[1]:o2.Span[0];
                         if(c==p||faces[c].Kind!=UnfoldFaceKind.Plane||!TangentLine(adjacency,e2,faces[c],faces[b],out var c1,out var c2))continue;
-                        if(q>=0&&q!=c)throw new CadValidationException("A bend joins more than two planar faces.");
+                        if(q>=0&&q!=c)throw CadMessage.Failure("Kernel.BendJoinsMoreThanTwoFaces","A bend joins more than two planar faces.");
                         q=c;b1=c1;b2=c2;
                     }
-                    if(q<0)throw new CadValidationException("A bend does not end on a tangent planar face.");
+                    if(q<0)throw CadMessage.Failure("Kernel.BendNotEndingOnTangentFace","A bend does not end on a tangent planar face.");
                     usedBends.Add(b);
                     var bend=faces[b];var next=faces[q];
                     if(bend.Kind==UnfoldFaceKind.Cone)
@@ -138,7 +138,7 @@ public sealed partial class OcctGeometryKernel
                     double angle=Math.Acos(Math.Clamp(plane.Normal.Dot(next.Normal),-1,1));
                     var radial=bend.Point-bend.AxisPoint;radial-=bend.AxisDirection*radial.Dot(bend.AxisDirection);
                     double inner=bend.Normal.Dot(radial)<0?bend.Radius:bend.Radius-t;
-                    if(inner<-1e-7)throw new CadValidationException("A bend is tighter than the sheet thickness.");
+                    if(inner<-1e-7)throw CadMessage.Failure("Kernel.BendTighterThanThickness","A bend is tighter than the sheet thickness.");
                     inner=Math.Max(0,inner);
                     double allowance=angle*(inner+k*t),length=(a2-a1).Length;
                     // Direction in the face plane, across the tangent line, toward the bend.
@@ -148,7 +148,7 @@ public sealed partial class OcctGeometryKernel
                         new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(bend.AxisDirection,turn))*
                         RigidTransform3d.Translate(-bend.AxisPoint.X,-bend.AxisPoint.Y,-bend.AxisPoint.Z);
                     var unbend=new[]{About(angle),About(-angle)}.MaxBy(r=>r.Rotation.Rotate(next.Normal).Dot(plane.Normal));
-                    if(unbend.Rotation.Rotate(next.Normal).Dot(plane.Normal)<1-1e-6)throw new CadValidationException("A bend’s faces are not related by a rotation about its axis.");
+                    if(unbend.Rotation.Rotate(next.Normal).Dot(plane.Normal)<1-1e-6)throw CadMessage.Failure("Kernel.BendFacesNotRotation","A bend’s faces are not related by a rotation about its axis.");
                     var strip=new[]{a1,a2,a2+across*allowance,a1+across*allowance}.Select(map.Apply).ToArray();
                     flat.Add(Quad(strip));flatArea+=allowance*length;
                     bendVolume+=angle*length*((inner+t)*(inner+t)-inner*inner)/2;bends++;
@@ -160,7 +160,7 @@ public sealed partial class OcctGeometryKernel
             }
             double expected=planar*t+bendVolume;
             if(Math.Abs(expected-volume)>Math.Max(1e-6,volume*1e-5))
-                throw new CadValidationException($"The body is not a uniform {t:0.###} mm sheet of planar faces and cylindrical or conical bends seen from this face (volume {volume:0.###} vs {expected:0.###} mm³).");
+                throw CadMessage.Failure("Kernel.UnfoldNotUniformSheet",$"The body is not a uniform {t:0.###} mm sheet of planar faces and cylindrical or conical bends seen from this face (volume {volume:0.###} vs {expected:0.###} mm³).",t,volume,expected);
             token.ThrowIfCancellationRequested();
             var blank=flat[0].Clone();
             try
@@ -173,9 +173,9 @@ public sealed partial class OcctGeometryKernel
                 }
                 double area=FaceArea(blank);
                 if(Math.Abs(area-flatArea)>Math.Max(1e-6,flatArea*1e-7))
-                    throw new CadValidationException($"The flat pattern overlaps itself ({area:0.###} of {flatArea:0.###} mm²); add reliefs to the part.");
+                    throw CadMessage.Failure("Kernel.FlatPatternOverlaps",$"The flat pattern overlaps itself ({area:0.###} of {flatArea:0.###} mm²); add reliefs to the part.",area,flatArea);
                 using var direction=new global::OCCT.gp_Vec(0,0,-t);using var prism=new global::OCCT.BRepPrimAPI_MakePrism(blank,direction);using var solid=prism.Shape();
-                if(Count(solid,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("The flat pattern falls apart into several pieces.");
+                if(Count(solid,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.FlatPatternFallsApart","The flat pattern falls apart into several pieces.");
                 using var back=OcctGeometryBridge.ToNative(frame);
                 diagnostics.Add(new("SHEETMETAL.UNFOLD",$"Unfolded {bends} bends{(cones>0?$" ({cones} conical)":"")} of a {t:0.###} mm sheet with K = {k:0.###}: flat blank {flatArea:0.###} mm²."));
                 return solid.Transformed(back);
@@ -235,18 +235,18 @@ public sealed partial class OcctGeometryKernel
         double half=bend.HalfAngle,slope=Math.Tan(half),sine=Math.Sin(half),cosine=Math.Cos(half);
         double S(Vector3d p)=>(p-bend.AxisPoint).Length;
         double near=Math.Min(S(a1),S(a2)),far=Math.Max(S(a1),S(a2)),length=far-near;
-        if(Math.Abs(Math.Min(S(b1),S(b2))-near)>1e-6||Math.Abs(Math.Max(S(b1),S(b2))-far)>1e-6)throw new CadValidationException("A conical bend does not end square to its bend lines.");
+        if(Math.Abs(Math.Min(S(b1),S(b2))-near)>1e-6||Math.Abs(Math.Max(S(b1),S(b2))-far)>1e-6)throw CadMessage.Failure("Kernel.ConicalBendNotSquare","A conical bend does not end square to its bend lines.");
         var outer=S(a1)>S(a2)?a1:a2;var outerB=S(b1)>S(b2)?b1:b2;var u=(outer-bend.AxisPoint).Normalized();var side=u.Dot(bend.AxisDirection)>0?bend.AxisDirection:bend.AxisDirection*-1;
         // Seen from inside, the skin is the inner one and the sheet lies outside of it.
         var radial=(u-side*u.Dot(side)).Normalized();bool inside=ConeNormal(bend,outer).Dot(radial)<0;
-        double inner=inside?0:-t;if(near*slope+inner<-1e-7)throw new CadValidationException("A bend is tighter than the sheet thickness.");
+        double inner=inside?0:-t;if(near*slope+inner<-1e-7)throw CadMessage.Failure("Kernel.BendTighterThanThickness","A bend is tighter than the sheet thickness.");
         Vector3d Across(Vector3d n)=>(n-bend.AxisDirection*n.Dot(bend.AxisDirection)).Normalized();
         double angle=Math.Acos(Math.Clamp(Across(plane.Normal).Dot(Across(next.Normal)),-1,1));
         RigidTransform3d About(Vector3d point,Vector3d axis,double turn)=>RigidTransform3d.Translate(point.X,point.Y,point.Z)*
             new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(axis,turn))*RigidTransform3d.Translate(-point.X,-point.Y,-point.Z);
         var unbend=new[]{About(bend.AxisPoint,bend.AxisDirection,angle),About(bend.AxisPoint,bend.AxisDirection,-angle)}.MaxBy(r=>r.Rotation.Rotate(next.Normal).Dot(plane.Normal));
         if(unbend.Rotation.Rotate(next.Normal).Dot(plane.Normal)<1-1e-6||(unbend.Apply(outerB)-outer).Length>1e-5)
-            throw new CadValidationException("A bend’s faces are not related by a rotation about its axis.");
+            throw CadMessage.Failure("Kernel.BendFacesNotRotation","A bend’s faces are not related by a rotation about its axis.");
         double shift=(inner+k*t)/slope;var apex=bend.AxisPoint-u*shift;double turn=angle*sine;
         // Toward the bend: the neutral sector lies on the side of the tangent line where the bend is.
         var across=bend.Point-a1;across-=plane.Normal*across.Dot(plane.Normal);across-=u*across.Dot(u);
@@ -265,7 +265,7 @@ public sealed partial class OcctGeometryKernel
         using var first=LineEdge(a1,a2);using var far=Arc(a2,b2);using var last=LineEdge(b2,b1);using var near=Arc(a1,b1);
         using var wires=new global::OCCT.BRepBuilderAPI_MakeWire();
         foreach(var edge in new[]{first,far,last,near}.OfType<Shape>()){using var native=global::OCCT.TopoDSFunctions.Edge(edge);wires.Add(native);}
-        if(!wires.IsDone())throw new CadValidationException("The developed conical bend is not closed.");
+        if(!wires.IsDone())throw CadMessage.Failure("Kernel.DevelopedConicalBendNotClosed","The developed conical bend is not closed.");
         using var wire=wires.Wire();using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,true);return maker.Face();
     }
 

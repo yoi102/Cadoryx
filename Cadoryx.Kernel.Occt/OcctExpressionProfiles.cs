@@ -22,12 +22,12 @@ public sealed partial class OcctGeometryKernel
     }
     internal static SketchExpressionChain2d ExpressionChain(IReadOnlyList<SketchBoundaryCurve> boundary,bool closed,bool canonicalExpressions=false)
     {
-        if(boundary.Count is <1 or >256)throw new CadValidationException("An expression boundary needs 1 to 256 explicitly ordered curves.");
+        if(boundary.Count is <1 or >256)throw CadMessage.Failure("Kernel.ExpressionBoundaryCurveCount","An expression boundary needs 1 to 256 explicitly ordered curves.");
         var kernel=new OcctGeometryKernel();var curves=boundary.Select(c=>canonicalExpressions&&c.Expression is {} expression?
             GuidedExpression(expression):NativeExpressionCurve(kernel.PrepareExpression(c.Expression??OwnedExpression(ExactSketchCurve.FromBoundary(c)))).Curve).ToArray();
         var chain=SketchExpressionChain2d.CreateOrdered(curves,closed);
         if(chain.Curves.Count!=curves.Length||!chain.Curves.Select((c,i)=>ReferenceEquals(c,curves[i])).All(same=>same))
-            throw new CadValidationException("Expression preparation changed the author order or direction.");
+            throw CadMessage.Failure("Kernel.ExpressionPreparationChangedOrder","Expression preparation changed the author order or direction.");
         return chain;
     }
     internal static Shape ExpressionFace(IReadOnlyList<SketchBoundaryCurve> boundary,bool canonicalExpressions=false)=>

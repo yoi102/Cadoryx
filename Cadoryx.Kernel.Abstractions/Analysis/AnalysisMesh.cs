@@ -136,9 +136,9 @@ public sealed class AnalysisMeshDraft
             catch(MeshShapeException e){failure=e;}
             catch(CadValidationException) when(best is not null){break;}
         }
-        if(best is null)throw failure is null?CadMessage.Failure("AnalysisMeshFailed","The body cannot be meshed with this size."):new CadValidationException(failure.Message);
-        if(quality<=0)throw new CadValidationException("The mesh contains an element without volume: choose another mesh size.");
-        if(best.Tets.Count>options.MaximumElements)throw new CadValidationException($"The mesh needs {best.Tets.Count} elements, more than the limit of {options.MaximumElements}: choose a larger mesh size.");
+        if(best is null)throw failure is null?CadMessage.Failure("AnalysisMeshFailed","The body cannot be meshed with this size."):((failure.Data[CadMessage.DataKey] as CadMessage)?.Failure()??new CadValidationException(failure.Message));
+        if(quality<=0)throw CadMessage.Failure("Kernel.MeshElementWithoutVolume","The mesh contains an element without volume: choose another mesh size.");
+        if(best.Tets.Count>options.MaximumElements)throw CadMessage.Failure("Kernel.MeshTooManyElements",$"The mesh needs {best.Tets.Count} elements, more than the limit of {options.MaximumElements}: choose a larger mesh size.",best.Tets.Count,options.MaximumElements);
         progress?.Report(.95);
         return new(surface,best,faceTrees,used);
     }
@@ -157,20 +157,20 @@ public sealed class AnalysisMeshDraft
             foreach(var key in new[]{Key(a,b),Key(b,c),Key(c,a)})edges[key]=edges.GetValueOrDefault(key)+1;
         }
         foreach(var (key,count) in edges)
-            if(count!=2){var p=mesh.Points[key.Item1];throw new MeshShapeException(FormattableString.Invariant($"The mesh surface is not closed near ({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###}) mm: choose a smaller mesh size."));}
+            if(count!=2){var p=mesh.Points[key.Item1];throw new CadMessage("Kernel.MeshSurfaceNotClosed",FormattableString.Invariant($"The mesh surface is not closed near ({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###}) mm: choose a smaller mesh size."),p.X,p.Y,p.Z).On(new MeshShapeException(FormattableString.Invariant($"The mesh surface is not closed near ({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###}) mm: choose a smaller mesh size.")));}
         for(int f=0;f<areas.Length;f++)
         {
             double error=areas[f]/surface.FaceAreas[f]-1;
             // A polygon must come out exactly; straight triangles only roughly follow anything else, the quadratic ones are measured later.
             bool polygon=surface.Planar[f]&&surface.Edges.All(e=>!e.Faces.Contains(f)||IsStraight(e));
             if(!(Math.Abs(error)<=(polygon?1e-7:.25)))
-                throw new MeshShapeException($"The mesh does not cover face {surface.FaceIndices[f]} of the body (area off by {error:P2}): choose a smaller mesh size.");
+                throw new CadMessage("Kernel.MeshDoesNotCoverFace",$"The mesh does not cover face {surface.FaceIndices[f]} of the body (area off by {error:P2}): choose a smaller mesh size.",surface.FaceIndices[f],error).On(new MeshShapeException($"The mesh does not cover face {surface.FaceIndices[f]} of the body (area off by {error:P2}): choose a smaller mesh size."));
         }
         // One connected body.
         var parent=new int[mesh.Points.Count];for(int i=0;i<parent.Length;i++)parent[i]=i;
         int Root(int i){while(parent[i]!=i)i=parent[i]=parent[parent[i]];return i;}
         foreach(var t in mesh.Tets)for(int i=1;i<4;i++)parent[Root(t[i])]=Root(t[0]);
-        if(mesh.Tets.Count>0&&mesh.Tets.Any(t=>Root(t[0])!=Root(mesh.Tets[0][0])))throw new MeshShapeException("The mesh falls apart into pieces: choose a smaller mesh size.");
+        if(mesh.Tets.Count>0&&mesh.Tets.Any(t=>Root(t[0])!=Root(mesh.Tets[0][0])))throw new CadMessage("Kernel.MeshFallsApart","The mesh falls apart into pieces: choose a smaller mesh size.").On(new MeshShapeException("The mesh falls apart into pieces: choose a smaller mesh size."));
     }
 
     public AnalysisMesh Complete(IReadOnlyList<Vector3d> exact)
@@ -180,7 +180,7 @@ public sealed class AnalysisMeshDraft
         for(int v=0;v<n;v++)
         {
             nodes[v]=mesh.Sites[v].Corner>=0?surface.Corners[mesh.Sites[v].Corner]:placed[v]>=0?exact[placed[v]]:mesh.Points[v];
-            if((nodes[v]-mesh.Points[v]).Length>(placed[v]>=0?Math.Min(.1*size,.3*Placements[placed[v]].Scale):.1*size))throw new CadValidationException("A point of the body boundary does not lie on its own surface: the body cannot be meshed.");
+            if((nodes[v]-mesh.Points[v]).Length>(placed[v]>=0?Math.Min(.1*size,.3*Placements[placed[v]].Scale):.1*size))throw CadMessage.Failure("Kernel.MeshBoundaryPointOffSurface","A point of the body boundary does not lie on its own surface: the body cannot be meshed.");
         }
         for(int m=0;m<middleEnds.Count;m++){var (a,b)=middleEnds[m];nodes[n+m]=placed[n+m]>=0?exact[placed[n+m]]:(nodes[a]+nodes[b])/2;}
         int elements=mesh.Tets.Count;var connect=new int[10*elements];
@@ -221,9 +221,9 @@ public sealed class AnalysisMeshDraft
         double worst=0;for(int f=0;f<areas.Length;f++)worst=Math.Max(worst,Math.Abs(areas[f]/surface.FaceAreas[f]-1));
         var report=new AnalysisMeshReport(size,elements,nodes.Length,volume,surface.VolumeMm3,areas.Sum(),surface.AreaMm2,worst,low,high,jacobian,straightened);
         if(!(Math.Abs(report.VolumeError)<=AnalysisMeshReport.MaximumVolumeError)||!(Math.Abs(report.AreaError)<=AnalysisMeshReport.MaximumAreaError)||!(worst<=AnalysisMeshReport.MaximumFaceAreaError))
-            throw new CadValidationException($"The mesh differs too much from the body (volume {report.VolumeError:P3}, area {report.AreaError:P3}, worst face {worst:P2}): choose a smaller mesh size.");
+            throw CadMessage.Failure("Kernel.MeshDiffersFromBody",$"The mesh differs too much from the body (volume {report.VolumeError:P3}, area {report.AreaError:P3}, worst face {worst:P2}): choose a smaller mesh size.",report.VolumeError,report.AreaError,worst);
         if(!(jacobian>0)||!(low>=AnalysisMeshReport.SmallestDihedralDegrees))
-            throw new CadValidationException($"The mesh contains badly shaped elements (smallest angle {low:0.##}°): choose another mesh size.");
+            throw CadMessage.Failure("Kernel.MeshBadlyShapedElements",$"The mesh contains badly shaped elements (smallest angle {low:0.##}°): choose another mesh size.",low);
         Renumber(nodes,connect,triangles);
         return new(nodes,connect,triangles,faces,report);
     }

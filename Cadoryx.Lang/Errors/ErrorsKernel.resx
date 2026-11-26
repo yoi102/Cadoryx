@@ -12,4 +12,761 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Kernel.AnalyticBranchRequired" xml:space="preserve"><value>An explicit analytic branch is required.</value></data>
+  <data name="Kernel.AnalyticStopDegenerateDerivatives" xml:space="preserve"><value>The analytic stop has degenerate derivatives.</value></data>
+  <data name="Kernel.AnalyticStopDegenerateRadius" xml:space="preserve"><value>The analytic stop has a degenerate radius.</value></data>
+  <data name="Kernel.AnalyticStopDegenerateUV" xml:space="preserve"><value>The analytic stop has a degenerate UV domain.</value></data>
+  <data name="Kernel.AssemblyBodyNotInDefinition" xml:space="preserve"><value>The selected body is not in this instance definition.</value></data>
+  <data name="Kernel.AssemblyBRepMapChanged" xml:space="preserve"><value>The picked BRep map changed; reselect the face or edge.</value></data>
+  <data name="Kernel.AssemblyInstancePathGone" xml:space="preserve"><value>The selected instance path no longer exists.</value></data>
+  <data name="Kernel.AttachmentDiffersFromBRep" xml:space="preserve"><value>Attachment differs from its original BRep evidence.</value></data>
+  <data name="Kernel.AttachmentHistoryChainUnproven" xml:space="preserve"><value>Manufacturing attachment no longer has one proven original history chain: {0}</value></data>
+  <data name="Kernel.AttachmentNoFiniteBoundary" xml:space="preserve"><value>Selected topology has no finite nondegenerate boundary attachment.</value></data>
+  <data name="Kernel.AttachmentOccurrenceMissing" xml:space="preserve"><value>Attachment occurrence is missing.</value></data>
+  <data name="Kernel.BackwardVertexBehindProfile" xml:space="preserve"><value>The backward vertex is behind or too far from the profile.</value></data>
+  <data name="Kernel.BendFacesNotRotation" xml:space="preserve"><value>A bend’s faces are not related by a rotation about its axis.</value></data>
+  <data name="Kernel.BendJoinsMoreThanTwoFaces" xml:space="preserve"><value>A bend joins more than two planar faces.</value></data>
+  <data name="Kernel.BendNotEndingOnTangentFace" xml:space="preserve"><value>A bend does not end on a tangent planar face.</value></data>
+  <data name="Kernel.BendTighterThanThickness" xml:space="preserve"><value>A bend is tighter than the sheet thickness.</value></data>
+  <data name="Kernel.BodiesNoWeldableEdge" xml:space="preserve"><value>The bodies do not meet along a straight or circular edge with an open corner to weld.</value></data>
+  <data name="Kernel.BodyCouldNotBeCopied" xml:space="preserve"><value>The body could not be copied.</value></data>
+  <data name="Kernel.BodyNoMeasurableVolume" xml:space="preserve"><value>The body has no measurable volume.</value></data>
+  <data name="Kernel.BodyScaleFailed" xml:space="preserve"><value>The body could not be scaled.</value></data>
+  <data name="Kernel.BodySplitByPlaneFailed" xml:space="preserve"><value>The body could not be split by this plane.</value></data>
+  <data name="Kernel.BooleanHistoryMissingSourceSlot" xml:space="preserve"><value>Native Boolean history omitted a source topology slot.</value></data>
+  <data name="Kernel.BooleanHistoryRelationUnknown" xml:space="preserve"><value>Unknown native Boolean relation.</value></data>
+  <data name="Kernel.BooleanHistorySourceLocatorInvalid" xml:space="preserve"><value>Invalid native Boolean source locator.</value></data>
+  <data name="Kernel.BooleanHistoryTargetLocatorInvalid" xml:space="preserve"><value>Invalid native Boolean target locator.</value></data>
+  <data name="Kernel.BoundChamferEdgeMissing" xml:space="preserve"><value>Bound chamfer edge or support face is missing.</value></data>
+  <data name="Kernel.BoundEdgeNotInTarget" xml:space="preserve"><value>Bound edge is not present in the exact target BRep.</value></data>
+  <data name="Kernel.BranchDomainDegenerate" xml:space="preserve"><value>The exact branch domain has degenerate bounds.</value></data>
+  <data name="Kernel.BranchHasNoMaterial" xml:space="preserve"><value>The original finite face has no material on the explicitly selected analytic branch.</value></data>
+  <data name="Kernel.BridgeNeedsAdjacentSlots" xml:space="preserve"><value>A bridge requires two explicitly adjacent source slots.</value></data>
+  <data name="Kernel.BridgeUndeclaredParallelPrefix" xml:space="preserve"><value>A bridge cannot inherit an undeclared parallel source prefix.</value></data>
+  <data name="Kernel.BrokenOutHatchPatternsInvalid" xml:space="preserve"><value>Invalid source-aligned section hatch patterns.</value></data>
+  <data name="Kernel.BrokenOutNeedsDepthAndCircle" xml:space="preserve"><value>A broken-out view needs a finite depth and break circle.</value></data>
+  <data name="Kernel.BrokenOutNeedsUnitDirection" xml:space="preserve"><value>A broken-out view needs a unit viewing direction.</value></data>
+  <data name="Kernel.BrokenOutOutlineNotFlat" xml:space="preserve"><value>The break outline does not make a flat face.</value></data>
+  <data name="Kernel.BrokenOutStrokeBudgetExceeded" xml:space="preserve"><value>Broken-out projection exceeds its stroke budget.</value></data>
+  <data name="Kernel.CamBodyMustBeOneSolid" xml:space="preserve"><value>The machined body must be one solid.</value></data>
+  <data name="Kernel.CamBodyNoFiniteBounds" xml:space="preserve"><value>The body has no finite bounds.</value></data>
+  <data name="Kernel.CamBodyNoProducingFeature" xml:space="preserve"><value>The machined body has no current producing feature.</value></data>
+  <data name="Kernel.CamBodyNoSuchFace" xml:space="preserve"><value>The body has no such face.</value></data>
+  <data name="Kernel.CamBodyPlacementFailed" xml:space="preserve"><value>The body could not be placed in the setup.</value></data>
+  <data name="Kernel.CamBodyTooDetailed" xml:space="preserve"><value>The body is too detailed for the check of the tool path.</value></data>
+  <data name="Kernel.CamBoundaryCircleNotInPlane" xml:space="preserve"><value>A boundary circle is not in the plane of the face.</value></data>
+  <data name="Kernel.CamBoundaryCurveNotApproximated" xml:space="preserve"><value>A boundary curve could not be approximated within the chord tolerance.</value></data>
+  <data name="Kernel.CamBoundaryCurveStationaryPoint" xml:space="preserve"><value>A boundary curve has a stationary point.</value></data>
+  <data name="Kernel.CamBoundaryDegenerateEdge" xml:space="preserve"><value>The boundary contains a degenerate edge.</value></data>
+  <data name="Kernel.CamBoundaryEdgeLeavesPlane" xml:space="preserve"><value>A boundary edge leaves the plane of the face.</value></data>
+  <data name="Kernel.CamBoundaryLoopEmpty" xml:space="preserve"><value>A boundary loop encloses nothing.</value></data>
+  <data name="Kernel.CamBoundaryNotOnPlanarFace" xml:space="preserve"><value>The boundary must belong to a planar face.</value></data>
+  <data name="Kernel.CamBoundaryTooManyPieces" xml:space="preserve"><value>The boundary needs too many pieces; use a larger chord tolerance.</value></data>
+  <data name="Kernel.CamBoundaryUnboundedEdge" xml:space="preserve"><value>The boundary contains an unbounded edge.</value></data>
+  <data name="Kernel.CamCuttingMoveTooShort" xml:space="preserve"><value>A cutting move is too short to verify.</value></data>
+  <data name="Kernel.CamFaceBoundaryNotClosed" xml:space="preserve"><value>The boundary of the face is not closed.</value></data>
+  <data name="Kernel.CamFaceBoundaryUnreadable" xml:space="preserve"><value>The boundary of the face could not be read completely.</value></data>
+  <data name="Kernel.CamFaceNeedsOneOuterBoundary" xml:space="preserve"><value>The face needs exactly one outer boundary.</value></data>
+  <data name="Kernel.CamFaceNoOuterBoundary" xml:space="preserve"><value>The face has no outer boundary.</value></data>
+  <data name="Kernel.CamFaceNotDividedAtHeight" xml:space="preserve"><value>A face of the part could not be divided at the cutting height; the path cannot be verified.</value></data>
+  <data name="Kernel.CamFaceNotTriangulated" xml:space="preserve"><value>A face of the body could not be triangulated; the path cannot be verified.</value></data>
+  <data name="Kernel.CamIslandBodyNotMeasured" xml:space="preserve"><value>The body over an island could not be measured.</value></data>
+  <data name="Kernel.CamIslandOutlineNotFace" xml:space="preserve"><value>The outline of an island could not be read as a face.</value></data>
+  <data name="Kernel.CamNothingToCheck" xml:space="preserve"><value>There is nothing to check.</value></data>
+  <data name="Kernel.CamPathTooManyPiecesAlongPart" xml:space="preserve"><value>More than {0} pieces of the path run along the part and cannot all be measured exactly; use a larger chord tolerance or fewer loops.</value></data>
+  <data name="Kernel.CamPlaneNotPerpendicularToTool" xml:space="preserve"><value>The face or sketch plane is not perpendicular to the tool axis.</value></data>
+  <data name="Kernel.CamTooManyVerticalCylinders" xml:space="preserve"><value>The body has more than 500 vertical cylindrical faces.</value></data>
+  <data name="Kernel.CamTopologySelectionStale" xml:space="preserve"><value>Exact topology selection is stale; pick it again.</value></data>
+  <data name="Kernel.ChamferSupportFaceMissing" xml:space="preserve"><value>Chamfer support face is missing or ambiguous.</value></data>
+  <data name="Kernel.ChannelNeedsOneSectionBoundary" xml:space="preserve"><value>A channel requires exactly one section boundary.</value></data>
+  <data name="Kernel.CircularDatumDegenerate" xml:space="preserve"><value>Circular datum is degenerate or too short to identify its center.</value></data>
+  <data name="Kernel.CircularDatumRadiusInvalid" xml:space="preserve"><value>Circular datum radius is invalid.</value></data>
+  <data name="Kernel.CircularOffsetZeroRadius" xml:space="preserve"><value>Circular offset crosses a zero-radius collapse.</value></data>
+  <data name="Kernel.ClampedSplineEndpointsMismatch" xml:space="preserve"><value>Clamped spline endpoints must match its controls.</value></data>
+  <data name="Kernel.ClosingFaceNotInSource" xml:space="preserve"><value>Closing face is not a native member of its selected source.</value></data>
+  <data name="Kernel.ConicalBendNotSquare" xml:space="preserve"><value>A conical bend does not end square to its bend lines.</value></data>
+  <data name="Kernel.ConnectionLostSourceEndpoints" xml:space="preserve"><value>Natural or bridged connection lost its declared directed source endpoints.</value></data>
+  <data name="Kernel.ConnectionMustKeepPrimitive" xml:space="preserve"><value>A connection must retain its explicit primitive definition.</value></data>
+  <data name="Kernel.ConnectionNeedsParallelOutputs" xml:space="preserve"><value>A connection needs one complete declared parallel output per adjacent source.</value></data>
+  <data name="Kernel.ConnectionPrimitiveUnknown" xml:space="preserve"><value>Unknown exact connection primitive.</value></data>
+  <data name="Kernel.ConnectionWitnessAdjacencyChanged" xml:space="preserve"><value>Region connection witness changed its directed source adjacency.</value></data>
+  <data name="Kernel.ConnectionWitnessDiffersFromOutput" xml:space="preserve"><value>Connection witness differs from its copied parallel output bound.</value></data>
+  <data name="Kernel.ConnectionWitnessesIncomplete" xml:space="preserve"><value>Region connection witnesses do not cover the complete original corner set.</value></data>
+  <data name="Kernel.ContactToleranceRange" xml:space="preserve"><value>Contact tolerance must be greater than zero and at most 1 mm.</value></data>
+  <data name="Kernel.ContourAssignmentIncomplete" xml:space="preserve"><value>Native contour assignment is not complete and unique.</value></data>
+  <data name="Kernel.ContourChooseOperationAndEdge" xml:space="preserve"><value>Choose a contour operation and exact edge.</value></data>
+  <data name="Kernel.ContourDiffersFromReviewedEvidence" xml:space="preserve"><value>Native contour membership/order/direction differs from the reviewed evidence. Rediscover and reselect explicitly.</value></data>
+  <data name="Kernel.ContourFilletNoSupportFace" xml:space="preserve"><value>Fillet discovery does not use a support face.</value></data>
+  <data name="Kernel.ContourNativeDiscoveryFailed" xml:space="preserve"><value>Native contour discovery failed: {0}</value></data>
+  <data name="Kernel.ContourOrdinalsIncomplete" xml:space="preserve"><value>Native contour ordinals are not complete and bounded.</value></data>
+  <data name="Kernel.ContourRadiusLawUnknown" xml:space="preserve"><value>Unknown contour radius law.</value></data>
+  <data name="Kernel.ContourRestoreSuppressedSource" xml:space="preserve"><value>Restore the suppressed contour source first.</value></data>
+  <data name="Kernel.ContourSelectionDiffersFromSource" xml:space="preserve"><value>Contour selection differs from the exact native source. Reselect explicitly.</value></data>
+  <data name="Kernel.ContourSupportFaceSameSource" xml:space="preserve"><value>Choose a support face on the same exact source.</value></data>
+  <data name="Kernel.ControlPointNotProjectable" xml:space="preserve"><value>The control point cannot be projected onto its surface.</value></data>
+  <data name="Kernel.ControlPointOneFace" xml:space="preserve"><value>A control point belongs to one face; pick only that face.</value></data>
+  <data name="Kernel.ControlPointOnFaceBorder" xml:space="preserve"><value>Control point {0} lies on the border of the {1}×{2} face; moving it would move an edge of a neighbouring face.</value></data>
+  <data name="Kernel.CopiedCurveIntervalMissing" xml:space="preserve"><value>Missing copied native curve interval.</value></data>
+  <data name="Kernel.CopiedFilledRegionAreaDiffers" xml:space="preserve"><value>Copied filled region area differs from the native result.</value></data>
+  <data name="Kernel.CopiedRegionBoundaryAreaDiffers" xml:space="preserve"><value>Copied region boundary differs from its native area: face={0:R}, contour={1:R}.</value></data>
+  <data name="Kernel.CopiedRegionFaceInvalid" xml:space="preserve"><value>Copied region face has invalid geometry or self-interference.</value></data>
+  <data name="Kernel.CopiedRegionSegmentChanged" xml:space="preserve"><value>Copied region segment changed its exact finite geometry.</value></data>
+  <data name="Kernel.CornerJoinUnknown" xml:space="preserve"><value>Unknown corner join.</value></data>
+  <data name="Kernel.CurvedFlangePastArcCentre" xml:space="preserve"><value>The flange on curved edge {0} reaches past the arc centre; use a larger radius or a shorter flange.</value></data>
+  <data name="Kernel.CurveFamilyUnsupported" xml:space="preserve"><value>Unsupported exact curve family; unknown native edges are not sampled.</value></data>
+  <data name="Kernel.CurveNeedsOneRepresentation" xml:space="preserve"><value>A curve must have exactly one geometry representation.</value></data>
+  <data name="Kernel.CurveParameterOutOfRange" xml:space="preserve"><value>Curve parameter must lie in [0,1].</value></data>
+  <data name="Kernel.CyclicSourceAssembly" xml:space="preserve"><value>Cyclic source assembly.</value></data>
+  <data name="Kernel.DatumConeNoTaper" xml:space="preserve"><value>Conical face has no measurable taper.</value></data>
+  <data name="Kernel.DatumCrossSectionsInconsistent" xml:space="preserve"><value>Analytic cross-sections are inconsistent with their native surface type.</value></data>
+  <data name="Kernel.DatumCylinderAngleAmbiguous" xml:space="preserve"><value>Cylindrical face has an ambiguous angular range.</value></data>
+  <data name="Kernel.DatumEdgeNotAnalyticCircle" xml:space="preserve"><value>The selected edge is not a nondegenerate analytic circle.</value></data>
+  <data name="Kernel.DatumOnlyAnalyticCircle" xml:space="preserve"><value>Only a nondegenerate analytic circular edge is a datum.</value></data>
+  <data name="Kernel.DatumOnlyAnalyticFaces" xml:space="preserve"><value>Only analytic planar, cylindrical, spherical, conical or toroidal faces can be assembly datums.</value></data>
+  <data name="Kernel.DatumRoundFaceAngleAmbiguous" xml:space="preserve"><value>Round face has an ambiguous angular range.</value></data>
+  <data name="Kernel.DatumRoundFaceTooShort" xml:space="preserve"><value>Round face is too short to identify its axis.</value></data>
+  <data name="Kernel.DatumSelectAnalyticPlaneOrCircle" xml:space="preserve"><value>Select an exact analytic plane, cylinder, cone or circular edge.</value></data>
+  <data name="Kernel.DatumSelectFaceOrCircularEdge" xml:space="preserve"><value>Select a plane, cylindrical, spherical, conical or toroidal face or a circular edge.</value></data>
+  <data name="Kernel.DatumSelectionAssetMismatch" xml:space="preserve"><value>Datum selection and asset identity differ or the adapter is unsupported.</value></data>
+  <data name="Kernel.DatumSelectionBRepChanged" xml:space="preserve"><value>Exact datum selection no longer matches its original BRep.</value></data>
+  <data name="Kernel.DatumSourceChangedInspectRevision" xml:space="preserve"><value>Exact datum source changed. Inspect its current feature revision.</value></data>
+  <data name="Kernel.DatumSourceChangedSelectCurrent" xml:space="preserve"><value>Exact datum source changed. Select its current face or edge explicitly.</value></data>
+  <data name="Kernel.DatumSourcePageBudgetInvalid" xml:space="preserve"><value>Invalid datum source page budget.</value></data>
+  <data name="Kernel.DatumSourceTopologyBudgetExceeded" xml:space="preserve"><value>Source exceeds the exact topology index budget.</value></data>
+  <data name="Kernel.DatumStoredValuesDiffer" xml:space="preserve"><value>Stored analytic datum values differ from the exact native asset.</value></data>
+  <data name="Kernel.DatumSurfaceDegenerateDomain" xml:space="preserve"><value>Analytic surface has a degenerate angular or axial domain.</value></data>
+  <data name="Kernel.DatumSurfaceNoFiniteBounds" xml:space="preserve"><value>The selected analytic surface has no finite parameter bounds.</value></data>
+  <data name="Kernel.DatumSurfaceNoUniqueAxis" xml:space="preserve"><value>Analytic surface has no unique axial direction.</value></data>
+  <data name="Kernel.DatumTorusNoMajorRadius" xml:space="preserve"><value>Toroidal face has no measurable major radius.</value></data>
+  <data name="Kernel.DatumTorusTooNarrow" xml:space="preserve"><value>Toroidal face is too narrow to identify its axis and tube.</value></data>
+  <data name="Kernel.DefeatureDeletionNotSourceFace" xml:space="preserve"><value>Defeature deletion evidence is not an exact source face.</value></data>
+  <data name="Kernel.DefeatureDeletionUnconfirmed" xml:space="preserve"><value>Defeature history did not confirm the complete explicit deletion set.</value></data>
+  <data name="Kernel.DefeatureHistoryIncomplete" xml:space="preserve"><value>Defeature history does not account for every source face, edge and vertex.</value></data>
+  <data name="Kernel.DefeatureNeedsOneOperand" xml:space="preserve"><value>Defeaturing must have one exact source operand.</value></data>
+  <data name="Kernel.DefeatureProvenanceUnverified" xml:space="preserve"><value>Unverified defeature history provenance.</value></data>
+  <data name="Kernel.DefeatureSourceHistoryInvalid" xml:space="preserve"><value>Invalid defeature full-subshape source history.</value></data>
+  <data name="Kernel.DeferredEquationNeedsActiveGroup" xml:space="preserve"><value>Deferred equation metadata needs its current complete active group.</value></data>
+  <data name="Kernel.DeformNeedsOneFace" xml:space="preserve"><value>Deform needs a sheet with exactly one face.</value></data>
+  <data name="Kernel.DeformNeedsSheet" xml:space="preserve"><value>Deform edits an open sheet, not a solid.</value></data>
+  <data name="Kernel.DeformNeedsUntrimmedFace" xml:space="preserve"><value>Deform needs an untrimmed face; its trimming would be lost.</value></data>
+  <data name="Kernel.DeliveryNeedsExchangeFormat" xml:space="preserve"><value>Select at least one exchange format for measurement.</value></data>
+  <data name="Kernel.DerivedEquationsLostOutputIds" xml:space="preserve"><value>Derived equations must retain every exact owned output ID.</value></data>
+  <data name="Kernel.DerivedEquationsNeedNaturalGroups" xml:space="preserve"><value>Derived local equations need their exact active natural groups.</value></data>
+  <data name="Kernel.DevelopedConicalBendNotClosed" xml:space="preserve"><value>The developed conical bend is not closed.</value></data>
+  <data name="Kernel.DraftAngleNotApplicable" xml:space="preserve"><value>This draft angle cannot be applied to every side face; try a smaller angle.</value></data>
+  <data name="Kernel.DraftBuildFailed" xml:space="preserve"><value>The draft could not be built; try a smaller angle.</value></data>
+  <data name="Kernel.DraftIncomplete" xml:space="preserve"><value>Draft did not complete: {0}</value></data>
+  <data name="Kernel.DraftNoSideFaces" xml:space="preserve"><value>The body has no side faces to draft.</value></data>
+  <data name="Kernel.DraftPreflightFailed" xml:space="preserve"><value>Draft preflight failed: {0}</value></data>
+  <data name="Kernel.DraftStepInvalidPiece" xml:space="preserve"><value>A draft step gives an invalid piece; try smaller angles.</value></data>
+  <data name="Kernel.DraftStepOutsideBody" xml:space="preserve"><value>A draft step lies outside the body.</value></data>
+  <data name="Kernel.DraftStepsNotJoined" xml:space="preserve"><value>The draft steps do not join into one solid; try smaller angles.</value></data>
+  <data name="Kernel.DraftStepSplitsBody" xml:space="preserve"><value>A draft step cuts the body into separate pieces.</value></data>
+  <data name="Kernel.DrawingAttachmentBodyMissing" xml:space="preserve"><value>Drawing attachment body is missing.</value></data>
+  <data name="Kernel.DrawingAttachmentBodyStale" xml:space="preserve"><value>Drawing attachment body is missing or stale.</value></data>
+  <data name="Kernel.DrawingAttachmentBRepChanged" xml:space="preserve"><value>The original BRep changed; explicitly reselect the attachment.</value></data>
+  <data name="Kernel.DrawingAttachmentOccurrenceMissing" xml:space="preserve"><value>Drawing attachment occurrence is missing.</value></data>
+  <data name="Kernel.DrawingHoleSelectShaftOrThread" xml:space="preserve"><value>Select a current original shaft wall or a directly authored thread tooth face.</value></data>
+  <data name="Kernel.DrawingInputExceedsTransferBudget" xml:space="preserve"><value>Native drawing input exceeds the bounded asset transfer budget.</value></data>
+  <data name="Kernel.DrawingProjectionInvalid" xml:space="preserve"><value>Invalid drawing projection.</value></data>
+  <data name="Kernel.DrawingProjectionNonFinitePoint" xml:space="preserve"><value>Drawing projection contains a non-finite point.</value></data>
+  <data name="Kernel.DrawingProjectionPolylineBudget" xml:space="preserve"><value>Drawing projection exceeds its polyline budget.</value></data>
+  <data name="Kernel.DrawingProjectionUnsupported" xml:space="preserve"><value>Unsupported drawing projection.</value></data>
+  <data name="Kernel.DrawingRequestExceedsJsonBudget" xml:space="preserve"><value>Drawing author request exceeds its JSON transfer budget.</value></data>
+  <data name="Kernel.DrawingSelectCylindricalSizeWall" xml:space="preserve"><value>Select a current original cylindrical size wall.</value></data>
+  <data name="Kernel.DrawingSelectExactFaceOrEdge" xml:space="preserve"><value>Select an exact face or edge.</value></data>
+  <data name="Kernel.DrawingSelectTwoPlanarSizeFaces" xml:space="preserve"><value>Select two distinct current original planar size faces on one solid.</value></data>
+  <data name="Kernel.DrawingSourceMissingOrChanged" xml:space="preserve"><value>Exact drawing source is missing, foreign or changed.</value></data>
+  <data name="Kernel.DrawingSourcePageBudgetInvalid" xml:space="preserve"><value>Invalid drawing source page budget.</value></data>
+  <data name="Kernel.DrawingSourceTopologyBudgetExceeded" xml:space="preserve"><value>Drawing source exceeds the topology index budget.</value></data>
+  <data name="Kernel.DrawingTemplateImportUnavailable" xml:space="preserve"><value>Drawing template import is unavailable.</value></data>
+  <data name="Kernel.DrawingTraceFromAuthoredAttachment" xml:space="preserve"><value>Trace from the immutable authored attachment, not a derived slot.</value></data>
+  <data name="Kernel.DrawingWorkerInstanceCount" xml:space="preserve"><value>Drawing worker requires one to 256 source instances.</value></data>
+  <data name="Kernel.DrawingWorkTimedOut" xml:space="preserve"><value>Native drawing work exceeded {0:0} seconds. Reduce its source scope; no drawing change was committed.</value></data>
+  <data name="Kernel.DuplicateReviewInstance" xml:space="preserve"><value>Duplicate review instance.</value></data>
+  <data name="Kernel.EdgeProjectionAdapterUnsupported" xml:space="preserve"><value>Unsupported edge projection adapter.</value></data>
+  <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>Edge projection identity differs from its exact asset.</value></data>
+  <data name="Kernel.EdgeSelectionNoLongerMatchesBRep" xml:space="preserve"><value>Exact edge selection no longer matches its BRep.</value></data>
+  <data name="Kernel.EllipseEndpointsDiffer" xml:space="preserve"><value>Ellipse endpoints differ from its finite interval.</value></data>
+  <data name="Kernel.EmptyGeometryCannotReview" xml:space="preserve"><value>Empty geometry cannot be reviewed.</value></data>
+  <data name="Kernel.EndTangentSquareToSpline" xml:space="preserve"><value>The end tangent at point {0} is square to the spline there, so its direction is not defined.</value></data>
+  <data name="Kernel.ExactCurveOperationRejected" xml:space="preserve"><value>Exact curve operation rejected: {0}</value></data>
+  <data name="Kernel.ExactExpressionWrongConsumer" xml:space="preserve"><value>An exact expression must use its expression consumer.</value></data>
+  <data name="Kernel.ExactRegionExpressionCount" xml:space="preserve"><value>An exact region needs 1 to 256 ordered finite expressions.</value></data>
+  <data name="Kernel.ExchangeBoundsNoWitness" xml:space="preserve"><value>Exchange bounds lack a consistent native outboard-plane distance witness: axis={0}, side={1}, plane={2:R}, distance={3:R}, coordinate={4:R}, residual={5:R}, witness=({6:R},{7:R},{8:R}), box=({9:R},{10:R},{11:R})-({12:R},{13:R},{14:R}), solutions={15}.</value></data>
+  <data name="Kernel.ExchangeFileNoModel" xml:space="preserve"><value>The exchange file contains no transferable model.</value></data>
+  <data name="Kernel.ExchangeMeasurementFaceBudget" xml:space="preserve"><value>Exchange measurement face budget exceeded.</value></data>
+  <data name="Kernel.ExchangeMeasurementInvalidTopology" xml:space="preserve"><value>Exchange measurement requires valid native topology.</value></data>
+  <data name="Kernel.ExchangeMeasurementLimits" xml:space="preserve"><value>Exchange measurement is limited to 256 body instances and 4096 occurrences.</value></data>
+  <data name="Kernel.ExchangeNoGeometry" xml:space="preserve"><value>There is no geometry to measure.</value></data>
+  <data name="Kernel.ExchangePartInvalidBRep" xml:space="preserve"><value>Exchange part '{0}' ({1}) failed exact BRep validation: {2}</value></data>
+  <data name="Kernel.ExpectedFiniteSurfaceExtrusion" xml:space="preserve"><value>Expected a finite surface extrusion recipe.</value></data>
+  <data name="Kernel.ExpectedIndependentFiniteExtrusion" xml:space="preserve"><value>Expected an independent finite surface extrusion.</value></data>
+  <data name="Kernel.ExportFormatsSupported" xml:space="preserve"><value>Export supports STEP, IGES, STL, OBJ and 3MF.</value></data>
+  <data name="Kernel.ExpressionBoundaryCurveCount" xml:space="preserve"><value>An expression boundary needs 1 to 256 explicitly ordered curves.</value></data>
+  <data name="Kernel.ExpressionEndpointsDiffer" xml:space="preserve"><value>Expression endpoints differ from its exact finite interval.</value></data>
+  <data name="Kernel.ExpressionExchangeConsistency" xml:space="preserve"><value>Exact expression exchange failed the unchanged 1e-7 geometry consistency check.</value></data>
+  <data name="Kernel.ExpressionExchangeRegionCount" xml:space="preserve"><value>Exact expression exchange changed the number of material regions.</value></data>
+  <data name="Kernel.ExpressionExportNoCircleLine" xml:space="preserve"><value>This expression profile has no proven exact circle/line exchange representation. Save Cadoryx to retain the exact offset; this export does not approximate curves.</value></data>
+  <data name="Kernel.ExpressionExportNoStepOffset" xml:space="preserve"><value>This expression profile has no exact native offset curve to write to STEP. Save Cadoryx to retain the exact offset; this export does not approximate curves.</value></data>
+  <data name="Kernel.ExpressionPreparationChangedOrder" xml:space="preserve"><value>Expression preparation changed the author order or direction.</value></data>
+  <data name="Kernel.ExpressionRegionInvalidGeometry" xml:space="preserve"><value>The exact expression region has invalid geometry or self-interference.</value></data>
+  <data name="Kernel.ExpressionRegionNoArea" xml:space="preserve"><value>The exact expression region has no positive area.</value></data>
+  <data name="Kernel.ExpressionRegularityNotCertified" xml:space="preserve"><value>Exact expression regularity was not certified: {0}</value></data>
+  <data name="Kernel.ExpressionRevolutionOutsideHalfPlane" xml:space="preserve"><value>The exact expression revolution boundary lies outside its radial half-plane.</value></data>
+  <data name="Kernel.ExpressionTouchesRevolutionAxis" xml:space="preserve"><value>An exact expression cannot touch or cross the revolution axis internally.</value></data>
+  <data name="Kernel.ExtendFaceEdgeInsideDomain" xml:space="preserve"><value>Face {0} has an edge inside its UV domain; free-boundary extend needs untrimmed faces.</value></data>
+  <data name="Kernel.ExtendFaceTrimmed" xml:space="preserve"><value>Face {0} is trimmed; free-boundary extend needs faces bounded by their four iso-lines.</value></data>
+  <data name="Kernel.ExtendNeedsOpenSheet" xml:space="preserve"><value>Extend needs an open sheet, not a solid.</value></data>
+  <data name="Kernel.ExtendNeedsSheetWithFaces" xml:space="preserve"><value>Extend needs a sheet with faces.</value></data>
+  <data name="Kernel.ExtendNeedsSingleFaceSheet" xml:space="preserve"><value>Extend needs a sheet with exactly one face.</value></data>
+  <data name="Kernel.ExtendTooManyFaces" xml:space="preserve"><value>Extend supports sheets of at most 256 faces.</value></data>
+  <data name="Kernel.ExtrusionDidNotChangeTarget" xml:space="preserve"><value>Extrusion did not change the target material.</value></data>
+  <data name="Kernel.ExtrusionDirectionParallelLimit" xml:space="preserve"><value>Extrusion direction is parallel to its limit plane.</value></data>
+  <data name="Kernel.ExtrusionExtentOutOfBounds" xml:space="preserve"><value>Extrusion extent is outside supported bounds.</value></data>
+  <data name="Kernel.ExtrusionFaceNoFiniteDomain" xml:space="preserve"><value>The selected face has no finite parameter domain.</value></data>
+  <data name="Kernel.ExtrusionInvalidSolidGeometry" xml:space="preserve"><value>Extrusion did not produce valid solid geometry.</value></data>
+  <data name="Kernel.ExtrusionLimitBehindProfile" xml:space="preserve"><value>The limit plane is behind or too far from the profile.</value></data>
+  <data name="Kernel.ExtrusionLimitFaceChanged" xml:space="preserve"><value>The selected limit face changed. Reselect it explicitly.</value></data>
+  <data name="Kernel.ExtrusionLimitFacesTooMany" xml:space="preserve"><value>Limit face inventory is too large; isolate the modeling part.</value></data>
+  <data name="Kernel.ExtrusionLimitMustBePlanar" xml:space="preserve"><value>The limit must be a planar face.</value></data>
+  <data name="Kernel.ExtrusionLimitPrecedesProfile" xml:space="preserve"><value>The limit plane intersects or precedes the starting profile.</value></data>
+  <data name="Kernel.ExtrusionMustLeaveOneTarget" xml:space="preserve"><value>Extrusion must leave exactly one target solid.</value></data>
+  <data name="Kernel.ExtrusionMustLeaveValidSolid" xml:space="preserve"><value>Extrusion must leave valid solid material.</value></data>
+  <data name="Kernel.ExtrusionParallelToStopAxis" xml:space="preserve"><value>The extrusion direction is parallel to the cylindrical stop axis.</value></data>
+  <data name="Kernel.ExtrusionSelectOneTarget" xml:space="preserve"><value>Select exactly one solid target for extrusion.</value></data>
+  <data name="Kernel.FaceAlreadyHasRadius" xml:space="preserve"><value>The face already has this radius.</value></data>
+  <data name="Kernel.FaceCannotExtendFreeSides" xml:space="preserve"><value>Face {0} cannot be extended on its free sides.</value></data>
+  <data name="Kernel.FaceCannotExtendOnSides" xml:space="preserve"><value>The face surface cannot be extended on the chosen sides.</value></data>
+  <data name="Kernel.FaceCannotTurnThisFar" xml:space="preserve"><value>The face cannot be turned this far here. {0}</value></data>
+  <data name="Kernel.FaceClosesOnItself" xml:space="preserve"><value>The face closes on itself, so its edges would move with its control points.</value></data>
+  <data name="Kernel.FaceControlPointIndexRange" xml:space="preserve"><value>The face has {0}×{1} control points; choose 0 to {2}.</value></data>
+  <data name="Kernel.FaceCoversNoBranchMaterial" xml:space="preserve"><value>The original finite face does not cover any selected branch material.</value></data>
+  <data name="Kernel.FaceEdgeNoParameterCurve" xml:space="preserve"><value>An edge of the face has no parameter curve.</value></data>
+  <data name="Kernel.FaceEditRecipeExpected" xml:space="preserve"><value>Expected a face-edit recipe.</value></data>
+  <data name="Kernel.FaceEditRestoreSource" xml:space="preserve"><value>Restore the source before choosing its face.</value></data>
+  <data name="Kernel.FaceEditSelectPlanarFace" xml:space="preserve"><value>Select an exact planar face.</value></data>
+  <data name="Kernel.FaceHasNoNormal" xml:space="preserve"><value>The face has no normal.</value></data>
+  <data name="Kernel.FaceHasNoSurface" xml:space="preserve"><value>The face has no surface.</value></data>
+  <data name="Kernel.FaceIsTrimmed" xml:space="preserve"><value>The face is trimmed, so its edges would move with its control points.</value></data>
+  <data name="Kernel.FaceLacksMovedPole" xml:space="preserve"><value>The face does not carry the moved control point.</value></data>
+  <data name="Kernel.FaceNoFiniteParameterRange" xml:space="preserve"><value>The face has no finite parameter range.</value></data>
+  <data name="Kernel.FaceNotConvertibleToBSpline" xml:space="preserve"><value>The face could not be converted to a B-spline.</value></data>
+  <data name="Kernel.FaceNotExactBSpline" xml:space="preserve"><value>The face was not written exactly as a B-spline.</value></data>
+  <data name="Kernel.FaceNotUniqueNativeMember" xml:space="preserve"><value>Face is not a unique native member of the exact source.</value></data>
+  <data name="Kernel.FaceNotWritableAsBSpline" xml:space="preserve"><value>The face cannot be written as a B-spline.</value></data>
+  <data name="Kernel.FaceOffsetFailed" xml:space="preserve"><value>The faces cannot be offset by {0:0.###} mm here (OCCT offset error {1}); try a smaller distance.</value></data>
+  <data name="Kernel.FaceOffsetNoChange" xml:space="preserve"><value>Face offset did not change material in its authored direction.</value></data>
+  <data name="Kernel.FaceOffsetNotOneSolid" xml:space="preserve"><value>Face offset did not leave one solid.</value></data>
+  <data name="Kernel.FaceRemovalHistoryUnconfirmed" xml:space="preserve"><value>Native full-subshape history did not confirm removal of every selected face; partial and no-op results are rejected.</value></data>
+  <data name="Kernel.FaceRemovalMutatedSource" xml:space="preserve"><value>Native face removal mutated its source representation.</value></data>
+  <data name="Kernel.FaceRemovalNoChange" xml:space="preserve"><value>Face removal produced no verified geometric change.</value></data>
+  <data name="Kernel.FaceTooComplexForSupport" xml:space="preserve"><value>The face is too complex to copy as a support.</value></data>
+  <data name="Kernel.FillBoundaryOutOfRange" xml:space="preserve"><value>The sheet has {0} closed free boundaries; choose 0 to {1}.</value></data>
+  <data name="Kernel.FillNeedsOpenSheet" xml:space="preserve"><value>Fill needs an open sheet, not a solid.</value></data>
+  <data name="Kernel.FillTangencyNotMet" xml:space="preserve"><value>The fill cannot meet tangency with the sheet here (angle error {0:0.#}°); use G0 or a less steep boundary.</value></data>
+  <data name="Kernel.FillTooManyFreeEdges" xml:space="preserve"><value>The sheet has too many free edges to fill.</value></data>
+  <data name="Kernel.FiniteStopAlternateEvaluator" xml:space="preserve"><value>The original finite stop uses an alternate surface evaluator.</value></data>
+  <data name="Kernel.FiniteStopNotAhead" xml:space="preserve"><value>The selected finite stop must be entirely ahead of the starting plane within modeling bounds.</value></data>
+  <data name="Kernel.FiniteStopPartialCap" xml:space="preserve"><value>The original finite stop only partially covers a native terminal cap.</value></data>
+  <data name="Kernel.FiniteSurfaceExtrusionNoChange" xml:space="preserve"><value>Finite surface extrusion did not change nested material in the authored operation.</value></data>
+  <data name="Kernel.FiniteSurfaceFamilyUnproved" xml:space="preserve"><value>The selected finite surface family has no complete directional domain proof.</value></data>
+  <data name="Kernel.FiniteSurfaceInventoryTooLarge" xml:space="preserve"><value>Finite surface inventory is too large; isolate the modeling part.</value></data>
+  <data name="Kernel.FiniteSurfaceReplayDiffers" xml:space="preserve"><value>Stored finite surface result differs from its exact author replay.</value></data>
+  <data name="Kernel.FixedProfileIslandOneHole" xml:space="preserve"><value>A fixed-profile island must belong strictly to exactly one hole.</value></data>
+  <data name="Kernel.FlangesCollide" xml:space="preserve"><value>Flanges collide with each other or the base (volume {0:0.###} vs {1:0.###} mm³); add reliefs or shorten them.</value></data>
+  <data name="Kernel.FlatPatternFallsApart" xml:space="preserve"><value>The flat pattern falls apart into several pieces.</value></data>
+  <data name="Kernel.FlatPatternOverlaps" xml:space="preserve"><value>The flat pattern overlaps itself ({0:0.###} of {1:0.###} mm²); add reliefs to the part.</value></data>
+  <data name="Kernel.FreeBoundaryNotFilled" xml:space="preserve"><value>The free boundary could not be filled.</value></data>
+  <data name="Kernel.FreeEdgeMustBoundOneFace" xml:space="preserve"><value>A free-boundary edge must bound exactly one sheet face.</value></data>
+  <data name="Kernel.FreeEdgeNoSupportingFace" xml:space="preserve"><value>A free-boundary edge has no supporting face for a tangent fill.</value></data>
+  <data name="Kernel.FreeformEndpointsDiffer" xml:space="preserve"><value>Freeform endpoints differ from its finite interval.</value></data>
+  <data name="Kernel.FreeformRevolutionOutsideHalfPlane" xml:space="preserve"><value>The copied freeform revolution boundary lies outside its declared radial half-plane.</value></data>
+  <data name="Kernel.FreeformTouchesRevolutionAxis" xml:space="preserve"><value>A copied freeform boundary cannot touch or cross the revolution axis internally.</value></data>
+  <data name="Kernel.FromUntilAlternateEvaluator" xml:space="preserve"><value>An original FromUntil surface uses an alternate evaluator.</value></data>
+  <data name="Kernel.FromUntilChangedSource" xml:space="preserve"><value>FromUntil construction changed an original source or complete limit graph.</value></data>
+  <data name="Kernel.FromUntilLimitCheckIncomplete" xml:space="preserve"><value>OCCT could not complete the self-interference check of an original finite FromUntil limit; it is refused.</value></data>
+  <data name="Kernel.FromUntilLimitInvalid" xml:space="preserve"><value>An original finite FromUntil limit is invalid or self-interfering.</value></data>
+  <data name="Kernel.FromUntilNeedsBothBranches" xml:space="preserve"><value>A finite FromUntil author requires an explicit branch on both limits.</value></data>
+  <data name="Kernel.FromUntilNeedsNearBranches" xml:space="preserve"><value>A directionally single-valued finite FromUntil author requires explicit Near branches on both limits.</value></data>
+  <data name="Kernel.FromUntilNoStartProfile" xml:space="preserve"><value>No complete FromUntil starting material profile.</value></data>
+  <data name="Kernel.FromUntilProfileNotPlanar" xml:space="preserve"><value>The complete FromUntil profile must lie in its exact planar support.</value></data>
+  <data name="Kernel.FromUntilProofRejectedLimits" xml:space="preserve"><value>Finite FromUntil material proof rejected the selected limits: {0}</value></data>
+  <data name="Kernel.FromUntilStartOmitsHole" xml:space="preserve"><value>FromUntil starting material omits an authored hole or island.</value></data>
+  <data name="Kernel.GeneralSurfaceInjectivityUnproved" xml:space="preserve"><value>General surface directional injectivity is unproved: {0} {1} {2}</value></data>
+  <data name="Kernel.GeneralSurfaceTrimBoundaries" xml:space="preserve"><value>General surface needs every exact finite trim boundary without ambiguous area, seams or degeneracy.</value></data>
+  <data name="Kernel.GuidedAuthoringInvalidBRep" xml:space="preserve"><value>Guided authoring produced an invalid BRep.</value></data>
+  <data name="Kernel.GuidedAuthoringSelfInterference" xml:space="preserve"><value>Guided authoring has native self-interference or an unclassified fault.</value></data>
+  <data name="Kernel.GuidedBoundaryCurveBudget" xml:space="preserve"><value>A guided expression boundary exceeds the author curve budget.</value></data>
+  <data name="Kernel.GuidedCanonicalizationChangedOrder" xml:space="preserve"><value>Guided canonicalization changed the supplied author order.</value></data>
+  <data name="Kernel.GuidedCircleNonpositiveRadius" xml:space="preserve"><value>A canonical guided circle has nonpositive radius.</value></data>
+  <data name="Kernel.GuidedCurveApproximationBound" xml:space="preserve"><value>Guided curve preparation did not meet its declared approximation bound.</value></data>
+  <data name="Kernel.GuidedHoleNotContained" xml:space="preserve"><value>A guided hole/island is not contained along the entire authored volume.</value></data>
+  <data name="Kernel.GuidedLoftLeavesGuide" xml:space="preserve"><value>The guided loft surface leaves its guide by more than 1e-7 mm.</value></data>
+  <data name="Kernel.GuidedLoftLeavesSectionAngle" xml:space="preserve"><value>The guided loft surface leaves its section {0:G3} rad away from the end tangent.</value></data>
+  <data name="Kernel.GuidedLoftSurfaceNotExact" xml:space="preserve"><value>The guided loft surface could not be written exactly.</value></data>
+  <data name="Kernel.GuidedOccurrenceNeedsSweepLoft" xml:space="preserve"><value>Complete guided occurrence authoring requires a sweep or loft recipe.</value></data>
+  <data name="Kernel.GuidedOutputKindMismatch" xml:space="preserve"><value>Guided authoring output differs from the explicitly requested solid or sheet.</value></data>
+  <data name="Kernel.GuidedReportNeedsEvaluation" xml:space="preserve"><value>A guided modeling report requires an actual sweep or loft evaluation.</value></data>
+  <data name="Kernel.GuidedSweepApproximationExceeded" xml:space="preserve"><value>Guided sweep exceeded its native surface approximation bound (estimated {0:G3} mm, allowed 1e-7 mm).</value></data>
+  <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>Composed native history exceeds its entry budget.</value></data>
+  <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>Composed native history exceeds its stage budget.</value></data>
+  <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>A native history stage is missing.</value></data>
+  <data name="Kernel.HistoryStagesNotShared" xml:space="preserve"><value>Native history stages do not share the same immutable intermediate result.</value></data>
+  <data name="Kernel.HoleAdjacencyBudgetExceeded" xml:space="preserve"><value>Manufacturing hole adjacency budget exceeded.</value></data>
+  <data name="Kernel.HoleAdjacencyLostFace" xml:space="preserve"><value>Adjacency lost original face identity.</value></data>
+  <data name="Kernel.HoleAmbiguousEdgeVertex" xml:space="preserve"><value>Ambiguous original edge/vertex identity.</value></data>
+  <data name="Kernel.HoleAmbiguousFace" xml:space="preserve"><value>Ambiguous original face identity.</value></data>
+  <data name="Kernel.HoleAmbiguousShoulder" xml:space="preserve"><value>Ambiguous recess shoulder adjacency.</value></data>
+  <data name="Kernel.HoleBottomUnproved" xml:space="preserve"><value>Unproved hole bottom.</value></data>
+  <data name="Kernel.HoleBoundaryBudgetUnsupported" xml:space="preserve"><value>Unsupported cylindrical/conical boundary budget.</value></data>
+  <data name="Kernel.HoleBoundaryNeedsOneFace" xml:space="preserve"><value>Circular boundary needs exactly one distinct adjacent face.</value></data>
+  <data name="Kernel.HoleBoundaryNotFullTurn" xml:space="preserve"><value>Circular boundary does not cover one full revolution.</value></data>
+  <data name="Kernel.HoleBrokenAdjacency" xml:space="preserve"><value>Broken original edge/face adjacency.</value></data>
+  <data name="Kernel.HoleClosedCavity" xml:space="preserve"><value>Closed cavities or unsupported transitions are not manufacturing holes.</value></data>
+  <data name="Kernel.HoleConicalRecessRadiusDiffers" xml:space="preserve"><value>Conical recess radius differs at the original shared edge.</value></data>
+  <data name="Kernel.HoleCounterboreLacksShoulder" xml:space="preserve"><value>Counterbore lacks its original shoulder edge.</value></data>
+  <data name="Kernel.HoleCylinderRadiusInconsistent" xml:space="preserve"><value>Cylinder radius is inconsistent.</value></data>
+  <data name="Kernel.HoleDegenerateCircularBoundary" xml:space="preserve"><value>Degenerate circular boundary.</value></data>
+  <data name="Kernel.HoleHeadNotCoaxial" xml:space="preserve"><value>Head and shaft are not coaxial at the exact shared shoulder.</value></data>
+  <data name="Kernel.HoleIncomplete" xml:space="preserve"><value>Hole did not complete. Check entry, direction and blind depth.</value></data>
+  <data name="Kernel.HoleInspectionChangedBRep" xml:space="preserve"><value>Hole inspection changed the BRep.</value></data>
+  <data name="Kernel.HoleInspectionNeedsOneSolid" xml:space="preserve"><value>Manufacturing inspection requires exactly one valid positively oriented solid.</value></data>
+  <data name="Kernel.HoleInvalidBoreRadius" xml:space="preserve"><value>Invalid bore radius.</value></data>
+  <data name="Kernel.HoleInvalidCircularBoundary" xml:space="preserve"><value>Invalid analytic circular boundary.</value></data>
+  <data name="Kernel.HoleInvalidDepth" xml:space="preserve"><value>Invalid complete hole depth.</value></data>
+  <data name="Kernel.HoleInvalidWallDepth" xml:space="preserve"><value>Invalid finite wall depth.</value></data>
+  <data name="Kernel.HoleMultipleRecesses" xml:space="preserve"><value>Multiple recesses require a separately supported hole definition.</value></data>
+  <data name="Kernel.HoleMustLeaveExactlyOneSolid" xml:space="preserve"><value>A hole must leave exactly one solid.</value></data>
+  <data name="Kernel.HoleMustLeaveOneSolid" xml:space="preserve"><value>A hole must leave one valid solid.</value></data>
+  <data name="Kernel.HoleNeedsOneSolid" xml:space="preserve"><value>A hole requires exactly one solid target.</value></data>
+  <data name="Kernel.HoleNoUniqueCenterProjection" xml:space="preserve"><value>No unique planar boundary center projection.</value></data>
+  <data name="Kernel.HoleOpenSideNotSeam" xml:space="preserve"><value>An open-side line cannot be treated as a periodic seam.</value></data>
+  <data name="Kernel.HolePartiallyCutWall" xml:space="preserve"><value>A partially cut wall cannot supply a complete manufacturing hole.</value></data>
+  <data name="Kernel.HoleRecessLacksShaftEdge" xml:space="preserve"><value>Conical recess lacks the exact shared shaft edge.</value></data>
+  <data name="Kernel.HoleRecessNeedsPlanarAperture" xml:space="preserve"><value>Recess must open on a proved bounded planar aperture.</value></data>
+  <data name="Kernel.HoleRecessOverlapsShaft" xml:space="preserve"><value>Recess overlaps the shaft interior.</value></data>
+  <data name="Kernel.HoleRemovedNothing" xml:space="preserve"><value>Hole did not remove material or destroyed its target.</value></data>
+  <data name="Kernel.HoleRingEdgeLostTopology" xml:space="preserve"><value>Ring edge lost original topology identity.</value></data>
+  <data name="Kernel.HoleRingEdgeNoVertex" xml:space="preserve"><value>Ring edge has no original vertex adjacency.</value></data>
+  <data name="Kernel.HoleRingGapOrOverlap" xml:space="preserve"><value>Circular ring has a gap or overlapping arc.</value></data>
+  <data name="Kernel.HoleRingNotClosedChain" xml:space="preserve"><value>Circular ring endpoints do not form an original closed chain.</value></data>
+  <data name="Kernel.HoleRingOpenOrBranched" xml:space="preserve"><value>Circular ring endpoints are open or branched.</value></data>
+  <data name="Kernel.HoleRingPiecesDiffer" xml:space="preserve"><value>Circular ring pieces differ in plane or radius.</value></data>
+  <data name="Kernel.HoleSelectCompleteBore" xml:space="preserve"><value>Select a complete cylindrical bore wall.</value></data>
+  <data name="Kernel.HoleSelectShaftNotCounterbore" xml:space="preserve"><value>Select the smaller cylindrical shaft, not the counterbore wall.</value></data>
+  <data name="Kernel.HoleSelectShaftNotRecess" xml:space="preserve"><value>Select the cylindrical shaft, not the conical recess.</value></data>
+  <data name="Kernel.HoleSizeInspectionChangedBRep" xml:space="preserve"><value>Size inspection changed the BRep.</value></data>
+  <data name="Kernel.HoleSizeRingIdentitiesInvalid" xml:space="preserve"><value>Size ring identities are invalid.</value></data>
+  <data name="Kernel.HoleSizeWallNeedsNeighbors" xml:space="preserve"><value>A finite size wall requires two distinct original end neighbors.</value></data>
+  <data name="Kernel.HoleSurfaceIsOuterMaterial" xml:space="preserve"><value>The selected surface is outer material, not an inward bore wall.</value></data>
+  <data name="Kernel.HoleTopologyBudgetExceeded" xml:space="preserve"><value>Hole inspection topology budget exceeded.</value></data>
+  <data name="Kernel.HoleUnsupportedPlanarBoundary" xml:space="preserve"><value>Unsupported planar circular boundary.</value></data>
+  <data name="Kernel.HoleWallCentersNotCoaxial" xml:space="preserve"><value>Wall centers do not share one exact axis.</value></data>
+  <data name="Kernel.HoleWallNeedsTwoEnds" xml:space="preserve"><value>The wall needs two complete circular ends.</value></data>
+  <data name="Kernel.HoleWallNotInSolid" xml:space="preserve"><value>Selected cylindrical wall is not in the original solid.</value></data>
+  <data name="Kernel.HoleWallOrientationInconsistent" xml:space="preserve"><value>Cylinder/cone wall orientation is inconsistent.</value></data>
+  <data name="Kernel.HollowBodyNotOneWall" xml:space="preserve"><value>The hollow body is not one wall around one closed cavity.</value></data>
+  <data name="Kernel.ImportGraphExceedsLimits" xml:space="preserve"><value>Import graph exceeds limits.</value></data>
+  <data name="Kernel.IndependentMaterialLooseTopology" xml:space="preserve"><value>Independent finite surface material has repeated or loose topology outside its complete solids.</value></data>
+  <data name="Kernel.IndependentMaterialNotSolids" xml:space="preserve"><value>Independent finite surface material must contain complete noninterfering exact solids.</value></data>
+  <data name="Kernel.InnerSectionNeedsSmoothPath" xml:space="preserve"><value>A section inside the path needs the path to be smooth there.</value></data>
+  <data name="Kernel.InspectionInstanceCount" xml:space="preserve"><value>Select between 1 and 256 body instances for exact inspection.</value></data>
+  <data name="Kernel.InterferenceNeedsSolidBodies" xml:space="preserve"><value>Interference inspection requires solid bodies; sheets, meshes and bodies mixing solids with loose faces or edges are not supported.</value></data>
+  <data name="Kernel.InvalidCircularInterval" xml:space="preserve"><value>Invalid circular curve interval.</value></data>
+  <data name="Kernel.InvalidGeometryNoCaptureFallback" xml:space="preserve"><value>Cannot retain invalid geometry as an occurrence capture fallback.</value></data>
+  <data name="Kernel.InvalidNativeHistoryResult" xml:space="preserve"><value>Invalid native history result.</value></data>
+  <data name="Kernel.InvalidNativeHistorySource" xml:space="preserve"><value>Invalid native history source.</value></data>
+  <data name="Kernel.InvalidNativeHistorySourceTopology" xml:space="preserve"><value>Invalid native history source topology.</value></data>
+  <data name="Kernel.InvalidQuadraticCurve" xml:space="preserve"><value>Invalid quadratic curve definition.</value></data>
+  <data name="Kernel.LocalEdgeMissing" xml:space="preserve"><value>Local edge is missing or ambiguous. Reselect it.</value></data>
+  <data name="Kernel.LoftChannelSplitIntoSolids" xml:space="preserve"><value>A single loft channel unexpectedly split into multiple solids.</value></data>
+  <data name="Kernel.LoftCurveChangedAsBSpline" xml:space="preserve"><value>A loft curve changed when written as a B-spline.</value></data>
+  <data name="Kernel.LoftCurvesNoCommonKnots" xml:space="preserve"><value>The loft curves cannot be written on common knots.</value></data>
+  <data name="Kernel.LoftEndTangentLengthsMismatch" xml:space="preserve"><value>The end tangent lengths differ too much from the speed of a loft guide to follow the guide exactly.</value></data>
+  <data name="Kernel.LoftGuideContradictsEndTangent" xml:space="preserve"><value>A loft guide reaches the last section {0:G3} rad away from the end tangent; guides and end tangents contradict each other.</value></data>
+  <data name="Kernel.LoftGuideContradictsStartTangent" xml:space="preserve"><value>A loft guide leaves the first section {0:G3} rad away from the start tangent; guides and end tangents contradict each other.</value></data>
+  <data name="Kernel.LoftGuideCornerToCorner" xml:space="preserve"><value>A loft guide runs from a corner of the first section to the same corner of the last section.</value></data>
+  <data name="Kernel.LoftGuideMissesCorner" xml:space="preserve"><value>A loft guide misses the corner of section {0} by {1:G3} mm; it must pass every section within 1e-7 mm.</value></data>
+  <data name="Kernel.LoftGuideNoCurve" xml:space="preserve"><value>A loft guide has no curve.</value></data>
+  <data name="Kernel.LoftGuideNotExactWithTangent" xml:space="preserve"><value>A loft guide could not be written exactly with the end tangent.</value></data>
+  <data name="Kernel.LoftGuideSectionOrder" xml:space="preserve"><value>A loft guide must pass the sections in their order.</value></data>
+  <data name="Kernel.LoftGuidesNonPositiveWeight" xml:space="preserve"><value>The loft guides give a surface with a non-positive weight.</value></data>
+  <data name="Kernel.LoftGuidesShareCorner" xml:space="preserve"><value>Two loft guides start at one corner.</value></data>
+  <data name="Kernel.LoftGuidesTooComplex" xml:space="preserve"><value>The loft guides are too complex.</value></data>
+  <data name="Kernel.LoftGuideTooComplexForTangents" xml:space="preserve"><value>A loft guide is too complex to follow the end tangents exactly.</value></data>
+  <data name="Kernel.LoftMatchingEdgesArcShape" xml:space="preserve"><value>Matching section edges need the same shape of arc (equal sweep angles), so that they can be joined exactly.</value></data>
+  <data name="Kernel.LoftSectionBoundaryNotJoined" xml:space="preserve"><value>A loft section boundary could not be joined.</value></data>
+  <data name="Kernel.LoftSectionEdgeChangedAsBSpline" xml:space="preserve"><value>A section edge changed when written as a B-spline.</value></data>
+  <data name="Kernel.LoftSectionEdgeNoCurve" xml:space="preserve"><value>A section edge has no curve.</value></data>
+  <data name="Kernel.LoftSectionEdgeNotBSpline" xml:space="preserve"><value>A section edge cannot be written as a B-spline.</value></data>
+  <data name="Kernel.LoftSectionEdgeUnclamped" xml:space="preserve"><value>A section edge has an unclamped B-spline.</value></data>
+  <data name="Kernel.LoftSectionNotClosedChain" xml:space="preserve"><value>A loft section is not one closed chain.</value></data>
+  <data name="Kernel.LoftSectionNotPlanar" xml:space="preserve"><value>A loft section is not planar.</value></data>
+  <data name="Kernel.LoftSectionsEdgeCountDiffer" xml:space="preserve"><value>The sections of this loft need the same number of edges.</value></data>
+  <data name="Kernel.LoftSurfacesNotClosed" xml:space="preserve"><value>The loft surfaces do not close a solid.</value></data>
+  <data name="Kernel.LoftSurfacesNotJoined" xml:space="preserve"><value>The loft surfaces could not be joined.</value></data>
+  <data name="Kernel.LoftTwoSectionsNeedTangent" xml:space="preserve"><value>A loft between two sections needs an end tangent; without one it is ruled.</value></data>
+  <data name="Kernel.MassPropertiesNeedSolid" xml:space="preserve"><value>Mass properties need a solid body.</value></data>
+  <data name="Kernel.MemberPiecesOverlap" xml:space="preserve"><value>Member pieces overlap ({0:0.###} vs {1:0.###} mm³); the path is too tight for this section.</value></data>
+  <data name="Kernel.MeshAngleExceedsPi" xml:space="preserve"><value>Mesh angle must not exceed PI.</value></data>
+  <data name="Kernel.MeshBadlyShapedElements" xml:space="preserve"><value>The mesh contains badly shaped elements (smallest angle {0:0.##}°): choose another mesh size.</value></data>
+  <data name="Kernel.MeshBodyBoundaryFailed" xml:space="preserve"><value>The body boundary cannot be meshed.</value></data>
+  <data name="Kernel.MeshBoundaryPointOffSurface" xml:space="preserve"><value>A point of the body boundary does not lie on its own surface: the body cannot be meshed.</value></data>
+  <data name="Kernel.MeshCornersTooClose" xml:space="preserve"><value>Two corners of the body are too close together to be meshed.</value></data>
+  <data name="Kernel.MeshDiffersFromBody" xml:space="preserve"><value>The mesh differs too much from the body (volume {0:P3}, area {1:P3}, worst face {2:P2}): choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshDoesNotCoverFace" xml:space="preserve"><value>The mesh does not cover face {0} of the body (area off by {1:P2}): choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshDoesNotFollowBody" xml:space="preserve"><value>The mesh does not follow the body near ({0:0.###}, {1:0.###}, {2:0.###}) mm: choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshElementLimit" xml:space="preserve"><value>At most {0} elements are allowed.</value></data>
+  <data name="Kernel.MeshElementWithoutVolume" xml:space="preserve"><value>The mesh contains an element without volume: choose another mesh size.</value></data>
+  <data name="Kernel.MeshFaceNoTriangulation" xml:space="preserve"><value>A face of the body has no triangulation.</value></data>
+  <data name="Kernel.MeshFallsApart" xml:space="preserve"><value>The mesh falls apart into pieces: choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshNeedsTooManyElements" xml:space="preserve"><value>The mesh needs more than {0} elements: choose a larger mesh size.</value></data>
+  <data name="Kernel.MeshNeedsTooManyElementsDetails" xml:space="preserve"><value>The mesh needs more than {0} elements: choose a larger mesh size, or remove small details from the body.</value></data>
+  <data name="Kernel.MeshNoElementsInside" xml:space="preserve"><value>No elements were found inside the body: choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshSizeNotPositive" xml:space="preserve"><value>The mesh size must be a positive number of millimetres.</value></data>
+  <data name="Kernel.MeshSurfaceNotClosed" xml:space="preserve"><value>The mesh surface is not closed near ({0:0.###}, {1:0.###}, {2:0.###}) mm: choose a smaller mesh size.</value></data>
+  <data name="Kernel.MeshTooLargeToExport" xml:space="preserve"><value>The mesh is too large to export.</value></data>
+  <data name="Kernel.MeshTooManyElements" xml:space="preserve"><value>The mesh needs {0} elements, more than the limit of {1}: choose a larger mesh size.</value></data>
+  <data name="Kernel.ModeledThreadBRepDiffersFromReplay" xml:space="preserve"><value>Stored modeled thread BRep differs from complete native author replay. No sampled or nearest-topology match is accepted.</value></data>
+  <data name="Kernel.MovedBossFootChanges" xml:space="preserve"><value>The moved boss would no longer stand on the body's faces the same way.</value></data>
+  <data name="Kernel.MovedBossRunsIntoBody" xml:space="preserve"><value>The moved boss would run into the body.</value></data>
+  <data name="Kernel.MovedFacesMisplaced" xml:space="preserve"><value>The moved faces are not where they were asked to be; the change is too large for the neighbouring faces.</value></data>
+  <data name="Kernel.MovedPocketLeavesBody" xml:space="preserve"><value>The moved pocket would leave the body or run into another opening.</value></data>
+  <data name="Kernel.MovedPocketOpeningChanges" xml:space="preserve"><value>The moved pocket would no longer open on the body's faces the same way.</value></data>
+  <data name="Kernel.MovedPoleChangesFaces" xml:space="preserve"><value>The moved control point changes the faces of the body.</value></data>
+  <data name="Kernel.MovedPoleInvalidBody" xml:space="preserve"><value>The moved control point makes the body invalid or cut itself. {0}</value></data>
+  <data name="Kernel.NativeBoundaryUncovered" xml:space="preserve"><value>A native boundary is neither an authored prism side/start nor completely covered by the original finite stop face: area={0:R}, uncovered={1:R}, budget={2:R}, surface={3}.</value></data>
+  <data name="Kernel.NativeChangedOutsideProfile" xml:space="preserve"><value>Native changed material outside the complete authored directional profile.</value></data>
+  <data name="Kernel.NativeConicEdgeExceedsRevolution" xml:space="preserve"><value>Native conic edge exceeds one revolution.</value></data>
+  <data name="Kernel.NativeEdgeIntervalInvalid" xml:space="preserve"><value>Native edge has an invalid or unbounded interval.</value></data>
+  <data name="Kernel.NativeExtrusionLostStartDomain" xml:space="preserve"><value>Native extrusion did not preserve the complete starting material domain.</value></data>
+  <data name="Kernel.NativeFaceRemovalIncomplete" xml:space="preserve"><value>Native face removal did not complete: {0}</value></data>
+  <data name="Kernel.NativeFiniteSurfaceExtrusionFailed" xml:space="preserve"><value>Native finite surface extrusion failed: {0}</value></data>
+  <data name="Kernel.NativeHistoryReplayUnavailable" xml:space="preserve"><value>Native history replay is unavailable for this recipe.</value></data>
+  <data name="Kernel.NativeHoleDiffers" xml:space="preserve"><value>Native hole removal differs from the authored entry, direction or depth.</value></data>
+  <data name="Kernel.NeighbourFacesCannotExtend" xml:space="preserve"><value>The neighbouring faces cannot be extended to meet the moved faces; try a smaller change.</value></data>
+  <data name="Kernel.NoExactStartProfile" xml:space="preserve"><value>No complete exact starting profile was found.</value></data>
+  <data name="Kernel.NoFaceMovesInDirection" xml:space="preserve"><value>None of the faces moves in this direction.</value></data>
+  <data name="Kernel.NoFaceNearReplacement" xml:space="preserve"><value>No face of the solid is near the replacement surface.</value></data>
+  <data name="Kernel.NoFaceSideOnFreeBoundary" xml:space="preserve"><value>No face side lies wholly on the sheet's free boundary.</value></data>
+  <data name="Kernel.NoGeometryToExport" xml:space="preserve"><value>There is no geometry to export.</value></data>
+  <data name="Kernel.NoStoredOccurrenceGraph" xml:space="preserve"><value>No complete stored current occurrence graph; explicitly select current geometry.</value></data>
+  <data name="Kernel.NoStoredReferenceEvidence" xml:space="preserve"><value>No stored native reference evidence; explicitly select the current graph.</value></data>
+  <data name="Kernel.NoTerminalCapProved" xml:space="preserve"><value>No complete native terminal cap was proved on the original finite stop.</value></data>
+  <data name="Kernel.OcctInvalidTopology" xml:space="preserve"><value>OCCT produced invalid topology.</value></data>
+  <data name="Kernel.OccurrenceSelectionStale" xml:space="preserve"><value>Occurrence selection is foreign or stale; select the current body explicitly.</value></data>
+  <data name="Kernel.OffsetAreaCollapse" xml:space="preserve"><value>Single closed offset crosses an area collapse or lacks monotonic area.</value></data>
+  <data name="Kernel.OffsetCannotBuild" xml:space="preserve"><value>The offset cannot be built here (OCCT offset error {0}); try a smaller distance.</value></data>
+  <data name="Kernel.OffsetFilledComponentInvalid" xml:space="preserve"><value>The actual filled native component has invalid geometry or self-interference.</value></data>
+  <data name="Kernel.OffsetNeedsValidSolid" xml:space="preserve"><value>Face or solid offset authoring requires one exact valid solid without native self-interference. Kind={0}; solids={1}; exactValid={2}; selfClear={3}; volume={4:R}.</value></data>
+  <data name="Kernel.OffsetRegularityNotCertified" xml:space="preserve"><value>Single closed offset regularity is not certified: {0}</value></data>
+  <data name="Kernel.OffsetSurfaceNoExactBSpline" xml:space="preserve"><value>An offset surface without an exact equivalent has no exact B-spline form.</value></data>
+  <data name="Kernel.OnlySplineFacesHavePoles" xml:space="preserve"><value>Only Bézier and B-spline faces have control points to move.</value></data>
+  <data name="Kernel.OutputCorrespondenceUnproved" xml:space="preserve"><value>Output kind and original source slots do not prove a complete author correspondence.</value></data>
+  <data name="Kernel.ParallelOutputLostPrefix" xml:space="preserve"><value>Parallel output lost the complete declared source prefix.</value></data>
+  <data name="Kernel.ParallelOutputTraversalUnknown" xml:space="preserve"><value>Parallel output has unknown source traversal or incomplete finite operation prefix.</value></data>
+  <data name="Kernel.ParallelPrefixMissing" xml:space="preserve"><value>Missing parallel prefix.</value></data>
+  <data name="Kernel.ParallelSegmentNeedsOneSource" xml:space="preserve"><value>A parallel segment needs exactly one source.</value></data>
+  <data name="Kernel.PathAroundSupportSurface" xml:space="preserve"><value>The path goes all the way around the support surface.</value></data>
+  <data name="Kernel.PathCrossesSupportSeam" xml:space="preserve"><value>The path crosses the seam of the support surface or goes around it.</value></data>
+  <data name="Kernel.PathLeavesSupportSurface" xml:space="preserve"><value>The path leaves the support surface by {0:G3} mm; it must lie on it within 1e-7 mm.</value></data>
+  <data name="Kernel.PathNotOnSupportSurface" xml:space="preserve"><value>The path does not lie on the support surface.</value></data>
+  <data name="Kernel.PathPassesUndefinedNormal" xml:space="preserve"><value>The path passes a point of the support surface where its normal is not defined.</value></data>
+  <data name="Kernel.PathPreparationChangedOrder" xml:space="preserve"><value>Native path preparation attempted to change the authored direction/order.</value></data>
+  <data name="Kernel.PathTooCloseToSupportAxis" xml:space="preserve"><value>The path passes too close to the axis of the support surface.</value></data>
+  <data name="Kernel.PatternCurveNoLength" xml:space="preserve"><value>The pattern curve has no length.</value></data>
+  <data name="Kernel.PeriodicSegmentationChanged" xml:space="preserve"><value>Native periodic segmentation changed the requested finite interval or curve family.</value></data>
+  <data name="Kernel.PickedFacesBoundBothSides" xml:space="preserve"><value>The picked faces bound material on both sides and cannot be moved as one feature.</value></data>
+  <data name="Kernel.PickedFacesNotWholeFeature" xml:space="preserve"><value>The picked faces are not a whole pocket or boss that can be taken out: {0}</value></data>
+  <data name="Kernel.PickedTopologyNotFace" xml:space="preserve"><value>The picked topology is not a face.</value></data>
+  <data name="Kernel.PipeNotFollowingPath" xml:space="preserve"><value>The pipe does not follow its path cleanly ({0:0.###} vs {1:0.###} mm³); the path bends more tightly than the pipe radius.</value></data>
+  <data name="Kernel.PipeNotOneSolid" xml:space="preserve"><value>The pipe is not one solid.</value></data>
+  <data name="Kernel.PipePathNotSingleWire" xml:space="preserve"><value>The pipe path must be a single wire.</value></data>
+  <data name="Kernel.PlanarFaceEdgeNoPCurve" xml:space="preserve"><value>An edge of the planar face has no parameter curve.</value></data>
+  <data name="Kernel.PlanarFaceInvalidOnPatch" xml:space="preserve"><value>The planar face is not valid on its patch.</value></data>
+  <data name="Kernel.PlanarFaceNormalDiffers" xml:space="preserve"><value>Planar face normal differs from the reviewed native direction. Reselect explicitly.</value></data>
+  <data name="Kernel.PlaneNotBilinearPatch" xml:space="preserve"><value>The plane cannot be written as a bilinear patch.</value></data>
+  <data name="Kernel.ProjectedCurveDiffersFromEdge" xml:space="preserve"><value>Stored projected curve differs from its exact native edge.</value></data>
+  <data name="Kernel.ProjectionExceedsJsonBudget" xml:space="preserve"><value>Native projection exceeds its JSON transfer budget.</value></data>
+  <data name="Kernel.ProjectionNoGeometry" xml:space="preserve"><value>Projection has no visible or hidden geometry.</value></data>
+  <data name="Kernel.ProviderChangedParallelOperation" xml:space="preserve"><value>Provider changed the parallel operation distance or direction.</value></data>
+  <data name="Kernel.ProviderChangedSourceIdentity" xml:space="preserve"><value>Provider changed a declared source identity, family or traversal.</value></data>
+  <data name="Kernel.ProviderReplacedParallelSource" xml:space="preserve"><value>Provider replaced a parallel source value.</value></data>
+  <data name="Kernel.PushPullMutatedSource" xml:space="preserve"><value>Native face push/pull mutated its source representation.</value></data>
+  <data name="Kernel.PushPullNeedsPlaneFace" xml:space="preserve"><value>Finite planar push/pull requires a plane face; curved surfaces need their own operation.</value></data>
+  <data name="Kernel.PushPullNoChangeOrDisconnected" xml:space="preserve"><value>Face push/pull did not change material in its authored direction or returned disconnected material.</value></data>
+  <data name="Kernel.RadiusOnlyCylinderSphere" xml:space="preserve"><value>Only cylinders and spheres have a radius to change.</value></data>
+  <data name="Kernel.RegionBoundariesNotAuthoredChain" xml:space="preserve"><value>Exact region boundaries must form the authored closed chain.</value></data>
+  <data name="Kernel.RegionClassificationChanged" xml:space="preserve"><value>Region classification changed more than its declared loop direction.</value></data>
+  <data name="Kernel.RegionComparisonNeedsClosedChain" xml:space="preserve"><value>Exact region comparison requires a closed directed chain.</value></data>
+  <data name="Kernel.RegionComparisonOneOuterWire" xml:space="preserve"><value>A region comparison requires one outer wire per region.</value></data>
+  <data name="Kernel.RegionConnectionBranchChanged" xml:space="preserve"><value>Region creating-operation connection branch changed; explicitly reselect the complete group.</value></data>
+  <data name="Kernel.RegionConnectionBranchDiffersFromReplay" xml:space="preserve"><value>Stored region creating-operation connection branch or source parameters differ from exact replay.</value></data>
+  <data name="Kernel.RegionConnectionBranchUnknown" xml:space="preserve"><value>Unknown creating-operation region connection branch.</value></data>
+  <data name="Kernel.RegionConnectionTableMissing" xml:space="preserve"><value>Missing complete creating-operation region connection witness table.</value></data>
+  <data name="Kernel.RegionConnectionWitnessMissing" xml:space="preserve"><value>Missing owned region connection witness.</value></data>
+  <data name="Kernel.RegionContainmentDiffersFromReplay" xml:space="preserve"><value>Stored region containment or output correspondence differs from exact replay.</value></data>
+  <data name="Kernel.RegionEdgeCountDirected" xml:space="preserve"><value>A region requires one to 256 explicitly directed edges.</value></data>
+  <data name="Kernel.RegionEdgeCountOrdered" xml:space="preserve"><value>A region needs 1 to 256 explicitly ordered finite edges.</value></data>
+  <data name="Kernel.RegionEndpointProvidersDisagree" xml:space="preserve"><value>Whole-region generated endpoint providers disagree.</value></data>
+  <data name="Kernel.RegionInvalidOrSelfInterfering" xml:space="preserve"><value>The exact region has invalid geometry or self-interference.</value></data>
+  <data name="Kernel.RegionJoinUnknown" xml:space="preserve"><value>Unknown region join.</value></data>
+  <data name="Kernel.RegionLoopChanged" xml:space="preserve"><value>Region loop direction, containment or output count changed; keep the last valid group and reselect.</value></data>
+  <data name="Kernel.RegionNativeReorderedBoundary" xml:space="preserve"><value>Native preparation tried to reorder or reverse an authored boundary.</value></data>
+  <data name="Kernel.RegionNestingTooDeep" xml:space="preserve"><value>Region nesting depth exceeds twelve.</value></data>
+  <data name="Kernel.RegionNoPositiveArea" xml:space="preserve"><value>The exact region has no positive area.</value></data>
+  <data name="Kernel.RegionOffsetContainmentChanged" xml:space="preserve"><value>Region offset changed the explicit source containment tree.</value></data>
+  <data name="Kernel.RegionOffsetExceedsResourceBounds" xml:space="preserve"><value>Region offset exceeds the existing loop/curve resource bounds.</value></data>
+  <data name="Kernel.RegionOffsetLoopCorrespondenceChanged" xml:space="preserve"><value>Region offset changed source loop correspondence.</value></data>
+  <data name="Kernel.RegionOffsetNeedsDistanceAndJoin" xml:space="preserve"><value>Region offset needs a nonzero finite distance and explicit join.</value></data>
+  <data name="Kernel.RegionOffsetRejected" xml:space="preserve"><value>Exact region offset rejected: {0}</value></data>
+  <data name="Kernel.RegionOffsetUnknownSegmentCorrespondence" xml:space="preserve"><value>Region offset contains unknown source segment correspondence.</value></data>
+  <data name="Kernel.RegionOutputValueDiffersFromReplay" xml:space="preserve"><value>Stored region output value or source role differs from exact replay.</value></data>
+  <data name="Kernel.RegionPreparationChangedOrder" xml:space="preserve"><value>Exact region preparation changed the authored order or direction.</value></data>
+  <data name="Kernel.RegionProviderChangedSource" xml:space="preserve"><value>Whole-region provider changed its source/loop count or authored distance.</value></data>
+  <data name="Kernel.RegionResultExceedsCurveCount" xml:space="preserve"><value>Region result exceeds the existing boundary curve count.</value></data>
+  <data name="Kernel.RegionSourceInSeveralSlots" xml:space="preserve"><value>A region source identity occurs in more than one input slot.</value></data>
+  <data name="Kernel.RegionSourceNeedsIdentity" xml:space="preserve"><value>A region source needs an owned author identity and exact geometry.</value></data>
+  <data name="Kernel.RegionSourceSlotsChanged" xml:space="preserve"><value>Region source slots changed; explicitly reselect them.</value></data>
+  <data name="Kernel.RemovingFacesChangesNothing" xml:space="preserve"><value>Taking the picked faces out changes nothing.</value></data>
+  <data name="Kernel.RepairCouldNotMakeValid" xml:space="preserve"><value>Repair could not make the shape valid at this precision.</value></data>
+  <data name="Kernel.RepeatedGeometryInvalidValidationProperties" xml:space="preserve"><value>Repeated geometry retains invalid source validation properties.</value></data>
+  <data name="Kernel.RepetitionHistoryDiffersFromReplay" xml:space="preserve"><value>Stored repetition history differs from complete native replay.</value></data>
+  <data name="Kernel.RepetitionHistoryMissingSourceSlot" xml:space="preserve"><value>Native repetition history omitted a source slot.</value></data>
+  <data name="Kernel.RepetitionHistoryRelationUnknown" xml:space="preserve"><value>Unknown repetition history relation.</value></data>
+  <data name="Kernel.RepetitionPresentationEvidenceMissing" xml:space="preserve"><value>Missing repetition presentation evidence.</value></data>
+  <data name="Kernel.RepetitionPresentationReportDiffersFromReplay" xml:space="preserve"><value>Stored repetition presentation report differs from complete native replay.</value></data>
+  <data name="Kernel.RepetitionResultDiffersFromReplay" xml:space="preserve"><value>Stored repetition result differs from complete native replay.</value></data>
+  <data name="Kernel.RepetitionSourceLocatorInvalid" xml:space="preserve"><value>Invalid native repetition source locator.</value></data>
+  <data name="Kernel.RepetitionSubshapePresentationDiffers" xml:space="preserve"><value>Stored repetition subshape presentation differs from native replay or retains invalid source validation attributes.</value></data>
+  <data name="Kernel.RepetitionTargetLocatorInvalid" xml:space="preserve"><value>Invalid native repetition target locator.</value></data>
+  <data name="Kernel.RepetitionUnaccountedIntermediateSource" xml:space="preserve"><value>Repetition composition has an unaccounted intermediate source.</value></data>
+  <data name="Kernel.ReplaceFaceIndexRange" xml:space="preserve"><value>The solid has {0} faces; choose 0 to {1}, or −1 for the face nearest to the replacement.</value></data>
+  <data name="Kernel.ReplaceFaceNeedsSolid" xml:space="preserve"><value>Replace face needs one solid as the first body.</value></data>
+  <data name="Kernel.ReplacementDoesNotCrossFace" xml:space="preserve"><value>The replacement surface does not cut across the face; extend it so it covers the whole face.</value></data>
+  <data name="Kernel.ReplacementMustBeSheet" xml:space="preserve"><value>The replacement must be a sheet (surface body).</value></data>
+  <data name="Kernel.ReplaceRemovesAllOrNothing" xml:space="preserve"><value>Replacing the face would remove the whole solid or nothing; check the replacement surface.</value></data>
+  <data name="Kernel.ReplaceSplitsSolid" xml:space="preserve"><value>Replacing the face would split the solid into several pieces.</value></data>
+  <data name="Kernel.ReplayPresentationContextMissing" xml:space="preserve"><value>Missing replay presentation context.</value></data>
+  <data name="Kernel.ReselectStaleBindingsBeforeExport" xml:space="preserve"><value>Reselect stale feature bindings before export.</value></data>
+  <data name="Kernel.ResumeFrozenRegionGroup" xml:space="preserve"><value>Resume or explicitly reselect the frozen whole region group.</value></data>
+  <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>Review input no longer matches this document instance and geometry.</value></data>
+  <data name="Kernel.ReviewInstanceCount" xml:space="preserve"><value>Select {0}–{1} body instances.</value></data>
+  <data name="Kernel.RevolutionBoundaryNotOneSolid" xml:space="preserve"><value>One revolution boundary must produce exactly one solid.</value></data>
+  <data name="Kernel.RevolutionInvalidGeometry" xml:space="preserve"><value>Revolution produced invalid or self-interfering exact geometry.</value></data>
+  <data name="Kernel.RevolutionMustMakeSolids" xml:space="preserve"><value>Revolution must produce valid solid material regions.</value></data>
+  <data name="Kernel.RibLinesMustRunOutsideBody" xml:space="preserve"><value>The rib lines must run outside the body, with the body on the rib's side; flip the side or move the lines.</value></data>
+  <data name="Kernel.RibLinesNoLength" xml:space="preserve"><value>The rib lines have no length.</value></data>
+  <data name="Kernel.RibLinesSelfCrossing" xml:space="preserve"><value>The rib lines cross themselves; draw them as one simple chain.</value></data>
+  <data name="Kernel.RibNotClosedByBody" xml:space="preserve"><value>The body does not close the rib off on that side; flip the side or extend the lines to the body.</value></data>
+  <data name="Kernel.ScaledPlacementsMustBeBaked" xml:space="preserve"><value>Scaled or mirrored assembly placements must be baked before import.</value></data>
+  <data name="Kernel.SectionChildOutsideParent" xml:space="preserve"><value>A section child must be strictly inside its author-selected parent boundary.</value></data>
+  <data name="Kernel.SectionFacesNeedClosedSolid" xml:space="preserve"><value>Section faces require a single closed solid body.</value></data>
+  <data name="Kernel.SectionHatchClippingNotStraight" xml:space="preserve"><value>Section hatch clipping did not return straight edges.</value></data>
+  <data name="Kernel.SectionHatchingStrokeBudget" xml:space="preserve"><value>Section hatching exceeds its stroke budget.</value></data>
+  <data name="Kernel.SectionHatchingTooManyLines" xml:space="preserve"><value>Section hatching exceeds 4096 lines per solid.</value></data>
+  <data name="Kernel.SectionHatchSpacingInvalid" xml:space="preserve"><value>Section hatch spacing must be finite and positive.</value></data>
+  <data name="Kernel.SectionHolesOverlap" xml:space="preserve"><value>Section holes touch or overlap.</value></data>
+  <data name="Kernel.SectionIslandsOverlap" xml:space="preserve"><value>Section islands touch or overlap.</value></data>
+  <data name="Kernel.SectionLeavesGuide" xml:space="preserve"><value>The section does not stay on the guide here; use a guide that starts on the section and spans the whole path.</value></data>
+  <data name="Kernel.SectionLosesSupportAngle" xml:space="preserve"><value>The section does not keep its angle to the support surface here.</value></data>
+  <data name="Kernel.SectionNormalNotUnit" xml:space="preserve"><value>Section normal must be unit length.</value></data>
+  <data name="Kernel.SectionOriginAtPathStart" xml:space="preserve"><value>Place the section origin at the authored path start with its normal in the forward tangent direction.</value></data>
+  <data name="Kernel.SectionOriginsAtPathEnds" xml:space="preserve"><value>Place each section origin at its end of the path edge with its normal in the forward tangent direction.</value></data>
+  <data name="Kernel.SectionPlaneInvalid" xml:space="preserve"><value>Section normal must be a unit vector and offset must be finite within ±1e9 mm.</value></data>
+  <data name="Kernel.SectionProjectionNeedsPlane" xml:space="preserve"><value>Section projection needs a cutting plane.</value></data>
+  <data name="Kernel.SectionProjectionStrokeBudget" xml:space="preserve"><value>Section projection exceeds its combined stroke budget.</value></data>
+  <data name="Kernel.SectionRegionInvalidTopology" xml:space="preserve"><value>Section material region has invalid topology.</value></data>
+  <data name="Kernel.SegmentZeroLength" xml:space="preserve"><value>A segment must have nonzero length.</value></data>
+  <data name="Kernel.SelectCurrentNativeEdgeInPart" xml:space="preserve"><value>Select a current native edge in the sketch's owning part.</value></data>
+  <data name="Kernel.SelectProvenThreadFace" xml:space="preserve"><value>Select a native-proven thread tooth face or surviving pilot wall, not an unrelated face.</value></data>
+  <data name="Kernel.SewingInputNeedsFaces" xml:space="preserve"><value>Every sewing input needs faces.</value></data>
+  <data name="Kernel.SewingNotOneClosedShell" xml:space="preserve"><value>A solid needs one closed shell; sewing left {0} shells and {1} free edges.</value></data>
+  <data name="Kernel.SewingProducedNoShape" xml:space="preserve"><value>Sewing produced no shape.</value></data>
+  <data name="Kernel.SewnShellNotClosable" xml:space="preserve"><value>The sewn shell could not be closed into a solid.</value></data>
+  <data name="Kernel.SewnSolidNoVolume" xml:space="preserve"><value>The sewn solid encloses no volume.</value></data>
+  <data name="Kernel.SheetEdgeNoCurveOnFace" xml:space="preserve"><value>A sheet edge has no curve on its face.</value></data>
+  <data name="Kernel.SheetMetalNotOneSolid" xml:space="preserve"><value>Sheet metal did not produce one connected solid.</value></data>
+  <data name="Kernel.ShellDirectionMismatch" xml:space="preserve"><value>Shell did not remove source material or differs from its authored offset direction.</value></data>
+  <data name="Kernel.SingleBranchChooseNear" xml:space="preserve"><value>This directionally single-valued surface has exactly one branch; choose Near.</value></data>
+  <data name="Kernel.SingleValuedSurfaceNeedsNear" xml:space="preserve"><value>A certified single-valued general surface requires the Near branch.</value></data>
+  <data name="Kernel.SizeAreasContradictPrism" xml:space="preserve"><value>Full cap areas or solid volume contradict the original prism boundary.</value></data>
+  <data name="Kernel.SizeCapBoundaryNotOnPlane" xml:space="preserve"><value>Cap boundary does not belong to its selected original plane.</value></data>
+  <data name="Kernel.SizeCapBudgetsInconsistent" xml:space="preserve"><value>Prism caps have inconsistent original boundary budgets.</value></data>
+  <data name="Kernel.SizeCapsOutsideAdjacency" xml:space="preserve"><value>Selected caps are outside the original adjacency.</value></data>
+  <data name="Kernel.SizeConnectingEdgeMisclassified" xml:space="preserve"><value>A connecting edge was misclassified.</value></data>
+  <data name="Kernel.SizeConnectingEdgeOutsideCaps" xml:space="preserve"><value>Connecting edge endpoints are outside the selected caps.</value></data>
+  <data name="Kernel.SizeDegeneratePrismEdge" xml:space="preserve"><value>Degenerate prism edge.</value></data>
+  <data name="Kernel.SizeExtrusionSurfaceBasis" xml:space="preserve"><value>An extrusion surface requires one exact linear basis and linear generator.</value></data>
+  <data name="Kernel.SizeFacesNoThickness" xml:space="preserve"><value>Size faces do not enclose a positive finite material thickness.</value></data>
+  <data name="Kernel.SizeFacesNotOpposite" xml:space="preserve"><value>Size faces must have opposite outward normals.</value></data>
+  <data name="Kernel.SizeIdentityNotUnique" xml:space="preserve"><value>Original face/edge identity is not unique.</value></data>
+  <data name="Kernel.SizeInspectionChangedOriginalBRep" xml:space="preserve"><value>Size inspection changed the original BRep.</value></data>
+  <data name="Kernel.SizeNeedsOneSolid" xml:space="preserve"><value>One valid positive solid is required.</value></data>
+  <data name="Kernel.SizePlaneNoOutwardNormal" xml:space="preserve"><value>Plane has no unit outward normal.</value></data>
+  <data name="Kernel.SizePlaneRequired" xml:space="preserve"><value>A finite nondegenerate original plane is required: {0}, U={1:R}..{2:R}, V={3:R}..{4:R}.</value></data>
+  <data name="Kernel.SizePrismBoundaryNotCovered" xml:space="preserve"><value>The entire finite prism boundary is not covered.</value></data>
+  <data name="Kernel.SizePrismBoundaryOpen" xml:space="preserve"><value>Prism boundary is open or branched.</value></data>
+  <data name="Kernel.SizePrismBudgetExceeded" xml:space="preserve"><value>Polygonal prism evidence budget exceeded.</value></data>
+  <data name="Kernel.SizePrismSideJoinsCaps" xml:space="preserve"><value>Each prism side must join both selected finite caps exactly once.</value></data>
+  <data name="Kernel.SizeSelectTwoFaces" xml:space="preserve"><value>Select two distinct original faces.</value></data>
+  <data name="Kernel.SizeSideEdgeNotTranslated" xml:space="preserve"><value>The original side edge does not join equal translated cap positions.</value></data>
+  <data name="Kernel.SizeStraightBoundariesOnly" xml:space="preserve"><value>This contract accepts only finite straight polygonal boundaries.</value></data>
+  <data name="Kernel.SizeTaperedWall" xml:space="preserve"><value>A tapered or stepped wall cannot prove constant prism thickness.</value></data>
+  <data name="Kernel.Sketch3DEdgesNotConnected" xml:space="preserve"><value>The 3D sketch edges do not form one connected path.</value></data>
+  <data name="Kernel.Sketch3DNoWire" xml:space="preserve"><value>The 3D sketch did not produce a wire.</value></data>
+  <data name="Kernel.Sketch3DWireLengthDiffers" xml:space="preserve"><value>The 3D sketch wire length {0:0.######} differs from its definition {1:0.######}.</value></data>
+  <data name="Kernel.SolidOffsetExtraTopology" xml:space="preserve"><value>Solid offset source contains topology outside its sole solid. SourceUnique={0}; childUnique={1}; sourceOccurrences={2}; childOccurrences={3}.</value></data>
+  <data name="Kernel.SolidOffsetNeedsSingleSolid" xml:space="preserve"><value>Solid offset requires a single exact solid, optionally inside compound wrappers.</value></data>
+  <data name="Kernel.SolidOffsetNotNested" xml:space="preserve"><value>Solid offset did not produce nested material in its authored direction.</value></data>
+  <data name="Kernel.SolidPieceNotLocated" xml:space="preserve"><value>A piece of the solid cannot be located against the replacement surface.</value></data>
+  <data name="Kernel.SolverChangedRegionIntent" xml:space="preserve"><value>Solver changed complete region intent, correspondence or derived values.</value></data>
+  <data name="Kernel.SpanColumnNotSplit" xml:space="preserve"><value>The material column could not be split by the {0} surface.</value></data>
+  <data name="Kernel.SpanColumnTooManyFaces" xml:space="preserve"><value>The {0} surface splits the material column into too many faces.</value></data>
+  <data name="Kernel.SpanColumnTooManyPieces" xml:space="preserve"><value>The {0} surface splits the material column into too many pieces.</value></data>
+  <data name="Kernel.SpanCylinderAlongDirection" xml:space="preserve"><value>The {0} cylinder runs along the extrusion direction.</value></data>
+  <data name="Kernel.SpanDirectionTangentToSurface" xml:space="preserve"><value>The extrusion direction is tangent to the {0} surface over the profile: it is met once over part of the profile and twice over the rest.</value></data>
+  <data name="Kernel.SpanFromNotBeforeUntil" xml:space="preserve"><value>The From surface has to lie wholly in front of the Until surface over the whole profile.</value></data>
+  <data name="Kernel.SpanFromNotInFront" xml:space="preserve"><value>The From surface does not lie in front of the profile plane.</value></data>
+  <data name="Kernel.SpanMaterialInvalid" xml:space="preserve"><value>The material between the two surfaces is not valid.</value></data>
+  <data name="Kernel.SpanProfileNoArea" xml:space="preserve"><value>The profile has no area.</value></data>
+  <data name="Kernel.SpanRoleFrom" xml:space="preserve"><value>From</value></data>
+  <data name="Kernel.SpanRoleUntil" xml:space="preserve"><value>Until</value></data>
+  <data name="Kernel.SpanSurfaceDoesNotSeparate" xml:space="preserve"><value>The {0} surface does not separate the profile from the far end of the material column.</value></data>
+  <data name="Kernel.SpanSurfaceEndsInsideColumn" xml:space="preserve"><value>The {0} surface ends inside the column; it does not cover the whole material profile on this branch.</value></data>
+  <data name="Kernel.SpanSurfaceFoldsBack" xml:space="preserve"><value>The {0} surface folds back along the extrusion direction over the profile.</value></data>
+  <data name="Kernel.SpanSurfaceFoldsBackPieces" xml:space="preserve"><value>The {0} surface folds back along the extrusion direction over the profile: a line along the direction meets the material up to it in more than one piece ({1:R} mm³).</value></data>
+  <data name="Kernel.SpanSurfaceMeetsProfileTwice" xml:space="preserve"><value>The {0} surface meets the profile more than once ({1:R} of {2:R} mm²).</value></data>
+  <data name="Kernel.SpanSurfaceMetMoreThanTwice" xml:space="preserve"><value>The {0} surface is met more than twice along the extrusion direction over the profile; neither its near nor its far part is determined.</value></data>
+  <data name="Kernel.SpanSurfaceMetOnceNearBranch" xml:space="preserve"><value>The {0} surface is met once; choose the near branch.</value></data>
+  <data name="Kernel.SpanSurfaceMetOnceOverProfile" xml:space="preserve"><value>The {0} surface is met once over the profile; choose the near branch.</value></data>
+  <data name="Kernel.SpanSurfaceMissedByLine" xml:space="preserve"><value>The {0} surface does not cover the whole material profile on this branch: a line along the direction misses it.</value></data>
+  <data name="Kernel.SpanSurfaceMissesProfile" xml:space="preserve"><value>The {0} surface does not meet the profile on this branch.</value></data>
+  <data name="Kernel.SpanSurfaceOnColumnBoundary" xml:space="preserve"><value>The {0} surface lies on the boundary of the material column.</value></data>
+  <data name="Kernel.SpanSurfaceUndercoversProfile" xml:space="preserve"><value>The {0} surface does not cover the whole material profile on this branch ({1:R} of {2:R} mm²).</value></data>
+  <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>Spline knots require controls.</value></data>
+  <data name="Kernel.SplineNotFollowingEndTangent" xml:space="preserve"><value>The spline does not follow its end tangent.</value></data>
+  <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>A staged region distance needs its current unfrozen group and a finite nonzero value.</value></data>
+  <data name="Kernel.StartFacesMissPrism" xml:space="preserve"><value>Starting material faces do not account for the complete exact unit prism, including every hole and island: area={0:R}, volume={1:R}, starts={2}.</value></data>
+  <data name="Kernel.StartProfileMustPrecedeEntry" xml:space="preserve"><value>The complete starting profile must precede the analytic surface entry; crossing and inside starts need a separate branch contract.</value></data>
+  <data name="Kernel.StartProfileNotOnSupport" xml:space="preserve"><value>The complete starting profile must lie in the exact planar support face.</value></data>
+  <data name="Kernel.SteppedDraftNeedsOneSolid" xml:space="preserve"><value>A stepped draft needs one solid.</value></data>
+  <data name="Kernel.SteppedDraftNeedsStraightSides" xml:space="preserve"><value>A stepped draft needs sides that run straight along the pull direction.</value></data>
+  <data name="Kernel.SteppedDraftUprightAfterLean" xml:space="preserve"><value>A continuous stepped draft cannot go on upright after a lean; give the step a small angle or use ledges.</value></data>
+  <data name="Kernel.StepPmiReadBackMismatch" xml:space="preserve"><value>The STEP file does not read back with the PMI of the drawings (missing: {0}; extra: {1}). Export without PMI.</value></data>
+  <data name="Kernel.StlNoGeometry" xml:space="preserve"><value>STL contains no geometry.</value></data>
+  <data name="Kernel.StoredPresentationContextMissing" xml:space="preserve"><value>Missing stored presentation context.</value></data>
+  <data name="Kernel.StoredReferenceNotInRoot" xml:space="preserve"><value>Stored reference is not an actual member of this decoded root.</value></data>
+  <data name="Kernel.StructuralMemberNotOneSolid" xml:space="preserve"><value>The structural member did not produce one connected solid.</value></data>
+  <data name="Kernel.StudyBodyTooComplex" xml:space="preserve"><value>The body has too many faces and edges for a static study.</value></data>
+  <data name="Kernel.StudyBodyTooManyFaces" xml:space="preserve"><value>The body has more than {0} faces.</value></data>
+  <data name="Kernel.StudyBoundaryNotTriangulated" xml:space="preserve"><value>The body boundary could not be triangulated.</value></data>
+  <data name="Kernel.StudyBoundaryTooFine" xml:space="preserve"><value>The body needs too fine a boundary for this mesh size: choose a larger mesh size.</value></data>
+  <data name="Kernel.StudyEdgeNoEndPoints" xml:space="preserve"><value>Edge {0} has no end points.</value></data>
+  <data name="Kernel.StudyEdgeNotAtVertices" xml:space="preserve"><value>Edge {0} does not end at its vertices.</value></data>
+  <data name="Kernel.StudyFaceNotTriangulated" xml:space="preserve"><value>Face {0} could not be triangulated.</value></data>
+  <data name="Kernel.StudyFaceSourceDiffers" xml:space="preserve"><value>Selected face differs from its exact native source map. Reselect explicitly.</value></data>
+  <data name="Kernel.StudyNeedsCurrentSolid" xml:space="preserve"><value>A static study needs a current solid body.</value></data>
+  <data name="Kernel.StudyNeedsOneSolidBody" xml:space="preserve"><value>A static study needs one solid body.</value></data>
+  <data name="Kernel.StudyNeedsOneValidSolid" xml:space="preserve"><value>A static study needs one valid solid.</value></data>
+  <data name="Kernel.StylesContainerBoundariesNotBijective" xml:space="preserve"><value>STYLES.CONTAINER: Native container boundaries are not bijective.</value></data>
+  <data name="Kernel.StylesContainerBoundaryPathsChanged" xml:space="preserve"><value>STYLES.CONTAINER: Assigned container has split, merged, deleted or unproved native boundary paths. Choose whole-body presentation explicitly.</value></data>
+  <data name="Kernel.StylesContainerContributorsConflict" xml:space="preserve"><value>STYLES.CONFLICT: Complete native container contributors have incompatible presentation.</value></data>
+  <data name="Kernel.StylesContainerNoBoundaryMembership" xml:space="preserve"><value>STYLES.CONTAINER: Assigned container has no complete native boundary membership.</value></data>
+  <data name="Kernel.StylesContainerProofBudgetExceeded" xml:space="preserve"><value>STYLES.CONTAINER: Complete native container membership exceeds the presentation proof budget. Choose whole-body presentation explicitly.</value></data>
+  <data name="Kernel.StylesContributorsConflictAtSlots" xml:space="preserve"><value>STYLES.CONFLICT: Different native contributors have incompatible presentation at result slots {0}. Choose whole-body presentation explicitly.</value></data>
+  <data name="Kernel.StylesHistoryUnavailable" xml:space="preserve"><value>STYLES.HISTORY: Complete native history is unavailable. Choose whole-body presentation explicitly.</value></data>
+  <data name="Kernel.StylesInvalidContributor" xml:space="preserve"><value>STYLES.HISTORY: Invalid native presentation contributor.</value></data>
+  <data name="Kernel.StylesNoUniqueResultContainer" xml:space="preserve"><value>STYLES.CONTAINER: No unique complete native result container. Choose whole-body presentation explicitly.</value></data>
+  <data name="Kernel.StylesRepetitionNeedsSimpleXde" xml:space="preserve"><value>STYLES.SOURCE: Repetition requires a simple XDE definition.</value></data>
+  <data name="Kernel.StylesResultXdeMembershipDiffers" xml:space="preserve"><value>STYLES.RESULT: Result XDE membership differs from the stored native result.</value></data>
+  <data name="Kernel.StylesRoundtripAssignmentLost" xml:space="preserve"><value>STYLES.ROUNDTRIP: A proved result presentation assignment did not survive native persistence.</value></data>
+  <data name="Kernel.StylesRoundtripGeometryChanged" xml:space="preserve"><value>STYLES.ROUNDTRIP: Result geometry or root presentation changed during native persistence.</value></data>
+  <data name="Kernel.StylesSourceMapsIncompatible" xml:space="preserve"><value>STYLES.SOURCE: Imported source context and exact BRep have incompatible native maps.</value></data>
+  <data name="Kernel.StylesSourceNotSimpleDefinition" xml:space="preserve"><value>STYLES.SOURCE: Imported source context must be a simple definition.</value></data>
+  <data name="Kernel.StylesSubshapeNoCorrespondence" xml:space="preserve"><value>STYLES.HISTORY: An assigned source subshape has no native presentation correspondence.</value></data>
+  <data name="Kernel.StylesXdeSourceMapMismatch" xml:space="preserve"><value>STYLES.SOURCE: XDE definition and stored source BRep do not have the same complete native map.</value></data>
+  <data name="Kernel.SupportMissesStartProfile" xml:space="preserve"><value>The exact finite support does not cover the entire starting material profile.</value></data>
+  <data name="Kernel.SupportSurfaceNoNormalOnPath" xml:space="preserve"><value>The support surface has no normal on the path.</value></data>
+  <data name="Kernel.SurfaceControlPointIndexRange" xml:space="preserve"><value>The surface has {0}×{1} control points; choose 0 to {2}.</value></data>
+  <data name="Kernel.SurfaceExtrusionChangedSource" xml:space="preserve"><value>Native surface extrusion changed its exact source representation.</value></data>
+  <data name="Kernel.SurfaceExtrusionChangedStop" xml:space="preserve"><value>Native surface extrusion changed its original finite stop representation.</value></data>
+  <data name="Kernel.SurfaceNoNormalThere" xml:space="preserve"><value>The surface has no normal there.</value></data>
+  <data name="Kernel.SurfaceOperationLeftNoFaces" xml:space="preserve"><value>The surface operation left no faces.</value></data>
+  <data name="Kernel.SurfaceOperationUnsupported" xml:space="preserve"><value>Unsupported surface operation.</value></data>
+  <data name="Kernel.SweepExpressionPathOpen" xml:space="preserve"><value>A sweep expression path must remain open.</value></data>
+  <data name="Kernel.SweepSplitIntoSolids" xml:space="preserve"><value>A single sweep boundary unexpectedly split into multiple solids.</value></data>
+  <data name="Kernel.TerminalCapBranchMismatch" xml:space="preserve"><value>Native terminal cap differs from the explicitly selected analytic entry/exit branch or contains a directional tangency.</value></data>
+  <data name="Kernel.ThickenFailed" xml:space="preserve"><value>The surface cannot be thickened by {0:0.###} mm (OCCT offset error {1}).</value></data>
+  <data name="Kernel.ThickenSelfIntersects" xml:space="preserve"><value>Thickening by {0:0.###} mm gives a self-intersecting solid here; try a smaller thickness or the other side.</value></data>
+  <data name="Kernel.ThinWallNeedsSolid" xml:space="preserve"><value>A thin wall needs a solid body.</value></data>
+  <data name="Kernel.ThinWallNoEndFaces" xml:space="preserve"><value>The body has no end faces to open for a thin wall.</value></data>
+  <data name="Kernel.ThinWallTooThick" xml:space="preserve"><value>The wall is too thick for this profile; try a thinner wall.</value></data>
+  <data name="Kernel.ThreadAttachmentDiffers" xml:space="preserve"><value>Selected native thread attachment differs from the original indexed BRep.</value></data>
+  <data name="Kernel.ThreadCutterInvalid" xml:space="preserve"><value>Clipped thread cutter failed solid validity or its 1e-5 mm topology tolerance limit.</value></data>
+  <data name="Kernel.ThreadCutterSelfInterference" xml:space="preserve"><value>Clipped thread cutter has self-interference or unresolved native analysis faults.</value></data>
+  <data name="Kernel.ThreadDrawingNeedsBooleanHistory" xml:space="preserve"><value>Modeled thread drawing requires the complete native pilot-to-tooth Boolean history.</value></data>
+  <data name="Kernel.ThreadEnvelopePitchRange" xml:space="preserve"><value>Modeled thread axial envelope must span one to 64 pitches. Use symbolic intent for a longer or shorter hole.</value></data>
+  <data name="Kernel.ThreadInputExceedsTransferBudget" xml:space="preserve"><value>Native thread input exceeds the bounded asset transfer budget.</value></data>
+  <data name="Kernel.ThreadInternalDimensionsInvalid" xml:space="preserve"><value>Modeled internal threads require finite positive dimensions, one to 64 pitches of length and an explicit hand.</value></data>
+  <data name="Kernel.ThreadNeedsOnePilotProof" xml:space="preserve"><value>Modeled thread requires one independently measured complete pilot. Missing or multiple proofs are rejected.</value></data>
+  <data name="Kernel.ThreadPilotRemovalDiffers" xml:space="preserve"><value>Modeled thread pilot removal differs from its finite forward cutter.</value></data>
+  <data name="Kernel.ThreadPilotUnsupported" xml:space="preserve"><value>The selected pilot does not support the bounded basic thread profile without overlapping turns.</value></data>
+  <data name="Kernel.ThreadProofNeedsSelectedAsset" xml:space="preserve"><value>Native thread proof requires the exact selected current asset and modeled author.</value></data>
+  <data name="Kernel.ThreadRemovalVolumeDiffers" xml:space="preserve"><value>Modeled thread removal {0:R} mm³ differs from the independent exact cutter intersection {1:R} mm³.</value></data>
+  <data name="Kernel.ThreadSweepNoApproximationEvidence" xml:space="preserve"><value>Native thread sweep has no acceptable approximation-error evidence.</value></data>
+  <data name="Kernel.ThreadSweepNotOneSolid" xml:space="preserve"><value>Native thread sweep must be one valid solid.</value></data>
+  <data name="Kernel.ThreadTargetVerificationFailed" xml:space="preserve"><value>The modeled thread target failed solid or self-interference verification.</value></data>
+  <data name="Kernel.ThreadVerificationNeedsHole" xml:space="preserve"><value>Modeled thread verification requires a direct thread hole or its hole replay.</value></data>
+  <data name="Kernel.ThreadWorkerModeledHoleOnly" xml:space="preserve"><value>Native thread worker only accepts a modeled hole or its authored replay.</value></data>
+  <data name="Kernel.ThreadWorkTimedOut" xml:space="preserve"><value>Native thread work exceeded {0:0} seconds. Reduce its length/count or use symbolic representation; no document change was committed.</value></data>
+  <data name="Kernel.ToothSolidReplayDiffers" xml:space="preserve"><value>Current tooth solid differs from complete native author replay. No approximate topology matching is accepted.</value></data>
+  <data name="Kernel.TopologySelectionMismatch" xml:space="preserve"><value>Exact topology selection no longer matches this BRep.</value></data>
+  <data name="Kernel.TrimmedPieceNoInteriorSample" xml:space="preserve"><value>A trimmed piece has no interior sample.</value></data>
+  <data name="Kernel.TrimmedPieceOnTrimmingSheet" xml:space="preserve"><value>A trimmed piece lies on the trimming sheet; its side is ambiguous.</value></data>
+  <data name="Kernel.TrimNeedsSheetFirst" xml:space="preserve"><value>Trim needs a sheet body as its first input.</value></data>
+  <data name="Kernel.TrimRemovedWholeSheet" xml:space="preserve"><value>Trimming removed the whole sheet.</value></data>
+  <data name="Kernel.TrimSheetDoesNotCrossSheet" xml:space="preserve"><value>The trimming sheet does not cross the sheet.</value></data>
+  <data name="Kernel.TrimToolDoesNotCrossSheet" xml:space="preserve"><value>The trimming tool does not cross the sheet.</value></data>
+  <data name="Kernel.TrimToolMustBeSolidOrSheet" xml:space="preserve"><value>The trimming tool must be a solid or a sheet body.</value></data>
+  <data name="Kernel.TrimTooManyFaces" xml:space="preserve"><value>Trimming produced too many faces.</value></data>
+  <data name="Kernel.TwistNeedsStraightPath" xml:space="preserve"><value>A twist needs one straight path.</value></data>
+  <data name="Kernel.UnconnectedRegionNeedsIsland" xml:space="preserve"><value>An unconnected material region must be authored as an explicit island.</value></data>
+  <data name="Kernel.UnfoldFixedFaceOutOfRange" xml:space="preserve"><value>The body has {0} planar faces; choose a fixed face from 0 to {1}.</value></data>
+  <data name="Kernel.UnfoldNeedsOneSheetMetalSolid" xml:space="preserve"><value>Unfold needs one solid sheet-metal body.</value></data>
+  <data name="Kernel.UnfoldNoOppositeFace" xml:space="preserve"><value>No face lies opposite the fixed face, so the body has no sheet thickness.</value></data>
+  <data name="Kernel.UnfoldNotUniformSheet" xml:space="preserve"><value>The body is not a uniform {0:0.###} mm sheet of planar faces and cylindrical or conical bends seen from this face (volume {1:0.###} vs {2:0.###} mm³).</value></data>
+  <data name="Kernel.UnfoldTooManyFaces" xml:space="preserve"><value>Unfold supports bodies of at most 4096 faces.</value></data>
+  <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>Uninitialized exact boundary controls.</value></data>
+  <data name="Kernel.UnknownDeliveryOutput" xml:space="preserve"><value>Unknown delivery output.</value></data>
+  <data name="Kernel.UnknownNativePairClass" xml:space="preserve"><value>Unknown native pair classification.</value></data>
+  <data name="Kernel.UnsupportedHistorySubshapeKind" xml:space="preserve"><value>Unsupported history subshape kind.</value></data>
+  <data name="Kernel.UnsupportedLocalHistoryProvenance" xml:space="preserve"><value>Unsupported local history provenance.</value></data>
+  <data name="Kernel.UnsupportedThreadProfile" xml:space="preserve"><value>Unsupported modeled thread profile.</value></data>
+  <data name="Kernel.UpToNextNoTargetFace" xml:space="preserve"><value>Up to next found no target face ahead of the profile.</value></data>
+  <data name="Kernel.UpToNextNoTargetMaterial" xml:space="preserve"><value>Up to next found no target material in the extrusion direction.</value></data>
+  <data name="Kernel.UseExpressionChain" xml:space="preserve"><value>Use the expression chain for an expression path.</value></data>
+  <data name="Kernel.VertexBehindProfile" xml:space="preserve"><value>The vertex is behind or too far from the profile.</value></data>
+  <data name="Kernel.WallFaceNotInSource" xml:space="preserve"><value>A wall face is not a native member of its selected source.</value></data>
+  <data name="Kernel.WeldBeadNotSolid" xml:space="preserve"><value>The weld bead is not solid.</value></data>
+  <data name="Kernel.WholeRegionAuthorDiffersFromReplay" xml:space="preserve"><value>Stored whole-region author differs from its exact replay.</value></data>
+  <data name="Kernel.WholeRegionSourceChangedFamily" xml:space="preserve"><value>Whole-region source changed family; explicitly reselect it.</value></data>
+  <data name="Kernel.WidthBudgetExceeded" xml:space="preserve"><value>Internal width evidence budget exceeded.</value></data>
+  <data name="Kernel.WidthGapOnMaterialSide" xml:space="preserve"><value>The entire claimed gap is on the material side of the cap domain.</value></data>
+  <data name="Kernel.WidthInspectionChangedBRep" xml:space="preserve"><value>Internal width inspection changed the original BRep.</value></data>
+  <data name="Kernel.WidthMaterialEntersGap" xml:space="preserve"><value>A material boundary enters the claimed entire slot gap.</value></data>
+  <data name="Kernel.WidthNeedsOneSolid" xml:space="preserve"><value>One valid bounded solid is required for an internal width.</value></data>
+  <data name="Kernel.WidthNeedsRectangularWalls" xml:space="preserve"><value>This internal-width contract requires two entire rectangular walls.</value></data>
+  <data name="Kernel.WidthNeedsUniquePrismDomain" xml:space="preserve"><value>The selected walls require one unique complete prism domain.</value></data>
+  <data name="Kernel.WidthNoCommonCapEdge" xml:space="preserve"><value>The selected walls do not each have one common complete cap edge.</value></data>
+  <data name="Kernel.WidthNoCommonPrismBoundaries" xml:space="preserve"><value>The walls have no complete common prism boundaries.</value></data>
+  <data name="Kernel.WidthNoInternalGap" xml:space="preserve"><value>The selected walls do not face a positive internal gap.</value></data>
+  <data name="Kernel.WidthSelectTwoSlotWalls" xml:space="preserve"><value>Select two distinct original slot walls.</value></data>
+  <data name="Kernel.WidthSlotCapNotPerpendicular" xml:space="preserve"><value>The slot cap edge is not perpendicular to its two domain directions.</value></data>
+  <data name="Kernel.WidthSlotDomainsNotTranslated" xml:space="preserve"><value>The two complete slot wall domains do not coincide by translation.</value></data>
+  <data name="Kernel.WidthSlotNeedsStraightEdges" xml:space="preserve"><value>A slot domain requires exact straight boundary edges.</value></data>
+  <data name="Kernel.WidthSlotWallNoLength" xml:space="preserve"><value>Slot wall has no finite common length.</value></data>
+  <data name="Kernel.WidthSlotWallsNotOpposite" xml:space="preserve"><value>Slot walls must have opposite outward normals.</value></data>
+  <data name="Kernel.XdeRootDiffersFromReplay" xml:space="preserve"><value>Stored XDE root geometry/presentation differs from native replay.</value></data>
 </root>

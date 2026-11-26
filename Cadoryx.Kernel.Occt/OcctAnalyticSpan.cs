@@ -55,7 +55,7 @@ internal static class OcctAnalyticSpan
     /// <summary>The material from the near or far part of one limit to that of the other, over a profile in a plane.</summary>
     public static Shape Material(Shape profile,Vector3d origin,Vector3d direction,(Shape Face,ExtrusionSurfaceBranch Branch) from,(Shape Face,ExtrusionSurfaceBranch Branch) until,CancellationToken token)
     {
-        double area=Area(profile);if(area<=1e-8)throw new CadValidationException("The profile has no area.");
+        double area=Area(profile);if(area<=1e-8)throw CadMessage.Failure("Kernel.SpanProfileNoArea","The profile has no area.");
         double reach=1;
         foreach(var shape in new[]{profile,from.Face,until.Face})
         {
@@ -73,9 +73,9 @@ internal static class OcctAnalyticSpan
         using var underFirst=Extruded(first,direction*(-2*reach));using var toFirst=column.Solid.Common(underFirst);using var toLast=column.Solid.Common(below);
         double start=Volume(toFirst),end=Volume(toLast),budget=Math.Max(1e-7,end*1e-9);
         using var between=below.Common(above);double volume=Volume(between);
-        if(start<=budget)throw new CadValidationException("The From surface does not lie in front of the profile plane.");
-        if(volume<=budget||Math.Abs(volume-(end-start))>Math.Max(1e-6,end*1e-8))throw new CadValidationException("The From surface has to lie wholly in front of the Until surface over the whole profile.");
-        if(!between.GetValidationReport(true,true).IsValid||!between.GetSelfInterferenceReport().IsClear)throw new CadValidationException("The material between the two surfaces is not valid.");
+        if(start<=budget)throw CadMessage.Failure("Kernel.SpanFromNotInFront","The From surface does not lie in front of the profile plane.");
+        if(volume<=budget||Math.Abs(volume-(end-start))>Math.Max(1e-6,end*1e-8))throw CadMessage.Failure("Kernel.SpanFromNotBeforeUntil","The From surface has to lie wholly in front of the Until surface over the whole profile.");
+        if(!between.GetValidationReport(true,true).IsValid||!between.GetSelfInterferenceReport().IsClear)throw CadMessage.Failure("Kernel.SpanMaterialInvalid","The material between the two surfaces is not valid.");
         return Clone(between);
     }
     /// <summary>
@@ -91,11 +91,11 @@ internal static class OcctAnalyticSpan
         }
         using var toFirst=Region(first.Part,first.Splits,"From");using var toLast=Region(last.Part,last.Splits,"Until");
         double start=Volume(toFirst),end=Volume(toLast),budget=Math.Max(1e-7,end*1e-9);
-        if(start<=budget)throw new CadValidationException("The From surface does not lie in front of the profile plane.");
+        if(start<=budget)throw CadMessage.Failure("Kernel.SpanFromNotInFront","The From surface does not lie in front of the profile plane.");
         token.ThrowIfCancellationRequested();
         using var between=toLast.Cut(toFirst);double volume=Volume(between);
-        if(volume<=budget||Math.Abs(volume-(end-start))>Math.Max(1e-6,end*1e-8))throw new CadValidationException("The From surface has to lie wholly in front of the Until surface over the whole profile.");
-        if(!between.GetValidationReport(true,true).IsValid||!between.GetSelfInterferenceReport().IsClear)throw new CadValidationException("The material between the two surfaces is not valid.");
+        if(volume<=budget||Math.Abs(volume-(end-start))>Math.Max(1e-6,end*1e-8))throw CadMessage.Failure("Kernel.SpanFromNotBeforeUntil","The From surface has to lie wholly in front of the Until surface over the whole profile.");
+        if(!between.GetValidationReport(true,true).IsValid||!between.GetSelfInterferenceReport().IsClear)throw CadMessage.Failure("Kernel.SpanMaterialInvalid","The material between the two surfaces is not valid.");
         return Clone(between);
     }
     /// <summary>
@@ -103,6 +103,8 @@ internal static class OcctAnalyticSpan
     /// profile more than once is taken from the split column instead (what is met first); whether that happened is returned with the part. Every freeform
     /// part also has to meet each line of the column in one piece (see <see cref="Below"/>), so a fold is refused whichever way the part was taken.
     /// </summary>
+    /// <summary>The name of a limit ("From" or "Until") as it appears in a refusal, translated with it.</summary>
+    private static CadMessage Role(string role)=>role=="From"?new CadMessage("Kernel.SpanRoleFrom","From"):new CadMessage("Kernel.SpanRoleUntil","Until");
     private static (Shape Part,bool Splits) Part(Shape limit,ExtrusionSurfaceBranch branch,Column column,Vector3d direction,double area,string role,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -110,7 +112,7 @@ internal static class OcctAnalyticSpan
         using var half=splits?null:Side(limit,branch,direction,role);var part=splits?Sheet(limit,branch,column,role,token):(half??limit).Common(column.Solid);
         try
         {
-            if(Area(part)<=1e-9)throw new CadValidationException($"The {role} surface does not meet the profile on this branch.");
+            if(Area(part)<=1e-9)throw CadMessage.Failure("Kernel.SpanSurfaceMissesProfile",$"The {role} surface does not meet the profile on this branch.",Role(role));
             double covered;using(var one=Extruded(part,direction))covered=Volume(one);
             double budget=Math.Max(1e-7,area*1e-8);
             if(!splits&&Freeform(limit)&&covered>area+budget)
@@ -118,12 +120,13 @@ internal static class OcctAnalyticSpan
                 var sheet=Sheet(limit,branch,column,role,token);part.Dispose();part=sheet;splits=true;using var one=Extruded(part,direction);covered=Volume(one);
             }
             if(Math.Abs(covered-area)>budget)
-                throw new CadValidationException(covered<area?$"The {role} surface does not cover the whole material profile on this branch ({covered:R} of {area:R} mm²).":$"The {role} surface meets the profile more than once ({covered:R} of {area:R} mm²).");
+                throw covered<area?CadMessage.Failure("Kernel.SpanSurfaceUndercoversProfile",$"The {role} surface does not cover the whole material profile on this branch ({covered:R} of {area:R} mm²).",Role(role),covered,area):
+                    CadMessage.Failure("Kernel.SpanSurfaceMeetsProfileTwice",$"The {role} surface meets the profile more than once ({covered:R} of {area:R} mm²).",Role(role),covered,area);
             // The covering above is signed and the prism check below misses folds shallower than its height: a freeform part taken as it lies in the
             // column must also pass the one-piece equality of the split route. Only the check is added; the material is still built as before.
             if(!splits&&Freeform(limit))using(Below(column,part,direction,area,role,token)){}
             using var solid=Extruded(part,direction*Math.Max(1,Math.Sqrt(area)));
-            if(!solid.GetValidationReport(true,true).IsValid||!solid.GetSelfInterferenceReport().IsClear)throw new CadValidationException($"The {role} surface folds back along the extrusion direction over the profile.");
+            if(!solid.GetValidationReport(true,true).IsValid||!solid.GetSelfInterferenceReport().IsClear)throw CadMessage.Failure("Kernel.SpanSurfaceFoldsBack",$"The {role} surface folds back along the extrusion direction over the profile.",Role(role));
             return(Clone(part),splits);
         }
         finally{part.Dispose();}
@@ -142,10 +145,10 @@ internal static class OcctAnalyticSpan
             }
             case SurfaceType.GeomAbs_Sphere:{using var sphere=surface.Sphere();using var at=sphere.Location();center=new(at.X(),at.Y(),at.Z());across=direction;break;}
             default:
-                if(branch!=ExtrusionSurfaceBranch.Near)throw new CadValidationException($"The {role} surface is met once; choose the near branch.");
+                if(branch!=ExtrusionSurfaceBranch.Near)throw CadMessage.Failure("Kernel.SpanSurfaceMetOnceNearBranch",$"The {role} surface is met once; choose the near branch.",Role(role));
                 return null;
         }
-        if(across.Length<1e-6)throw new CadValidationException($"The {role} cylinder runs along the extrusion direction.");
+        if(across.Length<1e-6)throw CadMessage.Failure("Kernel.SpanCylinderAlongDirection",$"The {role} cylinder runs along the extrusion direction.",Role(role));
         // Near is met first: on the side of the axis that lies against the direction.
         var normal=across.Normalized()*(branch==ExtrusionSurfaceBranch.Near?-1:1);
         using var origin=new global::OCCT.gp_Pnt(center.X,center.Y,center.Z);using var outward=new global::OCCT.gp_Dir(normal.X,normal.Y,normal.Z);using var plane=new global::OCCT.gp_Pln(origin,outward);
@@ -165,15 +168,15 @@ internal static class OcctAnalyticSpan
     {
         using var split=new Pieces(column,limit,role,token);
         var sides=split.ToolFaces.Select(split.Sides).ToArray();
-        if(sides.Any(s=>s.Length is 1 or >2))throw new CadValidationException($"The {role} surface lies on the boundary of the material column.");
+        if(sides.Any(s=>s.Length is 1 or >2))throw CadMessage.Failure("Kernel.SpanSurfaceOnColumnBoundary",$"The {role} surface lies on the boundary of the material column.",Role(role));
         var met=sides.Where(s=>s.Length==2).Select(s=>(A:split.Kind(s[0]),B:split.Kind(s[1]))).Select(k=>k.A<=k.B?k:(A:k.B,B:k.A)).ToArray();
-        if(met.Length==0)throw new CadValidationException($"The {role} surface does not meet the profile on this branch.");
+        if(met.Length==0)throw CadMessage.Failure("Kernel.SpanSurfaceMissesProfile",$"The {role} surface does not meet the profile on this branch.",Role(role));
         if(met.Any(k=>k==(Level.Middle,Level.Middle)))
-            throw new CadValidationException($"The {role} surface is met more than twice along the extrusion direction over the profile; neither its near nor its far part is determined.");
-        if(met.Any(k=>k.A==k.B))throw new CadValidationException($"The {role} surface folds back along the extrusion direction over the profile.");
+            throw CadMessage.Failure("Kernel.SpanSurfaceMetMoreThanTwice",$"The {role} surface is met more than twice along the extrusion direction over the profile; neither its near nor its far part is determined.",Role(role));
+        if(met.Any(k=>k.A==k.B))throw CadMessage.Failure("Kernel.SpanSurfaceFoldsBack",$"The {role} surface folds back along the extrusion direction over the profile.",Role(role));
         bool once=met.Any(k=>k==(Level.Bottom,Level.Top)),twice=met.Any(k=>k!=(Level.Bottom,Level.Top));
-        if(once&&twice)throw new CadValidationException($"The extrusion direction is tangent to the {role} surface over the profile: it is met once over part of the profile and twice over the rest.");
-        if(once&&branch==ExtrusionSurfaceBranch.Far)throw new CadValidationException($"The {role} surface is met once over the profile; choose the near branch.");
+        if(once&&twice)throw CadMessage.Failure("Kernel.SpanDirectionTangentToSurface",$"The extrusion direction is tangent to the {role} surface over the profile: it is met once over part of the profile and twice over the rest.",Role(role));
+        if(once&&branch==ExtrusionSurfaceBranch.Far)throw CadMessage.Failure("Kernel.SpanSurfaceMetOnceOverProfile",$"The {role} surface is met once over the profile; choose the near branch.",Role(role));
         var wanted=branch==ExtrusionSurfaceBranch.Near?Level.Bottom:Level.Top;
         var chosen=split.ToolFaces.Where((_,i)=>sides[i].Length==2&&(split.Kind(sides[i][0])==wanted||split.Kind(sides[i][1])==wanted)).ToArray();
         return Compound(chosen);
@@ -188,7 +191,7 @@ internal static class OcctAnalyticSpan
     {
         using var split=new Pieces(column,part,role,token);
         var low=Enumerable.Range(0,split.Solids.Length).Where(i=>split.Kind(i)==Level.Bottom).Select(i=>split.Solids[i]).ToArray();
-        if(low.Length==0)throw new CadValidationException($"The {role} surface does not separate the profile from the far end of the material column.");
+        if(low.Length==0)throw CadMessage.Failure("Kernel.SpanSurfaceDoesNotSeparate",$"The {role} surface does not separate the profile from the far end of the material column.",Role(role));
         var region=low.Length==1?Clone(low[0]):Compound(low);
         try
         {
@@ -197,7 +200,7 @@ internal static class OcctAnalyticSpan
             using var slab=Extruded(column.Bottom,by*-1);using var extended=region.Fuse(slab);using var moved=extended.Translated(by.X,by.Y,by.Z);using var overlap=extended.Common(moved);
             double whole=Volume(extended),excess=whole-Volume(overlap)-depth*area;
             if(Math.Abs(excess)>Math.Max(1e-6,whole*1e-8))
-                throw new CadValidationException($"The {role} surface folds back along the extrusion direction over the profile: a line along the direction meets the material up to it in more than one piece ({excess:R} mm³).");
+                throw CadMessage.Failure("Kernel.SpanSurfaceFoldsBackPieces",$"The {role} surface folds back along the extrusion direction over the profile: a line along the direction meets the material up to it in more than one piece ({excess:R} mm³).",Role(role),excess);
             return region;
         }
         catch{region.Dispose();throw;}
@@ -216,10 +219,10 @@ internal static class OcctAnalyticSpan
             using(arguments.Append(column.Solid))using(tools.Append(tool)){}
             using var splitter=new global::OCCT.BRepAlgoAPI_Splitter();splitter.SetArguments(arguments);splitter.SetTools(tools);splitter.SetNonDestructive(true);splitter.SetRunParallel(false);
             splitter.Build();
-            if(!splitter.IsDone()||splitter.HasErrors())throw new CadValidationException($"The material column could not be split by the {role} surface.");
+            if(!splitter.IsDone()||splitter.HasErrors())throw CadMessage.Failure("Kernel.SpanColumnNotSplit",$"The material column could not be split by the {role} surface.",Role(role));
             using var result=splitter.Shape();
             Solids=result.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);owned.AddRange(Solids);
-            if(Solids.Length>256)throw new CadValidationException($"The {role} surface splits the material column into too many pieces.");
+            if(Solids.Length>256)throw CadMessage.Failure("Kernel.SpanColumnTooManyPieces",$"The {role} surface splits the material column into too many pieces.",Role(role));
             List<Shape> Images(Shape shape)
             {
                 var images=new List<Shape>();
@@ -234,15 +237,15 @@ internal static class OcctAnalyticSpan
             }
             var bottom=Images(column.Bottom);var top=Images(column.Top);ToolFaces=Images(tool);
             faces=Solids.Select(s=>s.GetFaces()).ToArray();foreach(var f in faces)owned.AddRange(f);
-            if(faces.Sum(f=>f.Length)>20000||ToolFaces.Count>4096)throw new CadValidationException($"The {role} surface splits the material column into too many faces.");
+            if(faces.Sum(f=>f.Length)>20000||ToolFaces.Count>4096)throw CadMessage.Failure("Kernel.SpanColumnTooManyFaces",$"The {role} surface splits the material column into too many faces.",Role(role));
             if(faces.Any(f=>f.Any(x=>x.Orientation()==global::OCCT.TopAbs_Orientation.TopAbs_INTERNAL)))
-                throw new CadValidationException($"The {role} surface ends inside the column; it does not cover the whole material profile on this branch.");
+                throw CadMessage.Failure("Kernel.SpanSurfaceEndsInsideColumn",$"The {role} surface ends inside the column; it does not cover the whole material profile on this branch.",Role(role));
             kinds=new Level[Solids.Length];
             for(int i=0;i<Solids.Length;i++)
             {
                 token.ThrowIfCancellationRequested();
                 bool low=faces[i].Any(f=>bottom.Any(b=>b.IsSame(f))),high=faces[i].Any(f=>top.Any(t=>t.IsSame(f)));
-                if(low&&high)throw new CadValidationException($"The {role} surface does not cover the whole material profile on this branch: a line along the direction misses it.");
+                if(low&&high)throw CadMessage.Failure("Kernel.SpanSurfaceMissedByLine",$"The {role} surface does not cover the whole material profile on this branch: a line along the direction misses it.",Role(role));
                 kinds[i]=low?Level.Bottom:high?Level.Top:Level.Middle;
             }
         }

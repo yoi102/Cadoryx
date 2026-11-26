@@ -122,7 +122,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             cancellationToken.ThrowIfCancellationRequested();
             if(recipe is RevolveRecipe&&(!result.GetValidationReport(geometryChecks:true,exact:true).IsValid||
                 !result.GetSelfInterferenceReport().IsClear))
-                throw new CadValidationException("Revolution produced invalid or self-interfering exact geometry.");
+                throw CadMessage.Failure("Kernel.RevolutionInvalidGeometry","Revolution produced invalid or self-interfering exact geometry.");
             bool adaptiveVolume=recipe switch
             {
                 ExtrudeRecipe prism=>prism.Profile.RequiresExactRegionInspection,
@@ -132,7 +132,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:adaptiveVolume);
             if(recipe is RevolveRecipe&&stored.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound))
             {
-                stored?.Dispose();throw new CadValidationException("Revolution must produce valid solid material regions.");
+                stored?.Dispose();throw CadMessage.Failure("Kernel.RevolutionMustMakeSolids","Revolution must produce valid solid material regions.");
             }
             return stored;
         },cancellationToken);
@@ -285,8 +285,8 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             DefinitionId ReadDefinition(XdeLabel label,int depth)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if(depth>128||definitions.Count>100000)throw new CadValidationException("Import graph exceeds limits.");
-                if(active.Contains(label.Entry))throw new CadValidationException("Cyclic source assembly.");
+                if(depth>128||definitions.Count>100000)throw CadMessage.Failure("Kernel.ImportGraphExceedsLimits","Import graph exceeds limits.");
+                if(active.Contains(label.Entry))throw CadMessage.Failure("Kernel.CyclicSourceAssembly","Cyclic source assembly.");
                 if(mapped.TryGetValue(label.Entry,out var known))return known;
                 var id=DefinitionId.New();mapped.Add(label.Entry,id);active.Add(label.Entry);
                 string name=string.IsNullOrWhiteSpace(label.Name)?"Unnamed":label.Name;
@@ -315,7 +315,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     }
                     catch(CadValidationException error)
                     {
-                        throw new CadValidationException($"Exchange part '{name}' ({label.Entry}) failed exact BRep validation: {error.Message}");
+                        throw CadMessage.Failure("Kernel.ExchangePartInvalidBRep",$"Exchange part '{name}' ({label.Entry}) failed exact BRep validation: {error.Message}",name,label.Entry,error.Data[CadMessage.DataKey] as CadMessage??(object)error.Message);
                     }
                     results.Add(stored);
                     shapeStoreMs+=Stopwatch.GetElapsedTime(shapeStart).TotalMilliseconds;partCount++;
@@ -336,7 +336,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 var id=ReadDefinition(label,0);using var location=label.Location;using var transform=location.Transformation();
                 roots.Add(new(ComponentSlotId.New(),id,definitions[id].Name,OcctGeometryBridge.FromNative(transform)));
             }
-            if(roots.Count==0)throw new CadValidationException("The exchange file contains no transferable model.");
+            if(roots.Count==0)throw CadMessage.Failure("Kernel.ExchangeFileNoModel","The exchange file contains no transferable model.");
             var pmi=native.GetPmi();
             definitions[doc.RootAssemblyId]=new AssemblyDefinition(doc.RootAssemblyId,doc.Name,roots.ToImmutable());
             doc=doc with {Definitions=definitions.ToImmutable(),Bodies=bodies.ToImmutable(),Features=features.ToImmutable(),Materials=materials.ToImmutable()};
@@ -374,8 +374,8 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         snapshot.Validate();options.Validate();string extension=Path.GetExtension(path).ToLowerInvariant();
         var suppressionBlocked=FeatureSuppression.Blocked(snapshot);
         if(snapshot.Features.Values.Any(f=>f.IsStale&&!suppressionBlocked.Contains(f.Id)))
-            throw new CadValidationException("Reselect stale feature bindings before export.");
-        if(extension is not (".step" or ".stp" or ".iges" or ".igs" or ".stl" or ".obj" or ".3mf"))throw new NotSupportedException("Export supports STEP, IGES, STL, OBJ and 3MF.");
+            throw CadMessage.Failure("Kernel.ReselectStaleBindingsBeforeExport","Reselect stale feature bindings before export.");
+        if(extension is not (".step" or ".stp" or ".iges" or ".igs" or ".stl" or ".obj" or ".3mf"))throw new CadMessage("Kernel.ExportFormatsSupported","Export supports STEP, IGES, STL, OBJ and 3MF.").On(new NotSupportedException("Export supports STEP, IGES, STL, OBJ and 3MF."));
         if(extension is ".obj" or ".3mf")return ExportMesh(snapshot,assets,path,options,cancellationToken);
         if(extension==".stl")return ExportStl(snapshot,assets,path,options,cancellationToken);
         using var native=XdeDocument.Create();using var sourceContexts=new ExportStyleContexts(assets);
@@ -431,7 +431,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             };
             included[id]=include;return include;
         }
-        if(!IncludeDefinition(snapshot.RootAssemblyId))throw new CadValidationException("There is no geometry to export.");
+        if(!IncludeDefinition(snapshot.RootAssemblyId))throw CadMessage.Failure("Kernel.NoGeometryToExport","There is no geometry to export.");
         XdeLabel Define(DefinitionId id)
         {
             cancellationToken.ThrowIfCancellationRequested();if(labels.TryGetValue(id,out var existing))return existing;
@@ -481,7 +481,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 // What another reader would see must be what the drawings say.
                 using var reread=XdeDocument.ReadStep(temp);var read=reread.GetPmi().Select(p=>p.ToString()).ToArray();var meant=pmiWritten.Select(p=>p.ToString()).Order(StringComparer.Ordinal).ToArray();
                 if(!read.Order(StringComparer.Ordinal).SequenceEqual(meant))
-                    throw new CadValidationException("The STEP file does not read back with the PMI of the drawings (missing: "+string.Join("; ",meant.Except(read).Take(10))+"; extra: "+string.Join("; ",read.Except(meant).Take(10))+"). Export without PMI.");
+                    throw CadMessage.Failure("Kernel.StepPmiReadBackMismatch","The STEP file does not read back with the PMI of the drawings (missing: "+string.Join("; ",meant.Except(read).Take(10))+"; extra: "+string.Join("; ",read.Except(meant).Take(10))+"). Export without PMI.",string.Join("; ",meant.Except(read).Take(10)),string.Join("; ",read.Except(meant).Take(10)));
             }
             cancellationToken.ThrowIfCancellationRequested();File.Move(temp,fullPath,true);
         }
@@ -517,7 +517,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     shapes.Add(local.Transformed(transform));
                 }
             }
-            if(shapes.Count==0)throw new CadValidationException("There is no geometry to export.");
+            if(shapes.Count==0)throw CadMessage.Failure("Kernel.NoGeometryToExport","There is no geometry to export.");
             IReadOnlyList<Shape> construction108_2Inputs=shapes;
             ArgumentNullException.ThrowIfNull(construction108_2Inputs);
             if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");

@@ -40,7 +40,7 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
         double expected=Math.Abs(overlap.RequireShape().InspectVolumeProperties().Mass);
         if(cut.Geometry.Kind!=BodyKind.Solid||expected<=1e-9||
             Math.Abs(recipe.Source.VolumeMm3-cut.Geometry.VolumeMm3-expected)>Math.Max(1e-6,expected*1e-7))
-            throw new CadValidationException("Modeled thread pilot removal differs from its finite forward cutter.");
+            throw CadMessage.Failure("Kernel.ThreadPilotRemovalDiffers","Modeled thread pilot removal differs from its finite forward cutter.");
         return new(cut.Geometry,GeometryAssetLease.Acquire(cut.Geometry,assets),cut.Diagnostics){TopologyHistory=cut.TopologyHistory};
     }
 
@@ -58,7 +58,7 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
     private GeometryResult EvaluateModeledThreadCut(HoleRecipe recipe,GeometryAssetRef pilotGeometry,IAssetStore assets,CancellationToken token)
     {
         var thread=recipe.Thread!;recipe.Validate();
-        if(thread.Profile!=NativeMetricThreadTool.Profile)throw new CadValidationException("Unsupported modeled thread profile.");
+        if(thread.Profile!=NativeMetricThreadTool.Profile)throw CadMessage.Failure("Kernel.UnsupportedThreadProfile","Unsupported modeled thread profile.");
         using var source=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         var point=recipe.Frame.Apply(new(recipe.Position.X,recipe.Position.Y,0));
         var rotation=recipe.Frame.Rotation*Quaterniond.FromAxisAngle(new(1,0,0),Math.PI);
@@ -71,10 +71,10 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
         }
         token.ThrowIfCancellationRequested();
         if(!double.IsFinite(length)||length<thread.PitchMm||length/thread.PitchMm>NativeMetricThreadTool.MaximumTurns)
-            throw new CadValidationException("Modeled thread axial envelope must span one to 64 pitches. Use symbolic intent for a longer or shorter hole.");
+            throw CadMessage.Failure("Kernel.ThreadEnvelopePitchRange","Modeled thread axial envelope must span one to 64 pitches. Use symbolic intent for a longer or shorter hole.");
         Shape nativeTool;
         try{ThreadNativeStarted?.Invoke();nativeTool=NativeMetricThreadTool.Build(thread.NominalMm,recipe.Diameter,thread.PitchMm,thread.Hand==ThreadHand.Right?1:-1,length,out _,token);}
-        catch(InvalidOperationException error){throw new CadValidationException(error.Message);}
+        catch(InvalidOperationException error){throw (error.Data[CadMessage.DataKey] as CadMessage)?.Failure()??new CadValidationException(error.Message);}
         using(nativeTool)
         using(var transform=OcctGeometryBridge.ToNative(frame))
         using(var located=nativeTool.Transformed(transform))
@@ -102,9 +102,9 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
             double comparisonTolerance=Math.Max(1e-3,expected*1e-5);
             if(threaded.Geometry.Kind!=BodyKind.Solid||expected<=1e-9||removed<=1e-9||
                 Math.Abs(removed-expected)>comparisonTolerance)
-                throw new CadValidationException($"Modeled thread removal {removed:R} mm³ differs from the independent exact cutter intersection {expected:R} mm³.");
+                throw CadMessage.Failure("Kernel.ThreadRemovalVolumeDiffers",$"Modeled thread removal {removed:R} mm³ differs from the independent exact cutter intersection {expected:R} mm³.",removed,expected);
             if(result.GetTopologySummary().UniqueCounts.SolidCount!=1||!result.GetSelfInterferenceReport().IsClear)
-                throw new CadValidationException("The modeled thread target failed solid or self-interference verification.");
+                throw CadMessage.Failure("Kernel.ThreadTargetVerificationFailed","The modeled thread target failed solid or self-interference verification.");
             return new(threaded.Geometry with{VolumeMm3=after},GeometryAssetLease.Acquire(threaded.Geometry,assets),threaded.Diagnostics){TopologyHistory=threaded.TopologyHistory};
         }
     }
@@ -114,12 +114,12 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
         {
             if(recipe is not HoleRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled} and
                 not HolePatternRecipe {Template.Thread.Representation:ThreadHoleRepresentation.Modeled})
-                throw new CadValidationException("Modeled thread verification requires a direct thread hole or its hole replay.");
+                throw CadMessage.Failure("Kernel.ThreadVerificationNeedsHole","Modeled thread verification requires a direct thread hole or its hole replay.");
             using var actual=recipe is HoleRecipe hole?EvaluateHole(hole,assets,token):EvaluateHolePattern((HolePatternRecipe)recipe,assets,token);
             using var generated=OcctGeometryBridge.ReadShape(actual.Geometry,assets);
             using var stored=OcctGeometryBridge.ReadShape(result,assets);
             if(!BrepDirectionRoundtrip.Matches(CanonicalBrep(generated),CanonicalBrep(stored)))
-                throw new CadValidationException("Stored modeled thread BRep differs from complete native author replay. No sampled or nearest-topology match is accepted.");
+                throw CadMessage.Failure("Kernel.ModeledThreadBRepDiffersFromReplay","Stored modeled thread BRep differs from complete native author replay. No sampled or nearest-topology match is accepted.");
             token.ThrowIfCancellationRequested();return true;
         },token);
 }

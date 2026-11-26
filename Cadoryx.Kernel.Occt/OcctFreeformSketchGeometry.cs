@@ -28,7 +28,7 @@ internal static class OcctFreeformSketchGeometry
             double tolerance=(last-first)*1e-12;
             if(copied.Kind!=FreeformGeometryKind.BSpline||copied.Degree!=geometry.Degree||
                Math.Abs(interval.First-first)>tolerance||Math.Abs(interval.Last-last)>tolerance)
-                throw new CadValidationException("Native periodic segmentation changed the requested finite interval or curve family.");
+                throw CadMessage.Failure("Kernel.PeriodicSegmentationChanged","Native periodic segmentation changed the requested finite interval or curve family.");
             first=interval.First;last=interval.Last;
             full=SketchCurve2d.BSpline(copied.Poles.Select(p=>new SketchPoint2d(p.X,p.Y)).ToArray(),copied.Knots,copied.Multiplicities,
                 copied.Degree,copied.Periodic,copied.Weights.Count==0?null:copied.Weights);

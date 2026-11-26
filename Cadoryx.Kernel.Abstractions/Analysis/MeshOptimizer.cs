@@ -348,7 +348,7 @@ internal sealed class MeshOptimizer
                 var common=mesh.Sites[a].Faces.Where(x=>mesh.Sites[b].On(x)&&mesh.Sites[c].On(x)).ToArray();
                 var p=(points[a]+points[b]+points[c])/3;
                 if(common.Length==0)
-                    throw new MeshShapeException(FormattableString.Invariant($"The mesh does not follow the body near ({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###}) mm: choose a smaller mesh size."));
+                    throw new CadMessage("Kernel.MeshDoesNotFollowBody",FormattableString.Invariant($"The mesh does not follow the body near ({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###}) mm: choose a smaller mesh size."),p.X,p.Y,p.Z).On(new MeshShapeException(FormattableString.Invariant($"The mesh does not follow the body near ({p.X:0.###}, {p.Y:0.###}, {p.Z:0.###}) mm: choose a smaller mesh size.")));
                 int face=common[0];
                 if(common.Length>1)face=common.OrderBy(x=>Math.Round(faceTrees.Closest(x,p).Distance,9)).ThenBy(x=>x).First();
                 boundary.Add((a,b,c,face));

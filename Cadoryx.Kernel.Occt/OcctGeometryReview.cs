@@ -46,7 +46,7 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
                     sectionWireMaker.Close();using var wire=sectionWireMaker.Wire();
                     using var sectionFaceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                     using var face=sectionFaceMaker.Face();
-                    if(cap&&input.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Section faces require a single closed solid body.");
+                    if(cap&&input.Geometry.Kind!=BodyKind.Solid)throw CadMessage.Failure("Kernel.SectionFacesNeedClosedSolid","Section faces require a single closed solid body.");
                     curves.Add(cap?shape.Common(face):shape.Section(face));
                 }
                 token.ThrowIfCancellationRequested();
@@ -77,8 +77,8 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
     {
         var inputs=ReviewInputs(instances,2,broadPhase?512:32);
         if(!double.IsFinite(toleranceMm)||toleranceMm<=0||toleranceMm>1)
-            throw new CadValidationException("Contact tolerance must be greater than zero and at most 1 mm.");
-        if(inputs.Any(i=>i.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound)))throw new CadValidationException(SolidBodiesOnly);
+            throw CadMessage.Failure("Kernel.ContactToleranceRange","Contact tolerance must be greater than zero and at most 1 mm.");
+        if(inputs.Any(i=>i.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound)))throw CadMessage.Failure("Kernel.InterferenceNeedsSolidBodies",SolidBodiesOnly);
         return Run(()=>
         {
             var shapes=new List<Shape>();
@@ -119,7 +119,7 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
         ModelPairClassification.Touching=>BodyPairRelation.Touching,
         ModelPairClassification.Contained=>BodyPairRelation.Contained,
         ModelPairClassification.Interfering=>BodyPairRelation.Interfering,
-        _=>throw new CadValidationException("Unknown native pair classification.")
+        _=>throw CadMessage.Failure("Kernel.UnknownNativePairClass","Unknown native pair classification.")
     };
     private static void RequireOnlySolids(Shape compound)
     {
@@ -128,7 +128,7 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
             (global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)})
         {
             using var loose=new global::OCCT.TopExp_Explorer(compound,kind,inside);
-            if(loose.More())throw new CadValidationException(SolidBodiesOnly);
+            if(loose.More())throw CadMessage.Failure("Kernel.InterferenceNeedsSolidBodies",SolidBodiesOnly);
         }
     }
     /// <summary>
@@ -167,9 +167,9 @@ public sealed partial class OcctGeometryKernel : IGeometryReviewKernel
     private static GeometryInstance[] ReviewInputs(IReadOnlyList<GeometryInstance> inputs,int minimum,int maximum)
     {
         var copy=inputs.ToArray();
-        if(copy.Length<minimum||copy.Length>maximum)throw new CadValidationException($"Select {minimum}–{maximum} body instances.");
-        if(copy.Select(i=>(i.Path,i.BodyId)).Distinct().Count()!=copy.Length)throw new CadValidationException("Duplicate review instance.");
-        foreach(var input in copy){input.Geometry.Validate();input.WorldTransform.Validate();if(input.Geometry.Kind==BodyKind.Empty)throw new CadValidationException("Empty geometry cannot be reviewed.");}
+        if(copy.Length<minimum||copy.Length>maximum)throw CadMessage.Failure("Kernel.ReviewInstanceCount",$"Select {minimum}–{maximum} body instances.",minimum,maximum);
+        if(copy.Select(i=>(i.Path,i.BodyId)).Distinct().Count()!=copy.Length)throw CadMessage.Failure("Kernel.DuplicateReviewInstance","Duplicate review instance.");
+        foreach(var input in copy){input.Geometry.Validate();input.WorldTransform.Validate();if(input.Geometry.Kind==BodyKind.Empty)throw CadMessage.Failure("Kernel.EmptyGeometryCannotReview","Empty geometry cannot be reviewed.");}
         return copy;
     }
     private static Shape WorldShape(GeometryInstance input,IAssetStore assets)

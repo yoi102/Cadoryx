@@ -37,7 +37,7 @@ public interface IGeometryKernel
 }
 public sealed record CadExportOptions(double LinearDeflectionMm=0.1,double AngularDeflectionRad=0.5,bool BinaryStl=true,bool VisibleOnly=true,bool IncludePmi=true)
 {
-    public void Validate(){CadGuard.Positive(LinearDeflectionMm,AngularDeflectionRad);if(AngularDeflectionRad>Math.PI)throw new CadValidationException("Mesh angle must not exceed PI.");}
+    public void Validate(){CadGuard.Positive(LinearDeflectionMm,AngularDeflectionRad);if(AngularDeflectionRad>Math.PI)throw CadMessage.Failure("Kernel.MeshAngleExceedsPi","Mesh angle must not exceed PI.");}
 }
 public sealed record CadExportReport(string Path,string Format,ImmutableArray<CadDiagnostic> Diagnostics);
 public interface IDocumentStorage

@@ -21,7 +21,7 @@ public sealed partial class OcctGeometryKernel
         try{return EvaluateFiniteSpanExtrusionCore(recipe,source,assets,token,extractNewBody);}
         catch(InvalidDataException error)
         {
-            throw new CadValidationException("Finite FromUntil material proof rejected the selected limits: "+error.Message);
+            throw CadMessage.Failure("Kernel.FromUntilProofRejectedLimits","Finite FromUntil material proof rejected the selected limits: "+error.Message,error.Data[CadMessage.DataKey] as CadMessage??(object)error.Message);
         }
     }
 
@@ -46,10 +46,11 @@ public sealed partial class OcctGeometryKernel
             foreach(var item in new[]{(Graph:fromRoot,Limit:from),(Graph:untilRoot,Limit:until)})
             {
                 var limit=item.Limit;
-                if(!limit.GetValidationReport(true,true).IsValid)throw new CadValidationException("An original finite FromUntil limit is invalid or self-interfering.");
+                if(!limit.GetValidationReport(true,true).IsValid)throw CadMessage.Failure("Kernel.FromUntilLimitInvalid","An original finite FromUntil limit is invalid or self-interfering.");
                 var interference=limit.GetSelfInterferenceReport();
-                if(!interference.IsClear)throw new CadValidationException(interference.SelfInterferenceFaultCount==0?
-                    "OCCT could not complete the self-interference check of an original finite FromUntil limit; it is refused.":"An original finite FromUntil limit is invalid or self-interfering.");
+                if(!interference.IsClear)throw interference.SelfInterferenceFaultCount==0?
+                    CadMessage.Failure("Kernel.FromUntilLimitCheckIncomplete","OCCT could not complete the self-interference check of an original finite FromUntil limit; it is refused."):
+                    CadMessage.Failure("Kernel.FromUntilLimitInvalid","An original finite FromUntil limit is invalid or self-interfering.");
                 ConfirmOriginalFiniteSpanLimit(item.Graph,limit,token);
             }
             using var fromMap=TopologySnapshot.Create(fromRoot);ConfirmFaceFeatureMap(fromMap,[first.Selection]);
@@ -58,7 +59,7 @@ public sealed partial class OcctGeometryKernel
             using var fromPatch=PlanarSpanPatch(from);using var untilPatch=PlanarSpanPatch(until);
             var normal=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ);
             if(Math.Abs(NativePlanarNormal(support).Dot(normal))<1-1e-10)
-                throw new CadValidationException("The complete FromUntil profile must lie in its exact planar support.");
+                throw CadMessage.Failure("Kernel.FromUntilProfileNotPlanar","The complete FromUntil profile must lie in its exact planar support.");
             var direction=normal*(options.Side==ExtrusionSide.Negative?-1:1);
             using var shortPrism=BuildCompleteFiniteSurfaceStartPrism(recipe.Profile,recipe.Placement,
                 (outer,holes)=>NativePlanarFaces.Create(outer,holes),token);
@@ -66,7 +67,7 @@ public sealed partial class OcctGeometryKernel
             try
             {
                 var starts=startFaces.Where(f=>FiniteSurfaceIsProfilePlane(f,recipe.Placement,0)).ToArray();
-                if(starts.Length==0)throw new CadValidationException("No complete FromUntil starting material profile.");
+                if(starts.Length==0)throw CadMessage.Failure("Kernel.FromUntilNoStartProfile","No complete FromUntil starting material profile.");
                 Shape construction108_1Result;
                 if(starts.Length==1)construction108_1Result=starts[0].Clone();
                 else
@@ -89,7 +90,7 @@ public sealed partial class OcctGeometryKernel
                 var profile = construction108_1Result;
                 double area=FiniteSurfaceArea(profile),budget=Math.Max(1e-7,area*1e-9);
                 if(area<=1e-8||Math.Abs(area-FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume))>budget)
-                    throw new CadValidationException("FromUntil starting material omits an authored hole or island.");
+                    throw CadMessage.Failure("Kernel.FromUntilStartOmitsHole","FromUntil starting material omits an authored hole or island.");
                 var x=recipe.Placement.Rotation.Rotate(new Vector3d(1,0,0));var y=recipe.Placement.Rotation.Rotate(new Vector3d(0,1,0));
                 var origin=recipe.Placement.Translation;
                 var plane=new Axis3(new(origin.X,origin.Y,origin.Z),new(normal.X,normal.Y,normal.Z),new(x.X,x.Y,x.Z),new(y.X,y.Y,y.Z));
@@ -101,7 +102,7 @@ public sealed partial class OcctGeometryKernel
                     return FinishFiniteSpan(analytic,[(source,sourceMap),(fromRoot,fromMap),(untilRoot,untilMap)],assets,token);
                 }
                 if(first.Branch!=ExtrusionSurfaceBranch.Near||options.SurfaceBranch!=ExtrusionSurfaceBranch.Near)
-                    throw new CadValidationException("A directionally single-valued finite FromUntil author requires explicit Near branches on both limits.");
+                    throw CadMessage.Failure("Kernel.FromUntilNeedsNearBranches","A directionally single-valued finite FromUntil author requires explicit Near branches on both limits.");
                 using var built=FiniteFromUntilNativeCandidate91.Build(source,profile,support,fromPatch??from,untilPatch??until,plane,
                     new(direction.X,direction.Y,direction.Z),options.Operation==ExtrusionOperation.Fuse,token,
                     fromGraph:fromPatch??fromRoot,untilGraph:untilPatch??untilRoot);
@@ -122,7 +123,7 @@ public sealed partial class OcctGeometryKernel
         {
             using var check=TopologySnapshot.Create(item.Shape);
             if(check.Fingerprint!=item.Map.Fingerprint)
-                throw new CadValidationException("FromUntil construction changed an original source or complete limit graph.");
+                throw CadMessage.Failure("Kernel.FromUntilChangedSource","FromUntil construction changed an original source or complete limit graph.");
         }
         token.ThrowIfCancellationRequested();using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:true);
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
@@ -136,7 +137,7 @@ public sealed partial class OcctGeometryKernel
         TryConfirmOriginalAnalyticSpanLimit(originalGraph,exactMember,token,ref handled);
         if(handled)return;
         if(FreeformAuthoring.InspectOriginalSurfaceRepresentation(exactMember).HasAlternateEvaluator)
-            throw new CadValidationException("An original FromUntil surface uses an alternate evaluator.");
+            throw CadMessage.Failure("Kernel.FromUntilAlternateEvaluator","An original FromUntil surface uses an alternate evaluator.");
         _=FreeformAuthoring.InspectOriginalFacePCurveRepresentations(exactMember);
     }
 
@@ -163,7 +164,7 @@ public sealed partial class OcctGeometryKernel
         using var adaptor=global::OCCT.Handle_BRepAdaptor_Surface.Create(face,false);
         ModelPoint At(double u,double v){using var p=adaptor.Value(u,v);return new(p.X(),p.Y(),p.Z());}
         ModelPoint a=At(u1,v1),b=At(u1,v2),c=At(u2,v1),d=At(u2,v2);double scale=Math.Max(1,new[]{a,b,c,d}.Max(p=>Math.Max(Math.Abs(p.X),Math.Max(Math.Abs(p.Y),Math.Abs(p.Z)))));
-        if(Math.Max(Math.Abs(a.X+d.X-b.X-c.X),Math.Max(Math.Abs(a.Y+d.Y-b.Y-c.Y),Math.Abs(a.Z+d.Z-b.Z-c.Z)))>scale*1e-14)throw new CadValidationException("The plane cannot be written as a bilinear patch.");
+        if(Math.Max(Math.Abs(a.X+d.X-b.X-c.X),Math.Max(Math.Abs(a.Y+d.Y-b.Y-c.Y),Math.Abs(a.Z+d.Z-b.Z-c.Z)))>scale*1e-14)throw CadMessage.Failure("Kernel.PlaneNotBilinearPatch","The plane cannot be written as a bilinear patch.");
         var definition=FreeformSurfaceDefinition.BSpline(2,2,[a,b,c,d],[u1,u2],[2,2],[v1,v2],[2,2],1,1);
         using var builder=new global::OCCT.BRep_Builder();var patch=new global::OCCT.TopoDS_Face();
         try
@@ -174,13 +175,13 @@ public sealed partial class OcctGeometryKernel
             using(part)using(var edge=global::OCCT.TopoDSFunctions.Edge(part))
             {
                 double first=0,last=0;using var curve=global::OCCT.BRep_Tool.CurveOnSurface(edge,face,ref first,ref last);
-                if(curve.IsNull())throw new CadValidationException("An edge of the planar face has no parameter curve.");
+                if(curve.IsNull())throw CadMessage.Failure("Kernel.PlanarFaceEdgeNoPCurve","An edge of the planar face has no parameter curve.");
                 builder.UpdateEdge(edge,curve,patch,global::OCCT.BRep_Tool.Tolerance(edge));
             }
             using(var forward=copy.Oriented(global::OCCT.TopAbs_Orientation.TopAbs_FORWARD))using(var walk=new global::OCCT.TopoDS_Iterator(forward,true,true))
                 for(;walk.More();walk.Next()){using var wire=walk.Value();builder.Add(patch,wire);}
             patch.Orientation(copy.Orientation());
-            if(!patch.GetValidationReport(true,true).IsValid)throw new CadValidationException("The planar face is not valid on its patch.");
+            if(!patch.GetValidationReport(true,true).IsValid)throw CadMessage.Failure("Kernel.PlanarFaceInvalidOnPatch","The planar face is not valid on its patch.");
             return patch;
         }
         catch{patch.Dispose();throw;}
