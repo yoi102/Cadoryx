@@ -48,7 +48,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             await SupportsDisabledReasoningAsync(request.Endpoint, request.Model, cancellationToken).ConfigureAwait(false);
         var payload = new ChatCompletionRequestPayload(
             request.Model,
-            request.Messages.Select(CreateMessagePayload).ToArray(),
+            LeadingSystemMessage(request.Messages).Select(CreateMessagePayload).ToArray(),
             request.Tools.Count == 0
                 ? null
                 : request.Tools.Select(tool => CreateToolPayload(tool, request.Messages)).ToArray(),
@@ -107,6 +107,29 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             ? modelElement.GetString()
             : null;
         return new AiChatCompletion(content, toolCalls, model);
+    }
+
+    /// <summary>
+    /// Many local chat templates (Qwen among them) reject a system message anywhere but first:
+    /// "System message must be at the beginning." Later system notes, such as the context-compaction
+    /// marker, are appended to the leading system message instead; their text is unchanged.
+    /// </summary>
+    internal static IReadOnlyList<AiChatMessage> LeadingSystemMessage(IReadOnlyList<AiChatMessage> messages)
+    {
+        var later = messages.Skip(1).Where(message => message.Role == AiChatRole.System).ToList();
+        if (later.Count == 0)
+            return messages;
+        var notes = later.Select(message => message.Content).Where(content => !string.IsNullOrWhiteSpace(content));
+        var result = new List<AiChatMessage>(messages.Count);
+        if (messages[0].Role == AiChatRole.System)
+            result.Add(AiChatMessage.System(string.Join("\n\n", new[] { messages[0].Content }.Concat(notes))));
+        else
+        {
+            result.Add(AiChatMessage.System(string.Join("\n\n", notes)));
+            result.Add(messages[0]);
+        }
+        result.AddRange(messages.Skip(1).Where(message => message.Role != AiChatRole.System));
+        return result;
     }
 
     private static ChatMessagePayload CreateMessagePayload(AiChatMessage message)
